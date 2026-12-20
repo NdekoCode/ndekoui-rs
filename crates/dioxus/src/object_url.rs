@@ -1,23 +1,9 @@
-//! A `blob:` URL for bytes, as `URL.createObjectURL(new Blob([bytes],
-//! { type }))` makes one in React, revoked once the bytes change or the part
-//! that asked for it goes.
-//!
-//! A script makes the URL in the page, since Dioxus desktop and mobile run
-//! Rust outside the webview, and sends it back.
-//!
-//! ```ignore
-//! let url = use_object_url(bytes, media_type);
-//! rsx! { img { src: url, alt: "" } }
-//! ```
-
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use serde::Serialize;
 
-/// The script that makes and revokes the URLs in the page.
 const SCRIPT: &str = include_str!("object_url.js");
 
-/// What Rust tells the script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum PageMessage {
@@ -29,13 +15,9 @@ enum PageMessage {
     Close,
 }
 
-/// A `blob:` URL for `bytes` of `media_type`, made in the page once the
-/// part has mounted, so the server render has none. It is revoked when the
-/// bytes or the type change, and when the part goes. No bytes give no URL.
 pub fn use_object_url(bytes: Option<Vec<u8>>, media_type: String) -> Option<String> {
     let url = use_signal(|| None);
     let script = use_hook(|| CopyValue::new(None));
-    // Effects run once the page has the render, and never on the server.
     let ask = use_reactive((&bytes, &media_type), move |(bytes, media_type)| {
         let message = PageMessage::Bytes { bytes, media_type };
         let opened = open(script, url);
@@ -46,7 +28,6 @@ pub fn use_object_url(bytes: Option<Vec<u8>>, media_type: String) -> Option<Stri
     url()
 }
 
-/// The script of this part, started on its first message.
 fn open(script: CopyValue<Option<Eval>>, url: Signal<Option<String>>) -> Eval {
     let started = *script.peek();
     if let Some(started) = started {
@@ -70,7 +51,6 @@ fn close(script: CopyValue<Option<Eval>>) {
     let _ = started.send(PageMessage::Close);
 }
 
-/// Reads each URL the script makes, for as long as the part lives.
 async fn listen(mut script: Eval, url: Signal<Option<String>>) {
     loop {
         let received = script.recv::<Option<String>>().await;

@@ -1,19 +1,3 @@
-//! The headless toggle group: Base UI's `ToggleGroup`, for Dioxus. Its
-//! toggles share a value, and one tab stop that the arrow keys, Home and
-//! End move.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::toggle::Toggle as TogglePrimitive;
-//! use ndekoui_dioxus::toggle_group::ToggleGroup as ToggleGroupPrimitive;
-//!
-//! rsx! {
-//!     ToggleGroupPrimitive { default_value: vec!["list".to_string()], aria_label: "Layout",
-//!         TogglePrimitive { value: "list", "List" }
-//!         TogglePrimitive { value: "board", "Board" }
-//!     }
-//! }
-//! ```
-
 use dioxus::prelude::*;
 use ndekoui_core::Orientation;
 use ndekoui_core::composite::{CompositeOptions, CompositeOrientation};
@@ -22,7 +6,6 @@ use ndekoui_core::toggle::{is_pressed_in_group, toggle_group_values};
 use crate::button::presence;
 use crate::composite::{Composite, use_composite};
 
-/// What a toggle reads of the group it belongs to.
 #[derive(Clone, Copy)]
 pub(crate) struct ToggleGroupContext {
     values: Memo<Vec<String>>,
@@ -32,73 +15,40 @@ pub(crate) struct ToggleGroupContext {
 }
 
 impl ToggleGroupContext {
-    /// Whether the group holds `value`, so its toggle is pressed.
     pub(crate) fn holds(self, value: &str) -> bool {
         let values = self.values.read();
         is_pressed_in_group(&values, value)
     }
 
-    /// Whether the whole group ignores the user.
     pub(crate) fn is_disabled(self) -> bool {
         let disabled = self.disabled;
         disabled()
     }
 
-    /// Takes the toggle `value`'s new state, as a toggle of the group is
-    /// pressed or released.
     pub(crate) fn press(self, value: String, pressed: bool) {
         let change = (value, pressed);
         self.set_value.call(change);
     }
 
-    /// The composite the group's toggles join.
     pub(crate) fn composite(self) -> Composite {
         self.composite
     }
 }
 
-/// The group the calling toggle belongs to, when there is one.
 pub(crate) fn use_toggle_group() -> Option<ToggleGroupContext> {
     try_use_context::<ToggleGroupContext>()
 }
 
-/// Base UI's `ToggleGroup`: a `<div role="group">` whose toggles share a
-/// value, with `data-orientation`, and `data-multiple` and `data-disabled`
-/// while they hold.
-///
-/// It holds its own values from `default_value`, or follows `value` when
-/// the caller holds them. A group without `multiple` keeps one toggle
-/// pressed at most. Its toggles share one tab stop: the arrow keys along
-/// `orientation`, Home and End move it, from the last toggle to the first
-/// and back unless `loop_focus` is false. Other attributes reach the
-/// `<div>` through `attributes`.
 #[component]
 pub fn ToggleGroup(
-    /// The values of the pressed toggles, when the caller holds them.
     value: Option<Vec<String>>,
-    /// The values of the toggles pressed at first, when the group holds
-    /// them.
-    #[props(default)]
-    default_value: Vec<String>,
-    /// Runs with the new values each time the user presses a toggle.
+    #[props(default)] default_value: Vec<String>,
     on_value_change: Option<EventHandler<Vec<String>>>,
-    /// Whether every toggle of the group ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether the arrow keys go from the last toggle to the first, and
-    /// back.
-    #[props(default = true)]
-    loop_focus: bool,
-    /// Which way the toggles lie, and so which arrow keys move between
-    /// them.
-    #[props(default)]
-    orientation: Orientation,
-    /// Whether several toggles can be pressed at once.
-    #[props(default)]
-    multiple: bool,
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(default = true)] loop_focus: bool,
+    #[props(default)] orientation: Orientation,
+    #[props(default)] multiple: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -144,8 +94,6 @@ pub fn ToggleGroup(
     }
 }
 
-/// The keyboard map Base UI gives a toggle group's composite: the arrows
-/// along the group, Home and End.
 fn composite_options_of(orientation: Orientation, loop_focus: bool) -> CompositeOptions {
     let along = composite_orientation_of(orientation);
     CompositeOptions {

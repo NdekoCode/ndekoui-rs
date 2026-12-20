@@ -1,9 +1,3 @@
-//! The hover and the keyboard focus of the link or button an element sits
-//! in, for a text that moves with its control. Text outside a link or a
-//! button never reacts to the pointer: plain text that moves on hover reads
-//! as something to click. A script listens in the page, since Dioxus
-//! desktop and mobile run Rust outside the webview.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::document::{Eval, EvalError};
@@ -12,16 +6,11 @@ use ndekoui_core::motion::INTERACTIVE_ANCESTOR;
 
 use crate::effect::{on_cleanup, use_cleanup_effect};
 
-/// Where the script takes the mark of the element.
 const MARK_SLOT: &str = "__MARK__";
-/// Where the script takes the controls it looks for.
 const CONTROLS_SLOT: &str = "__CONTROLS__";
-/// What tells the script to stop listening.
 const CLOSE: &str = "close";
-/// The name the script gives a change of hover. Any other is a focus.
 const HOVER: &str = "hover";
 
-/// Sends `["hover", isHovered]` and `["focus", isFocused]` as they change.
 const WATCH: &str = r#"
 await new Promise(requestAnimationFrame);
 const element = document.querySelector(`[data-ndekoui-ancestor="__MARK__"]`);
@@ -56,25 +45,17 @@ control.removeEventListener("focusin", onFocus);
 control.removeEventListener("focusout", onBlur);
 "#;
 
-/// The number of the next element.
 static NEXT_ANCESTOR: AtomicU64 = AtomicU64::new(0);
 
-/// What happens to the control around an element: write
-/// `"data-ndekoui-ancestor": activity.mark()` on the element and hand its
-/// `onmounted` event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct AncestorActivity {
     number: u64,
     is_mounted: Signal<bool>,
-    /// A mouse or a pen rests on it. A finger does not hover.
     pub is_hovered: Signal<bool>,
-    /// It holds the focus the keyboard gave.
     pub is_focused: Signal<bool>,
 }
 
 impl AncestorActivity {
-    /// The value of the element's mark. It comes once the element has
-    /// mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -85,7 +66,6 @@ impl AncestorActivity {
         Some(number.to_string())
     }
 
-    /// Give it the element's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
@@ -111,8 +91,6 @@ async fn listen(activity: AncestorActivity, mut script: Eval) {
     }
 }
 
-/// Follows the control around the element that takes the mark, while
-/// `is_listening`. Call it on every render.
 pub fn use_ancestor_activity(is_listening: bool) -> AncestorActivity {
     let number = use_hook(next_ancestor_number);
     let is_mounted = use_signal(|| false);

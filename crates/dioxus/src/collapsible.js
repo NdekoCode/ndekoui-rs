@@ -1,9 +1,3 @@
-// The collapsible panel marked __MARK__: reads its motion and size for each
-// pass of the panel's layout effect, holds styles for a moment as a pass
-// asks, writes `hidden="until-found"`, and tells Rust when find-in-page
-// reveals the panel, until Rust closes it. It finds the panel again on each
-// request, since the panel leaves the page and comes back as it closes and
-// opens.
 const selector = `[data-ndekoui-transition="__MARK__"]`;
 const startingStyle = "data-starting-style";
 const layoutProperties = ["justify-content", "align-items", "align-content", "justify-items"];
@@ -13,8 +7,6 @@ let restorePending = null;
 let revealTimeout = -1;
 let revealFrame = -1;
 
-// Sets an inline style property, and returns what puts back the earlier
-// value and priority.
 const setTemporaryStyle = (element, property, value) => {
   const previousValue = element.style.getPropertyValue(property);
   const previousPriority = element.style.getPropertyPriority(property);
@@ -28,8 +20,6 @@ const setTemporaryStyle = (element, property, value) => {
   };
 };
 
-// Resets the alignments that skew a measure of the scroll size until the
-// next frame, and returns what puts them back at once.
 const resetLayoutStyles = (element) => {
   const originals = layoutProperties.map((property) => [property, element.style.getPropertyValue(property)]);
   for (const property of layoutProperties) {
@@ -51,8 +41,6 @@ const resetLayoutStyles = (element) => {
   };
 };
 
-// Keeps the undoing of a zero duration until the panel next closes, undoing
-// any earlier one.
 const keepPending = (restore) => {
   runPending();
   restorePending = restore;
@@ -72,10 +60,6 @@ const runLayoutRestore = () => {
 
 const sizeOf = (element) => ({ height: element.scrollHeight, width: element.scrollWidth });
 
-// Find-in-page has removed `hidden` and measures the match in this task, so
-// the starting look goes at once. Whether the opening happened is read in a
-// task, after the page has the render, and the panel is hidden again in a
-// frame.
 const onBeforeMatch = (event) => {
   const element = event.currentTarget;
   const hadStartingStyle = element.hasAttribute(startingStyle);

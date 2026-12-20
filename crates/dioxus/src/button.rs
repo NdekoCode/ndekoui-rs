@@ -1,11 +1,3 @@
-//! The headless button: Base UI's `Button`, for Dioxus.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::button::Button as ButtonPrimitive;
-//!
-//! rsx! { ButtonPrimitive { onclick: move |_| save(), "Save" } }
-//! ```
-
 use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
 use ndekoui_core::button::{
@@ -21,72 +13,36 @@ const PRESENT: &str = "";
 
 pub(crate) type KeyRule = fn(ButtonElement, ButtonState, KeyEvent) -> KeyResponse;
 
-/// Whether the caller gives its own `aria-disabled`, which wins over Base
-/// UI's, as an `aria-disabled` on a render prop's element wins in React.
 fn sets_aria_disabled(attributes: &[Attribute]) -> bool {
     attributes.iter().any(gives_aria_disabled)
 }
 
-/// Whether `attribute` is an `aria-disabled` with a value.
 fn gives_aria_disabled(attribute: &Attribute) -> bool {
     let is_aria_disabled = attribute.name == "aria-disabled";
     let has_value = !matches!(attribute.value, AttributeValue::None);
     is_aria_disabled && has_value
 }
 
-/// Base UI's `Button`: a `<button>`, or an `<a>` when `href` is given, as
-/// Base UI draws `nativeButton={false} render={<a href />}`.
-///
-/// Dioxus passes events to a component through its props, so the part takes
-/// every event the catalogue gives a button. It skips the handlers of clicks,
-/// presses and keys while disabled, as Base UI does, and passes the others
-/// on. Other attributes reach the element through `attributes`.
 #[component]
 pub fn Button(
-    /// Whether the button ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether a disabled button stays in the tab order, announced as
-    /// disabled.
-    #[props(default)]
-    focusable_when_disabled: bool,
-    /// The address of a link drawn as a button.
-    #[props(into)]
-    href: Option<String>,
-    /// `type`, in place of `button`.
-    #[props(into)]
-    r#type: Option<String>,
-    /// `role`, in place of the one Base UI gives.
-    #[props(into)]
-    role: Option<String>,
-    /// `tabindex`, in place of the one Base UI gives.
+    #[props(default)] disabled: bool,
+    #[props(default)] focusable_when_disabled: bool,
+    #[props(into)] href: Option<String>,
+    #[props(into)] r#type: Option<String>,
+    #[props(into)] role: Option<String>,
     tabindex: Option<i32>,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
-    /// Runs on `click`, unless the button is disabled.
+    #[props(into)] class: Option<String>,
     onclick: Option<EventHandler<MouseEvent>>,
-    /// Runs on `mousedown`, unless the button is disabled.
     onmousedown: Option<EventHandler<MouseEvent>>,
-    /// Runs on `pointerdown`, unless the button is disabled.
     onpointerdown: Option<EventHandler<PointerEvent>>,
-    /// Runs on `keydown`, before the part, unless the button is disabled.
     onkeydown: Option<EventHandler<KeyboardEvent>>,
-    /// Runs on `keyup`, before the part, unless the button is disabled.
     onkeyup: Option<EventHandler<KeyboardEvent>>,
-    /// Runs on `pointerup`.
     onpointerup: Option<EventHandler<PointerEvent>>,
-    /// Runs on `pointerleave`.
     onpointerleave: Option<EventHandler<PointerEvent>>,
-    /// Runs on `pointercancel`.
     onpointercancel: Option<EventHandler<PointerEvent>>,
-    /// Runs on `focus`.
     onfocus: Option<EventHandler<FocusEvent>>,
-    /// Runs on `blur`.
     onblur: Option<EventHandler<FocusEvent>>,
-    /// Runs on `contextmenu`.
     oncontextmenu: Option<EventHandler<MouseEvent>>,
-    /// Runs once the element is on the page, with a handle to it.
     onmounted: Option<EventHandler<MountedEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -231,12 +187,6 @@ pub(crate) fn handle_press<T: 'static>(
     forward(event, handler);
 }
 
-/// Runs the caller's handler first, as Base UI does, so it can prevent the
-/// default action, then applies the part's response.
-///
-/// Dioxus does not say whether a key event started on the element or inside
-/// it, so the part reads it as starting on the element, and a click goes to
-/// the focused element, which is the one the key event reached.
 pub(crate) fn handle_key(
     element: ButtonElement,
     state: ButtonState,

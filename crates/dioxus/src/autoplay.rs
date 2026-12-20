@@ -1,27 +1,3 @@
-//! A piece's own demonstration, for Dioxus, as ndekoui's `useAutoplay`:
-//! each step calls a handler a person would trigger, while the piece is on
-//! screen. The first click or key inside the piece ends it for good, and so
-//! does the keyboard bringing focus into it, so the script never fights the
-//! person or moves what they just reached. It holds its place off screen
-//! and in a hidden tab, and it does not play under reduced motion. Steps
-//! must not move focus or open a layer outside the piece.
-//!
-//! A script follows the piece in the page, since Dioxus desktop and mobile
-//! run Rust outside the webview: whether enough of it is on screen, and a
-//! person's press, key or keyboard focus inside it. The piece carries its
-//! mark once it has mounted, so the server render has none.
-//!
-//! ```ignore
-//! let steps = typing_steps("Plan a trip", write, TypingOptions::default());
-//! let autoplay = use_autoplay(steps, AutoplayOptions::new().loop_after(3000.0));
-//! rsx! {
-//!     div {
-//!         "data-ndekoui-autoplay": autoplay.mark(),
-//!         onmounted: move |event| autoplay.on_mounted(event),
-//!     }
-//! }
-//! ```
-
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -37,52 +13,36 @@ use crate::motion::use_prefers_reduced_motion;
 use crate::time::{now_ms, wait_ms};
 use crate::visibility::use_document_visible;
 
-/// The script that follows the piece in the page.
 const SCRIPT: &str = include_str!("autoplay.js");
-/// Where the script takes the mark of the piece it follows.
 const MARK_SLOT: &str = "__MARK__";
-/// Where the script takes the share of the piece that must show.
 const AMOUNT_SLOT: &str = "__AMOUNT__";
-/// What tells the script the piece goes away.
 const CLOSE: &str = "close";
 
-/// The number of the next piece, for its mark.
 static NEXT_PIECE: AtomicU64 = AtomicU64::new(0);
 
-/// What a step or a reset calls.
 pub type Action = Rc<RefCell<dyn FnMut()>>;
 
-/// A step of a demonstration, as ndekoui's `AutoplayStep`.
 #[derive(Clone)]
 pub struct AutoplayStep {
-    /// Milliseconds after the previous step.
     pub after: f64,
-    /// What a person would trigger.
     pub run: Action,
 }
 
 impl AutoplayStep {
-    /// A step that calls `run` `after` milliseconds after the previous one.
     pub fn new(after: f64, run: impl FnMut() + 'static) -> Self {
         let run: Action = Rc::new(RefCell::new(run));
         Self { after, run }
     }
 }
 
-/// How a demonstration plays, as ndekoui's `AutoplayOptions`.
 #[derive(Clone)]
 pub struct AutoplayOptions {
-    /// Starts again this long after the last step. Without it the
-    /// demonstration plays once.
     pub loop_after: Option<f64>,
-    /// Puts the piece back in its first state before a new round.
     pub on_reset: Option<Action>,
-    /// Whether the demonstration may play.
     pub is_enabled: bool,
 }
 
 impl AutoplayOptions {
-    /// Plays once, enabled, with nothing to reset.
     pub fn new() -> Self {
         Self {
             loop_after: None,
@@ -91,7 +51,6 @@ impl AutoplayOptions {
         }
     }
 
-    /// Starts again `milliseconds` after the last step.
     pub fn loop_after(self, milliseconds: f64) -> Self {
         Self {
             loop_after: Some(milliseconds),
@@ -99,7 +58,6 @@ impl AutoplayOptions {
         }
     }
 
-    /// Calls `reset` before a new round.
     pub fn on_reset(self, reset: impl FnMut() + 'static) -> Self {
         let reset: Action = Rc::new(RefCell::new(reset));
         Self {
@@ -108,7 +66,6 @@ impl AutoplayOptions {
         }
     }
 
-    /// Plays only while `is_enabled` is true.
     pub fn enabled(self, is_enabled: bool) -> Self {
         Self { is_enabled, ..self }
     }
@@ -120,14 +77,9 @@ impl Default for AutoplayOptions {
     }
 }
 
-/// `AutoplayGateContext`: a page that shows several pieces at once can let
-/// them play in turn. Under a closed gate a piece holds its place, as it
-/// does off screen, and takes up again where it stopped once the gate
-/// opens. Without it, the gate is open.
 #[derive(Clone, Copy)]
 pub struct AutoplayGateContext(pub ReadSignal<bool>);
 
-/// A message of the script.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PieceMessage {
@@ -135,11 +87,8 @@ struct PieceMessage {
     is_in_view: bool,
 }
 
-/// The kind of message a person's press, key or keyboard focus sends.
 const TAKE_OVER: &str = "takeOver";
 
-/// What `use_autoplay` gives the piece: give its element `mark()` as its
-/// `data-ndekoui-autoplay` attribute, and its `onmounted` event.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Autoplay {
     number: u64,
@@ -152,8 +101,6 @@ pub struct Autoplay {
 }
 
 impl Autoplay {
-    /// The value of the piece's `data-ndekoui-autoplay` attribute, once it
-    /// has mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -163,30 +110,24 @@ impl Autoplay {
         Some(value)
     }
 
-    /// Give it the piece's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
     }
 
-    /// Whether enough of the piece is on screen.
     pub fn is_in_view(&self) -> bool {
         (self.in_view)()
     }
 
-    /// Whether the demonstration still runs: not taken over, enabled, and
-    /// without reduced motion.
     pub fn is_autoplaying(&self) -> bool {
         (self.autoplaying)()
     }
 
-    /// Ends the demonstration for good, as a person's press does.
     pub fn take_over(&self) {
         let mut taken_over = self.taken_over;
         taken_over.set(true);
     }
 
-    /// Puts the piece back in its first state and plays again.
     pub fn restart(&self) {
         let player = self.player;
         let mut pending = player.pending;
@@ -200,7 +141,6 @@ impl Autoplay {
         round += 1;
     }
 
-    /// Starts the script, once the piece carries its mark.
     fn open(self) {
         let is_open = self.script.peek().is_some();
         if is_open {
@@ -237,7 +177,6 @@ impl Autoplay {
     }
 }
 
-/// Plays the steps, one wait at a time.
 #[derive(Clone, Copy, PartialEq)]
 struct Player {
     steps: CopyValue<Vec<AutoplayStep>>,
@@ -250,7 +189,6 @@ struct Player {
 }
 
 impl Player {
-    /// Waits `delay`, or what was left of a step that held its place.
     async fn wait(self, delay: f64) {
         let saved = *self.pending.peek();
         let remaining = PendingStep::wait_of(saved, delay);
@@ -263,8 +201,6 @@ impl Player {
         pending.set(None);
     }
 
-    /// Plays the steps from the next one on, then starts a new round when
-    /// the demonstration loops.
     async fn play(self) {
         loop {
             let index = *self.next_index.peek();
@@ -304,13 +240,11 @@ impl Player {
         call(&on_reset);
     }
 
-    /// The step at `index`, as the latest render gave it.
     fn step_at(self, index: usize) -> Option<AutoplayStep> {
         let steps = self.steps.peek();
         steps.get(index).cloned()
     }
 
-    /// Starts playing, after stopping what played before.
     fn start(self) {
         self.hold();
         let task = spawn(self.play());
@@ -318,7 +252,6 @@ impl Player {
         stored.set(Some(task));
     }
 
-    /// Stops the step that waits, and keeps what is left of its wait.
     fn hold(self) {
         let mut stored = self.task;
         let taken = stored.try_write().map(|mut task| task.take());
@@ -337,23 +270,12 @@ impl Player {
     }
 }
 
-/// A wait as the page's timer takes it, in whole milliseconds, as
-/// `setTimeout` drops the fraction.
 fn whole_milliseconds_of(milliseconds: f64) -> u64 {
     let whole = milliseconds.trunc();
     let positive = whole.max(0.0);
     positive as u64
 }
 
-/// Plays a piece's own demonstration while it is on screen, as ndekoui's
-/// `useAutoplay`: give the piece's element `mark()` and its `onmounted`
-/// event. Each step calls, after its wait, a handler a person would
-/// trigger; the steps of the latest render play. The first press or key
-/// inside the piece ends the demonstration for good, and so does the
-/// keyboard bringing focus into it. It holds its place off screen, in a
-/// hidden tab and under a closed [`AutoplayGateContext`], then takes up
-/// where it stopped. It does not play under reduced motion. Nothing runs
-/// on the server.
 pub fn use_autoplay(steps: Vec<AutoplayStep>, options: AutoplayOptions) -> Autoplay {
     let number = use_hook(next_piece_number);
     let is_mounted = use_signal(|| false);
@@ -413,7 +335,6 @@ pub fn use_autoplay(steps: Vec<AutoplayStep>, options: AutoplayOptions) -> Autop
         player,
         script: use_hook(|| CopyValue::new(None)),
     };
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if has_mounted {
@@ -422,7 +343,6 @@ pub fn use_autoplay(steps: Vec<AutoplayStep>, options: AutoplayOptions) -> Autop
     });
     use_effect(move || {
         let is_playing = should_play();
-        // Each new round plays from its first step.
         let _current_round = (player.round)();
         if is_playing {
             player.start();
@@ -437,9 +357,6 @@ pub fn use_autoplay(steps: Vec<AutoplayStep>, options: AutoplayOptions) -> Autop
     autoplay
 }
 
-/// One step per character of `text`, so a field fills the way a person
-/// types into it, as ndekoui's `typingSteps`: each step hands `write` the
-/// text typed so far.
 pub fn typing_steps(
     text: &str,
     write: impl FnMut(String) + 'static,
@@ -460,7 +377,6 @@ pub fn typing_steps(
     steps
 }
 
-/// Reads the script's messages for as long as the piece lives.
 async fn listen(autoplay: Autoplay, mut script: Eval) {
     loop {
         let received = script.recv::<PieceMessage>().await;
@@ -472,8 +388,6 @@ async fn listen(autoplay: Autoplay, mut script: Eval) {
     }
 }
 
-/// Calls `action`, unless it is already running, as a step that would
-/// call itself.
 fn call(action: &Action) {
     let borrowed = action.try_borrow_mut();
     let Ok(mut run) = borrowed else {

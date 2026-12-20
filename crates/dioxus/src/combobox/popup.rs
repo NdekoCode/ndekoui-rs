@@ -1,7 +1,3 @@
-//! The combobox's portal, positioner, popup, list and empty state, as Base
-//! UI's `Combobox.Portal`, `Combobox.Positioner`, `Combobox.Popup`,
-//! `Combobox.List` and `Combobox.Empty`.
-
 use dioxus::prelude::*;
 use ndekoui_core::popup::{InteractionType, OpenChangeReason, closed_attribute, open_attribute};
 
@@ -28,8 +24,6 @@ const DISMISS: &str = "Dismiss";
 const MOUSE: &str = "mouse";
 const VISUALLY_HIDDEN: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:-1px;position:fixed;top:0;left:0";
 
-/// Draws the popup at the end of the page while it is in the page, as
-/// Base UI's `Combobox.Portal`.
 #[component]
 pub fn ComboboxPortal(children: Element) -> Element {
     let combobox = use_combobox().combobox;
@@ -37,9 +31,6 @@ pub fn ComboboxPortal(children: Element) -> Element {
     if !is_mounted {
         return rsx! {};
     }
-    // A popup that leaves the focus free has the portal's guards around it
-    // while it is open, as Base UI's `FloatingPortal` draws them for a
-    // non-modal focus manager.
     let inside_popup = (combobox.input_inside_popup)();
     let modal = !inside_popup || combobox.modal;
     let is_open = combobox.is_open();
@@ -49,22 +40,17 @@ pub fn ComboboxPortal(children: Element) -> Element {
     }
 }
 
-/// What the positioner tells the popup and the input inside it.
 #[derive(Clone, Copy)]
 pub(super) struct Placement {
     anchored: AnchorPosition,
 }
 
-/// The element the backdrop leaves uncovered: the input's group, the
-/// input, or the trigger.
 fn cutout_of(combobox: Combobox) -> Option<String> {
     let group = (combobox.group_id)();
     let input = group.or_else(|| (combobox.input_id)());
     input.or_else(|| (combobox.trigger_id)())
 }
 
-/// Places the popup against the input's group, or the trigger of an input
-/// drawn inside the popup, as Base UI's `Combobox.Positioner`.
 #[component]
 pub fn ComboboxPositioner(
     side: Option<Side>,
@@ -142,8 +128,6 @@ pub fn ComboboxPositioner(
     }
 }
 
-/// A modal combobox locks the page while it is open, unless a finger
-/// opened it: Base UI leaves the page free for the on-screen keyboard.
 fn lock_scroll(combobox: Combobox) {
     let is_open = combobox.is_open();
     let wants_lock = is_open && combobox.modal;
@@ -153,8 +137,6 @@ fn lock_scroll(combobox: Combobox) {
     use_scroll_lock(locks);
 }
 
-/// The popup, as Base UI's `Combobox.Popup`: a dialog around an input
-/// drawn inside it, or a plain box around the list.
 #[component]
 pub fn ComboboxPopup(
     #[props(into)] class: Option<String>,
@@ -223,8 +205,6 @@ fn popup_role_of(inside_popup: bool) -> &'static str {
     PRESENTATION
 }
 
-/// The focus that reaches the popup or its list goes on to the input, as
-/// Base UI's popup forwards it, unless a finger opened the list.
 fn popup_focus(combobox: Combobox) {
     let method = *combobox.open_method.peek();
     let is_touch = method == Some(InteractionType::Touch);
@@ -268,8 +248,6 @@ pub(super) fn trap_options(combobox: Combobox, inside_popup: bool) -> FocusTrapO
     }
 }
 
-/// The element the focus trap follows: the popup around an input drawn
-/// inside it, whose focus guards stand beside it, else the positioner.
 fn trapped_id(combobox: Combobox, inside_popup: bool) -> String {
     if inside_popup {
         return combobox.popup_id();
@@ -277,8 +255,6 @@ fn trapped_id(combobox: Combobox, inside_popup: bool) -> String {
     combobox.positioner_id.cloned()
 }
 
-/// Where the focus goes as the list opens: an input inside the popup takes
-/// it, and an input outside keeps it.
 fn initial_focus_of(combobox: Combobox, inside_popup: bool) -> FocusOnOpen {
     let choose = use_callback(move |opened_with: Option<InteractionType>| {
         let is_touch = opened_with == Some(InteractionType::Touch);
@@ -297,12 +273,9 @@ fn initial_focus_of(combobox: Combobox, inside_popup: bool) -> FocusOnOpen {
     FocusOnOpen::Chosen(choose)
 }
 
-/// The list, as Base UI's `Combobox.List`: the items the query keeps,
-/// drawn by `each`, or the caller's children.
 #[component]
 pub fn ComboboxList(
     #[props(into)] class: Option<String>,
-    /// Draws one item the query keeps.
     each: Option<Callback<ItemLabel, Element>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -363,8 +336,6 @@ fn list_key_down(combobox: Combobox, event: &KeyboardEvent) {
     combobox.press_active();
 }
 
-/// The message the list shows while the query keeps no item, as Base
-/// UI's `Combobox.Empty`, announced politely.
 #[component]
 pub fn ComboboxEmpty(
     #[props(into)] class: Option<String>,
@@ -387,8 +358,6 @@ pub fn ComboboxEmpty(
     }
 }
 
-/// A hidden button that closes the list, for a screen reader, as Base
-/// UI's dismiss buttons around the popup.
 #[component]
 pub(super) fn DismissButton(id: String) -> Element {
     let combobox = use_combobox().combobox;

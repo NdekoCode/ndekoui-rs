@@ -1,7 +1,3 @@
-//! The Dioxus side of ndekoui-rs: what the items copied into a project
-//! import, such as the icons, `cn`, the motion module, the number format
-//! and the text stream.
-
 pub mod accordion;
 pub mod agent_run;
 pub mod aria_calendar;
@@ -103,5 +99,4 @@ pub use ndekoui_core::slider_input;
 pub use ndekoui_core::speech_envelope;
 pub use ndekoui_core::text_pattern;
 pub use ndekoui_core::text_stream;
-/// For the items whose scripts send messages of their own types.
 pub use serde;

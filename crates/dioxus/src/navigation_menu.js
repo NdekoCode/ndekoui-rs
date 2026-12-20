@@ -1,11 +1,3 @@
-// The page work of one navigation menu, as Base UI 1.9.0's parts do it:
-// each content moves into the popup's viewport, the popup holds the size of
-// the content it leaves for a frame and then takes the next one's so a CSS
-// transition morphs it, the four focus guards walk the Tab key between the
-// active trigger and the popup, and Rust hears when the focus leaves the
-// menu or the window resizes. Rust tells it when the popup leaves the page.
-// Slots: __ROOT__ (the root's mark), __POPUP__, __VIEWPORT__ and
-// __POSITIONER__ (element ids).
 const ROOT = '[data-ndekoui-navigation-menu="__ROOT__"]';
 const CONTENT = '[data-ndekoui-navigation-content="__ROOT__"]';
 const POPUP_ID = '__POPUP__';
@@ -33,7 +25,6 @@ function rootElement() {
   return document.querySelector(ROOT);
 }
 
-// floating-ui's getCssDimensions.
 function cssDimensions(element) {
   const css = getComputedStyle(element);
   let width = parseFloat(css.width) || 0;
@@ -79,8 +70,6 @@ function finiteAnimations(element) {
   });
 }
 
-// Base UI's scheduleAutoSizeReset: the popup's size goes back to `auto`
-// once its animations end.
 function scheduleAutoSizeReset(element) {
   resetRun += 1;
   const number = resetRun;
@@ -94,7 +83,6 @@ function scheduleAutoSizeReset(element) {
   });
 }
 
-// Base UI's handleValueChange.
 function handleValueChange(currentWidth, currentHeight) {
   resetRun += 1;
   clearFixedSizes();
@@ -119,7 +107,6 @@ function handleValueChange(currentWidth, currentHeight) {
   });
 }
 
-// Base UI's syncCurrentSize.
 function syncCurrentSize() {
   sizeRun += 1;
   resetRun += 1;
@@ -133,8 +120,6 @@ function syncCurrentSize() {
   setPositionerSize(`${width}px`, `${height}px`);
 }
 
-// The size the popup shows now: its fixed size while it morphs, else the
-// size it was last drawn at.
 function currentSize() {
   const width = popup.style.getPropertyValue('--popup-width');
   const isFixed = width !== '' && width !== 'auto';
@@ -144,7 +129,6 @@ function currentSize() {
   return previousSize;
 }
 
-// Base UI's getPositionerFixedSize, held as the popup closes.
 function holdClosingSize() {
   const width = parseFloat(positioner.style.getPropertyValue('--positioner-width')) || 0;
   const height = parseFloat(positioner.style.getPropertyValue('--positioner-height')) || 0;
@@ -160,8 +144,6 @@ function isOutsideEvent(event, container) {
   return !related || !container.contains(related);
 }
 
-// The positioner's elements leave the Tab order while the focus is
-// outside it, as Base UI's positioner does for its portal.
 function watchPositioner(element) {
   if (positionerListeners) {
     positionerListeners();
@@ -221,7 +203,6 @@ function enableFocusInside(container) {
   }
 }
 
-// Base UI's getNextTabbable and getPreviousTabbable.
 function tabbableBeside(step, reference) {
   const list = tabbables(document.body);
   if (list.length > 0) {
@@ -243,7 +224,6 @@ function focus(element) {
   element?.focus();
 }
 
-// The four guards: two after the active trigger, two around the viewport.
 function guards() {
   const root = rootElement();
   const trigger = root?.querySelector(`${TRIGGER}[aria-expanded="true"]`);
@@ -301,7 +281,6 @@ function onGuardFocus(event) {
   }
 }
 
-// Base UI's isOutsideMenuEvent, for the blur of a trigger or a link.
 function onFocusOut(event) {
   const target = event.target;
   if (!(target instanceof Element) || !popup || !positioner) {
@@ -321,8 +300,6 @@ function onFocusOut(event) {
   }
 }
 
-// Moves each content into the viewport, then sizes the popup when the
-// active content changes.
 function follow(mutations) {
   const nextPopup = document.getElementById(POPUP_ID);
   if (nextPopup !== popup) {
@@ -403,8 +380,6 @@ window.addEventListener('resize', onResize);
 document.addEventListener('focusin', onGuardFocus);
 document.addEventListener('focusout', onFocusOut, true);
 
-// Rust's messages: the popup left the page, and the focus goes back to the
-// trigger `trigger` when it was in the popup or fell to the page's body.
 while (true) {
   const message = await dioxus.recv();
   if (message?.kind === 'stop') {

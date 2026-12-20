@@ -1,33 +1,3 @@
-//! The headless number field: Base UI's `NumberField.Root`, `Group`,
-//! `Input`, `Increment` and `Decrement`, for Dioxus.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::number_field::{
-//!     NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement,
-//!     NumberFieldInput,
-//! };
-//!
-//! rsx! {
-//!     NumberField { default_value: 2048.0, min: 0.0,
-//!         NumberFieldGroup {
-//!             NumberFieldDecrement { aria_label: "Decrease storage", "−" }
-//!             NumberFieldInput {}
-//!             NumberFieldIncrement { aria_label: "Increase storage", "+" }
-//!         }
-//!     }
-//! }
-//! ```
-//!
-//! The input shows the value in its format and reads back what is typed
-//! or pasted, refusing what no number has. The arrows step it, Shift by
-//! ten and Alt by a tenth, Home and End go to the bounds, and leaving the
-//! input writes the value again in its format. A stepper steps once on a
-//! press and again and again while it is held, and turns off at its bound.
-//! A hidden `<input type="number">` after the root holds the value for a
-//! form. Inside a `Field`, the input is the field's control. The page
-//! answers the selection and the pasted text in the browser; elsewhere a
-//! paste goes through as typing.
-
 use dioxus::core::Task;
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
@@ -44,28 +14,20 @@ use crate::field::{FieldContext, control_state_of};
 use crate::labelable::{Labelable, use_labelable_id};
 use crate::time::{Ticker, wait_ms};
 
-/// Base UI's `visuallyHidden`, for the hidden input of a field without a
-/// name.
 const HIDDEN_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 const STEPPER_STYLE: &str = "-webkit-user-select:none;user-select:none";
 const ROLE_DESCRIPTION: &str = "Number field";
 const OFF: &str = "off";
 const INCREASE: &str = "Increase";
 const DECREASE: &str = "Decrease";
-/// How long a stepper waits before it repeats, then between two repeats.
 const START_DELAY_MS: u64 = 400;
 const TICK_DELAY_MS: u64 = 60;
-/// How long a touch waits to tell a hold from a scroll.
 const TOUCH_TIMEOUT_MS: u64 = 50;
-/// The moves after a touch that make it a scroll.
 const MAX_POINTER_MOVES_AFTER_TOUCH: u32 = 3;
-/// How far a touch moves before it stops a hold.
 const SCROLL_DISTANCE: f64 = 8.0;
 const TOUCH: &str = "touch";
 const PEN: &str = "pen";
 
-/// Focuses the input whose id arrives, with the caret at the end of its
-/// text.
 const FOCUS_INPUT: &str = r#"
 const id = await dioxus.recv();
 const input = document.getElementById(id);
@@ -76,8 +38,6 @@ if (input) {
 }
 "#;
 
-/// Writes the text that arrives in the input whose id arrives, and puts
-/// the caret where it is told, when it is told.
 const WRITE_TEXT: &str = r#"
 const [id, text, caret] = await dioxus.recv();
 const input = document.getElementById(id);
@@ -89,8 +49,6 @@ if (input) {
 }
 "#;
 
-/// Says when the pointer is released anywhere on the page, and keeps the
-/// context menu shut until then, as a long touch would open it.
 const WAIT_FOR_RELEASE: &str = r#"
 const blockMenu = (event) => event.preventDefault();
 window.addEventListener("contextmenu", blockMenu);
@@ -104,28 +62,20 @@ window.addEventListener(
 );
 "#;
 
-/// What the root tells its parts.
 #[derive(Clone, Copy)]
 struct NumberFieldContext {
     rules: Memo<NumberFieldRules>,
-    /// The input's id, which the steppers' `aria-controls` names.
     id: Memo<String>,
-    /// The caller's value, when it holds it.
     held: Memo<Option<f64>>,
     is_held: bool,
-    /// The value, when the field holds it itself.
     own_value: Signal<Option<f64>>,
-    /// The text the user typed, shown while the text does not follow the
-    /// value.
     typed: Signal<String>,
-    /// Whether the text follows the value: false while the user types.
     allows_sync: Signal<bool>,
     field: Option<FieldContext>,
     change: Callback<(Option<f64>, NumberFieldChangeReason)>,
 }
 
 impl NumberFieldContext {
-    /// The value the field holds, read for the render.
     fn value(self) -> Option<f64> {
         if self.is_held {
             return *self.held.read();
@@ -133,7 +83,6 @@ impl NumberFieldContext {
         *self.own_value.read()
     }
 
-    /// The value the field holds, read in a handler.
     fn value_now(self) -> Option<f64> {
         if self.is_held {
             return *self.held.peek();
@@ -149,13 +98,10 @@ impl NumberFieldContext {
         self.field.is_some_and(FieldContext::is_disabled)
     }
 
-    /// The state the parts show, disabled while the field is or as told.
     fn state(self, is_disabled: bool) -> FieldState {
         control_state_of(self.field, is_disabled)
     }
 
-    /// The text the input shows, read for the render: the value in its
-    /// format, or the typed text while the user types.
     fn shown_text(self) -> String {
         let allows_sync = *self.allows_sync.read();
         if !allows_sync {
@@ -166,7 +112,6 @@ impl NumberFieldContext {
         rules.text_of(value)
     }
 
-    /// The text the input shows, read in a handler.
     fn shown_text_now(self) -> String {
         let allows_sync = *self.allows_sync.peek();
         if !allows_sync {
@@ -191,9 +136,6 @@ impl NumberFieldContext {
         typed.set(text);
     }
 
-    /// Base UI's `setValue`: keeps `unvalidated` within the bounds and
-    /// tells the caller when it changes. The text follows on the next
-    /// render unless the user is typing. Whether the change was told.
     fn set_value(
         self,
         unvalidated: Option<f64>,
@@ -214,8 +156,6 @@ impl NumberFieldContext {
         changes
     }
 
-    /// Base UI's `incrementValue`: steps from `current`, else from the
-    /// value, or puts 0 in an empty field.
     fn increment(
         self,
         amount: f64,
@@ -240,8 +180,6 @@ impl NumberFieldContext {
         own_value.set(value);
     }
 
-    /// Base UI's `setDirty`: the field is dirty while the value differs
-    /// from the one it started with.
     fn mark_dirty(self, value: Option<f64>) {
         let Some(field) = self.field else {
             return;
@@ -251,23 +189,18 @@ impl NumberFieldContext {
         field.set_dirty(is_dirty);
     }
 
-    /// Writes `text` in the input at once, and puts the caret at `caret`
-    /// when given.
     fn write_text(self, text: String, caret: Option<usize>) {
         let id = self.id.peek().clone();
         let script = document::eval(WRITE_TEXT);
         let _ = script.send((id, text, caret));
     }
 
-    /// Focuses the input with the caret at the end of its text.
     fn focus_input(self) {
         let id = self.id.peek().clone();
         let script = document::eval(FOCUS_INPUT);
         let _ = script.send(id);
     }
 
-    /// Base UI's stepper `commitValue`: text typed and not yet read is
-    /// read before the step.
     fn commit_typed(self, reason: NumberFieldChangeReason) {
         let had_manual_input = !*self.allows_sync.peek();
         let shown = self.shown_text_now();
@@ -283,41 +216,18 @@ impl NumberFieldContext {
     }
 }
 
-/// Base UI's `NumberField.Root`: a `<div>` around the field's parts, with
-/// the field's state attributes, then the hidden `<input type="number">`
-/// that holds the value.
-///
-/// `value` makes the field show the caller's value, which
-/// `on_value_change` keeps; `default_value` gives the value it starts with.
-/// `id` goes to the input.
 #[component]
 pub fn NumberField(
-    /// The input's `id`, in place of the one the part makes.
-    #[props(into)]
-    id: Option<String>,
-    /// The value the field shows, held by the caller.
+    #[props(into)] id: Option<String>,
     value: Option<f64>,
-    /// The value the field starts with, when the caller does not hold it.
     default_value: Option<f64>,
-    /// The lowest value.
     min: Option<f64>,
-    /// The highest value.
     max: Option<f64>,
-    /// What a step adds.
-    #[props(default = 1.0)]
-    step: f64,
-    /// The locale the value is written in.
-    #[props(default)]
-    locale: NumberLocale,
-    /// How the value is written, as `Intl.NumberFormat` takes it.
+    #[props(default = 1.0)] step: f64,
+    #[props(default)] locale: NumberLocale,
     format: Option<NumberFormatOptions>,
-    /// Runs with the new value, none when the field empties, and why it
-    /// changed.
     on_value_change: Option<EventHandler<(Option<f64>, NumberFieldChangeReason)>>,
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
-    /// The group, the input and the steppers.
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let field = FieldContext::use_around();
@@ -354,7 +264,6 @@ pub fn NumberField(
         field,
         change,
     });
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let value = context.value();
         let Some(field) = field else {
@@ -398,16 +307,8 @@ pub fn NumberField(
     }
 }
 
-/// Base UI's `NumberField.Group`: a `<div role="group">` around the input
-/// and its steppers, with the field's state attributes.
 #[component]
-pub fn NumberFieldGroup(
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
-    /// The input and the steppers.
-    children: Element,
-) -> Element {
+pub fn NumberFieldGroup(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<NumberFieldContext>();
     let is_disabled = context.is_disabled();
     let state = context.state(is_disabled);
@@ -428,15 +329,9 @@ pub fn NumberFieldGroup(
     }
 }
 
-/// Base UI's `NumberField.Input`: the text `<input>` that shows the value
-/// in its format, reads back what is typed or pasted, and steps the value
-/// with the arrows. Inside a `Field`, its label names it. Other attributes
-/// reach the `<input>` through `attributes`.
 #[component]
 pub fn NumberFieldInput(
-    /// The classes of the `<input>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_context::<NumberFieldContext>();
@@ -534,8 +429,6 @@ pub fn NumberFieldInput(
     }
 }
 
-/// Base UI's input `onBlur`: the text is read again and written in its
-/// format, an empty one clearing the value.
 fn read_on_blur(context: NumberFieldContext) {
     let had_manual_input = !*context.allows_sync.peek();
     let shown = context.shown_text_now();
@@ -557,8 +450,6 @@ fn read_on_blur(context: NumberFieldContext) {
     }
 }
 
-/// Base UI's input `onChange`: the typed text stays as it is, and sets the
-/// value once it reads as a number; a character no number has is refused.
 fn read_typed(context: NumberFieldContext, typed: String) {
     let before = context.shown_text_now();
     context.set_allows_sync(false);
@@ -582,8 +473,6 @@ fn read_typed(context: NumberFieldContext, typed: String) {
     }
 }
 
-/// Base UI's input `onKeyDown`: refuses a key no number takes, steps with
-/// the arrows and goes to a bound with Home and End.
 fn step_on_key(context: NumberFieldContext, event: &KeyboardEvent) {
     let had_manual_input = !*context.allows_sync.peek();
     let shown = context.shown_text_now();
@@ -623,8 +512,6 @@ fn step_on_key(context: NumberFieldContext, event: &KeyboardEvent) {
     }
 }
 
-/// The value a step starts from: the typed text's while it is not read
-/// yet, else none, to step from the value itself.
 fn typed_value_of(rules: NumberFieldRules, had_manual_input: bool, shown: &str) -> Option<f64> {
     if !had_manual_input {
         return None;
@@ -632,9 +519,6 @@ fn typed_value_of(rules: NumberFieldRules, had_manual_input: bool, shown: &str) 
     rules.parse(shown)
 }
 
-/// Base UI's input `onPaste`: the pasted text goes in place of the
-/// selection, and sets the value when the whole reads as a number; else
-/// nothing is pasted.
 #[cfg(target_arch = "wasm32")]
 fn read_pasted(context: NumberFieldContext, event: &ClipboardEvent) {
     let Some(page_event) = event.downcast::<web_sys::Event>() else {
@@ -659,25 +543,19 @@ fn read_pasted(context: NumberFieldContext, event: &ClipboardEvent) {
     context.write_text(next, Some(caret));
 }
 
-/// Off the page the pasted text cannot be read: the paste goes through as
-/// typing.
 #[cfg(not(target_arch = "wasm32"))]
 fn read_pasted(_context: NumberFieldContext, _event: &ClipboardEvent) {}
 
-/// The focused input's selection, in UTF-16 units: a key goes to it. The
-/// page answers at once, before the key is let through or refused.
 #[cfg(target_arch = "wasm32")]
 fn key_selection() -> Option<(usize, usize)> {
     page::focused_selection()
 }
 
-/// Off the page the selection cannot be read at once.
 #[cfg(not(target_arch = "wasm32"))]
 fn key_selection() -> Option<(usize, usize)> {
     None
 }
 
-/// What the browser's own events tell, read by name.
 #[cfg(target_arch = "wasm32")]
 mod page {
     use js_sys::wasm_bindgen::{JsCast, JsValue};
@@ -704,15 +582,11 @@ mod page {
         Some((start as usize, end as usize))
     }
 
-    /// The selection of the input the event went to, in UTF-16 units.
     pub(super) fn selection_of(event: &web_sys::Event) -> Option<(usize, usize)> {
         let target = property_of(event.as_ref(), "target")?;
         selection_in(&target)
     }
 
-    /// The selection of the focused element, in UTF-16 units. Dioxus hands
-    /// a key event over as a type this crate cannot read, so the selection
-    /// comes from the page itself.
     pub(super) fn focused_selection() -> Option<(usize, usize)> {
         let global = js_sys::global();
         let document = property_of(&global, "document")?;
@@ -720,8 +594,6 @@ mod page {
         selection_in(&focused)
     }
 
-    /// The pasted text, empty when the paste carries none, or none when it
-    /// cannot be read.
     pub(super) fn pasted_of(event: &web_sys::Event) -> Option<String> {
         let Some(data) = property_of(event.as_ref(), "clipboardData") else {
             return Some(String::new());
@@ -734,8 +606,6 @@ mod page {
     }
 }
 
-/// Base UI's `usePressAndHold`: a stepper steps once on a press, then, held
-/// past a delay, again and again until it is released.
 #[derive(Clone, Copy)]
 struct Hold {
     repeat: CopyValue<Option<Task>>,
@@ -745,11 +615,8 @@ struct Hold {
     down_at: CopyValue<(f64, f64)>,
     is_touching_button: CopyValue<bool>,
     ignores_click: CopyValue<bool>,
-    /// Whether a pointer pressed the button since its last click: that click
-    /// ends the press the hold already stepped for.
     was_pointer_pressed: CopyValue<bool>,
     pointer_type: CopyValue<String>,
-    /// Alt and Shift as the press began, which size each step.
     modifiers: CopyValue<(bool, bool)>,
 }
 
@@ -769,7 +636,6 @@ impl Hold {
         }
     }
 
-    /// Stops the repeats and the touch check.
     fn stop(self) {
         let checking = taken(self.touch_check);
         if let Some(timer) = checking {
@@ -783,7 +649,6 @@ impl Hold {
         moves.set(0);
     }
 
-    /// Forgets the press, as Base UI does once the stepper turns off.
     fn reset(self) {
         self.set_pressed(false);
         let mut is_touching = self.is_touching_button;
@@ -813,8 +678,6 @@ impl Hold {
         is_touch_like(&pointer_type)
     }
 
-    /// Steps once, then, past the start delay, on every tick until a step
-    /// changes nothing or the press ends.
     fn start(self, tick: impl Fn() -> bool + Copy + 'static) {
         self.stop();
         self.wait_for_release();
@@ -837,7 +700,6 @@ impl Hold {
         repeat.set(Some(repeating));
     }
 
-    /// Ends the press once the pointer is released anywhere on the page.
     fn wait_for_release(self) {
         spawn(async move {
             let mut script = document::eval(WAIT_FOR_RELEASE);
@@ -847,14 +709,12 @@ impl Hold {
         });
     }
 
-    /// The touch check took its turn: it no longer needs stopping.
     fn forget_touch_check(self) {
         let mut touch_check = self.touch_check;
         touch_check.set(None);
     }
 }
 
-/// What a cell holds, which it gives up, or none once the cell is gone.
 fn taken<T: 'static>(cell: CopyValue<Option<T>>) -> Option<T> {
     let mut cell = cell;
     let Ok(mut current) = cell.try_write() else {
@@ -885,43 +745,24 @@ fn default_label_of(direction: f64) -> &'static str {
     DECREASE
 }
 
-/// Base UI's `NumberField.Increment`: a `<button>` that steps the value
-/// up, once on a press and repeatedly while held. It is left out of the
-/// tab order, as the arrows step from the input, and turns off at the
-/// highest value. `aria_label` names it, "Increase" by default.
 #[component]
 pub fn NumberFieldIncrement(
-    /// The button's name.
-    #[props(into)]
-    aria_label: Option<String>,
-    /// The classes of the `<button>`.
-    #[props(into)]
-    class: Option<String>,
-    /// The button's content, such as an icon.
+    #[props(into)] aria_label: Option<String>,
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     stepper(1.0, aria_label, class, children)
 }
 
-/// Base UI's `NumberField.Decrement`: a `<button>` that steps the value
-/// down, once on a press and repeatedly while held. It is left out of the
-/// tab order, as the arrows step from the input, and turns off at the
-/// lowest value. `aria_label` names it, "Decrease" by default.
 #[component]
 pub fn NumberFieldDecrement(
-    /// The button's name.
-    #[props(into)]
-    aria_label: Option<String>,
-    /// The classes of the `<button>`.
-    #[props(into)]
-    class: Option<String>,
-    /// The button's content, such as an icon.
+    #[props(into)] aria_label: Option<String>,
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     stepper(-1.0, aria_label, class, children)
 }
 
-/// A stepper in `direction`: Base UI's `useNumberFieldStepperButton`.
 fn stepper(
     direction: f64,
     aria_label: Option<String>,
@@ -947,7 +788,6 @@ fn stepper(
     let default_label = default_label_of(direction);
     let label = aria_label.unwrap_or_else(|| default_label.to_string());
     let controls = context.id.read().clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(use_reactive((&is_disabled,), move |(is_disabled,)| {
         if is_disabled {
             hold.reset();
@@ -1114,10 +954,6 @@ fn stepper(
     }
 }
 
-/// Whether a click is the end of a press the hold already stepped for: a
-/// touch that held, or a click a pointer pressed for. A click from the
-/// keyboard or a screen reader comes with no press, and steps, as Base UI
-/// tells it by its click count of 0.
 fn skips_click(hold: Hold) -> bool {
     let mut was_pointer_pressed = hold.was_pointer_pressed;
     let was_pressed = *was_pointer_pressed.peek();

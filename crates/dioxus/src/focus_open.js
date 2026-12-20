@@ -1,15 +1,4 @@
-// Focus opening for one hover popup: the page side of Floating UI's
-// useFocus as Base UI 1.9.0 runs it for its tooltip and preview card. Rust
-// decides with ndekoui-core. The script hands it, in order, the focus
-// moves on the popup's triggers with what the decision reads from the page
-// at that moment, runs each trigger's timer and reads the page again once
-// a blur settles. Dioxus desktop and mobile run Rust outside the webview,
-// so the page work stays here, next to the events.
-//
-// Ported from Base UI 1.9.0, whose focus hook comes from Floating UI.
-// THIRD_PARTY_NOTICES.md holds the notice.
 const positionerAttribute = "data-ndekoui-positioner";
-// The elements that take typed text, as Base UI's `TYPEABLE_SELECTOR`.
 const typeableSelector =
   "input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])";
 const timers = new Map();
@@ -54,7 +43,6 @@ function popupElement() {
   return document.querySelector(`[${positionerAttribute}="${popupMark}"]`);
 }
 
-// The trigger that holds the node, with its element.
 function triggerHolding(node) {
   if (!isElement(node)) {
     return null;
@@ -73,7 +61,6 @@ function isDisabled(element) {
   return element.hasAttribute(disabledAttribute);
 }
 
-// Base UI's `isTargetInsideEnabledTrigger`.
 function isInsideEnabledTrigger(node) {
   const holder = triggerHolding(node);
   if (holder === null) {
@@ -82,7 +69,6 @@ function isInsideEnabledTrigger(node) {
   return !isDisabled(holder.element);
 }
 
-// Safari on macOS, as Base UI's `platform` tells it.
 function isMacSafari() {
   const isWebkit = CSS.supports("-webkit-backdrop-filter", "none");
   if (!isWebkit) {
@@ -94,7 +80,6 @@ function isMacSafari() {
   return isMacPlatform && !isIpad;
 }
 
-// Base UI's `matchesFocusVisible`: an engine that cannot tell counts as yes.
 function matchesFocusVisible(element) {
   try {
     return element.matches(":focus-visible");
@@ -108,8 +93,7 @@ function isKeyboardFocus(event) {
   if (!isElement(target)) {
     return true;
   }
-  // Safari fails to match `:focus-visible` when the focus came from
-  // outside the page.
+  // NOTE: Safari fails to match `:focus-visible` when the focus came from outside the page.
   const isFromOutside = !isElement(event.relatedTarget);
   const readsModality = isFromOutside && isMacSafari();
   if (!readsModality) {
@@ -181,7 +165,6 @@ function onFocusOut(event) {
   setTimer(holder.id, 0, () => settle(related, movedToGuard));
 }
 
-// A task after a blur: tells Rust where the focus went.
 function settle(related, movedToGuard) {
   const reference = triggerElement(activeTrigger);
   const focused = document.activeElement;

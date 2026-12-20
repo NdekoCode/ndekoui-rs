@@ -1,40 +1,3 @@
-//! React Aria Components' `Calendar` and `RangeCalendar` for Dioxus: a
-//! month grid whose days are buttons, with the buttons that turn the month
-//! and its heading. The arrow keys, Page Up, Page Down, Home and End move
-//! the focus from day to day, Enter and Space choose the focused day, and a
-//! range calendar takes its range in two presses or one drag. The parts
-//! write React Aria's attributes, and screen readers hear the month turn
-//! and each new choice as React Aria announces them.
-//!
-//! The calendar draws nothing until it knows today's date, which the
-//! browser gives once the page is mounted. A page script per calendar
-//! follows the grid's focus and the end of a range drag, since Dioxus
-//! desktop and mobile run Rust outside the webview.
-//!
-//! ```ignore
-//! use dioxus::prelude::*;
-//! use ndekoui_dioxus::aria_calendar::{
-//!     Calendar, CalendarButton, CalendarGrid, CalendarHeading, CalendarSlot,
-//! };
-//!
-//! let mut day = use_signal(|| None);
-//! rsx! {
-//!     Calendar { aria_label: "Due date", value: day, on_change: move |next| day.set(Some(next)),
-//!         header {
-//!             CalendarButton { which: CalendarSlot::Previous, "Back" }
-//!             CalendarHeading {}
-//!             CalendarButton { which: CalendarSlot::Next, "On" }
-//!         }
-//!         CalendarGrid {}
-//!     }
-//! }
-//! ```
-//!
-//! Ported from `react-aria-components` 1.22.1 (`Calendar`, `RangeCalendar`,
-//! `CalendarGrid`, `CalendarCell`, `Button`, `Heading`) and `react-aria`
-//! 3.53.1 (`useCalendarBase`, `useRangeCalendar`, `useCalendarGrid`,
-//! `useCalendarCell`), Apache License 2.0, Copyright 2019 Adobe.
-
 use dioxus::document::Eval;
 use dioxus::prelude::*;
 pub use ndekoui_core::aria_calendar::CalendarRange;
@@ -55,20 +18,14 @@ use crate::date::use_today;
 use crate::description::use_description;
 use crate::live_announcer::{DEFAULT_TIMEOUT_MS, Politeness, announce};
 
-/// The value of an attribute that is set.
 const TRUE: &str = "true";
 
-/// React Aria's visually hidden style, as React's server writes it.
 const VISUALLY_HIDDEN: &str = "border:0;clip:rect(0 0 0 0);clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;white-space:nowrap";
 
-/// How long a selection's announcement stays, in milliseconds.
 const SELECTION_TIMEOUT_MS: u64 = 4000;
 
-/// How long a finger rests on a day before a range drag starts, in
-/// milliseconds.
 const TOUCH_DRAG_DELAY_MS: u64 = 200;
 
-/// React Aria Components' default class names.
 const CALENDAR_CLASS: &str = "react-aria-Calendar";
 const RANGE_CALENDAR_CLASS: &str = "react-aria-RangeCalendar";
 const BUTTON_CLASS: &str = "react-aria-Button";
@@ -79,13 +36,10 @@ const HEADER_CELL_CLASS: &str = "react-aria-CalendarHeaderCell";
 const GRID_BODY_CLASS: &str = "react-aria-CalendarGridBody";
 const CELL_CLASS: &str = "react-aria-CalendarCell";
 
-/// The page side of one calendar.
 const SCRIPT: &str = include_str!("aria_calendar.js");
 
-/// Waits `ms` milliseconds on the page's clock.
 const SLEEP: &str = "const ms = await dioxus.recv(); await new Promise((done) => setTimeout(done, ms)); dioxus.send(true);";
 
-/// `"true"` when `is_set`, else no attribute.
 fn flag(is_set: bool) -> Option<&'static str> {
     if is_set {
         return Some(TRUE);
@@ -93,12 +47,10 @@ fn flag(is_set: bool) -> Option<&'static str> {
     None
 }
 
-/// The caller's class, or React Aria Components' own.
 fn class_or(class: Option<String>, own: &'static str) -> String {
     class.unwrap_or_else(|| own.to_string())
 }
 
-/// A value chosen by the caller, or held by the calendar itself.
 #[derive(Clone, Copy)]
 struct Chosen<T: 'static> {
     given: Option<ReadSignal<Option<T>>>,
@@ -138,14 +90,12 @@ impl<T: Copy + PartialEq + 'static> Chosen<T> {
     }
 }
 
-/// What the calendar chooses: one day or a range.
 #[derive(Clone, Copy)]
 enum Choice {
     Single(Chosen<CalendarDate>),
     Range(Chosen<CalendarRange>),
 }
 
-/// What the page script reports.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum PageEvent {
@@ -159,7 +109,6 @@ enum PageEvent {
     },
 }
 
-/// What Rust tells the page script while it runs.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum ScriptMessage {
@@ -167,7 +116,6 @@ enum ScriptMessage {
     Stop,
 }
 
-/// What Rust tells the page script first.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct ScriptSetup {
@@ -175,7 +123,6 @@ struct ScriptSetup {
     is_range: bool,
 }
 
-/// The calendar's state, shared by its parts.
 #[derive(Clone, Copy)]
 struct CalendarState {
     is_range: bool,
@@ -192,12 +139,9 @@ struct CalendarState {
     root_label: Memo<String>,
     next_focused: Signal<bool>,
     previous_focused: Signal<bool>,
-    /// Whether the calendar is in the page: its parts write their marks
-    /// for the page script from then on.
     is_mounted: Signal<bool>,
 }
 
-/// Whether `check` marks `date` unavailable.
 fn is_unavailable_by(check: Option<Callback<CalendarDate, bool>>, date: CalendarDate) -> bool {
     let Some(check) = check else {
         return false;
@@ -411,7 +355,6 @@ impl CalendarState {
         event.stop_propagation();
     }
 
-    /// A range being picked is committed when the focus leaves.
     fn commit_on_leave(&self) {
         let is_picking = self.anchor_date().is_some();
         if is_picking {
@@ -447,7 +390,6 @@ impl CalendarState {
     }
 }
 
-/// What the root reads from the calendar's props.
 #[derive(Clone, PartialEq)]
 struct Setup {
     is_range: bool,
@@ -498,7 +440,6 @@ impl Setup {
     }
 }
 
-/// The calendar once today's date is known: the caller's, else the page's.
 fn calendar_when_known(setup: Setup) -> Element {
     let page_today = use_today();
     let page_day = page_today();
@@ -518,7 +459,6 @@ fn opening_day(choice: Choice) -> Option<CalendarDate> {
     }
 }
 
-/// The value the cells read.
 fn value_of(choice: Choice, anchor: Signal<RangeAnchor>) -> CalendarValue {
     match choice {
         Choice::Single(chosen) => CalendarValue::Single(chosen.get()),
@@ -582,8 +522,6 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
     refocus_after_disabled_buttons(state);
     let mark = use_aria_mark();
     follow_page(state, mark.value());
-    // The effects of one render run in a row: this one comes after the page
-    // script's, which then waits for the render that writes the mark.
     use_effect(move || is_mounted.set(true));
     let own_class = match setup.is_range {
         true => RANGE_CALENDAR_CLASS,
@@ -623,9 +561,6 @@ fn CalendarRoot(setup: Setup, today: CalendarDate) -> Element {
     }
 }
 
-/// Starts the root's page script once mounted, follows its reports and
-/// tells it when a range drag holds the page's touches. The script looks
-/// for the root's mark, which the root writes once mounted.
 fn follow_page(state: CalendarState, mark: String) {
     let page = use_hook(|| CopyValue::new(None::<Eval>));
     use_effect(move || {
@@ -670,7 +605,6 @@ async fn listen(mut page: Eval, state: CalendarState) {
     }
 }
 
-/// The focused day stays inside the bounds a range's anchor leaves.
 fn keep_focus_in_bounds(state: CalendarState) {
     use_effect(move || {
         let options = (state.bounded)();
@@ -680,8 +614,6 @@ fn keep_focus_in_bounds(state: CalendarState) {
     });
 }
 
-/// Screen readers hear the month turn while the grid has no focus, and
-/// each new selection.
 fn announce_changes(state: CalendarState) {
     let last_title = use_hook(|| CopyValue::new(None::<String>));
     use_effect(move || {
@@ -716,8 +648,6 @@ fn announce_changes(state: CalendarState) {
     });
 }
 
-/// A month button that becomes disabled while focused hands the focus to
-/// the grid.
 fn refocus_after_disabled_buttons(state: CalendarState) {
     for slot in [CalendarSlot::Previous, CalendarSlot::Next] {
         let mut focused = state.slot_focus(slot);
@@ -734,40 +664,21 @@ fn refocus_after_disabled_buttons(state: CalendarState) {
     }
 }
 
-/// A calendar to choose one day: React Aria Components' `Calendar`.
 #[component]
 pub fn Calendar(
-    /// `aria-label`; the month's title follows it.
     aria_label: Option<String>,
-    /// The chosen day, held by the caller.
     value: Option<ReadSignal<Option<CalendarDate>>>,
-    /// The chosen day at first, held by the calendar.
     default_value: Option<CalendarDate>,
-    /// Called with each day chosen.
     on_change: Option<EventHandler<CalendarDate>>,
-    /// The first day that can be chosen.
     min_value: Option<CalendarDate>,
-    /// The last day that can be chosen.
     max_value: Option<CalendarDate>,
-    /// The calendar takes no input.
-    #[props(default)]
-    is_disabled: bool,
-    /// The calendar shows its value and moves its focus, but chooses nothing.
-    #[props(default)]
-    is_read_only: bool,
-    /// The value shows as invalid.
-    #[props(default)]
-    is_invalid: bool,
-    /// The weekday the weeks start on, else Sunday.
+    #[props(default)] is_disabled: bool,
+    #[props(default)] is_read_only: bool,
+    #[props(default)] is_invalid: bool,
     first_day_of_week: Option<WeekdayIndex>,
-    /// Days that cannot be chosen.
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
-    /// The root's class, else `react-aria-Calendar`.
     class: Option<String>,
-    /// Today, the page's when left out. Given, the server's render draws
-    /// the month, as React Aria's does.
     today: Option<CalendarDate>,
-    /// The parts: buttons, heading and grid.
     children: Element,
 ) -> Element {
     calendar_when_known(Setup {
@@ -792,41 +703,21 @@ pub fn Calendar(
     })
 }
 
-/// A calendar to choose a range of days: React Aria Components'
-/// `RangeCalendar`.
 #[component]
 pub fn RangeCalendar(
-    /// `aria-label`; the month's title follows it.
     aria_label: Option<String>,
-    /// The chosen range, held by the caller.
     value: Option<ReadSignal<Option<CalendarRange>>>,
-    /// The chosen range at first, held by the calendar.
     default_value: Option<CalendarRange>,
-    /// Called with each range chosen.
     on_change: Option<EventHandler<CalendarRange>>,
-    /// The first day that can be chosen.
     min_value: Option<CalendarDate>,
-    /// The last day that can be chosen.
     max_value: Option<CalendarDate>,
-    /// The calendar takes no input.
-    #[props(default)]
-    is_disabled: bool,
-    /// The calendar shows its value and moves its focus, but chooses nothing.
-    #[props(default)]
-    is_read_only: bool,
-    /// The value shows as invalid.
-    #[props(default)]
-    is_invalid: bool,
-    /// The weekday the weeks start on, else Sunday.
+    #[props(default)] is_disabled: bool,
+    #[props(default)] is_read_only: bool,
+    #[props(default)] is_invalid: bool,
     first_day_of_week: Option<WeekdayIndex>,
-    /// Days that cannot be chosen.
     is_date_unavailable: Option<Callback<CalendarDate, bool>>,
-    /// The root's class, else `react-aria-RangeCalendar`.
     class: Option<String>,
-    /// Today, the page's when left out. Given, the server's render draws
-    /// the month, as React Aria's does.
     today: Option<CalendarDate>,
-    /// The parts: buttons, heading and grid.
     children: Element,
 ) -> Element {
     calendar_when_known(Setup {
@@ -851,17 +742,13 @@ pub fn RangeCalendar(
     })
 }
 
-/// The month button a [`CalendarButton`] is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CalendarSlot {
-    /// Turns to the previous month.
     Previous,
-    /// Turns to the next month.
     Next,
 }
 
 impl CalendarSlot {
-    /// The button's `slot`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Previous => "previous",
@@ -869,7 +756,6 @@ impl CalendarSlot {
         }
     }
 
-    /// The button's `aria-label`.
     pub fn label(self) -> &'static str {
         match self {
             Self::Previous => LABEL_PREVIOUS,
@@ -878,7 +764,6 @@ impl CalendarSlot {
     }
 }
 
-/// A month button's `tabindex`: none while disabled.
 fn button_tab_index(is_disabled: bool) -> Option<&'static str> {
     if is_disabled {
         return None;
@@ -886,17 +771,8 @@ fn button_tab_index(is_disabled: bool) -> Option<&'static str> {
     Some("0")
 }
 
-/// A button that turns the month: React Aria Components' `Button` in a
-/// calendar's `previous` or `next` slot.
 #[component]
-pub fn CalendarButton(
-    /// Which month it turns to.
-    which: CalendarSlot,
-    /// The button's class, else `react-aria-Button`.
-    class: Option<String>,
-    /// The button's content.
-    children: Element,
-) -> Element {
+pub fn CalendarButton(which: CalendarSlot, class: Option<String>, children: Element) -> Element {
     let state = use_context::<CalendarState>();
     let id = use_aria_id();
     let mark = use_aria_mark();
@@ -945,13 +821,8 @@ pub fn CalendarButton(
     }
 }
 
-/// The month's title, hidden from screen readers, which hear the root's
-/// label: React Aria Components' `Heading` in a calendar.
 #[component]
-pub fn CalendarHeading(
-    /// The heading's class, else `react-aria-Heading`.
-    class: Option<String>,
-) -> Element {
+pub fn CalendarHeading(class: Option<String>) -> Element {
     let state = use_context::<CalendarState>();
     let title = (state.title)();
     rsx! {
@@ -959,16 +830,12 @@ pub fn CalendarHeading(
     }
 }
 
-/// A day as a cell's class sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CalendarCellDay {
-    /// The cell's day.
     pub date: CalendarDate,
-    /// The day is today.
     pub is_today: bool,
 }
 
-/// What the cells of a grid share.
 #[derive(Clone, Copy)]
 struct GridContext {
     state: CalendarState,
@@ -977,19 +844,12 @@ struct GridContext {
     cell_class: CopyValue<Option<Callback<CalendarCellDay, String>>>,
 }
 
-/// The month's grid of days: React Aria Components' `CalendarGrid`, with
-/// its header, body and cells.
 #[component]
 pub fn CalendarGrid(
-    /// The grid's class, else `react-aria-CalendarGrid`.
     class: Option<String>,
-    /// The header's class, else `react-aria-CalendarGridHeader`.
     header_class: Option<String>,
-    /// Each weekday's class, else `react-aria-CalendarHeaderCell`.
     header_cell_class: Option<String>,
-    /// The body's class, else `react-aria-CalendarGridBody`.
     body_class: Option<String>,
-    /// Each day's class, else `react-aria-CalendarCell`.
     cell_class: Option<Callback<CalendarCellDay, String>>,
 ) -> Element {
     let state = use_context::<CalendarState>();
@@ -1049,8 +909,6 @@ pub fn CalendarGrid(
     }
 }
 
-/// When a range's end is pressed, the other end, which becomes the
-/// anchor of a drag.
 fn boundary_anchor(
     highlighted: Option<CalendarRange>,
     date: CalendarDate,
@@ -1069,12 +927,10 @@ fn boundary_anchor(
     None
 }
 
-/// What one cell's press remembers between its callbacks.
 #[derive(Clone, Copy)]
 struct CellPress {
     is_anchor_pressed: CopyValue<bool>,
     is_boundary_pressed: CopyValue<bool>,
-    /// The touch drag waiting to start, by its number.
     touch_timer: CopyValue<Option<u64>>,
     timer_count: CopyValue<u64>,
 }
@@ -1104,7 +960,6 @@ impl CellPress {
         flag.set(is_pressed);
     }
 
-    /// Runs `start` after the touch delay, unless the timer is cleared.
     fn start_after_delay(&self, start: impl FnOnce() + 'static) {
         let number = *self.timer_count.peek() + 1;
         let mut count = self.timer_count;
@@ -1222,8 +1077,6 @@ fn press_day(state: CalendarState, cell: Memo<CellState>) {
     focus_day(state, date);
 }
 
-/// A pointer over a day moves a range being picked to it; a finger only
-/// while it drags.
 fn highlight(state: CalendarState, cell: Memo<CellState>, pointer_type: &str) {
     let is_touch = pointer_type == "touch";
     let is_dragging = *state.is_dragging.peek();
@@ -1241,8 +1094,6 @@ fn highlight(state: CalendarState, cell: Memo<CellState>, pointer_type: &str) {
     state.set_focused_date(date);
 }
 
-/// The focused day takes the page's focus, and comes into view unless the
-/// page was last used with a pointer.
 fn follow_focus(cell: Memo<CellState>, mark: String) {
     let is_focused = use_memo(move || cell.read().is_focused);
     use_effect(move || {
@@ -1259,7 +1110,6 @@ fn follow_focus(cell: Memo<CellState>, mark: String) {
     });
 }
 
-/// The class a day's cell takes.
 fn cell_class_of(grid: GridContext, date: CalendarDate) -> String {
     let is_today = grid.state.options.read().today == date;
     let day = CalendarCellDay { date, is_today };
@@ -1270,7 +1120,6 @@ fn cell_class_of(grid: GridContext, date: CalendarDate) -> String {
     cell_class.call(day)
 }
 
-/// One day: React Aria Components' `CalendarCell`.
 #[component]
 fn CalendarCell(week: usize, day: usize) -> Element {
     let grid = use_context::<GridContext>();

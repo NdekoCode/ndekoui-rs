@@ -1,25 +1,3 @@
-//! Focus opening a hover popup for Dioxus: a tooltip or a preview card also
-//! opens while one of its triggers has the keyboard focus, and closes when
-//! the focus goes elsewhere, as Floating UI's `useFocus` runs inside Base
-//! UI 1.9.0. `ndekoui_core::focus_open` decides in Rust. A page script hands
-//! it the focus moves of the triggers and runs their timers, since Dioxus
-//! desktop and mobile run Rust outside the webview.
-//!
-//! ```ignore
-//! let focus = use_focus_open(FocusOpenOptions::new(open, active_trigger, on_open, on_close));
-//! // Each trigger, once mounted, and when it leaves:
-//! focus.add_trigger(id, anchor);
-//! focus.remove_trigger(id);
-//! // The part that draws the positioner, once mounted, and when it leaves:
-//! focus.set_popup(Some(&anchored));
-//! focus.set_popup(None);
-//! // The root, each time the popup opens or closes, whatever the reason:
-//! focus.open_changed(reason);
-//! ```
-//!
-//! A trigger with `data-trigger-disabled` opens nothing, and a focus that
-//! moves to it does not keep the popup open.
-
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use ndekoui_core::focus_open::{FocusOpen, FocusVerdict, SettledBlur, TriggerFocus};
@@ -29,29 +7,19 @@ use serde::{Deserialize, Serialize};
 
 use crate::position::{Anchor, AnchorPosition};
 
-/// The page side of one popup's focus opening.
 const SCRIPT: &str = include_str!("focus_open.js");
 
-/// What a focus opening reads and calls. The switches are read from the
-/// latest render, the signals and callbacks when an event arrives.
 #[derive(Clone, Copy, PartialEq)]
 pub struct FocusOpenOptions {
-    /// The focus opens and closes the popup.
     pub enabled: bool,
-    /// Milliseconds from the focus to the opening, 0 for at once.
     pub delay: u32,
-    /// The popup is open.
     pub open: Signal<bool>,
-    /// The trigger the popup belongs to.
     pub trigger: Signal<Option<TriggerId>>,
-    /// Opens the popup from this trigger, with the reason `trigger-focus`.
     pub on_open: Callback<TriggerId>,
-    /// Closes the popup, with the reason `trigger-focus`.
     pub on_close: Callback<()>,
 }
 
 impl FocusOpenOptions {
-    /// Enabled, with no delay.
     pub fn new(
         open: Signal<bool>,
         trigger: Signal<Option<TriggerId>>,
@@ -69,32 +37,21 @@ impl FocusOpenOptions {
     }
 }
 
-/// What the part keeps between events.
 struct FocusState {
     decision: FocusOpen,
-    /// Each trigger and the number of its anchor's mark.
     triggers: Vec<(TriggerId, u64)>,
     script: Option<Eval>,
-    /// Counts each start and stop of a trigger's delay, so the end of one
-    /// Rust stopped is dropped.
     generation: u64,
-    /// The trigger whose delay runs, with its generation.
     running: Option<(TriggerId, u64)>,
-    /// The positioner's mark the script last heard of.
     popup: Option<u64>,
 }
 
-/// The focus opening of one popup: hand it the triggers, the positioner and
-/// the popup's open changes.
 #[derive(Clone, Copy, PartialEq)]
 pub struct FocusOpening {
     options: CopyValue<FocusOpenOptions>,
     state: CopyValue<FocusState>,
 }
 
-/// Opens the popup that `options` describe while one of its triggers has
-/// the keyboard focus. Call it in the part that holds the popup's state,
-/// such as its root.
 pub fn use_focus_open(options: FocusOpenOptions) -> FocusOpening {
     let mut latest = use_hook(|| CopyValue::new(options));
     latest.set(options);
@@ -112,7 +69,6 @@ pub fn use_focus_open(options: FocusOpenOptions) -> FocusOpening {
         options: latest,
         state,
     };
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || focus.start());
     let trigger = options.trigger;
     use_effect(move || {
@@ -124,7 +80,6 @@ pub fn use_focus_open(options: FocusOpenOptions) -> FocusOpening {
 }
 
 impl FocusOpening {
-    /// A trigger mounted: the element `anchor` marks.
     pub fn add_trigger(&self, id: TriggerId, anchor: Anchor) {
         let entry = (id, anchor.number());
         let Ok(mut state) = self.state.try_write_unchecked() else {
@@ -136,7 +91,6 @@ impl FocusOpening {
         self.send_triggers();
     }
 
-    /// A trigger left the page.
     pub fn remove_trigger(&self, id: TriggerId) {
         let Ok(mut state) = self.state.try_write_unchecked() else {
             return;
@@ -146,8 +100,6 @@ impl FocusOpening {
         self.send_triggers();
     }
 
-    /// The popup's positioner mounted, or left the page with `None`: the
-    /// focus that moves into it keeps the popup open.
     pub fn set_popup(&self, positioner: Option<&AnchorPosition>) {
         let mark = positioner.map(AnchorPosition::number);
         let Ok(mut state) = self.state.try_write_unchecked() else {
@@ -160,8 +112,6 @@ impl FocusOpening {
         }
     }
 
-    /// The popup opened or closed for `reason`: after Escape or a press on
-    /// the trigger, the focus left there opens nothing.
     pub fn open_changed(&self, reason: OpenChangeReason) {
         let trigger = self.active_trigger();
         if let Ok(mut state) = self.state.try_write_unchecked() {
@@ -169,7 +119,6 @@ impl FocusOpening {
         }
     }
 
-    /// Starts the page script, once, with what the part holds so far.
     fn start(self) {
         let Ok(state) = self.state.try_peek() else {
             return;
@@ -194,7 +143,6 @@ impl FocusOpening {
         self.send(&PageMessage::Active { trigger: active });
     }
 
-    /// The trigger the popup belongs to now.
     fn active_trigger(self) -> Option<TriggerId> {
         let options = self.latest_options()?;
         let held = options.trigger.try_peek().ok()?;
@@ -296,8 +244,6 @@ impl FocusOpening {
         }
     }
 
-    /// The trigger's timer now waits for the blur to settle: a delay still
-    /// running for it ends without opening.
     fn trigger_blurred(self, trigger: TriggerId) {
         let Ok(mut state) = self.state.try_write_unchecked() else {
             return;
@@ -326,8 +272,6 @@ impl FocusOpening {
         }
     }
 
-    /// The window lost the focus: a closed popup's focused trigger stays
-    /// closed when the person comes back.
     fn window_blurred(self, options: &FocusOpenOptions, focused_trigger: Option<TriggerId>) {
         let is_open = options.open.try_peek().is_ok_and(|open| *open);
         if let Ok(mut state) = self.state.try_write_unchecked() {
@@ -335,7 +279,6 @@ impl FocusOpening {
         }
     }
 
-    /// Starts the trigger's timer: the open delay of a focus.
     fn start_delay(self, trigger: TriggerId, delay: u32) {
         let Ok(mut state) = self.state.try_write_unchecked() else {
             return;
@@ -351,7 +294,6 @@ impl FocusOpening {
         });
     }
 
-    /// The delay ended: it opens unless the trigger is blocked by then.
     fn delay_ended(self, options: &FocusOpenOptions, trigger: TriggerId, generation: u64) {
         let Ok(mut state) = self.state.try_write_unchecked() else {
             return;
@@ -369,8 +311,6 @@ impl FocusOpening {
     }
 }
 
-/// Hands the part each event of its page script, for as long as the
-/// popup's root lives.
 async fn listen(focus: FocusOpening, mut script: Eval) {
     loop {
         let received = script.recv::<ScriptEvent>().await;
@@ -383,32 +323,30 @@ async fn listen(focus: FocusOpening, mut script: Eval) {
     }
 }
 
-/// What Rust tells the script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum PageMessage {
-    /// The attribute of a disabled trigger, before anything else.
     Setup {
         #[serde(rename = "disabledAttribute")]
         disabled_attribute: &'static str,
     },
-    /// Each trigger and the number of its anchor's mark.
-    Triggers { triggers: Vec<(TriggerId, u64)> },
-    /// The number of the positioner's mark, while it is mounted.
-    Popup { mark: Option<u64> },
-    /// The trigger the popup belongs to.
-    Active { trigger: Option<TriggerId> },
-    /// Start the trigger's open delay, replacing its running timer.
+    Triggers {
+        triggers: Vec<(TriggerId, u64)>,
+    },
+    Popup {
+        mark: Option<u64>,
+    },
+    Active {
+        trigger: Option<TriggerId>,
+    },
     Delay {
         trigger: TriggerId,
         ms: u32,
         generation: u64,
     },
-    /// Stop listening.
     Close,
 }
 
-/// What the script tells Rust.
 #[derive(Deserialize)]
 #[serde(
     tag = "kind",
@@ -416,24 +354,25 @@ enum PageMessage {
     rename_all_fields = "camelCase"
 )]
 enum ScriptEvent {
-    /// A trigger took the focus.
     Focus {
         trigger: TriggerId,
         is_visible: bool,
         from_enabled_trigger: bool,
     },
-    /// A trigger lost the focus.
-    Blur { trigger: TriggerId },
-    /// A task after the last blur: where the focus went.
+    Blur {
+        trigger: TriggerId,
+    },
     Settled {
         left_page: bool,
         stays_inside: bool,
         onto_enabled_trigger: bool,
     },
-    /// The pointer left a trigger.
     PointerLeft,
-    /// The window lost the focus, with the popup's trigger when it had it.
-    WindowBlur { focused_trigger: Option<TriggerId> },
-    /// A trigger's open delay ended.
-    DelayEnded { trigger: TriggerId, generation: u64 },
+    WindowBlur {
+        focused_trigger: Option<TriggerId>,
+    },
+    DelayEnded {
+        trigger: TriggerId,
+        generation: u64,
+    },
 }

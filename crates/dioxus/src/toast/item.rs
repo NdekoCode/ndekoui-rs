@@ -1,7 +1,3 @@
-//! One toast of a stack: it measures itself and slides in, keeps its place
-//! as newer toasts arrive, closes after its time unless the stack is open,
-//! follows a swipe and leaves.
-
 use dioxus::core::{Task, spawn_forever};
 use dioxus::document::{Eval, EvalError};
 use dioxus::html::input_data::MouseButton;
@@ -21,24 +17,20 @@ use crate::icons::XIcon;
 use crate::time::{now_ms, wait_ms};
 use crate::use_id;
 
-/// The script that measures the toast and keeps the pointer on it.
 const SCRIPT: &str = include_str!("toast.js");
 
-/// What the toast's script sends.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum ToastEvent {
-    /// The toast's height.
-    Height { value: f64 },
-    /// A press on the toast, and whether its target is a button.
+    Height {
+        value: f64,
+    },
     Press {
         #[serde(rename = "onButton")]
         on_button: bool,
     },
 }
-/// What asks the script to measure the toast again.
 const MEASURE: &str = "measure";
-/// What stops the script.
 const CLOSE: &str = "close";
 
 fn bool_text(value: bool) -> &'static str {
@@ -48,7 +40,6 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
-/// How many toasts of the stack ask for the same position as this one.
 fn count_of(entries: &[ToastEntry], position: Option<ToastPosition>) -> usize {
     let mut count = 0;
     for entry in entries {
@@ -71,8 +62,6 @@ fn heights_of(heights: &[ToastHeight], position: Option<ToastPosition>) -> Vec<T
     kept
 }
 
-/// The offset the style shows: the one saved as the toast left, once it
-/// has.
 fn shown_offset(is_removed: bool, offset_before_remove: f64, offset: f64) -> f64 {
     if is_removed {
         return offset_before_remove;
@@ -80,7 +69,6 @@ fn shown_offset(is_removed: bool, offset_before_remove: f64, offset: f64) -> f64
     offset
 }
 
-/// Class names joined with spaces, the empty and missing ones left out.
 fn join_classes(parts: &[Option<&str>]) -> String {
     let mut classes = Vec::new();
     for part in parts.iter().flatten() {
@@ -92,7 +80,6 @@ fn join_classes(parts: &[Option<&str>]) -> String {
     classes.join(" ")
 }
 
-/// A part's class from the stack's class names and from the toast's own.
 fn part_classes(
     config: &StackConfig,
     record: &ToastRecord,
@@ -132,7 +119,6 @@ fn description_classes(config: &StackConfig, record: &ToastRecord) -> String {
     join_classes(&parts)
 }
 
-/// `data-invert`: the toast's own when on, else the stack's.
 fn invert_of(own: Option<bool>, stack: Option<bool>) -> Option<bool> {
     let is_own_on = own == Some(true);
     if is_own_on {
@@ -141,7 +127,6 @@ fn invert_of(own: Option<bool>, stack: Option<bool>) -> Option<bool> {
     stack
 }
 
-/// A close timer's delay: the browser's timer holds at most `i32::MAX`.
 fn delay_of(delay: f64) -> u64 {
     let longest = f64::from(i32::MAX);
     let clamped = delay.clamp(0.0, longest);
@@ -154,7 +139,6 @@ fn call_back(callback: Option<&ToastCallback>, id: &ndekoui_core::toast::ToastId
     }
 }
 
-/// What the close timer's effect follows.
 #[derive(Clone, Copy, PartialEq)]
 struct Timing {
     is_expanded: bool,
@@ -163,7 +147,6 @@ struct Timing {
     revision: u64,
 }
 
-/// One toast's state, which its handlers, effects and script share.
 #[derive(Clone, Copy)]
 struct ToastState {
     stack: Stack,
@@ -172,10 +155,7 @@ struct ToastState {
     removed: Signal<bool>,
     swipe: Signal<Swipe>,
     swipe_amount: Signal<Option<SwipeAmount>>,
-    /// Its `data-swiped`, one task behind the swipe, as sonner renders it
-    /// after the browser has handled the move: turned on within the move,
-    /// its `user-select: none` makes WebKit select the toast's text sooner,
-    /// and the selection stops the swipe one move early.
+    // NOTE: one task late: set within the move, `user-select: none` makes WebKit select the text and stop the swipe.
     shown_swiped: Signal<bool>,
     offset_before_remove: Signal<f64>,
     initial_height: Signal<f64>,
@@ -187,7 +167,6 @@ struct ToastState {
 }
 
 impl ToastState {
-    /// Starts the script, once the toast is on the page.
     fn open(mut self, mark: String) {
         let is_open = self.script.peek().is_some();
         if is_open {
@@ -210,8 +189,6 @@ impl ToastState {
         let _ = script.send(message);
     }
 
-    /// The script measured the toast: at first it takes its place in the
-    /// stack and slides in, then its place follows its height.
     fn measured(mut self, height: f64) {
         self.initial_height.set(height);
         let (id, position) = self
@@ -232,8 +209,6 @@ impl ToastState {
         self.mounted.set(true);
     }
 
-    /// The toast leaves: it keeps its offset, gives its place up, and goes
-    /// once its exit has played.
     fn delete(mut self) {
         self.removed.set(true);
         let offset = *self.offset.peek();
@@ -276,8 +251,6 @@ impl ToastState {
         self.close_task.set(None);
     }
 
-    /// The close timer, paused while the stack is open or pressed, or the
-    /// page hidden.
     fn follow_timer(mut self, timing: Timing) {
         self.cancel_close();
         let (kind, own_duration) = self
@@ -310,7 +283,6 @@ impl ToastState {
         self.delete();
     }
 
-    /// Dismissed through `dismiss`.
     fn follow_delete(self, should_delete: bool) {
         let is_removed = *self.removed.peek();
         if !should_delete || is_removed {
@@ -320,13 +292,6 @@ impl ToastState {
         self.call_on_dismiss();
     }
 
-    /// The script saw a press on the toast, and whether its target is a
-    /// button: as in sonner, a press on a button starts no swipe, whether
-    /// the button is the toast's own or one of a custom toast's. On the
-    /// web the toast's handler has already started the swipe, which the
-    /// press on a button drops before the next frame. Where Rust runs
-    /// outside the webview the word may come first, and the coming press
-    /// reads it.
     fn pressed(mut self, on_button: bool) {
         let is_tracking = self.swipe.peek().is_tracking();
         if !is_tracking {
@@ -429,7 +394,6 @@ impl ToastState {
         self.set_swipe(next);
     }
 
-    /// The toast is gone: its timer, its place and its script go too.
     fn forget(self) {
         self.cancel_close();
         let id = self.latest.try_peek().map(|record| record.id.clone());
@@ -443,7 +407,6 @@ impl ToastState {
     }
 }
 
-/// Reads the script's heights and presses for as long as the toast lives.
 async fn follow_page(state: ToastState, mut page: Eval) {
     loop {
         let received = page.recv::<ToastEvent>().await;
@@ -456,7 +419,6 @@ async fn follow_page(state: ToastState, mut page: Eval) {
     }
 }
 
-/// One toast of a stack: sonner's `Toast`.
 #[component]
 pub(super) fn ToastItem(entry: ToastEntry, index: usize, position: ToastPosition) -> Element {
     let stack = use_context::<Stack>();
@@ -499,13 +461,11 @@ pub(super) fn ToastItem(entry: ToastEntry, index: usize, position: ToastPosition
         script: use_hook(|| CopyValue::new(None)),
     };
 
-    // Effects run once the page has the render, and never on the server.
     let follow_duration = use_reactive((&duration,), move |(duration,)| {
         let mut timer = state.timer;
         timer.write().set_duration(duration);
     });
     use_effect(follow_duration);
-    // Measured again when its content changes.
     let is_mounted = (state.mounted)();
     let remeasure = use_reactive((&is_mounted, &record.revision), move |(is_mounted, _)| {
         if is_mounted {
@@ -658,8 +618,6 @@ fn close_button_view(config: &StackConfig, record: &ToastRecord, state: ToastSta
     }
 }
 
-/// The toast's icon: a loader while it waits, then its own icon or its
-/// kind's. A promise's toast keeps the loader, hidden, once it settles.
 fn icon_view(config: &StackConfig, record: &ToastRecord) -> Element {
     let own_icon = record.options.icon.clone().unwrap_or_default();
     let is_hidden = matches!(own_icon, ToastIcon::Hidden);
@@ -716,7 +674,6 @@ fn loader_view(
     }
 }
 
-/// A custom toast's view, else its title.
 fn title_view(record: &ToastRecord) -> Element {
     if let Some(custom) = &record.custom {
         return custom();

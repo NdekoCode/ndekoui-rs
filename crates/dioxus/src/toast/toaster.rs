@@ -1,6 +1,3 @@
-//! The `Toaster`: the region that holds the page's stacks of toasts, one
-//! list for each corner its toasts ask for.
-
 use std::rc::Rc;
 
 use dioxus::core::spawn_forever;
@@ -20,10 +17,8 @@ use super::store::{self, Published, ToastRecord, wait_frame};
 use crate::use_id;
 use crate::visibility::use_document_visible;
 
-/// The script that follows the page for the region.
 const SCRIPT: &str = include_str!("toaster.js");
 
-/// The icon of each kind of toast, and the close button's glyph.
 #[derive(Clone, Default)]
 pub struct ToastIcons {
     pub success: Option<ToastView>,
@@ -48,7 +43,6 @@ impl ToastIcons {
     }
 }
 
-/// Icons are the same when they are the very same views.
 fn is_same_view(first: Option<&ToastView>, second: Option<&ToastView>) -> bool {
     match (first, second) {
         (Some(first), Some(second)) => Rc::ptr_eq(first, second),
@@ -77,15 +71,12 @@ impl PartialEq for ToastIcons {
     }
 }
 
-/// A toast as a stack holds it: dismissed ones stay, `delete`d, until their
-/// exit ends.
 #[derive(Clone, PartialEq)]
 pub(super) struct ToastEntry {
     pub(super) record: ToastRecord,
     pub(super) delete: bool,
 }
 
-/// What a `Toaster`'s props fix for all its toasts, as it first draws.
 pub(super) struct StackConfig {
     pub(super) invert: Option<bool>,
     pub(super) expand: bool,
@@ -104,11 +95,9 @@ pub(super) struct StackConfig {
     dir: Option<ToasterDir>,
 }
 
-/// What the script sends.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum PageEvent {
-    /// A key the page heard, and whether the focus was in the stack.
     Key {
         code: String,
         alt: bool,
@@ -118,29 +107,28 @@ enum PageEvent {
         #[serde(rename = "inList")]
         in_list: bool,
     },
-    /// A press on a list started or ended.
-    Interacting { value: bool },
-    /// Whether the page has text selected.
-    Selection { value: bool },
-    /// Whether the system's scheme is dark.
-    Scheme { value: bool },
-    /// The page's text direction.
-    Direction { value: String },
+    Interacting {
+        value: bool,
+    },
+    Selection {
+        value: bool,
+    },
+    Scheme {
+        value: bool,
+    },
+    Direction {
+        value: String,
+    },
 }
 
-/// What Rust tells the script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum ToasterMessage {
-    /// Focus the stack, for its hotkey.
     FocusList,
-    /// A list went away: give the focus back, if it took it.
     RestoreFocus,
-    /// The region is gone: stop.
     Close,
 }
 
-/// What a `Toaster`'s lists and toasts share.
 #[derive(Clone, Copy)]
 pub(super) struct Stack {
     pub(super) toasts: Signal<Vec<ToastEntry>>,
@@ -157,8 +145,6 @@ pub(super) struct Stack {
 }
 
 impl Stack {
-    /// A toast's exit has ended: it leaves the stack, and the history learns
-    /// it is gone if nothing dismissed it there.
     pub(super) fn remove_toast(self, id: &ToastId) {
         let mut toasts = self.toasts;
         let mut was_deleted = false;
@@ -183,7 +169,6 @@ impl Stack {
         }
     }
 
-    /// Starts the script, once the region carries its mark.
     fn open(self, mark: String) {
         let is_open = self.script.peek().is_some();
         if is_open {
@@ -243,7 +228,6 @@ impl Stack {
     }
 }
 
-/// Writes a flag only when it changes, and not once it is gone.
 fn set_flag(mut flag: Signal<bool>, value: bool) {
     let current = flag.try_peek().map(|current| *current);
     let is_same = current.is_ok_and(|current| current == value);
@@ -260,7 +244,6 @@ fn is_deleted(toasts: &[ToastEntry], id: &ToastId) -> bool {
     entry.delete
 }
 
-/// Reads the script's events for as long as the region lives.
 async fn listen(stack: Stack, mut page: Eval) {
     loop {
         let received = page.recv::<PageEvent>().await;
@@ -272,49 +255,27 @@ async fn listen(stack: Stack, mut page: Eval) {
     }
 }
 
-/// The page's stacks of toasts: sonner's `Toaster`. It listens to
-/// `toast()` and shows the toasts meant for it, newest at the front, in a
-/// region alt+T reaches. Its props are read as it first draws, but for
-/// `theme`, which it follows.
 #[component]
 pub fn Toaster(
-    /// Shows only the toasts given this `toaster_id`; without it, those
-    /// given none.
-    #[props(into)]
-    id: Option<String>,
+    #[props(into)] id: Option<String>,
     invert: Option<bool>,
-    /// Where the stack sits, `BottomRight` by default.
-    #[props(default)]
-    position: ToastPosition,
-    /// The keys that open the stack and focus it, as `KeyboardEvent` names
-    /// them: `altKey` and `KeyT` by default.
+    #[props(default)] position: ToastPosition,
     hotkey: Option<Vec<&'static str>>,
-    /// Keeps the stack open.
-    #[props(default)]
-    expand: bool,
+    #[props(default)] expand: bool,
     #[props(default)] close_button: bool,
-    /// The lists' classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(default)] offset: ViewportOffset,
     #[props(default)] mobile_offset: ViewportOffset,
     #[props(default)] theme: ToasterTheme,
     rich_colors: Option<bool>,
-    /// How long each toast stays, in milliseconds: 4000 by default.
     duration: Option<f64>,
-    /// The lists' inline style, written over their own.
-    #[props(into)]
-    style: Option<String>,
+    #[props(into)] style: Option<String>,
     #[props(default = VISIBLE_TOASTS)] visible_toasts: usize,
     #[props(default)] toast_options: ToastDefaults,
     dir: Option<ToasterDir>,
-    /// The room between toasts of an open stack, in pixels.
-    #[props(default = GAP)]
-    gap: f64,
+    #[props(default = GAP)] gap: f64,
     #[props(default)] icons: ToastIcons,
-    /// The region's name in place of "Notifications alt+T".
-    #[props(into)]
-    custom_aria_label: Option<String>,
+    #[props(into)] custom_aria_label: Option<String>,
     #[props(into)] container_aria_label: Option<String>,
     swipe_directions: Option<SwipeDirections>,
 ) -> Element {
@@ -376,7 +337,6 @@ pub fn Toaster(
         script,
     });
 
-    // Effects run once the page has the render, and never on the server.
     let script_mark = mark_id.clone();
     use_effect(move || {
         let has_mounted = is_mounted();
@@ -388,7 +348,6 @@ pub fn Toaster(
         let key = store::subscribe(move |published| receive(toasts, published));
         subscription.set(Some(key));
     });
-    // A stack of one toast or none is never open.
     use_effect(move || {
         let count = toasts.read().len();
         if count <= 1 {
@@ -436,8 +395,6 @@ pub fn Toaster(
     }
 }
 
-/// What a stack does with a toast it hears of: it adds or updates it at
-/// once, or marks it deleted on the next frame.
 fn receive(mut toasts: Signal<Vec<ToastEntry>>, published: Published) {
     match published {
         Published::Dismiss(id) => {
@@ -492,8 +449,6 @@ fn toasts_of_toaster(all: &[ToastEntry], toaster_id: Option<&str>) -> Vec<ToastE
     shown
 }
 
-/// The corners with lists: the stack's own, then those the page's toasts
-/// ask for, once each, theirs or another stack's.
 fn possible_positions(own: ToastPosition, toasts: &[ToastEntry]) -> Vec<ToastPosition> {
     let mut positions = vec![own];
     for entry in toasts {
@@ -529,7 +484,6 @@ fn toasts_in_list(all: &[ToastEntry], position: ToastPosition, is_first: bool) -
     listed
 }
 
-/// One corner's list of toasts.
 #[component]
 fn ToastList(position: ToastPosition, is_first: bool, theme: &'static str, dir: String) -> Element {
     let stack = use_context::<Stack>();

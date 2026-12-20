@@ -1,27 +1,3 @@
-//! Escape and a press outside close a popup, for Dioxus, as Floating UI's
-//! `useDismiss` decides inside Base UI 1.9.0. A script listens to the page
-//! while the popup is open, since Dioxus desktop and mobile run Rust outside
-//! the webview, and reports each event with what the page showed;
-//! `ndekoui_core::dismiss` decides, in the order the events came.
-//!
-//! ```ignore
-//! use_dismiss(DismissOptions {
-//!     open: is_open(),
-//!     popup_id: popup_in_page.then(|| popup_id.clone()),
-//!     trigger_ids: vec![trigger_id.clone()],
-//!     on_dismiss: Some(use_callback(move |dismissal: Dismissal| close(dismissal))),
-//!     ..DismissOptions::new()
-//! });
-//! ```
-//!
-//! Escape closes the popup from wherever the focus is; pressed inside it,
-//! the key goes no further, so a popup inside another closes alone. A press
-//! outside closes it as it starts, in sloppy mode, or on the click that
-//! ends it, in intentional mode. A press that starts inside and ends
-//! outside, a press on a trigger or on a scrollbar, and a press on an
-//! element added to the page by another script while a modal popup is open
-//! close nothing.
-
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use ndekoui_core::dismiss::{
@@ -33,9 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::time::wait_ms;
 
-/// The script that listens to the page for the popup.
 const SCRIPT: &str = include_str!("dismiss.js");
-/// Where the script takes the id of the popup's element.
 const POPUP_SLOT: &str = "__POPUP__";
 const POINTER_DOWN: &str = "pointerdown";
 const MOUSE_DOWN: &str = "mousedown";
@@ -46,47 +20,27 @@ const POINTER: &str = "pointer";
 const TOUCH: &str = "touch";
 const MOUSE: &str = "mouse";
 
-/// Which presses outside count, as a dialog's `outsidePress` filters them.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OutsidePressFilter {
-    /// Only a press of the primary button or of a single finger counts.
     pub primary_only: bool,
-    /// The ids of a modal popup's backdrops: when one is in the page, only a
-    /// press on a backdrop, or on an element that holds the popup and is not
-    /// a portal, counts.
     pub backdrop_ids: Option<Vec<String>>,
 }
 
-/// What a popup that closes on Escape and on a press outside says about
-/// itself, each time its component renders.
 #[derive(Clone, PartialEq)]
 pub struct DismissOptions {
-    /// Whether the popup is open: the part listens only while it is.
     pub open: bool,
-    /// The id of the popup's element, once the element is in the page.
     pub popup_id: Option<String>,
-    /// The ids of the popup's triggers: a press on one is not outside.
     pub trigger_ids: Vec<String>,
-    /// The ids of the elements of the popup's tree, such as the popups
-    /// opened from this one: a press in one is not outside, as Base UI's
-    /// floating tree tells.
     pub tree_ids: Vec<String>,
-    /// Whether Escape closes the popup, as Base UI's `escapeKey`: a dialog
-    /// with another open above it leaves the key to that one.
     pub escape_key: bool,
-    /// Whether a press outside may close the popup at all.
     pub outside_press: bool,
-    /// The press mode for each pointer, as Base UI's `outsidePressEvent`.
     pub outside_press_events: OutsidePressEvents,
-    /// The presses outside that count.
     pub filter: OutsidePressFilter,
-    /// Runs when Escape or a press outside closes the popup.
     pub on_dismiss: Option<Callback<Dismissal>>,
 }
 
 impl DismissOptions {
-    /// Base UI's defaults: closed, Escape and sloppy presses outside close.
     pub fn new() -> Self {
         Self {
             open: false,
@@ -108,21 +62,15 @@ impl Default for DismissOptions {
     }
 }
 
-/// What the event that closed a popup said about itself, as the page saw
-/// it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CloseFacts {
-    /// `key`, `focus`, `pointer`, `touch`, `mouse` or `other`.
     pub kind: String,
-    /// Its click count, 0 for a click from a key or for another event.
     pub detail: i32,
-    /// Its `pointerType`, empty when it has none.
     pub pointer_type: String,
 }
 
 impl CloseFacts {
-    /// The event, as `ndekoui_core::popup::close_interaction` reads it.
     pub fn close_event(&self) -> CloseEvent<'_> {
         match self.kind.as_str() {
             KEY => CloseEvent::Key,
@@ -143,16 +91,12 @@ impl CloseFacts {
     }
 }
 
-/// Why the popup closed, and the event that closed it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Dismissal {
-    /// Escape or a press outside.
     pub reason: OpenChangeReason,
-    /// The event.
     pub event: CloseFacts,
 }
 
-/// What the script sends when the options change.
 #[derive(Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct PageOptions {
@@ -163,7 +107,6 @@ struct PageOptions {
     filter: OutsidePressFilter,
 }
 
-/// What the page saw of a press, once it reached its target.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PressFacts {
@@ -175,7 +118,6 @@ struct PressFacts {
     is_allowed: bool,
 }
 
-/// What the script reports, in the order the page saw it.
 #[derive(Deserialize)]
 #[serde(tag = "m", rename_all = "camelCase", rename_all_fields = "camelCase")]
 enum ScriptMessage {
@@ -227,20 +169,15 @@ enum ScriptMessage {
     },
 }
 
-/// The press state and the script of one popup, shared by its handlers.
 #[derive(Clone, Copy)]
 struct Dismiss {
     tracker: CopyValue<DismissTracker>,
     options: CopyValue<DismissOptions>,
     script: CopyValue<Option<Eval>>,
-    /// The popup the script follows.
     followed: CopyValue<Option<String>>,
-    /// Whether the mousedown under way is checked.
     mouse_checks: CopyValue<bool>,
 }
 
-/// Closes the popup that `options` describe on Escape and on a press
-/// outside, while it is open and its element is in the page.
 pub fn use_dismiss(options: DismissOptions) {
     let tracker = use_hook(|| CopyValue::new(DismissTracker::new()));
     let mut latest = use_hook(|| CopyValue::new(options.clone()));
@@ -257,7 +194,6 @@ pub fn use_dismiss(options: DismissOptions) {
     };
     let session = session_of(&options);
     let page = page_options_of(&options);
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&session, &page), move |(session, page)| {
         dismiss.follow(session, page);
     });
@@ -265,7 +201,6 @@ pub fn use_dismiss(options: DismissOptions) {
     use_drop(move || dismiss.stop());
 }
 
-/// The popup to follow: its id while it is open and in the page.
 fn session_of(options: &DismissOptions) -> Option<String> {
     if !options.open {
         return None;
@@ -320,12 +255,9 @@ impl Dismiss {
         let _ = script.send(page);
     }
 
-    /// Ends the script and forgets the press under way. The part may be
-    /// gone already, as it is when its component is dropped.
     fn stop(self) {
         let script = take_value(self.script);
         if let Some(Some(script)) = script {
-            // `null` tells the script to remove its listeners and end.
             let _ = script.send(());
         }
         let _ = take_value(self.followed);
@@ -442,8 +374,6 @@ impl Dismiss {
         });
     }
 
-    /// A press checked once it reached its target: a mousedown counts only
-    /// when the tracker asked for it as the page first saw it.
     fn check_press(self, kind: &str, facts: PressFacts, event: CloseFacts) {
         let press = match kind {
             POINTER_DOWN => PressKind::PointerDown,
@@ -478,7 +408,6 @@ impl Dismiss {
         }
     }
 
-    /// Lets a click through again a task after a press the popup cancelled.
     fn after_press(self, ended: PressEnd) {
         let PressEnd::SuppressBriefly(suppression) = ended else {
             return;
@@ -505,8 +434,6 @@ impl Dismiss {
     }
 }
 
-/// Takes the value out of `value`, leaving its default, unless the part is
-/// gone.
 fn take_value<T: Default + 'static>(mut value: CopyValue<T>) -> Option<T> {
     let Ok(mut stored) = value.try_write() else {
         return None;
@@ -515,7 +442,6 @@ fn take_value<T: Default + 'static>(mut value: CopyValue<T>) -> Option<T> {
     Some(taken)
 }
 
-/// Runs `change` on the tracker, unless the part is gone.
 fn update_tracker(
     mut tracker: CopyValue<DismissTracker>,
     change: impl FnOnce(&mut DismissTracker),
@@ -526,8 +452,7 @@ fn update_tracker(
     change(&mut tracker);
 }
 
-/// How long the end of a composition takes to settle: WebKit sends it
-/// before the key that ends it.
+// NOTE: WebKit ends a composition before the key that ends it.
 fn composition_wait(is_web_kit: bool) -> u64 {
     if is_web_kit {
         let wait = WEBKIT_COMPOSITION_END_MS.unsigned_abs();
@@ -536,7 +461,6 @@ fn composition_wait(is_web_kit: bool) -> u64 {
     0
 }
 
-/// Reads the script's reports for as long as the popup is followed.
 async fn listen(dismiss: Dismiss, mut script: Eval) {
     loop {
         let received = script.recv::<ScriptMessage>().await;

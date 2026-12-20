@@ -1,10 +1,3 @@
-// Escape and presses outside a popup, for Rust, which decides with
-// ndekoui-core's dismiss rules, as Floating UI's useDismiss does inside
-// Base UI 1.9.0. The script listens to the page while the popup is open and
-// reports each event with what the page shows at that moment: whether the
-// press is inside the popup or on a trigger, whether it lands on a
-// scrollbar, and whether the popup lets it count. A press is reported once
-// it reaches its target, where Floating UI checks it.
 const popupId = "__POPUP__";
 let options = await dioxus.recv();
 const popup = document.getElementById(popupId);
@@ -49,7 +42,6 @@ function isOnTrigger(target) {
   return false;
 }
 
-// Whether the target belongs to a popup of the popup's tree.
 function isInsideTree(target) {
   for (const id of options.treeIds) {
     const element = document.getElementById(id);
@@ -80,7 +72,6 @@ function isPageElement(element) {
   return element.matches(pageElements);
 }
 
-// The child of <body> or <html> that holds the element.
 function topLevelAncestor(element) {
   let current = element;
   for (;;) {
@@ -95,8 +86,6 @@ function topLevelAncestor(element) {
   }
 }
 
-// Whether the target sits in a part of the page that no modal popup
-// marked, which another script added after the popup opened.
 function isForeign(target) {
   if (!target) {
     return false;
@@ -138,8 +127,6 @@ function isOnSideScrollbar(event, target, style) {
   return event.offsetX > target.clientWidth;
 }
 
-// Whether the press landed on a scrollbar of its target, as Floating UI
-// reads it: touches never do.
 function isOnScrollbar(event, target) {
   const isElement = target instanceof HTMLElement;
   const isMouse = event instanceof MouseEvent;
@@ -167,7 +154,6 @@ function isPointerEvent(event) {
   return hasPointerEvents && event instanceof PointerEvent;
 }
 
-// Whether a press comes from the primary button or a single finger.
 function isPrimaryPress(event) {
   if (isTouchEvent(event)) {
     return isSingleTouch(event);
@@ -178,8 +164,6 @@ function isPrimaryPress(event) {
   return true;
 }
 
-// One finger, as Base UI's dialog counts it: the last finger lifted on a
-// touchend, the only finger down otherwise.
 function isSingleTouch(event) {
   const isEnd = event.type === "touchend";
   if (isEnd) {
@@ -195,9 +179,6 @@ function backdropsOf(ids) {
   return elements.filter((element) => element !== null);
 }
 
-// The popup's own answer for a press outside, as a dialog's outsidePress
-// filters it: with backdrops, a press counts only on one of them or on an
-// element that holds the popup.
 function isAllowed(event) {
   const filter = options.filter;
   const isPrimary = isPrimaryPress(event);
@@ -259,7 +240,6 @@ function pointerTypeOf(event) {
   return "";
 }
 
-// What the event says about how the person closed the popup.
 function closeFacts(event) {
   const kind = eventKind(event);
   const detail = clickCount(event);
@@ -273,8 +253,6 @@ function pressFacts(event) {
   const foreign = isForeign(target);
   return {
     isInside: isInside(target),
-    // An element another script added while a modal popup is open is left
-    // alone, as a trigger is.
     isOnTrigger: onTrigger || foreign,
     isOnScrollbar: isOnScrollbar(event, target),
     detail: clickCount(event),
@@ -291,9 +269,6 @@ function firstTouch(event) {
   return { x: touch.clientX, y: touch.clientY };
 }
 
-// Escape, seen on the popup (`stops`: the key goes no further) or on the
-// page. Rust decides whether it closes; the key is held back here at once,
-// as Floating UI holds it back when it closes.
 function escape(event, stops) {
   const isEscape = event.key === "Escape";
   const listens = isEscape && options.escapeKey;

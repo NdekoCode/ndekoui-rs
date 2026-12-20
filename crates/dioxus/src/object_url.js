@@ -1,6 +1,3 @@
-// Makes a blob: URL for the bytes Rust sends, as
-// URL.createObjectURL(new Blob([bytes], { type })) does in React, and
-// revokes it when new bytes come or the part goes.
 let current = null;
 
 function revoke() {

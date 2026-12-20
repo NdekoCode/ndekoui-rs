@@ -1,20 +1,9 @@
-// The drag of one element, as motion 14.9.1's drag moves it. The script
-// follows the pointer and draws the element, since Dioxus desktop and
-// mobile run Rust outside the webview. Rust computes the element's release
-// and glides with ndekoui-core and sends them back as one value per
-// millisecond, which the script plays once a frame, at whole milliseconds
-// as motion samples them. The pointer's path, its speed and the elastic
-// pull past the bounds repeat motion's PanSession, getVelocity,
-// applyConstraints and calcViewportConstraints, as `drag.rs` in
-// ndekoui-core ports them.
 const mark = "__MARK__";
 const element = document.querySelector(`[data-ndekoui-drag="${mark}"]`);
 if (!element) {
   return;
 }
 const threshold = 3;
-// Marks the element while a drag holds it, so a slide of its list leaves
-// it under the pointer.
 const heldMark = "data-ndekoui-drag-held";
 const pathWindow = 100;
 const valueWindow = 30;
@@ -23,7 +12,6 @@ const textInputs = new Set(["INPUT", "SELECT", "TEXTAREA"]);
 const scrollingOverflows = new Set(["auto", "scroll"]);
 const axes = ["x", "y"];
 const passiveCapture = { capture: true, passive: true };
-// The axes a drag holds on the page, as motion's drag lock.
 globalThis.ndekouiDragAxes ??= { x: false, y: false };
 const held = globalThis.ndekouiDragAxes;
 let options = null;
@@ -35,22 +23,17 @@ let bounds = null;
 const offset = { x: 0, y: 0 };
 const speeds = { x: speedAt(0), y: speedAt(0) };
 let playing = null;
-// Whether the list moves the element to another place, which the page
-// does not show yet, and where the element stood before, as
-// Reorder.Group waits for its render.
 let isReordering = false;
 let layoutBefore = null;
 let request = null;
 let requestCount = 0;
 let isOpen = true;
 
-// The speed of a value, as motion's MotionValue measures it.
 function speedAt(value) {
   const time = performance.now();
   return { current: value, updatedAt: time, previous: undefined, previousAt: time };
 }
 
-// The changes of one frame share its time, and the speed reads the last.
 function setSpeed(speed, value, time) {
   const isNewFrame = speed.updatedAt !== time;
   if (isNewFrame) {
@@ -87,7 +70,6 @@ function between(from, to) {
   return { x, y };
 }
 
-// As motion's getVelocity, over the last 100 ms of the path.
 function velocityOfPath(history) {
   const count = history.length;
   const zero = { x: 0, y: 0 };
@@ -132,7 +114,6 @@ function velocityOfPath(history) {
   return { x, y };
 }
 
-// As motion's getPanInfo.
 function panInfoOf(point, history) {
   const last = history[history.length - 1];
   const delta = between(last, point);
@@ -171,7 +152,6 @@ function mix(from, to, progress) {
   return from + part;
 }
 
-// As motion's applyConstraints.
 function constrain(point, axisBounds, elastic) {
   const hasMin = axisBounds.min !== null;
   const isBelow = hasMin && point < axisBounds.min;
@@ -186,7 +166,6 @@ function constrain(point, axisBounds, elastic) {
   return point;
 }
 
-// As motion's calcViewportAxisConstraints.
 function boundsInside(start, length, containerStart, containerLength) {
   const end = start + length;
   const containerEnd = containerStart + containerLength;
@@ -251,7 +230,6 @@ function send(message) {
   dioxus.send(message);
 }
 
-// Draws the element, as of `time`.
 function draw(time) {
   setSpeed(speeds.x, offset.x, time);
   setSpeed(speeds.y, offset.y, time);
@@ -269,8 +247,6 @@ function windowScroll() {
   return { x: window.scrollX, y: window.scrollY };
 }
 
-// Where the window and the boxes around the element were scrolled, as
-// motion's startScrollTracking records them.
 function scrollTrack() {
   const boxes = new Map();
   let current = element.parentElement;
@@ -284,7 +260,6 @@ function scrollTrack() {
   return { window: windowScroll(), boxes };
 }
 
-// Follows a pressed pointer, as motion's PanSession starts.
 function startSession(event) {
   const isPrimary = isPrimaryPointer(event);
   if (!isPrimary) {
@@ -310,7 +285,6 @@ function startSession(event) {
   addEventListener("scroll", onWindowScroll);
 }
 
-// Stops following the pointer, as motion's end.
 function endSession() {
   if (!session) {
     return;
@@ -335,8 +309,6 @@ function onPointerMove(event) {
   readFrames();
 }
 
-// Reads the pointer at every frame from now on, as motion keeps its
-// update alive until the press ends.
 function readFrames() {
   const isReading = session.frame !== 0;
   if (isReading) {
@@ -358,8 +330,6 @@ function pathFrame() {
   session.frame = requestAnimationFrame(pathFrame);
 }
 
-// As motion's updatePoint: the press becomes a drag past 3 pixels, then
-// the element follows.
 function updatePoint(time) {
   const point = session.lastMove;
   if (!point) {
@@ -384,7 +354,6 @@ function updatePoint(time) {
   follow(info, time);
 }
 
-// As motion's onStart.
 function beginDrag(info) {
   const direction = options.direction;
   if (!direction) {
@@ -403,7 +372,6 @@ function beginDrag(info) {
   send({ kind: "start", info });
 }
 
-// As motion's onMove.
 function follow(info, time) {
   if (!lock) {
     return;
@@ -429,8 +397,6 @@ function follow(info, time) {
   }
 }
 
-// Where an element stands in its list's layout, without the transforms
-// drawn on it, as motion measures a layout.
 function layoutPointOf(item) {
   return { x: item.offsetLeft, y: item.offsetTop };
 }
@@ -442,7 +408,6 @@ function layoutSpanOf(item, axis) {
   return { start: item.offsetTop, end: item.offsetTop + item.offsetHeight };
 }
 
-// The index of the next item in the way the dragged one moves.
 function nextIndexOf(index, movesForward) {
   if (movesForward) {
     return index + 1;
@@ -450,8 +415,6 @@ function nextIndexOf(index, movesForward) {
   return index - 1;
 }
 
-// As motion's checkReorder: the item goes one place on once its edge
-// passes the middle of the next item in the way it moves.
 function reorderTarget(items, index, axis, velocity) {
   const movesForward = velocity > 0;
   const target = nextIndexOf(index, movesForward);
@@ -473,8 +436,6 @@ function reorderTarget(items, index, axis, velocity) {
   return target;
 }
 
-// As motion's Reorder.Group, once per render: the element trades places
-// with the sibling it is dragged past the middle of.
 function reorder(info) {
   const axis = options.direction;
   const isListAxis = axis === "x" || axis === "y";
@@ -500,9 +461,6 @@ function reorder(info) {
   send({ kind: "reorder", from: index, to: target });
 }
 
-// Keeps the element where it is drawn once the page shows its new place,
-// as motion moves a dragged element's origin with its layout. It runs at
-// the start of each frame, before the list's children slide.
 function keepPlace(time) {
   if (!layoutBefore) {
     return;
@@ -539,7 +497,6 @@ function onPointerCancel(event) {
   }
 }
 
-// As motion's handlePointerUp.
 function endPress(event, isCancel) {
   if (!session) {
     return;
@@ -566,8 +523,6 @@ function endPress(event, isCancel) {
   finishDrag(info);
 }
 
-// As motion's stop: the release starts, and Rust hears of the end once
-// the release's first frame is drawn.
 function finishDrag(info) {
   const wasDragging = isDragging;
   isDragging = false;
@@ -580,7 +535,6 @@ function finishDrag(info) {
   requestRelease(info.velocity, info);
 }
 
-// As motion's resumeAnimation, after a press that did not become a drag.
 function resume() {
   const hasBounds = bounds !== null;
   const needsRelease = options.snapsToOrigin || hasBounds;
@@ -589,16 +543,12 @@ function resume() {
   }
 }
 
-// Asks Rust for the release, dated from now. Rust hears of the drag's
-// `end` once the release's first frame is drawn, as motion calls
-// onDragEnd after rendering that frame.
 function requestRelease(velocity, end) {
   const time = performance.now();
   const message = { kind: "release", x: offset.x, y: offset.y, velocity, bounds };
   ask(message, end, time);
 }
 
-// Asks Rust for a glide from where the element is, with its speed.
 function requestGlide(token) {
   const time = performance.now();
   const speedX = velocityOf(speeds.x, time);
@@ -608,7 +558,6 @@ function requestGlide(token) {
   ask(message, null, time);
 }
 
-// Sends a request that replaces the one awaited, dated from `time`.
 function ask(message, end, time) {
   sendEnd();
   requestCount += 1;
@@ -617,7 +566,6 @@ function ask(message, end, time) {
   send({ ...message, id });
 }
 
-// Tells Rust at once of the end that the awaited request still holds.
 function sendEnd() {
   const end = request?.end;
   if (!end) {
@@ -637,7 +585,6 @@ function stopPlaying() {
   playing = null;
 }
 
-// Plays the values Rust sent for the latest request, from its time.
 function play(message) {
   const isAwaited = request !== null && request.id === message.id;
   if (!isAwaited) {
@@ -682,8 +629,6 @@ function playFrame() {
   playing.frame = requestAnimationFrame(playFrame);
 }
 
-// Follows the window's scroll under a still pointer, as motion's
-// handleScroll(window).
 function onWindowScroll() {
   if (!session) {
     return;
@@ -703,8 +648,6 @@ function onWindowScroll() {
   readFrames();
 }
 
-// Follows the scroll of a box around the element, as motion's
-// handleScroll: where the drag started moves against it.
 function onBoxScroll(event) {
   if (!session) {
     return;
@@ -732,8 +675,6 @@ function isTextInput(target) {
   return isField || target.isContentEditable === true;
 }
 
-// The element's own press, as motion's drag listener: a press on a field
-// inside it is left to typing.
 function onPress(event) {
   const target = event.target;
   const isOn = options.direction !== null && options.listens;
@@ -748,9 +689,6 @@ function onPress(event) {
   startSession(event);
 }
 
-// What motion renders on an element that a press drags: the touch action
-// that keeps the page scrolling across the drag, no text selection and no
-// native drag.
 function writeDragStyles() {
   const style = element.style;
   const isOn = options.direction !== null && options.listens;
@@ -777,7 +715,6 @@ function close() {
   element.removeEventListener("pointerdown", onPress);
 }
 
-// Rust sends the options first.
 const opening = await dioxus.recv();
 options = opening.options;
 writeDragStyles();
@@ -789,7 +726,6 @@ while (isOpen) {
       options = message.options;
       writeDragStyles();
       break;
-    // A press the page hands over, as motion's dragControls.start.
     case "press":
       startSession(message.press);
       break;

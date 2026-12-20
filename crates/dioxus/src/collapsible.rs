@@ -1,30 +1,3 @@
-//! The headless collapsible: Base UI's `Collapsible`, for Dioxus.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::collapsible::{Collapsible, CollapsiblePanel, CollapsibleTrigger};
-//!
-//! rsx! {
-//!     Collapsible {
-//!         CollapsibleTrigger { "Show the files" }
-//!         CollapsiblePanel { "pricing-copy.docx" }
-//!     }
-//! }
-//! ```
-//!
-//! The trigger opens and closes the panel. The panel is measured as it
-//! opens and closes and writes `--collapsible-panel-height` and
-//! `--collapsible-panel-width`, so a CSS transition or animation can move
-//! its size from `data-starting-style` and to `data-ending-style`; it leaves
-//! the page once its exit animations have finished, unless `keep_mounted`.
-//! With `hidden_until_found`, the closed panel stays in the page as
-//! `hidden="until-found"`, and the browser's find-in-page opens it at once.
-//!
-//! A script run by `document::eval` reads the panel's motion and size,
-//! holds its styles for a moment as Base UI does, and listens for
-//! find-in-page, since Dioxus desktop and mobile run Rust outside the
-//! webview. It finds the panel by the transition's `data-ndekoui-transition`
-//! mark. Base UI's React-only `Activity` handling has no Dioxus form.
-
 use dioxus::core::Task;
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
@@ -43,40 +16,29 @@ use crate::motion::{TransitionPresence, use_open_change_complete, use_transition
 
 const SCRIPT: &str = include_str!("collapsible.js");
 
-/// Where the script takes the panel's transition mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Answers once the next frame starts, as Base UI's `AnimationFrame`.
 const WAIT_FOR_FRAME: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(resolve));
 return true;
 "#;
 
-/// The namespace Dioxus writes an attribute as one inline style property in.
 const STYLE_NAMESPACE: &str = "style";
 
 const ANIMATION_NAME: &str = "animation-name";
 
 const NO_ANIMATION: &str = "none";
 
-/// What a root shares with its trigger and panel: a collapsible's root, or
-/// an accordion's item.
 #[derive(Clone, Copy)]
 pub(crate) struct CollapsibleContext {
-    /// Whether the panel is open, as the root last drew it.
     pub(crate) open: Signal<bool>,
-    /// Opens or closes the panel, as the root decides.
     change_open: Callback<bool>,
-    /// Whether the trigger ignores the user.
     pub(crate) disabled: Signal<bool>,
-    /// The panel's transition status.
     pub(crate) transition: TransitionPresence,
     generated_id: CopyValue<String>,
     panel_ids: Signal<PartIdState>,
 }
 
-/// Starts the state of a root whose panel is open with `is_open`, which
-/// `change_open` opens and closes, and shares it with the parts below.
 pub(crate) fn use_collapsible_root(
     is_open: bool,
     change_open: Callback<bool>,
@@ -98,18 +60,15 @@ pub(crate) fn use_collapsible_root(
 }
 
 impl CollapsibleContext {
-    /// Opens or closes the panel, as the root decides.
     pub(crate) fn change_open(self, next: bool) {
         self.change_open.call(next);
     }
 
-    /// Opens a closed panel and closes an open one.
     pub(crate) fn toggle(self) {
         let current = *self.open.peek();
         self.change_open(!current);
     }
 
-    /// The id the trigger's `aria-controls` names.
     pub(crate) fn panel_id(self) -> Option<String> {
         let generated = self.generated_id.read();
         let ids = self.panel_ids.read();
@@ -117,33 +76,19 @@ impl CollapsibleContext {
     }
 }
 
-/// Base UI's `Collapsible.Root`: a `<div>` that holds whether its panel is
-/// open. `open` holds the state for the caller, and `default_open` gives
-/// the first one. Other attributes reach the `<div>` through `attributes`.
 #[component]
 pub fn Collapsible(
-    /// Whether the panel is open, when the caller holds the state.
     open: Option<bool>,
-    /// Whether the panel is open at first, when the caller does not hold
-    /// the state.
-    #[props(default)]
-    default_open: bool,
-    /// Runs with the new state each time the panel opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// Whether the trigger ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let mut held_open = use_signal(|| default_open);
     let held = *held_open.read();
     let is_open = open.unwrap_or(held);
-    // Tells the caller, then opens or closes the panel, unless the caller
-    // holds the state.
     let change_open = use_callback(move |next: bool| {
         if let Some(handler) = on_open_change {
             handler.call(next);
@@ -167,17 +112,10 @@ pub fn Collapsible(
     }
 }
 
-/// Base UI's `Collapsible.Trigger`: a `<button>` that opens and closes the
-/// panel, with `aria-expanded` and, while open, `aria-controls`. Other
-/// attributes reach the `<button>` through `attributes`.
 #[component]
 pub fn CollapsibleTrigger(
-    /// Whether the trigger ignores the user, in place of the root's
-    /// `disabled`.
     disabled: Option<bool>,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -205,7 +143,6 @@ pub fn CollapsibleTrigger(
     }
 }
 
-/// What the trigger's `aria-controls` names: the panel while it is open.
 fn controls_of(is_open: bool, panel_id: Option<String>) -> Option<String> {
     if !is_open {
         return None;
@@ -213,8 +150,6 @@ fn controls_of(is_open: bool, panel_id: Option<String>) -> Option<String> {
     panel_id
 }
 
-/// What a pass of the panel's layout effect read from the render, waiting
-/// for the script's reading of the page.
 #[derive(Clone, Copy)]
 struct PendingPass {
     is_open: bool,
@@ -223,33 +158,20 @@ struct PendingPass {
     prevents_open_animation: bool,
 }
 
-/// What the part asks the script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum PanelRequest {
-    /// Read the panel's motion and size, after undoing what the last pass
-    /// held, and the zero duration of a find-in-page opening when it
-    /// closes.
     Read { number: u64, closing: bool },
-    /// Reset the panel's alignment until the next frame, measure it, and
-    /// give its transition no duration when it `skips`.
     OpenWithTransition { number: u64, skips: bool },
-    /// Hold back the panel's animation for a moment, and give it no
-    /// duration when it `skips`.
     OpenWithAnimation { skips: bool },
-    /// Start the panel's animation again.
     RestartAnimation,
-    /// Write `hidden="until-found"`.
     HiddenUntilFound,
-    /// Stop.
     Close,
 }
 
-/// What the script tells the part.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum PanelEvent {
-    /// The panel's computed motion and its scroll size.
     Reading {
         number: u64,
         animation_name: String,
@@ -258,47 +180,28 @@ enum PanelEvent {
         height: i32,
         width: i32,
     },
-    /// The size of a panel that opens by its transition.
     Measured {
         number: u64,
         height: i32,
         width: i32,
     },
-    /// Find-in-page revealed text in the panel.
     Match,
-    /// The opening find-in-page asked for did not happen.
     Reverted,
 }
 
-/// What the panel keeps between renders, as Base UI's refs and states.
 #[derive(Clone, Copy)]
 struct PanelMemory {
-    /// The size drawn, `None` drawing `auto`.
     measured: Signal<Option<PanelSize>>,
-    /// The last size measured, which a keyframe panel that closes after its
-    /// measure was cleared starts from.
     last_measured: CopyValue<Option<PanelSize>>,
-    /// How the panel moved on the last pass.
     motion: CopyValue<PanelMotion>,
-    /// Whether the panel was open from the start and has not closed since.
     prevents_mount_animation: CopyValue<bool>,
-    /// Whether find-in-page opened the panel, so its next opening skips its
-    /// motion.
     skips_next_open: CopyValue<bool>,
-    /// Whether the panel draws its rest look while the collapsible still
-    /// enters, after an opening without motion.
     forces_idle: Signal<bool>,
-    /// How many times the panel's element has mounted.
     mounts: Signal<u64>,
-    /// The script, once the panel first carries its mark.
     script: CopyValue<Option<Eval>>,
-    /// The number of the last pass.
     passes: CopyValue<u64>,
-    /// The pass waiting for its reading.
     pending: CopyValue<Option<PendingPass>>,
-    /// Whether a frame has passed since the panel took its ending look.
     frame_passed: Signal<bool>,
-    /// The frame wait under way.
     frame: CopyValue<Option<Task>>,
 }
 
@@ -320,7 +223,6 @@ impl PanelMemory {
         }
     }
 
-    /// Draws `size`, and keeps it as the last measure when `keeps` is set.
     fn set_measured(self, size: Option<PanelSize>, keeps: bool) {
         if keeps {
             let mut last_measured = self.last_measured;
@@ -362,7 +264,6 @@ impl PanelMemory {
         }
     }
 
-    /// Drops the frame wait under way.
     fn cancel_frame(self) {
         let mut frame = self.frame;
         let started = *frame.peek();
@@ -373,7 +274,6 @@ impl PanelMemory {
     }
 }
 
-/// The panel's parts that the script's events reach.
 #[derive(Clone, Copy)]
 struct PanelParts {
     memory: PanelMemory,
@@ -418,7 +318,6 @@ impl PanelParts {
         }
     }
 
-    /// Runs the pass the reading answers, if it is still the last one.
     fn read(self, number: u64, style: PanelMotionStyle<'_>, size: PanelSize) {
         let memory = self.memory;
         let is_current = memory.is_current(number);
@@ -449,7 +348,6 @@ impl PanelParts {
         self.apply(pass, number, motion, size);
     }
 
-    /// Measures, holds back motion or takes the panel out, as the pass says.
     fn apply(self, pass: PanelPass, number: u64, motion: PanelMotion, size: PanelSize) {
         let memory = self.memory;
         let transition = self.collapsible.transition;
@@ -504,7 +402,6 @@ impl PanelParts {
         }
     }
 
-    /// Starts the script that finds the panel by `mark`, once.
     fn open_script(self, mark: &str) {
         let memory = self.memory;
         let is_open = memory.script.peek().is_some();
@@ -519,7 +416,6 @@ impl PanelParts {
     }
 }
 
-/// Hands the script's events to the panel for as long as it lives.
 async fn listen(script: Eval, parts: PanelParts) {
     let mut script = script;
     loop {
@@ -532,7 +428,6 @@ async fn listen(script: Eval, parts: PanelParts) {
     }
 }
 
-/// Tells the script to stop.
 fn close_script(script: CopyValue<Option<Eval>>) {
     let opened = script.try_peek();
     let Ok(opened) = opened else {
@@ -544,26 +439,12 @@ fn close_script(script: CopyValue<Option<Eval>>) {
     let _ = opened.send(PanelRequest::Close);
 }
 
-/// Base UI's `Collapsible.Panel`: a `<div>` with the collapsible's content,
-/// in the page while open and while it closes, or always with
-/// `keep_mounted` or `hidden_until_found`. Other attributes reach the
-/// `<div>` through `attributes`.
 #[component]
 pub fn CollapsiblePanel(
-    /// Whether the closed panel stays in the page as
-    /// `hidden="until-found"`, so find-in-page reaches its text and opens
-    /// it.
-    #[props(default)]
-    hidden_until_found: bool,
-    /// Whether the closed panel stays in the page, hidden.
-    #[props(default)]
-    keep_mounted: bool,
-    /// The panel's `id`, in place of the generated one.
-    #[props(into)]
-    id: Option<String>,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] hidden_until_found: bool,
+    #[props(default)] keep_mounted: bool,
+    #[props(into)] id: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -580,8 +461,6 @@ pub fn CollapsiblePanel(
     }
 }
 
-/// The panel of the root around it, which writes its size into
-/// `variables`: a collapsible's panel, or an accordion's.
 #[component]
 pub(crate) fn PanelElement(
     variables: SizeVariables,
@@ -617,7 +496,6 @@ pub(crate) fn PanelElement(
     let is_starting = status == Some(TransitionStatus::Starting);
 
     use_panel_id(collapsible, own_id.clone());
-    // Effects run once the page has the render, and never on the server.
     let stop_forcing_idle = use_reactive(
         (&forces_idle, &root_status),
         move |(forces_idle, root_status)| {
@@ -755,8 +633,6 @@ pub(crate) fn PanelElement(
         Attribute::new(variables.width, width_value, Some(STYLE_NAMESPACE), false),
     ];
     spread.extend(attributes);
-    // Last, so the attributes before it keep their places when it comes
-    // and goes between renders.
     if let Some(name) = held_back_animation {
         let held_back = Attribute::new(ANIMATION_NAME, name, Some(STYLE_NAMESPACE), false);
         spread.push(held_back);
@@ -788,12 +664,8 @@ pub(crate) fn PanelElement(
     }
 }
 
-/// Registers the panel's `id` with the root while the panel part lives,
-/// again each time the `id` changes, as Base UI's panel does in a layout
-/// effect.
 fn use_panel_id(collapsible: CollapsibleContext, own_id: Option<String>) {
     let registered = use_hook(|| CopyValue::new(None::<Option<String>>));
-    // Effects run once the page has the render, and never on the server.
     let register = use_reactive((&own_id,), move |(own_id,)| {
         let mut panel_ids = collapsible.panel_ids;
         let mut ids = panel_ids.peek().clone();
@@ -827,8 +699,6 @@ fn use_panel_id(collapsible: CollapsibleContext, own_id: Option<String>) {
     });
 }
 
-/// Writes `value` into `signal` when it differs, so a render that keeps the
-/// value wakes nothing.
 fn keep_current<T: PartialEq + 'static>(signal: Signal<T>, value: T) {
     let has_changed = *signal.peek() != value;
     if has_changed {

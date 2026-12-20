@@ -1,6 +1,3 @@
-//! The menu's portal, positioner and popup, as Base UI's `Menu.Portal`,
-//! `Menu.Positioner` and `Menu.Popup`.
-
 use dioxus::prelude::*;
 use ndekoui_core::menu::{MenuLevel, draws_backdrop};
 use ndekoui_core::popup::{closed_attribute, open_attribute};
@@ -17,14 +14,10 @@ use crate::position::{
 
 const MENU: &str = "menu";
 const PRESENTATION: &str = "presentation";
-/// The role of the element that owns a submenu's portal.
 const GROUP: &str = "group";
 const PRESENT: &str = "";
 const NONE: &str = "none";
 
-/// Draws its children in a portal while the menu is in the page, as Base
-/// UI's `Menu.Portal`. While the menu is open, the portal draws the guards
-/// that lead the Tab key from the trigger into the popup and out of it.
 #[component]
 pub fn MenuPortal(children: Element) -> Element {
     let menu = use_menu().menu;
@@ -40,30 +33,18 @@ pub fn MenuPortal(children: Element) -> Element {
     }
 }
 
-/// Where the positioner placed the menu, which the popup reports.
 #[derive(Clone, Copy)]
 struct Placement {
     anchored: AnchorPosition,
 }
 
-/// Places the menu next to its trigger, as Base UI's `Menu.Positioner`,
-/// over the transparent layer that catches the presses outside a modal
-/// menu. Other attributes reach its `<div>`.
 #[component]
 pub fn MenuPositioner(
-    /// The side of the trigger the menu goes on.
     side: Option<Side>,
-    /// The gap between the trigger and the menu, in pixels.
-    #[props(default)]
-    side_offset: f64,
-    /// How the menu lines up with the trigger along the side.
+    #[props(default)] side_offset: f64,
     align: Option<Align>,
-    /// How far the menu moves along the side, in pixels.
-    #[props(default)]
-    align_offset: f64,
-    /// The positioner's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] align_offset: f64,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -127,8 +108,6 @@ pub fn MenuPositioner(
     }
 }
 
-/// Base UI's placement of a menu: a root menu below its trigger, which
-/// never goes across, a submenu at the end of its trigger's line.
 fn positioner_options(
     level: MenuLevel,
     side: Option<Side>,
@@ -176,21 +155,15 @@ fn nested_attribute(level: MenuLevel) -> Option<&'static str> {
     is_nested.then_some(PRESENT)
 }
 
-/// The value of `data-instant`, while a change skips its animation.
 fn instant_attribute(menu: Menu) -> Option<&'static str> {
     let state = (menu.state)();
     let instant = state.instant?;
     Some(instant.as_str())
 }
 
-/// The menu itself, as Base UI's `Menu.Popup`: it takes the keys that
-/// move the highlight and the characters typed to find an item. Other
-/// attributes reach its `<div>`.
 #[component]
 pub fn MenuPopup(
-    /// The popup's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -263,9 +236,6 @@ pub fn MenuPopup(
     }
 }
 
-/// A key on the popup: the navigation and the typeahead take it. A key
-/// they leave goes on to the parent menu's popup, which reads it as coming
-/// from outside its own popup, as a React portal's key would.
 fn popup_key_down(context: MenuContext, event: &KeyboardEvent) {
     let menu = context.menu;
     let from_submenu = menu.tree.take_nested_key();
@@ -279,8 +249,6 @@ fn popup_key_down(context: MenuContext, event: &KeyboardEvent) {
     }
 }
 
-/// The pointer moving over the popup: it may now open submenus, and a
-/// submenu no longer closes as the pointer leaves it.
 fn popup_mouse_move(menu: Menu) {
     let allows = *menu.allow_mouse_enter.peek();
     if !allows {

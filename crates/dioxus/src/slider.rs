@@ -1,31 +1,3 @@
-//! The headless slider: Base UI's `Slider.Root`, `Slider.Control`,
-//! `Slider.Track`, `Slider.Indicator` and `Slider.Thumb`, for Dioxus.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::slider::{
-//!     Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack,
-//! };
-//!
-//! rsx! {
-//!     Slider { default_value: vec![8.0, 24.0], max: 40.0,
-//!         SliderControl {
-//!             SliderTrack {
-//!                 SliderIndicator {}
-//!                 SliderThumb { index: 0, aria_label: "Shortest estimate" }
-//!                 SliderThumb { index: 1, aria_label: "Longest estimate" }
-//!             }
-//!         }
-//!     }
-//! }
-//! ```
-//!
-//! Each thumb holds a hidden `<input type="range">` that takes the focus
-//! and the keys: the arrows move by the step, Shift and the page keys by the
-//! large step, Home and End to the bounds or the neighbours. A press on the
-//! control moves the closest thumb under the pointer and drags it: the
-//! control takes a `data-ndekoui-slider` mark once it has mounted, and a
-//! script follows the pointer from it.
-
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use ndekoui_core::Orientation;
@@ -47,12 +19,8 @@ const SCRIPT: &str = include_str!("slider.js");
 const MARK_SLOT: &str = "__MARK__";
 const ID_SLOT: &str = "__ID__";
 
-/// Base UI's `visuallyHidden`, stretched over the thumb so a screen reader's
-/// focus ring matches the thumb.
 const THUMB_INPUT_STYLE: &str = "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:100%;height:100%;margin:0;position:fixed;top:0;left:0";
 
-/// Focuses the input `__ID__` again with its focus ring, when the ring is
-/// not showing, as Base UI's thumb does after a key.
 const SHOW_FOCUS_RING: &str = r#"
 const input = document.getElementById("__ID__");
 if (input && !input.matches(":focus-visible")) {
@@ -62,27 +30,18 @@ if (input && !input.matches(":focus-visible")) {
 return true;
 "#;
 
-/// The number of the next slider, for its mark.
 static NEXT_SLIDER: AtomicU64 = AtomicU64::new(0);
 
-/// What a press on the control follows while the pointer is down.
 #[derive(Clone, Default)]
 struct Press {
-    /// How many times the pointer moved since it went down.
     move_count: u32,
-    /// The values when the press started, for a range.
     initial: Option<Vec<f64>>,
-    /// The values the last move gave.
     current: Option<Vec<f64>>,
-    /// The thumb the press moves.
     thumb: Option<usize>,
-    /// How far from the pressed thumb's centre the pointer went down.
     offset: Option<f64>,
-    /// Whether the pointer is down.
     is_pressing: bool,
 }
 
-/// What the parts of a slider share.
 #[derive(Clone, Copy)]
 struct SliderContext {
     values: Memo<Vec<f64>>,
@@ -98,13 +57,10 @@ struct SliderContext {
     script: CopyValue<Option<Eval>>,
     change: Callback<(Vec<f64>, usize, SliderChangeReason), bool>,
     commit: Callback<Vec<f64>>,
-    /// How the thumbs write their values for assistive technology.
     format: CopyValue<Option<NumberFormatOptions>>,
 }
 
 impl SliderContext {
-    /// Base UI's `handleInputChange`: the thumb at `index` takes `input`,
-    /// from a key or the input itself, and the change is committed at once.
     fn input_change(&self, input: f64, index: usize, reason: SliderChangeReason) {
         let values = self.values.peek().clone();
         let range = *self.range.peek();
@@ -120,7 +76,6 @@ impl SliderContext {
     }
 }
 
-/// The bounds and the steps of a slider, as props carry them.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RangeProps {
     min: f64,
@@ -130,62 +85,25 @@ struct RangeProps {
     min_steps_between_values: f64,
 }
 
-/// Base UI's `Slider.Root`: a `<div role="group">` holding one value per
-/// thumb. A single thumb takes `vec![40.0]`, a range one value per thumb.
-///
-/// `value` makes the slider show the caller's values, and `default_value`
-/// gives the values it starts with. Other attributes reach the `<div>`.
 #[component]
 pub fn Slider(
-    /// The values, held by the caller.
     value: Option<Vec<f64>>,
-    /// The values the slider starts with, when the caller does not hold
-    /// them. The minimum when left out.
     default_value: Option<Vec<f64>>,
-    /// The smallest value, 0 by default.
-    #[props(default = 0.0)]
-    min: f64,
-    /// The largest value, 100 by default.
-    #[props(default = 100.0)]
-    max: f64,
-    /// The step every value lands on, 1 by default.
-    #[props(default = 1.0)]
-    step: f64,
-    /// The step of Page Up, Page Down and the arrows with Shift, 10 by
-    /// default.
-    #[props(default = 10.0)]
-    large_step: f64,
-    /// How many steps two thumbs of a range keep between them.
-    #[props(default)]
-    min_steps_between_values: f64,
-    /// Which way the slider runs.
-    #[props(default)]
-    orientation: Orientation,
-    /// Whether the slider ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// The name of the thumbs' inputs, for a form.
-    #[props(into)]
-    name: Option<String>,
-    /// What happens when a dragged thumb reaches its neighbour.
-    #[props(default)]
-    thumb_collision: ThumbCollision,
-    /// Runs with the new values each time the user moves a thumb.
+    #[props(default = 0.0)] min: f64,
+    #[props(default = 100.0)] max: f64,
+    #[props(default = 1.0)] step: f64,
+    #[props(default = 10.0)] large_step: f64,
+    #[props(default)] min_steps_between_values: f64,
+    #[props(default)] orientation: Orientation,
+    #[props(default)] disabled: bool,
+    #[props(into)] name: Option<String>,
+    #[props(default)] thumb_collision: ThumbCollision,
     on_value_change: Option<EventHandler<Vec<f64>>>,
-    /// Runs with the new values and why they changed, as the details of
-    /// Base UI's `onValueChange`.
     on_value_change_details: Option<EventHandler<(Vec<f64>, SliderChangeReason)>>,
-    /// Runs with the values once the user lets go of a thumb or a key
-    /// moved one.
     on_value_committed: Option<EventHandler<Vec<f64>>>,
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
-    /// How the thumbs write their values in `aria-valuetext`, as Base UI's
-    /// `format`.
+    #[props(into)] class: Option<String>,
     format: Option<NumberFormatOptions>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// The control, with the track and the thumbs inside.
     children: Element,
 ) -> Element {
     let range_props = RangeProps {
@@ -286,8 +204,6 @@ pub fn Slider(
     }
 }
 
-/// The control's box and the border and padding on its axis, as the script
-/// reads them.
 #[derive(Clone, Copy, Debug, Deserialize)]
 struct GeometryReading {
     left: f64,
@@ -316,16 +232,12 @@ impl GeometryReading {
     }
 }
 
-/// What Rust tells the script.
 #[derive(Clone, Copy, Debug, Serialize)]
 struct ScriptMessage {
-    /// Stop following the control.
     close: bool,
-    /// The thumb to focus, after a drag moved on to it.
     focus: Option<usize>,
 }
 
-/// A pointer event the script sends.
 #[derive(Clone, Debug, Deserialize)]
 struct PointerReading {
     kind: String,
@@ -337,21 +249,15 @@ struct PointerReading {
     geometry: GeometryReading,
 }
 
-/// Base UI's `Slider.Control`: the `<div>` a pointer presses to move the
-/// closest thumb and drag it.
 #[component]
 pub fn SliderControl(
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// The track.
     children: Element,
 ) -> Element {
     let context = use_context::<SliderContext>();
     let number = use_hook(|| NEXT_SLIDER.fetch_add(1, Ordering::Relaxed));
     let mut is_mounted = use_signal(|| false);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {
@@ -380,7 +286,6 @@ pub fn SliderControl(
     }
 }
 
-/// Starts the script that follows the control's presses, once.
 fn open_script(context: SliderContext, number: u64) {
     let is_open = context.script.peek().is_some();
     if is_open {
@@ -394,7 +299,6 @@ fn open_script(context: SliderContext, number: u64) {
     spawn(listen(opened, context));
 }
 
-/// Tells the script to stop following the control.
 fn close_script(script: CopyValue<Option<Eval>>) {
     let opened = script.try_peek();
     let Ok(opened) = opened else {
@@ -410,7 +314,6 @@ fn close_script(script: CopyValue<Option<Eval>>) {
     let _ = opened.send(message);
 }
 
-/// Handles the script's pointer events for as long as the control lives.
 async fn listen(mut script: Eval, context: SliderContext) {
     loop {
         let received = script.recv::<PointerReading>().await;
@@ -430,7 +333,6 @@ fn on_pointer(context: SliderContext, reading: PointerReading) {
     }
 }
 
-/// Base UI's control `onPointerDown`, once the script picked the thumb.
 fn on_pointer_down(context: SliderContext, reading: &PointerReading) {
     let is_disabled = *context.disabled.peek();
     if is_disabled {
@@ -507,7 +409,6 @@ fn end_press(context: SliderContext) {
     press.set(Press::default());
 }
 
-/// Where a pointer move leads: Base UI's `getFingerState`.
 struct Finger {
     values: Vec<f64>,
     thumb_index: usize,
@@ -579,15 +480,10 @@ fn set_value_from_pointer(context: SliderContext, finger: Finger, reason: Slider
     }
 }
 
-/// Base UI's `Slider.Track`: the `<div>` that holds the indicator and the
-/// thumbs.
 #[component]
 pub fn SliderTrack(
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// The indicator and the thumbs.
     children: Element,
 ) -> Element {
     let context = use_context::<SliderContext>();
@@ -608,13 +504,9 @@ pub fn SliderTrack(
     }
 }
 
-/// Base UI's `Slider.Indicator`: the `<div>` that fills the track up to the
-/// thumb, or between the thumbs of a range.
 #[component]
 pub fn SliderIndicator(
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_context::<SliderContext>();
@@ -643,27 +535,13 @@ pub fn SliderIndicator(
     }
 }
 
-/// Base UI's `Slider.Thumb`: the `<div>` at the value of thumb `index`,
-/// holding the `<input type="range">` that takes the focus and the keys.
-///
-/// `aria_label` names the input; `value_text` writes its `aria-valuetext`
-/// from the formatted value, the value and the index, as Base UI's
-/// `getAriaValueText`.
 #[component]
 pub fn SliderThumb(
-    /// Which value the thumb shows, from 0.
-    #[props(default)]
-    index: usize,
-    /// The input's accessible name.
-    #[props(into)]
-    aria_label: Option<String>,
-    /// Writes the input's `aria-valuetext`.
+    #[props(default)] index: usize,
+    #[props(into)] aria_label: Option<String>,
     value_text: Option<Callback<(String, f64, usize), String>>,
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// Content drawn inside the thumb, before the input.
     children: Element,
 ) -> Element {
     let context = use_context::<SliderContext>();
@@ -781,14 +659,11 @@ fn thumb_input_style(vertical: bool) -> String {
     THUMB_INPUT_STYLE.to_string()
 }
 
-/// Focuses the input again with its focus ring when the ring is not
-/// showing.
 fn show_focus_ring(input_id: &str) {
     let script = SHOW_FOCUS_RING.replace(ID_SLOT, input_id);
     let _ = document::eval(&script);
 }
 
-/// A number as React writes it in an attribute.
 fn number_attribute(value: f64) -> String {
     ndekoui_core::progress::number_text(value)
 }

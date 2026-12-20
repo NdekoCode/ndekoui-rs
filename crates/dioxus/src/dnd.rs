@@ -1,34 +1,3 @@
-//! Drag and drop for Dioxus, as @dnd-kit moves a draggable over droppables.
-//!
-//! `DndContext` follows presses on the handles of its draggables: a mouse
-//! press or a touch becomes a drag once its activation is met, and Space or
-//! Enter on a focused handle starts a keyboard drag that the arrows move.
-//! Each move measures the droppables, asks the context's collision
-//! detection which ones the drag touches, and the first of them is the
-//! droppable the drag is over. The items of a `SortableContext` move aside
-//! as its strategy says and glide to their new place when their list
-//! changes, `DragOverlay` draws the dragged item under the pointer and
-//! glides it onto its place once dropped, and a live region says each step.
-//!
-//! A script listens to the presses and measures the elements, since Dioxus
-//! desktop and mobile run Rust outside the webview: `dnd.js` does what
-//! needs the page, Rust keeps the drag and draws it with `ndekoui-core`.
-//! The engine finds elements by their marks, so a mark can go on a
-//! component that takes extra attributes. The marks show once the page has
-//! mounted: the server render has none, as React's has none.
-//!
-//! ```ignore
-//! let card = use_sortable(task.id.clone(), Some(TRAVEL));
-//! rsx! {
-//!     div {
-//!         "data-ndekoui-dnd": card.mark(),
-//!         "data-ndekoui-dnd-handle": card.handle_mark(),
-//!         style: card.transform().map(|transform| format!("transform:{transform}")),
-//!         {task.title}
-//!     }
-//! }
-//! ```
-
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -37,34 +6,26 @@ use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
 pub use ndekoui_core::dnd::*;
-// Named on its own so it wins over the prelude's `DragEvent` (dioxus drag data).
+// NOTE: named on its own so it wins over the prelude's `DragEvent`.
 pub use ndekoui_core::dnd::DragEvent;
 pub use ndekoui_core::motion::{PageBox, Point};
 
 use crate::effect::{on_cleanup, start_timeout, use_cleanup_effect};
 
-/// The script that listens to presses and measures the elements.
 const SCRIPT: &str = include_str!("dnd.js");
 
-/// Where the script takes the context's number.
 const CONTEXT_SLOT: &str = "__CONTEXT__";
 
 const ORIGIN: Point = Point { x: 0.0, y: 0.0 };
 
-/// How long an item still counts as just dragged, in milliseconds.
 const WAS_DRAGGING_MS: u64 = 50;
 
 const PRESSED: &str = "true";
 
-/// The number of the next context, for its marks.
 static NEXT_CONTEXT: AtomicU64 = AtomicU64::new(0);
 
-/// The number of the next hook or list, so two elements of one id stay
-/// apart.
 static NEXT_INSTANCE: AtomicU64 = AtomicU64::new(0);
 
-/// What the live region says at each step of a drag, as
-/// `accessibility.announcements`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Announcements {
     pub on_drag_start: Callback<DragEvent, String>,
@@ -73,7 +34,6 @@ pub struct Announcements {
     pub on_drag_cancel: Callback<DragEvent, String>,
 }
 
-/// The context's props, as its last render had them.
 #[derive(Clone, Copy)]
 struct Settings {
     sensors: Sensors,
@@ -87,7 +47,6 @@ struct Settings {
     on_drag_cancel: Option<Callback<DragEvent>>,
 }
 
-/// A step of a drag the callbacks and the live region hear about.
 #[derive(Clone, Copy)]
 enum Step {
     Start,
@@ -96,7 +55,6 @@ enum Step {
     Cancel,
 }
 
-/// Where a sortable item is listed, as the context measures it.
 #[derive(Clone, Copy)]
 struct Place {
     instance: u64,
@@ -104,8 +62,6 @@ struct Place {
     items: Signal<Vec<String>>,
 }
 
-/// The overlay as it stays on after a drop and glides onto the dropped
-/// item: `target` is set once that item is measured.
 #[derive(Clone, Debug, PartialEq)]
 struct Dropping {
     id: String,
@@ -115,7 +71,6 @@ struct Dropping {
     animation: DropAnimation,
 }
 
-/// The state a context shares with its hooks.
 #[derive(Clone, Copy)]
 struct Dnd {
     number: u64,
@@ -124,25 +79,19 @@ struct Dnd {
     is_mounted: Signal<bool>,
     active: Signal<Option<String>>,
     over: Signal<Option<Over>>,
-    /// The drag's translation once modified, as the items draw it.
     translate: Signal<Point>,
     is_keyboard: Signal<bool>,
-    /// The dragged item's box when the drag started.
     initial_rect: Signal<Option<PageBox>>,
-    /// The droppables' boxes, by id.
     rects: Signal<HashMap<String, PageBox>>,
-    /// The boxes of every marked element, by mark.
     mark_rects: CopyValue<HashMap<String, PageBox>>,
     session: CopyValue<Option<DragSession>>,
     places: CopyValue<HashMap<String, Place>>,
-    /// The overlay's drop animation, while a `DragOverlay` is drawn.
     overlay: Signal<Option<Option<DropAnimation>>>,
     dropping: Signal<Option<Dropping>>,
     announcement: Signal<String>,
     script: CopyValue<Option<Eval>>,
 }
 
-/// A list of sortable items, as `SortableContext` gives it.
 #[derive(Clone, Copy)]
 struct SortableList {
     container: u64,
@@ -150,8 +99,6 @@ struct SortableList {
     strategy: SortingStrategy,
 }
 
-/// What a sortable item kept from its last render, as `useSortable`'s
-/// `previous` ref.
 #[derive(Clone)]
 struct Previous {
     items: Vec<String>,
@@ -159,7 +106,6 @@ struct Previous {
     active: Option<String>,
 }
 
-/// An activation as the script reads it.
 #[derive(Serialize, Clone, Copy, PartialEq)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum ActivationMessage {
@@ -184,7 +130,6 @@ impl From<Activation> for ActivationMessage {
     }
 }
 
-/// The sensors as the script reads them.
 #[derive(Serialize, Clone, Copy, PartialEq)]
 struct PageOptions {
     mouse: ActivationMessage,
@@ -200,7 +145,6 @@ fn page_options_of(sensors: &Sensors) -> PageOptions {
     }
 }
 
-/// A box as the script measures it.
 #[derive(Serialize, Deserialize, Clone, Copy)]
 struct BoxMessage {
     left: f64,
@@ -246,23 +190,19 @@ impl From<PointMessage> for Point {
     }
 }
 
-/// A marked element and its box.
 #[derive(Deserialize)]
 struct MeasuredMessage {
     mark: String,
     rect: BoxMessage,
 }
 
-/// What Rust tells the script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum PageMessage {
     Options {
         options: PageOptions,
     },
-    /// Asks for the boxes once the page has drawn the last changes.
     Measure,
-    /// Asks where the dropped item landed.
     Settle {
         id: String,
     },
@@ -271,11 +211,9 @@ enum PageMessage {
         opacity: String,
     },
     Undim,
-    /// Gives the focus back after a keyboard drag.
     Focus {
         id: String,
     },
-    /// Glides an item its list moved from where it was drawn.
     Flip {
         mark: String,
         before: BoxMessage,
@@ -285,7 +223,6 @@ enum PageMessage {
     Close,
 }
 
-/// What the script tells Rust.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum ScriptMessage {
@@ -315,23 +252,14 @@ enum ScriptMessage {
     },
 }
 
-/// A context drags and drops among its children: they mark their
-/// elements with `use_draggable`, `use_droppable` and `use_sortable`.
-/// `collision` finds the droppables a drag touches, first the one it is
-/// over. The callbacks hear each step, and the live region says it.
 #[component]
 pub fn DndContext(
-    /// React's `id`, which the hidden instructions take as theirs: it
-    /// describes the draggables, as dnd-kit's `useUniqueId` keeps it.
     id: String,
     sensors: Sensors,
     collision: Callback<CollisionArgs, Vec<Collision>>,
     #[props(default)] modifier: Option<Modifier>,
     #[props(default)] announcements: Option<Announcements>,
-    /// What a screen reader hears about a draggable, as
-    /// `screenReaderInstructions.draggable`.
-    #[props(default)]
-    instructions: Option<&'static str>,
+    #[props(default)] instructions: Option<&'static str>,
     #[props(default)] on_drag_start: Option<Callback<DragEvent>>,
     #[props(default)] on_drag_move: Option<Callback<DragEvent>>,
     #[props(default)] on_drag_over: Option<Callback<DragEvent>>,
@@ -373,7 +301,6 @@ pub fn DndContext(
         announcement: Signal::new(String::new()),
         script: CopyValue::new(None),
     });
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let mut is_mounted = dnd.is_mounted;
         is_mounted.set(true);
@@ -405,8 +332,6 @@ pub fn DndContext(
     }
 }
 
-/// A list of sortable items: `items` holds their ids in order, and
-/// `strategy` says how they move aside for a dragged one.
 #[component]
 pub fn SortableContext(
     items: Vec<String>,
@@ -426,15 +351,9 @@ pub fn SortableContext(
     }
 }
 
-/// Draws the dragged item under the pointer: `render` gets the id of the
-/// item it draws. Once dropped, it glides onto the dropped item with
-/// `drop_animation`, or goes at once without one.
 #[component]
 pub fn DragOverlay(
-    /// React's `dropAnimation`: `None` as `null`, so the caller passes
-    /// `Some(DEFAULT_DROP_ANIMATION)` where React leaves it out.
-    #[props(!optional)]
-    drop_animation: Option<DropAnimation>,
+    #[props(!optional)] drop_animation: Option<DropAnimation>,
     render: Callback<String, Element>,
 ) -> Element {
     let dnd = use_context::<Dnd>();
@@ -461,8 +380,6 @@ pub fn DragOverlay(
     }
 }
 
-/// The parts a draggable, a droppable and a sortable item share: the
-/// context, the id and the element's mark.
 #[derive(Clone, Copy)]
 struct Part {
     dnd: Dnd,
@@ -536,60 +453,48 @@ impl Part {
     }
 }
 
-/// A draggable element, as `useDraggable` gives it.
 #[derive(Clone, Copy)]
 pub struct Draggable {
     part: Part,
 }
 
 impl Draggable {
-    /// The dragged element's `data-ndekoui-dnd`, as `setNodeRef`.
     pub fn mark(&self) -> Option<String> {
         self.part.mark()
     }
 
-    /// The `data-ndekoui-dnd-handle` of the element a press on starts the
-    /// drag, as the element `listeners` go on.
     pub fn handle_mark(&self) -> Option<String> {
         self.part.handle_mark()
     }
 
-    /// Whether a drag holds it, followed as it changes.
     pub fn is_dragging(&self) -> bool {
         self.part.is_dragging()
     }
 
-    /// `aria-pressed`: true while dragged.
     pub fn aria_pressed(&self) -> Option<&'static str> {
         self.part.aria_pressed()
     }
 
-    /// `aria-describedby`: the context's instructions.
     pub fn described_by(&self) -> String {
         self.part.described_by()
     }
 }
 
-/// A droppable element, as `useDroppable` gives it.
 #[derive(Clone, Copy)]
 pub struct DroppableHandle {
     part: Part,
 }
 
 impl DroppableHandle {
-    /// The element's `data-ndekoui-dnd`, as `setNodeRef`.
     pub fn mark(&self) -> Option<String> {
         self.part.mark()
     }
 
-    /// Whether a drag is over it, followed as it changes.
     pub fn is_over(&self) -> bool {
         self.part.is_over()
     }
 }
 
-/// A sortable item, as `useSortable` gives it: draggable and droppable at
-/// once, moved aside during a drag.
 #[derive(Clone, Copy)]
 pub struct Sortable {
     part: Part,
@@ -597,66 +502,53 @@ pub struct Sortable {
 }
 
 impl Sortable {
-    /// The element's `data-ndekoui-dnd`, as `setNodeRef`.
     pub fn mark(&self) -> Option<String> {
         self.part.mark()
     }
 
-    /// The `data-ndekoui-dnd-handle` of the element a press on starts the
-    /// drag, as the element `listeners` go on.
     pub fn handle_mark(&self) -> Option<String> {
         self.part.handle_mark()
     }
 
-    /// Whether a drag holds it, followed as it changes.
     pub fn is_dragging(&self) -> bool {
         self.part.is_dragging()
     }
 
-    /// Whether a drag is over it, followed as it changes.
     pub fn is_over(&self) -> bool {
         self.part.is_over()
     }
 
-    /// `CSS.Translate.toString(transform)`, followed as it changes.
     pub fn transform(&self) -> Option<String> {
         let translate = self.look.with(|look| look.transform)?;
         let css = css_translate(translate);
         Some(css)
     }
 
-    /// The item's `transition`, followed as it changes.
     pub fn transition(&self) -> Option<String> {
         self.look.with(|look| look.transition.clone())
     }
 
-    /// `aria-pressed`: true while dragged.
     pub fn aria_pressed(&self) -> Option<&'static str> {
         self.part.aria_pressed()
     }
 
-    /// `aria-describedby`: the context's instructions.
     pub fn described_by(&self) -> String {
         self.part.described_by()
     }
 }
 
-/// Makes an element draggable, as `useDraggable({ id })`.
 pub fn use_draggable(id: String) -> Draggable {
     let dnd = use_context::<Dnd>();
     let part = use_hook(|| Part::new(dnd, &id, MarkKind::Drag));
     Draggable { part }
 }
 
-/// Makes an element take drops, as `useDroppable({ id })`.
 pub fn use_droppable(id: String) -> DroppableHandle {
     let dnd = use_context::<Dnd>();
     let part = use_hook(|| Part::new(dnd, &id, MarkKind::Drop));
     DroppableHandle { part }
 }
 
-/// Makes an element an item of the `SortableContext` around it, as
-/// `useSortable({ id, transition })`.
 pub fn use_sortable(id: String, transition: Option<SortTransition>) -> Sortable {
     let dnd = use_context::<Dnd>();
     let list = use_context::<SortableList>();
@@ -694,7 +586,6 @@ pub fn use_sortable(id: String, transition: Option<SortTransition>) -> Sortable 
 }
 
 impl Dnd {
-    /// Starts the script, once the elements carry their marks.
     fn open(self) {
         let is_open = self.script.peek().is_some();
         if is_open {
@@ -745,7 +636,6 @@ impl Dnd {
         }
     }
 
-    /// Reads the script's boxes, as `MeasuringStrategy.Always` measures.
     fn measure(self, measured: Vec<MeasuredMessage>) -> Vec<Droppable> {
         let mut boxes = Vec::new();
         let mut mark_rects = HashMap::new();
@@ -806,8 +696,6 @@ impl Dnd {
         self.moved(session, measured);
     }
 
-    /// A key during a keyboard drag moves it where the coordinate getter
-    /// says.
     fn move_by_key(self, code: &str, measured: Vec<MeasuredMessage>) {
         let getter = self.settings.peek().sensors.keyboard;
         let Some(getter) = getter else {
@@ -842,9 +730,6 @@ impl Dnd {
         self.detect(droppables, true);
     }
 
-    /// Finds the droppable the drag is over, and tells the moves and the
-    /// changes of droppable. A change may move the items, so the drag is
-    /// checked again once the page has drawn them, as a render would.
     fn detect(self, droppables: Vec<Droppable>, has_moved: bool) {
         let session = self.session.peek().clone();
         let Some(session) = session else {
@@ -871,7 +756,6 @@ impl Dnd {
         self.send(&PageMessage::Measure);
     }
 
-    /// Hands a step to its callback, then says it in the live region.
     fn tell(self, step: Step, event: &DragEvent) {
         let settings = *self.settings.peek();
         if let Some(callback) = callback_of(settings, step) {
@@ -882,8 +766,6 @@ impl Dnd {
         announcement.set(said);
     }
 
-    /// Ends the drag: tells its end, then the overlay glides onto the
-    /// dropped item and a keyboard drag gives the focus back.
     fn end(self, step: Step) {
         let mut stored = self.session;
         let session = stored.peek().clone();
@@ -924,9 +806,6 @@ impl Dnd {
         }
     }
 
-    /// Glides the overlay onto the dropped item, now drawn in its place,
-    /// as dnd-kit's default drop animation. A drop that lands where the
-    /// overlay already is ends at once.
     fn land(self, id: &str, rect: Option<BoxMessage>) {
         let mut stored = self.dropping;
         let dropping = stored.peek().clone();
@@ -967,7 +846,6 @@ impl Dnd {
         start_timeout(finish, duration);
     }
 
-    /// Glides an item its list moved from where it was last measured.
     fn flip(self, part: Part, transition: Option<SortTransition>) {
         let Some(transition) = transition else {
             return;
@@ -987,7 +865,6 @@ impl Dnd {
     }
 }
 
-/// Reads the script's messages for as long as the context lives.
 async fn listen(dnd: Dnd, mut script: Eval) {
     loop {
         let received = script.recv::<ScriptMessage>().await;
@@ -1007,8 +884,6 @@ fn next_instance() -> u64 {
     NEXT_INSTANCE.fetch_add(1, Ordering::Relaxed)
 }
 
-/// Writes `value` into `signal` when it differs, so a render that keeps the
-/// value wakes nothing.
 fn keep_current<T: PartialEq + 'static>(signal: Signal<T>, value: T) {
     let has_changed = *signal.peek() != value;
     if has_changed {
@@ -1031,7 +906,6 @@ fn register_place(dnd: Dnd, list: SortableList, id: &str, instance: u64) {
     places.write().insert(id.to_string(), place);
 }
 
-/// Forgets a sortable's place, unless a later item of its id took it.
 fn forget_place(dnd: Dnd, id: &str, instance: u64) {
     let mut places = dnd.places;
     let Ok(mut places) = places.try_write() else {
@@ -1115,8 +989,6 @@ fn look_of(
     sortable_look(&args)
 }
 
-/// After each render, as `useSortable`'s effects: an item its list moved
-/// glides from where it was drawn, then it keeps what this render knew.
 fn follow_layout(
     dnd: Dnd,
     list: SortableList,
@@ -1151,8 +1023,6 @@ fn follow_layout(
     }
 }
 
-/// Keeps the dragged id as `useSortable` does: at once when a drag
-/// starts, a moment later when it ends.
 fn follow_active(dnd: Dnd, previous: CopyValue<Previous>) {
     let active = dnd.active.cloned();
     let known = previous.peek().active.clone();
@@ -1170,8 +1040,6 @@ fn follow_active(dnd: Dnd, previous: CopyValue<Previous>) {
     on_cleanup(move || timer.clear());
 }
 
-/// The id the overlay draws: the dragged one, then the dropped one while
-/// it glides.
 fn shown_id_of(dnd: Dnd) -> Option<String> {
     let active = dnd.active.cloned();
     if active.is_some() {

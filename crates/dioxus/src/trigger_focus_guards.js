@@ -1,9 +1,3 @@
-// The two hidden guards around a popup's trigger while the popup is open,
-// as Base UI 1.9.0's useTriggerFocusGuards for Menu and Popover. The Tab
-// key reaching a guard from outside the popup closes the popup and moves
-// on to the element beside the trigger; Tab pressed on the trigger enters
-// the popup through its first guard instead. The script moves the focus in
-// the same frame as Base UI and tells Rust to close the popup.
 let options = await dioxus.recv();
 const guardAttribute = "data-base-ui-focus-guard";
 
@@ -29,8 +23,6 @@ function isGuard(element) {
   return element.hasAttribute(guardAttribute);
 }
 
-// Whether the Tab key reaches the element: in the Tab order, enabled,
-// drawn, and outside an inert subtree.
 function isTabbable(element) {
   if (element.tabIndex < 0) {
     return false;
@@ -58,8 +50,6 @@ function isNamedRadio(element) {
   return isRadio && hasName;
 }
 
-// A named radio button the Tab key passes over, because another button of
-// its group is checked, as Base UI's isTabbableRadio.
 function isSkippedRadio(element, candidates) {
   const isRadio = isNamedRadio(element);
   if (!isRadio) {
@@ -81,12 +71,6 @@ function isSkippedRadio(element, candidates) {
   return checked !== element;
 }
 
-// The tabbable element the Tab key reaches from `reference` in the page's
-// order, wrapping around and skipping those inside `exclude`, or
-// `reference` itself when none is, as Base UI's getTabbableNearElement.
-// Base UI looks after drawing the closed popup, when the guards have left
-// the page; Rust draws the close later, so the guards still there are
-// skipped.
 function tabbableNear(reference, direction, exclude) {
   const found = document.body.querySelectorAll(options.candidates);
   const candidates = [...found];
@@ -116,8 +100,6 @@ function tabbableNear(reference, direction, exclude) {
   return reference;
 }
 
-// Closes the popup, then moves the focus on from the guard, or from the
-// trigger once the guard has left the page.
 function closeAndFocus(guard, direction) {
   dioxus.send({ m: "close" });
   let anchor = elementOfId(options.triggerId);
@@ -132,8 +114,6 @@ function closeAndFocus(guard, direction) {
   target?.focus();
 }
 
-// The guard at the start of the popup's content, which the focus takes
-// when Tab leaves the trigger forward.
 function contentGuard() {
   const popup = elementOfId(options.popupId);
   const previous = popup?.previousElementSibling ?? null;

@@ -1,33 +1,3 @@
-//! Base UI 1.9.0's scroll area: a viewport that scrolls with its own
-//! scrollbars hidden, and scrollbars drawn over it whose thumbs follow the
-//! scroll, show while the pointer is over the area or it scrolls, and drag
-//! or jump the viewport. Pages read left to right, as Base UI without a
-//! direction provider.
-//!
-//! Dioxus desktop and mobile run Rust outside the webview, so a script on
-//! the page (`scroll_area.js`) measures the parts, places the thumbs on
-//! every scroll and follows the pointer, as `ndekoui_core::scroll_area`
-//! lays them out, and sends the state these parts draw: hover, scrolling,
-//! sizes, hidden scrollbars and overflowed edges. The root carries its
-//! `data-ndekoui-scroll-area` mark once it has mounted, so the script finds
-//! it and the server render has none.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::Orientation;
-//! use ndekoui_dioxus::scroll_area::{
-//!     ScrollAreaCorner, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb,
-//!     ScrollAreaViewport,
-//! };
-//!
-//! rsx! {
-//!     ScrollAreaRoot {
-//!         ScrollAreaViewport { {children} }
-//!         ScrollAreaScrollbar { orientation: Orientation::Vertical, ScrollAreaThumb {} }
-//!         ScrollAreaCorner {}
-//!     }
-//! }
-//! ```
-
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 use ndekoui_core::Orientation;
@@ -42,7 +12,6 @@ use crate::use_id;
 
 pub use ndekoui_core::scroll_area::EdgeThresholds;
 
-/// The script that measures the parts and follows the pointer.
 const SCRIPT: &str = include_str!("scroll_area.js");
 const ROOT_ID_SLOT: &str = "__ROOT_ID__";
 const SCROLL_TIMEOUT_SLOT: &str = "__SCROLL_TIMEOUT__";
@@ -55,7 +24,6 @@ const SCROLLBAR_SUFFIX: &str = "-scrollbar";
 const THUMB_HEIGHT: &str = "var(--scroll-area-thumb-height)";
 const THUMB_WIDTH: &str = "var(--scroll-area-thumb-width)";
 
-/// The state the script measures and these parts draw.
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PageState {
@@ -77,7 +45,6 @@ struct PageState {
 }
 
 impl Default for PageState {
-    /// Nothing measured: every scrollbar hidden, as on the server.
     fn default() -> Self {
         Self {
             hovering: false,
@@ -143,19 +110,14 @@ impl PageState {
     }
 }
 
-/// What Rust tells the script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum PageMessage {
-    /// The parts drawn changed: measure again.
     Measure,
-    /// New overflow thresholds, from the inline start to the bottom.
     Thresholds { values: [f64; 4] },
-    /// The root is gone: stop.
     Close,
 }
 
-/// What the parts of one scroll area share: Base UI's root context.
 #[derive(Clone, Copy)]
 pub struct ScrollAreaContext {
     root_id: CopyValue<String>,
@@ -169,7 +131,6 @@ impl ScrollAreaContext {
         format!("{root_id}{suffix}")
     }
 
-    /// Starts the script, once the root carries its mark.
     fn open(self, thresholds: EdgeThresholds) {
         let is_open = self.script.peek().is_some();
         if is_open {
@@ -213,7 +174,6 @@ impl ScrollAreaContext {
     }
 }
 
-/// The script, with the root's id and the rules' numbers in its slots.
 fn script_source(root_id: &str, thresholds: EdgeThresholds) -> String {
     let overflow_vars = OVERFLOW_VARS.map(|name| format!("\"{name}\""));
     let overflow_vars = format!("[{}]", overflow_vars.join(","));
@@ -237,7 +197,6 @@ fn script_source(root_id: &str, thresholds: EdgeThresholds) -> String {
         .replace(THRESHOLDS_SLOT, &values)
 }
 
-/// A number as a JavaScript literal.
 fn js_literal(value: f64) -> String {
     let is_infinite = value.is_infinite();
     if is_infinite {
@@ -246,7 +205,6 @@ fn js_literal(value: f64) -> String {
     format!("{value}")
 }
 
-/// Reads the script's state for as long as the root lives.
 async fn listen(mut state: Signal<PageState>, mut script: Eval) {
     loop {
         let received = script.recv::<PageState>().await;
@@ -264,12 +222,10 @@ async fn listen(mut state: Signal<PageState>, mut script: Eval) {
     }
 }
 
-/// A boolean data attribute: present and empty when on.
 fn flag(is_on: bool) -> Option<&'static str> {
     is_on.then_some("")
 }
 
-/// The part's own style, then the caller's.
 fn with_caller_style(own: String, caller: Option<String>) -> String {
     let Some(caller) = caller else {
         return own;
@@ -277,7 +233,6 @@ fn with_caller_style(own: String, caller: Option<String>) -> String {
     format!("{own};{caller}")
 }
 
-/// The caller's classes, then the one that hides the native scrollbars.
 fn viewport_class(caller: Option<String>) -> String {
     let caller = caller.unwrap_or_default();
     if caller.is_empty() {
@@ -286,27 +241,16 @@ fn viewport_class(caller: Option<String>) -> String {
     format!("{caller} {DISABLE_SCROLLBAR_CLASS}")
 }
 
-/// What a scrollbar hands its thumb.
 #[derive(Clone, Copy)]
 struct ScrollbarContext {
     orientation: Orientation,
 }
 
-/// The scroll area's root: a `presentation` box that places the
-/// scrollbars, after the stylesheet that hides the viewport's own
-/// scrollbars, as Base UI renders it. The pointer over it shows the
-/// scrollbars.
 #[component]
 pub fn ScrollAreaRoot(
-    /// How far content must hide past each edge to count as overflowing
-    /// it.
     overflow_edge_threshold: Option<EdgeThresholds>,
-    /// The classes of the root.
-    #[props(into)]
-    class: Option<String>,
-    /// The inline style of the root, after its own.
-    #[props(into)]
-    style: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] style: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -324,7 +268,6 @@ pub fn ScrollAreaRoot(
     let thresholds = given.normalized();
     let mut latest = use_hook(|| CopyValue::new(thresholds));
     latest.set(thresholds);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if has_mounted {
@@ -369,19 +312,14 @@ pub fn ScrollAreaRoot(
     }
 }
 
-/// The scrolling container, with its native scrollbars hidden. It is in
-/// the tab order while its content overflows, so a keyboard can scroll it.
 #[component]
 pub fn ScrollAreaViewport(
-    /// The classes of the viewport.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let context = use_context::<ScrollAreaContext>();
     let hidden = use_memo(move || context.state.read().hidden());
-    // A layout pass whenever the scrollbars show or hide.
     use_effect(move || {
         let _ = hidden();
         context.measure();
@@ -411,21 +349,11 @@ pub fn ScrollAreaViewport(
     }
 }
 
-/// A scrollbar along one side of the viewport, drawn only while the
-/// content overflows that way unless `keep_mounted`. It shows its thumb's
-/// size through a custom property; the script scrolls the viewport under a
-/// wheel over it and jumps it on a press.
 #[component]
 pub fn ScrollAreaScrollbar(
-    /// The side it runs along: vertical by default.
-    #[props(default = Orientation::Vertical)]
-    orientation: Orientation,
-    /// Whether it stays drawn while the content fits.
-    #[props(default)]
-    keep_mounted: bool,
-    /// The classes of the scrollbar.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default = Orientation::Vertical)] orientation: Orientation,
+    #[props(default)] keep_mounted: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -464,13 +392,9 @@ pub fn ScrollAreaScrollbar(
     }
 }
 
-/// The thumb of the scrollbar around it, which the script moves with the
-/// scroll and drags.
 #[component]
 pub fn ScrollAreaThumb(
-    /// The classes of the thumb.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_context::<ScrollAreaContext>();
@@ -503,12 +427,9 @@ pub fn ScrollAreaThumb(
     }
 }
 
-/// The corner between the two scrollbars, drawn only while both are.
 #[component]
 pub fn ScrollAreaCorner(
-    /// The classes of the corner.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_context::<ScrollAreaContext>();

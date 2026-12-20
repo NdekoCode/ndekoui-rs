@@ -1,12 +1,3 @@
-// React Aria Components' Calendar, the page side of one calendar: the
-// grid's focus, with a blur held to a microtask since React drops the
-// blurs of nodes a render removes, the range committed when the focus
-// leaves the calendar, the end of a range drag anywhere on the page, and
-// touches held while a range is dragged. Rust decides; Dioxus desktop and
-// mobile run it outside the webview, so the page work stays here.
-//
-// Ported from react-aria 3.53.1 (useCalendarGrid, useRangeCalendar),
-// Apache License 2.0, Copyright 2019 Adobe.
 const buttonSelector = 'button, [role="button"]';
 const { mark, isRange } = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-aria="${mark}"]`);

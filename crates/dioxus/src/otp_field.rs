@@ -1,28 +1,3 @@
-//! The headless OTP field: Base UI's `OTPField`, for Dioxus. A group of
-//! one-character inputs, the slots, that fill one code, beside a hidden
-//! input that holds the code for a form and for the browser's one-time-code
-//! autofill.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::otp_field::{OtpField, OtpFieldInput};
-//!
-//! rsx! {
-//!     OtpField { length: 4,
-//!         OtpFieldInput {}
-//!         OtpFieldInput { aria_label: "Character 2 of 4" }
-//!         OtpFieldInput { aria_label: "Character 3 of 4" }
-//!         OtpFieldInput { aria_label: "Character 4 of 4" }
-//!     }
-//! }
-//! ```
-//!
-//! Typing moves on to the next slot, Backspace back, and the arrows, Home
-//! and End move between the slots. Inside a field, the first slot takes the
-//! id its label points at, and the field validates the code. The slots take
-//! their place in the order they are drawn in. Scripts move the focus and
-//! the selection, since Dioxus desktop and mobile run Rust outside the
-//! webview.
-
 use dioxus::prelude::*;
 use ndekoui_core::field::FieldState;
 use ndekoui_core::otp_field::{
@@ -45,7 +20,6 @@ const NEXT: &str = "next";
 const DONE: &str = "done";
 const HIDDEN_INPUT_SUFFIX: &str = "-hidden-input";
 
-/// Focuses the slot whose id arrives and selects its text.
 const FOCUS_SLOT: &str = r#"
 const slotId = await dioxus.recv();
 const slot = document.getElementById(slotId);
@@ -55,8 +29,6 @@ if (slot) {
 }
 "#;
 
-/// Shows the text that arrives in the input whose id arrives, and selects
-/// it when asked.
 const SHOW_TEXT: &str = r#"
 const [inputId, text, selects] = await dioxus.recv();
 const input = document.getElementById(inputId);
@@ -70,8 +42,6 @@ if (input) {
 }
 "#;
 
-/// Answers whether the focus stays among the slots around the slot whose
-/// id arrives, once the blur that sent it has given the focus away.
 const KEEPS_FOCUS: &str = r#"
 const slotId = await dioxus.recv();
 await new Promise((resolve) => setTimeout(resolve, 0));
@@ -80,8 +50,6 @@ const group = slot ? slot.closest('[role="group"]') : null;
 dioxus.send(Boolean(group && group.contains(document.activeElement)));
 "#;
 
-/// Answers how the page around the slot whose id arrives writes, and on
-/// which system it runs.
 const SURROUNDINGS: &str = r#"
 const slotId = await dioxus.recv();
 const slot = document.getElementById(slotId);
@@ -92,8 +60,6 @@ dioxus.send({
 });
 "#;
 
-/// Sends the form the hidden input whose id arrives belongs to, or the one
-/// whose id arrives next.
 const REQUEST_SUBMIT: &str = r#"
 const [inputId, formId] = await dioxus.recv();
 const named = formId ? document.getElementById(formId) : null;
@@ -104,15 +70,12 @@ if (form && typeof form.requestSubmit === "function") {
 }
 "#;
 
-/// How the page around the field writes, and where it runs.
 #[derive(Clone, Copy, Default, Deserialize)]
 struct Surroundings {
     rtl: bool,
     android: bool,
 }
 
-/// How the field reads typed text and what it tells its caller, as its
-/// caller last rendered it.
 #[derive(Clone, Copy)]
 struct Settings {
     length: usize,
@@ -126,7 +89,6 @@ struct Settings {
     on_value_invalid: Option<EventHandler<String>>,
 }
 
-/// What the field tells its slots.
 #[derive(Clone, Copy)]
 struct OtpContext {
     settings: CopyValue<Settings>,
@@ -154,7 +116,6 @@ impl OtpContext {
         *self.settings.peek()
     }
 
-    /// The field's state, as its parts show it.
     fn state(self) -> OtpState {
         let settings = self.settings();
         let code = self.code.read();
@@ -169,13 +130,11 @@ impl OtpContext {
         }
     }
 
-    /// The state of the field around the OTP field, if any.
     fn field_state(self) -> FieldState {
         let settings = self.settings();
         control_state_of(self.field, settings.disabled)
     }
 
-    /// The rules the slots follow, for `run`.
     fn with_rules<T>(self, run: impl FnOnce(OtpRules) -> T) -> T {
         let settings = self.settings();
         with_normalize(settings.normalize, |normalize| {
@@ -188,20 +147,15 @@ impl OtpContext {
         })
     }
 
-    /// The code as it stands now.
     fn code_now(self) -> String {
         self.code.peek().clone()
     }
 
-    /// The id of slot `index`.
     fn slot_id_of(self, index: usize) -> String {
         let id = self.id.peek().clone();
         slot_id(&id, index)
     }
 
-    /// Base UI's `setValue`: makes `next` the code, and gives it back when
-    /// it changed. A typed or pasted code that fills every slot completes
-    /// once it shows.
     fn set_code(self, next: &str, reason: OtpReason) -> Option<String> {
         let normalized_code = self
             .with_rules(|rules| normalized(next, rules.length, rules.validation, rules.normalize));
@@ -231,7 +185,6 @@ impl OtpContext {
         Some(normalized_code)
     }
 
-    /// Runs the caller's completion, and sends the form with `auto_submit`.
     fn complete(self, code: String) {
         let settings = self.settings();
         if let Some(handler) = settings.on_value_complete {
@@ -246,7 +199,6 @@ impl OtpContext {
         }
     }
 
-    /// Focuses slot `index`, kept within the slots, and selects its text.
     fn focus_slot(self, index: usize) {
         let count = *self.slot_count.peek();
         let last = count.saturating_sub(1);
@@ -256,14 +208,11 @@ impl OtpContext {
         let _ = script.send(target_id);
     }
 
-    /// Focuses slot `index` once the code `code` shows.
     fn queue_focus(self, index: usize, code: String) {
         let mut pending_focus = self.pending_focus;
         pending_focus.set(Some((index, code)));
     }
 
-    /// What follows a new code: the field's dirty state and validation,
-    /// then the focus and the completion that waited for it.
     fn follow_code(self, code: &str) {
         if let Some(field) = self.field {
             let is_dirty = field.is_dirty_value(code);
@@ -289,8 +238,6 @@ impl OtpContext {
         }
     }
 
-    /// Base UI's `handleInputFocus`: a slot past the code sends the focus
-    /// to the code's end, else it takes the tab stop and selects its text.
     fn slot_focused(self, index: usize) {
         let code = self.code_now();
         let count = code.chars().count();
@@ -308,8 +255,6 @@ impl OtpContext {
         let _ = script.send((slot, shown, true));
     }
 
-    /// Base UI's `handleInputBlur`: leaving the field marks it touched,
-    /// and validates it with `ValidationMode::OnBlur`.
     async fn slot_blurred(self, index: usize) {
         let slot = self.slot_id_of(index);
         let script = document::eval(KEEPS_FOCUS);
@@ -336,7 +281,6 @@ impl OtpContext {
         }
     }
 
-    /// Takes the focus for the field, unless it is disabled.
     fn take_focus(self) {
         let settings = self.settings();
         if settings.disabled {
@@ -357,7 +301,6 @@ impl OtpContext {
         handler.call(raw);
     }
 
-    /// The text the browser put in the hidden input, as autofill does.
     fn autofilled(self, raw: String) {
         let settings = self.settings();
         if settings.disabled || settings.read_only {
@@ -381,9 +324,6 @@ impl OtpContext {
         }
     }
 
-    /// What slot `index` makes of the text `raw` typed or pasted in it.
-    /// Gives whether the slot selects its text once it shows the code
-    /// again, as it does when it refused the text.
     fn commit_text(self, index: usize, raw: String, reason: OtpReason) -> bool {
         let is_paste = reason == OtpReason::Pasted;
         let code = self.code_now();
@@ -410,77 +350,30 @@ impl OtpContext {
     }
 }
 
-/// Base UI's `OTPField.Root`: a `<div role="group">` around the slots,
-/// beside a hidden `<input>` that holds the code. `value` makes the field
-/// show the caller's code, and `default_value` gives the code it starts
-/// with. Other attributes reach the `<div>` through `attributes`.
 #[component]
 pub fn OtpField(
-    /// The number of slots, which the code fills.
     length: usize,
-    /// The id of the first slot, which a label points at, in place of the
-    /// one the part or its field makes.
-    #[props(into)]
-    id: Option<String>,
-    /// The code, held by the caller.
-    #[props(into)]
-    value: Option<String>,
-    /// The code the field starts with, when the caller does not hold it.
-    #[props(into)]
-    default_value: Option<String>,
-    /// The characters the slots take.
-    #[props(default)]
-    validation_type: OtpValidation,
-    /// The caller's clean-up of typed text, such as upper-casing it, before
-    /// the field keeps the characters it takes.
+    #[props(into)] id: Option<String>,
+    #[props(into)] value: Option<String>,
+    #[props(into)] default_value: Option<String>,
+    #[props(default)] validation_type: OtpValidation,
     normalize_value: Option<Callback<String, String>>,
-    /// The `inputmode` of the slots, in place of the one the validation
-    /// asks for.
-    #[props(into)]
-    input_mode: Option<String>,
-    /// The first slot's and the hidden input's `autocomplete`.
-    #[props(into)]
-    autocomplete: Option<String>,
-    /// Whether the slots hide their characters, as a password does.
-    #[props(default)]
-    mask: bool,
-    /// Whether the field ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether the field shows its code without letting the user change it.
-    #[props(default)]
-    read_only: bool,
-    /// Whether a form needs the code.
-    #[props(default)]
-    required: bool,
-    /// The name of the hidden input, for a form.
-    #[props(into)]
-    name: Option<String>,
-    /// The id of the form the field belongs to, when it is not inside it.
-    #[props(into)]
-    form: Option<String>,
-    /// Whether a completed code sends its form.
-    #[props(default)]
-    auto_submit: bool,
-    /// Runs with the new code each time the user changes it.
+    #[props(into)] input_mode: Option<String>,
+    #[props(into)] autocomplete: Option<String>,
+    #[props(default)] mask: bool,
+    #[props(default)] disabled: bool,
+    #[props(default)] read_only: bool,
+    #[props(default)] required: bool,
+    #[props(into)] name: Option<String>,
+    #[props(into)] form: Option<String>,
+    #[props(default)] auto_submit: bool,
     on_value_change: Option<EventHandler<String>>,
-    /// Runs with the code once the user fills every slot.
     on_value_complete: Option<EventHandler<String>>,
-    /// Runs with the text the user typed or pasted when the field refused
-    /// some of its characters.
     on_value_invalid: Option<EventHandler<String>>,
-    /// The ids of the elements that name the field, in place of its label.
-    #[props(into)]
-    aria_labelledby: Option<String>,
-    /// The ids of the elements that describe the field, before those of
-    /// its field's descriptions and errors.
-    #[props(into)]
-    aria_describedby: Option<String>,
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] aria_labelledby: Option<String>,
+    #[props(into)] aria_describedby: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// The slots and their separators.
     children: Element,
 ) -> Element {
     let field = FieldContext::use_around();
@@ -567,7 +460,6 @@ pub fn OtpField(
     use_field_join(field, context, hidden_id.clone());
     use_surroundings(context, chosen_id.clone());
     let mut previous_code = use_hook(|| CopyValue::new(None::<String>));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let current = code();
         let before = previous_code.peek().clone();
@@ -578,8 +470,6 @@ pub fn OtpField(
         }
     });
 
-    // The browser may leave text the code refused in the hidden input, so
-    // it shows the code again once the code settles.
     let mut hidden_resync = use_signal(|| 0_u32);
     use_effect(move || {
         let asked = hidden_resync();
@@ -649,23 +539,11 @@ pub fn OtpField(
     }
 }
 
-/// Base UI's `OTPField.Input`: one slot, an `<input>` that holds one
-/// character of the code. The first slot takes the field's label; name
-/// the others with `aria_label`. Other attributes reach the `<input>`
-/// through `attributes`.
 #[component]
 pub fn OtpFieldInput(
-    /// The slot's name, such as "Character 2 of 4", for every slot but the
-    /// first, which its label names.
-    #[props(into)]
-    aria_label: Option<String>,
-    /// The ids of the elements that name the slot, in place of the field's
-    /// label.
-    #[props(into)]
-    aria_labelledby: Option<String>,
-    /// The classes of the `<input>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] aria_label: Option<String>,
+    #[props(into)] aria_labelledby: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_context::<OtpContext>();
@@ -678,8 +556,6 @@ pub fn OtpFieldInput(
         taken
     });
     let mut composing = use_signal(|| None::<String>);
-    // The browser shows what the user typed, even text the code refused, so
-    // the slot shows its character again once the code settles.
     let mut resync = use_signal(|| 0_u32);
     let mut selects_on_resync = use_hook(|| CopyValue::new(false));
     use_effect(move || {
@@ -816,7 +692,6 @@ pub fn OtpFieldInput(
             index,
             length: settings.length,
             code: &code,
-            // A slot selects its text whenever it takes the focus.
             selects_all: true,
             read_only: settings.read_only,
         };
@@ -882,10 +757,7 @@ pub fn OtpFieldInput(
     }
 }
 
-/// Makes the hidden input the field's control, which it validates, and
-/// keeps the field's filled state: a hook.
 fn use_field_join(field: Option<FieldContext>, context: OtpContext, hidden_id: String) {
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let Some(field) = field else {
             return;
@@ -910,10 +782,7 @@ fn use_field_join(field: Option<FieldContext>, context: OtpContext, hidden_id: S
     });
 }
 
-/// Reads how the page around the field writes and where it runs, once the
-/// first slot is in the page: a hook.
 fn use_surroundings(context: OtpContext, first_slot_id: String) {
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let slot = first_slot_id.clone();
         let mut surroundings = context.surroundings;
@@ -931,14 +800,10 @@ fn use_surroundings(context: OtpContext, first_slot_id: String) {
     });
 }
 
-/// The id of the hidden input of the field whose first slot is `id`. It
-/// keeps it when named, unlike Base UI's, since the field and the scripts
-/// find the input by id.
 fn hidden_id_of(id: &str) -> String {
     format!("{id}{HIDDEN_INPUT_SUFFIX}")
 }
 
-/// A slot's `type`: a password's when the field hides its characters.
 fn input_type_of(is_masked: bool) -> &'static str {
     if is_masked {
         return PASSWORD;
@@ -946,7 +811,6 @@ fn input_type_of(is_masked: bool) -> &'static str {
     TEXT
 }
 
-/// A slot's `enterkeyhint`: done on the last slot, next on the others.
 fn enter_key_hint_of(index: usize, length: usize) -> &'static str {
     let last = length.saturating_sub(1);
     let is_last = index == last;
@@ -956,7 +820,6 @@ fn enter_key_hint_of(index: usize, length: usize) -> &'static str {
     NEXT
 }
 
-/// A slot's `tabindex`: the tab stop's, or out of the tab order.
 fn tab_index_of(holds_tab_stop: bool) -> &'static str {
     if holds_tab_stop {
         return "0";
@@ -964,8 +827,6 @@ fn tab_index_of(holds_tab_stop: bool) -> &'static str {
     "-1"
 }
 
-/// Runs `run` with the caller's clean-up of typed text, as the rules take
-/// it.
 fn with_normalize<T>(
     normalize: Option<Callback<String, String>>,
     run: impl FnOnce(Normalize) -> T,
@@ -980,8 +841,6 @@ fn with_normalize<T>(
     run(Some(&cleaned))
 }
 
-/// Writes `next` into `signal` unless it already holds it, so readers
-/// redraw only on a change.
 fn write_if_changed<T: PartialEq + 'static>(signal: &mut Signal<T>, next: T) {
     let is_same = *signal.peek() == next;
     if is_same {
@@ -990,8 +849,6 @@ fn write_if_changed<T: PartialEq + 'static>(signal: &mut Signal<T>, next: T) {
     signal.set(next);
 }
 
-/// Base UI's `stopEvent`: the key's default action and its propagation
-/// stop.
 fn stop(event: &KeyboardEvent) {
     event.prevent_default();
     event.stop_propagation();

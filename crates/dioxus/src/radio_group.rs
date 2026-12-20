@@ -1,23 +1,3 @@
-//! The headless radio group: Base UI's `RadioGroup`, `Radio.Root` and
-//! `Radio.Indicator`, for Dioxus.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::radio_group::{Radio, RadioGroup, RadioIndicator};
-//!
-//! rsx! {
-//!     RadioGroup { default_value: "weekly", "aria-label": "Digest frequency",
-//!         label {
-//!             Radio { value: "daily", RadioIndicator {} }
-//!             "Daily digest"
-//!         }
-//!         label {
-//!             Radio { value: "weekly", RadioIndicator {} }
-//!             "Weekly digest"
-//!         }
-//!     }
-//! }
-//! ```
-
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -39,7 +19,6 @@ use crate::motion::use_transition_status;
 const CONTROL: CheckableControl = CheckableControl::Radio;
 const TAB: &str = "Tab";
 
-/// The flags a group gives each of its radios.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct GroupFlags {
     disabled: bool,
@@ -47,60 +26,32 @@ struct GroupFlags {
     required: bool,
 }
 
-/// What a radio group tells its radios.
 #[derive(Clone, Copy)]
 struct RadioGroupContext {
     value: Memo<Option<String>>,
     flags: Memo<GroupFlags>,
     name: Memo<Option<String>>,
-    /// Whether an arrow key moved the focus in the group, so the radio that
-    /// takes the focus next is picked: Base UI's `touched`.
     moved_by_keyboard: CopyValue<bool>,
     pick: Callback<String>,
     composite: Composite,
 }
 
-/// What a radio tells its indicator.
 #[derive(Clone, Copy)]
 struct RadioContext {
     state: Memo<CheckableState>,
 }
 
-/// Base UI's `RadioGroup`: a `<div role="radiogroup">` whose radios share
-/// one value and one tab stop. The arrow keys move the focus from radio to
-/// radio and pick the radio they reach; Tab leaves the group from the
-/// picked radio.
-///
-/// `value` makes the group show the caller's value, and `default_value`
-/// gives the value it starts with. Other attributes reach the `<div>`
-/// through `attributes`.
 #[component]
 pub fn RadioGroup(
-    /// The picked radio's value, held by the caller.
-    #[props(into)]
-    value: Option<String>,
-    /// The value the group starts with, when the caller does not hold it.
-    #[props(into)]
-    default_value: Option<String>,
-    /// Whether every radio of the group ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether the radios show the value without letting the user change it.
-    #[props(default)]
-    read_only: bool,
-    /// Whether a form needs a radio picked.
-    #[props(default)]
-    required: bool,
-    /// The name of the radios' hidden inputs, for a form.
-    #[props(into)]
-    name: Option<String>,
-    /// Runs with the new value each time the user picks a radio.
+    #[props(into)] value: Option<String>,
+    #[props(into)] default_value: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(default)] read_only: bool,
+    #[props(default)] required: bool,
+    #[props(into)] name: Option<String>,
     on_value_change: Option<EventHandler<String>>,
-    /// The classes of the `<div>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// The radios, each inside its label.
     children: Element,
 ) -> Element {
     let mut held = use_signal(|| default_value.clone());
@@ -138,8 +89,6 @@ pub fn RadioGroup(
         if marks_move {
             moved_by_keyboard.set(true);
         }
-        // The focus leaves the group with Tab: no radio takes it from an
-        // arrow any more, as Base UI's blur out of the group clears it.
         let leaves = key == TAB;
         if leaves {
             moved_by_keyboard.set(false);
@@ -169,35 +118,15 @@ pub fn RadioGroup(
     }
 }
 
-/// Base UI's `Radio.Root` inside a `RadioGroup`: a `<span role="radio">`
-/// that acts as a button, beside a hidden `<input type="radio">` that holds
-/// the value for a form and that a `<label>` names. A click or Space picks
-/// it; Enter does nothing.
-///
-/// Other attributes reach the `<span>` through `attributes`.
 #[component]
 pub fn Radio(
-    /// The value the radio gives its group when picked.
-    #[props(into)]
-    value: String,
-    /// `id` of the hidden input, which a `<label for>` points at, in place
-    /// of the one the part makes.
-    #[props(into)]
-    id: Option<String>,
-    /// Whether the radio ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether the radio shows its state without letting the user change it.
-    #[props(default)]
-    read_only: bool,
-    /// Whether a form needs the radio picked.
-    #[props(default)]
-    required: bool,
-    /// The classes of the `<span>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] value: String,
+    #[props(into)] id: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(default)] read_only: bool,
+    #[props(default)] required: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// The indicator, drawn inside the `<span>`.
     children: Element,
 ) -> Element {
     let group = use_context::<RadioGroupContext>();
@@ -256,8 +185,6 @@ pub fn Radio(
         moved_by_keyboard.set(false);
     };
     let change_value = value.clone();
-    // A radio's `change` fires only when the browser picks it, so the
-    // input needs no reading.
     let change = move |_: FormEvent| {
         let locked = current.disabled || current.read_only;
         if locked {
@@ -265,9 +192,6 @@ pub fn Radio(
         }
         pick_once(group, current, change_value.clone());
     };
-    // A click on the input comes from its label: it picks the input on its
-    // own, unless the radio ignores clicks, and stops there, so the page
-    // sees the label's click only.
     let input_click = move |event: MouseEvent| {
         event.stop_propagation();
         let ignores_click = current.ignores_clicks();
@@ -337,20 +261,10 @@ pub fn Radio(
     }
 }
 
-/// Base UI's `Radio.Indicator`: a `<span>` drawn while its radio is picked.
-/// It enters with `data-starting-style` and leaves with `data-ending-style`,
-/// so its CSS transitions play, and carries the radio's state attributes
-/// for its styles. Other attributes reach the `<span>` through
-/// `attributes`.
 #[component]
 pub fn RadioIndicator(
-    /// Whether the indicator stays in the page while the radio is not
-    /// picked.
-    #[props(default)]
-    keep_mounted: bool,
-    /// The classes of the `<span>`.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] keep_mounted: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_context::<RadioContext>();
@@ -378,7 +292,6 @@ pub fn RadioIndicator(
     }
 }
 
-/// Picks the radio's value, unless the radio is picked already.
 fn pick_once(group: RadioGroupContext, state: CheckableState, value: String) {
     if state.checked {
         return;
@@ -386,7 +299,6 @@ fn pick_once(group: RadioGroupContext, state: CheckableState, value: String) {
     group.pick.call(value);
 }
 
-/// `"true"` while `flag` holds, as Base UI writes `aria-*` flags.
 fn true_when(flag: bool) -> Option<&'static str> {
     if flag {
         return Some("true");
@@ -394,7 +306,6 @@ fn true_when(flag: bool) -> Option<&'static str> {
     None
 }
 
-/// The modifier keys of a key event, for the group's arrows.
 fn modifiers_of(event: &KeyboardEvent) -> Modifiers {
     let held = event.modifiers();
     Modifiers {

@@ -1,7 +1,3 @@
-//! The menu's items, as Base UI's `Menu.Item`, `Menu.CheckboxItem`,
-//! `Menu.RadioGroup`, `Menu.RadioItem`, their indicators, `Menu.Group`
-//! and `Menu.GroupLabel`.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
@@ -25,9 +21,6 @@ const TRUE: &str = "true";
 const SPACE: &str = " ";
 const MOUSE: &str = "mouse";
 
-/// Clicks the element a selector finds as a mouse gesture would: `detail`
-/// 1 and the `mouse` pointer type, with the modifier keys of the release,
-/// as Base UI clicks a menu item released after a press on its trigger.
 const CLICK_AS_MOUSE: &str = r#"
 const [selector, shiftKey, ctrlKey, altKey, metaKey] = await dioxus.recv();
 const target = document.querySelector(selector);
@@ -37,23 +30,16 @@ if (target) {
 }
 "#;
 
-/// The number of the next item.
 static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 
-/// One item as the page shows it: its mark, and the state its attributes
-/// and indicators read.
 #[derive(Clone, Copy)]
 pub(super) struct ItemParts {
-    /// The item's number, which its mark ends with.
     pub(super) number: u64,
     pub(super) mark: CopyValue<String>,
     pub(super) highlighted: Memo<bool>,
     pub(super) disabled: Memo<bool>,
 }
 
-/// Joins the item to the list of the menu `context`, and tells whether
-/// the menu highlights it. The item tells the menu once it mounts and as
-/// it leaves.
 pub(super) fn join_menu(context: MenuContext, disabled: Memo<bool>) -> ItemParts {
     let menu = context.menu;
     let number = use_hook(|| NEXT_ITEM.fetch_add(1, Ordering::Relaxed));
@@ -73,8 +59,6 @@ pub(super) fn join_menu(context: MenuContext, disabled: Memo<bool>) -> ItemParts
     }
 }
 
-/// Gives the item the `label` typing matches instead of its text, until
-/// it leaves.
 fn label_item(context: MenuContext, parts: ItemParts, label: Option<String>) {
     let menu = context.menu;
     let mark = parts.mark;
@@ -88,7 +72,6 @@ fn label_item(context: MenuContext, parts: ItemParts, label: Option<String>) {
     });
 }
 
-/// Whether an item ignores the user: it does or its menu does.
 fn use_disabled(context: MenuContext, own: bool) -> Memo<bool> {
     let menu = context.menu;
     use_memo(use_reactive((&own,), move |(own,)| {
@@ -97,33 +80,21 @@ fn use_disabled(context: MenuContext, own: bool) -> Memo<bool> {
     }))
 }
 
-/// What sets one kind of item apart.
 struct ItemSetup {
     role: &'static str,
-    /// Whether a checkable item is checked.
     checked: Option<Memo<bool>>,
-    /// Whether a press closes the menu.
     close_on_click: bool,
-    /// The caller's handler of a press.
     on_click: Option<EventHandler<MouseEvent>>,
-    /// What the item does as it is pressed, after the caller's handler and
-    /// before the menu closes: a checkbox flips, a radio takes its value.
     action: Option<Callback<()>>,
-    /// Whether the item is a link: it draws an `<a>`.
     link: bool,
-    /// Where a link item leads.
     href: Option<String>,
 }
 
-/// What an item keeps between the events of a press.
 #[derive(Clone, Copy)]
 struct Press {
-    /// The pointer type of the last `pointerdown`, empty after a key.
     last_pointer: CopyValue<String>,
 }
 
-/// Draws an item: a `<div>` with Base UI's attributes and handlers, which
-/// a click, Enter or Space presses.
 fn draw_item(
     context: MenuContext,
     parts: ItemParts,
@@ -308,7 +279,6 @@ fn draw_item(
     }
 }
 
-/// How an item takes Enter: the browser follows a link.
 fn button_element_of(link: bool) -> ButtonElement {
     if link {
         return ButtonElement::Link;
@@ -316,8 +286,6 @@ fn button_element_of(link: bool) -> ButtonElement {
     ButtonElement::Other
 }
 
-/// Holds Space back while the user types, so it types rather than
-/// presses the item.
 pub(crate) fn stop_typed_space(event: &KeyboardEvent, is_typing: bool) {
     let key = event.key().to_string();
     let is_space = key == SPACE;
@@ -327,8 +295,6 @@ pub(crate) fn stop_typed_space(event: &KeyboardEvent, is_typing: bool) {
     }
 }
 
-/// Clicks the item whose `attribute` holds `mark` as a mouse gesture
-/// would.
 pub(crate) fn click_as_mouse(attribute: &str, mark: &str, event: &MouseEvent) {
     let modifiers = event.modifiers();
     let selector = format!("[{attribute}=\"{mark}\"]");
@@ -343,8 +309,6 @@ pub(crate) fn click_as_mouse(attribute: &str, mark: &str, event: &MouseEvent) {
     let _ = script.send(sent);
 }
 
-/// The keys of an item, as Base UI's composite button reads them: Enter
-/// and Space press it, while the typeahead lets Space type.
 pub(crate) fn item_key_down(
     element: ButtonElement,
     state: ButtonState,
@@ -357,24 +321,13 @@ pub(crate) fn item_key_down(
     composite_key_down(element, composite, event, true)
 }
 
-/// An action of the menu, as Base UI's `Menu.Item`: a press runs
-/// `onclick` and closes the menu. Other attributes reach its `<div>`.
 #[component]
 pub fn MenuItem(
-    /// The item's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the item ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether a press closes the menu.
-    #[props(default = true)]
-    close_on_click: bool,
-    /// Runs on a press.
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(default = true)] close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
-    /// The text typing matches, instead of the item's own text.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -394,23 +347,12 @@ pub fn MenuItem(
     draw_item(context, parts, setup, class, attributes, children)
 }
 
-/// A link of the menu, as Base UI's `Menu.LinkItem`: an `<a>` the
-/// browser follows on a click or Enter, and Space presses. The menu stays
-/// open unless `close_on_click`. Other attributes reach its `<a>`.
 #[component]
 pub fn MenuLinkItem(
-    /// Where the link leads.
-    #[props(into)]
-    href: Option<String>,
-    /// The item's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether a press closes the menu.
-    #[props(default)]
-    close_on_click: bool,
-    /// The text typing matches, instead of the item's own text.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] href: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(default)] close_on_click: bool,
+    #[props(into)] label: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -430,7 +372,6 @@ pub fn MenuLinkItem(
     draw_item(context, parts, setup, class, attributes, children)
 }
 
-/// What a checkable item's indicator reads.
 #[derive(Clone, Copy)]
 struct CheckState {
     checked: Memo<bool>,
@@ -438,27 +379,14 @@ struct CheckState {
     highlighted: Memo<bool>,
 }
 
-/// An item that turns a setting on or off, as Base UI's
-/// `Menu.CheckboxItem`. Other attributes reach its `<div>`.
 #[component]
 pub fn MenuCheckboxItem(
-    /// The item's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the item is checked, for an item the caller controls.
+    #[props(into)] class: Option<String>,
     checked: Option<bool>,
-    /// Whether the item starts checked, for an item it controls itself.
-    #[props(default)]
-    default_checked: bool,
-    /// Runs when a press checks or unchecks the item.
+    #[props(default)] default_checked: bool,
     on_checked_change: Option<EventHandler<bool>>,
-    /// Whether the item ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether a press closes the menu.
-    #[props(default)]
-    close_on_click: bool,
-    /// Runs on a press.
+    #[props(default)] disabled: bool,
+    #[props(default)] close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -497,7 +425,6 @@ pub fn MenuCheckboxItem(
     draw_item(context, parts, setup, class, attributes, children)
 }
 
-/// What the radio items of a group share.
 #[derive(Clone, Copy)]
 struct RadioGroupState {
     value: Memo<Option<String>>,
@@ -505,28 +432,16 @@ struct RadioGroupState {
     disabled: Memo<bool>,
 }
 
-/// Where a group's label gives its id.
 #[derive(Clone, Copy)]
 struct GroupLabelSlot(Signal<Option<String>>);
 
-/// Radio items that share one value, as Base UI's `Menu.RadioGroup`.
-/// Other attributes reach its `<div>`.
 #[component]
 pub fn MenuRadioGroup(
-    /// The group's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// The chosen value, for a group the caller controls.
-    #[props(into)]
-    value: Option<String>,
-    /// The value chosen at first, for a group it controls itself.
-    #[props(into)]
-    default_value: Option<String>,
-    /// Runs when a press chooses another value.
+    #[props(into)] class: Option<String>,
+    #[props(into)] value: Option<String>,
+    #[props(into)] default_value: Option<String>,
     on_value_change: Option<EventHandler<String>>,
-    /// Whether the group's items ignore the user.
-    #[props(default)]
-    disabled: bool,
+    #[props(default)] disabled: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -563,23 +478,12 @@ pub fn MenuRadioGroup(
     }
 }
 
-/// One choice of a `MenuRadioGroup`, as Base UI's `Menu.RadioItem`.
-/// Other attributes reach its `<div>`.
 #[component]
 pub fn MenuRadioItem(
-    /// The value the item chooses.
-    #[props(into)]
-    value: String,
-    /// The item's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the item ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether a press closes the menu.
-    #[props(default)]
-    close_on_click: bool,
-    /// Runs on a press.
+    #[props(into)] value: String,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(default)] close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -623,32 +527,19 @@ pub fn MenuRadioItem(
     draw_item(context, parts, setup, class, attributes, children)
 }
 
-/// The mark of a checked `MenuCheckboxItem`, as Base UI's
-/// `Menu.CheckboxItemIndicator`: it plays its entry and exit as the item
-/// is checked and unchecked.
 #[component]
 pub fn MenuCheckboxItemIndicator(
-    /// The indicator's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the indicator stays in the page while unchecked.
-    #[props(default)]
-    keep_mounted: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] keep_mounted: bool,
     children: Element,
 ) -> Element {
     draw_indicator(class, keep_mounted, children)
 }
 
-/// The mark of the chosen `MenuRadioItem`, as Base UI's
-/// `Menu.RadioItemIndicator`.
 #[component]
 pub fn MenuRadioItemIndicator(
-    /// The indicator's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the indicator stays in the page while unchosen.
-    #[props(default)]
-    keep_mounted: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] keep_mounted: bool,
     children: Element,
 ) -> Element {
     draw_indicator(class, keep_mounted, children)
@@ -683,13 +574,9 @@ fn draw_indicator(class: Option<String>, keep_mounted: bool, children: Element) 
     }
 }
 
-/// Items that belong together, as Base UI's `Menu.Group`. Other
-/// attributes reach its `<div>`.
 #[component]
 pub fn MenuGroup(
-    /// The group's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -706,13 +593,9 @@ pub fn MenuGroup(
     }
 }
 
-/// The label of a `MenuGroup` or a `MenuRadioGroup`, as Base UI's
-/// `Menu.GroupLabel`. Other attributes reach its `<div>`.
 #[component]
 pub fn MenuGroupLabel(
-    /// The label's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -720,7 +603,6 @@ pub fn MenuGroupLabel(
     let slot = slot.expect("MenuGroupLabel is drawn inside MenuGroup or MenuRadioGroup");
     let id = use_id();
     let own_id = id.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let mut label = slot.0;
         label.set(Some(own_id.clone()));

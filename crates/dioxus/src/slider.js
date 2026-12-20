@@ -1,8 +1,3 @@
-// Follows the presses on the slider control marked __MARK__, as Base UI's
-// `SliderControl` reads them: on a press it picks the thumb the press moves,
-// focuses it and sends where the pointer is with the control's box; then it
-// sends each move and the release. Rust computes the values. A message
-// `{ focus: index }` focuses a thumb; `{ close: true }` stops the script.
 const control = document.querySelector(`[data-ndekoui-slider="__MARK__"]`);
 if (control) {
   const vertical = () => control.getAttribute("data-orientation") === "vertical";
@@ -39,8 +34,6 @@ if (control) {
     const input = inputOf(thumbsOf()[index]);
     input?.focus({ preventScroll: true, focusVisible: visible });
   };
-  // Base UI's `startPressing`: the pressed thumb, the first of the thumbs
-  // stacked at the maximum, or the closest enabled thumb, the last of equals.
   const pickThumb = (thumbs, pressed, x, y) => {
     if (pressed > -1) {
       const values = thumbs.map((thumb) => inputOf(thumb)?.valueAsNumber);

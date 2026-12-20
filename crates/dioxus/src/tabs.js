@@ -1,7 +1,3 @@
-// Reads the tabs of the list marked __MARK__ for the indicator and the
-// keys: each tab's box as Base UI's `TabsIndicator` reads it, and whether
-// the keys pass over it. It reads them again each time the list or a tab
-// changes size and each time the list's tabs change, until Rust closes it.
 const list = document.querySelector(`[data-ndekoui-tabs="__MARK__"]`);
 if (list) {
   const tabsOf = () => {

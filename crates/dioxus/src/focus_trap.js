@@ -1,14 +1,3 @@
-// Base UI 1.9.0's focus manager for a popup, run on the page for Rust, as
-// its FloatingFocusManager keeps the focus. While a modal popup is open, the
-// rest of the page is hidden from assistive technology and marked inert,
-// and the guards around the popup send the Tab key back to its other end.
-// A non-modal popup drawn in a portal lets the Tab key out through the
-// guards its portal draws where it stands, and closes when the focus
-// leaves it.
-// As it opens, its first tabbable element takes the focus; once it has left
-// the page, the focus goes back to the trigger. The script reads each
-// candidate element from the page; Rust says which ones the Tab key
-// reaches, with ndekoui-core's tabbable rules.
 const popupId = "__POPUP__";
 const first = await dioxus.recv();
 let options = first.options;
@@ -16,21 +5,13 @@ const popup = document.getElementById(popupId);
 if (!popup) {
   return;
 }
-// The popup opened from the code gives the focus back to the element
-// focused before it rather than to the trigger.
 const focusedBefore = document.activeElement;
 const prefersPrevious = options.openedFromCode;
 const guardAttribute = "data-base-ui-focus-guard";
 const marker = "data-base-ui-inert";
 const zeroTabIndexTags = new Set(["AUDIO", "VIDEO", "DETAILS"]);
 const previouslyFocusedLimit = 20;
-// How many open popups hide each element, as Floating UI's markOthers
-// counts them, so the last one to close shows it again. Every popup's
-// script shares them.
 globalThis.ndekouiFocusMarks ??= { hidden: new WeakMap(), marked: new WeakMap(), hiddenByPage: new WeakSet(), locks: 0 };
-// The elements focused before popups opened, as Base UI's
-// addPreviouslyFocusedElement keeps them, and the focus queued for the next
-// frame, shared by every popup as Base UI's enqueueFocus.
 globalThis.ndekouiFocusShared ??= { previouslyFocused: [], queued: null };
 const marks = globalThis.ndekouiFocusMarks;
 const shared = globalThis.ndekouiFocusShared;
@@ -42,21 +23,14 @@ const outsideType = "outside";
 const portalSelector = "[data-base-ui-portal]";
 const clickTriggerSelector = "[data-base-ui-click-trigger]";
 const tabIndexCopy = "data-tabindex";
-// The focus stays where it is once the popup has left the page.
 let preventsReturn = false;
-// A press on the trigger, or on a click trigger, is under way.
 let isPointerDown = false;
 let pointerTimer = null;
-// The press under way started outside the popup.
 let pointerDownOutside = false;
-// The focus left the popup in its portal for an element that leaves it
-// open.
 let insideTree = false;
 let blurTimer = null;
 const cleanups = [];
 
-// Focuses `element` in the next frame, in place of any focus queued
-// before, when `shouldFocus` still agrees then.
 function enqueueFocus(element, preventScroll, shouldFocus) {
   if (shared.queued !== null) {
     cancelAnimationFrame(shared.queued);
@@ -99,8 +73,6 @@ function previouslyFocused() {
   return last ?? null;
 }
 
-// The tab index the tabbable library reads: 0 for a <details>, an <audio>
-// or a <video> without one, and for an editable element.
 function tabIndexOf(element) {
   const tabIndex = element.tabIndex;
   if (tabIndex >= 0) {
@@ -162,8 +134,6 @@ function isDisabledByFieldset(element) {
   return !legend.contains(element);
 }
 
-// Whether the element can take the focus: enabled, shown, outside an inert
-// subtree and a closed <details>.
 function isFocusable(element) {
   if (element.disabled) {
     return false;
@@ -183,7 +153,6 @@ function isFocusable(element) {
   return !isDisabledByFieldset(element);
 }
 
-// The radio group of a named radio button, with its form.
 function radioGroup(element) {
   const isInput = element instanceof HTMLInputElement;
   if (!isInput) {
@@ -211,8 +180,6 @@ function candidateOf(element) {
   };
 }
 
-// Asks Rust which of `elements` the Tab key reaches, then runs `then` with
-// those elements, in order.
 function askTabbable(elements, then) {
   const request = nextRequest;
   nextRequest += 1;
@@ -226,9 +193,6 @@ function candidatesOf(container) {
   return [...found];
 }
 
-// Hides everything outside the popup and the portals inside its own, as
-// Base UI's two markOthers calls: aria-hidden on all but the popup and its
-// guards, the data-base-ui-inert marker on all but the popup.
 function hideOthers() {
   const ownPortal = popup.closest("[data-base-ui-portal]");
   let nestedPortals = [];
@@ -270,7 +234,6 @@ function hideOthers() {
   return () => show(hidden, marked);
 }
 
-// Takes this popup's marks off, showing what no other popup hides.
 function show(hidden, marked) {
   for (const element of hidden) {
     const count = decrement(marks.hidden, element);
@@ -321,8 +284,6 @@ function decrement(map, element) {
   return next;
 }
 
-// The elements of <body> beside the branches that lead to `kept`, as
-// Floating UI's markOthers walks them.
 function others(kept) {
   const onPath = new Set();
   for (const element of kept) {
@@ -354,8 +315,6 @@ function walk(parent, kept, onPath, found) {
 }
 
 
-// Whether the Tab key reaches the element: in the Tab order and able to
-// take the focus.
 function isReachable(element) {
   const tabIndex = tabIndexOf(element);
   const isInOrder = tabIndex >= 0;
@@ -365,16 +324,11 @@ function isReachable(element) {
   return isFocusable(element);
 }
 
-// Whether the Tab key reaches anything in `container`. A radio group
-// always lets it reach one of its buttons, so any reachable candidate
-// counts, as ndekoui-core's tabbable rules agree.
 function hasReachable(container) {
   const candidates = candidatesOf(container);
   return candidates.some(isReachable);
 }
 
-// Whether the element is in the page and shown, as Base UI's
-// isElementVisible reads it.
 function isElementVisible(element) {
   if (!element) {
     return false;
@@ -400,8 +354,6 @@ function isElementVisible(element) {
 
 let isOpen = false;
 
-// Hides the page while the popup is open, and moves the focus into it
-// each time it opens.
 function setOpen(open) {
   const opens = open && !isOpen;
   const closes = !open && isOpen;
@@ -418,7 +370,6 @@ function setOpen(open) {
   }
 }
 
-// The elements of the ids the page lists that are in the page.
 function elementsOfIds(ids) {
   const found = [];
   for (const id of ids) {
@@ -430,7 +381,6 @@ function elementsOfIds(ids) {
   return found;
 }
 
-// Whether one of the elements holds the node.
 function holdsNode(elements, node) {
   for (const element of elements) {
     const holds = element.contains(node);
@@ -441,28 +391,20 @@ function holdsNode(elements, node) {
   return false;
 }
 
-// The elements outside the popup that count as inside it, as Base UI's
-// getInsideElements.
 function insideElements() {
   return elementsOfIds(options.insideIds);
 }
 
-// Whether the node is in an element that counts as inside the popup.
 function isInsideElements(node) {
   const inside = insideElements();
   return holdsNode(inside, node);
 }
 
-// Whether the node belongs to a popup of the popup's tree, or to one of
-// their triggers, as Base UI's floating tree tells.
 function isInsideTree(node) {
   const tree = elementsOfIds(options.treeIds);
   return holdsNode(tree, node);
 }
 
-// The elements the Tab key reaches from the popup's ends in place of its
-// portal's guards, as Base UI's previousFocusableElement and
-// nextFocusableElement.
 function focusableNeighbours() {
   const previous = elementOfId(options.previousFocusableId);
   const next = elementOfId(options.nextFocusableId);
@@ -482,8 +424,6 @@ function elementOfId(id) {
   return element;
 }
 
-// The element the focus goes to as the popup opens, from the choice Rust
-// sent: the popup, a chosen element, or the first tabbable element.
 function chooseInitial(choice, then) {
   if (choice === "popup") {
     then(popup);
@@ -503,9 +443,6 @@ function chooseInitial(choice, then) {
   });
 }
 
-// Moves the focus into the popup as it opens, a microtask later, as Base
-// UI's initialFocus effect does. Focus the person moved inside the popup
-// meanwhile stays where it is.
 function focusInitial(before) {
   queueMicrotask(() => {
     const choice = options.initialFocus;
@@ -537,10 +474,6 @@ function focusInitial(before) {
   });
 }
 
-// A guard took the focus. In a modal popup, the Tab key goes on at the
-// popup's other end. In a non-modal one, it goes from the popup to the
-// guard its portal draws on that side, and from outside the portal into
-// the popup.
 function guardFocused(isBefore, event) {
   if (!options.modal) {
     nonModalGuardFocused(isBefore, event);
@@ -555,9 +488,6 @@ function guardFocused(isBefore, event) {
   });
 }
 
-// The popup's tabbable elements Rust listed last, kept fresh as the popup
-// changes, so a guard sends the focus on in the same frame as Base UI's:
-// waiting for Rust let a fast Tab land past the guard.
 let popupTabbable = null;
 let tabbableObserver = null;
 let refreshQueued = false;
@@ -577,8 +507,6 @@ function queueTabbableRefresh() {
   queueMicrotask(refreshPopupTabbable);
 }
 
-// Runs `then` with the popup's tabbable elements: the list Rust gave last
-// while its elements are all in the page, else a new one.
 function withPopupTabbable(then) {
   const known = popupTabbable;
   const isKnown = known !== null;
@@ -647,9 +575,6 @@ function nonModalGuardFocused(isBefore, event) {
   focusElement(next ?? guards.after);
 }
 
-// A guard the portal draws where it stands took the focus: from outside
-// the portal's node, the focus goes into the popup; from the popup, it
-// goes on beside the guard, and the popup closes on its way out.
 function outsideGuardFocused(event) {
   if (options.modal) {
     return;
@@ -683,13 +608,10 @@ function outsideGuardFocused(event) {
   }
 }
 
-// The node of the portal the popup is drawn in.
 function portalNode() {
   return popup.closest(portalSelector);
 }
 
-// The two guards the popup's portal draws where it stands, around the
-// element that owns its node.
 function outsideGuards() {
   const none = { before: null, after: null };
   const node = portalNode();
@@ -718,7 +640,6 @@ function outsideGuardOrNull(element) {
   return element;
 }
 
-// The guard drawn just before or just after the popup's element.
 function insideGuard(isBefore) {
   let sibling = popup.nextElementSibling;
   if (isBefore) {
@@ -731,8 +652,6 @@ function insideGuard(isBefore) {
   return sibling;
 }
 
-// Whether a focus event comes from, or goes to, an element outside
-// `container`, as Base UI's isOutsideEvent reads it.
 function isOutsideEvent(event, container) {
   const related = event.relatedTarget;
   if (related === null) {
@@ -748,9 +667,6 @@ function focusElement(element) {
   element.focus();
 }
 
-// The element the Tab key reaches from the focused one in the whole page,
-// or `reference` at either end, as Base UI's getNextTabbable and
-// getPreviousTabbable find it.
 function tabbableBesideFocus(forward, reference, then, skipped = null) {
   let candidates = candidatesOf(document.body);
   if (skipped) {
@@ -774,9 +690,6 @@ function tabbableBesideFocus(forward, reference, then, skipped = null) {
   });
 }
 
-// Takes the node's elements out of the Tab order once the focus leaves
-// it, and puts them back once the focus comes in, as Base UI's portal
-// does for a non-modal popup.
 function focusCrossedPortal(event) {
   const node = portalNode();
   if (!node) {
@@ -798,8 +711,6 @@ function focusCrossedPortal(event) {
   disableFocusInside(node);
 }
 
-// Keeps each tabbable element's tab index in data-tabindex and takes it
-// out of the Tab order, as Base UI's disableFocusInside.
 function disableFocusInside(node) {
   askTabbable(candidatesOf(node), (tabbable) => {
     for (const element of tabbable) {
@@ -810,7 +721,6 @@ function disableFocusInside(node) {
   });
 }
 
-// Gives the elements their tab index back, as Base UI's enableFocusInside.
 function enableFocusInside(node) {
   const kept = node.querySelectorAll(`[${tabIndexCopy}]`);
   for (const element of kept) {
@@ -824,8 +734,6 @@ function enableFocusInside(node) {
   }
 }
 
-// Marks a press under way, until the next task, as Base UI's
-// pointerDownTimeout.
 function pressStarted() {
   isPointerDown = true;
   clearTimeout(pointerTimer);
@@ -834,8 +742,6 @@ function pressStarted() {
   }, 0);
 }
 
-// Whether a press lands on the popup, its trigger, its portal or an
-// element that counts as inside it.
 function holdsPress(target) {
   if (!(target instanceof Node)) {
     return false;
@@ -869,9 +775,6 @@ function pressEnded() {
   pointerDownOutside = false;
 }
 
-// Marks a focus change out of the popup in its portal, unless a press
-// outside caused it, as Base UI's markInsideReactTree: the portal's guards
-// close the popup when the Tab key leaves it.
 function markInsideTree() {
   if (pointerDownOutside) {
     return;
@@ -883,9 +786,6 @@ function markInsideTree() {
   }, 0);
 }
 
-// Whether the focus moved to an element that leaves the popup open: the
-// trigger, the popup, an element that holds it, its portal, an element
-// that counts as inside it, one of its guards, or a popup of its tree.
 function isRelated(related) {
   if (related === null) {
     return false;
@@ -928,8 +828,6 @@ function listenTo(target, kind, handler, capture) {
   cleanups.push(() => target.removeEventListener(kind, handler, capture));
 }
 
-// Keeps the Tab key in a popup where it reaches nothing, as Base UI's
-// modal focus manager does.
 function holdTab(event) {
   if (!options.modal) {
     return;
@@ -949,7 +847,6 @@ function holdTab(event) {
   event.stopPropagation();
 }
 
-// Remembers the popup's tabbable element focused last.
 function focusEntered(event) {
   const target = event.target;
   const isCandidate = target.matches(options.candidates);
@@ -962,8 +859,6 @@ function focusEntered(event) {
   }
 }
 
-// The focus left the trigger or an element of the popup, read a microtask
-// later as Base UI's handleFocusOutside does.
 function focusLeft(event, fromTrigger) {
   const target = event.target;
   const related = event.relatedTarget;
@@ -976,8 +871,6 @@ function focusLeft(event, fromTrigger) {
   queueMicrotask(() => afterFocusLeft(related, target, fromTrigger));
 }
 
-// Puts the focus back in a popup whose focused element left the page, and
-// closes a non-modal popup when the focus went to an unrelated element.
 function afterFocusLeft(related, target, fromTrigger) {
   const isRelatedTarget = isRelated(related);
   if (!fromTrigger) {
@@ -1010,10 +903,6 @@ function afterFocusLeft(related, target, fromTrigger) {
   dioxus.send({ m: "focusOut" });
 }
 
-// The focused element left the page and the focus fell to <body>: the
-// popup takes it, or its tabbable element focused last, as Base UI's
-// restoreFocus says. Answers whether the focus manager stops there, as it
-// does once the popup itself has the focus.
 function restoreFocus(target) {
   const restore = options.restoreFocus;
   if (restore === "off") {
@@ -1030,8 +919,6 @@ function restoreFocus(target) {
   }
   popup.focus();
   if (restore === "popup") {
-    // A press may remove the focused element as the browser moves the
-    // focus to it: focusing again a frame later wins.
     requestAnimationFrame(() => popup.focus());
     return true;
   }
@@ -1051,7 +938,6 @@ function connectedTrigger() {
   if (id === null) {
     return null;
   }
-  // getElementById finds only elements in the page.
   return document.getElementById(id);
 }
 
@@ -1069,9 +955,6 @@ function previousElement() {
   return focusedBefore;
 }
 
-// The trigger when it is still in the page, or the element focused before
-// the popup opened, the other way round for a popup opened from the code,
-// or else the element focused last before a popup opened.
 function returnElement() {
   const trigger = connectedTrigger();
   const previous = previousElement();
@@ -1082,8 +965,6 @@ function returnElement() {
   return chosen ?? previouslyFocused();
 }
 
-// Whether the focus is in the popup, in an element that counts as inside
-// it, or in a popup of its tree.
 function holdsFocus(active) {
   const inPopup = popup.contains(active);
   if (inPopup) {
@@ -1096,10 +977,6 @@ function holdsFocus(active) {
   return isInsideTree(active);
 }
 
-// Gives the focus back once the popup has left the page, as Base UI's
-// FloatingFocusManager does on unmount: to the element's first tabbable
-// element, a microtask later. Focus that moved out of the popup to another
-// element stays there.
 function returnFocus(element, keyboard) {
   const active = document.activeElement;
   const isOnBody = active === null || active === document.body;
@@ -1116,9 +993,6 @@ function returnFocus(element, keyboard) {
       if (!stayedClose) {
         return;
       }
-      // Only a close from the keyboard forces the ring: otherwise the
-      // browser decides, as it does for Base UI, and WebKit keeps the
-      // ring after a key picked an item.
       const options = { preventScroll: true };
       if (keyboard) {
         options.focusVisible = true;
@@ -1185,7 +1059,6 @@ for (;;) {
     }
     continue;
   }
-  // The popup has left the page.
   setOpen(false);
   for (const cleanup of cleanups) {
     cleanup();

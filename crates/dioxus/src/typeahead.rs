@@ -1,69 +1,28 @@
-//! Base UI's typeahead for Dioxus, as `useTypeahead` drives a menu or a
-//! select: the characters typed in a row highlight the next item whose
-//! text starts with them. The matching is `ndekoui_core::typeahead`'s; this
-//! part runs the timer that ends a string and reports the matches.
-//!
-//! ```ignore
-//! let typeahead = use_typeahead(TypeaheadOptions {
-//!     open: is_open,
-//!     items,
-//!     ..TypeaheadOptions::new(on_match)
-//! });
-//! rsx! {
-//!     div {
-//!         onkeydown: move |event| { typeahead.key_down(&event); },
-//!         onfocusin: move |_| typeahead.focus_in(),
-//!         onfocusout: move |_| typeahead.focus_out(),
-//!         "…"
-//!     }
-//! }
-//! ```
-//!
-//! The caller hands over the items' text, in page order, each time its
-//! component renders: a script reads it from the page, since Dioxus
-//! desktop and mobile run Rust outside the webview.
-
 use dioxus::prelude::*;
 use ndekoui_core::composite::Modifiers;
 use ndekoui_core::typeahead::{SessionChange, Typeahead, TypeaheadItem, TypeaheadKey};
 
 use crate::time::wait_ms;
 
-/// One item as the typing reads it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TypeaheadEntry {
-    /// The item's text.
     pub label: Option<String>,
-    /// Whether typing reaches the item: shown and enabled.
     pub available: bool,
 }
 
-/// What a list's typeahead follows and how it reports, each time its
-/// component renders.
 #[derive(Clone, PartialEq)]
 pub struct TypeaheadOptions {
-    /// Whether the list is open.
     pub open: bool,
-    /// The items, in page order.
     pub items: Vec<TypeaheadEntry>,
-    /// The highlighted item the list shows.
     pub active: Option<usize>,
-    /// The selected item, as a select has one.
     pub selected: Option<usize>,
-    /// How long a pause ends a string, in milliseconds.
     pub reset_ms: u32,
-    /// Whether the typeahead is off.
     pub disabled: bool,
-    /// Takes the item the string reaches.
     pub on_match: Callback<usize>,
-    /// Learns whether the user is typing, so Space types rather than
-    /// presses an item.
     pub on_typing: Option<Callback<bool>>,
 }
 
 impl TypeaheadOptions {
-    /// A closed list with Base UI's reset delay, which reports its matches
-    /// to `on_match`.
     pub fn new(on_match: Callback<usize>) -> Self {
         Self {
             open: false,
@@ -78,20 +37,14 @@ impl TypeaheadOptions {
     }
 }
 
-/// The typeahead of one list: hand it the key presses and the focus
-/// entering or leaving the trigger and the popup.
 #[derive(Clone, Copy)]
 pub struct TypeaheadKeys {
     options: CopyValue<TypeaheadOptions>,
     matching: CopyValue<Typeahead>,
-    /// Counts the timers started, so a later one replaces an earlier one.
     timer: CopyValue<u64>,
-    /// Counts the focus entering the trigger or the popup.
     focus_entries: CopyValue<u64>,
 }
 
-/// Follows the list that `options` describe: a string ends once the list
-/// opens, or closes on no selection.
 pub fn use_typeahead(options: TypeaheadOptions) -> TypeaheadKeys {
     let initial = options.clone();
     let keys = use_hook(move || {
@@ -107,7 +60,6 @@ pub fn use_typeahead(options: TypeaheadOptions) -> TypeaheadKeys {
     let selected = options.selected;
     let mut stored = keys.options;
     stored.set(options);
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&open, &selected), move |(open, selected)| {
         keys.follow(open, selected);
     });
@@ -117,8 +69,6 @@ pub fn use_typeahead(options: TypeaheadOptions) -> TypeaheadKeys {
 }
 
 impl TypeaheadKeys {
-    /// Takes a `keydown` on the trigger or the popup, and answers whether
-    /// it stopped the key there.
     pub fn key_down(&self, event: &KeyboardEvent) -> bool {
         let options = self.options.try_read();
         let Ok(options) = options else {
@@ -156,16 +106,12 @@ impl TypeaheadKeys {
         response.stops
     }
 
-    /// Takes the focus entering the trigger or the popup.
     pub fn focus_in(&self) {
         let mut entries = self.focus_entries;
         let count = entries.cloned();
         entries.set(count + 1);
     }
 
-    /// Takes the focus leaving the trigger or the popup: the string ends
-    /// once the focus leaves both. The focus entering the other comes in
-    /// the same dispatch, so the part reads it a moment later.
     pub fn focus_out(&self) {
         let entries_before = self.focus_entries.cloned();
         let keys = *self;
@@ -240,7 +186,6 @@ impl TypeaheadKeys {
         timer.set(current + 1);
     }
 
-    /// The pause is over: the next character starts a new string.
     fn end_string(&self) {
         let mut matching = self.matching;
         matching.write().end_session();
@@ -258,7 +203,6 @@ fn modifiers_of(event: &KeyboardEvent) -> Modifiers {
     }
 }
 
-/// The items as the matching reads them.
 fn typeahead_items(entries: &[TypeaheadEntry]) -> Vec<TypeaheadItem<'_>> {
     let mut items = Vec::with_capacity(entries.len());
     for entry in entries {

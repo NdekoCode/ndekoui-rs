@@ -1,6 +1,3 @@
-//! The items of a select, as Base UI's `Select.Item`, `Select.ItemText`,
-//! and `Select.ItemIndicator`.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::html::input_data::MouseButton;
@@ -25,16 +22,13 @@ const CLICK: &str = "click";
 const ENTER: &str = "Enter";
 const SPACE: &str = " ";
 
-/// The number of the next item.
 static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 
-/// What an item's indicator reads.
 #[derive(Clone, Copy)]
 struct ItemState {
     selected: Memo<bool>,
 }
 
-/// What an item keeps between the events of a press.
 #[derive(Clone, Copy)]
 struct Item {
     context: SelectContext,
@@ -42,30 +36,16 @@ struct Item {
     value: CopyValue<String>,
     selected: Memo<bool>,
     disabled: Memo<bool>,
-    /// The pointer type of the last press or entry, empty after a key.
     pointer: CopyValue<String>,
-    /// Whether a press began on the item, which a release over it then
-    /// ends as a click.
     pressed_here: CopyValue<bool>,
 }
 
-/// One option of the list, as Base UI's `Select.Item`: a press, Enter or
-/// Space picks its value and closes the list. Other attributes reach its
-/// `<div>`.
 #[component]
 pub fn SelectItem(
-    /// The value the item holds.
-    #[props(into)]
-    value: String,
-    /// The item's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the item ignores presses. It can still be highlighted.
-    #[props(default)]
-    disabled: bool,
-    /// The text typing matches, instead of the item's own text.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] value: String,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(into)] label: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -79,7 +59,6 @@ pub fn SelectItem(
         select.set_label(&held, label);
     });
     let held_value = use_hook(|| CopyValue::new(value.clone()));
-    // Effects run once the page has the render, and never on the server.
     let follow_value = use_reactive((&value,), move |(value,)| {
         let mut held = held_value;
         held.set(value.clone());
@@ -230,10 +209,6 @@ impl Item {
         self.context.select
     }
 
-    /// A click picks the item, then the list focuses it for Safari. A
-    /// click reaches the item after a press that began on it, after a key,
-    /// or from a screen reader, which Base UI's `SelectItem` all lets
-    /// through.
     fn click(self) {
         let mut pressed_here = self.pressed_here;
         pressed_here.set(false);
@@ -250,8 +225,6 @@ impl Item {
         }
     }
 
-    /// Picks the item's value and closes the list, Base UI's
-    /// `commitSelection`.
     fn commit(self) {
         let select = self.select();
         let is_disabled = *select.disabled.peek();
@@ -266,11 +239,6 @@ impl Item {
         select.set_open(false, OpenChangeReason::ItemPress, facts);
     }
 
-    /// Enter or Space on the item that still has the focus while the
-    /// highlight has moved on: Dioxus moves the focus a moment after the
-    /// arrow key that moved the highlight, so a quick press would pick the
-    /// item left behind. The highlighted item is picked instead, as it
-    /// would have the focus in React. Tells whether it handled the key.
     fn press_highlighted(self, event: &KeyboardEvent) -> bool {
         let key = event.key().to_string();
         let is_enter = key == ENTER;
@@ -299,8 +267,6 @@ impl Item {
         true
     }
 
-    /// A `keydown`: the item takes the highlight, and Space types while
-    /// the user is typing.
     fn key_down(self, event: &KeyboardEvent, is_disabled: bool) {
         let mut pointer = self.pointer;
         pointer.set(String::new());
@@ -322,8 +288,6 @@ impl Item {
         self.reset_drag();
     }
 
-    /// A drag over the items with the primary button held: far enough, a
-    /// release over another item picks it.
     fn pointer_move(self, event: &PointerEvent) {
         let is_mouse = event.pointer_type() == MOUSE;
         let buttons = event.held_buttons();
@@ -346,8 +310,6 @@ impl Item {
         release.write().drag(movement);
     }
 
-    /// A release over the item, from a press that began on the trigger:
-    /// it picks the item once the gate allows it.
     fn mouse_up(self, event: &MouseEvent) {
         self.reset_drag();
         let is_disabled = *self.disabled.peek();
@@ -387,13 +349,9 @@ impl Item {
     }
 }
 
-/// The item's text, as Base UI's `Select.ItemText`. Other attributes
-/// reach its `<div>`.
 #[component]
 pub fn SelectItemText(
-    /// The text's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -402,17 +360,10 @@ pub fn SelectItemText(
     }
 }
 
-/// Shows that its item holds the value, as Base UI's
-/// `Select.ItemIndicator`: in the page while the item is selected and
-/// while it leaves. Other attributes reach its `<span>`.
 #[component]
 pub fn SelectItemIndicator(
-    /// The indicator's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the indicator stays in the page while unselected.
-    #[props(default)]
-    keep_mounted: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] keep_mounted: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -430,16 +381,10 @@ pub fn SelectItemIndicator(
     }
 }
 
-/// The indicator of an item that holds a value, as Base UI's shared
-/// `ItemIndicator`, which the select and the combobox draw: in the page
-/// while `selected` and while it leaves.
 #[component]
 pub(crate) fn SelectedIndicator(
-    /// Whether the item holds a value.
     selected: bool,
-    /// The indicator's classes.
     class: Option<String>,
-    /// Whether the indicator stays in the page while unselected.
     keep_mounted: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,

@@ -1,30 +1,17 @@
-// A list that keeps its newest content in view, as use-stick-to-bottom 1.1.6
-// holds ndekoui's chat container to its bottom. The script follows the list in
-// the page, since Dioxus desktop and mobile run Rust outside the webview: it
-// reads the element that scrolls, its scroll and wheel events and its
-// content's height, plays each scroll to the bottom one animation frame at a
-// time, and sends Rust what the list shows. It repeats `stick_to_bottom.rs` of
-// ndekoui-core, which ports `dist/useStickToBottom.js` of use-stick-to-bottom
-// 1.1.6. THIRD_PARTY_NOTICES.md holds the notice.
 const mark = "__MARK__";
 const scroll = document.querySelector(`[data-ndekoui-stick="${mark}"]`);
 const content = document.querySelector(`[data-ndekoui-stick-content="${mark}"]`);
 if (!scroll || !content) {
   return;
 }
-// How far above its bottom, in pixels, the list still counts as at it.
 const nearBottomOffset = 70;
-// How long a spring that follows the growing content keeps following it.
 const retainDuration = 350;
-// The spring takes one step of its speed per frame at 60 frames a second.
 const frameDuration = 1000 / 60;
-// How long after a scroll event the list settles it.
 const settleDelay = 1;
 const instant = "instant";
 const scrollingOverflows = new Set(["scroll", "auto"]);
 const passive = { passive: true };
 
-// Whether a mouse button is down on the page, followed once for the page.
 if (!globalThis.ndekouiMouse) {
   const followed = { isDown: false };
   globalThis.ndekouiMouse = followed;
@@ -40,8 +27,6 @@ if (!globalThis.ndekouiMouse) {
 }
 const mouse = globalThis.ndekouiMouse;
 
-// One value per spring, so two scrolls with the same spring are the same
-// scroll, as use-stick-to-bottom's mergeAnimations caches them.
 const springs = new Map();
 let options = null;
 let isOpen = true;
@@ -60,7 +45,6 @@ const state = {
   lastTick: undefined,
 };
 
-// The behaviour Rust sent: "instant", or the one value of its spring.
 function behaviourOf(sent) {
   if (sent === instant) {
     return instant;
@@ -81,7 +65,6 @@ function optionsOf(message) {
   return { initial, resize };
 }
 
-// Tells Rust what the list shows, when it changed.
 function show() {
   const atBottom = shown.isAtBottom || shown.isNearBottom;
   const message = {
@@ -119,8 +102,6 @@ function stopScroll() {
   setIsAtBottom(false);
 }
 
-// Sets the scroll at once, even when the CSS asks for a smooth scroll, and
-// notes where it went so its scroll event counts as the list's own.
 function setScrollTop(scrollTop) {
   const { scrollBehavior } = getComputedStyle(scroll);
   const isSmooth = scrollBehavior !== "auto";
@@ -134,14 +115,11 @@ function setScrollTop(scrollTop) {
   }
 }
 
-// The scrollTop of the bottom, a pixel short of the end.
 function targetScrollTop() {
   const lastPixel = scroll.scrollHeight - 1;
   return lastPixel - scroll.clientHeight;
 }
 
-// The scrollTop a scroll to the bottom aims at: the target, never above
-// the top.
 function calculatedTargetScrollTop() {
   const target = targetScrollTop();
   return Math.max(target, 0);
@@ -157,7 +135,6 @@ function isNearBottom() {
   return difference <= nearBottomOffset;
 }
 
-// Whether the reader is selecting text in the list with the mouse.
 function isSelecting() {
   if (!mouse.isDown) {
     return false;
@@ -173,7 +150,6 @@ function isSelecting() {
   return holdsList || isInsideList;
 }
 
-// The next speed of the spring, from its speed and the distance left.
 function velocityAfter(spring, velocity, distance) {
   const kept = spring.damping * velocity;
   const pull = spring.stiffness * distance;
@@ -181,7 +157,6 @@ function velocityAfter(spring, velocity, distance) {
   return force / spring.mass;
 }
 
-// Scrolls to the bottom, as use-stick-to-bottom's scrollToBottom.
 function scrollToBottom(request) {
   if (!request.preserveScrollPosition) {
     setIsAtBottom(true);
@@ -195,7 +170,6 @@ function scrollToBottom(request) {
   const duration = request.duration ?? 0;
   const durationElapsed = waitElapsed + duration;
 
-  // Moves the list one step closer to the bottom.
   function step(scrollTop, tickDelta) {
     if (behavior === instant) {
       const target = calculatedTargetScrollTop();
@@ -208,14 +182,12 @@ function scrollToBottom(request) {
     state.accumulated += travelled;
     const nextTop = scroll.scrollTop + state.accumulated;
     setScrollTop(nextTop);
-    // A move smaller than the element can take adds up until it can.
     const hasMoved = scroll.scrollTop !== scrollTop;
     if (hasMoved) {
       state.accumulated = 0;
     }
   }
 
-  // One frame of the scroll.
   function frame(promise) {
     if (!isOpen) {
       return false;
@@ -274,7 +246,6 @@ function scrollToBottom(request) {
   async function next() {
     const promise = new Promise(requestAnimationFrame).then(() => frame(promise));
     const isAtBottom = await promise;
-    // A frame after the scroll ends, the next spring starts from rest.
     requestAnimationFrame(() => {
       if (!state.animation) {
         state.lastTick = undefined;
@@ -303,14 +274,11 @@ function handleScroll(event) {
   let lastScrollTop = state.lastScrollTop ?? scrollTop;
   state.lastScrollTop = scrollTop;
   state.ignoreScrollToTop = undefined;
-  // The reader's scroll up can come in the same event as the list's own
-  // scroll down: it then counts from where the list went.
   const isIgnoredBelow = ignoreScrollToTop > scrollTop;
   if (ignoreScrollToTop && isIgnoredBelow) {
     lastScrollTop = ignoreScrollToTop;
   }
   setIsNearBottom(isNearBottom());
-  // A resize can come after its scroll event: the scroll settles later.
   setTimeout(() => {
     const isOwnScroll = scrollTop === ignoreScrollToTop;
     if (state.resizeDifference || isOwnScroll) {
@@ -339,7 +307,6 @@ function handleScroll(event) {
   }, settleDelay);
 }
 
-// The element a wheel turn over `target` scrolls.
 function scrollingAncestor(target) {
   let element = target;
   while (true) {
@@ -354,8 +321,6 @@ function scrollingAncestor(target) {
   }
 }
 
-// Turning the wheel up lets go of the bottom at once, so the scroll that
-// plays never fights the wheel.
 function handleWheel(event) {
   const scroller = scrollingAncestor(event.target);
   if (scroller !== scroll) {
@@ -374,7 +339,6 @@ function handleResize([entry]) {
   const firstHeight = previousHeight ?? height;
   const difference = height - firstHeight;
   state.resizeDifference = difference;
-  // The browser can scroll past the bottom: bring it back.
   const bottom = targetScrollTop();
   if (scroll.scrollTop > bottom) {
     setScrollTop(bottom);
@@ -400,7 +364,6 @@ function handleResize([entry]) {
     setIsAtBottom(true);
   }
   previousHeight = height;
-  // Forgets the resize once its scroll events are settled.
   requestAnimationFrame(() => {
     setTimeout(() => {
       if (state.resizeDifference === difference) {
@@ -419,10 +382,8 @@ function close() {
   observer.disconnect();
 }
 
-// Rust sends the options first.
 const opening = await dioxus.recv();
 options = optionsOf(opening);
-// An element whose CSS leaves its overflow visible scrolls.
 if (getComputedStyle(scroll).overflow === "visible") {
   scroll.style.overflow = "auto";
 }

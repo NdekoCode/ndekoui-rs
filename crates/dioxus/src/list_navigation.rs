@@ -1,34 +1,3 @@
-//! Base UI's list navigation for Dioxus, as `useListNavigation` drives a
-//! menu or a select: the arrow keys, Home and End move the highlight
-//! through the open list, the trigger's keys open it, the pointer
-//! highlights the item under it, and the focus follows the highlight. The
-//! decisions are `ndekoui_core::list_navigation`'s; this part hands them
-//! the events and applies their answers.
-//!
-//! ```ignore
-//! let navigation = use_list_navigation(ListNavigationOptions {
-//!     open: is_open,
-//!     mounted: popup_in_page,
-//!     popup_id: Some(popup_id.clone()),
-//!     trigger_id: trigger_id.clone(),
-//!     item_attribute: "data-ndekoui-menu-item",
-//!     items,
-//!     ..ListNavigationOptions::new(on_navigate, on_open, on_close)
-//! });
-//! rsx! {
-//!     button { onkeydown: move |event| navigation.trigger_key_down(&event), "Open" }
-//!     div {
-//!         onkeydown: move |event| { navigation.popup_key_down(&event, false); },
-//!         div { onfocus: move |_| navigation.item_focus(0), "Rename" }
-//!     }
-//! }
-//! ```
-//!
-//! The items carry their marks in `item_attribute`, which a script finds
-//! them by to focus them, since Dioxus desktop and mobile run Rust outside
-//! the webview. The caller hands over the items in page order, each time
-//! its component renders.
-
 use dioxus::prelude::*;
 use ndekoui_core::list_navigation::{
     FocusPlan, ListClose, ListFacts, ListKey, ListNavigator, ListOptions, ListResponse, ListState,
@@ -39,9 +8,6 @@ use crate::time::wait_ms;
 
 const TOUCH: &str = "touch";
 
-/// Focuses the element a selector finds, now or in the next frame unless a
-/// later move came, without scrolling, then scrolls it into view when
-/// asked, as Floating UI's `enqueueFocus` and Base UI's `focusItem`.
 const FOCUS_ELEMENT: &str = r#"
 const [selector, now, reveals] = await dioxus.recv();
 const token = (window.__ndekouiFocusQueue ?? 0) + 1;
@@ -66,9 +32,6 @@ if (now) {
 }
 "#;
 
-/// Scrolls the element a selector finds into view, now or in the next
-/// frame unless a later reveal came: under virtual focus Base UI's
-/// `focusItem` moves no focus but still reveals the highlighted item.
 const REVEAL_ELEMENT: &str = r#"
 const [selector, now] = await dioxus.recv();
 const token = (window.__ndekouiRevealQueue ?? 0) + 1;
@@ -87,12 +50,10 @@ if (now) {
 }
 "#;
 
-/// Drops a focus move queued for the next frame.
 const DROP_QUEUED_FOCUS: &str = r#"
 window.__ndekouiFocusQueue = (window.__ndekouiFocusQueue ?? 0) + 1;
 "#;
 
-/// Focuses the element of an id.
 const FOCUS_ID: &str = r#"
 const id = await dioxus.recv();
 const element = document.getElementById(id);
@@ -101,8 +62,6 @@ if (element) {
 }
 "#;
 
-/// Gives the focus back to the popup of an id when one of its elements
-/// holds it.
 const FOCUS_POPUP_HOLDING_FOCUS: &str = r#"
 const id = await dioxus.recv();
 const popup = document.getElementById(id);
@@ -111,61 +70,33 @@ if (popup && popup.contains(document.activeElement)) {
 }
 "#;
 
-/// One item of the list, as the page shows it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ListItem {
-    /// The value of the item's `item_attribute`, which the scripts find it
-    /// by.
     pub mark: String,
-    /// Whether the item is hidden: the keys skip it.
     pub hidden: bool,
-    /// Whether the item is disabled: a list that opens skips it for its
-    /// first highlight, while the keys still reach it.
     pub disabled: bool,
 }
 
-/// What a list's navigation follows and how it reports, each time its
-/// component renders.
 #[derive(Clone, PartialEq)]
 pub struct ListNavigationOptions {
-    /// Whether the list is open.
     pub open: bool,
-    /// Whether the popup is in the page.
     pub mounted: bool,
-    /// The id of the popup's element that takes the focus.
     pub popup_id: Option<String>,
-    /// The id of the trigger, which takes the focus back as the keys close
-    /// the list.
     pub trigger_id: Option<String>,
-    /// The attribute that holds each item's mark.
     pub item_attribute: &'static str,
-    /// The items, in page order.
     pub items: Vec<ListItem>,
-    /// The highlighted item the list shows.
     pub active: Option<usize>,
-    /// The selected item, as a select has one.
     pub selected: Option<usize>,
-    /// The list's settings.
     pub settings: ListOptions,
-    /// Whether the pointer highlights the item under it, Base UI's
-    /// `focusItemOnHover`.
     pub highlights_on_hover: bool,
-    /// Whether the pointer leaving the items clears the highlight, Base
-    /// UI's `resetOnPointerLeave`.
     pub resets_on_pointer_leave: bool,
-    /// Whether the navigation is off.
     pub disabled: bool,
-    /// Takes the new highlight.
     pub on_navigate: Callback<Option<usize>>,
-    /// Opens the list, from a key of its trigger.
     pub on_open: Callback<()>,
-    /// Closes the list from its keys. The focus then goes to the trigger.
     pub on_close: Callback<ListClose>,
 }
 
 impl ListNavigationOptions {
-    /// A closed list with Base UI's defaults, which reports through the
-    /// three callbacks.
     pub fn new(
         on_navigate: Callback<Option<usize>>,
         on_open: Callback<()>,
@@ -191,8 +122,6 @@ impl ListNavigationOptions {
     }
 }
 
-/// What the navigation reads at each render, to tell which of Base UI's
-/// effects run.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Watched {
     enabled: bool,
@@ -203,7 +132,6 @@ struct Watched {
     opening: OpeningHighlight,
 }
 
-/// What the navigation keeps between changes.
 #[derive(Clone, Copy, Debug, Default)]
 struct Memory {
     was_open: bool,
@@ -211,24 +139,16 @@ struct Memory {
     last: Option<Watched>,
 }
 
-/// The navigation of one list: hand it the events of the trigger, the
-/// popup and the items.
 #[derive(Clone, Copy)]
 pub struct ListNavigation {
     options: CopyValue<ListNavigationOptions>,
     navigator: CopyValue<ListNavigator>,
     memory: CopyValue<Memory>,
-    /// Whether an item holds the focus.
     item_focused: CopyValue<bool>,
-    /// Whether a list that opened waits for its items to highlight one.
     awaits_items: CopyValue<bool>,
-    /// Counts the pointer entering items, so leaving one for another keeps
-    /// the highlight.
     item_entries: CopyValue<u64>,
 }
 
-/// Follows the list that `options` describe: the highlight goes to the
-/// first item as a key opens it, and the focus follows the highlight.
 pub fn use_list_navigation(options: ListNavigationOptions) -> ListNavigation {
     let initial = options.clone();
     let navigation = use_hook(move || {
@@ -253,7 +173,6 @@ pub fn use_list_navigation(options: ListNavigationOptions) -> ListNavigation {
     let length = reachable_count(&options.items);
     let mut stored = navigation.options;
     stored.set(options);
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&watched,), move |(watched,)| navigation.follow(watched));
     use_effect(follow);
     let populate = use_reactive((&length,), move |(length,)| {
@@ -264,7 +183,6 @@ pub fn use_list_navigation(options: ListNavigationOptions) -> ListNavigation {
 }
 
 impl ListNavigation {
-    /// Takes a `keydown` on the trigger.
     pub fn trigger_key_down(&self, event: &KeyboardEvent) {
         if self.is_off() {
             return;
@@ -285,8 +203,6 @@ impl ListNavigation {
         self.apply(response, event);
     }
 
-    /// Takes the focus of the trigger itself: an open list clears its
-    /// highlight.
     pub fn trigger_focus(&self) {
         if self.is_off() {
             return;
@@ -301,8 +217,6 @@ impl ListNavigation {
         self.navigate(highlight);
     }
 
-    /// Takes a `pointerdown` or a `pointerenter` on the trigger: a screen
-    /// reader's virtual pointer highlights an item as the list opens.
     pub fn trigger_pointer(&self, is_virtual: bool) {
         if self.is_off() {
             return;
@@ -312,8 +226,6 @@ impl ListNavigation {
         navigator.write().trigger_pointer(&settings, is_virtual);
     }
 
-    /// Takes a `mousedown` or a `click` on the trigger: a screen reader's
-    /// virtual click highlights an item as the list opens.
     pub fn trigger_click(&self, is_virtual: bool) {
         if self.is_off() {
             return;
@@ -323,10 +235,6 @@ impl ListNavigation {
         navigator.write().trigger_click(&settings, is_virtual);
     }
 
-    /// Takes a `keydown` on the popup, the items' included, and answers
-    /// whether it stopped the key there. `from_outside_popup` is true for a
-    /// key that bubbled from a popup drawn inside this one's, as a
-    /// submenu's.
     pub fn popup_key_down(&self, event: &KeyboardEvent, from_outside_popup: bool) -> bool {
         if self.is_off() {
             return false;
@@ -349,7 +257,6 @@ impl ListNavigation {
         stops
     }
 
-    /// Takes a `pointermove` on the popup: the pointer moved last.
     pub fn popup_pointer_move(&self) {
         if self.is_off() {
             return;
@@ -358,7 +265,6 @@ impl ListNavigation {
         navigator.write().popup_pointer_move();
     }
 
-    /// Takes the focus of the item at `index`: it takes the highlight.
     pub fn item_focus(&self, index: usize) {
         let mut item_focused = self.item_focused;
         item_focused.set(true);
@@ -375,14 +281,12 @@ impl ListNavigation {
         self.navigate(highlight);
     }
 
-    /// Takes the focus leaving an item.
     pub fn item_blur(&self) {
         let mut item_focused = self.item_focused;
         item_focused.set(false);
     }
 
-    /// Takes a click on the item at `index`: Safari does not focus it, so
-    /// the item takes the focus here, unless the focus is virtual.
+    // NOTE: Safari does not focus a clicked item.
     pub fn item_click(&self, index: usize) {
         if self.is_off() {
             return;
@@ -397,8 +301,6 @@ impl ListNavigation {
         focus_selector(selector, true, false);
     }
 
-    /// Takes a `mousemove` on the item at `index`: it takes the highlight
-    /// when the pointer highlights items.
     pub fn item_mouse_move(&self, index: usize) {
         if self.is_off() {
             return;
@@ -414,17 +316,12 @@ impl ListNavigation {
         self.navigate(highlight);
     }
 
-    /// Takes the pointer entering an item.
     pub fn item_pointer_enter(&self) {
         let mut entries = self.item_entries;
         let count = entries.cloned();
         entries.set(count + 1);
     }
 
-    /// Takes the pointer leaving an item: leaving the items for something
-    /// else clears the highlight, and the popup takes the focus back. The
-    /// pointer entering another item comes in the same dispatch, so the
-    /// part reads it a moment later.
     pub fn item_pointer_leave(&self, pointer_type: String) {
         if self.is_off() {
             return;
@@ -480,8 +377,6 @@ impl ListNavigation {
         self.options.read().settings
     }
 
-    /// The items the keys skip: the hidden ones. Disabled items stay in
-    /// reach, as Base UI's menus and selects keep them.
     fn key_flags(&self) -> Vec<bool> {
         let options = self.options.read();
         let mut flags = Vec::with_capacity(options.items.len());
@@ -491,8 +386,6 @@ impl ListNavigation {
         flags
     }
 
-    /// The items a list that opens skips for its first highlight: the
-    /// hidden and the disabled ones.
     fn opening_flags(&self) -> Vec<bool> {
         let options = self.options.read();
         let mut flags = Vec::with_capacity(options.items.len());
@@ -519,7 +412,6 @@ impl ListNavigation {
         on_navigate.call(highlight);
     }
 
-    /// Does what a key's answer asks.
     fn apply(&self, response: ListResponse, event: &KeyboardEvent) {
         if response.stops {
             event.prevent_default();
@@ -543,7 +435,6 @@ impl ListNavigation {
         }
     }
 
-    /// Closes the list from its keys, and gives the focus to its trigger.
     fn close(&self, close: ListClose) {
         let options = self.options.cloned();
         options.on_close.call(close);
@@ -574,8 +465,6 @@ impl ListNavigation {
         focus_id(popup_id);
     }
 
-    /// Base UI's `focusItem`: focuses the item at the plan's index, now or
-    /// in the next frame, then scrolls it into view when the plan asks.
     fn focus_item(&self, plan: FocusPlan) {
         let settings = self.settings();
         let Some(selector) = self.selector_of(plan.index) else {
@@ -590,7 +479,6 @@ impl ListNavigation {
         focus_selector(selector, plan.now, plan.reveals);
     }
 
-    /// The selector that finds the item at `index`.
     fn selector_of(&self, index: usize) -> Option<String> {
         let options = self.options.read();
         let item = options.items.get(index)?;
@@ -600,9 +488,6 @@ impl ListNavigation {
         Some(selector)
     }
 
-    /// Runs Base UI's effects for the changes since the last render: the
-    /// opening settings, the selection as the list shows, and the
-    /// highlight the focus follows.
     fn follow(self, watched: Watched) {
         let memory = self.memory.cloned();
         let last = memory.last;
@@ -628,8 +513,6 @@ impl ListNavigation {
         });
     }
 
-    /// The list shows on the selected item, or clears its highlight once
-    /// it closes.
     fn follow_shown(self, watched: Watched, memory: Memory) {
         let is_shown = watched.open && watched.mounted;
         let mut navigator = self.navigator;
@@ -648,8 +531,6 @@ impl ListNavigation {
         self.navigate(None);
     }
 
-    /// The focus follows the highlight, and a list that opens with nothing
-    /// highlighted highlights its first or last item.
     fn follow_active(self, watched: Watched, memory: Memory) {
         let length = self.options.read().items.len();
         let facts = ListFacts {
@@ -674,12 +555,6 @@ impl ListNavigation {
         }
     }
 
-    /// Highlights the first or last item once the list holds items it can
-    /// reach: the items reach the part after the popup, and show only once
-    /// the popup does, so it waits for them. A list
-    /// whose selected item arrived with them highlights that item instead,
-    /// as the list shows it, the way Base UI skips the opening highlight
-    /// when an item is selected.
     fn await_items(self) {
         let reachable = reachable_count(&self.options.read().items);
         let is_empty = reachable == 0;
@@ -703,8 +578,6 @@ impl ListNavigation {
         self.navigate(Some(index));
     }
 
-    /// The items it can reach changed: a list that waits for them
-    /// highlights one.
     fn items_changed(self, length: usize) {
         let awaits = self.awaits_items.cloned();
         let has_items = length > 0;
@@ -722,8 +595,6 @@ impl ListNavigation {
     }
 }
 
-/// How many items show and are enabled, which the opening highlight can
-/// reach.
 fn reachable_count(items: &[ListItem]) -> usize {
     let reachable = items.iter().filter(|item| is_reachable(item));
     reachable.count()
@@ -734,8 +605,6 @@ fn is_reachable(item: &ListItem) -> bool {
     !skipped
 }
 
-/// Whether the open state or the opening setting changed, which Base UI's
-/// first effect follows.
 fn opening_changed(last: Option<Watched>, now: Watched) -> bool {
     let Some(last) = last else {
         return true;
@@ -745,8 +614,6 @@ fn opening_changed(last: Option<Watched>, now: Watched) -> bool {
     open_moved || setting_moved
 }
 
-/// Whether what the list shows changed, which the effect that follows the
-/// selection reads.
 fn shown_changed(last: Option<Watched>, now: Watched) -> bool {
     let Some(last) = last else {
         return true;
@@ -759,8 +626,6 @@ fn shown_changed(last: Option<Watched>, now: Watched) -> bool {
     lifecycle || selected
 }
 
-/// Whether the highlight or what the list shows changed, which the effect
-/// that moves the focus reads.
 fn highlight_changed(last: Option<Watched>, now: Watched) -> bool {
     let Some(last) = last else {
         return true;
@@ -782,28 +647,21 @@ fn list_key<'a>(event: &KeyboardEvent, key: &'a str) -> ListKey<'a> {
     }
 }
 
-/// Focuses the element `selector` finds, now or in the next frame.
 fn focus_selector(selector: String, now: bool, reveals: bool) {
     let script = document::eval(FOCUS_ELEMENT);
     let _ = script.send((selector, now, reveals));
 }
 
-/// Scrolls the element `selector` finds into view, now or in the next
-/// frame.
 fn reveal_selector(selector: String, now: bool) {
     let script = document::eval(REVEAL_ELEMENT);
     let _ = script.send((selector, now));
 }
 
-/// Focuses the element of `id`.
 fn focus_id(id: String) {
     let script = document::eval(FOCUS_ID);
     let _ = script.send(id);
 }
 
-/// Whether a pointer event comes from a screen reader, as Floating UI's
-/// `isVirtualPointerEvent` reads it outside Android, from what Dioxus
-/// reports of it.
 pub fn is_virtual_pointer(event: &PointerEvent) -> bool {
     let width = event.width();
     let height = event.height();

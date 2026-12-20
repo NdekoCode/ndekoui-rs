@@ -1,19 +1,5 @@
-// Anchored positioning for one positioner, as Base UI 1.9.0's positioner
-// places it with floating-ui 1.8.0. The script reads the page as
-// floating-ui's DOM platform does and watches what can move the
-// positioner, as its `autoUpdate` does, since Dioxus desktop and mobile
-// run Rust outside the webview. Rust runs the placement with
-// ndekoui-core: the script sends it what it measures, sets the variables
-// it asks for and measures again.
-//
-// Ported from floating-ui 1.8.0 (`@floating-ui/dom` and the DOM helpers of
-// `@floating-ui/utils` 0.2.12). THIRD_PARTY_NOTICES.md holds the full notice.
 const mark = "__MARK__";
-// floating-ui leaves a scrollbar gutter out of the viewport up to this
-// width.
 const scrollbarMax = 25;
-// How long floating-ui waits before it watches an anchor out of view
-// again, and the threshold it watches it with.
 const hiddenRetry = 1000;
 const hiddenThreshold = 1e-7;
 const clippingOverflow = /auto|scroll|overlay|hidden|clip/;
@@ -33,7 +19,6 @@ function styleOf(element) {
   return getComputedStyle(element);
 }
 
-// floating-ui's getNodeName: the lower-case tag.
 function nodeNameOf(node) {
   const isNode = node instanceof Node;
   if (!isNode) {
@@ -58,7 +43,6 @@ function isStatic(element) {
   return styleOf(element).position === "static";
 }
 
-// floating-ui's isOverflowElement.
 function isOverflowElement(element) {
   const { overflow, overflowX, overflowY, display } = styleOf(element);
   const overflows = overflow + overflowY + overflowX;
@@ -68,8 +52,6 @@ function isOverflowElement(element) {
   return clips && !isInline && !isContents;
 }
 
-// floating-ui's isContainingBlock: a transform, a filter, a will-change or
-// a containment makes the element hold its positioned descendants.
 function isContainingBlock(element) {
   const css = styleOf(element);
   const transforms = [css.transform, css.translate, css.scale, css.rotate, css.perspective];
@@ -81,14 +63,12 @@ function isContainingBlock(element) {
   return transformed || filtersCount || changes || contains;
 }
 
-// floating-ui's isTopLayer.
 function isTopLayer(element) {
   try {
     if (element.matches(":popover-open")) {
       return true;
     }
   } catch (_error) {
-    // A browser without popovers.
   }
   try {
     return element.matches(":modal");
@@ -97,7 +77,6 @@ function isTopLayer(element) {
   }
 }
 
-// floating-ui's getParentNode.
 function parentNodeOf(node) {
   const isHtml = nodeNameOf(node) === "html";
   if (isHtml) {
@@ -117,7 +96,6 @@ function parentNodeOf(node) {
   return result;
 }
 
-// floating-ui's getContainingBlock.
 function containingBlockOf(element) {
   let current = parentNodeOf(element);
   while (current instanceof HTMLElement && !isLastTraversable(current)) {
@@ -132,7 +110,6 @@ function containingBlockOf(element) {
   return null;
 }
 
-// floating-ui's getTrueOffsetParent.
 function trueOffsetParentOf(element) {
   const isHtml = element instanceof HTMLElement;
   if (!isHtml) {
@@ -150,15 +127,12 @@ function trueOffsetParentOf(element) {
   return raw;
 }
 
-// A table cell or table without a position, which an offset parent skips.
 function isStaticTable(element) {
   const name = nodeNameOf(element);
   const isTable = tableNames.has(name);
   return isTable && isStatic(element);
 }
 
-// floating-ui's getOffsetParent, for an HTML element: the window or an
-// element.
 function offsetParentOf(element) {
   if (isTopLayer(element)) {
     return window;
@@ -180,8 +154,6 @@ function offsetParentOf(element) {
   return containingBlockOf(element) || window;
 }
 
-// floating-ui's getCssDimensions: the computed size, or the offset size
-// when the two disagree, as with a transformed element.
 function cssDimensionsOf(element) {
   const css = styleOf(element);
   let width = parseFloat(css.width) || 0;
@@ -200,13 +172,11 @@ function cssDimensionsOf(element) {
   return { width, height, fallsBack };
 }
 
-// floating-ui's getDimensions.
 function dimensionsOf(element) {
   const { width, height } = cssDimensionsOf(element);
   return { width, height };
 }
 
-// A scale of 0, NaN or infinity counts as none.
 function settledScale(scale) {
   const isUnusable = !scale || !Number.isFinite(scale);
   if (isUnusable) {
@@ -215,7 +185,6 @@ function settledScale(scale) {
   return scale;
 }
 
-// floating-ui's getScale: how much a transform scales the element.
 function scaleOf(element) {
   const isHtml = element instanceof HTMLElement;
   if (!isHtml) {
@@ -234,8 +203,6 @@ function scaleOf(element) {
   return { x, y };
 }
 
-// floating-ui's getBoundingClientRect with the scale of `scaled` taken
-// out, for an element of the top window.
 function clientRectOf(element, scaled) {
   const rect = element.getBoundingClientRect();
   let scale = { x: 1, y: 1 };
@@ -250,7 +217,6 @@ function clientRectOf(element, scaled) {
   };
 }
 
-// floating-ui's getNodeScroll.
 function scrollOf(target) {
   if (target === window) {
     return { left: window.scrollX, top: window.scrollY };
@@ -258,8 +224,6 @@ function scrollOf(target) {
   return { left: target.scrollLeft, top: target.scrollTop };
 }
 
-// floating-ui's getWindowScrollBarX: where the page starts across, which a
-// scrollbar on the left moves.
 function windowScrollBarX(htmlLeft) {
   const html = document.documentElement;
   let left = htmlLeft;
@@ -269,7 +233,6 @@ function windowScrollBarX(htmlLeft) {
   return left + html.scrollLeft;
 }
 
-// floating-ui's getHTMLOffset.
 function htmlOffsetOf(scroll) {
   const htmlRect = document.documentElement.getBoundingClientRect();
   const bar = windowScrollBarX(htmlRect.left);
@@ -278,15 +241,12 @@ function htmlOffsetOf(scroll) {
   return { x, y };
 }
 
-// Whether the offset parent's scroll counts: the body's only when the root
-// scrolls on its own.
 function countsScroll(parent) {
   const isBody = nodeNameOf(parent) === "body";
   const rootScrolls = isOverflowElement(document.documentElement);
   return !isBody || rootScrolls;
 }
 
-// floating-ui's getRectRelativeToOffsetParent, for an absolute positioner.
 function rectRelativeTo(element, parent) {
   const parentIsElement = parent !== window;
   let scaled = null;
@@ -313,8 +273,6 @@ function rectRelativeTo(element, parent) {
   return { x, y, width: rect.width, height: rect.height };
 }
 
-// floating-ui's convertOffsetParentRelativeRectToViewportRelativeRect as a
-// frame, for an absolute positioner.
 function frameOf(parent) {
   const isRoot = parent === document.documentElement;
   if (isRoot) {
@@ -340,7 +298,6 @@ function frameOf(parent) {
   return { originX, originY, scaleX: scale.x, scaleY: scale.y };
 }
 
-// floating-ui's getNearestOverflowAncestor.
 function nearestOverflowAncestorOf(node) {
   const parent = parentNodeOf(node);
   if (isLastTraversable(parent)) {
@@ -353,8 +310,6 @@ function nearestOverflowAncestorOf(node) {
   return nearestOverflowAncestorOf(parent);
 }
 
-// floating-ui's getOverflowAncestors, in the top window: the scrolling
-// elements around `node`, then the window and its visual viewport.
 function overflowAncestorsOf(node) {
   const list = [];
   let current = node;
@@ -377,7 +332,6 @@ function overflowAncestorsOf(node) {
   }
 }
 
-// floating-ui's getClippingElementAncestors.
 function clippingAncestorsOf(element) {
   const ancestors = overflowAncestorsOf(element);
   let result = ancestors.filter((found) => found instanceof Element && nodeNameOf(found) !== "body");
@@ -410,7 +364,6 @@ function clippingAncestorsOf(element) {
   return result;
 }
 
-// floating-ui's getInnerBoundingClientRect.
 function innerRectOf(element) {
   const rect = clientRectOf(element, element);
   const top = rect.y + element.clientTop;
@@ -424,7 +377,6 @@ function innerRectOf(element) {
   };
 }
 
-// The width a stable scrollbar gutter takes from the root.
 function scrollbarGutter() {
   const html = document.documentElement;
   const body = document.body;
@@ -442,7 +394,6 @@ function scrollbarGutter() {
   return reserved;
 }
 
-// floating-ui's getViewportRect, for an absolute positioner.
 function viewportRect() {
   const html = document.documentElement;
   const viewport = window.visualViewport;
@@ -468,8 +419,6 @@ function viewportRect() {
   return { x, y, width, height };
 }
 
-// floating-ui's getClippingRect with the clipping ancestors and the
-// viewport: the room `element` shows in.
 function clippingRectOf(element) {
   let ancestors = [];
   if (!isTopLayer(element)) {
@@ -491,7 +440,6 @@ function clippingRectOf(element) {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
-// The size Base UI's adaptive origin counts from.
 function containerOf(parent) {
   if (parent === window) {
     const html = document.documentElement;
@@ -516,7 +464,6 @@ function arrowMeasuresOf(arrow) {
   };
 }
 
-// Everything a placement reads from the page.
 function measure(anchor, positioner, arrow) {
   const parent = offsetParentOf(positioner);
   let arrowMeasures = null;
@@ -546,8 +493,6 @@ function rectsAreEqual(a, b) {
   return sameX && sameY && sameWidth && sameHeight;
 }
 
-// floating-ui's observeMove: an intersection observer whose root margin
-// hugs the anchor, so any move of the anchor changes how much of it shows.
 function observeMove(element, onMove) {
   let observer = null;
   let timeout;
@@ -614,9 +559,6 @@ function observeMove(element, onMove) {
   };
 }
 
-// floating-ui's autoUpdate with Base UI's options: places the positioner
-// again when a scrolling ancestor scrolls or resizes, when the anchor or
-// the positioner changes size, and when the anchor moves.
 function autoUpdate(anchor, positioner, onChange) {
   const ancestors = [...overflowAncestorsOf(anchor), ...overflowAncestorsOf(positioner)];
   for (const ancestor of ancestors) {
@@ -628,8 +570,6 @@ function autoUpdate(anchor, positioner, onChange) {
   let resizeObserver = new ResizeObserver(([firstEntry]) => {
     const isAnchor = firstEntry && firstEntry.target === anchor;
     if (isAnchor && resizeObserver) {
-      // The positioner's own change of size waits a frame, so a placement
-      // that resizes it does not count again.
       resizeObserver.unobserve(positioner);
       cancelAnimationFrame(reobserveFrame);
       reobserveFrame = requestAnimationFrame(() => resizeObserver?.observe(positioner));
@@ -664,7 +604,6 @@ function elementsOf() {
   return { positioner, anchor, arrow };
 }
 
-// Starts a placement, or marks the one Rust runs as stale.
 function update() {
   if (isPlacing) {
     isStale = true;
@@ -680,8 +619,6 @@ function update() {
   dioxus.send({ kind: "start", measures });
 }
 
-// Sets the variables the positioner does not carry yet, and measures
-// again when one changed.
 function setVars(vars) {
   const { positioner, anchor, arrow } = elementsOf();
   const isReady = positioner && anchor;

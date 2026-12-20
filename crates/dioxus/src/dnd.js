@@ -1,12 +1,3 @@
-// The sensors of one drag and drop context, as @dnd-kit/core 6.3.1's
-// MouseSensor, TouchSensor and KeyboardSensor follow a press. The script
-// listens to presses on the context's handles, turns a press into a drag
-// once its activation is met (a distance for a mouse, a held delay for a
-// finger), and measures the context's marked elements, since Dioxus
-// desktop and mobile run Rust outside the webview. Rust finds the
-// droppable the drag is over with ndekoui-core and draws the items. A
-// measured box leaves out the element's own transform, as dnd-kit's
-// getTransformAgnosticClientRect.
 const context = "__CONTEXT__";
 const markAttribute = "data-ndekoui-dnd";
 const handleAttribute = "data-ndekoui-dnd-handle";
@@ -19,15 +10,10 @@ const endCodes = ["Space", "Enter", "Tab"];
 const cancelCode = "Escape";
 const arrowCodes = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"];
 const secondaryButton = 2;
-// How long the click that follows a drag stays swallowed.
 const clickGuardMs = 50;
 let options = null;
-// A pointer press: the id it drags, where it went down, its activation,
-// whether it became a drag, and its delay's timer.
 let press = null;
-// A keyboard drag: the id it drags.
 let keyboard = null;
-// The element a keyboard drag started on, for the focus once it ends.
 let pressedTarget = null;
 let listeners = [];
 let moveFrame = null;
@@ -55,7 +41,6 @@ function releaseListeners() {
   listeners = [];
 }
 
-// The id and kind a mark names: context:instance:kind:id.
 function parseMark(value) {
   const parts = value.split(":");
   const kind = parts[2];
@@ -63,8 +48,6 @@ function parseMark(value) {
   return { kind, id };
 }
 
-// The translation of the element's own transform, as dnd-kit's
-// parseTransform reads matrix() and matrix3d().
 function translationOf(element) {
   const transform = getComputedStyle(element).transform;
   const isMatrix3d = transform.startsWith("matrix3d(");
@@ -91,7 +74,6 @@ function boxOf(element) {
   };
 }
 
-// Every marked element of the context with its box, in the page's order.
 function measure() {
   const measured = [];
   for (const element of document.querySelectorAll(markSelector)) {
@@ -101,8 +83,6 @@ function measure() {
   return measured;
 }
 
-// The element dragged as `id`: the last of that id, as dnd-kit keeps the
-// last node a draggable registered.
 function dragNode(id) {
   let found = null;
   for (const element of document.querySelectorAll(markSelector)) {
@@ -115,8 +95,6 @@ function dragNode(id) {
   return found;
 }
 
-// The id whose handle the event's target is in, unless a press or a drag
-// is under way, or another handler took the event.
 function pressedId(event) {
   if (event.defaultPrevented) {
     return null;
@@ -152,8 +130,6 @@ function hasExceededDistance(delta, measurement) {
   return Math.sqrt(delta.x ** 2 + delta.y ** 2) > measurement;
 }
 
-// Tells Rust a drag started, with the dragged element's box. Nothing
-// starts when that element is gone.
 function start(id, pointer) {
   const node = dragNode(id);
   if (!node) {
@@ -173,7 +149,6 @@ function releaseClickGuardLater() {
   }, clickGuardMs);
 }
 
-// Turns the press into a drag, as dnd-kit's handleStart.
 function activate() {
   if (press === null || press.isActive) {
     return;
@@ -250,7 +225,6 @@ function onEscape(event) {
   }
 }
 
-// Ends the press or drag and tells Rust, once it was a drag.
 function finish(kind) {
   const wasPointerDrag = press !== null && press.isActive;
   const wasDrag = wasPointerDrag || keyboard !== null;
@@ -316,8 +290,6 @@ function onTouchStart(event) {
   beginPress(id, touchPoint(event), options.touch, true);
 }
 
-// A key during a keyboard drag: ends it, cancels it, or goes to Rust,
-// whose coordinate getter moves it.
 function onDragKey(event) {
   const code = event.code;
   if (endCodes.includes(code)) {
@@ -345,8 +317,6 @@ function listenToKeys() {
   listen(document, "visibilitychange", onCancel);
 }
 
-// Space or Enter on a handle starts a keyboard drag. Its keys are
-// listened to from the next turn, so this press does not drop it at once.
 function onKeyDown(event) {
   if (!options.keyboard) {
     return;
@@ -368,7 +338,6 @@ function onKeyDown(event) {
   setTimeout(listenToKeys);
 }
 
-// Runs once the page has drawn what Rust changed.
 function afterRender(task) {
   requestAnimationFrame(() => requestAnimationFrame(task));
 }
@@ -382,8 +351,6 @@ function land(id) {
   dioxus.send({ kind: "landed", id, rect });
 }
 
-// Sets the dropped item's opacity for the glide, as
-// defaultDropAnimationSideEffects.
 function dim(id, opacity) {
   const node = dragNode(id);
   if (!node) {
@@ -402,7 +369,6 @@ function undim() {
   dimmed = null;
 }
 
-// Gives the focus back after a keyboard drag, as dnd-kit's RestoreFocus.
 function restoreFocus(id) {
   const target = pressedTarget;
   pressedTarget = null;
@@ -422,8 +388,6 @@ function restoreFocus(id) {
   }
 }
 
-// An item its list moved starts from where it was drawn and glides to its
-// new place, as useDerivedTransform.
 function flip(message) {
   const element = document.querySelector(`[${markAttribute}="${message.mark}"]`);
   if (!element) {
@@ -435,8 +399,6 @@ function flip(message) {
   if (x === 0 && y === 0) {
     return;
   }
-  // One keyframe at the start: the item glides from there to where its
-  // style puts it.
   const from = { transform: `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`, offset: 0 };
   element.animate([from], { duration: message.duration, easing: message.easing });
 }
@@ -450,7 +412,6 @@ function close() {
   document.removeEventListener("keydown", onKeyDown);
 }
 
-// Rust sends the options first.
 const opening = await dioxus.recv();
 options = opening.options;
 document.addEventListener("mousedown", onMouseDown);

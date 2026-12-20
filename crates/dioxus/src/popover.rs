@@ -1,32 +1,3 @@
-//! Base UI 1.9.0's Popover for Dioxus: a root that holds the open state,
-//! triggers that open and close it on a press, a portal, a positioner, a
-//! popup, a title, a description and a close button, drawn with Base UI's
-//! attributes.
-//!
-//! ```ignore
-//! rsx! {
-//!     PopoverRoot {
-//!         PopoverTrigger { "Share" }
-//!         PopoverPortal {
-//!             PopoverPositioner { side: Side::Bottom, side_offset: 6.0,
-//!                 PopoverPopup {
-//!                     PopoverTitle { "Share this project" }
-//!                     PopoverDescription { "Anyone with the link can view it." }
-//!                     PopoverClose { "Done" }
-//!                 }
-//!             }
-//!         }
-//!     }
-//! }
-//! ```
-//!
-//! The popover is not modal: the page stays usable, the focus moves into
-//! the popup as it opens and goes back to the trigger as it closes, and the
-//! popup closes on Escape, on a press outside and when the focus leaves
-//! it. The popup enters with `data-starting-style`, leaves with
-//! `data-ending-style`, and says in `data-instant` when it shows or hides
-//! at once.
-
 use dioxus::prelude::*;
 use ndekoui_core::dismiss::{OutsidePressEvents, PressMode};
 use ndekoui_core::instant_type::popover_after_open_change;
@@ -62,24 +33,18 @@ const NONE: &str = "none";
 const DEFAULT_COLLISION_PADDING: f64 = 5.0;
 const DEFAULT_ARROW_PADDING: f64 = 5.0;
 
-/// A trigger of the popover: its element's id and the anchor the popup
-/// takes when it opens there.
 #[derive(Clone, PartialEq)]
 struct TriggerRecord {
     id: String,
     anchor: Anchor,
 }
 
-/// How a person opened or closed the popover, as the parts saw it.
 #[derive(Clone, Copy, Default)]
 struct ChangeFacts {
-    /// What closed the popover, when it closes.
     closed_with: Option<InteractionType>,
-    /// Whether a key pressed the trigger.
     is_keyboard_click: bool,
 }
 
-/// The state every part of one popover reads, as Base UI's `PopoverStore`.
 #[derive(Clone, Copy)]
 pub struct PopoverContext {
     open: Memo<bool>,
@@ -91,7 +56,6 @@ pub struct PopoverContext {
     description_id: Signal<Option<String>>,
     popup_in_page: Signal<bool>,
     positioner_in_page: Signal<bool>,
-    /// The id of the trigger the popover belongs to while it is in the page.
     active_trigger: Signal<Option<String>>,
     triggers: Signal<Vec<TriggerRecord>>,
     transition: TransitionPresence,
@@ -99,31 +63,22 @@ pub struct PopoverContext {
     closed_with: Signal<Option<InteractionType>>,
     instant_type: Signal<Option<InstantType>>,
     last_reason: Signal<Option<OpenChangeReason>>,
-    /// The popup's `initial_focus`, read as it opens.
     initial_focus: CopyValue<Option<ChooseFocus>>,
-    /// The popup's `final_focus`, read as it closes.
     final_focus: CopyValue<bool>,
 }
 
-/// Chooses where the focus goes as the popup opens, from what opened it.
 type ChooseFocus = Callback<Option<InteractionType>, InitialFocusTarget>;
 
 impl PopoverContext {
-    /// Whether the popover is open.
     pub fn is_open(&self) -> bool {
         (self.open)()
     }
 
-    /// Opens or closes the popover from the code, as Base UI's
-    /// `PopoverStore.setOpen` with an imperative reason.
     pub fn set_open(&self, next: bool) {
         let facts = ChangeFacts::default();
         self.change(next, OpenChangeReason::ImperativeAction, facts, None);
     }
 
-    /// Opens or closes the popover for `reason`, from the trigger with the
-    /// id `trigger` when one opens it: `on_open_change` hears it first,
-    /// then the state changes.
     fn change(
         &self,
         next: bool,
@@ -162,7 +117,6 @@ impl PopoverContext {
         self.popup_id.cloned()
     }
 
-    /// The popup's id once its element is in the page, for the scripts.
     fn shown_popup_id(&self) -> Option<String> {
         let is_in_page = (self.popup_in_page)();
         if !is_in_page {
@@ -172,8 +126,6 @@ impl PopoverContext {
         Some(popup_id)
     }
 
-    /// The positioner's id once its element is in the page: a press inside
-    /// it is not outside the popover.
     fn shown_positioner_id(&self) -> Option<String> {
         let is_in_page = (self.positioner_in_page)();
         if !is_in_page {
@@ -189,7 +141,6 @@ impl PopoverContext {
         ids.collect()
     }
 
-    /// The anchor of the trigger the popover belongs to.
     fn active_anchor(&self) -> Option<Anchor> {
         let active = self.active_trigger.read();
         let active = active.as_deref()?;
@@ -198,8 +149,6 @@ impl PopoverContext {
         Some(record.anchor)
     }
 
-    /// The instant type the parts draw, as Base UI's selector: a move
-    /// between triggers means nothing once the popover is closed.
     fn instant_name(&self) -> Option<&'static str> {
         let instant_type = (self.instant_type)()?;
         let is_trigger_change = instant_type == InstantType::TriggerChange;
@@ -212,8 +161,6 @@ impl PopoverContext {
     }
 }
 
-/// The popup's transition, which tells `on_open_change_complete` when a
-/// change has finished, as Base UI's `onOpenChangeComplete`.
 fn popover_transition(
     is_open: bool,
     on_open_change_complete: Option<Callback<bool>>,
@@ -224,25 +171,16 @@ fn popover_transition(
     use_transition_status_then(is_open, on_complete)
 }
 
-/// The root of the part, which must be drawn inside one.
 fn use_popover() -> PopoverContext {
     let context = try_consume_context::<PopoverContext>();
     context.expect("a popover part is drawn inside PopoverRoot")
 }
 
-/// Groups the parts of a popover, as Base UI's `Popover.Root`. It draws no
-/// element.
 #[component]
 pub fn PopoverRoot(
-    /// Whether the popover is open, for a popover the caller controls.
     open: Option<bool>,
-    /// Whether the popover starts open, for a popover it controls itself.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the popover opens or closes, with the reason.
+    #[props(default)] default_open: bool,
     on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
-    /// Runs once the popover has finished opening or closing, its
-    /// animations done, with whether it is open.
     on_open_change_complete: Option<Callback<bool>>,
     children: Element,
 ) -> Element {
@@ -281,7 +219,6 @@ pub fn PopoverRoot(
     }
 }
 
-/// The caller's state when it holds one, the popover's own otherwise.
 fn controlled_or(open: Option<bool>, internal_open: Signal<bool>) -> bool {
     match open {
         Some(open) => open,
@@ -289,11 +226,9 @@ fn controlled_or(open: Option<bool>, internal_open: Signal<bool>) -> bool {
     }
 }
 
-/// The focus guards around the trigger that opened the popover.
 #[derive(Clone, Copy)]
 struct PopoverGuards(TriggerFocusGuards);
 
-/// The dismissal, the focus trap and the clean-up of one popover.
 fn follow_popover(context: PopoverContext) {
     let is_open = context.is_open();
     let on_dismiss = use_callback(move |dismissal: Dismissal| {
@@ -338,9 +273,6 @@ fn follow_popover(context: PopoverContext) {
         context.change(false, OpenChangeReason::FocusOut, facts, None);
     });
     let active_trigger = (context.active_trigger)();
-    // Base UI draws the guards beside the trigger that opened the popover,
-    // while the popup does not trap the focus, which a popover never does
-    // here.
     let has_trigger = active_trigger.is_some();
     let draws_trigger_guards = is_open && has_trigger;
     let guards = use_trigger_focus_guards(TriggerFocusGuardsOptions {
@@ -369,8 +301,6 @@ fn follow_popover(context: PopoverContext) {
         on_focus_out: Some(on_focus_out),
         ..FocusTrapOptions::new()
     });
-    // A closed popover forgets what opened it. Effects run once the page
-    // has the render, and never on the server.
     let forget_opening = use_reactive((&is_open,), move |(is_open,)| {
         if is_open {
             return;
@@ -379,7 +309,6 @@ fn follow_popover(context: PopoverContext) {
         opened_with.set(None);
     });
     use_effect(forget_opening);
-    // Once the popup has left the page, no trigger owns it.
     let forget_trigger = use_reactive((&is_mounted,), move |(is_mounted,)| {
         if is_mounted {
             return;
@@ -394,20 +323,11 @@ fn follow_popover(context: PopoverContext) {
     use_effect(forget_trigger);
 }
 
-/// A button that opens and closes the popover, as Base UI's
-/// `Popover.Trigger`. Other attributes reach the `<button>` through
-/// `attributes`.
 #[component]
 pub fn PopoverTrigger(
-    /// The button's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the button is disabled.
-    #[props(default)]
-    disabled: bool,
-    /// The button's id, else a generated one.
-    #[props(into)]
-    id: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(into)] id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -420,7 +340,6 @@ pub fn PopoverTrigger(
         id: id.clone(),
         anchor,
     };
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let mut triggers = context.triggers;
         triggers.write().push(record.clone());
@@ -456,8 +375,6 @@ pub fn PopoverTrigger(
         let pointer_type = last_pointer.peek().clone();
         last_pointer.set(String::new());
         let is_keyboard_click = pointer_type.is_empty();
-        // A press on the trigger that opened the popover closes it; a press
-        // on another trigger moves it there.
         let is_open = *context.open.peek();
         let is_opened_here = is_active_trigger(context, &clicked);
         let closes = is_open && is_opened_here;
@@ -513,14 +430,11 @@ pub fn PopoverTrigger(
     }
 }
 
-/// Whether the trigger with the id `id` is the one the popover belongs to,
-/// read without tracking.
 fn is_active_trigger(context: PopoverContext, id: &str) -> bool {
     let active = context.active_trigger.peek();
     active.as_deref() == Some(id)
 }
 
-/// The interaction of a press: its pointer, or a key when it has none.
 fn interaction_of(pointer_type: &str) -> Option<InteractionType> {
     let is_from_key = pointer_type.is_empty();
     if is_from_key {
@@ -529,17 +443,8 @@ fn interaction_of(pointer_type: &str) -> Option<InteractionType> {
     InteractionType::of_pointer_type(pointer_type)
 }
 
-/// Draws its children in a portal while the popover is in the page, as
-/// Base UI's `Popover.Portal`. While the popover is open, the portal draws
-/// the guards that lead the Tab key from the trigger into the popup and out
-/// of it.
 #[component]
-pub fn PopoverPortal(
-    /// A selector of the element the portal draws in, else the end of the
-    /// page, as Base UI's `container`.
-    container: Option<String>,
-    children: Element,
-) -> Element {
+pub fn PopoverPortal(container: Option<String>, children: Element) -> Element {
     let context = use_popover();
     let is_mounted = context.transition.is_mounted();
     if !is_mounted {
@@ -551,7 +456,6 @@ pub fn PopoverPortal(
     }
 }
 
-/// The placement the popup reads.
 #[derive(Clone, Copy, PartialEq)]
 struct PositionerContext {
     anchored: AnchorPosition,
@@ -562,34 +466,16 @@ fn use_positioner() -> PositionerContext {
     context.expect("a popover popup is drawn inside PopoverPositioner")
 }
 
-/// Places the popup against the trigger that opened it, as Base UI's
-/// `Popover.Positioner`.
 #[component]
 pub fn PopoverPositioner(
-    /// The side of the trigger the popup takes.
-    #[props(default = Side::Bottom)]
-    side: Side,
-    /// Pixels between the trigger and the popup.
-    #[props(default)]
-    side_offset: f64,
-    /// How the popup lines up with the trigger along that side.
-    #[props(default = Align::Center)]
-    align: Align,
-    /// Pixels the popup moves along that side.
-    #[props(default)]
-    align_offset: f64,
-    /// Pixels the popup keeps from the edges of the page.
-    #[props(default = DEFAULT_COLLISION_PADDING)]
-    collision_padding: f64,
-    /// Whether the popup stays in view while its trigger scrolls out.
-    #[props(default)]
-    sticky: bool,
-    /// The element the popup is placed against, else the trigger that
-    /// opened it, as Base UI's `anchor`.
+    #[props(default = Side::Bottom)] side: Side,
+    #[props(default)] side_offset: f64,
+    #[props(default = Align::Center)] align: Align,
+    #[props(default)] align_offset: f64,
+    #[props(default = DEFAULT_COLLISION_PADDING)] collision_padding: f64,
+    #[props(default)] sticky: bool,
     anchor: Option<Anchor>,
-    /// The positioner's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let context = use_popover();
@@ -645,21 +531,11 @@ pub fn PopoverPositioner(
     }
 }
 
-/// The container of the popover's contents, as Base UI's `Popover.Popup`:
-/// a dialog that takes the focus as it opens. Other attributes reach its
-/// `<div>`.
 #[component]
 pub fn PopoverPopup(
-    /// The popup's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Chooses where the focus goes as the popup opens, from what opened
-    /// it, as Base UI's `initialFocus` function; else the popup's default.
+    #[props(into)] class: Option<String>,
     initial_focus: Option<ChooseFocus>,
-    /// Whether the focus goes back to the trigger as the popup closes, as
-    /// Base UI's `finalFocus`.
-    #[props(default = true)]
-    final_focus: bool,
+    #[props(default = true)] final_focus: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -712,15 +588,8 @@ pub fn PopoverPopup(
     }
 }
 
-/// An arrow that points from the popup to its anchor, as Base UI's
-/// `Popover.Arrow`.
 #[component]
-pub fn PopoverArrow(
-    /// The arrow's classes.
-    #[props(into)]
-    class: Option<String>,
-    children: Element,
-) -> Element {
+pub fn PopoverArrow(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_popover();
     let anchored = use_positioner().anchored;
     let is_open = context.is_open();
@@ -744,13 +613,9 @@ pub fn PopoverArrow(
     }
 }
 
-/// A heading that labels the popover, as Base UI's `Popover.Title`. Other
-/// attributes reach the `<h2>`.
 #[component]
 pub fn PopoverTitle(
-    /// The heading's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -762,13 +627,9 @@ pub fn PopoverTitle(
     }
 }
 
-/// A paragraph that describes the popover, as Base UI's
-/// `Popover.Description`. Other attributes reach the `<p>`.
 #[component]
 pub fn PopoverDescription(
-    /// The paragraph's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -780,11 +641,8 @@ pub fn PopoverDescription(
     }
 }
 
-/// Gives the popup the id of its title or description while the part is
-/// drawn, and returns that id.
 fn use_named_part(slot: Signal<Option<String>>, id: String) -> String {
     let named = id.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let mut slot = slot;
         slot.set(Some(named.clone()));
@@ -799,16 +657,10 @@ fn use_named_part(slot: Signal<Option<String>>, id: String) -> String {
     id
 }
 
-/// A button that closes the popover, as Base UI's `Popover.Close`. Other
-/// attributes reach the `<button>`.
 #[component]
 pub fn PopoverClose(
-    /// The button's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the button is disabled.
-    #[props(default)]
-    disabled: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {

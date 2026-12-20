@@ -1,40 +1,3 @@
-//! The headless composite: Base UI's `CompositeRoot` and `CompositeItem`,
-//! for Dioxus. The items of a group share one tab stop, which the arrow
-//! keys, Home and End move from item to item, as in a toggle group. The
-//! keyboard map and the rules of the tab stop come from
-//! `ndekoui_core::composite`.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::composite::{use_composite, use_composite_item};
-//!
-//! // In the root's component, which hands the composite to its items, for
-//! // example through a context:
-//! let composite = use_composite(options);
-//! rsx! {
-//!     div { onkeydown: move |event| composite.key_down(event), {children} }
-//! }
-//!
-//! // In each item's component, with `None` for an item that stands alone:
-//! let item = use_composite_item(Some(composite), disabled, active);
-//! let joined = item.expect("the item has its composite");
-//! rsx! {
-//!     button {
-//!         tabindex: joined.tab_index(),
-//!         "data-ndekoui-composite": joined.mark(),
-//!         onmounted: move |event| joined.on_mounted(event),
-//!         onfocus: move |_| joined.take_tab_stop(),
-//!         "Bold"
-//!     }
-//! }
-//! ```
-//!
-//! An item joins its composite once it has mounted, so the server render
-//! gives every item `tabindex="-1"`, as Base UI's does. The items keep the
-//! page's order, whatever order they join in: a script reads it, since
-//! Dioxus desktop and mobile run Rust outside the webview. Each item
-//! carries its `data-ndekoui-composite` mark once it has mounted, so the
-//! script finds it and the server render has none.
-
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -44,53 +7,36 @@ use ndekoui_core::composite::{
     highlight_after_change, initial_highlight, item_tab_index,
 };
 
-/// Where the script takes the number of the composite.
 const ROOT_SLOT: &str = "__ROOT__";
 
-/// Sends the marks of the items of the composite `__ROOT__`, in page order.
 const READ_ORDER: &str = r#"
 const items = document.querySelectorAll(`[data-ndekoui-composite^="__ROOT__-"]`);
 const marks = Array.from(items, (item) => item.getAttribute("data-ndekoui-composite"));
 dioxus.send(marks);
 "#;
 
-/// The number of the next composite.
 static NEXT_COMPOSITE: AtomicU64 = AtomicU64::new(0);
-/// The number of the next item.
 static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 
-/// An item that has joined its composite.
 #[derive(Clone)]
 struct Entry {
     number: u64,
     element: Rc<MountedData>,
-    /// What the rules of the composite read of the item.
     state: ItemState,
 }
 
-/// A group of items that share one tab stop: its items in page order, and
-/// the one that holds the tab stop.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Composite {
     number: u64,
     options: CopyValue<CompositeOptions>,
     entries: Signal<Vec<Entry>>,
-    /// Counts the items that joined or left, for the effect that sorts
-    /// them.
     changes: Signal<u64>,
     highlighted: Signal<usize>,
-    /// The item that holds the tab stop, which keeps it when items before
-    /// it come or go, as Base UI keeps the highlighted element.
     highlighted_number: CopyValue<Option<u64>>,
-    /// Whether the tab stop has taken its first place.
     has_first_place: CopyValue<bool>,
 }
 
 impl Composite {
-    /// Give it the root's `keydown` event. An arrow key along the
-    /// composite, Home or End moves the tab stop to the next enabled item
-    /// and focuses it, as Base UI does: the key's default action and its
-    /// propagation stop then. Other keys go on.
     pub fn key_down(self, event: KeyboardEvent) {
         let options = self.options.cloned();
         let key = event.key();
@@ -110,7 +56,6 @@ impl Composite {
             return;
         };
         spawn(async move {
-            // A page that refuses the focus leaves it where it is.
             let _ = element.set_focus(true).await;
         });
     }
@@ -120,19 +65,16 @@ impl Composite {
         *highlighted
     }
 
-    /// Where the item `number` stands among the items, once it has joined.
     fn position_of(self, number: u64) -> Option<usize> {
         let entries = self.entries.read();
         entries.iter().position(|entry| entry.number == number)
     }
 
-    /// `position_of`, read without subscribing.
     fn position_of_now(self, number: u64) -> Option<usize> {
         let entries = self.entries.peek();
         entries.iter().position(|entry| entry.number == number)
     }
 
-    /// What the rules of the composite read of each item, in page order.
     fn item_states(self) -> Vec<ItemState> {
         let entries = self.entries.peek();
         entries.iter().map(|entry| entry.state).collect()
@@ -150,7 +92,6 @@ impl Composite {
         Some(entry.number)
     }
 
-    /// Gives the tab stop to the item at `position`.
     fn highlight(self, position: usize) {
         let number = self.number_at(position);
         let mut highlighted_number = self.highlighted_number;
@@ -163,7 +104,6 @@ impl Composite {
         }
     }
 
-    /// Adds the item, or takes its new element.
     fn join(self, number: u64, element: Rc<MountedData>, state: ItemState) {
         let entry = Entry {
             number,
@@ -178,7 +118,6 @@ impl Composite {
         self.note_change();
     }
 
-    /// Takes the item out, unless the composite has gone first.
     fn leave(self, number: u64) {
         let mut entries = self.entries;
         let written = entries.try_write();
@@ -216,7 +155,6 @@ impl Composite {
         *count += 1;
     }
 
-    /// Puts the items in the order the page gives their marks.
     async fn sort_by_page(self) {
         let root = self.number.to_string();
         let script = READ_ORDER.replace(ROOT_SLOT, &root);
@@ -240,7 +178,6 @@ impl Composite {
         entries.set(sorted);
     }
 
-    /// Whether `sorted` holds the items in another order than the list.
     fn differs_from(self, sorted: &[Entry]) -> bool {
         let entries = self.entries.peek();
         let held = entries.iter().map(|entry| entry.number);
@@ -248,9 +185,6 @@ impl Composite {
         !held.eq(wanted)
     }
 
-    /// Places the tab stop as Base UI does once its items change: the first
-    /// time on the first enabled item, then on the item that held it,
-    /// wherever that item now stands.
     fn follow_items(self) {
         let items = self.item_states();
         let has_no_item = items.is_empty();
@@ -273,8 +207,6 @@ impl Composite {
     }
 }
 
-/// Starts a composite, once per group, with the options of its keyboard
-/// map. Hand it to the items, which join it with `use_composite_item`.
 pub fn use_composite(options: CompositeOptions) -> Composite {
     let number = use_hook(next_composite_number);
     let mut latest_options = use_hook(|| CopyValue::new(options));
@@ -293,8 +225,6 @@ pub fn use_composite(options: CompositeOptions) -> Composite {
         highlighted_number,
         has_first_place,
     };
-    // Effects run once the page has the render, and never on the server:
-    // the items that joined carry their marks by then.
     use_effect(move || {
         let changes = composite.changes;
         let count = changes();
@@ -310,7 +240,6 @@ pub fn use_composite(options: CompositeOptions) -> Composite {
     composite
 }
 
-/// An item of a composite.
 #[derive(Clone, Copy, PartialEq)]
 pub struct CompositeItem {
     composite: Composite,
@@ -320,8 +249,6 @@ pub struct CompositeItem {
 }
 
 impl CompositeItem {
-    /// The item's `tabindex`: 0 while it holds the tab stop, -1 otherwise
-    /// and before it joins.
     pub fn tab_index(self) -> i32 {
         let position = self.composite.position_of(self.number);
         let highlighted = self.composite.highlighted.read();
@@ -329,9 +256,6 @@ impl CompositeItem {
         item_tab_index(is_highlighted)
     }
 
-    /// The value of the element's `data-ndekoui-composite` attribute: write
-    /// `"data-ndekoui-composite": item.mark()`. It comes once the element
-    /// has mounted, so the server render matches React's.
     pub fn mark(self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -342,8 +266,6 @@ impl CompositeItem {
         Some(mark)
     }
 
-    /// Give it the element's `onmounted` event: the item joins its
-    /// composite.
     pub fn on_mounted(self, event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
@@ -352,7 +274,6 @@ impl CompositeItem {
         self.composite.join(self.number, element, state);
     }
 
-    /// Give it the item's `focus` event: the item takes the tab stop.
     pub fn take_tab_stop(self) {
         let position = self.composite.position_of_now(self.number);
         let Some(position) = position else {
@@ -362,12 +283,6 @@ impl CompositeItem {
     }
 }
 
-/// The item of `composite`, or `None` for an item that stands alone, which
-/// the hooks still run for. A `disabled` item keeps no tab stop and the
-/// keys skip it. The `active` item, such as the selected tab or the checked
-/// radio, takes the tab stop first, as Base UI's
-/// `data-composite-item-active` item does. The item leaves its composite
-/// when it goes away.
 pub fn use_composite_item(
     composite: Option<Composite>,
     disabled: bool,
@@ -378,7 +293,6 @@ pub fn use_composite_item(
     let state = ItemState { disabled, active };
     let mut latest_state = use_hook(|| CopyValue::new(state));
     latest_state.set(state);
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&disabled, &active), move |(disabled, active)| {
         let Some(composite) = composite else {
             return;
@@ -411,19 +325,15 @@ fn next_item_number() -> u64 {
     NEXT_ITEM.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The mark of the item `item` of the composite `root`.
 fn mark_of(root: u64, item: u64) -> String {
     format!("{root}-{item}")
 }
 
-/// Where `mark` stands in the page's `order`; an item the page does not
-/// show yet goes last.
 fn page_position(order: &[String], mark: &str) -> usize {
     let position = order.iter().position(|held| held == mark);
     position.unwrap_or(usize::MAX)
 }
 
-/// The modifier keys of a key event, as `getModifierState` reads them.
 fn modifiers_of(event: &KeyboardEvent) -> Modifiers {
     let held = event.modifiers();
     Modifiers {

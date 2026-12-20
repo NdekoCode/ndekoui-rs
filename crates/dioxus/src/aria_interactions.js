@@ -1,16 +1,3 @@
-// React Aria's interactions, the page side: the page's input modality and
-// the events of the parts that press or hover. Rust decides with
-// ndekoui-core. The script hands it, in the page's order, the events that
-// change the modality, the events of each marked part and the release
-// events on the page while a part is held, with what Rust reads from the
-// page at that moment. What must happen during the event (stopping it,
-// keeping its default) follows usePress's fixed rules here. Dioxus desktop
-// and mobile run Rust outside the webview, so the page work stays here,
-// next to the events.
-//
-// Ported from react-aria 3.53.1 (useFocusVisible, usePress, useHover,
-// useFocusWithin, and useDateSegment's input events),
-// Apache License 2.0, Copyright 2019 Adobe.
 const markAttribute = "data-ndekoui-aria";
 const styleId = "react-aria-pressable-style";
 const pressableStyle =
@@ -20,24 +7,14 @@ const clickWaitMs = 80;
 const isMac = navigator.platform.toLowerCase().startsWith("mac");
 const isAndroid = navigator.userAgent.toLowerCase().includes("android");
 
-// The parts the page knows: mark -> { element, press, hover, disabled,
-// preventFocus, listeners }.
 const parts = new Map();
-// Presses under way: mark -> "pointer" or "key".
 const held = new Map();
-// Clicks heard while a press waits for one: mark -> boolean.
 const clickWaits = new Map();
-// Previous user-select of the parts whose press holds the text: mark -> value.
 const selections = new Map();
-// Parts the pointer hovers: mark -> element.
 const hovered = new Map();
 let ignoresEmulatedMouse = false;
-// A press that keeps the focus where it was is moving it
-// (`ignoreFocusEvent`): the modality ignores focus events meanwhile.
 let ignoresFocus = false;
-// The kept focus of each part whose press holds it: mark -> release.
 const keptFocus = new Map();
-// The text of each text part when a composition started: mark -> text.
 const compositions = new Map();
 const focusableSelector =
   'input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], area[href], summary, iframe, object, embed, audio[controls], video[controls], [contenteditable]:not([contenteditable^="false"]), [tabindex]';
@@ -85,8 +62,6 @@ const holds = (element, event) => {
   return isNode && element.contains(target);
 };
 
-// A part that takes text keeps its pointer presses from the parts around
-// it, as a date segment stops them in React (useDateSegment).
 const startsInTextPart = (part, target) => {
   const isElement = target instanceof Element;
   if (!isElement) {
@@ -106,8 +81,7 @@ const startsInTextPart = (part, target) => {
   return false;
 };
 
-// Collapses the selection to the start of a text part, or Chrome fires no
-// input events in it.
+// NOTE: Chrome fires no input events in a text part whose selection is not collapsed.
 const collapseSelection = (element) => {
   const selection = window.getSelection();
   if (selection) {
@@ -115,8 +89,6 @@ const collapseSelection = (element) => {
   }
 };
 
-// Puts back the text a composition changed, in the part's own text node,
-// so Dioxus keeps updating it.
 const restoreText = (element, text) => {
   const first = element.firstChild;
   if (!first) {
@@ -128,7 +100,6 @@ const restoreText = (element, text) => {
   }
 };
 
-// Keeps the selection collapsed in the focused text part.
 const onSelectionChange = () => {
   const selection = window.getSelection();
   const anchor = selection ? selection.anchorNode : null;
@@ -148,7 +119,6 @@ const onSelectionChange = () => {
   }
 };
 
-// The modality: useFocusVisible's page listeners.
 const onModalityKey = (event) => {
   const active = document.activeElement;
   const isInput = active instanceof HTMLInputElement;
@@ -208,10 +178,6 @@ const isWithin = (element, node) => {
   return isNode && element.contains(node);
 };
 
-// `preventFocus`: while a press on `target` moves the focus to the
-// nearest focusable element around it, the focus events of the move are
-// stopped and the element that had the focus takes it back, until the
-// next frame. Returns how to stop, or null when the focus is already there.
 const keepFocus = (target) => {
   let focusable = null;
   if (target instanceof Element) {
@@ -289,7 +255,6 @@ const onTouchRelease = (event) => {
   }, emulatedMouseMs);
 };
 
-// Release events on the page while a part is held.
 const onPagePointerUp = (event) => {
   for (const [mark, how] of held) {
     if (how !== "pointer") {
@@ -349,7 +314,6 @@ const onPagePointerOver = (event) => {
   }
 };
 
-// The text of a pressed part is not selected while the press lasts.
 const holdText = (mark, element) => {
   if (selections.has(mark)) {
     return;
@@ -374,7 +338,6 @@ const releaseText = (mark) => {
   }
 };
 
-// The listeners of one part, as usePress and useHover give them.
 const partListeners = (mark, part) => [
   [
     "pointerdown",
@@ -632,9 +595,6 @@ const scrollParent = (element) => {
   return document.scrollingElement ?? document.documentElement;
 };
 
-// `scrollIntoViewport`: the part comes into view, and its scrolling
-// container too when the part alone cannot. A page whose scrolling is
-// locked does not move.
 const scrollIntoViewport = (target) => {
   if (!target.isConnected) {
     return;
@@ -656,8 +616,6 @@ const scrollIntoViewport = (target) => {
   target.scrollIntoView({ block: "nearest" });
 };
 
-// `focusWithoutScrolling`: the call counts as an event before the focus.
-// With `scroll`, the focused part then comes into view.
 const focusPart = (mark, scroll) => {
   const part = parts.get(mark);
   const element = part?.element ?? document.querySelector(`[${markAttribute}="${mark}"]`);

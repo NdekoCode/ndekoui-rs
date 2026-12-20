@@ -1,5 +1,3 @@
-//! The menu's trigger, as Base UI's `Menu.Trigger`.
-
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 use ndekoui_core::button::{
@@ -20,27 +18,19 @@ use crate::tooltip::{TriggerSettings, TriggerWiring, use_trigger_wiring};
 const MENU: &str = "menu";
 const MOUSE: &str = "mouse";
 const PEN: &str = "pen";
-/// The pointer type a press from a screen reader's virtual pointer takes.
 pub(crate) const VIRTUAL: &str = "virtual";
 const CLICK: &str = "click";
 const MOUSE_DOWN: &str = "mousedown";
 const KEY_DOWN: &str = "keydown";
 const KEY_UP: &str = "keyup";
 
-/// How long a press must last on the trigger before releasing it over an
-/// item presses that item, in milliseconds.
 const MOUSE_UP_DELAY_MS: u64 = 200;
 
-/// Waits for the next frame.
 pub(crate) const NEXT_FRAME: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(resolve));
 dioxus.send(true);
 "#;
 
-/// Waits for the next release of a mouse button on the page, and sends
-/// where it landed, as Base UI's `MenuTrigger` reads it: on the trigger,
-/// in the positioner, in a popup of the tree, and within the trigger's box,
-/// its pseudo-elements and a small drift included.
 pub(crate) const WATCH_RELEASE: &str = r#"
 const [triggerId, positionerId, rootId] = await dioxus.recv();
 const BOUNDARY_OFFSET = 5;
@@ -96,7 +86,6 @@ document.addEventListener(
 );
 "#;
 
-/// Where a release of the mouse button landed.
 #[derive(Clone, Copy, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ReleaseFacts {
@@ -106,49 +95,23 @@ pub(crate) struct ReleaseFacts {
     pub(crate) within_trigger_bounds: bool,
 }
 
-/// What the trigger keeps between the events of a press.
 #[derive(Clone, Copy)]
 struct Trigger {
     context: MenuContext,
-    /// The pointer type of the press under way, which the `mousedown`
-    /// handled, so its `click` does nothing more.
     press_pointer: CopyValue<Option<String>>,
-    /// The pointer type of the last `pointerdown`, empty after a key, which
-    /// a click reports.
     last_pointer: CopyValue<String>,
-    /// Counts the waits for a release, so a later one replaces an earlier
-    /// one.
     mouse_up_timer: CopyValue<u64>,
-    /// Whether the page listens for the release of the press.
     awaits_release: CopyValue<bool>,
-    /// Counts the frames a press waits for, so a later press drops the
-    /// earlier one.
     frame: CopyValue<u64>,
 }
 
-/// The button that opens the menu, as Base UI's `Menu.Trigger`: a press,
-/// Enter, Space or the arrow keys open it. Other attributes reach the
-/// `<button>` through `attributes`.
 #[component]
 pub fn MenuTrigger(
-    /// The classes of the button.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the button ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// The button's `id`, when another part names it, such as the tooltip
-    /// whose trigger it is too. A fresh one otherwise.
-    #[props(into)]
-    id: Option<String>,
-    /// Whether a popup other than the menu is open from the button, such
-    /// as its tooltip: the button carries `data-popup-open` while either
-    /// is.
-    #[props(default)]
-    also_open: bool,
-    /// Runs on `click`, before the menu hears it.
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(into)] id: Option<String>,
+    #[props(default)] also_open: bool,
     onclick: Option<EventHandler<MouseEvent>>,
-    /// Runs on `pointerdown`, before the menu hears it.
     onpointerdown: Option<EventHandler<PointerEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -172,8 +135,6 @@ pub fn MenuTrigger(
         focusable_when_disabled: false,
     };
     let base = button_attributes(ButtonElement::Native, state);
-    // The caller's `tabindex` replaces Base UI's, as a `tabIndex` prop
-    // does in React.
     let caller_sets_tab_index = attributes.iter().any(is_tab_index);
     let mut tab_index = Some(base.tab_index);
     if caller_sets_tab_index {
@@ -198,8 +159,6 @@ pub fn MenuTrigger(
         let mut trigger_id = menu.trigger_id;
         let _ = trigger_id.try_write().map(|mut held| *held = None);
     });
-    // A press on a closed menu's trigger no longer reaches its items.
-    // Effects run once the page has the render, and never on the server.
     let forget_release = use_reactive((&is_open,), move |(is_open,)| {
         if is_open {
             return;
@@ -305,16 +264,9 @@ pub fn MenuTrigger(
     }
 }
 
-/// A trigger of the menu that is the trigger of the tooltip it is drawn in
-/// too, as a `Tooltip.Trigger` whose `render` is a `Menu.Trigger`: one
-/// button, with the tooltip's `id`, that opens the menu on a press and the
-/// tooltip on hover and on keyboard focus. Both popups place themselves
-/// by the menu's anchor.
 #[component]
 pub fn TooltipMenuTrigger(
-    /// The classes of the button.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -365,16 +317,12 @@ pub fn TooltipMenuTrigger(
 }
 
 impl Trigger {
-    /// The press of Floating UI's `useClick` on `mousedown`, after the
-    /// release watch of Base UI's `MenuTrigger`.
     fn mouse_down(self, event: &MouseEvent) {
         self.arm_release();
         self.context.navigation.trigger_click(false);
         self.press_down(event);
     }
 
-    /// Floating UI's `useClick` on `click`: a click a `mousedown` did not
-    /// handle, from a key or a screen reader, toggles the menu.
     fn click(self) {
         let pointer = self.last_pointer.cloned();
         self.note_open_method(&pointer);
@@ -440,9 +388,6 @@ impl Trigger {
         allow_mouse_enter.set(true);
     }
 
-    /// The press of Floating UI's `useClick` on `mousedown`: the primary
-    /// button toggles the menu in the next frame, or at once for a screen
-    /// reader.
     fn press_down(self, event: &MouseEvent) {
         let button = event.trigger_button();
         let is_primary = button == Some(MouseButton::Primary);
@@ -502,9 +447,6 @@ impl Trigger {
         next
     }
 
-    /// Base UI's `MenuTrigger` as a press starts on a closed menu: a press
-    /// held a moment lets its release press the item under it, and a
-    /// release away from the trigger and the menu closes it.
     fn arm_release(self) {
         let menu = self.context.menu;
         let is_open = menu.is_open_now();
@@ -598,7 +540,6 @@ fn is_tab_index(attribute: &Attribute) -> bool {
     attribute.name == "tabindex"
 }
 
-/// The pointer type a press reports: `virtual` for a screen reader's.
 pub(crate) fn virtual_or(is_virtual: bool, pointer_type: String) -> String {
     if is_virtual {
         return VIRTUAL.to_string();

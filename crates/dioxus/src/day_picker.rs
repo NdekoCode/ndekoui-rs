@@ -1,27 +1,3 @@
-//! The headless calendar: react-day-picker's `DayPicker`, for Dioxus. It
-//! draws the months `ndekoui_core::day_picker` lays out, with the class the
-//! caller gives each part, and answers clicks and keys as react-day-picker
-//! does: a click selects the day in the picker's mode, the arrow keys, Page
-//! Up, Page Down, Home and End move the focus from day to day and turn the
-//! months, and one day button alone sits in the tab order.
-//!
-//! Ported from `react-day-picker` 9.14.0. THIRD_PARTY_NOTICES.md holds the
-//! full notice.
-//!
-//! ```ignore
-//! use dioxus::prelude::*;
-//! use ndekoui_dioxus::day_picker::{DayPicker, DayPickerMode, DaySelection};
-//!
-//! let mut day = use_signal(|| DaySelection::Single(None));
-//! rsx! {
-//!     DayPicker {
-//!         mode: DayPickerMode::Single,
-//!         selected: day(),
-//!         on_select: move |next| day.set(next),
-//!     }
-//! }
-//! ```
-
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -43,46 +19,28 @@ pub use ndekoui_core::day_picker::{
 
 use crate::date::use_today;
 
-/// What a `data-*` attribute that is set holds.
 const TRUE: &str = "true";
-/// `dir` for right-to-left pages.
 const RTL: &str = "rtl";
-/// The months a picker shows when `number_of_months` is left out.
 const DEFAULT_NUMBER_OF_MONTHS: u32 = 1;
-/// The text of the week numbers' head: react-day-picker writes none.
 const WEEK_NUMBER_HEADER_TEXT: &str = "";
-/// The points of react-day-picker's left chevron.
 const LEFT_POINTS: &str = "16 18.112 9.81111111 12 16 5.87733333 14.0888889 4 6 12 14.0888889 20";
-/// The points of react-day-picker's right chevron.
 const RIGHT_POINTS: &str = "8 18.112 14.18888889 12 8 5.87733333 9.91111111 4 18 12 9.91111111 20";
-/// The width and height of react-day-picker's chevron.
 const CHEVRON_SIZE: &str = "24";
 const CHEVRON_VIEW_BOX: &str = "0 0 24 24";
 
-/// The way a navigation button's chevron points.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChevronOrientation {
-    /// Toward the previous month.
     Left,
-    /// Toward the next month.
     Right,
 }
 
-/// What the picker hands the chevron of a navigation button, as
-/// react-day-picker hands its `Chevron` component.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChevronProps {
-    /// The way it points.
     pub orientation: ChevronOrientation,
-    /// The class of `chevron` in the picker's class names.
     pub class: String,
-    /// Whether its button has no month to go to.
     pub disabled: bool,
 }
 
-/// Draws the chevron of a navigation button, as react-day-picker's
-/// `components.Chevron` does. Dioxus compares props, so the drawing is
-/// wrapped to compare by address.
 #[derive(Clone, Copy, Debug)]
 pub struct Chevron(pub fn(ChevronProps) -> Element);
 
@@ -99,7 +57,6 @@ fn points_of(orientation: ChevronOrientation) -> &'static str {
     }
 }
 
-/// react-day-picker's own chevron: a filled arrow head.
 pub fn default_chevron(props: ChevronProps) -> Element {
     let points = points_of(props.orientation);
     rsx! {
@@ -113,23 +70,13 @@ pub fn default_chevron(props: ChevronProps) -> Element {
     }
 }
 
-/// What the picker hands the frame of a month, as react-day-picker hands
-/// its `Month` component.
 pub struct MonthFrameProps {
-    /// The first day of the month on show.
     pub month: CalendarDate,
-    /// The month's place among the months on show, from 0.
     pub display_index: usize,
-    /// The class of `month` in the picker's class names.
     pub class: String,
-    /// The month's caption and grid.
     pub children: Element,
 }
 
-/// Draws the frame of a month around its caption and grid, as
-/// react-day-picker's `components.Month` does. It runs while the picker
-/// draws, so it calls no hooks: a frame with state returns a component.
-/// Dioxus compares props, so the drawing is wrapped to compare by address.
 #[derive(Clone, Copy, Debug)]
 pub struct MonthFrame(pub fn(MonthFrameProps) -> Element);
 
@@ -139,16 +86,12 @@ impl PartialEq for MonthFrame {
     }
 }
 
-/// react-day-picker's own frame: a `<div>` with the month's class.
 pub fn default_month_frame(props: MonthFrameProps) -> Element {
     rsx! {
         div { class: props.class, {props.children} }
     }
 }
 
-/// Gives the style of a day's cell from its date and the selection on
-/// show, as a react-day-picker `components.Day` that sets `style` does.
-/// Wrapped to compare by address, as `Chevron` is.
 #[derive(Clone, Copy, Debug)]
 pub struct DayStyle(pub fn(CalendarDate, Option<&DaySelection>) -> Option<String>);
 
@@ -158,24 +101,15 @@ impl PartialEq for DayStyle {
     }
 }
 
-/// react-day-picker's own cells, which have no style.
 fn no_day_style(_day: CalendarDate, _selected: Option<&DaySelection>) -> Option<String> {
     None
 }
 
-/// What the picker hands the label of a month's caption, as
-/// react-day-picker hands its `CaptionLabel` component.
 pub struct CaptionLabelProps {
-    /// The class of `caption_label` in the picker's class names.
     pub class: String,
-    /// The month's caption: `November 2026`.
     pub text: String,
 }
 
-/// Draws the label of a month's caption, as react-day-picker's
-/// `components.CaptionLabel` does. It runs while the picker draws, so it
-/// calls no hooks: a label with state returns a component. Wrapped to
-/// compare by address, as `Chevron` is.
 #[derive(Clone, Copy, Debug)]
 pub struct CaptionLabel(pub fn(CaptionLabelProps) -> Element);
 
@@ -185,23 +119,16 @@ impl PartialEq for CaptionLabel {
     }
 }
 
-/// react-day-picker's own label: a `<span>` screen readers follow.
 pub fn default_caption_label(props: CaptionLabelProps) -> Element {
     rsx! {
         span { class: props.class, role: "status", "aria-live": "polite", {props.text} }
     }
 }
 
-/// What the picker hands the frame of a month's grid, as react-day-picker
-/// hands its `MonthGrid` component.
 pub struct MonthGridProps {
-    /// The month's `<table>`.
     pub children: Element,
 }
 
-/// Draws the frame of a month's grid around its `<table>`, as
-/// react-day-picker's `components.MonthGrid` does. It calls no hooks, as
-/// `MonthFrame` does not. Wrapped to compare by address.
 #[derive(Clone, Copy, Debug)]
 pub struct MonthGrid(pub fn(MonthGridProps) -> Element);
 
@@ -211,14 +138,10 @@ impl PartialEq for MonthGrid {
     }
 }
 
-/// react-day-picker's own grid: the `<table>` alone.
 pub fn default_month_grid(props: MonthGridProps) -> Element {
     props.children
 }
 
-/// Draws what a day's button holds from its date, as a react-day-picker
-/// `components.DayButton` that hands its own children to `DayButton` does.
-/// Wrapped to compare by address.
 #[derive(Clone, Copy, Debug)]
 pub struct DayButtonContent(pub fn(CalendarDate) -> Element);
 
@@ -228,7 +151,6 @@ impl PartialEq for DayButtonContent {
     }
 }
 
-/// react-day-picker's own button content: the day's number.
 pub fn default_day_button_content(date: CalendarDate) -> Element {
     let text = format_day(date);
     rsx! {
@@ -236,9 +158,6 @@ pub fn default_day_button_content(date: CalendarDate) -> Element {
     }
 }
 
-/// Draws what a week's number cell holds from the week's number, as a
-/// react-day-picker `components.WeekNumber` that keeps the cell's props
-/// does. Wrapped to compare by address.
 #[derive(Clone, Copy, Debug)]
 pub struct WeekNumberContent(pub fn(u32) -> Element);
 
@@ -248,7 +167,6 @@ impl PartialEq for WeekNumberContent {
     }
 }
 
-/// react-day-picker's own content: the number in two digits.
 pub fn default_week_number_content(number: u32) -> Element {
     let text = format_week_number(number);
     rsx! {
@@ -256,21 +174,13 @@ pub fn default_week_number_content(number: u32) -> Element {
     }
 }
 
-/// What the picker hands a caption's month or year dropdown, as
-/// react-day-picker hands its `MonthsDropdown` and `YearsDropdown`.
 pub struct DropdownProps {
-    /// The month's index from 0, or the year, on show.
     pub value: i32,
-    /// The choices.
     pub options: Vec<DropdownOption>,
-    /// The dropdown's label: `Choose the Month` or `Choose the Year`.
     pub aria_label: &'static str,
-    /// Shows the month or the year chosen.
     pub on_change: EventHandler<i32>,
 }
 
-/// Draws a caption's month or year dropdown. It calls no hooks: a dropdown
-/// with state returns a component. Wrapped to compare by address.
 #[derive(Clone, Copy, Debug)]
 pub struct Dropdown(pub fn(DropdownProps) -> Element);
 
@@ -280,16 +190,10 @@ impl PartialEq for Dropdown {
     }
 }
 
-/// What the picker hands the box of a caption's dropdowns, as
-/// react-day-picker hands its `DropdownNav`.
 pub struct DropdownNavProps {
-    /// The month's control, the year's and the caption screen readers
-    /// follow.
     pub children: Element,
 }
 
-/// Draws the box of a caption's dropdowns. It calls no hooks. Wrapped to
-/// compare by address.
 #[derive(Clone, Copy, Debug)]
 pub struct DropdownNav(pub fn(DropdownNavProps) -> Element);
 
@@ -299,21 +203,13 @@ impl PartialEq for DropdownNav {
     }
 }
 
-/// A caption that reads as dropdowns, as react-day-picker's
-/// `captionLayout` draws it: `dropdown` with both, `dropdown-months` with
-/// `months` alone, `dropdown-years` with `years` alone. A control left out
-/// shows its month or year as text.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CaptionDropdowns {
-    /// Draws the box, as `components.DropdownNav`.
     pub nav: DropdownNav,
-    /// Draws the month's dropdown, as `components.MonthsDropdown`.
     pub months: Option<Dropdown>,
-    /// Draws the year's dropdown, as `components.YearsDropdown`.
     pub years: Option<Dropdown>,
 }
 
-/// Whether the caption shows a year dropdown.
 fn has_year_dropdown(dropdowns: Option<CaptionDropdowns>) -> bool {
     let Some(dropdowns) = dropdowns else {
         return false;
@@ -321,7 +217,6 @@ fn has_year_dropdown(dropdowns: Option<CaptionDropdowns>) -> bool {
     dropdowns.years.is_some()
 }
 
-/// The props that shape the picker, handed from the part to the drawing.
 #[derive(Clone, PartialEq)]
 struct Settings {
     mode: Option<DayPickerMode>,
@@ -363,7 +258,6 @@ struct Settings {
 }
 
 impl Settings {
-    /// The options the core computes with, from the props and today.
     fn options(&self, today: CalendarDate) -> DayPickerOptions {
         let is_rtl = self.dir.as_deref() == Some(RTL);
         let number_of_months = self.number_of_months.unwrap_or(DEFAULT_NUMBER_OF_MONTHS);
@@ -392,15 +286,12 @@ impl Settings {
         }
     }
 
-    /// The class the caller gives `part`.
     fn class_of(&self, part: DayPickerPart) -> String {
         let class = self.class_names.get(part);
         class.to_string()
     }
 }
 
-/// `"true"` when set, as React writes a `data-*` attribute that is true;
-/// none otherwise, as React leaves out one that is `undefined`.
 fn flag(is_set: bool) -> Option<&'static str> {
     if is_set {
         return Some(TRUE);
@@ -415,8 +306,6 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
-/// `tabindex` for a navigation button: -1 when it has no month to go to,
-/// none otherwise.
 fn out_of_tab_order(is_unavailable: bool) -> Option<i32> {
     if is_unavailable {
         return Some(-1);
@@ -424,8 +313,6 @@ fn out_of_tab_order(is_unavailable: bool) -> Option<i32> {
     None
 }
 
-/// The root's classes, as react-day-picker joins its own and the caller's,
-/// leaving out the empty ones.
 fn joined_class(own: &str, caller: Option<&String>) -> String {
     let mut parts = Vec::new();
     let has_own = !own.is_empty();
@@ -441,8 +328,6 @@ fn joined_class(own: &str, caller: Option<&String>) -> String {
     parts.join(" ")
 }
 
-/// The selection on show: the caller's when it listens to `on_select`, the
-/// picker's own otherwise, and none without a mode.
 fn selection_of(settings: &Settings, own_selection: Option<DaySelection>) -> Option<DaySelection> {
     let has_mode = settings.mode.is_some();
     if !has_mode {
@@ -455,8 +340,6 @@ fn selection_of(settings: &Settings, own_selection: Option<DaySelection>) -> Opt
     own_selection
 }
 
-/// The first month on show: the caller's `month`, kept within the months
-/// the picker may show, or the picker's own.
 fn first_month_of(
     settings: &Settings,
     options: &DayPickerOptions,
@@ -468,8 +351,6 @@ fn first_month_of(
     initial_month(Some(asked), None, options)
 }
 
-/// The label of a day's cell: only a picker without a mode labels its
-/// cells, and never a hidden one.
 fn gridcell_label_of(state: &DayState, date: CalendarDate, is_interactive: bool) -> Option<String> {
     let is_hidden = state.flags.hidden;
     let is_labelled = !is_interactive && !is_hidden;
@@ -480,7 +361,6 @@ fn gridcell_label_of(state: &DayState, date: CalendarDate, is_interactive: bool)
     Some(label_gridcell(date, is_today))
 }
 
-/// The month `data-month` names: an outside day's own.
 fn outside_month_of(day: CalendarDay) -> Option<String> {
     let is_outside = day.is_outside();
     if !is_outside {
@@ -489,8 +369,6 @@ fn outside_month_of(day: CalendarDay) -> Option<String> {
     Some(day.date_month_id())
 }
 
-/// A week's key: its number, as react-day-picker keys its rows, with its
-/// first day, since the same week shows other days in another month.
 fn week_key(week: &CalendarWeek) -> String {
     let first = week.days.first();
     let first_key = first.map(|day| day.key());
@@ -498,7 +376,6 @@ fn week_key(week: &CalendarWeek) -> String {
     format!("{}_{first_key}", week.number)
 }
 
-/// What the picker's parts read and change, as of the last render.
 #[derive(Clone)]
 struct Picker {
     settings: Rc<Settings>,
@@ -512,8 +389,6 @@ struct Picker {
 }
 
 impl Picker {
-    /// Shows `date`'s month first, kept within the months the picker may
-    /// show, as `goToMonth` does.
     fn go_to_month(&self, date: CalendarDate) {
         let month = month_to_show(date, &self.options);
         let Some(month) = month else {
@@ -526,7 +401,6 @@ impl Picker {
         }
     }
 
-    /// Selects `date` in the picker's mode, as a click does.
     fn select(&self, date: CalendarDate) {
         let Some(mode) = self.settings.mode else {
             return;
@@ -544,8 +418,6 @@ impl Picker {
         }
     }
 
-    /// A click on `day`: it takes the focus, and its date the selection
-    /// unless it is disabled.
     fn click(&self, event: MouseEvent, day: CalendarDay, is_disabled: bool) {
         event.prevent_default();
         event.stop_propagation();
@@ -562,7 +434,6 @@ impl Picker {
         focused.set(Some(day));
     }
 
-    /// The focus left the days: the day it leaves takes the tab stop.
     fn blur(&self) {
         let mut focused = self.focused;
         let mut last_focused = self.last_focused;
@@ -571,8 +442,6 @@ impl Picker {
         focused.set(None);
     }
 
-    /// Moves the focus as a key asks, turning the months when the day it
-    /// reaches is not on show.
     fn press_key(&self, event: KeyboardEvent) {
         let key = event.key();
         let key_text = key.to_string();
@@ -601,115 +470,44 @@ impl Picker {
     }
 }
 
-/// react-day-picker's `DayPicker`: the months, their weeks and their days,
-/// with a navigation bar, in a `<div>` whose `lang` is `en-US`.
-///
-/// Without `on_select`, the picker holds its own selection, starting from
-/// `selected`; with it, it shows `selected` and hands each new selection to
-/// `on_select`, as react-day-picker does. The same goes for `month` and
-/// `on_month_change`. Today is the page's, which the page sends once it has
-/// the render, unless `today` gives it: until then the picker draws
-/// nothing, so the server's render and the page's agree.
 #[component]
 pub fn DayPicker(
-    /// How a click selects: one day, several or a range. Without a mode the
-    /// days take no clicks.
     mode: Option<DayPickerMode>,
-    /// Whether a click may leave nothing selected. Left out, the root has
-    /// no `data-required`.
     required: Option<bool>,
-    /// The selection on show, or the first one when the picker holds it.
     selected: Option<DaySelection>,
-    /// Runs with each new selection; the caller then holds it.
     on_select: Option<EventHandler<DaySelection>>,
-    /// Today, the page's when left out.
     today: Option<CalendarDate>,
-    /// The first month on show, when the caller holds it.
     month: Option<CalendarDate>,
-    /// The first month on show at first, when the picker holds it.
     default_month: Option<CalendarDate>,
-    /// Runs with the first month on show each time it changes.
     on_month_change: Option<EventHandler<CalendarDate>>,
-    /// How many months show side by side, 1 by default.
     number_of_months: Option<u32>,
-    /// The first day of the week, Sunday (0) by default.
     week_starts_on: Option<WeekdayIndex>,
-    /// Whether the days of the months around fill the first and last weeks.
-    #[props(default)]
-    show_outside_days: bool,
-    /// Whether every month shows six weeks.
-    #[props(default)]
-    fixed_weeks: bool,
-    /// Whether a column shows the weeks' numbers.
-    #[props(default)]
-    show_week_number: bool,
-    /// Whether the navigation bar is left out.
-    #[props(default)]
-    hide_navigation: bool,
-    /// Whether the weekdays' heads are left out.
-    #[props(default)]
-    hide_weekdays: bool,
-    /// Whether the months stay as they are.
-    #[props(default)]
-    disable_navigation: bool,
-    /// Whether the navigation buttons move by `number_of_months`.
-    #[props(default)]
-    paged_navigation: bool,
-    /// The first month the picker may show.
+    #[props(default)] show_outside_days: bool,
+    #[props(default)] fixed_weeks: bool,
+    #[props(default)] show_week_number: bool,
+    #[props(default)] hide_navigation: bool,
+    #[props(default)] hide_weekdays: bool,
+    #[props(default)] disable_navigation: bool,
+    #[props(default)] paged_navigation: bool,
     start_month: Option<CalendarDate>,
-    /// The last month the picker may show.
     end_month: Option<CalendarDate>,
-    /// The days that take no clicks.
-    #[props(default)]
-    disabled: Vec<Matcher>,
-    /// The days left out of the grid.
-    #[props(default)]
-    hidden: Vec<Matcher>,
-    /// The caller's modifiers, whose names become classes of their days.
-    #[props(default)]
-    modifiers: Vec<CustomModifier>,
-    /// The class of each modifier, by name, over the picker's own.
-    #[props(default)]
-    modifiers_class_names: Vec<(String, String)>,
-    /// The fewest days a range spans or a multiple selection holds.
-    #[props(default)]
-    min: u32,
-    /// The most days a range spans or a multiple selection holds, none when
-    /// 0.
-    #[props(default)]
-    max: u32,
-    /// `dir`: with `rtl`, the left and right arrows swap.
-    #[props(into)]
-    dir: Option<String>,
-    /// The root's classes, after its own.
-    #[props(into)]
-    class: Option<String>,
-    /// The class of each part, react-day-picker's `rdp-` ones by default.
-    #[props(default)]
-    class_names: DayPickerClassNames,
-    /// Draws the navigation buttons' chevrons, react-day-picker's own by
-    /// default.
+    #[props(default)] disabled: Vec<Matcher>,
+    #[props(default)] hidden: Vec<Matcher>,
+    #[props(default)] modifiers: Vec<CustomModifier>,
+    #[props(default)] modifiers_class_names: Vec<(String, String)>,
+    #[props(default)] min: u32,
+    #[props(default)] max: u32,
+    #[props(into)] dir: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(default)] class_names: DayPickerClassNames,
     chevron: Option<Chevron>,
-    /// Draws the frame of each month, react-day-picker's `<div>` by default.
     month_frame: Option<MonthFrame>,
-    /// Gives each day's cell a style, none by default.
     day_style: Option<DayStyle>,
-    /// Whether a range over a disabled day starts again from the clicked
-    /// day.
-    #[props(default)]
-    exclude_disabled: bool,
-    /// Draws the label of each month's caption, react-day-picker's
-    /// `<span>` by default.
+    #[props(default)] exclude_disabled: bool,
     caption_label: Option<CaptionLabel>,
-    /// Draws the frame of each month's grid, the `<table>` alone by
-    /// default.
     month_grid: Option<MonthGrid>,
-    /// Draws what each day's button holds, the day's number by default.
     day_button_content: Option<DayButtonContent>,
-    /// Draws what each week's number cell holds, the number in two digits
-    /// by default.
     week_number_content: Option<WeekNumberContent>,
-    /// Shows each month's caption as dropdowns instead of its label.
     caption_dropdowns: Option<CaptionDropdowns>,
 ) -> Element {
     let page_today = use_today();
@@ -763,7 +561,6 @@ pub fn DayPicker(
     }
 }
 
-/// The picker once today is known, with the state react-day-picker keeps.
 #[component]
 fn PickerRoot(settings: Settings, today: CalendarDate) -> Element {
     let options = settings.options(today);
@@ -883,13 +680,11 @@ fn nav(picker: &Picker) -> Element {
     }
 }
 
-/// The month's index from 0, as a month dropdown holds it.
 fn month_index_of(date: CalendarDate) -> i32 {
     let month_number = date.month() as i32;
     month_number - 1
 }
 
-/// The month's control in a dropdown caption: its dropdown, or its name.
 fn month_control(
     picker: &Picker,
     display_month: CalendarDate,
@@ -917,7 +712,6 @@ fn month_control(
     draw(props)
 }
 
-/// The year's control in a dropdown caption: its dropdown, or the year.
 fn year_control(
     picker: &Picker,
     display_month: CalendarDate,
@@ -945,8 +739,6 @@ fn year_control(
     draw(props)
 }
 
-/// What a month's caption holds: its label, or its dropdowns, the month's
-/// control and the year's, then the caption screen readers follow, hidden.
 fn caption_view(picker: &Picker, display_month: CalendarDate) -> Element {
     let settings = picker.settings.as_ref();
     let text = format_caption(display_month);
@@ -1172,8 +964,6 @@ fn day_view(
     }
 }
 
-/// A day's button, which focuses itself once it holds the focus, as
-/// react-day-picker's `DayButton` does.
 #[component]
 fn DayButton(
     class: String,
@@ -1190,7 +980,6 @@ fn DayButton(
     onkeydown: EventHandler<KeyboardEvent>,
 ) -> Element {
     let mut element = use_signal(|| None::<Rc<MountedData>>);
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&focused,), move |(focused,)| {
         let mounted = element();
         if !focused {

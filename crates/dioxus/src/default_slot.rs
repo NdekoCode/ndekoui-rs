@@ -1,26 +1,11 @@
-//! The `data-slot` a styled part writes unless its caller gives one, as
-//! React's `<Primitive data-slot='name' {...props} />` lets the caller's
-//! `data-slot` win.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::default_slot::with_default_slot;
-//!
-//! let attributes = with_default_slot(attributes, "collapsible-trigger");
-//! rsx! { CollapsibleTriggerPrimitive { attributes, {children} } }
-//! ```
-
 use dioxus::prelude::*;
 
-/// The attribute the slot fills.
 const SLOT_ATTRIBUTE: &str = "data-slot";
 
-/// Whether `attribute` is a `data-slot`.
 fn is_slot(attribute: &Attribute) -> bool {
     attribute.name == SLOT_ATTRIBUTE
 }
 
-/// The caller's `attributes`, with the part's own `data-slot` `name` added
-/// unless the caller gave one.
 pub fn with_default_slot(attributes: Vec<Attribute>, name: &'static str) -> Vec<Attribute> {
     let is_given = attributes.iter().any(is_slot);
     let mut attributes = attributes;
@@ -37,13 +22,11 @@ mod tests {
     use super::*;
     use dioxus::core::AttributeValue;
 
-    /// The values of the `data-slot` attributes in `attributes`.
     fn slots_of(attributes: Vec<Attribute>) -> Vec<AttributeValue> {
         let slots = attributes.into_iter().filter(is_slot);
         slots.map(|attribute| attribute.value).collect()
     }
 
-    /// A text attribute value.
     fn text(value: &str) -> AttributeValue {
         AttributeValue::Text(value.to_string())
     }

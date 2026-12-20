@@ -1,33 +1,3 @@
-//! Base UI 1.9.0's Menu for Dioxus: a root that holds the open state, a
-//! trigger, a portal, a positioner, a popup and the popup's items, drawn
-//! with Base UI's attributes.
-//!
-//! ```ignore
-//! rsx! {
-//!     MenuRoot {
-//!         MenuTrigger { "Actions" }
-//!         MenuPortal {
-//!             MenuPositioner { side_offset: 6.0,
-//!                 MenuPopup {
-//!                     MenuItem { "Rename" }
-//!                 }
-//!             }
-//!         }
-//!     }
-//! }
-//! ```
-//!
-//! A press on the trigger opens the menu. The arrow keys, Home, End
-//! and typed characters move the highlight, which the focus follows. A
-//! modal menu locks the page's scroll and lays a transparent layer over the
-//! page, the trigger left uncovered, so a press outside closes it.
-//!
-//! Scripts read the page, since Dioxus desktop and mobile run Rust outside
-//! the webview: the items carry a `data-ndekoui-menu-item` mark, by which a
-//! script reads their order and their text, and focuses them. The root and
-//! each submenu root hold the menu's behaviour, so the focus goes back to
-//! the trigger once the popup has left the page.
-
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -74,12 +44,8 @@ pub(crate) use trigger::{
     virtual_or,
 };
 
-/// The attribute that holds an item's mark.
 const ITEM_ATTRIBUTE: &str = "data-ndekoui-menu-item";
 
-/// Sends the items whose marks start with a prefix, in page order: their
-/// marks, their text, and whether they show and are disabled, as Floating
-/// UI's `isElementVisible` and Base UI's composite list read them.
 const READ_ITEMS: &str = r#"
 const prefix = await dioxus.recv();
 function isVisible(element) {
@@ -109,15 +75,10 @@ const facts = Array.from(items, (item) => {
 dioxus.send(facts);
 "#;
 
-/// The number of the next menu, which its items' marks start with.
 static NEXT_MENU: AtomicU64 = AtomicU64::new(0);
 
-/// The axis of the menu a submenu opens from: Base UI reads it from the
-/// parent menu's list navigation, which lies vertically. A submenu's arrow
-/// across it, `ArrowRight`, opens the submenu on its first item.
 const PARENT_MENU_ORIENTATION: ListOrientation = ListOrientation::Vertical;
 
-/// An item of the menu as the page shows it.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 struct PageItem {
     mark: String,
@@ -126,20 +87,14 @@ struct PageItem {
     disabled: bool,
 }
 
-/// What an event that opens or closes the menu says about itself.
 #[derive(Clone, Copy, Debug, Default)]
 struct EventFacts {
-    /// The type of the event, as Floating UI's `openEvent` keeps it.
     kind: Option<&'static str>,
-    /// Its click count: 0 for a click from a key or a screen reader, none
-    /// for an event that is no click.
     click_count: Option<i32>,
-    /// What closed the menu, when the event closes it.
     closed_with: Option<InteractionType>,
 }
 
 impl EventFacts {
-    /// A key press.
     fn key() -> Self {
         Self {
             kind: Some("keydown"),
@@ -148,7 +103,6 @@ impl EventFacts {
         }
     }
 
-    /// The focus moving away.
     fn focus_out() -> Self {
         Self {
             kind: Some("focusout"),
@@ -157,8 +111,6 @@ impl EventFacts {
         }
     }
 
-    /// A click, from the pointer `pointer_type`, or from a key when it is
-    /// empty.
     fn click(kind: &'static str, pointer_type: &str) -> Self {
         let is_virtual = pointer_type.is_empty();
         let click_count = click_count_of(is_virtual);
@@ -174,7 +126,6 @@ impl EventFacts {
     }
 }
 
-/// The `detail` of a click: 0 for one from a key or a screen reader.
 fn click_count_of(is_virtual: bool) -> i32 {
     if is_virtual {
         return 0;
@@ -182,18 +133,15 @@ fn click_count_of(is_virtual: bool) -> i32 {
     1
 }
 
-/// A change of the open state, with what caused it.
 #[derive(Clone, Copy, Debug)]
 struct OpenRequest {
     open: bool,
     reason: Option<OpenChangeReason>,
     facts: EventFacts,
-    /// Whether the change comes from the menu's trigger.
     from_trigger: bool,
 }
 
 impl OpenRequest {
-    /// A close for `reason`, from an event with `facts`.
     fn close(reason: OpenChangeReason, facts: EventFacts) -> Self {
         Self {
             open: false,
@@ -204,61 +152,35 @@ impl OpenRequest {
     }
 }
 
-/// One menu's state, which its parts read and change.
 #[derive(Clone, Copy)]
 struct Menu {
-    /// The number the marks of the menu's items start with.
     number: u64,
-    /// Whether the menu is open.
     open: Signal<bool>,
-    /// Whether the caller controls the open state.
     controlled: CopyValue<bool>,
     on_open_change: CopyValue<Option<EventHandler<bool>>>,
-    /// Why the menu last opened or closed, and how the change plays.
     state: Signal<MenuOpenState>,
     level: MenuLevel,
     modal: bool,
     disabled: Signal<bool>,
     transition: TransitionPresence,
-    /// Whether the popup is in the page, as the root last rendered it.
     mounted: CopyValue<bool>,
-    /// What opened the menu, Base UI's `openMethod`.
     open_method: Signal<Option<InteractionType>>,
-    /// What closed the menu: the focus goes back to the trigger with its
-    /// ring after a close from the keyboard.
     closed_with: Signal<Option<InteractionType>>,
-    /// The type of the event that opened the menu, Floating UI's
-    /// `openEvent`, which a press on the trigger reads.
     open_event: CopyValue<Option<&'static str>>,
-    /// The id of the trigger, once it is in the page.
     trigger_id: Signal<Option<String>>,
-    /// The item number of a submenu's trigger, among its parent's items.
     trigger_item: CopyValue<Option<u64>>,
-    /// The element the positioner anchors to: the trigger.
     anchor: Anchor,
     positioner_id: CopyValue<String>,
     positioner_in_page: Signal<bool>,
     popup_id: CopyValue<String>,
     popup_in_page: Signal<bool>,
-    /// The items, in page order.
     items: Signal<Vec<PageItem>>,
-    /// The labels items were given for typing, by their marks, as Base
-    /// UI's `label` prop of an item.
     labels: CopyValue<HashMap<String, String>>,
-    /// Counts the items that joined or left, for the effect that reads
-    /// them.
     item_changes: Signal<u64>,
-    /// The highlighted item, by its place among the items.
     active: Signal<Option<usize>>,
-    /// Whether the user is typing, so Space types rather than presses.
     typing: CopyValue<bool>,
-    /// Whether the pointer moved over the trigger or the popup since the
-    /// menu opened.
     allow_mouse_enter: Signal<bool>,
-    /// Whether the pointer leaving the popup may close it, until the
-    /// pointer moves inside a submenu.
     hover_enabled: Signal<bool>,
-    /// A submenu's hover, which its positioner reports to.
     hover: CopyValue<Option<Hover>>,
     tree: MenuTree,
     node: TreeNode,
@@ -277,9 +199,6 @@ impl Menu {
         *open
     }
 
-    /// Opens or closes the menu, as Base UI's `MenuRoot` sets its state:
-    /// a close of a closed menu and the same change again from its trigger
-    /// change nothing.
     fn set_open(self, request: OpenRequest) {
         let Ok(current_open) = self.open.try_peek().map(|open| *open) else {
             return;
@@ -322,26 +241,21 @@ impl Menu {
         open.set(request.open);
     }
 
-    /// Whether the menu's popup is in the page, as the root last rendered
-    /// it, read without following it.
     fn is_mounted_now(self) -> bool {
         let mounted = self.mounted.try_peek().map(|mounted| *mounted);
         mounted.unwrap_or_default()
     }
 
-    /// The place of an item among the items.
     fn index_of(self, mark: &str) -> Option<usize> {
         let items = self.items.read();
         items.iter().position(|item| item.mark == mark)
     }
 
-    /// The place of an item among the items, read without following them.
     fn index_of_now(self, mark: &str) -> Option<usize> {
         let items = self.items.peek();
         items.iter().position(|item| item.mark == mark)
     }
 
-    /// Highlights the item at `index`, unless it is highlighted already.
     fn highlight(self, index: Option<usize>) {
         let current = self.active.try_peek().map(|active| *active);
         let Ok(current) = current else {
@@ -354,13 +268,11 @@ impl Menu {
         active.set(index);
     }
 
-    /// The mark of the item numbered `item`.
     fn item_mark(self, item: u64) -> String {
         let menu = self.number;
         format!("{menu}-{item}")
     }
 
-    /// Gives the item `mark` the label typing matches, or takes it back.
     fn set_label(self, mark: &str, label: Option<String>) {
         let mut labels = self.labels;
         let Ok(mut held) = labels.try_write() else {
@@ -373,7 +285,6 @@ impl Menu {
         held.insert(mark.to_string(), label);
     }
 
-    /// An item joined or left.
     fn items_changed(self) {
         let mut changes = self.item_changes;
         let Ok(count) = changes.try_peek().map(|count| *count) else {
@@ -382,7 +293,6 @@ impl Menu {
         let _ = changes.try_write().map(|mut held| *held = count + 1);
     }
 
-    /// Reads the items from the page.
     fn read_items(self) {
         let prefix = format!("{}-", self.number);
         let mut items = self.items;
@@ -404,7 +314,6 @@ impl Menu {
         });
     }
 
-    /// The positioner's id once it is in the page, for the scripts.
     fn shown_positioner_id(self) -> Option<String> {
         let in_page = (self.positioner_in_page)();
         if !in_page {
@@ -414,7 +323,6 @@ impl Menu {
         Some(id)
     }
 
-    /// The popup's id once it is in the page, for the scripts.
     fn shown_popup_id(self) -> Option<String> {
         let in_page = (self.popup_in_page)();
         if !in_page {
@@ -425,20 +333,12 @@ impl Menu {
     }
 }
 
-/// The menus a root and its submenus form, which close together, as Base
-/// UI's floating tree.
 #[derive(Clone, Copy)]
 struct MenuTree {
     menus: CopyValue<Vec<Menu>>,
-    /// The number the next menu of the tree takes.
     next_node: CopyValue<u32>,
-    /// Whether a mouse button released over an item presses it: a press
-    /// held on the root's trigger, then dragged to the item.
     allow_mouse_up: CopyValue<bool>,
-    /// The id the popups of the tree carry in `data-rootownerid`.
     root_id: CopyValue<String>,
-    /// Whether the key a popup's handler takes bubbled from a submenu's
-    /// popup, as a React portal's events bubble.
     nested_key: CopyValue<bool>,
 }
 
@@ -453,7 +353,6 @@ impl MenuTree {
         }
     }
 
-    /// Numbers a new menu of the tree, opened from the menu `parent`.
     fn place(self, parent: Option<u32>) -> TreeNode {
         let mut next_node = self.next_node;
         let id = next_node.cloned();
@@ -482,8 +381,6 @@ impl MenuTree {
         menus.clone()
     }
 
-    /// Closes every menu of the tree, as an item press or a release away
-    /// from the trigger closes them.
     fn close(self, reason: OpenChangeReason, facts: EventFacts) {
         for menu in self.all() {
             let request = OpenRequest::close(reason, facts);
@@ -491,10 +388,6 @@ impl MenuTree {
         }
     }
 
-    /// Tells every menu of the tree that `notice.node` opened or closed, as
-    /// Base UI's `menuopenchange` event: a submenu that opens closes its
-    /// open siblings and keeps its parent open under the pointer, a menu
-    /// that closes closes its submenus.
     fn notify(self, notice: OpenNotice) {
         for menu in self.all() {
             let reaction = react_to_notice(menu.node, notice);
@@ -510,9 +403,6 @@ impl MenuTree {
         }
     }
 
-    /// The pointer moved over the item numbered `item` of the menu numbered
-    /// `menu_id`: the open submenus of that menu opened from another item
-    /// close, as Base UI's `itemhover` event.
     fn item_hover(self, menu_id: u32, item: u64) {
         for menu in self.all() {
             let is_open = menu.is_open_now();
@@ -532,7 +422,6 @@ impl MenuTree {
         }
     }
 
-    /// Whether a submenu opened from the menu numbered `node_id` is open.
     fn has_open_child(self, node_id: u32) -> bool {
         let menus = self.all();
         menus.iter().any(|menu| {
@@ -541,8 +430,6 @@ impl MenuTree {
         })
     }
 
-    /// Whether a submenu opened from the menu numbered `node_id` is open,
-    /// read without following the menus.
     fn has_open_child_now(self, node_id: u32) -> bool {
         let menus = self.all();
         menus.iter().any(|menu| {
@@ -551,9 +438,6 @@ impl MenuTree {
         })
     }
 
-    /// The ids of the positioners of the submenus opened, directly or not,
-    /// from the menu numbered `node_id`: a press there is no press outside
-    /// that menu.
     fn positioners_below(self, node_id: u32) -> Vec<String> {
         let menus = self.all();
         let mut ids = Vec::new();
@@ -570,8 +454,6 @@ impl MenuTree {
         ids
     }
 
-    /// Takes the note that the key a popup's handler sees bubbled from a
-    /// submenu's popup.
     fn take_nested_key(self) -> bool {
         let mut nested_key = self.nested_key;
         let nested = nested_key.cloned();
@@ -579,15 +461,12 @@ impl MenuTree {
         nested
     }
 
-    /// Notes that the key goes on to the popup of the parent menu.
     fn pass_key_up(self) {
         let mut nested_key = self.nested_key;
         nested_key.set(true);
     }
 }
 
-/// Whether the menu `node` was opened, directly or not, from the menu
-/// numbered `ancestor`.
 fn is_descendant(menus: &[Menu], node: TreeNode, ancestor: u32) -> bool {
     let mut parent = node.parent;
     while let Some(id) = parent {
@@ -600,8 +479,6 @@ fn is_descendant(menus: &[Menu], node: TreeNode, ancestor: u32) -> bool {
     false
 }
 
-/// What the parts of one menu share: its state, the navigation and
-/// typeahead that follow its items, and its trigger's focus guards.
 #[derive(Clone, Copy)]
 struct MenuContext {
     menu: Menu,
@@ -610,13 +487,11 @@ struct MenuContext {
     guards: TriggerFocusGuards,
 }
 
-/// The menu of the part, which must be drawn inside a root.
 fn use_menu() -> MenuContext {
     let context = try_use_context::<MenuContext>();
     context.expect("a menu part is drawn inside MenuRoot")
 }
 
-/// What a root reads at each render.
 struct MenuSettings {
     open: Option<bool>,
     default_open: bool,
@@ -628,31 +503,15 @@ struct MenuSettings {
     level: MenuLevel,
 }
 
-/// Groups the parts of a menu, as Base UI's `Menu.Root`. It draws no
-/// element.
 #[component]
 pub fn MenuRoot(
-    /// Whether the menu is open, for a menu the caller controls.
     open: Option<bool>,
-    /// Whether the menu starts open, for a menu it controls itself.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the menu opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// Whether the open menu locks the page's scroll and catches the
-    /// presses outside it.
-    #[props(default = true)]
-    modal: bool,
-    /// Whether the menu ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether the arrow keys wrap from the last item to the first and
-    /// back.
-    #[props(default = true)]
-    loop_focus: bool,
-    /// Whether the pointer highlights the item under it.
-    #[props(default = true)]
-    highlight_item_on_hover: bool,
+    #[props(default = true)] modal: bool,
+    #[props(default)] disabled: bool,
+    #[props(default = true)] loop_focus: bool,
+    #[props(default = true)] highlight_item_on_hover: bool,
     children: Element,
 ) -> Element {
     let settings = MenuSettings {
@@ -674,7 +533,6 @@ pub fn MenuRoot(
     }
 }
 
-/// Starts one menu of `tree`, opened from the menu `parent`.
 fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> MenuContext {
     let controlled_open = settings.open;
     let initial_open = controlled_open.unwrap_or(settings.default_open);
@@ -745,10 +603,7 @@ fn start_menu(settings: MenuSettings, tree: MenuTree, parent: Option<u32>) -> Me
     }
 }
 
-/// Follows the props the caller may change: the open state it controls,
-/// and whether the menu ignores the user.
 fn follow_props(menu: Menu, controlled_open: Option<bool>, disabled: bool) {
-    // Effects run once the page has the render, and never on the server.
     let follow_open = use_reactive((&controlled_open,), move |(given,)| {
         let Some(given) = given else {
             return;
@@ -772,8 +627,6 @@ fn follow_props(menu: Menu, controlled_open: Option<bool>, disabled: bool) {
     use_effect(follow_disabled);
 }
 
-/// The list navigation of a menu's items, as Base UI's `MenuRoot` sets
-/// up `useListNavigation`.
 fn navigation_options(menu: Menu, settings: &MenuSettings) -> ListNavigationOptions {
     let list = ListOptions {
         loops: settings.loop_focus,
@@ -815,7 +668,6 @@ fn navigation_options(menu: Menu, settings: &MenuSettings) -> ListNavigationOpti
     }
 }
 
-/// The items as the list navigation reads them.
 fn list_items(menu: Menu) -> Vec<ListItem> {
     let items = menu.items.read();
     let mut list = Vec::with_capacity(items.len());
@@ -837,8 +689,6 @@ fn list_close_reason(close: ListClose) -> OpenChangeReason {
     }
 }
 
-/// The typeahead of a menu's items, as Base UI's `MenuRoot` sets up
-/// `useTypeahead`.
 fn typeahead_options(menu: Menu) -> TypeaheadOptions {
     let on_match = use_callback(move |index: usize| {
         let is_open = menu.is_open_now();
@@ -864,7 +714,6 @@ fn typeahead_options(menu: Menu) -> TypeaheadOptions {
     }
 }
 
-/// The items as the typeahead reads them: an item typing reaches shows.
 fn typeahead_entries(menu: Menu) -> Vec<TypeaheadEntry> {
     let items = menu.items.read();
     let labels = menu.labels.read();
@@ -881,8 +730,6 @@ fn typeahead_entries(menu: Menu) -> Vec<TypeaheadEntry> {
     entries
 }
 
-/// The dismissal, the focus, the scroll lock and the state a menu keeps
-/// as it opens and closes. Returns the focus guards its trigger draws.
 fn follow_menu(menu: Menu) -> TriggerFocusGuards {
     let tree = menu.tree;
     let node_id = menu.node.id;
@@ -953,16 +800,11 @@ fn follow_menu(menu: Menu) -> TriggerFocusGuards {
         previous_focusable_id: trigger_id,
         ..FocusTrapOptions::new()
     };
-    // A root menu lets the Tab key out through its trigger's guards, as
-    // Base UI's `MenuPopup` hands them to `FloatingFocusManager`.
     if is_root {
         trap.next_focusable_id = Some(guards.after_id());
         trap.inside_ids = vec![guards.before_id()];
     }
     use_focus_trap(trap);
-    // The tree hears each change, as Base UI's positioner emits
-    // `menuopenchange`. Effects run once the page has the render, and
-    // never on the server.
     let notify = use_reactive((&is_open,), move |(is_open,)| {
         let state = *menu.state.peek();
         let notice = OpenNotice {
@@ -973,8 +815,6 @@ fn follow_menu(menu: Menu) -> TriggerFocusGuards {
         tree.notify(notice);
     });
     use_effect(notify);
-    // A closed menu forgets what opened it, and lets the pointer close it
-    // again.
     let forget = use_reactive((&is_open,), move |(is_open,)| {
         if is_open {
             return;
@@ -988,7 +828,6 @@ fn follow_menu(menu: Menu) -> TriggerFocusGuards {
         }
     });
     use_effect(forget);
-    // A menu out of the page waits for the pointer to move again.
     let is_mounted = menu.transition.is_mounted();
     let rest = use_reactive((&is_mounted,), move |(is_mounted,)| {
         if is_mounted {
@@ -998,7 +837,6 @@ fn follow_menu(menu: Menu) -> TriggerFocusGuards {
         allow_mouse_enter.set(false);
     });
     use_effect(rest);
-    // The items are read from the page each time one joins or leaves.
     use_effect(move || {
         let _changes = (menu.item_changes)();
         menu.read_items();
@@ -1006,8 +844,6 @@ fn follow_menu(menu: Menu) -> TriggerFocusGuards {
     guards
 }
 
-/// Where the focus goes as a menu opens: a root menu's first item or
-/// popup, while a submenu leaves it where it is.
 fn initial_focus_of(is_root: bool) -> FocusOnOpen {
     if is_root {
         return FocusOnOpen::FirstTabbable;
@@ -1015,7 +851,6 @@ fn initial_focus_of(is_root: bool) -> FocusOnOpen {
     FocusOnOpen::Unchanged
 }
 
-/// The interaction of a press: its pointer, or a key when it has none.
 pub(crate) fn interaction_of(pointer_type: &str) -> Option<InteractionType> {
     let is_from_key = pointer_type.is_empty();
     if is_from_key {

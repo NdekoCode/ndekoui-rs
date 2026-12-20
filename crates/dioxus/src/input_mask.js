@@ -1,24 +1,14 @@
-// Lays a mask on an input, as use-mask-input's useMaskInput lays
-// Inputmask on it. The script hears the input's keys, pastes, focus,
-// clicks and pointer, hands each to the mask's rules one at a time with the
-// text and selection the input shows then, and writes back the text and
-// caret the rules give. Since the rules answer later, it cancels at once the
-// keys and pastes they take over. The script runs in the page, since Dioxus
-// desktop and mobile run Rust outside the webview.
 const mark = "__MARK__";
 const input = document.querySelector(`[data-ndekoui-mask="${mark}"]`);
 if (!input) {
   return;
 }
-// The keys the rules always take over, whatever the modifiers.
 const TAKEN_KEYS = ["Backspace", "Delete", "End", "PageDown", "PageUp"];
 const queue = [];
 let isWaiting = false;
 let isHovered = false;
 let isNotifying = false;
 
-// A key that types a character, as Inputmask reads it: one UTF-16 unit,
-// without Control or Meta, unless Control and Alt make AltGr.
 function typesCharacter(event) {
   const isSingleUnit = event.key.length === 1;
   if (!isSingleUnit) {
@@ -29,7 +19,6 @@ function typesCharacter(event) {
   return !isCommand || isAltGraph;
 }
 
-// Whether the rules take the key over, so the browser must not act on it.
 function takesOver(event) {
   const key = event.key;
   const isTaken = TAKEN_KEYS.includes(key);
@@ -55,7 +44,6 @@ function job(kind) {
   };
 }
 
-// Hands the next job to the rules once the previous answer is shown.
 function pump() {
   if (isWaiting) {
     return;
@@ -76,7 +64,6 @@ function push(next) {
   pump();
 }
 
-// Tells the page the text changed, as Inputmask's trigger("input").
 function notify() {
   const init = {
     bubbles: true,
@@ -137,8 +124,6 @@ function paste(event) {
   push(pasted);
 }
 
-// Text the keys did not bring: a phone keyboard, autofill, a cut or a
-// drop. The mask's own input event passes.
 function inputChanged() {
   if (isNotifying) {
     return;
@@ -146,8 +131,6 @@ function inputChanged() {
   push(job("input"));
 }
 
-// Inputmask runs its focus and click handlers on the next turn, once the
-// browser placed its own caret. A click counts only in the focused input.
 function focusLater() {
   setTimeout(() => push(job("focus")), 0);
 }

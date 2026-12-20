@@ -1,8 +1,3 @@
-// Follows a piece that plays its own demonstration, as ndekoui's
-// useAutoplay reads it: whether enough of it is on screen, as motion's
-// useInView with `amount` reads it, and a person's press, key or keyboard
-// focus inside it, which takes the demonstration over. The script runs in
-// the page, since Dioxus desktop and mobile run Rust outside the webview.
 const mark = "__MARK__";
 const amount = __AMOUNT__;
 const element = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);

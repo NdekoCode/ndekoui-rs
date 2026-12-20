@@ -1,8 +1,3 @@
-//! The parts around a combobox's input: the input, its group, the trigger,
-//! the icon and the clear button, as Base UI's `Combobox.Input`,
-//! `Combobox.InputGroup`, `Combobox.Trigger`, `Combobox.Icon` and
-//! `Combobox.Clear`.
-
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 use ndekoui_core::combobox::chip_from_input;
@@ -35,12 +30,9 @@ const END: &str = "End";
 const ARROW_DOWN: &str = "ArrowDown";
 const ARROW_UP: &str = "ArrowUp";
 
-/// The `inputType` Firefox gives autofill.
 #[cfg(target_arch = "wasm32")]
 const INSERT_REPLACEMENT_TEXT: &str = "insertReplacementText";
 
-/// Puts the caret of an input at its start or its end, which Home and End
-/// do not do in a text input on every platform.
 const MOVE_CARET: &str = r#"
 const [id, atStart] = await dioxus.recv();
 const input = document.getElementById(id);
@@ -50,14 +42,12 @@ if (input) {
 }
 "#;
 
-/// Sends where the caret of an input stands.
 const READ_CARET: &str = r#"
 const id = await dioxus.recv();
 const input = document.getElementById(id);
 dioxus.send(input ? input.selectionStart ?? 0 : 0);
 "#;
 
-/// Gives the focus to a chip, by its place among the combobox's chips.
 const FOCUS_CHIP: &str = r#"
 const [prefix, index] = await dioxus.recv();
 const chips = document.querySelectorAll(`[data-ndekoui-combobox-chip^="${prefix}"]`);
@@ -67,7 +57,6 @@ if (chip) {
 }
 "#;
 
-/// The field's state that a part outside the popup draws.
 fn field_state_of(combobox: Combobox, inside_popup: bool) -> Option<FieldState> {
     if inside_popup {
         return None;
@@ -78,7 +67,6 @@ fn field_state_of(combobox: Combobox, inside_popup: bool) -> Option<FieldState> 
     Some(state)
 }
 
-/// The state the parts around the input draw as attributes.
 #[derive(Clone, Copy)]
 struct PartState {
     combobox: Combobox,
@@ -156,17 +144,11 @@ impl PartState {
     }
 }
 
-/// The input, as Base UI's `Combobox.Input`: typing filters the list and
-/// opens it, the arrow keys move its highlight, and Enter picks the
-/// highlighted item.
 #[component]
 pub fn ComboboxInput(
     #[props(into)] id: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
-    /// Runs first on `keydown`. Returning `true` keeps the input's own
-    /// handling of the key from running, as Base UI's
-    /// `preventBaseUIHandler`.
     onkeydown: Option<Callback<KeyboardEvent, bool>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
@@ -336,7 +318,6 @@ pub fn ComboboxInput(
     }
 }
 
-/// The input outside a group anchors the popup.
 fn anchor_mark_of(combobox: Combobox, inside_popup: bool) -> Option<String> {
     let has_group = (combobox.group_id)().is_some();
     let anchors = !inside_popup && !has_group;
@@ -353,10 +334,6 @@ fn field_of(combobox: Combobox, inside_popup: bool) -> Option<crate::field::Fiel
     combobox.field
 }
 
-/// The text of the input changed: it filters the list and opens it.
-/// Whether the text came from typing rather than from autofill, as Base
-/// UI's `ComboboxInput` reads `inputType`: autofill sends none (Chrome) or
-/// `insertReplacementText` (Firefox), and the list then stays closed.
 #[cfg(target_arch = "wasm32")]
 fn is_typed_input(event: &FormEvent) -> bool {
     let Some(native) = event.downcast::<web_sys::Event>() else {
@@ -372,7 +349,6 @@ fn is_typed_input(event: &FormEvent) -> bool {
     !is_autofill
 }
 
-/// Off the page every input counts as typed.
 #[cfg(not(target_arch = "wasm32"))]
 fn is_typed_input(_event: &FormEvent) -> bool {
     true
@@ -400,7 +376,6 @@ fn input_change(combobox: Combobox, text: String, is_disabled: bool, opens_on_in
     }
 }
 
-/// The input's own keys, before the list's: whether the key is taken.
 fn input_key_down(context: ComboboxContext, event: &KeyboardEvent, is_disabled: bool) -> bool {
     let combobox = context.combobox;
     if has_any_modifier(event) {
@@ -432,7 +407,6 @@ fn input_key_down(context: ComboboxContext, event: &KeyboardEvent, is_disabled: 
         event.stop_propagation();
         let script = document::eval(MOVE_CARET);
         let _ = script.send((input_id, is_home));
-        // An input in the popup lets the list take the key as well.
         let inside_popup = *combobox.input_inside_popup.peek();
         return !inside_popup;
     }
@@ -483,9 +457,6 @@ fn input_key_down(context: ComboboxContext, event: &KeyboardEvent, is_disabled: 
     true
 }
 
-/// The key that steps back from the caret at the input's start reaches
-/// the last chip. The caret is read from the page, so the chip takes the
-/// focus once it is known; the key moves no caret there.
 fn focus_chip_from_input(combobox: Combobox, key: String, input_id: String) {
     let value_count = combobox.values.peek().len();
     let chip_count = combobox.chips.peek().len();
@@ -517,21 +488,16 @@ fn has_any_modifier(event: &KeyboardEvent) -> bool {
     ctrl || shift || alt || meta
 }
 
-/// The mark the chips of a combobox start with.
 pub(super) fn chip_prefix(combobox: Combobox) -> String {
     format!("{}-", combobox.number)
 }
 
-/// Gives the focus to the chip at `index`.
 pub(super) fn focus_chip(combobox: Combobox, index: usize) {
     let prefix = chip_prefix(combobox);
     let script = document::eval(FOCUS_CHIP);
     let _ = script.send((prefix, index));
 }
 
-/// A press on the area around the input gives the input the focus and
-/// opens the list. The input, the buttons and the chips inside the area
-/// stop their own presses from reaching it.
 pub(super) fn press_input_area(combobox: Combobox, event: &MouseEvent) {
     event.prevent_default();
     let is_disabled = *combobox.disabled.peek();
@@ -547,9 +513,6 @@ pub(super) fn press_input_area(combobox: Combobox, event: &MouseEvent) {
     );
 }
 
-/// The group around the input and its buttons, as Base UI's
-/// `Combobox.InputGroup`: the popup is placed against it, and a press on
-/// it reaches the input.
 #[component]
 pub fn ComboboxInputGroup(
     #[props(into)] class: Option<String>,
@@ -601,9 +564,6 @@ pub fn ComboboxInputGroup(
     }
 }
 
-/// The button that opens the list, as Base UI's `Combobox.Trigger`: next
-/// to the input, or drawn like a select's trigger when the input is
-/// inside the popup.
 #[component]
 pub fn ComboboxTrigger(
     #[props(into)] class: Option<String>,
@@ -648,9 +608,6 @@ pub fn ComboboxTrigger(
         let _ = held.try_write().map(|mut id| *id = None);
     });
     let anchor_mark = inside_popup.then(|| anchor.mark()).flatten();
-    // Whether a pointer press precedes the next `click`, as Floating UI's
-    // `useClick` with its `mousedown` event: the press opens on
-    // `mousedown`, so only a click without one, from Enter or Space, opens.
     let press_pointer = use_hook(|| CopyValue::new(false));
     let pointer_down = move |event: PointerEvent| {
         let mut held = pointer_type;
@@ -792,7 +749,6 @@ fn popup_role_of(inside_popup: bool) -> &'static str {
     LISTBOX
 }
 
-/// The trigger's icon, as Base UI's `Combobox.Icon`.
 #[component]
 pub fn ComboboxIcon(
     #[props(into)] class: Option<String>,
@@ -804,8 +760,6 @@ pub fn ComboboxIcon(
     }
 }
 
-/// The button that empties the input and the values, as Base UI's
-/// `Combobox.Clear`: in the page while a value is chosen.
 #[component]
 pub fn ComboboxClear(
     #[props(into)] class: Option<String>,

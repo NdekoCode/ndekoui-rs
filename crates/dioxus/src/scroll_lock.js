@@ -1,10 +1,3 @@
-// Base UI 1.9.0's ScrollLocker, run on the page for Rust, which counts the
-// popups that hold the lock with ndekoui-core. The script locks the page as
-// it starts and frees it when it receives anything. With scrollbars that
-// float over the page, it hides the overflow of the element that scrolls
-// the page. With scrollbars that take room, it keeps their gutter, so the
-// page does not shift. A page whose scroll another script already locked
-// is left alone until that lock goes.
 const html = document.documentElement;
 const body = document.body;
 const lockedAttribute = "data-base-ui-scroll-locked";
@@ -56,8 +49,6 @@ function isOverflowElement(element) {
   return overflows && showsOverflow;
 }
 
-// The element that scrolls the page: <html> when it sets an overflow,
-// <body> otherwise.
 function viewportScroller() {
   const htmlOverflows = isOverflowElement(html);
   if (htmlOverflows) {
@@ -92,8 +83,6 @@ function hasConstantScroll(property) {
   return htmlScrolls || bodyScrolls;
 }
 
-// The `scrollbar-gutter` the lock gives <html>, as ndekoui-core's
-// `locked_gutter` writes it.
 function lockedGutter(pageGutter) {
   const keepsBothEdges = pageGutter.includes("both-edges");
   if (keepsBothEdges) {
@@ -102,8 +91,6 @@ function lockedGutter(pageGutter) {
   return "stable";
 }
 
-// The length the lock gives the body along one axis, as ndekoui-core's
-// `locked_length` writes it.
 function lockedLength(full, margins, scrollbar) {
   const taken = margins + scrollbar;
   if (taken === 0) {
@@ -112,8 +99,6 @@ function lockedLength(full, margins, scrollbar) {
   return `calc(${full} - ${taken}px)`;
 }
 
-// Whether `scrollbar-gutter: stable` keeps the page's width when its
-// overflow goes from `scroll` to `hidden`.
 function supportsStableGutter(scroller) {
   const supported = CSS.supports("scrollbar-gutter", "stable");
   if (!supported) {
@@ -131,9 +116,6 @@ function supportsStableGutter(scroller) {
   return before === after;
 }
 
-// Keeps the scrollbar's gutter and sizes the body to the viewport, as Base
-// UI's preventScrollInsetScrollbars does. It answers what puts the page
-// back.
 function lockInsetScroll() {
   const pageGutter = computed(html, "scrollbar-gutter");
   const gutter = lockedGutter(pageGutter);
@@ -152,7 +134,6 @@ function lockInsetScroll() {
   const marginX = pixels(body, "margin-left") + pixels(body, "margin-right");
   const scroller = viewportScroller();
   const gutterOnly = supportsStableGutter(scroller);
-  // Writes only from here: the reads above stay free of layout changes.
   if (gutterOnly) {
     html.style.setProperty("scrollbar-gutter", gutter);
     scroller.style.setProperty("overflow-y", "hidden");
@@ -234,7 +215,6 @@ function lockInset() {
   };
 }
 
-// Waits until another lock lets the page go, then locks it.
 function waitForOtherLock() {
   const observer = new MutationObserver(() => {
     const stillLocked = isPageLocked();
@@ -249,8 +229,6 @@ function waitForOtherLock() {
   return () => observer.disconnect();
 }
 
-// Locks the page, as Base UI's ScrollLocker.lock chooses how, and answers
-// what puts it back.
 function takeLock() {
   const htmlOverflow = computed(html, "overflow-y");
   const siteLocksHtml = isLockedOverflow(htmlOverflow);

@@ -1,41 +1,3 @@
-//! Base UI 1.9.0's Navigation Menu for Dioxus: a root that holds the open
-//! item, a list of items, triggers that open their content on hover, on a
-//! press or with the arrow into it, links, and one shared popup that moves
-//! under the active trigger, takes its content into its viewport and
-//! morphs its size from one content to the next.
-//!
-//! ```ignore
-//! rsx! {
-//!     NavigationMenuRoot { "aria-label": "Product",
-//!         NavigationMenuList {
-//!             NavigationMenuItem {
-//!                 NavigationMenuTrigger { "Product" NavigationMenuIcon {} }
-//!                 NavigationMenuContent {
-//!                     NavigationMenuLink { href: "#boards", "Boards" }
-//!                 }
-//!             }
-//!         }
-//!         NavigationMenuPortal {
-//!             NavigationMenuPositioner { side_offset: 8.0,
-//!                 NavigationMenuPopup { NavigationMenuViewport {} }
-//!             }
-//!         }
-//!     }
-//! }
-//! ```
-//!
-//! A script does the page work, since Dioxus desktop and mobile run Rust
-//! outside the webview: it moves each content into the viewport as it
-//! enters the page, writes the popup's size in `--popup-width` and
-//! `--popup-height` and the positioner's in `--positioner-width` and
-//! `--positioner-height` so a CSS transition morphs the popup, and runs the
-//! focus guards around the active trigger and the viewport. The contents
-//! enter and leave with `data-starting-style` and `data-ending-style`, and
-//! say in `data-activation-direction` which way the menu moved.
-//!
-//! Not ported: nested menus, `keepMounted`, and a content that changes
-//! while it is shown keeps the popup's size until the next move.
-
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
@@ -75,7 +37,6 @@ use crate::position::{
 };
 use crate::time::wait_ms;
 
-/// The script that does the page work of one menu.
 const SCRIPT: &str = include_str!("navigation_menu.js");
 const ROOT_SLOT: &str = "__ROOT__";
 const POPUP_SLOT: &str = "__POPUP__";
@@ -96,13 +57,9 @@ const ABSOLUTE: &str = "absolute";
 const ZERO: &str = "0px";
 const DEFAULT_COLLISION_PADDING: f64 = 5.0;
 const DEFAULT_ARROW_PADDING: f64 = 5.0;
-/// Milliseconds the positioner keeps its transitions off after the window
-/// resizes, as Base UI's positioner.
 const RESIZE_INSTANT_MS: u64 = 100;
 
-/// The number of the next trigger, unique in the page.
 static NEXT_TRIGGER: AtomicU32 = AtomicU32::new(1);
-/// The number of the next menu, for its script's marks.
 static NEXT_MENU: AtomicU64 = AtomicU64::new(1);
 
 fn next_trigger_id() -> TriggerId {
@@ -113,7 +70,6 @@ fn next_menu_number() -> u64 {
     NEXT_MENU.fetch_add(1, Ordering::Relaxed)
 }
 
-/// A trigger in the page, with the item it opens.
 #[derive(Clone)]
 struct TriggerRecord {
     id: TriggerId,
@@ -123,10 +79,8 @@ struct TriggerRecord {
     element: Option<Rc<MountedData>>,
 }
 
-/// Hears the open item change, with the reason.
 pub type ValueChange = Callback<(Option<String>, OpenChangeReason)>;
 
-/// What a trigger's event is, for the move it makes.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum OpenEvent {
     MouseEnter,
@@ -134,32 +88,23 @@ enum OpenEvent {
     KeyDown,
 }
 
-/// What the script tells Rust.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum ScriptEvent {
-    /// The focus left the menu.
     Close,
-    /// The window resized.
     Resize,
 }
 
-/// What Rust tells the script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum PageMessage {
-    /// The popup leaves the page: the focus goes back to `trigger` when
-    /// `returns`.
     Unmount {
         returns: bool,
         trigger: Option<String>,
     },
-    /// The menu leaves the page.
     Stop,
 }
 
-/// The state every part of one navigation menu reads, as Base UI's
-/// `NavigationMenuRootContext`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct NavigationMenuStore {
     mark: u64,
@@ -168,17 +113,12 @@ pub struct NavigationMenuStore {
     value_prop: CopyValue<Option<Signal<Option<String>>>>,
     on_value_change: CopyValue<Option<ValueChange>>,
     open: Signal<bool>,
-    /// The trigger the popup sits under, kept while it leaves.
     anchor_trigger: Signal<Option<TriggerId>>,
     activation_direction: Signal<Option<ActivationDirection>>,
     triggers: Signal<Vec<TriggerRecord>>,
-    /// The trigger that was active last, for the direction of the next
-    /// move and for the focus once the popup leaves.
     previous_trigger: CopyValue<Option<TriggerId>>,
     close_reason: CopyValue<Option<OpenChangeReason>>,
-    /// What opened the active trigger's content, Base UI's `openEvent`.
     opened_with: CopyValue<Option<OpenedWith>>,
-    /// A press keeps the content a hover opened, Base UI's `stickIfOpen`.
     sticks: CopyValue<bool>,
     stick_run: CopyValue<u64>,
     pointer_type: CopyValue<String>,
@@ -195,12 +135,10 @@ pub struct NavigationMenuStore {
 }
 
 impl NavigationMenuStore {
-    /// The value of the open item, tracked.
     pub fn value(&self) -> Option<String> {
         self.value.read().clone()
     }
 
-    /// Whether the menu is open, tracked.
     pub fn is_open(&self) -> bool {
         *self.open.read()
     }
@@ -215,7 +153,6 @@ impl NavigationMenuStore {
         open.is_ok_and(|open| *open)
     }
 
-    /// Draws the value again from the root's `value` prop and the state.
     fn sync_value(&self) {
         let prop = self.value_prop.try_peek().ok().and_then(|prop| *prop);
         let internal = self
@@ -232,9 +169,6 @@ impl NavigationMenuStore {
         set_if_changed(self.open, is_open);
     }
 
-    /// Opens the item `next`, or closes the menu with `None`, for
-    /// `reason`, as Base UI's root `setValue`: `on_value_change` hears a
-    /// change first, then the state changes.
     pub fn set_value(&self, next: Option<String>, reason: OpenChangeReason) {
         let current = self.value_now();
         let is_closing = next.is_none();
@@ -263,7 +197,6 @@ impl NavigationMenuStore {
         self.tell_hover(is_opening, reason);
     }
 
-    /// Closes the menu, as Base UI's `actionsRef.close`.
     pub fn close(&self) {
         self.set_value(None, OpenChangeReason::ImperativeAction);
     }
@@ -282,7 +215,6 @@ impl NavigationMenuStore {
         hover.closed(by_hover);
     }
 
-    /// Whether the item `item` is open, tracked.
     fn is_active(&self, item: &str) -> bool {
         let value = self.value.read();
         value.as_deref() == Some(item)
@@ -293,8 +225,6 @@ impl NavigationMenuStore {
         value.as_deref() == Some(item)
     }
 
-    /// Base UI's `interactionsEnabled`: the menu listens once its
-    /// positioner is in the page, or while it is closed.
     fn interactions_enabled(&self) -> bool {
         let has_positioner = self.positioner_id.try_peek().is_ok_and(|id| id.is_some());
         let is_closed = !self.is_open_now();
@@ -313,7 +243,6 @@ impl NavigationMenuStore {
         record.cloned()
     }
 
-    /// The anchor of the trigger the popup sits under, tracked.
     fn anchor(&self) -> Option<Anchor> {
         let active = (*self.anchor_trigger.read())?;
         let triggers = self.triggers.read();
@@ -321,14 +250,12 @@ impl NavigationMenuStore {
         record.map(|record| record.anchor)
     }
 
-    /// The ids of the triggers, tracked.
     fn trigger_dom_ids(&self) -> Vec<String> {
         let triggers = self.triggers.read();
         let ids = triggers.iter().map(|record| record.dom_id.clone());
         ids.collect()
     }
 
-    /// Starts the window during which a press keeps what a hover opened.
     fn start_sticking(&self) {
         set_copy(self.sticks, true);
         let number = next_run(self.stick_run);
@@ -342,7 +269,6 @@ impl NavigationMenuStore {
         });
     }
 
-    /// A trigger is in the page.
     fn register_trigger(&self, record: TriggerRecord) {
         let id = record.id;
         let anchor = record.anchor;
@@ -357,7 +283,6 @@ impl NavigationMenuStore {
         }
     }
 
-    /// A trigger mounted: its element measures the next moves.
     fn trigger_mounted(&self, id: TriggerId, element: Rc<MountedData>) {
         let mut triggers = self.triggers;
         let Ok(mut triggers) = triggers.try_write() else {
@@ -395,8 +320,6 @@ impl NavigationMenuStore {
         }
     }
 
-    /// Sets the direction from the trigger that was active to `trigger`,
-    /// from where both stand now.
     async fn measure_direction(&self, trigger: TriggerId) {
         let store = *self;
         let previous = store
@@ -432,7 +355,6 @@ impl NavigationMenuStore {
         }
     }
 
-    /// The window resized: the positioner moves at once for a moment.
     fn window_resized(&self) {
         let is_open = self.is_open_now();
         if !is_open {
@@ -451,17 +373,14 @@ impl NavigationMenuStore {
     }
 }
 
-/// The item a part belongs to, as Base UI's `NavigationMenuItemContext`.
 #[derive(Clone, PartialEq)]
 struct ItemContext {
     value: String,
 }
 
-/// The composite the arrows move through: the list's, or a content's.
 #[derive(Clone, Copy, PartialEq)]
 struct MenuComposite(Composite);
 
-/// The menu's store and the transition of its popup.
 #[derive(Clone, Copy)]
 struct MenuContext {
     store: NavigationMenuStore,
@@ -494,30 +413,15 @@ fn use_item() -> ItemContext {
     context.expect("a navigation menu trigger or content is drawn inside NavigationMenuItem")
 }
 
-/// Groups the parts of a navigation menu, as Base UI's
-/// `NavigationMenu.Root`. Renders a `<nav>` element; attributes such as
-/// `aria-label` land on it.
 #[component]
 pub fn NavigationMenuRoot(
-    /// The open item, for a menu the caller controls: `None` while closed.
     value: Option<Signal<Option<String>>>,
-    /// The item open at first, for a menu it controls itself.
-    #[props(into)]
-    default_value: Option<String>,
-    /// Runs when an item opens or the menu closes, with the reason.
+    #[props(into)] default_value: Option<String>,
     on_value_change: Option<ValueChange>,
-    /// Milliseconds the pointer rests on a trigger before it opens.
-    #[props(default = DEFAULT_DELAY)]
-    delay: u32,
-    /// Milliseconds from the pointer leaving to the menu closing.
-    #[props(default = DEFAULT_CLOSE_DELAY)]
-    close_delay: u32,
-    /// Which way the list lies.
-    #[props(default)]
-    orientation: Orientation,
-    /// The root's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default = DEFAULT_DELAY)] delay: u32,
+    #[props(default = DEFAULT_CLOSE_DELAY)] close_delay: u32,
+    #[props(default)] orientation: Orientation,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = nav)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -584,7 +488,6 @@ pub fn NavigationMenuRoot(
     }
 }
 
-/// Starts the menu's page script, once.
 fn start_script(store: NavigationMenuStore) {
     let has_script = store.script.try_peek().is_ok_and(|held| held.is_some());
     if has_script {
@@ -604,8 +507,6 @@ fn start_script(store: NavigationMenuStore) {
     spawn(listen(store, script));
 }
 
-/// Hands the store each event of its page script, for as long as the menu
-/// lives.
 async fn listen(store: NavigationMenuStore, mut script: Eval) {
     loop {
         let received = script.recv::<ScriptEvent>().await;
@@ -618,13 +519,10 @@ async fn listen(store: NavigationMenuStore, mut script: Eval) {
     }
 }
 
-/// The id of the positioner of menu `mark`, which the dismissal and the
-/// script find it by.
 fn positioner_dom_id(mark: u64) -> String {
     format!("ndekoui-navigation-positioner-{mark}")
 }
 
-/// The hover, the dismissal and the unmount of one menu.
 fn follow_menu(context: MenuContext) {
     let store = context.store;
     let is_open = store.is_open();
@@ -715,7 +613,6 @@ fn follow_menu(context: MenuContext) {
         }
         unmount_menu(context);
     });
-    // The trigger that was active last, once the popup is there.
     let anchor_trigger = *store.anchor_trigger.read();
     use_effect(use_reactive((&anchor_trigger,), move |(anchor_trigger,)| {
         if anchor_trigger.is_some() {
@@ -730,7 +627,6 @@ fn follow_menu(context: MenuContext) {
         let _ = next_run(store.stick_run);
         set_copy(store.pointer_type, String::new());
     }));
-    // A menu open from the start draws its first frame without moving.
     use_hook(move || {
         let starts_instant = store.instant.try_peek().is_ok_and(|held| *held);
         if !starts_instant {
@@ -746,8 +642,6 @@ fn follow_menu(context: MenuContext) {
     });
 }
 
-/// The popup left the page: the focus goes back to the trigger unless the
-/// user moved it away, and the menu forgets its move.
 fn unmount_menu(context: MenuContext) {
     let store = context.store;
     let reason = store.close_reason.try_peek().ok().and_then(|held| *held);
@@ -766,13 +660,9 @@ fn unmount_menu(context: MenuContext) {
     set_if_changed(store.anchor_trigger, None);
 }
 
-/// A list of navigation menu items, as Base UI's `NavigationMenu.List`.
-/// Renders a `<ul>` element; the arrows along it move between its items.
 #[component]
 pub fn NavigationMenuList(
-    /// The list's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = ul)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -800,17 +690,10 @@ pub fn NavigationMenuList(
     }
 }
 
-/// An item of the menu, as Base UI's `NavigationMenu.Item`. Renders a
-/// `<li>` element.
 #[component]
 pub fn NavigationMenuItem(
-    /// The item's value, which `value` and `on_value_change` name. A
-    /// generated one by default.
-    #[props(into)]
-    value: Option<String>,
-    /// The item's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] value: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = li)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -822,16 +705,10 @@ pub fn NavigationMenuItem(
     }
 }
 
-/// A button that opens its item's content on hover, on a press, or with
-/// the arrow that points into it, as Base UI's `NavigationMenu.Trigger`.
 #[component]
 pub fn NavigationMenuTrigger(
-    /// The button's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the trigger ignores the user, while it stays focusable.
-    #[props(default)]
-    disabled: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
     #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -847,12 +724,10 @@ pub fn NavigationMenuTrigger(
     let composite = composite.map(|MenuComposite(composite)| composite);
     let composite_item = use_composite_item(composite, disabled, false);
     let mut is_mounted = use_signal(|| false);
-    // The element mounts before the effect below registers the trigger.
     let element = use_hook(|| CopyValue::new(None::<Rc<MountedData>>));
     let record_value = item.value.clone();
     let record_dom_id = dom_id.clone();
     let mut registered = use_hook(|| CopyValue::new(false));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let is_registered = *registered.peek();
         if is_registered {
@@ -939,7 +814,6 @@ pub fn NavigationMenuTrigger(
     }
 }
 
-/// What a trigger does with the user's events.
 #[derive(Clone, Copy)]
 struct TriggerActions {
     store: NavigationMenuStore,
@@ -954,10 +828,6 @@ impl TriggerActions {
         self.item_value.cloned()
     }
 
-    /// A press opens the content, moves the menu here, or closes it, as
-    /// Base UI's `useClick` with the trigger's `handleOpenEvent` first. The
-    /// direction of the move is measured first, so the contents slide from
-    /// it as they swap.
     fn click(&self) {
         let store = self.store;
         let item = self.item();
@@ -988,7 +858,6 @@ impl TriggerActions {
         });
     }
 
-    /// The arrow into the content opens it, as Base UI's trigger reads it.
     fn key_down(&self, event: KeyboardEvent) {
         if self.disabled {
             return;
@@ -1012,7 +881,6 @@ impl TriggerActions {
         });
     }
 
-    /// The pointer entered the trigger.
     fn mouse_enter(&self) {
         let actions = *self;
         spawn(async move {
@@ -1020,8 +888,6 @@ impl TriggerActions {
         });
     }
 
-    /// Base UI's `handleActivation`: the direction of the move, and the
-    /// move itself once the menu is open.
     async fn open_event(&self, kind: OpenEvent) {
         if self.disabled {
             return;
@@ -1049,7 +915,6 @@ impl TriggerActions {
         store.set_value(Some(item), reason);
     }
 
-    /// Sets the direction from the trigger that was active to this one.
     async fn measure_direction(&self) {
         let is_mounted = self.context.transition.is_mounted();
         if !is_mounted {
@@ -1059,14 +924,9 @@ impl TriggerActions {
     }
 }
 
-/// The arrow at the end of a trigger, which turns as its content opens, as
-/// Base UI's `NavigationMenu.Icon`. Renders a `<span>` element.
 #[component]
 pub fn NavigationMenuIcon(
-    /// The icon's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// What the icon draws, Base UI's `▼` by default.
+    #[props(into)] class: Option<String>,
     children: Option<Element>,
 ) -> Element {
     let context = use_menu();
@@ -1079,14 +939,9 @@ pub fn NavigationMenuIcon(
     }
 }
 
-/// The content of an item, which moves into the popup's viewport while its
-/// item is open, as Base UI's `NavigationMenu.Content`. Renders a `<div>`
-/// element there.
 #[component]
 pub fn NavigationMenuContent(
-    /// The content's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -1105,7 +960,6 @@ pub fn NavigationMenuContent(
             transition.set_mounted(false);
         }
     });
-    // Effects run once the page has the render, and never on the server.
     use_effect(use_reactive((&popup_mounted,), move |(popup_mounted,)| {
         if !popup_mounted {
             transition.set_mounted(false);
@@ -1160,19 +1014,11 @@ pub fn NavigationMenuContent(
     }
 }
 
-/// A link in the menu, as Base UI's `NavigationMenu.Link`. Renders an
-/// `<a>` element; attributes such as `href` land on it.
 #[component]
 pub fn NavigationMenuLink(
-    /// Whether the link leads to the current page.
-    #[props(default)]
-    active: bool,
-    /// Whether a press on the link closes the menu.
-    #[props(default)]
-    close_on_click: bool,
-    /// The link's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] active: bool,
+    #[props(default)] close_on_click: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = a)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -1214,8 +1060,6 @@ pub fn NavigationMenuLink(
     }
 }
 
-/// Draws its children in a portal while the popup is in the page, as Base
-/// UI's `NavigationMenu.Portal`.
 #[component]
 pub fn NavigationMenuPortal(children: Element) -> Element {
     let context = use_menu();
@@ -1227,7 +1071,6 @@ pub fn NavigationMenuPortal(children: Element) -> Element {
     }
 }
 
-/// The placement the popup reads.
 #[derive(Clone, Copy, PartialEq)]
 struct PositionerContext {
     anchored: AnchorPosition,
@@ -1238,35 +1081,16 @@ fn use_positioner() -> PositionerContext {
     context.expect("a navigation menu popup is drawn inside NavigationMenuPositioner")
 }
 
-/// Places the popup under the active trigger, as Base UI's
-/// `NavigationMenu.Positioner`. Its size follows the content shown.
 #[component]
 pub fn NavigationMenuPositioner(
-    /// The side of the trigger the popup takes.
-    #[props(default = Side::Bottom)]
-    side: Side,
-    /// Pixels between the trigger and the popup.
-    #[props(default)]
-    side_offset: f64,
-    /// How the popup lines up with the trigger along that side.
-    #[props(default = Align::Center)]
-    align: Align,
-    /// Pixels the popup moves along that side.
-    #[props(default)]
-    align_offset: f64,
-    /// Pixels the popup keeps from each edge of the page.
-    #[props(default = Sides::all(DEFAULT_COLLISION_PADDING))]
-    collision_padding: Sides,
-    /// What the popup does when it would leave the page, the dropdown
-    /// avoidance by default.
+    #[props(default = Side::Bottom)] side: Side,
+    #[props(default)] side_offset: f64,
+    #[props(default = Align::Center)] align: Align,
+    #[props(default)] align_offset: f64,
+    #[props(default = Sides::all(DEFAULT_COLLISION_PADDING))] collision_padding: Sides,
     collision_avoidance: Option<CollisionAvoidance>,
-    /// More declarations for the positioner's `style`, such as the
-    /// variables its transitions read.
-    #[props(into)]
-    style: Option<String>,
-    /// The positioner's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] style: Option<String>,
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let context = use_menu();
@@ -1336,13 +1160,9 @@ pub fn NavigationMenuPositioner(
     }
 }
 
-/// The popup that holds the viewport, as Base UI's `NavigationMenu.Popup`.
-/// Renders a `<nav>` element.
 #[component]
 pub fn NavigationMenuPopup(
-    /// The popup's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = nav)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -1381,8 +1201,6 @@ pub fn NavigationMenuPopup(
     }
 }
 
-/// The inline place of a popup held on the side it grows away from, so its
-/// size transitions from the anchor: `side=top` and the left sides.
 #[derive(Default)]
 struct OriginSide {
     position: Option<&'static str>,
@@ -1418,14 +1236,9 @@ fn origin_side(side: Side) -> OriginSide {
     }
 }
 
-/// The clipping viewport the active content moves into, as Base UI's
-/// `NavigationMenu.Viewport`. Renders a `<div>` element between two focus
-/// guards.
 #[component]
 pub fn NavigationMenuViewport(
-    /// The viewport's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
 ) -> Element {
     let context = use_menu();
@@ -1459,8 +1272,6 @@ fn bool_text(value: bool) -> &'static str {
     }
 }
 
-/// Writes `value` into `signal` only when it differs, so readers do not
-/// draw again for nothing.
 fn set_if_changed<T: PartialEq + 'static>(mut signal: Signal<T>, value: T) {
     let is_same = signal.try_peek().is_ok_and(|current| *current == value);
     if is_same {
@@ -1471,14 +1282,12 @@ fn set_if_changed<T: PartialEq + 'static>(mut signal: Signal<T>, value: T) {
     }
 }
 
-/// Writes `value` into a value nothing draws from.
 fn set_copy<T: 'static>(mut held: CopyValue<T>, value: T) {
     if let Ok(mut current) = held.try_write() {
         *current = value;
     }
 }
 
-/// Starts a new wait and returns its number.
 fn next_run(run: CopyValue<u64>) -> u64 {
     let current = run.try_peek().map(|held| *held).unwrap_or(0);
     let number = current + 1;
@@ -1486,7 +1295,6 @@ fn next_run(run: CopyValue<u64>) -> u64 {
     number
 }
 
-/// Whether wait `number` is still the current one.
 fn is_run(run: CopyValue<u64>, number: u64) -> bool {
     run.try_peek().is_ok_and(|held| *held == number)
 }

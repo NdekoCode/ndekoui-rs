@@ -1,36 +1,3 @@
-//! React Aria's interactions for Dioxus: the page's input modality, which
-//! decides whether focus shows a ring, presses by pointer, keyboard or
-//! screen reader, and hovers that ignore fingers. The parts show them as
-//! React Aria Components' `data-focus-visible`, `data-pressed` and
-//! `data-hovered`.
-//!
-//! The state machines live in `ndekoui_core::aria_interactions`. A page
-//! script, started once for the app, hands them the events in the page's
-//! order: the modality's, those of each marked part and the release events
-//! of a press under way. It stops events and keeps their default during
-//! the event, as usePress does, since Dioxus desktop and mobile run Rust
-//! outside the webview.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::aria_interactions::{use_aria_mark, use_focus_ring, use_hover, use_press, PressOptions};
-//!
-//! let mark = use_aria_mark();
-//! let press = use_press(&mark, PressOptions { on_press: Some(save), ..PressOptions::default() });
-//! let hover = use_hover(&mark, false);
-//! let ring = use_focus_ring();
-//! rsx! {
-//!     div {
-//!         "data-ndekoui-aria": mark.value(),
-//!         "data-pressed": press.is_pressed().then_some("true"),
-//!         onfocus: move |_| ring.focus(),
-//!         onblur: move |_| ring.blur(),
-//!     }
-//! }
-//! ```
-//!
-//! Ported from `react-aria` 3.53.1 (`useFocusVisible`, `useFocusRing`,
-//! `usePress`, `useHover`), Apache License 2.0, Copyright 2019 Adobe.
-
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
@@ -46,31 +13,21 @@ use serde::{Deserialize, Serialize};
 
 use crate::use_id;
 
-/// The attribute React Aria gives every pressable element.
 pub const PRESSABLE_ATTRIBUTE: &str = "data-react-aria-pressable";
 
-/// The attribute that marks a part for the page script.
 pub const MARK_ATTRIBUTE: &str = "data-ndekoui-aria";
 
-/// The page side of the interactions.
 const SCRIPT: &str = include_str!("aria_interactions.js");
 
-/// Counts the modality's changes of hands, as React Aria's change handlers
-/// hear them: focused rings read the modality again on each.
 static MODALITY_CHANGE: GlobalSignal<u64> = Signal::global(|| 0);
 
 thread_local! {
-    /// The page's modality (`useFocusVisible`'s globals).
     static MODALITY: RefCell<ModalityTracker> = RefCell::new(ModalityTracker::default());
-    /// The page script, once started.
     static PAGE: RefCell<Option<Eval>> = const { RefCell::new(None) };
-    /// Whether the page runs on a Mac, as the page script reports it.
     static ON_MAC: Cell<bool> = const { Cell::new(false) };
-    /// The marked parts the page script reports to.
     static PARTS: RefCell<HashMap<String, Handlers>> = RefCell::new(HashMap::new());
 }
 
-/// What one marked part listens to.
 #[derive(Clone, Copy, Default)]
 struct Handlers {
     press: Option<Press>,
@@ -80,7 +37,6 @@ struct Handlers {
 }
 
 impl Handlers {
-    /// Whether the part listens to nothing any more.
     fn is_empty(&self) -> bool {
         let has_press = self.press.is_some();
         let has_hover = self.hover.is_some();
@@ -91,21 +47,13 @@ impl Handlers {
     }
 }
 
-/// Text typed into a part that takes text, as its `beforeinput` and
-/// `input` events give it. The page keeps the part's text as it was: the
-/// part draws what the text becomes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextInput {
-    /// The event's `inputType`, such as `insertText`.
     pub input_type: String,
-    /// The event's `data`: the text typed, if any.
     pub data: Option<String>,
-    /// Whether it comes from the `input` event that ends a composition step,
-    /// after the page put the text back.
     pub is_composed: bool,
 }
 
-/// What the page script reports.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum PageEvent {
@@ -116,10 +64,8 @@ enum PageEvent {
         ctrl: bool,
         #[serde(rename = "isMac")]
         is_mac: bool,
-        /// The `type` of the focused `<input>`, none for another element.
         #[serde(rename = "inputType")]
         input_type: Option<String>,
-        /// The focus is in a `<textarea>` or an editable element.
         #[serde(rename = "editsText")]
         edits_text: bool,
     },
@@ -212,7 +158,6 @@ enum PageEvent {
     },
 }
 
-/// What Rust asks of the page script.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum PageMessage<'a> {
@@ -250,7 +195,6 @@ enum PageMessage<'a> {
     },
 }
 
-/// Sends a message to the page script, once it runs.
 fn send(message: &PageMessage<'_>) {
     let page = PAGE.with_borrow(|page| *page);
     let Some(page) = page else {
@@ -259,7 +203,6 @@ fn send(message: &PageMessage<'_>) {
     let _ = page.send(message);
 }
 
-/// Starts the page script, once for the app. Runs after mount only.
 fn listen_to_page() {
     let is_listening = PAGE.with_borrow(Option::is_some);
     if is_listening {
@@ -280,12 +223,10 @@ async fn follow_page(mut page: Eval) {
     }
 }
 
-/// The handlers of a marked part, if it is still there.
 fn handlers_of(mark: &str) -> Handlers {
     PARTS.with_borrow(|parts| parts.get(mark).copied().unwrap_or_default())
 }
 
-/// Runs `step` on the press of `mark`, if it has one.
 fn with_press(mark: &str, step: impl FnOnce(Press)) {
     let press = handlers_of(mark).press;
     if let Some(press) = press {
@@ -293,8 +234,6 @@ fn with_press(mark: &str, step: impl FnOnce(Press)) {
     }
 }
 
-/// Runs a step of the modality. A step that hands it over tells the
-/// focused parts, which read it again.
 fn step_modality(step: impl FnOnce(&mut ModalityTracker) -> Option<Modality>) {
     let changed = MODALITY.with_borrow_mut(step);
     if changed.is_some() {
@@ -302,13 +241,10 @@ fn step_modality(step: impl FnOnce(&mut ModalityTracker) -> Option<Modality>) {
     }
 }
 
-/// Tells the focused parts that the modality changed hands.
 fn notify_modality_change() {
     *MODALITY_CHANGE.write() += 1;
 }
 
-/// A key went down or up. A key typed into text moves the modality without
-/// telling the focused parts (`isKeyboardFocusEvent`).
 fn step_modality_key(input: ModalityKey<'_>, active: ActiveElement<'_>) {
     let changed = MODALITY.with_borrow_mut(|modality| modality.key(input));
     let is_change = changed.is_some();
@@ -318,7 +254,6 @@ fn step_modality_key(input: ModalityKey<'_>, active: ActiveElement<'_>) {
     }
 }
 
-/// Runs a step of the modality that never tells the focused parts.
 fn step_modality_quietly(step: impl FnOnce(&mut ModalityTracker)) {
     MODALITY.with_borrow_mut(step);
 }
@@ -443,20 +378,14 @@ fn handle_press(event: PageEvent) {
     }
 }
 
-/// Whether focus shows a ring now: the page was not last used with a
-/// pointer (`isFocusVisible`).
 pub fn is_focus_visible() -> bool {
     MODALITY.with_borrow(ModalityTracker::is_focus_visible)
 }
 
-/// How the page was last used (`getInteractionModality`).
 pub fn interaction_modality() -> Option<Modality> {
     MODALITY.with_borrow(|modality| modality.current)
 }
 
-/// Focuses the part marked `mark` without scrolling to it
-/// (`focusWithoutScrolling`). The call counts as an event before the
-/// focus, so the modality stays.
 pub fn focus_without_scrolling(mark: &str) {
     send(&PageMessage::Focus {
         mark,
@@ -464,27 +393,19 @@ pub fn focus_without_scrolling(mark: &str) {
     });
 }
 
-/// Focuses the part marked `mark` without scrolling, then, once it holds
-/// the focus, brings it into view as React Aria's `scrollIntoViewport`
-/// does, unless the page's scrolling is locked.
 pub fn focus_into_view(mark: &str) {
     send(&PageMessage::Focus { mark, scroll: true });
 }
 
-/// The mark that ties a part's element to its press and hover. The part
-/// writes [`AriaMark::value`] as [`MARK_ATTRIBUTE`].
 #[derive(Clone, PartialEq)]
 pub struct AriaMark(String);
 
 impl AriaMark {
-    /// The value of the part's [`MARK_ATTRIBUTE`].
     pub fn value(&self) -> String {
         self.0.clone()
     }
 }
 
-/// A part's mark for the page script, written once the part is mounted:
-/// React's server markup has no such attribute.
 pub(crate) fn shown_mark(mark: &AriaMark, is_mounted: bool) -> Option<String> {
     if !is_mounted {
         return None;
@@ -492,24 +413,19 @@ pub(crate) fn shown_mark(mark: &AriaMark, is_mounted: bool) -> Option<String> {
     Some(mark.value())
 }
 
-/// What React Aria's ids start with.
 const ID_PREFIX: &str = "react-aria-";
 
-/// An id for one part, as React Aria writes it (`react-aria-` first).
 pub(crate) fn use_aria_id() -> String {
     let id = use_id();
     format!("{ID_PREFIX}{id}")
 }
 
-/// A mark for one part, kept for the component's life. It starts the page
-/// script once mounted.
 pub fn use_aria_mark() -> AriaMark {
     let id = use_id();
     use_effect(listen_to_page);
     use_hook(|| AriaMark(id))
 }
 
-/// Tells the page script what the part `mark` listens to.
 fn watch(mark: &str, handlers: Handlers) {
     let options = handlers.press.map(|press| press.options.peek().clone());
     let disabled = options.as_ref().is_some_and(|options| options.is_disabled);
@@ -527,7 +443,6 @@ fn watch(mark: &str, handlers: Handlers) {
     });
 }
 
-/// Records one handler of the part `mark` and tells the page script.
 fn register(mark: &str, record: impl FnOnce(&mut Handlers)) {
     let handlers = PARTS.with_borrow_mut(|parts| {
         let entry = parts.entry(mark.to_string()).or_default();
@@ -537,7 +452,6 @@ fn register(mark: &str, record: impl FnOnce(&mut Handlers)) {
     watch(mark, handlers);
 }
 
-/// Forgets the part `mark` once both handlers are gone.
 fn unregister(mark: &str, forget: impl FnOnce(&mut Handlers)) {
     let is_empty = PARTS.with_borrow_mut(|parts| {
         let Some(entry) = parts.get_mut(mark) else {
@@ -555,7 +469,6 @@ fn unregister(mark: &str, forget: impl FnOnce(&mut Handlers)) {
     }
 }
 
-/// A part's focus and whether it shows a ring (`useFocusRing`).
 #[derive(Clone, Copy)]
 pub struct FocusRing {
     is_focused: Signal<bool>,
@@ -563,29 +476,24 @@ pub struct FocusRing {
 }
 
 impl FocusRing {
-    /// Whether the part holds the focus (`data-focused`).
     pub fn is_focused(&self) -> bool {
         (self.is_focused)()
     }
 
-    /// Whether the part shows a focus ring (`data-focus-visible`).
     pub fn is_focus_visible(&self) -> bool {
         let is_focused = (self.is_focused)();
         let is_visible = (self.is_visible)();
         is_focused && is_visible
     }
 
-    /// `focus` on the part.
     pub fn focus(&self) {
         self.change(true);
     }
 
-    /// `blur` on the part.
     pub fn blur(&self) {
         self.change(false);
     }
 
-    /// `onFocusChange`: the part reads the modality as it is now.
     fn change(&self, focused: bool) {
         let mut is_focused = self.is_focused;
         is_focused.set(focused);
@@ -594,9 +502,6 @@ impl FocusRing {
     }
 }
 
-/// Follows a part's focus and whether it shows a ring. The part calls
-/// [`FocusRing::focus`] and [`FocusRing::blur`] from its own `focus` and
-/// `blur`.
 pub fn use_focus_ring() -> FocusRing {
     use_effect(listen_to_page);
     let is_focused = use_signal(|| false);
@@ -615,26 +520,17 @@ pub fn use_focus_ring() -> FocusRing {
     }
 }
 
-/// What a press does, and when the part ignores it (`usePress`'s props).
 #[derive(Clone, Default, PartialEq)]
 pub struct PressOptions {
-    /// The part ignores presses.
     pub is_disabled: bool,
-    /// A press does not move the focus to the part.
     pub prevent_focus_on_press: bool,
-    /// A pointer that leaves the part cancels the press.
     pub cancels_on_exit: bool,
-    /// `onPressStart`.
     pub on_press_start: Option<Callback<PressPointer>>,
-    /// `onPressUp`.
     pub on_press_up: Option<Callback<PressPointer>>,
-    /// `onPressEnd`.
     pub on_press_end: Option<Callback<PressPointer>>,
-    /// `onPress`.
     pub on_press: Option<Callback<PressPointer>>,
 }
 
-/// A part's press (`usePress`).
 #[derive(Clone, Copy)]
 pub struct Press {
     mark: CopyValue<String>,
@@ -643,8 +539,6 @@ pub struct Press {
     is_pressed: Signal<bool>,
 }
 
-/// Follows the presses of the part marked `mark`. `options` is read on
-/// every render, so its callbacks and states stay current.
 pub fn use_press(mark: &AriaMark, options: PressOptions) -> Press {
     let mark_value = mark.value();
     let press = use_hook(|| Press {
@@ -667,7 +561,6 @@ pub fn use_press(mark: &AriaMark, options: PressOptions) -> Press {
 }
 
 impl Press {
-    /// Whether the part shows as pressed (`data-pressed`).
     pub fn is_pressed(&self) -> bool {
         (self.is_pressed)()
     }
@@ -676,8 +569,6 @@ impl Press {
         self.options.peek().is_disabled
     }
 
-    /// Takes the render's options; a part that becomes disabled ends its
-    /// press, and the page script learns the new states.
     fn update_options(&self, next: PressOptions) {
         let previous = self.options.peek().clone();
         if previous == next {
@@ -785,9 +676,6 @@ impl Press {
         self.answer(&response);
     }
 
-    /// The wait for a click after a pointer release ended: a click that
-    /// came cancels a press still under way; without one, the part is
-    /// focused and clicked.
     fn click_unclicked(&self, was_clicked: bool) {
         let is_pressing = self.tracker.peek().is_pressed();
         if !is_pressing {
@@ -820,7 +708,6 @@ impl Press {
     }
 }
 
-/// A part's hover (`useHover`): mice and pens hover, fingers do not.
 #[derive(Clone, Copy)]
 pub struct Hover {
     is_disabled: CopyValue<bool>,
@@ -829,7 +716,6 @@ pub struct Hover {
     pointer_type: CopyValue<String>,
 }
 
-/// Follows the hovers of the part marked `mark`.
 pub fn use_hover(mark: &AriaMark, is_disabled: bool) -> Hover {
     let mark_value = mark.value();
     let hover = use_hook(|| Hover {
@@ -846,7 +732,6 @@ pub fn use_hover(mark: &AriaMark, is_disabled: bool) -> Hover {
 }
 
 impl Hover {
-    /// Whether the pointer hovers the part (`data-hovered`).
     pub fn is_hovered(&self) -> bool {
         (self.is_hovered)()
     }
@@ -901,8 +786,6 @@ impl Hover {
     }
 }
 
-/// Ends a hover because the pointer left, or because the part became
-/// disabled. Returns whether the part stopped showing as hovered.
 fn end_hover(tracker: &mut HoverTracker, pointer_type: &str, is_disabling: bool) -> bool {
     if is_disabling {
         return tracker.disable(pointer_type);
@@ -910,11 +793,6 @@ fn end_hover(tracker: &mut HoverTracker, pointer_type: &str, is_disabling: bool)
     tracker.pointer_leave(pointer_type, false)
 }
 
-/// Hands the text typed into the part marked `mark` to `on_input`, the
-/// page keeping the part's own text (`beforeinput` stopped). The page also
-/// keeps the selection collapsed in the part while it holds the focus, and
-/// the part's pointer presses stay away from the pressable parts around
-/// it, as a date segment's do.
 pub fn use_text_input(mark: &AriaMark, on_input: Callback<TextInput>) {
     let registered = mark.value();
     let forgotten = mark.value();
@@ -922,8 +800,6 @@ pub fn use_text_input(mark: &AriaMark, on_input: Callback<TextInput>) {
     use_drop(move || unregister(&forgotten, |handlers| handlers.text_input = None));
 }
 
-/// Tells `on_change` when the focus comes into the part marked `mark` or
-/// leaves it for good (`useFocusWithin`).
 pub fn use_focus_within(mark: &AriaMark, on_change: Callback<bool>) {
     let registered = mark.value();
     let forgotten = mark.value();
@@ -935,7 +811,6 @@ pub fn use_focus_within(mark: &AriaMark, on_change: Callback<bool>) {
     use_drop(move || unregister(&forgotten, |handlers| handlers.focus_within = None));
 }
 
-/// Whether the page runs on a Mac (`isMac`), once the page script runs.
 pub fn is_mac() -> bool {
     ON_MAC.with(Cell::get)
 }

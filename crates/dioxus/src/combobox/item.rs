@@ -1,6 +1,3 @@
-//! The combobox's items and their indicator, as Base UI's
-//! `Combobox.Item` and `Combobox.ItemIndicator`.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::html::input_data::MouseButton;
@@ -16,20 +13,14 @@ const MOUSE: &str = "mouse";
 
 static NEXT_ITEM: AtomicU64 = AtomicU64::new(0);
 
-/// What an item tells its indicator.
 #[derive(Clone, Copy)]
 struct ItemState {
     selected: Memo<bool>,
 }
 
-/// An item of the list, as Base UI's `Combobox.Item`: the highlight
-/// follows the pointer and the arrow keys while the focus stays in the
-/// input, and a press picks its value.
 #[component]
 pub fn ComboboxItem(
-    /// The value the item picks.
-    #[props(into)]
-    value: String,
+    #[props(into)] value: String,
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
@@ -40,7 +31,6 @@ pub fn ComboboxItem(
     let number = use_hook(|| NEXT_ITEM.fetch_add(1, Ordering::Relaxed));
     let mark = use_hook(move || CopyValue::new(combobox.item_mark(number)));
     let held_value = use_hook(|| CopyValue::new(value.clone()));
-    // Effects run once the page has the render, and never on the server.
     let follow_value = use_reactive((&value,), move |(value,)| {
         let mut held = held_value;
         held.set(value.clone());
@@ -66,8 +56,6 @@ pub fn ComboboxItem(
         let active = (combobox.active)();
         index.is_some() && index == active
     });
-    // The list draws its items without keys, so an item can take another
-    // value as the query changes: the memo follows the prop.
     let selected = use_memo(use_reactive((&value,), move |(own,)| {
         let values = combobox.values.read();
         values.contains(&own)
@@ -131,7 +119,6 @@ pub fn ComboboxItem(
     }
 }
 
-/// What an item's listeners share.
 #[derive(Clone, Copy)]
 struct Item {
     context: ComboboxContext,
@@ -172,8 +159,6 @@ impl Item {
         self.commit();
     }
 
-    /// A release on the highlighted item picks it, unless the press
-    /// started on it: its click picks it then.
     fn mouse_up(self, event: &MouseEvent) {
         let combobox = self.context.combobox;
         let mut pressed = combobox.pressed_item;
@@ -211,14 +196,10 @@ impl Item {
     }
 }
 
-/// Base UI's `Combobox.ItemIndicator`: in the page while its item holds a
-/// chosen value.
 #[component]
 pub fn ComboboxItemIndicator(
     #[props(into)] class: Option<String>,
-    /// Whether the indicator stays in the page while unselected.
-    #[props(default)]
-    keep_mounted: bool,
+    #[props(default)] keep_mounted: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {

@@ -1,19 +1,5 @@
-// Hover intent for one popup: the page side of Base UI 1.9.0's
-// useHoverReferenceInteraction and useHoverFloatingInteraction. Rust
-// decides with ndekoui-core. The script hands it, in order, the pointer
-// events that reach the popup's triggers and its positioner, with what the
-// decision reads from the page at that moment, and does what Rust answers:
-// it runs the hover's timers, follows the pointer over the page for the
-// safe polygon and keeps the pointer off the rest of the page. Dioxus
-// desktop and mobile run Rust outside the webview, so the page work stays
-// here, next to the events.
-//
-// Ported from Base UI 1.9.0, whose hover hooks come from Floating UI.
-// THIRD_PARTY_NOTICES.md holds both notices.
 const positionerAttribute = "data-ndekoui-positioner";
 const positionerSelector = `[${positionerAttribute}]`;
-// The block each scope carries, page-wide, as Base UI's
-// `pointerEventsMutationOwnerByScopeElement`.
 const owners = scopeOwners();
 const owner = { release: releaseBlock };
 const timers = new Map();
@@ -48,7 +34,6 @@ function isElement(node) {
   return node instanceof Element;
 }
 
-// Base UI's getTarget: the first of the event's composed path.
 function targetOf(event) {
   const path = event.composedPath();
   const first = path[0];
@@ -80,7 +65,6 @@ function isStillFound(element, selector) {
   return element.matches(selector);
 }
 
-// The element a selector names, kept while it stays in the page with it.
 function find(selector) {
   const kept = found.get(selector);
   const isKept = isStillFound(kept, selector);
@@ -117,7 +101,6 @@ function popupElement() {
   return positionerElement(popupMark);
 }
 
-// The trigger the node is.
 function triggerAt(node) {
   if (!isElement(node)) {
     return null;
@@ -131,7 +114,6 @@ function triggerAt(node) {
   return null;
 }
 
-// The trigger the node is, or is inside, with its element.
 function triggerHolding(node) {
   if (!isElement(node)) {
     return null;
@@ -161,7 +143,6 @@ function triggersHolding(node) {
   return ids;
 }
 
-// Base UI's isTargetInsideEnabledTrigger.
 function isInsideEnabledTrigger(node) {
   if (!isElement(node)) {
     return false;
@@ -193,7 +174,6 @@ function isPopup(node) {
   return value === String(popupMark);
 }
 
-// The positioners the node is inside, innermost first.
 function positionersHolding(node) {
   const marks = [];
   if (!isElement(node)) {
@@ -212,8 +192,6 @@ function positionersHolding(node) {
   return marks;
 }
 
-// Base UI's handleInteractInside: a press on an interactive element inside
-// an element that opens a popup of its own.
 function opensAnotherPopup(node) {
   if (!isElement(node)) {
     return false;
@@ -234,8 +212,6 @@ function rectOf(element) {
   return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
 }
 
-// The side of its anchor the popup was drawn on, as its `data-side` and its
-// text direction name it.
 function drawnSideOf(popup) {
   if (!popup) {
     return null;
@@ -265,8 +241,6 @@ function triggerRects(measured) {
   return rects;
 }
 
-// A pointer event as the safe polygon reads it: `measured` names the
-// trigger to measure, or null for all of them.
 function pointerOf(event, measured) {
   const target = targetOf(event);
   const related = event.relatedTarget;
@@ -352,7 +326,6 @@ function onMouseLeave(event) {
   dioxus.send({ kind: "popupLeave", pointer, ontoPopups });
 }
 
-// Base UI's guardStaleOpen: the pointer left the trigger's own subtree.
 function onMouseOut(event) {
   const target = targetOf(event);
   const holding = triggerHolding(target);
@@ -441,10 +414,6 @@ function unfollow() {
   document.removeEventListener("mousemove", onFollowedMove);
 }
 
-// The element a block covers: the one the trigger's closest ancestor
-// matching the given selector is, else, for the popup's own block, the
-// scope already blocked, the parent popup or the root owner around the
-// trigger, else the body.
 function scopeOf(message, trigger, popup) {
   if (message.scope) {
     const given = trigger.closest(message.scope);
@@ -471,7 +440,6 @@ function scopeOf(message, trigger, popup) {
   return document.body;
 }
 
-// Base UI's applySafePolygonPointerEventsMutation.
 function block(message) {
   const trigger = triggerElement(message.trigger);
   const popup = popupElement();
@@ -499,7 +467,6 @@ function block(message) {
   popup.style.pointerEvents = "auto";
 }
 
-// Base UI's clearSafePolygonPointerEventsMutation.
 function releaseBlock() {
   if (blocked === null) {
     return;

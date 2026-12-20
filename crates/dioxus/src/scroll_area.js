@@ -1,10 +1,3 @@
-// The scroll area of Base UI 1.9.0 on the page, for the Dioxus parts. Dioxus
-// desktop and mobile run Rust outside the webview, so the script measures the
-// parts, places the thumbs on every scroll, follows the pointer and sends Rust
-// the state the parts draw: hover, scrolling, sizes, hidden scrollbars and
-// overflowed edges. The layout repeats `ndekoui_core::scroll_area`, which the
-// Leptos parts apply. The root carries its `data-ndekoui-scroll-area` mark
-// once it has mounted.
 const rootId = "__ROOT_ID__";
 const scrollTimeout = __SCROLL_TIMEOUT__;
 const scrollEnd = __SCROLL_END__;
@@ -68,7 +61,6 @@ function thresholdsOf(values) {
   return { xStart, xEnd, yStart, yEnd };
 }
 
-// Keeps the changes, sent together by `flush`.
 function update(changes) {
   for (const key of Object.keys(changes)) {
     const next = changes[key];
@@ -132,8 +124,6 @@ function scrollbarOf(orientation) {
   return found.scrollbarX;
 }
 
-// The padding or the margins at both ends of an axis, as Base UI reads
-// them: across, a margin counts its start twice.
 function spacing(element, property, axis) {
   if (!element) {
     return 0;
@@ -154,7 +144,6 @@ function spacing(element, property, axis) {
   return start + end;
 }
 
-// A scroll position, snapped to an edge within a pixel of it.
 function snapToEdge(value, max) {
   if (max <= 0) {
     return 0;
@@ -180,7 +169,6 @@ function snapToEdge(value, max) {
   return clamped;
 }
 
-// The thumb's offset along its track; past an edge it shrinks against it.
 function thumbOffset(thumb, sizeVar, fromStart, track) {
   const clamped = Math.max(0, Math.min(fromStart, track.maxScroll));
   const overscroll = fromStart - clamped;
@@ -219,8 +207,6 @@ function heightOf(element, ideal, cornerRoom) {
   return Math.min(element.offsetHeight - cornerRoom, ideal);
 }
 
-// Measures the viewport and the scrollbars, sizes and places the thumbs,
-// writes the overflow properties and updates the state.
 function compute() {
   if (!isOpen) {
     return;
@@ -281,7 +267,6 @@ function compute() {
     cornerWidth = scrollbarY?.offsetWidth || 0;
     cornerHeight = scrollbarX?.offsetHeight || 0;
   }
-  // The tracks leave room for the corner until it has a size.
   const isCornerUnsized = state.cornerWidth === 0 && state.cornerHeight === 0;
   let cornerRoomX = 0;
   let cornerRoomY = 0;
@@ -339,7 +324,6 @@ function scrollingKey(axis) {
   return "scrollingY";
 }
 
-// The axis scrolls for a while after its last move.
 function startScrolling(axis) {
   const key = scrollingKey(axis);
   update({ [key]: true });
@@ -365,13 +349,11 @@ function handleScroll(left, top) {
 function onViewportScroll(event) {
   const viewport = event.currentTarget;
   compute();
-  // A scroll in touch modality is the user's, since WebKit sends no event
-  // for a touch that catches a momentum scroll.
+  // NOTE: WebKit sends no event for a touch that catches a momentum scroll.
   const isUser = touchModality || !isProgrammatic;
   if (isUser) {
     handleScroll(viewport.scrollLeft, viewport.scrollTop);
   }
-  // Scrolls stay the user's until they come to rest.
   clearTimeout(timers.scrollEnd);
   timers.scrollEnd = setTimeout(() => {
     isProgrammatic = true;
@@ -403,7 +385,6 @@ function onRootLeave() {
   flush();
 }
 
-// Turns the viewport's snapping off for a drag, keeping what it was.
 function disableSnap() {
   const viewport = parts().viewport;
   const canSave = viewport && drag.savedSnap === null;
@@ -414,8 +395,6 @@ function disableSnap() {
   viewport.style.scrollSnapType = "none";
 }
 
-// A press on a thumb, or the end of a press on its track: the thumb
-// captures the pointer and drags.
 function onPress(event) {
   if (event.button !== 0) {
     return;
@@ -471,7 +450,6 @@ function onRelease(event) {
   }
 }
 
-// What a drag or a press on a track measures along its axis.
 function trackOf(viewport, scrollbar, thumb, isVertical) {
   let axis = "x";
   if (isVertical) {
@@ -504,7 +482,6 @@ function onMove(event) {
   if (!isHolder) {
     return;
   }
-  // A move without the primary button means the release went missing.
   const holdsPrimary = event.buttons % 2 !== 0;
   if (!holdsPrimary) {
     onRelease(event);
@@ -549,8 +526,6 @@ function onMove(event) {
   flush();
 }
 
-// A press on a track jumps the viewport so the thumb centres under the
-// pointer, then drags from there.
 function onTrackPress(event) {
   if (event.button !== 0) {
     return;
@@ -594,8 +569,6 @@ function onTrackPress(event) {
   onPress(event);
 }
 
-// A wheel over a scrollbar scrolls the viewport along its axis, and leaves
-// the page to scroll once the viewport reaches an edge.
 function onScrollbarWheel(event) {
   const viewport = parts().viewport;
   const zooms = event.ctrlKey;
@@ -637,7 +610,6 @@ function preventFocus(event) {
   event.preventDefault();
 }
 
-// Follows the parts drawn now: each new one gets its listeners once.
 function bind(found) {
   const { viewport, scrollbarX, scrollbarY, thumbX, thumbY } = found;
   const isNewViewport = viewport && !bound.has(viewport);
@@ -657,7 +629,6 @@ function bind(found) {
     }
     bound.add(scrollbar);
     listen(scrollbar, "pointerdown", onTrackPress);
-    // Native scrollbars never take the focus when pressed.
     listen(scrollbar, "mousedown", preventFocus);
     listen(scrollbar, "pointerup", onRelease);
     listen(scrollbar, "pointercancel", onRelease);
@@ -676,7 +647,6 @@ function bind(found) {
   }
 }
 
-// A first report with the sizes the mount measured changes nothing.
 function hasSameSizes(viewport) {
   if (!lastMeasured) {
     return false;
@@ -708,8 +678,6 @@ function observe(viewport) {
   resizeObserver.observe(viewport);
 }
 
-// Measures again once the animations in the viewport settle, since a
-// transform can move the content without a resize.
 function waitForAnimations() {
   const viewport = parts().viewport;
   if (!viewport) {
@@ -730,8 +698,7 @@ function waitForAnimations() {
     .catch(() => {});
 }
 
-// The overflow properties do not inherit, once a page, except in WebKit,
-// where `inherit` then fails.
+// NOTE: WebKit is left out: `inherit` fails there on a registered property.
 function registerOverflowVars() {
   const isRegistered = globalThis.ndekouiScrollAreaVars === true;
   const canRegister = typeof CSS !== "undefined" && "registerProperty" in CSS;
@@ -745,7 +712,6 @@ function registerOverflowVars() {
     try {
       CSS.registerProperty({ name, syntax: "<length>", inherits: false, initialValue: "0px" });
     } catch {
-      // Registered already.
     }
   }
 }
@@ -767,7 +733,6 @@ listen(root, "pointerdown", trackModality);
 listen(root, "pointerleave", onRootLeave);
 registerOverflowVars();
 const firstViewport = parts().viewport;
-// `pointerenter` does not fire for a pointer already over the viewport.
 const isHovered = firstViewport?.matches(":hover");
 if (isHovered) {
   update({ hovering: true });

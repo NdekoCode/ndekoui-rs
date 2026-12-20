@@ -1,20 +1,3 @@
-//! React's `useEffect` with a cleanup, and the timers it starts.
-//!
-//! Dioxus's `use_effect` runs again when a signal it read changes, but
-//! keeps no cleanup. `use_cleanup_effect` adds one: what the effect hands
-//! to `on_cleanup` runs before the effect runs again and when the
-//! component goes away, as the function a React effect returns.
-//!
-//! ```ignore
-//! use_cleanup_effect(move || {
-//!     if !is_copied() {
-//!         return;
-//!     }
-//!     let timeout = start_timeout(move || is_copied.set(false), COPIED_RESET_MS);
-//!     on_cleanup(move || timeout.clear());
-//! });
-//! ```
-
 use std::cell::RefCell;
 
 use dioxus::core::Task;
@@ -25,13 +8,9 @@ use crate::time::{Ticker, wait_ms};
 type Cleanup = Box<dyn FnOnce()>;
 
 thread_local! {
-    /// The cleanups the running effect has handed over, while one runs.
     static GATHERED: RefCell<Option<Vec<Cleanup>>> = const { RefCell::new(None) };
 }
 
-/// Runs `effect` after the component renders, and again when a signal it
-/// read changes. Before each new run, and when the component goes away,
-/// it runs the cleanups the last run gave to [`on_cleanup`].
 pub fn use_cleanup_effect(mut effect: impl FnMut() + 'static) {
     let cleanups = use_hook(|| CopyValue::new(Vec::<Cleanup>::new()));
     use_effect(move || {
@@ -42,9 +21,6 @@ pub fn use_cleanup_effect(mut effect: impl FnMut() + 'static) {
     use_drop(move || run_cleanups(cleanups));
 }
 
-/// Hands `cleanup` to the effect that is running, to run before its next
-/// run or when its component goes away. Outside such an effect it never
-/// runs.
 pub fn on_cleanup(cleanup: impl FnOnce() + 'static) {
     GATHERED.with(|gathered| {
         let mut gathered = gathered.borrow_mut();
@@ -55,7 +31,6 @@ pub fn on_cleanup(cleanup: impl FnOnce() + 'static) {
     });
 }
 
-/// Runs `effect` while gathering what it gives to `on_cleanup`.
 fn gather(effect: &mut impl FnMut()) -> Vec<Cleanup> {
     let outer = GATHERED.with(|gathered| gathered.replace(Some(Vec::new())));
     effect();
@@ -83,23 +58,17 @@ fn run_cleanups(mut cleanups: CopyValue<Vec<Cleanup>>) {
     }
 }
 
-/// A timeout or an interval on the page's timer, which `clear` stops.
 #[derive(Clone, Copy)]
 pub struct Timer {
     task: Task,
 }
 
 impl Timer {
-    /// Stops the timer: a timeout that has not run never runs, an interval
-    /// stops coming round.
     pub fn clear(self) {
         self.task.cancel();
     }
 }
 
-/// Runs `task` once, `delay_ms` milliseconds from now, as `setTimeout`.
-/// The timer belongs to the component: it stops when the component goes
-/// away.
 pub fn start_timeout(task: impl FnOnce() + 'static, delay_ms: u64) -> Timer {
     let waiting = async move {
         wait_ms(delay_ms).await;
@@ -109,8 +78,6 @@ pub fn start_timeout(task: impl FnOnce() + 'static, delay_ms: u64) -> Timer {
     Timer { task }
 }
 
-/// Runs `task` every `delay_ms` milliseconds, as `setInterval`. The timer
-/// belongs to the component: it stops when the component goes away.
 pub fn start_interval(mut task: impl FnMut() + 'static, delay_ms: u64) -> Timer {
     let ticking = async move {
         let mut ticker = Ticker::every_ms(delay_ms);

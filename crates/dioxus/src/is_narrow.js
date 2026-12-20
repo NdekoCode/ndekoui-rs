@@ -1,7 +1,3 @@
-// Follows an element's content width, as ndekoui's useIsNarrow reads it,
-// and sends each width with the root font size, so `is_narrow` in
-// ndekoui-core decides. The script runs in the page, since Dioxus desktop
-// and mobile run Rust outside the webview.
 const mark = "__MARK__";
 const element = document.querySelector(`[data-ndekoui-narrow="${mark}"]`);
 if (!element) {

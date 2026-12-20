@@ -1,6 +1,3 @@
-//! The button that opens a select and shows its value, as Base UI's
-//! `Select.Trigger`, `Select.Value` and `Select.Icon`.
-
 use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 use ndekoui_core::button::{
@@ -31,43 +28,24 @@ const MOUSE: &str = "mouse";
 const FOCUSABLE: i32 = 0;
 const UNFOCUSABLE: i32 = -1;
 
-/// What the trigger keeps between the events of a press.
 #[derive(Clone, Copy)]
 struct Trigger {
     context: SelectContext,
-    /// The pointer type of the press under way, which the `mousedown`
-    /// handled, so its `click` does nothing more.
     press_pointer: CopyValue<Option<String>>,
-    /// The pointer type of the last `pointerdown`, empty after a key, which
-    /// a click reports.
     last_pointer: CopyValue<String>,
-    /// Counts the frames a press waits for, so a later press drops the
-    /// earlier one.
     frame: CopyValue<u64>,
 }
 
-/// The button that opens the list and shows the value, as Base UI's
-/// `Select.Trigger`: a press opens the list on the selected item, the
-/// arrow keys open it too, and typed characters pick the matching item
-/// while it is closed. Other attributes reach the `<button>`.
 #[component]
 pub fn SelectTrigger(
-    /// The button's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the trigger ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// The button's id, as Base UI's `id`: the select's own id when none.
-    #[props(into)]
-    id: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(into)] id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     let context = use_select();
     let select = context.select;
-    // A field's label points at the trigger's own id, as Base UI's
-    // `useLabelableId` in `SelectTrigger`.
     use_labelable_id(id.clone());
     let trigger = use_hook(|| Trigger {
         context,
@@ -218,23 +196,17 @@ fn tab_index_of(is_disabled: bool) -> i32 {
     FOCUSABLE
 }
 
-/// Whether the field shows the control as invalid.
 fn is_invalid_state(state: &FieldState) -> bool {
     state.valid == Some(false)
 }
 
 impl Trigger {
-    /// A `mousedown`: a release away from the trigger and the list cancels
-    /// the open, then the press opens or closes the list in the next
-    /// frame, as Floating UI's `useClick` with its `mousedown` event.
     fn mouse_down(self, event: &MouseEvent, trigger_id: &str) {
         self.arm_release(trigger_id);
         self.context.navigation.trigger_click(false);
         self.press_down(event);
     }
 
-    /// A click a `mousedown` did not handle, from a key or a screen
-    /// reader, toggles the list.
     fn click(self) {
         let pointer = self.last_pointer.cloned();
         self.note_open_method(&pointer);
@@ -265,8 +237,6 @@ impl Trigger {
         press_pointer.set(Some(pointer));
     }
 
-    /// A `keydown`: typed characters find an item, and the arrow keys open
-    /// the list or move its highlight.
     fn key_down(self, event: &KeyboardEvent) {
         self.context.typeahead.key_down(event);
         self.context.navigation.trigger_key_down(event);
@@ -276,8 +246,6 @@ impl Trigger {
         last_pointer.set(String::new());
     }
 
-    /// The focus reaching the trigger: the field learns it, the popup
-    /// comes into the page, hidden, so typing finds the items.
     fn focus(self, is_disabled: bool) {
         let select = self.context.select;
         if let Some(field) = select.field {
@@ -291,9 +259,6 @@ impl Trigger {
         });
     }
 
-    /// The focus leaving the trigger. The list takes the focus as it
-    /// opens, which leaves the field focused; any other blur tells the
-    /// field.
     fn blur(self) {
         let select = self.context.select;
         let is_open = select.is_open_now();
@@ -303,9 +268,6 @@ impl Trigger {
         select.blur_field();
     }
 
-    /// The press of Floating UI's `useClick` on `mousedown`: the primary
-    /// button toggles the list in the next frame, or at once for a screen
-    /// reader.
     fn press_down(self, event: &MouseEvent) {
         let button = event.trigger_button();
         let is_primary = button == Some(MouseButton::Primary);
@@ -362,9 +324,6 @@ impl Trigger {
         next
     }
 
-    /// A press on a closed select's trigger: a release away from the
-    /// trigger and the list closes the list the press opened, as Base UI's
-    /// `SelectTrigger` watches the next `mouseup`.
     fn arm_release(self, trigger_id: &str) {
         let select = self.context.select;
         let is_open = select.is_open_now();
@@ -373,8 +332,6 @@ impl Trigger {
         }
         let trigger_id = trigger_id.to_string();
         let positioner_id = select.positioner_id.cloned();
-        // No popup of the select carries a root owner id, so the release
-        // never lands in a menu tree.
         let root_id = String::new();
         spawn(async move {
             let mut script = document::eval(WATCH_RELEASE);
@@ -415,17 +372,10 @@ impl Trigger {
     }
 }
 
-/// The text of the value, as Base UI's `Select.Value`: the label of the
-/// selected item, or the placeholder while none is. A select whose labels
-/// are views draws the selected one. Other attributes reach its `<span>`.
 #[component]
 pub fn SelectValue(
-    /// The span's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// What shows while no value is picked.
-    #[props(into)]
-    placeholder: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] placeholder: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let select = use_select().select;
@@ -462,13 +412,9 @@ pub fn SelectValue(
     }
 }
 
-/// The icon beside the value, as Base UI's `Select.Icon`: hidden from
-/// screen readers. Other attributes reach its `<span>`.
 #[component]
 pub fn SelectIcon(
-    /// The span's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {

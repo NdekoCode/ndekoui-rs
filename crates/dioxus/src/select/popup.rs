@@ -1,7 +1,3 @@
-//! The popup of a select, as Base UI's `Select.Portal`,
-//! `Select.Positioner`, `Select.Popup`, `Select.List` and the scroll
-//! arrows.
-
 use dioxus::prelude::*;
 use ndekoui_core::popup::{InteractionType, closed_attribute, open_attribute};
 use ndekoui_core::scroll_area::{
@@ -34,8 +30,6 @@ const UP: &str = "up";
 const DOWN: &str = "down";
 const ABSOLUTE: &str = "absolute";
 
-/// Reads the scroll of an element and, when asked, the boxes of the items
-/// whose marks start with a prefix and the height of an arrow.
 const READ_SCROLL: &str = r#"
 const [scrollerId, prefix, arrowId] = await dioxus.recv();
 const scroller = document.getElementById(scrollerId);
@@ -55,7 +49,6 @@ if (!scroller) {
 }
 "#;
 
-/// Scrolls an element to an offset.
 const SET_SCROLL: &str = r#"
 const [id, top] = await dioxus.recv();
 const scroller = document.getElementById(id);
@@ -64,7 +57,6 @@ if (scroller) {
 }
 "#;
 
-/// An element's scroll, with the items and an arrow when asked for.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PageScroll {
@@ -103,9 +95,6 @@ impl PageScroll {
     }
 }
 
-/// Draws its children in a portal while the popup is in the page, as Base
-/// UI's `Select.Portal`: open, closing, or hidden while the trigger has
-/// the focus.
 #[component]
 pub fn SelectPortal(children: Element) -> Element {
     let select = use_select().select;
@@ -119,30 +108,18 @@ pub fn SelectPortal(children: Element) -> Element {
     }
 }
 
-/// Where the positioner placed the popup, which the popup reports.
 #[derive(Clone, Copy)]
 struct Placement {
     anchored: AnchorPosition,
 }
 
-/// Places the popup next to the trigger, as Base UI's
-/// `Select.Positioner`, over the transparent layer that catches the
-/// presses outside a modal select. Other attributes reach its `<div>`.
 #[component]
 pub fn SelectPositioner(
-    /// The side of the trigger the popup goes on.
     side: Option<Side>,
-    /// The gap between the trigger and the popup, in pixels.
-    #[props(default)]
-    side_offset: f64,
-    /// How the popup lines up with the trigger along the side.
+    #[props(default)] side_offset: f64,
     align: Option<Align>,
-    /// How far the popup moves along the side, in pixels.
-    #[props(default)]
-    align_offset: f64,
-    /// The positioner's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] align_offset: f64,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -211,14 +188,9 @@ pub fn SelectPositioner(
     }
 }
 
-/// The popup itself, as Base UI's `Select.Popup`: it takes the keys that
-/// move the highlight and the characters typed to find an item. Without a
-/// `SelectList` it is the list. Other attributes reach its `<div>`.
 #[component]
 pub fn SelectPopup(
-    /// The popup's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -310,21 +282,17 @@ fn role_of(has_list: bool) -> &'static str {
     LISTBOX
 }
 
-/// A key on the popup: the navigation and the typeahead take it.
 fn popup_key_down(context: SelectContext, event: &KeyboardEvent) {
     context.navigation.popup_key_down(event, false);
     context.typeahead.key_down(event);
 }
 
-/// The arrows follow the list as it opens: Base UI checks them in the
-/// frame after the popup is placed.
 fn follow_arrows(select: Select, is_open: bool) {
     let is_ending = select.transition.ending_style().is_some();
     let checks = is_open && !is_ending;
     let popup_in_page = (select.popup_in_page)();
     let has_list = (select.has_list)();
     let watched = (checks, popup_in_page, has_list);
-    // Effects run once the page has the render, and never on the server.
     let check = use_reactive((&watched,), move |((checks, in_page, _),)| {
         let ready = checks && in_page;
         if !ready {
@@ -341,8 +309,6 @@ fn follow_arrows(select: Select, is_open: bool) {
     use_effect(check);
 }
 
-/// Shows the arrows the scrolled element can scroll toward, Base UI's
-/// `handleScrollArrowVisibility`.
 fn show_arrows_of(select: Select, event: &ScrollEvent) {
     let scroll = ListScroll {
         scroll_top: event.scroll_top(),
@@ -362,8 +328,6 @@ fn set_arrows(select: Select, arrows: ScrollArrows) {
     let _ = held.try_write().map(|mut current| *current = arrows);
 }
 
-/// Reads the scroll of the list, with the items and the arrow `arrow_id`
-/// when one steps.
 async fn read_scroll(select: Select, arrow_id: Option<String>) -> Option<PageScroll> {
     let scroller_id = select.scroller_id();
     let prefix = arrow_id.as_ref().map(|_| format!("{}-", select.number));
@@ -373,14 +337,9 @@ async fn read_scroll(select: Select, arrow_id: Option<String>) -> Option<PageScr
     read.ok().flatten()
 }
 
-/// The list of the items, as Base UI's `Select.List`: it scrolls inside
-/// the popup, without a scroll bar while the popup draws scroll arrows.
-/// Other attributes reach its `<div>`.
 #[component]
 pub fn SelectList(
-    /// The list's classes.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -424,49 +383,32 @@ fn list_classes(caller: Option<String>, hides_scrollbar: bool) -> Option<String>
     Some(format!("{caller} {DISABLE_SCROLLBAR_CLASS}"))
 }
 
-/// Scrolls the list up while the pointer rests on it, as Base UI's
-/// `Select.ScrollUpArrow`; it shows once the list leaves its top.
 #[component]
 pub fn SelectScrollUpArrow(
-    /// The arrow's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the arrow stays in the page while it cannot scroll.
-    #[props(default)]
-    keep_mounted: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] keep_mounted: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     draw_arrow(true, class, keep_mounted, attributes, children)
 }
 
-/// Scrolls the list down while the pointer rests on it, as Base UI's
-/// `Select.ScrollDownArrow`; it shows until the list reaches its bottom.
 #[component]
 pub fn SelectScrollDownArrow(
-    /// The arrow's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the arrow stays in the page while it cannot scroll.
-    #[props(default)]
-    keep_mounted: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] keep_mounted: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
     draw_arrow(false, class, keep_mounted, attributes, children)
 }
 
-/// What an arrow keeps while the pointer rests on it.
 #[derive(Clone, Copy)]
 struct ArrowSteps {
-    /// Counts the runs of steps, so leaving the arrow stops the run.
     run: CopyValue<u64>,
-    /// Whether a run is under way.
     running: CopyValue<bool>,
 }
 
-/// One scroll arrow, as Base UI's `SelectScrollArrow`: the pointer moving
-/// over it scrolls the list an item at a time, every 40 ms.
 fn draw_arrow(
     is_up: bool,
     class: Option<String>,
@@ -558,8 +500,6 @@ fn stop_steps(steps: ArrowSteps) {
     running.set(false);
 }
 
-/// Scrolls the list a step every 40 ms, Base UI's `scrollNextItem`, until
-/// it reaches its edge or the pointer leaves the arrow.
 fn start_steps(select: Select, is_up: bool, arrow_id: String, steps: ArrowSteps) {
     let mut run = steps.run;
     let this_run = run.cloned() + 1;
@@ -584,8 +524,6 @@ fn start_steps(select: Select, is_up: bool, arrow_id: String, steps: ArrowSteps)
     });
 }
 
-/// One step: the list scrolls to the next item past the arrow. Tells
-/// whether the list can go on.
 async fn step(select: Select, is_up: bool, arrow_id: String) -> bool {
     let Some(page) = read_scroll(select, Some(arrow_id)).await else {
         return false;

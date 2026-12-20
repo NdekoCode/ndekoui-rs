@@ -1,9 +1,3 @@
-// What the scripts that follow a scroll share: the scrolling area, how far
-// it has gone, a value on a spring and the elements in view. It mirrors
-// `ndekoui-core`'s `motion::scroll` and `motion::follow`.
-//
-// Ported from framer-motion 14.9.1 and motion-dom 14.9.1.
-// THIRD_PARTY_NOTICES.md holds the notice.
 const container = __CONTAINER__;
 const EDGES = { start: 0, center: 0.5, end: 1 };
 function frameLoop(task) {
@@ -159,7 +153,6 @@ function offsetTransform(name, pixels) {
   }
   return `${name}(${pixels}px)`;
 }
-// How far from its target, and how fast, a spring is `seconds` later.
 function springStep({ stiffness, damping, mass }, offset, speed, seconds) {
   const frequency = Math.sqrt(stiffness / mass);
   const ratio = damping / (2 * Math.sqrt(stiffness * mass));
@@ -192,8 +185,6 @@ function springStep({ stiffness, damping, mass }, offset, speed, seconds) {
   const fastPart = fastShare * Math.exp(fast * seconds);
   return [slowPart + fastPart, slow * slowPart + fast * fastPart];
 }
-// A value that follows its target on a spring. `tick` moves it at each
-// frame, and a new target steers it from the frame after it is set.
 function springFollower(spring, value) {
   let speed = 0;
   let target = value;
@@ -235,8 +226,6 @@ function springFollower(spring, value) {
   }
   return { aim, tick, isMoving: () => lastAt !== null };
 }
-// How much faster a row runs while its container scrolls: 0 at rest, and
-// below 0 on the way up. Make a new one each time the row starts to run.
 function scrollBoost() {
   const spring = { stiffness: 400, damping: 50, mass: 1, restDelta: 0.001, restSpeed: 0.01 };
   const smooth = springFollower(spring, 0);

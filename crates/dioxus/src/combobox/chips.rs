@@ -1,6 +1,3 @@
-//! The chips of a combobox with several values, as Base UI's
-//! `Combobox.Chips`, `Combobox.Chip` and `Combobox.ChipRemove`.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
@@ -18,14 +15,11 @@ const SPACE: &str = " ";
 
 static NEXT_CHIP: AtomicU64 = AtomicU64::new(0);
 
-/// What a chip tells its remove button.
 #[derive(Clone, Copy)]
 struct ChipState {
     number: u64,
 }
 
-/// The box around the chips, as Base UI's `Combobox.Chips`: a toolbar
-/// once a value is chosen, and a press on it reaches the input.
 #[component]
 pub fn ComboboxChips(
     #[props(into)] class: Option<String>,
@@ -65,9 +59,6 @@ pub fn ComboboxChips(
     }
 }
 
-/// A chosen value, as Base UI's `Combobox.Chip`: the arrow keys move
-/// between the chips and back to the input, and Backspace or Delete takes
-/// its value out.
 #[component]
 pub fn ComboboxChip(
     #[props(into)] class: Option<String>,
@@ -165,8 +156,6 @@ fn chip_key(combobox: Combobox, number: u64, event: &KeyboardEvent) {
     }
 }
 
-/// The button that takes a chip's value out, as Base UI's
-/// `Combobox.ChipRemove`.
 #[component]
 pub fn ComboboxChipRemove(
     #[props(into)] class: Option<String>,
@@ -231,7 +220,6 @@ fn remove_chip(combobox: Combobox, number: u64) {
     combobox.focus_input();
 }
 
-/// The value of the highlighted item.
 fn active_value_of(combobox: Combobox) -> Option<String> {
     let active = (*combobox.active.peek())?;
     let items = combobox.items.peek();

@@ -1,9 +1,3 @@
-// Sends the elements of the morph group __GROUP__ to the side that leads
-// now, as `morph_frames` of ndekoui-core gives their keyframes. Each element
-// says in its mark: its group, its side (`layer` or `source`), whether it
-// keeps its size, its shadow and its name.
-//
-// Ported from motion-dom 14.9.1. THIRD_PARTY_NOTICES.md holds the notice.
 const group = "__GROUP__";
 const isOpen = __OPEN__;
 const isCut = __CUT__;
@@ -11,7 +5,6 @@ const milliseconds = __MILLISECONDS__;
 const course = __PROGRESS__;
 window.__ndekouiMorph ??= { waiting: new Map(), animations: new WeakMap() };
 const page = window.__ndekouiMorph;
-// Every element of one change asks for the morph: the last one plays it.
 const turn = {};
 page.waiting.set(group, turn);
 await null;
@@ -54,7 +47,6 @@ const memberOf = (element) => {
     drawn: boxOf(element),
   };
 };
-// In page order, so an element comes after the one around it.
 const found = document.querySelectorAll(`[data-ndekoui-morph^="${group}|"]`);
 const members = Array.from(found, memberOf);
 for (const member of members) {
@@ -111,7 +103,6 @@ const plan = (member) => {
   member.movingShadow = null;
   member.radii = null;
   if (!member.other) {
-    // An element that leaves keeps its own place.
     member.isBeside = member.leads;
     member.from = member.layout;
     member.to = member.layout;
@@ -129,7 +120,6 @@ const plan = (member) => {
     layer = member;
     source = member.other;
   }
-  // A layer that has been placed is drawn where the pair stands.
   let last = source;
   if (layer.isPlaced) {
     last = layer;
@@ -179,7 +169,6 @@ const targetOf = (member, point) => {
     top: parent.target.top + member.layout.top - parent.layout.top,
   };
 };
-// What draws one side at its target, once the element around it moved it.
 const axisOf = (member, start, length) => {
   const { layout, target, parent } = member;
   let stretch = 1;

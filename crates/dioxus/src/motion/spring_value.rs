@@ -1,12 +1,8 @@
-//! A number that follows a prop on a spring, frame by frame, as motion's
-//! `useSpring`.
-
 use dioxus::prelude::*;
 use ndekoui_core::motion::{SpringOptions, SpringValue};
 
 use crate::time::{Frames, now_ms};
 
-/// The number, its spring, and whether it follows the page's frames.
 #[derive(Clone, Copy)]
 struct Follower {
     value: Signal<f64>,
@@ -34,7 +30,6 @@ impl Follower {
         self.show(target);
     }
 
-    /// Draws the component again only when the number changes.
     fn show(self, next: f64) {
         let mut value = self.value;
         let is_same = *value.peek() == next;
@@ -43,8 +38,6 @@ impl Follower {
         }
     }
 
-    /// Moves the number at each frame until its spring rests. The task goes
-    /// with its component.
     async fn play(self) {
         let mut frames = Frames::start();
         let mut spring = self.spring;
@@ -62,9 +55,6 @@ impl Follower {
     }
 }
 
-/// The number that follows `target` on the spring of `options`. It starts
-/// at the first target, on the server too, and jumps to each new one under
-/// reduced motion. Call it on every render.
 pub fn use_spring_value(
     target: f64,
     options: SpringOptions,
@@ -86,7 +76,6 @@ pub fn use_spring_value(
         }
         follower.aim(next);
     });
-    // Effects run once the page has the render, and never on the server.
     use_effect(follow);
     value
 }

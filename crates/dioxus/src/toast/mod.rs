@@ -1,29 +1,3 @@
-//! Toasts, as the `sonner` package 2.0.8 shows them, for Dioxus. `success`,
-//! `error`, `message` and the other calls add a toast to every [`Toaster`]
-//! of the page, which stacks its toasts at a corner of the page, opens the
-//! stack on hover or with alt+T, closes each toast after its time unless the
-//! stack is open, and lets a swipe dismiss one.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::toast::{self, Toaster, ToastOptions};
-//!
-//! rsx! { Toaster {} }
-//! toast::success("Changes saved", ToastOptions::new().description("Up to date."));
-//! ```
-//!
-//! sonner's own icons, spinner and close glyph are not drawn: pass `icons`
-//! for the kinds of toast you show, as ndekoui's `Toaster` does. The rules
-//! for sonner's own look are left out of the stylesheet the stack adds, so
-//! give the toasts classes. The rules live in `ndekoui_core::toast`.
-//!
-//! Dioxus desktop and mobile run Rust outside the webview, so scripts on the
-//! page do what needs the page itself. `toaster.js` adds the stylesheet,
-//! hears the hotkey, gives the focus back, and sends the presses on a list,
-//! the selection, the system's scheme and the page's direction. `toast.js`
-//! measures a toast and keeps the pointer on what a press on it started.
-//! The region carries its `data-ndekoui-toaster` mark once it has mounted,
-//! and each toast its `data-ndekoui-toast` mark, so the scripts find them.
-
 mod item;
 mod store;
 mod toaster;
@@ -41,10 +15,8 @@ pub use store::{
 };
 pub use toaster::{ToastIcons, Toaster};
 
-/// A view a toast draws anew each time it draws it.
 pub type ToastView = Rc<dyn Fn() -> Element>;
 
-/// What a toast's title or description shows: text, or a view.
 #[derive(Clone)]
 pub enum ToastContent {
     Text(String),
@@ -52,7 +24,6 @@ pub enum ToastContent {
 }
 
 impl ToastContent {
-    /// A view, such as `ToastContent::view(|| rsx! { MorphText { text: "Ready" } })`.
     pub fn view(view: impl Fn() -> Element + 'static) -> Self {
         Self::View(Rc::new(view))
     }
@@ -77,15 +48,10 @@ impl From<String> for ToastContent {
     }
 }
 
-/// What a toast's action or cancel button runs when pressed.
 pub type ToastClick = Rc<dyn Fn(&MouseEvent)>;
 
-/// What runs when a toast is dismissed or closes on its own: it receives
-/// the toast's id.
 pub type ToastCallback = Rc<dyn Fn(&ToastId)>;
 
-/// A toast's action or cancel button: its label and what it runs. The
-/// toast closes after an action, unless it calls `prevent_default`.
 #[derive(Clone)]
 pub struct ToastAction {
     label: ToastContent,
@@ -101,8 +67,6 @@ impl ToastAction {
     }
 }
 
-/// A toast's own icon: its kind's icon from the `Toaster`, none, or this
-/// one.
 #[derive(Clone, Default)]
 pub enum ToastIcon {
     #[default]
@@ -111,8 +75,6 @@ pub enum ToastIcon {
     View(ToastView),
 }
 
-/// A toast's settings, each one left to its `Toaster` until given: `id`
-/// updates the toast shown with that id instead of adding one.
 #[derive(Clone, Default)]
 pub struct ToastOptions {
     id: Option<ToastId>,
@@ -149,8 +111,6 @@ impl ToastOptions {
         self
     }
 
-    /// The `Toaster` with this `id` shows the toast, instead of the one
-    /// without an id.
     pub fn toaster_id(mut self, toaster_id: impl Into<String>) -> Self {
         self.toaster_id = Some(toaster_id.into());
         self
@@ -176,13 +136,11 @@ impl ToastOptions {
         self
     }
 
-    /// How long the toast stays, in milliseconds; `f64::INFINITY` keeps it.
     pub fn duration(mut self, duration: f64) -> Self {
         self.duration = Some(duration);
         self
     }
 
-    /// Whether a swipe, the close button or a cancel can dismiss it.
     pub fn dismissible(mut self, dismissible: bool) -> Self {
         self.dismissible = Some(dismissible);
         self
@@ -228,7 +186,6 @@ impl ToastOptions {
         self
     }
 
-    /// The toast's inline style, written over its place in the stack.
     pub fn style(mut self, style: impl Into<String>) -> Self {
         self.style = Some(style.into());
         self
@@ -249,19 +206,16 @@ impl ToastOptions {
         self
     }
 
-    /// Runs when the toast is dismissed: swiped, closed or `dismiss`ed.
     pub fn on_dismiss(mut self, on_dismiss: impl Fn(&ToastId) + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(on_dismiss));
         self
     }
 
-    /// Runs when the toast closes on its own, its time up.
     pub fn on_auto_close(mut self, on_auto_close: impl Fn(&ToastId) + 'static) -> Self {
         self.on_auto_close = Some(Rc::new(on_auto_close));
         self
     }
 
-    /// These settings over `self`, as a toast updated by id merges them.
     fn merged(self, newer: Self) -> Self {
         Self {
             id: newer.id.or(self.id),
@@ -290,8 +244,6 @@ impl ToastOptions {
     }
 }
 
-/// What a settled promise's toast shows: its title, and settings such as
-/// a description.
 #[derive(Clone, Default)]
 pub struct ToastResult {
     title: Option<ToastContent>,
@@ -311,7 +263,6 @@ impl ToastResult {
         self
     }
 
-    /// Other settings for the settled toast.
     pub fn options(mut self, options: ToastOptions) -> Self {
         self.options = options;
         self
@@ -336,9 +287,6 @@ impl From<ToastContent> for ToastResult {
     }
 }
 
-/// The toasts of a promise: one while it runs, then one for its success or
-/// its failure. Without `loading`, only the outcome shows; without the
-/// outcome's toast, the loading one goes away.
 #[derive(Default)]
 pub struct PromiseToasts {
     loading: Option<ToastContent>,
@@ -369,19 +317,16 @@ impl PromiseToasts {
         self
     }
 
-    /// A description for the loading toast and the outcome's.
     pub fn description(mut self, description: impl Into<ToastContent>) -> Self {
         self.description = Some(description.into());
         self
     }
 
-    /// Runs once the promise has settled and its toast shows.
     pub fn finally(mut self, finally: impl FnOnce() + 'static) -> Self {
         self.finally = Some(Box::new(finally));
         self
     }
 
-    /// The loading toast's other settings.
     pub fn options(mut self, options: ToastOptions) -> Self {
         self.options = options;
         self

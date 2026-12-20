@@ -1,6 +1,3 @@
-// Moves a portal's node to the end of the chosen container, or of the node
-// of the portal around it, or of the element the app is rendered into: the
-// ancestor that is a child of <body>, where Dioxus listens for events.
 function appRootOf(element) {
   let candidate = element;
   while (candidate.parentElement && candidate.parentElement !== document.body) {

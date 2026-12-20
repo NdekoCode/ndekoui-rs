@@ -1,8 +1,3 @@
-// The page side of the command menu whose label is __LABEL__, as cmdk 1.1.1
-// does it in the page: reads an item's text for its value, moves the
-// sorted items to the end of their group, scrolls the selected item into
-// view, keeps the focus in the input as the selection changes, and keeps
-// the list's --cmdk-list-height, until Rust closes it.
 const labelId = "__LABEL__";
 const groupSelector = '[cmdk-group=""]';
 const groupItemsSelector = '[cmdk-group-items=""]';
@@ -11,7 +6,6 @@ const groupHeadingSelector = '[cmdk-group-heading=""]';
 const listSelector = '[cmdk-list=""]';
 const sizerSelector = '[cmdk-list-sizer=""]';
 
-// The root, which the hidden label opens.
 function rootElement() {
   const label = document.getElementById(labelId);
   return label?.parentElement ?? null;
@@ -21,8 +15,6 @@ function scrollNearest(element) {
   element.scrollIntoView({ block: "nearest" });
 }
 
-// The selected item, with its group's heading when it is the group's
-// first item, as cmdk's scrollSelectedIntoView.
 function scrollIntoView(id) {
   const item = document.getElementById(id);
   if (!item) {
@@ -38,8 +30,6 @@ function scrollIntoView(id) {
   scrollNearest(item);
 }
 
-// Moves the focus to the input when the input or the root has it, as cmdk
-// does as the selection changes.
 function keepFocus(inputId, listId) {
   const active = document.activeElement;
   if (!active) {
@@ -56,8 +46,6 @@ function keepFocus(inputId, listId) {
   target?.focus();
 }
 
-// Moves each item, best first, to the end of its group or of the list, as
-// cmdk's sort.
 function sort(ids) {
   const root = rootElement();
   const sizer = root?.querySelector(sizerSelector);
@@ -91,8 +79,6 @@ function readText(id) {
 let observer = null;
 let frame = 0;
 
-// Keeps the list's --cmdk-list-height at its content's height, a frame
-// after each change.
 function followHeight() {
   const root = rootElement();
   const list = root?.querySelector(listSelector);

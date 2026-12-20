@@ -1,41 +1,3 @@
-//! Base UI 1.9.0's Select for Dioxus: a root that holds the value and the
-//! open state, a trigger that shows the value, a portal, a positioner, a
-//! popup with its list, and the list's items, drawn with Base UI's
-//! attributes.
-//!
-//! ```ignore
-//! rsx! {
-//!     SelectRoot { items: priorities, default_value: "medium",
-//!         SelectTrigger {
-//!             SelectValue { placeholder: "Pick a priority" }
-//!             SelectIcon { "▼" }
-//!         }
-//!         SelectPortal {
-//!             SelectPositioner { side_offset: 6.0,
-//!                 SelectPopup {
-//!                     SelectList {
-//!                         SelectItem { value: "medium",
-//!                             SelectItemText { "Medium" }
-//!                         }
-//!                     }
-//!                 }
-//!             }
-//!         }
-//!     }
-//! }
-//! ```
-//!
-//! A press on the trigger opens the list on the selected item. The arrow
-//! keys, Home, End and typed characters move the highlight, which the
-//! focus follows; a press or Enter picks the item and closes the list.
-//! Typing on the closed trigger picks the matching item at once. A modal
-//! select locks the page's scroll and lays a transparent layer over the
-//! page, the trigger left uncovered, so a press outside closes it.
-//!
-//! Scripts read the page, since Dioxus desktop and mobile run Rust outside
-//! the webview: the items carry a `data-ndekoui-select-item` mark, by
-//! which a script reads their order and their text, and focuses them.
-
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -76,15 +38,10 @@ pub use popup::{
 };
 pub use trigger::{SelectIcon, SelectTrigger, SelectValue};
 
-/// The attribute that holds an item's mark.
 const ITEM_ATTRIBUTE: &str = "data-ndekoui-select-item";
 
 const LIST_SUFFIX: &str = "-list";
 
-/// Sends the items whose mark attribute starts with a prefix, in page
-/// order: their marks, their text, and whether they show and are
-/// disabled. Base UI's Select reads the disabled state from the attributes
-/// alone, so typing on the closed trigger reaches the hidden items.
 const READ_ITEMS: &str = r#"
 const [attribute, prefix] = await dioxus.recv();
 function isVisible(element) {
@@ -114,8 +71,6 @@ const facts = Array.from(items, (item) => {
 dioxus.send(facts);
 "#;
 
-/// Focuses the trigger with its focus ring, as the hidden input hands its
-/// focus on.
 const FOCUS_TRIGGER: &str = r#"
 const id = await dioxus.recv();
 const trigger = document.getElementById(id);
@@ -124,23 +79,16 @@ if (trigger) {
 }
 "#;
 
-/// The number of the next select, which its items' marks start with.
 static NEXT_SELECT: AtomicU64 = AtomicU64::new(0);
 
-/// An item of the list as the page shows it.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 pub(crate) struct PageItem {
-    /// The item's mark.
     pub(crate) mark: String,
-    /// Its text.
     pub(crate) label: Option<String>,
-    /// Whether the page hides it.
     pub(crate) hidden: bool,
-    /// Whether it is disabled.
     pub(crate) disabled: bool,
 }
 
-/// Reads the items whose `attribute` starts with `prefix`, in page order.
 pub(crate) async fn read_page_items(attribute: &str, prefix: String) -> Option<Vec<PageItem>> {
     let mut script = document::eval(READ_ITEMS);
     let _ = script.send((attribute, prefix));
@@ -148,19 +96,15 @@ pub(crate) async fn read_page_items(attribute: &str, prefix: String) -> Option<V
     read.ok()
 }
 
-/// The value an item holds, by its mark.
 #[derive(Clone, Debug, PartialEq)]
 struct ItemValue {
     mark: String,
     value: String,
 }
 
-/// What an event that opens or closes the list says about itself.
 #[derive(Clone, Copy, Debug, Default)]
 struct EventFacts {
-    /// The type of the event, as Floating UI's `openEvent` keeps it.
     kind: Option<&'static str>,
-    /// What closed the list, when the event closes it.
     closed_with: Option<InteractionType>,
 }
 
@@ -179,8 +123,6 @@ impl EventFacts {
         }
     }
 
-    /// A click, from the pointer `pointer_type`, or from a key when it is
-    /// empty.
     fn click(kind: &'static str, pointer_type: &str) -> Self {
         let is_virtual = pointer_type.is_empty();
         let close_event = CloseEvent::Pointer {
@@ -194,72 +136,46 @@ impl EventFacts {
     }
 }
 
-/// The select's state, which its parts read and change.
 #[derive(Clone, Copy)]
 struct Select {
-    /// The number the marks of the select's items start with.
     number: u64,
     open: Signal<bool>,
-    /// Whether the caller controls the open state.
     controlled_open: CopyValue<bool>,
     on_open_change: CopyValue<Option<EventHandler<bool>>>,
     value: Signal<Option<String>>,
-    /// Whether the caller controls the value.
     controlled_value: CopyValue<bool>,
     on_value_change: CopyValue<Option<EventHandler<Option<String>>>>,
-    /// The labels the trigger shows for the values.
     labels: Signal<Vec<ItemLabel>>,
-    /// Draws the label of a value, for items whose labels are views.
     label_view: CopyValue<Option<Callback<String, Element>>>,
     modal: bool,
     disabled: Signal<bool>,
     read_only: bool,
     required: bool,
     transition: TransitionPresence,
-    /// Whether the popup is in the page, hidden, while the trigger has the
-    /// focus, so typing on the closed trigger finds the items: Base UI's
-    /// `forceMount`.
     force_mount: Signal<bool>,
     open_method: Signal<Option<InteractionType>>,
     closed_with: Signal<Option<InteractionType>>,
     open_event: CopyValue<Option<&'static str>>,
-    /// The select's id, which the hidden input and the list take theirs
-    /// from, and the trigger unless it gives its own.
     id: Signal<String>,
-    /// The trigger's id while it is in the page.
     shown_trigger_id: Signal<Option<String>>,
-    /// The element the positioner anchors to: the trigger.
     anchor: Anchor,
     positioner_id: CopyValue<String>,
     positioner_in_page: Signal<bool>,
     popup_id: CopyValue<String>,
     popup_in_page: Signal<bool>,
-    /// Whether the popup holds a `SelectList`.
     has_list: Signal<bool>,
     items: Signal<Vec<PageItem>>,
     values: Signal<Vec<ItemValue>>,
-    /// The labels items were given for typing, by their marks, as Base
-    /// UI's `label` prop of an item.
     given_labels: CopyValue<HashMap<String, String>>,
     item_changes: Signal<u64>,
     active: Signal<Option<usize>>,
-    /// The item that keeps its tab stop after Tab or Shift+Tab took the
-    /// focus out of the open list. Base UI's portal parks the tab stops
-    /// as the focus leaves and gives them back on the next open, so the
-    /// focus manager's first tab stop, and with it the highlight, can be
-    /// this item. The first item focus of that open spends it.
     kept_tab_stop: Signal<Option<usize>>,
     typing: CopyValue<bool>,
     release: CopyValue<ReleaseGate>,
-    /// When the list last opened, in milliseconds on the page's clock: a
-    /// release reads it, as the gate's timer can resume late.
     opened_at: CopyValue<Option<f64>>,
-    /// The pointer's last height on the screen during a drag, from which
-    /// the drag's movement is measured.
     drag_screen_y: CopyValue<Option<f64>>,
     arrows: Signal<ScrollArrows>,
     arrow_count: Signal<u32>,
-    /// The side of the trigger the popup went on, while it is placed.
     side: Signal<Option<&'static str>>,
     field: Option<FieldContext>,
 }
@@ -269,9 +185,6 @@ impl Select {
         (self.open)()
     }
 
-    /// Whether the list has been open for `SELECTED_DELAY_MS`, read from
-    /// the clock: the gate's timer resumes only once the page has run the
-    /// popup's work, which in WebKit can come after a quick release.
     fn open_long_enough_now(self) -> bool {
         let Some(opened) = self.opened_at.cloned() else {
             return false;
@@ -280,9 +193,7 @@ impl Select {
         elapsed >= f64::from(SELECTED_DELAY_MS)
     }
 
-    /// Dates the open from the press that made it, read when the press
-    /// came in: the open itself waits for a frame, and WebKit can run that
-    /// frame's work well after the press.
+    // NOTE: WebKit can run the opening frame's work well after the press.
     fn date_open_from(self, pressed_at: f64) {
         let mut opened_at = self.opened_at;
         let is_opening = opened_at.peek().is_some();
@@ -297,7 +208,6 @@ impl Select {
         open.unwrap_or_default()
     }
 
-    /// Opens or closes the list, as Base UI's `SelectRoot` sets its state.
     fn set_open(self, open: bool, reason: OpenChangeReason, facts: EventFacts) {
         let Ok(current) = self.open.try_peek().map(|open| *open) else {
             return;
@@ -341,10 +251,6 @@ impl Select {
         held.set(open);
     }
 
-    /// Parks the highlighted item's tab stop as the focus leaves an
-    /// element of the open popup, as Base UI's portal does on `focusout`.
-    /// A `focusin` inside the popup right after drops it again: the focus
-    /// only moved within.
     fn note_focus_leaving(self) {
         let is_open = self.is_open_now();
         if !is_open {
@@ -355,8 +261,6 @@ impl Select {
         held.set(active);
     }
 
-    /// Keeps the highlighted item's tab stop when the focus leaves the
-    /// open list, and drops it on any other close.
     fn keep_tab_stop(self, reason: OpenChangeReason) {
         let leaves_by_focus = reason == OpenChangeReason::FocusOut;
         let mut kept = None;
@@ -369,10 +273,6 @@ impl Select {
         held.set(kept);
     }
 
-    /// The item a new highlight lands on while the kept tab stop waits:
-    /// the focus manager focuses the first tab stop in page order as the
-    /// list opens, so the kept item wins over a later highlighted one and
-    /// gives way to an earlier one, which it then stops competing with.
     fn first_tab_stop(self, index: Option<usize>) -> Option<usize> {
         let index = index?;
         let is_open = self.is_open_now();
@@ -388,9 +288,6 @@ impl Select {
         Some(index)
     }
 
-    /// Spends the kept tab stop once the focus comes into the open list.
-    /// A focus that comes in while the list is closed, as the focus
-    /// goes back after a close, leaves it for the next open.
     fn spend_tab_stop(self) {
         let is_open = self.is_open_now();
         if !is_open {
@@ -399,16 +296,12 @@ impl Select {
         self.drop_tab_stop();
     }
 
-    /// Whether a pointer opened the list, so the kept tab stop is one: a
-    /// key open highlights its own item first, which then competes with
-    /// the kept one in page order (see `first_tab_stop`).
     fn opened_by_pointer(self) -> bool {
         let method = (self.open_method)();
         let is_keyboard = method == Some(InteractionType::Keyboard);
         method.is_some() && !is_keyboard
     }
 
-    /// Drops the kept tab stop.
     fn drop_tab_stop(self) {
         let has_kept = self.kept_tab_stop.peek().is_some();
         if has_kept {
@@ -417,7 +310,6 @@ impl Select {
         }
     }
 
-    /// Picks `value`, as Base UI's `SelectRoot` sets its value.
     fn set_value(self, value: Option<String>) {
         let current = self.value.peek().clone();
         if current == value {
@@ -435,7 +327,6 @@ impl Select {
         held.set(value);
     }
 
-    /// The field around the select learns that the focus left it.
     fn blur_field(self) {
         let Some(field) = self.field else {
             return;
@@ -450,8 +341,6 @@ impl Select {
         field.commit(value.unwrap_or_default());
     }
 
-    /// Whether the popup is in the page: open, closing, or hidden for the
-    /// trigger's typing.
     fn is_drawn(self) -> bool {
         let is_mounted = self.transition.is_mounted();
         let is_forced = (self.force_mount)();
@@ -468,7 +357,6 @@ impl Select {
         items.iter().position(|item| item.mark == mark)
     }
 
-    /// The value of the item at `index`.
     fn value_at(self, index: usize) -> Option<String> {
         let items = self.items.peek();
         let mark = items.get(index)?.mark.clone();
@@ -478,8 +366,6 @@ impl Select {
         Some(found.value.clone())
     }
 
-    /// Picks the item at `index` from the keyboard and closes the list, as
-    /// a press on it would.
     fn commit_index(self, index: usize) {
         let items = self.items.peek();
         let is_item_disabled = items.get(index).is_some_and(|item| item.disabled);
@@ -494,7 +380,6 @@ impl Select {
         self.set_open(false, OpenChangeReason::ItemPress, EventFacts::key());
     }
 
-    /// The item that holds the value, by its place among the items.
     fn selected_index(self) -> Option<usize> {
         let value = self.value.read().clone()?;
         let values = self.values.read();
@@ -529,7 +414,6 @@ impl Select {
         let _ = changes.try_write().map(|mut held| *held = count + 1);
     }
 
-    /// Keeps the value the item of `mark` holds.
     fn join_value(self, mark: String, value: String) {
         let mut values = self.values;
         let Ok(mut held) = values.try_write() else {
@@ -543,7 +427,6 @@ impl Select {
         held.push(ItemValue { mark, value });
     }
 
-    /// Gives the item `mark` the label typing matches, or takes it back.
     fn set_label(self, mark: &str, label: Option<String>) {
         let mut given_labels = self.given_labels;
         let Ok(mut held) = given_labels.try_write() else {
@@ -564,7 +447,6 @@ impl Select {
         held.retain(|entry| entry.mark != mark);
     }
 
-    /// Reads the items from the page.
     fn read_items(self) {
         let prefix = format!("{}-", self.number);
         let mut items = self.items;
@@ -584,7 +466,6 @@ impl Select {
         });
     }
 
-    /// The positioner's id once it is in the page, for the scripts.
     fn shown_positioner_id(self) -> Option<String> {
         let in_page = (self.positioner_in_page)();
         if !in_page {
@@ -593,7 +474,6 @@ impl Select {
         Some(self.positioner_id.cloned())
     }
 
-    /// The popup's id once it is in the page, for the scripts.
     fn shown_popup_id(self) -> Option<String> {
         let in_page = (self.popup_in_page)();
         if !in_page {
@@ -602,18 +482,15 @@ impl Select {
         Some(self.popup_id.cloned())
     }
 
-    /// The trigger's id once it is in the page, for the scripts.
     fn shown_trigger_id(self) -> Option<String> {
         (self.shown_trigger_id)()
     }
 
-    /// The id of the list, Base UI's `${id}-list`.
     fn list_id(self) -> String {
         let id = (self.id)();
         format!("{id}{LIST_SUFFIX}")
     }
 
-    /// The id of the element that scrolls: the list, or the popup.
     fn scroller_id(self) -> String {
         let has_list = *self.has_list.peek();
         if has_list {
@@ -624,7 +501,6 @@ impl Select {
     }
 }
 
-/// What the parts of a select share.
 #[derive(Clone, Copy)]
 struct SelectContext {
     select: Select,
@@ -637,51 +513,23 @@ fn use_select() -> SelectContext {
     context.expect("a select part is drawn inside SelectRoot")
 }
 
-/// Groups the parts of a select, as Base UI's `Select.Root`. It draws the
-/// hidden `<input>` that carries the value in a form.
 #[component]
 pub fn SelectRoot(
-    /// The trigger's id; inside a field, the field gives one.
     id: Option<String>,
-    /// The selected value, for a select the caller controls.
     value: Option<Option<String>>,
-    /// The value it starts with, for a select it controls itself.
-    #[props(into)]
-    default_value: Option<String>,
-    /// Runs when the user picks a value.
+    #[props(into)] default_value: Option<String>,
     on_value_change: Option<EventHandler<Option<String>>>,
-    /// Whether the list is open, for a select the caller controls.
     open: Option<bool>,
-    /// Whether the list starts open, for a select it controls itself.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the list opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// The labels the trigger shows for the values.
-    #[props(default)]
-    items: Vec<ItemLabel>,
-    /// Draws the label the trigger shows for a value, for items whose
-    /// labels are views rather than texts, as Base UI's `items` take any
-    /// node.
+    #[props(default)] items: Vec<ItemLabel>,
     label_view: Option<Callback<String, Element>>,
-    /// The name of the value in a form.
     name: Option<String>,
-    /// Whether the select ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Whether the user can browse the list but not change the value.
-    #[props(default)]
-    read_only: bool,
-    /// Whether a form needs a value.
-    #[props(default)]
-    required: bool,
-    /// Whether the open list locks the page's scroll and catches the
-    /// presses outside it.
-    #[props(default = true)]
-    modal: bool,
-    /// Whether the pointer highlights the item under it.
-    #[props(default = true)]
-    highlight_item_on_hover: bool,
+    #[props(default)] disabled: bool,
+    #[props(default)] read_only: bool,
+    #[props(default)] required: bool,
+    #[props(default = true)] modal: bool,
+    #[props(default = true)] highlight_item_on_hover: bool,
     children: Element,
 ) -> Element {
     let field = FieldContext::use_around();
@@ -764,7 +612,6 @@ pub fn SelectRoot(
     }
 }
 
-/// Follows the props the caller may change at each render.
 fn follow_props(select: Select, control_id: &str, items: Vec<ItemLabel>, is_disabled: bool) {
     let current_id = select.id.peek().clone();
     let id_changed = current_id != control_id;
@@ -784,11 +631,9 @@ fn follow_props(select: Select, control_id: &str, items: Vec<ItemLabel>, is_disa
     }
 }
 
-/// Follows the open state and the value the caller controls.
 fn follow_controlled(select: Select, open: Option<bool>, value: Option<Option<String>>) {
     let mut controlled_value = select.controlled_value;
     controlled_value.set(value.is_some());
-    // Effects run once the page has the render, and never on the server.
     let follow_open = use_reactive((&open,), move |(given,)| {
         let Some(given) = given else {
             return;
@@ -815,12 +660,9 @@ fn follow_controlled(select: Select, open: Option<bool>, value: Option<Option<St
     use_effect(follow_value);
 }
 
-/// The list navigation of a select's items, as Base UI's `SelectRoot`
-/// sets up `useListNavigation`.
 fn navigation_options(select: Select, highlights_on_hover: bool) -> ListNavigationOptions {
     let on_navigate = use_callback(move |index: Option<usize>| {
         let is_open = select.is_open_now();
-        // The highlight stays while the list closes.
         let clears_closed = index.is_none() && !is_open;
         if clears_closed {
             return;
@@ -874,9 +716,6 @@ fn list_close_reason(close: ListClose) -> OpenChangeReason {
     }
 }
 
-/// The typeahead of a select's items, as Base UI's `SelectRoot` sets up
-/// `useTypeahead`: on the open list it moves the highlight, on the closed
-/// trigger it picks the item at once.
 fn typeahead_options(select: Select) -> TypeaheadOptions {
     let on_match = use_callback(move |index: usize| {
         let is_open = select.is_open_now();
@@ -894,8 +733,6 @@ fn typeahead_options(select: Select) -> TypeaheadOptions {
     let items = typeahead_entries(select);
     let is_open = select.is_open();
     let is_disabled = (select.disabled)();
-    // Typing on the closed trigger changes the value, which a read-only
-    // select keeps.
     let locks_closed = !is_open && select.read_only;
     TypeaheadOptions {
         open: is_open,
@@ -909,8 +746,6 @@ fn typeahead_options(select: Select) -> TypeaheadOptions {
     }
 }
 
-/// The items as the typeahead reads them: an item typing reaches is not
-/// disabled, shown or not, as Base UI's `isElementDisabled` reads it.
 fn typeahead_entries(select: Select) -> Vec<TypeaheadEntry> {
     let items = select.items.read();
     let given_labels = select.given_labels.read();
@@ -927,8 +762,6 @@ fn typeahead_entries(select: Select) -> Vec<TypeaheadEntry> {
     entries
 }
 
-/// The dismissal, the focus, the scroll lock, the field and the state a
-/// select keeps as it opens and closes.
 fn follow_select(select: Select) {
     let is_open = select.is_open();
     let is_disabled = (select.disabled)();
@@ -975,7 +808,6 @@ fn follow_select(select: Select) {
     });
     follow_release_gate(select, is_open);
     follow_field(select);
-    // A closed list forgets what opened it.
     let forget = use_reactive((&is_open,), move |(is_open,)| {
         if is_open {
             return;
@@ -984,7 +816,6 @@ fn follow_select(select: Select) {
         open_method.set(None);
     });
     use_effect(forget);
-    // A list out of the page forgets its highlight and its arrows.
     let is_mounted = select.transition.is_mounted();
     let rest = use_reactive((&is_mounted,), move |(is_mounted,)| {
         if is_mounted {
@@ -995,9 +826,6 @@ fn follow_select(select: Select) {
         arrows.set(ScrollArrows::default());
     });
     use_effect(rest);
-    // The items are read from the page each time one joins or leaves, and
-    // as the list opens or closes: the popup drawn for the closed
-    // trigger's typing hides them.
     use_effect(move || {
         let _changes = (select.item_changes)();
         let _open = (select.open)();
@@ -1006,11 +834,8 @@ fn follow_select(select: Select) {
     });
 }
 
-/// A release over an item picks it once the list has been open for a
-/// moment, as Base UI's `SelectTrigger` arms its `selectionRef`.
 fn follow_release_gate(select: Select, is_open: bool) {
     let mut runs = use_hook(|| CopyValue::new(0_u64));
-    // Effects run once the page has the render, and never on the server.
     let arm = use_reactive((&is_open,), move |(is_open,)| {
         let run = runs.cloned() + 1;
         runs.set(run);
@@ -1032,8 +857,6 @@ fn follow_release_gate(select: Select, is_open: bool) {
     use_effect(arm);
 }
 
-/// The field around the select: it holds a value while one is picked, and
-/// turns dirty and validates as the value changes.
 fn follow_field(select: Select) {
     let value = (select.value)();
     let follow = use_reactive((&value,), move |(value,)| {
@@ -1065,8 +888,6 @@ fn follow_field(select: Select) {
     use_effect(change);
 }
 
-/// Whether the hidden input reads as invalid: its field failed validation
-/// and the select takes input, as Base UI's `getValidationProps`.
 fn shows_invalid(field: Option<FieldContext>, is_disabled: bool) -> bool {
     let Some(field) = field else {
         return false;
@@ -1076,9 +897,6 @@ fn shows_invalid(field: Option<FieldContext>, is_disabled: bool) -> bool {
     is_invalid && !is_disabled
 }
 
-/// The `<input>` that carries the value in a form, out of sight, as Base
-/// UI's `SelectRoot` draws it: its focus goes to the trigger, and the
-/// browser's autofill picks an item.
 fn hidden_input(select: Select, name: Option<String>) -> Element {
     let has_name = name.is_some();
     let trigger_id = (select.id)();

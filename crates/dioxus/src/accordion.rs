@@ -1,29 +1,3 @@
-//! The headless accordion: Base UI's `Accordion`, for Dioxus.
-//!
-//! ```ignore
-//! use ndekoui_dioxus::accordion::{
-//!     Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger,
-//! };
-//!
-//! rsx! {
-//!     Accordion { default_value: vec!["plan".to_owned()],
-//!         AccordionItem { value: "plan",
-//!             AccordionHeader {
-//!                 AccordionTrigger { "Can I change my plan later?" }
-//!             }
-//!             AccordionPanel { "Yes." }
-//!         }
-//!     }
-//! }
-//! ```
-//!
-//! Each item is a collapsible whose panel is open while the root's value
-//! holds the item's value. A single accordion keeps one item open at most;
-//! `multiple` lets several stay open. The panel writes
-//! `--accordion-panel-height` and `--accordion-panel-width` as it opens and
-//! closes, as the collapsible's panel does. Base UI 1.9.0 gives the
-//! triggers no arrow keys: Tab moves between them.
-
 use dioxus::prelude::*;
 use ndekoui_core::Orientation;
 use ndekoui_core::accordion::{ACCORDION_PANEL_VARIABLES, is_item_open, item_index, next_value};
@@ -33,7 +7,6 @@ use crate::button::{Button as ButtonPrimitive, bool_text, presence};
 use crate::collapsible::{CollapsibleContext, PanelElement, use_collapsible_root};
 use crate::id::use_id;
 
-/// What the root shares with its items.
 #[derive(Clone, Copy)]
 struct AccordionContext {
     value: Signal<Vec<String>>,
@@ -42,13 +15,10 @@ struct AccordionContext {
     orientation: Signal<Orientation>,
     hidden_until_found: Signal<bool>,
     keep_mounted: Signal<bool>,
-    /// The items' ids, in the order they came, for their `data-index`.
     items: Signal<Vec<String>>,
     is_mounted: Signal<bool>,
 }
 
-/// What an item shares with its header, trigger and panel, beside the
-/// collapsible it opens.
 #[derive(Clone, Copy)]
 struct AccordionItemContext {
     accordion: AccordionContext,
@@ -58,7 +28,6 @@ struct AccordionItemContext {
     trigger_ids: Signal<PartIdState>,
 }
 
-/// What an item draws in the data attributes its parts share.
 struct ItemState {
     orientation: &'static str,
     index: i32,
@@ -87,7 +56,6 @@ impl AccordionItemContext {
         }
     }
 
-    /// The id the panel's `aria-labelledby` names.
     fn trigger_id(self) -> Option<String> {
         let generated = self.default_trigger_id.read();
         let ids = self.trigger_ids.read();
@@ -95,38 +63,17 @@ impl AccordionItemContext {
     }
 }
 
-/// Base UI's `Accordion.Root`: a `<div>` that holds which items are open.
-/// `value` holds the state for the caller, and `default_value` gives the
-/// first one. Other attributes reach the `<div>` through `attributes`.
 #[component]
 pub fn Accordion(
-    /// The values of the open items, when the caller holds the state.
     value: Option<Vec<String>>,
-    /// The values of the items open at first, when the caller does not
-    /// hold the state.
-    #[props(default)]
-    default_value: Vec<String>,
-    /// Runs with the new values each time an item opens or closes.
+    #[props(default)] default_value: Vec<String>,
     on_value_change: Option<EventHandler<Vec<String>>>,
-    /// Whether several items may stay open at once.
-    #[props(default)]
-    multiple: bool,
-    /// Whether every trigger ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Which way the items lie, down the page unless given.
+    #[props(default)] multiple: bool,
+    #[props(default)] disabled: bool,
     orientation: Option<Orientation>,
-    /// Whether closed panels stay in the page as `hidden="until-found"`,
-    /// unless a panel says otherwise.
-    #[props(default)]
-    hidden_until_found: bool,
-    /// Whether closed panels stay in the page, hidden, unless a panel says
-    /// otherwise.
-    #[props(default)]
-    keep_mounted: bool,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] hidden_until_found: bool,
+    #[props(default)] keep_mounted: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -138,8 +85,6 @@ pub fn Accordion(
     let multiple_now = use_signal(|| multiple);
     keep_current(value_now, open_values);
     keep_current(multiple_now, multiple);
-    // Tells the caller, then keeps the new values, unless the caller holds
-    // the state.
     let change_value = use_callback(move |(item, next_open): (String, bool)| {
         let current = value_now.peek().clone();
         let is_multiple = *multiple_now.peek();
@@ -163,7 +108,6 @@ pub fn Accordion(
     keep_current(context.orientation, lies);
     keep_current(context.hidden_until_found, hidden_until_found);
     keep_current(context.keep_mounted, keep_mounted);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let mut is_mounted = context.is_mounted;
         is_mounted.set(true);
@@ -180,22 +124,12 @@ pub fn Accordion(
     }
 }
 
-/// Base UI's `Accordion.Item`: a `<div>` around one header and its panel,
-/// open while the root's value holds `value`. Other attributes reach the
-/// `<div>` through `attributes`.
 #[component]
 pub fn AccordionItem(
-    /// The item's value, in place of a generated one.
-    #[props(into)]
-    value: Option<String>,
-    /// Whether the item's trigger ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// Runs with the new state each time the item opens or closes.
+    #[props(into)] value: Option<String>,
+    #[props(default)] disabled: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -207,7 +141,6 @@ pub fn AccordionItem(
     let is_open = is_item_open(&accordion.value.read(), &own_value);
     let root_disabled = *accordion.disabled.read();
     let is_disabled = disabled || root_disabled;
-    // Tells the caller, then hands the change to the root.
     let change_open = use_callback(move |next_open: bool| {
         if let Some(handler) = on_open_change {
             handler.call(next_open);
@@ -220,7 +153,6 @@ pub fn AccordionItem(
     let item = use_context_provider(|| AccordionItemContext {
         accordion,
         collapsible,
-        // The generated trigger id stands for the item in the root's list.
         item_id: CopyValue::new(default_trigger_id.clone()),
         default_trigger_id: CopyValue::new(default_trigger_id),
         trigger_ids: Signal::new(PartIdState::Initial),
@@ -243,10 +175,7 @@ pub fn AccordionItem(
     }
 }
 
-/// Adds the item to the root's list once the page has it, and drops it
-/// when it leaves, as Base UI's composite list does.
 fn use_registered_item(item: AccordionItemContext) {
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let id = item.item_id.peek().clone();
         let mut items = item.accordion.items;
@@ -265,13 +194,9 @@ fn use_registered_item(item: AccordionItemContext) {
     });
 }
 
-/// Base UI's `Accordion.Header`: the `<h3>` around an item's trigger.
-/// Other attributes reach the `<h3>` through `attributes`.
 #[component]
 pub fn AccordionHeader(
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -293,20 +218,11 @@ pub fn AccordionHeader(
     }
 }
 
-/// Base UI's `Accordion.Trigger`: a `<button>` that opens and closes its
-/// item's panel, with `aria-expanded` and, while open, `aria-controls`.
-/// Other attributes reach the `<button>` through `attributes`.
 #[component]
 pub fn AccordionTrigger(
-    /// Whether the trigger ignores the user, beside the item's `disabled`.
-    #[props(default)]
-    disabled: bool,
-    /// The trigger's `id`, in place of the generated one.
-    #[props(into)]
-    id: Option<String>,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(into)] id: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -338,7 +254,6 @@ pub fn AccordionTrigger(
     }
 }
 
-/// What the trigger's `aria-controls` names: the panel while it is open.
 fn controls_of(is_open: bool, panel_id: Option<String>) -> Option<String> {
     if !is_open {
         return None;
@@ -346,12 +261,8 @@ fn controls_of(is_open: bool, panel_id: Option<String>) -> Option<String> {
     panel_id
 }
 
-/// Registers the trigger's `id` with its item while the trigger part
-/// lives, again each time the `id` changes, as Base UI's trigger does in a
-/// layout effect.
 fn use_trigger_id(item: AccordionItemContext, own_id: Option<String>) {
     let registered = use_hook(|| CopyValue::new(None::<Option<String>>));
-    // Effects run once the page has the render, and never on the server.
     let register = use_reactive((&own_id,), move |(own_id,)| {
         let mut trigger_ids = item.trigger_ids;
         let mut ids = trigger_ids.peek().clone();
@@ -385,24 +296,12 @@ fn use_trigger_id(item: AccordionItemContext, own_id: Option<String>) {
     });
 }
 
-/// Base UI's `Accordion.Panel`: a `<div>` with the item's content and
-/// `role="region"`, in the page while open and while it closes, or always
-/// with `keep_mounted` or `hidden_until_found`, which default to the
-/// root's. Other attributes reach the `<div>` through `attributes`.
 #[component]
 pub fn AccordionPanel(
-    /// Whether the closed panel stays in the page as
-    /// `hidden="until-found"`, in place of the root's choice.
     hidden_until_found: Option<bool>,
-    /// Whether the closed panel stays in the page, hidden, in place of the
-    /// root's choice.
     keep_mounted: Option<bool>,
-    /// The panel's `id`, in place of the generated one.
-    #[props(into)]
-    id: Option<String>,
-    /// The classes of the element.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] id: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -433,8 +332,6 @@ pub fn AccordionPanel(
     }
 }
 
-/// Writes `value` into `signal` when it differs, so a render that keeps the
-/// value wakes nothing.
 fn keep_current<T: PartialEq + 'static>(signal: Signal<T>, value: T) {
     let has_changed = *signal.peek() != value;
     if has_changed {

@@ -1,10 +1,3 @@
-// The region of a sonner Toaster on the page, for the Dioxus parts. Dioxus
-// desktop and mobile run Rust outside the webview, so the script adds the
-// stacks' stylesheet, sends the keys the page hears, the presses on a list,
-// whether the page has a selection, the system's scheme and the page's
-// direction, and gives the focus back to where it was before it entered a
-// list, as sonner 2.0.8 does. The region carries its `data-ndekoui-toaster`
-// mark once it has mounted.
 const markId = await dioxus.recv();
 const stylesheet = await dioxus.recv();
 const region = document.querySelector(`[data-ndekoui-toaster="${markId}"]`);
@@ -12,7 +5,6 @@ if (!region) {
   return;
 }
 
-// sonner adds its stylesheet once, at the end of the page's head.
 if (!window.__ndekouiToasterStyle) {
   window.__ndekouiToasterStyle = true;
   const style = document.createElement("style");
@@ -20,7 +12,6 @@ if (!window.__ndekouiToasterStyle) {
   document.head.appendChild(style);
 }
 
-// The list a node is in, if it is one of the region's.
 const listOf = (node) => {
   if (!(node instanceof Element)) {
     return null;
@@ -32,13 +23,11 @@ const listOf = (node) => {
   return list;
 };
 
-// sonner keeps one reference for all its lists: the last one drawn.
 const lastList = () => {
   const lists = region.querySelectorAll(":scope > [data-sonner-toaster]");
   return lists[lists.length - 1] ?? null;
 };
 
-// A press on a toast that cannot be dismissed does not count.
 const isOnUndismissible = (event) => {
   const target = event.target;
   return target instanceof HTMLElement && target.dataset.dismissible === "false";
@@ -144,7 +133,6 @@ for (;;) {
   if (message.kind === "focusList") {
     lastList()?.focus();
   } else if (message.kind === "restoreFocus") {
-    // A list that goes away gives the focus back, if it took it.
     if (lastFocused) {
       restoreFocus();
       isFocusWithin = false;
