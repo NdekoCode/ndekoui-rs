@@ -143,6 +143,8 @@ pub mod text_shimmer_wave;
 pub mod tilt;
 #[path = "../../../../../registry/dioxus/core/timeline_animation.rs"]
 pub mod timeline_animation;
+#[path = "../../../../../registry/dioxus/core/toolbar_dynamic.rs"]
+pub mod toolbar_dynamic;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]
 pub mod word_roll;
 #[path = "../../../../../registry/dioxus/core/word_rotate.rs"]

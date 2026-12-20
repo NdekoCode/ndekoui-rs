@@ -407,6 +407,8 @@ mod tilt_spotlight;
 mod timeline_animation_releases;
 #[path = "timeline_animation/timeline_animation_changelog.rs"]
 mod timeline_animation_changelog;
+#[path = "toolbar_dynamic/toolbar_dynamic.rs"]
+mod toolbar_dynamic;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -621,6 +623,7 @@ use self::tilt_card_1::TiltCard1;
 use self::tilt_spotlight::TiltSpotlight;
 use self::timeline_animation_changelog::TimelineAnimationChangelog;
 use self::timeline_animation_releases::TimelineAnimationReleases;
+use self::toolbar_dynamic::ToolbarDynamic;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2254,6 +2257,14 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: timeline_animation_changelog_demo,
     },
     DocsExample {
+        slug: "toolbar-dynamic",
+        example: "toolbar-dynamic",
+        title: "Toolbar Dynamic",
+        page_title: "Toolbar Dynamic",
+        anchor: "toolbar-dynamic",
+        demo: toolbar_dynamic_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -3097,6 +3108,10 @@ fn timeline_animation_releases_demo() -> AnyView {
 
 fn timeline_animation_changelog_demo() -> AnyView {
     view! { <TimelineAnimationChangelog /> }.into_any()
+}
+
+fn toolbar_dynamic_demo() -> AnyView {
+    view! { <ToolbarDynamic /> }.into_any()
 }
 
 fn word_roll_billing_demo() -> AnyView {
