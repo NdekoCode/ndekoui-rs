@@ -1,8 +1,8 @@
 //! The home page, as `app/page.tsx` lays it out in ndekoui: the hero and its
 //! showcase, a statement, the AI kit, the primitives to try, a replay of an
-//! install, the editors, the questions and a closing band.
+//! install, the editors, the questions and a closing band, then the site's footer.
 //!
-//! The page draws its own header instead of taking the site's
+//! The page draws its own header and footer instead of taking the site's
 //! frame, so its bands run across the window. The links to the repository
 //! and to a hosted MCP server wait for both to exist.
 
@@ -47,6 +47,7 @@ use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::kit::page::{count_label_of, shown_primitive_count};
+use crate::site::site_footer::SiteFooter;
 use crate::site::site_header::SiteHeader;
 
 const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and Dioxus";
@@ -164,6 +165,7 @@ pub fn HomePage() -> Element {
                 div { class: SECTION, HomeFaq {} }
                 PauseOffscreen { ClosingBand {} }
             }
+            SiteFooter {}
         }
     }
 }

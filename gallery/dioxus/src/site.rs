@@ -12,7 +12,6 @@ pub mod not_found;
 pub mod offscreen_pause;
 pub mod page_events;
 pub mod preview_stage;
-#[allow(dead_code, reason = "only the home page ends with the footer")]
 pub mod site_footer;
 pub mod site_header;
 mod site_search;
