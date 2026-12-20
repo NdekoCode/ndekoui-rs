@@ -15,6 +15,7 @@ mod drag;
 mod entrance;
 mod follow;
 mod keyframe_loop;
+mod morph;
 mod pop;
 mod presence;
 mod presence_list;
@@ -39,7 +40,11 @@ pub use follow::{SpringValue, use_spring_value as use_spring_follow};
 pub use keyframe_loop::{
     EASE_IN_OUT, KeyframeLoop, KeyframeLoopNode, LoopTiming, LoopValue, use_keyframe_loop,
 };
+pub use morph::{
+    MorphGroup, MorphNode, MorphOptions, MorphSide, MorphSwap, use_morph, use_morph_group,
+};
 pub use ndekoui_core::motion::{LoopTrack, Look};
+pub use ndekoui_core::motion::{MORPH_TRANSITION, MorphShadow, without_moves};
 pub use ndekoui_core::motion::{
     BoxSides, CssTiming, CubicBezier, DragAxis, DragDirection, DragElastic, Glide, Length, MeasuredSize,
     NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode,

@@ -13,6 +13,7 @@ mod follow;
 mod interactive_ancestor;
 mod keyframe_loop;
 mod look;
+mod morph;
 mod motion_number;
 mod pop;
 mod presence;
@@ -35,6 +36,10 @@ pub use follow::SpringFollow;
 pub use interactive_ancestor::INTERACTIVE_ANCESTOR;
 pub use keyframe_loop::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopTrack, LoopValue};
 pub use look::Look;
+pub use morph::{
+    MORPH_TRANSITION, MorphCourse, MorphFade, MorphFrame, MorphPart, MorphPath, MorphShadow,
+    morph_course, morph_frames,
+};
 pub use motion_number::{
     CELL_COUNT, DigitWheel, NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState,
     WheelMove, is_drawn, number_slots, number_structure, strip_text, translate_of_cell,
