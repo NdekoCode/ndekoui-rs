@@ -16,7 +16,7 @@ use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::segments::{Segment, Segments};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum VoiceState {
+pub enum VoiceState {
     Idle,
     Listening,
     Thinking,
@@ -489,7 +489,7 @@ while (true) {
 static NEXT_ORB: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum MicStatus {
+pub enum MicStatus {
     Off,
     Starting,
     On,
@@ -508,7 +508,7 @@ fn word_of(state: VoiceState) -> &'static str {
     }
 }
 
-fn value_of(state: VoiceState) -> &'static str {
+pub fn value_of(state: VoiceState) -> &'static str {
     match state {
         VoiceState::Idle => "idle",
         VoiceState::Listening => "listening",
@@ -536,7 +536,7 @@ fn segments() -> Vec<Segment> {
         .to_vec()
 }
 
-fn still_word_of(is_still: bool) -> &'static str {
+pub fn still_word_of(is_still: bool) -> &'static str {
     if is_still {
         return "true";
     }
@@ -646,7 +646,7 @@ async fn listen(mut status: Signal<MicStatus>, mut script: Eval) {
 /// `"data-ndekoui-orb": orb.mark()` on the canvas and hand its `onmounted`
 /// event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
-struct OrbScript {
+pub struct OrbScript {
     number: u64,
     is_mounted: Signal<bool>,
     script: CopyValue<Option<Eval>>,
@@ -670,14 +670,14 @@ impl OrbScript {
         is_mounted.set(true);
     }
 
-    fn has_mounted(&self) -> bool {
+    pub fn has_mounted(&self) -> bool {
         let is_mounted = self.is_mounted;
         is_mounted()
     }
 
     /// Starts the script once, and passes the microphone's status it sends
     /// to `status`.
-    fn start(&self, status: Signal<MicStatus>) {
+    pub fn start(&self, status: Signal<MicStatus>) {
         let is_running = self.script.peek().is_some();
         if is_running {
             return;
@@ -690,7 +690,7 @@ impl OrbScript {
         spawn(listen(status, script));
     }
 
-    fn send(&self, kind: &str, value: &str) {
+    pub fn send(&self, kind: &str, value: &str) {
         let script = *self.script.peek();
         let Some(script) = script else {
             return;
@@ -699,7 +699,7 @@ impl OrbScript {
     }
 }
 
-fn use_orb_script() -> OrbScript {
+pub fn use_orb_script() -> OrbScript {
     let number = use_hook(next_orb_number);
     let is_mounted = use_signal(|| false);
     let script = use_hook(|| CopyValue::new(None::<Eval>));
@@ -717,7 +717,7 @@ fn use_orb_script() -> OrbScript {
 /// moves it only on screen and without reduced motion, else it shows a
 /// still frame.
 #[component]
-fn VoiceOrb(orb: OrbScript) -> Element {
+pub fn VoiceOrb(orb: OrbScript) -> Element {
     rsx! {
         canvas {
             "aria-hidden": "true",

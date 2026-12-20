@@ -93,7 +93,7 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
     Some((item, entry))
 }
 
-/// The page `path` asks for: the home page or the catalogue in the site's
+/// The page `path` asks for: the home page, the catalogue in the site's
 /// frame, as `app/kit/layout.tsx` frames it, a primitive's own page, the page
 /// of a docs example, a page of the component catalogue, a component's own
 /// page, a listing of blocks or templates, a block's or a template's pages, or
@@ -101,7 +101,7 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
 fn page_at(path: &str) -> Element {
     if path == HOME_PATH {
         return rsx! {
-            SiteShell { HomePage {} }
+            HomePage {}
         };
     }
     if path == CATALOGUE_PATH {

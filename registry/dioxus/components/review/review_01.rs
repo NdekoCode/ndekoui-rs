@@ -634,7 +634,7 @@ fn FrontRow(presence: PresenceRow, class: Option<&'static str>, content: Element
 /// The requests that wait for a person, one in front and the others
 /// peeking under it, and the trace of the decisions made.
 #[component]
-fn ApprovalPrompt(
+pub fn ApprovalPrompt(
     entries: Vec<ApprovalEntry>,
     on_approve: EventHandler<String>,
     on_deny: EventHandler<(String, String)>,

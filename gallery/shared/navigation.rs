@@ -5,6 +5,8 @@
 //! index, which the galleries do not serve, and everything on GitHub, since
 //! the repository of ndekoui-rs is not published yet.
 
+use std::cmp::Reverse;
+
 use super::catalogue::{BLOCKS, CatalogueGroup, bundle_groups_of, component_categories};
 
 /// One section of the site.
@@ -99,7 +101,7 @@ fn group_links(section: &str, groups: &[CatalogueGroup], all_label: &str) -> Vec
 fn largest_category_links() -> Vec<FooterLink> {
     let mut categories = component_categories();
     // The sort is stable, so categories of one size keep catalogue order.
-    categories.sort_by(|first, second| second.count.cmp(&first.count));
+    categories.sort_by_key(|category| Reverse(category.count));
     group_links("/components", &categories, "All categories")
 }
 

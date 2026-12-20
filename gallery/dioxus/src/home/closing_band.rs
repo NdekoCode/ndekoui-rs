@@ -20,7 +20,7 @@ pub fn ClosingBand() -> Element {
     rsx! {
         section {
             aria_labelledby: "closing-title",
-            class: "relative isolate overflow-hidden rounded-3xl px-4 py-20 sm:py-28",
+            class: "relative isolate overflow-hidden px-4 py-20 sm:py-28",
             span { aria_hidden: "true", class: BAND_WASH }
             TileField { class: "top-6 opacity-80" }
             div { class: "relative mx-auto flex max-w-2xl flex-col items-center gap-6 text-center",

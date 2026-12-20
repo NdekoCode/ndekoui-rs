@@ -675,7 +675,7 @@ fn FrontRow(
 /// The requests that wait for a person, one in front and the others
 /// peeking under it, and the trace of the decisions made.
 #[component]
-fn ApprovalPrompt(
+pub fn ApprovalPrompt(
     entries: Signal<Vec<ApprovalEntry>>,
     on_approve: Callback<String>,
     on_deny: Callback<(String, String)>,

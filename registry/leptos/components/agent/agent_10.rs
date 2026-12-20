@@ -341,7 +341,7 @@ pub fn Agent10() -> impl IntoView {
 /// A crew at a glance: each agent with its picture, its task and its state,
 /// and a summary of how many run, wait and failed.
 #[component]
-fn AgentRoster(
+pub fn AgentRoster(
     #[prop(into)] title: String,
     #[prop(into)] agents: Signal<Vec<RunAgent>>,
     #[prop(into, optional)] class: MaybeProp<String>,

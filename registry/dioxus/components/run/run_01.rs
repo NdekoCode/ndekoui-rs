@@ -405,7 +405,7 @@ fn result_line_of(call_id: &str) -> Option<&'static str> {
 /// A group of tool calls that folds under one line: how many ran, how many
 /// failed and how long they took.
 #[component]
-fn ToolCallGroup(
+pub fn ToolCallGroup(
     calls: Vec<ToolCall>,
     attempts: BTreeMap<String, u32>,
     on_retry: Option<EventHandler<String>>,

@@ -20,7 +20,7 @@ pub fn ClosingBand() -> impl IntoView {
     view! {
         <section
             aria-labelledby="closing-title"
-            class="relative isolate overflow-hidden rounded-3xl px-4 py-20 sm:py-28"
+            class="relative isolate overflow-hidden px-4 py-20 sm:py-28"
         >
             <span aria-hidden="true" class=BAND_WASH></span>
             <TileField class="top-6 opacity-80" />

@@ -375,7 +375,7 @@ fn LegendItem(
 /// near the limit, Compact spreads a summary over the old turns and the bar
 /// folds.
 #[component]
-fn ContextWindowBar(
+pub fn ContextWindowBar(
     budget: Signal<ContextBudget>,
     on_remove_item: Callback<String>,
     on_compact: Callback<()>,

@@ -19,7 +19,6 @@ mod reflect;
 #[path = "../../shared/rust_tones.rs"]
 mod rust_tones;
 mod scaled_frame;
-#[allow(dead_code, reason = "only the home page ends with the footer")]
 pub mod site_footer;
 pub mod site_header;
 mod site_search;
