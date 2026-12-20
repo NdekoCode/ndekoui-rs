@@ -81,6 +81,9 @@ crates = ["ndekoui-dioxus"]
 [motion-disclosure]
 crates = ["ndekoui-dioxus"]
 
+[motion-dock]
+crates = ["ndekoui-dioxus"]
+
 [motion-dotted-map]
 crates = ["ndekoui-dioxus"]
 

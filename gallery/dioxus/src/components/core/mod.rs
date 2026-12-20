@@ -31,6 +31,8 @@ pub mod dialog;
 pub mod directional_drawer;
 #[path = "../../../../../registry/dioxus/core/disclosure.rs"]
 pub mod disclosure;
+#[path = "../../../../../registry/dioxus/core/dock.rs"]
+pub mod dock;
 #[path = "../../../../../registry/dioxus/core/dotted_map.rs"]
 pub mod dotted_map;
 #[path = "../../../../../registry/dioxus/core/dotted_map_points.rs"]

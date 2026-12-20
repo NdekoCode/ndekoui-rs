@@ -103,6 +103,10 @@ mod directional_drawer_filters;
 mod disclosure_basic;
 #[path = "disclosure/disclosure_card.rs"]
 mod disclosure_card;
+#[path = "dock/apple_style_dock.rs"]
+mod apple_style_dock;
+#[path = "dock/dock_links.rs"]
+mod dock_links;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -145,6 +149,7 @@ use self::animated_number_counter::AnimatedNumberCounter;
 use self::animated_number_in_view::AnimatedNumberInView;
 use self::animated_tabs::AnimatedTabs;
 use self::animated_tabs_hover::AnimatedTabsHover;
+use self::apple_style_dock::AppleStyleDock;
 use self::border_beam_pair::BorderBeamPair;
 use self::border_beam_sync::BorderBeamSync;
 use self::border_trail_card_1::BorderTrailCard1;
@@ -176,6 +181,7 @@ use self::directional_drawer_share::DirectionalDrawerShare;
 use self::directional_drawer_sides::DirectionalDrawerSides;
 use self::disclosure_basic::DisclosureBasic;
 use self::disclosure_card::DisclosureCard;
+use self::dock_links::DockLinks;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -600,6 +606,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: disclosure_card_demo,
     },
     DocsExample {
+        slug: "dock",
+        example: "apple-style-dock",
+        title: "Apple style dock",
+        page_title: "Dock",
+        anchor: "apple-style-dock",
+        demo: apple_style_dock_demo,
+    },
+    DocsExample {
+        slug: "dock",
+        example: "dock-links",
+        title: "Links in two groups",
+        page_title: "Dock",
+        anchor: "links-in-two-groups",
+        demo: dock_links_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -984,6 +1006,18 @@ fn disclosure_basic_demo() -> Element {
 fn disclosure_card_demo() -> Element {
     rsx! {
         DisclosureCard {}
+    }
+}
+
+fn apple_style_dock_demo() -> Element {
+    rsx! {
+        AppleStyleDock {}
+    }
+}
+
+fn dock_links_demo() -> Element {
+    rsx! {
+        DockLinks {}
     }
 }
 
