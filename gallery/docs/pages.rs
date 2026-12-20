@@ -558,18 +558,9 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Vision",
                 children: &[Inline::Text("Vision")],
             },
-            Block::Paragraph(&[
-                Inline::Text(
-                    "ndekoui provides ready-to-use, customizable animated components for marketing websites and web applications, built on its own primitives, data and design language. Open-source libraries such as ",
-                ),
-                Inline::Link {
-                    href: "https://github.com/ibelick/motion-primitives",
-                    children: &[Inline::Text("Motion Primitives")],
-                },
-                Inline::Text(
-                    " gave some of the starting ideas; the credits are in the repository.",
-                ),
-            ]),
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui provides ready-to-use, customizable animated components for marketing websites and web applications, built on its own primitives, data and design language.",
+            )]),
             Block::Heading {
                 level: 3,
                 id: "easy-to-use-and-customize",
@@ -6604,20 +6595,6 @@ pub static PAGES: &[DocsPage] = &[
                     "The magnification follows the mouse only. With reduced motion, items resize without the spring.",
                 )],
             ]),
-            Block::Heading {
-                level: 2,
-                id: "credits",
-                label: "Credits",
-                children: &[Inline::Text("Credits")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("Created by "),
-                Inline::Link {
-                    href: "https://github.com/kashyap20",
-                    children: &[Inline::Text("@kashyap20")],
-                },
-                Inline::Text("."),
-            ]),
         ],
     },
     DocsPage {
@@ -6886,20 +6863,6 @@ pub static PAGES: &[DocsPage] = &[
                 &[Inline::Text(
                     "The pulse is a ring that grows and fades every 2.4 seconds. With reduced motion the ring is not drawn and the markers stay still.",
                 )],
-            ]),
-            Block::Heading {
-                level: 2,
-                id: "credits",
-                label: "Credits",
-                children: &[Inline::Text("Credits")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("The grid comes from "),
-                Inline::Link {
-                    href: "https://github.com/NTag/dotted-map",
-                    children: &[Inline::Text("dotted-map")],
-                },
-                Inline::Text(" by NTag (MIT)."),
             ]),
         ],
     },
@@ -7221,20 +7184,6 @@ pub static PAGES: &[DocsPage] = &[
                 &[Inline::Text(
                     "The atmosphere around the sphere is tinted with the page colour, so there is no glow.",
                 )],
-            ]),
-            Block::Heading {
-                level: 2,
-                id: "credits",
-                label: "Credits",
-                children: &[Inline::Text("Credits")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("The shaders and the dot map come from "),
-                Inline::Link {
-                    href: "https://github.com/shuding/cobe",
-                    children: &[Inline::Text("cobe")],
-                },
-                Inline::Text(" 2 (MIT), the colours from our tokens."),
             ]),
         ],
     },
@@ -15802,19 +15751,6 @@ pub static PAGES: &[DocsPage] = &[
                     ],
                 }],
             }),
-            Block::Heading {
-                level: 2,
-                id: "credit",
-                label: "Credit",
-                children: &[Inline::Text("Credit")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("Initiated by "),
-                Inline::Link {
-                    href: "https://github.com/bhataasim1",
-                    children: &[Inline::Text("@bhataasim1")],
-                },
-            ]),
         ],
     },
     DocsPage {
@@ -17534,19 +17470,6 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "Screen readers hear the text once; the letters around the circle are hidden from them. With reduced motion, the ring stands still.",
             )]),
-            Block::Heading {
-                level: 2,
-                id: "credit",
-                label: "Credit",
-                children: &[Inline::Text("Credit")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("Initiated by "),
-                Inline::Link {
-                    href: "https://github.com/ibtihelbs",
-                    children: &[Inline::Text("@ibtihelbs")],
-                },
-            ]),
         ],
     },
     DocsPage {
@@ -17727,19 +17650,6 @@ pub static PAGES: &[DocsPage] = &[
                     ],
                 }],
             }),
-            Block::Heading {
-                level: 2,
-                id: "credit",
-                label: "Credit",
-                children: &[Inline::Text("Credit")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("Initiated by "),
-                Inline::Link {
-                    href: "https://github.com/divyanshu-vashishth",
-                    children: &[Inline::Text("@divyanshu-vashishth")],
-                },
-            ]),
         ],
     },
     DocsPage {
@@ -21566,19 +21476,6 @@ pub static PAGES: &[DocsPage] = &[
                     ],
                 }],
             }),
-            Block::Heading {
-                level: 2,
-                id: "credits",
-                label: "Credits",
-                children: &[Inline::Text("Credits")],
-            },
-            Block::Paragraph(&[
-                Inline::Text("Initiated by "),
-                Inline::Link {
-                    href: "https://github.com/AFPedreros",
-                    children: &[Inline::Text("@AFPedreros")],
-                },
-            ]),
         ],
     },
     DocsPage {
@@ -22383,15 +22280,6 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Paragraph(&[Inline::Text(
                 "Motion Number rolls the digits of a figure on a wheel; Word Roll rolls whole words, so use it for the wording around a figure and keep the figure itself in a Motion Number. Text Roll flips every letter of a label on hover, while Word Roll answers a change of the label.",
-            )]),
-            Block::Heading {
-                level: 2,
-                id: "credits",
-                label: "Credits",
-                children: &[Inline::Text("Credits")],
-            },
-            Block::Paragraph(&[Inline::Text(
-                "The roll is inspired by the rotating city clock of the maintainer's portfolio.",
             )]),
         ],
     },

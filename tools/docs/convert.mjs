@@ -520,6 +520,9 @@ function overriddenText(text, slug, flavour) {
   return corrected;
 }
 
+/** The credits are in THIRD_PARTY_NOTICES.md, for the whole library. */
+const CREDITS_SECTION = /^## Credits?\n[\s\S]*?(?=^## |(?![\s\S]))/m;
+
 function metadataTitleOf(text, slug) {
   const match = /title: '(.*) - ndekoui'/.exec(text);
   if (match === null) {
@@ -544,7 +547,8 @@ async function convertPage(slug) {
     if (isComponentPage) {
       file = RustFile.open(flavour, rustFileOf(slug));
     }
-    const root = parseMdx(overriddenText(source, slug, flavour));
+    const text = overriddenText(source, slug, flavour);
+    const root = parseMdx(text.replace(CREDITS_SECTION, ''));
     const constants = await constantsOf(root, slug);
     const converter = new PageConverter(slug, flavour, constants, file);
     const blocks = converter.pageOf(root);

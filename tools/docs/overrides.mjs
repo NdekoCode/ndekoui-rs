@@ -38,6 +38,11 @@ export const OVERRIDES = [
     replace: 'The components play their motion with the browser, and their springs follow the curves that [Motion](https://motion.dev/) draws for the React edition of ndekoui.',
   },
   { page: '', find: '### Built around Motion', replace: '### Built around motion' },
+  {
+    page: '',
+    find: ' Open-source libraries such as [Motion Primitives](https://github.com/ibelick/motion-primitives) gave some of the starting ideas; the credits are in the repository.',
+    replace: '',
+  },
 
   // Component pages
   { page: 'animated-background', find: "feedback is important.',", replace: 'feedback is important.' },
