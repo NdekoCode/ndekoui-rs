@@ -25,7 +25,7 @@ type Step = SessionStep<MarketingState, MarketingAction>;
 
 pub fn initial() -> MarketingState {
     MarketingState {
-        period: PeriodId::SixMonths,
+        period: PeriodId::HalfYear,
         sort_key: SortKey::Leads,
         sort_direction: SortDirection::Desc,
         campaign_id: None,
@@ -119,9 +119,9 @@ pub fn script() -> Vec<Step> {
         .by(StepBy::Demo)
         .press(DEMO_CAMPAIGN_PRESS);
     vec![
-        period_step(2400.0, PeriodId::TwelveMonths),
-        period_step(PERIOD_GAP_MS, PeriodId::ThreeMonths),
-        period_step(PERIOD_GAP_MS, PeriodId::SixMonths),
+        period_step(2400.0, PeriodId::Year),
+        period_step(PERIOD_GAP_MS, PeriodId::Quarter),
+        period_step(PERIOD_GAP_MS, PeriodId::HalfYear),
         sort_step(2800.0, SortKey::Spend),
         sort_step(2400.0, SortKey::Cost),
         sort_step(2400.0, SortKey::Leads),
