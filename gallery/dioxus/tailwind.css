@@ -75,6 +75,16 @@
   animation-play-state: paused !important;
 }
 
+/* A still preview shows where every animation ends: an entrance lands at
+   once and a loop does not run (site/scaled_frame.rs). */
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+
 /* Theme change (site/theme.js): no crossfade, a circle animated from script.
    The overlay lets the pointer through, so the page stays clickable while it
    plays. Towards light the new page starts as a point, set here so no frame

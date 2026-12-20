@@ -32,6 +32,31 @@
         root.style.colorScheme = theme;
       }
     </script>
+    <script>
+      // A tile of the site is one of many live pages on the same screen, and
+      // one loop in any of them makes the browser run a frame for all of
+      // them. A page opened with `?still` answers every reduced-motion
+      // question with yes before the gallery starts, so it shows the state it
+      // keeps for people who asked for less motion.
+      {
+        const isStill = /[?&]still(?:[=&]|$)/.test(window.location.search);
+        if (isStill) {
+          document.documentElement.setAttribute("data-still", "");
+          const matchMedia = window.matchMedia.bind(window);
+          window.matchMedia = (query) => {
+            const isAboutMotion = /prefers-reduced-motion/.test(query);
+            if (!isAboutMotion) {
+              return matchMedia(query);
+            }
+            const asksForFullMotion = /no-preference/.test(query);
+            if (asksForFullMotion) {
+              return matchMedia("not all");
+            }
+            return matchMedia("all");
+          };
+        }
+      }
+    </script>
     <link rel="icon" href="/icon.svg" />
     <link rel="stylesheet" href="/tailwind.css" />
   </head>
