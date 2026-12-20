@@ -39,6 +39,7 @@ use crate::components::blocks::app_shells_02::AppShells02;
 use crate::components::blocks::app_shells_03::AppShells03;
 use crate::components::blocks::auth_01::Auth01;
 use crate::components::blocks::auth_02::Auth02;
+use crate::components::blocks::auth_03::Auth03;
 use crate::components::blocks::auth_04::Auth04;
 use crate::components::blocks::automations_01::Automations01;
 use crate::components::blocks::billing_01::Billing01;
@@ -384,6 +385,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "auth-02",
         title: "Sign up with live password rules",
         demo: auth_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-03",
+        title: "Reset password",
+        demo: auth_03,
     },
     BundlePage {
         kind: "blocks",
@@ -1352,6 +1360,12 @@ fn auth_01() -> Element {
 fn auth_02() -> Element {
     rsx! {
         Auth02 {}
+    }
+}
+
+fn auth_03() -> Element {
+    rsx! {
+        Auth03 {}
     }
 }
 

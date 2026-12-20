@@ -3353,3 +3353,6 @@ crates = ["ndekoui-leptos"]
 
 [auth-01]
 crates = ["ndekoui-leptos"]
+
+[auth-03]
+crates = ["ndekoui-leptos"]
