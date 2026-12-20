@@ -413,6 +413,7 @@ use crate::components::input::input_25::Input25;
 use crate::components::input::input_26::Input26;
 use crate::components::input::input_27::Input27;
 use crate::components::input::input_28::Input28;
+use crate::components::input::input_29::Input29;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
@@ -4097,6 +4098,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Number input with steppers",
         width: PreviewWidth::Compact,
         demo: input_28,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-29",
+        title: "Number input with chevrons",
+        width: PreviewWidth::Compact,
+        demo: input_29,
     },
     ComponentPage {
         category: "input",
@@ -9981,6 +9990,12 @@ fn input_27() -> Element {
 fn input_28() -> Element {
     rsx! {
         Input28 {}
+    }
+}
+
+fn input_29() -> Element {
+    rsx! {
+        Input29 {}
     }
 }
 
