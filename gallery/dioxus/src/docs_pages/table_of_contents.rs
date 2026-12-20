@@ -22,7 +22,7 @@ fn heading_view(heading: &Heading) -> Element {
     let id = heading.id;
     let label = heading.label;
     rsx! {
-        li { key: "{id}", class: "{line_class}",
+        li { class: "{line_class}",
             a { href: "#{id}", class: "hover:text-foreground transition-colors", "{label}" }
         }
     }
