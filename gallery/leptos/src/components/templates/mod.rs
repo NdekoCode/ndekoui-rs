@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/leptos/templates/settings/application_03/mod.rs"]
 pub mod application_03;
+#[path = "../../../../../registry/leptos/templates/agent_workspaces/application_06/mod.rs"]
+pub mod application_06;
 #[path = "../../../../../registry/leptos/templates/agent_operations/application_07/mod.rs"]
 pub mod application_07;
 #[path = "../../../../../registry/leptos/templates/pricing/marketing_03/mod.rs"]
