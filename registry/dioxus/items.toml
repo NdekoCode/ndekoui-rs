@@ -198,6 +198,9 @@ crates = ["ndekoui-dioxus"]
 [motion-spinning-text]
 crates = ["ndekoui-dioxus"]
 
+[motion-spotlight]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

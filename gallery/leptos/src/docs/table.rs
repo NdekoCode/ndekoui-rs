@@ -315,6 +315,12 @@ mod spinning_text_reverse;
 mod spinning_text_custom_transition;
 #[path = "spinning_text/spinning_text_custom_variants.rs"]
 mod spinning_text_custom_variants;
+#[path = "spotlight/spotlight_basic.rs"]
+mod spotlight_basic;
+#[path = "spotlight/spotlight_custom_color.rs"]
+mod spotlight_custom_color;
+#[path = "spotlight/spotlight_border.rs"]
+mod spotlight_border;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -487,6 +493,9 @@ use self::spinning_text_basic::SpinningTextBasic;
 use self::spinning_text_custom_transition::SpinningTextCustomTransition;
 use self::spinning_text_custom_variants::SpinningTextCustomVariants;
 use self::spinning_text_reverse::SpinningTextReverse;
+use self::spotlight_basic::SpotlightBasic;
+use self::spotlight_border::SpotlightBorder;
+use self::spotlight_custom_color::SpotlightCustomColor;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1754,6 +1763,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: spinning_text_custom_variants_demo,
     },
     DocsExample {
+        slug: "spotlight",
+        example: "spotlight-basic",
+        title: "Spotlight Basic 1",
+        page_title: "Spotlight",
+        anchor: "spotlight-basic-1",
+        demo: spotlight_basic_demo,
+    },
+    DocsExample {
+        slug: "spotlight",
+        example: "spotlight-custom-color",
+        title: "Spotlight Custom Color",
+        page_title: "Spotlight",
+        anchor: "spotlight-custom-color",
+        demo: spotlight_custom_color_demo,
+    },
+    DocsExample {
+        slug: "spotlight",
+        example: "spotlight-border",
+        title: "Spotlight Border",
+        page_title: "Spotlight",
+        anchor: "spotlight-border",
+        demo: spotlight_border_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2429,6 +2462,18 @@ fn spinning_text_custom_transition_demo() -> AnyView {
 
 fn spinning_text_custom_variants_demo() -> AnyView {
     view! { <SpinningTextCustomVariants /> }.into_any()
+}
+
+fn spotlight_basic_demo() -> AnyView {
+    view! { <SpotlightBasic /> }.into_any()
+}
+
+fn spotlight_custom_color_demo() -> AnyView {
+    view! { <SpotlightCustomColor /> }.into_any()
+}
+
+fn spotlight_border_demo() -> AnyView {
+    view! { <SpotlightBorder /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {

@@ -111,6 +111,8 @@ pub mod sliding_number;
 pub mod smooth_scroll;
 #[path = "../../../../../registry/leptos/core/spinning_text.rs"]
 pub mod spinning_text;
+#[path = "../../../../../registry/leptos/core/spotlight.rs"]
+pub mod spotlight;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
