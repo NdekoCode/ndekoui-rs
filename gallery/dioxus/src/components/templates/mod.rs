@@ -10,6 +10,8 @@ pub mod application_06;
 pub mod application_07;
 #[path = "../../../../../registry/dioxus/templates/agent_workspaces/application_10/mod.rs"]
 pub mod application_10;
+#[path = "../../../../../registry/dioxus/templates/agent_workspaces/application_12/mod.rs"]
+pub mod application_12;
 #[path = "../../../../../registry/dioxus/templates/pricing/marketing_03/mod.rs"]
 pub mod marketing_03;
 #[path = "../../../../../registry/dioxus/templates/changelog/marketing_04/mod.rs"]
