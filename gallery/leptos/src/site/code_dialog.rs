@@ -19,7 +19,7 @@ use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::dialog::{
     Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 };
-use crate::registry::{CodeFile, registry_item_of};
+use crate::registry::{CodeFile, code_files_of, registry_item_of};
 
 const CODE_SURFACE: &str =
     "relative rounded-xl bg-[hsl(240_6%_8%)] p-4 text-[13px] leading-relaxed ring-1 ring-white/10";
@@ -75,7 +75,7 @@ fn CodeFiles(files: &'static [CodeFile]) -> impl IntoView {
 }
 
 /// Shows an item's install command and its code. An item the registry's
-/// index does not list yet shows its command alone.
+/// index does not list yet has no description.
 #[component]
 pub fn CodeDialog(
     /// The item's title, such as `Button`.
@@ -90,7 +90,7 @@ pub fn CodeDialog(
         let description = item.map(|item| {
             view! { <DialogDescription>{item.description}</DialogDescription> }
         });
-        let code = item.map(|item| view! { <CodeFiles files=item.files /> });
+        let files = code_files_of(item_name);
         let install_command = install_command_of(item_name);
         let copied_command = install_command.clone();
         view! {
@@ -104,7 +104,7 @@ pub fn CodeDialog(
                 </code>
                 <CopyButton value=copied_command label="Copy install command" />
             </div>
-            {code}
+            <CodeFiles files />
         }
     };
     view! {

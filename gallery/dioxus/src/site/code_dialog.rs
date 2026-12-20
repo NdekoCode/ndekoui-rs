@@ -19,7 +19,7 @@ use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::dialog::{
     Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 };
-use crate::registry::{CodeFile, registry_item_of};
+use crate::registry::{CodeFile, code_files_of, registry_item_of};
 
 const CODE_SURFACE: &str =
     "relative rounded-xl bg-[hsl(240_6%_8%)] p-4 text-[13px] leading-relaxed ring-1 ring-white/10";
@@ -77,7 +77,7 @@ fn CodeFiles(files: &'static [CodeFile]) -> Element {
 }
 
 /// What the dialog holds, drawn once it opens. An item the registry's index
-/// does not list yet shows its command alone.
+/// does not list yet has no description.
 #[component]
 fn CodeDialogBody(title: &'static str, item_name: &'static str) -> Element {
     let item = registry_item_of(item_name);
@@ -96,9 +96,7 @@ fn CodeDialogBody(title: &'static str, item_name: &'static str) -> Element {
             }
             CopyButton { value: copied_command, label: "Copy install command" }
         }
-        if let Some(item) = item {
-            CodeFiles { files: item.files }
-        }
+        CodeFiles { files: code_files_of(item_name) }
     }
 }
 

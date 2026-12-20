@@ -30,3 +30,17 @@ include!(concat!(env!("OUT_DIR"), "/registry_items.rs"));
 pub fn registry_item_of(name: &str) -> Option<&'static RegistryItem> {
     REGISTRY_ITEMS.iter().find(|item| item.name == name)
 }
+
+/// The Rust files of the item called `name`: those the index lists, or
+/// those the registry's folders hold while the index does not list it yet.
+pub fn code_files_of(name: &str) -> &'static [CodeFile] {
+    if let Some(item) = registry_item_of(name) {
+        return item.files;
+    }
+    let mut unlisted = UNLISTED_FILES.iter();
+    let entry = unlisted.find(|(unlisted_name, _)| *unlisted_name == name);
+    let Some((_, files)) = entry else {
+        return &[];
+    };
+    files
+}

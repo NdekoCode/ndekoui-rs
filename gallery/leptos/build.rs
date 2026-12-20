@@ -1,20 +1,30 @@
 //! Writes the name, title, description and Rust files of each item of the
 //! Leptos registry, read from the index that `cargo xtask build-registry`
 //! writes, so the gallery shows the registry's own words and never retypes
-//! them.
+//! them. The files of a ported item that the index does not list yet are
+//! read from the registry's folders.
 
+#[path = "../shared/unlisted_files.rs"]
+mod unlisted_files;
+
+use std::collections::HashSet;
 use std::env;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use unlisted_files::items_in;
+
 const INDEX: &str = "../../dist/r/rs/leptos/index.json";
+/// The flavour's registry.
+const REGISTRY: &str = "../../registry/leptos";
 /// The folder the index names its files from.
 const WORKSPACE: &str = "../..";
 const OUTPUT: &str = "registry_items.rs";
 
 fn main() {
     println!("cargo::rerun-if-changed={INDEX}");
+    println!("cargo::rerun-if-changed={REGISTRY}");
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").expect("Cargo sets CARGO_MANIFEST_DIR");
     let manifest_dir = Path::new(&manifest_dir);
     let index_path = manifest_dir.join(INDEX);
@@ -42,6 +52,29 @@ fn main() {
     }
     code.push_str("];\n");
 
+    let mut listed_names = HashSet::new();
+    for item in items {
+        let name = text_of(item, "name");
+        listed_names.insert(name);
+    }
+    code.push_str("/// The Rust files of the ported items the index does not list yet.\n");
+    code.push_str("const UNLISTED_FILES: &[(&str, &[CodeFile])] = &[\n");
+    let registry = manifest_dir.join(REGISTRY);
+    for item in items_in(&registry) {
+        let name = item.name.as_str();
+        let is_listed = listed_names.contains(name);
+        if is_listed {
+            continue;
+        }
+        let mut files = String::new();
+        for file in &item.files {
+            let code_file = code_file_of(&file.target, &file.path);
+            files.push_str(&code_file);
+        }
+        writeln!(code, "    ({name:?}, &[{files}]),").expect("writing to a String cannot fail");
+    }
+    code.push_str("];\n");
+
     let out_dir = env::var("OUT_DIR").expect("Cargo sets OUT_DIR");
     let output_path = Path::new(&out_dir).join(OUTPUT);
     fs::write(output_path, code).expect("the build folder should be writable");
@@ -52,6 +85,11 @@ fn text_of<'a>(item: &'a serde_json::Value, field: &str) -> &'a str {
     value
         .as_str()
         .unwrap_or_else(|| panic!("each registry item should have a text `{field}`"))
+}
+
+/// A `CodeFile` that holds the file at `path`.
+fn code_file_of(target: &str, path: &Path) -> String {
+    format!("CodeFile {{ label: {target:?}, source: include_str!({path:?}) }}, ")
 }
 
 /// The Rust files of an item, each with its place in a project and its
@@ -69,11 +107,8 @@ fn code_files_of(item: &serde_json::Value, workspace: &Path) -> String {
         }
         let target = text_of(file, "target");
         let source_path = workspace.join(path);
-        write!(
-            code,
-            "CodeFile {{ label: {target:?}, source: include_str!({source_path:?}) }}, "
-        )
-        .expect("writing to a String cannot fail");
+        let code_file = code_file_of(target, &source_path);
+        code.push_str(&code_file);
     }
     code
 }
