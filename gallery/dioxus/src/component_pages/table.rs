@@ -373,6 +373,7 @@ use crate::components::illustration::illustration_08::Illustration08;
 use crate::components::illustration::illustration_09::Illustration09;
 use crate::components::illustration::illustration_10::Illustration10;
 use crate::components::illustration::illustration_11::Illustration11;
+use crate::components::illustration::illustration_12::Illustration12;
 use crate::components::image_cropper::image_cropper_01::ImageCropper01;
 use crate::components::image_cropper::image_cropper_02::ImageCropper02;
 use crate::components::image_cropper::image_cropper_03::ImageCropper03;
@@ -3775,6 +3776,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Region wheel",
         width: PreviewWidth::Wide,
         demo: illustration_11,
+    },
+    ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-12",
+        title: "Hello in every script",
+        width: PreviewWidth::Wide,
+        demo: illustration_12,
     },
     ComponentPage {
         category: "image-cropper",
@@ -9723,6 +9732,12 @@ fn illustration_10() -> Element {
 fn illustration_11() -> Element {
     rsx! {
         Illustration11 {}
+    }
+}
+
+fn illustration_12() -> Element {
+    rsx! {
+        Illustration12 {}
     }
 }
 
