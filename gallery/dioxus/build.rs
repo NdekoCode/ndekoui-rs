@@ -24,6 +24,8 @@ const WORKSPACE: &str = "../..";
 const OUTPUT: &str = "registry_items.rs";
 const EXAMPLES: &str = "src/docs";
 const CORE: &str = "../../registry/dioxus/core";
+/// What the index calls a primitive.
+const PRIMITIVE_TYPE: &str = "registry:ui";
 const SOURCES_OUTPUT: &str = "docs_sources.rs";
 
 fn main() {
@@ -60,6 +62,18 @@ fn write_registry_items() {
         .expect("writing to a String cannot fail");
     }
     code.push_str("];\n");
+    let mut primitive_count = 0;
+    for item in items {
+        let is_primitive = text_of(item, "type") == PRIMITIVE_TYPE;
+        if is_primitive {
+            primitive_count += 1;
+        }
+    }
+    writeln!(
+        code,
+        "/// How many primitives the registry has.\npub const PRIMITIVE_COUNT: usize = {primitive_count};"
+    )
+    .expect("writing to a String cannot fail");
 
     let mut listed_names = HashSet::new();
     for item in items {

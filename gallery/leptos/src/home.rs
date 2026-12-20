@@ -50,7 +50,8 @@ use self::states::StatesSection;
 use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
 use crate::components::ui::button::{Button, ButtonVariant};
-use crate::kit::page::{count_label_of, shown_primitive_count};
+use crate::kit::page::count_label_of;
+use crate::registry::PRIMITIVE_COUNT;
 use crate::site::site_footer::SiteFooter;
 use crate::site::site_header::SiteHeader;
 
@@ -98,7 +99,7 @@ pub fn HomePage() -> impl IntoView {
     let phrase = component_phrase();
     let blocks = count_label_of(bundle_count_of(BLOCK_KIND), "block", "blocks");
     let templates = count_label_of(bundle_count_of(TEMPLATE_KIND), "template", "templates");
-    let primitives = count_label_of(shown_primitive_count(), "primitive", "primitives");
+    let primitives = count_label_of(PRIMITIVE_COUNT, "primitive", "primitives");
     let every_primitive = || {
         view! {
             <Button variant=ButtonVariant::Outline class="rounded-full" href="/kit">

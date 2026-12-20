@@ -9,8 +9,8 @@
 use leptos::prelude::*;
 
 use super::kit_group::KitGroupSection;
-use super::{KIT_GROUPS, KitGroup, KitUnit};
-use crate::registry::registry_item_of;
+use super::{KIT_GROUPS, KitGroup};
+use crate::registry::PRIMITIVE_COUNT;
 use crate::site::scroll::scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Primitives - ndekoui";
@@ -23,34 +23,6 @@ pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     format!("{count} {plural}")
 }
 
-fn is_shown(unit: &KitUnit) -> bool {
-    let item = registry_item_of(unit.name);
-    item.is_some()
-}
-
-fn shown_count_of(group: &KitGroup) -> usize {
-    let shown = group.units.iter().filter(|unit| is_shown(unit));
-    shown.count()
-}
-
-/// Whether the registry has one of the group's primitives.
-fn has_shown_units(group: &&'static KitGroup) -> bool {
-    let count = shown_count_of(group);
-    count > 0
-}
-
-/// The groups with a primitive the registry has, in catalogue order.
-fn shown_groups() -> impl Iterator<Item = &'static KitGroup> {
-    let groups = KIT_GROUPS.iter();
-    groups.filter(has_shown_units)
-}
-
-/// How many primitives the page shows: those the registry has.
-pub fn shown_primitive_count() -> usize {
-    let counts = KIT_GROUPS.iter().map(shown_count_of);
-    counts.sum()
-}
-
 fn section_of(group: &'static KitGroup) -> impl IntoView {
     view! { <KitGroupSection group /> }
 }
@@ -58,9 +30,8 @@ fn section_of(group: &'static KitGroup) -> impl IntoView {
 #[component]
 pub fn KitPage() -> impl IntoView {
     document().set_title(PAGE_TITLE);
-    let shown_count = shown_primitive_count();
-    let count = count_label_of(shown_count, "primitive", "primitives");
-    let sections = shown_groups().map(section_of);
+    let count = count_label_of(PRIMITIVE_COUNT, "primitive", "primitives");
+    let sections = KIT_GROUPS.iter().map(section_of);
     let sections = sections.collect_view();
     Effect::new(move |_| scroll_to_named_target());
     view! {
