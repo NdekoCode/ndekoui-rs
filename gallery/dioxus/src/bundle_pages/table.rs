@@ -46,6 +46,7 @@ use crate::components::blocks::billing_01::Billing01;
 use crate::components::blocks::blog_01::Blog01;
 use crate::components::blocks::blog_02::Blog02;
 use crate::components::blocks::boards_01::Boards01;
+use crate::components::blocks::boards_02::Boards02;
 use crate::components::blocks::calendars_01::Calendars01;
 use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
@@ -435,6 +436,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "boards-01",
         title: "Kanban board",
         demo: boards_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "boards",
+        name: "boards-02",
+        title: "Board with hidden columns and filters",
+        demo: boards_02,
     },
     BundlePage {
         kind: "blocks",
@@ -1410,6 +1418,12 @@ fn blog_02() -> Element {
 fn boards_01() -> Element {
     rsx! {
         Boards01 {}
+    }
+}
+
+fn boards_02() -> Element {
+    rsx! {
+        Boards02 {}
     }
 }
 
