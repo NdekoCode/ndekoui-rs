@@ -4,6 +4,9 @@
 /* The items live in the registry, outside the gallery's folder. */
 @source "../../../registry/leptos";
 
+/* The words and classes both galleries share. */
+@source "../../shared";
+
 @custom-variant dark (&:is(.dark *));
 
 /* The fonts and base styles of ndekoui's site. */
