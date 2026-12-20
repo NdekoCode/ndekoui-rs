@@ -18,6 +18,7 @@ use crate::components::blocks::agent_ops_05::AgentOps05;
 use crate::components::blocks::agent_ops_06::AgentOps06;
 use crate::components::blocks::agent_ops_07::AgentOps07;
 use crate::components::blocks::agent_ops_08::AgentOps08;
+use crate::components::blocks::agent_ops_09::AgentOps09;
 use crate::components::blocks::agent_review_01::AgentReview01;
 use crate::components::blocks::agent_review_02::AgentReview02;
 use crate::components::blocks::agent_review_03::AgentReview03;
@@ -232,6 +233,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-ops-08",
         title: "Agent board",
         demo: agent_ops_08,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-ops",
+        name: "agent-ops-09",
+        title: "Run pivot",
+        demo: agent_ops_09,
     },
     BundlePage {
         kind: "blocks",
@@ -1186,6 +1194,12 @@ fn agent_ops_07() -> Element {
 fn agent_ops_08() -> Element {
     rsx! {
         AgentOps08 {}
+    }
+}
+
+fn agent_ops_09() -> Element {
+    rsx! {
+        AgentOps09 {}
     }
 }
 
