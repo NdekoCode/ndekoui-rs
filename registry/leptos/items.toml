@@ -3383,3 +3383,6 @@ crates = ["ndekoui-leptos"]
 
 [task-detail-02]
 crates = ["ndekoui-leptos"]
+
+[application-07]
+crates = ["ndekoui-leptos"]

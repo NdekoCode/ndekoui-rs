@@ -4,6 +4,8 @@
 
 #[path = "../../../../../registry/dioxus/templates/settings/application_03/mod.rs"]
 pub mod application_03;
+#[path = "../../../../../registry/dioxus/templates/agent_operations/application_07/mod.rs"]
+pub mod application_07;
 #[path = "../../../../../registry/dioxus/templates/pricing/marketing_03/mod.rs"]
 pub mod marketing_03;
 #[path = "../../../../../registry/dioxus/templates/changelog/marketing_04/mod.rs"]

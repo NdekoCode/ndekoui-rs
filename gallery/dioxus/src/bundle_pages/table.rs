@@ -155,6 +155,7 @@ use crate::components::blocks::testimonials_05::Testimonials05;
 use crate::components::blocks::workflows_01::Workflows01;
 use crate::components::blocks::workflows_02::Workflows02;
 use crate::components::templates::application_03::Application03;
+use crate::components::templates::application_07::Application07;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
@@ -1202,6 +1203,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "templates",
+        group: "agent-operations",
+        name: "application-07",
+        title: "Agent operations",
+        demo: application_07,
+    },
+    BundlePage {
+        kind: "templates",
         group: "changelog",
         name: "marketing-04",
         title: "Changelog page",
@@ -2122,6 +2130,12 @@ fn workflows_01() -> Element {
 fn workflows_02() -> Element {
     rsx! {
         Workflows02 {}
+    }
+}
+
+fn application_07() -> Element {
+    rsx! {
+        Application07 {}
     }
 }
 
