@@ -11,6 +11,7 @@ use tokio::task;
 
 use super::Sources;
 use super::categories::{self, CategoriesArguments};
+use super::guidelines::{self, GuidelinesArguments};
 use super::install::{self, InstallArguments};
 use super::item::{self, ItemArguments};
 use super::list::{self, ListArguments};
@@ -22,7 +23,7 @@ pub const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
     "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
-    "Find pieces with search_items, or browse with list_categories and list_items. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
+    "Find pieces with search_items, or browse with list_categories and list_items. Before writing UI around them, read get_design_guidelines once. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );
 
@@ -135,6 +136,25 @@ impl Server {
     ) -> Result<CallToolResult, ErrorData> {
         let sources = Arc::clone(&self.sources);
         let work = move || theme::answer(&sources, &arguments);
+        answer_off_thread(work).await
+    }
+
+    #[tool(
+        title = "Get design guidelines",
+        description = "The rules for writing UI that looks and moves like ndekoui: surfaces and hairlines, radius, colour, type, how to compose the primitives in Rust, the motion signatures and their timing, and what to avoid. Call it once before writing UI. Pass section with a number or a title (\"7\", \"motion\") to read one section of the design system in full, or \"all\" for the whole document.",
+        annotations(
+            title = "Get design guidelines",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn get_design_guidelines(
+        &self,
+        Parameters(arguments): Parameters<GuidelinesArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let work = move || guidelines::answer(&arguments);
         answer_off_thread(work).await
     }
 

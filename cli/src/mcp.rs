@@ -4,6 +4,7 @@
 
 mod catalogue;
 mod categories;
+mod guidelines;
 mod install;
 mod item;
 mod list;
