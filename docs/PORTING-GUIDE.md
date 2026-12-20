@@ -41,6 +41,13 @@ The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warn
 - Another item comes from its installed path, such as `crate::components::ui::button`, `crate::components::lib::motion_presets` or `crate::components::core::word_roll`. `cargo ndekoui add` rewrites these paths when a project keeps its components elsewhere.
 - Keep the demo content of the React demo.
 
+Comments:
+
+- The code carries no comment that repeats it: a clear name says it. `python3 -I tools/strip_comments.py <file or folder>` removes them.
+- What the code cannot say, such as a browser's quirk, is a `// NOTE:` of one or two lines.
+- The doc comments of the CLI's options and of the MCP server's arguments stay: people and AI editors read them as text.
+- The projects a file draws on are named in `THIRD_PARTY_NOTICES.md`, never in the code.
+
 ## React to Leptos 0.8
 
 Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,495 uses), `cn` (2,292), `usePrefersReducedMotion` (1,599), `motion` elements (1,146), `useId` (1,046), `useRef` (1,043), `useEffect` (770), `AnimatePresence` (760) and the `render` prop (364).
@@ -135,7 +142,7 @@ Over the catalogue at 02233b0, the patterns to map most often are `useState` (2,
 - In Leptos, a prop that React could change on a later render takes a `Signal<T>` or a `MaybeProp<T>` with `#[prop(into)]`, so a caller can pass a plain value or a signal. The view reads it inside a closure.
 - In Dioxus, props are plain values: Dioxus runs the component again when they change, as React does.
 - Attributes the caller adds land on the root element, as with `...props` in React: Leptos does it on its own, Dioxus through `extends = GlobalAttributes`.
-- When React spreads them on an inner element, Dioxus spreads them there too, and Leptos keeps them on the root. The item's doc comment says where they land.
+- When React spreads them on an inner element, Dioxus spreads them there too, and Leptos keeps them on the root.
 - A part that React gives a callback (`onOpenChange`, `onValueChange`) takes the same callback, with the same argument.
 - A field's value follows Base UI's `Input`: `value` when the caller holds it, `default_value` for the value it starts with, and `on_value_change` with each new value.
 - In Leptos, an attribute named after a Rust keyword goes through `attr:` with a raw name: `<Input attr:r#type="email" />`.
