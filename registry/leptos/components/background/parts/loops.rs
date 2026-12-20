@@ -1,8 +1,9 @@
-use js_sys::{Array, Function, JSON, Object, Reflect};
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::Element;
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys;
+use leptos::web_sys::js_sys::{Array, Function, JSON, Object, Reflect};
 
 use super::showing::use_showing;
 

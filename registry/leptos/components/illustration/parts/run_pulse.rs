@@ -1,8 +1,8 @@
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
+use leptos::web_sys::Element;
 use ndekoui_leptos::cn;
-use web_sys::Element;
 
 use super::geometry::{ScenePoint, place_of, span_between};
 use super::use_scene_animations::{animate, elements_in, use_scene_animations};

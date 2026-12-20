@@ -2,10 +2,10 @@ use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::Element;
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::HistoryIcon;
 use ndekoui_leptos::{cn, use_id};
-use web_sys::Element;
 
 use crate::components::hooks::use_autoplay::{
     AutoplayOptions, AutoplayStep, TypingOptions, typing_steps, use_autoplay,

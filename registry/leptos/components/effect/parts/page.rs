@@ -1,6 +1,6 @@
-use js_sys::{Array, Function, Object, Reflect};
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::Element;
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
 
 /// Writes `value` under `name` on a JavaScript object, such as a keyframe
 /// or the options of an animation.

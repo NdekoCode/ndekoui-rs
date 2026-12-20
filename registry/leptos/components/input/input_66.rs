@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
-use js_sys::{Function, JSON, Reflect};
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::Element;
 
 use super::parts::use_hover::use_hover;
 use super::parts::waitlist_stack::{StackEntry, WaitlistPerson, WaitlistStack};

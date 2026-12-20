@@ -4,6 +4,7 @@ use leptos::context::Provider;
 use leptos::ev;
 use leptos::html::Dialog as DialogTag;
 use leptos::prelude::*;
+use leptos::web_sys::EventTarget;
 use ndekoui_leptos::icons::XIcon;
 use ndekoui_leptos::motion::{
     BothNodes, CubicBezier, PresenceMotion, Target, Transition, use_presence, without_moves,
@@ -11,7 +12,6 @@ use ndekoui_leptos::motion::{
 use ndekoui_leptos::portal::Portal;
 use ndekoui_leptos::scroll_lock::use_scroll_lock;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::EventTarget;
 
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 

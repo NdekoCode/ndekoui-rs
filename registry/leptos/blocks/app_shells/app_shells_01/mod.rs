@@ -13,7 +13,7 @@ use std::borrow::Cow;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use web_sys::{EventTarget, HtmlElement};
+use leptos::web_sys::{EventTarget, HtmlElement};
 
 use crate::components::ui::animated_size::{AnimatedSize, SizeAxis};
 use crate::components::ui::sheet::{Sheet, SheetContent, SheetSide, SheetTitle};

@@ -1,9 +1,9 @@
 use leptos::html::{A, Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, FocusEvent, HtmlElement, PointerEvent};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{Element, FocusEvent, HtmlElement, PointerEvent};
 
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::ui::avatar::Avatar;

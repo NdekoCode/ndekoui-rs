@@ -1,6 +1,7 @@
 use leptos::html::Video;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use leptos::web_sys::js_sys::futures::JsFuture;
 use ndekoui_leptos::icons::{
     ChevronLeftIcon, ChevronRightIcon, CopyIcon, PadlockIcon, PanelLeftIcon, PlusIcon,
     RefreshCwIcon, ShareBoxIcon,
@@ -10,7 +11,6 @@ use ndekoui_leptos::motion::{
     use_row_presence,
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use wasm_bindgen_futures::JsFuture;
 
 /// How much of Safari's toolbar shows: the address alone, or the sidebar,
 /// history and tab glyphs with it.

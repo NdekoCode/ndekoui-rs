@@ -7,7 +7,7 @@ use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{Element, Event, HtmlElement, PointerEvent};
+use leptos::web_sys::{Element, Event, HtmlElement, PointerEvent};
 
 use super::math::Point;
 

@@ -1,5 +1,6 @@
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
+use leptos::web_sys::js_sys;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{
     CheckIcon, LinkIcon, LinkedinBrandIcon, MailIcon, Share2Icon, TwitterXIcon,

@@ -1,18 +1,18 @@
 use std::f64::consts::PI;
 
-use js_sys::{Array, Promise, Reflect};
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::svg::Svg;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use wasm_bindgen_futures::JsFuture;
-use web_sys::{
+use leptos::web_sys::js_sys::futures::JsFuture;
+use leptos::web_sys::js_sys::{Array, Promise, Reflect};
+use leptos::web_sys::{
     DomRect, Element, IntersectionObserver, IntersectionObserverEntry, IntersectionObserverInit,
     ResizeObserver,
 };
+use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
 /// How the text is marked.
 #[allow(dead_code, reason = "an app uses only some of the actions")]

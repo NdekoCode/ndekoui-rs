@@ -1,9 +1,10 @@
 //! The state of a field that reads a typed date: the text, the date it
 //! holds, a preview of the reading and the error to show.
 
-use js_sys::{Array, Date, Intl, Object, Reflect};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
+use leptos::web_sys::js_sys;
+use leptos::web_sys::js_sys::{Array, Date, Intl, Object, Reflect};
 use ndekoui_leptos::date::CalendarDate;
 use ndekoui_leptos::day_picker::label_weekday;
 

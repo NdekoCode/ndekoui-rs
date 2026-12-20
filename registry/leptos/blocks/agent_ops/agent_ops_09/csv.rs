@@ -1,6 +1,6 @@
-use js_sys::Array;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::Array;
 use leptos::web_sys::{Blob, BlobPropertyBag, HtmlElement, Url};
 use ndekoui_leptos::effect::start_timeout;
 

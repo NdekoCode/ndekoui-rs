@@ -1,11 +1,11 @@
 use leptos::prelude::*;
 use leptos::svg::{G, Svg};
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::Element;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::motion::{PlayTiming, PlayedKeyframes, observe_screen, observe_size};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 const MS_PER_SECOND: f64 = 1000.0;
 

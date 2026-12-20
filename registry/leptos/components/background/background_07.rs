@@ -4,9 +4,10 @@ use std::rc::Rc;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::HtmlElement;
+use leptos::web_sys::js_sys;
 use ndekoui_leptos::effect::{Timer, start_timeout};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::HtmlElement;
 
 use super::parts::demo_band::DemoBand;
 use super::parts::hue::DEFAULT_HUE;

@@ -103,3 +103,5 @@ pub use ndekoui_core::slider_input;
 pub use ndekoui_core::speech_envelope;
 pub use ndekoui_core::text_pattern;
 pub use ndekoui_core::text_stream;
+/// For the items whose scripts send messages of their own types.
+pub use serde;

@@ -5,6 +5,7 @@ use leptos::ev;
 use leptos::html::{Button, Div};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::dismiss::{DismissOptions, use_dismiss};
 use ndekoui_leptos::icons::XIcon;
 use ndekoui_leptos::motion::{
@@ -14,7 +15,6 @@ use ndekoui_leptos::motion::{
 use ndekoui_leptos::portal::Portal;
 use ndekoui_leptos::scroll_lock::use_scroll_lock;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::HtmlElement;
 
 /// What the trigger and the dialog share as they turn into each other.
 const FRAME: &str = "dialog";

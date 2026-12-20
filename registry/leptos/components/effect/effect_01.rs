@@ -1,8 +1,8 @@
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, FocusEvent, MouseEvent, Node, PointerEvent};
 use ndekoui_leptos::cn;
-use web_sys::{Element, FocusEvent, MouseEvent, Node, PointerEvent};
 
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 

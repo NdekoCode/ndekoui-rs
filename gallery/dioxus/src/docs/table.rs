@@ -13,66 +13,68 @@ mod android_agenda;
 mod android_dark;
 #[path = "android/android_screens.rs"]
 mod android_screens;
-#[path = "animated_background/animated_tabs.rs"]
-mod animated_tabs;
-#[path = "animated_background/animated_tabs_hover.rs"]
-mod animated_tabs_hover;
-#[path = "animated_background/animated_card_background_hover.rs"]
-mod animated_card_background_hover;
-#[path = "animated_background/segmented_control.rs"]
-mod segmented_control;
 #[path = "animated_beam/animated_beam_hub.rs"]
 mod animated_beam_hub;
+#[path = "animated_beam/animated_beam_lanes.rs"]
+mod animated_beam_lanes;
 #[path = "animated_beam/animated_beam_pipeline.rs"]
 mod animated_beam_pipeline;
 #[path = "animated_beam/animated_beam_sync.rs"]
 mod animated_beam_sync;
-#[path = "animated_beam/animated_beam_lanes.rs"]
-mod animated_beam_lanes;
-#[path = "animated_group/animated_group_preset.rs"]
-mod animated_group_preset;
+#[path = "animated_background/animated_card_background_hover.rs"]
+mod animated_card_background_hover;
 #[path = "animated_group/animated_group_custom_variants.rs"]
 mod animated_group_custom_variants;
 #[path = "animated_group/animated_group_custom_variants_2.rs"]
 mod animated_group_custom_variants_2;
+#[path = "animated_group/animated_group_preset.rs"]
+mod animated_group_preset;
 #[path = "animated_number/animated_number_basic.rs"]
 mod animated_number_basic;
 #[path = "animated_number/animated_number_counter.rs"]
 mod animated_number_counter;
 #[path = "animated_number/animated_number_in_view.rs"]
 mod animated_number_in_view;
-#[path = "border_beam/border_beam_sync.rs"]
-mod border_beam_sync;
+#[path = "animated_background/animated_tabs.rs"]
+mod animated_tabs;
+#[path = "animated_background/animated_tabs_hover.rs"]
+mod animated_tabs_hover;
+#[path = "dock/apple_style_dock.rs"]
+mod apple_style_dock;
 #[path = "border_beam/border_beam_pair.rs"]
 mod border_beam_pair;
+#[path = "border_beam/border_beam_sync.rs"]
+mod border_beam_sync;
 #[path = "border_trail/border_trail_card_1.rs"]
 mod border_trail_card_1;
 #[path = "border_trail/border_trail_card_2.rs"]
 mod border_trail_card_2;
 #[path = "border_trail/border_trail_textarea.rs"]
 mod border_trail_textarea;
-#[path = "carousel/carousel_basic.rs"]
-mod carousel_basic;
-#[path = "carousel/carousel_custom_sizes.rs"]
-mod carousel_custom_sizes;
-#[path = "carousel/carousel_spacing.rs"]
-mod carousel_spacing;
-#[path = "carousel/carousel_custom_indicator.rs"]
-mod carousel_custom_indicator;
-#[path = "carousel/carousel_autoplay.rs"]
-mod carousel_autoplay;
-#[path = "carousel/carousel_thumbnails.rs"]
-mod carousel_thumbnails;
-#[path = "carousel/carousel_slides_per_view.rs"]
-mod carousel_slides_per_view;
-#[path = "carousel/carousel_vertical.rs"]
-mod carousel_vertical;
 #[path = "carousel/carousel_auto_scroll.rs"]
 mod carousel_auto_scroll;
-#[path = "code_tree_viewer/code_tree_viewer_project.rs"]
-mod code_tree_viewer_project;
+#[path = "carousel/carousel_autoplay.rs"]
+mod carousel_autoplay;
+#[path = "carousel/carousel_basic.rs"]
+mod carousel_basic;
+#[path = "carousel/carousel_custom_indicator.rs"]
+mod carousel_custom_indicator;
+#[path = "carousel/carousel_custom_sizes.rs"]
+mod carousel_custom_sizes;
+#[path = "carousel/carousel_slides_per_view.rs"]
+mod carousel_slides_per_view;
+#[path = "carousel/carousel_spacing.rs"]
+mod carousel_spacing;
+#[path = "carousel/carousel_thumbnails.rs"]
+mod carousel_thumbnails;
+#[path = "carousel/carousel_vertical.rs"]
+mod carousel_vertical;
+#[path = "sliding_number/clock.rs"]
+mod clock;
 #[path = "code_tree_viewer/code_tree_viewer_config.rs"]
 mod code_tree_viewer_config;
+#[path = "code_tree_viewer/code_tree_viewer_project.rs"]
+mod code_tree_viewer_project;
 #[path = "confetti/confetti_button_example.rs"]
 mod confetti_button_example;
 #[path = "confetti/confetti_checklist.rs"]
@@ -83,64 +85,64 @@ mod cursor_1;
 mod cursor_2;
 #[path = "cursor/cursor_3.rs"]
 mod cursor_3;
+#[path = "safari/devices_hero.rs"]
+mod devices_hero;
 #[path = "dialog/dialog_basic.rs"]
 mod dialog_basic;
 #[path = "dialog/dialog_controlled.rs"]
 mod dialog_controlled;
-#[path = "dialog/dialog_custom_variants_transtion.rs"]
-mod dialog_custom_variants_transtion;
-#[path = "dialog/dialog_custom_exit.rs"]
-mod dialog_custom_exit;
 #[path = "dialog/dialog_custom_backdrop.rs"]
 mod dialog_custom_backdrop;
-#[path = "directional_drawer/directional_drawer_sides.rs"]
-mod directional_drawer_sides;
-#[path = "directional_drawer/directional_drawer_share.rs"]
-mod directional_drawer_share;
+#[path = "dialog/dialog_custom_exit.rs"]
+mod dialog_custom_exit;
+#[path = "dialog/dialog_custom_variants_transtion.rs"]
+mod dialog_custom_variants_transtion;
 #[path = "directional_drawer/directional_drawer_filters.rs"]
 mod directional_drawer_filters;
+#[path = "directional_drawer/directional_drawer_share.rs"]
+mod directional_drawer_share;
+#[path = "directional_drawer/directional_drawer_sides.rs"]
+mod directional_drawer_sides;
 #[path = "disclosure/disclosure_basic.rs"]
 mod disclosure_basic;
 #[path = "disclosure/disclosure_card.rs"]
 mod disclosure_card;
-#[path = "dock/apple_style_dock.rs"]
-mod apple_style_dock;
 #[path = "dock/dock_links.rs"]
 mod dock_links;
-#[path = "dotted_map/dotted_map_offices.rs"]
-mod dotted_map_offices;
 #[path = "dotted_map/dotted_map_card.rs"]
 mod dotted_map_card;
+#[path = "dotted_map/dotted_map_offices.rs"]
+mod dotted_map_offices;
 #[path = "globe/globe_cities.rs"]
 mod globe_cities;
 #[path = "globe/globe_focus.rs"]
 mod globe_focus;
-#[path = "glow_effect/glow_effect_card_background.rs"]
-mod glow_effect_card_background;
 #[path = "glow_effect/glow_effect_button.rs"]
 mod glow_effect_button;
+#[path = "glow_effect/glow_effect_card_background.rs"]
+mod glow_effect_card_background;
 #[path = "glow_effect/glow_effect_card_mode.rs"]
 mod glow_effect_card_mode;
-#[path = "highlighter/highlighter_paragraph.rs"]
-mod highlighter_paragraph;
 #[path = "highlighter/highlighter_actions.rs"]
 mod highlighter_actions;
-#[path = "highlighter/highlighter_toggle.rs"]
-mod highlighter_toggle;
 #[path = "highlighter/highlighter_multiline.rs"]
 mod highlighter_multiline;
-#[path = "horizontal_scroll/horizontal_scroll_scenes.rs"]
-mod horizontal_scroll_scenes;
+#[path = "highlighter/highlighter_paragraph.rs"]
+mod highlighter_paragraph;
+#[path = "highlighter/highlighter_toggle.rs"]
+mod highlighter_toggle;
 #[path = "horizontal_scroll/horizontal_scroll_progress.rs"]
 mod horizontal_scroll_progress;
-#[path = "hover_cards/hover_cards_zoom.rs"]
-mod hover_cards_zoom;
+#[path = "horizontal_scroll/horizontal_scroll_scenes.rs"]
+mod horizontal_scroll_scenes;
 #[path = "hover_cards/hover_cards_rise.rs"]
 mod hover_cards_rise;
 #[path = "hover_cards/hover_cards_tilt.rs"]
 mod hover_cards_tilt;
 #[path = "hover_cards/hover_cards_trace.rs"]
 mod hover_cards_trace;
+#[path = "hover_cards/hover_cards_zoom.rs"]
+mod hover_cards_zoom;
 #[path = "image_accordion/image_accordion_basic.rs"]
 mod image_accordion_basic;
 #[path = "image_accordion/image_accordion_links.rs"]
@@ -149,28 +151,28 @@ mod image_accordion_links;
 mod image_accordion_vertical;
 #[path = "image_comparison/image_comparison_basic.rs"]
 mod image_comparison_basic;
+#[path = "image_comparison/image_comparison_custom_slider.rs"]
+mod image_comparison_custom_slider;
 #[path = "image_comparison/image_comparison_hover.rs"]
 mod image_comparison_hover;
 #[path = "image_comparison/image_comparison_spring.rs"]
 mod image_comparison_spring;
-#[path = "image_comparison/image_comparison_custom_slider.rs"]
-mod image_comparison_custom_slider;
-#[path = "image_reveal/image_reveal_portfolio.rs"]
-mod image_reveal_portfolio;
 #[path = "image_reveal/image_reveal_compact.rs"]
 mod image_reveal_compact;
+#[path = "image_reveal/image_reveal_portfolio.rs"]
+mod image_reveal_portfolio;
 #[path = "image_tabs/image_tabs_features.rs"]
 mod image_tabs_features;
-#[path = "image_tabs/image_tabs_thumbnails.rs"]
-mod image_tabs_thumbnails;
 #[path = "image_tabs/image_tabs_seasons.rs"]
 mod image_tabs_seasons;
+#[path = "image_tabs/image_tabs_thumbnails.rs"]
+mod image_tabs_thumbnails;
 #[path = "image_trail/image_trail_basic.rs"]
 mod image_trail_basic;
-#[path = "image_trail/image_trail_stack.rs"]
-mod image_trail_stack;
 #[path = "image_trail/image_trail_small.rs"]
 mod image_trail_small;
+#[path = "image_trail/image_trail_stack.rs"]
+mod image_trail_stack;
 #[path = "in_view/in_view_basic.rs"]
 mod in_view_basic;
 #[path = "in_view/in_view_basic_multiple.rs"]
@@ -183,38 +185,38 @@ mod infinite_slider_basic;
 mod infinite_slider_hover_speed;
 #[path = "infinite_slider/infinite_slider_vertical.rs"]
 mod infinite_slider_vertical;
-#[path = "iphone/iphone_tasks.rs"]
-mod iphone_tasks;
-#[path = "iphone/iphone_screens.rs"]
-mod iphone_screens;
 #[path = "iphone/iphone_finishes.rs"]
 mod iphone_finishes;
-#[path = "lens/lens_image.rs"]
-mod lens_image;
+#[path = "iphone/iphone_screens.rs"]
+mod iphone_screens;
+#[path = "iphone/iphone_tasks.rs"]
+mod iphone_tasks;
 #[path = "lens/lens_fine_print.rs"]
 mod lens_fine_print;
+#[path = "lens/lens_image.rs"]
+mod lens_image;
 #[path = "linear_modal/linear_modal_features.rs"]
 mod linear_modal_features;
 #[path = "linear_modal/linear_modal_release_notes.rs"]
 mod linear_modal_release_notes;
-#[path = "magic_card/magic_card_usage.rs"]
-mod magic_card_usage;
 #[path = "magic_card/magic_card_neutral.rs"]
 mod magic_card_neutral;
+#[path = "magic_card/magic_card_usage.rs"]
+mod magic_card_usage;
 #[path = "magnetic/magnetic_basic.rs"]
 mod magnetic_basic;
 #[path = "magnetic/magnetic_nested.rs"]
 mod magnetic_nested;
-#[path = "magnified_doc/magnified_doc_workspace.rs"]
-mod magnified_doc_workspace;
 #[path = "magnified_doc/magnified_doc_wallpapers.rs"]
 mod magnified_doc_wallpapers;
-#[path = "marquee/marquee_wordmarks.rs"]
-mod marquee_wordmarks;
+#[path = "magnified_doc/magnified_doc_workspace.rs"]
+mod magnified_doc_workspace;
 #[path = "marquee/marquee_rows.rs"]
 mod marquee_rows;
 #[path = "marquee/marquee_vertical.rs"]
 mod marquee_vertical;
+#[path = "marquee/marquee_wordmarks.rs"]
+mod marquee_wordmarks;
 #[path = "masonry_grid/masonry_grid_images.rs"]
 mod masonry_grid_images;
 #[path = "masonry_grid/masonry_grid_mixed.rs"]
@@ -231,142 +233,140 @@ mod morphing_popover_basic;
 mod morphing_popover_custom_transition_variants;
 #[path = "morphing_popover/morphing_popover_textarea.rs"]
 mod morphing_popover_textarea;
-#[path = "motion_number/motion_number_price.rs"]
-mod motion_number_price;
+#[path = "motion_number/motion_number_change.rs"]
+mod motion_number_change;
 #[path = "motion_number/motion_number_counter.rs"]
 mod motion_number_counter;
 #[path = "motion_number/motion_number_followers.rs"]
 mod motion_number_followers;
-#[path = "motion_number/motion_number_change.rs"]
-mod motion_number_change;
+#[path = "motion_number/motion_number_price.rs"]
+mod motion_number_price;
 #[path = "orbiting_circles/orbiting_circles_integrations.rs"]
 mod orbiting_circles_integrations;
 #[path = "orbiting_circles/orbiting_circles_team.rs"]
 mod orbiting_circles_team;
-#[path = "post_card/post_card_text.rs"]
-mod post_card_text;
 #[path = "post_card/post_card_media.rs"]
 mod post_card_media;
+#[path = "post_card/post_card_text.rs"]
+mod post_card_text;
 #[path = "progressive_blur/progressive_blur_basic.rs"]
 mod progressive_blur_basic;
 #[path = "progressive_blur/progressive_blur_hover.rs"]
 mod progressive_blur_hover;
-#[path = "progressive_blur/progressive_blur_slider.rs"]
-mod progressive_blur_slider;
 #[path = "progressive_blur/progressive_blur_scroll.rs"]
 mod progressive_blur_scroll;
+#[path = "progressive_blur/progressive_blur_slider.rs"]
+mod progressive_blur_slider;
 #[path = "reorder_list/reorder_list_priorities.rs"]
 mod reorder_list_priorities;
 #[path = "reorder_list/reorder_list_queue.rs"]
 mod reorder_list_queue;
 #[path = "reorder_list/reorder_list_sidebar.rs"]
 mod reorder_list_sidebar;
-#[path = "safari/safari_picture.rs"]
-mod safari_picture;
 #[path = "safari/safari_block.rs"]
 mod safari_block;
-#[path = "safari/safari_pages.rs"]
-mod safari_pages;
 #[path = "safari/safari_dark.rs"]
 mod safari_dark;
-#[path = "safari/devices_hero.rs"]
-mod devices_hero;
-#[path = "scroll_animation/scroll_animation_presets.rs"]
-mod scroll_animation_presets;
+#[path = "safari/safari_pages.rs"]
+mod safari_pages;
+#[path = "safari/safari_picture.rs"]
+mod safari_picture;
 #[path = "scroll_animation/scroll_animation_parallax.rs"]
 mod scroll_animation_parallax;
+#[path = "scroll_animation/scroll_animation_presets.rs"]
+mod scroll_animation_presets;
 #[path = "scroll_progress/scroll_progress_basic_1.rs"]
 mod scroll_progress_basic_1;
 #[path = "scroll_progress/scroll_progress_basic_2.rs"]
 mod scroll_progress_basic_2;
 #[path = "scroll_progress/scroll_progress_basic_3.rs"]
 mod scroll_progress_basic_3;
-#[path = "scroll_text/scroll_text_word.rs"]
-mod scroll_text_word;
 #[path = "scroll_text/scroll_text_character.rs"]
 mod scroll_text_character;
 #[path = "scroll_text/scroll_text_highlight.rs"]
 mod scroll_text_highlight;
-#[path = "scroll_text_marquee/scroll_text_marquee_unidirectional.rs"]
-mod scroll_text_marquee_unidirectional;
 #[path = "scroll_text_marquee/scroll_text_marquee_bidirectional.rs"]
 mod scroll_text_marquee_bidirectional;
-#[path = "scroll_velocity/scroll_velocity_text.rs"]
-mod scroll_velocity_text;
+#[path = "scroll_text_marquee/scroll_text_marquee_unidirectional.rs"]
+mod scroll_text_marquee_unidirectional;
+#[path = "scroll_text/scroll_text_word.rs"]
+mod scroll_text_word;
 #[path = "scroll_velocity/scroll_velocity_scenes.rs"]
 mod scroll_velocity_scenes;
-#[path = "shine_border/shine_border_update.rs"]
-mod shine_border_update;
+#[path = "scroll_velocity/scroll_velocity_text.rs"]
+mod scroll_velocity_text;
+#[path = "animated_background/segmented_control.rs"]
+mod segmented_control;
 #[path = "shine_border/shine_border_hover.rs"]
 mod shine_border_hover;
-#[path = "sliding_number/clock.rs"]
-mod clock;
-#[path = "sliding_number/sliding_slider.rs"]
-mod sliding_slider;
+#[path = "shine_border/shine_border_update.rs"]
+mod shine_border_update;
 #[path = "sliding_number/sliding_basic.rs"]
 mod sliding_basic;
+#[path = "sliding_number/sliding_slider.rs"]
+mod sliding_slider;
 #[path = "smooth_scroll/smooth_scroll_compare.rs"]
 mod smooth_scroll_compare;
 #[path = "smooth_scroll/smooth_scroll_nested.rs"]
 mod smooth_scroll_nested;
 #[path = "spinning_text/spinning_text_basic.rs"]
 mod spinning_text_basic;
-#[path = "spinning_text/spinning_text_reverse.rs"]
-mod spinning_text_reverse;
 #[path = "spinning_text/spinning_text_custom_transition.rs"]
 mod spinning_text_custom_transition;
 #[path = "spinning_text/spinning_text_custom_variants.rs"]
 mod spinning_text_custom_variants;
+#[path = "spinning_text/spinning_text_reverse.rs"]
+mod spinning_text_reverse;
 #[path = "spotlight/spotlight_basic.rs"]
 mod spotlight_basic;
-#[path = "spotlight/spotlight_custom_color.rs"]
-mod spotlight_custom_color;
 #[path = "spotlight/spotlight_border.rs"]
 mod spotlight_border;
-#[path = "spotlight_cards/spotlight_cards_templates.rs"]
-mod spotlight_cards_templates;
 #[path = "spotlight_cards/spotlight_cards_settings.rs"]
 mod spotlight_cards_settings;
-#[path = "stacking_cards/stacking_cards_projects.rs"]
-mod stacking_cards_projects;
+#[path = "spotlight_cards/spotlight_cards_templates.rs"]
+mod spotlight_cards_templates;
+#[path = "spotlight/spotlight_custom_color.rs"]
+mod spotlight_custom_color;
 #[path = "stacking_cards/stacking_cards_principles.rs"]
 mod stacking_cards_principles;
-#[path = "sticky_scroll/sticky_scroll_tour.rs"]
-mod sticky_scroll_tour;
+#[path = "stacking_cards/stacking_cards_projects.rs"]
+mod stacking_cards_projects;
 #[path = "sticky_scroll/sticky_scroll_sections.rs"]
 mod sticky_scroll_sections;
+#[path = "sticky_scroll/sticky_scroll_tour.rs"]
+mod sticky_scroll_tour;
 #[path = "swap_grid/swap_grid_dashboard.rs"]
 mod swap_grid_dashboard;
-#[path = "swap_grid/swap_grid_shortcuts.rs"]
-mod swap_grid_shortcuts;
 #[path = "swap_grid/swap_grid_moodboard.rs"]
 mod swap_grid_moodboard;
-#[path = "terminal/terminal_install.rs"]
-mod terminal_install;
+#[path = "swap_grid/swap_grid_shortcuts.rs"]
+mod swap_grid_shortcuts;
 #[path = "terminal/terminal_deploy.rs"]
 mod terminal_deploy;
-#[path = "text_3d_flip/text_3d_flip_nav.rs"]
-mod text_3d_flip_nav;
+#[path = "terminal/terminal_install.rs"]
+mod terminal_install;
 #[path = "text_3d_flip/text_3d_flip_button.rs"]
 mod text_3d_flip_button;
 #[path = "text_3d_flip/text_3d_flip_checklist.rs"]
 mod text_3d_flip_checklist;
+#[path = "text_3d_flip/text_3d_flip_nav.rs"]
+mod text_3d_flip_nav;
+#[path = "text_effect/text_effect_custom_delay.rs"]
+mod text_effect_custom_delay;
+#[path = "text_effect/text_effect_exit.rs"]
+mod text_effect_exit;
+#[path = "text_effect/text_effect_line.rs"]
+mod text_effect_line;
 #[path = "text_effect/text_effect_per_char.rs"]
 mod text_effect_per_char;
 #[path = "text_effect/text_effect_per_word.rs"]
 mod text_effect_per_word;
 #[path = "text_effect/text_effect_preset.rs"]
 mod text_effect_preset;
-#[path = "text_effect/text_effect_variants.rs"]
-mod text_effect_variants;
-#[path = "text_effect/text_effect_custom_delay.rs"]
-mod text_effect_custom_delay;
-#[path = "text_effect/text_effect_line.rs"]
-mod text_effect_line;
-#[path = "text_effect/text_effect_exit.rs"]
-mod text_effect_exit;
 #[path = "text_effect/text_effect_speed.rs"]
 mod text_effect_speed;
+#[path = "text_effect/text_effect_variants.rs"]
+mod text_effect_variants;
 #[path = "text_loop/text_loop_basic.rs"]
 mod text_loop_basic;
 #[path = "text_loop/text_loop_custom_variants_transition.rs"]
@@ -379,20 +379,20 @@ mod text_morph_button;
 mod text_morph_input;
 #[path = "text_roll/text_roll_basic.rs"]
 mod text_roll_basic;
-#[path = "text_roll/text_roll_custom_variants.rs"]
-mod text_roll_custom_variants;
 #[path = "text_roll/text_roll_custom_transition_delay.rs"]
 mod text_roll_custom_transition_delay;
+#[path = "text_roll/text_roll_custom_variants.rs"]
+mod text_roll_custom_variants;
 #[path = "text_scramble/text_scramble_basic.rs"]
 mod text_scramble_basic;
+#[path = "text_scramble/text_scramble_custom_char_duration.rs"]
+mod text_scramble_custom_char_duration;
 #[path = "text_scramble/text_scramble_custom_trigger.rs"]
 mod text_scramble_custom_trigger;
 #[path = "text_scramble/text_scramble_hover.rs"]
 mod text_scramble_hover;
 #[path = "text_scramble/text_scramble_in_view.rs"]
 mod text_scramble_in_view;
-#[path = "text_scramble/text_scramble_custom_char_duration.rs"]
-mod text_scramble_custom_char_duration;
 #[path = "text_shimmer/text_shimmer_basic.rs"]
 mod text_shimmer_basic;
 #[path = "text_shimmer/text_shimmer_color.rs"]
@@ -405,32 +405,32 @@ mod text_shimmer_wave_color;
 mod tilt_card_1;
 #[path = "tilt/tilt_spotlight.rs"]
 mod tilt_spotlight;
-#[path = "timeline_animation/timeline_animation_releases.rs"]
-mod timeline_animation_releases;
 #[path = "timeline_animation/timeline_animation_changelog.rs"]
 mod timeline_animation_changelog;
+#[path = "timeline_animation/timeline_animation_releases.rs"]
+mod timeline_animation_releases;
 #[path = "toolbar_dynamic/toolbar_dynamic.rs"]
 mod toolbar_dynamic;
 #[path = "toolbar_expandable/toolbar_expandable.rs"]
 mod toolbar_expandable;
-#[path = "transition_panel/transition_panel_tabs.rs"]
-mod transition_panel_tabs;
 #[path = "transition_panel/transition_panel_card.rs"]
 mod transition_panel_card;
+#[path = "transition_panel/transition_panel_tabs.rs"]
+mod transition_panel_tabs;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
-#[path = "word_roll/word_roll_seats.rs"]
-mod word_roll_seats;
 #[path = "word_roll/word_roll_clock.rs"]
 mod word_roll_clock;
+#[path = "word_roll/word_roll_seats.rs"]
+mod word_roll_seats;
 #[path = "word_roll/word_roll_status.rs"]
 mod word_roll_status;
 #[path = "word_rotate/word_rotate_headline.rs"]
 mod word_rotate_headline;
-#[path = "word_rotate/word_rotate_tips.rs"]
-mod word_rotate_tips;
 #[path = "word_rotate/word_rotate_pause.rs"]
 mod word_rotate_pause;
+#[path = "word_rotate/word_rotate_tips.rs"]
+mod word_rotate_tips;
 
 use dioxus::prelude::*;
 

@@ -1,9 +1,9 @@
-use js_sys::{Array, Function, Object, Reflect};
 use leptos::ev;
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
 use ndekoui_leptos::icons::{LockIcon, RotateCcwIcon, XIcon};
 use ndekoui_leptos::motion::{PresenceRow, use_row_presence, use_swap};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};

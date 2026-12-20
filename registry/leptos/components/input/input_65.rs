@@ -1,9 +1,10 @@
-use js_sys::{Function, Reflect, Uint32Array};
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys;
+use leptos::web_sys::js_sys::{Function, Reflect, Uint32Array};
 use ndekoui_leptos::clipboard::write_text;
 use ndekoui_leptos::icons::{CheckIcon, CircleIcon, CopyIcon, EyeIcon, EyeOffIcon, KeyIcon};
 use ndekoui_leptos::motion::{

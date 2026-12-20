@@ -27,6 +27,17 @@ const FILES_IN_CRATES: [&str; 3] = [
     "hooks/useClickOutside.tsx",
     "hooks/usePreventScroll.tsx",
 ];
+/// The crates a project does not depend on by itself. An item reaches them
+/// through its framework or its flavour's crate, as in `leptos::web_sys`:
+/// a path that starts with one does not compile in a project.
+const OUTSIDE_CRATES: [&str; 6] = [
+    "js_sys",
+    "serde",
+    "serde_json",
+    "wasm_bindgen",
+    "wasm_bindgen_futures",
+    "web_sys",
+];
 const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
 /// The places of the kinds of files the items have so far. The other kinds
@@ -392,6 +403,7 @@ fn item(
     let files = files(inputs.workspace, flavour, listing, entry)?;
     let crates = crate_needs(inputs.crates, flavour, listing)?;
     check_names(inputs.crates, flavour, listing, &files)?;
+    check_outside_crates(&files)?;
     Ok(Item {
         info,
         files,
@@ -945,6 +957,34 @@ fn check_names(
         }
     }
     Ok(())
+}
+
+/// Refuses an import that starts with a crate the project may not have.
+fn check_outside_crates(files: &[ItemFile]) -> Result<(), String> {
+    for file in files {
+        for line in file.content.lines() {
+            let imported = import_root(line);
+            let Some(root) = imported else {
+                continue;
+            };
+            let is_outside = OUTSIDE_CRATES.contains(&root);
+            if is_outside {
+                let path = &file.path;
+                return Err(format!(
+                    "{path} imports `{root}`, which a project may not have: import it through the framework or the flavour's crate"
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `web_sys` for `use web_sys::Element;`.
+fn import_root(line: &str) -> Option<&str> {
+    let statement = line.trim_start();
+    let private = statement.strip_prefix("pub ").unwrap_or(statement);
+    let path = private.strip_prefix("use ")?;
+    path.split([':', ';']).next()
 }
 
 /// `ndekoui_leptos` for `ndekoui-leptos`.

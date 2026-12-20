@@ -1,7 +1,7 @@
-use js_sys::{Array, Function, Object, Reflect};
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
 use ndekoui_leptos::motion::{
     PresenceMode, PresenceMotion, PresenceRow, Target, Transition, use_presence, use_presence_list,
     use_row_presence,

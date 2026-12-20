@@ -1,13 +1,13 @@
 use leptos::attr::custom::custom_attribute;
 use leptos::html::Span;
 use leptos::prelude::*;
+use leptos::web_sys::PointerEvent;
 use ndekoui_leptos::effect::{Timer, start_interval, start_timeout};
 use ndekoui_leptos::motion::use_ancestor_activity;
 use ndekoui_leptos::seeded::hash_of;
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::use_prefers_reduced_motion;
 use ndekoui_leptos::visibility::use_seen;
-use web_sys::PointerEvent;
 
 const DEFAULT_CHARACTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 

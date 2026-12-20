@@ -9,8 +9,9 @@ use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::cn;
-use web_sys::HtmlElement;
 
 use crate::components::hooks::use_session::{SessionConfig, use_session};
 use crate::components::hooks::use_timeouts::use_timeouts;

@@ -5,20 +5,20 @@ pub mod panels;
 pub mod session;
 pub mod title_editor;
 
-use js_sys::Array;
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use ndekoui_leptos::clipboard::write_text;
-use ndekoui_leptos::icons::{CalendarIcon, ListChecksIcon};
-use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{
+use leptos::web_sys::js_sys::Array;
+use leptos::web_sys::{
     Element, HtmlElement, IntersectionObserver, IntersectionObserverEntry,
     IntersectionObserverInit, ScrollBehavior, ScrollToOptions,
 };
+use ndekoui_leptos::clipboard::write_text;
+use ndekoui_leptos::icons::{CalendarIcon, ListChecksIcon};
+use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::core::word_roll::WordRoll;
 use crate::components::hooks::use_session::{SessionConfig, use_session};

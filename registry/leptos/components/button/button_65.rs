@@ -1,11 +1,11 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::Element;
 
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::lib::demonstration::{PRESS_LEAD_MS, pressed_quiet_of, use_press};

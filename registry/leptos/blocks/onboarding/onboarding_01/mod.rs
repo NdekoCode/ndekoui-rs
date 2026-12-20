@@ -7,13 +7,14 @@ pub mod session;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::icons::InboxIcon;
 use ndekoui_leptos::motion::{
     CubicBezier, EASE_IN_OUT, PresenceMode, PresenceMotion, PresenceRow, Target, Transition,
     use_presence, use_presence_list, use_row_presence,
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::HtmlElement;
 
 use crate::components::hooks::use_session::{SessionConfig, use_session};
 use crate::components::hooks::use_timeouts::use_timeouts;

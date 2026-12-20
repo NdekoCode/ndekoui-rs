@@ -2,6 +2,7 @@ use leptos::ev;
 use leptos::html::{Div, Textarea};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{DomRect, Element};
 use ndekoui_leptos::icons::{CalendarIcon, CircleCheckIcon, MapPinIcon, WalletIcon, XIcon};
 use ndekoui_leptos::motion::{
     CubicBezier, PresenceMode, PresenceMotion, PresenceRow, Target, Transition, use_layout_slide,
@@ -11,7 +12,6 @@ use ndekoui_leptos::number_format::{
     Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{DomRect, Element};
 
 use super::parts::use_autosize::use_autosize;
 use crate::components::core::motion_number::MotionNumber;

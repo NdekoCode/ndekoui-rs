@@ -1,10 +1,10 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
 use ndekoui_leptos::icons::{ArrowRightIcon, BellIcon};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 use super::use_pose::Pose;
 

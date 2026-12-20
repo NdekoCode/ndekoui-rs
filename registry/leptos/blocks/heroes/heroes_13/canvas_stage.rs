@@ -4,16 +4,16 @@
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
-use js_sys::{Array, Function, Reflect};
 use leptos::prelude::{
     AnimationFrameRequestHandle, document, request_animation_frame_with_handle, window,
 };
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use ndekoui_leptos::effect::{Timer, start_timeout};
-use web_sys::{
+use leptos::web_sys::js_sys::{Array, Function, Reflect};
+use leptos::web_sys::{
     HtmlCanvasElement, MediaQueryList, MutationObserver, MutationObserverInit, ResizeObserver,
 };
+use ndekoui_leptos::effect::{Timer, start_timeout};
 
 /// A backing store above two device pixels costs four times the fill for a
 /// picture nobody sees sharper.

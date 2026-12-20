@@ -1,5 +1,6 @@
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
+use leptos::web_sys;
 use ndekoui_leptos::cn;
 
 use super::parts::geometry::percent_of;

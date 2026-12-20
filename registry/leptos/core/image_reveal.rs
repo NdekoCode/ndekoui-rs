@@ -2,11 +2,11 @@ use leptos::ev;
 use leptos::html::{Div, Ul};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::motion::{
     CubicBezier, SpringOptions, SpringValue, Transition, use_spring_follow,
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::HtmlElement;
 
 /// A row of the list and the image it shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]

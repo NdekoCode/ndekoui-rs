@@ -1,11 +1,11 @@
-use js_sys::{Function, JSON, Object, Reflect};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Function, JSON, Object, Reflect};
+use leptos::web_sys::{Element, PointerEvent};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{BothNodes, MeasuredSize, use_measured_size};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{Element, PointerEvent};
 
 /// The way the track runs.
 #[allow(dead_code, reason = "an app slides its track one way or the other")]

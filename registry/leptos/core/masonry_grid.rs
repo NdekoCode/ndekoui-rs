@@ -1,16 +1,16 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use js_sys::Array;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use ndekoui_leptos::motion::{BothNodes, CubicBezier, Transition, use_measured_size};
-use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{
+use leptos::web_sys::js_sys::Array;
+use leptos::web_sys::{
     Element, HtmlElement, IntersectionObserver, IntersectionObserverEntry, IntersectionObserverInit,
 };
+use ndekoui_leptos::motion::{BothNodes, CubicBezier, Transition, use_measured_size};
+use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 const DEFAULT_COLUMN_WIDTH: f64 = 220.0;
 

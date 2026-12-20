@@ -5,6 +5,7 @@ use std::rc::Rc;
 use leptos::ev;
 use leptos::html::{Canvas, Div};
 use leptos::prelude::*;
+use leptos::web_sys::js_sys;
 use leptos::web_sys::{Element, HtmlCanvasElement, PointerEvent};
 
 use super::parts::canvas::{Pen, pen_of, token_of, watch_theme};

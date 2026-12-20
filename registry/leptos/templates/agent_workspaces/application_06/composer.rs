@@ -1,9 +1,9 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::ev;
 use leptos::html::{Input, P};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::HtmlElement;
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
 use ndekoui_leptos::file_drop::{File, take_picked_files};
 use ndekoui_leptos::icons::{ArrowUpIcon, HourglassIcon, PaperclipIcon};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};

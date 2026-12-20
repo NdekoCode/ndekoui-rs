@@ -1,8 +1,9 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::ev;
 use leptos::html::P;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::HtmlElement;
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
 use ndekoui_leptos::icons::{
     ArrowUpIcon, CircleCheckIcon, EyeIcon, GitPullRequestIcon, ListChecksIcon, ListCollapseIcon,
     TriangleAlertIcon,
@@ -12,7 +13,6 @@ use ndekoui_leptos::motion::{
     use_row_presence,
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::HtmlElement;
 
 use super::parts::list_keys::{ListKey, ListKeys};
 use super::parts::marked::{Marked, includes_query};

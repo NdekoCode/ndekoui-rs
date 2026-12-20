@@ -2,8 +2,9 @@ use leptos::html::{Div, Section};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::Element;
 
 use super::parts::demo_band::DemoBand;
 use super::parts::hue::DEFAULT_HUE;

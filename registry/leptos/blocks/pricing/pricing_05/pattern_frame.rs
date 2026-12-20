@@ -1,8 +1,8 @@
-use js_sys::{Function, JSON, Object, Reflect};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Function, JSON, Object, Reflect};
 use ndekoui_leptos::visibility::{use_document_visible, use_in_view};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 

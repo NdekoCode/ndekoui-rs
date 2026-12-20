@@ -1,11 +1,11 @@
-use js_sys::{Array, Function, Object, Reflect};
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
+use leptos::web_sys::{Element, HtmlElement, Node, PointerEvent};
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement, Node, PointerEvent};
 
 /// The edge a drawer slides in from, and goes back to.
 pub use crate::components::ui::sheet::SheetSide as DrawerSide;

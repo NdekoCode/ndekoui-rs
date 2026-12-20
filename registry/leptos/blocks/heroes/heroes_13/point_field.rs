@@ -5,7 +5,7 @@ use std::cmp::Ordering;
 use std::f64::consts::PI;
 
 use leptos::prelude::{document, window};
-use web_sys::Element;
+use leptos::web_sys::Element;
 
 use super::canvas_stage::{AT_REST, Inks, NEXT_FRAME, Scene, Surface, wipe_surface};
 use super::point_shapes::{Cloud, ShapeId, random_of, ring_cloud, sphere_cloud, wave_cloud};

@@ -10,7 +10,7 @@ use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{Element, HtmlElement, HtmlTextAreaElement, ResizeObserver};
+use leptos::web_sys::{Element, HtmlElement, HtmlTextAreaElement, ResizeObserver};
 
 /// Sets the field's inline height to fit its text, up to `max_height`
 /// pixels.

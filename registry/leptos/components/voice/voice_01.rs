@@ -2,17 +2,17 @@ use std::cell::RefCell;
 use std::f64::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
 
-use js_sys::{Array, Function, Object, Promise, Reflect, Uint8Array};
 use leptos::html::{Canvas, Div};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::HtmlCanvasElement;
+use leptos::web_sys::js_sys::futures::JsFuture;
+use leptos::web_sys::js_sys::{Array, Function, Object, Promise, Reflect, Uint8Array};
 use ndekoui_leptos::icons::{CircleAlertIcon, LoaderIcon, MicIcon, MicOffIcon};
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::use_prefers_reduced_motion;
 use ndekoui_leptos::visibility::use_in_view;
-use wasm_bindgen_futures::JsFuture;
 
 use crate::components::core::word_roll::WordRoll;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};

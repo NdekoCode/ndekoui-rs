@@ -2,11 +2,11 @@ use leptos::ev::{KeyboardEvent, MouseEvent, PointerEvent};
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, FocusOptions};
 use ndekoui_leptos::icons::CircleAlertIcon;
 use ndekoui_leptos::motion::{Spring, SpringOptions};
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::{use_id, use_prefers_reduced_motion};
-use web_sys::{Element, FocusOptions};
 
 use crate::components::core::word_roll::WordRoll;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};

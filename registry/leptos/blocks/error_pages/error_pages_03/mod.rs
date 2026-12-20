@@ -6,10 +6,10 @@ pub mod session;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{HtmlElement, Node};
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::ArrowUpRightIcon;
 use ndekoui_leptos::{cn, use_id};
-use web_sys::{HtmlElement, Node};
 
 use crate::components::hooks::use_kept_height::use_kept_height;
 use crate::components::hooks::use_session::{SessionConfig, use_session};

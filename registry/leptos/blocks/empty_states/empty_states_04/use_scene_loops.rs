@@ -2,12 +2,12 @@
 //! and paused whenever the scene is not on screen. Under reduced motion
 //! none is made, so the scene stays as drawn.
 
-use js_sys::{Array, Function, JSON, Object, Reflect};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Element;
+use leptos::web_sys::js_sys::{Array, Function, JSON, Object, Reflect};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::Element;
 
 const PLAY: &str = "play";
 

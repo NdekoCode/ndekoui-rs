@@ -1,7 +1,7 @@
-use js_sys::{Array, Function, Reflect};
 use leptos::prelude::{document, window};
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Array, Function, Reflect};
 use leptos::web_sys::{Element, HtmlCanvasElement, MutationObserver, MutationObserverInit};
 
 /// A backing store above two device pixels a point costs four times the

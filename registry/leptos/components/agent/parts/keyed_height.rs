@@ -1,10 +1,10 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
+use leptos::web_sys::{HtmlElement, ResizeObserver};
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{HtmlElement, ResizeObserver};
 
 const TRAVEL_OPTIONS: &str = r#"{"duration":300,"easing":"cubic-bezier(0.23, 1, 0.32, 1)"}"#;
 

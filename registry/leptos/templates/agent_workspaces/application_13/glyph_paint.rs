@@ -1,7 +1,7 @@
-use js_sys::{Array, Function, Reflect};
 use leptos::prelude::{document, window};
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::HtmlCanvasElement;
+use leptos::web_sys::js_sys::{Array, Function, Reflect};
 
 use crate::components::illustration::parts::canvas::{Pen, pen_of};
 

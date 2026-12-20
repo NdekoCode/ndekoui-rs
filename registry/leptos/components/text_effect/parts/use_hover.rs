@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use web_sys::PointerEvent;
+use leptos::web_sys::PointerEvent;
 
 const TOUCH: &str = "touch";
 

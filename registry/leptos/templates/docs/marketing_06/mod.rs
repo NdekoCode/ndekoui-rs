@@ -21,11 +21,11 @@ use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, HtmlElement, ScrollBehavior, ScrollToOptions};
 use ndekoui_leptos::aria_interactions::focus_without_scrolling;
 use ndekoui_leptos::clipboard::write_text;
 use ndekoui_leptos::motion::use_travel_group;
 use ndekoui_leptos::{use_id, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement, ScrollBehavior, ScrollToOptions};
 
 use crate::components::hooks::use_is_narrow::use_is_narrow;
 use crate::components::hooks::use_session::{SessionConfig, use_session};

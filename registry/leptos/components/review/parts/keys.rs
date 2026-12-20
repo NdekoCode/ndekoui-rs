@@ -2,7 +2,7 @@
 
 use leptos::ev;
 use leptos::wasm_bindgen::JsCast;
-use web_sys::{EventTarget, HtmlElement, Node};
+use leptos::web_sys::{EventTarget, HtmlElement, Node};
 
 const FIELD_SELECTOR: &str = r#"input, textarea, select, [contenteditable="true"]"#;
 

@@ -6,7 +6,7 @@ use leptos::html::{Article, Div};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
-use web_sys::{DomRect, Element, HtmlElement, ResizeObserver};
+use leptos::web_sys::{DomRect, Element, HtmlElement, ResizeObserver};
 
 use crate::components::core::word_roll::WordRoll;
 use crate::components::hooks::use_session::{SessionConfig, use_session};

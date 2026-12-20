@@ -1,13 +1,13 @@
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{HtmlElement, MouseEvent};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{
     CubicBezier, PresenceMotion, SpringOptions, Target, Transition, listen, use_presence,
     use_spring_follow,
 };
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{HtmlElement, MouseEvent};
 
 /// How the cursor looks as it comes in, while it shows and as it leaves.
 #[derive(Clone, Copy, Debug, PartialEq)]

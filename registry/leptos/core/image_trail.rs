@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
-use js_sys::{Array, Function, JSON, Object, Reflect};
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::{Array, Function, JSON, Object, Reflect};
+use leptos::web_sys::{Element, HtmlElement, HtmlImageElement};
 use ndekoui_leptos::effect::{Timer, start_timeout};
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement, HtmlImageElement};
 
 const DEFAULT_DISTANCE: f64 = 80.0;
 

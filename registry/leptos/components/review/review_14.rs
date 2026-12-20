@@ -1,18 +1,18 @@
-use js_sys::Reflect;
 use leptos::attr::custom::custom_attribute;
 use leptos::ev;
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::Clipboard;
+use leptos::web_sys::js_sys::Reflect;
+use leptos::web_sys::js_sys::futures::JsFuture;
 use ndekoui_leptos::icons::{
     CircleDashedIcon, CircleIcon, EyeIcon, EyeOffIcon, FileIcon, FileInputIcon, KeyIcon,
     PencilIcon, TriangleAlertIcon,
 };
 use ndekoui_leptos::motion::{PresenceRow, use_row_presence, use_swap};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use wasm_bindgen_futures::JsFuture;
-use web_sys::Clipboard;
 
 use crate::components::hooks::use_autoplay::{
     AutoplayOptions, AutoplayStep, TypingOptions, typing_steps, use_autoplay,

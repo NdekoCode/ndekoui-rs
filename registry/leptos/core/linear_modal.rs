@@ -2,6 +2,7 @@ use leptos::context::Provider;
 use leptos::html::Img;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::HtmlElement;
 use ndekoui_leptos::dialog::{
     DialogBackdrop, DialogClose, DialogDescription, DialogPopup, DialogPortal, DialogRoot,
     DialogTitle,
@@ -12,7 +13,6 @@ use ndekoui_leptos::motion::{
     Target, Transition, use_morph, use_morph_group, use_presence,
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::HtmlElement;
 
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 

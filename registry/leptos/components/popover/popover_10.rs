@@ -1,9 +1,11 @@
-use js_sys::{Function, JSON, Reflect};
 use leptos::ev;
 use leptos::html::{Div, Input as InputElement, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys;
+use leptos::web_sys::js_sys::{Function, JSON, Reflect};
+use leptos::web_sys::{Element, HtmlElement, HtmlInputElement};
 use ndekoui_leptos::focus_trap::InitialFocusTarget;
 use ndekoui_leptos::icons::SmileIcon;
 use ndekoui_leptos::popover::{
@@ -11,7 +13,6 @@ use ndekoui_leptos::popover::{
     PopoverRoot, PopoverTrigger, Side,
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement, HtmlInputElement};
 
 use super::parts::emoji_data::{Cell, EmojiItem, matching_emoji};
 use super::parts::emoji_field::{EmojiField, EmojiFieldHandle};

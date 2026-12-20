@@ -4,8 +4,8 @@ use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{FocusOptions, HtmlElement};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::{FocusOptions, HtmlElement};
 
 use super::emoji_data::{Cell, EmojiItem, hex_spiral_of, neighbor_index_of, reach_of};
 

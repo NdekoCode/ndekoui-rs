@@ -1,9 +1,9 @@
-use js_sys::{Array, Function, Promise, Reflect};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::futures::JsFuture;
+use leptos::web_sys::js_sys::{Array, Function, Promise, Reflect};
 use leptos::web_sys::{Blob, HtmlCanvasElement, HtmlImageElement, Url};
 use ndekoui_leptos::cropper::CropArea;
-use wasm_bindgen_futures::JsFuture;
 
 const PNG: &str = "image/png";
 

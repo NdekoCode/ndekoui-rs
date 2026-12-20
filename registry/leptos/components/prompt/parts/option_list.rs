@@ -2,7 +2,7 @@
 
 #![allow(dead_code, reason = "each item uses only some of the helpers")]
 
-use web_sys::HtmlElement;
+use leptos::web_sys::HtmlElement;
 
 fn first_index_for(step: isize, count: usize) -> usize {
     if step > 0 {

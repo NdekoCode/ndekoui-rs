@@ -4,11 +4,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use js_sys::{Array, Function, Reflect};
 use leptos::prelude::{document, window};
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
-use web_sys::{
+use leptos::web_sys::js_sys::{Array, Function, Reflect};
+use leptos::web_sys::{
     HtmlCanvasElement, MediaQueryList, MutationObserver, MutationObserverInit, ResizeObserver,
 };
 

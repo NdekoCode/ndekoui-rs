@@ -19,7 +19,8 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 clap = { version = "4.6", features = ["derive"] }
 dioxus = { version = "0.7.10", default-features = false, features = ["lib"] }
 flate2 = "1"
-js-sys = "0.3"
+# The items take JsFuture from it, which came with this version at the latest.
+js-sys = "0.3.107"
 leptos = { version = "0.8.23", default-features = false }
 ndekoui-core = { path = "crates/core" }
 ndekoui-dioxus = { path = "crates/dioxus" }

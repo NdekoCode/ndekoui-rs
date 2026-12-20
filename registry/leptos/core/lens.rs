@@ -1,8 +1,8 @@
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::{Element, FocusEvent, KeyboardEvent, PointerEvent};
 use ndekoui_leptos::motion::register_property;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{Element, FocusEvent, KeyboardEvent, PointerEvent};
 
 /// A place in the lens's box, in pixels from its top left corner.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

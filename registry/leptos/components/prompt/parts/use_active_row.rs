@@ -2,7 +2,7 @@
 
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use web_sys::HtmlElement;
+use leptos::web_sys::HtmlElement;
 
 use super::option_list::keep_row_in_view;
 

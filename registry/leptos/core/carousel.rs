@@ -1,10 +1,14 @@
-use js_sys::Array;
 use leptos::context::Provider;
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::js_sys::Array;
+use leptos::web_sys::{
+    Element, EventTarget, HtmlElement, IntersectionObserver, IntersectionObserverEntry,
+    IntersectionObserverInit, Node, ScrollBehavior, ScrollToOptions,
+};
 use ndekoui_leptos::icons::{
     ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, PauseIcon, PlayIcon,
 };
@@ -16,10 +20,6 @@ use ndekoui_leptos::motion::{
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::visibility::use_document_visible;
 use ndekoui_leptos::{Orientation, cn, use_prefers_reduced_motion};
-use web_sys::{
-    Element, EventTarget, HtmlElement, IntersectionObserver, IntersectionObserverEntry,
-    IntersectionObserverInit, Node, ScrollBehavior, ScrollToOptions,
-};
 
 /// How long each slide stays when `autoplay_delay` is not given, in
 /// milliseconds.

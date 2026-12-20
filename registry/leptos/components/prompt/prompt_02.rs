@@ -2,6 +2,7 @@ use leptos::ev;
 use leptos::html::{Div, Input};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
+use leptos::web_sys::{ClipboardEvent, Element, FileList, HtmlElement, Url};
 use ndekoui_leptos::file_drop::{File, take_picked_files};
 use ndekoui_leptos::icons::{
     ArrowUpIcon, CalendarIcon, ChevronDownIcon, CircleAlertIcon, CircleCheckIcon, FileTextIcon,
@@ -16,7 +17,6 @@ use ndekoui_leptos::motion::{
 use ndekoui_leptos::position::Side;
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{ClipboardEvent, Element, FileList, HtmlElement, Url};
 
 use super::parts::clock::ClockSince;
 use super::parts::lab_tile::LabTile;

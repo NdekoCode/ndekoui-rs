@@ -1,9 +1,9 @@
 use leptos::html::A;
 use leptos::prelude::*;
+use leptos::web_sys::PointerEvent;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{SpringOptions, SpringValue, use_spring_follow};
 use ndekoui_leptos::use_prefers_reduced_motion;
-use web_sys::PointerEvent;
 
 /// The colour of the light.
 #[allow(dead_code, reason = "an app uses only some of the tints")]

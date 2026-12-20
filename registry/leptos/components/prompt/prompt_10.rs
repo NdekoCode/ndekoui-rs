@@ -2,6 +2,7 @@ use leptos::ev;
 use leptos::html::{Div, Input as InputElement, Ul};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, EventTarget, HtmlElement, HtmlUListElement};
 use ndekoui_leptos::icons::{
     EllipsisIcon, PencilIcon, PinIcon, PinOffIcon, SearchIcon, TrashIcon, XIcon,
 };
@@ -12,7 +13,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::position::Align;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{Element, EventTarget, HtmlElement, HtmlUListElement};
 
 use super::parts::marked::{Marked, includes_query};
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};

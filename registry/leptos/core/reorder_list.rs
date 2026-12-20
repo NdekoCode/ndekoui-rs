@@ -1,6 +1,7 @@
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, HtmlElement};
 use ndekoui_leptos::icons::{ChevronDownIcon, ChevronUpIcon, GripVerticalIcon};
 use ndekoui_leptos::motion::{
     BothNodes, DragArea, DragAxis, DragDirection, DragElastic, DragLimits, DragOptions, PanInfo,
@@ -8,7 +9,6 @@ use ndekoui_leptos::motion::{
     use_layout_slide,
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlElement};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 

@@ -2,6 +2,7 @@ use leptos::ev::{KeyboardEvent, PointerEvent};
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, FocusOptions, HtmlElement};
 use ndekoui_leptos::icons::ChevronDownIcon;
 use ndekoui_leptos::motion::{
     Glide, SpringOptions, Transition, TravelGroup, ValueVelocity, use_travel, use_travel_group,
@@ -9,7 +10,6 @@ use ndekoui_leptos::motion::{
 use ndekoui_leptos::number_format::{Currency, NumberFormatOptions, NumberStyle};
 use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
-use web_sys::{Element, FocusOptions, HtmlElement};
 
 use super::parts::lab_tile::LabTile;
 use super::parts::labs::LabId;

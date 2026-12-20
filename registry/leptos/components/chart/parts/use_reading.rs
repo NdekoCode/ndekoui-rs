@@ -6,7 +6,7 @@
 use leptos::ev::{FocusEvent, KeyboardEvent, MouseEvent, PointerEvent};
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use web_sys::Element;
+use leptos::web_sys::Element;
 
 use super::scale::{clamp_index, column_index_at};
 

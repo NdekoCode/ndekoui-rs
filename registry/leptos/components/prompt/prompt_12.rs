@@ -1,6 +1,7 @@
 use leptos::ev;
 use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::web_sys::{Element, HtmlDivElement, HtmlTextAreaElement};
 use ndekoui_leptos::icons::{
     ArrowUpIcon, BookOpenIcon, CodeIcon, FileTextIcon, GitCompareIcon, GlobeIcon, XIcon,
 };
@@ -10,7 +11,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
-use web_sys::{Element, HtmlDivElement, HtmlTextAreaElement};
 
 use super::parts::list_keys::{ListKey, ListKeys};
 use super::parts::marked::{Marked, includes_query};
