@@ -3430,3 +3430,6 @@ crates = ["ndekoui-dioxus"]
 
 [notifications-04]
 crates = ["ndekoui-dioxus"]
+
+[application-16]
+crates = ["ndekoui-dioxus"]

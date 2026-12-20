@@ -32,6 +32,8 @@ pub mod application_13;
 pub mod application_14;
 #[path = "../../../../../registry/leptos/templates/dashboards/application_15/mod.rs"]
 pub mod application_15;
+#[path = "../../../../../registry/leptos/templates/dashboards/application_16/mod.rs"]
+pub mod application_16;
 #[path = "../../../../../registry/leptos/templates/pricing/marketing_03/mod.rs"]
 pub mod marketing_03;
 #[path = "../../../../../registry/leptos/templates/changelog/marketing_04/mod.rs"]

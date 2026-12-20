@@ -171,6 +171,7 @@ use crate::components::templates::application_12::Application12;
 use crate::components::templates::application_13::Application13;
 use crate::components::templates::application_14::Application14;
 use crate::components::templates::application_15::Application15;
+use crate::components::templates::application_16::Application16;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
@@ -1317,6 +1318,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "templates",
         group: "dashboards",
+        name: "application-16",
+        title: "Marketing dashboard",
+        demo: application_16,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "dashboards",
         name: "application-02",
         title: "Analytics",
         demo: application_02,
@@ -2011,6 +2019,10 @@ fn application_09() -> AnyView {
 
 fn application_15() -> AnyView {
     view! { <Application15 /> }.into_any()
+}
+
+fn application_16() -> AnyView {
+    view! { <Application16 /> }.into_any()
 }
 
 fn application_02() -> AnyView {
