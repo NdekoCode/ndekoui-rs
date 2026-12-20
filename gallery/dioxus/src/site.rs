@@ -7,6 +7,9 @@ pub mod code_dialog;
 pub mod code_preview;
 pub mod copy_button;
 pub mod copy_field;
+pub mod framework_switch;
+#[path = "../../shared/frameworks.rs"]
+pub mod frameworks;
 pub mod full_page_button;
 pub mod install_command;
 pub mod lazy_preview;

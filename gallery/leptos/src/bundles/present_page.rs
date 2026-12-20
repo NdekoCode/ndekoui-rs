@@ -17,6 +17,7 @@ use crate::bundle_pages::{BundlePage, entry_anchor_path_of, group_of, view_path_
 use crate::components::review::parts::use_container_width::use_container_width;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::tooltip::{Side, use_tooltip_handle};
+use crate::site::framework_switch::FrameworkSwitch;
 
 /// The room around the frame.
 fn stage_padding_of(layout: PresentationLayout) -> &'static str {
@@ -89,6 +90,7 @@ pub fn BundlePresentPage(page: &'static BundlePage) -> impl IntoView {
                 <h1 class="min-w-0 truncate text-[13px] font-medium">{page.title}</h1>
                 <div class="ms-auto flex shrink-0 items-center gap-1">
                     <ViewportSwitch viewport hint label=switch_label class="hidden sm:flex" />
+                    <FrameworkSwitch is_compact=true />
                 </div>
                 <PreviewHintTooltip hint viewport frame_width side=Side::Bottom />
             </header>

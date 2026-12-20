@@ -9,6 +9,7 @@ use ndekoui_dioxus::icons::ArrowLeftIcon;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::kit::PreviewWidth;
+use crate::site::framework_switch::FrameworkSwitch;
 use crate::site::install_command::InstallCommand;
 use crate::site::logo::NdekoUiLogo;
 use crate::site::preview_stage::PreviewStage;
@@ -71,6 +72,7 @@ pub fn ItemPresentation(
                         ArrowLeftIcon {}
                         span { class: "hidden sm:inline", "{back_label}" }
                     }
+                    FrameworkSwitch { is_compact: true }
                     ThemeToggle {}
                 }
             }

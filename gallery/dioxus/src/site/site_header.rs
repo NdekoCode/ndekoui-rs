@@ -1,6 +1,7 @@
 //! The bar at the top of the site's pages, as `app/_site/site-header.tsx`
-//! draws it: the mark and the library's name, the site's sections, then the
-//! search, the menu that lists the sections on a phone and the theme switch.
+//! draws it: the mark and the library's name, the switch between Leptos and
+//! Dioxus, the site's sections, then the search, the menu that lists the
+//! sections on a phone and the theme switch.
 //! The bar stays at the top, and once the page scrolls it takes a tint, a
 //! blur and a hairline under it. A short script follows the scroll
 //! (`site/page_events.rs`).
@@ -15,6 +16,7 @@ use ndekoui_dioxus::menu::MenuLinkItem;
 use ndekoui_dioxus::motion::{Transition, TravelGroup, use_travel, use_travel_group};
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
+use super::framework_switch::FrameworkSwitch;
 use super::logo::NdekoUiLogo;
 use super::navigation::{NAVIGATION, aria_current_of};
 use super::page_events::use_page_events;
@@ -174,11 +176,14 @@ pub fn SiteHeader(
     rsx! {
         header { "data-scrolled": "{is_scrolled}", class: "{bar_class}",
             div { class: "{row_class}",
-                a {
-                    href: "/",
-                    class: "focus-visible:ring-ring/25 flex w-fit items-center gap-2.5 rounded-lg text-[15px] font-semibold outline-none focus-visible:ring-[3px]",
-                    NdekoUiLogo { class: "size-7" }
-                    "ndekoui"
+                div { class: "flex items-center gap-3 md:gap-2 lg:gap-3",
+                    a {
+                        href: "/",
+                        class: "focus-visible:ring-ring/25 flex w-fit items-center gap-2.5 rounded-lg text-[15px] font-semibold outline-none focus-visible:ring-[3px]",
+                        NdekoUiLogo { class: "size-7" }
+                        span { class: "md:max-lg:sr-only", "ndekoui" }
+                    }
+                    FrameworkSwitch {}
                 }
                 SectionNavigation { path }
                 div { class: "ml-auto flex items-center gap-1 md:justify-self-end",
