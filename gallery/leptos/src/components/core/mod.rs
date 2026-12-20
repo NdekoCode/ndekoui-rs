@@ -43,6 +43,8 @@ pub mod globe;
 pub mod glow_effect;
 #[path = "../../../../../registry/leptos/core/highlighter.rs"]
 pub mod highlighter;
+#[path = "../../../../../registry/leptos/core/horizontal_scroll.rs"]
+pub mod horizontal_scroll;
 #[path = "../../../../../registry/leptos/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]

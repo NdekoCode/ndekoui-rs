@@ -129,6 +129,10 @@ mod highlighter_actions;
 mod highlighter_toggle;
 #[path = "highlighter/highlighter_multiline.rs"]
 mod highlighter_multiline;
+#[path = "horizontal_scroll/horizontal_scroll_scenes.rs"]
+mod horizontal_scroll_scenes;
+#[path = "horizontal_scroll/horizontal_scroll_progress.rs"]
+mod horizontal_scroll_progress;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -219,6 +223,8 @@ use self::highlighter_actions::HighlighterActions;
 use self::highlighter_multiline::HighlighterMultiline;
 use self::highlighter_paragraph::HighlighterParagraph;
 use self::highlighter_toggle::HighlighterToggle;
+use self::horizontal_scroll_progress::HorizontalScrollProgress;
+use self::horizontal_scroll_scenes::HorizontalScrollScenes;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -749,6 +755,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: highlighter_multiline_demo,
     },
     DocsExample {
+        slug: "horizontal-scroll",
+        example: "horizontal-scroll-scenes",
+        title: "Cards with scenes",
+        page_title: "Horizontal Scroll",
+        anchor: "cards-with-scenes",
+        demo: horizontal_scroll_scenes_demo,
+    },
+    DocsExample {
+        slug: "horizontal-scroll",
+        example: "horizontal-scroll-progress",
+        title: "Progress under the row",
+        page_title: "Horizontal Scroll",
+        anchor: "progress-under-the-row",
+        demo: horizontal_scroll_progress_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1227,6 +1249,18 @@ fn highlighter_toggle_demo() -> Element {
 fn highlighter_multiline_demo() -> Element {
     rsx! {
         HighlighterMultiline {}
+    }
+}
+
+fn horizontal_scroll_scenes_demo() -> Element {
+    rsx! {
+        HorizontalScrollScenes {}
+    }
+}
+
+fn horizontal_scroll_progress_demo() -> Element {
+    rsx! {
+        HorizontalScrollProgress {}
     }
 }
 
