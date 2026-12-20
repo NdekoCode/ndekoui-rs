@@ -180,6 +180,9 @@ crates = ["ndekoui-dioxus"]
 [motion-scroll-text]
 crates = ["ndekoui-dioxus"]
 
+[motion-scroll-text-marquee]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

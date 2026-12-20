@@ -180,6 +180,9 @@ crates = ["ndekoui-leptos"]
 [motion-scroll-text]
 crates = ["ndekoui-leptos"]
 
+[motion-scroll-text-marquee]
+crates = ["ndekoui-leptos"]
+
 [motion-text-morph]
 crates = ["ndekoui-leptos"]
 

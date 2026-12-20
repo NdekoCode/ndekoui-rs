@@ -285,6 +285,10 @@ mod scroll_text_word;
 mod scroll_text_character;
 #[path = "scroll_text/scroll_text_highlight.rs"]
 mod scroll_text_highlight;
+#[path = "scroll_text_marquee/scroll_text_marquee_unidirectional.rs"]
+mod scroll_text_marquee_unidirectional;
+#[path = "scroll_text_marquee/scroll_text_marquee_bidirectional.rs"]
+mod scroll_text_marquee_bidirectional;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -440,6 +444,8 @@ use self::scroll_progress_basic_2::ScrollProgressBasic2;
 use self::scroll_progress_basic_3::ScrollProgressBasic3;
 use self::scroll_text_character::ScrollTextCharacter;
 use self::scroll_text_highlight::ScrollTextHighlight;
+use self::scroll_text_marquee_bidirectional::ScrollTextMarqueeBidirectional;
+use self::scroll_text_marquee_unidirectional::ScrollTextMarqueeUnidirectional;
 use self::scroll_text_word::ScrollTextWord;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
@@ -1589,6 +1595,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: scroll_text_highlight_demo,
     },
     DocsExample {
+        slug: "scroll-text-marquee",
+        example: "scroll-text-marquee-unidirectional",
+        title: "Unidirectional",
+        page_title: "Scroll Text Marquee",
+        anchor: "unidirectional",
+        demo: scroll_text_marquee_unidirectional_demo,
+    },
+    DocsExample {
+        slug: "scroll-text-marquee",
+        example: "scroll-text-marquee-bidirectional",
+        title: "Bidirectional",
+        page_title: "Scroll Text Marquee",
+        anchor: "bidirectional",
+        demo: scroll_text_marquee_bidirectional_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2487,6 +2509,18 @@ fn scroll_text_character_demo() -> Element {
 fn scroll_text_highlight_demo() -> Element {
     rsx! {
         ScrollTextHighlight {}
+    }
+}
+
+fn scroll_text_marquee_unidirectional_demo() -> Element {
+    rsx! {
+        ScrollTextMarqueeUnidirectional {}
+    }
+}
+
+fn scroll_text_marquee_bidirectional_demo() -> Element {
+    rsx! {
+        ScrollTextMarqueeBidirectional {}
     }
 }
 
