@@ -8,6 +8,8 @@ pub mod application_03;
 pub mod application_06;
 #[path = "../../../../../registry/leptos/templates/agent_operations/application_07/mod.rs"]
 pub mod application_07;
+#[path = "../../../../../registry/leptos/templates/agent_workspaces/application_10/mod.rs"]
+pub mod application_10;
 #[path = "../../../../../registry/leptos/templates/pricing/marketing_03/mod.rs"]
 pub mod marketing_03;
 #[path = "../../../../../registry/leptos/templates/changelog/marketing_04/mod.rs"]
