@@ -3370,3 +3370,6 @@ crates = ["ndekoui-dioxus"]
 
 [docs-01]
 crates = ["ndekoui-dioxus"]
+
+[heroes-07]
+crates = ["ndekoui-dioxus"]

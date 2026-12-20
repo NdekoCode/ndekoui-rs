@@ -95,6 +95,7 @@ use crate::components::blocks::heroes_03::Heroes03;
 use crate::components::blocks::heroes_04::Heroes04;
 use crate::components::blocks::heroes_05::Heroes05;
 use crate::components::blocks::heroes_06::Heroes06;
+use crate::components::blocks::heroes_07::Heroes07;
 use crate::components::blocks::heroes_08::Heroes08;
 use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_10::Heroes10;
@@ -782,6 +783,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "heroes-06",
         title: "Hero with a live run",
         demo: heroes_06,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
+        name: "heroes-07",
+        title: "Hero with a chat box",
+        demo: heroes_07,
     },
     BundlePage {
         kind: "blocks",
@@ -1736,6 +1744,12 @@ fn heroes_05() -> Element {
 fn heroes_06() -> Element {
     rsx! {
         Heroes06 {}
+    }
+}
+
+fn heroes_07() -> Element {
+    rsx! {
+        Heroes07 {}
     }
 }
 
