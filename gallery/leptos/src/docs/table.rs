@@ -321,6 +321,10 @@ mod spotlight_basic;
 mod spotlight_custom_color;
 #[path = "spotlight/spotlight_border.rs"]
 mod spotlight_border;
+#[path = "spotlight_cards/spotlight_cards_templates.rs"]
+mod spotlight_cards_templates;
+#[path = "spotlight_cards/spotlight_cards_settings.rs"]
+mod spotlight_cards_settings;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -495,6 +499,8 @@ use self::spinning_text_custom_variants::SpinningTextCustomVariants;
 use self::spinning_text_reverse::SpinningTextReverse;
 use self::spotlight_basic::SpotlightBasic;
 use self::spotlight_border::SpotlightBorder;
+use self::spotlight_cards_settings::SpotlightCardsSettings;
+use self::spotlight_cards_templates::SpotlightCardsTemplates;
 use self::spotlight_custom_color::SpotlightCustomColor;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1787,6 +1793,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: spotlight_border_demo,
     },
     DocsExample {
+        slug: "spotlight-cards",
+        example: "spotlight-cards-templates",
+        title: "Primary tint",
+        page_title: "Spotlight Cards",
+        anchor: "primary-tint",
+        demo: spotlight_cards_templates_demo,
+    },
+    DocsExample {
+        slug: "spotlight-cards",
+        example: "spotlight-cards-settings",
+        title: "Neutral tint",
+        page_title: "Spotlight Cards",
+        anchor: "neutral-tint",
+        demo: spotlight_cards_settings_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2474,6 +2496,14 @@ fn spotlight_custom_color_demo() -> AnyView {
 
 fn spotlight_border_demo() -> AnyView {
     view! { <SpotlightBorder /> }.into_any()
+}
+
+fn spotlight_cards_templates_demo() -> AnyView {
+    view! { <SpotlightCardsTemplates /> }.into_any()
+}
+
+fn spotlight_cards_settings_demo() -> AnyView {
+    view! { <SpotlightCardsSettings /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {

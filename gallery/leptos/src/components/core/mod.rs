@@ -113,6 +113,8 @@ pub mod smooth_scroll;
 pub mod spinning_text;
 #[path = "../../../../../registry/leptos/core/spotlight.rs"]
 pub mod spotlight;
+#[path = "../../../../../registry/leptos/core/spotlight_cards.rs"]
+pub mod spotlight_cards;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]

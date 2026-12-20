@@ -113,6 +113,8 @@ pub mod smooth_scroll;
 pub mod spinning_text;
 #[path = "../../../../../registry/dioxus/core/spotlight.rs"]
 pub mod spotlight;
+#[path = "../../../../../registry/dioxus/core/spotlight_cards.rs"]
+pub mod spotlight_cards;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]
