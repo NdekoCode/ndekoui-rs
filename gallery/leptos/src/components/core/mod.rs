@@ -47,6 +47,8 @@ pub mod highlighter;
 pub mod horizontal_scroll;
 #[path = "../../../../../registry/leptos/core/hover_cards.rs"]
 pub mod hover_cards;
+#[path = "../../../../../registry/leptos/core/image_accordion.rs"]
+pub mod image_accordion;
 #[path = "../../../../../registry/leptos/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]

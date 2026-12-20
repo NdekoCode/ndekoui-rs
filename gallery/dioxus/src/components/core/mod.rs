@@ -47,6 +47,8 @@ pub mod highlighter;
 pub mod horizontal_scroll;
 #[path = "../../../../../registry/dioxus/core/hover_cards.rs"]
 pub mod hover_cards;
+#[path = "../../../../../registry/dioxus/core/image_accordion.rs"]
+pub mod image_accordion;
 #[path = "../../../../../registry/dioxus/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]

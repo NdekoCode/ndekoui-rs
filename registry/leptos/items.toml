@@ -102,6 +102,9 @@ crates = ["ndekoui-leptos"]
 [motion-hover-cards]
 crates = ["ndekoui-leptos"]
 
+[motion-image-accordion]
+crates = ["ndekoui-leptos"]
+
 [motion-infinite-slider]
 crates = ["ndekoui-leptos"]
 

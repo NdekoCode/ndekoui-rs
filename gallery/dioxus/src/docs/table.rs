@@ -141,6 +141,12 @@ mod hover_cards_rise;
 mod hover_cards_tilt;
 #[path = "hover_cards/hover_cards_trace.rs"]
 mod hover_cards_trace;
+#[path = "image_accordion/image_accordion_basic.rs"]
+mod image_accordion_basic;
+#[path = "image_accordion/image_accordion_links.rs"]
+mod image_accordion_links;
+#[path = "image_accordion/image_accordion_vertical.rs"]
+mod image_accordion_vertical;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -237,6 +243,9 @@ use self::hover_cards_rise::HoverCardsRise;
 use self::hover_cards_tilt::HoverCardsTilt;
 use self::hover_cards_trace::HoverCardsTrace;
 use self::hover_cards_zoom::HoverCardsZoom;
+use self::image_accordion_basic::ImageAccordionBasic;
+use self::image_accordion_links::ImageAccordionLinks;
+use self::image_accordion_vertical::ImageAccordionVertical;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -815,6 +824,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: hover_cards_trace_demo,
     },
     DocsExample {
+        slug: "image-accordion",
+        example: "image-accordion-basic",
+        title: "Image accordion basic",
+        page_title: "Image Accordion",
+        anchor: "image-accordion-basic",
+        demo: image_accordion_basic_demo,
+    },
+    DocsExample {
+        slug: "image-accordion",
+        example: "image-accordion-links",
+        title: "Panels as links",
+        page_title: "Image Accordion",
+        anchor: "panels-as-links",
+        demo: image_accordion_links_demo,
+    },
+    DocsExample {
+        slug: "image-accordion",
+        example: "image-accordion-vertical",
+        title: "Vertical",
+        page_title: "Image Accordion",
+        anchor: "vertical",
+        demo: image_accordion_vertical_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1329,6 +1362,24 @@ fn hover_cards_tilt_demo() -> Element {
 fn hover_cards_trace_demo() -> Element {
     rsx! {
         HoverCardsTrace {}
+    }
+}
+
+fn image_accordion_basic_demo() -> Element {
+    rsx! {
+        ImageAccordionBasic {}
+    }
+}
+
+fn image_accordion_links_demo() -> Element {
+    rsx! {
+        ImageAccordionLinks {}
+    }
+}
+
+fn image_accordion_vertical_demo() -> Element {
+    rsx! {
+        ImageAccordionVertical {}
     }
 }
 

@@ -102,6 +102,9 @@ crates = ["ndekoui-dioxus"]
 [motion-hover-cards]
 crates = ["ndekoui-dioxus"]
 
+[motion-image-accordion]
+crates = ["ndekoui-dioxus"]
+
 [motion-infinite-slider]
 crates = ["ndekoui-dioxus"]
 
