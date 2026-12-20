@@ -1,19 +1,11 @@
-//! The items an item's Rust files import that ndekoui's `registry.json`
-//! does not make it need. The Rust port shares a hook or a list of presets
-//! where the React file has code of its own, so installed alone the item
-//! would miss a module.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::Item;
 
 const COMPONENTS_PATH: &str = "crate::components::";
 const COMPONENTS_TARGET: &str = "src/components/";
-/// The folders whose files each belong to an item of their own. The other
-/// folders hold parts, which every item that reaches them brings along.
 const SHARED_FOLDERS: [&str; 4] = ["core", "hooks", "lib", "ui"];
 
-/// Adds each imported item that the needs do not already bring.
 pub(super) fn add(items: &mut [Item]) {
     let owners = module_owners(items);
     let needs = needs_by_name(items);
@@ -33,8 +25,6 @@ pub(super) fn add(items: &mut [Item]) {
     }
 }
 
-/// The item that installs each shared module, such as `button` for
-/// `ui/button`.
 fn module_owners(items: &[Item]) -> BTreeMap<String, String> {
     let mut owners = BTreeMap::new();
     for item in items {
@@ -73,7 +63,6 @@ fn needs_by_name(items: &[Item]) -> BTreeMap<String, Vec<String>> {
     needs
 }
 
-/// The item and every item it brings, however far.
 fn closure(name: &str, needs: &BTreeMap<String, Vec<String>>) -> BTreeSet<String> {
     let mut brought = BTreeSet::new();
     let mut waiting = vec![name.to_string()];
@@ -90,7 +79,6 @@ fn closure(name: &str, needs: &BTreeMap<String, Vec<String>>) -> BTreeSet<String
     brought
 }
 
-/// The shared modules the item's files import, but not its own.
 fn imported_modules(item: &Item) -> BTreeSet<String> {
     let mut modules = BTreeSet::new();
     for file in &item.files {
@@ -106,7 +94,6 @@ fn imported_modules(item: &Item) -> BTreeSet<String> {
     modules
 }
 
-/// `ui/button` for `ui::button::Button;`.
 fn shared_module(path: &str) -> Option<String> {
     let (folder, rest) = path.split_once("::")?;
     let is_shared = SHARED_FOLDERS.contains(&folder);

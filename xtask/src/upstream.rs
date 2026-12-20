@@ -1,6 +1,3 @@
-//! Reads ndekoui's files at the commit `parity.json` follows, with `git show`,
-//! so ndekoui's working tree is never touched.
-
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -12,7 +9,6 @@ pub struct Upstream {
     commit: String,
 }
 
-/// The workspace's `parity.json`.
 pub fn read_parity(workspace: &Path) -> Result<Value, String> {
     let parity_path = workspace.join("parity.json");
     let shown = parity_path.display();
@@ -46,8 +42,6 @@ impl Upstream {
         })
     }
 
-    /// ndekoui read at `commit`, for a task that follows another entry of
-    /// `parity.json` than `upstream.commit`.
     pub fn at(repository: PathBuf, commit: &str) -> Result<Self, String> {
         check_repository(&repository)?;
         Ok(Self {

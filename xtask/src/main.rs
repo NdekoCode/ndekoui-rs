@@ -1,5 +1,3 @@
-//! Maintenance tasks of ndekoui-rs, run with `cargo xtask <task>`.
-
 mod build_registry;
 mod build_site;
 mod hugeicons;

@@ -1,7 +1,3 @@
-//! Reads an npm package ndekoui locks. The tarball is checked against the
-//! integrity in ndekoui's `pnpm-lock.yaml`, then read in memory, so nothing
-//! from it lands on disk.
-
 use std::collections::HashMap;
 use std::fs;
 use std::io::Read;
@@ -19,14 +15,12 @@ const MIT_TITLE: &str = "MIT License";
 const INTEGRITY_PREFIX: &str = "resolution: {integrity: ";
 const SHA512_PREFIX: &str = "sha512-";
 
-/// The version of a package in ndekoui's lockfile, with its integrity.
 pub struct Locked {
     pub package: &'static str,
     pub version: String,
     integrity: String,
 }
 
-/// Finds a package in ndekoui's lockfile.
 pub fn locked(lock: &str, package: &'static str) -> Result<Locked, String> {
     let quoted_prefix = format!("  '{package}@");
     let plain_prefix = format!("  {package}@");
@@ -53,8 +47,6 @@ pub fn locked(lock: &str, package: &'static str) -> Result<Locked, String> {
     found.ok_or_else(|| format!("ndekoui's lockfile has no resolution for {package}"))
 }
 
-/// The version in the key of a package: `  '@scope/name@1.0.0':` when the
-/// name needs quotes, `  name@1.0.0:` otherwise.
 fn version_in_key<'a>(line: &'a str, quoted_prefix: &str, plain_prefix: &str) -> Option<&'a str> {
     if let Some(key) = line.strip_prefix(quoted_prefix) {
         return key.strip_suffix("':");
@@ -70,8 +62,6 @@ fn integrity_of(line: &str) -> Option<&str> {
 }
 
 impl Locked {
-    /// Where npm serves the tarball of this version. A scoped package names
-    /// its tarball without its scope.
     pub fn tarball_url(&self) -> String {
         let package = self.package;
         let mut segments = package.rsplit('/');
@@ -80,8 +70,6 @@ impl Locked {
         format!("https://registry.npmjs.org/{package}/-/{file_stem}-{version}.tgz")
     }
 
-    /// Reads the tarball, checked against the lockfile, and keeps the files
-    /// `is_wanted` accepts.
     pub fn open(
         &self,
         tarball: &Path,
@@ -126,7 +114,6 @@ fn check_integrity(bytes: &[u8], integrity: &str) -> Result<(), String> {
     ))
 }
 
-/// The package must stay under MIT for its data to ship in ndekoui-rs.
 fn check_licence(licence: &str, package: &str) -> Result<(), String> {
     let title = licence.lines().next().map(str::trim);
     if title == Some(MIT_TITLE) {
@@ -137,7 +124,6 @@ fn check_licence(licence: &str, package: &str) -> Result<(), String> {
     ))
 }
 
-/// The manifest, the licence and the files `is_wanted` accepts.
 fn read_files(
     bytes: &[u8],
     is_wanted: fn(&str) -> bool,

@@ -1,28 +1,3 @@
-//! The Dioxus items in the layout that `dx components` reads, in `dist/dx/`.
-//! Each item has a folder there, which dx copies whole into a project's
-//! `src/components/<name>/` before it adds `pub mod <name>;` to
-//! `src/components/mod.rs`. The folder's `component.json` names the module,
-//! the components and crates it needs, and what dx leaves out of the copy.
-//! dx reads a git registry from the `component.json` at the root of the
-//! repository, which points at `dist/dx/`.
-//!
-//! Module names take snake_case: `theme-ocean` is `theme_ocean` there. The
-//! code file of an item becomes the folder's `mod.rs`, with the paths of the
-//! other items as dx installs them. An item kept in a folder of its own, such
-//! as a block, keeps its files there under the same names: its `mod.rs`,
-//! which declares the others, and `data.rs` beside it. A component that
-//! shares parts with others of its category, which a project keeps in the
-//! category's `parts` module, keeps its own copy of them in its folder's
-//! `parts` module, which its `mod.rs` declares. A theme item's folder
-//! holds its stylesheet, and a `mod.rs` that says how `tailwind.css` imports
-//! it. An item without files, such as `utils`, or with ndekoui's plain files
-//! only, such as `sample-scenes`, is no component there: the items that need
-//! it list its crates.
-//!
-//! dx looks for a component that another needs in the git registry the need
-//! names, so each need names this repository at the release's tag, as the
-//! crates do.
-
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
@@ -32,67 +7,46 @@ use serde_json::{Value, json};
 use super::{CrateNeed, Entry, Item, ItemFile, Outputs, PLAIN_FILE_TYPE, pretty_json};
 use crate::sync_theme::{self, BASE_THEME, THEME_TYPE};
 
-/// Where the tree lives, from the workspace root.
 pub(super) const TREE: &str = "dist/dx";
 const MANIFEST: &str = "component.json";
 const MODULE_FILE: &str = "mod.rs";
-/// Where dx puts the components of a project, unless told otherwise.
 const COMPONENTS_FOLDER: &str = "src/components";
-/// The module of a category's shared parts, beside its components in a
-/// project, and how a component reaches it there and in its dx folder.
 const PARTS_MODULE: &str = "parts";
 const CATEGORY_PARTS_PATH: &str = "super::parts::";
 const OWN_PARTS_PATH: &str = "self::parts::";
-/// How an item reaches another where `cargo ndekoui add` installs it, by
-/// the kind of its file, and where dx does, whatever the kind.
 const REGISTRY_ITEM_PATHS: [&str; 3] = [
     "crate::components::ui::",
     "crate::components::lib::",
     "crate::components::hooks::",
 ];
 const DX_ITEM_PATH: &str = "crate::components::";
-/// Where `cargo ndekoui add` installs ndekoui's core components, whose
-/// modules take their file's name, which may not be their item's.
 const CORE_TARGET_FOLDER: &str = "src/components/core/";
 const CORE_ITEM_PATH: &str = "crate::components::core::";
-/// What a core item's name adds to its file's.
 const CORE_ITEM_PREFIX: &str = "motion_";
-/// The repository of the crates and of this tree.
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
-/// A release is tagged `v` and its version.
 const TAG_PREFIX: &str = "v";
 const ROOT_NAME: &str = "ndekoui-rs";
 const ROOT_DESCRIPTION: &str = "ndekoui for Rust. Its Dioxus items for dx are in dist/dx.";
 const TREE_NAME: &str = "ndekoui";
 const TREE_DESCRIPTION: &str = "The Dioxus items of ndekoui, as dx components adds them.";
 
-/// What a crate is asked for: the version it has in this workspace, and
-/// every feature the items need.
 struct CrateAsk<'a> {
     version: &'a str,
     features: BTreeSet<&'a str>,
 }
 
-/// The crates an item needs in a project, by name.
 type Crates<'a> = BTreeMap<&'a str, CrateAsk<'a>>;
 
-/// A path to another item as `cargo ndekoui add` installs it, and as dx
-/// does.
 struct PathRewrite {
     installed: String,
     dx: String,
 }
 
-/// What an item needs in the tree: the components dx adds with it, and the
-/// crates, its own and those of the items without files that it needs.
 struct Needs<'a> {
     components: Vec<String>,
     crates: Crates<'a>,
 }
 
-/// The files of the tree, named from the workspace root: the repository's
-/// `component.json`, which points at the tree, the tree's own, which lists
-/// the folders, and one folder for each item that has code files.
 pub(super) fn outputs(items: &[Item], release: &str) -> Result<Outputs, String> {
     let tag = format!("{TAG_PREFIX}{release}");
     let mut outputs = Outputs::new();
@@ -136,8 +90,6 @@ pub(super) fn outputs(items: &[Item], release: &str) -> Result<Outputs, String> 
     Ok(outputs)
 }
 
-/// The files under the tree that it no longer has, from the workspace root.
-/// dx would copy any of them into a project, so every file counts.
 pub(super) fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<String>, String> {
     let mut stale = Vec::new();
     let mut folders = vec![TREE.to_string()];
@@ -167,8 +119,6 @@ pub(super) fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<Str
     Ok(stale)
 }
 
-/// The module that dx names after a component: `theme-ocean` is
-/// `theme_ocean`.
 fn module_name(item_name: &str) -> Result<String, String> {
     let module = item_name.replace('-', "_");
     let first = module.chars().next();
@@ -184,9 +134,6 @@ fn find_item<'a>(items: &'a [Item], name: &str) -> Result<&'a Item, String> {
     found.ok_or_else(|| format!("The Dioxus registry has no item {name}"))
 }
 
-/// Whether the item has a file other than ndekoui's plain files. dx copies
-/// an item's folder under `src/components/`, where no build tool serves an
-/// image, so an item of plain files only gets no folder, as one without files.
 fn has_code(item: &Item) -> bool {
     for file in &item.files {
         let is_plain = file.file_type == PLAIN_FILE_TYPE;
@@ -234,7 +181,6 @@ fn item_needs<'a>(item: &'a Item, items: &'a [Item]) -> Result<Needs<'a>, String
     Ok(Needs { components, crates })
 }
 
-/// A component an item needs, from this repository at the release's tag.
 fn component_dependency(module: &str, tag: &str) -> Value {
     json!({
         "name": module,
@@ -243,8 +189,6 @@ fn component_dependency(module: &str, tag: &str) -> Value {
     })
 }
 
-/// A crate an item needs, as `cargo add` takes it from this repository at
-/// the tag of its version.
 fn cargo_dependency(name: &str, ask: &CrateAsk) -> Value {
     let version = ask.version;
     let tag = format!("{TAG_PREFIX}{version}");
@@ -254,14 +198,12 @@ fn cargo_dependency(name: &str, ask: &CrateAsk) -> Value {
     if has_features {
         dependency.insert("features".to_string(), json!(ask.features));
     }
-    // Without it, dx adds the crate with `--no-default-features`.
     dependency.insert("default_features".to_string(), json!(true));
     dependency.insert("git".to_string(), json!(REPOSITORY));
     dependency.insert("rev".to_string(), json!(tag));
     Value::Object(dependency)
 }
 
-/// An item's `component.json`, with its fields in the order dx writes them.
 fn item_manifest(item: &Item, module: &str, needs: &Needs, tag: &str) -> Value {
     let mut manifest = Entry::new();
     manifest.insert("name".to_string(), json!(module));
@@ -291,9 +233,6 @@ fn item_manifest(item: &Item, module: &str, needs: &Needs, tag: &str) -> Value {
     Value::Object(manifest)
 }
 
-/// The paths to the core components, which dx names after their items:
-/// `crate::components::core::word_roll::` is
-/// `crate::components::motion_word_roll::`.
 fn core_rewrites(items: &[Item]) -> Result<Vec<PathRewrite>, String> {
     let mut rewrites = Vec::new();
     for item in items {
@@ -316,7 +255,6 @@ fn core_rewrites(items: &[Item]) -> Result<Vec<PathRewrite>, String> {
     Ok(rewrites)
 }
 
-/// The files of an item's folder besides its `component.json`, by name.
 fn folder_files(
     item: &Item,
     module: &str,
@@ -354,8 +292,6 @@ fn folder_files(
     ])
 }
 
-/// The files of an item kept in a folder of its own, by their names there,
-/// which dx keeps: the folder's `mod.rs` and the files it declares.
 fn folder_item_files(
     item: &Item,
     module: &str,
@@ -391,8 +327,6 @@ fn folder_item_files(
     Ok(files)
 }
 
-/// The file name of a category's shared part, from where a project keeps
-/// it: `collapse.rs` for `src/components/notification/parts/collapse.rs`.
 fn part_file_name(target: &str) -> Option<&str> {
     let in_components = target.strip_prefix(COMPONENTS_FOLDER)?;
     let in_components = in_components.strip_prefix('/')?;
@@ -404,9 +338,6 @@ fn part_file_name(target: &str) -> Option<&str> {
     is_part.then_some(file_name)
 }
 
-/// Whether `file_module` draws the core item whose folder is `module`:
-/// `dotted_map` does for `motion_dotted_map`, and `dotted_map_points`, a file
-/// beside it, does not.
 fn is_own_core_module(module: &str, file_module: &str) -> bool {
     let bare_module = module.strip_prefix(CORE_ITEM_PREFIX);
     let is_bare = bare_module == Some(file_module);
@@ -417,9 +348,6 @@ fn is_core_file(file: &ItemFile) -> bool {
     file.target.starts_with(CORE_TARGET_FOLDER)
 }
 
-/// The files of a core component that keeps others beside its own, by
-/// their names in its dx folder: its own as `mod.rs`, which declares them,
-/// and each under its name.
 fn core_item_files(
     item: &Item,
     module: &str,
@@ -451,14 +379,11 @@ fn core_item_files(
     Ok(files)
 }
 
-/// Whether the file is one of a category's shared parts.
 fn is_part_file(file: &ItemFile) -> bool {
     let part = part_file_name(&file.target);
     part.is_some()
 }
 
-/// The category whose shared part `target` is: `event_calendar` for
-/// `src/components/event_calendar/parts/types.rs`.
 fn part_category(target: &str) -> Option<&str> {
     let in_components = target.strip_prefix(COMPONENTS_FOLDER)?;
     let in_components = in_components.strip_prefix('/')?;
@@ -466,10 +391,6 @@ fn part_category(target: &str) -> Option<&str> {
     Some(category)
 }
 
-/// The files of an item that shares parts with a category of components,
-/// by their names in its dx folder: its own `mod.rs`, which declares and
-/// reaches its `parts` module, the files a block keeps beside it, each part
-/// in `parts/`, and the `parts/mod.rs` that declares them.
 fn with_parts_files(
     item: &Item,
     module: &str,
@@ -538,9 +459,6 @@ fn with_parts_files(
     Ok(files)
 }
 
-/// The code with its paths to other items as dx installs them. A core
-/// component reached by another path than its whole one is refused: dx
-/// would not find it.
 fn dx_paths(content: &str, core_paths: &[PathRewrite], name: &str) -> Result<String, String> {
     let mut code = content.to_string();
     for rewrite in core_paths {
@@ -558,13 +476,10 @@ fn dx_paths(content: &str, core_paths: &[PathRewrite], name: &str) -> Result<Str
     Ok(code)
 }
 
-/// `@import "./src/components/theme/ndeko.css";`
 fn import_line(module: &str, stylesheet: &str) -> String {
     format!("@import \"./{COMPONENTS_FOLDER}/{module}/{stylesheet}\";")
 }
 
-/// The `mod.rs` of a theme item. It holds no code: it says how
-/// `tailwind.css` imports the stylesheet beside it.
 fn theme_module(item: &Item, module: &str, stylesheet: &str) -> String {
     let title = &item.info.title;
     let import = import_line(module, stylesheet);

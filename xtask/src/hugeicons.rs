@@ -1,6 +1,3 @@
-//! Reads the glyphs of the Hugeicons package ndekoui locks, from the files
-//! `npm` takes out of its tarball.
-
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -11,13 +8,11 @@ const SCRIPT_FOLDER: &str = "package/dist/esm/";
 const SCRIPT_EXTENSION: &str = ".js";
 const INDEX: &str = "index";
 
-/// One element of a glyph, with its attributes as Hugeicons writes them.
 pub struct Element {
     pub tag: String,
     pub attributes: Vec<(String, String)>,
 }
 
-/// The package, read from its tarball.
 pub struct Package {
     exports: HashMap<String, String>,
     scripts: HashMap<String, String>,
@@ -34,7 +29,6 @@ impl Package {
         Ok(Self { exports, scripts })
     }
 
-    /// The elements of the glyph that the package exports as `name`.
     pub fn glyph(&self, name: &str) -> Result<Vec<Element>, String> {
         let stem = self
             .exports
@@ -68,7 +62,6 @@ fn scripts_by_stem(sources: HashMap<String, String>) -> HashMap<String, String> 
     scripts
 }
 
-/// Maps each name `index.js` exports to the file that holds its glyph.
 fn parse_index(index: &str) -> Result<HashMap<String, String>, String> {
     let mut exports = HashMap::new();
     for line in index.lines() {
@@ -88,7 +81,6 @@ fn parse_index(index: &str) -> Result<HashMap<String, String>, String> {
     Ok(exports)
 }
 
-/// Reads `export { default as A, default as B } from './File.js';`.
 fn parse_index_line(line: &str) -> Option<(Vec<String>, String)> {
     let rest = line.strip_prefix("export { ")?;
     let (list, source) = rest.split_once(" } from './")?;
@@ -101,7 +93,6 @@ fn parse_index_line(line: &str) -> Option<(Vec<String>, String)> {
     Some((names, stem.to_string()))
 }
 
-/// Reads a glyph file: `const Name = [`, one element per line, then `];`.
 fn parse_glyph(stem: &str, source: &str) -> Result<Vec<Element>, String> {
     let opening = format!("const {stem} = [");
     let mut lines = source.lines();
@@ -124,7 +115,6 @@ fn parse_glyph(stem: &str, source: &str) -> Result<Vec<Element>, String> {
     Err(format!("dist/esm/{stem}.js has no closing `];`"))
 }
 
-/// Reads `["path", { d: "M5 14L8.5 17.5", strokeWidth: "1.5", key: "0" }],`.
 fn parse_element(line: &str) -> Option<Element> {
     let trimmed = line.trim();
     let without_comma = trimmed.strip_suffix(',').unwrap_or(trimmed);

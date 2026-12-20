@@ -1,34 +1,19 @@
-//! Reads the small part of TypeScript that tailwind-merge's default config
-//! and ndekoui's `cn` are written in: imports, `const` bindings, arrow
-//! functions without parameters, calls, spreads, `as const`, `satisfies`,
-//! and literals of strings, numbers, arrays and objects. Anything else stops
-//! the task, so a new construct in a later version is reported instead of
-//! misread.
-
-/// An expression of that subset.
 pub enum Expr {
     Text(String),
-    /// A number, whose value no config needs.
     Number,
     Name(String),
     Call(String, Vec<Expr>),
-    /// `() => body`
     Arrow(Box<Expr>),
     Array(Vec<Element>),
     Object(Vec<(String, Expr)>),
 }
 
-/// An element of an array literal.
 pub enum Element {
     Item(Expr),
-    /// `...expression`
     Spread(Expr),
 }
 
-/// A module that imports names, then exports one function without
-/// parameters, whose body binds constants and returns an expression.
 pub struct FunctionModule {
-    /// Each imported name, with the module it comes from.
     pub imports: Vec<(String, String)>,
     pub bindings: Vec<(String, Expr)>,
     pub returned: Expr,
@@ -42,13 +27,10 @@ enum Token {
     Symbol(&'static str),
 }
 
-/// Longest first, so `...` is not read as three dots.
 const SYMBOLS: [&str; 14] = [
     "...", "=>", "{", "}", "[", "]", "(", ")", ",", ":", ";", "=", "<", ">",
 ];
 
-/// Reads `export const name = () => { const ...; return ... }` after its
-/// imports.
 pub fn parse_function_module(text: &str) -> Result<FunctionModule, String> {
     let mut parser = Parser::new(text, 0);
     let mut imports = Vec::new();
@@ -93,7 +75,6 @@ pub fn parse_function_module(text: &str) -> Result<FunctionModule, String> {
     })
 }
 
-/// The only argument of the first call to `callee` in `text`.
 pub fn only_argument(text: &str, callee: &str) -> Result<Expr, String> {
     let opening = format!("{callee}(");
     let mut search_from = 0;
@@ -196,7 +177,6 @@ impl Lexer<'_> {
         }
     }
 
-    /// A string without escapes, which the configs never need.
     fn quoted(&mut self, quote: char) -> Result<String, String> {
         let start = self.position + 1;
         let rest = &self.text[start..];
@@ -213,7 +193,6 @@ impl Lexer<'_> {
         Ok(content.to_string())
     }
 
-    /// Digits, with a fraction when a digit follows the dot.
     fn skip_number(&mut self) {
         self.take_while(|character| character.is_ascii_digit());
         let rest = &self.text[self.position..];
@@ -324,7 +303,6 @@ impl<'a> Parser<'a> {
         Ok(text)
     }
 
-    /// `{ a, type B, c }`: the names a module imports, types included.
     fn import_names(&mut self) -> Result<Vec<String>, String> {
         self.expect_symbol("{")?;
         let mut names = Vec::new();
@@ -389,7 +367,6 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// `() => body`, the only function the configs write.
     fn arrow(&mut self) -> Result<Expr, String> {
         self.expect_symbol(")")?;
         self.expect_symbol("=>")?;
@@ -445,7 +422,6 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// `as const` and `satisfies Type<A, B>`, which change nothing at run time.
     fn skip_annotations(&mut self) -> Result<(), String> {
         loop {
             let is_as = self.eat_name("as")?;

@@ -1,19 +1,3 @@
-//! `cargo xtask sync-merge` writes the class groups that `cn` merges with,
-//! `crates/core/src/merge/generated.rs`, from:
-//!
-//! - the default config of tailwind-merge, at the version ndekoui's
-//!   `pnpm-lock.yaml` locks, read from its npm tarball;
-//! - the extension that ndekoui's `registry/ndeko/lib/utils.ts` gives it, at
-//!   the commit `parity.json` follows: the ten hairline classes.
-//!
-//! The config is read as tailwind-merge writes it, with the scales and the
-//! theme values put in place, so the groups keep its order: a later group
-//! takes a class that two groups list, and an earlier validator is tried
-//! first.
-//!
-//! With `--check`, nothing is written, and the task fails when the file
-//! differs.
-
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::Write;
@@ -35,11 +19,8 @@ const VALIDATOR_MODULE: &str = "./validators";
 const THEME_MODULE: &str = "./from-theme";
 const TYPE_MODULE: &str = "./types";
 const THEME_GETTER: &str = "fromTheme";
-/// Scales call other scales, and theme values could name other theme values.
-/// The default config nests two deep.
 const MAX_DEPTH: usize = 8;
 
-/// The validators `crates/core` ports, by their name in tailwind-merge.
 const VALIDATORS: [&str; 25] = [
     "isAny",
     "isAnyNonArbitrary",
@@ -68,19 +49,15 @@ const VALIDATORS: [&str; 25] = [
     "isTshirtSize",
 ];
 
-/// A value of the config, once the scales are called and the spreads spread.
 enum Value {
     Text(String),
     Number,
-    /// A validator, by its name in `crates/core`.
     Validator(String),
-    /// A theme value, by its key.
     Theme(String),
     Array(Vec<Value>),
     Object(Vec<(String, Value)>),
 }
 
-/// What a name of the config stands for.
 enum Binding<'a> {
     Validator(String),
     ThemeGetter,
@@ -88,14 +65,12 @@ enum Binding<'a> {
     Scale(&'a Expr),
 }
 
-/// One entry of a class group, as `crates/core` reads it.
 enum Definition {
     Class(String),
     Value(String),
     Prefix(String, Vec<Definition>),
 }
 
-/// The parts of tailwind-merge's config that `cn` uses.
 struct MergeConfig {
     class_groups: Vec<(String, Vec<Definition>)>,
     conflicting_class_groups: Vec<(String, Vec<String>)>,
@@ -225,7 +200,6 @@ fn import_binding(name: &str, from: &str) -> Result<Option<Binding<'static>>, St
     }
 }
 
-/// A scale, `() => [...]`, or a theme value, `fromTheme('key')`.
 fn const_binding<'a>(
     name: &str,
     expression: &'a Expr,
@@ -335,9 +309,6 @@ fn object_value(
     Ok(Value::Object(values))
 }
 
-/// JavaScript walks the keys that read as array indexes first, whatever the
-/// written order. No config uses one, so one stops the task instead of being
-/// walked out of order.
 fn check_key(key: &str) -> Result<(), String> {
     let has_text = !key.is_empty();
     let has_only_digits = key.bytes().all(|byte| byte.is_ascii_digit());
@@ -400,7 +371,6 @@ fn config_of(returned: Value) -> Result<MergeConfig, String> {
     })
 }
 
-/// An object whose values are arrays, such as `classGroups`.
 fn arrays_by_key(value: Value, what: &str) -> Result<Vec<(String, Vec<Value>)>, String> {
     let Value::Object(entries) = value else {
         return Err(format!("{what} is not an object"));
@@ -415,8 +385,6 @@ fn arrays_by_key(value: Value, what: &str) -> Result<Vec<(String, Vec<Value>)>, 
     Ok(arrays)
 }
 
-/// An object whose values are arrays of strings, such as
-/// `conflictingClassGroups`.
 fn texts_by_key(value: Value, what: &str) -> Result<Vec<(String, Vec<String>)>, String> {
     let arrays = arrays_by_key(value, what)?;
     let mut lists = Vec::new();
@@ -442,8 +410,6 @@ fn texts(value: Value, what: &str) -> Result<Vec<String>, String> {
     Ok(list)
 }
 
-/// The entries of a class group, with each theme value put in its place, as
-/// tailwind-merge's class map reads it.
 fn definitions_of(
     values: &[Value],
     theme: &HashMap<String, Vec<Value>>,
@@ -458,7 +424,6 @@ fn definitions_of(
             Value::Text(class) => definitions.push(Definition::Class(class.clone())),
             Value::Validator(validator) => definitions.push(Definition::Value(validator.clone())),
             Value::Theme(key) => {
-                // fromTheme gives an empty list for a key the theme lacks.
                 let themed = theme.get(key);
                 let themed_values = themed.map(Vec::as_slice).unwrap_or_default();
                 let expanded = definitions_of(themed_values, theme, depth + 1)?;
@@ -482,8 +447,6 @@ fn definitions_of(
     Ok(definitions)
 }
 
-/// The class groups ndekoui's `cn` adds to, from `extendTailwindMerge({ extend:
-/// { classGroups } })`.
 fn read_extension(utils: &str) -> Result<Vec<(String, Vec<Definition>)>, String> {
     let argument = literal::only_argument(utils, EXTEND_CALL)
         .map_err(|error| format!("Cannot read ndekoui's {UTILS_FILE}. {error}"))?;
@@ -501,8 +464,6 @@ fn read_extension(utils: &str) -> Result<Vec<(String, Vec<Definition>)>, String>
     Ok(extension)
 }
 
-/// The value of an object that holds `key` alone: ndekoui's `cn` extends the
-/// class groups only, and anything more needs porting first.
 fn only_entry(value: Value, key: &str) -> Result<Value, String> {
     let refusal = format!("ndekoui's cn sets more than {key}, which sync-merge does not port yet");
     let Value::Object(mut entries) = value else {
@@ -520,8 +481,6 @@ fn only_entry(value: Value, key: &str) -> Result<Value, String> {
     Ok(entry)
 }
 
-/// tailwind-merge appends the classes of an extension to the group they
-/// name, or adds the group last.
 fn extend(config: &mut MergeConfig, extension: Vec<(String, Vec<Definition>)>) {
     for (id, definitions) in extension {
         let groups = config.class_groups.iter_mut();
@@ -536,16 +495,11 @@ fn extend(config: &mut MergeConfig, extension: Vec<(String, Vec<Definition>)>) {
 
 fn header(version: &str) -> String {
     format!(
-        "//! Generated by `cargo xtask sync-merge` from the default config of
-//! tailwind-merge and the extension in ndekoui's
-//! `registry/ndeko/lib/utils.ts`. Do not edit by hand.
-//!
-//! Class groups: `{PACKAGE}` {version}. THIRD_PARTY_NOTICES.md holds the notice.
+        "// @generated by `cargo xtask sync-merge` from {PACKAGE} {version}.
 "
     )
 }
 
-/// The Rust file, laid out by rustfmt so `cargo fmt --check` accepts it.
 fn render(header: &str, config: &MergeConfig) -> Result<String, String> {
     let mut source = String::from(header);
     source.push_str(

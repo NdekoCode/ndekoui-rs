@@ -1,19 +1,3 @@
-//! `cargo xtask build-registry` writes the registry that `cargo ndekoui`
-//! reads into `dist/r/rs/`: for each flavour, one JSON file per item and an
-//! `index.json` that lists the items. It also writes the Dioxus items in the
-//! layout that `dx components` reads, in `dist/dx/`
-//! (`build_registry/dx_tree.rs`).
-//!
-//! An item takes its type, title, description, categories and item
-//! dependencies from ndekoui's `registry.json`, at the commit `parity.json`
-//! records for it, and its files from this repository. The theme items,
-//! `theme` (`ndeko.css`) and the nine colour presets, come from
-//! `registry/theme/`. The code items of each flavour are listed in
-//! `registry/<flavour>/items.toml`, with the crates they need.
-//!
-//! With `--check`, nothing is written, and the task fails when a file
-//! differs or is not part of the registry.
-
 mod code_items;
 mod dx_tree;
 mod imported_needs;
@@ -35,22 +19,12 @@ const OUTPUT: &str = "dist/r/rs";
 const INDEX: &str = "index.json";
 const REGISTRY_NAME: &str = "ndekoui";
 const HOMEPAGE: &str = "https://ui.ndekocode.dev";
-/// How ndekoui's items name the items they need.
 const UPSTREAM_ITEM_URL: &str = "https://ui.ndekocode.dev/r/";
-/// Where the site serves this registry: `<RUST_ITEM_URL><flavour>/<name>.json`.
 const RUST_ITEM_URL: &str = "https://ui.ndekocode.dev/r/rs/";
-/// The name the index file takes in each flavour folder.
 const RESERVED_NAME: &str = "index";
-/// illustration-12 names the points of the dotted map as an item. They are a
-/// file of the map's own item, and ndekoui has none by that name.
 const POINTS_ADDRESS: &str = "motion-dotted-map-points";
 const POINTS_ITEM: &str = "motion-dotted-map";
-/// The kind of ndekoui's plain files, such as sample-scenes' images, which
-/// both flavours ship as they are.
 const PLAIN_FILE_TYPE: &str = "registry:file";
-/// Where this repository keeps them, once for both flavours, at ndekoui's
-/// path: `public/images/scenes/scene-01.svg` is
-/// `registry/files/public/images/scenes/scene-01.svg`.
 const PLAIN_FILES_FOLDER: &str = "registry/files";
 
 type Outputs = BTreeMap<String, Vec<u8>>;
@@ -74,7 +48,6 @@ impl Flavour {
         }
     }
 
-    /// The crate a project adds for the flavour's items.
     fn crate_name(self) -> &'static str {
         match self {
             Self::Leptos => "ndekoui-leptos",
@@ -82,8 +55,6 @@ impl Flavour {
         }
     }
 
-    /// Where a project keeps the theme's stylesheets: beside the Tailwind
-    /// input its build tool reads, as the starters do.
     fn stylesheet_folder(self) -> &'static str {
         match self {
             Self::Leptos => "style/",
@@ -92,7 +63,6 @@ impl Flavour {
     }
 }
 
-/// What an item takes from ndekoui's `registry.json`.
 #[derive(Clone)]
 struct ItemInfo {
     name: String,
@@ -101,11 +71,9 @@ struct ItemInfo {
     description: String,
     categories: Vec<String>,
     needs: Vec<String>,
-    /// Its place in ndekoui's `registry.json`, at the commit it follows.
     position: usize,
 }
 
-/// A file of an item, as this repository holds it.
 struct SourceFile {
     path: String,
     file_name: String,
@@ -113,8 +81,6 @@ struct SourceFile {
     content: String,
 }
 
-/// A file of an item: where this repository keeps it, and where a project
-/// gets it.
 struct ItemFile {
     path: String,
     file_type: String,
@@ -123,21 +89,18 @@ struct ItemFile {
     content: String,
 }
 
-/// A crate an item needs in a project.
 struct CrateNeed {
     name: String,
     version: String,
     features: Vec<String>,
 }
 
-/// An item of one flavour, as the registry writes it.
 struct Item {
     info: ItemInfo,
     files: Vec<ItemFile>,
     crates: Vec<CrateNeed>,
 }
 
-/// ndekoui's `registry.json`, read once for each commit an item follows.
 struct UpstreamRegistry {
     repository: PathBuf,
     entries: BTreeMap<String, Vec<Value>>,
@@ -151,7 +114,6 @@ impl UpstreamRegistry {
         }
     }
 
-    /// The items of ndekoui's `registry.json` at `commit`, in its order.
     fn entries(&mut self, commit: &str) -> Result<&[Value], String> {
         let is_read = self.entries.contains_key(commit);
         if !is_read {
@@ -162,7 +124,6 @@ impl UpstreamRegistry {
         Ok(entries)
     }
 
-    /// The commits read so far, joined with commas.
     fn commits(&self) -> String {
         let mut commits = Vec::new();
         for commit in self.entries.keys() {
@@ -250,8 +211,6 @@ pub fn run(options: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// The version of this release: the Dioxus crate's, which every crate of the
-/// workspace shares.
 fn release_of(crates: &code_items::WorkspaceCrates) -> Result<&str, String> {
     let crate_name = Flavour::Dioxus.crate_name();
     let version = crates.get(crate_name);
@@ -269,7 +228,6 @@ fn dioxus_items(flavours: &[FlavourItems]) -> &[Item] {
     &[]
 }
 
-/// `12 leptos items and 12 dioxus items`.
 fn item_counts(flavours: &[FlavourItems]) -> String {
     let mut parts = Vec::new();
     for (flavour, items) in flavours {
@@ -293,7 +251,6 @@ fn read_entries(repository: &Path, commit: &str) -> Result<Vec<Value>, String> {
     Ok(entries)
 }
 
-/// The theme items of ndekoui's `registry.json` at `commit`, in its order.
 fn theme_infos(registry: &mut UpstreamRegistry, commit: &str) -> Result<Vec<ItemInfo>, String> {
     let entries = registry.entries(commit)?;
     let mut infos = Vec::new();
@@ -343,8 +300,6 @@ fn text_field<'a>(entry: &'a Entry, key: &str, owner: &str) -> Result<&'a str, S
     value.ok_or_else(|| format!("{owner} has no text field `{key}` in ndekoui's registry.json"))
 }
 
-/// A list of texts, empty when ndekoui leaves the field out or sets it to
-/// null.
 fn text_list(entry: &Entry, key: &str, owner: &str) -> Result<Vec<String>, String> {
     let mut texts = Vec::new();
     let Some(value) = entry.get(key) else {
@@ -372,8 +327,6 @@ fn is_name_character(character: char) -> bool {
     is_letter || is_digit || is_dash
 }
 
-/// An item name becomes a file name, so it keeps to lowercase letters,
-/// digits and dashes, and leaves `index` to the index.
 fn check_item_name(name: &str) -> Result<(), String> {
     let has_characters = !name.is_empty();
     let is_clean = name.chars().all(is_name_character);
@@ -385,8 +338,6 @@ fn check_item_name(name: &str) -> Result<(), String> {
     Err(format!("`{name}` cannot name a registry file"))
 }
 
-/// The item an ndekoui address points to: `https://ui.ndekocode.dev/r/theme.json`
-/// is `theme`.
 fn needed_name(owner: &str, address: &str) -> Result<String, String> {
     let file = address.strip_prefix(UPSTREAM_ITEM_URL);
     let name = file.and_then(|file| file.strip_suffix(".json"));
@@ -399,7 +350,6 @@ fn needed_name(owner: &str, address: &str) -> Result<String, String> {
     Ok(name.to_string())
 }
 
-/// Every item that an item needs must be in the registry too.
 fn check_needs(items: &[Item]) -> Result<(), String> {
     let mut names = BTreeSet::new();
     for item in items {
@@ -447,16 +397,12 @@ fn theme_source(workspace: &Path, item_name: &str) -> Result<SourceFile, String>
     })
 }
 
-/// Items in the order of ndekoui's `registry.json`, each at the commit it
-/// follows.
 fn by_place(first: &Item, second: &Item) -> Ordering {
     let first_place = (first.info.position, &first.info.name);
     let second_place = (second.info.position, &second.info.name);
     first_place.cmp(&second_place)
 }
 
-/// The theme items of one flavour: the same stylesheets, beside the
-/// flavour's Tailwind input.
 fn theme_items(
     infos: &[ItemInfo],
     sources: &Sources,
@@ -529,7 +475,6 @@ fn build(flavours: &[FlavourItems]) -> Result<Outputs, String> {
     Ok(outputs)
 }
 
-/// An item's file without its content, as the index lists it.
 fn file_entry(file: &ItemFile) -> Entry {
     let mut entry = Entry::new();
     entry.insert("path".to_string(), json!(file.path));
@@ -539,7 +484,6 @@ fn file_entry(file: &ItemFile) -> Entry {
     entry
 }
 
-/// The addresses of the items an item needs, in the same flavour.
 fn need_addresses(info: &ItemInfo, flavour: Flavour) -> Vec<String> {
     let flavour_name = flavour.name();
     let mut addresses = Vec::new();
@@ -550,8 +494,6 @@ fn need_addresses(info: &ItemInfo, flavour: Flavour) -> Vec<String> {
     addresses
 }
 
-/// The crates an item needs, as `cargo ndekoui add` writes them into a
-/// project's `Cargo.toml`.
 fn crate_entries(item: &Item) -> Vec<Value> {
     let mut entries = Vec::new();
     for need in &item.crates {
@@ -565,7 +507,6 @@ fn crate_entries(item: &Item) -> Vec<Value> {
     entries
 }
 
-/// The item file a project installs from: its files carry their content.
 fn item_json(item: &Item, flavour: Flavour) -> Value {
     let info = &item.info;
     let flavour_name = flavour.name();
@@ -590,8 +531,6 @@ fn item_json(item: &Item, flavour: Flavour) -> Value {
     })
 }
 
-/// An item as the index lists it: the same fields, without the flavour,
-/// which the index gives once, and without the files' content.
 fn index_entry(item: &Item, flavour: Flavour) -> Value {
     let info = &item.info;
     let dependencies = crate_entries(item);
@@ -613,8 +552,6 @@ fn index_entry(item: &Item, flavour: Flavour) -> Value {
     })
 }
 
-/// JSON with two spaces of indentation and a final newline, as ndekoui
-/// writes its registry.
 fn pretty_json(value: &Value) -> Result<Vec<u8>, String> {
     let mut text = serde_json::to_string_pretty(value)
         .map_err(|error| format!("Cannot write the registry as JSON: {error}"))?;
@@ -622,8 +559,6 @@ fn pretty_json(value: &Value) -> Result<Vec<u8>, String> {
     Ok(text.into_bytes())
 }
 
-/// The files that the registry no longer has, from the workspace root: the
-/// `.json` files of the flavour folders, and any file of the dx tree.
 fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<String>, String> {
     let mut stale = Vec::new();
     for flavour in FLAVOURS {
@@ -651,7 +586,6 @@ fn stale_files(workspace: &Path, outputs: &Outputs) -> Result<Vec<String>, Strin
     Ok(stale)
 }
 
-/// Writes the registry's files, each named from the workspace root.
 fn write(workspace: &Path, outputs: &Outputs) -> Result<usize, String> {
     let mut changed = 0;
     for (relative, content) in outputs {

@@ -1,10 +1,3 @@
-//! `cargo xtask build-site` puts the two galleries under one address. The
-//! site has the same pages in Leptos and in Dioxus, and its page starts the
-//! build of the framework the visitor chose (`gallery/shared/framework.js`).
-//! The task takes the two built galleries and adds what both show: the
-//! registry, which the code windows read and `cargo ndekoui` can install
-//! from, and the Rust files of the documentation.
-
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -12,7 +5,6 @@ use crate::workspace;
 
 const USAGE: &str = "Usage: cargo xtask build-site --leptos <built gallery> --dioxus <built gallery> --out <new folder>";
 
-/// The page both builds start from.
 const PAGE: &str = "gallery/dioxus/index.html";
 const PAGE_STYLE: &str = "    <link rel=\"stylesheet\" href=\"/tailwind.css\" />\n";
 const LOADER: &str = "gallery/shared/framework.js";
@@ -71,8 +63,6 @@ fn copy_folder(from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The gallery's page, with the script that picks a build in place of its
-/// stylesheet.
 fn site_page(root: &Path) -> Result<String, String> {
     let read = |path: &str| {
         fs::read_to_string(root.join(path)).map_err(|error| format!("Cannot read {path}: {error}"))

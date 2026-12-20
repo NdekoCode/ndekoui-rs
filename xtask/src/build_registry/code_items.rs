@@ -1,9 +1,3 @@
-//! The code items of each flavour. `registry/<flavour>/items.toml` lists
-//! them, with the crates each one needs in a project. An item takes its
-//! fields from ndekoui's `registry.json` at the commit `parity.json` records
-//! for it, and its files from this repository, at the places ndekoui's files
-//! give.
-
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::ffi::OsString;
@@ -20,19 +14,13 @@ use super::{
 };
 
 const MANIFEST: &str = "items.toml";
-/// The files of ndekoui's items whose code ships in the crates, so no item
-/// installs them: the tags a motion item can take, and two hooks.
 const FILES_IN_CRATES: [&str; 3] = [
     "components/core/motion-elements.ts",
     "hooks/useClickOutside.tsx",
     "hooks/usePreventScroll.tsx",
 ];
-/// `match.ts` in ndekoui, whose name no Rust module can take.
 const MATCH_STEM: &str = "match";
 const MATCH_MODULE: &str = "matching";
-/// The crates a project does not depend on by itself. An item reaches them
-/// through its framework or its flavour's crate, as in `leptos::web_sys`:
-/// a path that starts with one does not compile in a project.
 const OUTSIDE_CRATES: [&str; 6] = [
     "js_sys",
     "serde",
@@ -43,8 +31,6 @@ const OUTSIDE_CRATES: [&str; 6] = [
 ];
 const CRATES_KEY: &str = "crates";
 const FILES_KEY: &str = "files";
-/// The places of the kinds of files the items have so far. The other kinds
-/// get theirs with their first items.
 static PLACES: [Place; 7] = [
     Place {
         file_type: "registry:ui",
@@ -96,40 +82,27 @@ static PLACES: [Place; 7] = [
         nesting: Nesting::ItemFolder,
     },
 ];
-/// The file that draws an item kept in a folder of its own, which is the
-/// folder's module: `index.tsx` is `mod.rs`.
 const INDEX_STEM: &str = "index";
 const FOLDER_MODULE: &str = "mod";
-/// The folder of a category's shared parts in ndekoui, and its module.
 const PARTS_FOLDER: &str = "_parts";
 const PARTS_MODULE: &str = "parts";
-/// How a component's own file reaches a part of its category, and how a
-/// part reaches another.
 const ITEM_PART_PATH: &str = "parts::";
 const SIBLING_PART_PATH: &str = "super::";
-/// How any file reaches a component's category by its whole path.
 const COMPONENTS_PATH: &str = "crate::components::";
 const GAP: &str = "gap";
 const STATES: [&str; 3] = ["todo", "done", GAP];
 
-/// The crates of this workspace, by name, with their versions.
 pub(super) type WorkspaceCrates = BTreeMap<String, String>;
 
 type Rows = serde_json::Map<String, Value>;
 
-/// What the code items of every flavour are read against.
 pub(super) struct Inputs<'a> {
     pub(super) workspace: &'a Path,
     pub(super) parity: &'a Value,
     pub(super) crates: &'a WorkspaceCrates,
 }
 
-/// Where the files of one kind and one folder sit: in ndekoui, in this
-/// repository under `registry/<flavour>/`, and in a project. ndekoui keeps
-/// some kinds in more than one folder, such as its `registry:component`
-/// files.
 struct Place {
-    /// The kind, as ndekoui's `registry.json` names it.
     file_type: &'static str,
     upstream_folder: &'static str,
     folder: &'static str,
@@ -137,45 +110,29 @@ struct Place {
     nesting: Nesting,
 }
 
-/// How ndekoui nests the files of a place.
 #[derive(Clone, Copy)]
 enum Nesting {
-    /// Each file at the place's root: `alert-dialog.tsx`.
     Flat,
-    /// Each file in a folder of its category, which it keeps here and in a
-    /// project: `button/button-01.tsx`. The parts that some of them share
-    /// sit in the category's `_parts` folder, which is its `parts` module:
-    /// `notification/_parts/collapse.ts`.
     Category,
-    /// Each item in a folder of its own, inside its category's folder:
-    /// `features/features-02/index.tsx`. Here the file keeps both folders;
-    /// in a project it keeps the item's folder only, as ndekoui installs
-    /// it.
     ItemFolder,
 }
 
-/// The module path of a file, from its place here and in a project:
-/// `features/features_02/mod` and `features_02/mod`.
 struct ModulePaths {
     registry: String,
     project: String,
 }
 
-/// An entry of a flavour's `items.toml`.
 struct Listing {
     name: String,
     crates: Vec<String>,
-    /// False for `files = []`: the item's code lives in its crates.
     has_files: bool,
 }
 
-/// What `parity.json` records for an item in one flavour.
 struct Row<'a> {
     commit: &'a str,
     state: &'a str,
 }
 
-/// The code items of `flavour`, in the order of its `items.toml`.
 pub(super) fn items(
     inputs: &Inputs,
     registry: &mut UpstreamRegistry,
@@ -194,8 +151,6 @@ pub(super) fn items(
     Ok(items)
 }
 
-/// The crates of this workspace and their versions, as `cargo metadata`
-/// gives them.
 pub(super) fn workspace_crates(workspace: &Path) -> Result<WorkspaceCrates, String> {
     let cargo = env::var_os("CARGO");
     let program = cargo.unwrap_or_else(|| OsString::from("cargo"));
@@ -286,7 +241,6 @@ fn listing(manifest: &str, name: &str, table: &dyn TableLike) -> Result<Listing,
     })
 }
 
-/// True unless the listing says `files = []`.
 fn has_files(manifest: &str, name: &str, table: &dyn TableLike) -> Result<bool, String> {
     let Some(files_value) = table.get(FILES_KEY) else {
         return Ok(true);
@@ -332,7 +286,6 @@ fn parity_rows(parity: &Value) -> Result<&Rows, String> {
     rows.ok_or_else(|| "parity.json has no items".to_string())
 }
 
-/// What `parity.json` records for `name` in `flavour`.
 fn row<'a>(rows: &'a Rows, name: &str, flavour: Flavour) -> Result<Row<'a>, String> {
     let flavour_name = flavour.name();
     let record = rows
@@ -355,8 +308,6 @@ fn row<'a>(rows: &'a Rows, name: &str, flavour: Flavour) -> Result<Row<'a>, Stri
     Ok(Row { commit, state })
 }
 
-/// A flavour's `items.toml` lists every item of `parity.json` that is not a
-/// gap in the flavour, and nothing else.
 fn check_listed(rows: &Rows, listings: &[Listing], flavour: Flavour) -> Result<(), String> {
     let flavour_name = flavour.name();
     let manifest = manifest_path(flavour);
@@ -414,8 +365,6 @@ fn item(
     })
 }
 
-/// The item called `name` in ndekoui's `registry.json` at `commit`, with its
-/// place there.
 fn upstream_entry<'a>(
     registry: &'a mut UpstreamRegistry,
     commit: &str,
@@ -437,10 +386,6 @@ fn upstream_entry<'a>(
     ))
 }
 
-/// The item's files: ndekoui's that no crate holds, at their places in this
-/// repository, then
-/// the parts of a component's category that they reach and ndekoui does
-/// not list, or none when its listing says `files = []`.
 fn files(
     workspace: &Path,
     flavour: Flavour,
@@ -470,11 +415,6 @@ fn files(
     Ok(files)
 }
 
-/// The parts of its category that a component's files reach and ndekoui
-/// does not list, sorted by name: the modules its own file reaches through
-/// `parts::`, and the siblings a part reaches through `super::`, followed
-/// until none is new. A reached name without a part file is some other
-/// module, and is left out.
 fn reached_parts(
     workspace: &Path,
     flavour: Flavour,
@@ -528,10 +468,6 @@ fn reached_parts(
     Ok(parts)
 }
 
-/// The module path of a file of the components in this repository, split
-/// after its category: `slider` and `slider_08` for
-/// `registry/leptos/components/slider/slider_08.rs`, and `slider` and
-/// `parts/sliding_figure` for a part of the category.
 fn component_modules<'a>(
     flavour: Flavour,
     place: &Place,
@@ -545,16 +481,11 @@ fn component_modules<'a>(
     module.split_once('/')
 }
 
-/// The part that a module path in a category names: `sliding_figure` for
-/// `parts/sliding_figure`, and none for `slider_08`.
 fn part_name(module: &str) -> Option<&str> {
     let rest = module.strip_prefix(PARTS_MODULE)?;
     rest.strip_prefix('/')
 }
 
-/// Queues the parts that `text` reaches by their whole path, in any
-/// category: a template may draw with a part of the backgrounds, through
-/// `crate::components::background::parts::loops`.
 fn queue_shared_parts(pending: &mut Vec<(String, String)>, text: &str) {
     for (start, _) in text.match_indices(COMPONENTS_PATH) {
         let after = &text[start + COMPONENTS_PATH.len()..];
@@ -580,10 +511,6 @@ fn queue_parts(pending: &mut Vec<(String, String)>, category: &str, parts: Vec<S
     }
 }
 
-/// The modules that `text` reaches through `path`: `sliding_figure` for
-/// `parts::sliding_figure::SlidingFigure`, and `a` and `b` for
-/// `parts::{a, b::C}`. A path that continues a word, such as
-/// `event_parts::`, is another one.
 fn reached_modules(text: &str, path: &str) -> Vec<String> {
     let mut modules = Vec::new();
     for (start, _) in text.match_indices(path) {
@@ -606,8 +533,6 @@ fn reached_modules(text: &str, path: &str) -> Vec<String> {
     modules
 }
 
-/// The members of a `{...}` group, from the text after its `{` up to the
-/// `}` that closes it: `a` and ` b::{C, D}` for `a, b::{C, D}};`.
 fn group_members(group: &str) -> Vec<&str> {
     let mut members = Vec::new();
     let mut depth = 0;
@@ -631,7 +556,6 @@ fn group_members(group: &str) -> Vec<&str> {
     members
 }
 
-/// Adds the name that `text` starts with, after its spaces, if any.
 fn push_leading_name(names: &mut Vec<String>, text: &str) {
     let text = text.trim_start();
     let end = text.find(|character| !is_identifier_character(character));
@@ -644,28 +568,6 @@ fn push_leading_name(names: &mut Vec<String>, text: &str) {
     names.push(name);
 }
 
-/// The Rust file of one of ndekoui's files: `registry/ndeko/ui/alert-dialog.tsx`
-/// is `registry/<flavour>/ui/alert_dialog.rs`, installed at
-/// `src/components/ui/alert_dialog.rs`, `registry/ndeko/lib/recipes.ts`
-/// is `registry/<flavour>/lib/recipes.rs`, installed at
-/// `src/components/lib/recipes.rs`, `registry/ndeko/hooks/use-timeouts.ts`
-/// is `registry/<flavour>/hooks/use_timeouts.rs`, installed at
-/// `src/components/hooks/use_timeouts.rs`, `components/core/word-roll.tsx` is
-/// `registry/<flavour>/core/word_roll.rs`, installed at
-/// `src/components/core/word_roll.rs`,
-/// `registry/ndeko/components/button/button-01.tsx` is
-/// `registry/<flavour>/components/button/button_01.rs`, installed at
-/// `src/components/button/button_01.rs`,
-/// `registry/ndeko/components/notification/_parts/collapse.ts` is
-/// `registry/<flavour>/components/notification/parts/collapse.rs`, installed
-/// at `src/components/notification/parts/collapse.rs`, and
-/// `registry/ndeko/blocks/features/features-02/index.tsx` is
-/// `registry/<flavour>/blocks/features/features_02/mod.rs`, installed at
-/// `src/components/blocks/features_02/mod.rs`, beside its `data.rs`. A
-/// plain file is kept once for both flavours:
-/// `public/images/scenes/scene-01.svg` is
-/// `registry/files/public/images/scenes/scene-01.svg`, installed at
-/// ndekoui's target.
 fn mirrored_file(
     workspace: &Path,
     flavour: Flavour,
@@ -689,7 +591,6 @@ fn mirrored_file(
     placed_file(workspace, owner, place, &modules, path)
 }
 
-/// Where this repository keeps a file of `place`, from its module paths.
 fn registry_path(flavour: Flavour, place: &Place, modules: &ModulePaths) -> String {
     let flavour_name = flavour.name();
     let folder = place.folder;
@@ -697,8 +598,6 @@ fn registry_path(flavour: Flavour, place: &Place, modules: &ModulePaths) -> Stri
     format!("registry/{flavour_name}/{folder}/{registry_module}.rs")
 }
 
-/// The file of `place` that this repository keeps at `path`, with where a
-/// project gets it.
 fn placed_file(
     workspace: &Path,
     owner: &str,
@@ -723,8 +622,6 @@ fn placed_file(
     })
 }
 
-/// One of ndekoui's plain files, the same in both flavours: kept at its
-/// path under `registry/files/`, installed at ndekoui's own target.
 fn plain_file(
     workspace: &Path,
     owner: &str,
@@ -750,9 +647,6 @@ fn plain_file(
     })
 }
 
-/// The place of one of ndekoui's files, by its kind and its folder, and its
-/// module paths: its file name in snake_case, after the folders its place
-/// keeps.
 fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, ModulePaths), String> {
     let place = PLACES
         .iter()
@@ -771,16 +665,12 @@ fn place_of(upstream_path: &str, file_type: &str) -> Result<(&'static Place, Mod
     }
 }
 
-/// Whether `place` holds ndekoui's file at `upstream_path`, of the kind
-/// `file_type`.
 fn holds(place: &Place, upstream_path: &str, file_type: &str) -> bool {
     let is_kind = place.file_type == file_type;
     let is_in_folder = upstream_path.starts_with(place.upstream_folder);
     is_kind && is_in_folder
 }
 
-/// The kinds of files build-registry places, in words: "the registry:ui
-/// files of registry/ndeko/ui/ and ...".
 fn placed_kinds() -> String {
     let mut kinds = Vec::new();
     for place in &PLACES {
@@ -792,12 +682,6 @@ fn placed_kinds() -> String {
     kinds.join(" and ")
 }
 
-/// The module paths of a file under its place: `alert_dialog` for
-/// `alert-dialog.tsx`, `button/button_01` for `button/button-01.tsx` and
-/// `notification/parts/collapse` for `notification/_parts/collapse.ts` in a
-/// place kept by category, and `features/features_02/mod` here but
-/// `features_02/mod` in a project for `features/features-02/index.tsx` in
-/// a place kept by item folder.
 fn module_paths(place: &Place, file_name: &str) -> Option<ModulePaths> {
     match place.nesting {
         Nesting::Flat => {
@@ -835,12 +719,10 @@ fn module_paths(place: &Place, file_name: &str) -> Option<ModulePaths> {
     }
 }
 
-/// The module path of a part of a category: `notification/parts/collapse`.
 fn part_module_path(category_module: &str, part_module: &str) -> String {
     format!("{category_module}/{PARTS_MODULE}/{part_module}")
 }
 
-/// The same module path here and in a project.
 fn same_paths(module: String) -> ModulePaths {
     let project = module.clone();
     ModulePaths {
@@ -849,8 +731,6 @@ fn same_paths(module: String) -> ModulePaths {
     }
 }
 
-/// The module of a file in an item's folder: `mod` for its `index`, which
-/// is the folder's own module, else its name in snake_case.
 fn item_file_module(stem: &str) -> Option<String> {
     let is_index = stem == INDEX_STEM;
     if is_index {
@@ -859,7 +739,6 @@ fn item_file_module(stem: &str) -> Option<String> {
     module_name(stem)
 }
 
-/// `button` for `button.tsx` or `button.ts`.
 fn script_stem(file_name: &str) -> Option<&str> {
     let tsx_stem = file_name.strip_suffix(".tsx");
     if tsx_stem.is_some() {
@@ -868,8 +747,6 @@ fn script_stem(file_name: &str) -> Option<&str> {
     file_name.strip_suffix(".ts")
 }
 
-/// A file name in snake_case, when it makes a module name: a lowercase
-/// letter, then lowercase letters, digits and dashes.
 fn module_name(stem: &str) -> Option<String> {
     let mut characters = stem.chars();
     let first = characters.next()?;
@@ -917,8 +794,6 @@ fn crate_needs(
     Ok(needs)
 }
 
-/// An item's files reach this workspace's crates through the flavour crate
-/// only, and its listing gives each crate they name, and only those.
 fn check_names(
     crates: &WorkspaceCrates,
     flavour: Flavour,
@@ -966,7 +841,6 @@ fn check_names(
     Ok(())
 }
 
-/// Refuses an import that starts with a crate the project may not have.
 fn check_outside_crates(files: &[ItemFile]) -> Result<(), String> {
     for file in files {
         for line in file.content.lines() {
@@ -986,7 +860,6 @@ fn check_outside_crates(files: &[ItemFile]) -> Result<(), String> {
     Ok(())
 }
 
-/// `web_sys` for `use web_sys::Element;`.
 fn import_root(line: &str) -> Option<&str> {
     let statement = line.trim_start();
     let private = statement.strip_prefix("pub ").unwrap_or(statement);
@@ -994,7 +867,6 @@ fn import_root(line: &str) -> Option<&str> {
     path.split([':', ';']).next()
 }
 
-/// `ndekoui_leptos` for `ndekoui-leptos`.
 fn crate_identifier(crate_name: &str) -> String {
     crate_name.replace('-', "_")
 }
@@ -1009,8 +881,6 @@ fn files_name_crate(files: &[ItemFile], identifier: &str) -> bool {
     false
 }
 
-/// Whether `text` holds a path that starts with the crate `identifier`,
-/// such as `ndekoui_leptos::cn`.
 fn names_crate(text: &str, identifier: &str) -> bool {
     let needle = format!("{identifier}::");
     for (start, _) in text.match_indices(&needle) {
@@ -1036,19 +906,14 @@ mod tests {
     use super::*;
 
     const COMPONENTS: &str = "registry/leptos/components/slider";
-    /// The item reaches `listed`, which ndekoui lists too, `rust_only`,
-    /// which it does not, and `missing`, which has no file.
     const ITEM: &str = "use super::parts::{listed, rust_only::RustOnly};
 use super::parts::missing::Missing;
 ";
     const LISTED: &str = "pub struct Listed;\n";
-    /// `rust_only` reaches its sibling `axis`, and `listed` again.
     const RUST_ONLY: &str = "use super::axis::Axis;\nuse super::listed::Listed;\n";
     const AXIS: &str = "pub struct Axis;\n";
-    /// A plain file, which no flavour rewrites.
     const SCENE: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>\n";
 
-    /// Writes `content` at `path` in the slider's folder of `workspace`.
     fn write_file(workspace: &Path, path: &str, content: &str) {
         let full_path = workspace.join(COMPONENTS).join(path);
         let folder = full_path.parent().unwrap();
