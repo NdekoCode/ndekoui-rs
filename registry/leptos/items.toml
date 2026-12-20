@@ -147,6 +147,9 @@ crates = ["ndekoui-leptos"]
 [motion-masonry-grid]
 crates = ["ndekoui-leptos"]
 
+[motion-morphing-dialog]
+crates = ["ndekoui-leptos"]
+
 [motion-number]
 crates = ["ndekoui-leptos"]
 

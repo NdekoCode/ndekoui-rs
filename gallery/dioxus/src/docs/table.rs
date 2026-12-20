@@ -219,6 +219,12 @@ mod marquee_vertical;
 mod masonry_grid_images;
 #[path = "masonry_grid/masonry_grid_mixed.rs"]
 mod masonry_grid_mixed;
+#[path = "morphing_dialog/morphing_dialog_basic_1.rs"]
+mod morphing_dialog_basic_1;
+#[path = "morphing_dialog/morphing_dialog_basic_2.rs"]
+mod morphing_dialog_basic_2;
+#[path = "morphing_dialog/morphing_dialog_image.rs"]
+mod morphing_dialog_image;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -348,6 +354,9 @@ use self::marquee_vertical::MarqueeVertical;
 use self::marquee_wordmarks::MarqueeWordmarks;
 use self::masonry_grid_images::MasonryGridImages;
 use self::masonry_grid_mixed::MasonryGridMixed;
+use self::morphing_dialog_basic_1::MorphingDialogBasicOne;
+use self::morphing_dialog_basic_2::MorphingDialogBasicTwo;
+use self::morphing_dialog_image::MorphingDialogBasicImage;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1235,6 +1244,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: masonry_grid_mixed_demo,
     },
     DocsExample {
+        slug: "morphing-dialog",
+        example: "morphing-dialog-basic-1",
+        title: "Morphing Dialog Basic",
+        page_title: "Morphing Dialog",
+        anchor: "morphing-dialog-basic",
+        demo: morphing_dialog_basic_1_demo,
+    },
+    DocsExample {
+        slug: "morphing-dialog",
+        example: "morphing-dialog-basic-2",
+        title: "Morphing Dialog Basic 2",
+        page_title: "Morphing Dialog",
+        anchor: "morphing-dialog-basic-2",
+        demo: morphing_dialog_basic_2_demo,
+    },
+    DocsExample {
+        slug: "morphing-dialog",
+        example: "morphing-dialog-image",
+        title: "Morphing Dialog Image",
+        page_title: "Morphing Dialog",
+        anchor: "morphing-dialog-image",
+        demo: morphing_dialog_image_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1959,6 +1992,24 @@ fn masonry_grid_images_demo() -> Element {
 fn masonry_grid_mixed_demo() -> Element {
     rsx! {
         MasonryGridMixed {}
+    }
+}
+
+fn morphing_dialog_basic_1_demo() -> Element {
+    rsx! {
+        MorphingDialogBasicOne {}
+    }
+}
+
+fn morphing_dialog_basic_2_demo() -> Element {
+    rsx! {
+        MorphingDialogBasicTwo {}
+    }
+}
+
+fn morphing_dialog_image_demo() -> Element {
+    rsx! {
+        MorphingDialogBasicImage {}
     }
 }
 

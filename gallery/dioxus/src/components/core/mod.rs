@@ -77,6 +77,8 @@ pub mod magnified_doc;
 pub mod marquee;
 #[path = "../../../../../registry/dioxus/core/masonry_grid.rs"]
 pub mod masonry_grid;
+#[path = "../../../../../registry/dioxus/core/morphing_dialog.rs"]
+pub mod morphing_dialog;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
