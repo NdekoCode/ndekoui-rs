@@ -51,6 +51,9 @@ crates = ["ndekoui-leptos"]
 [motion-animated-group]
 crates = ["ndekoui-leptos"]
 
+[motion-animated-number]
+crates = ["ndekoui-leptos"]
+
 [motion-confetti]
 crates = []
 

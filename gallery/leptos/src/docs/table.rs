@@ -35,6 +35,12 @@ mod animated_group_preset;
 mod animated_group_custom_variants;
 #[path = "animated_group/animated_group_custom_variants_2.rs"]
 mod animated_group_custom_variants_2;
+#[path = "animated_number/animated_number_basic.rs"]
+mod animated_number_basic;
+#[path = "animated_number/animated_number_counter.rs"]
+mod animated_number_counter;
+#[path = "animated_number/animated_number_in_view.rs"]
+mod animated_number_in_view;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -66,6 +72,9 @@ use self::animated_card_background_hover::AnimatedCardBackgroundHover;
 use self::animated_group_custom_variants::AnimatedGroupCustomVariants;
 use self::animated_group_custom_variants_2::AnimatedGroupCustomVariants2;
 use self::animated_group_preset::AnimatedGroupPreset;
+use self::animated_number_basic::AnimatedNumberBasic;
+use self::animated_number_counter::AnimatedNumberCounter;
+use self::animated_number_in_view::AnimatedNumberInView;
 use self::animated_tabs::AnimatedTabs;
 use self::animated_tabs_hover::AnimatedTabsHover;
 use self::motion_number_change::MotionNumberChange;
@@ -217,6 +226,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: animated_group_custom_variants_2_demo,
     },
     DocsExample {
+        slug: "animated-number",
+        example: "animated-number-basic",
+        title: "Basic",
+        page_title: "Animated Number",
+        anchor: "basic",
+        demo: animated_number_basic_demo,
+    },
+    DocsExample {
+        slug: "animated-number",
+        example: "animated-number-counter",
+        title: "Basic counter",
+        page_title: "Animated Number",
+        anchor: "basic-counter",
+        demo: animated_number_counter_demo,
+    },
+    DocsExample {
+        slug: "animated-number",
+        example: "animated-number-in-view",
+        title: "With useInView",
+        page_title: "Animated Number",
+        anchor: "with-useinview",
+        demo: animated_number_in_view_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -340,6 +373,18 @@ fn animated_group_custom_variants_demo() -> AnyView {
 
 fn animated_group_custom_variants_2_demo() -> AnyView {
     view! { <AnimatedGroupCustomVariants2 /> }.into_any()
+}
+
+fn animated_number_basic_demo() -> AnyView {
+    view! { <AnimatedNumberBasic /> }.into_any()
+}
+
+fn animated_number_counter_demo() -> AnyView {
+    view! { <AnimatedNumberCounter /> }.into_any()
+}
+
+fn animated_number_in_view_demo() -> AnyView {
+    view! { <AnimatedNumberInView /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {
