@@ -36,24 +36,24 @@ const ITEMS: [Item; 4] = [
     },
 ];
 
+fn item_view(item: Item) -> impl IntoView {
+    view! {
+        <AccordionItem value=item.value class="py-2">
+            <AccordionTrigger class="text-foreground w-full py-0.5 text-left text-sm font-medium">
+                {item.title}
+            </AccordionTrigger>
+            <AccordionContent>
+                <p class="text-muted-foreground pt-1 text-[13px]">{item.text}</p>
+            </AccordionContent>
+        </AccordionItem>
+    }
+}
+
 #[component]
 pub fn AccordionBasic() -> impl IntoView {
-    let items = ITEMS.map(|item| {
-        view! {
-            <AccordionItem value=item.value class="py-2">
-                <AccordionTrigger class="text-foreground w-full py-0.5 text-left text-sm font-medium">
-                    {item.title}
-                </AccordionTrigger>
-                <AccordionContent>
-                    <p class="text-muted-foreground pt-1 text-[13px]">{item.text}</p>
-                </AccordionContent>
-            </AccordionItem>
-        }
-    });
-
     view! {
         <Accordion class="hairline-divide-y divide-border flex w-full flex-col">
-            {items.collect_view()}
+            {ITEMS.map(item_view).collect_view()}
         </Accordion>
     }
 }

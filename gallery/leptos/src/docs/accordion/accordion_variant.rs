@@ -53,27 +53,27 @@ const ITEMS: [Item; 4] = [
     },
 ];
 
+fn item_view(item: Item) -> impl IntoView {
+    view! {
+        <AccordionItem value=item.value class="py-2">
+            <AccordionTrigger class="text-foreground w-full py-0.5 text-left text-sm font-medium">
+                <div class="flex items-center">
+                    <ChevronRightIcon class="text-muted-foreground size-4 transition-transform duration-200 group-data-expanded:rotate-90" />
+                    <div class="ml-2">{item.title}</div>
+                </div>
+            </AccordionTrigger>
+            <AccordionContent class="origin-left">
+                <p class="text-muted-foreground pt-1 pr-2 pl-6 text-[13px]">{item.text}</p>
+            </AccordionContent>
+        </AccordionItem>
+    }
+}
+
 #[component]
 pub fn AccordionVariant() -> impl IntoView {
-    let items = ITEMS.map(|item| {
-        view! {
-            <AccordionItem value=item.value class="py-2">
-                <AccordionTrigger class="text-foreground w-full py-0.5 text-left text-sm font-medium">
-                    <div class="flex items-center">
-                        <ChevronRightIcon class="text-muted-foreground size-4 transition-transform duration-200 group-data-expanded:rotate-90" />
-                        <div class="ml-2">{item.title}</div>
-                    </div>
-                </AccordionTrigger>
-                <AccordionContent class="origin-left">
-                    <p class="text-muted-foreground pt-1 pr-2 pl-6 text-[13px]">{item.text}</p>
-                </AccordionContent>
-            </AccordionItem>
-        }
-    });
-
     view! {
         <Accordion class="flex w-full flex-col" transition=Signal::stored(TRANSITION) variants=Signal::stored(VARIANTS)>
-            {items.collect_view()}
+            {ITEMS.map(item_view).collect_view()}
         </Accordion>
     }
 }

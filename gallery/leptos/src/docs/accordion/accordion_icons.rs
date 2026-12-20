@@ -42,27 +42,27 @@ const ITEMS: [Item; 4] = [
     },
 ];
 
+fn item_view(item: Item) -> impl IntoView {
+    view! {
+        <AccordionItem value=item.value class="py-2">
+            <AccordionTrigger class="text-foreground w-full text-left text-sm font-medium">
+                <div class="flex items-center justify-between">
+                    <div>{item.title}</div>
+                    <ChevronUpIcon class="text-muted-foreground size-4 transition-transform duration-200 group-data-expanded:-rotate-180" />
+                </div>
+            </AccordionTrigger>
+            <AccordionContent>
+                <p class="text-muted-foreground pt-1 text-[13px]">{item.text}</p>
+            </AccordionContent>
+        </AccordionItem>
+    }
+}
+
 #[component]
 pub fn AccordionIcons() -> impl IntoView {
-    let items = ITEMS.map(|item| {
-        view! {
-            <AccordionItem value=item.value class="py-2">
-                <AccordionTrigger class="text-foreground w-full text-left text-sm font-medium">
-                    <div class="flex items-center justify-between">
-                        <div>{item.title}</div>
-                        <ChevronUpIcon class="text-muted-foreground size-4 transition-transform duration-200 group-data-expanded:-rotate-180" />
-                    </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                    <p class="text-muted-foreground pt-1 text-[13px]">{item.text}</p>
-                </AccordionContent>
-            </AccordionItem>
-        }
-    });
-
     view! {
         <Accordion class="hairline-divide-y divide-border flex w-full flex-col" transition=Signal::stored(TRANSITION)>
-            {items.collect_view()}
+            {ITEMS.map(item_view).collect_view()}
         </Accordion>
     }
 }
