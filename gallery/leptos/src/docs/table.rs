@@ -273,6 +273,12 @@ mod devices_hero;
 mod scroll_animation_presets;
 #[path = "scroll_animation/scroll_animation_parallax.rs"]
 mod scroll_animation_parallax;
+#[path = "scroll_progress/scroll_progress_basic_1.rs"]
+mod scroll_progress_basic_1;
+#[path = "scroll_progress/scroll_progress_basic_2.rs"]
+mod scroll_progress_basic_2;
+#[path = "scroll_progress/scroll_progress_basic_3.rs"]
+mod scroll_progress_basic_3;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -423,6 +429,9 @@ use self::safari_pages::SafariPages;
 use self::safari_picture::SafariPicture;
 use self::scroll_animation_parallax::ScrollAnimationParallax;
 use self::scroll_animation_presets::ScrollAnimationPresets;
+use self::scroll_progress_basic_1::ScrollProgressBasic1;
+use self::scroll_progress_basic_2::ScrollProgressBasic2;
+use self::scroll_progress_basic_3::ScrollProgressBasic3;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1523,6 +1532,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: scroll_animation_parallax_demo,
     },
     DocsExample {
+        slug: "scroll-progress",
+        example: "scroll-progress-basic-1",
+        title: "Scroll Progress Basic",
+        page_title: "Scroll Progress",
+        anchor: "scroll-progress-basic",
+        demo: scroll_progress_basic_1_demo,
+    },
+    DocsExample {
+        slug: "scroll-progress",
+        example: "scroll-progress-basic-2",
+        title: "Scroll Progress Navigation",
+        page_title: "Scroll Progress",
+        anchor: "scroll-progress-navigation",
+        demo: scroll_progress_basic_2_demo,
+    },
+    DocsExample {
+        slug: "scroll-progress",
+        example: "scroll-progress-basic-3",
+        title: "Scroll Progress Gradient",
+        page_title: "Scroll Progress",
+        anchor: "scroll-progress-gradient",
+        demo: scroll_progress_basic_3_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2114,6 +2147,18 @@ fn scroll_animation_presets_demo() -> AnyView {
 
 fn scroll_animation_parallax_demo() -> AnyView {
     view! { <ScrollAnimationParallax /> }.into_any()
+}
+
+fn scroll_progress_basic_1_demo() -> AnyView {
+    view! { <ScrollProgressBasic1 /> }.into_any()
+}
+
+fn scroll_progress_basic_2_demo() -> AnyView {
+    view! { <ScrollProgressBasic2 /> }.into_any()
+}
+
+fn scroll_progress_basic_3_demo() -> AnyView {
+    view! { <ScrollProgressBasic3 /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {

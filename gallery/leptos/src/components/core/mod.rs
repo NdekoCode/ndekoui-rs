@@ -95,6 +95,8 @@ pub mod reorder_list;
 pub mod safari;
 #[path = "../../../../../registry/leptos/core/scroll_animation.rs"]
 pub mod scroll_animation;
+#[path = "../../../../../registry/leptos/core/scroll_progress.rs"]
+pub mod scroll_progress;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
