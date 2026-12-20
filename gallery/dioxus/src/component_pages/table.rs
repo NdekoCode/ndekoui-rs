@@ -745,6 +745,7 @@ use crate::components::table::table_12::Table12;
 use crate::components::table::table_13::Table13;
 use crate::components::table::table_14::Table14;
 use crate::components::table::table_15::Table15;
+use crate::components::table::table_16::Table16;
 use crate::components::table::table_17::Table17;
 use crate::components::table::table_18::Table18;
 use crate::components::table::table_19::Table19;
@@ -6759,6 +6760,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "table",
         category_name: "Table",
+        name: "table-16",
+        title: "Reorderable columns",
+        width: PreviewWidth::Full,
+        demo: table_16,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
         name: "table-17",
         title: "Expandable rows",
         width: PreviewWidth::Full,
@@ -11991,6 +12000,12 @@ fn table_14() -> Element {
 fn table_15() -> Element {
     rsx! {
         Table15 {}
+    }
+}
+
+fn table_16() -> Element {
+    rsx! {
+        Table16 {}
     }
 }
 
