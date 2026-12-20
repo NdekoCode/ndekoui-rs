@@ -13,6 +13,8 @@ pub mod animated_beam;
 pub mod animated_group;
 #[path = "../../../../../registry/leptos/core/animated_number.rs"]
 pub mod animated_number;
+#[path = "../../../../../registry/leptos/core/border_beam.rs"]
+pub mod border_beam;
 #[path = "../../../../../registry/leptos/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]

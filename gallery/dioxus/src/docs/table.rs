@@ -41,6 +41,10 @@ mod animated_number_basic;
 mod animated_number_counter;
 #[path = "animated_number/animated_number_in_view.rs"]
 mod animated_number_in_view;
+#[path = "border_beam/border_beam_sync.rs"]
+mod border_beam_sync;
+#[path = "border_beam/border_beam_pair.rs"]
+mod border_beam_pair;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -77,6 +81,8 @@ use self::animated_number_counter::AnimatedNumberCounter;
 use self::animated_number_in_view::AnimatedNumberInView;
 use self::animated_tabs::AnimatedTabs;
 use self::animated_tabs_hover::AnimatedTabsHover;
+use self::border_beam_pair::BorderBeamPair;
+use self::border_beam_sync::BorderBeamSync;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -248,6 +254,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         page_title: "Animated Number",
         anchor: "with-useinview",
         demo: animated_number_in_view_demo,
+    },
+    DocsExample {
+        slug: "border-beam",
+        example: "border-beam-sync",
+        title: "While a task runs",
+        page_title: "Border Beam",
+        anchor: "while-a-task-runs",
+        demo: border_beam_sync_demo,
+    },
+    DocsExample {
+        slug: "border-beam",
+        example: "border-beam-pair",
+        title: "Two beams",
+        page_title: "Border Beam",
+        anchor: "two-beams",
+        demo: border_beam_pair_demo,
     },
     DocsExample {
         slug: "motion-number",
@@ -424,6 +446,18 @@ fn animated_number_counter_demo() -> Element {
 fn animated_number_in_view_demo() -> Element {
     rsx! {
         AnimatedNumberInView {}
+    }
+}
+
+fn border_beam_sync_demo() -> Element {
+    rsx! {
+        BorderBeamSync {}
+    }
+}
+
+fn border_beam_pair_demo() -> Element {
+    rsx! {
+        BorderBeamPair {}
     }
 }
 
