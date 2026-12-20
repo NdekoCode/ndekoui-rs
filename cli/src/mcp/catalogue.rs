@@ -1,6 +1,3 @@
-//! The registry's index as the site sorts it: each item with its kind and its
-//! category, by the rules of ndekoui's hosted MCP server.
-
 use rmcp::schemars::{self, JsonSchema};
 use serde::{Deserialize, Serialize};
 
@@ -9,8 +6,7 @@ use crate::registry::{Index, IndexEntry};
 
 const FALLBACK_CATEGORY: &str = "other";
 
-// What an item is, read from the first of its categories. A plain comment:
-// a doc comment would become the description of every `kind` argument.
+// NOTE: a doc comment here would become the description of every `kind` argument.
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 #[schemars(inline)]
@@ -23,7 +19,6 @@ pub enum ItemKind {
     Lib,
 }
 
-/// A family of component categories, as the site groups them.
 pub struct Family {
     pub name: &'static str,
     pub slugs: &'static [&'static str],
@@ -92,7 +87,6 @@ pub const FAMILIES: &[Family] = &[
     },
 ];
 
-/// The items of one flavour, in the registry's order.
 pub struct Catalogue {
     pub flavour: Flavour,
     pub entries: Vec<Entry>,
@@ -102,17 +96,12 @@ pub struct Entry {
     pub name: String,
     pub title: String,
     pub kind: ItemKind,
-    /// The slug of the item's category or group, such as `accordion`.
     pub category: String,
     pub description: String,
-    /// The item's place on the site's page of its kind.
     pub preview_url: Option<String>,
-    /// The page that shows a block or a template alone, which is what an
-    /// agent should open to see one.
     pub full_page_url: Option<String>,
 }
 
-/// An item as the listing tools show it.
 #[derive(Serialize)]
 pub struct Summary<'a> {
     name: &'a str,
@@ -133,7 +122,6 @@ impl Catalogue {
         Self { flavour, entries }
     }
 
-    /// The entry named `name`, in any case and with spaces around it.
     pub fn find(&self, name: &str) -> Option<&Entry> {
         let trimmed = name.trim();
         let wanted = trimmed.to_lowercase();
@@ -142,8 +130,6 @@ impl Catalogue {
 }
 
 impl ItemKind {
-    /// Anything outside the five roots of the site, such as `foundations`
-    /// or `hooks`, is lib.
     fn of(categories: &[String]) -> Self {
         let first = categories.first();
         let root = first.map(String::as_str);
@@ -185,9 +171,6 @@ impl Entry {
         }
     }
 
-    /// Whether the item sits in `category`, given as a slug or as a name:
-    /// `Empty states` finds `empty-states`. A component also sits in the
-    /// family of its category, such as `forms`.
     pub fn is_in(&self, category: &str) -> bool {
         let lowered = category.to_lowercase();
         let wanted = words_joined(&lowered, '-');
@@ -209,10 +192,6 @@ impl Entry {
     }
 }
 
-/// A lib item sits in its first category, and the others in their second
-/// one: `components`, `accordion` sits in `accordion`. On the site, a motion
-/// item sits in the group of its docs page; the registry does not carry those
-/// groups, so a motion item follows the rule of the others.
 fn category_of(categories: &[String], kind: ItemKind) -> String {
     let first = categories.first();
     let second = categories.get(1);
@@ -227,8 +206,6 @@ fn category_of(categories: &[String], kind: ItemKind) -> String {
     category.clone()
 }
 
-/// On the site, a motion item's place is its docs page, which the registry
-/// does not name, and a lib item has no place.
 fn preview_url_of(site: &str, name: &str, kind: ItemKind, category: &str) -> Option<String> {
     match kind {
         ItemKind::Primitive => Some(format!("{site}/kit#{name}")),
@@ -247,8 +224,6 @@ fn full_page_url_of(site: &str, name: &str, kind: ItemKind, category: &str) -> O
     }
 }
 
-/// The runs of letters and digits of a lowercase text, joined by `separator`,
-/// as the site writes its slugs: `empty states!` gives `empty-states`.
 pub fn words_joined(lowered: &str, separator: char) -> String {
     let mut joined = String::new();
     let mut is_pending = false;

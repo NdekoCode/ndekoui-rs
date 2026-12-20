@@ -1,14 +1,3 @@
-//! The `mod` lines that make an item's Rust files part of the crate.
-//! `src/components/ui/button.rs` needs `pub mod button;` in
-//! `src/components/ui/mod.rs`, `pub mod ui;` in `src/components/mod.rs`, and
-//! `mod components;` in `src/main.rs`, or `pub mod components;` in
-//! `src/lib.rs` when the crate has one. A module file the project lacks is
-//! created as `mod.rs`, and one it has, in either layout, gains its line.
-//! An item kept in a folder of its own brings that folder's `mod.rs`, which
-//! declares the item's other files itself: `src/components/blocks/features_02/mod.rs`
-//! needs `pub mod features_02;` in `src/components/blocks/mod.rs`, and its
-//! `data.rs` needs nothing more.
-
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -16,12 +5,10 @@ use std::path::{Path, PathBuf};
 use crate::install::{self, Step};
 use crate::tailwind;
 
-/// The folder of the crate's code, from the project folder.
 const CODE_FOLDER: &str = "src";
 const LIBRARY_ROOT: &str = "src/lib.rs";
 const BINARY_ROOT: &str = "src/main.rs";
 const MODULE_FILE: &str = "mod.rs";
-/// The stem of a folder's own module file.
 const MODULE_STEM: &str = "mod";
 const RUST_EXTENSION: &str = "rs";
 const PUBLIC: &str = "pub ";
@@ -35,7 +22,6 @@ const OUTER_ATTRIBUTE: &str = "#[";
 const LINE_COMMENT: &str = "//";
 const LINE_FEED: &str = "\n";
 
-/// Rust's keywords, strict and reserved, which no module can be named.
 const KEYWORDS: [&str; 51] = [
     "abstract", "as", "async", "await", "become", "box", "break", "const", "continue", "crate",
     "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen", "if", "impl",
@@ -44,41 +30,31 @@ const KEYWORDS: [&str; 51] = [
     "unsafe", "unsized", "use", "virtual", "where", "while", "yield",
 ];
 
-/// A file that gains `mod` lines.
 pub struct ModuleFile {
-    /// From the project folder, with `/` between names.
     pub target: String,
     pub path: PathBuf,
     pub content: String,
-    /// The lines added, in the order the file holds them.
     pub added: Vec<String>,
     pub is_new: bool,
 }
 
-/// The files that gain `mod` lines, and whether the items brought Rust files
-/// at all.
 pub struct ModulePlan {
     pub files: Vec<ModuleFile>,
     pub has_rust_files: bool,
 }
 
-/// How a line declares a module.
 #[derive(PartialEq, Eq)]
 enum Declaration {
-    /// `mod name;`, with the module in a file of its own.
     File,
-    /// `mod name { ... }`, with the module written inline.
     Inline,
 }
 
-/// The modules one file must declare, in the order they come.
 struct Parent {
     target: String,
     is_crate_root: bool,
     names: Vec<String>,
 }
 
-/// A Rust file of an item, which lands under `src/` and becomes a module.
 pub fn is_rust_target(target: &str) -> bool {
     let path = Path::new(target);
     let mut components = path.components();
@@ -89,8 +65,6 @@ pub fn is_rust_target(target: &str) -> bool {
     starts_in_code && is_rust
 }
 
-/// The `mod` lines the Rust files of the plan need. `root` is the project
-/// folder with its links resolved. Nothing is written here.
 pub fn plan(root: &Path, steps: &[Step]) -> Result<ModulePlan, String> {
     let mut parents: Vec<Parent> = Vec::new();
     let mut has_rust_files = false;
@@ -138,7 +112,6 @@ pub fn plan(root: &Path, steps: &[Step]) -> Result<ModulePlan, String> {
     })
 }
 
-/// Writes the files that gain lines.
 pub fn apply(plan: &ModulePlan) -> Result<(), String> {
     for file in &plan.files {
         if let Some(folder) = file.path.parent() {
@@ -151,8 +124,6 @@ pub fn apply(plan: &ModulePlan) -> Result<(), String> {
     Ok(())
 }
 
-/// `src/lib.rs` when the crate has a library, whose modules other crates
-/// may use, and `src/main.rs` otherwise.
 fn find_crate_root(root: &Path, item: &str) -> Result<(String, &'static str), String> {
     let library = root.join(LIBRARY_ROOT);
     let has_library = library.is_file();
@@ -169,10 +140,6 @@ fn find_crate_root(root: &Path, item: &str) -> Result<(String, &'static str), St
     ))
 }
 
-/// The modules from `src/` down to the file: `components`, `ui` and
-/// `button` for `src/components/ui/button.rs`, and `components`, `blocks`
-/// and `features_02` for `src/components/blocks/features_02/mod.rs`, the
-/// folder's own module.
 fn module_names(item: &str, target: &str) -> Result<Vec<String>, String> {
     let path = Path::new(target);
     let mut names = Vec::new();
@@ -246,18 +213,12 @@ fn is_module_character(character: char) -> bool {
     is_letter || is_digit || is_underscore
 }
 
-/// The modules from the crate root down to one Rust file of an item.
 struct Chain<'a> {
     root_target: &'a str,
     names: &'a [String],
-    /// Every file of the plan, which counts as there already.
     steps: &'a [Step],
 }
 
-/// Records each module of the chain in the file of its parent: the crate
-/// root for the first, then the module file of the one before. A module
-/// file an item of the plan writes declares the rest of the chain itself,
-/// as an item's `mod.rs` declares its other files.
 fn declare_chain(root: &Path, chain: &Chain, parents: &mut Vec<Parent>) -> Result<(), String> {
     let mut parent_target = chain.root_target.to_string();
     let mut is_crate_root = true;
@@ -280,8 +241,6 @@ fn declare_chain(root: &Path, chain: &Chain, parents: &mut Vec<Parent>) -> Resul
     Ok(())
 }
 
-/// The module file an item writes must declare the module that sits under
-/// it in a file of its own.
 fn check_declared(step: &Step, name: &str) -> Result<(), String> {
     let lines: Vec<String> = step.content.lines().map(str::to_string).collect();
     let declared = declaration_of(&lines, name);
@@ -314,9 +273,6 @@ fn record(parents: &mut Vec<Parent>, target: &str, is_crate_root: bool, name: &s
     }
 }
 
-/// The file of the module at `folder`: `src/components.rs` when the project
-/// has it or an item writes it, else `src/components/mod.rs`, which is
-/// created when missing.
 fn module_file_target(root: &Path, folder: &Path, steps: &[Step]) -> Result<String, String> {
     let sibling = folder.with_extension(RUST_EXTENSION);
     let inside = folder.join(MODULE_FILE);
@@ -336,7 +292,6 @@ fn module_file_target(root: &Path, folder: &Path, steps: &[Step]) -> Result<Stri
     Ok(inside_target)
 }
 
-/// Whether the project has the file, or an item of the plan writes it.
 fn is_there(root: &Path, target: &str, steps: &[Step]) -> bool {
     let path = root.join(target);
     let is_on_disk = path.is_file();
@@ -344,7 +299,6 @@ fn is_there(root: &Path, target: &str, steps: &[Step]) -> bool {
     is_on_disk || is_planned
 }
 
-/// A path with `/` between names, as the messages show targets.
 fn slashed(path: &Path) -> String {
     let mut names = Vec::new();
     for component in path.components() {
@@ -355,7 +309,6 @@ fn slashed(path: &Path) -> String {
     names.join("/")
 }
 
-/// The file with a line for each module it lacks.
 fn module_file(root: &Path, parent: &Parent, visibility: &str) -> Result<ModuleFile, String> {
     let path = root.join(&parent.target);
     let (text, is_new) = match fs::read_to_string(&path) {
@@ -404,7 +357,6 @@ fn module_file(root: &Path, parent: &Parent, visibility: &str) -> Result<ModuleF
     })
 }
 
-/// The added lines, in the order the file holds them.
 fn in_file_order(lines: &[String], added: &[String]) -> Vec<String> {
     let mut ordered = Vec::new();
     for line in lines {
@@ -416,7 +368,6 @@ fn in_file_order(lines: &[String], added: &[String]) -> Vec<String> {
     ordered
 }
 
-/// How the file declares the module, when it does, at its top level.
 fn declaration_of(lines: &[String], name: &str) -> Option<Declaration> {
     for line in lines {
         let Some((declared, kind)) = declared_module(line) else {
@@ -430,8 +381,6 @@ fn declaration_of(lines: &[String], name: &str) -> Option<Declaration> {
     None
 }
 
-/// The module a top-level line declares: `components` for
-/// `pub mod components;`.
 fn declared_module(line: &str) -> Option<(&str, Declaration)> {
     let is_indented = line.starts_with(char::is_whitespace);
     if is_indented {
@@ -467,7 +416,6 @@ fn is_identifier_character(character: char) -> bool {
     is_alphanumeric || is_underscore
 }
 
-/// The line after `pub `, `pub(crate) ` and the like.
 fn without_visibility(line: &str) -> &str {
     let is_restricted = line.starts_with(RESTRICTED_PUBLIC);
     if is_restricted {
@@ -483,9 +431,6 @@ fn without_visibility(line: &str) -> &str {
     rest.trim_start()
 }
 
-/// Puts the line among the file's first `mod` lines, in alphabetical order
-/// when they keep it, or before its first `use` line, or after its opening
-/// comments and attributes.
 fn insert_declaration(lines: &mut Vec<String>, line: &str, name: &str) {
     let group = first_module_group(lines);
     if let Some((start, end)) = group {
@@ -519,9 +464,6 @@ fn insert_declaration(lines: &mut Vec<String>, line: &str, name: &str) {
     lines.insert(at, line.to_string());
 }
 
-/// The first and last index of the first run of `mod name;` lines that no
-/// attribute sits on: a run under `#[cfg(test)]` is no place for a module
-/// of the app.
 fn first_module_group(lines: &[String]) -> Option<(usize, usize)> {
     let mut index = 0;
     while index < lines.len() {
@@ -563,8 +505,6 @@ fn is_file_module_line(line: &str) -> bool {
     declared.is_some_and(|(_, kind)| kind == Declaration::File)
 }
 
-/// Before the first line of the group whose module comes later in the
-/// alphabet, when the group is in order, and after the group otherwise.
 fn place_in_group(lines: &[String], start: usize, end: usize, name: &str) -> usize {
     let mut names = Vec::new();
     for line in &lines[start..=end] {
@@ -583,14 +523,11 @@ fn place_in_group(lines: &[String], start: usize, end: usize, name: &str) -> usi
     start + offset
 }
 
-/// A `use` line at the top level, with or without `pub`.
 fn is_use_line(line: &str) -> bool {
     let after_visibility = without_visibility(line);
     after_visibility.starts_with(USE_KEYWORD)
 }
 
-/// The index above the attributes, doc comments and comments that sit right
-/// on top of a line, so that they stay with it.
 fn above_attributes(lines: &[String], index: usize) -> usize {
     let mut at = index;
     while at > 0 {
@@ -608,8 +545,6 @@ fn above_attributes(lines: &[String], index: usize) -> usize {
     at
 }
 
-/// The index after the file's inner doc comments and attributes, and the
-/// blank lines that follow them.
 fn after_header(lines: &[String]) -> usize {
     let mut at = 0;
     while at < lines.len() {

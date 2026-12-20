@@ -1,6 +1,3 @@
-//! `list_items`: the items of one kind, narrowed to a category, a page at a
-//! time.
-
 use rmcp::model::CallToolResult;
 use rmcp::schemars::{self, JsonSchema};
 use serde::{Deserialize, Serialize};
@@ -98,8 +95,6 @@ pub fn answer(sources: &Sources, arguments: &ListArguments) -> Result<CallToolRe
     json_answer(&answer)
 }
 
-/// An empty category, as the site's `if (category)` reads it, narrows
-/// nothing.
 fn is_listed(entry: &Entry, arguments: &ListArguments) -> bool {
     let is_of_kind = entry.kind == arguments.kind;
     if !is_of_kind {
@@ -115,8 +110,6 @@ fn is_listed(entry: &Entry, arguments: &ListArguments) -> bool {
     entry.is_in(category)
 }
 
-/// Without a category, an empty answer means the flavour has no item of that
-/// kind, which the hosted server's hint about categories would hide.
 fn empty_hint(flavour: Flavour, category: Option<&str>) -> String {
     let is_narrowed = category.is_some_and(|category| !category.is_empty());
     if is_narrowed {

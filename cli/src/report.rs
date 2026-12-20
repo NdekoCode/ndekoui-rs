@@ -1,6 +1,3 @@
-//! What `add` and `init` print: the plan of each file and of the Tailwind
-//! input, then what was written.
-
 use crate::counted;
 use crate::crates::{CrateAction, ManifestPlan};
 use crate::install::{Action, Step};
@@ -45,7 +42,6 @@ pub fn print_summary(steps: &[Step]) {
     }
 }
 
-/// The lines the input gains, in the column of the files' actions.
 pub fn print_wiring(input: &Input, wiring: &Wiring) {
     let target = &input.target;
     let named_by = &input.named_by;
@@ -64,8 +60,6 @@ pub fn print_wiring(input: &Input, wiring: &Wiring) {
     }
 }
 
-/// Presets set many of the same colours, and the last one the input imports
-/// wins, so an earlier preset keeps only the colours the later ones leave.
 pub fn print_presets_note(input: &Input, wiring: &Wiring) {
     let count = wiring.presets.len();
     let has_several = count > 1;
@@ -79,7 +73,6 @@ pub fn print_presets_note(input: &Input, wiring: &Wiring) {
     );
 }
 
-/// `a, b, then c`.
 fn in_order(names: &[String]) -> String {
     let Some((last, earlier)) = names.split_last() else {
         return String::new();
@@ -88,8 +81,6 @@ fn in_order(names: &[String]) -> String {
     format!("{listed}, then {last}")
 }
 
-/// The crates the manifest gains or already has, in the column of the files'
-/// actions.
 pub fn print_crates(manifest: &ManifestPlan) {
     let has_steps = !manifest.steps.is_empty();
     if !has_steps {
@@ -102,8 +93,6 @@ pub fn print_crates(manifest: &ManifestPlan) {
     }
 }
 
-/// A crate the manifest names otherwise stays as it is: the entry may point
-/// at a copy of the crate on purpose.
 pub fn print_crates_note(manifest: &ManifestPlan) {
     for step in &manifest.steps {
         let is_kept = step.action == CrateAction::Keep;
@@ -117,7 +106,6 @@ pub fn print_crates_note(manifest: &ManifestPlan) {
     }
 }
 
-/// The `mod` lines each file gains, in the column of the files' actions.
 pub fn print_modules(modules: &ModulePlan) {
     if !modules.has_rust_files {
         return;

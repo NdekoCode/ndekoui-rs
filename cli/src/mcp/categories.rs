@@ -1,6 +1,3 @@
-//! `list_categories`: the map of the catalogue, each family, category and
-//! group with its count.
-
 use rmcp::model::CallToolResult;
 use rmcp::schemars::{self, JsonSchema};
 use serde::{Deserialize, Serialize};
@@ -89,7 +86,6 @@ pub fn answer(
     })
 }
 
-/// The categories of one kind, in the order of the registry.
 fn counts_of(catalogue: &Catalogue, kind: ItemKind) -> Vec<CategoryCount<'_>> {
     let mut counts: Vec<CategoryCount<'_>> = Vec::new();
     let entries = catalogue.entries.iter();
@@ -139,7 +135,6 @@ fn is_in_a_family(slug: &str) -> bool {
     FAMILIES.iter().any(|family| family.slugs.contains(&slug))
 }
 
-/// `empty-states` reads `Empty states`.
 fn sentence_name_of(slug: &str) -> String {
     let spaced = slug.replace('-', " ");
     let mut letters = spaced.chars();

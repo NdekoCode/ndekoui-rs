@@ -1,8 +1,3 @@
-//! `cargo ndekoui add <items>`: copies items, and the items they need, into
-//! the project. The project's Tailwind input gains an import of each theme
-//! file it lacks, as `init` writes them, its `Cargo.toml` each crate the
-//! items need, and its modules a `mod` line for each Rust file.
-
 use clap::Args;
 
 use crate::crates;
@@ -14,8 +9,6 @@ use crate::report;
 use crate::tailwind;
 use crate::{ProjectOptions, RegistryOptions, StyleOptions};
 
-/// The kind of ndekoui's plain files, such as sample-scenes' images, which
-/// land at their target as they are.
 const PLAIN_FILE_TYPE: &str = "registry:file";
 
 #[derive(Args)]
@@ -96,14 +89,11 @@ pub fn run(arguments: &AddArgs) -> Result<(), String> {
     Ok(())
 }
 
-/// The project's Tailwind input, and the lines it gains.
 struct Styling {
     input: tailwind::Input,
     wiring: tailwind::Wiring,
 }
 
-/// Lays the theme's files beside the Tailwind input, which imports them.
-/// Items without such files leave the input alone, so they need none.
 fn style(
     project: &Project,
     given: Option<&str>,
@@ -123,9 +113,6 @@ fn style(
     Ok(Some(styling))
 }
 
-/// Each file of an item is a stylesheet of the theme, laid beside the
-/// Tailwind input, a plain file, laid at its target, or a Rust file under
-/// `src/`, which gets its `mod` lines.
 pub fn check_supported(item: &Item) -> Result<(), String> {
     for file in &item.files {
         let is_theme = tailwind::is_theme_file(file);

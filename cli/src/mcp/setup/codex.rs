@@ -1,7 +1,3 @@
-//! The Codex setting: a `[mcp_servers.<name>]` table in the project's
-//! `.codex/config.toml`. toml_edit keeps the rest of the file as it was
-//! written, comments included.
-
 use toml_edit::{Array, DocumentMut, Item, Table, TableLike, value};
 
 use super::{Action, COMMAND, Setting};
@@ -38,8 +34,6 @@ pub fn toml_setting(
     Ok(Setting { action, content })
 }
 
-/// `[mcp_servers]`, added when the file has none. It only holds tables, so
-/// it gets no header of its own.
 fn servers_of<'a>(
     document: &'a mut DocumentMut,
     target: &str,
@@ -73,7 +67,6 @@ fn action_for(current: Option<&Item>, words: &[String], overwrite: bool) -> Acti
     Action::Keep
 }
 
-/// Whether the entry runs the same command, and sets nothing else.
 fn is_same_entry(current: &Item, words: &[String]) -> bool {
     let Some(table) = current.as_table_like() else {
         return false;
@@ -106,8 +99,6 @@ fn has_arguments(table: &dyn TableLike, words: &[String]) -> bool {
     texts == words
 }
 
-/// `command = "cargo"` and `args = [...]`: Codex starts a server from a
-/// command and its arguments.
 fn entry_of(words: &[String]) -> Table {
     let mut arguments = Array::new();
     for word in words {
@@ -119,7 +110,6 @@ fn entry_of(words: &[String]) -> Table {
     entry
 }
 
-/// The lines to add when the file cannot take them.
 fn by_hand_hint(words: &[String]) -> String {
     let mut document = DocumentMut::new();
     let mut servers = Table::new();
@@ -132,8 +122,6 @@ fn by_hand_hint(words: &[String]) -> String {
     format!("Fix it, or add these lines to it yourself:\n{lines}")
 }
 
-/// toml_edit writes the lines it adds with `\n`, so each line of the text
-/// ends as the file's lines do.
 fn with_newlines(text: &str, newline: &str) -> String {
     let unified = text.replace("\r\n", "\n");
     let uses_lf = newline == "\n";

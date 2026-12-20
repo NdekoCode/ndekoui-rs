@@ -1,5 +1,3 @@
-//! The two flavours of the registry, one per Rust framework.
-
 use clap::ValueEnum;
 use rmcp::schemars::{self, JsonSchema};
 use serde::{Deserialize, Serialize};
@@ -16,7 +14,6 @@ pub enum Flavour {
 impl Flavour {
     pub const ALL: [Flavour; 2] = [Flavour::Leptos, Flavour::Dioxus];
 
-    /// The flavour's folder in the registry, which is also its framework's crate.
     pub fn name(self) -> &'static str {
         match self {
             Flavour::Leptos => "leptos",
@@ -24,7 +21,6 @@ impl Flavour {
         }
     }
 
-    /// The framework, as a sentence names it.
     pub fn title(self) -> &'static str {
         match self {
             Flavour::Leptos => "Leptos",
@@ -32,7 +28,6 @@ impl Flavour {
         }
     }
 
-    /// The crate of ndekoui-rs that the flavour's items use.
     pub fn crate_name(self) -> &'static str {
         match self {
             Flavour::Leptos => "ndekoui-leptos",

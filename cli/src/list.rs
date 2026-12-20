@@ -1,5 +1,3 @@
-//! `cargo ndekoui list`: the items of one flavour, with their titles.
-
 use clap::Args;
 
 use crate::project;

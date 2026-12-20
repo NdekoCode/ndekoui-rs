@@ -1,7 +1,3 @@
-//! `search_items`: items found by words, ranked by the scorer of the search
-//! on ui.ndekocode.dev. Titles count most, then names, groups, kinds and
-//! descriptions; every word of the query must match somewhere.
-
 use std::cmp::Ordering;
 
 use rmcp::model::CallToolResult;
@@ -18,7 +14,6 @@ const MAX_LIMIT: usize = 50;
 const MAX_QUERY_LENGTH: usize = 200;
 const NO_MATCH_HINT: &str = "No match. Try fewer or broader words, or call list_items to browse.";
 
-/// The weakest title match still outranks the strongest description match.
 const TITLE: FieldScores = FieldScores {
     prefix: 100,
     word_start: 80,
@@ -46,8 +41,6 @@ const DESCRIPTION: FieldScores = FieldScores {
 };
 const EXACT_TITLE_BONUS: u32 = 60;
 const TITLE_PHRASE_BONUS: u32 = 30;
-/// A single letter inside a word matches almost everything, so it only counts
-/// at a word start.
 const SHORTEST_INNER_TOKEN: usize = 2;
 
 #[derive(Deserialize, JsonSchema)]
@@ -80,13 +73,11 @@ struct FieldScores {
     substring: u32,
 }
 
-/// A text as the scorer compares it: normalised, then split into words.
 struct Prepared {
     text: String,
     words: Vec<String>,
 }
 
-/// An item's fields, prepared once for every word of the query.
 struct Record {
     title: Prepared,
     name: Prepared,
@@ -150,8 +141,6 @@ fn is_of_kind(entry: &Entry, kind: Option<ItemKind>) -> bool {
     entry.kind == kind
 }
 
-/// The entries that match every word of the query, best first; among equal
-/// scores, the shorter title first, then the registry's order.
 fn ranked<'a>(entries: &'a [Entry], query: &str) -> Vec<&'a Entry> {
     let query = Query::of(query);
     let has_words = !query.tokens.is_empty();
@@ -186,7 +175,6 @@ fn compare_ranked(first: &Ranked, second: &Ranked) -> Ordering {
     first_length.cmp(&second_length)
 }
 
-/// The length the site's `title.length` gives, in UTF-16 units.
 fn title_length(entry: &Entry) -> usize {
     let units = entry.title.encode_utf16();
     units.count()
@@ -207,8 +195,6 @@ impl Query {
 }
 
 impl Record {
-    /// The group is the item's category, which the site writes as a sentence
-    /// (`Empty states`); both read the same once normalised.
     fn of(entry: &Entry) -> Self {
         let kind_terms = kind_terms(entry.kind);
         Self {
@@ -233,7 +219,6 @@ impl Record {
         total + bonus
     }
 
-    /// The best match of one word, over every field.
     fn token_score(&self, token: &str) -> u32 {
         let fields = [
             (&self.title, &TITLE),
@@ -293,8 +278,6 @@ impl Prepared {
     }
 }
 
-/// The site's scorer knows five kinds; lib items borrow the primitive one, so
-/// they rank by their words only.
 fn kind_terms(kind: ItemKind) -> &'static str {
     match kind {
         ItemKind::Primitive | ItemKind::Lib => "primitive primitives",
@@ -305,8 +288,6 @@ fn kind_terms(kind: ItemKind) -> &'static str {
     }
 }
 
-/// As the site's `normalizeSearchText`: accents dropped, lowercase, and each
-/// run of other characters one space.
 fn normalized(value: &str) -> String {
     let mut without_marks = String::new();
     for character in value.nfd() {
@@ -319,7 +300,6 @@ fn normalized(value: &str) -> String {
     words_joined(&lowered, ' ')
 }
 
-/// U+0300 to U+036F, the block of marks the site's pattern removes.
 fn is_combining_mark(character: char) -> bool {
     let marks = '\u{300}'..='\u{36f}';
     marks.contains(&character)

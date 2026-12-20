@@ -1,6 +1,3 @@
-//! `get_install_command`: the `cargo ndekoui add` command that installs
-//! items, as the project would run it.
-
 use rmcp::model::CallToolResult;
 use rmcp::schemars::{self, JsonSchema};
 use serde::{Deserialize, Serialize};

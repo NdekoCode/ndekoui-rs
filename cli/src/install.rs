@@ -1,7 +1,3 @@
-//! The plan of an `add`: where each file of each item goes in the project, and
-//! what happens to a file that is already there. Every file passes its checks
-//! before anything is written.
-
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::ErrorKind;
@@ -11,16 +7,11 @@ use sha2::{Digest, Sha256};
 
 use crate::registry::{Item, ItemFile};
 
-/// What `add` does with one file.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Action {
-    /// The project has no file there yet.
     Create,
-    /// The project's file already holds the registry's content.
     Same,
-    /// The project's file differs, and `--overwrite` replaces it.
     Replace,
-    /// The project's file differs, and stays: it may hold the user's changes.
     Keep,
 }
 
@@ -47,8 +38,6 @@ pub struct Step {
     pub action: Action,
 }
 
-/// One step per file, in the order of the items. `root` is the project folder
-/// with its links resolved.
 pub fn plan(root: &Path, items: Vec<Item>, overwrite: bool) -> Result<Vec<Step>, String> {
     let mut steps = Vec::new();
     let mut planned: BTreeMap<String, (String, String)> = BTreeMap::new();
@@ -85,7 +74,6 @@ pub fn plan(root: &Path, items: Vec<Item>, overwrite: bool) -> Result<Vec<Step>,
     Ok(steps)
 }
 
-/// Writes the files that the plan creates or replaces.
 pub fn apply(steps: &[Step]) -> Result<(), String> {
     for step in steps {
         if !step.action.writes() {
@@ -101,19 +89,13 @@ pub fn apply(steps: &[Step]) -> Result<(), String> {
     Ok(())
 }
 
-/// Why a target cannot be written.
 #[derive(Clone, Copy)]
 pub enum TargetProblem {
-    /// It starts from a root, or has a `..` or a `.` in it.
     NotInside,
-    /// One of its names starts with a dot, as `.git` does.
     Hidden,
-    /// It names nothing.
     Empty,
 }
 
-/// A target is a relative path of plain names, none of them hidden, so that
-/// nothing is written outside the project or into a folder such as `.git`.
 pub fn target_problem(target: &str) -> Option<TargetProblem> {
     let mut has_names = false;
     for component in Path::new(target).components() {
@@ -148,8 +130,6 @@ fn check_target(item: &str, target: &str) -> Result<(), String> {
     Err(message)
 }
 
-/// The registry gives each file's SHA-256: content that does not match it was
-/// damaged or changed on the way.
 fn check_sha256(item: &str, file: &ItemFile) -> Result<(), String> {
     let actual = sha256_hex(file.content.as_bytes());
     let is_intact = actual == file.sha256;
@@ -162,9 +142,6 @@ fn check_sha256(item: &str, file: &ItemFile) -> Result<(), String> {
     ))
 }
 
-/// Each part of the target that already exists and is a link must lead to a
-/// place inside the project: a folder linked to another place would take the
-/// file out of it. `root` has no link left in it.
 pub fn check_inside(root: &Path, target: &str) -> Result<(), String> {
     let mut walked = root.to_path_buf();
     let mut part = PathBuf::new();

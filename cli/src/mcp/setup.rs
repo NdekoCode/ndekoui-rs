@@ -1,6 +1,3 @@
-//! `cargo ndekoui mcp init`: writes the setting an editor reads to start
-//! `cargo ndekoui mcp` in the project, beside the project's other servers.
-
 mod codex;
 
 use std::fs;
@@ -21,15 +18,11 @@ use crate::registry::Registry;
 use crate::tailwind::newline_of;
 use crate::{ProjectOptions, RegistryOptions};
 
-/// The editors start the server through Cargo, as `cargo ndekoui mcp`.
 const COMMAND: &str = "cargo";
 const SUBCOMMAND: [&str; 2] = ["ndekoui", "mcp"];
 const JSON_SERVERS: &str = "mcpServers";
 const STDIO: &str = "stdio";
 const DEFAULT_INDENT: &str = "  ";
-/// Cursor puts the folder that holds `.cursor/mcp.json` in its place. Its
-/// documentation does not say which folder it starts a server in, so the
-/// server is told where the project is.
 const CURSOR_FOLDER: &str = "${workspaceFolder}";
 
 #[derive(Args)]
@@ -65,25 +58,17 @@ enum Client {
     Codex,
 }
 
-/// What `mcp init` does with the server's entry.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Action {
-    /// The file does not exist yet.
     Create,
-    /// The file exists, without the server.
     Add,
-    /// The file already starts the server this way.
     Same,
-    /// The server's entry differs, and `--overwrite` replaces it.
     Replace,
-    /// The server's entry differs, and stays: it may hold the user's changes.
     Keep,
 }
 
-/// The editor's file as `mcp init` leaves it.
 struct Setting {
     action: Action,
-    /// The whole file, as it is written when the action writes.
     content: String,
 }
 
@@ -135,8 +120,6 @@ pub fn run(arguments: &SetupArgs) -> Result<(), String> {
     Ok(())
 }
 
-/// What the editor passes to Cargo: the subcommand, then what the server
-/// cannot find on its own.
 fn server_arguments(arguments: &SetupArgs, project: &Project, registry: &Registry) -> Vec<String> {
     let mut words = Vec::new();
     for word in SUBCOMMAND {
@@ -160,7 +143,6 @@ fn server_arguments(arguments: &SetupArgs, project: &Project, registry: &Registr
     words
 }
 
-/// Whether the project's `Cargo.toml` gives this flavour without `--flavour`.
 fn manifest_gives(options: &ProjectOptions, flavour: Flavour) -> bool {
     let own = ProjectOptions {
         manifest_path: options.manifest_path.clone(),
@@ -172,7 +154,6 @@ fn manifest_gives(options: &ProjectOptions, flavour: Flavour) -> bool {
     found.flavour == flavour
 }
 
-/// The command the editor runs, as a shell would show it.
 fn command_line(words: &[String]) -> String {
     let mut line = String::from(COMMAND);
     for word in words {
@@ -183,7 +164,6 @@ fn command_line(words: &[String]) -> String {
     line
 }
 
-/// The file's text, or `None` when there is no file yet.
 fn read_setting(path: &Path, target: &str) -> Result<Option<String>, String> {
     match fs::read_to_string(path) {
         Ok(text) => Ok(Some(text)),
@@ -200,9 +180,6 @@ fn write_setting(path: &Path, content: &str, target: &str) -> Result<(), String>
     fs::write(path, content).map_err(|error| format!("Cannot write {target}: {error}"))
 }
 
-/// The JSON file with the server under `mcpServers`. The other servers and
-/// settings stay, in their order, and the file keeps its indent and its line
-/// endings.
 fn json_setting(
     current: Option<&str>,
     words: &[String],
@@ -242,7 +219,6 @@ fn json_setting(
     Ok(Setting { action, content })
 }
 
-/// A blank file reads as an empty object.
 fn parse_json(text: &str, target: &str, by_hand: &str) -> Result<Value, String> {
     let is_blank = text.trim().is_empty();
     if is_blank {
@@ -252,7 +228,6 @@ fn parse_json(text: &str, target: &str, by_hand: &str) -> Result<Value, String> 
         .map_err(|error| format!("Cannot read {target} as JSON: {error}. {by_hand}"))
 }
 
-/// The entry to add when the file cannot take it.
 fn by_hand_hint(server_entry: &Value) -> String {
     let compact = server_entry.to_string();
     format!("Fix it, or add this server under \"{JSON_SERVERS}\" yourself: \"{NAME}\": {compact}")
@@ -262,8 +237,6 @@ fn empty_object() -> Value {
     Value::Object(Map::new())
 }
 
-/// `{"type": "stdio", "command": "cargo", "args": [...]}`: the shape each
-/// editor that reads JSON takes for a server it starts.
 fn json_entry(words: &[String]) -> Value {
     let mut arguments = Vec::new();
     for word in words {
@@ -291,7 +264,6 @@ fn action_for(current: Option<&Value>, server_entry: &Value, overwrite: bool) ->
     Action::Keep
 }
 
-/// Pretty JSON with the file's indent and line ending, ending with one.
 fn json_text(document: &Value, indent: &str, newline: &str) -> Result<String, String> {
     let mut bytes = Vec::new();
     let formatter = PrettyFormatter::with_indent(indent.as_bytes());
@@ -306,7 +278,6 @@ fn json_text(document: &Value, indent: &str, newline: &str) -> Result<String, St
     Ok(content)
 }
 
-/// The indent of the first indented line, taken as the file's unit.
 fn indent_of(text: &str) -> String {
     for line in text.lines() {
         let content = line.trim_start();
@@ -333,7 +304,6 @@ impl Client {
         }
     }
 
-    /// The file the editor reads the project's servers from.
     fn target(self) -> &'static str {
         match self {
             Self::Claude | Self::Vscode => ".mcp.json",
@@ -342,7 +312,6 @@ impl Client {
         }
     }
 
-    /// What the editor does with the file, from its own documentation.
     fn note(self) -> &'static str {
         match self {
             Self::Claude => {

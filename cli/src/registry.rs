@@ -1,7 +1,3 @@
-//! The registry: one folder per flavour, each with a JSON file per item and
-//! an `index.json`, as `cargo xtask build-registry` writes them. It is read
-//! from an address that serves those files, or from a folder on this machine.
-
 use std::collections::BTreeSet;
 use std::fs;
 use std::io::ErrorKind;
@@ -17,9 +13,6 @@ use ureq::http::Uri;
 
 use crate::flavour::Flavour;
 
-/// Where the public registry serves the items of each flavour. An item names
-/// the items it needs by this address, and any registry serves them from its
-/// own flavour folder.
 pub const PUBLIC_ADDRESS: &str = "https://ui.ndekocode.dev/r/rs/";
 const SECURE_SCHEME: &str = "https://";
 const PLAIN_SCHEME: &str = "http://";
@@ -33,16 +26,12 @@ pub struct Registry {
 }
 
 enum Source {
-    /// A folder on this machine, such as `dist/r/rs` in ndekoui-rs.
     Folder(PathBuf),
-    /// An address that serves the same files, ending with `/`.
     Address { base: String, agent: Agent },
 }
 
-/// The items of one flavour, in the registry's order.
 #[derive(Deserialize)]
 pub struct Index {
-    /// The site that shows the items, such as `https://ui.ndekocode.dev`.
     pub homepage: String,
     pub flavour: String,
     pub items: Vec<IndexEntry>,
@@ -54,7 +43,6 @@ pub struct IndexEntry {
     pub title: String,
     #[serde(default)]
     pub description: String,
-    /// The site's categories, the root one first (`components`, `accordion`).
     #[serde(default)]
     pub categories: Vec<String>,
 }
@@ -68,7 +56,6 @@ pub struct Item {
     #[serde(default)]
     pub description: String,
     pub flavour: String,
-    /// The crates the item's code uses, as the registry writes them.
     #[serde(default)]
     pub dependencies: Vec<Value>,
     pub registry_dependencies: Vec<String>,
@@ -77,9 +64,7 @@ pub struct Item {
 
 #[derive(Deserialize)]
 pub struct ItemFile {
-    /// The file's place in the repository that built the registry.
     pub path: String,
-    /// What the file is, such as `registry:theme` or `registry:ui`.
     #[serde(rename = "type")]
     pub file_type: String,
     pub target: String,
@@ -88,8 +73,6 @@ pub struct ItemFile {
 }
 
 impl Registry {
-    /// An address when `location` starts with `https://` or `http://`, and a
-    /// folder otherwise.
     pub fn open(location: &str) -> Result<Self, String> {
         let is_secure = location.starts_with(SECURE_SCHEME);
         let is_plain = location.starts_with(PLAIN_SCHEME);
@@ -109,9 +92,6 @@ impl Registry {
         Ok(Self { source })
     }
 
-    /// The SHA-256 of each file only proves what the registry sent, so the
-    /// registry itself is read over https. Plain http is for a registry served
-    /// on this machine, such as a copy being checked.
     fn remote(address: &str) -> Result<Self, String> {
         let has_extras = address.contains(['?', '#']);
         if has_extras {
@@ -155,7 +135,6 @@ impl Registry {
         Ok(Self { source })
     }
 
-    /// The folder or the address, as the messages show it.
     pub fn location(&self) -> String {
         match &self.source {
             Source::Folder(root) => root.display().to_string(),
@@ -163,8 +142,6 @@ impl Registry {
         }
     }
 
-    /// The `--registry` value that reads this registry from any folder, or
-    /// `None` for the public registry, which the commands read by default.
     pub fn option_value(&self) -> Option<String> {
         match &self.source {
             Source::Folder(root) => {
@@ -196,7 +173,6 @@ impl Registry {
         Ok(index)
     }
 
-    /// The named items, each after the items it needs, each once.
     pub fn items_with_needs(
         &self,
         flavour: Flavour,
@@ -231,8 +207,6 @@ impl Registry {
         Ok(())
     }
 
-    /// One item, read on its own. Its name becomes part of a path, so it is
-    /// checked first.
     pub fn named_item(&self, flavour: Flavour, name: &str) -> Result<Item, String> {
         check_name(name)?;
         self.item(flavour, name)
@@ -256,7 +230,6 @@ impl Registry {
         Ok(item)
     }
 
-    /// The file or address of a registry file, as the messages show it.
     fn place(&self, relative: &str) -> String {
         match &self.source {
             Source::Folder(root) => {
@@ -267,8 +240,6 @@ impl Registry {
         }
     }
 
-    /// The text of a registry file, or `None` when the registry has no such
-    /// file. `relative` is built from a flavour and a checked name.
     fn read(&self, relative: &str) -> Result<Option<String>, String> {
         match &self.source {
             Source::Folder(root) => {
@@ -291,7 +262,6 @@ fn read_file(path: &Path) -> Result<Option<String>, String> {
     }
 }
 
-/// A body is read up to ureq's limit of 10 MB.
 fn read_address(agent: &Agent, address: &str) -> Result<Option<String>, String> {
     let answer = agent.get(address).call();
     let mut response = match answer {
@@ -309,8 +279,6 @@ fn read_address(agent: &Agent, address: &str) -> Result<Option<String>, String> 
     Ok(Some(text))
 }
 
-/// `localhost`, or an address of the loopback interface, which the URI gives
-/// in brackets for IPv6.
 fn is_loopback(host: &str) -> bool {
     let is_localhost = host.eq_ignore_ascii_case("localhost");
     if is_localhost {
@@ -324,8 +292,6 @@ fn is_loopback(host: &str) -> bool {
     ip.is_loopback()
 }
 
-/// An item name becomes a file name in the registry, so it keeps to lowercase
-/// letters, digits and dashes, and `index` names the index.
 fn check_name(name: &str) -> Result<(), String> {
     let is_reserved = name == RESERVED_NAME;
     if is_reserved {
@@ -351,8 +317,6 @@ fn is_name_character(character: char) -> bool {
     is_letter || is_digit || is_dash
 }
 
-/// The item that an address of the same flavour points to:
-/// `https://ui.ndekocode.dev/r/rs/leptos/theme.json` is `theme` for Leptos.
 fn needed_name(flavour: Flavour, owner: &str, address: &str) -> Result<String, String> {
     let prefix = format!("{PUBLIC_ADDRESS}{}/", flavour.name());
     let file = address.strip_prefix(prefix.as_str());
@@ -371,7 +335,6 @@ fn parse_json<T: DeserializeOwned>(place: &str, text: &str) -> Result<T, String>
     serde_json::from_str(text).map_err(|error| format!("{place} is not a registry file: {error}"))
 }
 
-/// A file found in a flavour's folder must say it belongs to that flavour.
 fn check_flavour(place: &str, written: &str, flavour: Flavour) -> Result<(), String> {
     let is_same = written == flavour.name();
     if is_same {

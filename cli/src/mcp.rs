@@ -1,7 +1,3 @@
-//! `cargo ndekoui mcp`: a Model Context Protocol server on stdin and stdout.
-//! An AI editor starts it to browse the registry the other commands read,
-//! with the tools of ndekoui's hosted server. It never changes a project.
-
 mod catalogue;
 mod categories;
 mod guidelines;
@@ -31,7 +27,6 @@ use crate::{ProjectOptions, RegistryOptions};
 use catalogue::Catalogue;
 use server::Server;
 
-/// Set by Claude Code in the environment of each server it starts.
 const EDITOR_PROJECT_VARIABLE: &str = "CLAUDE_PROJECT_DIR";
 
 #[derive(Args)]
@@ -53,17 +48,13 @@ enum McpAction {
     Init(setup::SetupArgs),
 }
 
-/// What every tool reads: the registry, and the framework of each call.
 pub struct Sources {
     registry: Registry,
     frameworks: Frameworks,
 }
 
-/// The framework of a call: the one it names, else `--flavour`, else the one
-/// the project's `Cargo.toml` depends on.
 struct Frameworks {
     asked: Option<Flavour>,
-    /// The project's own framework, or why the project gives none.
     project: Result<Flavour, String>,
 }
 
@@ -86,7 +77,6 @@ pub fn run(arguments: &McpArgs) -> Result<(), String> {
     runtime.block_on(serve(server))
 }
 
-/// Answers until the editor closes stdin.
 async fn serve(server: Server) -> Result<(), String> {
     let transport = stdio();
     let running = server
@@ -105,16 +95,12 @@ impl Sources {
         self.frameworks.of_call(named)
     }
 
-    /// The catalogue of the call's framework.
     fn catalogue(&self, named: Option<Flavour>) -> Result<Catalogue, String> {
         let flavour = self.framework(named)?;
         let index = self.registry.index(flavour)?;
         Ok(Catalogue::of(flavour, index))
     }
 
-    /// `cargo ndekoui add` with the items, as the project runs it: it names
-    /// the flavour unless the project's `Cargo.toml` gives that one, and the
-    /// registry unless it is the public one.
     fn add_command(&self, flavour: Flavour, names: &[&str]) -> String {
         let mut command = String::from("cargo ndekoui add");
         for name in names {
@@ -166,7 +152,6 @@ impl Frameworks {
         }
     }
 
-    /// Whether `add` finds this framework on its own in the project.
     fn is_project_framework(&self, flavour: Flavour) -> bool {
         let Ok(found) = &self.project else {
             return false;
@@ -175,8 +160,6 @@ impl Frameworks {
     }
 }
 
-/// The project folder the editor names, when it names one. Claude Code does,
-/// since the folder it starts a server in may be another one.
 fn editor_project_folder() -> Option<PathBuf> {
     let value = env::var_os(EDITOR_PROJECT_VARIABLE)?;
     let is_named = !value.is_empty();
@@ -186,9 +169,6 @@ fn editor_project_folder() -> Option<PathBuf> {
     Some(PathBuf::from(value))
 }
 
-/// A word as a POSIX shell reads it back: as it is when it holds only safe
-/// characters, else in single quotes. Names and addresses come from the
-/// registry, so none may smuggle shell syntax into a command.
 fn shell_word(word: &str) -> String {
     let has_characters = !word.is_empty();
     let is_safe = word.chars().all(is_safe_character);
@@ -206,20 +186,16 @@ fn is_safe_character(character: char) -> bool {
     is_alphanumeric || is_mark
 }
 
-/// Compact JSON, as the hosted server writes its answers.
 fn json_text<T: Serialize>(value: &T) -> Result<String, String> {
     serde_json::to_string(value).map_err(|error| format!("Cannot write the answer: {error}"))
 }
 
-/// A tool's answer as one block of JSON.
 fn json_answer<T: Serialize>(value: &T) -> Result<CallToolResult, String> {
     let text = json_text(value)?;
     let block = ContentBlock::text(text);
     Ok(CallToolResult::success(vec![block]))
 }
 
-/// The hosted server's input schemas bound these numbers, and its SDK refuses
-/// a call outside them.
 fn check_range(name: &str, value: usize, lowest: usize, highest: usize) -> Result<(), String> {
     let range = lowest..=highest;
     let is_inside = range.contains(&value);

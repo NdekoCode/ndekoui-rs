@@ -1,7 +1,3 @@
-//! `cargo ndekoui` copies ndekoui items into a Leptos or Dioxus project, the
-//! shadcn way: each item's files come from a registry and become the
-//! project's own code.
-
 mod add;
 mod crates;
 mod flavour;
@@ -24,7 +20,6 @@ use clap::{Args, Parser, Subcommand};
 
 use crate::flavour::Flavour;
 
-/// Cargo runs `cargo-ndekoui ndekoui <arguments>` for `cargo ndekoui <arguments>`.
 const SUBCOMMAND: &str = "ndekoui";
 
 #[derive(Parser)]
@@ -87,7 +82,6 @@ fn main() -> ExitCode {
     ExitCode::FAILURE
 }
 
-/// The arguments without the word Cargo adds, so the binary also runs on its own.
 fn command_line() -> Vec<OsString> {
     let mut arguments: Vec<OsString> = env::args_os().collect();
     let called_by_cargo = arguments
@@ -99,7 +93,6 @@ fn command_line() -> Vec<OsString> {
     arguments
 }
 
-/// `1 file`, `2 files`.
 pub fn counted(count: usize, one: &str, many: &str) -> String {
     let is_one = count == 1;
     let mut noun = many;

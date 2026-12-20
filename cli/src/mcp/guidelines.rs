@@ -1,6 +1,3 @@
-//! `get_design_guidelines`: the rules for writing UI that looks and moves
-//! like ndekoui, in short or one section of the design system at a time.
-
 use rmcp::model::{CallToolResult, ContentBlock};
 use rmcp::schemars::{self, JsonSchema};
 use serde::Deserialize;
@@ -8,8 +5,6 @@ use serde::Deserialize;
 use super::catalogue::words_joined;
 use super::check_length;
 
-/// The short version an agent reads before it writes UI. Each rule points to
-/// the section that explains it.
 const KEY_RULES: &str = include_str!("design/rules.md");
 const DESIGN_SYSTEM: &str = include_str!("design/system.md");
 const SECTION_MARK: &str = "\n## ";
@@ -31,8 +26,6 @@ struct Section {
 }
 
 impl Section {
-    /// A section from the text after its `## `, whose first line is its
-    /// numbered title.
     fn of(text: &'static str) -> Self {
         let (heading, body) = text.split_once('\n').unwrap_or((text, ""));
         let (number, title) = heading.split_once(". ").unwrap_or(("", heading));
@@ -75,7 +68,6 @@ pub fn answer(arguments: &GuidelinesArguments) -> Result<CallToolResult, String>
 
 fn sections() -> Vec<Section> {
     let chunks = DESIGN_SYSTEM.split(SECTION_MARK);
-    // What comes before the first section is the introduction.
     chunks.skip(1).map(Section::of).collect()
 }
 
@@ -90,7 +82,6 @@ fn overview(sections: &[Section]) -> String {
     )
 }
 
-/// The section of that number, that title, or a title that starts so.
 fn find_section<'a>(sections: &'a [Section], wanted: &str) -> Option<&'a Section> {
     if wanted.is_empty() {
         return None;

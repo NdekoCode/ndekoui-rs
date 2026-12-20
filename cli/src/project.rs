@@ -1,6 +1,3 @@
-//! The project a command works on: its folder and the framework its
-//! `Cargo.toml` depends on.
-
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,10 +10,8 @@ use crate::flavour::Flavour;
 pub const MANIFEST: &str = "Cargo.toml";
 
 pub struct Project {
-    /// The folder of the project's `Cargo.toml`, with every link resolved.
     pub root: PathBuf,
     pub flavour: Flavour,
-    /// The project's `Cargo.toml`, as found or given.
     pub manifest: PathBuf,
 }
 
@@ -25,9 +20,6 @@ impl Project {
         Self::open_from(options, None)
     }
 
-    /// The project, with the search for `Cargo.toml` starting in `start`, or
-    /// in the current folder when `start` is `None`. `--manifest-path` skips
-    /// the search.
     pub fn open_from(options: &ProjectOptions, start: Option<&Path>) -> Result<Self, String> {
         let manifest = manifest_path(options, start)?;
         let frameworks = frameworks(&manifest)?;
@@ -41,7 +33,6 @@ impl Project {
     }
 }
 
-/// The flavour to show: the one asked for, or else the project's.
 pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
     if let Some(flavour) = options.flavour {
         return Ok(flavour);
@@ -52,9 +43,6 @@ pub fn chosen_flavour(options: &ProjectOptions) -> Result<Flavour, String> {
     Ok(project.flavour)
 }
 
-/// The nearest `Cargo.toml` that depends on a framework, or else the nearest
-/// one. A Tauri app's `src-tauri` depends on none: its interface is the
-/// project above it.
 fn manifest_path(options: &ProjectOptions, start: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(path) = &options.manifest_path {
         return Ok(path.clone());
@@ -88,7 +76,6 @@ fn current_folder() -> Result<PathBuf, String> {
     env::current_dir().map_err(|error| format!("Cannot read the current folder: {error}"))
 }
 
-/// The flavours whose framework the manifest's `[dependencies]` name.
 fn frameworks(manifest: &Path) -> Result<Vec<Flavour>, String> {
     let shown = manifest.display();
     let text =
@@ -107,8 +94,6 @@ fn frameworks(manifest: &Path) -> Result<Vec<Flavour>, String> {
     Ok(found)
 }
 
-/// The crate behind each entry of `[dependencies]`: its key, or its `package`
-/// when the entry renames the crate.
 fn dependency_crates(document: &DocumentMut) -> Vec<String> {
     let mut crates = Vec::new();
     let Some(section) = document.get("dependencies") else {
@@ -126,9 +111,6 @@ fn dependency_crates(document: &DocumentMut) -> Vec<String> {
     crates
 }
 
-/// The project's flavour is the framework its manifest depends on. `--flavour`
-/// decides when the manifest names neither framework or both, and must agree
-/// with it otherwise.
 fn settle_flavour(
     asked: Option<Flavour>,
     found: &[Flavour],
@@ -154,8 +136,6 @@ fn settle_flavour(
     }
 }
 
-/// The folder that holds the manifest, with every link resolved, so that each
-/// target can be checked against it.
 fn project_root(manifest: &Path) -> Result<PathBuf, String> {
     let folder = match manifest.parent() {
         Some(folder) if !folder.as_os_str().is_empty() => folder,

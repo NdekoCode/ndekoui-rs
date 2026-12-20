@@ -1,10 +1,3 @@
-//! The crates the items need, merged into the project's `Cargo.toml` with
-//! `toml_edit`, which keeps the rest of the file as it is. Until the crates
-//! are published, a project reaches them through git, at the tag of their
-//! version in the repository this tool is built from. An entry the manifest
-//! already has stays as it is: it may point at a copy of the crate on
-//! purpose.
-
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -17,9 +10,7 @@ use crate::project::{MANIFEST, Project};
 use crate::registry::Item;
 use crate::tailwind;
 
-/// The repository of this tool, which also holds the crates the items use.
 pub const CRATES_REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
-/// A release of the crates is tagged `v` and its version, as ndekoui's are.
 const TAG_PREFIX: &str = "v";
 const DEPENDENCIES: &str = "dependencies";
 const GIT: &str = "git";
@@ -29,7 +20,6 @@ const PACKAGE: &str = "package";
 const LINE_FEED: &str = "\n";
 const CRLF: &str = "\r\n";
 
-/// A crate an item needs, as the registry writes it.
 #[derive(Deserialize)]
 struct CrateNeed {
     name: String,
@@ -38,7 +28,6 @@ struct CrateNeed {
     features: Vec<String>,
 }
 
-/// One crate, with what every item asks of it.
 struct Need {
     name: String,
     version: String,
@@ -46,14 +35,10 @@ struct Need {
     items: Vec<String>,
 }
 
-/// What `add` does with a crate.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CrateAction {
-    /// The manifest does not name the crate yet.
     Add,
-    /// The manifest names it as `add` would.
     Same,
-    /// The manifest names it otherwise, and stays as it is.
     Keep,
 }
 
@@ -69,17 +54,13 @@ impl CrateAction {
 
 pub struct CrateStep {
     pub name: String,
-    /// The entry as `add` writes it, or as the manifest has it.
     pub entry: String,
-    /// The entry `add` writes, for the note on a kept one.
     pub wanted: String,
     pub action: CrateAction,
 }
 
-/// The manifest as `add` leaves it.
 pub struct ManifestPlan {
     pub path: PathBuf,
-    /// The manifest's file name, for the messages.
     pub name: String,
     pub content: String,
     pub steps: Vec<CrateStep>,
@@ -97,7 +78,6 @@ impl ManifestPlan {
     }
 }
 
-/// The manifest with each crate the items need. Nothing is written here.
 pub fn plan(project: &Project, items: &[Item]) -> Result<ManifestPlan, String> {
     let needs = needs(project.flavour, items)?;
     let path = project.manifest.clone();
@@ -142,7 +122,6 @@ pub fn plan(project: &Project, items: &[Item]) -> Result<ManifestPlan, String> {
     })
 }
 
-/// Writes the manifest when it gains a crate.
 pub fn apply(plan: &ManifestPlan) -> Result<(), String> {
     let writes = plan.writes();
     if !writes {
@@ -160,7 +139,6 @@ fn manifest_name(manifest: &Path) -> String {
     name.into_owned()
 }
 
-/// The crates of the items, each once, in the order they come.
 fn needs(flavour: Flavour, items: &[Item]) -> Result<Vec<Need>, String> {
     let mut needs: Vec<Need> = Vec::new();
     for item in items {
@@ -192,8 +170,6 @@ fn crate_need(item: &str, value: &JsonValue) -> Result<CrateNeed, String> {
     })
 }
 
-/// An item of a flavour reaches the flavour's own crate only, so far, so no
-/// registry can bring another crate into the project.
 fn check_need(flavour: Flavour, item: &str, need: &CrateNeed) -> Result<(), String> {
     let own = flavour.crate_name();
     let is_own = need.name == own;
@@ -223,8 +199,6 @@ fn check_need(flavour: Flavour, item: &str, need: &CrateNeed) -> Result<(), Stri
     Ok(())
 }
 
-/// Two items that need one crate need the same version of it, and the
-/// project gets every feature either asks for.
 fn merge_features(need: &mut Need, asked: CrateNeed, item: &str) -> Result<(), String> {
     let is_same_version = need.version == asked.version;
     if !is_same_version {
@@ -245,7 +219,6 @@ fn merge_features(need: &mut Need, asked: CrateNeed, item: &str) -> Result<(), S
     Ok(())
 }
 
-/// `0.1.0`, or a pre-release such as `0.2.0-alpha.1`. It names a git tag.
 fn is_plain_version(version: &str) -> bool {
     let first = version.chars().next();
     let starts_with_digit = first.is_some_and(|character| character.is_ascii_digit());
@@ -271,7 +244,6 @@ fn is_feature_character(character: char) -> bool {
     is_alphanumeric || is_separator
 }
 
-/// The `[dependencies]` table, created when the manifest has none.
 fn dependencies<'a>(
     document: &'a mut DocumentMut,
     shown: &str,
@@ -288,9 +260,6 @@ fn dependencies<'a>(
     Ok(table)
 }
 
-/// Whether the crates the table names on their own lines come in
-/// alphabetical order: a new crate then takes its place among them, and
-/// goes last otherwise.
 fn is_sorted(table: &dyn TableLike) -> bool {
     let mut previous: Option<&str> = None;
     for (key, entry) in table.iter() {
@@ -309,7 +278,6 @@ fn is_sorted(table: &dyn TableLike) -> bool {
     true
 }
 
-/// The crate's entry, added when the table lacks it.
 fn merge_need(table: &mut dyn TableLike, need: Need) -> CrateStep {
     let value = entry_value(&need);
     let written = value.to_string();
@@ -343,8 +311,6 @@ fn merge_need(table: &mut dyn TableLike, need: Need) -> CrateStep {
     }
 }
 
-/// `{ git = "https://github.com/NdekoCode/ndekoui-rs", tag = "v0.1.0" }`,
-/// with the features when the items ask for some.
 fn entry_value(need: &Need) -> Value {
     let tag = format!("{TAG_PREFIX}{}", need.version);
     let mut table = InlineTable::new();
@@ -359,8 +325,6 @@ fn entry_value(need: &Need) -> Value {
     Value::InlineTable(table)
 }
 
-/// The key of the entry that names the crate, under its own name or renamed
-/// with `package`.
 fn find_entry(table: &dyn TableLike, name: &str) -> Option<String> {
     for (key, entry) in table.iter() {
         let is_named = key == name;
@@ -375,8 +339,6 @@ fn find_entry(table: &dyn TableLike, name: &str) -> Option<String> {
     None
 }
 
-/// Whether the entry reaches the crate as `add` writes it: from the same
-/// repository, at the same tag, with every feature the items need.
 fn matches_need(entry: &TomlItem, need: &Need) -> bool {
     let tag = format!("{TAG_PREFIX}{}", need.version);
     let git = entry.get(GIT);
@@ -412,7 +374,6 @@ fn lists(array: &Array, feature: &str) -> bool {
     false
 }
 
-/// The entry as the manifest writes it, on one line when it is a value.
 fn entry_text(key: &str, entry: &TomlItem) -> String {
     let Some(value) = entry.as_value() else {
         return format!("[{DEPENDENCIES}.{key}]");
@@ -422,7 +383,6 @@ fn entry_text(key: &str, entry: &TomlItem) -> String {
     format!("{key} = {trimmed}")
 }
 
-/// toml_edit writes `\n` between lines: a manifest that uses `\r\n` keeps it.
 fn with_newline(text: &str, newline: &str) -> String {
     let is_crlf = newline == CRLF;
     if !is_crlf {

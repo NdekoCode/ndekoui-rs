@@ -1,7 +1,3 @@
-//! The server as an MCP client sees it: its name, its instructions, its
-//! tools and its prompts, with the titles and descriptions of ndekoui's hosted server where
-//! they apply to Rust.
-
 use std::sync::Arc;
 
 use rmcp::handler::server::wrapper::Parameters;
@@ -24,7 +20,6 @@ use super::prompts::{self, BuildPageArguments, RebuildScreenArguments};
 use super::search::{self, SearchArguments};
 use super::theme::{self, ThemeArguments};
 
-/// The hosted server is `ndeko-ui`; this one serves the Rust registry.
 pub const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
@@ -227,9 +222,6 @@ impl ServerHandler for Server {
     }
 }
 
-/// Runs a tool's work on a thread that may block, since reading the registry
-/// can wait on the network. A refusal reaches the model as the tool's answer,
-/// as the hosted server sends it.
 async fn answer_off_thread<F>(work: F) -> Result<CallToolResult, ErrorData>
 where
     F: FnOnce() -> Result<CallToolResult, String> + Send + 'static,

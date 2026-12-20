@@ -1,7 +1,3 @@
-//! `get_theme`: the theme every piece depends on, read from its stylesheet:
-//! the colour tokens of each mode, the theme variables, and the utilities and
-//! keyframes it adds.
-
 use std::mem;
 
 use rmcp::model::CallToolResult;
@@ -16,7 +12,6 @@ const STYLESHEET_EXTENSION: &str = ".css";
 const LIGHT_SELECTOR: &str = ":root";
 const DARK_SELECTOR: &str = ".dark";
 const THEME_RULE: &str = "@theme";
-/// `@theme inline` and the other variants of `@theme`.
 const THEME_VARIANT_PREFIX: &str = "@theme ";
 const UTILITY_PREFIX: &str = "@utility ";
 const KEYFRAMES_PREFIX: &str = "@keyframes ";
@@ -26,12 +21,8 @@ const RADIUS_PREFIX: &str = "radius-";
 const EASING_PREFIX: &str = "ease-";
 const ANIMATION_PREFIX: &str = "animate-";
 const HAIRLINE_PREFIX: &str = "hairline-";
-/// Stands for a character that cannot pair with the next one into a comment
-/// mark.
 const NO_MARK: char = ' ';
 
-/// What each utility of the theme means, from the materials and hairline
-/// rules of the design system.
 const UTILITY_MEANINGS: [(&str, &str); 7] = [
     (
         "hairline-ring",
@@ -89,7 +80,6 @@ struct ThemeAnswer<'a> {
     rules: [&'static str; 3],
 }
 
-/// A colour token with its value in each mode.
 #[derive(Serialize)]
 struct Token<'a> {
     name: &'a str,
@@ -103,12 +93,9 @@ struct Utility<'a> {
     meaning: &'static str,
 }
 
-/// Theme variables in the stylesheet's order, written as one JSON object
-/// keyed by their names without the leading dashes.
 #[derive(Default)]
 struct Variables<'a>(Vec<(&'a str, &'a str)>);
 
-/// The theme variables other than colours, by scale.
 #[derive(Default)]
 struct Scales<'a> {
     radius: Variables<'a>,
@@ -117,7 +104,6 @@ struct Scales<'a> {
     other: Variables<'a>,
 }
 
-/// What the summary reads from the stylesheet, in the order it declares it.
 #[derive(Default)]
 struct Stylesheet {
     light: Vec<Declaration>,
@@ -132,7 +118,6 @@ struct Declaration {
     value: String,
 }
 
-/// Where the reader stands in the stylesheet's text.
 #[derive(Clone, Copy, PartialEq)]
 enum Context {
     Code,
@@ -140,18 +125,12 @@ enum Context {
     Comment,
 }
 
-/// Reads a stylesheet one character at a time. Strings and comments may hold
-/// braces and semicolons, so the reader tracks them.
 struct Reader {
     sheet: Stylesheet,
-    /// The preludes of the open blocks, the outermost first.
     blocks: Vec<String>,
-    /// The text since the last brace or semicolon.
     pending: String,
     context: Context,
-    /// The character before this one, for the two-character comment marks.
     previous: char,
-    /// Whether the previous character was a backslash outside a comment.
     is_escaped: bool,
 }
 
@@ -187,8 +166,6 @@ pub fn answer(sources: &Sources, arguments: &ThemeArguments) -> Result<CallToolR
     json_answer(&answer)
 }
 
-/// The Tailwind colours the theme maps, named without `color-`, and its
-/// other variables by scale.
 fn split_theme_variables(theme: &[Declaration]) -> (Vec<&str>, Scales<'_>) {
     let mut colours = Vec::new();
     let mut scales = Scales::default();
@@ -265,7 +242,6 @@ impl Stylesheet {
         reader.sheet
     }
 
-    /// The light tokens, each with its dark value when the dark mode sets it.
     fn tokens(&self) -> Vec<Token<'_>> {
         let mut tokens = Vec::new();
         for declaration in &self.light {
@@ -315,8 +291,6 @@ impl Reader {
         }
     }
 
-    /// `*/` closes the comment. Its slash cannot open another one with a
-    /// star that follows.
     fn take_in_comment(&mut self, character: char, previous: char) {
         let closes = previous == '*' && character == '/';
         if closes {
@@ -340,8 +314,6 @@ impl Reader {
         }
     }
 
-    /// `/*` opens a comment. Its star cannot close it with a slash that
-    /// follows, and an escaped character pairs with nothing.
     fn take_in_code(&mut self, character: char, previous: char) {
         if self.is_escaped {
             self.is_escaped = false;
@@ -396,9 +368,6 @@ impl Reader {
         self.blocks.pop();
     }
 
-    /// Keeps a custom property declared right inside `:root`, `.dark` or
-    /// `@theme`. A `:root` inside a media query only tunes a value for some
-    /// screens, so it is left out.
     fn end_declaration(&mut self) {
         let text = mem::take(&mut self.pending);
         let Some((name, value)) = text.split_once(':') else {

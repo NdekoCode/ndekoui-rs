@@ -1,6 +1,3 @@
-//! `get_item`: one item with the source of its files. A large item sends its
-//! first files and lists the rest, to be read one at a time.
-
 use rmcp::model::{CallToolResult, ContentBlock};
 use rmcp::schemars::{self, JsonSchema};
 use serde::{Deserialize, Serialize};
@@ -13,8 +10,6 @@ use crate::registry::{ItemFile, PUBLIC_ADDRESS};
 
 const MAX_NAME_LENGTH: usize = 120;
 const MAX_FILE_LENGTH: usize = 300;
-/// Past this many characters of source, `get_item` lists the remaining files
-/// instead of sending them.
 const SOURCE_BUDGET: usize = 60_000;
 const HELD_HINT: &str = "Call get_item again with file set to one of filesNotSent to read it.";
 
@@ -30,7 +25,6 @@ pub struct ItemArguments {
     framework: Option<Flavour>,
 }
 
-/// What the item is and needs, sent before the source of its files.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Header<'a> {
@@ -126,8 +120,6 @@ pub fn answer(sources: &Sources, arguments: &ItemArguments) -> Result<CallToolRe
     Ok(CallToolResult::success(blocks))
 }
 
-/// The file named by its installed path, its path in the registry, or the end
-/// of its installed path.
 fn one_file(item: &str, files: &[ItemFile], wanted: &str) -> Result<CallToolResult, String> {
     for file in files {
         let is_wanted = matches_path(file, wanted);
@@ -154,8 +146,6 @@ fn matches_path(file: &ItemFile, wanted: &str) -> bool {
     is_target || is_source || ends_with_wanted
 }
 
-/// Files go out in order until the budget is spent. The first one always
-/// goes, so a large file stays readable, and none goes after a held one.
 fn split_by_budget(files: &[ItemFile]) -> (Vec<&ItemFile>, Vec<&ItemFile>) {
     let mut sent = Vec::new();
     let mut held = Vec::new();
@@ -178,9 +168,6 @@ fn split_by_budget(files: &[ItemFile]) -> (Vec<&ItemFile>, Vec<&ItemFile>) {
     (sent, held)
 }
 
-/// The size the hosted server reads from `content.length`: UTF-16 units, so
-/// a character outside the Basic Multilingual Plane, such as an emoji, counts
-/// twice.
 fn characters_of(file: &ItemFile) -> usize {
     let units = file.content.encode_utf16();
     units.count()
@@ -195,7 +182,6 @@ fn file_block(file: &ItemFile) -> ContentBlock {
     ContentBlock::text(text)
 }
 
-/// The fence language of a file, from the end of its path.
 fn language_of(path: &str) -> &'static str {
     let mut parts = path.rsplit('.');
     let extension = parts.next().unwrap_or_default();
@@ -209,8 +195,6 @@ fn language_of(path: &str) -> &'static str {
     }
 }
 
-/// `https://ui.ndekocode.dev/r/rs/leptos/theme.json` is `theme` for Leptos;
-/// an address of another registry stays as it is.
 fn dependency_name(flavour: Flavour, address: &str) -> String {
     let prefix = format!("{PUBLIC_ADDRESS}{}/", flavour.name());
     let file = address.strip_prefix(prefix.as_str());

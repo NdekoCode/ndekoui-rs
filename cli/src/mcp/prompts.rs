@@ -1,6 +1,3 @@
-//! The two requests the server ships ready to use, as ndekoui's hosted
-//! server words them, with the commands of the Rust registry.
-
 use rmcp::model::{PromptMessage, Role};
 use rmcp::schemars::{self, JsonSchema};
 use serde::Deserialize;
