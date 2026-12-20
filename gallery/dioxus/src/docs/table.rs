@@ -171,6 +171,12 @@ mod image_trail_basic;
 mod image_trail_stack;
 #[path = "image_trail/image_trail_small.rs"]
 mod image_trail_small;
+#[path = "in_view/in_view_basic.rs"]
+mod in_view_basic;
+#[path = "in_view/in_view_basic_multiple.rs"]
+mod in_view_basic_multiple;
+#[path = "in_view/in_view_images_grid.rs"]
+mod in_view_images_grid;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -282,6 +288,9 @@ use self::image_tabs_thumbnails::ImageTabsThumbnails;
 use self::image_trail_basic::ImageTrailBasic;
 use self::image_trail_small::ImageTrailSmall;
 use self::image_trail_stack::ImageTrailStack;
+use self::in_view_basic::InViewBasic;
+use self::in_view_basic_multiple::InViewBasicMultiple;
+use self::in_view_images_grid::InViewImagesGrid;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -980,6 +989,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: image_trail_small_demo,
     },
     DocsExample {
+        slug: "in-view",
+        example: "in-view-basic",
+        title: "Basic in view",
+        page_title: "In View",
+        anchor: "basic-in-view",
+        demo: in_view_basic_demo,
+    },
+    DocsExample {
+        slug: "in-view",
+        example: "in-view-basic-multiple",
+        title: "Basic in view with margin option",
+        page_title: "In View",
+        anchor: "basic-in-view-with-margin-option",
+        demo: in_view_basic_multiple_demo,
+    },
+    DocsExample {
+        slug: "in-view",
+        example: "in-view-images-grid",
+        title: "In view with images and margin option",
+        page_title: "In View",
+        anchor: "in-view-with-images-and-margin-option",
+        demo: in_view_images_grid_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1584,6 +1617,24 @@ fn image_trail_stack_demo() -> Element {
 fn image_trail_small_demo() -> Element {
     rsx! {
         ImageTrailSmall {}
+    }
+}
+
+fn in_view_basic_demo() -> Element {
+    rsx! {
+        InViewBasic {}
+    }
+}
+
+fn in_view_basic_multiple_demo() -> Element {
+    rsx! {
+        InViewBasicMultiple {}
+    }
+}
+
+fn in_view_images_grid_demo() -> Element {
+    rsx! {
+        InViewImagesGrid {}
     }
 }
 

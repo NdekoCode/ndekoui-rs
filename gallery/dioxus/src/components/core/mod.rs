@@ -57,6 +57,8 @@ pub mod image_reveal;
 pub mod image_tabs;
 #[path = "../../../../../registry/dioxus/core/image_trail.rs"]
 pub mod image_trail;
+#[path = "../../../../../registry/dioxus/core/in_view.rs"]
+pub mod in_view;
 #[path = "../../../../../registry/dioxus/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
