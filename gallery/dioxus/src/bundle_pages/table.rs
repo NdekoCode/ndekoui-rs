@@ -100,6 +100,7 @@ use crate::components::blocks::heroes_08::Heroes08;
 use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_10::Heroes10;
 use crate::components::blocks::heroes_11::Heroes11;
+use crate::components::blocks::heroes_12::Heroes12;
 use crate::components::blocks::integrations_01::Integrations01;
 use crate::components::blocks::integrations_02::Integrations02;
 use crate::components::blocks::integrations_03::Integrations03;
@@ -818,6 +819,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "heroes-11",
         title: "Typographic hero",
         demo: heroes_11,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
+        name: "heroes-12",
+        title: "Hero with a drawn agent",
+        demo: heroes_12,
     },
     BundlePage {
         kind: "blocks",
@@ -1774,6 +1782,12 @@ fn heroes_10() -> Element {
 fn heroes_11() -> Element {
     rsx! {
         Heroes11 {}
+    }
+}
+
+fn heroes_12() -> Element {
+    rsx! {
+        Heroes12 {}
     }
 }
 
