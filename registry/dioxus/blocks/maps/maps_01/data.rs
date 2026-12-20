@@ -81,7 +81,6 @@ pub fn region_press_of(id: RegionId) -> &'static str {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AgentId {
     Researcher,
-    Writer,
     Coder,
 }
 
@@ -91,14 +90,10 @@ pub struct Agent {
     pub series: SeriesSlot,
 }
 
-const AGENTS: [Agent; 3] = [
+const AGENTS: [Agent; 2] = [
     Agent {
         name: "Researcher",
         series: SeriesSlot::Two,
-    },
-    Agent {
-        name: "Writer",
-        series: SeriesSlot::Three,
     },
     Agent {
         name: "Coder",
