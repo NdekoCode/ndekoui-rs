@@ -228,6 +228,15 @@ impl CommandState {
         })
     }
 
+    /// Whether an item still has the selected value.
+    fn holds_selected_item(&self) -> bool {
+        let value = self.value.get_untracked();
+        self.items.with_untracked(|items| {
+            let mut items = items.iter();
+            items.any(|entry| entry.value.get_untracked() == value)
+        })
+    }
+
     /// Selects the item with `value`, as cmdk's `setState("value")`, and
     /// scrolls it into view unless the pointer chose it.
     fn select(&self, value: String, scrolls: bool) {
@@ -563,8 +572,8 @@ pub fn CommandRoot(
 }
 
 /// Sorts the items and selects the first one as the search changes, and
-/// selects the first item once the items are in the page, as cmdk does
-/// after each render.
+/// selects the first item once the items are in the page or once the
+/// selected one has left it, as cmdk does after each render.
 fn follow_items(state: CommandState) {
     // Effects run after mount, and never on the server.
     Effect::new(move |previous: Option<String>| {
@@ -581,7 +590,8 @@ fn follow_items(state: CommandState) {
         state.sort(&search);
         let search_changed = previous.as_ref() != Some(&search);
         let has_no_value = state.value.with_untracked(String::is_empty);
-        let selects_first = search_changed || has_no_value;
+        let has_lost_item = !state.holds_selected_item();
+        let selects_first = search_changed || has_no_value || has_lost_item;
         if selects_first {
             state.select_first();
         }

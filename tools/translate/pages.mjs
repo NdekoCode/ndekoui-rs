@@ -25,6 +25,9 @@
 // it writes `gallery/<flavour>/src/components/<kind>/mod.rs`, which reads
 // each folder's `mod.rs` from the registry, a `pub mod <kind>;` line in
 // `components/mod.rs`, and `gallery/<flavour>/src/bundle_pages/table.rs`.
+// `gallery/<flavour>/src/bundle_pages/details.rs` holds what the pages that
+// list them say: every group's name, and every entry's description and frame
+// height, ported or not, so it only changes with ndekoui's index.
 // Then it formats what it wrote: rustfmt, and dx fmt for Dioxus.
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -359,24 +362,41 @@ function componentsModuleText(text, categoryModules) {
   return `${allLines.join('\n')}\n`;
 }
 
-/** The groups of one kind of bundle, each entry with its title, in order. */
+/** A property that holds a whole number, or null without it. */
+function optionalNumberOf(properties, name) {
+  const node = properties.get(name);
+  if (node === undefined) {
+    return null;
+  }
+  if (!ts.isNumericLiteral(node)) {
+    throw new Error(`${name} is not a number`);
+  }
+  return Number(node.text);
+}
+
+/** The groups of one kind of bundle and their entries, in order. */
 function bundleIndexOf(upstream, kind) {
   const file = path.join(upstream, BUNDLE_INDEXES[kind]);
   const source = sourceOf(file);
   const list = constantOf(source, 'groups');
+  const groups = [];
   const entries = [];
   for (const element of list.elements) {
     const properties = propertiesOf(element);
     const group = textOf(properties, 'slug');
+    const groupName = textOf(properties, 'name');
+    groups.push({ kind, slug: group, name: groupName });
     const entryList = properties.get('entries');
     for (const entryNode of entryList.elements) {
       const entry = propertiesOf(entryNode);
       const name = textOf(entry, 'name');
       const title = textOf(entry, 'title');
-      entries.push({ kind, group, name, title });
+      const description = textOf(entry, 'description');
+      const previewHeight = optionalNumberOf(entry, 'previewHeight');
+      entries.push({ kind, group, name, title, description, previewHeight });
     }
   }
-  return entries;
+  return { groups, entries };
 }
 
 /** The name of the function a file exports by default. */
@@ -406,8 +426,22 @@ function bundleFile(repo, flavour, bundle) {
   return path.join(repo, 'registry', flavour, bundle.kind, groupModule, folderModule, 'mod.rs');
 }
 
-/** The component of a bundle ported in both flavours, by the name of
- * ndekoui's default export, or null. */
+/** The component a bundle's folder names: `Chat01` for `chat-01`. */
+function folderComponentOf(name) {
+  const words = name.split('-');
+  const capitalized = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+  return capitalized.join('');
+}
+
+function definesComponent(file, component) {
+  const text = fs.readFileSync(file, 'utf8');
+  const definition = new RegExp(`^pub fn ${component}\\(`, 'm');
+  return definition.test(text);
+}
+
+/** The component of a bundle ported in both flavours, or null: the name of
+ * ndekoui's default export, or its folder's name when ndekoui's differs
+ * from it (`chat-01` exports `Conversation01`). */
 function portedBundle(upstream, repo, bundle) {
   const files = FLAVOURS.map((flavour) => bundleFile(repo, flavour, bundle));
   const exists = files.every((file) => fs.existsSync(file));
@@ -415,14 +449,10 @@ function portedBundle(upstream, repo, bundle) {
     return null;
   }
   const index = path.join(upstream, 'registry/ndeko', bundle.kind, bundle.group, bundle.name, 'index.tsx');
-  const component = defaultExportOf(index);
-  const definition = new RegExp(`^pub fn ${component}\\(`, 'm');
-  for (const file of files) {
-    const text = fs.readFileSync(file, 'utf8');
-    const defines = definition.test(text);
-    if (!defines) {
-      throw new Error(`${file} has no component ${component}`);
-    }
+  const names = [defaultExportOf(index), folderComponentOf(bundle.name)];
+  const component = names.find((name) => files.every((file) => definesComponent(file, name)));
+  if (component === undefined) {
+    throw new Error(`${files.join(', ')} have no component ${names.join(' or ')}`);
   }
   return component;
 }
@@ -433,7 +463,8 @@ function bundlePagesOf(upstream, repo) {
   const pages = [];
   const modules = new Set();
   for (const kind of Object.keys(BUNDLE_INDEXES)) {
-    for (const bundle of bundleIndexOf(upstream, kind)) {
+    const { entries } = bundleIndexOf(upstream, kind);
+    for (const bundle of entries) {
       const component = portedBundle(upstream, repo, bundle);
       if (component === null) {
         continue;
@@ -578,6 +609,64 @@ function bundleTableText(flavour, pages) {
   return `${parts.join('\n\n')}\n`;
 }
 
+/** One group of the details, one field per line. */
+function bundleGroupRow(group) {
+  return [
+    '    BundleGroup {',
+    `        kind: ${rustString(group.kind)},`,
+    `        slug: ${rustString(group.slug)},`,
+    `        name: ${rustString(group.name)},`,
+    '    },',
+  ].join('\n');
+}
+
+function rustOption(value) {
+  if (value === null) {
+    return 'None';
+  }
+  return `Some(${value})`;
+}
+
+/** One entry of the details, one field per line. */
+function bundleDetailsRow(entry) {
+  return [
+    '    BundleDetails {',
+    `        name: ${rustString(entry.name)},`,
+    `        description: ${rustString(entry.description)},`,
+    `        preview_height: ${rustOption(entry.previewHeight)},`,
+    '    },',
+  ].join('\n');
+}
+
+/** `gallery/<flavour>/src/bundle_pages/details.rs`. */
+function bundleDetailsText(upstream) {
+  const kinds = Object.keys(BUNDLE_INDEXES);
+  const indexes = kinds.map((kind) => bundleIndexOf(upstream, kind));
+  const groups = indexes.flatMap((index) => index.groups);
+  const entries = indexes.flatMap((index) => index.entries);
+  const lines = [
+    '//! What ndekoui\'s `app/blocks/_generated/index.ts` and',
+    '//! `app/templates/_generated/index.ts` say of each group and each entry,',
+    '//! ported or not, for the pages that list them. The translator\'s',
+    '//! `pages.mjs` writes this file: never edit it by hand.',
+    '',
+    'use super::{BundleDetails, BundleGroup};',
+    '',
+    '/// Every group, in the order of the indexes.',
+    '#[rustfmt::skip]',
+    'pub const BUNDLE_GROUPS: &[BundleGroup] = &[',
+    ...groups.map(bundleGroupRow),
+    '];',
+    '',
+    '/// Every entry, in the order of the indexes.',
+    '#[rustfmt::skip]',
+    'pub const BUNDLE_DETAILS: &[BundleDetails] = &[',
+    ...entries.map(bundleDetailsRow),
+    '];',
+  ];
+  return `${lines.join('\n')}\n`;
+}
+
 /** Groups the bundle pages by kind, in order. */
 function byKind(pages) {
   const groups = new Map();
@@ -653,7 +742,7 @@ function byCategory(pages) {
   return groups;
 }
 
-function writeFlavour(repo, flavour, pages, bundlePages) {
+function writeFlavour(repo, flavour, pages, bundlePages, bundleDetails) {
   const source = path.join(repo, 'gallery', flavour, 'src');
   const groups = byCategory(pages);
   for (const [categoryModule, group] of groups) {
@@ -681,6 +770,8 @@ function writeFlavour(repo, flavour, pages, bundlePages) {
   const bundleTableFile = path.join(source, 'bundle_pages', 'table.rs');
   const bundleTable = bundleTableText(flavour, bundlePages);
   write(bundleTableFile, bundleTable, flavour);
+  const bundleDetailsFile = path.join(source, 'bundle_pages', 'details.rs');
+  write(bundleDetailsFile, bundleDetails, flavour);
 }
 
 function main() {
@@ -688,8 +779,9 @@ function main() {
   const repo = path.resolve(options.repo);
   const pages = pagesOf(options.upstream, repo);
   const bundlePages = bundlePagesOf(options.upstream, repo);
+  const bundleDetails = bundleDetailsText(options.upstream);
   for (const flavour of FLAVOURS) {
-    writeFlavour(repo, flavour, pages, bundlePages);
+    writeFlavour(repo, flavour, pages, bundlePages, bundleDetails);
   }
   fs.mkdirSync(path.dirname(FORMAT_CACHE), { recursive: true });
   fs.writeFileSync(FORMAT_CACHE, JSON.stringify(formatCache));

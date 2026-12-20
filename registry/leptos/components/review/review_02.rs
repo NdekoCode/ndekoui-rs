@@ -414,7 +414,7 @@ fn FaceRow(
 /// A request to run an exact command, its risk and how long the permission
 /// lasts. Once a decision is taken, the card resizes into one result line.
 #[component]
-fn PermissionRequestCard(
+pub fn PermissionRequestCard(
     #[prop(into)] entry: Signal<PermissionEntry>,
     #[prop(into)] result: Signal<Option<PermissionResult>>,
     on_decide: Callback<PermissionResult>,

@@ -2,6 +2,7 @@
 //! sharpens and rises 8px, 60ms after the one before. With reduced motion
 //! they only fade in.
 
+use leptos::attr::custom::custom_attribute;
 use leptos::context::Provider;
 use leptos::html::Div;
 use leptos::prelude::*;
@@ -144,8 +145,9 @@ pub fn Settle(
 
     let classes = move || class.get();
 
+    // A plain attribute: `class=` writes an empty one without a class.
     view! {
-        <div class=classes>
+        <div {..custom_attribute("class", classes)}>
             <Provider value=group>{children()}</Provider>
         </div>
     }
@@ -205,8 +207,9 @@ pub fn SettleItem(
 
     let classes = move || class.get();
 
+    // A plain attribute: `class=` writes an empty one without a class.
     view! {
-        <div node_ref=node class=classes style=style>
+        <div {..custom_attribute("class", classes)} node_ref=node style=style>
             {children()}
         </div>
     }

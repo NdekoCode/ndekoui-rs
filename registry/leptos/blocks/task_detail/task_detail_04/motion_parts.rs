@@ -1,0 +1,173 @@
+use leptos::prelude::*;
+use ndekoui_leptos::motion::{
+    CubicBezier, Length, PresenceMotion, PresenceRow, Target, Transition, use_row_presence,
+    use_swap,
+};
+use ndekoui_leptos::{cn, use_prefers_reduced_motion};
+
+const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
+
+pub const ENTER: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
+
+const EXIT: Transition = Transition::tween(0.15, EASE_OUT_STRONG);
+
+const HEIGHT_HIDDEN: Target = Target {
+    height: Some(Length::Px(0.0)),
+    opacity: Some(0.0),
+    ..Target::NONE
+};
+
+const HEIGHT_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: HEIGHT_HIDDEN,
+    animate: Target {
+        height: Some(Length::Auto),
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: HEIGHT_HIDDEN,
+    transition: ENTER,
+    delay: 0.0,
+    exit_transition: EXIT,
+    exit_delay: 0.0,
+};
+
+const FADE_HIDDEN: Target = Target {
+    opacity: Some(0.0),
+    ..Target::NONE
+};
+
+pub const FADE_PRESENCE: PresenceMotion = PresenceMotion {
+    initial: FADE_HIDDEN,
+    animate: Target {
+        opacity: Some(1.0),
+        ..Target::NONE
+    },
+    exit: FADE_HIDDEN,
+    transition: ENTER,
+    delay: 0.0,
+    exit_transition: EXIT,
+    exit_delay: 0.0,
+};
+
+/// Rows that arrive or leave a list: their height opens and closes so the
+/// rows after them slide.
+pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
+    if should_reduce_motion {
+        return FADE_PRESENCE;
+    }
+    HEIGHT_PRESENCE
+}
+
+const COUNT_SLIDE: f64 = 8.0;
+
+const COUNT_TRANSITION: Transition = Transition::tween(0.18, EASE_OUT_STRONG);
+
+const COUNT: &str = "relative inline-flex overflow-hidden tabular-nums";
+
+/// The new digits come in from the side of the change, and the old ones
+/// leave on the other. With reduced motion the offset is 0, a fade.
+fn count_variants_of(offset: f64) -> PresenceMotion {
+    let enter = Target {
+        opacity: Some(0.0),
+        y: Some(offset),
+        ..Target::NONE
+    };
+    let center = Target {
+        opacity: Some(1.0),
+        y: Some(0.0),
+        ..Target::NONE
+    };
+    let leave = Target {
+        opacity: Some(0.0),
+        y: Some(-offset),
+        ..Target::NONE
+    };
+    PresenceMotion {
+        initial: enter,
+        animate: center,
+        exit: leave,
+        transition: COUNT_TRANSITION,
+        delay: 0.0,
+        exit_transition: COUNT_TRANSITION,
+        exit_delay: 0.0,
+    }
+}
+
+fn direction_of(previous: usize, next: usize) -> f64 {
+    if next < previous {
+        return -1.0;
+    }
+    1.0
+}
+
+fn offset_of(direction: f64, should_reduce_motion: bool) -> f64 {
+    if should_reduce_motion {
+        return 0.0;
+    }
+    direction * COUNT_SLIDE
+}
+
+fn motion_of(direction: f64, should_reduce_motion: bool) -> PresenceMotion {
+    let offset = offset_of(direction, should_reduce_motion);
+    count_variants_of(offset)
+}
+
+/// The figure shown and the way it last moved.
+#[derive(Clone, Copy, PartialEq)]
+struct Shown {
+    value: usize,
+    direction: f64,
+}
+
+fn shown_of(previous: Option<&Shown>, value: usize) -> Shown {
+    let Some(previous) = previous else {
+        return Shown {
+            value,
+            direction: 1.0,
+        };
+    };
+    if previous.value == value {
+        return *previous;
+    }
+    let direction = direction_of(previous.value, value);
+    Shown { value, direction }
+}
+
+fn plain_number(value: usize) -> String {
+    value.to_string()
+}
+
+/// A figure the person just changed: the new digits slide in from the side
+/// of the change.
+#[component]
+pub fn RollingCount(
+    #[prop(into)] value: Signal<usize>,
+    #[prop(optional)] class: &'static str,
+) -> impl IntoView {
+    let should_reduce_motion = use_prefers_reduced_motion();
+    let shown = Memo::new(move |previous: Option<&Shown>| shown_of(previous, value.get()));
+    let motion = Signal::derive(move || {
+        let direction = shown.get().direction;
+        motion_of(direction, should_reduce_motion.get())
+    });
+    let list = use_swap(value, |figure: &usize| *figure);
+    let classes = cn(&[COUNT, class]);
+    view! {
+        <span class=classes>
+            <For each=move || list.rows() key=|row| row.key let:row>
+                <CountRow figure=row.item presence=row.presence motion=motion />
+            </For>
+        </span>
+    }
+}
+
+/// One figure, entering, at rest or leaving.
+#[component]
+fn CountRow(figure: usize, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
+    let presence = use_row_presence(presence, motion);
+    view! {
+        <span class="inline-block" style=move || presence.style() node_ref=presence.node()>
+            {plain_number(figure)}
+        </span>
+    }
+}

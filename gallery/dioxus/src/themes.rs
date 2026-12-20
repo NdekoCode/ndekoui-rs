@@ -21,7 +21,8 @@ use dioxus::prelude::*;
 use self::model::css::scoped;
 use self::model::presets::{PRESETS, Preset};
 use self::workbench::ThemesWorkbench;
-use crate::kit::page::{count_label_of, fragment_of, scroll_to_named_target};
+use crate::kit::page::count_label_of;
+use crate::site::scroll::use_scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Themes for Dioxus and Tailwind CSS - ndekoui";
 
@@ -37,15 +38,7 @@ fn scope_rules_of(preset: &Preset) -> String {
 pub fn ThemesPage() -> Element {
     let count = count_label_of(PRESETS.len(), "theme", "themes");
     let scope_rules = use_hook(|| PRESETS.iter().map(scope_rules_of).collect::<String>());
-    let route = history().current_route();
-    let named_target = fragment_of(&route);
-    let named_target = named_target.map(String::from);
-    use_effect(move || {
-        let Some(id) = named_target.clone() else {
-            return;
-        };
-        spawn(scroll_to_named_target(id));
-    });
+    use_scroll_to_named_target();
     rsx! {
         document::Title { "{PAGE_TITLE}" }
         div { class: "flex flex-col gap-14",

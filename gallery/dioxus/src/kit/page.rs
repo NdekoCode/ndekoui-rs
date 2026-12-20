@@ -2,25 +2,18 @@
 //! the title and a line about them, then each group in its section.
 //!
 //! ndekoui's page also holds a switch between the light and the dark theme,
-//! built on the segmented tabs, and its line goes on to invite people to open
-//! the code of each primitive from its tile. The tabs and the code dialog are
-//! primitives still to port: until then the site's bar switches the theme,
-//! and the line stops before the invitation.
+//! built on the segmented tabs, and its line ends by inviting people to use
+//! it. Here the site's bar switches the theme, and the line stops before
+//! that.
 
 use dioxus::prelude::*;
 
 use super::kit_group::KitGroupSection;
 use super::{KIT_GROUPS, KitGroup, KitUnit};
 use crate::registry::registry_item_of;
+use crate::site::scroll::use_scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Primitives - ndekoui";
-
-/// Brings the element whose id it receives into view, when the page has it.
-const SCROLL_TO_TARGET: &str = r#"
-const id = await dioxus.recv();
-const target = document.getElementById(id);
-target?.scrollIntoView();
-"#;
 
 /// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
 pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
@@ -53,44 +46,14 @@ fn shown_groups() -> impl Iterator<Item = &'static KitGroup> {
 }
 
 /// How many primitives the page shows: those the registry has.
-fn shown_primitive_count() -> usize {
+pub fn shown_primitive_count() -> usize {
     let counts = KIT_GROUPS.iter().map(shown_count_of);
     counts.sum()
 }
 
-/// The fragment of `route`, such as `button` in `/kit#button`, when it names
-/// something.
-pub fn fragment_of(route: &str) -> Option<&str> {
-    let (_, fragment) = route.split_once('#')?;
-    if fragment.is_empty() {
-        return None;
-    }
-    Some(fragment)
-}
-
-/// Brings the tile or the section that the address names, as in
-/// `/kit#button`, into view. The browser makes that jump itself when the
-/// page loads, before the gallery draws its tiles, so the page makes it once
-/// they exist, as the site gets it from the browser.
-pub async fn scroll_to_named_target(id: String) {
-    let scroll = document::eval(SCROLL_TO_TARGET);
-    let _ = scroll.send(id);
-    let _ = scroll.await;
-}
-
 #[component]
 pub fn KitPage() -> Element {
-    // Dioxus's history holds the address wherever the gallery runs, and its
-    // effects run once the tiles are on the page.
-    let route = history().current_route();
-    let named_target = fragment_of(&route);
-    let named_target = named_target.map(String::from);
-    use_effect(move || {
-        let Some(id) = named_target.clone() else {
-            return;
-        };
-        spawn(scroll_to_named_target(id));
-    });
+    use_scroll_to_named_target();
     let shown_count = shown_primitive_count();
     let count = count_label_of(shown_count, "primitive", "primitives");
     rsx! {
@@ -103,7 +66,7 @@ pub fn KitPage() -> Element {
                         "Primitives"
                     }
                     p { class: "text-muted-foreground max-w-xl text-[13px] text-balance",
-                        "Base UI behaviour, drawn on one design language."
+                        "Base UI behaviour, drawn on one design language. Open the code of any of them to copy it or the command that installs it."
                     }
                 }
             }

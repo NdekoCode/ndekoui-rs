@@ -49,7 +49,7 @@ mod forms_demos;
 mod hover_card_demo;
 mod json_view_demo;
 mod kit_group;
-mod kit_item;
+pub mod kit_item;
 mod label_demo;
 mod layout_demos;
 mod layout_live;
@@ -136,7 +136,7 @@ pub struct KitGroup {
 /// it, since the registry has no item of that name. Each field keeps a line
 /// of its own, so units ported on separate branches merge cleanly.
 #[rustfmt::skip]
-const KIT_GROUPS: &[KitGroup] = &[
+pub const KIT_GROUPS: &[KitGroup] = &[
     KitGroup {
         id: "actions",
         title: "Actions",

@@ -3139,3 +3139,288 @@ crates = ["ndekoui-dioxus"]
 
 [error-pages-01]
 crates = ["ndekoui-dioxus"]
+
+[calendars-01]
+crates = ["ndekoui-dioxus"]
+
+[chat-01]
+crates = ["ndekoui-dioxus"]
+
+[chat-02]
+crates = ["ndekoui-dioxus"]
+
+[error-pages-02]
+crates = ["ndekoui-dioxus"]
+
+[error-pages-03]
+crates = ["ndekoui-dioxus"]
+
+[faqs-03]
+crates = ["ndekoui-dioxus"]
+
+[features-05]
+crates = ["ndekoui-dioxus"]
+
+[filters-01]
+crates = ["ndekoui-dioxus"]
+
+[footers-01]
+crates = ["ndekoui-dioxus"]
+
+[headers-02]
+crates = ["ndekoui-dioxus"]
+
+[help-center-01]
+crates = ["ndekoui-dioxus"]
+
+[help-center-02]
+crates = ["ndekoui-dioxus"]
+
+[heroes-02]
+crates = ["ndekoui-dioxus"]
+
+[heroes-03]
+crates = ["ndekoui-dioxus"]
+
+[heroes-05]
+crates = ["ndekoui-dioxus"]
+
+[heroes-06]
+crates = ["ndekoui-dioxus"]
+
+[heroes-10]
+crates = ["ndekoui-dioxus"]
+
+[integrations-01]
+crates = ["ndekoui-dioxus"]
+
+[integrations-02]
+crates = ["ndekoui-dioxus"]
+
+[integrations-04]
+crates = ["ndekoui-dioxus"]
+
+[legal-01]
+crates = ["ndekoui-dioxus"]
+
+[legal-02]
+crates = ["ndekoui-dioxus"]
+
+[maps-01]
+crates = ["ndekoui-dioxus"]
+
+[maps-02]
+crates = ["ndekoui-dioxus"]
+
+[notifications-01]
+crates = ["ndekoui-dioxus"]
+
+[notifications-02]
+crates = ["ndekoui-dioxus"]
+
+[notifications-03]
+crates = ["ndekoui-dioxus"]
+
+[onboarding-01]
+crates = ["ndekoui-dioxus"]
+
+[onboarding-02]
+crates = ["ndekoui-dioxus"]
+
+[onboarding-03]
+crates = ["ndekoui-dioxus"]
+
+[page-headers-01]
+crates = ["ndekoui-dioxus"]
+
+[pricing-02]
+crates = ["ndekoui-dioxus"]
+
+[pricing-03]
+crates = ["ndekoui-dioxus"]
+
+[pricing-04]
+crates = ["ndekoui-dioxus"]
+
+[pricing-05]
+crates = ["ndekoui-dioxus"]
+
+[pricing-06]
+crates = ["ndekoui-dioxus"]
+
+[search-01]
+crates = ["ndekoui-dioxus"]
+
+[settings-01]
+crates = ["ndekoui-dioxus"]
+
+[settings-02]
+crates = ["ndekoui-dioxus"]
+
+[settings-03]
+crates = ["ndekoui-dioxus"]
+
+[settings-04]
+crates = ["ndekoui-dioxus"]
+
+[settings-05]
+crates = ["ndekoui-dioxus"]
+
+[settings-07]
+crates = ["ndekoui-dioxus"]
+
+[stats-01]
+crates = ["ndekoui-dioxus"]
+
+[task-detail-01]
+crates = ["ndekoui-dioxus"]
+
+[task-detail-03]
+crates = ["ndekoui-dioxus"]
+
+[task-detail-04]
+crates = ["ndekoui-dioxus"]
+
+[task-lists-01]
+crates = ["ndekoui-dioxus"]
+
+[task-lists-02]
+crates = ["ndekoui-dioxus"]
+
+[team-sections-01]
+crates = ["ndekoui-dioxus"]
+
+[team-02]
+crates = ["ndekoui-dioxus"]
+
+[workflows-01]
+crates = ["ndekoui-dioxus"]
+
+[workflows-02]
+crates = ["ndekoui-dioxus"]
+
+[marketing-04]
+crates = ["ndekoui-dioxus"]
+
+[marketing-06]
+crates = ["ndekoui-dioxus"]
+
+[application-03]
+crates = ["ndekoui-dioxus"]
+
+[calendar-date-picker-13]
+crates = ["ndekoui-dioxus"]
+
+[calendar-date-picker-30]
+crates = ["ndekoui-dioxus"]
+
+[illustration-12]
+crates = ["ndekoui-dioxus"]
+
+[input-28]
+crates = ["ndekoui-dioxus"]
+
+[input-29]
+crates = ["ndekoui-dioxus"]
+
+[prompt-10]
+crates = ["ndekoui-dioxus"]
+
+[table-16]
+crates = ["ndekoui-dioxus"]
+
+[teams-09]
+crates = ["ndekoui-dioxus"]
+
+[tree-07]
+crates = ["ndekoui-dioxus"]
+
+[agent-ops-05]
+crates = ["ndekoui-dioxus"]
+
+[agent-ops-09]
+crates = ["ndekoui-dioxus"]
+
+[agent-review-05]
+crates = ["ndekoui-dioxus"]
+
+[ai-data-02]
+crates = ["ndekoui-dioxus"]
+
+[app-shells-02]
+crates = ["ndekoui-dioxus"]
+
+[auth-01]
+crates = ["ndekoui-dioxus"]
+
+[auth-03]
+crates = ["ndekoui-dioxus"]
+
+[boards-01]
+crates = ["ndekoui-dioxus"]
+
+[boards-02]
+crates = ["ndekoui-dioxus"]
+
+[boards-03]
+crates = ["ndekoui-dioxus"]
+
+[chat-03]
+crates = ["ndekoui-dioxus"]
+
+[docs-01]
+crates = ["ndekoui-dioxus"]
+
+[heroes-07]
+crates = ["ndekoui-dioxus"]
+
+[heroes-12]
+crates = ["ndekoui-dioxus"]
+
+[settings-06]
+crates = ["ndekoui-dioxus"]
+
+[task-detail-02]
+crates = ["ndekoui-dioxus"]
+
+[application-07]
+crates = ["ndekoui-dioxus"]
+
+[application-06]
+crates = ["ndekoui-dioxus"]
+
+[application-10]
+crates = ["ndekoui-dioxus"]
+
+[application-12]
+crates = ["ndekoui-dioxus"]
+
+[application-13]
+crates = ["ndekoui-dioxus"]
+
+[application-04]
+crates = ["ndekoui-dioxus"]
+
+[application-05]
+crates = ["ndekoui-dioxus"]
+
+[application-08]
+crates = ["ndekoui-dioxus"]
+
+[application-02]
+crates = ["ndekoui-dioxus"]
+
+[application-09]
+crates = ["ndekoui-dioxus"]
+
+[application-15]
+crates = ["ndekoui-dioxus"]
+
+[application-11]
+crates = ["ndekoui-dioxus"]
+
+[application-01]
+crates = ["ndekoui-dioxus"]
+
+[application-14]
+crates = ["ndekoui-dioxus"]

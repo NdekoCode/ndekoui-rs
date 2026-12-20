@@ -223,6 +223,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_09::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_10::CalendarDatePicker10;
 use crate::components::calendar_date_picker::calendar_date_picker_11::CalendarDatePicker11;
 use crate::components::calendar_date_picker::calendar_date_picker_12::CalendarDatePicker12;
+use crate::components::calendar_date_picker::calendar_date_picker_13::CalendarDatePicker13;
 use crate::components::calendar_date_picker::calendar_date_picker_14::CalendarDatePicker14;
 use crate::components::calendar_date_picker::calendar_date_picker_15::CalendarDatePicker15;
 use crate::components::calendar_date_picker::calendar_date_picker_16::CalendarDatePicker16;
@@ -239,6 +240,7 @@ use crate::components::calendar_date_picker::calendar_date_picker_26::CalendarDa
 use crate::components::calendar_date_picker::calendar_date_picker_27::CalendarDatePicker27;
 use crate::components::calendar_date_picker::calendar_date_picker_28::CalendarDatePicker28;
 use crate::components::calendar_date_picker::calendar_date_picker_29::CalendarDatePicker29;
+use crate::components::calendar_date_picker::calendar_date_picker_30::CalendarDatePicker30;
 use crate::components::card::card_01::Card01;
 use crate::components::card::card_02::Card02;
 use crate::components::card::card_03::Card03;
@@ -371,6 +373,7 @@ use crate::components::illustration::illustration_08::Illustration08;
 use crate::components::illustration::illustration_09::Illustration09;
 use crate::components::illustration::illustration_10::Illustration10;
 use crate::components::illustration::illustration_11::Illustration11;
+use crate::components::illustration::illustration_12::Illustration12;
 use crate::components::image_cropper::image_cropper_01::ImageCropper01;
 use crate::components::image_cropper::image_cropper_02::ImageCropper02;
 use crate::components::image_cropper::image_cropper_03::ImageCropper03;
@@ -409,6 +412,8 @@ use crate::components::input::input_24::Input24;
 use crate::components::input::input_25::Input25;
 use crate::components::input::input_26::Input26;
 use crate::components::input::input_27::Input27;
+use crate::components::input::input_28::Input28;
+use crate::components::input::input_29::Input29;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
@@ -548,6 +553,7 @@ use crate::components::prompt::prompt_06::Prompt06;
 use crate::components::prompt::prompt_07::Prompt07;
 use crate::components::prompt::prompt_08::Prompt08;
 use crate::components::prompt::prompt_09::Prompt09;
+use crate::components::prompt::prompt_10::Prompt10;
 use crate::components::prompt::prompt_11::Prompt11;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
@@ -739,6 +745,7 @@ use crate::components::table::table_12::Table12;
 use crate::components::table::table_13::Table13;
 use crate::components::table::table_14::Table14;
 use crate::components::table::table_15::Table15;
+use crate::components::table::table_16::Table16;
 use crate::components::table::table_17::Table17;
 use crate::components::table::table_18::Table18;
 use crate::components::table::table_19::Table19;
@@ -771,6 +778,7 @@ use crate::components::teams::teams_05::Teams05;
 use crate::components::teams::teams_06::Teams06;
 use crate::components::teams::teams_07::Teams07;
 use crate::components::teams::teams_08::Teams08;
+use crate::components::teams::teams_09::Teams09;
 use crate::components::text_effect::text_effect_01::TextEffect01;
 use crate::components::text_effect::text_effect_02::TextEffect02;
 use crate::components::text_effect::text_effect_03::TextEffect03;
@@ -827,6 +835,7 @@ use crate::components::tree::tree_03::Tree03;
 use crate::components::tree::tree_04::Tree04;
 use crate::components::tree::tree_05::Tree05;
 use crate::components::tree::tree_06::Tree06;
+use crate::components::tree::tree_07::Tree07;
 use crate::components::tree::tree_08::Tree08;
 use crate::components::tree::tree_09::Tree09;
 use crate::components::tree::tree_10::Tree10;
@@ -2577,6 +2586,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "calendar-date-picker",
         category_name: "Date picker",
+        name: "calendar-date-picker-13",
+        title: "Week numbers",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_13,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
         name: "calendar-date-picker-14",
         title: "Back to the current month",
         width: PreviewWidth::Wide,
@@ -2701,6 +2718,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Typed date",
         width: PreviewWidth::Wide,
         demo: calendar_date_picker_29,
+    },
+    ComponentPage {
+        category: "calendar-date-picker",
+        category_name: "Date picker",
+        name: "calendar-date-picker-30",
+        title: "Period picker",
+        width: PreviewWidth::Wide,
+        demo: calendar_date_picker_30,
     },
     ComponentPage {
         category: "card",
@@ -3759,6 +3784,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         demo: illustration_11,
     },
     ComponentPage {
+        category: "illustration",
+        category_name: "Illustration",
+        name: "illustration-12",
+        title: "Hello in every script",
+        width: PreviewWidth::Wide,
+        demo: illustration_12,
+    },
+    ComponentPage {
         category: "image-cropper",
         category_name: "Image cropper",
         name: "image-cropper-01",
@@ -4061,6 +4094,22 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Search with loader",
         width: PreviewWidth::Compact,
         demo: input_27,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-28",
+        title: "Number input with steppers",
+        width: PreviewWidth::Compact,
+        demo: input_28,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-29",
+        title: "Number input with chevrons",
+        width: PreviewWidth::Compact,
+        demo: input_29,
     },
     ComponentPage {
         category: "input",
@@ -5173,6 +5222,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Queued prompts",
         width: PreviewWidth::Wide,
         demo: prompt_09,
+    },
+    ComponentPage {
+        category: "prompt",
+        category_name: "Prompt",
+        name: "prompt-10",
+        title: "Conversation list",
+        width: PreviewWidth::Wide,
+        demo: prompt_10,
     },
     ComponentPage {
         category: "prompt",
@@ -6705,6 +6762,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {
         category: "table",
         category_name: "Table",
+        name: "table-16",
+        title: "Reorderable columns",
+        width: PreviewWidth::Full,
+        demo: table_16,
+    },
+    ComponentPage {
+        category: "table",
+        category_name: "Table",
         name: "table-17",
         title: "Expandable rows",
         width: PreviewWidth::Full,
@@ -6957,6 +7022,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Workload per member",
         width: PreviewWidth::Wide,
         demo: teams_08,
+    },
+    ComponentPage {
+        category: "teams",
+        category_name: "Teams",
+        name: "teams-09",
+        title: "Team picker with search",
+        width: PreviewWidth::Wide,
+        demo: teams_09,
     },
     ComponentPage {
         category: "text-effect",
@@ -7405,6 +7478,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Renamable tree",
         width: PreviewWidth::Compact,
         demo: tree_06,
+    },
+    ComponentPage {
+        category: "tree",
+        category_name: "Tree",
+        name: "tree-07",
+        title: "Searchable tree",
+        width: PreviewWidth::Compact,
+        demo: tree_07,
     },
     ComponentPage {
         category: "tree",
@@ -8808,6 +8889,12 @@ fn calendar_date_picker_12() -> Element {
     }
 }
 
+fn calendar_date_picker_13() -> Element {
+    rsx! {
+        CalendarDatePicker13 {}
+    }
+}
+
 fn calendar_date_picker_14() -> Element {
     rsx! {
         CalendarDatePicker14 {}
@@ -8901,6 +8988,12 @@ fn calendar_date_picker_28() -> Element {
 fn calendar_date_picker_29() -> Element {
     rsx! {
         CalendarDatePicker29 {}
+    }
+}
+
+fn calendar_date_picker_30() -> Element {
+    rsx! {
+        CalendarDatePicker30 {}
     }
 }
 
@@ -9696,6 +9789,12 @@ fn illustration_11() -> Element {
     }
 }
 
+fn illustration_12() -> Element {
+    rsx! {
+        Illustration12 {}
+    }
+}
+
 fn image_cropper_01() -> Element {
     rsx! {
         ImageCropper01 {}
@@ -9921,6 +10020,18 @@ fn input_26() -> Element {
 fn input_27() -> Element {
     rsx! {
         Input27 {}
+    }
+}
+
+fn input_28() -> Element {
+    rsx! {
+        Input28 {}
+    }
+}
+
+fn input_29() -> Element {
+    rsx! {
+        Input29 {}
     }
 }
 
@@ -10755,6 +10866,12 @@ fn prompt_08() -> Element {
 fn prompt_09() -> Element {
     rsx! {
         Prompt09 {}
+    }
+}
+
+fn prompt_10() -> Element {
+    rsx! {
+        Prompt10 {}
     }
 }
 
@@ -11904,6 +12021,12 @@ fn table_15() -> Element {
     }
 }
 
+fn table_16() -> Element {
+    rsx! {
+        Table16 {}
+    }
+}
+
 fn table_17() -> Element {
     rsx! {
         Table17 {}
@@ -12093,6 +12216,12 @@ fn teams_07() -> Element {
 fn teams_08() -> Element {
     rsx! {
         Teams08 {}
+    }
+}
+
+fn teams_09() -> Element {
+    rsx! {
+        Teams09 {}
     }
 }
 
@@ -12429,6 +12558,12 @@ fn tree_05() -> Element {
 fn tree_06() -> Element {
     rsx! {
         Tree06 {}
+    }
+}
+
+fn tree_07() -> Element {
+    rsx! {
+        Tree07 {}
     }
 }
 

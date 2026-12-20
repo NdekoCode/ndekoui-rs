@@ -21,7 +21,8 @@ use leptos::prelude::*;
 use self::model::css::scoped;
 use self::model::presets::{PRESETS, Preset};
 use self::workbench::ThemesWorkbench;
-use crate::kit::page::{count_label_of, scroll_to_named_target};
+use crate::kit::page::count_label_of;
+use crate::site::scroll::scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Themes for Leptos and Tailwind CSS - ndekoui";
 

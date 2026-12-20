@@ -26,7 +26,7 @@ use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::segments::{Segment, Segments};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum VoiceState {
+pub enum VoiceState {
     Idle,
     Listening,
     Thinking,
@@ -672,7 +672,7 @@ async fn settled(value: JsValue) -> Result<JsValue, JsValue> {
 /// The microphone level through an analyser. It starts only on an explicit
 /// press, and every track stops on Stop, on a refusal and on unmount.
 #[derive(Clone, Copy)]
-struct Microphone {
+pub struct Microphone {
     status: RwSignal<MicStatus>,
     session: StoredValue<Option<MicSession>, LocalStorage>,
     attempt: StoredValue<u64>,
@@ -759,7 +759,7 @@ impl Microphone {
     }
 }
 
-fn use_microphone_level() -> Microphone {
+pub fn use_microphone_level() -> Microphone {
     let microphone = Microphone {
         status: RwSignal::new(MicStatus::Off),
         session: StoredValue::new_local(None),
@@ -886,7 +886,7 @@ fn draw_still(canvas: &HtmlCanvasElement, state: VoiceState) {
 /// voice, and a fine ring of ticks that turns the other way. It moves only
 /// on screen and without reduced motion, else it shows a still frame.
 #[component]
-fn VoiceOrb(#[prop(into)] state: Signal<VoiceState>, microphone: Microphone) -> impl IntoView {
+pub fn VoiceOrb(#[prop(into)] state: Signal<VoiceState>, microphone: Microphone) -> impl IntoView {
     let canvas_ref = NodeRef::<Canvas>::new();
     let is_in_view = use_in_view(canvas_ref, IN_VIEW_SHARE);
     let should_reduce_motion = use_prefers_reduced_motion();

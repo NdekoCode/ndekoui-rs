@@ -24,6 +24,8 @@ pub mod illustration_09;
 pub mod illustration_10;
 #[path = "../../../../../registry/leptos/components/illustration/illustration_11.rs"]
 pub mod illustration_11;
+#[path = "../../../../../registry/leptos/components/illustration/illustration_12.rs"]
+pub mod illustration_12;
 
 /// The parts the components of the category share. Some serve
 /// components not ported yet, which would read the rest.

@@ -8,7 +8,7 @@ mod table;
 
 use dioxus::prelude::*;
 
-use self::table::COMPONENT_PAGES;
+pub use self::table::COMPONENT_PAGES;
 use crate::item_presentation::ItemPresentation;
 use crate::kit::PreviewWidth;
 
@@ -34,6 +34,12 @@ pub struct ComponentPage {
     pub demo: fn() -> Element,
 }
 
+impl PartialEq for ComponentPage {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name
+    }
+}
+
 fn is_page(page: &ComponentPage, category: &str, name: &str) -> bool {
     let is_same_category = page.category == category;
     let is_same_name = page.name == name;
@@ -46,6 +52,11 @@ pub fn component_page_at(path: &str) -> Option<&'static ComponentPage> {
     let (category, name) = rest.split_once(PATH_SEPARATOR)?;
     let mut pages = COMPONENT_PAGES.iter();
     pages.find(|page| is_page(page, category, name))
+}
+
+/// The address of a component's own page, as `fullPagePathOf` gives it.
+pub fn full_page_path_of(category: &str, name: &str) -> String {
+    format!("{COMPONENT_VIEW_PREFIX}{category}{PATH_SEPARATOR}{name}")
 }
 
 /// Where the link back from a component's page points: the component in

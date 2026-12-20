@@ -103,7 +103,7 @@ impl PermissionRequestHandle {
 }
 
 /// A handle for a permission card, kept for the life of the component.
-fn use_permission_request_handle() -> PermissionRequestHandle {
+pub fn use_permission_request_handle() -> PermissionRequestHandle {
     let actions = use_hook(|| CopyValue::new(None));
     PermissionRequestHandle { actions }
 }
@@ -408,7 +408,7 @@ fn FaceRow(content: Element, presence: PresenceRow) -> Element {
 /// A request to run an exact command, its risk and how long the permission
 /// lasts. Once a decision is taken, the card resizes into one result line.
 #[component]
-fn PermissionRequestCard(
+pub fn PermissionRequestCard(
     entry: PermissionEntry,
     result: Option<PermissionResult>,
     on_decide: EventHandler<PermissionResult>,

@@ -330,7 +330,7 @@ pub fn Agent10() -> Element {
 /// A crew at a glance: each agent with its picture, its task and its state,
 /// and a summary of how many run, wait and failed.
 #[component]
-fn AgentRoster(
+pub fn AgentRoster(
     #[props(into)] title: String,
     agents: Vec<RunAgent>,
     #[props(into)] class: Option<String>,

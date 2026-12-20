@@ -1,16 +1,31 @@
 //! The parts of ndekoui's site that frame the gallery's pages.
 
+pub mod bundle_tiles;
+#[path = "../../shared/catalogue.rs"]
+pub mod catalogue;
+pub mod code_dialog;
 pub mod code_preview;
 pub mod copy_button;
 pub mod copy_field;
-mod full_page_button;
+pub mod full_page_button;
 pub mod install_command;
+pub mod lazy_preview;
 pub mod logo;
+#[path = "../../shared/navigation.rs"]
+mod navigation;
+pub mod near_screen;
 pub mod not_found;
-mod offscreen_pause;
+pub mod offscreen_pause;
 pub mod page_events;
 pub mod preview_stage;
-mod site_header;
+pub mod replay_button;
+#[path = "../../shared/rust_tones.rs"]
+mod rust_tones;
+mod scaled_frame;
+pub mod scroll;
+pub mod site_footer;
+pub mod site_header;
+mod site_search;
 pub mod site_shell;
 pub mod theme;
 pub mod theme_switch;
