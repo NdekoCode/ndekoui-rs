@@ -381,6 +381,16 @@ mod text_roll_basic;
 mod text_roll_custom_variants;
 #[path = "text_roll/text_roll_custom_transition_delay.rs"]
 mod text_roll_custom_transition_delay;
+#[path = "text_scramble/text_scramble_basic.rs"]
+mod text_scramble_basic;
+#[path = "text_scramble/text_scramble_custom_trigger.rs"]
+mod text_scramble_custom_trigger;
+#[path = "text_scramble/text_scramble_hover.rs"]
+mod text_scramble_hover;
+#[path = "text_scramble/text_scramble_in_view.rs"]
+mod text_scramble_in_view;
+#[path = "text_scramble/text_scramble_custom_char_duration.rs"]
+mod text_scramble_custom_char_duration;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -582,6 +592,11 @@ use self::text_morph_input::TextMorphInput;
 use self::text_roll_basic::TextRollBasic;
 use self::text_roll_custom_transition_delay::TextRollCustomTransitionDelay;
 use self::text_roll_custom_variants::TextRollCustomVariants;
+use self::text_scramble_basic::TextScrambleBasic;
+use self::text_scramble_custom_char_duration::TextScrambleCustomCharacterDuration;
+use self::text_scramble_custom_trigger::TextScrambleCustomTrigger;
+use self::text_scramble_hover::TextScrambleHover;
+use self::text_scramble_in_view::TextScrambleInView;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2111,6 +2126,46 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: text_roll_custom_transition_delay_demo,
     },
     DocsExample {
+        slug: "text-scramble",
+        example: "text-scramble-basic",
+        title: "Text Scramble Basic",
+        page_title: "Text Scramble",
+        anchor: "text-scramble-basic",
+        demo: text_scramble_basic_demo,
+    },
+    DocsExample {
+        slug: "text-scramble",
+        example: "text-scramble-custom-trigger",
+        title: "Text Scramble with custom trigger",
+        page_title: "Text Scramble",
+        anchor: "text-scramble-with-custom-trigger",
+        demo: text_scramble_custom_trigger_demo,
+    },
+    DocsExample {
+        slug: "text-scramble",
+        example: "text-scramble-hover",
+        title: "Text Scramble on hover",
+        page_title: "Text Scramble",
+        anchor: "text-scramble-on-hover",
+        demo: text_scramble_hover_demo,
+    },
+    DocsExample {
+        slug: "text-scramble",
+        example: "text-scramble-in-view",
+        title: "Text Scramble in view",
+        page_title: "Text Scramble",
+        anchor: "text-scramble-in-view",
+        demo: text_scramble_in_view_demo,
+    },
+    DocsExample {
+        slug: "text-scramble",
+        example: "text-scramble-custom-char-duration",
+        title: "Text Scramble with custom character and duration",
+        page_title: "Text Scramble",
+        anchor: "text-scramble-with-custom-character-and-duration",
+        demo: text_scramble_custom_char_duration_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -3281,6 +3336,36 @@ fn text_roll_custom_variants_demo() -> Element {
 fn text_roll_custom_transition_delay_demo() -> Element {
     rsx! {
         TextRollCustomTransitionDelay {}
+    }
+}
+
+fn text_scramble_basic_demo() -> Element {
+    rsx! {
+        TextScrambleBasic {}
+    }
+}
+
+fn text_scramble_custom_trigger_demo() -> Element {
+    rsx! {
+        TextScrambleCustomTrigger {}
+    }
+}
+
+fn text_scramble_hover_demo() -> Element {
+    rsx! {
+        TextScrambleHover {}
+    }
+}
+
+fn text_scramble_in_view_demo() -> Element {
+    rsx! {
+        TextScrambleInView {}
+    }
+}
+
+fn text_scramble_custom_char_duration_demo() -> Element {
+    rsx! {
+        TextScrambleCustomCharacterDuration {}
     }
 }
 
