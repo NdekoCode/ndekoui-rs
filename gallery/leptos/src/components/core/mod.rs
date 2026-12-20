@@ -131,6 +131,8 @@ pub mod text_effect;
 pub mod text_loop;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
+#[path = "../../../../../registry/leptos/core/text_roll.rs"]
+pub mod text_roll;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
 pub mod word_roll;
 #[path = "../../../../../registry/leptos/core/word_rotate.rs"]

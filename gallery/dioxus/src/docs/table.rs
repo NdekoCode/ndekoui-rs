@@ -375,6 +375,12 @@ mod text_loop_on_index;
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
 mod text_morph_input;
+#[path = "text_roll/text_roll_basic.rs"]
+mod text_roll_basic;
+#[path = "text_roll/text_roll_custom_variants.rs"]
+mod text_roll_custom_variants;
+#[path = "text_roll/text_roll_custom_transition_delay.rs"]
+mod text_roll_custom_transition_delay;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -573,6 +579,9 @@ use self::text_loop_custom_variants_transition::TextLoopCustomVariantsTransition
 use self::text_loop_on_index::TextLoopOnIndexChange;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
+use self::text_roll_basic::TextRollBasic;
+use self::text_roll_custom_transition_delay::TextRollCustomTransitionDelay;
+use self::text_roll_custom_variants::TextRollCustomVariants;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2078,6 +2087,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: text_morph_input_demo,
     },
     DocsExample {
+        slug: "text-roll",
+        example: "text-roll-basic",
+        title: "Text Roll basic",
+        page_title: "Text Roll",
+        anchor: "text-roll-basic",
+        demo: text_roll_basic_demo,
+    },
+    DocsExample {
+        slug: "text-roll",
+        example: "text-roll-custom-variants",
+        title: "Text Roll custom variants",
+        page_title: "Text Roll",
+        anchor: "text-roll-custom-variants",
+        demo: text_roll_custom_variants_demo,
+    },
+    DocsExample {
+        slug: "text-roll",
+        example: "text-roll-custom-transition-delay",
+        title: "Text Roll custom transition delay",
+        page_title: "Text Roll",
+        anchor: "text-roll-custom-transition-delay",
+        demo: text_roll_custom_transition_delay_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -3230,6 +3263,24 @@ fn text_morph_button_demo() -> Element {
 fn text_morph_input_demo() -> Element {
     rsx! {
         TextMorphInput {}
+    }
+}
+
+fn text_roll_basic_demo() -> Element {
+    rsx! {
+        TextRollBasic {}
+    }
+}
+
+fn text_roll_custom_variants_demo() -> Element {
+    rsx! {
+        TextRollCustomVariants {}
+    }
+}
+
+fn text_roll_custom_transition_delay_demo() -> Element {
+    rsx! {
+        TextRollCustomTransitionDelay {}
     }
 }
 
