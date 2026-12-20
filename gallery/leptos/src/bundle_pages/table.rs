@@ -176,6 +176,7 @@ use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
 use crate::components::templates::marketing_06::Marketing06;
+use crate::components::templates::marketing_07::Marketing07;
 
 /// Every ported block's and template's page, in the order of their
 /// indexes. Each field keeps a line of its own.
@@ -1345,6 +1346,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "templates",
+        group: "landing-pages",
+        name: "marketing-07",
+        title: "Shared card launch page",
+        demo: marketing_07,
+    },
+    BundlePage {
+        kind: "templates",
         group: "pricing",
         name: "marketing-03",
         title: "Per-seat pricing page",
@@ -2035,6 +2043,10 @@ fn marketing_06() -> AnyView {
 
 fn application_11() -> AnyView {
     view! { <Application11 /> }.into_any()
+}
+
+fn marketing_07() -> AnyView {
+    view! { <Marketing07 /> }.into_any()
 }
 
 fn marketing_03() -> AnyView {

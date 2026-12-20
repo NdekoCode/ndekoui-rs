@@ -42,3 +42,5 @@ pub mod marketing_04;
 pub mod marketing_05;
 #[path = "../../../../../registry/dioxus/templates/docs/marketing_06/mod.rs"]
 pub mod marketing_06;
+#[path = "../../../../../registry/dioxus/templates/landing_pages/marketing_07/mod.rs"]
+pub mod marketing_07;

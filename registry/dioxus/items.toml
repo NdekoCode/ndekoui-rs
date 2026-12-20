@@ -3433,3 +3433,6 @@ crates = ["ndekoui-dioxus"]
 
 [application-16]
 crates = ["ndekoui-dioxus"]
+
+[marketing-07]
+crates = ["ndekoui-dioxus"]
