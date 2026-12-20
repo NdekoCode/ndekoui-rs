@@ -93,6 +93,8 @@ const PARTS_MODULE: &str = "parts";
 /// part reaches another.
 const ITEM_PART_PATH: &str = "parts::";
 const SIBLING_PART_PATH: &str = "super::";
+/// How any file reaches a component's category by its whole path.
+const COMPONENTS_PATH: &str = "crate::components::";
 const GAP: &str = "gap";
 const STATES: [&str; 3] = ["todo", "done", GAP];
 
@@ -471,6 +473,7 @@ fn reached_parts(
     let mut known = BTreeSet::new();
     let mut pending = Vec::new();
     for file in files {
+        queue_shared_parts(&mut pending, &file.content);
         let Some((category, module)) = component_modules(flavour, place, &file.path) else {
             continue;
         };
@@ -503,6 +506,7 @@ fn reached_parts(
         let file = placed_file(workspace, owner, place, &modules, path)?;
         let reached = reached_modules(&file.content, SIBLING_PART_PATH);
         queue_parts(&mut pending, &category, reached);
+        queue_shared_parts(&mut pending, &file.content);
         parts.insert(part_module, file);
     }
     let parts = parts.into_values().collect();
@@ -531,6 +535,27 @@ fn component_modules<'a>(
 fn part_name(module: &str) -> Option<&str> {
     let rest = module.strip_prefix(PARTS_MODULE)?;
     rest.strip_prefix('/')
+}
+
+/// Queues the parts that `text` reaches by their whole path, in any
+/// category: a template may draw with a part of the backgrounds, through
+/// `crate::components::background::parts::loops`.
+fn queue_shared_parts(pending: &mut Vec<(String, String)>, text: &str) {
+    for (start, _) in text.match_indices(COMPONENTS_PATH) {
+        let after = &text[start + COMPONENTS_PATH.len()..];
+        let Some((category, rest)) = after.split_once("::") else {
+            continue;
+        };
+        let is_category = category.chars().all(is_identifier_character);
+        let reaches_parts = rest.starts_with(ITEM_PART_PATH);
+        let is_shared_part = is_category && reaches_parts;
+        if !is_shared_part {
+            continue;
+        }
+        let end = rest.find(';').unwrap_or(rest.len());
+        let reached = reached_modules(&rest[..end], ITEM_PART_PATH);
+        queue_parts(pending, category, reached);
+    }
 }
 
 fn queue_parts(pending: &mut Vec<(String, String)>, category: &str, parts: Vec<String>) {
