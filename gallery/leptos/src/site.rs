@@ -8,6 +8,7 @@ pub mod not_found;
 mod offscreen_pause;
 pub mod preview_stage;
 mod reflect;
+pub mod scroll;
 mod site_header;
 pub mod site_shell;
 pub mod theme;
