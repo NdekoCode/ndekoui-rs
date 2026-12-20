@@ -159,6 +159,7 @@ use crate::components::templates::application_06::Application06;
 use crate::components::templates::application_07::Application07;
 use crate::components::templates::application_10::Application10;
 use crate::components::templates::application_12::Application12;
+use crate::components::templates::application_13::Application13;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
@@ -1234,6 +1235,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "templates",
+        group: "agent-workspaces",
+        name: "application-13",
+        title: "Agent start screen",
+        demo: application_13,
+    },
+    BundlePage {
+        kind: "templates",
         group: "changelog",
         name: "marketing-04",
         title: "Changelog page",
@@ -1875,6 +1883,10 @@ fn application_10() -> AnyView {
 
 fn application_12() -> AnyView {
     view! { <Application12 /> }.into_any()
+}
+
+fn application_13() -> AnyView {
+    view! { <Application13 /> }.into_any()
 }
 
 fn marketing_04() -> AnyView {
