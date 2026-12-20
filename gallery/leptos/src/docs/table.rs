@@ -193,6 +193,10 @@ mod iphone_finishes;
 mod lens_image;
 #[path = "lens/lens_fine_print.rs"]
 mod lens_fine_print;
+#[path = "linear_modal/linear_modal_features.rs"]
+mod linear_modal_features;
+#[path = "linear_modal/linear_modal_release_notes.rs"]
+mod linear_modal_release_notes;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -309,6 +313,8 @@ use self::iphone_screens::IphoneScreens;
 use self::iphone_tasks::IphoneTasks;
 use self::lens_fine_print::LensFinePrint;
 use self::lens_image::LensImage;
+use self::linear_modal_features::LinearModalFeatures;
+use self::linear_modal_release_notes::LinearModalReleaseNotes;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1092,6 +1098,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: lens_fine_print_demo,
     },
     DocsExample {
+        slug: "linear-modal",
+        example: "linear-modal-features",
+        title: "Feature grid",
+        page_title: "Linear Modal",
+        anchor: "feature-grid",
+        demo: linear_modal_features_demo,
+    },
+    DocsExample {
+        slug: "linear-modal",
+        example: "linear-modal-release-notes",
+        title: "Release notes",
+        page_title: "Linear Modal",
+        anchor: "release-notes",
+        demo: linear_modal_release_notes_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1547,6 +1569,14 @@ fn lens_image_demo() -> AnyView {
 
 fn lens_fine_print_demo() -> AnyView {
     view! { <LensFinePrint /> }.into_any()
+}
+
+fn linear_modal_features_demo() -> AnyView {
+    view! { <LinearModalFeatures /> }.into_any()
+}
+
+fn linear_modal_release_notes_demo() -> AnyView {
+    view! { <LinearModalReleaseNotes /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {

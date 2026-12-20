@@ -129,6 +129,9 @@ crates = ["ndekoui-dioxus"]
 [motion-lens]
 crates = ["ndekoui-dioxus"]
 
+[motion-linear-modal]
+crates = ["ndekoui-dioxus"]
+
 [motion-number]
 crates = ["ndekoui-dioxus"]
 
