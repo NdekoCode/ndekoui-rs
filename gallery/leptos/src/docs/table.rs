@@ -121,6 +121,14 @@ mod glow_effect_card_background;
 mod glow_effect_button;
 #[path = "glow_effect/glow_effect_card_mode.rs"]
 mod glow_effect_card_mode;
+#[path = "highlighter/highlighter_paragraph.rs"]
+mod highlighter_paragraph;
+#[path = "highlighter/highlighter_actions.rs"]
+mod highlighter_actions;
+#[path = "highlighter/highlighter_toggle.rs"]
+mod highlighter_toggle;
+#[path = "highlighter/highlighter_multiline.rs"]
+mod highlighter_multiline;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -207,6 +215,10 @@ use self::globe_focus::GlobeFocus;
 use self::glow_effect_button::GlowEffectButton;
 use self::glow_effect_card_background::GlowEffectCardBackground;
 use self::glow_effect_card_mode::GlowEffectCardMode;
+use self::highlighter_actions::HighlighterActions;
+use self::highlighter_multiline::HighlighterMultiline;
+use self::highlighter_paragraph::HighlighterParagraph;
+use self::highlighter_toggle::HighlighterToggle;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -705,6 +717,38 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: glow_effect_card_mode_demo,
     },
     DocsExample {
+        slug: "highlighter",
+        example: "highlighter-paragraph",
+        title: "In a paragraph",
+        page_title: "Highlighter",
+        anchor: "in-a-paragraph",
+        demo: highlighter_paragraph_demo,
+    },
+    DocsExample {
+        slug: "highlighter",
+        example: "highlighter-actions",
+        title: "Every mark",
+        page_title: "Highlighter",
+        anchor: "every-mark",
+        demo: highlighter_actions_demo,
+    },
+    DocsExample {
+        slug: "highlighter",
+        example: "highlighter-toggle",
+        title: "Shown on demand",
+        page_title: "Highlighter",
+        anchor: "shown-on-demand",
+        demo: highlighter_toggle_demo,
+    },
+    DocsExample {
+        slug: "highlighter",
+        example: "highlighter-multiline",
+        title: "Across lines",
+        page_title: "Highlighter",
+        anchor: "across-lines",
+        demo: highlighter_multiline_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1040,6 +1084,22 @@ fn glow_effect_button_demo() -> AnyView {
 
 fn glow_effect_card_mode_demo() -> AnyView {
     view! { <GlowEffectCardMode /> }.into_any()
+}
+
+fn highlighter_paragraph_demo() -> AnyView {
+    view! { <HighlighterParagraph /> }.into_any()
+}
+
+fn highlighter_actions_demo() -> AnyView {
+    view! { <HighlighterActions /> }.into_any()
+}
+
+fn highlighter_toggle_demo() -> AnyView {
+    view! { <HighlighterToggle /> }.into_any()
+}
+
+fn highlighter_multiline_demo() -> AnyView {
+    view! { <HighlighterMultiline /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {

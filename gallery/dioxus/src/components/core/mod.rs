@@ -41,6 +41,8 @@ pub mod dotted_map_points;
 pub mod globe;
 #[path = "../../../../../registry/dioxus/core/glow_effect.rs"]
 pub mod glow_effect;
+#[path = "../../../../../registry/dioxus/core/highlighter.rs"]
+pub mod highlighter;
 #[path = "../../../../../registry/dioxus/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
