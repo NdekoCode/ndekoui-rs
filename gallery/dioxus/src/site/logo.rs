@@ -110,7 +110,6 @@ pub fn NdekoUiLogo(
         svg {
             "role": "img",
             "aria-label": "ndekoui",
-            "aria-hidden": "true",
             class: "{svg_class}",
             "width": "92",
             "height": "92",
