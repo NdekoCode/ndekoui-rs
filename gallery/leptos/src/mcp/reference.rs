@@ -5,7 +5,7 @@
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{Icon, IconProps, LockIcon, NetworkIcon};
 
-use super::content::{EXAMPLE_PROMPTS, QUESTIONS, Question, TOOLS, Tool};
+use super::content::{EXAMPLE_PROMPTS, PROMPTS, Prompt, QUESTIONS, Question, TOOLS, Tool};
 use crate::components::ui::accordion::{
     Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 };
@@ -14,6 +14,8 @@ use crate::kit::page::count_label_of;
 use crate::site::copy_button::CopyButton;
 
 const SPLIT_SECTION: &str = "grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
+
+const TILE: &str = "bg-card hairline-ring ring-border flex flex-col gap-3 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
 struct ValuePoint {
     title: &'static str,
@@ -36,7 +38,7 @@ const POINTS: [ValuePoint; 2] = [
 
 fn tool_tile_of(tool: &'static Tool) -> impl IntoView {
     view! {
-        <li class="bg-card hairline-ring ring-border flex flex-col gap-3 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+        <li class=TILE>
             <div class="flex flex-col gap-1">
                 <h3 class="font-mono text-sm font-medium">{tool.name}</h3>
                 <p class="text-muted-foreground text-[13px] text-pretty">{tool.summary}</p>
@@ -51,19 +53,45 @@ fn tool_tile_of(tool: &'static Tool) -> impl IntoView {
     }
 }
 
+fn prompt_tile_of(prompt: &'static Prompt) -> impl IntoView {
+    view! {
+        <li class=TILE>
+            <div class="flex flex-col gap-1">
+                <h3 class="text-sm font-medium">{prompt.title}</h3>
+                <p class="text-muted-foreground text-[13px] text-pretty">{prompt.description}</p>
+            </div>
+            <dl class="mt-auto grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+                <dt class="text-muted-foreground">"Name"</dt>
+                <dd class="font-mono">{prompt.name}</dd>
+                <dt class="text-muted-foreground">"Asks for"</dt>
+                <dd>{prompt.takes}</dd>
+            </dl>
+        </li>
+    }
+}
+
 #[component]
 pub fn ToolsSection() -> impl IntoView {
-    let count = count_label_of(TOOLS.len(), "tool", "tools");
-    let tiles = TOOLS.iter().map(tool_tile_of).collect_view();
+    let tool_count = count_label_of(TOOLS.len(), "tool", "tools");
+    let prompt_count = count_label_of(PROMPTS.len(), "prompt", "prompts");
+    let counts = format!("{tool_count} and {prompt_count}");
+    let tools = TOOLS.iter().map(tool_tile_of).collect_view();
+    let prompts = PROMPTS.iter().map(prompt_tile_of).collect_view();
     view! {
         <section aria-labelledby="tools-title" class="flex flex-col gap-8">
             <SectionHeading
                 id="tools-title"
-                eyebrow=count
+                eyebrow=counts
                 title="What your agent can ask for"
                 description="Every tool reads and none writes. Your agent gets data and commands back, and you decide what runs."
             />
-            <ul class="grid gap-3 sm:grid-cols-2">{tiles}</ul>
+            <div class="flex flex-col gap-10">
+                <ul class="grid gap-3 sm:grid-cols-2">{tools}</ul>
+                <div class="flex flex-col gap-3">
+                    <h3 class="text-sm font-medium">"Prompts that come with it"</h3>
+                    <ul class="grid gap-3 sm:grid-cols-2">{prompts}</ul>
+                </div>
+            </div>
         </section>
     }
 }

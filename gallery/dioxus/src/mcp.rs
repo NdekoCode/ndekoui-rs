@@ -59,7 +59,7 @@ fn McpHero(chosen: Signal<&'static str>) -> Element {
             }
             div { class: "flex flex-col gap-5",
                 p { class: "text-muted-foreground max-w-md text-sm text-pretty",
-                    "Give your coding agent the whole catalogue. It searches the primitives, components, blocks and templates, reads their source, installs them with cargo ndekoui and follows the theme they share."
+                    "Give your coding agent the whole catalogue. It searches the primitives, components, blocks and templates, reads their source, installs them with cargo ndekoui and writes the code around them by the rules of the design system."
                 }
                 HeroActions { chosen }
                 div { class: "flex flex-col gap-2",

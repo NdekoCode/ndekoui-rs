@@ -4,9 +4,7 @@
 //! galleries include this file.
 //!
 //! Left out: the apps that only reach a server over the network (Claude,
-//! ChatGPT, v0 and Lovable), the two prompts, the design guidelines and the
-//! map of the catalogue, which this server does not give, and the route
-//! through shadcn's own server.
+//! ChatGPT, v0 and Lovable) and the route through shadcn's own server.
 
 use crate::components::lib::brand_logos::BrandSlug;
 
@@ -399,7 +397,7 @@ pub struct Tool {
     pub returns: &'static str,
 }
 
-pub const TOOLS: [Tool; 5] = [
+pub const TOOLS: [Tool; 7] = [
     Tool {
         name: "search_items",
         summary: "Finds pieces by what they do, ranked the way the search on this site ranks them.",
@@ -430,6 +428,41 @@ pub const TOOLS: [Tool; 5] = [
         takes: "optional framework",
         returns: "tokens, Tailwind names, utilities and keyframes",
     },
+    Tool {
+        name: "get_design_guidelines",
+        summary: "Gives the agent the rules of the design system before it writes a line: radius, hairlines, materials, motion.",
+        takes: "optional section",
+        returns: "the key rules, or one section of the design system",
+    },
+    Tool {
+        name: "list_categories",
+        summary: "Draws the map of the catalogue: families, categories and groups, each with its count.",
+        takes: "optional framework",
+        returns: "every family, category and group with its count",
+    },
+];
+
+/// A request the server ships ready to use.
+pub struct Prompt {
+    pub name: &'static str,
+    pub title: &'static str,
+    pub description: &'static str,
+    pub takes: &'static str,
+}
+
+pub const PROMPTS: [Prompt; 2] = [
+    Prompt {
+        name: "build_page",
+        title: "Build a page with ndekoui",
+        description: "Plans and builds a page from ndekoui blocks and components, following the design guidelines.",
+        takes: "what the page is for",
+    },
+    Prompt {
+        name: "rebuild_screen",
+        title: "Rebuild a screen with ndekoui",
+        description: "Replaces the hand-made parts of an existing screen with the matching ndekoui pieces, keeping its data and behaviour.",
+        takes: "the screen, as a file path or a description",
+    },
 ];
 
 pub const EXAMPLE_PROMPTS: [&str; 5] = [
@@ -437,7 +470,7 @@ pub const EXAMPLE_PROMPTS: [&str; 5] = [
     "Find the ndekoui range calendar and put it in the booking step of our checkout",
     "Rebuild our team settings screen with ndekoui blocks and keep the current form logic",
     "Which ndekoui pieces animate a number that changes? Install the one that fits the cart quantity",
-    "Read the ndekoui theme, then replace the hard-coded colours of this card with its tokens",
+    "Read the ndekoui design guidelines, then review this card against them and fix what differs",
 ];
 
 pub struct Question {
@@ -475,6 +508,6 @@ pub const QUESTIONS: [Question; 6] = [
     Question {
         id: "not-used",
         question: "Why does my agent ignore it?",
-        answer: "Name the library in your request, for example \"with ndekoui\". Some clients also need the server switched on in their list of tools.",
+        answer: "Name the library in your request, for example \"with ndekoui\", or start from one of the two prompts the server ships. Some clients also need the server switched on in their list of tools.",
     },
 ];
