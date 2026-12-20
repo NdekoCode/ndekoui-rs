@@ -19,7 +19,7 @@ pub const STAGGER_MS: usize = 60;
 /// The quiet label that names a section, above its title: an icon and a few
 /// words in the brand ink.
 #[component]
-pub fn Eyebrow(icon: Element, #[props(into)] text: String) -> Element {
+pub fn Eyebrow(icon: Option<Element>, #[props(into)] text: String) -> Element {
     rsx! {
         p { class: "text-primary-ink inline-flex w-fit items-center gap-2 text-sm font-medium tabular-nums",
             {icon}
@@ -33,9 +33,9 @@ pub fn Eyebrow(icon: Element, #[props(into)] text: String) -> Element {
 #[component]
 pub fn SectionHeading(
     id: &'static str,
-    icon: Element,
+    icon: Option<Element>,
     #[props(into)] eyebrow: String,
-    lead: &'static str,
+    lead: Option<&'static str>,
     title: &'static str,
     description: &'static str,
     #[props(default)] is_centered: bool,
@@ -61,7 +61,9 @@ pub fn SectionHeading(
                 }
                 Reveal { delay: STAGGER_MS,
                     h2 { id, class: SECTION_TITLE,
-                        span { class: "text-tint", "{lead} " }
+                        if let Some(lead) = lead {
+                            span { class: "text-tint", "{lead} " }
+                        }
                         "{title}"
                     }
                 }

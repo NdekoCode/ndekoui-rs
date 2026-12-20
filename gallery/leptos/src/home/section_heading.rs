@@ -20,9 +20,11 @@ pub const STAGGER_MS: usize = 60;
 /// The quiet label that names a section, above its title: an icon and a few
 /// words in the brand ink.
 #[component]
-pub fn Eyebrow(icon: Icon, #[prop(into)] text: String) -> impl IntoView {
-    let props = IconProps::builder().class("size-4").build();
-    let glyph = icon(props);
+pub fn Eyebrow(#[prop(optional)] icon: Option<Icon>, #[prop(into)] text: String) -> impl IntoView {
+    let glyph = icon.map(|icon| {
+        let props = IconProps::builder().class("size-4").build();
+        icon(props)
+    });
     view! {
         <p class="text-primary-ink inline-flex w-fit items-center gap-2 text-sm font-medium tabular-nums">
             {glyph}
@@ -36,9 +38,9 @@ pub fn Eyebrow(icon: Icon, #[prop(into)] text: String) -> impl IntoView {
 #[component]
 pub fn SectionHeading(
     id: &'static str,
-    icon: Icon,
+    #[prop(optional)] icon: Option<Icon>,
     #[prop(into)] eyebrow: String,
-    lead: &'static str,
+    #[prop(optional)] lead: Option<&'static str>,
     title: &'static str,
     description: &'static str,
     #[prop(optional)] is_centered: bool,
@@ -56,6 +58,7 @@ pub fn SectionHeading(
     ]);
     let column = cn(&["flex max-w-2xl flex-col gap-4", column_alignment]);
     let paragraph = cn(&[SECTION_LEAD, "max-w-xl"]);
+    let lead = lead.map(|lead| view! { <span class="text-tint">{lead} " "</span> });
     let action = action.map(|action| {
         view! { <Reveal delay=STAGGER_MS * 3>{action.run()}</Reveal> }
     });
@@ -63,11 +66,11 @@ pub fn SectionHeading(
         <div class=row>
             <div class=column>
                 <Reveal>
-                    <Eyebrow icon=icon text=eyebrow />
+                    <Eyebrow nostrip:icon=icon text=eyebrow />
                 </Reveal>
                 <Reveal delay=STAGGER_MS>
                     <h2 id=id class=SECTION_TITLE>
-                        <span class="text-tint">{lead} " "</span>
+                        {lead}
                         {title}
                     </h2>
                 </Reveal>
