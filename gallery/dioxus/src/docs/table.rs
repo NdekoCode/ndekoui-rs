@@ -197,6 +197,10 @@ mod lens_fine_print;
 mod linear_modal_features;
 #[path = "linear_modal/linear_modal_release_notes.rs"]
 mod linear_modal_release_notes;
+#[path = "magic_card/magic_card_usage.rs"]
+mod magic_card_usage;
+#[path = "magic_card/magic_card_neutral.rs"]
+mod magic_card_neutral;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -315,6 +319,8 @@ use self::lens_fine_print::LensFinePrint;
 use self::lens_image::LensImage;
 use self::linear_modal_features::LinearModalFeatures;
 use self::linear_modal_release_notes::LinearModalReleaseNotes;
+use self::magic_card_neutral::MagicCardNeutral;
+use self::magic_card_usage::MagicCardUsage;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -1114,6 +1120,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: linear_modal_release_notes_demo,
     },
     DocsExample {
+        slug: "magic-card",
+        example: "magic-card-usage",
+        title: "Usage cards",
+        page_title: "Magic Card",
+        anchor: "usage-cards",
+        demo: magic_card_usage_demo,
+    },
+    DocsExample {
+        slug: "magic-card",
+        example: "magic-card-neutral",
+        title: "Neutral tint",
+        page_title: "Magic Card",
+        anchor: "neutral-tint",
+        demo: magic_card_neutral_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -1772,6 +1794,18 @@ fn linear_modal_features_demo() -> Element {
 fn linear_modal_release_notes_demo() -> Element {
     rsx! {
         LinearModalReleaseNotes {}
+    }
+}
+
+fn magic_card_usage_demo() -> Element {
+    rsx! {
+        MagicCardUsage {}
+    }
+}
+
+fn magic_card_neutral_demo() -> Element {
+    rsx! {
+        MagicCardNeutral {}
     }
 }
 

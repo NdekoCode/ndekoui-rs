@@ -67,6 +67,8 @@ pub mod iphone;
 pub mod lens;
 #[path = "../../../../../registry/leptos/core/linear_modal.rs"]
 pub mod linear_modal;
+#[path = "../../../../../registry/leptos/core/magic_card.rs"]
+pub mod magic_card;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]

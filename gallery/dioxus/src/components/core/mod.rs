@@ -67,6 +67,8 @@ pub mod iphone;
 pub mod lens;
 #[path = "../../../../../registry/dioxus/core/linear_modal.rs"]
 pub mod linear_modal;
+#[path = "../../../../../registry/dioxus/core/magic_card.rs"]
+pub mod magic_card;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]
 pub mod motion_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]

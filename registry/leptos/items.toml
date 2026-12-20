@@ -132,6 +132,9 @@ crates = ["ndekoui-leptos"]
 [motion-linear-modal]
 crates = ["ndekoui-leptos"]
 
+[motion-magic-card]
+crates = ["ndekoui-leptos"]
+
 [motion-number]
 crates = ["ndekoui-leptos"]
 
