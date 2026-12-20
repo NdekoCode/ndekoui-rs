@@ -31,3 +31,10 @@ pub mod theme;
 pub mod theme_switch;
 pub mod theme_toggle;
 pub mod tile_header;
+
+/// The query of a route, such as `hue=17` in `/themes?hue=17#generator`.
+pub fn query_of(route: &str) -> &str {
+    let without_fragment = route.split('#').next().unwrap_or_default();
+    let parts = without_fragment.split_once('?');
+    parts.map_or("", |(_, query)| query)
+}

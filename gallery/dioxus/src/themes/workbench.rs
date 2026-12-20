@@ -12,6 +12,7 @@ use super::model::presets::{Preset, default_preset};
 use super::model::share::{GENERATOR_ANCHOR, choice_from_search, share_url_of};
 use super::preset_gallery::PresetGallery;
 use super::preview::ThemePreview;
+use crate::site::query_of;
 
 const SECTION_TITLE: &str = "text-base font-semibold";
 
@@ -20,13 +21,6 @@ const SECTION_LEAD: &str = "text-muted-foreground text-[13px]";
 const CUSTOM_NAME: &str = "custom theme";
 
 const READ_ORIGIN: &str = "dioxus.send(window.location.origin);";
-
-/// The query of a route, such as `hue=17` in `/themes?hue=17#generator`.
-fn query_of(route: &str) -> &str {
-    let without_fragment = route.split('#').next().unwrap_or_default();
-    let parts = without_fragment.split_once('?');
-    parts.map_or("", |(_, query)| query)
-}
 
 /// Where the gallery is served from, once a script has read it.
 fn use_origin() -> String {
