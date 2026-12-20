@@ -403,6 +403,10 @@ mod text_shimmer_wave_color;
 mod tilt_card_1;
 #[path = "tilt/tilt_spotlight.rs"]
 mod tilt_spotlight;
+#[path = "timeline_animation/timeline_animation_releases.rs"]
+mod timeline_animation_releases;
+#[path = "timeline_animation/timeline_animation_changelog.rs"]
+mod timeline_animation_changelog;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -615,6 +619,8 @@ use self::text_shimmer_wave_basic::TextShimmerWaveBasic;
 use self::text_shimmer_wave_color::TextShimmerWaveColor;
 use self::tilt_card_1::TiltCard1;
 use self::tilt_spotlight::TiltSpotlight;
+use self::timeline_animation_changelog::TimelineAnimationChangelog;
+use self::timeline_animation_releases::TimelineAnimationReleases;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2232,6 +2238,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: tilt_spotlight_demo,
     },
     DocsExample {
+        slug: "timeline-animation",
+        example: "timeline-animation-releases",
+        title: "Release history",
+        page_title: "Timeline Animation",
+        anchor: "release-history",
+        demo: timeline_animation_releases_demo,
+    },
+    DocsExample {
+        slug: "timeline-animation",
+        example: "timeline-animation-changelog",
+        title: "Changelog with authors",
+        page_title: "Timeline Animation",
+        anchor: "changelog-with-authors",
+        demo: timeline_animation_changelog_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -3468,6 +3490,18 @@ fn tilt_card_1_demo() -> Element {
 fn tilt_spotlight_demo() -> Element {
     rsx! {
         TiltSpotlight {}
+    }
+}
+
+fn timeline_animation_releases_demo() -> Element {
+    rsx! {
+        TimelineAnimationReleases {}
+    }
+}
+
+fn timeline_animation_changelog_demo() -> Element {
+    rsx! {
+        TimelineAnimationChangelog {}
     }
 }
 

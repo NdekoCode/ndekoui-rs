@@ -243,6 +243,9 @@ crates = ["ndekoui-dioxus"]
 [motion-tilt]
 crates = ["ndekoui-dioxus"]
 
+[motion-timeline-animation]
+crates = ["ndekoui-dioxus"]
+
 [motion-word-roll]
 crates = ["ndekoui-dioxus"]
 

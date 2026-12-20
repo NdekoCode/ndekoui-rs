@@ -243,6 +243,9 @@ crates = ["ndekoui-leptos"]
 [motion-tilt]
 crates = ["ndekoui-leptos"]
 
+[motion-timeline-animation]
+crates = ["ndekoui-leptos"]
+
 [motion-word-roll]
 crates = ["ndekoui-leptos"]
 
