@@ -7,10 +7,14 @@
 //! ported, alone, at `/view/<kind>/<group>/<name>`. `/components` lists the
 //! categories of components in their families, and `/components/<category>`
 //! shows every component of one.
+//! ported, alone, at `/view/<kind>/<group>/<name>` and full page at
+//! `/view/<kind>/<group>/<name>/present`. The blocks and the templates are
+//! listed at `/blocks` and `/templates`, and each of their groups under it.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
 
 mod bundle_pages;
+mod bundles;
 mod component_catalog;
 mod component_pages;
 mod components;
@@ -25,7 +29,11 @@ mod worst_case;
 
 use leptos::prelude::*;
 
-use crate::bundle_pages::{BundleViewPage, bundle_page_at};
+use crate::bundle_pages::{BundleViewPage, bundle_page_at, presented_bundle_at};
+use crate::bundles::group_page::BundleGroupPage;
+use crate::bundles::index_page::BundleIndexPage;
+use crate::bundles::present_page::BundlePresentPage;
+use crate::bundles::{bundle_group_at, bundle_kind_at};
 use crate::component_catalog::component_catalog_page_at;
 use crate::component_pages::{ComponentViewPage, component_page_at};
 use crate::components::ui::sonner::Toaster;
@@ -78,7 +86,8 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
 /// The page `path` asks for: the home page or the catalogue in the site's
 /// frame, as `app/kit/layout.tsx` frames it, a primitive's own page, the page
 /// of a docs example, a page of the component catalogue, a component's own
-/// page, a block's or a template's, or the page that says it does not exist.
+/// page, a listing of blocks or templates, a block's or a template's pages, or
+/// the page that says it does not exist.
 fn page_at(path: &str) -> AnyView {
     if path == HOME_PATH {
         return view! {
@@ -107,6 +116,25 @@ fn page_at(path: &str) -> AnyView {
     }
     if let Some(page) = component_page_at(path) {
         return view! { <ComponentViewPage page /> }.into_any();
+    }
+    if let Some(kind) = bundle_kind_at(path) {
+        return view! {
+            <SiteShell>
+                <BundleIndexPage kind />
+            </SiteShell>
+        }
+        .into_any();
+    }
+    if let Some((kind, group)) = bundle_group_at(path) {
+        return view! {
+            <SiteShell>
+                <BundleGroupPage kind group />
+            </SiteShell>
+        }
+        .into_any();
+    }
+    if let Some(page) = presented_bundle_at(path) {
+        return view! { <BundlePresentPage page /> }.into_any();
     }
     if let Some(page) = bundle_page_at(path) {
         return view! { <BundleViewPage page /> }.into_any();

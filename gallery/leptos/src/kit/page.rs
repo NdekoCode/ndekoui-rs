@@ -50,10 +50,10 @@ pub fn shown_primitive_count() -> usize {
     counts.sum()
 }
 
-/// Brings the tile or the section that the address names, as in
-/// `/kit#button`, into view. The browser makes that jump itself when the
-/// page loads, before the gallery draws its tiles, so the page makes it once
-/// they exist, as the site gets it from the browser.
+/// Brings the element that the address names, as in `/kit#button`, into
+/// view. The browser makes that jump itself when the page loads, before the
+/// gallery draws its items, so a page makes it once they exist, as the site
+/// gets it from the browser.
 pub fn scroll_to_named_target() {
     let location = window().location();
     let hash = location.hash().unwrap_or_default();

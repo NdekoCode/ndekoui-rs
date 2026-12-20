@@ -1,5 +1,6 @@
 //! The parts of ndekoui's site that frame the gallery's pages.
 
+pub mod bundle_tiles;
 #[path = "../../shared/catalogue.rs"]
 pub mod catalogue;
 pub mod code_dialog;
@@ -17,6 +18,7 @@ pub mod preview_stage;
 mod reflect;
 #[path = "../../shared/rust_tones.rs"]
 mod rust_tones;
+mod scaled_frame;
 #[allow(dead_code, reason = "only the home page ends with the footer")]
 pub mod site_footer;
 pub mod site_header;
