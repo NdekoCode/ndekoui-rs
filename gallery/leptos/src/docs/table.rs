@@ -147,6 +147,14 @@ mod image_accordion_basic;
 mod image_accordion_links;
 #[path = "image_accordion/image_accordion_vertical.rs"]
 mod image_accordion_vertical;
+#[path = "image_comparison/image_comparison_basic.rs"]
+mod image_comparison_basic;
+#[path = "image_comparison/image_comparison_hover.rs"]
+mod image_comparison_hover;
+#[path = "image_comparison/image_comparison_spring.rs"]
+mod image_comparison_spring;
+#[path = "image_comparison/image_comparison_custom_slider.rs"]
+mod image_comparison_custom_slider;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -246,6 +254,10 @@ use self::hover_cards_zoom::HoverCardsZoom;
 use self::image_accordion_basic::ImageAccordionBasic;
 use self::image_accordion_links::ImageAccordionLinks;
 use self::image_accordion_vertical::ImageAccordionVertical;
+use self::image_comparison_basic::ImageComparisonBasic;
+use self::image_comparison_custom_slider::ImageComparisonCustomSlider;
+use self::image_comparison_hover::ImageComparisonHover;
+use self::image_comparison_spring::ImageComparisonSpring;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -848,6 +860,38 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: image_accordion_vertical_demo,
     },
     DocsExample {
+        slug: "image-comparison",
+        example: "image-comparison-basic",
+        title: "Image Comparison Basic",
+        page_title: "Image Comparison",
+        anchor: "image-comparison-basic",
+        demo: image_comparison_basic_demo,
+    },
+    DocsExample {
+        slug: "image-comparison",
+        example: "image-comparison-hover",
+        title: "Image Comparison with hover",
+        page_title: "Image Comparison",
+        anchor: "image-comparison-with-hover",
+        demo: image_comparison_hover_demo,
+    },
+    DocsExample {
+        slug: "image-comparison",
+        example: "image-comparison-spring",
+        title: "Image Comparison with spring options",
+        page_title: "Image Comparison",
+        anchor: "image-comparison-with-spring-options",
+        demo: image_comparison_spring_demo,
+    },
+    DocsExample {
+        slug: "image-comparison",
+        example: "image-comparison-custom-slider",
+        title: "Image Comparison with custom slider",
+        page_title: "Image Comparison",
+        anchor: "image-comparison-with-custom-slider",
+        demo: image_comparison_custom_slider_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1235,6 +1279,22 @@ fn image_accordion_links_demo() -> AnyView {
 
 fn image_accordion_vertical_demo() -> AnyView {
     view! { <ImageAccordionVertical /> }.into_any()
+}
+
+fn image_comparison_basic_demo() -> AnyView {
+    view! { <ImageComparisonBasic /> }.into_any()
+}
+
+fn image_comparison_hover_demo() -> AnyView {
+    view! { <ImageComparisonHover /> }.into_any()
+}
+
+fn image_comparison_spring_demo() -> AnyView {
+    view! { <ImageComparisonSpring /> }.into_any()
+}
+
+fn image_comparison_custom_slider_demo() -> AnyView {
+    view! { <ImageComparisonCustomSlider /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {
