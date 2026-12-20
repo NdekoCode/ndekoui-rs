@@ -3308,3 +3308,6 @@ crates = ["ndekoui-leptos"]
 
 [application-03]
 crates = ["ndekoui-leptos"]
+
+[calendar-date-picker-13]
+crates = ["ndekoui-leptos"]
