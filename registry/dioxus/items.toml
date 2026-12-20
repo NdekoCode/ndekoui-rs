@@ -57,6 +57,9 @@ crates = ["ndekoui-dioxus"]
 [motion-border-beam]
 crates = ["ndekoui-dioxus"]
 
+[motion-border-trail]
+crates = ["ndekoui-dioxus"]
+
 [motion-confetti]
 crates = []
 

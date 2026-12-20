@@ -57,6 +57,9 @@ crates = ["ndekoui-leptos"]
 [motion-border-beam]
 crates = ["ndekoui-leptos"]
 
+[motion-border-trail]
+crates = ["ndekoui-leptos"]
+
 [motion-confetti]
 crates = []
 

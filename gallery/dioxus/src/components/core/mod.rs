@@ -15,6 +15,8 @@ pub mod animated_group;
 pub mod animated_number;
 #[path = "../../../../../registry/dioxus/core/border_beam.rs"]
 pub mod border_beam;
+#[path = "../../../../../registry/dioxus/core/border_trail.rs"]
+pub mod border_trail;
 #[path = "../../../../../registry/dioxus/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/dioxus/core/dotted_map.rs"]

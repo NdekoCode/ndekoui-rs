@@ -45,6 +45,12 @@ mod animated_number_in_view;
 mod border_beam_sync;
 #[path = "border_beam/border_beam_pair.rs"]
 mod border_beam_pair;
+#[path = "border_trail/border_trail_card_1.rs"]
+mod border_trail_card_1;
+#[path = "border_trail/border_trail_card_2.rs"]
+mod border_trail_card_2;
+#[path = "border_trail/border_trail_textarea.rs"]
+mod border_trail_textarea;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -83,6 +89,9 @@ use self::animated_tabs::AnimatedTabs;
 use self::animated_tabs_hover::AnimatedTabsHover;
 use self::border_beam_pair::BorderBeamPair;
 use self::border_beam_sync::BorderBeamSync;
+use self::border_trail_card_1::BorderTrailCard1;
+use self::border_trail_card_2::BorderTrailCard2;
+use self::border_trail_textarea::BorderTrailTextarea;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -272,6 +281,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: border_beam_pair_demo,
     },
     DocsExample {
+        slug: "border-trail",
+        example: "border-trail-card-1",
+        title: "Border Trail Card",
+        page_title: "Border Trail",
+        anchor: "border-trail-card",
+        demo: border_trail_card_1_demo,
+    },
+    DocsExample {
+        slug: "border-trail",
+        example: "border-trail-card-2",
+        title: "Border Trail Loading Card",
+        page_title: "Border Trail",
+        anchor: "border-trail-loading-card",
+        demo: border_trail_card_2_demo,
+    },
+    DocsExample {
+        slug: "border-trail",
+        example: "border-trail-textarea",
+        title: "Border Trail Textarea",
+        page_title: "Border Trail",
+        anchor: "border-trail-textarea",
+        demo: border_trail_textarea_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -415,6 +448,18 @@ fn border_beam_sync_demo() -> AnyView {
 
 fn border_beam_pair_demo() -> AnyView {
     view! { <BorderBeamPair /> }.into_any()
+}
+
+fn border_trail_card_1_demo() -> AnyView {
+    view! { <BorderTrailCard1 /> }.into_any()
+}
+
+fn border_trail_card_2_demo() -> AnyView {
+    view! { <BorderTrailCard2 /> }.into_any()
+}
+
+fn border_trail_textarea_demo() -> AnyView {
+    view! { <BorderTrailTextarea /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {
