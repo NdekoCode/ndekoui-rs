@@ -165,6 +165,12 @@ mod image_tabs_features;
 mod image_tabs_thumbnails;
 #[path = "image_tabs/image_tabs_seasons.rs"]
 mod image_tabs_seasons;
+#[path = "image_trail/image_trail_basic.rs"]
+mod image_trail_basic;
+#[path = "image_trail/image_trail_stack.rs"]
+mod image_trail_stack;
+#[path = "image_trail/image_trail_small.rs"]
+mod image_trail_small;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -273,6 +279,9 @@ use self::image_reveal_portfolio::ImageRevealPortfolio;
 use self::image_tabs_features::ImageTabsFeatures;
 use self::image_tabs_seasons::ImageTabsSeasons;
 use self::image_tabs_thumbnails::ImageTabsThumbnails;
+use self::image_trail_basic::ImageTrailBasic;
+use self::image_trail_small::ImageTrailSmall;
+use self::image_trail_stack::ImageTrailStack;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -947,6 +956,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: image_tabs_seasons_demo,
     },
     DocsExample {
+        slug: "image-trail",
+        example: "image-trail-basic",
+        title: "Image trail basic",
+        page_title: "Image Trail",
+        anchor: "image-trail-basic",
+        demo: image_trail_basic_demo,
+    },
+    DocsExample {
+        slug: "image-trail",
+        example: "image-trail-stack",
+        title: "Persistent stack",
+        page_title: "Image Trail",
+        anchor: "persistent-stack",
+        demo: image_trail_stack_demo,
+    },
+    DocsExample {
+        slug: "image-trail",
+        example: "image-trail-small",
+        title: "Small tiles",
+        page_title: "Image Trail",
+        anchor: "small-tiles",
+        demo: image_trail_small_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1370,6 +1403,18 @@ fn image_tabs_thumbnails_demo() -> AnyView {
 
 fn image_tabs_seasons_demo() -> AnyView {
     view! { <ImageTabsSeasons /> }.into_any()
+}
+
+fn image_trail_basic_demo() -> AnyView {
+    view! { <ImageTrailBasic /> }.into_any()
+}
+
+fn image_trail_stack_demo() -> AnyView {
+    view! { <ImageTrailStack /> }.into_any()
+}
+
+fn image_trail_small_demo() -> AnyView {
+    view! { <ImageTrailSmall /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {

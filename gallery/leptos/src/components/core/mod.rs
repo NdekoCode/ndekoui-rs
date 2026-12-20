@@ -55,6 +55,8 @@ pub mod image_comparison;
 pub mod image_reveal;
 #[path = "../../../../../registry/leptos/core/image_tabs.rs"]
 pub mod image_tabs;
+#[path = "../../../../../registry/leptos/core/image_trail.rs"]
+pub mod image_trail;
 #[path = "../../../../../registry/leptos/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]
