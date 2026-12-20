@@ -19,6 +19,7 @@ mod morph;
 mod pop;
 mod presence;
 mod presence_list;
+mod script;
 mod size;
 mod slide;
 mod spring_value;
@@ -55,6 +56,7 @@ pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
+pub use script::{PageScript, RunningScript, use_page_script, use_running_script};
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
 pub use timeline::{date_look_from_change, use_moves_mark};
