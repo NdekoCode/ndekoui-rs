@@ -34,7 +34,9 @@
     "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-follow-bottom.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/run-session.json"
   ],
   "files": [
     {

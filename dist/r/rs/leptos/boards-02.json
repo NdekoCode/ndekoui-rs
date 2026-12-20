@@ -24,7 +24,8 @@
     "https://ui.ndekocode.dev/r/rs/leptos/motion-word-roll.json",
     "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
     "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
   ],
   "files": [
     {

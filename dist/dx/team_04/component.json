@@ -31,6 +31,11 @@
       "name": "toggle_group",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
+    },
+    {
+      "name": "motion_presets",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
     }
   ],
   "cargoDependencies": [

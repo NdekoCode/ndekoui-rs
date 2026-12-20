@@ -30,7 +30,8 @@
     "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
     "https://ui.ndekocode.dev/r/rs/leptos/use-session.json",
     "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/run-session.json"
   ],
   "files": [
     {

@@ -31,7 +31,8 @@
     "https://ui.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-is-narrow.json"
   ],
   "files": [
     {

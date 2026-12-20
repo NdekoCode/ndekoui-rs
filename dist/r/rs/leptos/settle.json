@@ -14,7 +14,8 @@
   "registryDependencies": [
     "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
     "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
   ],
   "files": [
     {

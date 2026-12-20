@@ -24,7 +24,8 @@
     "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/words.json"
+    "https://ui.ndekocode.dev/r/rs/dioxus/words.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
   ],
   "files": [
     {

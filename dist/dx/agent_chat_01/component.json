@@ -101,6 +101,16 @@
       "name": "use_session",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
+    },
+    {
+      "name": "use_follow_bottom",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "run_session",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
     }
   ],
   "cargoDependencies": [

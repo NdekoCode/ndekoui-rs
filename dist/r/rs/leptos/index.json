@@ -3057,7 +3057,8 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -3172,7 +3173,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
         "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -6939,7 +6941,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/use-kept-height.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-session.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-is-narrow.json"
       ],
       "files": [
         {
@@ -8441,7 +8444,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/toggle-group.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -18656,7 +18660,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -18783,7 +18788,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -22214,7 +22220,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/progress.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-file-upload.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -29761,7 +29768,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
         "https://ui.ndekocode.dev/r/rs/leptos/popover.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/avatar.json"
       ],
       "files": [
         {
@@ -31659,7 +31667,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/words.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/words.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -41699,7 +41708,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-session.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/run-session.json"
       ],
       "files": [
         {
@@ -41766,7 +41776,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-session.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/run-session.json"
       ],
       "files": [
         {
@@ -41837,7 +41848,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-session.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/run-session.json"
       ],
       "files": [
         {
@@ -41901,7 +41913,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-session.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/run-session.json"
       ],
       "files": [
         {
@@ -44603,7 +44616,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -44673,7 +44687,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/motion-word-roll.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -45266,7 +45281,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
         "https://ui.ndekocode.dev/r/rs/leptos/kbd.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -45334,7 +45350,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/select.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -45402,7 +45419,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/chat-tool.json",
         "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -45877,7 +45895,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -48282,7 +48301,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/tabs.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -48929,7 +48949,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -48983,7 +49004,9 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -49827,7 +49850,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
         "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -49887,7 +49911,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/select.json",
         "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -49945,7 +49970,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -50457,7 +50483,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -50576,7 +50603,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -50785,7 +50813,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -51136,7 +51165,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/select.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -51214,7 +51244,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/select.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -51292,7 +51323,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -51352,7 +51384,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/toggle-group.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -52966,7 +52999,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/sheet.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
       ],
       "files": [
         {
@@ -54575,7 +54609,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {
@@ -54721,7 +54756,9 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json"
       ],
       "files": [
         {

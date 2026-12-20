@@ -3057,7 +3057,8 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -3178,7 +3179,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -6945,7 +6947,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-is-narrow.json"
       ],
       "files": [
         {
@@ -8447,7 +8450,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/toggle-group.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -18698,7 +18702,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -18825,7 +18830,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -22268,7 +22274,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/progress.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-file-upload.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -29785,7 +29792,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json"
       ],
       "files": [
         {
@@ -31683,7 +31691,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/words.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/words.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -32516,7 +32525,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -41723,7 +41733,9 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-follow-bottom.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/run-session.json"
       ],
       "files": [
         {
@@ -41790,7 +41802,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/run-session.json"
       ],
       "files": [
         {
@@ -41861,7 +41874,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/run-session.json"
       ],
       "files": [
         {
@@ -41925,7 +41939,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/run-session.json"
       ],
       "files": [
         {
@@ -44627,7 +44642,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -44697,7 +44713,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/motion-word-roll.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -45290,7 +45307,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -45358,7 +45376,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -45426,7 +45445,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/chat-tool.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -45901,7 +45921,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -48306,7 +48327,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/tabs.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -48953,7 +48975,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -49007,7 +49030,9 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -49851,7 +49876,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -49911,7 +49937,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -49969,7 +49996,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -50481,7 +50509,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -50600,7 +50629,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -50809,7 +50839,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -51160,7 +51191,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -51238,7 +51270,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -51316,7 +51349,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -51376,7 +51410,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/toggle-group.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -52990,7 +53025,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/sheet.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
       ],
       "files": [
         {
@@ -54605,7 +54641,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
@@ -54751,7 +54788,9 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/tooltip.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json"
       ],
       "files": [
         {
