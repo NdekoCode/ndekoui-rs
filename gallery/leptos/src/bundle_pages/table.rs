@@ -63,6 +63,7 @@ use crate::components::blocks::dashboards_01::Dashboards01;
 use crate::components::blocks::dashboards_02::Dashboards02;
 use crate::components::blocks::dashboards_03::Dashboards03;
 use crate::components::blocks::dashboards_04::Dashboards04;
+use crate::components::blocks::docs_01::Docs01;
 use crate::components::blocks::empty_states_01::EmptyStates01;
 use crate::components::blocks::empty_states_02::EmptyStates02;
 use crate::components::blocks::empty_states_03::EmptyStates03;
@@ -557,6 +558,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "dashboards-04",
         title: "Retention cohorts",
         demo: dashboards_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "docs",
+        name: "docs-01",
+        title: "Docs page",
+        demo: docs_01,
     },
     BundlePage {
         kind: "blocks",
@@ -1423,6 +1431,10 @@ fn dashboards_03() -> AnyView {
 
 fn dashboards_04() -> AnyView {
     view! { <Dashboards04 /> }.into_any()
+}
+
+fn docs_01() -> AnyView {
+    view! { <Docs01 /> }.into_any()
 }
 
 fn empty_states_01() -> AnyView {

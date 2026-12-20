@@ -116,6 +116,8 @@ pub mod dashboards_02;
 pub mod dashboards_03;
 #[path = "../../../../../registry/leptos/blocks/dashboards/dashboards_04/mod.rs"]
 pub mod dashboards_04;
+#[path = "../../../../../registry/leptos/blocks/docs/docs_01/mod.rs"]
+pub mod docs_01;
 #[path = "../../../../../registry/leptos/blocks/empty_states/empty_states_01/mod.rs"]
 pub mod empty_states_01;
 #[path = "../../../../../registry/leptos/blocks/empty_states/empty_states_02/mod.rs"]

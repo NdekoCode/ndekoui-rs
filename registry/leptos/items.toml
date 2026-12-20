@@ -3368,3 +3368,6 @@ crates = ["ndekoui-leptos"]
 
 [chat-03]
 crates = ["ndekoui-leptos"]
+
+[docs-01]
+crates = ["ndekoui-leptos"]
