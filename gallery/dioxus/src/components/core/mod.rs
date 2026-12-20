@@ -105,6 +105,8 @@ pub mod scroll_text_marquee;
 pub mod scroll_velocity;
 #[path = "../../../../../registry/dioxus/core/shine_border.rs"]
 pub mod shine_border;
+#[path = "../../../../../registry/dioxus/core/sliding_number.rs"]
+pub mod sliding_number;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]

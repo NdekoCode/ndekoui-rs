@@ -189,6 +189,9 @@ crates = ["ndekoui-dioxus"]
 [motion-shine-border]
 crates = ["ndekoui-dioxus"]
 
+[motion-sliding-number]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

@@ -297,6 +297,12 @@ mod scroll_velocity_scenes;
 mod shine_border_update;
 #[path = "shine_border/shine_border_hover.rs"]
 mod shine_border_hover;
+#[path = "sliding_number/clock.rs"]
+mod clock;
+#[path = "sliding_number/sliding_slider.rs"]
+mod sliding_slider;
+#[path = "sliding_number/sliding_basic.rs"]
+mod sliding_basic;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -346,6 +352,7 @@ use self::carousel_slides_per_view::CarouselSlidesPerView;
 use self::carousel_spacing::CarouselSpacing;
 use self::carousel_thumbnails::CarouselThumbnailsExample;
 use self::carousel_vertical::CarouselVertical;
+use self::clock::Clock;
 use self::code_tree_viewer_config::CodeTreeViewerConfig;
 use self::code_tree_viewer_project::CodeTreeViewerProject;
 use self::confetti_button_example::ConfettiButtonExample;
@@ -460,6 +467,8 @@ use self::scroll_velocity_text::ScrollVelocityText;
 use self::segmented_control::SegmentedControl;
 use self::shine_border_hover::ShineBorderHover;
 use self::shine_border_update::ShineBorderUpdate;
+use self::sliding_basic::SlidingNumberBasic;
+use self::sliding_slider::SlidingNumberWithSlider;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1655,6 +1664,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: shine_border_hover_demo,
     },
     DocsExample {
+        slug: "sliding-number",
+        example: "clock",
+        title: "Clock",
+        page_title: "Sliding Number",
+        anchor: "clock",
+        demo: clock_demo,
+    },
+    DocsExample {
+        slug: "sliding-number",
+        example: "sliding-slider",
+        title: "Sliding number with slider",
+        page_title: "Sliding Number",
+        anchor: "sliding-number-with-slider",
+        demo: sliding_slider_demo,
+    },
+    DocsExample {
+        slug: "sliding-number",
+        example: "sliding-basic",
+        title: "Sliding number basic",
+        page_title: "Sliding Number",
+        anchor: "sliding-number-basic",
+        demo: sliding_basic_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2294,6 +2327,18 @@ fn shine_border_update_demo() -> AnyView {
 
 fn shine_border_hover_demo() -> AnyView {
     view! { <ShineBorderHover /> }.into_any()
+}
+
+fn clock_demo() -> AnyView {
+    view! { <Clock /> }.into_any()
+}
+
+fn sliding_slider_demo() -> AnyView {
+    view! { <SlidingNumberWithSlider /> }.into_any()
+}
+
+fn sliding_basic_demo() -> AnyView {
+    view! { <SlidingNumberBasic /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
