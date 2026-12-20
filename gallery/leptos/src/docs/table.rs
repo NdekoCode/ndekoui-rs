@@ -1,6 +1,12 @@
 //! The examples whose motion item is ported, in ndekoui's order.
 //! Written by tools/translate/motion.py: run it again, never edit it.
 
+#[path = "accordion/accordion_basic.rs"]
+mod accordion_basic;
+#[path = "accordion/accordion_icons.rs"]
+mod accordion_icons;
+#[path = "accordion/accordion_variant.rs"]
+mod accordion_variant;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -18,6 +24,9 @@ mod word_roll_status;
 
 use leptos::prelude::*;
 
+use self::accordion_basic::AccordionBasic;
+use self::accordion_icons::AccordionIcons;
+use self::accordion_variant::AccordionVariant;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -29,6 +38,30 @@ use super::DocsExample;
 
 /// The examples whose motion item is ported, in ndekoui's order.
 pub const DOCS_EXAMPLES: &[DocsExample] = &[
+    DocsExample {
+        slug: "accordion",
+        example: "accordion-basic",
+        title: "Accordion Basic",
+        page_title: "Accordion",
+        anchor: "accordion-basic",
+        demo: accordion_basic_demo,
+    },
+    DocsExample {
+        slug: "accordion",
+        example: "accordion-icons",
+        title: "Accordion with icons",
+        page_title: "Accordion",
+        anchor: "accordion-with-icons",
+        demo: accordion_icons_demo,
+    },
+    DocsExample {
+        slug: "accordion",
+        example: "accordion-variant",
+        title: "Accordion custom variants",
+        page_title: "Accordion",
+        anchor: "accordion-custom-variants",
+        demo: accordion_variant_demo,
+    },
     DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
@@ -86,6 +119,18 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: word_roll_status_demo,
     },
 ];
+
+fn accordion_basic_demo() -> AnyView {
+    view! { <AccordionBasic /> }.into_any()
+}
+
+fn accordion_icons_demo() -> AnyView {
+    view! { <AccordionIcons /> }.into_any()
+}
+
+fn accordion_variant_demo() -> AnyView {
+    view! { <AccordionVariant /> }.into_any()
+}
 
 fn motion_number_price_demo() -> AnyView {
     view! { <MotionNumberPrice /> }.into_any()

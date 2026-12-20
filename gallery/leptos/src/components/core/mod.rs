@@ -1,6 +1,8 @@
 //! ndekoui's core components, read from the registry itself, so the gallery
 //! shows the very code that `cargo ndekoui add` copies into a project.
 
+#[path = "../../../../../registry/leptos/core/accordion.rs"]
+pub mod accordion;
 #[path = "../../../../../registry/leptos/core/confetti.rs"]
 pub mod confetti;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]
