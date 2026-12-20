@@ -30,8 +30,8 @@ pub fn PresetGallery(
         };
         on_pick.run(preset);
     };
-    let swatches = PRESETS.iter().map(swatch_of);
-    let swatches = swatches.collect_view();
+    // Drawn inside the group, where each swatch finds it.
+    let swatches = || PRESETS.iter().map(swatch_of).collect_view();
     view! {
         <RadioGroupPrimitive
             attr:aria-label="Themes"
@@ -39,7 +39,7 @@ pub fn PresetGallery(
             on_value_change=pick
             class="grid grid-cols-3 gap-2"
         >
-            {swatches}
+            {swatches()}
         </RadioGroupPrimitive>
     }
 }
