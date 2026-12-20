@@ -260,6 +260,14 @@ impl CommandState {
         selected.map(|entry| entry.id.clone())
     }
 
+    /// Whether an item still has the selected value.
+    fn holds_selected_item(&self) -> bool {
+        let value = self.value.peek();
+        let items = self.items.peek();
+        let mut items = items.iter();
+        items.any(|entry| entry.value == *value)
+    }
+
     /// Selects the first shown item, as cmdk's `selectFirstItem`.
     fn select_first(&self) {
         let selectable = self.selectable();
@@ -595,8 +603,8 @@ fn open_script(state: CommandState) {
 }
 
 /// Sorts the items and selects the first one as the search changes, and
-/// selects the first item once the items have their values, as cmdk does
-/// after each render.
+/// selects the first item once the items have their values or once the
+/// selected one has left the page, as cmdk does after each render.
 fn follow_items(state: CommandState) {
     let search = state.search.read().clone();
     // Read so a value the script reads sorts the items again.
@@ -607,7 +615,8 @@ fn follow_items(state: CommandState) {
     let mut sorted_for = state.sorted_for;
     sorted_for.set(Some(search));
     let has_no_value = state.value.peek().is_empty();
-    let selects_first = search_changed || has_no_value;
+    let has_lost_item = !state.holds_selected_item();
+    let selects_first = search_changed || has_no_value || has_lost_item;
     if selects_first {
         state.select_first();
     }
