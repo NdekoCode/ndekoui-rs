@@ -207,6 +207,9 @@ crates = ["ndekoui-leptos"]
 [motion-stacking-cards]
 crates = ["ndekoui-leptos"]
 
+[motion-sticky-scroll]
+crates = ["ndekoui-leptos"]
+
 [motion-text-morph]
 crates = ["ndekoui-leptos"]
 

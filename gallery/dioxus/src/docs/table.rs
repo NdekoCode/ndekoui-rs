@@ -329,6 +329,10 @@ mod spotlight_cards_settings;
 mod stacking_cards_projects;
 #[path = "stacking_cards/stacking_cards_principles.rs"]
 mod stacking_cards_principles;
+#[path = "sticky_scroll/sticky_scroll_tour.rs"]
+mod sticky_scroll_tour;
+#[path = "sticky_scroll/sticky_scroll_sections.rs"]
+mod sticky_scroll_sections;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -508,6 +512,8 @@ use self::spotlight_cards_templates::SpotlightCardsTemplates;
 use self::spotlight_custom_color::SpotlightCustomColor;
 use self::stacking_cards_principles::StackingCardsPrinciples;
 use self::stacking_cards_projects::StackingCardsProjects;
+use self::sticky_scroll_sections::StickyScrollSections;
+use self::sticky_scroll_tour::StickyScrollTour;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1831,6 +1837,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: stacking_cards_principles_demo,
     },
     DocsExample {
+        slug: "sticky-scroll",
+        example: "sticky-scroll-tour",
+        title: "Steps with a pinned picture",
+        page_title: "Sticky Scroll",
+        anchor: "steps-with-a-pinned-picture",
+        demo: sticky_scroll_tour_demo,
+    },
+    DocsExample {
+        slug: "sticky-scroll",
+        example: "sticky-scroll-sections",
+        title: "Stacked sections",
+        page_title: "Sticky Scroll",
+        anchor: "stacked-sections",
+        demo: sticky_scroll_sections_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2861,6 +2883,18 @@ fn stacking_cards_projects_demo() -> Element {
 fn stacking_cards_principles_demo() -> Element {
     rsx! {
         StackingCardsPrinciples {}
+    }
+}
+
+fn sticky_scroll_tour_demo() -> Element {
+    rsx! {
+        StickyScrollTour {}
+    }
+}
+
+fn sticky_scroll_sections_demo() -> Element {
+    rsx! {
+        StickyScrollSections {}
     }
 }
 
