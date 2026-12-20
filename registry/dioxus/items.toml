@@ -162,6 +162,9 @@ crates = ["ndekoui-dioxus"]
 [motion-post-card]
 crates = ["ndekoui-dioxus"]
 
+[motion-progressive-blur]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

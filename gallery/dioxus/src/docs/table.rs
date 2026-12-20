@@ -245,6 +245,14 @@ mod orbiting_circles_team;
 mod post_card_text;
 #[path = "post_card/post_card_media.rs"]
 mod post_card_media;
+#[path = "progressive_blur/progressive_blur_basic.rs"]
+mod progressive_blur_basic;
+#[path = "progressive_blur/progressive_blur_hover.rs"]
+mod progressive_blur_hover;
+#[path = "progressive_blur/progressive_blur_slider.rs"]
+mod progressive_blur_slider;
+#[path = "progressive_blur/progressive_blur_scroll.rs"]
+mod progressive_blur_scroll;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -381,6 +389,10 @@ use self::orbiting_circles_integrations::OrbitingCirclesIntegrations;
 use self::orbiting_circles_team::OrbitingCirclesTeam;
 use self::post_card_media::PostCardMedia;
 use self::post_card_text::PostCardText;
+use self::progressive_blur_basic::ProgressiveBlurBasic;
+use self::progressive_blur_hover::ProgressiveBlurHover;
+use self::progressive_blur_scroll::ProgressiveBlurScroll;
+use self::progressive_blur_slider::ProgressiveBlurSlider;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1369,6 +1381,38 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: post_card_media_demo,
     },
     DocsExample {
+        slug: "progressive-blur",
+        example: "progressive-blur-basic",
+        title: "Progressive blur basic",
+        page_title: "Progressive blur",
+        anchor: "progressive-blur-basic",
+        demo: progressive_blur_basic_demo,
+    },
+    DocsExample {
+        slug: "progressive-blur",
+        example: "progressive-blur-hover",
+        title: "Progressive blur with hover",
+        page_title: "Progressive blur",
+        anchor: "progressive-blur-with-hover",
+        demo: progressive_blur_hover_demo,
+    },
+    DocsExample {
+        slug: "progressive-blur",
+        example: "progressive-blur-slider",
+        title: "Progressive blur with slider and different directions",
+        page_title: "Progressive blur",
+        anchor: "progressive-blur-with-slider-and-different-directions",
+        demo: progressive_blur_slider_demo,
+    },
+    DocsExample {
+        slug: "progressive-blur",
+        example: "progressive-blur-scroll",
+        title: "Progressive blur over a scrolling list",
+        page_title: "Progressive blur",
+        anchor: "progressive-blur-over-a-scrolling-list",
+        demo: progressive_blur_scroll_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2147,6 +2191,30 @@ fn post_card_text_demo() -> Element {
 fn post_card_media_demo() -> Element {
     rsx! {
         PostCardMedia {}
+    }
+}
+
+fn progressive_blur_basic_demo() -> Element {
+    rsx! {
+        ProgressiveBlurBasic {}
+    }
+}
+
+fn progressive_blur_hover_demo() -> Element {
+    rsx! {
+        ProgressiveBlurHover {}
+    }
+}
+
+fn progressive_blur_slider_demo() -> Element {
+    rsx! {
+        ProgressiveBlurSlider {}
+    }
+}
+
+fn progressive_blur_scroll_demo() -> Element {
+    rsx! {
+        ProgressiveBlurScroll {}
     }
 }
 

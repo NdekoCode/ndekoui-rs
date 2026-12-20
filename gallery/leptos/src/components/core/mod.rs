@@ -87,6 +87,8 @@ pub mod motion_number;
 pub mod orbiting_circles;
 #[path = "../../../../../registry/leptos/core/post_card.rs"]
 pub mod post_card;
+#[path = "../../../../../registry/leptos/core/progressive_blur.rs"]
+pub mod progressive_blur;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
