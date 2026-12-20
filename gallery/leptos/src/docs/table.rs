@@ -159,6 +159,12 @@ mod image_comparison_custom_slider;
 mod image_reveal_portfolio;
 #[path = "image_reveal/image_reveal_compact.rs"]
 mod image_reveal_compact;
+#[path = "image_tabs/image_tabs_features.rs"]
+mod image_tabs_features;
+#[path = "image_tabs/image_tabs_thumbnails.rs"]
+mod image_tabs_thumbnails;
+#[path = "image_tabs/image_tabs_seasons.rs"]
+mod image_tabs_seasons;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -264,6 +270,9 @@ use self::image_comparison_hover::ImageComparisonHover;
 use self::image_comparison_spring::ImageComparisonSpring;
 use self::image_reveal_compact::ImageRevealCompact;
 use self::image_reveal_portfolio::ImageRevealPortfolio;
+use self::image_tabs_features::ImageTabsFeatures;
+use self::image_tabs_seasons::ImageTabsSeasons;
+use self::image_tabs_thumbnails::ImageTabsThumbnails;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -914,6 +923,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: image_reveal_compact_demo,
     },
     DocsExample {
+        slug: "image-tabs",
+        example: "image-tabs-features",
+        title: "Tabs with text and image",
+        page_title: "Image Tabs",
+        anchor: "tabs-with-text-and-image",
+        demo: image_tabs_features_demo,
+    },
+    DocsExample {
+        slug: "image-tabs",
+        example: "image-tabs-thumbnails",
+        title: "Image thumbnails as tabs",
+        page_title: "Image Tabs",
+        anchor: "image-thumbnails-as-tabs",
+        demo: image_tabs_thumbnails_demo,
+    },
+    DocsExample {
+        slug: "image-tabs",
+        example: "image-tabs-seasons",
+        title: "Image first",
+        page_title: "Image Tabs",
+        anchor: "image-first",
+        demo: image_tabs_seasons_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1325,6 +1358,18 @@ fn image_reveal_portfolio_demo() -> AnyView {
 
 fn image_reveal_compact_demo() -> AnyView {
     view! { <ImageRevealCompact /> }.into_any()
+}
+
+fn image_tabs_features_demo() -> AnyView {
+    view! { <ImageTabsFeatures /> }.into_any()
+}
+
+fn image_tabs_thumbnails_demo() -> AnyView {
+    view! { <ImageTabsThumbnails /> }.into_any()
+}
+
+fn image_tabs_seasons_demo() -> AnyView {
+    view! { <ImageTabsSeasons /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {

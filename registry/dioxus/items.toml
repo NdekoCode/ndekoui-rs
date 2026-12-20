@@ -111,6 +111,9 @@ crates = ["ndekoui-dioxus"]
 [motion-image-reveal]
 crates = ["ndekoui-dioxus"]
 
+[motion-image-tabs]
+crates = ["ndekoui-dioxus"]
+
 [motion-infinite-slider]
 crates = ["ndekoui-dioxus"]
 
