@@ -1,0 +1,101 @@
+//! The slider that slows under the pointer of ndekoui's Infinite slider page, as
+//! `app/docs/infinite-slider/infinite-slider-hover-speed.tsx` draws it.
+
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+use ndekoui_dioxus::icons::HeadphonesIcon;
+
+use crate::components::core::infinite_slider::InfiniteSlider;
+
+struct Tone {
+    tile: &'static str,
+    gem: &'static str,
+}
+
+const TONES: [Tone; 5] = [
+    Tone {
+        tile: "bg-primary/10",
+        gem: "[--gem:var(--primary)]",
+    },
+    Tone {
+        tile: "bg-success/10",
+        gem: "[--gem:var(--success)]",
+    },
+    Tone {
+        tile: "bg-warning/10",
+        gem: "[--gem:var(--warning)]",
+    },
+    Tone {
+        tile: "bg-info/10",
+        gem: "[--gem:var(--info)]",
+    },
+    Tone {
+        tile: "bg-foreground/[0.04]",
+        gem: "[--gem:var(--muted-foreground)]",
+    },
+];
+
+#[derive(PartialEq)]
+struct Playlist {
+    title: &'static str,
+    tracks: u32,
+}
+
+const TILE: &str = "flex aspect-square w-[120px] flex-col justify-between rounded-lg p-2.5";
+
+const GEM: &str = "gem-plate grid size-7 place-items-center rounded-md";
+
+#[component]
+fn PlaylistTile(playlist: &'static Playlist, index: usize) -> Element {
+    let tone = &TONES[index % TONES.len()];
+
+    rsx! {
+        div { class: cn(&[TILE, tone.tile]),
+            span { class: cn(&[GEM, tone.gem]),
+                HeadphonesIcon { class: "size-3.5" }
+            }
+            span { class: "flex flex-col",
+                span { class: "text-foreground text-xs font-medium", {playlist.title} }
+                span { class: "text-muted-foreground text-xs tabular-nums", "{playlist.tracks} tracks" }
+            }
+        }
+    }
+}
+
+const PLAYLISTS: [Playlist; 6] = [
+    Playlist {
+        title: "Deep focus",
+        tracks: 42,
+    },
+    Playlist {
+        title: "Morning run",
+        tracks: 28,
+    },
+    Playlist {
+        title: "Rainy commute",
+        tracks: 35,
+    },
+    Playlist {
+        title: "Sunday kitchen",
+        tracks: 19,
+    },
+    Playlist {
+        title: "Late night drive",
+        tracks: 31,
+    },
+    Playlist {
+        title: "Study hall",
+        tracks: 54,
+    },
+];
+
+#[component]
+pub fn InfiniteSliderHoverSpeed() -> Element {
+    rsx! {
+        InfiniteSlider { speed_on_hover: 20.0, gap: 24.0,
+            for (index , playlist) in PLAYLISTS.iter().enumerate() {
+                PlaylistTile { key: "{playlist.title}", playlist, index }
+            }
+        }
+    }
+}

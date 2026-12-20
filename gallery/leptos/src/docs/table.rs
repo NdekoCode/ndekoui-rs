@@ -51,6 +51,12 @@ mod border_trail_card_1;
 mod border_trail_card_2;
 #[path = "border_trail/border_trail_textarea.rs"]
 mod border_trail_textarea;
+#[path = "infinite_slider/infinite_slider_basic.rs"]
+mod infinite_slider_basic;
+#[path = "infinite_slider/infinite_slider_hover_speed.rs"]
+mod infinite_slider_hover_speed;
+#[path = "infinite_slider/infinite_slider_vertical.rs"]
+mod infinite_slider_vertical;
 #[path = "motion_number/motion_number_price.rs"]
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
@@ -92,6 +98,9 @@ use self::border_beam_sync::BorderBeamSync;
 use self::border_trail_card_1::BorderTrailCard1;
 use self::border_trail_card_2::BorderTrailCard2;
 use self::border_trail_textarea::BorderTrailTextarea;
+use self::infinite_slider_basic::InfiniteSliderBasic;
+use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
+use self::infinite_slider_vertical::InfiniteSliderVertical;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
@@ -305,6 +314,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: border_trail_textarea_demo,
     },
     DocsExample {
+        slug: "infinite-slider",
+        example: "infinite-slider-basic",
+        title: "Infinite Slider basic",
+        page_title: "Infinite Slider",
+        anchor: "infinite-slider-basic",
+        demo: infinite_slider_basic_demo,
+    },
+    DocsExample {
+        slug: "infinite-slider",
+        example: "infinite-slider-hover-speed",
+        title: "Infinite Slider hover speed",
+        page_title: "Infinite Slider",
+        anchor: "infinite-slider-hover-speed",
+        demo: infinite_slider_hover_speed_demo,
+    },
+    DocsExample {
+        slug: "infinite-slider",
+        example: "infinite-slider-vertical",
+        title: "Infinite Slider vertical",
+        page_title: "Infinite Slider",
+        anchor: "infinite-slider-vertical",
+        demo: infinite_slider_vertical_demo,
+    },
+    DocsExample {
         slug: "motion-number",
         example: "motion-number-price",
         title: "Price with a plan switch",
@@ -460,6 +493,18 @@ fn border_trail_card_2_demo() -> AnyView {
 
 fn border_trail_textarea_demo() -> AnyView {
     view! { <BorderTrailTextarea /> }.into_any()
+}
+
+fn infinite_slider_basic_demo() -> AnyView {
+    view! { <InfiniteSliderBasic /> }.into_any()
+}
+
+fn infinite_slider_hover_speed_demo() -> AnyView {
+    view! { <InfiniteSliderHoverSpeed /> }.into_any()
+}
+
+fn infinite_slider_vertical_demo() -> AnyView {
+    view! { <InfiniteSliderVertical /> }.into_any()
 }
 
 fn motion_number_price_demo() -> AnyView {
