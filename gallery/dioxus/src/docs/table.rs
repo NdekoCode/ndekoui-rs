@@ -51,6 +51,24 @@ mod border_trail_card_1;
 mod border_trail_card_2;
 #[path = "border_trail/border_trail_textarea.rs"]
 mod border_trail_textarea;
+#[path = "carousel/carousel_basic.rs"]
+mod carousel_basic;
+#[path = "carousel/carousel_custom_sizes.rs"]
+mod carousel_custom_sizes;
+#[path = "carousel/carousel_spacing.rs"]
+mod carousel_spacing;
+#[path = "carousel/carousel_custom_indicator.rs"]
+mod carousel_custom_indicator;
+#[path = "carousel/carousel_autoplay.rs"]
+mod carousel_autoplay;
+#[path = "carousel/carousel_thumbnails.rs"]
+mod carousel_thumbnails;
+#[path = "carousel/carousel_slides_per_view.rs"]
+mod carousel_slides_per_view;
+#[path = "carousel/carousel_vertical.rs"]
+mod carousel_vertical;
+#[path = "carousel/carousel_auto_scroll.rs"]
+mod carousel_auto_scroll;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -98,6 +116,15 @@ use self::border_beam_sync::BorderBeamSync;
 use self::border_trail_card_1::BorderTrailCard1;
 use self::border_trail_card_2::BorderTrailCard2;
 use self::border_trail_textarea::BorderTrailTextarea;
+use self::carousel_auto_scroll::CarouselAutoScroll;
+use self::carousel_autoplay::CarouselAutoplay;
+use self::carousel_basic::CarouselBasic;
+use self::carousel_custom_indicator::CarouselCustomIndicator;
+use self::carousel_custom_sizes::CarouselCustomSizes;
+use self::carousel_slides_per_view::CarouselSlidesPerView;
+use self::carousel_spacing::CarouselSpacing;
+use self::carousel_thumbnails::CarouselThumbnailsExample;
+use self::carousel_vertical::CarouselVertical;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -312,6 +339,78 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         page_title: "Border Trail",
         anchor: "border-trail-textarea",
         demo: border_trail_textarea_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-basic",
+        title: "Carousel basic",
+        page_title: "Carousel",
+        anchor: "carousel-basic",
+        demo: carousel_basic_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-custom-sizes",
+        title: "Carousel with custom sizes",
+        page_title: "Carousel",
+        anchor: "carousel-with-custom-sizes",
+        demo: carousel_custom_sizes_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-spacing",
+        title: "Carousel with custom sizes and spacing",
+        page_title: "Carousel",
+        anchor: "carousel-with-custom-sizes-and-spacing",
+        demo: carousel_spacing_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-custom-indicator",
+        title: "Carousel with custom indicators",
+        page_title: "Carousel",
+        anchor: "carousel-with-custom-indicators",
+        demo: carousel_custom_indicator_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-autoplay",
+        title: "Autoplay and loop",
+        page_title: "Carousel",
+        anchor: "autoplay-and-loop",
+        demo: carousel_autoplay_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-thumbnails",
+        title: "Thumbnails",
+        page_title: "Carousel",
+        anchor: "thumbnails",
+        demo: carousel_thumbnails_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-slides-per-view",
+        title: "Slides per view",
+        page_title: "Carousel",
+        anchor: "slides-per-view",
+        demo: carousel_slides_per_view_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-vertical",
+        title: "Vertical",
+        page_title: "Carousel",
+        anchor: "vertical",
+        demo: carousel_vertical_demo,
+    },
+    DocsExample {
+        slug: "carousel",
+        example: "carousel-auto-scroll",
+        title: "Auto-scroll",
+        page_title: "Carousel",
+        anchor: "auto-scroll",
+        demo: carousel_auto_scroll_demo,
     },
     DocsExample {
         slug: "infinite-slider",
@@ -542,6 +641,60 @@ fn border_trail_card_2_demo() -> Element {
 fn border_trail_textarea_demo() -> Element {
     rsx! {
         BorderTrailTextarea {}
+    }
+}
+
+fn carousel_basic_demo() -> Element {
+    rsx! {
+        CarouselBasic {}
+    }
+}
+
+fn carousel_custom_sizes_demo() -> Element {
+    rsx! {
+        CarouselCustomSizes {}
+    }
+}
+
+fn carousel_spacing_demo() -> Element {
+    rsx! {
+        CarouselSpacing {}
+    }
+}
+
+fn carousel_custom_indicator_demo() -> Element {
+    rsx! {
+        CarouselCustomIndicator {}
+    }
+}
+
+fn carousel_autoplay_demo() -> Element {
+    rsx! {
+        CarouselAutoplay {}
+    }
+}
+
+fn carousel_thumbnails_demo() -> Element {
+    rsx! {
+        CarouselThumbnailsExample {}
+    }
+}
+
+fn carousel_slides_per_view_demo() -> Element {
+    rsx! {
+        CarouselSlidesPerView {}
+    }
+}
+
+fn carousel_vertical_demo() -> Element {
+    rsx! {
+        CarouselVertical {}
+    }
+}
+
+fn carousel_auto_scroll_demo() -> Element {
+    rsx! {
+        CarouselAutoScroll {}
     }
 }
 
