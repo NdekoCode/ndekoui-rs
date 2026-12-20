@@ -233,11 +233,11 @@ Today `cli/` holds `init`, `add`, `list` and `mcp` (see "MCP"). They read the pu
 
 ## MCP
 
-- The hosted ndekoui server (`/mcp`) gains an optional `framework` argument on `search_items`, `list_items`, `get_item`, `get_install_command` and `get_theme`: `react` (the default), `leptos` or `dioxus`. Nothing changes for today's callers.
+- The hosted ndekoui server (`/mcp`) gains an optional `framework` argument on `search_items`, `list_items`, `get_item`, `get_install_command`, `get_theme` and `list_categories`: `react` (the default), `leptos` or `dioxus`. Nothing changes for today's callers.
 - `cargo ndekoui mcp` serves the same tools over stdio with the official `rmcp` crate.
 - `cargo ndekoui mcp init --client claude|cursor|vscode|codex` writes the configuration for that editor.
 
-Today `cargo ndekoui mcp` serves the five tools, and `mcp init` writes the setting each editor reads to start it. The hosted `framework` argument is not written yet.
+Today `cargo ndekoui mcp` serves the seven tools and the two prompts of the hosted server, with a Rust edition of the design guidelines, and `mcp init` writes the setting each editor reads to start it. The hosted `framework` argument is not written yet.
 
 - The server is named `ndeko-ui-rs`, titled `ndekoui for Rust`. It keeps the hosted tools' names, arguments, answers and wording wherever they apply to Rust. It is read-only, and each tool says so in its annotations.
 - It reads the registry the other commands read: the public one, or the address or folder that `--registry` gives. Each call reads the files it needs again, so a rebuilt registry shows at the next call.

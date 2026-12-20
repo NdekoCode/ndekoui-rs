@@ -3,9 +3,12 @@
 //! with the tools of ndekoui's hosted server. It never changes a project.
 
 mod catalogue;
+mod categories;
+mod guidelines;
 mod install;
 mod item;
 mod list;
+mod prompts;
 mod search;
 mod server;
 mod setup;

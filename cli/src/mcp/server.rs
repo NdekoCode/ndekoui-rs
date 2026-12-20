@@ -1,18 +1,26 @@
-//! The server as an MCP client sees it: its name, its instructions and its
-//! tools, with the titles and descriptions of ndekoui's hosted server where
+//! The server as an MCP client sees it: its name, its instructions, its
+//! tools and its prompts, with the titles and descriptions of ndekoui's hosted server where
 //! they apply to Rust.
 
 use std::sync::Arc;
 
 use rmcp::handler::server::wrapper::Parameters;
-use rmcp::model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig};
-use rmcp::{ErrorData, ServerHandler, tool, tool_handler, tool_router};
+use rmcp::model::{
+    CallToolResult, ContentBlock, Implementation, PromptMessage, ServerCapabilities, ServerConfig,
+};
+use rmcp::{
+    ErrorData, ServerHandler, prompt, prompt_handler, prompt_router, tool, tool_handler,
+    tool_router,
+};
 use tokio::task;
 
 use super::Sources;
+use super::categories::{self, CategoriesArguments};
+use super::guidelines::{self, GuidelinesArguments};
 use super::install::{self, InstallArguments};
 use super::item::{self, ItemArguments};
 use super::list::{self, ListArguments};
+use super::prompts::{self, BuildPageArguments, RebuildScreenArguments};
 use super::search::{self, SearchArguments};
 use super::theme::{self, ThemeArguments};
 
@@ -21,7 +29,7 @@ pub const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
     "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
-    "Find pieces with search_items, or browse with list_items. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
+    "Find pieces with search_items, or browse with list_categories and list_items. Before writing UI around them, read get_design_guidelines once. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );
 
@@ -59,7 +67,7 @@ impl Server {
 
     #[tool(
         title = "List items",
-        description = "List ndekoui registry items of one kind. Kinds: primitive (building blocks such as button or dialog), component (ready compositions such as accordion-01), block (product sections such as heroes-01), template (whole pages), motion (animation components) and lib (theme, utilities, icons, sample images, hooks). Narrow with category: a category or group slug such as accordion, heroes or application. Paged with offset and limit.",
+        description = "List ndekoui registry items of one kind. Kinds: primitive (building blocks such as button or dialog), component (ready compositions such as accordion-01), block (product sections such as heroes-01), template (whole pages), motion (animation components) and lib (theme, utilities, icons, sample images, hooks). Narrow with category: a category or group slug such as accordion, heroes or application, or a component family such as forms or overlays. Paged with offset and limit.",
         annotations(
             title = "List items",
             read_only_hint = true,
@@ -136,14 +144,80 @@ impl Server {
         let work = move || theme::answer(&sources, &arguments);
         answer_off_thread(work).await
     }
+
+    #[tool(
+        title = "Get design guidelines",
+        description = "The rules for writing UI that looks and moves like ndekoui: surfaces and hairlines, radius, colour, type, how to compose the primitives in Rust, the motion signatures and their timing, and what to avoid. Call it once before writing UI. Pass section with a number or a title (\"7\", \"motion\") to read one section of the design system in full, or \"all\" for the whole document.",
+        annotations(
+            title = "Get design guidelines",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn get_design_guidelines(
+        &self,
+        Parameters(arguments): Parameters<GuidelinesArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let work = move || guidelines::answer(&arguments);
+        answer_off_thread(work).await
+    }
+
+    #[tool(
+        title = "List categories",
+        description = "The map of the ndekoui catalogue with counts: primitive groups, component families and their categories, block groups, template groups, motion groups and library items. Use the slugs it returns as the category of list_items.",
+        annotations(
+            title = "List categories",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn list_categories(
+        &self,
+        Parameters(arguments): Parameters<CategoriesArguments>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let sources = Arc::clone(&self.sources);
+        let work = move || categories::answer(&sources, &arguments);
+        answer_off_thread(work).await
+    }
+}
+
+#[prompt_router]
+impl Server {
+    #[prompt(
+        title = "Build a page with ndekoui",
+        description = "Plans and builds a page from ndekoui blocks and components, following the design guidelines."
+    )]
+    async fn build_page(
+        &self,
+        Parameters(arguments): Parameters<BuildPageArguments>,
+    ) -> Result<Vec<PromptMessage>, ErrorData> {
+        prompts::build_page(&arguments).map_err(refused_request)
+    }
+
+    #[prompt(
+        title = "Rebuild a screen with ndekoui",
+        description = "Replaces the hand-made parts of an existing screen with the matching ndekoui pieces, keeping its data and behaviour."
+    )]
+    async fn rebuild_screen(
+        &self,
+        Parameters(arguments): Parameters<RebuildScreenArguments>,
+    ) -> Result<Vec<PromptMessage>, ErrorData> {
+        prompts::rebuild_screen(&arguments).map_err(refused_request)
+    }
 }
 
 #[tool_handler]
+#[prompt_handler]
 impl ServerHandler for Server {
     fn get_info(&self) -> ServerConfig {
         let builder = ServerCapabilities::builder();
         let with_tools = builder.enable_tools();
-        let capabilities = with_tools.build();
+        let with_prompts = with_tools.enable_prompts();
+        let capabilities = with_prompts.build();
         let version = env!("CARGO_PKG_VERSION");
         let identity = Implementation::new(NAME, version);
         let titled = identity.with_title(TITLE);
@@ -166,6 +240,10 @@ where
         .map_err(|error| ErrorData::internal_error(error.to_string(), None))?;
     let answer = outcome.unwrap_or_else(refusal);
     Ok(answer)
+}
+
+fn refused_request(message: String) -> ErrorData {
+    ErrorData::invalid_params(message, None)
 }
 
 fn refusal(message: String) -> CallToolResult {

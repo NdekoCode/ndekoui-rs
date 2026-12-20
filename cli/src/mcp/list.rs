@@ -12,12 +12,12 @@ use crate::flavour::Flavour;
 const DEFAULT_LIMIT: usize = 50;
 const MAX_LIMIT: usize = 200;
 const MAX_CATEGORY_LENGTH: usize = 80;
-const CATEGORY_HINT: &str = "Nothing in that category. Call list_items without category to see the categories of that kind.";
+const CATEGORY_HINT: &str = "Nothing in that category. Call list_categories for the slugs.";
 
 #[derive(Deserialize, JsonSchema)]
 pub struct ListArguments {
     kind: ItemKind,
-    /// A category or group slug (accordion, heroes, application)
+    /// A category or group slug (accordion, heroes, application) or a component family (forms, overlays)
     #[schemars(length(max = MAX_CATEGORY_LENGTH))]
     category: Option<String>,
     #[serde(default)]
