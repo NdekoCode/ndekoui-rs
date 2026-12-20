@@ -93,6 +93,12 @@ mod dialog_custom_variants_transtion;
 mod dialog_custom_exit;
 #[path = "dialog/dialog_custom_backdrop.rs"]
 mod dialog_custom_backdrop;
+#[path = "directional_drawer/directional_drawer_sides.rs"]
+mod directional_drawer_sides;
+#[path = "directional_drawer/directional_drawer_share.rs"]
+mod directional_drawer_share;
+#[path = "directional_drawer/directional_drawer_filters.rs"]
+mod directional_drawer_filters;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -161,6 +167,9 @@ use self::dialog_controlled::DialogControlled;
 use self::dialog_custom_backdrop::DialogCustomBackdrop;
 use self::dialog_custom_exit::DialogCustomExit;
 use self::dialog_custom_variants_transtion::DialogCustomVariantsTransition;
+use self::directional_drawer_filters::DirectionalDrawerFilters;
+use self::directional_drawer_share::DirectionalDrawerShare;
+use self::directional_drawer_sides::DirectionalDrawerSides;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -545,6 +554,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: dialog_custom_backdrop_demo,
     },
     DocsExample {
+        slug: "directional-drawer",
+        example: "directional-drawer-sides",
+        title: "Any side",
+        page_title: "Directional Drawer",
+        anchor: "any-side",
+        demo: directional_drawer_sides_demo,
+    },
+    DocsExample {
+        slug: "directional-drawer",
+        example: "directional-drawer-share",
+        title: "Share sheet",
+        page_title: "Directional Drawer",
+        anchor: "share-sheet",
+        demo: directional_drawer_share_demo,
+    },
+    DocsExample {
+        slug: "directional-drawer",
+        example: "directional-drawer-filters",
+        title: "Filters panel",
+        page_title: "Directional Drawer",
+        anchor: "filters-panel",
+        demo: directional_drawer_filters_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -899,6 +932,24 @@ fn dialog_custom_exit_demo() -> Element {
 fn dialog_custom_backdrop_demo() -> Element {
     rsx! {
         DialogCustomBackdrop {}
+    }
+}
+
+fn directional_drawer_sides_demo() -> Element {
+    rsx! {
+        DirectionalDrawerSides {}
+    }
+}
+
+fn directional_drawer_share_demo() -> Element {
+    rsx! {
+        DirectionalDrawerShare {}
+    }
+}
+
+fn directional_drawer_filters_demo() -> Element {
+    rsx! {
+        DirectionalDrawerFilters {}
     }
 }
 
