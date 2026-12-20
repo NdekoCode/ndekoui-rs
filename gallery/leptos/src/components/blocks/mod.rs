@@ -40,6 +40,8 @@ pub mod agent_review_04;
 pub mod agent_review_05;
 #[path = "../../../../../registry/leptos/blocks/ai_data/ai_data_01/mod.rs"]
 pub mod ai_data_01;
+#[path = "../../../../../registry/leptos/blocks/ai_data/ai_data_02/mod.rs"]
+pub mod ai_data_02;
 #[path = "../../../../../registry/leptos/blocks/ai_data/ai_data_03/mod.rs"]
 pub mod ai_data_03;
 #[path = "../../../../../registry/leptos/blocks/ai_product/ai_product_01/mod.rs"]

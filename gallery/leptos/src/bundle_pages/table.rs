@@ -25,6 +25,7 @@ use crate::components::blocks::agent_review_03::AgentReview03;
 use crate::components::blocks::agent_review_04::AgentReview04;
 use crate::components::blocks::agent_review_05::AgentReview05;
 use crate::components::blocks::ai_data_01::AiData01;
+use crate::components::blocks::ai_data_02::AiData02;
 use crate::components::blocks::ai_data_03::AiData03;
 use crate::components::blocks::ai_product_01::AiProduct01;
 use crate::components::blocks::ai_product_02::AiProduct02;
@@ -283,6 +284,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "ai-data-01",
         title: "Table you can ask",
         demo: ai_data_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-data",
+        name: "ai-data-02",
+        title: "Calendar with an assistant",
+        demo: ai_data_02,
     },
     BundlePage {
         kind: "blocks",
@@ -1207,6 +1215,10 @@ fn agent_review_05() -> AnyView {
 
 fn ai_data_01() -> AnyView {
     view! { <AiData01 /> }.into_any()
+}
+
+fn ai_data_02() -> AnyView {
+    view! { <AiData02 /> }.into_any()
 }
 
 fn ai_data_03() -> AnyView {
