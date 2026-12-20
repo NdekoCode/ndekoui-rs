@@ -18,6 +18,8 @@ pub mod agent_ops_02;
 pub mod agent_ops_03;
 #[path = "../../../../../registry/leptos/blocks/agent_ops/agent_ops_04/mod.rs"]
 pub mod agent_ops_04;
+#[path = "../../../../../registry/leptos/blocks/agent_ops/agent_ops_05/mod.rs"]
+pub mod agent_ops_05;
 #[path = "../../../../../registry/leptos/blocks/agent_ops/agent_ops_06/mod.rs"]
 pub mod agent_ops_06;
 #[path = "../../../../../registry/leptos/blocks/agent_ops/agent_ops_07/mod.rs"]

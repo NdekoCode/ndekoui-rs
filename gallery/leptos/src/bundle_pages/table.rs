@@ -14,6 +14,7 @@ use crate::components::blocks::agent_ops_01::AgentOps01;
 use crate::components::blocks::agent_ops_02::AgentOps02;
 use crate::components::blocks::agent_ops_03::AgentOps03;
 use crate::components::blocks::agent_ops_04::AgentOps04;
+use crate::components::blocks::agent_ops_05::AgentOps05;
 use crate::components::blocks::agent_ops_06::AgentOps06;
 use crate::components::blocks::agent_ops_07::AgentOps07;
 use crate::components::blocks::agent_ops_08::AgentOps08;
@@ -203,6 +204,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "agent-ops-04",
         title: "MCP servers",
         demo: agent_ops_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "agent-ops",
+        name: "agent-ops-05",
+        title: "MCP install",
+        demo: agent_ops_05,
     },
     BundlePage {
         kind: "blocks",
@@ -1139,6 +1147,10 @@ fn agent_ops_03() -> AnyView {
 
 fn agent_ops_04() -> AnyView {
     view! { <AgentOps04 /> }.into_any()
+}
+
+fn agent_ops_05() -> AnyView {
+    view! { <AgentOps05 /> }.into_any()
 }
 
 fn agent_ops_06() -> AnyView {
