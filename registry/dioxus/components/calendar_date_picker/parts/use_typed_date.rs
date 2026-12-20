@@ -260,6 +260,7 @@ pub fn use_typed_date(
             today,
             with_time,
             is_day_first: is_day_first(),
+            looks_back: false,
         };
         read_typed_date(&text.read(), options)
     });

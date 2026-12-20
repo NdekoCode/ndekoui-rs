@@ -278,6 +278,7 @@ pub fn use_typed_date(
             today,
             with_time,
             is_day_first: is_day_first.get(),
+            looks_back: false,
         };
         text.with(|text| read_typed_date(text, options))
     });
