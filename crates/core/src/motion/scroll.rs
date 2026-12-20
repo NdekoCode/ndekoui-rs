@@ -4,9 +4,9 @@
 //! runs while the page scrolls, as `useVelocity` and `useSpring` give it to
 //! ndekoui's marquees.
 //!
-//! Ported from `framer-motion` 14.9.1 (`render/dom/scroll`) and
-//! `motion-dom` 14.9.1 (`utils/interpolate.mjs`), MIT License, Copyright
-//! (c) 2024 Motion B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `framer-motion` 14.9.1 (`render/dom/scroll`) and `motion-dom`
+//! 14.9.1 (`utils/interpolate.mjs`). THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use super::follow::SpringFollow;
 use super::size::MeasuredSize;

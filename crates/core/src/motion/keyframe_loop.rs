@@ -21,8 +21,8 @@
 //! assert_eq!(plan.tracks[0].delay_ms, 160.0);
 //! ```
 //!
-//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use super::transition::{CubicBezier, MILLISECONDS_PER_SECOND};
 use crate::js::js_number;

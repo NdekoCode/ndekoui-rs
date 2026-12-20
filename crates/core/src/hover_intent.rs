@@ -17,10 +17,8 @@
 //! A [`DelayGroup`] is a tooltip provider: once one of its popups is open,
 //! the next opens at once and the first closes.
 //!
-//! Ported from Base UI 1.9.0, MIT License, Copyright (c) 2019 Material-UI
-//! SAS, whose floating-ui-react hooks come from Floating UI, MIT License,
-//! Copyright (c) 2021-present Floating UI contributors.
-//! THIRD_PARTY_NOTICES.md holds both notices.
+//! Ported from Base UI 1.9.0, whose floating-ui-react hooks come from Floating
+//! UI. THIRD_PARTY_NOTICES.md holds both notices.
 
 mod delay_group;
 mod intent;

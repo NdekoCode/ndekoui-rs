@@ -9,8 +9,8 @@
 //! Ported from `motion-dom` 14.9.1 (`gestures/pan/PanSession.mjs`,
 //! `gestures/drag/utils/constraints.mjs`,
 //! `gestures/drag/VisualElementDragControls.mjs` and
-//! `animation/generators/inertia.mjs`), MIT License, Copyright (c) 2024
-//! Motion B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! `animation/generators/inertia.mjs`). THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use super::pop::Point;
 use super::spring::{Spring, SpringOptions, SpringSample};

@@ -10,8 +10,7 @@
 //! and says what the list shows. A scroll to the bottom is a [`ScrollRun`],
 //! which the flavour plays one animation frame at a time.
 //!
-//! Ported from `use-stick-to-bottom` 1.1.6 (`dist/useStickToBottom.js`),
-//! MIT License, Copyright (c) 2024 - present StackBlitz.
+//! Ported from `use-stick-to-bottom` 1.1.6 (`dist/useStickToBottom.js`).
 //! THIRD_PARTY_NOTICES.md holds the full notice.
 
 /// How far above its bottom, in pixels, the list still counts as at it.

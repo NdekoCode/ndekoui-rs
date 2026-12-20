@@ -8,10 +8,8 @@
 // desktop and mobile run Rust outside the webview, so the page work stays
 // here, next to the events.
 //
-// Ported from Base UI 1.9.0, MIT License, Copyright (c) 2019 Material-UI
-// SAS, whose hover hooks come from Floating UI, MIT License, Copyright (c)
-// 2021-present Floating UI contributors. THIRD_PARTY_NOTICES.md holds both
-// notices.
+// Ported from Base UI 1.9.0, whose hover hooks come from Floating UI.
+// THIRD_PARTY_NOTICES.md holds both notices.
 const positionerAttribute = "data-ndekoui-positioner";
 const positionerSelector = `[${positionerAttribute}]`;
 // The block each scope carries, page-wide, as Base UI's

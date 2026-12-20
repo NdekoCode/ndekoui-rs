@@ -20,8 +20,8 @@
 //! }
 //! ```
 //!
-//! Ported from `use-stick-to-bottom` 1.1.6, MIT License, Copyright (c)
-//! 2024 - present StackBlitz. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `use-stick-to-bottom` 1.1.6. THIRD_PARTY_NOTICES.md holds the
+//! full notice.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 

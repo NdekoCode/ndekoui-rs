@@ -2,10 +2,8 @@
 //! placed with `position: absolute`: the anchor's box in the positioner's
 //! offset parent, the sizes, and the room each element shows in.
 //!
-//! Ported from floating-ui 1.8.0 (`@floating-ui/dom` and the DOM helpers
-//! of `@floating-ui/utils` 0.2.12), MIT License, Copyright (c)
-//! 2021-present Floating UI contributors. THIRD_PARTY_NOTICES.md holds the
-//! full notice.
+//! Ported from floating-ui 1.8.0 (`@floating-ui/dom` and the DOM helpers of
+//! `@floating-ui/utils` 0.2.12). THIRD_PARTY_NOTICES.md holds the full notice.
 
 use js_sys::{Function, Reflect};
 use leptos::wasm_bindgen::{JsCast, JsValue};

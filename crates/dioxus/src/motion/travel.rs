@@ -29,8 +29,8 @@
 //! once it has arrived. The script follows the rules of `travel_start` in
 //! `ndekoui-core`.
 //!
-//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use std::cell::RefCell;
 use std::hash::{DefaultHasher, Hash, Hasher};

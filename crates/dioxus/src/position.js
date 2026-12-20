@@ -7,8 +7,7 @@
 // it asks for and measures again.
 //
 // Ported from floating-ui 1.8.0 (`@floating-ui/dom` and the DOM helpers of
-// `@floating-ui/utils` 0.2.12), MIT License, Copyright (c) 2021-present
-// Floating UI contributors. THIRD_PARTY_NOTICES.md holds the full notice.
+// `@floating-ui/utils` 0.2.12). THIRD_PARTY_NOTICES.md holds the full notice.
 const mark = "__MARK__";
 // floating-ui leaves a scrollbar gutter out of the viewport up to this
 // width.

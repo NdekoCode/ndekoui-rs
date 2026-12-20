@@ -1,12 +1,11 @@
-// A list that keeps its newest content in view, as use-stick-to-bottom
-// 1.1.6 holds ndekoui's chat container to its bottom. The script follows
-// the list in the page, since Dioxus desktop and mobile run Rust outside the
-// webview: it reads the element that scrolls, its scroll and wheel events
-// and its content's height, plays each scroll to the bottom one animation
-// frame at a time, and sends Rust what the list shows. It repeats
-// `stick_to_bottom.rs` of ndekoui-core, which ports `dist/useStickToBottom.js`
-// of use-stick-to-bottom 1.1.6 (MIT License, Copyright (c) 2024 - present
-// StackBlitz).
+// A list that keeps its newest content in view, as use-stick-to-bottom 1.1.6
+// holds ndekoui's chat container to its bottom. The script follows the list in
+// the page, since Dioxus desktop and mobile run Rust outside the webview: it
+// reads the element that scrolls, its scroll and wheel events and its
+// content's height, plays each scroll to the bottom one animation frame at a
+// time, and sends Rust what the list shows. It repeats `stick_to_bottom.rs` of
+// ndekoui-core, which ports `dist/useStickToBottom.js` of use-stick-to-bottom
+// 1.1.6. THIRD_PARTY_NOTICES.md holds the notice.
 const mark = "__MARK__";
 const scroll = document.querySelector(`[data-ndekoui-stick="${mark}"]`);
 const content = document.querySelector(`[data-ndekoui-stick-content="${mark}"]`);

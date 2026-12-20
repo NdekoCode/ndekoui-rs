@@ -12,8 +12,7 @@
 //! sensors, announcements), @dnd-kit/sortable 10.0.0 (`sortable.esm.js`:
 //! `arrayMove`, the list sorting strategies, `sortableKeyboardCoordinates`),
 //! @dnd-kit/utilities 3.2.2 (`CSS`) and @dnd-kit/modifiers 9.0.0
-//! (`restrictToHorizontalAxis`), MIT License, Copyright (c) 2021, Claudéric
-//! Demers. THIRD_PARTY_NOTICES.md holds the full notice.
+//! (`restrictToHorizontalAxis`). THIRD_PARTY_NOTICES.md holds the full notice.
 
 use std::cmp::Ordering;
 

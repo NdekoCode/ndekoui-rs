@@ -18,10 +18,8 @@
 //! first placement, and runs a placement again whenever the page scrolls,
 //! resizes, or the anchor or the popup changes size.
 //!
-//! The math is ported from floating-ui 1.8.0 (`@floating-ui/core`), MIT
-//! License, Copyright (c) 2021-present Floating UI contributors, and the
-//! chain from Base UI 1.9.0, MIT License, Copyright (c) 2019 Material-UI
-//! SAS. THIRD_PARTY_NOTICES.md holds both notices.
+//! The math is ported from floating-ui 1.8.0 (`@floating-ui/core`), and the
+//! chain from Base UI 1.9.0. THIRD_PARTY_NOTICES.md holds both notices.
 
 mod geometry;
 mod options;

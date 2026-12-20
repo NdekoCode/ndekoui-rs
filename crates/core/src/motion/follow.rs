@@ -3,8 +3,7 @@
 //! has.
 //!
 //! Ported from `motion-dom` 14.9.1 (`animation/FollowAnimation.mjs` and
-//! `value/utils/follow.mjs`), MIT License, Copyright (c) 2024 Motion B.V.
-//! THIRD_PARTY_NOTICES.md holds the full notice.
+//! `value/utils/follow.mjs`). THIRD_PARTY_NOTICES.md holds the full notice.
 
 use super::spring::{Spring, SpringOptions};
 

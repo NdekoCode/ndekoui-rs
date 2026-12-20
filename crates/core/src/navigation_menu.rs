@@ -3,8 +3,7 @@
 //! opens a trigger's content, whether a press on a trigger opens or closes
 //! the menu, and when the focus goes back to the trigger as it closes.
 //!
-//! Ported from Base UI 1.9.0, MIT License, Copyright (c) 2019 Material-UI
-//! SAS. THIRD_PARTY_NOTICES.md holds the notice.
+//! Ported from Base UI 1.9.0. THIRD_PARTY_NOTICES.md holds the notice.
 
 use crate::hover_intent::OpenedWith;
 use crate::orientation::Orientation;

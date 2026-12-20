@@ -22,8 +22,8 @@
 //! mobile run Rust outside the webview. The moves run with the Web
 //! Animations API, so inline styles stay the render's.
 //!
-//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 

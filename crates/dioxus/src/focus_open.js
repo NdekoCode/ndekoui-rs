@@ -6,9 +6,8 @@
 // a blur settles. Dioxus desktop and mobile run Rust outside the webview,
 // so the page work stays here, next to the events.
 //
-// Ported from Base UI 1.9.0, MIT License, Copyright (c) 2019 Material-UI
-// SAS, whose focus hook comes from Floating UI, MIT License, Copyright (c)
-// 2021-present Floating UI contributors.
+// Ported from Base UI 1.9.0, whose focus hook comes from Floating UI.
+// THIRD_PARTY_NOTICES.md holds the notice.
 const positionerAttribute = "data-ndekoui-positioner";
 // The elements that take typed text, as Base UI's `TYPEABLE_SELECTOR`.
 const typeableSelector =

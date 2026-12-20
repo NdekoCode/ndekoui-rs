@@ -3,9 +3,8 @@
 //! positioner scrolls or resizes, when the anchor or the positioner
 //! changes size, and when the anchor moves on the page.
 //!
-//! Ported from floating-ui 1.8.0 (`@floating-ui/dom`), MIT License,
-//! Copyright (c) 2021-present Floating UI contributors.
-//! THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from floating-ui 1.8.0 (`@floating-ui/dom`). THIRD_PARTY_NOTICES.md
+//! holds the full notice.
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};

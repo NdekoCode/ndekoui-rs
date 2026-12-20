@@ -5,9 +5,8 @@
 //! Up, Page Down, Home and End move the focus from day to day and turn the
 //! months, and one day button alone sits in the tab order.
 //!
-//! Ported from `react-day-picker` 9.14.0, MIT License, Copyright (c)
-//! 2014-2025 Giampaolo Bellavite and contributors. THIRD_PARTY_NOTICES.md
-//! holds the full notice.
+//! Ported from `react-day-picker` 9.14.0. THIRD_PARTY_NOTICES.md holds the
+//! full notice.
 //!
 //! ```ignore
 //! use leptos::prelude::*;

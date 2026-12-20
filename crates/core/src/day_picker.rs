@@ -6,9 +6,8 @@
 //! and the English labels of the `en-US` locale react-day-picker defaults
 //! to. The flavours' `DayPicker` parts draw what this module computes.
 //!
-//! Ported from `react-day-picker` 9.14.0, MIT License, Copyright (c)
-//! 2014-2025 Giampaolo Bellavite and contributors. THIRD_PARTY_NOTICES.md
-//! holds the full notice.
+//! Ported from `react-day-picker` 9.14.0. THIRD_PARTY_NOTICES.md holds the
+//! full notice.
 //!
 //! ```
 //! use ndekoui_core::date::CalendarDate;

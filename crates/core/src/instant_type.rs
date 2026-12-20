@@ -3,8 +3,7 @@
 //! press on its trigger, or moves within a tooltip provider's group shows
 //! and hides at once.
 //!
-//! Ported from Base UI 1.9.0, MIT License, Copyright (c) 2019 Material-UI
-//! SAS. THIRD_PARTY_NOTICES.md holds the notice.
+//! Ported from Base UI 1.9.0. THIRD_PARTY_NOTICES.md holds the notice.
 
 use crate::popup::OpenChangeReason;
 

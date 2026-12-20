@@ -2,8 +2,8 @@
 // it has gone, a value on a spring and the elements in view. It mirrors
 // `ndekoui-core`'s `motion::scroll` and `motion::follow`.
 //
-// Ported from framer-motion 14.9.1 and motion-dom 14.9.1, MIT License,
-// Copyright (c) 2024 Motion B.V. THIRD_PARTY_NOTICES.md holds the notice.
+// Ported from framer-motion 14.9.1 and motion-dom 14.9.1.
+// THIRD_PARTY_NOTICES.md holds the notice.
 const container = __CONTAINER__;
 const EDGES = { start: 0, center: 0.5, end: 1 };
 function frameLoop(task) {

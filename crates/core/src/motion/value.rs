@@ -4,8 +4,7 @@
 //! played from where the value is with that speed.
 //!
 //! Ported from `motion-dom` 14.9.1 (`value/index.mjs` and
-//! `animation/JSAnimation.mjs`), MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! `animation/JSAnimation.mjs`). THIRD_PARTY_NOTICES.md holds the full notice.
 
 use super::spring::{Spring, SpringSample};
 use super::transition::{CubicBezier, MILLISECONDS_PER_SECOND, Transition};

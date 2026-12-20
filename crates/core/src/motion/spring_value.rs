@@ -2,8 +2,8 @@
 //! does with `FollowAnimation`: a new target steers the running spring from
 //! where it is, at the speed it has. Times are in milliseconds.
 //!
-//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use super::spring::{Spring, SpringOptions};
 

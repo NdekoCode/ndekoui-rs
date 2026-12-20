@@ -3,7 +3,7 @@
 // says in its mark: its group, its side (`layer` or `source`), whether it
 // keeps its size, its shadow and its name.
 //
-// Ported from motion-dom 14.9.1, MIT License, Copyright (c) 2024 Motion B.V.
+// Ported from motion-dom 14.9.1. THIRD_PARTY_NOTICES.md holds the notice.
 const group = "__GROUP__";
 const isOpen = __OPEN__;
 const isCut = __CUT__;

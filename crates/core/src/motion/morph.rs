@@ -11,8 +11,8 @@
 //! their size on the way, and the last element fades out from the middle of
 //! the way while the new one fades in up to it.
 //!
-//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use super::transition::{CubicBezier, MILLISECONDS_PER_SECOND, Transition};
 use super::travel::PageBox;

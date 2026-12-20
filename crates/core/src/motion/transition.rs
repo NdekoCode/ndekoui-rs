@@ -3,8 +3,8 @@
 //! spring's timing function is the `linear()` curve motion hands the browser
 //! for it, sampled the same way, so CSS and motion draw the same movement.
 //!
-//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use super::spring::{MAX_SETTLE_TIME, Spring, SpringOptions};
 use crate::js::{js_number, js_round};

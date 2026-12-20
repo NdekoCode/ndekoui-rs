@@ -13,8 +13,8 @@
 //! around its top left corner and moves that corner by as much more, which
 //! draws the same box at every moment.
 //!
-//! Ported from `motion-dom` 14.9.1, MIT License, Copyright (c) 2024 Motion
-//! B.V. THIRD_PARTY_NOTICES.md holds the full notice.
+//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
+//! notice.
 
 use super::transition::Transition;
 use crate::js::js_number;
