@@ -101,6 +101,7 @@ use crate::components::blocks::heroes_09::Heroes09;
 use crate::components::blocks::heroes_10::Heroes10;
 use crate::components::blocks::heroes_11::Heroes11;
 use crate::components::blocks::heroes_12::Heroes12;
+use crate::components::blocks::heroes_13::Heroes13;
 use crate::components::blocks::integrations_01::Integrations01;
 use crate::components::blocks::integrations_02::Integrations02;
 use crate::components::blocks::integrations_03::Integrations03;
@@ -842,6 +843,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "heroes-12",
         title: "Hero with a drawn agent",
         demo: heroes_12,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "heroes",
+        name: "heroes-13",
+        title: "Cloud of points that follows the page",
+        demo: heroes_13,
     },
     BundlePage {
         kind: "blocks",
@@ -1916,6 +1924,12 @@ fn heroes_11() -> Element {
 fn heroes_12() -> Element {
     rsx! {
         Heroes12 {}
+    }
+}
+
+fn heroes_13() -> Element {
+    rsx! {
+        Heroes13 {}
     }
 }
 

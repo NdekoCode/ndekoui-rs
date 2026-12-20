@@ -3424,3 +3424,6 @@ crates = ["ndekoui-dioxus"]
 
 [application-14]
 crates = ["ndekoui-dioxus"]
+
+[heroes-13]
+crates = ["ndekoui-dioxus"]
