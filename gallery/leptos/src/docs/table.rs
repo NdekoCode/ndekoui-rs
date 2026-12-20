@@ -115,6 +115,12 @@ mod dotted_map_card;
 mod globe_cities;
 #[path = "globe/globe_focus.rs"]
 mod globe_focus;
+#[path = "glow_effect/glow_effect_card_background.rs"]
+mod glow_effect_card_background;
+#[path = "glow_effect/glow_effect_button.rs"]
+mod glow_effect_button;
+#[path = "glow_effect/glow_effect_card_mode.rs"]
+mod glow_effect_card_mode;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -198,6 +204,9 @@ use self::dotted_map_card::DottedMapCard;
 use self::dotted_map_offices::DottedMapOffices;
 use self::globe_cities::GlobeCities;
 use self::globe_focus::GlobeFocus;
+use self::glow_effect_button::GlowEffectButton;
+use self::glow_effect_card_background::GlowEffectCardBackground;
+use self::glow_effect_card_mode::GlowEffectCardMode;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -672,6 +681,30 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: globe_focus_demo,
     },
     DocsExample {
+        slug: "glow-effect",
+        example: "glow-effect-card-background",
+        title: "Glow effect static background",
+        page_title: "Glow Effect",
+        anchor: "glow-effect-static-background",
+        demo: glow_effect_card_background_demo,
+    },
+    DocsExample {
+        slug: "glow-effect",
+        example: "glow-effect-button",
+        title: "Glow effect button",
+        page_title: "Glow Effect",
+        anchor: "glow-effect-button",
+        demo: glow_effect_button_demo,
+    },
+    DocsExample {
+        slug: "glow-effect",
+        example: "glow-effect-card-mode",
+        title: "Glow effect card mode",
+        page_title: "Glow Effect",
+        anchor: "glow-effect-card-mode",
+        demo: glow_effect_card_mode_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -995,6 +1028,18 @@ fn globe_cities_demo() -> AnyView {
 
 fn globe_focus_demo() -> AnyView {
     view! { <GlobeFocus /> }.into_any()
+}
+
+fn glow_effect_card_background_demo() -> AnyView {
+    view! { <GlowEffectCardBackground /> }.into_any()
+}
+
+fn glow_effect_button_demo() -> AnyView {
+    view! { <GlowEffectButton /> }.into_any()
+}
+
+fn glow_effect_card_mode_demo() -> AnyView {
+    view! { <GlowEffectCardMode /> }.into_any()
 }
 
 fn infinite_slider_basic_demo() -> AnyView {

@@ -39,6 +39,8 @@ pub mod dotted_map;
 pub mod dotted_map_points;
 #[path = "../../../../../registry/dioxus/core/globe.rs"]
 pub mod globe;
+#[path = "../../../../../registry/dioxus/core/glow_effect.rs"]
+pub mod glow_effect;
 #[path = "../../../../../registry/dioxus/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]

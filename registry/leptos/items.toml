@@ -90,6 +90,9 @@ crates = ["ndekoui-leptos"]
 [motion-globe]
 crates = ["ndekoui-leptos"]
 
+[motion-glow-effect]
+crates = ["ndekoui-leptos"]
+
 [motion-infinite-slider]
 crates = ["ndekoui-leptos"]
 

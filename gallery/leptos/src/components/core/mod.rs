@@ -39,6 +39,8 @@ pub mod dotted_map;
 pub mod dotted_map_points;
 #[path = "../../../../../registry/leptos/core/globe.rs"]
 pub mod globe;
+#[path = "../../../../../registry/leptos/core/glow_effect.rs"]
+pub mod glow_effect;
 #[path = "../../../../../registry/leptos/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/leptos/core/motion_number.rs"]

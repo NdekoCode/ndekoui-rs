@@ -90,6 +90,9 @@ crates = ["ndekoui-dioxus"]
 [motion-globe]
 crates = ["ndekoui-dioxus"]
 
+[motion-glow-effect]
+crates = ["ndekoui-dioxus"]
+
 [motion-infinite-slider]
 crates = ["ndekoui-dioxus"]
 
