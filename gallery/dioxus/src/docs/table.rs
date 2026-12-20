@@ -235,6 +235,8 @@ mod morphing_popover_textarea;
 mod motion_number_price;
 #[path = "motion_number/motion_number_counter.rs"]
 mod motion_number_counter;
+#[path = "motion_number/motion_number_followers.rs"]
+mod motion_number_followers;
 #[path = "motion_number/motion_number_change.rs"]
 mod motion_number_change;
 #[path = "orbiting_circles/orbiting_circles_integrations.rs"]
@@ -550,6 +552,7 @@ use self::morphing_popover_custom_transition_variants::MorphingPopoverCustomTran
 use self::morphing_popover_textarea::MorphingPopoverTextarea;
 use self::motion_number_change::MotionNumberChange;
 use self::motion_number_counter::MotionNumberCounter;
+use self::motion_number_followers::MotionNumberFollowers;
 use self::motion_number_price::MotionNumberPrice;
 use self::orbiting_circles_integrations::OrbitingCirclesIntegrations;
 use self::orbiting_circles_team::OrbitingCirclesTeam;
@@ -1585,6 +1588,14 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         page_title: "Motion Number",
         anchor: "counter",
         demo: motion_number_counter_demo,
+    },
+    DocsExample {
+        slug: "motion-number",
+        example: "motion-number-followers",
+        title: "Compact count",
+        page_title: "Motion Number",
+        anchor: "compact-count",
+        demo: motion_number_followers_demo,
     },
     DocsExample {
         slug: "motion-number",
@@ -3063,6 +3074,12 @@ fn motion_number_price_demo() -> Element {
 fn motion_number_counter_demo() -> Element {
     rsx! {
         MotionNumberCounter {}
+    }
+}
+
+fn motion_number_followers_demo() -> Element {
+    rsx! {
+        MotionNumberFollowers {}
     }
 }
 
