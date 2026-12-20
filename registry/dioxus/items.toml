@@ -3379,3 +3379,6 @@ crates = ["ndekoui-dioxus"]
 
 [settings-06]
 crates = ["ndekoui-dioxus"]
+
+[task-detail-02]
+crates = ["ndekoui-dioxus"]

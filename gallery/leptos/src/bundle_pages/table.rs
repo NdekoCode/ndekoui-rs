@@ -135,6 +135,7 @@ use crate::components::blocks::settings_07::Settings07;
 use crate::components::blocks::stats_01::Stats01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::task_detail_01::TaskDetail01;
+use crate::components::blocks::task_detail_02::TaskDetail02;
 use crate::components::blocks::task_detail_03::TaskDetail03;
 use crate::components::blocks::task_detail_04::TaskDetail04;
 use crate::components::blocks::task_lists_01::TaskLists01;
@@ -1069,6 +1070,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     BundlePage {
         kind: "blocks",
         group: "task-detail",
+        name: "task-detail-02",
+        title: "Task page with a property rail",
+        demo: task_detail_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "task-detail",
         name: "task-detail-03",
         title: "Task with work tabs",
         demo: task_detail_03,
@@ -1743,6 +1751,10 @@ fn stats_02() -> AnyView {
 
 fn task_detail_01() -> AnyView {
     view! { <TaskDetail01 /> }.into_any()
+}
+
+fn task_detail_02() -> AnyView {
+    view! { <TaskDetail02 /> }.into_any()
 }
 
 fn task_detail_03() -> AnyView {
