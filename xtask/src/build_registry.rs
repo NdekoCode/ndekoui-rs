@@ -40,6 +40,10 @@ const UPSTREAM_ITEM_URL: &str = "https://ui.ndekocode.dev/r/";
 const RUST_ITEM_URL: &str = "https://ui.ndekocode.dev/r/rs/";
 /// The name the index file takes in each flavour folder.
 const RESERVED_NAME: &str = "index";
+/// illustration-12 names the points of the dotted map as an item. They are a
+/// file of the map's own item, and ndekoui has none by that name.
+const POINTS_ADDRESS: &str = "motion-dotted-map-points";
+const POINTS_ITEM: &str = "motion-dotted-map";
 /// The kind of ndekoui's plain files, such as sample-scenes' images, which
 /// both flavours ship as they are.
 const PLAIN_FILE_TYPE: &str = "registry:file";
@@ -387,6 +391,9 @@ fn needed_name(owner: &str, address: &str) -> Result<String, String> {
     let name = name
         .ok_or_else(|| format!("{owner} needs {address}, which is not an ndekoui item address"))?;
     check_item_name(name)?;
+    if name == POINTS_ADDRESS {
+        return Ok(POINTS_ITEM.to_string());
+    }
     Ok(name.to_string())
 }
 
