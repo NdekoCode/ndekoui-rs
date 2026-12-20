@@ -16,7 +16,7 @@ use crate::registry::registry_item_of;
 const PAGE_TITLE: &str = "Primitives - ndekoui";
 
 /// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
-fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
+pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     if count == 1 {
         return format!("1 {singular}");
     }
@@ -51,11 +51,11 @@ fn shown_primitive_count() -> usize {
     counts.sum()
 }
 
-/// Brings the tile or the section that the address names, as in
-/// `/kit#button`, into view. The browser makes that jump itself when the
-/// page loads, before the gallery draws its tiles, so the page makes it once
-/// they exist, as the site gets it from the browser.
-fn scroll_to_named_target() {
+/// Brings the element that the address names, as in `/kit#button`, into
+/// view. The browser makes that jump itself when the page loads, before the
+/// gallery draws its items, so a page makes it once they exist, as the site
+/// gets it from the browser.
+pub fn scroll_to_named_target() {
     let location = window().location();
     let hash = location.hash().unwrap_or_default();
     let Some(id) = hash.strip_prefix('#') else {
