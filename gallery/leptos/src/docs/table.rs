@@ -411,6 +411,10 @@ mod timeline_animation_changelog;
 mod toolbar_dynamic;
 #[path = "toolbar_expandable/toolbar_expandable.rs"]
 mod toolbar_expandable;
+#[path = "transition_panel/transition_panel_tabs.rs"]
+mod transition_panel_tabs;
+#[path = "transition_panel/transition_panel_card.rs"]
+mod transition_panel_card;
 #[path = "word_roll/word_roll_billing.rs"]
 mod word_roll_billing;
 #[path = "word_roll/word_roll_seats.rs"]
@@ -627,6 +631,8 @@ use self::timeline_animation_changelog::TimelineAnimationChangelog;
 use self::timeline_animation_releases::TimelineAnimationReleases;
 use self::toolbar_dynamic::ToolbarDynamic;
 use self::toolbar_expandable::ToolbarExpandable;
+use self::transition_panel_card::TransitionPanelCard;
+use self::transition_panel_tabs::TabsTransitionPanel;
 use self::word_roll_billing::WordRollBilling;
 use self::word_roll_clock::WordRollClock;
 use self::word_roll_seats::WordRollSeats;
@@ -2276,6 +2282,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: toolbar_expandable_demo,
     },
     DocsExample {
+        slug: "transition-panel",
+        example: "transition-panel-tabs",
+        title: "Tabs with Transition Panel",
+        page_title: "Transition Panel",
+        anchor: "tabs-with-transition-panel",
+        demo: transition_panel_tabs_demo,
+    },
+    DocsExample {
+        slug: "transition-panel",
+        example: "transition-panel-card",
+        title: "Card with Transition Panel",
+        page_title: "Transition Panel",
+        anchor: "card-with-transition-panel",
+        demo: transition_panel_card_demo,
+    },
+    DocsExample {
         slug: "word-roll",
         example: "word-roll-billing",
         title: "Billing period switch",
@@ -3127,6 +3149,14 @@ fn toolbar_dynamic_demo() -> AnyView {
 
 fn toolbar_expandable_demo() -> AnyView {
     view! { <ToolbarExpandable /> }.into_any()
+}
+
+fn transition_panel_tabs_demo() -> AnyView {
+    view! { <TabsTransitionPanel /> }.into_any()
+}
+
+fn transition_panel_card_demo() -> AnyView {
+    view! { <TransitionPanelCard /> }.into_any()
 }
 
 fn word_roll_billing_demo() -> AnyView {

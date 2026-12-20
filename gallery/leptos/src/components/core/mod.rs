@@ -147,6 +147,8 @@ pub mod timeline_animation;
 pub mod toolbar_dynamic;
 #[path = "../../../../../registry/leptos/core/toolbar_expandable.rs"]
 pub mod toolbar_expandable;
+#[path = "../../../../../registry/leptos/core/transition_panel.rs"]
+pub mod transition_panel;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]
 pub mod word_roll;
 #[path = "../../../../../registry/leptos/core/word_rotate.rs"]
