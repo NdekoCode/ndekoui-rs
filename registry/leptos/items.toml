@@ -72,6 +72,9 @@ crates = []
 [motion-cursor]
 crates = ["ndekoui-leptos"]
 
+[motion-dialog]
+crates = ["ndekoui-leptos"]
+
 [motion-dotted-map]
 crates = ["ndekoui-leptos"]
 

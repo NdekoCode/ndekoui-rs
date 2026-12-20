@@ -83,6 +83,16 @@ mod cursor_1;
 mod cursor_2;
 #[path = "cursor/cursor_3.rs"]
 mod cursor_3;
+#[path = "dialog/dialog_basic.rs"]
+mod dialog_basic;
+#[path = "dialog/dialog_controlled.rs"]
+mod dialog_controlled;
+#[path = "dialog/dialog_custom_variants_transtion.rs"]
+mod dialog_custom_variants_transtion;
+#[path = "dialog/dialog_custom_exit.rs"]
+mod dialog_custom_exit;
+#[path = "dialog/dialog_custom_backdrop.rs"]
+mod dialog_custom_backdrop;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -146,6 +156,11 @@ use self::confetti_checklist::ConfettiChecklist;
 use self::cursor_1::Cursor1;
 use self::cursor_2::Cursor2;
 use self::cursor_3::Cursor3;
+use self::dialog_basic::DialogBasic;
+use self::dialog_controlled::DialogControlled;
+use self::dialog_custom_backdrop::DialogCustomBackdrop;
+use self::dialog_custom_exit::DialogCustomExit;
+use self::dialog_custom_variants_transtion::DialogCustomVariantsTransition;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -490,6 +505,46 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: cursor_3_demo,
     },
     DocsExample {
+        slug: "dialog",
+        example: "dialog-basic",
+        title: "Basic Dialog",
+        page_title: "Dialog",
+        anchor: "basic-dialog",
+        demo: dialog_basic_demo,
+    },
+    DocsExample {
+        slug: "dialog",
+        example: "dialog-controlled",
+        title: "Controlled Dialog",
+        page_title: "Dialog",
+        anchor: "controlled-dialog",
+        demo: dialog_controlled_demo,
+    },
+    DocsExample {
+        slug: "dialog",
+        example: "dialog-custom-variants-transtion",
+        title: "Dialog with custom variants and transition",
+        page_title: "Dialog",
+        anchor: "dialog-with-custom-variants-and-transition",
+        demo: dialog_custom_variants_transtion_demo,
+    },
+    DocsExample {
+        slug: "dialog",
+        example: "dialog-custom-exit",
+        title: "Dialog with custom exit animation",
+        page_title: "Dialog",
+        anchor: "dialog-with-custom-exit-animation",
+        demo: dialog_custom_exit_demo,
+    },
+    DocsExample {
+        slug: "dialog",
+        example: "dialog-custom-backdrop",
+        title: "Dialog with custom backdrop",
+        page_title: "Dialog",
+        anchor: "dialog-with-custom-backdrop",
+        demo: dialog_custom_backdrop_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -814,6 +869,36 @@ fn cursor_2_demo() -> Element {
 fn cursor_3_demo() -> Element {
     rsx! {
         Cursor3 {}
+    }
+}
+
+fn dialog_basic_demo() -> Element {
+    rsx! {
+        DialogBasic {}
+    }
+}
+
+fn dialog_controlled_demo() -> Element {
+    rsx! {
+        DialogControlled {}
+    }
+}
+
+fn dialog_custom_variants_transtion_demo() -> Element {
+    rsx! {
+        DialogCustomVariantsTransition {}
+    }
+}
+
+fn dialog_custom_exit_demo() -> Element {
+    rsx! {
+        DialogCustomExit {}
+    }
+}
+
+fn dialog_custom_backdrop_demo() -> Element {
+    rsx! {
+        DialogCustomBackdrop {}
     }
 }
 

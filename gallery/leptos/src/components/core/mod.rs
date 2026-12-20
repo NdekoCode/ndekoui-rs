@@ -25,6 +25,8 @@ pub mod code_tree_viewer;
 pub mod confetti;
 #[path = "../../../../../registry/leptos/core/cursor.rs"]
 pub mod cursor;
+#[path = "../../../../../registry/leptos/core/dialog.rs"]
+pub mod dialog;
 #[path = "../../../../../registry/leptos/core/dotted_map.rs"]
 pub mod dotted_map;
 #[path = "../../../../../registry/leptos/core/dotted_map_points.rs"]

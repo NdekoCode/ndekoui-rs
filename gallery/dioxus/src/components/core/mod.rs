@@ -25,6 +25,8 @@ pub mod code_tree_viewer;
 pub mod confetti;
 #[path = "../../../../../registry/dioxus/core/cursor.rs"]
 pub mod cursor;
+#[path = "../../../../../registry/dioxus/core/dialog.rs"]
+pub mod dialog;
 #[path = "../../../../../registry/dioxus/core/dotted_map.rs"]
 pub mod dotted_map;
 #[path = "../../../../../registry/dioxus/core/dotted_map_points.rs"]
