@@ -111,6 +111,10 @@ mod dock_links;
 mod dotted_map_offices;
 #[path = "dotted_map/dotted_map_card.rs"]
 mod dotted_map_card;
+#[path = "globe/globe_cities.rs"]
+mod globe_cities;
+#[path = "globe/globe_focus.rs"]
+mod globe_focus;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -188,6 +192,8 @@ use self::disclosure_card::DisclosureCard;
 use self::dock_links::DockLinks;
 use self::dotted_map_card::DottedMapCard;
 use self::dotted_map_offices::DottedMapOffices;
+use self::globe_cities::GlobeCities;
+use self::globe_focus::GlobeFocus;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -644,6 +650,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: dotted_map_card_demo,
     },
     DocsExample {
+        slug: "globe",
+        example: "globe-cities",
+        title: "Cities and routes",
+        page_title: "Globe",
+        anchor: "cities-and-routes",
+        demo: globe_cities_demo,
+    },
+    DocsExample {
+        slug: "globe",
+        example: "globe-focus",
+        title: "Glide to a city",
+        page_title: "Globe",
+        anchor: "glide-to-a-city",
+        demo: globe_focus_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1052,6 +1074,18 @@ fn dotted_map_offices_demo() -> Element {
 fn dotted_map_card_demo() -> Element {
     rsx! {
         DottedMapCard {}
+    }
+}
+
+fn globe_cities_demo() -> Element {
+    rsx! {
+        GlobeCities {}
+    }
+}
+
+fn globe_focus_demo() -> Element {
+    rsx! {
+        GlobeFocus {}
     }
 }
 
