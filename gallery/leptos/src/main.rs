@@ -5,6 +5,7 @@
 //! each component the translator ported, at
 //! `/view/components/<category>/<name>`, and each block and template it
 //! ported, alone, at `/view/<kind>/<group>/<name>`.
+//! The colour themes and their generator are at `/themes`.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
 
@@ -16,6 +17,7 @@ mod item_presentation;
 mod kit;
 mod registry;
 mod site;
+mod themes;
 #[cfg(feature = "worst-case")]
 mod worst_case;
 
@@ -33,6 +35,8 @@ use crate::registry::{RegistryItem, registry_item_of};
 use crate::site::not_found::NotFound;
 use crate::site::site_shell::SiteShell;
 use crate::site::theme::provide_theme;
+use crate::themes::ThemesPage;
+use crate::themes::model::share::THEMES_PATH;
 
 /// The addresses of the catalogue: the gallery's home, and the one the links
 /// back from a primitive's page point to, as on ndekoui's site.
@@ -80,6 +84,14 @@ fn page_at(path: &str) -> AnyView {
         return view! {
             <SiteShell>
                 <KitPage />
+            </SiteShell>
+        }
+        .into_any();
+    }
+    if path == THEMES_PATH {
+        return view! {
+            <SiteShell>
+                <ThemesPage />
             </SiteShell>
         }
         .into_any();

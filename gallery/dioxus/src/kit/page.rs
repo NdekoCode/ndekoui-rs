@@ -23,7 +23,7 @@ target?.scrollIntoView();
 "#;
 
 /// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
-fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
+pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     if count == 1 {
         return format!("1 {singular}");
     }
@@ -60,7 +60,7 @@ fn shown_primitive_count() -> usize {
 
 /// The fragment of `route`, such as `button` in `/kit#button`, when it names
 /// something.
-fn fragment_of(route: &str) -> Option<&str> {
+pub fn fragment_of(route: &str) -> Option<&str> {
     let (_, fragment) = route.split_once('#')?;
     if fragment.is_empty() {
         return None;
@@ -72,7 +72,7 @@ fn fragment_of(route: &str) -> Option<&str> {
 /// `/kit#button`, into view. The browser makes that jump itself when the
 /// page loads, before the gallery draws its tiles, so the page makes it once
 /// they exist, as the site gets it from the browser.
-async fn scroll_to_named_target(id: String) {
+pub async fn scroll_to_named_target(id: String) {
     let scroll = document::eval(SCROLL_TO_TARGET);
     let _ = scroll.send(id);
     let _ = scroll.await;
