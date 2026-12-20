@@ -412,6 +412,7 @@ use crate::components::input::input_24::Input24;
 use crate::components::input::input_25::Input25;
 use crate::components::input::input_26::Input26;
 use crate::components::input::input_27::Input27;
+use crate::components::input::input_28::Input28;
 use crate::components::input::input_30::Input30;
 use crate::components::input::input_31::Input31;
 use crate::components::input::input_32::Input32;
@@ -4088,6 +4089,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Search with loader",
         width: PreviewWidth::Compact,
         demo: input_27,
+    },
+    ComponentPage {
+        category: "input",
+        category_name: "Input",
+        name: "input-28",
+        title: "Number input with steppers",
+        width: PreviewWidth::Compact,
+        demo: input_28,
     },
     ComponentPage {
         category: "input",
@@ -9157,6 +9166,10 @@ fn input_26() -> AnyView {
 
 fn input_27() -> AnyView {
     view! { <Input27 /> }.into_any()
+}
+
+fn input_28() -> AnyView {
+    view! { <Input28 /> }.into_any()
 }
 
 fn input_30() -> AnyView {

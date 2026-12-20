@@ -3316,3 +3316,6 @@ crates = ["ndekoui-dioxus"]
 
 [illustration-12]
 crates = ["ndekoui-dioxus"]
+
+[input-28]
+crates = ["ndekoui-dioxus"]
