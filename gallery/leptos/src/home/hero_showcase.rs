@@ -1,13 +1,16 @@
 //! Catalogue items laid out on one stage, as they install, with a colour
 //! picker that re-themes all of them at once, as
 //! `app/_home/hero-showcase.tsx` draws them. All of them answer clicks,
-//! except the notification stack, shown still. ndekoui's stage also holds a
-//! task card of `boards-01`, which waits for that block (see `COLUMNS`).
+//! except the notification stack, shown still.
 
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
 use super::pieces::piece_of;
+use crate::components::blocks::boards_01::card_parts::{
+    CARD_SURFACE as TASK_CARD_SURFACE, TRACKED_CARD, TaskCardBody,
+};
+use crate::components::blocks::boards_01::data::first_tasks;
 
 struct Swatch {
     name: &'static str,
@@ -95,6 +98,11 @@ struct Column {
     groups: &'static [&'static [Piece]],
 }
 
+/// The task card of the `boards-01` block, which is no component.
+const TASK_CARD: &str = "boards-01-card";
+
+const SHOWN_TASK: &str = "task-142";
+
 /// Pieces that read without a click, one list per column. The columns all
 /// run a little past the bottom of the stage and fade out on the same line.
 const COLUMNS: [Column; 3] = [
@@ -102,7 +110,7 @@ const COLUMNS: [Column; 3] = [
         visibility: "flex",
         groups: &[
             &[surface_piece("notification-16")],
-            // The task card of `boards-01` goes here once the block is ported.
+            &[surface_piece(TASK_CARD)],
             &[piece("slider-26")],
             &[piece("switch-12"), piece("button-35")],
             &[piece("comment-03")],
@@ -198,9 +206,25 @@ fn SwatchPicker(active: RwSignal<usize>) -> impl IntoView {
     }
 }
 
+#[component]
+fn TaskCard() -> impl IntoView {
+    let tasks = first_tasks();
+    let task = tasks.get(SHOWN_TASK).cloned();
+    let classes = cn(&[TASK_CARD_SURFACE, TRACKED_CARD, "w-full"]);
+    let body = task.map(|task| view! { <TaskCardBody task=task /> });
+    view! { <div class=classes>{body}</div> }
+}
+
+fn demo_of(name: &str) -> Option<fn() -> AnyView> {
+    if name == TASK_CARD {
+        return Some(|| view! { <TaskCard /> }.into_any());
+    }
+    let page = piece_of(name)?;
+    Some(page.demo)
+}
+
 fn piece_view_of(piece: &'static Piece) -> Option<impl IntoView> {
-    let page = piece_of(piece.name)?;
-    let demo = page.demo;
+    let demo = demo_of(piece.name)?;
     let mut still = "";
     if piece.is_still {
         still = STILL_PIECE;
