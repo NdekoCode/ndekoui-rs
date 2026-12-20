@@ -93,6 +93,8 @@ pub mod progressive_blur;
 pub mod reorder_list;
 #[path = "../../../../../registry/leptos/core/safari.rs"]
 pub mod safari;
+#[path = "../../../../../registry/leptos/core/scroll_animation.rs"]
+pub mod scroll_animation;
 #[path = "../../../../../registry/leptos/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/leptos/core/word_roll.rs"]

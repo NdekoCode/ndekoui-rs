@@ -93,6 +93,8 @@ pub mod progressive_blur;
 pub mod reorder_list;
 #[path = "../../../../../registry/dioxus/core/safari.rs"]
 pub mod safari;
+#[path = "../../../../../registry/dioxus/core/scroll_animation.rs"]
+pub mod scroll_animation;
 #[path = "../../../../../registry/dioxus/core/text_morph.rs"]
 pub mod text_morph;
 #[path = "../../../../../registry/dioxus/core/word_roll.rs"]

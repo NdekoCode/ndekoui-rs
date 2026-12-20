@@ -269,6 +269,10 @@ mod safari_pages;
 mod safari_dark;
 #[path = "safari/devices_hero.rs"]
 mod devices_hero;
+#[path = "scroll_animation/scroll_animation_presets.rs"]
+mod scroll_animation_presets;
+#[path = "scroll_animation/scroll_animation_parallax.rs"]
+mod scroll_animation_parallax;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -417,6 +421,8 @@ use self::safari_block::SafariBlock;
 use self::safari_dark::SafariDark;
 use self::safari_pages::SafariPages;
 use self::safari_picture::SafariPicture;
+use self::scroll_animation_parallax::ScrollAnimationParallax;
+use self::scroll_animation_presets::ScrollAnimationPresets;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1501,6 +1507,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: devices_hero_demo,
     },
     DocsExample {
+        slug: "scroll-animation",
+        example: "scroll-animation-presets",
+        title: "Presets",
+        page_title: "Scroll Animation",
+        anchor: "presets",
+        demo: scroll_animation_presets_demo,
+    },
+    DocsExample {
+        slug: "scroll-animation",
+        example: "scroll-animation-parallax",
+        title: "Parallax layer",
+        page_title: "Scroll Animation",
+        anchor: "parallax-layer",
+        demo: scroll_animation_parallax_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2084,6 +2106,14 @@ fn safari_dark_demo() -> AnyView {
 
 fn devices_hero_demo() -> AnyView {
     view! { <DevicesHero /> }.into_any()
+}
+
+fn scroll_animation_presets_demo() -> AnyView {
+    view! { <ScrollAnimationPresets /> }.into_any()
+}
+
+fn scroll_animation_parallax_demo() -> AnyView {
+    view! { <ScrollAnimationParallax /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
