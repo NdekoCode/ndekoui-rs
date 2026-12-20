@@ -46,7 +46,7 @@ fn shown_groups() -> impl Iterator<Item = &'static KitGroup> {
 }
 
 /// How many primitives the page shows: those the registry has.
-fn shown_primitive_count() -> usize {
+pub fn shown_primitive_count() -> usize {
     let counts = KIT_GROUPS.iter().map(shown_count_of);
     counts.sum()
 }

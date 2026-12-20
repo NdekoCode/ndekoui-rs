@@ -1,0 +1,138 @@
+//! The questions people ask first, as `app/_home/home-faq.tsx` draws them.
+//! ndekoui's last group, on contributing, waits for a public repository.
+
+use leptos::prelude::*;
+use ndekoui_leptos::accordion::{
+    Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger,
+};
+use ndekoui_leptos::icons::{CodeIcon, Icon, IconProps, InfoIcon, MessageCircleIcon};
+
+use super::reveal::Reveal;
+use super::section_heading::{STAGGER_MS, SectionHeading};
+
+struct Question {
+    id: &'static str,
+    question: &'static str,
+    answer: &'static str,
+}
+
+struct QuestionGroup {
+    name: &'static str,
+    icon: Icon,
+    questions: &'static [Question],
+}
+
+const GROUPS: [QuestionGroup; 2] = [
+    QuestionGroup {
+        name: "General",
+        icon: InfoIcon,
+        questions: &[
+            Question {
+                id: "free",
+                question: "Is ndekoui free?",
+                answer: "Yes. Every primitive, component, block and template is MIT licensed, for personal and commercial projects.",
+            },
+            Question {
+                id: "origin",
+                question: "Where do the components come from?",
+                answer: "They are the Rust port of ndekoui's React components, on the same data and design language. Some pieces started from open-source code such as Motion Primitives and prompt-kit, whose licences are kept with the code.",
+            },
+        ],
+    },
+    QuestionGroup {
+        name: "Using it",
+        icon: CodeIcon,
+        questions: &[
+            Question {
+                id: "install",
+                question: "How do I install a component?",
+                answer: "Run cargo ndekoui init in your project, then cargo ndekoui add with the name of the component. The theme and the pieces it uses come with it.",
+            },
+            Question {
+                id: "stack",
+                question: "Which libraries does it build on?",
+                answer: "Leptos or Dioxus, with our own headless parts that follow Base UI for behaviour and accessibility, our own motion module for animation, Tailwind CSS 4 for styling and Hugeicons for icons.",
+            },
+            Question {
+                id: "colours",
+                question: "Can I change the colours?",
+                answer: "Yes. Every colour is a token of the theme. Change the primary colour and its ink pair, and the whole library follows in light and dark.",
+            },
+            Question {
+                id: "motion",
+                question: "What happens when someone turns motion off?",
+                answer: "The theme keeps fades and colour changes and drops movement when the system asks for reduced motion. Components animated from Rust fall back to a fade or an instant change.",
+            },
+        ],
+    },
+];
+
+#[component]
+fn PlusMinus() -> impl IntoView {
+    view! {
+        <span
+            aria-hidden="true"
+            class="bg-foreground/[0.05] group-data-[panel-open]:bg-primary group-data-[panel-open]:text-primary-foreground relative flex size-6 shrink-0 items-center justify-center rounded-md transition-colors duration-200"
+        >
+            <span class="absolute h-px w-2.5 bg-current"></span>
+            <span class="absolute h-2.5 w-px bg-current transition-transform duration-200 ease-out group-data-[panel-open]:scale-y-0"></span>
+        </span>
+    }
+}
+
+fn question_card_of(item: &'static Question) -> impl IntoView {
+    view! {
+        <AccordionItem
+            value=item.id
+            class="bg-card hairline-ring ring-border rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
+        >
+            <AccordionHeader>
+                <AccordionTrigger class="group focus-visible:ring-ring/25 data-[panel-open]:text-primary-ink flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-base font-medium outline-none focus-visible:ring-[3px]">
+                    {item.question} <PlusMinus />
+                </AccordionTrigger>
+            </AccordionHeader>
+            <AccordionPanel class="h-[var(--accordion-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none">
+                <p class="text-muted-foreground px-5 pb-5 text-sm leading-relaxed text-pretty">
+                    {item.answer}
+                </p>
+            </AccordionPanel>
+        </AccordionItem>
+    }
+}
+
+fn group_view_of(index: usize, group: &'static QuestionGroup) -> impl IntoView {
+    let props = IconProps::builder().class("size-4").build();
+    let glyph = (group.icon)(props);
+    let cards = || group.questions.iter().map(question_card_of).collect_view();
+    view! {
+        <Reveal delay=index * STAGGER_MS class="flex flex-col gap-3">
+            <p class="text-muted-foreground flex items-center gap-2 text-sm font-medium">
+                {glyph}
+                {group.name}
+            </p>
+            <Accordion class="flex flex-col gap-3">{cards()}</Accordion>
+        </Reveal>
+    }
+}
+
+#[component]
+pub fn HomeFaq() -> impl IntoView {
+    let groups = GROUPS
+        .iter()
+        .enumerate()
+        .map(|(index, group)| group_view_of(index, group));
+    view! {
+        <section aria-labelledby="faq-title" class="flex flex-col gap-10 lg:gap-12">
+            <SectionHeading
+                id="faq-title"
+                icon=MessageCircleIcon
+                eyebrow="Questions"
+                lead="Everything"
+                title="people ask first"
+                description="The short answers."
+                is_centered=true
+            />
+            <div class="mx-auto flex w-full max-w-3xl flex-col gap-8">{groups.collect_view()}</div>
+        </section>
+    }
+}

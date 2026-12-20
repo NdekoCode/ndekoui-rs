@@ -1,8 +1,8 @@
-//! The Dioxus gallery of ndekoui-rs. The catalogue at `/` and `/kit` lists
-//! the primitives of the registry in their groups, and each has a page of its
-//! own at `/view/kit/<name>`, as on ndekoui's site. So does each example of a
-//! docs page whose motion item is ported, at `/view/docs/<slug>/<example>`,
-//! each component the translator ported, at
+//! The Dioxus gallery of ndekoui-rs. The home page is at `/`. The catalogue at
+//! `/kit` lists the primitives of the registry in their groups, and each has a
+//! page of its own at `/view/kit/<name>`, as on ndekoui's site. So does each
+//! example of a docs page whose motion item is ported, at
+//! `/view/docs/<slug>/<example>`, each component the translator ported, at
 //! `/view/components/<category>/<name>`, and each block and template it
 //! ported, alone, at `/view/<kind>/<group>/<name>`.
 //! With the `worst-case` feature, the motion items also show worst-case data
@@ -12,6 +12,7 @@ mod bundle_pages;
 mod component_pages;
 mod components;
 mod docs;
+mod home;
 mod item_presentation;
 mod kit;
 mod registry;
@@ -28,6 +29,7 @@ use crate::component_pages::{component_page_at, component_view_page};
 use crate::components::ui::sonner::Toaster;
 use crate::components::ui::tooltip::TooltipProvider;
 use crate::docs::{DocsExample, docs_anchor_path_of, docs_example_at, motion_item_name_of};
+use crate::home::HomePage;
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
 use crate::kit::{KIT_VIEW_PREFIX, KitUnit, PreviewWidth, kit_anchor_path_of, kit_unit_of};
@@ -36,9 +38,11 @@ use crate::site::not_found::NotFound;
 use crate::site::site_shell::SiteShell;
 use crate::site::theme::use_theme_provider;
 
-/// The addresses of the catalogue: the gallery's home, and the one the links
-/// back from a primitive's page point to, as on ndekoui's site.
-const CATALOGUE_PATHS: [&str; 2] = ["/", "/kit"];
+const HOME_PATH: &str = "/";
+
+/// The address of the catalogue, which the links back from a primitive's
+/// page point to, as on ndekoui's site.
+const CATALOGUE_PATH: &str = "/kit";
 
 /// What the link back from a primitive's page is called.
 const KIT_BACK_LABEL: &str = "Primitives";
@@ -77,16 +81,17 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
     Some((item, entry))
 }
 
-fn is_catalogue_path(path: &str) -> bool {
-    CATALOGUE_PATHS.contains(&path)
-}
-
-/// The page `path` asks for: the catalogue in the site's frame, as
-/// `app/kit/layout.tsx` frames it, a primitive's own page, the page of a docs
-/// example, a component's own page, a block's or a template's, or the page
-/// that says it does not exist.
+/// The page `path` asks for: the home page or the catalogue in the site's
+/// frame, as `app/kit/layout.tsx` frames it, a primitive's own page, the page
+/// of a docs example, a component's own page, a block's or a template's, or
+/// the page that says it does not exist.
 fn page_at(path: &str) -> Element {
-    if is_catalogue_path(path) {
+    if path == HOME_PATH {
+        return rsx! {
+            SiteShell { HomePage {} }
+        };
+    }
+    if path == CATALOGUE_PATH {
         return rsx! {
             SiteShell { KitPage {} }
         };

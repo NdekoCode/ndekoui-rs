@@ -9,7 +9,7 @@ pub mod logo;
 #[path = "../../shared/navigation.rs"]
 mod navigation;
 pub mod not_found;
-mod offscreen_pause;
+pub mod offscreen_pause;
 pub mod page_events;
 pub mod preview_stage;
 #[allow(dead_code, reason = "only the home page ends with the footer")]

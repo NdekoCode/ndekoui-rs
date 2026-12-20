@@ -1,0 +1,165 @@
+//! The home page, as `app/page.tsx` lays it out in ndekoui: the hero and its
+//! showcase, a statement, the AI kit, the primitives to try, a replay of an
+//! install, the editors, the questions and a closing band.
+//!
+//! The site's frame draws the header and centres the page, so the sections
+//! leave their width and their side padding to it. The section that plays
+//! components through their states waits for registry items that export
+//! their parts, and the links to the repository and to a hosted MCP server
+//! wait for both to exist.
+
+mod ai_kit;
+mod announcement_bar;
+mod closing_band;
+mod editor_grid;
+mod editor_marquee;
+mod faq;
+mod hero;
+mod hero_showcase;
+mod pause_offscreen;
+mod pieces;
+mod primitives_showcase;
+mod replay;
+mod reveal;
+mod section_heading;
+mod statement;
+mod tile_field;
+mod turns;
+
+use std::collections::BTreeSet;
+
+use dioxus::prelude::*;
+use ndekoui_dioxus::icons::{CpuIcon, LayersIcon, PlayIcon};
+
+use self::ai_kit::AiKitSection;
+use self::announcement_bar::AnnouncementBar;
+use self::closing_band::ClosingBand;
+use self::editor_grid::EditorGrid;
+use self::editor_marquee::EditorMarquee;
+use self::faq::HomeFaq;
+use self::hero::{HeroBackdrop, HomeHero};
+use self::hero_showcase::HeroShowcase;
+use self::pause_offscreen::PauseOffscreen;
+use self::primitives_showcase::PrimitivesShowcase;
+use self::replay::ProjectReplay;
+use self::reveal::{Reveal, use_reveal_watch};
+use self::section_heading::SectionHeading;
+use self::statement::Statement;
+use crate::bundle_pages::BUNDLE_PAGES;
+use crate::component_pages::COMPONENT_PAGES;
+use crate::components::ui::button::{Button, ButtonVariant};
+use crate::kit::page::{count_label_of, shown_primitive_count};
+
+const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and Dioxus";
+
+/// One rhythm for the whole page: the same space between sections, the same
+/// space under a heading.
+const PAGE_RHYTHM: &str = "relative flex flex-col gap-24 lg:gap-32";
+
+const SECTION_STACK: &str = "flex flex-col gap-10 lg:gap-12";
+
+const BLOCK_KIND: &str = "blocks";
+
+const TEMPLATE_KIND: &str = "templates";
+
+fn family_count() -> usize {
+    let categories = COMPONENT_PAGES.iter().map(|page| page.category);
+    let families: BTreeSet<&str> = categories.collect();
+    families.len()
+}
+
+fn bundle_count_of(kind: &str) -> usize {
+    let bundles = BUNDLE_PAGES.iter().filter(|page| page.kind == kind);
+    bundles.count()
+}
+
+/// How the page gives the component count: numbered variants inside
+/// families, as `componentCountPhraseOf` words it.
+fn component_phrase() -> String {
+    let variants = count_label_of(
+        COMPONENT_PAGES.len(),
+        "component variant",
+        "component variants",
+    );
+    let families = count_label_of(family_count(), "family", "families");
+    format!("{variants} across {families}")
+}
+
+#[component]
+pub fn HomePage() -> Element {
+    use_reveal_watch();
+    let phrase = component_phrase();
+    let blocks = count_label_of(bundle_count_of(BLOCK_KIND), "block", "blocks");
+    let templates = count_label_of(bundle_count_of(TEMPLATE_KIND), "template", "templates");
+    let primitives = count_label_of(shown_primitive_count(), "primitive", "primitives");
+    let every_primitive = rsx! {
+        Button { variant: ButtonVariant::Outline, class: "rounded-full", href: "/kit",
+            "See every primitive"
+        }
+    };
+    rsx! {
+        document::Title { "{PAGE_TITLE}" }
+        HeroBackdrop {}
+        div { class: PAGE_RHYTHM,
+            div { class: "flex flex-col",
+                AnnouncementBar {}
+                HomeHero { component_phrase: phrase.clone(),
+                    PauseOffscreen { HeroShowcase {} }
+                }
+            }
+            Statement { component_phrase: phrase, blocks, templates }
+            PauseOffscreen { AiKitSection { class: SECTION_STACK } }
+            section { aria_labelledby: "primitives-title", class: SECTION_STACK,
+                SectionHeading {
+                    id: "primitives-title",
+                    icon: rsx! {
+                        LayersIcon { class: "size-4" }
+                    },
+                    eyebrow: primitives,
+                    lead: "Try the pieces",
+                    title: "before you install them",
+                    description: "Every component is built from these primitives, which follow Base UI's behaviour. Press, slide and open them here: the motion you feel is the motion you install.",
+                    action: every_primitive,
+                }
+                Reveal { is_large: true,
+                    PauseOffscreen { PrimitivesShowcase {} }
+                }
+            }
+            section { aria_labelledby: "replay-title", class: SECTION_STACK,
+                SectionHeading {
+                    id: "replay-title",
+                    icon: rsx! {
+                        PlayIcon { class: "size-4" }
+                    },
+                    eyebrow: "From prompt to page",
+                    lead: "Ask in your editor",
+                    title: "and it lands in your project",
+                    description: "A replay of the whole path in Claude Code: the ndekoui server finds the component, cargo ndekoui installs it, and it shows up on the page. The tools, the command and the files it writes are the real ones.",
+                }
+                Reveal { is_large: true,
+                    PauseOffscreen { ProjectReplay {} }
+                }
+            }
+            section {
+                aria_labelledby: "editor-title",
+                class: "dark bg-background text-foreground flex flex-col gap-12 overflow-hidden rounded-3xl py-16 lg:gap-16 lg:py-24",
+                PauseOffscreen { EditorMarquee {} }
+                div { class: "flex flex-col gap-10 px-4 md:px-8 lg:gap-12",
+                    SectionHeading {
+                        id: "editor-title",
+                        icon: rsx! {
+                            CpuIcon { class: "size-4" }
+                        },
+                        eyebrow: "MCP server",
+                        lead: "Connect Claude, Codex and Cursor",
+                        title: "to ndekoui with MCP",
+                        description: "The ndekoui server lets your editor search the catalogue, read the full source and install what a screen needs, with the theme it follows.",
+                    }
+                    Reveal { is_large: true, EditorGrid {} }
+                }
+            }
+            HomeFaq {}
+            PauseOffscreen { ClosingBand {} }
+        }
+    }
+}
