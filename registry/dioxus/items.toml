@@ -159,6 +159,9 @@ crates = ["ndekoui-dioxus"]
 [motion-orbiting-circles]
 crates = ["ndekoui-dioxus"]
 
+[motion-post-card]
+crates = ["ndekoui-dioxus"]
+
 [motion-text-morph]
 crates = ["ndekoui-dioxus"]
 

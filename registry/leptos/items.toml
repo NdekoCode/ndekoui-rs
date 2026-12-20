@@ -159,6 +159,9 @@ crates = ["ndekoui-leptos"]
 [motion-orbiting-circles]
 crates = ["ndekoui-leptos"]
 
+[motion-post-card]
+crates = ["ndekoui-leptos"]
+
 [motion-text-morph]
 crates = ["ndekoui-leptos"]
 

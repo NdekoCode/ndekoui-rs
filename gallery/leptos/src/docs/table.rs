@@ -241,6 +241,10 @@ mod motion_number_change;
 mod orbiting_circles_integrations;
 #[path = "orbiting_circles/orbiting_circles_team.rs"]
 mod orbiting_circles_team;
+#[path = "post_card/post_card_text.rs"]
+mod post_card_text;
+#[path = "post_card/post_card_media.rs"]
+mod post_card_media;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -375,6 +379,8 @@ use self::motion_number_counter::MotionNumberCounter;
 use self::motion_number_price::MotionNumberPrice;
 use self::orbiting_circles_integrations::OrbitingCirclesIntegrations;
 use self::orbiting_circles_team::OrbitingCirclesTeam;
+use self::post_card_media::PostCardMedia;
+use self::post_card_text::PostCardText;
 use self::segmented_control::SegmentedControl;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
@@ -1347,6 +1353,22 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: orbiting_circles_team_demo,
     },
     DocsExample {
+        slug: "post-card",
+        example: "post-card-text",
+        title: "Text post",
+        page_title: "Post Card",
+        anchor: "text-post",
+        demo: post_card_text_demo,
+    },
+    DocsExample {
+        slug: "post-card",
+        example: "post-card-media",
+        title: "With pictures",
+        page_title: "Post Card",
+        anchor: "with-pictures",
+        demo: post_card_media_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -1874,6 +1896,14 @@ fn orbiting_circles_integrations_demo() -> AnyView {
 
 fn orbiting_circles_team_demo() -> AnyView {
     view! { <OrbitingCirclesTeam /> }.into_any()
+}
+
+fn post_card_text_demo() -> AnyView {
+    view! { <PostCardText /> }.into_any()
+}
+
+fn post_card_media_demo() -> AnyView {
+    view! { <PostCardMedia /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {
