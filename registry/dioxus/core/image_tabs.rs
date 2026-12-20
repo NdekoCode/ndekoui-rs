@@ -546,6 +546,8 @@ pub fn ImageTabsPanel(
     let listed = index.filter(|_| has_mounted);
     let data_index = listed.map_or(NO_INDEX.to_string(), |index| index.to_string());
     let closed_mark = mark_of(!is_open);
+    // Dioxus drops an empty `inert`, and browsers read `false` as inert too.
+    let inert = (!is_open).then_some(true);
     let caller_class = class.unwrap_or_default();
     let classes = cn(&[PANEL, &caller_class]);
     rsx! {
@@ -557,7 +559,7 @@ pub fn ImageTabsPanel(
             tabindex: panel_tab_index(is_open),
             "aria-labelledby": labelled_by,
             "data-hidden": closed_mark,
-            "inert": closed_mark,
+            inert,
             "data-index": data_index,
             "data-state": state.as_str(),
             style,
