@@ -1,7 +1,8 @@
 //! A page drawn at desktop width, at rest, and shrunk to the width of its
 //! tile, as `app/_site/scaled-frame.tsx` draws it. The frame loads the
 //! gallery again at the page's address, so it waits until its tile comes
-//! near the screen.
+//! near the screen, and goes once the tile is far: each frame holds a whole
+//! gallery in memory, and a list has more than a hundred tiles.
 
 use dioxus::prelude::*;
 use ndekoui_dioxus::use_id;
@@ -13,21 +14,17 @@ const FRAME_WIDTH: f64 = 1280.0;
 
 const FRAME_HEIGHT: f64 = 800.0;
 
-/// Tells once that the element whose id it receives has come within 240px
-/// of the window. A page is loaded a little before its tile shows, then
-/// kept: scrolling back never loads it twice. It stops watching once it
-/// receives `null`, and ends at once when the page has no such element.
+/// Tells each time the element whose id it receives comes within 600px of
+/// the window or leaves that reach. It stops watching once it receives
+/// `null`, and ends at once when the page has no such element.
 const NEAR_SCREEN_WATCH: &str = r#"
-const nearMargin = "240px 0px";
+const nearMargin = "600px 0px";
 const boxId = await dioxus.recv();
 const box = document.getElementById(boxId);
 if (box !== null) {
   const report = (entries) => {
     const latest = entries.at(-1);
-    if (latest.isIntersecting) {
-      observer.disconnect();
-      dioxus.send(true);
-    }
+    dioxus.send(latest.isIntersecting);
   };
   const observer = new IntersectionObserver(report, { rootMargin: nearMargin });
   observer.observe(box);

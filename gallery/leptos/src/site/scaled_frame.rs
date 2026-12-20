@@ -1,7 +1,8 @@
 //! A page drawn at desktop width, at rest, and shrunk to the width of its
 //! tile, as `app/_site/scaled-frame.tsx` draws it. The frame loads the
 //! gallery again at the page's address, so it waits until its tile comes
-//! near the screen.
+//! near the screen, and goes once the tile is far: each frame holds a whole
+//! gallery in memory, and a list has more than a hundred tiles.
 
 use leptos::html::Div;
 use leptos::prelude::*;
@@ -13,9 +14,8 @@ const FRAME_WIDTH: f64 = 1280.0;
 
 const FRAME_HEIGHT: f64 = 800.0;
 
-/// A page is loaded a little before its tile shows, then kept: scrolling
-/// back never loads it twice.
-const NEAR_MARGIN: &str = "240px 0px";
+/// How far from the window a tile keeps its page.
+const NEAR_MARGIN: &str = "600px 0px";
 
 /// The address of a bare view that rests on its best picture instead of
 /// playing. The script in `index.html` reads it.
@@ -28,23 +28,14 @@ fn frame_style_of(width: f64) -> String {
     format!("width: {FRAME_WIDTH}px; height: {FRAME_HEIGHT}px; transform: scale({scale});")
 }
 
-/// Whether `region` has come near the screen since the page opened.
+/// Whether `region` is near the screen.
 fn use_near_screen(region: NodeRef<Div>) -> RwSignal<bool> {
     let is_near_screen = RwSignal::new(false);
     Effect::new(move |_| {
-        // Once the region has come near, this run drops the last watch and
-        // starts none.
-        if is_near_screen.get() {
-            return;
-        }
         let Some(element) = region.get() else {
             return;
         };
-        let report = move |is_near| {
-            if is_near {
-                is_near_screen.set(true);
-            }
-        };
+        let report = move |is_near| is_near_screen.set(is_near);
         let Some(watch) = ViewWatch::new(&element, NEAR_MARGIN, report) else {
             return;
         };
