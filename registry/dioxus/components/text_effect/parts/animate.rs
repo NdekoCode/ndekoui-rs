@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::document::Eval;
 use dioxus::prelude::*;
-use serde::Serialize;
+use ndekoui_dioxus::serde::Serialize;
 
 /// Where the script takes the mark of its element.
 const MARK_SLOT: &str = "__MARK__";
