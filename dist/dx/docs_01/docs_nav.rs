@@ -9,7 +9,7 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::input::Input;
 
 use super::data::{DOCS, NAV, NavItem, NavSection};
-use super::r#match::{MarkedPart, items_matching, marked_parts_of, words_of};
+use super::matching::{MarkedPart, items_matching, marked_parts_of, words_of};
 
 /// A mark keeps the browser's yellow unless its background is set.
 const MARK: &str = "bg-primary/15 text-foreground rounded-[3px]";

@@ -13,7 +13,7 @@ use crate::components::input::Input;
 use crate::components::kbd::Kbd;
 
 use super::data::{Article, CATEGORIES, SITE};
-use super::r#match::{marked_parts_of, words_of};
+use super::matching::{marked_parts_of, words_of};
 
 const LIST_SHOWN: Target = Target {
     opacity: Some(1.0),

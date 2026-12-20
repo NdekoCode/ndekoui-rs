@@ -45983,13 +45983,13 @@
           "path": "registry/dioxus/blocks/docs/docs_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/docs_01/mod.rs",
-          "sha256": "2c8fac4298a70b4b62f4d7627d9a5204e30f63cf93d4e275794ba21ac20be77a"
+          "sha256": "039a09767d3d20569ed1dc44bf5118b61d175c3326ecd39888196fc409857e66"
         },
         {
           "path": "registry/dioxus/blocks/docs/docs_01/docs_nav.rs",
           "type": "registry:component",
           "target": "src/components/blocks/docs_01/docs_nav.rs",
-          "sha256": "3087f5e3126ebe61ab6a097b3ac6f8626aae020ff461ee4f8888615c5d52c933"
+          "sha256": "6e2747bf2f188e7fe2ba17fad6ad1df7d21dc981920b6f358c68fd3ff6baa1a3"
         },
         {
           "path": "registry/dioxus/blocks/docs/docs_01/install.rs",
@@ -46016,9 +46016,9 @@
           "sha256": "3fcca2a580a9245a9e9b6f7f096d553815418445a4805bffbe2c4b532b62b11f"
         },
         {
-          "path": "registry/dioxus/blocks/docs/docs_01/match.rs",
+          "path": "registry/dioxus/blocks/docs/docs_01/matching.rs",
           "type": "registry:component",
-          "target": "src/components/blocks/docs_01/match.rs",
+          "target": "src/components/blocks/docs_01/matching.rs",
           "sha256": "24ebf06a7b5fccbcc1540a7887b14f04a832046e8f408a61179126823aa52170"
         },
         {
@@ -46300,13 +46300,13 @@
           "path": "registry/dioxus/blocks/error_pages/error_pages_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/error_pages_01/mod.rs",
-          "sha256": "ce3b64f61ec8bff4b16bcf2aeb49628e7a88f3652eeaf57b61767c25b3d2e573"
+          "sha256": "289aae5e33f32cf5139cc32e7357cbac9b0afb31f2ed2d7b786838d46df9f966"
         },
         {
           "path": "registry/dioxus/blocks/error_pages/error_pages_01/page_search.rs",
           "type": "registry:component",
           "target": "src/components/blocks/error_pages_01/page_search.rs",
-          "sha256": "35dc16ceb0254c3376cbfec50718b414d34e5c7fad0d9910599e39b47ed683f6"
+          "sha256": "ef1f1a1887b34c3442605af5bf7ba37f7ce1ffc61228fcca55cdd385ad2b0bd1"
         },
         {
           "path": "registry/dioxus/blocks/error_pages/error_pages_01/trail_map.rs",
@@ -46318,12 +46318,12 @@
           "path": "registry/dioxus/blocks/error_pages/error_pages_01/session.rs",
           "type": "registry:component",
           "target": "src/components/blocks/error_pages_01/session.rs",
-          "sha256": "447009533f16b8c21267d60416dbd42534e22d69485f63624343ab9db68ac6b0"
+          "sha256": "f918aeabb0f56cabc93f5afa14fb0840d6a60b70751257ffd92c2b9e6db74e9f"
         },
         {
-          "path": "registry/dioxus/blocks/error_pages/error_pages_01/match.rs",
+          "path": "registry/dioxus/blocks/error_pages/error_pages_01/matching.rs",
           "type": "registry:component",
-          "target": "src/components/blocks/error_pages_01/match.rs",
+          "target": "src/components/blocks/error_pages_01/matching.rs",
           "sha256": "85042399a687e91830fa507d7dd42de3ad6d8fa0e18805824e59ab7c9e9ae82d"
         },
         {
@@ -47395,24 +47395,24 @@
           "path": "registry/dioxus/blocks/help_center/help_center_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/help_center_01/mod.rs",
-          "sha256": "b911b7cc20b7c464535334fd3b8c505d70c45adcae896f4b9ef13c4078e3d24b"
+          "sha256": "807cce3f9747107e6db4753466fdcc01b3cb6b759818a2cb600b010cee0f6884"
         },
         {
           "path": "registry/dioxus/blocks/help_center/help_center_01/help_search.rs",
           "type": "registry:component",
           "target": "src/components/blocks/help_center_01/help_search.rs",
-          "sha256": "3eaf1b77ae6ac8e39340d48d39a1a11faa4c30949a17413511de52ed837c9ba6"
+          "sha256": "e668292103e7bc0d8c43394c7c364816ecfeda9beb8a75b575fbe38ad21d3576"
         },
         {
           "path": "registry/dioxus/blocks/help_center/help_center_01/session.rs",
           "type": "registry:component",
           "target": "src/components/blocks/help_center_01/session.rs",
-          "sha256": "9732fc3a212c1124ae0ade4f9df1632606b77fbd5310f5efed36b3d9fc340e15"
+          "sha256": "2ccd91db5ef237e0a74f6fcf36d8df1cfe01c9366cbe30953228c97e2e4cffdd"
         },
         {
-          "path": "registry/dioxus/blocks/help_center/help_center_01/match.rs",
+          "path": "registry/dioxus/blocks/help_center/help_center_01/matching.rs",
           "type": "registry:component",
-          "target": "src/components/blocks/help_center_01/match.rs",
+          "target": "src/components/blocks/help_center_01/matching.rs",
           "sha256": "3423b70c4f0ff5c1a7c3bff95b2c6167038ee113c137cd2c92923159d25fec20"
         },
         {

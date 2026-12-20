@@ -2,7 +2,7 @@ use crate::components::use_session::{SessionStep, StepBy};
 use crate::components::demonstration::{key_delay_of, prefixes_of};
 
 use super::data::{PAGES, SitePage};
-use super::r#match::suggestions_of;
+use super::matching::suggestions_of;
 
 #[derive(Clone, PartialEq)]
 pub struct SearchState {

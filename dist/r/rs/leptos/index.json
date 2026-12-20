@@ -45959,13 +45959,13 @@
           "path": "registry/leptos/blocks/docs/docs_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/docs_01/mod.rs",
-          "sha256": "4886b01ea8148424003b86426005837dd21307008aad23ebb40fd5f79c9a5b93"
+          "sha256": "775ca448101a591f8ea024232fc646cb6966caa5008af3b608988fc81a627e21"
         },
         {
           "path": "registry/leptos/blocks/docs/docs_01/docs_nav.rs",
           "type": "registry:component",
           "target": "src/components/blocks/docs_01/docs_nav.rs",
-          "sha256": "334d736839bab4ffeebefff6c7c62fe6381a91badf8a9986edfbc22d847d30d1"
+          "sha256": "4ae11e514c9f6be90af2886904e9eba88f306a246850cf198e5c4200a3ccf787"
         },
         {
           "path": "registry/leptos/blocks/docs/docs_01/install.rs",
@@ -45992,9 +45992,9 @@
           "sha256": "3fcca2a580a9245a9e9b6f7f096d553815418445a4805bffbe2c4b532b62b11f"
         },
         {
-          "path": "registry/leptos/blocks/docs/docs_01/match.rs",
+          "path": "registry/leptos/blocks/docs/docs_01/matching.rs",
           "type": "registry:component",
-          "target": "src/components/blocks/docs_01/match.rs",
+          "target": "src/components/blocks/docs_01/matching.rs",
           "sha256": "24ebf06a7b5fccbcc1540a7887b14f04a832046e8f408a61179126823aa52170"
         },
         {
@@ -46276,13 +46276,13 @@
           "path": "registry/leptos/blocks/error_pages/error_pages_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/error_pages_01/mod.rs",
-          "sha256": "e3751f79c31ef92f6bb11f37292fe40f6babd90ef5d9d001ca387e750f229335"
+          "sha256": "8739fb68965a399be0c04c8df86a2b894eb1bcaeb0f01b5dad769d75846cd16b"
         },
         {
           "path": "registry/leptos/blocks/error_pages/error_pages_01/page_search.rs",
           "type": "registry:component",
           "target": "src/components/blocks/error_pages_01/page_search.rs",
-          "sha256": "aa5081907165851a55423a7386c70b4e4e6f77c6db1240f50a7861812c5855ff"
+          "sha256": "42aa2b5544f09ce269da74eaca2bf7aa917983bd74084d3eadbba4c55b57044f"
         },
         {
           "path": "registry/leptos/blocks/error_pages/error_pages_01/trail_map.rs",
@@ -46294,12 +46294,12 @@
           "path": "registry/leptos/blocks/error_pages/error_pages_01/session.rs",
           "type": "registry:component",
           "target": "src/components/blocks/error_pages_01/session.rs",
-          "sha256": "447009533f16b8c21267d60416dbd42534e22d69485f63624343ab9db68ac6b0"
+          "sha256": "f918aeabb0f56cabc93f5afa14fb0840d6a60b70751257ffd92c2b9e6db74e9f"
         },
         {
-          "path": "registry/leptos/blocks/error_pages/error_pages_01/match.rs",
+          "path": "registry/leptos/blocks/error_pages/error_pages_01/matching.rs",
           "type": "registry:component",
-          "target": "src/components/blocks/error_pages_01/match.rs",
+          "target": "src/components/blocks/error_pages_01/matching.rs",
           "sha256": "85042399a687e91830fa507d7dd42de3ad6d8fa0e18805824e59ab7c9e9ae82d"
         },
         {
@@ -47371,24 +47371,24 @@
           "path": "registry/leptos/blocks/help_center/help_center_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/help_center_01/mod.rs",
-          "sha256": "f010b85ce0a9081f21575b92df5970bb2f9743d2a7ceb8fc4a45fe3eca088bf9"
+          "sha256": "25a70df570b8a6f8d8fb685fcc8a5e82cc57166bcd461e63abe621514d7fffde"
         },
         {
           "path": "registry/leptos/blocks/help_center/help_center_01/help_search.rs",
           "type": "registry:component",
           "target": "src/components/blocks/help_center_01/help_search.rs",
-          "sha256": "6e3a0284b0a58afaadaf372bb818666bf23cb75db1d2359f1108371e13a0f8a9"
+          "sha256": "5f245b81649fc7fee6e131cb9ab93fb46496c8de7ac31ae9c7e0eb02077993bc"
         },
         {
           "path": "registry/leptos/blocks/help_center/help_center_01/session.rs",
           "type": "registry:component",
           "target": "src/components/blocks/help_center_01/session.rs",
-          "sha256": "9732fc3a212c1124ae0ade4f9df1632606b77fbd5310f5efed36b3d9fc340e15"
+          "sha256": "2ccd91db5ef237e0a74f6fcf36d8df1cfe01c9366cbe30953228c97e2e4cffdd"
         },
         {
-          "path": "registry/leptos/blocks/help_center/help_center_01/match.rs",
+          "path": "registry/leptos/blocks/help_center/help_center_01/matching.rs",
           "type": "registry:component",
-          "target": "src/components/blocks/help_center_01/match.rs",
+          "target": "src/components/blocks/help_center_01/matching.rs",
           "sha256": "3423b70c4f0ff5c1a7c3bff95b2c6167038ee113c137cd2c92923159d25fec20"
         },
         {

@@ -2,7 +2,7 @@ pub mod copy_page;
 pub mod data;
 pub mod docs_nav;
 pub mod install;
-pub mod r#match;
+pub mod matching;
 pub mod on_this_page;
 pub mod page_text;
 pub mod session;
