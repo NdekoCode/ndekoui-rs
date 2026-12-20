@@ -307,6 +307,14 @@ mod sliding_basic;
 mod smooth_scroll_compare;
 #[path = "smooth_scroll/smooth_scroll_nested.rs"]
 mod smooth_scroll_nested;
+#[path = "spinning_text/spinning_text_basic.rs"]
+mod spinning_text_basic;
+#[path = "spinning_text/spinning_text_reverse.rs"]
+mod spinning_text_reverse;
+#[path = "spinning_text/spinning_text_custom_transition.rs"]
+mod spinning_text_custom_transition;
+#[path = "spinning_text/spinning_text_custom_variants.rs"]
+mod spinning_text_custom_variants;
 #[path = "text_morph/text_morph_button.rs"]
 mod text_morph_button;
 #[path = "text_morph/text_morph_input.rs"]
@@ -475,6 +483,10 @@ use self::sliding_basic::SlidingNumberBasic;
 use self::sliding_slider::SlidingNumberWithSlider;
 use self::smooth_scroll_compare::SmoothScrollCompare;
 use self::smooth_scroll_nested::SmoothScrollNested;
+use self::spinning_text_basic::SpinningTextBasic;
+use self::spinning_text_custom_transition::SpinningTextCustomTransition;
+use self::spinning_text_custom_variants::SpinningTextCustomVariants;
+use self::spinning_text_reverse::SpinningTextReverse;
 use self::text_morph_button::TextMorphButton;
 use self::text_morph_input::TextMorphInput;
 use self::word_roll_billing::WordRollBilling;
@@ -1710,6 +1722,38 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: smooth_scroll_nested_demo,
     },
     DocsExample {
+        slug: "spinning-text",
+        example: "spinning-text-basic",
+        title: "Basic Usage",
+        page_title: "Spinning Text",
+        anchor: "basic-usage",
+        demo: spinning_text_basic_demo,
+    },
+    DocsExample {
+        slug: "spinning-text",
+        example: "spinning-text-reverse",
+        title: "Reverse, around a badge",
+        page_title: "Spinning Text",
+        anchor: "reverse-around-a-badge",
+        demo: spinning_text_reverse_demo,
+    },
+    DocsExample {
+        slug: "spinning-text",
+        example: "spinning-text-custom-transition",
+        title: "Custom Transition",
+        page_title: "Spinning Text",
+        anchor: "custom-transition",
+        demo: spinning_text_custom_transition_demo,
+    },
+    DocsExample {
+        slug: "spinning-text",
+        example: "spinning-text-custom-variants",
+        title: "Custom Variants",
+        page_title: "Spinning Text",
+        anchor: "custom-variants",
+        demo: spinning_text_custom_variants_demo,
+    },
+    DocsExample {
         slug: "text-morph",
         example: "text-morph-button",
         title: "Text Morph Button",
@@ -2369,6 +2413,22 @@ fn smooth_scroll_compare_demo() -> AnyView {
 
 fn smooth_scroll_nested_demo() -> AnyView {
     view! { <SmoothScrollNested /> }.into_any()
+}
+
+fn spinning_text_basic_demo() -> AnyView {
+    view! { <SpinningTextBasic /> }.into_any()
+}
+
+fn spinning_text_reverse_demo() -> AnyView {
+    view! { <SpinningTextReverse /> }.into_any()
+}
+
+fn spinning_text_custom_transition_demo() -> AnyView {
+    view! { <SpinningTextCustomTransition /> }.into_any()
+}
+
+fn spinning_text_custom_variants_demo() -> AnyView {
+    view! { <SpinningTextCustomVariants /> }.into_any()
 }
 
 fn text_morph_button_demo() -> AnyView {

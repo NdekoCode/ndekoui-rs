@@ -195,6 +195,9 @@ crates = ["ndekoui-leptos"]
 [motion-smooth-scroll]
 crates = ["ndekoui-leptos"]
 
+[motion-spinning-text]
+crates = ["ndekoui-leptos"]
+
 [motion-text-morph]
 crates = ["ndekoui-leptos"]
 
