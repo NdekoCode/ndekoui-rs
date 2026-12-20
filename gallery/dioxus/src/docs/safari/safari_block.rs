@@ -3,7 +3,7 @@
 
 use dioxus::prelude::*;
 
-use crate::components::blocks::dashboards::dashboards_01::Dashboards01;
+use crate::components::blocks::dashboards_01::Dashboards01;
 use crate::components::core::safari::{Safari, SafariMode};
 
 #[component]
