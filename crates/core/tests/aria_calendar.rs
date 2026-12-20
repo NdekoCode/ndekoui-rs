@@ -1,6 +1,3 @@
-//! Expected values follow `react-stately` 3.51.0 and `react-aria` 3.53.1;
-//! the labels match what React Aria Components renders for `en-US`.
-
 use ndekoui_core::aria_calendar::{
     AriaCalendarOptions, CalendarCells, CalendarKey, CalendarRange, CalendarValue, CalendarView,
     FocusStep, KeyModifiers, PROMPT_FINISH_RANGE, PROMPT_START_RANGE, RangeAnchor, RangeChoice,

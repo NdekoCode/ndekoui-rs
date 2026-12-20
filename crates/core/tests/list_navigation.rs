@@ -1,6 +1,3 @@
-//! The highlight of menus, selects and comboboxes, as Base UI's
-//! `useListNavigation` moves it.
-
 use ndekoui_core::list_navigation::{
     FocusPlan, ListClose, ListFacts, ListKey, ListNavigator, ListOptions, ListOrientation,
     ListResponse, ListState, OpeningHighlight, PointerLeave, is_cross_orientation_close_key,
@@ -49,7 +46,6 @@ fn submenu() -> ListOptions {
     }
 }
 
-/// A navigator whose highlight sits on `index`.
 fn navigator_on(options: &ListOptions, index: usize) -> ListNavigator {
     ListNavigator::new(options, Some(index))
 }

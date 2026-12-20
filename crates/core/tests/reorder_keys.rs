@@ -1,6 +1,3 @@
-//! The keys of a `Reorder.Item` as motion 14.9.1's `Reorder.Group` reads
-//! them in its `onKeyDown`.
-
 use ndekoui_core::motion::{DragAxis, ReorderKeyAction, ReorderKeyPress, reorder_key_action};
 
 fn press(key: &str) -> ReorderKeyPress<'_> {

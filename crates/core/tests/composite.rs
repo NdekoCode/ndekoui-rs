@@ -1,8 +1,3 @@
-//! The roving focus of a composite, as Base UI's `useCompositeRoot` moves
-//! it in a toggle group, a tab list or a radio group: the arrows in the
-//! group's orientation, Home and End, the loop, the reading direction, the
-//! modifier keys and the disabled items.
-
 use ndekoui_core::composite::{
     CompositeItem, CompositeOptions, CompositeOrientation, Modifiers, composite_key_down,
     highlight_after_change, initial_highlight, item_tab_index,
@@ -49,8 +44,6 @@ const META: Modifiers = Modifiers {
     meta: true,
 };
 
-/// A toggle group as ndekoui draws it: across the page, looping, with Home
-/// and End.
 const TOGGLE_GROUP: CompositeOptions = CompositeOptions {
     orientation: CompositeOrientation::Horizontal,
     loops: true,
@@ -74,7 +67,6 @@ const NON_LOOPING_GROUP: CompositeOptions = CompositeOptions {
     ..TOGGLE_GROUP
 };
 
-/// A radio group: every arrow, no Home or End, modifiers ignored.
 const RADIO_GROUP: CompositeOptions = CompositeOptions {
     orientation: CompositeOrientation::Both,
     loops: true,

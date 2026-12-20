@@ -1,30 +1,16 @@
-//! Markdown read as ndekoui's chat-markdown reads it with `react-markdown`,
-//! GitHub's extensions and `remark-breaks`: headings, paragraphs, lists
-//! and task lists, quotes, rules, fenced code, tables, emphasis, strong and
-//! struck text, code spans, links, bare web addresses and images. Each line
-//! break in a paragraph is a break, as `remark-breaks` makes it. The flavour
-//! crates draw the tree with the item's own parts.
-
 mod inline;
 
 pub use inline::inlines_of;
 
-/// How a table column lines its cells up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Align {
-    /// No alignment of its own.
     None,
-    /// Against the start.
     Left,
-    /// In the middle.
     Center,
-    /// Against the end.
     Right,
 }
 
 impl Align {
-    /// The `text-align` the cell's style sets, none when the column has no
-    /// alignment.
     pub fn style(self) -> Option<&'static str> {
         match self {
             Self::None => None,
@@ -35,101 +21,60 @@ impl Align {
     }
 }
 
-/// A run of text inside a block.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Inline {
-    /// Plain text.
     Text(String),
-    /// A code span.
     Code(String),
-    /// Text between `**`.
     Strong(Vec<Inline>),
-    /// Text between `*`.
     Emphasis(Vec<Inline>),
-    /// Text between `~~`.
     Delete(Vec<Inline>),
-    /// A link, from `[text](href "title")`, `<href>` or a bare address.
     Link {
-        /// Where it leads.
         href: String,
-        /// Its title, shown on hover.
         title: Option<String>,
-        /// What it shows.
         children: Vec<Inline>,
     },
-    /// An image.
     Image {
-        /// Its address.
         src: String,
-        /// Its text alternative.
         alt: String,
-        /// Its title.
         title: Option<String>,
     },
-    /// A line break.
     Break,
 }
 
-/// One item of a list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListItem {
-    /// For a task, whether it is done.
     pub checked: Option<bool>,
-    /// What the item holds.
     pub blocks: Vec<Block>,
 }
 
-/// A block of a document.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Block {
-    /// A heading, from 1 to 6.
     Heading {
-        /// Its level, 1 for `#`.
         level: u8,
-        /// Its text.
         inlines: Vec<Inline>,
     },
-    /// A paragraph.
     Paragraph(Vec<Inline>),
-    /// Fenced code.
     Code {
-        /// The language its fence names.
         language: Option<String>,
-        /// The code, without the line break before the closing fence.
         code: String,
     },
-    /// A quote.
     Quote(Vec<Block>),
-    /// A list.
     List {
-        /// Numbered, rather than bulleted.
         is_ordered: bool,
-        /// The number of its first item, when it is numbered.
         start: u64,
-        /// Its items hold paragraphs rather than bare text.
         is_loose: bool,
-        /// Its items.
         items: Vec<ListItem>,
     },
-    /// A thematic break.
     Rule,
-    /// A table.
     Table {
-        /// How each column lines its cells up.
         aligns: Vec<Align>,
-        /// The header cells.
         head: Vec<Vec<Inline>>,
-        /// The rows of body cells.
         rows: Vec<Vec<Vec<Inline>>>,
     },
 }
 
-/// Protocols a link may use; any other is dropped, as `react-markdown`
-/// drops `javascript:` and the like.
 const SAFE_PROTOCOLS: [&str; 6] = ["http", "https", "irc", "ircs", "mailto", "xmpp"];
 
-/// ASCII characters a link keeps as they are; the others are
-/// percent-encoded.
 fn is_kept_in_uri(character: char) -> bool {
     let is_listed = "!#$&'()*+,-./:;=?@_~".contains(character);
     character.is_ascii_alphanumeric() || is_listed
@@ -153,8 +98,6 @@ fn percent_encoded(character: char) -> String {
     bytes.iter().map(|byte| format!("%{byte:02X}")).collect()
 }
 
-/// A link's address with the characters a URL cannot hold percent-encoded,
-/// keeping escapes already there.
 fn normalized_uri(value: &str) -> String {
     let characters: Vec<char> = value.chars().collect();
     let mut result = String::new();
@@ -177,7 +120,6 @@ fn normalized_uri(value: &str) -> String {
     result
 }
 
-/// `url` when it is relative or uses a safe protocol, else nothing.
 pub fn safe_url_of(url: &str) -> String {
     let Some(colon) = url.find(':') else {
         return url.to_string();
@@ -192,13 +134,11 @@ pub fn safe_url_of(url: &str) -> String {
     String::new()
 }
 
-/// The address a link or an image ends up with.
 pub(crate) fn href_of(raw: &str) -> String {
     let normalized = normalized_uri(raw);
     safe_url_of(&normalized)
 }
 
-/// Whether a link leads to another site, which opens in a new tab.
 pub fn is_external_href(href: &str) -> bool {
     let lower = href.to_ascii_lowercase();
     let is_protocol_relative = lower.starts_with("//");
@@ -206,10 +146,8 @@ pub fn is_external_href(href: &str) -> bool {
     is_protocol_relative || is_web
 }
 
-/// The blocks of `markdown`.
 pub fn blocks_of(markdown: &str) -> Vec<Block> {
     let normalized = markdown.replace("\r\n", "\n");
-    // The line break that ends the text opens no line of its own.
     let content = normalized.strip_suffix('\n').unwrap_or(&normalized);
     let lines: Vec<String> = content.split('\n').map(expanded_tabs).collect();
     parse_blocks(&lines)
@@ -227,7 +165,6 @@ fn is_blank(line: &str) -> bool {
     line.trim().is_empty()
 }
 
-/// The fence a line opens: its character, its length and its info string.
 fn fence_of(line: &str) -> Option<(char, usize, String)> {
     let indent = indent_of(line);
     if indent > 3 {
@@ -262,7 +199,6 @@ fn closes_fence(line: &str, marker: char, length: usize) -> bool {
     run >= length && is_only_run
 }
 
-/// The level and text of an ATX heading.
 fn heading_of(line: &str) -> Option<(u8, String)> {
     let indent = indent_of(line);
     if indent > 3 {
@@ -317,8 +253,6 @@ fn quote_content_of(line: &str) -> Option<String> {
     Some(content.to_string())
 }
 
-/// A list item's marker: whether it is numbered, its number, its bullet or
-/// delimiter, and the column its content starts at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Marker {
     is_ordered: bool,
@@ -420,7 +354,6 @@ fn align_of(cell: &str) -> Option<Align> {
     Some(align)
 }
 
-/// The column alignments of a table's delimiter row.
 fn delimiter_row_of(line: &str) -> Option<Vec<Align>> {
     let has_pipe = line.contains('|');
     let has_dash = line.contains('-');
@@ -431,7 +364,6 @@ fn delimiter_row_of(line: &str) -> Option<Vec<Align>> {
     cells.iter().map(|cell| align_of(cell)).collect()
 }
 
-/// Whether `line` starts a block that ends a paragraph.
 fn interrupts_paragraph(line: &str) -> bool {
     let starts_block = fence_of(line).is_some() || heading_of(line).is_some();
     let starts_quote = quote_content_of(line).is_some();
@@ -525,7 +457,6 @@ fn parse_fence(
     at
 }
 
-/// Code indented by four spaces, which carries no language.
 fn parse_indented_code(lines: &[String], start: usize, blocks: &mut Vec<Block>) -> usize {
     let mut code_lines: Vec<&str> = Vec::new();
     let mut at = start;
@@ -586,7 +517,6 @@ fn same_list(first: Marker, other: Marker) -> bool {
     same_kind && same_symbol
 }
 
-/// A task item's state and the rest of its first line.
 fn task_of(first_line: &str) -> (Option<bool>, String) {
     let tasks = [("[ ] ", false), ("[x] ", true), ("[X] ", true)];
     for (prefix, checked) in tasks {
@@ -630,8 +560,6 @@ fn parse_list(lines: &[String], start: usize, first: Marker, blocks: &mut Vec<Bl
                 at += 1;
                 continue;
             }
-            // Below the item's content, a marker always starts another item
-            // or another list, whatever its number.
             let starts_item = marker_of(line).is_some();
             if starts_item {
                 break;
@@ -681,8 +609,6 @@ fn parse_list(lines: &[String], start: usize, first: Marker, blocks: &mut Vec<Bl
     at
 }
 
-/// Whether two blocks of an item sit apart, with a blank line between
-/// them, which makes its list loose.
 fn has_gap_between_blocks(content: &[String]) -> bool {
     let mut has_seen_text = false;
     let mut has_gap = false;

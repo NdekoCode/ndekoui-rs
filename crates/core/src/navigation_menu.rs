@@ -1,32 +1,15 @@
-//! The rules of Base UI 1.9.0's Navigation Menu that read no page: which
-//! way the content slides when the menu moves to another trigger, which key
-//! opens a trigger's content, whether a press on a trigger opens or closes
-//! the menu, and when the focus goes back to the trigger as it closes.
-//!
-//! Ported from Base UI 1.9.0. THIRD_PARTY_NOTICES.md holds the notice.
-
 use crate::hover_intent::OpenedWith;
 use crate::orientation::Orientation;
 use crate::popup::OpenChangeReason;
 
-/// Milliseconds the pointer rests on a trigger before its content opens, as
-/// Base UI's `delay` default.
 pub const DEFAULT_DELAY: u32 = 50;
 
-/// Milliseconds from the pointer leaving the menu to its closing, as Base
-/// UI's `closeDelay` default.
 pub const DEFAULT_CLOSE_DELAY: u32 = 50;
 
-/// Milliseconds after a hover opens the menu during which a press on the
-/// same trigger keeps it open, as Base UI's `PATIENT_CLICK_THRESHOLD`.
 pub const PATIENT_CLICK_THRESHOLD: u32 = 500;
 
-/// The attribute every trigger carries, so a press on one never counts as
-/// a press outside the menu.
 pub const TRIGGER_IDENTIFIER: &str = "data-base-ui-navigation-menu-trigger";
 
-/// The style of the hidden element that owns the viewport next to the
-/// active trigger, as Base UI's `ownerVisuallyHidden`.
 pub const OWNER_VISUALLY_HIDDEN_STYLE: &str =
     "clip-path: inset(50%); position: fixed; top: 0px; left: 0px;";
 
@@ -35,22 +18,15 @@ const ARROW_RIGHT: &str = "ArrowRight";
 const ARROW_UP: &str = "ArrowUp";
 const ARROW_DOWN: &str = "ArrowDown";
 
-/// Which way the menu moved from one trigger to the next, as Base UI's
-/// `data-activation-direction`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationDirection {
-    /// To a trigger on the left.
     Left,
-    /// To a trigger on the right.
     Right,
-    /// To a trigger above.
     Up,
-    /// To a trigger below.
     Down,
 }
 
 impl ActivationDirection {
-    /// The value of `data-activation-direction`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Left => "left",
@@ -61,18 +37,12 @@ impl ActivationDirection {
     }
 }
 
-/// Where a trigger's box starts in the viewport.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct TriggerCorner {
-    /// The left edge, in pixels.
     pub left: f64,
-    /// The top edge, in pixels.
     pub top: f64,
 }
 
-/// The way the menu moves from the trigger at `previous` to the one at
-/// `next`, along the list, or `None` when they stand level, as Base UI's
-/// trigger works it out on activation.
 pub fn activation_direction(
     orientation: Orientation,
     previous: TriggerCorner,
@@ -108,8 +78,6 @@ fn vertical_direction(previous: f64, next: f64) -> Option<ActivationDirection> {
     Some(ActivationDirection::Up)
 }
 
-/// Whether `key` on a trigger of a top-level list opens its content: the
-/// arrow that points into the content, as Base UI's trigger reads it.
 pub fn opens_on_key(orientation: Orientation, key: &str, is_rtl: bool) -> bool {
     match orientation {
         Orientation::Horizontal => key == ARROW_DOWN,
@@ -127,8 +95,6 @@ fn vertical_open_key(is_rtl: bool) -> &'static str {
     ARROW_RIGHT
 }
 
-/// Whether the list stops `key` from reaching the page: the arrows along
-/// it, which move between its triggers.
 pub fn list_stops_key(orientation: Orientation, key: &str) -> bool {
     match orientation {
         Orientation::Horizontal => {
@@ -144,23 +110,14 @@ pub fn list_stops_key(orientation: Orientation, key: &str) -> bool {
     }
 }
 
-/// The menu as a press on one of its triggers finds it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PressState {
-    /// The menu is open, on any trigger.
     pub is_open: bool,
-    /// The menu is open on the pressed trigger.
     pub is_active: bool,
-    /// What opened the menu on this trigger, if it is still known.
     pub opened_with: Option<OpenedWith>,
-    /// A hover opened the menu less than [`PATIENT_CLICK_THRESHOLD`] ago.
     pub sticks: bool,
 }
 
-/// Whether a press on a trigger leaves the menu open, as Base UI's
-/// `useClick` decides with `toggle` on the active trigger: a closed menu or
-/// another trigger's content opens; the active trigger's content stays open
-/// when a hover opened it a moment ago, and closes otherwise.
 pub fn press_opens(state: PressState) -> bool {
     if !state.is_open {
         return true;
@@ -180,8 +137,6 @@ pub fn press_opens(state: PressState) -> bool {
     !is_click_like
 }
 
-/// Whether the focus goes back to the trigger as the menu closes for
-/// `reason`: not after a hover, a press outside or the focus leaving.
 pub fn returns_focus(reason: Option<OpenChangeReason>) -> bool {
     let Some(reason) = reason else {
         return true;

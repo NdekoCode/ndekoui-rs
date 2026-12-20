@@ -1,7 +1,3 @@
-//! The page's scroll lock, as Base UI's `ScrollLocker` counts its holders:
-//! one lock for every modal popup open at once, taken and released a task
-//! later, and the values it writes on the page.
-
 use ndekoui_core::scroll_lock::{ScrollLockCount, locked_gutter, locked_length};
 
 #[test]

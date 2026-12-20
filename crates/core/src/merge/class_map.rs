@@ -1,6 +1,3 @@
-//! tailwind-merge's class map: a tree of the parts of class names, split at
-//! each `-`, built once from the config. It gives the group of a class.
-
 use std::borrow::Cow;
 use std::collections::HashMap;
 
@@ -8,7 +5,6 @@ use super::config::Definition;
 use super::validators::Validator;
 
 const PART_SEPARATOR: char = '-';
-/// Two dots, because tailwind-merge's plugins prefix their groups with one.
 const ARBITRARY_PROPERTY_PREFIX: &str = "arbitrary..";
 
 #[derive(Default)]
@@ -31,8 +27,6 @@ impl ClassMap {
         Self { root }
     }
 
-    /// The group of a class without its variants, or `None` when Tailwind
-    /// does not know it.
     pub fn group_id(&self, class_name: &str) -> Option<Cow<'static, str>> {
         let opens_bracket = class_name.starts_with('[');
         let closes_bracket = class_name.ends_with(']');
@@ -42,7 +36,6 @@ impl ClassMap {
             return Some(Cow::Owned(group));
         }
         let parts: Vec<&str> = class_name.split(PART_SEPARATOR).collect();
-        // `-inset-1` splits into an empty part first; the minus is skipped.
         let starts_empty = parts[0].is_empty();
         let has_more_parts = parts.len() > 1;
         let is_negative = starts_empty && has_more_parts;
@@ -52,7 +45,6 @@ impl ClassMap {
     }
 }
 
-/// `[mask-type:luminance]` belongs to the group of its property.
 fn arbitrary_property_group(class_name: &str) -> Option<String> {
     let opened = class_name.strip_prefix('[')?;
     let content = opened.strip_suffix(']')?;
@@ -64,8 +56,6 @@ fn arbitrary_property_group(class_name: &str) -> Option<String> {
     Some(group)
 }
 
-/// Walks the parts from `start`. A deeper match wins; otherwise the
-/// validators of this part try the rest of the name, in order.
 fn group_in(part: &Part, parts: &[&str], start: usize) -> Option<&'static str> {
     let Some(&current) = parts.get(start) else {
         return part.group;

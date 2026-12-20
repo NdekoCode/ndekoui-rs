@@ -1,13 +1,8 @@
-//! Hover intent: the safe polygon against Base UI 1.9.0's own
-//! `safePolygon`, the hover of a trigger and its popup, and the delay group
-//! of a tooltip provider.
-
 mod polygon {
     use ndekoui_core::hover_intent::PolygonVerdict::{self, Close, CloseAfter, Stay};
     use ndekoui_core::hover_intent::{PolygonMove, SafePolygon};
     use ndekoui_core::position::{PhysicalSide, Rect};
 
-    /// What a pointer event was, as the safe polygon reads its target.
     #[derive(Clone, Copy, Debug)]
     enum Kind {
         LeaveTrigger,
@@ -19,7 +14,6 @@ mod polygon {
     }
     use Kind::*;
 
-    /// One exit from a trigger and the pointer events after it.
     struct Case {
         side: PhysicalSide,
         leave: (f64, f64),
@@ -57,8 +51,6 @@ mod polygon {
         }
     }
 
-    /// Paths generated at random and run through Base UI 1.9.0's
-    /// `safePolygon` in Node, with each event's verdict.
     const CASES: [Case; 36] = [
         Case {
             side: PhysicalSide::Left,
@@ -456,7 +448,6 @@ mod intent {
     };
     use ndekoui_core::position::{PhysicalSide, Rect};
 
-    /// A tooltip trigger: the pointer rests 600 ms to open it.
     const TOOLTIP: HoverSettings = HoverSettings {
         mouse_only: true,
         open_delay: 0,
@@ -467,7 +458,6 @@ mod intent {
         popup_close_delay: 0,
     };
 
-    /// A preview card trigger: 600 ms to open, 300 ms to close.
     const CARD: HoverSettings = HoverSettings {
         mouse_only: true,
         open_delay: 600,
@@ -478,8 +468,6 @@ mod intent {
         popup_close_delay: 300,
     };
 
-    /// A submenu trigger: 100 ms to open, and the parent menu ignores the
-    /// pointer while the submenu is open.
     const SUBMENU: HoverSettings = HoverSettings {
         mouse_only: true,
         open_delay: 100,
@@ -505,7 +493,6 @@ mod intent {
         height: 20.0,
     };
 
-    /// Under the trigger, 6 pixels down, wider than it.
     const POPUP: Rect = Rect {
         x: 60.0,
         y: 126.0,
@@ -547,8 +534,6 @@ mod intent {
         }
     }
 
-    /// The pointer leaves the trigger through its bottom edge, toward the
-    /// popup.
     fn leave_toward_popup() -> TriggerLeave {
         let moved = PolygonMove {
             is_leave: true,
@@ -563,7 +548,6 @@ mod intent {
         }
     }
 
-    /// A card open on trigger 1 by a hover, the pointer gone toward it.
     fn card_left_toward_popup() -> HoverIntent {
         let mut intent = HoverIntent::new();
         intent.pointer_seen(PointerKind::Mouse);
@@ -782,8 +766,6 @@ mod group {
     use ndekoui_core::hover_intent::GroupAction::{ClearReset, Close, SetInstant, StartReset};
     use ndekoui_core::hover_intent::{DelayGroup, GroupDelay};
 
-    /// ndekoui's tooltip provider: 400 ms to open, forgotten 400 ms after
-    /// the last tooltip closed.
     fn provider() -> DelayGroup {
         let delay = GroupDelay {
             open: Some(400),

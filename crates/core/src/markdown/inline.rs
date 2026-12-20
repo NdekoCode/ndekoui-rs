@@ -1,10 +1,5 @@
-//! The runs of text inside a block: code spans, links, images, bare web
-//! addresses, breaks, entities, and emphasis, strong and struck text
-//! matched by their delimiter runs.
-
 use super::{Inline, href_of};
 
-/// A run of text, or a run of `*`, `_` or `~` still to be matched.
 #[derive(Clone, Debug)]
 enum Node {
     Inline(Inline),
@@ -17,10 +12,8 @@ enum Node {
     },
 }
 
-/// Characters a trailing web address gives back to the text after it.
 const TRAILING_PUNCTUATION: &str = "!\"'*,.:;?_~";
 
-/// Characters a bare web address may follow.
 const ADDRESS_OPENERS: &str = "*_~([]";
 
 fn is_punctuation(character: char) -> bool {
@@ -37,8 +30,6 @@ fn is_punctuation_at(character: Option<char>) -> bool {
     character.is_some_and(is_punctuation)
 }
 
-/// Whether a delimiter run may open, then whether it may close, from the
-/// characters around it.
 fn flanking_of(marker: char, before: Option<char>, after: Option<char>) -> (bool, bool) {
     let after_is_space = is_space_or_edge(after);
     let before_is_space = is_space_or_edge(before);
@@ -215,7 +206,6 @@ impl Scanner<'_> {
         true
     }
 
-    /// The index of the `]` that closes the label opening at `start`.
     fn label_end(&self, start: usize) -> Option<usize> {
         let mut depth = 0usize;
         let mut at = start;
@@ -244,8 +234,6 @@ impl Scanner<'_> {
         None
     }
 
-    /// The destination and title after a label, with the index after the
-    /// closing parenthesis.
     fn destination_after(&self, close: usize) -> Option<(String, Option<String>, usize)> {
         let opens = self.characters.get(close + 1) == Some(&'(');
         if !opens {
@@ -383,8 +371,6 @@ impl Scanner<'_> {
         true
     }
 
-    /// An email address in running text, as GitHub links it: the part
-    /// before `@` is already in the text being gathered.
     fn email(&mut self) -> bool {
         let local_length = self
             .text
@@ -466,8 +452,6 @@ impl Scanner<'_> {
     }
 }
 
-/// A code span's text: line breaks read as spaces, and one space trimmed
-/// from each end when both have one.
 fn code_span_text(content: &str) -> String {
     let flat = content.replace('\n', " ");
     let is_padded = flat.starts_with(' ') && flat.ends_with(' ');
@@ -492,8 +476,6 @@ fn is_email_domain_part(character: char) -> bool {
     character.is_ascii_alphanumeric() || "._-".contains(character)
 }
 
-/// A domain GitHub links an address to: dotted parts that are not empty,
-/// the last one ending neither in `-` nor in `_`.
 fn is_email_domain(domain: &str) -> bool {
     let has_dot = domain.contains('.');
     let has_empty_part = domain.split('.').any(str::is_empty);
@@ -501,7 +483,6 @@ fn is_email_domain(domain: &str) -> bool {
     has_dot && !has_empty_part && !ends_badly
 }
 
-/// A link's destination or title with its backslash escapes read.
 fn unescaped(text: &str) -> String {
     let mut result = String::new();
     let mut characters = text.chars().peekable();
@@ -540,8 +521,6 @@ fn split_title(inside: &str) -> (&str, Option<String>) {
     (destination, Some(title))
 }
 
-/// A bare address without the punctuation that ends its sentence, nor a
-/// closing parenthesis it never opened.
 fn trimmed_address(address: &str) -> &str {
     let mut trimmed = address.trim_end_matches(|c| TRAILING_PUNCTUATION.contains(c));
     loop {
@@ -556,7 +535,6 @@ fn trimmed_address(address: &str) -> &str {
     }
 }
 
-/// The text a reader sees in `inlines`, for an image's alternative.
 fn plain_text_of(inlines: &[Inline]) -> String {
     let mut text = String::new();
     for inline in inlines {
@@ -578,8 +556,6 @@ fn delimiter_text(marker: char, count: usize) -> Inline {
     Inline::Text(text)
 }
 
-/// The nodes as runs, an unmatched delimiter read as its text, and
-/// neighbouring texts joined.
 fn finished(nodes: Vec<Node>) -> Vec<Inline> {
     let mut inlines: Vec<Inline> = Vec::new();
     for node in nodes {
@@ -601,17 +577,12 @@ fn finished(nodes: Vec<Node>) -> Vec<Inline> {
     inlines
 }
 
-/// The nearest opener before `closer` that can match it.
-/// The run lengths and whether either run may both open and close.
 struct Pairing {
     opener_length: usize,
     closer_length: usize,
     either_is_both: bool,
 }
 
-/// CommonMark's rule of three: a run that may both open and close pairs
-/// only when the two lengths do not add up to a multiple of three, unless
-/// both are multiples of three.
 fn breaks_rule_of_three(pairing: &Pairing) -> bool {
     let sum_is_multiple = (pairing.opener_length + pairing.closer_length).is_multiple_of(3);
     let opener_is_multiple = pairing.opener_length.is_multiple_of(3);
@@ -620,7 +591,6 @@ fn breaks_rule_of_three(pairing: &Pairing) -> bool {
     pairing.either_is_both && sum_is_multiple && !both_are_multiples
 }
 
-/// The nearest opener before `closer` that can match it.
 fn opener_for(nodes: &[Node], closer: usize) -> Option<usize> {
     let Node::Delimiter {
         marker,
@@ -683,7 +653,6 @@ fn reduce_count(node: &mut Node, used: usize) {
     }
 }
 
-/// Matches delimiter runs into emphasis, strong and struck text.
 fn resolved(mut nodes: Vec<Node>) -> Vec<Inline> {
     let mut closer = 0;
     while closer < nodes.len() {
@@ -730,7 +699,6 @@ fn resolved(mut nodes: Vec<Node>) -> Vec<Inline> {
     finished(nodes)
 }
 
-/// The runs of `text`, a paragraph's or a heading's.
 pub fn inlines_of(text: &str) -> Vec<Inline> {
     let characters: Vec<char> = text.chars().collect();
     let mut scanner = Scanner {

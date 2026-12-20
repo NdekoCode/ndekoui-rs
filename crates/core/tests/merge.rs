@@ -1,7 +1,3 @@
-//! Class merging as ndekoui's `cn` does it: tailwind-merge 3.7.0 with the
-//! theme's hairline utilities. The expected lists are the ones ndekoui's
-//! `cn` gives.
-
 use ndekoui_core::cn;
 
 #[test]

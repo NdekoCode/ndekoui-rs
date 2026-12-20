@@ -1,56 +1,25 @@
-//! A list that keeps its newest content in view, as use-stick-to-bottom
-//! 1.1.6 holds a chat to its bottom. While the list is at its bottom, each
-//! time its content grows it scrolls down to the new bottom, at once or
-//! with a spring. It lets go when the reader scrolls up, turns the wheel up
-//! or selects text in it, and takes hold again once they scroll back down
-//! near the bottom.
-//!
-//! The flavours read the element that scrolls and its events, and hand them
-//! to [`StickState`], which moves the element through [`ScrollElement`]
-//! and says what the list shows. A scroll to the bottom is a [`ScrollRun`],
-//! which the flavour plays one animation frame at a time.
-//!
-//! Ported from `use-stick-to-bottom` 1.1.6 (`dist/useStickToBottom.js`).
-//! THIRD_PARTY_NOTICES.md holds the full notice.
-
-/// How far above its bottom, in pixels, the list still counts as at it.
 pub const NEAR_BOTTOM_OFFSET: f64 = 70.0;
 
-/// How long, in milliseconds, a spring that follows the growing content
-/// keeps following it once it reached the bottom.
 pub const RETAIN_DURATION: f64 = 350.0;
 
-/// A frame at 60 frames a second, in milliseconds: the spring takes one
-/// step of its speed per such frame.
 pub const FRAME_DURATION: f64 = 1000.0 / 60.0;
 
-/// How long a scroll that a resize asks for waits, in milliseconds:
-/// use-stick-to-bottom passes `wait: true`, which it counts as 1.
 const RESIZE_WAIT: f64 = 1.0;
 
-/// The spring that scrolls the list down, as use-stick-to-bottom's
-/// `damping`, `stiffness` and `mass`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScrollSpring {
-    /// How much of its speed the spring keeps from one step to the next,
-    /// from 0 to 1.
     pub damping: f64,
-    /// How hard the distance left pulls the spring.
     pub stiffness: f64,
-    /// The weight of the scroll: a heavier one is slower.
     pub mass: f64,
 }
 
 impl ScrollSpring {
-    /// use-stick-to-bottom's spring, the one a smooth scroll takes.
     pub const DEFAULT: Self = Self {
         damping: 0.7,
         stiffness: 0.05,
         mass: 1.25,
     };
 
-    /// The speed after one step, from the speed before it and the distance
-    /// left to the bottom.
     pub fn velocity_after(&self, velocity: f64, distance: f64) -> f64 {
         let kept = self.damping * velocity;
         let pull = self.stiffness * distance;
@@ -65,17 +34,13 @@ impl Default for ScrollSpring {
     }
 }
 
-/// How a scroll to the bottom moves.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ScrollBehaviour {
-    /// Jumps to the bottom, as `"instant"`.
     Instant,
-    /// Springs to the bottom.
     Spring(ScrollSpring),
 }
 
 impl ScrollBehaviour {
-    /// The default spring, as `"smooth"`.
     pub const SMOOTH: Self = Self::Spring(ScrollSpring::DEFAULT);
 }
 
@@ -85,86 +50,58 @@ impl Default for ScrollBehaviour {
     }
 }
 
-/// The behaviours of the scrolls the list starts by itself when its
-/// content grows, as use-stick-to-bottom's `initial` and `resize` options.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct StickBehaviours {
-    /// The scroll down to the content's first height.
     pub initial: ScrollBehaviour,
-    /// The scroll down to each later height.
     pub resize: ScrollBehaviour,
 }
 
-/// What the element that scrolls reads at one moment.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ScrollMetrics {
-    /// Its `scrollTop`.
     pub scroll_top: f64,
-    /// Its `scrollHeight`.
     pub scroll_height: f64,
-    /// Its `clientHeight`.
     pub client_height: f64,
 }
 
 impl ScrollMetrics {
-    /// The `scrollTop` of the bottom, a pixel short of the end, as
-    /// use-stick-to-bottom's `targetScrollTop`. It is below zero when the
-    /// content is shorter than the element.
     pub fn target_scroll_top(&self) -> f64 {
         let last_pixel = self.scroll_height - 1.0;
         last_pixel - self.client_height
     }
 
-    /// The `scrollTop` a scroll to the bottom aims at, as
-    /// `calculatedTargetScrollTop`: the target, never above the top.
     pub fn calculated_target_scroll_top(&self) -> f64 {
         let target = self.target_scroll_top();
         target.max(0.0)
     }
 
-    /// How far the element is above the bottom it aims at.
     pub fn scroll_difference(&self) -> f64 {
         let target = self.calculated_target_scroll_top();
         target - self.scroll_top
     }
 
-    /// Whether the element is close enough to its bottom to count as at it.
     pub fn is_near_bottom(&self) -> bool {
         let difference = self.scroll_difference();
         difference <= NEAR_BOTTOM_OFFSET
     }
 }
 
-/// The element that scrolls, as a flavour reads and moves it.
 pub trait ScrollElement {
-    /// What it reads now.
     fn metrics(&self) -> ScrollMetrics;
 
-    /// Sets its `scrollTop` at once, whatever its CSS `scroll-behavior`,
-    /// and returns the `scrollTop` it then reads.
     fn jump_to(&mut self, scroll_top: f64) -> f64;
 }
 
-/// A scroll to the bottom, as the options of `scrollToBottom`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct ScrollRequest {
     behaviour: ScrollBehaviour,
-    /// How long it waits before it moves, in milliseconds.
     wait: f64,
-    /// Whether it joins the scroll that plays instead of replacing it, as
-    /// `wait: true` does.
     joins_playing: bool,
-    /// Whether it leaves the list's hold as it is.
     preserves_hold: bool,
-    /// Whether the reader's scrolls cannot stop it.
     ignores_escapes: bool,
-    /// How long it keeps following the bottom once there, in milliseconds.
     duration: Option<f64>,
 }
 
 impl ScrollRequest {
-    /// A scroll to the bottom that a caller asks for, as `scrollToBottom`
-    /// with only an animation.
     fn to_bottom(behaviour: ScrollBehaviour) -> Self {
         Self {
             behaviour,
@@ -177,51 +114,35 @@ impl ScrollRequest {
     }
 }
 
-/// The scroll that plays, as use-stick-to-bottom keeps it in
-/// `state.animation`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct PlayingScroll {
     behaviour: ScrollBehaviour,
     ignores_escapes: bool,
 }
 
-/// A moment of an animation frame, as a run reads it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FrameTime {
-    /// The time on the wall clock, in milliseconds, as `Date.now()`.
     pub now: f64,
-    /// The time of the frame, in milliseconds, as `performance.now()`.
     pub tick: f64,
-    /// Whether the reader is selecting text in the list with the mouse.
     pub is_selecting: bool,
 }
 
-/// What a frame of a run asks for next.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RunStep {
-    /// Play the next frame.
     Next,
-    /// The run is over: whether the list is at its bottom.
     Done(bool),
-    /// The run is over short of the bottom: play this one next.
     Again(ScrollRun),
 }
 
-/// One scroll to the bottom, played a frame at a time.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScrollRun {
     behaviour: ScrollBehaviour,
     ignores_escapes: bool,
-    /// When it starts moving, on the wall clock.
     wait_until: f64,
-    /// Until when it keeps following the bottom, on the wall clock.
     follow_until: f64,
-    /// The bottom it aimed at when it started, or when it last followed.
     start_target: f64,
 }
 
-/// A scroll event, as the list noted it, to settle a millisecond later
-/// once a resize that came with it had its say.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScrollNote {
     scroll_top: f64,
@@ -229,18 +150,12 @@ pub struct ScrollNote {
     ignored: Option<f64>,
 }
 
-/// What a change of the content's height did.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Resize {
-    /// The scroll to play, when the content grew while at the bottom and no
-    /// scroll of the same behaviour plays yet.
     pub run: Option<ScrollRun>,
-    /// The change of height, for [`StickState::forget_resize`].
     pub difference: f64,
 }
 
-/// The state of a list that sticks to its bottom, as use-stick-to-bottom
-/// keeps it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StickState {
     is_at_bottom: bool,
@@ -256,14 +171,10 @@ pub struct StickState {
     previous_height: Option<f64>,
 }
 
-/// Whether a value JavaScript reads as a number is there and not zero, as
-/// it tests `previousHeight` and `ignoreScrollToTop`.
 fn is_set(value: Option<f64>) -> bool {
     value.is_some_and(|value| value != 0.0)
 }
 
-/// The behaviour of the scroll a resize starts: the initial one for the
-/// content's first height, the resize one after.
 fn resize_behaviour_of(
     behaviours: StickBehaviours,
     previous_height: Option<f64>,
@@ -275,8 +186,6 @@ fn resize_behaviour_of(
     behaviours.initial
 }
 
-/// How long a scroll that follows the content keeps following it: a jump
-/// does not.
 fn follow_duration_of(behaviour: ScrollBehaviour) -> Option<f64> {
     let is_instant = behaviour == ScrollBehaviour::Instant;
     if is_instant {
@@ -285,8 +194,6 @@ fn follow_duration_of(behaviour: ScrollBehaviour) -> Option<f64> {
     Some(RETAIN_DURATION)
 }
 
-/// The time a run has left to follow the bottom, or `None` once it is
-/// spent, as `Math.max(0, left) || undefined`.
 fn duration_left(follow_until: f64, now: f64) -> Option<f64> {
     let left = follow_until - now;
     let is_spent = left <= 0.0;
@@ -297,8 +204,6 @@ fn duration_left(follow_until: f64, now: f64) -> Option<f64> {
 }
 
 impl StickState {
-    /// A list at its bottom, or not when `starts_at_bottom` is false, as
-    /// use-stick-to-bottom starts unless `initial` is `false`.
     pub fn new(starts_at_bottom: bool) -> Self {
         Self {
             is_at_bottom: starts_at_bottom,
@@ -315,31 +220,23 @@ impl StickState {
         }
     }
 
-    /// Whether the list shows its bottom: it holds to it, or it is near it,
-    /// as use-stick-to-bottom's `isAtBottom`.
     pub fn is_at_bottom(&self) -> bool {
         self.is_at_bottom || self.is_near_bottom
     }
 
-    /// Whether the list was near its bottom at its last scroll or resize.
     pub fn is_near_bottom(&self) -> bool {
         self.is_near_bottom
     }
 
-    /// Whether the reader scrolled away from the bottom.
     pub fn escaped_from_lock(&self) -> bool {
         self.escaped_from_lock
     }
 
-    /// Lets go of the bottom, as `stopScroll`.
     pub fn stop_scroll(&mut self) {
         self.escaped_from_lock = true;
         self.is_at_bottom = false;
     }
 
-    /// Starts a scroll to the bottom that the reader or the app asks for,
-    /// as `scrollToBottom(animation)`: the list holds to its bottom again,
-    /// and the scroll replaces the one that plays.
     pub fn scroll_to_bottom(
         &mut self,
         behaviour: ScrollBehaviour,
@@ -350,17 +247,12 @@ impl StickState {
         self.start(request, now, element)
     }
 
-    /// Notes a scroll event of the element, as `handleScroll` does at once.
-    /// The flavour settles it a millisecond later with
-    /// [`StickState::settle_scroll`].
     pub fn note_scroll(&mut self, element: &impl ScrollElement) -> ScrollNote {
         let metrics = element.metrics();
         let scroll_top = metrics.scroll_top;
         let ignored = self.ignore_scroll_to_top.take();
         let previous = self.last_scroll_top.replace(scroll_top);
         let mut last_scroll_top = previous.unwrap_or(scroll_top);
-        // The reader's scroll up can come in the same event as the list's
-        // own scroll down: it then counts from where the list went.
         let is_ignored_set = is_set(ignored);
         let ignored_top = ignored.unwrap_or(0.0);
         let is_ignored_below = ignored_top > scroll_top;
@@ -375,10 +267,6 @@ impl StickState {
         }
     }
 
-    /// Settles a scroll event a millisecond after it: the reader scrolling
-    /// up or selecting lets go of the bottom, and scrolling down near it
-    /// takes hold again. The list's own scrolls and the scrolls a resize
-    /// causes change nothing.
     pub fn settle_scroll(
         &mut self,
         note: ScrollNote,
@@ -414,9 +302,6 @@ impl StickState {
         }
     }
 
-    /// A wheel turn whose nearest scrolling element is the list's, as
-    /// `handleWheel`: turning up lets go of the bottom at once, so the
-    /// scroll that plays never fights the wheel.
     pub fn wheel(&mut self, delta_y: f64, element: &impl ScrollElement) {
         let is_turning_up = delta_y < 0.0;
         let metrics = element.metrics();
@@ -427,11 +312,6 @@ impl StickState {
         }
     }
 
-    /// The content's new height, as the resize observer of
-    /// use-stick-to-bottom reads it. Content that grows while the list
-    /// holds to its bottom scrolls down with it; content that shrinks near
-    /// the bottom takes hold again. The flavour calls
-    /// [`StickState::forget_resize`] a frame and a millisecond later.
     pub fn resize(
         &mut self,
         height: f64,
@@ -443,7 +323,6 @@ impl StickState {
         let first_height = previous_height.unwrap_or(height);
         let difference = height - first_height;
         self.resize_difference = difference;
-        // The browser can scroll past the bottom: bring it back.
         let before = element.metrics();
         let bottom = before.target_scroll_top();
         let is_past_bottom = before.scroll_top > bottom;
@@ -475,8 +354,6 @@ impl StickState {
         Resize { run, difference }
     }
 
-    /// Forgets a resize once the scroll events it caused are settled,
-    /// unless another resize came since.
     pub fn forget_resize(&mut self, difference: f64) {
         let is_last_resize = self.resize_difference == difference;
         if is_last_resize {
@@ -484,8 +361,6 @@ impl StickState {
         }
     }
 
-    /// A frame after a run ended: when no scroll plays, the next spring
-    /// starts from rest.
     pub fn rest_after_run(&mut self) {
         let is_playing = self.playing.is_some();
         if is_playing {
@@ -495,27 +370,21 @@ impl StickState {
         self.velocity = 0.0;
     }
 
-    /// Whether the scroll that plays cannot be stopped by the reader.
     fn ignores_escapes(&self) -> bool {
         self.playing.is_some_and(|playing| playing.ignores_escapes)
     }
 
-    /// Whether the scroll that plays has this behaviour.
     fn plays(&self, behaviour: ScrollBehaviour) -> bool {
         self.playing
             .is_some_and(|playing| playing.behaviour == behaviour)
     }
 
-    /// Moves the element, and notes where it went so its scroll event
-    /// counts as the list's own.
     fn jump(&mut self, element: &mut impl ScrollElement, scroll_top: f64) -> f64 {
         let reached = element.jump_to(scroll_top);
         self.ignore_scroll_to_top = Some(reached);
         reached
     }
 
-    /// Starts a scroll, as `scrollToBottom`, unless one of the same
-    /// behaviour plays and the request joins it.
     fn start(
         &mut self,
         request: ScrollRequest,
@@ -549,9 +418,6 @@ impl StickState {
 }
 
 impl ScrollRun {
-    /// Plays one animation frame of the run, as a frame of
-    /// use-stick-to-bottom's `next`. `resize` is the behaviour of the
-    /// scroll that takes over when the run ends short of the bottom.
     pub fn frame(
         &mut self,
         stick: &mut StickState,
@@ -617,8 +483,6 @@ impl ScrollRun {
         RunStep::Done(stick.is_at_bottom)
     }
 
-    /// Moves the element one step closer to the bottom: at once, or by the
-    /// spring's speed over the frame.
     fn step(
         &self,
         stick: &mut StickState,
@@ -637,7 +501,6 @@ impl ScrollRun {
         stick.accumulated += travelled;
         let next_top = scroll_top + stick.accumulated;
         let reached = stick.jump(element, next_top);
-        // A move smaller than the element can take adds up until it can.
         let has_moved = reached != scroll_top;
         if has_moved {
             stick.accumulated = 0.0;

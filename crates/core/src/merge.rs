@@ -1,9 +1,3 @@
-//! Class merging, as ndekoui's `cn` does it: the parts are joined, then a
-//! class drops out when a later class of the same group, with the same
-//! variants, replaces it. The rules and the class groups are those of
-//! tailwind-merge, at the version ndekoui locks, with the ten hairline
-//! classes ndekoui's `cn` adds to them.
-
 mod class_map;
 mod config;
 mod generated;
@@ -20,20 +14,14 @@ use config::Config;
 use parse::ParsedClass;
 use validators::is_js_whitespace;
 
-/// What tailwind-merge appends to the variants of an important class.
 const IMPORTANT_MODIFIER: char = '!';
 
-/// Merges class lists as ndekoui's `cn` does: a later class replaces an
-/// earlier one of the same group with the same variants, so
-/// `cn(&["px-2 py-1 hover:bg-muted", "p-3"])` gives `"hover:bg-muted p-3"`.
-/// Classes that Tailwind does not know stay as they are.
 pub fn cn(parts: &[&str]) -> String {
     let joined = join_parts(parts);
     let merger = merger();
     merger.merge(&joined)
 }
 
-/// The non-empty parts with a space between them, as `clsx` joins strings.
 fn join_parts(parts: &[&str]) -> String {
     let mut joined = String::new();
     for part in parts {
@@ -77,8 +65,6 @@ impl Merger {
         }
     }
 
-    /// Walks the classes from the last one, as tailwind-merge does, so the
-    /// later class of a group is the one that stays.
     fn merge(&self, class_list: &str) -> String {
         let class_names = split_class_names(class_list);
         let mut taken = HashSet::new();
@@ -93,9 +79,6 @@ impl Merger {
         kept.join(" ")
     }
 
-    /// Whether the class stays. A Tailwind class stays unless a later class
-    /// took its group with the same variants. One that stays takes its group
-    /// and the groups it overrides.
     fn keeps(&self, class_name: &str, taken: &mut HashSet<String>) -> bool {
         let parsed = parse::parse_class_name(class_name);
         let Some((group, has_postfix_modifier)) = self.group_of(&parsed) else {
@@ -115,8 +98,6 @@ impl Merger {
         true
     }
 
-    /// The group of a class, and whether its postfix still counts. A postfix
-    /// such as the `/50` of `bg-black/50` is first left out of the lookup.
     fn group_of(&self, parsed: &ParsedClass) -> Option<(Cow<'static, str>, bool)> {
         let base = parsed.base_class_name;
         let Some(position) = parsed.postfix_position else {
@@ -143,7 +124,6 @@ impl Merger {
         Some((group, true))
     }
 
-    /// The variants in their merge order, then `!` for an important class.
     fn modifier_id(&self, parsed: &ParsedClass) -> String {
         let sorted = modifiers::sort(&parsed.modifiers, &self.order_sensitive_modifiers);
         let mut id = sorted.join(":");
@@ -166,8 +146,6 @@ impl Merger {
     }
 }
 
-/// `trim()` then `split(/\s+/)`, with JavaScript's white space. An empty
-/// list gives one empty name, as in JavaScript.
 fn split_class_names(class_list: &str) -> Vec<&str> {
     let trimmed = class_list.trim_matches(is_js_whitespace);
     let pieces = trimmed.split(is_js_whitespace);

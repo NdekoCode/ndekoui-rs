@@ -1,6 +1,3 @@
-//! The attributes and keys of the checkbox, the switch and the radio, as
-//! Base UI 1.9.0 gives them to the `<span>` each draws.
-
 use ndekoui_core::button::{KeyEvent, KeyResponse};
 use ndekoui_core::checkable::{
     CheckableControl, CheckableKeyResponse, CheckableState, checkable_key_down, checkable_key_up,

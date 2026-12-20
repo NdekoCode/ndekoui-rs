@@ -1,6 +1,3 @@
-//! The typed-text matching of menus and selects, as Base UI's
-//! `useTypeahead` matches it.
-
 use ndekoui_core::composite::Modifiers;
 use ndekoui_core::typeahead::{
     SessionChange, Typeahead, TypeaheadItem, TypeaheadKey, TypeaheadResponse,
@@ -26,7 +23,6 @@ fn typed(key: &str, active: Option<usize>) -> TypeaheadKey<'_> {
     }
 }
 
-/// A key typed into an open list, matching `index`.
 fn matched(index: usize) -> TypeaheadResponse {
     TypeaheadResponse {
         stops: true,

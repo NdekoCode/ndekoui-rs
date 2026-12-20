@@ -1,14 +1,8 @@
-//! A media player's clock, as ndekoui's `media-clock`: the time shown, and
-//! the same time read aloud.
-
-/// The clock shown: 0:07, 1:04, 12:30. Seconds are whole, cut down, and
-/// never below zero.
 pub fn format_clock(milliseconds: f64) -> String {
     let (minutes, seconds) = minutes_and_seconds_of(milliseconds);
     format!("{minutes}:{seconds:02}")
 }
 
-/// The clock read aloud: 7 seconds, 1 minute 4 seconds.
 pub fn spoken_clock_of(milliseconds: f64) -> String {
     let (minutes, seconds) = minutes_and_seconds_of(milliseconds);
     let seconds_word = plural_of(seconds, "second");
@@ -19,7 +13,6 @@ pub fn spoken_clock_of(milliseconds: f64) -> String {
     format!("{minutes} {minutes_word} {seconds} {seconds_word}")
 }
 
-/// Whole minutes and the seconds left, from whole seconds never below zero.
 fn minutes_and_seconds_of(milliseconds: f64) -> (u64, u64) {
     let whole_seconds = (milliseconds / 1000.0).floor();
     let bounded = whole_seconds.max(0.0);

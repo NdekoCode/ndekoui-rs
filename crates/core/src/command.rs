@@ -1,27 +1,14 @@
-//! cmdk's command score: how well a search matches an item's value, from 0
-//! (no match) to 1 (the value itself), as `commandScore` of cmdk 1.1.1
-//! ranks a command menu's items.
-
 use std::collections::HashMap;
 
-/// The next character of the value continues the match.
 const SCORE_CONTINUE_MATCH: f64 = 1.0;
-/// The match jumps to the start of a word after a space or a dash.
 const SCORE_SPACE_WORD_JUMP: f64 = 0.9;
-/// The match jumps to the start of a word after another separator.
 const SCORE_NON_SPACE_WORD_JUMP: f64 = 0.8;
-/// The match jumps inside a word.
 const SCORE_CHARACTER_JUMP: f64 = 0.17;
-/// Two characters of the search are swapped.
 const SCORE_TRANSPOSITION: f64 = 0.1;
-/// Each character or word the match skips.
 const PENALTY_SKIPPED: f64 = 0.999;
-/// A character matches in another case.
 const PENALTY_CASE_MISMATCH: f64 = 0.9999;
-/// The search ends before the value does.
 const PENALTY_NOT_COMPLETE: f64 = 0.99;
 
-/// The separators after which a word starts, besides spaces and dashes.
 fn is_gap(character: char) -> bool {
     matches!(
         character,
@@ -29,14 +16,11 @@ fn is_gap(character: char) -> bool {
     )
 }
 
-/// A space or a dash, after which a word starts.
 fn is_space(character: char) -> bool {
     let is_dash = character == '-';
     character.is_whitespace() || is_dash
 }
 
-/// The value as the score reads it: lower case, with each space or dash a
-/// plain space.
 fn formatted(text: &[char]) -> Vec<char> {
     let mut formatted = Vec::with_capacity(text.len());
     for &character in text {
@@ -50,7 +34,6 @@ fn formatted(text: &[char]) -> Vec<char> {
     formatted
 }
 
-/// The texts one score compares, with the memo of its partial scores.
 struct Scoring {
     value: Vec<char>,
     search: Vec<char>,
@@ -60,14 +43,11 @@ struct Scoring {
 }
 
 impl Scoring {
-    /// The character at `index`, or none past either end, as JavaScript's
-    /// `charAt` answers an empty string.
     fn at(text: &[char], index: Option<usize>) -> Option<char> {
         let index = index?;
         text.get(index).copied()
     }
 
-    /// How many characters of `value[from..to]` match `test`.
     fn count(&self, from: usize, to: usize, test: fn(char) -> bool) -> usize {
         if to <= from {
             return 0;
@@ -76,7 +56,6 @@ impl Scoring {
         skipped.iter().filter(|&&character| test(character)).count()
     }
 
-    /// The score of the match that jumps to `index` from `value_index`.
     fn jump_score(&self, score: f64, value_index: usize, index: usize) -> f64 {
         if index == value_index {
             return score * SCORE_CONTINUE_MATCH;
@@ -111,8 +90,6 @@ impl Scoring {
         score
     }
 
-    /// The best score of the search from `search_index` against the value
-    /// from `value_index`.
     fn score(&mut self, value_index: usize, search_index: usize) -> f64 {
         let is_search_done = search_index == self.search.len();
         if is_search_done {
@@ -165,22 +142,17 @@ impl Scoring {
     }
 }
 
-/// `0.999` to the power of the skipped count.
 fn penalty(skipped: usize) -> f64 {
     let exponent = i32::try_from(skipped).unwrap_or(i32::MAX);
     PENALTY_SKIPPED.powi(exponent)
 }
 
-/// The first index of `wanted` in `text` from `from`, as `indexOf`.
 fn find(text: &[char], wanted: char, from: usize) -> Option<usize> {
     let rest = text.get(from..)?;
     let offset = rest.iter().position(|&character| character == wanted)?;
     Some(from + offset)
 }
 
-/// How well `search` matches an item whose value is `value` and whose
-/// keywords are `keywords`, from 0 (no match) to 1, as cmdk's default
-/// filter.
 pub fn command_score(value: &str, search: &str, keywords: &[String]) -> f64 {
     let mut full = value.to_string();
     let has_keywords = !keywords.is_empty();
@@ -203,10 +175,6 @@ pub fn command_score(value: &str, search: &str, keywords: &[String]) -> f64 {
     scoring.score(0, 0)
 }
 
-/// The item the selection moves to, `delta` places from `current` among
-/// `count` selectable items, as cmdk's `updateSelectedByItem`: with
-/// `loops`, it wraps from one end to the other; without, it stays put past
-/// either end. No item is selected yet when `current` is `None`.
 pub fn stepped_index(
     count: usize,
     current: Option<usize>,

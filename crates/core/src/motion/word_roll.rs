@@ -1,25 +1,9 @@
-//! A word roll as data, as ndekoui's `WordRoll` plans it: a short label
-//! drawn one word per slot, whose changed words roll out while the others
-//! stay, and whose new words rise in once the old ones have gone.
-//! `WordRollState` follows the words and the value a roll shows, as the
-//! component's state does while it renders, and `plans` gives each slot the
-//! delays of its moves. A flavour draws each slot as a keyed list that
-//! waits, with one row at most.
-
-/// What separates a key's kind from its text: `word:Billed`.
 const KEY_SEPARATOR: &str = ":";
-/// The kind of a key made from a word's text.
 const WORD_KIND: &str = "word";
-/// The kind of a key made from a node's own key.
 const NODE_KIND: &str = "node";
-/// A space that JavaScript's `\s` matches and Rust's `char::is_whitespace`
-/// does not: the byte order mark.
 const BYTE_ORDER_MARK: char = '\u{feff}';
-/// A space that Rust's `char::is_whitespace` matches and JavaScript's `\s`
-/// does not: the next line control.
 const NEXT_LINE: char = '\u{85}';
 
-/// The way the words roll: up, the new word rising from below, or down.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum WordRollDirection {
     #[default]
@@ -27,50 +11,30 @@ pub enum WordRollDirection {
     Down,
 }
 
-/// How the moves of a roll follow each other, in seconds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RollTiming {
-    /// How long an old word takes to leave.
     pub exit_duration: f64,
-    /// How far apart two old words start to leave.
     pub exit_stagger: f64,
-    /// How far apart two new words start to rise.
     pub enter_stagger: f64,
 }
 
-/// When a slot's words move, as `planSlots` gives it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SlotPlan {
-    /// The slot's place in the label, from 0. It shows the word at that
-    /// place, if the label has one.
     pub index: usize,
-    /// How long the slot's new word waits before it rises, in seconds,
-    /// from the moment it is drawn: once the old word has gone, or at once
-    /// in a slot that had none.
     pub enter_delay: f64,
-    /// How long the slot's old word waits before it leaves, in seconds.
     pub exit_delay: f64,
 }
 
-/// What a word roll keeps from one render to the next.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WordRollState {
-    /// How many slots the first render drew. A slot added later lets its
-    /// first word rise in.
     initial_slot_count: usize,
-    /// The most slots the roll has drawn: a slot stays once its word has
-    /// gone.
     slot_count: usize,
     current_keys: Vec<String>,
-    /// The keys before the last change, which the plans compare with the
-    /// current ones until the next change.
     previous_keys: Vec<String>,
     previous_value: Option<f64>,
-    /// The way the value last moved.
     trend: WordRollDirection,
 }
 
-/// Whether a slot's word leaves, and whether a new one comes in.
 struct SlotChange {
     index: usize,
     exits: bool,
@@ -78,8 +42,6 @@ struct SlotChange {
 }
 
 impl WordRollState {
-    /// The state on the first render, with the keys of its words and the
-    /// value it shows, if any. The roll rolls up until the value moves.
     pub fn first(keys: Vec<String>, value: Option<f64>) -> Self {
         let slot_count = keys.len();
         let previous_keys = keys.clone();
@@ -93,10 +55,6 @@ impl WordRollState {
         }
     }
 
-    /// Follows the keys and the value of a render, as the component updates
-    /// its state while it renders: new keys become the current ones, the
-    /// last ones the previous ones, and a new value sets the way the words
-    /// roll.
     pub fn follow(&mut self, keys: &[String], value: Option<f64>) {
         let has_new_words = keys != self.current_keys.as_slice();
         if has_new_words {
@@ -118,20 +76,14 @@ impl WordRollState {
         self.trend = next_trend;
     }
 
-    /// The way the words roll: `forced` when the roll is given one, or the
-    /// way the value last moved.
     pub fn direction(&self, forced: Option<WordRollDirection>) -> WordRollDirection {
         forced.unwrap_or(self.trend)
     }
 
-    /// Whether the slot at `index` came after the first render, so its
-    /// first word rises in.
     pub fn is_added_later(&self, index: usize) -> bool {
         index >= self.initial_slot_count
     }
 
-    /// The plan of every slot for a render whose words have `keys`, once
-    /// `follow` has seen them.
     pub fn plans(&self, keys: &[String], timing: &RollTiming) -> Vec<SlotPlan> {
         let key_count = keys.len();
         let slot_count = self.slot_count.max(key_count);
@@ -139,11 +91,6 @@ impl WordRollState {
     }
 }
 
-/// The plan of `slot_count` slots once the words go from `previous_keys` to
-/// `keys`. Only the words that changed move: the old ones leave staggered
-/// among themselves, and the new ones rise staggered once they have all
-/// gone. A slot whose word leaves draws its new word when the old one is
-/// gone, so its enter delay counts from that moment.
 pub fn plan_slots(
     previous_keys: &[String],
     keys: &[String],
@@ -186,8 +133,6 @@ pub fn plan_slots(
     plans
 }
 
-/// The words of `text`: split on spaces, as JavaScript's `/\s+/` splits
-/// them, with none for a blank text.
 pub fn words_of_text(text: &str) -> Vec<&str> {
     let trimmed = text.trim_matches(is_js_space);
     let pieces = trimmed.split(is_js_space);
@@ -202,21 +147,14 @@ pub fn words_of_text(text: &str) -> Vec<&str> {
     words
 }
 
-/// The key of a word given as text: `word:Billed`. A word keeps its slot's
-/// row while its text stays.
 pub fn word_key(text: &str) -> String {
     format!("{WORD_KIND}{KEY_SEPARATOR}{text}")
 }
 
-/// The key of a word given as a node with a key of its own: `node:price`.
-/// The node keeps its slot's row while its key stays, whatever it shows.
 pub fn node_key(key: &str) -> String {
     format!("{NODE_KIND}{KEY_SEPARATOR}{key}")
 }
 
-/// The way the words roll once the value goes from `previous` to `next`:
-/// down when it falls, up when it rises or stays, and as before when either
-/// is missing.
 fn trend_of(
     previous: Option<f64>,
     next: Option<f64>,
@@ -250,8 +188,6 @@ fn change_at(index: usize, previous_keys: &[String], keys: &[String]) -> SlotCha
     }
 }
 
-/// How long the leaving words take as a line, so the new words rise once
-/// they have all gone.
 fn exit_phase_of(exit_count: usize, timing: &RollTiming) -> f64 {
     if exit_count == 0 {
         return 0.0;
@@ -261,8 +197,6 @@ fn exit_phase_of(exit_count: usize, timing: &RollTiming) -> f64 {
     timing.exit_duration + staggered
 }
 
-/// Whether two values are the same, as JavaScript's `Object.is` compares
-/// them: a missing value only matches a missing one.
 fn is_same_value(first: Option<f64>, second: Option<f64>) -> bool {
     match (first, second) {
         (None, None) => true,
@@ -271,7 +205,6 @@ fn is_same_value(first: Option<f64>, second: Option<f64>) -> bool {
     }
 }
 
-/// `Object.is` for numbers: NaN matches NaN, and 0 does not match -0.
 pub(super) fn is_same_number(first: f64, second: f64) -> bool {
     let is_first_nan = first.is_nan();
     let is_second_nan = second.is_nan();
@@ -280,7 +213,6 @@ pub(super) fn is_same_number(first: f64, second: f64) -> bool {
     are_both_nan || have_same_bits
 }
 
-/// A space as JavaScript's `\s` and `trim` see it.
 fn is_js_space(character: char) -> bool {
     let is_rust_space = character.is_whitespace();
     let is_next_line = character == NEXT_LINE;

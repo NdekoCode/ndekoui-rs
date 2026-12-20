@@ -1,15 +1,7 @@
-//! Values moved frame by frame as motion 14.9.1 moves them: their speed, as
-//! a `MotionValue` measures it, and the glides `JSAnimation` plays. The
-//! expected glides are the ones motion-dom's `keyframes` and `spring`
-//! generators give in Node 24.12.0, measured and sampled as `JSAnimation`
-//! does, once every sixtieth of a second rounded to the millisecond.
-
 use ndekoui_core::motion::{
     CubicBezier, Glide, RELEASE_FRAME, SpringOptions, Transition, ValueVelocity,
 };
 
-/// How far a value may stray from motion's: the last digits of an
-/// exponential can differ from one engine to another.
 const TOLERANCE: f64 = 1e-9;
 
 fn assert_close(actual: f64, expected: f64) {
@@ -19,8 +11,6 @@ fn assert_close(actual: f64, expected: f64) {
     assert!(gap <= allowed, "{actual} is not {expected}");
 }
 
-/// Samples the glide once a frame until it is over, and checks the frames
-/// given and how many there are.
 fn assert_glide(glide: &Glide, expected: &[(usize, f64)], count: usize) {
     let mut values = Vec::new();
     let mut index: u32 = 0;

@@ -1,7 +1,3 @@
-//! The state machine of a keyed list whose rows enter and leave, as
-//! motion's `AnimatePresence initial={false}` plays a list of keyed
-//! elements, in its `sync`, `popLayout` and `wait` modes.
-
 use ndekoui_core::motion::{Point, PopBox, PresenceListState, PresenceMode};
 
 type Items = Vec<(&'static str, u32)>;

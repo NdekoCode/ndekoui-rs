@@ -1,7 +1,3 @@
-//! The state machine of a presence: an element that enters when it is
-//! shown and leaves when it is hidden, as motion's `AnimatePresence` plays
-//! it, including the height a look with `height: auto` measures.
-
 use ndekoui_core::motion::{
     CubicBezier, Length, PresenceMotion, PresencePhase, PresenceReading, PresenceState,
     PresenceStep, Target, Transition,
@@ -19,7 +15,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// Fades in for 250 ms and out for 125 ms.
 const FADE: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -40,7 +35,6 @@ const UNFOLDED: Target = Target {
     ..Target::NONE
 };
 
-/// Unfolds to the height of its content, and folds back.
 const FOLD: PresenceMotion = PresenceMotion {
     initial: FOLDED,
     animate: UNFOLDED,
@@ -114,8 +108,6 @@ fn an_element_whose_look_sets_the_height_holds_it_before_it_leaves() {
     assert_eq!(leaving.step(&FOLD), PresenceStep::Wait(125.0));
 }
 
-/// Opens to the width of its content and fades in, as a spinner that
-/// makes room beside a label.
 const OPEN: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -318,8 +310,6 @@ fn a_moving_element_names_the_properties_its_transition_moves() {
     assert!(FADE.moving_properties(&resting).is_empty());
 }
 
-/// A surface that folds with a slow tween while it fades out faster, its
-/// padding closing with its height.
 const SURFACE_FOLD: PresenceMotion = PresenceMotion {
     initial: FOLDED,
     animate: Target {
@@ -375,8 +365,6 @@ const CLIPPED: Target = Target {
     ..Target::NONE
 };
 
-/// A row that opens with its overflow clipped, and lets it show once open,
-/// as `transitionEnd: { overflow: 'visible' }`.
 const ROW: PresenceMotion = PresenceMotion {
     initial: CLIPPED,
     animate: Target {

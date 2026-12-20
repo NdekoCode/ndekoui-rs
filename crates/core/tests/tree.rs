@@ -1,7 +1,3 @@
-//! The rows, the state and the keyboard map of the headless tree, as
-//! headless-tree 1.8.0 behaves with the synchronous data loader and the core
-//! hotkeys, on the file tree of ndekoui's tree demo.
-
 use ndekoui_core::composite::Modifiers;
 use ndekoui_core::tree::{
     ItemMeta, KeyInput, PressedKeys, TreeHotkey, TreeOutcome, TreeRows, TreeSource, TreeState,
@@ -10,7 +6,6 @@ use ndekoui_core::tree::{
 
 const ROOT: &str = "website";
 
-/// The demo's files: each item with its children.
 const FILES: [(&str, &[&str]); 11] = [
     ("website", &["app", "components", "public"]),
     ("app", &["pricing", "layout", "page"]),
@@ -45,7 +40,6 @@ impl TreeSource for Files {
     }
 }
 
-/// A tree whose folder `a` holds itself.
 struct Looping;
 
 impl TreeSource for Looping {

@@ -1,41 +1,23 @@
-//! Code highlighting as ndekoui's chat-code-block draws it with Shiki and
-//! the GitHub light and dark themes: the same tokens, colours and markup,
-//! with both themes written as CSS variables on every token. It reads
-//! TypeScript, JavaScript and their JSX forms, Rust, JSON and shell scripts;
-//! any other language shows as plain text, as Shiki shows `text`.
-
 use std::fmt::Write as _;
 
-/// The opening of the highlighted block, with both themes' page colours.
 const PRE_OPEN: &str = "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e\" tabindex=\"0\"><code>";
 
 const PRE_CLOSE: &str = "</code></pre>";
 
-/// A colour of the GitHub themes, light and dark.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Tone {
-    /// Text with no scope of its own.
     Plain,
-    /// Keywords, storage and operators.
     Keyword,
-    /// Strings and their quotes.
     String,
-    /// Constants, numbers and properties of the language.
     Constant,
-    /// Functions, types and classes.
     Entity,
-    /// Comments.
     Comment,
-    /// Parameters and the members of a type.
     Parameter,
-    /// The body of a regular expression.
     Regexp,
-    /// JSX tags written in lower case.
     Tag,
 }
 
 impl Tone {
-    /// The colour in the light theme.
     pub fn light(self) -> &'static str {
         match self {
             Self::Plain => "#24292E",
@@ -50,7 +32,6 @@ impl Tone {
         }
     }
 
-    /// The colour in the dark theme.
     pub fn dark(self) -> &'static str {
         match self {
             Self::Plain => "#E1E4E8",
@@ -66,16 +47,12 @@ impl Tone {
     }
 }
 
-/// One coloured run of a line. Plain text has no tone and no style.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ThemedToken {
-    /// The text of the run.
     pub text: String,
-    /// Its colour, none for a language read as plain text.
     pub tone: Option<Tone>,
 }
 
-/// The grammars this module reads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Grammar {
     Script { allows_jsx: bool },
@@ -99,17 +76,12 @@ fn grammar_of(language: &str) -> Grammar {
     }
 }
 
-/// A piece of the code with its colour, before the pieces are cut into
-/// lines and merged.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Piece {
     text: String,
     tone: Tone,
 }
 
-/// The highlighted lines of `code` in `language`, each a list of runs,
-/// merged as Shiki merges them: neighbours of one colour join, and a run of
-/// spaces joins the run after it.
 pub fn tokens_of(code: &str, language: &str) -> Vec<Vec<ThemedToken>> {
     let grammar = grammar_of(language);
     if grammar == Grammar::Text {
@@ -137,7 +109,6 @@ fn plain_lines_of(code: &str) -> Vec<Vec<ThemedToken>> {
     tokens.collect()
 }
 
-/// The pieces cut at each line break, the breaks dropped.
 fn lines_of(pieces: Vec<Piece>) -> Vec<Vec<Piece>> {
     let mut lines = vec![Vec::new()];
     for piece in pieces {
@@ -169,8 +140,6 @@ fn is_blank(text: &str) -> bool {
     text.chars().all(char::is_whitespace)
 }
 
-/// Joins neighbours of one colour, then gives each run of spaces to the run
-/// after it, as Shiki does.
 fn merged_line_of(line: Vec<Piece>) -> Vec<ThemedToken> {
     let mut joined: Vec<Piece> = Vec::new();
     for piece in line {
@@ -206,7 +175,6 @@ fn merged_line_of(line: Vec<Piece>) -> Vec<ThemedToken> {
     merged
 }
 
-/// Escapes text as Shiki's HTML writer does: `&` and `<` only.
 fn escaped(text: &str) -> String {
     let mut escaped = String::with_capacity(text.len());
     for character in text.chars() {
@@ -233,8 +201,6 @@ fn write_token(html: &mut String, token: &ThemedToken) {
     );
 }
 
-/// `code` in `language` as Shiki's `codeToHtml` writes it with the GitHub
-/// light and dark themes and no default colour.
 pub fn highlighted_html(code: &str, language: &str) -> String {
     let lines = tokens_of(code, language);
     let mut html = String::from(PRE_OPEN);
@@ -253,7 +219,6 @@ pub fn highlighted_html(code: &str, language: &str) -> String {
     html
 }
 
-/// A JSON text: keys as constants, strings, numbers and literals.
 fn json_pieces_of(code: &str) -> Vec<Piece> {
     let characters: Vec<char> = code.chars().collect();
     let mut pieces = Vec::new();
@@ -293,8 +258,6 @@ fn json_pieces_of(code: &str) -> Vec<Piece> {
     pieces
 }
 
-/// The index after a quoted string that starts at `start`, or the end of
-/// its line when it never closes.
 fn quoted_end(characters: &[char], start: usize) -> usize {
     let quote = characters[start];
     let mut at = start + 1;
@@ -327,7 +290,6 @@ fn is_json_word_part(character: char) -> bool {
     is_alphanumeric || is_number_sign
 }
 
-/// A space or a tab, but not a line break.
 fn is_inline_space(character: char) -> bool {
     let is_space = character.is_whitespace();
     let is_break = character == '\n';
@@ -348,8 +310,6 @@ fn run_end(characters: &[char], start: usize, belongs: impl Fn(char) -> bool) ->
 }
 
 mod shell {
-    //! Shell scripts: the command of each line, its options and arguments.
-
     use super::{Piece, Tone, is_inline_space, quoted_end, run_end};
 
     const KEYWORDS: [&str; 16] = [
@@ -359,7 +319,6 @@ mod shell {
 
     const OPERATORS: &str = "|&;=<>";
 
-    /// A character of a word: neither a space, an operator nor a quote.
     fn is_word_part(character: char) -> bool {
         let is_space = character.is_whitespace();
         let is_operator = OPERATORS.contains(character);
@@ -383,7 +342,6 @@ mod shell {
         Tone::String
     }
 
-    /// The pieces of a shell script.
     pub(super) fn pieces_of(code: &str) -> Vec<Piece> {
         let characters: Vec<char> = code.chars().collect();
         let mut pieces = Vec::new();

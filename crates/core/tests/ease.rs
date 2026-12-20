@@ -1,10 +1,5 @@
-//! Cubic Bézier easings as motion 14.9.1 solves them. The expected values
-//! are the ones motion-utils 14.7.0's `cubicBezier` gives in Node 24.12.0.
-
 use ndekoui_core::motion::CubicBezier;
 
-/// How far a value may stray from motion's: the last digits can differ
-/// from one engine to another.
 const TOLERANCE: f64 = 1e-12;
 
 fn assert_eased(curve: CubicBezier, expected: &[(f64, f64)]) {

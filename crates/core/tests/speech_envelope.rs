@@ -1,11 +1,5 @@
-//! `speech_level_at` and `noise_at` against ndekoui's `speechLevelAt` and
-//! `noiseAt`, as Node printed them. The platform's sine may differ from
-//! V8's in its last bit: a level then moves by a few units in its last
-//! place, and a noise, which multiplies the sine by 43758, by about 1e-11.
-
 use ndekoui_core::speech_envelope::{noise_at, speech_level_at};
 
-/// (time, seed, level) as `speechLevelAt(time, seed)` gives it.
 const LEVELS: [(f64, f64, f64); 160] = [
     (0.0, 0.0, 0.1951171875),
     (140.0, 0.0, 0.007189851734854747),
@@ -169,7 +163,6 @@ const LEVELS: [(f64, f64, f64); 160] = [
     (99999.5, 4.2, 0.005489669599661354),
 ];
 
-/// (index, seed, noise) as `noiseAt(index, seed)` gives it.
 const NOISES: [(f64, f64, f64); 120] = [
     (0.0, 0.0, 0.0),
     (1.0, 0.0, 0.9216903898159217),
@@ -293,10 +286,8 @@ const NOISES: [(f64, f64, f64); 120] = [
     (39.0, 2.5, 0.2899932292639278),
 ];
 
-/// How far a level may sit from Node's.
 const LEVEL_TOLERANCE: f64 = 1e-15;
 
-/// How far a noise may sit from Node's.
 const NOISE_TOLERANCE: f64 = 1e-9;
 
 fn is_close(value: f64, expected: f64, tolerance: f64) -> bool {

@@ -1,5 +1,3 @@
-//! When a popup skips its animation, as Base UI 1.9.0 sets `instantType`.
-
 use ndekoui_core::instant_type::InstantType::{Click, Delay, Dismiss, Focus};
 use ndekoui_core::instant_type::{
     GroupInstant, GroupMoment, after_open_change, popover_after_open_change,

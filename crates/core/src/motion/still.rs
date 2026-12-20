@@ -1,15 +1,8 @@
-//! A presence under reduced motion, as motion plays one inside
-//! `MotionConfig reducedMotion='always'`: positions, scales and sizes land
-//! at once, and the opacity still fades with its transition.
-
 use super::presence::{PresenceMotion, Target};
 use super::transition::Transition;
 
 const TRANSFORM: &str = "transform";
 
-/// `motion` without its moves: the element enters where it rests and
-/// leaves where it stands last, and its opacity fades as before. A blur
-/// that leaves with a move lands at once with it.
 pub fn without_moves(motion: PresenceMotion) -> PresenceMotion {
     let initial = started_at_rest(motion.initial, &motion.animate);
     let moves_out = moves(&motion.exit);
@@ -31,7 +24,6 @@ pub fn without_moves(motion: PresenceMotion) -> PresenceMotion {
     }
 }
 
-/// Whether the look places, scales or sizes the element.
 fn moves(look: &Target) -> bool {
     let has_offset = look.x.is_some() || look.y.is_some();
     let has_size = look.height.is_some() || look.width.is_some();
@@ -47,7 +39,6 @@ fn sets_transform(look: &Target) -> bool {
     entries.any(|(property, _)| *property == TRANSFORM)
 }
 
-/// `initial` with the place, the scale and the size of the look at rest.
 fn started_at_rest(initial: Target, rest: &Target) -> Target {
     let mut started = initial;
     started.x = settled(initial.x, rest.x);
@@ -62,7 +53,6 @@ fn started_at_rest(initial: Target, rest: &Target) -> Target {
     started
 }
 
-/// The value at rest of a property the first look sets.
 fn settled<T>(first: Option<T>, rest: Option<T>) -> Option<T> {
     first.as_ref()?;
     rest.or(first)

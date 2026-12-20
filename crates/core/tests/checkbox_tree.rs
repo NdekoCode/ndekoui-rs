@@ -4,7 +4,6 @@ use ndekoui_core::checkbox_tree::{
     CheckboxTreeNode, CheckboxTreeState, default_checked_ids, state_of, toggled,
 };
 
-/// The demo's tree: all > (mentions*, comments > (own-tasks*, followed-tasks), due-dates).
 fn notifications() -> CheckboxTreeNode {
     let comments = CheckboxTreeNode::parent(
         "comments",

@@ -1,64 +1,37 @@
-//! The toasts of the `sonner` package 2.0.8, which ndekoui's `Toaster`
-//! shows, without a DOM: the ids and the history `toast()` keeps, where each
-//! toast of a stack sits and the styles that place it, the close timer that
-//! pauses while the stack is open, the swipe that dismisses a toast, and the
-//! hotkey that opens the stack.
-//!
-//! Each flavour's `toast` part keeps the toasts' content, measures them,
-//! follows the pointer and the keys, hands the numbers to these rules and
-//! writes their answers back.
-
 use std::collections::HashSet;
 use std::fmt;
 
 use crate::js::js_number;
 
-/// How many toasts of a stack show at once: `VISIBLE_TOASTS_AMOUNT`.
 pub const VISIBLE_TOASTS: usize = 3;
 
-/// The room between the page's edges and a stack: `VIEWPORT_OFFSET`.
 pub const VIEWPORT_OFFSET: &str = "24px";
 
-/// The same room on a page at most 600 pixels wide.
 pub const MOBILE_VIEWPORT_OFFSET: &str = "16px";
 
-/// How long a toast stays, in milliseconds: `TOAST_LIFETIME`.
 pub const TOAST_LIFETIME_MS: f64 = 4000.0;
 
-/// How wide a toast is: `TOAST_WIDTH`, in pixels.
 pub const TOAST_WIDTH: &str = "356px";
 
-/// The room between two toasts of an open stack, in pixels: `GAP`.
 pub const GAP: f64 = 14.0;
 
-/// How far, in pixels, a swipe goes to dismiss a toast: `SWIPE_THRESHOLD`.
 pub const SWIPE_THRESHOLD: f64 = 45.0;
 
-/// How fast, in pixels a millisecond, a shorter swipe dismisses a toast.
 pub const SWIPE_VELOCITY: f64 = 0.11;
 
-/// How long a dismissed toast plays its exit before it leaves the stack, in
-/// milliseconds: `TIME_BEFORE_UNMOUNT`.
 pub const TIME_BEFORE_UNMOUNT_MS: u64 = 200;
 
-/// The name of the stacks' region, ahead of its hotkey.
 pub const CONTAINER_ARIA_LABEL: &str = "Notifications";
 
-/// The name of a toast's close button.
 pub const CLOSE_BUTTON_ARIA_LABEL: &str = "Close toast";
 
-/// The keys that open the stacks and focus them: Alt and T.
 pub const DEFAULT_HOTKEY: [&str; 2] = ["altKey", "KeyT"];
 
-/// How many toasts, dismissed ones first, the history keeps.
 const MAX_HISTORY_SIZE: usize = 100;
 
-/// A toast's id: the caller's, or the next number.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ToastId {
-    /// A number, as the ids `toast()` hands out.
     Number(u64),
-    /// The caller's own text.
     Text(String),
 }
 
@@ -89,17 +62,13 @@ impl From<String> for ToastId {
     }
 }
 
-/// What kind of message a toast carries: its `data-type`, its icon and its
-/// classes. A toast of none is a plain message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ToastType {
-    /// Set when a promise resolves to content of its own.
     Default,
     Success,
     Info,
     Warning,
     Error,
-    /// Waits for a promise: no timer, a spinner for its icon.
     Loading,
 }
 
@@ -116,7 +85,6 @@ impl ToastType {
     }
 }
 
-/// The key of a toast's classes in `classNames`: its type, or `default`.
 pub fn class_key(kind: Option<ToastType>) -> &'static str {
     let Some(kind) = kind else {
         return ToastType::Default.as_str();
@@ -124,9 +92,6 @@ pub fn class_key(kind: Option<ToastType>) -> &'static str {
     kind.as_str()
 }
 
-/// Classes for a toast's parts, from its `Toaster` or for one toast:
-/// sonner's `classNames`. A kind's class (`success`, `default` for a toast
-/// without a kind...) goes on the toast.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ToastClassNames {
     pub toast: Option<String>,
@@ -147,7 +112,6 @@ pub struct ToastClassNames {
 }
 
 impl ToastClassNames {
-    /// The class of a kind of toast.
     pub fn of_kind(&self, kind: Option<ToastType>) -> Option<&str> {
         let class = match class_key(kind) {
             "success" => &self.success,
@@ -161,8 +125,6 @@ impl ToastClassNames {
     }
 }
 
-/// Settings every toast of a `Toaster` starts from: sonner's
-/// `toastOptions`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ToastDefaults {
     pub class: Option<String>,
@@ -177,19 +139,15 @@ pub struct ToastDefaults {
     pub close_button: Option<bool>,
 }
 
-/// A stack's colour scheme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ToasterTheme {
     #[default]
     Light,
     Dark,
-    /// The system's, as `prefers-color-scheme` reads it.
     System,
 }
 
 impl ToasterTheme {
-    /// The stack's `data-sonner-theme`: a `System` theme follows the
-    /// system's scheme.
     pub fn name(self, is_system_dark: bool) -> &'static str {
         match self {
             Self::Light => "light",
@@ -200,16 +158,13 @@ impl ToasterTheme {
     }
 }
 
-/// The direction of a stack's text: its `dir`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToasterDir {
     Ltr,
     Rtl,
-    /// The page's direction.
     Auto,
 }
 
-/// Where a stack sits on the page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ToastPosition {
     TopLeft,
@@ -233,7 +188,6 @@ impl ToastPosition {
         }
     }
 
-    /// The position a `top-right` name gives.
     pub fn named(name: &str) -> Option<Self> {
         let position = match name {
             "top-left" => Self::TopLeft,
@@ -247,7 +201,6 @@ impl ToastPosition {
         Some(position)
     }
 
-    /// The edge it sits on: `top` or `bottom`, its `data-y-position`.
     pub fn y(self) -> &'static str {
         match self {
             Self::TopLeft | Self::TopCenter | Self::TopRight => "top",
@@ -255,7 +208,6 @@ impl ToastPosition {
         }
     }
 
-    /// Its side: `left`, `center` or `right`, its `data-x-position`.
     pub fn x(self) -> &'static str {
         match self {
             Self::TopLeft | Self::BottomLeft => "left",
@@ -265,7 +217,6 @@ impl ToastPosition {
     }
 }
 
-/// The ways a swipe may dismiss a toast.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SwipeDirections {
     pub top: bool,
@@ -275,8 +226,6 @@ pub struct SwipeDirections {
 }
 
 impl SwipeDirections {
-    /// Toward the stack's edge and its side, as `getDefaultSwipeDirections`
-    /// gives them: a centred stack swipes only toward its edge.
     pub fn of_position(position: ToastPosition) -> Self {
         let y = position.y();
         let x = position.x();
@@ -297,9 +246,6 @@ impl SwipeDirections {
     }
 }
 
-/// The history `toast()` writes to and the stacks read: every toast still
-/// shown or recently dismissed, oldest first, with the ids it hands out.
-/// It keeps the flavour's own records, which carry the content.
 #[derive(Clone, Debug)]
 pub struct ToastHistory<R> {
     toasts: Vec<R>,
@@ -319,34 +265,23 @@ impl<R> Default for ToastHistory<R> {
     }
 }
 
-/// A record the history keeps: it knows its id.
 pub trait HasToastId {
     fn toast_id(&self) -> &ToastId;
 }
 
-/// What `create` did.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Created<R> {
-    /// The record to hand the stacks.
     pub record: R,
-    /// Whether a dismissal waiting for the next frame was called off: the
-    /// flavour cancels that frame.
     pub cancels_dismissal: bool,
 }
 
-/// What `dismiss` asks the stacks to do.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Dismissal {
-    /// Remove these toasts now.
     All(Vec<ToastId>),
-    /// Remove this toast on the next frame, calling off the frame already
-    /// waiting for it when `replaces_pending`.
     Next { id: ToastId, replaces_pending: bool },
 }
 
 impl<R: Clone + HasToastId> ToastHistory<R> {
-    /// The id of a new toast: the caller's, unless it is empty text, or the
-    /// next number.
     pub fn id_for(&mut self, given: Option<ToastId>) -> ToastId {
         let usable = given.filter(is_usable_id);
         if let Some(id) = usable {
@@ -357,8 +292,6 @@ impl<R: Clone + HasToastId> ToastHistory<R> {
         ToastId::Number(number)
     }
 
-    /// Adds a toast, or updates the shown one with the same id. `build`
-    /// receives that toast, if any, to merge the new fields into.
     pub fn create(&mut self, id: &ToastId, build: impl FnOnce(Option<&R>) -> R) -> Created<R> {
         let cancels_dismissal = self.pending.remove(id);
         if cancels_dismissal {
@@ -386,7 +319,6 @@ impl<R: Clone + HasToastId> ToastHistory<R> {
         }
     }
 
-    /// Dismisses one toast, or every shown one.
     pub fn dismiss(&mut self, id: Option<ToastId>) -> Dismissal {
         let Some(id) = id else {
             let shown = self.shown_ids();
@@ -403,13 +335,10 @@ impl<R: Clone + HasToastId> ToastHistory<R> {
         }
     }
 
-    /// The frame that a dismissal waited for has come.
     pub fn dismissal_sent(&mut self, id: &ToastId) {
         self.pending.remove(id);
     }
 
-    /// The toasts not dismissed, oldest first: what a stack shows when it
-    /// starts listening.
     pub fn shown(&self) -> Vec<R> {
         let mut shown = Vec::new();
         for toast in &self.toasts {
@@ -421,7 +350,6 @@ impl<R: Clone + HasToastId> ToastHistory<R> {
         shown
     }
 
-    /// Every toast kept, oldest first: `toast.getHistory()`.
     pub fn all(&self) -> &[R] {
         &self.toasts
     }
@@ -438,8 +366,6 @@ impl<R: Clone + HasToastId> ToastHistory<R> {
         ids
     }
 
-    /// Drops the oldest dismissed toasts past the history's size, never one
-    /// still shown.
     fn trim_history(&mut self) {
         let extra = self.toasts.len().saturating_sub(MAX_HISTORY_SIZE);
         let mut to_remove = extra;
@@ -467,21 +393,17 @@ fn is_usable_id(id: &ToastId) -> bool {
     }
 }
 
-/// A toast's measured height, newest first in a stack's list.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ToastHeight {
     pub id: ToastId,
     pub height: f64,
-    /// The toast's own position, if it has one.
     pub position: Option<ToastPosition>,
 }
 
-/// A toast that has just mounted adds its height ahead of the others.
 pub fn add_height(heights: &mut Vec<ToastHeight>, entry: ToastHeight) {
     heights.insert(0, entry);
 }
 
-/// Updates a toast's height, or adds it ahead of the others when missing.
 pub fn set_height(heights: &mut Vec<ToastHeight>, entry: ToastHeight) {
     let existing = heights.iter_mut().find(|height| height.id == entry.id);
     let Some(existing) = existing else {
@@ -491,13 +413,10 @@ pub fn set_height(heights: &mut Vec<ToastHeight>, entry: ToastHeight) {
     existing.height = entry.height;
 }
 
-/// A toast leaving takes its height out of the list.
 pub fn remove_height(heights: &mut Vec<ToastHeight>, id: &ToastId) {
     heights.retain(|height| &height.id != id);
 }
 
-/// Where a toast's height sits in the list, or -1 before it is measured,
-/// as `heights.findIndex(...) || 0` reads.
 pub fn height_index(heights: &[ToastHeight], id: &ToastId) -> isize {
     let found = heights.iter().position(|height| &height.id == id);
     let Some(found) = found else {
@@ -506,8 +425,6 @@ pub fn height_index(heights: &[ToastHeight], id: &ToastId) -> isize {
     found as isize
 }
 
-/// How far a toast sits from its stack's edge once the stack opens: the
-/// heights of the newer toasts and a gap after each.
 pub fn toast_offset(heights: &[ToastHeight], height_index: isize, gap: f64) -> f64 {
     let mut before = 0.0;
     for (index, height) in heights.iter().enumerate() {
@@ -520,7 +437,6 @@ pub fn toast_offset(heights: &[ToastHeight], height_index: isize, gap: f64) -> f
     gaps + before
 }
 
-/// The height of the newest toast, which the closed stack gives the others.
 pub fn front_toast_height(heights: &[ToastHeight]) -> f64 {
     let Some(front) = heights.first() else {
         return 0.0;
@@ -532,8 +448,6 @@ pub fn front_toast_height(heights: &[ToastHeight]) -> f64 {
     front.height
 }
 
-/// What a stack's room from the page's edges is: one value for every edge,
-/// or a value per edge, the others at the default.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum ViewportOffset {
     #[default]
@@ -549,8 +463,6 @@ pub enum ViewportOffset {
 
 const EDGES: [&str; 4] = ["top", "right", "bottom", "left"];
 
-/// The `--offset-*` and `--mobile-offset-*` properties of a stack, as
-/// `assignOffset` writes them.
 pub fn offset_properties(
     offset: &ViewportOffset,
     mobile_offset: &ViewportOffset,
@@ -597,8 +509,6 @@ fn offset_of(offset: &ViewportOffset, edge_index: usize, default_value: &str) ->
     }
 }
 
-/// A stack's style: its front toast's height, its width and gap, the
-/// caller's style over them, then the room from the page's edges.
 pub fn toaster_style(
     front_toast_height: f64,
     gap: f64,
@@ -619,20 +529,14 @@ pub fn toaster_style(
     style_text(&properties)
 }
 
-/// Where a toast sits in its stack.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ToastPlace {
-    /// Its place from the newest, 0 at the front.
     pub index: usize,
-    /// How many toasts share its position.
     pub count: usize,
-    /// Its offset once the stack opens, in pixels.
     pub offset: f64,
-    /// Its own height, or `None` for `auto` in a stack that is always open.
     pub initial_height: Option<f64>,
 }
 
-/// A toast's style: its place in the stack, then the caller's styles.
 pub fn toast_style(place: ToastPlace, caller_styles: &[&str]) -> String {
     let index = place.index.to_string();
     let z_index = place.count as isize - place.index as isize;
@@ -658,8 +562,6 @@ fn initial_height_of(height: Option<f64>) -> String {
     format!("{}px", js_number(height))
 }
 
-/// Writes a style's declarations over `properties`, as an object spread
-/// does: a property already there keeps its place with the new value.
 fn spread_style(properties: &mut Vec<(String, String)>, style: Option<&str>) {
     let Some(style) = style else {
         return;
@@ -694,8 +596,6 @@ fn style_text(properties: &[(String, String)]) -> String {
     declarations.join(";")
 }
 
-/// How long a toast stays: its own duration, else its stack's, else
-/// [`TOAST_LIFETIME_MS`]. A duration of 0 counts as none.
 pub fn toast_duration(own: Option<f64>, toaster: Option<f64>) -> f64 {
     let durations = [own, toaster];
     for duration in durations.into_iter().flatten() {
@@ -707,8 +607,6 @@ pub fn toast_duration(own: Option<f64>, toaster: Option<f64>) -> f64 {
     TOAST_LIFETIME_MS
 }
 
-/// Whether a toast closes on its own: not while it waits for a promise, nor
-/// when its own duration is infinite.
 pub fn closes_on_its_own(kind: Option<ToastType>, own_duration: Option<f64>) -> bool {
     let is_loading = kind == Some(ToastType::Loading);
     if is_loading {
@@ -718,8 +616,6 @@ pub fn closes_on_its_own(kind: Option<ToastType>, own_duration: Option<f64>) -> 
     !is_endless
 }
 
-/// A toast's close timer, which pauses while its stack is open, pressed or
-/// hidden, and resumes with the time left. Times are in milliseconds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ToastTimer {
     remaining: f64,
@@ -736,17 +632,14 @@ impl ToastTimer {
         }
     }
 
-    /// A new duration starts the count again.
     pub fn set_duration(&mut self, duration: f64) {
         self.remaining = duration;
     }
 
-    /// The time left.
     pub fn remaining(&self) -> f64 {
         self.remaining
     }
 
-    /// Stops the count at `now`, keeping the time left.
     pub fn pause(&mut self, now: f64) {
         let has_run = self.paused_at < self.started_at;
         if has_run {
@@ -756,8 +649,6 @@ impl ToastTimer {
         self.paused_at = now;
     }
 
-    /// Starts the count at `now`: the toast closes after the returned
-    /// delay, or never when the time left is infinite.
     pub fn start(&mut self, now: f64) -> Option<f64> {
         let is_endless = self.remaining == f64::INFINITY;
         if is_endless {
@@ -768,14 +659,12 @@ impl ToastTimer {
     }
 }
 
-/// The axis a swipe locks to once it moves more than a pixel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SwipeAxis {
     X,
     Y,
 }
 
-/// Where a dismissing swipe sends the toast: its `data-swipe-direction`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SwipeOut {
     Left,
@@ -795,8 +684,6 @@ impl SwipeOut {
     }
 }
 
-/// How far a swipe has moved a toast, in pixels: its `--swipe-amount-x`
-/// and `--swipe-amount-y`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct SwipeAmount {
     pub x: f64,
@@ -804,7 +691,6 @@ pub struct SwipeAmount {
 }
 
 impl SwipeAmount {
-    /// The amount as a CSS length.
     pub fn x_value(self) -> String {
         format!("{}px", js_number(self.x))
     }
@@ -814,20 +700,13 @@ impl SwipeAmount {
     }
 }
 
-/// How a swipe ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SwipeEnd {
-    /// The toast is leaving that way: dismiss it.
     Dismiss(SwipeOut),
-    /// Too short and too slow: the toast springs back.
     Reset,
-    /// The toast is already leaving.
     Ignored,
 }
 
-/// A toast's swipe: pressed, moved along one axis, then released far or
-/// fast enough to dismiss it toward an allowed side. Moves toward a side
-/// that is not allowed are dampened, not blocked.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Swipe {
     start: Option<(f64, f64)>,
@@ -840,7 +719,6 @@ pub struct Swipe {
 }
 
 impl Swipe {
-    /// A press at `x`, `y` at `now`. A press on a button starts no swipe.
     pub fn press(&mut self, x: f64, y: f64, now: f64, on_button: bool) {
         self.pressed_at = Some(now);
         if on_button {
@@ -850,9 +728,6 @@ impl Swipe {
         self.start = Some((x, y));
     }
 
-    /// A move to `x`, `y`: the new amount to write, or `None` when no swipe
-    /// runs or text is selected. The move that locks the axis still moves
-    /// nothing, as the lock reaches the next move.
     pub fn drag(
         &mut self,
         x: f64,
@@ -882,7 +757,6 @@ impl Swipe {
         Some(amount)
     }
 
-    /// The release at `now`: dismiss the toast, or let it spring back.
     pub fn release(&mut self, now: f64, directions: SwipeDirections) -> SwipeEnd {
         let is_leaving = self.out.is_some();
         if is_leaving {
@@ -910,29 +784,24 @@ impl Swipe {
         SwipeEnd::Reset
     }
 
-    /// A native drag of the toast ended: the swipe stops.
     pub fn drag_end(&mut self) {
         self.is_swiping = false;
         self.axis = None;
         self.start = None;
     }
 
-    /// Whether a press is being followed, so a move may swipe.
     pub fn is_tracking(&self) -> bool {
         self.start.is_some()
     }
 
-    /// Its `data-swiping`.
     pub fn is_swiping(&self) -> bool {
         self.is_swiping
     }
 
-    /// Its `data-swiped`.
     pub fn is_swiped(&self) -> bool {
         self.is_swiped
     }
 
-    /// Its `data-swipe-direction` once a swipe dismissed it.
     pub fn out(&self) -> Option<SwipeOut> {
         self.out
     }
@@ -967,8 +836,6 @@ fn swipe_amount(
     amount
 }
 
-/// The pointer's move toward an allowed side, or a dampened one that never
-/// runs ahead of it.
 fn follow_or_dampen(delta: f64, is_allowed: bool) -> f64 {
     if is_allowed {
         return delta;
@@ -983,7 +850,6 @@ fn follow_or_dampen(delta: f64, is_allowed: bool) -> f64 {
     delta
 }
 
-/// The axis a first move locks to: across when it went further across.
 fn axis_of(delta_x: f64, delta_y: f64) -> SwipeAxis {
     let is_across = delta_x.abs() > delta_y.abs();
     if is_across {
@@ -992,7 +858,6 @@ fn axis_of(delta_x: f64, delta_y: f64) -> SwipeAxis {
     SwipeAxis::Y
 }
 
-/// The milliseconds since the press, or `NaN` without one.
 fn time_since(pressed_at: Option<f64>, now: f64) -> f64 {
     let Some(pressed_at) = pressed_at else {
         return f64::NAN;
@@ -1031,10 +896,8 @@ fn allows_out(directions: SwipeDirections, out: SwipeOut) -> bool {
     }
 }
 
-/// A key press, as the hotkey reads it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct KeyPress<'a> {
-    /// `KeyboardEvent.code`.
     pub code: &'a str,
     pub alt: bool,
     pub ctrl: bool,
@@ -1043,8 +906,6 @@ pub struct KeyPress<'a> {
 }
 
 impl KeyPress<'_> {
-    /// Whether the press holds `key`: a modifier such as `altKey`, or the
-    /// key's code such as `KeyT`.
     fn holds(&self, key: &str) -> bool {
         let modifier = match key {
             "altKey" => self.alt,
@@ -1057,7 +918,6 @@ impl KeyPress<'_> {
     }
 }
 
-/// Whether a press is the hotkey: every one of its keys held.
 pub fn is_hotkey(hotkey: &[&str], press: &KeyPress<'_>) -> bool {
     if hotkey.is_empty() {
         return false;
@@ -1065,14 +925,12 @@ pub fn is_hotkey(hotkey: &[&str], press: &KeyPress<'_>) -> bool {
     hotkey.iter().all(|key| press.holds(key))
 }
 
-/// The hotkey as its region names it: `alt+T`.
 pub fn hotkey_label(hotkey: &[&str]) -> String {
     let joined = hotkey.join("+");
     let without_key = joined.replace("Key", "");
     without_key.replace("Digit", "")
 }
 
-/// The region's name: the caller's, or the container's and the hotkey's.
 pub fn region_label(custom: Option<&str>, container: &str, hotkey: &[&str]) -> String {
     if let Some(custom) = custom {
         return custom.to_string();
@@ -1081,14 +939,7 @@ pub fn region_label(custom: Option<&str>, container: &str, hotkey: &[&str]) -> S
     format!("{container} {hotkey}")
 }
 
-/// The stylesheet the stacks need, which `sonner` adds at the end of the
-/// page's head, outside any layer, so it wins over the page's utility
-/// classes. Toasts here are always unstyled: the rules for sonner's own toast
-/// look are left out, but not those that reach unstyled toasts (the font,
-/// the focus ring, a dark stack's descriptions and close button, the loader).
 pub const TOASTER_STYLE: &str = concat!(
-    // A stack is a fixed list at its corner of the page, set in the
-    // system font.
     "[data-sonner-toaster]{position:fixed;width:var(--width);",
     "font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,",
     "Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,",
@@ -1100,8 +951,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "[data-sonner-toaster][data-x-position=left]{left:var(--offset-left)}",
     "[data-sonner-toaster][data-x-position=right]{right:var(--offset-right)}",
     "[data-sonner-toaster][data-x-position=center]{left:50%;transform:translateX(-50%)}",
-    // A toast waits past its stack's edge, hidden, until it mounts; `--lift`
-    // points away from that edge.
     "[data-sonner-toast]{--y:translateY(100%);",
     "--lift-amount:calc(var(--lift) * var(--gap));z-index:var(--z-index);",
     "position:absolute;opacity:0;transform:var(--y);touch-action:none;",
@@ -1116,10 +965,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "--lift:-1;--lift-amount:calc(var(--lift) * var(--gap))}",
     "[data-sonner-toast][data-x-position=left]{left:0}",
     "[data-sonner-toast][data-x-position=right]{right:0}",
-    // Mounted, it slides in. Collapsed, the toasts behind the front one
-    // shrink by a twentieth each and peek out past it, cut to its height.
-    // Open, each sits at its offset at its own height, with a strip over
-    // the gap above it that keeps the pointer on the stack.
     "[data-sonner-toast][data-mounted=true]{--y:translateY(0);opacity:1}",
     "[data-sonner-toast][data-expanded=false][data-front=false]{",
     "--scale:var(--toasts-before) * 0.05 + 1;",
@@ -1129,11 +974,7 @@ pub const TOASTER_STYLE: &str = concat!(
     "--y:translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}",
     "[data-sonner-toast][data-expanded=true]::after{content:'';position:absolute;",
     "left:0;height:calc(var(--gap) + 1px);bottom:100%;width:100%}",
-    // Past the visible count, it hides; this comes after the mounted rule.
     "[data-sonner-toast][data-visible=false]{opacity:0;pointer-events:none}",
-    // Dismissed, the front toast slides back out past its edge, one behind
-    // it leaves from its offset when open, or drops a little when collapsed;
-    // a taller hit area keeps the pointer from falling through meanwhile.
     "[data-sonner-toast][data-removed=true][data-front=true][data-swipe-out=false]{",
     "--y:translateY(calc(var(--lift) * -100%));opacity:0}",
     "[data-sonner-toast][data-removed=true][data-front=false][data-swipe-out=false]",
@@ -1146,8 +987,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "position:absolute;inset:0;transform:scaleY(2)}",
     "[data-sonner-toast][data-removed=true][data-front=false]::before{",
     "height:calc(var(--initial-height) + 20%)}",
-    // Swiping, it follows the pointer without easing, over a wide hit area;
-    // swiped, its text cannot be selected.
     "[data-sonner-toast][data-swiping=true]{transform:var(--y) ",
     "translateY(var(--swipe-amount-y,0px)) translateX(var(--swipe-amount-x,0px));",
     "transition:none}",
@@ -1158,7 +997,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "[data-sonner-toast][data-y-position=bottom][data-swiping=true]::before{top:50%;",
     "transform:scaleY(3) translateY(-50%)}",
     "[data-sonner-toast][data-swiped=true]{-webkit-user-select:none;user-select:none}",
-    // Swiped out, it slides on off the page in the swipe's direction.
     "[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],",
     "[data-sonner-toast][data-swipe-out=true][data-y-position=top]{",
     "animation-duration:200ms;animation-timing-function:ease-out;",
@@ -1183,8 +1021,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "@keyframes swipe-out-down{",
     "from{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}",
     "to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}",
-    // On a page at most 600 pixels wide, the stack spans the page between
-    // the narrow offsets; it comes after the corner rules it overrides.
     "@media (max-width:600px){",
     "[data-sonner-toaster]{position:fixed;right:var(--mobile-offset-right);",
     "left:var(--mobile-offset-left);width:100%}",
@@ -1196,7 +1032,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}",
     "[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);",
     "right:var(--mobile-offset-right);transform:none}}",
-    // A dark stack lightens descriptions and darkens the close button.
     "[data-sonner-toaster][data-sonner-theme=dark]{--normal-bg:#000;",
     "--normal-bg-hover:hsl(0,0%,12%);--normal-border:hsl(0,0%,20%);",
     "--normal-border-hover:hsl(0,0%,25%);--normal-text:hsl(0,0%,99%)}",
@@ -1208,7 +1043,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "[data-sonner-toaster][data-sonner-theme=dark] [data-sonner-toast] ",
     "[data-close-button]:hover{background:var(--normal-bg-hover);",
     "border-color:var(--normal-border-hover)}",
-    // A promise's icon grows in once it settles, and its loader fades out.
     "[data-sonner-toast][data-promise=true] [data-icon]>svg{opacity:0;",
     "transform:scale(0.8);transform-origin:center;",
     "animation:sonner-fade-in 300ms ease forwards}",
@@ -1218,7 +1052,6 @@ pub const TOASTER_STYLE: &str = concat!(
     "transform-origin:center;transition:opacity 200ms,transform 200ms}",
     ".sonner-loader[data-visible=false]{opacity:0;",
     "transform:scale(0.8) translate(-50%,-50%)}",
-    // With reduced motion, toasts and their parts jump.
     "@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*{",
     "transition:none!important;animation:none!important}}",
 );

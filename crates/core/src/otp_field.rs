@@ -1,10 +1,3 @@
-//! Base UI 1.9.0's OTP field without a DOM: how typed and pasted text
-//! becomes the code, which slot holds the tab stop, what each key does, and
-//! the state each part shows as attributes.
-//!
-//! Each flavour's part reads the slot's text, hands it to these rules, and
-//! writes back the code and the focus they give.
-
 const PRESENT: &str = "";
 
 const NUMERIC_SLOT: &str = r"\d{1}";
@@ -22,22 +15,16 @@ const END: &str = "End";
 const BACKSPACE: &str = "Backspace";
 const DELETE: &str = "Delete";
 
-/// The characters the slots take, as Base UI's `validationType`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OtpValidation {
-    /// Digits only.
     #[default]
     Numeric,
-    /// Latin letters only.
     Alpha,
-    /// Latin letters and digits.
     Alphanumeric,
-    /// Any character but whitespace.
     Any,
 }
 
 impl OtpValidation {
-    /// The `pattern` of each slot, none for `Any`.
     pub fn slot_pattern(self) -> Option<&'static str> {
         match self {
             Self::Numeric => Some(NUMERIC_SLOT),
@@ -47,8 +34,6 @@ impl OtpValidation {
         }
     }
 
-    /// The `pattern` of the hidden input that holds the whole code of
-    /// `length` characters, none for `Any`.
     pub fn code_pattern(self, length: usize) -> Option<String> {
         let class = match self {
             Self::Numeric => r"\d",
@@ -59,7 +44,6 @@ impl OtpValidation {
         Some(format!("{class}{{{length}}}"))
     }
 
-    /// The `inputmode` the slots ask the keyboard for, none for `Any`.
     pub fn input_mode(self) -> Option<&'static str> {
         match self {
             Self::Numeric => Some(NUMERIC_MODE),
@@ -69,7 +53,6 @@ impl OtpValidation {
         }
     }
 
-    /// Whether a slot takes `character`.
     fn keeps(self, character: char) -> bool {
         match self {
             Self::Numeric => character.is_ascii_digit(),
@@ -80,26 +63,16 @@ impl OtpValidation {
     }
 }
 
-/// Why the code changes, as Base UI's change reasons.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OtpReason {
-    /// Text typed in a slot, or filled in by the browser.
     Typed,
-    /// Text pasted in a slot.
     Pasted,
-    /// A slot emptied by its text being deleted.
     Cleared,
-    /// A key the field handles: Backspace or Delete.
     Key,
 }
 
-/// A caller's own clean-up of the typed text, such as upper-casing it, run
-/// before the field keeps only the characters its validation takes.
 pub type Normalize<'a> = Option<&'a dyn Fn(&str) -> String>;
 
-/// `value` as a code: without whitespace and the characters `validation`
-/// refuses, cleaned up by `normalize`, and cut to `length` characters, with
-/// whether any character was dropped on the way.
 pub fn normalized_with_details(
     value: &str,
     length: usize,
@@ -129,7 +102,6 @@ pub fn normalized_with_details(
     (code, dropped_any)
 }
 
-/// `value` as a code, as `normalized_with_details` makes it.
 pub fn normalized(
     value: &str,
     length: usize,
@@ -140,8 +112,6 @@ pub fn normalized(
     code
 }
 
-/// `current` with `typed` written over it from slot `index` on, so a paste
-/// or several typed characters fill the next slots.
 pub fn replaced(
     current: &str,
     index: usize,
@@ -159,8 +129,6 @@ pub fn replaced(
     normalized(&joined, length, validation, normalize)
 }
 
-/// `current` without the character of slot `index`, unchanged when the
-/// slot is empty.
 pub fn removed(current: &str, index: usize) -> String {
     let count = current.chars().count();
     let is_outside = index >= count;
@@ -174,14 +142,11 @@ pub fn removed(current: &str, index: usize) -> String {
     kept.map(|(_, character)| character).collect()
 }
 
-/// The character of slot `index`, empty when the slot is.
 pub fn slot_value(code: &str, index: usize) -> String {
     let character = code.chars().nth(index);
     character.map(String::from).unwrap_or_default()
 }
 
-/// The id of slot `index`: the field's id for the first, which its label
-/// points at, then the id with the slot's number.
 pub fn slot_id(id: &str, index: usize) -> String {
     let is_first = index == 0;
     if is_first {
@@ -191,8 +156,6 @@ pub fn slot_id(id: &str, index: usize) -> String {
     format!("{id}-{number}")
 }
 
-/// The id of the hidden input that holds the code, none when it has a
-/// `name`, as Base UI gives it.
 pub fn hidden_input_id(id: &str, has_name: bool) -> Option<String> {
     if has_name {
         return None;
@@ -200,8 +163,6 @@ pub fn hidden_input_id(id: &str, has_name: bool) -> Option<String> {
     Some(format!("{id}-hidden-input"))
 }
 
-/// The slot that holds the tab stop: the focused one while the field has
-/// the focus, else the first empty one, or the last.
 pub fn active_index(
     is_focused: bool,
     focused_index: usize,
@@ -215,8 +176,6 @@ pub fn active_index(
     code_count.min(last)
 }
 
-/// The slot that takes the focus when the user focuses slot `index`: the
-/// first empty slot when `index` lies beyond it, as Base UI moves it.
 pub fn focus_target(index: usize, code_count: usize, length: usize) -> Option<usize> {
     let lies_beyond = index > code_count;
     if !lies_beyond {
@@ -226,8 +185,6 @@ pub fn focus_target(index: usize, code_count: usize, length: usize) -> Option<us
     Some(code_count.min(last))
 }
 
-/// Whether setting the code to `next` completes it: typed or pasted text
-/// that fills every slot, unless typing leaves a full code as it was.
 pub fn completes(next: &str, current: &str, length: usize, reason: OtpReason) -> bool {
     let can_complete = matches!(reason, OtpReason::Typed | OtpReason::Pasted);
     let next_count = next.chars().count();
@@ -239,43 +196,21 @@ pub fn completes(next: &str, current: &str, length: usize, reason: OtpReason) ->
     can_complete && fills && is_new_completion
 }
 
-/// What the slot does with text typed or pasted in it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OtpCommit {
-    /// Nothing changes.
     Keep,
-    /// The slot was emptied: the code loses the slot's character.
-    Clear {
-        /// The code without it.
-        code: String,
-    },
-    /// Every typed character was refused: the slot shows its character
-    /// again, selected.
+    Clear { code: String },
     Restore,
-    /// The code takes the text, and the slot `focus` takes the focus once
-    /// the code shows.
-    Write {
-        /// The new code.
-        code: String,
-        /// The slot that takes the focus.
-        focus: usize,
-    },
+    Write { code: String, focus: usize },
 }
 
-/// The rules of the field a slot works with.
 #[derive(Clone, Copy)]
 pub struct OtpRules<'a> {
-    /// The number of slots.
     pub length: usize,
-    /// The characters the slots take.
     pub validation: OtpValidation,
-    /// The caller's clean-up of the text.
     pub normalize: Normalize<'a>,
 }
 
-/// What slot `index` makes of the text `raw` typed or, with `is_paste`,
-/// pasted in it while the code is `code`, with whether a character was
-/// refused, as Base UI's `commitValue`.
 pub fn commit(
     raw: &str,
     is_paste: bool,
@@ -305,8 +240,6 @@ pub fn commit(
     (outcome, rejected)
 }
 
-/// What typing leaves when no character remains: a cleared slot, or the
-/// slot's own character back. A paste of nothing changes nothing.
 fn empty_commit(raw: &str, is_paste: bool, code: &str, index: usize) -> OtpCommit {
     if is_paste {
         return OtpCommit::Keep;
@@ -324,48 +257,26 @@ fn empty_commit(raw: &str, is_paste: bool, code: &str, index: usize) -> OtpCommi
     OtpCommit::Keep
 }
 
-/// A key pressed in a slot, with what the slot knows when it lands.
 #[derive(Clone, Copy, Debug)]
 pub struct OtpKeyPress<'a> {
-    /// The key's `key`.
     pub key: &'a str,
-    /// Whether Control or Meta is held without Alt, which sends the arrows
-    /// and Backspace to the ends.
     pub to_the_end: bool,
-    /// Whether the text runs right to left.
     pub rtl: bool,
-    /// The slot's position.
     pub index: usize,
-    /// The number of slots.
     pub length: usize,
-    /// The code.
     pub code: &'a str,
-    /// Whether the slot's text is selected whole.
     pub selects_all: bool,
-    /// Whether the field shows its code without letting the user change it.
     pub read_only: bool,
 }
 
-/// What a slot does with a key.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OtpKey {
-    /// Not a key the slot handles: the browser goes on.
     Ignore,
-    /// The key stops, and nothing else happens.
     Stop,
-    /// The key stops, and slot `.0` takes the focus.
     Focus(usize),
-    /// The key stops, the code becomes `code`, and slot `focus` takes the
-    /// focus once the code shows.
-    Edit {
-        /// The new code.
-        code: String,
-        /// The slot that takes the focus.
-        focus: usize,
-    },
+    Edit { code: String, focus: usize },
 }
 
-/// What a slot does with a `keydown`, as Base UI's `OTPField.Input`.
 pub fn key_down(press: OtpKeyPress) -> OtpKey {
     let moved = moved_focus(press);
     if let Some(target) = moved {
@@ -377,7 +288,6 @@ pub fn key_down(press: OtpKeyPress) -> OtpKey {
     edit_of(press)
 }
 
-/// The slot an arrow, Home or End sends the focus to.
 fn moved_focus(press: OtpKeyPress) -> Option<usize> {
     let last = press.length.saturating_sub(1);
     let code_count = press.code.chars().count();
@@ -403,7 +313,6 @@ fn moved_focus(press: OtpKeyPress) -> Option<usize> {
     None
 }
 
-/// The keys that move back and on, as the text runs.
 fn arrows_of(rtl: bool) -> (&'static str, &'static str) {
     if rtl {
         return (ARROW_RIGHT, ARROW_LEFT);
@@ -418,7 +327,6 @@ fn pick(to_the_end: bool, end: usize, step: usize) -> usize {
     step
 }
 
-/// What Backspace, Delete or a typed character does to the code.
 fn edit_of(press: OtpKeyPress) -> OtpKey {
     let key = press.key;
     let is_backspace = key == BACKSPACE;
@@ -455,7 +363,6 @@ fn edit_of(press: OtpKeyPress) -> OtpKey {
     OtpKey::Ignore
 }
 
-/// Typing a slot's own character over it moves on to the next slot.
 fn retyped(press: OtpKeyPress) -> OtpKey {
     let last = press.length.saturating_sub(1);
     let has_next = press.index < last;
@@ -466,26 +373,17 @@ fn retyped(press: OtpKeyPress) -> OtpKey {
     OtpKey::Stop
 }
 
-/// What the field and its slots show as attributes, Base UI's state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct OtpState {
-    /// Whether every slot has its character.
     pub complete: bool,
-    /// Whether the field ignores the user.
     pub disabled: bool,
-    /// Whether the field, or for a slot the slot, has a character.
     pub filled: bool,
-    /// Whether a slot has the focus.
     pub focused: bool,
-    /// Whether the field shows its code without letting the user change it.
     pub read_only: bool,
-    /// Whether a form needs the code.
     pub required: bool,
 }
 
 impl OtpState {
-    /// The state slot `index` of `code` shows: the field's, filled when the
-    /// slot has its character.
     pub fn of_slot(self, code: &str, index: usize) -> Self {
         let current = slot_value(code, index);
         let filled = !current.is_empty();
@@ -524,7 +422,6 @@ fn present_if(is_present: bool) -> Option<&'static str> {
     None
 }
 
-/// `text` with only the characters `validation` takes.
 fn kept_by(text: &str, validation: OtpValidation) -> String {
     let kept = text
         .chars()
@@ -532,7 +429,6 @@ fn kept_by(text: &str, validation: OtpValidation) -> String {
     kept.collect()
 }
 
-/// Whether JavaScript's `\s` matches `character`.
 fn is_whitespace(character: char) -> bool {
     let is_byte_order_mark = character == '\u{feff}';
     let is_next_line = character == '\u{85}';

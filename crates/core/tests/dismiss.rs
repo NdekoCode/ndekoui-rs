@@ -1,8 +1,3 @@
-//! When the Escape key or a press outside closes a popup, as Base UI's
-//! `useDismiss` decides: intentional clicks for a dialog, sloppy presses for
-//! a popover's touches, presses that start inside or before the popup
-//! opened, scrollbars, triggers, and keys being composed.
-
 use ndekoui_core::dismiss::{
     DismissTracker, OutsidePress, OutsidePressEvents, PointerKind, PressEnd, PressEnding,
     PressKind, PressMode,
@@ -54,8 +49,6 @@ const CANCELLED: PressEnding = PressEnding {
     is_allowed: true,
 };
 
-/// A mouse press outside, as the page sends it to an intentional popup:
-/// pointerdown, mousedown, pointerup, mouseup, then the click.
 fn mouse_press_outside(tracker: &mut DismissTracker, events: OutsidePressEvents) -> bool {
     tracker.pointer_captured(PRIMARY, PointerKind::Mouse);
     let on_pointer_down = tracker.closes(outside(PressKind::PointerDown), events);

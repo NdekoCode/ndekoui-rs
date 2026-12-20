@@ -1,7 +1,3 @@
-//! The keyboard map and attributes of the headless button, as Base UI's
-//! `Button` behaves for ndekoui: a `<button>`, a link, or another element
-//! that the part activates, enabled, disabled, or disabled and focusable.
-
 use ndekoui_core::button::{
     ButtonAttributes, ButtonElement, ButtonState, KeyEvent, KeyResponse, PressEvent, PressResponse,
     button_attributes, calls_key_handlers, key_down, key_up, press,

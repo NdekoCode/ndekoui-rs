@@ -1,14 +1,9 @@
-//! Anchored positioning checked against floating-ui 1.8.0 running Base UI
-//! 1.9.0's chain on the same measures: each style is the one Base UI's
-//! positioner and arrow write for them.
-
 use ndekoui_core::position::{
     Align, AlignAvoidance, ArrowMeasures, CollisionAvoidance, DROPDOWN_COLLISION_AVOIDANCE,
     FallbackAxisSide, Frame, Measures, PhysicalSide, Placement, Position, PositionRun,
     PositionerOptions, Rect, RunStep, Side, SideAvoidance, Sides, Size, place,
 };
 
-/// Base UI's tooltip arrow: a 12 by 6 SVG.
 const ARROW: ArrowMeasures = ArrowMeasures {
     size: Size {
         width: 12.0,
@@ -37,8 +32,6 @@ fn size(width: f64, height: f64) -> Size {
     Size { width, height }
 }
 
-/// A 1440 by 900 window with the positioner in a portal: the room and the
-/// offset parent are the viewport.
 fn viewport() -> Measures {
     let window = rect(0.0, 0.0, 1440.0, 900.0);
     Measures {
@@ -49,9 +42,6 @@ fn viewport() -> Measures {
     }
 }
 
-/// Places a positioner whose width is capped by `--available-width`, as
-/// `max-w-(--available-width)` caps it, measuring it again after each
-/// change of the variables. Gives how many times the run asked.
 fn place_capped(options: PositionerOptions, measures: Measures) -> (Position, usize) {
     let natural = measures.positioner;
     let mut run = PositionRun::new(options, measures);

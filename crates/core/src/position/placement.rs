@@ -1,7 +1,3 @@
-//! Sides, alignments and placements, as Base UI names them on its props and
-//! as floating-ui turns them into a placement such as `top-start`.
-
-/// The side of the anchor a popup asks for: Base UI's `side` prop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Side {
     Top,
@@ -9,14 +5,11 @@ pub enum Side {
     #[default]
     Bottom,
     Left,
-    /// The side where lines start: left, or right in right-to-left text.
     InlineStart,
-    /// The side where lines end: right, or left in right-to-left text.
     InlineEnd,
 }
 
 impl Side {
-    /// The value Base UI writes in `data-side`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Top => "top",
@@ -28,7 +21,6 @@ impl Side {
         }
     }
 
-    /// The side a `data-side` value names, as [`Side::as_str`] writes it.
     pub fn of_name(name: &str) -> Option<Self> {
         match name {
             "top" => Some(Self::Top),
@@ -41,7 +33,6 @@ impl Side {
         }
     }
 
-    /// The side on the screen, for text that runs right to left or not.
     pub fn physical(self, rtl: bool) -> PhysicalSide {
         match self {
             Self::Top => PhysicalSide::Top,
@@ -57,8 +48,6 @@ impl Side {
         matches!(self, Self::InlineStart | Self::InlineEnd)
     }
 
-    /// The side Base UI reports for a popup drawn on `drawn`: an inline
-    /// side keeps its inline name when it is the one asked for.
     pub(super) fn of_drawn(asked: Side, drawn: PhysicalSide, rtl: bool) -> Side {
         let keeps_inline = asked.is_inline();
         match drawn {
@@ -72,7 +61,6 @@ impl Side {
     }
 }
 
-/// Where lines start on the screen.
 fn line_start(rtl: bool) -> PhysicalSide {
     if rtl {
         return PhysicalSide::Right;
@@ -80,7 +68,6 @@ fn line_start(rtl: bool) -> PhysicalSide {
     PhysicalSide::Left
 }
 
-/// The inline name of a side on the screen.
 fn inline_side_of(side: PhysicalSide, rtl: bool) -> Side {
     let start = line_start(rtl);
     let is_start = side == start;
@@ -90,7 +77,6 @@ fn inline_side_of(side: PhysicalSide, rtl: bool) -> Side {
     Side::InlineEnd
 }
 
-/// A side of the anchor on the screen.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PhysicalSide {
     Top,
@@ -101,7 +87,6 @@ pub enum PhysicalSide {
 }
 
 impl PhysicalSide {
-    /// The side's CSS name.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Top => "top",
@@ -120,7 +105,6 @@ impl PhysicalSide {
         }
     }
 
-    /// The axis a popup on this side moves away from its anchor along.
     pub(super) fn axis(self) -> Axis {
         match self {
             Self::Top | Self::Bottom => Axis::Y,
@@ -128,14 +112,11 @@ impl PhysicalSide {
         }
     }
 
-    /// Whether the side is where coordinates start: the top or the left.
     pub(super) fn is_origin(self) -> bool {
         matches!(self, Self::Top | Self::Left)
     }
 }
 
-/// How a popup lines up with its anchor along the side: Base UI's `align`
-/// prop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Align {
     Start,
@@ -145,7 +126,6 @@ pub enum Align {
 }
 
 impl Align {
-    /// The value Base UI writes in `data-align`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Start => "start",
@@ -163,8 +143,6 @@ impl Align {
     }
 }
 
-/// A side and an alignment, as floating-ui places a popup: `bottom`, or
-/// `top-start`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Placement {
     pub side: PhysicalSide,
@@ -190,7 +168,6 @@ impl Placement {
         self.side.axis()
     }
 
-    /// The axis the alignment runs along.
     pub(super) fn alignment_axis(self) -> Axis {
         self.side_axis().opposite()
     }
@@ -199,8 +176,6 @@ impl Placement {
         self.align != Align::Center
     }
 
-    /// floating-ui's expanded placements: the other alignment, the other
-    /// side, then both.
     pub(super) fn expanded(self) -> [Placement; 3] {
         let opposite = self.opposite();
         [
@@ -210,9 +185,6 @@ impl Placement {
         ]
     }
 
-    /// floating-ui's placements on the axis across: the sides across, in
-    /// the order `from_start` asks for, with this alignment and then the
-    /// other one.
     pub(super) fn across(self, from_start: bool, rtl: bool) -> Vec<Placement> {
         let sides = sides_across(self.side, from_start, rtl);
         let mut list: Vec<Placement> = sides
@@ -231,7 +203,6 @@ impl Placement {
     }
 }
 
-/// The sides across `side`, in floating-ui's order.
 fn sides_across(side: PhysicalSide, from_start: bool, rtl: bool) -> [PhysicalSide; 2] {
     let left_first = [PhysicalSide::Left, PhysicalSide::Right];
     let right_first = [PhysicalSide::Right, PhysicalSide::Left];
@@ -251,7 +222,6 @@ fn sides_across(side: PhysicalSide, from_start: bool, rtl: bool) -> [PhysicalSid
     right_first
 }
 
-/// An axis of the screen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Axis {
     X,

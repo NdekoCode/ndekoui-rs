@@ -1,42 +1,20 @@
-//! The rules of Base UI 1.9.0's Select that read no page: the label the
-//! trigger shows for the value, when a mouse release over an item picks
-//! it, and how the scroll arrows show and step through a long list.
-//!
-//! Each flavour's select parts keep the state, read the page for these
-//! answers and apply them. The highlight lives in `list_navigation` and
-//! `typeahead`, as for a menu.
-
 use crate::popup::OpenChangeReason;
 
-/// How long a select stays open before a mouse release over an item picks
-/// it, in milliseconds, Base UI's `SELECTED_DELAY`: a quick press and
-/// release on the trigger only opens the list.
 pub const SELECTED_DELAY_MS: u32 = 400;
 
-/// The square of the distance, in pixels, the pointer must drag over the
-/// items with its button down before a release picks an unselected item.
 const DRAG_DISTANCE_SQUARED: f64 = 64.0;
 
-/// How close to an edge, in pixels, a scroll counts as at that edge, Base
-/// UI's `SCROLL_EDGE_TOLERANCE_PX`.
 pub const SCROLL_EDGE_TOLERANCE: f64 = 1.0;
 
-/// The pause between two steps of a scroll arrow under the pointer, in
-/// milliseconds.
 pub const SCROLL_ARROW_STEP_MS: u32 = 40;
 
-/// One entry of a select's `items`: the label the trigger shows for a
-/// value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ItemLabel {
-    /// The value an item holds.
     pub value: String,
-    /// What the trigger shows while that value is selected.
     pub label: String,
 }
 
 impl ItemLabel {
-    /// The entry that shows `label` for `value`.
     pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
             value: value.into(),
@@ -45,8 +23,6 @@ impl ItemLabel {
     }
 }
 
-/// Whether the select holds a value, Base UI's `hasSelectedValue`: an empty
-/// string counts as none.
 pub fn has_selected_value(value: Option<&str>) -> bool {
     let Some(value) = value else {
         return false;
@@ -54,9 +30,6 @@ pub fn has_selected_value(value: Option<&str>) -> bool {
     !value.is_empty()
 }
 
-/// What the trigger shows for `value`, as Base UI's `resolveSelectedLabel`
-/// reads `items`: the entry's label, else the value itself. No value shows
-/// an empty text.
 pub fn selected_label<'a>(value: Option<&'a str>, items: &'a [ItemLabel]) -> &'a str {
     let Some(value) = value else {
         return "";
@@ -68,31 +41,19 @@ pub fn selected_label<'a>(value: Option<&'a str>, items: &'a [ItemLabel]) -> &'a
     &found.label
 }
 
-/// Whether a mouse release over an item picks it, which Base UI's
-/// `SelectItem` asks on `mouseup` for a press that began on the trigger.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ReleaseGate {
-    /// Whether a release over the selected item picks it: once the list
-    /// has been open for `SELECTED_DELAY_MS`.
     pub allows_selected: bool,
-    /// Whether a release over another item picks it: after the delay, or
-    /// once the pointer dragged far enough.
     pub allows_unselected: bool,
-    /// How far the pointer dragged down or up with its button held, in
-    /// pixels.
     pub drag_y: f64,
 }
 
 impl ReleaseGate {
-    /// The list has been open long enough: a release over any item picks
-    /// it.
     pub fn open_long_enough(&mut self) {
         self.allows_selected = true;
         self.allows_unselected = true;
     }
 
-    /// The pointer moved `movement_y` pixels over an item with its primary
-    /// button held: far enough, a release over another item picks it.
     pub fn drag(&mut self, movement_y: f64) {
         self.drag_y += movement_y;
         let squared = self.drag_y * self.drag_y;
@@ -102,12 +63,10 @@ impl ReleaseGate {
         }
     }
 
-    /// A press or a release starts the drag over.
     pub fn reset_drag(&mut self) {
         self.drag_y = 0.0;
     }
 
-    /// Whether a release over an item that is `selected`, or not, picks it.
     pub fn release_picks(&self, selected: bool) -> bool {
         if selected {
             return self.allows_selected;
@@ -116,14 +75,11 @@ impl ReleaseGate {
     }
 }
 
-/// The farthest a box scrolls, Base UI's `getMaxScrollOffset`.
 pub fn max_scroll_offset(scroll_size: f64, client_size: f64) -> f64 {
     let room = scroll_size - client_size;
     room.max(0.0)
 }
 
-/// A scroll offset kept within `0..=max`, snapped to an edge it is within
-/// a pixel of, Base UI's `normalizeScrollOffset`.
 pub fn normalize_scroll_offset(value: f64, max: f64) -> f64 {
     if max <= 0.0 {
         return 0.0;
@@ -150,42 +106,30 @@ pub fn normalize_scroll_offset(value: f64, max: f64) -> f64 {
     clamped
 }
 
-/// The scroll of a select's list, as its scroll arrows read it.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ListScroll {
-    /// The list's `scrollTop`.
     pub scroll_top: f64,
-    /// The list's `scrollHeight`.
     pub scroll_height: f64,
-    /// The list's `clientHeight`.
     pub client_height: f64,
 }
 
 impl ListScroll {
-    /// The farthest the list scrolls.
     pub fn max_scroll_top(self) -> f64 {
         max_scroll_offset(self.scroll_height, self.client_height)
     }
 
-    /// The scroll offset, snapped to an edge it is within a pixel of.
     pub fn normalized_top(self) -> f64 {
         let max = self.max_scroll_top();
         normalize_scroll_offset(self.scroll_top, max)
     }
 }
 
-/// Which scroll arrows show, as Base UI's `handleScrollArrowVisibility`
-/// tells.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ScrollArrows {
-    /// Whether the list can scroll up.
     pub up: bool,
-    /// Whether the list can scroll down.
     pub down: bool,
 }
 
-/// The arrows a list at `scroll` shows: up once it left the top, down
-/// until it reaches the bottom.
 pub fn scroll_arrows(scroll: ListScroll) -> ScrollArrows {
     let max = scroll.max_scroll_top();
     let top = scroll.normalized_top();
@@ -195,20 +139,12 @@ pub fn scroll_arrows(scroll: ListScroll) -> ScrollArrows {
     }
 }
 
-/// An item's box inside the list, from its `offsetTop` and
-/// `offsetHeight`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ItemBox {
-    /// The item's `offsetTop`.
     pub top: f64,
-    /// The item's `offsetHeight`.
     pub height: f64,
 }
 
-/// Where the list scrolls for one step of a scroll arrow, Base UI's
-/// `getTargetScrollTop`: up, the item above the first one in full view
-/// comes in under the arrow; down, the item below the last one in full
-/// view comes in above it.
 pub fn arrow_step_target(
     items: &[ItemBox],
     is_up: bool,
@@ -264,10 +200,6 @@ fn step_down_target(
     normalize_scroll_offset(offset, max)
 }
 
-/// Whether closing the list for `reason` tells the focus manager how it
-/// closed. Base UI's Select closes from an item press or a cancelled open
-/// through its own store, which skips the floating root's `openchange`, so
-/// the trigger takes the focus back without a forced focus ring.
 pub fn close_reaches_focus_manager(reason: OpenChangeReason) -> bool {
     let through_store =
         reason == OpenChangeReason::ItemPress || reason == OpenChangeReason::CancelOpen;
@@ -371,7 +303,6 @@ mod tests {
             client_height: 100.0,
         };
         let target = arrow_step_target(&rows(), false, scroll, 20.0);
-        // Items 0 and 1 fit above the arrow; item 2 ends at 90.
         assert_eq!(target, 10.0);
     }
 
@@ -383,7 +314,6 @@ mod tests {
             client_height: 100.0,
         };
         let target = arrow_step_target(&rows(), true, scroll, 20.0);
-        // Item 4 is the first under the arrow; item 3 starts at 90.
         assert_eq!(target, 70.0);
     }
 

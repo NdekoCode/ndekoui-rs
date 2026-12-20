@@ -1,5 +1,3 @@
-//! The plans of endless keyframe loops.
-
 use ndekoui_core::motion::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopValue};
 
 fn breath(delay: f64) -> LoopTiming {

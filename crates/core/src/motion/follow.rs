@@ -1,21 +1,9 @@
-//! A value that follows another on a spring, as motion's `useSpring`: each
-//! new target steers the running spring from where it is, with the speed it
-//! has.
-//!
-//! Ported from `motion-dom` 14.9.1 (`animation/FollowAnimation.mjs` and
-//! `value/utils/follow.mjs`). THIRD_PARTY_NOTICES.md holds the full notice.
-
 use super::spring::{Spring, SpringOptions};
 
-/// When a follower is done, unless its options say otherwise.
 const REST_DELTA: f64 = 0.001;
 const REST_SPEED: f64 = 0.01;
-/// A spring whose first frame comes later than this, in milliseconds,
-/// starts at that frame.
 const MAX_START_DELAY: f64 = 40.0;
 
-/// A value on a spring towards its latest target. Times are in
-/// milliseconds, on the clock of the animation frames.
 #[derive(Clone, Copy, Debug)]
 pub struct SpringFollow {
     options: SpringOptions,
@@ -23,15 +11,12 @@ pub struct SpringFollow {
     run: Option<Run>,
 }
 
-/// The move a follower plays.
 #[derive(Clone, Copy, Debug)]
 struct Run {
     spring: Spring,
     started_at: f64,
-    /// The speed the spring was given, which it has until time passes.
     start_velocity: f64,
     has_ticked: bool,
-    /// A target set since the last frame, taken at the next one.
     next_target: Option<f64>,
 }
 
@@ -56,7 +41,6 @@ impl Run {
 }
 
 impl SpringFollow {
-    /// A follower at rest on `value`.
     pub fn new(value: f64, options: SpringOptions) -> Self {
         let rest_delta = options.rest_delta.or(Some(REST_DELTA));
         let rest_speed = options.rest_speed.or(Some(REST_SPEED));
@@ -72,12 +56,10 @@ impl SpringFollow {
         }
     }
 
-    /// Whether the value still moves, and needs a `tick` at the next frame.
     pub fn is_moving(&self) -> bool {
         self.run.is_some()
     }
 
-    /// Heads for `target`, set at `now`.
     pub fn aim(&mut self, target: f64, now: f64) {
         if let Some(run) = &mut self.run {
             run.next_target = Some(target);
@@ -91,7 +73,6 @@ impl SpringFollow {
         self.run = Some(run);
     }
 
-    /// The value at the frame of `now`.
     pub fn tick(&mut self, now: f64) -> f64 {
         let Some(mut run) = self.run.take() else {
             return self.value;
@@ -118,8 +99,6 @@ impl SpringFollow {
     }
 }
 
-/// When a spring asked for at `started_at` starts, its first frame coming
-/// at `now`.
 fn start_time_of(started_at: f64, now: f64) -> f64 {
     let lag = now - started_at;
     if lag > MAX_START_DELAY {

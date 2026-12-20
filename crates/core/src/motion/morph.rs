@@ -1,53 +1,26 @@
-//! A morph as data, as motion's `layoutId` turns an element into another
-//! while both are in the page, such as a card that opens into a dialog and
-//! closes back into the card. A flavour measures the elements, and
-//! `morph_frames` gives the keyframes that draw each of them between the
-//! two places.
-//!
-//! The boxes move as motion 14.9.1 moves them: each side goes from the last
-//! box to the new one along the transition, both elements are drawn at that
-//! same box, an element inside another one is corrected for the stretch of
-//! the one around it, the corners and the shadow given to the morph keep
-//! their size on the way, and the last element fades out from the middle of
-//! the way while the new one fades in up to it.
-//!
-//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
-//! notice.
-
 use super::transition::{CubicBezier, MILLISECONDS_PER_SECOND, Transition};
 use super::travel::PageBox;
 use super::value::Glide;
 use crate::js::js_number;
 
-/// Motion runs a layout animation from 0 to 1000.
 const COURSE_SPAN: f64 = 1000.0;
-/// One keyframe for each frame of a 60 Hz screen.
 const FRAMES_PER_SECOND: f64 = 60.0;
-/// The longest morph, in milliseconds: motion's limit for a spring.
 const MAX_MILLISECONDS: f64 = 20_000.0;
-/// Where the new element has faded in.
 const FADE_IN_END: f64 = 0.5;
-/// Where the last element starts to fade out, and where it is gone.
 const FADE_OUT_START: f64 = 0.5;
 const FADE_OUT_END: f64 = 0.95;
 const HALF: f64 = 0.5;
 const PERCENT: f64 = 100.0;
 
-/// How a morph moves without a transition of its own, as motion's default
-/// for a layout animation.
 pub const MORPH_TRANSITION: Transition =
     Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
-/// How far a morph is at each of its keyframes, which are evenly spaced.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MorphCourse {
     pub milliseconds: f64,
-    /// From 0 to 1, past 1 where a spring overshoots. Empty for a morph
-    /// that lands at once.
     pub progress: Vec<f64>,
 }
 
-/// The course `transition` gives a morph.
 pub fn morph_course(transition: &Transition) -> MorphCourse {
     let glide = Glide::new(transition, 0.0, COURSE_SPAN, 0.0);
     let milliseconds = glide.duration().min(MAX_MILLISECONDS);
@@ -75,28 +48,19 @@ pub fn morph_course(transition: &Transition) -> MorphCourse {
     }
 }
 
-/// Where a part of a morph goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum MorphPath {
-    /// From one box to another.
     Between { from: PageBox, to: PageBox },
-    /// Beside the corner of the part around it, at its own size, as
-    /// motion's `layout='position'`.
     Beside,
 }
 
-/// How a part fades on the way.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum MorphFade {
-    /// It keeps its opacity.
     Still,
-    /// The new element fades in.
     In,
-    /// The last element fades out, from this opacity.
     Out { from: f64 },
 }
 
-/// A shadow that keeps its size while the element that casts it stretches.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MorphShadow {
     pub x: f64,
@@ -106,32 +70,24 @@ pub struct MorphShadow {
     pub color: &'static str,
 }
 
-/// An element a morph moves.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MorphPart {
-    /// Where the page draws it at rest.
     pub layout: PageBox,
     pub path: MorphPath,
-    /// The nearest part around it, by its place in the list.
     pub parent: Option<usize>,
     pub fade: MorphFade,
-    /// The radius of its corners at both ends, in pixels.
     pub radius: Option<(f64, f64)>,
     pub shadow: Option<MorphShadow>,
 }
 
-/// One keyframe of a part.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MorphFrame {
-    /// Around the element's centre.
     pub transform: String,
     pub opacity: Option<f64>,
     pub border_radius: Option<String>,
     pub box_shadow: Option<String>,
 }
 
-/// The keyframes of each part, one for each point of `progress`. A part
-/// comes after the one around it.
 pub fn morph_frames(parts: &[MorphPart], progress: &[f64]) -> Vec<Vec<MorphFrame>> {
     let mut frames = vec![Vec::with_capacity(progress.len()); parts.len()];
     for point in progress {
@@ -147,7 +103,6 @@ pub fn morph_frames(parts: &[MorphPart], progress: &[f64]) -> Vec<Vec<MorphFrame
     frames
 }
 
-/// The part around an element: where it rests and where it is drawn now.
 #[derive(Clone, Copy)]
 struct Around {
     layout: PageBox,
@@ -164,7 +119,6 @@ fn around_of(part: &MorphPart, parts: &[MorphPart], targets: &[PageBox]) -> Opti
     })
 }
 
-/// Where the page draws the part at `progress`.
 fn target_of(part: &MorphPart, around: Option<Around>, progress: f64) -> PageBox {
     match part.path {
         MorphPath::Between { from, to } => mixed_box(from, to, progress),
@@ -207,7 +161,6 @@ fn mixed(from: f64, to: f64, progress: f64) -> f64 {
     from + span * progress
 }
 
-/// `length` over `base`, or 1 for an element without size.
 fn ratio(length: f64, base: f64) -> f64 {
     if base == 0.0 {
         return 1.0;
@@ -215,14 +168,12 @@ fn ratio(length: f64, base: f64) -> f64 {
     length / base
 }
 
-/// How an element is moved and stretched along one axis.
 #[derive(Clone, Copy)]
 struct AxisTransform {
     translate: f64,
     scale: f64,
 }
 
-/// One side of a box: where it starts and how long it is.
 #[derive(Clone, Copy)]
 struct Side {
     start: f64,
@@ -250,8 +201,6 @@ fn down(page_box: PageBox) -> Side {
     }
 }
 
-/// The transform that draws a side at rest at `target`, once the part
-/// around it, given by its own side at rest and now, has moved it.
 fn axis_transform(layout: Side, target: Side, around: Option<(Side, Side)>) -> AxisTransform {
     let mut drawn = layout;
     let mut stretch = 1.0;
@@ -310,7 +259,6 @@ fn opacity_of(fade: MorphFade, progress: f64) -> Option<f64> {
     }
 }
 
-/// Motion's `circOut` over the first half of the way.
 fn faded_in(progress: f64) -> f64 {
     let share = progress / FADE_IN_END;
     let clamped = share.clamp(0.0, 1.0);
@@ -326,7 +274,6 @@ fn faded_out(progress: f64) -> f64 {
     share.clamp(0.0, 1.0)
 }
 
-/// The corners as a share of the box, which the stretch draws round.
 fn radius_text(ends: (f64, f64), target: PageBox, progress: f64) -> String {
     let (from, to) = ends;
     let radius = mixed(from, to, progress).max(0.0);
@@ -421,8 +368,6 @@ mod tests {
             shadow: None,
         };
         let frames = morph_frames(&[FRAME, text], &[0.0]);
-        // Drawn by its parent at 10,5 sized 20 by 5; it belongs at 20,20
-        // sized 40 by 20, so its centre moves by 20,22.5 on the page.
         assert_eq!(frames[1][0].transform, "translate(40px, 90px) scale(2, 4)");
     }
 }

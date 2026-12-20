@@ -1,7 +1,3 @@
-//! The open and close cycle of a popup, as Base UI's dialogs read it: the
-//! attributes an open or closed popup draws, the reasons for a change, how
-//! the person closed it, and where the focus goes when it opens.
-
 use ndekoui_core::popup::{
     CloseEvent, InitialFocus, InteractionType, OpenChangeReason, close_interaction,
     closed_attribute, initial_focus, is_virtual_click, open_attribute,

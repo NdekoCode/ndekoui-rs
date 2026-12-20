@@ -4,7 +4,6 @@ use ndekoui_core::session::{
     plan_of, remaining_of,
 };
 
-/// A counter the script adds to, and a flag the person sets.
 #[derive(Clone, Debug, PartialEq)]
 struct Count {
     total: u32,

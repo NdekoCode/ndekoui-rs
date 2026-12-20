@@ -1,37 +1,25 @@
-//! A list that keeps its newest content in view, as use-stick-to-bottom
-//! holds a chat to its bottom: it follows the growing content, lets go when
-//! the reader scrolls up, and takes hold again near the bottom.
-
 use ndekoui_core::stick_to_bottom::{
     FRAME_DURATION, FrameTime, RunStep, ScrollBehaviour, ScrollElement, ScrollMetrics, ScrollRun,
     ScrollSpring, StickBehaviours, StickState,
 };
 
-/// A list 200 pixels tall around 1000 pixels of content, at its top.
 const LIST: ScrollMetrics = ScrollMetrics {
     scroll_top: 0.0,
     scroll_height: 1000.0,
     client_height: 200.0,
 };
 
-/// The bottom of `LIST`, a pixel short of its end.
 const BOTTOM: f64 = 799.0;
 
-/// The content inside `LIST`: its height without the list's padding.
 const CONTENT_HEIGHT: f64 = 1000.0;
 
-/// What the chat container asks for: a jump to the first height, then a
-/// spring after each growth.
 const FOLLOW: StickBehaviours = StickBehaviours {
     initial: ScrollBehaviour::Instant,
     resize: ScrollBehaviour::SMOOTH,
 };
 
-/// The most frames a run may take in these tests.
 const FRAME_LIMIT: u32 = 600;
 
-/// An element that scrolls as a browser at a pixel ratio of 1: within its
-/// content, to whole pixels.
 struct FakeList {
     metrics: ScrollMetrics,
 }
@@ -56,7 +44,6 @@ fn list_at(scroll_top: f64) -> FakeList {
     FakeList { metrics }
 }
 
-/// The frame `index` frames after the start, with the wall clock along.
 fn frame_at(index: u32) -> FrameTime {
     let count = f64::from(index);
     let tick = count * FRAME_DURATION;
@@ -67,8 +54,6 @@ fn frame_at(index: u32) -> FrameTime {
     }
 }
 
-/// Plays a run from frame `first` until it ends, and gives how it ended
-/// with the frame after its last.
 fn play(
     run: &mut ScrollRun,
     stick: &mut StickState,
@@ -88,15 +73,12 @@ fn play(
     panic!("the run should end within {FRAME_LIMIT} frames");
 }
 
-/// Scrolls the list as a reader does, and settles the scroll event.
 fn scroll_by_reader(stick: &mut StickState, list: &mut FakeList, scroll_top: f64) {
     list.metrics.scroll_top = scroll_top;
     let note = stick.note_scroll(list);
     stick.settle_scroll(note, false, list);
 }
 
-/// A list held at its bottom, with the content's first height read and
-/// the scroll event of the jump down settled.
 fn held_list() -> (StickState, FakeList) {
     let mut stick = StickState::new(true);
     let mut list = list_at(0.0);
@@ -197,12 +179,10 @@ fn a_smooth_scroll_springs_down_a_step_per_frame() {
     let mut run = started.expect("a scroll should start");
     assert!(stick.is_at_bottom());
 
-    // The first frame has no time behind it, so it does not move.
     let step = run.frame(&mut stick, frame_at(0), ScrollBehaviour::SMOOTH, &mut list);
     assert_eq!(step, RunStep::Next);
     assert_eq!(list.metrics.scroll_top, 0.0);
 
-    // 0.05 × 799 / 1.25 = 31.96, then (0.7 × 31.96 + 0.05 × 799) / 1.25.
     let step = run.frame(&mut stick, frame_at(1), ScrollBehaviour::SMOOTH, &mut list);
     assert_eq!(step, RunStep::Next);
     assert_eq!(list.metrics.scroll_top, 50.0);
@@ -225,7 +205,6 @@ fn a_move_smaller_than_a_pixel_adds_up() {
     };
     run.frame(&mut stick, still, ScrollBehaviour::SMOOTH, &mut list);
 
-    // A tenth of a frame moves the list by a fraction of a pixel.
     let tenth = FRAME_DURATION / 10.0;
     let short = FrameTime {
         now: tenth,
@@ -235,7 +214,6 @@ fn a_move_smaller_than_a_pixel_adds_up() {
     run.frame(&mut stick, short, ScrollBehaviour::SMOOTH, &mut list);
     assert_eq!(list.metrics.scroll_top, 790.0);
 
-    // The next tenth adds to it.
     let later = FrameTime {
         now: tenth * 2.0,
         tick: tenth * 2.0,
@@ -273,11 +251,8 @@ fn scrolling_up_lets_go_and_scrolling_back_near_the_bottom_takes_hold() {
 #[test]
 fn the_list_ignores_the_scroll_it_made() {
     let (mut stick, mut list) = held_list();
-    // The browser scrolls a pixel past the bottom.
     scroll_by_reader(&mut stick, &mut list, 800.0);
 
-    // The next resize brings it back: the scroll up that follows is the
-    // list's own.
     let resize = stick.resize(CONTENT_HEIGHT, FOLLOW, 0.0, &mut list);
     stick.forget_resize(resize.difference);
     assert_eq!(list.metrics.scroll_top, BOTTOM);
@@ -381,7 +356,6 @@ fn shrinking_content_near_the_bottom_takes_hold_again() {
     scroll_by_reader(&mut stick, &mut list, 500.0);
     assert!(!stick.is_at_bottom());
 
-    // 250 pixels less content brings the bottom 49 pixels below.
     list.metrics.scroll_height = 750.0;
     stick.resize(750.0, FOLLOW, 0.0, &mut list);
 
@@ -471,8 +445,6 @@ fn a_run_that_ends_short_of_the_bottom_starts_again() {
     run.frame(&mut stick, frame_at(0), ScrollBehaviour::SMOOTH, &mut list);
     assert_eq!(list.metrics.scroll_top, BOTTOM);
 
-    // The content grew after the run aimed: it reached its aim, short of
-    // the new bottom.
     list.metrics.scroll_height = 1100.0;
     let step = run.frame(&mut stick, frame_at(1), ScrollBehaviour::SMOOTH, &mut list);
 
@@ -509,6 +481,5 @@ fn the_spring_rests_a_frame_after_its_run() {
     let later = frame_at(100);
     run.frame(&mut stick, later, ScrollBehaviour::SMOOTH, &mut list);
 
-    // The previous run's last tick is gone: the first frame does not move.
     assert_eq!(list.metrics.scroll_top, 0.0);
 }

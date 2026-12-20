@@ -1,5 +1,3 @@
-//! The drag state chat-file-upload keeps while files cross the page.
-
 use ndekoui_core::file_drop::{DragState, DragStep, added_files};
 
 fn state_after(steps: &[DragStep]) -> DragState {

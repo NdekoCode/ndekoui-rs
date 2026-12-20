@@ -1,19 +1,11 @@
-//! JSON values as ndekoui's parts print them: the text
-//! `JSON.stringify(value, null, 2)` writes, a value as chat-tool shows it,
-//! and the tokens `JsonView` colours, as `registry/ndeko/ui/json-view.tsx`
-//! reads them.
-
 use crate::js::js_number;
 
-/// The members of a JSON object, in the order they were set.
 pub type JsonObject = Vec<(String, JsonValue)>;
 
-/// A value `JSON.stringify` prints: what a tool call takes and returns.
 #[derive(Clone, Debug, PartialEq)]
 pub enum JsonValue {
     Null,
     Bool(bool),
-    /// A number; one that is not finite prints as `null`.
     Number(f64),
     String(String),
     Array(Vec<JsonValue>),
@@ -21,8 +13,6 @@ pub enum JsonValue {
 }
 
 impl JsonValue {
-    /// An object with `members`, in their order:
-    /// `JsonValue::object([("lines", 1284.into()), ("sent", true.into())])`.
     pub fn object<K: Into<String>>(members: impl IntoIterator<Item = (K, JsonValue)>) -> Self {
         let mut object = JsonObject::new();
         for (key, value) in members {
@@ -68,18 +58,14 @@ impl From<Vec<JsonValue>> for JsonValue {
     }
 }
 
-/// How far each level of `JSON.stringify(value, null, 2)` steps in.
 const INDENT: usize = 2;
 
-/// The text `JSON.stringify(value, null, 2)` writes for `value`.
 pub fn json_text(value: &JsonValue) -> String {
     let mut text = String::new();
     write_value(&mut text, value, 0);
     text
 }
 
-/// `jsonTextOf`: the text of `value`, and nothing for no value, as
-/// `JSON.stringify` gives nothing for `undefined`.
 pub fn json_text_of(value: Option<&JsonValue>) -> String {
     let Some(value) = value else {
         return String::new();
@@ -87,9 +73,6 @@ pub fn json_text_of(value: Option<&JsonValue>) -> String {
     json_text(value)
 }
 
-/// chat-tool's `formatValue`: `undefined` for no value, `null`, a string as
-/// it is, an array or an object as `JSON.stringify(value, null, 2)` writes
-/// it, and a number or a boolean as `String(value)` writes it.
 pub fn format_value(value: Option<&JsonValue>) -> String {
     let Some(value) = value else {
         return "undefined".to_string();
@@ -122,8 +105,6 @@ fn bool_text_of(value: bool) -> &'static str {
     "false"
 }
 
-/// A number as JSON writes it: as JavaScript prints it, and `null` when it
-/// is not finite.
 fn number_text_of(number: f64) -> String {
     let is_finite = number.is_finite();
     if !is_finite {
@@ -171,8 +152,6 @@ fn write_object(text: &mut String, members: &[(String, JsonValue)], depth: usize
     text.push('}');
 }
 
-/// The line break before the first member, and the comma and line break
-/// before each next one.
 fn write_separator(text: &mut String, index: usize) {
     let is_first = index == 0;
     if !is_first {
@@ -187,10 +166,6 @@ fn push_indent(text: &mut String, width: usize) {
     }
 }
 
-/// `Object.entries`: the members of an object in the order JavaScript keeps
-/// them, which `JSON.stringify` follows too. Keys that are array indexes
-/// come first, from the smallest, then the others in the order they were
-/// set. A key set twice keeps its first place and its last value.
 pub fn entries_of(members: &[(String, JsonValue)]) -> Vec<(&str, &JsonValue)> {
     let mut indexed: Vec<(u32, &str, &JsonValue)> = Vec::new();
     let mut named: Vec<(&str, &JsonValue)> = Vec::new();
@@ -234,11 +209,8 @@ fn set_named<'a>(named: &mut Vec<(&'a str, &'a JsonValue)>, key: &'a str, value:
     member.1 = value;
 }
 
-/// The largest array index JavaScript knows: 2³² − 2.
 const LARGEST_ARRAY_INDEX: u64 = 4_294_967_294;
 
-/// The array index a key spells, when it spells one the way JavaScript
-/// writes it: digits only, without a leading zero, up to 2³² − 2.
 fn array_index_of(key: &str) -> Option<u32> {
     let has_digits = !key.is_empty();
     let is_all_digits = key.bytes().all(|byte| byte.is_ascii_digit());
@@ -257,7 +229,6 @@ fn array_index_of(key: &str) -> Option<u32> {
     u32::try_from(number).ok()
 }
 
-/// A string in quotes, escaped as `JSON.stringify` escapes it.
 fn write_quoted(text: &mut String, string: &str) {
     text.push('"');
     for character in string.chars() {
@@ -266,7 +237,6 @@ fn write_quoted(text: &mut String, string: &str) {
     text.push('"');
 }
 
-/// The first character JSON leaves unescaped: below it, a control character.
 const FIRST_PLAIN_CHARACTER: char = ' ';
 
 fn write_escaped(text: &mut String, character: char) {
@@ -293,22 +263,16 @@ fn write_plain_or_coded(text: &mut String, character: char) {
     text.push_str(&coded);
 }
 
-/// What a piece of JSON text is, for its colour in `JsonView`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum JsonTokenKind {
-    /// A string before a colon: an object's key.
     Key,
     String,
     Number,
-    /// `true`, `false` or `null`.
     Literal,
-    /// A bracket, a brace, a comma or a colon.
     Mark,
-    /// The spaces and line breaks between the others.
     Space,
 }
 
-/// A piece of JSON text and what it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct JsonToken {
     pub kind: JsonTokenKind,
@@ -322,9 +286,6 @@ impl JsonToken {
     }
 }
 
-/// `jsonTokensOf`: the pieces of `source`, as json-view's pattern finds
-/// them. A character the pattern does not take is left out, as `matchAll`
-/// skips it.
 pub fn json_tokens_of(source: &str) -> Vec<JsonToken> {
     let characters: Vec<char> = source.chars().collect();
     let mut tokens = Vec::new();
@@ -341,9 +302,6 @@ pub fn json_tokens_of(source: &str) -> Vec<JsonToken> {
     tokens
 }
 
-/// The tokens the pattern matches at `start`, and where the match ends, in
-/// the pattern's order: a quoted string and its colon, a number, a literal,
-/// a mark, then spaces.
 fn tokens_at(characters: &[char], start: usize) -> Option<(Vec<JsonToken>, usize)> {
     let quoted = quoted_tokens_at(characters, start);
     if quoted.is_some() {
@@ -380,8 +338,6 @@ fn single_token(
     Some((vec![token], end))
 }
 
-/// `("(?:\\.|[^"\\])*")(\s*:)?`: a quoted string, as a key with its colon
-/// when one follows, else as a string.
 fn quoted_tokens_at(characters: &[char], start: usize) -> Option<(Vec<JsonToken>, usize)> {
     let quote_end = quoted_end_at(characters, start)?;
     let quoted = &characters[start..quote_end];
@@ -395,9 +351,6 @@ fn quoted_tokens_at(characters: &[char], start: usize) -> Option<(Vec<JsonToken>
     Some((vec![key, colon], colon_end))
 }
 
-/// Where the quoted string that opens at `start` ends, past its closing
-/// quote. A backslash takes the next character with it, unless that one
-/// ends a line.
 fn quoted_end_at(characters: &[char], start: usize) -> Option<usize> {
     let opens = characters[start] == '"';
     if !opens {
@@ -425,7 +378,6 @@ fn quoted_end_at(characters: &[char], start: usize) -> Option<usize> {
     None
 }
 
-/// `\s*:` from `start`: where the colon ends, when spaces and a colon come.
 fn colon_end_at(characters: &[char], start: usize) -> Option<usize> {
     let spaces_end = spaces_end_at(characters, start);
     let next = characters.get(spaces_end)?;
@@ -436,7 +388,6 @@ fn colon_end_at(characters: &[char], start: usize) -> Option<usize> {
     Some(spaces_end + 1)
 }
 
-/// `-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?`: where the number at `start` ends.
 fn number_end_at(characters: &[char], start: usize) -> Option<usize> {
     let mut index = start;
     let has_minus = characters[index] == '-';
@@ -454,7 +405,6 @@ fn number_end_at(characters: &[char], start: usize) -> Option<usize> {
     Some(index)
 }
 
-/// Past `.` and its digits, when both come; else `start`.
 fn fraction_end_at(characters: &[char], start: usize) -> usize {
     let has_point = characters.get(start) == Some(&'.');
     if !has_point {
@@ -469,7 +419,6 @@ fn fraction_end_at(characters: &[char], start: usize) -> usize {
     digits_end
 }
 
-/// Past `e`, its sign and its digits, when they come; else `start`.
 fn exponent_end_at(characters: &[char], start: usize) -> usize {
     let marker = characters.get(start);
     let has_marker = matches!(marker, Some('e') | Some('E'));
@@ -504,7 +453,6 @@ fn digits_end_at(characters: &[char], start: usize) -> usize {
 
 const LITERALS: [&str; 3] = ["true", "false", "null"];
 
-/// `true|false|null`: where the literal at `start` ends.
 fn literal_end_at(characters: &[char], start: usize) -> Option<usize> {
     for literal in LITERALS {
         let is_here = spells_at(characters, start, literal);
@@ -528,7 +476,6 @@ fn spells_at(characters: &[char], start: usize, word: &str) -> bool {
     true
 }
 
-/// `[{}[\],:]`.
 fn is_mark(character: char) -> bool {
     matches!(character, '{' | '}' | '[' | ']' | ',' | ':')
 }
@@ -545,7 +492,6 @@ fn spaces_end_at(characters: &[char], start: usize) -> usize {
     index
 }
 
-/// JavaScript's `\s`: the white space and line terminators of ECMAScript.
 fn is_js_space(character: char) -> bool {
     let is_ascii_space = matches!(character, '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ');
     let is_wide_space = matches!(
@@ -557,7 +503,6 @@ fn is_js_space(character: char) -> bool {
     is_ascii_space || is_wide_space || ends_line
 }
 
-/// The characters JavaScript's `.` does not take.
 fn is_line_terminator(character: char) -> bool {
     matches!(character, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }

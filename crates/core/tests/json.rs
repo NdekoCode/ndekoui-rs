@@ -1,7 +1,3 @@
-//! JSON text as `JSON.stringify(value, null, 2)` writes it, and the tokens
-//! json-view colours in it. The expected texts are the ones Node prints for
-//! the same values.
-
 use ndekoui_core::json::{
     JsonToken, JsonTokenKind, JsonValue, entries_of, format_value, json_text, json_text_of,
     json_tokens_of,

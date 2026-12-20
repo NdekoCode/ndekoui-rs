@@ -1,11 +1,5 @@
-//! Springs as motion 14.9.1 moves them: given a time and a bounce, or given
-//! their physics. The expected values are the ones motion-dom's spring
-//! generator gives in Node 24.12.0.
-
 use ndekoui_core::motion::{Spring, SpringOptions, Transition};
 
-/// How far a sample may stray from motion's: the last digits of a sine or
-/// an exponential can differ from one engine to another.
 const TOLERANCE: f64 = 1e-9;
 
 fn assert_close(actual: f64, expected: f64) {
@@ -15,7 +9,6 @@ fn assert_close(actual: f64, expected: f64) {
     assert!(gap <= allowed, "{actual} is not {expected}");
 }
 
-/// Checks the spring's value at each time, in milliseconds.
 fn assert_samples(spring: &Spring, expected: &[(f64, f64)]) {
     for (time, value) in expected {
         let sample = spring.sample(*time);

@@ -1,19 +1,11 @@
-//! Splits a class into its variants, its important mark and its base name,
-//! as tailwind-merge's `parseClassName` does.
-
 const MODIFIER_SEPARATOR: u8 = b':';
 const POSTFIX_SEPARATOR: u8 = b'/';
 const IMPORTANT: char = '!';
 
 pub struct ParsedClass<'a> {
-    /// The variants before the base name, such as `hover` and `md`.
     pub modifiers: Vec<&'a str>,
-    /// A `!` at the end of the base name, or at its start as in Tailwind 3.
     pub has_important_modifier: bool,
     pub base_class_name: &'a str,
-    /// Where the base name has its last `/` outside brackets and
-    /// parentheses, as in `bg-black/50`. It is counted before a leading `!`
-    /// is removed, as tailwind-merge counts it.
     pub postfix_position: Option<usize>,
 }
 

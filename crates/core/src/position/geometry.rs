@@ -1,9 +1,5 @@
-//! Boxes and sides in CSS pixels, and how far a box spills out of the box
-//! it must stay in, as floating-ui's `detectOverflow` measures it.
-
 use super::placement::{Axis, PhysicalSide};
 
-/// A box: its top left corner and its size, in CSS pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Rect {
     pub x: f64,
@@ -27,18 +23,15 @@ impl Rect {
         }
     }
 
-    /// The box's right edge, as a `DOMRect`'s `right` reads it.
     pub(crate) fn right(self) -> f64 {
         self.x + self.width
     }
 
-    /// The box's bottom edge, as a `DOMRect`'s `bottom` reads it.
     pub(crate) fn bottom(self) -> f64 {
         self.y + self.height
     }
 }
 
-/// A width and a height, in CSS pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Size {
     pub width: f64,
@@ -54,8 +47,6 @@ impl Size {
     }
 }
 
-/// A length for each side of a box, such as the room a popup keeps from
-/// the edges it must stay in.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Sides {
     pub top: f64,
@@ -65,7 +56,6 @@ pub struct Sides {
 }
 
 impl Sides {
-    /// The same length on every side.
     pub const fn all(length: f64) -> Self {
         Self {
             top: length,
@@ -84,7 +74,6 @@ impl Sides {
         }
     }
 
-    /// The length at the start of `axis`: the top or the left.
     pub(super) fn start_of(self, axis: Axis) -> f64 {
         match axis {
             Axis::X => self.left,
@@ -92,7 +81,6 @@ impl Sides {
         }
     }
 
-    /// The length at the end of `axis`: the bottom or the right.
     pub(super) fn end_of(self, axis: Axis) -> f64 {
         match axis {
             Axis::X => self.right,
@@ -101,10 +89,6 @@ impl Sides {
     }
 }
 
-/// Where the positioner's offset parent sits in the viewport: a point of
-/// the offset parent lands at `point * scale + origin` in the viewport.
-/// The offset parent is the window for a positioner in a portal, which
-/// leaves the scale at 1 and puts the origin at minus the page's scroll.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Frame {
     pub origin_x: f64,
@@ -139,9 +123,6 @@ impl Frame {
     }
 }
 
-/// How far `rect`, a box of the offset parent, spills past each side of
-/// `boundary`, a box of the viewport, keeping `padding` free: a positive
-/// length overflows.
 pub(super) fn overflow_of(rect: Rect, boundary: Rect, padding: Sides, frame: Frame) -> Sides {
     let drawn = frame.to_viewport(rect);
     let top = (boundary.y - drawn.y + padding.top) / frame.scale_y;

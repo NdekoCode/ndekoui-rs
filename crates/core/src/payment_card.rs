@@ -1,33 +1,15 @@
-//! The card fields of react-payment-inputs, which ndekoui's payment items
-//! use: the card types and the start that tells each one, the card number
-//! and the expiry date as the library writes them while they are typed,
-//! the keys each field refuses, where the caret goes once the number is
-//! written again, the validation messages that decide when a field hands
-//! the focus on, and the card images.
-//!
-//! Lengths count UTF-16 units, as JavaScript's `length` does, and digits
-//! are ASCII digits, as the library's `\d` reads them.
-
 mod images;
 
 use crate::date::CalendarDate;
 
-/// The key that never counts as typing in a field.
 const ENTER: &str = "Enter";
-/// The key that sends the focus back from an empty field.
 const BACKSPACE: &str = "Backspace";
-/// How many characters an expiry date or a security code holds at most.
 const MOST_CHARACTERS: usize = 4;
-/// The digits of a group of a card number, and of a part of a date.
 const NUMBER_GROUP: usize = 4;
 const DATE_PART: usize = 2;
-/// The groups of an American Express number.
 const AMERICAN_EXPRESS_GROUPS: [usize; 3] = [4, 6, 5];
-/// What separates the month from the year of a written expiry date.
 const DATE_SEPARATOR: &str = " / ";
-/// The century of a two-digit year.
 const CENTURY: &str = "20";
-/// The months a written month can name.
 const FIRST_MONTH: &str = "01";
 const LAST_MONTH: &str = "12";
 
@@ -39,28 +21,18 @@ pub const MONTH_OUT_OF_RANGE: &str = "Expiry month must be between 01 and 12";
 pub const YEAR_OUT_OF_RANGE: &str = "Expiry year cannot be in the past";
 pub const DATE_OUT_OF_RANGE: &str = "Expiry date cannot be in the past";
 
-/// Every field is `type="tel"`, so phones show their digit pad.
 pub const FIELD_TYPE: &str = "tel";
 
-/// The height and the box of a card image, as `getCardImageProps` gives
-/// them. ndekoui's items set their own width.
 pub const CARD_IMAGE_HEIGHT: &str = "1em";
 pub const CARD_IMAGE_VIEW_BOX: &str = "0 0 24 16";
-/// What React prints for the `images` option, which `getCardImageProps`
-/// spreads back onto the `<svg>` with its own props.
 pub const CARD_IMAGE_IMAGES: &str = "[object Object]";
 
-/// The attributes the library gives a field, besides its handlers and its
-/// ref.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FieldAttributes {
     pub aria_label: &'static str,
     pub autocomplete: &'static str,
-    /// Its `id`, which a caller that names the field itself replaces.
     pub id: &'static str,
     pub name: &'static str,
-    /// Its `placeholder`. The security code's follows the card type, as
-    /// [`cvc_placeholder_of`] gives it.
     pub placeholder: &'static str,
 }
 
@@ -88,7 +60,6 @@ pub const CVC_FIELD: FieldAttributes = FieldAttributes {
     placeholder: "CVC",
 };
 
-/// A card network, as the library knows it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CardType {
     Visa,
@@ -104,9 +75,6 @@ pub enum CardType {
     Troy,
 }
 
-/// The networks in the order the library tries them: a number has the
-/// type of the first whose start it has, so `622` is Discover's before it
-/// is UnionPay's.
 const CARD_TYPES: [CardType; 11] = [
     CardType::Visa,
     CardType::Mastercard,
@@ -121,26 +89,16 @@ const CARD_TYPES: [CardType; 11] = [
     CardType::Troy,
 ];
 
-/// A start a card number can have, one alternative of a network's
-/// `startPattern`.
 #[derive(Clone, Copy)]
 enum Start {
-    /// The number starts with these characters.
     Exact(&'static str),
-    /// The number starts with as many digits as both bounds have, reading
-    /// a number from the first bound to the second, as `5[1-5]` does.
     Range(&'static str, &'static str),
-    /// The number starts with the text, then any character but the one
-    /// given, as `65003[^4]` does.
     OtherThan(&'static str, char),
-    /// The number starts with the text, not followed by the second one, as
-    /// `60(?!11)` does.
     NotBefore(&'static str, &'static str),
 }
 
 const VISA_STARTS: &[Start] = &[Start::Exact("4")];
 
-/// `^(5[1-5]|677189)|^(222[1-9]|2[3-6]\d{2}|27[0-1]\d|2720)`.
 const MASTERCARD_STARTS: &[Start] = &[
     Start::Range("51", "55"),
     Start::Exact("677189"),
@@ -152,14 +110,12 @@ const MASTERCARD_STARTS: &[Start] = &[
 
 const AMERICAN_EXPRESS_STARTS: &[Start] = &[Start::Exact("34"), Start::Exact("37")];
 
-/// `^(36|38|30[0-5])`.
 const DINERS_CLUB_STARTS: &[Start] = &[
     Start::Exact("36"),
     Start::Exact("38"),
     Start::Range("300", "305"),
 ];
 
-/// `^(6011|65|64[4-9]|622)`.
 const DISCOVER_STARTS: &[Start] = &[
     Start::Exact("6011"),
     Start::Exact("65"),
@@ -171,7 +127,6 @@ const JCB_STARTS: &[Start] = &[Start::Exact("35")];
 
 const UNION_PAY_STARTS: &[Start] = &[Start::Exact("62")];
 
-/// `^(5018|5020|5038|6304|6703|6708|6759|676[1-3])`.
 const MAESTRO_STARTS: &[Start] = &[
     Start::Exact("5018"),
     Start::Exact("5020"),
@@ -183,7 +138,6 @@ const MAESTRO_STARTS: &[Start] = &[
     Start::Range("6761", "6763"),
 ];
 
-/// `^(4011(78|79)|43(1274|8935)|45(1416|7393|763(1|2))|50(4175|6699|67[0-7][0-9]|9000)|627780|63(6297|6368)|650(03([^4])|04([0-9])|05(0|1)|4(0[5-9]|3[0-9]|8[5-9]|9[0-9])|5([0-2][0-9]|3[0-8])|9([2-6][0-9]|7[0-8])|541|700|720|901)|651652|655000|655021)`.
 const ELO_STARTS: &[Start] = &[
     Start::Range("401178", "401179"),
     Start::Exact("431274"),
@@ -215,7 +169,6 @@ const ELO_STARTS: &[Start] = &[
     Start::Exact("655021"),
 ];
 
-/// `^(384100|384140|384160|606282|637095|637568|60(?!11))`.
 const HIPERCARD_STARTS: &[Start] = &[
     Start::Exact("384100"),
     Start::Exact("384140"),
@@ -229,7 +182,6 @@ const HIPERCARD_STARTS: &[Start] = &[
 const TROY_STARTS: &[Start] = &[Start::Exact("9792")];
 
 impl CardType {
-    /// The network's name, which its card image reads as its label.
     pub fn display_name(self) -> &'static str {
         match self {
             Self::Visa => "Visa",
@@ -246,7 +198,6 @@ impl CardType {
         }
     }
 
-    /// What the network's cards call their security code.
     pub fn code_name(self) -> &'static str {
         match self {
             Self::Mastercard | Self::Maestro | Self::Hipercard => "CVC",
@@ -257,7 +208,6 @@ impl CardType {
         }
     }
 
-    /// How many digits the security code has.
     pub fn code_length(self) -> usize {
         if self == Self::AmericanExpress {
             return 4;
@@ -265,8 +215,6 @@ impl CardType {
         3
     }
 
-    /// The network's image, to draw inside an `<svg>` of the card image's
-    /// box. Maestro and Elo have none and show the placeholder card.
     pub fn image(self) -> &'static str {
         match self {
             Self::Visa => images::VISA,
@@ -282,7 +230,6 @@ impl CardType {
         }
     }
 
-    /// The lengths a number of the network can have, the longest last.
     fn lengths(self) -> &'static [usize] {
         match self {
             Self::Visa => &[16, 18, 19],
@@ -312,7 +259,6 @@ impl CardType {
         }
     }
 
-    /// Whether `value` has one of the network's starts.
     fn is_start_of(self, value: &str) -> bool {
         let starts = self.starts();
         starts.iter().any(|start| start.is_start_of(value))
@@ -330,9 +276,6 @@ impl Start {
     }
 }
 
-/// Whether `value` starts with as many digits as `low` has, reading a
-/// number from `low` to `high`. Both bounds have the same width, so their
-/// texts compare as their numbers do.
 fn starts_in_range(value: &str, low: &str, high: &str) -> bool {
     let width = low.len();
     let Some(head) = value.get(..width) else {
@@ -362,14 +305,10 @@ fn is_not_before(value: &str, prefix: &str, refused: &str) -> bool {
     !rest.starts_with(refused)
 }
 
-/// The type of the card a number belongs to, as `getCardTypeByValue`
-/// tells it, or none while no network's start matches.
 pub fn card_type_of(value: &str) -> Option<CardType> {
     CARD_TYPES.into_iter().find(|card| card.is_start_of(value))
 }
 
-/// The placeholder of the security code field: what the card calls its
-/// code, else `CVC`.
 pub fn cvc_placeholder_of(card: Option<CardType>) -> &'static str {
     let Some(card) = card else {
         return CVC_FIELD.placeholder;
@@ -377,8 +316,6 @@ pub fn cvc_placeholder_of(card: Option<CardType>) -> &'static str {
     card.code_name()
 }
 
-/// `value` without its whitespace, as `value.replace(/\s/g, '')` leaves
-/// it: the card number the field reads.
 pub fn without_whitespace(value: &str) -> String {
     value
         .chars()
@@ -390,17 +327,14 @@ fn js_length_of(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// Whether a key types nothing but digits, as `/^\d*$/` tests it.
 fn is_numeric(key: &str) -> bool {
     key.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-/// The digits of `text`, as `text.match(/\d+/g).join('')` keeps them.
 fn digits_of(text: &str) -> String {
     text.chars().filter(char::is_ascii_digit).collect()
 }
 
-/// Moves a finished group from `current` to `groups`.
 fn close_group(groups: &mut Vec<String>, current: &mut String) {
     if current.is_empty() {
         return;
@@ -409,8 +343,6 @@ fn close_group(groups: &mut Vec<String>, current: &mut String) {
     groups.push(group);
 }
 
-/// The runs of digits in `text`, each cut in pieces of at most `size`
-/// digits, as `text.match(/\d{1,size}/g)` finds them.
 fn digit_groups_of(text: &str, size: usize) -> Vec<String> {
     let mut groups = Vec::new();
     let mut current = String::new();
@@ -430,7 +362,6 @@ fn digit_groups_of(text: &str, size: usize) -> Vec<String> {
     groups
 }
 
-/// The first run of digits in `text`.
 fn first_digit_run_of(text: &str) -> &str {
     let start = text.find(|character: char| character.is_ascii_digit());
     let Some(start) = start else {
@@ -442,9 +373,6 @@ fn first_digit_run_of(text: &str) -> &str {
     &from_start[..length]
 }
 
-/// An American Express number in groups of 4, 6 and 5 digits, as
-/// `/(\d{1,4})(\d{1,6})?(\d{1,5})?/` cuts its first run of digits: the
-/// digits past the fifteenth go.
 fn american_express_groups_of(card_number: &str) -> String {
     let joined = card_number.replace(' ', "");
     let mut rest = first_digit_run_of(&joined);
@@ -463,9 +391,6 @@ fn american_express_groups_of(card_number: &str) -> String {
     groups.join(" ")
 }
 
-/// The card number as the field shows it, as `formatCardNumber` writes
-/// it: groups of four digits, an American Express number in groups of 4,
-/// 6 and 5, and the digits alone while the type is unknown.
 pub fn format_card_number(card_number: &str) -> String {
     let card = card_type_of(card_number);
     let Some(card) = card else {
@@ -478,9 +403,6 @@ pub fn format_card_number(card_number: &str) -> String {
     groups.join(" ")
 }
 
-/// Where the caret goes once the card number field shows `formatted`:
-/// where it was before the field was written again, or one further when a
-/// space now sits just before it.
 pub fn caret_after_format(formatted: &str, caret: usize) -> usize {
     let Some(before) = caret.checked_sub(1) else {
         return caret;
@@ -495,7 +417,6 @@ pub fn caret_after_format(formatted: &str, caret: usize) -> usize {
     caret
 }
 
-/// Whether `text` is one digit from 2 to 9, as `/^[2-9]$/` tests it.
 fn is_lone_late_digit(text: &str) -> bool {
     let bytes = text.as_bytes();
     let is_one = bytes.len() == 1;
@@ -505,8 +426,6 @@ fn is_lone_late_digit(text: &str) -> bool {
     is_one && is_late
 }
 
-/// Whether two digits read past twelve, as `prevExpiry.length === 2 &&
-/// +prevExpiry > 12` tests them.
 fn is_past_twelve(text: &str) -> bool {
     let is_two = js_length_of(text) == 2;
     let is_digits = text.bytes().all(|byte| byte.is_ascii_digit());
@@ -518,24 +437,17 @@ fn is_past_twelve(text: &str) -> bool {
     number.is_ok_and(|number| number > 12)
 }
 
-/// `0`, the first digit, a slash and the other, for two digits past
-/// twelve: `13` is `01/3`.
 fn month_split_of(digits: &str) -> String {
     let (head, tail) = digits.split_at(1);
     format!("0{head}/{tail}")
 }
 
-/// Whether the date is a lone `1` and a slash or a dash, as `/^1[/-]$/`
-/// tests it.
 fn is_one_and_separator(text: &str) -> bool {
     let is_slash = text == "1/";
     let is_dash = text == "1-";
     is_slash || is_dash
 }
 
-/// The month and year of more than two parts, as
-/// `/^(\d{2}).*(\d{2})$/` reads their digits: the first two and the last
-/// two, or nothing on either side with fewer than four digits.
 fn month_and_year_of(parts: &[String]) -> String {
     let digits = parts.concat();
     let length = digits.len();
@@ -549,11 +461,6 @@ fn month_and_year_of(parts: &[String]) -> String {
     format!("{month}{DATE_SEPARATOR}{year}")
 }
 
-/// The expiry date as the field shows it, as `formatExpiry` writes the
-/// value the user just changed: a month past one digit gains its `0`, two
-/// digits gain ` / `, and more read as `MM / YY`. `inserts_text` is false
-/// when the change typed nothing, as for a deletion, so that Backspace
-/// after ` / ` takes the separator away.
 pub fn format_expiry(value: &str, inserts_text: bool) -> String {
     let previous = value.replace(DATE_SEPARATOR, "/");
     if previous.is_empty() {
@@ -589,8 +496,6 @@ pub fn format_expiry(value: &str, inserts_text: bool) -> String {
     parts.join(DATE_SEPARATOR)
 }
 
-/// Whether the card number has the longest length its type allows, as
-/// `hasCardNumberReachedMaxLength` tells it.
 fn has_reached_max_length(card_number: &str) -> bool {
     let Some(card) = card_type_of(card_number) else {
         return false;
@@ -603,9 +508,6 @@ fn has_reached_max_length(card_number: &str) -> bool {
     length >= longest
 }
 
-/// Whether the card number field refuses the key that types `key` while
-/// it shows `value`: a key that types no digit, or any once the number is
-/// as long as its type allows. Enter always goes through.
 pub fn refuses_card_number_key(key: &str, value: &str) -> bool {
     if key == ENTER {
         return false;
@@ -616,9 +518,6 @@ pub fn refuses_card_number_key(key: &str, value: &str) -> bool {
     !is_digit || is_full
 }
 
-/// Whether the expiry date field refuses the key that types `key` while it
-/// shows `value`: a key that types no digit, or any once the date has its
-/// four digits.
 pub fn refuses_expiry_date_key(key: &str, value: &str) -> bool {
     if key == ENTER {
         return false;
@@ -630,9 +529,6 @@ pub fn refuses_expiry_date_key(key: &str, value: &str) -> bool {
     !is_digit || is_full
 }
 
-/// Whether the security code field refuses the key that types `key` while
-/// it shows `value`: a key that types no digit, or any once the code is
-/// as long as the card's, or four digits long.
 pub fn refuses_cvc_key(key: &str, value: &str, card: Option<CardType>) -> bool {
     if key == ENTER {
         return false;
@@ -645,16 +541,12 @@ pub fn refuses_cvc_key(key: &str, value: &str, card: Option<CardType>) -> bool {
     !is_digit || is_card_code_full || is_full
 }
 
-/// Whether `key` sends the focus back to the field before: Backspace in
-/// an empty field.
 pub fn steps_back(key: &str, value: &str) -> bool {
     let is_backspace = key == BACKSPACE;
     let is_empty = value.is_empty();
     is_backspace && is_empty
 }
 
-/// The value of `digit` in Luhn's sum: doubled on every second digit from
-/// the end, less nine past nine.
 fn luhn_value_of(digit: u32, is_doubled: bool) -> u32 {
     if !is_doubled {
         return digit;
@@ -667,7 +559,6 @@ fn luhn_value_of(digit: u32, is_doubled: bool) -> u32 {
     doubled
 }
 
-/// Whether the number passes Luhn's check, as `validateLuhn` runs it.
 fn passes_luhn(card_number: &str) -> bool {
     let mut sum = 0;
     for (index, character) in card_number.chars().rev().enumerate() {
@@ -681,8 +572,6 @@ fn passes_luhn(card_number: &str) -> bool {
     sum % 10 == 0
 }
 
-/// What is wrong with a card number, as `getCardNumberError` tells it, or
-/// none when the number has a length of its type and passes Luhn's check.
 pub fn card_number_error(card_number: &str) -> Option<&'static str> {
     if card_number.is_empty() {
         return Some(EMPTY_CARD_NUMBER);
@@ -703,7 +592,6 @@ pub fn card_number_error(card_number: &str) -> Option<&'static str> {
     None
 }
 
-/// The number the text starts with, as `parseInt` reads it.
 fn leading_number_of(text: &str) -> Option<i32> {
     let end = text.find(|character: char| !character.is_ascii_digit());
     let length = end.unwrap_or(text.len());
@@ -711,8 +599,6 @@ fn leading_number_of(text: &str) -> Option<i32> {
     digits.parse().ok()
 }
 
-/// What is wrong with an expiry date on `today`, as `getExpiryDateError`
-/// tells it, or none when it names a month from this one on.
 pub fn expiry_date_error(expiry_date: &str, today: CalendarDate) -> Option<&'static str> {
     if expiry_date.is_empty() {
         return Some(EMPTY_EXPIRY_DATE);

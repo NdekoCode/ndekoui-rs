@@ -1,13 +1,3 @@
-//! Motion math without a DOM, as ndekoui's motion 14.9.1 does it: springs,
-//! transitions with what CSS needs to play them, presences as data, for one
-//! element or the rows of a keyed list, with the pins that pop leaving rows
-//! out of the flow, the style of a box whose sides follow its content, the
-//! start of an indicator that travels between the choices of a group, the
-//! plan of a word roll, the slots and digit wheels of a motion number, a
-//! drag with momentum and the keys of a list put in order, values moved
-//! frame by frame, and endless keyframe loops.
-//! The flavour crates re-export it next to their motion parts.
-
 mod drag;
 mod follow;
 mod interactive_ancestor;

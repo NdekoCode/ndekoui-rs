@@ -1,14 +1,8 @@
-//! The state machine of a word roll: the way its words roll, and the plan
-//! of each slot when the words change. The expected values are the ones
-//! ndekoui's `word-roll.tsx` gives.
-
 use ndekoui_core::motion::{
     RollTiming, SlotPlan, WordRollDirection, WordRollState, node_key, plan_slots, word_key,
     words_of_text,
 };
 
-/// Durations that binary numbers hold exactly, so the plans compare as
-/// they are.
 const TIMING: RollTiming = RollTiming {
     exit_duration: 0.25,
     exit_stagger: 0.125,

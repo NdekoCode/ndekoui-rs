@@ -1,11 +1,3 @@
-//! The roving focus of Base UI 1.9.0's composite widgets, such as a toggle
-//! group, a list of tabs or a radio group, without a DOM: which item holds
-//! the group's one tab stop, and where the arrow keys, Home and End move
-//! it, as `useCompositeRoot` decides.
-//!
-//! Each flavour's composite part keeps the items in page order, hands their
-//! flags to these rules, and focuses the item they name.
-
 use crate::list_index::{first_enabled, is_outside, last_enabled, step_to_enabled};
 
 const ARROW_UP: &str = "ArrowUp";
@@ -18,33 +10,20 @@ const COMPOSITE_KEYS: [&str; 6] = [ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT
 const IN_TAB_ORDER: i32 = 0;
 const OUT_OF_TAB_ORDER: i32 = -1;
 
-/// Which arrow keys move the focus, as the composite's `orientation`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CompositeOrientation {
-    /// Left and right, as a toggle group or a tab list lies by default.
     Horizontal,
-    /// Up and down.
     Vertical,
-    /// All four, Base UI's default, as a radio group takes them.
     #[default]
     Both,
 }
 
-/// The composite's settings that change its keys.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CompositeOptions {
-    /// Which arrow keys move the focus.
     pub orientation: CompositeOrientation,
-    /// Whether the focus wraps from the last item to the first and back,
-    /// Base UI's `loopFocus`.
     pub loops: bool,
-    /// Whether Home and End reach the first and last items.
     pub home_and_end: bool,
-    /// Whether the page reads right to left, which swaps the left and right
-    /// arrows.
     pub rtl: bool,
-    /// Whether the arrows move the focus while a modifier key is held, as a
-    /// radio group lets them. Other composites ignore such presses.
     pub ignores_modifiers: bool,
 }
 
@@ -60,21 +39,15 @@ impl Default for CompositeOptions {
     }
 }
 
-/// The modifier keys a key event holds, as `getModifierState` reads them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Modifiers {
-    /// Shift.
     pub shift: bool,
-    /// Control.
     pub control: bool,
-    /// Alt, or Option.
     pub alt: bool,
-    /// Meta, or Command.
     pub meta: bool,
 }
 
 impl Modifiers {
-    /// Whether any modifier key is held.
     pub fn any(self) -> bool {
         let shift_or_control = self.shift || self.control;
         let alt_or_meta = self.alt || self.meta;
@@ -82,18 +55,12 @@ impl Modifiers {
     }
 }
 
-/// The state of an item the composite reads.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CompositeItem {
-    /// Whether the item cannot take the focus: disabled, or not shown.
     pub disabled: bool,
-    /// Whether the item is the group's chosen one, such as the selected tab
-    /// or the checked radio, which takes the tab stop first.
     pub active: bool,
 }
 
-/// The `tabindex` of an item: 0 for the one that holds the tab stop, -1
-/// for the others, so Tab enters and leaves the group in one step.
 pub fn item_tab_index(is_highlighted: bool) -> i32 {
     if is_highlighted {
         return IN_TAB_ORDER;
@@ -101,10 +68,6 @@ pub fn item_tab_index(is_highlighted: bool) -> i32 {
     OUT_OF_TAB_ORDER
 }
 
-/// The item that holds the tab stop once the items first reach the
-/// composite, which highlighted `highlighted` until then: the active item,
-/// else the same one unless it is disabled, in which case the first
-/// enabled one. When every item is disabled, the tab stop stays.
 pub fn initial_highlight(items: &[CompositeItem], highlighted: usize) -> usize {
     let active = items.iter().position(|item| item.active);
     if let Some(active_index) = active {
@@ -123,11 +86,6 @@ pub fn initial_highlight(items: &[CompositeItem], highlighted: usize) -> usize {
     highlighted
 }
 
-/// The item that holds the tab stop once items came or went. `kept` is
-/// where the item that held it now stands, when it stayed; otherwise the
-/// item that took its place keeps the tab stop, unless there is none or it
-/// is disabled, in which case it goes to the active item, else to the first
-/// enabled one, else to the first item.
 pub fn highlight_after_change(
     items: &[CompositeItem],
     highlighted: usize,
@@ -145,9 +103,6 @@ pub fn highlight_after_change(
     fallback_highlight(items)
 }
 
-/// The item that takes the tab stop after a key press on the composite, or
-/// none when the key does not move it. When it moves, the part stops the
-/// key's default action and its propagation, then focuses that item.
 pub fn composite_key_down(
     options: CompositeOptions,
     key: &str,
@@ -187,8 +142,6 @@ fn is_home_or_end(key: &str) -> bool {
     is_home || is_end
 }
 
-/// Where a composite key sends the tab stop, which may be where it stands
-/// or past the end of the list.
 fn key_target(
     options: CompositeOptions,
     key: &str,
@@ -237,7 +190,6 @@ fn home_or_end_target(
     current
 }
 
-/// The arrow that moves to the next item across the page.
 fn horizontal_forward_key(rtl: bool) -> &'static str {
     if rtl {
         return ARROW_LEFT;
@@ -245,7 +197,6 @@ fn horizontal_forward_key(rtl: bool) -> &'static str {
     ARROW_RIGHT
 }
 
-/// The arrow that moves to the previous item across the page.
 fn horizontal_backward_key(rtl: bool) -> &'static str {
     if rtl {
         return ARROW_RIGHT;
@@ -280,8 +231,6 @@ fn is_item_disabled(items: &[CompositeItem], index: usize) -> bool {
     item.is_some_and(|item| item.disabled)
 }
 
-/// The active enabled item, else the first enabled one, else the first
-/// item, as `getFallbackIndex` gives it.
 fn fallback_highlight(items: &[CompositeItem]) -> usize {
     let mut first_enabled_index = None;
     for (index, item) in items.iter().enumerate() {

@@ -1,11 +1,3 @@
-//! The shape of an agent run every AI view reads: its agents, plan, tool
-//! calls, approvals and usage, a small store fed the run's events from any
-//! backend, and the formats of its times, tokens and costs, as
-//! `registry/ndeko/lib/agent-run.ts` defines them.
-//!
-//! Times are milliseconds since the epoch, as `Date.now()` returns them, and
-//! counts are numbers as JavaScript keeps them.
-
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 
 use crate::js::{js_number, js_round, js_to_fixed};
@@ -14,8 +6,6 @@ use crate::number_format::{
     Currency, NumberFormat, NumberFormatOptions, NumberLocale, NumberStyle,
 };
 
-/// One of the theme's five series colours, `--series-1` to `--series-5`:
-/// the colour of an agent, a lane or a line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum SeriesSlot {
     #[default]
@@ -27,7 +17,6 @@ pub enum SeriesSlot {
 }
 
 impl SeriesSlot {
-    /// The slot's number, 1 to 5.
     pub const fn number(self) -> u8 {
         match self {
             Self::One => 1,
@@ -39,8 +28,6 @@ impl SeriesSlot {
     }
 }
 
-/// `seriesColorOf`: the CSS colour of a series slot, for dots, lanes, lines
-/// and `--chip`.
 pub const fn series_color_of(slot: SeriesSlot) -> &'static str {
     match slot {
         SeriesSlot::One => "var(--series-1)",
@@ -51,13 +38,11 @@ pub const fn series_color_of(slot: SeriesSlot) -> &'static str {
     }
 }
 
-/// Where a run stands.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum RunStatus {
     #[default]
     Idle,
     Running,
-    /// Held until someone answers an approval.
     Waiting,
     Done,
     Failed,
@@ -65,7 +50,6 @@ pub enum RunStatus {
 }
 
 impl RunStatus {
-    /// The status as ndekoui writes it: `running`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Idle => "idle",
@@ -78,7 +62,6 @@ impl RunStatus {
     }
 }
 
-/// Where an agent stands.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum AgentStatus {
     #[default]
@@ -90,7 +73,6 @@ pub enum AgentStatus {
 }
 
 impl AgentStatus {
-    /// The status as ndekoui writes it: `running`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Idle => "idle",
@@ -102,7 +84,6 @@ impl AgentStatus {
     }
 }
 
-/// Where a step of the plan stands.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum StepStatus {
     #[default]
@@ -114,7 +95,6 @@ pub enum StepStatus {
 }
 
 impl StepStatus {
-    /// The status as ndekoui writes it: `upcoming`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Upcoming => "upcoming",
@@ -126,7 +106,6 @@ impl StepStatus {
     }
 }
 
-/// Where a tool call stands.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum CallStatus {
     #[default]
@@ -138,7 +117,6 @@ pub enum CallStatus {
 }
 
 impl CallStatus {
-    /// The status as ndekoui writes it: `queued`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Queued => "queued",
@@ -150,7 +128,6 @@ impl CallStatus {
     }
 }
 
-/// How much an approved action could break.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum RiskLevel {
     #[default]
@@ -160,7 +137,6 @@ pub enum RiskLevel {
 }
 
 impl RiskLevel {
-    /// The level as ndekoui writes it: `high`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Low => "low",
@@ -170,19 +146,15 @@ impl RiskLevel {
     }
 }
 
-/// How long an approval holds.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ApprovalScope {
-    /// For this action only.
     #[default]
     Once,
-    /// For the rest of the session.
     Session,
     Always,
 }
 
 impl ApprovalScope {
-    /// The scope as ndekoui writes it: `session`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Once => "once",
@@ -192,7 +164,6 @@ impl ApprovalScope {
     }
 }
 
-/// Where an approval stands.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ApprovalStatus {
     #[default]
@@ -202,7 +173,6 @@ pub enum ApprovalStatus {
 }
 
 impl ApprovalStatus {
-    /// The status as ndekoui writes it: `pending`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Pending => "pending",
@@ -212,7 +182,6 @@ impl ApprovalStatus {
     }
 }
 
-/// The answer to an approval.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ApprovalDecision {
     Approved,
@@ -220,7 +189,6 @@ pub enum ApprovalDecision {
 }
 
 impl ApprovalDecision {
-    /// The status the answer gives its approval.
     pub const fn status(self) -> ApprovalStatus {
         match self {
             Self::Approved => ApprovalStatus::Approved,
@@ -229,7 +197,6 @@ impl ApprovalDecision {
     }
 }
 
-/// How a run ends.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum RunOutcome {
     Done,
@@ -238,7 +205,6 @@ pub enum RunOutcome {
 }
 
 impl RunOutcome {
-    /// The status the ending gives its run.
     pub const fn status(self) -> RunStatus {
         match self {
             Self::Done => RunStatus::Done,
@@ -248,15 +214,12 @@ impl RunOutcome {
     }
 }
 
-/// When something started and ended, if it did.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Timespan {
     pub started_at: Option<f64>,
     pub ended_at: Option<f64>,
 }
 
-/// An agent of the run. `id`, `name`, `series` and `status` are always
-/// set; the rest is optional.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RunAgent {
     pub id: String,
@@ -273,7 +236,6 @@ pub struct RunAgent {
 }
 
 impl RunAgent {
-    /// When the agent started and ended.
     pub fn timespan(&self) -> Timespan {
         Timespan {
             started_at: self.started_at,
@@ -282,7 +244,6 @@ impl RunAgent {
     }
 }
 
-/// A step of the plan, with its own steps under it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PlanStep {
     pub id: String,
@@ -295,7 +256,6 @@ pub struct PlanStep {
 }
 
 impl PlanStep {
-    /// When the step started and ended.
     pub fn timespan(&self) -> Timespan {
         Timespan {
             started_at: self.started_at,
@@ -304,8 +264,6 @@ impl PlanStep {
     }
 }
 
-/// A call an agent makes to a tool: what it was given and what it gave
-/// back, or the error it ended on.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ToolCall {
     pub id: String,
@@ -322,7 +280,6 @@ pub struct ToolCall {
 }
 
 impl ToolCall {
-    /// When the call started and ended.
     pub fn timespan(&self) -> Timespan {
         Timespan {
             started_at: self.started_at,
@@ -331,7 +288,6 @@ impl ToolCall {
     }
 }
 
-/// An action that waits for someone's approval.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ApprovalRequest {
     pub id: String,
@@ -346,7 +302,6 @@ pub struct ApprovalRequest {
     pub resolved_at: Option<f64>,
 }
 
-/// The tokens and money a run has used, and how full its context is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RunUsage {
     pub input_tokens: f64,
@@ -356,11 +311,9 @@ pub struct RunUsage {
     pub context_limit: f64,
 }
 
-/// The context a run holds when nothing says otherwise.
 const DEFAULT_CONTEXT_LIMIT: f64 = 200_000.0;
 
 impl Default for RunUsage {
-    /// Nothing used yet, in a context of 200,000 tokens.
     fn default() -> Self {
         Self {
             input_tokens: 0.0,
@@ -372,7 +325,6 @@ impl Default for RunUsage {
     }
 }
 
-/// A run as it stands: what every agent view draws.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunSnapshot {
     pub id: String,
@@ -388,8 +340,6 @@ pub struct RunSnapshot {
 }
 
 impl Default for RunSnapshot {
-    /// `emptyRun()`: an idle run called "Run", with nothing in it yet. Set
-    /// the fields `emptyRun` takes with `..RunSnapshot::default()`.
     fn default() -> Self {
         Self {
             id: "run".to_string(),
@@ -407,7 +357,6 @@ impl Default for RunSnapshot {
 }
 
 impl RunSnapshot {
-    /// When the run started and ended.
     pub fn timespan(&self) -> Timespan {
         Timespan {
             started_at: self.started_at,
@@ -416,8 +365,6 @@ impl RunSnapshot {
     }
 }
 
-/// The fields an `agent.updated` event sets; a field left at `None` keeps
-/// its value.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RunAgentPatch {
     pub id: Option<String>,
@@ -433,8 +380,6 @@ pub struct RunAgentPatch {
     pub ended_at: Option<f64>,
 }
 
-/// The fields a `step.updated` event sets; a field left at `None` keeps its
-/// value.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PlanStepPatch {
     pub id: Option<String>,
@@ -446,8 +391,6 @@ pub struct PlanStepPatch {
     pub ended_at: Option<f64>,
 }
 
-/// The fields a `call.updated` event sets; a field left at `None` keeps its
-/// value.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ToolCallPatch {
     pub id: Option<String>,
@@ -463,8 +406,6 @@ pub struct ToolCallPatch {
     pub ended_at: Option<f64>,
 }
 
-/// What a `usage.added` event adds to the run's usage; a count left at
-/// `None` adds nothing.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct AddedUsage {
     pub input_tokens: Option<f64>,
@@ -473,42 +414,37 @@ pub struct AddedUsage {
     pub context_tokens: Option<f64>,
 }
 
-/// Something that happened in a run, as a backend reports it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum RunEvent {
-    /// `run.started`, with a new title or the one the run has.
-    RunStarted { title: Option<String> },
-    /// `run.finished`.
+    RunStarted {
+        title: Option<String>,
+    },
     RunFinished(RunOutcome),
-    /// `agent.added`.
     AgentAdded(RunAgent),
-    /// `agent.updated`: the agents with this id take the patch.
-    AgentUpdated { id: String, patch: RunAgentPatch },
-    /// `plan.set`: the plan becomes these steps.
+    AgentUpdated {
+        id: String,
+        patch: RunAgentPatch,
+    },
     PlanSet(Vec<PlanStep>),
-    /// `step.updated`: the steps with this id, at any depth, take the patch.
-    StepUpdated { id: String, patch: PlanStepPatch },
-    /// `call.started`.
+    StepUpdated {
+        id: String,
+        patch: PlanStepPatch,
+    },
     CallStarted(ToolCall),
-    /// `call.updated`: the calls with this id take the patch.
-    CallUpdated { id: String, patch: ToolCallPatch },
-    /// `approval.requested`: a running run waits for it.
+    CallUpdated {
+        id: String,
+        patch: ToolCallPatch,
+    },
     ApprovalRequested(ApprovalRequest),
-    /// `approval.resolved`: the approvals with this id take the decision,
-    /// and the scope when one is given.
     ApprovalResolved {
         id: String,
         decision: ApprovalDecision,
         scope: Option<ApprovalScope>,
     },
-    /// `usage.added`.
     UsageAdded(AddedUsage),
-    /// `reset`: the run becomes this snapshot.
     Reset(RunSnapshot),
 }
 
-/// `reduceRun`: the run after `event`. The times the event leaves out are
-/// stamped with `now`.
 pub fn reduce_run(snapshot: RunSnapshot, event: RunEvent, now: f64) -> RunSnapshot {
     let mut run = snapshot;
     match event {
@@ -548,8 +484,6 @@ fn finish_run(run: &mut RunSnapshot, outcome: RunOutcome, now: f64) {
     run.ended_at = Some(now);
 }
 
-/// Whether a status, by its name, ends what it times: done, failed or
-/// skipped.
 fn is_finished_status(name: &str) -> bool {
     let is_done = name == "done";
     let is_failed = name == "failed";
@@ -557,8 +491,6 @@ fn is_finished_status(name: &str) -> bool {
     is_done || is_failed || is_skipped
 }
 
-/// Stamps the times a change leaves out: the start of one that sets its
-/// item running, the end of one that finishes it.
 fn stamp_times(
     status: Option<&'static str>,
     started_at: &mut Option<f64>,
@@ -578,7 +510,6 @@ fn stamp_times(
     }
 }
 
-/// Sets `field` to `value`, when there is one.
 fn set_from<T>(field: &mut T, value: Option<T>) {
     let Some(value) = value else {
         return;
@@ -586,7 +517,6 @@ fn set_from<T>(field: &mut T, value: Option<T>) {
     *field = value;
 }
 
-/// Sets an optional `field` to `value`, when there is one.
 fn set_optional_from<T>(field: &mut Option<T>, value: Option<T>) {
     let has_value = value.is_some();
     if has_value {
@@ -627,8 +557,6 @@ fn stamped_step_patch(patch: PlanStepPatch, now: f64) -> PlanStepPatch {
     stamped
 }
 
-/// Patches the steps with `id`, looking under each other step. A patched
-/// step's own steps are not searched: the patch decides them.
 fn update_steps(steps: &mut [PlanStep], id: &str, patch: &PlanStepPatch) {
     for step in steps.iter_mut() {
         let is_target = step.id == id;
@@ -724,8 +652,6 @@ fn has_pending_approval(approvals: &[ApprovalRequest]) -> bool {
         .any(|approval| approval.status == ApprovalStatus::Pending)
 }
 
-/// A waiting run runs again once no approval is pending; any other run
-/// keeps its status.
 fn status_after_approval(status: RunStatus, approvals: &[ApprovalRequest]) -> RunStatus {
     let is_waiting = status == RunStatus::Waiting;
     if !is_waiting {
@@ -743,7 +669,6 @@ fn plus(total: f64, amount: Option<f64>) -> f64 {
     total + added
 }
 
-/// `Math.min` of two numbers: NaN when either is NaN.
 fn smaller_of(first: f64, second: f64) -> f64 {
     let has_nan = first.is_nan() || second.is_nan();
     if has_nan {
@@ -752,7 +677,6 @@ fn smaller_of(first: f64, second: f64) -> f64 {
     first.min(second)
 }
 
-/// Adds `added` to `usage`, the context never filling past its limit.
 fn add_usage(usage: &mut RunUsage, added: AddedUsage) {
     let context_tokens = plus(usage.context_tokens, added.context_tokens);
     let capped_context = smaller_of(context_tokens, usage.context_limit);
@@ -762,20 +686,16 @@ fn add_usage(usage: &mut RunUsage, added: AddedUsage) {
     usage.context_tokens = capped_context;
 }
 
-/// Reads the time in milliseconds since the epoch, as `Date.now()` does.
 pub type Clock = fn() -> f64;
 
 type Listener = Arc<dyn Fn() + Send + Sync>;
 
 struct StoreState {
     snapshot: RunSnapshot,
-    /// Each listener under the number it was given, in the order they came.
     listeners: Vec<(u64, Listener)>,
     next_listener: u64,
 }
 
-/// The store `createRunStore` makes: one run every agent view can read, fed
-/// the events of any backend. Its clones share the run.
 #[derive(Clone)]
 pub struct RunStore {
     shared: Arc<Mutex<StoreState>>,
@@ -783,8 +703,6 @@ pub struct RunStore {
 }
 
 impl RunStore {
-    /// A store that starts at `initial` and stamps each event with the time
-    /// `clock` reads.
     pub fn new(initial: RunSnapshot, clock: Clock) -> Self {
         let state = StoreState {
             snapshot: initial,
@@ -797,14 +715,11 @@ impl RunStore {
         }
     }
 
-    /// `getSnapshot`: the run as it stands.
     pub fn snapshot(&self) -> RunSnapshot {
         let state = self.locked();
         state.snapshot.clone()
     }
 
-    /// `subscribe`: calls `listener` after each event, until the function
-    /// it returns is called.
     pub fn subscribe(
         &self,
         listener: impl Fn() + Send + Sync + 'static,
@@ -814,8 +729,6 @@ impl RunStore {
         move || remove_listener(&shared, number)
     }
 
-    /// `dispatch`: applies `event` at the clock's time, then calls every
-    /// listener.
     pub fn dispatch(&self, event: RunEvent) {
         let now = (self.clock)();
         self.apply(event, now);
@@ -841,8 +754,6 @@ impl RunStore {
         state.snapshot = reduce_run(current, event, now);
     }
 
-    /// Calls each listener in the order they came, as a `Set` of them runs:
-    /// one removed on the way is skipped, one added on the way is called.
     fn notify(&self) {
         let mut last_called = None;
         loop {
@@ -881,7 +792,6 @@ fn remove_listener(shared: &Weak<Mutex<StoreState>>, number: u64) {
     state.listeners.retain(|(other, _)| *other != number);
 }
 
-/// `pendingApprovalsOf`: the approvals still waiting for an answer.
 pub fn pending_approvals_of(snapshot: &RunSnapshot) -> Vec<&ApprovalRequest> {
     let pending = snapshot
         .approvals
@@ -890,7 +800,6 @@ pub fn pending_approvals_of(snapshot: &RunSnapshot) -> Vec<&ApprovalRequest> {
     pending.collect()
 }
 
-/// `Math.max(0, value)`: never below zero, and NaN stays NaN.
 fn at_least_zero(value: f64) -> f64 {
     let is_positive = value > 0.0;
     if is_positive {
@@ -902,8 +811,6 @@ fn at_least_zero(value: f64) -> f64 {
     0.0
 }
 
-/// `elapsedOf`: how long `item` has run by `now`, or ran once it ended:
-/// nothing before it starts, and never less than nothing.
 pub fn elapsed_of(item: Timespan, now: f64) -> f64 {
     let Some(started_at) = item.started_at else {
         return 0.0;
@@ -913,13 +820,11 @@ pub fn elapsed_of(item: Timespan, now: f64) -> f64 {
     at_least_zero(elapsed)
 }
 
-/// Below ten seconds, a duration keeps a tenth: 4.2s.
 const TENTHS_BELOW_SECONDS: f64 = 10.0;
 const MILLISECONDS_IN_SECOND: f64 = 1000.0;
 const SECONDS_IN_MINUTE: f64 = 60.0;
 const MINUTES_IN_HOUR: f64 = 60.0;
 
-/// `formatDuration`: 0.4s, 4.2s, 42s, 1m 04s, 1h 02m.
 pub fn format_duration(milliseconds: f64) -> String {
     let seconds = milliseconds / MILLISECONDS_IN_SECOND;
     let keeps_tenths = seconds < TENTHS_BELOW_SECONDS;
@@ -951,18 +856,15 @@ pub fn format_duration(milliseconds: f64) -> String {
     format!("{written_hours}h {padded_minutes}m")
 }
 
-/// `String(value).padStart(2, '0')`.
 fn padded_to_two(value: f64) -> String {
     let written = js_number(value);
     format!("{written:0>2}")
 }
 
 const TOKENS_IN_THOUSAND: f64 = 1000.0;
-/// Below ten thousand, a count keeps a tenth of a thousand: 4.2k.
 const TENTHS_BELOW_TOKENS: f64 = 10_000.0;
 const TOKENS_IN_MILLION: f64 = 1_000_000.0;
 
-/// `formatTokens`: 940, 4.2k, 42k, 1.2M.
 pub fn format_tokens(count: f64) -> String {
     let is_under_a_thousand = count < TOKENS_IN_THOUSAND;
     if is_under_a_thousand {
@@ -986,7 +888,6 @@ pub fn format_tokens(count: f64) -> String {
     format!("{written}M")
 }
 
-/// A dollar amount with `fraction_digits` digits after the point.
 fn cost_format_with(fraction_digits: u8) -> NumberFormat {
     let options = NumberFormatOptions {
         style: NumberStyle::Currency(Currency::Usd),
@@ -1002,7 +903,6 @@ static SMALL_COST: LazyLock<NumberFormat> = LazyLock::new(|| cost_format_with(3)
 
 static LARGE_COST: LazyLock<NumberFormat> = LazyLock::new(|| cost_format_with(2));
 
-/// `formatCost`: $0.042 under a dollar, $12.40 from a dollar on.
 pub fn format_cost(usd: f64) -> String {
     let is_small = usd < 1.0;
     if is_small {

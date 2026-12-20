@@ -1,7 +1,3 @@
-//! How numbers are written, as `Intl.NumberFormat` writes them for the
-//! locales and options of ndekoui's catalogue. The expected texts are the
-//! ones Node 24.12.0 (ICU 78.1) gives.
-
 use ndekoui_core::number_format::{
     Currency, CurrencySign, Grouping, Notation, NumberFormat, NumberFormatError,
     NumberFormatOptions, NumberLocale, NumberPart, NumberPartKind, NumberStyle, SignDisplay,

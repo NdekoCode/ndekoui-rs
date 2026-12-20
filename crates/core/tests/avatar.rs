@@ -1,6 +1,3 @@
-//! The loading steps of an avatar's image and the rules of its fallback,
-//! as Base UI 1.9.0's `Avatar` follows them.
-
 use ndekoui_core::avatar::{
     ImageLoadingStatus, finished_status_of, is_fallback_shown, loading_status_of, starts_past_delay,
 };

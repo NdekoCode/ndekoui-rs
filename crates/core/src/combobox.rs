@@ -1,17 +1,5 @@
-//! The rules of Base UI 1.9.0's Combobox that read no page: which items a
-//! query keeps, and where the keys move the focus among the chips of a
-//! combobox with several values.
-//!
-//! Base UI compares text with `Intl.Collator` (base sensitivity,
-//! punctuation ignored). Each flavour hands the page's collator to
-//! [`contains`] in the browser; [`base_equal`] stands for it where no
-//! collator runs, as on the server.
-
 use crate::popup::OpenChangeReason;
 
-/// Whether `item` holds `query`: some slice of `item` as long as `query`
-/// equals it by `equal`, as Base UI's filter `contains`. An empty query
-/// keeps every item.
 pub fn contains(item: &str, query: &str, equal: impl Fn(&str, &str) -> bool) -> bool {
     if query.is_empty() {
         return true;
@@ -32,10 +20,6 @@ pub fn contains(item: &str, query: &str, equal: impl Fn(&str, &str) -> bool) -> 
     false
 }
 
-/// Whether a combobox with one value keeps `item` for `query`, as Base
-/// UI's `createSingleSelectionCollatorFilter`: a query that is the chosen
-/// item's whole label keeps every item, so the list opens in full on a
-/// chosen value.
 pub fn keeps_single(
     item: &str,
     query: &str,
@@ -58,17 +42,12 @@ pub fn keeps_single(
     contains(item, query, equal)
 }
 
-/// Whether two texts are equal by a collator's base sensitivity with
-/// punctuation ignored: case, the common Latin accents, punctuation and
-/// spaces make no difference. The flavours use the page's collator in the
-/// browser; this stands for it elsewhere.
 pub fn base_equal(left: &str, right: &str) -> bool {
     let left = fold(left);
     let right = fold(right);
     left == right
 }
 
-/// The text as `base_equal` compares it.
 fn fold(text: &str) -> String {
     let mut folded = String::with_capacity(text.len());
     for character in text.chars() {
@@ -90,7 +69,6 @@ fn is_ignored_character(character: char) -> bool {
     is_punctuation || is_space
 }
 
-/// The letter under a common Latin accent.
 fn base_letter(character: char) -> char {
     match character {
         'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => 'a',
@@ -117,8 +95,6 @@ fn base_letter(character: char) -> char {
     }
 }
 
-/// The keys that step to the chip before and after, by the text's
-/// direction, as Base UI's `getChipNavigationKeys`.
 pub fn chip_navigation_keys(is_rtl: bool) -> (&'static str, &'static str) {
     if is_rtl {
         return ("ArrowRight", "ArrowLeft");
@@ -126,9 +102,6 @@ pub fn chip_navigation_keys(is_rtl: bool) -> (&'static str, &'static str) {
     ("ArrowLeft", "ArrowRight")
 }
 
-/// The chip that takes the focus once the chip at `index` of `count` is
-/// removed, or `None` when none is left, as Base UI's
-/// `getIndexAfterChipRemoval`.
 pub fn index_after_chip_removal(index: usize, count: usize) -> Option<usize> {
     let is_last = index + 1 >= count;
     if !is_last {
@@ -137,29 +110,19 @@ pub fn index_after_chip_removal(index: usize, count: usize) -> Option<usize> {
     count.checked_sub(2)
 }
 
-/// Where the focus goes after a key on a chip.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChipFocus {
-    /// The focus stays where it is.
     Stay,
-    /// The chip at this index.
     Chip(usize),
-    /// The combobox's input.
     Input,
 }
 
-/// What a key pressed on a chip does, as Base UI's `ComboboxChip`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChipKeyAction {
-    /// Where the focus goes.
     pub focus: ChipFocus,
-    /// Whether the chip's value leaves the selection.
     pub removes: bool,
-    /// Whether the list opens.
     pub opens: bool,
-    /// Whether the key's default action is prevented.
     pub prevents_default: bool,
-    /// Whether the key goes no further.
     pub stops: bool,
 }
 
@@ -175,27 +138,16 @@ impl ChipKeyAction {
     }
 }
 
-/// A key on one chip.
 #[derive(Clone, Copy, Debug)]
 pub struct ChipKey<'a> {
-    /// The key, as `KeyboardEvent.key`.
     pub key: &'a str,
-    /// Whether Ctrl, Meta or Alt is held.
     pub has_command_modifier: bool,
-    /// The chip's index.
     pub index: usize,
-    /// How many chips are drawn.
     pub chip_count: usize,
-    /// How many values are chosen.
     pub value_count: usize,
-    /// Whether the text runs right to left.
     pub is_rtl: bool,
 }
 
-/// What `key` does on a chip: the arrow keys step between chips and to the
-/// input past the ends, Backspace and Delete remove the chip, Enter and
-/// Space go back to the input, the up and down arrows open the list, and a
-/// printable character goes to the input to be typed there.
 pub fn chip_key_down(key: ChipKey<'_>) -> ChipKeyAction {
     let (previous_key, next_key) = chip_navigation_keys(key.is_rtl);
     if key.key == previous_key {
@@ -255,9 +207,6 @@ pub fn chip_key_down(key: ChipKey<'_>) -> ChipKeyAction {
     ChipKeyAction::focus(ChipFocus::Stay)
 }
 
-/// The chip the input's "previous chip" key focuses, as Base UI's
-/// `ComboboxInput`: the last chip, when the caret is at the start and a
-/// value is chosen.
 pub fn chip_from_input(
     key: &str,
     caret: usize,
@@ -277,11 +226,6 @@ pub fn chip_from_input(
     chip_count.checked_sub(1)
 }
 
-/// The places, among `labels`, of the items a query keeps, as Base UI's
-/// `filteredItems`: the query is trimmed, and an empty one keeps every
-/// item. A combobox with one value passes the chosen item's label in
-/// `selected` until the user types after the list opens: while the query
-/// is that whole label, every item stays, as [`keeps_single`].
 pub fn filter_indices(
     labels: &[&str],
     query: &str,
@@ -299,9 +243,6 @@ pub fn filter_indices(
     kept
 }
 
-/// The values after a press on the item that holds `value`, in a combobox
-/// with several values, as Base UI's `handleSelection`: a chosen value
-/// leaves, another joins at the end.
 pub fn toggled(values: &[String], value: &str) -> Vec<String> {
     let is_chosen = values.iter().any(|held| held == value);
     if !is_chosen {
@@ -319,7 +260,6 @@ pub fn toggled(values: &[String], value: &str) -> Vec<String> {
     next
 }
 
-/// The values without the one at `index`, as a chip's removal leaves them.
 pub fn without_index(values: &[String], index: usize) -> Vec<String> {
     let mut next = values.to_vec();
     let is_inside = index < next.len();
@@ -329,23 +269,14 @@ pub fn without_index(values: &[String], index: usize) -> Vec<String> {
     next
 }
 
-/// A combobox's input as its list leaves the page.
 #[derive(Clone, Copy, Debug)]
 pub struct ClosedInput<'a> {
-    /// Whether the combobox holds several values.
     pub multiple: bool,
-    /// Whether the input is drawn inside the popup.
     pub inside_popup: bool,
-    /// The text in the input.
     pub text: &'a str,
-    /// The label of the chosen item, empty when none is chosen.
     pub selected_label: &'a str,
 }
 
-/// The text the input takes once the closed list leaves the page, as Base
-/// UI's `handleUnmountCleanup`, or `None` when it keeps its own: an input
-/// beside chips or inside the popup empties, and the input of a combobox
-/// with one value shows the chosen item's label again.
 pub fn input_after_close(input: ClosedInput<'_>) -> Option<String> {
     let has_text = !input.text.is_empty();
     let empties = input.multiple || input.inside_popup;
@@ -359,11 +290,6 @@ pub fn input_after_close(input: ClosedInput<'_>) -> Option<String> {
     Some(input.selected_label.to_string())
 }
 
-/// Whether closing the list for `reason` tells the focus manager how it
-/// closed. Base UI's Combobox closes from an item press, a cancelled open
-/// or Enter with nothing highlighted through its own store, which skips
-/// the floating root's `openchange`, so the reference takes the focus back
-/// without a forced focus ring.
 pub fn close_reaches_focus_manager(reason: OpenChangeReason) -> bool {
     let is_pick = reason == OpenChangeReason::ItemPress;
     let is_cancel = reason == OpenChangeReason::CancelOpen;

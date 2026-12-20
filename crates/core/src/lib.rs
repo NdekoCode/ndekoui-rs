@@ -1,9 +1,3 @@
-//! Behaviour without a DOM for ndekoui-rs.
-//!
-//! The Leptos and Dioxus parts wrap the state machines, keyboard maps,
-//! positioning, motion math, number formatting, text streams and class
-//! merging kept here, so both flavours behave the same.
-
 pub mod accordion;
 pub mod agent_run;
 pub mod aria_calendar;

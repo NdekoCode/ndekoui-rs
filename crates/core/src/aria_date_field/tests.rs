@@ -1,6 +1,3 @@
-//! The cases come from React's page (`/view/kit/datefield-rac`), read in
-//! Chromium with the clock on 2026-11-20.
-
 use super::*;
 
 fn today() -> CalendarDate {
@@ -15,7 +12,6 @@ fn time_field() -> DateFieldState {
     DateFieldState::new(FieldKind::Time, None, today())
 }
 
-/// Each editable segment as `type text now valuetext`, literals as text.
 fn shown(state: &DateFieldState) -> Vec<String> {
     let mut lines = Vec::new();
     for segment in state.segments() {
@@ -39,7 +35,6 @@ fn shown(state: &DateFieldState) -> Vec<String> {
     lines
 }
 
-/// Types `keys` from `kind` on, following the focus as React does.
 fn type_keys(state: &mut DateFieldState, start: SegmentKind, keys: &str) -> SegmentKind {
     let order = editable_order(state);
     let mut index = order.iter().position(|kind| *kind == start).unwrap();
@@ -374,8 +369,6 @@ fn segment_keys_need_their_exact_modifiers() {
     assert_eq!(group_key("ArrowLeft", shift), None);
 }
 
-/// React's `/view/components/input/input-40`: `granularity='minute'`,
-/// `hourCycle={24}`.
 fn date_time_field() -> DateFieldState {
     let state = DateFieldState::new(FieldKind::Date, None, today());
     state.with_clock(Granularity::Minute, HourCycle::TwentyFour)

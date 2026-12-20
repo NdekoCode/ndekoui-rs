@@ -1,29 +1,16 @@
-//! A number that follows its target on a spring, as motion's `useSpring`
-//! does with `FollowAnimation`: a new target steers the running spring from
-//! where it is, at the speed it has. Times are in milliseconds.
-//!
-//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
-//! notice.
-
 use super::spring::{Spring, SpringOptions};
 
-/// How near its target, and how slow, a following spring stops when its
-/// options do not say.
 const REST_DELTA: f64 = 0.001;
 const REST_SPEED: f64 = 0.01;
 
-/// A number on a spring. A flavour calls `tick` at each frame while
-/// `is_moving`, and draws `current`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SpringValue {
     options: SpringOptions,
     current: f64,
     run: Option<Run>,
-    /// A target set since the last tick, which the next one steers to.
     next_target: Option<f64>,
 }
 
-/// The spring that runs, and when it started.
 #[derive(Clone, Debug, PartialEq)]
 struct Run {
     spring: Spring,
@@ -31,7 +18,6 @@ struct Run {
 }
 
 impl SpringValue {
-    /// A number that rests at `value`.
     pub fn new(value: f64, options: SpringOptions) -> Self {
         let rest_delta = options.rest_delta.or(Some(REST_DELTA));
         let rest_speed = options.rest_speed.or(Some(REST_SPEED));
@@ -56,7 +42,6 @@ impl SpringValue {
         self.run.is_some()
     }
 
-    /// Sends the number to `target`, from rest or from where it moves.
     pub fn aim(&mut self, target: f64, now: f64) {
         if self.is_moving() {
             self.next_target = Some(target);
@@ -68,14 +53,12 @@ impl SpringValue {
         self.start(target, 0.0, now);
     }
 
-    /// Puts the number at `value`, at rest.
     pub fn jump(&mut self, value: f64) {
         self.current = value;
         self.run = None;
         self.next_target = None;
     }
 
-    /// Moves the number to where its spring is at `now`.
     pub fn tick(&mut self, now: f64) {
         let Some(run) = &self.run else {
             return;

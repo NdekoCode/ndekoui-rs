@@ -1,6 +1,3 @@
-//! Expected callbacks follow `react-aria` 3.53.1's `usePress`, `useHover`
-//! and `useFocusVisible`.
-
 use ndekoui_core::aria_interactions::{
     ActiveElement, ClickShape, HoverTracker, Modality, ModalityKey, ModalityTracker, PointerShape,
     PressCallback, PressPointer, PressTracker, is_press_key, is_text_input_type, is_virtual_click,

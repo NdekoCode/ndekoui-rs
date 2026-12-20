@@ -1,7 +1,3 @@
-//! An agent run as its events build it, the store that holds it, and the
-//! formats of its times and costs. The expected values are the ones
-//! `registry/ndeko/lib/agent-run.ts` gives under Node for the same events.
-
 use std::sync::{Arc, Mutex};
 
 use ndekoui_core::agent_run::{
@@ -31,7 +27,6 @@ fn approval(id: &str, title: &str, risk: RiskLevel) -> ApprovalRequest {
     }
 }
 
-/// The run Node builds from the same events, at the same times.
 fn played_run() -> RunSnapshot {
     let initial = RunSnapshot {
         title: "Deploy".to_string(),

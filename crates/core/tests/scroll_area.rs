@@ -1,7 +1,3 @@
-//! The rules of Base UI 1.9.0's scroll area, on the sizes of ndekoui's
-//! scroll area demo: twelve members in a list taller than its 192 pixel
-//! viewport, with a 10 pixel scrollbar padded 2 pixels at each end.
-
 use ndekoui_core::Orientation;
 use ndekoui_core::scroll_area::{
     BarMetrics, DragTrack, EdgeThresholds, HiddenState, LayoutInput, MIN_THUMB_SIZE, Point,
@@ -46,8 +42,6 @@ fn demo_input(scroll_top: f64) -> LayoutInput {
     }
 }
 
-/// The thumb's height in the demo: the track less its padding, times the
-/// share of the content in view.
 fn demo_thumb_height() -> f64 {
     let track = VIEWPORT_HEIGHT - BAR_PADDING;
     let share = VIEWPORT_HEIGHT / CONTENT_HEIGHT;

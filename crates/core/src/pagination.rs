@@ -1,39 +1,21 @@
-//! The pages a pagination shows, as ndekoui's `usePagination` picks them: a
-//! window of page numbers around the current page, with an ellipsis on the
-//! side where pages are left out.
-//!
-//! Numbers follow JavaScript's: pages count from 1 and nothing is checked,
-//! so a caller that passes a page outside `1..=total_pages` gets what
-//! ndekoui would give.
-
-/// The page numbers to draw and the ellipses around them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PageWindow {
-    /// The page numbers, in order.
     pub pages: Vec<i64>,
-    /// Whether an ellipsis goes before the first page number.
     pub show_left_ellipsis: bool,
-    /// Whether an ellipsis goes after the last page number.
     pub show_right_ellipsis: bool,
 }
 
-/// The numbers from `start` to `end`, both included; none when `end` comes
-/// before `start`.
 fn page_range(start: i64, end: i64) -> Vec<i64> {
     let length = end - start + 1;
     let count = length.max(0);
     (0..count).map(|index| start + index).collect()
 }
 
-/// Whether more than half of `items_to_display` pages lie on one side, as
-/// `pages > items / 2` compares in JavaScript.
 fn exceeds_half(pages: i64, items_to_display: i64) -> bool {
     let doubled = pages * 2;
     doubled > items_to_display
 }
 
-/// The pages around `current_page` when the total does not fit, one fewer
-/// on each side that shows an ellipsis.
 fn visible_range(
     current_page: i64,
     total_pages: i64,
@@ -59,10 +41,6 @@ fn visible_range(
     page_range(start, end)
 }
 
-/// The window of `items_to_display` pages around `current_page` among
-/// `total_pages`, with an ellipsis on each side that leaves pages out.
-/// When every page fits, all of them, with the ellipsis flags still
-/// computed as ndekoui computes them.
 pub fn page_window(current_page: i64, total_pages: i64, items_to_display: i64) -> PageWindow {
     let pages_before = current_page - 1;
     let pages_after = total_pages - current_page + 1;

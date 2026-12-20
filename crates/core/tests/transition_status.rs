@@ -1,34 +1,23 @@
-//! The transition status of an element a condition shows, as Base UI's
-//! `useTransitionStatus` and `useOpenChangeComplete` walk it: at rest when
-//! shown from the start, entering with its starting look for one frame,
-//! leaving with its ending look until its animations finish, with the idle
-//! step, the deferred ending look and the entry on creation that a part can
-//! ask for.
-
 use ndekoui_core::transition_status::{TransitionOptions, TransitionState, TransitionStatus};
 
-/// A part with Base UI's `enableIdleState`.
 const IDLE_STEP: TransitionOptions = TransitionOptions {
     enable_idle_state: true,
     defer_ending_state: false,
     animate_initial_open: false,
 };
 
-/// A part with Base UI's `deferEndingState`.
 const DEFERRED_ENDING: TransitionOptions = TransitionOptions {
     enable_idle_state: false,
     defer_ending_state: true,
     animate_initial_open: false,
 };
 
-/// A collapsible panel, which asks for both.
 const COLLAPSIBLE: TransitionOptions = TransitionOptions {
     enable_idle_state: true,
     defer_ending_state: true,
     animate_initial_open: false,
 };
 
-/// A part with Base UI's `animateInitialOpen`.
 const ENTRY_ON_CREATION: TransitionOptions = TransitionOptions {
     enable_idle_state: false,
     defer_ending_state: false,

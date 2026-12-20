@@ -1,60 +1,34 @@
-//! The slider of Base UI 1.9.0, without a DOM: the values a slider holds,
-//! how a key or a pointer moves a thumb, how the thumbs of a range meet, and
-//! the inline styles that place the indicator and the thumbs. Each flavour
-//! reads the page and applies the answers.
-
 use crate::js::{js_number, js_to_fixed};
 use crate::number_format::{NumberFormat, NumberFormatOptions, NumberLocale};
 
-/// The digits Base UI keeps once two thumbs have been pushed apart.
 const PUSHED_DIGITS: u8 = 12;
 
-/// How close a pointer must come to a neighbour for the thumbs to swap.
 const SWAP_EPSILON: f64 = 1e-7;
 
-/// How many pointer moves turn a press into a drag: Base UI's
-/// `INTENTIONAL_DRAG_COUNT_THRESHOLD`.
 pub const INTENTIONAL_DRAG_COUNT: u32 = 2;
 
-/// What happens when a dragged thumb reaches its neighbour, as Base UI's
-/// `thumbCollisionBehavior`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ThumbCollision {
-    /// The dragged thumb pushes its neighbours along.
     #[default]
     Push,
-    /// The thumbs trade places, and the drag carries on with the other one.
     Swap,
-    /// The dragged thumb stops at its neighbour.
     None,
 }
 
-/// Why a slider's values changed, as Base UI's
-/// `SliderRootChangeEventReason`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SliderChangeReason {
-    /// A thumb's input changed, as a screen reader moves it.
     InputChange,
-    /// A press on the control moved the closest thumb there.
     TrackPress,
-    /// A pointer dragged a thumb.
     Drag,
-    /// A key moved a thumb.
     Keyboard,
 }
 
-/// The bounds and the steps of a slider.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SliderRange {
-    /// The smallest value.
     pub min: f64,
-    /// The largest value.
     pub max: f64,
-    /// The step every value lands on.
     pub step: f64,
-    /// The step of Page Up, Page Down and the arrows with Shift.
     pub large_step: f64,
-    /// How many steps two thumbs of a range keep between them.
     pub min_steps_between_values: f64,
 }
 
@@ -71,20 +45,16 @@ impl Default for SliderRange {
 }
 
 impl SliderRange {
-    /// The distance two thumbs of a range keep between them.
     pub fn min_distance(&self) -> f64 {
         self.step * self.min_steps_between_values
     }
 }
 
-/// `value` held between `min` and `max`.
 pub fn clamp(value: f64, min: f64, max: f64) -> f64 {
     let floored = value.max(min);
     floored.min(max)
 }
 
-/// The values a slider shows: each held inside the range, a range's in
-/// ascending order, as Base UI's `SliderRoot` reads its value.
 pub fn shown_values(values: &[f64], range: &SliderRange) -> Vec<f64> {
     let mut shown: Vec<f64> = values
         .iter()
@@ -94,15 +64,12 @@ pub fn shown_values(values: &[f64], range: &SliderRange) -> Vec<f64> {
     shown
 }
 
-/// Base UI's `valueToPercent`: where `value` sits between `min` and `max`,
-/// from 0 to 100.
 pub fn value_to_percent(value: f64, min: f64, max: f64) -> f64 {
     let span = max - min;
     let travelled = (value - min) * 100.0;
     travelled / span
 }
 
-/// Base UI's `getDecimalPrecision`: how many decimals `number` writes.
 pub fn decimal_precision(number: f64) -> usize {
     if number == 0.0 {
         return 0;
@@ -119,8 +86,6 @@ pub fn decimal_precision(number: f64) -> usize {
     }
 }
 
-/// The decimals of a number between -1 and 1, read from its exponential
-/// form: `0.005` is `5e-3`, three decimals.
 fn small_decimal_precision(number: f64) -> usize {
     let exponential = format!("{:e}", number.abs());
     let Some((mantissa, exponent)) = exponential.split_once('e') else {
@@ -135,8 +100,6 @@ fn small_decimal_precision(number: f64) -> usize {
     mantissa_decimals + shift
 }
 
-/// Base UI's `roundValueToStep`: the step nearest `value`, counted from
-/// `min`, written with as many decimals as the step and `min` need.
 pub fn round_value_to_step(value: f64, step: f64, min: f64) -> f64 {
     let steps = ((value - min) / step).round();
     let nearest = steps * step + min;
@@ -146,7 +109,6 @@ pub fn round_value_to_step(value: f64, step: f64, min: f64) -> f64 {
     fixed(nearest, digits)
 }
 
-/// `value` rounded as JavaScript's `Number(value.toFixed(digits))` does.
 fn fixed(value: f64, digits: usize) -> f64 {
     let capped = digits.min(100);
     let digits_u8 = u8::try_from(capped).unwrap_or(100);
@@ -154,8 +116,6 @@ fn fixed(value: f64, digits: usize) -> f64 {
     written.parse().unwrap_or(value)
 }
 
-/// Base UI's `getSliderValue`: the values once the thumb at `index` takes
-/// `input`, kept between its neighbours.
 pub fn slider_value(input: f64, index: usize, values: &[f64], range: &SliderRange) -> Vec<f64> {
     let clamped = clamp(input, range.min, range.max);
     let is_range = values.len() > 1;
@@ -180,8 +140,6 @@ fn neighbour_after(values: &[f64], index: usize) -> Option<f64> {
     values.get(after).copied()
 }
 
-/// Base UI's `validateMinimumDistance`: whether the thumbs keep the
-/// distance the range asks between them.
 pub fn keeps_min_distance(values: &[f64], range: &SliderRange) -> bool {
     let min_distance = range.min_distance();
     values.windows(2).all(|pair| {
@@ -190,29 +148,19 @@ pub fn keeps_min_distance(values: &[f64], range: &SliderRange) -> bool {
     })
 }
 
-/// A key that moves a thumb.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SliderKey {
-    /// ArrowUp.
     ArrowUp,
-    /// ArrowDown.
     ArrowDown,
-    /// ArrowLeft.
     ArrowLeft,
-    /// ArrowRight.
     ArrowRight,
-    /// PageUp.
     PageUp,
-    /// PageDown.
     PageDown,
-    /// Home.
     Home,
-    /// End.
     End,
 }
 
 impl SliderKey {
-    /// The key of a `KeyboardEvent.key`, when it moves a thumb.
     pub fn from_key(key: &str) -> Option<Self> {
         let found = match key {
             "ArrowUp" => Self::ArrowUp,
@@ -228,8 +176,6 @@ impl SliderKey {
         Some(found)
     }
 
-    /// Whether the key belongs to Base UI's composite keys, whose events the
-    /// thumb keeps from its parents: every key but Page Up and Page Down.
     pub fn is_composite(self) -> bool {
         let is_page_up = self == Self::PageUp;
         let is_page_down = self == Self::PageDown;
@@ -238,20 +184,13 @@ impl SliderKey {
     }
 }
 
-/// What a thumb reads when a key is pressed on it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct KeyPress {
-    /// The key.
     pub key: SliderKey,
-    /// Whether Shift is held, which moves by the large step.
     pub shift: bool,
-    /// Whether the page reads right to left, which turns the horizontal
-    /// arrows around.
     pub rtl: bool,
 }
 
-/// The value a key press gives the thumb at `index`, as Base UI's
-/// `SliderThumb` reads its keys.
 pub fn key_value(press: KeyPress, index: usize, values: &[f64], range: &SliderRange) -> f64 {
     let thumb_value = values.get(index).copied().unwrap_or(range.min);
     let is_range = values.len() > 1;
@@ -275,7 +214,6 @@ pub fn key_value(press: KeyPress, index: usize, values: &[f64], range: &SliderRa
     }
 }
 
-/// The value an arrow or a page key gives a thumb at `thumb_value`.
 fn stepped_value(press: KeyPress, thumb_value: f64, range: &SliderRange) -> f64 {
     let direction = key_direction(press);
     let increment = key_increment(press, range);
@@ -316,35 +254,19 @@ fn key_increment(press: KeyPress, range: &SliderRange) -> f64 {
     range.step
 }
 
-/// The box of a slider's control, and where a pointer pressed it.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ControlGeometry {
-    /// The control's left edge, in viewport pixels.
     pub left: f64,
-    /// The control's right edge.
     pub right: f64,
-    /// The control's bottom edge.
     pub bottom: f64,
-    /// The control's width.
     pub width: f64,
-    /// The control's height.
     pub height: f64,
-    /// The border and padding at the start of the axis (inline start, or
-    /// top when vertical).
     pub offset_start: f64,
-    /// The border and padding at the end of the axis (inline end, or
-    /// bottom when vertical).
     pub offset_end: f64,
-    /// Whether the slider runs from bottom to top.
     pub vertical: bool,
-    /// Whether the page reads right to left.
     pub rtl: bool,
 }
 
-/// The value under a pointer at `x`, `y` on the control, as Base UI's
-/// `getFingerState` reads it: rounded to the step and held in the range.
-/// `thumb_offset` is how far from the pressed thumb's centre the pointer
-/// went down.
 pub fn pointer_value(
     geometry: &ControlGeometry,
     x: f64,
@@ -393,12 +315,6 @@ fn horizontal_distance(geometry: &ControlGeometry, finger_x: f64) -> f64 {
     finger_x - geometry.left
 }
 
-/// The thumb a press on the control moves, as Base UI's `startPressing`
-/// picks it. `pressed` is the thumb under the pointer, if any; a thumb at
-/// the maximum hands the press to the first thumb stacked on it. Off the
-/// thumbs, the closest enabled thumb wins, the last of equals.
-/// `distances` holds each thumb's distance to the pointer, `None` for a
-/// disabled thumb.
 pub fn pressed_thumb(
     pressed: Option<usize>,
     values: &[f64],
@@ -441,10 +357,6 @@ fn first_at_max(index: usize, values: &[f64], max: f64) -> usize {
     candidate
 }
 
-/// Base UI's `getPushedThumbValues`: the values once the thumb at `index`
-/// moves to `next_value`, pushing its neighbours along while they keep the
-/// range's distance, and letting them come back towards `initial` (the
-/// values when the drag started).
 pub fn pushed_values(
     values: &[f64],
     index: usize,
@@ -488,36 +400,22 @@ pub fn pushed_values(
         .collect()
 }
 
-/// Where a dragged thumb's move leads.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CollisionOutcome {
-    /// The values after the move.
     pub values: Vec<f64>,
-    /// The thumb the drag now moves.
     pub thumb_index: usize,
-    /// Whether the drag moved on to another thumb, which then takes the
-    /// focus.
     pub did_swap: bool,
 }
 
-/// What a dragged thumb meets.
 #[derive(Clone, Copy, Debug)]
 pub struct CollisionInput<'a> {
-    /// The values the slider shows.
     pub values: &'a [f64],
-    /// The values the last move of this drag gave, if any.
     pub current: Option<&'a [f64]>,
-    /// The values when the drag started, if any.
     pub initial: Option<&'a [f64]>,
-    /// The dragged thumb.
     pub pressed_index: usize,
-    /// The value under the pointer.
     pub next_value: f64,
 }
 
-/// Base UI's `resolveThumbCollision`: the values once the dragged thumb
-/// moves to the pointer's value, as `behavior` settles its meeting with a
-/// neighbour.
 pub fn resolve_thumb_collision(
     behavior: ThumbCollision,
     input: CollisionInput<'_>,
@@ -583,8 +481,6 @@ struct SwapInput<'a> {
     following: Option<f64>,
 }
 
-/// The swap branch of `resolveThumbCollision`, when the pointer passed a
-/// neighbour.
 fn swapped(input: SwapInput<'_>, range: &SliderRange) -> Option<CollisionOutcome> {
     let pressed_index = input.pressed_index;
     let start_value = input.active[pressed_index];
@@ -676,15 +572,10 @@ fn restored_neighbour(
     clamp(pressed_value, lower, upper)
 }
 
-/// The `aria-valuetext` Base UI gives a thumb by default: for a range of two
-/// thumbs, `8 start range` and `24 end range`; otherwise none.
 pub fn default_value_text(values: &[f64], index: usize) -> Option<String> {
     formatted_value_text(values, index, None)
 }
 
-/// The `aria-valuetext` Base UI gives a thumb of a slider with `format`:
-/// for a range of two thumbs, `8 GB start range` and `24 GB end range`;
-/// for one thumb, its value in `format`, and none without a format.
 pub fn formatted_value_text(
     values: &[f64],
     index: usize,
@@ -709,14 +600,10 @@ fn range_end_name(index: usize) -> &'static str {
     "end"
 }
 
-/// A value written as Base UI's `formatNumber` writes it without options:
-/// `Intl.NumberFormat` for the default locale.
 pub fn format_number(value: f64) -> String {
     formatted_number(value, None)
 }
 
-/// A value written as Base UI's `formatNumber` writes it with `format`, or
-/// without options when there is none.
 pub fn formatted_number(value: f64, format: Option<&NumberFormatOptions>) -> String {
     let options = format.copied().unwrap_or_default();
     let locale = NumberLocale::default();
@@ -727,8 +614,6 @@ pub fn formatted_number(value: f64, format: Option<&NumberFormatOptions>) -> Str
     }
 }
 
-/// Which thumb draws on top: the active thumb, then in a range the one
-/// used last, as Base UI's `SliderThumb` sets its `z-index`.
 pub fn thumb_z_index(
     is_range: bool,
     index: usize,
@@ -755,8 +640,6 @@ fn if_range(is_range: bool, in_range: u8, alone: u8) -> u8 {
     alone
 }
 
-/// The inline style of a thumb at `percent` along the track, as Base UI
-/// writes it with the thumb centred on its value.
 pub fn thumb_style(percent: f64, vertical: bool, rtl: bool, z_index: Option<u8>) -> String {
     let start_edge = start_edge_property(vertical);
     let cross_edge = cross_edge_property(vertical);
@@ -802,9 +685,6 @@ fn translate_across(vertical: bool) -> i8 {
     -50
 }
 
-/// The inline style of the indicator between `start` and `end` percent of
-/// the track, as Base UI's `getIndicatorStyles` writes it: a single thumb
-/// fills from the start, a range fills between its thumbs.
 pub fn indicator_style(start: f64, end: f64, is_range: bool, vertical: bool) -> String {
     let position = indicator_position(vertical);
     let cross_size = cross_size_property(vertical);

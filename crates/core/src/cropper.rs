@@ -1,21 +1,8 @@
-//! The image cropper of `@origin-space/image-cropper` 1.x, without a DOM:
-//! the crop area a cropper of some size draws, the size the image takes
-//! under it, how a drag, a wheel turn, a pinch or an arrow key moves and
-//! zooms the image, and the part of the image the crop area covers. Each
-//! flavour reads the page and applies the answers.
-//!
-//! Positions are in pixels from the cropper's centre. A drag reads only how
-//! far the pointer went, so any fixed origin does for it.
-
 use crate::js::{js_number, js_round};
 use crate::motion::{MeasuredSize, Point};
 
-/// How much zoom a pixel of wheel turn takes away: the cropper's
-/// `zoomSensitivity`.
 const ZOOM_SENSITIVITY: f64 = 0.005;
 
-/// How far an arrow key moves the image, in pixels: the cropper's
-/// `keyboardStep`.
 const KEYBOARD_STEP: f64 = 10.0;
 
 const NO_SIZE: MeasuredSize = MeasuredSize {
@@ -23,11 +10,8 @@ const NO_SIZE: MeasuredSize = MeasuredSize {
     height: 0.0,
 };
 
-/// Where the image sits before it is moved: centred under the crop area.
 pub const CENTRED: Point = Point { x: 0.0, y: 0.0 };
 
-/// The part of the image the crop area covers, in the image's own pixels,
-/// as the cropper's `Area`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CropArea {
     pub x: u32,
@@ -36,19 +20,13 @@ pub struct CropArea {
     pub height: u32,
 }
 
-/// What an event asks of the cropper.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum CropStep {
-    /// The image moves to this offset.
     Pan(Point),
-    /// The image takes this zoom and moves to this offset; the crop is
-    /// reported.
     Zoom { zoom: f64, offset: Point },
-    /// The gesture is over: the crop is reported.
     End,
 }
 
-/// `Math.min(Math.max(value, min), max)`, which never panics.
 fn clamp(value: f64, min: f64, max: f64) -> f64 {
     let raised = value.max(min);
     raised.min(max)
@@ -58,8 +36,6 @@ fn has_area(size: MeasuredSize) -> bool {
     size.width > 0.0 && size.height > 0.0
 }
 
-/// The crop area a cropper of `container`'s size draws: the largest box of
-/// `aspect_ratio` that leaves `padding` around it.
 fn crop_area_of(container: MeasuredSize, padding: f64, aspect_ratio: f64) -> MeasuredSize {
     if !has_area(container) {
         return NO_SIZE;
@@ -81,7 +57,6 @@ fn crop_area_of(container: MeasuredSize, padding: f64, aspect_ratio: f64) -> Mea
     }
 }
 
-/// The image at zoom 1: its own shape, just covering the crop area.
 fn wrapper_of(crop_area: MeasuredSize, image: Option<MeasuredSize>) -> MeasuredSize {
     let Some(image) = image else {
         return NO_SIZE;
@@ -105,8 +80,6 @@ fn wrapper_of(crop_area: MeasuredSize, image: Option<MeasuredSize>) -> MeasuredS
     }
 }
 
-/// The offset that keeps the point of the image under `anchor` there as the
-/// zoom goes from `zoom` to `next_zoom`.
 fn zoomed_about(anchor: Point, offset: Point, zoom: f64, next_zoom: f64) -> Point {
     let image_x = (anchor.x - offset.x) / zoom;
     let image_y = (anchor.y - offset.y) / zoom;
@@ -138,7 +111,6 @@ fn arrow_target_of(key: &str, offset: Point) -> Option<Point> {
     }
 }
 
-/// Whether `key` moves the image.
 pub fn is_arrow_key(key: &str) -> bool {
     let target = arrow_target_of(key, CENTRED);
     target.is_some()
@@ -158,23 +130,16 @@ fn middle_of(first: Point, second: Point) -> Point {
     }
 }
 
-/// What a cropper measures and is given: the image's own size, the crop
-/// area its size and padding draw, the image under it at zoom 1, and the
-/// bounds of the zoom.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CropperLayout {
     image: Option<MeasuredSize>,
-    /// The crop area, centred in the cropper.
     pub crop_area: MeasuredSize,
-    /// The image at zoom 1, centred under the crop area.
     pub wrapper: MeasuredSize,
     pub min_zoom: f64,
     pub max_zoom: f64,
 }
 
 impl CropperLayout {
-    /// The layout of a cropper of `container`'s size, once it is measured,
-    /// over an image of its own size `image`, once it has loaded.
     pub fn new(
         container: Option<MeasuredSize>,
         image: Option<MeasuredSize>,
@@ -195,22 +160,18 @@ impl CropperLayout {
         }
     }
 
-    /// Whether the crop area and the image under it are both measured.
     pub fn is_ready(&self) -> bool {
         has_area(self.wrapper)
     }
 
-    /// Whether the cropper draws its crop area.
     pub fn has_crop_area(&self) -> bool {
         has_area(self.crop_area)
     }
 
-    /// `zoom` within the cropper's bounds.
     pub fn clamp_zoom(&self, zoom: f64) -> f64 {
         clamp(zoom, self.min_zoom, self.max_zoom)
     }
 
-    /// `offset` kept where the image still covers the crop area at `zoom`.
     pub fn restrict(&self, offset: Point, zoom: f64) -> Point {
         if !self.is_ready() {
             return CENTRED;
@@ -225,8 +186,6 @@ impl CropperLayout {
         }
     }
 
-    /// The part of the image the crop area covers with the image at
-    /// `offset` and `zoom`, as the cropper's `calculateCropData`.
     pub fn crop_of(&self, offset: Point, zoom: f64) -> Option<CropArea> {
         let image = self.image?;
         if !self.is_ready() {
@@ -262,7 +221,6 @@ impl CropperLayout {
         Some(area)
     }
 
-    /// Where an arrow key moves the image, when it moves it.
     pub fn arrow_offset(&self, key: &str, offset: Point, zoom: f64) -> Option<Point> {
         let target = arrow_target_of(key, offset)?;
         let restricted = self.restrict(target, zoom);
@@ -272,8 +230,6 @@ impl CropperLayout {
         Some(restricted)
     }
 
-    /// How a wheel turn of `delta_y` at `anchor` zooms the image, when the
-    /// zoom changes.
     pub fn wheel(&self, anchor: Point, delta_y: f64, offset: Point, zoom: f64) -> Option<CropStep> {
         if !self.is_ready() {
             return None;
@@ -293,7 +249,6 @@ impl CropperLayout {
     }
 }
 
-/// A drag or a pinch under way, as the cropper keeps it between events.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CropGesture {
     is_dragging: bool,
@@ -305,7 +260,6 @@ pub struct CropGesture {
 }
 
 impl CropGesture {
-    /// No drag and no pinch.
     pub const IDLE: Self = Self {
         is_dragging: false,
         is_pinching: false,
@@ -315,7 +269,6 @@ impl CropGesture {
         pinch_zoom: 1.0,
     };
 
-    /// A press at `point` starts dragging the image from `offset`.
     pub fn press(&mut self, point: Point, offset: Point) {
         self.is_dragging = true;
         self.is_pinching = false;
@@ -323,7 +276,6 @@ impl CropGesture {
         self.start_offset = offset;
     }
 
-    /// Where the dragged image goes with the pointer at `point`.
     pub fn drag(&self, point: Point, zoom: f64, layout: &CropperLayout) -> Option<CropStep> {
         let is_free_drag = self.is_dragging && !self.is_pinching;
         if !is_free_drag {
@@ -337,13 +289,11 @@ impl CropGesture {
         Some(CropStep::Pan(restricted))
     }
 
-    /// The mouse button goes up: the drag ends and the crop is reported.
     pub fn release(&mut self) -> CropStep {
         self.is_dragging = false;
         CropStep::End
     }
 
-    /// Fingers touch the cropper: one starts a drag, two a pinch.
     pub fn touch_start(&mut self, points: &[Point], offset: Point, zoom: f64) {
         match points {
             [point] => self.press(*point, offset),
@@ -360,8 +310,6 @@ impl CropGesture {
         self.start_offset = offset;
     }
 
-    /// The fingers move: one drags the image, two zoom it about their
-    /// middle.
     pub fn touch_move(
         &self,
         points: &[Point],
@@ -401,9 +349,6 @@ impl CropGesture {
         Some(step)
     }
 
-    /// Fingers leave the cropper, `points` still on it: a pinch left with
-    /// one finger drags on from there, and the last finger up ends the
-    /// gesture, which reports the crop.
     pub fn touch_end(&mut self, points: &[Point], offset: Point) -> Option<CropStep> {
         let ends_pinch = self.is_pinching && points.len() < 2;
         if ends_pinch {
@@ -424,9 +369,6 @@ impl CropGesture {
     }
 }
 
-/// The inline style of the box that holds the image: its size at zoom 1,
-/// centred, moved by `offset` and scaled by `zoom`, as the cropper writes
-/// it.
 pub fn wrapper_style_of(wrapper: MeasuredSize, offset: Point, zoom: f64) -> String {
     let width = js_number(wrapper.width);
     let height = js_number(wrapper.height);
@@ -440,14 +382,12 @@ pub fn wrapper_style_of(wrapper: MeasuredSize, offset: Point, zoom: f64) -> Stri
     )
 }
 
-/// The inline style of the crop area: its size.
 pub fn crop_area_style_of(crop_area: MeasuredSize) -> String {
     let width = js_number(crop_area.width);
     let height = js_number(crop_area.height);
     format!("width:{width}px;height:{height}px")
 }
 
-/// What the cropper announces of its zoom, as `Zoom: 150%`.
 pub fn zoom_text_of(zoom: f64) -> String {
     let percent = js_round(zoom * 100.0);
     let shown = js_number(percent);

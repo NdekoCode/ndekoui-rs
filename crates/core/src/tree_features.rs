@@ -1,17 +1,9 @@
-//! The features of headless-tree 1.8.0 that ndekoui's trees turn on beside
-//! the tree itself: selection, expand all, checkboxes, search, renaming,
-//! and drag and drop with the pointer or the keyboard, and the hotkeys of
-//! every feature, which may take several keys at once. Pure rules: the
-//! `tree` part of each flavour applies them to its state and elements, and
-//! hands them the boxes of its rows.
-
 use crate::composite::Modifiers;
 use crate::motion::PageBox;
 use crate::tree::{
     ItemMeta, KeyPress, TreeHotkey, TreeOutcome, TreeRows, TreeSource, TreeState, is_folder,
 };
 
-/// The tree's own hotkeys, in the order headless-tree lists them.
 const TREE_HOTKEYS: [TreeHotkey; 6] = [
     TreeHotkey::FocusNextItem,
     TreeHotkey::FocusPreviousItem,
@@ -21,7 +13,6 @@ const TREE_HOTKEYS: [TreeHotkey; 6] = [
     TreeHotkey::FocusLastItem,
 ];
 
-/// The hotkeys of the selection feature.
 const SELECTION_HOTKEYS: [HotkeySpec; 4] = [
     HotkeySpec::new(FeatureHotkey::ToggleSelectedItem, "Control+Space").preventing_default(),
     HotkeySpec::new(FeatureHotkey::SelectUpwards, "Shift+ArrowUp"),
@@ -29,13 +20,11 @@ const SELECTION_HOTKEYS: [HotkeySpec; 4] = [
     HotkeySpec::new(FeatureHotkey::SelectAll, "Control+KeyA").preventing_default(),
 ];
 
-/// The hotkeys of the expand all feature.
 const EXPAND_ALL_HOTKEYS: [HotkeySpec; 2] = [
     HotkeySpec::new(FeatureHotkey::ExpandSelected, "Control+Shift+Plus"),
     HotkeySpec::new(FeatureHotkey::CollapseSelected, "Control+Shift+Minus"),
 ];
 
-/// The hotkeys of the search feature.
 const SEARCH_HOTKEYS: [HotkeySpec; 5] = [
     HotkeySpec::new(FeatureHotkey::OpenSearch, "LetterOrNumber").preventing_default(),
     HotkeySpec::new(FeatureHotkey::CloseSearch, "Escape").allowing_input(),
@@ -48,14 +37,12 @@ const SEARCH_HOTKEYS: [HotkeySpec; 5] = [
         .repeating(),
 ];
 
-/// The hotkeys of the renaming feature.
 const RENAMING_HOTKEYS: [HotkeySpec; 3] = [
     HotkeySpec::new(FeatureHotkey::RenameItem, "F2"),
     HotkeySpec::new(FeatureHotkey::AbortRenaming, "Escape").allowing_input(),
     HotkeySpec::new(FeatureHotkey::CompleteRenaming, "Enter").allowing_input(),
 ];
 
-/// The hotkeys of the keyboard drag and drop feature.
 const DRAG_HOTKEYS: [HotkeySpec; 5] = [
     HotkeySpec::new(FeatureHotkey::StartDrag, "Control+Shift+KeyD").preventing_default(),
     HotkeySpec::new(FeatureHotkey::DragUp, "ArrowUp").preventing_default(),
@@ -64,123 +51,70 @@ const DRAG_HOTKEYS: [HotkeySpec; 5] = [
     HotkeySpec::new(FeatureHotkey::CompleteDrag, "Enter").preventing_default(),
 ];
 
-/// `reorderAreaPercentage`: the share of a row's height, at its top and at
-/// its bottom, where rows land beside it rather than inside it.
 const REORDER_AREA: f64 = 0.3;
 
-/// The share for a row that takes no rows inside it: half above, half
-/// below.
 const HALF: f64 = 0.5;
 
-/// `openOnDropDelay`: how long the pointer stays on the middle of a closed
-/// folder before it opens, in milliseconds.
 pub const OPEN_ON_DROP_DELAY_MS: u64 = 800;
 
-/// How long a `dragleave` waits before the target goes, in milliseconds:
-/// the pointer reaching a new place meanwhile keeps it.
 pub const DRAG_LEAVE_DELAY_MS: u64 = 100;
 
-/// `getDragLineStyle`'s default `topOffset`, in pixels.
 const DRAG_LINE_TOP_OFFSET: f64 = -1.0;
 
-/// `getDragLineStyle`'s default `leftOffset`, in pixels.
 const DRAG_LINE_LEFT_OFFSET: f64 = -8.0;
 
-/// The drag line's style while rows would not land between two rows.
 const DRAG_LINE_HIDDEN: &str = "display:none";
 
-/// The prefix headless-tree also accepts before a letter in a hotkey.
 const KEY_PREFIX: &str = "key";
 
-/// The prefix of the `code` of a letter key.
 const LETTER_PREFIX: &str = "Key";
 
-/// The prefix of the `code` of a digit key.
 const DIGIT_PREFIX: &str = "Digit";
 
-/// The features a tree turns on that bring hotkeys of their own.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FeatureSet {
-    /// headless-tree's `selectionFeature`.
     pub selection: bool,
-    /// headless-tree's `expandAllFeature`.
     pub expand_all: bool,
-    /// headless-tree's `searchFeature`.
     pub search: bool,
-    /// headless-tree's `renamingFeature`.
     pub renaming: bool,
-    /// headless-tree's `keyboardDragAndDropFeature`.
     pub drag_and_drop: bool,
 }
 
-/// A hotkey of the tree or of one of its features, by its name in
-/// headless-tree.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FeatureHotkey {
-    /// One of the tree's own hotkeys.
     Tree(TreeHotkey),
-    /// Control+Space: the focused row is selected, or no longer is.
     ToggleSelectedItem,
-    /// Shift+ArrowUp: the selection grows to the row above, or shrinks.
     SelectUpwards,
-    /// Shift+ArrowDown: the selection grows to the row below, or shrinks.
     SelectDownwards,
-    /// Control+KeyA: every row is selected.
     SelectAll,
-    /// Control+Shift+Plus: every selected folder opens, with its folders.
     ExpandSelected,
-    /// Control+Shift+Minus: every selected folder closes, with its folders.
     CollapseSelected,
-    /// A letter or a digit: the search opens with it, while it is closed.
     OpenSearch,
-    /// Escape: the search closes.
     CloseSearch,
-    /// Enter: the search closes and the focused row is selected alone.
     SubmitSearch,
-    /// ArrowDown, while searching: the focus moves to the next match.
     NextSearchItem,
-    /// ArrowUp, while searching: the focus moves to the match before.
     PreviousSearchItem,
-    /// F2: the focused row is renamed.
     RenameItem,
-    /// Escape, while renaming: the renaming stops, the name unchanged.
     AbortRenaming,
-    /// Enter, while renaming: the name typed is handed to `onRename`.
     CompleteRenaming,
-    /// Control+Shift+KeyD: the selected rows and the focused one start a
-    /// drag from the keyboard.
     StartDrag,
-    /// ArrowUp, while dragging: the target moves to the place above.
     DragUp,
-    /// ArrowDown, while dragging: the target moves to the place below.
     DragDown,
-    /// Escape, while dragging: the drag ends, nothing moved.
     CancelDrag,
-    /// Enter, while dragging: the rows land on the target, handed to
-    /// `onDrop`.
     CompleteDrag,
-    /// A hotkey of the tree's config, by its place in the config's list.
     Custom(usize),
 }
 
-/// A hotkey, the keys it answers and how it runs: headless-tree's
-/// `HotkeyConfig`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HotkeySpec {
-    /// What it runs.
     pub name: FeatureHotkey,
-    /// The keys, joined by `+`, as headless-tree writes them.
     pub hotkey: &'static str,
-    /// Whether it runs again while its keys are held.
     pub can_repeat: bool,
-    /// Whether it stops the key's default action.
     pub prevents_default: bool,
-    /// Whether it runs from an `<input>`: `allowWhenInputFocused`.
     pub allows_input: bool,
 }
 
 impl HotkeySpec {
-    /// A hotkey that runs once per press and keeps the key's default.
     pub const fn new(name: FeatureHotkey, hotkey: &'static str) -> Self {
         Self {
             name,
@@ -223,9 +157,6 @@ impl HotkeySpec {
     }
 }
 
-/// The hotkeys of a tree with `features` and the config hotkeys `custom`,
-/// in the order headless-tree tries them: the tree's own, each feature's,
-/// then the config's.
 pub fn hotkeys_of(features: FeatureSet, custom: &[&'static str]) -> Vec<HotkeySpec> {
     let mut hotkeys: Vec<HotkeySpec> = TREE_HOTKEYS.into_iter().map(HotkeySpec::of_tree).collect();
     if features.selection {
@@ -251,10 +182,6 @@ pub fn hotkeys_of(features: FeatureSet, custom: &[&'static str]) -> Vec<HotkeySp
     hotkeys
 }
 
-/// The hotkey a `keydown` runs, as headless-tree's `dispatchKeyDown` finds
-/// it: the first of `hotkeys` turned on in `state` whose keys are exactly
-/// the keys held. Only a hotkey that allows it runs from an `<input>`, and
-/// a hotkey that cannot repeat does not run again while its key is held.
 pub fn find_hotkey(
     press: &KeyPress,
     hotkeys: &[HotkeySpec],
@@ -278,10 +205,6 @@ pub fn find_hotkey(
 }
 
 impl FeatureHotkey {
-    /// Whether it may run in `state`: headless-tree's `isEnabled`. The
-    /// arrows move the focus only while no search is open and no drag runs,
-    /// and the search's, the renaming's and the drag's own keys work only
-    /// while they run.
     fn is_enabled(self, state: &TreeState) -> bool {
         let is_search_open = state.is_search_open();
         let is_renaming = state.renaming_item.is_some();
@@ -307,9 +230,6 @@ impl FeatureHotkey {
     }
 }
 
-/// Whether `held`, the keys held now, are the keys of `hotkey`: as many
-/// keys, each one a key of the hotkey, as headless-tree's
-/// `testHotkeyMatch` reads them.
 fn matches_keys(held: &[String], hotkey: &str) -> bool {
     let lowered = hotkey.to_lowercase();
     let supposed: Vec<&str> = lowered.split('+').collect();
@@ -320,8 +240,6 @@ fn matches_keys(held: &[String], hotkey: &str) -> bool {
     supposed.iter().all(|key| is_key_held(held, key))
 }
 
-/// Whether `key`, a lowercased part of a hotkey, is held: a key of its
-/// class for a special key, else the key itself or its letter code.
 fn is_key_held(held: &[String], key: &str) -> bool {
     if let Some(class) = KeyClass::of_name(key) {
         return held.iter().any(|pressed| class.contains(pressed));
@@ -335,7 +253,6 @@ fn is_key_held(held: &[String], key: &str) -> bool {
     })
 }
 
-/// The special keys of a hotkey, each standing for several `code`s.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum KeyClass {
     Letter,
@@ -382,7 +299,6 @@ impl KeyClass {
     }
 }
 
-/// Whether `code` is `Key` and one capital letter.
 fn is_letter_code(code: &str) -> bool {
     let Some(rest) = code.strip_prefix(LETTER_PREFIX) else {
         return false;
@@ -394,7 +310,6 @@ fn is_letter_code(code: &str) -> bool {
     is_capital && is_single
 }
 
-/// Whether `code` is `Digit` and one digit.
 fn is_digit_code(code: &str) -> bool {
     let Some(rest) = code.strip_prefix(DIGIT_PREFIX) else {
         return false;
@@ -411,20 +326,13 @@ fn is_letter_or_number_code(code: &str) -> bool {
     is_letter || is_digit_code(code)
 }
 
-/// The checkbox of a row, as headless-tree's `CheckedState`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CheckedState {
-    /// The row is checked, or every leaf below the folder is.
     Checked,
-    /// Neither the row nor any leaf below it is checked.
     Unchecked,
-    /// Some leaves below the folder are checked, not all.
     Indeterminate,
 }
 
-/// The items below `item_id`, as headless-tree's `getAllLoadedDescendants`
-/// lists them: `item_id` itself when it is a leaf, else the leaves below
-/// it, with each folder before its own when `includes_folders`.
 pub fn loaded_descendants(
     source: &dyn TreeSource,
     item_id: &str,
@@ -445,8 +353,6 @@ pub fn loaded_descendants(
     descendants
 }
 
-/// Whether `name` holds `search`, case aside: the search feature's
-/// `isSearchMatchingItem`. An empty search matches nothing.
 fn is_search_match(search: &str, name: &str) -> bool {
     if search.is_empty() {
         return false;
@@ -456,16 +362,12 @@ fn is_search_match(search: &str, name: &str) -> bool {
     lowered_name.contains(&lowered_search)
 }
 
-/// The row above or below the focused one, as `getItemAbove` and
-/// `getItemBelow` find it.
 #[derive(Clone, Copy)]
 enum Step {
     Above,
     Below,
 }
 
-/// The id of the item that holds the focus: the focused item, drawn or
-/// not, else the first row.
 fn focused_id_of(state: &TreeState, rows: &TreeRows) -> Option<String> {
     if let Some(focused) = &state.focused_item {
         return Some(focused.clone());
@@ -474,9 +376,6 @@ fn focused_id_of(state: &TreeState, rows: &TreeRows) -> Option<String> {
     Some(first.item_id.clone())
 }
 
-/// The place of the row next to the row at `index` in the direction
-/// `step`. An item the tree does not draw sits at -1, as headless-tree
-/// places it: nothing is above it, the first row is below it.
 fn stepped_index_of(index: Option<usize>, step: Step) -> Option<usize> {
     match (step, index) {
         (Step::Above, Some(index)) => index.checked_sub(1),
@@ -486,8 +385,6 @@ fn stepped_index_of(index: Option<usize>, step: Step) -> Option<usize> {
     }
 }
 
-/// The rows between `start` and `end` as JavaScript's `slice` takes them,
-/// where -1 counts from the end.
 fn sliced_ids(rows: &TreeRows, start: i64, end: i64) -> Vec<String> {
     let count = rows.len() as i64;
     let first = start_of_slice(start, count);
@@ -511,7 +408,6 @@ fn start_of_slice(start: i64, count: i64) -> i64 {
     start
 }
 
-/// The first of `matches` below the row at `from`, or the last above it.
 fn next_match_of(matches: &[String], rows: &TreeRows, from: i64, step: Step) -> Option<String> {
     if let Step::Below = step {
         let below = matches
@@ -524,14 +420,11 @@ fn next_match_of(matches: &[String], rows: &TreeRows, from: i64, step: Step) -> 
     above.cloned()
 }
 
-/// The ids of every row, in order.
 fn row_ids_of(rows: &TreeRows) -> Vec<String> {
     let metas = rows.rows();
     metas.iter().map(|meta| meta.item_id.clone()).collect()
 }
 
-/// The place of `item_id` among the rows, -1 when the tree does not draw
-/// it, as `getItemMeta().index` gives it.
 fn row_index_of(rows: &TreeRows, item_id: &str) -> i64 {
     let Some(meta) = rows.meta_of(item_id) else {
         return -1;
@@ -540,12 +433,10 @@ fn row_index_of(rows: &TreeRows, item_id: &str) -> i64 {
 }
 
 impl TreeState {
-    /// Whether `item_id` is selected: `isSelected`.
     pub fn is_selected(&self, item_id: &str) -> bool {
         self.selected_items.iter().any(|id| id == item_id)
     }
 
-    /// Selects `item_id`, kept once: `select`.
     pub fn select(&mut self, item_id: &str) {
         let is_selected = self.is_selected(item_id);
         if is_selected {
@@ -554,12 +445,10 @@ impl TreeState {
         self.selected_items.push(item_id.to_string());
     }
 
-    /// Takes `item_id` out of the selection: `deselect`.
     pub fn deselect(&mut self, item_id: &str) {
         self.selected_items.retain(|id| id != item_id);
     }
 
-    /// Selects `item_id`, or takes it out of the selection: `toggleSelect`.
     pub fn toggle_select(&mut self, item_id: &str) {
         let is_selected = self.is_selected(item_id);
         if is_selected {
@@ -569,9 +458,6 @@ impl TreeState {
         self.select(item_id);
     }
 
-    /// Selects the rows from `anchor` to `item_id`: `selectUpTo`. With no
-    /// anchor yet, `item_id` becomes the anchor and the only row selected.
-    /// With `keeps_others`, the rows already selected stay selected.
     pub fn select_up_to(
         &mut self,
         anchor: &mut Option<String>,
@@ -598,10 +484,6 @@ impl TreeState {
         }
     }
 
-    /// What a click on `item_id` does to the selection, as the selection
-    /// feature's `onClick`: Shift selects up to the anchor, Control or
-    /// Meta toggles the row, a plain click selects it alone. A click
-    /// without Shift makes the row the anchor.
     pub fn click_selection(
         &mut self,
         anchor: &mut Option<String>,
@@ -634,10 +516,6 @@ impl TreeState {
         self.selected_items = vec![item_id.to_string()];
     }
 
-    /// Runs `hotkey`, of the tree or of a feature, on the tree whose rows
-    /// are `rows`. A config hotkey, the search's opening, the renaming's
-    /// end and the drag's moves call the page back or read its drag config,
-    /// so the page runs them: they do nothing here.
     pub fn run_feature_hotkey(
         &mut self,
         hotkey: FeatureHotkey,
@@ -671,19 +549,14 @@ impl TreeState {
         }
     }
 
-    /// Whether the search is open: `isSearchOpen`.
     pub fn is_search_open(&self) -> bool {
         self.search.is_some()
     }
 
-    /// The text searched, empty while the search is closed:
-    /// `getSearchValue`.
     pub fn search_value(&self) -> &str {
         self.search.as_deref().unwrap_or_default()
     }
 
-    /// The rows whose name holds the text searched, in order:
-    /// `getSearchMatchingItems`.
     pub fn search_matches(&self, rows: &TreeRows, source: &dyn TreeSource) -> Vec<String> {
         let search = self.search_value();
         let metas = rows.rows();
@@ -694,8 +567,6 @@ impl TreeState {
         matching.map(|meta| meta.item_id.clone()).collect()
     }
 
-    /// Whether the row of `item_id` holds the text searched:
-    /// `isMatchingSearch`.
     pub fn is_matching_search(
         &self,
         item_id: &str,
@@ -710,8 +581,6 @@ impl TreeState {
         is_search_match(self.search_value(), &name)
     }
 
-    /// `setSearch`: the text searched becomes `search`, `None` closing the
-    /// search, and the first row that holds it takes the focus.
     pub fn set_search(&mut self, search: Option<String>, rows: &TreeRows, source: &dyn TreeSource) {
         self.search = search;
         let matches = self.search_matches(rows, source);
@@ -720,8 +589,6 @@ impl TreeState {
         }
     }
 
-    /// `closeSearch`: the search closes, and the page's focus goes back to
-    /// the focused row.
     pub fn close_search(&mut self) -> TreeOutcome {
         self.search = None;
         TreeOutcome { moves_focus: true }
@@ -735,8 +602,6 @@ impl TreeState {
         outcome
     }
 
-    /// `nextSearchItem` and `previousSearchItem`: the next match below or
-    /// above the focused row takes the focus, which stays in the field.
     fn step_search(&mut self, rows: &TreeRows, source: &dyn TreeSource, step: Step) -> TreeOutcome {
         let matches = self.search_matches(rows, source);
         let focused = focused_id_of(self, rows);
@@ -749,28 +614,20 @@ impl TreeState {
         TreeOutcome::default()
     }
 
-    /// Whether `item_id` is being renamed: `isRenaming`.
     pub fn is_renaming(&self, item_id: &str) -> bool {
         self.renaming_item.as_deref() == Some(item_id)
     }
 
-    /// `startRenaming`: `item_id` is renamed, the field starting with
-    /// `name`.
     pub fn start_renaming(&mut self, item_id: &str, name: String) {
         self.renaming_item = Some(item_id.to_string());
         self.renaming_value = name;
     }
 
-    /// `abortRenaming`: the renaming stops, and the page's focus goes back
-    /// to the focused row.
     pub fn abort_renaming(&mut self) -> TreeOutcome {
         self.renaming_item = None;
         TreeOutcome { moves_focus: true }
     }
 
-    /// `completeRenaming`: the renaming stops. Gives the item renamed and
-    /// the name typed, for `onRename`; the page's focus then goes back to
-    /// the focused row.
     pub fn complete_renaming(&mut self) -> Option<(String, String)> {
         let item_id = self.renaming_item.take()?;
         let value = self.renaming_value.clone();
@@ -792,9 +649,6 @@ impl TreeState {
         TreeOutcome::default()
     }
 
-    /// `selectUpwards` and `selectDownwards`: the next row joins the
-    /// selection, or the focused row leaves it when both are selected,
-    /// and the focus moves on.
     fn select_step(&mut self, rows: &TreeRows, step: Step) -> TreeOutcome {
         let Some(focused) = focused_id_of(self, rows) else {
             return TreeOutcome::default();
@@ -839,8 +693,6 @@ impl TreeState {
         TreeOutcome::default()
     }
 
-    /// Opens every folder the tree draws, and every folder below them:
-    /// the tree's `expandAll`.
     pub fn expand_all(&mut self, rows: &TreeRows, source: &dyn TreeSource, root_item_id: &str) {
         let ids = row_ids_of(rows);
         for item_id in ids {
@@ -848,13 +700,10 @@ impl TreeState {
         }
     }
 
-    /// Closes every folder: the tree's `collapseAll`.
     pub fn collapse_all(&mut self) {
         self.expanded_items.clear();
     }
 
-    /// Opens `item_id` and every folder below it: the item's `expandAll`.
-    /// A folder already open is listed again, as `expand` lists it.
     fn expand_all_from(&mut self, source: &dyn TreeSource, root_item_id: &str, item_id: &str) {
         let is_item_folder = is_folder(source, root_item_id, item_id);
         if !is_item_folder {
@@ -866,8 +715,6 @@ impl TreeState {
         }
     }
 
-    /// Closes `item_id` and every open folder below it: the item's
-    /// `collapseAll`.
     fn collapse_all_from(&mut self, source: &dyn TreeSource, root_item_id: &str, item_id: &str) {
         let is_open = self.is_expanded(item_id);
         if !is_open {
@@ -880,8 +727,6 @@ impl TreeState {
         self.collapse(item_id, is_item_folder);
     }
 
-    /// The checkbox of `item_id`: `getCheckedState`. A folder that is not
-    /// checked itself reads the leaves below it.
     pub fn checked_state(
         &self,
         source: &dyn TreeSource,
@@ -916,9 +761,6 @@ impl TreeState {
         self.checked_items.iter().any(|id| id == item_id)
     }
 
-    /// Checks `item_id`, or unchecks it when it is checked:
-    /// `toggleCheckedState`. A folder passes its change on to the items
-    /// below it, folders included when `can_check_folders`.
     pub fn toggle_checked(
         &mut self,
         source: &dyn TreeSource,
@@ -936,8 +778,6 @@ impl TreeState {
         self.set_checked(source, item_id, is_item_folder, can_check_folders);
     }
 
-    /// `setChecked`: a folder adds the items below it, which may then be
-    /// listed twice; a leaf adds itself.
     fn set_checked(
         &mut self,
         source: &dyn TreeSource,
@@ -953,7 +793,6 @@ impl TreeState {
         self.checked_items.push(item_id.to_string());
     }
 
-    /// `setUnchecked`: a folder removes itself and the items below it.
     fn set_unchecked(
         &mut self,
         source: &dyn TreeSource,
@@ -974,13 +813,9 @@ impl TreeState {
     }
 }
 
-/// Where rows dragged land, as headless-tree's `DragTarget`: inside
-/// `item_id`, at `place` among its children, or at their end without one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DragTarget {
-    /// The folder, or the root, the rows land in: `item`.
     pub item_id: String,
-    /// Where among its children, for a drop between two rows.
     pub place: Option<DragPlace>,
 }
 
@@ -993,75 +828,48 @@ impl DragTarget {
     }
 }
 
-/// A drop between two rows: the ordered fields of headless-tree's
-/// `DragTarget`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DragPlace {
-    /// `childIndex`: the place among the children, the rows dragged
-    /// counted.
     pub child_index: usize,
-    /// `insertionIndex`: the place once the rows dragged have left.
     pub insertion_index: usize,
-    /// `dragLineIndex`: the row the line is drawn above.
     pub drag_line_index: usize,
-    /// `dragLineLevel`: how deep the line is drawn.
     pub drag_line_level: usize,
 }
 
-/// A drag in progress: headless-tree's `DndState`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DndState {
-    /// `draggedItems`, in order.
     pub dragged_items: Vec<String>,
-    /// `draggingOverItem`.
     pub dragging_over_item: Option<String>,
-    /// `dragTarget`.
     pub drag_target: Option<DragTarget>,
 }
 
-/// What a drag from the keyboard has done so far: headless-tree's
-/// `AssistiveDndState`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AssistiveDndState {
-    /// No drag from the keyboard.
     #[default]
     None,
-    /// The rows were picked up.
     Started,
-    /// The target moved.
     Dragging,
-    /// The rows landed.
     Completed,
 }
 
-/// Rows dropped, for the config's `onDrop`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DroppedRows {
-    /// The rows dragged, in order.
     pub item_ids: Vec<String>,
-    /// Where they land.
     pub target: DragTarget,
 }
 
-/// Where the pointer is over a row, as headless-tree's
-/// `getTargetPlacement` reads it from the row's box.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DragPointer {
-    /// From 0 at the row's top to 1 at its bottom: `topPercent`.
     pub top_share: f64,
-    /// Pixels from the row's left edge: `leftPixels`.
     pub left: f64,
 }
 
 impl DragPointer {
-    /// Over an item without an element, such as the root.
     pub const AWAY: Self = Self {
         top_share: HALF,
         left: 0.0,
     };
 
-    /// The pointer at `x`, `y` over `row_box`, both read from the same
-    /// corner of the page.
     pub fn over(row_box: PageBox, x: f64, y: f64) -> Self {
         let from_top = y - row_box.top;
         let top_share = from_top / row_box.height;
@@ -1070,21 +878,14 @@ impl DragPointer {
     }
 }
 
-/// How rows land on the row under the pointer: headless-tree's
-/// `PlacementType`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Placement {
-    /// Above the row, beside it.
     ReorderAbove,
-    /// Below the row, beside it.
     ReorderBelow,
-    /// Inside the row.
     MakeChild,
-    /// Below the group the row ends, at this level.
     Reparent(usize),
 }
 
-/// What a row is to a drop: headless-tree's `ItemDropCategory`.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum DropCategory {
     Item,
@@ -1092,48 +893,28 @@ enum DropCategory {
     LastInGroup,
 }
 
-/// What a tree remembers between two `dragover` events: headless-tree's
-/// `DndDataRef`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DragMemo {
-    /// `lastDragCode`: the row and the placement the pointer was last
-    /// over.
     pub last_over: Option<(String, Placement)>,
-    /// `lastAllowDrop`: whether the rows could land there.
     pub allows_drop: bool,
-    /// `lastDragEnter`: when the pointer reached that place, in
-    /// milliseconds.
     pub entered_at: f64,
 }
 
-/// What the page does after a `dragover` on a row.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct DragOver {
-    /// Stops the event's default, which lets the rows drop there.
     pub prevents_default: bool,
-    /// Opens the folder under the pointer after `OPEN_ON_DROP_DELAY_MS`
-    /// if the pointer stays: `handleAutoOpenFolder`.
     pub opens_folder: bool,
 }
 
-/// What the drag rules read of a tree.
 #[derive(Clone, Copy)]
 pub struct DragScene<'a> {
-    /// The rows the tree draws.
     pub rows: &'a TreeRows,
-    /// The tree's data.
     pub source: &'a dyn TreeSource,
-    /// The root's id.
     pub root_item_id: &'a str,
-    /// `canReorder`: rows land between other rows, not only inside
-    /// folders.
     pub can_reorder: bool,
-    /// `indent`: how far right a level moves a row, in pixels.
     pub indent: f64,
 }
 
-/// A line between rows, in pixels inside the tree: headless-tree's
-/// `DragLineData`.
 struct DragLine {
     top: f64,
     left: f64,
@@ -1146,8 +927,6 @@ impl DragScene<'_> {
         Some(meta.parent_id.clone())
     }
 
-    /// Whether `item_id` sits somewhere inside `ancestor_id`:
-    /// `isDescendentOf`.
     fn is_inside(&self, item_id: &str, ancestor_id: &str) -> bool {
         let mut parent = self.parent_id_of(item_id);
         while let Some(parent_id) = parent {
@@ -1159,9 +938,6 @@ impl DragScene<'_> {
         false
     }
 
-    /// `canDrop`, with the config's default `canDrop`: rows land in a
-    /// folder or the root, never in one of the rows dragged or inside one
-    /// of them.
     pub fn can_drop(&self, target: &DragTarget, dragged: &[String]) -> bool {
         let takes_rows = is_folder(self.source, self.root_item_id, &target.item_id);
         if !takes_rows {
@@ -1174,8 +950,6 @@ impl DragScene<'_> {
         !lands_in_dragged
     }
 
-    /// `getItemDropCategory`: an open folder, the last row of its group,
-    /// or any other row. The root, which has no row, is any other row.
     fn drop_category(&self, item_id: &str, state: &TreeState) -> DropCategory {
         let Some(meta) = self.rows.meta_of(item_id) else {
             return DropCategory::Item;
@@ -1190,7 +964,6 @@ impl DragScene<'_> {
         DropCategory::Item
     }
 
-    /// `getTargetPlacement`: how rows land with `pointer` over `item_id`.
     pub fn placement(
         &self,
         pointer: DragPointer,
@@ -1227,8 +1000,6 @@ impl DragScene<'_> {
         inside
     }
 
-    /// Left of the column of the last row of a group, the pointer drops
-    /// above that row, or below the group at the level it points to.
     fn placement_left_of_last(&self, pointer: DragPointer, item_id: &str) -> Option<Placement> {
         let meta = self.rows.meta_of(item_id)?;
         let level = meta.level as f64;
@@ -1250,8 +1021,6 @@ impl DragScene<'_> {
         Some(Placement::Reparent(reparent_level))
     }
 
-    /// `getInsertionIndex`: `child_index` once the rows dragged before it
-    /// have left.
     fn insertion_index(&self, parent_id: &str, child_index: usize, dragged: &[String]) -> usize {
         let children = self.source.children_of(parent_id);
         let before = children.iter().take(child_index);
@@ -1261,8 +1030,6 @@ impl DragScene<'_> {
         child_index - dragged_before
     }
 
-    /// A drop at `child_index` among the children of `parent_id`, the line
-    /// drawn above the row at `line_index`, `line_level` deep.
     fn ordered_target(
         &self,
         parent_id: &str,
@@ -1284,9 +1051,6 @@ impl DragScene<'_> {
         }
     }
 
-    /// `getDragTarget`: where the rows dragged land with the pointer over
-    /// `item_id`. `pointer_of` places the pointer over any row, as a drop
-    /// that cannot land beside a row tries its parent.
     pub fn drag_target(
         &self,
         pointer_of: &dyn Fn(&str) -> DragPointer,
@@ -1340,9 +1104,6 @@ impl DragScene<'_> {
         )
     }
 
-    /// Without reordering, rows dropped beside a row land in its parent,
-    /// unless one of them already sits inside it: they then aim at the row
-    /// itself, where `canDrop` refuses them.
     fn parent_target_of(
         &self,
         item_target: DragTarget,
@@ -1358,8 +1119,6 @@ impl DragScene<'_> {
         parent_target
     }
 
-    /// `getReparentTarget`: below the group that ends with the row `meta`,
-    /// `level` deep.
     fn reparent_target(&self, meta: &ItemMeta, level: usize, dragged: &[String]) -> DragTarget {
         let line_index = meta.index + 1;
         let Some(above) = self.ancestor_at(meta, level) else {
@@ -1369,7 +1128,6 @@ impl DragScene<'_> {
         self.ordered_target(&above.parent_id, child_index, line_index, level, dragged)
     }
 
-    /// The row `meta`, or the row of its path at `level`: `getNthParent`.
     fn ancestor_at<'m>(&'m self, meta: &'m ItemMeta, level: usize) -> Option<&'m ItemMeta> {
         let mut current = meta;
         while current.level > level {
@@ -1378,8 +1136,6 @@ impl DragScene<'_> {
         Some(current)
     }
 
-    /// `getNextDragTarget`: the place after `target`, up or down, for a
-    /// drag from the keyboard.
     fn next_drag_target(
         &self,
         target: &DragTarget,
@@ -1403,8 +1159,6 @@ impl DragScene<'_> {
         Some(row_target)
     }
 
-    /// Below the last row of a group, up moves the line into the group and
-    /// down moves it out, before either leaves the place.
     fn reparent_step(
         &self,
         targeted: &ItemMeta,
@@ -1436,8 +1190,6 @@ impl DragScene<'_> {
         None
     }
 
-    /// From a drop inside a row, the line moves above or below the row,
-    /// or, going down into an open folder, above its first child.
     fn next_after_row(&self, item_id: &str, is_up: bool, state: &TreeState) -> Option<DragTarget> {
         let dragged = state.dragged_items();
         let meta = self.rows.meta_of(item_id)?;
@@ -1460,8 +1212,6 @@ impl DragScene<'_> {
         Some(beside)
     }
 
-    /// `getNextValidDragTarget`: the next place up or down from `from`
-    /// where the rows can land.
     fn next_valid_target(
         &self,
         from: DragTarget,
@@ -1482,9 +1232,6 @@ impl DragScene<'_> {
         }
     }
 
-    /// `getDragLineData`: the line above the row at the target's line
-    /// index, or under the last row, from the boxes of the rows and of the
-    /// tree.
     fn drag_line(
         &self,
         place: DragPlace,
@@ -1506,8 +1253,6 @@ impl DragScene<'_> {
         Some(line)
     }
 
-    /// `getDragLineStyle`: the inline style of the line between rows, or
-    /// `display:none` while the rows would not land between two rows.
     pub fn drag_line_style(
         &self,
         state: &TreeState,
@@ -1527,7 +1272,6 @@ impl DragScene<'_> {
     }
 }
 
-/// `MakeChild`, or `ReorderBelow` for a row that takes no rows inside it.
 fn inside_placement_of(can_make_child: bool) -> Placement {
     if can_make_child {
         return Placement::MakeChild;
@@ -1542,7 +1286,6 @@ fn reorder_area_of(can_make_child: bool) -> f64 {
     HALF
 }
 
-/// Over an open folder, rows land above it from its top, else inside.
 fn placement_at_open_folder(is_at_top: bool, inside: Placement) -> Placement {
     if is_at_top {
         return Placement::ReorderAbove;
@@ -1550,7 +1293,6 @@ fn placement_at_open_folder(is_at_top: bool, inside: Placement) -> Placement {
     inside
 }
 
-/// 0 above the row, 1 below it.
 fn below_offset_of(placement: Placement) -> usize {
     if placement == Placement::ReorderAbove {
         return 0;
@@ -1558,8 +1300,6 @@ fn below_offset_of(placement: Placement) -> usize {
     1
 }
 
-/// The row a line move lands on: the row above the line going up, the row
-/// under it going down.
 fn next_line_row_of(drag_line_index: usize, is_up: bool) -> Option<usize> {
     if is_up {
         return drag_line_index.checked_sub(1);
@@ -1577,7 +1317,6 @@ fn line_at(top: f64, row_box: PageBox, tree_box: PageBox, indent_offset: f64) ->
 }
 
 impl TreeState {
-    /// `dnd.draggedItems`: none outside a drag.
     pub fn dragged_items(&self) -> &[String] {
         let Some(dnd) = &self.dnd else {
             return &[];
@@ -1585,21 +1324,16 @@ impl TreeState {
         &dnd.dragged_items
     }
 
-    /// `getDragTarget`.
     pub fn drag_target(&self) -> Option<&DragTarget> {
         let dnd = self.dnd.as_ref()?;
         dnd.drag_target.as_ref()
     }
 
-    /// `isDragTarget`: whether the rows dragged would land in `item_id`.
     pub fn is_drag_target(&self, item_id: &str) -> bool {
         let target = self.drag_target();
         target.is_some_and(|target| target.item_id == item_id)
     }
 
-    /// `onDragStart` on the row `item_id`: the selected rows are dragged,
-    /// or the row alone when it is not one of them, which then becomes the
-    /// selection. Without selection, the focused row is the one picked.
     pub fn drag_start(&mut self, item_id: &str, has_selection: bool, rows: &TreeRows) {
         let focused = focused_id_of(self, rows);
         let mut dragged = self.picked_items(has_selection, focused.clone());
@@ -1625,9 +1359,6 @@ impl TreeState {
         focused.into_iter().collect()
     }
 
-    /// `onDragOver` on the row `item_id`, the pointer placed over any row
-    /// by `pointer_of`, at `now` in milliseconds. A place met again keeps
-    /// the last answer.
     pub fn drag_over(
         &mut self,
         memo: &mut DragMemo,
@@ -1670,8 +1401,6 @@ impl TreeState {
         }
     }
 
-    /// Whether the closed folder `item_id` opens when the pointer stays on
-    /// its middle.
     fn opens_on_hover(&self, scene: &DragScene, item_id: &str, placement: Placement) -> bool {
         let is_item_folder = is_folder(scene.source, scene.root_item_id, item_id);
         let is_closed = !self.is_expanded(item_id);
@@ -1679,8 +1408,6 @@ impl TreeState {
         is_item_folder && is_closed && lands_inside
     }
 
-    /// `onDragLeave`, `DRAG_LEAVE_DELAY_MS` after it, at `now`: the target
-    /// goes, unless the pointer reached a new place meanwhile.
     pub fn drag_leave(&mut self, memo: &mut DragMemo, now: f64) {
         let delay = DRAG_LEAVE_DELAY_MS as f64;
         let waited_until = memo.entered_at + delay;
@@ -1696,9 +1423,6 @@ impl TreeState {
         dnd.drag_target = None;
     }
 
-    /// `onDrop` on the row `item_id`: the drag ends, and the rows dragged
-    /// land where the pointer points when they can, the first of them
-    /// taking the focus.
     pub fn drop_on(
         &mut self,
         memo: &mut DragMemo,
@@ -1725,8 +1449,6 @@ impl TreeState {
         })
     }
 
-    /// `onDrop` on the tree's container, outside every row: the rows
-    /// dragged land at the end of the root.
     pub fn drop_on_root(&self, memo: &mut DragMemo, scene: &DragScene) -> Option<DroppedRows> {
         let target = DragTarget::inside(scene.root_item_id);
         let dragged = self.dragged_items().to_vec();
@@ -1742,9 +1464,6 @@ impl TreeState {
         })
     }
 
-    /// `startDrag`: the selected rows, with the focused one, start a drag
-    /// from the keyboard, aimed at the first place below the focused row
-    /// where they can land.
     pub fn start_keyboard_drag(&mut self, scene: &DragScene) {
         let focused = focused_id_of(self, scene.rows);
         let mut dragged = self.selected_items.clone();
@@ -1771,9 +1490,6 @@ impl TreeState {
         self.assistive_dnd_state = AssistiveDndState::Started;
     }
 
-    /// `dragUp` and `dragDown`: the target moves to the next place up or
-    /// down where the rows can land; a target inside a row gives that row
-    /// the focus.
     pub fn move_drag(&mut self, scene: &DragScene, is_up: bool) {
         let current = self.drag_target().cloned();
         let Some(from) = current else {
@@ -1793,8 +1509,6 @@ impl TreeState {
         }
     }
 
-    /// `completeDrag`: the rows land on the target when they can, and the
-    /// first of them takes the focus.
     pub fn complete_keyboard_drag(&mut self, scene: &DragScene) -> Option<DroppedRows> {
         let target = self.drag_target().cloned()?;
         let dragged = self.dragged_items().to_vec();
@@ -1813,7 +1527,6 @@ impl TreeState {
         })
     }
 
-    /// `stopKeyboardDrag`: the drag ends, nothing moved.
     pub fn stop_keyboard_drag(&mut self) -> TreeOutcome {
         self.dnd = None;
         self.assistive_dnd_state = AssistiveDndState::None;

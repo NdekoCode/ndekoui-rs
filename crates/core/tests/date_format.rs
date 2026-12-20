@@ -1,6 +1,3 @@
-//! Each expected text is what Node 24's `Intl.DateTimeFormat('en-US')`
-//! writes for the same options.
-
 use ndekoui_core::date::CalendarDate;
 use ndekoui_core::date_format::{
     full_date, full_date_range, month_and_year, month_name, narrow_weekday_name, weekday_name,

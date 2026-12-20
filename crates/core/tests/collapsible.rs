@@ -1,7 +1,3 @@
-//! The collapsible panel of Base UI 1.9.0: how its motion is read, what
-//! each pass of its layout effect does, which size it draws, and which id
-//! its trigger names.
-
 use ndekoui_core::collapsible::{
     PANEL_TRANSITION, PanelMotion, PanelMotionStyle, PanelPass, PanelPassInput, PanelSize,
     PartIdState, drawn_size, hidden_value, is_panel_hidden, keeps_hidden_starting_style,

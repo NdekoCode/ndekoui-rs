@@ -1,6 +1,3 @@
-//! The open and close decisions of a menu, as Base UI's menu parts make
-//! them.
-
 use ndekoui_core::menu::{
     HoverReaction, ItemHover, MenuChange, MenuInstant, MenuLevel, MenuOpenState, OpenNotice,
     PressRelease, TreeNode, TriggerPress, draws_backdrop, is_keyboard_open, item_tab_index,

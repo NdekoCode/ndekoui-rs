@@ -1,9 +1,5 @@
-//! The highlighted HTML against Shiki's for the same code: each fixture
-//! sits next to the HTML ndekoui's Shiki writes for it.
-
 use ndekoui_core::highlight::{Tone, highlighted_html, tokens_of};
 
-/// The fixture's code, without the line break that ends the file.
 fn code_of(fixture: &str) -> &str {
     fixture.strip_suffix('\n').unwrap_or(fixture)
 }

@@ -1,6 +1,3 @@
-//! The picture drawn from a name. The expected styles are the ones
-//! ndekoui's `lib/mesh.ts` gives in Node, for the same names.
-
 use ndekoui_core::mesh::{MeshStyle, mesh_in, mesh_of};
 
 fn style(mesh: &str, key: &'static str, shade: &'static str, rim: &'static str) -> MeshStyle {

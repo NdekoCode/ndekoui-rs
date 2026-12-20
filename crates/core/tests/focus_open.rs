@@ -1,6 +1,3 @@
-//! Focus opening a popup, as Floating UI's `useFocus` decides it inside
-//! Base UI 1.9.0.
-
 use ndekoui_core::focus_open::{FocusOpen, FocusVerdict, SettledBlur, TriggerFocus};
 use ndekoui_core::popup::OpenChangeReason;
 

@@ -1,7 +1,3 @@
-//! The state machines of a motion number: the trend its digits roll in,
-//! and each digit's wheel. The expected values are the ones ndekoui's
-//! `motion-number.tsx` gives.
-
 use ndekoui_core::motion::{
     CELL_COUNT, DigitWheel, NumberTrend, NumberTrendState, WheelMove, strip_text,
     translate_of_cell, wrap_into_strip,

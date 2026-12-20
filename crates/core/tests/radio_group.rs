@@ -1,6 +1,3 @@
-//! The radio group of Base UI 1.9.0: the keys of its composite, the picked
-//! radio, and the pick on focus.
-
 use ndekoui_core::composite::{CompositeItem, CompositeOrientation, Modifiers, composite_key_down};
 use ndekoui_core::radio_group::{
     FocusReading, arrows_blocked_by, group_options, is_picked, marks_keyboard_move, picks_on_focus,

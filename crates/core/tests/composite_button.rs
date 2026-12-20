@@ -1,13 +1,8 @@
-//! The attributes and keyboard map of a button inside a composite, as Base
-//! UI's `useButton` gives them to a toggle in a toggle group or a tab in a
-//! tab list: enabled, disabled, and disabled while staying focusable.
-
 use ndekoui_core::button::{
     ButtonElement, CompositeButtonAttributes, CompositeButtonState, KeyEvent, KeyResponse,
     composite_button_attributes, composite_key_down, composite_key_up,
 };
 
-/// A toggle in a toggle group leaves `focusableWhenDisabled` out.
 const TOGGLE: CompositeButtonState = CompositeButtonState {
     disabled: false,
     focusable_when_disabled: None,
@@ -18,7 +13,6 @@ const DISABLED_TOGGLE: CompositeButtonState = CompositeButtonState {
     focusable_when_disabled: None,
 };
 
-/// A tab stays focusable when disabled.
 const DISABLED_TAB: CompositeButtonState = CompositeButtonState {
     disabled: true,
     focusable_when_disabled: Some(true),

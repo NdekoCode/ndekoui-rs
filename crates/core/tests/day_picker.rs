@@ -1,8 +1,3 @@
-//! react-day-picker 9.14.0's grid, selection, focus and keys, as
-//! `DayPicker` behaves with ndekoui's `Calendar`. `addToRange` and the
-//! labels also agreed with react-day-picker on 600 and 3,200 cases drawn at
-//! random when the module was written.
-
 use ndekoui_core::date::CalendarDate;
 use ndekoui_core::day_picker::{
     CalendarDay, CustomModifier, DateRange, DayPickerClassNames, DayPickerMode, DayPickerOptions,
@@ -25,7 +20,6 @@ fn today() -> CalendarDate {
     day(2026, 11, 20)
 }
 
-/// ndekoui's `Calendar`: outside days on, in a mode.
 fn calendar(mode: DayPickerMode) -> DayPickerOptions {
     let mut options = DayPickerOptions::new(today());
     options.mode = Some(mode);
@@ -288,7 +282,6 @@ fn marks_the_ends_and_the_middle_of_a_range() {
     assert!(!alone.range_start);
 }
 
-/// ndekoui's classes for the parts the test draws.
 fn ndekoui_class_names() -> DayPickerClassNames {
     DayPickerClassNames::default()
         .with(DayPickerPart::Day, "group size-9")
@@ -464,8 +457,6 @@ fn moves_the_focus_past_disabled_days_and_within_the_months_allowed() {
     let end = focus_move_of("End", false, false).unwrap();
     let next_week_end = next_focus(end, shown(day(2026, 11, 23)), &options).unwrap();
     assert_eq!(next_week_end.date, day(2026, 11, 28));
-    // The end of this week is disabled and End keeps landing on it, so the
-    // focus stays where it is, as react-day-picker gives up after 365 tries.
     assert_eq!(next_focus(end, shown(today()), &options), None);
     options.start_month = Some(november());
     let left = focus_move_of("ArrowLeft", false, false).unwrap();

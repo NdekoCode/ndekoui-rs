@@ -1,25 +1,14 @@
-//! What a click on a day does to the selection, in each mode, as
-//! react-day-picker's `useSingle`, `useMulti` and `useRange` do it.
-//!
-//! Ported from `react-day-picker` 9.14.0. THIRD_PARTY_NOTICES.md holds the
-//! full notice.
-
 use crate::date::CalendarDate;
 
 use super::{DayPickerMode, DayPickerOptions, Matcher};
 
-/// A span of days, as react-day-picker's `DateRange`: an end is missing
-/// while the span is being chosen.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct DateRange {
-    /// The first day.
     pub from: Option<CalendarDate>,
-    /// The last day.
     pub to: Option<CalendarDate>,
 }
 
 impl DateRange {
-    /// The span from `from` to `to`, both ends known.
     pub fn new(from: CalendarDate, to: CalendarDate) -> Self {
         Self {
             from: Some(from),
@@ -28,9 +17,6 @@ impl DateRange {
     }
 }
 
-/// Whether `range` holds `date`, as react-day-picker's `rangeIncludesDate`
-/// finds it: a range given backwards is read forwards, and with
-/// `exclude_ends` its first and last days are left out.
 pub fn range_includes_date(range: &DateRange, date: CalendarDate, exclude_ends: bool) -> bool {
     let margin = i64::from(exclude_ends);
     if let (Some(from), Some(to)) = (range.from, range.to) {
@@ -68,8 +54,6 @@ fn range_from_day(date: CalendarDate, min: u32) -> DateRange {
     }
 }
 
-/// The range after a click on `date`, as react-day-picker's `addToRange`
-/// gives it. None clears the selection.
 pub fn add_to_range(
     date: CalendarDate,
     range: Option<DateRange>,
@@ -160,19 +144,14 @@ fn change_full_range(
     Some(DateRange::new(from, date))
 }
 
-/// The days a picker holds, in its mode's form.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum DaySelection {
-    /// `mode="single"`: a day, or none.
     Single(Option<CalendarDate>),
-    /// `mode="multiple"`: the days in the order they were chosen.
     Multiple(Vec<CalendarDate>),
-    /// `mode="range"`: a span, or none.
     Range(Option<DateRange>),
 }
 
 impl DaySelection {
-    /// Nothing selected, in `mode`'s form.
     pub fn empty(mode: DayPickerMode) -> Self {
         match mode {
             DayPickerMode::Single => Self::Single(None),
@@ -181,7 +160,6 @@ impl DaySelection {
         }
     }
 
-    /// The mode the selection belongs to.
     pub fn mode(&self) -> DayPickerMode {
         match self {
             Self::Single(_) => DayPickerMode::Single,
@@ -190,7 +168,6 @@ impl DaySelection {
         }
     }
 
-    /// The day of a single selection.
     pub fn single(&self) -> Option<CalendarDate> {
         match self {
             Self::Single(day) => *day,
@@ -198,7 +175,6 @@ impl DaySelection {
         }
     }
 
-    /// The days of a multiple selection.
     pub fn multiple(&self) -> &[CalendarDate] {
         match self {
             Self::Multiple(days) => days,
@@ -206,7 +182,6 @@ impl DaySelection {
         }
     }
 
-    /// The span of a range selection.
     pub fn range(&self) -> Option<DateRange> {
         match self {
             Self::Range(range) => *range,
@@ -214,7 +189,6 @@ impl DaySelection {
         }
     }
 
-    /// Whether `date` is selected; a range holds both its ends.
     pub fn is_selected(&self, date: CalendarDate) -> bool {
         match self {
             Self::Single(day) => *day == Some(date),
@@ -228,10 +202,6 @@ impl DaySelection {
         }
     }
 
-    /// The selection after a click on `date`. None when the click changes
-    /// nothing and react-day-picker calls no `onSelect`: a multiple
-    /// selection already at `min` days, or a required one of a single day,
-    /// whose day is clicked again.
     pub fn select(&self, date: CalendarDate, options: &DayPickerOptions) -> Option<Self> {
         let required = options.is_required();
         match self {
@@ -253,9 +223,6 @@ impl DaySelection {
     }
 }
 
-/// Whether `matcher` marks a day from `from` to `to`, as
-/// react-day-picker's `rangeContainsModifiers` tests one matcher: a range
-/// matcher counts only with both its ends.
 fn marks_a_day_between(matcher: &Matcher, from: CalendarDate, to: CalendarDate) -> bool {
     if let Matcher::Range(range) = matcher {
         let has_both_ends = range.from.is_some() && range.to.is_some();
@@ -270,8 +237,6 @@ fn marks_a_day_between(matcher: &Matcher, from: CalendarDate, to: CalendarDate) 
     })
 }
 
-/// The range a click gives with `exclude_disabled`: a full range over a
-/// disabled day starts again from the clicked day, as `useRange` does.
 fn clear_of_disabled(
     range: Option<DateRange>,
     date: CalendarDate,

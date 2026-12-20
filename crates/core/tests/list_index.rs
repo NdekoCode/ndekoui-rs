@@ -1,6 +1,3 @@
-//! Steps through a list with disabled items, as Base UI's list helpers take
-//! them for composites, menus and selects.
-
 use ndekoui_core::list_index::{
     ListStep, StepLanding, first_enabled, is_outside, last_enabled, next_position, step_to_enabled,
 };

@@ -1,9 +1,3 @@
-//! One placement of a popup, as Base UI's `useAnchorPositioning` runs
-//! floating-ui's `computePosition`: offset, shift and flip, size, arrow,
-//! transform origin, hide, and adaptive origin for the navigation menu.
-//! Each step reads the rects measured at the start or at the last reset,
-//! and a reset starts the chain again, at most 50 times.
-
 use super::geometry::{Rect, Sides, Size, overflow_of};
 use super::options::{
     AlignAvoidance, FallbackAxisSide, Measures, PositionerOptions, SideAvoidance,
@@ -15,28 +9,16 @@ use super::placement::{Align, Axis, PhysicalSide, Placement, Side};
 use crate::js::{js_number, js_round};
 use std::cmp::Ordering;
 
-/// floating-ui stops starting the chain again after this many resets.
 const MAX_RESET_COUNT: u32 = 50;
-/// Base UI's flip keeps one more pixel from every edge than the collision
-/// padding, and one more again from the edge behind the side asked for.
 const FLIP_BIAS: f64 = 1.0;
-/// An aligned popup without an arrow keeps its transform origin on its
-/// corner while it shifts by this many pixels or fewer.
 const CORNER_ORIGIN_SHIFT: f64 = 1.0;
 
-/// What a flavour does next for a placement.
 #[derive(Clone, Debug, PartialEq)]
 pub enum RunStep {
-    /// Set these variables on the positioner, read the page again, and
-    /// hand the new measures to [`PositionRun::resume`].
     Apply(PositionerVars),
-    /// The popup's place.
     Done(Position),
 }
 
-/// One placement of a popup, step by step: the positioner's size can
-/// depend on the variables the placement sets, so the flavour sets them
-/// and measures again whenever the run asks.
 #[derive(Clone, Debug)]
 pub struct PositionRun {
     options: PositionerOptions,
@@ -52,13 +34,9 @@ pub struct PositionRun {
     resets: u32,
     vars: PositionerVars,
     transform_origin: String,
-    /// The positioner's size before the variables were set, while the
-    /// flavour measures again.
     applying: Option<Size>,
 }
 
-/// Places a popup whose size does not depend on the variables its
-/// positioner sets, without measuring again.
 pub fn place(options: PositionerOptions, measures: Measures) -> Position {
     let mut run = PositionRun::new(options, measures);
     loop {
@@ -71,7 +49,6 @@ pub fn place(options: PositionerOptions, measures: Measures) -> Position {
 }
 
 impl PositionRun {
-    /// Starts a placement from what the flavour read.
     pub fn new(options: PositionerOptions, measures: Measures) -> Self {
         let side = options.side.physical(measures.rtl);
         let initial = Placement {
@@ -99,8 +76,6 @@ impl PositionRun {
         }
     }
 
-    /// Runs the chain until the flavour has to set the variables, or until
-    /// the popup's place is known.
     pub fn step(&mut self) -> RunStep {
         loop {
             let is_applying = self.applying.is_some();
@@ -121,9 +96,6 @@ impl PositionRun {
         }
     }
 
-    /// Takes what the flavour read after setting the variables. A change
-    /// of the positioner's size measures everything again and starts the
-    /// chain over, as floating-ui's `size` does.
     pub fn resume(&mut self, measures: Measures) {
         self.measures = measures;
         let Some(before) = self.applying.take() else {
@@ -188,7 +160,6 @@ impl PositionRun {
         self.measures.rtl
     }
 
-    /// How far the positioner, where it is now, spills out of its room.
     fn floating_overflow(&self, padding: Sides) -> Sides {
         let rect = Rect {
             x: self.x,
@@ -204,7 +175,6 @@ impl PositionRun {
         offset.is_some_and(is_truthy)
     }
 
-    /// floating-ui's `offset`, with Base UI's side and align offsets.
     fn offset(&mut self) -> Outcome {
         let last_placement = self.data.offset.map(|data| data.placement);
         let is_same_placement = last_placement == Some(self.placement);
@@ -247,8 +217,6 @@ impl PositionRun {
         !is_disabled && slides
     }
 
-    /// floating-ui's `shift`, limited by `limitShift` unless the popup is
-    /// sticky or slides along the side axis.
     fn shift(&mut self) -> Outcome {
         let checks_main = self.options.collision_avoidance.align != AlignAvoidance::None;
         let checks_cross = self.cross_axis_shift_enabled();
@@ -278,8 +246,6 @@ impl PositionRun {
         Outcome::at(x, y)
     }
 
-    /// floating-ui's `limitShift`: the popup slides no further than its
-    /// anchor's far edge, less half the arrow and the padding.
     fn limit_shift(&self, x: f64, y: f64) -> (f64, f64) {
         let placement = self.placement;
         let cross_axis = placement.side_axis();
@@ -304,7 +270,6 @@ impl PositionRun {
         from_axes(main_axis, main, cross)
     }
 
-    /// Base UI's limit: half the arrow, and half the padding across.
     fn limit_offset(&self) -> f64 {
         let Some(arrow) = self.measures.arrow else {
             return 0.0;
@@ -331,8 +296,6 @@ impl PositionRun {
         }
     }
 
-    /// floating-ui's `flip`, checking the side as Base UI's collision
-    /// avoidance asks, and the alignment when it flips.
     fn flip(&mut self) -> Outcome {
         let has_alignment_offset = self.has_arrow_alignment_offset();
         if has_alignment_offset {
@@ -410,8 +373,6 @@ impl PositionRun {
         placements
     }
 
-    /// The placement that spills out the least, leaving out the sides
-    /// across when the popup may go across, apart from above and below.
     fn best_fit(&self, tried: &[PlacementOverflows]) -> Option<Placement> {
         let direction = self.options.collision_avoidance.fallback_axis_side;
         let goes_across = direction != FallbackAxisSide::None;
@@ -429,8 +390,6 @@ impl PositionRun {
         best.map(|entry| entry.placement)
     }
 
-    /// floating-ui's `size`: the room the popup has, and the anchor's size
-    /// snapped to device pixels, as Base UI sets them.
     fn size_vars(&self) -> PositionerVars {
         let overflow = self.floating_overflow(self.options.collision_padding);
         let placement = self.placement;
@@ -474,9 +433,6 @@ impl PositionRun {
         }
     }
 
-    /// Base UI's `arrow`: centred on the anchor, kept off the popup's
-    /// corners by the padding, and moving the popup when the anchor is too
-    /// small to keep the arrow on it.
     fn arrow(&mut self) -> Outcome {
         let (arrow_size, padding) = self.arrow_size_and_padding();
         let placement = self.placement;
@@ -527,8 +483,6 @@ impl PositionRun {
         outcome
     }
 
-    /// Without an arrow, Base UI places a detached element of no size,
-    /// with no padding.
     fn arrow_size_and_padding(&self) -> (Size, f64) {
         let Some(arrow) = self.measures.arrow else {
             return (Size::default(), 0.0);
@@ -536,8 +490,6 @@ impl PositionRun {
         (arrow.size, self.options.arrow_padding)
     }
 
-    /// Base UI's `--transform-origin`: on the arrow or the anchor's
-    /// middle across, and on the anchor's edge along the side.
     fn transform_origin(&mut self) -> Outcome {
         let placement = self.placement;
         let is_vertical = placement.side_axis() == Axis::Y;
@@ -593,8 +545,6 @@ impl PositionRun {
         format!("{number}px")
     }
 
-    /// Base UI's `hide`: the anchor is hidden once it has no box or has
-    /// left the room it shows in.
     fn hide(&mut self) -> Outcome {
         let reference = self.rects.reference;
         let has_no_box = reference == Rect::default();
@@ -613,8 +563,6 @@ impl PositionRun {
         Outcome::none()
     }
 
-    /// Base UI's `adaptiveOrigin`: a positioner with a transition holds on
-    /// to the side it opens toward.
     fn adaptive_origin(&mut self) -> Outcome {
         if !self.measures.has_transition {
             self.data.adaptive = Some(DEFAULT_ADAPTIVE_SIDES);
@@ -663,7 +611,6 @@ impl PositionRun {
     }
 }
 
-/// The steps of Base UI's chain.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Middleware {
     Offset,
@@ -676,8 +623,6 @@ enum Middleware {
     AdaptiveOrigin,
 }
 
-/// Base UI's chain: shift before flip when the side shifts, the
-/// alignment shifts or the popup is centred, and flip first otherwise.
 fn chain_of(options: &PositionerOptions) -> Vec<Middleware> {
     let avoidance = options.collision_avoidance;
     let flips = avoidance.side != SideAvoidance::None;
@@ -719,8 +664,6 @@ fn is_shift_disabled(options: &PositionerOptions) -> bool {
     keeps_align && !shifts_side
 }
 
-/// The anchor's box and the positioner's size, as read at the start of
-/// the run or at the last reset.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Rects {
     reference: Rect,
@@ -736,8 +679,6 @@ impl Rects {
     }
 }
 
-/// What each step left for the later ones, as floating-ui's
-/// `middlewareData`.
 #[derive(Clone, Debug, Default)]
 struct MiddlewareData {
     offset: Option<OffsetData>,
@@ -767,7 +708,6 @@ struct FlipData {
     overflows: Vec<PlacementOverflows>,
 }
 
-/// How far a placement spilled out, on the sides flip checks.
 #[derive(Clone, Debug)]
 struct PlacementOverflows {
     placement: Placement,
@@ -790,7 +730,6 @@ struct ArrowData {
     alignment_offset: Option<f64>,
 }
 
-/// What a step does to the run: move the popup, and start over or not.
 #[derive(Clone, Copy, Debug)]
 struct Outcome {
     x: Option<f64>,
@@ -824,14 +763,10 @@ impl Outcome {
     }
 }
 
-/// How the chain starts over.
 #[derive(Clone, Copy, Debug)]
 enum Reset {
-    /// From where the popup is.
     Again,
-    /// From another placement.
     Placement(Placement),
-    /// From the rects measured again.
     Rects,
 }
 
@@ -842,7 +777,6 @@ fn resize_outcome(has_resized: bool) -> Outcome {
     Outcome::none()
 }
 
-/// floating-ui's `computeCoordsFromPlacement`.
 fn coords_from_placement(rects: &Rects, placement: Placement, rtl: bool) -> (f64, f64) {
     let reference = rects.reference;
     let floating = rects.floating;
@@ -867,8 +801,6 @@ fn coords_from_placement(rects: &Rects, placement: Placement, rtl: bool) -> (f64
     with_axis(x, y, axis, moved)
 }
 
-/// floating-ui's `getAlignmentSides`: the sides the alignment can spill
-/// out of, the likelier one first.
 fn alignment_sides(placement: Placement, rects: &Rects, rtl: bool) -> [PhysicalSide; 2] {
     let axis = placement.alignment_axis();
     let mut main = main_alignment_side(placement, axis, rtl);
@@ -898,7 +830,6 @@ fn main_alignment_side(placement: Placement, axis: Axis, rtl: bool) -> PhysicalS
     PhysicalSide::Left
 }
 
-/// The alignment that starts where lines start.
 fn start_alignment(rtl: bool) -> Align {
     if rtl {
         return Align::End;
@@ -906,8 +837,6 @@ fn start_alignment(rtl: bool) -> Align {
     Align::Start
 }
 
-/// The sides the room down and across is measured to, as floating-ui's
-/// `size` picks them.
 fn grow_sides(placement: Placement, rtl: bool) -> (PhysicalSide, PhysicalSide) {
     let side = placement.side;
     let align = placement.align;
@@ -951,7 +880,6 @@ fn with_axis(x: f64, y: f64, axis: Axis, value: f64) -> (f64, f64) {
     }
 }
 
-/// `(x, y)` from a coordinate along `main_axis` and one along the other.
 fn from_axes(main_axis: Axis, main: f64, cross: f64) -> (f64, f64) {
     match main_axis {
         Axis::X => (main, cross),
@@ -966,21 +894,17 @@ fn from_axes_bool(main_axis: Axis, main: bool, cross: bool) -> (bool, bool) {
     }
 }
 
-/// floating-ui's `clamp`: `value` kept between `start` and `end`, `start`
-/// winning when they cross.
 fn clamp(start: f64, value: f64, end: f64) -> f64 {
     let capped = value.min(end);
     start.max(capped)
 }
 
-/// A coordinate moved back inside its room along `axis`.
 fn clamp_into(coord: f64, overflow: Sides, axis: Axis) -> f64 {
     let start = coord + overflow.start_of(axis);
     let end = coord - overflow.end_of(axis);
     clamp(start, coord, end)
 }
 
-/// `limitShift`'s bounds, the lower one checked first.
 fn keep_within(value: f64, min: f64, max: f64) -> f64 {
     let is_below = value < min;
     if is_below {
@@ -1014,7 +938,6 @@ fn bias_when(applies: bool) -> f64 {
     0.0
 }
 
-/// -1 for a popup above or on the left, which moves toward the origin.
 fn away_sign(side: PhysicalSide) -> f64 {
     if side.is_origin() {
         return -1.0;
@@ -1022,7 +945,6 @@ fn away_sign(side: PhysicalSide) -> f64 {
     1.0
 }
 
-/// -1 across a popup above or below the anchor in right-to-left text.
 fn mirror_sign(rtl: bool, is_vertical: bool) -> f64 {
     let mirrors = rtl && is_vertical;
     if mirrors {
@@ -1038,7 +960,6 @@ fn end_sign(align: Align) -> f64 {
     -1.0
 }
 
-/// The align offset along the side: toward the end for `end`.
 fn aligned_offset(align: Align, align_offset: f64) -> f64 {
     if align == Align::End {
         return -align_offset;
@@ -1046,7 +967,6 @@ fn aligned_offset(align: Align, align_offset: f64) -> f64 {
     align_offset
 }
 
-/// JavaScript's `a || b` on a number: `b` for 0 and NaN.
 fn or_when_falsy(value: f64, fallback: f64) -> f64 {
     let is_truthy = is_truthy(value);
     if is_truthy {
@@ -1067,7 +987,6 @@ fn snapped_length(start: f64, length: f64, ratio: f64) -> f64 {
     (end - begin) / ratio
 }
 
-/// The origin with its across part first, as CSS reads it.
 fn origin_of(is_vertical: bool, cross: &str, side: &str) -> String {
     if is_vertical {
         return format!("{cross} {side}");
@@ -1092,8 +1011,6 @@ fn alignment_offset_of(adds: bool, is_below_min: bool, center: f64, min: f64, ma
     center - max
 }
 
-/// Whether a tried placement spilled out on the side, for one on the
-/// initial axis.
 fn overflows_main(entry: &PlacementOverflows, initial_axis: Axis) -> bool {
     let is_same_axis = entry.placement.side_axis() == initial_axis;
     if !is_same_axis {
@@ -1103,8 +1020,6 @@ fn overflows_main(entry: &PlacementOverflows, initial_axis: Axis) -> bool {
     first.is_some_and(|length| length > 0.0)
 }
 
-/// The first tried placement that fits on the side, the one spilling out
-/// least on its first alignment side winning.
 fn first_fitting(tried: &[PlacementOverflows]) -> Option<Placement> {
     let fitting = tried.iter().filter(|entry| fits_main(entry));
     let best = fitting.min_by(|a, b| {
@@ -1120,8 +1035,6 @@ fn fits_main(entry: &PlacementOverflows) -> bool {
     first.is_some_and(|length| length <= 0.0)
 }
 
-/// The second overflow as a sort key: JavaScript compares a missing one
-/// as equal to any other.
 fn second_overflow(entry: &PlacementOverflows) -> f64 {
     let second = entry.overflows.get(1).copied();
     let second = second.unwrap_or(0.0);
@@ -1135,8 +1048,6 @@ fn or_when_nan(value: f64) -> f64 {
     value
 }
 
-/// JavaScript's `a - b` sort: equal lengths, -0 and 0 included, keep
-/// their order.
 fn compare_lengths(a: f64, b: f64) -> Ordering {
     let order = a.partial_cmp(&b);
     order.unwrap_or(Ordering::Equal)

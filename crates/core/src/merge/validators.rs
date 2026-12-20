@@ -1,9 +1,3 @@
-//! The validators of tailwind-merge: each one tells whether what remains of
-//! a class, once the class map has walked its prefixes, is a value the group
-//! takes. Each regular expression of tailwind-merge is written out as string
-//! checks that accept the same texts.
-
-/// A validator of tailwind-merge, named as there without its `is`.
 #[derive(Clone, Copy)]
 pub enum Validator {
     Any,
@@ -67,7 +61,6 @@ impl Validator {
     }
 }
 
-/// What JavaScript's `\s` and `trim` count as white space.
 pub fn is_js_whitespace(character: char) -> bool {
     matches!(
         character,
@@ -82,12 +75,10 @@ pub fn is_js_whitespace(character: char) -> bool {
     )
 }
 
-/// The characters JavaScript's `.` does not match.
 fn is_line_terminator(character: char) -> bool {
     matches!(character, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
-/// JavaScript's `\w`, without the `u` flag.
 fn is_word_character(character: char) -> bool {
     let is_alphanumeric = character.is_ascii_alphanumeric();
     let is_underscore = character == '_';
@@ -108,9 +99,6 @@ fn never(_: &str) -> bool {
     false
 }
 
-/// What tailwind-merge's patterns `^\[(?:(\w[\w-]*):)?(.+)\]$` and
-/// `^\((?:(\w[\w-]*):)?(.+)\)$` capture: the label before a colon, when
-/// there is one, and the value.
 struct Arbitrary<'a> {
     label: Option<&'a str>,
     value: &'a str,
@@ -139,9 +127,6 @@ fn arbitrary_in(text: &str, opening: char, closing: char) -> Option<Arbitrary<'_
     Some(arbitrary)
 }
 
-/// `label:value`, where the label is a word character, then word characters
-/// and dashes. The value cannot be empty: the pattern then reads the whole
-/// text as the value.
 fn labelled_value(inner: &str) -> Option<(&str, &str)> {
     let first = inner.chars().next()?;
     let starts_with_word = is_word_character(first);
@@ -235,7 +220,6 @@ fn is_shadow_label(label: &str) -> bool {
     label == "shadow"
 }
 
-/// What JavaScript's `Number(text)` gives, as far as the validators look.
 #[derive(PartialEq, Eq)]
 enum NumberKind {
     NotANumber,
@@ -265,9 +249,6 @@ fn is_percent(value: &str) -> bool {
     is_number(number)
 }
 
-/// JavaScript's StringToNumber: white space around, then nothing (0), a
-/// `0b`, `0o` or `0x` integer without a sign, or a decimal number or
-/// `Infinity` with an optional sign.
 fn number_kind(text: &str) -> NumberKind {
     let trimmed = text.trim_matches(is_js_whitespace);
     if trimmed.is_empty() {
@@ -311,9 +292,6 @@ fn radix_of(text: &str) -> Option<u32> {
     }
 }
 
-/// Whether an integer written in base 2, 8 or 16 stays below the point from
-/// which a double rounds to infinity, 2^1024 - 2^970: 1024 bits whose first
-/// 54 are ones.
 fn fits_a_double(digits: &str, radix: u32) -> bool {
     let bits_per_digit = radix.trailing_zeros();
     let mut bit_length = 0_usize;
@@ -365,8 +343,6 @@ fn decimal_kind(text: &str) -> NumberKind {
     NumberKind::Fraction
 }
 
-/// JavaScript's StrUnsignedDecimalLiteral, `Infinity` aside: `1`, `1.`,
-/// `1.5`, `.5`, each with an optional exponent such as `e-3`.
 fn is_unsigned_decimal(text: &str) -> bool {
     let bytes = text.as_bytes();
     let whole_digits = digit_run(bytes, 0);
@@ -402,7 +378,6 @@ fn is_unsigned_decimal(text: &str) -> bool {
     index == bytes.len()
 }
 
-/// How many ASCII digits follow `start`.
 fn digit_run(bytes: &[u8], start: usize) -> usize {
     let rest = bytes.get(start..).unwrap_or_default();
     let mut count = 0;
@@ -427,7 +402,6 @@ fn letter_run(bytes: &[u8], start: usize) -> usize {
     count
 }
 
-/// `\d+(?:\.\d+)?`
 fn is_plain_decimal(text: &str) -> bool {
     let (whole, decimals) = match text.split_once('.') {
         Some((whole, decimals)) => (whole, Some(decimals)),
@@ -444,7 +418,6 @@ fn is_digits(text: &str) -> bool {
     has_text && all_digits
 }
 
-/// `^\d+(?:\.\d+)?\/\d+(?:\.\d+)?$`
 fn is_fraction(value: &str) -> bool {
     let Some((numerator, denominator)) = value.split_once('/') else {
         return false;
@@ -456,7 +429,6 @@ fn is_fraction(value: &str) -> bool {
 
 const TSHIRT_SIZES: [&str; 5] = ["xs", "sm", "md", "lg", "xl"];
 
-/// `^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$`
 fn is_tshirt_size(value: &str) -> bool {
     for size in TSHIRT_SIZES {
         let Some(number) = value.strip_suffix(size) else {
@@ -469,7 +441,6 @@ fn is_tshirt_size(value: &str) -> bool {
     false
 }
 
-/// The units of `\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))`.
 const LENGTH_UNITS: [&str; 44] = [
     "%", "px", "em", "rem", "vh", "vw", "vi", "vb", "vmin", "vmax", "svh", "svw", "svi", "svb",
     "svmin", "svmax", "dvh", "dvw", "dvi", "dvb", "dvmin", "dvmax", "lvh", "lvw", "lvi", "lvb",
@@ -508,16 +479,12 @@ const IMAGE_FUNCTIONS: [&str; 11] = [
     "repeating-conic-gradient",
 ];
 
-/// A length, unless it is a color function: `hsl(0 0% 0%)` holds a
-/// percentage but is a color.
 fn is_length_only(value: &str) -> bool {
     let is_length = is_length(value);
     let is_color = is_function_call(value, &COLOR_FUNCTIONS);
     is_length && !is_color
 }
 
-/// tailwind-merge's `lengthUnitRegex`, which looks anywhere in the value: a
-/// number with a unit, a math function, or `0` alone.
 fn is_length(value: &str) -> bool {
     let has_unit = has_number_with_unit(value);
     let has_math = has_math_function(value);
@@ -540,7 +507,6 @@ fn has_number_with_unit(value: &str) -> bool {
     false
 }
 
-/// `\b(calc|min|max|clamp)\(.+\)`, anywhere in the value.
 fn has_math_function(value: &str) -> bool {
     for name in MATH_FUNCTIONS {
         for (start, _) in value.match_indices(name) {
@@ -562,7 +528,6 @@ fn has_math_function(value: &str) -> bool {
     false
 }
 
-/// `.+\)`: a character, then a `)`, all on one line.
 fn closes_after_a_character(text: &str) -> bool {
     let line_end = text.find(is_line_terminator);
     let line_length = line_end.unwrap_or(text.len());
@@ -575,7 +540,6 @@ fn closes_after_a_character(text: &str) -> bool {
     has_first && has_closing
 }
 
-/// `^(name|...)\(.+\)$`
 fn is_function_call(value: &str, names: &[&str]) -> bool {
     for name in names {
         let Some(after_name) = value.strip_prefix(name) else {
@@ -601,8 +565,6 @@ fn is_image(value: &str) -> bool {
     is_function_call(value, &IMAGE_FUNCTIONS)
 }
 
-/// `^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)`: two
-/// offsets joined by `_`, with anything after them.
 fn is_shadow(value: &str) -> bool {
     let offsets = value.strip_prefix("inset_").unwrap_or(value);
     let bytes = offsets.as_bytes();
@@ -621,9 +583,6 @@ fn is_shadow(value: &str) -> bool {
     false
 }
 
-/// Where `-?((\d+)?\.?(\d+)[a-z]+|0)` can end when it starts at `start` and
-/// a `_` may follow: after the whole run of letters of a number with a unit,
-/// or after a bare `0`.
 fn offset_ends(bytes: &[u8], start: usize) -> Vec<usize> {
     let mut index = start;
     let has_minus = bytes.get(index) == Some(&b'-');
@@ -645,8 +604,6 @@ fn offset_ends(bytes: &[u8], start: usize) -> Vec<usize> {
     ends
 }
 
-/// The end of `(\d+)?\.?(\d+)` starting at `start`, where a letter must
-/// follow: digits, or digits after a dot.
 fn number_end(bytes: &[u8], start: usize) -> Option<usize> {
     let whole_digits = digit_run(bytes, start);
     let after_whole = start + whole_digits;
@@ -665,7 +622,6 @@ fn number_end(bytes: &[u8], start: usize) -> Option<usize> {
     Some(decimals_start + decimal_digits)
 }
 
-/// `@container/name`, `@container-size/name` or `@container-normal/name`.
 fn is_named_container_query(value: &str) -> bool {
     let Some(rest) = value.strip_prefix("@container") else {
         return false;

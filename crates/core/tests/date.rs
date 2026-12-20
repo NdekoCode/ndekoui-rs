@@ -1,7 +1,3 @@
-//! Days of the calendar, against what date-fns 4.4 gives for the same
-//! dates: 17,631 cases drawn at random (years 10 to 9990) agreed when the
-//! module was written; these keep the edges.
-
 use ndekoui_core::date::{CalendarDate, days_in_month, is_leap_year, year_digits};
 
 fn day(year: i32, month: u32, day: u32) -> CalendarDate {

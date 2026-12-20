@@ -1,7 +1,3 @@
-//! TypeScript and JavaScript, with JSX where the language allows it: the
-//! scopes of the TextMate grammar Shiki reads, coloured as the GitHub
-//! themes paint them.
-
 use super::{Piece, Tone, is_inline_space, quoted_end, run_end};
 
 const KEYWORDS: [&str; 52] = [
@@ -84,8 +80,6 @@ const PRIMITIVES: [&str; 11] = [
     "undefined",
 ];
 
-/// Keywords after which an expression starts, so a `/` opens a regular
-/// expression and a `<` a JSX element.
 const EXPRESSION_KEYWORDS: [&str; 14] = [
     "return",
     "typeof",
@@ -103,7 +97,6 @@ const EXPRESSION_KEYWORDS: [&str; 14] = [
     "instanceof",
 ];
 
-/// Operators, longest first.
 const OPERATORS: [&str; 47] = [
     ">>>=", "...", "===", "!==", "**=", "<<=", ">>=", ">>>", "&&=", "||=", "??=", "=>", "==", "!=",
     "<=", ">=", "&&", "||", "??", "?.", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=",
@@ -176,8 +169,6 @@ fn is_digit_part(character: char) -> bool {
     is_digit || is_separator
 }
 
-/// What may follow a `<` that opens a JSX tag: a name, or `>` for a
-/// fragment.
 fn opens_tag_name(character: char) -> bool {
     let is_letter = character.is_alphabetic();
     let closes_fragment = character == '>';
@@ -196,7 +187,6 @@ fn is_attribute_part(character: char) -> bool {
     is_identifier || is_separator
 }
 
-/// A character of an all-caps name after its first letter.
 fn is_constant_part(character: char) -> bool {
     let is_upper = character.is_ascii_uppercase();
     let is_digit = character.is_ascii_digit();
@@ -210,8 +200,6 @@ fn is_identifier_part(character: char) -> bool {
     is_letter_or_digit || is_sign
 }
 
-/// Cuts the code into lexemes, reading templates, regular expressions and
-/// JSX where they start.
 struct Lexer<'a> {
     characters: &'a [char],
     at: usize,
@@ -260,8 +248,6 @@ impl Lexer<'_> {
         }
     }
 
-    /// Reads script until the end, or until the `}` that closes the
-    /// expression it was called for, which it leaves unread.
     fn script(&mut self, stops_at_brace: bool) {
         let mut depth = 0usize;
         while let Some(character) = self.peek(0) {
@@ -416,7 +402,6 @@ impl Lexer<'_> {
         self.push_from(start, Kind::Template);
     }
 
-    /// Reads a regular expression, or nothing when the line ends first.
     fn regex(&mut self) -> bool {
         let start = self.at;
         let mut at = start + 1;
@@ -463,8 +448,6 @@ impl Lexer<'_> {
         self.push_from(closing, Kind::JsxPunct);
     }
 
-    /// Reads a tag, and returns whether it closes an element or closes
-    /// itself.
     fn jsx_tag(&mut self) -> bool {
         let start = self.at;
         self.at += 1;
@@ -535,7 +518,6 @@ impl Lexer<'_> {
     }
 }
 
-/// What a pair of brackets holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum GroupKind {
     Block,
@@ -554,15 +536,12 @@ struct Group {
     is_after_default: bool,
 }
 
-/// The code outside any bracket, which a stray closing bracket never
-/// closes.
 const ROOT: Group = Group {
     kind: GroupKind::Block,
     ternaries: 0,
     is_after_default: false,
 };
 
-/// Where a type annotation started, so it ends where it should.
 #[derive(Clone, Copy, Debug)]
 struct TypeContext {
     angle_depth: usize,
@@ -578,8 +557,6 @@ struct Declaration {
     is_after_equals: bool,
 }
 
-/// Gives each lexeme its tone, following the brackets, declarations and
-/// type annotations around it.
 struct Classifier<'a> {
     lexemes: &'a [Lexeme],
     tones: Vec<Tone>,
@@ -678,7 +655,6 @@ impl<'a> Classifier<'a> {
         });
     }
 
-    /// The index of the bracket that closes the one at `index`.
     fn closing_of(&self, index: usize) -> Option<usize> {
         let mut depth = 0usize;
         for (offset, lexeme) in self.lexemes.get(index..)?.iter().enumerate() {
@@ -699,8 +675,6 @@ impl<'a> Classifier<'a> {
         None
     }
 
-    /// Whether the parenthesis at `index` opens an arrow function's
-    /// parameters.
     fn opens_arrow(&self, index: usize) -> bool {
         let Some(closing) = self.closing_of(index) else {
             return false;
@@ -727,7 +701,6 @@ impl<'a> Classifier<'a> {
         names_function || is_method
     }
 
-    /// Whether the value after the `:` at `index` is a function.
     fn value_is_function(&self, index: usize) -> bool {
         let Some((value_index, value)) = self.next(index) else {
             return false;
@@ -1173,8 +1146,6 @@ fn jsx_name_tone(text: &str) -> Tone {
     Tone::Tag
 }
 
-/// The pieces of a regular expression: its slashes, anchors, quantifiers,
-/// classes and flags.
 fn regex_pieces(text: &str, pieces: &mut Vec<Piece>) {
     let characters: Vec<char> = text.chars().collect();
     let closing = characters.iter().rposition(|c| *c == '/').unwrap_or(0);
@@ -1201,7 +1172,6 @@ fn regex_pieces(text: &str, pieces: &mut Vec<Piece>) {
     }
 }
 
-/// The pieces of a script, each with its tone.
 pub(super) fn pieces_of(code: &str, allows_jsx: bool) -> Vec<Piece> {
     let characters: Vec<char> = code.chars().collect();
     let mut lexer = Lexer {

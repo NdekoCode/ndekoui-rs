@@ -1,7 +1,3 @@
-//! The values of a toggle group as its toggles are pressed and released,
-//! with one value at a time or several, as Base UI's `ToggleGroup` keeps
-//! them.
-
 use ndekoui_core::toggle::{is_pressed_in_group, toggle_group_values};
 
 fn values(names: &[&str]) -> Vec<String> {

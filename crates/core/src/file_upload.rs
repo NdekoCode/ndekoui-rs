@@ -1,37 +1,13 @@
-//! The rules of ndekoui's `useFileUpload` hook: which picked or dropped
-//! files it takes, the errors it shows for the others, and the sizes it
-//! prints. The flavours keep the files and their previews; this module
-//! only decides.
-//!
-//! ```
-//! use ndekoui_core::file_upload::{FileFacts, UploadRules, plan_added};
-//!
-//! let rules = UploadRules {
-//!     max_size: Some(1024),
-//!     accept: "image/*".to_string(),
-//!     ..UploadRules::default()
-//! };
-//! let picked = [FileFacts::new("notes.txt", 10, "text/plain")];
-//! let plan = plan_added(&[], &picked, &rules);
-//! assert!(plan.taken.is_empty());
-//! assert_eq!(plan.errors, ["File \"notes.txt\" is not an accepted file type."]);
-//! ```
-
 use crate::js::js_number;
 
 const BYTES_PER_UNIT: f64 = 1024.0;
 
-/// The most decimals `toFixed` writes here; JavaScript allows 100, and a
-/// size never needs that many.
 const MAX_DECIMALS: usize = 20;
 
 const SIZE_UNITS: [&str; 9] = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
 
-/// Every type, as the hook's default `accept`.
 pub const ANY_TYPE: &str = "*";
 
-/// What the rules read of a file: its name, its size in bytes and its
-/// media type.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileFacts {
     pub name: String,
@@ -49,14 +25,10 @@ impl FileFacts {
     }
 }
 
-/// The options of the hook that decide which files it takes. `None`
-/// stands for React's `Infinity`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UploadRules {
     pub max_files: Option<usize>,
     pub max_size: Option<u64>,
-    /// A comma-separated list of extensions (`.png`), media types
-    /// (`image/png`) and families (`image/*`), or `*` for any file.
     pub accept: String,
     pub multiple: bool,
 }
@@ -72,26 +44,15 @@ impl Default for UploadRules {
     }
 }
 
-/// What an addition does, as the hook's `addFiles` decides it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AddPlan {
-    /// Whether the files already taken go first, as a single-file upload
-    /// empties itself before each addition.
     pub clears_first: bool,
-    /// The positions, in the added files, of the ones taken.
     pub taken: Vec<usize>,
-    /// The errors to show.
     pub errors: Vec<String>,
-    /// Whether the whole addition is refused for passing `max_files`: the
-    /// hook then keeps its files and its input as they were.
     pub is_refused: bool,
 }
 
-/// `x.toFixed(digits)` as JavaScript writes it: the nearest decimal, a
-/// tie going to the larger one.
 fn to_fixed(value: f64, digits: usize) -> String {
-    // A double of at least one has at most 52 binary digits after its
-    // point, so 60 decimal digits write it exactly.
     let exact = format!("{value:.60}");
     let Some((whole, fraction)) = exact.split_once('.') else {
         return exact;
@@ -114,8 +75,6 @@ fn to_fixed(value: f64, digits: usize) -> String {
     format!("{integer}.{decimals}")
 }
 
-/// `formatBytes`: the size in the largest unit that keeps it at one or
-/// more, with at most `decimals` decimals and no space, such as `1.5KB`.
 pub fn format_bytes(bytes: u64, decimals: i32) -> String {
     if bytes == 0 {
         return "0 Bytes".to_string();
@@ -133,12 +92,10 @@ pub fn format_bytes(bytes: u64, decimals: i32) -> String {
     format!("{number}{unit}")
 }
 
-/// `formatBytes` with its default two decimals.
 pub fn format_size(bytes: u64) -> String {
     format_bytes(bytes, 2)
 }
 
-/// The error for files over the size limit, as an addition reports it.
 pub fn size_error_of(is_multiple: bool, max_size: u64) -> String {
     let readable_size = format_size(max_size);
     if is_multiple {
@@ -147,13 +104,10 @@ pub fn size_error_of(is_multiple: bool, max_size: u64) -> String {
     format!("File exceeds the maximum size of {readable_size}.")
 }
 
-/// The error for an addition past `max_files`.
 pub fn count_error_of(max_files: usize) -> String {
     format!("You can only upload a maximum of {max_files} files.")
 }
 
-/// The extension the hook compares, with its dot: what follows the last
-/// dot, or the whole name when it has none.
 fn extension_of(name: &str) -> String {
     let last_part = name.rsplit('.').next().unwrap_or(name);
     format!(".{last_part}")
@@ -172,7 +126,6 @@ fn matches_accepted(accepted: &str, file: &FileFacts) -> bool {
     file.media_type == accepted
 }
 
-/// Whether `accept` takes the file: `*` takes any.
 pub fn is_accepted(accept: &str, file: &FileFacts) -> bool {
     if accept == ANY_TYPE {
         return true;
@@ -188,7 +141,6 @@ fn is_over_size(file: &FileFacts, max_size: Option<u64>) -> bool {
     file.size > limit
 }
 
-/// `validateFile`: the error for one file, or `None` when it is taken.
 pub fn file_error_of(file: &FileFacts, rules: &UploadRules) -> Option<String> {
     if let Some(limit) = rules.max_size {
         let is_too_large = file.size > limit;
@@ -229,11 +181,6 @@ fn passes_count(existing_count: usize, added_count: usize, rules: &UploadRules) 
     total <= limit
 }
 
-/// `addFiles`: which of `added` join `existing`, and the errors to show.
-/// A multiple upload skips a file it already has (same name and size) and
-/// refuses the whole addition past `max_files`; a single upload empties
-/// itself first. `existing` is what the hook held before the addition,
-/// as React's closure reads it.
 pub fn plan_added(existing: &[FileFacts], added: &[FileFacts], rules: &UploadRules) -> AddPlan {
     let clears_first = !rules.multiple;
     let mut plan = AddPlan {
@@ -288,9 +235,7 @@ mod tests {
 
     #[test]
     fn rounds_a_tie_up_as_to_fixed_does() {
-        // 1.125 is exact in binary: JavaScript gives 1.13, round-half-even 1.12.
         assert_eq!(to_fixed(1.125, 2), "1.13");
-        // 1.005 is just under in binary, so it stays 1.00.
         assert_eq!(to_fixed(1.005, 2), "1.00");
         assert_eq!(to_fixed(1023.996, 2), "1024.00");
         assert_eq!(to_fixed(2.5, 0), "3");

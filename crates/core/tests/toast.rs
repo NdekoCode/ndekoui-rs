@@ -7,7 +7,6 @@ use ndekoui_core::toast::{
     toast_style, toaster_style,
 };
 
-/// A toast as a flavour keeps it: an id and a title.
 #[derive(Clone, Debug, PartialEq)]
 struct Record {
     id: ToastId,

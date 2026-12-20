@@ -1,8 +1,3 @@
-//! The tabs of Base UI 1.9.0, without a DOM: which way the choice moved,
-//! when the highlight follows the chosen tab, how the keys move through the
-//! list on top of `composite`, and where the indicator under the chosen tab
-//! stands. Each flavour reads the page and applies the answers.
-
 use crate::Orientation;
 use crate::composite::{CompositeOptions, CompositeOrientation};
 use crate::js::{js_number, js_round};
@@ -12,25 +7,17 @@ const LEFT: &str = "left";
 const RIGHT: &str = "right";
 const UP: &str = "up";
 const DOWN: &str = "down";
-/// A computed `transform` or `translate` without one.
 const NO_TRANSFORM: &str = "none";
 const MATRIX: &str = "matrix(";
 const MATRIX_3D: &str = "matrix3d(";
 const MATRIX_SEPARATOR: &str = ", ";
 const PERCENT: char = '%';
-/// How far the tab's box may stand from its place in the layout, in
-/// pixels, for the indicator to follow the box, as Base UI allows for
-/// rounding.
 const MAX_LAYOUT_ROUNDING_ERROR: f64 = 2.0;
-/// The values of a 2D and of a 3D matrix.
 const MATRIX_2D_VALUES: usize = 6;
 const MATRIX_3D_VALUES: usize = 16;
 
-/// Which way the choice moved, as Base UI writes it in
-/// `data-activation-direction`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ActivationDirection {
-    /// No move yet, or no way to tell.
     #[default]
     None,
     Left,
@@ -40,7 +27,6 @@ pub enum ActivationDirection {
 }
 
 impl ActivationDirection {
-    /// The attribute's value.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::None => NONE,
@@ -66,19 +52,12 @@ impl ActivationDirection {
     }
 }
 
-/// A chosen tab, as the page shows it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ChosenTab<'a> {
-    /// The tab's value.
     pub value: &'a str,
-    /// The left edge of the tab's box in a row, its top edge in a column,
-    /// or `None` when the page has no such tab.
     pub edge: Option<f64>,
 }
 
-/// Which way the choice moved from `last` to `next`, as Base UI's tabs
-/// compute it: from the tabs' boxes, or from their values when the page
-/// lacks one of the two tabs. `None` when either choice is empty.
 pub fn activation_direction(
     orientation: Orientation,
     last: Option<ChosenTab>,
@@ -99,8 +78,6 @@ pub fn activation_direction(
     ActivationDirection::None
 }
 
-/// Base UI compares the values themselves when the page lacks a tab: the
-/// later value lies forward. Two missing tabs give no direction.
 fn direction_of_values(
     orientation: Orientation,
     last: ChosenTab,
@@ -117,33 +94,20 @@ fn direction_of_values(
     ActivationDirection::backward(orientation)
 }
 
-/// A tab, as it stands when the chosen value changes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct TabStanding {
-    /// Whether the tab is the chosen one.
     pub is_chosen: bool,
-    /// Whether it is the highlighted item of its list.
     pub is_highlighted: bool,
-    /// Whether the focus is inside the list.
     pub has_focus_in_list: bool,
-    /// Whether the tab is disabled.
     pub is_disabled: bool,
 }
 
-/// Whether the highlight moves to a tab that has just been chosen, as Base
-/// UI's tab does after a render: unless the focus is in the list, where the
-/// keys already moved it, or the tab is disabled.
 pub fn highlight_follows_choice(tab: TabStanding) -> bool {
     let needs_move = tab.is_chosen && !tab.is_highlighted;
     let is_free = !tab.has_focus_in_list && !tab.is_disabled;
     needs_move && is_free
 }
 
-/// How the keys move the highlight through a tab list, as Base UI's
-/// `TabsList` sets up its composite: the arrows of the list's orientation,
-/// Home and End, and the loop unless `loop_focus` is false. A press with a
-/// modifier key is left alone, and the page reads left to right, as
-/// ndekoui's pages do.
 pub fn list_options(orientation: Orientation, loop_focus: bool) -> CompositeOptions {
     CompositeOptions {
         orientation: arrows_of(orientation),
@@ -154,8 +118,6 @@ pub fn list_options(orientation: Orientation, loop_focus: bool) -> CompositeOpti
     }
 }
 
-/// The arrows of a list that lies one way: left and right across the page,
-/// up and down along it.
 fn arrows_of(orientation: Orientation) -> CompositeOrientation {
     match orientation {
         Orientation::Horizontal => CompositeOrientation::Horizontal,
@@ -163,33 +125,20 @@ fn arrows_of(orientation: Orientation) -> CompositeOrientation {
     }
 }
 
-/// What a flavour reads from the page for the chosen tab, in CSS pixels.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TabReading {
-    /// The tab's place in the layout, from the list's padding box: the
-    /// `offsetLeft` and `offsetTop` of the tab and of its offset parents,
-    /// less the list's own and the scroll of the elements between them.
     pub layout_left: f64,
     pub layout_top: f64,
-    /// The left and top edges of the tab's `getBoundingClientRect`, less
-    /// the list's.
     pub rect_left: f64,
     pub rect_top: f64,
-    /// The tab's computed `transform`, such as `none` or `matrix(1, 0, 0,
-    /// 1, 4, 0)`.
     pub transform: String,
-    /// The tab's computed `translate`, such as `none` or `4px 10%`.
     pub translate: String,
-    /// The tab's size, as `getCssDimensions` reads it.
     pub size: CssSize,
 }
 
-/// What a flavour reads from the page for the list.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ListReading {
-    /// The list's size, as `getCssDimensions` reads it.
     pub size: CssSize,
-    /// The width and height of its `getBoundingClientRect`.
     pub rect_width: f64,
     pub rect_height: f64,
     pub scroll_left: f64,
@@ -200,9 +149,6 @@ pub struct ListReading {
     pub scroll_height: f64,
 }
 
-/// An element's size as Base UI's `getCssDimensions` reads it: its
-/// computed `width` and `height`, as text, and its `offsetWidth` and
-/// `offsetHeight`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CssSize {
     pub css_width: String,
@@ -212,8 +158,6 @@ pub struct CssSize {
 }
 
 impl CssSize {
-    /// The width and height: the computed ones, unless rounding them
-    /// misses the offset size, which then wins.
     pub fn dimensions(&self) -> (f64, f64) {
         let width = number_or_zero(&self.css_width);
         let height = number_or_zero(&self.css_height);
@@ -227,7 +171,6 @@ impl CssSize {
     }
 }
 
-/// Where the indicator stands, from the list's padding box, in CSS pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct IndicatorBox {
     pub left: f64,
@@ -239,15 +182,12 @@ pub struct IndicatorBox {
 }
 
 impl IndicatorBox {
-    /// Whether the page draws the indicator: once the chosen tab has a
-    /// size, so it never shows before the layout has settled.
     pub fn is_drawn(&self) -> bool {
         let has_width = self.width > 0.0;
         let has_height = self.height > 0.0;
         has_width && has_height
     }
 
-    /// The indicator's inline style: the CSS variables its classes read.
     pub fn style(&self) -> String {
         let declarations = [
             ("--active-tab-left", self.left),
@@ -267,10 +207,6 @@ fn declaration_of((name, pixels): (&str, f64)) -> String {
     format!("{name}:{number}px")
 }
 
-/// Where the indicator stands under the chosen tab, as Base UI's
-/// `TabsIndicator` measures it: at the tab's box when it agrees with the
-/// tab's place in the layout, once the tab's own translation is taken
-/// out, else at that place, as when a scale or a rotation moves the box.
 pub fn indicator_box(tab: &TabReading, list: &ListReading) -> IndicatorBox {
     let (width, height) = tab.size.dimensions();
     let (list_width, list_height) = list.size.dimensions();
@@ -300,8 +236,6 @@ pub fn indicator_box(tab: &TabReading, list: &ListReading) -> IndicatorBox {
     }
 }
 
-/// How much the list is scaled along one side: its drawn size over its
-/// CSS size, or 1 without a CSS size.
 fn scale_of(drawn: f64, css: f64) -> f64 {
     let has_size = css > 0.0;
     if !has_size {
@@ -310,16 +244,12 @@ fn scale_of(drawn: f64, css: f64) -> f64 {
     drawn / css
 }
 
-/// The tab's own translation: the one of its `transform` matrix plus its
-/// `translate`, whose percentages read against the tab's offset size.
 fn translation_of(tab: &TabReading) -> (f64, f64) {
     let (matrix_x, matrix_y) = matrix_translation(&tab.transform);
     let (translate_x, translate_y) = translate_lengths(&tab.translate, &tab.size);
     (matrix_x + translate_x, matrix_y + translate_y)
 }
 
-/// The translation of a computed `transform`: the 5th and 6th values of a
-/// 2D matrix, the 13th and 14th of a 3D one, nothing otherwise.
 fn matrix_translation(transform: &str) -> (f64, f64) {
     let has_none = transform.is_empty() || transform == NO_TRANSFORM;
     if has_none {
@@ -338,7 +268,6 @@ fn matrix_translation(transform: &str) -> (f64, f64) {
     (0.0, 0.0)
 }
 
-/// The numbers inside the first `matrix(…)` or `matrix3d(…)` of the text.
 fn matrix_values(transform: &str) -> Option<Vec<f64>> {
     let start_2d = transform.find(MATRIX).map(|start| start + MATRIX.len());
     let start_3d = transform
@@ -353,8 +282,6 @@ fn matrix_values(transform: &str) -> Option<Vec<f64>> {
     Some(values.collect())
 }
 
-/// The two lengths of a computed `translate`, in pixels. A length that is
-/// neither a number nor a percentage, such as a `calc()`, counts as none.
 fn translate_lengths(translate: &str, size: &CssSize) -> (f64, f64) {
     let has_none = translate.is_empty() || translate == NO_TRANSFORM;
     if has_none {
@@ -384,7 +311,6 @@ fn length_of(value: &str, reference: f64) -> f64 {
     number
 }
 
-/// JavaScript's `parseFloat(text) || 0`.
 fn number_or_zero(text: &str) -> f64 {
     let number = parse_float(text);
     let is_number = !number.is_nan();
@@ -394,8 +320,6 @@ fn number_or_zero(text: &str) -> f64 {
     0.0
 }
 
-/// JavaScript's `parseFloat`: the longest number at the start of the text,
-/// after its leading spaces, or NaN.
 fn parse_float(text: &str) -> f64 {
     let trimmed = text.trim_start();
     let length = number_prefix_length(trimmed);
@@ -403,8 +327,6 @@ fn parse_float(text: &str) -> f64 {
     prefix.parse::<f64>().unwrap_or(f64::NAN)
 }
 
-/// The length of the decimal number at the start of `text`: a sign,
-/// digits, a point, more digits and an exponent, each optional.
 fn number_prefix_length(text: &str) -> usize {
     let bytes = text.as_bytes();
     let mut end = 0;
@@ -436,7 +358,6 @@ fn digits_end(bytes: &[u8], start: usize) -> usize {
     end
 }
 
-/// Where an exponent such as `e-3` ends, or `start` when there is none.
 fn exponent_end(bytes: &[u8], start: usize) -> usize {
     let has_marker = matches!(bytes.get(start), Some(b'e' | b'E'));
     if !has_marker {

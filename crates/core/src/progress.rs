@@ -1,32 +1,21 @@
-//! The progress bar of Base UI 1.9.0, without a DOM: its status, how far
-//! it went as a share of its range, the value it announces and the style
-//! its indicator takes.
-
 use crate::js::js_number;
 use crate::number_format::{NumberFormat, NumberFormatOptions, NumberStyle};
 
-/// What a progress bar with no measurable value announces.
 pub const INDETERMINATE_VALUE_TEXT: &str = "indeterminate progress";
 
-/// The share of the range, as `Intl.NumberFormat` writes a percentage.
 const PERCENT_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Percent,
     ..NumberFormatOptions::new()
 };
 
-/// Where a task stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ProgressStatus {
-    /// No value tells how far the task went.
     Indeterminate,
-    /// The task is under way.
     Progressing,
-    /// The value reached the end of the range.
     Complete,
 }
 
 impl ProgressStatus {
-    /// The data attribute each part carries for the status.
     pub fn data_attribute(self) -> &'static str {
         match self {
             Self::Indeterminate => "data-indeterminate",
@@ -35,30 +24,20 @@ impl ProgressStatus {
         }
     }
 
-    /// Whether no value tells how far the task went.
     pub fn is_indeterminate(self) -> bool {
         self == Self::Indeterminate
     }
 }
 
-/// A progress bar's state, as Base UI's `Progress.Root` works it out from
-/// its `value`, `min`, `max` and `format`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProgressState {
-    /// Where the task stands.
     pub status: ProgressStatus,
-    /// How far the value went, from 0 to 100, when it is measurable.
     pub percentage: Option<f64>,
-    /// The value kept inside the range, when it is measurable.
     pub value: Option<f64>,
-    /// The value as `Progress.Value` writes it: the share as a percentage,
-    /// or the value in `format`; empty when it is not measurable.
     pub formatted: String,
 }
 
 impl ProgressState {
-    /// The state of a bar from `min` to `max` at `value`. A missing or
-    /// non-finite value leaves the bar indeterminate.
     pub fn new(value: Option<f64>, min: f64, max: f64, format: Option<&NumberFormat>) -> Self {
         let Some(measured) = value.filter(|number| number.is_finite()) else {
             return Self::indeterminate();
@@ -85,8 +64,6 @@ impl ProgressState {
         }
     }
 
-    /// The default `aria-valuetext`: the formatted value, or
-    /// "indeterminate progress".
     pub fn default_value_text(&self) -> String {
         if self.status.is_indeterminate() {
             return INDETERMINATE_VALUE_TEXT.to_string();
@@ -94,12 +71,10 @@ impl ProgressState {
         self.formatted.clone()
     }
 
-    /// `aria-valuenow`, as React writes the number.
     pub fn value_now_text(&self) -> Option<String> {
         self.value.map(js_number)
     }
 
-    /// What `Progress.Value` shows: nothing while indeterminate.
     pub fn value_display(&self) -> Option<String> {
         if self.status.is_indeterminate() {
             return None;
@@ -107,10 +82,6 @@ impl ProgressState {
         Some(self.formatted.clone())
     }
 
-    /// The `style` of `Progress.Indicator`: its own width as the share of
-    /// the range, then `caller_style` over it. A caller's property takes the
-    /// place of the indicator's own, as an object spread does. `None` when
-    /// both are empty, as React leaves out an empty style.
     pub fn indicator_style(&self, caller_style: Option<&str>) -> Option<String> {
         let mut declarations = self.own_indicator_declarations();
         let caller_text = caller_style.unwrap_or_default();
@@ -137,18 +108,15 @@ impl ProgressState {
     }
 }
 
-/// A number as React writes it in an attribute.
 pub fn number_text(value: f64) -> String {
     js_number(value)
 }
 
-/// `share` as a CSS percentage, as a template string writes it: `40%`.
 pub fn percent_length(share: f64) -> String {
     let number = js_number(share);
     format!("{number}%")
 }
 
-/// Base UI's `valueToPercent`.
 fn value_to_percent(value: f64, min: f64, max: f64) -> f64 {
     let span = max - min;
     let travelled = (value - min) * 100.0;
@@ -162,7 +130,6 @@ fn zero_if_nan(value: f64) -> f64 {
     value
 }
 
-/// Base UI's `clamp`: `Math.max(min, Math.min(value, max))`.
 fn clamp(value: f64, min: f64, max: f64) -> f64 {
     let capped = value.min(max);
     min.max(capped)
@@ -175,7 +142,6 @@ fn status_of(clamped: f64, max: f64) -> ProgressStatus {
     ProgressStatus::Progressing
 }
 
-/// The value in `format`, or else the share as a percentage.
 fn formatted_of(clamped: f64, percentage: f64, format: Option<&NumberFormat>) -> String {
     if let Some(chosen) = format {
         return chosen.format(clamped);
@@ -186,7 +152,6 @@ fn formatted_of(clamped: f64, percentage: f64, format: Option<&NumberFormat>) ->
     percent.format(fraction)
 }
 
-/// The `property: value` pairs of a style text, in order.
 fn declarations_of(style: &str) -> Vec<(String, String)> {
     let mut declarations = Vec::new();
     for declaration in style.split(';') {
@@ -200,7 +165,6 @@ fn declarations_of(style: &str) -> Vec<(String, String)> {
     declarations
 }
 
-/// Sets `property` in place when it is there, else at the end.
 fn set_declaration(declarations: &mut Vec<(String, String)>, property: String, value: String) {
     let existing = declarations.iter_mut().find(|(name, _)| *name == property);
     if let Some(entry) = existing {

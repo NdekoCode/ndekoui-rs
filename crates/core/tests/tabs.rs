@@ -1,7 +1,3 @@
-//! The tabs of Base UI 1.9.0: which way the choice moved, when the
-//! highlight follows the chosen tab, and where the indicator under the
-//! chosen tab stands, from what the page reads.
-
 use ndekoui_core::Orientation;
 use ndekoui_core::composite::{CompositeItem, CompositeOrientation, Modifiers, composite_key_down};
 use ndekoui_core::tabs::{

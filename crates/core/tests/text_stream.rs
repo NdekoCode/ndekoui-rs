@@ -1,6 +1,3 @@
-//! The stream of a chat reply, as ndekoui's chat-response-stream reveals it:
-//! its delays, its chunks, its pieces and its progress.
-
 use ndekoui_core::text_stream::{
     DEFAULT_SPEED, SourcedProgress, StreamMode, StreamProgress, StreamSegment, character_pieces_of,
     chunk_size_of, delay_of, pieces_of, revealed_pieces_of, segments_of, word_pieces_of,

@@ -1,19 +1,9 @@
-//! Drag with momentum as motion 14.9.1 moves an element: the pull past its
-//! bounds, the pointer's speed and the release. The expected values are the
-//! ones motion-dom's `applyConstraints`, `calcViewportConstraints`,
-//! `getVelocity`, `getPanInfo` and `inertia` give in Node 24.12.0. Each
-//! release is played as motion's `JSAnimation` plays it: measured in 50 ms
-//! steps, then sampled once every sixtieth of a second, rounded to the
-//! millisecond.
-
 use ndekoui_core::motion::{
     AxisBounds, AxisElastic, BoxSides, DragAxis, DragBounds, DragDirection, DragElastic,
     DragRelease, InertiaOptions, PageBox, PanHistory, PanSample, Point, RELEASE_FRAME, Release,
     constrain, is_drag, release_path,
 };
 
-/// How far a value may stray from motion's: the last digits of an
-/// exponential can differ from one engine to another.
 const TOLERANCE: f64 = 1e-9;
 
 const MOMENTUM_ELASTIC: DragRelease = DragRelease {
@@ -56,7 +46,6 @@ fn assert_close(actual: f64, expected: f64) {
     assert!(gap <= allowed, "{actual} is not {expected}");
 }
 
-/// Checks the release at each frame given.
 fn assert_path(path: &[f64], expected: &[(usize, f64)]) {
     for (frame, value) in expected {
         assert_close(path[*frame], *value);

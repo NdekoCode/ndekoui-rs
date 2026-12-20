@@ -1,6 +1,3 @@
-//! Rust: the scopes of the TextMate grammar Shiki reads, coloured as the
-//! GitHub themes paint them.
-
 use super::{Piece, Tone, quoted_end, run_end};
 
 const KEYWORDS: [&str; 35] = [
@@ -46,8 +43,6 @@ fn starts_with_at(characters: &[char], at: usize, text: &str) -> bool {
     expected.all(|character| found.next() == Some(&character))
 }
 
-/// The index after a block comment that starts at `start`: such comments
-/// nest.
 fn block_comment_end(characters: &[char], start: usize) -> usize {
     let mut depth = 0;
     let mut at = start;
@@ -70,8 +65,6 @@ fn block_comment_end(characters: &[char], start: usize) -> usize {
     characters.len()
 }
 
-/// The index after a string that starts at `start`. Unlike a string of the
-/// other grammars, a Rust string goes on over a line break.
 fn string_end(characters: &[char], start: usize) -> usize {
     let mut at = start + 1;
     while at < characters.len() {
@@ -88,8 +81,6 @@ fn string_end(characters: &[char], start: usize) -> usize {
     characters.len()
 }
 
-/// The index after a raw string, such as `r#"…"#`, when one starts at
-/// `start`.
 fn raw_string_end(characters: &[char], start: usize) -> Option<usize> {
     let is_raw = characters[start] == 'r';
     if !is_raw {
@@ -113,8 +104,6 @@ fn raw_string_end(characters: &[char], start: usize) -> Option<usize> {
     Some(characters.len())
 }
 
-/// The index after a character such as `'a'` or `'\n'`, when the quote at
-/// `start` opens one and not a lifetime.
 fn character_end(characters: &[char], start: usize) -> Option<usize> {
     let next = characters.get(start + 1)?;
     if *next == '\\' {
@@ -127,7 +116,6 @@ fn character_end(characters: &[char], start: usize) -> Option<usize> {
     None
 }
 
-/// The index after a number: `0..3` holds two of them, `0.5` is one.
 fn number_end(characters: &[char], start: usize) -> usize {
     let whole = run_end(characters, start, is_word_part);
     let has_point = characters.get(whole) == Some(&'.');
@@ -146,7 +134,6 @@ fn is_capitals(word: &str) -> bool {
     has_several && has_capital && !has_small
 }
 
-/// The colour of a word, from the word and what follows it.
 fn tone_of_word(word: &str, characters: &[char], end: usize) -> Tone {
     if KEYWORDS.contains(&word) {
         return Tone::Keyword;
@@ -168,15 +155,12 @@ fn tone_of_word(word: &str, characters: &[char], end: usize) -> Tone {
     Tone::Plain
 }
 
-/// Whether the `!` at `end` makes the word before it a macro, as in
-/// `view!`, and not a comparison, as in `a!=b`.
 fn is_macro_mark(characters: &[char], end: usize) -> bool {
     let has_mark = characters.get(end) == Some(&'!');
     let is_comparison = characters.get(end + 1) == Some(&'=');
     has_mark && !is_comparison
 }
 
-/// The end and the colour of the piece that starts at `at`.
 fn piece_at(characters: &[char], at: usize) -> (usize, Tone) {
     if starts_with_at(characters, at, LINE_COMMENT) {
         let end = run_end(characters, at, |character| character != '\n');
@@ -220,7 +204,6 @@ fn piece_at(characters: &[char], at: usize) -> (usize, Tone) {
     (at + 1, Tone::Plain)
 }
 
-/// The pieces of a Rust file.
 pub(super) fn pieces_of(code: &str) -> Vec<Piece> {
     let characters: Vec<char> = code.chars().collect();
     let mut pieces = Vec::new();

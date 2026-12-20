@@ -1,6 +1,3 @@
-//! The accordion of Base UI 1.9.0: which items stay open as one opens or
-//! closes, and each item's `data-index`.
-
 use ndekoui_core::accordion::{
     ACCORDION_PANEL_VARIABLES, NO_INDEX, is_item_open, item_index, next_value,
 };

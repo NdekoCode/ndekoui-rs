@@ -1,24 +1,15 @@
-//! The value while it is being typed, each part empty or set (React
-//! Stately's `IncompleteDate`), and the whole value it stands for.
-
 use super::{FieldValue, MAX_YEAR, SegmentKind, TimeValue};
 use crate::date::{CalendarDate, days_in_month};
 
-/// The parts a field holds, and the clock of its hour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct Layout {
-    /// The era, year, month and day.
     pub(super) has_date: bool,
-    /// The hour, with its day period on a 12-hour clock.
     pub(super) has_hour: bool,
-    /// The minute.
     pub(super) has_minute: bool,
-    /// The hour runs from 1 to 12 with AM or PM, else from 0 to 23.
     pub(super) is_twelve_hour: bool,
 }
 
 impl Layout {
-    /// The parts that make a value whole (`displaySegments`).
     pub(super) fn value_segments(self) -> Vec<SegmentKind> {
         let mut segments = Vec::new();
         if self.has_date {
@@ -43,17 +34,13 @@ impl Layout {
     }
 }
 
-/// An era of the Gregorian calendar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum Era {
-    /// Before the common era, `BC`.
     BeforeCommonEra,
-    /// The common era, `AD`.
     CommonEra,
 }
 
 impl Era {
-    /// The era's place in `getEras()`: 0 for BC, 1 for AD.
     pub(super) fn index(self) -> i32 {
         match self {
             Self::BeforeCommonEra => 0,
@@ -61,7 +48,6 @@ impl Era {
         }
     }
 
-    /// The era at `index`, AD past BC.
     fn of_index(index: i32) -> Self {
         let is_first = index <= 0;
         if is_first {
@@ -70,7 +56,6 @@ impl Era {
         Self::CommonEra
     }
 
-    /// The era as `{ era: 'short' }` writes it.
     pub(super) fn short_name(self) -> &'static str {
         match self {
             Self::BeforeCommonEra => "BC",
@@ -78,7 +63,6 @@ impl Era {
         }
     }
 
-    /// The other era.
     fn other(self) -> Self {
         match self {
             Self::BeforeCommonEra => Self::CommonEra,
@@ -87,7 +71,6 @@ impl Era {
     }
 }
 
-/// A whole value: a day of an era and a time of that day.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct Moment {
     era: Era,
@@ -99,7 +82,6 @@ pub(super) struct Moment {
 }
 
 impl Moment {
-    /// Midnight on `date`.
     pub(super) fn midnight(date: CalendarDate) -> Self {
         let year = date.year();
         let is_before_common_era = year <= 0;
@@ -119,7 +101,6 @@ impl Moment {
         }
     }
 
-    /// `value`, a time standing on `today`.
     pub(super) fn of_value(value: FieldValue, today: CalendarDate) -> Self {
         match value {
             FieldValue::Date(date) => Self::midnight(date),
@@ -128,14 +109,12 @@ impl Moment {
         }
     }
 
-    /// The moment on the same day at `time`.
     fn at(mut self, time: TimeValue) -> Self {
         self.hour = time.hour();
         self.minute = time.minute();
         self
     }
 
-    /// The year counted from the start of the common era, 0 for 1 BC.
     fn extended_year(self) -> i32 {
         match self.era {
             Era::BeforeCommonEra => 1 - self.year,
@@ -143,29 +122,24 @@ impl Moment {
         }
     }
 
-    /// The day.
     pub(super) fn date(self) -> CalendarDate {
         let year = self.extended_year();
         let day = CalendarDate::new(year, self.month, self.day);
         day.unwrap_or_else(|| CalendarDate::from_days_since_epoch(0))
     }
 
-    /// The era.
     pub(super) fn era(self) -> Era {
         self.era
     }
 
-    /// The hour, from 0 to 23.
     pub(super) fn hour(self) -> u32 {
         self.hour
     }
 
-    /// The minute.
     pub(super) fn minute(self) -> u32 {
         self.minute
     }
 
-    /// The value a field of `layout` holds.
     pub(super) fn field_value(self, layout: Layout) -> FieldValue {
         let time = TimeValue {
             hour: self.hour,
@@ -181,7 +155,6 @@ impl Moment {
         FieldValue::DateTime(self.date(), time)
     }
 
-    /// The part of `kind`, as a draft holds it.
     fn part(self, kind: SegmentKind) -> Option<i32> {
         match kind {
             SegmentKind::Era => Some(self.era.index()),
@@ -194,7 +167,6 @@ impl Moment {
         }
     }
 
-    /// Brings each part into its range (`constrain`).
     fn constrain(mut self) -> Self {
         self.year = self.year.clamp(1, MAX_YEAR);
         self.month = self.month.clamp(1, 12);
@@ -207,10 +179,8 @@ impl Moment {
     }
 }
 
-/// The parts typed so far.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub(super) struct Draft {
-    /// The hour runs from 1 to 12 with a day period, else from 0 to 23.
     is_twelve_hour: bool,
     era: Option<Era>,
     year: Option<i32>,
@@ -222,7 +192,6 @@ pub(super) struct Draft {
 }
 
 impl Draft {
-    /// A draft with every part empty.
     pub(super) fn empty(layout: Layout) -> Self {
         Self {
             is_twelve_hour: layout.is_twelve_hour,
@@ -230,8 +199,6 @@ impl Draft {
         }
     }
 
-    /// The parts of `value` a field of `layout` shows, the hour on its
-    /// clock.
     pub(super) fn of_value(layout: Layout, value: Option<Moment>) -> Self {
         let mut draft = Self::empty(layout);
         let Some(value) = value else {
@@ -254,8 +221,6 @@ impl Draft {
         draft
     }
 
-    /// `hour` of a day on the draft's clock: its day period, none on a
-    /// 24-hour clock, and the hour it shows (`toHourCycle`).
     pub(super) fn on_clock(&self, hour: i32) -> (Option<i32>, i32) {
         if !self.is_twelve_hour {
             return (None, hour);
@@ -264,12 +229,10 @@ impl Draft {
         (Some(day_period), shown)
     }
 
-    /// The era.
     pub(super) fn era(&self) -> Option<Era> {
         self.era
     }
 
-    /// The part of `kind`, the era as its index.
     pub(super) fn get(&self, kind: SegmentKind) -> Option<i32> {
         match kind {
             SegmentKind::Era => self.era.map(Era::index),
@@ -283,7 +246,6 @@ impl Draft {
         }
     }
 
-    /// Sets the part of `kind`.
     fn put(&mut self, kind: SegmentKind, value: Option<i32>) {
         match kind {
             SegmentKind::Era => self.era = value.map(Era::of_index),
@@ -297,7 +259,6 @@ impl Draft {
         }
     }
 
-    /// The smallest and largest value of `kind` (`getSegmentLimits`).
     pub(super) fn limits(&self, kind: SegmentKind) -> (i32, i32) {
         match kind {
             SegmentKind::Era => (0, 1),
@@ -311,8 +272,6 @@ impl Draft {
         }
     }
 
-    /// The draft with the hour, its day period and, for `layout`, the
-    /// minute of `time`.
     pub(super) fn with_time_of_day(&self, time: TimeValue, layout: Layout) -> Self {
         let mut next = *self;
         let (day_period, hour) = self.on_clock(time.hour() as i32);
@@ -324,7 +283,6 @@ impl Draft {
         next
     }
 
-    /// The smallest and largest hour on the draft's clock.
     pub(super) fn hour_limits(&self) -> (i32, i32) {
         if self.is_twelve_hour {
             return (1, 12);
@@ -332,8 +290,6 @@ impl Draft {
         (0, 23)
     }
 
-    /// The value React Aria gives the segment of `kind`: an empty era
-    /// stands at the last one.
     pub(super) fn limit_value(&self, kind: SegmentKind) -> Option<i32> {
         let is_era = kind == SegmentKind::Era;
         if is_era {
@@ -343,23 +299,18 @@ impl Draft {
         self.get(kind)
     }
 
-    /// Whether every part of `segments` is set.
     pub(super) fn is_complete(&self, segments: &[SegmentKind]) -> bool {
         segments.iter().all(|kind| self.get(*kind).is_some())
     }
 
-    /// Whether every part of `segments` is empty.
     pub(super) fn is_cleared(&self, segments: &[SegmentKind]) -> bool {
         segments.iter().all(|kind| self.get(*kind).is_none())
     }
 
-    /// Whether `moment` holds the parts of `segments` as the draft does,
-    /// that is, nothing was brought into range (`validate`).
     pub(super) fn matches(&self, moment: Moment, segments: &[SegmentKind]) -> bool {
         segments.iter().all(|kind| self.matches_part(moment, *kind))
     }
 
-    /// Whether `moment` holds the part of `kind` as the draft does.
     fn matches_part(&self, moment: Moment, kind: SegmentKind) -> bool {
         let is_hour_part = matches!(kind, SegmentKind::Hour | SegmentKind::DayPeriod);
         if is_hour_part {
@@ -371,8 +322,6 @@ impl Draft {
         self.get(kind) == moment.part(kind)
     }
 
-    /// The draft with `kind` set to `value` (`set`): a new hour takes the
-    /// placeholder's day period, a new year its era.
     pub(super) fn set(&self, kind: SegmentKind, value: i32, placeholder: Moment) -> Self {
         let mut next = *self;
         next.put(kind, Some(value));
@@ -380,7 +329,6 @@ impl Draft {
         next
     }
 
-    /// The day period of a new hour, the era of a new year.
     fn fill_companions(&mut self, kind: SegmentKind, placeholder: Moment) {
         let is_hour = kind == SegmentKind::Hour;
         let lacks_period = self.day_period.is_none();
@@ -397,7 +345,6 @@ impl Draft {
         }
     }
 
-    /// The draft with `kind` empty; an empty year empties the era.
     pub(super) fn clear(&self, kind: SegmentKind) -> Self {
         let mut next = *self;
         next.put(kind, None);
@@ -408,8 +355,6 @@ impl Draft {
         next
     }
 
-    /// The draft with `kind` moved by `amount` (`cycle`): an empty part
-    /// takes the placeholder's instead, except the era and the day period.
     pub(super) fn cycle(&self, kind: SegmentKind, amount: i32, placeholder: Moment) -> Self {
         let current = self.get(kind);
         let starts_from_placeholder = !matches!(kind, SegmentKind::DayPeriod | SegmentKind::Era);
@@ -443,7 +388,6 @@ impl Draft {
         next
     }
 
-    /// The draft with the placeholder's part of `kind`.
     fn with_placeholder(&self, kind: SegmentKind, placeholder: Moment) -> Self {
         let mut next = *self;
         let is_hour = kind == SegmentKind::Hour;
@@ -463,8 +407,6 @@ impl Draft {
         next
     }
 
-    /// Moves the year by `amount`, rounded to its multiples, crossing into
-    /// the other era below year 1 (`CalendarDate.cycle('year')`).
     fn cycle_year(&mut self, amount: i32, placeholder: Moment) {
         let mut era = self.era.unwrap_or(placeholder.era);
         let year = self.year.unwrap_or(placeholder.year);
@@ -483,8 +425,6 @@ impl Draft {
         self.year = Some(moved.clamp(1, MAX_YEAR));
     }
 
-    /// The whole value: each empty part taken from `base`, then each part
-    /// brought into range (`toValue`).
     pub(super) fn to_moment(self, layout: Layout, base: Moment) -> Moment {
         let mut moment = base;
         if layout.has_date {
@@ -500,9 +440,6 @@ impl Draft {
         moment.constrain()
     }
 
-    /// The hour of the day the draft stands for. On a 12-hour clock an
-    /// empty hour is midnight, or noon after PM; on a 24-hour clock it is
-    /// `base`'s.
     fn day_hour(&self, base: Moment) -> i32 {
         if !self.is_twelve_hour {
             let hour = non_negative(self.hour, base.hour);
@@ -520,7 +457,6 @@ impl Draft {
     }
 }
 
-/// `part` when set, else `base`, kept at zero or above.
 fn non_negative(part: Option<i32>, base: u32) -> u32 {
     let Some(part) = part else {
         return base;
@@ -528,8 +464,6 @@ fn non_negative(part: Option<i32>, base: u32) -> u32 {
     part.max(0) as u32
 }
 
-/// `hour` of a day on a 12-hour clock: its day period (0 for AM) and its
-/// hour from 1 to 12 (`toHourCycle` for `h12`).
 pub(super) fn to_twelve_hour(hour: i32) -> (i32, i32) {
     let is_afternoon = hour >= 12;
     let mut day_period = 0;
@@ -548,7 +482,6 @@ pub(super) fn to_twelve_hour(hour: i32) -> (i32, i32) {
     (day_period, shown)
 }
 
-/// The hour of the day of `hour` on a 12-hour clock (`fromHourCycle`).
 fn from_twelve_hour(hour: i32, day_period: i32) -> i32 {
     let mut day_hour = hour;
     let is_twelve = hour == 12;
@@ -562,9 +495,6 @@ fn from_twelve_hour(hour: i32, day_period: i32) -> i32 {
     day_hour
 }
 
-/// `value` moved by `amount` between `min` and `max`: past one end it comes
-/// in from the other, and `round` lands on multiples of `amount`
-/// (`cycleValue`).
 fn cycle_value(value: i32, amount: i32, min: i32, max: i32, round: bool) -> i32 {
     if !round {
         return cycle_plain(value, amount, min, max);
@@ -582,7 +512,6 @@ fn cycle_value(value: i32, amount: i32, min: i32, max: i32, round: bool) -> i32 
     moved
 }
 
-/// `value` moved by `amount`, wrapping between `min` and `max`.
 fn cycle_plain(value: i32, amount: i32, min: i32, max: i32) -> i32 {
     let moved = value + amount;
     let is_below = moved < min;
@@ -596,8 +525,6 @@ fn cycle_plain(value: i32, amount: i32, min: i32, max: i32) -> i32 {
     moved
 }
 
-/// `value` rounded up to a multiple of `amount` when it grows, down when
-/// it shrinks.
 fn round_to_step(value: i32, amount: i32) -> i32 {
     let step = amount.abs().max(1);
     let is_growing = amount > 0;
@@ -608,8 +535,6 @@ fn round_to_step(value: i32, amount: i32) -> i32 {
     value.div_euclid(step) * step
 }
 
-/// The year moved by `amount` as `CalendarDate.cycle` moves it: no lower
-/// end, and past 9999 back to 1.
 fn cycle_year_value(year: i32, amount: i32) -> i32 {
     let moved = year + amount.signum();
     let rounded = round_to_step(moved, amount);

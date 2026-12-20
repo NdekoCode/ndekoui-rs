@@ -1,6 +1,3 @@
-//! The values drawn from a text. The expected numbers are the ones
-//! ndekoui's `lib/seeded.ts` gives in Node, for the same texts.
-
 use ndekoui_core::seeded::{hash_of, picked_from};
 
 const ITEMS: [char; 7] = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
@@ -42,7 +39,6 @@ fn a_text_hashes_as_in_ndekoui() {
 fn a_letter_outside_ascii_hashes_by_its_code_point() {
     assert_eq!(hash_of("Tomás Ortega"), 756_534_699);
     assert_eq!(hash_of("東京"), 103_227_088);
-    // A combining accent is a code point of its own.
     assert_eq!(hash_of("e\u{301}"), 2_484_688_179);
 }
 

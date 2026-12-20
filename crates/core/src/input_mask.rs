@@ -1,19 +1,3 @@
-//! Input masks, as `use-mask-input` 3.14.3 lays them on an input with
-//! Inputmask 5.0.10: the input takes only what each slot of the mask
-//! accepts, writes the mask's literals itself, steps the caret over them,
-//! and shows the empty slots with a placeholder character while it has the
-//! focus.
-//!
-//! Only what ndekoui's masks use: `9` (a number), `A` (a letter, written in
-//! capitals) and literal characters, a placeholder of one character or
-//! none, insert mode, and a mask never shown on hover. Optional parts,
-//! quantifiers, alternations, aliases and the other definitions are not
-//! read: their characters count as literals.
-//!
-//! Positions are slots of the mask, as Inputmask counts them: with an
-//! empty placeholder, the text an empty slot leaves out shifts the caret
-//! the same way.
-
 const BACKSPACE: &str = "Backspace";
 const DELETE: &str = "Delete";
 const END: &str = "End";
@@ -21,20 +5,13 @@ const PAGE_DOWN: &str = "PageDown";
 const HOME: &str = "Home";
 const PAGE_UP: &str = "PageUp";
 const ESCAPE: &str = "Escape";
-/// Inputmask's `skipOptionalPartCharacter`: typed on a literal, it writes
-/// that literal.
 const SKIP_CHARACTER: char = ' ';
-/// No slot: Inputmask's `-1`.
 const NONE: isize = -1;
 
-/// What a slot of the mask takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Slot {
-    /// A character the mask writes itself, such as `:` or a space.
     Literal(char),
-    /// `9`: a number, as `\p{N}`.
     Digit,
-    /// `A`: a letter of Inputmask's set, written in capitals.
     Letter,
 }
 
@@ -47,7 +24,6 @@ impl Slot {
         }
     }
 
-    /// Inputmask's `def`: a number has the symbol of `*`.
     fn symbol(self) -> char {
         match self {
             Slot::Literal(literal) => literal,
@@ -68,8 +44,6 @@ impl Slot {
         }
     }
 
-    /// The character the slot holds for `character`: its literal, or the
-    /// letter in capitals.
     fn written(self, character: char) -> char {
         match self {
             Slot::Literal(literal) => literal,
@@ -79,14 +53,11 @@ impl Slot {
     }
 }
 
-/// `\p{N}`, read one UTF-16 unit at a time as Inputmask reads a text.
 fn is_mask_digit(character: char) -> bool {
     let is_single_unit = character.len_utf16() == 1;
     is_single_unit && character.is_numeric()
 }
 
-/// The letters of Inputmask's `A`: `A` to `Z` and `a` to `z`, U+0410 to
-/// U+044F, U+0401, U+0451, U+00C0 to U+00FF, and U+00B5.
 fn is_mask_letter(character: char) -> bool {
     let is_latin = character.is_ascii_alphabetic();
     let is_cyrillic = ('\u{410}'..='\u{44f}').contains(&character);
@@ -96,7 +67,6 @@ fn is_mask_letter(character: char) -> bool {
     is_latin || is_cyrillic || is_yo || is_latin_one || is_micro
 }
 
-/// The capital of `character`, its first character when it has several.
 fn upper_of(character: char) -> char {
     let mut upper = character.to_uppercase();
     let first = upper.next();
@@ -111,15 +81,12 @@ fn unsigned(position: isize) -> usize {
     usize::try_from(position).unwrap_or(0)
 }
 
-/// Where the page puts a caret asked for at `position`: no further than
-/// the end of `text`.
 fn caret_in(text: &str, position: isize) -> isize {
     let length = text.chars().count();
     let end = signed(length);
     position.min(end)
 }
 
-/// The characters of `text` from `start` on, `count` of them at most.
 fn part_of(text: &str, start: usize, count: usize) -> String {
     let characters = text.chars();
     let from_start = characters.skip(start);
@@ -127,15 +94,12 @@ fn part_of(text: &str, start: usize, count: usize) -> String {
     taken.collect()
 }
 
-/// A filled slot: the character it holds, and whether the mask wrote it
-/// itself, as a literal after a filled slot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Filled {
     input: char,
     generated: bool,
 }
 
-/// What a masked input holds, slot by slot: Inputmask's `validPositions`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct MaskValue {
     slots: Vec<Option<Filled>>,
@@ -158,7 +122,6 @@ impl MaskValue {
         *slot = filled;
     }
 
-    /// Empties every slot from `position` on.
     fn clear_from(&mut self, position: isize) {
         let start = unsigned(position);
         let Some(tail) = self.slots.get_mut(start..) else {
@@ -167,9 +130,6 @@ impl MaskValue {
         tail.fill(None);
     }
 
-    /// Inputmask's `getLastValidPosition`: the filled slot closest to
-    /// `closest_to`, the last one for [`NONE`]; the literals the mask wrote
-    /// count only when `strict`.
     fn last_valid(&self, closest_to: isize, strict: bool) -> isize {
         let mut before = NONE;
         let mut after = NONE;
@@ -193,8 +153,6 @@ impl MaskValue {
     }
 }
 
-/// The closer of the last filled slot up to `closest_to` and the last one
-/// from it on, the later one on a tie.
 fn closest_of(before: isize, after: isize, closest_to: isize) -> isize {
     let has_no_before = before == NONE || before == closest_to;
     if has_no_before {
@@ -211,7 +169,6 @@ fn closest_of(before: isize, after: isize, closest_to: isize) -> isize {
     after
 }
 
-/// A selection in slots, `begin` never after `end`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Span {
     begin: isize,
@@ -237,8 +194,6 @@ impl Span {
     }
 }
 
-/// How a character is placed: Inputmask's `strict` and `fromIsValid`,
-/// and the character that writes a literal it is typed on.
 #[derive(Clone, Copy)]
 struct Placing {
     strict: bool,
@@ -247,22 +202,18 @@ struct Placing {
 }
 
 impl Placing {
-    /// A key typed.
     const TYPED: Self = Self {
         strict: false,
         again: false,
         skip: Some(SKIP_CHARACTER),
     };
 
-    /// A character of a text read again, as a paste: Inputmask's
-    /// `checkVal` turns the skip character off.
     const CHECKED: Self = Self {
         strict: false,
         again: false,
         skip: None,
     };
 
-    /// A character placed again as the slots after a change move.
     fn again(self) -> Self {
         Self {
             strict: true,
@@ -272,16 +223,12 @@ impl Placing {
     }
 }
 
-/// Where a character went, and the caret Inputmask sets when the
-/// character only stepped over the literal it matched.
 #[derive(Clone, Copy)]
 struct Placed {
     position: isize,
     caret: Option<isize>,
 }
 
-/// Where Inputmask's `revalidateMask` starts emptying the slots: at the
-/// selection, else at the slot it writes.
 fn cleared_from(span: Span, position: isize) -> isize {
     if span.is_selection() {
         return span.begin;
@@ -289,8 +236,6 @@ fn cleared_from(span: Span, position: isize) -> isize {
     position
 }
 
-/// The first slot whose character moves: the end of the span after a
-/// write, the slot before it after a removal.
 fn first_moved(writes: bool, end: isize) -> isize {
     if writes {
         return end;
@@ -298,9 +243,6 @@ fn first_moved(writes: bool, end: isize) -> isize {
     end - 1
 }
 
-/// Inputmask's last step of `checkVal`, for a mask that starts with a slot
-/// to type in: a literal the text typed on its slot is dropped again when
-/// the slot after it is empty.
 fn drop_free_literals(value: &mut MaskValue, literals: &[isize]) {
     for position in literals.iter().rev() {
         let position = *position;
@@ -317,7 +259,6 @@ fn drop_free_literals(value: &mut MaskValue, literals: &[isize]) {
     }
 }
 
-/// The last filled slot before `position`, else the first slot.
 fn filled_before(value: &MaskValue, position: isize) -> isize {
     let mut index = position - 1;
     while index > 0 && value.at(index).is_none() {
@@ -338,8 +279,6 @@ fn common_prefix(before: &[char], after: &[char]) -> usize {
     count
 }
 
-/// How many characters `before` and `after` end with in common, `room` at
-/// most.
 fn common_suffix(before: &[char], after: &[char], room: usize) -> usize {
     let backward = before.iter().rev();
     let other_backward = after.iter().rev();
@@ -357,7 +296,6 @@ fn common_suffix(before: &[char], after: &[char], room: usize) -> usize {
     count
 }
 
-/// `anchor` when Shift extends the selection, else `position`.
 fn extended_from(anchor: isize, position: isize, shift: bool) -> isize {
     if shift {
         return anchor;
@@ -365,7 +303,6 @@ fn extended_from(anchor: isize, position: isize, shift: bool) -> isize {
     position
 }
 
-/// A mask: its slots and the character an empty slot shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct InputMask {
     slots: Vec<Slot>,
@@ -405,7 +342,6 @@ impl InputMask {
         MaskValue { slots }
     }
 
-    /// What an empty slot shows: its literal, or the placeholder.
     fn shown_empty(&self, position: isize) -> Option<char> {
         let slot = self.slot(position)?;
         match slot {
@@ -422,7 +358,6 @@ impl InputMask {
         self.shown_empty(position)
     }
 
-    /// The text the input shows: Inputmask's buffer.
     fn text(&self, value: &MaskValue) -> String {
         let mut text = String::new();
         for position in 0..self.length() {
@@ -434,8 +369,6 @@ impl InputMask {
         text
     }
 
-    /// The text of the empty slots from `start` to `end`: Inputmask's
-    /// buffer template.
     fn template_between(&self, start: isize, end: isize) -> String {
         let mut text = String::new();
         for position in start..end {
@@ -452,8 +385,6 @@ impl InputMask {
         self.template_between(0, length)
     }
 
-    /// Inputmask's `isMask`: a slot to type in, or, when `fuzzy`, a
-    /// literal the user typed.
     fn is_mask(&self, value: &MaskValue, position: isize, fuzzy: bool) -> bool {
         let is_entry = self.is_entry(position);
         if is_entry {
@@ -466,16 +397,12 @@ impl InputMask {
         filled.is_some_and(|filled| !filled.generated)
     }
 
-    /// Whether `seek_next` steps over `position`: a slot of the mask that
-    /// is not one to type in.
     fn is_stepped_over(&self, value: &MaskValue, position: isize, fuzzy: bool) -> bool {
         let is_inside = self.slot(position).is_some();
         let is_mask = self.is_mask(value, position, fuzzy);
         is_inside && !is_mask
     }
 
-    /// Inputmask's `seekNext`: the next slot to type in after `position`,
-    /// or the end of the mask.
     fn seek_next(&self, value: &MaskValue, position: isize, fuzzy: bool) -> isize {
         let mut next = position + 1;
         while self.is_stepped_over(value, next, fuzzy) {
@@ -484,8 +411,6 @@ impl InputMask {
         next
     }
 
-    /// Inputmask's `seekPrevious`: the slot to type in before `position`,
-    /// or the first slot.
     fn seek_previous(&self, value: &MaskValue, position: isize) -> isize {
         if position <= 0 {
             return 0;
@@ -497,9 +422,6 @@ impl InputMask {
         previous
     }
 
-    /// Inputmask's `newBlockMarker` set to `true`: a slot whose symbol
-    /// differs from the one before it, a literal only after a slot to type
-    /// in. The first slot is Inputmask's `"master"`, not `true`.
     fn starts_block(&self, position: isize) -> bool {
         let Some(slot) = self.slot(position) else {
             return false;
@@ -516,9 +438,6 @@ impl InputMask {
         differs
     }
 
-    /// Whether a click past `position`, the slot after the closest filled
-    /// one, goes on to the next slot: Inputmask's test in
-    /// `determineNewCaretPosition`.
     fn reaches_next(&self, value: &MaskValue, position: isize) -> bool {
         let placeholder = self.shown_empty(position);
         let shown = self.shown_at(value, position);
@@ -534,11 +453,6 @@ impl InputMask {
         holds_other || is_bare
     }
 
-    /// Inputmask's `determineNewCaretPosition` with `positionCaretOnClick`
-    /// `"lvp"`: a caret goes no further than the slot after the closest
-    /// filled one, and onto a slot to type in. `tabbed` collapses the
-    /// selection to its end first, as the keyboard focus does. A selection
-    /// stays: `None`.
     fn placed_caret(&self, value: &MaskValue, span: Span, tabbed: bool) -> Option<isize> {
         let mut begin = span.begin;
         if tabbed {
@@ -570,8 +484,6 @@ impl InputMask {
         Some(last)
     }
 
-    /// Whether every slot to type in is filled: Inputmask's `isComplete`
-    /// for a mask without optional parts.
     fn is_complete(&self, value: &MaskValue) -> bool {
         for position in 0..self.length() {
             let is_entry = self.is_entry(position);
@@ -584,9 +496,6 @@ impl InputMask {
         true
     }
 
-    /// Inputmask's `isValid`: places `character` at the start of `span`,
-    /// else corrects it as Inputmask does. `None` leaves the value as it
-    /// was.
     fn place(
         &self,
         value: &mut MaskValue,
@@ -617,9 +526,6 @@ impl InputMask {
         Some(placed)
     }
 
-    /// Inputmask's `_isValid`: whether the slot at `position` takes
-    /// `character`, written there with the characters after it moved
-    /// along.
     fn takes(
         &self,
         value: &mut MaskValue,
@@ -647,8 +553,6 @@ impl InputMask {
         revalidated.is_some()
     }
 
-    /// Whether `character` is the literal already filled at `position`,
-    /// or the skip character typed on it.
     fn repeats_literal(
         &self,
         value: &MaskValue,
@@ -666,9 +570,6 @@ impl InputMask {
         is_filled && matches
     }
 
-    /// Inputmask's correction of a refused character: the literal typed
-    /// again on its filled slot steps the caret past it; a character
-    /// refused on a literal goes to the next slot that takes it.
     fn corrected(
         &self,
         value: &mut MaskValue,
@@ -712,9 +613,6 @@ impl InputMask {
         None
     }
 
-    /// Inputmask's `trackbackPositions`: writes each open literal before
-    /// `position` that follows a filled slot, from `from`, else from the
-    /// last filled slot before `position`.
     fn track_back(&self, value: &mut MaskValue, from: Option<isize>, position: isize) {
         let start = from.unwrap_or_else(|| filled_before(value, position));
         let first = start.max(0);
@@ -735,11 +633,6 @@ impl InputMask {
         }
     }
 
-    /// Inputmask's `revalidateMask`: writes `filled` at `position`, moving
-    /// the characters already there along, or empties the span when there
-    /// is nothing to write. `None` when a character finds no slot: the
-    /// value is then as it was. Else, how many typed literals the removed
-    /// span started with.
     fn revalidate(
         &self,
         value: &mut MaskValue,
@@ -762,9 +655,6 @@ impl InputMask {
         Some(0)
     }
 
-    /// The character of `saved` at `index` that moves as the span
-    /// changes: one the user typed, after the span, or a literal enclosed
-    /// in it.
     fn moved_at(&self, saved: &MaskValue, index: isize, span: Span) -> Option<Filled> {
         let filled = saved.at(index)?;
         if filled.generated {
@@ -780,8 +670,6 @@ impl InputMask {
         moves.then_some(filled)
     }
 
-    /// Inputmask's `IsEnclosedStatic`: a filled literal with a filled slot
-    /// on each side, a literal when that side lies in the span.
     fn is_enclosed_literal(&self, saved: &MaskValue, index: isize, span: Span) -> bool {
         let is_literal = self.is_literal(index);
         let is_filled = saved.at(index).is_some();
@@ -807,9 +695,6 @@ impl InputMask {
         is_filled && is_literal
     }
 
-    /// The moving half of Inputmask's `revalidateMask`: empties the slots
-    /// from the span on, writes `filled`, then places each character typed
-    /// after it again on the first slot of its kind.
     fn reflow(
         &self,
         value: &mut MaskValue,
@@ -881,8 +766,6 @@ impl InputMask {
         Some(offset)
     }
 
-    /// Where the caret goes after a character is placed: Inputmask's
-    /// `forwardPosition`.
     fn forward_of(&self, value: &MaskValue, placed: Placed) -> isize {
         let Some(caret) = placed.caret else {
             return self.seek_next(value, placed.position, true);
@@ -890,8 +773,6 @@ impl InputMask {
         caret
     }
 
-    /// A typed character, with the caret after it, or `None` when the mask
-    /// refuses it.
     fn typed(&self, value: &MaskValue, span: Span, character: char) -> Option<(MaskValue, isize)> {
         let mut typed = value.clone();
         let placed = self.place(&mut typed, span, character, Placing::TYPED)?;
@@ -899,8 +780,6 @@ impl InputMask {
         Some((typed, forward))
     }
 
-    /// The end of what Delete takes at a caret: the slot there, or the
-    /// next slot to type in after a literal.
     fn deleted_end(&self, value: &MaskValue, end: isize) -> isize {
         let is_mask = self.is_mask(value, end, true);
         if is_mask {
@@ -910,9 +789,6 @@ impl InputMask {
         next + 1
     }
 
-    /// Inputmask's `handleRemove`: Backspace takes the slot to type in
-    /// before a caret, Delete the one at it, and the characters typed after
-    /// move back.
     fn removed(&self, value: &MaskValue, span: Span, is_backward: bool) -> (MaskValue, isize) {
         let mut removed = value.clone();
         let is_collapsed = span.begin == span.end;
@@ -939,8 +815,6 @@ impl InputMask {
         (removed, caret)
     }
 
-    /// Whether a character refused as a text is read stands for its open
-    /// slot: the placeholder, which moves the caret one slot on.
     fn skips_placeholder(&self, value: &MaskValue, index: isize, character: char) -> bool {
         let is_open = value.at(index).is_none();
         let is_entry = self.is_entry(index);
@@ -954,10 +828,6 @@ impl InputMask {
         is_filled && is_literal
     }
 
-    /// Inputmask's `checkVal`: `text` read from the first slot, each
-    /// character typed at the caret. Inputmask also matches a run of the
-    /// mask's literals in the text to mark them typed; typed on their
-    /// slots here, they leave the same value.
     fn checked(&self, text: &str) -> (MaskValue, isize) {
         let mut value = self.empty();
         let mut caret = 0;
@@ -984,9 +854,6 @@ impl InputMask {
         (value, caret)
     }
 
-    /// Inputmask's `pasteEvent`: the text before and after the selection,
-    /// unless it is the mask's own, around the pasted text, all read again
-    /// from the first slot.
     fn pasted(&self, shown: &str, span: Span, pasted: &str) -> (MaskValue, isize) {
         let begin = unsigned(span.begin);
         let end = unsigned(span.end);
@@ -1012,10 +879,6 @@ impl InputMask {
         self.checked(&combined)
     }
 
-    /// Text the keys did not bring, as Inputmask's `inputFallBackEvent`
-    /// reads it against what the mask held: the characters that changed
-    /// are typed again over those they replaced, or removed. `None` when
-    /// the text is the mask's.
     fn changed(&self, value: &MaskValue, shown: &str) -> Option<(MaskValue, isize)> {
         let held = self.text(value);
         let is_same = held == shown;
@@ -1055,7 +918,6 @@ impl InputMask {
     }
 }
 
-/// A selection in a masked input, in characters.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MaskSelection {
     pub begin: usize,
@@ -1072,36 +934,26 @@ impl MaskSelection {
     }
 }
 
-/// A key pressed in a masked input.
 #[derive(Clone, Copy, Debug)]
 pub struct MaskKeyPress<'a> {
-    /// The event's `key`.
     pub key: &'a str,
     pub shift: bool,
     pub ctrl: bool,
     pub alt: bool,
     pub meta: bool,
-    /// The text the input shows.
     pub shown: &'a str,
     pub selection: MaskSelection,
 }
 
-/// What a masked input does with an event.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MaskOutcome {
-    /// Whether the browser's own action is cancelled.
     pub prevents: bool,
-    /// The text the input shows now.
     pub text: Option<String>,
-    /// The selection to set, while the input has the focus.
     pub selection: Option<MaskSelection>,
-    /// Whether an `input` event tells the page the text changed, as
-    /// Inputmask triggers one after a key or a paste.
     pub notifies: bool,
 }
 
 impl MaskOutcome {
-    /// The text and caret after a change the input takes over.
     fn written(text: String, caret: isize, notifies: bool) -> Self {
         let selection = MaskSelection::caret_at(caret);
         Self {
@@ -1112,7 +964,6 @@ impl MaskOutcome {
         }
     }
 
-    /// A key the input takes over that changes nothing.
     fn refused() -> Self {
         Self {
             prevents: true,
@@ -1121,9 +972,6 @@ impl MaskOutcome {
     }
 }
 
-/// The character a key types, as Inputmask's `keypressEvent` reads it: a
-/// key of one UTF-16 unit, without Control or Meta, unless Control and Alt
-/// make AltGr.
 fn typed_character(press: &MaskKeyPress<'_>) -> Option<char> {
     let units = press.key.encode_utf16().count();
     let is_ignorable = units != 1;
@@ -1140,8 +988,6 @@ fn typed_character(press: &MaskKeyPress<'_>) -> Option<char> {
     characters.next()
 }
 
-/// Home or Page Up: the caret at the start, the selection from it to the
-/// anchor with Shift.
 fn select_start(span: Span, shift: bool) -> MaskOutcome {
     let end = extended_from(span.begin, 0, shift);
     let selection = MaskSelection {
@@ -1155,21 +1001,14 @@ fn select_start(span: Span, shift: bool) -> MaskOutcome {
     }
 }
 
-/// An input under a mask, as `useMaskInput` leaves it once the mask is on:
-/// the mask, what the input holds, and the text it showed when it took the
-/// focus, which Escape puts back.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MaskedInput {
     mask: InputMask,
     value: MaskValue,
-    /// Inputmask's `undoValue`.
     undo: String,
 }
 
 impl MaskedInput {
-    /// A mask of `9` (a number), `A` (a letter, written in capitals) and
-    /// literals, whose empty slots show the first character of
-    /// `placeholder`, or nothing.
     pub fn new(mask: &str, placeholder: &str) -> Self {
         let mask = InputMask::new(mask, placeholder);
         let value = mask.empty();
@@ -1181,10 +1020,6 @@ impl MaskedInput {
         self.mask.text(&self.value)
     }
 
-    /// A key, as Inputmask's `keyEvent` takes it: Backspace and Delete
-    /// remove, End and Page Down go after the last typed slot, Home and
-    /// Page Up to the start, Escape puts back the text of the focus, and a
-    /// character is typed or refused.
     pub fn key_down(&mut self, press: &MaskKeyPress<'_>) -> MaskOutcome {
         let key = press.key;
         let span = Span::of(press.selection);
@@ -1221,8 +1056,6 @@ impl MaskedInput {
         MaskOutcome::written(text, caret, notifies)
     }
 
-    /// End or Page Down: the caret after the last typed slot, the
-    /// selection from the anchor to it with Shift.
     fn select_end(&self, span: Span, shift: bool) -> MaskOutcome {
         let last = self.value.last_valid(NONE, false);
         let caret = self.mask.seek_next(&self.value, last, true);
@@ -1238,8 +1071,6 @@ impl MaskedInput {
         }
     }
 
-    /// Escape: the text of the focus read again, and the caret placed as a
-    /// click would.
     fn restore(&mut self) -> MaskOutcome {
         let (value, caret) = self.mask.checked(&self.undo);
         self.value = value;
@@ -1266,9 +1097,6 @@ impl MaskedInput {
         MaskOutcome::written(text, caret, true)
     }
 
-    /// A paste, as Inputmask's `pasteEvent` takes it over: what the input
-    /// shows before and after the selection, unless it is the mask's own,
-    /// around the pasted text, read again from the first slot.
     pub fn paste(&mut self, shown: &str, selection: MaskSelection, pasted: &str) -> MaskOutcome {
         let span = Span::of(selection);
         let (value, caret) = self.mask.pasted(shown, span, pasted);
@@ -1277,9 +1105,6 @@ impl MaskedInput {
         MaskOutcome::written(text, caret, true)
     }
 
-    /// Text the keys did not bring, as a phone keyboard, autofill or a
-    /// drop gives it: Inputmask's `inputFallBackEvent` types again what
-    /// changed against what the mask held.
     pub fn input(&mut self, shown: &str) -> MaskOutcome {
         let changed = self.mask.changed(&self.value, shown);
         let Some((value, caret)) = changed else {
@@ -1294,10 +1119,6 @@ impl MaskedInput {
         }
     }
 
-    /// The input took the focus, as Inputmask's `focusEvent`: it shows the
-    /// mask with the caret after the last typed slot and, unless the
-    /// pointer is over the input, places the caret as a click would while
-    /// the mask is not complete.
     pub fn focus(
         &mut self,
         shown: &str,
@@ -1332,8 +1153,6 @@ impl MaskedInput {
         outcome
     }
 
-    /// A click in the focused input, as Inputmask's `clickEvent`: the
-    /// caret goes no further than the slot after the closest filled one.
     pub fn click(&self, selection: MaskSelection) -> MaskOutcome {
         let span = Span::of(selection);
         let placed = self.mask.placed_caret(&self.value, span, false);
@@ -1344,8 +1163,6 @@ impl MaskedInput {
         }
     }
 
-    /// The input lost the focus, as Inputmask's `blurEvent`: a mask nothing
-    /// was typed in is cleared, so the input's own placeholder shows again.
     pub fn blur(&self, shown: &str) -> MaskOutcome {
         let is_empty = shown.is_empty();
         if is_empty {

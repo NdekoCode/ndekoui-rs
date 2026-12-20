@@ -1,5 +1,3 @@
-//! The demonstration helpers against ndekoui's `demonstration` lib.
-
 use ndekoui_core::demonstration::{
     PRESSED_QUIET, PRESSED_SOLID, hidden_if, key_delay_of, prefixes_of, pressed_quiet_of,
     pressed_solid_of, spoken_unless,

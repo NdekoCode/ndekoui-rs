@@ -1,6 +1,3 @@
-//! Markdown read into the same tree `react-markdown` builds with GitHub's
-//! extensions and `remark-breaks`.
-
 use ndekoui_core::markdown::{
     Align, Block, Inline, ListItem, blocks_of, inlines_of, is_external_href, safe_url_of,
 };

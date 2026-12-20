@@ -1,17 +1,3 @@
-//! Numbers written as `Intl.NumberFormat` writes them, part by part, for the
-//! locales and options ndekoui's catalogue uses: plain numbers, currencies,
-//! percentages and measures in a unit (`15 GB`), the compact notation
-//! (`1.2K`), the five ways of showing a sign, digit groups and the
-//! accounting form of a negative amount.
-//! ndekoui's `MotionNumber` keys its digit slots by these parts, and an item
-//! that prints a number writes the same text with them.
-//!
-//! The options resolve as ECMA-402's `SetNumberFormatDigitOptions` resolves
-//! them, a compact number without digit options keeping the more precise of
-//! two significant digits and no fraction digit. The digits are the shortest
-//! that read back as the double, as JavaScript writes it, and round half
-//! away from zero, as ICU rounds them.
-
 mod decimal;
 mod locale;
 
@@ -24,100 +10,59 @@ use self::locale::{
 };
 pub use self::locale::{Currency, MeasureUnit, NumberLocale};
 
-/// The fewest integer digits `minimumIntegerDigits` takes.
 const FEWEST_INTEGER_DIGITS: u8 = 1;
-/// The most integer digits `minimumIntegerDigits` takes.
 const MOST_INTEGER_DIGITS: u8 = 21;
-/// The most fraction digits either fraction option takes.
 const MOST_FRACTION_DIGITS: u8 = 100;
-/// The fraction digits a plain number shows at most by default.
 const DECIMAL_MAXIMUM_FRACTION_DIGITS: u8 = 3;
-/// How many places a percentage moves the point.
 const PERCENT_SHIFT: i32 = 2;
-/// The significant digits a compact number keeps at most by default.
 const COMPACT_SIGNIFICANT_DIGITS: i32 = 2;
-/// The magnitude a compact number rounds to by default when its two
-/// significant digits reach past it: the units, with no fraction digit.
 const COMPACT_FRACTION_MAGNITUDE: i32 = 0;
-/// How many integer digits make a group.
 const GROUP_SIZE: usize = 3;
-/// How many integer digits a number needs before they group, under `auto`
-/// and `always`: English groups from a thousand.
 const DIGITS_TO_GROUP: usize = 4;
-/// How many integer digits a number needs before they group, under `min2`:
-/// from ten thousand.
 const DIGITS_TO_GROUP_FROM_TWO: usize = 5;
 
-/// How a number reads, as `style` and `currency` set it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum NumberStyle {
-    /// `decimal`: a plain number.
     #[default]
     Decimal,
-    /// `percent`: the number times a hundred, with `%`.
     Percent,
-    /// `currency`: an amount, with the currency's symbol.
     Currency(Currency),
-    /// `unit`: a measure, with the unit's short name after it.
     Unit(MeasureUnit),
 }
 
-/// How a negative amount reads, as `currencySign` sets it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum CurrencySign {
-    /// `standard`: `-$5.00`.
     #[default]
     Standard,
-    /// `accounting`: `($5.00)`.
     Accounting,
 }
 
-/// How large numbers read, as `notation` sets it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Notation {
-    /// `standard`: `1,234,567`.
     #[default]
     Standard,
-    /// `compact`, short: `1.2M`.
     Compact,
 }
 
-/// When a number shows its sign, as `signDisplay` sets it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum SignDisplay {
-    /// `auto`: the minus sign of a negative number, negative zero included.
     #[default]
     Auto,
-    /// `always`: a plus sign on every number that is not negative.
     Always,
-    /// `exceptZero`: a plus or minus sign, and none on a number that rounds
-    /// to zero.
     ExceptZero,
-    /// `negative`: the minus sign of a negative number that does not round
-    /// to zero.
     Negative,
-    /// `never`: no sign.
     Never,
 }
 
-/// When integer digits group, as `useGrouping` sets it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Grouping {
-    /// `auto`, the default: as the locale groups, from a thousand in
-    /// English, and from ten thousand in the compact notation.
     #[default]
     Auto,
-    /// `always`, or `true`: from a thousand.
     Always,
-    /// `min2`: from ten thousand.
     Min2,
-    /// `false`: never.
     Off,
 }
 
-/// The options of `Intl.NumberFormat` that the catalogue uses, with its
-/// names in snake_case. An option left at `None`, or at its type's default,
-/// takes Intl's default.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct NumberFormatOptions {
     pub style: NumberStyle,
@@ -131,9 +76,6 @@ pub struct NumberFormatOptions {
 }
 
 impl NumberFormatOptions {
-    /// Every option at its default, for a `const` that sets a few:
-    /// `NumberFormatOptions { maximum_fraction_digits: Some(0),
-    /// ..NumberFormatOptions::new() }`.
     pub const fn new() -> Self {
         Self {
             style: NumberStyle::Decimal,
@@ -148,14 +90,10 @@ impl NumberFormatOptions {
     }
 }
 
-/// Options that `Intl.NumberFormat` refuses with a `RangeError`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NumberFormatError {
-    /// `minimumIntegerDigits` outside 1 to 21.
     MinimumIntegerDigitsOutOfRange(u8),
-    /// A number of fraction digits above 100.
     FractionDigitsOutOfRange(u8),
-    /// `minimumFractionDigits` above `maximumFractionDigits`.
     MinimumAboveMaximum { minimum: u8, maximum: u8 },
 }
 
@@ -181,7 +119,6 @@ impl fmt::Display for NumberFormatError {
 
 impl std::error::Error for NumberFormatError {}
 
-/// What a part of a written number is, as `formatToParts` types it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NumberPartKind {
     Integer,
@@ -191,7 +128,6 @@ pub enum NumberPartKind {
     Currency,
     Literal,
     PercentSign,
-    /// The percent sign of a compact percentage, which Intl types so.
     Unit,
     PlusSign,
     MinusSign,
@@ -201,7 +137,6 @@ pub enum NumberPartKind {
 }
 
 impl NumberPartKind {
-    /// The part's `type` in `formatToParts`, such as `minusSign`.
     pub const fn name(self) -> &'static str {
         match self {
             NumberPartKind::Integer => "integer",
@@ -221,8 +156,6 @@ impl NumberPartKind {
     }
 }
 
-/// One part of a written number, such as the integer digits `234` or the
-/// group separator `,`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NumberPart {
     pub kind: NumberPartKind,
@@ -238,23 +171,17 @@ impl NumberPart {
     }
 }
 
-/// How a number rounds once its options are resolved.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Rounding {
-    /// To `maximum` fraction digits, showing at least `minimum`.
     Fraction { minimum: u8, maximum: u8 },
-    /// A compact number's own, without digit options: the more precise of
-    /// two significant digits and no fraction digit, with no trailing zero.
     Compact,
 }
 
-/// A number rounded, with the fraction digits it shows at least.
 struct Rounded {
     decimal: Decimal,
     minimum_fraction_digits: u8,
 }
 
-/// The number itself, before its sign and its symbols.
 enum Body {
     NotANumber,
     Infinite,
@@ -264,13 +191,11 @@ enum Body {
 struct FiniteBody {
     integer: String,
     fraction: String,
-    /// The power of ten the compact notation took out, 3 for `K`.
     exponent: i32,
     is_zero: bool,
 }
 
 impl Body {
-    /// Whether the number rounds to zero, as the signs read it.
     fn is_zero(&self) -> bool {
         let Body::Finite(finite) = self else {
             return false;
@@ -278,7 +203,6 @@ impl Body {
         finite.is_zero
     }
 
-    /// The power of ten the compact notation took out, 0 when it took none.
     fn exponent(&self) -> i32 {
         let Body::Finite(finite) = self else {
             return 0;
@@ -287,7 +211,6 @@ impl Body {
     }
 }
 
-/// The sign a number shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Sign {
     Unsigned,
@@ -295,8 +218,6 @@ enum Sign {
     Minus,
 }
 
-/// A number format: a locale and its options, resolved and checked once,
-/// as `new Intl.NumberFormat(locale, options)` makes one.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NumberFormat {
     locale: NumberLocale,
@@ -310,8 +231,6 @@ pub struct NumberFormat {
 }
 
 impl NumberFormat {
-    /// Resolves `options` for `locale`, or names the option that Intl
-    /// would refuse with a `RangeError`.
     pub fn new(
         locale: NumberLocale,
         options: &NumberFormatOptions,
@@ -332,7 +251,6 @@ impl NumberFormat {
         Ok(format)
     }
 
-    /// The written number, as `format` returns it.
     pub fn format(&self, value: f64) -> String {
         let parts = self.format_to_parts(value);
         let mut text = String::new();
@@ -342,7 +260,6 @@ impl NumberFormat {
         text
     }
 
-    /// The written number in its parts, as `formatToParts` returns them.
     pub fn format_to_parts(&self, value: f64) -> Vec<NumberPart> {
         let body = self.body_of(value);
         let sign = self.sign_of(value, &body);
@@ -381,7 +298,6 @@ impl NumberFormat {
         Body::Finite(finite)
     }
 
-    /// The number a percentage writes: a hundred times the value.
     fn scaled_for_style(&self, magnitude: &Decimal) -> Decimal {
         let is_percent = self.style == NumberStyle::Percent;
         if is_percent {
@@ -390,10 +306,6 @@ impl NumberFormat {
         magnitude.clone()
     }
 
-    /// The number rounded, with the power of ten the compact notation took
-    /// out of it, as `ComputeExponent` finds it: when rounding reaches the
-    /// next magnitude, as 999,950 does to 1,000K, the number takes the next
-    /// suffix, and reads 1M.
     fn rounded_with_exponent(&self, number: &Decimal) -> (i32, Rounded) {
         let is_compact = self.notation == Notation::Compact;
         let is_shortened = is_compact && !number.is_zero();
@@ -438,9 +350,6 @@ impl NumberFormat {
         }
     }
 
-    /// The sign the number shows, as `GetNumberFormatPattern` picks its
-    /// pattern from the rounded number. Negative zero counts as negative
-    /// and as zero, and NaN as neither.
     fn sign_of(&self, value: f64, body: &Body) -> Sign {
         let is_not_a_number = value.is_nan();
         let is_negative = !is_not_a_number && value.is_sign_negative();
@@ -463,9 +372,6 @@ impl NumberFormat {
         }
     }
 
-    /// Whether a negative amount reads in parentheses: in the accounting
-    /// form, unless the compact notation shortened it, since a compact
-    /// amount (`-$1.2K`) keeps its minus sign.
     fn is_bracketed(&self, sign: Sign, body: &Body) -> bool {
         let is_minus = sign == Sign::Minus;
         let is_currency = matches!(self.style, NumberStyle::Currency(_));
@@ -494,8 +400,6 @@ impl NumberFormat {
         parts.push(part);
     }
 
-    /// The unit after the number, with the space before it some units
-    /// take, as `formatToParts` gives them: a `literal`, then the `unit`.
     fn push_unit(&self, parts: &mut Vec<NumberPart>) {
         let NumberStyle::Unit(unit) = self.style else {
             return;
@@ -508,8 +412,6 @@ impl NumberFormat {
         parts.push(name);
     }
 
-    /// The type of the percent sign: `unit` in the compact notation, as
-    /// Intl types it there, and `percentSign` otherwise.
     fn percent_kind(&self) -> NumberPartKind {
         let is_compact = self.notation == Notation::Compact;
         if is_compact {
@@ -565,8 +467,6 @@ fn minimum_integer_digits_of(options: &NumberFormatOptions) -> Result<u8, Number
     Ok(digits)
 }
 
-/// How the options round, as `SetNumberFormatDigitOptions` resolves the
-/// fraction digits.
 fn rounding_of(options: &NumberFormatOptions) -> Result<Rounding, NumberFormatError> {
     let minimum = options.minimum_fraction_digits;
     let maximum = options.maximum_fraction_digits;
@@ -612,9 +512,6 @@ fn check_fraction_digits(digits: Option<u8>) -> Result<(), NumberFormatError> {
     Ok(())
 }
 
-/// The fraction digits shown at least and at most by default: the
-/// currency's own for a standard amount, none for a percentage, and up to
-/// three otherwise.
 fn default_fraction_digits_of(options: &NumberFormatOptions) -> (u8, u8) {
     match (options.style, options.notation) {
         (NumberStyle::Currency(currency), Notation::Standard) => {
@@ -626,8 +523,6 @@ fn default_fraction_digits_of(options: &NumberFormatOptions) -> (u8, u8) {
     }
 }
 
-/// How the integer digits group: under `auto`, a compact number groups
-/// from ten thousand, as under `min2`.
 fn grouping_of(options: &NumberFormatOptions) -> Grouping {
     let is_compact = options.notation == Notation::Compact;
     let is_locale_grouping = options.use_grouping == Grouping::Auto;
@@ -638,9 +533,6 @@ fn grouping_of(options: &NumberFormatOptions) -> Grouping {
     options.use_grouping
 }
 
-/// A compact number rounded without digit options, as the `morePrecision`
-/// rounding type picks between two significant digits and no fraction
-/// digit: the one that rounds at the lower magnitude.
 fn compact_rounded(number: &Decimal) -> Rounded {
     let magnitude = number.magnitude();
     let significant_magnitude = magnitude - COMPACT_SIGNIFICANT_DIGITS + 1;
@@ -652,7 +544,6 @@ fn compact_rounded(number: &Decimal) -> Rounded {
     }
 }
 
-/// The integer digits, with zeros before them up to `minimum`.
 fn padded_integer(digits: String, minimum: u8) -> String {
     let minimum_length = usize::from(minimum);
     let length = digits.len();
@@ -661,7 +552,6 @@ fn padded_integer(digits: String, minimum: u8) -> String {
     zeros + &digits
 }
 
-/// The fraction digits, with zeros after them up to `minimum`.
 fn padded_fraction(digits: String, minimum: u8) -> String {
     let minimum_length = usize::from(minimum);
     let length = digits.len();
@@ -700,8 +590,6 @@ fn push_finite(parts: &mut Vec<NumberPart>, finite: &FiniteBody, grouping: Group
     parts.push(compact);
 }
 
-/// The integer digits in their groups, each group a part of its own, with
-/// a group separator between two.
 fn push_integer(parts: &mut Vec<NumberPart>, integer: &str, grouping: Grouping) {
     let groups = groups_of(integer, grouping);
     let mut is_first = true;
@@ -716,8 +604,6 @@ fn push_integer(parts: &mut Vec<NumberPart>, integer: &str, grouping: Grouping) 
     }
 }
 
-/// The integer digits split in threes from the right, when there are enough
-/// of them for `grouping`.
 fn groups_of(integer: &str, grouping: Grouping) -> Vec<&str> {
     let length = integer.len();
     let Some(threshold) = group_threshold_of(grouping) else {
@@ -742,7 +628,6 @@ fn groups_of(integer: &str, grouping: Grouping) -> Vec<&str> {
     groups
 }
 
-/// How many integer digits make them group, or `None` when they never do.
 fn group_threshold_of(grouping: Grouping) -> Option<usize> {
     match grouping {
         Grouping::Auto => Some(DIGITS_TO_GROUP),

@@ -1,104 +1,48 @@
-//! Endless keyframe loops, as motion 14.9.1 plays `animate` keyframes with
-//! `repeat: Infinity`: each round starts again from the first keyframe, and
-//! only the first round waits for the `delay`, holding the first keyframe.
-//!
-//! Motion hands opacity to the Web Animations API with the `ease` over the
-//! whole round, and steps a transform on animation frames with the `ease`
-//! between each keyframe and the next. A plan keeps both shapes, so the
-//! flavours play each with the Web Animations API and draw the same curves,
-//! with no frame loop on the main thread.
-//!
-//! ```
-//! use ndekoui_core::motion::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopValue};
-//!
-//! let timing = LoopTiming {
-//!     duration: 1.2,
-//!     ease: EASE_IN_OUT,
-//!     delay: 0.16,
-//! };
-//! let values = [LoopValue::Opacity(vec![0.3, 1.0, 0.3])];
-//! let plan = KeyframeLoop::new(&values, timing);
-//! assert_eq!(plan.tracks[0].delay_ms, 160.0);
-//! ```
-//!
-//! Ported from `motion-dom` 14.9.1. THIRD_PARTY_NOTICES.md holds the full
-//! notice.
-
 use super::transition::{CubicBezier, MILLISECONDS_PER_SECOND};
 use crate::js::js_number;
 
-/// motion's `easeInOut`, which the browser knows as `ease-in-out`.
 pub const EASE_IN_OUT: CubicBezier = CubicBezier::new(0.42, 0.0, 0.58, 1.0);
 
-/// The timing of a round that moves evenly, so each keyframe carries its
-/// own easing.
 const LINEAR: &str = "linear";
 const OPACITY: &str = "opacity";
 const TRANSFORM: &str = "transform";
-/// The transform motion writes when every part of it rests.
 const NO_TRANSFORM: &str = "none";
-/// The scale at which motion leaves a scale out of the transform.
 const RESTING_SCALE: f64 = 1.0;
 
-/// A value a loop moves, with its keyframes.
 #[derive(Clone, Debug, PartialEq)]
 pub enum LoopValue {
-    /// motion's `opacity`.
     Opacity(Vec<f64>),
-    /// motion's `scale`.
     Scale(Vec<f64>),
-    /// motion's `scaleY`.
     ScaleY(Vec<f64>),
 }
 
-/// A round's length, its easing, and the wait before the first round, as
-/// motion's `transition` gives them.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LoopTiming {
-    /// The round, in seconds.
     pub duration: f64,
-    /// The easing of each value, as motion's `ease`.
     pub ease: CubicBezier,
-    /// The wait before the first round, in seconds.
     pub delay: f64,
 }
 
-/// One animation of a loop: a CSS property and its value at each keyframe,
-/// spread evenly over the round.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LoopTrack {
-    /// `opacity` or `transform`.
     pub property: &'static str,
-    /// The property's value at each keyframe, as CSS writes it.
     pub values: Vec<String>,
-    /// The easing from each keyframe to the next, when the round itself
-    /// runs linear.
     pub keyframe_easing: Option<String>,
-    /// The easing over the whole round.
     pub easing: String,
-    /// The round, in milliseconds.
     pub duration_ms: f64,
-    /// The wait before the first round, in milliseconds.
     pub delay_ms: f64,
 }
 
-/// What an element plays forever: one animation for its opacity, one for
-/// its transform, or nothing.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct KeyframeLoop {
     pub tracks: Vec<LoopTrack>,
 }
 
 impl KeyframeLoop {
-    /// A loop that plays nothing, as a static element.
     pub fn still() -> Self {
         Self::default()
     }
 
-    /// The loop of `values` with `timing`. Opacity eases over the whole
-    /// round. The scales make one transform, in motion's order, that eases
-    /// between each keyframe and the next; they take the same number of
-    /// keyframes.
     pub fn new(values: &[LoopValue], timing: LoopTiming) -> Self {
         let mut tracks = Vec::new();
         let opacity = opacity_track(values, &timing);
@@ -112,8 +56,6 @@ impl KeyframeLoop {
         Self { tracks }
     }
 
-    /// The tracks as a JavaScript array of `[keyframes, options]` pairs,
-    /// each ready for `element.animate`.
     pub fn script(&self) -> String {
         let pairs: Vec<String> = self.tracks.iter().map(track_script).collect();
         let joined = pairs.join(",");
@@ -167,8 +109,6 @@ fn transform_track(values: &[LoopValue], timing: &LoopTiming) -> Option<LoopTrac
     Some(track)
 }
 
-/// The transform motion builds from a scale and a scale on y: `scale`
-/// first, a part at rest left out, `none` when both rest.
 fn transform_of(scale: Option<f64>, scale_y: Option<f64>) -> String {
     let mut parts = Vec::new();
     if let Some(scale) = moved_scale(scale) {
@@ -215,8 +155,6 @@ fn milliseconds_of(seconds: f64) -> f64 {
     seconds * MILLISECONDS_PER_SECOND
 }
 
-/// One `[keyframes, options]` pair: the round repeats forever and holds its
-/// first keyframe through the delay, as motion's `fill: "both"`.
 fn track_script(track: &LoopTrack) -> String {
     let keyframes: Vec<String> = track
         .values

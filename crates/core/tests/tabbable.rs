@@ -1,7 +1,3 @@
-//! Which elements the Tab key reaches in a popup, as Base UI's `tabbable`
-//! chooses them: focusable candidates with a tab index of 0 or more, in
-//! document order, and one radio button per group.
-
 use ndekoui_core::tabbable::{TabCandidate, tabbable_positions};
 
 fn element(tab_index: i32) -> TabCandidate<'static> {
