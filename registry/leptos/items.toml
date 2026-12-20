@@ -3341,3 +3341,6 @@ crates = ["ndekoui-leptos"]
 
 [agent-ops-09]
 crates = ["ndekoui-leptos"]
+
+[agent-review-05]
+crates = ["ndekoui-leptos"]
