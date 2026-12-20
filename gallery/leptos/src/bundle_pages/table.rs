@@ -47,6 +47,7 @@ use crate::components::blocks::blog_01::Blog01;
 use crate::components::blocks::blog_02::Blog02;
 use crate::components::blocks::boards_01::Boards01;
 use crate::components::blocks::boards_02::Boards02;
+use crate::components::blocks::boards_03::Boards03;
 use crate::components::blocks::calendars_01::Calendars01;
 use crate::components::blocks::changelog_01::Changelog01;
 use crate::components::blocks::changelog_02::Changelog02;
@@ -443,6 +444,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "boards-02",
         title: "Board with hidden columns and filters",
         demo: boards_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "boards",
+        name: "boards-03",
+        title: "Board with limits and swimlanes",
+        demo: boards_03,
     },
     BundlePage {
         kind: "blocks",
@@ -1343,6 +1351,10 @@ fn boards_01() -> AnyView {
 
 fn boards_02() -> AnyView {
     view! { <Boards02 /> }.into_any()
+}
+
+fn boards_03() -> AnyView {
+    view! { <Boards03 /> }.into_any()
 }
 
 fn calendars_01() -> AnyView {
