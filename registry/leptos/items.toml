@@ -3419,3 +3419,6 @@ crates = ["ndekoui-leptos"]
 
 [application-11]
 crates = ["ndekoui-leptos"]
+
+[application-01]
+crates = ["ndekoui-leptos"]

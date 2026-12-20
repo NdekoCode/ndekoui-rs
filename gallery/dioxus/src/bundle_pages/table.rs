@@ -154,6 +154,7 @@ use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
 use crate::components::blocks::workflows_01::Workflows01;
 use crate::components::blocks::workflows_02::Workflows02;
+use crate::components::templates::application_01::Application01;
 use crate::components::templates::application_02::Application02;
 use crate::components::templates::application_03::Application03;
 use crate::components::templates::application_04::Application04;
@@ -1331,6 +1332,13 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         title: "Settings",
         demo: application_03,
     },
+    BundlePage {
+        kind: "templates",
+        group: "team-workspace",
+        name: "application-01",
+        title: "Team workspace",
+        demo: application_01,
+    },
 ];
 
 fn agent_chat_01() -> Element {
@@ -2320,5 +2328,11 @@ fn marketing_03() -> Element {
 fn application_03() -> Element {
     rsx! {
         Application03 {}
+    }
+}
+
+fn application_01() -> Element {
+    rsx! {
+        Application01 {}
     }
 }
