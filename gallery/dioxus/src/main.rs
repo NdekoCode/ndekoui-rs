@@ -9,7 +9,8 @@
 //! of components in their families, and `/components/<category>` shows every
 //! component of one. The blocks and the templates are listed at `/blocks` and
 //! `/templates`, and each of their groups under it. The colour themes and
-//! their generator are at `/themes`.
+//! their generator are at `/themes`, and the setup of the MCP server at
+//! `/mcp/connect`.
 //! With the `worst-case` feature, the motion items also show worst-case data
 //! at `/view/worst-case/<item>`.
 
@@ -23,6 +24,7 @@ mod docs_pages;
 mod home;
 mod item_presentation;
 mod kit;
+mod mcp;
 mod registry;
 mod site;
 mod themes;
@@ -48,6 +50,8 @@ use crate::home::HomePage;
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
 use crate::kit::{KIT_VIEW_PREFIX, KitUnit, PreviewWidth, kit_anchor_path_of, kit_unit_of};
+use crate::mcp::McpPage;
+use crate::mcp::content::MCP_PAGE_PATH;
 use crate::registry::{RegistryItem, registry_item_of};
 use crate::site::not_found::NotFound;
 use crate::site::site_shell::SiteShell;
@@ -117,6 +121,11 @@ fn page_at(path: &str) -> Element {
     if path == THEMES_PATH {
         return rsx! {
             SiteShell { ThemesPage {} }
+        };
+    }
+    if path == MCP_PAGE_PATH {
+        return rsx! {
+            SiteShell { McpPage {} }
         };
     }
     if let Some((item, unit)) = kit_item_at(path) {
