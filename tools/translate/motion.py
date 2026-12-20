@@ -13,6 +13,7 @@ place of dashes.
 import argparse
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 FLAVOURS = ["leptos", "dioxus"]
@@ -170,6 +171,8 @@ def write_docs_table(repo, flavour, examples):
     ]
     path = repo / "gallery" / flavour / "src/docs/table.rs"
     path.write_text("\n".join(lines).rstrip("\n") + "\n")
+    format_command = ["rustfmt", "--edition", "2024", str(path)]
+    subprocess.run(format_command, check=True)
     return len(ported)
 
 
