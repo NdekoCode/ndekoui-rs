@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { NDEKOUI, REPO } from '../translate/paths.mjs';
 import { attributesOf, constantsOf, parseInline, parseMdx, textOf } from './mdx.mjs';
-import { EVERY_PAGE, OVERRIDES, OWN_PAGES, TABLE_SOURCES } from './overrides.mjs';
+import { EVERY_PAGE, METHOD_SOURCES, OVERRIDES, OWN_PAGES, TABLE_SOURCES } from './overrides.mjs';
 import { RustFile, innerTypeOf } from './props.mjs';
 import { byFlavour, rustOf } from './rust.mjs';
 
@@ -285,6 +285,13 @@ class PageConverter {
     return titles.map((title) => cells[title] ?? name);
   }
 
+  declarationsOf(subject) {
+    if (METHOD_SOURCES.has(subject)) {
+      return this.file.methodsOf(subject) ?? [];
+    }
+    return this.file.propsOf(subject) ?? this.file.fieldsOf(subject) ?? this.file.variantFieldsOf(subject) ?? [];
+  }
+
   tableOf(node) {
     const { titles, descriptions } = this.descriptionsOf(node);
     if (this.file === null) {
@@ -299,7 +306,7 @@ class PageConverter {
     const rows = [];
     const found = new Set();
     for (const subject of subjects) {
-      const declarations = this.file.propsOf(subject) ?? this.file.fieldsOf(subject) ?? [];
+      const declarations = this.declarationsOf(subject);
       for (const declaration of declarations) {
         found.add(declaration.name);
         rows.push(this.rowOf(declaration, titles, subject, descriptions));

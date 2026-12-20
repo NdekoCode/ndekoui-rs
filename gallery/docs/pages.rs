@@ -3930,6 +3930,82 @@ pub static PAGES: &[DocsPage] = &[
                 label: "use_carousel",
                 children: &[Inline::Text("use_carousel")],
             },
+            Block::Table {
+                titles: &["Return", "Type", "Description"],
+                rows: &[
+                    &[
+                        &[Inline::Text("index")],
+                        &[Inline::Text("fn() -> usize")],
+                        &[Inline::Text(
+                            "The current index of the active carousel item.",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Text("set_index")],
+                        &[Inline::Text("fn(index: usize)")],
+                        &[Inline::Text(
+                            "Function to update the index to show a different carousel item.",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Text("items_count")],
+                        &[Inline::Text("fn() -> usize")],
+                        &[Inline::Text("Total number of items in the carousel.")],
+                    ],
+                    &[
+                        &[Inline::Text("last_index")],
+                        &[Inline::Text("fn() -> usize")],
+                        &[
+                            Inline::Text("The last reachable index, lower than the count with "),
+                            Inline::Code("slides_per_view"),
+                            Inline::Text("."),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Text("can_go_next")],
+                        &[Inline::Text("fn() -> bool")],
+                        &[
+                            Inline::Text("Whether "),
+                            Inline::Code("next"),
+                            Inline::Text(" moves."),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Text("can_go_previous")],
+                        &[Inline::Text("fn() -> bool")],
+                        &[
+                            Inline::Text("Whether "),
+                            Inline::Code("previous"),
+                            Inline::Text(" moves."),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Text("next")],
+                        &[Inline::Text("fn()")],
+                        &[
+                            Inline::Text("Goes to the next slide, wrapping with "),
+                            Inline::Code("loop"),
+                            Inline::Text("."),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Text("previous")],
+                        &[Inline::Text("fn()")],
+                        &[
+                            Inline::Text("Goes to the previous slide, wrapping with "),
+                            Inline::Code("loop"),
+                            Inline::Text("."),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Text("autoplay_progress")],
+                        &[Inline::Text("fn() -> f64")],
+                        &[Inline::Text(
+                            "The time spent on the current slide, from 0 to 1.",
+                        )],
+                    ],
+                ],
+            },
             Block::Paragraph(&[Inline::Text(
                 "This hook provides context values related to the carousel's state, allowing components within the carousel to adjust based on the active item and total items.",
             )]),
@@ -19043,6 +19119,35 @@ pub static PAGES: &[DocsPage] = &[
                 id: "terminalline",
                 label: "TerminalLine",
                 children: &[Inline::Text("TerminalLine")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A "),
+                Inline::Code("TerminalLine::Command"),
+                Inline::Text(" is typed after the prompt; a "),
+                Inline::Code("TerminalLine::Output"),
+                Inline::Text(" prints at once."),
+            ]),
+            Block::Table {
+                titles: &["Field", "Type", "Description"],
+                rows: &[
+                    &[
+                        &[Inline::Text("text")],
+                        &[Inline::Text("String")],
+                        &[Inline::Text("The line. A long line scrolls sideways.")],
+                    ],
+                    &[
+                        &[Inline::Text("tone")],
+                        &[Inline::Text("TerminalTone")],
+                        &[Inline::Text("Output only: the status colour of the line.")],
+                    ],
+                    &[
+                        &[Inline::Text("delay")],
+                        &[Inline::Text("Option<u64>")],
+                        &[Inline::Text(
+                            "Output only: milliseconds before the next line, for a slow step.",
+                        )],
+                    ],
+                ],
             },
             Block::Paragraph(&[Inline::Text(
                 "The session plays once when half of it is on screen, and the replay button plays it again. Every line keeps its place from the start, so the card never grows while it types. The whole session is in the page from the first render, so screen readers and text selection get every line. Under reduced motion the session shows complete, the caret stops blinking and the replay button is hidden.",

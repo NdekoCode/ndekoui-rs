@@ -13,9 +13,13 @@ export const OWN_PAGES = { installation: 'installation.mdx' };
 /** The Rust struct or component behind a table, where the heading above the
  * table does not name it. */
 export const TABLE_SOURCES = {
+  carousel: { useCarousel: 'CarouselContext', use_carousel: 'CarouselContext' },
   confetti: { 'confetti(options)': 'ConfettiOptions' },
   tilt: { 'Border Trail': 'Tilt' },
 };
+
+/** The types whose table lists what they do, not what they hold. */
+export const METHOD_SOURCES = new Set(['CarouselContext']);
 
 export const OVERRIDES = [
   // Every page
@@ -113,6 +117,11 @@ export const OVERRIDES = [
     page: 'toolbar-dynamic',
     find: '**Please add:**\n\n- [useClickOutside](https://github.com/ndekocode/ndekoui/blob/main/hooks/useClickOutside.tsx)',
     replace: '',
+  },
+  {
+    page: 'terminal',
+    find: '### TerminalLine\n',
+    replace: '### TerminalLine\n\nA `TerminalLine::Command` is typed after the prompt; a `TerminalLine::Output` prints at once.\n',
   },
   {
     page: 'toolbar-expandable',

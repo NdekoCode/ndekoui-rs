@@ -284,6 +284,47 @@ export class RustFile {
     return values;
   }
 
+  /** The body of the first block `opening` starts, or `null`. */
+  blockOf(opening) {
+    const match = opening.exec(this.text);
+    if (match === null) {
+      return null;
+    }
+    const start = match.index + match[0].length - 1;
+    return this.text.slice(start + 1, closingIndex(this.text, start));
+  }
+
+  /** The public methods of the type `name`, each with what it takes and
+   * gives, or `null` when the file has none. */
+  methodsOf(name) {
+    const body = this.blockOf(new RegExp(`impl ${name} \\{`));
+    if (body === null) {
+      return null;
+    }
+    const matches = body.matchAll(/((?:^ *\/\/\/.*\n)*) *pub fn (\w+)\(&self(?:, )?([^)]*)\)(?: -> ([^{]+?))? \{/gm);
+    return [...matches].map(([, comment, method, taken, given]) => {
+      const docs = comment.replace(/^ *\/\/\/ ?/gm, '').replace(/\s+/g, ' ').trim();
+      const result = given === undefined ? '' : ` -> ${given}`;
+      return { name: method, type: `fn(${taken})${result}`, docs, value: '' };
+    });
+  }
+
+  /** The fields of the variants of the enum `name`, each once, or `null`
+   * when the file has no such enum. */
+  variantFieldsOf(name) {
+    const body = this.blockOf(new RegExp(`pub enum ${name} \\{`));
+    if (body === null) {
+      return null;
+    }
+    const fields = new Map();
+    for (const [, variant] of body.matchAll(/^    \w+ \{\n([^}]*)\}/gm)) {
+      for (const declaration of partsOf(variant).map(declarationOf)) {
+        fields.set(declaration.name, { ...declaration, value: '' });
+      }
+    }
+    return [...fields.values()];
+  }
+
   /** The public fields of the struct `name`, or `null` when the file has
    * none. */
   fieldsOf(name) {
