@@ -14,12 +14,15 @@ mod ancestor_activity;
 mod drag;
 mod entrance;
 mod follow;
+mod frame_loop;
+mod in_view;
 mod keyframe_loop;
 mod morph;
 mod page;
 mod pop;
 mod presence;
 mod presence_list;
+mod scroll;
 mod size;
 mod slide;
 mod spring_value;
@@ -38,6 +41,8 @@ pub use ancestor_activity::{AncestorActivity, use_ancestor_activity};
 pub use drag::{Drag, DragArea, DragAreaNode, DragLimits, DragNode, DragOptions, use_drag};
 pub use entrance::use_entrance;
 pub use follow::{SpringValue, use_spring_value as use_spring_follow};
+pub use frame_loop::use_frame_loop;
+pub use in_view::{InViewOptions, use_in_view_within, use_reveal};
 pub use keyframe_loop::{
     EASE_IN_OUT, KeyframeLoop, KeyframeLoopNode, LoopTiming, LoopValue, use_keyframe_loop,
 };
@@ -61,6 +66,13 @@ pub use page::{
 pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
+};
+pub use ndekoui_core::motion::{
+    Reveal, RevealPhase, ScrollBoost, ScrollOffset, map_range, offset_transform, scale_transform,
+    wrap,
+};
+pub use scroll::{
+    ElementNode, ScrollPosition, use_scroll, use_scroll_progress, use_spring,
 };
 pub use size::{MeasuredElement, MeasuredNode, use_measured_size};
 pub use slide::{LayoutSlide, LayoutSlideItem, LayoutSlideNode, use_layout_slide};

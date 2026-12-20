@@ -20,6 +20,7 @@ mod pop;
 mod presence;
 mod presence_list;
 mod script;
+mod scroll;
 mod size;
 mod slide;
 mod spring_value;
@@ -57,6 +58,11 @@ pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
 pub use script::{PageScript, RunningScript, use_page_script, use_running_script};
+pub use ndekoui_core::motion::{Reveal, RevealPhase, ScrollOffset, offset_transform};
+pub use scroll::{
+    ElementInView, InViewOptions, ScrollContainer, offset_literal, scroll_script, spring_literal,
+    use_in_view_within, use_reveal, use_scroll_container,
+};
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
 pub use timeline::{date_look_from_change, use_moves_mark};

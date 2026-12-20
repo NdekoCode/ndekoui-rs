@@ -350,6 +350,15 @@ impl Curve {
     }
 }
 
+impl SpringOptions {
+    /// The stiffness, damping and mass these options come to, for a script
+    /// that plays the spring itself.
+    pub fn physics(&self) -> [f64; 3] {
+        let resolved = physics(self);
+        [resolved.stiffness, resolved.damping, resolved.mass]
+    }
+}
+
 /// The physics of a spring, as motion's `getSpringOptions` resolves them.
 /// Physics that cannot move a spring count as not given.
 fn physics(options: &SpringOptions) -> Physics {

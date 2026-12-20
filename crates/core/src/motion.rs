@@ -19,6 +19,8 @@ mod pop;
 mod presence;
 mod presence_list;
 mod reorder_keys;
+mod reveal;
+mod scroll;
 mod size;
 mod spring;
 mod spring_value;
@@ -52,6 +54,11 @@ pub use presence::{
 };
 pub use presence_list::{PresenceListEntry, PresenceListState, PresenceMode};
 pub use reorder_keys::{ReorderKeyAction, ReorderKeyPress, reorder_key_action};
+pub use reveal::{Reveal, RevealPhase};
+pub use scroll::{
+    ScrollAxis, ScrollBoost, ScrollOffset, map_range, offset_transform, scale_transform,
+    scrolled_share, wrap,
+};
 pub use size::{MeasuredSize, SizeAxis, size_style};
 pub use spring::{Spring, SpringOptions, SpringSample};
 pub use spring_value::SpringValue;
