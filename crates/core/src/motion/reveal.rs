@@ -14,8 +14,7 @@ const TRANSFORM: &str = "transform";
 const PLACE_PROPERTIES: [&str; 3] = [TRANSFORM, "height", "width"];
 
 /// motion's transition for a property when none is given.
-const DEFAULT_EASE: Transition =
-    Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
+const DEFAULT_EASE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 /// The same for an offset.
 const DEFAULT_OFFSET: Transition = Transition::Spring(SpringOptions {
     stiffness: Some(500.0),

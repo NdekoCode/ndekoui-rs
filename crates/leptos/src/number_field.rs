@@ -32,11 +32,11 @@ use leptos::html;
 use leptos::prelude::*;
 use leptos::tachys::html::attribute::custom::custom_attribute;
 use ndekoui_core::field::FieldState;
+pub use ndekoui_core::number_field::NumberFieldChangeReason;
 use ndekoui_core::number_field::{
     NumberFieldBlur, NumberFieldKey, NumberFieldKeyAction, NumberFieldRules, attribute_text_of,
     is_change, pasted_text_of,
 };
-pub use ndekoui_core::number_field::NumberFieldChangeReason;
 use ndekoui_core::number_format::{NumberFormatOptions, NumberLocale};
 use web_sys::{Event, EventTarget};
 
@@ -549,11 +549,7 @@ fn read_typed(context: NumberFieldContext, typed: String) {
 
 /// Base UI's input `onKeyDown`: refuses a key no number takes, steps with
 /// the arrows and goes to a bound with Home and End.
-fn step_on_key(
-    context: NumberFieldContext,
-    node: NodeRef<html::Input>,
-    event: &ev::KeyboardEvent,
-) {
+fn step_on_key(context: NumberFieldContext, node: NodeRef<html::Input>, event: &ev::KeyboardEvent) {
     let had_manual_input = !context.allows_sync.get_value();
     let shown = context.text.get_untracked();
     let key_text = event.key();
@@ -580,7 +576,9 @@ fn step_on_key(
         NumberFieldKeyAction::Step(direction) => {
             context.allows_sync.set_value(true);
             let current = typed_value_of(context, had_manual_input, &shown);
-            let amount = context.rules.step_amount(event.alt_key(), event.shift_key());
+            let amount = context
+                .rules
+                .step_amount(event.alt_key(), event.shift_key());
             let reason = NumberFieldChangeReason::Keyboard;
             context.increment(amount, direction, current, reason);
         }
@@ -593,11 +591,7 @@ fn step_on_key(
 
 /// The value a step starts from: the typed text's while it is not read
 /// yet, else none, to step from the value itself.
-fn typed_value_of(
-    context: NumberFieldContext,
-    had_manual_input: bool,
-    shown: &str,
-) -> Option<f64> {
+fn typed_value_of(context: NumberFieldContext, had_manual_input: bool, shown: &str) -> Option<f64> {
     if !had_manual_input {
         return None;
     }
@@ -850,7 +844,9 @@ fn stepper(
     let alt = StoredValue::new(false);
     let shift = StoredValue::new(false);
     let tick = move || {
-        let amount = context.rules.step_amount(alt.get_value(), shift.get_value());
+        let amount = context
+            .rules
+            .step_amount(alt.get_value(), shift.get_value());
         context.increment(amount, direction, None, reason)
     };
     let pointer_down = move |event: ev::PointerEvent| {
@@ -962,7 +958,9 @@ fn stepper(
             return;
         }
         context.commit_typed(reason);
-        let amount = context.rules.step_amount(event.alt_key(), event.shift_key());
+        let amount = context
+            .rules
+            .step_amount(event.alt_key(), event.shift_key());
         context.increment(amount, direction, None, reason);
     };
     let aria_disabled = move || is_disabled.get().to_string();

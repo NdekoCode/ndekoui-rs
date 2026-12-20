@@ -393,7 +393,10 @@ mod tests {
     fn starts_on_the_last_box_and_ends_at_rest() {
         let frames = morph_frames(&[FRAME], &[0.0, 1.0]);
         let first = &frames[0][0];
-        assert_eq!(first.transform, "translate(-150px, -175px) scale(0.5, 0.25)");
+        assert_eq!(
+            first.transform,
+            "translate(-150px, -175px) scale(0.5, 0.25)"
+        );
         assert_eq!(first.opacity, Some(0.0));
         assert_eq!(first.border_radius.as_deref(), Some("14% / 28%"));
         let last = &frames[0][1];
@@ -420,9 +423,6 @@ mod tests {
         let frames = morph_frames(&[FRAME, text], &[0.0]);
         // Drawn by its parent at 10,5 sized 20 by 5; it belongs at 20,20
         // sized 40 by 20, so its centre moves by 20,22.5 on the page.
-        assert_eq!(
-            frames[1][0].transform,
-            "translate(40px, 90px) scale(2, 4)"
-        );
+        assert_eq!(frames[1][0].transform, "translate(40px, 90px) scale(2, 4)");
     }
 }

@@ -49,15 +49,19 @@ pub use keyframe_loop::{
 pub use morph::{
     MorphGroup, MorphNode, MorphOptions, MorphSide, MorphSwap, use_morph, use_morph_group,
 };
-pub use ndekoui_core::motion::{LoopTrack, Look};
+pub use ndekoui_core::motion::{
+    BoxSides, CssTiming, CubicBezier, DragAxis, DragDirection, DragElastic, Glide, Length,
+    MeasuredSize, NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point,
+    PresenceMode, PresenceMotion, ReorderKeyAction, ReorderKeyPress, RollTiming, SizeAxis,
+    SlotPlan, Spring, SpringOptions, SpringSample, Target, Transition, ValueVelocity,
+    WordRollDirection, WordRollState, is_drawn, node_key, number_slots, number_structure,
+    reorder_key_action, size_style, strip_text, word_key, words_of_text,
+};
+pub use ndekoui_core::motion::{Look, LoopTrack};
 pub use ndekoui_core::motion::{MORPH_TRANSITION, MorphShadow, without_moves};
 pub use ndekoui_core::motion::{
-    BoxSides, CssTiming, CubicBezier, DragAxis, DragDirection, DragElastic, Glide, Length, MeasuredSize,
-    NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode,
-    PresenceMotion, ReorderKeyAction, ReorderKeyPress, RollTiming, SizeAxis, SlotPlan, Spring,
-    SpringOptions, SpringSample, Target, Transition, ValueVelocity, WordRollDirection, WordRollState, is_drawn,
-    node_key, number_slots, number_structure, reorder_key_action, size_style, strip_text, word_key,
-    words_of_text,
+    Reveal, RevealPhase, ScrollBoost, ScrollOffset, map_range, offset_transform, scale_transform,
+    wrap,
 };
 pub use ndekoui_core::transition_status::{TransitionOptions, TransitionState, TransitionStatus};
 pub use page::{
@@ -67,17 +71,11 @@ pub use presence::{Presence, PresenceNode, PresenceRow, use_presence, use_row_pr
 pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
-pub use ndekoui_core::motion::{
-    Reveal, RevealPhase, ScrollBoost, ScrollOffset, map_range, offset_transform, scale_transform,
-    wrap,
-};
-pub use scroll::{
-    ElementNode, ScrollPosition, use_scroll, use_scroll_progress, use_spring,
-};
+pub use scroll::{ElementNode, ScrollPosition, use_scroll, use_scroll_progress, use_spring};
 pub use size::{MeasuredElement, MeasuredNode, use_measured_size};
 pub use slide::{LayoutSlide, LayoutSlideItem, LayoutSlideNode, use_layout_slide};
-pub use timeline::date_from_change;
 pub use spring_value::use_spring_value;
+pub use timeline::date_from_change;
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
     TransitionPresence, TransitionPresenceNode, use_open_change_complete, use_transition_status,

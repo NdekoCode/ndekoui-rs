@@ -31,8 +31,8 @@ use leptos::tachys::html::node_ref::node_ref;
 use leptos::wasm_bindgen::JsValue;
 use ndekoui_core::date::CalendarDate;
 use ndekoui_core::payment_card::{
-    CARD_NUMBER_FIELD, CVC_FIELD, CardType, EXPIRY_DATE_FIELD, FIELD_TYPE, caret_after_format,
-    card_number_error, card_type_of, cvc_placeholder_of, expiry_date_error, format_card_number,
+    CARD_NUMBER_FIELD, CVC_FIELD, CardType, EXPIRY_DATE_FIELD, FIELD_TYPE, card_number_error,
+    card_type_of, caret_after_format, cvc_placeholder_of, expiry_date_error, format_card_number,
     format_expiry, refuses_card_number_key, refuses_cvc_key, refuses_expiry_date_key, steps_back,
     without_whitespace,
 };

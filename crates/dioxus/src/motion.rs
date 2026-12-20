@@ -39,38 +39,38 @@ pub use follow::{SpringValue, use_spring_value as use_spring_follow};
 pub use keyframe_loop::{
     EASE_IN_OUT, KeyframeLoop, KeyframeLoopMark, LoopTiming, LoopValue, use_keyframe_loop,
 };
-pub use ndekoui_core::motion::{LoopTrack, Look};
 pub use morph::{
     Morph, MorphGroup, MorphOptions, MorphSide, MorphSwap, use_morph, use_morph_group,
 };
-pub use ndekoui_core::motion::{MORPH_TRANSITION, MorphShadow, without_moves};
 pub use ndekoui_core::motion::{
-    BoxSides, CssTiming, CubicBezier, DragAxis, DragDirection, DragElastic, Glide, Length, MeasuredSize,
-    NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point, PresenceMode,
-    PresenceMotion, ReorderKeyAction, ReorderKeyPress, RollTiming, SizeAxis, SlotPlan, Spring,
-    SpringOptions, SpringSample, Target, Transition, ValueVelocity, WordRollDirection, WordRollState, is_drawn,
-    node_key, number_slots, number_structure, reorder_key_action, size_style, strip_text, word_key,
-    words_of_text,
+    BoxSides, CssTiming, CubicBezier, DragAxis, DragDirection, DragElastic, Glide, Length,
+    MeasuredSize, NumberSlot, NumberSlotContent, NumberTrend, NumberTrendState, PanInfo, Point,
+    PresenceMode, PresenceMotion, ReorderKeyAction, ReorderKeyPress, RollTiming, SizeAxis,
+    SlotPlan, Spring, SpringOptions, SpringSample, Target, Transition, ValueVelocity,
+    WordRollDirection, WordRollState, is_drawn, node_key, number_slots, number_structure,
+    reorder_key_action, size_style, strip_text, word_key, words_of_text,
 };
+pub use ndekoui_core::motion::{Look, LoopTrack};
+pub use ndekoui_core::motion::{MORPH_TRANSITION, MorphShadow, without_moves};
+pub use ndekoui_core::motion::{Reveal, RevealPhase, ScrollOffset, offset_transform};
 pub use ndekoui_core::transition_status::{TransitionOptions, TransitionState, TransitionStatus};
 pub use presence::{Presence, PresenceRow, use_presence, use_row_presence};
 pub use presence_list::{
     PresenceItem, PresenceList, use_entering_presence_list, use_presence_list, use_swap,
 };
 pub use script::{PageScript, RunningScript, use_page_script, use_running_script};
-pub use ndekoui_core::motion::{Reveal, RevealPhase, ScrollOffset, offset_transform};
 pub use scroll::{
     ElementInView, InViewOptions, ScrollContainer, offset_literal, scroll_script, spring_literal,
     use_in_view_within, use_reveal, use_scroll_container,
 };
 pub use size::{MeasuredElement, use_measured_size};
 pub use slide::{LayoutSlide, use_layout_slide};
-pub use timeline::{date_look_from_change, use_moves_mark};
 pub use spring_value::use_spring_value;
+pub use timeline::{date_look_from_change, use_moves_mark};
 pub(crate) use transition_status::render_deferred_steps;
 pub use transition_status::{
-    TransitionPresence, use_open_change_complete, use_transition_status, use_transition_status_then,
-    use_transition_status_with,
+    TransitionPresence, use_open_change_complete, use_transition_status,
+    use_transition_status_then, use_transition_status_with,
 };
 pub use travel::{Travel, TravelGroup, use_position_travel, use_travel, use_travel_group};
 pub use wheel::{DigitStrip, use_digit_wheel};

@@ -235,7 +235,11 @@ pub fn ListBox(
         }
     };
     let key_down = move |event: ev::KeyboardEvent| list_key_down(&state, &event);
-    let tab_index = move || state.focused.with(|focused| list_tab_index(focused.as_deref()));
+    let tab_index = move || {
+        state
+            .focused
+            .with(|focused| list_tab_index(focused.as_deref()))
+    };
     view! {
         <template></template>
         <span data-focus-scope-start="true" hidden=""></span>
@@ -289,7 +293,9 @@ fn list_key_down(state: &ListBoxState, event: &ev::KeyboardEvent) {
     }
     let is_escape = key == "Escape";
     if is_escape {
-        let has_selection = state.selection.with_untracked(|selection| !selection.is_empty());
+        let has_selection = state
+            .selection
+            .with_untracked(|selection| !selection.is_empty());
         if has_selection {
             event.prevent_default();
             event.stop_propagation();
@@ -375,11 +381,15 @@ where
     let mode = state.selection.with_untracked(ListSelection::mode);
     let is_selected = Signal::derive(move || {
         let key = key.get_value();
-        state.selection.with(|selection| selection.is_selected(&key))
+        state
+            .selection
+            .with(|selection| selection.is_selected(&key))
     });
     let is_focused_key = move || {
         let key = key.get_value();
-        state.focused.with(|focused| focused.as_deref() == Some(key.as_str()))
+        state
+            .focused
+            .with(|focused| focused.as_deref() == Some(key.as_str()))
     };
     let disabled = Signal::stored(is_disabled);
     let ring = use_focus_ring();

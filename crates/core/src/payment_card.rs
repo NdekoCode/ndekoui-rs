@@ -380,7 +380,10 @@ pub fn cvc_placeholder_of(card: Option<CardType>) -> &'static str {
 /// `value` without its whitespace, as `value.replace(/\s/g, '')` leaves
 /// it: the card number the field reads.
 pub fn without_whitespace(value: &str) -> String {
-    value.chars().filter(|character| !character.is_whitespace()).collect()
+    value
+        .chars()
+        .filter(|character| !character.is_whitespace())
+        .collect()
 }
 
 fn js_length_of(text: &str) -> usize {
@@ -496,7 +499,9 @@ pub fn caret_after_format(formatted: &str, caret: usize) -> usize {
 fn is_lone_late_digit(text: &str) -> bool {
     let bytes = text.as_bytes();
     let is_one = bytes.len() == 1;
-    let is_late = bytes.first().is_some_and(|byte| (b'2'..=b'9').contains(byte));
+    let is_late = bytes
+        .first()
+        .is_some_and(|byte| (b'2'..=b'9').contains(byte));
     is_one && is_late
 }
 

@@ -210,7 +210,13 @@ impl PickerCore {
         let has_errors = self.is_invalid();
         let slot_ids = self.slot_ids.cloned();
         let error_id = self.error_id.cloned();
-        picker_described_by(value_description, &slot_ids, &error_id, is_mounted, has_errors)
+        picker_described_by(
+            value_description,
+            &slot_ids,
+            &error_id,
+            is_mounted,
+            has_errors,
+        )
     }
 
     /// Shows the errors of the value as it stands (`commitValidation`).
@@ -447,7 +453,13 @@ pub fn DateRangePicker(
         end.set(next_day);
     });
     let clock = Clock::default();
-    let start_field = use_field(FieldKind::Date, clock, Some(start_value), None, Some(on_start));
+    let start_field = use_field(
+        FieldKind::Date,
+        clock,
+        Some(start_value),
+        None,
+        Some(on_start),
+    );
     let end_field = use_field(FieldKind::Date, clock, Some(end_value), None, Some(on_end));
     let end_field = FieldContext {
         label_id: start_field.label_id,

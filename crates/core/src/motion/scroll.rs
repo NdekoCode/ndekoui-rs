@@ -214,7 +214,9 @@ impl ScrollBoost {
     /// `scroll_top`. Call it at each frame. After a pause it starts again
     /// from rest: what was scrolled meanwhile is not speed.
     pub fn advance(&mut self, scroll_top: f64, now: f64) -> f64 {
-        let last_run = self.run.filter(|run| now - run.last_frame_at <= LONGEST_PAUSE);
+        let last_run = self
+            .run
+            .filter(|run| now - run.last_frame_at <= LONGEST_PAUSE);
         let mut run = last_run.unwrap_or_else(|| BoostRun::new(scroll_top, now));
         run.last_frame_at = now;
         let has_scrolled = scroll_top != run.scroll.current();

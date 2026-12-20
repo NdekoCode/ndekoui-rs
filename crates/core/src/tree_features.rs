@@ -7,7 +7,9 @@
 
 use crate::composite::Modifiers;
 use crate::motion::PageBox;
-use crate::tree::{ItemMeta, KeyPress, TreeHotkey, TreeOutcome, TreeRows, TreeSource, TreeState, is_folder};
+use crate::tree::{
+    ItemMeta, KeyPress, TreeHotkey, TreeOutcome, TreeRows, TreeSource, TreeState, is_folder,
+};
 
 /// The tree's own hotkeys, in the order headless-tree lists them.
 const TREE_HOTKEYS: [TreeHotkey; 6] = [
@@ -370,7 +372,10 @@ impl KeyClass {
             Self::Control => matches!(code, "ControlLeft" | "ControlRight"),
             Self::Shift => matches!(code, "ShiftLeft" | "ShiftRight"),
             Self::MetaOrControl => {
-                matches!(code, "MetaLeft" | "MetaRight" | "ControlLeft" | "ControlRight")
+                matches!(
+                    code,
+                    "MetaLeft" | "MetaRight" | "ControlLeft" | "ControlRight"
+                )
             }
             Self::Enter => matches!(code, "Enter" | "NumpadEnter"),
         }
@@ -420,7 +425,11 @@ pub enum CheckedState {
 /// The items below `item_id`, as headless-tree's `getAllLoadedDescendants`
 /// lists them: `item_id` itself when it is a leaf, else the leaves below
 /// it, with each folder before its own when `includes_folders`.
-pub fn loaded_descendants(source: &dyn TreeSource, item_id: &str, includes_folders: bool) -> Vec<String> {
+pub fn loaded_descendants(
+    source: &dyn TreeSource,
+    item_id: &str,
+    includes_folders: bool,
+) -> Vec<String> {
     let is_item_folder = source.is_item_folder(item_id);
     if !is_item_folder {
         return vec![item_id.to_string()];
@@ -505,7 +514,9 @@ fn start_of_slice(start: i64, count: i64) -> i64 {
 /// The first of `matches` below the row at `from`, or the last above it.
 fn next_match_of(matches: &[String], rows: &TreeRows, from: i64, step: Step) -> Option<String> {
     if let Step::Below = step {
-        let below = matches.iter().find(|item_id| row_index_of(rows, item_id) > from);
+        let below = matches
+            .iter()
+            .find(|item_id| row_index_of(rows, item_id) > from);
         return below.cloned();
     }
     let mut upwards = matches.iter().rev();
@@ -604,7 +615,13 @@ impl TreeState {
         }
     }
 
-    fn apply_click(&mut self, anchor: &mut Option<String>, item_id: &str, modifiers: Modifiers, rows: &TreeRows) {
+    fn apply_click(
+        &mut self,
+        anchor: &mut Option<String>,
+        item_id: &str,
+        modifiers: Modifiers,
+        rows: &TreeRows,
+    ) {
         let keeps_others = modifiers.control || modifiers.meta;
         if modifiers.shift {
             self.select_up_to(anchor, item_id, keeps_others, rows);
@@ -679,7 +696,12 @@ impl TreeState {
 
     /// Whether the row of `item_id` holds the text searched:
     /// `isMatchingSearch`.
-    pub fn is_matching_search(&self, item_id: &str, rows: &TreeRows, source: &dyn TreeSource) -> bool {
+    pub fn is_matching_search(
+        &self,
+        item_id: &str,
+        rows: &TreeRows,
+        source: &dyn TreeSource,
+    ) -> bool {
         let is_drawn = rows.meta_of(item_id).is_some();
         if !is_drawn {
             return false;
@@ -860,7 +882,12 @@ impl TreeState {
 
     /// The checkbox of `item_id`: `getCheckedState`. A folder that is not
     /// checked itself reads the leaves below it.
-    pub fn checked_state(&self, source: &dyn TreeSource, root_item_id: &str, item_id: &str) -> CheckedState {
+    pub fn checked_state(
+        &self,
+        source: &dyn TreeSource,
+        root_item_id: &str,
+        item_id: &str,
+    ) -> CheckedState {
         let is_checked = self.checked_items.iter().any(|id| id == item_id);
         if is_checked {
             return CheckedState::Checked;
@@ -911,7 +938,13 @@ impl TreeState {
 
     /// `setChecked`: a folder adds the items below it, which may then be
     /// listed twice; a leaf adds itself.
-    fn set_checked(&mut self, source: &dyn TreeSource, item_id: &str, is_item_folder: bool, can_check_folders: bool) {
+    fn set_checked(
+        &mut self,
+        source: &dyn TreeSource,
+        item_id: &str,
+        is_item_folder: bool,
+        can_check_folders: bool,
+    ) {
         if is_item_folder {
             let descendants = loaded_descendants(source, item_id, can_check_folders);
             self.checked_items.extend(descendants);
@@ -921,7 +954,13 @@ impl TreeState {
     }
 
     /// `setUnchecked`: a folder removes itself and the items below it.
-    fn set_unchecked(&mut self, source: &dyn TreeSource, item_id: &str, is_item_folder: bool, can_check_folders: bool) {
+    fn set_unchecked(
+        &mut self,
+        source: &dyn TreeSource,
+        item_id: &str,
+        is_item_folder: bool,
+        can_check_folders: bool,
+    ) {
         if is_item_folder {
             let descendants = loaded_descendants(source, item_id, can_check_folders);
             self.checked_items.retain(|id| {
@@ -1152,7 +1191,13 @@ impl DragScene<'_> {
     }
 
     /// `getTargetPlacement`: how rows land with `pointer` over `item_id`.
-    pub fn placement(&self, pointer: DragPointer, item_id: &str, state: &TreeState, can_make_child: bool) -> Placement {
+    pub fn placement(
+        &self,
+        pointer: DragPointer,
+        item_id: &str,
+        state: &TreeState,
+        can_make_child: bool,
+    ) -> Placement {
         let inside = inside_placement_of(can_make_child);
         if !self.can_reorder {
             return inside;
@@ -1210,7 +1255,9 @@ impl DragScene<'_> {
     fn insertion_index(&self, parent_id: &str, child_index: usize, dragged: &[String]) -> usize {
         let children = self.source.children_of(parent_id);
         let before = children.iter().take(child_index);
-        let dragged_before = before.filter(|child_id| dragged.contains(*child_id)).count();
+        let dragged_before = before
+            .filter(|child_id| dragged.contains(*child_id))
+            .count();
         child_index - dragged_before
     }
 
@@ -1240,7 +1287,12 @@ impl DragScene<'_> {
     /// `getDragTarget`: where the rows dragged land with the pointer over
     /// `item_id`. `pointer_of` places the pointer over any row, as a drop
     /// that cannot land beside a row tries its parent.
-    pub fn drag_target(&self, pointer_of: &dyn Fn(&str) -> DragPointer, item_id: &str, state: &TreeState) -> DragTarget {
+    pub fn drag_target(
+        &self,
+        pointer_of: &dyn Fn(&str) -> DragPointer,
+        item_id: &str,
+        state: &TreeState,
+    ) -> DragTarget {
         self.drag_target_with(pointer_of, item_id, state, self.can_reorder)
     }
 
@@ -1279,13 +1331,24 @@ impl DragScene<'_> {
         let below = below_offset_of(placement);
         let child_index = meta.pos_in_set + below;
         let line_index = meta.index + below;
-        self.ordered_target(&meta.parent_id, child_index, line_index, meta.level, dragged)
+        self.ordered_target(
+            &meta.parent_id,
+            child_index,
+            line_index,
+            meta.level,
+            dragged,
+        )
     }
 
     /// Without reordering, rows dropped beside a row land in its parent,
     /// unless one of them already sits inside it: they then aim at the row
     /// itself, where `canDrop` refuses them.
-    fn parent_target_of(&self, item_target: DragTarget, parent_target: DragTarget, dragged: &[String]) -> DragTarget {
+    fn parent_target_of(
+        &self,
+        item_target: DragTarget,
+        parent_target: DragTarget,
+        dragged: &[String],
+    ) -> DragTarget {
         let is_already_inside = dragged
             .iter()
             .any(|dragged_id| self.is_inside(dragged_id, &parent_target.item_id));
@@ -1317,14 +1380,20 @@ impl DragScene<'_> {
 
     /// `getNextDragTarget`: the place after `target`, up or down, for a
     /// drag from the keyboard.
-    fn next_drag_target(&self, target: &DragTarget, is_up: bool, state: &TreeState) -> Option<DragTarget> {
+    fn next_drag_target(
+        &self,
+        target: &DragTarget,
+        is_up: bool,
+        state: &TreeState,
+    ) -> Option<DragTarget> {
         let Some(place) = target.place else {
             return self.next_after_row(&target.item_id, is_up, state);
         };
         let has_parent = self.rows.meta_of(&target.item_id).is_some();
         let above_index = place.drag_line_index.checked_sub(1);
         let targeted = above_index.and_then(|index| self.rows.at(index));
-        let reparented = targeted.and_then(|row| self.reparent_step(row, place, is_up, has_parent, state));
+        let reparented =
+            targeted.and_then(|row| self.reparent_step(row, place, is_up, has_parent, state));
         if reparented.is_some() {
             return reparented;
         }
@@ -1381,13 +1450,24 @@ impl DragScene<'_> {
             return Some(first_child);
         }
         let child_index = meta.pos_in_set + direction;
-        let beside = self.ordered_target(&meta.parent_id, child_index, line_index, meta.level, dragged);
+        let beside = self.ordered_target(
+            &meta.parent_id,
+            child_index,
+            line_index,
+            meta.level,
+            dragged,
+        );
         Some(beside)
     }
 
     /// `getNextValidDragTarget`: the next place up or down from `from`
     /// where the rows can land.
-    fn next_valid_target(&self, from: DragTarget, is_up: bool, state: &TreeState) -> Option<DragTarget> {
+    fn next_valid_target(
+        &self,
+        from: DragTarget,
+        is_up: bool,
+        state: &TreeState,
+    ) -> Option<DragTarget> {
         let dragged = state.dragged_items();
         let mut previous = from;
         loop {
@@ -1405,7 +1485,12 @@ impl DragScene<'_> {
     /// `getDragLineData`: the line above the row at the target's line
     /// index, or under the last row, from the boxes of the rows and of the
     /// tree.
-    fn drag_line(&self, place: DragPlace, box_of: &dyn Fn(&str) -> Option<PageBox>, tree_box: PageBox) -> Option<DragLine> {
+    fn drag_line(
+        &self,
+        place: DragPlace,
+        box_of: &dyn Fn(&str) -> Option<PageBox>,
+        tree_box: PageBox,
+    ) -> Option<DragLine> {
         let level = place.drag_line_level as f64;
         let indent_offset = level * self.indent;
         if let Some(row) = self.rows.at(place.drag_line_index) {

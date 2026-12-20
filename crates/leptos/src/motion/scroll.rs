@@ -107,7 +107,8 @@ pub fn use_scroll(container: Option<NodeRef<Div>>) -> ScrollPosition {
         let Some(scroller) = scroller_of(container) else {
             return;
         };
-        let watch = ScrollWatch::start(&scroller, move |scroller| read_position(scroller, position));
+        let watch =
+            ScrollWatch::start(&scroller, move |scroller| read_position(scroller, position));
         // Owned by this run of the effect, so the watch is dropped, which
         // stops it, when the effect runs again or goes away.
         StoredValue::new_local(watch);

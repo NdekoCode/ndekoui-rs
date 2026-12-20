@@ -214,7 +214,10 @@ impl PopoverContext {
 
 /// The popup's transition, which tells `on_open_change_complete` when a
 /// change has finished, as Base UI's `onOpenChangeComplete`.
-fn popover_transition(is_open: bool, on_open_change_complete: Option<Callback<bool>>) -> TransitionPresence {
+fn popover_transition(
+    is_open: bool,
+    on_open_change_complete: Option<Callback<bool>>,
+) -> TransitionPresence {
     let Some(on_complete) = on_open_change_complete else {
         return use_transition_status(is_open);
     };

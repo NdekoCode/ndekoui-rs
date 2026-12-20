@@ -273,7 +273,13 @@ impl DatePickerState {
         let has_errors = self.is_invalid();
         let slot_ids = self.slot_ids.get_value();
         let error_id = self.error_id.get_value();
-        picker_described_by(value_description, &slot_ids, &error_id, is_mounted, has_errors)
+        picker_described_by(
+            value_description,
+            &slot_ids,
+            &error_id,
+            is_mounted,
+            has_errors,
+        )
     }
 
     /// Shows the errors of the value as it stands (`commitValidation`).
@@ -363,7 +369,12 @@ pub fn DatePicker(
     });
     let clock = Clock::default();
     let field = use_field(FieldKind::Date, clock, Some(value), None, Some(on_change));
-    let state = DatePickerState::new(values, field.label_id, field.description, DATE_PICKER_TRIGGER);
+    let state = DatePickerState::new(
+        values,
+        field.label_id,
+        field.description,
+        DATE_PICKER_TRIGGER,
+    );
     let input_id = Some(use_aria_id());
     let picker_field = state.field(input_id, None);
     field.picker.set_value(Some(picker_field));
@@ -415,7 +426,13 @@ pub fn DateRangePicker(
         end.set(next_day);
     });
     let clock = Clock::default();
-    let start_field = use_field(FieldKind::Date, clock, Some(start_value), None, Some(on_start));
+    let start_field = use_field(
+        FieldKind::Date,
+        clock,
+        Some(start_value),
+        None,
+        Some(on_start),
+    );
     let end_field = use_field(FieldKind::Date, clock, Some(end_value), None, Some(on_end));
     let end_field = FieldContext {
         label_id: start_field.label_id,
@@ -424,7 +441,12 @@ pub fn DateRangePicker(
     let text = Signal::derive(move || range_text(values));
     let value_description = use_description(text);
     let label_id = start_field.label_id;
-    let state = DatePickerState::new(values, label_id, value_description, DATE_RANGE_PICKER_TRIGGER);
+    let state = DatePickerState::new(
+        values,
+        label_id,
+        value_description,
+        DATE_RANGE_PICKER_TRIGGER,
+    );
     state.is_date_unavailable.set_value(is_date_unavailable);
     state.validate.set_value(validate);
     let start_picker = state.field(None, Some(START_DATE_LABEL));

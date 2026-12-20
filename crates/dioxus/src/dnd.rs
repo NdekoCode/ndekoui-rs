@@ -408,7 +408,11 @@ pub fn DndContext(
 /// A list of sortable items: `items` holds their ids in order, and
 /// `strategy` says how they move aside for a dragged one.
 #[component]
-pub fn SortableContext(items: Vec<String>, strategy: SortingStrategy, children: Element) -> Element {
+pub fn SortableContext(
+    items: Vec<String>,
+    strategy: SortingStrategy,
+    children: Element,
+) -> Element {
     let container = use_hook(next_instance);
     let listed = use_signal(|| items.clone());
     keep_current(listed, items);
@@ -511,7 +515,10 @@ impl Part {
     }
 
     fn is_over(self) -> bool {
-        let over_id = self.dnd.over.with(|over| over.as_ref().map(|over| over.id.clone()));
+        let over_id = self
+            .dnd
+            .over
+            .with(|over| over.as_ref().map(|over| over.id.clone()));
         let id = self.id.cloned();
         over_id == Some(id)
     }
@@ -671,7 +678,17 @@ pub fn use_sortable(id: String, transition: Option<SortTransition>) -> Sortable 
     });
     let look = use_memo(move || look_of(dnd, list, part, previous, latest_transition));
     let last_index = use_hook(|| CopyValue::new(None::<Option<usize>>));
-    use_effect(move || follow_layout(dnd, list, part, previous, look, last_index, latest_transition));
+    use_effect(move || {
+        follow_layout(
+            dnd,
+            list,
+            part,
+            previous,
+            look,
+            last_index,
+            latest_transition,
+        )
+    });
     use_cleanup_effect(move || follow_active(dnd, previous));
     Sortable { part, look }
 }
@@ -750,7 +767,13 @@ impl Dnd {
         droppables
     }
 
-    fn start(self, id: String, rect: PageBox, pointer: Option<Point>, measured: Vec<MeasuredMessage>) {
+    fn start(
+        self,
+        id: String,
+        rect: PageBox,
+        pointer: Option<Point>,
+        measured: Vec<MeasuredMessage>,
+    ) {
         let modifier = self.settings.peek().modifier;
         let session = DragSession::new(id.clone(), rect, pointer, modifier);
         let event = session.event(None);
@@ -1014,7 +1037,9 @@ fn forget_place(dnd: Dnd, id: &str, instance: u64) {
     let Ok(mut places) = places.try_write() else {
         return;
     };
-    let is_own = places.get(id).is_some_and(|place| place.instance == instance);
+    let is_own = places
+        .get(id)
+        .is_some_and(|place| place.instance == instance);
     if is_own {
         places.remove(id);
     }
@@ -1060,7 +1085,9 @@ fn look_of(
 ) -> SortableLook {
     let items = list.items.cloned();
     let active = dnd.active.cloned();
-    let over = dnd.over.with(|over| over.as_ref().map(|over| over.id.clone()));
+    let over = dnd
+        .over
+        .with(|over| over.as_ref().map(|over| over.id.clone()));
     let rects = dnd.rects.with(|rects| sorted_rects(&items, rects));
     let active_rect = dnd.initial_rect.cloned();
     let uses_overlay = dnd.overlay.with(Option::is_some);
@@ -1150,13 +1177,16 @@ fn shown_id_of(dnd: Dnd) -> Option<String> {
     if active.is_some() {
         return active;
     }
-    dnd.dropping.with(|dropping| dropping.as_ref().map(|dropping| dropping.id.clone()))
+    dnd.dropping
+        .with(|dropping| dropping.as_ref().map(|dropping| dropping.id.clone()))
 }
 
 fn overlay_style_of(dnd: Dnd) -> Option<String> {
     let is_active = dnd.active.with(Option::is_some);
     if !is_active {
-        return dnd.dropping.with(|dropping| dropping.as_ref().map(dropping_style));
+        return dnd
+            .dropping
+            .with(|dropping| dropping.as_ref().map(dropping_style));
     }
     let rect = dnd.initial_rect.cloned()?;
     let translate = dnd.translate.cloned();
