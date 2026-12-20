@@ -53720,7 +53720,7 @@
           "path": "registry/leptos/templates/dashboards/application_16/data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_16/data.rs",
-          "sha256": "2a12a093ca3ed380a3affee9cbc504250123f1d0b20fa897bcccb39ff1f741d7"
+          "sha256": "c7e9810326630258f82616325b15bd11d9e8d171e15860f45fe23ad8f51de669"
         },
         {
           "path": "registry/leptos/templates/dashboards/application_16/format.rs",
@@ -53756,7 +53756,7 @@
           "path": "registry/leptos/templates/dashboards/application_16/period_data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_16/period_data.rs",
-          "sha256": "e6d0a48735d28b4cd5cfd7854b60895a4d842a24a012a5bb28143a5787073c3a"
+          "sha256": "41a6e192054541b4a3839d8198d86915155a0c6ee4725ebab74b685a90e0f043"
         },
         {
           "path": "registry/leptos/templates/dashboards/application_16/roving.rs",
@@ -53768,7 +53768,7 @@
           "path": "registry/leptos/templates/dashboards/application_16/session.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_16/session.rs",
-          "sha256": "32d2927ff12f270eb90738815a25c3737e5d889c5fbd21823733dfa0258e1d93"
+          "sha256": "46d6beec029e2f97067e15fc5e931a955034b154642fcb18243a905dfd37cdf3"
         },
         {
           "path": "registry/leptos/templates/dashboards/application_16/traffic_line.rs",

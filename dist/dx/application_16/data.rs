@@ -107,27 +107,27 @@ pub const NAV_GROUPS: &[NavGroup] = &[
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PeriodId {
-    ThreeMonths,
-    SixMonths,
-    TwelveMonths,
+    Quarter,
+    HalfYear,
+    Year,
 }
 
 impl PeriodId {
     /// The value of the period's segment.
     pub fn value(self) -> &'static str {
         match self {
-            Self::ThreeMonths => "3m",
-            Self::SixMonths => "6m",
-            Self::TwelveMonths => "12m",
+            Self::Quarter => "3m",
+            Self::HalfYear => "6m",
+            Self::Year => "12m",
         }
     }
 
     /// The place of the period in `PERIODS`, and in every per-period list.
     pub fn index(self) -> usize {
         match self {
-            Self::ThreeMonths => 0,
-            Self::SixMonths => 1,
-            Self::TwelveMonths => 2,
+            Self::Quarter => 0,
+            Self::HalfYear => 1,
+            Self::Year => 2,
         }
     }
 }
@@ -140,17 +140,17 @@ pub struct PeriodOption {
 
 pub static PERIODS: [PeriodOption; 3] = [
     PeriodOption {
-        value: PeriodId::ThreeMonths,
+        value: PeriodId::Quarter,
         label: "3 months",
         months: 3,
     },
     PeriodOption {
-        value: PeriodId::SixMonths,
+        value: PeriodId::HalfYear,
         label: "6 months",
         months: 6,
     },
     PeriodOption {
-        value: PeriodId::TwelveMonths,
+        value: PeriodId::Year,
         label: "12 months",
         months: 12,
     },
@@ -165,7 +165,7 @@ pub fn period_from_value(value: &str) -> PeriodId {
     let mut periods = PERIODS.iter();
     let found = periods.find(|candidate| candidate.value.value() == value);
     let Some(period) = found else {
-        return PeriodId::SixMonths;
+        return PeriodId::HalfYear;
     };
     period.value
 }

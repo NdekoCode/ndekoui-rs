@@ -53744,7 +53744,7 @@
           "path": "registry/dioxus/templates/dashboards/application_16/data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_16/data.rs",
-          "sha256": "622277a3b79010c9b4037bf0a2d0086123674c0a5ad943f11d929248be679dce"
+          "sha256": "28eeb86f99aee2d034d68f892938485e3b71c9bbd999adfa4f8d2338001a8bc1"
         },
         {
           "path": "registry/dioxus/templates/dashboards/application_16/format.rs",
@@ -53780,7 +53780,7 @@
           "path": "registry/dioxus/templates/dashboards/application_16/period_data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_16/period_data.rs",
-          "sha256": "a40833cd99033dd0f4b67c5b795ed6cc4ea99214fb99eb0dccb51a2d89a7c1de"
+          "sha256": "59a71e9fb8a5f63a7313806e020b51c568a0eeed020ceec05fe20ff60a3f71bf"
         },
         {
           "path": "registry/dioxus/templates/dashboards/application_16/roving.rs",
@@ -53792,7 +53792,7 @@
           "path": "registry/dioxus/templates/dashboards/application_16/session.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_16/session.rs",
-          "sha256": "32d2927ff12f270eb90738815a25c3737e5d889c5fbd21823733dfa0258e1d93"
+          "sha256": "46d6beec029e2f97067e15fc5e931a955034b154642fcb18243a905dfd37cdf3"
         },
         {
           "path": "registry/dioxus/templates/dashboards/application_16/traffic_line.rs",
