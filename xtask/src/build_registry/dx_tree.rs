@@ -326,7 +326,7 @@ fn folder_files(
     let has_several = item.files.len() > 1;
     let has_parts = item.files.iter().any(is_part_file);
     if has_parts {
-        return component_with_parts_files(item, core_paths);
+        return with_parts_files(item, module, core_paths);
     }
     let is_core = item.files.iter().all(is_core_file);
     if has_several && is_core {
@@ -457,22 +457,51 @@ fn is_part_file(file: &ItemFile) -> bool {
     part.is_some()
 }
 
-/// The files of a component that shares parts with others of its
-/// category, by their names in its dx folder: its own file as `mod.rs`,
-/// which declares and reaches its `parts` module, each part in `parts/`,
-/// and the `parts/mod.rs` that declares them.
-fn component_with_parts_files(
+/// The category whose shared part `target` is: `event_calendar` for
+/// `src/components/event_calendar/parts/types.rs`.
+fn part_category(target: &str) -> Option<&str> {
+    let in_components = target.strip_prefix(COMPONENTS_FOLDER)?;
+    let in_components = in_components.strip_prefix('/')?;
+    let (category, _) = in_components.split_once('/')?;
+    Some(category)
+}
+
+/// The files of an item that shares parts with a category of components,
+/// by their names in its dx folder: its own `mod.rs`, which declares and
+/// reaches its `parts` module, the files a block keeps beside it, each part
+/// in `parts/`, and the `parts/mod.rs` that declares them.
+fn with_parts_files(
     item: &Item,
+    module: &str,
     core_paths: &[PathRewrite],
 ) -> Result<Vec<(String, String)>, String> {
     let name = &item.info.name;
     let mut files = Vec::new();
     let mut part_modules = Vec::new();
     let mut own_files = 0;
+    let own_count = item.files.iter().filter(|file| !is_part_file(file)).count();
+    let part_files = item.files.iter().filter(|file| is_part_file(file));
+    let categories: BTreeSet<&str> = part_files
+        .filter_map(|file| part_category(&file.target))
+        .collect();
     for file in &item.files {
-        let code = dx_paths(&file.content, core_paths, name)?;
+        let mut code = dx_paths(&file.content, core_paths, name)?;
+        for category in &categories {
+            let shared_path = format!("{DX_ITEM_PATH}{category}::{PARTS_MODULE}::");
+            let own_path = format!("{DX_ITEM_PATH}{module}::{PARTS_MODULE}::");
+            code = code.replace(&shared_path, &own_path);
+        }
         let part = part_file_name(&file.target);
         let Some(part_file) = part else {
+            let file_name = Path::new(&file.target).file_name();
+            let file_name = file_name.and_then(|file_name| file_name.to_str());
+            let is_side_file = own_count > 1 && file_name != Some(MODULE_FILE);
+            if is_side_file {
+                let file_name = file_name
+                    .ok_or_else(|| format!("{name}'s {} has no usable name", file.target))?;
+                files.push((file_name.to_string(), code));
+                continue;
+            }
             own_files += 1;
             let own_code = code.replace(CATEGORY_PARTS_PATH, OWN_PARTS_PATH);
             let module_code = format!(
@@ -495,7 +524,7 @@ fn component_with_parts_files(
     let has_one_own_file = own_files == 1;
     if !has_one_own_file {
         return Err(format!(
-            "{name} has parts and {own_files} files of its own, where the dx tree needs one"
+            "{name} has parts and {own_files} module files of its own, where the dx tree needs one"
         ));
     }
     part_modules.sort();
