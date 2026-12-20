@@ -48730,7 +48730,7 @@
           "path": "registry/leptos/blocks/maps/maps_01/data.rs",
           "type": "registry:component",
           "target": "src/components/blocks/maps_01/data.rs",
-          "sha256": "dd95faf7b511a473affe27a79f5025b1158584f79ff1f377822ab044b4d65834"
+          "sha256": "3751f320955fe9a1a60bb6f0931bcf656e9a7251bf91d6e13d5dac89f85547bd"
         }
       ],
       "categories": [
@@ -55016,7 +55016,7 @@
           "path": "registry/leptos/templates/team_workspace/application_01/member_parts.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/member_parts.rs",
-          "sha256": "41efbaffe941427dbd6ca90e9e7ad3c9020bbeee7abb9ec748d8e6797203779c"
+          "sha256": "4b541948faeff386deb88803f333db027addbb690438e71499894d0d78b9098e"
         },
         {
           "path": "registry/leptos/templates/team_workspace/application_01/estimate_field.rs",
@@ -55040,7 +55040,7 @@
           "path": "registry/leptos/templates/team_workspace/application_01/data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/data.rs",
-          "sha256": "e8645ef73d0caa51df2f79353a018ae325af74f53fd5bfb538cba888a120ce13"
+          "sha256": "0b1c11ce7f94f8e2a1488fff6076176c45f2edd49cea47acdf331ff1e7acbe09"
         }
       ],
       "categories": [

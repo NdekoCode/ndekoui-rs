@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{
     CheckIcon, CircleCheckIcon, CircleDashedIcon, CircleIcon, ClockIcon, EclipseIcon, EyeIcon,
-    Icon, IconProps, MinusIcon, MoonIcon,
+    Icon, IconProps, MoonIcon,
 };
 use ndekoui_dioxus::motion::{
     CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
@@ -111,11 +111,6 @@ fn presence_meta_of(presence: Presence) -> Meta {
             label: "Away",
             color: "var(--warning)",
             icon: MoonIcon,
-        },
-        Presence::Offline => Meta {
-            label: "Offline",
-            color: "var(--muted-foreground)",
-            icon: MinusIcon,
         },
     }
 }

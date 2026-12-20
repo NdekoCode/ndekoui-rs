@@ -4940,7 +4940,7 @@
           "path": "registry/dioxus/core/image_tabs.rs",
           "type": "registry:component",
           "target": "src/components/core/image_tabs.rs",
-          "sha256": "3d8f6ad20e3680ed4144432942098c966af19bab271fc7abf61efa6087647419"
+          "sha256": "fd57dc8c8dfbcfc1ebf6ac2af9476a9c328cd3e0e55a31616a89e6443c856cf1"
         }
       ],
       "categories": [
@@ -5200,7 +5200,7 @@
           "path": "registry/dioxus/core/image_tabs.rs",
           "type": "registry:component",
           "target": "src/components/core/image_tabs.rs",
-          "sha256": "3d8f6ad20e3680ed4144432942098c966af19bab271fc7abf61efa6087647419"
+          "sha256": "fd57dc8c8dfbcfc1ebf6ac2af9476a9c328cd3e0e55a31616a89e6443c856cf1"
         }
       ],
       "categories": [
@@ -48754,7 +48754,7 @@
           "path": "registry/dioxus/blocks/maps/maps_01/data.rs",
           "type": "registry:component",
           "target": "src/components/blocks/maps_01/data.rs",
-          "sha256": "dd95faf7b511a473affe27a79f5025b1158584f79ff1f377822ab044b4d65834"
+          "sha256": "3751f320955fe9a1a60bb6f0931bcf656e9a7251bf91d6e13d5dac89f85547bd"
         }
       ],
       "categories": [
@@ -55046,7 +55046,7 @@
           "path": "registry/dioxus/templates/team_workspace/application_01/member_parts.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/member_parts.rs",
-          "sha256": "0277c714df5310d8e3d480fe6184831fe4a0f5ad84348e757f1813b0f730cfaa"
+          "sha256": "41e701c7e1e113fce6229b5efc42f44da2e9373ed1b88d6bbe34c37e6d45a0d4"
         },
         {
           "path": "registry/dioxus/templates/team_workspace/application_01/estimate_field.rs",
@@ -55070,7 +55070,7 @@
           "path": "registry/dioxus/templates/team_workspace/application_01/data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/data.rs",
-          "sha256": "c090dd2e07f011be529c9f41c7b863dde5550d5d53cc472d48d45660fc286317"
+          "sha256": "dd4468dbdb510280c276027973c20c49d0f26e51b52fdbb08ab2c48fbf3446ba"
         }
       ],
       "categories": [
