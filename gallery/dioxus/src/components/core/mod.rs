@@ -45,6 +45,8 @@ pub mod glow_effect;
 pub mod highlighter;
 #[path = "../../../../../registry/dioxus/core/horizontal_scroll.rs"]
 pub mod horizontal_scroll;
+#[path = "../../../../../registry/dioxus/core/hover_cards.rs"]
+pub mod hover_cards;
 #[path = "../../../../../registry/dioxus/core/infinite_slider.rs"]
 pub mod infinite_slider;
 #[path = "../../../../../registry/dioxus/core/motion_number.rs"]

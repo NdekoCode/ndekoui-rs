@@ -133,6 +133,14 @@ mod highlighter_multiline;
 mod horizontal_scroll_scenes;
 #[path = "horizontal_scroll/horizontal_scroll_progress.rs"]
 mod horizontal_scroll_progress;
+#[path = "hover_cards/hover_cards_zoom.rs"]
+mod hover_cards_zoom;
+#[path = "hover_cards/hover_cards_rise.rs"]
+mod hover_cards_rise;
+#[path = "hover_cards/hover_cards_tilt.rs"]
+mod hover_cards_tilt;
+#[path = "hover_cards/hover_cards_trace.rs"]
+mod hover_cards_trace;
 #[path = "infinite_slider/infinite_slider_basic.rs"]
 mod infinite_slider_basic;
 #[path = "infinite_slider/infinite_slider_hover_speed.rs"]
@@ -225,6 +233,10 @@ use self::highlighter_paragraph::HighlighterParagraph;
 use self::highlighter_toggle::HighlighterToggle;
 use self::horizontal_scroll_progress::HorizontalScrollProgress;
 use self::horizontal_scroll_scenes::HorizontalScrollScenes;
+use self::hover_cards_rise::HoverCardsRise;
+use self::hover_cards_tilt::HoverCardsTilt;
+use self::hover_cards_trace::HoverCardsTrace;
+use self::hover_cards_zoom::HoverCardsZoom;
 use self::infinite_slider_basic::InfiniteSliderBasic;
 use self::infinite_slider_hover_speed::InfiniteSliderHoverSpeed;
 use self::infinite_slider_vertical::InfiniteSliderVertical;
@@ -771,6 +783,38 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
         demo: horizontal_scroll_progress_demo,
     },
     DocsExample {
+        slug: "hover-cards",
+        example: "hover-cards-zoom",
+        title: "Zoom",
+        page_title: "Hover Cards",
+        anchor: "zoom",
+        demo: hover_cards_zoom_demo,
+    },
+    DocsExample {
+        slug: "hover-cards",
+        example: "hover-cards-rise",
+        title: "Rise",
+        page_title: "Hover Cards",
+        anchor: "rise",
+        demo: hover_cards_rise_demo,
+    },
+    DocsExample {
+        slug: "hover-cards",
+        example: "hover-cards-tilt",
+        title: "Tilt",
+        page_title: "Hover Cards",
+        anchor: "tilt",
+        demo: hover_cards_tilt_demo,
+    },
+    DocsExample {
+        slug: "hover-cards",
+        example: "hover-cards-trace",
+        title: "Trace",
+        page_title: "Hover Cards",
+        anchor: "trace",
+        demo: hover_cards_trace_demo,
+    },
+    DocsExample {
         slug: "infinite-slider",
         example: "infinite-slider-basic",
         title: "Infinite Slider basic",
@@ -1261,6 +1305,30 @@ fn horizontal_scroll_scenes_demo() -> Element {
 fn horizontal_scroll_progress_demo() -> Element {
     rsx! {
         HorizontalScrollProgress {}
+    }
+}
+
+fn hover_cards_zoom_demo() -> Element {
+    rsx! {
+        HoverCardsZoom {}
+    }
+}
+
+fn hover_cards_rise_demo() -> Element {
+    rsx! {
+        HoverCardsRise {}
+    }
+}
+
+fn hover_cards_tilt_demo() -> Element {
+    rsx! {
+        HoverCardsTilt {}
+    }
+}
+
+fn hover_cards_trace_demo() -> Element {
+    rsx! {
+        HoverCardsTrace {}
     }
 }
 
