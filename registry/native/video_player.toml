@@ -1,0 +1,63 @@
+kind = "components"
+slug = "video-player"
+name = "Video player"
+
+[[items]]
+name = "video-player-01"
+title = "Full video controls"
+description = "A video with seek bar, jumps, volume, speed, captions, full screen and keyboard shortcuts."
+width = "wide"
+
+[[items]]
+name = "video-player-02"
+title = "Chapters with preview"
+description = "A seek bar split by chapter that shows the picture under the pointer, with chapter cards below."
+width = "wide"
+
+[[items]]
+name = "video-player-03"
+title = "Caption settings"
+description = "Captions with a choice of language, size, position and background that apply at once."
+width = "wide"
+
+[[items]]
+name = "video-player-04"
+title = "Theatre and corner view"
+description = "A video that widens to theatre view or keeps playing in the corner while you pick another."
+width = "full"
+
+[[items]]
+name = "video-player-05"
+title = "Video message with reactions"
+description = "A video message where each reaction lands on the timeline at the moment it was given."
+width = "compact"
+
+[[items]]
+name = "video-player-06"
+title = "Course lesson"
+description = "A lesson beside its course list, with progress, a next step at the end and a last lesson that unlocks."
+width = "full"
+
+[[items]]
+name = "video-player-07"
+title = "Clip trimmer"
+description = "A strip of frames with two handles that set the start and end of a clip, then loops the part kept."
+width = "wide"
+
+[[items]]
+name = "video-player-08"
+title = "Cut comparison"
+description = "Two cuts of one video played together, with a divider to drag or move with the arrow keys."
+width = "wide"
+
+[[items]]
+name = "video-player-09"
+title = "Live broadcast"
+description = "A live video you can pause and rewind, showing how far behind you are and a button back to live."
+width = "wide"
+
+[[items]]
+name = "video-player-10"
+title = "Timed comments"
+description = "Comments pinned to moments of a video, with a list that follows playback and a form that pauses it."
+width = "full"
