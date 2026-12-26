@@ -6,3 +6,142 @@ name = "Auth kit"
 name = "auth-kit-01"
 title = "Sign in"
 description = "Google, GitHub, an email or a passkey, with the way used last time marked."
+width = "compact"
+
+[[items]]
+name = "auth-kit-02"
+title = "Password for a known email"
+description = "The account is recognized, so only the password is left, with a way to another email and a sign in link after a wrong try."
+width = "compact"
+
+[[items]]
+name = "auth-kit-03"
+title = "Sign up with password rules"
+description = "A strength meter and a checklist that answer while the password is typed."
+width = "compact"
+
+[[items]]
+name = "auth-kit-04"
+title = "Email code"
+description = "Six digits by email, with a countdown before the next one and a way to correct the address."
+width = "compact"
+
+[[items]]
+name = "auth-kit-05"
+title = "Magic link"
+description = "The page waits for the emailed link, notices when it opens and says when it has expired."
+width = "compact"
+
+[[items]]
+name = "auth-kit-06"
+title = "Passkey creation"
+description = "Explains a passkey, waits for the device, then shows the created key or what stopped it."
+width = "compact"
+
+[[items]]
+name = "auth-kit-07"
+title = "One tap prompt"
+description = "A saved account offered in the corner of the page, without leaving it."
+width = "wide"
+
+[[items]]
+name = "auth-kit-08"
+title = "Account chooser"
+description = "The accounts used on this device with their sessions, plus adding and removing one."
+width = "compact"
+
+[[items]]
+name = "auth-kit-09"
+title = "Single sign-on by domain"
+description = "The work email finds the organization, and the button takes its name."
+width = "compact"
+
+[[items]]
+name = "auth-kit-10"
+title = "Single sign-on required"
+description = "Says who turned the other ways off, opens the one that is left and lets people ask for an exception."
+width = "compact"
+
+[[items]]
+name = "auth-kit-11"
+title = "Forgot password"
+description = "Sends a reset link and gives the same answer for every address."
+width = "compact"
+
+[[items]]
+name = "auth-kit-12"
+title = "New password"
+description = "Rules, a second entry that is compared while typing, and the choice to sign out other devices."
+width = "compact"
+
+[[items]]
+name = "auth-kit-13"
+title = "Two-factor set-up"
+description = "A real QR code, the same key to type by hand, and a code to prove it works."
+width = "wide"
+
+[[items]]
+name = "auth-kit-14"
+title = "Backup codes"
+description = "Ten codes to copy, download or print, kept behind a confirmation that they are saved."
+width = "compact"
+
+[[items]]
+name = "auth-kit-15"
+title = "Two-factor challenge"
+description = "A code from the app first, then a text, a security key or a backup code."
+width = "compact"
+
+[[items]]
+name = "auth-kit-16"
+title = "Phone sign in"
+description = "A searchable country list, a number checked for its country, and a code by text."
+width = "compact"
+
+[[items]]
+name = "auth-kit-17"
+title = "Connect a device"
+description = "Type the code shown on a TV, check which device it is, then allow or refuse it."
+width = "compact"
+
+[[items]]
+name = "auth-kit-18"
+title = "App permissions"
+description = "What an app may read or post, with the optional parts switched one by one."
+width = "compact"
+
+[[items]]
+name = "auth-kit-19"
+title = "Waitlist"
+description = "A place in line that moves up with every colleague invited."
+width = "compact"
+
+[[items]]
+name = "auth-kit-20"
+title = "Session expired"
+description = "Signing back in happens over the page, and the unfinished draft stays underneath."
+width = "wide"
+
+[[items]]
+name = "auth-kit-21"
+title = "Account locked"
+description = "A countdown to the next try, with three ways to get in sooner."
+width = "compact"
+
+[[items]]
+name = "auth-kit-22"
+title = "Confirm it is you"
+description = "A password or a passkey before a secret is shown, trusted for two minutes."
+width = "wide"
+
+[[items]]
+name = "auth-kit-23"
+title = "Wallet sign in"
+description = "Pick a wallet, scan its code, then read and sign a plain message."
+width = "compact"
+
+[[items]]
+name = "auth-kit-24"
+title = "Hold to verify"
+description = "Press and hold to pass the check, with a question for people who cannot hold a button."
+width = "compact"

@@ -1,0 +1,147 @@
+kind = "components"
+slug = "auth-kit"
+name = "Auth kit"
+
+[[items]]
+name = "auth-kit-25"
+title = "Create an organisation"
+description = "A form with a logo, a name and an address checked as you type, beside a preview of the workspace."
+width = "wide"
+
+[[items]]
+name = "auth-kit-26"
+title = "Choose an organisation"
+description = "The organisations you belong to, with pending invitations to join or decline above them."
+width = "compact"
+
+[[items]]
+name = "auth-kit-27"
+title = "Accept an invitation"
+description = "An invitation that notices the wrong account, then lets you join or decline."
+width = "compact"
+
+[[items]]
+name = "auth-kit-28"
+title = "Invite by email list"
+description = "Paste a list of emails, fix the ones that cannot be sent and give each person a role."
+width = "wide"
+
+[[items]]
+name = "auth-kit-29"
+title = "Members table"
+description = "Search and filter members, change a role, resend an invitation or remove someone."
+width = "full"
+
+[[items]]
+name = "auth-kit-30"
+title = "Roles and permissions"
+description = "A matrix of permissions by role where a permission brings the ones it needs, saved in one go."
+width = "full"
+
+[[items]]
+name = "auth-kit-31"
+title = "User profile panel"
+description = "Profile, email addresses and connected accounts of a person in three tabs."
+width = "wide"
+
+[[items]]
+name = "auth-kit-32"
+title = "Passkeys manager"
+description = "Add a passkey, rename it in place, see when it was last used and remove it."
+width = "wide"
+
+[[items]]
+name = "auth-kit-33"
+title = "Active devices"
+description = "Every device signed in to the account, to sign out one by one or all at once."
+width = "wide"
+
+[[items]]
+name = "auth-kit-34"
+title = "Change password"
+description = "The current password, a new one checked against live rules and the choice to sign out other devices."
+width = "compact"
+
+[[items]]
+name = "auth-kit-35"
+title = "Delete account"
+description = "What is lost, a hand over of ownership, a typed confirmation and a delay to change your mind."
+width = "wide"
+
+[[items]]
+name = "auth-kit-36"
+title = "Connected accounts"
+description = "Connect and disconnect sign in accounts, with the last way in protected."
+width = "wide"
+
+[[items]]
+name = "auth-kit-37"
+title = "Domain verification"
+description = "A DNS record to copy, a check that can come back empty and a verified domain."
+width = "wide"
+
+[[items]]
+name = "auth-kit-38"
+title = "Single sign-on set-up"
+description = "Four steps to connect a SAML or OpenID Connect provider, test it and turn it on."
+width = "wide"
+
+[[items]]
+name = "auth-kit-39"
+title = "Directory sync"
+description = "The state of the last sync, groups mapped to roles and the people who were skipped."
+width = "wide"
+
+[[items]]
+name = "auth-kit-40"
+title = "API keys"
+description = "Create a key, copy it the only time it is shown and revoke the ones you no longer use."
+width = "wide"
+
+[[items]]
+name = "auth-kit-41"
+title = "Audit log"
+description = "Events grouped by day with a search, two filters and the detail of what changed."
+width = "wide"
+
+[[items]]
+name = "auth-kit-42"
+title = "Impersonation banner"
+description = "A banner over the account of someone else with the time left, more time and a stop button."
+width = "wide"
+
+[[items]]
+name = "auth-kit-43"
+title = "Two-factor policy"
+description = "Require two-factor sign in for an organisation and remind the members who do not have it."
+width = "wide"
+
+[[items]]
+name = "auth-kit-44"
+title = "Verify email banner"
+description = "A banner that sends the link again after a countdown or lets you correct the address."
+width = "wide"
+
+[[items]]
+name = "auth-kit-45"
+title = "Complete your profile"
+description = "A picture, a display name and a username checked as you type."
+width = "compact"
+
+[[items]]
+name = "auth-kit-46"
+title = "Request workspace access"
+description = "Ask an owner to let you in, follow the request and see it approved or declined."
+width = "compact"
+
+[[items]]
+name = "auth-kit-47"
+title = "Security overview"
+description = "The protections to turn on, the most useful first, and the ones already on."
+width = "wide"
+
+[[items]]
+name = "auth-kit-48"
+title = "New sign in notice"
+description = "A sign in from a new device to recognise, or to refuse and secure the account."
+width = "compact"
