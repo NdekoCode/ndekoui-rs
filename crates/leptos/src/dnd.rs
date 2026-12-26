@@ -796,10 +796,10 @@ fn announcement_of(announcements: Option<Announcements>, step: Step, event: &Dra
 
 fn tell(dnd: Dnd, step: Step, event: &DragEvent) {
     let settings = dnd.settings.get_value();
+    let said = announcement_of(settings.announcements, step, event);
     if let Some(callback) = callback_of(settings, step) {
         callback.run(event.clone());
     }
-    let said = announcement_of(settings.announcements, step, event);
     dnd.announcement.set(said);
 }
 
