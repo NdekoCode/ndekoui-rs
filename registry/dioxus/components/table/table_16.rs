@@ -127,20 +127,12 @@ fn layer_of(is_dragging: bool) -> u8 {
 }
 
 fn sortable_style_of(sortable: Sortable) -> String {
-    let mut style = String::from("position:relative");
-    if let Some(transform) = sortable.transform() {
-        let part = format!(";transform:{transform}");
-        style.push_str(&part);
-    }
-    if let Some(transition) = sortable.transition() {
-        let part = format!(";transition:{transition}");
-        style.push_str(&part);
-    }
+    let transform = sortable.transform().unwrap_or("none".into());
+    let transition = sortable.transition().unwrap_or("none".into());
     let is_dragging = sortable.is_dragging();
     let layer = layer_of(is_dragging);
-    let part = format!(";width:{COLUMN_SIZE}px;z-index:{layer}");
-    style.push_str(&part);
-    style
+    let motion = format!("transform:{transform};transition:{transition}");
+    format!("position:relative;{motion};width:{COLUMN_SIZE}px;z-index:{layer}")
 }
 
 fn cell_of(account: &'static Account, column: AccountColumn) -> Element {
