@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "time-picker"
+title = "Time picker"
+description = "A time field that reads typed times and opens hour and minute columns, on 12 or 24 hours."
