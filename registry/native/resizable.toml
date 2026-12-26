@@ -1,0 +1,27 @@
+kind = "components"
+slug = "resizable"
+name = "Resizable"
+
+[[items]]
+name = "resizable-01"
+title = "Mail in three panes"
+description = "Folders, messages and the open mail, each with its own limits."
+width = "wide"
+
+[[items]]
+name = "resizable-02"
+title = "Code editor"
+description = "Files beside the code and an output panel below, nested in one layout."
+width = "wide"
+
+[[items]]
+name = "resizable-03"
+title = "Translation desk"
+description = "A passage and its translation side by side, approved one at a time."
+width = "wide"
+
+[[items]]
+name = "resizable-04"
+title = "Festival budget"
+description = "Drag the borders to split a budget and read the amounts as they change."
+width = "wide"
