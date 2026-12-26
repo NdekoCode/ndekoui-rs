@@ -97,7 +97,7 @@ fn ModelRow(row: &'static [SceneModel], row_index: usize) -> Element {
                     div {
                         key: "{index}",
                         aria_hidden: hidden_from_readers_of(index > 0),
-                        inert: index > 0,
+                        inert: (index > 0).then_some(true),
                         class: copy_class_of(index > 0),
                         for model in row.iter() {
                             ModelChip { key: "{model.id}", model: *model }

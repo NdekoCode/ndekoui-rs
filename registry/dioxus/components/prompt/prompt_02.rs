@@ -1599,7 +1599,7 @@ fn FooterBar(pressed: Option<PressKey>) -> Element {
     let send_label = send_key_label_of(is_answering);
     let answering_key = is_answering.to_string();
     rsx! {
-        div { inert: is_recording, class: footer_classes,
+        div { inert: is_recording.then_some(true), class: footer_classes,
             Button {
                 variant: ButtonVariant::Ghost,
                 size: ButtonSize::Icon,

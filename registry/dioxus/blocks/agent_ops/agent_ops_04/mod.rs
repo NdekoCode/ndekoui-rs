@@ -212,7 +212,7 @@ pub fn AgentOps04() -> Element {
                 onmounted: move |event| session.on_mounted(event),
                 class: "bg-background text-foreground @container relative h-dvh min-h-[40rem] w-full overflow-hidden",
                 div {
-                    inert: state.dialog.is_open,
+                    inert: state.dialog.is_open.then_some(true),
                     class: "h-full overflow-y-auto",
                     div { class: "mx-auto flex max-w-3xl flex-col gap-5 p-4 @3xl:p-8",
                         header { class: "flex flex-wrap items-center gap-x-3 gap-y-2",

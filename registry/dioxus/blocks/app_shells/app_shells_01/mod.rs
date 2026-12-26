@@ -284,7 +284,7 @@ pub fn AppShells01() -> Element {
             aside { aria_label: "Sidebar", class: "hidden shrink-0 md:block",
                 AnimatedSize {
                     axis: SizeAxis::Width,
-                    inert: is_hidden,
+                    inert: is_hidden.then_some(true),
                     class: "m-0 h-full",
                     content_class,
                     div { class: "h-full w-60 pr-2",
