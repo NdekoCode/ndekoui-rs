@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "order-book"
+title = "Order book"
+description = "Bids and asks around their spread, with bars for depth, marks on your own prices and rows you can press."
