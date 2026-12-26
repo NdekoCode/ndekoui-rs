@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "context-menu"
+title = "Context menu"
+description = "A menu opened by a right press, a long press or Shift and F10, with submenus, checkbox items and radio items."
