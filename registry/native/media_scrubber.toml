@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "media-scrubber"
+title = "Media scrubber"
+description = "A seek bar with the loaded part, chapters, the time under the pointer, drag and arrow keys."
