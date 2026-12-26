@@ -1,8 +1,10 @@
 mod generated;
+mod native;
 
 use dioxus::prelude::*;
 
 pub use generated::*;
+pub use native::*;
 
 const DEFAULT_STROKE_WIDTH: f64 = 1.75;
 const DEFAULT_SIZE: f64 = 24.0;

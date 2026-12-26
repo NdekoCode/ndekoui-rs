@@ -2,10 +2,12 @@
 #![allow(unused_braces)]
 
 mod generated;
+mod native;
 
 use leptos::prelude::*;
 
 pub use generated::*;
+pub use native::*;
 
 const DEFAULT_STROKE_WIDTH: f64 = 1.75;
 const DEFAULT_SIZE: f64 = 24.0;
