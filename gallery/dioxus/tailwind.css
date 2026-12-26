@@ -93,7 +93,7 @@
 }
 
 @utility text-tint {
-  color: color-mix(in oklab, var(--primary-ink) 62%, var(--foreground));
+  color: color-mix(in oklab, var(--primary-ink) 94%, var(--foreground));
 }
 
 @utility reveal {
