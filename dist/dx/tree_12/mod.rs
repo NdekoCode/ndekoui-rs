@@ -8,7 +8,6 @@ use ndekoui_dioxus::tree::{
 use crate::components::animated_size::AnimatedSize;
 use crate::components::tree::{Tree, TreeItem, TreeItemLabel, use_tree};
 
-/// A page of the documentation: a folder of pages, or a page with a link.
 struct Page {
     id: &'static str,
     name: &'static str,
@@ -17,8 +16,6 @@ struct Page {
     is_current: bool,
 }
 
-/// What the tree reads for an id: its page, or none for an id the data
-/// does not hold.
 type PageItem = Option<&'static Page>;
 
 static PAGES: [Page; 12] = [
@@ -145,8 +142,6 @@ fn child_ids_of(page_id: &str) -> Vec<String> {
     ids.collect()
 }
 
-/// The ids from `page_id` down to the current page, or none when the
-/// current page is not below it.
 fn path_to_current(page_id: &str) -> Vec<String> {
     let Some(page) = page_of(page_id) else {
         return Vec::new();
@@ -171,14 +166,12 @@ fn is_folder_id(page_id: &str) -> bool {
     !children.is_empty()
 }
 
-/// The folders on the way to the current page, open from the start.
 fn expanded_items() -> Vec<String> {
     let path = path_to_current(ROOT_ID);
     let folders = path.into_iter().filter(|page_id| is_folder_id(page_id));
     folders.collect()
 }
 
-/// A page with a link draws its row as that link, a folder as a button.
 fn element_of(page: PageItem) -> TreeItemElement {
     let href = page.and_then(|page| page.href);
     let Some(href) = href else {
@@ -222,8 +215,6 @@ fn tree_config() -> TreeConfig<PageItem> {
     }
 }
 
-/// A documentation menu: folders open with a click or the arrow keys, each
-/// page is a link, and the current page is marked, its folders open.
 #[component]
 pub fn Tree12() -> Element {
     let tree = use_tree(tree_config());
@@ -241,7 +232,6 @@ pub fn Tree12() -> Element {
     }
 }
 
-/// One row: the page's link, or the folder's button.
 #[component]
 fn PageRow(item: TreeItemInstance) -> Element {
     let page = page_of(&item.id());

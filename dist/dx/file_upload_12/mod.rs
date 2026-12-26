@@ -82,14 +82,12 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a tile of the grid shows of its file.
 #[derive(Clone, Debug, PartialEq)]
 struct FileRow {
     id: String,
     name: String,
     size: u64,
     media_type: String,
-    /// The page's own URL of a picked file, to show it.
     local_preview: Option<String>,
 }
 
@@ -204,8 +202,6 @@ fn background_of(url: &str) -> String {
     format!("background-image:url({url})")
 }
 
-/// The top of a tile: the picture of a picked image, a tinted mark for a
-/// stored one, or the icon of any other file.
 fn file_preview_of(media_type: &str, name: &str, local_preview: Option<String>) -> Element {
     let is_image = media_type.starts_with("image/");
     if !is_image {
@@ -259,13 +255,11 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// The ids of the files in order, which the grid's layout follows.
 fn layout_of(files: &[FileRow]) -> String {
     let ids: Vec<&str> = files.iter().map(|file| file.id.as_str()).collect();
     ids.join("\n")
 }
 
-/// One file of the grid, scaling in and out.
 #[component]
 fn FileTile(
     file: FileRow,
@@ -303,8 +297,6 @@ fn FileTile(
     }
 }
 
-/// The grid of the files kept, made when it shows, so its first tiles do
-/// not enter. The tiles slide to close the gap a removed one leaves.
 #[component]
 fn FileGrid(
     files: Vec<FileRow>,
@@ -314,7 +306,6 @@ fn FileGrid(
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
     let layout = layout_of(&files);
-    // Measures the tiles before the grid below changes the page.
     slide.follow(&layout, &LAYOUT_TRANSITION, should_reduce_motion());
     let list = use_presence_list(
         &files,
@@ -340,8 +331,6 @@ fn FileGrid(
     }
 }
 
-/// A drop zone that fills with a grid of file tiles, images shown, the
-/// other tiles sliding into a removed one's place.
 #[component]
 pub fn FileUpload12() -> Element {
     let options = FileUploadOptions {

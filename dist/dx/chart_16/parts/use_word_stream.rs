@@ -4,7 +4,6 @@ use dioxus::prelude::*;
 
 use crate::components::use_timeouts::use_timeouts;
 
-/// Where a text stands on its way in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StreamStatus {
     #[default]
@@ -14,21 +13,16 @@ pub enum StreamStatus {
     Done,
 }
 
-/// A text as it arrives, word after word.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WordStream {
     pub status: StreamStatus,
     pub words: Vec<String>,
-    /// How many of the words have arrived.
     pub shown: usize,
 }
 
-/// How fast a text arrives.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StreamTiming {
-    /// Milliseconds before the first word.
     pub think_ms: u64,
-    /// Milliseconds between two words.
     pub word_ms: u64,
 }
 
@@ -41,13 +35,11 @@ impl Default for StreamTiming {
     }
 }
 
-/// The words of a text, split on runs of spaces, with none for a text that holds only spaces.
 pub fn words_of(text: &str) -> Vec<String> {
     let words = text.split_whitespace();
     words.map(String::from).collect()
 }
 
-/// A text that is already there, with nothing left to arrive.
 pub fn arrived_stream_of(text: &str) -> WordStream {
     let words = words_of(text);
     let shown = words.len();
@@ -62,7 +54,6 @@ pub fn text_of(stream: &WordStream) -> String {
     stream.words.join(" ")
 }
 
-/// What a screen reader hears: the whole text once it has arrived, never each word on its way.
 pub fn spoken_stream_of(stream: &WordStream) -> String {
     if stream.status == StreamStatus::Done {
         return text_of(stream);
@@ -78,8 +69,6 @@ fn advance(mut stream: Signal<WordStream>, status: StreamStatus) {
     stream.with_mut(|current| current.status = status);
 }
 
-/// A text that arrives the way a model writes it, and the controls that start it or show one at
-/// once. `use_word_stream` gives it.
 #[derive(Clone, Copy, PartialEq)]
 pub struct WordStreamer {
     stream: Signal<WordStream>,
@@ -92,7 +81,6 @@ impl WordStreamer {
         self.stream.cloned()
     }
 
-    /// A moment of thought, then `text` word after word.
     pub fn start(&self, text: &str, timing: StreamTiming) {
         let text = text.to_string();
         self.starter.call((text, timing));
@@ -103,9 +91,6 @@ impl WordStreamer {
     }
 }
 
-/// A text that arrives the way a model writes it: a moment of thought, then word after word. A real
-/// product replaces it with its own stream and keeps the same `WordStream` shape. The timers belong
-/// to the component that calls it, whoever starts the text.
 pub fn use_word_stream(initial: WordStream) -> WordStreamer {
     let mut stream = use_signal(|| initial);
     let timeouts = use_timeouts();

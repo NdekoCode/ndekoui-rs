@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/button/button_02.rs",
       "type": "registry:component",
       "target": "src/components/button/button_02.rs",
-      "sha256": "f347183ea7d73e22d9a9936d762277c214b63807931c5c38e7d9fae72acb1b80",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill that cannot be pressed yet.\n#[component]\npub fn Button02() -> impl IntoView {\n    view! { <Button disabled=true>\"Save changes\"</Button> }\n}\n"
+      "sha256": "93acee981c077f18a491a3ae885b5f6823b055884834f0295300fdc555213232",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button02() -> impl IntoView {\n    view! { <Button disabled=true>\"Save changes\"</Button> }\n}\n"
     }
   ],
   "categories": [

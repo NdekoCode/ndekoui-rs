@@ -25,7 +25,6 @@ use crate::components::replay_button::ReplayButton;
 struct BridgeStep {
     id: &'static str,
     name: &'static str,
-    /// What the step adds to the total, or takes from it when below zero.
     change: f64,
 }
 
@@ -33,20 +32,17 @@ struct BridgeStep {
 struct Column {
     id: &'static str,
     name: &'static str,
-    /// The total before and after the column. The first and the last column do not move it.
     before: f64,
     after: f64,
     change: f64,
     is_level: bool,
 }
 
-/// A pour from one share of the plot to another, over a duration, eased or even.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Glide {
     from: f64,
     to: f64,
     duration_ms: f64,
-    /// `None` for an even pour.
     curve: Option<CubicBezier>,
 }
 
@@ -54,10 +50,8 @@ const PLOT_HEIGHT: f64 = 176.0;
 
 const MAX_LINES: f64 = 5.0;
 
-/// A bar fills while the pour crosses this share of its column, then stays full.
 const FILL_SPAN: f64 = 0.85;
 
-/// How long the pour takes to cross one column when it is replayed, in seconds.
 const SECONDS_PER_COLUMN: f64 = 0.5;
 
 const STEP_SECONDS: f64 = 0.35;
@@ -70,7 +64,6 @@ const USD_ROLL_FORMAT: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// The room above a level for its figure, and above a bar for its change.
 const LEVEL_LABEL_LIFT: f64 = 22.0;
 
 const BAR_LABEL_LIFT: f64 = 18.0;
@@ -113,10 +106,8 @@ const MRR_STEPS: [BridgeStep; 4] = [
     },
 ];
 
-/// The start, one column per step, and the end.
 const COLUMN_COUNT: usize = MRR_STEPS.len() + 2;
 
-/// The pour crosses six columns: the round waits for it, then leaves the full chart to be read.
 const POUR_MS: f64 = 6.0 * SECONDS_PER_COLUMN * 1000.0;
 
 const READ_AFTER_MS: f64 = POUR_MS + 2600.0;
@@ -180,7 +171,6 @@ fn scale_of(columns: &[Column]) -> Scale {
     nice_scale_of(extent, MAX_LINES)
 }
 
-/// How many columns the pour has crossed completely.
 fn crossed_count_of(pour: f64, column_count: usize) -> usize {
     let reach = pour * column_count as f64 + 0.0001;
     let crossed = reach.floor();
@@ -188,7 +178,6 @@ fn crossed_count_of(pour: f64, column_count: usize) -> usize {
     bounded as usize
 }
 
-/// The total once the pour has crossed that many columns.
 fn total_after(columns: &[Column], crossed_count: usize) -> f64 {
     let last_crossed = crossed_count.saturating_sub(1);
     let column = columns.get(last_crossed);
@@ -213,16 +202,12 @@ fn standing_of(columns: &[Column], crossed_count: usize) -> String {
     format!("after {name}")
 }
 
-/// Every phrase the standing can read. Given to the roll, its line keeps the widest one, so the
-/// words change on each step without its width being animated frame by frame.
 fn standings_of(columns: &[Column]) -> Vec<String> {
     (0..=columns.len())
         .map(|crossed| standing_of(columns, crossed))
         .collect()
 }
 
-/// How far a fill sits from its bar, in percent of the bar: it waits under a gain and above a
-/// loss before the pour reaches it, and is in place once the pour has crossed its share.
 fn fill_offset_of(pour: f64, index: usize, column_count: usize, is_gain: bool) -> f64 {
     let count = column_count as f64;
     let start = index as f64 / count;
@@ -235,7 +220,6 @@ fn fill_offset_of(pour: f64, index: usize, column_count: usize, is_gain: bool) -
     empty + distance * progress
 }
 
-/// Where the fill waits before the pour reaches its bar: under a gain, above a loss.
 fn empty_offset_of(is_gain: bool) -> f64 {
     if is_gain {
         return 100.0;
@@ -243,7 +227,6 @@ fn empty_offset_of(is_gain: bool) -> f64 {
     -100.0
 }
 
-/// The fill's offset as motion writes it: no transform once it is in place.
 fn fill_style_of(offset: f64) -> String {
     if offset == 0.0 {
         return String::from("transform:none");
@@ -287,7 +270,6 @@ fn change_text_of(change: f64) -> String {
     format!("+{size}")
 }
 
-/// A gain is labelled above its bar and a loss under it: on the side the bar points to.
 fn label_top_of(top: f64, height: f64, is_gain: bool) -> f64 {
     if is_gain {
         return top - BAR_LABEL_LIFT;
@@ -307,7 +289,6 @@ fn top_style_of(top: f64) -> String {
     format!("top:{offset}")
 }
 
-/// The line from a column to the next, at the height of the total after it.
 fn link_style_of(after_y: f64) -> String {
     let top = px_of(after_y);
     let column_width = 100.0 / COLUMN_COUNT as f64;
@@ -321,7 +302,6 @@ fn bar_box_style_of(top: f64, height: f64) -> String {
     format!("top:{offset};height:{size}")
 }
 
-/// The first column is where the pour starts from: its level is there before anything is poured.
 fn is_crossed_at(index: usize, crossed_count: usize) -> bool {
     let is_start = index == 0;
     let is_passed = index < crossed_count;
@@ -335,7 +315,6 @@ fn cell_change_of(column: &Column) -> String {
     change_text_of(column.change)
 }
 
-/// How many columns to have crossed after a key: one more, one fewer, none or all of them.
 fn key_target_of(key: &str, crossed_count: usize, column_count: usize) -> Option<usize> {
     let is_forward = key == "ArrowRight" || key == "ArrowUp";
     let is_backward = key == "ArrowLeft" || key == "ArrowDown";
@@ -372,7 +351,6 @@ fn axis_labels_of(columns: &[Column]) -> Vec<AxisLabel> {
         .collect()
 }
 
-/// Every other label, from the first or from the second.
 fn alternate_labels_of(labels: &[AxisLabel], wants_even: bool) -> Vec<AxisLabel> {
     labels
         .iter()
@@ -423,18 +401,14 @@ fn eased_of(curve: Option<CubicBezier>, progress: f64) -> f64 {
     curve.ease(progress)
 }
 
-/// Where a pour stands at this point of its glide.
 fn glide_value_of(glide: &Glide, progress: f64) -> f64 {
     let eased = eased_of(glide.curve, progress);
     let distance = glide.to - glide.from;
     glide.from + distance * eased
 }
 
-/// The width the plot is laid out with before it is measured.
 const FALLBACK_WIDTH: f64 = 460.0;
 
-/// Keeps the pointer on the plot while the pour is dragged, even past its edges, as
-/// `setPointerCapture` does in React.
 const CAPTURE: &str = r#"
 const point = document.elementFromPoint(__X__, __Y__);
 const plot = point?.closest('[role="slider"]');
@@ -451,22 +425,16 @@ fn capture_pointer(event: &PointerEvent) {
     let with_x = CAPTURE.replace("__X__", &x);
     let with_y = with_x.replace("__Y__", &y);
     let script = with_y.replace("__POINTER__", &pointer);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// The share of the plot under the pointer, from its left edge: every layer inside lets the
-/// pointer through, so the plot is the target.
 fn share_from(event: &PointerEvent, width: f64) -> f64 {
     let offset = event.element_coordinates();
     offset.x / width
 }
 
-/// How far the total has been poured across the plot, shared with the demonstration, which pours
-/// it again from outside as React's handle does.
 #[derive(Clone, Copy, PartialEq)]
 struct Pour {
-    /// From 0, nothing poured, to 1, every column crossed.
     share: Signal<f64>,
     pouring: Signal<Option<Task>>,
     should_reduce_motion: ReadSignal<bool>,
@@ -497,7 +465,6 @@ impl Pour {
         pouring.set(Some(task));
     }
 
-    /// The pour on the page's frames, until it arrives.
     async fn play(self, glide: Glide) {
         let mut frames = Frames::start();
         while let Some(elapsed) = frames.next().await {
@@ -527,7 +494,6 @@ impl Pour {
         });
     }
 
-    /// Empties the chart and pours the total across it again.
     fn pour_again(&self) {
         self.stop();
         if *self.should_reduce_motion.peek() {
@@ -545,7 +511,6 @@ impl Pour {
     }
 }
 
-/// At rest the pour is whole and every bar full, which is the picture before any script runs.
 fn use_pour() -> Pour {
     let should_reduce_motion = use_prefers_reduced_motion();
     let share = use_signal(|| 1.0);
@@ -557,8 +522,6 @@ fn use_pour() -> Pour {
     }
 }
 
-/// The fill follows the pour in its own component, so a frame of the pour redraws this element
-/// alone and not the whole plot.
 #[component]
 fn BarFill(pour: Pour, index: usize, is_gain: bool) -> Element {
     let share = (pour.share)();
@@ -568,7 +531,6 @@ fn BarFill(pour: Pour, index: usize, is_gain: bool) -> Element {
     }
 }
 
-/// The line that shows how far the pour has gone, hidden once it has crossed every column.
 #[component]
 fn PourCursor(pour: Pour, is_poured: bool) -> Element {
     let share = (pour.share)();
@@ -580,8 +542,6 @@ fn PourCursor(pour: Pour, is_poured: bool) -> Element {
     }
 }
 
-/// A level is a mark at the height of the total. A step is a bar that floats from the total
-/// before it to the total after it, filled as the pour crosses it.
 #[component]
 fn BridgeColumn(
     column: Column,
@@ -633,9 +593,6 @@ fn BridgeColumn(
     }
 }
 
-/// The names under the bars. On a piece too narrow for them side by side, every other name drops
-/// to a second row, so each one has the room of two columns; the hidden table keeps them all in
-/// order.
 #[component]
 fn StepAxis(labels: Vec<AxisLabel>) -> Element {
     let upper = alternate_labels_of(&labels, true);
@@ -655,15 +612,12 @@ fn StepAxis(labels: Vec<AxisLabel>) -> Element {
     }
 }
 
-/// Last month's recurring revenue poured across the steps that moved it, to this month's. A person
-/// drags across the plot or uses the arrow keys to pour it; Pour again replays it.
 #[component]
 fn Bridge(pour: Pour) -> Element {
     let columns = columns_of();
     let scale = scale_of(&columns);
     let plot_width = use_plot_width(FALLBACK_WIDTH);
     let mut is_dragging = use_signal(|| false);
-    // Read through a memo, so the frames of a pour redraw the chart only when a column is crossed.
     let crossed = use_memo(move || {
         let share = (pour.share)();
         crossed_count_of(share, COLUMN_COUNT)
@@ -798,8 +752,6 @@ fn Bridge(pour: Pour) -> Element {
     }
 }
 
-/// Monthly recurring revenue from last month to this one. A demonstration pours the total across
-/// the steps, then leaves the full chart to be read, until a person takes over.
 #[component]
 pub fn Chart14() -> Element {
     let pour = use_pour();

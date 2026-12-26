@@ -6,7 +6,6 @@ use crate::components::collapsible::{Collapsible, CollapsibleContent};
 use crate::components::input::Input;
 use crate::components::label::Label;
 
-/// Checking the box opens a field below it and focuses it.
 #[component]
 pub fn Checkbox12() -> Element {
     let mut is_checked = use_signal(|| false);

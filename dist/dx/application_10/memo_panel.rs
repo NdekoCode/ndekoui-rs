@@ -49,14 +49,11 @@ fn chevron_turn_of(is_folded: bool) -> &'static str {
     "rotate-0"
 }
 
-/// Whether the demonstration presses the heading of section `id`.
 fn is_pressed_in(pressed: Option<&'static str>, id: &str) -> bool {
     let press_key = format!("section-{id}");
     pressed == Some(press_key.as_str())
 }
 
-/// One section of the memo: its heading folds it, its text streams in
-/// while it is written.
 #[component]
 fn SectionBlock(
     index: usize,
@@ -101,8 +98,6 @@ fn SectionBlock(
     }
 }
 
-/// The memo the agent writes as it reads: a status line, the step that
-/// runs when the thread is out of sight, and the sections as they arrive.
 #[component]
 pub fn MemoPanel(
     stage: Stage,

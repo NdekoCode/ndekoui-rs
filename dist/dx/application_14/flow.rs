@@ -2,12 +2,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::model::{BranchOutput, BranchStep, InsertAt, Step, StepKind, Workflow, tool_setup_of};
 
-/// A step with its place in the flow: its rank when the flow is read from top to bottom, the outputs of a branch left to right.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Placed {
     pub step: Step,
     pub position: usize,
-    /// The label of the nearest output of a branch that holds the step.
     pub branch_label: Option<String>,
 }
 
@@ -67,12 +65,10 @@ fn trail_in<'a>(list: &'a [Step], id: &str) -> Option<Vec<Hold<'a>>> {
     None
 }
 
-/// The lists that hold a step, from the flow itself down to the list the step sits in.
 fn trail_of<'a>(workflow: &'a Workflow, id: &str) -> Option<Vec<Hold<'a>>> {
     trail_in(&workflow.steps, id)
 }
 
-/// The step with this id, looked for in the order of the flow.
 fn found_in<'a>(steps: &'a [Step], id: &str) -> Option<&'a Step> {
     for step in steps {
         if step.id() == id {
@@ -108,7 +104,6 @@ fn trimmed_lower(text: &str) -> String {
     text.trim().to_lowercase()
 }
 
-/// The output of a branch whose label reads like `label`, whatever its case.
 pub fn output_named<'a>(branch: &'a BranchStep, label: &str) -> Option<&'a BranchOutput> {
     let wanted = trimmed_lower(label);
     branch
@@ -117,7 +112,6 @@ pub fn output_named<'a>(branch: &'a BranchStep, label: &str) -> Option<&'a Branc
         .find(|output| trimmed_lower(&output.label) == wanted)
 }
 
-/// What runs once a step is over: the next one of its list, or the one after the branch that holds it.
 fn after_of<'a>(trail: &[Hold<'a>]) -> Option<&'a Step> {
     for hold in trail.iter().rev() {
         let next = hold.list.get(hold.index + 1);
@@ -134,7 +128,6 @@ pub fn successor_of(workflow: &Workflow, id: &str) -> Option<Step> {
     Some(next.clone())
 }
 
-/// What runs once the whole list that holds a step is over: the step where its branch joins, if it sits in one.
 pub fn join_after(workflow: &Workflow, id: &str) -> Option<Step> {
     let trail = trail_of(workflow, id)?;
     let outer_count = trail.len().saturating_sub(1);
@@ -142,7 +135,6 @@ pub fn join_after(workflow: &Workflow, id: &str) -> Option<Step> {
     Some(next.clone())
 }
 
-/// An empty output hands over at once to the step where the outputs join.
 pub fn first_of(workflow: &Workflow, branch: &BranchStep, output: &BranchOutput) -> Option<Step> {
     if let Some(first) = output.steps.first() {
         return Some(first.clone());
@@ -150,7 +142,6 @@ pub fn first_of(workflow: &Workflow, branch: &BranchStep, output: &BranchOutput)
     successor_of(workflow, &branch.id)
 }
 
-/// The steps after `id` in its own list, with all they hold. They are what a denied approval leaves out.
 pub fn rest_after(workflow: &Workflow, id: &str) -> Vec<Step> {
     let Some(trail) = trail_of(workflow, id) else {
         return Vec::new();
@@ -162,8 +153,6 @@ pub fn rest_after(workflow: &Workflow, id: &str) -> Vec<Step> {
     rest.iter().flat_map(with_inside).collect()
 }
 
-/// Every step that has run when `id` starts: what comes before it in each list that holds it. The
-/// other outputs of its own branch are left out, since they never run in the same pass.
 pub fn upstream_of(workflow: &Workflow, id: &str) -> Vec<Placed> {
     let Some(trail) = trail_of(workflow, id) else {
         return Vec::new();
@@ -224,7 +213,6 @@ pub fn node_press_key_of(step_id: &str) -> String {
     format!("node-{step_id}")
 }
 
-/// A step has one way out, a branch one for each output: that is enough to name an edge.
 pub fn edge_id_of(from_id: &str, output_id: Option<&str>) -> String {
     let Some(output_id) = output_id else {
         return from_id.to_string();
@@ -232,7 +220,6 @@ pub fn edge_id_of(from_id: &str, output_id: Option<&str>) -> String {
     format!("{from_id}:{output_id}")
 }
 
-/// The label each output of a branch carries on its edge, by the id of that edge.
 pub fn output_labels_of(workflow: &Workflow) -> BTreeMap<String, String> {
     let mut labels = BTreeMap::new();
     for entry in walk_of(workflow) {
@@ -265,7 +252,6 @@ fn shape_of_output(output: &BranchOutput) -> String {
     format!("[{:?},[{}]]", output.id, steps.join(","))
 }
 
-/// What the layout reads: the ids, the kinds, the outputs of each branch and their order. Never a name or a setting.
 pub fn structure_key_of(workflow: &Workflow) -> String {
     let steps: Vec<String> = workflow.steps.iter().map(shape_of_step).collect();
     format!("[{}]", steps.join(","))
@@ -301,8 +287,6 @@ fn face_of_output(output: &BranchOutput) -> String {
     format!("[{:?},{:?},[{}]]", output.id, output.label, steps.join(","))
 }
 
-/// What the canvas shows: the structure, the names, the pictures and the labels of the outputs.
-/// Instructions and the other settings are not in it, so typing them leaves the canvas as it is.
 pub fn face_key_of(workflow: &Workflow) -> String {
     let steps: Vec<String> = workflow.steps.iter().map(face_of_step).collect();
     format!("[{:?},[{}]]", workflow.name, steps.join(","))
@@ -318,7 +302,6 @@ fn first_placement_of(workflow: &Workflow, branch_id: &str, output_id: &str) -> 
     format!("first in {label}")
 }
 
-/// Where a new step would go, in words that follow "Add a step": after Track the parcel, first in Refund.
 pub fn placement_of(workflow: &Workflow, at: &InsertAt) -> String {
     let step_id = match at {
         InsertAt::End => return AT_THE_END.to_string(),

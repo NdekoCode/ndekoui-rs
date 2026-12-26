@@ -112,8 +112,6 @@ fn NewEventBlock() -> Element {
     }
 }
 
-/// A sample day: a new event lands on top of another one, and the one that
-/// can move moves.
 #[component]
 pub fn PlanDemo() -> Element {
     let mut stage = use_signal(|| PlanStage::Calm);

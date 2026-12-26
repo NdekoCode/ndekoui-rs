@@ -62,7 +62,6 @@ fn PlusMinusTrigger(#[props(into)] class: Option<String>, children: Element) -> 
     }
 }
 
-/// A plus before each question that folds into a minus when it opens.
 #[component]
 pub fn Accordion04() -> Element {
     let default_value = vec!["export".to_string()];

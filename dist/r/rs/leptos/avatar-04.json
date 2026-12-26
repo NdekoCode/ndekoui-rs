@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/avatar/avatar_04.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_04.rs",
-      "sha256": "2f3fee6e2e73c26a45c482f5941cea34c3df3acf4e096fa475a98800b862950a",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with rounded corners.\n#[component]\npub fn Avatar04() -> impl IntoView {\n    view! {\n        <Avatar class=\"rounded-md\" seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n    }\n}\n"
+      "sha256": "a0dd863b03c16a8cb7fc96af52417e9601efac9d5ba9606976b10f36ad6395fb",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n#[component]\npub fn Avatar04() -> impl IntoView {\n    view! {\n        <Avatar class=\"rounded-md\" seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n    }\n}\n"
     }
   ],
   "categories": [

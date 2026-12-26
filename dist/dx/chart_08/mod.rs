@@ -21,7 +21,6 @@ use crate::components::demonstration::hold;
 use crate::components::motion_presets::{EASE_IN_OUT_STRONG, INSTANT};
 use crate::components::segments::{Segment, Segments};
 
-/// The same sources read three ways: a ranked list, bars side by side, or how each one changed.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum ShiftView {
     List,
@@ -34,11 +33,9 @@ struct ShiftSource {
     name: &'static str,
     icon: Icon,
     value: f64,
-    /// The change against the period before, as a whole percentage. Below zero when it fell.
     change: f64,
 }
 
-/// Where each element of a source sits in one view.
 struct ViewClasses {
     list: &'static str,
     item: &'static str,
@@ -47,25 +44,21 @@ struct ViewClasses {
     value: &'static str,
     change: &'static str,
     bar: &'static str,
-    /// The line a change is measured from. Only the change view draws it.
     zero: &'static str,
 }
 
-/// The largest value, and the largest change whichever way it went.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Bounds {
     value: f64,
     change: f64,
 }
 
-/// The view in two lines: what leads, then the figure behind it.
 #[derive(Clone, Debug, PartialEq)]
 struct Reading {
     headline: String,
     detail: String,
 }
 
-/// The height of the tallest bar when the sources stand side by side.
 const BAR_AREA_PX: f64 = 116.0;
 
 const GLIDE: Transition = Transition::tween(0.42, EASE_IN_OUT_STRONG);
@@ -74,7 +67,6 @@ const TITLE: &str = "Where visitors come from";
 
 const NOTE: &str = "Illustrative";
 
-/// What the values count, in the plural, and the period they cover.
 const UNIT: &str = "visits";
 
 const PERIOD: &str = "this week";
@@ -83,8 +75,6 @@ const ICON: &str = "keycap-3d text-muted-foreground inline-flex size-7 shrink-0 
 
 const FIGURE: &str = "tabular-nums transition-colors duration-200";
 
-/// One set of elements, three places for each of them. A view only says where an element sits, so
-/// switching view moves what is already there instead of drawing it again.
 static LIST_CLASSES: ViewClasses = ViewClasses {
     list: "flex flex-col",
     item: "grid grid-cols-[auto_minmax(0,1fr)_auto_2.5rem] items-center gap-x-2 gap-y-1 py-1.5 @xs:grid-cols-[auto_minmax(0,1fr)_auto_3rem] @xs:gap-x-3",
@@ -212,7 +202,6 @@ fn bounds_of(sources: &[ShiftSource]) -> Bounds {
     }
 }
 
-/// A change grows from the middle of its track: to the right when it rose, to the left when it fell.
 fn change_bar_style_of(source: &ShiftSource, bounds: Bounds) -> String {
     let size = source.change.abs();
     let reach = size / bounds.change;
@@ -228,7 +217,6 @@ fn change_bar_style_of(source: &ShiftSource, bounds: Bounds) -> String {
     format!("margin-left:{margin};width:{width};{corners}")
 }
 
-/// The box of a bar, then its corners, which motion writes last.
 fn bar_style_of(source: &ShiftSource, view: ShiftView, bounds: Bounds) -> String {
     let share = source.value / bounds.value;
     if view == ShiftView::Bars {
@@ -245,7 +233,6 @@ fn bar_style_of(source: &ShiftSource, view: ShiftView, bounds: Bounds) -> String
     format!("width:{width};{corners}")
 }
 
-/// In the change view a bar says which way a source went, so it takes the colour of that way.
 fn bar_tone_of(source: &ShiftSource, view: ShiftView) -> &'static str {
     let has_fallen = source.change < 0.0;
     let shows_change = view == ShiftView::Change;
@@ -274,7 +261,6 @@ fn by_value(first: &&'static ShiftSource, second: &&'static ShiftSource) -> Orde
     order.unwrap_or(Ordering::Equal)
 }
 
-/// The sources in the order a view reads them: the largest first, or the fastest riser first.
 fn ordered_for(view: ShiftView) -> Vec<&'static ShiftSource> {
     let mut ordered: Vec<&'static ShiftSource> = SOURCES.iter().collect();
     if view == ShiftView::Change {
@@ -297,7 +283,6 @@ fn fall_of(source: Option<&ShiftSource>) -> String {
     format!("{} fell the most, down {size}%", source.name)
 }
 
-/// The view in two lines: what leads, then the figure behind it.
 fn reading_of(view: ShiftView) -> Reading {
     let by_value = ordered_for(ShiftView::List);
     let by_change = ordered_for(ShiftView::Change);
@@ -360,14 +345,11 @@ fn glyph_of(icon: Icon) -> Element {
     })
 }
 
-/// Five sources of visits as a ranked list, as bars, or by how they changed. Switching view moves
-/// each element already drawn to its new place.
 #[component]
 fn SourceShift(view: ShiftView, on_view_change: EventHandler<ShiftView>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
     let slide = use_layout_slide();
-    // The children are measured before the list shows the new view, then slide to their places.
     slide.follow(view_id_of(view), &glide_of(reduce), reduce);
     let bounds = bounds_of(&SOURCES);
     let ordered = ordered_for(view);
@@ -442,8 +424,6 @@ fn SourceShift(view: ShiftView, on_view_change: EventHandler<ShiftView>) -> Elem
     }
 }
 
-/// Where visitors come from this week. A demonstration turns the list into bars, then into the
-/// change of each source, then back, until a person takes over.
 #[component]
 pub fn Chart08() -> Element {
     let mut view = use_signal(|| ShiftView::List);

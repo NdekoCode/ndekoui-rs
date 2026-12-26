@@ -1,5 +1,3 @@
-//! One day on an hour grid, with its spans in a band on top.
-
 use dioxus::prelude::*;
 
 use super::calendar_time::{Moment, is_same_day, weekday_month_day};
@@ -60,7 +58,6 @@ fn all_day_band(
     }
 }
 
-/// Where the current time line sits, once the page knows the time and only on the day it falls on.
 fn day_time_position_of(minute: Option<Moment>, current_date: Moment) -> Option<f64> {
     let now = minute?;
     if !is_now_in_view(now, current_date, CalendarView::Day) {
@@ -69,8 +66,6 @@ fn day_time_position_of(minute: Option<Moment>, current_date: Moment) -> Option<
     Some(current_time_position_of(now))
 }
 
-/// One day on an hour grid: its spans in a band on top, its timed events
-/// placed at their time, and a click on a free quarter hour plans one there.
 #[component]
 pub fn DayView(
     current_date: Moment,

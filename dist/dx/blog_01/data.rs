@@ -203,7 +203,6 @@ pub const POSTS: &[Post] = &[
     },
 ];
 
-/// The id a topic has in the page's markup and in the demonstration's presses.
 pub const fn topic_key_of(id: TopicId) -> &'static str {
     match id {
         TopicId::Engineering => "engineering",

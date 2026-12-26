@@ -13,16 +13,11 @@ use crate::components::command::{
 };
 use crate::components::kbd::Kbd;
 
-/// A control's default size, as the recipes' `CONTROL_SIZES.default`.
 const CONTROL_SIZE: &str = "h-8 px-2.5";
 
 const SEARCH_TRIGGER_LOOK: &str =
     "text-muted-foreground inline-flex w-64 cursor-pointer items-center gap-2 text-start";
 
-/// Sends a message for each ⌘K or Ctrl+K pressed anywhere on the page,
-/// after keeping the browser's own shortcut from running, until it hears
-/// back. A script listens, since Dioxus desktop and mobile run Rust outside
-/// the webview.
 const FOLLOW_SHORTCUT: &str = r#"
 const togglePalette = (event) => {
   const isKKey = event.key.toLowerCase() === "k";
@@ -38,7 +33,6 @@ await dioxus.recv();
 document.removeEventListener("keydown", togglePalette);
 "#;
 
-/// A command of the quick start group.
 struct QuickAction {
     label: &'static str,
     shortcut: &'static str,
@@ -65,14 +59,12 @@ const QUICK_ACTIONS: [QuickAction; 3] = [
 
 const DESTINATIONS: [&str; 3] = ["Go to dashboard", "Go to apps", "Go to connections"];
 
-/// Starts listening for the shortcut on the page.
 fn follow_shortcut(mut script: CopyValue<Option<Eval>>, is_open: Signal<bool>) {
     let running = document::eval(FOLLOW_SHORTCUT);
     script.set(Some(running));
     spawn(toggle_on_shortcut(running, is_open));
 }
 
-/// Opens or closes the palette at each shortcut the script sends.
 async fn toggle_on_shortcut(mut script: Eval, mut is_open: Signal<bool>) {
     loop {
         let received = script.recv::<bool>().await;
@@ -83,7 +75,6 @@ async fn toggle_on_shortcut(mut script: Eval, mut is_open: Signal<bool>) {
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_shortcut(script: CopyValue<Option<Eval>>) {
     let Ok(running) = script.try_peek() else {
         return;
@@ -94,13 +85,10 @@ fn stop_shortcut(script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// A search field that opens a command palette, also with ⌘K or Ctrl+K
-/// from anywhere on the page.
 #[component]
 pub fn Dialog21() -> Element {
     let mut is_open = use_signal(|| false);
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || follow_shortcut(script, is_open));
     use_drop(move || stop_shortcut(script));
     let search_trigger = cn(&[CONTROL_RECIPE, CONTROL_SIZE, SEARCH_TRIGGER_LOOK]);

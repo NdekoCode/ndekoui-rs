@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/input/input_49.rs",
       "type": "registry:component",
       "target": "src/components/input/input_49.rs",
-      "sha256": "c5e46b53cfa157193b793d8be5931000ca270073b48eecd88e8b0000445f5f94",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::payment_inputs::use_payment_inputs;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A card expiry date that writes itself as `MM / YY`.\n#[component]\npub fn Input49() -> impl IntoView {\n    let id = use_id();\n    let expiry_id = format!(\"{id}-expiry\");\n    let payment = use_payment_inputs();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Expiry date\"</FieldLabel>\n            <Input\n                {..payment.expiry_date_props()}\n                id=expiry_id\n                class=\"tabular-nums [direction:inherit]\"\n            />\n        </Field>\n    }\n}\n"
+      "sha256": "a3aeddb29e3bebd69926a163f5f51aef32ad37b8a1bedf38bf65c2a8fcd622b2",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::payment_inputs::use_payment_inputs;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input49() -> impl IntoView {\n    let id = use_id();\n    let expiry_id = format!(\"{id}-expiry\");\n    let payment = use_payment_inputs();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Expiry date\"</FieldLabel>\n            <Input\n                {..payment.expiry_date_props()}\n                id=expiry_id\n                class=\"tabular-nums [direction:inherit]\"\n            />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

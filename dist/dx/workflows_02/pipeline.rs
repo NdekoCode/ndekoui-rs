@@ -4,13 +4,11 @@ use super::data::{
 };
 use super::session::Wire;
 
-/// An input takes one wire, so a node has at most one source. An output may feed several nodes.
 pub fn source_of(links: &[Wire], id: NodeId) -> Option<NodeId> {
     let link = links.iter().find(|candidate| candidate.to == id)?;
     Some(link.from)
 }
 
-/// A node and every node its output reaches, in no particular order.
 pub fn downstream_of(links: &[Wire], id: NodeId) -> Vec<NodeId> {
     let mut reached: Vec<NodeId> = Vec::new();
     let mut pending = vec![id];
@@ -29,8 +27,6 @@ pub fn downstream_of(links: &[Wire], id: NodeId) -> Vec<NodeId> {
     reached
 }
 
-/// Why the output of one node cannot feed another, said in one sentence, or none when it can. The
-/// types of the two ports have to match, and a node never ends up fed by its own output.
 pub fn refusal_of(links: &[Wire], from: NodeId, to: NodeId) -> Option<String> {
     let source = node_of(from);
     let target = node_of(to);
@@ -74,7 +70,6 @@ fn is_ready(links: &[Wire], placed: &[NodeId], id: NodeId) -> bool {
     placed.contains(&source)
 }
 
-/// Every node after the one that feeds it: the order a run follows.
 pub fn order_of(links: &[Wire]) -> Vec<NodeId> {
     let mut placed: Vec<NodeId> = Vec::new();
     let mut waiting: Vec<NodeId> = NODES.iter().map(|node| node.id).collect();
@@ -109,8 +104,6 @@ fn key_of(id: NodeId) -> &'static str {
     node_of(id).key
 }
 
-/// What a node would compute now: its own setting and everything upstream of it. A node whose
-/// signature has not changed since it last ran is served from its cache.
 pub fn signature_of(links: &[Wire], params: &Params, id: NodeId) -> String {
     let source = source_of(links, id);
     let mut upstream = "-".to_string();
@@ -122,13 +115,11 @@ pub fn signature_of(links: &[Wire], params: &Params, id: NodeId) -> String {
     format!("{key}:{setting}({upstream})")
 }
 
-/// `Math.round` of a share of the tokens: the chunks a chunk size makes.
 fn chunk_count_of(params: &Params) -> u32 {
     let share = f64::from(TOTAL_TOKENS) / f64::from(params.chunk_size);
     share.round() as u32
 }
 
-/// How many items a node hands on: articles, chunks, vectors, passages, then one answer.
 fn count_of(links: &[Wire], params: &Params, id: NodeId) -> u32 {
     if id == NodeId::Load {
         return ARTICLE_COUNT;
@@ -157,7 +148,6 @@ fn counted(count: u32, word: &str) -> String {
     format!("{count} {word}s")
 }
 
-/// The preview a node shows once it has run.
 #[derive(Clone, PartialEq)]
 pub struct NodeResult {
     pub headline: String,
@@ -180,7 +170,6 @@ fn passage_line_of(title: &str, score: &str) -> String {
     format!("{title} · {score}")
 }
 
-/// The preview a node shows once it has run. The figures follow the settings and are illustrative.
 pub fn result_of(links: &[Wire], params: &Params, id: NodeId) -> NodeResult {
     let count = count_of(links, params, id);
     if id == NodeId::Load {

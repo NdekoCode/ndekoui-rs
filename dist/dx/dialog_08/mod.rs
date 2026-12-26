@@ -14,7 +14,6 @@ use crate::components::status_orb::{StatusOrb, StatusOrbTone};
 
 const PROJECT_NAME: &str = "Atlas Redesign";
 
-/// Deleting a project asks for its name before the button turns on.
 #[component]
 pub fn Dialog08() -> Element {
     let mut typed_name = use_signal(|| "".to_string());

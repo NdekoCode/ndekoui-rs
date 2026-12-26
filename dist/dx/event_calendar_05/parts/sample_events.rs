@@ -1,6 +1,3 @@
-//! Fictional events around today, spread so the day, week, month, year and
-//! agenda views all have some.
-
 use ndekoui_dioxus::date::CalendarDate;
 
 use super::calendar_time::{Moment, at_time, day_of, end_of, now, start_of};
@@ -12,7 +9,6 @@ const TUESDAY: u32 = 2;
 const SPRINT_WEEKS: i64 = 2;
 const MINUTES_PER_HOUR: f64 = 60.0;
 
-/// What a sample event says about itself.
 pub struct Details {
     title: &'static str,
     color: EventColor,
@@ -20,8 +16,6 @@ pub struct Details {
     description: &'static str,
 }
 
-/// A timed event on `day`, from and to hours written as numbers: 9.5 is
-/// 9:30. `end_day` is for an event that ends on a later day.
 pub struct Timed {
     pub id: &'static str,
     pub details: Details,
@@ -31,7 +25,6 @@ pub struct Timed {
     pub to: f64,
 }
 
-/// An event over the whole days from `first` to `last`, as offsets from today.
 pub struct AllDay {
     id: &'static str,
     details: Details,
@@ -39,7 +32,6 @@ pub struct AllDay {
     last: i64,
 }
 
-/// A time on a day, from hours written as a number: 14.75 is 2:45 pm.
 fn hour_on(day: CalendarDate, hour: f64) -> Moment {
     let whole_hours = hour.floor();
     let fraction = hour - whole_hours;
@@ -92,7 +84,6 @@ pub fn all_day_event(today: CalendarDate, spec: &AllDay) -> CalendarEvent {
     event
 }
 
-/// The same weekday every few weeks, from `first_step` to `last_step` steps around today's week.
 fn every_few_weeks(
     today: CalendarDate,
     weekday: u32,
@@ -108,7 +99,6 @@ fn every_few_weeks(
         .collect()
 }
 
-/// The first given weekday of each month, from `first_month` to `last_month` months around today.
 fn first_weekday_of_months(
     today: CalendarDate,
     weekday: u32,
@@ -462,7 +452,6 @@ pub fn all_hands(today: CalendarDate) -> Vec<CalendarEvent> {
         .collect()
 }
 
-/// Fictional events around today, spread so the day, week, month, year and agenda views all have some.
 pub fn build_sample_events() -> Vec<CalendarEvent> {
     let today = day_of(now());
     let upcoming = upcoming_events(today);

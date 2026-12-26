@@ -1,5 +1,3 @@
-//! The views, colours and events the calendar works with.
-
 use super::calendar_time::Moment;
 use super::constants::{EVENT_COLORS, VIEW_OPTIONS};
 
@@ -41,7 +39,6 @@ pub enum EventColor {
 }
 
 impl EventColor {
-    /// The theme token of the colour.
     pub fn token(self) -> &'static str {
         match self {
             Self::Primary => "primary",
@@ -66,7 +63,6 @@ pub struct EventColorOption {
     pub label: &'static str,
 }
 
-/// An event; empty `description` and `location` stand for none.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CalendarEvent {
     pub id: String,

@@ -5,10 +5,8 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use crate::components::motion_presets::EASE_OUT_STRONG;
 
-/// How long a shape takes to glide to its new outline, in milliseconds.
 const MORPH_MS: f64 = 500.0;
 
-/// A piece of a path: a figure that glides, or the text between two figures.
 #[derive(Clone, Debug, PartialEq)]
 enum Piece {
     Figure(f64),
@@ -23,7 +21,6 @@ fn starts_figure(character: char, next: Option<char>) -> bool {
     is_digit || is_signed || is_point
 }
 
-/// The figures of a path and the text around them, in order.
 fn pieces_of(path: &str) -> Vec<Piece> {
     let characters: Vec<char> = path.chars().collect();
     let mut pieces = Vec::new();
@@ -71,7 +68,6 @@ fn same_shape(from: &[Piece], to: &[Piece]) -> bool {
     })
 }
 
-/// The outline `amount` of the way from one path to the other.
 fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     let mut path = String::new();
     for pair in from.iter().zip(to) {
@@ -88,8 +84,6 @@ fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     path
 }
 
-/// Glides the shown outline from `from` to `to` on the page's frames, or puts it there at once
-/// when the two outlines differ in structure, as motion does.
 async fn glide(mut shown: Signal<String>, from: String, to: String) {
     let from_pieces = pieces_of(&from);
     let to_pieces = pieces_of(&to);
@@ -112,8 +106,6 @@ async fn glide(mut shown: Signal<String>, from: String, to: String) {
     shown.set(to);
 }
 
-/// A shape that glides to its new outline when the data changes, as long as both outlines have
-/// the same number of points. Under reduced motion it takes the new outline at once.
 #[component]
 pub fn MorphPath(#[props(into)] d: String, #[props(into)] class: String) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

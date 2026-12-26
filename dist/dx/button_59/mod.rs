@@ -9,14 +9,12 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 use crate::components::button::{Button, ButtonVariant};
 
-/// Where the fill grows from, as CSS lengths.
 #[derive(Clone, PartialEq)]
 struct FillOrigin {
     x: String,
     y: String,
 }
 
-/// What the button shows for one state.
 struct FollowLabel {
     icon: Icon,
     label: &'static str,
@@ -87,7 +85,6 @@ const FOLLOW: FollowLabel = FollowLabel {
     label: "Follow",
 };
 
-/// The middle of the button, where a key press grows the fill from.
 fn centre() -> FillOrigin {
     FillOrigin {
         x: "50%".to_string(),
@@ -135,9 +132,6 @@ fn fill_style_of(is_following: bool, origin: &FillOrigin, should_reduce_motion: 
     format!("clip-path:circle({radius} at {} {})", origin.x, origin.y)
 }
 
-/// Where the press landed inside the button, measured at its
-/// `pointerdown`, or its middle for a key press. A click from a key lands
-/// at the page's corner, since the event carries no click count here.
 fn press_origin_of(event: &MouseEvent, corner: Option<(f64, f64)>) -> FillOrigin {
     let point = event.client_coordinates();
     let is_keyboard_click = point.x == 0.0 && point.y == 0.0;
@@ -155,8 +149,6 @@ fn press_origin_of(event: &MouseEvent, corner: Option<(f64, f64)>) -> FillOrigin
     }
 }
 
-/// The label and its icon, swapped with a blur as the state changes, over
-/// an invisible copy of the widest label that keeps the width.
 #[component]
 fn FollowContent(is_following: bool, variants: PresenceMotion) -> Element {
     let swap = use_swap(&is_following, |is_following: &bool| *is_following);
@@ -179,7 +171,6 @@ fn FollowContent(is_following: bool, variants: PresenceMotion) -> Element {
     }
 }
 
-/// One state's label, entering and leaving its place.
 #[component]
 fn SwapContent(is_following: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -198,7 +189,6 @@ fn SwapContent(is_following: bool, presence: PresenceRow, motion: PresenceMotion
     }
 }
 
-/// A follow button whose fill grows from the point of the press.
 #[component]
 pub fn Button59() -> Element {
     let mut is_following = use_signal(|| false);

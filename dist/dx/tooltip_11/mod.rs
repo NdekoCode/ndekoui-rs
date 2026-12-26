@@ -22,7 +22,6 @@ fn mutual_friends_label_of(count: i32) -> String {
     format!("{count} mutual friends")
 }
 
-/// A name that previews the bio and mutual friends.
 #[component]
 pub fn Tooltip11() -> Element {
     let class = cn(&[

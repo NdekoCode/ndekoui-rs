@@ -204,8 +204,6 @@ fn DayGroup(day: ActivityDay, presence: PresenceRow, motion: PresenceMotion) -> 
     }
 }
 
-/// A task's activity grouped by day, newest first, with chips that hide or
-/// show each kind of event; the rows open and close as the filters change.
 #[component]
 pub fn Activity02() -> Element {
     let mut active = use_signal(|| ALL_FILTERS.to_vec());

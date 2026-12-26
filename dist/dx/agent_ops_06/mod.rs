@@ -18,8 +18,6 @@ use self::endpoint_detail::EndpointDetail;
 use self::endpoint_list::{EndpointList, health_word_of, short_url_of};
 use self::session::{RETRY_MS, WebhookAction, endpoint_of, health_of, session};
 
-/// Focus follows a person's action once the next frame has drawn its
-/// target.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -32,7 +30,6 @@ const LIST_COLUMN: &str =
 
 const DETAIL_COLUMN: &str = "min-w-0 flex-1 @4xl:block";
 
-/// On a phone one view shows at a time; a wide block always shows both.
 fn list_visibility_of(is_detail_open: bool) -> &'static str {
     if is_detail_open {
         return "hidden";
@@ -55,9 +52,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// The webhooks page of an agent platform: endpoints with their health, a
-/// failed delivery inspected and retried, a signing secret, and a new
-/// endpoint added.
 #[component]
 pub fn AgentOps06() -> Element {
     let session = use_session(session());

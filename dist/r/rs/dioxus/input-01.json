@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_01.rs",
       "type": "registry:component",
       "target": "src/components/input/input_01.rs",
-      "sha256": "6028e4e7961deac20d0466da58f4adf79db8862a3e9da9dd8e17878122a756e2",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An email field with its label above.\n#[component]\npub fn Input01() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
+      "sha256": "363991383d26693f79fa02652d3b0f244b18c58a91eb6fe3d633b92b08ed3cba",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input01() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

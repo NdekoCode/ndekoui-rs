@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/select/select_08.rs",
       "type": "registry:component",
       "target": "src/components/select/select_08.rs",
-      "sha256": "736f3dd6d51163a3cb3ded13b4496608e38713d047f58d9c95c606882fe44d68",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A field and its label dimmed while the choice is locked.\n#[component]\npub fn Select08() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"group flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"group-has-disabled:opacity-50\", \"Framework\" }\n            SelectNative { id: \"{id}\", disabled: true,\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "5265e5db4822fc3119a4d3c64a27891ae8075f3d195d53bf07f39c3767956c96",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select08() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"group flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"group-has-disabled:opacity-50\", \"Framework\" }\n            SelectNative { id: \"{id}\", disabled: true,\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -31,8 +31,6 @@ struct Joiner {
     id: String,
     name: String,
     is_leaving: bool,
-    /// Joined here, now: its avatar slides in. Someone who started on the
-    /// list is simply there.
     is_new: bool,
 }
 
@@ -46,14 +44,10 @@ const JOINED_MESSAGE: &str = "You are on the list";
 
 const FAILED_MESSAGE: &str = "Something went wrong, try again";
 
-/// A leaving avatar is drawn this long, the time its slide takes, before
-/// it is removed.
 const LEAVE_MS: u64 = 500;
 
-/// Where a script takes the id of the field.
 const ID_SLOT: &str = "__ID__";
 
-/// Nudges the row of the field once, as a refused address does.
 const NUDGE: &str = r#"
 const row = document.getElementById(__ID__)?.parentElement;
 const frames = [
@@ -66,7 +60,6 @@ const frames = [
 row?.animate(frames, { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
 "#;
 
-/// Puts the focus back in the field, its text selected.
 const FOCUS: &str = r#"
 const field = document.getElementById(__ID__);
 field?.focus();
@@ -77,8 +70,6 @@ const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
 const JOIN: &str = "join";
 
-/// What a join answers once the address is saved: `true` joins, `false`
-/// shows an error and lets them try again.
 type Answer = Rc<dyn Fn(bool)>;
 
 fn button_labels() -> MorphLabels {
@@ -89,7 +80,6 @@ fn button_labels() -> MorphLabels {
     }
 }
 
-/// Whether the domain after the @ has a dot with something on each side.
 fn has_dotted_domain(domain: &str) -> bool {
     let last = domain.len().saturating_sub(1);
     let dots = domain.match_indices('.');
@@ -97,8 +87,6 @@ fn has_dotted_domain(domain: &str) -> bool {
     inner_dots.next().is_some()
 }
 
-/// One @ with a name before it and a dotted domain after it, and no
-/// space, as `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`.
 fn is_address(address: &str) -> bool {
     let has_space = address.chars().any(char::is_whitespace);
     if has_space {
@@ -165,7 +153,6 @@ fn morph_state_of(status: Status) -> MorphState {
     }
 }
 
-/// Typing again takes a refused or failed attempt back to a fresh one.
 fn settled_status_of(current: Status) -> Status {
     let is_invalid = current == Status::Invalid;
     let has_failed = current == Status::Failed;
@@ -181,8 +168,6 @@ fn leave(current: &mut Option<Joiner>) {
     }
 }
 
-/// Clears the joiner once it has left, and only then: a new one who
-/// joined in the meantime stays.
 fn clear_when_left(current: &mut Option<Joiner>) {
     let has_left = current.as_ref().is_some_and(|joiner| joiner.is_leaving);
     if has_left {
@@ -241,7 +226,6 @@ fn starting_joiner_of(joined_as: Option<&str>) -> Option<Joiner> {
     Some(joiner)
 }
 
-/// Runs `script` with the field's id in it. The script needs no answer.
 fn run_on_field(script: &str, field_id: &str) {
     let id = format!("{field_id:?}");
     let source = script.replace(ID_SLOT, &id);
@@ -262,14 +246,12 @@ struct FieldActions {
     undo: Callback<()>,
 }
 
-/// Types and sends from outside, for a demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct WaitlistFieldHandle {
     actions: CopyValue<Option<FieldActions>>,
 }
 
 impl WaitlistFieldHandle {
-    /// Puts this text in the field, as typed.
     fn type_text(&self, text: String) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -277,7 +259,6 @@ impl WaitlistFieldHandle {
         actions.type_text.call(text);
     }
 
-    /// Sends the address in the field, as the button does.
     fn submit(&self) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -285,7 +266,6 @@ impl WaitlistFieldHandle {
         actions.submit.call(());
     }
 
-    /// Takes the new address off the list, as Change email does.
     fn undo(&self) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -294,37 +274,19 @@ impl WaitlistFieldHandle {
     }
 }
 
-/// A handle for a waitlist field, kept for the life of the component.
 fn use_waitlist_field_handle() -> WaitlistFieldHandle {
     let actions = use_hook(|| CopyValue::new(None));
     WaitlistFieldHandle { actions }
 }
 
-/// An email field with its button. A refused address nudges the field
-/// once and says what is wrong; a good one turns the button into "You are
-/// on the list" and slides the new avatar into the stack while the last
-/// one tucks under a counter that rolls. Change email takes the address
-/// back.
 #[component]
 fn WaitlistField(
-    /// The people on the list, the latest first, not counting the visitor.
-    /// The first few wear the stack.
     people: Vec<WaitlistPerson>,
-    /// How many people are on the list in all, the ones in the stack
-    /// included and the visitor left out: the visitor is added once they
-    /// join.
     total: f64,
-    /// Called with a valid address and the answer to give once it is
-    /// saved.
     on_join: Callback<(String, Answer)>,
-    /// Starts as if this address had already joined, for a visitor who is
-    /// on the list or for a picture that rests.
     joined_as: Option<&'static str>,
-    /// The line beside the stack.
     caption: &'static str,
-    /// Shows the button held down, for a demonstration that presses it.
     is_pressed: bool,
-    /// Types and sends from outside, for a demonstration.
     handle: WaitlistFieldHandle,
 ) -> Element {
     let mut email = use_signal(|| joined_as.unwrap_or_default().to_string());
@@ -352,7 +314,6 @@ fn WaitlistField(
     let hint = hint_of(current_status, &problem());
 
     let focused_id = field_id.clone();
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let current = status();
         let should_focus = *focus_after.peek();
@@ -548,8 +509,6 @@ const SECOND_PART: &str = "@example.com";
 
 const FULL_ADDRESS: &str = "amina@example.com";
 
-/// What the demonstration's server takes to answer, long enough for the
-/// button to show it is working.
 const JOIN_MS: u64 = 650;
 
 fn people() -> Vec<WaitlistPerson> {
@@ -594,8 +553,6 @@ fn beat(after: f64, kind: BeatKind) -> DemoBeat {
     DemoBeat { after, kind }
 }
 
-/// The address is typed without its domain and sent, which is refused;
-/// then it is finished and sent again, and joins.
 fn demo_beats() -> Vec<DemoBeat> {
     let mut beats = typed_beats_of("", FIRST_PART, 1200, 80);
     beats.push(beat(600.0, BeatKind::Press));
@@ -667,11 +624,6 @@ fn Input66Demo(is_resting: bool) -> Element {
     }
 }
 
-/// A waitlist field that refuses an address without its domain, then
-/// joins the finished one and slides the new avatar into the stack. Under
-/// reduced motion the piece rests on its best picture, the address in,
-/// the button saying so and the new avatar in the stack, and the
-/// demonstration is built again from there.
 #[component]
 pub fn Input66() -> Element {
     let is_still = use_prefers_reduced_motion();

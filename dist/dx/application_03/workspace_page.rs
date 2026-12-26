@@ -19,7 +19,6 @@ use super::settings_kit::{
     use_settings_draft,
 };
 
-/// The message of each field that holds an error, by the field's name.
 type WorkspaceErrors = BTreeMap<WorkspaceField, String>;
 
 struct Section {
@@ -46,7 +45,6 @@ const SECTIONS: [Section; 3] = [
     },
 ];
 
-/// Focuses the field whose id is sent, once the page has drawn the section that holds it.
 const FOCUS_FIELD: &str = r#"
 const id = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -84,13 +82,10 @@ fn is_domain_label(label: &str) -> bool {
     label.chars().all(is_domain_character)
 }
 
-/// Lowercase letters and digits, joined by single hyphens: `^[a-z0-9]+(-[a-z0-9]+)*$`.
 fn slug_matches(slug: &str) -> bool {
     slug.split('-').all(is_slug_word)
 }
 
-/// Two or more labels of letters, digits and hyphens, joined by dots:
-/// `^[a-z0-9-]+(\.[a-z0-9-]+)+$`.
 fn domain_matches(domain: &str) -> bool {
     let has_dot = domain.contains('.');
     if !has_dot {
@@ -128,7 +123,6 @@ fn first_error_field_of(errors: &WorkspaceErrors) -> Option<WorkspaceField> {
     field.copied()
 }
 
-/// The errors without `field`'s, or `None` when it had none.
 fn without_error(errors: &WorkspaceErrors, field: WorkspaceField) -> Option<WorkspaceErrors> {
     let has_error = errors.contains_key(field);
     if !has_error {
@@ -172,8 +166,6 @@ fn focus_field(field: WorkspaceField) {
     let _ = script.send(field_id_of(field));
 }
 
-/// The workspace has no logo of its own yet, so it wears a mark drawn from its id: renaming it
-/// keeps the mark.
 #[component]
 fn WorkspaceTile() -> Element {
     rsx! {
@@ -192,7 +184,6 @@ fn nav_item_of(section: &Section, changed_keys: &[&'static str]) -> NavItem {
     }
 }
 
-/// Edits one value and drops the error it showed.
 fn change_field(
     settings: SettingsDraft<WorkspaceValues>,
     mut shown_errors: Signal<WorkspaceErrors>,
@@ -218,10 +209,6 @@ fn page_line_of(saved_name: &str) -> String {
     )
 }
 
-/// Workspace settings in three sections: the name and address, who joins and with which role,
-/// and the danger zone. Edits wait in a draft that a bar saves or discards; saving with an
-/// invalid field opens its section and focuses it. It starts from `values`, as last saved, and
-/// hands each save to `on_saved`.
 #[component]
 pub fn WorkspacePage(values: WorkspaceValues, on_saved: EventHandler<WorkspaceValues>) -> Element {
     let settings = use_settings_draft(values, on_saved);

@@ -18,8 +18,6 @@ const SECOND_SHOWN_ID: &str = "rosa";
 
 const READ_MS: f64 = 3600.0;
 
-/// The open rows: `None` until someone opens one, so all closed while the
-/// demonstration plays and one open under reduced motion.
 type OpenIds = Option<Vec<&'static str>>;
 
 fn open_ids_of(state: &OpenIds, should_reduce_motion: bool) -> Vec<&'static str> {
@@ -48,7 +46,6 @@ fn people_word_of(count: usize) -> String {
     format!("{count} people")
 }
 
-/// One team: its name, how many people it holds and their rows.
 #[component]
 fn TeamGroup(
     group: &'static Group,
@@ -83,8 +80,6 @@ fn TeamGroup(
     }
 }
 
-/// The team as named groups of rows, each opening in place onto a bio. A
-/// demonstration opens two rows in turn until the first press.
 #[component]
 pub fn TeamSections02() -> Element {
     let mut state = use_signal(|| None::<Vec<&'static str>>);

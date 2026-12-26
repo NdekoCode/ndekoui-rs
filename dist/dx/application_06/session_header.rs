@@ -12,7 +12,6 @@ use crate::components::replay_button::ReplayButton;
 use super::data::step_seed_of;
 use super::session::{StepStatus, Turn, TurnStage};
 
-/// Under a dollar a cost keeps three decimals, as in the rest of the kit.
 const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     minimum_fraction_digits: Some(3),
@@ -20,7 +19,6 @@ const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// The words the status can take besides a running step's title.
 const FIXED_WORDS: [&str; 7] = [
     "Ready",
     "Working",
@@ -43,7 +41,6 @@ fn running_title_of(turn: &Turn) -> &'static str {
     seed.title
 }
 
-/// What the agent does now: a running step's title while it works.
 pub fn status_word_of(turn: Option<&Turn>) -> &'static str {
     let Some(turn) = turn else {
         return "Ready";
@@ -80,8 +77,6 @@ fn pulse_of(stage: Option<TurnStage>) -> &'static str {
     }
 }
 
-/// The session's title and status, its cost, and the button that opens
-/// the sessions when they live in a sheet.
 #[component]
 pub fn SessionHeader(
     title: &'static str,

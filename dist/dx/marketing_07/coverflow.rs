@@ -37,16 +37,12 @@ const DRAG_THRESHOLD_PX: f64 = 4.0;
 
 const FLING_MS: f64 = 220.0;
 
-/// The info under the cards shows at most this many members.
 const SHOWN_MEMBERS: usize = 4;
 
-/// Where the scripts below take the id of the coverflow.
 const ANCHOR_SLOT: &str = "__ANCHOR__";
 
-/// Where the scripts below take the pointer's id.
 const POINTER_SLOT: &str = "__POINTER__";
 
-/// The width of the first card, which no transform changes.
 const CARD_WIDTH: &str = r#"
 const card = document.getElementById("__ANCHOR__")?.querySelector("ul")?.firstElementChild;
 if (!(card instanceof HTMLElement)) {
@@ -55,8 +51,6 @@ if (!(card instanceof HTMLElement)) {
 return card.offsetWidth;
 "#;
 
-/// Keeps the pointer on the cards while it drags, as `setPointerCapture`
-/// does in React.
 const CAPTURE: &str = r#"
 const stage = document.getElementById("__ANCHOR__")?.querySelector("ul");
 try {
@@ -71,23 +65,17 @@ if (stage?.hasPointerCapture(__POINTER__)) {
 }
 "#;
 
-/// A press on the cards, from the pointer going down to it coming up.
 #[derive(Clone, Copy)]
 struct Press {
     pointer_id: i32,
     start_x: f64,
     start_position: f64,
-    /// How far the hand travels, in pixels, to move one card.
     step: f64,
     last_x: f64,
     last_time: f64,
-    /// In pixels per millisecond, smoothed.
     velocity: f64,
 }
 
-/// The coverflow's position, in cards, as a motion value: set by the hand,
-/// or moved by a glide on the page's frames until a newer glide or a press
-/// stops it.
 #[derive(Clone, Copy)]
 struct CoverPosition {
     value: Signal<f64>,
@@ -113,8 +101,6 @@ impl CoverPosition {
         running.cancel();
     }
 
-    /// Sends the cards to `target` on the glide, starting at `velocity`
-    /// cards per second.
     fn glide_to(&self, target: f64, velocity: f64) {
         self.stop();
         let from = self.peek();
@@ -131,8 +117,6 @@ fn use_cover_position(start: f64) -> CoverPosition {
     CoverPosition { value, gliding }
 }
 
-/// Moves the position along the glide, a frame at a time, until it is
-/// over.
 async fn glide_along(position: CoverPosition, glide: Glide) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -169,8 +153,6 @@ fn grabbing_class_of(is_dragging: bool) -> &'static str {
     ""
 }
 
-/// Where the keys send the cards from `active`, for the keys that move
-/// them.
 fn key_target_of(key: &str, active: usize) -> Option<f64> {
     let index = active as f64;
     match key {
@@ -182,7 +164,6 @@ fn key_target_of(key: &str, active: usize) -> Option<f64> {
     }
 }
 
-/// `template` with the coverflow's id and `pointer_id` in place.
 fn script_for(template: &str, pointer_id: i32) -> String {
     let anchored = template.replace(ANCHOR_SLOT, CARDS_ANCHOR);
     let pointer = pointer_id.to_string();
@@ -191,17 +172,14 @@ fn script_for(template: &str, pointer_id: i32) -> String {
 
 fn capture_pointer(pointer_id: i32) {
     let script = script_for(CAPTURE, pointer_id);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
 fn release_pointer(pointer_id: i32) {
     let script = script_for(RELEASE, pointer_id);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// Reads the first card's width from the page, for the next press.
 async fn measure_card(card_width: CopyValue<f64>) {
     let script = CARD_WIDTH.replace(ANCHOR_SLOT, CARDS_ANCHOR);
     let measuring = document::eval(&script);
@@ -213,8 +191,6 @@ async fn measure_card(card_width: CopyValue<f64>) {
     card_width.set(width);
 }
 
-/// The smoothed speed of the hand once it has moved `moved` pixels in
-/// `elapsed` milliseconds.
 fn smoothed_velocity_of(previous: f64, moved: f64, elapsed: f64) -> f64 {
     let speed = moved / elapsed;
     let kept = previous * 0.6;
@@ -222,8 +198,6 @@ fn smoothed_velocity_of(previous: f64, moved: f64, elapsed: f64) -> f64 {
     kept + added
 }
 
-/// The demonstration visits the cards in turn, then comes back to the
-/// first one shown.
 fn tour_steps_of(show: Callback<usize>) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for index in TOUR_INDEXES {
@@ -233,9 +207,6 @@ fn tour_steps_of(show: Callback<usize>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// The groups' cards in a coverflow: drag them, use the arrow keys or pick
-/// a dot, and the card in front names its group, its members and what it
-/// spent this month. While it is on screen it tours the cards by itself.
 #[component]
 pub fn Coverflow() -> Element {
     let start = START_INDEX as f64;
@@ -267,11 +238,9 @@ pub fn Coverflow() -> Element {
     });
     let options = AutoplayOptions::new().loop_after(TOUR_STEP_MS);
     let autoplay = use_autoplay(tour_steps_of(show), options);
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         spawn(measure_card(card_width));
     });
-    // A press that ends a drag is no pick.
     let pick = use_callback(move |index: usize| {
         let was_dragged = *has_moved.peek();
         if was_dragged {
@@ -293,7 +262,6 @@ pub fn Coverflow() -> Element {
         if !has_card {
             return;
         }
-        // Read again for the next press, in case the page was resized.
         spawn(measure_card(card_width));
         position.stop();
         has_moved.set(false);

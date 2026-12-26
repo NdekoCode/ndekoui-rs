@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/button/button_34.rs",
       "type": "registry:component",
       "target": "src/components/button/button_34.rs",
-      "sha256": "7b3bf01b33a5a9a3b97b5ade19ecf61c3da25b8f365e17e98e17f28160a8a7ab",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::toggle::ToggleVariant;\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};\n\nconst ITEM: &str = \"rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10\";\n\n/// Three joined outline toggles that can all be off.\n#[component]\npub fn Button34() -> Element {\n    rsx! {\n        ToggleGroup {\n            variant: ToggleVariant::Outline,\n            aria_label: \"Text alignment\",\n            class: \"gap-0 -space-x-px\",\n            ToggleGroupItem { value: \"left\", class: ITEM, \"Left\" }\n            ToggleGroupItem { value: \"center\", class: ITEM, \"Center\" }\n            ToggleGroupItem { value: \"right\", class: ITEM, \"Right\" }\n        }\n    }\n}\n"
+      "sha256": "baf3161ef33b92dbe4b42f36f8ed7e7ca62972cae24ab7baf42f339bc82706ec",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::toggle::ToggleVariant;\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};\n\nconst ITEM: &str = \"rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10\";\n\n#[component]\npub fn Button34() -> Element {\n    rsx! {\n        ToggleGroup {\n            variant: ToggleVariant::Outline,\n            aria_label: \"Text alignment\",\n            class: \"gap-0 -space-x-px\",\n            ToggleGroupItem { value: \"left\", class: ITEM, \"Left\" }\n            ToggleGroupItem { value: \"center\", class: ITEM, \"Center\" }\n            ToggleGroupItem { value: \"right\", class: ITEM, \"Right\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

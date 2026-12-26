@@ -10,7 +10,6 @@ use crate::components::segments::{Segment, Segments};
 use super::data::{PERIODS, PeriodId, period_from_value};
 use super::period_data::data_of;
 
-/// The range label of every period, so the widest one holds the width.
 fn range_labels() -> Vec<String> {
     let mut labels = Vec::new();
     for period in &PERIODS {
@@ -29,7 +28,6 @@ fn period_segments() -> Vec<Segment> {
     segments
 }
 
-/// The title of the page and the range it covers, the replay, and the period a person picks.
 #[component]
 pub fn PageHeader(
     period: PeriodId,

@@ -52,24 +52,14 @@ const RECENT_CALLS: usize = 3;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// motion plays a spring over a string on a scale of 0 to 100, then mixes
-/// the two strings at that share.
 const SPRING_SCALE: f64 = 100.0;
 
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const QUICK_EXIT: Transition = Transition::tween(0.14, EASE_OUT);
 
-/// An edge draws itself once, when one agent calls another or reaches for
-/// a tool, then holds still: its length is normalised to 1. The edges the
-/// graph is first shown with are there, they do not arrive.
 const EDGE_DRAW: &str = "transition-[stroke-dashoffset] duration-500 ease-(--ease-out-strong) [stroke-dasharray:1] [stroke-dashoffset:0] starting:[stroke-dashoffset:1]";
 
-/// A call sends a dot from the agent to its tool. Each axis travels on its
-/// own curve, and the two curves below are the ones that trace the edge
-/// itself: a cubic whose handles sit halfway along one axis moves like a
-/// smooth step on the other. Both are transitions on `translate`, so the
-/// dot costs no script and no layout.
 const HOP_ACROSS: &str = "absolute top-0 left-0 translate-x-(--hop-to) starting:translate-x-(--hop-from) transition-[translate] duration-700";
 
 const HOP_DOWN: &str = "block translate-y-(--hop-to) starting:translate-y-(--hop-from) transition-[translate] duration-700";
@@ -128,7 +118,6 @@ const FADE_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// An edge only fades out, when the run starts over.
 const EDGE_MOTION: PresenceMotion = PresenceMotion {
     initial: Target::NONE,
     animate: Target::NONE,
@@ -181,7 +170,6 @@ enum NodeKind {
     Tool,
 }
 
-/// An agent, or a tool one agent called.
 #[derive(Clone, Debug, PartialEq)]
 struct GraphNode {
     id: String,
@@ -213,7 +201,6 @@ struct Plan {
     max_depth: usize,
 }
 
-/// The four points of an edge's cubic curve: start, two handles, end.
 type EdgeShape = [f64; 8];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -237,8 +224,6 @@ struct HopEasing {
     down: &'static str,
 }
 
-/// The agents and the calls a run is expected to involve, when they are
-/// known before it starts.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct ExpectedGraph {
     agents: Vec<RunAgent>,
@@ -294,8 +279,6 @@ fn tool_node_of(id: String, owner: &RunAgent, call: &ToolCall) -> GraphNode {
     }
 }
 
-/// Agents first, then one node per tool an agent called, so the same tool
-/// used by two agents sits under each.
 fn nodes_of(agents: &[RunAgent], calls: &[ToolCall]) -> Vec<GraphNode> {
     let ids: HashSet<&str> = agents.iter().map(|agent| agent.id.as_str()).collect();
     let mut nodes = Vec::new();
@@ -427,8 +410,6 @@ fn between(from: f64, to: f64, share: f64) -> f64 {
     round(from + offset)
 }
 
-/// Every edge is one cubic curve in all three layouts, so its path morphs
-/// while the nodes glide.
 fn edge_shape_of(layout: GraphLayout, from: Point, to: Point) -> EdgeShape {
     let from_x = round(from.x);
     let from_y = round(from.y);
@@ -465,7 +446,6 @@ fn path_of(shape: &EdgeShape) -> String {
     format!("M {from_x} {from_y} C {first_x} {first_y}, {second_x} {second_y}, {to_x} {to_y}")
 }
 
-/// The shape `share` of the way from one edge to the other.
 fn mixed_shape(from: &EdgeShape, to: &EdgeShape, share: f64) -> EdgeShape {
     let mut mixed = *from;
     for (index, value) in mixed.iter_mut().enumerate() {
@@ -568,8 +548,6 @@ fn hop_key_of(call: &ToolCall) -> String {
     format!("{}-{started_at}", call.id)
 }
 
-/// A dot belongs to a call in flight and leaves when the call returns, so
-/// a long run keeps no trail of them.
 fn hops_of(
     calls: &[ToolCall],
     agents: &[RunAgent],
@@ -617,8 +595,6 @@ fn call_id_of(call: &ToolCall) -> &str {
     &call.id
 }
 
-/// What was planned keeps its order, so a node that joins later takes the
-/// place kept for it.
 fn merged_by_id<T: Clone>(planned: &[T], present: &[T], id_of: fn(&T) -> &str) -> Vec<T> {
     let known: HashSet<&str> = planned.iter().map(id_of).collect();
     let mut merged = planned.to_vec();
@@ -919,8 +895,6 @@ fn script() -> Vec<RunStep> {
     ]
 }
 
-/// The script is known ahead, so every agent and every tool has its place
-/// before it joins.
 fn expected_of(initial: &RunSnapshot, script: &[RunStep]) -> ExpectedGraph {
     let mut agents = initial.agents.clone();
     let mut calls = Vec::new();
@@ -973,8 +947,6 @@ fn crew_word_of(run: &RunSnapshot) -> String {
     format!("{count} {noun} running")
 }
 
-/// A node the stage has a point for, with what its button says, as only
-/// those are drawn. A leaving node keeps the last of these.
 #[derive(Clone, Debug, PartialEq)]
 struct ShownNode {
     node: GraphNode,
@@ -1005,8 +977,6 @@ fn shown_nodes_of(
     shown
 }
 
-/// Glides the shown edge from `from` to `to` on the page's frames, along
-/// `spring`.
 async fn glide_shape(mut shown: Signal<EdgeShape>, from: EdgeShape, to: EdgeShape, spring: Spring) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -1021,8 +991,6 @@ async fn glide_shape(mut shown: Signal<EdgeShape>, from: EdgeShape, to: EdgeShap
     shown.set(to);
 }
 
-/// A crew drawn as a graph of agents and the tools they call, laid out as
-/// a tree, a flow or a hub, with each call travelling along its edge.
 #[component]
 pub fn Agent03() -> Element {
     let session = use_session(session_config());
@@ -1070,8 +1038,6 @@ pub fn Agent03() -> Element {
     }
 }
 
-/// The graph: counts and the layout switch above a stage of edges, travelling
-/// calls and node buttons.
 #[component]
 fn AgentGraph(agents: Vec<RunAgent>, calls: Vec<ToolCall>, expected: ExpectedGraph) -> Element {
     let mut layout = use_signal(|| GraphLayout::Tree);
@@ -1148,7 +1114,6 @@ fn AgentGraph(agents: Vec<RunAgent>, calls: Vec<ToolCall>, expected: ExpectedGra
     }
 }
 
-/// The edges, each a cubic curve from a node to its parent.
 #[component]
 fn EdgeLayer(
     edges: Vec<Edge>,
@@ -1179,8 +1144,6 @@ fn EdgeLayer(
     }
 }
 
-/// One edge: it draws itself in when it is new, morphs with the layout,
-/// and fades out when the run starts over.
 #[component]
 fn EdgePath(
     edge: Edge,
@@ -1231,7 +1194,6 @@ fn EdgePath(
     }
 }
 
-/// A dot travelling from an agent to the tool it calls.
 #[component]
 fn CallHop(hop: Hop, layout: GraphLayout) -> Element {
     let easing = hop_easing_of(layout);
@@ -1247,7 +1209,6 @@ fn CallHop(hop: Hop, layout: GraphLayout) -> Element {
     }
 }
 
-/// The nodes, each a button that opens its details.
 #[component]
 fn NodeLayer(shown_nodes: Vec<ShownNode>, motion: PresenceMotion, glide: Transition) -> Element {
     let rows = use_presence_list(
@@ -1272,8 +1233,6 @@ fn NodeLayer(shown_nodes: Vec<ShownNode>, motion: PresenceMotion, glide: Transit
     }
 }
 
-/// A node: it glides to its place in each layout, grows in when it joins,
-/// and opens its last calls.
 #[component]
 fn GraphNodeButton(
     shown: ShownNode,
@@ -1339,7 +1298,6 @@ fn GraphNodeButton(
     }
 }
 
-/// What a node's popover shows: who it is and its last calls.
 #[component]
 fn NodeDetails(node: GraphNode) -> Element {
     let is_agent = node.kind == NodeKind::Agent;
@@ -1382,7 +1340,6 @@ fn NodeDetails(node: GraphNode) -> Element {
     }
 }
 
-/// One of a node's last calls, with how long it ran.
 #[component]
 fn RecentCall(call: ToolCall) -> Element {
     let is_running = call.status == CallStatus::Running;

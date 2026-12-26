@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::ArrowRightIcon;
 use crate::components::recipes::FOCUS_RING;
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A warning on its soft pair with a link that leads to the fix.
 #[component]
 pub fn Alert10() -> Element {
     let class = cn(&[

@@ -20,14 +20,12 @@ use crate::components::chat_motion::Swap;
 use crate::components::live_duration::ClockGate;
 use crate::components::live_region::LiveRegion;
 
-/// The speeds the speed key steps through.
 const RATES: [f64; 3] = [1.0, 1.5, 2.0];
 
 const SEEK_STEP_MS: f64 = 5000.0;
 
 const MAX_DOTS: f64 = 5.0;
 
-/// How often a running playback reads the time again: about a frame.
 const FRAME_MS: u64 = 16;
 
 const NOTE_LABEL: &str = "Voice reply from the assistant";
@@ -42,12 +40,8 @@ const TAIL_MS: f64 = 600.0;
 
 const COLUMN_COUNT: usize = 42;
 
-/// The last word of the first sentence: the note opens paused there, part
-/// of the way through.
 const START_WORD: usize = 10;
 
-/// How long the demonstration listens at normal speed before it steps to
-/// 1.5x.
 const NORMAL_SPEED_MS: f64 = 4200.0;
 
 const FAST_RATE: f64 = 1.5;
@@ -85,17 +79,10 @@ const PAST_WORD: &str = "text-foreground hover:bg-foreground/[0.06]";
 
 const FUTURE_WORD: &str = "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground";
 
-/// Where the script takes the mark of the note it follows.
 const MARK_SLOT: &str = "__MARK__";
 
-/// What tells the script the note goes away.
 const CLOSE: &str = "close";
 
-/// Follows the note in the page, where Dioxus desktop and mobile cannot
-/// reach from Rust: a press on the dots captures the pointer and sends the
-/// share of their width it stands at, as it moves; each word index it
-/// receives scrolls the transcript, inside its own region, to keep that
-/// word in sight.
 const NOTE_SCRIPT: &str = r#"
 await new Promise(requestAnimationFrame);
 const note = document.querySelector(`[data-ndekoui-voice-note="__MARK__"]`);
@@ -163,19 +150,15 @@ while (true) {
 ending.abort();
 "#;
 
-/// The number of the next note followed.
 static NEXT_NOTE: AtomicU64 = AtomicU64::new(0);
 
-/// A word of the recording, with when it is said.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct TimedWord {
     text: &'static str,
-    /// Milliseconds from the start of the recording.
     start: f64,
     end: f64,
 }
 
-/// What the round key does next.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PlayKey {
     Play,
@@ -201,14 +184,12 @@ impl PlayKey {
     }
 }
 
-/// The keys the demonstration shows held down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PressKey {
     Play,
     Rate,
 }
 
-/// What a key does on the position slider.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum KeyAction {
     Forward,
@@ -261,8 +242,6 @@ fn dots_of(level: f64) -> usize {
     1 + extra
 }
 
-/// The last word that has started: it stays lit through the breath that
-/// follows it.
 fn word_index_at(words: &[TimedWord], position: f64) -> Option<usize> {
     let mut current = None;
     for (index, word) in words.iter().enumerate() {
@@ -358,7 +337,6 @@ fn clamped(position: f64) -> f64 {
     position.clamp(0.0, NOTE_DURATION)
 }
 
-/// Where a replay starts: from the top once the note has ended.
 fn play_start_of(is_ended: bool, position: f64) -> f64 {
     if is_ended {
         return 0.0;
@@ -373,7 +351,6 @@ fn is_gate_open(gate: Option<ClockGateContext>) -> bool {
     is_open()
 }
 
-/// Breaths after full stops and commas.
 fn pause_after(word: &str) -> f64 {
     let ends_sentence = word.ends_with(['.', '!', '?']);
     if ends_sentence {
@@ -391,8 +368,6 @@ fn spoken_length_of(word: &str) -> f64 {
     0.16 + letters * 0.045
 }
 
-/// Word timings spread over the recording by word length, with breaths
-/// after commas and full stops.
 fn timed_words_of(text: &'static str, duration: f64) -> Vec<TimedWord> {
     let words: Vec<&'static str> = text.split(' ').collect();
     let mut total = 0.0;
@@ -429,7 +404,6 @@ fn is_speaking_at(words: &[TimedWord], time: f64) -> bool {
     words.iter().any(|word| is_said_at(word, time))
 }
 
-/// One level between 0 and 1 per column of dots.
 fn levels_of(words: &[TimedWord]) -> Vec<f64> {
     let columns = COLUMN_COUNT as f64;
     let mut levels = Vec::new();
@@ -476,16 +450,12 @@ fn next_note_number() -> u64 {
     NEXT_NOTE.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The position of the simulated playback: where it stood when it last
-/// started or stopped, and since when it runs.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct PlaybackClock {
     position: f64,
     started_at: Option<f64>,
 }
 
-/// The simulated playback of the note, and what it shows: the inked
-/// columns, the second on the clock and the word being said.
 #[derive(Clone, Copy, PartialEq)]
 struct Playback {
     words: CopyValue<Vec<TimedWord>>,
@@ -534,7 +504,6 @@ impl Playback {
         self.clock.set(clock);
     }
 
-    /// Moves the playback without starting or stopping it.
     fn move_to(self, position: f64) {
         let saved = *self.clock.peek();
         let is_moving = saved.started_at.is_some();
@@ -545,8 +514,6 @@ impl Playback {
         self.hold_at(position);
     }
 
-    /// Writes what a frame changes: the inked columns, the second and the
-    /// word being said.
     fn paint(self, position: f64) {
         let inked = inked_of(position);
         write_if_changed(self.inked, inked);
@@ -565,7 +532,6 @@ impl Playback {
         self.announcement.set("The voice note ended".to_string());
     }
 
-    /// A frame of a running playback; a held one has nothing to draw.
     fn on_frame(self, now: f64) {
         let saved = *self.clock.peek();
         let is_moving = saved.started_at.is_some();
@@ -580,8 +546,6 @@ impl Playback {
         }
     }
 
-    /// Off screen the playback holds its place: it is a clock like any
-    /// other of the piece.
     fn follow_running(self, is_running: bool) {
         if is_running {
             let saved = *self.clock.peek();
@@ -612,7 +576,6 @@ impl Playback {
         self.announcement.set(announcement);
     }
 
-    /// Plays or pauses, as the round key does.
     fn toggle_play(self) {
         let is_playing = *self.is_playing.peek();
         if is_playing {
@@ -638,13 +601,11 @@ impl Playback {
         self.seek_to(position);
     }
 
-    /// Seeks to the share of the dots' width a pointer stands at.
     fn seek_to_share(self, share: f64) {
         let position = share * NOTE_DURATION;
         self.seek_to(position);
     }
 
-    /// Steps to the next speed, as the speed key does.
     fn change_rate(mut self) {
         let position = self.position_now();
         let rate_index = *self.rate_index.peek();
@@ -656,7 +617,6 @@ impl Playback {
         self.announcement.set(announcement);
     }
 
-    /// Back to a position in milliseconds, paused, at normal speed.
     fn reset(mut self, position: f64) {
         let bounded = clamped(position);
         self.hold_at(bounded);
@@ -678,7 +638,6 @@ impl Playback {
     }
 }
 
-/// A note standing paused at `default_position`, in milliseconds.
 fn use_playback(words: &[TimedWord], default_position: f64) -> Playback {
     let start_position = clamped(default_position);
     let start_word = word_index_at(words, start_position);
@@ -710,8 +669,6 @@ fn use_playback(words: &[TimedWord], default_position: f64) -> Playback {
     }
 }
 
-/// Seeks to each share of the dots the script sends, for as long as the
-/// note lives.
 async fn follow_scrubs(mut script: Eval, playback: Playback) {
     loop {
         let received = script.recv::<f64>().await;
@@ -723,8 +680,6 @@ async fn follow_scrubs(mut script: Eval, playback: Playback) {
     }
 }
 
-/// The dots of the recording, each column inked once the playback passed
-/// it.
 #[component]
 fn Wave(levels: Vec<f64>, inked: usize) -> Element {
     rsx! {
@@ -743,7 +698,6 @@ fn Wave(levels: Vec<f64>, inked: usize) -> Element {
     }
 }
 
-/// The seconds tick in here.
 #[component]
 fn PositionClock(second: u64) -> Element {
     let text = clock_text_of(second);
@@ -754,8 +708,6 @@ fn PositionClock(second: u64) -> Element {
     }
 }
 
-/// The word being said changes in here; the note's script scrolls the
-/// lines inside their own region to keep it in sight.
 #[component]
 fn Transcript(playback: Playback) -> Element {
     let words = playback.words.cloned();
@@ -777,16 +729,12 @@ fn Transcript(playback: Playback) -> Element {
     }
 }
 
-/// A voice note: the round key, the dots of the recording as a position
-/// slider, the clock, the speed key and the transcript, which lights the
-/// word being said.
 #[component]
 fn VoiceNote(
     label: &'static str,
     playback: Playback,
     levels: Vec<f64>,
     pressed: Option<PressKey>,
-    /// A demonstration drives the note: nothing is read aloud.
     is_demonstrated: bool,
 ) -> Element {
     let number = use_hook(next_note_number);
@@ -799,7 +747,6 @@ fn VoiceNote(
     let is_running = is_playing && is_on_screen;
     let now = use_now(FRAME_MS, is_running);
     let was_running = use_hook(|| CopyValue::new(false));
-    // Effects run once the page has the render, and never on the server.
     use_effect(use_reactive!(|is_running| {
         let was = *was_running.peek();
         if was == is_running {
@@ -922,10 +869,6 @@ fn VoiceNote(
     }
 }
 
-/// A voice reply played back on a simulated clock: the dots ink as it
-/// plays, the clock and the lit word follow, the dots scrub, the arrow keys
-/// seek and the speed key steps through 1x, 1.5x and 2x. On screen it
-/// plays a short demonstration until a person takes over.
 #[component]
 pub fn Voice02() -> Element {
     let words = use_hook(note_words);

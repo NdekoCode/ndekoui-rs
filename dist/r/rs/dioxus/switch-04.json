@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/switch/switch_04.rs",
       "type": "registry:component",
       "target": "src/components/switch/switch_04.rs",
-      "sha256": "6d945e7cda19e64c5d786d4ec5e978999cda1206c038d05ee4cefb8a47774f3c",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n/// A dimmed switch that cannot be changed.\n#[component]\npub fn Switch04() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\", disabled: true }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Single sign-on\" }\n        }\n    }\n}\n"
+      "sha256": "356aad92c8c4bcf0529b99df27b449c2319e185abf1164682239b33211246846",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n#[component]\npub fn Switch04() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\", disabled: true }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Single sign-on\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

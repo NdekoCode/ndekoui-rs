@@ -16,7 +16,6 @@ fn figure_text(value: f64) -> String {
     value.to_string()
 }
 
-/// The value beside the label, rolling when it steps.
 #[component]
 pub fn Slider08() -> Element {
     let mut readout = use_signal(|| readout_of(INITIAL_CONTRAST));

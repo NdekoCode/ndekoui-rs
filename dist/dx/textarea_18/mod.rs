@@ -9,7 +9,6 @@ const READ_ONLY: &str = concat!(
     "dark:read-only:bg-foreground/[0.02]",
 );
 
-/// A flat, tinted field whose text can be read and copied.
 #[component]
 pub fn Textarea18() -> Element {
     let id = use_id();

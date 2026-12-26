@@ -7,15 +7,12 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// motion's `easeOut`, which a transition without an `ease` takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const DEFAULT_TRANSITION: Transition = Transition::tween(0.3, EASE_OUT);
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 
-/// How an item looks before it enters, while it shows, and once it has
-/// left.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextLoopVariants {
     pub initial: Target,
@@ -23,7 +20,6 @@ pub struct TextLoopVariants {
     pub exit: Target,
 }
 
-/// An item rises from below, and leaves above.
 const RISE: TextLoopVariants = TextLoopVariants {
     initial: Target {
         opacity: Some(0.0),
@@ -42,7 +38,6 @@ const RISE: TextLoopVariants = TextLoopVariants {
     },
 };
 
-/// The look with its opacity still fading while the rest lands at once.
 fn fading_only(look: Target, transition: Transition) -> Target {
     Target {
         opacity_transition: Some(transition),
@@ -50,7 +45,6 @@ fn fading_only(look: Target, transition: Transition) -> Target {
     }
 }
 
-/// How an item enters and leaves. Under reduced motion it only fades.
 fn motion_of(
     variants: TextLoopVariants,
     transition: Transition,
@@ -77,32 +71,16 @@ fn motion_of(
     }
 }
 
-/// Items that take each other's place on a timer: the next one enters while
-/// the last one leaves. Under reduced motion they only fade.
 #[component]
 pub fn TextLoop(
-    /// The items, in the order the loop shows them.
     items: Vec<Element>,
     #[props(into)] class: Option<String>,
-    /// How long each item stays, in seconds.
-    #[props(default = 2.0)]
-    interval: f64,
-    /// How an item enters and leaves.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
-    /// How an item looks before it enters, while it shows, and once it has
-    /// left. A leaving item keeps the looks it had while it showed.
-    #[props(default = RISE)]
-    variants: TextLoopVariants,
-    /// Called with the place of each new item.
+    #[props(default = 2.0)] interval: f64,
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
+    #[props(default = RISE)] variants: TextLoopVariants,
     on_index_change: Option<EventHandler<usize>>,
-    /// Whether the loop runs.
-    #[props(default = true)]
-    trigger: bool,
-    /// Whether the last item leaves its place at once, in the flow, or
-    /// before the next one enters.
-    #[props(default = PresenceMode::PopLayout)]
-    mode: PresenceMode,
+    #[props(default = true)] trigger: bool,
+    #[props(default = PresenceMode::PopLayout)] mode: PresenceMode,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
@@ -149,7 +127,6 @@ pub fn TextLoop(
     }
 }
 
-/// One item of the loop, entering, at rest or leaving.
 #[component]
 fn LoopItem(
     is_current: bool,

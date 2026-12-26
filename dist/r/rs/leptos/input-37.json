@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/input/input_37.rs",
       "type": "registry:component",
       "target": "src/components/input/input_37.rs",
-      "sha256": "31d57fae84de1f4cae093ade206278518f93ed149d171ec1bbd36771a98fb614",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A time of day typed segment by segment: hour, minute and period.\n#[component]\npub fn Input37() -> impl IntoView {\n    view! {\n        <TimeField class=\"flex w-full max-w-xs flex-col gap-1.5\">\n            <Label class=LABEL_RECIPE>\"Meeting time\"</Label>\n            <DateInput />\n        </TimeField>\n    }\n}\n"
+      "sha256": "816421cd068ebad451a9182a0e462a253ec910866c5502150c3d08b5d6bb77dd",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n#[component]\npub fn Input37() -> impl IntoView {\n    view! {\n        <TimeField class=\"flex w-full max-w-xs flex-col gap-1.5\">\n            <Label class=LABEL_RECIPE>\"Meeting time\"</Label>\n            <DateInput />\n        </TimeField>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_02.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_02.rs",
-      "sha256": "41065747607a59ad882cb5db1f9f0448aa1e83bd11b39a6275e4c34617ddeba3",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A required field marked with an asterisk after its label.\n#[component]\npub fn Textarea02() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone() class=\"gap-1\">\n                \"Message\"\n                <span class=\"text-destructive-ink\" aria-hidden=\"true\">\"*\"</span>\n            </Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Tell us what happened\"\n                attr:required=true\n            />\n        </div>\n    }\n}\n"
+      "sha256": "1c9cf0c24f8cecad095412c9e4aa3d9c6ed7996ac33976286573a18bd5351d42",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea02() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone() class=\"gap-1\">\n                \"Message\"\n                <span class=\"text-destructive-ink\" aria-hidden=\"true\">\"*\"</span>\n            </Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Tell us what happened\"\n                attr:required=true\n            />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

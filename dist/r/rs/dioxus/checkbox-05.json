@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/checkbox/checkbox_05.rs",
       "type": "registry:component",
       "target": "src/components/checkbox/checkbox_05.rs",
-      "sha256": "21c18d83dede219a3ae08907209739e5eb885a0223ee9b022627fd1a206ed315",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nconst STRUCK_LABEL: &str = concat!(\n    \"line-through decoration-transparent peer-data-checked:decoration-current \",\n    \"transition-[text-decoration-color] duration-150 ease-(--ease-out-strong)\",\n);\n\n/// A task whose label is struck through once it is done.\n#[component]\npub fn Checkbox05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\", default_checked: true }\n            Label { r#for: \"{id}\", class: STRUCK_LABEL, \"Draft the release notes\" }\n        }\n    }\n}\n"
+      "sha256": "7c5553a71024368c5b075ead021bb044122cb09e7baf932e77b0a2f61db0e9cc",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nconst STRUCK_LABEL: &str = concat!(\n    \"line-through decoration-transparent peer-data-checked:decoration-current \",\n    \"transition-[text-decoration-color] duration-150 ease-(--ease-out-strong)\",\n);\n\n#[component]\npub fn Checkbox05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\", default_checked: true }\n            Label { r#for: \"{id}\", class: STRUCK_LABEL, \"Draft the release notes\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

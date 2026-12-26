@@ -172,7 +172,6 @@ fn BoardHeader() -> Element {
     }
 }
 
-/// One status of the rule, entering and leaving its place.
 #[component]
 fn StatusRow(status: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -216,8 +215,6 @@ fn RuleCard(has_rule_run: bool) -> Element {
     }
 }
 
-/// The moving card, which travels from the lane it left to the one that
-/// holds it, as motion's `layoutId`.
 #[component]
 fn MovingCard(group: TravelGroup, transition: Transition) -> Element {
     let travel = use_travel(group, transition);
@@ -261,9 +258,6 @@ fn LaneColumn(
     }
 }
 
-/// A planning board whose card moves on to the next lane every few
-/// seconds, the cards around it sliding to their new places, and the rule
-/// card that posts once the card reaches Done. Still under reduced motion.
 #[component]
 pub fn BoardStage() -> Element {
     let mut moving_lane_index = use_signal(|| 0_usize);
@@ -275,7 +269,6 @@ pub fn BoardStage() -> Element {
     let group = use_travel_group();
     let slide = use_layout_slide();
     let layout = current_lane_index.to_string();
-    // Before the render changes the page, the cards measure where they stand.
     slide.follow(&layout, &card_transition, reduce);
     use_cleanup_effect(move || {
         if should_reduce_motion() {

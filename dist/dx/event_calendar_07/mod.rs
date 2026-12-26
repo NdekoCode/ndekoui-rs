@@ -10,8 +10,6 @@ use self::parts::index::{
 };
 use self::parts::sample_events::build_sample_events;
 
-/// A small month with a dot on busy days beside the events of the picked
-/// day, which change in place.
 #[component]
 pub fn EventCalendar07() -> Element {
     let list = use_event_list(build_sample_events);

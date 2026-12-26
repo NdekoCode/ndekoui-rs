@@ -49,7 +49,6 @@ fn summary_of(count: i32) -> String {
     format!("{count} tasks in this list.")
 }
 
-/// A count above each label, dimmed until its tab is active.
 #[component]
 pub fn Tabs14() -> Element {
     rsx! {

@@ -42,7 +42,6 @@ fn AcmeMark() -> Element {
     }
 }
 
-/// Email and password with remember me and a reset link.
 #[component]
 pub fn Dialog14() -> Element {
     let id = use_id();

@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// The protocol written inside the field before the address.
 #[component]
 pub fn Input11() -> Element {
     rsx! {

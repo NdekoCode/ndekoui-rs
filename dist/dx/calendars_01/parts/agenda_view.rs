@@ -1,5 +1,3 @@
-//! The next thirty days as a list grouped by day.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CalendarIcon;
 
@@ -13,7 +11,6 @@ use super::navigation::day_key_of;
 use super::types::CalendarEvent;
 use super::utils::{agenda_events_for_day, flag_of};
 
-/// A day of the agenda with its events.
 #[derive(Clone, PartialEq)]
 struct AgendaDay {
     day: Moment,
@@ -125,7 +122,6 @@ fn agenda_group(
     }
 }
 
-/// The days from the current date on, each listing its events.
 #[component]
 pub fn AgendaView(
     current_date: Moment,

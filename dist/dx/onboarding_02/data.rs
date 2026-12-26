@@ -4,12 +4,9 @@ pub type StepId = &'static str;
 
 pub struct WizardStep {
     pub id: StepId,
-    /// The name of the step in the stepper.
     pub label: &'static str,
-    /// The heading of the step, which takes the focus when the step shows.
     pub title: &'static str,
     pub lead: &'static str,
-    /// An optional step can be skipped.
     pub is_optional: bool,
 }
 
@@ -65,8 +62,6 @@ pub struct Source {
     pub brand: BrandSlug,
 }
 
-/// Known products, under their own name and mark. Nothing else is said
-/// about them.
 pub const SOURCES: &[Source] = &[
     Source {
         id: "postgresql",
@@ -129,21 +124,16 @@ pub fn role_label_of(id: RoleId) -> &'static str {
     role.label
 }
 
-/// The address a workspace is reached at, before its own part. An invented
-/// host.
 pub const URL_PREFIX: &str = "app.example/";
 
 #[derive(Clone, PartialEq)]
 pub struct Fields {
     pub name: String,
     pub slug: String,
-    /// Once a person types the address themselves, it stops following the
-    /// name.
     pub is_slug_edited: bool,
     pub source: Option<SourceId>,
     pub connection: String,
     pub invites: Vec<String>,
-    /// What the address box holds before it becomes a chip.
     pub invite_draft: String,
     pub role: RoleId,
 }

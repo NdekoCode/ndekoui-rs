@@ -10,7 +10,6 @@ use crate::components::dropdown_menu::{
     DropdownMenuItemVariant, DropdownMenuSeparator, DropdownMenuTrigger,
 };
 
-/// Actions in groups split by hairlines, delete last on its own.
 #[component]
 pub fn Dropdown04() -> Element {
     let class = cn(&[&button_variants(

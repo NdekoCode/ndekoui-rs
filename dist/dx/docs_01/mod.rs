@@ -57,10 +57,6 @@ const HEADING: &str = "rounded-sm text-xl font-semibold text-balance";
 
 const HOME_LINK: &str = "flex items-center gap-2 rounded-md text-sm font-semibold";
 
-/// Follows the scroll of the block's frame at most once a frame, and sends the index of the
-/// heading being read when it changes. A heading counts as read once it rises above 96px from the
-/// top of the frame. The frame is the first `div` in the block's body, the sidebar being an
-/// `aside`. It takes the block's autoplay mark, and stops at its next message.
 const FOLLOW_READING: &str = r#"
 const mark = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -103,10 +99,6 @@ cancelAnimationFrame(pending);
 frame.removeEventListener("scroll", follow);
 "#;
 
-/// Scrolls the block's frame to a heading, landing it 64px under the top of the frame, just under
-/// the read line, or to the top when no heading is named, then focuses the heading when asked. It
-/// takes the block's autoplay mark, the heading's id or null, the scroll behaviour and whether to
-/// focus.
 const SCROLL_FRAME: &str = r#"
 const [mark, headingId, behavior, shouldFocus] = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-autoplay="${mark}"] > div > div`);
@@ -130,8 +122,6 @@ if (shouldFocus) {
 }
 "#;
 
-/// Focuses what a selector finds in the block, once the page has drawn the change. It takes the
-/// block's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -140,9 +130,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Tells, while the sheet is open, each time the block grows to 768px, the width of the `@3xl`
-/// container step where the sidebar takes the place of the sheet. It takes the block's autoplay
-/// mark, and stops at its next message.
 const WATCH_WIDTH: &str = r#"
 const mark = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -160,14 +147,12 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// Opens an address, relative to the page, in a new tab. It takes the address.
 const OPEN_IN_NEW_TAB: &str = r#"
 const href = await dioxus.recv();
 const address = new URL(href, window.location.href);
 window.open(address.href, "_blank", "noopener,noreferrer");
 "#;
 
-/// The id a heading carries in the page, unique for each copy of the block.
 fn heading_id_of(base_id: &str, heading_id: &str) -> String {
     format!("{base_id}-{heading_id}")
 }
@@ -179,7 +164,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> &'static str {
     "smooth"
 }
 
-/// The heading a demonstration scroll goes to, none for the top of the page.
 fn target_of(heading_id: &'static str) -> Option<&'static str> {
     if heading_id == TOP {
         return None;
@@ -195,7 +179,6 @@ fn title_of_heading(heading_id: &str) -> &'static str {
     heading.title
 }
 
-/// Scrolls the frame of the block `mark` names to the heading of `heading_id`, or to the top.
 fn scroll_frame_to(
     mark: Option<String>,
     heading_id: Option<&'static str>,
@@ -209,7 +192,6 @@ fn scroll_frame_to(
     let _ = script.send((mark, heading_id, behavior, should_focus));
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -223,7 +205,6 @@ fn open_in_new_tab() {
     let _ = script.send(PAGE.href);
 }
 
-/// Names the heading at each index the script sends.
 async fn name_read_heading(mut script: Eval, mut active_id: Signal<&'static str>) {
     loop {
         let received = script.recv::<usize>().await;
@@ -244,7 +225,6 @@ fn follow_reading(mark: String, active_id: Signal<&'static str>) -> Eval {
     running
 }
 
-/// Closes the sheet each time the script says the block is wide enough for the sidebar.
 async fn close_when_wide(mut script: Eval, mut is_sheet_open: Signal<bool>) {
     loop {
         let received = script.recv::<bool>().await;
@@ -262,7 +242,6 @@ fn watch_width(mark: String, is_sheet_open: Signal<bool>) -> Eval {
     running
 }
 
-/// Tells a running script to stop.
 fn stop_script(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -273,7 +252,6 @@ fn stop_script(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// A section of the page under its heading, which the contents and the demonstration scroll to.
 #[component]
 fn Section(heading_id: &'static str, base_id: String, children: Element) -> Element {
     let id = heading_id_of(&base_id, heading_id);
@@ -317,9 +295,6 @@ fn next_step_of(step: &'static NavItem) -> Element {
     }
 }
 
-/// An installation page of product docs: a sidebar to search the pages, a sheet that holds it on
-/// narrow screens, commands for each package manager, a page to copy as text or Markdown, and
-/// contents that follow the heading being read.
 #[component]
 pub fn Docs01() -> Element {
     let session = use_session(SessionConfig::new(
@@ -345,7 +320,6 @@ pub fn Docs01() -> Element {
     let is_open = is_sheet_open();
     let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
     let can_replay = session.is_finished() && !is_autoplaying;
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&mark,), move |(mark,)| {
         stop_script(reading);
         let Some(mark) = mark else {
@@ -355,7 +329,6 @@ pub fn Docs01() -> Element {
         reading.set(Some(running));
     });
     use_effect(follow);
-    // Once the docs are wide enough for the sidebar, the sheet has nothing left to hold.
     let watch = use_reactive((&mark, &is_open), move |(mark, is_open)| {
         stop_script(width_watch);
         if !is_open {
@@ -405,7 +378,6 @@ pub fn Docs01() -> Element {
             session.take_over();
         }
     };
-    // The sheet leaves the focus to whoever opened it: a person who did lands on its search.
     let open_sheet = move |_: MouseEvent| {
         is_sheet_open.set(true);
         focus_later(session.mark(), "[data-sheet-nav] input");
@@ -414,7 +386,6 @@ pub fn Docs01() -> Element {
         is_sheet_open.set(false);
         focus_later(session.mark(), "[data-sheet-trigger]");
     });
-    // A jump also hands the focus to the heading, so the keyboard reads on from there.
     let jump_to = move |heading_id: &'static str| {
         let behavior = scroll_behavior_of(should_reduce_motion());
         scroll_frame_to(session.mark(), Some(heading_id), behavior, true);

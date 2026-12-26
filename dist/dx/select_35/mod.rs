@@ -93,8 +93,6 @@ fn FrameworkName(framework: &'static Framework) -> Element {
     }
 }
 
-/// The name the trigger shows for a value, with its mark, or the value
-/// itself when no row holds it.
 fn draw_framework_label(value: String) -> Element {
     let found = FRAMEWORKS.iter().find(|framework| framework.value == value);
     let Some(framework) = found else {
@@ -105,7 +103,6 @@ fn draw_framework_label(value: String) -> Element {
     }
 }
 
-/// Frameworks with their marks, Next.js picked by default.
 #[component]
 pub fn Select35() -> Element {
     rsx! {

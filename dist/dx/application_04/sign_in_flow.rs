@@ -26,7 +26,6 @@ const MISMATCH: &str = "That code does not match. Check the latest email or send
 
 const ROW: &str = "flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between";
 
-/// Focuses the first slot inside the form whose id fills `__ID__`.
 const FOCUS_FIRST_SLOT: &str = "document.getElementById(__ID__)?.querySelector('input')?.focus()";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -72,9 +71,6 @@ fn focus_first_slot(form_id: &str) {
     document::eval(&script);
 }
 
-/// Sign in without a password: an email, then the 6-digit code sent to it,
-/// with a countdown before a new code can be sent. Links lead to the other
-/// flows.
 #[component]
 pub fn SignInFlow(
     starts_focused: bool,
@@ -103,7 +99,6 @@ pub fn SignInFlow(
     let was_resent = is_resent();
     let resend_label = resend_label_of(resend_seconds, was_resent);
 
-    // The code is sent a moment after Send code.
     use_cleanup_effect(move || {
         if !is_sending() {
             return;
@@ -120,7 +115,6 @@ pub fn SignInFlow(
         on_cleanup(move || timer.clear());
     });
 
-    // The code is checked a moment after it is complete.
     use_cleanup_effect(move || {
         let Some(checking) = checking_code() else {
             return;
@@ -138,7 +132,6 @@ pub fn SignInFlow(
         on_cleanup(move || timer.clear());
     });
 
-    // New code sent reads for a moment, then the countdown shows.
     use_cleanup_effect(move || {
         if !is_resent() {
             return;
@@ -155,7 +148,6 @@ pub fn SignInFlow(
     let mount_email = move |event: MountedEvent| {
         let node = event.data();
         email_node.set(Some(node.clone()));
-        // A person who comes back to this step lands in the field.
         if *has_moved.peek() {
             focus_node(node);
         }
@@ -212,7 +204,6 @@ pub fn SignInFlow(
         has_moved.set(true);
     };
     let form_id = code_form_id.clone();
-    // The first slot takes the focus when the step opens.
     let mount_code_form = move |_| focus_first_slot(&form_id);
 
     let shown_step = match current_step {

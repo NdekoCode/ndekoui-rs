@@ -91,7 +91,6 @@ fn text_when(is_shown: bool, text: &'static str) -> &'static str {
     ""
 }
 
-/// The search icon turns into a spinner while results load.
 #[component]
 pub fn Input27() -> Element {
     let mut query = use_signal(|| "".to_string());
@@ -148,7 +147,6 @@ pub fn Input27() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

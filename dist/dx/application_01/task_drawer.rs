@@ -15,10 +15,6 @@ use super::task_edits::{TaskPatch, comment_of};
 use super::task_feed::TaskFeed;
 use super::task_model::{key_of, next_number_of};
 
-/// Sends 1 for each J and -1 for each K pressed outside a field or a menu,
-/// toward a task of the walk, until it hears back. It first hears whether
-/// the walk has a task before and after the shown one. A script listens, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const FOLLOW_WALK: &str = r#"
 const ignoredTargets = 'input, textarea, select, [contenteditable="true"], [role="menu"]';
 const [hasPrevious, hasNext] = await dioxus.recv();
@@ -73,15 +69,12 @@ fn task_of(tasks: &[Task], shown_task_id: Option<u32>) -> Option<Task> {
     found.cloned()
 }
 
-/// The shown task's number, while the list holds it.
 fn shown_number_of(tasks: &[Task], shown_task_id: Option<u32>) -> Option<u32> {
     let number = shown_task_id?;
     let is_listed = tasks.iter().any(|task| task.number == number);
     is_listed.then_some(number)
 }
 
-/// A task opened from outside the walked list, or one that left it, is
-/// walked on its own.
 fn walk_of(sequence: &[u32], shown: Option<u32>) -> Vec<u32> {
     let Some(number) = shown else {
         return Vec::new();
@@ -97,7 +90,6 @@ fn position_in(walk: &[u32], shown: Option<u32>) -> usize {
     found.unwrap_or(0)
 }
 
-/// The number `step` places from `position` in the walk, if there is one.
 fn number_at(walk: &[u32], position: usize, step: i64) -> Option<u32> {
     let start = position as i64;
     let index = start + step;
@@ -118,14 +110,12 @@ fn parent_line_of(parent: ParentTask) -> String {
     format!("Part of {key} {}", parent.title)
 }
 
-/// The listening script and the task that hears it.
 #[derive(Clone, Copy)]
 struct Walk {
     script: Eval,
     listener: dioxus::core::Task,
 }
 
-/// Opens the task each step the script sends leads to.
 async fn walk_on_keys(
     mut script: Eval,
     tasks: Signal<Vec<Task>>,
@@ -147,7 +137,6 @@ async fn walk_on_keys(
     }
 }
 
-/// Stops the script and the task that hears it.
 fn stop_walk(walk: CopyValue<Option<Walk>>) {
     let Ok(running) = walk.try_peek() else {
         return;
@@ -159,8 +148,6 @@ fn stop_walk(walk: CopyValue<Option<Walk>>) {
     running.listener.cancel();
 }
 
-/// Listens for J and K on the page while the drawer is open, starting over
-/// as the shown task, the walk or the list changes.
 fn follow_walk(
     mut walk: CopyValue<Option<Walk>>,
     tasks: Signal<Vec<Task>>,
@@ -193,10 +180,6 @@ fn follow_walk(
     walk.set(Some(Walk { script, listener }));
 }
 
-/// The drawer a task opens in: arrows and J and K walk the tasks it was
-/// opened from, properties are picked in place, and it holds the
-/// description, the child issues, a filtered feed and a comment field at
-/// its foot. Nothing is drawn before a task is shown.
 #[component]
 pub fn TaskDrawer(
     tasks: Signal<Vec<Task>>,
@@ -211,7 +194,6 @@ pub fn TaskDrawer(
     let mut feed_filter = use_signal(|| FeedFilter::All);
     let mut fresh_item_id = use_signal(|| None::<String>);
     let walk = use_hook(|| CopyValue::new(None::<Walk>));
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         follow_walk(
             walk,
@@ -272,7 +254,6 @@ pub fn TaskDrawer(
                     on_previous: move |_| open_if_some(previous_number, on_open_task),
                     on_next: move |_| open_if_some(next_task_number, on_open_task),
                 }
-                // The body is drawn anew when another task shows.
                 for shown_key in [number] {
                     div {
                         key: "{shown_key}",

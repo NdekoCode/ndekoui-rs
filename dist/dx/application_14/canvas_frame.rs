@@ -3,20 +3,15 @@ use super::viewport::{Insets, Rect, Size, View, grid_offset_of, home_of, shift_i
 
 const GRID_CELL: f64 = 20.0;
 
-/// What is kept in view around a step the canvas pans to, so the edge that leaves it shows too.
 const REVEAL_MARGIN: f64 = 20.0;
 
 const PAN_STEP: f64 = 56.0;
 
 const SAFE_MARGIN: f64 = 16.0;
 
-/// The dots are drawn once on a layer large enough for the smallest zoom, then only moved: the
-/// spare is `GRID_CELL * MAX_ZOOM * 2` pixels, and the layer is that much larger than the frame
-/// divided by `MIN_ZOOM`.
 const GRID_STYLE: &str =
     "width:calc((100% + 64px) / 0.4);height:calc((100% + 64px) / 0.4);background-size:20px 20px";
 
-/// An arrow key moves the view that way, so what is on the canvas slides the other way.
 pub fn arrow_offset_of(key: &str) -> Option<Point> {
     match key {
         "ArrowLeft" => Some(Point {
@@ -46,16 +41,10 @@ pub fn flow_size_of(layout: &FlowLayout) -> Size {
     }
 }
 
-/// A box the page measured, from the corner of the frame: left, top, right, bottom.
 pub type RawRect = (f64, f64, f64, f64);
 
-/// What the page sends of the frame: its height, what floats over it by the name of its
-/// `data-canvas-overlay`, and the card of a step that waits when it was asked for.
 pub type RawMeasure = (f64, Vec<(String, f64, f64, f64, f64)>, Option<RawRect>);
 
-/// Measures the frame that wears `data-ndekoui-viewport` and the overlays of its panel. It is
-/// read by the script of the frame and by the one-off measure of a reveal. The page runs it, since
-/// Dioxus desktop runs Rust outside the webview.
 pub const MEASURE_FUNCTION: &str = r#"
 function measureOf(frame, withCard) {
   const bounds = frame.getBoundingClientRect();
@@ -82,7 +71,6 @@ struct Overlay {
     rect: Rect,
 }
 
-/// The frame as the page last measured it, from its own corner.
 pub struct Measure {
     height: f64,
     overlays: Vec<Overlay>,
@@ -116,7 +104,6 @@ pub fn measure_of(raw: RawMeasure) -> Measure {
     }
 }
 
-/// The first overlay of that name, when it takes room.
 fn shown_overlay_of(measure: &Measure, name: &str) -> Option<Rect> {
     let overlay = measure
         .overlays
@@ -130,7 +117,6 @@ fn shown_overlay_of(measure: &Measure, name: &str) -> Option<Rect> {
     None
 }
 
-/// The tool bar and the row of buttons cover the frame: a view that shows the whole flow leaves them their room.
 pub fn insets_of(measure: &Measure) -> Insets {
     let mut insets = Insets {
         top: SAFE_MARGIN,
@@ -151,8 +137,6 @@ fn is_empty(rect: Rect) -> bool {
     has_no_width || has_no_height
 }
 
-/// Only what floats above or under a span counts: a card beside it hides nothing of it. It gives
-/// the top and the bottom of the clear band.
 fn clear_span_of(measure: &Measure, left: f64, right: f64) -> (f64, f64) {
     let middle = measure.height / 2.0;
     let mut top = SAFE_MARGIN;
@@ -174,7 +158,6 @@ fn clear_span_of(measure: &Measure, left: f64, right: f64) -> (f64, f64) {
     (top, bottom)
 }
 
-/// How far the view moves so a step shows clear of what floats over the frame. None when it already does.
 pub fn reveal_shift_of(measure: &Measure, size: Size, view: View, area: &Box) -> Option<Point> {
     let around = Rect {
         left: area.x - REVEAL_MARGIN,
@@ -199,7 +182,6 @@ pub fn reveal_shift_of(measure: &Measure, size: Size, view: View, area: &Box) ->
     })
 }
 
-/// A step that waits shows its card beside it: the two have to be in view together.
 pub fn box_with_card(area: &Box, measure: &Measure, view: View) -> Box {
     let Some(card) = measure.card else {
         return area.clone();
@@ -221,13 +203,11 @@ pub fn home_view_of(measure: &Measure, size: Size, layout: &FlowLayout) -> View 
     home_of(size, flow, layout.trunk_x, insets)
 }
 
-/// `Math.round`: a half goes up, as the page rounds it.
 fn rounded(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
 }
 
-/// The plane at its size, then, once the page runs, where the view puts it.
 pub fn plane_style_of(width: f64, height: f64, view: Option<View>) -> String {
     let size = format!("width:{width}px;height:{height}px");
     let Some(view) = view else {
@@ -239,7 +219,6 @@ pub fn plane_style_of(width: f64, height: f64, view: Option<View>) -> String {
     format!("{size};transform:translate({x}px, {y}px) scale({zoom});--zoom:{zoom}")
 }
 
-/// The dots, then, once the page runs, shifted by less than a cell so they seem to move with the plane.
 pub fn grid_style_of(view: Option<View>) -> String {
     let Some(view) = view else {
         return GRID_STYLE.to_string();

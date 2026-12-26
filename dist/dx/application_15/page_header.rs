@@ -5,8 +5,6 @@ use crate::components::badge::{Badge, BadgeVariant};
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::replay_button::ReplayButton;
 
-/// The bar above the overview: the sections button under the `@3xl` step, the title, the badge
-/// that says the data is illustrative, and the replay button once the demonstration ends.
 #[component]
 pub fn PageHeader(
     can_replay: bool,

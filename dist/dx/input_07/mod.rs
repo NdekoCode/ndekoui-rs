@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A field on a soft grey fill without an outline.
 #[component]
 pub fn Input07() -> Element {
     rsx! {

@@ -52,8 +52,6 @@ const TAB: &str = "h-8 rounded-md px-2.5 hover:bg-foreground/5";
 
 const COUNT: &str = "keycap-3d inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums text-muted-foreground";
 
-/// Six tabs with icons, a count and a badge that scroll sideways when space
-/// runs out.
 #[component]
 pub fn Tabs12() -> Element {
     rsx! {

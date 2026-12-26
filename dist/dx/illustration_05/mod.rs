@@ -5,8 +5,6 @@ use self::parts::use_scene_frames::{SceneFrame, use_scene_frames};
 use self::parts::use_scene_play::use_scene_play;
 use crate::components::brand_logos::{BrandLogo, BrandSlug};
 
-/// A browser window in the pile: the site it shows and how many tabs it
-/// keeps open.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct OverloadWindow {
     pub id: &'static str,
@@ -15,7 +13,6 @@ pub struct OverloadWindow {
     pub tab_count: usize,
 }
 
-/// Where a window sits in the pile, from the top left corner.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Slot {
     left: &'static str,
@@ -45,12 +42,10 @@ const SLOTS: [Slot; 5] = [
     },
 ];
 
-/// The order the light wanders through the pile, front window first.
 const TOUR: [usize; 5] = [4, 1, 3, 0, 2];
 
 const WANDER_MS: u64 = 1800;
 
-/// A title bar shows at most this many tab stubs, however many are open.
 const MAX_STUB_TABS: usize = 6;
 
 const DOT_COUNT: usize = 3;
@@ -144,10 +139,6 @@ fn BrowserWindow(
     }
 }
 
-/// Browser windows piled on each other, each with its own row of tabs.
-/// A light wanders from window to window; under the pointer it follows
-/// the window pointed at. It holds off screen and in a hidden tab, and
-/// rests on the front window under reduced motion.
 #[component]
 fn TabOverload(
     windows: &'static [OverloadWindow],
@@ -219,7 +210,6 @@ const WINDOWS: [OverloadWindow; 5] = [
     },
 ];
 
-/// Five browser windows piled up, the light wandering between them.
 #[component]
 pub fn Illustration05() -> Element {
     rsx! {

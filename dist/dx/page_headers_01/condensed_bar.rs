@@ -18,7 +18,6 @@ fn place_of(is_shown: bool) -> &'static str {
     HIDDEN
 }
 
-/// `aria-hidden` as React writes it: `"true"` while the bar is away, or no attribute.
 fn hidden_of(is_shown: bool) -> Option<&'static str> {
     if is_shown {
         return None;
@@ -26,8 +25,6 @@ fn hidden_of(is_shown: bool) -> Option<&'static str> {
     Some("true")
 }
 
-/// The bar that takes the header's place once the title has scrolled under it: the title, the
-/// status, Edit and a line for the tasks done. Away, it leaves the tab order.
 #[component]
 pub fn CondensedBar(
     is_shown: bool,

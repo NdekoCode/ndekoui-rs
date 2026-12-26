@@ -22,8 +22,8 @@
       "path": "registry/leptos/components/textarea/textarea_12.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_12.rs",
-      "sha256": "a1c59e5d5f9e33c2275616d32ffd8c0cf33462321ddf6c4639f38f4a59d4c300",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field with a send button as wide as the field.\n#[component]\npub fn Textarea12() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Comment\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Leave a comment\" />\n            <Button variant=ButtonVariant::Outline class=\"w-full\">\"Send comment\"</Button>\n        </div>\n    }\n}\n"
+      "sha256": "d475f5918cec773a46a7b26ddad666d0f214a31e5c7f3875e49cfa3c0e2e2b45",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea12() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Comment\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Leave a comment\" />\n            <Button variant=ButtonVariant::Outline class=\"w-full\">\"Send comment\"</Button>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

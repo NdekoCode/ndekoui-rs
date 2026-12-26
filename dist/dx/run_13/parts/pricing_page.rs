@@ -6,7 +6,6 @@ use crate::components::chat_motion::Swap;
 use crate::components::chip::Chip;
 use crate::components::company_mark::{CompanyMark, CompanyMarkSize};
 
-/// A plan of the page.
 struct Plan {
     id: &'static str,
     name: &'static str,
@@ -97,13 +96,8 @@ fn PlanCard(plan_index: usize, edit_count: usize) -> Element {
     }
 }
 
-/// A small pricing page drawn in HTML, so the preview is something an
-/// agent could be building.
 #[component]
-pub fn PricingPage(
-    /// How many edits the agent has made to the page so far.
-    edit_count: usize,
-) -> Element {
+pub fn PricingPage(edit_count: usize) -> Element {
     rsx! {
         div { class: "bg-background text-foreground flex h-full flex-col gap-4 p-3",
             nav { class: "flex items-center gap-3",

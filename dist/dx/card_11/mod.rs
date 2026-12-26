@@ -25,18 +25,13 @@ use self::parts::use_peek::{focus_is_visible, use_hover};
 pub struct PassDetails {
     pub event: &'static str,
     pub venue: &'static str,
-    /// The day, the hour and the seat as they read: "Thu 3 Dec", "09:30",
-    /// "C 14".
     pub date: &'static str,
     pub doors: &'static str,
     pub seat: &'static str,
     pub holder: &'static str,
-    /// The number printed on the stub. The pattern above it is drawn from
-    /// it and is never a working code.
     pub reference: &'static str,
 }
 
-/// A whole lean, from one edge of the face to the other, in degrees.
 const TILT_SPAN_DEG: f64 = 14.0;
 
 const PERSPECTIVE_PX: f64 = 900.0;
@@ -45,13 +40,8 @@ const TILT_SPRING: Transition = Transition::Spring(SpringOptions::physical(220.0
 
 const PATTERN_CELL_COUNT: u32 = 81;
 
-/// Two cells in five are inked, with no corner squares: it reads as a code
-/// and scans as nothing.
 const INKED_OUT_OF_FIVE: u32 = 2;
 
-/// Under 21rem the pass stands upright with its stub underneath: the notch
-/// that sat at the top of the tear moves to its other end, through the
-/// custom properties the two pieces set.
 const MAIN_NOTCHES: [&str; 2] = ["var(--main-notch)", "right bottom"];
 
 const STUB_NOTCHES: [&str; 2] = ["left top", "var(--stub-notch)"];
@@ -65,8 +55,6 @@ const FIELDS: &str =
 
 const PAPER: &str = "bg-[color-mix(in_oklab,var(--primary)_9%,var(--card))]";
 
-/// The paper is tinted, and the muted text colour was measured on a plain
-/// card: quiet text here is the foreground, lightened.
 const QUIET_INK: &str = "text-foreground/70";
 
 const PASS: &str = "group/pass @container relative flex w-full cursor-pointer flex-wrap text-start outline-none transition-[scale] duration-150 ease-(--ease-out-strong) active:scale-[0.98] focus-visible:ring-ring focus-visible:ring-offset-background rounded-xl focus-visible:ring-2 focus-visible:ring-offset-4";
@@ -84,11 +72,8 @@ const TOUCH: &str = "touch";
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// Where the scripts take the mark of the pass.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Glides the pass to a lean on the tilt spring, from wherever it stands
-/// now: the new animation starts from what the earlier ones show.
 const LEAN: &str = r#"
 const [transform, duration, easing] = await dioxus.recv();
 const pass = document.querySelector(`[data-ndekoui-pass="__MARK__"]`);
@@ -98,9 +83,6 @@ if (!pass) {
 pass.animate([{ transform }], { duration, easing, fill: "forwards" });
 "#;
 
-/// Sends where the pointer stands on the face of the pass, from its
-/// centre, each time it moves: -0.5 is the left or top edge, 0.5 the right
-/// or bottom one. A finger does not lean the pass.
 const FOLLOW_POINTER: &str = r#"
 await new Promise(requestAnimationFrame);
 const pass = document.querySelector(`[data-ndekoui-pass="__MARK__"]`);
@@ -128,7 +110,6 @@ pass.addEventListener("pointermove", (event) => {
 await new Promise(() => {});
 "#;
 
-/// The number of the next pass, for its mark.
 static NEXT_PASS: AtomicU64 = AtomicU64::new(0);
 
 fn clamp_to_face(position: f64) -> f64 {
@@ -162,15 +143,12 @@ fn torn_of(is_used: bool) -> &'static str {
     ""
 }
 
-/// The pass leaning towards a point of its face, as motion writes it.
 fn tilt_transform_of(across: f64, down: f64) -> String {
     let rotate_y = across * TILT_SPAN_DEG;
     let rotate_x = -down * TILT_SPAN_DEG;
     format!("perspective({PERSPECTIVE_PX}px) rotateX({rotate_x}deg) rotateY({rotate_y}deg)")
 }
 
-/// The light passes once per shine: each one is a new element, keyed by
-/// the count, so its entry plays again. None before the first.
 fn sheen_key_of(shine_count: u32) -> Option<u32> {
     let has_shone = shine_count > 0;
     has_shone.then_some(shine_count)
@@ -180,9 +158,6 @@ fn next_pass_number() -> u64 {
     NEXT_PASS.fetch_add(1, Ordering::Relaxed)
 }
 
-/// Leans the pass or sends the light across from outside, for a
-/// demonstration, as the pass's own pointer does. Write `mark()` as the
-/// pass's `data-ndekoui-pass` and hand it its `onmounted` event.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PassCardHandle {
     number: u64,
@@ -192,8 +167,6 @@ pub struct PassCardHandle {
 }
 
 impl PassCardHandle {
-    /// The value of the pass's `data-ndekoui-pass` attribute. It comes once
-    /// the pass has mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -205,14 +178,11 @@ impl PassCardHandle {
         Some(value)
     }
 
-    /// Give it the pass's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
     }
 
-    /// Leans the pass towards a point of its face: -0.5 is the left or top
-    /// edge, 0.5 the right or bottom one.
     pub fn tilt_to(&self, across: f64, down: f64) {
         let should_reduce_motion = *self.should_reduce_motion.peek();
         if should_reduce_motion {
@@ -223,12 +193,10 @@ impl PassCardHandle {
         self.lean(bounded_across, bounded_down);
     }
 
-    /// The pass settles back flat.
     pub fn rest(&self) {
         self.lean(0.0, 0.0);
     }
 
-    /// Sends the band of light across the pass once.
     pub fn shine(&self) {
         let mut shine_count = self.shine_count;
         *shine_count.write() += 1;
@@ -249,7 +217,6 @@ impl PassCardHandle {
     }
 }
 
-/// A handle for a pass, to hand to `PassCard`. Call it on every render.
 fn use_pass_card_handle() -> PassCardHandle {
     let number = use_hook(next_pass_number);
     let is_mounted = use_signal(|| false);
@@ -263,7 +230,6 @@ fn use_pass_card_handle() -> PassCardHandle {
     }
 }
 
-/// Leans the pass as the pointer moves over it, until the pass goes away.
 async fn follow_pointer(handle: PassCardHandle) {
     let mark = handle.number.to_string();
     let script = FOLLOW_POINTER.replace(MARK_SLOT, &mark);
@@ -315,29 +281,19 @@ fn StatusChip(is_used: bool) -> Element {
     }
 }
 
-/// An event pass with a stub that tears away when the holder checks in. It
-/// leans towards the pointer and catches a band of light as it arrives.
 #[component]
 fn PassCard(
     pass: PassDetails,
-    /// Whether the holder is checked in: the stub tears away from the pass.
     is_used: bool,
     on_used_change: EventHandler<bool>,
-    /// Says the pass is made up. Leave it out for a real one.
-    #[props(into)]
-    note: Option<String>,
-    /// Leans the pass or sends the light across from outside, for a
-    /// demonstration.
+    #[props(into)] note: Option<String>,
     handle: Option<PassCardHandle>,
-    /// Shows the pass held down, for a demonstration that presses it.
-    #[props(default)]
-    is_pressed: bool,
+    #[props(default)] is_pressed: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let own_handle = use_pass_card_handle();
     let handle = handle.unwrap_or(own_handle);
     let is_mounted = handle.is_mounted;
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if has_mounted {
@@ -452,9 +408,6 @@ fn announcement_of(is_used: bool) -> String {
     "The pass is valid again".to_string()
 }
 
-/// An event pass: it leans towards the pointer and catches the light, and
-/// a press checks the holder in, which tears the stub away. The
-/// demonstration leans it, checks in and undoes it.
 #[component]
 pub fn Card11() -> Element {
     let mut is_used = use_signal(|| false);
@@ -484,8 +437,6 @@ pub fn Card11() -> Element {
             })
             .enabled(!is_hovered),
     );
-    // A tilt the demonstration leaves when a person takes over settles
-    // back: a keyboard has no pointer to undo it.
     use_effect(move || {
         let is_autoplaying = demo.is_autoplaying();
         let is_pointer_on = hover.is_hovered();
@@ -494,8 +445,6 @@ pub fn Card11() -> Element {
             pass.rest();
         }
     });
-    // Only a person's press is said: a pointer resting on the pass pauses
-    // the demonstration, and that pause must stay silent.
     let check_in_from_pass = move |next_is_used: bool| {
         is_used.set(next_is_used);
         let message = announcement_of(next_is_used);

@@ -38,7 +38,6 @@ const CARD_ITEM: &str = concat!(
     "has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",
 );
 
-/// Each question on its own card, the chevron before the text.
 #[component]
 pub fn Accordion13() -> Element {
     let default_value = vec!["export".to_string()];

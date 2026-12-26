@@ -8,9 +8,6 @@ const SWITCH_STATES: &str = "focus-visible:ring-ring/25 data-checked:bg-primary 
 
 const THUMB: &str = "pointer-events-none block h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2),0_0_0_var(--hairline)_rgb(0_0_0/0.04)] transition-[translate,width] duration-200 ease-(--ease-out-strong) group-active/switch:w-5 data-checked:translate-x-3 group-active/switch:data-checked:translate-x-2 rtl:data-checked:-translate-x-3 rtl:group-active/switch:data-checked:-translate-x-2";
 
-/// A pill the user turns on or off, filled with the primary colour while
-/// on. Its white thumb slides across, and stretches while it is pressed. Its
-/// other attributes reach the `<span>` through `attributes`.
 #[component]
 pub fn Switch(
     #[props(into)] class: Option<String>,

@@ -188,7 +188,6 @@ fn segment_style_at(projects: &[ProjectTime], index: usize) -> String {
     )
 }
 
-/// How a note's badge reads and looks.
 #[derive(Clone, Copy)]
 struct NoteBadge {
     label: &'static str,
@@ -243,8 +242,6 @@ fn DayTime() -> Element {
     let total = total_of(&projects);
     let slide = use_layout_slide();
     let layout = day_value_of(shown_day);
-    // Before the page draws the new day, so the slide reads where the
-    // segments stood.
     slide.follow(layout, &travel_of(false), should_reduce_motion());
     let value = vec![layout.to_string()];
     let change_day = move |values: Vec<String>| {
@@ -428,8 +425,6 @@ fn member_profile(_: ()) -> Element {
     }
 }
 
-/// A member's profile: details, time by project, the current task, notes
-/// and files.
 #[component]
 pub fn Aside02() -> Element {
     rsx! {

@@ -8,14 +8,10 @@ use ndekoui_dioxus::number_format::{Notation, NumberFormat, NumberFormatOptions,
 
 use crate::components::avatar::{Avatar, AvatarImage};
 
-/// Who wrote the post.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PostAuthor {
     pub name: String,
-    /// The account's name, without its `@`.
     pub handle: String,
-    /// The address of the picture. A gradient drawn from the name stands in
-    /// for a missing one.
     pub avatar: Option<String>,
     pub verified: bool,
 }
@@ -26,7 +22,6 @@ pub struct PostMedia {
     pub alt: String,
 }
 
-/// The figures under the post. The ones left out are not drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PostCounts {
     pub replies: Option<u32>,
@@ -44,14 +39,12 @@ struct Stat {
     plural: &'static str,
 }
 
-/// A piece of the post, coloured when it is a mention, a tag or a link.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct TextPart {
     text: String,
     is_highlight: bool,
 }
 
-/// The moment of the post, as the card and its `<time>` write it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct PostMoment {
     machine: String,
@@ -126,7 +119,6 @@ fn spoken_views_of(views: u32) -> &'static str {
     "views"
 }
 
-/// The cells each picture covers, out of two rows of two.
 fn media_span_of(count: usize, index: usize) -> &'static str {
     match (count, index) {
         (1, _) => "col-span-2 row-span-2",
@@ -143,14 +135,11 @@ fn is_link_character(character: char) -> bool {
     !character.is_whitespace()
 }
 
-/// The start of `text` made of characters `is_kept` accepts.
 fn leading_length(text: &str, is_kept: fn(char) -> bool) -> usize {
     let end = text.find(|character| !is_kept(character));
     end.unwrap_or(text.len())
 }
 
-/// How many bytes of `text` its opening `marker` and what follows it take,
-/// or nothing without both.
 fn marked_length(text: &str, marker: &str, is_kept: fn(char) -> bool) -> Option<usize> {
     let rest = text.strip_prefix(marker)?;
     let length = leading_length(rest, is_kept);
@@ -160,7 +149,6 @@ fn marked_length(text: &str, marker: &str, is_kept: fn(char) -> bool) -> Option<
     Some(marker.len() + length)
 }
 
-/// The length of the mention, the tag or the link `text` opens with.
 fn highlight_length(text: &str) -> Option<usize> {
     let mention = marked_length(text, "@", is_word_character);
     let tag = marked_length(text, "#", is_word_character);
@@ -205,8 +193,6 @@ fn is_time_of_day(hour: u32, minute: u32, second: u32) -> bool {
     has_hour && has_minute && has_second
 }
 
-/// The hour, the minute, the second and the millisecond of `09:42`,
-/// `09:42:00` or `09:42:00.000`.
 fn clock_of(text: &str) -> Option<(u32, u32, u32, u32)> {
     let mut pieces = text.splitn(3, ':');
     let hour = pieces.next()?.parse().ok()?;
@@ -222,7 +208,6 @@ fn clock_of(text: &str) -> Option<(u32, u32, u32, u32)> {
     Some((hour, minute, second, millisecond))
 }
 
-/// The hour on a twelve-hour clock, and its half of the day.
 fn twelve_hour_of(hour: u32) -> (u32, &'static str) {
     let shown = match hour % 12 {
         0 => 12,
@@ -242,7 +227,6 @@ fn short_day_of(date: CalendarDate) -> String {
     format!("{month} {day}, {year}")
 }
 
-/// Reads `2026-10-14` or `2026-10-14T09:42:00Z`, a moment in UTC.
 fn moment_in_utc(text: &str) -> Option<PostMoment> {
     let (day_text, clock_text) = text.split_once('T').unwrap_or((text, "00:00Z"));
     let date = CalendarDate::parse_iso(day_text)?;
@@ -256,7 +240,6 @@ fn moment_in_utc(text: &str) -> Option<PostMoment> {
     })
 }
 
-/// The moment of the post, or `text` as it is when it is not one in UTC.
 fn moment_of(text: &str) -> PostMoment {
     let moment = moment_in_utc(text);
     moment.unwrap_or_else(|| PostMoment {
@@ -265,28 +248,14 @@ fn moment_of(text: &str) -> PostMoment {
     })
 }
 
-/// A post from a social network, drawn as a card: its author, its text with
-/// the mentions, the tags and the links coloured, up to four pictures, and
-/// its figures.
 #[component]
 pub fn PostCard(
-    /// Who wrote the post.
     author: PostAuthor,
-    /// The post. Its line breaks are kept.
-    #[props(into)]
-    text: String,
-    /// When it was posted, as an ISO moment in UTC: `2026-10-14T09:42:00Z`.
-    #[props(into)]
-    date: String,
-    /// The pictures of the post. The first four are drawn.
-    #[props(default)]
-    media: Vec<PostMedia>,
-    /// The figures under the post.
-    #[props(default)]
-    counts: PostCounts,
-    /// Where the moment of the post links to.
-    #[props(into)]
-    href: Option<String>,
+    #[props(into)] text: String,
+    #[props(into)] date: String,
+    #[props(default)] media: Vec<PostMedia>,
+    #[props(default)] counts: PostCounts,
+    #[props(into)] href: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
@@ -399,7 +368,6 @@ fn PostTime(date: String, href: Option<String>) -> Element {
     }
 }
 
-/// One figure, with its words for screen readers.
 fn stat_item(stat: Stat) -> Element {
     let icon_props = IconProps {
         class: Some("size-4".to_string()),

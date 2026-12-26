@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_04.rs",
       "type": "registry:component",
       "target": "src/components/input/input_04.rs",
-      "sha256": "cd76c0377bedef56c43a450f71e547b29c24a992b4842956bdfb511eeed9f5d5",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A label with an Optional hint on its right.\n#[component]\npub fn Input04() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <div class=\"flex items-center justify-between gap-2\">\n                <FieldLabel>\"Backup email\"</FieldLabel>\n                <span class=\"text-muted-foreground text-xs\">\"Optional\"</span>\n            </div>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
+      "sha256": "3bc5ab7a3bb6e1a753abcbffba09ed22580d551e9009abbc5692fba874a572fe",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input04() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <div class=\"flex items-center justify-between gap-2\">\n                <FieldLabel>\"Backup email\"</FieldLabel>\n                <span class=\"text-muted-foreground text-xs\">\"Optional\"</span>\n            </div>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

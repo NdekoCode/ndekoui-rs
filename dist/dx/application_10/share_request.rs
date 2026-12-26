@@ -25,7 +25,6 @@ const REQUEST_FACE: &str = "request";
 
 const RESULT_FACE: &str = "result";
 
-/// How many people a share reaches, in words.
 pub fn people_of(count: usize) -> String {
     if count == 1 {
         return "1 person".to_string();
@@ -53,15 +52,11 @@ fn stage_key_of(stage: Stage) -> &'static str {
     }
 }
 
-/// Who receives the memo, with Allow and Deny. Enter on the card allows,
-/// Escape anywhere in it denies.
 #[component]
 fn RequestBody(pressed: Option<&'static str>, on_decide: EventHandler<Decision>) -> Element {
     let title_id = use_id();
     let keys_id = use_id();
     let people = people_of(RECEIVERS.len());
-    // Focus events do not bubble: this is true only while the card itself
-    // holds the focus, as `event.target === event.currentTarget` in React.
     let mut is_card_focused = use_signal(|| false);
     let is_allow_pressed = pressed == Some("allow");
     let allow_class = pressed_solid_of(is_allow_pressed);
@@ -147,7 +142,6 @@ fn RequestBody(pressed: Option<&'static str>, on_decide: EventHandler<Decision>)
     }
 }
 
-/// The mark beside the trace: a spinner, a cross or a drawn check.
 #[component]
 fn ResultGlyph(stage: Stage) -> Element {
     if stage == Stage::Sharing {
@@ -175,7 +169,6 @@ fn result_line_of(stage: Stage) -> &'static str {
     SHARED_LINE
 }
 
-/// The trace a decision leaves: the memo being shared, shared, or kept.
 #[component]
 fn ResultLine(stage: Stage) -> Element {
     let key = stage_key_of(stage);
@@ -186,7 +179,6 @@ fn ResultLine(stage: Stage) -> Element {
             Swap { swap_key: key, class: "mt-px",
                 ResultGlyph { stage }
             }
-            // Keyed by stage in React: the line comes back and fades in.
             for shown_key in [key] {
                 p {
                     key: "{shown_key}",
@@ -198,7 +190,6 @@ fn ResultLine(stage: Stage) -> Element {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -230,8 +221,6 @@ fn face_content_of(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn ShareRequest(
     stage: Stage,

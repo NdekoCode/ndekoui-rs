@@ -15,7 +15,6 @@ const TIME_INPUT: &str = "peer appearance-none ps-8 tabular-nums [&::-webkit-cal
 
 const ICON_SLOT: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex w-8 items-center justify-center peer-disabled:opacity-50";
 
-/// A month to pick one day, with a time field under it.
 #[component]
 pub fn CalendarDatePicker17() -> Element {
     let id = use_id();

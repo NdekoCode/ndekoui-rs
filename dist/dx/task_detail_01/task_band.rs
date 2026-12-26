@@ -5,8 +5,6 @@ use super::detail_model::{issue_type_of, key_of, short_date_of, status_of};
 use super::motion_parts::Swap;
 use super::task_glyphs::{IssueTypeGem, StatusGlyph};
 
-/// The strip above the title: the task's type, team, key, creation day and
-/// status.
 #[component]
 pub fn TaskBand(task: TaskDetail) -> Element {
     let type_name = issue_type_of(task.kind).name;

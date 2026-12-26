@@ -107,10 +107,6 @@ fn glyph_of(is_updating: bool) -> Element {
     }
 }
 
-/// A release notice whose update button turns into a spinner while the
-/// update runs. The icon slides to its new place as the label changes
-/// width; it slides its position only, where motion's `layout` also eases
-/// its width.
 #[component]
 pub fn Banner12() -> Element {
     let mut is_updating = use_signal(|| false);
@@ -120,7 +116,6 @@ pub fn Banner12() -> Element {
     let label_motion = label_variants_of(reduce);
     let current = is_updating();
     let slide = use_layout_slide();
-    // Measures the icon before the swaps below change the page.
     slide.follow(update_label_of(current), &SHIFT_TRANSITION, reduce);
     use_cleanup_effect(move || {
         if !is_updating() {
@@ -178,7 +173,6 @@ pub fn Banner12() -> Element {
     }
 }
 
-/// The icon of one state, entering and leaving its place.
 #[component]
 fn IconRow(is_updating: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -194,7 +188,6 @@ fn IconRow(is_updating: bool, presence: PresenceRow, motion: PresenceMotion) -> 
     }
 }
 
-/// The label of one state, entering and leaving its place.
 #[component]
 fn LabelRow(is_updating: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

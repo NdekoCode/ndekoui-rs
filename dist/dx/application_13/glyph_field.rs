@@ -7,9 +7,6 @@ use super::glyph_engine::GLYPH_ENGINE_JS;
 use super::glyph_paint::GLYPH_PAINT_JS;
 use super::session::Point;
 
-/// Builds the engine on the canvas and takes the page's messages:
-/// `["live", "true"]`, `["aim", "x,y"]` or `["aim", ""]`, and
-/// `["ripple", ""]`.
 const FIELD_JS: &str = r#"
 const host = canvas.parentElement;
 if (!host) {
@@ -48,7 +45,6 @@ const AIM: &str = "aim";
 
 const RIPPLE: &str = "ripple";
 
-/// What the script was last told, so a render tells it only what changed.
 #[derive(Clone, Copy, Default, PartialEq)]
 struct Told {
     is_live: Option<bool>,
@@ -66,8 +62,6 @@ fn aim_value_of(point: Option<Point>) -> String {
     format!("{},{}", point.x, point.y)
 }
 
-/// Tells the script the live state, then the aim, as React's effects run
-/// in that order, each only when it changed.
 fn tell_changes(scene: Scene, mut told: CopyValue<Told>, is_live: bool, lens: Option<Point>) {
     let has_mounted = scene.has_mounted();
     if !has_mounted {
@@ -91,11 +85,6 @@ fn tell_changes(scene: Scene, mut told: CopyValue<Told>, is_live: bool, lens: Op
     told.set(next);
 }
 
-/// The field of glyphs behind the content of the element that holds it. It
-/// takes its colour and its mono face from the classes of the canvas,
-/// draws only while it is in view, and holds one still frame under reduced
-/// motion. It is decoration: nothing in it is read aloud. It draws in the
-/// page, since Dioxus desktop and mobile run Rust outside the webview.
 #[component]
 pub fn GlyphField(is_active: bool, demo_lens: Option<Point>, demo_ripples: u32) -> Element {
     let body = use_hook(body_of);

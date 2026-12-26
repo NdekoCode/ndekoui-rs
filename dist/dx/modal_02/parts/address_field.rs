@@ -22,7 +22,6 @@ pub struct FieldChip {
 
 const COMMIT_KEYS: [&str; 5] = ["Enter", ",", ";", " ", "Tab"];
 
-/// motion's transition for a `layout` change when the element names none.
 const CHIP_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const FIELD: &str = "flex min-h-9 cursor-text items-start gap-1 p-1";
@@ -71,7 +70,6 @@ fn glyph_of(glyph: AddressGlyph) -> Element {
     }
 }
 
-/// The chips, as one list, so a change of it slides them.
 fn layout_of(chips: &[FieldChip]) -> String {
     let emails: Vec<&str> = chips.iter().map(|chip| chip.email.as_str()).collect();
     emails.join(",")
@@ -114,7 +112,6 @@ fn AddressChip(
     }
 }
 
-/// The chips, as one list that slides when an address comes or goes.
 #[component]
 fn ChipList(chips: Vec<FieldChip>, on_remove: EventHandler<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -122,8 +119,6 @@ fn ChipList(chips: Vec<FieldChip>, on_remove: EventHandler<String>) -> Element {
     let variants = chip_variants_of(reduces_motion);
     let slide = use_layout_slide();
     let layout = layout_of(&chips);
-    // Before the list pops its leaving chips, so the slide reads where the
-    // others stood.
     slide.follow(&layout, &CHIP_SLIDE, reduces_motion);
     let list = use_presence_list(
         &chips,
@@ -150,19 +145,13 @@ fn ChipList(chips: Vec<FieldChip>, on_remove: EventHandler<String>) -> Element {
     }
 }
 
-/// One field for many addresses, like the To line of a mail: each address
-/// becomes a chip tinted by what sending will do with it, a pasted list
-/// fills it at once, Backspace on an empty line takes the last chip back.
 #[component]
 pub fn AddressField(
     #[props(into)] label: String,
     chips: Vec<FieldChip>,
     on_add: EventHandler<String>,
     on_remove: EventHandler<String>,
-    /// Enter on an empty line, or Cmd Enter at any time, sends what the
-    /// field holds.
     on_submit_shortcut: Option<EventHandler<()>>,
-    /// Sits at the right end of the field, such as the role of the batch.
     trailing: Option<Element>,
     #[props(default = "name@company.com, another@company.com")] placeholder: &'static str,
     #[props(default = "Add another address")] more_placeholder: &'static str,
@@ -174,8 +163,6 @@ pub fn AddressField(
     let input_id = use_id();
     let mut input_ref = use_signal(|| None::<Rc<MountedData>>);
     let mut draft = use_signal(String::new);
-    // A paste lands in the input as the browser puts it, then the input
-    // event hands the whole line over as typed and pasted text.
     let mut is_pasting = use_signal(|| false);
     let has_chips = !chips.is_empty();
     let shown_placeholder = placeholder_of(has_chips, placeholder, more_placeholder);
@@ -208,8 +195,6 @@ pub fn AddressField(
         draft.set(String::new());
     };
     let handle_key_down = move |event: KeyboardEvent| {
-        // A paste that gave no input event, such as an image, must not turn
-        // the next typed letter into an address.
         is_pasting.set(false);
         let key = event.key().to_string();
         let is_enter = key == "Enter";

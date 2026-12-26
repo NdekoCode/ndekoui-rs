@@ -62,7 +62,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
 
 const RULE: &str = "flex items-center gap-2 transition-colors duration-150";
 
-/// One rule of the password, met or not.
 #[derive(Clone, PartialEq)]
 pub struct PasswordRule {
     pub id: &'static str,
@@ -82,8 +81,6 @@ fn is_telling_word(word: &str) -> bool {
     length >= PERSONAL_WORD_MIN_LENGTH
 }
 
-/// Words that would make the password easy to guess: parts of the name and
-/// of the email.
 pub fn personal_words_of(name: &str, email: &str) -> Vec<String> {
     let lowered_name = name.to_lowercase();
     let lowered_email = email.to_lowercase();
@@ -199,7 +196,6 @@ fn focus_node(node: Rc<MountedData>) {
     });
 }
 
-/// One value of a swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     class: &'static str,
@@ -220,7 +216,6 @@ fn SwapRow(
     }
 }
 
-/// The rule's mark: a circle, swapped for a check once the rule is met.
 #[component]
 fn RuleMark(is_met: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -242,8 +237,6 @@ fn RuleMark(is_met: bool) -> Element {
     }
 }
 
-/// Rules tick one by one as the password meets them. Rendered inside the
-/// password `Field`.
 #[component]
 pub fn PasswordRules(rules: Vec<PasswordRule>) -> Element {
     let met_count_label = met_count_label_of(&rules);
@@ -262,8 +255,6 @@ pub fn PasswordRules(rules: Vec<PasswordRule>) -> Element {
     }
 }
 
-/// The reveal button swaps its eye; the value never leaves the field's
-/// state. With `auto_focus` the field takes the focus when it opens.
 #[component]
 pub fn PasswordField(
     label: &'static str,

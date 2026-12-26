@@ -9,7 +9,6 @@ pub enum Transport {
 }
 
 impl Transport {
-    /// The value its segment carries.
     pub fn value(self) -> &'static str {
         match self {
             Transport::Remote => "remote",
@@ -25,7 +24,6 @@ impl Transport {
     }
 }
 
-/// The transport a segment's value names.
 pub fn transport_of(value: &str) -> Transport {
     if value == Transport::Local.value() {
         return Transport::Local;
@@ -67,11 +65,7 @@ pub struct Server {
     pub id: String,
     pub name: String,
     pub transport: Transport,
-    /// The mark of a known product. A server of your own gets a picture
-    /// drawn from its name.
     pub brand: Option<BrandSlug>,
-    /// Shown for a server of your own: its address or the command that
-    /// starts it.
     pub address: Option<String>,
     pub tools: &'static [Tool],
 }
@@ -166,8 +160,6 @@ fn known(
     }
 }
 
-/// Tool lists written for this demo: what a server really offers comes
-/// from the server.
 pub fn servers() -> Vec<Server> {
     let orders = Server {
         address: Some(String::from("node ./mcp/orders-db.js")),
@@ -207,7 +199,6 @@ pub fn servers() -> Vec<Server> {
 
 pub const ADDED_SERVER_ID: &str = "added";
 
-/// What the test connection finds on the server the dialog adds.
 pub static FOUND_TOOLS: [Tool; 6] = [
     tool("search_docs", "Search the help center", Access::Read),
     tool("get_article", "Read one article", Access::Read),

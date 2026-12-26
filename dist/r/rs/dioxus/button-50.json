@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_50.rs",
       "type": "registry:component",
       "target": "src/components/button/button_50.rs",
-      "sha256": "f2d4d2802decc5e71f6efa732ec7dde72e6a09ec1677a4628f39f19f8af0d50f",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronLeftIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A link-style button with a back chevron.\n#[component]\npub fn Button50() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Link, class: \"gap-1\",\n            ChevronLeftIcon { class: \"opacity-60\" }\n            \"Go back\"\n        }\n    }\n}\n"
+      "sha256": "c50c4097e45b483916afeae0a6ff8124638770ff3fdee0ad1fcc184c2e4f6e81",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronLeftIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button50() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Link, class: \"gap-1\",\n            ChevronLeftIcon { class: \"opacity-60\" }\n            \"Go back\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

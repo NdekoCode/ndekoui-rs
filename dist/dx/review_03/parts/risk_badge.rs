@@ -1,6 +1,3 @@
-//! The level of a risk as a word and a mark, as the review group's
-//! `RiskBadge`.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CircleAlertIcon, ShieldCheckIcon, TriangleAlertIcon};
 
@@ -37,8 +34,6 @@ fn icon_of(risk: RiskLevel) -> Element {
     }
 }
 
-/// The level of a risk as a word and a mark, so colour never carries it
-/// alone.
 #[component]
 pub fn RiskBadge(risk: RiskLevel, #[props(default)] class: &'static str) -> Element {
     let variant = variant_of(risk);

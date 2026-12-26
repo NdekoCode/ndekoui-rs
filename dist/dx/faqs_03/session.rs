@@ -6,7 +6,6 @@ use super::data::ALL_TOPICS;
 #[derive(Clone, PartialEq)]
 pub struct FaqState {
     pub query: String,
-    /// `all`, or the topic the list is narrowed to.
     pub topic: &'static str,
     pub open_ids: Vec<String>,
     pub copied_id: Option<&'static str>,
@@ -36,14 +35,11 @@ pub fn initial() -> FaqState {
     }
 }
 
-/// Whether the demonstration presses the control that `prefix` and `id` name, such as
-/// `copy-split`.
 pub fn is_pressed_on(pressed: Option<&str>, prefix: &str, id: &str) -> bool {
     let pressed_id = pressed.and_then(|control| control.strip_prefix(prefix));
     pressed_id == Some(id)
 }
 
-/// The address names one question: the list shows every question with that one open.
 fn linked(state: &FaqState, id: &'static str) -> FaqState {
     FaqState {
         query: String::new(),
@@ -106,9 +102,6 @@ fn demo(after: f64, control: &'static str, action: FaqAction) -> Step {
         .press(control)
 }
 
-/// Someone types "cafe" and finds the question with its accent, opens it and copies its link,
-/// clears the search and filters by topic, then types a word nothing matches and meets the person
-/// to ask.
 pub fn script() -> Vec<Step> {
     let opened = FaqAction::Opened {
         ids: vec!["split".to_string()],
@@ -130,7 +123,6 @@ pub fn script() -> Vec<Step> {
     .concat()
 }
 
-/// Under reduced motion the word is typed, the question with its accent is marked and open.
 pub fn resting() -> FaqState {
     FaqState {
         query: "cafe".to_string(),

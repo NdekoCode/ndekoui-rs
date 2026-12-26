@@ -62,7 +62,6 @@ pub struct ActivitySeed {
     pub usd: f64,
 }
 
-/// Invented documents and costs. The figures are illustrative.
 pub const ACTIVITY: &[ActivitySeed] = &[
     ActivitySeed {
         id: StepId::Plan,
@@ -126,7 +125,6 @@ pub const ACTIVITY: &[ActivitySeed] = &[
     },
 ];
 
-/// The seed of a step, or the first one for an unknown step.
 pub fn seed_of(id: StepId) -> &'static ActivitySeed {
     let found = ACTIVITY.iter().find(|candidate| candidate.id == id);
     found.unwrap_or(&ACTIVITY[0])
@@ -196,12 +194,10 @@ fn word_count_of(section: &MemoSection) -> usize {
     words.len()
 }
 
-/// The number of words in the memo section at `index`.
 pub fn section_words_of(index: usize) -> usize {
     word_count_of(&MEMO[index])
 }
 
-/// The number of words in the whole memo.
 pub fn memo_words() -> usize {
     let counts = MEMO.iter().map(word_count_of);
     counts.sum()
@@ -217,7 +213,6 @@ pub enum AnswerToken {
     Cite(usize),
 }
 
-/// The source number of a `[n]` mark.
 fn cited_number_of(piece: &str) -> Option<usize> {
     let opened = piece.strip_prefix('[')?;
     let digits = opened.strip_suffix(']')?;
@@ -237,7 +232,6 @@ fn token_of(piece: String) -> AnswerToken {
     AnswerToken::Cite(source)
 }
 
-/// The answer as words and citation marks.
 pub fn answer_tokens() -> Vec<AnswerToken> {
     let pieces = words_of(ANSWER);
     let tokens = pieces.into_iter().map(token_of);

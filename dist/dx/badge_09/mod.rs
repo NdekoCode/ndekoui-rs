@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::badge::{Badge, BadgeVariant};
 
-/// An outline badge with a warning dot.
 #[component]
 pub fn Badge09() -> Element {
     rsx! {

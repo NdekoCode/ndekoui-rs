@@ -3,7 +3,6 @@ use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::{SpringOptions, use_page_script, use_spring_follow};
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// The colour of the card's lights.
 #[allow(dead_code, reason = "an app uses only some of the tints")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MagicCardTint {
@@ -13,7 +12,6 @@ pub enum MagicCardTint {
 }
 
 impl MagicCardTint {
-    /// The colour of the light on the border.
     fn rim(self) -> &'static str {
         match self {
             Self::Primary => "color-mix(in oklab, var(--primary) 75%, transparent)",
@@ -21,7 +19,6 @@ impl MagicCardTint {
         }
     }
 
-    /// The colour of the light inside.
     fn wash(self) -> &'static str {
         match self {
             Self::Primary => "color-mix(in oklab, var(--primary) 6%, transparent)",
@@ -52,9 +49,6 @@ const RIM_SHAPE: &str = "inset:calc(var(--hairline, 1px) * -1);padding:1px;mask:
 
 const CARD_CLASS: &str = "relative isolate rounded-xl bg-card text-card-foreground hairline-ring ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Says where the card and the mouse are, once a frame at most, while the
-/// card is on screen or about to be, and nothing once the mouse has left
-/// the page or the card has left the screen.
 const FOLLOW: &str = r#"
 let isNear = false;
 let frame = 0;
@@ -97,10 +91,8 @@ listen(window, 'pointermove', follow);
 listen(document.documentElement, 'pointerleave', fade);
 "#;
 
-/// The box of the card, then the place of the mouse, in the window.
 type Report = Option<(f64, f64, f64, f64, f64, f64)>;
 
-/// The box of the card in the window.
 struct CardRect {
     left: f64,
     top: f64,
@@ -108,7 +100,6 @@ struct CardRect {
     height: f64,
 }
 
-/// How far the pointer is from the box: 0 inside it.
 fn distance_outside(rect: &CardRect, x: f64, y: f64) -> f64 {
     let before_left = rect.left - x;
     let past_right = x - (rect.left + rect.width);
@@ -119,8 +110,6 @@ fn distance_outside(rect: &CardRect, x: f64, y: f64) -> f64 {
     horizontal.hypot(vertical)
 }
 
-/// The angle of the pointer round the box's centre. Conic gradients start
-/// at the top and turn clockwise, so it is measured the same way.
 fn pointer_angle_of(rect: &CardRect, x: f64, y: f64) -> f64 {
     let centre_x = rect.left + rect.width / 2.0;
     let centre_y = rect.top + rect.height / 2.0;
@@ -130,8 +119,6 @@ fn pointer_angle_of(rect: &CardRect, x: f64, y: f64) -> f64 {
     radians.to_degrees() + 90.0
 }
 
-/// The turn nearest `previous` that points where `target` does, so the
-/// light never goes the long way round.
 fn continuous_angle_of(target: f64, previous: f64) -> f64 {
     let difference = target - previous;
     let turns = (difference / 360.0).round();
@@ -139,8 +126,6 @@ fn continuous_angle_of(target: f64, previous: f64) -> f64 {
     previous + wrapped
 }
 
-/// The wash's opacity: without a transition until the pointer first comes
-/// in, as the server draws it.
 fn wash_look_of(is_inside: Option<bool>) -> &'static str {
     match is_inside {
         None => "opacity:0",
@@ -149,27 +134,17 @@ fn wash_look_of(is_inside: Option<bool>) -> &'static str {
     }
 }
 
-/// A card whose border lights up on the side the mouse comes from, as soon
-/// as it is near, and whose inside lights up under it. Under reduced motion
-/// the lights stay right with the mouse, without the springs.
 #[component]
 pub fn MagicCard(
-    /// The colour of the lights.
-    #[props(default)]
-    tint: MagicCardTint,
-    /// How near the mouse must come for the border to light up, in pixels.
-    #[props(default = 120.0)]
-    proximity: f64,
-    /// Half of the angle the border's light covers, in degrees.
-    #[props(default = 70.0)]
-    spread: f64,
+    #[props(default)] tint: MagicCardTint,
+    #[props(default = 120.0)] proximity: f64,
+    #[props(default = 70.0)] spread: f64,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let prefers_reduced_motion = use_prefers_reduced_motion();
     let angle = use_spring_follow(0.0, ANGLE_SPRING);
     let strength = use_spring_follow(0.0, STRENGTH_SPRING);
-    // Where the springs are heading.
     let mut raw_angle = use_hook(|| CopyValue::new(0.0_f64));
     let mut raw_strength = use_hook(|| CopyValue::new(0.0_f64));
     let mut place = use_signal(|| (0.0_f64, 0.0_f64));

@@ -1,4 +1,3 @@
-/// A dot that is neither the first nor the last character of the domain.
 fn has_inner_dot(domain: &str) -> bool {
     let characters: Vec<char> = domain.chars().collect();
     let count = characters.len();
@@ -9,7 +8,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains(&'.')
 }
 
-/// Text, an `@`, and a domain with a dot inside, with no space anywhere.
 fn is_email_like(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -26,8 +24,6 @@ fn is_email_like(text: &str) -> bool {
     has_inner_dot(domain)
 }
 
-/// What is wrong with the email, if anything: `empty_message` when nothing
-/// is typed.
 pub fn email_problem_of(email: &str, empty_message: &str) -> Option<String> {
     let trimmed = email.trim();
     if trimmed.is_empty() {

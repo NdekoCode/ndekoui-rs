@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/select/select_05.rs",
       "type": "registry:component",
       "target": "src/components/select/select_05.rs",
-      "sha256": "9906e0dce9d871152faef54e35cf52e56d6430ff99b84619a48ab630b7ee1b93",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// The hairline and the focus halo take the brand colour.\n#[component]\npub fn Select05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            SelectNative {\n                id: \"{id}\",\n                class: \"ring-primary/40 focus-visible:border-primary/60 focus-visible:ring-primary/25 dark:ring-primary/45 dark:focus-visible:border-primary/60\",\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "93bb2ee7cdab9b612b5f1098021f088fb941dc0b2d23223957ebe7b4f05c4c2c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            SelectNative {\n                id: \"{id}\",\n                class: \"ring-primary/40 focus-visible:border-primary/60 focus-visible:ring-primary/25 dark:ring-primary/45 dark:focus-visible:border-primary/60\",\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

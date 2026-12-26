@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/checkbox/checkbox_01.rs",
       "type": "registry:component",
       "target": "src/components/checkbox/checkbox_01.rs",
-      "sha256": "4127f483fd3e8ec5751c405a8c11ac90e84568d8bff1b3a98e6239620395aabb",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A checkbox with its label beside it.\n#[component]\npub fn Checkbox01() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex items-center gap-2\">\n            <Checkbox id=id.clone() />\n            <Label attr:r#for=id.clone()>\"Remember me\"</Label>\n        </div>\n    }\n}\n"
+      "sha256": "ba84e7792ce841039d8c8af1f4d80cfd1f287d67d4933339a7c9458bed6aeb5c",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n#[component]\npub fn Checkbox01() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex items-center gap-2\">\n            <Checkbox id=id.clone() />\n            <Label attr:r#for=id.clone()>\"Remember me\"</Label>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

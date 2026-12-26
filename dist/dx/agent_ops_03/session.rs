@@ -13,10 +13,7 @@ pub enum Subscription {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StatusState {
     pub selected: ServiceId,
-    /// How many updates of the live incident are out: 0 before it starts, 4
-    /// once it is resolved.
     pub updates_out: usize,
-    /// The day the demonstration reads on an uptime bar.
     pub reading: Option<Reading>,
     pub email: String,
     pub subscription: Subscription,
@@ -45,8 +42,6 @@ fn initial() -> StatusState {
     }
 }
 
-/// The fault lasts from the first update until traffic moves to the second
-/// model.
 const TRAFFIC_MOVED_AT: usize = 3;
 
 fn resolved_at() -> usize {
@@ -76,16 +71,12 @@ fn is_inner_dot(index: usize, letter: char, last: usize) -> bool {
     is_dot && has_before && has_after
 }
 
-/// Whether `domain` has a dot with something on each side of it.
 fn has_inner_dot(domain: &str) -> bool {
     let last = domain.len().saturating_sub(1);
     let mut letters = domain.char_indices();
     letters.any(|(index, letter)| is_inner_dot(index, letter, last))
 }
 
-/// Whether `text` reads as an address once trimmed: no space, one `@` with
-/// something before it, and a dot inside what follows, as React's
-/// `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`.
 pub fn is_email(text: &str) -> bool {
     let trimmed = text.trim();
     let has_space = trimmed.chars().any(char::is_whitespace);
@@ -104,8 +95,6 @@ pub fn is_email(text: &str) -> bool {
     has_inner_dot(domain)
 }
 
-/// An update only follows the one before it, so the incident never skips
-/// a stage.
 fn updated(state: &StatusState, updates_out: usize) -> StatusState {
     let is_next = updates_out == state.updates_out + 1;
     if !is_next {
@@ -193,7 +182,6 @@ fn delay_of_chunk(index: usize) -> f64 {
     70.0
 }
 
-/// The address typed three letters at a time.
 fn typing_steps() -> Vec<Step> {
     let mut steps = Vec::new();
     let last = DEMO_EMAIL.len() + CHUNK;
@@ -207,7 +195,6 @@ fn typing_steps() -> Vec<Step> {
     steps
 }
 
-/// How long the subscription takes to be confirmed.
 pub const CONFIRM_MS: u32 = 1000;
 
 const LOOP_AFTER_MS: f64 = 3600.0;
@@ -237,8 +224,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the incident is resolved, with its four updates to
-/// read.
 fn resting() -> StatusState {
     StatusState {
         updates_out: resolved_at(),
@@ -246,7 +231,6 @@ fn resting() -> StatusState {
     }
 }
 
-/// The status page's session.
 pub fn session() -> SessionConfig<StatusState, StatusAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

@@ -103,7 +103,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Rows separated by space, with a rounded hover.
 #[component]
 pub fn Table03() -> Element {
     let total_balance = total_balance_of(ACCOUNTS);

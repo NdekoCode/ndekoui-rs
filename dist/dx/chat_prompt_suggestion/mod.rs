@@ -1,7 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! A prompt to start from, as a pill or as a list row that marks the typed
-//! match.
-
 use dioxus::core::HasAttributes;
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
@@ -10,24 +6,18 @@ use crate::components::button::{Button, ButtonProps, ButtonSize, ButtonVariant};
 
 const ROW: &str = "h-auto w-full justify-start py-2 text-start font-normal";
 
-/// A suggestion's text cut around the first place that holds the typed
-/// text, whatever its case.
 struct HighlightParts {
     before: String,
     matched: String,
     after: String,
 }
 
-/// The byte where the first `count` characters of `text` end, or none when
-/// it has fewer.
 fn end_of_characters(text: &str, count: usize) -> Option<usize> {
     let starts = text.char_indices().map(|(index, _)| index);
     let mut boundaries = starts.chain(std::iter::once(text.len()));
     boundaries.nth(count)
 }
 
-/// `content` cut around the first place that holds `highlight`, comparing
-/// in lower case, or none when it never does.
 fn highlight_parts_of(content: &str, highlight: &str) -> Option<HighlightParts> {
     let lower_highlight = highlight.to_lowercase();
     let length = highlight.chars().count();
@@ -53,7 +43,6 @@ fn trimmed_highlight_of(highlight: Option<String>) -> String {
     highlight.trim().to_string()
 }
 
-/// The suggestion's text with the typed match marked.
 #[component]
 fn HighlightedText(content: String, highlight: String) -> Element {
     let parts = highlight_parts_of(&content, &highlight);
@@ -72,14 +61,10 @@ fn HighlightedText(content: String, highlight: String) -> Element {
     }
 }
 
-/// The way a suggestion shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SuggestionLook {
-    /// A pill, with no highlight.
     Pill,
-    /// A list row around other content.
     Row,
-    /// A list row that marks the typed match in its text.
     TextRow,
 }
 
@@ -122,7 +107,6 @@ fn class_of(look: SuggestionLook, caller_class: Option<String>) -> String {
     }
 }
 
-/// The suggestion's text, with the typed match marked in a text row.
 fn text_view_of(text: Option<String>, look: SuggestionLook, highlight: String) -> Element {
     let Some(content) = text else {
         return rsx! {};
@@ -136,19 +120,10 @@ fn text_view_of(text: Option<String>, look: SuggestionLook, highlight: String) -
     rsx! { "{content}" }
 }
 
-/// A prompt to start from. With `highlight`, the pill turns into a list
-/// row; a row with `text` marks where the typed text matches in it.
-/// Attributes the caller adds land on the button.
 #[component]
 pub fn PromptSuggestion(
-    /// Turns the pill into a list row that marks where the typed text
-    /// matches.
-    #[props(into)]
-    highlight: Option<String>,
-    /// The suggestion as text, where React takes a text child: the row
-    /// marks the typed match in it. Other content goes in the children.
-    #[props(into)]
-    text: Option<String>,
+    #[props(into)] highlight: Option<String>,
+    #[props(into)] text: Option<String>,
     variant: Option<ButtonVariant>,
     size: Option<ButtonSize>,
     #[props(into)] class: Option<String>,
@@ -169,8 +144,6 @@ pub fn PromptSuggestion(
         {children}
         {text_view}
     };
-    // A component call takes no attribute spread, so the button's props
-    // are built here to carry the caller's attributes.
     let mut builder = ButtonProps::builder()
         .r#type("button")
         .variant(chosen_variant)

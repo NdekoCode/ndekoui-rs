@@ -30,27 +30,21 @@ use crate::components::wash::{Wash, WashShape};
 
 use self::parts::use_open_state::use_open_state;
 
-/// A running step streams at this rate from the moment its figures were
-/// reported.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct StepRate {
-    /// When the figures of the step were reported, in milliseconds.
     since: f64,
     tokens_per_second: f64,
     usd_per_second: f64,
 }
 
-/// A step of the run and what it cost so far.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct CostStep {
     id: &'static str,
     title: &'static str,
-    /// The model family and tier, without a version: "Claude Sonnet".
     model: &'static str,
     brand: BrandSlug,
     status: CallStatus,
     input_tokens: f64,
-    /// The part of the input served from the cache.
     cached_tokens: f64,
     output_tokens: f64,
     cost_usd: f64,
@@ -65,7 +59,6 @@ struct Totals {
     cost_usd: f64,
 }
 
-/// A figure that moves while a step streams.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Figure {
     Input,
@@ -164,7 +157,6 @@ fn live_cost_of(step: &CostStep, now: f64) -> f64 {
     step.cost_usd + rate.usd_per_second * seconds
 }
 
-/// What a live figure of `step` reads at `now`.
 fn live_text_of(step: &CostStep, figure: Figure, now: f64) -> String {
     match figure {
         Figure::Input => format_count(step.input_tokens),
@@ -216,7 +208,6 @@ fn bar_style_of(share: f64) -> String {
     format!("transform:scaleX({scale})")
 }
 
-/// A live figure next to a total: what the running step adds to it.
 #[component]
 fn LiveDelta(step: CostStep, figure: Figure) -> Element {
     let now = use_live_now(LIVE_TICK_MS, true);
@@ -226,7 +217,6 @@ fn LiveDelta(step: CostStep, figure: Figure) -> Element {
     }
 }
 
-/// The running step's output or cost, counting at its rate.
 #[component]
 fn LiveAmount(step: CostStep, figure: Figure) -> Element {
     let now = use_live_now(LIVE_TICK_MS, true);
@@ -234,7 +224,6 @@ fn LiveAmount(step: CostStep, figure: Figure) -> Element {
     rsx! { "{text}" }
 }
 
-/// The running step's bar, growing with its cost.
 #[component]
 fn LiveBar(step: CostStep, scale_usd: f64) -> Element {
     let now = use_live_now(LIVE_TICK_MS, true);
@@ -246,7 +235,6 @@ fn LiveBar(step: CostStep, scale_usd: f64) -> Element {
     }
 }
 
-/// A step's share of the costliest step: live while it runs.
 #[component]
 fn StepBar(step: CostStep, scale_usd: f64) -> Element {
     if is_running(&step) {
@@ -261,7 +249,6 @@ fn StepBar(step: CostStep, scale_usd: f64) -> Element {
     }
 }
 
-/// A step's output tokens: live while it runs, waiting before.
 #[component]
 fn StepOutput(step: CostStep) -> Element {
     if is_running(&step) {
@@ -277,7 +264,6 @@ fn StepOutput(step: CostStep) -> Element {
     rsx! { "Waiting" }
 }
 
-/// A step's cost: live while it runs, a dash before.
 #[component]
 fn StepCost(step: CostStep) -> Element {
     if is_running(&step) {
@@ -294,8 +280,6 @@ fn StepCost(step: CostStep) -> Element {
     }
 }
 
-/// A step: where it stands, its model, its output and cost, and its share
-/// of the costliest step on a bar.
 #[component]
 fn StepRow(step: CostStep, scale_usd: f64) -> Element {
     rsx! {
@@ -323,8 +307,6 @@ fn StepRow(step: CostStep, scale_usd: f64) -> Element {
     }
 }
 
-/// A total and, while a step streams, what that step adds to it. The step
-/// that just finished stays in the delta while it fades out.
 #[component]
 fn FigureTile(
     label: &'static str,
@@ -366,9 +348,6 @@ fn rate_line_of(running: Option<CostStep>) -> Option<String> {
     Some(count)
 }
 
-/// What a run costs as it goes: tokens in and out, the share served from
-/// the cache and the cost, with the running step's live figures and a
-/// table per step that folds open.
 #[component]
 fn CostTracker(
     steps: Vec<CostStep>,
@@ -454,8 +433,6 @@ fn CostTracker(
     }
 }
 
-/// A step of the demo run, with what its figures stream at while it runs:
-/// a little under what the final report says.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct StepSpec {
     id: &'static str,
@@ -661,7 +638,6 @@ fn apply_at(state: &TrackerState, action: &TrackerAction, now: f64) -> TrackerSt
     }
 }
 
-/// The stream stamps a step when it starts, as a backend would report it.
 fn reducer(state: &TrackerState, action: &TrackerAction) -> TrackerState {
     apply_at(state, action, now_ms())
 }
@@ -722,8 +698,6 @@ fn announcement_of(steps: &[CostStep]) -> String {
     format!("{} is done. Total cost so far {total}", last.title)
 }
 
-/// A run's cost as it streams: each step's tokens and dollars count up
-/// live, the totals roll, and the table per step folds open.
 #[component]
 pub fn Run12() -> Element {
     let session = use_session(session_config());

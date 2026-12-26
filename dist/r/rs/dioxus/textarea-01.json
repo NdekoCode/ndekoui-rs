@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_01.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_01.rs",
-      "sha256": "c7b4ef969ab3fc809c9d8ca8872e3fce45c9c74d3bc94921b8c3082495e509bd",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A labelled field that grows with its text.\n#[component]\npub fn Textarea01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Comment\" }\n            Textarea { id: \"{id}\", placeholder: \"Leave a comment\" }\n        }\n    }\n}\n"
+      "sha256": "b7ce6e80bb29f795094f24ecc2e0993eea972677a54c1e3bdea7b853e44914e5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Comment\" }\n            Textarea { id: \"{id}\", placeholder: \"Leave a comment\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

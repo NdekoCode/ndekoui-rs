@@ -1,6 +1,3 @@
-//! A stack of member faces that overlap from the start; a face added later
-//! slides in and makes room.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{
     CubicBezier, Length, PresenceMode, PresenceMotion, PresenceRow, Target, Transition,
@@ -67,9 +64,6 @@ fn face_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     FACE_VARIANTS
 }
 
-/// motion writes a face's look in its object's order, width first, where
-/// the engine writes opacity first. The properties are distinct, so moving
-/// the width ahead changes only the text, which then matches React's.
 fn width_first(style: String) -> String {
     let declarations: Vec<&str> = style.split(';').collect();
     let (widths, others): (Vec<&str>, Vec<&str>) = declarations
@@ -84,16 +78,8 @@ fn member_key_of(member: &Member) -> &'static str {
     member.id
 }
 
-/// Opaque faces overlapping from the start; a face added later slides in
-/// and makes room.
 #[component]
-pub fn AvatarStack(
-    members: Vec<Member>,
-    /// How many faces to draw before the rest becomes a +N chip.
-    limit: usize,
-    /// Members beyond the ones listed, counted in the +N chip.
-    extra_count: usize,
-) -> Element {
+pub fn AvatarStack(members: Vec<Member>, limit: usize, extra_count: usize) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = face_motion_of(should_reduce_motion());
     let shown: Vec<Member> = members.iter().take(limit).copied().collect();
@@ -121,7 +107,6 @@ pub fn AvatarStack(
     }
 }
 
-/// One face of the stack, entering, at rest or leaving.
 #[component]
 fn FaceRow(member: Member, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

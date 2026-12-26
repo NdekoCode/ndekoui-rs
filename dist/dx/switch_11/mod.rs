@@ -13,7 +13,6 @@ fn side_tone_of(is_active: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// A sun and a moon on each side of a dark mode switch.
 #[component]
 pub fn Switch11() -> Element {
     let mut is_dark = use_signal(|| false);

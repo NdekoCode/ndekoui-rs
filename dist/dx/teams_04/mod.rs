@@ -57,15 +57,12 @@ fn manager_count_of(members: &[Member]) -> usize {
         .count()
 }
 
-/// Whether the member is the only manager of the team.
 fn is_last_manager_of(members: &[Member], member: Member) -> bool {
     let is_manager = member.role == Role::Manager;
     let has_one_manager = manager_count_of(members) == 1;
     is_manager && has_one_manager
 }
 
-/// You leave a team from its settings, never by removing yourself from the
-/// list.
 fn removal_of(member: Member, remove: EventHandler<()>) -> Option<EventHandler<()>> {
     if member.is_you {
         return None;
@@ -81,7 +78,6 @@ fn invitation_key_of(invitation: &Invitation) -> &'static str {
     invitation.id
 }
 
-/// One member of the list, with the role menu.
 #[component]
 fn MemberRow(
     member: Member,
@@ -129,7 +125,6 @@ fn MemberRow(
     }
 }
 
-/// An invite that has not been taken yet, with a way to revoke it.
 #[component]
 fn InvitationRow(
     invitation: Invitation,
@@ -171,8 +166,6 @@ fn InvitationRow(
     }
 }
 
-/// The members of a team with a role menu on each row, a last manager who
-/// cannot step down, and a pending invite to revoke.
 #[component]
 pub fn Teams04() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

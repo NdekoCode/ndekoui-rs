@@ -6,7 +6,6 @@ use ndekoui_dioxus::icons::{
     TriangleAlertIcon, ZapIcon,
 };
 
-/// How a status, a priority or an issue type reads and looks.
 #[derive(Clone, Copy)]
 pub struct Meta {
     pub label: &'static str,
@@ -163,19 +162,16 @@ fn issue_type_meta_of(issue_type: IssueType) -> Meta {
     }
 }
 
-/// The status a menu value names, if any.
 pub fn status_id_of(value: &str) -> Option<StatusId> {
     let mut statuses = STATUS_ORDER.into_iter();
     statuses.find(|status| status.value() == value)
 }
 
-/// The priority a toggle value names, if any.
 pub fn priority_id_of(value: &str) -> Option<PriorityId> {
     let mut priorities = PRIORITY_ORDER.into_iter();
     priorities.find(|priority| priority.value() == value)
 }
 
-/// Draws a meta's icon with a class and a stroke width.
 pub fn icon_view(icon: Icon, class: &str, stroke_width: f64) -> Element {
     let props = IconProps {
         class: Some(class.to_string()),
@@ -187,7 +183,6 @@ pub fn icon_view(icon: Icon, class: &str, stroke_width: f64) -> Element {
 
 const GEM: &str = "gem-plate inline-flex size-4 shrink-0 items-center justify-center rounded-[4px]";
 
-/// The type of an issue on a small coloured plate.
 #[component]
 pub fn IssueTypeGem(issue_type: IssueType, #[props(into)] class: Option<String>) -> Element {
     let meta = issue_type_meta_of(issue_type);
@@ -202,7 +197,6 @@ pub fn IssueTypeGem(issue_type: IssueType, #[props(into)] class: Option<String>)
     }
 }
 
-/// A meta's icon in its colour.
 #[component]
 pub fn MetaGlyph(meta: Meta, #[props(default)] class: &'static str) -> Element {
     let glyph_style = format!("color:{}", meta.color);

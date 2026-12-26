@@ -18,7 +18,6 @@ pub const FIELD: &str = "flex flex-col gap-1.5";
 
 pub const HINT: &str = "text-muted-foreground text-xs";
 
-/// The entries of a select, its values as ndekoui writes them.
 pub fn items_of<Value: AsRef<str>>(choices: &[Choice<Value>]) -> Vec<ItemLabel> {
     choices
         .iter()
@@ -26,14 +25,11 @@ pub fn items_of<Value: AsRef<str>>(choices: &[Choice<Value>]) -> Vec<ItemLabel> 
         .collect()
 }
 
-/// The choice whose value a select names, or None for anything else.
 pub fn choice_of<Value: AsRef<str> + Copy>(choices: &[Choice<Value>], key: &str) -> Option<Value> {
     let found = choices.iter().find(|choice| choice.value.as_ref() == key);
     found.map(|choice| choice.value)
 }
 
-/// A select of a few choices under its label. `value` and the values of `choices` are the words
-/// ndekoui writes; the caller turns the picked one back into its own value.
 #[component]
 pub fn ChoiceSelect(
     #[props(into)] label: String,
@@ -86,7 +82,6 @@ fn model_id_of(key: &str) -> Option<ModelId> {
     found.map(|model| model.id)
 }
 
-/// A model is named with the mark of its maker, in the field and in its list.
 #[component]
 pub fn ModelSelect(value: ModelId, on_change: EventHandler<ModelId>) -> Element {
     let label_id = use_id();
@@ -129,7 +124,6 @@ pub fn ModelSelect(value: ModelId, on_change: EventHandler<ModelId>) -> Element 
     }
 }
 
-/// A setting that is on or off, with what it does under its name.
 #[component]
 pub fn SwitchRow(
     #[props(into)] label: String,
@@ -172,7 +166,6 @@ fn person_id_of(key: &str) -> Option<PersonId> {
     found.map(|person| person.id)
 }
 
-/// The person a step asks, with their picture in the field and their role in the list.
 #[component]
 pub fn ApproverSelect(value: PersonId, on_change: EventHandler<PersonId>) -> Element {
     let label_id = use_id();

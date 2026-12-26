@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/alert/alert_08.rs",
       "type": "registry:component",
       "target": "src/components/alert/alert_08.rs",
-      "sha256": "a4f71a20c8de71b842e5eebc91bce37921be71b83da0e517e485f332bd06dcde",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// The same note drawn on the soft info pair.\n#[component]\npub fn Alert08() -> Element {\n    rsx! {\n        div {\n            role: \"status\",\n            class: \"bg-info/10 text-info-foreground hairline-ring ring-info/25 flex items-start gap-3 rounded-xl px-4 py-2.5\",\n            StatusOrb { tone: StatusOrbTone::Info, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\",\n                \"Invoices are now sent on the first day of each month.\"\n            }\n        }\n    }\n}\n"
+      "sha256": "519e8c46b4aa5bb66e725be735855c9554152af3f747f6a33d44c1da225a4aaa",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n#[component]\npub fn Alert08() -> Element {\n    rsx! {\n        div {\n            role: \"status\",\n            class: \"bg-info/10 text-info-foreground hairline-ring ring-info/25 flex items-start gap-3 rounded-xl px-4 py-2.5\",\n            StatusOrb { tone: StatusOrbTone::Info, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\",\n                \"Invoices are now sent on the first day of each month.\"\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

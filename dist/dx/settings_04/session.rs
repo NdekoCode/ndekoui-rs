@@ -3,7 +3,6 @@ use crate::components::demonstration::{key_delay_of, prefixes_of};
 
 use super::data::{Access, ApiKey, Environment, SAMPLE_SECRETS, TODAY, YOU, keys};
 
-/// Closed, the form, the key being made, then the secret shown once.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CreateStatus {
     Closed,
@@ -33,13 +32,10 @@ pub struct KeysState {
     pub status: CreateStatus,
     pub draft: Draft,
     pub name_error: Option<String>,
-    /// Counts the refused entries, so a message that comes back nudges again.
     pub attempts: u32,
     pub secret: Option<Secret>,
     pub open_id: Option<String>,
-    /// The key whose Revoke the demonstration is holding down.
     pub holding_id: Option<String>,
-    /// Keys made since the page loaded: the next one takes the next sample secret.
     pub made: usize,
     pub spoken: String,
 }
@@ -64,10 +60,8 @@ pub enum KeysAction {
 
 type Step = SessionStep<KeysState, KeysAction>;
 
-/// How long the server takes to make a key.
 pub const CREATE_MS: u64 = 900;
 
-/// The two seconds the Hold pattern asks for.
 pub const HOLD_MS: u64 = 2000;
 
 pub const LOOP_AFTER_MS: f64 = 3200.0;
@@ -190,7 +184,6 @@ fn secret_suffix_of(made: usize) -> &'static str {
     SAMPLE_SECRETS[index]
 }
 
-/// The last four characters of a sample secret, which are plain ASCII.
 fn tail_of(suffix: &'static str) -> &'static str {
     let start = suffix.len() - 4;
     &suffix[start..]
@@ -271,7 +264,6 @@ fn toggled_id(open_id: &Option<String>, id: &str) -> Option<String> {
     Some(id.to_string())
 }
 
-/// Revoking a key whose secret is still on screen takes the secret away with it.
 fn secret_after_revoke_of(state: &KeysState, id: &str) -> (CreateStatus, Option<Secret>) {
     let is_showing_it = state
         .secret
@@ -331,7 +323,6 @@ fn used_key_of(key: &ApiKey, id: &str, cents: u32) -> ApiKey {
     }
 }
 
-/// Test keys call a sandbox that costs nothing.
 fn used(state: &KeysState, id: &str, cents: u32) -> KeysState {
     let next_keys: Vec<ApiKey> = state
         .keys
@@ -394,8 +385,6 @@ fn toggled(id: &str) -> KeysAction {
     KeysAction::RowToggled { id: id.to_string() }
 }
 
-/// A key is made, copied and hidden, then the idle one is opened. That is where the page rests
-/// under reduced motion: the idle marker and the Revoke a person would hold.
 fn before_revoke() -> Vec<Step> {
     let read_only = KeysAction::AccessPicked {
         access: Access::Read,

@@ -11,8 +11,6 @@ use crate::components::mesh_tile::{MeshTile, MeshTileSize};
 use super::data::{AGENT, RUNS, RunId, RunStatus};
 use super::session::{Decision, RunLive, Runs};
 
-/// Every word a run's status can show, as `Object.values(STATUS_WORD)`: the widest one holds the
-/// width. A run here never fails, but the word stays so the width is React's.
 const STATUS_WORDS: [&str; 5] = ["Queued", "Running", "Waiting on you", "Done", "Failed"];
 
 const STATUS: &str = "flex shrink-0 items-center gap-1.5 text-xs transition-colors duration-200";
@@ -46,7 +44,6 @@ fn word_tone_of(status: RunStatus) -> &'static str {
     }
 }
 
-/// Only a run that is really running breathes.
 fn pulse_of(status: RunStatus) -> &'static str {
     if status == RunStatus::Running {
         return "animate-pulse";
@@ -111,7 +108,6 @@ fn agent_pulse_of(status: AgentStatus) -> &'static str {
     ""
 }
 
-/// The note a run shows: none while it waits on the person, or when it has nothing to say.
 fn shown_note_of(live: RunLive) -> Option<&'static str> {
     let is_waiting = live.status == RunStatus::Waiting;
     let has_note = !live.note.is_empty();
@@ -122,8 +118,6 @@ fn shown_note_of(live: RunLive) -> Option<&'static str> {
     Some(live.note)
 }
 
-/// One run of the agent: its title, its status, what it did, and the request it waits on with
-/// the two answers.
 #[component]
 fn RunRow(
     id: RunId,
@@ -186,7 +180,6 @@ fn RunRow(
     }
 }
 
-/// The agent and its recent runs. A run that waits on the person asks them to allow or deny it.
 #[component]
 pub fn AgentRuns(
     runs: Runs,

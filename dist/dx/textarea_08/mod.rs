@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::textarea::Textarea;
 
-/// A field that starts at two lines before it grows.
 #[component]
 pub fn Textarea08() -> Element {
     let id = use_id();

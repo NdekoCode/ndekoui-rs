@@ -7,14 +7,11 @@ const TOGGLE: &str = "hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-7 
 
 const TOGGLE_MOTION: &str = "transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) focus-visible:ring-[3px] active:scale-[0.97]";
 
-/// One series in the legend.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LegendEntry {
     pub id: String,
     pub label: String,
-    /// The colour of the mark. The label keeps a text colour.
     pub color: String,
-    /// A series taken off the plot keeps its place and its colour, faded.
     pub is_off: bool,
 }
 
@@ -32,7 +29,6 @@ fn label_tone_of(is_off: bool) -> &'static str {
     "text-foreground"
 }
 
-/// The coloured mark of a series.
 #[component]
 fn LegendKey(color: String, is_off: bool) -> Element {
     let classes = cn(&[
@@ -48,16 +44,11 @@ fn LegendKey(color: String, is_off: bool) -> Element {
     }
 }
 
-/// The series of a chart by name and colour. With `on_toggle` each entry is a button that takes its
-/// series off the plot and puts it back.
 #[component]
 pub fn Legend(
     entries: Vec<LegendEntry>,
-    /// What the list names, for screen readers.
-    #[props(into)]
-    label: String,
+    #[props(into)] label: String,
     on_toggle: Option<Callback<String>>,
-    /// The entry a demonstration is pressing.
     pressed_id: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {

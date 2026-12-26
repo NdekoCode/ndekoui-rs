@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_07.rs",
       "type": "registry:component",
       "target": "src/components/button/button_07.rs",
-      "sha256": "65763186152eeae6c3f70bf20a42832eddaea1a5000bc85216cdec04ff68ec6c",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::DownloadIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An outline pill with an icon after its label.\n#[component]\npub fn Button07() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline>\n            \"Export\"\n            <DownloadIcon class=\"-me-1 opacity-60\" />\n        </Button>\n    }\n}\n"
+      "sha256": "038bcd33d322c8668e8aca008e7b37c238266f2648423577d8e5aa3edaffdb1b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::DownloadIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button07() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline>\n            \"Export\"\n            <DownloadIcon class=\"-me-1 opacity-60\" />\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

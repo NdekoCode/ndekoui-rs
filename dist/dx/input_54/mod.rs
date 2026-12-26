@@ -102,7 +102,6 @@ fn text_when(is_shown: bool, text: &'static str) -> &'static str {
     ""
 }
 
-/// A read-only link with a copy button that confirms with a check.
 #[component]
 pub fn Input54() -> Element {
     let mut is_copied = use_signal(|| false);
@@ -161,7 +160,6 @@ pub fn Input54() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

@@ -41,10 +41,6 @@ const SLIDER_KEYS: [&str; 8] = [
     "Escape",
 ];
 
-/// Keeps the pointer on the slider marked `__MARK__` while it drags, as
-/// `setPointerCapture` does in React, and gives back where the slider
-/// stands across the page. The script runs in the page, since Dioxus
-/// desktop and mobile run Rust outside the webview.
 const CAPTURE_POINTER: &str = r#"
 const slider = document.querySelector(`[data-ndekoui-scrubber="__MARK__"]`);
 if (!slider) {
@@ -70,21 +66,17 @@ fn final_text() -> String {
     format!("{SECOND_SENTENCE} {THIRD_SENTENCE}")
 }
 
-/// A word or a run of spaces of the version shown, and whether the text
-/// of now has lost it.
 struct Token {
     text: String,
     is_returning: bool,
 }
 
-/// Whether a person holds the undo keys, and how many repeats they sent.
 #[derive(Clone, Copy, Default)]
 struct HeldUndo {
     is_held: bool,
     repeats: u32,
 }
 
-/// The controls the demonstration presses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Rewind,
@@ -112,8 +104,6 @@ fn with_snapshot(history: &mut Vec<String>, text: &str) {
     history.drain(..extra);
 }
 
-/// The text cut into words and the runs of spaces between them, as
-/// `text.split(/(\s+)/)` cuts it.
 fn pieces_of(text: &str) -> Vec<String> {
     let mut pieces = vec![String::new()];
     let mut is_in_space = false;
@@ -184,14 +174,11 @@ fn clamped_index(index: isize, count: usize) -> usize {
     clamped.max(0) as usize
 }
 
-/// `Math.round` of a share that is never negative.
 fn rounded(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
 }
 
-/// The version under the pointer at `x`, on a slider `width` wide whose
-/// left edge stands at `left`.
 fn index_at(x: f64, left: f64, width: f64, count: usize) -> usize {
     let share = (x - left) / width;
     let bounded_share = share.clamp(0.0, 1.0);
@@ -219,8 +206,6 @@ fn if_rewinding(is_rewinding: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// The version shown over the field, its words that the text of now has
-/// lost tinted as they come back.
 #[component]
 fn RewindView(shown_text: String, now_text: String) -> Element {
     let tokens = tokens_of(&shown_text, &now_text);
@@ -242,8 +227,6 @@ fn RewindView(shown_text: String, now_text: String) -> Element {
     }
 }
 
-/// The slider through the versions, with the way back to now and the way
-/// to keep the version shown.
 #[component]
 fn Scrubber(
     index: usize,
@@ -258,8 +241,6 @@ fn Scrubber(
     let mut is_mounted = use_signal(|| false);
     let mut is_dragging = use_hook(|| CopyValue::new(false));
     let mut track = use_hook(|| CopyValue::new(None::<(f64, f64)>));
-    // A press let go before the slider's place is known keeps the version
-    // once it is.
     let mut keeps_once_placed = use_hook(|| CopyValue::new(false));
     let share = share_of(index, count);
     let offset = share * 100.0;
@@ -397,8 +378,6 @@ fn Scrubber(
     }
 }
 
-/// A note field that keeps its versions as it is written, and a rewind
-/// that scrubs back through them, held undo included, to keep one.
 #[component]
 pub fn Textarea20() -> Element {
     let id = use_id();
@@ -417,7 +396,6 @@ pub fn Textarea20() -> Element {
     let shown_text = frames.get(shown_index).cloned().unwrap_or_default();
     let can_rewind = count > 1;
     let typed = text();
-    // Effects run after mount, and never on the server.
     use_cleanup_effect(move || {
         let current = text();
         let is_open = rewind_index().is_some();
@@ -428,7 +406,6 @@ pub fn Textarea20() -> Element {
         let timeout = start_timeout(snapshot, SNAPSHOT_MS);
         on_cleanup(move || timeout.clear());
     });
-    // The fold stops being inert once the page has the open state.
     use_effect(move || {
         let wants = wants_slider_focus();
         if !wants {

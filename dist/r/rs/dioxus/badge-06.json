@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/badge/badge_06.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_06.rs",
-      "sha256": "cccef77b53f89bf17b54557f9f6af2c818d69580594a1a93030783b827e322d1",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A label followed by a smaller, quieter count.\n#[component]\npub fn Badge06() -> Element {\n    rsx! {\n        Badge { class: \"items-baseline gap-1.5 leading-5\",\n            \"Issues\"\n            span { class: \"text-[10px] font-medium tabular-nums opacity-60\", \"73\" }\n        }\n    }\n}\n"
+      "sha256": "e155f1ccc831060b899158d2438015065b7e86b2706ff1290b17239754a344a6",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Badge06() -> Element {\n    rsx! {\n        Badge { class: \"items-baseline gap-1.5 leading-5\",\n            \"Issues\"\n            span { class: \"text-[10px] font-medium tabular-nums opacity-60\", \"73\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -5,7 +5,6 @@ use super::task_grid::{DUE_CELL, ID_CELL, LABELS_CELL, PRIORITY_CELL, TASK_GRID}
 
 const LABEL_CELL: &str = "text-xs font-medium text-muted-foreground";
 
-/// The sticky row that names the table's columns.
 #[component]
 pub fn ColumnLabels() -> Element {
     let row_class = cn(&[

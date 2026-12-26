@@ -17,8 +17,8 @@
       "path": "registry/leptos/hooks/use_is_narrow.rs",
       "type": "registry:hook",
       "target": "src/components/hooks/use_is_narrow.rs",
-      "sha256": "0855346d76f99bcf2dec3007b86b4ed31913fdfa906bac2bcf106218372df17c",
-      "content": "//! Whether an element is narrower than a breakpoint in rem, for what CSS\n//! container variants cannot do: mount one copy of a panel, or make the\n//! page behind an open sheet inert. False until the element first resizes.\n//! The hook ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_is_narrow::use_is_narrow;\n//!\n//! let shell = NodeRef::<Div>::new();\n//! let is_narrow = use_is_narrow(shell, 48.0);\n//! view! { <div node_ref=shell>{children()}</div> }\n//! ```\n\n#[allow(unused_imports, reason = \"a project may not use it yet\")]\npub use ndekoui_leptos::is_narrow::use_is_narrow;\n"
+      "sha256": "5832de98b00f8c7bb376b26560f4fe5d48d974c4661173a60a3b95957900ccec",
+      "content": "#[allow(unused_imports, reason = \"a project may not use it yet\")]\npub use ndekoui_leptos::is_narrow::use_is_narrow;\n"
     }
   ],
   "categories": [

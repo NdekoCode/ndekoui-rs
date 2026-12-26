@@ -20,8 +20,8 @@
       "path": "registry/leptos/lib/mesh.rs",
       "type": "registry:lib",
       "target": "src/components/lib/mesh.rs",
-      "sha256": "39a408d369755faf5a7b764d0c11eb0307136fdd0871fcecbdff2ec3cf13ee4f",
-      "content": "//! The gradient that stands for a name with no picture: a hue and a light\n//! drawn from the name, or a colour that already means something. The\n//! `mesh-fill` utility of the theme reads the style it gives, and its math\n//! ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::mesh::{mesh_in, mesh_of};\n//!\n//! let person = mesh_of(\"Lena Fischer\").css();\n//! let agent = mesh_in(\"var(--series-1)\", \"Planner\").css();\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::mesh::{MeshStyle, mesh_in, mesh_of};\n"
+      "sha256": "e4bf673c628074f80777664637164445d9c76cac7da2e1712dff56a57f47bfd9",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::mesh::{MeshStyle, mesh_in, mesh_of};\n"
     }
   ],
   "categories": [

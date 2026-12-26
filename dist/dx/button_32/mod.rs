@@ -9,7 +9,6 @@ const ITEM: &str = concat!(
     "data-pressed:bg-primary data-pressed:text-primary-foreground",
 );
 
-/// Four joined primary toggles where one alignment stays selected.
 #[component]
 pub fn Button32() -> Element {
     let mut alignment = use_signal(|| vec!["center".to_string()]);

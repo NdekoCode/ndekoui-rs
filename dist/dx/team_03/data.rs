@@ -1,6 +1,3 @@
-//! The team, its members and the invitations still waiting for an answer.
-
-/// What a member may do in the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     Manager,
@@ -15,7 +12,6 @@ pub struct Member {
     pub role: Role,
 }
 
-/// An invitation sent and not taken yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Invitation {
     pub id: String,
@@ -25,7 +21,6 @@ pub struct Invitation {
     pub sent_label: &'static str,
 }
 
-/// A role to pick for the people invited, with what it lets them do.
 pub struct RoleOption {
     pub value: Role,
     pub label: &'static str,
@@ -111,7 +106,6 @@ fn invitation_of(
     }
 }
 
-/// The invitations waiting when the page opens.
 pub fn first_invitations() -> Vec<Invitation> {
     vec![
         invitation_of(

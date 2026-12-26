@@ -103,7 +103,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Every other row is tinted instead of lined.
 #[component]
 pub fn Table04() -> Element {
     let total_balance = total_balance_of(ACCOUNTS);

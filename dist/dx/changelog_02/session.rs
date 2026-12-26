@@ -9,7 +9,6 @@ pub struct LogState {
     pub open_ids: Vec<&'static str>,
     pub copied_id: Option<&'static str>,
     pub jump_key: Option<String>,
-    /// Counts the requests, so asking twice for the same place still scrolls.
     pub jump_request: u32,
 }
 
@@ -43,8 +42,6 @@ pub fn entry_key_of(entry_id: &str) -> String {
     format!("entry-{entry_id}")
 }
 
-/// Whether the demonstration presses the control that `prefix` and `id` name, such as
-/// `copy-weekly-digest`.
 pub fn is_pressed_on(pressed: Option<&str>, prefix: &str, id: &str) -> bool {
     let pressed_id = pressed.and_then(|control| control.strip_prefix(prefix));
     pressed_id == Some(id)
@@ -107,14 +104,10 @@ pub fn reducer(state: &LogState, action: &LogAction) -> LogState {
 
 pub const COPIED_MS: u64 = 1600;
 
-/// The press on August's month, `month-` and the month of `2026-08-26`.
 const AUGUST_PRESS: &str = "month-2026-08";
 
-/// The press on October's month, `month-` and the month of `2026-10-27`.
 const OCTOBER_PRESS: &str = "month-2026-10";
 
-/// Someone jumps to August, opens an entry and copies its link, narrows the list to the fixes,
-/// comes back to everything and returns to the newest month.
 pub fn script() -> Vec<Step> {
     let august = month_id_of("2026-08-26");
     let october = month_id_of("2026-10-27");
@@ -166,7 +159,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the newest month is on top with one entry open.
 pub fn resting() -> LogState {
     LogState {
         open_ids: vec!["quiet-hours"],

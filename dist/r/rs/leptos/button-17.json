@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/button/button_17.rs",
       "type": "registry:component",
       "target": "src/components/button/button_17.rs",
-      "sha256": "00029514ac6f057705fea85aa61eb2f08230512bfb4ae7eeee9033afab2ea7da",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::Button;\n\n/// A primary pill that starts with an avatar and shows a handle.\n#[component]\npub fn Button17() -> impl IntoView {\n    view! {\n        <Button class=\"ps-1\">\n            <Avatar class=\"size-6\" seed=\"Lena Moss\" />\n            \"@lena.moss\"\n        </Button>\n    }\n}\n"
+      "sha256": "071ef0c2d35e0bead98af150ed3c276f1a6e25e8f44e78ccf8c7d7ab715cd11e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button17() -> impl IntoView {\n    view! {\n        <Button class=\"ps-1\">\n            <Avatar class=\"size-6\" seed=\"Lena Moss\" />\n            \"@lena.moss\"\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

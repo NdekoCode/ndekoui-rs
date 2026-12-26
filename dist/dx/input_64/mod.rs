@@ -10,7 +10,6 @@ use crate::components::badge::{Badge, BadgeVariant};
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A password rule and the test that meets it.
 struct Rule {
     label: &'static str,
     is_met_by: fn(&str) -> bool,
@@ -152,8 +151,6 @@ fn rule_glyph_of(is_met: bool) -> Element {
     }
 }
 
-/// A new password field with its rules as badges below: each badge turns
-/// green and swaps its circle for a check once its rule is met.
 #[component]
 pub fn Input64() -> Element {
     let rules_id = use_id();
@@ -194,7 +191,6 @@ pub fn Input64() -> Element {
     }
 }
 
-/// One rule as a badge, its glyph swapping as the rule is met or lost.
 #[component]
 fn RuleBadge(label: &'static str, is_met: bool, motion: PresenceMotion) -> Element {
     let ink = badge_ink_of(is_met);
@@ -221,7 +217,6 @@ fn RuleBadge(label: &'static str, is_met: bool, motion: PresenceMotion) -> Eleme
     }
 }
 
-/// One glyph of a rule, entering and leaving its place.
 #[component]
 fn GlyphRow(is_met: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

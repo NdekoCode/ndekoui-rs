@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::ChevronDownIcon;
 
 use crate::components::button::Button;
 
-/// A primary pill with a chevron that hints at more choices.
 #[component]
 pub fn Button11() -> Element {
     rsx! {

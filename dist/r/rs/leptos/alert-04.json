@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/alert/alert_04.rs",
       "type": "registry:component",
       "target": "src/components/alert/alert_04.rs",
-      "sha256": "e97429d95e90d0dd4d815321a7d92cad4aaafc2bba1fa35bfc17bf217049f99f",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// The same error drawn on the soft destructive pair.\n#[component]\npub fn Alert04() -> impl IntoView {\n    view! {\n        <div\n            role=\"alert\"\n            class=\"bg-destructive/10 text-destructive-ink hairline-ring ring-destructive/25 flex items-start gap-3 rounded-xl px-4 py-2.5\"\n        >\n            <StatusOrb tone=StatusOrbTone::Error size=StatusOrbSize::Sm />\n            <p class=\"py-0.5 text-[13px] leading-5\">\n                \"The export failed. Try again in a few minutes.\"\n            </p>\n        </div>\n    }\n}\n"
+      "sha256": "11993a26f945be1fb67884379d632ffb723a27b6601092fbf4157baf1f0f7b65",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n#[component]\npub fn Alert04() -> impl IntoView {\n    view! {\n        <div\n            role=\"alert\"\n            class=\"bg-destructive/10 text-destructive-ink hairline-ring ring-destructive/25 flex items-start gap-3 rounded-xl px-4 py-2.5\"\n        >\n            <StatusOrb tone=StatusOrbTone::Error size=StatusOrbSize::Sm />\n            <p class=\"py-0.5 text-[13px] leading-5\">\n                \"The export failed. Try again in a few minutes.\"\n            </p>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

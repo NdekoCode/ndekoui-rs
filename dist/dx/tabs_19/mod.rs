@@ -42,7 +42,6 @@ const TAB: &str = "h-8 w-full justify-start rounded-md px-2.5 hover:bg-foregroun
 const PANEL_CARD: &str =
     "grow rounded-xl bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border";
 
-/// Icon rows that tint on hover, marked by a sliding primary line.
 #[component]
 pub fn Tabs19() -> Element {
     rsx! {

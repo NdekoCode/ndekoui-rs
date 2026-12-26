@@ -41,7 +41,6 @@ const ROW_ITEM: &str = concat!(
     "has-focus-visible:z-10 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",
 );
 
-/// Questions stacked as rows of a single card, with a chevron.
 #[component]
 pub fn Accordion15() -> Element {
     let default_value = vec!["export".to_string()];

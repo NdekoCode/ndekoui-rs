@@ -17,35 +17,24 @@ use crate::components::toggle::ToggleSize;
 use crate::components::toggle_group::{ToggleGroup, ToggleGroupItem};
 
 struct HelloLanguage {
-    /// The language tag, also set on the greeting: `ru`.
     tag: &'static str,
     name: &'static str,
     endonym: &'static str,
     script: &'static str,
     greeting: &'static str,
     is_right_to_left: bool,
-    /// Where its greeting stands on the globe, and where the globe turns
-    /// to when it is picked: latitude, longitude.
     centre: [f64; 2],
 }
 
-/// Another place of the globe, with the greeting written there.
 struct HelloPlace {
     greeting: &'static str,
-    /// Latitude, longitude.
     location: [f64; 2],
 }
 
-/// A greeting and where it stands, as the script takes it: latitude,
-/// longitude.
 type GreetingAt = (&'static str, [f64; 2]);
 
-/// The land grid as the script takes it: its path, its width and height
-/// in grid units, and the longitudes and latitudes it spans.
 type MapSource = (&'static str, f64, f64, [f64; 4]);
 
-/// The message that builds the globe: the map, the languages, the other
-/// places and the row of the language picked first.
 type BuildMessage = (
     &'static str,
     MapSource,
@@ -54,30 +43,18 @@ type BuildMessage = (
     usize,
 );
 
-/// What the script was last told.
 #[derive(Clone, Copy, PartialEq)]
 struct Told {
     is_playing: bool,
     index: usize,
 }
 
-/// Where the script takes the selector of the root of the globe.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Where the script takes the canvas helpers.
 const CANVAS_SLOT: &str = "__CANVAS__";
 
-/// What tells the script the globe goes away.
 const CLOSE: &str = "close";
 
-/// One canvas for the whole globe, found under the root the selector
-/// finds. It is drawn again only when something changes what it shows: a
-/// turn, a drag, a spin, a word that fades, a new size or a new theme.
-/// The first message builds it: `["build", map, languages, places,
-/// startIndex]`. Then it takes `["live", isPlaying]`, `["turn", index]`
-/// and `close`. The script runs in the page, since Dioxus desktop and
-/// mobile run Rust outside the webview, and it follows the pointer on the
-/// canvas itself.
 const GLOBE: &str = r#"
 await new Promise(requestAnimationFrame);
 const root = document.querySelector(`__SELECTOR__`);
@@ -947,22 +924,17 @@ fn written_of(place: &HelloPlace) -> GreetingAt {
     (place.greeting, place.location)
 }
 
-/// The message that builds the globe, the language at `start_index`
-/// picked.
 fn build_of(start_index: usize) -> BuildMessage {
     let languages = LANGUAGES.iter().map(spoken_of).collect();
     let places = PLACES.iter().map(written_of).collect();
     ("build", map_of(), languages, places, start_index)
 }
 
-/// The script, unless the globe has not started it or has gone.
 fn running_of(script: CopyValue<Option<Eval>>) -> Option<Eval> {
     let held = script.try_peek().ok()?;
     *held
 }
 
-/// Tells the running script whether the globe plays and which language is
-/// picked, each when it changed since it was last told.
 fn tell(script: CopyValue<Option<Eval>>, mut told: CopyValue<Option<Told>>, now: Told) {
     let Some(running) = running_of(script) else {
         return;
@@ -983,7 +955,6 @@ fn language_of(index: usize) -> &'static HelloLanguage {
     &LANGUAGES[index]
 }
 
-/// The row of the language with `tag`, or the first one.
 fn index_of(tag: &str) -> usize {
     let found = LANGUAGES.iter().position(|language| language.tag == tag);
     found.unwrap_or(0)
@@ -996,8 +967,6 @@ fn direction_of(language: &HelloLanguage) -> &'static str {
     "ltr"
 }
 
-/// The greeting of the picked language, rising in once the one before has
-/// left.
 #[component]
 fn Greeting(language: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -1015,16 +984,8 @@ fn Greeting(language: usize, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// A globe of dotted land with a greeting where each language is written,
-/// the picked one lit and turned to the front. It turns to a language when
-/// it is picked, and turns by hand, coasting when let go. The page script
-/// draws it.
 #[component]
-fn HelloGlobe(
-    /// The tag of the language that is picked.
-    tag: String,
-    on_tag_change: EventHandler<String>,
-) -> Element {
+fn HelloGlobe(tag: String, on_tag_change: EventHandler<String>) -> Element {
     let play = use_scene_play();
     let script = use_hook(|| CopyValue::new(None::<Eval>));
     let told = use_hook(|| CopyValue::new(None::<Told>));
@@ -1319,8 +1280,6 @@ fn tour_step_of(mut tag: Signal<String>, stop: &'static str) -> AutoplayStep {
     AutoplayStep::new(TOUR_HOLD_MS, move || tag.set(stop.to_string()))
 }
 
-/// A globe that says hello in the language picked under it, touring a few
-/// languages while nobody takes over.
 #[component]
 pub fn Illustration12() -> Element {
     let mut tag = use_signal(|| START_TAG.to_string());

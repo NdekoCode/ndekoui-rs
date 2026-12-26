@@ -65,8 +65,6 @@ pub fn reducer(state: &NewsState, action: &NewsAction) -> NewsState {
     }
 }
 
-/// Someone opens the list, reads two notes so the count rolls down, marks the rest as read and
-/// closes it: a round ends with nothing left to read, and starts again with three unread.
 pub fn script() -> Vec<Step> {
     vec![
         SessionStep::new(2000.0, NewsAction::Opened)
@@ -87,7 +85,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the list is open with three notes still unread.
 pub fn resting() -> NewsState {
     NewsState {
         is_open: true,

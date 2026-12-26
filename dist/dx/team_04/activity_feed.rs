@@ -1,5 +1,3 @@
-//! What the team did lately, the newest first, folded after a few rows.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ChevronDownIcon;
@@ -52,7 +50,6 @@ fn visible_activity_of(activity: &[Activity], is_expanded: bool) -> Vec<Activity
     activity[..shown].to_vec()
 }
 
-/// The words of a comment, quoted under its line.
 fn quote_of(activity: &Activity) -> Option<&'static str> {
     let is_comment = activity.kind == ActivityKind::Commented;
     if !is_comment {
@@ -61,7 +58,6 @@ fn quote_of(activity: &Activity) -> Option<&'static str> {
     activity.detail
 }
 
-/// Where a move took the issue, after its title.
 fn suffix_of(activity: &Activity) -> String {
     let is_move = activity.kind == ActivityKind::Moved;
     if !is_move {
@@ -80,7 +76,6 @@ fn chevron_class_of(is_expanded: bool) -> String {
     cn(&[CHEVRON])
 }
 
-/// One thing a member did, folding open as it joins the list.
 #[component]
 fn ActivityRow(activity: Activity, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -123,7 +118,6 @@ fn ActivityRow(activity: Activity, presence: PresenceRow, motion: PresenceMotion
     }
 }
 
-/// The recent activity: four rows, and a button that unfolds the rest.
 #[component]
 pub fn ActivityFeed(activity: Vec<Activity>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

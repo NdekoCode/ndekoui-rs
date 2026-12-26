@@ -65,7 +65,6 @@ fn review_step_of(review_step: &'static ReviewStep, step: u32) -> Element {
     }
 }
 
-/// A code review's steps, each done one saying how long ago it happened.
 #[component]
 pub fn Timeline04() -> Element {
     rsx! {

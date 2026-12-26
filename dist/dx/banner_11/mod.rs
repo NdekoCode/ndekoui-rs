@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::MailIcon;
 use crate::components::recipes::FOCUS_RING;
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A centred line that invites a newsletter subscription.
 #[component]
 pub fn Banner11() -> Element {
     let class = cn(&[

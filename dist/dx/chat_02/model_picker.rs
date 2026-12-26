@@ -15,8 +15,6 @@ fn item_labels() -> Vec<ItemLabel> {
     MODELS.iter().map(item_label_of).collect()
 }
 
-/// The select that picks the model a prompt goes to, each option with its
-/// hint.
 #[component]
 pub fn ModelPicker(
     value: ModelValue,

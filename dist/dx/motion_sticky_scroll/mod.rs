@@ -6,8 +6,6 @@ const STEP_CLASS: &str = "group/step flex min-h-[70svh] flex-col justify-center 
 
 const PANEL_CLASS: &str = "sticky top-0 hidden h-svh items-center self-start @xl:flex";
 
-/// Tells which step crosses the middle of the scrolling area: a one percent
-/// band across it.
 const WATCH_STEPS: &str = r#"
 const stepCount = __COUNT__;
 for (let index = 0; index < stepCount; index += 1) {
@@ -20,7 +18,6 @@ for (let index = 0; index < stepCount; index += 1) {
 }
 "#;
 
-/// One step: its text, and the picture the panel shows while it is active.
 #[derive(Clone, PartialEq)]
 pub struct StickyScrollStep {
     pub title: Element,
@@ -28,7 +25,6 @@ pub struct StickyScrollStep {
     pub media: Element,
 }
 
-/// The side of the panel on a wide screen.
 #[allow(dead_code, reason = "an app puts its panel on one side or the other")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StickyScrollSide {
@@ -53,25 +49,14 @@ fn state_of(is_active: bool) -> &'static str {
     "inactive"
 }
 
-/// Steps that scroll past a panel that stays: the panel shows the picture
-/// of the step in the middle of the scrolling area. On a narrow screen each
-/// step carries its own picture.
 #[component]
 pub fn StickyScroll(
-    /// The steps, in order.
     steps: Vec<StickyScrollStep>,
-    /// The scrolling area the steps go through, instead of the window.
     container_ref: Option<ScrollContainer>,
-    /// The side of the panel on a wide screen.
-    #[props(default)]
-    media_side: StickyScrollSide,
+    #[props(default)] media_side: StickyScrollSide,
     #[props(into)] class: Option<String>,
-    /// The class of the panel that stays, which takes its height.
-    #[props(into)]
-    frame_class: Option<String>,
-    /// The class of each step.
-    #[props(into)]
-    step_class: Option<String>,
+    #[props(into)] frame_class: Option<String>,
+    #[props(into)] step_class: Option<String>,
 ) -> Element {
     let mut active_index = use_signal(|| 0_usize);
     let shown_index = active_index();
@@ -86,9 +71,6 @@ pub fn StickyScroll(
     let caller_step_class = step_class.unwrap_or_default();
     let row_class = cn(&[STEP_CLASS, &caller_step_class]);
 
-    // In the panel, the outgoing picture stays opaque under the incoming one
-    // until its fade ends, so the panel never shows the page through a
-    // half-faded pair.
     rsx! {
         div { class: root_class,
             div { class: "grid gap-x-12 @xl:grid-cols-2",
@@ -129,7 +111,6 @@ pub fn StickyScroll(
     }
 }
 
-/// A pile of sections: each one stays at the top while the next covers it.
 #[component]
 pub fn StickySections(
     #[props(into)] class: Option<String>,
@@ -144,8 +125,6 @@ pub fn StickySections(
     }
 }
 
-/// One section of the pile, as tall as the screen unless its class says
-/// otherwise.
 #[component]
 pub fn StickySection(
     #[props(into)] class: Option<String>,

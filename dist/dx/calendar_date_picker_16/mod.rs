@@ -16,7 +16,6 @@ const DATE_INPUT: &str = "peer appearance-none ps-8 tabular-nums [&::-webkit-cal
 
 const ICON_SLOT: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex w-8 items-center justify-center peer-disabled:opacity-50";
 
-/// The day a single selection holds.
 fn day_of(selection: &DaySelection) -> Option<CalendarDate> {
     match selection {
         DaySelection::Single(day) => *day,
@@ -24,7 +23,6 @@ fn day_of(selection: &DaySelection) -> Option<CalendarDate> {
     }
 }
 
-/// A month to pick one day and a date field, each following the other.
 #[component]
 pub fn CalendarDatePicker16() -> Element {
     let id = use_id();

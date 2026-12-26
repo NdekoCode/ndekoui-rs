@@ -5,7 +5,6 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// The way the track runs.
 #[allow(dead_code, reason = "an app slides its track one way or the other")]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum InfiniteSliderDirection {
@@ -16,20 +15,12 @@ pub enum InfiniteSliderDirection {
 
 const DEFAULT_GAP: f64 = 16.0;
 
-/// Pixels per second, when `speed` is not given.
 const DEFAULT_SPEED: f64 = 100.0;
 
 const ROOT_CLASS: &str = "overflow-hidden";
 
-/// What tells the script the track goes away.
 const CLOSE: &str = "close";
 
-/// Measures the track as its size changes and loops it by one copy with
-/// the Web Animations API, a loop lasting one second per pixel so that its
-/// rate is the speed in pixels per second. The pointer (touch left out)
-/// and the focus change the speed from where the track stands. Under
-/// reduced motion the track holds at its start. The script runs in the
-/// page, since Dioxus desktop and mobile run Rust outside the webview.
 const PLAY: &str = r#"
 await new Promise(requestAnimationFrame);
 const track = document.querySelector(`[data-ndekoui-slider="__MARK__"]`);
@@ -127,10 +118,8 @@ track.removeEventListener('focusout', resume);
 stopLoop();
 "#;
 
-/// The number of the next track.
 static NEXT_SLIDER: AtomicU64 = AtomicU64::new(0);
 
-/// What the script plays: it starts again when any of it changes.
 #[derive(Clone, Copy, PartialEq)]
 struct SliderPlan {
     gap: f64,
@@ -152,7 +141,6 @@ fn axis_of(is_horizontal: bool) -> &'static str {
     "Y"
 }
 
-/// The side of the track's box that one loop covers.
 fn side_of(is_horizontal: bool) -> &'static str {
     if is_horizontal {
         return "inlineSize";
@@ -193,7 +181,6 @@ fn script_of(number: u64, plan: SliderPlan) -> String {
     source.replace("__SIDE__", side)
 }
 
-/// Stops the script the track runs, if any.
 fn stop(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut kept) = script.try_write() else {
         return;
@@ -205,14 +192,11 @@ fn stop(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(CLOSE);
 }
 
-/// The track's style as motion writes it at rest: the script moves it.
 fn track_style_of(gap: f64, is_horizontal: bool) -> String {
     let flex_direction = flex_direction_of(is_horizontal);
     format!("gap:{gap}px;flex-direction:{flex_direction};transform:none")
 }
 
-/// The value of the track's mark, once it has mounted, so the server render
-/// matches React's.
 fn mark_of(number: u64, has_mounted: bool) -> Option<String> {
     if !has_mounted {
         return None;
@@ -220,26 +204,14 @@ fn mark_of(number: u64, has_mounted: bool) -> Option<String> {
     Some(number.to_string())
 }
 
-/// A track that loops its content without end: the content shows twice in
-/// a row and slides by one copy, then starts again, at `speed` pixels per
-/// second. With `speed_on_hover`, the track takes that speed under the
-/// pointer or the focus, from where it stands. Under reduced motion it
-/// stays still.
 #[component]
 pub fn InfiniteSlider(
     children: Element,
-    /// The space between two items, in pixels.
-    #[props(default = DEFAULT_GAP)]
-    gap: f64,
-    /// How fast the track runs, in pixels per second.
-    #[props(default = DEFAULT_SPEED)]
-    speed: f64,
-    /// How fast the track runs under the pointer or the focus.
+    #[props(default = DEFAULT_GAP)] gap: f64,
+    #[props(default = DEFAULT_SPEED)] speed: f64,
     speed_on_hover: Option<f64>,
     #[props(default)] direction: InfiniteSliderDirection,
-    /// Runs the track the other way.
-    #[props(default)]
-    reverse: bool,
+    #[props(default)] reverse: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let number = use_hook(next_slider_number);
@@ -259,7 +231,6 @@ pub fn InfiniteSlider(
     };
     let has_mounted = is_mounted();
     let is_new_plan = *played.peek() != Some(plan);
-    // Nothing plays on the server: the track has not mounted there.
     let starts = has_mounted && is_new_plan;
     if starts {
         played.set(Some(plan));

@@ -37,15 +37,10 @@ const RELATED_LINK: &str = "group hover:bg-foreground/[0.03] flex items-center g
 
 const STEP_NUMBER: &str = "keycap-3d text-muted-foreground flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-medium tabular-nums";
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the selector of what it focuses.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Focuses what the selector finds in the block once the page has drawn it.
-/// A script moves the focus, since Dioxus desktop and mobile run Rust
-/// outside the page.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`)?.focus();
@@ -63,7 +58,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = document::eval(&source);
 }
 
-/// Where the focus goes after an answer: the controls a person used leave with the question.
 fn follow_of(answer: Answer) -> &'static str {
     if answer == Answer::No {
         return "[data-reason]";
@@ -133,8 +127,6 @@ fn related_row_of(related: &'static RelatedArticle) -> Element {
     }
 }
 
-/// A help article with a short feedback question under it: Yes thanks the reader, No asks what was
-/// missing and sends it to the people who write the articles.
 #[component]
 pub fn HelpCenter02() -> Element {
     let session = use_session(SessionConfig::new(

@@ -1,10 +1,7 @@
-//! The teams of the teams demos.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Team {
     pub id: &'static str,
     pub name: &'static str,
-    /// The colour the team picked for its tile.
     pub color: &'static str,
     pub member_ids: &'static [&'static str],
     pub member_count: usize,

@@ -115,8 +115,6 @@ fn merge_method_from_text(text: &str) -> Option<MergeMethod> {
     }
 }
 
-/// A merge button whose menu picks the method, and the label resizes to the
-/// choice.
 #[component]
 pub fn Button40() -> Element {
     let mut method: Signal<MergeMethod> = use_signal(|| MergeMethod::Merge);
@@ -188,7 +186,6 @@ pub fn Button40() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(method: MergeMethod, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

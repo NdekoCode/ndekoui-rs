@@ -1,5 +1,3 @@
-//! An event block in a grid slot. Moving it by dragging is not drawn: a click opens it.
-
 use dioxus::prelude::*;
 
 use super::event_item::EventItem;
@@ -12,7 +10,6 @@ fn height_style_of(height: Option<f64>) -> String {
     format!("height:{height}px")
 }
 
-/// An event block in a grid slot, at a fixed height on the hour grid.
 #[component]
 pub fn DraggableEvent(
     event: CalendarEvent,

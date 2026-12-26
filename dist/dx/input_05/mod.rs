@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A field whose border and halo take the brand colour on focus.
 #[component]
 pub fn Input05() -> Element {
     rsx! {

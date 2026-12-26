@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_04.rs",
       "type": "registry:component",
       "target": "src/components/input/input_04.rs",
-      "sha256": "ba03347e17283fc7b254c48c4b2cd9f2fb0eb9a539b238f0641e0a85086a31ff",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A label with an Optional hint on its right.\n#[component]\npub fn Input04() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            div { class: \"flex items-center justify-between gap-2\",\n                FieldLabel { \"Backup email\" }\n                span { class: \"text-muted-foreground text-xs\", \"Optional\" }\n            }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
+      "sha256": "ba19799417ab48d4f196eef17af84cb8be6348c2019ce8b7801584ef3aeb3215",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input04() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            div { class: \"flex items-center justify-between gap-2\",\n                FieldLabel { \"Backup email\" }\n                span { class: \"text-muted-foreground text-xs\", \"Optional\" }\n            }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

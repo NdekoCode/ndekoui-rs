@@ -8,7 +8,6 @@ use crate::components::words::noun_of;
 
 use super::search::{MarkedPart, SearchResult, marked_parts_of, search_of, words_of};
 
-/// A mark keeps the browser's yellow unless its background is set.
 const MARK: &str = "bg-primary/15 text-foreground rounded-[3px]";
 
 const CLEAR: &str =
@@ -27,7 +26,6 @@ fn part_of(part: MarkedPart) -> Element {
     }
 }
 
-/// The text with each searched word marked.
 #[component]
 fn Marked(text: String, words: Vec<String>) -> Element {
     let parts = marked_parts_of(&text, &words);
@@ -83,8 +81,6 @@ fn result_row_of(
     }
 }
 
-/// The pages and sections that hold every typed word, best first, each with the words marked in
-/// its title and in a snippet of its text.
 #[component]
 pub fn SearchResults(
     query: String,

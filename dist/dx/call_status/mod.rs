@@ -1,6 +1,3 @@
-//! Where a tool call stands, as a small mark that swaps its glyph as the
-//! call moves on, and the word screen readers hear for it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{CircleCheckIcon, CircleXIcon, HandIcon, LoaderIcon};
@@ -10,7 +7,6 @@ use crate::components::chat_motion::Swap;
 
 const CALL_STATUS_MARK: &str = "inline-flex size-4 shrink-0";
 
-/// `CALL_STATUS_WORD`: what a status reads as.
 pub const fn call_status_word_of(status: CallStatus) -> &'static str {
     match status {
         CallStatus::Queued => "Queued",
@@ -43,8 +39,6 @@ fn glyph_of(status: CallStatus) -> Element {
     }
 }
 
-/// The mark of a call's `status`: its glyph swaps as the status changes,
-/// and screen readers hear the status's word.
 #[component]
 pub fn CallStatusMark(status: CallStatus, #[props(into)] class: Option<String>) -> Element {
     let caller_classes = class.unwrap_or_default();

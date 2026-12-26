@@ -45,7 +45,6 @@ fn tool_status_of(index: usize, tools_shown: usize) -> CallStatus {
     CallStatus::Running
 }
 
-/// While the apps are read, the tools shown so far and the one at work.
 fn shown_tool_count_of(phase: Phase, tools_shown: usize, tool_count: usize) -> usize {
     if phase != Phase::Reading {
         return tool_count;
@@ -230,8 +229,6 @@ pub fn Composer(
     on_send: EventHandler<()>,
 ) -> Element {
     let mut is_mounted = use_signal(|| false);
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_value = is_mounted().then_some(draft);
     let is_send_pressed = pressed == Some("send");
     let send_class = pressed_solid_of(is_send_pressed);

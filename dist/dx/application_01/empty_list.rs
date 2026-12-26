@@ -5,7 +5,6 @@ use crate::components::button::{Button, ButtonVariant};
 
 use super::task_model::{Filters, Scope, active_filter_count_of, count_label, scope_of};
 
-/// The icon, title, line and action every empty state shares.
 #[component]
 fn EmptyFrame(
     icon: Element,
@@ -59,7 +58,6 @@ fn filtered_line_of(scope: Scope, query: &str, filters: &Filters, scope_total: u
     format!("No {} matches {criteria}, {reach}", option.singular)
 }
 
-/// Shown when the search or the filters leave no task in the scope.
 #[component]
 pub fn FilteredEmpty(
     scope: Scope,
@@ -86,7 +84,6 @@ pub fn FilteredEmpty(
     }
 }
 
-/// Shown when the scope itself holds no task.
 #[component]
 pub fn ScopeEmpty(
     scope: Scope,

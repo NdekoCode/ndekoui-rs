@@ -12,20 +12,13 @@ fn current_of(is_current: Option<bool>) -> &'static str {
     "text-muted-foreground"
 }
 
-/// A chip that can be the current one says whether it is; any other chip says nothing.
 fn pressed_of(is_current: Option<bool>) -> Option<String> {
     let is_current = is_current?;
     Some(is_current.to_string())
 }
 
-/// A suggestion or a past entry as a pill: one press puts it to work.
 #[component]
-pub fn ChipButton(
-    on_click: Callback<()>,
-    /// Only for a chip that can be the current one, such as a question of the history.
-    is_current: Option<bool>,
-    children: Element,
-) -> Element {
+pub fn ChipButton(on_click: Callback<()>, is_current: Option<bool>, children: Element) -> Element {
     let classes = cn(&[CHIP, CHIP_MOTION, current_of(is_current)]);
     rsx! {
         button {

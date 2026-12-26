@@ -1,18 +1,3 @@
-//! The canvas of a background, as page JavaScript a stage declares before
-//! it uses it.
-
-/// `createSurface`, `fitSurface`, `isFitted`, `wipeSurface`, `inksOf`,
-/// `hasSameInks` and `watchSurface`.
-///
-/// A surface is the canvas, its 2D context (`pen`), its box in CSS pixels
-/// and the pixel ratio of its backing store, at most two device pixels a
-/// point, since more costs four times the fill for a picture nobody sees
-/// sharper. A canvas cannot take a colour from a class, so its inks are
-/// read from its own computed style: the hue on `color` and the neutral of
-/// lines on `text-decoration-color`, which paints nothing on a canvas.
-/// `watchSurface` calls `onResize` when the box or the density of the
-/// screen changes, and `onTheme` when the page may have changed theme, and
-/// gives back how to stop.
 pub const SURFACE_JS: &str = r#"
 const MAX_PIXEL_RATIO = 2;
 const THEME_WATCH = {

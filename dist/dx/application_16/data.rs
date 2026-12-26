@@ -32,7 +32,6 @@ pub enum SectionId {
 }
 
 impl SectionId {
-    /// The `data-section` of the card the section scrolls to.
     pub fn value(self) -> &'static str {
         match self {
             Self::Overview => "overview",
@@ -113,7 +112,6 @@ pub enum PeriodId {
 }
 
 impl PeriodId {
-    /// The value of the period's segment.
     pub fn value(self) -> &'static str {
         match self {
             Self::Quarter => "3m",
@@ -122,7 +120,6 @@ impl PeriodId {
         }
     }
 
-    /// The place of the period in `PERIODS`, and in every per-period list.
     pub fn index(self) -> usize {
         match self {
             Self::Quarter => 0,
@@ -160,7 +157,6 @@ pub fn period_of(id: PeriodId) -> &'static PeriodOption {
     &PERIODS[id.index()]
 }
 
-/// The period a segment's value names, or the default one.
 pub fn period_from_value(value: &str) -> PeriodId {
     let mut periods = PERIODS.iter();
     let found = periods.find(|candidate| candidate.value.value() == value);
@@ -246,7 +242,6 @@ pub struct Goal {
     pub id: GoalId,
     pub label: &'static str,
     pub noun: &'static str,
-    /// The target of each period, in the order of `PERIODS`.
     pub targets: [f64; 3],
 }
 
@@ -295,13 +290,10 @@ pub struct Campaign {
     pub name: &'static str,
     pub channel: ChannelId,
     pub status: CampaignStatus,
-    /// How many of the last twenty-four months the campaign has been running.
     pub age_months: usize,
     pub monthly_spend: f64,
     pub monthly_clicks: f64,
     pub monthly_leads: f64,
-    /// The days of the current week it runs on, Monday first. A campaign not running this week
-    /// has none.
     pub week_from: Option<usize>,
     pub week_to: Option<usize>,
 }
@@ -431,8 +423,6 @@ pub struct WeekDay {
 
 pub const TODAY_INDEX: usize = 4;
 
-/// The week the strip shows starts on a fixed Monday, 9 November 2026, so the server and the
-/// browser draw the same dates.
 pub static WEEK: [WeekDay; 7] = [
     WeekDay {
         index: 0,

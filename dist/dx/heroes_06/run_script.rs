@@ -13,8 +13,6 @@ use super::data::{AGENT, RUN_TITLE};
 
 const LOOP_AFTER_MS: f64 = 3800.0;
 
-/// Added idle and set running by the first batch, so the run stamps its
-/// start.
 fn writer() -> RunAgent {
     RunAgent {
         id: AGENT.id.to_string(),
@@ -94,8 +92,6 @@ fn call_done(id: &str, output: &str) -> RunEvent {
     RunEvent::CallUpdated { id, patch }
 }
 
-/// A plan of three steps that tick in turn, with one call to GitHub and one
-/// to Linear on the way.
 fn script() -> Vec<RunStep> {
     vec![
         batch(
@@ -149,8 +145,6 @@ fn script() -> Vec<RunStep> {
     ]
 }
 
-/// The run's session. Under reduced motion the run rests finished, with
-/// both results to read.
 pub fn session() -> SessionConfig<RunSnapshot, RunBatch> {
     let script = script();
     let resting = resting_of(initial(), &script, apply_batch_at);

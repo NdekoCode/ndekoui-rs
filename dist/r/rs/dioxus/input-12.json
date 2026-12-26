@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_12.rs",
       "type": "registry:component",
       "target": "src/components/input/input_12.rs",
-      "sha256": "94e8a36cf9bdac622bc7eb8b0a83e03ac25dda74cd95144d1532633f28ca7eac",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A domain ending written inside the field after the name.\n#[component]\npub fn Input12() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Domain\" }\n            div { class: \"relative\",\n                Input { class: \"peer pe-11\", placeholder: \"acme\" }\n                span { class: \"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 text-[13px] select-none peer-disabled:opacity-50\",\n                    \".com\"\n                }\n            }\n        }\n    }\n}\n"
+      "sha256": "b0ddf491b5ad19823e195f86d937743e8d96ede6593f5bce73e0899217264009",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input12() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Domain\" }\n            div { class: \"relative\",\n                Input { class: \"peer pe-11\", placeholder: \"acme\" }\n                span { class: \"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 text-[13px] select-none peer-disabled:opacity-50\",\n                    \".com\"\n                }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

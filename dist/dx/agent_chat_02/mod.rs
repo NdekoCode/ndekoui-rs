@@ -73,7 +73,6 @@ fn assistant_tile() -> Element {
     }
 }
 
-/// A message the person sent.
 #[component]
 fn PersonMessage(text: String) -> Element {
     rsx! {
@@ -83,7 +82,6 @@ fn PersonMessage(text: String) -> Element {
     }
 }
 
-/// What the assistant is doing while it writes.
 #[component]
 fn WorkingLine(word: String) -> Element {
     rsx! {
@@ -97,7 +95,6 @@ fn WorkingLine(word: String) -> Element {
     }
 }
 
-/// The version a reply wrote, which opens it in the artifact.
 #[component]
 fn VersionCard(version: u8, is_current: bool, on_open: EventHandler<u8>) -> Element {
     let classes = cn(&[VERSION_CARD, current_card_of(is_current)]);
@@ -121,8 +118,6 @@ fn VersionCard(version: u8, is_current: bool, on_open: EventHandler<u8>) -> Elem
     }
 }
 
-/// The assistant's turn: what it is doing, then its reply and the version
-/// it wrote.
 #[component]
 fn Reply(
     is_working: bool,
@@ -151,9 +146,6 @@ fn Reply(
     }
 }
 
-/// A chat beside the artifact it writes: a first version streams into the
-/// panel, a revision follows, its changes show and a version is applied.
-/// On a narrow piece the artifact opens in a sheet under the chat.
 #[component]
 pub fn AgentChat02() -> Element {
     let session = use_session(session());
@@ -178,8 +170,6 @@ pub fn AgentChat02() -> Element {
     let split_style = format!("--split:{}", split_value_of(shown_split));
     let is_send_pressed = pressed == Some("send");
     let send_class = pressed_solid_of(is_send_pressed);
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_draft = is_field_mounted().then_some(state.draft.clone());
     let handle_keys = move |event: KeyboardEvent| {
         if !is_send_key(&event) {

@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A label with an Optional hint on its right.
 #[component]
 pub fn Input04() -> Element {
     rsx! {

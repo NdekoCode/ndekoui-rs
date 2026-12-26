@@ -17,8 +17,8 @@
       "path": "registry/leptos/lib/speech_envelope.rs",
       "type": "registry:lib",
       "target": "src/components/lib/speech_envelope.rs",
-      "sha256": "ec65dcfac7e81713e69662d937f71748bacaec46b57014b02a25d8dfae98ad5b",
-      "content": "//! A voice's loudness drawn from a few waves, for bars that look like\n//! someone speaking, and a steady number for an index, so drawn shapes never\n//! flicker between renders. The math ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::speech_envelope::{noise_at, speech_level_at};\n//!\n//! let level = speech_level_at(elapsed_ms, 0.0);\n//! let jitter = noise_at(3.0, 0.0);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::speech_envelope::{noise_at, speech_level_at};\n"
+      "sha256": "8be3d3c81a7f99791c2b1793cfbf07c95c0a67d8e6916ae3b60fdbb5a963f11b",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::speech_envelope::{noise_at, speech_level_at};\n"
     }
   ],
   "categories": [

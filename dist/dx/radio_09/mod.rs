@@ -96,7 +96,6 @@ fn VisaMark() -> Element {
     }
 }
 
-/// Radio cards for saved cards, each led by its brand mark.
 #[component]
 pub fn Radio09() -> Element {
     let id = use_id();

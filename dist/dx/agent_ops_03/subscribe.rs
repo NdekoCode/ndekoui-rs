@@ -10,11 +10,8 @@ use crate::components::morph_button::{MorphButton, MorphLabels, MorphState};
 
 use super::session::{Subscription, is_email};
 
-/// Where `NUDGE` takes the id of the field's input.
 const ID_SLOT: &str = "__ID__";
 
-/// `NUDGE`: shakes the field that holds the input once, as motion's `x`
-/// keyframes `[0, -4, 4, 0]` over 0.28 seconds.
 const NUDGE: &str = r#"
 const frames = [
   { transform: "translateX(0px)", easing: "ease-in-out" },
@@ -44,9 +41,6 @@ fn described_by_of(is_invalid: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// The email field and its button, which morphs from asking to subscribed,
-/// with the refusal under them, or the address the updates go to and a
-/// way to stop them.
 #[component]
 pub fn Subscribe(
     email: String,
@@ -68,8 +62,6 @@ pub fn Subscribe(
     let label_for = field_id.clone();
     let nudged_id = field_id.clone();
     let is_refused = !is_email(&email);
-    // A refused address nudges the field 4px once; reduced motion keeps the
-    // message only.
     let submit = move |event: FormEvent| {
         event.prevent_default();
         let is_still = should_reduce_motion();

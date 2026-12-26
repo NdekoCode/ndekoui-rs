@@ -43,8 +43,6 @@ fn presence_color_of(is_online: bool) -> &'static str {
     "bg-muted-foreground"
 }
 
-/// A back link and title, document tools and the collaborators with their
-/// presence.
 #[component]
 pub fn Navbar19() -> Element {
     let aria_label = format!("Show {} more collaborators", HIDDEN_COLLABORATORS);

@@ -27,7 +27,6 @@ fn has_result(status: CellStatus) -> bool {
     )
 }
 
-/// A reply cut around the part the grader points at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct MarkedParts {
     before: &'static str,
@@ -180,8 +179,6 @@ fn VerdictBar(
     }
 }
 
-/// Both replies to one case side by side, the failing part marked, with
-/// the decision a regression waits for.
 #[component]
 pub fn CaseDetail(
     entry: &'static EvalCase,

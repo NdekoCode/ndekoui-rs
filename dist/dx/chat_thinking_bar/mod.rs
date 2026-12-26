@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ChevronRightIcon;
@@ -11,18 +10,12 @@ const LABEL_BUTTON: &str = "group/thinking focus-visible:ring-ring/25 -ms-1 inli
 const CHEVRON: &str =
     "text-muted-foreground group-hover/thinking:text-foreground size-3.5 transition-colors";
 
-/// A breathing word while the assistant thinks, with a button that stops
-/// the thinking when `on_stop` is given.
 #[component]
 pub fn ThinkingBar(
     #[props(into)] class: Option<String>,
-    /// The word, `Thinking` by default.
-    #[props(into, default = "Thinking".to_string())]
-    text: String,
-    /// Lets the reader cut the thinking short and get the answer now.
+    #[props(into, default = "Thinking".to_string())] text: String,
     on_stop: Option<EventHandler<()>>,
     #[props(into, default = "Answer now".to_string())] stop_label: String,
-    /// Makes the label a button, for example to open the reasoning.
     on_click: Option<EventHandler<()>>,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();

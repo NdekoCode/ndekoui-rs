@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_09.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_09.rs",
-      "sha256": "0bf273aea886f21dfca1f4cad34b2fea5c48488da933de6e433269596e6b67f6",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A dimmed field and label that cannot be edited.\n#[component]\npub fn Textarea09() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"group flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone() class=\"group-has-disabled:opacity-50\">\"Comment\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:disabled=true\n                attr:placeholder=\"Comments are closed\"\n            />\n        </div>\n    }\n}\n"
+      "sha256": "92c10331099faa94852c8930025ba346eaa8da5d77f763847f42a3fa4fab327f",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea09() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"group flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone() class=\"group-has-disabled:opacity-50\">\"Comment\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:disabled=true\n                attr:placeholder=\"Comments are closed\"\n            />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -16,8 +16,6 @@ use super::layout::{Point, StepPlace};
 use super::session::BuilderAction;
 use super::step_tile::StepTile;
 
-/// What a held wire makes of a step: where it leaves, a step it may land on, the one it is over,
-/// or one it cannot reach.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Aim {
     Idle,
@@ -81,7 +79,6 @@ fn lifted_layer_of(is_lifted: bool) -> &'static str {
     ""
 }
 
-/// Stripe · Account created: what the step is set to, in one line.
 fn detail_of(step: &Step) -> String {
     let mut parts: Vec<&str> = Vec::new();
     for spec in fields_of(step.kind) {
@@ -119,7 +116,6 @@ fn problems_word_of(problems: &[Problem]) -> String {
     format!("{} problems: {joined}.", lines.len())
 }
 
-/// The step said in full, since its place and its wires are only drawn.
 fn spoken_of(step: &Step, lines: &[OutputLine], problems: &[Problem]) -> String {
     let leads = lines.iter().map(lead_word_of);
     let leads: Vec<String> = leads.collect();
@@ -168,7 +164,6 @@ fn output_dot_of(is_held: bool, is_wired: bool) -> &'static str {
     DOT_FREE
 }
 
-/// A port sits on the edge of its card, in a square large enough for a finger.
 fn port_style_of(port: Point, place: &StepPlace) -> String {
     let x = port.x - place.rect.x - 12.0;
     let y = port.y - place.rect.y - 12.0;
@@ -183,7 +178,6 @@ fn card_style_of(place: &StepPlace) -> String {
     )
 }
 
-/// What choosing `next` in the menu of an output does: a wire to that step, or none for Nothing.
 fn connect_action_of(
     from: &'static str,
     output: OutputId,
@@ -197,7 +191,6 @@ fn connect_action_of(
     BuilderAction::Connected { from, output, to }
 }
 
-/// Connecting without dragging: every way out of the step, with the steps it may lead to.
 #[component]
 fn StepMenu(
     step: Step,
@@ -226,7 +219,6 @@ fn StepMenu(
                 DropdownMenuRadioItem { key: "{target.id}", value: target.id, "{target_name}" }
             }
         });
-        // `aria-label` of the group: the Dioxus radio group takes no attribute of its own.
         rsx! {
             div { key: "{output_key}",
                 DropdownMenuLabel { "{label}" }
@@ -265,11 +257,6 @@ fn StepMenu(
     }
 }
 
-/// One step on the canvas: its card, its menu and its ports. `problems` are the problems of this
-/// step alone; `is_open` says the inspector shows it; `is_lifted` says a pointer moves it along the
-/// grid; `held_output` is the output a wire is held out of, by a pointer or by the demonstration.
-/// A press on the card opens it through the script of the canvas, which knows a press from a move;
-/// `on_reveal` hears that the card took the focus, `on_keys` the keys pressed on it.
 #[component]
 pub fn StepCard(
     step: Step,

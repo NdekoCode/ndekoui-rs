@@ -17,7 +17,6 @@ fn figure_text(value: f64) -> String {
     value.to_string()
 }
 
-/// A volume track between a muted and a loud speaker.
 #[component]
 pub fn Slider13() -> Element {
     let mut readout = use_signal(|| readout_of(INITIAL_VOLUME));

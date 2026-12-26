@@ -8,7 +8,6 @@ use crate::components::motion_word_roll::WordRoll;
 use crate::components::agent_run::{AgentStatus as AgentState, RunAgent};
 use crate::components::chat_motion::Swap;
 
-/// The states in the order a legend names them.
 pub const AGENT_STATES: [AgentState; 5] = [
     AgentState::Idle,
     AgentState::Running,
@@ -17,13 +16,10 @@ pub const AGENT_STATES: [AgentState; 5] = [
     AgentState::Done,
 ];
 
-/// A piece lets this many dots pulse at once. Past it, a running agent is
-/// told by its colour and its word.
 pub const MAX_PULSING: usize = 3;
 
 const RING_TIMING: &str = "animation-duration:2s";
 
-/// The word of a state.
 pub const fn status_word_of(state: AgentState) -> &'static str {
     match state {
         AgentState::Idle => "Idle",
@@ -54,7 +50,6 @@ const fn label_tone_of(state: AgentState) -> &'static str {
     }
 }
 
-/// The size of a status mark.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AgentStatusSize {
     Sm,
@@ -81,8 +76,6 @@ impl AgentStatusSize {
     }
 }
 
-/// The running agents whose dot may pulse: the first ones, in the order
-/// given.
 pub fn pulsing_ids_of(agents: &[RunAgent]) -> Vec<String> {
     let running = agents
         .iter()
@@ -102,21 +95,12 @@ fn is_pulsing_of(state: AgentState, is_still: bool) -> bool {
     is_running && !is_still
 }
 
-/// A running dot sends a soft ring out: one CSS keyframe on transform and
-/// opacity, which the theme stops under reduced motion. Every other state
-/// holds still and is told by its colour.
 #[component]
 pub fn AgentStatusDot(
     status: AgentState,
     #[props(default)] size: AgentStatusSize,
-    /// Without a visible word next to it, the dot says its state to screen
-    /// readers.
-    #[props(default)]
-    is_labelled: bool,
-    /// Holds a running dot still: where three others already pulse, or
-    /// where nothing is really running.
-    #[props(default)]
-    is_still: bool,
+    #[props(default)] is_labelled: bool,
+    #[props(default)] is_still: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let is_pulsing = is_pulsing_of(status, is_still);
@@ -149,7 +133,6 @@ pub fn AgentStatusDot(
     }
 }
 
-/// The glyph of a state, inside the swap of its mark.
 #[component]
 fn StatusGlyph(status: AgentState, size: AgentStatusSize, is_still: bool) -> Element {
     let box_class = size.mark_class();
@@ -179,9 +162,6 @@ fn StatusGlyph(status: AgentState, size: AgentStatusSize, is_still: bool) -> Ele
     }
 }
 
-/// The mark of a state, drawn so it reads without its colour: a dot while
-/// the agent is idle or runs, a hand while it waits, a cross when it failed,
-/// a check when it ended. It swaps when the state changes.
 #[component]
 pub fn AgentStatusMark(
     status: AgentState,
@@ -204,23 +184,13 @@ pub fn AgentStatusMark(
     }
 }
 
-/// The state of an agent: its mark and its word, which rolls when the state
-/// changes.
 #[component]
 pub fn AgentStatus(
     status: AgentState,
-    /// Leave the word out where space is short: a dot then carries it for
-    /// screen readers.
-    #[props(default = true)]
-    show_label: bool,
-    /// Keeps the width of the longest word, so the row beside it never
-    /// shifts.
-    #[props(default)]
-    reserve_width: bool,
+    #[props(default = true)] show_label: bool,
+    #[props(default)] reserve_width: bool,
     #[props(default)] size: AgentStatusSize,
-    /// Holds a running mark still: a piece lets three pulse at most.
-    #[props(default)]
-    is_still: bool,
+    #[props(default)] is_still: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     if !show_label {

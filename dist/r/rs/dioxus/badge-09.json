@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/badge/badge_09.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_09.rs",
-      "sha256": "6b93593be1df2cfa9a6272a844ca2529c8972c5df44290bda1e42e7215956df9",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n/// An outline badge with a warning dot.\n#[component]\npub fn Badge09() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Outline, class: \"gap-1.5\",\n            span {\n                class: \"bg-warning size-1.5 rounded-full\",\n                aria_hidden: \"true\",\n            }\n            \"Pending\"\n        }\n    }\n}\n"
+      "sha256": "0571a25ae576e2dfb1151a96db72d5f21a3db8ab615b2b1fa032b783e6e54279",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n#[component]\npub fn Badge09() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Outline, class: \"gap-1.5\",\n            span {\n                class: \"bg-warning size-1.5 rounded-full\",\n                aria_hidden: \"true\",\n            }\n            \"Pending\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

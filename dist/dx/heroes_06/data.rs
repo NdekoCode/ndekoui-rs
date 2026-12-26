@@ -15,8 +15,6 @@ pub struct Announcement {
 pub struct Hero {
     pub announcement: Announcement,
     pub title_start: &'static str,
-    /// The last word of the title turns over; the run beside it writes the
-    /// first one.
     pub title_words: &'static [&'static str],
     pub title_spoken: &'static str,
     pub description: &'static str,

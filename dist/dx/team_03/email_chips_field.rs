@@ -1,6 +1,3 @@
-//! Addresses become chips on Enter, comma or space; a pasted list splits
-//! into chips.
-
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -70,7 +67,6 @@ const REMOVE: &str = "hover:bg-foreground/10 focus-visible:ring-ring/25 flex siz
 
 const INPUT: &str = "placeholder:text-muted-foreground/75 h-6 min-w-40 flex-1 bg-transparent px-1 text-base outline-none md:text-[13px]";
 
-/// The glyph a chip carries before its address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChipGlyph {
     Clock,
@@ -78,7 +74,6 @@ pub enum ChipGlyph {
     AlertCircle,
 }
 
-/// How a chip looks for what sending will do with its address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChipLook {
     pub color: &'static str,
@@ -86,7 +81,6 @@ pub struct ChipLook {
     pub hint: &'static str,
 }
 
-/// An address of the field with its look.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FieldChip {
     pub email: String,
@@ -114,22 +108,17 @@ fn glyph_of(glyph: ChipGlyph) -> Element {
     }
 }
 
-/// The characters that make a paste a list: spaces, commas, semicolons.
 fn is_list_separator(character: char) -> bool {
     let is_space = character.is_whitespace();
     let is_punctuation = character == ',' || character == ';';
     is_space || is_punctuation
 }
 
-/// The chips drawn, the leaving ones included, in their order: the slide
-/// follows it, so the others slide once a chip has gone.
 fn layout_of(rows: &[PresenceItem<String, FieldChip>]) -> String {
     let keys: Vec<&str> = rows.iter().map(|row| row.key.as_str()).collect();
     keys.join(",")
 }
 
-/// One address, scaling in and out while the others slide to their new
-/// places.
 #[component]
 fn EmailChip(
     chip: FieldChip,
@@ -171,12 +160,9 @@ fn EmailChip(
     }
 }
 
-/// Addresses become chips on Enter, comma or space; a pasted list splits
-/// into chips.
 #[component]
 pub fn EmailChipsField(
     id: String,
-    /// The addresses, each with the look of what sending does with it.
     chips: Vec<FieldChip>,
     draft: String,
     is_invalid: bool,
@@ -186,8 +172,6 @@ pub fn EmailChipsField(
     on_remove: EventHandler<String>,
 ) -> Element {
     let mut input_ref = use_signal(|| None::<Rc<MountedData>>);
-    // A paste lands in the input as the browser puts it, then the input
-    // event hands the whole line over.
     let mut is_pasting = use_signal(|| false);
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
@@ -200,8 +184,6 @@ pub fn EmailChipsField(
     );
     let rows = list.rows();
     let layout = layout_of(&rows);
-    // Before the page drops a chip that has left or draws a new one, so
-    // the slide reads where the others stood.
     slide.follow(&layout, &CHIP_TRANSITION, reduce);
     let has_draft = !draft.trim().is_empty();
     let last_email = chips.last().map(|chip| chip.email.clone());
@@ -228,8 +210,6 @@ pub fn EmailChipsField(
     };
     let typed = draft.clone();
     let handle_key_down = move |event: KeyboardEvent| {
-        // A paste that gave no input event, such as an image, must not turn
-        // the next typed letter into an address.
         is_pasting.set(false);
         let key = event.key().to_string();
         let is_separator = SEPARATOR_KEYS.contains(&key.as_str());

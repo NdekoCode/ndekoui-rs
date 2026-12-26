@@ -4,7 +4,6 @@ use ndekoui_dioxus::aria_date_field::{Granularity, HourCycle, Label};
 use crate::components::datefield_rac::{DateField, DateInput};
 use crate::components::label::LABEL_RECIPE;
 
-/// A day and a time to the minute, on a 24-hour clock.
 #[component]
 pub fn Input40() -> Element {
     rsx! {

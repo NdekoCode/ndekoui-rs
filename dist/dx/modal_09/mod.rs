@@ -54,14 +54,12 @@ struct Attachment {
     size: String,
 }
 
-/// What the attach slot shows: the attached file, or the empty slot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum SlotView {
     File(Attachment),
     Empty,
 }
 
-/// The step on show: the form (a new one after each sending), or the thanks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Step {
     Form(u32),
@@ -203,8 +201,6 @@ fn question_of(rating: u8) -> &'static str {
     "What do you rely on most"
 }
 
-/// `bytes` in kilobytes below a megabyte, else in megabytes to a tenth,
-/// rounded as `toFixed(1)` rounds.
 fn size_label_of(bytes: f64) -> String {
     if bytes < MEGABYTE {
         let exact = bytes / KILOBYTE;
@@ -219,13 +215,11 @@ fn size_label_of(bytes: f64) -> String {
     format!("{whole}.{tenth} MB")
 }
 
-/// The rating `value` names, if it is on the scale.
 fn rating_of(value: &str) -> Option<u8> {
     let parsed = value.parse::<u8>().ok();
     parsed.filter(|rating| SCALE.contains(rating))
 }
 
-/// The length JavaScript gives a string: its UTF-16 units.
 fn count_line_of(message: &str) -> String {
     let length = message.encode_utf16().count();
     format!("{length} of {MESSAGE_LIMIT} characters")
@@ -276,7 +270,6 @@ fn remove_label_of(name: &str) -> String {
     format!("Remove {name}")
 }
 
-/// Empties the file input `id` names, so the same file can be picked again.
 fn empty_input(id: &str) {
     let script = format!("document.getElementById({id:?}).value = ''");
     document::eval(&script);
@@ -655,8 +648,6 @@ fn feedback(_: ()) -> Element {
     }
 }
 
-/// Feedback in two steps: a kind, a rating, a message and a screenshot, then
-/// a thanks that says who reads it.
 #[component]
 pub fn Modal09() -> Element {
     rsx! {

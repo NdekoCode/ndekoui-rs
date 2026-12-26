@@ -42,7 +42,6 @@ const SEGMENT: &str = concat!(
     "not-first-of-type:hairline-l border-foreground/12 dark:border-foreground/15",
 );
 
-/// Tabs joined into one outlined pill, the active segment tinted.
 #[component]
 pub fn Tabs06() -> Element {
     rsx! {

@@ -4,7 +4,6 @@ use super::data::{FEED_EVENTS, FEED_START_CENTS, FEED_VISIBLE, FeedEvent, YOUR_S
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct FeedState {
-    /// How many payments of the month have come in.
     pub arrived: usize,
     pub open_id: Option<&'static str>,
 }
@@ -37,7 +36,6 @@ fn arrived(state: &FeedState) -> FeedState {
     FeedState { arrived, ..*state }
 }
 
-/// Opens the row, or closes it when it is the open one.
 fn toggled(state: &FeedState, id: &'static str) -> FeedState {
     let is_open = state.open_id == Some(id);
     if is_open {
@@ -59,7 +57,6 @@ fn reducer(state: &FeedState, action: &FeedAction) -> FeedState {
     }
 }
 
-/// The payments in, newest first, at most `FEED_VISIBLE` of them.
 pub fn shown_events_of(state: &FeedState) -> Vec<FeedEvent> {
     let arrived = &FEED_EVENTS[..state.arrived];
     let hidden = arrived.len().saturating_sub(FEED_VISIBLE);
@@ -83,7 +80,6 @@ pub fn your_share_cents_of(state: &FeedState) -> f64 {
     share.round()
 }
 
-/// The month's other payments come in one by one.
 fn arrival_steps() -> Vec<Step> {
     let remaining = FEED_EVENTS.len() - INITIAL.arrived;
     let mut steps = Vec::new();

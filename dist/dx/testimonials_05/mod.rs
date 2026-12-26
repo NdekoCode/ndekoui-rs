@@ -34,10 +34,6 @@ fn spoken_feature_of(index: usize) -> String {
     )
 }
 
-/// One customer at a time on the featured card over a wall of short sample
-/// quotes with their result chips: pick a quote, or let the block turn every
-/// few seconds, and the quote writes itself in word by word while the
-/// illustrative figure beside it rolls to that customer’s result.
 #[component]
 pub fn Testimonials05() -> Element {
     let mut featured_index = use_signal(|| 0);

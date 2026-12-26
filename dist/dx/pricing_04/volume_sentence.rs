@@ -8,32 +8,23 @@ use crate::components::motion_presets::row_presence_of;
 use super::data::SECTION;
 use super::volume_model::{format_volume, position_of, stop_above, stop_below, volume_at};
 
-/// How far the pointer travels to reach the next stop when it drags the
-/// number.
 const PX_PER_STOP: f64 = 8.0;
 
-/// Under this distance a press on the number is a click, and the click
-/// opens it for typing.
 const DRAG_THRESHOLD_PX: f64 = 4.0;
 
-/// Room for "10,000,000" and one key more: a longer entry would push the
-/// sentence past the width of a phone.
 const MAX_TYPED_CHARACTERS: &str = "11";
 
 const NUMBER: &str = "bg-primary/10 text-primary-ink hover:bg-primary/15 focus-visible:ring-ring/25 data-scrubbing:bg-primary/20 col-start-1 row-start-1 w-full min-w-0 cursor-ew-resize touch-pan-y rounded-xl px-2 tabular-nums transition-[background-color,box-shadow] duration-150 outline-none focus:cursor-text focus-visible:ring-[3px]";
 
-/// Where the scripts take the mark of the number.
 const MARK_SLOT: &str = "__MARK__";
 
 const POINTER_SLOT: &str = "__POINTER__";
 
-/// Keeps the pointer on the number while it drags, even off its edges.
 const CAPTURE: &str = r#"
 const input = document.querySelector(`[data-ndekoui-volume="__MARK__"]`);
 input?.setPointerCapture(__POINTER__);
 "#;
 
-/// A click on the number opens it for typing, its text selected.
 const FOCUS: &str = r#"
 const input = document.querySelector(`[data-ndekoui-volume="__MARK__"]`);
 input?.focus();
@@ -76,15 +67,12 @@ fn is_primary_press(event: &PointerEvent) -> bool {
     event.trigger_button() == Some(MouseButton::Primary)
 }
 
-/// A press let go outside the number never reaches its pointerup: the next
-/// move finds no button down.
 fn is_released(event: &PointerEvent) -> bool {
     event.held_buttons().is_empty()
 }
 
 fn run_on_number(script: &str, mark: &str) {
     let source = script.replace(MARK_SLOT, mark);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&source);
 }
 
@@ -94,19 +82,11 @@ fn capture_pointer(mark: &str, pointer_id: i32) {
     run_on_number(&source, mark);
 }
 
-/// "I expect 12,000 requests a month". The number is a field: drag it
-/// sideways to scrub through the stops, click it to type, Up and Down step
-/// from stop to stop, Escape puts back what was there. The field takes the
-/// width of a hidden copy of its text, so it is given no width of its own.
 #[component]
 pub fn VolumeSentence(
     volume: f64,
-    /// What is typed in the number, while a person or the demonstration
-    /// types; `None` shows the volume.
     draft: Option<String>,
     is_over_limit: bool,
-    /// The demonstration drags the number: it wears the look of a hand on
-    /// it.
     is_demo_scrubbing: bool,
     hint_id: String,
     on_type: EventHandler<String>,

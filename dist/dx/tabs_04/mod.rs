@@ -27,7 +27,6 @@ const TABS: [Tab; 3] = [
     },
 ];
 
-/// A primary line slides under the active tab along a hairline.
 #[component]
 pub fn Tabs04() -> Element {
     rsx! {

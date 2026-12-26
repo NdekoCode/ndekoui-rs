@@ -18,15 +18,11 @@ use crate::components::mesh_tile::MeshTile;
 use self::parts::keys::is_shortcut_key;
 use self::parts::use_container_width::{WidthBox, use_container_width};
 
-/// An edit suggested inside the prose.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Suggestion {
     pub id: &'static str,
-    /// Words the edit takes out; empty for an insertion.
     pub removed: &'static str,
-    /// Words the edit puts in; empty for a deletion.
     pub added: &'static str,
-    /// Why the edit helps, in a few words.
     pub reason: &'static str,
 }
 
@@ -42,7 +38,6 @@ pub enum Decision {
     Rejected,
 }
 
-/// Where the card sits inside the paragraph's box.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct CardPlace {
     left: f64,
@@ -63,7 +58,6 @@ const ADDED_PART: &str = "rounded-[3px] underline decoration-1 underline-offset-
 
 const MARK: &str = "focus-visible:ring-ring/40 cursor-pointer rounded-[3px] box-decoration-clone transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-2";
 
-/// A part of a mark leaves with a short fade and comes back at rest.
 const PART_MOTION: PresenceMotion = PresenceMotion {
     initial: Target::NONE,
     animate: Target::NONE,
@@ -79,14 +73,10 @@ const PART_MOTION: PresenceMotion = PresenceMotion {
 
 const CARD_EXIT: Transition = Transition::tween(0.1, EASE_IN_OUT);
 
-/// Where the scripts take the mark of the paragraph's box.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the scripts take the position of a suggestion.
 const POSITION_SLOT: &str = "__POSITION__";
 
-/// Where the last line of a pending mark sits in the paragraph's box: its
-/// left edge, the box's width and the line's bottom.
 const READ_MARK: &str = r#"
 const container = document.querySelector(`[data-ndekoui-width="__MARK__"]`);
 const mark = container?.querySelector(`[role="button"][aria-label^="Suggestion __POSITION__ of "]`);
@@ -104,22 +94,17 @@ const container = document.querySelector(`[data-ndekoui-width="__MARK__"]`);
 container?.querySelector(`[role="button"][aria-label^="Suggestion __POSITION__ of "]`)?.focus();
 "#;
 
-/// Focuses a mark on the next frame, once an undone decision has turned
-/// it back into a button.
 const FOCUS_MARK_SOON: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(resolve));
 const container = document.querySelector(`[data-ndekoui-width="__MARK__"]`);
 container?.querySelector(`[role="button"][aria-label^="Suggestion __POSITION__ of "]`)?.focus();
 "#;
 
-/// Focuses Undo: the first button of the row under the paragraph.
 const FOCUS_UNDO: &str = r#"
 const container = document.querySelector(`[data-ndekoui-width="__MARK__"]`);
 container?.parentElement?.querySelector(":scope > div:nth-of-type(2) > button")?.focus();
 "#;
 
-/// Whether the focus that just left an element stayed inside the piece,
-/// read once the next element has it.
 const READ_FOCUS_INSIDE: &str = r#"
 await new Promise((resolve) => setTimeout(resolve));
 const container = document.querySelector(`[data-ndekoui-width="__MARK__"]`);
@@ -172,8 +157,6 @@ fn active_tone_of(is_active: bool) -> &'static str {
     ""
 }
 
-/// A motion style, or no attribute at all when it is empty, as React
-/// writes none for an element at rest.
 fn style_attribute_of(style: String) -> Option<String> {
     if style.is_empty() {
         return None;
@@ -181,8 +164,6 @@ fn style_attribute_of(style: String) -> Option<String> {
     Some(style)
 }
 
-/// Under the last line of the mark, kept inside the paragraph so it never
-/// runs off a narrow piece.
 fn place_from(raw_left: f64, width: f64, line_bottom: f64) -> CardPlace {
     let room_left = width - CARD_WIDTH;
     let max_left = room_left.max(0.0);
@@ -206,8 +187,6 @@ async fn read_place(mark: String, position: usize) -> Option<CardPlace> {
     Some(place)
 }
 
-/// From no active mark, moving forward lands on the first and moving back
-/// on the last.
 fn moved_index_of(current_index: Option<usize>, step: isize, count: usize) -> usize {
     let Some(current) = current_index else {
         return first_index_for(step, count);
@@ -276,7 +255,6 @@ fn first_id_of(pending: &[Suggestion]) -> Option<&'static str> {
     first.map(|entry| entry.id)
 }
 
-/// The next suggestion still waiting after `id`, wrapping to the start.
 fn pending_after(
     suggestions: &[Suggestion],
     id: &str,
@@ -290,8 +268,6 @@ fn pending_after(
     waiting.next().copied()
 }
 
-/// The card's looks: it rises in where the mark is and glides when the
-/// mark moves.
 fn card_motion_of(place: CardPlace, glide: Transition) -> PresenceMotion {
     PresenceMotion {
         initial: Target {
@@ -322,16 +298,12 @@ fn card_motion_of(place: CardPlace, glide: Transition) -> PresenceMotion {
     }
 }
 
-/// A card that stays glides to a new place, as motion animates a changed
-/// `animate`; the presence's own transition, written after, wins while it
-/// enters or leaves.
 fn card_style_of(look: String, glide: Transition) -> String {
     let timing = glide.css_timing();
     let moving = timing.transition("transform");
     format!("width:{CARD_WIDTH}px;transition:{moving};{look}")
 }
 
-/// The piece's state, shared by its handlers.
 #[derive(Clone, Copy, PartialEq)]
 struct ProseState {
     pieces: &'static [ProsePiece],
@@ -342,7 +314,6 @@ struct ProseState {
     place: Signal<CardPlace>,
     notice: Signal<String>,
     is_returning_focus: Signal<bool>,
-    /// Whether a mark holds the focus: arrows move only from a mark.
     is_on_mark: Signal<bool>,
     width_box: WidthBox,
 }
@@ -365,13 +336,11 @@ impl ProseState {
         active_of(&pending, id)
     }
 
-    /// Runs a script that needs no answer, once the paragraph has mounted.
     fn run(self, template: &str, position: usize) {
         let Some(mark) = self.width_box.mark() else {
             return;
         };
         let source = script_of(template, &mark, position);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&source);
     }
 
@@ -545,7 +514,6 @@ impl ProseState {
         }
     }
 
-    /// Closes the card once the focus has left the piece.
     fn track_focus_leaving(self) {
         let Some(mark) = self.width_box.mark() else {
             return;
@@ -568,8 +536,6 @@ impl ProseState {
     }
 }
 
-/// A suggestion inside the prose: what it takes out and what it puts in,
-/// a button while it waits for a decision.
 #[component]
 fn SuggestionMark(
     suggestion: Suggestion,
@@ -663,8 +629,6 @@ fn SuggestionMark(
     }
 }
 
-/// Suggested edits marked inside a paragraph, each settled from a card
-/// that glides to it or with the keys.
 #[component]
 fn ProseDiff(pieces: &'static [ProsePiece]) -> Element {
     let state = ProseState {
@@ -693,7 +657,6 @@ fn ProseDiff(pieces: &'static [ProsePiece]) -> Element {
     let tab_stop_id = active_stop.or(first_id);
     let is_card_open = (state.is_card_open)();
     let card_suggestion = card_suggestion_of(is_card_open, active);
-    // A leaving card keeps showing the suggestion it had.
     let mut kept_card = use_hook(|| CopyValue::new(None::<Suggestion>));
     if card_suggestion.is_some() {
         kept_card.set(card_suggestion);
@@ -709,9 +672,7 @@ fn ProseDiff(pieces: &'static [ProsePiece]) -> Element {
     let card_reason = shown_card.map(|entry| entry.reason).unwrap_or_default();
     let has_history = !(state.history)().is_empty();
     let has_pending = !pending.is_empty();
-    // The card follows its mark when the paragraph reflows.
     use_effect(move || {
-        // Reading the width reruns this each time the paragraph resizes.
         let _width = state.width_box.width();
         let Some(id) = (state.active_id)() else {
             return;
@@ -884,9 +845,6 @@ const PIECES: &[ProsePiece] = &[
     ),
 ];
 
-/// Suggested edits marked inside a paragraph, each accepted or rejected
-/// from a card that glides to it or with Y and N, with J and K to move,
-/// Undo and a count that rolls.
 #[component]
 pub fn Review11() -> Element {
     let color = series_color_of(SeriesSlot::Three);

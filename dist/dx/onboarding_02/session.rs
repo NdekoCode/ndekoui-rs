@@ -14,26 +14,17 @@ pub enum FinishStatus {
 #[derive(Clone, PartialEq)]
 pub struct WizardState {
     pub step: StepId,
-    /// The furthest step reached: the stepper lets a person go back to any
-    /// step up to it.
     pub furthest: usize,
     pub fields: Fields,
     pub errors: Errors,
-    /// Counts the refused entries, so a message that comes back arrives
-    /// again.
     pub attempts: u32,
-    /// Counts the changes of step. The first step is there when the page
-    /// loads; the next ones fade in.
     pub moves: u32,
     pub skipped: Vec<StepId>,
-    /// True after Edit on the review: the step then leads straight back to
-    /// the review.
     pub is_returning: bool,
     pub finish: FinishStatus,
     pub spoken: String,
 }
 
-/// The fields a person types into.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum TextField {
     Name,
@@ -83,7 +74,6 @@ fn without_error(errors: &Errors, field: FieldName) -> Errors {
     next
 }
 
-/// The address follows the name until a person writes it themselves.
 fn name_typed(state: &WizardState, value: &str) -> WizardState {
     let errors = without_error(&state.errors, FieldName::Name);
     if state.fields.is_slug_edited {
@@ -159,7 +149,6 @@ fn typed(state: &WizardState, field: TextField, value: &str) -> WizardState {
     }
 }
 
-/// What is said of a refusal: the message of the first field at fault.
 fn message_of(errors: &Errors) -> String {
     let Some((_, message)) = first_error_of(errors) else {
         return String::new();
@@ -178,8 +167,6 @@ fn refused(state: WizardState, errors: Errors) -> WizardState {
     }
 }
 
-/// What the address box holds becomes addresses. What cannot be one stays
-/// in the box, with the reason.
 fn invite_committed(state: &WizardState) -> WizardState {
     let committed = committed_invites(&state.fields);
     let fields = Fields {
@@ -222,8 +209,6 @@ fn entered(state: WizardState, step: StepId) -> WizardState {
     }
 }
 
-/// Next leads to the step after this one, or straight back to the review a
-/// person came from.
 fn advanced(state: WizardState) -> WizardState {
     if state.is_returning {
         let state = WizardState {
@@ -241,12 +226,9 @@ fn advanced(state: WizardState) -> WizardState {
 
 struct Check {
     state: WizardState,
-    /// The first field that keeps the step from being left, if any.
     refused_field: Option<FieldName>,
 }
 
-/// What Next finds when it looks at the step: an address still in the box
-/// is read first, then the fields of the step are checked.
 fn check_of(state: &WizardState) -> Check {
     let mut checked = state.clone();
     if state.step == "team" {
@@ -316,9 +298,6 @@ fn back_pressed(state: &WizardState) -> WizardState {
     entered(state.clone(), previous.id)
 }
 
-/// The stepper and the Edit links of the review go to a step that was
-/// already reached. Going back is free; going forward checks the step that
-/// is left, as Next does. A step opened from the review leads back to it.
 fn jumped(state: &WizardState, step: StepId) -> WizardState {
     let target = index_of_step(step);
     let current = index_of_step(state.step);
@@ -412,7 +391,6 @@ pub fn reducer(state: &WizardState, action: &WizardAction) -> WizardState {
     }
 }
 
-/// How long the workspace takes to be created.
 pub const CREATE_MS: u64 = 1300;
 
 const KEY_MS: u64 = 45;
@@ -443,11 +421,6 @@ fn next(after: f64) -> Step {
     demo(after, WizardAction::NextPressed, "next")
 }
 
-/// A person does everything in a wizard, so every step is the
-/// demonstration's: it names the workspace, is refused once on the data
-/// source and picks one, skips the team, comes back to it from the review
-/// with Edit and adds an address. The review that follows is where the
-/// wizard rests.
 fn filling() -> Vec<Step> {
     let mut steps = typing_steps(TextField::Name, NAME, 1200);
     steps.extend([
@@ -470,8 +443,6 @@ fn filling() -> Vec<Step> {
     steps
 }
 
-/// The workspace is created on its own once the button is pressed, whoever
-/// pressed it.
 pub fn script() -> Vec<Step> {
     let mut steps = filling();
     let creation = SessionStep::new(CREATE_MS as f64, WizardAction::Created);
@@ -482,8 +453,6 @@ pub fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the review lists the three things the wizard will
-/// create.
 pub fn resting() -> WizardState {
     let mut state = initial();
     for step in filling() {

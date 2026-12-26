@@ -53,7 +53,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Channels live in a static list, so the same channel is the same address.
 impl PartialEq for Channel {
     fn eq(&self, other: &Self) -> bool {
         std::ptr::eq(self, other)
@@ -82,7 +81,6 @@ fn LineRow(text: String, presence: PresenceRow, motion: PresenceMotion) -> Eleme
     }
 }
 
-/// A row line that swaps with the value it describes.
 #[component]
 pub fn SwappingLine(#[props(into)] text: String) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -103,7 +101,6 @@ pub fn SwappingLine(#[props(into)] text: String) -> Element {
     }
 }
 
-/// Rows that fold into the row above them. The surface resizes, the rows below stay put.
 #[component]
 pub fn Fold(is_open: bool, children: Element) -> Element {
     rsx! {
@@ -122,7 +119,6 @@ fn master_line_of(channel: &'static Channel, is_on: bool) -> &'static str {
     channel.off_line
 }
 
-/// The channel switch heads its own list; turning it off folds the events away.
 #[component]
 pub fn ChannelEvents(
     channel: &'static Channel,

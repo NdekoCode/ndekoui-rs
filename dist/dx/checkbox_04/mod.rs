@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::checkbox::Checkbox;
 use crate::components::label::Label;
 
-/// A checkbox and its label dimmed because they cannot be changed.
 #[component]
 pub fn Checkbox04() -> Element {
     let id = use_id();

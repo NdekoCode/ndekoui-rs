@@ -12,33 +12,26 @@ use ndekoui_dioxus::time::Frames;
 use ndekoui_dioxus::visibility::use_document_visible;
 use ndekoui_dioxus::{Orientation, cn, use_prefers_reduced_motion};
 
-/// How long each slide stays when `autoplay_delay` is not given, in
-/// milliseconds.
 const DEFAULT_AUTOPLAY_DELAY: f64 = 5000.0;
 
 const ROOT_CLASS: &str = "group/hover relative";
 
 const TRAVEL_TRANSITION: Transition = Transition::spring(0.3, 0.0);
 
-/// The parts of the carousel's travel group: the dot and the ring of the
-/// thumbnails travel apart.
 const INDICATOR_PART: &str = "indicator";
 
 const THUMBNAIL_PART: &str = "thumbnail";
 
-/// What the caller sets on the carousel.
 #[derive(Clone, Copy, PartialEq)]
 struct Settings {
     disable_drag: bool,
     orientation: Orientation,
     is_loop: bool,
     slides_per_view: Option<f64>,
-    /// Off under reduced motion.
     autoplay: bool,
     autoplay_delay: f64,
 }
 
-/// The state of a carousel, for its parts and for parts of your own.
 #[derive(Clone, Copy)]
 pub struct CarouselContext {
     settings: Memo<Settings>,
@@ -53,12 +46,10 @@ pub struct CarouselContext {
 }
 
 impl CarouselContext {
-    /// The position the carousel shows.
     pub fn index(&self) -> usize {
         *self.index.read()
     }
 
-    /// Goes to another position.
     pub fn set_index(&self, index: usize) {
         let mut current = self.index;
         current.set(index);
@@ -67,30 +58,24 @@ impl CarouselContext {
         }
     }
 
-    /// How many slides the carousel has: 0 until the page has them.
     pub fn items_count(&self) -> usize {
         *self.items_count.read()
     }
 
-    /// The last position the carousel reaches, lower than the count of its
-    /// slides with `slides_per_view`.
     pub fn last_index(&self) -> usize {
         *self.last_index.read()
     }
 
-    /// Whether `next` moves.
     pub fn can_go_next(&self) -> bool {
         let has_next = self.index() < self.last_index();
         self.settings().is_loop || has_next
     }
 
-    /// Whether `previous` moves.
     pub fn can_go_previous(&self) -> bool {
         let has_previous = self.index() > 0;
         self.settings().is_loop || has_previous
     }
 
-    /// Goes to the next slide, wrapping with `loop`.
     pub fn next(&self) {
         let index = *self.index.peek();
         let has_next = index < *self.last_index.peek();
@@ -103,7 +88,6 @@ impl CarouselContext {
         }
     }
 
-    /// Goes to the previous slide, wrapping with `loop`.
     pub fn previous(&self) {
         let index = *self.index.peek();
         let has_previous = index > 0;
@@ -117,13 +101,10 @@ impl CarouselContext {
         }
     }
 
-    /// The time spent on the current slide, from 0 to 1.
     pub fn autoplay_progress(&self) -> f64 {
         *self.autoplay_progress.read()
     }
 
-    /// What autoplay does once a slide's time is up: the first slide
-    /// follows the last, with or without `loop`.
     fn advance(&self) {
         let index = *self.index.peek();
         let has_next = index < *self.last_index.peek();
@@ -143,8 +124,6 @@ impl CarouselContext {
     }
 }
 
-/// The state of the carousel around a part: where it is, `next`,
-/// `previous` and `set_index`.
 pub fn use_carousel() -> CarouselContext {
     use_context::<CarouselContext>()
 }
@@ -159,8 +138,6 @@ fn last_index_of(items_count: usize, slides_per_view: Option<f64>) -> usize {
     reached as usize
 }
 
-/// Fills the progress of the slide from where it was held, then moves on.
-/// Its task goes with the run of the effect that started it.
 async fn run_slide_clock(carousel: CarouselContext, delay: f64) {
     let mut autoplay_progress = carousel.autoplay_progress;
     let held_at = *autoplay_progress.peek();
@@ -178,14 +155,10 @@ async fn run_slide_clock(carousel: CarouselContext, delay: f64) {
     }
 }
 
-/// Moves to the next slide each time `autoplay_delay` milliseconds have
-/// passed while `should_advance`, keeping the time already spent when it is
-/// held.
 fn use_slide_clock(carousel: CarouselContext, should_advance: Memo<bool>) {
     let mut timed_index = use_hook(|| CopyValue::new(None::<usize>));
     use_cleanup_effect(move || {
         let index = carousel.index();
-        // A slide more or fewer starts the clock again.
         let _ = carousel.last_index();
         let delay = carousel.settings().autoplay_delay.max(1.0);
         let has_moved = *timed_index.peek() != Some(index);
@@ -202,8 +175,6 @@ fn use_slide_clock(carousel: CarouselContext, should_advance: Memo<bool>) {
     });
 }
 
-/// Tells the carousel of a keyboard user who comes in or leaves, and of the
-/// arrow keys pressed outside a field.
 const FOLLOW_KEYBOARD: &str = r#"
 function isEditable(target) {
   return (
@@ -242,47 +213,20 @@ fn keyboard_script_of(orientation: Orientation) -> String {
     script.replace("__NEXT_KEY__", next_key)
 }
 
-/// A row of slides that moves one position at a time: with the pointer,
-/// the arrow keys, its navigation, its indicators or on its own. Autoplay
-/// holds under the pointer, while a keyboard user is inside, while a slide
-/// is dragged and in a hidden tab. Under reduced motion the slides change
-/// at once and autoplay is off.
 #[component]
 pub fn Carousel(
-    /// The content elements of the carousel.
     children: Element,
-    /// Classes of the carousel's container.
-    #[props(into)]
-    class: Option<String>,
-    /// The position the carousel starts at.
-    #[props(default)]
-    initial_index: usize,
-    /// The position the carousel shows, when the caller holds it.
+    #[props(into)] class: Option<String>,
+    #[props(default)] initial_index: usize,
     index: Option<usize>,
-    /// Called with each new position.
     on_index_change: Option<EventHandler<usize>>,
-    /// Whether dragging is disabled.
-    #[props(default)]
-    disable_drag: bool,
-    /// The axis of the slides, the arrows, the arrow keys and the drag.
-    #[props(default)]
-    orientation: Orientation,
-    /// Whether the last slide leads back to the first, and the first to the
-    /// last.
-    #[props(default)]
-    r#loop: bool,
-    /// How many slides fit in the view: it sets their width and stops at
-    /// the last full view.
+    #[props(default)] disable_drag: bool,
+    #[props(default)] orientation: Orientation,
+    #[props(default)] r#loop: bool,
     slides_per_view: Option<f64>,
-    /// Whether the slides advance on their own. Off under reduced motion.
-    #[props(default)]
-    autoplay: bool,
-    /// The time on each slide, in milliseconds.
-    #[props(default = DEFAULT_AUTOPLAY_DELAY)]
-    autoplay_delay: f64,
-    /// The name of the carousel region.
-    #[props(into)]
-    aria_label: Option<String>,
+    #[props(default)] autoplay: bool,
+    #[props(default = DEFAULT_AUTOPLAY_DELAY)] autoplay_delay: f64,
+    #[props(into)] aria_label: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_page_visible = use_document_visible();
@@ -319,7 +263,6 @@ pub fn Carousel(
         is_dragging,
         travel,
     });
-    // Follows the position the caller holds, each time it changes.
     use_effect(use_reactive((&index,), move |(held,)| {
         let Some(held) = held else {
             return;
@@ -424,19 +367,11 @@ fn next_icon_of(is_vertical: bool) -> Element {
     }
 }
 
-/// The previous and next buttons, shown while the pointer is over the
-/// carousel.
 #[component]
 pub fn CarouselNavigation(
-    /// Classes of the navigation container.
-    #[props(into)]
-    class: Option<String>,
-    /// Classes of the navigation buttons.
-    #[props(into)]
-    class_button: Option<String>,
-    /// Whether the navigation buttons are always visible.
-    #[props(default)]
-    always_show: bool,
+    #[props(into)] class: Option<String>,
+    #[props(into)] class_button: Option<String>,
+    #[props(default)] always_show: bool,
 ) -> Element {
     let carousel = use_carousel();
     let layout = navigation_layout_of(carousel.settings().orientation);
@@ -469,14 +404,11 @@ pub fn CarouselNavigation(
     }
 }
 
-/// How the dots show the active position.
 #[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CarouselIndicatorVariant {
-    /// The active dot takes the strong tone.
     #[default]
     Dots,
-    /// One dot slides to the active position.
     Travel,
 }
 
@@ -503,18 +435,11 @@ fn indicator_row_of(orientation: Orientation) -> &'static str {
     }
 }
 
-/// One dot per position, each a button that goes there.
 #[component]
 pub fn CarouselIndicator(
-    /// Classes of the indicator container.
-    #[props(into)]
-    class: Option<String>,
-    /// Classes of the indicator buttons.
-    #[props(into)]
-    class_button: Option<String>,
-    /// With `Travel`, one dot slides to the active position.
-    #[props(default)]
-    variant: CarouselIndicatorVariant,
+    #[props(into)] class: Option<String>,
+    #[props(into)] class_button: Option<String>,
+    #[props(default)] variant: CarouselIndicatorVariant,
 ) -> Element {
     let carousel = use_carousel();
     let orientation = carousel.settings().orientation;
@@ -548,7 +473,6 @@ fn IndicatorButton(
     let is_active = carousel.index() == position;
     let is_travel = variant == CarouselIndicatorVariant::Travel;
     let shows_travelling_dot = is_travel && is_active;
-    // The travelling dot carries the strong tone on its own.
     let is_strong = is_active && !is_travel;
     let tone = indicator_tone_of(is_strong);
     let caller_class = class.unwrap_or_default();
@@ -584,14 +508,11 @@ fn TravellingDot() -> Element {
     }
 }
 
-/// What the bar of a carousel shows.
 #[allow(dead_code, reason = "an app uses only some of the types")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CarouselProgressType {
-    /// The position among the slides.
     #[default]
     Position,
-    /// The time spent on this slide.
     Autoplay,
 }
 
@@ -609,8 +530,6 @@ fn position_shift_of(index: usize, last_index: usize) -> f64 {
     missing * 100.0
 }
 
-/// The bar's transform for the time spent, as motion writes it: `none` once
-/// it is full.
 fn progress_transform_of(progress: f64) -> String {
     let is_full = progress == 1.0;
     if is_full {
@@ -621,19 +540,11 @@ fn progress_transform_of(progress: f64) -> String {
     format!("translateX({shift}%)")
 }
 
-/// A bar of the position among the slides, or of the time spent on this
-/// one. The `Autoplay` bar shows only with `autoplay`.
 #[component]
 pub fn CarouselProgress(
-    /// Classes of the track.
-    #[props(into)]
-    class: Option<String>,
-    /// Classes of the bar.
-    #[props(into)]
-    class_bar: Option<String>,
-    /// The position among the slides, or the time left on this slide.
-    #[props(default)]
-    r#type: CarouselProgressType,
+    #[props(into)] class: Option<String>,
+    #[props(into)] class_bar: Option<String>,
+    #[props(default)] r#type: CarouselProgressType,
 ) -> Element {
     let carousel = use_carousel();
     if r#type == CarouselProgressType::Position {
@@ -737,14 +648,8 @@ fn autoplay_icon_of(is_paused: bool) -> Element {
     }
 }
 
-/// A button that pauses the slideshow for good, or plays it again. It shows
-/// only with `autoplay`.
 #[component]
-pub fn CarouselAutoplayToggle(
-    /// Classes of the button.
-    #[props(into)]
-    class: Option<String>,
-) -> Element {
+pub fn CarouselAutoplayToggle(#[props(into)] class: Option<String>) -> Element {
     let carousel = use_carousel();
     let is_available = carousel.settings().autoplay;
 
@@ -781,7 +686,6 @@ fn AutoplayButton(class: Option<String>) -> Element {
     }
 }
 
-/// One icon of the toggle, entering and leaving its place.
 #[component]
 fn AutoplayIcon(is_paused: bool, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, SWAP_MOTION);
@@ -807,8 +711,6 @@ fn thumbnails_layout_of(orientation: Orientation) -> &'static str {
     }
 }
 
-/// Scrolls the strip so that it shows the active thumbnail whole, unless
-/// it already does.
 const REVEAL_THUMBNAIL: &str = r#"
 const isVertical = __IS_VERTICAL__;
 function targetOf(start, size, viewStart, viewSize) {
@@ -862,17 +764,11 @@ fn reveal_script_of(index: usize, is_vertical: bool, behavior: &str) -> String {
     script.replace("__BEHAVIOR__", behavior)
 }
 
-/// A strip of thumbnails that scrolls to keep the active one in view.
 #[component]
 pub fn CarouselThumbnails(
-    /// The thumbnails.
     children: Element,
-    /// Classes of the strip.
-    #[props(into)]
-    class: Option<String>,
-    /// The name of the strip, `Slides` by default.
-    #[props(into, default = "Slides".to_string())]
-    aria_label: String,
+    #[props(into)] class: Option<String>,
+    #[props(into, default = "Slides".to_string())] aria_label: String,
 ) -> Element {
     let carousel = use_carousel();
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -897,18 +793,12 @@ pub fn CarouselThumbnails(
 
 const THUMBNAIL_CLASS: &str = "focus-visible:ring-ring/40 relative size-14 shrink-0 cursor-pointer overflow-hidden rounded-lg opacity-60 transition-opacity duration-150 outline-none hover:opacity-100 focus-visible:ring-[3px] data-[active=true]:opacity-100";
 
-/// A thumbnail that opens its slide. The ring slides to the active one.
 #[component]
 pub fn CarouselThumbnail(
-    /// The slide it opens.
     index: usize,
     children: Element,
-    /// Classes of the thumbnail, `size-14` by default.
-    #[props(into)]
-    class: Option<String>,
-    /// Its name, `Go to slide n` by default.
-    #[props(into)]
-    aria_label: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] aria_label: Option<String>,
 ) -> Element {
     let carousel = use_carousel();
     let is_active = carousel.index() == index;
@@ -950,13 +840,10 @@ fn ThumbnailRing() -> Element {
     }
 }
 
-/// The spring the slides move on when `transition` is not given.
 const DEFAULT_TRANSITION: Transition = Transition::Spring(SpringOptions::physical(90.0, 18.0, 1.0));
 
-/// How far a drag goes, in pixels, before it changes the slide.
 const DRAG_THRESHOLD: f64 = 10.0;
 
-/// A dragged track comes back where it rests: the index moves it.
 const DRAG_LIMITS: DragLimits = DragLimits::Sides(BoxSides {
     top: Some(0.0),
     left: Some(0.0),
@@ -964,10 +851,7 @@ const DRAG_LIMITS: DragLimits = DragLimits::Sides(BoxSides {
     right: Some(0.0),
 });
 
-/// Counts the slides the track shows at least half of. It starts again
-/// when the carousel has more or fewer slides.
 const COUNT_SLIDES: &str = r#"
-// The track holds __COUNT__ slides.
 function count(entries) {
   const shown = entries.filter((entry) => entry.isIntersecting);
   dioxus.send(shown.length);
@@ -983,7 +867,6 @@ const TRACK_CLASS: &str = "flex items-center";
 
 const STYLE: &str = "style";
 
-/// What the track's place depends on.
 struct TrackPlace {
     index: usize,
     last_index: usize,
@@ -992,7 +875,6 @@ struct TrackPlace {
     slides_per_view: Option<f64>,
 }
 
-/// How far the track moves back, as a share of the view in percent.
 fn offset_of(place: &TrackPlace) -> f64 {
     let Some(slides_per_view) = place.slides_per_view else {
         let visible_items = place.visible_items.max(1);
@@ -1007,7 +889,6 @@ fn offset_of(place: &TrackPlace) -> f64 {
     start * slide_share
 }
 
-/// The track's transform, as motion writes it: `none` at the first slide.
 fn track_transform_of(orientation: Orientation, offset: f64) -> String {
     let is_at_start = offset == 0.0;
     if is_at_start {
@@ -1040,7 +921,6 @@ fn style_attribute(name: &'static str, value: String) -> Attribute {
     Attribute::new(name, value, Some(STYLE), false)
 }
 
-/// What motion writes on an element a press drags, while it drags.
 fn drag_styles_of(direction: Option<DragDirection>) -> Vec<Attribute> {
     let Some(direction) = direction else {
         return Vec::new();
@@ -1084,24 +964,15 @@ fn track_cursor_of(disable_drag: bool) -> &'static str {
     "cursor-grab active:cursor-grabbing"
 }
 
-/// The track of the slides: it moves to the active one, and a drag past
-/// 10 pixels goes to the next or the previous one.
 #[component]
 pub fn CarouselContent(
-    /// The slides, each a `CarouselItem`.
     children: Element,
-    /// Classes of the track.
-    #[props(into)]
-    class: Option<String>,
-    /// How the slides move to a new position.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
+    #[props(into)] class: Option<String>,
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
 ) -> Element {
     let carousel = use_carousel();
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut visible_items = use_signal(|| 1_usize);
-    // The page first draws the track at its start, as on the server, and
-    // the track moves to its slide from there.
     let mut is_live = use_signal(|| false);
     let settings = carousel.settings();
     let orientation = settings.orientation;
@@ -1134,7 +1005,6 @@ pub fn CarouselContent(
         drag.on_mounted(event.clone());
         page.on_mounted(event);
         spawn(async move {
-            // Reading the box makes the browser compute the first look.
             let _ = track.get_client_rect().await;
             is_live.set(true);
         });
@@ -1147,7 +1017,6 @@ pub fn CarouselContent(
         visible_items: visible_items(),
         slides_per_view: settings.slides_per_view,
     });
-    // The server writes a transform only on a track that drags.
     let mut transform = direction.map(|_| "none".to_string());
     if is_live() {
         transform = Some(track_transform_of(orientation, offset));
@@ -1191,19 +1060,10 @@ fn basis_of(slides_per_view: Option<f64>) -> Option<String> {
     Some(format!("{basis}%"))
 }
 
-/// One slide of a `CarouselContent`.
 #[component]
-pub fn CarouselItem(
-    /// The content of the slide.
-    children: Element,
-    /// Classes of the slide.
-    #[props(into)]
-    class: Option<String>,
-) -> Element {
+pub fn CarouselItem(children: Element, #[props(into)] class: Option<String>) -> Element {
     let carousel = use_carousel();
     let mut items_count = carousel.items_count;
-    // The carousel counts its slides once the page has them, as React's
-    // effect does, so the server draws no dots.
     use_effect(move || items_count += 1);
     use_drop(move || {
         let Ok(mut count) = items_count.try_write() else {

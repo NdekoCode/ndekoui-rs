@@ -9,7 +9,6 @@ use crate::components::input::Input;
 
 use super::data::SECTION;
 
-/// The search over the questions, with a button and Escape to clear it.
 #[component]
 pub fn SearchField(
     query: String,

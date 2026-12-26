@@ -8,7 +8,6 @@ pub enum DisplayMode {
 
 pub struct CohortSeed {
     pub id: &'static str,
-    /// The Monday the cohort signed up.
     pub label: &'static str,
     pub size: u32,
 }
@@ -20,7 +19,6 @@ pub struct Report {
 
 pub struct DisplayModeOption {
     pub id: DisplayMode,
-    /// What the tab carries as its value.
     pub value: &'static str,
     pub label: &'static str,
 }
@@ -45,7 +43,6 @@ pub static DISPLAY_MODES: [DisplayModeOption; 2] = [
     },
 ];
 
-/// Share of a cohort still subscribed after each week, before each cohort's own drift.
 pub const BASE_CURVE: [f64; WEEK_COUNT] = [1.0, 0.64, 0.53, 0.47, 0.43, 0.4, 0.38, 0.37];
 
 pub static COHORTS: [CohortSeed; 8] = [

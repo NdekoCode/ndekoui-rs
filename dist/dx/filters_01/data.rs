@@ -5,7 +5,6 @@ pub enum InvoiceStatus {
     Overdue,
 }
 
-/// The invoices a status tab keeps: all of them, or those of one status.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum StatusFilter {
     All,
@@ -22,7 +21,6 @@ pub struct Invoice {
     pub status: InvoiceStatus,
 }
 
-/// The lowest and the highest amount kept, in euros.
 pub type AmountRange = (f64, f64);
 
 pub struct AmountPreset {
@@ -39,8 +37,6 @@ pub struct AmountBounds {
     pub min: f64,
     pub max: f64,
     pub step: f64,
-    /// The two thumbs never come closer than this, so a range always holds
-    /// something.
     pub min_gap: f64,
 }
 
@@ -87,8 +83,6 @@ pub const STATUS_FILTERS: &[StatusOption] = &[
     },
 ];
 
-/// The word that names `filter`, as the tabs' values and the sentences
-/// write it.
 pub fn status_value_of(filter: StatusFilter) -> &'static str {
     match filter {
         StatusFilter::All => "all",

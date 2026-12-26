@@ -23,7 +23,6 @@ use super::motion_parts::Swap;
 use super::task_glyphs::IssueTypeGem;
 use super::use_copied::{copy_with_toast, use_copied};
 
-/// What the shared tooltip of the step buttons says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct TaskStepHint {
     label: &'static str,
@@ -40,7 +39,6 @@ const NEXT_TASK_HINT: TaskStepHint = TaskStepHint {
     shortcut: "J",
 };
 
-/// How many words of the title the branch name keeps.
 const BRANCH_WORDS: usize = 5;
 
 fn is_slug_char(character: char) -> bool {
@@ -53,7 +51,6 @@ fn is_slug_split(character: char) -> bool {
     !is_slug_char(character)
 }
 
-/// The title's first words, lowercase and joined by dashes.
 fn slug_of(title: &str) -> String {
     let lowered = title.to_lowercase();
     let pieces = lowered.split(is_slug_split);
@@ -63,7 +60,6 @@ fn slug_of(title: &str) -> String {
     first_words.join("-")
 }
 
-/// The git branch for the task: its owner, key and title.
 fn branch_name_of(task: &TaskDetail) -> String {
     let owner = current_user().id;
     let key = key_of(task.number);
@@ -72,7 +68,6 @@ fn branch_name_of(task: &TaskDetail) -> String {
     format!("{owner}/{lowered_key}-{slug}")
 }
 
-/// The task's key, which says "Copied" for a moment once copied.
 #[component]
 fn NumberLabel(is_copied: bool, label: String) -> Element {
     rsx! {
@@ -116,9 +111,6 @@ fn link_label_of(is_copied: bool) -> &'static str {
     "Copy link"
 }
 
-/// The page's top bar: the way back, the task's type, key and parent,
-/// where it stands in the list, arrows that walk it, a favourite star, a
-/// copy of its link and a menu of other copies.
 #[component]
 pub fn PageBand(
     task: TaskDetail,

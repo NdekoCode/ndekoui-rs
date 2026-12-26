@@ -46,15 +46,12 @@ fn period_segments() -> Vec<Segment> {
     segments.collect()
 }
 
-/// The spend of each model in the period, ordered as `MODELS`.
 fn spends_of(state: &OverviewState) -> Vec<f64> {
     let spends = MODELS.iter();
     let spends = spends.map(|model| spend_of(state, model.id));
     spends.collect()
 }
 
-/// An overview of a team's agents for one day: the requests that wait on a
-/// person, the fleet with its sub-agents, and the spend by model.
 #[component]
 pub fn AgentOps01() -> Element {
     let session = use_session(session());

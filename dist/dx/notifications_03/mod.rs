@@ -33,7 +33,6 @@ fn phase_of(phases: &Phases, notice_id: &str) -> NoticePhase {
     *phase
 }
 
-/// Writes a notice's phase into the page's phases.
 fn set_phase(phases: Signal<Phases>, notice_id: &'static str, phase: NoticePhase) {
     let mut phases = phases;
     let mut current = phases.write();
@@ -71,10 +70,6 @@ fn shown_notices_of(dismissed_ids: &[&'static str]) -> Vec<NoticeData> {
     shown
 }
 
-/// The notices, each folding open or closed as it arrives or is
-/// dismissed; or, once all are dismissed, a line that brings them back.
-/// The two fade into each other in place. A leaving pane keeps the
-/// notices it last drew.
 #[component]
 fn NoticesPane(
     notices: Vec<NoticeData>,
@@ -133,7 +128,6 @@ fn NoticesPane(
     }
 }
 
-/// One source and its state, whose badge swaps once its notice is fixed.
 #[component]
 fn SourceRow(source: Source, is_resolved: bool) -> Element {
     let state = source_state_of(&source, is_resolved);
@@ -150,9 +144,6 @@ fn SourceRow(source: Source, is_resolved: bool) -> Element {
     }
 }
 
-/// A settings page whose notices say what broke in an import or a sync
-/// and why: each one's action fixes it, the notice turns to the outcome
-/// and the source's badge follows; dismissed notices come back on demand.
 #[component]
 pub fn Notifications03() -> Element {
     let mut dismissed_ids = use_signal(Vec::<&'static str>::new);

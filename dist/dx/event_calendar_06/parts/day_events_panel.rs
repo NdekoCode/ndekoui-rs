@@ -1,5 +1,3 @@
-//! The events of one day as a list, with a heading that names the day and counts them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::PlusIcon;
@@ -12,7 +10,6 @@ use super::event_list_row::EventListRow;
 use super::types::CalendarEvent;
 use super::utils::{agenda_events_for_day, default_start_of, event_count_label_of};
 
-/// An empty day, which offers to plan an event when it can.
 #[component]
 fn EmptyDay(day: Moment, on_event_create: Option<EventHandler<Moment>>) -> Element {
     let can_create = on_event_create.is_some();
@@ -56,13 +53,11 @@ fn row_of(
     }
 }
 
-/// The events of one day as a list, with a heading that names the day and counts them.
 #[component]
 pub fn DayEventsPanel(
     day: Moment,
     events: Vec<CalendarEvent>,
     on_event_select: EventHandler<CalendarEvent>,
-    /// Offers to plan an event when the day is empty.
     on_event_create: Option<EventHandler<Moment>>,
     #[props(default)] class: String,
 ) -> Element {

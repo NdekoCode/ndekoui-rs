@@ -2,7 +2,6 @@ use crate::components::use_session::{SessionStep, StepBy};
 
 use super::data::{GROUP_COUNT, LICENSES, License, LicenseId, next_keys_of};
 
-/// Keys made per license since the page loaded.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub struct Made {
     pub desktop: u32,
@@ -10,7 +9,6 @@ pub struct Made {
 }
 
 impl Made {
-    /// The keys made so far for one license.
     pub fn of(self, id: LicenseId) -> u32 {
         match id {
             LicenseId::Desktop => self.desktop,
@@ -37,13 +35,9 @@ pub struct LicenseState {
     pub licenses: [License; 2],
     pub revealed_ids: Vec<LicenseId>,
     pub copied_id: Option<LicenseId>,
-    /// The license whose Regenerate waits for a confirm, in place under its key.
     pub confirming_id: Option<LicenseId>,
     pub regenerating_id: Option<LicenseId>,
-    /// Licenses whose key was made since the page loaded: their line says the old key stopped.
     pub fresh_ids: Vec<LicenseId>,
-    /// Keys made per license since the page loaded. A sign-in counted for an older key is
-    /// ignored.
     pub made: Made,
     pub spoken: String,
 }
@@ -77,13 +71,10 @@ pub enum LicenseAction {
 
 type Step = SessionStep<LicenseState, LicenseAction>;
 
-/// How long a new key takes to be issued.
 pub const REGENERATE_MS: u64 = 900;
 
-/// How long Copy shows its check.
 pub const COPIED_MS: u64 = 1600;
 
-/// The waits between the machines that come back with a new key: a third, two thirds, then all.
 pub const RETURN_GAPS_MS: [u64; 3] = [1500, 1300, 1200];
 
 pub const LOOP_AFTER_MS: f64 = 3200.0;
@@ -135,7 +126,6 @@ fn without(ids: &[LicenseId], id: LicenseId) -> Vec<LicenseId> {
     ids.iter().copied().filter(|other| *other != id).collect()
 }
 
-/// The ids with `id` moved, or added, to the end.
 fn with_last(ids: &[LicenseId], id: LicenseId) -> Vec<LicenseId> {
     let mut next = without(ids, id);
     next.push(id);
@@ -199,7 +189,6 @@ fn next_groups_of(id: LicenseId, made: u32) -> [&'static str; GROUP_COUNT] {
     keys[index]
 }
 
-/// Every machine signs in again with the new key, so the places in use start from none.
 fn regenerated(state: &LicenseState, id: LicenseId) -> LicenseState {
     let Some(license) = license_of(state, id) else {
         return state.clone();
@@ -266,7 +255,6 @@ pub fn reducer(state: &LicenseState, action: &LicenseAction) -> LicenseState {
     }
 }
 
-/// The key is hidden again while the last machines are still coming back.
 const HIDE_AFTER_MS: u64 = 600;
 
 fn desktop_returned(index: usize) -> LicenseAction {
@@ -281,8 +269,6 @@ fn desktop_returned(index: usize) -> LicenseAction {
     }
 }
 
-/// The key is shown and copied, then Regenerate asks first. That is where the page rests under
-/// reduced motion: the key in full and the warning that the old one stops.
 fn before_confirm() -> Vec<Step> {
     let desktop = LicenseId::Desktop;
     vec![

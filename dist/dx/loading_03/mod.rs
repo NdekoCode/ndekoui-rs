@@ -9,16 +9,12 @@ use self::parts::thinking_demo::{IndicatorState, ThinkingDemo, ThinkingDemoAgent
 use self::parts::thinking_status::{DEFAULT_LABEL, ThinkingSize, ThinkingStatus, mark_box_of};
 use self::parts::use_loops::{use_loop_gate, use_loops};
 
-/// The diamond: four points meeting at the centre, their tips 7 units out.
 const DIAMOND: &str = "M12 5 19 12 12 19 5 12Z";
 
-/// One point of the diamond, pointing up from the centre; it lengthens by
-/// stretching along its axis.
 const POINT: &str = "M12 12 8.5 8.5 12 5 15.5 8.5Z";
 
 const TURN_CYCLE_MS: f64 = 1500.0;
 
-/// Where in the cycle the quarter turn has come to rest.
 const TURNED_AT: f64 = 0.42;
 
 const GLINT_PEAK: f64 = 1.62;
@@ -29,20 +25,14 @@ const RISE_EASING: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 const FALL_EASING: &str = "cubic-bezier(0.45, 0, 0.55, 1)";
 
-/// Used where the browser cannot ease along a sampled curve.
 const FALLBACK_TURN_EASING: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// A light spring: about 3% past the quarter turn, then still.
 const SPRING_DAMPING: f64 = 0.75;
 
-/// The spring's swing has fallen to a five-hundredth of its size by the end
-/// of the turn.
 const SPRING_DECAY_RATIO: f64 = 500.0;
 
 const SPRING_SAMPLES: usize = 40;
 
-/// The point that comes up to the top as the diamond turns, and the one
-/// that comes down opposite it.
 const GLINT_ANGLE: f64 = 270.0;
 
 const ECHO_ANGLE: f64 = 90.0;
@@ -70,7 +60,6 @@ fn spring_at(progress: f64) -> f64 {
     1.0 - envelope * swing
 }
 
-/// The spring as a `linear()` easing sampled along its curve.
 fn spring_easing() -> String {
     let mut points = Vec::new();
     for index in 0..SPRING_SAMPLES {
@@ -113,10 +102,7 @@ fn turn_keyframes_of(easing: &str) -> String {
 #[derive(Clone, Copy)]
 struct Glint {
     angle: f64,
-    /// How long the point grows, as a share of its resting length.
     peak: f64,
-    /// When it starts to grow, is longest and is back, as shares of the
-    /// cycle.
     rises_at: f64,
     peaks_at: f64,
     rests_at: f64,
@@ -184,10 +170,6 @@ fn loop_of(selector: &'static str, keyframes: String, fallback: Option<String>) 
     }
 }
 
-/// The diamond snaps a quarter turn on a light spring; the point that comes
-/// up to the top lengthens and draws back, and the one opposite it answers.
-/// Its four points look alike, so each turn starts where the last one ended
-/// and every point takes its turn at the top.
 fn spark_specs() -> Vec<LoopSpec> {
     let spring = spring_easing();
     let turn = turn_keyframes_of(&spring);
@@ -215,8 +197,6 @@ fn rest_pose() -> SparkPose {
     }
 }
 
-/// Under reduced motion the spark rests a quarter turn on, its top point
-/// lit.
 fn still_pose() -> SparkPose {
     SparkPose {
         turn: TURNED,
@@ -295,8 +275,6 @@ fn SparkMark(size: ThinkingSize, is_done: bool, can_loop: bool, is_still: bool) 
     }
 }
 
-/// A researcher's turn whose thinking spark walks through its labels and
-/// lands on done.
 #[component]
 pub fn Loading03() -> Element {
     rsx! {
@@ -309,20 +287,11 @@ pub fn Loading03() -> Element {
     }
 }
 
-/// A thinking status: a small diamond in the text colour turns by quarter
-/// turns on a light spring, and the point that comes up to the top glints
-/// by lengthening, beside a label a soft light passes over. When the work
-/// is done the diamond settles and a check draws itself in its place.
 #[component]
 fn ThinkingSpark(
-    /// What the agent is doing, beside the mark and read by screen readers.
-    #[props(into, default = DEFAULT_LABEL.to_string())]
-    label: String,
+    #[props(into, default = DEFAULT_LABEL.to_string())] label: String,
     #[props(default)] size: ThinkingSize,
-    /// The work is over: the mark lands on its done state and the label
-    /// stops shimmering.
-    #[props(default)]
-    is_done: bool,
+    #[props(default)] is_done: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let gate = use_loop_gate(!is_done);

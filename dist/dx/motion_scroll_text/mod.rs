@@ -6,8 +6,6 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 const DEFAULT_OFFSET: ScrollOffset = ["start 0.85", "end 0.5"];
 
-/// Lights up the pieces of the text one after the other: each one takes an
-/// even share of the scroll. Under reduced motion they are all lit.
 const LIGHT_UP: &str = r#"
 const reducesMotion = __REDUCED__;
 const mode = '__MODE__';
@@ -39,21 +37,16 @@ if (reducesMotion) {
 }
 "#;
 
-/// What lights up as the text is scrolled through.
 #[allow(dead_code, reason = "an app uses only some of the modes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollTextMode {
-    /// One word after the other.
     #[default]
     Word,
-    /// One character after the other.
     Character,
-    /// A highlight drawn behind each word.
     Highlight,
 }
 
 impl ScrollTextMode {
-    /// The mode as the script knows it.
     fn name(self) -> &'static str {
         match self {
             Self::Word => "word",
@@ -63,7 +56,6 @@ impl ScrollTextMode {
     }
 }
 
-/// The element that holds the text.
 #[allow(dead_code, reason = "an app uses only some of the tags")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollTextTag {
@@ -78,7 +70,6 @@ pub enum ScrollTextTag {
     Span,
 }
 
-/// A word, with the space that follows it.
 #[derive(Clone, PartialEq)]
 struct Word {
     text: String,
@@ -91,7 +82,6 @@ impl Word {
     }
 }
 
-/// The words of a text.
 fn words_of(text: &str) -> Vec<Word> {
     let mut words = Vec::new();
     let mut rest = text.trim_start();
@@ -109,7 +99,6 @@ fn words_of(text: &str) -> Vec<Word> {
     words
 }
 
-/// A word at the start of the scroll, which the script lights up.
 #[component]
 fn DrawnWord(word: Word, mode: ScrollTextMode) -> Element {
     match mode {
@@ -136,22 +125,12 @@ fn DrawnWord(word: Word, mode: ScrollTextMode) -> Element {
     }
 }
 
-/// A text that lights up word by word, or character by character, as it is
-/// scrolled through. Screen readers get it whole. Under reduced motion it
-/// is drawn lit.
 #[component]
 pub fn ScrollText(
-    /// The text.
-    #[props(into)]
-    text: String,
+    #[props(into)] text: String,
     #[props(default)] mode: ScrollTextMode,
-    /// The element that holds the text: a paragraph by default.
-    #[props(default)]
-    r#as: ScrollTextTag,
-    /// Where in the scrolling area the text starts and ends lighting up.
-    #[props(default = DEFAULT_OFFSET)]
-    offset: ScrollOffset,
-    /// The scrolling area to follow, instead of the page.
+    #[props(default)] r#as: ScrollTextTag,
+    #[props(default = DEFAULT_OFFSET)] offset: ScrollOffset,
     container_ref: Option<ScrollContainer>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -161,7 +140,6 @@ pub fn ScrollText(
     let body = LIGHT_UP.replace("__REDUCED__", &reduced);
     let body = body.replace("__MODE__", mode.name());
     let body = body.replace("__OFFSET__", &offset_literal(offset));
-    // The script finds the words once, so new words start a new one.
     let word_count = words.len();
     let character_count = text.chars().count();
     let body = format!("// {word_count} words, {character_count} characters{body}");

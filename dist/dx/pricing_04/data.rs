@@ -12,7 +12,6 @@ pub struct Plan {
     pub summary: &'static str,
     pub base_price: f64,
     pub included_requests: f64,
-    /// For each thousand requests past the included ones.
     pub price_per_thousand: f64,
     pub action: &'static str,
 }
@@ -47,8 +46,6 @@ pub const PLANS: &[Plan] = &[
     },
 ];
 
-/// The volumes the track and the drag stop at, about evenly spaced on a log
-/// scale.
 pub const STOPS: &[f64] = &[
     500.0,
     600.0,

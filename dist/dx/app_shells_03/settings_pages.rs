@@ -28,7 +28,6 @@ use super::settings_kit::{
 };
 use super::sidebar_parts::PersonAvatar;
 
-/// Everything the settings pages edit.
 pub struct SettingsState {
     pub full_name: String,
     pub email: String,
@@ -46,7 +45,6 @@ pub struct SettingsState {
     pub team_name: String,
     pub team_key: String,
     pub visibility: &'static str,
-    /// Each person's role value, by person id.
     pub roles: BTreeMap<&'static str, &'static str>,
     pub statuses: Vec<PropertyValue>,
     pub labels: Vec<PropertyValue>,
@@ -148,7 +146,6 @@ fn validate_name(draft: String) -> Option<&'static str> {
     None
 }
 
-/// Whether a dot sits inside the domain, with a character on each side of it.
 fn has_inner_dot(domain: &str) -> bool {
     let mut characters = domain.chars();
     characters.next();
@@ -157,7 +154,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains('.')
 }
 
-/// Whether the draft reads as `name@company.com`: no space, one `@`, and a dot in the domain.
 fn is_email(draft: &str) -> bool {
     let has_space = draft.chars().any(char::is_whitespace);
     if has_space {
@@ -180,7 +176,6 @@ fn validate_email(draft: String) -> Option<&'static str> {
     None
 }
 
-/// Whether the draft is two to five capital letters.
 fn is_team_key(draft: &str) -> bool {
     let length = draft.chars().count();
     let has_length = (2..=5).contains(&length);
@@ -197,7 +192,6 @@ fn validate_team_key(draft: String) -> Option<&'static str> {
     None
 }
 
-/// The profile: the name, title and e-mail, the time zone, and the account's deletion.
 #[component]
 fn ProfilePage(mut settings: Signal<SettingsState>) -> Element {
     let full_name = settings.read().full_name.clone();
@@ -258,7 +252,6 @@ fn ProfilePage(mut settings: Signal<SettingsState>) -> Element {
     }
 }
 
-/// The person's own choices: the start of the week and how time tracking behaves.
 #[component]
 fn PreferencesPage(mut settings: Signal<SettingsState>) -> Element {
     let week_start = settings.read().week_start;
@@ -302,7 +295,6 @@ fn PreferencesPage(mut settings: Signal<SettingsState>) -> Element {
     }
 }
 
-/// What reaches the person by e-mail and in the inbox.
 #[component]
 fn NotificationsPage(mut settings: Signal<SettingsState>) -> Element {
     let email = settings.read().email.clone();
@@ -354,7 +346,6 @@ fn NotificationsPage(mut settings: Signal<SettingsState>) -> Element {
     }
 }
 
-/// The team's name, key and visibility, and its deletion.
 #[component]
 fn TeamGeneralPage(mut settings: Signal<SettingsState>) -> Element {
     let team_name = settings.read().team_name.clone();
@@ -417,13 +408,11 @@ fn role_line_of(is_current_user: bool, title: &'static str) -> &'static str {
     title
 }
 
-/// The role value of a person, as the select shows it.
 fn role_of(state: &SettingsState, person_id: &str) -> Option<String> {
     let role = state.roles.get(person_id)?;
     Some(role.to_string())
 }
 
-/// Records the picked role of a person, when it is one of the roles.
 fn select_role_in(
     mut settings: Signal<SettingsState>,
     person_id: &'static str,
@@ -439,7 +428,6 @@ fn select_role_in(
     settings.write().roles.insert(person_id, option.value);
 }
 
-/// A member of the team: their face, name and title, and the role they hold.
 #[component]
 fn MemberRow(person: &'static Person, settings: Signal<SettingsState>) -> Element {
     let is_current_user = person.id == CURRENT_USER_ID;
@@ -483,7 +471,6 @@ fn MemberRow(person: &'static Person, settings: Signal<SettingsState>) -> Elemen
     }
 }
 
-/// The members of the team, each with the role they hold.
 #[component]
 fn TeamMembersPage(settings: Signal<SettingsState>) -> Element {
     let section_title = format!("{} members", PEOPLE.len());
@@ -504,7 +491,6 @@ fn is_status(kind: &str) -> bool {
     kind == STATUS_KIND
 }
 
-/// The picture of a value: a tile in its colour for a status, the label itself as a chip.
 fn value_tile_of(value: &PropertyValue, kind: &'static str) -> Element {
     if is_status(kind) {
         let tile_style = format!("--chip:{}", value.color);
@@ -519,7 +505,6 @@ fn value_tile_of(value: &PropertyValue, kind: &'static str) -> Element {
     }
 }
 
-/// A row of a property list, opening into its place and closing when it leaves.
 #[component]
 fn ValueRow(value: PropertyValue, kind: &'static str, presence: PresenceRow) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -557,7 +542,6 @@ fn is_taken(values: &[PropertyValue], lower_name: &str) -> bool {
     names.any(|name| name == lower_name)
 }
 
-/// What keeps a name from being added: empty, or already taken in any case.
 fn add_problem_of(kind: &str, name: &str, values: &[PropertyValue]) -> Option<String> {
     if name.is_empty() {
         return Some(format!("Enter the name of the {kind}."));
@@ -582,7 +566,6 @@ fn stop_on_escape(event: KeyboardEvent, is_adding: Signal<bool>, error: Signal<O
     stop_adding(is_adding, error);
 }
 
-/// The values of a property, then a form that adds one at the end of the list.
 #[component]
 fn PropertyList(
     kind: &'static str,
@@ -676,7 +659,6 @@ fn PropertyList(
     }
 }
 
-/// A new value at the end of the list, its colour taken in turn and its id from its name.
 fn new_value_of(name: String, values: &[PropertyValue]) -> PropertyValue {
     let count = values.len();
     let color_index = count % NEW_VALUE_COLORS.len();
@@ -697,7 +679,6 @@ fn add_value_to(values: &mut Vec<PropertyValue>, name: String) {
     values.push(added);
 }
 
-/// The statuses of the board, with a way to add one.
 #[component]
 fn StatusesPage(mut settings: Signal<SettingsState>) -> Element {
     let statuses = settings.read().statuses.clone();
@@ -714,7 +695,6 @@ fn StatusesPage(mut settings: Signal<SettingsState>) -> Element {
     }
 }
 
-/// The labels of the tasks, with a way to add one.
 #[component]
 fn LabelsPage(mut settings: Signal<SettingsState>) -> Element {
     let labels = settings.read().labels.clone();
@@ -731,7 +711,6 @@ fn LabelsPage(mut settings: Signal<SettingsState>) -> Element {
     }
 }
 
-/// The settings page `page_id` names.
 #[component]
 pub fn SettingsView(page_id: PageId, settings: Signal<SettingsState>) -> Element {
     match page_id {

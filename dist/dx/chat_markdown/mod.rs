@@ -1,9 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! Markdown in a chat reply, drawn as ndekoui draws it with `react-markdown`,
-//! GitHub's extensions and `remark-breaks`: headings a step smaller, quiet
-//! lists and quotes, fenced code in a code block, and links to other sites
-//! opening in a new tab.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::markdown::{Align, Block, Inline, ListItem, blocks_of, is_external_href};
@@ -34,11 +28,8 @@ const TABLE_HEAD: &str =
 
 const TABLE_CELL: &str = "hairline-b border-border px-2 py-1.5 align-top";
 
-/// The language of fenced code that names none.
 const PLAIN_LANGUAGE: &str = "text";
 
-/// The line break `react-markdown` writes between the parts of a list or a
-/// quote.
 const LINE: &str = "\n";
 
 fn classes_of(base: &str, caller_class: Option<String>) -> String {
@@ -50,8 +41,6 @@ fn is_language_part(character: char) -> bool {
     character.is_ascii_alphanumeric() || "_+#-".contains(character)
 }
 
-/// The language a code block shows: the start of the fence's language that
-/// a class name can hold, `text` when there is none.
 fn language_of(fence_language: Option<String>) -> String {
     let named = fence_language.unwrap_or_default();
     let language: String = named.chars().take_while(|c| is_language_part(*c)).collect();
@@ -159,8 +148,6 @@ fn code_element(fence_language: Option<String>, code: String) -> Element {
     }
 }
 
-/// Blocks with a line break before, between and after them, as a quote
-/// holds them.
 fn spaced_elements(blocks: Vec<Block>) -> Element {
     rsx! {
         {LINE}
@@ -171,7 +158,6 @@ fn spaced_elements(blocks: Vec<Block>) -> Element {
     }
 }
 
-/// A paragraph of a list item, with the item's checkbox when it is a task.
 struct ItemParagraph {
     checkbox: Option<bool>,
     inlines: Vec<Inline>,
@@ -194,8 +180,6 @@ impl ItemParagraph {
     }
 }
 
-/// A part of a list item: a paragraph, which a tight list draws without
-/// its `p`, or any other block.
 enum ItemPart {
     Paragraph(ItemParagraph),
     Block(Block),
@@ -229,8 +213,6 @@ fn item_parts_of(item: ListItem) -> Vec<ItemPart> {
     parts
 }
 
-/// Whether a list item ends on a line break: a loose item always does, a
-/// tight one when its last part is not a paragraph.
 fn ends_with_line(parts: &[ItemPart], is_loose: bool) -> bool {
     let Some(tail) = parts.last() else {
         return false;
@@ -372,21 +354,13 @@ fn block_element(block: Block) -> Element {
     }
 }
 
-/// One block, drawn again only when it changes.
 #[component]
 fn MarkdownBlock(block: Block) -> Element {
     block_element(block)
 }
 
-/// Draws `text` as markdown. Each block draws again only when its own text
-/// changes, so a streamed reply redraws its last block alone.
 #[component]
-pub fn Markdown(
-    /// The markdown, React's string child.
-    #[props(into)]
-    text: String,
-    #[props(into)] class: Option<String>,
-) -> Element {
+pub fn Markdown(#[props(into)] text: String, #[props(into)] class: Option<String>) -> Element {
     let classes = classes_of(MARKDOWN, class);
     let blocks = blocks_of(&text);
 

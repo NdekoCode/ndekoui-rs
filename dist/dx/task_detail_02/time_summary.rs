@@ -70,7 +70,6 @@ fn share_of(minutes: u32, worked: u32) -> f64 {
     minutes_share / worked_share
 }
 
-/// One person's share of the time tracked.
 #[component]
 fn WorkedRow(entry: WorkedTime, worked: u32) -> Element {
     let person = person_of(entry.person_id);
@@ -94,7 +93,6 @@ fn WorkedRow(entry: WorkedTime, worked: u32) -> Element {
     }
 }
 
-/// The time tracked on the task against its estimate, then who tracked it.
 #[component]
 pub fn TimeSummary(task: TaskDetail) -> Element {
     let worked = worked_minutes_of(&task);

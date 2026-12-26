@@ -21,8 +21,6 @@ use super::motion_parts::{MorphText, Swap, fade_presence, height_presence_of};
 
 const INVALID_HINT: &str = "Enter an email address such as name@example.com";
 
-/// A card that names one kind of toast and holds the control that raises
-/// it.
 #[component]
 fn Tile(title: &'static str, line: &'static str, children: Element) -> Element {
     rsx! {
@@ -38,8 +36,6 @@ fn Tile(title: &'static str, line: &'static str, children: Element) -> Element {
     }
 }
 
-/// An invite form: a valid address raises a success toast, an invalid one
-/// a message under the field.
 #[component]
 pub fn InviteTile() -> Element {
     let field_id = use_id();
@@ -110,7 +106,6 @@ fn show_save_failure() {
     toast::error("Couldn’t save the estimate", options);
 }
 
-/// A save that fails: the error toast says why and offers a retry.
 #[component]
 pub fn EstimateTile() -> Element {
     rsx! {
@@ -169,8 +164,6 @@ fn ready_title() -> Element {
     }
 }
 
-/// An export that takes a moment: one toast shows it running, then
-/// becomes its result.
 #[component]
 pub fn ExportTile() -> Element {
     let mut is_exporting = use_signal(|| false);
@@ -206,8 +199,6 @@ pub fn ExportTile() -> Element {
     }
 }
 
-/// The task row, or once archived the note that restores it: the row
-/// folds closed as it leaves, the note fades in its place.
 #[component]
 fn TaskPane(
     is_archived: bool,
@@ -262,8 +253,6 @@ fn TaskPane(
     }
 }
 
-/// The archived note only fades; the task row folds open and closed, or
-/// only fades under reduced motion.
 fn task_motion_of(is_archived: bool, should_reduce_motion: bool) -> PresenceMotion {
     if is_archived {
         return fade_presence();
@@ -276,7 +265,6 @@ fn restore_task(is_archived: Signal<bool>) {
     archived.set(false);
 }
 
-/// A task archived at once, with an undo toast that brings it back.
 #[component]
 pub fn ArchiveTile() -> Element {
     let mut is_archived = use_signal(|| false);

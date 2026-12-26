@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// A browser select on the field recipe, with a label.
 #[component]
 pub fn Select01() -> Element {
     let id = use_id();

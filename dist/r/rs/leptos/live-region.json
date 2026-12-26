@@ -14,8 +14,8 @@
       "path": "registry/leptos/ui/live_region.rs",
       "type": "registry:ui",
       "target": "src/components/ui/live_region.rs",
-      "sha256": "4487d2235ea2918542abf4755608107a56c05ff3464109812ba6ec8fba38e1a2",
-      "content": "use leptos::prelude::*;\n\n/// The text of the region, or none while the message is empty, so the\n/// region holds no text at all, as React draws an empty message.\nfn text_of(message: String) -> Option<String> {\n    let is_empty = message.is_empty();\n    if is_empty {\n        return None;\n    }\n    Some(message)\n}\n\n/// A line only screen readers hear: each new `message` is read out once,\n/// whole, without moving focus.\n#[component]\npub fn LiveRegion(\n    /// What screen readers say.\n    #[prop(into)]\n    message: Signal<String>,\n) -> impl IntoView {\n    let text = move || text_of(message.get());\n\n    view! {\n        <p aria-live=\"polite\" aria-atomic=\"true\" class=\"sr-only\">\n            {text}\n        </p>\n    }\n}\n"
+      "sha256": "30c0c6b2d66bb32879fb194c3404e9b5e0ae4de0cf949acadc192f5a818607d4",
+      "content": "use leptos::prelude::*;\n\nfn text_of(message: String) -> Option<String> {\n    let is_empty = message.is_empty();\n    if is_empty {\n        return None;\n    }\n    Some(message)\n}\n\n#[component]\npub fn LiveRegion(#[prop(into)] message: Signal<String>) -> impl IntoView {\n    let text = move || text_of(message.get());\n\n    view! {\n        <p aria-live=\"polite\" aria-atomic=\"true\" class=\"sr-only\">\n            {text}\n        </p>\n    }\n}\n"
     }
   ],
   "categories": [

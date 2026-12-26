@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// An asterisk after the label marks a field the form needs.
 #[component]
 pub fn Select09() -> Element {
     let id = use_id();

@@ -92,7 +92,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Each person shows an avatar, a name and a handle.
 #[component]
 pub fn Table02() -> Element {
     rsx! {

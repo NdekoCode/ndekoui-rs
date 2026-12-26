@@ -11,8 +11,6 @@ use super::period_data::{GoalResult, PeriodData};
 
 const TICK_COUNT: usize = 28;
 
-/// Each tick follows the one before by this long, so a meter fills like a wave and no two
-/// meters move at once alone.
 const TICK_WAVE_MS: usize = 14;
 
 const TICK: &str = "min-w-0 flex-1 rounded-[2px] transition-colors duration-300";
@@ -50,7 +48,6 @@ fn whole_percent_of(share: f64) -> f64 {
     percent.round()
 }
 
-/// One goal as a row of ticks: filled up to its share, green once it is reached.
 #[component]
 fn TickMeter(label: &'static str, noun: &'static str, result: GoalResult) -> Element {
     let filled = filled_of(result.share);
@@ -80,7 +77,6 @@ fn TickMeter(label: &'static str, noun: &'static str, result: GoalResult) -> Ele
     }
 }
 
-/// How far each goal of the period has come against its target.
 #[component]
 pub fn GoalMeters(data: &'static PeriodData) -> Element {
     let results = data.goals.iter().copied();

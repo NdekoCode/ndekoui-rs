@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/badge/badge_09.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_09.rs",
-      "sha256": "f96d7830c9cb851ffb29af2b47395272260e1b633c6f53ff88ac00c68bd1b794",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n/// An outline badge with a warning dot.\n#[component]\npub fn Badge09() -> impl IntoView {\n    view! {\n        <Badge variant=BadgeVariant::Outline class=\"gap-1.5\">\n            <span class=\"bg-warning size-1.5 rounded-full\" aria-hidden=\"true\" />\n            \"Pending\"\n        </Badge>\n    }\n}\n"
+      "sha256": "027bf608826c855e7b87787fd5e4d4c498a0bc5851f9898278331ac986d1d14b",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n#[component]\npub fn Badge09() -> impl IntoView {\n    view! {\n        <Badge variant=BadgeVariant::Outline class=\"gap-1.5\">\n            <span class=\"bg-warning size-1.5 rounded-full\" aria-hidden=\"true\" />\n            \"Pending\"\n        </Badge>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/badge/badge_08.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_08.rs",
-      "sha256": "7f486bc884232049849097eaeab548565c336071ff924b1b7c63f19ecc9ee5b9",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n/// An outline badge with a success dot.\n#[component]\npub fn Badge08() -> impl IntoView {\n    view! {\n        <Badge variant=BadgeVariant::Outline class=\"gap-1.5\">\n            <span class=\"bg-success size-1.5 rounded-full\" aria-hidden=\"true\" />\n            \"Active\"\n        </Badge>\n    }\n}\n"
+      "sha256": "a5eda8ed75910ac42624ff1c9027d67acdae84aea7516cc05d70771b6503fb42",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n#[component]\npub fn Badge08() -> impl IntoView {\n    view! {\n        <Badge variant=BadgeVariant::Outline class=\"gap-1.5\">\n            <span class=\"bg-success size-1.5 rounded-full\" aria-hidden=\"true\" />\n            \"Active\"\n        </Badge>\n    }\n}\n"
     }
   ],
   "categories": [

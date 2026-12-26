@@ -29,17 +29,14 @@ const PLANS: [Plan; 3] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn plan_item_label(row: &Plan) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `PLANS`.
 fn plans_item_labels() -> Vec<ItemLabel> {
     PLANS.iter().map(plan_item_label).collect()
 }
 
-/// Each plan has a line of detail in the list; the trigger keeps the name.
 #[component]
 pub fn Select36() -> Element {
     let items = plans_item_labels();

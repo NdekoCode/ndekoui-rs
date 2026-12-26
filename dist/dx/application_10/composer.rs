@@ -16,8 +16,6 @@ fn is_send_key(event: &KeyboardEvent) -> bool {
     is_plain_enter && !is_composing
 }
 
-/// Where the person types the question, sending on Enter while the field
-/// can send.
 #[component]
 pub fn Composer(
     draft: String,
@@ -29,8 +27,6 @@ pub fn Composer(
 ) -> Element {
     let mut is_mounted = use_signal(|| false);
     let send_class = pressed_solid_of(is_send_pressed);
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_value = is_mounted().then_some(draft);
     let handle_keys = move |event: KeyboardEvent| {
         if !is_send_key(&event) {

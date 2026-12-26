@@ -1,7 +1,3 @@
-//! One member as a row of the table surface, on the columns of the card
-//! view: who they are, the task they hold with its status, the time tracked
-//! today, the estimate, and today's activity folding open under the row.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{
@@ -31,7 +27,6 @@ use super::member_parts::{
     format_duration, row_presence_of, total_today_of, worked_today_of,
 };
 
-/// What a row can change about its member; the team page runs them.
 #[derive(Clone, Copy, PartialEq)]
 pub struct MemberActions {
     pub assign_task: Callback<(&'static str, MemberTask)>,
@@ -112,9 +107,6 @@ const PANEL_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const PANEL_OUT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// The spring `AnimatedSize` resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the list follows,
-/// instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const PANEL_PRESENCE: PresenceMotion = PresenceMotion {
@@ -181,7 +173,6 @@ fn controls_of(is_open: bool, panel_id: &str) -> Option<String> {
     None
 }
 
-/// The share of the day's total `minutes` make, in whole percents.
 fn share_of(minutes: u32, total: u32) -> u32 {
     if total == 0 {
         return 0;
@@ -243,7 +234,6 @@ fn manager_note_of(role: Role) -> &'static str {
     ""
 }
 
-/// The open tasks, one press away from the member.
 #[component]
 fn AssignTaskMenu(
     name: &'static str,
@@ -277,9 +267,6 @@ fn AssignTaskMenu(
     }
 }
 
-/// One face of the task cell, sliding up as the next task takes its place:
-/// the task with its kind, number, status chip and title, or a way to
-/// assign one.
 #[component]
 fn TaskSlot(
     task: Option<MemberTask>,
@@ -323,8 +310,6 @@ fn TaskSlot(
     }
 }
 
-/// The task the member holds, or a way to assign one; the two swap in
-/// place.
 #[component]
 fn TaskCell(member: Member, open_tasks: Vec<MemberTask>, actions: MemberActions) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -347,8 +332,6 @@ fn TaskCell(member: Member, open_tasks: Vec<MemberTask>, actions: MemberActions)
     }
 }
 
-/// The actions on a member: unassign their task, change their role, remove
-/// them.
 #[component]
 fn MemberMenu(member: Member, actions: MemberActions) -> Element {
     let member_id = member.id;
@@ -406,8 +389,6 @@ fn MemberMenu(member: Member, actions: MemberActions) -> Element {
     }
 }
 
-/// One task of the day: its time and its share of the total, the bar
-/// growing as time is added.
 #[component]
 fn ActivityRow(entry: ActivityEntry, total: u32) -> Element {
     let share = share_of(entry.minutes, total);
@@ -434,8 +415,6 @@ fn ActivityRow(entry: ActivityEntry, total: u32) -> Element {
     }
 }
 
-/// Today's tasks of the member with their time, and quick buttons that
-/// add time to the task they hold.
 #[component]
 fn ActivityPanel(member: Member, panel_id: String, actions: MemberActions) -> Element {
     let member_id = member.id;
@@ -477,7 +456,6 @@ fn ActivityPanel(member: Member, panel_id: String, actions: MemberActions) -> El
     }
 }
 
-/// A phone shows the task under the name, as the task column is hidden.
 #[component]
 fn PhoneTaskLine(task: Option<MemberTask>) -> Element {
     let Some(task) = task else {
@@ -494,7 +472,6 @@ fn PhoneTaskLine(task: Option<MemberTask>) -> Element {
     }
 }
 
-/// The day's total, pressed to fold today's activity open.
 #[component]
 fn TotalPill(
     name: &'static str,
@@ -522,8 +499,6 @@ fn TotalPill(
     }
 }
 
-/// One member as a row of the table surface, on the columns of the card
-/// view.
 #[component]
 pub fn MemberRow(
     member: Member,

@@ -62,10 +62,8 @@ impl ChangeId {
 
 pub struct TrackedChange {
     pub author: AgentId,
-    /// What the suggestion strikes out; empty for a pure insertion.
     pub removed: &'static str,
     pub inserted: &'static str,
-    /// A short name for the table.
     pub summary: &'static str,
 }
 

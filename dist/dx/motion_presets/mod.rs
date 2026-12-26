@@ -1,6 +1,3 @@
-//! The easings, springs and presence presets the AI pieces share, each with
-//! its reduced-motion fallback.
-
 #![allow(dead_code, reason = "a project uses only some of the presets")]
 
 use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};
@@ -98,8 +95,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A row added to or removed from a list: its height and opacity change, its
-/// spacing sits inside it.
 pub fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;

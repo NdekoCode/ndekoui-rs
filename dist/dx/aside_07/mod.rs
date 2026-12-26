@@ -11,8 +11,6 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::input::Input;
 use crate::components::kbd::{Kbd, KbdGroup};
 
-/// Each stroke is a set of keys pressed together; several strokes are
-/// pressed one after the other.
 struct Shortcut {
     label: &'static str,
     strokes: &'static [&'static [&'static str]],
@@ -120,14 +118,12 @@ fn match_count_label(count: usize) -> String {
     format!("{count} shortcuts")
 }
 
-/// The indices of a group's shortcuts that match the query.
 fn matching_shortcuts_of(group: &ShortcutGroup, query: &str) -> Vec<usize> {
     let shortcuts = group.shortcuts.iter().enumerate();
     let matching = shortcuts.filter(|(_, shortcut)| matches_query(shortcut, query));
     matching.map(|(index, _)| index).collect()
 }
 
-/// The indices of the groups with at least one matching shortcut.
 fn visible_groups_of(query: &str) -> Vec<usize> {
     let groups = GROUPS.iter().enumerate();
     let visible = groups.filter(|(_, group)| !matching_shortcuts_of(group, query).is_empty());
@@ -141,8 +137,6 @@ fn match_count_of(query: &str) -> usize {
     counts.sum()
 }
 
-/// The label cut around the first match of the query: before, match,
-/// after.
 fn match_parts_of(
     label: &'static str,
     query: &str,
@@ -159,7 +153,6 @@ fn match_parts_of(
     Some((before, matched, after))
 }
 
-/// A shortcut's label with the first match of the query marked.
 #[component]
 fn HighlightedLabel(label: &'static str, query: String) -> Element {
     let parts = match_parts_of(label, &query);
@@ -177,7 +170,6 @@ fn HighlightedLabel(label: &'static str, query: String) -> Element {
     }
 }
 
-/// The keys of a shortcut, each stroke after the first preceded by "then".
 #[component]
 fn Strokes(strokes: &'static [&'static [&'static str]]) -> Element {
     rsx! {
@@ -198,7 +190,6 @@ fn Strokes(strokes: &'static [&'static [&'static str]]) -> Element {
     }
 }
 
-/// One shortcut row, opening or collapsing as the filter keeps or drops it.
 #[component]
 fn ShortcutRow(
     group_index: usize,
@@ -224,7 +215,6 @@ fn ShortcutRow(
     }
 }
 
-/// A group of shortcuts with its title, holding only the matching rows.
 #[component]
 fn GroupSection(
     group_index: usize,
@@ -260,8 +250,6 @@ fn GroupSection(
     }
 }
 
-/// The shortcuts, filtered by what the field holds, each group and row
-/// opening or collapsing as the filter changes.
 #[component]
 fn KeyboardShortcuts() -> Element {
     let mut query = use_signal(String::new);
@@ -340,8 +328,6 @@ fn keyboard_shortcuts(_: ()) -> Element {
     }
 }
 
-/// A keyboard shortcuts panel with a filter that highlights the matching
-/// words.
 #[component]
 pub fn Aside07() -> Element {
     rsx! {

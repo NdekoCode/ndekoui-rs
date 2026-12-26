@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_12.rs",
       "type": "registry:component",
       "target": "src/components/input/input_12.rs",
-      "sha256": "a35037c13126d26462c8e1933801dc7f06d976a7524536e7a7b3372247c66a07",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A domain ending written inside the field after the name.\n#[component]\npub fn Input12() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Domain\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer pe-11\" attr:placeholder=\"acme\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 text-[13px] select-none peer-disabled:opacity-50\"\n                >\n                    \".com\"\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
+      "sha256": "6dff8349bf53d56ece5724ba32a84dc4dc4de2168c07ed2dcee49a090b1432ff",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input12() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Domain\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer pe-11\" attr:placeholder=\"acme\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 text-[13px] select-none peer-disabled:opacity-50\"\n                >\n                    \".com\"\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

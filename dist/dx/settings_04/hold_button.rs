@@ -26,8 +26,6 @@ const SCALE_FILL: &str = "origin-left scale-x-0 transition-[scale] duration-200 
 
 const SCALE_FILL_HOLDING: &str = "scale-x-100 duration-[2000ms] ease-linear";
 
-/// The resting fill and what holding adds to it: the fill crosses the pill on a transform;
-/// reduced motion keeps the same two seconds as a fade.
 fn fill_parts_of(should_reduce_motion: bool) -> [&'static str; 2] {
     if should_reduce_motion {
         return [FADE_FILL, FADE_FILL_HOLDING];
@@ -80,10 +78,6 @@ fn stop_hold(mut is_holding: Signal<bool>) {
     is_holding.set(false);
 }
 
-/// A destructive action that asks for intent: two seconds pressed fill the pill, a release
-/// drains it in 200ms. `hint` is read after the label: what holding does, and for how long. While
-/// `is_demo_holding`, the demonstration holds the button down: the fill runs as it would under a
-/// finger.
 #[component]
 pub fn HoldButton(
     label: &'static str,
@@ -101,7 +95,6 @@ pub fn HoldButton(
     let shown_label = label_of(is_filling, label);
     let demo_press = demo_press_of(is_demo_holding);
     let button_class = cn(&[HOLD_BUTTON, demo_press]);
-    // The hold completes after two seconds; letting go earlier, or leaving, clears it.
     use_cleanup_effect(move || {
         if !is_holding() {
             return;

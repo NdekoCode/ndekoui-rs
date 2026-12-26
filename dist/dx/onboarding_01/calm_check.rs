@@ -5,16 +5,12 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 const CHECK_PATH: &str = "M2.6 6.4 4.9 8.7 9.5 3.6";
 
-/// The stroke's dashes at `pathLength: 0`, as motion writes them.
 const NOT_DRAWN: &str = "0 1";
 
-/// The stroke's dashes at `pathLength: 1`.
 const DRAWN: &str = "1 1";
 
-/// `DRAW`: the stroke draws in 320ms after 100ms, on `EASE_OUT_STRONG`.
 const DRAW: &str = "transition: stroke-dasharray 320ms cubic-bezier(0.23, 1, 0.32, 1) 100ms";
 
-/// Where the stroke stands.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Look {
     NotDrawn,
@@ -22,7 +18,6 @@ enum Look {
     Drawn,
 }
 
-/// Reduced motion shows the stroke drawn from the start.
 fn first_look_of(should_reduce_motion: bool) -> Look {
     if should_reduce_motion {
         return Look::Drawn;
@@ -44,17 +39,12 @@ fn stroke_style_of(look: Look) -> Option<&'static str> {
     None
 }
 
-/// The larger mark of the message that says every step is done. Its stroke
-/// draws itself when it mounts; reduced motion shows it drawn.
 #[component]
 pub fn CalmCheck() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first_look = first_look_of(*should_reduce_motion.peek());
     let mut look = use_signal(|| first_look);
     let mut path = use_signal(|| None::<Rc<MountedData>>);
-    // Effects run once the page has the render, and never on the server.
-    // Reading the stroke's box makes the page take its first look, so the
-    // next one moves from it.
     use_effect(move || {
         let Some(element) = path() else {
             return;

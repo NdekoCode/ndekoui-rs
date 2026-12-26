@@ -7,7 +7,6 @@ use crate::components::dropdown_menu::{DropdownMenu, DropdownMenuContent, Dropdo
 use crate::components::kbd::Kbd;
 use crate::components::tooltip::{Tooltip, TooltipContent, TooltipMenuTrigger};
 
-/// What the create menu makes.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CreateKind {
     Task,
@@ -29,8 +28,6 @@ fn menu_align_of(is_collapsed: bool) -> Align {
     Align::End
 }
 
-/// The plus button beside the search: a new task, a new project or an invitation. On the rail
-/// it names itself in a tooltip and its menu opens to the right.
 #[component]
 pub fn QuickCreateMenu(is_collapsed: bool, on_create: EventHandler<CreateKind>) -> Element {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Icon);

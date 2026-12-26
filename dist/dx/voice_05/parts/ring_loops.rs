@@ -1,21 +1,6 @@
-//! The laps of a ring's bars, made and steered in the page: Dioxus desktop
-//! and mobile run Rust outside the webview, so the script holds the
-//! animations and the component sends it what changes.
-
 use super::ring_geometry::{LAP_MS, RingSpec, keyframes_json_of, lap_delay_of, lap_keyframes_of};
 use super::ring_pace::BASE_PACE;
 
-/// One animation per bar on transform and opacity, all with the same
-/// keyframes: the browser's own animation engine plays them, so the page
-/// does no work per frame. Every bar changes speed in the same task, so
-/// the peak keeps its shape. A cancelled animation is left alone: playing
-/// or even pausing it would bring it back and hold its bar in a pose its
-/// ring has already left. When the ring goes quiet each bar glides from
-/// the pose its lap left it in back to its resting style, unless reduced
-/// motion stopped it or the ring is gone.
-///
-/// It takes `[kind, value, rate]` messages: `still`, `loop` and `live`
-/// with 1 or 0, `pace` with the pace and its playback rate, and `close`.
 const RING_LOOPS: &str = r#"
 await new Promise(requestAnimationFrame);
 const root = document.querySelector(`__SELECTOR__`);
@@ -149,7 +134,6 @@ fn delays_json_of(bars: usize) -> String {
     format!("[{joined}]")
 }
 
-/// The script that plays the laps of the ring the CSS `selector` finds.
 pub fn ring_script_of(selector: &str, spec: RingSpec) -> String {
     let keyframes = lap_keyframes_of(spec);
     let keyframes = keyframes_json_of(&keyframes);

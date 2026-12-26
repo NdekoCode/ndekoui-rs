@@ -6,7 +6,6 @@ use crate::components::button::Button;
 
 const BASE_STARS: i32 = 729;
 
-/// A primary star button with a quiet count.
 #[component]
 pub fn Button44() -> Element {
     let mut is_starred = use_signal(|| false);

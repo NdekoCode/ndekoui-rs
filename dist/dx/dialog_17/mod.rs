@@ -50,7 +50,6 @@ const PLAN_TILE: &str = concat!(
 const FIELD_REVEAL_TRANSITION: Transition =
     Transition::tween(0.2, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-/// The coupon field fades in, and never leaves.
 const FIELD_REVEAL_VARIANTS: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -67,7 +66,6 @@ const FIELD_REVEAL_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A billing period, card fields and a coupon field on demand.
 #[component]
 pub fn Dialog17() -> Element {
     let id = use_id();
@@ -90,8 +88,6 @@ pub fn Dialog17() -> Element {
         should_focus_coupon.set(true);
         is_coupon_shown.set(true);
     };
-    // The coupon field takes the focus as "Add coupon" shows it, not as
-    // the dialog opens again on it.
     let focus_coupon = move |event: MountedEvent| {
         let should_focus = *should_focus_coupon.peek();
         if !should_focus {

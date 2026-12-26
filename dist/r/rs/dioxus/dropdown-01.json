@@ -22,8 +22,8 @@
       "path": "registry/dioxus/components/dropdown/dropdown_01.rs",
       "type": "registry:component",
       "target": "src/components/dropdown/dropdown_01.rs",
-      "sha256": "35bfeb23df501ae1a50024e422c72bc9448cee99afe556ee04fd202cc668bb55",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::EllipsisIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,\n};\n\n/// A ghost icon button that opens four plain actions.\n#[component]\npub fn Dropdown01() -> Element {\n    let class = cn(&[&button_variants(ButtonVariant::Ghost, ButtonSize::Icon)]);\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class, aria_label: \"More actions\", EllipsisIcon {\n            } }\n            DropdownMenuContent {\n                DropdownMenuItem { \"Rename\" }\n                DropdownMenuItem { \"Duplicate\" }\n                DropdownMenuItem { \"Copy link\" }\n                DropdownMenuItem { \"Archive\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "edf3dfd70ab05ee16a2e5fe0cb8701b526f9252e31d6594a17ffb666dc2ab4fa",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::EllipsisIcon;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,\n};\n\n#[component]\npub fn Dropdown01() -> Element {\n    let class = cn(&[&button_variants(ButtonVariant::Ghost, ButtonSize::Icon)]);\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class, aria_label: \"More actions\", EllipsisIcon {\n            } }\n            DropdownMenuContent {\n                DropdownMenuItem { \"Rename\" }\n                DropdownMenuItem { \"Duplicate\" }\n                DropdownMenuItem { \"Copy link\" }\n                DropdownMenuItem { \"Archive\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -25,7 +25,6 @@ use self::report_frame::{
 };
 use self::workstream_table::WorkstreamTable;
 
-/// Which workstreams the table shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum RowFilter {
     All,
@@ -129,7 +128,6 @@ fn totals_when<Value>(is_shown: bool, value: Value) -> Option<Value> {
     None
 }
 
-/// The first load: the goal card and the table as placeholders.
 #[component]
 fn HealthSkeleton() -> Element {
     let goal_class = cn(&[REPORT_SURFACE, "flex flex-col gap-4 p-5"]);
@@ -153,9 +151,6 @@ fn HealthSkeleton() -> Element {
     }
 }
 
-/// A sprint's health: the goal against the pace, and each workstream with its lead, figures and
-/// health, filtered to the ones that need attention, with a sprint switch that keeps the last
-/// result on screen while the next loads.
 #[component]
 pub fn Dashboards03() -> Element {
     let load = use_simulated_load(CURRENT_SPRINT);

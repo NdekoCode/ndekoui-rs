@@ -99,7 +99,6 @@ fn ThemeSketch(theme: ThemeName) -> Element {
     }
 }
 
-/// Small sketches of the light, dark and system themes to pick from.
 #[component]
 pub fn Radio19() -> Element {
     let caption_id = use_id();

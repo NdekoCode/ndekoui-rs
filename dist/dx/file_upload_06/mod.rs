@@ -71,7 +71,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a tile shows of a file.
 #[derive(Clone, PartialEq)]
 struct Tile {
     id: String,
@@ -116,7 +115,6 @@ fn background_of(url: &str) -> String {
     format!("background-image:url({url})")
 }
 
-/// The preview of a file the reader picked; a stored file shows a glyph.
 fn local_preview_of(file: &FileWithPreview) -> Option<String> {
     let UploadedFile::Picked(_) = &file.file else {
         return None;
@@ -140,14 +138,11 @@ fn tiles_of(files: &[FileWithPreview]) -> Vec<Tile> {
     files.iter().map(tile_of).collect()
 }
 
-/// The order of the tiles, which the grid's slide follows.
 fn layout_of(tiles: &[Tile]) -> String {
     let ids: Vec<&str> = tiles.iter().map(|tile| tile.id.as_str()).collect();
     ids.join("\n")
 }
 
-/// A drop zone that fills with a grid of image tiles, each removable, the
-/// others gliding to close the gap.
 #[component]
 pub fn FileUpload06() -> Element {
     let options = FileUploadOptions {
@@ -240,8 +235,6 @@ pub fn FileUpload06() -> Element {
     }
 }
 
-/// The grid of tiles. Its rows start at rest each time it appears, as the
-/// list is made again with the grid.
 #[component]
 fn TileGrid(tiles: Vec<Tile>, on_remove: EventHandler<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -249,7 +242,6 @@ fn TileGrid(tiles: Vec<Tile>, on_remove: EventHandler<String>) -> Element {
     let tile_motion = tile_variants_of(reduce);
     let layout = layout_of(&tiles);
     let slide = use_layout_slide();
-    // Measures the tiles before the grid below changes the page.
     slide.follow(&layout, &LAYOUT_TRANSITION, reduce);
     let rows = use_presence_list(
         &tiles,
@@ -275,7 +267,6 @@ fn TileGrid(tiles: Vec<Tile>, on_remove: EventHandler<String>) -> Element {
     }
 }
 
-/// One image tile with its remove badge, entering and leaving its place.
 #[component]
 fn TileRow(
     tile: Tile,
@@ -305,7 +296,6 @@ fn TileRow(
     }
 }
 
-/// The picked image, or an image glyph for a stored file.
 #[component]
 fn Thumbnail(tile: Tile) -> Element {
     let Some(url) = tile.preview else {

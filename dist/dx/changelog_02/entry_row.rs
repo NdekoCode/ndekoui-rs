@@ -40,8 +40,6 @@ fn detail_labels() -> Vec<String> {
     labels.collect()
 }
 
-/// One entry of the log: its day, title, kind and summary, a button that copies its link, and
-/// its changes folding open under Show details.
 #[component]
 pub fn EntryRow(
     entry: Entry,

@@ -9,7 +9,6 @@ use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A rule the password must follow.
 struct Requirement {
     is_met_by: fn(&str) -> bool,
     label: &'static str,
@@ -169,7 +168,6 @@ fn score_of(password: &str) -> usize {
     met.count()
 }
 
-/// The fill's offset: the share of the bar still empty.
 fn fill_style_of(score: usize) -> String {
     let strength_ratio = score as f64 / MAX_SCORE as f64;
     let strength_percent = strength_ratio * 100.0;
@@ -199,8 +197,6 @@ fn requirement_glyph_of(is_met: bool) -> Element {
     }
 }
 
-/// A password field with a strength bar and its requirements: the bar
-/// fills and changes tone, and each requirement swaps its cross for a check.
 #[component]
 pub fn Input52() -> Element {
     let input_id = use_id();
@@ -296,7 +292,6 @@ pub fn Input52() -> Element {
     }
 }
 
-/// One requirement, its glyph swapping as it is met or lost.
 #[component]
 fn RequirementRow(label: &'static str, is_met: bool, motion: PresenceMotion) -> Element {
     let swap = use_swap(&is_met, |is_met: &bool| *is_met);
@@ -323,7 +318,6 @@ fn RequirementRow(label: &'static str, is_met: bool, motion: PresenceMotion) -> 
     }
 }
 
-/// One value of a swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     class: &'static str,

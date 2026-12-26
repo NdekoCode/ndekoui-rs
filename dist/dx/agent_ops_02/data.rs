@@ -3,7 +3,6 @@ use crate::components::brand_logos::BrandSlug;
 pub struct Prompt {
     pub name: &'static str,
     pub team: &'static str,
-    /// A family without a version number.
     pub model: &'static str,
     pub brand: BrandSlug,
 }
@@ -42,9 +41,7 @@ pub enum Outcome {
 pub struct Output {
     pub outcome: Outcome,
     pub text: &'static str,
-    /// The part of the text the grader points at.
     pub marked: Option<&'static str>,
-    /// What the grader said about a result that is not a plain pass.
     pub note: Option<&'static str>,
     pub tokens: u32,
     pub cost_usd: f64,
@@ -62,8 +59,6 @@ pub struct EvalCase {
 
 pub const CASE_COUNT: usize = 12;
 
-/// Customer messages and replies written for this demo. Tokens and costs
-/// are illustrative.
 pub static CASES: [EvalCase; CASE_COUNT] = [
     EvalCase {
         id: "refund-in-window",

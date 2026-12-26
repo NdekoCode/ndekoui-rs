@@ -9,8 +9,6 @@ use super::data::{CONTACT, FAQ, FAQ_ANCHOR, QUESTIONS};
 
 const FIRST_QUESTION_ID: &str = QUESTIONS[0].id;
 
-/// The plan's questions in one card, the first one open, and a person to
-/// write to below.
 #[component]
 pub fn Faq() -> Element {
     rsx! {

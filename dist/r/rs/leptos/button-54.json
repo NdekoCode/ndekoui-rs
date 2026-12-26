@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_54.rs",
       "type": "registry:component",
       "target": "src/components/button/button_54.rs",
-      "sha256": "01637f4c8c2ba559b50efab9d9268c93755e1dfbc2fb8e6b8331c60458923128",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A two-line outline button with a title, a hint and a chevron.\n#[component]\npub fn Button54() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline class=\"h-auto gap-4 px-5 py-3 text-start\">\n            <span class=\"flex flex-col gap-1\">\n                <span>\"Talent Agency\"</span>\n                <span class=\"text-muted-foreground font-normal whitespace-break-spaces\">\n                    \"Matches for your roster\"\n                </span>\n            </span>\n            <ChevronRightIcon\n                class=\"opacity-60 transition-transform group-hover/button:translate-x-0.5\"\n            />\n        </Button>\n    }\n}\n"
+      "sha256": "f0fa5aa66aa202cc7b7383e6aab4124ba2bfb74678a1130c203e65e84ed8c7c0",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button54() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline class=\"h-auto gap-4 px-5 py-3 text-start\">\n            <span class=\"flex flex-col gap-1\">\n                <span>\"Talent Agency\"</span>\n                <span class=\"text-muted-foreground font-normal whitespace-break-spaces\">\n                    \"Matches for your roster\"\n                </span>\n            </span>\n            <ChevronRightIcon\n                class=\"opacity-60 transition-transform group-hover/button:translate-x-0.5\"\n            />\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

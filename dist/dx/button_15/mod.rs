@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::button::{Button, ButtonVariant};
 
-/// An outline pill with a count on a key cap.
 #[component]
 pub fn Button15() -> Element {
     rsx! {

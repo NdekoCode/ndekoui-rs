@@ -28,7 +28,6 @@ fn next_vote_of(current_vote: Vote, cast_vote: Vote) -> Vote {
     cast_vote
 }
 
-/// Upvote and downvote on one primary pill around a score.
 #[component]
 pub fn Button28() -> Element {
     let mut vote: Signal<Vote> = use_signal(|| 0);

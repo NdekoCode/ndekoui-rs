@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_07.rs",
       "type": "registry:component",
       "target": "src/components/input/input_07.rs",
-      "sha256": "d24dcce2c46624568e3a1a13654f34c102c3b2b10b7f182362fc4bcf9f0b7b66",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field on a soft grey fill without an outline.\n#[component]\npub fn Input07() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input\n                attr:r#type=\"email\"\n                attr:placeholder=\"you@example.com\"\n                class=\"bg-foreground/[0.04] dark:bg-foreground/[0.06] shadow-none ring-transparent dark:ring-transparent\"\n            />\n        </Field>\n    }\n}\n"
+      "sha256": "1a8f0d1e58a95682e07391e6b4f5cea13cbc1a3b1aaaa2d931db2fb56081c028",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input07() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input\n                attr:r#type=\"email\"\n                attr:placeholder=\"you@example.com\"\n                class=\"bg-foreground/[0.04] dark:bg-foreground/[0.06] shadow-none ring-transparent dark:ring-transparent\"\n            />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

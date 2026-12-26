@@ -248,7 +248,6 @@ fn is_mine_in(reactions: &[Reaction], id: ReactionId) -> bool {
     found.is_some_and(is_mine)
 }
 
-/// The reaction ids, one per line, so the list slides when they change.
 fn layout_of(reactions: &[Reaction]) -> String {
     let ids: Vec<String> = reactions
         .iter()
@@ -344,8 +343,6 @@ fn ReactionPicker(reactions: Vec<Reaction>, on_pick: EventHandler<ReactionId>) -
     }
 }
 
-/// A comment with reaction chips that count who reacted, and a picker to
-/// add one; the chips open, close and slide into place.
 #[component]
 pub fn Comment03() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -354,7 +351,6 @@ pub fn Comment03() -> Element {
     let mut reactions = use_signal(first_reactions);
     let current = reactions();
     let slide = use_layout_slide();
-    // Measures the chips before the list below changes the page.
     slide.follow(&layout_of(&current), &ENTER, reduce);
     let list = use_presence_list(
         &current,

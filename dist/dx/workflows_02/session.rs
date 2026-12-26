@@ -8,8 +8,6 @@ use super::pipeline::{
     source_of,
 };
 
-/// How a wire came to be: there from the start, let go by a hand where it now sits, or made from a
-/// menu. Only the last one draws itself, since the two others are already where they belong.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Arrival {
     Placed,
@@ -35,7 +33,6 @@ pub enum RunStatus {
 }
 
 impl RunStatus {
-    /// The status as ndekoui writes it, for the key of its mark.
     pub fn key(self) -> &'static str {
         match self {
             Self::Idle => "idle",
@@ -51,15 +48,11 @@ impl RunStatus {
 #[derive(Clone, PartialEq)]
 pub struct NodeRun {
     pub status: RunStatus,
-    /// What the node last computed. It stays, dimmed, once a setting upstream has changed.
     pub result: Option<NodeResult>,
-    /// The signature of that result: the node is served from cache while it still matches.
     pub signature: Option<String>,
-    /// Why it failed or was skipped.
     pub message: Option<String>,
 }
 
-/// A wire held out of an output: by a pointer, or by the demonstration. `to` is the node it is over.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Wiring {
     pub from: NodeId,
@@ -74,7 +67,6 @@ pub struct Refused {
     pub reason: String,
 }
 
-/// The node a run has reached. The token tells one run from the next, so a late timer changes nothing.
 #[derive(Clone, PartialEq)]
 pub struct Run {
     order: Vec<NodeId>,
@@ -86,16 +78,13 @@ pub struct Run {
 pub struct GraphState {
     pub wires: Vec<Wire>,
     pub params: Params,
-    /// One run for each node, in the order of `NODES`.
     runs: [NodeRun; 5],
     run: Option<Run>,
     run_count: u32,
-    /// Embed fails the first time it runs, then works.
     has_embed_failed: bool,
     pub wiring: Option<Wiring>,
     pub refused: Option<Refused>,
     refusal_count: u32,
-    /// The last change, said to screen readers.
     pub notice: String,
 }
 
@@ -106,7 +95,6 @@ impl GraphState {
     }
 }
 
-/// One setting changed by a person, as React's `Partial<Params>` carries one key.
 #[derive(Clone, PartialEq)]
 pub enum ParamsChange {
     ChunkSize(u32),
@@ -132,7 +120,6 @@ pub enum GraphAction {
 
 type Beat = SessionStep<GraphState, GraphAction>;
 
-/// A node served from cache shows it for this long before the run moves on.
 const CACHED_MS: u64 = 320;
 
 fn never_run() -> NodeRun {
@@ -157,7 +144,6 @@ fn initial_wires() -> Vec<Wire> {
     wires.collect()
 }
 
-/// The documents were loaded before the page opened, so the first run finds them in cache.
 fn loaded(wires: &[Wire], params: &Params) -> NodeRun {
     NodeRun {
         status: RunStatus::Idle,
@@ -185,7 +171,6 @@ fn initial() -> GraphState {
     }
 }
 
-/// The node of each setting: changing it makes that node, and what it feeds, out of date.
 fn node_of_change(change: &ParamsChange) -> NodeId {
     match change {
         ParamsChange::ChunkSize(_) => NodeId::Split,
@@ -210,7 +195,6 @@ fn is_running(state: &GraphState) -> bool {
     state.run.is_some()
 }
 
-/// The node the run is on, with how long it stays there.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Phase {
     pub id: NodeId,
@@ -236,7 +220,6 @@ pub fn phase_of(state: &GraphState) -> Option<Phase> {
     })
 }
 
-/// A change to the last run of one node.
 #[derive(Default)]
 struct RunPatch {
     status: Option<RunStatus>,
@@ -272,7 +255,6 @@ fn status_patch(status: RunStatus, message: Option<String>) -> RunPatch {
     }
 }
 
-/// A change makes a node and everything it feeds wait for the next run. Their last results stay.
 fn stale_from(state: &GraphState, id: NodeId) -> GraphState {
     let mut next = state.clone();
     for reached in downstream_of(&state.wires, id) {
@@ -405,7 +387,6 @@ fn params_changed(state: &GraphState, change: &ParamsChange) -> GraphState {
     stale_from(&next, node)
 }
 
-/// A node cannot run without its input, nor after a node that failed or was itself skipped.
 fn blocked_reason_of(state: &GraphState, id: NodeId) -> Option<String> {
     let missing = missing_input_of(&state.wires, id);
     if missing.is_some() {
@@ -454,8 +435,6 @@ fn is_cached_now(state: &GraphState, id: NodeId, signature: &str) -> bool {
     has_result && is_same
 }
 
-/// Moves the run to the next node that takes time: one that runs, or one served from cache. The
-/// nodes that cannot run are marked skipped on the way. Past the last node the run is over.
 fn advanced(state: &GraphState, run: &Run, from: usize) -> GraphState {
     let mut next = state.clone();
     for at in from..run.order.len() {
@@ -587,7 +566,6 @@ fn has_no_failure(state: &GraphState) -> bool {
     !has_failure(state)
 }
 
-/// Runs to its end at once: what the timers do one node after the other.
 fn settled(state: GraphState) -> GraphState {
     let mut next = state;
     while let Some(run) = next.run.clone() {
@@ -607,7 +585,6 @@ fn hold_out_steps(after: f64, from: NodeId, to: NodeId) -> Vec<Beat> {
     ]
 }
 
-/// Chunks into a port that takes Vectors: the wire is refused and says why.
 fn refused_steps() -> Vec<Beat> {
     hold_out_steps(1500.0, NodeId::Split, NodeId::Search)
 }
@@ -622,13 +599,10 @@ fn run_step() -> Beat {
         .press("run")
 }
 
-/// A step of the system that only waits. The session holds it while a run is going, so what follows
-/// comes once the run is over, however long it took.
 fn run_over(after: f64) -> Beat {
     SessionStep::new(after, GraphAction::Waited)
 }
 
-/// A failure that waits on a person is retried by the demonstration after this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 fn retry_step() -> Beat {
@@ -655,8 +629,6 @@ fn placed_again(wire: &Wire) -> Wire {
     }
 }
 
-/// Under reduced motion the editor rests on the second run: every wire in place, two nodes served
-/// from cache, three that ran, each with its preview.
 fn resting() -> GraphState {
     let mut state = initial();
     for beat in connected_steps() {
@@ -674,7 +646,6 @@ fn resting() -> GraphState {
 
 const LOOP_AFTER_MS: f64 = 3800.0;
 
-/// The session of the editor: the demonstration wires, runs, then retries.
 pub fn session() -> SessionConfig<GraphState, GraphAction> {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
     config.hold_while(is_running)

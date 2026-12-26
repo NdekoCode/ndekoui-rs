@@ -84,8 +84,6 @@ fn view_class_of(is_shown: bool) -> &'static str {
     "hidden"
 }
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a page that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -93,8 +91,6 @@ fn inert_of(is_inert: bool) -> Option<bool> {
     None
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -103,10 +99,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// An agent builder: the draft's name, model, instructions, tools and
-/// files, a chat that tests it, and a review that runs sample prompts
-/// before a new version goes live, the first attempt failing so the retry
-/// shows.
 #[component]
 pub fn AgentOps07() -> Element {
     let session = use_session(session());

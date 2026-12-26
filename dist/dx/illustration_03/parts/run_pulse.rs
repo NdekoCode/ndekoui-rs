@@ -10,7 +10,6 @@ use crate::components::speech_envelope::noise_at;
 use crate::components::brand_tile::{BrandTile, BrandTileSize};
 use crate::components::mesh_tile::MeshTile;
 
-/// The agent that hands the work out.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PulseLead {
     pub name: &'static str,
@@ -24,7 +23,6 @@ pub struct PulseTool {
     pub brand: BrandSlug,
 }
 
-/// An agent the lead hands work to, and the tools it then calls.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PulseAgent {
     pub id: &'static str,
@@ -33,7 +31,6 @@ pub struct PulseAgent {
     pub tool_ids: &'static [&'static str],
 }
 
-/// A call from one node to another, and when it leaves in the round.
 #[derive(Clone, Debug, PartialEq)]
 struct PulseEdge {
     key: String,
@@ -44,7 +41,6 @@ struct PulseEdge {
     start_ms: f64,
 }
 
-/// Every call of the round, and the length of the round.
 #[derive(Clone, Debug, PartialEq)]
 struct Score {
     edges: Vec<PulseEdge>,
@@ -70,8 +66,6 @@ const FIRST_CALL_MS: f64 = 1400.0;
 
 const TRAVEL_MS: f64 = 900.0;
 
-/// An agent calls its first tool once the hand-off from the lead has
-/// landed.
 const AFTER_HAND_OFF_MS: f64 = TRAVEL_MS + 160.0;
 
 const CALL_GAP_MS: f64 = 760.0;
@@ -84,8 +78,6 @@ const BUMP_RISE_MS: f64 = 140.0;
 
 const BUMP_FALL_MS: f64 = 420.0;
 
-/// Under reduced motion one streak in three is drawn where it would be in
-/// mid flight.
 const FROZEN_EVERY: usize = 3;
 
 const NODE_CLASS: &str = "absolute -translate-x-1/2 -translate-y-1/2";
@@ -122,16 +114,12 @@ fn tool_key_of(tool_id: &str) -> String {
     format!("tool:{tool_id}")
 }
 
-/// The wait between two calls changes from call to call, the same way on
-/// every round.
 fn gap_of(order: usize) -> f64 {
     let noise = noise_at(order as f64, 7.0);
     let stretch = 0.75 + noise * 0.9;
     CALL_GAP_MS * stretch
 }
 
-/// When every call leaves: the lead hands work to each agent in turn, and
-/// each agent then calls its tools one after the other.
 fn score_of(lead: &PulseLead, agents: &[PulseAgent], tools: &[PulseTool]) -> Score {
     let mut edges = Vec::new();
     let mut clock = FIRST_CALL_MS;
@@ -173,8 +161,6 @@ fn score_of(lead: &PulseLead, agents: &[PulseAgent], tools: &[PulseTool]) -> Sco
     }
 }
 
-/// A streak waits hidden at the start of its edge, crosses it once in the
-/// round, then waits at the end. Written as JSON keyframes.
 fn streak_keyframes_of(edge: &PulseEdge, cycle_ms: f64) -> String {
     let leaves_at = edge.start_ms / cycle_ms;
     let travel = TRAVEL_MS / cycle_ms;
@@ -201,8 +187,6 @@ fn rest_frame_at(offset: f64) -> String {
     format!(r#"{{"offset":{offset},"transform":"scale(1)"}}"#)
 }
 
-/// A node gives a little each time a call lands on it. Written as JSON
-/// keyframes.
 fn bump_keyframes_of(landings: &[&PulseEdge], cycle_ms: f64) -> String {
     let mut frames = vec![rest_frame_at(0.0)];
     for edge in landings {
@@ -261,8 +245,6 @@ fn label_of(lead: &PulseLead, agents: &[PulseAgent], tools: &[PulseTool]) -> Str
     format!("{name} hands work to {crew}, who call {kit}")
 }
 
-/// Plays every streak and every bump of the round, forever: a JavaScript
-/// function of the stage.
 const ANIMATE_SCORE: &str = r#"(stage) => {
   const timing = { duration: __CYCLE__, iterations: Infinity };
   const streaks = __STREAKS__;
@@ -283,7 +265,6 @@ const ANIMATE_SCORE: &str = r#"(stage) => {
   return animations;
 }"#;
 
-/// The keyframes of every node a call lands on, as a JSON object by node.
 fn bumps_of(score: &Score, node_keys: &[String]) -> String {
     let mut entries = Vec::new();
     for node_key in node_keys {
@@ -320,10 +301,6 @@ fn node_keys_of(agents: &[PulseAgent], tools: &[PulseTool]) -> Vec<String> {
     keys
 }
 
-/// A lead agent hands work to its agents, and each agent calls its tools:
-/// a streak of light crosses each line as its call leaves, and a node
-/// gives a little when a call lands on it. It holds off screen and in a
-/// hidden tab; under reduced motion a few streaks rest in mid flight.
 #[component]
 pub fn RunPulse(
     lead: PulseLead,

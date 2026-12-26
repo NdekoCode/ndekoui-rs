@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_05.rs",
       "type": "registry:component",
       "target": "src/components/input/input_05.rs",
-      "sha256": "8bf5042962054f3c18ef3f9e2eed8eb3c04b1809bcdd7a888909838a7f1213df",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field whose border and halo take the brand colour on focus.\n#[component]\npub fn Input05() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input\n                attr:r#type=\"email\"\n                attr:placeholder=\"you@example.com\"\n                class=\"focus-visible:border-primary/60 focus-visible:ring-primary/25 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/30\"\n            />\n        </Field>\n    }\n}\n"
+      "sha256": "fd77818fadb4cf16db2224a94e914de6738795ac428653958666ef9675fc99ca",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input05() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input\n                attr:r#type=\"email\"\n                attr:placeholder=\"you@example.com\"\n                class=\"focus-visible:border-primary/60 focus-visible:ring-primary/25 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/30\"\n            />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

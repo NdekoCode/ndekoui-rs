@@ -69,8 +69,6 @@ fn retry_labels() -> MorphLabels {
     MorphLabels::new("Retry", "Retrying", "Delivered")
 }
 
-/// whsec_ and the last four characters stay readable, so two secrets can
-/// be told apart.
 fn masked_of(secret: &str) -> String {
     let start = secret.len().saturating_sub(SHOWN_TAIL);
     let tail = &secret[start..];
@@ -151,8 +149,6 @@ fn pressed_button_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// A delivery shows the retry control while it fails or once it has been
-/// sent again.
 fn shows_retry(delivery: &Delivery) -> bool {
     let was_sent_again = delivery.attempt > 1;
     let is_settled = delivery.status == DeliveryStatus::Done;
@@ -186,7 +182,6 @@ fn delivery_in(deliveries: &[Delivery], id: &str) -> Option<Delivery> {
     found.copied()
 }
 
-/// The open delivery, as the one item of the inspector's presence list.
 fn shown_delivery_of(deliveries: &[Delivery], open_id: Option<&'static str>) -> Vec<Delivery> {
     let Some(id) = open_id else {
         return Vec::new();
@@ -195,8 +190,6 @@ fn shown_delivery_of(deliveries: &[Delivery], open_id: Option<&'static str>) -> 
     found.into_iter().collect()
 }
 
-/// One bar per hour, as tall as its traffic; an hour with a failure takes
-/// the failure colour.
 #[component]
 fn HourStrip(hours: Vec<HourBucket>, summary: String) -> Element {
     let label = format!("Deliveries per hour over 24 hours. {summary}");
@@ -381,8 +374,6 @@ fn SecretRow(
     }
 }
 
-/// The open delivery's inspector, folding in as it opens and out as it
-/// closes.
 #[component]
 fn InspectorItem(
     delivery: Delivery,
@@ -404,8 +395,6 @@ fn InspectorItem(
     }
 }
 
-/// One endpoint: its health, its success rate over a day, its signing
-/// secret, and its recent deliveries with the open one inspected.
 #[component]
 pub fn EndpointDetail(
     endpoint: Endpoint,

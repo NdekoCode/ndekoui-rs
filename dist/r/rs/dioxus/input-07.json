@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_07.rs",
       "type": "registry:component",
       "target": "src/components/input/input_07.rs",
-      "sha256": "f4d41dccec8b64853ad3a7f854332cecb681732208022471ef8cf2f3cfcdef04",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field on a soft grey fill without an outline.\n#[component]\npub fn Input07() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input {\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n                class: \"bg-foreground/[0.04] dark:bg-foreground/[0.06] shadow-none ring-transparent dark:ring-transparent\",\n            }\n        }\n    }\n}\n"
+      "sha256": "d5484d5df1b53c6ef54c8907b7a85317c2b080ea9b54f8831d56beb25d7c34ea",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input07() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input {\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n                class: \"bg-foreground/[0.04] dark:bg-foreground/[0.06] shadow-none ring-transparent dark:ring-transparent\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -1,6 +1,3 @@
-//! The pending invitations, the way the invite sheet lists them: a dashed
-//! avatar slot, the state, resend and a revoke that asks twice.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::effect::{Timer, start_timeout};
@@ -20,7 +17,6 @@ use crate::components::chip::Chip;
 
 use super::data::{Invitation, role_label_of};
 
-/// Where a resend stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ResendState {
     Idle,
@@ -32,9 +28,6 @@ const PRESENCE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const PRESENCE_OUT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// The spring `AnimatedSize` resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the list follows,
-/// instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
@@ -149,8 +142,6 @@ const FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// One card for a list of people: its ring is the only outline, and the
-/// rows are separated by space.
 pub const LIST_SURFACE: &str = "bg-card hairline-ring ring-border flex flex-col overflow-hidden rounded-xl py-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
 const SWAP: &str = "relative inline-flex items-center";
@@ -191,8 +182,6 @@ pub fn stop(mut timer: CopyValue<Option<Timer>>) {
     }
 }
 
-/// Runs `task` after `delay_ms`, in place of the task waiting before. The
-/// timer stops with the component that started it.
 pub fn restart(mut timer: CopyValue<Option<Timer>>, task: impl FnOnce() + 'static, delay_ms: u64) {
     stop(timer);
     let started = start_timeout(
@@ -257,7 +246,6 @@ fn line_of(invitation: &Invitation) -> String {
     format!("{role_label} · Invited by {invited_by} · {sent_label}")
 }
 
-/// One value of a swap, entering and leaving its place.
 #[component]
 pub fn SwapSlot(
     class: &'static str,
@@ -278,8 +266,6 @@ pub fn SwapSlot(
     }
 }
 
-/// Someone invited who has not joined: an empty dashed slot with an
-/// envelope and a clock.
 #[component]
 fn PendingAvatar() -> Element {
     rsx! {
@@ -296,8 +282,6 @@ fn PendingAvatar() -> Element {
     }
 }
 
-/// Sends the invitation again: the glyph goes from the plane to a spinner
-/// to a check, then back.
 #[component]
 fn ResendButton(email: String, on_resend: EventHandler<()>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -349,8 +333,6 @@ fn ResendButton(email: String, on_resend: EventHandler<()>) -> Element {
     }
 }
 
-/// Revoking asks once more in place, in the destructive ink, and forgets
-/// the question after a few seconds.
 #[component]
 fn RevokeButton(email: String, on_revoke: EventHandler<()>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -399,8 +381,6 @@ fn RevokeButton(email: String, on_revoke: EventHandler<()>) -> Element {
     }
 }
 
-/// One invitation, folding open as it joins the list and closing as it
-/// leaves.
 #[component]
 fn InvitationRow(
     invitation: Invitation,
@@ -464,8 +444,6 @@ fn InvitationRow(
     }
 }
 
-/// The pending invitations, the way the invite sheet lists them: a dashed
-/// avatar slot, the state, resend and a revoke that asks twice.
 #[component]
 pub fn InvitationList(
     invitations: Vec<Invitation>,

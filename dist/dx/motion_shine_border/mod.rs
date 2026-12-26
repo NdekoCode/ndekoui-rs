@@ -3,13 +3,10 @@ use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::use_page_script;
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// What sends the light across the border.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ShineTrigger {
-    /// Again and again, with a rest in between.
     #[default]
     Loop,
-    /// The mouse coming over the element around it, or its keyboard focus.
     Hover,
 }
 
@@ -20,9 +17,6 @@ const FRAME_CLASS: &str =
 
 const BAND_CLASS: &str = "absolute inset-y-0 left-0 w-2/5 bg-[linear-gradient(110deg,transparent_25%,currentColor_50%,transparent_75%)]";
 
-/// Sends the light across the border: in a loop, a sweep then a rest off
-/// the border, or once each time the mouse or the keyboard reaches the
-/// element around it.
 const SHINE: &str = r#"
 const isStill = __REDUCED__;
 const isLooping = __LOOPS__;
@@ -84,26 +78,13 @@ fn script_of(trigger: ShineTrigger, sweep_ms: f64, rest_ms: f64, reduces_motion:
     source.replace("__REST__", &rest_ms.to_string())
 }
 
-/// A light that sweeps across the border of the element around it, which
-/// must be positioned: again and again, or when the mouse or the keyboard
-/// reaches it. Under reduced motion it stays off.
 #[component]
 pub fn ShineBorder(
-    /// What sends the light across.
-    #[props(default)]
-    trigger: ShineTrigger,
-    /// One sweep, in seconds.
-    #[props(default = 1.4)]
-    duration: f64,
-    /// The rest between two sweeps of a loop, in seconds.
-    #[props(default = 4.0)]
-    interval: f64,
-    /// The border's width, in pixels.
-    #[props(default = 1.0)]
-    width: f64,
-    /// Classes for the light: `text-*` sets its colour.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] trigger: ShineTrigger,
+    #[props(default = 1.4)] duration: f64,
+    #[props(default = 4.0)] interval: f64,
+    #[props(default = 1.0)] width: f64,
+    #[props(into)] class: Option<String>,
 ) -> Element {
     let prefers_reduced_motion = use_prefers_reduced_motion();
     let sweep_ms = duration * MS_PER_SECOND;

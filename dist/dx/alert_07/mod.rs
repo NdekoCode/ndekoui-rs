@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A card with an info orb for a quick note.
 #[component]
 pub fn Alert07() -> Element {
     rsx! {

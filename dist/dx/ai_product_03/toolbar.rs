@@ -10,7 +10,6 @@ use super::session::{OwnerFilter, StatusFilter};
 
 const ALL: &str = "all";
 
-/// The status filters, each with the value its segment carries.
 static STATUS_FILTERS: [(&str, StatusFilter); 4] = [
     (ALL, StatusFilter::All),
     ("new", StatusFilter::Only(LeadStatus::New)),
@@ -59,8 +58,6 @@ fn owner_filter_of(value: &str) -> Option<OwnerFilter> {
     Some(OwnerFilter::Only(owner.id))
 }
 
-/// The search field, the status segments and the owner select above the
-/// leads.
 #[component]
 pub fn Toolbar(
     query: String,

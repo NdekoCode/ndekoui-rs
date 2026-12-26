@@ -7,11 +7,9 @@ use super::data::{
     status_value_of,
 };
 
-/// One bar of the amount histogram.
 #[derive(Clone, Copy, Default, PartialEq)]
 pub struct HistogramBin {
     pub count: usize,
-    /// Share of the tallest bin, from 0 to 1.
     pub share: f64,
     pub is_in_range: bool,
 }
@@ -103,8 +101,6 @@ fn tallest_of(counts: &[usize]) -> usize {
     tallest.max(1)
 }
 
-/// A bin lights up when its middle sits inside the range, so a thumb
-/// dragged across a bin flips it once.
 pub fn histogram_of(invoices: &[&'static Invoice], range: AmountRange) -> Vec<HistogramBin> {
     let span = AMOUNT_BOUNDS.max - AMOUNT_BOUNDS.min;
     let bin_width = span / HISTOGRAM_BIN_COUNT as f64;

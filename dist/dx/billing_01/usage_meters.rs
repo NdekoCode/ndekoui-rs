@@ -41,7 +41,6 @@ fn note_of(meter: &Meter, tone: MeterTone) -> String {
     format!("{left_text} {} left", meter.unit)
 }
 
-/// The inside of a meter's row: its figures, its bar and its note.
 fn meter_row_of(meter: &Meter) -> Element {
     let tone = tone_of(meter);
     let fill = fill_of(meter);
@@ -77,8 +76,6 @@ fn meter_row_of(meter: &Meter) -> Element {
     }
 }
 
-/// The meters of the plan: what each used of what it includes, in a bar
-/// that turns amber near and past the limit.
 #[component]
 pub fn UsageMeters() -> Element {
     rsx! {

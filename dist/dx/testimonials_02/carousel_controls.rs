@@ -22,7 +22,6 @@ fn rotation_label_of(is_rotating: bool) -> &'static str {
     "Play the quotes"
 }
 
-/// While the quotes turn, the bar of the current one fills from empty; at rest it is full.
 fn fill_style_of(is_rotating: bool) -> &'static str {
     if is_rotating {
         return "transform: scaleX(0)";
@@ -39,8 +38,6 @@ fn tab_label_of(position: usize, slide: &Slide) -> String {
     format!("Quote {position} of {count}, {}", slide.person.name)
 }
 
-/// Play or Pause, the previous and next quote, and a dot per quote whose bar fills with the time
-/// the current one has left. The fill is found inside the tab by the slide clock.
 #[component]
 pub fn CarouselControls(
     active_id: &'static str,

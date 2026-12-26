@@ -1,13 +1,3 @@
-/// A sphere of particles, as page JavaScript a script declares after
-/// `VOICE_STATE_JS`: the field moves and draws every frame, which only the
-/// page can do without a round trip, since Dioxus desktop and mobile run
-/// Rust outside the webview. The simulated voice and the level follower
-/// are the same as `speech_envelope` and `level::follow_level`.
-///
-/// `createField()`, `geometryOf(size)`, `stillFrameOf(state)`,
-/// `levelOf(weights, elapsed)`, `stepField(field, frame, step)`,
-/// `settleField(field, frame)`, `drawField(pen, geometry, field, frame,
-/// palette)` and `followLevel(current, target, step)`.
 pub const PARTICLE_FIELD_JS: &str = r#"
 const TAU = Math.PI * 2;
 const PARTICLE_COUNT = 340;

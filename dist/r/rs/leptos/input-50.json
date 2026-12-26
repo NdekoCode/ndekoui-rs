@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/input/input_50.rs",
       "type": "registry:component",
       "target": "src/components/input/input_50.rs",
-      "sha256": "a67472030e590f1f7becb070eb7d1886a7a4b261c51e25681ba79539d405ddd9",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::payment_inputs::use_payment_inputs;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A card security code field.\n#[component]\npub fn Input50() -> impl IntoView {\n    let id = use_id();\n    let cvc_id = format!(\"{id}-cvc\");\n    let payment = use_payment_inputs();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Security code\"</FieldLabel>\n            <Input\n                {..payment.cvc_props()}\n                id=cvc_id\n                class=\"tabular-nums [direction:inherit]\"\n            />\n        </Field>\n    }\n}\n"
+      "sha256": "cea3c8fdc461e07d3bd3656da52ae4760525a7472c1659ed433285fd09915761",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::payment_inputs::use_payment_inputs;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input50() -> impl IntoView {\n    let id = use_id();\n    let cvc_id = format!(\"{id}-cvc\");\n    let payment = use_payment_inputs();\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Security code\"</FieldLabel>\n            <Input\n                {..payment.cvc_props()}\n                id=cvc_id\n                class=\"tabular-nums [direction:inherit]\"\n            />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

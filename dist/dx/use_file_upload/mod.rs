@@ -1,32 +1,3 @@
-//! Files a reader picks or drops on a zone, as ndekoui's `useFileUpload`:
-//! the files kept with their previews, the errors of the ones refused, and
-//! the handlers for the zone and its file input.
-//!
-//! The previews and the input are reached through small page scripts,
-//! since Dioxus desktop and mobile run Rust outside the webview. A picked
-//! file's preview arrives once its bytes are read, a moment after the file.
-//!
-//! ```ignore
-//! let (upload, actions) = use_file_upload(FileUploadOptions::default());
-//! rsx! {
-//!     div {
-//!         ondragenter: move |event| actions.handle_drag_enter(event),
-//!         ondragleave: move |event| actions.handle_drag_leave(event),
-//!         ondragover: move |event| actions.handle_drag_over(event),
-//!         ondrop: move |event| actions.handle_drop(event),
-//!         input {
-//!             r#type: "file",
-//!             class: "sr-only",
-//!             accept: actions.accept(),
-//!             multiple: actions.multiple(),
-//!             "data-ndekoui-upload-input": actions.input_mark(),
-//!             onmounted: move |event| actions.on_input_mounted(event),
-//!             onchange: move |event| actions.handle_file_change(event),
-//!         }
-//!     }
-//! }
-//! ```
-
 #![allow(dead_code, reason = "a project calls it where it draws an upload")]
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -58,35 +29,27 @@ return URL.createObjectURL(blob);"#;
 const REVOKE_PREVIEW: &str = r#"const url = await dioxus.recv();
 URL.revokeObjectURL(url);"#;
 
-/// The number of the next upload, for the mark of its input.
 static NEXT_UPLOAD_NUMBER: AtomicU64 = AtomicU64::new(1);
 
-/// The number of the next picked file, for its id.
 static NEXT_FILE_NUMBER: AtomicU64 = AtomicU64::new(1);
 
 fn next_upload_number() -> u64 {
     NEXT_UPLOAD_NUMBER.fetch_add(1, Ordering::Relaxed)
 }
 
-/// `formatBytes`: the size in the largest unit that keeps it at one or
-/// more, with at most `decimals` decimals, such as `1.5KB`.
 pub fn format_bytes(bytes: u64, decimals: i32) -> String {
     file_upload::format_bytes(bytes, decimals)
 }
 
-/// A file the upload starts with, already stored somewhere.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileMetadata {
     pub name: String,
     pub size: u64,
-    /// The media type, React's `type`.
     pub media_type: String,
     pub url: String,
     pub id: String,
 }
 
-/// A file of the upload: one the reader picked or dropped, or one it
-/// started with.
 #[derive(Clone)]
 pub enum UploadedFile {
     Picked(FileData),
@@ -119,7 +82,6 @@ impl UploadedFile {
         FileFacts::new(self.name(), self.size(), self.media_type())
     }
 
-    /// Whether its preview is a URL this upload made and must revoke.
     fn owns_image_preview(&self) -> bool {
         let Self::Picked(_) = self else {
             return false;
@@ -129,7 +91,6 @@ impl UploadedFile {
     }
 }
 
-/// A file with its id and, for a picked file, a `blob:` URL to show it.
 #[derive(Clone)]
 pub struct FileWithPreview {
     pub file: UploadedFile,
@@ -151,14 +112,10 @@ impl FileWithPreview {
     }
 }
 
-/// What the upload takes and whom it tells.
 #[derive(Clone)]
 pub struct FileUploadOptions {
-    /// The most files a multiple upload holds; none by default.
     pub max_files: Option<usize>,
-    /// The largest file in bytes; none by default.
     pub max_size: Option<u64>,
-    /// The input's `accept`, `*` by default.
     pub accept: String,
     pub multiple: bool,
     pub initial_files: Vec<FileMetadata>,
@@ -181,8 +138,6 @@ impl Default for FileUploadOptions {
     }
 }
 
-/// The files kept, whether files are over the zone, and the errors of the
-/// last addition.
 #[derive(Clone, Copy)]
 pub struct FileUploadState {
     pub files: ReadSignal<Vec<FileWithPreview>>,
@@ -190,7 +145,6 @@ pub struct FileUploadState {
     pub errors: ReadSignal<Vec<String>>,
 }
 
-/// The handlers of the upload.
 #[derive(Clone, Copy)]
 pub struct FileUploadActions {
     files: Signal<Vec<FileWithPreview>>,
@@ -244,7 +198,6 @@ fn revoke_all(files: &[FileWithPreview]) {
     }
 }
 
-/// Makes a `blob:` URL for the bytes of `file` in the page.
 async fn preview_of(file: FileData) -> Option<String> {
     let bytes = file.read_bytes().await.ok()?;
     let media_type = file.content_type().unwrap_or_default();
@@ -273,8 +226,6 @@ impl FileUploadActions {
         let _ = self.run_on_input(EMPTY_INPUT);
     }
 
-    /// Fills the preview of the picked file `id` once its bytes are read,
-    /// or revokes it when the file went meanwhile.
     fn fill_preview(self, id: String, file: FileData) {
         let mut files = self.files;
         spawn(async move {
@@ -302,8 +253,6 @@ impl FileUploadActions {
         }
     }
 
-    /// Adds the files that pass the rules and shows the errors of the
-    /// others. A single upload replaces its file.
     pub fn add_files(self, added: Vec<FileData>) {
         if added.is_empty() {
             return;
@@ -349,7 +298,6 @@ impl FileUploadActions {
         self.empty_input();
     }
 
-    /// Removes the file `id`, revoking the preview it made for an image.
     pub fn remove_file(self, id: &str) {
         let mut files_signal = self.files;
         let mut errors = self.errors;
@@ -364,7 +312,6 @@ impl FileUploadActions {
         errors.set(Vec::new());
     }
 
-    /// Removes every file and error, and empties the input.
     pub fn clear_files(self) {
         let mut files = self.files;
         let mut errors = self.errors;
@@ -396,8 +343,6 @@ impl FileUploadActions {
         self.follow_drag(DragStep::Enter);
     }
 
-    /// Files leave the zone once every element they entered in it is left,
-    /// as React keeps them while the pointer only moves onto a child.
     pub fn handle_drag_leave(self, event: DragEvent) {
         event.prevent_default();
         event.stop_propagation();
@@ -409,8 +354,6 @@ impl FileUploadActions {
         event.stop_propagation();
     }
 
-    /// Adds the dropped files, the first alone for a single upload, unless
-    /// the input is disabled.
     pub fn handle_drop(self, event: DragEvent) {
         event.prevent_default();
         event.stop_propagation();
@@ -437,7 +380,6 @@ impl FileUploadActions {
         });
     }
 
-    /// Adds the files picked in the input.
     pub fn handle_file_change(self, event: FormEvent) {
         let picked_files = event.files();
         if picked_files.is_empty() {
@@ -446,13 +388,10 @@ impl FileUploadActions {
         self.add_files(picked_files);
     }
 
-    /// Opens the browser's file picker.
     pub fn open_file_dialog(self) {
         let _ = self.run_on_input(CLICK_INPUT);
     }
 
-    /// The value of the file input's `data-ndekoui-upload-input`, once it
-    /// has mounted, so the server render has none.
     pub fn input_mark(self) -> Option<String> {
         let has_mounted = (self.is_input_mounted)();
         if !has_mounted {
@@ -462,26 +401,20 @@ impl FileUploadActions {
         Some(value)
     }
 
-    /// Give it the file input's `onmounted` event.
     pub fn on_input_mounted(self, _event: MountedEvent) {
         let mut is_input_mounted = self.is_input_mounted;
         is_input_mounted.set(true);
     }
 
-    /// The file input's `accept`.
     pub fn accept(self) -> String {
         self.rules.read().accept.clone()
     }
 
-    /// The file input's `multiple`.
     pub fn multiple(self) -> bool {
         self.rules.read().multiple
     }
 }
 
-/// The state of an upload and its handlers, as `useFileUpload` returns
-/// them. Previews of picked images are revoked when their file goes. It
-/// is a hook: the options are read on the first render.
 pub fn use_file_upload(options: FileUploadOptions) -> (FileUploadState, FileUploadActions) {
     let rules = UploadRules {
         max_files: options.max_files,

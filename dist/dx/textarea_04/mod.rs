@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::textarea::Textarea;
 
-/// A field that says it is optional beside its label.
 #[component]
 pub fn Textarea04() -> Element {
     let id = use_id();

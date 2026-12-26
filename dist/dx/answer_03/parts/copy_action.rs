@@ -28,15 +28,10 @@ fn glyph_of(is_copied: bool) -> Element {
     }
 }
 
-/// A copy icon button with its own tooltip, for a message's row of
-/// actions: the button is the tooltip's trigger, as React's
-/// `MessageAction` renders its child.
 #[component]
 pub fn CopyAction(
     #[props(into)] text: String,
-    /// What the button copies, as an action: "Copy the answer".
     label: &'static str,
-    /// What the tooltip says.
     tooltip: &'static str,
     on_copied: Option<EventHandler<()>>,
     #[props(into)] class: Option<String>,

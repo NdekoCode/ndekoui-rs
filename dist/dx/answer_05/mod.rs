@@ -59,17 +59,14 @@ const SWIPE_DISTANCE: f64 = 56.0;
 
 const SWIPE_SPEED: f64 = 400.0;
 
-/// The share of the piece on screen that plays the round.
 const IN_VIEW_SHARE: f64 = 0.3;
 
-/// The frame's width until it is measured, as on the server.
 const FALLBACK_WIDTH: f64 = 720.0;
 
 const YOUR_PICK: &str = "Your pick";
 
 const NO_WAIT: &str = "0.0s";
 
-/// Motion's ease for a transition that gives only a duration.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const LAYOUT_TRANSITION: Transition = Transition::spring(0.35, 0.0);
@@ -95,7 +92,6 @@ const VERDICT_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A tab's answer fades in as it mounts.
 const PANEL_PRESENCE: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -115,17 +111,13 @@ const PANEL_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A model of the arena, with the answer it streams.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct ArenaModel {
     id: &'static str,
     name: &'static str,
     lab: LabId,
-    /// How long the model waits before its first word.
     first_token_ms: u64,
-    /// How long each next word takes.
     word_ms: u64,
-    /// Dollars per million output tokens.
     price_per_million: f64,
     answer: &'static str,
 }
@@ -160,7 +152,6 @@ const HALDEN: ArenaModel = ArenaModel {
     answer: "We are simplifying pallet pricing. Starting 1 October, every order of 40 pallets or more costs 18.40 EUR per pallet, and smaller orders keep their tiers.",
 };
 
-/// How many models answer each round.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ContenderCount {
     Two,
@@ -175,8 +166,6 @@ impl ContenderCount {
         }
     }
 
-    /// Two columns need about 480px to read, three about 640px; below that
-    /// the piece switches to tabs.
     fn columns_min_width(self) -> f64 {
         match self {
             Self::Two => 480.0,
@@ -253,7 +242,6 @@ impl ColumnStatus {
     }
 }
 
-/// What the panel under the answers shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stage {
     Vote,
@@ -267,7 +255,6 @@ struct VoteOption {
     vote: ArenaVote,
 }
 
-/// A tab of the narrow layout: its model, its label and its status.
 #[derive(Clone, Debug, PartialEq)]
 struct TabEntry {
     model: ArenaModel,
@@ -467,7 +454,6 @@ fn standing_of(standings: &[(&'static str, Standing)], model_id: &str) -> Standi
     *standing
 }
 
-/// Most wins first, then most ties, then by name.
 fn by_standing(
     first: &(ArenaModel, Standing),
     second: &(ArenaModel, Standing),
@@ -498,7 +484,6 @@ fn standing_order_of(
     order
 }
 
-/// The order of the leaderboard's rows, which its slide follows.
 fn layout_of(order: &[ArenaModel]) -> String {
     let mut ids = Vec::new();
     for model in order {
@@ -523,7 +508,6 @@ fn step_index(current: isize, step: isize, count: usize) -> usize {
     index as usize
 }
 
-/// The id of the tab `step` away from the one shown, kept inside the row.
 fn stepped_id_of(models: &[ArenaModel], active_id: &str, step: isize) -> Option<&'static str> {
     let found = models.iter().position(|model| model.id == active_id);
     let current = found.map_or(-1, |index| index as isize);
@@ -566,7 +550,6 @@ fn swipe_limits() -> DragLimits {
     DragLimits::Sides(sides)
 }
 
-/// 1 for a swipe to the next answer, -1 for the previous one, 0 for none.
 fn swipe_step_of(info: &PanInfo) -> isize {
     let is_far_left = info.offset.x < -SWIPE_DISTANCE;
     let is_fast_left = info.velocity.x < -SWIPE_SPEED;
@@ -633,8 +616,6 @@ fn timeline_of(model: &ArenaModel) -> Vec<Timed> {
     timed
 }
 
-/// Every model streams on its own clock; the script interleaves them in the
-/// order a backend would send them.
 fn round_script_of(count: ContenderCount) -> Vec<RunScriptStep> {
     let contenders = count.contenders();
     let mut timed = Vec::new();
@@ -688,8 +669,6 @@ fn permutations_of(models: &[ArenaModel]) -> Vec<Vec<ArenaModel>> {
     permutations
 }
 
-/// A steady shuffle, so the server and the browser draw the same order for
-/// a round.
 fn order_of(count: ContenderCount, round: u32) -> Vec<ArenaModel> {
     let contenders = count.contenders();
     let permutations = permutations_of(&contenders);
@@ -786,8 +765,6 @@ fn stages_of(can_vote: bool, vote: Option<ArenaVote>) -> Vec<Stage> {
     stages
 }
 
-/// What a leaving panel keeps showing: the fresh value while there is one,
-/// else the last, as `AnimatePresence` keeps a leaving child as it was.
 fn held_value_of<T: Clone + 'static>(fresh: Option<T>, mut kept: CopyValue<T>) -> T {
     if let Some(value) = fresh {
         kept.set(value.clone());
@@ -811,7 +788,6 @@ fn chosen_run_of(is_pair: bool, pair: RunSnapshot, trio: RunSnapshot) -> RunSnap
     trio
 }
 
-/// Starts the round of `count` again; the other count's script holds.
 fn restart_round(count: ContenderCount, restart_pair: Callback<()>, restart_trio: Callback<()>) {
     if count == ContenderCount::Two {
         restart_pair.call(());
@@ -850,8 +826,6 @@ fn mark_of(model: ArenaModel, index: usize, is_revealed: bool) -> Element {
     }
 }
 
-/// Follows whether the piece is on screen. It mounts once the piece carries
-/// its mark, so the watch finds it.
 #[component]
 fn InViewProbe(selector: String, is_in_view: Signal<bool>) -> Element {
     let seen = use_in_view(selector, IN_VIEW_SHARE);
@@ -863,7 +837,6 @@ fn InViewProbe(selector: String, is_in_view: Signal<bool>) -> Element {
     rsx! {}
 }
 
-/// The column's status as a glyph, with its word for screen readers.
 #[component]
 fn StatusMark(status: ColumnStatus) -> Element {
     let word = status.word();
@@ -877,7 +850,6 @@ fn StatusMark(status: ColumnStatus) -> Element {
     }
 }
 
-/// The model's letter while the round is blind, its lab once revealed.
 #[component]
 fn ModelMark(model: ArenaModel, index: usize, is_revealed: bool) -> Element {
     let mark_key = is_revealed.to_string();
@@ -886,8 +858,6 @@ fn ModelMark(model: ArenaModel, index: usize, is_revealed: bool) -> Element {
     }
 }
 
-/// How long the model took to its first word, and what its answer counts
-/// and costs so far.
 #[component]
 fn ColumnMeters(
     model: ArenaModel,
@@ -938,7 +908,6 @@ fn ColumnMeters(
     }
 }
 
-/// The verdict a vote gives the column.
 #[component]
 fn VerdictChip(verdict: &'static str, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, VERDICT_PRESENCE);
@@ -954,8 +923,6 @@ fn VerdictChip(verdict: &'static str, presence: PresenceRow) -> Element {
     }
 }
 
-/// One model's answer as it streams, with its meters and the verdict once
-/// the round is voted.
 #[component]
 fn ArenaColumn(
     model: ArenaModel,
@@ -963,9 +930,7 @@ fn ArenaColumn(
     run: RunSnapshot,
     is_revealed: bool,
     #[props(!optional)] vote: Option<ArenaVote>,
-    /// In tabs the tab names the model, so the column leaves its header out.
-    #[props(default = true)]
-    shows_header: bool,
+    #[props(default = true)] shows_header: bool,
 ) -> Element {
     let call = owned_call_of(&run, model.id);
     let status = status_of(call.as_ref());
@@ -1024,7 +989,6 @@ fn ArenaColumn(
     }
 }
 
-/// A row of the leaderboard.
 #[component]
 fn StandingRow(model: ArenaModel, standing: Standing) -> Element {
     let wins = f64::from(standing.wins);
@@ -1047,15 +1011,12 @@ fn StandingRow(model: ArenaModel, standing: Standing) -> Element {
     }
 }
 
-/// The wins and ties of every model across the voted rounds. Its rows slide
-/// to their new places as the order changes.
 #[component]
 fn Leaderboard(models: Vec<ArenaModel>, standings: Standings, rounds: usize) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
     let order = standing_order_of(&models, &standings);
     let layout = layout_of(&order);
-    // While rendering, before the page shows the new order.
     slide.follow(&layout, &LAYOUT_TRANSITION, should_reduce_motion());
     let has_rounds = rounds > 0;
     let rounds_line = rounds_line_of(rounds);
@@ -1108,8 +1069,6 @@ fn Leaderboard(models: Vec<ArenaModel>, standings: Standings, rounds: usize) -> 
     }
 }
 
-/// The answer a tab shows: it fades in as it mounts, and a swipe sideways
-/// moves to the next or previous answer.
 #[component]
 fn SwipeBody(
     presence: PresenceRow,
@@ -1159,7 +1118,6 @@ fn SwipeBody(
     }
 }
 
-/// The panel of one tab, whose answer enters as it mounts.
 #[component]
 fn SwipePanel(
     model: ArenaModel,
@@ -1188,7 +1146,6 @@ fn SwipePanel(
     }
 }
 
-/// The narrow layout: one answer at a time, behind tabs.
 #[component]
 fn ArenaTabs(
     models: Vec<ArenaModel>,
@@ -1247,8 +1204,6 @@ fn ArenaTabs(
     }
 }
 
-/// The panel under the answers: the vote once every answer is in, then its
-/// result.
 #[component]
 fn StagePanel(
     stage: Stage,
@@ -1298,9 +1253,6 @@ fn StagePanel(
     }
 }
 
-/// A blind arena: two or three models answer the same prompt side by side,
-/// each streaming at its own pace, and a vote reveals them and feeds a
-/// leaderboard.
 #[component]
 pub fn Answer05() -> Element {
     let mut count = use_signal(|| ContenderCount::Two);
@@ -1321,7 +1273,6 @@ pub fn Answer05() -> Element {
     let in_view = is_in_view();
     let pair_active = in_view && is_pair;
     let trio_active = in_view && !is_pair;
-    // Each count plays its own script; the other one holds still.
     let pair_run = use_run_script(
         round_script_of(ContenderCount::Two),
         RunScriptOptions {

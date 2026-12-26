@@ -3,7 +3,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use super::people::{CURRENT_USER_ID, PEOPLE};
 use super::time::NOW;
 
-/// A comment: who wrote it, when, and its words.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CommentItem {
     pub id: String,
@@ -13,7 +12,6 @@ pub struct CommentItem {
     pub edited_at: Option<&'static str>,
 }
 
-/// A run of a comment's words: plain text, or a mention of a known person.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Segment {
     pub text: String,
@@ -22,7 +20,6 @@ pub struct Segment {
 
 pub const MENTION_TRIGGER: &str = "@";
 
-/// A comment written by `author_id` at `at`, never edited.
 pub fn comment_of(id: &str, author_id: &'static str, at: &'static str, body: &str) -> CommentItem {
     CommentItem {
         id: id.to_string(),
@@ -33,8 +30,6 @@ pub fn comment_of(id: &str, author_id: &'static str, at: &'static str, body: &st
     }
 }
 
-/// `@First Last` for each known person, the longest first, so a longer
-/// name wins over a shorter one that starts it.
 fn mention_tokens() -> Vec<String> {
     let people = PEOPLE.iter();
     let mut tokens: Vec<String> = people
@@ -55,8 +50,6 @@ fn push_plain(segments: &mut Vec<Segment>, text: &str) {
     segments.push(segment);
 }
 
-/// Splits a comment into plain text and mentions of known people, written
-/// "@First Last".
 pub fn segments_of(text: &str) -> Vec<Segment> {
     let tokens = mention_tokens();
     let mut segments = Vec::new();
@@ -88,8 +81,6 @@ pub fn segments_of(text: &str) -> Vec<Segment> {
 
 static DRAFT_COUNT: AtomicUsize = AtomicUsize::new(0);
 
-/// A comment the signed-in person just wrote, stamped with the previews'
-/// fixed now.
 pub fn draft_comment_of(body: &str) -> CommentItem {
     let previous = DRAFT_COUNT.fetch_add(1, Ordering::Relaxed);
     let count = previous + 1;

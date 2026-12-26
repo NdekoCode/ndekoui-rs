@@ -26,22 +26,12 @@ const STATES: [FaceState; 4] = [
 
 const FACE_STYLE: &str = "width:176px;height:176px";
 
-/// Where the script takes the selector of the canvas.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Where the script takes the canvas helpers.
 const CANVAS_SLOT: &str = "__CANVAS__";
 
-/// What tells the script the face goes away.
 const CLOSE: &str = "close";
 
-/// Draws the face on the canvas the selector finds: one still frame, again
-/// when the state or the theme changes, while it does not play; every
-/// frame while it plays, easing towards the state it is told, its eyes
-/// following the pointer anywhere on the page and blinking now and then,
-/// a frame that comes late moving it by 50ms at most. It takes
-/// `[state, isPlaying]` messages and `close`. The script runs in the page,
-/// since Dioxus desktop and mobile run Rust outside the webview.
 const FACE: &str = r#"
 await new Promise(requestAnimationFrame);
 const canvas = document.querySelector(`__SELECTOR__`);
@@ -440,14 +430,11 @@ fn segments() -> Vec<Segment> {
         .to_vec()
 }
 
-/// The script, unless the face has not started it or has gone.
 fn running_of(script: CopyValue<Option<Eval>>) -> Option<Eval> {
     let held = script.try_peek().ok()?;
     *held
 }
 
-/// Tells the running script the state and whether the face plays, when
-/// either changed since it was last told.
 fn tell(
     script: CopyValue<Option<Eval>>,
     mut told: CopyValue<Option<(FaceState, bool)>>,
@@ -465,10 +452,6 @@ fn tell(
     told.set(Some(now));
 }
 
-/// An agent face whose eyes follow the pointer and blink, then take on its
-/// state: wide while it listens, up past a trail of dots while it thinks,
-/// over a moving mouth while it speaks. It moves only while someone can
-/// see it, and rests on a still frame otherwise. The page script draws it.
 #[component]
 fn AgentFace(state: FaceState) -> Element {
     let play = use_scene_play();
@@ -504,9 +487,6 @@ const STATE_HOLD_MS: f64 = 2600.0;
 
 const START_STATE: FaceState = FaceState::Listening;
 
-/// An agent face that shows what an agent is doing (idle, listening,
-/// thinking or speaking), its state rolling under it, with a control to
-/// pick the state. It plays each state in turn while nobody takes over.
 #[component]
 pub fn Illustration10() -> Element {
     let mut state = use_signal(|| START_STATE);

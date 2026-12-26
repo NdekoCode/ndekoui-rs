@@ -27,7 +27,6 @@ fn show_failure() {
     toast::error("We could not send the invite", options);
 }
 
-/// A failed send whose retry turns the toast into loading, then success.
 #[component]
 pub fn Notification19() -> Element {
     rsx! {

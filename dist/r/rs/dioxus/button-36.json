@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_36.rs",
       "type": "registry:component",
       "target": "src/components/button/button_36.rs",
-      "sha256": "2a0c06c1d055eddab6017bb981b70ce078361c80afda46b89625ca05acd362c1",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::QrCodeIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n/// A primary sign in joined to a QR code button.\n#[component]\npub fn Button36() -> Element {\n    rsx! {\n        div { class: \"inline-flex -space-x-px\",\n            Button {\n                size: ButtonSize::Icon,\n                aria_label: \"Sign in with a QR code\",\n                class: SEGMENT,\n                QrCodeIcon {\n                }\n            }\n            Button { class: SEGMENT, \"Sign in\" }\n        }\n    }\n}\n"
+      "sha256": "ebb406cf62575f3d9546f40555cecba03542b1a4af711ecbeb7e2b9cc6743c1c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::QrCodeIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n#[component]\npub fn Button36() -> Element {\n    rsx! {\n        div { class: \"inline-flex -space-x-px\",\n            Button {\n                size: ButtonSize::Icon,\n                aria_label: \"Sign in with a QR code\",\n                class: SEGMENT,\n                QrCodeIcon {\n                }\n            }\n            Button { class: SEGMENT, \"Sign in\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

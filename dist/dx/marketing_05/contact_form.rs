@@ -29,13 +29,10 @@ const SEND_DELAY_MS: u64 = 1200;
 
 const PANEL_TRANSITION: Transition = Transition::tween(0.2, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
 
-/// The label's `layout` slide. Nothing slides under reduced motion.
 const LABEL_TRANSITION: Transition = Transition::spring(0.3, 0.0);
 
 const MESSAGE_PLACEHOLDER: &str = "We answer about 200 emails a week with four people and want to stop replying twice to the same customer.";
 
-/// Finds the form from the message field, whose id the form owns, and
-/// focuses the control the selector picks in it.
 const FOCUS_FIELD: &str = r#"
 const [messageId, selector] = await dioxus.recv();
 const form = document.getElementById(messageId)?.closest("form");
@@ -154,7 +151,6 @@ fn described_by_of(hint_id: &str, error_id: &str, has_error: bool) -> String {
     hint_id.to_string()
 }
 
-/// `data-invalid` of the message's label, as the field's label draws it.
 fn invalid_mark_of(is_invalid: bool) -> Option<&'static str> {
     if is_invalid {
         return Some("");
@@ -169,7 +165,6 @@ fn readonly_if(is_busy: bool) -> Option<bool> {
     None
 }
 
-/// A count as `Intl.NumberFormat('en')` writes it, such as `1,000`.
 fn count_text_of(count: u32) -> String {
     let options = NumberFormatOptions::new();
     let format = NumberFormat::new(NumberLocale::En, &options);
@@ -191,13 +186,10 @@ fn team_size_label_of(size: &TeamSize) -> ItemLabel {
     ItemLabel::new(size.value, size.label)
 }
 
-/// The labels the trigger shows for the values of `TEAM_SIZES`.
 fn team_size_items() -> Vec<ItemLabel> {
     TEAM_SIZES.iter().map(team_size_label_of).collect()
 }
 
-/// The control of `field` in the form. The team size is a select, whose
-/// hidden input carries the field's name, so its trigger is the target.
 fn selector_of(field: ContactField) -> &'static str {
     match field {
         ContactField::Name => "[name=\"name\"]",
@@ -208,8 +200,6 @@ fn selector_of(field: ContactField) -> &'static str {
     }
 }
 
-/// Puts the focus on the control of `field` in the form of the message
-/// `message_id`.
 fn focus_field(message_id: &str, field: ContactField) {
     let selector = selector_of(field);
     let script = document::eval(FOCUS_FIELD);
@@ -220,7 +210,6 @@ fn mark_sent(mut status: Signal<Status>) {
     status.set(Status::Sent);
 }
 
-/// What the form holds, shared by its two panels.
 #[derive(Clone, Copy, PartialEq)]
 struct ContactState {
     values: Signal<ContactValues>,
@@ -239,8 +228,6 @@ impl ContactState {
         }
     }
 
-    /// Takes the new value of `field`, and checks the form again once a
-    /// send was tried.
     fn update_value(mut self, field: ContactField, value: String) {
         let next_values = self.values.peek().with_value(field, value);
         self.values.set(next_values);
@@ -252,8 +239,6 @@ impl ContactState {
         self.errors.set(next_errors);
     }
 
-    /// Checks the form: the focus goes to the first field to fix, else the
-    /// message leaves. A form already sending stays as it is.
     fn submit(mut self, message_id: &str) {
         let is_busy = *self.status.peek() != Status::Editing;
         if is_busy {
@@ -278,7 +263,6 @@ impl ContactState {
     }
 }
 
-/// The icon of the send button, entering and leaving its place.
 #[component]
 fn GlyphRow(is_sending: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -295,8 +279,6 @@ fn GlyphRow(is_sending: bool, presence: PresenceRow, motion: PresenceMotion) -> 
     }
 }
 
-/// The confirmation, entering and leaving its place. It reads the values
-/// once: they stay as sent while it leaves after Send another message.
 #[component]
 fn SentPanel(presence: PresenceRow, motion: PresenceMotion, form: ContactState) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -329,9 +311,6 @@ fn SentPanel(presence: PresenceRow, motion: PresenceMotion, form: ContactState) 
     }
 }
 
-/// The form, entering and leaving its place. While it sends, and while it
-/// leaves once sent, its fields are read-only and its button shows the
-/// spinner.
 #[component]
 fn FormPanel(
     presence: PresenceRow,
@@ -349,7 +328,6 @@ fn FormPanel(
     let is_busy = status != Status::Editing;
     let send_label = send_label_of(is_busy);
     let slide = use_layout_slide();
-    // Measures the label before the swap below changes the page.
     slide.follow(send_label, &LABEL_TRANSITION, reduce);
     let glyphs = use_swap(&is_busy, |is_busy: &bool| *is_busy);
     let glyph_rows = glyphs.rows();
@@ -455,7 +433,6 @@ fn FormPanel(
                     }
                 }
             }
-            // The label points at the message's own id, as React's `htmlFor`.
             Field { invalid: has_message_error,
                 label {
                     id: label_id,
@@ -510,9 +487,6 @@ fn FormPanel(
     }
 }
 
-/// The contact form: name, email, company, team size and a message, checked
-/// when sent, the first field to fix taking the focus. Once sent, it gives
-/// way to a confirmation that can start over.
 #[component]
 pub fn ContactForm() -> Element {
     let form = ContactState::use_new();

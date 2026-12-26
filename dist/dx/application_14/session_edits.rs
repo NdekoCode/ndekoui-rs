@@ -14,7 +14,6 @@ fn named_as(step: Step, name: Option<&str>) -> Step {
     step.with_name(name.to_string())
 }
 
-/// A new step takes the selection, and the inspector opens on its setup.
 fn arrived(state: BuilderState, step: &Step, spoken: String) -> BuilderState {
     let id = step.id().to_string();
     BuilderState {
@@ -85,7 +84,6 @@ pub fn step_removed(state: &BuilderState, id: &str) -> BuilderState {
     }
 }
 
-/// A copied agent is another agent: it takes the next series colour, never the one of its model.
 fn recolored(copy: Step, workflow: &Workflow) -> Step {
     match copy {
         Step::Agent(agent) => {

@@ -13,11 +13,8 @@ use crate::components::morph_button::{MorphButton, MorphLabels, MorphState};
 use super::data::SECTION;
 use super::session::FormStatus;
 
-/// Where `NUDGE` takes the id of the field's input.
 const ID_SLOT: &str = "__ID__";
 
-/// `NUDGE`: shakes the field that holds the input once, as motion's `x`
-/// keyframes over 0.3 seconds.
 const NUDGE: &str = r#"
 const frames = [
   { transform: "translateX(0px)", easing: "ease-in-out" },
@@ -55,10 +52,8 @@ fn readonly_if(is_locked: bool) -> Option<bool> {
     None
 }
 
-/// The field shakes its head once each time an address is refused.
 fn use_nudge_on_refusal(attempts: u32, input_id: String) {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run once the page has the render, and never on the server.
     let nudge = use_reactive((&attempts,), move |(count,)| {
         let is_still = should_reduce_motion();
         let is_refusal = count > 0;
@@ -72,9 +67,6 @@ fn use_nudge_on_refusal(attempts: u32, input_id: String) {
     use_effect(nudge);
 }
 
-/// The work email field and the button that morphs from asking to sent,
-/// with the refusal under them, or the address the link went to and a way
-/// to use another one.
 #[component]
 pub fn EmailForm(
     email: String,

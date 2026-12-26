@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
 
-/// A segmented switch between the sitemap and the wireframe views.
 #[component]
 pub fn AppToggle() -> Element {
     rsx! {

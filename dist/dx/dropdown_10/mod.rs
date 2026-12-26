@@ -8,7 +8,6 @@ use crate::components::dropdown_menu::{
     DropdownMenuSeparator, DropdownMenuTrigger,
 };
 
-/// Shows who is signed in above the account actions.
 #[component]
 pub fn Dropdown10() -> Element {
     let class = cn(&[&button_variants(ButtonVariant::Outline, ButtonSize::Icon)]);

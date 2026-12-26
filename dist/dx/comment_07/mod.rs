@@ -46,8 +46,6 @@ fn comments() -> Vec<CommentItem> {
     ]
 }
 
-/// A row of the list: the marker before the first unread comment, or a
-/// comment.
 #[derive(Clone, PartialEq)]
 enum Row {
     Marker(usize),
@@ -86,7 +84,6 @@ fn rows_of(last_read_at: &str) -> Vec<Row> {
     rows
 }
 
-/// When the newest comment was written.
 fn latest_at() -> &'static str {
     let all = comments();
     let latest = all.last();
@@ -138,8 +135,6 @@ fn CommentRow(comment: CommentItem, is_unread: bool) -> Element {
     }
 }
 
-/// Comments with the unread ones tinted under a "new" marker, and a button
-/// that marks them all as read.
 #[component]
 pub fn Comment07() -> Element {
     let mut last_read_at = use_signal(|| LAST_READ_AT);

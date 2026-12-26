@@ -4,7 +4,6 @@ use ndekoui_dioxus::icons::ChevronDownIcon;
 use crate::components::avatar::Avatar;
 use crate::components::button::{Button, ButtonVariant};
 
-/// An avatar with a chevron, ready to open an account menu.
 #[component]
 pub fn Button18() -> Element {
     rsx! {

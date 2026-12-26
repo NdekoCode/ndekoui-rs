@@ -34,9 +34,6 @@ fn changed_to(current: Change, agent: AgentId) -> Change {
     }
 }
 
-/// A centred hero whose headline ends in a pill that rolls to the next agent
-/// word while its colour sweeps in from the left, with the row of agent tiles
-/// above lighting the one the word belongs to.
 #[component]
 pub fn Heroes09() -> Element {
     let mut change: Signal<Change> = use_signal(|| INITIAL_CHANGE);

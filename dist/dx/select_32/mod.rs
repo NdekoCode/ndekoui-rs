@@ -46,8 +46,6 @@ const STATUSES: &[Status] = &[
     },
 ];
 
-/// The label the trigger shows for a value of `STATUSES`, or the value
-/// itself when no row holds it.
 fn draw_status_label(value: String) -> Element {
     let found = STATUSES.iter().find(|status| status.value == value);
     let Some(status) = found else {
@@ -69,7 +67,6 @@ fn StatusName(status: &'static Status) -> Element {
     }
 }
 
-/// Each status carries a coloured dot, in the list and in the trigger.
 #[component]
 pub fn Select32() -> Element {
     rsx! {

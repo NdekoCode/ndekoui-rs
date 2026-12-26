@@ -12,7 +12,6 @@ use crate::components::popover::{
 };
 use crate::components::selected_mark::SelectedMark;
 
-/// An organization the field can pick.
 #[derive(Clone, Copy, PartialEq)]
 struct Organization {
     value: &'static str,
@@ -43,8 +42,6 @@ fn label_of(value: &str) -> &'static str {
     organization.label
 }
 
-/// An organization picker: a searchable list in a popover, with a
-/// "New organization" command that stays whatever the search.
 #[component]
 pub fn Select42() -> Element {
     let id = use_id();

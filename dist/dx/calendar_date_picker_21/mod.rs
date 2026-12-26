@@ -9,7 +9,6 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A range the presets reach from today.
 struct RangePreset {
     label: &'static str,
     range_from: fn(CalendarDate) -> DateRange,
@@ -94,18 +93,15 @@ const RANGE_PRESETS: [RangePreset; 8] = [
     },
 ];
 
-/// Whether a range selection holds a range.
 fn has_range(selection: &DaySelection) -> bool {
     matches!(selection, DaySelection::Range(Some(_)))
 }
 
-/// The last day of a range, its first when it has no last.
 fn end_of_range(range: DateRange, today: CalendarDate) -> CalendarDate {
     let end = range.to.or(range.from);
     end.unwrap_or(today)
 }
 
-/// A month to pick a past range, with presets that span common periods.
 #[component]
 pub fn CalendarDatePicker21() -> Element {
     let today = use_hook(clock_today);

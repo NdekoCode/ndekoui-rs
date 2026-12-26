@@ -5,7 +5,6 @@ use crate::components::recipes::FOCUS_RING;
 use crate::components::avatar::Avatar;
 use crate::components::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};
 
-/// An avatar link that previews the profile behind it.
 #[component]
 pub fn Tooltip10() -> Element {
     let class = cn(&["flex rounded-full", FOCUS_RING]);

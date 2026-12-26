@@ -28,12 +28,6 @@ const ADDON_BOX: &str =
 
 const POINTER: &str = "pointer-events-none absolute top-0 left-0 flex items-start transition-[translate,opacity] duration-500 ease-(--ease-in-out-strong) motion-reduce:transition-none";
 
-/// Puts the agent's pointer on its target each time the viewport changes
-/// size, as the shares 0.6 and 0.55 of the target's size, or hides it when
-/// the page has no such target. It takes the block's autoplay mark and the
-/// target's key, finds the viewport by its label and the pointer as its
-/// last span, and stops at its next message. A script measures them, since
-/// Dioxus desktop and mobile run Rust outside the page.
 const PLACE_POINTER: &str = r#"
 const [mark, target] = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -63,11 +57,8 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// What the live form shares with the page: whether the person has the
-/// controls, and their changes.
 #[derive(Clone, Copy, PartialEq)]
 pub struct FormHandlers {
-    /// True while the person has the controls of the live frame.
     pub can_act: bool,
     pub is_addon_pressed: bool,
     pub on_toggle_addon: EventHandler<()>,
@@ -97,7 +88,6 @@ fn target_of_domain(is_due: bool) -> Option<&'static str> {
     None
 }
 
-/// The registrar's list of the person's domains.
 #[component]
 fn ListPage() -> Element {
     rsx! {
@@ -123,7 +113,6 @@ fn ListPage() -> Element {
     }
 }
 
-/// The page of the domain that expires.
 #[component]
 fn DomainPage() -> Element {
     rsx! {
@@ -158,7 +147,6 @@ fn pressed_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// One renewal period the person or the agent can pick.
 #[component]
 fn PeriodButton(
     period: u8,
@@ -181,7 +169,6 @@ fn PeriodButton(
     }
 }
 
-/// The renewal form: the period, the add-on and the total.
 #[component]
 fn RenewPage(frame: Frame, form: FormHandlers) -> Element {
     let total = total_of(frame.period, frame.has_addon);
@@ -239,7 +226,6 @@ fn RenewPage(frame: Frame, form: FormHandlers) -> Element {
     }
 }
 
-/// The page that confirms the renewal.
 #[component]
 fn DonePage() -> Element {
     rsx! {
@@ -265,7 +251,6 @@ fn pointer_word_of(is_waiting: bool) -> String {
     OPERATOR.name.to_string()
 }
 
-/// The key the pointer's target carries, or one nothing carries.
 fn target_key_of(target: Option<PointerTarget>) -> &'static str {
     let Some(target) = target else {
         return "";
@@ -279,7 +264,6 @@ fn place_pointer(mark: String, target: &'static str) -> Eval {
     running
 }
 
-/// Tells the script to stop placing the pointer.
 fn stop_placing(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -290,21 +274,16 @@ fn stop_placing(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// The browser the agent controls: its address bar, the page of the shown
-/// frame, and the agent's named pointer gliding to what it works on.
 #[component]
 pub fn BrowserFrame(
-    /// The block's autoplay mark, which finds the viewport.
     mark: Option<String>,
     frame: Frame,
-    /// The agent's pointer dims while it waits for the person.
     is_agent_waiting: bool,
     form: FormHandlers,
 ) -> Element {
     let mut placing = use_hook(|| CopyValue::new(None::<Eval>));
     let target = target_key_of(frame.pointer);
     let frame_id = frame.id;
-    // Effects run once the page has the render, and never on the server.
     let place = use_reactive((&mark, &target, &frame_id), move |(mark, target, _)| {
         stop_placing(placing);
         let Some(mark) = mark else {

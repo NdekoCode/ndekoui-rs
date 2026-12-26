@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/alert/alert_03.rs",
       "type": "registry:component",
       "target": "src/components/alert/alert_03.rs",
-      "sha256": "2d4468c36b25739c493623362ada3f1e1845ea2da186611b04e414e910f4b9f2",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// A card with an error orb for something that failed.\n#[component]\npub fn Alert03() -> impl IntoView {\n    view! {\n        <div\n            role=\"alert\"\n            class=\"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\"\n        >\n            <StatusOrb tone=StatusOrbTone::Error size=StatusOrbSize::Sm />\n            <p class=\"py-0.5 text-[13px] leading-5\">\n                \"The export failed. Try again in a few minutes.\"\n            </p>\n        </div>\n    }\n}\n"
+      "sha256": "5535108005794f982f5ebd299df2188b13a19fa45b89e20a73038f1cb85df6aa",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n#[component]\npub fn Alert03() -> impl IntoView {\n    view! {\n        <div\n            role=\"alert\"\n            class=\"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\"\n        >\n            <StatusOrb tone=StatusOrbTone::Error size=StatusOrbSize::Sm />\n            <p class=\"py-0.5 text-[13px] leading-5\">\n                \"The export failed. Try again in a few minutes.\"\n            </p>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -23,8 +23,6 @@ pub enum FilterKind {
 }
 
 impl FilterKind {
-    /// The name React gives the kind, read by the attributes and the
-    /// demonstration's presses.
     pub fn name(self) -> &'static str {
         match self {
             Self::Plan => "plan",
@@ -74,8 +72,6 @@ const OVER_PHRASES: [&str; 5] = ["over", "above", "more than", "bigger than", "l
 
 const UNDER_PHRASES: [&str; 5] = ["under", "below", "fewer than", "less than", "smaller than"];
 
-/// Lower case words between single spaces, with a space at both ends so a
-/// phrase is matched whole.
 fn sentence_of(text: &str) -> String {
     let lowered = text.to_lowercase();
     let spaced: String = lowered.chars().map(spaced_character_of).collect();
@@ -84,7 +80,6 @@ fn sentence_of(text: &str) -> String {
     format!(" {joined} ")
 }
 
-/// A letter or a digit stays, anything else becomes a space.
 fn spaced_character_of(character: char) -> char {
     let is_letter = character.is_ascii_lowercase();
     let is_digit = character.is_ascii_digit();
@@ -108,23 +103,18 @@ fn is_number_word(word: &str) -> bool {
     has_digits && is_all_digits
 }
 
-/// The number after the first of `bounds` the sentence names, when the next
-/// word is all digits: `over 100`.
 fn count_after(sentence: &str, bounds: &[&str]) -> Option<f64> {
     let words: Vec<&str> = sentence.split_whitespace().collect();
     let mut starts = 0..words.len();
     starts.find_map(|start| number_after_any(&words[start..], bounds))
 }
 
-/// The number that follows the first of `bounds` found at the start of
-/// `words`.
 fn number_after_any(words: &[&str], bounds: &[&str]) -> Option<f64> {
     bounds
         .iter()
         .find_map(|bound| number_after_bound(words, bound))
 }
 
-/// The number that follows `bound` at the start of `words`.
 fn number_after_bound(words: &[&str], bound: &str) -> Option<f64> {
     let bound_words: Vec<&str> = bound.split(' ').collect();
     let length = bound_words.len();
@@ -139,9 +129,6 @@ fn number_after_bound(words: &[&str], bound: &str) -> Option<f64> {
     number.parse::<f64>().ok()
 }
 
-/// Reads a plain question into filters with a handful of word lists: no
-/// model is called. It returns nothing when the question names nothing the
-/// table can filter on.
 pub fn filters_of_question(text: &str) -> Option<Vec<Filter>> {
     let sentence = sentence_of(text);
     let mut filters = Vec::new();
@@ -174,8 +161,6 @@ pub fn filters_of_question(text: &str) -> Option<Vec<Filter>> {
     Some(filters)
 }
 
-/// A new question adds to what is already asked: it replaces a filter of
-/// the same kind and keeps the others in place.
 pub fn merged_filters(current: &[Filter], asked: &[Filter]) -> Vec<Filter> {
     let mut merged: Vec<Filter> = current
         .iter()

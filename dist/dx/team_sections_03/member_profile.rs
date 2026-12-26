@@ -35,8 +35,6 @@ fn social_label_of(name: &str, kind: SocialKind) -> String {
     format!("{name} on {site}")
 }
 
-/// One person in full: who they are, what to ask them about and how to
-/// reach them.
 #[component]
 pub fn MemberProfile(member: &'static Member) -> Element {
     let name = member.name;

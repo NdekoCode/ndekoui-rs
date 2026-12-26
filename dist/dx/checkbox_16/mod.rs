@@ -30,7 +30,6 @@ fn SupabaseMark() -> Element {
     }
 }
 
-/// A checkbox card for an integration, led by its logo on a key cap.
 #[component]
 pub fn Checkbox16() -> Element {
     let id = use_id();

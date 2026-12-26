@@ -103,8 +103,6 @@ fn feature_id_text(feature_id: FeatureId) -> &'static str {
     }
 }
 
-/// Four views in a list whose indicator travels to the picked one, beside a
-/// preview that resizes and crossfades to show it.
 #[component]
 pub fn Features03() -> Element {
     let mut active_id: Signal<FeatureId> = use_signal(|| DEFAULT_FEATURE_ID);
@@ -177,7 +175,6 @@ pub fn Features03() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(active_id: FeatureId, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

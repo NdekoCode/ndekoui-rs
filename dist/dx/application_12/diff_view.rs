@@ -49,7 +49,6 @@ fn spoken_kind_of(kind: LineKind) -> &'static str {
     }
 }
 
-/// The lines a set of hunks adds and removes.
 #[component]
 pub fn ChangeCounts(hunks: Vec<Hunk>) -> Element {
     let changes = changes_of(&hunks);
@@ -64,7 +63,6 @@ pub fn ChangeCounts(hunks: Vec<Hunk>) -> Element {
     }
 }
 
-/// The mark of a modified file.
 #[component]
 pub fn ModifiedTile() -> Element {
     rsx! {
@@ -92,9 +90,6 @@ fn CodeLine(line: DiffLine, ink_class: Option<&'static str>) -> Element {
     }
 }
 
-/// Only the lines of the hunk being written draw again. Each line keeps its
-/// place before it is written, so a hunk has its final height from its
-/// first line.
 #[component]
 fn HunkLines(hunk: Hunk, is_streaming: bool, is_active: bool) -> Element {
     let total = hunk.lines.len();
@@ -117,8 +112,6 @@ fn HunkLines(hunk: Hunk, is_streaming: bool, is_active: bool) -> Element {
     }
 }
 
-/// A hunk rises in while the agent writes it. Coming back to the tab shows
-/// the hunks already there, still.
 fn arrival_of(is_streaming: bool) -> &'static str {
     if is_streaming {
         return ARRIVAL;
@@ -141,8 +134,6 @@ fn HunkCard(hunk: Hunk, is_streaming: bool, is_active: bool) -> Element {
                 ChangeCounts { hunks: vec![hunk] }
                 span { class: "text-muted-foreground w-full font-mono text-[11px]", "{header}" }
             }
-            // The scroller is positioned: a hidden word for screen readers
-            // would widen the page otherwise.
             div {
                 role: "region",
                 "aria-label": region_label,
@@ -154,7 +145,6 @@ fn HunkCard(hunk: Hunk, is_streaming: bool, is_active: bool) -> Element {
     }
 }
 
-/// The hunks the agent wrote so far, the last one streaming in.
 #[component]
 pub fn DiffView(hunks_started: usize, hunks_done: usize, is_active: bool) -> Element {
     let follow = use_follow_bottom(FollowBottomOptions::default());

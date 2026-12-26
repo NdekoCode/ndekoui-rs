@@ -39,7 +39,6 @@ pub enum WaitingId {
 }
 
 impl WaitingId {
-    /// The row's key in the list.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Writer => "writer",
@@ -49,7 +48,6 @@ impl WaitingId {
         }
     }
 
-    /// The name a demonstration presses the row's action by.
     pub const fn press(self) -> &'static str {
         match self {
             Self::Writer => "act-writer",
@@ -209,7 +207,6 @@ pub const TASKS_DONE: TasksDone = TasksDone {
     by_day: &[22.0, 29.0, 26.0, 20.0, 27.0],
 };
 
-/// The suggestion a question asks, whatever its case and outer spaces.
 pub fn suggestion_of(question: &str) -> Option<&'static Suggestion> {
     let wanted = question.trim().to_lowercase();
     SUGGESTIONS
@@ -225,8 +222,6 @@ fn suggestion_answer_of(id: SuggestionId) -> &'static str {
     suggestion.answer
 }
 
-/// The text of an answer: a suggestion's, or the note for a question the
-/// sample does not know.
 pub fn answer_text_of(id: AnswerId) -> &'static str {
     match id {
         AnswerId::Suggested(suggestion) => suggestion_answer_of(suggestion),

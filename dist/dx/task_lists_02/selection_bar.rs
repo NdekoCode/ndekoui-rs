@@ -74,7 +74,6 @@ fn bar_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     BAR_PRESENCE
 }
 
-/// The value every task shares, or nothing when they differ.
 fn shared_value_of(values: &[&'static str]) -> &'static str {
     let Some(first) = values.first() else {
         return "";
@@ -103,7 +102,6 @@ fn is_assigned_to_all(tasks: &[Task], person_id: &'static str) -> bool {
     each.all(|task| task.assignee_ids.contains(&person_id))
 }
 
-/// The thin line between the bar's groups.
 #[component]
 fn BarDivider() -> Element {
     rsx! {
@@ -111,8 +109,6 @@ fn BarDivider() -> Element {
     }
 }
 
-/// The floating bar that changes the status, priority or people of every
-/// selected task at once. It rises in while `tasks` holds some.
 #[component]
 pub fn SelectionBar(
     tasks: Vec<Task>,
@@ -125,8 +121,6 @@ pub fn SelectionBar(
     let motion = bar_presence_of(should_reduce_motion());
     let is_shown = !tasks.is_empty();
     let presence = use_presence(is_shown, motion);
-    // The bar keeps the last tasks while it leaves, as React's leaving bar
-    // keeps its props.
     let mut kept_tasks = use_hook(|| CopyValue::new(Vec::<Task>::new()));
     if is_shown {
         kept_tasks.set(tasks);

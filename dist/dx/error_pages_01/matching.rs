@@ -20,7 +20,6 @@ struct Scored {
     score: usize,
 }
 
-/// A single letter matches half the site, so a word counts from two letters.
 const MIN_WORD_LENGTH: usize = 2;
 
 fn is_word(piece: &&str) -> bool {
@@ -114,7 +113,6 @@ fn by_score_then_order(first: &Scored, second: &Scored) -> Ordering {
     first.order.cmp(&second.order)
 }
 
-/// Pages whose title holds the most typed words come first; ties keep the order of the site.
 pub fn suggestions_of(
     pages: &'static [SitePage],
     query: &str,

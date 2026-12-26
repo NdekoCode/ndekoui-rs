@@ -1,8 +1,6 @@
-/// The filter that shows the questions of every topic.
 pub const ALL_TOPICS: &str = "all";
 
 pub struct Topic {
-    /// `all`, or the topic of some questions.
     pub id: &'static str,
     pub label: &'static str,
 }

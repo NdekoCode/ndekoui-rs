@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_05.rs",
       "type": "registry:component",
       "target": "src/components/button/button_05.rs",
-      "sha256": "00a2e64b48808b377c61344ef754de2e1b8c17fdcff3a6fb4945f78cbbc2003c",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::TrashIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A destructive pill with a trash icon for deleting.\n#[component]\npub fn Button05() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Destructive>\n            <TrashIcon class=\"-ms-1 opacity-60\" />\n            \"Delete\"\n        </Button>\n    }\n}\n"
+      "sha256": "16907d9be14cb71d0ea7d67c74b2ba51801d67e9c4c0379da78b2ee1a24da851",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::TrashIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button05() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Destructive>\n            <TrashIcon class=\"-ms-1 opacity-60\" />\n            \"Delete\"\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

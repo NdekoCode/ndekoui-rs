@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::ClockIcon;
 use crate::components::datefield_rac::{DateInput, TimeField};
 use crate::components::label::LABEL_RECIPE;
 
-/// A time field with a clock after its segments.
 #[component]
 pub fn Input39() -> Element {
     rsx! {

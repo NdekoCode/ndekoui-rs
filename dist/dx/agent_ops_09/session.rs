@@ -9,23 +9,18 @@ use super::pivot::{
     with_filter_value,
 };
 
-/// A field held over a well: the table already shows what dropping it
-/// there gives.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Preview {
     pub field: FieldId,
     pub well: WellId,
 }
 
-/// The drops of each field: a dropped chip lands where it was let go, it
-/// does not fly from the list.
 pub type Drops = HashMap<FieldId, u32>;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct PivotState {
     pub wells: Wells,
     pub preview: Option<Preview>,
-    /// The groups whose rows are folded.
     pub collapsed: Vec<String>,
     pub question: String,
     pub has_ask_failed: bool,
@@ -82,8 +77,6 @@ pub fn initial() -> PivotState {
     }
 }
 
-/// The wells the table is drawn from: the committed ones, or what the held
-/// field would give.
 pub fn shown_wells_of(wells: &Wells, preview: Option<Preview>) -> Wells {
     let Some(preview) = preview else {
         return wells.clone();
@@ -91,7 +84,6 @@ pub fn shown_wells_of(wells: &Wells, preview: Option<Preview>) -> Wells {
     placed(wells, preview.field, preview.well)
 }
 
-/// Folded groups belong to the rows they were folded in.
 fn with_wells(state: &PivotState, wells: Wells) -> PivotState {
     let is_same_rows = state.wells.rows == wells.rows;
     if is_same_rows {
@@ -222,7 +214,6 @@ fn pressing_step(after: f64, press: &'static str, action: PivotAction) -> Step {
     step.press(press)
 }
 
-/// The example question typed three letters at a time.
 fn typing_steps() -> Vec<Step> {
     let mut steps = Vec::new();
     let length = ASK_EXAMPLE.len();
@@ -238,11 +229,8 @@ fn typing_steps() -> Vec<Step> {
     steps
 }
 
-/// How long the demonstration holds a field over a well before it lets go.
 const HOLD_MS: f64 = 1000.0;
 
-/// Holds a field over a well, where the table already regroups, then drops
-/// it there. `press` is the field's chip, `field-{key}`.
 fn drag_steps(after: f64, press: &'static str, field: FieldId, well: WellId) -> Vec<Step> {
     let preview = Preview { field, well };
     let held = pressing_step(after, press, PivotAction::Previewed(Some(preview)));
@@ -279,8 +267,6 @@ pub fn script() -> Vec<Step> {
     .concat()
 }
 
-/// Under reduced motion the table rests on cost by agent and model per
-/// day, groups open.
 pub fn resting() -> PivotState {
     let mut state = initial();
     for step in building() {

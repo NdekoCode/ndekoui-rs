@@ -71,7 +71,6 @@ fn gain_label_of(gain: f64) -> String {
     format!("{gain} dB")
 }
 
-/// What a thumb announces: its gain with a sign and a unit.
 fn gain_text_of((_formatted_value, gain, _index): (String, f64, usize)) -> String {
     gain_label_of(gain)
 }
@@ -87,8 +86,6 @@ impl PartialEq for Band {
     }
 }
 
-/// One band of the equalizer: a vertical slider whose thumb shows its gain
-/// while it is dragged or focused, over the band's frequency.
 #[component]
 fn EqualizerBand(band: &'static Band) -> Element {
     let mut gain = use_signal(|| band.initial_gain);
@@ -129,7 +126,6 @@ fn EqualizerBand(band: &'static Band) -> Element {
     }
 }
 
-/// A five band equalizer of vertical sliders.
 #[component]
 pub fn Slider27() -> Element {
     rsx! {

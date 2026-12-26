@@ -22,8 +22,6 @@ fn layer_class_of(is_active: bool) -> String {
     cn(&[LAYER, tone])
 }
 
-/// Every portrait is laid out at once and only the current one is opaque, so a change of person
-/// is an opacity crossfade on the compositor and the frame never changes size.
 #[component]
 pub fn PortraitStack(active_id: &'static str) -> Element {
     rsx! {

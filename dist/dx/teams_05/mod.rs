@@ -29,7 +29,6 @@ struct Invite {
     email: String,
 }
 
-/// A seat of the team: someone invited, or an empty one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Seat {
     Invited(Invite),
@@ -168,14 +167,11 @@ fn invite_key_of(invite: &Invite) -> String {
     invite.id.clone()
 }
 
-/// The keys of a list in order, so a slide sees when the list changes.
 fn layout_of<T>(items: &[T], key_of: fn(&T) -> String) -> String {
     let keys: Vec<String> = items.iter().map(key_of).collect();
     keys.join("\n")
 }
 
-/// An address as `name@example.com` reads: something, an at sign, a
-/// domain with a dot, and no spaces.
 fn is_email(email: &str) -> bool {
     let has_space = email.chars().any(char::is_whitespace);
     if has_space {
@@ -214,7 +210,6 @@ fn clear(mut timer: CopyValue<Option<Timer>>) {
     }
 }
 
-/// One seat, entering, at rest or leaving.
 #[component]
 fn SeatRow(seat: Seat, presence: PresenceRow, reduce: bool) -> Element {
     let motion = seat_motion_of(&seat, reduce);
@@ -247,14 +242,12 @@ fn SeatRow(seat: Seat, presence: PresenceRow, reduce: bool) -> Element {
     }
 }
 
-/// The seats of the team, filled with each address invited.
 #[component]
 fn Seats(invites: Vec<Invite>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
     let seats = seats_of(&invites);
     let slide = use_layout_slide();
-    // Measures the seats before the list below changes the page.
     slide.follow(&layout_of(&seats, seat_key_of), &SEAT, reduce);
     let list = use_presence_list(&seats, seat_key_of, PresenceMode::PopLayout);
     let rows = list.rows();
@@ -276,7 +269,6 @@ fn Seats(invites: Vec<Invite>) -> Element {
     }
 }
 
-/// One pending invite, with a way to cancel it.
 #[component]
 fn ChipRow(
     invite: Invite,
@@ -306,14 +298,12 @@ fn ChipRow(
     }
 }
 
-/// The pending invites as chips.
 #[component]
 fn InviteChips(invites: Vec<Invite>, on_remove: EventHandler<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
     let motion = scaled_motion_of(reduce);
     let slide = use_layout_slide();
-    // Measures the chips before the list below changes the page.
     slide.follow(&layout_of(&invites, invite_key_of), &SEAT, reduce);
     let list = use_presence_list(&invites, invite_key_of, PresenceMode::PopLayout);
     let rows = list.rows();
@@ -336,8 +326,6 @@ fn InviteChips(invites: Vec<Invite>, on_remove: EventHandler<String>) -> Element
     }
 }
 
-/// A team with dashed seats that fill with each address invited, the
-/// Invite button going through Sending to Sent.
 #[component]
 pub fn Teams05() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -352,12 +340,10 @@ pub fn Teams05() -> Element {
     let mut shown_error = use_hook(|| CopyValue::new(""));
     let label_slide = use_layout_slide();
     let state = send_state();
-    // The label slides to its new place as the glyph beside it changes.
     label_slide.follow(send_key_of(state), &morph_of(reduce), reduce);
     let collapse = row_collapse_of(reduce);
     let current_error = error();
     let has_error = current_error.is_some();
-    // The last problem stays written while its line closes.
     if let Some(problem) = current_error {
         shown_error.set(problem);
     }

@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::label::Label;
 use crate::components::slider::Slider;
 
-/// A dimmed slider and label that cannot be moved.
 #[component]
 pub fn Slider02() -> Element {
     let default_value = vec![25.0];

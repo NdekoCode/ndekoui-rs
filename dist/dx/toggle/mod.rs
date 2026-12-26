@@ -49,15 +49,12 @@ impl ToggleSize {
     }
 }
 
-/// The classes of a toggle, joined as `cva` joins them: an empty variant
-/// adds nothing.
 pub fn toggle_variants(variant: ToggleVariant, size: ToggleSize) -> String {
     let parts = [TOGGLE_BASE, variant.class(), size.class()];
     let filled: Vec<&str> = parts.into_iter().filter(|part| !part.is_empty()).collect();
     filled.join(" ")
 }
 
-/// A button that stays pressed or released: a pin, a favourite, a filter.
 #[component]
 pub fn Toggle(
     #[props(default)] variant: ToggleVariant,

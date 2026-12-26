@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/slider/slider_02.rs",
       "type": "registry:component",
       "target": "src/components/slider/slider_02.rs",
-      "sha256": "739f8d70740d1cf01200569f21ffeebc1f3cc1e4c54f12f44f1a63245d2948f4",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// A dimmed slider and label that cannot be moved.\n#[component]\npub fn Slider02() -> impl IntoView {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Brightness\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label class=\"opacity-50\">\"Brightness\"</Label>\n            <Slider default_value=default_value disabled=true thumb_labels=thumb_labels />\n        </div>\n    }\n}\n"
+      "sha256": "a18c75561d55b84952b9a1f7ff2b356eef5a15fbb6c1d04a0af759a5d0d393cb",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n#[component]\npub fn Slider02() -> impl IntoView {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Brightness\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label class=\"opacity-50\">\"Brightness\"</Label>\n            <Slider default_value=default_value disabled=true thumb_labels=thumb_labels />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -10,7 +10,6 @@ pub enum Actor {
     Person,
 }
 
-/// What the browser showed after one move, the agent's or the person's.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Frame {
     pub id: usize,
@@ -18,7 +17,6 @@ pub struct Frame {
     pub text: &'static str,
     pub page: PageId,
     pub pointer: Option<PointerTarget>,
-    /// 1 or 2 years.
     pub period: u8,
     pub has_addon: bool,
 }
@@ -52,7 +50,6 @@ pub struct ComputerState {
     pub control: Actor,
     pub is_paused: bool,
     pub approval: ApprovalStatus,
-    /// The frame being looked at, or None to follow the live one.
     pub viewed: Option<usize>,
     pub started_at: Option<f64>,
     pub ended_at: Option<f64>,
@@ -124,7 +121,6 @@ pub fn is_agent_held(state: &ComputerState) -> bool {
     is_over || is_waiting
 }
 
-/// The state with `frame` added after the others.
 fn with_frame(state: &ComputerState, frame: Frame) -> ComputerState {
     let mut frames = state.frames.clone();
     let id = frames.len();
@@ -175,7 +171,6 @@ fn moved(state: &ComputerState, now: f64) -> ComputerState {
     ComputerState { moves_done, ..next }
 }
 
-/// A change the person makes in the form, while they have the controls.
 fn person_changed(state: &ComputerState, frame: Frame) -> ComputerState {
     let live = live_frame_of(state);
     let is_on_form = live.page == PageId::Renew;
@@ -330,8 +325,6 @@ fn has_decided(state: &ComputerState) -> bool {
     state.approval != ApprovalStatus::Pending
 }
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 fn demo_step(after: f64, action: ComputerAction, press: &'static str) -> Step {
@@ -358,7 +351,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// The clock the resting state is played on.
 const RESTING_START_MS: f64 = 1000.0;
 
 pub fn resting() -> ComputerState {

@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{ScrollContainer, scroll_script, use_page_script};
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// The way the text runs at rest.
 #[allow(dead_code, reason = "an app runs its text one way or the other")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollTextMarqueeDirection {
@@ -16,9 +15,6 @@ const ROOT_CLASS: &str =
 
 const COPY_CLASS: &str = "shrink-0 pr-[0.4em]";
 
-/// Runs the track while it is in view, by one copy at most. A
-/// bidirectional one turns with the scroll and keeps its way when the
-/// scroll stops.
 const RUN: &str = r#"
 const reducesMotion = __REDUCED__;
 const speed = __SPEED__;
@@ -83,21 +79,12 @@ fn sign_of(direction: ScrollTextMarqueeDirection) -> &'static str {
     }
 }
 
-/// A line of large text that runs without end, faster while the page
-/// scrolls. It rests out of view, and stays still under reduced motion.
 #[component]
 pub fn ScrollTextMarquee(
-    /// How fast the text runs at rest, in pixels per second.
-    #[props(default = 60.0)]
-    speed: f64,
+    #[props(default = 60.0)] speed: f64,
     #[props(default)] direction: ScrollTextMarqueeDirection,
-    /// Turns the text around while the page scrolls up.
-    #[props(default)]
-    bidirectional: bool,
-    /// How many copies of the text follow each other.
-    #[props(default = 4)]
-    repeat: usize,
-    /// The scrolling area to follow, instead of the page.
+    #[props(default)] bidirectional: bool,
+    #[props(default = 4)] repeat: usize,
     container_ref: Option<ScrollContainer>,
     #[props(into)] class: Option<String>,
     children: Element,

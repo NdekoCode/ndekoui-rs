@@ -15,16 +15,10 @@ use self::data::{APPS, AppId, DEMO_CONNECT, RESTING_ID, SECTION, app_of};
 
 const LOOP_AFTER_MS: f64 = 2800.0;
 
-/// Where the scripts take the piece's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the focus script takes the id of the tile to focus.
 const TILE_SLOT: &str = "__TILE__";
 
-/// Whether the focus that just left the row went to an element outside it,
-/// read once the next element has it. A Dioxus focus event carries no
-/// related target. A click on a button that takes no focus (Safari) leaves
-/// the focus on the page itself: the card stays for it.
 const READ_FOCUS_LEFT: &str = r#"
 await new Promise((resolve) => setTimeout(resolve));
 const next = document.activeElement;
@@ -36,13 +30,11 @@ const isStillInside = Boolean(row?.contains(next));
 return !isStillInside;
 "#;
 
-/// Moves the focus to a tile of the row.
 const FOCUS_TILE: &str = r#"
 const tile = document.querySelector(`[data-ndekoui-autoplay="__MARK__"] [data-app-tile="__TILE__"]`);
 tile?.focus();
 "#;
 
-/// What the demonstration, the pointer and the keys change.
 #[derive(Clone, Copy)]
 struct ShelfState {
     active_id: Signal<Option<AppId>>,
@@ -61,8 +53,6 @@ fn anchor_of(index: usize) -> Anchor {
     Anchor::Center
 }
 
-/// Under reduced motion nothing walks, so the shelf rests with one card
-/// open.
 fn shown_id_of(active_id: Option<AppId>, should_reduce_motion: bool) -> Option<AppId> {
     let is_idle = active_id.is_none();
     if is_idle && should_reduce_motion {
@@ -111,8 +101,6 @@ fn walk_to(state: ShelfState, index: usize) {
     show(state, Some(app.id));
 }
 
-/// Connects an app and keeps its card open; an app already connected only
-/// opens.
 fn connect(state: ShelfState, id: AppId) {
     let app = app_of(id);
     let is_connected = state.connected.peek().contains(&id);
@@ -135,7 +123,6 @@ fn reset_demonstration(state: ShelfState) {
     message.set(String::new());
 }
 
-/// Closes the card once the focus has left the row.
 fn track_focus_leaving(mark: Option<String>, state: ShelfState) {
     let Some(mark) = mark else {
         return;
@@ -157,14 +144,9 @@ fn focus_tile(mark: Option<String>, id: AppId) {
     };
     let with_mark = FOCUS_TILE.replace(MARK_SLOT, &mark);
     let source = with_mark.replace(TILE_SLOT, id.key());
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&source);
 }
 
-/// A shelf of the apps an agent can use: pointing at an app, focusing it or
-/// pressing it lifts its tile and opens a card that says what the agent
-/// does with it, with a button that connects it; arrow keys walk the
-/// shelf.
 #[component]
 pub fn AiProduct06() -> Element {
     let state = ShelfState {

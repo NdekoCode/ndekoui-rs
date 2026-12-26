@@ -21,7 +21,6 @@ fn toolbar_width_of(is_open: bool) -> &'static str {
     CLOSED_WIDTH
 }
 
-/// The toolbar's width, and how it gets there once the page has it.
 fn toolbar_style_of(is_open: bool, moves: bool) -> String {
     let width = toolbar_width_of(is_open);
     if !moves {
@@ -32,16 +31,12 @@ fn toolbar_style_of(is_open: bool, moves: bool) -> String {
     format!("width:{width};transition:{transition}")
 }
 
-/// A toolbar that widens into a search field, and closes on its back button
-/// or on a press outside.
 #[component]
 pub fn ToolbarDynamic() -> Element {
     let mut is_open = use_signal(|| false);
     let mut is_mounted = use_signal(|| false);
     let container_id = use_id();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // The script that listens for presses finds the toolbar by its id, which
-    // comes once the page has it.
     let popup_id = is_mounted().then_some(container_id);
     use_dismiss(DismissOptions {
         open: is_open(),
@@ -90,7 +85,6 @@ pub fn ToolbarDynamic() -> Element {
     }
 }
 
-/// One of the toolbar's buttons.
 #[component]
 fn ToolButton(
     onclick: Option<EventHandler<MouseEvent>>,
@@ -116,7 +110,6 @@ fn ToolButton(
     }
 }
 
-/// The search field, which takes the focus as it comes into the page.
 #[component]
 fn SearchField() -> Element {
     let take_focus = move |event: MountedEvent| async move {

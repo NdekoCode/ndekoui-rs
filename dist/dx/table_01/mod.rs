@@ -103,7 +103,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Accounts with a status and a balance total in the footer.
 #[component]
 pub fn Table01() -> Element {
     let total_balance = total_balance_of(ACCOUNTS);

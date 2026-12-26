@@ -14,7 +14,6 @@ const HIDDEN_PAGES: [&str; 3] = ["Documentation", "Themes", "GitHub"];
 
 const MENU_TRIGGER: &str = "hover:text-foreground focus-visible:ring-ring/50 data-popup-open:text-foreground flex rounded-sm outline-none transition-colors focus-visible:ring-[3px]";
 
-/// A trail whose middle pages fold into a menu behind an ellipsis.
 #[component]
 pub fn Breadcrumb01() -> Element {
     rsx! {

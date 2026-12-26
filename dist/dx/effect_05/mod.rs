@@ -13,7 +13,6 @@ use self::parts::flap::{FLAP_PLACEHOLDER, Flap};
 use self::parts::on_screen::use_on_screen;
 use self::parts::use_hover::use_hover;
 
-/// A unit of a flap clock, one card each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FlapUnit {
     Days,
@@ -22,7 +21,6 @@ pub enum FlapUnit {
     Seconds,
 }
 
-/// What a flap clock tells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FlapClockMode {
     Time,
@@ -41,7 +39,6 @@ const SECONDS_IN_DAY: i64 = 86_400;
 
 const MS_IN_MINUTE: f64 = 60_000.0;
 
-/// Sends the page's time zone offset, in minutes behind UTC.
 const READ_OFFSET: &str = "dioxus.send(new Date().getTimezoneOffset());";
 
 const UNIT_ORDER: [FlapUnit; 4] = [
@@ -53,8 +50,6 @@ const UNIT_ORDER: [FlapUnit; 4] = [
 
 const DEFAULT_UNITS: &[FlapUnit] = &[FlapUnit::Hours, FlapUnit::Minutes, FlapUnit::Seconds];
 
-/// A card is two characters wide, so the largest unit of a countdown stops
-/// at this.
 const LARGEST_FIGURE: u64 = 99;
 
 fn seconds_in(unit: FlapUnit) -> u64 {
@@ -103,8 +98,6 @@ fn ordered_units_of(units: &[FlapUnit]) -> Vec<FlapUnit> {
         .collect()
 }
 
-/// The hours, minutes or seconds of the local time at `now`, in the page's
-/// time zone, `offset_minutes` behind UTC.
 fn time_value_of(unit: FlapUnit, now: f64, offset_minutes: f64) -> u64 {
     let local_ms = now - offset_minutes * MS_IN_MINUTE;
     let local_s = (local_ms / TICK_MS as f64).floor() as i64;
@@ -192,7 +185,6 @@ fn spoken_of(mode: FlapClockMode, figures: &[Figure], has_clock: bool) -> String
     counts.join(", ")
 }
 
-/// Each card's unit word and the figure it shows.
 fn cards_of(figures: &[Figure], has_clock: bool) -> Vec<(&'static str, String)> {
     let mut cards = Vec::new();
     for figure in figures {
@@ -203,10 +195,8 @@ fn cards_of(figures: &[Figure], has_clock: bool) -> Vec<(&'static str, String)> 
     cards
 }
 
-/// The page's time zone offset, read once it has mounted.
 fn use_page_offset() -> Signal<Option<f64>> {
     let mut offset = use_signal(|| None::<f64>);
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         spawn(async move {
             let mut script = document::eval(READ_OFFSET);
@@ -220,25 +210,12 @@ fn use_page_offset() -> Signal<Option<f64>> {
     offset
 }
 
-/// Split flap cards that tell the local time or count down to a moment. A
-/// card folds over its hinge when its figure changes. The clock ticks once
-/// a second, only while it is on screen and the tab is shown; it is the one
-/// part of the page that draws again. Its size follows the width it is
-/// given.
 #[component]
 fn FlapClock(
-    /// `Time` shows the local time; `Countdown` counts down to `until`.
     mode: FlapClockMode,
-    /// The moment a countdown ends, as a timestamp in milliseconds.
-    #[props(default)]
-    until: f64,
-    /// The cards to show, left to right. `Days` only counts down, and a
-    /// countdown shows up to 99 of its largest unit.
-    #[props(default = DEFAULT_UNITS)]
-    units: &'static [FlapUnit],
-    /// What the clock tells, read by screen readers: "Doors open in".
-    #[props(into)]
-    label: String,
+    #[props(default)] until: f64,
+    #[props(default = DEFAULT_UNITS)] units: &'static [FlapUnit],
+    #[props(into)] label: String,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let seen = use_on_screen();
@@ -308,12 +285,8 @@ fn mode_segments() -> Vec<Segment> {
     ]
 }
 
-/// A countdown that starts a few seconds above two hours, so that a few
-/// seconds in, hours, minutes and seconds all fold at once.
 const COUNTDOWN_MS: f64 = 7_203_500.0;
 
-/// A flap clock that counts down to the doors opening, then tells the
-/// local time, with a switch between the two.
 #[component]
 pub fn Effect05() -> Element {
     let mut mode = use_signal(|| FlapClockMode::Countdown);

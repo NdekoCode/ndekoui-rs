@@ -37,9 +37,6 @@ fn Shape(kind: ShapeKind, color: &'static str, class: &'static str) -> Element {
     }
 }
 
-/// A small composition of one direction: its type, two shapes and its four
-/// colours. Sizes are in container units, so the same drawing holds at any
-/// size and can grow from a tile into a brief.
 #[component]
 pub fn DirectionArt(direction: &'static Direction) -> Element {
     let [paper, ink, accent, soft] = &direction.swatches;
@@ -202,11 +199,8 @@ fn RingResult(direction: &'static Direction) -> Element {
     }
 }
 
-/// The number of result drawings; the options take them in turn.
 const RESULT_ARTS: usize = 6;
 
-/// One generated option: the drawing at `index`, in the direction's
-/// colours.
 #[component]
 pub fn ResultDrawing(direction: &'static Direction, index: usize) -> Element {
     let art = index % RESULT_ARTS;

@@ -26,7 +26,6 @@ fn is_cite_of(token: &AnswerToken, number: usize) -> bool {
     *token == AnswerToken::Cite(number)
 }
 
-/// A source shows under the answer once its first mark has streamed in.
 fn first_mark_of(tokens: &[AnswerToken], source: &Source) -> usize {
     let found = tokens
         .iter()
@@ -60,8 +59,6 @@ fn ink_of(is_streaming: bool, is_shown: bool) -> &'static str {
     ink.unwrap_or_default()
 }
 
-/// A numbered mark in the answer: pointing at it or focusing it lights
-/// its source, and a press pins the light.
 #[component]
 fn CitationMark(
     source: &'static Source,
@@ -95,7 +92,6 @@ fn CitationMark(
     }
 }
 
-/// A source under the answer, lit with the marks that cite it.
 #[component]
 fn SourceRow(source: &'static Source, is_shown: bool, is_streaming: bool, is_lit: bool) -> Element {
     let ink = ink_of(is_streaming, is_shown);
@@ -122,8 +118,6 @@ fn SourceRow(source: &'static Source, is_shown: bool, is_streaming: bool, is_lit
     }
 }
 
-/// The answer, streamed word by word with its numbered marks, and the
-/// sources it cites under it.
 #[component]
 pub fn CitedAnswer(
     is_streaming: bool,

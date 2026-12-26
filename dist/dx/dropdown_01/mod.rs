@@ -7,7 +7,6 @@ use crate::components::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 };
 
-/// A ghost icon button that opens four plain actions.
 #[component]
 pub fn Dropdown01() -> Element {
     let class = cn(&[&button_variants(ButtonVariant::Ghost, ButtonSize::Icon)]);

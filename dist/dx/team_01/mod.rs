@@ -27,14 +27,12 @@ use self::invite_popover::InvitePopover;
 use self::member_card::{MemberActions, MemberCard};
 use self::member_parts::MEMBER_GRID;
 
-/// A row of the list: a member or an invitation still waiting.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Entry {
     Member(Member),
     Invitation(Invitation),
 }
 
-/// A column label above the cards, from xl.
 struct ColumnLabel {
     label: &'static str,
     is_figure: bool,
@@ -44,9 +42,6 @@ const PRESENCE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const PRESENCE_OUT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// The spring `AnimatedSize` resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the list follows,
-/// instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const ITEM_HIDDEN: Target = Target {
@@ -150,8 +145,6 @@ fn key_of(entry: &Entry) -> String {
     }
 }
 
-/// The members, then the invitations, whose name or address holds the
-/// query.
 fn visible_entries_of(members: &[Member], invitations: &[Invitation], query: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for member in members {
@@ -201,8 +194,6 @@ fn task_of_member(members: &[Member], member_id: &str) -> Option<MemberTask> {
     member.task
 }
 
-/// Adds `minutes` to the member's entry for the task they hold, or starts
-/// one.
 fn add_time_to(member: &mut Member, minutes: u32) {
     let Some(task) = member.task else {
         return;
@@ -256,7 +247,6 @@ fn column_class_of(index: usize, column: &ColumnLabel) -> String {
     cn(&[COLUMN, divider, alignment])
 }
 
-/// The labels of the columns, lined up with the cards' dividers.
 #[component]
 fn ColumnLabels() -> Element {
     let classes = cn(&[
@@ -277,7 +267,6 @@ fn ColumnLabels() -> Element {
     }
 }
 
-/// One row of the list, folding open as it joins and closing as it leaves.
 #[component]
 fn EntryRow(
     entry: Entry,
@@ -307,10 +296,6 @@ fn EntryRow(
     }
 }
 
-/// A team's day on one page: each member's card with the task they hold,
-/// its status and estimate, the time tracked today and an activity panel,
-/// the invitations still waiting below them, a search across both, and a
-/// popover that invites several people at once.
 #[component]
 pub fn Team01() -> Element {
     let mut members = use_signal(first_members);

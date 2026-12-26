@@ -5,7 +5,6 @@ use crate::components::breadcrumb::{
     Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
 };
 
-/// A trail that starts with a home icon instead of a word.
 #[component]
 pub fn Breadcrumb03() -> Element {
     rsx! {

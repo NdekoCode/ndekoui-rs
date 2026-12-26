@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/badge/badge_08.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_08.rs",
-      "sha256": "862ad3b37fdd04fef54cb966a5caad3d9632b3f23c236d13e185036a8808a8c9",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n/// An outline badge with a success dot.\n#[component]\npub fn Badge08() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Outline, class: \"gap-1.5\",\n            span {\n                class: \"bg-success size-1.5 rounded-full\",\n                aria_hidden: \"true\",\n            }\n            \"Active\"\n        }\n    }\n}\n"
+      "sha256": "2a03c6cb5c2580af3578778916f5e046217aa0ac785e0ecaa42111c25093b2d4",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n#[component]\npub fn Badge08() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Outline, class: \"gap-1.5\",\n            span {\n                class: \"bg-success size-1.5 rounded-full\",\n                aria_hidden: \"true\",\n            }\n            \"Active\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_13.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_13.rs",
-      "sha256": "cf9c152ac5ef39f459c24e641fb7234aa2e3ad48cb5bbf434e86286d426b589d",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A small label that sits on the top edge of the field.\n#[component]\npub fn Textarea13() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"group relative w-full max-w-xs\">\n            <Label\n                attr:r#for=id.clone()\n                class=\"bg-card absolute start-1.5 top-0 z-10 -translate-y-1/2 px-1 text-xs group-has-disabled:opacity-50\"\n            >\n                \"Cover letter\"\n            </Label>\n            <Textarea attr:id=id.clone() />\n        </div>\n    }\n}\n"
+      "sha256": "7f6f8a9c7e8b3b9f5b5641818c85a13e21b89b2f5bc4a1d69fb5b22f3a60ebd8",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea13() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"group relative w-full max-w-xs\">\n            <Label\n                attr:r#for=id.clone()\n                class=\"bg-card absolute start-1.5 top-0 z-10 -translate-y-1/2 px-1 text-xs group-has-disabled:opacity-50\"\n            >\n                \"Cover letter\"\n            </Label>\n            <Textarea attr:id=id.clone() />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

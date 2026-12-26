@@ -31,7 +31,6 @@ use self::session::{GraphAction, GraphState, RunStatus, phase_of, session};
 use self::use_is_phone::use_is_phone;
 use self::wires::type_color_of;
 
-/// How long a refused wire and its reason stay before they leave on their own.
 const REFUSAL_MS: u64 = 2400;
 
 const CANVAS_HINT: &str = "Drag from the port on the way out of a node to another node to connect them. The port on the way in of a node opens the list of nodes that can feed it. A wire only joins two ports of the same type.";
@@ -73,7 +72,6 @@ fn ran_word_of(count: usize) -> String {
     format!("{count} nodes ran")
 }
 
-/// The last run in one line: what ran, what came from cache, what was left out.
 fn run_line_of(state: &GraphState, running_id: Option<NodeId>) -> String {
     if let Some(id) = running_id {
         let title = node_of(id).title;
@@ -130,10 +128,6 @@ fn Legend() -> Element {
     }
 }
 
-/// A pipeline editor that answers help-center questions: five nodes wired on a canvas that pans
-/// and zooms. A wire is drawn from a port to the next node, or picked from the menu of an input,
-/// and only joins ports of the same type. A run follows the wires, serves from cache what did not
-/// change, and the demonstration shows a refused wire, a new one, a failed node and its retry.
 #[component]
 pub fn Workflows02() -> Element {
     let session = use_session(session());
@@ -166,8 +160,6 @@ pub fn Workflows02() -> Element {
     let run_class = pressed_solid_of(is_run_pressed);
     let canvas_label = format!("Canvas of {PIPELINE_NAME}");
 
-    // A run holds its place off screen and in a hidden tab, as the session does: the node it is on
-    // starts over on return.
     use_cleanup_effect(move || {
         let Some(current) = phase() else {
             return;
@@ -210,8 +202,6 @@ pub fn Workflows02() -> Element {
                         div { class: "flex flex-wrap items-center gap-x-3 gap-y-2",
                             ReplayButton {
                                 is_shown: can_replay,
-                                // A new round starts on a fresh canvas, so the view a person left
-                                // does not hide the demonstration.
                                 on_replay: move |_| {
                                     session.restart();
                                     let next = round() + 1;
@@ -235,7 +225,6 @@ pub fn Workflows02() -> Element {
                     div {
                         onresize: move |event| cell.measure(event),
                         class: "group/canvas bg-foreground/[0.03] relative min-h-0 flex-1 overflow-hidden rounded-xl",
-                        // Keyed on the round: each one draws the canvas anew.
                         for current_round in [round()] {
                             Canvas {
                                 key: "{current_round}",

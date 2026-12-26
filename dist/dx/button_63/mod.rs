@@ -93,8 +93,6 @@ fn text_when(is_shown: bool, text: &'static str) -> &'static str {
     ""
 }
 
-/// A command in a monospace pill that copies itself and swaps its icon for a
-/// check.
 #[component]
 pub fn Button63() -> Element {
     let mut is_copied = use_signal(|| false);
@@ -143,7 +141,6 @@ pub fn Button63() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

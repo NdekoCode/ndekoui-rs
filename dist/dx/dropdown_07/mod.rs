@@ -8,7 +8,6 @@ use crate::components::dropdown_menu::{
     DropdownMenuTrigger,
 };
 
-/// One option at a time, marked when picked.
 #[component]
 pub fn Dropdown07() -> Element {
     let mut framework = use_signal(|| "nextjs".to_string());

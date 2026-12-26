@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// The same warning drawn on the soft warning pair.
 #[component]
 pub fn Alert02() -> Element {
     rsx! {

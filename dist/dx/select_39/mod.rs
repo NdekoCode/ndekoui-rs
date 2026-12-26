@@ -32,8 +32,6 @@ const MEMBERS: &[Member] = &[
     },
 ];
 
-/// The label the trigger shows for a value of `MEMBERS`, or the value
-/// itself when no row holds it.
 fn draw_member_label(value: String) -> Element {
     let found = MEMBERS.iter().find(|member| member.value == value);
     let Some(member) = found else {
@@ -54,7 +52,6 @@ fn MemberName(member: &'static Member) -> Element {
     }
 }
 
-/// Members without a photo get a coloured plate with their initial.
 #[component]
 pub fn Select39() -> Element {
     rsx! {

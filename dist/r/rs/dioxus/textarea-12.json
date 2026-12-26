@@ -22,8 +22,8 @@
       "path": "registry/dioxus/components/textarea/textarea_12.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_12.rs",
-      "sha256": "43e73c0696a0f5e777fe05143639c813be3749db8a89d83b9d2e50ecd21c42f0",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field with a send button as wide as the field.\n#[component]\npub fn Textarea12() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Comment\" }\n            Textarea { id: \"{id}\", placeholder: \"Leave a comment\" }\n            Button { variant: ButtonVariant::Outline, class: \"w-full\", \"Send comment\" }\n        }\n    }\n}\n"
+      "sha256": "2d9e230055f657eb4244e979b9042c515dfff147d64a4b5eb8cbce57f9914e39",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea12() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Comment\" }\n            Textarea { id: \"{id}\", placeholder: \"Leave a comment\" }\n            Button { variant: ButtonVariant::Outline, class: \"w-full\", \"Send comment\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

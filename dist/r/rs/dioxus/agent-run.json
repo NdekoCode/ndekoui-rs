@@ -19,8 +19,8 @@
       "path": "registry/dioxus/lib/agent_run.rs",
       "type": "registry:lib",
       "target": "src/components/lib/agent_run.rs",
-      "sha256": "ba4dfc886c8c565c4aa2417341d4417ef7fc428ea6ca3a1e4bd573408bd95bfb",
-      "content": "//! The agent run every AI view draws: its agents, plan, tool calls,\n//! approvals and usage, the events a backend streams, the store that\n//! applies them, and the formats of durations, token counts and costs. The\n//! model ships in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::lib::agent_run::{RunEvent, RunSnapshot, create_run_store};\n//!\n//! let store = create_run_store(RunSnapshot::default());\n//! store.dispatch(RunEvent::RunStarted { title: None });\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::agent_run::*;\n"
+      "sha256": "a2bee45ca132bc3f3060a196d03db0861e43ac7fa6293655259692384dfde82a",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::agent_run::*;\n"
     }
   ],
   "categories": [

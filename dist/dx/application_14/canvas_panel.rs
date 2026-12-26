@@ -18,8 +18,6 @@ use super::session::BuilderState;
 use super::tool_bar::{HistoryEcho, ToolBar};
 use super::use_viewport::Viewport;
 
-/// The sample email of a run, at the top of the canvas. It rises in when a run starts and leaves
-/// when the run is cleared.
 #[component]
 fn SampleSlot(
     sample_id: SampleId,
@@ -54,11 +52,6 @@ fn SampleSlot(
     }
 }
 
-/// The canvas and what floats over it: the two buttons that open the sheets on a narrow page, the
-/// sample email of a run at the top, the tool bar and the mini map at the bottom. What floats lets
-/// a drag through to the canvas everywhere but on itself. `shown_flow` is the flow as the canvas
-/// shows it: the same value while only the settings of a step change. `has_mini_map` is false on a
-/// page too narrow for it: the mini map only shows from 1024px of the template.
 #[component]
 pub fn CanvasPanel(
     state: BuilderState,

@@ -118,7 +118,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// A table with selectable rows on a card surface.
 #[component]
 pub fn Table08() -> Element {
     let mut selected_ids: Signal<Vec<String>> = use_signal(Vec::new);

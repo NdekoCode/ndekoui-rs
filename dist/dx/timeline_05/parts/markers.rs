@@ -1,7 +1,3 @@
-//! A marker wider than the 16px dot. Its size is `--marker`, set on the
-//! timeline: the row, the marker and the rail are all placed from it, so
-//! the marker keeps its left edge on the edge of the piece.
-
 pub const MARKER_ROW: &str =
     "group-data-[orientation=vertical]/timeline:ms-[calc(var(--marker)_+_1rem)]";
 

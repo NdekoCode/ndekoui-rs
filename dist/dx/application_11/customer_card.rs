@@ -6,8 +6,6 @@ use super::data::{CUSTOMER_FIELDS, Customer, customer_value_of};
 
 const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] flex flex-col gap-3 rounded-xl p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A field the copilot has not looked up yet shows a bar where its value
-/// will be.
 #[component]
 pub fn CustomerCard(customer: &'static Customer, looked_up_fields: usize) -> Element {
     rsx! {

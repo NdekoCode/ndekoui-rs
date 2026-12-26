@@ -11,8 +11,6 @@ use super::data::{EXAMPLES, day_of, time_range_of};
 use super::find::{Slot, Suggestion};
 use super::session::{Booking, Search, SearchStatus, calendars_word_of, slot_line_of};
 
-/// Each time offered arrives a little after the one ranked above it. The
-/// wait is on the fade only: the tint that answers the pointer never waits.
 const ARRIVAL_DELAY: [&str; 3] = ["delay-0", "delay-[0ms,75ms]", "delay-[0ms,150ms]"];
 
 const ROW: &str = "flex items-center gap-2.5 rounded-lg p-2 transition-[background-color,opacity] duration-[150ms,300ms] starting:opacity-0";
@@ -32,7 +30,6 @@ fn arrival_delay_of(rank: usize) -> &'static str {
     delay.unwrap_or_default()
 }
 
-/// The best time carries the one primary action of the block.
 fn book_variant_of(rank: usize) -> ButtonVariant {
     if rank == 1 {
         return ButtonVariant::Default;
@@ -40,7 +37,6 @@ fn book_variant_of(rank: usize) -> ButtonVariant {
     ButtonVariant::Outline
 }
 
-/// Thu 19, 11:00 to 11:45.
 fn slot_label_of(slot: &Slot) -> String {
     let day = day_of(slot.day);
     let range = time_range_of(slot.start, slot.end);
@@ -116,7 +112,6 @@ fn SuggestionRow(
     }
 }
 
-/// The bar under the card empties over the five seconds the undo stays.
 #[component]
 fn Booked(booking: Booking, on_undo: EventHandler<()>) -> Element {
     let guests = guest_names_of(&booking.attendees);
@@ -150,15 +145,11 @@ fn Booked(booking: Booking, on_undo: EventHandler<()>) -> Element {
     }
 }
 
-/// What the assistant says back: what it is checking, the times it found,
-/// then the one that was booked.
 #[component]
 pub fn SuggestionPanel(
     #[props(!optional)] search: Option<Search>,
     #[props(!optional)] hot: Option<usize>,
-    /// The meeting that can still be undone.
-    #[props(!optional)]
-    booking: Option<Booking>,
+    #[props(!optional)] booking: Option<Booking>,
     #[props(!optional)] pressed: Option<&'static str>,
     on_example: EventHandler<&'static str>,
     on_hover: EventHandler<Option<usize>>,
@@ -185,7 +176,6 @@ pub fn SuggestionPanel(
         };
     }
     if search.status == SearchStatus::Booked {
-        // Keyed by the booking, so its bar runs again for each new one.
         return rsx! {
             for booked in booking {
                 Booked { key: "{booked.id}", booking: booked, on_undo }

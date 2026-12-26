@@ -8,7 +8,6 @@ use self::parts::living_glyphs::{LivingGlyph, LivingIconName};
 use self::parts::use_hover::use_hover;
 use self::parts::use_pose::{Pose, use_pose};
 
-/// The colour of a living button.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum LivingTone {
     Secondary,
@@ -17,14 +16,11 @@ enum LivingTone {
     Info,
 }
 
-/// The button variant and the classes a tone draws with.
 struct ToneRecipe {
     variant: ButtonVariant,
     class: &'static str,
 }
 
-/// A demonstration presses deeper than a finger does, so the press reads
-/// from across the page.
 const DEMO_PRESSED: &str = "scale-[0.94]";
 
 fn recipe_of(tone: LivingTone) -> ToneRecipe {
@@ -67,7 +63,6 @@ enum DemoButton {
     Remind,
 }
 
-/// The pose the demonstration holds a button in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Forced {
     button: DemoButton,
@@ -122,8 +117,6 @@ const fn beat(after: f64, button: DemoButton, pose: Pose) -> DemoBeat {
     }
 }
 
-/// Each button is reached, pressed and let go in turn. The bin is reached
-/// again after the press, as a hand that stays on it would.
 const BEATS: [DemoBeat; 13] = [
     beat(1100.0, DemoButton::Continue, Pose::Hover),
     beat(1200.0, DemoButton::Continue, Pose::Press),
@@ -173,8 +166,6 @@ fn demo_steps(forced: Signal<Option<Forced>>) -> Vec<AutoplayStep> {
         .collect()
 }
 
-/// A row of buttons whose icons act out their verbs, reached and pressed
-/// in turn by a demonstration until a pointer rests on the row.
 #[component]
 pub fn Button66() -> Element {
     let mut forced = use_signal(|| None::<Forced>);
@@ -209,16 +200,10 @@ pub fn Button66() -> Element {
     }
 }
 
-/// A button whose icon acts out its verb when the hand reaches it and when
-/// it is pressed, once and never in a loop. The keyboard gets the same
-/// answers as the pointer. The arrow follows the label; the other icons
-/// come before it.
 #[component]
 fn LivingButton(
     icon: LivingIconName,
     tone: LivingTone,
-    /// Holds the icon in a pose, for a demonstration that plays it without
-    /// a pointer.
     pose: Option<Pose>,
     children: Element,
 ) -> Element {

@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_19.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_19.rs",
-      "sha256": "60f3829dfd0066455eb8535e9123231bd1ff5de8aa1979a446d630523dca3dc6",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that starts at one line and grows up to five.\n#[component]\npub fn Textarea19() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Message\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Write a message\"\n                class=\"max-h-[6lh] min-h-8 py-1.5\"\n            />\n        </div>\n    }\n}\n"
+      "sha256": "8d02dcf2110a5088967cdf5d56d8468bd02cc3b2d7bc922c5fcf1fc9aa3757f5",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea19() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Message\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Write a message\"\n                class=\"max-h-[6lh] min-h-8 py-1.5\"\n            />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

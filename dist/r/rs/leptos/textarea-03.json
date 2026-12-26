@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_03.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_03.rs",
-      "sha256": "d5380ab27eeaceb16621aa55c0f79f7b664334ebff49c76f4afbd64113bc23c0",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field with a short hint below, read out with the field.\n#[component]\npub fn Textarea03() -> impl IntoView {\n    let id = use_id();\n    let hint_id = format!(\"{id}-hint\");\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Bug report\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"What did you expect, and what happened instead?\"\n                attr:aria-describedby=hint_id.clone()\n            />\n            <p id=hint_id.clone() class=\"text-muted-foreground text-xs\">\n                \"Steps to reproduce help us fix it faster.\"\n            </p>\n        </div>\n    }\n}\n"
+      "sha256": "03acdc4f0679b0e2ba8a63fb0f6115a5ea3aa20d6140c1df1f1eeb88cef09e92",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea03() -> impl IntoView {\n    let id = use_id();\n    let hint_id = format!(\"{id}-hint\");\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Bug report\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"What did you expect, and what happened instead?\"\n                attr:aria-describedby=hint_id.clone()\n            />\n            <p id=hint_id.clone() class=\"text-muted-foreground text-xs\">\n                \"Steps to reproduce help us fix it faster.\"\n            </p>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

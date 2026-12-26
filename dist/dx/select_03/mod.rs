@@ -5,7 +5,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// A clock icon sits at the start of the field.
 #[component]
 pub fn Select03() -> Element {
     let id = use_id();

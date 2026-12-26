@@ -75,8 +75,6 @@ pub const FILES: [RepoFile; 4] = [
     },
 ];
 
-/// The file where the bug lives: its row is flagged once every file is
-/// read.
 pub const CAUSE_FILE: FileId = FileId::Total;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -121,8 +119,6 @@ const fn removed(text: &'static str) -> DiffLine {
     }
 }
 
-/// In the order the agent writes them: the test that fails first, then the
-/// fix in two places.
 pub const HUNKS: [Hunk; 3] = [
     Hunk {
         id: "test",
@@ -168,7 +164,6 @@ fn count_of_kind(lines: &[DiffLine], kind: LineKind) -> usize {
     matching.count()
 }
 
-/// The lines a set of hunks adds and removes.
 pub struct Changes {
     pub additions: usize,
     pub deletions: usize,
@@ -187,8 +182,6 @@ pub fn changes_of(hunks: &[Hunk]) -> Changes {
     }
 }
 
-/// "@@ -14,5 +14,5 @@": where the hunk starts and how many lines it covers
-/// before and after.
 pub fn header_of(hunk: &Hunk) -> String {
     let changes = changes_of(std::slice::from_ref(hunk));
     let unchanged = count_of_kind(hunk.lines, LineKind::Same);
@@ -286,7 +279,6 @@ pub enum PanelTab {
 }
 
 impl PanelTab {
-    /// The tab as React names it, the value of its tab and panel.
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Diff => "diff",
@@ -306,7 +298,6 @@ pub struct WorkStep {
     pub usd: f64,
 }
 
-/// An invented repository, order and costs. The figures are illustrative.
 pub const STEPS: [WorkStep; 5] = [
     WorkStep {
         id: StepId::Read,
@@ -364,7 +355,6 @@ pub const ANSWER: &str = "The code was taken off in totalOf and again inside app
 
 pub const PULL_REQUEST_TITLE: &str = "Take a discount code off once";
 
-/// The pull request is number 482.
 pub const OPENED_LINE: &str = "Pull request #482 opened. It waits for a review on GitHub";
 
 pub const DECLINED_LINE: &str = "No pull request. The fix stays on its branch until you ask again";

@@ -21,8 +21,6 @@ const TOGGLE: &str = "hover:bg-foreground/[0.04] focus-visible:ring-ring/25 flex
 
 const CHEVRON: &str = "text-muted-foreground size-3.5 shrink-0 transition-transform duration-200 ease-(--ease-out-strong)";
 
-/// A person's choice to open or fold the steps, which holds only while the
-/// research stays in the state it was made in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct OpenChoice {
     made_while_researching: bool,
@@ -98,7 +96,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// Open while the agent works, unless the person chose otherwise since.
 fn is_open_of(choice: Option<OpenChoice>, is_researching: bool) -> bool {
     let Some(choice) = choice else {
         return is_researching;
@@ -109,8 +106,6 @@ fn is_open_of(choice: Option<OpenChoice>, is_researching: bool) -> bool {
     choice.is_open
 }
 
-/// One step: what it does, its status and duration, and what it found
-/// once done.
 #[component]
 fn ActivityRow(run: ActivityRun, is_last: bool) -> Element {
     let seed = seed_of(run.id);
@@ -140,7 +135,6 @@ fn ActivityRow(run: ActivityRun, is_last: bool) -> Element {
                 p { class: "text-muted-foreground min-h-5 text-xs leading-5",
                     span { class: "text-foreground/70", "{kind_word_of(seed.kind)}" }
                     span { "aria-hidden": "true", " · " }
-                    // Keyed by status in React: the line comes back and fades in.
                     for shown_key in [status_key] {
                         span {
                             key: "{shown_key}",
@@ -154,8 +148,6 @@ fn ActivityRow(run: ActivityRun, is_last: bool) -> Element {
     }
 }
 
-/// Open while the agent works, then folded into one line that says how
-/// long the research took.
 #[component]
 pub fn ActivityTimeline(
     activity: Vec<ActivityRun>,

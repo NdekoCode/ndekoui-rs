@@ -7,8 +7,6 @@ use crate::components::company_mark::{CompanyMark, CompanyMarkSize};
 
 use super::data::{GraphNode, NodeKind, account_of, contact_of, spoken_node_of};
 
-/// The engine reveals a node once it knows where the node stands, so none is ever seen at the
-/// corner.
 const HIDDEN: &str = "visibility:hidden";
 
 const NODE: &str = "absolute top-0 left-0 grid cursor-pointer place-items-center outline-none transition-[opacity,box-shadow,scale,background-color] duration-150 ease-(--ease-out-strong) hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.94]";
@@ -36,7 +34,6 @@ fn dimmed_class_of(is_dimmed: bool) -> &'static str {
     ""
 }
 
-/// The face of a node: an account's mark or a person's avatar.
 #[component]
 fn Face(node: GraphNode) -> Element {
     if node.kind == NodeKind::Account {
@@ -52,7 +49,6 @@ fn Face(node: GraphNode) -> Element {
     }
 }
 
-/// One account or person of the graph, a real button that the engine moves into place.
 #[component]
 pub fn GraphNodeButton(
     node: GraphNode,

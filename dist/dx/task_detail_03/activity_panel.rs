@@ -4,7 +4,6 @@ use super::data::WorkEvent;
 use super::work_glyphs::EventGlyph;
 use super::work_model::{actor_name_of, clock_of, event_days_of};
 
-/// A change: its glyph, who made it, what it did and when.
 #[component]
 fn EventRow(event: WorkEvent) -> Element {
     let name = actor_name_of(event.actor_id);
@@ -26,7 +25,6 @@ fn EventRow(event: WorkEvent) -> Element {
     }
 }
 
-/// What happened on the task, by day, the newest first.
 #[component]
 pub fn ActivityPanel(events: Vec<WorkEvent>) -> Element {
     let days = event_days_of(&events);

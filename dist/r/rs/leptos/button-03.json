@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/button/button_03.rs",
       "type": "registry:component",
       "target": "src/components/button/button_03.rs",
-      "sha256": "c6c3f68fd4ff84ded0d20a4fc61d7446fad5d08374014f557810f2a7f69acdf0",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\n/// The lg pill for the call to action of a page or a dialog.\n#[component]\npub fn Button03() -> impl IntoView {\n    view! { <Button size=ButtonSize::Lg>\"Get started\"</Button> }\n}\n"
+      "sha256": "f3163c0d4d28e3d62dfe2dff426e2b211dd6908255d0d3c0a8d61d9539436194",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\n#[component]\npub fn Button03() -> impl IntoView {\n    view! { <Button size=ButtonSize::Lg>\"Get started\"</Button> }\n}\n"
     }
   ],
   "categories": [

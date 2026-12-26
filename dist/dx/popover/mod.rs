@@ -12,9 +12,6 @@ use ndekoui_dioxus::popover::{
 
 use crate::components::recipes::POPUP_TRANSITION;
 
-/// The first open does not glide: Base UI positions the popup while it still holds transitions off.
-/// `trigger-change` marks a popover resting after a move between triggers, so scroll and resize
-/// tracking stay instant; a keyboard open (`click`) still glides.
 pub const POPOVER_GLIDE: &str = "transition-[top,left,right,bottom,transform] duration-250 ease-(--ease-out-strong) data-closed:transition-none data-[instant=trigger-change]:transition-none";
 
 fn positioner_class_of(glide: bool) -> String {
@@ -24,14 +21,11 @@ fn positioner_class_of(glide: bool) -> String {
     cn(&["z-50"])
 }
 
-/// A popover: its trigger and its content.
 #[component]
 pub fn Popover(
     open: Option<bool>,
     #[props(default)] default_open: bool,
     on_open_change: Option<Callback<(bool, OpenChangeReason)>>,
-    /// Runs once the popover has finished opening or closing, with whether
-    /// it is open.
     on_open_change_complete: Option<Callback<bool>>,
     children: Element,
 ) -> Element {
@@ -46,14 +40,11 @@ pub fn Popover(
     }
 }
 
-/// The button that opens the popover. Other attributes land on it.
 #[component]
 pub fn PopoverTrigger(
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
-    /// The button's id, else a generated one.
-    #[props(into)]
-    id: Option<String>,
+    #[props(into)] id: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -69,8 +60,6 @@ pub fn PopoverTrigger(
     }
 }
 
-/// The popover's panel, placed against its trigger. `glide` moves it to
-/// the next anchor of a popover shared by several triggers.
 #[component]
 pub fn PopoverContent(
     #[props(into)] class: Option<String>,
@@ -79,8 +68,6 @@ pub fn PopoverContent(
     #[props(default = Align::Center)] align: Align,
     #[props(default)] align_offset: f64,
     #[props(default)] glide: bool,
-    /// Chooses where the focus goes as the panel opens, from what opened
-    /// it; else the popover's default.
     initial_focus: Option<Callback<Option<InteractionType>, InitialFocusTarget>>,
     children: Element,
 ) -> Element {
@@ -110,7 +97,6 @@ pub fn PopoverContent(
     }
 }
 
-/// The popover's heading.
 #[component]
 pub fn PopoverTitle(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -120,7 +106,6 @@ pub fn PopoverTitle(#[props(into)] class: Option<String>, children: Element) -> 
     }
 }
 
-/// The popover's description.
 #[component]
 pub fn PopoverDescription(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -130,7 +115,6 @@ pub fn PopoverDescription(#[props(into)] class: Option<String>, children: Elemen
     }
 }
 
-/// A button that closes the popover.
 #[component]
 pub fn PopoverClose(#[props(into)] class: Option<String>, children: Element) -> Element {
     rsx! {

@@ -189,7 +189,6 @@ fn stream_ms_of(answer: &str) -> u64 {
     words_ms + STREAM_SETTLE_MS
 }
 
-/// How long the answer waits before its next tick, or none once it rests.
 pub fn tick_delay_of(state: &ChatState) -> Option<u64> {
     let turn = last_turn_of(state)?;
     let exchange = exchange_of(turn.exchange_id);
@@ -218,8 +217,6 @@ fn answer_ms_of(exchange_id: ExchangeId) -> u64 {
     THINK_MS + tools_ms + STREAM_LEAD_MS + stream_ms
 }
 
-/// The first `count` characters of `text`, as JavaScript's `slice` counts
-/// them for this prompt.
 fn prefix_of(text: &str, count: usize) -> String {
     let characters = text.chars().take(count);
     characters.collect()

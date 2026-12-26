@@ -95,7 +95,6 @@ fn spoken_story_of(index: usize) -> String {
     format!("{}, {} at {}", person.name, person.role, person.company)
 }
 
-/// The next person of every story, so a round ends on the first story and the loop shows no seam.
 fn rotation_steps_of(mut active_index: Signal<usize>) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for index in 0..STORIES.len() {
@@ -105,7 +104,6 @@ fn rotation_steps_of(mut active_index: Signal<usize>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// One story of the quote, fading in and out of its place.
 #[component]
 fn QuoteLayer(index: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -120,15 +118,8 @@ fn QuoteLayer(index: usize, presence: PresenceRow, motion: PresenceMotion) -> El
     }
 }
 
-/// A portrait per customer beside their story: the stories turn on their own, a hover holds
-/// them, and a tab per person or the arrows choose one.
 #[component]
-pub fn Testimonials04(
-    /// Moves to the next story every few seconds until a person clicks, types or tabs into the
-    /// block.
-    #[props(default = true)]
-    autoplay: bool,
-) -> Element {
+pub fn Testimonials04(#[props(default = true)] autoplay: bool) -> Element {
     let mut active_index = use_signal(|| 0_usize);
     let mut is_hovered = use_signal(|| false);
     let mut message = use_signal(String::new);

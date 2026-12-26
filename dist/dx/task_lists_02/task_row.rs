@@ -14,14 +14,11 @@ use super::task_grid::{
 };
 use super::task_model::{due_label_of, is_overdue, task_key_of, tracker_of};
 
-/// What a row tells the list when its properties change, by task number.
 #[derive(Clone, Copy, PartialEq)]
 pub struct TaskRowHandlers {
     pub on_status_change: EventHandler<(u32, StatusId)>,
     pub on_priority_change: EventHandler<(u32, PriorityId)>,
     pub on_assignees_change: EventHandler<(u32, Vec<&'static str>)>,
-    /// The task's number, whether it is now selected, and whether the
-    /// change runs from the last task picked (Shift held).
     pub on_select: EventHandler<(u32, bool, bool)>,
 }
 
@@ -60,7 +57,6 @@ fn title_class_of(status: StatusId) -> String {
     cn(&["truncate text-[13px]"])
 }
 
-/// The due date, in red once it has passed.
 #[component]
 fn DueDate(due: &'static str, task: Task) -> Element {
     let tone = due_tone_of(&task);
@@ -77,8 +73,6 @@ fn DueDate(due: &'static str, task: Task) -> Element {
     }
 }
 
-/// One task: its selection box, priority, key, status, title, labels,
-/// people and due date, each changed in place.
 #[component]
 pub fn TaskRow(
     task: Task,
@@ -89,8 +83,6 @@ pub fn TaskRow(
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = height_presence_of(should_reduce_motion());
     let presence = use_row_presence(presence, motion);
-    // The box reports only its new state, so the cell notes whether Shift
-    // was held when the press began.
     let mut is_range = use_hook(|| CopyValue::new(false));
     let number = task.number;
     let tracker = tracker_of(&task);
@@ -107,7 +99,6 @@ pub fn TaskRow(
     let note_pointer = move |event: MouseEvent| {
         let is_shift_held = event.modifiers().shift();
         is_range.set(is_shift_held);
-        // A Shift click on the box would select the page's text up to it.
         if is_shift_held {
             event.prevent_default();
         }

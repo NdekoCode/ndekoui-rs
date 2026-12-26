@@ -95,7 +95,6 @@ const DEMO_TOOLS: [ToolId; 4] = [
     BrandSlug::Stripe,
 ];
 
-/// The demo's press on the pill of the tool `id`.
 fn press_of(id: ToolId) -> &'static str {
     let found = tool_of(id);
     let Some(tool) = found else {
@@ -123,8 +122,6 @@ fn first_after_of(is_first: bool) -> f64 {
     1400.0
 }
 
-/// Four tools are opened and connected one after the other, so the rows fill in with colour as
-/// the round goes on.
 pub fn script() -> Vec<Step> {
     let mut steps = Vec::new();
     for (index, id) in DEMO_TOOLS.iter().enumerate() {
@@ -136,7 +133,6 @@ pub fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion three tools are connected and a fourth waits to be.
 pub fn resting() -> ToolsState {
     ToolsState {
         connected: vec![BrandSlug::Gmail, BrandSlug::GitHub, BrandSlug::Linear],

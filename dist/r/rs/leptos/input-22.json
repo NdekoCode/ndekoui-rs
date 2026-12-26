@@ -16,8 +16,8 @@
       "path": "registry/leptos/components/input/input_22.rs",
       "type": "registry:component",
       "target": "src/components/input/input_22.rs",
-      "sha256": "b4e3196cfe581d96c43e2d65d3bb0c127fb454663b7c77ff4f17badf5a52ac3a",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An email field next to an outline Subscribe pill.\n#[component]\npub fn Input22() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Newsletter\"</FieldLabel>\n            <div class=\"flex gap-2\">\n                <Input class=\"flex-1\" attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n                <Button variant=ButtonVariant::Outline r#type=\"submit\">\"Subscribe\"</Button>\n            </div>\n        </Field>\n    }\n}\n"
+      "sha256": "825962f36db7ee38384a41dd65f523bd991be0c28ba63c7e505e5e1e9de1fbae",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input22() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Newsletter\"</FieldLabel>\n            <div class=\"flex gap-2\">\n                <Input class=\"flex-1\" attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n                <Button variant=ButtonVariant::Outline r#type=\"submit\">\"Subscribe\"</Button>\n            </div>\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

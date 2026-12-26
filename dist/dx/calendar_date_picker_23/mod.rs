@@ -14,7 +14,6 @@ const SEPARATED_MONTH: &str = concat!(
     "md:before:inset-y-2 md:before:-left-4 md:before:w-(--hairline)",
 );
 
-/// Three months that wrap, a hairline between them.
 fn three_months() -> Vec<(DayPickerPart, String)> {
     vec![
         (
@@ -31,7 +30,6 @@ fn next_forty_eight_days(today: CalendarDate) -> DaySelection {
     DaySelection::Range(Some(range))
 }
 
-/// Three months to pick a range that spans them, turned three by three.
 #[component]
 pub fn CalendarDatePicker23() -> Element {
     let today = use_hook(clock_today);

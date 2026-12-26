@@ -93,9 +93,6 @@ fn can_redraft_in(stage: DraftStage) -> bool {
     is_ready || is_sent
 }
 
-/// The reply: its words wait in place while the message is read, then
-/// stream in. A new round streams again from the first word: its text is
-/// keyed by the round, so it mounts again.
 #[component]
 fn DraftBody(stage: DraftStage, round: u32, is_active: bool) -> Element {
     if stage == DraftStage::Reading {
@@ -124,8 +121,6 @@ fn DraftBody(stage: DraftStage, round: u32, is_active: bool) -> Element {
     }
 }
 
-/// A message comes in, the reply drafts itself, and nothing is sent until
-/// someone presses Send.
 #[component]
 pub fn DraftDemo() -> Element {
     let mut stage = use_signal(|| DraftStage::Reading);

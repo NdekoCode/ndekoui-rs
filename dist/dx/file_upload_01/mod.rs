@@ -79,8 +79,6 @@ fn upload_label_of(has_image: bool) -> &'static str {
     "Upload image"
 }
 
-/// The label's measured width with its transition, none before the label is
-/// measured, as motion writes nothing for a width it does not have yet.
 fn width_style_of(size: Option<MeasuredSize>, transition: &Transition) -> Option<String> {
     let measured = size?;
     let style = size_style(SizeAxis::Width, Some(measured), transition);
@@ -104,8 +102,6 @@ fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// A square avatar beside an upload button whose label swaps and resizes
-/// once an image is chosen.
 #[component]
 pub fn FileUpload01() -> Element {
     let options = FileUploadOptions {
@@ -197,7 +193,6 @@ pub fn FileUpload01() -> Element {
     }
 }
 
-/// One label of the button, entering and leaving its place.
 #[component]
 fn LabelRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

@@ -2,15 +2,12 @@ use std::ops::Range;
 
 use ndekoui_dioxus::date::CalendarDate;
 
-/// The previews read every time against one fixed moment, so the server and
-/// the browser print the same labels.
 pub const NOW: &str = "2026-11-05T11:00:00";
 
 const MINUTES_PER_HOUR: i64 = 60;
 
 const MINUTES_PER_DAY: i64 = 24 * MINUTES_PER_HOUR;
 
-/// `2026-11-05`, the date at the start of an ISO text.
 const DATE_LENGTH: usize = 10;
 
 const HOUR_DIGITS: Range<usize> = 11..13;
@@ -33,8 +30,6 @@ const WEEKDAY_NAMES: [&str; 7] = [
     "Saturday",
 ];
 
-/// A local date and time, as `parseISO` reads `2026-11-05T09:31:00` or
-/// `2026-11-07`.
 #[derive(Clone, Copy)]
 struct Moment {
     date: CalendarDate,
@@ -42,8 +37,6 @@ struct Moment {
     minute: u32,
 }
 
-/// The two digits of `iso` at `digits`: 0 for a text with no time, which
-/// `parseISO` reads as midnight.
 fn number_at(iso: &str, digits: Range<usize>) -> u32 {
     let Some(text) = iso.get(digits) else {
         return 0;
@@ -75,7 +68,6 @@ fn minutes_from(earlier: Moment, later: Moment) -> i64 {
     day_minutes + clock_minutes
 }
 
-/// `differenceInMinutes(later, earlier)` for two ISO texts.
 pub fn minutes_between(later: &str, earlier: &str) -> Option<i64> {
     let later = moment_of(later)?;
     let earlier = moment_of(earlier)?;
@@ -88,14 +80,12 @@ fn short_month_of(date: CalendarDate) -> &'static str {
     SHORT_MONTH_NAMES[index as usize]
 }
 
-/// `MMM d`: `Nov 5`.
 fn month_day_of(date: CalendarDate) -> String {
     let month = short_month_of(date);
     let day = date.day();
     format!("{month} {day}")
 }
 
-/// `HH:mm`: `09:31`.
 fn clock_text_of(moment: Moment) -> String {
     let hour = moment.hour;
     let minute = moment.minute;
@@ -135,7 +125,6 @@ pub fn relative_time_of(iso: &str) -> String {
     label.unwrap_or_default()
 }
 
-/// `EEE, MMM d 'at' HH:mm`: `Thu, Nov 5 at 09:31`.
 pub fn exact_time_of(iso: &str) -> String {
     let Some(moment) = moment_of(iso) else {
         return String::new();
@@ -171,7 +160,6 @@ fn day_label_at(moment: Moment) -> Option<String> {
     Some(format!("{weekday}, {date}"))
 }
 
-/// `Today`, `Yesterday`, or `EEEE, MMM d`: `Tuesday, Nov 3`.
 pub fn day_label_of(iso: &str) -> String {
     let moment = moment_of(iso);
     let label = moment.and_then(day_label_at);

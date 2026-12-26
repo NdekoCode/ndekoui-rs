@@ -141,7 +141,6 @@ fn AnswerRow(answer: &'static Answer) -> Element {
     }
 }
 
-/// Questions and follow-up questions, each with its own icon.
 #[component]
 pub fn Accordion20() -> Element {
     let default_value = vec!["export".to_string()];

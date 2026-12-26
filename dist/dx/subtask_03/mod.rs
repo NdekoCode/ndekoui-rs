@@ -26,14 +26,10 @@ const ROW: &str = "group/row bg-card relative flex h-10 items-center gap-2 round
 
 const DRAGGED_ROW: &str = "surface-raised z-10";
 
-/// A row at rest has no transform; the drag draws its offset there.
 const AT_REST: &str = "none";
 
-/// The list runs down the page, where the writing direction turns no
-/// arrow round.
 const IS_RIGHT_TO_LEFT: bool = false;
 
-/// The button of a row that keeps the focus after a move.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Grip,
@@ -54,7 +50,6 @@ fn row_transition_of(should_reduce_motion: bool) -> Transition {
     ROW_TRANSITION
 }
 
-/// The list with the item at `index` moved to `target`.
 fn moved(subtasks: &[Subtask], index: usize, target: usize) -> Vec<Subtask> {
     let mut next = subtasks.to_vec();
     let item = next.remove(index);
@@ -62,7 +57,6 @@ fn moved(subtasks: &[Subtask], index: usize, target: usize) -> Vec<Subtask> {
     next
 }
 
-/// Where the item at `index` goes one `step` on, inside the list.
 fn target_of(index: usize, step: isize, length: usize) -> Option<usize> {
     let target = index.checked_add_signed(step)?;
     let is_inside = target < length;
@@ -81,14 +75,11 @@ fn index_of(subtasks: &[Subtask], id: &str) -> Option<usize> {
     subtasks.iter().position(|subtask| subtask.id == id)
 }
 
-/// The order of the rows, which the slide follows.
 fn order_of(subtasks: &[Subtask]) -> String {
     let ids: Vec<&str> = subtasks.iter().map(|subtask| subtask.id.as_str()).collect();
     ids.join(" ")
 }
 
-/// A dragged item stays above the others until it is back in its place,
-/// as `Reorder.Item` raises it.
 fn z_index_of(offset: Point) -> &'static str {
     let is_away = offset != Point { x: 0.0, y: 0.0 };
     if is_away {
@@ -97,8 +88,6 @@ fn z_index_of(offset: Point) -> &'static str {
     "unset"
 }
 
-/// The row the tab key stops on: the one focused last, or the first one
-/// while none was, as `Reorder.Group` keeps it.
 fn tab_stop_of(subtasks: &[Subtask], active: Option<&str>) -> Option<String> {
     let is_listed = |id: &&str| index_of(subtasks, id).is_some();
     let focused = active.filter(is_listed);
@@ -121,8 +110,6 @@ fn dragged_class_of(is_dragging: bool) -> &'static str {
     ""
 }
 
-/// The button a move asks to focus: the grip when the wanted one is
-/// disabled at the row's new place.
 fn focused_control_of(control: Control, index: usize, total: usize) -> Control {
     let is_first = index == 0;
     let is_last = index + 1 == total;
@@ -159,13 +146,9 @@ fn ReorderRow(
     let mut up = use_signal(|| None::<Rc<MountedData>>);
     let mut down = use_signal(|| None::<Rc<MountedData>>);
     let mut row = use_signal(|| None::<Rc<MountedData>>);
-    // Where the row stood when Space grabbed it, for Escape to put it back.
     let mut grabbed_at = use_hook(|| CopyValue::new(None::<usize>));
-    // A row moved by its keys leaves the page for a moment: that blur
-    // keeps it grabbed.
     let mut is_moving = use_hook(|| CopyValue::new(false));
     let focused_id = subtask.id.clone();
-    // Focuses the row itself when its keys asked for it.
     use_effect(move || {
         let Some(wanted) = row_focus() else {
             return;
@@ -183,7 +166,6 @@ fn ReorderRow(
         });
     });
     let row_id = subtask.id.clone();
-    // Runs after each move, as the order changes the buttons' places.
     use_effect(move || {
         let all = subtasks.read();
         let Some(target) = focus_target() else {
@@ -295,7 +277,6 @@ fn ReorderRow(
                     drag.start(&data);
                 },
                 onkeydown: move |event: KeyboardEvent| {
-                    // The row's own keys answer only presses on the row.
                     event.stop_propagation();
                     let key = event.key();
                     let step = step_of_key(&key);
@@ -344,8 +325,6 @@ fn ReorderRow(
     }
 }
 
-/// Sub-tasks put in order by dragging their handle, or with its arrow
-/// keys and the step buttons; the others slide out of the way.
 #[component]
 pub fn Subtask03() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -358,7 +337,6 @@ pub fn Subtask03() -> Element {
     let reduce = should_reduce_motion();
     let transition = row_transition_of(reduce);
     let order = order_of(&subtasks.read());
-    // Before the render changes the page, the rows measure where they stand.
     slide.follow(&order, &transition, reduce);
     let reorder = use_callback(move |(index, target): (usize, usize)| {
         let next = moved(&subtasks.peek(), index, target);

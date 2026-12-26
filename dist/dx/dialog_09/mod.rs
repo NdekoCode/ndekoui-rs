@@ -48,7 +48,6 @@ fn AcmeMark() -> Element {
     }
 }
 
-/// What the submit button shows in each state.
 fn submit_view_of(state: SubmitState) -> SubmitView {
     match state {
         SubmitState::Sending => SubmitView {
@@ -69,7 +68,6 @@ fn submit_view_of(state: SubmitState) -> SubmitView {
     }
 }
 
-/// An email field whose button turns into Subscribed.
 #[component]
 pub fn Dialog09() -> Element {
     let mut submit_state: Signal<SubmitState> = use_signal(|| SubmitState::Idle);

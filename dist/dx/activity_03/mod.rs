@@ -74,7 +74,6 @@ fn EventDetail(event: ActivityEvent) -> Element {
     }
 }
 
-/// One line per event; a click opens its detail under it.
 #[component]
 fn CompactRow(event: ActivityEvent, open_id: Signal<Option<&'static str>>) -> Element {
     let mut open_id = open_id;
@@ -131,8 +130,6 @@ fn CompactRow(event: ActivityEvent, open_id: Signal<Option<&'static str>>) -> El
     }
 }
 
-/// The latest events of a task in one compact line each, for a side panel;
-/// a line opens to show the change and its exact time.
 #[component]
 pub fn Activity03() -> Element {
     let open_id = use_signal(|| None::<&'static str>);

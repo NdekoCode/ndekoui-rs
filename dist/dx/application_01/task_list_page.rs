@@ -22,10 +22,8 @@ use super::task_model::{
 use super::task_row::TaskRowHandlers;
 use super::use_delayed_placement::{DelayedPlacement, use_delayed_placement};
 
-/// The status a new task starts in.
 pub const NEW_TASK_STATUS: StatusId = StatusId::Todo;
 
-/// What the empty result of a search or filters tells.
 #[derive(Clone, PartialEq)]
 struct FilteredView {
     scope: Scope,
@@ -34,8 +32,6 @@ struct FilteredView {
     scope_total: usize,
 }
 
-/// What the list area shows: the table, the empty result of a search or
-/// filters, or the empty scope. A leaving pane keeps what it showed.
 #[derive(Clone, PartialEq)]
 enum Pane {
     List(Vec<TaskGroupData>),
@@ -84,8 +80,6 @@ fn header_meta_of(tasks: &[Task]) -> String {
     format!("{total} · {tracked_count} tracked now")
 }
 
-/// The task numbers in the order the groups show them, for the drawer's
-/// previous and next.
 fn sequence_of(groups: &[TaskGroupData]) -> Vec<u32> {
     let mut numbers = Vec::new();
     for group in groups {
@@ -137,8 +131,6 @@ fn group_status_of(group: &TaskGroupData) -> StatusId {
     group.status
 }
 
-/// The groups of the table, which fade in and out as statuses gain or
-/// lose their last task.
 #[component]
 fn TaskGroups(
     groups: Vec<TaskGroupData>,
@@ -173,7 +165,6 @@ fn TaskGroups(
     }
 }
 
-/// One pane of the list area, fading in or out.
 #[component]
 fn PaneRow(is_list: bool, presence: PresenceRow, children: Element) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -191,10 +182,6 @@ fn PaneRow(is_list: bool, presence: PresenceRow, children: Element) -> Element {
     }
 }
 
-/// The signed-in person's tasks grouped by status, with scope tabs, search
-/// and filters. A row changes its priority, status and people in place, a
-/// task whose status changes waits a moment before it moves, and a title
-/// opens the task with the list's order for previous and next.
 #[component]
 pub fn TaskListPage(
     tasks: Vec<Task>,
@@ -211,8 +198,6 @@ pub fn TaskListPage(
     let mut collapsed = use_signal(Vec::<StatusId>::new);
     let placement = use_delayed_placement();
 
-    // React corrects these while it renders: an open draft always shows,
-    // in the active scope and in an unfolded group.
     use_effect(use_reactive!(|draft_status| {
         let Some(status) = draft_status else {
             return;

@@ -74,7 +74,6 @@ const EMPTY_LANE: &str = "hairline-border text-muted-foreground flex h-20 items-
 
 const CREATE_ROW: &str = "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/25 flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
-/// `scrollIntoView({ block: 'nearest' })`, whose `inline` is `nearest` too.
 const NEAREST: ScrollToOptions = ScrollToOptions {
     behavior: ScrollBehavior::Instant,
     vertical: ScrollLogicalPosition::Nearest,
@@ -102,7 +101,6 @@ fn task_count_label(count: usize) -> String {
     format!("{count} tasks")
 }
 
-/// `icon` drawn with `class` and `stroke_width`.
 fn glyph_of(icon: Icon, class: &'static str, stroke_width: f64) -> Element {
     let props = IconProps {
         class: Some(class.to_string()),
@@ -112,7 +110,6 @@ fn glyph_of(icon: Icon, class: &'static str, stroke_width: f64) -> Element {
     icon(props)
 }
 
-/// The ids whose card is known, as `taskIds.filter((taskId) => Boolean(tasks[taskId]))`.
 fn shown_ids_of(task_ids: Vec<String>, tasks: &HashMap<String, BoardCard>) -> Vec<String> {
     let known = task_ids
         .into_iter()
@@ -153,8 +150,6 @@ fn empty_border_of(is_target: bool) -> &'static str {
     "border-foreground/20"
 }
 
-/// The card's inline style, as `{ transform: CSS.Translate.toString(transform),
-/// transition }`: none while the card rests.
 fn card_style_of(transform: Option<String>, transition: Option<String>) -> Option<String> {
     let mut parts = Vec::new();
     if let Some(transform) = transform {
@@ -169,7 +164,6 @@ fn card_style_of(transform: Option<String>, transition: Option<String>) -> Optio
     Some(parts.join(";"))
 }
 
-/// The field takes the focus once it is in the page, as React's `autoFocus`.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
@@ -190,7 +184,6 @@ fn close_on_escape(event: KeyboardEvent, on_close: EventHandler<()>) {
     on_close.call(());
 }
 
-/// The number of cards in a lane, rolling when it changes.
 #[component]
 fn LaneCount(value: usize) -> Element {
     let label = task_count_label(value);
@@ -204,7 +197,6 @@ fn LaneCount(value: usize) -> Element {
     }
 }
 
-/// The lane's glyph on a tile in the lane's color.
 #[component]
 fn LaneTile(lane: LaneId) -> Element {
     let meta = lane_meta_of(lane);
@@ -219,15 +211,11 @@ fn LaneTile(lane: LaneId) -> Element {
     }
 }
 
-/// A card that drags within its lane and across lanes, and grows in when
-/// it is new.
 #[component]
 fn SortableTaskCard(task: BoardCard, is_new: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduces_motion = should_reduce_motion();
     let sortable = use_sortable(task.id.clone(), sort_transition_of(reduces_motion));
-    // A new card enters from its hidden look once it is in the page, as
-    // `initial='hidden'`; the others start at rest, as `initial={false}`.
     let mut is_shown = use_signal(|| !is_new);
     use_effect(move || is_shown.set(true));
     let presence = use_presence(is_shown(), card_variants_of(reduces_motion));
@@ -261,7 +249,6 @@ fn SortableTaskCard(task: BoardCard, is_new: bool) -> Element {
     }
 }
 
-/// The form at the foot of a lane that creates a task from its title.
 #[component]
 fn LaneComposer(
     lane_label: &'static str,
@@ -305,8 +292,6 @@ fn LaneComposer(
     }
 }
 
-/// A tinted lane whose body scrolls on its own. It takes drops anywhere, even
-/// when empty.
 #[component]
 pub fn BoardLane(
     lane: LaneId,

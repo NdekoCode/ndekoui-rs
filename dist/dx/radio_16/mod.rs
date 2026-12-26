@@ -32,7 +32,6 @@ fn star_tone_of(star: i32, shown_rating: i32) -> &'static str {
     "text-foreground/15"
 }
 
-/// Five stars that light up under the pointer and keep the chosen rating.
 #[component]
 pub fn Radio16() -> Element {
     let mut rating = use_signal(|| 0);

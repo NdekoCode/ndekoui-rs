@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use super::data::FEATURE_GROUPS;
 
-/// The grouped table of everything the plan includes.
 #[component]
 pub fn FeatureTable() -> Element {
     rsx! {

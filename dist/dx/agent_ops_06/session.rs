@@ -20,7 +20,6 @@ impl InspectorTab {
     }
 }
 
-/// The tab a tab value names.
 pub fn tab_of(value: &str) -> Option<InspectorTab> {
     if value == InspectorTab::Payload.value() {
         return Some(InspectorTab::Payload);
@@ -31,7 +30,6 @@ pub fn tab_of(value: &str) -> Option<InspectorTab> {
     None
 }
 
-/// Rotated: the new secret is on screen, for the one time it is shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RotateStatus {
     Idle,
@@ -39,8 +37,6 @@ pub enum RotateStatus {
     Rotated,
 }
 
-/// Created: the endpoint exists and its secret is on screen, for the one
-/// time it is shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FormPhase {
     Closed,
@@ -54,7 +50,6 @@ pub struct FormState {
     pub url: String,
     pub events: Vec<EventName>,
     pub error: Option<&'static str>,
-    /// The secret of the endpoint the form just created.
     pub secret: Option<&'static str>,
 }
 
@@ -63,7 +58,6 @@ pub struct WebhookState {
     pub endpoints: Vec<Endpoint>,
     pub deliveries: Vec<Delivery>,
     pub selected_id: String,
-    /// On a phone the detail replaces the list; a wide block shows both.
     pub is_detail_open: bool,
     pub open_delivery_id: Option<&'static str>,
     pub tab: InspectorTab,
@@ -120,7 +114,6 @@ fn initial() -> WebhookState {
     }
 }
 
-/// The endpoint `id`, or the first one.
 pub fn endpoint_of<'a>(state: &'a WebhookState, id: &str) -> &'a Endpoint {
     let found = state.endpoints.iter().find(|candidate| candidate.id == id);
     found.unwrap_or(&state.endpoints[0])
@@ -162,8 +155,6 @@ fn is_recovered(delivery: &Delivery) -> bool {
     was_retried && is_done
 }
 
-/// A delivery that was retried with success leaves the failures of the
-/// current hour.
 fn recovered_count_of(state: &WebhookState, endpoint_id: &str) -> u32 {
     let deliveries = deliveries_of(state, endpoint_id);
     let recovered = deliveries.iter().filter(|delivery| is_recovered(delivery));
@@ -192,8 +183,6 @@ pub fn hours_of(state: &WebhookState, endpoint: &Endpoint) -> Vec<HourBucket> {
 pub struct DayTotals {
     pub ok: u32,
     pub failed: u32,
-    /// Share of the deliveries that were answered with a success, from 0
-    /// to 100.
     pub rate: f64,
 }
 
@@ -422,7 +411,6 @@ fn delay_of_chunk(index: usize) -> f64 {
     70.0
 }
 
-/// The address typed three characters at a time.
 fn typing_steps() -> Vec<Step> {
     let mut steps = Vec::new();
     let last = DEMO_URL.len() + CHUNK;
@@ -443,11 +431,8 @@ fn has_retried(state: &WebhookState) -> bool {
     status != Some(DeliveryStatus::Failed)
 }
 
-/// A request that waits on a person is answered by the demonstration
-/// after this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
-/// How long a retried delivery takes to be answered.
 pub const RETRY_MS: u32 = 1500;
 
 const LOOP_AFTER_MS: f64 = 4200.0;
@@ -456,7 +441,6 @@ fn demo_step(after: f64, action: WebhookAction) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
 
-/// The failing endpoint is picked and its failed delivery opened.
 fn opening() -> Vec<Step> {
     let pick = WebhookAction::Selected(String::from("juniper"));
     let open = WebhookAction::DeliveryOpened(FAILED_DELIVERY_ID);
@@ -466,8 +450,6 @@ fn opening() -> Vec<Step> {
     ]
 }
 
-/// The demonstration opens the failed delivery and reads its headers, the
-/// person retries it, then a new endpoint is added for two events.
 fn script() -> Vec<Step> {
     let retry = SessionStep::new(DECIDE_AFTER_MS, WebhookAction::Retry(FAILED_DELIVERY_ID))
         .by(StepBy::Person)
@@ -492,8 +474,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the failing endpoint is picked and its failed
-/// delivery is open.
 fn resting() -> WebhookState {
     let mut state = initial();
     for step in opening() {
@@ -505,7 +485,6 @@ fn resting() -> WebhookState {
     }
 }
 
-/// The webhooks page's session.
 pub fn session() -> SessionConfig<WebhookState, WebhookAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::avatar::Avatar;
 
-/// An avatar with a grey dot for someone offline.
 #[component]
 pub fn Avatar06() -> Element {
     rsx! {

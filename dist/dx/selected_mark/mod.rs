@@ -4,8 +4,6 @@ use ndekoui_dioxus::icons::CheckIcon;
 
 const SELECTED_MARK: &str = "chip-3d inline-flex size-[18px] shrink-0 items-center justify-center rounded-full [--chip:var(--primary)]";
 
-/// Whether the label is there to be read: an empty one is not, as in
-/// ndekoui.
 fn is_labelled(label: Option<&str>) -> bool {
     let Some(text) = label else {
         return false;
@@ -13,8 +11,6 @@ fn is_labelled(label: Option<&str>) -> bool {
     !text.is_empty()
 }
 
-/// The value of `aria-hidden`: a mark without a label leaves the row to say
-/// it is selected.
 fn hidden_of(is_labelled: bool) -> &'static str {
     if is_labelled {
         return "false";
@@ -22,14 +18,9 @@ fn hidden_of(is_labelled: bool) -> &'static str {
     "true"
 }
 
-/// The tick that marks the chosen row of a list, on a chip in the primary
-/// colour. Its other attributes reach the `<span>` through `attributes`.
 #[component]
 pub fn SelectedMark(
-    /// Read by screen readers. Leave it out when the row already says it is
-    /// selected, with `aria-checked` or `aria-selected`.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {

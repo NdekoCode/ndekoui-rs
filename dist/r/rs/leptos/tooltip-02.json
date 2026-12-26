@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/tooltip/tooltip_02.rs",
       "type": "registry:component",
       "target": "src/components/tooltip/tooltip_02.rs",
-      "sha256": "48f168b88a45de0f2e6b6ba3f0e8bb87f69a70b8cf0f65d3392fd045da5a545f",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n/// A tooltip that stays dark in both themes.\n#[component]\npub fn Tooltip02() -> impl IntoView {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);\n    view! {\n        <Tooltip>\n            <TooltipTrigger delay=number_value class=class>\"Sync\"</TooltipTrigger>\n            <TooltipContent class=\"dark\">\"Last synced 4 minutes ago\"</TooltipContent>\n        </Tooltip>\n    }\n}\n"
+      "sha256": "203c47d70957fcaa2751d0d0b4b524fc88d23211a38c6a1d15d0850b29e64dac",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n#[component]\npub fn Tooltip02() -> impl IntoView {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);\n    view! {\n        <Tooltip>\n            <TooltipTrigger delay=number_value class=class>\"Sync\"</TooltipTrigger>\n            <TooltipContent class=\"dark\">\"Last synced 4 minutes ago\"</TooltipContent>\n        </Tooltip>\n    }\n}\n"
     }
   ],
   "categories": [

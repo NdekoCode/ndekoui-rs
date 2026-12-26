@@ -1,15 +1,11 @@
 use crate::components::brand_logos::BrandSlug;
 
-/// One tool the workspace can connect.
 #[derive(PartialEq)]
 pub struct Integration {
     pub id: &'static str,
     pub brand: BrandSlug,
-    /// The id of its category in `CATEGORIES`.
     pub category: &'static str,
     pub description: &'static str,
-    /// The first attempt asks for an owner's approval, so the block can
-    /// show its error state.
     pub needs_approval: bool,
 }
 
@@ -170,7 +166,6 @@ pub const INTEGRATIONS: &[Integration] = &[
 
 pub const INITIALLY_CONNECTED: &[&str] = &["element", "github"];
 
-/// The label of the category `id`, as `CATEGORIES[id].label`.
 pub fn category_label_of(id: &str) -> &'static str {
     let found = CATEGORIES.iter().find(|category| category.id == id);
     let Some(category) = found else {
@@ -179,7 +174,6 @@ pub fn category_label_of(id: &str) -> &'static str {
     category.label
 }
 
-/// The tool's name, as its brand gives it.
 pub fn name_of(integration: &Integration) -> &'static str {
     let brand = integration.brand.brand();
     brand.title

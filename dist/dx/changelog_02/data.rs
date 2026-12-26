@@ -5,7 +5,6 @@ pub enum ChangeKind {
     Fixed,
 }
 
-/// The kinds of change a person can narrow the list to, or all of them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TypeFilter {
     All,
@@ -27,7 +26,6 @@ pub struct KindStyle {
     pub color: &'static str,
 }
 
-/// The chip a kind of change shows.
 pub fn kind_style_of(kind: ChangeKind) -> KindStyle {
     match kind {
         ChangeKind::New => KindStyle {
@@ -45,7 +43,6 @@ pub fn kind_style_of(kind: ChangeKind) -> KindStyle {
     }
 }
 
-/// The id a filter goes by in the toggle group and in the demonstration's presses.
 pub fn filter_key_of(filter: TypeFilter) -> &'static str {
     match filter {
         TypeFilter::All => "all",

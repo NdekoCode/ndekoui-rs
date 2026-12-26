@@ -68,14 +68,12 @@ fn announcement_of(phase: Phase) -> &'static str {
     closing_line_of(phase).unwrap_or_default()
 }
 
-/// The title of the approval the run waits on, if any.
 fn approval_title_of(run: &RunSnapshot) -> Option<String> {
     let pending = pending_approvals_of(run);
     let first = pending.first()?;
     Some(first.title.clone())
 }
 
-/// The field sends before the first question and once the run is over.
 fn can_send_in(has_asked: bool, phase: Phase) -> bool {
     let is_finished = is_over(phase);
     let is_running = has_asked && !is_finished;
@@ -100,7 +98,6 @@ fn assistant_tile() -> Element {
     }
 }
 
-/// Only this text draws again while the answer streams.
 #[component]
 fn StreamedAnswer(phase: Phase, is_active: bool) -> Element {
     let words = words_of(ANSWER);
@@ -130,7 +127,6 @@ fn StatusLine(word: String) -> Element {
     }
 }
 
-/// The sources read so far, each tile scaling in as it lands.
 #[component]
 fn SourceTiles(shown: usize) -> Element {
     let sources = shown_sources_of(shown);
@@ -165,9 +161,6 @@ fn PersonMessage(text: String) -> Element {
     }
 }
 
-/// The assistant's turn: what it is doing, the sources it read, the
-/// answer, then how the run ended. Mounted with the question, so the
-/// first status shows at rest.
 #[component]
 fn AssistantTurn(
     phase: Phase,
@@ -179,7 +172,6 @@ fn AssistantTurn(
     let closing_line = closing_line_of(phase);
     let status_presence = use_presence(status_word.is_some(), motion);
     let closing_presence = use_presence(closing_line.is_some(), motion);
-    // A leaving line keeps the text it last showed.
     let mut kept_word = use_hook(|| CopyValue::new(String::new()));
     if let Some(word) = status_word {
         kept_word.set(word.to_string());
@@ -223,11 +215,6 @@ fn AssistantTurn(
     }
 }
 
-/// A conversation beside its run: the assistant reads three sources,
-/// streams its answer and asks before it sends an email, in the place of
-/// the field, while the plan, each tool call and the cost tick in the run
-/// panel, a sheet in a narrow container. Clicking in the block lets the
-/// person answer; Replay plays it again.
 #[component]
 pub fn AgentChat01() -> Element {
     let session = use_session(session());
@@ -253,7 +240,6 @@ pub fn AgentChat01() -> Element {
     let announcement = announcement_of(phase);
     let message = spoken_unless(is_autoplaying, announcement);
     let sheet_expanded = is_sheet_open().to_string();
-    // Effects run once the page has the render, and never on the server.
     let follow_list = use_reactive((&phase, &sources_shown, &follow_count), move |_| {
         follow.follow();
     });

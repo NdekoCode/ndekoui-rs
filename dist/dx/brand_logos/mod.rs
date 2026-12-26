@@ -1,10 +1,3 @@
-//! The marks of known products, as ndekoui's `lib/brand-logos.tsx` draws
-//! them. Marks from Simple Icons 16.33.0 (CC0 1.0), on a 24 by 24 grid. The
-//! marks of OpenAI, xAI, Grok, Cohere, Groq, Qwen, GitHub Copilot and Codex
-//! come from @lobehub/icons-static-svg 1.102.0 (MIT). The names and marks
-//! stay the trademarks of their owners; read each brand's guidelines before
-//! shipping one.
-
 #![allow(dead_code, reason = "a project uses only some of the marks")]
 
 use dioxus::prelude::*;
@@ -12,30 +5,19 @@ use ndekoui_dioxus::cn;
 
 const BRAND_LOGO: &str = "size-4 shrink-0";
 
-/// The role of a mark that has a name.
 const IMAGE_ROLE: &str = "img";
 
-/// The value of `aria-hidden` on a decorative mark.
 const HIDDEN: &str = "true";
 
-/// A known product's mark.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Brand {
-    /// The name Simple Icons gives the mark.
     pub slug: &'static str,
-    /// The product's name.
     pub title: &'static str,
-    /// The brand colour.
     pub hex: &'static str,
-    /// The brand colour falls under 3:1 against the dark key cap tile, so
-    /// dark mode draws the mark in the foreground colour.
     pub too_dark_on_dark: bool,
-    /// The mark, on a 24 by 24 grid.
     pub path: &'static str,
 }
 
-/// The products that have a mark, as ndekoui's `BrandSlug` names them:
-/// `BrandSlug::GoogleDocs` for `'googledocs'`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum BrandSlug {
     Box,
@@ -116,7 +98,6 @@ pub enum BrandSlug {
 }
 
 impl BrandSlug {
-    /// The product's mark, as `BRANDS[slug]` gives it in ndekoui.
     pub fn brand(self) -> Brand {
         match self {
             Self::Box => Brand {
@@ -648,8 +629,6 @@ impl BrandSlug {
     }
 }
 
-/// The colour of a mark: its brand colour, or the foreground in the dark
-/// theme for a colour too dark to read there.
 fn colour_class_of(brand: Brand) -> &'static str {
     if brand.too_dark_on_dark {
         return "text-(--brand) dark:text-foreground";
@@ -657,7 +636,6 @@ fn colour_class_of(brand: Brand) -> &'static str {
     "text-(--brand)"
 }
 
-/// Whether the title names the mark: an empty one does not, as in ndekoui.
 fn is_named(title: Option<&str>) -> bool {
     let Some(text) = title else {
         return false;
@@ -679,22 +657,15 @@ fn hidden_of(is_named: bool) -> Option<&'static str> {
     Some(HIDDEN)
 }
 
-/// The value of the mark's `style`: its brand colour, for its classes.
 fn brand_style_of(brand: Brand) -> String {
     format!("--brand:{}", brand.hex)
 }
 
-/// The mark of a known product, in its brand colour. With a `title`, it is
-/// an image of that name; without one, it is decorative and hidden from
-/// assistive technology.
 #[component]
 pub fn BrandLogo(
     brand: BrandSlug,
     #[props(into)] class: Option<String>,
-    /// The accessible name. Without it the mark is decorative and hidden
-    /// from assistive technology.
-    #[props(into)]
-    title: Option<String>,
+    #[props(into)] title: Option<String>,
 ) -> Element {
     let mark = brand.brand();
     let style = brand_style_of(mark);

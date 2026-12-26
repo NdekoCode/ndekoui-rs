@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::checkbox::Checkbox;
 use crate::components::label::Label;
 
-/// A full-width row with the label first and the box at the end.
 #[component]
 pub fn Checkbox10() -> Element {
     let id = use_id();

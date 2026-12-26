@@ -9,10 +9,8 @@ pub struct Hero {
     pub title: &'static str,
     pub description: &'static str,
     pub primary_action: &'static str,
-    /// `#` and `CHAT_ANCHOR`.
     pub primary_href: &'static str,
     pub secondary_action: &'static str,
-    /// `#` and `ABILITIES_ANCHOR`.
     pub secondary_href: &'static str,
 }
 
@@ -110,7 +108,6 @@ const FALLBACK: Exchange = Exchange {
     answer: "This is a sample conversation, so I only know the three questions on the chips below. Pick one and watch what I do.",
 };
 
-/// `EXCHANGES[id]`.
 pub fn exchange_of(id: ExchangeId) -> &'static Exchange {
     match id {
         ExchangeId::Move => &MOVE,
@@ -185,7 +182,6 @@ pub static ABILITIES: [Ability; 3] = [
 pub struct DayEvent {
     pub id: &'static str,
     pub title: &'static str,
-    /// Hours after 9:00, so 1.5 is 10:30.
     pub start: f64,
     pub hours: f64,
     pub time_label: &'static str,

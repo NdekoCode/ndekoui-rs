@@ -47,7 +47,6 @@ const TRAVEL: Transition = Transition::spring(0.35, 0.0);
 
 const INSTANT: Transition = Transition::Instant;
 
-/// motion's own transition for opacity, as the note line gives none.
 const OPACITY_DEFAULT: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const FADED: Target = Target {
@@ -75,13 +74,10 @@ const CONVERT: &str = "text-muted-foreground hover:bg-foreground/5 hover:text-fo
 
 const EMPTY_HINT: &str = "hairline-border border-foreground/20 text-muted-foreground mt-1.5 rounded-lg border-dashed px-3 py-2.5 text-[13px]";
 
-/// Where the focus script takes the mark of the notes list.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the focus script takes the index of the button to focus.
 const INDEX_SLOT: &str = "__INDEX__";
 
-/// Focuses the note button at `__INDEX__`, or the last one.
 const FOCUS_NOTE: &str = r#"
 const list = document.querySelector(`[data-ndekoui-slide="__MARK__"]`);
 if (!list) {
@@ -101,7 +97,6 @@ fn travel_of(should_reduce_motion: bool) -> Transition {
     TRAVEL
 }
 
-/// The travel group of a note line: one per line, as its `layoutId`.
 fn travel_group_of(groups: &[TravelGroup; 4], line: NoteLine) -> TravelGroup {
     let mut lines = NOTES.iter();
     let index = lines.position(|note| note.id == line.id);
@@ -119,13 +114,11 @@ fn index_of_line(notes: &[NoteLine], line: NoteLine) -> Option<usize> {
     lines.position(|note| note.id == line.id)
 }
 
-/// Where the page draws the notes: the order of their lines.
 fn notes_layout_of(notes: &[NoteLine]) -> String {
     let ids: Vec<&str> = notes.iter().map(|line| line.id).collect();
     ids.join("|")
 }
 
-/// Where the page draws the sub-tasks: the order of their lines.
 fn converted_layout_of(lines: &[ConvertedLine]) -> String {
     let ids: Vec<&str> = lines
         .iter()
@@ -144,8 +137,6 @@ fn NoteRow(
     let transition = travel_of(should_reduce_motion());
     let moved = use_position_travel(travel, transition);
     let label = format!("Make \"{}\" a sub-task", line.text);
-    // A click that no pointer press came before comes from the keyboard,
-    // as React reads it from `event.detail === 0`.
     let mut is_pointer_press = use_hook(|| CopyValue::new(false));
     let press = move |_| is_pointer_press.set(true);
     let convert = move |_| {
@@ -197,8 +188,6 @@ fn SubtaskRow(line: ConvertedLine, travel: TravelGroup) -> Element {
     }
 }
 
-/// Notes that become sub-tasks: the line travels from the notes to the
-/// sub-tasks, and the rows around it slide to their new places.
 #[component]
 pub fn Subtask07() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -213,14 +202,12 @@ pub fn Subtask07() -> Element {
     let transition = travel_of(reduce);
     let notes_layout = notes_layout_of(&notes.read());
     let converted_layout = converted_layout_of(&converted.read());
-    // Before the render changes the page, the lists measure where they stand.
     notes_slide.follow(&notes_layout, &transition, reduce);
     converted_slide.follow(&converted_layout, &transition, reduce);
     let has_no_notes = notes.read().is_empty();
     let has_converted = !converted.read().is_empty();
     let converted_count = converted.read().len();
     let empty_note = use_presence(has_no_notes, EMPTY_NOTE_FADE);
-    // Effects run once the page shows the new notes.
     use_effect(move || {
         let index = focus_index();
         let _ = notes.read();
@@ -233,7 +220,6 @@ pub fn Subtask07() -> Element {
         let target = index.to_string();
         let script = FOCUS_NOTE.replace(MARK_SLOT, &mark);
         let script = script.replace(INDEX_SLOT, &target);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&script);
     });
     let convert = move |(line, is_from_keyboard): (NoteLine, bool)| {

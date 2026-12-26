@@ -1,10 +1,5 @@
-//! The class recipes the parts share: the field control, the floating
-//! surfaces and the menu rows.
-
 #![allow(dead_code, reason = "a project uses only some of the recipes")]
 
-/// The transition of a popup that opens from its trigger, kept in one
-/// place because `MENU_POPUP` holds it too.
 macro_rules! popup_transition {
     () => {
         "origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-(--ease-out-strong) data-ending-style:duration-100 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0"
@@ -26,7 +21,6 @@ pub const CONTROL_RECIPE: &str = concat!(
     "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
 );
 
-/// The three heights of a field control.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ControlSize {
     Sm,

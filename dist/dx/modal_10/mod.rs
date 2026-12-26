@@ -98,7 +98,6 @@ const SCHEDULE_LABELS: ActionLabels = ActionLabels {
     done: Cow::Borrowed("Scheduled"),
 };
 
-/// motion's transition for a `layout` change when the element names none.
 const CHIP_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const SLOT_CHIP: &str = concat!(
@@ -165,14 +164,12 @@ fn is_other(person: &&Person) -> bool {
     person.id != CURRENT_USER.id
 }
 
-/// The people of the team picked to attend, in the team's order.
 fn attendees_of(ids: &[&'static str]) -> Vec<Person> {
     let others = PEOPLE.iter().filter(is_other);
     let picked = others.filter(|person| ids.contains(&person.id));
     picked.copied().collect()
 }
 
-/// The people of the team who could still be invited.
 fn candidates_of(ids: &[&'static str]) -> Vec<Person> {
     let others = PEOPLE.iter().filter(is_other);
     let left = others.filter(|person| !ids.contains(&person.id));
@@ -194,7 +191,6 @@ fn link_text() -> String {
     format!("https://{MEETING_LINK}")
 }
 
-/// The chips the list shows, as one text, so a change of it slides them.
 fn layout_of(attendees: &[Person]) -> String {
     let ids: Vec<&str> = attendees.iter().map(|person| person.id).collect();
     ids.join(",")
@@ -274,8 +270,6 @@ fn ScheduleContent() -> Element {
     let has_candidates = !candidates.is_empty();
     let slide = use_layout_slide();
     let layout = layout_of(&attendees);
-    // Before the list pops its leaving chips, so the slide reads where the
-    // others stood.
     slide.follow(&layout, &CHIP_SLIDE, reduces_motion);
     let chips = use_presence_list(
         &attendees,
@@ -419,8 +413,6 @@ fn schedule_meeting(_: ()) -> Element {
     }
 }
 
-/// A meeting to schedule: attendees as chips, the free slots, a duration and
-/// the meeting link, summed up in one line.
 #[component]
 pub fn Modal10() -> Element {
     rsx! {

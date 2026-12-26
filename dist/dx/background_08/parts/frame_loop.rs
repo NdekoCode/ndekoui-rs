@@ -1,16 +1,3 @@
-//! Frames at thirty a second at most, for a background drawn on a canvas,
-//! as page JavaScript a stage declares before it uses it.
-
-/// `NEXT_FRAME`, `AT_REST` and `createFrameLoop(onFrame)`.
-///
-/// Between two frames there is one timer and no animation frame, so a
-/// 120 Hz screen does not run four rounds of main-thread work for one
-/// frame drawn. `onFrame(seconds, now)` draws one frame and answers how
-/// many milliseconds it can wait for the next: `NEXT_FRAME` while the
-/// picture moves, `AT_REST` once it rests, when nothing is asked for until
-/// `wake`. A frame that comes late moves the picture no further than 50ms
-/// would. Stopped or at rest, the loop holds no timer and asks for no
-/// frame.
 pub const FRAME_LOOP_JS: &str = r#"
 const FRAMES_PER_SECOND = 30;
 const FRAME_MS = 1000 / FRAMES_PER_SECOND;

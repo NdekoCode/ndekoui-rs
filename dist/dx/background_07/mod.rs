@@ -8,7 +8,6 @@ use self::parts::use_cells::CELLS_JS;
 use crate::components::button::Button;
 use crate::components::chat_motion::Swap;
 
-/// The four lit cells.
 const LIT_COUNT: usize = 4;
 
 const DEFAULT_CELL: f64 = 40.0;
@@ -18,11 +17,8 @@ const MIN_CELL: f64 = 8.0;
 const HOST_CLASS: &str =
     "pointer-events-none absolute inset-0 overflow-hidden transition-colors duration-500";
 
-/// A line a hairline wide, moved half a hairline so it lands on whole
-/// pixels.
 const LINE_STYLE: &str = "stroke-width:var(--hairline, 1px);transform:translate(calc(var(--hairline, 1px) / 2), calc(var(--hairline, 1px) / 2))";
 
-/// A dashed grid draws this many dashes along the side of a cell.
 const DASHES_PER_CELL: f64 = 5.0;
 
 const DASH_PARTS: f64 = DASHES_PER_CELL * 2.0;
@@ -45,11 +41,6 @@ fn lit_style_of(side: f64) -> String {
     format!("width:{side}px;height:{side}px;background-color:{LIT_FILL}")
 }
 
-/// Counts the cells that cover the host as its box changes, with
-/// `CELLS_JS`, puts the four lit cells on their rests, then, unless motion
-/// is reduced, has them take turns to fade out and land on a free cell
-/// while the host shows. A message is the new lean of the grid, in
-/// degrees.
 const TRADE_BODY: &str = r#"(host) => {
 __HELPERS__
 const RESTS = [
@@ -219,8 +210,6 @@ fn label_of(is_leaning: bool) -> &'static str {
     "Tilt the grid"
 }
 
-/// A faded grid that tilts and levels on a press, where four lit cells
-/// trade places.
 #[component]
 pub fn Background07() -> Element {
     let mut is_leaning = use_signal(|| false);
@@ -239,29 +228,14 @@ pub fn Background07() -> Element {
     }
 }
 
-/// A grid of hairlines, plain or dashed, that can lean, where four lit
-/// cells take turns to fade out and land on another cell. It fills its
-/// parent, which must be positioned. Under reduced motion the lit cells
-/// rest in place.
 #[component]
 fn GridPattern(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    /// The lit cells wear it.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// The side of a cell, in pixels.
-    #[props(default = DEFAULT_CELL)]
-    size: f64,
-    /// Dashed lines instead of solid ones.
-    #[props(default)]
-    dashed: bool,
-    /// The lean of the grid, in degrees.
-    #[props(default)]
-    skew: f64,
-    /// Fades the grid out towards its edges.
-    #[props(default)]
-    fade: bool,
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
+    #[props(default = DEFAULT_CELL)] size: f64,
+    #[props(default)] dashed: bool,
+    #[props(default)] skew: f64,
+    #[props(default)] fade: bool,
 ) -> Element {
     let pattern_id = use_id();
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -270,8 +244,6 @@ fn GridPattern(
     let first_skew = use_hook(|| skew);
     let body = body_of(cell, should_reduce_motion(), first_skew);
     let scene = use_scene(Some(body.clone()));
-    // A script that starts again, as when reduced motion changes, gets
-    // the skew of the moment once it runs.
     let mut sent = use_hook(|| CopyValue::new(None::<(String, f64)>));
     let wanted = Some((body, skew));
     let has_sent = *sent.peek() == wanted;

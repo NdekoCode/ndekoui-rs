@@ -29,7 +29,6 @@ const PROVIDERS: [Provider; 4] = [
     },
 ];
 
-/// Four icon buttons to sign in with Google, Facebook, X or GitHub.
 #[component]
 pub fn Button45() -> Element {
     rsx! {

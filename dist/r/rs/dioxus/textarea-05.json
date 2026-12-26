@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_05.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_05.rs",
-      "sha256": "79a57eab0cfc49d0a298748b8ea19c831920900f4aa49c57be976415589d5615",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field whose border and halo take the brand colour on focus.\n#[component]\npub fn Textarea05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Project brief\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Describe the goal in a few lines\",\n                class: \"focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/30\",\n            }\n        }\n    }\n}\n"
+      "sha256": "4e64d38f4c66ed749ccb013c2a2ffbec1072d9d855a94696c3c04e42ffee6c38",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea05() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Project brief\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Describe the goal in a few lines\",\n                class: \"focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/30\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

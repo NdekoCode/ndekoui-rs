@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::button::{Button, ButtonVariant};
 
-/// A ghost cancel next to the primary save.
 #[component]
 pub fn Button12() -> Element {
     rsx! {

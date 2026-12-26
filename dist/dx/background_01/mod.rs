@@ -12,16 +12,12 @@ const FIELD_SHAPE: &str = "closest-side";
 const HOST_CLASS: &str =
     "pointer-events-none absolute inset-0 overflow-hidden transition-colors duration-500";
 
-/// A soft field: where it rests, how strong its hue is, and the path it
-/// drifts along.
 struct Field {
     id: &'static str,
     left: &'static str,
     top: &'static str,
     width: &'static str,
     strength: f64,
-    /// Milliseconds for one round of the path. The three differ, so the
-    /// fields never drift in step.
     period_ms: f64,
     path: [&'static str; 4],
 }
@@ -79,8 +75,6 @@ fn rest_of(field: &Field) -> String {
     )
 }
 
-/// Each leg eases in and out, so a field turns at a waypoint without a
-/// corner in its path.
 fn leg_to(transform: &str) -> String {
     format!("{{\"transform\":\"{transform}\",\"easing\":\"ease-in-out\"}}")
 }
@@ -95,8 +89,6 @@ fn path_of(field: &Field) -> String {
     format!("[{joined}]")
 }
 
-/// Starts the drift of each field on the matching child of the host, and
-/// runs them while the host shows.
 const DRIFT_BODY: &str = r#"(host) => {
 __HELPERS__
 const drifts = [];
@@ -130,8 +122,6 @@ fn body_of(should_reduce_motion: bool, count: usize) -> Option<String> {
     Some(body)
 }
 
-/// Three fields of one hue drifting behind a band, with a button that
-/// steps the hue.
 #[component]
 pub fn Background01() -> Element {
     let cycle = use_hue_cycle();
@@ -147,20 +137,11 @@ pub fn Background01() -> Element {
     }
 }
 
-/// Up to three soft fields of one hue that drift behind content. Each is a
-/// radial gradient that fades to nothing, moved by a transform alone: no
-/// filter, and nothing repainted while they drift. It fills its parent,
-/// which must be positioned. Under reduced motion the fields rest in place.
 #[component]
 fn DriftingFields(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    /// The fields wear it at different strengths.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// How many fields drift, from 1 to 3.
-    #[props(default = 3)]
-    count: usize,
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
+    #[props(default = 3)] count: usize,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let body = body_of(should_reduce_motion(), count);

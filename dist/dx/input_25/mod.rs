@@ -4,7 +4,6 @@ use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 use crate::components::kbd::Kbd;
 
-/// A search field that shows its keyboard shortcut on a key cap.
 #[component]
 pub fn Input25() -> Element {
     rsx! {

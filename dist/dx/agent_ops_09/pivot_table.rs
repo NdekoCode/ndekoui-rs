@@ -13,7 +13,6 @@ use super::pivot::{
 };
 use super::session::PivotAction;
 
-/// One hue from pale to full, low to high.
 const HEAT_CLASS: [&str; 4] = [
     "bg-chart-4/45 dark:bg-chart-4/10",
     "bg-chart-3/55 dark:bg-chart-3/15",
@@ -52,7 +51,6 @@ fn count_text_of(value: f64) -> String {
     format.format(value)
 }
 
-/// 12, $4.20, 48k, 1m 34s: each figure in the format of its measure.
 pub fn format_value(spec: &ValueSpec, value: Option<f64>) -> String {
     let Some(value) = value else {
         return String::new();
@@ -104,7 +102,6 @@ fn strong_of(is_strong: bool) -> &'static str {
     ""
 }
 
-/// A leaf row's label is plain; a group row's is its button's.
 fn plain_of(is_group: bool) -> &'static str {
     if is_group {
         return "";
@@ -112,7 +109,6 @@ fn plain_of(is_group: bool) -> &'static str {
     "font-normal"
 }
 
-/// The figure of a cell, in the format of the value its column shows.
 fn figure_text_of(cell: PivotCell, spec: Option<ValueSpec>) -> String {
     let Some(spec) = spec else {
         return String::new();
@@ -125,7 +121,6 @@ fn is_group_pressed(pressed: Option<&'static str>, key: &str) -> bool {
     pressed == Some(press_key.as_str())
 }
 
-/// `table.values[index % valueCount]`.
 fn cycled_spec_of(values: &[ValueSpec], index: usize) -> Option<ValueSpec> {
     let count = values.len();
     if count == 0 {
@@ -316,8 +311,6 @@ fn HeatLegend() -> Element {
     }
 }
 
-/// A long table scrolls inside its own frame and its first column stays
-/// in place.
 #[component]
 pub fn PivotTableView(
     table: PivotTable,

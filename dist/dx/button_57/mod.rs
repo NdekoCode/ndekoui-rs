@@ -14,8 +14,6 @@ fn letter_delay_of(index: i32) -> String {
     format!("transition-delay:{delay}ms")
 }
 
-/// Each letter rolls up on hover and its copy rolls in from below, one after
-/// the other.
 #[component]
 pub fn Button57() -> Element {
     rsx! {

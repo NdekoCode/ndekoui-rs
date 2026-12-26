@@ -78,7 +78,6 @@ const DENSE_CELL: &str = "py-2";
 
 const DENSE_FIGURE: &str = "py-2 text-right tabular-nums";
 
-/// Eight columns of service data in compact rows on a card.
 #[component]
 pub fn Table06() -> Element {
     let class = format!("{} text-right", DENSE_HEAD);

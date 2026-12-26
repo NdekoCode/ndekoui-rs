@@ -33,7 +33,6 @@ type ValueFormat = fn(f64) -> String;
 
 const SPARK_HEIGHT: f64 = 28.0;
 
-/// Room above and below the curve, so its 2px stroke and its end dot are never cut.
 const SPARK_INSET: f64 = 4.0;
 
 const SPARK_INSETS: f64 = 2.0 * SPARK_INSET;
@@ -44,7 +43,6 @@ const PLOT_HEIGHT: f64 = 160.0;
 
 const MAX_LINES: f64 = 4.0;
 
-/// The curve is drawn through this many points, so two series of different lengths can glide into each other.
 const MORPH_POINTS: usize = 60;
 
 const FALLBACK_WIDTH: f64 = 360.0;
@@ -77,7 +75,6 @@ enum MetricId {
 struct Metric {
     id: MetricId,
     label: &'static str,
-    /// Fourteen days: last week, then this week.
     values: [f64; 14],
     format: ValueFormat,
     format_tick: ValueFormat,
@@ -183,8 +180,6 @@ fn end_style_of(end: &Point) -> String {
     format!("left:{left};top:{top}")
 }
 
-/// A curve with no axis: its shape and where it ends. The end wears a dot ringed in the colour of
-/// the surface.
 #[component]
 fn Sparkline(values: &'static [f64], #[props(into)] label: String) -> Element {
     let domain = extent_of(values);
@@ -222,7 +217,6 @@ fn Sparkline(values: &'static [f64], #[props(into)] label: String) -> Element {
     }
 }
 
-/// Each tile is a tab that picks the curve the plot draws, and shows that same curve in small.
 #[component]
 fn StatTiles(value: MetricId, on_value_change: EventHandler<MetricId>) -> Element {
     let value_text = id_text_of(value);
@@ -261,7 +255,6 @@ fn StatTiles(value: MetricId, on_value_change: EventHandler<MetricId>) -> Elemen
     }
 }
 
-/// An area under a curve, read one day at a time, under the tiles that pick what it draws.
 #[component]
 fn AreaChart(metric_id: MetricId, guide_index: Option<usize>, headline: Element) -> Element {
     let metric = metric_of(metric_id);
@@ -356,8 +349,6 @@ fn AreaChart(metric_id: MetricId, guide_index: Option<usize>, headline: Element)
     }
 }
 
-/// Four figures of the week as tiles, each with its own small curve. Picking a tile draws its
-/// fourteen days in the plot under them, which reads one day at a time.
 #[component]
 pub fn Chart03() -> Element {
     let mut metric_id = use_signal(|| MetricId::Signups);

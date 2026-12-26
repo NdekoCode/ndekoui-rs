@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/tooltip/tooltip_01.rs",
       "type": "registry:component",
       "target": "src/components/tooltip/tooltip_01.rs",
-      "sha256": "dfd9a657730dcf5183a3d2de16a1fedf267ef46132562be71230a2166410e1e2",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n/// A short hint that says what the button does not show.\n#[component]\npub fn Tooltip01() -> impl IntoView {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);\n    view! {\n        <Tooltip>\n            <TooltipTrigger delay=number_value class=class>\"Publish\"</TooltipTrigger>\n            <TooltipContent>\"Anyone with the link can view it\"</TooltipContent>\n        </Tooltip>\n    }\n}\n"
+      "sha256": "881669c74879d69be4e2d93f62d7176d668ac85e3a084be1c938cb33d96e01a4",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n#[component]\npub fn Tooltip01() -> impl IntoView {\n    let number_value = 0u32;\n    let class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);\n    view! {\n        <Tooltip>\n            <TooltipTrigger delay=number_value class=class>\"Publish\"</TooltipTrigger>\n            <TooltipContent>\"Anyone with the link can view it\"</TooltipContent>\n        </Tooltip>\n    }\n}\n"
     }
   ],
   "categories": [

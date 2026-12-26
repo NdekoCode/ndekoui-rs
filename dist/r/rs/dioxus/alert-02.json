@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/alert/alert_02.rs",
       "type": "registry:component",
       "target": "src/components/alert/alert_02.rs",
-      "sha256": "323ed76add62063374ca215d3d2fc202bf5279a732049da56e63b0ff5664019b",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// The same warning drawn on the soft warning pair.\n#[component]\npub fn Alert02() -> Element {\n    rsx! {\n        div {\n            role: \"alert\",\n            class: \"bg-warning/10 text-warning-foreground hairline-ring ring-warning/25 flex items-start gap-3 rounded-xl px-4 py-2.5\",\n            StatusOrb { tone: StatusOrbTone::Warning, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\", \"Some details are missing from your profile.\" }\n        }\n    }\n}\n"
+      "sha256": "97c554d0bfaca783bcfb0e2817bcfdf138cd52f7b7523deb67211dad97afb988",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n#[component]\npub fn Alert02() -> Element {\n    rsx! {\n        div {\n            role: \"alert\",\n            class: \"bg-warning/10 text-warning-foreground hairline-ring ring-warning/25 flex items-start gap-3 rounded-xl px-4 py-2.5\",\n            StatusOrb { tone: StatusOrbTone::Warning, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\", \"Some details are missing from your profile.\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

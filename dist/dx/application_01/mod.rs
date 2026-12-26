@@ -78,12 +78,8 @@ use self::use_team::use_team;
 
 const MAIN: &str = "bg-background md:hairline-ring md:ring-border flex min-w-0 flex-1 flex-col overflow-clip md:rounded-xl md:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// What the script sends for ⌘K or Ctrl+K.
 const PALETTE_SHORTCUT: &str = "palette";
 
-/// Sends `palette` for each ⌘K or Ctrl+K and `create` for each bare C pressed outside a field,
-/// anywhere on the page, after keeping the browser's own action from running, until it hears
-/// back. A script listens, since Dioxus desktop and mobile run Rust outside the webview.
 const FOLLOW_SHORTCUTS: &str = r#"
 const isTypingTarget = (target) => {
   if (!(target instanceof HTMLElement)) {
@@ -138,7 +134,6 @@ fn ancestor_of(page_id: PageId) -> Option<&'static str> {
     Some(team.name)
 }
 
-/// The signed-in person, kept for the whole app.
 fn current_person() -> &'static Person {
     let found = PEOPLE.iter().find(|person| person.id == CURRENT_USER_ID);
     found.unwrap_or(&PEOPLE[0])
@@ -181,7 +176,6 @@ fn comment_in(tasks: &mut [Task], number: u32, comment: FeedItem) {
     *task = with_comment(task, comment);
 }
 
-/// Puts a new task first and gives back its id.
 fn add_task(
     mut tasks: Signal<Vec<Task>>,
     status: StatusId,
@@ -219,7 +213,6 @@ fn has_task_numbered(tasks: &[Task], number: u32) -> bool {
     all.any(|task| task.number == number)
 }
 
-/// The tasks the inbox points at, in its order, each once.
 fn inbox_sequence_of(items: &[InboxItem], tasks: &[Task]) -> Vec<u32> {
     let mut numbers = Vec::new();
     for item in items {
@@ -240,7 +233,6 @@ fn sidebar_content_class_of(is_hidden: bool) -> &'static str {
     "h-full p-0"
 }
 
-/// Starts listening for the shortcuts on the page.
 fn follow_shortcuts(
     mut script: CopyValue<Option<Eval>>,
     is_palette_open: Signal<bool>,
@@ -257,7 +249,6 @@ fn follow_shortcuts(
     ));
 }
 
-/// Opens or closes the palette at each ⌘K, and starts a task at each C while no task is open.
 async fn run_shortcuts(
     mut script: Eval,
     mut is_palette_open: Signal<bool>,
@@ -281,7 +272,6 @@ async fn run_shortcuts(
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_shortcuts(script: CopyValue<Option<Eval>>) {
     let Ok(running) = script.try_peek() else {
         return;
@@ -292,9 +282,6 @@ fn stop_shortcuts(script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// A team workspace: a sidebar with search, quick create and an account menu, an inbox in the
-/// top bar, my tasks as a grouped list, a board whose lanes set each task's status, the team
-/// page, and a task drawer over every page. ⌘K opens the command palette and C starts a task.
 #[component]
 pub fn Application01() -> Element {
     let mut active_page_id = use_signal(|| PageId::MyTasks);
@@ -319,7 +306,6 @@ pub fn Application01() -> Element {
         shown_task_id.set(Some(number));
     });
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || follow_shortcuts(script, is_palette_open, open_task_id, start_new_task));
     use_drop(move || stop_shortcuts(script));
 

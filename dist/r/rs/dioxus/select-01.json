@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/select/select_01.rs",
       "type": "registry:component",
       "target": "src/components/select/select_01.rs",
-      "sha256": "82d7ad60493d1b1a08e889765415f245913a2007e1daec60819792c7e4b0b39f",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A browser select on the field recipe, with a label.\n#[component]\npub fn Select01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            SelectNative { id: \"{id}\",\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "8e0717b191b439fc06519f05b9209683b7764c9330dbc2034550af603f4d407b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            SelectNative { id: \"{id}\",\n                option { value: \"react\", \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

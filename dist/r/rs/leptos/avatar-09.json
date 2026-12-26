@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/avatar/avatar_09.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_09.rs",
-      "sha256": "9728164ae827a829431527eb225373f35010623fb7af970b8ba72c27b7345c57",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n/// An avatar with an unread count.\n#[component]\npub fn Avatar09() -> impl IntoView {\n    view! {\n        <div class=\"relative inline-flex\">\n            <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n            <Badge\n                class=\"bg-primary text-primary-foreground ring-card absolute -top-1.5 left-full min-w-5 -translate-x-3.5 px-1 tabular-nums ring-2\"\n            >\n                \"6\"\n                <span class=\"sr-only\">\" unread messages\"</span>\n            </Badge>\n        </div>\n    }\n}\n"
+      "sha256": "c27148b0b9c393e6cdc8294fabcacbf22fc71721d57277c244d368cf31bc5781",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Avatar09() -> impl IntoView {\n    view! {\n        <div class=\"relative inline-flex\">\n            <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n            <Badge\n                class=\"bg-primary text-primary-foreground ring-card absolute -top-1.5 left-full min-w-5 -translate-x-3.5 px-1 tabular-nums ring-2\"\n            >\n                \"6\"\n                <span class=\"sr-only\">\" unread messages\"</span>\n            </Badge>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

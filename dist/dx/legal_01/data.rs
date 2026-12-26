@@ -1,4 +1,3 @@
-/// A part of a section: a paragraph, or a list of terms with what each means.
 pub enum ContentBlock {
     Paragraph(&'static str),
     List(&'static [ListItem]),

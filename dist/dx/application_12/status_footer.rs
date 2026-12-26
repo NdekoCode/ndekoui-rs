@@ -9,7 +9,6 @@ use crate::components::brand_tile::BrandTile;
 
 use super::data::{MODEL, REPOSITORY};
 
-/// Under a dollar a cost keeps three decimals, as in the rest of the kit.
 const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     minimum_fraction_digits: Some(3),
@@ -17,9 +16,6 @@ const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// The branch, the tokens, the cost and the model of the run. The count of
-/// tokens is plain text: it changes with each step and has no digit to
-/// roll in a figure such as 6.1k.
 #[component]
 pub fn StatusFooter(tokens: f64, cost_usd: f64) -> Element {
     let tokens_text = format_tokens(tokens);

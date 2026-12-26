@@ -1,5 +1,3 @@
-//! Twelve compact months. Days with events are tinted by how busy they are; today is filled.
-
 use std::collections::HashMap;
 
 use dioxus::prelude::*;
@@ -24,7 +22,6 @@ const YEAR_DAY: &str = concat!(
     "data-selected:ring-[1.5px] data-selected:ring-primary-ink",
 );
 
-/// Busier days take a deeper tint of the brand: one event, two, three or more.
 const DENSITY_CLASSES: [&str; 4] = [
     "",
     "bg-primary/[0.09]",
@@ -41,7 +38,6 @@ const LEGEND: [(&str, &str); 4] = [
 
 const MONTHS_PER_YEAR: i32 = 12;
 
-/// 4 January 1970, a Sunday.
 const REFERENCE_SUNDAY_DAYS: i64 = 3;
 
 fn density_class_of(count: usize) -> &'static str {
@@ -86,7 +82,6 @@ fn weekday_initial_of(index: i64) -> &'static str {
     narrow_weekday_name(weekday)
 }
 
-/// What a day of the year needs to draw itself.
 #[derive(Clone, Copy)]
 struct YearDayContext {
     roving: RovingDay,
@@ -213,16 +208,12 @@ fn year_legend() -> Element {
     }
 }
 
-/// Twelve compact months. Days with events are tinted by how busy they are; today is filled.
 #[component]
 pub fn YearView(
     current_date: Moment,
     events: Vec<CalendarEvent>,
-    /// Picks a day: the all-in-one calendar opens it in the day view.
     on_day_select: EventHandler<Moment>,
-    /// Opens a month from its name. Without it the names are plain headings.
     on_month_select: Option<EventHandler<Moment>>,
-    /// The picked day, ringed. Left out when picking a day leaves the year view.
     selected_day: Option<Moment>,
 ) -> Element {
     let year_start = start_of(day_of(current_date).start_of_year());

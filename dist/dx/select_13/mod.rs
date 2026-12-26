@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// The label sits on the top edge of the field.
 #[component]
 pub fn Select13() -> Element {
     let id = use_id();

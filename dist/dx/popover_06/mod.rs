@@ -89,7 +89,6 @@ fn text_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     TEXT_VARIANTS
 }
 
-/// Tips with previous and next buttons and a step count.
 #[component]
 pub fn Popover06() -> Element {
     let mut tip_index = use_signal(|| 0);
@@ -166,7 +165,6 @@ pub fn Popover06() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(tip_index: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

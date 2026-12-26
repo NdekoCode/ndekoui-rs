@@ -33,8 +33,6 @@ const LINKS: [NavLinkItem; 4] = [
     },
 ];
 
-/// A logo, a centred search with its shortcut, notifications and the
-/// account, with the links on a second row.
 #[component]
 pub fn Navbar08() -> Element {
     let (active_label, navigate) = use_active_link("Home");

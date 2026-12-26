@@ -72,7 +72,6 @@ fn focus_node(node: Rc<MountedData>) {
     });
 }
 
-/// Puts the focus in the field whose node `kept` holds, once it is drawn.
 fn focus_kept(kept: Signal<Option<Rc<MountedData>>>) {
     let node = kept.peek().clone();
     let Some(node) = node else {
@@ -81,9 +80,6 @@ fn focus_kept(kept: Signal<Option<Rc<MountedData>>>) {
     focus_node(node);
 }
 
-/// Reset a password: an email, a link sent to it with a countdown before it
-/// can be sent again, then a new password typed twice whose rules tick as it
-/// is typed.
 #[component]
 pub fn ResetFlow(starts_focused: bool, on_sign_in: EventHandler<()>) -> Element {
     let mut step = use_signal(|| Step::Request);
@@ -121,7 +117,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: EventHandler<()>) -> Element 
     let mut rules = password_rules;
     rules.push(match_rule);
 
-    // The link is sent a moment after Send reset link.
     use_cleanup_effect(move || {
         if !is_sending() {
             return;
@@ -136,7 +131,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: EventHandler<()>) -> Element 
         on_cleanup(move || timer.clear());
     });
 
-    // The password changes a moment after Change password.
     use_cleanup_effect(move || {
         if !is_changing() {
             return;
@@ -151,7 +145,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: EventHandler<()>) -> Element 
         on_cleanup(move || timer.clear());
     });
 
-    // Link sent again reads for a moment, then the countdown shows.
     use_cleanup_effect(move || {
         if !is_resent() {
             return;
@@ -168,7 +161,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: EventHandler<()>) -> Element 
     let mount_email = move |event: MountedEvent| {
         let node = event.data();
         email_node.set(Some(node.clone()));
-        // A person who comes back to this step lands in the field.
         if *has_moved.peek() {
             focus_node(node);
         }

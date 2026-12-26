@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/button/button_02.rs",
       "type": "registry:component",
       "target": "src/components/button/button_02.rs",
-      "sha256": "55255f3cffe47faa415d2fb0c1db4bf876c45d6965cfbec365851cc0d18d9d30",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill that cannot be pressed yet.\n#[component]\npub fn Button02() -> Element {\n    rsx! {\n        Button { disabled: true, \"Save changes\" }\n    }\n}\n"
+      "sha256": "0b0cae324d396b9f34446e52b1d2dd371a628da43762c5d14879b4d2d468bdc4",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button02() -> Element {\n    rsx! {\n        Button { disabled: true, \"Save changes\" }\n    }\n}\n"
     }
   ],
   "categories": [

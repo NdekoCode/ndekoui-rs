@@ -22,8 +22,8 @@
       "path": "registry/dioxus/components/input/input_38.rs",
       "type": "registry:component",
       "target": "src/components/input/input_38.rs",
-      "sha256": "23cfe9beb143cf64d0c3e4a65bac51acbb5e88bfded77547684f86102449f0e7",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::Label;\nuse ndekoui_dioxus::icons::ClockIcon;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A time field with a clock before its segments.\n#[component]\npub fn Input38() -> Element {\n    rsx! {\n        TimeField { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            Label { class: LABEL_RECIPE, \"Meeting time\" }\n            div { class: \"relative\",\n                span { class: \"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 z-10 flex w-8 items-center justify-center\",\n                    ClockIcon { class: \"size-4\" }\n                }\n                DateInput { class: \"ps-8\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "36b8c55080c3b81201efc6505aeb72e58767f342b82230d4bae80dd7c5cf8a37",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::Label;\nuse ndekoui_dioxus::icons::ClockIcon;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n#[component]\npub fn Input38() -> Element {\n    rsx! {\n        TimeField { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            Label { class: LABEL_RECIPE, \"Meeting time\" }\n            div { class: \"relative\",\n                span { class: \"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 z-10 flex w-8 items-center justify-center\",\n                    ClockIcon { class: \"size-4\" }\n                }\n                DateInput { class: \"ps-8\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

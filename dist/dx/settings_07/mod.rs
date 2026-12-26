@@ -27,7 +27,6 @@ use self::session::{
 use self::settings_frame::{SettingsFrame, SettingsSection};
 use self::usage_meters::UsageMeters;
 
-/// The address of a saved file lives long enough for the browser to start the download.
 const RELEASE_FILE_AFTER_MS: u64 = 1000;
 
 const CHANGE_PLAN: &str = "[data-change-plan]";
@@ -40,8 +39,6 @@ const UPDATE_CARD: &str = "[data-update-card]";
 
 const SAMPLE_NOTE: &str = "A sample invoice from a component preview. Illustrative figures.";
 
-/// Writes the file from what Rust sends and hands it to the browser, as React's `saveFile`
-/// does, then releases its address.
 const SAVE_SCRIPT: &str = r#"
 const [fileName, text, releaseAfter] = await dioxus.recv();
 const file = new Blob([text], { type: "text/plain" });
@@ -53,14 +50,10 @@ link.click();
 window.setTimeout(() => URL.revokeObjectURL(address), releaseAfter);
 "#;
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the selector of what it focuses.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Focuses what the selector finds in the block once the page has drawn it. A script moves the
-/// focus, since Dioxus desktop and mobile run Rust outside the page.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   const target = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`);
@@ -87,7 +80,6 @@ fn card_field_selector_of(field: CardField) -> String {
     format!("[data-card-field=\"{}\"]", field.value())
 }
 
-/// The file a person saves: the invoice in words, marked as a sample.
 fn invoice_text_of(invoice: &Invoice) -> String {
     let total = dollars_of(invoice.amount);
     let mut lines = vec![
@@ -105,7 +97,6 @@ fn invoice_text_of(invoice: &Invoice) -> String {
     lines.join("\n")
 }
 
-/// Nothing calls a network: the invoice is written in the page and handed to the browser.
 fn save_file(invoice: &Invoice) {
     let text = invoice_text_of(invoice);
     let file_name = format!("{}.txt", invoice.id);
@@ -114,8 +105,6 @@ fn save_file(invoice: &Invoice) {
     let _ = script.send(file);
 }
 
-/// Billing for a workspace: the plan changes or cancels in place, the meters follow the plan,
-/// invoices download as files and a new card is checked before it is saved.
 #[component]
 pub fn Settings07() -> Element {
     let session = use_session(SessionConfig::new(
@@ -228,7 +217,6 @@ pub fn Settings07() -> Element {
         );
     };
 
-    // A change on its way belongs to the round it was asked for in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

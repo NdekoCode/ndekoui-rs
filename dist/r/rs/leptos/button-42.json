@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_42.rs",
       "type": "registry:component",
       "target": "src/components/button/button_42.rs",
-      "sha256": "bea54265e98a490ef2ca7f55fba9e1084393a55b652dd57a9f70f17fc80792c2",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill with a tinted cap holding the forward chevron.\n#[component]\npub fn Button42() -> impl IntoView {\n    view! {\n        <Button class=\"pe-11\">\n            \"Next\"\n            <span\n                class=\"bg-primary-foreground/15 pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-full\"\n            >\n                <ChevronRightIcon class=\"opacity-60\" />\n            </span>\n        </Button>\n    }\n}\n"
+      "sha256": "350bbc5e55ae05876cf93d8fbd99291a39cca702bb161535cf137347be68dd8b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button42() -> impl IntoView {\n    view! {\n        <Button class=\"pe-11\">\n            \"Next\"\n            <span\n                class=\"bg-primary-foreground/15 pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-full\"\n            >\n                <ChevronRightIcon class=\"opacity-60\" />\n            </span>\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

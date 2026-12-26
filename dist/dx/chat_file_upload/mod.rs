@@ -1,7 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! Files for a chat: a trigger that opens the browser's file picker, and a
-//! layer that covers the page while files are dragged over it. A drop
-//! anywhere on the window adds them, not only on the upload's children.
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use dioxus::prelude::*;
@@ -62,8 +58,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The layer settles in from a hair smaller; with reduced motion it only
-/// fades.
 fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -71,14 +65,12 @@ fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     SETTLE_PRESENCE
 }
 
-/// The choices of an upload that its parts read.
 #[derive(Clone, Copy, PartialEq)]
 struct UploadSettings {
     multiple: bool,
     disabled: bool,
 }
 
-/// What the parts of an upload share, as `useFileUpload` gives it.
 #[derive(Clone, Copy)]
 pub struct FileUploadContext {
     file_drop: FileDrop,
@@ -86,45 +78,33 @@ pub struct FileUploadContext {
 }
 
 impl FileUploadContext {
-    /// Whether files are dragged over the page.
     pub fn is_dragging(&self) -> bool {
         self.file_drop.is_dragging()
     }
 
-    /// Opens the browser's file picker.
     pub fn open_picker(&self) {
         self.file_drop.open_picker();
     }
 
-    /// Whether the upload takes more than one file.
     pub fn multiple(&self) -> bool {
         self.settings.read().multiple
     }
 
-    /// Whether the upload takes no files.
     pub fn disabled(&self) -> bool {
         self.settings.read().disabled
     }
 }
 
-/// The upload the calling part is drawn in, as `useFileUpload`.
 pub fn use_file_upload() -> FileUploadContext {
     try_use_context::<FileUploadContext>()
         .expect("use_file_upload must be used within a FileUpload")
 }
 
-/// Takes the files a reader picks with the trigger or drops anywhere on the
-/// window, and hands them to `on_files_added`.
 #[component]
 pub fn FileUpload(
-    /// Gets the files of each pick or drop.
     on_files_added: EventHandler<Vec<FileData>>,
-    /// Whether a pick or a drop adds every file, or the first alone.
-    #[props(default = true)]
-    multiple: bool,
-    /// The kinds of file the picker offers, as the input's `accept`.
-    #[props(into)]
-    accept: Option<String>,
+    #[props(default = true)] multiple: bool,
+    #[props(into)] accept: Option<String>,
     #[props(default)] disabled: bool,
     children: Element,
 ) -> Element {
@@ -137,7 +117,6 @@ pub fn FileUpload(
         file_drop,
         settings,
     });
-    // A drop reaches the input as a pick, so both add their files here.
     let pick_files = move |event: FormEvent| {
         let files = event.files();
         if files.is_empty() {
@@ -165,14 +144,9 @@ pub fn FileUpload(
     }
 }
 
-/// Opens the file picker. It is a Base UI button, as
-/// `render={<Button />}` draws it; `class` gives it a button's look. Its
-/// other attributes land on the button.
 #[component]
 pub fn FileUploadTrigger(
-    /// The trigger's classes, such as a button's look.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -193,9 +167,6 @@ pub fn FileUploadTrigger(
     }
 }
 
-/// The layer that covers the page while files are dragged over it. Dioxus
-/// draws it in place until its portal comes; it covers the window all the
-/// same. It shows nothing on the server.
 #[component]
 pub fn FileUploadContent(#[props(into)] class: Option<String>, children: Element) -> Element {
     let upload = use_file_upload();

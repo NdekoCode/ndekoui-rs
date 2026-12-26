@@ -95,7 +95,6 @@ fn member() -> Member {
     member_by_id("sana")
 }
 
-/// The task the member is on, from medium screens up.
 #[component]
 fn CurrentTask() -> Element {
     rsx! {
@@ -118,7 +117,6 @@ fn CurrentTask() -> Element {
     }
 }
 
-/// The member with their task, their role and a menu of actions.
 #[component]
 fn MemberDetails(role: Signal<Role>, on_remove: EventHandler<()>) -> Element {
     let member = member();
@@ -167,7 +165,6 @@ fn MemberDetails(role: Signal<Role>, on_remove: EventHandler<()>) -> Element {
     }
 }
 
-/// What stays once the member is removed, with a way back.
 #[component]
 fn RemovedNotice(on_undo: EventHandler<()>) -> Element {
     let member = member();
@@ -199,7 +196,6 @@ fn content_of(is_removed: bool, role: Signal<Role>, mut removed: Signal<bool>) -
     }
 }
 
-/// The row or its removal notice, entering, at rest or leaving.
 #[component]
 fn RowState(
     is_removed: bool,
@@ -220,8 +216,6 @@ fn RowState(
     }
 }
 
-/// One member with presence on the avatar, the current task and time
-/// today, a role menu, and removal that turns into Undo.
 #[component]
 pub fn Teams03() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

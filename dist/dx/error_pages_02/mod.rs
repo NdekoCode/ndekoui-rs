@@ -46,25 +46,19 @@ const SUPPORT_LINK: &str =
 
 const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex flex-col gap-1 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Where the scripts below take the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Answers whether the retry button of the block holds the focus. A script reads the focus,
-/// since Dioxus desktop and mobile run Rust outside the webview.
 const RETRY_HAS_FOCUS: &str = r#"
 const retryButton = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] [data-retry]`);
 dioxus.send(retryButton != null && retryButton === document.activeElement);
 "#;
 
-/// Moves the focus to Continue on the next frame, once it has replaced the retry button.
 const FOCUS_CONTINUE: &str = r#"
 requestAnimationFrame(() => {
   document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] [data-continue]`)?.focus();
 });
 "#;
 
-/// `NUDGE`: shakes the row of the retry button once, as motion's `x` keyframes over 0.32
-/// seconds.
 const NUDGE: &str = r#"
 const retryButton = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] [data-retry]`);
 const row = retryButton?.parentElement?.parentElement;
@@ -78,7 +72,6 @@ const frames = [
 row?.animate(frames, { duration: 320 });
 "#;
 
-/// The buttons of the page, each in its own place of the row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Action {
     Retry,
@@ -129,7 +122,6 @@ fn code_line_of(state: &ServerState) -> String {
     format!("Error 500 · tried {tries} times")
 }
 
-/// `@starting-style` also plays when the page loads, so the lead fades in only once it replaced another.
 fn lead_entrance_of(has_changed: bool) -> &'static str {
     if has_changed {
         return "transition-opacity duration-200 starting:opacity-0";
@@ -151,7 +143,6 @@ fn actions_of(is_recovered: bool) -> Vec<Action> {
     vec![Action::Retry, Action::Dashboard]
 }
 
-/// Whether the value has changed once since the first render.
 fn use_has_changed(value: &'static str) -> bool {
     let first_value = use_hook(|| value);
     let mut has_changed = use_hook(|| CopyValue::new(false));
@@ -162,18 +153,15 @@ fn use_has_changed(value: &'static str) -> bool {
     has_changed.cloned()
 }
 
-/// Runs `script` with the block's autoplay mark in it.
 fn run_in_block(script: &str, mark: &str) -> Eval {
     let mark = format!("{mark:?}");
     let source = script.replace(MARK_SLOT, &mark);
     document::eval(&source)
 }
 
-/// The row of the button a person pressed shakes its head once when a retry fails.
 fn use_nudge_on_failure(failures: i32, mark: Option<String>) {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut seen_failures = use_hook(|| CopyValue::new(failures));
-    // Effects run once the page has the render, and never on the server.
     let nudge = use_reactive((&failures, &mark), move |(count, mark)| {
         let is_still = should_reduce_motion();
         let seen = seen_failures.cloned();
@@ -199,8 +187,6 @@ async fn has_retry_focus(mark: Option<String>) -> bool {
     answer.unwrap_or_default()
 }
 
-/// The server's answer to retry `attempt`: when the page comes back, the button that held the
-/// focus leaves, so the focus goes to Continue.
 async fn answer_retry(session: Session<ServerState, ServerAction>, attempt: i32) {
     let had_focus = has_retry_focus(session.mark()).await;
     session.act(ServerAction::Answered { attempt });
@@ -276,7 +262,6 @@ fn action_view_of(
     }
 }
 
-/// One button of the row, rising in and out of its place.
 #[component]
 fn ActionSlot(
     action: Action,
@@ -300,9 +285,6 @@ fn ActionSlot(
     }
 }
 
-/// A 500 with Try again, the status of the service and an error ID that copies with a check:
-/// Try again morphs into Retrying while the lights of the failing server run, falls back with a
-/// nudge the first time and turns them green on the second.
 #[component]
 pub fn ErrorPages02() -> Element {
     let session = use_session(SessionConfig::new(
@@ -328,7 +310,6 @@ pub fn ErrorPages02() -> Element {
     let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
     let can_replay = session.is_finished() && !is_autoplaying;
     let presence = rise_presence_of(should_reduce_motion());
-    // The server answers a retry on its own, whoever pressed.
     use_cleanup_effect(move || {
         if !is_retrying() {
             return;

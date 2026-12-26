@@ -5,7 +5,6 @@ use crate::components::button::{Button, ButtonSize};
 
 const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
 
-/// A primary pinned button with an options chevron at its start.
 #[component]
 pub fn Button38() -> Element {
     rsx! {

@@ -8,8 +8,6 @@ const THOUSANDS: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// A count of tokens in thousands, "12.4k", whose digits roll as it
-/// changes.
 #[component]
 pub fn TokenCount(tokens: f64, #[props(into)] class: Option<String>) -> Element {
     let thousands = tokens / 1000.0;

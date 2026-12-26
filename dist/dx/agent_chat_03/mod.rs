@@ -47,7 +47,6 @@ const FADE_SHOWN: Target = Target {
 
 const CLOSING_FADE: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
-/// The closing line fades in, and out when the next one replaces it.
 const CLOSING: PresenceMotion = PresenceMotion {
     initial: FADE_HIDDEN,
     animate: FADE_SHOWN,
@@ -58,14 +57,12 @@ const CLOSING: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A check the assistant shows, known by its label.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct CheckItem {
     label: &'static str,
     status: CheckStatus,
 }
 
-/// A card on the canvas, known by its id.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct CardItem {
     card: CardId,
@@ -140,7 +137,6 @@ fn is_send_key(event: &KeyboardEvent) -> bool {
     is_plain_enter && !is_composing
 }
 
-/// A spinner while the check runs, a drawn check once done.
 #[component]
 fn CheckGlyph(status: CheckStatus) -> Element {
     if status == CheckStatus::Done {
@@ -153,7 +149,6 @@ fn CheckGlyph(status: CheckStatus) -> Element {
     }
 }
 
-/// A check the assistant ran, entering, at rest or leaving.
 #[component]
 fn CheckRow(item: CheckItem, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -178,7 +173,6 @@ fn CheckRow(item: CheckItem, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// A card's row on the canvas, opening in when the card is drafted.
 #[component]
 fn CardRow(
     item: CardItem,
@@ -210,8 +204,6 @@ fn CardRow(
     }
 }
 
-/// What the assistant says once the cards are drafted, then once the rule
-/// is live.
 #[component]
 fn ClosingLine(line: &'static str, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, CLOSING);
@@ -228,9 +220,6 @@ fn ClosingLine(line: &'static str, presence: PresenceRow) -> Element {
     }
 }
 
-/// An assistant beside a canvas: asked for an automation, it checks what it
-/// needs and drafts the rule, the issue and the post as cards that can be
-/// changed until the rule is run.
 #[component]
 pub fn AgentChat03() -> Element {
     let session = use_session(session());
@@ -263,8 +252,6 @@ pub fn AgentChat03() -> Element {
     let send_class = pressed_solid_of(is_send_pressed);
     let is_run_pressed = pressed == Some("run");
     let run_class = pressed_solid_of(is_run_pressed);
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_draft = is_field_mounted().then_some(state.draft.clone());
     let handle_keys = move |event: KeyboardEvent| {
         if !is_send_key(&event) {

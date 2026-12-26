@@ -40,8 +40,6 @@ const SENSORS: Sensors = Sensors {
 
 const GRID: &str = "grid grid-cols-1 gap-6 @3xl:min-h-[30rem] @3xl:grid-cols-3 @3xl:gap-3";
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -79,8 +77,6 @@ fn move_line_of(last_move: Option<LastMove>) -> String {
     format!("{} moved to {label}", last_move.title)
 }
 
-/// The drop glides the card to its new place; reduced motion puts it there
-/// at once.
 fn drop_animation_of(should_reduce_motion: bool) -> Option<DropAnimation> {
     if should_reduce_motion {
         return None;
@@ -88,8 +84,6 @@ fn drop_animation_of(should_reduce_motion: bool) -> Option<DropAnimation> {
     Some(DEFAULT_DROP_ANIMATION)
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -98,7 +92,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// The copy of the dragged card that follows the pointer.
 fn overlay_of(state: &BoardState, id: &str) -> Element {
     let Some(task) = task_by_id(state, id) else {
         return rsx! {};
@@ -111,9 +104,6 @@ fn overlay_of(state: &BoardState, id: &str) -> Element {
     }
 }
 
-/// A board of an agent run: tasks wait in Running, Needs review and Done.
-/// A person approves or sends back a task, drags a card to another lane or
-/// moves it from its menu, and an agent reworks a task sent back.
 #[component]
 pub fn AgentOps08() -> Element {
     let session = use_session(session());
@@ -131,8 +121,6 @@ pub fn AgentOps08() -> Element {
     let can_replay = session.is_finished() && !is_autoplaying;
     let reduce = should_reduce_motion();
     let drop_animation = drop_animation_of(reduce);
-    // An agent takes a task that came back to Running, reworks it and asks
-    // again.
     let rework_if_running = move |id: &'static str, lane: LaneId| {
         if lane != LaneId::Running {
             return;

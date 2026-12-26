@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_08.rs",
       "type": "registry:component",
       "target": "src/components/button/button_08.rs",
-      "sha256": "9c18e6209d39d90fd5c49291da5664e0402034324555d8e05956b7689c0e7b74",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ArrowLeftIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A ghost button whose arrow nudges back on hover.\n#[component]\npub fn Button08() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Ghost>\n            <ArrowLeftIcon\n                class=\"-ms-1 opacity-60 transition-transform group-hover/button:-translate-x-0.5\"\n            />\n            \"Back\"\n        </Button>\n    }\n}\n"
+      "sha256": "7ee3c255460ceeb353da8c2e58d2734459dbeef1a818d5a20faeb1e861bb7f39",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ArrowLeftIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button08() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Ghost>\n            <ArrowLeftIcon\n                class=\"-ms-1 opacity-60 transition-transform group-hover/button:-translate-x-0.5\"\n            />\n            \"Back\"\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -17,8 +17,8 @@
       "path": "registry/dioxus/hooks/use_kept_height.rs",
       "type": "registry:hook",
       "target": "src/components/hooks/use_kept_height.rs",
-      "sha256": "a1377909c4633729fdfaccd725ba70ae464384584cbf771266fad9cbb8dae6d1",
-      "content": "//! Keeps a looping piece's box at the tallest height it reached at its\n//! current width, so what sits under it stays in place while its states\n//! come and go. A change of width starts the measure again. The hook ships\n//! in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_kept_height::use_kept_height;\n//!\n//! let kept = use_kept_height();\n//! rsx! {\n//!     div {\n//!         \"data-ndekoui-kept-height\": kept.mark(),\n//!         onmounted: move |event| kept.on_mounted(event),\n//!         {children}\n//!     }\n//! }\n//! ```\n\n#[allow(unused_imports, reason = \"a project may not use it yet\")]\npub use ndekoui_dioxus::kept_height::{KeptBox, use_kept_height};\n"
+      "sha256": "5b41c4bbff02a4eae4c73fff288a8c017c29e60d033bc5713297a8bb9fffdcba",
+      "content": "#[allow(unused_imports, reason = \"a project may not use it yet\")]\npub use ndekoui_dioxus::kept_height::{KeptBox, use_kept_height};\n"
     }
   ],
   "categories": [

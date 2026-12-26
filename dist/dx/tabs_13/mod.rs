@@ -39,7 +39,6 @@ const INDICATOR: &str = "pointer-events-none absolute bottom-0 left-0 h-0.5 w-(-
 
 const STACKED_TAB: &str = "flex-col gap-1.5 rounded-md px-4 py-2 text-xs";
 
-/// An icon above each label and a primary line under the active tab.
 #[component]
 pub fn Tabs13() -> Element {
     rsx! {

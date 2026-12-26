@@ -7,9 +7,6 @@ use super::data::{BRAND, HEADER, NAV_LINKS};
 use super::mobile_sheet::MobileSheet;
 use super::nav_links::NavLinks;
 
-/// A floating pill navbar: a soft highlight glides between its links under
-/// the pointer, and on narrow screens the links move into a sheet from the
-/// right.
 #[component]
 pub fn SiteHeader() -> Element {
     rsx! {

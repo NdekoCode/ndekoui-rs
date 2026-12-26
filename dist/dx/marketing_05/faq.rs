@@ -9,8 +9,6 @@ use super::data::{FAQ, QUESTION_GROUPS};
 
 const FIRST_QUESTION_ID: &str = QUESTION_GROUPS[0].questions[0].id;
 
-/// The title, topic links and a support action on the left, questions grouped
-/// by topic on the right, each answer opening with the panel height transition.
 #[component]
 pub fn Faq() -> Element {
     rsx! {

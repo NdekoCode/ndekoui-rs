@@ -8,7 +8,6 @@ pub enum PersonId {
 }
 
 impl PersonId {
-    /// The value React gives the person, read by the calendar toggles.
     pub fn value(self) -> &'static str {
         match self {
             Self::You => "you",
@@ -21,9 +20,7 @@ impl PersonId {
 pub struct Person {
     pub id: PersonId,
     pub name: &'static str,
-    /// How the person is named in a sentence: You, Maya.
     pub short_name: &'static str,
-    /// Whose event it is: your, Maya's.
     pub possessive: &'static str,
     pub series: SeriesSlot,
 }
@@ -67,7 +64,6 @@ pub enum DayId {
 }
 
 impl DayId {
-    /// The value React gives the day, read by the day picker.
     pub fn value(self) -> &'static str {
         match self {
             Self::Mon => "mon",
@@ -86,7 +82,6 @@ pub struct Day {
     pub date: u32,
 }
 
-/// One invented working week. Monday is today.
 pub static DAYS: [Day; 5] = [
     Day {
         id: DayId::Mon,
@@ -136,14 +131,12 @@ pub fn day_index_of(id: DayId) -> usize {
 
 const HOUR: i32 = 60;
 
-/// The calendar shows the working day, in minutes since midnight.
 pub const DAY_START: i32 = 9 * HOUR;
 
 pub const DAY_END: i32 = 18 * HOUR;
 
 pub const HOURS: [i32; 9] = [9, 10, 11, 12, 13, 14, 15, 16, 17];
 
-/// 9:00, 13:30: one clock for every time on the block.
 pub fn clock_of(minutes: i32) -> String {
     let hours = minutes.div_euclid(HOUR);
     let rest = minutes.rem_euclid(HOUR);
@@ -169,7 +162,6 @@ pub struct CalendarEvent {
     pub title: &'static str,
 }
 
-/// Invented meetings of three invented people.
 pub static EVENTS: [CalendarEvent; 22] = [
     CalendarEvent {
         id: "you-planning",
@@ -349,8 +341,6 @@ pub static EVENTS: [CalendarEvent; 22] = [
     },
 ];
 
-/// Questions a person can send with one press. The first one is the one the
-/// demonstration types.
 pub const EXAMPLES: [&str; 3] = [
     "45 minutes with Maya and Jonas before the weekend",
     "An hour with Jonas tomorrow afternoon",

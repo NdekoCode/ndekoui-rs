@@ -8,7 +8,6 @@ use crate::components::alert_dialog::{
 use crate::components::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::status_orb::{StatusOrb, StatusOrbTone};
 
-/// An alert dialog with an error orb that names what gets deleted.
 #[component]
 pub fn Dialog02() -> Element {
     let class = button_variants(ButtonVariant::Outline, ButtonSize::Default);

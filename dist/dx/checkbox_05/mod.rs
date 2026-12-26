@@ -9,7 +9,6 @@ const STRUCK_LABEL: &str = concat!(
     "transition-[text-decoration-color] duration-150 ease-(--ease-out-strong)",
 );
 
-/// A task whose label is struck through once it is done.
 #[component]
 pub fn Checkbox05() -> Element {
     let id = use_id();

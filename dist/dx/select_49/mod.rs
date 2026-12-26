@@ -57,8 +57,6 @@ fn mark_class_of(is_selected: bool) -> String {
     cn(&[MARK, state])
 }
 
-/// A list box that keeps one framework selected, with one that cannot be
-/// chosen.
 #[component]
 pub fn Select49() -> Element {
     let label_id = use_id();

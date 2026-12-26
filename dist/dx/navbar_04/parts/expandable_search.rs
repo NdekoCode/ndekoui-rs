@@ -44,15 +44,12 @@ fn surface_class_of(is_open: bool) -> String {
     SURFACE.to_string()
 }
 
-/// Moves the focus to the element that just mounted.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
     });
 }
 
-/// The closed search: a button that opens it, which takes the focus back
-/// when Escape closed the field.
 #[component]
 fn ClosedSearch(
     presence: PresenceRow,
@@ -88,8 +85,6 @@ fn ClosedSearch(
     }
 }
 
-/// The open search: a field that takes the focus as it appears, closes on
-/// Escape and closes when it loses the focus empty.
 #[component]
 fn OpenSearch(
     presence: PresenceRow,
@@ -138,8 +133,6 @@ fn OpenSearch(
     }
 }
 
-/// A search button that widens into a search field, and back once the
-/// field is left empty or Escape is pressed.
 #[component]
 pub fn ExpandableSearch() -> Element {
     let mut is_open = use_signal(|| false);

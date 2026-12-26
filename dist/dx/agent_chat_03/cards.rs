@@ -68,8 +68,6 @@ struct TypedPart {
     is_current: bool,
 }
 
-/// The fields of a card are typed one after the other: each takes its share
-/// of the characters typed so far.
 fn typed_parts_of(card: CardId, count: usize) -> Vec<TypedPart> {
     let mut parts = Vec::new();
     let mut start = 0;
@@ -97,7 +95,6 @@ fn settled_rows_of(card: CardId, fields: &Fields) -> Vec<(CardField, String)> {
     rows.collect()
 }
 
-/// The name of a field, beside its text.
 #[component]
 fn FieldLabel(label: &'static str) -> Element {
     rsx! {
@@ -105,7 +102,6 @@ fn FieldLabel(label: &'static str) -> Element {
     }
 }
 
-/// Only this list re-renders while a card writes itself.
 #[component]
 fn TypingFields(card: CardId, is_active: bool) -> Element {
     let total = typed_length_of(card);
@@ -132,7 +128,6 @@ fn TypingFields(card: CardId, is_active: bool) -> Element {
     }
 }
 
-/// The fields once written: editable until the rule is live.
 #[component]
 fn SettledFields(
     card: CardId,
@@ -162,8 +157,6 @@ fn SettledFields(
     }
 }
 
-/// The mark of a card: the issue tracker's tile, the workspace's drawn
-/// initial or the rule's bolt.
 #[component]
 fn CardMark(card: CardId) -> Element {
     if card == CardId::Issue {
@@ -185,13 +178,10 @@ fn CardMark(card: CardId) -> Element {
     }
 }
 
-/// A card on the canvas: it writes itself, then rests as a draft its fields
-/// can change, then goes live with the rule.
 #[component]
 pub fn CanvasCard(
     card: CardId,
     status: CardStatus,
-    /// False while the block is off screen: the typing holds.
     is_active: bool,
     fields: Fields,
     is_locked: bool,

@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/badge/badge_03.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_03.rs",
-      "sha256": "b575618e608ee9d34aa23279a1b6063db2a2fd633bec52fea883468c3a1fe475",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ZapIcon;\n\nuse crate::components::ui::badge::Badge;\n\n/// A badge with a dimmed icon before its label.\n#[component]\npub fn Badge03() -> Element {\n    rsx! {\n        Badge {\n            ZapIcon { class: \"-ms-0.5 opacity-60\" }\n            \"Pro\"\n        }\n    }\n}\n"
+      "sha256": "1b157241bf7924ff8d282b1ffdf6d50cf22c1906380eda0880db996046a4840f",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ZapIcon;\n\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Badge03() -> Element {\n    rsx! {\n        Badge {\n            ZapIcon { class: \"-ms-0.5 opacity-60\" }\n            \"Pro\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -11,7 +11,6 @@ pub enum CheckStatus {
     Done,
 }
 
-/// The text of each field, in the order of the cards.
 pub type Fields = Vec<(FieldId, String)>;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -22,7 +21,6 @@ pub struct CanvasState {
     pub cards_shown: usize,
     pub cards_ready: usize,
     pub fields: Fields,
-    /// Whether the rule is idle, going live or live.
     pub live: MorphState,
 }
 
@@ -43,17 +41,12 @@ type Step = SessionStep<CanvasState, CanvasAction>;
 
 const LOOP_AFTER_MS: f64 = 3200.0;
 
-/// The typing shows this many characters at a time.
 const CHUNK: usize = 3;
 
-/// Two characters every tick: a card of ninety characters writes itself in
-/// under two seconds.
 pub const TYPE_TICK_MS: u32 = 40;
 
 pub const GO_LIVE_MS: u32 = 900;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 fn initial_fields() -> Fields {
@@ -74,7 +67,6 @@ fn initial() -> CanvasState {
     }
 }
 
-/// The text of the field `id`.
 pub fn field_of(fields: &Fields, id: FieldId) -> String {
     let found = fields.iter().find(|(field, _)| *field == id);
     let text = found.map(|(_, text)| text.clone());
@@ -183,7 +175,6 @@ fn delay_of_chunk(index: usize) -> f64 {
     70.0
 }
 
-/// The demonstration types the prompt a few characters at a time.
 fn typing_steps() -> Vec<Step> {
     let mut steps = Vec::new();
     let last = PROMPT.len() + CHUNK;
@@ -209,8 +200,6 @@ fn has_run(state: &CanvasState) -> bool {
     state.live != MorphState::Idle
 }
 
-/// Asked for a rule, the assistant checks what it needs, drafts three cards
-/// on the canvas, then the rule is run and goes live.
 fn script() -> Vec<Step> {
     let send = SessionStep::new(450.0, CanvasAction::Sent)
         .by(StepBy::Person)
@@ -254,7 +243,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// The canvas's session. Under reduced motion it rests with the rule live.
 pub fn session() -> SessionConfig<CanvasState, CanvasAction> {
     let script = script();
     let resting = resting_of(initial(), &script, |state, action, _| {

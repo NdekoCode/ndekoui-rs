@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/slider/slider_01.rs",
       "type": "registry:component",
       "target": "src/components/slider/slider_01.rs",
-      "sha256": "3fb6f3d9a7fd9604fd4f8ae83c5a611e6055e89a42ebd169a97e7f2190233c15",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// One thumb on a thin track, with a label above.\n#[component]\npub fn Slider01() -> Element {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Opacity\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Opacity\" }\n            Slider { default_value, thumb_labels }\n        }\n    }\n}\n"
+      "sha256": "fe5d3ec7fc26f1539b51bb0290fb1c78007215f8452b408621ad02544dade6f6",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n#[component]\npub fn Slider01() -> Element {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Opacity\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Opacity\" }\n            Slider { default_value, thumb_labels }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

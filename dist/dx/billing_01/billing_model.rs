@@ -4,7 +4,6 @@ use ndekoui_dioxus::number_format::{
 
 use super::data::{CAP_BOUNDS, METERS, Meter};
 
-/// How close a meter is to the limit of the plan.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum MeterTone {
     Calm,
@@ -12,7 +11,6 @@ pub enum MeterTone {
     Over,
 }
 
-/// The monthly cap on on-demand spending, and whether it applies.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpendCap {
     pub amount: f64,
@@ -36,7 +34,6 @@ pub const WHOLE_MONEY_FORMAT: NumberFormatOptions = NumberFormatOptions {
 
 const NEAR_LIMIT_SHARE: f64 = 0.8;
 
-/// `value` as `Intl.NumberFormat(locale, options)` writes it.
 fn formatted(value: f64, locale: NumberLocale, options: &NumberFormatOptions) -> String {
     let format = NumberFormat::new(locale, options);
     let Ok(format) = format else {
@@ -94,8 +91,6 @@ pub fn tone_of(meter: &Meter) -> MeterTone {
     MeterTone::Calm
 }
 
-/// The share of the bar to fill, never past its end: the overage is told in
-/// words beside it.
 pub fn fill_of(meter: &Meter) -> f64 {
     let share = meter.used / meter.included;
     share.min(1.0)

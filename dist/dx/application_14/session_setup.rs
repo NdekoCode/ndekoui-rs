@@ -10,7 +10,6 @@ use super::session::BuilderState;
 use super::session_history::edited;
 use super::tools::{action_of, tool_of, values_of};
 
-/// `Partial<AgentSetup>`: the settings a change sets. The others stay as they are.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct AgentPatch {
     pub instructions: Option<String>,
@@ -23,7 +22,6 @@ pub struct AgentPatch {
     pub output_parts: Option<Vec<String>>,
 }
 
-/// `Partial<ApprovalSetup>`: the settings a change sets. The others stay as they are.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ApprovalPatch {
     pub approver_id: Option<PersonId>,
@@ -31,8 +29,6 @@ pub struct ApprovalPatch {
     pub on_timeout: Option<TimeoutRule>,
 }
 
-/// `Object.keys(patch).join(' ')`: the settings a change sets, as ndekoui names them, so edits
-/// typed one after another continue one another.
 fn keys_of(patch: &AgentPatch) -> String {
     let mut keys = Vec::new();
     if patch.instructions.is_some() {
@@ -139,7 +135,6 @@ pub fn approval_changed(state: &BuilderState, id: &str, patch: &ApprovalPatch) -
     edited(state, workflow, None)
 }
 
-/// The same product step, set up with `tool`.
 fn with_tool(step: &Step, tool: ToolSetup) -> Step {
     match step {
         Step::Trigger(trigger) => Step::Trigger(TriggerStep {
@@ -173,7 +168,6 @@ fn with_action(step: &Step, action_id: &str) -> Step {
     with_tool(step, setup)
 }
 
-/// Another action has other fields: they start from what the action holds by default.
 pub fn action_picked(state: &BuilderState, id: &str, action_id: &str) -> BuilderState {
     let workflow = changed(&state.workflow, id, |step| with_action(step, action_id));
     edited(state, workflow, None)
@@ -279,7 +273,6 @@ fn without_output(branch: &BranchStep, output_id: &str) -> BranchStep {
     next
 }
 
-/// A branch keeps at least two outputs. The steps of the one that goes leave with it.
 pub fn output_removed(state: &BuilderState, id: &str, output_id: &str) -> BuilderState {
     let workflow = changed_branch(&state.workflow, id, |branch| {
         without_output(branch, output_id)
@@ -302,8 +295,6 @@ fn saved_label_of(output: &BranchOutput, saved: &BranchStep) -> BranchOutput {
     }
 }
 
-/// The values of a step as they were saved. For a branch that means the labels of its outputs:
-/// the steps it holds are other steps, with their own reset.
 fn reset_of(step: &Step, saved: &Step) -> Step {
     if step.kind() != saved.kind() {
         return step.clone();
@@ -340,7 +331,6 @@ fn branch_differs(step: &BranchStep, saved: &BranchStep) -> bool {
         .any(|output| is_relabelled(output, saved))
 }
 
-/// Whether Reset has something to give back: the step was saved once and reads differently now.
 pub fn differs_from_saved(step: &Step, saved: Option<&Step>) -> bool {
     let Some(saved) = saved else {
         return false;

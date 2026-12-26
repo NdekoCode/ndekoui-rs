@@ -12,7 +12,6 @@ const SINGLE_SELECT: &str = "h-8 ps-2.5 pe-8";
 
 const CHEVRON: &str = "text-muted-foreground peer-aria-invalid:text-destructive-ink pointer-events-none absolute inset-y-0 end-0 flex h-full w-8 items-center justify-center peer-disabled:opacity-50";
 
-/// The classes that depend on whether the list shows every option.
 fn layout_classes(multiple: bool) -> &'static str {
     if multiple {
         return MULTIPLE_SELECT;
@@ -27,16 +26,10 @@ fn forward<T: 'static>(event: Event<T>, handler: Option<EventHandler<Event<T>>>)
     handler.call(event);
 }
 
-/// The browser's `<select>` on the shared control recipe, with a chevron
-/// when it shows one option at a time. Its `<option>` children come as
-/// they are; mark the starting one with `selected`. Its other attributes,
-/// such as `id` and `name`, reach the `<select>` through `attributes`.
 #[component]
 pub fn SelectNative(
     #[props(into)] class: Option<String>,
-    /// Shows every option as a list, without the chevron.
-    #[props(default)]
-    multiple: bool,
+    #[props(default)] multiple: bool,
     onchange: Option<EventHandler<FormEvent>>,
     oninput: Option<EventHandler<FormEvent>>,
     onfocus: Option<EventHandler<FocusEvent>>,

@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/button/button_15.rs",
       "type": "registry:component",
       "target": "src/components/button/button_15.rs",
-      "sha256": "060e9b08cdf45cabe36f767bb0bb7bc4628ecc132851fe8b0f8a3fbab9dbd12f",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An outline pill with a count on a key cap.\n#[component]\npub fn Button15() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Outline, class: \"gap-3\",\n            \"Messages\"\n            span { class: \"keycap-3d text-muted-foreground -me-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums\",\n                \"18\"\n            }\n        }\n    }\n}\n"
+      "sha256": "5556825269bfef4a1b70c3419daee9b4570ccfda8ec0b7fc8a82508785323024",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button15() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Outline, class: \"gap-3\",\n            \"Messages\"\n            span { class: \"keycap-3d text-muted-foreground -me-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums\",\n                \"18\"\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

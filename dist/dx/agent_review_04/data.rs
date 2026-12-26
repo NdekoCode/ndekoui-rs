@@ -6,7 +6,6 @@ use crate::components::agent_run::SeriesSlot;
 
 pub const TASK: &str = "Renew tallis.example for one year";
 
-/// The agent that drives the browser.
 pub struct Operator {
     pub name: &'static str,
     pub series: SeriesSlot,
@@ -19,7 +18,6 @@ pub const OPERATOR: Operator = Operator {
 
 pub const PERSON_NAME: &str = "Lena Brandt";
 
-/// An invented registrar: it has no mark, so it wears a drawn initial.
 pub const SITE_NAME: &str = "Northgate Domains";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,7 +50,6 @@ pub enum PointerTarget {
 }
 
 impl PointerTarget {
-    /// The `data-target` the pointer looks for.
     pub fn key(self) -> &'static str {
         match self {
             Self::Row => "row",
@@ -98,7 +95,6 @@ fn addon_of(has_addon: bool) -> f64 {
     0.0
 }
 
-/// The total for `period` years, 1 or 2.
 pub fn total_of(period: u8, has_addon: bool) -> f64 {
     let addon = addon_of(has_addon);
     let per_year = YEAR_PRICE + addon;
@@ -119,14 +115,12 @@ pub fn format_price(amount: f64) -> String {
     format.format(amount)
 }
 
-/// A move of the agent's, which becomes a frame the scrubber can go back to.
 pub struct AgentMove {
     pub text: &'static str,
     pub page: PageId,
     pub pointer: Option<PointerTarget>,
 }
 
-/// What the agent does, in order.
 pub static AGENT_MOVES: [AgentMove; 5] = [
     AgentMove {
         text: "Found tallis.example in the list",
@@ -155,6 +149,4 @@ pub static AGENT_MOVES: [AgentMove; 5] = [
     },
 ];
 
-/// The move that spends money: it waits for a person before the next one
-/// runs.
 pub const PAY_MOVE: usize = 3;

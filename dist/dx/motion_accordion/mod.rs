@@ -4,22 +4,17 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// How an accordion moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// What an attribute without a value holds.
 const PRESENT: &str = "";
 
-/// The looks of a content panel at both ends, on top of its height and its
-/// fade.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AccordionVariants {
     pub expanded: Target,
     pub collapsed: Target,
 }
 
-/// No look of its own: the panel opens by its height and its opacity.
 impl Default for AccordionVariants {
     fn default() -> Self {
         Self {
@@ -44,7 +39,6 @@ impl AccordionContext {
         expanded.as_deref() == Some(value)
     }
 
-    /// Opens the item, or closes it when it is the open one.
     fn toggle(self, value: &str) {
         let is_open = self.expanded.peek().as_deref() == Some(value);
         let next = (!is_open).then(|| value.to_string());
@@ -58,11 +52,9 @@ impl AccordionContext {
     }
 }
 
-/// The value of the item around a trigger or a panel.
 #[derive(Clone)]
 struct ItemValue(String);
 
-/// `look` over a panel's own height and opacity.
 fn panel_look(look: Target, height: Length, opacity: f64) -> Target {
     Target {
         height: look.height.or(Some(height)),
@@ -102,21 +94,12 @@ fn closed_attribute(is_expanded: bool) -> Option<&'static str> {
     is_closed.then_some(PRESENT)
 }
 
-/// A stack of items where one panel at a time is open.
 #[component]
 pub fn Accordion(
     #[props(into)] class: Option<String>,
-    /// How the panels open and close.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
-    /// The looks of an open and of a closed panel, on top of its height and
-    /// its opacity.
-    #[props(default)]
-    variants: AccordionVariants,
-    /// The value of the open item, for an accordion the caller controls.
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
+    #[props(default)] variants: AccordionVariants,
     expanded_value: Option<ReadSignal<Option<String>>>,
-    /// Called with the value of the item that opens, or `None` when the open
-    /// one closes.
     on_value_change: Option<EventHandler<Option<String>>>,
     children: Element,
 ) -> Element {
@@ -150,12 +133,9 @@ pub fn Accordion(
     }
 }
 
-/// One item: a trigger and the panel it opens.
 #[component]
 pub fn AccordionItem(
-    /// What names the item among the others.
-    #[props(into)]
-    value: String,
+    #[props(into)] value: String,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -175,7 +155,6 @@ pub fn AccordionItem(
     }
 }
 
-/// The button that opens and closes its item.
 #[component]
 pub fn AccordionTrigger(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<AccordionContext>();
@@ -197,7 +176,6 @@ pub fn AccordionTrigger(#[props(into)] class: Option<String>, children: Element)
     }
 }
 
-/// The panel its item's trigger opens. It is in the page only while open.
 #[component]
 pub fn AccordionContent(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<AccordionContext>();

@@ -22,8 +22,6 @@ const ENVIRONMENTS: [Environment; 2] = [Environment::Live, Environment::Test];
 
 const ACCESSES: [Access; 2] = [Access::Full, Access::Read];
 
-/// What the top of the card shows, the form or the secret made with it: a slot that leaves keeps
-/// the last content it showed, as the React item keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct SlotContent {
     key: &'static str,
@@ -215,7 +213,6 @@ fn KeyForm(
     }
 }
 
-/// Waits on the person until they hide it, so it wears the warning wash while it is there.
 #[component]
 fn SecretPanel(
     secret: Secret,
@@ -284,7 +281,6 @@ fn SecretPanel(
     }
 }
 
-/// One slot, entering, at rest or leaving.
 #[component]
 fn SlotRow(content: SlotContent, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -299,8 +295,6 @@ fn SlotRow(content: SlotContent, presence: PresenceRow) -> Element {
     }
 }
 
-/// The top of the card grows into the form, the form gives way to the secret, then it all folds
-/// away.
 #[component]
 pub fn CreateSlot(
     state: KeysState,

@@ -16,8 +16,8 @@
       "path": "registry/leptos/components/input/input_25.rs",
       "type": "registry:component",
       "target": "src/components/input/input_25.rs",
-      "sha256": "c42238730eb331947285ddfbfcc17cb8791e28a7a69e58b724f62374d398047c",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::kbd::Kbd;\n\n/// A search field that shows its keyboard shortcut on a key cap.\n#[component]\npub fn Input25() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Search\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"pe-10\" attr:r#type=\"search\" attr:placeholder=\"Search docs\" />\n                <span class=\"pointer-events-none absolute inset-y-0 end-0 flex items-center pe-1.5\">\n                    <Kbd>\"⌘K\"</Kbd>\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
+      "sha256": "d117965754ae190a9e85a64338ea920a61f5f57f46227b54f4e705a8c0dac93e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::kbd::Kbd;\n\n#[component]\npub fn Input25() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Search\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"pe-10\" attr:r#type=\"search\" attr:placeholder=\"Search docs\" />\n                <span class=\"pointer-events-none absolute inset-y-0 end-0 flex items-center pe-1.5\">\n                    <Kbd>\"⌘K\"</Kbd>\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::ArrowRightIcon;
 
 use crate::components::button::Button;
 
-/// A primary pill whose arrow nudges forward on hover.
 #[component]
 pub fn Button09() -> Element {
     rsx! {

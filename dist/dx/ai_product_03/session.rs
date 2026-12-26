@@ -10,7 +10,6 @@ pub enum Field {
     Size,
 }
 
-/// One cell the agent fills: a lead's email or size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cell {
     pub id: &'static str,
@@ -54,13 +53,11 @@ pub struct LeadsState {
     pub query: String,
     pub status: StatusFilter,
     pub owner: OwnerFilter,
-    /// None keeps the order of the list.
     pub sort: Option<Sort>,
     pub page: usize,
     pub selected: Vec<&'static str>,
     pub lit_id: Option<&'static str>,
     pub filling: Option<Cell>,
-    /// Cells that hold a value.
     pub landed: Vec<Cell>,
     pub settling: Option<Cell>,
     pub spoken: String,
@@ -178,8 +175,6 @@ fn directed(order: Ordering, direction: SortDirection) -> Ordering {
     order.reverse()
 }
 
-/// A size the agent has not found yet sorts after every size, in both
-/// directions.
 fn compare_sizes(direction: SortDirection, first: Option<u32>, second: Option<u32>) -> Ordering {
     match (first, second) {
         (None, None) => Ordering::Equal,
@@ -211,8 +206,6 @@ fn compare_leads(state: &LeadsState, sort: Sort, first: &Lead, second: &Lead) ->
     directed(order, sort.direction)
 }
 
-/// The leads the filters keep, in the order of the sort. The sort is
-/// stable, as the page's own sort is.
 pub fn result_of(state: &LeadsState) -> Vec<&'static Lead> {
     let kept = LEADS.iter().filter(|lead| fits(state, lead));
     let mut kept: Vec<&'static Lead> = kept.collect();
@@ -420,8 +413,6 @@ fn lead_steps(id: &'static str) -> Vec<Step> {
     ]
 }
 
-/// The agent works on its own, so the pass goes on after a person takes
-/// over the table.
 pub fn script() -> Vec<Step> {
     let ids = PASS_IDS.into_iter();
     ids.flat_map(lead_steps).collect()

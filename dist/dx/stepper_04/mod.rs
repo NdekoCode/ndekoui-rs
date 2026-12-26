@@ -13,7 +13,6 @@ const CONNECTOR: &str = concat!(
     "group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300",
 );
 
-/// Previous and next buttons move through the steps.
 #[component]
 pub fn Stepper04() -> Element {
     let mut current_step = use_signal(|| 2);

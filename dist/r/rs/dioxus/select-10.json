@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/select/select_10.rs",
       "type": "registry:component",
       "target": "src/components/select/select_10.rs",
-      "sha256": "a4bb7fa982da4309b28b2b8d477051b4736bf58b222851c5b1c2d94bfca5c996",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// The field is as wide as its longest option.\n#[component]\npub fn Select10() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            div { class: \"w-fit\",\n                SelectNative { id: \"{id}\",\n                    option { value: \"react\", \"React\" }\n                    option { value: \"nextjs\", \"Next.js\" }\n                    option { value: \"astro\", \"Astro\" }\n                    option { value: \"gatsby\", \"Gatsby\" }\n                }\n            }\n        }\n    }\n}\n"
+      "sha256": "29ab6c2690757e60eb84c2426ed47090c8085685383bd5f7b61d67cd29d27ca3",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select10() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Framework\" }\n            div { class: \"w-fit\",\n                SelectNative { id: \"{id}\",\n                    option { value: \"react\", \"React\" }\n                    option { value: \"nextjs\", \"Next.js\" }\n                    option { value: \"astro\", \"Astro\" }\n                    option { value: \"gatsby\", \"Gatsby\" }\n                }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

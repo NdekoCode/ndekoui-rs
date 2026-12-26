@@ -16,15 +16,10 @@ const SHELL: &str = "bg-card hairline-ring ring-foreground/12 has-[textarea:focu
 
 const FIELD: &str = "placeholder:text-muted-foreground/75 field-sizing-content max-h-[9lh] min-h-[2lh] resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
 
-/// The gap under the draft sits inside what resizes, so an empty draft area
-/// takes no room at all.
 const TRACE: &str = "text-muted-foreground mb-2 flex min-h-7 items-center gap-1.5 px-1 text-xs transition-opacity duration-300 starting:opacity-0";
 
-/// Where `NUDGE` takes the id of the hint.
 const ID_SLOT: &str = "__ID__";
 
-/// `NUDGE`: shakes the hint once, as motion's `x` keyframes over 0.28
-/// seconds, once the page has drawn it.
 const NUDGE: &str = r#"
 const frames = [
   { transform: "translateX(0px)", easing: "ease-in-out" },
@@ -63,10 +58,8 @@ fn placeholder_of(draft: DraftStatus) -> &'static str {
     "Write a reply"
 }
 
-/// A refused send nudges its reason once. Reduced motion keeps it still.
 fn use_nudge_on_refusal(empty_sends: u32, shows_hint: bool, hint_id: String) {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run once the page has the render, and never on the server.
     let nudge = use_reactive((&empty_sends, &shows_hint), move |(count, shows_hint)| {
         let is_still = should_reduce_motion();
         let is_refusal = count > 0;
@@ -81,8 +74,6 @@ fn use_nudge_on_refusal(empty_sends: u32, shows_hint: bool, hint_id: String) {
     use_effect(nudge);
 }
 
-/// The draft card while it streams and waits, then a line that keeps a
-/// trace of what happened to it.
 #[component]
 fn DraftArea(
     draft: DraftStatus,
@@ -137,8 +128,6 @@ fn DraftArea(
     rsx! {}
 }
 
-/// The draft arrives in the box a person answers from, above the field it
-/// will be inserted into.
 #[component]
 pub fn ReplyComposer(
     live: TicketLive,

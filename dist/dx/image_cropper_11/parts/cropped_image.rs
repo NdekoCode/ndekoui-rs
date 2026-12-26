@@ -1,9 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cropper::CropArea;
 
-/// Receives an image's address and the area to keep, draws that part of
-/// the image on a canvas and sends a `blob:` URL of it as a PNG, null when
-/// the image cannot be read.
 const CROP_IMAGE: &str = r#"
 const [url, x, y, width, height] = await dioxus.recv();
 const loadImage = () => new Promise((resolve, reject) => {
@@ -38,14 +35,11 @@ if (!blob) {
 }
 "#;
 
-/// Receives a `blob:` URL and revokes it.
 const REVOKE_URL: &str = r#"
 const url = await dioxus.recv();
 URL.revokeObjectURL(url);
 "#;
 
-/// `croppedBlobOf`, as an address: a `blob:` URL of the part `area` of the
-/// image at `url` as a PNG, none when the image cannot be read.
 pub async fn cropped_url_of(url: String, area: CropArea) -> Option<String> {
     let mut script = document::eval(CROP_IMAGE);
     let message = (url, area.x, area.y, area.width, area.height);
@@ -59,8 +53,6 @@ fn revoke(url: String) {
     let _ = script.send(url);
 }
 
-/// Puts `next` as the cropped image's address, revoking the one it
-/// replaces, as React's effect revokes it.
 pub fn replace_cropped_url(mut cropped_url: Signal<Option<String>>, next: Option<String>) {
     let previous = cropped_url.replace(next);
     if let Some(previous) = previous {
@@ -68,7 +60,6 @@ pub fn replace_cropped_url(mut cropped_url: Signal<Option<String>>, next: Option
     }
 }
 
-/// The address of the cropped image, revoked when the item goes.
 pub fn use_cropped_url() -> Signal<Option<String>> {
     let cropped_url = use_signal(|| None::<String>);
     use_drop(move || {

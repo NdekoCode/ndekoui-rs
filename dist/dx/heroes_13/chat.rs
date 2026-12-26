@@ -31,7 +31,6 @@ fn mask_of(has_turns: bool) -> &'static str {
     ""
 }
 
-/// Reduced motion moves the answer on at once.
 fn wait_of(delay: u64, should_reduce_motion: bool) -> u64 {
     if should_reduce_motion {
         return 0;
@@ -54,7 +53,6 @@ fn is_last_in(state: &ChatState, id: u32) -> bool {
     last.is_some_and(|turn| turn.id == id)
 }
 
-/// An earlier turn shows its answer whole: only the last one moves.
 fn turn_phase_of(state: &ChatState, id: u32) -> Phase {
     if is_last_in(state, id) {
         return state.phase;
@@ -74,8 +72,6 @@ fn tick_key_of(state: &ChatState) -> (Phase, usize, Option<u64>) {
     (state.phase, state.tools_shown, delay)
 }
 
-/// The sample conversation: it types and sends a question on its own, then
-/// hands the thread to whoever clicks or types in it.
 #[component]
 pub fn Chat() -> Element {
     let session = use_session(SessionConfig::new(

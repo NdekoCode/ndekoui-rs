@@ -1,7 +1,3 @@
-//! A command menu: a search field over grouped commands that the search
-//! filters and ranks, as ndekoui's `command` draws cmdk's `Command`, alone
-//! or in a dialog.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::command::{
@@ -34,15 +30,10 @@ fn classes_with(base: &str, class: Option<String>) -> String {
     cn(&[base, &caller_classes])
 }
 
-/// The menu.
 #[component]
 pub fn Command(
-    /// Classes added to the menu's.
-    #[props(into)]
-    class: Option<String>,
-    /// The menu's name for screen readers.
-    #[props(into, default)]
-    label: String,
+    #[props(into)] class: Option<String>,
+    #[props(into, default)] label: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -52,22 +43,13 @@ pub fn Command(
     }
 }
 
-/// The menu in a dialog, opened without motion, as a command palette.
 #[component]
 pub fn CommandDialog(
-    /// Whether the dialog is open, for a dialog the caller controls.
     open: Option<bool>,
-    /// Runs when the dialog opens or closes.
     on_open_change: Option<EventHandler<bool>>,
-    /// The dialog's title, for screen readers.
-    #[props(into, default = "Command palette".to_string())]
-    title: String,
-    /// The dialog's description, for screen readers.
-    #[props(into, default = "Search for a command to run.".to_string())]
-    description: String,
-    /// Classes added to the dialog's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into, default = "Command palette".to_string())] title: String,
+    #[props(into, default = "Search for a command to run.".to_string())] description: String,
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let content_class = classes_with(DIALOG_CONTENT, class);
@@ -87,16 +69,10 @@ pub fn CommandDialog(
     }
 }
 
-/// The search field, after a magnifier.
 #[component]
 pub fn CommandInput(
-    /// Classes added to the field's.
-    #[props(into)]
-    class: Option<String>,
-    /// The search, when the caller holds it.
-    #[props(into)]
-    value: Option<String>,
-    /// Called with each search typed.
+    #[props(into)] class: Option<String>,
+    #[props(into)] value: Option<String>,
     on_value_change: Option<EventHandler<String>>,
     #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
@@ -115,12 +91,9 @@ pub fn CommandInput(
     }
 }
 
-/// The scrolling list of commands.
 #[component]
 pub fn CommandList(
-    /// Classes added to the list's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -130,12 +103,9 @@ pub fn CommandList(
     }
 }
 
-/// What shows while no command matches.
 #[component]
 pub fn CommandEmpty(
-    /// Classes added to the line's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -145,18 +115,11 @@ pub fn CommandEmpty(
     }
 }
 
-/// Commands under a heading.
 #[component]
 pub fn CommandGroup(
-    /// The heading.
-    #[props(into)]
-    heading: Option<String>,
-    /// Whether the group shows whatever the search.
-    #[props(default)]
-    force_mount: bool,
-    /// Classes added to the group's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] heading: Option<String>,
+    #[props(default)] force_mount: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -173,15 +136,10 @@ pub fn CommandGroup(
     }
 }
 
-/// A line between groups.
 #[component]
 pub fn CommandSeparator(
-    /// Whether the line stays while the search has text.
-    #[props(default)]
-    always_render: bool,
-    /// Classes added to the line's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] always_render: bool,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
     let classes = classes_with(MENU_SEPARATOR, class);
@@ -195,23 +153,13 @@ pub fn CommandSeparator(
     }
 }
 
-/// A command.
 #[component]
 pub fn CommandItem(
-    /// The value the search reads, else the item's text.
-    #[props(into)]
-    value: Option<String>,
-    /// Whether the command is off.
-    #[props(default)]
-    disabled: bool,
-    /// Whether the command shows whatever the search.
-    #[props(default)]
-    force_mount: bool,
-    /// Runs when the command is chosen.
+    #[props(into)] value: Option<String>,
+    #[props(default)] disabled: bool,
+    #[props(default)] force_mount: bool,
     on_select: Option<EventHandler<String>>,
-    /// Classes added to the item's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -230,12 +178,9 @@ pub fn CommandItem(
     }
 }
 
-/// The key that runs a command, at the end of its line.
 #[component]
 pub fn CommandShortcut(
-    /// Classes added to the key's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {

@@ -17,7 +17,6 @@ use super::data::{GROUPS, Group, PLANS, Plan, PlanId, Row};
 
 const ACCORDION: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The value an accordion item takes for a plan.
 fn plan_value_of(plan: PlanId) -> &'static str {
     match plan {
         PlanId::Solo => "solo",
@@ -107,8 +106,6 @@ fn PlanGroup(
     }
 }
 
-/// On a narrow page each plan opens on its own, with the same rows folding
-/// away on demand.
 #[component]
 pub fn PlanAccordions(
     is_only_differences: bool,

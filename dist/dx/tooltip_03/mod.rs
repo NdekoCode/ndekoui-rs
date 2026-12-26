@@ -4,7 +4,6 @@ use ndekoui_dioxus::cn;
 use crate::components::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::tooltip::{Tooltip, TooltipContent, TooltipTrigger};
 
-/// Explains why the button cannot be pressed yet.
 #[component]
 pub fn Tooltip03() -> Element {
     let number_value = 0u32;

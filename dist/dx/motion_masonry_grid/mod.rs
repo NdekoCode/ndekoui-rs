@@ -14,25 +14,18 @@ const REVEAL_MARGIN: &str = "0px 0px -8% 0px";
 
 const REVEAL: Transition = Transition::tween(0.32, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
 
-/// How much later each column reveals its items than the one before, in
-/// milliseconds.
 const COLUMN_STAGGER_MS: usize = 40;
 
-/// The places of the items in each column.
 type Columns = Vec<Vec<usize>>;
 
-/// How the grid places its items.
 #[allow(dead_code, reason = "an app uses only some of the layouts")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MasonryGridLayout {
-    /// CSS columns: the items read down each column.
     #[default]
     Columns,
-    /// Each item goes to the shortest column, so the order reads across.
     Balanced,
 }
 
-/// An item of the grid: its key and its content, as a keyed child in React.
 #[derive(Clone, PartialEq)]
 pub struct MasonryGridItem {
     key: String,
@@ -40,7 +33,6 @@ pub struct MasonryGridItem {
 }
 
 impl MasonryGridItem {
-    /// An item known by `key`.
     pub fn new(key: impl Into<String>, content: Element) -> Self {
         Self {
             key: key.into(),
@@ -49,14 +41,9 @@ impl MasonryGridItem {
     }
 }
 
-/// The width the grid gives its columns, and the height of its items when
-/// they are to be placed: a place and a height each.
 type Measure = (f64, Option<Vec<(usize, f64)>>);
 
-/// Measures the grid now, with its items, then its width each time it
-/// changes.
 const MEASURE: &str = r#"
-// Runs again for: __STATE__
 function contentWidth() {
   const style = getComputedStyle(element);
   const left = Number.parseFloat(style.paddingLeft);
@@ -73,7 +60,6 @@ observer.observe(element);
 onClose(() => observer.disconnect());
 "#;
 
-/// Tells once a cell first comes into view.
 const WATCH_CELL: &str = r#"
 function follow(entries) {
   if (entries.some((entry) => entry.isIntersecting)) {
@@ -105,8 +91,6 @@ fn index_of_shortest(totals: &[f64]) -> usize {
     shortest
 }
 
-/// Places each item, in reading order, at the bottom of the shortest
-/// column.
 fn balanced_columns_of(heights: &[f64], column_count: usize) -> Columns {
     let mut columns: Columns = vec![Vec::new(); column_count];
     let mut totals = vec![0.0; column_count];
@@ -150,7 +134,6 @@ fn heights_of(cells: Vec<(usize, f64)>, count: usize) -> Vec<f64> {
     heights
 }
 
-/// The items at `places`, each with its place.
 fn cells_in(items: &[MasonryGridItem], places: Vec<usize>) -> Vec<(usize, MasonryGridItem)> {
     let mut cells = Vec::new();
     for place in places {
@@ -161,47 +144,24 @@ fn cells_in(items: &[MasonryGridItem], places: Vec<usize>) -> Vec<(usize, Masonr
     cells
 }
 
-/// What the page's script places the items for: a change of it measures
-/// them again.
 fn measure_script_of(items: &[MasonryGridItem], state: &str) -> String {
     let keys: Vec<&str> = items.iter().map(|item| item.key.as_str()).collect();
     let state = format!("{state} {keys:?}");
     MEASURE.replace("__STATE__", &state)
 }
 
-/// Items of any height packed in columns: with CSS columns, or balanced so
-/// the order reads across. With `reveal_on_view`, each item fades and rises
-/// once, when it first comes into view.
 #[component]
 pub fn MasonryGrid(
-    /// The items, each with a key.
     items: Vec<MasonryGridItem>,
-    /// Classes of the grid.
-    #[props(into)]
-    class: Option<String>,
-    /// CSS columns read down each column; balanced keeps the order across
-    /// the columns.
-    #[props(default)]
-    layout: MasonryGridLayout,
-    /// The narrowest a column may get, in pixels. It sets how many columns
-    /// fit.
-    #[props(default = DEFAULT_COLUMN_WIDTH)]
-    column_width: f64,
-    /// The most columns, however wide the grid.
-    #[props(default = DEFAULT_MAX_COLUMNS)]
-    max_columns: usize,
-    /// The space between columns and between items, in pixels.
-    #[props(default = DEFAULT_GAP)]
-    gap: f64,
-    /// Each item fades and rises 12px in 320ms, once, when it first comes
-    /// into view.
-    #[props(default)]
-    reveal_on_view: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] layout: MasonryGridLayout,
+    #[props(default = DEFAULT_COLUMN_WIDTH)] column_width: f64,
+    #[props(default = DEFAULT_MAX_COLUMNS)] max_columns: usize,
+    #[props(default = DEFAULT_GAP)] gap: f64,
+    #[props(default)] reveal_on_view: bool,
 ) -> Element {
     let mut columns = use_signal(|| None::<Columns>);
     let mut column_count = use_signal(|| 0_usize);
-    // The items that have come into view: a cell drawn again in another
-    // column does not enter twice.
     let seen_keys = use_hook(|| CopyValue::new(HashSet::<String>::new()));
     let cell_count = items.len();
     let is_balanced = layout == MasonryGridLayout::Balanced;
@@ -212,8 +172,6 @@ pub fn MasonryGrid(
         let state = format!("{shown_columns:?} {known_count} {column_width} {gap} {max_columns}");
         script = measure_script_of(&items, &state);
     }
-    // Spreads the items, measures them, then places each in the shortest
-    // column.
     let page = use_page_script(&script, move |(width, cells): Measure| {
         let count = column_count_of(width, column_width, gap, max_columns);
         if count != *column_count.peek() {
@@ -291,7 +249,6 @@ pub fn MasonryGrid(
     }
 }
 
-/// The look of a cell that enters: hidden below its place, then in it.
 fn reveal_style_of(is_in_view: bool, column_index: usize) -> String {
     if !is_in_view {
         return ";opacity:0;transform:translateY(12px)".to_string();
@@ -303,8 +260,6 @@ fn reveal_style_of(is_in_view: bool, column_index: usize) -> String {
     format!(";opacity:1;transform:none;transition:{opacity} {delay}ms, {transform} {delay}ms")
 }
 
-/// One item in its column. Whether it is new is read once, when it mounts,
-/// so marking it as seen does not cut its entrance short.
 #[component]
 fn MasonryCell(
     cell_key: String,

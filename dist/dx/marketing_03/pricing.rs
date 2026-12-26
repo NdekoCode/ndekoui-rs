@@ -45,9 +45,6 @@ fn fewer_seats_of(seats: i32) -> i32 {
     next.max(PLAN.min_seats)
 }
 
-/// The page's heading over the per-seat plan, whose seat count and monthly
-/// total roll to their new value when changed, beside a grouped table of
-/// everything it includes.
 #[component]
 pub fn Pricing() -> Element {
     let mut seats = use_signal(|| PLAN.default_seats);

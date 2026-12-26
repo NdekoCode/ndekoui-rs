@@ -25,7 +25,6 @@ pub enum ChipOrigin {
 }
 
 impl ChipOrigin {
-    /// The origin's name in the chip's drag id.
     fn key(self) -> &'static str {
         match self {
             Self::List => "list",
@@ -33,8 +32,6 @@ impl ChipOrigin {
         }
     }
 
-    /// Unplaced fields are plain pills; a field placed in a well wears the
-    /// brand chip of an assigned value.
     fn surface(self) -> &'static str {
         match self {
             Self::List => {
@@ -78,7 +75,6 @@ fn is_target(well: WellId, field: FieldId, current: Option<WellId>) -> bool {
     is_open && is_elsewhere
 }
 
-/// Every well the field can go to, but its own.
 fn targets_of(field: FieldId, current: Option<WellId>) -> Vec<WellId> {
     let targets = WELL_IDS
         .into_iter()
@@ -86,7 +82,6 @@ fn targets_of(field: FieldId, current: Option<WellId>) -> Vec<WellId> {
     targets.collect()
 }
 
-/// The field's figure, when it sits in Values.
 fn value_spec_of(wells: &Wells, field: FieldId) -> Option<ValueSpec> {
     let found = wells
         .values
@@ -95,7 +90,6 @@ fn value_spec_of(wells: &Wells, field: FieldId) -> Option<ValueSpec> {
     found.copied()
 }
 
-/// The dimension of the field, when it sits in Filters.
 fn filtered_dimension_of(wells: &Wells, field: FieldId) -> Option<DimensionId> {
     let found = wells
         .filters
@@ -123,8 +117,6 @@ fn aggregated_of(measure: MeasureId, next: &str) -> Option<PivotAction> {
     })
 }
 
-/// The keyboard path of a chip: every well it can go to, then what its own
-/// well lets it change.
 #[component]
 fn ChipMenu(field: FieldId, wells: Wells, on_action: EventHandler<PivotAction>) -> Element {
     let current = well_of(&wells, field);
@@ -197,18 +189,12 @@ fn ChipMenu(field: FieldId, wells: Wells, on_action: EventHandler<PivotAction>) 
     }
 }
 
-/// A field as a chip: dragged by its body, moved through its menu, and
-/// taken out of its well with its cross. It travels from where it stood
-/// when it changes place, as its `layoutId` does.
 #[component]
 pub fn FieldChip(
     field: FieldId,
     origin: ChipOrigin,
-    /// What the chip says: the field in the list, the field with its
-    /// setting in a well.
     label: String,
     wells: Wells,
-    /// The chip's `layoutId`.
     layout_id: String,
     group: TravelGroup,
     #[props(default)] is_pressed: bool,

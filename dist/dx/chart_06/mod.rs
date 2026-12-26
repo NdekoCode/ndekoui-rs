@@ -15,8 +15,6 @@ use crate::components::demonstration::hold;
 use crate::components::badge::{Badge, BadgeVariant};
 use crate::components::chat_motion::Swap;
 
-/// A goal and its progress at each period, as a share of the goal: 1 is the goal met, 1.12 is 12%
-/// past it.
 #[derive(PartialEq)]
 struct GoalTrack {
     id: &'static str,
@@ -24,14 +22,12 @@ struct GoalTrack {
     progress: [f64; 12],
 }
 
-/// One pixel is one point of progress: the track ends at the goal, and what goes past it sticks out above.
 const GOAL_PX: f64 = 100.0;
 
 const OVER_ROOM_PX: f64 = 28.0;
 
 const GAP_PX: f64 = 2.0;
 
-/// Room above the goal for the bar to give a little when it reaches it.
 const RUBBER_PX: f64 = 3.0;
 
 const BAR_HEIGHT: f64 = GOAL_PX + GAP_PX + OVER_ROOM_PX;
@@ -130,8 +126,6 @@ fn percent_text_at(goal: &GoalTrack, period_index: usize) -> String {
     format!("{text}%")
 }
 
-/// A bar that arrives at its goal goes a few pixels past it and comes back, like something that
-/// meets resistance: the one place where an easing overshoots, and it is cut at `RUBBER_PX`.
 fn arrival_of(standing: Standing) -> &'static str {
     if standing == Standing::Under {
         return "ease-(--ease-out-strong)";
@@ -139,7 +133,6 @@ fn arrival_of(standing: Standing) -> &'static str {
     "ease-[cubic-bezier(0.3,1.5,0.6,1)]"
 }
 
-/// Once a bar is past its goal its top is a joint, not its end: the part above carries the rounded end.
 fn cap_of(standing: Standing) -> &'static str {
     if standing == Standing::Over {
         return "rounded-t-none";
@@ -147,7 +140,6 @@ fn cap_of(standing: Standing) -> &'static str {
     "rounded-t-[4px]"
 }
 
-/// The part past the goal waits for the bar to reach the goal, then breaks through.
 fn breakthrough_of(standing: Standing) -> &'static str {
     if standing == Standing::Over {
         return "delay-150";
@@ -162,7 +154,6 @@ fn cursor_of(is_dragging: bool) -> &'static str {
     "cursor-grab"
 }
 
-/// A narrow scrubber writes each period by its first letter, as month scales do: J F M A.
 fn initial_of(period: &str) -> String {
     period.chars().take(1).collect()
 }
@@ -182,8 +173,6 @@ fn sentence_of(period: &str, reached_count: usize, goal_count: usize) -> String 
     format!("By {period}, {reached_count} of {goal_count} goals reached")
 }
 
-/// Every sentence the scrubber can show. Given to the roll, its line keeps the widest one, so the
-/// month and the count roll on each step without the width being animated frame by frame.
 fn sentences_of(periods: &[&str], goal_count: usize) -> Vec<String> {
     let mut sentences = Vec::new();
     for period in periods {
@@ -195,7 +184,6 @@ fn sentences_of(periods: &[&str], goal_count: usize) -> Vec<String> {
     sentences
 }
 
-/// A goal as a figure over a bar that fills to the goal, then breaks through it in warning colour.
 #[component]
 fn GoalColumn(goal: &'static GoalTrack, percent: f64) -> Element {
     let standing = standing_of(percent);
@@ -268,7 +256,6 @@ fn GoalColumn(goal: &'static GoalTrack, percent: f64) -> Element {
     }
 }
 
-/// A slider with one stop per period: the thumb catches on each, and keeps going when it is flicked.
 #[component]
 fn PeriodScrubber(index: usize, on_index_change: Callback<usize>) -> Element {
     let count = MONTHS.len().max(1);
@@ -316,8 +303,6 @@ fn PeriodScrubber(index: usize, on_index_change: Callback<usize>) -> Element {
     }
 }
 
-/// How far each goal of the year has come, month by month: a scrubber moves through the months,
-/// figures roll, bars fill, and a bar that passes its goal breaks through in warning colour.
 #[component]
 fn GoalNumerals(period_index: usize, on_period_index_change: Callback<usize>) -> Element {
     let last_index = MONTHS.len().saturating_sub(1);
@@ -377,8 +362,6 @@ fn GoalNumerals(period_index: usize, on_period_index_change: Callback<usize>) ->
     }
 }
 
-/// Four goals of a year as rolling percentages over bars that break through their goal. The
-/// demonstration scrubs to December, back to June, then to September.
 #[component]
 pub fn Chart06() -> Element {
     let mut period_index = use_signal(|| SEPTEMBER);

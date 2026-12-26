@@ -12,7 +12,6 @@ const SCORE_SEGMENT: &str = concat!(
     "has-focus-visible:z-10 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",
 );
 
-/// A joined scale from 0 to 5 with its two ends named below.
 #[component]
 pub fn Radio18() -> Element {
     let caption_id = use_id();

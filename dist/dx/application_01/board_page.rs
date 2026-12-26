@@ -83,18 +83,12 @@ fn number_of(cards: &HashMap<String, BoardCard>, task_id: &str) -> String {
     cards[task_id].number.clone()
 }
 
-/// The card has just changed lanes: for one frame, a pointer that hits
-/// nothing keeps it where it went.
 async fn settle_moved_lane(mut moved_lane: CopyValue<bool>) {
     let mut frames = Frames::start();
     frames.next().await;
     moved_lane.set(false);
 }
 
-/// The team board: five lanes of task cards that move between lanes and
-/// within one by pointer, touch or keyboard, a card that leans with the
-/// drag, and a composer at the foot of each lane. A drop hands the new
-/// order back to the shell, which sets each task's status from its lane.
 #[component]
 pub fn BoardPage(
     tasks: Signal<Vec<Task>>,

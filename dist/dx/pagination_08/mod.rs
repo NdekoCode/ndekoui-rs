@@ -29,7 +29,6 @@ fn ellipsis_segment_classes() -> String {
     cn(&[&variants, ELLIPSIS_LOOK])
 }
 
-/// A segment at one end of the bar, rounded on `side`.
 fn edge_classes(side: &str) -> String {
     cn(&[SEGMENT, EDGE_SEGMENT, side])
 }
@@ -66,8 +65,6 @@ fn href_of(page: i64) -> String {
     format!("#/page/{page}")
 }
 
-/// The fill behind the current page, travelling to the next current page
-/// as a `layoutId` does.
 #[component]
 fn CurrentFill(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -80,8 +77,6 @@ fn CurrentFill(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// Page links joined into one outlined bar, the current page's fill
-/// sliding from page to page.
 #[component]
 pub fn Pagination08() -> Element {
     let current_fill = use_travel_group();

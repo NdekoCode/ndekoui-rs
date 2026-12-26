@@ -5,8 +5,6 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 
 use super::data::OPENING;
 
-/// A seat nobody holds yet: the dashed slot is the one place in the grid
-/// that invites an addition.
 #[component]
 pub fn OpeningCard() -> Element {
     rsx! {

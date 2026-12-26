@@ -25,7 +25,6 @@ const DECISION_BUTTON: &str = "focus-visible:ring-ring/40 inline-flex size-5 cur
 
 const POINTER: &str = "pointer-events-none absolute top-0 left-0 z-10 flex items-start transition-[translate,opacity] duration-700 ease-(--ease-in-out-strong) motion-reduce:transition-none";
 
-/// The key of the comment among the margin's layers.
 const COMMENT_KEY: &str = "comment";
 
 fn gem_style_of(agent: &DocAgent) -> String {
@@ -33,8 +32,6 @@ fn gem_style_of(agent: &DocAgent) -> String {
     format!("--gem:{color}")
 }
 
-/// The inserted words carry the author's colour as a line and a tint; the
-/// text itself stays the text colour.
 fn insert_style_of(agent: &DocAgent) -> String {
     let color = series_color_of(agent.series);
     format!(
@@ -42,7 +39,6 @@ fn insert_style_of(agent: &DocAgent) -> String {
     )
 }
 
-/// An agent's tile, in its series colour.
 #[component]
 pub fn AgentTile(agent: &'static DocAgent) -> Element {
     let color = series_color_of(agent.series);
@@ -57,7 +53,6 @@ fn typed_of(text: &str, count: usize) -> String {
     typed.collect()
 }
 
-/// Only these words re-render while a suggestion types itself.
 #[component]
 fn TypedInsert(text: &'static str, agent: &'static DocAgent, is_active: bool) -> Element {
     let count = use_revealed_count(text.len(), is_active, TYPE_TICK_MS, 1);
@@ -81,7 +76,6 @@ fn pressed_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// Whether the demonstration presses the accept of the change `id`.
 fn is_accept_of(pressed: Option<&'static str>, id: ChangeId) -> bool {
     let Some(control) = pressed else {
         return false;
@@ -89,8 +83,6 @@ fn is_accept_of(pressed: Option<&'static str>, id: ChangeId) -> bool {
     control.strip_prefix("accept-") == Some(id.key())
 }
 
-/// What every tracked change shares: where each one stands, the pressed
-/// control, whether the block plays, and the person's decisions.
 #[derive(Clone, PartialEq)]
 pub struct ChangeHandlers {
     pub state: DocState,
@@ -105,8 +97,6 @@ fn is_original_of(status: ChangeStatus) -> bool {
     is_hidden || is_rejected
 }
 
-/// A suggestion in the text: what it strikes out, what it types, and its
-/// decision once made.
 #[component]
 fn TrackedChangeView(id: ChangeId, handlers: ChangeHandlers) -> Element {
     let change = change_of(id);
@@ -175,7 +165,6 @@ fn TrackedChangeView(id: ChangeId, handlers: ChangeHandlers) -> Element {
     }
 }
 
-/// A run of plain text, or a tracked change.
 #[component]
 fn SegmentView(segment: Segment, handlers: ChangeHandlers) -> Element {
     match segment {
@@ -188,7 +177,6 @@ fn SegmentView(segment: Segment, handlers: ChangeHandlers) -> Element {
     }
 }
 
-/// Three dots while the reviewer writes its comment.
 #[component]
 fn TypingDots(name: &'static str) -> Element {
     rsx! {
@@ -201,8 +189,6 @@ fn TypingDots(name: &'static str) -> Element {
     }
 }
 
-/// The reviewer's comment in the margin, folding in as it is written and
-/// out once resolved.
 #[component]
 fn CommentCard(
     status: CommentStatus,
@@ -261,7 +247,6 @@ fn comment_items_of(status: CommentStatus) -> Vec<CommentStatus> {
     vec![status]
 }
 
-/// The comment in the margin while it is written or open.
 #[component]
 fn MarginComment(status: CommentStatus, on_resolve: EventHandler<()>) -> Element {
     let items = comment_items_of(status);
@@ -280,8 +265,6 @@ fn MarginComment(status: CommentStatus, on_resolve: EventHandler<()>) -> Element
     }
 }
 
-/// A paragraph of the brief, with the reviewer's comment beside the one it
-/// is about.
 #[component]
 pub fn ParagraphRow(
     paragraph: &'static Paragraph,
@@ -324,8 +307,6 @@ fn idle_tone_of(is_idle: bool) -> &'static str {
     "opacity-100"
 }
 
-/// The pointer glides with a transition on its position and fades once
-/// its agent has nothing to do.
 #[component]
 pub fn AgentPointer(agent: &'static DocAgent, pointer: Pointer) -> Element {
     let is_idle = pointer.target.is_none();
@@ -350,8 +331,6 @@ pub fn AgentPointer(agent: &'static DocAgent, pointer: Pointer) -> Element {
     }
 }
 
-/// Where along its paragraph each agent rests, so two pointers on one
-/// paragraph do not cover each other.
 pub fn reach_of(agent: AgentId) -> f64 {
     match agent {
         AgentId::Writer => 0.42,

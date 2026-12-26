@@ -38,7 +38,6 @@ const SECTIONS: [Section; 4] = [
     },
 ];
 
-/// Settings sections with a one-line description under each title.
 #[component]
 pub fn Accordion07() -> Element {
     let default_value = vec!["two-step".to_string()];

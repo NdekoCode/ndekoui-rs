@@ -1,14 +1,3 @@
-//! Values that follow their targets like a spring, as page JavaScript a
-//! scene body declares before it uses it.
-
-/// `createFollower(count, draw, { stiffness, precision })`: values that
-/// follow their targets like a spring that does not bounce. Each frame
-/// hands them to `draw`, which writes them to the page; no frame is asked
-/// for once they have all arrived. It gives back `follow(targets)`,
-/// `place(targets)`, `setStiffness(stiffness)` and `stop()`. A frame that
-/// comes late moves the values no further than 50ms would, and the spring
-/// is worked out in steps of a 120th of a second, so a stiff spring stays
-/// steady on a slow frame.
 pub const FOLLOWER_JS: &str = r#"
 function createFollower(count, draw, options) {
   const MAX_ELAPSED_S = 0.05;

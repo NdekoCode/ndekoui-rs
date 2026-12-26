@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_05.rs",
       "type": "registry:component",
       "target": "src/components/button/button_05.rs",
-      "sha256": "287452e62864d42ad8001037b1443fb3191698994402ccdcb1e4ec467effeec5",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::TrashIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A destructive pill with a trash icon for deleting.\n#[component]\npub fn Button05() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Destructive,\n            TrashIcon { class: \"-ms-1 opacity-60\" }\n            \"Delete\"\n        }\n    }\n}\n"
+      "sha256": "77636a8a3f38d3835da4c83d9cd0ef9f61a7ed2d121dae67805dcdc9fc61e4f1",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::TrashIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button05() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Destructive,\n            TrashIcon { class: \"-ms-1 opacity-60\" }\n            \"Delete\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

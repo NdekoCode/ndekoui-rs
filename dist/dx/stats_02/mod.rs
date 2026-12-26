@@ -64,9 +64,6 @@ fn ResultItem(result: &'static Result, is_rolled: bool) -> Element {
     }
 }
 
-/// A dark section with a mission line, three results that count up once with
-/// what each is compared to, and a card set at an angle whose ring closes as
-/// its score rolls.
 #[component]
 pub fn Stats02() -> Element {
     let mut has_arrived = use_signal(|| false);

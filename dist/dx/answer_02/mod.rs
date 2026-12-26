@@ -48,25 +48,20 @@ enum SourceKind {
     Notes,
 }
 
-/// A source the answer rests on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct GroundingSource {
     id: &'static str,
     kind: SourceKind,
     title: &'static str,
-    /// Where in the source, in a few words: "PDF, clause 4".
     meta: &'static str,
 }
 
-/// The passage of a source a sentence rests on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Citation {
     source_id: &'static str,
     passage: &'static str,
 }
 
-/// A sentence of the answer. Without a citation, it is a claim nothing
-/// backs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct GroundedSentence {
     id: &'static str,
@@ -74,7 +69,6 @@ struct GroundedSentence {
     citation: Option<Citation>,
 }
 
-/// A passage shown under its source, beside the sentence it backs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct ShownPassage {
     passage: &'static str,
@@ -175,8 +169,6 @@ fn key_words_of(text: &str) -> HashSet<String> {
     keys
 }
 
-/// `passage` cut into its words and spaces, each word marked when the
-/// sentence uses it too.
 fn shared_pieces_of(passage: &str, sentence: &str) -> Vec<PassagePiece> {
     let keys = key_words_of(sentence);
     let mut pieces = Vec::new();
@@ -340,7 +332,6 @@ fn toggled_pin_of(
     Some(sentence_id)
 }
 
-/// How many sentences a source backs, and a segment for each sentence.
 #[component]
 fn BackingLine(active_id: Option<&'static str>) -> Element {
     let backed_count = backed_count_of() as f64;
@@ -364,8 +355,6 @@ fn BackingLine(active_id: Option<&'static str>) -> Element {
     }
 }
 
-/// The number after a sentence: it shows the passage of its source while
-/// pointed at or focused, and keeps it open once clicked.
 #[component]
 fn GroundingMark(
     number: usize,
@@ -397,7 +386,6 @@ fn GroundingMark(
     }
 }
 
-/// The passage a sentence rests on, with the words they share marked.
 #[component]
 fn Passage(shown: ShownPassage) -> Element {
     let pieces = shared_pieces_of(shown.passage, shown.sentence);
@@ -420,7 +408,6 @@ fn Passage(shown: ShownPassage) -> Element {
     }
 }
 
-/// A source, raised with its passage while a sentence it backs is active.
 #[component]
 fn SourceCard(
     source: GroundingSource,
@@ -456,9 +443,6 @@ fn SourceCard(
     }
 }
 
-/// An answer whose sentences each point at the passage that backs them:
-/// a mark shows the passage under its source, a click keeps it open, and
-/// Escape lets it go.
 #[component]
 fn GroundedAnswer(#[props(into)] class: String) -> Element {
     let mut hovered_id = use_signal(|| None::<&'static str>);
@@ -543,9 +527,6 @@ fn GroundedAnswer(#[props(into)] class: String) -> Element {
     }
 }
 
-/// An answer grounded in its sources: each sentence carries the number of
-/// the source that backs it, the passage shows on demand with the shared
-/// words marked, and a line counts the sentences nothing backs.
 #[component]
 pub fn Answer02() -> Element {
     rsx! {

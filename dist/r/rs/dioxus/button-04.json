@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_04.rs",
       "type": "registry:component",
       "target": "src/components/button/button_04.rs",
-      "sha256": "11f4bf46e1ae188b7d94154aea3cbaf0e197484a85605347a67e437c25f5691d",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArchiveIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill with a dimmed icon before its label.\n#[component]\npub fn Button04() -> Element {\n    rsx! {\n        Button {\n            ArchiveIcon { class: \"-ms-1 opacity-60\" }\n            \"Archive\"\n        }\n    }\n}\n"
+      "sha256": "a4cca83d83695f854497bc0bca20b690ea43379553f8bc24bcf913b5efa14eec",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArchiveIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button04() -> Element {\n    rsx! {\n        Button {\n            ArchiveIcon { class: \"-ms-1 opacity-60\" }\n            \"Archive\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

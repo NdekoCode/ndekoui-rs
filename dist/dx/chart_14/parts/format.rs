@@ -33,10 +33,8 @@ pub const SHORT_MONTH_NAMES: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// Digits written past the ones a fixed number keeps, enough to tell an exact half from a near one.
 const EXACT_DIGITS: usize = 80;
 
-/// A number written as `Intl.NumberFormat` writes it in English.
 pub fn formatted(value: f64, options: &NumberFormatOptions) -> String {
     let format = NumberFormat::new(NumberLocale::EnUs, options);
     let Ok(format) = format else {
@@ -67,7 +65,6 @@ pub fn format_share(share: f64) -> String {
     format!("{text}%")
 }
 
-/// A start at zero has no percentage to grow from: it reads as no change.
 pub fn percent_change_of(current: f64, previous: f64) -> f64 {
     if previous == 0.0 {
         return 0.0;
@@ -95,8 +92,6 @@ pub fn noun_of<'a>(count: f64, singular: &'a str, plural: &'a str) -> &'a str {
     plural
 }
 
-/// One label per day, or per `every_days` days for a weekly series, as `Mar 3`. Days are counted
-/// from the date itself, so the server and the browser write the same label.
 pub fn day_labels_of(first_day: &str, count: usize, every_days: i64) -> Vec<String> {
     let start = CalendarDate::parse_iso(first_day);
     let Some(start) = start else {
@@ -118,7 +113,6 @@ fn day_label_of(day: CalendarDate) -> String {
     format!("{month} {day_of_month}")
 }
 
-/// `Math.round`: a half goes up, toward positive infinity.
 pub fn js_round(value: f64) -> f64 {
     let floor = value.floor();
     let fraction = value - floor;
@@ -128,13 +122,11 @@ pub fn js_round(value: f64) -> f64 {
     floor
 }
 
-/// A number as JavaScript prints it in a template, where a negative zero reads as 0.
 pub fn js_number(value: f64) -> String {
     let positive_zero = value + 0.0;
     format!("{positive_zero}")
 }
 
-/// A pixel length as React writes a numeric style: a bare 0, anything else in px.
 pub fn px_of(value: f64) -> String {
     if value == 0.0 {
         return String::from("0");
@@ -143,7 +135,6 @@ pub fn px_of(value: f64) -> String {
     format!("{text}px")
 }
 
-/// True when the digits after the kept ones are exactly a half: a 5 then only zeros.
 fn is_exact_half(exact: &str, digits: usize) -> bool {
     let Some(point) = exact.find('.') else {
         return false;
@@ -156,7 +147,6 @@ fn is_exact_half(exact: &str, digits: usize) -> bool {
     after_five.chars().all(|digit| digit == '0')
 }
 
-/// `Number.prototype.toFixed`: an exact half goes away from zero, where Rust would go to the even digit.
 pub fn to_fixed(value: f64, digits: usize) -> String {
     let positive_zero = value + 0.0;
     let size = positive_zero.abs();

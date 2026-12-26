@@ -55,8 +55,6 @@ const LANGUAGES: [GhostSelectOption; 5] = [
     },
 ];
 
-/// The logo and icon links named by a gliding tooltip, with a theme
-/// toggle, a language picker and the account.
 #[component]
 pub fn Navbar06() -> Element {
     let (active_label, navigate) = use_active_link("Dashboard");

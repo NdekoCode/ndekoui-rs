@@ -10,7 +10,6 @@ pub const PRICING_URL: &str = "https://brightmoor-supply.example/pricing";
 
 pub const PAGE_ERROR: &str = "403 Forbidden: the site refused the reader";
 
-/// An idle agent that works under the planner.
 fn helper_of(id: &str, name: &str, series: SeriesSlot, model: &str) -> RunAgent {
     RunAgent {
         id: id.to_string(),
@@ -22,7 +21,6 @@ fn helper_of(id: &str, name: &str, series: SeriesSlot, model: &str) -> RunAgent 
     }
 }
 
-/// The lead: it splits the work and hands it out.
 pub fn planner() -> RunAgent {
     RunAgent {
         id: "planner".to_string(),
@@ -42,7 +40,6 @@ pub fn writer() -> RunAgent {
     helper_of("writer", "Writer", SeriesSlot::Three, "Claude Haiku")
 }
 
-/// The members of an object, in the order they are written.
 pub fn members_of<const N: usize>(members: [(&str, JsonValue); N]) -> JsonObject {
     let pairs = members
         .into_iter()

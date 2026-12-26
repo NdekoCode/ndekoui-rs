@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// The field is as wide as its longest option.
 #[component]
 pub fn Select10() -> Element {
     let id = use_id();

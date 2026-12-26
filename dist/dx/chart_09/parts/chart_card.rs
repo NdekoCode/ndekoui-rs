@@ -5,18 +5,11 @@ use crate::components::badge::{Badge, BadgeVariant};
 
 const CARD: &str = "bg-card hairline-ring ring-border @container relative flex flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The surface every chart sits on. It is a query container, so a chart lays itself out by the
-/// room it has, and it is positioned, so the hidden table of a chart never widens the page.
 #[component]
 pub fn ChartCard(
     #[props(into)] title: String,
-    /// A short mark beside the title, such as "Illustrative" over sample data.
-    #[props(into)]
-    note: Option<String>,
-    /// One line that says what the chart shows, read by screen readers with the title.
-    #[props(into)]
-    summary: String,
-    /// Controls that change what the chart draws: a period, a view.
+    #[props(into)] note: Option<String>,
+    #[props(into)] summary: String,
     actions: Option<Element>,
     #[props(into)] class: Option<String>,
     children: Element,

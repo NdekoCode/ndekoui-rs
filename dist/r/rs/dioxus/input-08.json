@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_08.rs",
       "type": "registry:component",
       "target": "src/components/input/input_08.rs",
-      "sha256": "68132b0f24ab2b256a54c7629998a46ebcbf34d987f5648beda21705ca0acd5b",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field and its label dimmed while it cannot be edited.\n#[component]\npub fn Input08() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\", disabled: true,\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
+      "sha256": "6de8b5e274e1e1425ab3cdc6a9c946c73c96411dde65ce31282887d44f33334a",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input08() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\", disabled: true,\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

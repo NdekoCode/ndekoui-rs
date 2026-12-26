@@ -12,7 +12,6 @@ fn ease_out(progress: f64) -> f64 {
     1.0 - cube
 }
 
-/// The figure as `Intl.NumberFormat('en-US', format)` writes it, then the suffix.
 fn written_of(value: f64, format: &NumberFormatOptions, suffix: &str) -> String {
     let formatter = NumberFormat::new(NumberLocale::EnUs, format);
     let Ok(formatter) = formatter else {
@@ -29,8 +28,6 @@ fn text_of(is_final: bool, final_text: String, rest_text: String) -> String {
     rest_text
 }
 
-/// Counts from zero to `value` on the page's frames, writing each step, then marks the figure as
-/// counted.
 async fn count(
     value: f64,
     format: NumberFormatOptions,
@@ -53,14 +50,11 @@ async fn count(
     has_counted.set(true);
 }
 
-/// A figure that counts up once. The final text is laid out invisibly so the figure never changes
-/// width while it counts.
 #[component]
 pub fn CountUp(
     value: f64,
     format: NumberFormatOptions,
     #[props(into, default)] suffix: String,
-    /// False until the figure is loaded: it reads zero, then counts up to its value once.
     is_loaded: bool,
     #[props(into)] class: String,
 ) -> Element {
@@ -76,8 +70,6 @@ pub fn CountUp(
     let settled_text = text_of(is_final, final_text.clone(), rest_text);
     let counting_text = live();
     let shown_text = counting_text.unwrap_or(settled_text);
-    // Effects run once the page has the render, and never on the server. A change stops the
-    // count under way, as React's cleanup does, and the task stops with the figure.
     use_effect(use_reactive(
         (&is_loaded, &reduces_motion, &value, &format, &suffix),
         move |(is_loaded, reduces_motion, value, format, suffix)| {

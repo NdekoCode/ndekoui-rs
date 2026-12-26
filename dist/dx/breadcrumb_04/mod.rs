@@ -5,7 +5,6 @@ use crate::components::breadcrumb::{
     Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
 };
 
-/// Each parent page carries an icon before its name.
 #[component]
 pub fn Breadcrumb04() -> Element {
     rsx! {

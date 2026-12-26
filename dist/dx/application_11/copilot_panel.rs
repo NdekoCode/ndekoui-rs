@@ -14,8 +14,6 @@ use super::data::{CUSTOMER_FIELDS, MODEL, StepId, Ticket, WRITER};
 use super::refund_request::RefundRequest;
 use super::session::{Decision, RefundStatus, StepRun};
 
-/// The words the status rolls through while the copilot works, in the
-/// order of its steps.
 const WORKING_WORDS: [&str; 4] = [
     "Reading the ticket",
     "Looking up the customer",
@@ -25,7 +23,6 @@ const WORKING_WORDS: [&str; 4] = [
 
 const RESTING_WORDS: [&str; 4] = ["Nothing to suggest", "Waiting on you", "Starting", "Done"];
 
-/// What the copilot did on the ticket it follows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CopilotWork {
     pub steps: Vec<StepRun>,
@@ -75,8 +72,6 @@ fn looked_up_of(work: Option<&CopilotWork>) -> usize {
     work.looked_up_fields
 }
 
-/// The request only shows where the panel is asked to show it, and only
-/// once the copilot has asked.
 fn request_of(work: Option<&CopilotWork>, shows_refund: bool) -> Option<RefundStatus> {
     let work = work?;
     if !shows_refund {
@@ -88,9 +83,6 @@ fn request_of(work: Option<&CopilotWork>, shows_refund: bool) -> Option<RefundSt
     Some(work.refund)
 }
 
-/// The copilot follows one ticket: `work` is none on any other, where the
-/// panel shows the customer and nothing to suggest. On a phone the refund
-/// request sits above the reply box, so `shows_refund` is false.
 #[component]
 pub fn CopilotPanel(
     #[props(!optional)] ticket: Option<&'static Ticket>,
@@ -135,8 +127,6 @@ pub fn CopilotPanel(
                 }
             }
 
-            // The scroller exists before a ticket is open, so it is there to
-            // follow once cards arrive.
             div {
                 onmounted: move |event| follow.on_mounted(event),
                 onscroll: move |event| follow.update_pinned(event),

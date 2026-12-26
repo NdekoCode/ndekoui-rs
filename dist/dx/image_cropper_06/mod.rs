@@ -5,7 +5,6 @@ use crate::components::cropper::{Cropper, CropperCropArea, CropperDescription, C
 
 const CROP_PADDING: f64 = 0.0;
 
-/// A square cropper whose crop area fills it, with no padding.
 #[component]
 pub fn ImageCropper06() -> Element {
     let image = use_placeholder_image();

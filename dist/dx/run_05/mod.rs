@@ -24,18 +24,13 @@ use self::parts::context_header::ContextHeader;
 use self::parts::token_count::TokenCount;
 use self::parts::use_context_demo::{CompactStatus, filling_session, use_context_session};
 
-/// A part's place on the bar.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct BarSegment {
     id: ContextPartId,
-    /// Where the segment starts on the bar, from 0 to 1.
     start: f64,
-    /// How much of the bar is its own, from 0 to 1.
     share: f64,
 }
 
-/// The order of the parts along the bar. The summary sits where the turns
-/// it replaces were.
 const BAR_ORDER: [ContextPartId; 5] = [
     ContextPartId::System,
     ContextPartId::Tools,
@@ -44,8 +39,6 @@ const BAR_ORDER: [ContextPartId; 5] = [
     ContextPartId::Conversation,
 ];
 
-/// The summary is drawn last, over the conversation, so it can cover the
-/// turns it is folding.
 const PAINT_ORDER: [ContextPartId; 5] = [
     ContextPartId::System,
     ContextPartId::Tools,
@@ -88,9 +81,6 @@ fn segments_of(budget: &ContextBudget) -> Vec<BarSegment> {
     segments
 }
 
-/// While the context is compacted, the summary spreads over the turns it
-/// folds. When the compaction lands it shrinks to its own size and the
-/// turns that stay slide against it: the bar folds.
 fn with_folding(segments: Vec<BarSegment>, folding_share: f64) -> Vec<BarSegment> {
     let folded = segments.into_iter().map(|segment| {
         if segment.id != ContextPartId::Summary {
@@ -134,8 +124,6 @@ fn filled_segments_of(segments: &[BarSegment]) -> Vec<BarSegment> {
     filled.copied().collect()
 }
 
-/// A segment is the whole bar, moved to its start and scaled to its share:
-/// no width to lay out.
 fn segment_style_of(segment: BarSegment) -> String {
     let offset = segment.start * 100.0;
     let offset_text = number_text(offset);
@@ -144,8 +132,6 @@ fn segment_style_of(segment: BarSegment) -> String {
     format!("background-color:{fill};transform:translateX({offset_text}%) scaleX({share_text})")
 }
 
-/// A gap after a segment: a mark of the surface behind the bar, moved to
-/// where the segment ends.
 fn gap_style_of(segment: BarSegment) -> String {
     let end = segment.start + segment.share;
     let offset = end * 100.0;
@@ -188,8 +174,6 @@ fn PartDot(fill: &'static str) -> Element {
     }
 }
 
-/// The parts of the context on one bar, then the reserve, hatched, at its
-/// end.
 #[component]
 fn SegmentBar(budget: ContextBudget, compact_status: CompactStatus) -> Element {
     let used = used_tokens_of(&budget);
@@ -230,7 +214,6 @@ fn SegmentBar(budget: ContextBudget, compact_status: CompactStatus) -> Element {
     }
 }
 
-/// A part of the legend: its dot, its name and its tokens.
 #[component]
 fn PartRow(part: ContextPart) -> Element {
     rsx! {
@@ -242,7 +225,6 @@ fn PartRow(part: ContextPart) -> Element {
     }
 }
 
-/// A file of the context, with the button that takes it out.
 #[component]
 fn FileRow(file: ContextItem, on_remove: EventHandler<String>) -> Element {
     let remove_label = format!("Remove {} from the context", file.label);
@@ -263,7 +245,6 @@ fn FileRow(file: ContextItem, on_remove: EventHandler<String>) -> Element {
     }
 }
 
-/// A file row of the open files part, entering, at rest or leaving.
 #[component]
 fn FileItem(
     file: ContextItem,
@@ -283,7 +264,6 @@ fn FileItem(
     }
 }
 
-/// The files part: it opens on the files it holds, each one removable.
 #[component]
 fn FilesRow(part: ContextPart, on_remove: EventHandler<String>) -> Element {
     let mut is_open = use_signal(|| false);
@@ -333,7 +313,6 @@ fn FilesRow(part: ContextPart, on_remove: EventHandler<String>) -> Element {
     }
 }
 
-/// A row of the legend, entering, at rest or leaving.
 #[component]
 fn LegendItem(
     part: ContextPart,
@@ -358,9 +337,6 @@ fn LegendItem(
     }
 }
 
-/// How full a model context is, its parts on one bar with removable files:
-/// near the limit, Compact spreads a summary over the old turns and the bar
-/// folds.
 #[component]
 pub fn ContextWindowBar(
     budget: ContextBudget,
@@ -428,9 +404,6 @@ pub fn ContextWindowBar(
     }
 }
 
-/// How full a model context is, its parts on one bar with removable files:
-/// near the limit, Compact spreads a summary over the old turns and the bar
-/// folds.
 #[component]
 pub fn Run05() -> Element {
     let demo = use_context_session(filling_session());

@@ -195,7 +195,6 @@ fn has_entry_on(entries: &[ActivityEntry], day: DayGroup) -> bool {
     entries.iter().any(|entry| entry.day == day)
 }
 
-/// The days that still have an awake entry, in their order.
 fn days_of(awake: &[ActivityEntry]) -> Vec<DayGroup> {
     let with_entries = DAY_ORDER
         .into_iter()
@@ -252,8 +251,6 @@ fn muted_class_of(is_muted: bool, class: &'static str, muted: &'static str) -> S
     cn(&[class])
 }
 
-/// One notification: its snooze menu and its mute button, folding away
-/// once it is snoozed.
 #[component]
 fn ActivityRow(
     entry: ActivityEntry,
@@ -350,7 +347,6 @@ fn ActivityRow(
     }
 }
 
-/// One day of notifications, folding away with its last one.
 #[component]
 fn DaySection(
     day: DayGroup,
@@ -363,7 +359,6 @@ fn DaySection(
     let motion = row_collapse_of(should_reduce_motion());
     let presence = use_row_presence(presence, motion);
     let heading_id = use_id();
-    // The day's entries, or the last ones once the day leaves.
     let mut kept = use_hook(|| CopyValue::new(Vec::<ActivityEntry>::new()));
     let has_entries = !entries.is_empty();
     if has_entries {
@@ -422,8 +417,6 @@ fn CaughtUp(snoozed_count: usize) -> Element {
     }
 }
 
-/// An activity feed whose notifications snooze from a menu on their
-/// button, and come back from the header.
 #[component]
 pub fn Notification24() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

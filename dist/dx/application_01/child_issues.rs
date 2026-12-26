@@ -36,7 +36,6 @@ fn ring_offset_of(done: usize, total: usize) -> String {
     number_text(offset)
 }
 
-/// A ring that fills as the child issues get done.
 #[component]
 fn ProgressRing(done: usize, total: usize) -> Element {
     rsx! {
@@ -118,7 +117,6 @@ fn toggled_children(items: &[ChildIssue], number: u32) -> Vec<ChildIssue> {
     next
 }
 
-/// One child issue, whose glyph marks it done or reopens it.
 #[component]
 fn ChildRow(child: ChildIssue, presence: PresenceRow, on_toggle: EventHandler<u32>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -158,8 +156,6 @@ fn ChildRow(child: ChildIssue, presence: PresenceRow, on_toggle: EventHandler<u3
     }
 }
 
-/// The list of child issues. It starts at rest each time it appears, as
-/// React's `AnimatePresence initial={false}` mounted with it.
 #[component]
 fn ChildList(items: Vec<ChildIssue>, on_toggle: EventHandler<u32>) -> Element {
     let list = use_presence_list(&items, child_number_of, PresenceMode::Sync);
@@ -178,16 +174,12 @@ fn ChildList(items: Vec<ChildIssue>, on_toggle: EventHandler<u32>) -> Element {
     }
 }
 
-/// Moves the focus to the field that just mounted, as React's `autoFocus`
-/// does.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
     });
 }
 
-/// The task's child issues, with their progress, a toggle on each and a
-/// row to add one.
 #[component]
 pub fn ChildIssues(
     items: Vec<ChildIssue>,

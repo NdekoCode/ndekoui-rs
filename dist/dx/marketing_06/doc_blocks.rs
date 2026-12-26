@@ -109,7 +109,6 @@ fn block_view_of(
     }
 }
 
-/// The blocks of a section, each drawn as its kind asks.
 #[component]
 pub fn DocBlocks(
     blocks: &'static [Block],

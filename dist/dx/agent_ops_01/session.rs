@@ -22,22 +22,17 @@ pub struct AgentLive {
     pub task: &'static str,
     pub cost_usd: f64,
     pub timespan: Timespan,
-    /// The trace a person leaves on the row after an approval is handled.
     pub decision: Option<Decision>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct OverviewState {
     pub period: PeriodId,
-    /// Requests that wait on a person, oldest first.
     pub pending: Vec<ApprovalId>,
-    /// Each agent, ordered as `AGENTS`.
     pub agents: [AgentLive; AGENT_COUNT],
-    /// The main agent whose sub-agents are unfolded.
     pub open_id: Option<AgentId>,
     finished_runs: u32,
     failed_runs: u32,
-    /// What each model spent in this session, ordered as `MODELS`.
     session_spend_usd: [f64; MODEL_COUNT],
 }
 
@@ -58,7 +53,6 @@ type Step = SessionStep<OverviewState, OverviewAction>;
 
 const MINUTE_MS: f64 = 60_000.0;
 
-/// When the page loaded: the agents' clocks are set from it.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -358,8 +352,6 @@ fn has_decided(state: &OverviewState, approval_id: ApprovalId) -> bool {
     !state.pending.contains(&approval_id)
 }
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 const LOOP_AFTER_MS: f64 = 3600.0;
@@ -428,8 +420,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion both requests still wait, so the list and its
-/// buttons can be read.
 fn resting() -> OverviewState {
     let mut state = initial();
     let mut now = loaded_at();
@@ -440,7 +430,6 @@ fn resting() -> OverviewState {
     apply_at(&state, &OverviewAction::Toggled(AgentId::Coder), now)
 }
 
-/// The overview's session.
 pub fn session() -> SessionConfig<OverviewState, OverviewAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_09.rs",
       "type": "registry:component",
       "target": "src/components/button/button_09.rs",
-      "sha256": "36c08526f2515a5de99de51afaedf22f6d6bd7770f2d5a36e04771db1b5a3c38",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArrowRightIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill whose arrow nudges forward on hover.\n#[component]\npub fn Button09() -> Element {\n    rsx! {\n        Button {\n            \"Continue\"\n            ArrowRightIcon { class: \"-me-1 opacity-60 transition-transform group-hover/button:translate-x-0.5\" }\n        }\n    }\n}\n"
+      "sha256": "a8ce362ca721a09d230490304202cc3cb6d588e8c7bb40a194bf63fc826c3e1d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArrowRightIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button09() -> Element {\n    rsx! {\n        Button {\n            \"Continue\"\n            ArrowRightIcon { class: \"-me-1 opacity-60 transition-transform group-hover/button:translate-x-0.5\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

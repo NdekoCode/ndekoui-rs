@@ -1,4 +1,3 @@
-/// Someone on the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Person {
     pub id: &'static str,

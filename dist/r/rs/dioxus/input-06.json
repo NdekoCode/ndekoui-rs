@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_06.rs",
       "type": "registry:component",
       "target": "src/components/input/input_06.rs",
-      "sha256": "7e6b47cb37687908ac62c05a93ae56c4e2c21629c13c46e7a86fc2c0e40a74fe",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{ErrorMatch, Field, FieldError, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An invalid field with a message that says how to fix it.\n#[component]\npub fn Input06() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\", invalid: true,\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", default_value: \"ada@lovelace\" }\n            FieldError { matching: ErrorMatch::Always,\n                \"This address has no domain ending. Try ada@lovelace.dev.\"\n            }\n        }\n    }\n}\n"
+      "sha256": "548029494e8ef5a0b24a9831dd2afb0db0d961f27ea34d194ece4bc1538457c6",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{ErrorMatch, Field, FieldError, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input06() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\", invalid: true,\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", default_value: \"ada@lovelace\" }\n            FieldError { matching: ErrorMatch::Always,\n                \"This address has no domain ending. Try ada@lovelace.dev.\"\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

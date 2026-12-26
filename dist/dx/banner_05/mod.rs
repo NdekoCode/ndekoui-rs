@@ -64,7 +64,6 @@ fn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     COLLAPSE_VARIANTS
 }
 
-/// A feature banner that folds away when dismissed.
 #[component]
 pub fn Banner05() -> Element {
     let mut is_visible = use_signal(|| true);

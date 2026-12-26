@@ -1,6 +1,3 @@
-//! The pieces the week and day views share: the scrolling area, the hour
-//! labels, the current time line, the placed events and the quarter-hour slots.
-
 use dioxus::html::ScrollBehavior;
 use dioxus::html::geometry::PixelsVector2D;
 use dioxus::prelude::*;
@@ -19,20 +16,17 @@ const HOUR_ROW: &str = "hairline-b border-border relative h-(--week-cells-height
 
 const QUARTER_SLOT: &str = "not-data-dragging:hover:bg-foreground/[0.03] absolute h-[calc(var(--week-cells-height)/4)] w-full cursor-pointer";
 
-/// The hour labels sit half a line above their row, so the first one stays readable.
 const HOUR_LABEL_ROOM_PX: f64 = 16.0;
 
 const QUARTERS: [i64; 4] = [0, 1, 2, 3];
 
 const MINUTES_PER_QUARTER: i64 = 15;
 
-/// Where the area opens: the morning, with room for its hour label.
 fn scroll_start_px() -> f64 {
     let hour_top = (SCROLL_TO_HOUR - START_HOUR) as f64 * WEEK_CELLS_HEIGHT;
     hour_top - HOUR_LABEL_ROOM_PX
 }
 
-/// The hours of a day, from the first hour of the grid to the last.
 pub fn hours_of_day(day: Moment) -> Vec<Moment> {
     let day_start = start_of_day(day);
     (START_HOUR..END_HOUR)
@@ -40,9 +34,6 @@ pub fn hours_of_day(day: Moment) -> Vec<Moment> {
         .collect()
 }
 
-/// The scrolling area of the week and day views. It opens on the morning,
-/// keeps the day headers on top and the hours on the left, and can be
-/// scrolled from the keyboard.
 #[component]
 pub fn TimeGridScroller(label: String, children: Element) -> Element {
     let open_on_morning = move |mounted: MountedEvent| async move {
@@ -64,7 +55,6 @@ pub fn TimeGridScroller(label: String, children: Element) -> Element {
     }
 }
 
-/// One row per hour, labelled from the second hour on.
 pub fn hour_labels(hours: &[Moment]) -> Element {
     rsx! {
         for (index, hour) in hours.iter().copied().enumerate() {
@@ -79,7 +69,6 @@ pub fn hour_labels(hours: &[Moment]) -> Element {
     }
 }
 
-/// A line across the grid at the current time.
 pub fn current_time_line(position: f64) -> Element {
     let style = format!("top:{position}%");
     rsx! {
@@ -131,7 +120,6 @@ fn positioned_event(
     }
 }
 
-/// The timed events of a day, each placed at its time.
 pub fn positioned_events(
     positioned_events: Vec<PositionedEvent>,
     view: CalendarView,
@@ -169,7 +157,6 @@ fn quarter_slot(
     }
 }
 
-/// Four click targets per hour, one for each quarter.
 pub fn quarter_slots(
     day: Moment,
     hours: &[Moment],

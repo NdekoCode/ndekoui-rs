@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A native file picker with its button inside the field.
 #[component]
 pub fn Input30() -> Element {
     rsx! {

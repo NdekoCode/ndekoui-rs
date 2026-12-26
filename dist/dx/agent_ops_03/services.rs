@@ -9,8 +9,6 @@ use super::data::{
     date_label_of, day_event_of, uptime_of,
 };
 
-/// Phones show the last 45 days: 90 cells in 343 pixels are too thin to
-/// read or to touch.
 const PHONE_DAYS: usize = 45;
 
 const FIRST_PHONE_DAY: usize = DAY_COUNT - PHONE_DAYS;
@@ -23,18 +21,13 @@ const UPTIME_FORMAT: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// The bubble follows the day it reads and stops at both ends of the bar,
-/// so it never leaves the block.
 const BUBBLE_LEFT: &str = "clamp(4.75rem, calc((var(--day) - var(--first-day) + 0.5) / var(--day-count) * 100%), calc(100% - 4.75rem))";
 
-/// Whether the element that holds the focus took it from the keyboard.
 const KEYBOARD_FOCUS: &str = r#"
 const element = document.activeElement;
 return element !== null && element.matches(":focus-visible");
 "#;
 
-/// The first day the focused bar shows: 45 on a phone, 0 on a wider block,
-/// as its `--first-day` says.
 const FIRST_DAY: &str = r#"
 const element = document.activeElement;
 if (element === null) {
@@ -126,8 +119,6 @@ fn dot_tone_of(is_degraded: bool) -> &'static str {
     "bg-success"
 }
 
-/// The picked service is tinted as a whole, so its button only answers the
-/// pointer when it is not picked.
 fn row_tone_of(is_selected: bool) -> &'static str {
     if is_selected {
         return "";
@@ -171,8 +162,6 @@ fn bubble_hidden_of(is_reading: bool) -> &'static str {
     "scale-[0.97] opacity-0"
 }
 
-/// Today's incident on the bar when there is one, else the day's own
-/// record.
 fn event_of(service_id: ServiceId, today_event: Option<DayEvent>, day: usize) -> DayEvent {
     let is_today = day == TODAY;
     let held = today_event.filter(|_| is_today);
@@ -182,7 +171,6 @@ fn event_of(service_id: ServiceId, today_event: Option<DayEvent>, day: usize) ->
     day_event_of(service_id, day)
 }
 
-/// Each day of the bar with the classes of its cell.
 fn cells_of(
     service_id: ServiceId,
     today_event: Option<DayEvent>,
@@ -206,8 +194,6 @@ async fn is_keyboard_focus() -> bool {
     answer.unwrap_or(false)
 }
 
-/// The first day the bar shows, read only for the keys that step back to
-/// it.
 async fn first_day_for(key: &str) -> usize {
     let is_left = key == "ArrowLeft";
     let is_home = key == "Home";
@@ -240,9 +226,6 @@ fn stepped_day_of(key: &str, current: usize, first_day: usize) -> Option<usize> 
     }
 }
 
-/// Ninety days of one service, a cell a day. The pointer or the arrow keys
-/// read a day in the bubble over the bar; the demonstration's day shows
-/// while neither reads another.
 #[component]
 fn UptimeBar(
     service: &'static Service,
@@ -256,8 +239,6 @@ fn UptimeBar(
     let key = key_day();
     let held = pointer.or(key);
     let active_day = held.or(demo_day);
-    // The last day read stays in the bubble while it fades out: it follows
-    // the active day as the bar renders.
     if let Some(day) = active_day {
         last_day.set(day);
     }
@@ -293,8 +274,6 @@ fn UptimeBar(
         key_day.set(None);
         pointer_day.set(None);
     };
-    // The four step keys always keep the page from scrolling, as React
-    // prevents their default even at the ends of the bar.
     let step = move |event: KeyboardEvent| {
         let key = event.key().to_string();
         if key == "Escape" {
@@ -359,8 +338,6 @@ fn UptimeBar(
     }
 }
 
-/// One service: its state, its uptime over the 90 days and the bar of
-/// those days. The button picks the service the chart shows.
 #[component]
 fn ServiceRow(
     service: &'static Service,
@@ -443,7 +420,6 @@ fn is_pressed_of(service_id: ServiceId, pressed: Option<&'static str>) -> bool {
     pressed.is_some_and(|current| current == control)
 }
 
-/// The four services, each with its state, uptime and bar of days.
 #[component]
 pub fn ServiceList(
     selected: ServiceId,

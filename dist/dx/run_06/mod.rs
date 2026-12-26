@@ -22,11 +22,8 @@ use self::parts::use_context_demo::{
     filling_session, use_context_session,
 };
 
-/// A cell of the field: a part of the context, the room left or the
-/// reserve.
 type CellKind = ContextSlot;
 
-/// A row of the legend.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct LegendEntry {
     kind: CellKind,
@@ -34,16 +31,12 @@ struct LegendEntry {
     tokens: f64,
 }
 
-/// Where the fill stood: how many cells are filled now, and before the
-/// last change.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct FillHistory {
     filled: usize,
     previous: usize,
 }
 
-/// One cell holds a thousand tokens; a 200k context is a field of 10 rows
-/// of 20.
 const TOKENS_PER_CELL: f64 = 1000.0;
 
 const FILL_STAGGER_MS: usize = 14;
@@ -62,7 +55,6 @@ const TURN_BAR: &str = "min-w-0 flex-1 origin-bottom rounded-t-[2px] transition-
 
 const MIN_BAR_PERCENT: f64 = 8.0;
 
-/// The fill of a cell, none for the reserve, which is hatched.
 fn fill_of(kind: CellKind) -> Option<&'static str> {
     match kind {
         ContextSlot::Part(id) => Some(id.fill()),
@@ -78,9 +70,6 @@ fn cell_style_of(kind: CellKind) -> String {
     format!("background-color:{fill}")
 }
 
-/// A cell that steps back keeps a quarter of its colour. The colour itself
-/// fades, so two hundred cells dim in one repaint of the field and none of
-/// them becomes a layer of its own.
 fn dimmed_cell_style_of(kind: CellKind) -> String {
     let Some(fill) = fill_of(kind) else {
         let look = reserve_style();
@@ -95,8 +84,6 @@ fn cell_count_of(tokens: f64) -> usize {
     cells as usize
 }
 
-/// Parts fill cells in order, rounded on running totals so the field always
-/// adds up to the limit.
 fn cell_kinds_of(budget: &ContextBudget) -> Vec<CellKind> {
     let total = cell_count_of(budget.limit);
     let reserve_cells = cell_count_of(budget.reserve);
@@ -131,7 +118,6 @@ fn filled_count_of(kinds: &[CellKind]) -> usize {
     filled.count()
 }
 
-/// The history after a render that shows `filled` cells.
 fn next_history_of(last: Option<FillHistory>, filled: usize) -> FillHistory {
     let Some(last) = last else {
         return FillHistory {
@@ -148,7 +134,6 @@ fn next_history_of(last: Option<FillHistory>, filled: usize) -> FillHistory {
     }
 }
 
-/// The new cells light one after the other, in order.
 fn delay_of(index: usize, history: FillHistory, is_staggered: bool) -> usize {
     if !is_staggered {
         return 0;
@@ -256,8 +241,6 @@ fn last_index_of(turns: &[ContextItem]) -> usize {
     turns.len().saturating_sub(1)
 }
 
-/// What a person points at comes first, then what they pinned, then what
-/// was lit from outside.
 fn active_kind_of(
     preview: Option<CellKind>,
     pinned: Option<CellKind>,
@@ -272,7 +255,6 @@ fn active_kind_of(
     spotlight
 }
 
-/// A second press on the pinned part lets it go.
 fn toggled_pin_of(current: Option<CellKind>, kind: CellKind) -> Option<CellKind> {
     if current == Some(kind) {
         return None;
@@ -289,8 +271,6 @@ fn spot(after: f64, slot: Option<ContextSlot>) -> ContextStep {
     step.by(StepBy::Demo)
 }
 
-/// The demonstration points at each part in turn before the conversation
-/// goes on.
 fn session_config() -> ContextSessionConfig {
     let mut script = vec![
         spot(1200.0, Some(ContextSlot::Part(ContextPartId::System))),
@@ -307,7 +287,6 @@ fn session_config() -> ContextSessionConfig {
     }
 }
 
-/// A part lit by the demonstration lets go the moment a person takes over.
 fn spotlight_of(is_autoplaying: bool, spotlight: Option<ContextSlot>) -> Option<ContextSlot> {
     if is_autoplaying {
         return spotlight;
@@ -315,8 +294,6 @@ fn spotlight_of(is_autoplaying: bool, spotlight: Option<ContextSlot>) -> Option<
     None
 }
 
-/// Keeps where the fill stood across renders, so the cells that just
-/// filled light one after the other.
 fn use_fill_history(filled: usize) -> FillHistory {
     let mut kept = use_hook(|| CopyValue::new(next_history_of(None, filled)));
     let last = *kept.peek();
@@ -325,9 +302,6 @@ fn use_fill_history(filled: usize) -> FillHistory {
     history
 }
 
-/// The context as a field of cells, one per thousand tokens. Cells that
-/// fill light one after the other, and the cells of the part pointed at
-/// stay lit while the others step back.
 #[component]
 fn CellField(budget: ContextBudget, active_kind: Option<CellKind>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -352,13 +326,10 @@ fn CellField(budget: ContextBudget, active_kind: Option<CellKind>) -> Element {
     }
 }
 
-/// A part of the legend: pointing at it lights its cells, pressing it pins
-/// them.
 #[component]
 fn LegendButton(
     entry: LegendEntry,
     is_pinned: bool,
-    /// Its cells are the ones lit now, whoever pointed at them.
     is_lit: bool,
     on_preview: EventHandler<Option<CellKind>>,
     on_toggle_pin: EventHandler<CellKind>,
@@ -387,7 +358,6 @@ fn LegendButton(
     }
 }
 
-/// The tokens each turn added, as bars, with a table for screen readers.
 #[component]
 fn TurnSparkline(turns: Vec<ContextItem>, folded_turns: usize) -> Element {
     let max_tokens = max_tokens_of(&turns);
@@ -425,8 +395,6 @@ fn TurnSparkline(turns: Vec<ContextItem>, folded_turns: usize) -> Element {
     }
 }
 
-/// The context as a field of cells, its legend and the tokens each turn
-/// added, with Compact near the limit.
 #[component]
 fn ContextCells(
     budget: ContextBudget,
@@ -435,8 +403,6 @@ fn ContextCells(
     can_compact: bool,
     compact_status: CompactStatus,
     on_compact: EventHandler<()>,
-    /// Lights the cells of one part from outside, for a demonstration or a
-    /// control beside the field.
     spotlight: Option<ContextSlot>,
     is_compact_pressed: bool,
 ) -> Element {
@@ -481,8 +447,6 @@ fn ContextCells(
     }
 }
 
-/// The context as a field of cells, one per thousand tokens, filling in
-/// order as turns arrive and lighting up part by part.
 #[component]
 pub fn Run06() -> Element {
     let demo = use_context_session(session_config());

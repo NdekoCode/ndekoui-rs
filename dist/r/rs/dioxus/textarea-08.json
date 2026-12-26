@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_08.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_08.rs",
-      "sha256": "c98039381ee45b874ca058fc801bc16151155310cd4a5a4e20a78ab7994ee35e",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that starts at two lines before it grows.\n#[component]\npub fn Textarea08() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Reply\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Write a short reply\",\n                class: \"min-h-12\",\n                rows: \"2\",\n            }\n        }\n    }\n}\n"
+      "sha256": "18cc46d0342841c5ad8a3353d4b1fb3e470cebce5f9ffe5cc855d68d0b40b675",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea08() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Reply\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Write a short reply\",\n                class: \"min-h-12\",\n                rows: \"2\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

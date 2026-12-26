@@ -17,13 +17,10 @@ const SCROLLBAR_ORIENTATION_CLASS: &str = "data-[orientation=horizontal]:h-2.5 d
 const THUMB_CLASS: &str =
     "bg-foreground/20 hover:bg-foreground/30 relative flex-1 rounded-full transition-colors";
 
-/// An area that scrolls its content with thin scrollbars of its own, which
-/// show while the pointer is over it or it scrolls.
 #[component]
 pub fn ScrollArea(
     #[props(into)] class: Option<String>,
     #[props(into)] style: Option<String>,
-    /// How far content must hide past an edge to count as overflowing it.
     overflow_edge_threshold: Option<EdgeThresholds>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -46,7 +43,6 @@ pub fn ScrollArea(
     }
 }
 
-/// A scrollbar of the `ScrollArea` around it, with its thumb.
 #[component]
 pub fn ScrollBar(
     #[props(default = Orientation::Vertical)] orientation: Orientation,

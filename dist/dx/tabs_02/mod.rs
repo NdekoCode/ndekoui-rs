@@ -32,7 +32,6 @@ const TABS: [Tab; 3] = [
 
 const INDICATOR: &str = "pointer-events-none absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) rounded-md bg-foreground/[0.06] transition-[translate,width] duration-200 ease-(--ease-out-strong)";
 
-/// A soft tint slides to the active tab, with no track behind.
 #[component]
 pub fn Tabs02() -> Element {
     rsx! {

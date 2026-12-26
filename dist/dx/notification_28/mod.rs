@@ -73,7 +73,6 @@ const SPRING: Transition = Transition::spring(0.35, 0.0);
 const INSTANT: Transition = Transition::Instant;
 const LEAVE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// motion's own transition for an opacity that names none.
 const OPACITY_DEFAULT: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const EMPTY_MOTION: PresenceMotion = PresenceMotion {
@@ -106,7 +105,6 @@ struct Placement {
     opacity: f64,
 }
 
-/// Where a toast sits in the stack, and which toasts it covers.
 #[derive(Clone, Copy, PartialEq)]
 struct Layer {
     placement: Placement,
@@ -205,8 +203,6 @@ fn layer_in(toasts: &[StackToast], toast_id: u32, is_expanded: bool) -> Option<L
     Some(Layer { placement, z_index })
 }
 
-/// The layer a toast has now, or the last one it had once it has left the
-/// list, as a leaving element keeps its last look.
 fn kept_layer(current: Option<Layer>, previous: Option<&Layer>) -> Layer {
     if let Some(layer) = current {
         return layer;
@@ -246,9 +242,6 @@ fn row_motion_of(
     }
 }
 
-/// A toast that stays moves to its new place with `transition` once the
-/// page is live, as motion animates a changed `animate`. The presence's own
-/// transition, written after it, wins while the toast enters or leaves.
 fn layer_style_of(z_index: usize, is_live: bool, transition: Transition) -> String {
     let layer = format!("z-index:{z_index}");
     if !is_live {
@@ -270,7 +263,6 @@ fn stack_style_of(height: f64, is_live: bool, transition: Transition) -> String 
     format!("{look};transition:{resize}")
 }
 
-/// What every toast of the stack reads to move.
 #[derive(Clone, Copy, PartialEq)]
 struct Stack {
     transition: Transition,
@@ -278,8 +270,6 @@ struct Stack {
     is_live: bool,
 }
 
-/// One toast of the stack. `current_layer` is its place in the list, none
-/// once it has left.
 #[component]
 fn ToastRow(
     toast: StackToast,
@@ -323,8 +313,6 @@ fn ToastRow(
     }
 }
 
-/// A stack of notifications that fans out while hovered, focused or kept
-/// expanded.
 #[component]
 pub fn Notification28() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -334,7 +322,6 @@ pub fn Notification28() -> Element {
     let mut is_focus_within = use_signal(|| false);
     let mut is_pinned_open = use_signal(|| false);
     let mut is_live = use_signal(|| false);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || is_live.set(true));
     let is_held = is_hovered() || is_focus_within();
     let is_expanded = is_held || is_pinned_open();
@@ -371,8 +358,6 @@ pub fn Notification28() -> Element {
     };
     rsx! {
         div { class: "flex w-full max-w-[22rem] flex-col gap-4",
-            // Focus moving between two of its toasts leaves the list and
-            // comes back in the same task, so the stack stays open.
             ol {
                 aria_label: "Notifications",
                 aria_live: "polite",

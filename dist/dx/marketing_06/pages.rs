@@ -69,7 +69,6 @@ pub struct DocPage {
     pub sections: &'static [Section],
 }
 
-/// An invented SDK: its names, keys and addresses are illustrative.
 pub const PAGES: &[DocPage] = &[
     DocPage {
         id: PageId::Installation,

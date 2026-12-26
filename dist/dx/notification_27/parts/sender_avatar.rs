@@ -19,8 +19,6 @@ pub enum NotificationKind {
     Invite,
 }
 
-/// How a kind of notification shows: its name, its colour and its glyph,
-/// drawn with the classes it is given.
 #[derive(Clone, Copy)]
 pub struct KindMeta {
     pub label: &'static str,
@@ -88,14 +86,11 @@ pub fn kind_meta_of(kind: NotificationKind) -> KindMeta {
     }
 }
 
-/// A sender's face with the kind of the notification on its lower corner.
 #[component]
 pub fn SenderAvatar(
     person: Person,
     kind: NotificationKind,
-    /// The colour behind the badge's cut-out: the surface the avatar sits on.
-    #[props(into, default = "bg-card".to_string())]
-    surface_class: String,
+    #[props(into, default = "bg-card".to_string())] surface_class: String,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let meta = kind_meta_of(kind);

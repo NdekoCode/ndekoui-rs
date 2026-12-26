@@ -18,7 +18,6 @@ fn member_label_of(count: usize) -> String {
     format!("{count} {noun}")
 }
 
-/// The workspace at the top of the sidebar, opening a menu to switch to another one.
 #[component]
 pub fn WorkspaceSwitcher(
     workspaces: &'static [Workspace],

@@ -94,7 +94,6 @@ fn copy_label_of(is_copied: bool) -> &'static str {
     "Copy to clipboard"
 }
 
-/// Copies a link and shows a check for a moment.
 #[component]
 pub fn Button30() -> Element {
     let mut is_copied = use_signal(|| false);
@@ -150,7 +149,6 @@ pub fn Button30() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

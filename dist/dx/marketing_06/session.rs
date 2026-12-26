@@ -19,9 +19,7 @@ pub struct DocsState {
     pub manager: Manager,
     pub install_tab: InstallTab,
     pub is_command_copied: bool,
-    /// The heading the frame scrolls to, or the top of the page.
     pub read_to: &'static str,
-    /// Counts the requests, so asking twice for the same place still scrolls.
     pub read_request: u32,
     pub is_nav_open: bool,
     pub spoken: String,
@@ -189,9 +187,6 @@ fn nav(after: f64, is_open: bool) -> Step {
     SessionStep::new(after, DocsAction::Nav { is_open }).by(StepBy::Demo)
 }
 
-/// A developer searches the home page for install, opens the page, switches to bun and copies the
-/// command, reads the manual steps, goes on to the next page, finds the timeout of an approval in
-/// the sidebar and goes back home. On a phone the sidebar is the sheet the demonstration opens.
 pub fn script() -> Vec<Step> {
     let installation = Route::Page(PageId::Installation);
     let approvals = Route::Page(PageId::Approvals);
@@ -217,7 +212,6 @@ pub fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the docs rest on the installation page, with every part of a page in view.
 pub fn resting() -> DocsState {
     DocsState {
         route: Route::Page(PageId::Installation),

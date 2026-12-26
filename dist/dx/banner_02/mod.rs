@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::{ArrowRightIcon, MailIcon};
 use crate::components::recipes::FOCUS_RING;
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A centred announcement that links to the news.
 #[component]
 pub fn Banner02() -> Element {
     let class = cn(&[

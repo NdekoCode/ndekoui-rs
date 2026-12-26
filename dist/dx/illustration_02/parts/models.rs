@@ -2,8 +2,6 @@
 
 use crate::components::brand_logos::BrandSlug;
 
-/// A model a scene shows: its mark and the name people call it by,
-/// without a version number.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SceneModel {
     pub id: &'static str,

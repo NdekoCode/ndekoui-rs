@@ -12,7 +12,6 @@ use crate::components::drawn_check::{DrawnCheck, DrawnCheckEntrance, DrawnCheckT
 
 use super::data::{App, AppId};
 
-/// Where a tile's card hangs from.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Anchor {
     Start,
@@ -73,8 +72,6 @@ const RISE_LIFT: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The cards of the outer tiles hang from the edge of the row, so none
-/// leaves the block.
 fn anchor_class_of(anchor: Anchor) -> &'static str {
     match anchor {
         Anchor::Start => "start-0 origin-top-left",
@@ -127,8 +124,6 @@ fn is_connect_key(key: &Key) -> bool {
     is_enter || is_space
 }
 
-/// The connect button, or once connected the drawn check: the one swaps
-/// for the other in place.
 fn connect_view_of(
     is_connected: bool,
     app: App,
@@ -159,9 +154,6 @@ fn connect_view_of(
     }
 }
 
-/// What the card under a tile says: the app, what the agent does with it,
-/// and its connect button. A check already there when the card opens is
-/// simply there, as inside `AnimatePresence initial={false}`.
 #[component]
 fn TileCard(
     app: App,
@@ -184,9 +176,6 @@ fn TileCard(
     }
 }
 
-/// One app of the shelf: a tile that lifts and opens a card under it when
-/// pointed at, focused or pressed, with a check once the app is connected.
-/// Keys other than Enter and Space go to `on_walk` with the tile's app.
 #[component]
 pub fn AppTile(
     app: App,

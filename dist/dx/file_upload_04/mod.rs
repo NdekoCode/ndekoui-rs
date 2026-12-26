@@ -44,7 +44,6 @@ fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// A zone you click or drop on that fills with the image, within a size limit.
 #[component]
 pub fn FileUpload04() -> Element {
     let options = FileUploadOptions {

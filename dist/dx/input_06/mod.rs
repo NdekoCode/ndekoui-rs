@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::field::{ErrorMatch, Field, FieldError, FieldLabel};
 use crate::components::input::Input;
 
-/// An invalid field with a message that says how to fix it.
 #[component]
 pub fn Input06() -> Element {
     rsx! {

@@ -59,8 +59,6 @@ fn assignee_names_of(people: &[Person]) -> String {
     first_names.join(" and ")
 }
 
-/// Where the task sits, its title, status, people, due date and what it
-/// is about.
 #[component]
 fn TaskHeader() -> Element {
     let people = assignees_of();
@@ -93,9 +91,6 @@ fn TaskHeader() -> Element {
     }
 }
 
-/// A task opened on its own page: its facts above, and its sub-tasks,
-/// comments and activity behind a segmented switch; the comment field
-/// opens under the comments only.
 #[component]
 pub fn TaskDetail03() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

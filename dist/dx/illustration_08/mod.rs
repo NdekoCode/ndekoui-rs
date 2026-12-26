@@ -23,7 +23,6 @@ struct Chapter {
     duration_ms: f64,
 }
 
-/// A place on the stage, in hundredths of its width on both axes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Place {
     x: f64,
@@ -103,7 +102,6 @@ const TOPIC_CENTRES: [Place; 3] = [
 
 const HALO_RADIUS: f64 = 9.5;
 
-/// Where the four chunks of a topic sit around its centre.
 const TOPIC_SPREAD: [[Place; 4]; 3] = [
     [
         Place { x: -4.5, y: -2.5 },
@@ -125,16 +123,12 @@ const TOPIC_SPREAD: [[Place; 4]; 3] = [
     ],
 ];
 
-/// For each document, the topic of each of its four chunks and its seat
-/// in that topic. A document is mostly about one topic.
 const CHUNK_SEATS: [[[usize; 2]; 4]; 3] = [
     [[0, 0], [0, 1], [1, 0], [2, 0]],
     [[1, 1], [1, 2], [0, 2], [2, 1]],
     [[2, 2], [2, 3], [1, 3], [0, 3]],
 ];
 
-/// Links between seats, as topic and seat on both ends: four inside each
-/// topic, then three bridges.
 const LINK_SEATS: [[usize; 4]; 15] = [
     [0, 0, 0, 1],
     [0, 0, 0, 2],
@@ -167,11 +161,8 @@ const FIRST_LINE: f64 = 7.45;
 
 const LINE_PITCH: f64 = 2.0;
 
-/// Cut apart, the four lines of a document sit this much further from
-/// each other.
 const SPLIT_SPREAD: f64 = 1.2;
 
-/// The middle of a document's four lines, which the split spreads from.
 const SPLIT_MIDDLE: f64 = 1.5;
 
 const SPLIT_AFTER_MS: u64 = 900;
@@ -192,8 +183,6 @@ const WALKER_SHOWS_MS: u64 = 500;
 
 const WALK_EASE: &str = "cubic-bezier(0.65, 0, 0.35, 1)";
 
-/// The three chunks nearest the question, nearest first. The scores are
-/// illustrative.
 const RESULTS: [SearchResult; 3] = [
     SearchResult {
         chunk_id: "2-1",
@@ -219,8 +208,6 @@ const DOCUMENTS: [&str; 3] = ["refunds.md", "billing.md", "plans.md"];
 
 const TOPICS: [&str; 3] = ["Refunds", "Invoices", "Plans"];
 
-/// The empty bar is an inline transform, the property the animation
-/// writes: a scale utility would multiply with it and keep the bar empty.
 const EMPTY_BAR: &str = "transform:scaleX(0)";
 
 const FILL: &str = "bg-primary absolute inset-0 origin-left rounded-full";
@@ -236,7 +223,6 @@ const RESULT_ROW: &str = "flex -translate-x-1.5 items-center gap-1.5 text-[10px]
 
 const STEP_BUTTON: &str = "group/step text-muted-foreground hover:text-foreground data-[current=true]:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background flex w-full cursor-pointer flex-col gap-1.5 rounded-md py-1 text-start text-[11px] leading-4 font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
-/// Where the scripts take the selector of the scene's root.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
 const HELD_SLOT: &str = "__HELD__";
@@ -245,18 +231,14 @@ const KEYFRAMES_SLOT: &str = "__KEYFRAMES__";
 
 const DURATION_SLOT: &str = "__DURATION__";
 
-/// Where the fill scripts take the mark of the bar they fill.
 const MARK_SLOT: &str = "__MARK__";
 
 const RUNNING_SLOT: &str = "__RUNNING__";
 
 const ORDER_SLOT: &str = "__ORDER__";
 
-/// What tells a script its element goes away.
 const CLOSE: &str = "close";
 
-/// Pauses every animation of the stage, the scene root's first child, CSS
-/// transitions included, or plays again the ones it paused.
 const HOLD_STAGE: &str = r#"
 const stage = document.querySelector(`__SELECTOR__ > div`);
 if (!stage?.getAnimations) {
@@ -274,7 +256,6 @@ for (const animation of stage.getAnimations({ subtree: true })) {
 }
 "#;
 
-/// Ends every animation of the stage held half way where it was going.
 const FINISH_HELD: &str = r#"
 const stage = document.querySelector(`__SELECTOR__ > div`);
 if (!stage?.getAnimations) {
@@ -287,8 +268,6 @@ for (const animation of stage.getAnimations({ subtree: true })) {
 }
 "#;
 
-/// Walks the walker, the stage's last span, through its keyframes; any
-/// message cancels the walk.
 const WALK: &str = r#"
 const walker = document.querySelector(`__SELECTOR__ > div > span:last-of-type`);
 if (!walker?.animate) {
@@ -299,8 +278,6 @@ await dioxus.recv();
 walk.cancel();
 "#;
 
-/// Fills the bar as the browser's own animation, running or paused, and
-/// sends `true` once it is full. Any message cancels it.
 const START_FILL: &str = r#"
 const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
 if (!bar?.animate) {
@@ -320,7 +297,6 @@ await dioxus.recv();
 fill.cancel();
 "#;
 
-/// Plays or pauses the fill of the bar where it stopped.
 const TURN_FILL: &str = r#"
 const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
 bar?.__ndekouiFill?.__ORDER__();
@@ -361,8 +337,6 @@ fn chunks_of() -> Vec<Chunk> {
     chunks
 }
 
-/// The search enters the graph far from the question and follows a link
-/// at each step to a point that is nearer.
 fn walk_of() -> [Hop; 3] {
     [
         Hop {
@@ -434,9 +408,6 @@ fn drawn_scale_of(is_drawn: bool) -> u8 {
     0
 }
 
-/// A line from one place to another that draws itself from its first end.
-/// The turn and the growth share one transform, in that order, so the
-/// line grows along its own direction.
 fn segment_style_of(from: Place, to: Place, is_drawn: bool) -> String {
     let across = to.x - from.x;
     let down = to.y - from.y;
@@ -467,8 +438,6 @@ fn eased_keyframe_of(offset: f64, place: Place) -> String {
     format!(r#"{{"offset":{offset},"translate":"{translate}","opacity":1,"easing":"{WALK_EASE}"}}"#)
 }
 
-/// The walker fades in on the point where the search enters, then steps
-/// from point to point and waits on each. Written as JSON.
 fn walk_keyframes_of() -> String {
     let walk = walk_of();
     let start = walk[0].from;
@@ -536,8 +505,6 @@ fn step_label_of(chapter: &Chapter, index: usize) -> String {
     format!("{}, chapter {position} of {count}", chapter.label)
 }
 
-/// The round the fill of a chapter starts with, while the chapter keeps
-/// time: a new round draws a new fill.
 fn rounds_of(is_timing: bool, round: u32) -> Vec<u32> {
     if is_timing {
         return vec![round];
@@ -545,23 +512,15 @@ fn rounds_of(is_timing: bool, round: u32) -> Vec<u32> {
     Vec::new()
 }
 
-/// The chapter clock is not all that moves: a walk or a flight can still
-/// be under way. Paused or off screen, all of it holds where it is, and it
-/// goes on from there. Under reduced motion nothing is held: the theme
-/// already keeps transitions to fades.
 fn hold_stage(selector: &str, should_hold: bool) {
     let held = should_hold.to_string();
     let script = HOLD_STAGE.replace(SELECTOR_SLOT, selector);
     let script = script.replace(HELD_SLOT, &held);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// A jump lands on its chapter: whatever was held half way from the
-/// chapter before ends where it was going.
 fn finish_held(selector: &str) {
     let script = FINISH_HELD.replace(SELECTOR_SLOT, selector);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
@@ -588,15 +547,12 @@ fn start_walk(walking: CopyValue<Option<Eval>>, selector: &str) {
     walking.set(Some(started));
 }
 
-/// Cancels the fill when the chapter that started it goes away.
 struct FillWatch {
     watch: Eval,
 }
 
 impl Drop for FillWatch {
     fn drop(&mut self) {
-        // Any message cancels the fill, and a page already gone has
-        // nothing left to cancel.
         let _ = self.watch.send(false);
     }
 }
@@ -612,7 +568,6 @@ fn turn_fill(mark: &str, is_running: bool) {
     let order = order_of(is_running);
     let script = TURN_FILL.replace(MARK_SLOT, mark);
     let script = script.replace(ORDER_SLOT, order);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
@@ -640,16 +595,12 @@ fn mark_once_mounted(mark: &str, is_mounted: bool) -> Option<String> {
     Some(mark.to_string())
 }
 
-/// The bar of the chapter that plays is also its clock: it fills once
-/// over the length of the chapter and its end starts the next one.
-/// Paused, it holds its place and nothing else keeps time.
 #[component]
 fn ChapterFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> Element {
     let mark = use_id();
     let mut is_mounted = use_signal(|| false);
     let mut has_started = use_hook(|| CopyValue::new(false));
     let fill_mark = mark_once_mounted(&mark, is_mounted());
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|is_running| {
         if !is_mounted() {
             return;
@@ -672,8 +623,6 @@ fn ChapterFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) ->
     }
 }
 
-/// One chapter of the bar: its name, and its track, full once played,
-/// filling while it plays.
 #[component]
 fn ChapterStep(
     index: usize,
@@ -722,9 +671,6 @@ fn ChapterStep(
     }
 }
 
-/// A chunk of a document: its line, which splits from the others and
-/// flies to its point, the point it becomes, and the ring that marks it
-/// as a match.
 #[component]
 fn ChunkMark(chunk: Chunk, order: usize, chapter: usize) -> Element {
     let is_split = chapter == CHUNK_CHAPTER;
@@ -770,8 +716,6 @@ fn ChunkMark(chunk: Chunk, order: usize, chapter: usize) -> Element {
     }
 }
 
-/// The caption of the chapter that plays, rising in once the one before
-/// has left.
 #[component]
 fn Caption(chapter: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -883,12 +827,6 @@ fn result_view(index: usize, result: SearchResult, is_ranked: bool) -> Element {
     }
 }
 
-/// Retrieval augmented search in five chapters: documents cut into
-/// chunks, chunks embedded as points that gather by topic, points linked
-/// to their neighbours, a question walking the links towards its nearest
-/// points, and the nearest chunks ranked as sources. Each chapter's bar is
-/// its clock; a press jumps to a chapter, and the scene holds while paused
-/// or off screen.
 #[component]
 fn VectorSearch() -> Element {
     let play = use_scene_play();
@@ -913,7 +851,6 @@ fn VectorSearch() -> Element {
     let walk_selector = selector.clone();
     let hold_selector = selector.clone();
     use_drop(move || stop_walk(walking));
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|is_walking, walk_round| {
         let _ = walk_round;
         stop_walk(walking);
@@ -1069,7 +1006,6 @@ fn VectorSearch() -> Element {
     }
 }
 
-/// Vector search, chapter by chapter, from documents to ranked sources.
 #[component]
 pub fn Illustration08() -> Element {
     rsx! {

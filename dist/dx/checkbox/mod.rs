@@ -17,10 +17,6 @@ const MINUS_GLYPH: &str = "absolute size-3 scale-60 opacity-0 transition-[scale,
 
 const GLYPH_STROKE: f64 = 2.5;
 
-/// A box the user ticks or clears, filled with the primary colour while
-/// ticked or indeterminate. Its check pops in and out, and a dash takes its
-/// place while indeterminate. Its other attributes reach the `<span>`
-/// through `attributes`.
 #[component]
 pub fn Checkbox(
     #[props(into)] class: Option<String>,

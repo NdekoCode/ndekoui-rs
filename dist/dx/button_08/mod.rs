@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::ArrowLeftIcon;
 
 use crate::components::button::{Button, ButtonVariant};
 
-/// A ghost button whose arrow nudges back on hover.
 #[component]
 pub fn Button08() -> Element {
     rsx! {

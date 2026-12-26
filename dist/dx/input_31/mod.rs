@@ -4,7 +4,6 @@ use crate::components::recipes::ControlSize;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A small label sitting on the top edge of the field.
 #[component]
 pub fn Input31() -> Element {
     rsx! {

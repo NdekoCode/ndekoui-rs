@@ -118,7 +118,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// A data table with row selection and a balance total.
 #[component]
 pub fn Table12() -> Element {
     let mut selected_ids: Signal<Vec<String>> = use_signal(Vec::new);

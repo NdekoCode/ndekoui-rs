@@ -1,5 +1,3 @@
-//! The sizes, hours, colours and views the calendar is built on.
-
 use super::types::{CalendarView, EventColor, EventColorOption};
 
 pub const EVENT_HEIGHT: i64 = 24;
@@ -10,10 +8,8 @@ pub const START_HOUR: i64 = 0;
 pub const END_HOUR: i64 = 24;
 pub const DEFAULT_START_HOUR: i64 = 9;
 pub const DEFAULT_END_HOUR: i64 = 10;
-/// The hour the week and day grids open on, so the morning shows without scrolling.
 pub const SCROLL_TO_HOUR: i64 = 7;
 pub const WEEK_STARTS_ON: u32 = 0;
-/// Height of the scrolling time grid and agenda when the calendar sizes itself to its content.
 pub const SCROLL_AREA_HEIGHT: &str = "34rem";
 
 pub const DEFAULT_EVENT_COLOR: EventColor = EventColor::Info;

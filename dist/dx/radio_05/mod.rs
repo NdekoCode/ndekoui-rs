@@ -6,7 +6,6 @@ use crate::components::input::Input;
 use crate::components::label::Label;
 use crate::components::radio_group::{RadioGroup, RadioGroupItem};
 
-/// Picking the first option opens a field below it and focuses it.
 #[component]
 pub fn Radio05() -> Element {
     let mut delivery = use_signal(|| "home".to_string());

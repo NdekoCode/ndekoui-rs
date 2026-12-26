@@ -30,7 +30,6 @@ const REQUEST_FACE: &str = "request";
 
 const RESULT_FACE: &str = "result";
 
-/// Where the request to send the reminders stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RequestView {
     None,
@@ -46,8 +45,6 @@ fn is_reminders_done(turn: &Turn) -> bool {
     run.is_some_and(|found| found.status == StepStatus::Done)
 }
 
-/// The request while it waits, then a line that keeps a trace of the
-/// decision.
 pub fn request_view_of(turn: &Turn) -> RequestView {
     if turn.stage == TurnStage::Asking {
         return RequestView::Asking;
@@ -77,8 +74,6 @@ fn request_key_of(request: RequestView) -> &'static str {
     }
 }
 
-/// What would be sent and to whom, with Allow and Deny. Enter on the card
-/// allows, Escape anywhere in it denies.
 #[component]
 fn RequestBody(
     #[props(!optional)] pressed: Option<&'static str>,
@@ -89,8 +84,6 @@ fn RequestBody(
     let others = UNPAID_TOTAL.count - REQUEST_RECIPIENTS.len();
     let first = REQUEST_RECIPIENTS[0].name;
     let second = REQUEST_RECIPIENTS[1].name;
-    // Focus events do not bubble: this is true only while the card itself
-    // holds the focus, as `event.target === event.currentTarget` in React.
     let mut is_card_focused = use_signal(|| false);
     let is_allow_pressed = pressed == Some("allow");
     let allow_class = pressed_solid_of(is_allow_pressed);
@@ -180,7 +173,6 @@ fn RequestBody(
     }
 }
 
-/// The mark beside the trace: a spinner, a cross or a drawn check.
 #[component]
 fn ResultGlyph(request: RequestView) -> Element {
     if request == RequestView::Sending {
@@ -208,8 +200,6 @@ fn result_line_of(request: RequestView) -> String {
     SENT_LINE.to_string()
 }
 
-/// The trace a decision leaves: what is being sent, what was, or that
-/// nothing was.
 #[component]
 fn ResultLine(request: RequestView) -> Element {
     let key = request_key_of(request);
@@ -220,7 +210,6 @@ fn ResultLine(request: RequestView) -> Element {
             Swap { swap_key: key, class: "mt-px",
                 ResultGlyph { request }
             }
-            // Keyed by view in React: the line comes back and fades in.
             for shown_key in [key] {
                 p {
                     key: "{shown_key}",
@@ -232,7 +221,6 @@ fn ResultLine(request: RequestView) -> Element {
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -264,8 +252,6 @@ fn face_content_of(
     }
 }
 
-/// The request resizes into one line that says what was sent, or that
-/// nothing was.
 #[component]
 pub fn ApprovalCard(
     request: RequestView,

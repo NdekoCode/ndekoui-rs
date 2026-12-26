@@ -19,7 +19,6 @@ pub enum DoneBy {
     Person,
 }
 
-/// Who ticked each finished to-do, by to-do id.
 pub type DoneByMap = BTreeMap<&'static str, DoneBy>;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -32,7 +31,6 @@ pub struct VoiceState {
     pub done_by: DoneByMap,
     pub started_at: Option<f64>,
     pub ended_at: Option<f64>,
-    /// Whether the summary is unshared, being shared or shared.
     pub share: MorphState,
 }
 
@@ -113,7 +111,6 @@ fn shared(state: &VoiceState) -> VoiceState {
     }
 }
 
-/// Once the call has ended nothing more is said or written.
 fn while_live(state: &VoiceState, next: VoiceState) -> VoiceState {
     if state.status == CallStatus::Live {
         return next;
@@ -182,8 +179,6 @@ fn frame(after: f64, actions: Vec<VoiceAction>) -> Step {
     SessionStep::new(after, VoiceAction::Batch(actions))
 }
 
-/// The call rings, then the person and the assistant talk while notes and
-/// to-dos are written, and the demonstration ends the call.
 fn script() -> Vec<Step> {
     let end = SessionStep::new(2600.0, VoiceAction::Ended)
         .by(StepBy::Demo)
@@ -208,8 +203,6 @@ fn script() -> Vec<Step> {
     ]
 }
 
-/// The call's session. Under reduced motion it rests on the summary of the
-/// ended call.
 pub fn session() -> SessionConfig<VoiceState, VoiceAction> {
     let script = script();
     let resting = resting_of(initial(), &script, apply_at);

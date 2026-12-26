@@ -65,7 +65,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a row shows of a file.
 #[derive(Clone, PartialEq)]
 struct FileRow {
     id: String,
@@ -108,8 +107,6 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// A zone you click or drop on that takes one file, shown in a row under
-/// it; the zone stays disabled until the file is removed.
 #[component]
 pub fn FileUpload08() -> Element {
     let options = FileUploadOptions {
@@ -188,8 +185,6 @@ pub fn FileUpload08() -> Element {
     }
 }
 
-/// The file's row, opening its height as it comes and closing it as it
-/// goes.
 #[component]
 fn FileItem(
     file: FileRow,

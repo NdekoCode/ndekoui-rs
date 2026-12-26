@@ -30,8 +30,6 @@ const PROJECTS: [GhostSelectOption; 2] = [
 
 const MENU_TRIGGER: &str = "hover:text-foreground focus-visible:ring-ring/50 data-popup-open:text-foreground flex rounded-sm outline-none transition-colors focus-visible:ring-[3px]";
 
-/// A breadcrumb from the logo to a project picked in place, with
-/// notifications and the account.
 #[component]
 pub fn Navbar07() -> Element {
     rsx! {

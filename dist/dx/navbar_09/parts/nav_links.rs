@@ -13,7 +13,6 @@ use crate::components::tooltip::{
     TooltipProvider, TooltipStore, TooltipTrigger, TriggerRender, use_tooltip_handle,
 };
 
-/// One link of a navbar.
 pub struct NavLinkItem {
     pub label: &'static str,
     pub href: &'static str,
@@ -26,7 +25,6 @@ impl PartialEq for NavLinkItem {
     }
 }
 
-/// How the active link is marked: a filled pill or a line under it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NavIndicator {
     #[default]
@@ -34,8 +32,6 @@ pub enum NavIndicator {
     Underline,
 }
 
-/// What a link shows: its label, its icon before its label, or its icon
-/// alone, named by a tooltip and read aloud from a hidden label.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NavLinkDisplay {
     #[default]
@@ -57,7 +53,6 @@ fn link_shape_of(indicator: NavIndicator) -> &'static str {
     }
 }
 
-/// The square shape of a link that shows its icon alone.
 fn icon_shape_of(display: NavLinkDisplay) -> &'static str {
     if display == NavLinkDisplay::Icon {
         return ICON_ONLY_SHAPE;
@@ -102,12 +97,10 @@ fn slide_transition_of(should_reduce_motion: bool) -> Transition {
     SLIDE_TRANSITION
 }
 
-/// Whether `href` leads nowhere yet, so following it must not scroll.
 pub fn is_placeholder_href(href: &str) -> bool {
     href == "#"
 }
 
-/// The icon of a link, when it has one.
 #[component]
 pub fn NavLinkIcon(link: &'static NavLinkItem) -> Element {
     let Some(link_icon) = link.icon else {
@@ -119,8 +112,6 @@ pub fn NavLinkIcon(link: &'static NavLinkItem) -> Element {
     })
 }
 
-/// The mark under the active link, which slides to the next active link,
-/// as a `layoutId` does.
 #[component]
 fn ActiveMark(travel: TravelGroup, transition: Transition, class: &'static str) -> Element {
     let mark = use_travel(travel, transition);
@@ -133,8 +124,6 @@ fn ActiveMark(travel: TravelGroup, transition: Transition, class: &'static str) 
     }
 }
 
-/// One link of the menu, or, when it shows its icon alone, a tooltip
-/// trigger drawn as that link, which hands its label to the shared tooltip.
 #[component]
 fn NavLinksItem(
     link: &'static NavLinkItem,
@@ -157,8 +146,6 @@ fn NavLinksItem(
         }
         on_navigate.call(link.label.to_string());
     };
-    // The trigger of an icon link is drawn as the menu's own link with the
-    // ui link's look; the trigger hands it its id, attributes and listeners.
     let render = use_callback(move |trigger: TriggerRender| {
         rsx! {
             NavigationMenuLinkPrimitive {
@@ -201,8 +188,6 @@ fn NavLinksItem(
             }
         };
     }
-    // The menu's link takes no click handler of its own, so the listener
-    // joins its attributes.
     let follow = dioxus_elements::events::onclick(follow);
     rsx! {
         NavigationMenuItem { class: item_class_of(indicator),
@@ -217,9 +202,6 @@ fn NavLinksItem(
     }
 }
 
-/// The main links of a navbar, the active one marked by a pill or a line
-/// that slides from link to link. Links that show their icon alone share
-/// one tooltip that glides from link to link with their label.
 #[component]
 pub fn NavLinks(
     links: &'static [NavLinkItem],

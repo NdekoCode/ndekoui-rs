@@ -1,6 +1,3 @@
-//! The task, the people on it, its sub-tasks, comments and the changes
-//! made to it.
-
 #[allow(
     dead_code,
     reason = "the demo task shows one status, the glyph draws each of them"
@@ -67,8 +64,6 @@ pub struct Task {
     pub description: &'static str,
 }
 
-/// The previews read every time against one fixed moment, so the server and
-/// the browser print the same labels.
 pub const NOW: &str = "2026-11-05T11:00:00";
 
 pub const TEAM_KEY: &str = "MOS";

@@ -33,7 +33,6 @@ fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// A round button that shows the chosen avatar, with a remove badge.
 #[component]
 pub fn FileUpload02() -> Element {
     let options = FileUploadOptions {

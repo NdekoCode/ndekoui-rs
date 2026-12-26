@@ -11,8 +11,6 @@ use super::task_grid::{
 };
 use super::task_model::{due_label_of, is_overdue, sub_task_count_of, task_key_of, tracker_of};
 
-/// What a row tells the list when its properties change or its title is
-/// clicked, by task number.
 #[derive(Clone, Copy, PartialEq)]
 pub struct TaskRowHandlers {
     pub on_status_change: EventHandler<(u32, StatusId)>,
@@ -60,7 +58,6 @@ fn title_class_of(status: StatusId) -> String {
     cn(&[TITLE_BUTTON])
 }
 
-/// The due date, in red once it has passed; nothing without one.
 #[component]
 fn DueDate(task: Task) -> Element {
     let Some(due) = &task.due else {
@@ -80,8 +77,6 @@ fn DueDate(task: Task) -> Element {
     }
 }
 
-/// One task: its priority, key, status, title, labels, people and due
-/// date, each changed in place. The title opens the task.
 #[component]
 pub fn TaskRow(
     task: Task,

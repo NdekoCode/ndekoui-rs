@@ -8,7 +8,6 @@ pub enum Aggregation {
 }
 
 impl Aggregation {
-    /// The value of its radio item.
     pub fn value(self) -> &'static str {
         match self {
             Self::Sum => "sum",
@@ -37,7 +36,6 @@ pub struct ValueSpec {
 #[derive(Clone, Debug, PartialEq)]
 pub struct FilterSpec {
     pub field: DimensionId,
-    /// The values that are kept.
     pub values: Vec<&'static str>,
 }
 
@@ -58,7 +56,6 @@ pub enum WellId {
 }
 
 impl WellId {
-    /// The well's name, as its drop target's id.
     pub fn key(self) -> &'static str {
         match self {
             Self::Filters => "filters",
@@ -77,7 +74,6 @@ impl WellId {
         }
     }
 
-    /// How many fields a well holds. One more replaces the last one.
     fn capacity(self) -> usize {
         match self {
             Self::Filters => 3,
@@ -102,8 +98,6 @@ pub const EMPTY_WELLS: Wells = Wells {
     values: Vec::new(),
 };
 
-/// Measures are figures and go to Values; everything else groups or
-/// filters.
 pub fn can_accept(well: WellId, field: FieldId) -> bool {
     let is_measure = field.is_measure();
     if well == WellId::Values {
@@ -178,7 +172,6 @@ pub fn removed(wells: &Wells, field: FieldId) -> Wells {
     }
 }
 
-/// Keeps the first entries and gives the last place to the newcomer.
 fn fitted<Entry: Clone>(entries: &[Entry], entry: Entry, capacity: usize) -> Vec<Entry> {
     let room = capacity.saturating_sub(1);
     let kept_count = room.min(entries.len());
@@ -187,7 +180,6 @@ fn fitted<Entry: Clone>(entries: &[Entry], entry: Entry, capacity: usize) -> Vec
     fitted
 }
 
-/// Only finished runs by default, the usual first question about a status.
 fn default_filter_of(field: DimensionId) -> FilterSpec {
     if field == DimensionId::Status {
         return FilterSpec {
@@ -216,8 +208,6 @@ fn placed_dimension(wells: Wells, field: DimensionId, well: WellId) -> Wells {
     Wells { rows, ..wells }
 }
 
-/// A field sits in one well at a time: placing it takes it out of the well
-/// it was in.
 pub fn placed(wells: &Wells, field: FieldId, well: WellId) -> Wells {
     if !can_accept(well, field) {
         return wells.clone();
@@ -370,8 +360,6 @@ fn holds_value(records: &[&RunRecord], dimension: DimensionId, value: &str) -> b
         .any(|record| record.value_of(dimension) == value)
 }
 
-/// The values of a dimension that the records hold, in the order of the
-/// dimension.
 fn present_values_of(records: &[&RunRecord], dimension: DimensionId) -> Vec<&'static str> {
     let values = dimension_values_of(dimension);
     let present = values
@@ -397,8 +385,6 @@ fn records_with<'a>(
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PivotCell {
     pub value: Option<f64>,
-    /// From 0 to 3 for the cells that are shaded; none for subtotals and
-    /// totals.
     pub heat: Option<usize>,
 }
 
@@ -407,18 +393,14 @@ pub struct PivotRow {
     pub key: String,
     pub label: &'static str,
     pub depth: usize,
-    /// A group row sums its children and can fold them.
     pub is_group: bool,
-    /// One cell per column and value, column by column.
     pub cells: Vec<PivotCell>,
-    /// One total per value, across the columns.
     pub totals: Vec<PivotCell>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct PivotTable {
     pub row_header: &'static str,
-    /// False without a column field: the cells then are the totals.
     pub has_columns: bool,
     pub column_keys: Vec<&'static str>,
     pub values: Vec<ValueSpec>,
@@ -432,8 +414,6 @@ const ALL_COLUMNS: [&str; 1] = [""];
 
 const HEAT_STEPS: usize = 4;
 
-/// What every row of one table shares: the column field, its values and
-/// the figures.
 struct Columns<'a> {
     dimension: Option<DimensionId>,
     keys: &'a [&'static str],
@@ -468,8 +448,6 @@ struct Range {
     max: f64,
 }
 
-/// The range of each value over the rows that are shaded, so a cost never
-/// shades a count.
 fn ranges_of(rows: &[PivotRow], value_count: usize) -> Vec<Range> {
     let empty = Range {
         min: f64::INFINITY,
@@ -533,8 +511,6 @@ fn shaded(rows: Vec<PivotRow>, value_count: usize) -> Vec<PivotRow> {
     shaded_rows.collect()
 }
 
-/// One line of the table: its own cells across the columns, and its
-/// totals.
 struct RowPlace {
     key: String,
     label: &'static str,
@@ -557,8 +533,6 @@ fn is_folded_in(collapsed: &[String], key: &str) -> bool {
     collapsed.iter().any(|candidate| candidate == key)
 }
 
-/// A group row per value of the first row field, and under each open one,
-/// a row per value of the second.
 fn grouped_rows(
     kept: &[&RunRecord],
     group: DimensionId,
@@ -613,8 +587,6 @@ fn row_header_of(group: Option<DimensionId>) -> &'static str {
     field_of(FieldId::Dimension(group)).label
 }
 
-/// Groups the filtered runs by the rows and the column, with a subtotal
-/// per group and a grand total.
 pub fn pivot_of(records: &[RunRecord], wells: &Wells, collapsed: &[String]) -> PivotTable {
     let kept: Vec<&RunRecord> = records
         .iter()

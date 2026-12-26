@@ -13,7 +13,6 @@ use super::samples::{FAILED_TRY_MS, Sample, result_of, sample_of};
 #[derive(Clone, Debug, PartialEq)]
 pub struct Outcome {
     pub run: Run,
-    /// The one line a screen reader hears about the beat. Empty when there is nothing to say.
     pub spoken: String,
 }
 
@@ -61,7 +60,6 @@ fn with_skipped(run: &Run, skipped: &[Step]) -> Run {
     next
 }
 
-/// The time a step already spent in this run: the failed try before a retry.
 fn spent_ms_of(run: &Run, id: &str) -> f64 {
     let Some(step_run) = run.steps.get(id) else {
         return 0.0;
@@ -77,7 +75,6 @@ fn stopped(run: &Run) -> Outcome {
     }
 }
 
-/// The run takes the edge out of a step, then goes on with what it leads to or ends there.
 fn handed_over(run: &Run, target: Option<&Step>, edge_id: String, spoken: &str) -> Outcome {
     let mut taken = run.taken.clone();
     taken.push(edge_id);
@@ -119,7 +116,6 @@ fn streaming_id_of(step: &Step) -> Option<String> {
     Some(agent.id.clone())
 }
 
-/// How the live region names what an approval asks: the request of the sample, else the step.
 fn asked_of(run: &Run, step: &Step) -> String {
     let sample = sample_of(run.sample_id);
     let Some(request) = &sample.request else {
@@ -245,7 +241,6 @@ fn inside_of_output(output: &BranchOutput) -> Vec<Step> {
     inside
 }
 
-/// The steps of every output of `branch` but the one taken.
 fn left_out_of(branch: &BranchStep, taken: &BranchOutput) -> Vec<Step> {
     let mut left_out = Vec::new();
     for other in &branch.outputs {
@@ -258,8 +253,6 @@ fn left_out_of(branch: &BranchStep, taken: &BranchOutput) -> Vec<Step> {
     left_out
 }
 
-/// A branch takes the output that carries the topic of the sample, or its last one when none
-/// does.
 fn routed(run: &Run, workflow: &Workflow, branch: &BranchStep, sample: &Sample) -> Outcome {
     let named = output_named(branch, sample.topic);
     let output = named.or_else(|| branch.outputs.last());
@@ -396,9 +389,6 @@ fn denied(run: &Run, workflow: &Workflow, step: &Step) -> Outcome {
     }
 }
 
-/// Allow lets the run go on. Deny stops its branch there: what was left of the branch is skipped
-/// and the run goes on from the step where the branches join, or ends when the approval sat on
-/// the trunk.
 pub fn decided_run(run: &Run, workflow: &Workflow, decision: Decision) -> Outcome {
     if run.phase != RunPhase::Waiting {
         return unchanged(run);

@@ -18,8 +18,6 @@ const ARRIVING_ARROW: &str = "absolute -translate-x-6 translate-y-6 duration-200
 
 const QUIET_LINK: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 rounded-sm text-[13px] transition-colors outline-none focus-visible:ring-[3px]";
 
-/// A last headline with a primary action whose arrow travels on hover, then the
-/// brand, one row of links and a link to the status page.
 #[component]
 pub fn Footers05() -> Element {
     let icon_class = cn(&[TRAVEL, LEAVING_ARROW]);

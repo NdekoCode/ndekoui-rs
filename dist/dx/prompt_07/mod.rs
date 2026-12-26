@@ -48,12 +48,8 @@ const LIST_BUTTON: &str = "focus-visible:ring-ring/25 relative flex w-full curso
 const HIGHLIGHT: &str =
     "bg-foreground/[0.05] dark:bg-foreground/[0.07] absolute inset-0 rounded-md";
 
-/// The editor of a template fades in when another template opens, on the
-/// ease a tween takes by default.
 const EDITOR_ARRIVAL: Transition = Transition::tween(0.2, CubicBezier::new(0.42, 0.0, 0.58, 1.0));
 
-/// Focuses the template button the sent selector finds once the page
-/// shows it.
 const FOCUS_TEMPLATE: &str = r#"
 const selector = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -65,7 +61,6 @@ requestAnimationFrame(() => {
 enum FieldKind {
     Text,
     Choice(&'static [&'static str]),
-    /// Words around the field leave the prompt with it while it is empty.
     Optional {
         before: &'static str,
         after: &'static str,
@@ -206,8 +201,6 @@ const TEMPLATES: [PromptTemplate; 5] = [
     },
 ];
 
-/// A blank of the demonstration: a text is typed key by key, a choice is
-/// picked at once.
 struct DemoBlank {
     field_id: &'static str,
     value: &'static str,
@@ -219,8 +212,6 @@ struct DemoFill {
     blanks: [DemoBlank; 3],
 }
 
-/// A round opens one of these templates and fills its blanks, a different
-/// one each time.
 const DEMO_FILLS: [DemoFill; 2] = [
     DemoFill {
         template_id: "triage",
@@ -289,7 +280,6 @@ struct TemplatesActions {
     reset: Callback<()>,
 }
 
-/// Runs what the list and the editor do, for a demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct PromptTemplatesHandle {
     actions: CopyValue<Option<TemplatesActions>>,
@@ -376,8 +366,6 @@ fn filled_count_of(template: &PromptTemplate, values: &TemplateValues) -> usize 
     filled.count()
 }
 
-/// The prompt as it will be sent: values in place, an empty optional field
-/// leaves with its words.
 fn final_prompt_of(template: &PromptTemplate, values: &TemplateValues) -> String {
     let mut pieces = String::new();
     for part in template.parts {
@@ -405,7 +393,6 @@ fn final_prompt_of(template: &PromptTemplate, values: &TemplateValues) -> String
     pieces
 }
 
-/// About four characters a token: an estimate, shown as one.
 fn token_estimate_of(prompt: &str) -> usize {
     let length = prompt.encode_utf16().count();
     length.div_ceil(4)
@@ -514,8 +501,6 @@ fn values_for(all: &HashMap<&'static str, TemplateValues>, template_id: &str) ->
     found.cloned().unwrap_or_default()
 }
 
-/// One tab stop for the list: the active template, or the first one when
-/// the active one is filtered out.
 fn tab_stop_of(active_id: &str, matching: &[PromptTemplate]) -> Option<&'static str> {
     let mut shown = matching.iter().filter(|template| template.id == active_id);
     if let Some(active) = shown.next() {
@@ -566,7 +551,6 @@ fn focus_template(list_mark: &str, id: &str) {
     let _ = script.send(selector);
 }
 
-/// A blank written in the sentence, as wide as its text.
 #[component]
 fn InlineText(field: TemplateField, value: String, on_change: EventHandler<String>) -> Element {
     let sizer = sizer_text_of(&value, field.label);
@@ -590,7 +574,6 @@ fn InlineText(field: TemplateField, value: String, on_change: EventHandler<Strin
     }
 }
 
-/// A choice picked in the sentence.
 #[component]
 fn InlineChoice(
     field: TemplateField,
@@ -626,7 +609,6 @@ fn InlineChoice(
     }
 }
 
-/// One piece of the sentence: words, a blank or a choice.
 fn sentence_part_of(
     index: usize,
     part: &TemplatePart,
@@ -671,7 +653,6 @@ fn sentence_part_of(
     }
 }
 
-/// The template as a sentence, its blanks and choices written in place.
 #[component]
 fn TemplateSentence(
     template: PromptTemplate,
@@ -686,7 +667,6 @@ fn TemplateSentence(
     }
 }
 
-/// One piece of the prompt as it will be sent.
 fn preview_part_of(index: usize, part: &TemplatePart, values: &TemplateValues) -> Option<Element> {
     let field = match part {
         TemplatePart::Text(words) => {
@@ -729,7 +709,6 @@ fn preview_part_of(index: usize, part: &TemplatePart, values: &TemplateValues) -
     Some(shown)
 }
 
-/// The prompt as it will be sent, the missing blanks marked.
 #[component]
 fn PreviewText(template: PromptTemplate, values: TemplateValues) -> Element {
     let numbered = template.parts.iter().enumerate();
@@ -739,8 +718,6 @@ fn PreviewText(template: PromptTemplate, values: TemplateValues) -> Element {
     }
 }
 
-/// A template's sentence, its preview and the button that places it in the
-/// composer once every blank it needs is filled.
 #[component]
 fn TemplateEditor(
     template: PromptTemplate,
@@ -850,8 +827,6 @@ fn TemplateEditor(
     }
 }
 
-/// The highlight under the open template, gliding from the one opened
-/// before.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -865,8 +840,6 @@ fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// A template of the list: its title, its number of fields, and the
-/// highlight while it is open.
 #[component]
 fn TemplateRow(
     template: PromptTemplate,
@@ -907,7 +880,6 @@ fn TemplateRow(
     }
 }
 
-/// The templates that match the search, the open one highlighted.
 #[component]
 fn TemplateList(active_id: Signal<&'static str>, query: Signal<String>) -> Element {
     let mut active_id = active_id;
@@ -996,7 +968,6 @@ fn TemplateList(active_id: Signal<&'static str>, query: Signal<String>) -> Eleme
     }
 }
 
-/// The open template's editor, fading in when another one opens.
 #[component]
 fn EditorSlot(
     template_id: &'static str,
@@ -1027,7 +998,6 @@ fn EditorSlot(
     }
 }
 
-/// A list of prompt templates beside the editor of the open one.
 #[component]
 fn PromptTemplates(handle: PromptTemplatesHandle, on_use: EventHandler<String>) -> Element {
     let first_id = TEMPLATES[0].id;
@@ -1114,8 +1084,6 @@ fn steps_of_round(round: usize, templates: PromptTemplatesHandle) -> Vec<Autopla
     steps
 }
 
-/// Prompt templates with blanks written in the sentence itself: each round
-/// opens a template, fills it and places the prompt in the composer.
 #[component]
 pub fn Prompt07() -> Element {
     let mut message = use_signal(String::new);

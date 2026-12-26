@@ -8,9 +8,6 @@ const FILE_INPUT: &str = "file:me-2 file:inline-flex file:h-full file:border-0 f
 
 const SEARCH_INPUT: &str = "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none";
 
-/// A text field on the shared control recipe, in three sizes. Its other
-/// attributes, such as `type` and `placeholder`, reach the `<input>` through
-/// `attributes`.
 #[component]
 pub fn Input(
     #[props(default)] size: ControlSize,

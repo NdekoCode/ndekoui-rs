@@ -10,7 +10,6 @@ use crate::components::select::{ItemLabel, Select, SelectContent, SelectItem};
 
 use super::morphing_label::MorphingLabel;
 
-/// One choice of a ghost select.
 #[derive(PartialEq)]
 pub struct GhostSelectOption {
     pub value: &'static str,
@@ -21,7 +20,6 @@ fn item_label_of(item: &GhostSelectOption) -> ItemLabel {
     ItemLabel::new(item.value, item.label)
 }
 
-/// The label of the choice that holds `value`, or the value itself.
 fn label_of(items: &[GhostSelectOption], value: &str) -> String {
     let selected = items.iter().find(|item| item.value == value);
     let Some(item) = selected else {
@@ -30,8 +28,6 @@ fn label_of(items: &[GhostSelectOption], value: &str) -> String {
     item.label.to_string()
 }
 
-/// A select drawn as a ghost button, its label morphing to the chosen
-/// value.
 #[component]
 pub fn GhostSelect(
     items: &'static [GhostSelectOption],

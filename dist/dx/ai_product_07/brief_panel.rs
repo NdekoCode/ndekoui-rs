@@ -16,18 +16,14 @@ use super::direction_tiles::{ART_STYLE, ART_TRAVEL};
 use super::generate_bar::GenerateBar;
 use super::session::{DirectionState, Phase};
 
-/// Where a script takes the mark of the element it plays.
 const MARK_SLOT: &str = "__MARK__";
 
-/// The brief rises in after the art has started to travel, as
-/// `{ duration: 0.3, ease: EASE_OUT_STRONG, delay: 0.18 }`.
 const REVEAL: &str = r#"
 const part = document.querySelector(`[data-ndekoui-reveal="__MARK__"]`);
 const keyframes = [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }];
 part?.animate?.(keyframes, { duration: 300, delay: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" });
 "#;
 
-/// Under reduced motion the brief only fades in, as `{ duration: 0.2 }`.
 const REVEAL_STILL: &str = r#"
 const part = document.querySelector(`[data-ndekoui-reveal="__MARK__"]`);
 const keyframes = [{ opacity: 0 }, { opacity: 1 }];
@@ -40,7 +36,6 @@ const GRID: &str = "grid grid-cols-2 gap-2 @lg:grid-cols-3";
 
 const SLOT: &str = "bg-foreground/[0.04] overflow-hidden rounded-lg";
 
-/// The number of the next part that rises in, for its mark.
 static NEXT_REVEAL: AtomicU64 = AtomicU64::new(0);
 
 fn next_mark() -> String {
@@ -55,14 +50,11 @@ fn reveal_script_of(should_reduce_motion: bool) -> &'static str {
     REVEAL
 }
 
-/// A part of the brief that rises in each time it mounts, as a keyed
-/// `motion.div` with an `initial`.
 #[component]
 fn Reveal(class: &'static str, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mark = use_hook(next_mark);
     let held_mark = mark.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let reduces = *should_reduce_motion.peek();
         let script = reveal_script_of(reduces);
@@ -140,8 +132,6 @@ fn KeywordField(
     }
 }
 
-/// The brief's keywords, each one a field the person can change until the
-/// options are being made.
 #[component]
 fn Keywords(
     keywords: Vec<String>,
@@ -191,8 +181,6 @@ fn Results(direction: &'static Direction) -> Element {
     }
 }
 
-/// The picked direction's art in the brief, which has travelled from its
-/// tile, as motion's `layoutId`.
 #[component]
 fn BriefArt(direction: &'static Direction, group: TravelGroup) -> Element {
     let part = group.part(direction.id.key());
@@ -208,10 +196,6 @@ fn BriefArt(direction: &'static Direction, group: TravelGroup) -> Element {
     }
 }
 
-/// The brief of the picked direction: its art, palette, type pair and
-/// keywords to edit, the button that generates options, and the options
-/// once they are made. Each new pick draws its art and brief anew. An empty
-/// frame stands in until a direction is picked.
 #[component]
 pub fn BriefPanel(
     state: DirectionState,

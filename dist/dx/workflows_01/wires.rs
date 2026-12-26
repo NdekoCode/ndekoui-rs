@@ -8,25 +8,18 @@ use super::session::{Arrival, Wire};
 
 const LAYER: &str = "pointer-events-none absolute top-0 left-0 size-px overflow-visible";
 
-/// Where the browser can ease a path, a wire follows its step when the step moves along the grid.
 const WIRE: &str = "fill-none stroke-[1.5px] transition-[d,stroke] duration-[150ms,300ms] ease-(--ease-out-strong) [stroke-linecap:round]";
 
-/// A wire that has just been made shows in the brand colour, then settles among the others.
 const LANDED: &str = "starting:stroke-primary";
 
 const HELD: &str = "fill-none stroke-primary stroke-2 [stroke-linecap:round]";
 
-/// The stroke's dashes at `pathLength: 0`, as motion writes them.
 const NOT_DRAWN: &str = "0 1";
 
-/// The stroke's dashes at `pathLength: 1`.
 const DRAWN: &str = "1 1";
 
-/// `DRAW`: the dashes move over 0.5 seconds on `EASE_OUT_STRONG`, beside the path and the stroke
-/// that the class eases.
 const DRAW: &str = "transition-property:d, stroke, stroke-dasharray;transition-duration:150ms, 300ms, 500ms;transition-timing-function:var(--ease-out-strong), var(--ease-out-strong), cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// `REACH`: the dashes move over 0.45 seconds, on `EASE_OUT_STRONG`.
 const REACH: &str = "transition:stroke-dasharray 450ms cubic-bezier(0.23, 1, 0.32, 1)";
 
 fn tone_of(is_lit: bool) -> &'static str {
@@ -49,7 +42,6 @@ fn touches_step(wire: &Wire, step_id: Option<&'static str>) -> bool {
     is_from || is_to
 }
 
-/// Where a drawn stroke stands.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Look {
     NotDrawn,
@@ -57,7 +49,6 @@ enum Look {
     Drawn,
 }
 
-/// Reduced motion shows the stroke drawn from the start.
 fn first_look_of(should_reduce_motion: bool) -> Look {
     if should_reduce_motion {
         return Look::Drawn;
@@ -79,16 +70,12 @@ fn drawn_style_of(look: Look, draw: &'static str) -> Option<&'static str> {
     None
 }
 
-/// A stroke that draws itself once it mounts, as motion's `pathLength` from 0 to 1. Reduced motion
-/// shows it drawn.
 #[component]
 fn DrawnPath(path: String, class: String, draw: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first_look = first_look_of(*should_reduce_motion.peek());
     let mut look = use_signal(|| first_look);
     let mut element = use_signal(|| None::<Rc<MountedData>>);
-    // Effects run once the page has the render, and never on the server. Reading the stroke's box
-    // makes the page take its first look, so the next one moves from it.
     use_effect(move || {
         let Some(mounted) = element() else {
             return;
@@ -118,7 +105,6 @@ fn DrawnPath(path: String, class: String, draw: &'static str) -> Element {
     }
 }
 
-/// Only a wire made from a menu draws itself: one let go by a hand is already where it lands.
 #[component]
 fn WirePath(wire: PlacedWire, is_lit: bool) -> Element {
     let tone = tone_of(is_lit);
@@ -136,8 +122,6 @@ fn WirePath(wire: PlacedWire, is_lit: bool) -> Element {
     }
 }
 
-/// The wires between the steps, lit where they touch the selected one, and Yes and No where each
-/// leaves a condition.
 #[component]
 pub fn WireLayer(layout: CanvasLayout, selected_id: Option<&'static str>) -> Element {
     rsx! {
@@ -162,7 +146,6 @@ pub fn WireLayer(layout: CanvasLayout, selected_id: Option<&'static str>) -> Ele
     }
 }
 
-/// The wire a pointer holds. Only this path draws again while the pointer moves.
 #[component]
 fn LivePath(live: ReadSignal<Option<String>>) -> Element {
     let Some(path) = live() else {
@@ -175,13 +158,10 @@ fn LivePath(live: ReadSignal<Option<String>>) -> Element {
     }
 }
 
-/// The wire the demonstration holds out, from its port to the step it aims at, and the wire a
-/// pointer holds.
 #[component]
 pub fn HeldLayer(demo_path: Option<String>, live: ReadSignal<Option<String>>) -> Element {
     rsx! {
         svg { "aria-hidden": "true", class: LAYER,
-            // Keyed on its path: another aim draws a new wire.
             for path in demo_path {
                 DrawnPath {
                     key: "{path}",

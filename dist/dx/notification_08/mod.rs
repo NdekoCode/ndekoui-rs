@@ -13,7 +13,6 @@ const LINK: &str = concat!(
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
 );
 
-/// The info notice with a link to read more.
 #[component]
 pub fn Notification08() -> Element {
     let mut is_visible = use_signal(|| true);

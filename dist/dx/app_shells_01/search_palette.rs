@@ -23,7 +23,6 @@ fn heading_of(group: &NavGroup) -> &'static str {
     "Personal"
 }
 
-/// The search field of the sidebar; it opens the command palette.
 #[component]
 pub fn SearchTrigger(on_open: EventHandler<()>) -> Element {
     let classes = cn(&[CONTROL_RECIPE, SEARCH_TRIGGER]);
@@ -39,7 +38,6 @@ pub fn SearchTrigger(on_open: EventHandler<()>) -> Element {
     }
 }
 
-/// The command palette: a new task, then every page of the sidebar under its group.
 #[component]
 pub fn CommandPalette(
     open: bool,

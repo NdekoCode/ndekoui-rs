@@ -8,7 +8,6 @@ use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
 use self::parts::collapse::surface_collapse_of;
 
-/// A one-line notice about a change ahead.
 #[component]
 pub fn Notification04() -> Element {
     let mut is_visible = use_signal(|| true);

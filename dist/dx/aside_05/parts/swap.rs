@@ -9,8 +9,6 @@ const SWAP: &str = "relative inline-flex items-center";
 
 const CONTENT: &str = "inline-flex items-center gap-[inherit] whitespace-nowrap";
 
-/// What one key shows: the swap keeps the last content of a key that
-/// leaves, as the React part keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct SwapContent {
     key: String,
@@ -21,13 +19,9 @@ fn key_of_content(content: &SwapContent) -> String {
     content.key.clone()
 }
 
-/// Content that becomes another: the old one leaves while the new one
-/// arrives in its place. The leaving content keeps what it showed.
 #[component]
 pub fn Swap(
-    /// Changes when the content becomes another one.
-    #[props(into)]
-    swap_key: String,
+    #[props(into)] swap_key: String,
     #[props(default)] kind: SwapKind,
     #[props(into)] class: Option<String>,
     children: Element,
@@ -56,7 +50,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

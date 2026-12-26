@@ -20,8 +20,8 @@
       "path": "registry/dioxus/lib/run_session.rs",
       "type": "registry:lib",
       "target": "src/components/lib/run_session.rs",
-      "sha256": "0c584d9ebd51ae11479c04c2ecf41283bf7dc3976545a44d3690f894a184c73d",
-      "content": "//! An agent run played as a session: each step's events land together,\n//! the way a backend sends them in one message, and the resting state\n//! spreads their times the way the script does. The code ships in\n//! `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::lib::run_session::{RunStep, batch, reduce_batch, resting_of};\n//!\n//! let script: Vec<RunStep> = vec![batch(300.0, vec![RunEvent::RunStarted { title: None }])];\n//! let resting = resting_of(initial.clone(), &script, apply_batch_at);\n//! let config = SessionConfig::new(reduce_batch, initial, resting, script, 4000.0);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::run_session::{\n    RESTING_EPOCH_MS, RunBatch, RunStep, apply_batch_at, batch, batch_of, reduce_batch, resting_of,\n};\n"
+      "sha256": "cae7a34330e1f2e6cb22fcdafd5def5252ef75fe888eff5438bc720abbe674bd",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::run_session::{\n    RESTING_EPOCH_MS, RunBatch, RunStep, apply_batch_at, batch, batch_of, reduce_batch, resting_of,\n};\n"
     }
   ],
   "categories": [

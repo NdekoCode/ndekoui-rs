@@ -7,8 +7,6 @@ use super::brand_mark::LoomboardMark;
 use super::desktop_nav::DesktopNav;
 use super::mobile_menu::{MobileMenuPanel, MobileMenuTrigger};
 
-/// The site navbar: a menu panel that resizes and slides between Product,
-/// Solutions and Resources, with an expanding menu on phones.
 #[component]
 pub fn SiteHeader() -> Element {
     let mut is_open = use_signal(|| false);

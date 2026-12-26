@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/alert/alert_04.rs",
       "type": "registry:component",
       "target": "src/components/alert/alert_04.rs",
-      "sha256": "3e03d6f7e7af0a27ad20da5b1d1b867e1aa9dae4edf0f704a8a8a170766146d3",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// The same error drawn on the soft destructive pair.\n#[component]\npub fn Alert04() -> Element {\n    rsx! {\n        div {\n            role: \"alert\",\n            class: \"bg-destructive/10 text-destructive-ink hairline-ring ring-destructive/25 flex items-start gap-3 rounded-xl px-4 py-2.5\",\n            StatusOrb { tone: StatusOrbTone::Error, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\",\n                \"The export failed. Try again in a few minutes.\"\n            }\n        }\n    }\n}\n"
+      "sha256": "bb7aa83b082e64875c7d28adf1761af8a2be9477a37ac4c347783d2e8b9a0dd7",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n#[component]\npub fn Alert04() -> Element {\n    rsx! {\n        div {\n            role: \"alert\",\n            class: \"bg-destructive/10 text-destructive-ink hairline-ring ring-destructive/25 flex items-start gap-3 rounded-xl px-4 py-2.5\",\n            StatusOrb { tone: StatusOrbTone::Error, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\",\n                \"The export failed. Try again in a few minutes.\"\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

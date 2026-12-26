@@ -29,19 +29,14 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::live_region::LiveRegion;
 use crate::components::segments::{Segment, Segments};
 
-/// One line of the chart.
 #[derive(Clone, Debug, PartialEq)]
 struct LineSeries {
     id: &'static str,
     name: &'static str,
-    /// Fixed per series, so a colour always names the same thing whatever else is shown.
     series: SeriesSlot,
-    /// One value per label.
     values: Vec<f64>,
 }
 
-/// A source of visits and how its sample history is drawn: visits on the first day, the visits
-/// gained each day, and how far a day strays from the trend.
 struct Source {
     id: &'static str,
     name: &'static str,
@@ -56,7 +51,6 @@ const PLOT_HEIGHT: f64 = 176.0;
 
 const MAX_LINES: f64 = 4.0;
 
-/// Every line is drawn through this many points, so a week can glide into a quarter.
 const MORPH_POINTS: usize = 90;
 
 const FALLBACK_WIDTH: f64 = 360.0;
@@ -65,7 +59,6 @@ const TITLE: &str = "Visits by source";
 
 const POSITION_NOUN: &str = "day";
 
-/// Twice the longest period, so every period has the same span before it to compare with.
 const HISTORY_DAYS: usize = 180;
 
 const WEEKEND_FACTOR: f64 = 0.72;
@@ -120,7 +113,6 @@ fn is_hidden_in(hidden_ids: &[String], id: &str) -> bool {
     hidden_ids.iter().any(|hidden_id| hidden_id == id)
 }
 
-/// With every series off the plot keeps the scale of all of them, so its lines do not jump.
 fn scale_of(series: &[LineSeries], visible: &[LineSeries]) -> Scale {
     let scaled = scaled_series_of(series, visible);
     let values: Vec<f64> = scaled
@@ -166,7 +158,6 @@ fn hidden_line_of(is_hidden: bool) -> &'static str {
     ""
 }
 
-/// The bubble sits above the highest line at that position.
 fn readout_top_of(visible: &[LineSeries], index: usize, scale: &Scale) -> f64 {
     visible
         .iter()
@@ -288,7 +279,6 @@ fn series_of(histories: &[Vec<f64>], days: usize) -> Vec<LineSeries> {
         .collect()
 }
 
-/// The visits of the sources still on the plot, over the period and over the same span before it.
 fn totals_of(histories: &[Vec<f64>], days: usize, hidden_ids: &[String]) -> (f64, f64) {
     let mut current = 0.0;
     let mut previous = 0.0;
@@ -321,8 +311,6 @@ fn periods() -> Vec<Segment> {
     ]
 }
 
-/// Lines for one to three series over the same positions, with a legend that takes a series off
-/// the plot and puts it back, and a readout that follows the pointer or the arrow keys.
 #[component]
 fn LineChart(
     labels: Vec<String>,
@@ -449,11 +437,8 @@ fn LineChart(
     }
 }
 
-/// The visits of the period in one figure, and how they changed on the span before it.
 #[component]
 fn Headline(total: f64, change: String) -> Element {
-    // Alone on its line, the phrase takes its new width at once: its words still roll, and no
-    // width is animated frame by frame.
     let change_widths = vec![change.clone()];
     rsx! {
         div { class: "flex flex-col gap-0.5",
@@ -472,8 +457,6 @@ fn Headline(total: f64, change: String) -> Element {
     }
 }
 
-/// Visits by source over 7, 30 or 90 days. The demonstration reads the month, switches to the
-/// quarter, takes Referral off the plot and back, then reads a week.
 #[component]
 pub fn Chart01() -> Element {
     let histories = use_hook(histories_of);

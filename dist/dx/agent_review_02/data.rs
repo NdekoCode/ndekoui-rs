@@ -1,6 +1,5 @@
 use crate::components::agent_run::SeriesSlot;
 
-/// The pull request under review.
 pub struct PullRequest {
     pub title: &'static str,
     pub file: &'static str,
@@ -13,7 +12,6 @@ pub const PULL_REQUEST: PullRequest = PullRequest {
     commit: "a1b2c3d",
 };
 
-/// The agent that replies on the threads.
 pub struct Coder {
     pub name: &'static str,
     pub series: SeriesSlot,
@@ -40,8 +38,6 @@ pub struct DiffLine {
     pub text: &'static str,
 }
 
-/// The line the demonstration comments on, and the one the suggestion
-/// rewrites.
 pub const TARGET_LINE: &str = "divide";
 
 pub const OLD_THREAD_LINE: &str = "loop";
@@ -136,7 +132,6 @@ const GUARD_LINES: [DiffLine; 3] = [
     },
 ];
 
-/// Whether `key` is one of the lines the suggestion adds.
 pub fn is_guard_key(key: &str) -> bool {
     GUARD_LINES.iter().any(|line| line.key == key)
 }
@@ -151,7 +146,6 @@ pub fn file_lines_of(has_guard: bool) -> Vec<DiffLine> {
     lines
 }
 
-/// The change the agent proposes, as its own small diff.
 pub const SUGGESTION: [DiffLine; 4] = [
     GUARD_LINES[0],
     GUARD_LINES[1],
@@ -174,7 +168,6 @@ pub const OLD_COMMENT: &str = "Could this be a reduce?";
 pub const OLD_REPLY: &str =
     "A loop reads plainer here and matches the rest of the file, so I kept it.";
 
-/// A line of the file with its numbers before and after the change.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct NumberedLine {
     pub line: DiffLine,
@@ -182,7 +175,6 @@ pub struct NumberedLine {
     pub new_number: Option<u32>,
 }
 
-/// The file's diff starts at line 12 on both sides.
 const FIRST_NUMBER: u32 = 11;
 
 pub fn numbered(lines: &[DiffLine]) -> Vec<NumberedLine> {

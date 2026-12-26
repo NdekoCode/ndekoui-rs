@@ -17,8 +17,6 @@ const WOBBLE_LAP_MS: f64 = 1200.0;
 
 const DOT_STEP_MS: f64 = WOBBLE_LAP_MS / 8.0;
 
-/// Reaches are in dot sizes, so the same keyframes serve every size of the
-/// mark.
 const REST_REACH: f64 = -200.0;
 
 const OUT_REACH: f64 = -258.0;
@@ -50,8 +48,6 @@ const REST_POSE: DotPose = DotPose {
     opacity: REST_OPACITY,
 };
 
-/// Under reduced motion the ring rests on one moment of its wobble, the
-/// bulge near the top right.
 const STILL_POSES: [DotPose; DOT_COUNT] = [
     DotPose {
         reach: -192.0,
@@ -127,8 +123,6 @@ fn wobble_keyframes_of(index: usize) -> String {
     keyframes_json(&frames)
 }
 
-/// Each dot pushes out from the ring and sways back in turn, so a bulge
-/// travels round it.
 fn wobble_specs() -> Vec<LoopSpec> {
     let mut specs = Vec::new();
     for index in 0..DOT_COUNT {
@@ -166,7 +160,6 @@ fn dots_layer_of(is_done: bool) -> &'static str {
     "opacity-100 duration-200"
 }
 
-/// The ring drawing itself closed round a check.
 #[component]
 fn RingStrokes() -> Element {
     let ring = use_drawn_stroke(0.42, 0.0);
@@ -222,8 +215,6 @@ fn RingMark(size: ThinkingSize, is_done: bool, can_loop: bool, is_still: bool) -
     }
 }
 
-/// A planner's turn whose thinking ring walks through its labels and lands
-/// on done.
 #[component]
 pub fn Loading01() -> Element {
     rsx! {
@@ -236,20 +227,11 @@ pub fn Loading01() -> Element {
     }
 }
 
-/// A thinking status: eight dots on a ring push out and sway back in turn,
-/// so a bulge travels round it, beside a label a soft light passes over.
-/// When the work is done the dots fade as the ring draws itself closed
-/// round a check.
 #[component]
 fn ThinkingRing(
-    /// What the agent is doing, beside the mark and read by screen readers.
-    #[props(into, default = DEFAULT_LABEL.to_string())]
-    label: String,
+    #[props(into, default = DEFAULT_LABEL.to_string())] label: String,
     #[props(default)] size: ThinkingSize,
-    /// The work is over: the mark lands on its done state and the label
-    /// stops shimmering.
-    #[props(default)]
-    is_done: bool,
+    #[props(default)] is_done: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let gate = use_loop_gate(!is_done);

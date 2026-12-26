@@ -55,8 +55,6 @@ const PROJECTS: [GhostSelectOption; 2] = [
     },
 ];
 
-/// An account type and a project picked in place, the links, settings and
-/// the account.
 #[component]
 pub fn Navbar13() -> Element {
     let (active_label, navigate) = use_active_link("");

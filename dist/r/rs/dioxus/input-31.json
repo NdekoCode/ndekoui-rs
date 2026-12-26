@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_31.rs",
       "type": "registry:component",
       "target": "src/components/input/input_31.rs",
-      "sha256": "8f1b674699286a6477f9792730a6ee23063a975ee695c067068632405875a672",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::lib::recipes::ControlSize;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A small label sitting on the top edge of the field.\n#[component]\npub fn Input31() -> Element {\n    rsx! {\n        Field { class: \"relative w-full max-w-xs\",\n            FieldLabel { class: \"bg-card absolute start-2 top-0 z-10 -translate-y-1/2 px-1 text-xs\",\n                \"Email\"\n            }\n            Input {\n                size: ControlSize::Lg,\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n            }\n        }\n    }\n}\n"
+      "sha256": "93f5338b251ff106cbef1ee8d11bf252d087270c95bd864aa380472172349ebe",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::lib::recipes::ControlSize;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input31() -> Element {\n    rsx! {\n        Field { class: \"relative w-full max-w-xs\",\n            FieldLabel { class: \"bg-card absolute start-2 top-0 z-10 -translate-y-1/2 px-1 text-xs\",\n                \"Email\"\n            }\n            Input {\n                size: ControlSize::Lg,\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

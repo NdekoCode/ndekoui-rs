@@ -1,14 +1,3 @@
-//! The stage of the point field, as page JavaScript: Dioxus desktop and
-//! mobile run Rust outside the webview, so the canvas is drawn in the page.
-
-/// `mountStage(canvas, scene, { isStill })` and what it needs. It sizes the
-/// canvas to its box and the screen density, reads the hue from the canvas
-/// `color` and the neutral from its `text-decoration-color`, follows size,
-/// theme and density changes, and runs the scene at 24 frames a second only
-/// while the canvas shows and motion is allowed. Scroll wakes the loop. A
-/// scene is `{ ink(inks), fit(surface, isStill), draw(surface),
-/// step(surface, seconds) }`; `step` gives back how long to wait for the
-/// next frame, `NEXT_FRAME` or `AT_REST`.
 pub const CANVAS_STAGE_JS: &str = r#"
 const MAX_PIXEL_RATIO = 2;
 const FRAMES_PER_SECOND = 24;

@@ -44,7 +44,6 @@ const SECTIONS: [Section; 4] = [
     },
 ];
 
-/// Settings sections led by an icon tile, a title and a description.
 #[component]
 pub fn Accordion09() -> Element {
     let default_value = vec!["two-step".to_string()];

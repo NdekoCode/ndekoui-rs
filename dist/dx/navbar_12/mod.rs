@@ -27,8 +27,6 @@ const LINKS: [NavLinkItem; 3] = [
     },
 ];
 
-/// Links with icons, the logo in the middle, the account and an upgrade
-/// button.
 #[component]
 pub fn Navbar12() -> Element {
     let (active_label, navigate) = use_active_link("Home");

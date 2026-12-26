@@ -81,7 +81,6 @@ pub enum StepKind {
     Loop,
 }
 
-/// `KIND_WORD[kind]`.
 pub fn kind_word_of(kind: StepKind) -> &'static str {
     match kind {
         StepKind::Trigger => "Trigger",
@@ -95,7 +94,6 @@ pub fn kind_word_of(kind: StepKind) -> &'static str {
     }
 }
 
-/// A value may name what an earlier step gave, between braces: {{order.id}}.
 #[derive(Clone, PartialEq, Debug)]
 pub struct ToolSetup {
     pub tool_id: ToolId,
@@ -129,7 +127,6 @@ pub struct AgentSetup {
     pub remembers: bool,
     pub retries: bool,
     pub output_name: String,
-    /// The parts of a structured answer, read as {{topic.order}}. Empty when the agent writes plain text.
     pub output_parts: Vec<String>,
 }
 
@@ -233,7 +230,6 @@ pub struct OutputStep {
 pub struct AgentStep {
     pub id: String,
     pub name: String,
-    /// What its picture is drawn from. It stays the same when the step is renamed.
     pub seed: String,
     pub series: SeriesSlot,
     pub agent: AgentSetup,
@@ -352,14 +348,12 @@ impl Step {
         }
     }
 
-    /// `{ ...step, name }`.
     pub fn with_name(&self, name: String) -> Step {
         let mut next = self.clone();
         *next.name_mut() = name;
         next
     }
 
-    /// `{ ...step, id }`.
     pub fn with_id(&self, id: String) -> Step {
         let mut next = self.clone();
         *next.id_mut() = id;
@@ -367,14 +361,12 @@ impl Step {
     }
 }
 
-/// A flow runs downwards. The outputs of a branch run side by side, then join at the step after it.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Workflow {
     pub name: String,
     pub steps: Vec<Step>,
 }
 
-/// Where a new step goes: after a step of the same list, first in an output of a branch, or at the end of the flow.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum InsertAt {
     After {
@@ -389,7 +381,6 @@ pub enum InsertAt {
 
 pub const BRANCH_MIN_OUTPUTS: usize = 2;
 
-/// The product setup of a trigger, a tool or an output, or None for a step without one.
 pub fn tool_setup_of(step: &Step) -> Option<&ToolSetup> {
     match step {
         Step::Trigger(step) => Some(&step.tool),

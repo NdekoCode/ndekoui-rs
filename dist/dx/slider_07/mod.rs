@@ -15,7 +15,6 @@ fn is_labelled_tick(tick: i32) -> bool {
     remainder == 0
 }
 
-/// `class` when `is_set`, else nothing, as `is_set && class` gives `cn`.
 fn class_when(is_set: bool, class: &'static str) -> &'static str {
     if is_set {
         return class;
@@ -23,7 +22,6 @@ fn class_when(is_set: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// A tick for every month and a number on every other one.
 #[component]
 pub fn Slider07() -> Element {
     let default_value = vec![5.0];

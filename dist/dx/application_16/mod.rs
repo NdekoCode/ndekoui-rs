@@ -43,16 +43,12 @@ use self::session::{LOOP_AFTER_MS, MarketingAction, initial, reducer, resting, s
 use self::traffic_line::TrafficLine;
 use self::week_strip::WeekStrip;
 
-/// The width of the `@3xl` container variant: under it the sections live in a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const MAIN: &str = "bg-background @3xl:hairline-ring @3xl:ring-border flex min-w-0 flex-1 flex-col overflow-hidden @3xl:rounded-xl @3xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
 const PAIR: &str = "grid gap-4 @3xl/page:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]";
 
-/// Scrolls the page of the block to the card of a section, 16px under the top of the page, or
-/// to the top when no card names the section. It takes the block's autoplay mark, the section
-/// and the scroll behaviour.
 const SCROLL_TO_SECTION: &str = r#"
 const [mark, section, behavior] = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -72,8 +68,6 @@ const top = Math.max(offset - 16, 0);
 scroller.scrollTo({ top, behavior });
 "#;
 
-/// Focuses what a selector finds in the block, once the page has drawn the change. It takes the
-/// block's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -82,8 +76,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as inert too, so a page
-/// that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -98,7 +90,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> &'static str {
     "smooth"
 }
 
-/// Scrolls the page of the block `mark` names to the card of `section`.
 fn scroll_to_section(mark: Option<String>, section: SectionId, behavior: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -107,7 +98,6 @@ fn scroll_to_section(mark: Option<String>, section: SectionId, behavior: &'stati
     let _ = script.send((mark, section.value(), behavior));
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -116,11 +106,6 @@ fn focus_later(mark: Option<String>, selector: &'static str) {
     let _ = script.send((mark, selector));
 }
 
-/// A marketing dashboard: leads by origin, goals, traffic against the period before, clicks by
-/// channel, the conversion funnel, this week's campaigns and a table of every campaign. The
-/// period, the sort and the campaign a person finds play as a demonstration until they take
-/// over. Nothing calls a network: a real analytics source plugs in at the period and the
-/// campaign.
 #[component]
 pub fn Application16() -> Element {
     let session = use_session(SessionConfig::new(

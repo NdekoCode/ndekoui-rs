@@ -44,7 +44,6 @@ const BLOCK_KINDS: &[BlockKind] = &[
     },
 ];
 
-/// Block types on key cap tiles with a one line description.
 #[component]
 pub fn Dropdown14() -> Element {
     let class = cn(&[&button_variants(ButtonVariant::Ghost, ButtonSize::Icon)]);

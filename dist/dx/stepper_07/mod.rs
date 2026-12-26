@@ -35,7 +35,6 @@ const BAR: &str = concat!(
     "data-[state=active]:after:scale-x-100 data-[state=active]:after:duration-300 data-[state=completed]:after:scale-x-100 data-[state=completed]:after:duration-300",
 );
 
-/// Bars with a title under each, clickable to jump to a step.
 #[component]
 pub fn Stepper07() -> Element {
     rsx! {

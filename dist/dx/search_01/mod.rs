@@ -79,19 +79,14 @@ const HIDDEN_BY_TYPE: &str = "bg-foreground/[0.025] flex flex-col items-center g
 
 const FIELD_GLYPH: &str = "text-muted-foreground pointer-events-none absolute start-4 top-1/2 size-[18px] -translate-y-1/2";
 
-/// Where the script below takes the id of the search field.
 const FIELD_SLOT: &str = "__FIELD__";
 
-/// A pick replaces the part of the page that held the focus: a keyboard, which leaves the control
-/// it used focus-visible, goes back to the field. A script reads the focus, since Dioxus desktop
-/// and mobile run Rust outside the page.
 const RETURN_TO_FIELD: &str = r#"
 if (document.activeElement?.matches(':focus-visible')) {
   document.getElementById(__FIELD__)?.focus();
 }
 "#;
 
-/// Clicks the result whose id it receives, so Enter opens it as a press would.
 const CLICK_OPTION: &str = r#"
 const optionId = await dioxus.recv();
 document.getElementById(optionId)?.click();
@@ -115,7 +110,6 @@ fn results_word_of(count: usize) -> &'static str {
     "results"
 }
 
-/// Below a millisecond the clock of the browser is too coarse to say more.
 fn timing_of(search_ms: f64) -> String {
     if search_ms < 1.0 {
         return "in under 1 ms".to_string();
@@ -206,7 +200,6 @@ fn return_keyboard_to_field(field_id: &str) {
     let _ = document::eval(&source);
 }
 
-/// Opens the result Enter points at: the highlighted one, else the first.
 fn open_active(list_id: &str, active_index: i32) {
     let index = active_index.max(0);
     let option_id = option_id_of(list_id, index);
@@ -214,7 +207,6 @@ fn open_active(list_id: &str, active_index: i32) {
     let _ = script.send(option_id);
 }
 
-/// Searches people often run, one press away.
 #[component]
 fn PopularSearches(
     on_pick: EventHandler<String>,
@@ -238,8 +230,6 @@ fn PopularSearches(
     }
 }
 
-/// A docs search: results as you type with the words marked, counts per type of page, pages of
-/// results, and a correction when a misspelled word finds nothing.
 #[component]
 pub fn Search01() -> Element {
     let session = use_session(SessionConfig::new(

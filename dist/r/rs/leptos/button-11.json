@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_11.rs",
       "type": "registry:component",
       "target": "src/components/button/button_11.rs",
-      "sha256": "fd9f13cfa16b7319130f286f590e85b901260b6e46a22a03bdd564f13376c388",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill with a chevron that hints at more choices.\n#[component]\npub fn Button11() -> impl IntoView {\n    view! {\n        <Button>\n            \"Export\"\n            <ChevronDownIcon class=\"-me-1 opacity-60\" />\n        </Button>\n    }\n}\n"
+      "sha256": "310ed43b57cedff13effca02fcce62200381cd86df9c73f7f832c821265473da",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button11() -> impl IntoView {\n    view! {\n        <Button>\n            \"Export\"\n            <ChevronDownIcon class=\"-me-1 opacity-60\" />\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

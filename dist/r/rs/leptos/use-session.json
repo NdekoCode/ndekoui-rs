@@ -21,8 +21,8 @@
       "path": "registry/leptos/hooks/use_session.rs",
       "type": "registry:hook",
       "target": "src/components/hooks/use_session.rs",
-      "sha256": "c76b183c2ae18d55bf3e72338b05e6b7a7c1d2f6c2114c16df8e2f78eb306a6b",
-      "content": "//! Plays a scripted session into a reducer while the block is on screen.\n//! The agent's part always plays; the person's part is demonstrated until\n//! the first press or key inside the block, then waits for the person.\n//! Under reduced motion the block shows its resting state. The hook ships\n//! in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_session::{\n//!     Session, SessionConfig, SessionStep, StepBy, use_session,\n//! };\n//!\n//! let config = SessionConfig::new(reduce, initial(), resting(), script(), 4000.0);\n//! let Session { node_ref, state, act, pressed, .. } = use_session::<Div, _, _>(config);\n//! view! { <div node_ref=node_ref>...</div> }\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::session::{\n    PRESS_LEAD_MS, Session, SessionConfig, SessionStep, StepBy, use_session,\n};\n"
+      "sha256": "3c203cf2d44546cc9e40b07b19668404f3e17510868b7fe988e41c19669ceb76",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::session::{\n    PRESS_LEAD_MS, Session, SessionConfig, SessionStep, StepBy, use_session,\n};\n"
     }
   ],
   "categories": [

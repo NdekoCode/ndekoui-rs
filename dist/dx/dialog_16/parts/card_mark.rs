@@ -1,7 +1,3 @@
-//! The mark at the end of a card number field: the card's image once its
-//! type is known, as react-payment-inputs' `getCardImageProps` draws it,
-//! else a card icon.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CreditCardIcon;
 use ndekoui_dioxus::payment_card::{
@@ -10,7 +6,6 @@ use ndekoui_dioxus::payment_card::{
 
 const CARD_MARK: &str = "text-muted-foreground/80 pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 peer-disabled:opacity-50";
 
-/// The card's image at the end of the number field, else a card icon.
 #[component]
 pub fn CardMark(card_type: Option<CardType>) -> Element {
     rsx! {

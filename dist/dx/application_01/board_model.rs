@@ -1,6 +1,3 @@
-//! The board's view of the tasks: a lane per status in board order, the
-//! card each task shows, and the order the lanes give back to the tasks.
-
 use std::collections::{HashMap, HashSet};
 
 use ndekoui_dioxus::icons::Icon;
@@ -9,13 +6,10 @@ use super::data::{BOARD_ORDER, IssueTypeId, PriorityId, Size, StatusId, Task, st
 use super::task_edits::{TaskPatch, patched_task};
 use super::task_model::{status_of, task_key_of};
 
-/// A lane of the board is a status.
 pub type LaneId = StatusId;
 
-/// The task ids of each lane, at the index `lane as usize`.
 pub type Columns = [Vec<String>; 5];
 
-/// How a lane shows: the name, colour and icon of its status.
 #[derive(Clone, Copy)]
 pub struct LaneMeta {
     pub label: &'static str,
@@ -23,7 +17,6 @@ pub struct LaneMeta {
     pub icon: Icon,
 }
 
-/// What a card of the board shows of its task.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BoardCard {
     pub id: String,
@@ -39,7 +32,6 @@ pub struct BoardCard {
     pub is_tracked: bool,
 }
 
-/// The lane of a status, React's `LANES` entry for it.
 pub fn lane_meta_of(id: LaneId) -> LaneMeta {
     let status = status_of(id);
     LaneMeta {
@@ -73,7 +65,6 @@ fn card_of(task: &Task) -> BoardCard {
     }
 }
 
-/// The card of each task, by task id.
 pub fn cards_of(tasks: &[Task]) -> HashMap<String, BoardCard> {
     let mut cards = HashMap::new();
     for task in tasks {
@@ -83,7 +74,6 @@ pub fn cards_of(tasks: &[Task]) -> HashMap<String, BoardCard> {
     cards
 }
 
-/// The task ids of each lane, in the order of the tasks.
 pub fn columns_of(tasks: &[Task]) -> Columns {
     let mut columns = Columns::default();
     for task in tasks {
@@ -100,8 +90,6 @@ fn moved_task(task: &Task, status: StatusId) -> Task {
     patched_task(task, TaskPatch::Status(status))
 }
 
-/// The board order becomes the order of the tasks, and each lane the status
-/// of its cards. Tasks no lane holds keep their order after them.
 pub fn tasks_in_columns_of(tasks: &[Task], columns: &Columns) -> Vec<Task> {
     let mut placed: Vec<Task> = Vec::new();
     let mut placed_ids: HashSet<&str> = HashSet::new();

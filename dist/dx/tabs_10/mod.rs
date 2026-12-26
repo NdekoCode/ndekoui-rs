@@ -48,7 +48,6 @@ const SEGMENT: &str = concat!(
     "not-first-of-type:hairline-l border-foreground/12 dark:border-foreground/15",
 );
 
-/// An outlined pill of tabs with icons, the active segment tinted.
 #[component]
 pub fn Tabs10() -> Element {
     rsx! {

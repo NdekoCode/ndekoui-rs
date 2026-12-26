@@ -24,7 +24,6 @@ const VISIBILITY_OPTIONS: [VisibilityOption; 3] = [
     },
 ];
 
-/// Three options stacked, one of them always picked.
 #[component]
 pub fn Radio01() -> Element {
     let id = use_id();

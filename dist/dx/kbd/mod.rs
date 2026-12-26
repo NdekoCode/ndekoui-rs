@@ -5,8 +5,6 @@ const KBD: &str = "keycap-3d text-muted-foreground pointer-events-none inline-fl
 
 const KBD_GROUP: &str = "inline-flex items-center gap-1";
 
-/// A key cap for shortcuts. Its other attributes reach the `<kbd>` through
-/// `attributes`.
 #[component]
 pub fn Kbd(
     #[props(into)] class: Option<String>,
@@ -21,7 +19,6 @@ pub fn Kbd(
     }
 }
 
-/// Key caps side by side, such as ⌘ and K.
 #[component]
 pub fn KbdGroup(
     #[props(into)] class: Option<String>,

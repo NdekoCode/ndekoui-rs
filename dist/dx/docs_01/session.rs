@@ -26,9 +26,7 @@ pub struct DocsState {
     pub is_command_copied: bool,
     pub is_page_copied: bool,
     pub nav_query: String,
-    /// The heading the demonstration scrolls the frame to, or the top of the page.
     pub read_to: &'static str,
-    /// Counts the requests, so asking twice for the same place still scrolls.
     pub read_request: u32,
     pub spoken: String,
 }
@@ -149,8 +147,6 @@ fn read_to(after: f64, heading: &'static str) -> Step {
     SessionStep::new(after, DocsAction::ReadTo { heading }).by(StepBy::Demo)
 }
 
-/// A developer switches the command to their package manager, copies it, reads the manual steps
-/// further down, looks for the flag pages in the sidebar, and puts everything back as it was.
 pub fn script() -> Vec<Step> {
     let mut steps = vec![
         manager(1500.0, Manager::Npm),

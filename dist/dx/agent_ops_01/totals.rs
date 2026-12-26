@@ -64,7 +64,6 @@ fn PeriodLabel(subject: &'static str, period: PeriodId) -> Element {
     }
 }
 
-/// Waiting on you is what waits now, whatever the period.
 #[component]
 pub fn TotalsBand(totals: Totals, period: PeriodId) -> Element {
     let runs = f64::from(totals.runs);

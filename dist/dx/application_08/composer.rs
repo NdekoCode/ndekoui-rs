@@ -31,8 +31,6 @@ fn button_label_of(is_running: bool) -> &'static str {
     "Send the message"
 }
 
-/// Where the person writes to the assistant: Enter sends while the field
-/// can send, and the button stops the run while it works.
 #[component]
 pub fn Composer(
     draft: String,
@@ -49,8 +47,6 @@ pub fn Composer(
     let send_class = pressed_solid_of(is_send_pressed);
     let cannot_send = !can_send;
     let is_disabled = cannot_send && !is_running;
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_value = is_mounted().then_some(draft);
     let handle_keys = move |event: KeyboardEvent| {
         if !is_send_key(&event) {

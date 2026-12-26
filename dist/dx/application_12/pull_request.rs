@@ -66,14 +66,10 @@ fn stage_key_of(stage: Stage) -> &'static str {
     }
 }
 
-/// The pull request the agent asks to open, with Allow and Deny. Enter on
-/// the card allows, Escape anywhere in it denies.
 #[component]
 fn RequestBody(pressed: Option<&'static str>, on_decide: EventHandler<Decision>) -> Element {
     let title_id = use_id();
     let keys_id = use_id();
-    // Focus events do not bubble: this is true only while the card itself
-    // holds the focus, as `event.target === event.currentTarget` in React.
     let mut is_card_focused = use_signal(|| false);
     let is_allow_pressed = pressed == Some("allow");
     let allow_class = pressed_solid_of(is_allow_pressed);
@@ -195,8 +191,6 @@ fn result_line_of(stage: Stage) -> &'static str {
     OPENED_LINE
 }
 
-/// What became of the request. Keyed by stage in React: the line comes
-/// back and fades in.
 #[component]
 fn ResultLine(stage: Stage) -> Element {
     let key = stage_key_of(stage);
@@ -214,7 +208,6 @@ fn ResultLine(stage: Stage) -> Element {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -246,8 +239,6 @@ fn face_content_of(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn PullRequest(
     stage: Stage,

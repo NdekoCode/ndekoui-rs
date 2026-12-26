@@ -14,7 +14,6 @@ fn is_media_first(index: i32) -> bool {
     index % 2 == 1
 }
 
-/// `class` when `is_set`, else nothing, as `is_set && class` gives `cn`.
 fn class_when(is_set: bool, class: &'static str) -> &'static str {
     if is_set {
         return class;
@@ -22,8 +21,6 @@ fn class_when(is_set: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// Three rows that swap sides on wide screens, each pairing a short text with
-/// an invoice, a reminder list or a payment list drawn from primitives.
 #[component]
 pub fn Features01() -> Element {
     rsx! {

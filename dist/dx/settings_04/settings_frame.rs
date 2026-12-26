@@ -21,8 +21,6 @@ const IN_PLACE: Target = Target {
     ..Target::NONE
 };
 
-/// A new line starts 4px aside and springs into place; the line it replaces goes at once, as a
-/// remounted element does.
 const NUDGE: PresenceMotion = PresenceMotion {
     initial: PUSHED,
     animate: IN_PLACE,
@@ -57,9 +55,6 @@ pub fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// A settings page that follows its own width: one column, the title above, the sections under
-/// it. `mark` and `on_mounted` let the session find the block; `aside` sits beside the title:
-/// the Replay of the demonstration.
 #[component]
 pub fn SettingsFrame(
     mark: Option<String>,
@@ -92,8 +87,6 @@ pub fn SettingsFrame(
     }
 }
 
-/// One titled part of the page: its line under the title, its action beside it, then its
-/// content.
 #[component]
 pub fn SettingsSection(
     title: &'static str,
@@ -117,7 +110,6 @@ pub fn SettingsSection(
     }
 }
 
-/// One drawing of the error, for one refused entry.
 #[component]
 fn NudgedText(id: String, text: String, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -134,7 +126,6 @@ fn NudgedText(id: String, text: String, presence: PresenceRow, motion: PresenceM
     }
 }
 
-/// The error drawn anew at each refused entry, so it nudges again.
 #[component]
 fn NudgedLine(id: String, text: String, attempts: u32) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -155,16 +146,12 @@ fn NudgedLine(id: String, text: String, attempts: u32) -> Element {
     }
 }
 
-/// A refusal grows in under its field, nudges 4px, and folds away once the person types again.
-/// The field points to it with `aria-describedby` while it shows; a new refusal of the same entry
-/// (`attempts`) nudges the line again.
 #[component]
 pub fn ErrorLine(id: String, error: Option<String>, attempts: u32) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = row_presence_of(should_reduce_motion());
     let has_error = error.is_some();
     let presence = use_presence(has_error, motion);
-    // The error folds away with the last words it showed.
     let mut kept_error = use_hook(|| CopyValue::new(String::new()));
     if let Some(text) = error {
         kept_error.set(text);

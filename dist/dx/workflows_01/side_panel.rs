@@ -9,13 +9,10 @@ const MAX_WIDTH: f64 = 440.0;
 
 const KEY_STEP: f64 = 16.0;
 
-/// How far the sheet has to be pulled down before letting go closes it.
 const CLOSE_AFTER_PX: f64 = 72.0;
 
-/// A pull shorter than this is a press: the click that follows closes the sheet.
 const PRESS_SLOP_PX: f64 = 4.0;
 
-/// The share of the canvas the sheet covers, which the canvas keeps clear of the selected step.
 pub const SHEET_SHARE: f64 = 0.58;
 
 const HANDLE: &str = "group/handle focus-visible:ring-ring/25 flex w-3 shrink-0 cursor-col-resize touch-none items-center justify-center rounded-full outline-none focus-visible:ring-[3px]";
@@ -26,8 +23,6 @@ const SHEET: &str = "bg-card hairline-ring ring-border absolute inset-x-2 bottom
 
 const GRIP: &str = "group/grip flex h-7 w-full shrink-0 cursor-grab touch-none items-center justify-center outline-none active:cursor-grabbing";
 
-/// While the handle is dragged, the width is written to the element the handle sits in, as its
-/// `--inspector`; the width it ends on is sent back once, on release.
 const DRAG: &str = r#"
 const handle = document.elementFromPoint(__X__, __Y__)?.closest('[role="separator"]');
 const container = handle?.parentElement;
@@ -58,7 +53,6 @@ if (handle && container) {
 }
 "#;
 
-/// Keeps the pointer on the grip under it while it pulls, even off its edges.
 const CAPTURE: &str = r#"
 const grip = document.elementFromPoint(__X__, __Y__)?.closest("button");
 try {
@@ -71,7 +65,6 @@ fn bounded(width: f64) -> f64 {
     MAX_WIDTH.min(at_least)
 }
 
-/// The panel sits on the right, so moving the handle to the left widens it.
 fn width_from_key(key: &Key, width: f64) -> Option<f64> {
     match key {
         Key::ArrowLeft => Some(bounded(width + KEY_STEP)),
@@ -82,7 +75,6 @@ fn width_from_key(key: &Key, width: f64) -> Option<f64> {
     }
 }
 
-/// A script of this file with the pointer of `event` written into it.
 fn pointer_script_of(source: &str, event: &PointerEvent) -> String {
     let point = event.client_coordinates();
     let x = point.x.to_string();
@@ -100,8 +92,6 @@ fn drag_script_of(event: &PointerEvent, width: f64) -> String {
     script.replace("__MAX__", &MAX_WIDTH.to_string())
 }
 
-/// While it is dragged the width is written to the element it sits in. The builder hears about it
-/// once, on release.
 #[component]
 pub fn ResizeHandle(width: f64, on_width_change: EventHandler<f64>) -> Element {
     let start_drag = move |event: PointerEvent| {
@@ -147,8 +137,6 @@ fn panel_of(is_open: bool) -> &'static str {
     "translate-y-[calc(100%+1rem)]"
 }
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as inert too, so an open
-/// sheet has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -156,21 +144,16 @@ fn inert_of(is_inert: bool) -> Option<bool> {
     None
 }
 
-/// The sheet follows the finger while it is pulled, without easing.
 fn pull_style_of(pull: Option<f64>) -> Option<String> {
     let distance = pull?;
     let style = format!("transition:none;translate:0 {distance}px");
     Some(style)
 }
 
-/// Escape pressed in the panel itself. The list of a select opened from it is drawn elsewhere on
-/// the page and closes on its own Escape, which goes no further, so the key alone says it.
 pub fn is_own_escape(event: &KeyboardEvent) -> bool {
     event.key() == Key::Escape
 }
 
-/// Drawn inside the block, over the lower part of the canvas, which stays in use above it. Its
-/// grip follows the finger and closes the sheet when it is pulled far enough.
 #[component]
 pub fn BottomSheet(
     id: String,
@@ -184,7 +167,6 @@ pub fn BottomSheet(
     let mut pull = use_signal(|| None::<f64>);
     let start_pull = move |event: PointerEvent| {
         let script = pointer_script_of(CAPTURE, &event);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&script);
         let point = event.client_coordinates();
         start_y.set(Some(point.y));
@@ -211,7 +193,6 @@ pub fn BottomSheet(
             on_close.call(());
         }
     };
-    // A press on the grip closes the sheet. The click that ends a pull does not.
     let close_from_grip = move |_: MouseEvent| {
         let was_pulled = pulled.cloned() > PRESS_SLOP_PX;
         pulled.set(0.0);

@@ -13,26 +13,12 @@ const DEFAULT_SQUARE: f64 = 4.0;
 
 const DEFAULT_GAP: f64 = 4.0;
 
-/// A square outside the word never gets darker than this: the grid stays a
-/// texture behind text.
 const DEFAULT_CEILING: f64 = 0.3;
 
-/// Where the scene takes its options, as one object.
 const OPTIONS_SLOT: &str = "__OPTIONS__";
 
-/// The scene method that sets the word.
 const SET_WORD: &str = "setWord";
 
-/// The squares, as page JavaScript that builds the scene and gives it
-/// back, after `MATH_JS` and `SEEDED_JS`.
-///
-/// Squares flicker under a low ceiling, a few at a time: each picks a new
-/// level and eases there, and only the squares in the middle of a flicker
-/// are drawn. A word is drawn as text on a sheet one pixel a square, in the
-/// face the canvas inherits, and the squares it inks sit higher, so it
-/// reads by opacity alone. The first word is there at once; a later word
-/// surfaces, each square at its own moment. The still picture shows the
-/// grid at rest, the word in it. `setWord(word)` sets the word.
 const FLICKER_SCENE_JS: &str = r#"
 const WORD_FLOOR = 0.55;
 const WORD_CEILING = 0.9;
@@ -333,13 +319,10 @@ fn scene_of(options: GridOptions) -> String {
 
 const WORDS: [&str; 3] = ["ndeko", "quiet", "fields"];
 
-/// The word sits above the middle of the band, clear of the headline at
-/// its foot.
 const WORD_AT: f64 = 0.38;
 
 const WORD_HOLD_MS: f64 = 3600.0;
 
-/// The control the demonstration presses.
 const NEXT: &str = "next";
 
 fn word_of(round: usize) -> &'static str {
@@ -347,8 +330,6 @@ fn word_of(round: usize) -> &'static str {
     WORDS[index]
 }
 
-/// A grid where a new word surfaces square by square, with a button that
-/// sets the next word. The band presses it while nobody else does.
 #[component]
 pub fn Background05() -> Element {
     let mut round = use_signal(|| 0_usize);
@@ -382,35 +363,15 @@ pub fn Background05() -> Element {
     }
 }
 
-/// A grid of small squares that flicker under a low ceiling, a few at a
-/// time, on one canvas. A word can be set into it: its squares sit higher,
-/// and a new word surfaces square by square. Only the squares in the
-/// middle of a flicker are drawn. It fills its parent, which must be
-/// positioned. Under reduced motion the grid stands still, the word in it.
 #[component]
 fn FlickeringGrid(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. The
-    /// squares wear it.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// The side of a square, in pixels.
-    #[props(default = DEFAULT_SQUARE)]
-    size: f64,
-    /// The space between two squares, in pixels.
-    #[props(default = DEFAULT_GAP)]
-    gap: f64,
-    /// The darkest a square outside the word gets, from 0 to 1.
-    #[props(default = DEFAULT_CEILING)]
-    max_opacity: f64,
-    /// A word whose squares sit higher than the rest. It reads by opacity
-    /// alone.
-    #[props(into, default)]
-    word: String,
-    /// Where the middle of the word sits down the grid, from 0 at the top
-    /// to 1 at the bottom.
-    #[props(default = 0.5)]
-    word_at: f64,
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
+    #[props(default = DEFAULT_SQUARE)] size: f64,
+    #[props(default = DEFAULT_GAP)] gap: f64,
+    #[props(default = DEFAULT_CEILING)] max_opacity: f64,
+    #[props(into, default)] word: String,
+    #[props(default = 0.5)] word_at: f64,
 ) -> Element {
     let options = GridOptions {
         size,

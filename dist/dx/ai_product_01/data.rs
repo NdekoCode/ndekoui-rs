@@ -9,7 +9,6 @@ pub enum PeriodId {
 }
 
 impl PeriodId {
-    /// The id as the tabs write it.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Today => "today",
@@ -18,7 +17,6 @@ impl PeriodId {
         }
     }
 
-    /// The tab the demonstration presses to pick the period.
     pub const fn press(self) -> &'static str {
         match self {
             Self::Today => "period-today",
@@ -78,7 +76,6 @@ pub struct Model {
     pub series: SeriesSlot,
 }
 
-/// The models, in the order of every `by_model` figure.
 pub const MODELS: [Model; 4] = [
     Model {
         name: "Claude",
@@ -102,7 +99,6 @@ pub const MODELS: [Model; 4] = [
     },
 ];
 
-/// The credits each model used, in the order of `MODELS`.
 pub type ByModel = [u32; 4];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -112,9 +108,6 @@ pub struct Usage {
     pub chart: &'static [u32],
     pub upgrade: Option<&'static str>,
 }
-
-// Every figure is invented. For each period the credits by model and the
-// bars add up to the same total.
 
 const TODAY_USAGE: Usage = Usage {
     limit: 250,
@@ -151,7 +144,6 @@ pub const fn usage_of(id: PeriodId) -> Usage {
     }
 }
 
-/// The upgrade line, or the month's while the notice folds away.
 pub fn upgrade_line_of(usage: &Usage) -> &'static str {
     if let Some(line) = usage.upgrade {
         return line;

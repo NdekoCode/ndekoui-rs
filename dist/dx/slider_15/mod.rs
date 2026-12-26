@@ -72,7 +72,6 @@ fn reset_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     RESET_VARIANTS
 }
 
-/// A temperature field and slider with a reset that appears once changed.
 #[component]
 pub fn Slider15() -> Element {
     let input_id = use_id();

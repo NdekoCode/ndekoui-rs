@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_05.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_05.rs",
-      "sha256": "2c8b82f4012346ecfb903521d654c6092b987e35cff678eff304f214ae1499af",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field whose border and halo take the brand colour on focus.\n#[component]\npub fn Textarea05() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Project brief\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Describe the goal in a few lines\"\n                class=\"focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/30\"\n            />\n        </div>\n    }\n}\n"
+      "sha256": "7e054dd229b3fb981b5d40eaf00aea80f33610bc19f02464387187faf6658ab3",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea05() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Project brief\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Describe the goal in a few lines\"\n                class=\"focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/30\"\n            />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

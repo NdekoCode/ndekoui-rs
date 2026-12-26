@@ -27,13 +27,9 @@ use self::parts::context_header::ContextHeader;
 use self::parts::treemap::{TreemapEntry, TreemapRect, squarify};
 use self::parts::use_context_demo::{CompactStatus, filling_session, use_context_session};
 
-/// A tile of the map: an item of a part, the room left, or the share held
-/// for the answer.
 #[derive(Clone, Debug, PartialEq)]
 struct Tile {
     id: String,
-    /// The key the tile keeps across layouts: the summary takes the key of
-    /// the turn it turns into.
     layout_id: String,
     kind: ContextSlot,
     group: &'static str,
@@ -42,7 +38,6 @@ struct Tile {
     rect: TreemapRect,
 }
 
-/// The context the map shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum MapView {
     Before,
@@ -65,7 +60,6 @@ fn view_named(name: &str) -> MapView {
     MapView::After
 }
 
-/// How much of a tile's text fits in it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TileRoom {
     None,
@@ -73,7 +67,6 @@ enum TileRoom {
     Full,
 }
 
-/// The map is laid out on a 4 by 3 field, the shape of its frame.
 const FIELD_WIDTH: f64 = 100.0;
 
 const FIELD_HEIGHT: f64 = 75.0;
@@ -85,16 +78,12 @@ const FIELD: TreemapRect = TreemapRect {
     height: FIELD_HEIGHT,
 };
 
-/// The summary takes the place of the oldest turn, so that turn is the one
-/// that turns into it.
 const SUMMARY_LAYOUT_ID: &str = "turn-1";
 
 const FREE_LABEL: &str = "Free";
 
 const RESERVE_LABEL: &str = "Held for the answer";
 
-/// A tile fades in, and one that leaves stays long enough to be seen on its
-/// way before it is gone.
 const TILE_PRESENCE: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -296,7 +285,6 @@ fn is_turn(kind: ContextSlot) -> bool {
     kind == ContextSlot::Part(ContextPartId::Conversation)
 }
 
-/// Where a tile is drawn from its top left corner: a shift, then a scale.
 #[derive(Clone, Debug, PartialEq)]
 struct Placement {
     shift: String,
@@ -304,15 +292,11 @@ struct Placement {
 }
 
 impl Placement {
-    /// The plate's transform: the shift and the scale.
     fn plate(&self) -> String {
         format!("{} {}", self.shift, self.scale)
     }
 }
 
-/// What draws a tile of rectangle `own` where the rectangle `other` is.
-/// Both rectangles come from the layout, so nothing is measured in the
-/// page.
 fn placement_of(own: TreemapRect, other: TreemapRect) -> Placement {
     let left_gap = other.x - own.x;
     let top_gap = other.y - own.y;
@@ -330,13 +314,8 @@ fn placement_of(own: TreemapRect, other: TreemapRect) -> Placement {
     }
 }
 
-/// Where the script takes the mark of the tile it plays.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Plays a tile's plate and label from one transform to another with the
-/// Web Animations API, along the travel curve. A play that lands keeps its
-/// last frame. The script runs in the page, since Dioxus desktop and mobile
-/// run Rust outside the webview.
 const PLAY_TILE: &str = r#"
 const tile = document.querySelector(`[data-ndekoui-tile="__MARK__"]`);
 const plate = tile?.children[0];
@@ -349,14 +328,12 @@ plate.animate([{ transform: "__PLATE_FROM__" }, { transform: "__PLATE_TO__" }], 
 label.animate([{ transform: "__LABEL_FROM__" }, { transform: "__LABEL_TO__" }], options);
 "#;
 
-/// The number of the next tile drawn.
 static NEXT_TILE: AtomicU64 = AtomicU64::new(0);
 
 fn next_tile_number() -> u64 {
     NEXT_TILE.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The tile's mark, once it has mounted, so a server render has none.
 fn tile_mark_of(is_mounted: bool, number: u64) -> Option<String> {
     if !is_mounted {
         return None;
@@ -364,8 +341,6 @@ fn tile_mark_of(is_mounted: bool, number: u64) -> Option<String> {
     Some(number.to_string())
 }
 
-/// The script that plays the plate from `plate[0]` to `plate[1]` and the
-/// label from `label[0]` to `label[1]` on the tile `number`.
 fn tile_script_of(number: u64, plate: [&str; 2], label: [&str; 2], fill: &str) -> String {
     let mark = number.to_string();
     let script = PLAY_TILE.replace(MARK_SLOT, &mark);
@@ -376,14 +351,11 @@ fn tile_script_of(number: u64, plate: [&str; 2], label: [&str; 2], fill: &str) -
     script.replace("__LABEL_TO__", label[1])
 }
 
-/// The plate plays the way back to rest from `start`, with its shift and
-/// scale; the label only travels, so its text never stretches.
 fn travel_script_of(number: u64, start: &Placement) -> String {
     let plate = start.plate();
     tile_script_of(number, [&plate, "none"], [&start.shift, "none"], "auto")
 }
 
-/// The plate and the label play from rest to `end`, and stay there.
 fn landing_script_of(number: u64, end: &Placement) -> String {
     let plate = end.plate();
     tile_script_of(number, ["none", &plate], ["none", &end.shift], "forwards")
@@ -393,9 +365,6 @@ fn has_layout_id(tiles: &[Tile], layout_id: &str) -> bool {
     tiles.iter().any(|tile| tile.layout_id == layout_id)
 }
 
-/// A tile on the map: a button sized by its tokens. It sits at its new
-/// rectangle at once, then its plate plays the way there from the old one;
-/// a turn folded away flies into the summary while it fades.
 #[component]
 fn TileItem(
     tile: Tile,
@@ -412,7 +381,6 @@ fn TileItem(
     let mut previous_rect = use_hook(|| CopyValue::new(None::<TreemapRect>));
     let rect = tile.rect;
     let is_folded = !is_present && is_turn(tile.kind);
-    // Effects run once the page has the render, and never on the server.
     use_effect(use_reactive!(|rect| {
         let from = previous_rect.cloned();
         previous_rect.set(Some(rect));
@@ -490,7 +458,6 @@ fn TileItem(
     }
 }
 
-/// What the selected tile holds, or how to pick one.
 #[component]
 fn TileDetails(tile: Option<Tile>, budget: ContextBudget) -> Element {
     let Some(tile) = tile else {
@@ -546,7 +513,6 @@ fn selected_tile_of(tiles: &[Tile], selected_id: Option<&str>) -> Option<Tile> {
     found.cloned()
 }
 
-/// Selecting the selected tile again clears the selection.
 fn toggled_selection(current: Option<String>, tile_id: String) -> Option<String> {
     if current.as_deref() == Some(tile_id.as_str()) {
         return None;
@@ -558,9 +524,6 @@ fn layout_key_of(tile: &Tile) -> String {
     tile.layout_id.clone()
 }
 
-/// The context as a map of tiles sized by tokens: select one to see what it
-/// holds. Once a compaction landed, Before and After compare the two maps,
-/// and the folded turns fly into the summary.
 #[component]
 fn ContextTreemap(
     budget: ContextBudget,
@@ -639,9 +602,6 @@ fn ContextTreemap(
     }
 }
 
-/// How full a model context is, as a map of tiles sized by tokens: near the
-/// limit, Compact folds the old turns into a summary, and Before and After
-/// compare the two maps.
 #[component]
 pub fn Run08() -> Element {
     let demo = use_context_session(filling_session());

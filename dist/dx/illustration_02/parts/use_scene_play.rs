@@ -5,19 +5,11 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::use_prefers_reduced_motion;
 use ndekoui_dioxus::visibility::use_document_visible;
 
-/// Where the script takes the mark of the element it watches.
 const MARK_SLOT: &str = "__MARK__";
-/// Where the script takes the share of the scene that must show.
 const AMOUNT_SLOT: &str = "__AMOUNT__";
-/// The share of a scene that must show for it to move.
 const IN_VIEW_SHARE: f64 = 0.3;
-/// What tells the script the element goes away.
 const CLOSE: &str = "close";
 
-/// Sends whether at least the share `__AMOUNT__` of the element is on
-/// screen, as motion's `useInView` with that `amount` reads it, each time
-/// that changes. The script runs in the
-/// page, since Dioxus desktop and mobile run Rust outside the webview.
 const WATCH: &str = r#"
 await new Promise(requestAnimationFrame);
 const element = document.querySelector(`[data-ndekoui-scene-play="__MARK__"]`);
@@ -43,25 +35,17 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// The number of the next element watched.
 static NEXT_SCENE_PLAY: AtomicU64 = AtomicU64::new(0);
 
-/// Whether a scene moves: write `"data-ndekoui-scene-play": play.mark()`
-/// on its root and hand the root's `onmounted` event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ScenePlay {
     number: u64,
     is_mounted: Signal<bool>,
-    /// True while a visitor can see the scene move: on screen, in a
-    /// visible tab, without reduced motion.
     pub is_playing: bool,
-    /// True under reduced motion: the scene rests on its still frame.
     pub is_still: bool,
 }
 
 impl ScenePlay {
-    /// The value of the root's `data-ndekoui-scene-play` attribute. It comes once
-    /// the root has mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -72,13 +56,11 @@ impl ScenePlay {
         Some(number.to_string())
     }
 
-    /// The selector of the root in the page, for a script that reads it.
     pub fn selector(&self) -> String {
         let number = self.number;
         format!("[data-ndekoui-scene-play=\"{number}\"]")
     }
 
-    /// Give it the root's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
@@ -100,9 +82,6 @@ async fn listen(mut is_in_view: Signal<bool>, mut script: Eval) {
     }
 }
 
-/// An illustration moves only while someone can see it. Everything that
-/// loops in a scene hangs on `is_playing`, so nothing runs off screen, in
-/// a hidden tab or under reduced motion.
 pub fn use_scene_play() -> ScenePlay {
     let number = use_hook(next_scene_play_number);
     let is_mounted = use_signal(|| false);
@@ -110,7 +89,6 @@ pub fn use_scene_play() -> ScenePlay {
     let watching = use_hook(|| CopyValue::new(None::<Eval>));
     let is_tab_visible = use_document_visible();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         let is_watching = watching.peek().is_some();

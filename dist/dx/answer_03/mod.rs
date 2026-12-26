@@ -59,7 +59,6 @@ const READ_BUTTON: &str = "text-muted-foreground h-7 min-w-7 px-1.5";
 
 const READING: &str = "bg-primary/10 text-primary-ink";
 
-/// The attribute an element popups anchor to carries.
 const ANCHOR_MARK: &str = "data-ndekoui-anchor";
 
 const FEEDBACK_REASONS: [&str; 5] = [
@@ -185,14 +184,12 @@ enum ReadState {
     Reading,
 }
 
-/// One written version of the answer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Version {
     id: String,
     sentences: [&'static str; 3],
 }
 
-/// The reasons and the note a bad answer is sent with.
 type SentReasons = (Vec<&'static str>, String);
 
 fn send_labels() -> MorphLabels {
@@ -265,7 +262,6 @@ fn markdown_of(version: &Version) -> String {
     format!("**Claude**\n\n{body}")
 }
 
-/// When each sentence starts being read, and when the reading ends.
 fn read_times_of(sentences: &[&'static str]) -> (Vec<u64>, u64) {
     let mut starts = Vec::new();
     let mut elapsed = 0;
@@ -354,13 +350,10 @@ fn read_glyph_of(is_reading: bool) -> Element {
     }
 }
 
-/// Every attribute but the tooltip's anchor mark: the button keeps the
-/// popover's, since an element holds one value per attribute.
 fn is_not_anchor_mark(attribute: &Attribute) -> bool {
     attribute.name != ANCHOR_MARK
 }
 
-/// Puts `text` on the clipboard, then says `line` once it is there.
 fn copy_and_say(text: String, line: &'static str, mut notice: Signal<String>) {
     spawn(async move {
         let is_copied = write_text(text).await;
@@ -370,7 +363,6 @@ fn copy_and_say(text: String, line: &'static str, mut notice: Signal<String>) {
     });
 }
 
-/// What the answer holds and does, shared by its actions.
 #[derive(Clone, Copy)]
 struct AnswerState {
     version_count: Signal<usize>,
@@ -515,7 +507,6 @@ impl AnswerState {
     }
 }
 
-/// The reasons and the note a bad answer is sent with.
 #[component]
 fn ReasonPanel(on_send: EventHandler<SentReasons>, on_done: EventHandler<()>) -> Element {
     let mut reasons = use_signal(Vec::<&'static str>::new);
@@ -598,8 +589,6 @@ fn ReasonPanel(on_send: EventHandler<SentReasons>, on_done: EventHandler<()>) ->
     }
 }
 
-/// An icon action under the answer, with its own tooltip: `MessageAction`
-/// takes no press, so each action keeps a tooltip of its own.
 #[component]
 fn ActionButton(
     #[props(into)] tooltip: String,
@@ -628,7 +617,6 @@ fn ActionButton(
     }
 }
 
-/// The previous and next buttons around "1 / 2".
 #[component]
 fn VersionSwitch(
     index: usize,
@@ -672,8 +660,6 @@ fn VersionSwitch(
     }
 }
 
-/// The "Bad answer" button: the trigger of its tooltip and of the reasons
-/// popover at once, as React's `MessageAction` around a `PopoverTrigger`.
 fn bad_answer_trigger_of(trigger: TriggerRender, is_down: bool) -> Element {
     let TriggerRender {
         id, mut attributes, ..
@@ -695,8 +681,6 @@ fn bad_answer_trigger_of(trigger: TriggerRender, is_down: bool) -> Element {
     }
 }
 
-/// Copy, regenerate, switch versions, rate, read aloud and more, under the
-/// answer.
 #[component]
 fn MessageActionBar(
     copy_text: String,
@@ -853,7 +837,6 @@ fn MessageActionBar(
     }
 }
 
-/// One version of the answer, which blurs out as the next one blurs in.
 #[component]
 fn BodyRow(
     version: Version,
@@ -882,9 +865,6 @@ fn BodyRow(
     }
 }
 
-/// An answer with its row of actions: copy, regenerate into up to four
-/// versions to page through, rate with reasons, read aloud, share and
-/// report.
 #[component]
 pub fn Answer03() -> Element {
     let state = AnswerState {

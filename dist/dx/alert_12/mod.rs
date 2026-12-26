@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// The unmet password rules on the soft destructive pair.
 #[component]
 pub fn Alert12() -> Element {
     rsx! {

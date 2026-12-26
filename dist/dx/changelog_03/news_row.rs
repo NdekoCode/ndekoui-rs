@@ -27,8 +27,6 @@ fn title_tone_of(is_unread: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// One note of the list: an unread dot, its title, date and summary, and its kind. Opening it
-/// marks it read.
 #[component]
 pub fn NewsRow(
     note: Note,

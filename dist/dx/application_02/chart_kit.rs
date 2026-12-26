@@ -5,7 +5,6 @@ use ndekoui_dioxus::cn;
 
 const NICE_FACTORS: [f64; 4] = [1.0, 2.0, 5.0, 10.0];
 
-/// Whether the element that holds the focus took it from the keyboard.
 const KEYBOARD_FOCUS: &str = r#"
 const element = document.activeElement;
 return element !== null && element.matches(":focus-visible");
@@ -18,12 +17,10 @@ const BUBBLE_MOTION: &str =
 
 const BUBBLE_HIDDEN: &str = "scale-[0.97] opacity-0";
 
-/// A point in the first or last third of the plot keeps its bubble inside the plot on a phone.
 const START_SHARE: f64 = 1.0 / 3.0;
 
 const END_SHARE: f64 = 2.0 / 3.0;
 
-/// The top of a value axis and its round ticks, from zero.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NiceScale {
     pub top: f64,
@@ -55,7 +52,6 @@ pub fn nice_scale(max_value: f64, max_lines: f64) -> NiceScale {
     NiceScale { top, ticks }
 }
 
-/// Columns share the plot equally and a mark sits in the middle of its column.
 pub fn column_center_of(index: usize, count: usize) -> f64 {
     let position = index as f64;
     let center = position + 0.5;
@@ -63,13 +59,11 @@ pub fn column_center_of(index: usize, count: usize) -> f64 {
     center / columns
 }
 
-/// A share as a CSS percentage, written as JavaScript writes the number.
 pub fn percent_of(share: f64) -> String {
     let percent = share * 100.0;
     format!("{percent}%")
 }
 
-/// A length as React writes a numeric style: a bare 0, anything else in px.
 pub fn px_of(value: f64) -> String {
     if value == 0.0 {
         return "0".to_string();
@@ -77,7 +71,6 @@ pub fn px_of(value: f64) -> String {
     format!("{value}px")
 }
 
-/// The column at `share` of the plot's width, kept inside the plot.
 fn column_index_at(share: f64, count: usize) -> usize {
     let columns = count as f64;
     let scaled = share * columns;
@@ -89,7 +82,6 @@ fn column_index_at(share: f64, count: usize) -> usize {
     clamped as usize
 }
 
-/// The column under the pointer, from the box of the plot.
 async fn column_index_from(
     plot: Option<Rc<MountedData>>,
     client_x: f64,
@@ -122,8 +114,6 @@ fn stepped_index_of(key: &str, current: usize, count: usize) -> Option<usize> {
     }
 }
 
-/// One reading position for a chart: the pointer column wins while it is over the plot,
-/// the arrow keys move it while the plot has keyboard focus.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ActiveIndex {
     count: usize,
@@ -149,7 +139,6 @@ impl ActiveIndex {
         self.is_reading_by_keys
     }
 
-    /// The plot hands its `onmounted` event here, so a pointer can be placed in it.
     pub fn mount(&self, event: MountedEvent) {
         let mut plot = self.plot;
         plot.set(Some(event.data()));
@@ -247,7 +236,6 @@ pub fn use_active_index(count: usize, default_index: usize) -> ActiveIndex {
     }
 }
 
-/// Where the value bubble sits against its point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BubbleAlign {
     Start,
@@ -287,7 +275,6 @@ fn hidden_class_of(is_visible: bool) -> &'static str {
     BUBBLE_HIDDEN
 }
 
-/// The one value bubble of a chart. It stays mounted so it can fade out where it was.
 #[component]
 pub fn ChartBubble(
     left: String,

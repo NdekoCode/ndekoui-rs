@@ -8,7 +8,6 @@ use crate::components::status_orb::{StatusOrb, StatusOrbTone};
 
 use self::parts::collapse::surface_collapse_of;
 
-/// An upcoming live event with a reminder button.
 #[component]
 pub fn Notification18() -> Element {
     let mut is_visible = use_signal(|| true);

@@ -42,8 +42,6 @@ const SECTION: &str = "bg-card dark:bg-foreground/[0.03] flex flex-col gap-4 rou
 
 const STATUS: &str = "flex min-h-6 items-center gap-2 text-[13px] transition-colors duration-200";
 
-/// The edge takes the colour of the editor the card waits for, and keeps
-/// it once connected.
 fn edge_of(is_lit: bool) -> &'static str {
     if is_lit {
         return "ring-2 ring-(--edge)";
@@ -51,7 +49,6 @@ fn edge_of(is_lit: bool) -> &'static str {
     "hairline-ring ring-border"
 }
 
-/// An editor with one list of servers has no project choice to offer.
 fn shown_scope_of(editor: &Editor, scope: Scope) -> Scope {
     if editor.scope_note.is_some() {
         return Scope::Everywhere;
@@ -94,9 +91,6 @@ fn status_tone_of(connection: Connection) -> &'static str {
     "text-foreground"
 }
 
-/// Adding an MCP server to an editor: pick the editor and where the server
-/// runs, copy the config it reads, and the card waits for the editor's
-/// first connection.
 #[component]
 pub fn AgentOps05() -> Element {
     let session = use_session(session());

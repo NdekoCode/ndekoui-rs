@@ -1,11 +1,8 @@
-//! A thinking mark and its label in one status.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
 use super::shimmer_label::ShimmerLabel;
 
-/// `sm` sits in a line of small text, `md` in a message, `lg` alone.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ThinkingSize {
     Sm,
@@ -18,8 +15,6 @@ pub const DEFAULT_LABEL: &str = "Thinking";
 
 const STATUS: &str = "inline-flex max-w-full min-w-0 items-start align-top";
 
-/// The mark is as tall as one line of its label, so a label that wraps
-/// keeps the mark on its first line.
 pub fn mark_box_of(size: ThinkingSize) -> &'static str {
     match size {
         ThinkingSize::Sm => "size-4",
@@ -44,20 +39,14 @@ fn row_gap_of(size: ThinkingSize) -> &'static str {
     }
 }
 
-/// A mark and its label in one status, so a change of label or the end of
-/// the work is said once.
 #[component]
 pub fn ThinkingStatus(
     label: String,
     size: ThinkingSize,
     is_done: bool,
     can_loop: bool,
-    /// False for a mark shown alone: the label is still read by screen
-    /// readers.
-    #[props(default = true)]
-    shows_label: bool,
+    #[props(default = true)] shows_label: bool,
     #[props(into)] class: Option<String>,
-    /// The mark, hidden from screen readers.
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();

@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_11.rs",
       "type": "registry:component",
       "target": "src/components/input/input_11.rs",
-      "sha256": "a9e9c05e0c6af2a80fd79db7910cda6b28671d0d132a99bd03d0767e3dbcd9f4",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// The protocol written inside the field before the address.\n#[component]\npub fn Input11() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Website\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer ps-15\" attr:placeholder=\"acme.dev\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-[13px] select-none peer-disabled:opacity-50\"\n                >\n                    \"https://\"\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
+      "sha256": "36ac722642318377db4a9d5a920b78c2accc2f2467562501cde5287b8c1a0b72",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input11() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Website\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer ps-15\" attr:placeholder=\"acme.dev\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-[13px] select-none peer-disabled:opacity-50\"\n                >\n                    \"https://\"\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

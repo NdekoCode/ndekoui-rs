@@ -14,7 +14,6 @@ fn piece_of(index: usize, piece: &'static str) -> Element {
     }
 }
 
-/// Words between backticks are code.
 #[component]
 pub fn InlineText(text: &'static str) -> Element {
     let pieces = text.split('`').enumerate();

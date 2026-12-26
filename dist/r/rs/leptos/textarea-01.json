@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_01.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_01.rs",
-      "sha256": "c457c7b685c75ee57e59b8abda883b8386d5b645ebf4b21bb91c9a8b1126e703",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A labelled field that grows with its text.\n#[component]\npub fn Textarea01() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Comment\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Leave a comment\" />\n        </div>\n    }\n}\n"
+      "sha256": "f0e71aef6966f7061c136e1a7c7e1b3ce47febee728f81a855c4a332a0afb55d",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea01() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Comment\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Leave a comment\" />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

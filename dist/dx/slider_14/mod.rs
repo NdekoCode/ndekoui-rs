@@ -13,14 +13,12 @@ const STOP_LABELS: [&str; 3] = ["First stop", "Middle stop", "Last stop"];
 
 const INITIAL_STOPS: [f64; 3] = [25.0, 50.0, 100.0];
 
-/// The stop at `index` as the bubble writes it, `25%`.
 fn stop_text_of(stops: &[f64], index: usize) -> String {
     let stop = stops.get(index);
     let value = stop.copied().unwrap_or_default();
     format!("{value}%")
 }
 
-/// Three thumbs on one track, each carrying its value in a bubble.
 #[component]
 pub fn Slider14() -> Element {
     let mut stops = use_signal(|| INITIAL_STOPS.to_vec());

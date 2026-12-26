@@ -43,8 +43,6 @@ fn lead() -> String {
     )
 }
 
-/// One card per area of tools with a short line, a tool count, a link and a
-/// cluster of round marks that float gently.
 #[component]
 pub fn Integrations03() -> Element {
     rsx! {

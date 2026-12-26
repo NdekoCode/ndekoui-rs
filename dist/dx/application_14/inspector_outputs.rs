@@ -20,15 +20,12 @@ fn output_id_of(output: &BranchOutput) -> String {
     output.id.clone()
 }
 
-/// The output as the branch holds it now, or as the row first drew it once it has left.
 fn live_output_of(outputs: &[BranchOutput], kept: &BranchOutput) -> BranchOutput {
     let found = outputs.iter().find(|output| output.id == kept.id);
     let shown = found.unwrap_or(kept);
     shown.clone()
 }
 
-/// The rank a row shows: its place among the outputs, or its place in the list once it has
-/// left.
 fn rank_of(outputs: &[BranchOutput], id: &str, kept: usize) -> usize {
     let found = outputs.iter().position(|output| output.id == id);
     let Some(index) = found else {
@@ -43,7 +40,6 @@ fn focus_node(node: Rc<MountedData>) {
     });
 }
 
-/// One output of the branch: its name to edit and the button that removes it.
 #[component]
 fn OutputRow(
     output: BranchOutput,
@@ -86,8 +82,6 @@ fn OutputRow(
     }
 }
 
-/// The outputs of a branch as a list to edit. A branch keeps at least two, so the last two
-/// cannot be removed.
 #[component]
 pub fn BranchFields(
     step: BranchStep,
@@ -104,8 +98,6 @@ pub fn BranchFields(
     let list = use_presence_list(&step.outputs, output_id_of, PresenceMode::Sync);
     let rows = list.rows();
     let outputs = step.outputs;
-    // The button that was pressed leaves with its row, so the focus goes to the one that adds a
-    // row.
     let remove = move |output_id: String| {
         on_remove.call(output_id);
         if let Some(node) = add_node() {

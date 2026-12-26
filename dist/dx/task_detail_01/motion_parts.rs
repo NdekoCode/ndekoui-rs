@@ -49,8 +49,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Rows that arrive or leave a list: their height opens and closes so the
-/// rows after them slide.
 pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -102,8 +100,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// What one key shows: the swap keeps the last content of a key that
-/// leaves, as the React part keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct SwapContent {
     key: String,
@@ -114,7 +110,6 @@ fn key_of_content(content: &SwapContent) -> String {
     content.key.clone()
 }
 
-/// An icon or a short label that becomes another one in place.
 #[component]
 pub fn Swap(
     #[props(into)] swap_key: String,
@@ -145,7 +140,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

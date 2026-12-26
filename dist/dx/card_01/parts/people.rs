@@ -1,6 +1,3 @@
-//! The invented people of the card demos. The same person keeps the same
-//! picture on every card.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Person {
     pub id: &'static str,

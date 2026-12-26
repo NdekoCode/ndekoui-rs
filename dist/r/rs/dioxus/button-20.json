@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_20.rs",
       "type": "registry:component",
       "target": "src/components/button/button_20.rs",
-      "sha256": "2c6cecba874ce8f3746f2a3710f7f81721960066d176adad052419d2583016d6",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\n/// A round outline button with a plus icon.\n#[component]\npub fn Button20() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Icon,\n            aria_label: \"Add item\",\n            PlusIcon {\n            }\n        }\n    }\n}\n"
+      "sha256": "ceb60410b3714ab02048af659bad5ca8d85cbb111a9fe50a5e5dd76165b06d67",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\n#[component]\npub fn Button20() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Icon,\n            aria_label: \"Add item\",\n            PlusIcon {\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

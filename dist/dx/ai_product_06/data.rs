@@ -1,6 +1,5 @@
 use crate::components::brand_logos::BrandSlug;
 
-/// The words above the shelf.
 pub struct Section {
     pub label: &'static str,
     pub title: &'static str,
@@ -23,7 +22,6 @@ pub enum AppId {
 }
 
 impl AppId {
-    /// The id as the page writes it, in `data-app-tile`.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Notion => "notion",

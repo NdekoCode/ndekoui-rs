@@ -4,7 +4,6 @@ use ndekoui_dioxus::icons::PlusIcon;
 use crate::components::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::tooltip::{Tooltip, TooltipContent, TooltipTrigger};
 
-/// A round add button that names itself in a tooltip.
 #[component]
 pub fn Button22() -> Element {
     let number_value = 0u32;

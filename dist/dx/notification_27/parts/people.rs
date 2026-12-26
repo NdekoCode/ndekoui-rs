@@ -1,11 +1,9 @@
-/// Someone who sends notifications.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Person {
     pub id: &'static str,
     pub name: &'static str,
 }
 
-/// The people the notifications come from.
 pub struct People {
     pub amara: Person,
     pub leo: Person,

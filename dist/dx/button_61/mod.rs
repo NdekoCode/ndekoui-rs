@@ -9,7 +9,6 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 use crate::components::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::button::{Button, ButtonVariant};
 
-/// Where the download stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum DownloadStatus {
     Idle,
@@ -135,8 +134,6 @@ fn percent_of(progress: i32) -> String {
     format!("{progress}%")
 }
 
-/// A download button that fills from the left as the report downloads,
-/// counting its progress in the label.
 #[component]
 pub fn Button61() -> Element {
     let mut status = use_signal(|| DownloadStatus::Idle);
@@ -234,7 +231,6 @@ pub fn Button61() -> Element {
     }
 }
 
-/// The icon of the swap: a check once done, else the download arrow.
 #[component]
 fn SwapIcon(is_done: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -254,7 +250,6 @@ fn SwapIcon(is_done: bool, presence: PresenceRow, motion: PresenceMotion) -> Ele
     }
 }
 
-/// One label of the swap. The downloading one counts the progress.
 #[component]
 fn SwapLabel(
     status: DownloadStatus,

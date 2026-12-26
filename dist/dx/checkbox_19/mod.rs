@@ -64,7 +64,6 @@ const DAY_CHIP: &str = concat!(
     "has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50",
 );
 
-/// Round day chips that fill with the primary when picked.
 #[component]
 pub fn Checkbox19() -> Element {
     let id = use_id();

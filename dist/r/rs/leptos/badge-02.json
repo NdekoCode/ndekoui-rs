@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/badge/badge_02.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_02.rs",
-      "sha256": "24d231545522d4f2ec887fbce314e84e632fe0fdfbdaef9165923c1e6770301f",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A badge with fully rounded ends.\n#[component]\npub fn Badge02() -> impl IntoView {\n    view! { <Badge class=\"rounded-full\">\"Beta\"</Badge> }\n}\n"
+      "sha256": "c8be157d1c168deff24fc97881ca9f82b64513b31e01d50c8c88ae96d8ece6e0",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Badge02() -> impl IntoView {\n    view! { <Badge class=\"rounded-full\">\"Beta\"</Badge> }\n}\n"
     }
   ],
   "categories": [

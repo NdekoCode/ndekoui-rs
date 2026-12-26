@@ -45,8 +45,6 @@ const CHIP: &str = "hairline-ring flex h-6 items-center gap-1 rounded-full ps-2 
 
 const PLACEHOLDER: &str = "orders over 500 from last week to Canada";
 
-/// In a narrow card the customer and the day step aside, so the country
-/// takes the free width.
 const ROW_GRID: &str = "grid grid-cols-[3rem_minmax(0,1fr)_4.75rem_3.5rem] items-center gap-1.5 px-2 @xl:gap-2 @xl:grid-cols-[3.5rem_minmax(0,1fr)_6.5rem_3.5rem_5rem_4.5rem]";
 
 const FILTER_CARD: &str =
@@ -66,7 +64,6 @@ const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// motion's default `easeOut`, which the threads take.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const THREAD_DRAW: Transition = Transition::tween(0.45, EASE_OUT);
@@ -83,14 +80,12 @@ const THREAD_SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// A thread that joins later starts undrawn, as `pathLength: 0`.
 const THREAD_UNDRAWN: Target = Target {
     opacity: Some(0.0),
     css: &[("stroke-dasharray", "0 1")],
     ..Target::NONE
 };
 
-/// Then draws itself whole, as `pathLength: 1`.
 const THREAD_DRAWN: Target = Target {
     opacity: Some(1.0),
     css: &[("stroke-dasharray", "1 1")],
@@ -123,7 +118,6 @@ struct Order {
     id: &'static str,
     customer: &'static str,
     country: &'static str,
-    /// ISO day, 2026-03-10.
     placed_on: &'static str,
     amount: f64,
     status: OrderStatus,
@@ -174,23 +168,14 @@ struct ParsedFilter {
     phrase: Phrase,
 }
 
-/// What a matcher reads after its words.
 #[derive(Clone, Copy)]
 enum Found {
-    /// A word boundary, then this filter.
     Fixed(FilterDetail),
-    /// Spaces, an optional `$`, a digit then digits and commas, an optional
-    /// `k`, then a word boundary: an amount over or under.
     Amount { is_over: bool },
 }
 
-/// A phrase of the question that a filter reads, as a case-blind pattern
-/// that starts and ends on a word boundary.
 struct Matcher {
-    /// Words one of which may lead the phrase, then spaces.
     leads: &'static [&'static str],
-    /// The phrases tried in order, each a list of words with spaces between
-    /// them.
     phrases: &'static [&'static [&'static str]],
     found: Found,
 }
@@ -371,7 +356,6 @@ const ORDERS: [Order; 10] = [
     },
 ];
 
-/// JavaScript's `\s`.
 fn is_space(character: char) -> bool {
     let is_byte_order_mark = character == '\u{feff}';
     let is_next_line = character == '\u{85}';
@@ -379,7 +363,6 @@ fn is_space(character: char) -> bool {
     is_white || is_byte_order_mark
 }
 
-/// JavaScript's `\w`.
 fn is_word_byte(byte: u8) -> bool {
     let is_underscore = byte == b'_';
     byte.is_ascii_alphanumeric() || is_underscore
@@ -390,7 +373,6 @@ fn is_digit_or_comma(byte: u8) -> bool {
     byte.is_ascii_digit() || is_comma
 }
 
-/// JavaScript's `\b` at `index` of `bytes`.
 fn is_boundary(bytes: &[u8], index: usize) -> bool {
     let before_index = index.checked_sub(1);
     let before = before_index.and_then(|at| bytes.get(at));
@@ -400,7 +382,6 @@ fn is_boundary(bytes: &[u8], index: usize) -> bool {
     is_word_before != is_word_after
 }
 
-/// The end of the spaces that start at `index`, or `None` when none does.
 fn spaces_end_of(text: &str, index: usize) -> Option<usize> {
     let rest = text.get(index..)?;
     let mut end = index;
@@ -414,7 +395,6 @@ fn spaces_end_of(text: &str, index: usize) -> Option<usize> {
     has_spaces.then_some(end)
 }
 
-/// The end of `word` at `index` of the lowered text.
 fn word_end_of(lowered: &str, index: usize, word: &str) -> Option<usize> {
     let rest = lowered.get(index..)?;
     let is_there = rest.starts_with(word);
@@ -422,7 +402,6 @@ fn word_end_of(lowered: &str, index: usize, word: &str) -> Option<usize> {
     is_there.then_some(end)
 }
 
-/// The end of `words` from `index`, with spaces between them.
 fn words_end_of(text: &str, lowered: &str, index: usize, words: &[&str]) -> Option<usize> {
     let mut end = index;
     for (position, word) in words.iter().enumerate() {
@@ -444,9 +423,6 @@ fn amount_of(digits: &str, has_thousands: bool) -> f64 {
     value
 }
 
-/// The end of an amount from `index`, and its value: spaces, an optional
-/// `$`, a digit then digits and commas, an optional `k`, then a word
-/// boundary, giving digits back until the boundary holds.
 fn amount_end_of(text: &str, lowered: &str, index: usize) -> Option<(usize, f64)> {
     let bytes = lowered.as_bytes();
     let spaced = spaces_end_of(text, index)?;
@@ -480,7 +456,6 @@ fn amount_end_of(text: &str, lowered: &str, index: usize) -> Option<(usize, f64)
     None
 }
 
-/// What the matcher reads after its words end at `end`.
 fn tail_of(found: Found, text: &str, lowered: &str, end: usize) -> Option<(usize, FilterDetail)> {
     match found {
         Found::Fixed(detail) => {
@@ -496,8 +471,6 @@ fn tail_of(found: Found, text: &str, lowered: &str, end: usize) -> Option<(usize
     }
 }
 
-/// The first of the matcher's phrases that matches at `index`, with what
-/// follows it.
 fn phrase_match_of(
     matcher: &Matcher,
     text: &str,
@@ -516,14 +489,11 @@ fn phrase_match_of(
     None
 }
 
-/// The end of a lead word and its spaces at `index`.
 fn lead_end_of(text: &str, lowered: &str, index: usize, lead: &str) -> Option<usize> {
     let word_end = word_end_of(lowered, index, lead)?;
     spaces_end_of(text, word_end)
 }
 
-/// Where the matcher's phrase that starts at `start` ends, and what it
-/// finds: with a lead word first when one fits, else without.
 fn match_at(
     matcher: &Matcher,
     text: &str,
@@ -546,7 +516,6 @@ fn match_at(
     phrase_match_of(matcher, text, lowered, start)
 }
 
-/// The first match of the matcher from `from` on.
 fn first_match_from(
     matcher: &Matcher,
     text: &str,
@@ -564,7 +533,6 @@ fn first_match_from(
     None
 }
 
-/// Every match of the matcher, one after another, as `matchAll` finds them.
 fn matches_of(matcher: &Matcher, text: &str, lowered: &str) -> Vec<(usize, usize, FilterDetail)> {
     let mut found = Vec::new();
     let mut from = 0;
@@ -592,8 +560,6 @@ const fn kind_name_of(detail: FilterDetail) -> &'static str {
     }
 }
 
-/// The filters the question asks for, in the order it names them. A phrase
-/// that overlaps one an earlier matcher took is left out.
 fn parse_filters(text: &str) -> Vec<ParsedFilter> {
     let lowered = text.to_ascii_lowercase();
     let mut found: Vec<ParsedFilter> = Vec::new();
@@ -703,7 +669,6 @@ const fn status_badge_of(status: OrderStatus) -> BadgeVariant {
     }
 }
 
-/// An amount in dollars, without cents.
 fn money_of(value: f64) -> String {
     let options = NumberFormatOptions {
         style: NumberStyle::Currency(Currency::Usd),
@@ -717,7 +682,6 @@ fn money_of(value: f64) -> String {
     format.format(value)
 }
 
-/// `2026-03-10` reads `Mar 10`.
 fn day_label_of(iso_day: &str) -> String {
     let mut parts = iso_day.split('-');
     let _year = parts.next();
@@ -735,7 +699,6 @@ fn is_ambiguous(filter: &ParsedFilter) -> bool {
     filter.detail == FilterDetail::Period(PeriodKind::LastWeek)
 }
 
-/// A filter that still waits for its answer.
 fn is_asking_of(filter: &ParsedFilter, reading: Option<WeekReading>) -> bool {
     let is_unanswered = reading.is_none();
     is_ambiguous(filter) && is_unanswered
@@ -779,8 +742,6 @@ fn is_in_range(order: &Order, range: DayRange) -> bool {
     is_after_start && is_before_end
 }
 
-/// A filter that still waits for an answer keeps nothing out: the question
-/// comes first.
 fn keeps_order(order: &Order, filter: &ParsedFilter, reading: Option<WeekReading>) -> bool {
     match filter.detail {
         FilterDetail::Amount { is_over, value } => {
@@ -929,8 +890,6 @@ fn look_of(
     PhraseLook::Linked
 }
 
-/// The question cut into its plain text and the phrases the filters read,
-/// for the layer behind the field that marks them.
 fn pieces_of_text(
     text: &str,
     filters: &[ParsedFilter],
@@ -959,7 +918,6 @@ fn pieces_of_text(
     pieces
 }
 
-/// The key of a piece: its place, and the filter of a phrase.
 fn piece_key_of(index: usize, piece: &PhrasePiece) -> String {
     let Some(key) = &piece.key else {
         return format!("text:{index}");
@@ -988,8 +946,6 @@ fn thread_transition_of(should_reduce_motion: bool) -> Transition {
     THREAD_DRAW
 }
 
-/// A thread of the first render rests drawn; one that joins later fades in
-/// as it draws itself.
 fn thread_motion_of(starts_drawn: bool, should_reduce_motion: bool) -> PresenceMotion {
     let transition = thread_transition_of(should_reduce_motion);
     let mut motion = PresenceMotion {
@@ -1008,7 +964,6 @@ fn thread_motion_of(starts_drawn: bool, should_reduce_motion: bool) -> PresenceM
     motion
 }
 
-/// The chips fade and grow in and out with `fadePresence`'s transition.
 fn chip_motion() -> PresenceMotion {
     let fade = fade_presence();
     PresenceMotion {
@@ -1026,13 +981,9 @@ fn count_number_of(count: usize) -> f64 {
     count as f64
 }
 
-/// Draws each thread from its phrase in the field to its chip, again as the
-/// piece changes size, and at each frame for 500ms when `follows`, while the
-/// chips glide. Each run of the follow ends the one before.
 const PLACE_THREADS: &str = r#"
 const [selector, follows] = await dioxus.recv();
 const field = document.querySelector(selector);
-// The field sits in its ring, in the column under its label, in the piece.
 const container = field?.parentElement?.parentElement?.parentElement;
 if (!container) {
   return;
@@ -1098,7 +1049,6 @@ function follow(now) {
 requestAnimationFrame(follow);
 "#;
 
-/// Scrolls the mirror with the field the sent selector finds.
 const SYNC_MIRROR: &str = r#"
 const selector = await dioxus.recv();
 const field = document.querySelector(selector);
@@ -1108,7 +1058,6 @@ if (mirror) {
 }
 "#;
 
-/// Focuses the field the sent selector finds.
 const FOCUS_FIELD: &str = r#"
 const selector = await dioxus.recv();
 document.querySelector(selector)?.focus();
@@ -1129,7 +1078,6 @@ fn focus_field(selector: String) {
     let _ = script.send(selector);
 }
 
-/// A control a demonstration holds down.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum PressKey {
     Week(WeekReading),
@@ -1150,20 +1098,14 @@ fn is_week_pressed(pressed: Option<&PressKey>, reading: WeekReading) -> bool {
 
 #[derive(Clone, Copy)]
 struct FilterActions {
-    /// The filter that gave them.
     owner: u64,
-    /// Replaces the question, as typing in the field does.
     type_text: Callback<String>,
     press: Callback<PressKey>,
     answer_week: Callback<WeekReading>,
-    /// Removes a filter by its key, as the cross of its chip does.
     remove: Callback<String>,
-    /// A new question with nothing removed and nothing answered yet.
     reset: Callback<String>,
 }
 
-/// Runs what the field, the chips and the question do, for a
-/// demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct AskFilterHandle {
     actions: CopyValue<Option<FilterActions>>,
@@ -1177,8 +1119,6 @@ impl AskFilterHandle {
         run(actions);
     }
 
-    /// Forgets the actions of the filter `owner`, unless a newer filter has
-    /// taken the handle since.
     fn release(&self, owner: u64) {
         let mut actions = self.actions;
         let Ok(mut current) = actions.try_write() else {
@@ -1220,8 +1160,6 @@ fn kind_icon_of(detail: FilterDetail) -> Element {
     }
 }
 
-/// A filter read from the question: its kind, its label, and a cross that
-/// removes it.
 #[component]
 fn FilterChip(
     filter: ParsedFilter,
@@ -1254,7 +1192,6 @@ fn FilterChip(
     }
 }
 
-/// One chip of the list, fading and growing in and out of its place.
 #[component]
 fn ChipRow(
     filter: ParsedFilter,
@@ -1280,8 +1217,6 @@ fn ChipRow(
     }
 }
 
-/// The thread from a phrase of the question to its chip. Its path is
-/// placed from the page once both are drawn.
 #[component]
 fn ThreadPath(
     filter_key: String,
@@ -1290,7 +1225,6 @@ fn ThreadPath(
     starts_drawn: bool,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Whether the thread was in the first render, as it mounted.
     let drawn_from_start = use_hook(|| starts_drawn);
     let motion = thread_motion_of(drawn_from_start, should_reduce_motion());
     let presence = use_row_presence(presence, motion);
@@ -1310,8 +1244,6 @@ fn ThreadPath(
     }
 }
 
-/// One order of the table, its height and opacity changing as it comes and
-/// goes.
 #[component]
 fn OrderRow(order: Order, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -1348,7 +1280,6 @@ fn OrderRow(order: Order, presence: PresenceRow, motion: PresenceMotion) -> Elem
     }
 }
 
-/// The orders the filters keep, with their count.
 #[component]
 fn OrderTable(orders: Vec<Order>, motion: PresenceMotion) -> Element {
     let total = ORDERS.len();
@@ -1392,8 +1323,6 @@ fn OrderTable(orders: Vec<Order>, motion: PresenceMotion) -> Element {
     }
 }
 
-/// One piece of the layer behind the field: plain text, or a phrase a
-/// filter reads, marked.
 #[component]
 fn MirrorPiece(piece: PhrasePiece) -> Element {
     let text = piece.text.clone();
@@ -1417,14 +1346,10 @@ fn keyed_pieces_of(pieces: Vec<PhrasePiece>) -> Vec<(String, PhrasePiece)> {
     keyed
 }
 
-/// A question typed in plain words that becomes filters on a table of
-/// orders: each phrase it reads is marked in the field, threaded to its
-/// chip, and an ambiguous week is asked about.
 #[component]
 fn AskFilter(
     query: Signal<String>,
     handle: AskFilterHandle,
-    /// A demonstration drives the piece: its counts are not read aloud.
     is_demonstrated: bool,
     class: &'static str,
 ) -> Element {
@@ -1456,7 +1381,6 @@ fn AskFilter(
     let starting_text = use_hook(|| value.clone());
     let autosize = use_autosize(&value, MAX_HEIGHT);
 
-    // A row that leaves keeps the words it had.
     let mut kept_phrase = use_hook(|| CopyValue::new(String::new()));
     let asking_phrase = asking_phrase_of(asking.as_ref());
     if let Some(phrase) = asking_phrase {
@@ -1469,13 +1393,10 @@ fn AskFilter(
     let asking_line = asking_line_of(&kept_phrase.cloned());
     let no_match_line = kept_no_match.cloned();
 
-    // A thread that joins after the first render draws itself.
     let mut has_rendered = use_hook(|| CopyValue::new(false));
     use_effect(move || has_rendered.set(true));
     let starts_drawn = !has_rendered.cloned();
 
-    // The threads follow the question as it changes, and the piece as its
-    // size changes.
     let place = use_reactive((&value,), move |(_value,)| {
         let has_mounted = autosize.mark().is_some();
         if !has_mounted {
@@ -1485,8 +1406,6 @@ fn AskFilter(
     });
     use_effect(place);
 
-    // The chips glide to their new place when a filter comes, goes or gets
-    // its answer: the threads follow them for that long, and only then.
     let follow = use_reactive((&thread_keys, &read), move |(_keys, _read)| {
         let has_mounted = autosize.mark().is_some();
         if !has_mounted {
@@ -1498,7 +1417,6 @@ fn AskFilter(
 
     let slide = use_layout_slide();
     let glide = spring_of(reduce);
-    // Measures the chips before the list below changes the page.
     slide.follow(&thread_keys, &glide, reduce);
     let chip_list = use_presence_list(
         &live,
@@ -1693,12 +1611,9 @@ fn AskFilter(
 #[derive(Clone, Copy)]
 struct DemoQuestion {
     text: &'static str,
-    /// The key of the filter the demonstration removes at the end.
     removes: &'static str,
 }
 
-/// A round types one of these questions, a different one each time. Both
-/// leave the week to be asked.
 const DEMO_QUESTIONS: [DemoQuestion; 2] = [
     DemoQuestion {
         text: "paid orders to Canada last week",
@@ -1745,9 +1660,6 @@ fn steps_of(filter: AskFilterHandle, question: DemoQuestion) -> Vec<AutoplayStep
     steps
 }
 
-/// Filters for a table of orders typed as a question in plain words: each
-/// phrase the filter reads is marked and threaded to its chip, and "last
-/// week" asks which week it means.
 #[component]
 pub fn Prompt08() -> Element {
     let mut query = use_signal(|| String::from(START_QUERY));
@@ -1762,7 +1674,6 @@ pub fn Prompt08() -> Element {
     });
     let autoplay = use_autoplay(steps, options);
     let kept = use_kept_height();
-    // A new example starts a new filter, as React's `key` remounts it.
     let filter_round = example_round();
 
     rsx! {

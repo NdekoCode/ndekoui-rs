@@ -16,8 +16,6 @@ use super::activity_view::{EntryMark, EntryView, view_of_entry};
 use super::data::{AgentId, CURRENT_PERSON, agent_of};
 use super::session::{ActivityEntry, EntryKey};
 
-/// The list keeps its length: a new line arrives at the top and the oldest
-/// one leaves.
 const SHOWN_ENTRIES: usize = 6;
 
 fn shown_of(activity: &[ActivityEntry]) -> Vec<ActivityEntry> {
@@ -29,7 +27,6 @@ fn key_of_entry(entry: &ActivityEntry) -> EntryKey {
     entry.key()
 }
 
-/// A key the page can tell apart from every other row's.
 fn key_text_of(key: EntryKey) -> String {
     match key {
         EntryKey::Run(id) => format!("run-{}", id.value()),
@@ -74,7 +71,6 @@ fn who_of(agent_id: Option<AgentId>) -> Element {
     }
 }
 
-/// The two lines of an entry, fading out in place as new ones fade in.
 #[component]
 fn EntryLines(lines: EntryView, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -89,8 +85,6 @@ fn EntryLines(lines: EntryView, presence: PresenceRow) -> Element {
     }
 }
 
-/// A line of the feed: who did it, what, and a mark that swaps as a run
-/// ends. A run done when the line first shows has its check drawn at once.
 #[component]
 fn ActivityRow(entry: ActivityEntry) -> Element {
     let entry_view = view_of_entry(&entry);
@@ -100,7 +94,6 @@ fn ActivityRow(entry: ActivityEntry) -> Element {
     let line_list = use_presence_list(&lines, text_of, PresenceMode::PopLayout);
     let line_rows = line_list.rows();
     let mut has_rendered = use_hook(|| CopyValue::new(false));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || has_rendered.set(true));
     let starts_at_rest = !has_rendered.cloned();
     let mark_glyph = mark_glyph_of(mark, starts_at_rest);
@@ -123,7 +116,6 @@ fn ActivityRow(entry: ActivityEntry) -> Element {
     }
 }
 
-/// A row of the list, sliding open as it arrives and closed as it leaves.
 #[component]
 fn ActivityItem(entry: ActivityEntry, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -138,7 +130,6 @@ fn ActivityItem(entry: ActivityEntry, presence: PresenceRow, motion: PresenceMot
     }
 }
 
-/// What the agents and the person did lately, newest first.
 #[component]
 pub fn ActivityFeed(activity: Vec<ActivityEntry>) -> Element {
     let title_id = use_id();

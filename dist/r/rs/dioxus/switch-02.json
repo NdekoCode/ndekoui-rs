@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/switch/switch_02.rs",
       "type": "registry:component",
       "target": "src/components/switch/switch_02.rs",
-      "sha256": "b523573ca129a0d5d43cc4968bedd577efd4cd8e60ab6ac868404e55607dc664",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SMALL_SWITCH: &str = concat!(\n    \"h-4 w-6 \",\n    \"[&_[data-slot=switch-thumb]]:size-3 \",\n    \"[&_[data-slot=switch-thumb][data-checked]]:translate-x-2 \",\n    \"active:[&_[data-slot=switch-thumb]]:w-4 \",\n    \"active:[&_[data-slot=switch-thumb][data-checked]]:translate-x-1\",\n);\n\n/// A smaller track and thumb for dense rows.\n#[component]\npub fn Switch02() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\", class: SMALL_SWITCH }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Compact mode\" }\n        }\n    }\n}\n"
+      "sha256": "1f832edcb339f67c161f776a8b48983b49e3f131fe9ebc27b813240db74a93e5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SMALL_SWITCH: &str = concat!(\n    \"h-4 w-6 \",\n    \"[&_[data-slot=switch-thumb]]:size-3 \",\n    \"[&_[data-slot=switch-thumb][data-checked]]:translate-x-2 \",\n    \"active:[&_[data-slot=switch-thumb]]:w-4 \",\n    \"active:[&_[data-slot=switch-thumb][data-checked]]:translate-x-1\",\n);\n\n#[component]\npub fn Switch02() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\", class: SMALL_SWITCH }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Compact mode\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

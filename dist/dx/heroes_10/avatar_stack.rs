@@ -15,8 +15,6 @@ fn slot_style_of(slot: usize) -> String {
     format!("--slot:{slot}")
 }
 
-/// The newest avatar slides in from beside the stack; the first ones are
-/// simply there.
 fn arrival_class_of(is_newest: bool, has_joined: bool) -> &'static str {
     let is_arriving = is_newest && has_joined;
     if is_arriving {
@@ -38,9 +36,6 @@ fn avatar_class_of(slot: usize, has_joined: bool) -> String {
     cn(&[AVATAR, tuck, arrival])
 }
 
-/// Avatars overlap in slots. Each one reads its slot from a custom property
-/// and its position follows it with a transition, so a new member shifts
-/// the others along without any layout work.
 #[component]
 pub fn AvatarStack(stack: Stack, has_joined: bool) -> Element {
     let count = f64::from(stack.count);

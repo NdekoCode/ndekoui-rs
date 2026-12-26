@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_06.rs",
       "type": "registry:component",
       "target": "src/components/button/button_06.rs",
-      "sha256": "5f1e9a5ac578c11f216acd73e2f22058a17f24d8f615776dbc684ca76aa9c3be",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::XIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A grey pill with a cross icon for dismissing.\n#[component]\npub fn Button06() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Secondary,\n            XIcon { class: \"-ms-1 opacity-60\" }\n            \"Dismiss\"\n        }\n    }\n}\n"
+      "sha256": "a55c5603ee5b7b9a4b16fd7053491b6c3f7f0daa9f541cd2da2e0ef789880172",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::XIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button06() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Secondary,\n            XIcon { class: \"-ms-1 opacity-60\" }\n            \"Dismiss\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

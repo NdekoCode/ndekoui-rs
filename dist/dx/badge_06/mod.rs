@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::badge::Badge;
 
-/// A label followed by a smaller, quieter count.
 #[component]
 pub fn Badge06() -> Element {
     rsx! {

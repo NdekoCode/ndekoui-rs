@@ -32,7 +32,6 @@ pub const SECTION: Section = Section {
     lead: "Fieldnote writes the summary while you talk and files each follow-up where it belongs.",
 };
 
-/// Invented people and companies. The quotes are samples written for this block.
 pub const SLIDES: &[Slide] = &[
     Slide {
         id: "ines",

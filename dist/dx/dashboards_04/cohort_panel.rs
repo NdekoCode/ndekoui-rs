@@ -73,7 +73,6 @@ fn comparison_of(delta_points: i32, week: usize) -> Comparison {
     }
 }
 
-/// How the selected cell compares with the average of every cohort that reached its week.
 fn comparison_at(selection: Selection) -> Comparison {
     let (_, cell) = cell_of(selection);
     let average = WEEK_AVERAGES[selection.week];
@@ -100,7 +99,6 @@ fn curve_key_of(selection: &Selection) -> &'static str {
     cohort.id
 }
 
-/// One week of the curve: the cohort as a bar and the average as a line, or a dashed stub.
 #[component]
 fn Bar(cohort: &'static Cohort, week: usize, selected_week: usize) -> Element {
     let Some(cell) = cohort.cells.get(week).copied() else {
@@ -127,8 +125,6 @@ fn Bar(cohort: &'static Cohort, week: usize, selected_week: usize) -> Element {
     }
 }
 
-/// The selected cohort week by week, each bar against the average of every cohort that reached
-/// that week.
 #[component]
 fn CohortCurve(cohort: &'static Cohort, selected_week: usize) -> Element {
     rsx! {
@@ -154,8 +150,6 @@ fn CohortCurve(cohort: &'static Cohort, selected_week: usize) -> Element {
     }
 }
 
-/// One cohort's curve, fading in, at rest or fading out. The leaving curve keeps the selection it
-/// last showed.
 #[component]
 fn CurveRow(shown: Selection, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, CURVE_FADE);
@@ -171,7 +165,6 @@ fn CurveRow(shown: Selection, presence: PresenceRow) -> Element {
     }
 }
 
-/// The selected cell: its share, how it compares with the average, and its cohort week by week.
 #[component]
 pub fn CohortPanel(selection: Selection) -> Element {
     let (cohort, cell) = cell_of(selection);

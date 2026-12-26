@@ -42,7 +42,6 @@ const DISMISS_SPEED: f64 = 500.0;
 
 const DRAG_ELASTIC: f64 = 0.8;
 
-/// The front card sits on this layer, each card behind it one lower.
 const FRONT_LAYER: isize = 100;
 
 const CARD_BASE: &str = "absolute inset-x-2 top-0 origin-bottom";
@@ -63,7 +62,6 @@ const FIELD: &str = "max-h-none min-h-8 border-0 bg-transparent px-1.5 py-1.5 sh
 
 const EVERY_IDEA: &str = "That was every idea";
 
-/// The namespace Dioxus sets an attribute through `element.style` with.
 const STYLE: &str = "style";
 
 const NONE: &str = "none";
@@ -92,7 +90,6 @@ struct DeckPrompt {
     hint: &'static str,
 }
 
-/// The side a card leaves to.
 #[derive(Clone, Copy, PartialEq)]
 enum DeckSide {
     Left,
@@ -154,15 +151,12 @@ struct DeckActions {
     pick: Callback<()>,
 }
 
-/// Sends the front card away and uses it from outside, for a
-/// demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct DeckHandle {
     actions: CopyValue<Option<DeckActions>>,
 }
 
 impl DeckHandle {
-    /// Sends the front card away to the right, as Right does.
     fn next(&self) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -170,7 +164,6 @@ impl DeckHandle {
         actions.next.call(());
     }
 
-    /// Uses the front card, as pressing it does.
     fn pick(&self) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -208,8 +201,6 @@ fn side_of_sign(value: f64) -> DeckSide {
     DeckSide::Right
 }
 
-/// The side a thrown card leaves to: where it was pulled, or where it was
-/// flung when it was let go where it started.
 fn side_of(offset: f64, speed: f64) -> DeckSide {
     if offset != 0.0 {
         return side_of_sign(offset);
@@ -261,8 +252,6 @@ fn pose_of(rank: isize, side: DeckSide) -> Pose {
     }
 }
 
-/// The card's `transform` as motion writes it: the moves that are not at
-/// rest, or `none`. Its `x` is the drag's `translate`.
 fn transform_of(pose: Pose) -> String {
     let mut moves = Vec::new();
     if pose.y != 0.0 {
@@ -286,9 +275,6 @@ fn z_index_of(rank: isize) -> String {
     layer.to_string()
 }
 
-/// The tilt that follows the card's pull, as `useTransform` maps x from
-/// -320, 0 and 320 to -4, 0 and 4 degrees, held at the ends. None while
-/// the card is upright.
 fn rotate_of(x: f64) -> Option<String> {
     let reach = x / EXIT_PX;
     let held = reach.clamp(-1.0, 1.0);
@@ -300,8 +286,6 @@ fn rotate_of(x: f64) -> Option<String> {
     Some(rotate)
 }
 
-/// A card moves to its new place with the deck's spring once the page is
-/// live, as motion animates a changed `animate`.
 fn pose_transition_of(is_live: bool, glide: Transition) -> Option<String> {
     if !is_live {
         return None;
@@ -313,15 +297,10 @@ fn pose_transition_of(is_live: bool, glide: Transition) -> Option<String> {
     Some(transition)
 }
 
-/// One inline style, set through `element.style` so it leaves the drag's
-/// `translate` alone.
 fn style_attribute(name: &'static str, value: String) -> Attribute {
     Attribute::new(name, value, Some(STYLE), false)
 }
 
-/// What motion renders on the card a press drags, the front one, in its
-/// order; the drag's script writes the same once the page is live. Whole
-/// or empty, so a change never drops one of them.
 fn drag_styles_of(is_front: bool) -> Vec<Attribute> {
     if !is_front {
         return Vec::new();
@@ -359,7 +338,6 @@ fn drag_of(is_front: bool) -> Option<DragDirection> {
     None
 }
 
-/// The card springs back to where it rests unless it leaves.
 fn held_in_place() -> DragLimits {
     let sides = BoxSides {
         left: Some(0.0),
@@ -410,7 +388,6 @@ fn dismiss_notice_of(following: Option<&DeckPrompt>) -> String {
     format!("Next idea: {}", following.prompt)
 }
 
-/// Gives the focus to `target` once the page has drawn it.
 fn focus(target: Option<Rc<MountedData>>) {
     let Some(target) = target else {
         return;
@@ -430,8 +407,6 @@ fn has_text_of(text: &str) -> bool {
     !trimmed.is_empty()
 }
 
-/// One card of the deck: the front one drags sideways and leaves when it
-/// is thrown, the ones behind it wait smaller and lower.
 #[component]
 fn DeckCard(
     prompt: DeckPrompt,
@@ -465,9 +440,6 @@ fn DeckCard(
         on_end: Some(end_drag),
         ..DragOptions::new(drag_of(is_front))
     });
-    // The card leaves or comes back along x with the deck's spring, from
-    // where the drag let it go and with its speed, as `animate` moves the
-    // `x` the drag moves.
     let mut placed_x = use_hook(|| CopyValue::new(pose.x));
     let follow_x = use_reactive((&pose.x, &glide), move |(target, glide)| {
         let is_placed = *placed_x.peek() == target;
@@ -527,18 +499,13 @@ fn DeckCard(
     }
 }
 
-/// A deck of suggested prompts: the front card is used with a press or
-/// Enter, and a throw or an arrow key sends it away to show the next one.
 #[component]
 fn PromptDeck(
     prompts: &'static [DeckPrompt],
     on_pick: Callback<DeckPrompt>,
     handle: DeckHandle,
-    /// Shows the front card held down, for a demonstration that presses it.
     is_front_pressed: bool,
-    /// Putting the deck back to its first state: change this number.
     reset_token: u32,
-    /// A demonstration is not read aloud.
     is_demonstrating: bool,
 ) -> Element {
     let mut index = use_signal(|| 0_usize);
@@ -562,7 +529,6 @@ fn PromptDeck(
     let empty = use_presence(is_empty, fade_presence());
     let empty_text = empty_text_of(count);
     let has_prompts = count > 0;
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || is_live.set(true));
     let follow_token = use_reactive((&reset_token,), move |(token,)| {
         let is_seen = *seen_token.peek() == token;
@@ -573,8 +539,6 @@ fn PromptDeck(
         index.set(0);
     });
     use_effect(follow_token);
-    // The new front card takes the focus; once every card has left, "Show
-    // them again" takes it as it mounts.
     use_effect(move || {
         let front_index = index();
         let should_focus = *should_focus_front.peek();
@@ -742,7 +706,6 @@ fn PromptDeck(
     }
 }
 
-/// The field the picked idea is typed into.
 #[component]
 fn TypedComposer(
     value: String,
@@ -775,8 +738,6 @@ fn TypedComposer(
     }
 }
 
-/// A deck of prompt ideas over a composer: a card thrown aside shows the
-/// next idea, and the picked one is typed into the field.
 #[component]
 pub fn Prompt11() -> Element {
     let mut round = use_signal(|| 0_u32);

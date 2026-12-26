@@ -1,6 +1,3 @@
-//! The pieces of a ticket: the mask that notches and scallops each piece,
-//! the outline the wrapper draws, and the perforation where pieces meet.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -10,7 +7,6 @@ const SCALLOP_PX: f64 = 5.0;
 
 const SCALLOP_STEP_PX: f64 = 16.0;
 
-/// Half a pixel of soft edge keeps the curve of a cut from showing steps.
 const SOFT_EDGE_PX: f64 = 0.5;
 
 const OUTLINE_SHADOWS: [&str; 5] = [
@@ -43,8 +39,6 @@ fn notch_layer_of(corner: &str) -> MaskLayer {
     }
 }
 
-/// `round` fits a whole number of half circles into the edge, whatever the
-/// width of the ticket.
 fn scallop_layer() -> MaskLayer {
     MaskLayer {
         image: hole_at("50% 100%", SCALLOP_PX),
@@ -64,10 +58,6 @@ fn layers_of(corners: &[&str], has_scallops: bool) -> Vec<MaskLayer> {
     layers
 }
 
-/// The mask of one piece of a ticket, as an inline style: a quarter circle
-/// cut out of each named corner (`left top`, or a custom property that
-/// holds one, `var(--main-notch)`), so two pieces that meet show a round
-/// notch, and a scalloped bottom edge when asked.
 pub fn ticket_mask_of(corners: &[&str], has_scallops: bool) -> String {
     let layers = layers_of(corners, has_scallops);
     let images: Vec<&str> = layers.iter().map(|layer| layer.image.as_str()).collect();
@@ -79,19 +69,13 @@ pub fn ticket_mask_of(corners: &[&str], has_scallops: bool) -> String {
     format!("mask-image:{image};mask-size:{size};mask-repeat:{repeat};mask-composite:intersect")
 }
 
-/// A mask cuts away the ring and the shadow of the piece it shapes. The
-/// wrapper of a ticket draws the outline instead, as this `filter` value:
-/// one hairline on every side, following each cut.
 pub fn ticket_outline_filter() -> String {
     OUTLINE_SHADOWS.join(" ")
 }
 
-/// Which way a tear line runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TearDirection {
-    /// Across a ticket that tears into a top and a bottom.
     Row,
-    /// Down a ticket that tears into a left and a right.
     Column,
 }
 
@@ -114,8 +98,6 @@ fn tear_style_of(direction: TearDirection) -> String {
     format!("background-image:repeating-linear-gradient({angle}, {PERFORATION})")
 }
 
-/// The perforation where two pieces of a ticket meet, drawn from one notch
-/// to the other.
 #[component]
 pub fn TearLine(direction: TearDirection, #[props(into)] class: Option<String>) -> Element {
     let style = tear_style_of(direction);

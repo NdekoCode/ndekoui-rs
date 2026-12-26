@@ -5,7 +5,6 @@ use super::data::SHARE;
 #[derive(Clone, Copy, PartialEq)]
 pub struct ShareState {
     pub is_copied: bool,
-    /// How many people have joined the group.
     pub joined: usize,
 }
 
@@ -18,7 +17,6 @@ pub enum ShareAction {
 
 type Step = SessionStep<ShareState, ShareAction>;
 
-/// The control the demonstration presses to copy the link.
 pub const COPY_PRESS_KEY: &str = "copy";
 
 pub const MEMBER_TOTAL: usize = SHARE.members.len() + 1;
@@ -55,8 +53,6 @@ fn reducer(state: &ShareState, action: &ShareAction) -> ShareState {
     }
 }
 
-/// The link is copied, the invited person joins, and the button reads
-/// "Copy link" again.
 fn script() -> Vec<Step> {
     let copied = SessionStep::new(2200.0, ShareAction::Copied)
         .by(StepBy::Demo)

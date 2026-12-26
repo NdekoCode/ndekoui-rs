@@ -17,7 +17,6 @@ use self::data::{NOTES, TODOS, TRANSCRIPT};
 use self::notes_page::NotesPage;
 use self::session::{CallStatus, SHARE_MS, VoiceAction, session};
 
-/// The first `count` items, or all of them when there are fewer.
 fn shown_of<T>(items: &'static [T], count: usize) -> &'static [T] {
     let end = count.min(items.len());
     &items[..end]
@@ -33,10 +32,6 @@ fn announcement_of(status: CallStatus, latest_todo: Option<&str>) -> String {
     format!("To-do added: {todo}")
 }
 
-/// A voice call with an assistant: a disc breathes with whoever speaks,
-/// the transcript scrolls under it, and beside it the assistant writes
-/// notes and to-dos as they are said. Once the call ends the page is a
-/// summary to copy or share.
 #[component]
 pub fn AgentChat04() -> Element {
     let session = use_session(session());

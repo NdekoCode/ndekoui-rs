@@ -5,7 +5,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A card security code field.
 #[component]
 pub fn Input50() -> Element {
     let id = use_id();

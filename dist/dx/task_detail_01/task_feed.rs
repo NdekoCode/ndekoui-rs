@@ -19,12 +19,10 @@ use super::detail_model::{
 use super::motion_parts::height_presence_of;
 use super::task_glyphs::PersonAvatar;
 
-/// How long a new entry takes to open, after which it scrolls into view.
 const ENTER_MS: u64 = 200;
 
 const THREAD: &str = "relative before:absolute before:inset-y-4 before:start-3 before:hairline-l before:border-dashed before:border-foreground/15";
 
-/// A tab of the feed, with its name.
 #[derive(Clone, Copy)]
 struct FilterOption {
     id: FeedFilter,
@@ -81,7 +79,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> ScrollBehavior {
     ScrollBehavior::Smooth
 }
 
-/// Scrolls the entry into view, as little as it takes.
 fn reveal(entry: Rc<MountedData>, behavior: ScrollBehavior) {
     let options = ScrollToOptions {
         behavior,
@@ -97,7 +94,6 @@ fn is_fresh_of(fresh_item_id: &Option<String>, item_id: &str) -> bool {
     fresh_item_id.as_deref() == Some(item_id)
 }
 
-/// A comment: its author's face, name, time and words.
 #[component]
 fn CommentEntry(item: FeedItem) -> Element {
     let author = person_of(item.author_id);
@@ -122,7 +118,6 @@ fn CommentEntry(item: FeedItem) -> Element {
     }
 }
 
-/// A change: a small glyph, who made it, what it did and when.
 #[component]
 fn ChangeEntry(item: FeedItem, kind: ChangeKind) -> Element {
     let author = person_of(item.author_id);
@@ -153,8 +148,6 @@ fn entry_of(item: FeedItem) -> Element {
     }
 }
 
-/// One entry of a day, opening as it arrives; a comment just posted
-/// scrolls into view once open.
 #[component]
 fn FeedEntry(item: FeedItem, presence: PresenceRow, fresh_item_id: Option<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -188,8 +181,6 @@ fn day_key_of(group: &DayGroup) -> String {
     group.day.clone()
 }
 
-/// A day of the feed, under its label, with the dashed thread its entries
-/// hang from.
 #[component]
 fn DayGroupBlock(group: DayGroup, presence: PresenceRow, fresh_item_id: Option<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -218,8 +209,6 @@ fn DayGroupBlock(group: DayGroup, presence: PresenceRow, fresh_item_id: Option<S
     }
 }
 
-/// The feed under one filter. It is drawn anew when the filter changes, so
-/// its days start at rest, as React's keyed pane.
 #[component]
 fn FeedPane(filter: FeedFilter, items: Vec<FeedItem>, fresh_item_id: Option<String>) -> Element {
     let groups = day_groups_of(&items, filter);
@@ -248,8 +237,6 @@ fn count_value_of(counts: FeedCounts, filter: FeedFilter) -> f64 {
     count as f64
 }
 
-/// The task's activity: comments and changes by day, filtered by a
-/// segmented switch whose counts roll.
 #[component]
 pub fn TaskFeed(
     items: Vec<FeedItem>,

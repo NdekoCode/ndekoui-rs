@@ -9,8 +9,6 @@ use crate::components::demonstration::pressed_quiet_of;
 
 use super::data::{REGION_COUNT, REGIONS, Region, RegionId, RegionLoad, index_of, region_press_of};
 
-/// A row is 48px tall with 2px below it: the highlight travels this far a
-/// row, on transform alone.
 const ROW_PITCH_PX: usize = 50;
 
 const ROW: &str = "flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start outline-none transition-[background-color,scale] duration-150 ease-(--ease-out-strong) active:scale-[0.98] hover:bg-foreground/[0.03] focus-visible:ring-ring/25 focus-visible:ring-[3px]";
@@ -60,7 +58,6 @@ fn dollars_of(cents: i32) -> f64 {
     cents / 100.0
 }
 
-/// $7.10, as `Intl.NumberFormat` writes the spend.
 fn spend_text_of(dollars: f64) -> String {
     let format = NumberFormat::new(NumberLocale::EnUs, &SPEND);
     let Ok(format) = format else {
@@ -69,7 +66,6 @@ fn spend_text_of(dollars: f64) -> String {
     format.format(dollars)
 }
 
-/// Europe, Frankfurt: 11 runs, 140k tokens a minute, $7.10 an hour.
 fn spoken_of(region: &Region, load: RegionLoad) -> String {
     let runs = runs_word_of(load.runs);
     let dollars = dollars_of(load.cents);
@@ -103,8 +99,6 @@ fn is_region_pressed(pressed: Option<&'static str>, id: RegionId) -> bool {
     pressed == Some(press)
 }
 
-/// One region's row, with its runs, tokens and spend: picking it turns
-/// the globe to it.
 #[component]
 fn RegionRow(
     region: Region,
@@ -153,7 +147,6 @@ fn RegionRow(
     }
 }
 
-/// The runs live in every region, rolling as they change.
 #[component]
 fn TotalLine(total: i32) -> Element {
     let count = f64::from(total);
@@ -166,14 +159,11 @@ fn TotalLine(total: i32) -> Element {
     }
 }
 
-/// One row per region: picking one turns the globe to it, and its figures
-/// roll as runs come and go.
 #[component]
 pub fn RegionList(
     loads: [RegionLoad; REGION_COUNT],
     selected_id: RegionId,
     total: i32,
-    /// The region a demonstration picks, shown held down.
     pressed: Option<&'static str>,
     on_select: EventHandler<RegionId>,
 ) -> Element {

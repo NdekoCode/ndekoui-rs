@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::TrashIcon;
 
 use crate::components::button::{Button, ButtonVariant};
 
-/// A destructive pill with a trash icon for deleting.
 #[component]
 pub fn Button05() -> Element {
     rsx! {

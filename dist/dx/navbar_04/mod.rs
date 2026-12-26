@@ -42,8 +42,6 @@ fn CartCount(count: usize) -> Element {
     }
 }
 
-/// A shop's navbar: links, a search that widens from its button, sign-in
-/// and the cart with its count.
 #[component]
 pub fn Navbar04() -> Element {
     let (active_label, navigate) = use_active_link("");

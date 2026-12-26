@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_17.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_17.rs",
-      "sha256": "5a6f7dd587cc1c02bda1063a24a1e5c4f437c9baf5427c5144d5acf020006f6d",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that keeps its height and scrolls instead of growing.\n#[component]\npub fn Textarea17() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Meeting notes\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Decisions, owners and next steps\"\n                class=\"field-sizing-fixed h-24\"\n            />\n        </div>\n    }\n}\n"
+      "sha256": "d610aabe0a6381b5c0143a512e4f153eb22324e482a974d87d559717bb0582f1",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea17() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Meeting notes\"</Label>\n            <Textarea\n                attr:id=id.clone()\n                attr:placeholder=\"Decisions, owners and next steps\"\n                class=\"field-sizing-fixed h-24\"\n            />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

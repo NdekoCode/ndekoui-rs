@@ -13,15 +13,11 @@ const TICK_MS: u64 = 100;
 const BAR: &str =
     "bg-success h-full origin-left rounded-full transition-transform duration-100 ease-linear";
 
-/// The bar's style for the share of the time left.
 fn bar_style_of(remaining_ms: f64) -> String {
     let remaining_share = remaining_ms / TOAST_DURATION_MS;
     format!("transform:scaleX({remaining_share})")
 }
 
-/// Counts the time left down every tick, from where the last pause left
-/// it, and closes the toast once it reaches zero, until the task is
-/// cancelled.
 async fn count_down(mut remaining_ms: Signal<f64>, toast_id: ToastId) {
     let started_at = now_ms();
     let remaining_at_start = *remaining_ms.peek();
@@ -45,11 +41,9 @@ fn stop(mut counter: CopyValue<Option<Task>>) {
     }
 }
 
-/// The time left before the toast closes, counted down while not paused.
 fn use_remaining_time(is_paused: bool, toast_id: ToastId) -> f64 {
     let remaining_ms = use_signal(|| TOAST_DURATION_MS);
     let mut counter = use_hook(|| CopyValue::new(None::<Task>));
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&is_paused,), move |(is_paused,)| {
         stop(counter);
         if is_paused {
@@ -63,8 +57,6 @@ fn use_remaining_time(is_paused: bool, toast_id: ToastId) -> f64 {
     remaining_ms()
 }
 
-/// The toast's content: it closes after 5 seconds, and its countdown waits
-/// while it is hovered or holds the focus.
 #[component]
 fn TimedToast(toast_id: ToastId) -> Element {
     let mut is_hovered = use_signal(|| false);
@@ -80,8 +72,6 @@ fn TimedToast(toast_id: ToastId) -> Element {
         toast::dismiss(toast_id.clone());
     };
     rsx! {
-        // Focus moving between two of its controls leaves it and comes back
-        // in the same task, so the countdown sees it stay.
         div {
             class: "flex w-full gap-3 font-normal",
             onpointerenter: move |_| is_hovered.set(true),
@@ -128,7 +118,6 @@ fn show_timed_toast() {
     toast::custom(render_timed_toast, options);
 }
 
-/// A custom toast that closes after 5 seconds and pauses while hovered.
 #[component]
 pub fn Notification20() -> Element {
     rsx! {

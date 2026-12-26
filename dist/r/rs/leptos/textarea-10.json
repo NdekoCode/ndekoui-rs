@@ -22,8 +22,8 @@
       "path": "registry/leptos/components/textarea/textarea_10.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_10.rs",
-      "sha256": "3dc04f0c31435bbcdddcd4bde3b520576bcf48ab07fe603988255aba4d5f9d68",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field with its send button aligned to the start.\n#[component]\npub fn Textarea10() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col items-start gap-2\">\n            <Label attr:r#for=id.clone()>\"Comment\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Leave a comment\" />\n            <Button variant=ButtonVariant::Outline>\"Send comment\"</Button>\n        </div>\n    }\n}\n"
+      "sha256": "e0a4c9648386fc582b4ed0b8ba54f2e12a3b2681ecf6c8d50b5dce88e0a89256",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea10() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col items-start gap-2\">\n            <Label attr:r#for=id.clone()>\"Comment\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Leave a comment\" />\n            <Button variant=ButtonVariant::Outline>\"Send comment\"</Button>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

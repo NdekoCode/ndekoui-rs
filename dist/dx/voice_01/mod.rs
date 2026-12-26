@@ -32,19 +32,12 @@ const STATES: [VoiceState; 4] = [
 
 const ORB_STYLE: &str = "width:176px;height:176px";
 
-/// How long the demonstration stays in each state.
 const STATE_HOLD_MS: f64 = 2400.0;
 
 const START_STATE: VoiceState = VoiceState::Listening;
 
-/// Where the script takes the mark of the canvas it draws on.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Draws the orb on its canvas and runs the microphone, in the page, since
-/// Dioxus desktop and mobile run Rust outside the webview. It moves while a
-/// fifth of the canvas is on screen and motion is allowed, else it draws a
-/// still frame. It receives `[kind, value]` messages: `state`, `still`,
-/// `mic` (`start` or `stop`) and `close`, and sends the microphone's status.
 const ORB_SCRIPT: &str = r#"
 await new Promise(requestAnimationFrame);
 const canvas = document.querySelector(`[data-ndekoui-orb="__MARK__"]`);
@@ -92,7 +85,6 @@ function smoothStep(edgeStart, edgeEnd, value) {
   return bounded * bounded * (3 - 2 * bounded);
 }
 
-// The simulated voice of the speech envelope, as `speech_level_at` draws it.
 function speechLevelAt(time, seed) {
   const seconds = time / 1000;
   const syllables = waveAt(seconds, 4.7, seed);
@@ -485,7 +477,6 @@ while (true) {
 }
 "#;
 
-/// The number of the next orb drawn.
 static NEXT_ORB: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -642,9 +633,6 @@ async fn listen(mut status: Signal<MicStatus>, mut script: Eval) {
     }
 }
 
-/// The page script that draws the orb and runs the microphone: write
-/// `"data-ndekoui-orb": orb.mark()` on the canvas and hand its `onmounted`
-/// event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct OrbScript {
     number: u64,
@@ -653,8 +641,6 @@ pub struct OrbScript {
 }
 
 impl OrbScript {
-    /// The value of the canvas' `data-ndekoui-orb` attribute. It comes once
-    /// the canvas has mounted, so the server render matches React's.
     fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -675,8 +661,6 @@ impl OrbScript {
         is_mounted()
     }
 
-    /// Starts the script once, and passes the microphone's status it sends
-    /// to `status`.
     pub fn start(&self, status: Signal<MicStatus>) {
         let is_running = self.script.peek().is_some();
         if is_running {
@@ -712,10 +696,6 @@ pub fn use_orb_script() -> OrbScript {
     orb
 }
 
-/// A canvas orb: a disc that breathes, a ring of bars that follows the
-/// voice, and a fine ring of ticks that turns the other way. Its script
-/// moves it only on screen and without reduced motion, else it shows a
-/// still frame.
 #[component]
 pub fn VoiceOrb(orb: OrbScript) -> Element {
     rsx! {
@@ -729,16 +709,12 @@ pub fn VoiceOrb(orb: OrbScript) -> Element {
     }
 }
 
-/// A voice orb that shows what an agent is doing (idle, listening, thinking
-/// or speaking), driven by a simulated voice or by the microphone once it
-/// is allowed.
 #[component]
 pub fn Voice01() -> Element {
     let mut state = use_signal(|| START_STATE);
     let mut status = use_signal(|| MicStatus::Off);
     let orb = use_orb_script();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let shown = state();
         let is_still = should_reduce_motion();

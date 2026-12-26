@@ -20,7 +20,6 @@ pub struct KindStyle {
     pub color: &'static str,
 }
 
-/// The chip a kind of change shows.
 pub fn kind_style_of(kind: ChangeKind) -> KindStyle {
     match kind {
         ChangeKind::New => KindStyle {

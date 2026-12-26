@@ -10,7 +10,6 @@ fn background_of(url: &str) -> String {
     format!("background-image:url({url})")
 }
 
-/// The cropped image, or an empty slot until there is one.
 #[component]
 fn CroppedPreview(#[props(!optional)] url: Option<String>) -> Element {
     let Some(url) = url else {
@@ -30,7 +29,6 @@ fn CroppedPreview(#[props(!optional)] url: Option<String>) -> Element {
     }
 }
 
-/// A cropper beside a button that crops the image and shows the result.
 #[component]
 pub fn ImageCropper11() -> Element {
     let image = use_placeholder_image();

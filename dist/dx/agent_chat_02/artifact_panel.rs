@@ -76,8 +76,6 @@ fn view_of(value: &str) -> ArtifactView {
     ArtifactView::Code
 }
 
-/// A line that the revision added lights for a moment when it lands; the
-/// lines around it do not move.
 fn landing_class_of(is_revised: bool) -> &'static str {
     if is_revised {
         return "bg-primary/0 transition-colors duration-1000 ease-out starting:bg-primary/25";
@@ -115,8 +113,6 @@ fn diff_word_of(kind: DiffKind) -> &'static str {
     }
 }
 
-/// The lines of a version, keyed so a line the revision kept stays in
-/// place.
 #[component]
 fn CodeRows(lines: Vec<CodeLine>, marks_revision: bool) -> Element {
     rsx! {
@@ -135,7 +131,6 @@ fn CodeRows(lines: Vec<CodeLine>, marks_revision: bool) -> Element {
     }
 }
 
-/// Only this list re-renders while the first version is written.
 #[component]
 fn StreamedCode(is_active: bool) -> Element {
     let mut lines = lines_of(1);
@@ -147,7 +142,6 @@ fn StreamedCode(is_active: bool) -> Element {
     }
 }
 
-/// What the revision changed, line by line.
 #[component]
 fn ChangeRows() -> Element {
     rsx! {
@@ -169,8 +163,6 @@ fn ChangeRows() -> Element {
     }
 }
 
-/// The artifact: the file's code as it is written, its versions, what the
-/// revision changed and the button that applies a version.
 #[component]
 pub fn ArtifactPanel(
     state: ArtifactState,

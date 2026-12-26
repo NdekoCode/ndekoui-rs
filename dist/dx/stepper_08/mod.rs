@@ -15,7 +15,6 @@ const BAR: &str = concat!(
     "data-[state=active]:after:scale-x-100 data-[state=active]:after:duration-300 data-[state=completed]:after:scale-x-100 data-[state=completed]:after:duration-300",
 );
 
-/// Progress bars between two arrow buttons.
 #[component]
 pub fn Stepper08() -> Element {
     let mut current_step = use_signal(|| 2);

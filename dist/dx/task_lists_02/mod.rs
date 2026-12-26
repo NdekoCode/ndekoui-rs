@@ -43,9 +43,6 @@ use self::use_delayed_placement::{DelayedPlacement, use_delayed_placement};
 
 const NEW_TASK_STATUS: StatusId = StatusId::Todo;
 
-/// Sends a message for each Escape that no field, open menu or handler
-/// took, until it hears back. A script listens, since Dioxus desktop and
-/// mobile run Rust outside the webview.
 const FOLLOW_ESCAPE: &str = r#"
 const ignoredTargets = 'input, textarea, select, [contenteditable="true"], [role="menu"]';
 const isIgnoredEscape = (event) => {
@@ -71,7 +68,6 @@ await dioxus.recv();
 document.removeEventListener("keydown", clearOnEscape);
 "#;
 
-/// What the empty result of a search or filters tells.
 #[derive(Clone, PartialEq)]
 struct FilteredView {
     scope: Scope,
@@ -80,8 +76,6 @@ struct FilteredView {
     scope_total: usize,
 }
 
-/// What the list area shows: the table, the empty result of a search or
-/// filters, or the empty scope. A leaving pane keeps what it showed.
 #[derive(Clone, PartialEq)]
 enum Pane {
     List(Vec<TaskGroupData>),
@@ -161,8 +155,6 @@ fn visible_groups_of(
     groups_of(&visible_tasks, scope, placement_of, draft_status)
 }
 
-/// The numbers of the tasks shown in the open groups, in the order they
-/// show.
 fn shown_ids_of(groups: &[TaskGroupData], collapsed: &[StatusId]) -> Vec<u32> {
     let open_groups = groups
         .iter()
@@ -194,8 +186,6 @@ fn selection_state_of(selected_count: usize, shown_count: usize) -> SelectionSta
     SelectionState::Some
 }
 
-/// A change made on a selected row reaches every selected task; one made
-/// on another row reaches only that task.
 fn targets_of(shown_selected: &[u32], number: u32) -> Vec<u32> {
     let is_in_selection = shown_selected.contains(&number);
     if is_in_selection {
@@ -204,7 +194,6 @@ fn targets_of(shown_selected: &[u32], number: u32) -> Vec<u32> {
     vec![number]
 }
 
-/// The tasks with the ones of `numbers` changed.
 fn patched_where(tasks: &[Task], numbers: &[u32], change: impl Fn(&mut Task)) -> Vec<Task> {
     let mut next = tasks.to_vec();
     let targets = next
@@ -216,8 +205,6 @@ fn patched_where(tasks: &[Task], numbers: &[u32], change: impl Fn(&mut Task)) ->
     next
 }
 
-/// The tasks of `numbers` whose status is not `status` yet, with the
-/// status they leave.
 fn moving_of(tasks: &[Task], numbers: &[u32], status: StatusId) -> Vec<(u32, StatusId)> {
     let targets = tasks.iter().filter(|task| numbers.contains(&task.number));
     let moving = targets.filter(|task| task.status != status);
@@ -231,14 +218,11 @@ fn assignees_in(tasks: &[Task], number: u32) -> Option<Vec<&'static str>> {
     found.map(|task| task.assignee_ids.clone())
 }
 
-/// The ids of `ids` that `others` does not hold.
 fn missing_from(ids: &[&'static str], others: &[&'static str]) -> Vec<&'static str> {
     let missing = ids.iter().filter(|id| !others.contains(id));
     missing.copied().collect()
 }
 
-/// Applies one row's change of people to a task: the people taken off
-/// leave it, the people added join it.
 fn assign_after(target: &mut Task, added: &[&'static str], removed: &[&'static str]) {
     let kept = missing_from(&target.assignee_ids, removed);
     let joining = missing_from(added, &kept);
@@ -262,7 +246,6 @@ fn new_task_of(number: u32, status: StatusId, title: String) -> Task {
     }
 }
 
-/// Starts listening for Escape on the page.
 fn follow_escape(
     mut script: CopyValue<Option<Eval>>,
     has_selection: CopyValue<bool>,
@@ -273,8 +256,6 @@ fn follow_escape(
     spawn(clear_on_escape(running, has_selection, selected_ids));
 }
 
-/// Clears the selection at each Escape the script sends, while there is
-/// one.
 async fn clear_on_escape(
     mut script: Eval,
     has_selection: CopyValue<bool>,
@@ -291,7 +272,6 @@ async fn clear_on_escape(
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_escape(script: CopyValue<Option<Eval>>) {
     let Ok(running) = script.try_peek() else {
         return;
@@ -306,8 +286,6 @@ fn group_status_of(group: &TaskGroupData) -> StatusId {
     group.status
 }
 
-/// The groups of the table, which fade in and out as statuses gain or
-/// lose their last task.
 #[component]
 fn TaskGroups(
     groups: Vec<TaskGroupData>,
@@ -342,7 +320,6 @@ fn TaskGroups(
     }
 }
 
-/// One pane of the list area, fading in or out.
 #[component]
 fn PaneRow(is_list: bool, presence: PresenceRow, children: Element) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -360,10 +337,6 @@ fn PaneRow(is_list: bool, presence: PresenceRow, children: Element) -> Element {
     }
 }
 
-/// A team's tasks grouped by status, with scope tabs, search and filters.
-/// Rows are picked with their boxes (Shift picks a run of them), and a
-/// floating bar changes the status, priority or people of every picked
-/// task at once; a change made on a picked row reaches them all too.
 #[component]
 pub fn TaskLists02() -> Element {
     let mut tasks = use_signal(first_tasks);
@@ -377,7 +350,6 @@ pub fn TaskLists02() -> Element {
     let placement = use_delayed_placement();
     let mut has_selection_now = use_hook(|| CopyValue::new(false));
     let escape_script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || follow_escape(escape_script, has_selection_now, selected_ids));
     use_drop(move || stop_escape(escape_script));
 

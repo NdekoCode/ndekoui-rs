@@ -8,7 +8,6 @@ use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
 use self::parts::collapse::surface_collapse_of;
 
-/// A success notice with an Undo button.
 #[component]
 pub fn Notification09() -> Element {
     let mut is_visible = use_signal(|| true);

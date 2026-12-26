@@ -18,8 +18,6 @@ pub enum ConnectStatus {
     Connected,
 }
 
-/// What a hint is about, which is also where the focus goes when an entry
-/// is refused.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum HintField {
     Tools,
@@ -29,7 +27,6 @@ pub enum HintField {
 }
 
 impl HintField {
-    /// The mark of the field in the page: `data-field="agentName"`.
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Tools => "tools",
@@ -56,19 +53,14 @@ pub enum TextField {
 #[derive(Clone, PartialEq)]
 pub struct WorkspaceState {
     pub phase: PhaseId,
-    /// How each tool stands, in the order of `TOOLS`.
     pub tools: Vec<ConnectStatus>,
     pub invites: Vec<String>,
-    /// What the address box holds before it becomes a chip.
     pub invite_draft: String,
     pub agent_name: String,
     pub model: ModelId,
     pub job: String,
     pub hint: Option<Hint>,
-    /// Counts the refused entries, so a hint that comes back arrives again.
     pub attempts: u32,
-    /// Counts the changes of step. The first step is there when the page
-    /// loads; the next ones fade in.
     pub moves: u32,
     pub run: Option<Run>,
     pub spoken: String,
@@ -223,8 +215,6 @@ fn hint_of(field: HintField, message: &str) -> Hint {
     }
 }
 
-/// What the address box holds becomes addresses. What cannot be one stays
-/// in the box, with the reason.
 fn invite_committed(state: &WorkspaceState) -> WorkspaceState {
     let committed = committed_invites(&state.invites, &state.invite_draft);
     let next = WorkspaceState {
@@ -280,8 +270,6 @@ fn is_hint_about(state: &WorkspaceState, field: HintField) -> bool {
     hint.is_some_and(|hint| hint.field == field)
 }
 
-/// An address still in the box is read first, so nobody has to press Add
-/// before Continue.
 fn team_continued(state: &WorkspaceState) -> WorkspaceState {
     let committed = invite_committed(state);
     let has_bad_address = is_hint_about(&committed, HintField::Invites);
@@ -295,8 +283,6 @@ fn team_continued(state: &WorkspaceState) -> WorkspaceState {
     entered(committed, "agent")
 }
 
-/// The agent is created and starts its first job at once, with the first
-/// two tools that are connected.
 fn agent_continued(state: &WorkspaceState, now: f64) -> WorkspaceState {
     let name = state.agent_name.trim();
     if name.is_empty() {
@@ -329,8 +315,6 @@ fn continued(state: &WorkspaceState, now: f64) -> WorkspaceState {
     }
 }
 
-/// Edit goes back to a step that is done. The first run belongs to the
-/// agent as it was: it leaves.
 fn edited(state: &WorkspaceState, phase: PhaseId) -> WorkspaceState {
     let is_behind = index_of_phase(phase) < index_of_phase(state.phase);
     if !is_behind {
@@ -403,12 +387,10 @@ fn apply_at(state: &WorkspaceState, action: &WorkspaceAction, now: f64) -> Works
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream them.
 pub fn reducer(state: &WorkspaceState, action: &WorkspaceAction) -> WorkspaceState {
     apply_at(state, action, now_ms())
 }
 
-/// How long a tool takes to connect.
 pub const CONNECT_MS: u64 = 1100;
 
 const KEY_MS: u64 = 34;
@@ -439,8 +421,6 @@ fn demo(after: f64, action: WorkspaceAction, press: &'static str) -> Step {
         .press(press)
 }
 
-/// The demonstration presses Connect; the tool then connects on its own,
-/// whoever pressed.
 fn connects(after: f64, tool: ToolId, press: &'static str) -> [Step; 2] {
     let pressed = demo(after, WorkspaceAction::ConnectPressed(tool), press);
     let answered = SessionStep::new(CONNECT_MS as f64, WorkspaceAction::Connected(tool));
@@ -455,10 +435,6 @@ fn adds(after: f64) -> Step {
     demo(after, WorkspaceAction::InviteCommitted, "add-invite")
 }
 
-/// A person does every step, so they are the demonstration's: two tools
-/// are connected, two people are invited, the agent gets its name and its
-/// job and is created. The first run that follows is not in the script: it
-/// plays from its own clock, for the demonstration and for a person alike.
 pub fn script() -> Vec<Step> {
     let mut steps = Vec::new();
     steps.extend(connects(1300.0, "linear", "connect-linear"));
@@ -480,8 +456,6 @@ fn started_at_of(state: &WorkspaceState) -> f64 {
     run.map_or(0.0, |run| run.started_at)
 }
 
-/// The script ends as the first run starts. The run is then taken through
-/// its five moments.
 fn finished_of(state: WorkspaceState) -> WorkspaceState {
     let mut now = started_at_of(&state);
     let mut finished = state;
@@ -492,8 +466,6 @@ fn finished_of(state: WorkspaceState) -> WorkspaceState {
     finished
 }
 
-/// Under reduced motion the three steps are done and the first run has
-/// ended on its result.
 pub fn resting() -> WorkspaceState {
     let created = resting_of(initial(), &script(), apply_at);
     let finished = finished_of(created);
@@ -503,6 +475,4 @@ pub fn resting() -> WorkspaceState {
     }
 }
 
-/// A round ends once the first run has played and its result has been left
-/// to read.
 pub const LOOP_AFTER_MS: f64 = (RUN_MS + 4200) as f64;

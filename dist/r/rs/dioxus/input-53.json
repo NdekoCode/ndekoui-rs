@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_53.rs",
       "type": "registry:component",
       "target": "src/components/input/input_53.rs",
-      "sha256": "6356d8d4caf53d25e46a51ae75d37e2a0170f8f9dda5a4ac6d3b0134f75e04ff",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A value on a soft fill that can be selected but not edited.\n#[component]\npub fn Input53() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Account ID\" }\n            Input {\n                class: \"read-only:bg-foreground/[0.04] dark:read-only:bg-foreground/[0.02] read-only:shadow-none\",\n                default_value: \"acct_8f3k2m9q\",\n                readonly: true,\n            }\n        }\n    }\n}\n"
+      "sha256": "d28eba36b35952d212cbaea8cde5c76dd20a9e9190623eb5175d82f3f871b32e",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input53() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Account ID\" }\n            Input {\n                class: \"read-only:bg-foreground/[0.04] dark:read-only:bg-foreground/[0.02] read-only:shadow-none\",\n                default_value: \"acct_8f3k2m9q\",\n                readonly: true,\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

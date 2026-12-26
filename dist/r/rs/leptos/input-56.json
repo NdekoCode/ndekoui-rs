@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/input/input_56.rs",
       "type": "registry:component",
       "target": "src/components/input/input_56.rs",
-      "sha256": "4e2fd33ab07f72884ffea7fc2a905147092962d64e5ba52cdfeca5b3addf0817",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::input_mask::use_mask_input;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst TIMESTAMP_MASK: &str = \"99:99:99\";\n\n/// React's `{ placeholder: '-', showMaskOnHover: false }`: an empty slot\n/// shows `-` while the field has the focus, and the mask never shows on\n/// hover.\nconst TIMESTAMP_PLACEHOLDER: &str = \"-\";\n\n/// A timestamp field under a mask: three pairs of digits split by colons,\n/// in tabular figures.\n#[component]\npub fn Input56() -> impl IntoView {\n    let timestamp_ref = use_mask_input(TIMESTAMP_MASK, TIMESTAMP_PLACEHOLDER);\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Timestamp\"</FieldLabel>\n            <Input node_ref=timestamp_ref class=\"tabular-nums\" attr:placeholder=\"00:00:00\" />\n        </Field>\n    }\n}\n"
+      "sha256": "dd87b79b08333252f10b849d93b6616dafc9b3c66da16ddcaaf15badd8991710",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::input_mask::use_mask_input;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst TIMESTAMP_MASK: &str = \"99:99:99\";\n\nconst TIMESTAMP_PLACEHOLDER: &str = \"-\";\n\n#[component]\npub fn Input56() -> impl IntoView {\n    let timestamp_ref = use_mask_input(TIMESTAMP_MASK, TIMESTAMP_PLACEHOLDER);\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Timestamp\"</FieldLabel>\n            <Input node_ref=timestamp_ref class=\"tabular-nums\" attr:placeholder=\"00:00:00\" />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

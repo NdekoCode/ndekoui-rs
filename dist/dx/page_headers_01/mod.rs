@@ -40,13 +40,8 @@ const SHOWN_MEMBERS: usize = 4;
 
 const ARCHIVED: &str = "Archived";
 
-/// Where the focus goes back once the title editor closes.
 const EDIT_OR_MORE: &str = "[data-action=\"edit\"], [data-action=\"more\"]";
 
-/// Follows the title row through the block's frame and sends whether it has passed above the bar:
-/// the bar is 48px high, so the title counts as gone once it has passed under it. It takes the
-/// block's autoplay mark, finds the row as the second child of the header, and stops at its next
-/// message.
 const FOLLOW_TITLE: &str = r#"
 const mark = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-autoplay="${mark}"] > div`);
@@ -72,16 +67,12 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// Scrolls the block's frame. It takes the block's autoplay mark, the top and the scroll
-/// behaviour.
 const SCROLL_FRAME: &str = r#"
 const [mark, top, behavior] = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-autoplay="${mark}"] > div`);
 frame?.scrollTo({ top, behavior });
 "#;
 
-/// Focuses what the selector finds in the block whose autoplay mark it receives, once the page
-/// has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -136,7 +127,6 @@ fn status_labels() -> Vec<String> {
     vec![current, archived]
 }
 
-/// Scrolls the frame of the block `mark` names to `top`.
 fn scroll_frame(mark: Option<String>, top: f64, behavior: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -145,7 +135,6 @@ fn scroll_frame(mark: Option<String>, top: f64, behavior: &'static str) {
     let _ = script.send((mark, top, behavior));
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -154,7 +143,6 @@ fn focus_later(mark: Option<String>, selector: &'static str) {
     let _ = script.send((mark, selector));
 }
 
-/// Takes each answer the script sends: whether the bar takes the header's place.
 async fn take_condensed(mut script: Eval, mut is_condensed: Signal<bool>) {
     loop {
         let received = script.recv::<bool>().await;
@@ -172,7 +160,6 @@ fn follow_title(mark: String, is_condensed: Signal<bool>) -> Eval {
     running
 }
 
-/// Tells the script to stop following the title.
 fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -204,9 +191,6 @@ fn tab_button_of(tab: &'static Tab, pressed: Option<&'static str>) -> Element {
     }
 }
 
-/// A project page header that folds into a bar as the page scrolls: a breadcrumb, a title to
-/// rename in place, the status, the people and the progress, actions that fold into More when the
-/// row runs out of room, and tabs over the project's overview, tasks, files and activity.
 #[component]
 pub fn PageHeaders01() -> Element {
     let session = use_session(SessionConfig::new(
@@ -245,7 +229,6 @@ pub fn PageHeaders01() -> Element {
     let spoken_text = spoken();
     let message = spoken_unless(is_autoplaying, &spoken_text).to_string();
     let can_replay = session.is_finished() && !is_autoplaying;
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&mark,), move |(mark,)| {
         stop_following(following);
         let Some(mark) = mark else {
@@ -266,8 +249,6 @@ pub fn PageHeaders01() -> Element {
         },
     );
     use_effect(read);
-    // A wheel or a trackpad scrolling the frame is a person reading: the demonstration stops for
-    // good.
     let yield_to_wheel = move |_: WheelEvent| {
         if session.is_autoplaying() {
             session.take_over();

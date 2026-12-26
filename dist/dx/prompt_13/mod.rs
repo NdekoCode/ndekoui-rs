@@ -40,8 +40,6 @@ const HINT: &str = "text-muted-foreground flex h-5 items-center gap-1 px-1 text-
 
 const MISSING_HINT: &str = "text-warning-foreground flex h-5 items-center gap-1.5 px-1 text-xs";
 
-/// The shake of a hint that asks for the missing argument, as motion's `x`
-/// keyframes over 0.24 seconds.
 const SHAKE: &str = r#"
 const selector = await dioxus.recv();
 const hint = document.querySelector(selector);
@@ -70,15 +68,11 @@ enum CommandIcon {
 #[derive(Clone, Copy, PartialEq)]
 struct SlashCommand {
     id: &'static str,
-    /// The word after the slash: `test` for `/test`.
     name: &'static str,
     description: &'static str,
-    /// What follows the command, shown in a muted tone.
     argument: &'static str,
-    /// The command cannot run without it.
     is_argument_required: bool,
     icon: CommandIcon,
-    /// What the demonstration shows once it is sent.
     result: &'static str,
 }
 
@@ -155,7 +149,6 @@ struct ComposerActions {
     send: Callback<()>,
 }
 
-/// Picks and sends from outside, for a demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct SlashComposerHandle {
     actions: CopyValue<Option<ComposerActions>>,
@@ -202,8 +195,6 @@ fn icon_of(icon: CommandIcon) -> Element {
     }
 }
 
-/// What is searched for after the slash, while no command is chosen and
-/// no space is typed.
 fn query_of(command: Option<SlashCommand>, value: &str) -> Option<String> {
     if command.is_some() {
         return None;
@@ -228,8 +219,6 @@ fn is_word_character(character: char) -> bool {
     character.is_ascii_alphanumeric() || character == '_'
 }
 
-/// A command typed in full with a space after it, and what follows the
-/// space.
 fn typed_command_of(value: &str) -> Option<(SlashCommand, String)> {
     let after_slash = value.strip_prefix('/')?;
     let word_end = after_slash.find(|character: char| !is_word_character(character))?;
@@ -358,7 +347,6 @@ fn list_key_of(pressed: Option<DemoPress>) -> Option<ListKey> {
     Some(key)
 }
 
-/// One command of the list, with the typed part of its name marked.
 #[component]
 fn CommandRow(
     command: SlashCommand,
@@ -393,7 +381,6 @@ fn CommandRow(
     }
 }
 
-/// The commands that match, with the keys of the list under them.
 #[component]
 fn CommandList(
     matches: Vec<SlashCommand>,
@@ -440,7 +427,6 @@ fn CommandList(
     }
 }
 
-/// The chosen command, as a token before the argument.
 #[component]
 fn CommandToken(command: SlashCommand, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -460,15 +446,12 @@ fn CommandToken(command: SlashCommand, presence: PresenceRow, motion: PresenceMo
     }
 }
 
-/// The hint that asks for the missing argument, shaken each time Send is
-/// pressed without it.
 #[component]
 fn MissingHint(command: SlashCommand) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mark = use_id();
     let mut is_mounted = use_signal(|| false);
     let shown_mark = is_mounted().then(|| mark.clone());
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         if !is_mounted() {
             return;
@@ -491,7 +474,6 @@ fn MissingHint(command: SlashCommand) -> Element {
     }
 }
 
-/// The keys of the composer, or what the chosen command still needs.
 #[component]
 fn SlashHint(command: Option<SlashCommand>, is_missing: bool, nudges: u32) -> Element {
     let Some(chosen) = command else {
@@ -521,19 +503,14 @@ fn SlashHint(command: Option<SlashCommand>, is_missing: bool, nudges: u32) -> El
     }
 }
 
-/// A composer where `/` lists the commands; the one picked becomes a
-/// token, and what follows it is its argument.
 #[component]
 fn SlashComposer(
     value: Signal<String>,
     command: Signal<Option<SlashCommand>>,
-    /// Shows the list without focus, for a demonstration.
     shows_unfocused: bool,
     on_send: EventHandler<SlashMessage>,
     handle: SlashComposerHandle,
-    /// The key a demonstration is holding down in the list.
     pressed_key: Option<ListKey>,
-    /// Shows Send held down, for a demonstration that presses it.
     is_send_pressed: bool,
 ) -> Element {
     let mut value = value;
@@ -793,7 +770,6 @@ fn SlashComposer(
     }
 }
 
-/// One command sent, with its result.
 #[component]
 fn SentRow(entry: SentEntry, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -819,7 +795,6 @@ fn SentRow(entry: SentEntry, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// The commands sent so far, the last two kept.
 #[component]
 fn SentList(entries: Vec<SentEntry>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -842,8 +817,6 @@ fn SentList(entries: Vec<SentEntry>) -> Element {
     }
 }
 
-/// A composer where `/` lists the commands, each picked from the keyboard
-/// and shown as a token before its argument.
 #[component]
 pub fn Prompt13() -> Element {
     let mut value = use_signal(|| START_VALUE.to_string());

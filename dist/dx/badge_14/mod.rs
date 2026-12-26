@@ -14,8 +14,6 @@ use crate::components::chat_motion::Swap;
 use crate::components::live_region::LiveRegion;
 use crate::components::segments::{Segment, Segments};
 
-/// Long enough in each state for the pour, the landing and the growing
-/// back to be seen whole.
 const READY_HOLD_MS: f64 = 1500.0;
 
 const SCANNED_HOLD_MS: f64 = 3700.0;
@@ -45,8 +43,6 @@ fn status_line_of(is_scanned: bool) -> &'static str {
     READY_LABEL
 }
 
-/// A scan badge that pours its code into the badge and grows it back, on
-/// its own until a pointer rests on it, or from the state switch.
 #[component]
 pub fn Badge14() -> Element {
     let mut is_scanned = use_signal(|| false);
@@ -93,15 +89,10 @@ pub fn Badge14() -> Element {
     }
 }
 
-/// One module of the code: 9px, and narrower where the container is too
-/// narrow for the whole code.
 const UNIT_STYLE: &str = "--u:min(0.5625rem, 3.4cqw)";
 
-/// The badge reads Scanned once most of the grains have landed in it.
 const LABEL_AT_MS: u64 = 1100;
 
-/// The tint rises in the badge from the first grain that lands to the
-/// last.
 const FILL_DELAY_MS: u32 = 400;
 
 const FILL_MS: u32 = 900;
@@ -169,8 +160,6 @@ fn fill_style_of(is_filled: bool, is_still: bool) -> String {
     format!("scale:1 0;transition:scale {DRAIN_MS}ms {EASE_OUT}")
 }
 
-/// True once the grains of a scan have had the time to land. Going back
-/// to unscanned is at once.
 fn use_landed(is_scanned: bool, landing_ms: u64) -> bool {
     let mut has_landed = use_signal(|| is_scanned);
     let follow = use_reactive(
@@ -195,7 +184,6 @@ fn use_landed(is_scanned: bool, landing_ms: u64) -> bool {
     is_scanned && landed
 }
 
-/// What the badge says: ready, or scanned with a check.
 #[component]
 fn Status(is_scanned: bool, ready_label: &'static str, scanned_label: &'static str) -> Element {
     if is_scanned {
@@ -214,28 +202,12 @@ fn Status(is_scanned: bool, ready_label: &'static str, scanned_label: &'static s
     }
 }
 
-/// A code drawn in cells, with a badge under it. When the code is scanned
-/// the cells fall like grains into the badge, which fills with the success
-/// tint as they land and then says Scanned; when it is ready again they
-/// grow back from the top left corner. Each cell is a transition of its
-/// own, so the browser moves them and nothing runs at rest. Under reduced
-/// motion the cells fade where they stand. The change is not announced:
-/// say it where the scan is handled.
 #[component]
 fn ScanBadge(
-    /// What the code stands for: one text always draws one code. It is a
-    /// picture of a code, not one a camera can read.
-    #[props(into)]
-    value: String,
-    /// True once the code was scanned: its cells pour into the badge. Back
-    /// to false, they grow back.
+    #[props(into)] value: String,
     is_scanned: bool,
-    /// What the badge says before the scan.
-    #[props(default = READY_LABEL)]
-    ready_label: &'static str,
-    /// What it says once the cells have landed.
-    #[props(default = SCANNED_LABEL)]
-    scanned_label: &'static str,
+    #[props(default = READY_LABEL)] ready_label: &'static str,
+    #[props(default = SCANNED_LABEL)] scanned_label: &'static str,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let reduced_motion = use_prefers_reduced_motion();

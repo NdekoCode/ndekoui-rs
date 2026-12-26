@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::EclipseIcon;
 use crate::components::recipes::FOCUS_RING;
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A centred line that points to a plan upgrade.
 #[component]
 pub fn Banner03() -> Element {
     let class = cn(&[

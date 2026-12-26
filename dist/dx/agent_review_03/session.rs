@@ -34,8 +34,6 @@ pub struct ExtractState {
     pub shown: usize,
     pub page: u8,
     pub tab: ExtractTab,
-    /// The field the demonstration points at; a person's own pointer wins
-    /// over it.
     pub pointed: Option<FieldId>,
     pub review: HashMap<FieldId, ReviewStatus>,
     pub edits: HashMap<FieldId, String>,
@@ -76,7 +74,6 @@ pub fn review_of(state: &ExtractState, id: FieldId) -> ReviewStatus {
     *review
 }
 
-/// The value a person kept for `field`, or the one read from the page.
 pub fn value_of(state: &ExtractState, field: &ExtractField) -> String {
     let edit = state.edits.get(&field.id);
     let Some(edit) = edit else {
@@ -91,7 +88,6 @@ fn is_pending(state: &ExtractState, field: &ExtractField) -> bool {
     is_flagged && is_unreviewed
 }
 
-/// How many values read with low confidence still wait for a person.
 pub fn pending_count_of(state: &ExtractState) -> usize {
     FIELDS
         .iter()
@@ -103,7 +99,6 @@ pub fn is_reading_done(state: &ExtractState) -> bool {
     state.shown >= FIELDS.len()
 }
 
-/// The viewer follows the page the agent is reading.
 fn read(state: &ExtractState) -> ExtractState {
     let field = FIELDS.get(state.shown);
     let Some(field) = field else {
@@ -206,8 +201,6 @@ fn confirming(id: FieldId, press: &'static str) -> Step {
 
 pub const SAVE_MS: u64 = 900;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 pub fn script() -> Vec<Step> {

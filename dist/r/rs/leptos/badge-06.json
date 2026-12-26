@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/badge/badge_06.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_06.rs",
-      "sha256": "db49fe6bd1b823abe1ab9fc2ffb7a50e206c4a69eee6c44c4a25006e6e9b2c81",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A label followed by a smaller, quieter count.\n#[component]\npub fn Badge06() -> impl IntoView {\n    view! {\n        <Badge class=\"items-baseline gap-1.5 leading-5\">\n            \"Issues\"\n            <span class=\"text-[10px] font-medium tabular-nums opacity-60\">\"73\"</span>\n        </Badge>\n    }\n}\n"
+      "sha256": "b0454fa9f4002bf0ca5601c8dd4b7cce315d02d89a120becf84e6848988ce3fa",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Badge06() -> impl IntoView {\n    view! {\n        <Badge class=\"items-baseline gap-1.5 leading-5\">\n            \"Issues\"\n            <span class=\"text-[10px] font-medium tabular-nums opacity-60\">\"73\"</span>\n        </Badge>\n    }\n}\n"
     }
   ],
   "categories": [

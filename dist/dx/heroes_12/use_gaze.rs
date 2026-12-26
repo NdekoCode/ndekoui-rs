@@ -3,16 +3,10 @@ use dioxus::prelude::*;
 
 use super::data::GLANCES;
 
-/// Where the script takes the mark of the face.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script takes the round of glances.
 const GLANCES_SLOT: &str = "__GLANCES__";
 
-/// Turns the eyes toward the pointer, glances about while no pointer
-/// leads them and blinks now and then, until it receives anything. The
-/// look is written to two custom properties of the drawing, so a moving
-/// pointer renders nothing. Stopped, the eyes come back to the middle.
 const GAZE: &str = r#"
 await new Promise(requestAnimationFrame);
 const drawing = document.querySelector(`[data-ndekoui-face="__MARK__"]`);
@@ -113,7 +107,6 @@ clearTimeout(blinkTimer);
 look(CENTRE);
 "#;
 
-/// The round of glances as a script array.
 fn glances_script() -> String {
     let mut points = Vec::new();
     for glance in GLANCES {
@@ -124,7 +117,6 @@ fn glances_script() -> String {
     format!("[{listed}]")
 }
 
-/// Ends the running script, if any.
 fn stop_gaze(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut stored) = script.try_write() else {
         return;
@@ -133,8 +125,6 @@ fn stop_gaze(mut script: CopyValue<Option<Eval>>) {
     let Some(running) = running else {
         return;
     };
-    // Any message stops the script, and a page already gone has nothing
-    // left to stop.
     let _ = running.send(true);
 }
 
@@ -155,10 +145,6 @@ fn follow_gaze(mut script: CopyValue<Option<Eval>>, mark: &str, is_active: bool)
     script.set(Some(started));
 }
 
-/// Turns the eyes of the face marked `mark` toward the pointer while
-/// `is_active` holds. With no pointer they glance about on their own, and
-/// they blink now and then. The face is only active once it has mounted
-/// and shows, so nothing runs on the server.
 pub fn use_gaze(mark: &str, is_active: bool) {
     let script = use_hook(|| CopyValue::new(None::<Eval>));
     follow_gaze(script, mark, is_active);

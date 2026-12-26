@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_07.rs",
       "type": "registry:component",
       "target": "src/components/button/button_07.rs",
-      "sha256": "82c66e3a248b9702f15d7cec0eef308ade7fc12d4a8b42cefac020891ceb35a4",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::DownloadIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An outline pill with an icon after its label.\n#[component]\npub fn Button07() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Outline,\n            \"Export\"\n            DownloadIcon { class: \"-me-1 opacity-60\" }\n        }\n    }\n}\n"
+      "sha256": "bac9a32ab4569057dc06237941618d9de65ab46ac88400f13712750999b44c77",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::DownloadIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button07() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Outline,\n            \"Export\"\n            DownloadIcon { class: \"-me-1 opacity-60\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

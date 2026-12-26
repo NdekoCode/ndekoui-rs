@@ -28,10 +28,8 @@ type Step = SessionStep<BlogState, BlogAction>;
 
 const PAGE_SIZE: usize = 6;
 
-/// One more row of the widest grid.
 const LOAD_STEP: usize = 3;
 
-/// The newest post, which sits apart while the reader browses.
 pub fn featured() -> &'static Post {
     &POSTS[0]
 }
@@ -45,7 +43,6 @@ pub fn initial() -> BlogState {
     }
 }
 
-/// The id a filter has in the page's markup and in the demonstration's presses.
 pub const fn filter_key_of(filter: TopicFilter) -> &'static str {
     match filter {
         TopicFilter::All => "all",
@@ -73,7 +70,6 @@ fn matches_topic(post: &Post, topic: TopicFilter) -> bool {
     post.topic == id
 }
 
-/// With no topic and no search, the newest post sits apart as the featured one.
 pub fn is_browsing(state: &BlogState) -> bool {
     let words = words_of(&state.query);
     let has_query = !words.is_empty();
@@ -125,7 +121,6 @@ fn found_line_of(state: &BlogState) -> String {
     format!("{posts_word} in {topic_name}")
 }
 
-/// A change of topic or search starts the list from its first page.
 fn filtered(next: BlogState) -> BlogState {
     let next = BlogState {
         visible: PAGE_SIZE,
@@ -181,8 +176,6 @@ fn picked(topic: TopicFilter) -> BlogAction {
     BlogAction::TopicPicked { topic }
 }
 
-/// A reader loads another row, narrows to Design and comes back to every topic. Picking a topic
-/// starts the list from its first page, so the round ends on the page it began with.
 pub fn script() -> Vec<Step> {
     vec![
         demo(1700.0, "load-more", BlogAction::LoadedMore),

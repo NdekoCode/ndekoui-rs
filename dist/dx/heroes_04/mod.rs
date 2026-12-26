@@ -33,9 +33,6 @@ fn text_when(is_shown: bool, text: &'static str) -> &'static str {
     ""
 }
 
-/// An oversized statement above a row of the three facts it rests on: as the
-/// raised card travels from fact to fact, the part of the statement that fact
-/// backs takes the brand ink.
 #[component]
 pub fn Heroes04() -> Element {
     let mut picked: Signal<FactId> = use_signal(|| FIRST_FACT);

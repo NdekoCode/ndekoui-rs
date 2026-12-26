@@ -14,8 +14,6 @@ pub struct Project {
     pub name: String,
 }
 
-/// Moves the focus to the field that just mounted, as the draft's effect
-/// does in React.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
@@ -31,7 +29,6 @@ fn ProjectTile() -> Element {
     }
 }
 
-/// One project of the list, opening into its place and closing when deleted.
 #[component]
 pub fn ProjectRow(
     project: Project,
@@ -69,8 +66,6 @@ pub fn ProjectRow(
     }
 }
 
-/// The row a new project is named in: it takes the focus when it opens,
-/// Enter creates the project and Escape drops it.
 #[component]
 pub fn DraftProjectRow(
     presence: PresenceRow,

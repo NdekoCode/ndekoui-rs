@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_19.rs",
       "type": "registry:component",
       "target": "src/components/button/button_19.rs",
-      "sha256": "59110590130a4c708339c8f8531ad79e2dd01a4c3e8b938bb97b20ca9a1dc848",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An add button that keeps only its icon on small screens.\n#[component]\npub fn Button19() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline class=\"aspect-square max-sm:p-0\">\n            <PlusIcon class=\"opacity-60 sm:-ms-1\" />\n            <span class=\"max-sm:sr-only\">\"Add item\"</span>\n        </Button>\n    }\n}\n"
+      "sha256": "2a56edf9e2118d658a4863723d14e0eda501b39240a50d05d4b95769738cd1cc",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::PlusIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button19() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline class=\"aspect-square max-sm:p-0\">\n            <PlusIcon class=\"opacity-60 sm:-ms-1\" />\n            <span class=\"max-sm:sr-only\">\"Add item\"</span>\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

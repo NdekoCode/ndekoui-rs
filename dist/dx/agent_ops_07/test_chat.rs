@@ -37,7 +37,6 @@ fn scroll_to_end(mark: String) {
     let _ = script.send(mark);
 }
 
-/// Only this text changes while the reply streams, word by word.
 #[component]
 fn StreamedReply(text: String, is_active: bool) -> Element {
     let words = words_of(&text);
@@ -94,15 +93,12 @@ fn TurnRow(turn: ChatTurn, is_active: bool, should_stream: bool) -> Element {
     }
 }
 
-/// The replies are canned: nothing is sent to a model.
 #[component]
 pub fn TestChat(
     agent_name: String,
     turns: Vec<ChatTurn>,
     draft: String,
     is_answering: bool,
-    /// False while the block is off screen: the reply stops streaming until
-    /// it is back.
     is_active: bool,
     should_reduce_motion: bool,
     #[props(!optional)] pressed: Option<&'static str>,
@@ -120,9 +116,7 @@ pub fn TestChat(
     let should_stream = !should_reduce_motion;
     let is_send_pressed = pressed == Some("send");
     let send_class = cn(&["shrink-0", pressed_solid_of(is_send_pressed)]);
-    // Set once the list is on the page, so the server writes no mark.
     let shown_mark = is_list_mounted().then(|| list_mark.clone());
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive(
         (&turn_count, &is_answering, &shown_mark),
         move |(_turn_count, _is_answering, shown_mark)| {

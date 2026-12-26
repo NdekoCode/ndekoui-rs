@@ -4,7 +4,6 @@ use crate::components::chat_source::{Source, SourceContent, SourceTrigger};
 
 use super::data::SOURCES;
 
-/// The pages the reply cites, each a pill with its preview on hover.
 #[component]
 pub fn ReplySources() -> Element {
     rsx! {

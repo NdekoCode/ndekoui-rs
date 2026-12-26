@@ -10,7 +10,6 @@ use crate::components::dropdown_menu::{
     DropdownMenuTrigger,
 };
 
-/// Links to documentation, support and contact.
 #[component]
 pub fn Dropdown13() -> Element {
     let class = cn(&[&button_variants(ButtonVariant::Ghost, ButtonSize::Icon)]);

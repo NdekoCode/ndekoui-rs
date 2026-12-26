@@ -10,27 +10,16 @@ const LINE_CLASS: &str = "min-w-0 flex-1 truncate text-[13px] leading-5 transiti
 
 const SEND_CLASS: &str = "bg-primary text-primary-foreground flex size-7 shrink-0 items-center justify-center rounded-full transition-[scale,background-color] duration-150 ease-(--ease-out-strong)";
 
-/// The drawing of a prompt field for a scene: a line that a script types,
-/// and a send key it presses.
 #[component]
 pub fn PromptField(
     typed: String,
-    /// Shows the caret after the text.
     is_typing: bool,
-    /// Holds the send key down.
     is_sending: bool,
-    /// The line leaves upwards, as a request that has just been sent.
-    #[props(default)]
-    is_sent: bool,
-    /// A new key starts the next line in place, so it does not come back
-    /// down the way the last one left.
-    #[props(default)]
-    line_key: usize,
+    #[props(default)] is_sent: bool,
+    #[props(default)] line_key: usize,
 ) -> Element {
     let pressed = pressed_solid_of(is_sending);
     let send_class = cn(&[SEND_CLASS, pressed]);
-    // A keyed list of one line: a new key makes a new line, as React
-    // mounts a new element for a new `key`.
     let lines = std::iter::once(line_key);
     rsx! {
         div { class: FIELD_CLASS,

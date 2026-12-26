@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/badge/badge_03.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_03.rs",
-      "sha256": "386714b0c408ac4d1b078f910b29a39df84fba6a4d0dd8e38b47cb9940e34767",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ZapIcon;\n\nuse crate::components::ui::badge::Badge;\n\n/// A badge with a dimmed icon before its label.\n#[component]\npub fn Badge03() -> impl IntoView {\n    view! {\n        <Badge>\n            <ZapIcon class=\"-ms-0.5 opacity-60\" />\n            \"Pro\"\n        </Badge>\n    }\n}\n"
+      "sha256": "cb461667b7431cd549a3de6f1d4b5af2418bff444bcd006409fcce361e492353",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ZapIcon;\n\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Badge03() -> impl IntoView {\n    view! {\n        <Badge>\n            <ZapIcon class=\"-ms-0.5 opacity-60\" />\n            \"Pro\"\n        </Badge>\n    }\n}\n"
     }
   ],
   "categories": [

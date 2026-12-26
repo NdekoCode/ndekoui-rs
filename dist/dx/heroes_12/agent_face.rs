@@ -7,8 +7,6 @@ use crate::components::use_agent_run::use_document_visible;
 use super::data::HERO;
 use super::use_gaze::use_gaze;
 
-/// The stroke weight of the icon module, kept at the same width however
-/// large the drawing is shown.
 const STROKE_WIDTH: f64 = 1.75;
 
 const OUTLINE: &str = "stroke-foreground/70";
@@ -21,13 +19,8 @@ const EYE: &str = "fill-foreground origin-center [transform-box:fill-box]";
 
 const EYES_FOLLOW_GAZE: &str = "transition-transform duration-150 ease-out [transform:translate(calc(var(--gaze-x,0)*1px),calc(var(--gaze-y,0)*1px))]";
 
-/// Where the script takes the mark of the face.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Sends whether three tenths of the face are on screen each time it
-/// crosses that share, until it receives anything. It waits up to a
-/// second of frames for the face, whose mark comes only once it has
-/// mounted.
 const WATCH_VIEW: &str = r#"
 let element = null;
 for (let frame = 0; frame < 60 && !element; frame += 1) {
@@ -49,7 +42,6 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// The face's mark, once it has mounted, so the server render has none.
 fn face_mark_of(has_mounted: bool, mark: &str) -> Option<String> {
     if !has_mounted {
         return None;
@@ -57,15 +49,12 @@ fn face_mark_of(has_mounted: bool, mark: &str) -> Option<String> {
     Some(mark.to_string())
 }
 
-/// Stops watching when the face goes away.
 struct ViewWatch {
     watch: Eval,
 }
 
 impl Drop for ViewWatch {
     fn drop(&mut self) {
-        // Any message stops the script, and a page already gone has
-        // nothing left to stop.
         let _ = self.watch.send(false);
     }
 }
@@ -83,9 +72,6 @@ async fn follow_view(mark: String, mut is_in_view: Signal<bool>) {
     }
 }
 
-/// The assistant's face: a small robot whose eyes follow the pointer,
-/// glance about and blink while it is on screen in a shown tab, and rest
-/// under reduced motion.
 #[component]
 pub fn AgentFace() -> Element {
     let mark = use_id();
@@ -94,7 +80,6 @@ pub fn AgentFace() -> Element {
     let is_visible = use_document_visible();
     let should_reduce_motion = use_prefers_reduced_motion();
     let watched = mark.clone();
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {

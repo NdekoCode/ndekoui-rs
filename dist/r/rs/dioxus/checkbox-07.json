@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/checkbox/checkbox_07.rs",
       "type": "registry:component",
       "target": "src/components/checkbox/checkbox_07.rs",
-      "sha256": "b1c39a7888111976f330f46a80f25fcdc61cc15d2a06e0d77d404a785747cfff",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// An agreement checkbox with a link to the terms in its label.\n#[component]\npub fn Checkbox07() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\" }\n            Label { r#for: \"{id}\",\n                span {\n                    \"I agree to the\"\n                    {\" \"}\n                    a {\n                        href: \"#\",\n                        class: \"text-primary-ink focus-visible:ring-ring/25 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px]\",\n                        \"terms of service\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+      "sha256": "fc3f0d03a7bc8d9167da097e865ed366c78a3866dd0dd54fee631259e99a9b7a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n#[component]\npub fn Checkbox07() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\" }\n            Label { r#for: \"{id}\",\n                span {\n                    \"I agree to the\"\n                    {\" \"}\n                    a {\n                        href: \"#\",\n                        class: \"text-primary-ink focus-visible:ring-ring/25 rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px]\",\n                        \"terms of service\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

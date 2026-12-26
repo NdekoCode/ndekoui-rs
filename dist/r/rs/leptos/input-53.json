@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_53.rs",
       "type": "registry:component",
       "target": "src/components/input/input_53.rs",
-      "sha256": "580ffceab1b7b2afe38247dabe66f9f180d686530425e932811da7e62eb18025",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A value on a soft fill that can be selected but not edited.\n#[component]\npub fn Input53() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Account ID\"</FieldLabel>\n            <Input\n                class=\"read-only:bg-foreground/[0.04] dark:read-only:bg-foreground/[0.02] read-only:shadow-none\"\n                default_value=\"acct_8f3k2m9q\"\n                attr:readonly=true\n            />\n        </Field>\n    }\n}\n"
+      "sha256": "87a4aa92856fa3540fdf345e84dbd5f2c2f9619f458fdf71e3f698157eb70ccc",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input53() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Account ID\"</FieldLabel>\n            <Input\n                class=\"read-only:bg-foreground/[0.04] dark:read-only:bg-foreground/[0.02] read-only:shadow-none\"\n                default_value=\"acct_8f3k2m9q\"\n                attr:readonly=true\n            />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

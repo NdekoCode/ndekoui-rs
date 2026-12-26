@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::textarea::Textarea;
 
-/// An invalid field with the message that explains the fix.
 #[component]
 pub fn Textarea06() -> Element {
     let id = use_id();

@@ -6,8 +6,6 @@ use dioxus::prelude::*;
 use self::data::{MARKS, SECTION};
 use self::mark_shape::MarkShape;
 
-/// A short line on the left and six drawn marks with fictional names in one
-/// row, two columns on phones.
 #[component]
 pub fn LogoClouds02() -> Element {
     rsx! {

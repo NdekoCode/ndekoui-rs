@@ -9,13 +9,11 @@ use dioxus::prelude::*;
 
 use super::scale::{clamp_index, column_index_at};
 
-/// Whether the element that holds the focus took it from the keyboard.
 const KEYBOARD_FOCUS: &str = r#"
 const element = document.activeElement;
 return element !== null && element.matches(":focus-visible");
 "#;
 
-/// Where the column under the pointer is, from the box of the plot.
 async fn column_index_from(
     plot: Option<Rc<MountedData>>,
     client_x: f64,
@@ -55,7 +53,6 @@ pub fn active_index_of(is_active: bool, shown_index: usize) -> Option<usize> {
     None
 }
 
-/// A reading is said aloud only while the arrow keys move it: a pointer and a demonstration stay silent.
 pub fn reading_aloud(is_reading_by_keys: bool, reading: String) -> String {
     if is_reading_by_keys {
         return reading;
@@ -69,7 +66,6 @@ fn is_select_key(key: &str) -> bool {
     is_enter || is_space
 }
 
-/// A new guide glides when it follows another guide; otherwise the glide is the one last set.
 fn gliding_of(
     has_new_guide: bool,
     seen: Option<usize>,
@@ -84,7 +80,6 @@ fn gliding_of(
     was_guided && is_guided
 }
 
-/// A new guide moves the last position with it.
 fn last_of(has_new_guide: bool, guide: Option<usize>, last: usize) -> usize {
     if !has_new_guide {
         return last;
@@ -92,9 +87,6 @@ fn last_of(has_new_guide: bool, guide: Option<usize>, last: usize) -> usize {
     guide.unwrap_or(last)
 }
 
-/// One reading position for a plot that is one tab stop. The pointer wins while it is over the
-/// plot, then the arrow keys, then the position a demonstration points at. A reading that opens
-/// appears in place; one that moves glides, which `is_gliding` tells the readout.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Reading {
     count: usize,
@@ -132,7 +124,6 @@ impl Reading {
         key_index().is_some()
     }
 
-    /// The plot hands its `onmounted` event here, so a pointer can be placed in it.
     pub fn mount(&self, event: MountedEvent) {
         let mut plot = self.plot;
         plot.set(Some(event.data()));
@@ -161,7 +152,6 @@ impl Reading {
         });
     }
 
-    /// `None` when the pointer is over the plot and on no mark.
     pub fn point_to(&self, index: Option<usize>) {
         let Some(index) = index else {
             let mut pointer_index = self.pointer_index;
@@ -248,9 +238,6 @@ impl Reading {
     }
 }
 
-/// The reading of a plot: `count` positions from left to right, `default_index` where it opens the
-/// first time the plot takes keyboard focus, `guide_index` a position shown from outside while
-/// nobody reads the plot, and `on_select` for Enter, Space or a click on a position.
 pub fn use_reading(
     count: usize,
     default_index: usize,

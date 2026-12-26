@@ -11,7 +11,6 @@ use super::session::{Decision, Turn, WorkspaceState};
 
 const PERSON_BUBBLE: &str = "bg-foreground/[0.06] max-w-[85%] self-end rounded-2xl rounded-ee-md px-3.5 py-2 text-sm leading-relaxed";
 
-/// A message the person sent, as its bubble.
 #[component]
 fn PersonBubble(text: String) -> Element {
     rsx! {
@@ -33,7 +32,6 @@ fn settings_line_of(turn: &Turn) -> String {
     parts.join(", ")
 }
 
-/// What the person sent: the files, the text and the settings it ran with.
 #[component]
 fn PersonMessage(turn: Turn) -> Element {
     let has_files = !turn.attachments.is_empty();
@@ -58,7 +56,6 @@ fn PersonMessage(turn: Turn) -> Element {
     }
 }
 
-/// A line written in a new session, and the operator's fixed reply.
 #[component]
 fn CannedReply(text: String) -> Element {
     rsx! {
@@ -72,7 +69,6 @@ fn CannedReply(text: String) -> Element {
     }
 }
 
-/// What an empty session says before the first message.
 #[component]
 fn EmptySession() -> Element {
     rsx! {
@@ -85,7 +81,6 @@ fn EmptySession() -> Element {
     }
 }
 
-/// An earlier session, as its prompt and a summary of what came of it.
 #[component]
 fn PastSummary(id: &'static str) -> Element {
     let session = past_session_of(id);
@@ -104,7 +99,6 @@ fn PastSummary(id: &'static str) -> Element {
     }
 }
 
-/// A turn: the person's message, then the operator's side.
 #[component]
 fn TurnView(
     turn: Turn,
@@ -123,9 +117,6 @@ fn TurnView(
     }
 }
 
-/// The open session: the live run, a new session's lines, or an earlier
-/// session's summary. It follows its last line while the person has not
-/// scrolled away.
 #[component]
 pub fn Thread(
     state: WorkspaceState,

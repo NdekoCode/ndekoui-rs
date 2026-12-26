@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/checkbox/checkbox_01.rs",
       "type": "registry:component",
       "target": "src/components/checkbox/checkbox_01.rs",
-      "sha256": "1c5d09b6481ddadf1ec621b9c9be9253d9aac492b577091fd9f698efa1ea24e0",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n/// A checkbox with its label beside it.\n#[component]\npub fn Checkbox01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\" }\n            Label { r#for: \"{id}\", \"Remember me\" }\n        }\n    }\n}\n"
+      "sha256": "94e26a97e7eab0c4de1ff272aabb1f562ec6effdbb9e1d9b5998b5e4c063445e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\n#[component]\npub fn Checkbox01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex items-center gap-2\",\n            Checkbox { id: \"{id}\" }\n            Label { r#for: \"{id}\", \"Remember me\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

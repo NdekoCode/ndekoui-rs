@@ -18,7 +18,6 @@ const MEMBERS: [Member; 4] = [
     Member { name: "Ama Mensah" },
 ];
 
-/// Four overlapping avatars and a button for the three others.
 #[component]
 pub fn Avatar20() -> Element {
     rsx! {

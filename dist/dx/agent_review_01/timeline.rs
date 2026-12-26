@@ -17,8 +17,6 @@ use super::data::{
 };
 use super::session::{PlanDecision, PlanStatus};
 
-/// An entry of the activity as its row draws it: a leaving row keeps what
-/// it showed last.
 #[derive(Clone, PartialEq)]
 struct Entry {
     id: &'static str,
@@ -39,7 +37,6 @@ fn entry_of(id: &'static str, last_id: Option<&'static str>, plan: PlanStatus) -
     Entry { id, is_last, plan }
 }
 
-/// The agent's tile, in its series colour.
 #[component]
 pub fn CoderTile() -> Element {
     let color = series_color_of(CODER.series);
@@ -228,8 +225,6 @@ fn TimelineRow(
     }
 }
 
-/// The task's activity, oldest first: each entry slides in as it lands, the
-/// plan carries its approval, and the pull request its diff.
 #[component]
 pub fn Timeline(
     events: Vec<&'static str>,

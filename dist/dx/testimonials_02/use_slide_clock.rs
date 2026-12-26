@@ -1,9 +1,6 @@
 use dioxus::document::Eval;
 use dioxus::prelude::*;
 
-/// Plays the fill of the bar inside the tab whose id it receives, held at first, and sends `true`
-/// when the fill ends. After that it receives whether the clock runs, until it receives `null`.
-/// It runs in the page, since Dioxus desktop and mobile run Rust outside the webview.
 const FILL_BAR: &str = r#"
 const [tabId, durationMs, isRunning] = await dioxus.recv();
 const fill = document.getElementById(tabId)?.querySelector(":scope > span > span");
@@ -40,7 +37,6 @@ if (animation) {
 }
 "#;
 
-/// Moves the carousel on each time the fill the script plays ends.
 async fn end_on_finish(mut script: Eval, on_end: Callback<()>) {
     loop {
         let received = script.recv::<bool>().await;
@@ -51,7 +47,6 @@ async fn end_on_finish(mut script: Eval, on_end: Callback<()>) {
     }
 }
 
-/// Tells the script to stop the fill it plays.
 fn stop_fill(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -62,10 +57,6 @@ fn stop_fill(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(None::<bool>);
 }
 
-/// The time a slide has left is the fill of its bar: a Web Animation on the compositor, so a slide
-/// that waits costs no script at all, and a held one costs nothing. Its end moves the carousel on.
-/// A new `tab_id` starts a new fill; while `is_running` is false the fill stops where it is and
-/// goes on from there.
 pub fn use_slide_clock(
     tab_id: String,
     is_rotating: bool,
@@ -76,7 +67,6 @@ pub fn use_slide_clock(
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
     let mut latest_running = use_hook(|| CopyValue::new(is_running));
     latest_running.set(is_running);
-    // Effects run once the page has the render, and never on the server.
     let start = use_reactive((&tab_id, &is_rotating), move |(tab_id, is_rotating)| {
         stop_fill(script);
         if !is_rotating {

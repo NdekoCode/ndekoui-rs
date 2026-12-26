@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_02.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_02.rs",
-      "sha256": "8ba9ffa8d5e26a00175ae6ffb5f9f62fa381111a95f25a2e934120ac4c524c7b",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A required field marked with an asterisk after its label.\n#[component]\npub fn Textarea02() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"gap-1\",\n                \"Message\"\n                span { class: \"text-destructive-ink\", aria_hidden: \"true\", \"*\" }\n            }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Tell us what happened\",\n                required: true,\n            }\n        }\n    }\n}\n"
+      "sha256": "3ec55db4ba861b87c5adf6e1b949b9e00151ca651b7c79552c68a42532e934fd",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea02() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"gap-1\",\n                \"Message\"\n                span { class: \"text-destructive-ink\", aria_hidden: \"true\", \"*\" }\n            }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Tell us what happened\",\n                required: true,\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

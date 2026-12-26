@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// An invalid field with the message that says how to fix it.
 #[component]
 pub fn Select06() -> Element {
     let id = use_id();

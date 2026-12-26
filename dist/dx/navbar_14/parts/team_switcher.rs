@@ -13,8 +13,6 @@ use super::morphing_label::MorphingLabel;
 
 const TEAM_MARK: &str = "size-6 rounded-md";
 
-/// A ghost button with the current team's mark and name, opening the teams
-/// to switch to.
 #[component]
 pub fn TeamSwitcher(teams: &'static [&'static str], default_team: &'static str) -> Element {
     let mut selected_team = use_signal(|| default_team.to_string());

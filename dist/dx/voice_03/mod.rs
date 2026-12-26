@@ -40,14 +40,12 @@ impl std::fmt::Display for Phase {
     }
 }
 
-/// The controls a demonstration shows held down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PressKey {
     Key,
     Cancel,
 }
 
-/// Where the words go, in UTF-16 units as the field counts them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct CaretRange {
     start: usize,
@@ -83,22 +81,12 @@ const TRANSCRIBE_MS: u64 = 1100;
 
 const START_TEXT: &str = "Notes for Monday: ask Priya for the rollout numbers. ";
 
-/// How long the demonstration speaks before it stops the take: short
-/// enough for the short sentence.
 const TAKE_MS: f64 = 2600.0;
 
-/// One take in three is dropped with Escape, so the strip shows how it
-/// folds back.
 const CANCEL_ROUND: u32 = 3;
 
-/// Where the script takes the id of the field's textarea.
 const ID_SLOT: &str = "__ID__";
 
-/// Runs the field's page work, since Dioxus desktop and mobile run Rust
-/// outside the webview: it sends the textarea's selection each time it may
-/// change, and takes `[kind, value]` messages: `fit` (the height to the
-/// text, up to 220px), `key` (focus the microphone key), `caret` (focus the
-/// text and put the caret at `value`) and `close`.
 const FIELD_SCRIPT: &str = r#"
 const textarea = document.getElementById("__ID__");
 if (!textarea) {
@@ -205,7 +193,6 @@ fn utf16_len(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// The byte where `offset` UTF-16 units of `text` end.
 fn byte_index_of(text: &str, offset: usize) -> usize {
     let mut units = 0;
     for (index, character) in text.char_indices() {
@@ -226,8 +213,6 @@ fn announcement_of(phase: Phase, added: String) -> String {
     }
 }
 
-/// While it transcribes, the key keeps its colour: it is working, not
-/// unavailable.
 fn busy_class_of(is_busy: bool) -> &'static str {
     if is_busy {
         return "data-disabled:opacity-100 disabled:opacity-100";
@@ -249,8 +234,6 @@ fn locked_attribute_of(is_locked: bool) -> Option<bool> {
     None
 }
 
-/// A longer take gives a longer sentence, the way a real speech service
-/// would.
 async fn demo_transcribe(take_ms: f64) -> &'static str {
     wait_ms(TRANSCRIBE_MS).await;
     let is_short = take_ms < SHORT_TAKE_MS;
@@ -266,8 +249,6 @@ fn writing_ms_of(phrase: &str) -> f64 {
     steps * WORD_GAP_MS as f64
 }
 
-/// What the microphone key and Escape do, for a demonstration beside the
-/// field, as React's `DictationHandle`.
 #[derive(Clone, Copy)]
 struct DictationHandle {
     press: Callback<PressKey>,
@@ -286,7 +267,6 @@ async fn listen(mut selection: CopyValue<Option<CaretRange>>, mut script: Eval) 
     }
 }
 
-/// The dictation field's state and what changes it.
 #[derive(Clone, Copy)]
 struct Dictation {
     notes: Signal<String>,
@@ -310,7 +290,6 @@ impl Dictation {
         let _ = script.send((kind, value));
     }
 
-    /// Starts the field's script once, for the textarea `field_id` names.
     fn start(&self, field_id: &str) {
         let is_running = self.script.peek().is_some();
         if is_running {
@@ -337,7 +316,6 @@ impl Dictation {
         CaretRange { start: end, end }
     }
 
-    /// Drops the transcription under way, if any.
     fn abort(&self) {
         let mut request = self.request;
         let next = *request.peek() + 1;
@@ -485,8 +463,6 @@ fn RecordingDot(is_blinking: bool) -> Element {
     }
 }
 
-/// One state of the strip under the field: it rises in as the field
-/// changes state, and the last one is pinned while it leaves.
 #[component]
 fn StripRow(
     phase: Phase,
@@ -616,9 +592,6 @@ fn phase_name_of(phase: Phase) -> &'static str {
     }
 }
 
-/// A notes field that takes dictation: the microphone key records a take,
-/// a strip under the text shows the level and the time, and the words land
-/// at the caret one by one once transcribed. Escape drops the take.
 #[component]
 fn DictationField(
     notes: Signal<String>,
@@ -656,14 +629,11 @@ fn DictationField(
     });
     let field_id = use_id();
     let script_id = field_id.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let _ = notes.read();
         dictation.start(&script_id);
         dictation.send("fit", 0);
     });
-    // The transcription under way stops with the component, as its task
-    // does; the script lets go of the textarea.
     use_drop(move || dictation.send("close", 0));
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = rise_presence_of(should_reduce_motion());
@@ -798,9 +768,6 @@ fn steps_of(round: u32, handle: CopyValue<Option<DictationHandle>>) -> Vec<Autop
     steps
 }
 
-/// A meeting-notes field that takes dictation, shown by a demonstration
-/// that records, transcribes and writes the words at the caret, and one
-/// round in three drops the take with Escape.
 #[component]
 pub fn Voice03() -> Element {
     let mut notes = use_signal(|| START_TEXT.to_string());

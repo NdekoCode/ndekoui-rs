@@ -20,7 +20,6 @@ fn glyph_of(id: ActionId) -> Element {
     }
 }
 
-/// One shortcut: its glyph on a key, its label over its hint.
 fn action_tile(action: &QuickAction) -> Element {
     rsx! {
         a {
@@ -39,8 +38,6 @@ fn action_tile(action: &QuickAction) -> Element {
     }
 }
 
-/// The shortcuts to start a task, create an agent, connect an app or invite
-/// a teammate.
 #[component]
 pub fn QuickActions() -> Element {
     rsx! {

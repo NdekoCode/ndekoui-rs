@@ -10,7 +10,6 @@ use self::parts::collapse::surface_collapse_of;
 
 const TEXT_ACTION: &str = "h-auto px-0 text-[13px] leading-5";
 
-/// A sent message with View and Undo as links.
 #[component]
 pub fn Notification10() -> Element {
     let mut is_visible = use_signal(|| true);

@@ -8,7 +8,6 @@ use crate::components::status_orb::{StatusOrb, StatusOrbTone};
 
 use self::parts::collapse::surface_collapse_of;
 
-/// A failed payment with the action that fixes it.
 #[component]
 pub fn Notification12() -> Element {
     let mut is_visible = use_signal(|| true);

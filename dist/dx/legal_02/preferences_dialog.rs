@@ -22,8 +22,6 @@ const PANEL: &str = "bg-card text-card-foreground hairline-ring ring-border abso
 const SWITCH_HOLDER: &str =
     "mt-0.5 inline-flex rounded-full transition-[scale] duration-150 ease-(--ease-out-strong)";
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as inert too, so an
-/// element that is not inert has no attribute at all.
 pub fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -52,7 +50,6 @@ fn panel_of(is_open: bool) -> &'static str {
     "scale-95 opacity-0 duration-150"
 }
 
-/// The control the demonstration presses to switch the category `id`.
 const fn switch_press_of(id: OptionalCategoryId) -> &'static str {
     match id {
         OptionalCategoryId::Preferences => "switch-preferences",
@@ -61,7 +58,6 @@ const fn switch_press_of(id: OptionalCategoryId) -> &'static str {
     }
 }
 
-/// A kind of cookie with what it does, and the switch that allows it.
 #[component]
 fn CategoryRow(
     name: &'static str,
@@ -69,7 +65,6 @@ fn CategoryRow(
     is_on: bool,
     is_locked: bool,
     is_pressed: bool,
-    /// A locked category takes no change.
     on_switch: Option<EventHandler<bool>>,
 ) -> Element {
     let name_id = use_id();
@@ -131,8 +126,6 @@ fn optional_row_of(
     }
 }
 
-/// Drawn inside the block, so it never covers anything but the page it belongs to. While it is
-/// open the page under it is inert, so the keyboard stays in the dialog until it closes.
 #[component]
 pub fn PreferencesDialog(
     is_open: bool,

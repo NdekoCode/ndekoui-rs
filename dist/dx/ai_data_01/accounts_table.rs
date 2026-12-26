@@ -17,16 +17,12 @@ use super::session::{AccountsAction, AccountsState, Sort, SortColumn, SortDirect
 
 const COLUMN_COUNT: &str = "9";
 
-/// How long one word of a summary takes to follow the one before it.
 const WORD_MS: u32 = 45;
 
 const SORT_BUTTON: &str = "group/sort focus-visible:ring-ring/25 hover:bg-foreground/[0.05] hover:text-foreground -mx-1.5 inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-1.5 transition-[background-color,color,scale] duration-150 outline-none focus-visible:ring-[3px]";
 
 const ARROW: &str = "size-3.5 transition-[opacity,rotate] duration-200 ease-(--ease-out-strong)";
 
-/// The table scrolls sideways inside its frame on a narrow page. What
-/// belongs to a whole row (its summary, the empty state) stays as wide as
-/// the frame and holds to its left edge, so it is read without scrolling.
 const FRAME_WIDE: &str = "sticky left-0 w-[100cqw]";
 
 const EMPTY_FRAME: &str = "sticky left-0 w-[100cqw] flex flex-col items-start gap-3 p-4";
@@ -76,17 +72,12 @@ fn order_class_of(is_figure: bool) -> &'static str {
     ""
 }
 
-/// A column head whose button sorts the table: from the first direction of
-/// the column, then the other way.
 #[component]
 fn SortHead(
     column: SortColumn,
     sort: Sort,
     #[props(!optional)] pressed: Option<&'static str>,
-    /// A column of figures: the label ends where the figures end, the arrow
-    /// sits before it.
-    #[props(default)]
-    is_figure: bool,
+    #[props(default)] is_figure: bool,
     on_action: EventHandler<AccountsAction>,
 ) -> Element {
     let is_sorted = sort.column == column;
@@ -118,8 +109,6 @@ fn selected_state_of(is_selected: bool) -> Option<&'static str> {
     None
 }
 
-/// A row that arrives after the first change of the list fades in. Nothing
-/// fades when the page loads.
 fn arrival_of(has_changed: bool) -> &'static str {
     if has_changed {
         return "transition-[background-color,opacity] duration-[150ms,300ms] starting:opacity-0";
@@ -141,8 +130,6 @@ fn summary_line_of(has_line_under_summary: bool) -> &'static str {
     ""
 }
 
-/// A gradient alone names nobody: the first name sits beside it, the full
-/// name once the table has room.
 #[component]
 fn OwnerCell(owner_id: OwnerId) -> Element {
     let owner = owner_of(owner_id);
@@ -157,7 +144,6 @@ fn OwnerCell(owner_id: OwnerId) -> Element {
     }
 }
 
-/// Under reduced motion a summary is there at once.
 fn streaming_id_of(
     streaming_summary: Option<&'static str>,
     should_reduce_motion: bool,
@@ -280,8 +266,6 @@ fn is_page_selected_of(row_count: usize, selected_on_page: usize) -> bool {
     has_rows && is_every_row
 }
 
-/// Selects every account of the page, or none of them once all are
-/// selected.
 #[component]
 fn SelectPageBox(
     rows: Vec<&'static Account>,
@@ -306,9 +290,6 @@ fn SelectPageBox(
     }
 }
 
-/// The accounts of the page, with a head that selects and sorts them, a
-/// summary that folds open under each row, and a row that offers to remove
-/// the filters when none is left.
 #[component]
 pub fn AccountsTable(
     rows: Vec<&'static Account>,

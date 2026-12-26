@@ -18,14 +18,12 @@ const CHIP: &str = "chip-3d inline-flex h-7 max-w-full items-center gap-0.5 roun
 
 const CHIP_REMOVE: &str = "focus-visible:ring-ring/25 hover:bg-foreground/[0.08] flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 transition-[opacity,background-color,scale] duration-150 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px]";
 
-/// The chips of one question land one after the other.
 const LANDING_STAGGER: f64 = 0.06;
 
 const LAND: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
 
 const LEAVE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// Motion's own fade, for an opacity given no transition.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const CHIP_FADE: PresenceMotion = PresenceMotion {
@@ -69,8 +67,6 @@ const CHIP_LANDING: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A chip settles from a slightly larger size. Reduced motion keeps the
-/// fade only.
 fn chip_presence_of(should_reduce_motion: bool, order: usize) -> PresenceMotion {
     if should_reduce_motion {
         return CHIP_FADE;
@@ -89,8 +85,6 @@ fn described_by_of(has_ask_failed: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// The kinds of the filters, in their order: the chips slide when it
-/// changes.
 fn placement_of(filters: &[Filter]) -> String {
     let names: Vec<&str> = filters.iter().map(|filter| filter.kind().name()).collect();
     names.join(" ")
@@ -101,8 +95,6 @@ fn order_of(filters: &[Filter], kind: FilterKind) -> usize {
     found.unwrap_or_default()
 }
 
-/// One filter as a chip that lands, leaves, and slides to its new place
-/// with the others.
 #[component]
 fn FilterChip(
     filter: Filter,
@@ -141,8 +133,6 @@ fn FilterChip(
     }
 }
 
-/// The question box that turns a plain question into filters, and the
-/// chips of the filters it found.
 #[component]
 pub fn AskBar(
     question: String,
@@ -161,9 +151,6 @@ pub fn AskBar(
     let reduce = should_reduce_motion();
     let slide = use_layout_slide();
     let placement = placement_of(&filters);
-    // Before the page drops a chip that has left or draws a new one, so the
-    // slide reads where the others stood, as elements with
-    // `layout='position'`.
     let travel = spring_of(reduce);
     slide.follow(&placement, &travel, reduce);
     let list = use_presence_list(&filters, Filter::kind, PresenceMode::PopLayout);

@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// A line of help under the field, linked to it for screen readers.
 #[component]
 pub fn Select04() -> Element {
     let id = use_id();

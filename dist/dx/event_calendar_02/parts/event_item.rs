@@ -1,5 +1,3 @@
-//! One event on the calendar: a block on the hour grid, or a bar or a dot row in a month.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -18,17 +16,13 @@ const EVENT_SHARED: &str = concat!(
     "data-dragging:cursor-grabbing data-past-event:opacity-60",
 );
 
-/// A filled block: timed events on the hour grid and anything that spans whole days.
 const EVENT_BLOCK: &str = "chip-3d px-1.5 font-medium data-dragging:drop-shadow-lg @3xl:px-2";
 
-/// A dot and a line of text: a timed event inside a month cell, lighter than a span.
 const EVENT_DOT_ROW: &str = "items-center gap-1.5 rounded-sm px-1 text-foreground hover:bg-foreground/5 data-dragging:surface-raised @3xl:px-1.5";
 
 const MONTH_EVENT: &str =
     "mt-(--event-gap) h-(--event-height) items-center text-[11px] @3xl:text-xs";
 
-/// What a month bar or dot shows: its own label, nothing (a copy of a
-/// multi-day event), or its title alone, seen or kept for its width.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MonthContent {
     #[default]
@@ -60,7 +54,6 @@ fn accessible_label_of(event: &CalendarEvent) -> String {
     format!("{}, {range}", event.title)
 }
 
-/// Times stay visible in a popover or a drag preview, and follow the cell width elsewhere.
 fn month_time_class_of(show_time: bool) -> &'static str {
     if show_time {
         return "";
@@ -94,7 +87,6 @@ fn layout_class_of(is_short_event: bool) -> &'static str {
     "flex-col"
 }
 
-/// The button every event shape is drawn in.
 #[allow(clippy::too_many_arguments)]
 fn event_button(
     event: &CalendarEvent,
@@ -204,7 +196,6 @@ fn grid_block_content(event: &CalendarEvent, show_time: bool) -> Element {
     }
 }
 
-/// An event as a block on the hour grid, or a bar or a dot row in a month.
 #[component]
 pub fn EventItem(
     event: CalendarEvent,
@@ -213,7 +204,6 @@ pub fn EventItem(
     #[props(default)] show_time: bool,
     #[props(default = true)] is_first_day: bool,
     #[props(default = true)] is_last_day: bool,
-    /// `-1` for the copies of a multi-day event, so it takes one tab stop.
     tab_index: Option<i32>,
     #[props(default)] class: String,
     #[props(default)] content: MonthContent,
@@ -248,7 +238,6 @@ pub fn EventItem(
     )
 }
 
-/// Opens the clicked event, without letting the click plan a new event in the cell behind it.
 pub fn event_click(
     on_event_select: EventHandler<CalendarEvent>,
     event: CalendarEvent,

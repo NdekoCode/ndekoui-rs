@@ -1,19 +1,11 @@
-//! Calm loops on opacity and transform only, as Web Animations made once
-//! and paused whenever the scene is not on screen. Under reduced motion
-//! none is made, so the scene stays as drawn. A script runs them, since
-//! Dioxus desktop and mobile run Rust outside the page.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::document::Eval;
 use dioxus::prelude::*;
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// Where the script takes the mark of the element that holds the scene.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script takes the loops, as `[selector, keyframes, duration,
-/// stagger]` entries.
 const LOOPS_SLOT: &str = "__LOOPS__";
 
 const PLAY: &str = "play";
@@ -22,8 +14,6 @@ const PAUSE: &str = "pause";
 
 const CANCEL: &str = "cancel";
 
-/// Makes the loops once the scene is in the page, paused, then plays,
-/// pauses or cancels them on each message it receives.
 const RUN_LOOPS: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(resolve));
 const root = document.querySelector('[data-ndekoui-scene-loops="__MARK__"]');
@@ -59,23 +49,15 @@ while (true) {
 }
 "#;
 
-/// The number of the next scene that loops.
 static NEXT_SCENE: AtomicU64 = AtomicU64::new(0);
 
-/// One loop of a scene: the parts `selector` finds, the keyframes they
-/// play and their timing.
 pub struct SceneLoop {
     pub selector: &'static str,
-    /// The keyframes, as the JSON array `element.animate` takes.
     pub keyframes: &'static str,
     pub duration: f64,
-    /// Each part after the first starts this much later, so the loop
-    /// travels across them.
     pub stagger: f64,
 }
 
-/// The element that holds the scene: write `"data-ndekoui-scene-loops":
-/// looped.mark()` on it and hand its `onmounted` event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SceneLoopsRoot {
     number: u64,
@@ -83,8 +65,6 @@ pub struct SceneLoopsRoot {
 }
 
 impl SceneLoopsRoot {
-    /// The value of the element's mark. It comes once the element has
-    /// mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -94,7 +74,6 @@ impl SceneLoopsRoot {
         Some(value)
     }
 
-    /// Give it the element's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
@@ -130,7 +109,6 @@ fn start(number: u64, loops: &[SceneLoop]) -> Eval {
     document::eval(&source)
 }
 
-/// Tells the running script `message`, if one runs.
 fn send(script: CopyValue<Option<Eval>>, message: &str) {
     let running = script.try_peek();
     let Ok(running) = running else {
@@ -142,7 +120,6 @@ fn send(script: CopyValue<Option<Eval>>, message: &str) {
     let _ = running.send(message);
 }
 
-/// Cancels the loops and lets go of the script, if one runs.
 fn stop(mut script: CopyValue<Option<Eval>>) {
     send(script, CANCEL);
     let taken = script.try_write();
@@ -152,8 +129,6 @@ fn stop(mut script: CopyValue<Option<Eval>>) {
     *taken = None;
 }
 
-/// `useSceneLoops`: the loops of the scene the returned root marks, made
-/// once it is in the page and played only while `is_playing`.
 pub fn use_scene_loops(loops: &'static [SceneLoop], is_playing: bool) -> SceneLoopsRoot {
     let should_reduce_motion = use_prefers_reduced_motion();
     let number = use_hook(|| NEXT_SCENE.fetch_add(1, Ordering::Relaxed));

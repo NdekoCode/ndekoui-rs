@@ -14,7 +14,6 @@ use crate::components::select::{
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// 1 July 1980, in days since 1970-01-01.
 const FIRST_MONTH_DAYS: i64 = 3834;
 
 const TRIGGER: &str = "w-fit font-medium";
@@ -28,7 +27,6 @@ fn first_month() -> CalendarDate {
     CalendarDate::from_days_since_epoch(FIRST_MONTH_DAYS)
 }
 
-/// Hands the picker the year picked.
 fn emit_change(on_change: EventHandler<i32>, value: Option<String>) {
     let Some(text) = value else {
         return;
@@ -45,12 +43,10 @@ fn item_label_of(option: &DropdownOption) -> ItemLabel {
     ItemLabel::new(value, label)
 }
 
-/// The labels the trigger shows for the years.
 fn item_labels_of(options: &[DropdownOption]) -> Vec<ItemLabel> {
     options.iter().map(item_label_of).collect()
 }
 
-/// The caption's year as a select.
 fn year_select(props: DropdownProps) -> Element {
     let DropdownProps {
         value,
@@ -82,7 +78,6 @@ fn year_select(props: DropdownProps) -> Element {
     }
 }
 
-/// The month's name beside the year's select, centred.
 fn year_nav(props: DropdownNavProps) -> Element {
     rsx! {
         div { class: YEAR_NAV, {props.children} }
@@ -97,8 +92,6 @@ fn year_select_caption() -> CaptionDropdowns {
     }
 }
 
-/// A month to pick one day whose caption holds a year select, from 1980 to
-/// this year.
 #[component]
 pub fn CalendarDatePicker12() -> Element {
     let today = use_hook(clock_today);

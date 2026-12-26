@@ -1,7 +1,3 @@
-//! Text that arrives word by word with a soft fade: a word that waits keeps
-//! its place without ink, so nothing under the paragraph moves, and only the
-//! text draws again.
-
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use dioxus::core::Task;
@@ -17,12 +13,8 @@ const WAITING_WORD: &str = "invisible opacity-0";
 const ARRIVING_WORD: &str =
     "transition-opacity duration-300 ease-(--ease-out-strong) starting:opacity-0";
 
-/// Adds `per_step` to the count every `step_ms`, up to `total`, until the
-/// task is cancelled.
 async fn tick(mut count: Signal<usize>, total: usize, step_ms: u32, per_step: usize) {
     let delay_ms = u64::from(step_ms);
-    // One steady interval, as the Leptos flavour's: waits chained one
-    // after the other would drift a little at each step.
     let mut ticker = Ticker::every_ms(delay_ms);
     while ticker.next().await {
         let next = *count.peek() + per_step;
@@ -37,9 +29,6 @@ fn stop(mut ticker: CopyValue<Option<Task>>) {
     }
 }
 
-/// Counts up to `total`, `per_step` at a time every `step_ms`, while
-/// `is_running`. The count starts again only when the component mounts: a
-/// round that plays again has to mount it again.
 pub fn use_revealed_count(total: usize, is_running: bool, step_ms: u32, per_step: usize) -> usize {
     let count = use_signal(|| 0_usize);
     let current = count();
@@ -47,7 +36,6 @@ pub fn use_revealed_count(total: usize, is_running: bool, step_ms: u32, per_step
     let is_ticking = is_running && is_below_total;
     let mut ticker = use_hook(|| CopyValue::new(None::<Task>));
 
-    // Effects run once the page has the render, and never on the server.
     let dependencies = (&is_ticking, &total, &step_ms, &per_step);
     let follow = use_reactive(
         dependencies,
@@ -65,7 +53,6 @@ pub fn use_revealed_count(total: usize, is_running: bool, step_ms: u32, per_step
     current
 }
 
-/// How many words show: the count while the text streams, else all of them.
 pub fn shown_count_of(is_streaming: bool, count: usize, total: usize) -> usize {
     if is_streaming {
         return count;
@@ -73,9 +60,6 @@ pub fn shown_count_of(is_streaming: bool, count: usize, total: usize) -> usize {
     total
 }
 
-/// A word that waits keeps its place without ink, so a paragraph has its
-/// final height from its first word and nothing under it moves while it
-/// streams. Text that is not streaming carries no transition.
 pub fn ink_class_of(is_streaming: bool, is_shown: bool) -> Option<&'static str> {
     if !is_streaming {
         return None;
@@ -86,8 +70,6 @@ pub fn ink_class_of(is_streaming: bool, is_shown: bool) -> Option<&'static str> 
     Some(WAITING_WORD)
 }
 
-/// Sits after the last word that arrived, inside that word, which
-/// `ink_class_of` makes `relative`.
 #[component]
 pub fn StreamCaret() -> Element {
     rsx! {
@@ -108,14 +90,11 @@ fn TrailingCaret() -> Element {
     }
 }
 
-/// The ink of the word at `index` when `shown` words have arrived.
 fn ink_at(index: usize, shown: usize, is_streaming: bool) -> Option<&'static str> {
     let is_shown = index < shown;
     ink_class_of(is_streaming, is_shown)
 }
 
-/// Whether the word at `index` is the last one that arrived while the text
-/// streams, so the caret follows it.
 fn has_caret_at(index: usize, shown: usize, is_streaming: bool) -> bool {
     let is_last_shown = index + 1 == shown;
     is_streaming && is_last_shown
@@ -138,8 +117,6 @@ fn KeptWords(words: Vec<String>, shown: usize, is_streaming: bool) -> Element {
     }
 }
 
-/// Each word fades in as it mounts, so a line that grows settles word by
-/// word with no script per frame.
 #[component]
 fn GrowingWords(words: Vec<String>, shown: usize, is_streaming: bool) -> Element {
     let count = shown.min(words.len());
@@ -155,21 +132,12 @@ fn GrowingWords(words: Vec<String>, shown: usize, is_streaming: bool) -> Element
     }
 }
 
-/// Words that arrive one after the other, a caret after the last one while
-/// more are coming.
 #[component]
 pub fn StreamedWords(
     words: Vec<String>,
-    /// How many of the words have arrived.
     shown: usize,
-    /// More words are coming: a caret follows the last one that arrived.
-    #[props(default)]
-    is_streaming: bool,
-    /// True lays every word out from the start, so nothing under the text
-    /// moves while it streams and a text that is not streaming shows all its
-    /// words. False lets the line grow as its words arrive.
-    #[props(default = true)]
-    keeps_place: bool,
+    #[props(default)] is_streaming: bool,
+    #[props(default = true)] keeps_place: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     rsx! {
@@ -183,13 +151,10 @@ pub fn StreamedWords(
     }
 }
 
-/// A text that streams word by word. Only this text draws again while it
-/// streams.
 #[component]
 pub fn StreamedText(
     #[props(into)] text: String,
     is_streaming: bool,
-    /// False off screen and in a hidden tab: the text holds where it is.
     is_active: bool,
     word_ms: u32,
 ) -> Element {
@@ -220,20 +185,8 @@ fn arrival_delay_of(is_streaming: bool, index: usize, word_ms: u32) -> Option<St
     Some(format!("transition-delay:{delay}ms"))
 }
 
-/// Every word is in the page from the start, so the paragraph has its final
-/// height at once and a screen reader gets the whole text. Only the ink
-/// arrives, each word through its own delay, so nothing ticks in script
-/// while the text arrives.
 #[component]
-pub fn StreamedInk(
-    #[props(into)] text: String,
-    /// True for a text that has just been written: its words fade in one
-    /// after the other.
-    is_streaming: bool,
-    word_ms: u32,
-) -> Element {
-    // Split on spaces only: the line breaks of a text shown with
-    // `whitespace-pre-line` stay inside their words.
+pub fn StreamedInk(#[props(into)] text: String, is_streaming: bool, word_ms: u32) -> Element {
     let words = text.split(' ');
 
     rsx! {

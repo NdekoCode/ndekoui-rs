@@ -13,7 +13,6 @@ const MIN_LEVEL: i32 = 0;
 
 const MAX_LEVEL: i32 = 100;
 
-/// An upright level with a number field below it.
 #[component]
 pub fn Slider23() -> Element {
     let input_id = use_id();

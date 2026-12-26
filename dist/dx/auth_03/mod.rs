@@ -48,7 +48,6 @@ fn key_of(step: Step) -> &'static str {
     }
 }
 
-/// A dot that is neither the first nor the last character of the domain.
 fn has_inner_dot(domain: &str) -> bool {
     let characters: Vec<char> = domain.chars().collect();
     let count = characters.len();
@@ -59,7 +58,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains(&'.')
 }
 
-/// Text, an `@`, and a domain with a dot inside, with no space anywhere.
 fn is_email_like(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -116,7 +114,6 @@ fn focus_node(node: Rc<MountedData>) {
     });
 }
 
-/// Puts the focus in the field whose node `kept` holds, once it is drawn.
 fn focus_kept(kept: Signal<Option<Rc<MountedData>>>) {
     let node = kept.peek().clone();
     let Some(node) = node else {
@@ -125,9 +122,6 @@ fn focus_kept(kept: Signal<Option<Rc<MountedData>>>) {
     focus_node(node);
 }
 
-/// Reset a password: an email, a link sent to it with a countdown before it
-/// can be sent again, then a new password typed twice whose rules tick as it
-/// is typed.
 #[component]
 pub fn Auth03() -> Element {
     let mut step = use_signal(|| Step::Request);
@@ -165,7 +159,6 @@ pub fn Auth03() -> Element {
     let mut rules = password_rules;
     rules.push(match_rule);
 
-    // The link is sent a moment after Send reset link.
     use_cleanup_effect(move || {
         if !is_sending() {
             return;
@@ -180,7 +173,6 @@ pub fn Auth03() -> Element {
         on_cleanup(move || timer.clear());
     });
 
-    // The password changes a moment after Change password.
     use_cleanup_effect(move || {
         if !is_changing() {
             return;
@@ -195,7 +187,6 @@ pub fn Auth03() -> Element {
         on_cleanup(move || timer.clear());
     });
 
-    // Link sent again reads for a moment, then the countdown shows.
     use_cleanup_effect(move || {
         if !is_resent() {
             return;
@@ -212,7 +203,6 @@ pub fn Auth03() -> Element {
     let mount_email = move |event: MountedEvent| {
         let node = event.data();
         email_node.set(Some(node.clone()));
-        // A person who comes back to this step lands in the field.
         if *has_moved.peek() {
             focus_node(node);
         }

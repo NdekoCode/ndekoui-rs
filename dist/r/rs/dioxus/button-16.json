@@ -22,8 +22,8 @@
       "path": "registry/dioxus/components/button/button_16.rs",
       "type": "registry:component",
       "target": "src/components/button/button_16.rs",
-      "sha256": "afe3a32c15daa970d3066e662d5bdcdf4202eba0163adb3480a1bdb66d347e56",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PrinterIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::kbd::Kbd;\n\n/// An outline print button that shows its keyboard shortcut.\n#[component]\npub fn Button16() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Outline,\n            PrinterIcon { class: \"-ms-1 opacity-60\" }\n            \"Print\"\n            Kbd { class: \"ms-1 -me-1\", \"⌘P\" }\n        }\n    }\n}\n"
+      "sha256": "65386cb463ed21eca58794f2f0f45e1bda6c474937a0663914739c3aa1dfca1c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::PrinterIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::kbd::Kbd;\n\n#[component]\npub fn Button16() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Outline,\n            PrinterIcon { class: \"-ms-1 opacity-60\" }\n            \"Print\"\n            Kbd { class: \"ms-1 -me-1\", \"⌘P\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

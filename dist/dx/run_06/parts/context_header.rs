@@ -6,8 +6,6 @@ use crate::components::motion_word_roll::WordRoll;
 use super::context::{ContextBudget, LEVEL_LABELS, level_of, used_tokens_of};
 use super::token_count::TokenCount;
 
-/// The title of a context view, how full it is in words, and its tokens out
-/// of the limit.
 #[component]
 pub fn ContextHeader(
     budget: ContextBudget,

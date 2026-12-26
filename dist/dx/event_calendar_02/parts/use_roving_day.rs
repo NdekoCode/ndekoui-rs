@@ -1,7 +1,3 @@
-//! One tab stop for a grid of days: the arrow keys move by day and week,
-//! Home and End go to the ends of the week, Page Up and Page Down move by
-//! month, and focus follows.
-
 use dioxus::prelude::*;
 
 use super::calendar_time::{Moment, add_days, add_months, day_of, is_same_day, start_of};
@@ -48,7 +44,6 @@ fn is_within_range(day: Moment, first_day: Moment, last_day: Moment) -> bool {
     !is_before_range && !is_after_range
 }
 
-/// The day that holds the tab stop of a grid of days.
 #[derive(Clone, Copy, PartialEq)]
 pub struct RovingDay {
     stored_day: Signal<Option<Moment>>,
@@ -59,7 +54,6 @@ pub struct RovingDay {
 }
 
 impl RovingDay {
-    /// The day that holds the tab stop: the remembered one while it lies in the grid.
     pub fn active_day(&self) -> Moment {
         let default_day = clamped_day_of(self.default_day, self.first_day, self.last_day);
         let stored_day = self.stored_day;
@@ -84,7 +78,6 @@ impl RovingDay {
         stored_day.set(Some(day));
     }
 
-    /// Moves the tab stop with the key pressed on a day button.
     pub fn handle_key_down(&self, key_event: KeyboardEvent) {
         let active_day = self.active_day();
         let key = key_event.key();
@@ -106,7 +99,6 @@ impl RovingDay {
 pub fn use_roving_day(default_day: Moment, first_day: Moment, last_day: Moment) -> RovingDay {
     let stored_day = use_signal(|| None);
     let mut should_focus = use_signal(|| false);
-    // Effects run after the page has drawn the new tab stop.
     use_effect(move || {
         let Some(day) = stored_day() else {
             return;
@@ -117,7 +109,6 @@ pub fn use_roving_day(default_day: Moment, first_day: Moment, last_day: Moment) 
         should_focus.set(false);
         let key = day_key_of(day);
         let script = FOCUS_DAY.replace(KEY_SLOT, &key);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&script);
     });
     RovingDay {

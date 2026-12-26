@@ -47,9 +47,6 @@ const LIST: &str =
 const NO_MATCH: &str =
     "No page matches these words. Try one place or one activity, such as dolomites or huts.";
 
-/// Sends a message for each press that starts outside the search, until it hears back. The
-/// field's id comes first: the search is the field's parent. A script listens, since Dioxus
-/// desktop and mobile run Rust outside the webview.
 const FOLLOW_OUTSIDE_PRESS: &str = r#"
 const fieldId = await dioxus.recv();
 const closeFromOutside = (event) => {
@@ -65,7 +62,6 @@ await dioxus.recv();
 document.removeEventListener("pointerdown", closeFromOutside);
 "#;
 
-/// Clicks the option whose id it receives.
 const CLICK_OPTION: &str = r#"
 const optionId = await dioxus.recv();
 document.getElementById(optionId)?.click();
@@ -123,7 +119,6 @@ fn key_class_of(is_pressed: bool) -> String {
     cn(&[KEY_MOTION, pressed_look])
 }
 
-/// Opens the suggestion Enter points at: the highlighted one, else the first.
 fn open_active(list_id: &str, active_index: i32) {
     let index = active_index.max(0);
     let option_id = option_id_of(list_id, index);
@@ -131,7 +126,6 @@ fn open_active(list_id: &str, active_index: i32) {
     let _ = script.send(option_id);
 }
 
-/// Starts listening for presses outside the search.
 fn follow_outside_press(field_id: String, on_close: EventHandler<()>) -> Eval {
     let running = document::eval(FOLLOW_OUTSIDE_PRESS);
     let _ = running.send(field_id);
@@ -139,7 +133,6 @@ fn follow_outside_press(field_id: String, on_close: EventHandler<()>) -> Eval {
     running
 }
 
-/// Closes the list at each press outside the script sends.
 async fn close_on_outside_press(mut script: Eval, on_close: EventHandler<()>) {
     loop {
         let received = script.recv::<bool>().await;
@@ -150,7 +143,6 @@ async fn close_on_outside_press(mut script: Eval, on_close: EventHandler<()>) {
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_listening(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -177,7 +169,6 @@ fn MarkedTitle(title: &'static str, words: Vec<String>) -> Element {
     }
 }
 
-/// The highlight behind the active suggestion, travelling to the next one as a `layoutId` does.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -224,8 +215,6 @@ fn SuggestionRow(
     }
 }
 
-/// The search of the missing page: suggestions as you type, the typed words marked, the
-/// arrows walking them and Enter opening one.
 #[component]
 pub fn PageSearch(
     query: String,
@@ -233,7 +222,6 @@ pub fn PageSearch(
     active_index: i32,
     suggestions: Vec<&'static SitePage>,
     pressed: Option<&'static str>,
-    /// While the demonstration plays, the list shows without the focus and a click elsewhere leaves it be.
     is_demonstrating: bool,
     on_type: EventHandler<String>,
     on_focus: EventHandler<()>,
@@ -256,7 +244,6 @@ pub fn PageSearch(
     let travel_transition = spring_of(should_reduce_motion());
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
     let field_id = input_id.clone();
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&listens_outside,), move |(listens_outside,)| {
         stop_listening(script);
         if !listens_outside {
@@ -301,7 +288,6 @@ pub fn PageSearch(
     let down_class = key_class_of(pressed == Some("key-down"));
     let escape_class = key_class_of(pressed == Some("key-escape"));
     rsx! {
-        // Only the field takes the focus: the options keep it off with their mousedown.
         div { onfocusout: move |_| on_close.call(()), class: "relative w-full",
             label { r#for: input_id.clone(), class: "sr-only", "Search Larchway" }
             SearchIcon { class: "text-muted-foreground pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2" }

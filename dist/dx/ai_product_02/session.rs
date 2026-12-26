@@ -3,8 +3,6 @@ use crate::components::demonstration::{key_delay_of, prefixes_of};
 
 use super::data::{SUGGESTIONS, SuggestionId, WAITING, WaitingId, answer_text_of, suggestion_of};
 
-/// The answer shown under the question: a suggestion's, or the note for a
-/// question the sample does not know.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum AnswerId {
     Suggested(SuggestionId),
@@ -15,8 +13,6 @@ pub enum AnswerId {
 pub struct HomeState {
     pub question: String,
     pub answer_id: Option<AnswerId>,
-    /// How many of the agents have stopped to ask for the person. They
-    /// arrive in the order of the list.
     pub arrived: usize,
     pub resolved: Vec<WaitingId>,
     pub spoken: String,
@@ -43,7 +39,6 @@ pub fn initial() -> HomeState {
     }
 }
 
-/// How many agents still wait for the person.
 pub fn waiting_count_of(state: &HomeState) -> usize {
     let resolved = state.resolved.len();
     state.arrived.saturating_sub(resolved)
@@ -155,8 +150,6 @@ fn arrival_after_of(index: usize) -> f64 {
     750.0
 }
 
-/// The agents arrive on their own, so they keep arriving after a person
-/// takes over.
 fn arrivals() -> Vec<Step> {
     let indexes = 0..WAITING.len();
     indexes

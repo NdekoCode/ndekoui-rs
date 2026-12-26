@@ -38,7 +38,6 @@ enum FilterKey {
     Label,
 }
 
-/// A value one of the submenus filters on.
 #[derive(Clone, Copy, PartialEq)]
 enum FilterValue {
     Priority(Priority),
@@ -46,7 +45,6 @@ enum FilterValue {
     Label(LabelId),
 }
 
-/// What an option draws before its name.
 #[derive(Clone, Copy, PartialEq)]
 enum OptionGlyph {
     Dot(&'static str),
@@ -153,7 +151,6 @@ fn is_picked(filters: &Filters, value: FilterValue) -> bool {
     }
 }
 
-/// `filters` with `value` taken out when it is picked, added when it is not.
 fn toggled_filters(filters: &Filters, value: FilterValue) -> Filters {
     let mut next = filters.clone();
     match value {
@@ -184,7 +181,6 @@ fn property_glyph_of(key: FilterKey) -> Element {
     }
 }
 
-/// A dot in a glyph-sized box, in a priority's or a label's color.
 #[component]
 fn Dot(color: &'static str) -> Element {
     let dot_style = format!("background-color:{color}");
@@ -208,7 +204,6 @@ fn option_glyph_of(glyph: OptionGlyph) -> Element {
     }
 }
 
-/// One value of a property, checked while the filters hold it.
 #[component]
 fn OptionItem(option: FilterOption, filters: Filters, on_change: EventHandler<Filters>) -> Element {
     let is_checked = is_picked(&filters, option.value);
@@ -224,7 +219,6 @@ fn OptionItem(option: FilterOption, filters: Filters, on_change: EventHandler<Fi
     }
 }
 
-/// One property's submenu, with the number of values picked under it.
 #[component]
 fn PropertyMenu(
     property: FilterProperty,
@@ -256,8 +250,6 @@ fn PropertyMenu(
     }
 }
 
-/// One row per property, a submenu of values that apply at once, and Clear
-/// filters last.
 #[component]
 pub fn FilterMenu(tasks: Vec<Task>, filters: Filters, on_change: EventHandler<Filters>) -> Element {
     let properties = filter_properties_of(&tasks);

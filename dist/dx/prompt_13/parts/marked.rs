@@ -1,5 +1,3 @@
-//! The parts of a text that match a search, marked.
-
 use dioxus::prelude::*;
 
 const MARK: &str = "bg-warning/25 text-foreground rounded-[3px] px-px";
@@ -10,8 +8,6 @@ pub struct TextPiece {
     pub is_match: bool,
 }
 
-/// The text in lower case with its byte offsets kept, so a match found in
-/// it sits at the same place in the text.
 fn folded_of(text: &str) -> String {
     let lowered = text.to_lowercase();
     if lowered.len() == text.len() {
@@ -20,8 +16,6 @@ fn folded_of(text: &str) -> String {
     text.to_ascii_lowercase()
 }
 
-/// The text cut into the parts that match `query`, ignoring case, and the
-/// parts between them.
 pub fn pieces_of(text: &str, query: &str) -> Vec<TextPiece> {
     let needle = folded_of(query.trim());
     if needle.is_empty() {
@@ -63,7 +57,6 @@ pub fn pieces_of(text: &str, query: &str) -> Vec<TextPiece> {
     pieces
 }
 
-/// Whether `text` holds `query`, ignoring case; an empty query matches.
 pub fn includes_query(text: &str, query: &str) -> bool {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
@@ -85,7 +78,6 @@ fn MarkedPiece(piece: TextPiece) -> Element {
     }
 }
 
-/// `text` with the parts that match `query` marked.
 #[component]
 pub fn Marked(text: String, query: String) -> Element {
     let pieces = pieces_of(&text, &query);

@@ -24,7 +24,6 @@ const FRAMEWORKS: [Framework; 3] = [
     },
 ];
 
-/// Three checkboxes side by side.
 #[component]
 pub fn Checkbox08() -> Element {
     let id = use_id();

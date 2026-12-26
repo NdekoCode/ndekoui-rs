@@ -8,19 +8,12 @@ use super::canvas_stage::CANVAS_STAGE_JS;
 use super::point_field::POINT_FIELD_JS;
 use super::point_shapes::POINT_SHAPES_JS;
 
-/// Where the script takes the mark of its canvas.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script takes the function it runs on the canvas.
 const BODY_SLOT: &str = "__BODY__";
 
-/// What tells the script to stop.
 const CLOSE: &str = "close";
 
-/// Waits for the page to hold the mark, runs the body on the canvas, as a
-/// React effect runs on its ref, waits until it is told to stop, then runs
-/// the cleanup the body gave back. The script runs in the page, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const RUN: &str = r#"
 await new Promise(requestAnimationFrame);
 const canvas = document.querySelector(`[data-ndekoui-points="__MARK__"]`);
@@ -37,7 +30,6 @@ for (;;) {
 stop();
 "#;
 
-/// Builds the field from the stops and mounts it on the canvas.
 const BODY: &str = r#"(canvas) => {
 __STAGE__
 __SHAPES__
@@ -47,7 +39,6 @@ const stage = mountStage(canvas, scene, { isStill: __STILL__ });
 return () => stage?.dispose();
 }"#;
 
-/// The number of the next canvas that runs the field.
 static NEXT_BACKDROP: AtomicU64 = AtomicU64::new(0);
 
 fn next_backdrop_number() -> u64 {
@@ -63,7 +54,6 @@ fn body_of(stops: &str, is_still: bool) -> String {
     body.replace("__FIELD__", POINT_FIELD_JS)
 }
 
-/// Stops the script that runs, if any.
 fn close(running: CopyValue<Option<(bool, Eval)>>) {
     let mut running = running;
     let taken = running.try_write();
@@ -78,8 +68,6 @@ fn close(running: CopyValue<Option<(bool, Eval)>>) {
     let _ = script.send(CLOSE);
 }
 
-/// Runs the field on the canvas, and runs it again when reduced motion
-/// changes, as React's effect follows `shouldReduceMotion`.
 fn follow(running: CopyValue<Option<(bool, Eval)>>, number: u64, stops: &str, is_still: bool) {
     let last = running.peek();
     let last_still = (*last).as_ref().map(|(still, _)| *still);
@@ -98,10 +86,6 @@ fn follow(running: CopyValue<Option<(bool, Eval)>>, number: u64, stops: &str, is
     running.set(Some((is_still, started)));
 }
 
-/// The field of points behind the page. It covers the window, lets every
-/// pointer event through and is hidden from assistive technology, since
-/// it is decoration. The hue rides on the canvas `color` and the neutral
-/// on `decoration-foreground`.
 #[component]
 pub fn PointBackdrop(stops: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -114,8 +98,6 @@ pub fn PointBackdrop(stops: &'static str) -> Element {
     if has_mounted {
         follow(running, number, stops, is_still);
     }
-    // The mark comes once the canvas has mounted, so the server render
-    // matches React's.
     let mark = has_mounted.then(|| number.to_string());
 
     rsx! {

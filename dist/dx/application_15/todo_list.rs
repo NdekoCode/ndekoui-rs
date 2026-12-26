@@ -35,7 +35,6 @@ fn is_task_pressed(pressed: Option<&str>, id: &str) -> bool {
     pressed == Some(press.as_str())
 }
 
-/// One task: a checkbox, its title, struck through once done, and when it is due.
 #[component]
 fn TaskRow(
     id: &'static str,
@@ -62,7 +61,6 @@ fn TaskRow(
     }
 }
 
-/// A task row that folds in when the agent adds a task.
 #[component]
 fn TaskItem(
     id: &'static str,
@@ -89,7 +87,6 @@ fn TaskItem(
     }
 }
 
-/// The person's tasks, with how many are left. A task the agent adds folds in at the top.
 #[component]
 pub fn TodoList(
     task_ids: Vec<&'static str>,

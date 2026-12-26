@@ -4,7 +4,6 @@ use ndekoui_dioxus::aria_date_field::Label;
 use crate::components::datefield_rac::{DateInput, TimeField};
 use crate::components::label::LABEL_RECIPE;
 
-/// A time of day typed segment by segment: hour, minute and period.
 #[component]
 pub fn Input37() -> Element {
     rsx! {

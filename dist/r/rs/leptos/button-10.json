@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_10.rs",
       "type": "registry:component",
       "target": "src/components/button/button_10.rs",
-      "sha256": "735354f5fd52c3c08fb274bb17e87d73b1780708c6f0febd3487944070158362",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ArrowRightIcon, MailIcon};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A grey pill with a mail icon and an arrow that nudges on hover.\n#[component]\npub fn Button10() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Secondary>\n            <MailIcon class=\"-ms-1 opacity-60\" />\n            \"Email\"\n            <ArrowRightIcon\n                class=\"-me-1 opacity-60 transition-transform group-hover/button:translate-x-0.5\"\n            />\n        </Button>\n    }\n}\n"
+      "sha256": "95e8d6cc8e5a8b2c7522334960c5a26565fc21a0cf609dbb74e1ab07f9b03ab2",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ArrowRightIcon, MailIcon};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button10() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Secondary>\n            <MailIcon class=\"-ms-1 opacity-60\" />\n            \"Email\"\n            <ArrowRightIcon\n                class=\"-me-1 opacity-60 transition-transform group-hover/button:translate-x-0.5\"\n            />\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -94,8 +94,6 @@ fn row_label(_item: TreeItemInstance) -> Element {
     }
 }
 
-/// Help topics in folders that open with a click or the arrow keys, their
-/// rows arriving with height and opacity.
 #[component]
 pub fn Tree01() -> Element {
     let config = branch_config(&HELP_CENTER, &OPEN_AT_START);

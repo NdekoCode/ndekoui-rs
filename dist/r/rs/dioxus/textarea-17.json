@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_17.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_17.rs",
-      "sha256": "2adce7e898777858df5967030531dab48d39783eb656ff3c654b2136105a9f68",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that keeps its height and scrolls instead of growing.\n#[component]\npub fn Textarea17() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Meeting notes\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Decisions, owners and next steps\",\n                class: \"field-sizing-fixed h-24\",\n            }\n        }\n    }\n}\n"
+      "sha256": "787616b587a63a0ffafc2c7a2a27100db9fbf69f5d21ce73dcd2e754cd8ba074",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea17() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Meeting notes\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Decisions, owners and next steps\",\n                class: \"field-sizing-fixed h-24\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

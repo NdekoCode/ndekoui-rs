@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/button/button_15.rs",
       "type": "registry:component",
       "target": "src/components/button/button_15.rs",
-      "sha256": "ff0a20e426c1a9be16ed3c2dd03ef952947f729ff24fb203561dc17891fcff4f",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// An outline pill with a count on a key cap.\n#[component]\npub fn Button15() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline class=\"gap-3\">\n            \"Messages\"\n            <span\n                class=\"keycap-3d text-muted-foreground -me-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums\"\n            >\n                \"18\"\n            </span>\n        </Button>\n    }\n}\n"
+      "sha256": "10e34e10fc0078f56b0e9fe1812e6fa410976c5868716b77b8ba21106907f206",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button15() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline class=\"gap-3\">\n            \"Messages\"\n            <span\n                class=\"keycap-3d text-muted-foreground -me-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-medium tabular-nums\"\n            >\n                \"18\"\n            </span>\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

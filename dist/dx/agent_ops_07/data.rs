@@ -11,7 +11,6 @@ pub enum ModelId {
 }
 
 impl ModelId {
-    /// The value the model picker gives this model.
     pub fn value(self) -> &'static str {
         match self {
             ModelId::ClaudeHaiku => "claude-haiku",
@@ -27,11 +26,9 @@ pub struct Model {
     pub id: ModelId,
     pub name: &'static str,
     pub brand: BrandSlug,
-    /// A coarse word for the demo, not a fact about the model.
     pub hint: &'static str,
 }
 
-/// Families without a version number.
 pub static MODELS: [Model; 4] = [
     Model {
         id: ModelId::ClaudeHaiku,
@@ -77,7 +74,6 @@ pub enum ToolId {
 pub struct AgentTool {
     pub id: ToolId,
     pub name: &'static str,
-    /// What switching it on lets the agent do.
     pub allows: &'static str,
     pub brand: Option<BrandSlug>,
 }
@@ -109,7 +105,6 @@ pub static TOOLS: [AgentTool; 4] = [
     },
 ];
 
-/// Which tools the agent may use, one switch per tool.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ToolSwitches {
     orders: bool,
@@ -128,7 +123,6 @@ impl ToolSwitches {
         }
     }
 
-    /// The same switches, with the one of `id` set to `is_on`.
     pub fn with(self, id: ToolId, is_on: bool) -> Self {
         let mut next = self;
         match id {
@@ -161,8 +155,6 @@ pub static FIRST_FILES: [KnowledgeFile; 2] = [
     },
 ];
 
-/// The sample files Add a file brings in, in order. Nothing leaves the
-/// page.
 pub static SAMPLE_FILES: [KnowledgeFile; 2] = [
     KnowledgeFile {
         id: "gift-cards",
@@ -189,7 +181,6 @@ pub const LIVE_VERSION: u32 = 3;
 
 pub const LIVE_INSTRUCTIONS: &str = "You answer customers of Solway Books. Be brief and kind. Look the order up before you answer a question about it.";
 
-/// What version 3 runs with today.
 pub fn live_config() -> AgentConfig {
     let tools = ToolSwitches {
         orders: true,
@@ -207,7 +198,6 @@ pub fn live_config() -> AgentConfig {
     }
 }
 
-/// The live instructions with the sentence the demonstration adds.
 pub const DEMO_INSTRUCTIONS: &str = "You answer customers of Solway Books. Be brief and kind. Look the order up before you answer a question about it. Refund a damaged item at once when the order is under $50.";
 
 pub const DEMO_QUESTION: &str = "My copy of The Salt Road arrived torn. Can I get my money back?";
@@ -223,7 +213,6 @@ pub const SAMPLE_COUNT: usize = 3;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sample {
     pub prompt: &'static str,
-    /// The tool the agent needs to pass this sample.
     pub needs: Option<ToolId>,
     pub failure: &'static str,
 }

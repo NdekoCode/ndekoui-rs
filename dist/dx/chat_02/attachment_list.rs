@@ -24,8 +24,6 @@ const ITEM: &str = "bg-card hairline-ring ring-border flex h-11 max-w-60 items-c
 const PLATE: &str =
     "gem-plate inline-flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5";
 
-/// A size as the composer writes it: bytes, whole kilobytes, or megabytes
-/// to one decimal.
 pub fn format_bytes(size: u64) -> String {
     if size < KILOBYTE {
         return format!("{size} B");
@@ -56,13 +54,11 @@ fn list_class_of(has_attachments: bool) -> &'static str {
     LIST
 }
 
-/// The order of the attachments, which the slide follows.
 fn layout_of(attachments: &[Attachment]) -> String {
     let ids: Vec<&str> = attachments.iter().map(|item| item.id.as_str()).collect();
     ids.join("\n")
 }
 
-/// The icon of an attachment's kind.
 #[component]
 fn KindIcon(kind: AttachmentKind) -> Element {
     match kind {
@@ -75,7 +71,6 @@ fn KindIcon(kind: AttachmentKind) -> Element {
     }
 }
 
-/// One attached file, settling in and out.
 #[component]
 fn AttachmentItem(
     attachment: Attachment,
@@ -118,8 +113,6 @@ fn AttachmentItem(
     }
 }
 
-/// The files attached to the prompt. The others slide to close the gap a
-/// removed one leaves.
 #[component]
 pub fn AttachmentList(
     attachments: Vec<Attachment>,
@@ -130,7 +123,6 @@ pub fn AttachmentList(
     let motion = settle_presence_of(should_reduce_motion());
     let slide = use_layout_slide();
     let layout = layout_of(&attachments);
-    // Measures the items before the list below changes the page.
     slide.follow(&layout, &LAYOUT_SPRING, should_reduce_motion());
     let list = use_presence_list(
         &attachments,

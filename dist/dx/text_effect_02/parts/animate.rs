@@ -4,19 +4,10 @@ use dioxus::document::Eval;
 use dioxus::prelude::*;
 use ndekoui_dioxus::serde::Serialize;
 
-/// Where the script takes the mark of its element.
 const MARK_SLOT: &str = "__MARK__";
-/// Where the script takes the function it runs on the element.
 const BODY_SLOT: &str = "__BODY__";
-/// What tells the script to stop.
 const CLOSE: &str = "close";
 
-/// Waits for the page to hold the mark, runs the body on the element, as a
-/// React effect runs on its ref, hands it each message until it is told
-/// to stop, then runs the cleanup it gave back. The body gives back a
-/// cleanup function, or `{ stop, receive }` when it takes messages. The
-/// script runs in the page, since Dioxus desktop and mobile run Rust
-/// outside the webview.
 const RUN: &str = r#"
 await new Promise(requestAnimationFrame);
 const host = document.querySelector(`[data-ndekoui-text-scene="__MARK__"]`);
@@ -42,18 +33,13 @@ if (typeof stop === "function") {
 }
 "#;
 
-/// Sets one property of the element's inline style.
 const SET_STYLE: &str = r#"
 const host = document.querySelector(`[data-ndekoui-text-scene="__MARK__"]`);
 host?.style.setProperty(__PROPERTY__, __VALUE__);
 "#;
 
-/// The number of the next element that runs a script.
 static NEXT_SCENE: AtomicU64 = AtomicU64::new(0);
 
-/// An element that runs a script in the page: write
-/// `"data-ndekoui-text-scene": scene.mark()` on it and hand its `onmounted`
-/// event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Scene {
     number: u64,
@@ -62,8 +48,6 @@ pub struct Scene {
 }
 
 impl Scene {
-    /// The value of the element's `data-ndekoui-text-scene` attribute. It comes
-    /// once the element has mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -74,21 +58,16 @@ impl Scene {
         Some(number.to_string())
     }
 
-    /// Give it the element's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
     }
 
-    /// Whether the element is on the page.
     pub fn has_mounted(&self) -> bool {
         let is_mounted = self.is_mounted;
         is_mounted()
     }
 
-    /// Runs `body`, a JavaScript function of the element, once the element
-    /// has mounted. A new body stops the script of the last one first;
-    /// `None` only stops it.
     fn follow(&self, body: Option<String>) {
         let has_mounted = self.has_mounted();
         if !has_mounted {
@@ -113,7 +92,6 @@ impl Scene {
         running.set(Some((body, started)));
     }
 
-    /// Stops the script that runs, if any.
     fn close(&self) {
         let mut running = self.running;
         let taken = running.try_write();
@@ -128,7 +106,6 @@ impl Scene {
         let _ = script.send(CLOSE);
     }
 
-    /// Hands `message` to the script that runs, if any.
     pub fn send(&self, message: impl Serialize) {
         let running = self.running.peek();
         let Some((_, script)) = &*running else {
@@ -137,8 +114,6 @@ impl Scene {
         let _ = script.send(message);
     }
 
-    /// Sets `property` of the element's inline style to `value`, once it
-    /// has mounted.
     pub fn set_style(&self, property: &str, value: &str) {
         let has_mounted = self.has_mounted();
         if !has_mounted {
@@ -150,7 +125,6 @@ impl Scene {
         let script = script.replace("__PROPERTY__", &property);
         let value = format!("{value:?}");
         let script = script.replace("__VALUE__", &value);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&script);
     }
 }
@@ -159,10 +133,6 @@ fn next_scene_number() -> u64 {
     NEXT_SCENE.fetch_add(1, Ordering::Relaxed)
 }
 
-/// Runs `body`, a JavaScript function of the element that takes the mark
-/// and gives back how to stop, while the element is on the page and the
-/// body stays the same, as a React effect with its dependencies. Call it
-/// on every render.
 pub fn use_scene(body: Option<String>) -> Scene {
     let number = use_hook(next_scene_number);
     let is_mounted = use_signal(|| false);
@@ -177,16 +147,12 @@ pub fn use_scene(body: Option<String>) -> Scene {
     scene
 }
 
-/// Finds the element and its child, then plays the keyframes once.
 const ANIMATE_CHILD: &str = r#"
 const root = document.querySelector(`__SELECTOR__`);
 const child = root?.children.item(__CHILD__);
 child?.animate(__KEYFRAMES__, __OPTIONS__);
 "#;
 
-/// `element.animate(keyframes, options)` on child `child` of the element
-/// `selector` finds, with both written as JSON. It plays once on its own
-/// and needs no answer.
 pub fn animate_child(selector: &str, child: usize, keyframes: &str, options: &str) {
     let script = ANIMATE_CHILD.replace("__SELECTOR__", selector);
     let child = child.to_string();

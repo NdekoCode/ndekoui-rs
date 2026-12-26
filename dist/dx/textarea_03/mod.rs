@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::textarea::Textarea;
 
-/// A field with a short hint below, read out with the field.
 #[component]
 pub fn Textarea03() -> Element {
     let id = use_id();

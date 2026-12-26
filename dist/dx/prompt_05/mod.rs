@@ -11,8 +11,6 @@ use crate::components::use_timeouts::use_timeouts;
 use crate::components::kbd::{Kbd, KbdGroup};
 use crate::components::live_region::LiveRegion;
 
-/// Both layers share these metrics exactly, so the suggestion wraps where
-/// the typed text wraps.
 const TEXT_BOX: &str =
     "border border-transparent px-2.5 py-2 text-base leading-normal md:text-[13px]";
 
@@ -27,13 +25,10 @@ const LANDED_TINT: &str =
 
 const WAITING_DOT: &str = "bg-primary ms-1 inline-block size-1.5 rounded-full align-middle";
 
-/// The look the dot has before it breathes, as motion's `initial` writes it.
 const WAITING_DOT_FIRST_STYLE: &str = "opacity:0.35";
 
-/// How long typing has to pause before a suggestion is asked for.
 const DELAY_MS: u64 = 300;
 
-/// How long the demonstration's suggester takes to answer.
 const ANSWER_MS: u64 = 420;
 
 const MAX_HEIGHT: f64 = 240.0;
@@ -77,12 +72,8 @@ const CODE_START: &str = "const paidOrders = orders.";
 
 const CODE_TYPED: &str = "fil";
 
-/// Long enough for the pause after typing and for the suggestion to come
-/// back.
 const SUGGESTION_WAIT_MS: f64 = 1500.0;
 
-/// Whether the caret of the field the sent selector finds sits at the end
-/// of its text, with nothing selected.
 const CARET_AT_END: &str = r#"
 const selector = await dioxus.recv();
 const field = document.querySelector(selector);
@@ -95,8 +86,6 @@ const isAtEnd = field.selectionEnd === end;
 return isCollapsed && isAtEnd;
 "#;
 
-/// Puts the caret after the last character once the page shows the new
-/// text.
 const CARET_TO_END: &str = r#"
 const selector = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -109,7 +98,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Scrolls the mirror with the field the sent selector finds.
 const SYNC_MIRROR: &str = r#"
 const selector = await dioxus.recv();
 const field = document.querySelector(selector);
@@ -132,7 +120,6 @@ enum HintKey {
     Escape,
 }
 
-/// What a field suggests: the next words of an email, or a line of code.
 #[derive(Clone, Copy, PartialEq)]
 enum Suggester {
     Email,
@@ -148,7 +135,6 @@ impl Suggester {
     }
 }
 
-/// The text just accepted, as byte offsets in the value.
 #[derive(Clone, Copy, PartialEq)]
 struct Landed {
     from: usize,
@@ -164,8 +150,6 @@ struct GhostActions {
     suggest: Callback<()>,
 }
 
-/// Accepts or dismisses a suggestion from outside the field, for screens
-/// with no Tab key or a demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct GhostHandle {
     actions: CopyValue<Option<GhostActions>>,
@@ -193,8 +177,6 @@ impl GhostHandle {
         actions.dismiss.call(());
     }
 
-    /// Asks for a suggestion for the text as it is now, after a change made
-    /// from outside the field.
     fn suggest(&self) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -203,18 +185,15 @@ impl GhostHandle {
     }
 }
 
-/// A handle for a ghost textarea, kept for the life of the component.
 fn use_ghost_handle() -> GhostHandle {
     let actions = use_hook(|| CopyValue::new(None));
     GhostHandle { actions }
 }
 
-/// What was typed after `previous`, when `next` only adds to it.
 fn appended_part<'a>(previous: &str, next: &'a str) -> Option<&'a str> {
     next.strip_prefix(previous)
 }
 
-/// What is left of the suggestion when the typed text matches its start.
 fn kept_rest_of(suggestion: &str, previous: &str, next: &str) -> Option<String> {
     let typed = appended_part(previous, next)?;
     if typed.is_empty() {
@@ -224,14 +203,11 @@ fn kept_rest_of(suggestion: &str, previous: &str, next: &str) -> Option<String> 
     Some(rest.to_string())
 }
 
-/// What is left of `suggestion` once `part` is taken from its start.
 fn rest_after(suggestion: &str, part: &str) -> String {
     let rest = suggestion.strip_prefix(part);
     rest.unwrap_or_default().to_string()
 }
 
-/// The next word of a suggestion with the spaces before it, for Ctrl or
-/// Cmd plus Right.
 fn first_word_of(suggestion: &str) -> String {
     let trimmed = suggestion.trim_start();
     let start = suggestion.len() - trimmed.len();
@@ -287,7 +263,6 @@ fn spell_check_of(is_monospace: bool) -> &'static str {
     "true"
 }
 
-/// The nearest character boundary at or before `index`.
 fn boundary_of(text: &str, index: usize) -> usize {
     let mut boundary = index.min(text.len());
     while !text.is_char_boundary(boundary) {
@@ -296,7 +271,6 @@ fn boundary_of(text: &str, index: usize) -> usize {
     boundary
 }
 
-/// The text between two byte offsets, as `slice` clamps them.
 fn piece_of(text: &str, from: usize, to: usize) -> String {
     let start = boundary_of(text, from);
     let end = boundary_of(text, to);
@@ -324,7 +298,6 @@ fn pulse_of(should_reduce_motion: bool) -> KeyframeLoop {
     KeyframeLoop::new(&values, pulse_timing())
 }
 
-/// The dot that breathes while a suggestion is on its way.
 #[component]
 fn WaitingDot() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -339,8 +312,6 @@ fn WaitingDot() -> Element {
     }
 }
 
-/// The text just accepted lights for a moment behind its letters, then
-/// the tint leaves.
 #[component]
 fn MirrorText(value: String, landed: Option<Landed>) -> Element {
     let Some(current) = landed else {
@@ -360,8 +331,6 @@ fn MirrorText(value: String, landed: Option<Landed>) -> Element {
     }
 }
 
-/// A textarea that shows a faint completion after the caret: Tab takes it,
-/// Ctrl or Cmd with Right takes one word and Escape dismisses it.
 #[component]
 fn GhostTextarea(
     id: String,
@@ -369,12 +338,9 @@ fn GhostTextarea(
     on_value_change: EventHandler<String>,
     suggester: Suggester,
     #[props(default)] monospace: bool,
-    /// Enter never adds a line, for a field of one line such as code.
-    #[props(default)]
-    single_line: bool,
+    #[props(default)] single_line: bool,
     rows: u32,
     placeholder: &'static str,
-    /// Shows the suggestion without focus, for a demonstration.
     shows_unfocused: bool,
     on_suggestion_accept: EventHandler<AcceptKind>,
     on_suggestion_dismiss: EventHandler<()>,
@@ -386,10 +352,7 @@ fn GhostTextarea(
     let mut announcement = use_signal(String::new);
     let mut landed = use_signal(|| None::<Landed>);
     let mut next_landed_id = use_hook(|| CopyValue::new(0u64));
-    // Each pause or request takes the number it was started under; a
-    // later one, or a cancel, moves it on so the earlier one does nothing.
     let mut request = use_hook(|| CopyValue::new(0u64));
-    // The value of the last render, for handlers called between renders.
     let mut latest = use_hook(|| CopyValue::new(String::new()));
     latest.set(value.clone());
     let mut is_mounted = use_signal(|| false);
@@ -652,8 +615,6 @@ fn rest_of_sentence(text: &str) -> String {
     sentence[best.len()..].to_string()
 }
 
-/// The longest start of `sentence`, longer than `shortest` and at least
-/// three letters, that the text ends with.
 fn longest_typed_prefix(text: &str, sentence: &str, shortest: usize) -> Option<usize> {
     let last = sentence.len().saturating_sub(1);
     for length in (MIN_PREFIX..=last).rev() {
@@ -746,7 +707,6 @@ fn key_classes_of(pressed: Option<HintKey>, key: HintKey) -> String {
     cn(&[KEY_MOTION, key_class_of(is_pressed)])
 }
 
-/// The keys of the field, each pressed down as the demonstration uses it.
 #[component]
 fn KeyHints(pressed: Option<HintKey>) -> Element {
     let tab_class = key_classes_of(pressed, HintKey::Tab);
@@ -774,8 +734,6 @@ fn KeyHints(pressed: Option<HintKey>) -> Element {
     }
 }
 
-/// A faint completion after the caret in a textarea or a line of code: Tab
-/// takes it, Ctrl or Cmd with Right takes one word and Escape dismisses it.
 #[component]
 pub fn Prompt05() -> Element {
     let mut email = use_signal(|| EMAIL_START.to_string());

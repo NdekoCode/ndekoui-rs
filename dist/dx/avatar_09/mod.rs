@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::avatar::Avatar;
 use crate::components::badge::Badge;
 
-/// An avatar with an unread count.
 #[component]
 pub fn Avatar09() -> Element {
     rsx! {

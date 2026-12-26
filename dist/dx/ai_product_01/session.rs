@@ -5,8 +5,6 @@ use super::data::{PeriodId, percent_of, period_of, share_of, usage_of, used_of};
 #[derive(Clone, PartialEq)]
 pub struct UsageState {
     pub period: PeriodId,
-    /// False until the first change: the bars are drawn full when the page
-    /// loads and refill only after a change.
     pub has_changed: bool,
     pub spoken: String,
 }
@@ -61,8 +59,6 @@ fn picks(after: f64, period: PeriodId) -> Step {
         .press(period.press())
 }
 
-/// The month is where the block rests, so a round ends on it and the next
-/// one starts from it.
 pub fn script() -> Vec<Step> {
     vec![
         picks(2800.0, PeriodId::Today),

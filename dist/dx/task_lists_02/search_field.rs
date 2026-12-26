@@ -12,9 +12,6 @@ use super::motion_parts::Swap;
 
 const CLEAR_BUTTON: &str = "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/25 inline-flex size-6 cursor-pointer items-center justify-center rounded-md outline-none focus-visible:ring-[3px]";
 
-/// Sends a message for each plain `/` typed outside a field, after keeping
-/// the browser from typing it, until it hears back. A script listens, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const FOLLOW_SLASH: &str = r#"
 const typingTargets = 'input, textarea, select, [contenteditable="true"]';
 const isTypingTarget = (target) => {
@@ -44,7 +41,6 @@ document.removeEventListener("keydown", focusOnSlash);
 
 type MountedInput = CopyValue<Option<Rc<MountedData>>>;
 
-/// Focuses the field, or lets go of it.
 fn set_input_focus(input: MountedInput, focus: bool) {
     let node = input.cloned();
     let Some(node) = node else {
@@ -55,14 +51,12 @@ fn set_input_focus(input: MountedInput, focus: bool) {
     });
 }
 
-/// Starts listening for `/` on the page.
 fn follow_slash(mut script: CopyValue<Option<Eval>>, input: MountedInput) {
     let running = document::eval(FOLLOW_SLASH);
     script.set(Some(running));
     spawn(focus_on_slash(running, input));
 }
 
-/// Focuses the field at each `/` the script sends.
 async fn focus_on_slash(mut script: Eval, input: MountedInput) {
     loop {
         let received = script.recv::<bool>().await;
@@ -73,7 +67,6 @@ async fn focus_on_slash(mut script: Eval, input: MountedInput) {
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_slash(script: CopyValue<Option<Eval>>) {
     let Ok(running) = script.try_peek() else {
         return;
@@ -84,7 +77,6 @@ fn stop_slash(script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// The search field; `/` anywhere on the page moves the focus to it.
 #[component]
 pub fn SearchField(
     value: String,
@@ -94,7 +86,6 @@ pub fn SearchField(
 ) -> Element {
     let mut input = use_hook(|| CopyValue::new(None::<Rc<MountedData>>));
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || follow_slash(script, input));
     use_drop(move || stop_slash(script));
     let has_value = !value.is_empty();

@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/switch/switch_01.rs",
       "type": "registry:component",
       "target": "src/components/switch/switch_01.rs",
-      "sha256": "dc70aab792647a69bf625e1f835db640822ceada4d45f15c59c8d03cc6599613",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n/// A switch named for screen readers only.\n#[component]\npub fn Switch01() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <Switch id=id.clone() />\n            <Label attr:r#for=id.clone() class=\"sr-only\">\"Enable notifications\"</Label>\n        </div>\n    }\n}\n"
+      "sha256": "110d97342690f74c60208bb2fa8b8381998e027c101ac497848014f196919fc2",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n#[component]\npub fn Switch01() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <Switch id=id.clone() />\n            <Label attr:r#for=id.clone() class=\"sr-only\">\"Enable notifications\"</Label>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

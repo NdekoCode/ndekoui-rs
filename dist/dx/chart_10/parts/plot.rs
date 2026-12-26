@@ -10,30 +10,19 @@ use super::scale::Scale;
 use super::use_plot_width::PlotWidth;
 use super::use_reading::Reading;
 
-/// A plot is a query container, so the readout and the marks inside it are placed in shares of its
-/// width, and it lets the page scroll vertically under a finger while a sideways move reads values.
 pub const PLOT_SURFACE: &str = "focus-visible:ring-ring/25 @container relative touch-pan-y rounded-md outline-none focus-visible:ring-[3px]";
 
-/// A plot between its value axis on the left and its category axis underneath. Each part has its
-/// own cell, so a plot whose value axis is hidden keeps its column. The plot is the one tab stop of
-/// the chart and carries the handlers of `reading`.
 #[component]
 pub fn PlotFrame(
-    /// The name of the plot and how to read it, for screen readers.
-    #[props(into)]
-    label: String,
+    #[props(into)] label: String,
     scale: Scale,
     height: f64,
     format_tick: Callback<f64, String>,
     axis_labels: Vec<AxisLabel>,
     #[props(default)] axis_align: LabelAlign,
-    /// Measures the plot, for a chart that lays out by the room it has.
     plot_width: PlotWidth,
     reading: Reading,
-    /// The marks are their own hit targets and call `reading.point_to`: the plot keeps only the
-    /// leave, focus, blur and key handlers, as React's `markHandlers`.
-    #[props(default)]
-    by_marks: bool,
+    #[props(default)] by_marks: bool,
     #[props(into)] plot_class: Option<String>,
     #[props(into)] value_axis_class: Option<String>,
     #[props(into)] class: Option<String>,
@@ -98,8 +87,6 @@ pub fn PlotFrame(
     }
 }
 
-/// The layer the paths are drawn in: `VIEW_WIDTH` units across whatever the width of the plot, and
-/// real pixels down. Strokes keep their thickness because each path opts out of the stretch.
 #[component]
 pub fn PathLayer(height: f64, #[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();

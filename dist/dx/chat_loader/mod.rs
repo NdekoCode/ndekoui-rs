@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopValue, use_keyframe_loop};
@@ -6,7 +5,6 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use crate::components::spinner::Spinner;
 
-/// The size of a loader.
 #[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LoaderSize {
@@ -16,7 +14,6 @@ pub enum LoaderSize {
     Lg,
 }
 
-/// The look of a loader.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LoaderVariant {
     #[default]
@@ -29,7 +26,6 @@ pub enum LoaderVariant {
 
 const DEFAULT_LABEL: &str = "Thinking";
 
-/// One breath, in seconds.
 const BREATH_SECONDS: f64 = 1.2;
 const SLOW_BREATH_SECONDS: f64 = 2.0;
 const STAGGER_SECONDS: f64 = 0.16;
@@ -37,9 +33,7 @@ const STAGGER_SECONDS: f64 = 0.16;
 const PARTS: [usize; 3] = [0, 1, 2];
 const BAR_PARTS: [usize; 4] = [0, 1, 2, 3];
 
-/// The look a dot has before it breathes, as motion's `initial` writes it.
 const DOT_INITIAL_STYLE: &str = "opacity:0.3";
-/// The look the text has before it breathes.
 const TEXT_INITIAL_STYLE: &str = "opacity:1";
 
 fn breath(index: usize) -> LoopTiming {
@@ -141,8 +135,6 @@ fn text_plan(should_reduce_motion: bool) -> KeyframeLoop {
     KeyframeLoop::new(&values, timing)
 }
 
-/// The text's inline style: none under reduced motion, where it does not
-/// breathe.
 fn text_style_of(should_reduce_motion: bool) -> Option<&'static str> {
     if should_reduce_motion {
         return None;
@@ -150,7 +142,6 @@ fn text_style_of(should_reduce_motion: bool) -> Option<&'static str> {
     Some(TEXT_INITIAL_STYLE)
 }
 
-/// One hidden part of a loader that loops through `plan`.
 #[component]
 fn LoopedPart(class: String, plan: KeyframeLoop, style: Option<&'static str>) -> Element {
     let looped = use_keyframe_loop(&plan);
@@ -166,14 +157,11 @@ fn LoopedPart(class: String, plan: KeyframeLoop, style: Option<&'static str>) ->
     }
 }
 
-/// The registry's spinner, sized for the loader.
 #[component]
 pub fn SpinnerLoader(
     #[props(default)] size: LoaderSize,
     #[props(into)] class: Option<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
 ) -> Element {
     let label = label_of(label);
     let caller_classes = class.unwrap_or_default();
@@ -184,15 +172,11 @@ pub fn SpinnerLoader(
     }
 }
 
-/// Three dots that breathe one after another. Opacity only, so it keeps
-/// breathing under reduced motion like a spinner keeps turning.
 #[component]
 pub fn DotsLoader(
     #[props(default)] size: LoaderSize,
     #[props(into)] class: Option<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
 ) -> Element {
     let label = label_of(label);
     let caller_classes = class.unwrap_or_default();
@@ -217,15 +201,11 @@ pub fn DotsLoader(
     }
 }
 
-/// One dot that breathes and swells, or only breathes under reduced
-/// motion.
 #[component]
 pub fn PulseDotLoader(
     #[props(default)] size: LoaderSize,
     #[props(into)] class: Option<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let plan = pulse_plan(should_reduce_motion());
@@ -245,15 +225,11 @@ pub fn PulseDotLoader(
     }
 }
 
-/// Four bars that rise one after another, or only breathe under reduced
-/// motion.
 #[component]
 pub fn BarsLoader(
     #[props(default)] size: LoaderSize,
     #[props(into)] class: Option<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduces = should_reduce_motion();
@@ -279,14 +255,11 @@ pub fn BarsLoader(
     }
 }
 
-/// A word that breathes, and holds still under reduced motion.
 #[component]
 pub fn TextLoader(
     #[props(default)] size: LoaderSize,
     #[props(into)] class: Option<String>,
-    /// The word, `Thinking` by default.
-    #[props(into)]
-    text: Option<String>,
+    #[props(into)] text: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduces = should_reduce_motion();
@@ -313,15 +286,11 @@ pub fn TextLoader(
     }
 }
 
-/// A loader in one of its looks: a spinner by default.
 #[component]
 pub fn Loader(
     #[props(default)] variant: LoaderVariant,
     #[props(default)] size: LoaderSize,
-    /// The visible word of the `Text` variant, and the accessible name of
-    /// the others.
-    #[props(into)]
-    text: Option<String>,
+    #[props(into)] text: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     match variant {

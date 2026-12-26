@@ -18,14 +18,10 @@ struct WheelPlace {
     location: GlobeLocation,
 }
 
-/// A point of the sphere of radius one: towards longitude zero, towards
-/// longitude 90 east, towards the north pole.
 type Direction = [f64; 3];
 
 const ITEM_PX: f64 = 36.0;
 
-/// The wheel is a drum: each item sits this many degrees further round it
-/// than the one before.
 const STEP_DEG: f64 = 22.0;
 
 const QUARTER_TURN_DEG: f64 = 90.0;
@@ -34,15 +30,10 @@ const SMALLEST_SCALE: f64 = 0.72;
 
 const EARTH_RADIUS_KM: f64 = 6371.0;
 
-/// A round trip over fibre covers about a hundred kilometres each way per
-/// millisecond, after a fixed cost at both ends.
 const FIXED_LATENCY_MS: f64 = 8.0;
 
 const KM_PER_ROUND_TRIP_MS: f64 = 50.0;
 
-/// How far to the side of the route the globe looks from. Seen from
-/// straight above the middle of the route, its arc lies edge on and reads
-/// as a straight line.
 const VIEW_ASIDE_DEG: f64 = 20.0;
 
 const WHEEL_CLASS: &str = "bg-foreground/[0.03] focus-visible:ring-ring focus-visible:ring-offset-background relative h-44 w-full max-w-56 shrink-0 cursor-grab touch-none overflow-hidden rounded-xl outline-none select-none focus-visible:ring-2 focus-visible:ring-offset-2 active:cursor-grabbing @md:w-44";
@@ -52,23 +43,12 @@ const BAND_CLASS: &str =
 
 const OPTION_CLASS: &str = "text-muted-foreground aria-selected:text-foreground absolute inset-x-0 top-1/2 -mt-[18px] flex h-9 cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-150";
 
-/// Where the script takes the mark of the wheel.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script takes the region the wheel starts on.
 const START_SLOT: &str = "__START__";
 
-/// What tells the script the wheel goes away.
 const CLOSE: &str = "close";
 
-/// The wheel moves outside Dioxus: a drag and a glide write the pose of
-/// every option to its element, and frames are asked for only while it
-/// turns. The script sends the index of each region that reaches the
-/// centre, and takes `[index, isStill]` each time the index or the motion
-/// setting changes from outside: it glides there unless the index is one
-/// it sent itself. Pointer, keys and clicks on the options are heard here.
-/// The script runs in the page, since Dioxus desktop and mobile run Rust
-/// outside the webview.
 const WHEEL: &str = r#"
 await new Promise(requestAnimationFrame);
 const host = document.querySelector(`[data-ndekoui-wheel="__MARK__"]`);
@@ -367,15 +347,12 @@ items.forEach((item, index) => item.removeEventListener("click", clicks[index]))
 wheel.dispose();
 "#;
 
-/// The number of the next wheel.
 static NEXT_WHEEL: AtomicU64 = AtomicU64::new(0);
 
 fn next_wheel_number() -> u64 {
     NEXT_WHEEL.fetch_add(1, Ordering::Relaxed)
 }
 
-/// `Math.round`: a half goes up, toward positive infinity, where Rust's
-/// `round` goes away from zero.
 fn js_round(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
@@ -387,8 +364,6 @@ fn drum_radius_px() -> f64 {
     ITEM_PX / reach
 }
 
-/// An option's style as the wheel stands when it mounts, as React writes
-/// its style object on the server.
 fn pose_style_of(offset: f64) -> String {
     let angle = offset * STEP_DEG;
     let is_behind = angle.abs() >= QUARTER_TURN_DEG;
@@ -432,8 +407,6 @@ fn distance_km_of(from: GlobeLocation, to: GlobeLocation) -> f64 {
     EARTH_RADIUS_KM * angle
 }
 
-/// A rough round trip between two places, from the distance alone. It is
-/// an estimate for a demo, never a measure.
 fn latency_ms_of(from: GlobeLocation, to: GlobeLocation) -> f64 {
     let distance = distance_km_of(from, to);
     let travel = distance / KM_PER_ROUND_TRIP_MS;
@@ -473,8 +446,6 @@ fn scaled_of(direction: Direction, factor: f64) -> Direction {
     [x * factor, y * factor, z * factor]
 }
 
-/// A route with no length or no side has no direction there: it stays at
-/// zero instead of dividing by it.
 fn unit_of(direction: Direction) -> Direction {
     let [x, y, z] = direction;
     let flat = x.hypot(y);
@@ -495,8 +466,6 @@ fn cross_of(first: Direction, second: Direction) -> Direction {
     [x_up - x_down, y_up - y_down, z_up - z_down]
 }
 
-/// The pole of the circle the route runs along, taken on its southern
-/// side: looked at from there, the arc bows upwards.
 fn south_side_of(start: Direction, end: Direction) -> Direction {
     let across = cross_of(start, end);
     let pole = unit_of(across);
@@ -507,8 +476,6 @@ fn south_side_of(start: Direction, end: Direction) -> Direction {
     pole
 }
 
-/// Where the globe turns to: the middle of the route seen from a little to
-/// its south, so both ends stay in sight when they can.
 fn view_of(from: GlobeLocation, to: GlobeLocation) -> GlobeLocation {
     let start = direction_of(from);
     let end = direction_of(to);
@@ -538,8 +505,6 @@ fn markers_of(region: &WheelPlace) -> Vec<GlobeMarker> {
     vec![visitor_marker, region_marker]
 }
 
-/// The region at `index`. The wheel and the tour only ever give an index
-/// of the list; one past it would read the last region.
 fn region_at(index: usize) -> &'static WheelPlace {
     let last = REGIONS.len() - 1;
     let bounded = index.min(last);
@@ -554,7 +519,6 @@ fn region_names() -> Vec<String> {
     REGIONS.iter().map(|place| place.name.to_string()).collect()
 }
 
-/// One option of the wheel, as it is first drawn.
 struct WheelOption {
     key: &'static str,
     id: String,
@@ -586,8 +550,6 @@ fn script_of(number: u64, start_index: usize) -> String {
     source.replace(START_SLOT, &start)
 }
 
-/// The value of the wheel's mark, once it has mounted, so the server render
-/// matches React's.
 fn mark_of(number: u64, has_mounted: bool) -> Option<String> {
     if !has_mounted {
         return None;
@@ -595,13 +557,11 @@ fn mark_of(number: u64, has_mounted: bool) -> Option<String> {
     Some(number.to_string())
 }
 
-/// The script, unless the wheel has not started it or has gone.
 fn running_of(script: CopyValue<Option<Eval>>) -> Option<Eval> {
     let held = script.try_peek().ok()?;
     *held
 }
 
-/// Stops the script the wheel runs, if any.
 fn stop(script: CopyValue<Option<Eval>>) {
     let Some(running) = running_of(script) else {
         return;
@@ -609,8 +569,6 @@ fn stop(script: CopyValue<Option<Eval>>) {
     let _ = running.send(CLOSE);
 }
 
-/// Tells the running script the index at the centre and whether motion is
-/// reduced, when either changed since it was last told.
 fn tell(
     script: CopyValue<Option<Eval>>,
     mut told: CopyValue<Option<(usize, bool)>>,
@@ -627,7 +585,6 @@ fn tell(
     told.set(Some(now));
 }
 
-/// Hands each region the wheel brings to its centre to `on_index_change`.
 async fn listen(mut script: Eval, on_index_change: EventHandler<usize>) {
     loop {
         let received = script.recv::<usize>().await;
@@ -639,18 +596,8 @@ async fn listen(mut script: Eval, on_index_change: EventHandler<usize>) {
     }
 }
 
-/// A wheel of server regions next to a globe: turning the wheel, by drag,
-/// tap, click or keys, draws the route from the visitor to the region at
-/// its centre and rolls the estimated round trip.
 #[component]
-fn RegionWheel(
-    /// The region at the centre of the wheel. The wheel glides to it when it
-    /// changes from outside.
-    index: usize,
-    /// Called as the wheel turns, each time another region reaches its
-    /// centre.
-    on_index_change: EventHandler<usize>,
-) -> Element {
+fn RegionWheel(index: usize, on_index_change: EventHandler<usize>) -> Element {
     let number = use_hook(next_wheel_number);
     let mut is_mounted = use_signal(|| false);
     let script = use_hook(|| CopyValue::new(None::<Eval>));
@@ -662,7 +609,6 @@ fn RegionWheel(
     use_drop(move || stop(script));
     let has_mounted = is_mounted();
     let is_started = script.peek().is_some();
-    // Nothing runs on the server: the wheel has not mounted there.
     if has_mounted && !is_started {
         let source = script_of(number, start_index);
         let started = document::eval(&source);
@@ -808,9 +754,6 @@ fn announcement_of(index: usize) -> String {
     )
 }
 
-/// A wheel of server regions that turns a globe to the route from the
-/// visitor to the picked region, with an estimated round trip. It tours
-/// four regions while nobody takes over.
 #[component]
 pub fn Illustration11() -> Element {
     let mut index = use_signal(|| START_INDEX);

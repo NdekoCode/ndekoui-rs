@@ -67,8 +67,6 @@ fn live_status_of(state: &ChatState) -> Option<RowStatus> {
     None
 }
 
-/// The chat the person is in sits first of its day: the new chat, then
-/// the one that holds the run, then the older ones.
 pub fn rows_of(state: &ChatState) -> Vec<SidebarRow> {
     let mut rows = Vec::new();
     if let Some(first_line) = state.new_lines.first() {
@@ -118,8 +116,6 @@ fn rows_of_day(rows: &[SidebarRow], day: Day) -> Vec<SidebarRow> {
     of_day.cloned().collect()
 }
 
-/// The parts of a title around the first match of the query, none when
-/// it does not match.
 fn highlight_parts_of(title: &str, query: &str) -> Option<(String, String, String)> {
     let needle = needle_of(query);
     if needle.is_empty() {
@@ -148,7 +144,6 @@ fn current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The days that hold at least one of `rows`, in order.
 fn days_with_rows(rows: &[SidebarRow]) -> Vec<Day> {
     let mut days = Vec::new();
     for day in DAYS {
@@ -160,7 +155,6 @@ fn days_with_rows(rows: &[SidebarRow]) -> Vec<Day> {
     days
 }
 
-/// A title with the part that matches the search marked.
 fn highlighted_title_of(title: &str, query: &str) -> Element {
     let parts = highlight_parts_of(title, query);
     let Some((before, matched, after)) = parts else {
@@ -173,15 +167,11 @@ fn highlighted_title_of(title: &str, query: &str) -> Element {
     }
 }
 
-/// The row as the list holds it now; a row that leaves keeps what it
-/// showed last.
 fn current_row_of(rows: &[SidebarRow], row: SidebarRow) -> SidebarRow {
     let found = rows.iter().find(|candidate| candidate.id == row.id);
     found.cloned().unwrap_or(row)
 }
 
-/// One chat of the list, which opens or closes its height as the search
-/// keeps or drops it.
 #[component]
 fn ChatRow(
     row: SidebarRow,
@@ -221,7 +211,6 @@ fn ChatRow(
     }
 }
 
-/// The chats of one day, under its name.
 #[component]
 fn DaySection(
     day: Day,
@@ -257,8 +246,6 @@ fn DaySection(
     }
 }
 
-/// The search over the chats. The first Escape empties the field; a
-/// second one is left to the sheet, which closes.
 #[component]
 fn SearchField(value: String, on_change: EventHandler<String>) -> Element {
     let has_query = !value.is_empty();
@@ -297,7 +284,6 @@ fn SearchField(value: String, on_change: EventHandler<String>) -> Element {
     }
 }
 
-/// The chats, grouped by day under a search, with the new chat button.
 #[component]
 pub fn AppSidebar(
     rows: Vec<SidebarRow>,

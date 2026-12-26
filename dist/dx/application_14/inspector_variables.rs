@@ -7,7 +7,6 @@ use super::model::{AgentSetup, Step, Workflow, tool_setup_of};
 use super::node_tile::{StepTile, TileSize};
 use super::tools::{action_of, tool_of};
 
-/// A step that runs before the inspected one and leaves something to read.
 #[derive(Clone, PartialEq)]
 struct Giver {
     step: Step,
@@ -24,7 +23,6 @@ fn part_token_of(name: &str, part: &str) -> String {
     token_of(&path)
 }
 
-/// An agent that writes plain text gives its answer whole, a structured one gives each part.
 fn agent_tokens_of(agent: &AgentSetup) -> Vec<String> {
     let name = &agent.output_name;
     if agent.output_parts.is_empty() {
@@ -37,8 +35,6 @@ fn agent_tokens_of(agent: &AgentSetup) -> Vec<String> {
     tokens.collect()
 }
 
-/// What a step leaves for the ones after it: the result of its action, the answer of its agent,
-/// the decision of a person.
 fn tokens_of(step: &Step) -> Vec<String> {
     if let Some(setup) = tool_setup_of(step) {
         let tool = tool_of(setup.tool_id);
@@ -59,7 +55,6 @@ fn tokens_of(step: &Step) -> Vec<String> {
     }
 }
 
-/// A step of a branch only ran when its branch was taken: what it gives may be empty.
 fn origin_of(placed: &Placed) -> Option<String> {
     let label = placed.branch_label.as_ref()?;
     Some(format!("Only when {label} ran"))
@@ -111,8 +106,6 @@ fn TokenGroup(giver: Giver) -> Element {
     }
 }
 
-/// The variables the inspected step can read: what each step that runs before it gives, ready
-/// to copy as `{{name.part}}`.
 #[component]
 pub fn VariablesPanel(workflow: Workflow, step: Step) -> Element {
     let givers = givers_of(&workflow, &step);

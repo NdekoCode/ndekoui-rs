@@ -22,8 +22,8 @@
       "path": "registry/leptos/components/button/button_16.rs",
       "type": "registry:component",
       "target": "src/components/button/button_16.rs",
-      "sha256": "b113d1fa0d5972b2c826c95c916b35e5a82cd64067fd07cb1a122d5ba21ce51a",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::PrinterIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::kbd::Kbd;\n\n/// An outline print button that shows its keyboard shortcut.\n#[component]\npub fn Button16() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline>\n            <PrinterIcon class=\"-ms-1 opacity-60\" />\n            \"Print\"\n            <Kbd class=\"ms-1 -me-1\">\"⌘P\"</Kbd>\n        </Button>\n    }\n}\n"
+      "sha256": "78b23d6450d1241983884dd31b1a5963bce34f7b8646ed8e94c57447ec92dd32",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::PrinterIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::kbd::Kbd;\n\n#[component]\npub fn Button16() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Outline>\n            <PrinterIcon class=\"-ms-1 opacity-60\" />\n            \"Print\"\n            <Kbd class=\"ms-1 -me-1\">\"⌘P\"</Kbd>\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

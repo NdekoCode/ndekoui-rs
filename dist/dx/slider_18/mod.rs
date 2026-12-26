@@ -93,7 +93,6 @@ fn rating_label_of(rating: usize) -> &'static str {
     label.copied().unwrap_or_default()
 }
 
-/// What the thumb announces: the rating's word instead of its number.
 fn rating_text_of((_formatted_value, rating, _index): (String, f64, usize)) -> String {
     let whole_rating = rating as usize;
     rating_label_of(whole_rating).to_string()
@@ -105,8 +104,6 @@ fn first_rating_of(values: &[f64]) -> usize {
     value as usize
 }
 
-/// The features drawn inside the face for a rating, from a frown to a
-/// grin.
 fn face_features_of(rating: usize) -> Element {
     match rating {
         1 => rsx! {
@@ -153,7 +150,6 @@ fn RatingFace(rating: usize) -> Element {
     }
 }
 
-/// One rating's face, entering and leaving its place.
 #[component]
 fn SwappingFace(rating: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -169,8 +165,6 @@ fn SwappingFace(rating: usize, presence: PresenceRow, motion: PresenceMotion) ->
     }
 }
 
-/// A rating slider whose bubble names the rating, beside a face that
-/// swaps with a blur as the rating changes.
 #[component]
 pub fn Slider18() -> Element {
     let mut rating = use_signal(|| INITIAL_RATING);

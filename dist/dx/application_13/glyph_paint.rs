@@ -1,8 +1,3 @@
-//! The painting of the glyph field, as page JavaScript: Dioxus desktop and
-//! mobile run Rust outside the webview, so the canvas is drawn in the page.
-
-/// `inkGlyphs`, `measure` and `paint`, with `REST_ALPHA` and `RIPPLE_MS`,
-/// declared for the engine that follows them.
 pub const GLYPH_PAINT_JS: &str = r#"
 const CELL_PX = 22;
 const HALF_CELL_PX = CELL_PX / 2;

@@ -15,7 +15,6 @@ pub enum LayoutId {
 }
 
 impl LayoutId {
-    /// The layout's value in the segmented control.
     pub fn value(self) -> &'static str {
         match self {
             Self::Cluster => "cluster",
@@ -64,7 +63,6 @@ pub const LAYOUT_IDS: [LayoutId; 5] = [
     LayoutId::Radial,
 ];
 
-/// The size of the stage, React's `Box` (renamed: `Box` is Rust's heap pointer).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StageBox {
     pub width: f64,
@@ -89,7 +87,6 @@ pub struct Arrangement {
     pub guides: Vec<Guide>,
 }
 
-/// The room kept round the nodes, so no node touches the edge of the stage.
 pub const STAGE_PAD_PX: f64 = 22.0;
 
 const DEGREE: f64 = PI / 180.0;
@@ -101,7 +98,6 @@ fn clamp(value: f64, min: f64, max: f64) -> f64 {
     at_least_min.min(max)
 }
 
-/// The same node always lands on the same offset, so a layout never shuffles between two renders.
 fn jitter_of(seed: &str, span: f64) -> f64 {
     let hash = hash_of(seed);
     let thousandth = hash % 1000;
@@ -134,7 +130,6 @@ struct Radii {
     ry: f64,
 }
 
-/// A wide stage gets wide rings, up to twice as wide as tall, so the room beside the rings is used.
 fn radii_of(inner: StageBox) -> Radii {
     let ry = inner.height / 2.0;
     let widest = ry * 2.0;
@@ -164,8 +159,6 @@ fn degrees_of_account(index: usize, first: f64) -> f64 {
     first + turn
 }
 
-/// Under this width the clusters stand two across and three down, so each keeps room for its
-/// contacts.
 const NARROW_CLUSTER_PX: f64 = 360.0;
 
 const CLUSTER_ANGLES: [f64; 2] = [145.0, 35.0];

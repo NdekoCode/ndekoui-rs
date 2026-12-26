@@ -92,7 +92,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// The range the slider's values hold: a lone value runs to the maximum.
 fn range_of(values: &[f64]) -> AmountRange {
     let start = values.first().copied();
     let start = start.unwrap_or(AMOUNT_BOUNDS.min);
@@ -146,7 +145,6 @@ fn pressed_text_of(range: AmountRange, draft: AmountRange) -> String {
     is_current.to_string()
 }
 
-/// The spread of the invoices' amounts, the bars inside the range lit.
 #[component]
 fn Histogram(bins: Vec<HistogramBin>) -> Element {
     rsx! {
@@ -162,8 +160,6 @@ fn Histogram(bins: Vec<HistogramBin>) -> Element {
     }
 }
 
-/// Built from the slider's parts so the thumbs and the fill can glide to a
-/// preset and still follow the pointer without lag.
 #[component]
 fn RangeSlider(
     value: AmountRange,
@@ -212,7 +208,6 @@ fn RangeSlider(
     }
 }
 
-/// The common ranges, the one the draft matches pressed.
 #[component]
 fn PresetList(draft: AmountRange, on_pick: EventHandler<AmountRange>) -> Element {
     rsx! {
@@ -235,8 +230,6 @@ fn PresetList(draft: AmountRange, on_pick: EventHandler<AmountRange>) -> Element
     }
 }
 
-/// Mounted each time the popover opens, so the draft starts from the
-/// applied range.
 #[component]
 fn AmountPanel(
     invoices: Vec<&'static Invoice>,
@@ -315,7 +308,6 @@ fn AmountPanel(
     }
 }
 
-/// One value of the trigger's label, entering and leaving its place.
 #[component]
 fn LabelRow(label: String, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -331,12 +323,8 @@ fn LabelRow(label: String, presence: PresenceRow, motion: PresenceMotion) -> Ele
     }
 }
 
-/// A trigger that names the applied amount range, a panel to pick it over
-/// the invoices' spread, and a button that clears it.
 #[component]
 pub fn AmountFilter(
-    /// The invoices left by the other filters: the histogram draws their
-    /// spread.
     invoices: Vec<&'static Invoice>,
     value: AmountRange,
     on_value_change: EventHandler<AmountRange>,

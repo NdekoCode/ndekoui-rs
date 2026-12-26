@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/input/input_55.rs",
       "type": "registry:component",
       "target": "src/components/input/input_55.rs",
-      "sha256": "73c3158c5ae82d428c740cdff0fb3e02696536e14c734d36e8b6cc8879da0646",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::input_mask::use_mask_input;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst PLATE_MASK: &str = \"AA99 AAA\";\n\n/// React's `{ placeholder: '', showMaskOnHover: false }`: an empty slot\n/// shows nothing, and the mask never shows on hover.\nconst PLATE_PLACEHOLDER: &str = \"\";\n\n/// A license plate field under a mask: two letters, two digits, a space and\n/// three letters, the letters written in capitals.\n#[component]\npub fn Input55() -> Element {\n    let plate = use_mask_input(PLATE_MASK, PLATE_PLACEHOLDER);\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"License plate\" }\n            Input {\n                placeholder: \"AB12 CDE\",\n                \"data-ndekoui-mask\": plate.mark(),\n                onmounted: move |event: MountedEvent| plate.on_mounted(event),\n            }\n        }\n    }\n}\n"
+      "sha256": "a59eb3c17f504b3e1e27e8c4aa2053055dbe8ddb8a17570bd51687d47f977c18",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::input_mask::use_mask_input;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nconst PLATE_MASK: &str = \"AA99 AAA\";\n\nconst PLATE_PLACEHOLDER: &str = \"\";\n\n#[component]\npub fn Input55() -> Element {\n    let plate = use_mask_input(PLATE_MASK, PLATE_PLACEHOLDER);\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"License plate\" }\n            Input {\n                placeholder: \"AB12 CDE\",\n                \"data-ndekoui-mask\": plate.mark(),\n                onmounted: move |event: MountedEvent| plate.on_mounted(event),\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

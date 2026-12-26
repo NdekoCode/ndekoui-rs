@@ -16,8 +16,6 @@ const ITEM: &str = "transition-opacity duration-300";
 
 const TOPIC_DOT: &str = "size-1.5 shrink-0 rounded-full";
 
-/// Moves the focus from the focused row to the row whose id it receives,
-/// in the same list.
 const FOCUS_ROW: &str = r#"
 const id = await dioxus.recv();
 const list = document.activeElement?.closest("nav");
@@ -38,8 +36,6 @@ fn current_of(is_selected: bool) -> Option<&'static str> {
     None
 }
 
-/// A handled row steps back where it stands. It never leaves its place in
-/// the list.
 fn dim_of(is_handled: bool) -> &'static str {
     if is_handled {
         return "opacity-55";
@@ -47,8 +43,6 @@ fn dim_of(is_handled: bool) -> &'static str {
     "opacity-100"
 }
 
-/// Only what is urgent wears a colour: the other topics are told apart by
-/// their name.
 fn topic_dot_of(topic: TopicId) -> &'static str {
     if topic == TopicId::Urgent {
         return "bg-destructive";
@@ -80,14 +74,12 @@ fn is_row_pressed(pressed: Option<&'static str>, id: &str) -> bool {
     pressed == Some(press_key.as_str())
 }
 
-/// The rows in the order the list shows them: topic by topic.
 fn row_order() -> Vec<&'static str> {
     let rows = TOPICS.iter().flat_map(|topic| conversations_of(topic.id));
     let ids = rows.map(|conversation| conversation.id);
     ids.collect()
 }
 
-/// The row `step` away from the row of `id`, when there is one.
 fn neighbour_of(id: &str, step: isize) -> Option<&'static str> {
     let order = row_order();
     let index = order.iter().position(|candidate| *candidate == id)?;
@@ -105,8 +97,6 @@ fn arrow_step_of(key: &Key) -> Option<isize> {
     None
 }
 
-/// Up and Down walk the rows across the topics, as one list. Past the
-/// first or the last row the key is left to the page.
 fn move_from(event: KeyboardEvent, id: &'static str) {
     let key = event.key();
     let Some(step) = arrow_step_of(&key) else {
@@ -120,8 +110,6 @@ fn move_from(event: KeyboardEvent, id: &'static str) {
     let _ = script.send(target);
 }
 
-/// A row draws again only when what it shows changes, so a key typed in
-/// the draft of one conversation draws nothing in the list.
 #[component]
 fn ConversationRow(
     conversation: &'static Conversation,
@@ -174,7 +162,6 @@ fn ConversationRow(
     }
 }
 
-/// One topic: its name and count, then its conversations.
 #[component]
 fn TopicSection(
     topic: &'static Topic,
@@ -213,8 +200,6 @@ fn TopicSection(
     }
 }
 
-/// The conversations under their topic, each row with why it was sorted
-/// there and a check once it is handled.
 #[component]
 pub fn InboxList(
     live: LiveById,

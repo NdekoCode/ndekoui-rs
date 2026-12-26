@@ -22,8 +22,6 @@ pub fn PersonAvatar(person: Person, #[props(default)] class: &'static str) -> El
     }
 }
 
-/// A comment's words, with each mention of a known person drawn as a
-/// tinted chip.
 #[component]
 pub fn CommentText(#[props(into)] body: String, #[props(default)] class: &'static str) -> Element {
     let segments = segments_of(&body);
@@ -41,7 +39,6 @@ pub fn CommentText(#[props(into)] body: String, #[props(default)] class: &'stati
     }
 }
 
-/// The author's name and how long ago they wrote, then `children`.
 #[component]
 pub fn CommentMeta(comment: CommentItem, children: Option<Element>) -> Element {
     rsx! {
@@ -58,8 +55,6 @@ pub fn CommentMeta(comment: CommentItem, children: Option<Element>) -> Element {
     }
 }
 
-/// Avatar, author and time, then the words aligned under the name.
-/// `children` replaces the words.
 #[component]
 pub fn CommentBlock(
     comment: CommentItem,

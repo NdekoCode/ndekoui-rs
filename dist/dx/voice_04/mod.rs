@@ -27,21 +27,12 @@ const ORB_STYLE: &str = "width:200px;height:200px";
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// Listens, thinks and speaks once, then listens again before the
-/// demonstration ends the call.
 const CALL_MS: f64 = 9300.0;
 
 const CALL: &str = "call";
 
-/// What tells the script the sphere goes away.
 const CLOSE: &str = "close";
 
-/// Draws the sphere on the canvas the selector finds: one still frame,
-/// again when the state or the theme changes, while it does not play;
-/// every frame while it plays, easing towards the state it is told and
-/// skipping a frame younger than 15ms, with a long stall moving the
-/// springs by 50ms at most. It takes `[state, isPlaying]` messages and
-/// `close`.
 const ORB: &str = r#"
 await new Promise(requestAnimationFrame);
 const canvas = document.querySelector(`__SELECTOR__`);
@@ -157,8 +148,6 @@ fn orb_script_of(selector: &str) -> String {
     script.replace("__PARTICLE_FIELD__", PARTICLE_FIELD_JS)
 }
 
-/// Tells the running script the state and whether the sphere plays, when
-/// either changed since it was last told.
 fn tell(
     script: CopyValue<Option<Eval>>,
     mut told: CopyValue<Option<(VoiceState, bool)>>,
@@ -178,10 +167,6 @@ fn tell(
     told.set(Some(now));
 }
 
-/// A sphere of particles that turns, breathes and swells with the voice:
-/// neutral while it listens, in the brand colour while the agent speaks.
-/// It draws only while someone can see it, and holds one still frame
-/// under reduced motion. The page script draws it.
 #[component]
 fn ParticleOrb(state: VoiceState) -> Element {
     let seen = use_play_while_seen();
@@ -213,7 +198,6 @@ fn ParticleOrb(state: VoiceState) -> Element {
     }
 }
 
-/// The two looks of the call button.
 #[derive(Clone, Copy, PartialEq)]
 enum CallKey {
     Start,
@@ -290,15 +274,11 @@ fn stop(mut task: CopyValue<Option<Task>>) {
     }
 }
 
-/// Moves the call to its next turn once the current one has lasted.
 async fn take_turn(current: VoiceState, mut state: Signal<VoiceState>) {
     wait_ms(turn_ms_of(current)).await;
     state.set(next_state_of(current));
 }
 
-/// A voice call with an agent: a sphere of particles listens, thinks and
-/// speaks in turn, with its state rolling under it and a button to start
-/// or end the call.
 #[component]
 pub fn Voice04() -> Element {
     let mut state = use_signal(|| VoiceState::Idle);

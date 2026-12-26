@@ -33,15 +33,10 @@ const NEW_WORKSPACE: &str = "[data-new-workspace]";
 
 const FOOTER: &str = "Trouble signing in? A workspace admin can send you a new invitation.";
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the selector of what it focuses.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Focuses what the selector finds in the block once the page has drawn it. A step that leaves
-/// stays in the page while it fades, ahead of the one that arrives: the last match is the one on
-/// screen. A script moves the focus, since Dioxus desktop and mobile run Rust outside the page.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   const matches = document.querySelectorAll(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`);
@@ -71,7 +66,6 @@ fn key_of(step: AuthStep) -> &'static str {
     }
 }
 
-/// Where a checked code sends the focus: the title of the next step, or the first slot again.
 fn checked_target_of(is_in: bool) -> &'static str {
     if is_in {
         return HEADING;
@@ -79,7 +73,6 @@ fn checked_target_of(is_in: bool) -> &'static str {
     FIRST_SLOT
 }
 
-/// Where the focus goes once the new workspace form opens or closes.
 fn toggled_target_of(was_open: bool) -> &'static str {
     if was_open {
         return CREATE_WORKSPACE;
@@ -94,8 +87,6 @@ fn picked_at(state: &AuthState, step: AuthStep) -> Option<Workspace> {
     picked_of(state).cloned()
 }
 
-/// Sign in without a password: a provider the person already has, or a code by email, then the
-/// workspace to open, or a new one.
 #[component]
 pub fn Auth04() -> Element {
     let session = use_session(SessionConfig::new(
@@ -123,7 +114,6 @@ pub fn Auth04() -> Element {
         reducer(&current, &action)
     };
 
-    // A person who moves to a new step lands on its title.
     let act_and_land = move |action: AuthAction| {
         session.act(action);
         let mark = session.mark();
@@ -148,7 +138,6 @@ pub fn Auth04() -> Element {
         timeouts.schedule(returned, PROVIDER_MS);
     };
 
-    // The code is read only while it is checked, so the outcome is known when it is sent.
     let submit_code = move |_: ()| {
         let after = after_of(AuthAction::CodeSubmitted);
         session.act(AuthAction::CodeSubmitted);
@@ -213,7 +202,6 @@ pub fn Auth04() -> Element {
 
     let switch_workspace = move |_: ()| act_and_land(AuthAction::SwitchPressed);
 
-    // A step on its way belongs to the round it was asked for in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

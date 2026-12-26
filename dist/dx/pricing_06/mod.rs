@@ -17,8 +17,6 @@ use self::data::{PlanId, SECTION};
 use self::differences_switch::DifferencesSwitch;
 use self::plan_accordions::PlanAccordions;
 
-/// On a narrow page the featured plan starts open, so its rows are there
-/// when the page is reached.
 const OPEN_AT_START: [PlanId; 1] = [PlanId::Studio];
 
 const LOOP_AFTER_MS: f64 = 2600.0;
@@ -27,16 +25,11 @@ fn open_at_start() -> Vec<PlanId> {
     OPEN_AT_START.to_vec()
 }
 
-/// A comparison of every plan, feature by feature: a table with a sticky
-/// header on a wide page, one accordion per plan on a narrow one, and an
-/// Only differences switch that folds away the rows every plan shares.
 #[component]
 pub fn Pricing06() -> Element {
     let mut is_only_differences = use_signal(|| false);
     let mut open_plans = use_signal(open_at_start);
     let mut announcement = use_signal(String::new);
-    // Only a person's flip is said: the demonstration flips the same state
-    // in silence.
     let mut change_only_differences = move |is_on: bool| {
         is_only_differences.set(is_on);
         announcement.set(filter_summary_of(is_on));

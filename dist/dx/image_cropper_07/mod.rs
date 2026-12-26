@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use self::parts::placeholder_image::use_placeholder_image;
 use crate::components::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
 
-/// A cropper with a round crop area, for avatars.
 #[component]
 pub fn ImageCropper07() -> Element {
     let image = use_placeholder_image();

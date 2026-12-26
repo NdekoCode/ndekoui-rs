@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/button/button_01.rs",
       "type": "registry:component",
       "target": "src/components/button/button_01.rs",
-      "sha256": "29e31534e9cc0bd78f8b466192ccd5cecb35bc52a1c6975a0ed0e19ac19967ea",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n/// The default pill for the main action of a surface.\n#[component]\npub fn Button01() -> impl IntoView {\n    view! { <Button>\"Create project\"</Button> }\n}\n"
+      "sha256": "785347e18de676ec244e68a2ae9f28d15ce3ef299a86fa90822124d92a43d17b",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button01() -> impl IntoView {\n    view! { <Button>\"Create project\"</Button> }\n}\n"
     }
   ],
   "categories": [

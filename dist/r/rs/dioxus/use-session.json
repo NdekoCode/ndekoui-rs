@@ -21,8 +21,8 @@
       "path": "registry/dioxus/hooks/use_session.rs",
       "type": "registry:hook",
       "target": "src/components/hooks/use_session.rs",
-      "sha256": "3357af953d90824b999d45cb771cfd03af1ca3f4b68348891d9aa1290235a0b8",
-      "content": "//! Plays a scripted session into a reducer while the block is on screen.\n//! The agent's part always plays; the person's part is demonstrated until\n//! the first press or key inside the block, then waits for the person.\n//! Under reduced motion the block shows its resting state. The hook ships\n//! in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::hooks::use_session::{\n//!     SessionConfig, SessionStep, StepBy, use_session,\n//! };\n//!\n//! let config = SessionConfig::new(reduce, initial(), resting(), script(), 4000.0);\n//! let session = use_session(config);\n//! let state = session.state();\n//! rsx! {\n//!     div {\n//!         \"data-ndekoui-autoplay\": session.mark(),\n//!         onmounted: move |event| session.on_mounted(event),\n//!     }\n//! }\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::session::{\n    PRESS_LEAD_MS, Session, SessionConfig, SessionStep, StepBy, use_session,\n};\n"
+      "sha256": "6f4bc12820bf937fdcf028e24ab309a61450690b168f661fcc8e7bd88bf3a61e",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::session::{\n    PRESS_LEAD_MS, Session, SessionConfig, SessionStep, StepBy, use_session,\n};\n"
     }
   ],
   "categories": [

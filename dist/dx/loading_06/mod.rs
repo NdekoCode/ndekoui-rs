@@ -20,7 +20,6 @@ const LAST_LINE_WIDTH: &str = "w-1/2";
 
 const STAT_COUNT: usize = 3;
 
-/// The kind of content a skeleton stands in for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SkeletonKind {
     Text,
@@ -107,8 +106,6 @@ fn indexes_of(count: usize) -> std::ops::Range<usize> {
     0..safe_count
 }
 
-/// Skeleton presets for text, a profile, a list and media, under one light
-/// that sweeps across them, with the content each one stands in for.
 #[component]
 pub fn Loading06() -> Element {
     let mut kind = use_signal(|| SkeletonKind::Text);
@@ -166,7 +163,6 @@ pub fn Loading06() -> Element {
     }
 }
 
-/// Lines of text: a title, then the body, its last line short.
 #[component]
 fn TextSkeleton(#[props(default = 4)] lines: usize) -> Element {
     let widths = line_widths_of(lines);
@@ -185,7 +181,6 @@ fn TextSkeleton(#[props(default = 4)] lines: usize) -> Element {
     }
 }
 
-/// A cover, the face over it, a name and a few counts.
 #[component]
 fn ProfileSkeleton() -> Element {
     rsx! {
@@ -211,7 +206,6 @@ fn ProfileSkeleton() -> Element {
     }
 }
 
-/// Rows of an inbox or a table.
 #[component]
 fn ListSkeleton(#[props(default = 4)] rows: usize) -> Element {
     rsx! {
@@ -230,7 +224,6 @@ fn ListSkeleton(#[props(default = 4)] rows: usize) -> Element {
     }
 }
 
-/// A grid of covers or photos.
 #[component]
 fn MediaSkeleton(#[props(default = 4)] tiles: usize) -> Element {
     rsx! {
@@ -245,7 +238,6 @@ fn MediaSkeleton(#[props(default = 4)] tiles: usize) -> Element {
     }
 }
 
-/// The skeleton of one kind of content, with its defaults.
 #[component]
 fn SkeletonPreset(kind: SkeletonKind) -> Element {
     match kind {

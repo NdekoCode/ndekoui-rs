@@ -6,9 +6,6 @@ use crate::components::mesh_tile::MeshTile;
 use super::data::SceneId;
 use super::use_scene_loops::{SceneLoop, use_scene_loops};
 
-// An empty slot that invites an addition is the only dashed hairline of the
-// system: each class below starts with it.
-
 const RUN_ROW: &str = "hairline-border border-dashed border-foreground/20 flex h-10 items-center gap-3 rounded-lg px-3";
 
 const RUN_DOT: &str =
@@ -177,7 +174,6 @@ fn art_of(scene_id: SceneId) -> Element {
     }
 }
 
-/// The drawing of a scene, its calm loops playing only while `is_playing`.
 #[component]
 pub fn SceneArt(scene_id: SceneId, is_playing: bool) -> Element {
     let root = use_scene_loops(loops_of(scene_id), is_playing);

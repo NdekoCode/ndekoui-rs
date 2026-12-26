@@ -17,8 +17,8 @@
       "path": "registry/dioxus/lib/speech_envelope.rs",
       "type": "registry:lib",
       "target": "src/components/lib/speech_envelope.rs",
-      "sha256": "0605b0d605b4926e89dedd49bf6c4023d38a169f38e0ba32c15dfaa006d41956",
-      "content": "//! A voice's loudness drawn from a few waves, for bars that look like\n//! someone speaking, and a steady number for an index, so drawn shapes never\n//! flicker between renders. The math ships in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::lib::speech_envelope::{noise_at, speech_level_at};\n//!\n//! let level = speech_level_at(elapsed_ms, 0.0);\n//! let jitter = noise_at(3.0, 0.0);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::speech_envelope::{noise_at, speech_level_at};\n"
+      "sha256": "48c594f64521285304d7f540f0f09c2f104b41ec1c07da0a70459a96ab24c3bb",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::speech_envelope::{noise_at, speech_level_at};\n"
     }
   ],
   "categories": [

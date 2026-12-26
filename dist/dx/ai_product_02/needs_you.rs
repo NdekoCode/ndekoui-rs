@@ -45,8 +45,6 @@ fn is_listed_in(arrived: usize, id: WaitingId) -> bool {
     rows.iter().any(|row| row.id == id)
 }
 
-/// One agent waiting for the person: who, for how long and what it asks,
-/// with the action that answers it, swapped for a drawn check once done.
 #[component]
 fn WaitingRow(
     waiting: Waiting,
@@ -59,8 +57,6 @@ fn WaitingRow(
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = row_presence_of(should_reduce_motion());
     let presence = use_row_presence(presence, motion);
-    // A row that is leaving keeps what it showed last, as React's leaving
-    // element keeps its last props.
     let mut kept = use_hook(|| CopyValue::new(is_done));
     if is_listed {
         kept.set(is_done);
@@ -120,8 +116,6 @@ fn WaitingRow(
     }
 }
 
-/// The agents that stopped to ask for the person, in the order they
-/// arrived, with how many still wait.
 #[component]
 pub fn NeedsYou(
     arrived: usize,

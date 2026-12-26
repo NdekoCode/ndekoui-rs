@@ -5,9 +5,6 @@ use ndekoui_dioxus::visibility::use_document_visible;
 use super::model::Workflow;
 use super::run::{Run, delay_of};
 
-/// Plays a run beat by beat, the way a backend would stream it: each beat is asked for once the one
-/// before it has had its time. Nothing ticks off screen, in a hidden tab, or while the run waits.
-/// `on_beat` gets the token of the run and the beat to play.
 pub fn use_run_clock(
     run: &Run,
     workflow: &Workflow,

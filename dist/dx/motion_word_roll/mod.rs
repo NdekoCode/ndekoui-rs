@@ -21,7 +21,6 @@ const EXIT_STAGGER: f64 = 0.05;
 
 const ENTER_EASE: CubicBezier = CubicBezier::new(0.22, 1.0, 0.36, 1.0);
 
-/// motion's `easeIn`.
 const EASE_IN: CubicBezier = CubicBezier::new(0.42, 0.0, 1.0, 1.0);
 
 const FADE_EASE: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
@@ -75,8 +74,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// Under reduced motion, the words fade to their new wording without
-/// moving.
 const FADE: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -91,18 +88,12 @@ const ROOT_CLASS: &str = "inline-flex items-baseline whitespace-nowrap";
 
 const LABEL_CLASS: &str = "invisible col-start-1 row-start-1 whitespace-pre";
 
-/// A word of a roll, as `words` takes it: a text that rolls as one, spaces
-/// included, or a node with a key of its own.
 #[allow(dead_code, reason = "an app uses only some of the kinds of words")]
 #[derive(Clone, PartialEq)]
 pub enum WordRollWord {
     Text(String),
-    /// A node that keeps its place while its own content changes, such as
-    /// a `MotionNumber` inside a phrase, and rolls only when its key
-    /// changes.
     Node {
         key: String,
-        /// What screen readers hear for it.
         text: String,
         node: Element,
     },
@@ -110,7 +101,6 @@ pub enum WordRollWord {
 
 #[allow(dead_code, reason = "an app uses only some of the kinds of words")]
 impl WordRollWord {
-    /// A node with a key of its own.
     pub fn node(key: impl Into<String>, text: impl Into<String>, node: Element) -> Self {
         let key = key.into();
         let text = text.into();
@@ -131,28 +121,19 @@ impl From<String> for WordRollWord {
     }
 }
 
-/// A word as the roll draws it.
 #[derive(Clone, PartialEq)]
 struct RollItem {
-    /// `word:` and its text, or `node:` and its key: a slot rolls when the
-    /// key of its word changes.
     key: String,
-    /// What screen readers hear for it.
     text: String,
-    /// The node of a node word. A text word shows its text.
     node: Option<Element>,
 }
 
-/// What a slot draws: its plan, its word, and whether it came after the
-/// first render.
 struct SlotDraw {
     plan: SlotPlan,
     item: Option<RollItem>,
     is_added_later: bool,
 }
 
-/// The motion a row plays, and whether its word had gone from its slot
-/// when the motion was made.
 #[derive(Clone, Copy, PartialEq)]
 struct RowMotion {
     motion: PresenceMotion,
@@ -180,7 +161,6 @@ fn item_of(word: WordRollWord) -> RollItem {
     }
 }
 
-/// The words of `words`, or else of `text`, split on spaces.
 fn items_of(text: Option<String>, words: Option<Vec<WordRollWord>>) -> Vec<RollItem> {
     if let Some(words) = words {
         return words.into_iter().map(item_of).collect();
@@ -205,7 +185,6 @@ fn keys_of(items: &[RollItem]) -> Vec<String> {
     keys
 }
 
-/// The sentence screen readers hear: `accessible_text`, or every word.
 fn spoken_text_of(accessible_text: Option<String>, items: &[RollItem]) -> String {
     if let Some(accessible_text) = accessible_text {
         return accessible_text;
@@ -218,7 +197,6 @@ fn spoken_text_of(accessible_text: Option<String>, items: &[RollItem]) -> String
     texts.join(" ")
 }
 
-/// What each slot draws, once the state has seen the words.
 fn slot_draws_of(state: &WordRollState, plans: Vec<SlotPlan>, items: &[RollItem]) -> Vec<SlotDraw> {
     let mut draws = Vec::new();
     for plan in plans {
@@ -242,7 +220,6 @@ fn has_labels_in(labels: Option<&[String]>) -> bool {
     !labels.is_empty()
 }
 
-/// The word a slot draws: the one at its index, if the label has one.
 fn slot_items_of(item: Option<&RollItem>) -> Vec<RollItem> {
     item.into_iter().cloned().collect()
 }
@@ -255,7 +232,6 @@ fn is_current_key(current_key: Option<&str>, key: &str) -> bool {
     current_key == Some(key)
 }
 
-/// Where a new word rises from: below the slot when the words roll up.
 fn entering_look_of(direction: WordRollDirection) -> Target {
     if direction == WordRollDirection::Down {
         return OVER_SLOT;
@@ -263,7 +239,6 @@ fn entering_look_of(direction: WordRollDirection) -> Target {
     UNDER_SLOT
 }
 
-/// Where an old word goes: above the slot when the words roll up.
 fn leaving_look_of(direction: WordRollDirection) -> Target {
     if direction == WordRollDirection::Down {
         return UNDER_SLOT;
@@ -271,8 +246,6 @@ fn leaving_look_of(direction: WordRollDirection) -> Target {
     OVER_SLOT
 }
 
-/// How a slot's words move: they roll and blur in `direction`, each after
-/// the delay its plan gives it, or fade under reduced motion.
 fn word_motion_of(
     direction: WordRollDirection,
     plan: SlotPlan,
@@ -294,10 +267,6 @@ fn word_motion_of(
     }
 }
 
-/// The motion of a row once its slot shows its word, `is_current`, or not.
-/// A row whose word has gone keeps the motion it started leaving with, as
-/// motion keeps an exit once it has started, and takes the fresh one again
-/// if its word comes back.
 fn next_row_motion(last: Option<RowMotion>, is_current: bool, fresh: PresenceMotion) -> RowMotion {
     let is_leaving = !is_current;
     if let Some(last) = last {
@@ -326,42 +295,20 @@ fn content_of(word: RollItem) -> Element {
     }
 }
 
-/// A short label whose changed words roll out while the others stay, and
-/// whose new words rise in their place, in the direction of the change.
-/// Without `labels`, the width eases to the new words; with them, the
-/// widest label holds the width. With neither `direction` nor `value`, the
-/// words roll up. Screen readers hear the whole label once, and under
-/// reduced motion the words fade to their new wording without moving.
 #[component]
 pub fn WordRoll(
-    /// The label to show, split into words on spaces. Use either `text` or
-    /// `words`.
-    #[props(into)]
-    text: Option<String>,
-    /// The words as a list: a text entry rolls as one word, spaces
-    /// included, and `WordRollWord::node` places a node in the phrase.
+    #[props(into)] text: Option<String>,
     words: Option<Vec<WordRollWord>>,
-    /// Every label the component can show. The widest one sets the width,
-    /// so nothing around it moves.
     labels: Option<Vec<String>>,
-    /// Forces the direction of the roll. `Up` sends the old words up and
-    /// brings the new ones from below.
     direction: Option<WordRollDirection>,
-    /// A number the label follows, such as a seat count: when it grows the
-    /// words roll up, when it shrinks they roll down.
     value: Option<f64>,
-    /// The sentence read by screen readers instead of the visible words,
-    /// for a label that changes on its own.
-    #[props(into)]
-    accessible_text: Option<String>,
+    #[props(into)] accessible_text: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let items = items_of(text, words);
     let keys = keys_of(&items);
     let mut state = use_hook(|| CopyValue::new(WordRollState::first(keys.clone(), value)));
-    // The state follows the words while the roll renders, as the component
-    // updates its state during render.
     state.write().follow(&keys, value);
     let roll = state.cloned();
     let roll_direction = roll.direction(direction);
@@ -391,8 +338,6 @@ pub fn WordRoll(
     }
 }
 
-/// Holds the slots: the widest of `labels` sets the width, or the width
-/// eases to the words.
 #[component]
 fn RollFrame(labels: Option<Vec<String>>, children: Element) -> Element {
     let has_labels = has_labels_in(labels.as_deref());
@@ -419,8 +364,6 @@ fn RollFrame(labels: Option<Vec<String>>, children: Element) -> Element {
     }
 }
 
-/// One place of the label: it draws the word at its index, and rolls when
-/// that word changes. A slot stays once its word has gone.
 #[component]
 fn WordSlot(
     plan: SlotPlan,
@@ -430,8 +373,6 @@ fn WordSlot(
     is_added_later: bool,
 ) -> Element {
     let items = slot_items_of(item.as_ref());
-    // A slot keeps its index, so it always takes the same list. The first
-    // word of a slot added after the first render rises in.
     let list = if is_added_later {
         use_entering_presence_list(&items, key_of_item, PresenceMode::Wait)
     } else {
@@ -457,7 +398,6 @@ fn WordSlot(
     }
 }
 
-/// A word in its slot, rolling in and out.
 #[component]
 fn WordRow(
     index: usize,

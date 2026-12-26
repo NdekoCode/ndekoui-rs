@@ -33,7 +33,6 @@ const QUESTIONS: [Question; 4] = [
     },
 ];
 
-/// The chevron sits before the question and the answer lines up with the text.
 #[component]
 pub fn Accordion03() -> Element {
     let default_value = vec!["export".to_string()];

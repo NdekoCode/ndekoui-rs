@@ -47,7 +47,6 @@ fn lane_of(status: StepStatus, is_owner_waiting: bool) -> LaneId {
     LaneId::Done
 }
 
-/// Whether the agent `id` waits on a person in `run`.
 pub fn is_agent_waiting(run: &RunSnapshot, id: &str) -> bool {
     let owner = agent_of(run, id);
     owner.is_some_and(|owner| owner.status == AgentStatus::Waiting)
@@ -81,7 +80,6 @@ fn started_at_of(agent: &RunAgent) -> f64 {
     agent.started_at.unwrap_or(0.0)
 }
 
-/// Whether `agent` started after `current`, or nothing is kept yet.
 fn starts_after(agent: &RunAgent, current: Option<&RunAgent>) -> bool {
     let Some(current) = current else {
         return true;
@@ -89,8 +87,6 @@ fn starts_after(agent: &RunAgent, current: Option<&RunAgent>) -> bool {
     started_at_of(agent) > started_at_of(current)
 }
 
-/// The agent with `status` that started last: the first of them when
-/// several started together.
 fn latest_with(run: &RunSnapshot, status: AgentStatus) -> Option<&RunAgent> {
     let mut latest: Option<&RunAgent> = None;
     for agent in &run.agents {
@@ -105,9 +101,6 @@ fn latest_with(run: &RunSnapshot, status: AgentStatus) -> Option<&RunAgent> {
     latest
 }
 
-/// The agent the monitor follows: the one a person picked, else the one
-/// that waits on a person, else the one that started last among those at
-/// work, else the one that finished last.
 pub fn monitored_agent_of<'a>(
     run: &'a RunSnapshot,
     focus_id: Option<&str>,
@@ -133,8 +126,6 @@ pub fn monitored_agent_of<'a>(
     agent_of(run, LEAD.value())
 }
 
-/// The latest moment the run has recorded. A clock never reads earlier
-/// than it.
 fn latest_stamp_of(run: &RunSnapshot) -> f64 {
     let mut stamps = vec![run.started_at, run.ended_at];
     for agent in &run.agents {
@@ -157,8 +148,6 @@ fn latest_stamp_of(run: &RunSnapshot) -> f64 {
     known.fold(0.0, f64::max)
 }
 
-/// What time it is for a run: the clock of the page, but never before
-/// what the run already recorded.
 pub fn run_now_of(run: &RunSnapshot, now: f64) -> f64 {
     let latest = latest_stamp_of(run);
     now.max(latest)

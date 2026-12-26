@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/avatar/avatar_01.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_01.rs",
-      "sha256": "161d847f4d2f7397d3b34d7cef158aa8806421684615c823592e1ba2bec5d4a8",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// A round avatar: a gradient drawn from the name, covered by the photo when\n/// there is one.\n#[component]\npub fn Avatar01() -> impl IntoView {\n    view! { <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" /> }\n}\n"
+      "sha256": "883666128bb0e62555dd1154114c8bde27cda97d3b53873ebbb661e954bbecd8",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n#[component]\npub fn Avatar01() -> impl IntoView {\n    view! { <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" /> }\n}\n"
     }
   ],
   "categories": [

@@ -38,7 +38,6 @@ pub fn agent_of(id: AgentId) -> Agent {
     }
 }
 
-/// A new session goes to the planner, which hands the work to the others.
 pub const STARTING_AGENT: AgentId = AgentId::Planner;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,7 +51,6 @@ pub enum ModelId {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ModelOption {
     pub id: ModelId,
-    /// The value of the model in its menu.
     pub key: &'static str,
     pub name: &'static str,
     pub brand: BrandSlug,
@@ -100,7 +98,6 @@ pub enum ModeId {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ModeOption {
     pub id: ModeId,
-    /// The value of the mode in its menu.
     pub key: &'static str,
     pub label: &'static str,
     pub hint: &'static str,
@@ -223,7 +220,6 @@ pub struct RunSeed {
 
 pub const WAITING_RUN: &str = "rename";
 
-/// Invented tasks, times and costs. The figures are illustrative.
 pub const RUNS: [RunSeed; 4] = [
     RunSeed {
         id: "couriers",
@@ -271,8 +267,6 @@ pub const RUNS: [RunSeed; 4] = [
     },
 ];
 
-/// The start screen lists the latest runs only: a new one pushes the
-/// oldest out.
 pub const RUNS_SHOWN: usize = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -352,5 +346,4 @@ pub const TITLE_WORDS: usize = 5;
 
 pub const EMPTY_PROMPT_HINT: &str = "Say what you need, or pick one of the tasks under the field";
 
-/// Names `MAX_ATTACHMENTS`.
 pub const FULL_HINT: &str = "4 files fit in one prompt. Remove one to add another";

@@ -2,7 +2,6 @@ use crate::components::agent_run::SeriesSlot;
 
 pub const PIPELINE_NAME: &str = "Help center answers";
 
-/// What travels along a wire. A wire only joins two ports of the same type.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PortType {
     Documents,
@@ -27,7 +26,6 @@ pub fn type_word_of(port: PortType) -> &'static str {
     }
 }
 
-/// Each type keeps one series colour, on its ports, its wires and the legend.
 pub fn type_series_of(port: PortType) -> SeriesSlot {
     match port {
         PortType::Documents => SeriesSlot::One,
@@ -37,7 +35,6 @@ pub fn type_series_of(port: PortType) -> SeriesSlot {
     }
 }
 
-/// The nodes, in the order of `NODES`: `id as usize` is a node's index.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum NodeId {
     Load,
@@ -50,20 +47,14 @@ pub enum NodeId {
 #[derive(Clone, Copy)]
 pub struct NodeSpec {
     pub id: NodeId,
-    /// The id as ndekoui writes it, for `data-node` and `data-port`.
     pub key: &'static str,
-    /// The demonstration's press on its output port: `out-<id>`.
     pub out_press: &'static str,
     pub title: &'static str,
-    /// What the node takes. The first node of a pipeline takes nothing.
     pub input: Option<PortType>,
     pub output: PortType,
-    /// Its place along the pipeline, and whether it sits a step aside so the wires curve.
     pub column: u32,
     pub is_aside: bool,
-    /// Said in the node while it runs.
     pub working_line: &'static str,
-    /// How long it runs in this demo, in milliseconds.
     pub run_ms: u64,
 }
 
@@ -135,7 +126,6 @@ pub fn node_of(id: NodeId) -> &'static NodeSpec {
     &NODES[index]
 }
 
-/// The node whose id `value` writes, if any.
 pub fn node_id_of(value: &str) -> Option<NodeId> {
     let node = NODES.iter().find(|candidate| candidate.key == value)?;
     Some(node.id)
@@ -146,7 +136,6 @@ pub struct Link {
     pub to: NodeId,
 }
 
-/// The pipeline as it opens: nothing feeds Search yet.
 pub const LINKS: [Link; 3] = [
     Link {
         from: NodeId::Load,
@@ -169,7 +158,6 @@ pub enum EmbedModelId {
 }
 
 impl EmbedModelId {
-    /// The value as ndekoui writes it, for the select and the signatures.
     pub fn value(self) -> &'static str {
         match self {
             Self::Small => "small",
@@ -184,7 +172,6 @@ pub struct EmbedModel {
     pub dimensions: u32,
 }
 
-/// Invented models of an invented lab.
 pub static EMBED_MODELS: [EmbedModel; 2] = [
     EmbedModel {
         value: EmbedModelId::Small,
@@ -235,7 +222,6 @@ pub fn initial_params() -> Params {
 
 pub const ARTICLE_COUNT: u32 = 42;
 
-/// The tokens of the invented help center, which the chunk size divides.
 pub const TOTAL_TOKENS: u32 = 109_200;
 
 pub struct Passage {
@@ -243,7 +229,6 @@ pub struct Passage {
     pub score: &'static str,
 }
 
-/// What Search finds for the sample question, best first. Illustrative.
 pub const PASSAGES: [Passage; 3] = [
     Passage {
         title: "Export invoices as CSV",
@@ -262,5 +247,4 @@ pub const PASSAGES: [Passage; 3] = [
 pub const ANSWER_TEXT: &str =
     "Open Billing, choose Invoices, then Export. The file is sent to your email.";
 
-/// The one failure of the demo: Embed gives up the first time it runs.
 pub const EMBED_FAILURE: &str = "The embedding service timed out after 30s";

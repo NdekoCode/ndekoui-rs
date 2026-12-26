@@ -12,16 +12,13 @@ pub enum CopyStatus {
 
 const RESET_AFTER_MS: u64 = 1600;
 
-/// A copy that says for a moment whether it worked.
 #[derive(Clone, Copy)]
 pub struct Copied {
-    /// What the last copy did, back to `Idle` after a moment.
     pub status: Signal<CopyStatus>,
     timer: Timeouts,
 }
 
 impl Copied {
-    /// Copies `text`; a refused copy shows `Failed`.
     pub fn copy(&self, text: String) {
         let copied = *self;
         spawn(async move {
@@ -43,7 +40,6 @@ impl Copied {
     }
 }
 
-/// The copy of a reply and what it said, as React's `useCopied`.
 pub fn use_copied() -> Copied {
     let status = use_signal(|| CopyStatus::Idle);
     let timer = use_timeouts();

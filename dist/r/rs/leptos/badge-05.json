@@ -22,8 +22,8 @@
       "path": "registry/leptos/components/badge/badge_05.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_05.rs",
-      "sha256": "13cf6fe20336b6770a8b2832053b55e20ada4da52006de91f3cf6f535194dfbb",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::badge::{BadgeVariant, badge_variants};\n\n/// A badge that is a link and deepens its tint on hover.\n#[component]\npub fn Badge05() -> impl IntoView {\n    let class = cn(&[\n        &badge_variants(BadgeVariant::Default),\n        &cn(&[\"hover:bg-primary/15 transition-colors\", FOCUS_RING]),\n    ]);\n    view! { <a href=\"#\" data-slot=\"badge\" class=class>\"Changelog\"</a> }\n}\n"
+      "sha256": "98bc388b720a197672c8f34dbbcde66d47ac32d0b999101f91f5f7f2b1c16b90",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::badge::{BadgeVariant, badge_variants};\n\n#[component]\npub fn Badge05() -> impl IntoView {\n    let class = cn(&[\n        &badge_variants(BadgeVariant::Default),\n        &cn(&[\"hover:bg-primary/15 transition-colors\", FOCUS_RING]),\n    ]);\n    view! { <a href=\"#\" data-slot=\"badge\" class=class>\"Changelog\"</a> }\n}\n"
     }
   ],
   "categories": [

@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_08.rs",
       "type": "registry:component",
       "target": "src/components/button/button_08.rs",
-      "sha256": "b80da72acc2072bf5ba37f49b044f0eefdd51e4355b84c549617944254c8e9c5",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArrowLeftIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A ghost button whose arrow nudges back on hover.\n#[component]\npub fn Button08() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Ghost,\n            ArrowLeftIcon { class: \"-ms-1 opacity-60 transition-transform group-hover/button:-translate-x-0.5\" }\n            \"Back\"\n        }\n    }\n}\n"
+      "sha256": "76778f944acfa2e59e23b917d33e5f8e8dc6b7764d476383d192fd4e00ec42b2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArrowLeftIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button08() -> Element {\n    rsx! {\n        Button { variant: ButtonVariant::Ghost,\n            ArrowLeftIcon { class: \"-ms-1 opacity-60 transition-transform group-hover/button:-translate-x-0.5\" }\n            \"Back\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

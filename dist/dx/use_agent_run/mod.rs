@@ -1,9 +1,3 @@
-//! The hooks an agent run's views share, as ndekoui's `use-agent-run`: the
-//! run a store holds, the page's time on clocks every view shares, whether
-//! the page shows, and a scripted run played the way a backend streams one.
-//! The page keeps the time, so the clocks and the script work on the web,
-//! the desktop and mobile alike.
-
 #![allow(dead_code, reason = "a project uses only some of the hooks")]
 
 use std::cell::{Cell, RefCell};
@@ -17,7 +11,6 @@ pub use ndekoui_dioxus::visibility::use_document_visible;
 
 use crate::components::agent_run::{RunEvent, RunSnapshot, RunStore, create_run_store};
 
-/// Stops following a store when the component that follows it goes away.
 struct StoreSubscription {
     unsubscribe: Option<Box<dyn FnOnce()>>,
 }
@@ -31,7 +24,6 @@ impl Drop for StoreSubscription {
     }
 }
 
-/// Draws the calling component again after each event of `store`.
 fn follow_store(store: &RunStore) -> Rc<StoreSubscription> {
     let update = schedule_update();
     let unsubscribe = store.subscribe(move || update());
@@ -41,8 +33,6 @@ fn follow_store(store: &RunStore) -> Rc<StoreSubscription> {
     Rc::new(subscription)
 }
 
-/// `useRunSnapshot`: the run `store` holds. The calling component draws
-/// again after each of its events. It follows the store of its first render.
 pub fn use_run_snapshot(store: RunStore) -> RunSnapshot {
     let (followed, _subscription) = use_hook(move || {
         let subscription = follow_store(&store);
@@ -53,8 +43,6 @@ pub fn use_run_snapshot(store: RunStore) -> RunSnapshot {
 
 type ClockListener = Rc<dyn Fn(f64)>;
 
-/// A clock every caller with the same interval shares: it reads the page's
-/// time each interval while anyone listens, so they all tick together.
 struct Clock {
     now: f64,
     listeners: Vec<(u64, ClockListener)>,
@@ -74,7 +62,6 @@ fn new_clock() -> Clock {
     }
 }
 
-/// The time the clock of `interval_ms` read last, made now when it is new.
 fn clock_now_of(interval_ms: u64) -> f64 {
     CLOCKS.with(|clocks| {
         let mut clocks = clocks.borrow_mut();
@@ -83,8 +70,6 @@ fn clock_now_of(interval_ms: u64) -> f64 {
     })
 }
 
-/// Reads the page's time on the clock of `interval_ms`, then tells each of
-/// its listeners.
 fn tick(interval_ms: u64) {
     let time = now_ms();
     let listeners = CLOCKS.with(|clocks| {
@@ -100,7 +85,6 @@ fn tick(interval_ms: u64) {
     }
 }
 
-/// Ticks the clock of `interval_ms` each interval, until its task stops.
 async fn run_clock(interval_ms: u64) {
     let mut ticker = Ticker::every_ms(interval_ms);
     while ticker.next().await {
@@ -116,8 +100,6 @@ fn next_listener_number() -> u64 {
     })
 }
 
-/// Listens to the clock of `interval_ms`, which starts ticking with its
-/// first listener. It returns the listener's number.
 fn subscribe_to_clock(interval_ms: u64, listener: ClockListener) -> u64 {
     let number = next_listener_number();
     CLOCKS.with(|clocks| {
@@ -129,14 +111,12 @@ fn subscribe_to_clock(interval_ms: u64, listener: ClockListener) -> u64 {
             return;
         }
         clock.now = now_ms();
-        // Every caller shares the clock, so its task belongs to none of them.
         let task = spawn_forever(run_clock(interval_ms));
         clock.task = Some(task);
     });
     number
 }
 
-/// Stops listening, and stops the clock once nobody listens.
 fn unsubscribe_from_clock(interval_ms: u64, number: u64) {
     let idle_task = CLOCKS.with(|clocks| {
         let mut clocks = clocks.borrow_mut();
@@ -154,8 +134,6 @@ fn unsubscribe_from_clock(interval_ms: u64, number: u64) {
     stop_clock(task);
 }
 
-/// Stops a clock's task, which clears the page's timer. When the app closes,
-/// its runtime drops every task itself.
 fn stop_clock(task: Task) {
     let runtime = Runtime::try_current();
     let is_app_running = runtime.is_some();
@@ -165,9 +143,6 @@ fn stop_clock(task: Task) {
     task.cancel();
 }
 
-/// `ClockGateContext`: off screen, every clock under a closed gate holds
-/// still, so nothing draws again where nobody looks. Without a gate, clocks
-/// tick.
 #[derive(Clone, Copy)]
 pub struct ClockGateContext(pub ReadSignal<bool>);
 
@@ -178,7 +153,6 @@ fn is_gate_open(gate: Option<ClockGateContext>) -> bool {
     is_open()
 }
 
-/// Keeps a component's time on the clock of its interval, until dropped.
 struct ClockSubscription {
     interval_ms: u64,
     number: u64,
@@ -208,57 +182,40 @@ impl Drop for ClockSubscription {
     }
 }
 
-/// `useNow`: the page's time, read again every `interval_ms` while
-/// `is_active` and the nearest gate are open; it holds still otherwise. It
-/// is 0 while the page is first drawn, as on the server.
 pub fn use_now(interval_ms: u64, is_active: bool) -> ReadSignal<f64> {
     let gate = try_use_context::<ClockGateContext>();
     let is_open = is_gate_open(gate);
     let is_ticking = is_active && is_open;
     let mut now = use_signal(|| 0.0);
     let followed = use_hook(|| Rc::new(RefCell::new(None::<ClockSubscription>)));
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|interval_ms, is_ticking| {
         let mut subscription = followed.borrow_mut();
-        // Dropping the clock followed so far stops following it.
         subscription.take();
         if is_ticking {
             let started = ClockSubscription::start(interval_ms, now);
             *subscription = Some(started);
         }
         drop(subscription);
-        // Read after following: the clock's first listener sets its time.
         let clock_now = clock_now_of(interval_ms);
         now.set(clock_now);
     }));
     use_hook(|| ReadSignal::new(now))
 }
 
-/// One step of a scripted run: an event, played `after` milliseconds after
-/// the step before it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunScriptStep {
-    /// Milliseconds after the previous step.
     pub after: u64,
     pub event: RunEvent,
 }
 
-/// How `use_run_script` plays its script.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunScriptOptions {
-    /// The run the script starts from, and starts again from.
     pub initial: RunSnapshot,
-    /// False while the view is off screen: the script holds its place and
-    /// picks up from there.
     pub is_active: bool,
-    /// Starts again from `initial` this long after the last step. Without
-    /// it, the run stays at its end.
     pub loop_after: Option<u64>,
 }
 
 impl RunScriptOptions {
-    /// A script that starts from `initial`, plays while it can and stays at
-    /// its end.
     pub fn new(initial: RunSnapshot) -> Self {
         Self {
             initial,
@@ -268,9 +225,6 @@ impl RunScriptOptions {
     }
 }
 
-/// What `use_run_script` gives: the store it plays into, the run as it
-/// stands, a way to start over, and whether a script that does not loop
-/// has played its last step.
 #[derive(Clone)]
 pub struct RunScript {
     pub store: RunStore,
@@ -279,14 +233,12 @@ pub struct RunScript {
     pub is_finished: bool,
 }
 
-/// The wait under way: what is left of it, from when it was scheduled.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Pending {
     remaining: f64,
     scheduled_at: f64,
 }
 
-/// `Math.max(0, value)`.
 fn at_least_zero(value: f64) -> f64 {
     let is_positive = value > 0.0;
     if is_positive {
@@ -295,14 +247,11 @@ fn at_least_zero(value: f64) -> f64 {
     0.0
 }
 
-/// The wait in whole milliseconds, as a timer takes it.
 fn wait_of(remaining: f64) -> u64 {
     let whole = remaining.floor();
     whole as u64
 }
 
-/// Plays a script into a store, one step after another. Its waits belong
-/// to the component, so they stop when it goes away.
 struct Player {
     store: RunStore,
     script: Vec<RunScriptStep>,
@@ -351,8 +300,6 @@ impl Player {
         });
     }
 
-    /// Runs `run` after `delay`, or after what is left of a wait that was
-    /// held.
     fn schedule(self: &Rc<Self>, delay: f64, run: impl FnOnce() + 'static) {
         let saved = self.pending.get();
         let remaining = saved.map_or(delay, |saved| saved.remaining);
@@ -373,8 +320,6 @@ impl Player {
         self.timer.set(Some(timer));
     }
 
-    /// Stops the wait under way and keeps what is left of it, as React
-    /// cleans up the effect that played it.
     fn hold(&self) {
         let timer = self.timer.take();
         let Some(timer) = timer else {
@@ -394,7 +339,6 @@ impl Player {
         self.pending.set(Some(held));
     }
 
-    /// Drops the wait under way and starts the run over from `initial`.
     fn restart(&self) {
         let timer = self.timer.take();
         if let Some(timer) = timer {
@@ -407,10 +351,6 @@ impl Player {
     }
 }
 
-/// `useRunScript`: plays a scripted run into a store, the way a backend
-/// would stream it, for previews and demos. It holds while inactive or while
-/// the tab is hidden, and loops when asked to. The script and the run it
-/// starts from are the ones of the first render.
 pub fn use_run_script(script: Vec<RunScriptStep>, options: RunScriptOptions) -> RunScript {
     let RunScriptOptions {
         initial,
@@ -438,9 +378,7 @@ pub fn use_run_script(script: Vec<RunScriptStep>, options: RunScriptOptions) -> 
     let is_shown = is_visible();
     let should_play = is_active && is_shown;
     let effect_player = Rc::clone(&player);
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|should_play| {
-        // Each new round plays the script again.
         let _round = round();
         effect_player.hold();
         if !should_play {

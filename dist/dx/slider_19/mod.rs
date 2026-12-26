@@ -11,7 +11,6 @@ const MIN_DISTANCE: i32 = 0;
 
 const MAX_DISTANCE: i32 = 200;
 
-/// A distance range with a number field at each end.
 #[component]
 pub fn Slider19() -> Element {
     let slider = use_slider_with_input(SliderWithInputOptions {

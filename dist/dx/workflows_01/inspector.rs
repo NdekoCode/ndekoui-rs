@@ -26,7 +26,6 @@ static NAME_LOOK: FieldLook = FieldLook {
     missing_line: "Name the step",
 };
 
-/// The look of a row: the name of the step, or one of the fields of its kind.
 fn look_of(kind: StepKind, field: Option<FieldId>) -> Option<&'static FieldLook> {
     let Some(field) = field else {
         return Some(&NAME_LOOK);
@@ -43,7 +42,6 @@ fn described_by_of(is_missing: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// The select holds nothing until a choice is made, so its placeholder shows.
 fn chosen_of(value: &str) -> Option<String> {
     if value.is_empty() {
         return None;
@@ -63,7 +61,6 @@ fn choice_labels_of(look: &FieldLook) -> Vec<ItemLabel> {
     labels.collect()
 }
 
-/// A select of the choices of a field. Only a known choice changes the value.
 fn choice_control(
     look: &'static FieldLook,
     value: &str,
@@ -112,8 +109,6 @@ fn choice_control(
     }
 }
 
-/// One field of the step with its label. The hint of an empty field is the sentence the step
-/// shows on the canvas. `field` is None for the name of the step.
 #[component]
 fn FieldRow(
     kind: StepKind,
@@ -187,7 +182,6 @@ fn open_tone_of(must_lead: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// Both answers of a condition have to lead somewhere. Any other step may end the flow.
 #[component]
 fn LeadRow(line: OutputLine) -> Element {
     let must_lead = line.output != OutputId::Next;
@@ -207,9 +201,6 @@ fn LeadRow(line: OutputLine) -> Element {
     }
 }
 
-/// What the selected step is set to and where it leads, to edit it. `problems` are the problems
-/// of this step alone; `heading_id` names its heading, which takes the focus when it opens from
-/// the keyboard.
 #[component]
 pub fn Inspector(
     step: Step,

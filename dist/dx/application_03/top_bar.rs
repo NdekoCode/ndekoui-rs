@@ -25,7 +25,6 @@ fn page_icon_of(page: &NavItem) -> Element {
     (page.icon)(props)
 }
 
-/// The first faces of the team, then how many more there are.
 #[component]
 fn AvatarStack(people: &'static [Person]) -> Element {
     let shown_count = people.len().min(STACK_LIMIT);
@@ -47,7 +46,6 @@ fn AvatarStack(people: &'static [Person]) -> Element {
     }
 }
 
-/// The bar above every page: the way to the sidebar, where the page sits, and the team.
 #[component]
 pub fn TopBar(
     page: &'static NavItem,

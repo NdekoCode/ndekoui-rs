@@ -40,7 +40,6 @@ use self::use_delayed_placement::{DelayedPlacement, use_delayed_placement};
 
 const NEW_TASK_STATUS: StatusId = StatusId::Todo;
 
-/// What the empty result of a search or filters tells.
 #[derive(Clone, PartialEq)]
 struct FilteredView {
     scope: Scope,
@@ -49,8 +48,6 @@ struct FilteredView {
     scope_total: usize,
 }
 
-/// What the list area shows: the table, the empty result of a search or
-/// filters, or the empty scope. A leaving pane keeps what it showed.
 #[derive(Clone, PartialEq)]
 enum Pane {
     List(Vec<TaskGroupData>),
@@ -155,8 +152,6 @@ fn group_status_of(group: &TaskGroupData) -> StatusId {
     group.status
 }
 
-/// The groups of the table, which fade in and out as statuses gain or
-/// lose their last task.
 #[component]
 fn TaskGroups(
     groups: Vec<TaskGroupData>,
@@ -189,7 +184,6 @@ fn TaskGroups(
     }
 }
 
-/// One pane of the list area, fading in or out.
 #[component]
 fn PaneRow(is_list: bool, presence: PresenceRow, children: Element) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -207,9 +201,6 @@ fn PaneRow(is_list: bool, presence: PresenceRow, children: Element) -> Element {
     }
 }
 
-/// A team's tasks grouped by status, with scope tabs, search and filters;
-/// each row changes its priority, status and people from small menus, and a
-/// task whose status changes waits a moment before it moves to its group.
 #[component]
 pub fn TaskLists01() -> Element {
     let mut tasks = use_signal(first_tasks);

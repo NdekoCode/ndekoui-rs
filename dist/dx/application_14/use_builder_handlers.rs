@@ -14,12 +14,10 @@ use super::session::{BuilderAction, BuilderState};
 use super::tool_bar::HistoryEcho;
 use super::use_focus_later::{CANVAS_FRAME, INSPECTOR_HEADING, focus_later, focus_node};
 
-/// How long the line "Step removed, Undo" stays in the tool bar.
 const NOTICE_MS: u64 = 6000;
 
 type BuilderSession = Session<BuilderState, BuilderAction>;
 
-/// A step picked in the palette goes after the selected one, or at the end of the flow when none is.
 pub fn palette_target_of(selected_id: Option<String>) -> InsertAt {
     let Some(step_id) = selected_id else {
         return InsertAt::End;
@@ -27,10 +25,7 @@ pub fn palette_target_of(selected_id: Option<String>) -> InsertAt {
     InsertAt::After { step_id }
 }
 
-/// What a person does on the builder. Each handler keeps its identity and reads the state at the
-/// moment it runs, so the canvas, the top bar and the tool bar stay still while a step is typed into.
 pub struct BuilderHandlers {
-    /// The key that played Undo or Redo last, shown on its button for a moment.
     pub echo: Option<HistoryEcho>,
     pub mint_id: Callback<(), String>,
     pub pick_entry: Callback<PaletteEntry>,
@@ -57,8 +52,6 @@ pub struct BuilderHandlers {
     pub decide: Callback<Decision>,
 }
 
-/// `has_inspector_sheet` and `has_palette_sheet` say the inspector and the palette live in sheets
-/// on this page: a pick or a key then opens or closes the sheet too.
 pub fn use_builder_handlers(
     session: BuilderSession,
     has_inspector_sheet: bool,
@@ -75,7 +68,6 @@ pub fn use_builder_handlers(
         format!("step-{next}")
     });
 
-    // In the sheet of a narrow page a pick closes the sheet, and the focus goes to the step that arrived.
     let pick_entry = use_callback(move |entry: PaletteEntry| {
         let id = mint_id.call(());
         let state = session.state();
@@ -92,7 +84,6 @@ pub fn use_builder_handlers(
         }
     });
 
-    // Enter or Space on a step moves the focus to the heading of its setup. A tap only selects.
     let select = use_callback(move |(id, is_from_keyboard): (String, bool)| {
         session.act(BuilderAction::Selected { id: Some(id) });
         if !is_from_keyboard {
@@ -104,7 +95,6 @@ pub fn use_builder_handlers(
         focus_later(session.mark(), INSPECTOR_HEADING);
     });
 
-    // Escape in the setup gives the focus back to the step it belongs to.
     let leave_inspector = use_callback(move |_: ()| {
         let selected_id = session.state().selected_id;
         if has_inspector_sheet {
@@ -138,7 +128,6 @@ pub fn use_builder_handlers(
         timeouts.schedule(forget, NOTICE_MS);
     });
 
-    // The step leaves with its button, so the focus goes to the step read just before it.
     let remove = use_callback(move |id: String| {
         let state = session.state();
         let previous = previous_of(&state.workflow, &id);
@@ -183,7 +172,6 @@ pub fn use_builder_handlers(
 
     let redo = use_callback(move |_: ()| session.act(BuilderAction::Redone));
 
-    // The line that offered Undo leaves once it is pressed, so the focus goes to the step it brought back.
     let undo_from_notice = use_callback(move |_: ()| {
         let notice = session.state().notice;
         let restored_id = notice.and_then(|notice| notice.restores_id);
@@ -205,7 +193,6 @@ pub fn use_builder_handlers(
         echo_key.call(HistoryEcho::Redo);
     });
 
-    // A backend would answer the save itself: here it comes back after a moment.
     let save = use_callback(move |_: ()| {
         session.act(BuilderAction::SaveStarted);
         let saved = move || session.act(BuilderAction::Saved);
@@ -221,7 +208,6 @@ pub fn use_builder_handlers(
         session.act(BuilderAction::RunStarted { sample_id });
     });
 
-    // Test run in the top bar sends the email of the last run again.
     let run_again = use_callback(move |_: ()| {
         let sample_id = session.state().run.sample_id;
         start_run.call(sample_id);
@@ -229,7 +215,6 @@ pub fn use_builder_handlers(
 
     let clear_run = use_callback(move |_: ()| session.act(BuilderAction::RunCleared));
 
-    // The two buttons leave with the card, so the focus goes to the step, which now says what was decided.
     let decide = use_callback(move |decision: Decision| {
         let step_id = waiting_id_of(&session.state().run);
         session.act(BuilderAction::Decided { decision });

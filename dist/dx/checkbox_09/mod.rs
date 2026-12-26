@@ -24,7 +24,6 @@ const EVENTS: [Event; 3] = [
     },
 ];
 
-/// Three checkboxes in a column for picking notifications.
 #[component]
 pub fn Checkbox09() -> Element {
     let id = use_id();

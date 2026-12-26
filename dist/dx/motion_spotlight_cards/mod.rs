@@ -3,7 +3,6 @@ use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::{SpringOptions, SpringValue, use_page_script, use_spring_follow};
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// The colour of the light.
 #[allow(dead_code, reason = "an app uses only some of the tints")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SpotlightTint {
@@ -13,7 +12,6 @@ pub enum SpotlightTint {
 }
 
 impl SpotlightTint {
-    /// The colour of the light on a card's border.
     fn edge(self) -> &'static str {
         match self {
             Self::Neutral => "color-mix(in oklab, var(--foreground) 32%, transparent)",
@@ -21,7 +19,6 @@ impl SpotlightTint {
         }
     }
 
-    /// The colour of the light inside a card.
     fn fill(self) -> &'static str {
         match self {
             Self::Neutral => "color-mix(in oklab, var(--foreground) 3%, transparent)",
@@ -30,7 +27,6 @@ impl SpotlightTint {
     }
 }
 
-/// The light the cards of a group share: where it is in the window.
 #[derive(Clone, Copy, PartialEq)]
 struct SpotlightContext {
     x: SpringValue,
@@ -44,8 +40,6 @@ const FOLLOW_SPRING: SpringOptions = SpringOptions {
     ..SpringOptions::NONE
 };
 
-/// Says where the card is in the window each time the pointer moves over the
-/// group.
 const PLACE: &str = r#"
 const group = element.closest('[data-lit]');
 if (!group) {
@@ -74,14 +68,9 @@ fn light_of(radius: u32, place: (f64, f64), color: &str) -> String {
     format!("radial-gradient({radius}px circle at {x}px {y}px, {color}, transparent)")
 }
 
-/// A grid of cards under one light: it follows the mouse on a spring and
-/// shows on the cards around it, first on their borders. Under reduced
-/// motion the light stays right under the mouse.
 #[component]
 pub fn SpotlightCards(
-    /// The colour of the light.
-    #[props(default)]
-    tint: SpotlightTint,
+    #[props(default)] tint: SpotlightTint,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -102,7 +91,6 @@ pub fn SpotlightCards(
             y.aim(pointer.y);
             return;
         }
-        // The light comes on under the mouse, not where it last went out.
         x.jump(pointer.x);
         y.jump(pointer.y);
         is_lit.set(true);
@@ -121,13 +109,9 @@ pub fn SpotlightCards(
     }
 }
 
-/// One card of a `SpotlightCards` group: a link that the group's light
-/// shows on.
 #[component]
 pub fn SpotlightCard(
-    /// Where the card leads.
-    #[props(into)]
-    href: Option<String>,
+    #[props(into)] href: Option<String>,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {

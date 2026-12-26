@@ -28,7 +28,6 @@ const RATE_FORMAT: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// Moves the focus from the focused row to the row `step` away.
 const MOVE_BETWEEN_ROWS: &str = r#"
 const step = await dioxus.recv();
 const active = document.activeElement;
@@ -60,7 +59,6 @@ pub fn health_word_of(health: Health) -> &'static str {
     }
 }
 
-/// Retrying is the one live state, so it is the one that breathes.
 pub fn health_dot_of(health: Health) -> &'static str {
     match health {
         Health::Healthy => "bg-success",
@@ -106,8 +104,6 @@ fn step_of(key: &Key) -> isize {
     0
 }
 
-/// The arrow keys walk the rows of a list: the row at `index` of `count`
-/// hands the focus to its neighbour, when there is one.
 pub fn move_between_rows(event: KeyboardEvent, index: usize, count: usize) {
     let step = step_of(&event.key());
     if step == 0 {
@@ -124,7 +120,6 @@ pub fn move_between_rows(event: KeyboardEvent, index: usize, count: usize) {
     let _ = script.send(step);
 }
 
-/// What an endpoint's row shows of the state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RowLook {
     health: Health,
@@ -321,7 +316,6 @@ fn EndpointForm(
     }
 }
 
-/// The one time the secret of a new endpoint is on screen.
 #[component]
 fn CreatedNotice(secret: &'static str, on_done: EventHandler<()>) -> Element {
     rsx! {
@@ -349,8 +343,6 @@ fn CreatedNotice(secret: &'static str, on_done: EventHandler<()>) -> Element {
     }
 }
 
-/// The endpoints with their health and success rate, and the form that
-/// adds one.
 #[component]
 pub fn EndpointList(
     state: WebhookState,

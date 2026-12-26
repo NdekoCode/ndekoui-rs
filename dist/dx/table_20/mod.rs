@@ -66,8 +66,6 @@ const PAGE_SIZES: [PageSize; 4] = [
 
 const STATUSES: [Status; 3] = [Status::Active, Status::Inactive, Status::Pending];
 
-/// The columns the view menu shows or hides; the name, the selection and
-/// the actions always show.
 const HIDEABLE_COLUMNS: [AccountColumn; 4] = [
     AccountColumn::Email,
     AccountColumn::Location,
@@ -75,20 +73,16 @@ const HIDEABLE_COLUMNS: [AccountColumn; 4] = [
     AccountColumn::Balance,
 ];
 
-/// The columns outside `ACCOUNT_COLUMNS`: the selection and the actions.
 const EDGE_COLUMN_COUNT: usize = 2;
 
-/// The width of the actions column.
 const ACTIONS_WIDTH: &str = "width:56px";
 
-/// The cells sit closer on the last column, whose button fills them.
 const LAST_CELL: &str = "last:py-0";
 
 const COUNT_BADGE: &str = "keycap-3d text-muted-foreground -me-1 inline-flex h-5 min-w-5 items-center justify-center overflow-hidden rounded-[5px] px-1 text-[11px] font-medium tabular-nums";
 
 const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
 
-/// Motion's ease for a transition that gives only a duration.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const PRESENCE_VARIANTS: PresenceMotion = PresenceMotion {
@@ -135,7 +129,6 @@ const PRESENCE_FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Deletes the account with the given id, for the row menus.
 #[derive(Clone, Copy)]
 struct DeleteAccount(Callback<&'static str>);
 
@@ -153,8 +146,6 @@ fn account_count_label(count: usize) -> String {
     format!("{count} accounts")
 }
 
-/// The count the delete button keeps while it leaves, once nothing is
-/// selected any more.
 fn kept_count(previous: usize, count: usize) -> usize {
     if count > 0 {
         return count;
@@ -193,13 +184,11 @@ fn filtered_accounts(
     matching.copied().collect()
 }
 
-/// How many accounts have `status`, whatever the filters.
 fn status_count_of(accounts: &[&'static Account], status: Status) -> usize {
     let with_status = accounts.iter().filter(|account| account.status == status);
     with_status.count()
 }
 
-/// Adds `status` to the chosen ones, or takes it out.
 fn toggled_status(statuses: &[Status], status: Status, is_in: bool) -> Vec<Status> {
     let others = statuses.iter().copied().filter(|entry| *entry != status);
     let mut next = others.collect::<Vec<Status>>();
@@ -209,7 +198,6 @@ fn toggled_status(statuses: &[Status], status: Status, is_in: bool) -> Vec<Statu
     next
 }
 
-/// Hides `column`, or shows it again.
 fn with_visibility(
     hidden: &[AccountColumn],
     column: AccountColumn,
@@ -234,17 +222,14 @@ fn cell_class_of(align: &str) -> String {
     cn(&[LAST_CELL, align])
 }
 
-/// The label the trigger shows for one row's value.
 fn page_size_item_label(row: &PageSize) -> ItemLabel {
     ItemLabel::new(row.value.to_string(), row.label)
 }
 
-/// The labels the trigger shows for the values of `PAGE_SIZES`.
 fn page_sizes_item_labels() -> Vec<ItemLabel> {
     PAGE_SIZES.iter().map(page_size_item_label).collect()
 }
 
-/// The keys of a menu item's shortcut.
 #[component]
 fn Shortcut(keys: &'static [&'static str]) -> Element {
     rsx! {
@@ -258,7 +243,6 @@ fn Shortcut(keys: &'static [&'static str]) -> Element {
     }
 }
 
-/// The menu of one row's actions; its last item deletes the account.
 #[component]
 fn RowActions(account: &'static Account) -> Element {
     let delete_account = try_use_context::<DeleteAccount>();
@@ -329,8 +313,6 @@ fn RowActions(account: &'static Account) -> Element {
     }
 }
 
-/// The field that filters the rows by name or email, with a clear button
-/// while it holds text.
 #[component]
 fn NameFilter(value: String, on_change: EventHandler<String>) -> Element {
     let id = use_id();
@@ -382,8 +364,6 @@ fn NameFilter(value: String, on_change: EventHandler<String>) -> Element {
     }
 }
 
-/// The popover that filters the rows by status, the number of chosen
-/// statuses on its trigger.
 #[component]
 fn StatusFilter(
     chosen: Vec<Status>,
@@ -426,7 +406,6 @@ fn StatusFilter(
     }
 }
 
-/// One status of the status filter, with how many accounts have it.
 #[component]
 fn StatusOption(
     base_id: String,
@@ -459,7 +438,6 @@ fn StatusOption(
     }
 }
 
-/// The menu that shows or hides the columns.
 #[component]
 fn ColumnToggles(mut hidden: Signal<Vec<AccountColumn>>) -> Element {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Default);
@@ -487,7 +465,6 @@ fn ColumnToggles(mut hidden: Signal<Vec<AccountColumn>>) -> Element {
     }
 }
 
-/// The button that deletes the selected accounts once its dialog confirms.
 #[component]
 fn DeleteSelected(count: usize, on_confirm: EventHandler<()>) -> Element {
     let accounts = account_count_label(count);
@@ -529,7 +506,6 @@ fn DeleteSelected(count: usize, on_confirm: EventHandler<()>) -> Element {
     }
 }
 
-/// One account of the page, with its selection checkbox and its menu.
 #[component]
 fn AccountRow(
     account: &'static Account,
@@ -564,9 +540,6 @@ fn AccountRow(
     }
 }
 
-/// A complete accounts table: a name and email search, a status filter,
-/// column toggles, row menus, a bulk delete behind a confirmation, and
-/// pages with a rows per page select.
 #[component]
 pub fn Table20() -> Element {
     let page_size_id = use_id();
@@ -580,8 +553,6 @@ pub fn Table20() -> Element {
     let mut selected: Signal<Vec<&'static str>> = use_signal(Vec::new);
     let should_reduce_motion = use_prefers_reduced_motion();
     let presence_variants = presence_variants_of(should_reduce_motion());
-    // A change to the rows, their filters or their sorting goes back to the
-    // first page.
     let delete_account = use_callback(move |id: &'static str| {
         accounts.with_mut(|current| current.retain(|account| account.id != id));
         selected.with_mut(|ids| ids.retain(|entry| *entry != id));
@@ -612,8 +583,6 @@ pub fn Table20() -> Element {
     let has_selection = selected_count > 0;
     let mut delete_count = use_hook(|| CopyValue::new(0_usize));
     let kept = kept_count(*delete_count.read(), selected_count);
-    // The count follows the selection while the component renders, so the
-    // leaving button keeps the last one.
     *delete_count.write() = kept;
     let delete_presence = use_presence(has_selection, presence_variants);
     let shown = shown_columns(&hidden);
@@ -641,7 +610,6 @@ pub fn Table20() -> Element {
         sorting.with_mut(|current| *current = next_sorting(*current, column));
         page_index.set(0);
     };
-    // A new page size keeps the top row of the page in view.
     let change_page_size = move |value: Option<String>| {
         let Some(value) = value else {
             return;

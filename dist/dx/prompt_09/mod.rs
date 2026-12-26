@@ -39,25 +39,16 @@ const END_PAUSE_MS: u64 = 650;
 
 const STICK_DISTANCE: f64 = 48.0;
 
-/// The piece plays itself: once the queue is empty it waits this long and
-/// starts again.
 const LOOP_AFTER_MS: f64 = 2800.0;
 
-/// The piece opens with the first sentence of the answer written, so it
-/// reads before anything plays.
 const SEED_WORDS: usize = 16;
 
 const MAX_FIELD_HEIGHT: f64 = 120.0;
 
 const DRAG_ELASTIC: f64 = 0.08;
 
-/// motion's transition for a `layoutId` change when the element names
-/// none: the bubble flies in from its card with it.
 const BUBBLE_TRAVEL: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
-/// The bubble lands once its 450ms flight is over, as
-/// `onLayoutAnimationComplete` calls it: `scale: [1.04, 1]` over 0.32
-/// seconds.
 const LANDING: &str = r#"
 const selector = await dioxus.recv();
 const bubble = document.querySelector(selector);
@@ -68,7 +59,6 @@ const easing = "cubic-bezier(0.23, 1, 0.32, 1)";
 bubble.animate([{ transform: "scale(1.04)", easing }, { transform: "scale(1)" }], { duration: 320, delay: 450 });
 "#;
 
-/// Keeps the thread scrolled to its end.
 const STICK_TO_BOTTOM: &str = r#"
 const selector = await dioxus.recv();
 const thread = document.querySelector(selector);
@@ -78,16 +68,12 @@ if (!thread) {
 thread.scrollTop = thread.scrollHeight;
 "#;
 
-/// A dragged card lifts a little, as `whileDrag`.
 const LIFTED: &str = "scale(1.02)";
 
 const AT_REST: &str = "none";
 
-/// The lift settles back with the card's spring.
 const LIFT_SETTLE: &str = "transform 0.3s cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// The list runs down the page, where the writing direction turns no
-/// arrow round.
 const IS_RIGHT_TO_LEFT: bool = false;
 
 const FIRST_PROMPT: &str = "Compare the shipping terms of Brightmoor and Ostrava";
@@ -147,14 +133,10 @@ struct Message {
     role: Role,
     text: String,
     status: MessageStatus,
-    /// The prompt waited in the queue: its bubble flies in from its card
-    /// and settles where it lands.
     came_from_queue: bool,
-    /// Words already written when the answer first shows.
     starts_at: usize,
 }
 
-/// What the key next to the field shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum KeyGlyph {
     Send,
@@ -226,8 +208,6 @@ fn prompt_messages_of(item: &QueuedPrompt, came_from_queue: bool) -> Vec<Message
     vec![prompt, answer]
 }
 
-/// The streaming answer ended with `status`, cut to `shown_text` when
-/// given.
 fn finished_one(message: &Message, status: MessageStatus, shown_text: Option<&str>) -> Message {
     let is_streaming = message.status == MessageStatus::Streaming;
     if !is_streaming {
@@ -260,7 +240,6 @@ fn streaming_of(messages: &[Message]) -> Option<Message> {
     found.cloned()
 }
 
-/// The first `count` words, as the answer showed them.
 fn shown_text_of(words: &[String], count: usize) -> String {
     let shown = words.iter().take(count);
     let kept: Vec<&str> = shown.map(String::as_str).collect();
@@ -308,13 +287,11 @@ fn text_of(items: &[QueuedPrompt], id: &str) -> String {
     text.unwrap_or_default()
 }
 
-/// The order of the cards, which the slide follows.
 fn order_of(items: &[QueuedPrompt]) -> String {
     let ids: Vec<&str> = items.iter().map(|item| item.id.as_str()).collect();
     ids.join(",")
 }
 
-/// The prompt the queue sends on its own once the answer is over.
 fn continuing_of(first: Option<QueuedPrompt>, is_paused: bool) -> Option<QueuedPrompt> {
     if is_paused {
         return None;
@@ -347,7 +324,6 @@ fn move_step_of(event: &KeyboardEvent) -> isize {
     }
 }
 
-/// Where the card at `index` goes one `step` on, inside the queue.
 fn target_of(index: usize, step: isize, count: usize) -> Option<usize> {
     let target = index.checked_add_signed(step)?;
     let is_inside = target < count;
@@ -362,8 +338,6 @@ fn lift_of(is_dragging: bool, should_reduce_motion: bool) -> &'static str {
     AT_REST
 }
 
-/// The card's `transition`, once it has been lifted. Before that it has
-/// none at all: the server would write an empty one.
 fn lift_settle_of(has_lifted: bool) -> Vec<Attribute> {
     if !has_lifted {
         return Vec::new();
@@ -372,8 +346,6 @@ fn lift_settle_of(has_lifted: bool) -> Vec<Attribute> {
     vec![settle]
 }
 
-/// A dragged card stays above the others until it is back in its place,
-/// as `Reorder.Item` raises it.
 fn z_index_of(offset: Point) -> &'static str {
     let is_away = offset != Point { x: 0.0, y: 0.0 };
     if is_away {
@@ -382,8 +354,6 @@ fn z_index_of(offset: Point) -> &'static str {
     "unset"
 }
 
-/// The card the tab key stops on: the one focused last, or the first one
-/// while none was, as `Reorder.Group` keeps it.
 fn tab_stop_of(items: &[QueuedPrompt], active: Option<&str>) -> Option<String> {
     let is_listed = |id: &&str| index_of(items, id).is_some();
     let focused = active.filter(is_listed);
@@ -479,14 +449,11 @@ fn stop_message_of(queued: usize) -> String {
     format!("Answer stopped. {queued} {prompts} wait in the queue, Send next releases them")
 }
 
-/// Opens the card's field on its text.
 fn open_edit(mut draft: Signal<String>, mut is_editing: Signal<bool>, text: &str) {
     draft.set(text.to_string());
     is_editing.set(true);
 }
 
-/// A queued prompt: its grip drags it, Alt and the arrows move it, a press
-/// on its text edits it in place, and its menu moves or removes it.
 #[component]
 fn QueuedCard(
     item: QueuedPrompt,
@@ -509,15 +476,9 @@ fn QueuedCard(
     let mut draft = use_signal(|| item.text.clone());
     let mut has_lifted = use_signal(|| false);
     let mut row = use_signal(|| None::<Rc<MountedData>>);
-    // The text button takes the focus back when it shows again after an
-    // edit, as the frame after the edit focuses it.
     let mut wants_focus = use_hook(|| CopyValue::new(false));
-    // Whether the card itself has the focus: its own keys answer only then.
     let mut is_row_focused = use_hook(|| CopyValue::new(false));
-    // Where the card stood when Space grabbed it, for Escape to put it back.
     let mut grabbed_at = use_hook(|| CopyValue::new(None::<usize>));
-    // A card moved by its keys leaves the page for a moment: that blur
-    // keeps it grabbed.
     let mut is_moving = use_hook(|| CopyValue::new(false));
     let travel_key = format!("prompt-{}", item.id);
     let card_group = group.part(&travel_key);
@@ -535,7 +496,6 @@ fn QueuedCard(
         ..DragOptions::new(Some(DragDirection::Y))
     });
     let focused_id = item.id.clone();
-    // Focuses the card itself when its keys asked for it.
     use_effect(move || {
         let Some(wanted) = row_focus() else {
             return;
@@ -553,7 +513,6 @@ fn QueuedCard(
         });
     });
     let mut end_edit = move |should_save: bool| {
-        // The field's blur, as it leaves the page, finds the edit over.
         let mut editing = is_editing;
         let is_open = *editing.peek();
         if !is_open {
@@ -771,8 +730,6 @@ fn QueuedCard(
     }
 }
 
-/// The prompts waiting their turn: a count, Send next after a stop, and
-/// the cards in order.
 #[component]
 fn PromptQueue(
     queue: Signal<Vec<QueuedPrompt>>,
@@ -792,8 +749,6 @@ fn PromptQueue(
     let reduce = should_reduce_motion();
     let transition = spring_of(reduce);
     let order = order_of(&items);
-    // Before the render changes the page, the cards measure where they
-    // stand.
     slide.follow(&order, &transition, reduce);
     let count = items.len();
     let has_items = count > 0;
@@ -858,8 +813,6 @@ fn PromptQueue(
     }
 }
 
-/// A sent prompt. One that waited in the queue flies in from its card and
-/// settles where it lands.
 #[component]
 fn UserBubble(message: Message, group: TravelGroup) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -871,7 +824,6 @@ fn UserBubble(message: Message, group: TravelGroup) -> Element {
     let shown_mark = is_mounted().then(|| mark.clone());
     let mut has_landed = use_hook(|| CopyValue::new(false));
     let came_from_queue = message.came_from_queue;
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {
@@ -907,14 +859,10 @@ fn UserBubble(message: Message, group: TravelGroup) -> Element {
     }
 }
 
-/// The words tick in here, so an answer that streams re-renders its own
-/// text and nothing around it.
 #[component]
 fn StreamingText(
     message: Message,
-    /// False off screen and in a hidden tab: the answer holds its place.
     is_active: ReadSignal<bool>,
-    /// Called with the number of words written, each time one arrives.
     on_progress: Callback<usize>,
     on_complete: Callback<()>,
 ) -> Element {
@@ -956,8 +904,6 @@ fn StreamingText(
     }
 }
 
-/// An answer: it streams while it is the one under way, then rests as text,
-/// marked when it was stopped.
 #[component]
 fn AssistantText(
     message: Message,
@@ -992,7 +938,6 @@ fn AssistantText(
     }
 }
 
-/// One message of the thread, keyed by its id.
 #[component]
 fn ThreadRow(
     message: Message,
@@ -1016,11 +961,6 @@ fn ThreadRow(
     }
 }
 
-/// A chat whose next prompts wait in a queue while the answer streams:
-/// typing during an answer queues the prompt, the cards reorder by drag,
-/// keys or menu and edit in place, the next one leaves on its own when
-/// the answer ends and flies into the thread. Escape stops the answer and
-/// pauses the queue until Send next.
 #[component]
 pub fn Prompt09() -> Element {
     let mut messages = use_signal(seed_messages);
@@ -1054,7 +994,6 @@ pub fn Prompt09() -> Element {
         let script = document::eval(STICK_TO_BOTTOM);
         let _ = script.send(thread_selector.clone());
     });
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let has_mounted = is_thread_mounted();
         let has_messages = !messages.read().is_empty();
@@ -1083,7 +1022,6 @@ pub fn Prompt09() -> Element {
             return;
         };
         let rest = rest_of(&queue.peek());
-        // The card leaves first, so its bubble flies in from where it stood.
         queue.set(rest);
         let sent = prompt_messages_of(&next, true);
         let mut thread = finished;
@@ -1206,8 +1144,6 @@ pub fn Prompt09() -> Element {
         .enabled(is_finished);
     let autoplay = use_autoplay(Vec::new(), options);
     let kept = use_kept_height();
-    // Under reduced motion the piece does not play by itself: the answer
-    // holds until a person acts on it.
     let is_streaming = use_memo(move || {
         let plays_alone = !should_reduce_motion();
         let can_stream = plays_alone || has_acted();

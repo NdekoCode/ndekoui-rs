@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/input/input_36.rs",
       "type": "registry:component",
       "target": "src/components/input/input_36.rs",
-      "sha256": "1103b179c71d9dcf0abf274691eadc0477607b52af8d406d3b84289476afbf00",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A day typed segment by segment: month, day and year.\n#[component]\npub fn Input36() -> Element {\n    rsx! {\n        DateField { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            Label { class: LABEL_RECIPE, \"Start date\" }\n            DateInput {}\n        }\n    }\n}\n"
+      "sha256": "82ac97e77414d1c073f56a6c97c33d748258525af44c39c5c20ba9839991563e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n#[component]\npub fn Input36() -> Element {\n    rsx! {\n        DateField { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            Label { class: LABEL_RECIPE, \"Start date\" }\n            DateInput {}\n        }\n    }\n}\n"
     }
   ],
   "categories": [

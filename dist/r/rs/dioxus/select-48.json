@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/select/select_48.rs",
       "type": "registry:component",
       "target": "src/components/select/select_48.rs",
-      "sha256": "6d449c9738bc301918c516247481d7650aa0ffd820d7096644c89dbb39ead753",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n/// A browser list where several options can be picked.\n#[component]\npub fn Select48() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Frameworks\" }\n            SelectNative { id: \"{id}\", multiple: true,\n                option { value: \"react\", selected: true, \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", selected: true, \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n                option { value: \"vue\", \"Vue\" }\n                option { value: \"angular\", \"Angular\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "b2b2f316ab96dbaeb8460c4eaae8b22e65a4d4e313b221aa00b4aac401d89bc6",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::select_native::SelectNative;\n\n#[component]\npub fn Select48() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Frameworks\" }\n            SelectNative { id: \"{id}\", multiple: true,\n                option { value: \"react\", selected: true, \"React\" }\n                option { value: \"nextjs\", \"Next.js\" }\n                option { value: \"astro\", selected: true, \"Astro\" }\n                option { value: \"gatsby\", \"Gatsby\" }\n                option { value: \"vue\", \"Vue\" }\n                option { value: \"angular\", \"Angular\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

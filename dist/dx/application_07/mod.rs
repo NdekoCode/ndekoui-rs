@@ -33,18 +33,10 @@ use self::page_header::{PageHeader, SlimBar, use_condensed_header};
 use self::session::{OpsAction, ScrollTarget, session};
 use self::waterfall::Waterfall;
 
-/// The slim bar covers the top of the page once it has condensed: a panel
-/// brought into view stops below it.
 const SCROLL_MARGIN_PX: f64 = 64.0;
 
-/// One column under 48rem, two from there, three from 64rem. The grid
-/// names the places of the panels, so their order in the page stays the
-/// order a phone reads them in.
 const PANELS: &str = "grid grid-cols-1 gap-4 @3xl:grid-cols-2 @3xl:[grid-template-areas:'monitor_budget'_'graph_graph'_'fleet_fleet'_'waterfall_waterfall'_'board_board'] @5xl:grid-cols-3 @5xl:[grid-template-areas:'monitor_graph_graph'_'budget_waterfall_waterfall'_'fleet_board_board']";
 
-/// Scrolls the block's scroller, the inner div of its frame, to the top or
-/// to the fleet panel. It takes the block's autoplay mark, the target, the
-/// scroll behaviour and the height the slim bar covers.
 const SCROLL_TO: &str = r#"
 const [mark, target, behavior, margin] = await dioxus.recv();
 const scroller = document.querySelector(`[data-ndekoui-autoplay="${mark}"] > div > div`);
@@ -62,8 +54,6 @@ if (target === "fleet" && panel) {
 scroller.scrollTo({ top, behavior });
 "#;
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -86,7 +76,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> &'static str {
     "smooth"
 }
 
-/// Scrolls the block `mark` names to `target`.
 fn scroll_to(mark: Option<String>, target: ScrollTarget, should_reduce_motion: bool) {
     let Some(mark) = mark else {
         return;
@@ -97,8 +86,6 @@ fn scroll_to(mark: Option<String>, target: ScrollTarget, should_reduce_motion: b
     let _ = script.send((mark, name, behavior, SCROLL_MARGIN_PX));
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -121,9 +108,6 @@ fn announcement_of(run: &RunSnapshot) -> String {
     String::new()
 }
 
-/// A run of five agents closing a month of accounts, on one page: what
-/// each does, what it spends, where the plan stands, and the one request
-/// that waits on a person. Nothing calls a network.
 #[component]
 pub fn Application07() -> Element {
     let session = use_session(session());
@@ -137,13 +121,10 @@ pub fn Application07() -> Element {
     let announcement = announcement_of(&state.run);
     let message = spoken_unless(is_autoplaying, &announcement).to_string();
     let reduce = should_reduce_motion();
-    // Effects run once the page has the render, and never on the server.
     let scroll = use_reactive((&state.scroll_target, &reduce), move |(target, reduce)| {
         scroll_to(session.mark(), target, reduce);
     });
     use_effect(scroll);
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = move |decision: ApprovalDecision| {
         session.act(OpsAction::Decided(decision));
         focus_later(session.mark(), "[data-request]");

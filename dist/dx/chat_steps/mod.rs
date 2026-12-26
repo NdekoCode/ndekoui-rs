@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use dioxus::prelude::*;
@@ -14,8 +13,6 @@ const ICON_SLOT: &str =
 const ICON: &str = "inline-flex transition-opacity duration-150";
 const ICON_SWAPPING: &str = "group-hover/steps:opacity-0";
 const BAR: &str = "bg-border ms-[7.5px] h-full w-px";
-/// The panel classes of the `collapsible` item, whose wrapper keeps its own
-/// `data-slot`.
 const PANEL: &str = "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0";
 const CONTENT_GRID: &str =
     "mt-2.5 grid max-w-full min-w-0 grid-cols-[min-content_minmax(0,1fr)] items-start gap-x-3";
@@ -26,8 +23,6 @@ fn classes_of(base: &str, class: Option<String>) -> String {
     cn(&[base, &caller_classes])
 }
 
-/// A group of steps the assistant took, folded under one trigger. It
-/// starts open. Its other attributes land on the `<div>`.
 #[component]
 pub fn Steps(
     open: Option<bool>,
@@ -63,13 +58,9 @@ fn icon_classes_of(is_swapping_icon: bool) -> String {
     cn(&parts)
 }
 
-/// The row that folds the steps: an optional icon, the label, and a
-/// chevron.
 #[component]
 pub fn StepsTrigger(
     #[props(into)] class: Option<String>,
-    /// Shown before the label; it gives way to the chevron while the
-    /// pointer is over the row.
     left_icon: Option<Element>,
     #[props(default = true)] swap_icon_on_hover: bool,
     disabled: Option<bool>,
@@ -100,8 +91,6 @@ pub fn StepsTrigger(
     }
 }
 
-/// The line drawn beside the steps. Its other attributes land on the
-/// `<div>`.
 #[component]
 pub fn StepsBar(
     #[props(into)] class: Option<String>,
@@ -119,13 +108,11 @@ pub fn StepsBar(
     }
 }
 
-/// The folding steps, beside their line.
 #[component]
 pub fn StepsContent(
     #[props(default)] hidden_until_found: bool,
     #[props(default)] keep_mounted: bool,
     #[props(into)] class: Option<String>,
-    /// Replaces the line drawn beside the steps.
     bar: Option<Element>,
     children: Element,
 ) -> Element {
@@ -151,7 +138,6 @@ pub fn StepsContent(
     }
 }
 
-/// One step. Its other attributes land on the `<div>`.
 #[component]
 pub fn StepsItem(
     #[props(into)] class: Option<String>,

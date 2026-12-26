@@ -5,7 +5,6 @@ use crate::components::button::{Button, ButtonVariant};
 use crate::components::label::Label;
 use crate::components::textarea::Textarea;
 
-/// A field with a send button as wide as the field.
 #[component]
 pub fn Textarea12() -> Element {
     let id = use_id();

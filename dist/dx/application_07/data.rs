@@ -12,13 +12,10 @@ pub const RUN_TITLE: &str = "March close, three depots";
 
 pub const RUN_NOTE: &str = "Kinshasa, Lubumbashi and Goma";
 
-/// The money the run may spend. The figure is illustrative.
 pub const BUDGET_USD: f64 = 1.0;
 
 pub const ALERT_SHARE: f64 = 0.8;
 
-/// The time axis of the waterfall: the demonstration run ends well inside
-/// it.
 pub const WINDOW_MS: f64 = 30_000.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,7 +28,6 @@ pub enum AgentId {
 }
 
 impl AgentId {
-    /// The id the run knows the agent by.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Coordinator => "coordinator",
@@ -121,7 +117,6 @@ pub enum StepId {
 }
 
 impl StepId {
-    /// The id the run knows the step by.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Collect => "collect",
@@ -138,8 +133,6 @@ pub struct PlanSeed {
     pub id: StepId,
     pub title: &'static str,
     pub owner_id: AgentId,
-    /// How long a step usually takes: its part of the time strip fills
-    /// over this long.
     pub expected_ms: f64,
 }
 
@@ -219,7 +212,6 @@ pub enum ToolId {
 }
 
 impl ToolId {
-    /// The id the run knows the tool by.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Drive => "drive",
@@ -235,7 +227,6 @@ impl ToolId {
 pub struct ToolMeta {
     pub id: ToolId,
     pub name: &'static str,
-    /// A tool with no known mark wears a plain key cap.
     pub brand: Option<BrandSlug>,
 }
 
@@ -285,7 +276,6 @@ pub struct CallSeed {
     pub cost_usd: f64,
 }
 
-/// Invented exports, counts and costs. The figures are illustrative.
 pub static CALLS: [CallSeed; 7] = [
     CallSeed {
         id: "c1",
@@ -370,7 +360,6 @@ pub const PLAN_USAGE: PlanUsage = PlanUsage {
     cost_usd: 0.118,
 };
 
-/// What an agent had spent before its first call: the lead spent the plan.
 fn spent_before_calls(agent: AgentId) -> f64 {
     if agent == LEAD {
         return PLAN_USAGE.cost_usd;
@@ -378,8 +367,6 @@ fn spent_before_calls(agent: AgentId) -> f64 {
     0.0
 }
 
-/// What an agent has spent once the call `id` of the run ends: the running
-/// sum of its calls up to that one.
 pub fn agent_cost_after(id: &str) -> f64 {
     let seed = call_seed_of(id);
     let mut spent = spent_before_calls(seed.agent_id);
@@ -418,7 +405,6 @@ pub struct NodePlace {
     pub y: f64,
 }
 
-/// Places on the graph, as a share of its width and of its height.
 pub const fn agent_place_of(id: AgentId) -> NodePlace {
     match id {
         AgentId::Coordinator => NodePlace { x: 50.0, y: 14.0 },
@@ -439,8 +425,6 @@ pub const fn tool_place_of(id: ToolId) -> NodePlace {
     }
 }
 
-/// The agent each tool belongs to on the graph: the edge to it starts
-/// there.
 pub const fn tool_owner_of(id: ToolId) -> AgentId {
     match id {
         ToolId::Drive => AgentId::Collector,

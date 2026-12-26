@@ -28,8 +28,6 @@ fn heading_of(group: &NavGroup) -> &'static str {
     "Personal"
 }
 
-/// The search field of the sidebar; it opens the command palette. On the rail it is an icon
-/// that names itself and its shortcut in a tooltip.
 #[component]
 pub fn SearchTrigger(is_collapsed: bool, on_open: EventHandler<()>) -> Element {
     if is_collapsed {
@@ -63,7 +61,6 @@ pub fn SearchTrigger(is_collapsed: bool, on_open: EventHandler<()>) -> Element {
     }
 }
 
-/// The command palette: a new task, then every page of the sidebar under its group.
 #[component]
 pub fn CommandPalette(
     open: bool,

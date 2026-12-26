@@ -1,5 +1,3 @@
-//! The header of the calendar: today, previous and next, and the period on screen.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};
 use ndekoui_dioxus::motion::{
@@ -40,7 +38,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The title nudges towards the way the period moved, and fades only with reduced motion.
 fn title_variants_of(direction: i64, should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_VARIANTS;
@@ -66,7 +63,6 @@ fn title_variants_of(direction: i64, should_reduce_motion: bool) -> PresenceMoti
     }
 }
 
-/// The title of the period on screen, known by its view and period.
 #[derive(Clone, PartialEq)]
 struct PeriodTitle {
     key: String,
@@ -81,7 +77,6 @@ fn period_title_for(date: Moment, view: CalendarView) -> PeriodTitle {
     PeriodTitle { key, full, short }
 }
 
-/// One title of the heading, entering and leaving its place.
 #[component]
 fn TitleRow(presence: PresenceRow, motion: PresenceMotion, title: PeriodTitle) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -99,7 +94,6 @@ fn TitleRow(presence: PresenceRow, motion: PresenceMotion, title: PeriodTitle) -
     }
 }
 
-/// The period on screen. Only the heading answers previous and next, with a short nudge.
 #[component]
 fn PeriodHeading(view: CalendarView, date: Moment, direction: i64) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -130,18 +124,14 @@ fn PeriodHeading(view: CalendarView, date: Moment, direction: i64) -> Element {
     }
 }
 
-/// Today, previous and next, and the period heading, then the switcher and
-/// the actions. On a narrow calendar the switcher takes a row of its own.
 #[component]
 pub fn CalendarHeader(
     view: CalendarView,
     date: Moment,
-    /// `1` after next, `-1` after previous, `0` when the view changes.
     direction: i64,
     on_previous: EventHandler<MouseEvent>,
     on_next: EventHandler<MouseEvent>,
     on_today: EventHandler<MouseEvent>,
-    /// Placed before Today, for example a button that opens a sidebar.
     start: Option<Element>,
     children: Element,
 ) -> Element {

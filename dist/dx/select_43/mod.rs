@@ -7,16 +7,6 @@ use crate::components::combobox::{
 };
 use crate::components::field::{Field, FieldLabel};
 
-/// The time zones the time zone selects list, as React builds them from
-/// `Intl.supportedValuesOf('timeZone')`: each zone with its short offset,
-/// sorted by offset hours.
-///
-/// React reads the zones and their offsets in the browser at load time.
-/// Rust has no time zone database here, so the table is fixed: it was
-/// printed once by Node 24.12 (ICU 78.1, tz 2026a) on 2026-12-18 with
-/// React's own code, so offsets are those of the northern winter.
-///
-/// Each zone's IANA name and its short offset, in React's order.
 const TIME_ZONES: &[(&str, &str)] = &[
     ("Pacific/Midway", "GMT-11"),
     ("Pacific/Niue", "GMT-11"),
@@ -438,24 +428,19 @@ const TIME_ZONES: &[(&str, &str)] = &[
     ("Pacific/Kiritimati", "GMT+14"),
 ];
 
-/// The zone every time zone select starts on.
 const DEFAULT_TIME_ZONE: &str = "Europe/London";
 
-/// The label of a zone, as `(GMT+1) Europe/Paris`, its underscores read as
-/// spaces.
 fn time_zone_label(zone: &str, offset: &str) -> String {
     let place = zone.replace('_', " ");
     format!("({offset}) {place}")
 }
 
-/// The label the trigger shows for one zone.
 fn time_zone_item_label(zone: &(&'static str, &'static str)) -> ItemLabel {
     let (value, offset) = *zone;
     let label = time_zone_label(value, offset);
     ItemLabel::new(value, label)
 }
 
-/// The labels the trigger shows for the values of `TIME_ZONES`.
 fn time_zone_item_labels() -> Vec<ItemLabel> {
     TIME_ZONES.iter().map(time_zone_item_label).collect()
 }
@@ -468,7 +453,6 @@ fn draw_time_zone(time_zone: ItemLabel) -> Element {
     }
 }
 
-/// A searchable list of every time zone, each with its offset.
 #[component]
 pub fn Select43() -> Element {
     let items = time_zone_item_labels();

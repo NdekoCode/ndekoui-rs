@@ -1,6 +1,5 @@
 use ndekoui_dioxus::json::{JsonObject, JsonValue};
 
-/// How far the run has come, from 0 to `FINISHED_STEP`.
 pub type RunStep = u8;
 
 pub const FINISHED_STEP: RunStep = 5;

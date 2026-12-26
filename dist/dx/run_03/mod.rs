@@ -64,8 +64,6 @@ const KINDS: [StepKind; 4] = [
     StepKind::Writing,
 ];
 
-/// A step of the plan, the kind of time it spends, and the request it waits
-/// on; while that request is pending the step lifts out of the list.
 #[derive(Clone, Debug, PartialEq)]
 struct RunSentence {
     step: PlanStep,
@@ -73,7 +71,6 @@ struct RunSentence {
     approval: Option<ApprovalRequest>,
 }
 
-/// Where the run stands and when it started and ended.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RunTiming {
     status: RunStatus,
@@ -98,7 +95,6 @@ fn timing_of(run: &RunSnapshot) -> RunTiming {
     }
 }
 
-/// `RUN_STATUS_LOOK`: the word of the run's badge.
 const fn status_label_of(status: RunStatus) -> &'static str {
     match status {
         RunStatus::Idle => "Not started",
@@ -110,7 +106,6 @@ const fn status_label_of(status: RunStatus) -> &'static str {
     }
 }
 
-/// `RUN_STATUS_LOOK`: the tone of the run's badge.
 const fn status_variant_of(status: RunStatus) -> BadgeVariant {
     match status {
         RunStatus::Waiting => BadgeVariant::Warning,
@@ -123,8 +118,6 @@ const LIFT_Y: f64 = -3.0;
 
 const ROW: &str = "relative rounded-xl px-2.5 py-2 transition-[background-color,box-shadow,opacity] duration-200 ease-(--ease-out-strong)";
 
-/// The fades the row's classes set: an inline `transition` replaces them,
-/// so the lift lists them again.
 const ROW_FADES: &str = "background-color 200ms var(--ease-out-strong), box-shadow 200ms var(--ease-out-strong), opacity 200ms var(--ease-out-strong)";
 
 fn is_live_run(run: RunTiming) -> bool {
@@ -180,7 +173,6 @@ fn row_surface_of(is_lifted: bool, is_dimmed: bool) -> &'static str {
     "opacity-100"
 }
 
-/// Where the row stands, as motion's server render writes it.
 fn lift_look_of(lift_y: f64) -> String {
     if lift_y == 0.0 {
         return "transform:none".to_string();
@@ -189,8 +181,6 @@ fn lift_look_of(lift_y: f64) -> String {
     format!("transform:translateY({lift_text}px)")
 }
 
-/// The row's inline style: where it stands, and once the page is live, the
-/// spring that moves it there next to the fades of its classes.
 fn lift_style_of(lift_y: f64, is_live: bool, spring: Transition) -> String {
     let look = lift_look_of(lift_y);
     if !is_live {
@@ -201,8 +191,6 @@ fn lift_style_of(lift_y: f64, is_live: bool, spring: Transition) -> String {
     format!("{look};transition:{lift}, {ROW_FADES}")
 }
 
-/// Where a kind starts on the bar and how much of it is its own, both from
-/// 0 to 1.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct KindShare {
     kind: StepKind,
@@ -210,9 +198,6 @@ struct KindShare {
     share: f64,
 }
 
-/// The bar and the tracks are drawn one step ahead and travel there at a
-/// constant speed, so one transition plays per step. `GROW` below lasts
-/// exactly as long.
 const GROW_STEP_MS: u64 = 1000;
 
 const MIN_TRACK_SHARE: f64 = 0.012;
@@ -222,7 +207,6 @@ const GROW: &str = "transition-transform duration-1000 ease-linear motion-reduce
 const GLIDE: &str =
     "transition-transform duration-300 ease-(--ease-in-out-strong) motion-reduce:transition-none";
 
-/// Without motion nothing travels, so nothing is drawn ahead of the present.
 fn lead_of(should_reduce_motion: bool) -> f64 {
     if should_reduce_motion {
         return 0.0;
@@ -264,8 +248,6 @@ fn shares_of(sentences: &[RunSentence], now: f64) -> Vec<KindShare> {
     shares
 }
 
-/// A segment is the whole bar, moved to its start and scaled to its share:
-/// no width to lay out.
 fn segment_style_of(segment: KindShare) -> String {
     let offset = segment.start * 100.0;
     let offset_text = number_text(offset);
@@ -274,8 +256,6 @@ fn segment_style_of(segment: KindShare) -> String {
     format!("background-color:{color};transform:translateX({offset_text}%) scaleX({share_text})")
 }
 
-/// A gap between two segments: a mark of the surface behind the bar, moved
-/// to where they meet.
 fn boundary_style_of(segment: KindShare) -> String {
     let offset = segment.start * 100.0;
     let offset_text = number_text(offset);
@@ -307,8 +287,6 @@ fn dot_style_of(kind: StepKind) -> String {
     format!("background-color:{color}")
 }
 
-/// Only the figure of the kind being spent ticks: the three others hold
-/// still.
 #[component]
 fn KindTime(sentences: Vec<RunSentence>, kind: StepKind, is_live: bool) -> Element {
     let is_spending = is_running_kind(&sentences, kind);
@@ -321,7 +299,6 @@ fn KindTime(sentences: Vec<RunSentence>, kind: StepKind, is_live: bool) -> Eleme
     }
 }
 
-/// The time of the run split by kind: one bar and a figure per kind.
 #[component]
 fn TimeSplit(sentences: Vec<RunSentence>, run: RunTiming) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -387,8 +364,6 @@ fn track_whole_of(run: RunTiming, reach: f64, window_ms: f64) -> f64 {
     f64::max(longest, window_ms)
 }
 
-/// A track is the whole lane, moved to where its step starts and scaled to
-/// how long it took.
 fn track_style_of(sentence: &RunSentence, run: RunTiming, reach: f64, window_ms: f64) -> String {
     let whole = track_whole_of(run, reach, window_ms);
     let run_start = run.started_at.unwrap_or(reach);
@@ -407,8 +382,6 @@ fn track_style_of(sentence: &RunSentence, run: RunTiming, reach: f64, window_ms:
     )
 }
 
-/// A step that is running starts from nothing, so its track is seen growing
-/// from the first frame.
 fn track_birth_of(is_running: bool) -> &'static str {
     if is_running {
         return "starting:[transform:translateX(var(--track-from))_scaleX(0)]";
@@ -416,7 +389,6 @@ fn track_birth_of(is_running: bool) -> &'static str {
     ""
 }
 
-/// Where a step sits in the run and how long it took, as a lane.
 #[component]
 fn StepTrack(sentence: RunSentence, run: RunTiming, window_ms: f64) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -441,7 +413,6 @@ fn StepTrack(sentence: RunSentence, run: RunTiming, window_ms: f64) -> Element {
     }
 }
 
-/// The request a step waits on, with Approve and Deny.
 #[component]
 fn ApprovalAsk(
     approval: ApprovalRequest,
@@ -481,7 +452,6 @@ fn ApprovalAsk(
     }
 }
 
-/// Motion's own ease, which a transition that gives only a duration plays.
 const DEFAULT_EASE: CubicBezier = CubicBezier::new(0.25, 0.1, 0.35, 1.0);
 
 const WORD_SWAP: PresenceMotion = PresenceMotion {
@@ -535,7 +505,6 @@ fn word_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     WORD_SWAP
 }
 
-/// A word of a sentence, known by its place and its text.
 #[derive(Clone, Debug, PartialEq)]
 struct SentenceWord {
     key: String,
@@ -551,16 +520,12 @@ fn words_of(text: &str) -> Vec<SentenceWord> {
     keyed.collect()
 }
 
-/// A step sentence wraps, so it rewrites itself word by word: a word that
-/// changed leaves and its replacement rises in, a word that stayed slides
-/// to its new place, once per rewrite.
 #[component]
 fn SentenceText(text: String) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
     let motion = word_motion_of(reduce);
     let slide = use_layout_slide();
-    // Measures the words before the new sentence changes the page.
     slide.follow(&text, &SPRING, reduce);
     let words = words_of(&text);
     let rows = use_presence_list(
@@ -589,7 +554,6 @@ fn SentenceText(text: String) -> Element {
     }
 }
 
-/// One word, entering, at rest or leaving.
 #[component]
 fn WordItem(word: SentenceWord, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -604,7 +568,6 @@ fn WordItem(word: SentenceWord, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// The request a lifted row asks keeps its last look while it leaves.
 fn kept_ask_of(sentence: &RunSentence, previous: Option<&ApprovalRequest>) -> ApprovalRequest {
     let asking = pending_of(sentence.approval.as_ref());
     let kept = asking.or_else(|| previous.cloned());
@@ -616,7 +579,6 @@ fn detail_text_of(step: &PlanStep) -> String {
     detail.unwrap_or_default()
 }
 
-/// One step told as a sentence, with its time, its lane and its request.
 #[component]
 fn SentenceRow(
     sentence: RunSentence,
@@ -647,7 +609,6 @@ fn SentenceRow(
     let asking = kept_ask_of(&sentence, Some(&previous_ask));
     *kept_ask.write() = asking.clone();
     let mut is_live = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || is_live.set(true));
     let surface = row_surface_of(is_lifted, is_dimmed);
     let row_class = cn(&[ROW, surface]);
@@ -710,8 +671,6 @@ fn has_lifted_of(sentences: &[RunSentence]) -> bool {
         .any(|sentence| is_pending(sentence.approval.as_ref()))
 }
 
-/// A run told as one sentence per step, with the time each kind of work
-/// took; a step that waits on a person lifts out and asks.
 #[component]
 fn RunInSentences(
     #[props(into)] title: String,
@@ -719,11 +678,7 @@ fn RunInSentences(
     sentences: Vec<RunSentence>,
     on_approve: EventHandler<String>,
     on_deny: EventHandler<String>,
-    /// How long each track spans from the start of the run. While the run
-    /// fits in it a finished track never moves and the running one only
-    /// grows.
     window_ms: f64,
-    /// Shows Approve held down, for a demonstration that presses it.
     is_approve_pressed: bool,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -787,7 +742,6 @@ fn RunInSentences(
     }
 }
 
-/// One step of the list, entering, at rest or leaving.
 #[component]
 fn SentenceItem(
     sentence: RunSentence,
@@ -821,17 +775,12 @@ fn SentenceItem(
 
 const SEND_ID: &str = "send-email";
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
-/// The run takes about eleven seconds with its approval, so every track
-/// fits in a window that never moves.
 const WINDOW_MS: f64 = 12_000.0;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// `STEP_KINDS`: the kind of time a step spends.
 fn step_kind_of(step_id: &str) -> StepKind {
     match step_id {
         "search" | "page" | "page-again" | "sheet" | "send" => StepKind::Tools,
@@ -850,8 +799,6 @@ fn upcoming(id: &str, title: &str) -> PlanStep {
     }
 }
 
-/// Each step is told in the present while it runs and rewritten in the past
-/// when it ends.
 fn plan() -> Vec<PlanStep> {
     vec![
         upcoming("scope", "Working out what the review needs"),
@@ -1093,8 +1040,6 @@ fn announcement_of(run: &RunSnapshot) -> String {
     running.title.clone()
 }
 
-/// A run told in sentences, one per step, rewritten as each step ends, with
-/// a bar of the time spent thinking, using tools, waiting and writing.
 #[component]
 pub fn Run03() -> Element {
     let session = use_session(session_config());

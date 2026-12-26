@@ -7,8 +7,6 @@ use super::data::{CURRENT_LINK_ID, HEADER, NAV_LINKS};
 use super::mobile_sheet::MobileSheet;
 use super::nav_links::NavLinks;
 
-/// A floating pill bar: the mark, the links with their gliding highlight,
-/// and the two actions; on phones the links move into a sheet.
 #[component]
 pub fn SiteHeader() -> Element {
     rsx! {

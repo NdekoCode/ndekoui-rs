@@ -17,16 +17,10 @@ use super::data::{AGENT_SEED, AGENT_SERIES, JOB_MAX_LENGTH, MODELS, ModelId, TOO
 use super::invites::ends_an_address;
 use super::session::{ConnectStatus, HintField, TextField, WorkspaceState, status_of};
 
-/// A tray inside the card. A connected tool takes the tint of what went
-/// well.
 const TOOL_ROW: &str = "flex items-center gap-3 rounded-lg p-2.5 transition-colors duration-200";
 
-/// A tray inside the card, tinted when its model is the one picked. The
-/// whole tray answers the press.
 const MODEL_CHOICE: &str = "bg-foreground/[0.04] has-data-checked:bg-primary/[0.08] relative flex items-center gap-3 rounded-lg p-3 transition-colors duration-150";
 
-/// Someone invited has not joined yet: a dashed slot with an envelope,
-/// since nobody is there.
 const INVITED: &str = "hairline-border border-foreground/25 flex h-7 max-w-full items-center gap-1.5 rounded-full border-dashed ps-2.5 pe-0.5 text-xs transition-opacity duration-200 starting:opacity-0";
 
 const REMOVE: &str = "focus-visible:ring-ring/25 hover:bg-foreground/[0.08] text-muted-foreground hover:text-foreground flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-[3px]";
@@ -45,8 +39,6 @@ fn connect_labels() -> MorphLabels {
     MorphLabels::new("Connect", "Connecting", "Connected")
 }
 
-/// The message of the hint of one field, when the last refusal was about
-/// it.
 fn hint_for(state: &WorkspaceState, field: HintField) -> Option<String> {
     let hint = state.hint.as_ref()?;
     if hint.field != field {
@@ -55,8 +47,6 @@ fn hint_for(state: &WorkspaceState, field: HintField) -> Option<String> {
     Some(hint.message.clone())
 }
 
-/// The hint of a field, drawn anew at each refused try: `attempts` counts
-/// the refused entries.
 #[component]
 fn RefusedHint(message: Option<String>, attempts: u32) -> Element {
     let Some(message) = message else {
@@ -76,8 +66,6 @@ fn tool_tone_of(is_connected: bool) -> &'static str {
     "bg-foreground/[0.04]"
 }
 
-/// Connect Notion, Connecting Notion, Notion connected: the name says which
-/// tool the button is for.
 fn connect_label_of(status: ConnectStatus, name: &str) -> String {
     match status {
         ConnectStatus::Idle => format!("Connect {name}"),
@@ -86,8 +74,6 @@ fn connect_label_of(status: ConnectStatus, name: &str) -> String {
     }
 }
 
-/// The first tool takes the focus when Continue finds nothing connected,
-/// and says the hint.
 fn field_mark_of(is_first: bool) -> Option<&'static str> {
     if is_first {
         return Some("tools");
@@ -159,8 +145,6 @@ fn tool_row(
     }
 }
 
-/// The tools to connect, each with its button, and the hint when Continue
-/// finds none.
 #[component]
 pub fn ToolsStep(
     state: WorkspaceState,
@@ -204,7 +188,6 @@ fn is_box_empty_of(state: &WorkspaceState) -> bool {
     draft.is_empty()
 }
 
-/// Someone invited, with the button that takes them off the list.
 fn invited_chip(address: &str, on_remove: EventHandler<String>) -> Element {
     let removed = address.to_string();
     rsx! {
@@ -222,7 +205,6 @@ fn invited_chip(address: &str, on_remove: EventHandler<String>) -> Element {
     }
 }
 
-/// The addresses to invite, as chips that wait for the people to join.
 #[component]
 pub fn TeamStep(
     state: WorkspaceState,
@@ -245,8 +227,6 @@ pub fn TeamStep(
             on_commit.call(());
         }
     };
-    // Enter adds what the box holds. On an empty box it is left alone, and
-    // the step goes on.
     let add_on_enter = move |event: KeyboardEvent| {
         let is_enter = event.key() == Key::Enter;
         if !is_enter || is_box_empty {
@@ -303,7 +283,6 @@ pub fn TeamStep(
     }
 }
 
-/// The name of the agent, its model and its job.
 #[component]
 pub fn AgentStep(
     state: WorkspaceState,

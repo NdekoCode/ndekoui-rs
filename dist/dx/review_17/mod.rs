@@ -27,21 +27,16 @@ use self::parts::settled_line::SettledLine;
 use self::parts::use_container_width::use_container_width;
 use self::parts::use_focus_hand_off::use_focus_hand_off;
 
-/// One permission an app asks for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AppScope {
     pub id: &'static str,
     pub title: &'static str,
     pub description: &'static str,
     pub risk: RiskLevel,
-    /// A person can switch it off. A scope that is not optional is always
-    /// asked for.
     pub is_optional: bool,
-    /// What stops working while it is off.
     pub without: Option<&'static str>,
 }
 
-/// Where the connection stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnectPhase {
     Asking,
@@ -50,8 +45,6 @@ pub enum ConnectPhase {
     Declined,
 }
 
-/// The control a demonstration holds down: Connect, Disconnect or a scope
-/// by its id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnectAppPress {
     Connect,
@@ -59,7 +52,6 @@ pub enum ConnectAppPress {
     Scope(&'static str),
 }
 
-/// The agent that asks to connect.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ConnectAgent {
     pub name: &'static str,
@@ -72,8 +64,6 @@ struct ConnectActions {
     connect: Callback<()>,
 }
 
-/// Switches scopes and connects from outside, for a demonstration or a
-/// shortcut of the page.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ConnectAppHandle {
     actions: CopyValue<Option<ConnectActions>>,
@@ -95,7 +85,6 @@ impl ConnectAppHandle {
     }
 }
 
-/// A handle for a connect card, kept for the life of the component.
 fn use_connect_app_handle() -> ConnectAppHandle {
     let actions = use_hook(|| CopyValue::new(None));
     ConnectAppHandle { actions }
@@ -107,15 +96,10 @@ const DOT_PX: f64 = 8.0;
 
 const TILE: &str = "size-12 rounded-xl";
 
-/// Where the script takes the handshake's mark and the dot's travel.
 const MARK_SLOT: &str = "__MARK__";
 
 const TRAVEL_SLOT: &str = "__TRAVEL__";
 
-/// The dot runs the line, as motion's `x: [0, travel]` and
-/// `opacity: [0, 1, 1, 0]` over 800ms after 200ms, and each tile swells
-/// as it lands, as `scale: [1, 1.06, 1]` over 400ms after a second. Motion
-/// eases each keyframe in and out.
 const PLAY_HANDSHAKE: &str = r#"
 const mark = "__MARK__";
 const travel = __TRAVEL__;
@@ -159,7 +143,6 @@ fn connect_state_of(phase: ConnectPhase) -> MorphState {
     MorphState::Idle
 }
 
-/// What the card shows below the handshake.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ConnectView {
     Asking,
@@ -227,8 +210,6 @@ fn travel_of_linked(is_linked: bool, travel: f64) -> f64 {
     0.0
 }
 
-/// The dot's look at rest, as motion writes it: hidden, at the start of
-/// the line or at its end once linked.
 fn dot_style_of(phase: ConnectPhase, travel: f64) -> String {
     let is_linked = is_linked_phase(phase);
     let x = travel_of_linked(is_linked, travel);
@@ -250,8 +231,6 @@ fn off_tone_of(is_on: bool) -> &'static str {
     "opacity-60"
 }
 
-/// One side of the handshake: a tile that swells as the link lands, and
-/// its name.
 #[component]
 fn TileSide(name: &'static str, mark: Option<String>, children: Element) -> Element {
     rsx! {
@@ -262,8 +241,6 @@ fn TileSide(name: &'static str, mark: Option<String>, children: Element) -> Elem
     }
 }
 
-/// The agent's tile and the app's, with the line between them that a dot
-/// runs once they connect.
 #[component]
 fn Handshake(agent: ConnectAgent, app_name: &'static str, phase: ConnectPhase) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -292,7 +269,6 @@ fn Handshake(agent: ConnectAgent, app_name: &'static str, phase: ConnectPhase) -
         let distance = travel.to_string();
         let marked = PLAY_HANDSHAKE.replace(MARK_SLOT, &script_mark);
         let script = marked.replace(TRAVEL_SLOT, &distance);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&script);
     }));
     let mark = is_mounted().then(|| id.clone());
@@ -337,8 +313,6 @@ fn Handshake(agent: ConnectAgent, app_name: &'static str, phase: ConnectPhase) -
     }
 }
 
-/// One scope: its switch or lock, its title, what it allows, its risk, and
-/// what stops working while it is off.
 #[component]
 fn ScopeRow(
     scope: AppScope,
@@ -393,7 +367,6 @@ fn ScopeRow(
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -427,23 +400,16 @@ fn active_ids_of(scopes: &[AppScope], granted: &[&'static str]) -> Vec<&'static 
         .collect()
 }
 
-/// An agent asking to connect to an app: the handshake, each scope with
-/// its risk and a switch for the optional ones, and Connect, which turns
-/// the card into the connection with a way back.
 #[component]
 fn ConnectApp(
     agent: ConnectAgent,
     app_name: &'static str,
     scopes: Vec<AppScope>,
-    /// The scopes switched on when the card first shows. All of them when
-    /// left out.
     default_granted_ids: Option<Vec<&'static str>>,
     default_phase: ConnectPhase,
-    /// Putting the card back to its first state: change this number.
     reset_token: u32,
     handle: ConnectAppHandle,
     pressed: Option<ConnectAppPress>,
-    /// A demonstration is not read aloud.
     is_demonstrating: bool,
 ) -> Element {
     let first_ids = first_ids_of(default_granted_ids, &scopes);
@@ -685,8 +651,6 @@ fn resting_phase_of(is_resting: bool) -> ConnectPhase {
     ConnectPhase::Asking
 }
 
-/// The card and its demonstration: Send invoices is switched off, then
-/// the agent connects with the rest.
 #[component]
 fn ConnectDemo(is_resting: bool) -> Element {
     let mut round = use_signal(|| 0_u32);
@@ -729,9 +693,6 @@ fn ConnectDemo(is_resting: bool) -> Element {
     }
 }
 
-/// An agent asking to connect to an app, with each permission's risk, a
-/// switch for the optional ones, and a handshake once it connects. Under
-/// reduced motion the card rests connected without sending invoices.
 #[component]
 pub fn Review17() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

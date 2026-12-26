@@ -10,7 +10,6 @@ pub enum PeriodId {
 }
 
 impl PeriodId {
-    /// The value its segment gives it.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Today => "today",
@@ -19,10 +18,8 @@ impl PeriodId {
     }
 }
 
-/// Each period with the label of its segment.
 pub const PERIODS: [(PeriodId, &str); 2] = [(PeriodId::Today, "Today"), (PeriodId::Week, "7 days")];
 
-/// The period a segment's value names.
 pub fn period_of(value: &str) -> PeriodId {
     if value == PeriodId::Week.value() {
         return PeriodId::Week;
@@ -39,7 +36,6 @@ pub enum ModelId {
 }
 
 impl ModelId {
-    /// Where the model's figures sit in a list ordered as `MODELS`.
     pub const fn index(self) -> usize {
         self as usize
     }
@@ -52,12 +48,9 @@ pub struct Model {
     pub id: ModelId,
     pub name: &'static str,
     pub brand: BrandSlug,
-    /// Fixed per model, so a colour means the same model in the bar and in
-    /// the fleet.
     pub series: SeriesSlot,
 }
 
-/// Families without a version number.
 pub static MODELS: [Model; MODEL_COUNT] = [
     Model {
         id: ModelId::ClaudeSonnet,
@@ -88,25 +81,21 @@ pub static MODELS: [Model; MODEL_COUNT] = [
 pub struct PeriodBase {
     pub runs: u32,
     pub failed: u32,
-    /// The spend of each model, ordered as `MODELS`.
     pub spend_usd: [f64; MODEL_COUNT],
 }
 
-/// What the day held before this session. Illustrative.
 static TODAY_BASE: PeriodBase = PeriodBase {
     runs: 48,
     failed: 2,
     spend_usd: [8.42, 2.16, 3.08, 4.74],
 };
 
-/// What the week held before this session. Illustrative.
 static WEEK_BASE: PeriodBase = PeriodBase {
     runs: 312,
     failed: 11,
     spend_usd: [58.3, 14.9, 21.2, 32.5],
 };
 
-/// What the period held before this session. Illustrative.
 pub fn period_base_of(period: PeriodId) -> &'static PeriodBase {
     match period {
         PeriodId::Today => &TODAY_BASE,
@@ -140,7 +129,6 @@ impl AgentId {
         }
     }
 
-    /// Where the agent sits in a list ordered as `AGENTS`.
     pub const fn index(self) -> usize {
         self as usize
     }
@@ -226,8 +214,6 @@ pub struct Approval {
     pub agent_id: AgentId,
     pub title: &'static str,
     pub detail: &'static str,
-    /// What the agent's row says while it waits, once approved and once
-    /// denied.
     pub waiting_task: &'static str,
     pub approved_task: &'static str,
     pub denied_task: &'static str,

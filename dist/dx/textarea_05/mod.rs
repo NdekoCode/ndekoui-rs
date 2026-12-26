@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::textarea::Textarea;
 
-/// A field whose border and halo take the brand colour on focus.
 #[component]
 pub fn Textarea05() -> Element {
     let id = use_id();

@@ -34,7 +34,6 @@ fn delay_before_pick(index: usize) -> f64 {
     READ_MS
 }
 
-/// The demonstration presses each theme in turn, then lights it.
 fn demo_steps_of(
     press: Callback<ThemeChoice>,
     mut theme: Signal<ThemeChoice>,
@@ -50,8 +49,6 @@ fn demo_steps_of(
     steps
 }
 
-/// A wall of customer quotes over a theme picker: picking a theme lights the phrase each
-/// matching quote is about and quiets the others.
 #[component]
 pub fn Testimonials01() -> Element {
     let mut theme = use_signal(|| ThemeChoice::All);

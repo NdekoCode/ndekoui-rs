@@ -47,8 +47,6 @@ fn invoice_key_of(invoice: &&'static Invoice) -> &'static str {
     invoice.id
 }
 
-/// One invoice of the list, opening into its place and closing when the
-/// filters drop it.
 #[component]
 fn InvoiceRow(invoice: &'static Invoice, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -82,8 +80,6 @@ fn InvoiceRow(invoice: &'static Invoice, presence: PresenceRow, motion: Presence
     }
 }
 
-/// What the list shows when no invoice passes the filters, with the way
-/// back to all of them.
 #[component]
 fn NoMatch(line: String, on_reset: EventHandler<()>) -> Element {
     rsx! {
@@ -106,9 +102,6 @@ fn NoMatch(line: String, on_reset: EventHandler<()>) -> Element {
     }
 }
 
-/// A list of invoices narrowed by status tabs and an amount range picked
-/// over a histogram of the amounts; the rows open and close as the filters
-/// change, and an empty result offers to reset them.
 #[component]
 pub fn Filters01() -> Element {
     let mut status = use_signal(|| StatusFilter::All);
@@ -128,8 +121,6 @@ pub fn Filters01() -> Element {
     let list = use_presence_list(&shown, invoice_key_of, PresenceMode::Sync);
     let rows = list.rows();
     let no_match = use_presence(is_empty, height_presence);
-    // The empty state keeps the line it last showed while it leaves, as
-    // React's leaving child keeps its props.
     let mut kept_line = use_hook(|| CopyValue::new(String::new()));
     if is_empty {
         let line = empty_line_of(current_status, current_range);

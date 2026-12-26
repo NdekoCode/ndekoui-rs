@@ -1,11 +1,3 @@
-//! The field of points that gathers into one shape per part of the page,
-//! as page JavaScript.
-
-/// `createPointScene(stops)`, after `CANVAS_STAGE_JS` and `POINT_SHAPES_JS`.
-/// Each stop is `{ anchorId, at, until?, shape, centreX, centreY, follow,
-/// size, wrapsId? }`: the shape holds while its anchor crosses the middle
-/// of the screen, then each point travels on its own to its place in the
-/// next shape. Under reduced motion the first shape stays still.
 pub const POINT_FIELD_JS: &str = r#"
 const SEED = 8;
 const AREA_PER_POINT = 300;

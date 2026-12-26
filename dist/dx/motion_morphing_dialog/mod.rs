@@ -11,7 +11,6 @@ use ndekoui_dioxus::portal::Portal;
 use ndekoui_dioxus::scroll_lock::use_scroll_lock;
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// What the trigger and the dialog share as they turn into each other.
 const FRAME: &str = "dialog";
 
 const TITLE: &str = "dialog-title-container";
@@ -22,8 +21,6 @@ const DESCRIPTION: &str = "dialog-description-content";
 
 const IMAGE: &str = "dialog-img";
 
-/// Keeps the focus inside the dialog, on its first control each time it
-/// opens.
 const HOLD_FOCUS: &str = r#"
 const FOCUSABLE =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -63,21 +60,16 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The looks of a part of the dialog as it comes, rests and goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MorphingDialogVariants {
     pub initial: Target,
     pub animate: Target,
     pub exit: Target,
-    /// How the part comes, when it does not follow the dialog.
     pub transition: Option<Transition>,
-    /// How long the part waits before it comes, in seconds.
     pub delay: f64,
-    /// How the part goes, when it does not follow the dialog.
     pub exit_transition: Option<Transition>,
 }
 
-/// No look: the part comes and goes with the dialog.
 impl Default for MorphingDialogVariants {
     fn default() -> Self {
         Self {
@@ -100,7 +92,6 @@ struct DialogContext {
 }
 
 impl DialogContext {
-    /// `part` with the dialog's own number, as an id.
     fn id_of(self, part: &str) -> String {
         let id = self.id.cloned();
         format!("motion-ui-morphing-dialog-{part}-{id}")
@@ -144,19 +135,14 @@ fn part_motion(
     motion
 }
 
-/// Plays `variants` on a part of the dialog, from the moment the page has
-/// the dialog.
 fn use_part_presence(context: DialogContext, variants: MorphingDialogVariants) -> Presence {
     let mut is_shown = use_signal(|| false);
-    // Shown from an effect, so the part plays its entry. Effects run once
-    // the page has the render, and never on the server.
     use_effect(move || is_shown.set((context.is_open)()));
     let reduces_motion = (context.should_reduce_motion)();
     let motion = part_motion(variants, (context.transition)(), reduces_motion);
     use_presence(is_shown(), motion)
 }
 
-/// Adds a part to the morph, on the side it is drawn on.
 fn part_options(name: &str) -> MorphOptions {
     let side = try_consume_context::<MorphSide>();
     let side = side.unwrap_or(MorphSide::Layer);
@@ -166,12 +152,9 @@ fn part_options(name: &str) -> MorphOptions {
     }
 }
 
-/// Groups a trigger and the dialog it turns into.
 #[component]
 pub fn MorphingDialog(
-    /// How the trigger turns into the dialog and back.
-    #[props(default = MORPH_TRANSITION)]
-    transition: Transition,
+    #[props(default = MORPH_TRANSITION)] transition: Transition,
     children: Element,
 ) -> Element {
     let is_open = use_signal(|| false);
@@ -192,14 +175,10 @@ pub fn MorphingDialog(
     }
 }
 
-/// The button that turns into the dialog.
 #[component]
 pub fn MorphingDialogTrigger(
     #[props(into)] class: Option<String>,
-    /// The button's inline style. A `border-radius` in pixels given here
-    /// keeps its shape on the way.
-    #[props(into)]
-    style: Option<String>,
+    #[props(into)] style: Option<String>,
     children: Element,
 ) -> Element {
     let context = use_context::<DialogContext>();
@@ -207,8 +186,6 @@ pub fn MorphingDialogTrigger(
     let frame = use_morph(MorphOptions::source(FRAME));
     let mut button = use_hook(|| CopyValue::new(None::<MountedEvent>));
     let mut was_open = use_hook(|| CopyValue::new(false));
-    // The focus comes back once the dialog has closed. Effects run once the
-    // page has the render, and never on the server.
     use_effect(move || {
         let is_open = (context.is_open)();
         let has_closed = *was_open.peek() && !is_open;
@@ -257,7 +234,6 @@ pub fn MorphingDialogTrigger(
     }
 }
 
-/// Holds the dialog over a dimmed page, at the end of the page.
 #[component]
 pub fn MorphingDialogContainer(children: Element) -> Element {
     let context = use_context::<DialogContext>();
@@ -288,15 +264,10 @@ pub fn MorphingDialogContainer(children: Element) -> Element {
     }
 }
 
-/// The dialog the trigger turns into. A press outside and Escape close it,
-/// and the focus stays inside it.
 #[component]
 pub fn MorphingDialogContent(
     #[props(into)] class: Option<String>,
-    /// The dialog's inline style. A `border-radius` in pixels given here
-    /// keeps its shape on the way.
-    #[props(into)]
-    style: Option<String>,
+    #[props(into)] style: Option<String>,
     children: Element,
 ) -> Element {
     let context = use_context::<DialogContext>();
@@ -336,7 +307,6 @@ pub fn MorphingDialogContent(
     }
 }
 
-/// The title, which moves from the trigger to the dialog.
 #[component]
 pub fn MorphingDialogTitle(
     #[props(into)] class: Option<String>,
@@ -356,7 +326,6 @@ pub fn MorphingDialogTitle(
     }
 }
 
-/// The line under the title, which moves with it.
 #[component]
 pub fn MorphingDialogSubtitle(
     #[props(into)] class: Option<String>,
@@ -376,17 +345,11 @@ pub fn MorphingDialogSubtitle(
     }
 }
 
-/// The text of the dialog, which the trigger does not show.
 #[component]
 pub fn MorphingDialogDescription(
     #[props(into)] class: Option<String>,
-    /// Whether the text stretches with the dialog on the way, rather than
-    /// keep its own size.
-    #[props(default)]
-    disable_layout_animation: bool,
-    /// The looks of the text as it comes, rests and goes.
-    #[props(default)]
-    variants: MorphingDialogVariants,
+    #[props(default)] disable_layout_animation: bool,
+    #[props(default)] variants: MorphingDialogVariants,
     children: Element,
 ) -> Element {
     let context = use_context::<DialogContext>();
@@ -415,20 +378,12 @@ pub fn MorphingDialogDescription(
     }
 }
 
-/// The picture, which grows from the trigger to the dialog.
 #[component]
 pub fn MorphingDialogImage(
-    /// Where the picture is.
-    #[props(into)]
-    src: String,
-    /// What the picture shows, for screen readers.
-    #[props(into)]
-    alt: String,
+    #[props(into)] src: String,
+    #[props(into)] alt: String,
     #[props(into)] class: Option<String>,
-    /// The picture's inline style. A `border-radius` in pixels given here
-    /// keeps its shape on the way.
-    #[props(into)]
-    style: Option<String>,
+    #[props(into)] style: Option<String>,
 ) -> Element {
     let image = use_morph(part_options(IMAGE));
 
@@ -444,14 +399,10 @@ pub fn MorphingDialogImage(
     }
 }
 
-/// The button that closes the dialog.
 #[component]
 pub fn MorphingDialogClose(
     #[props(into)] class: Option<String>,
-    /// The looks of the button as it comes, rests and goes.
-    #[props(default)]
-    variants: MorphingDialogVariants,
-    /// What the button shows in place of the cross.
+    #[props(default)] variants: MorphingDialogVariants,
     children: Option<Element>,
 ) -> Element {
     let context = use_context::<DialogContext>();

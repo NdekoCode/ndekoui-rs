@@ -40,7 +40,6 @@ fn word_of(tone: Tone) -> &'static str {
     }
 }
 
-/// A note beside the text, tinted by its tone, which screen readers hear named first.
 #[component]
 pub fn Callout(tone: Tone, children: Element) -> Element {
     let tray = tray_of(tone);

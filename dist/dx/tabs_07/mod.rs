@@ -35,7 +35,6 @@ const FOLDER_TAB: &str = concat!(
     "data-active:bg-card",
 );
 
-/// The active tab opens onto the content below its baseline.
 #[component]
 pub fn Tabs07() -> Element {
     rsx! {

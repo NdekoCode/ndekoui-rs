@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/slider/slider_05.rs",
       "type": "registry:component",
       "target": "src/components/slider/slider_05.rs",
-      "sha256": "492ffaa9c2120fc4eb4e824a97e5780e252c005d987ac32866472afde223a8e1",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst NARROW_THUMB: &str = concat!(\n    \"**:data-index:h-6 **:data-index:w-2.5 **:data-index:rounded-full \",\n    \"**:data-index:border-[3px] **:data-index:border-card **:data-index:bg-primary **:data-index:shadow-none\",\n);\n\n/// A tall, narrow brand thumb carved out of the surface.\n#[component]\npub fn Slider05() -> impl IntoView {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Blur radius\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Blur radius\"</Label>\n            <Slider default_value=default_value thumb_labels=thumb_labels class=NARROW_THUMB />\n        </div>\n    }\n}\n"
+      "sha256": "9b1d4bc7eb910cdf8e728b1f6d01e56a9e83e25e37d3122681092110f4a9dd43",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\nconst NARROW_THUMB: &str = concat!(\n    \"**:data-index:h-6 **:data-index:w-2.5 **:data-index:rounded-full \",\n    \"**:data-index:border-[3px] **:data-index:border-card **:data-index:bg-primary **:data-index:shadow-none\",\n);\n\n#[component]\npub fn Slider05() -> impl IntoView {\n    let default_value = vec![25.0];\n    let thumb_labels = vec![\"Blur radius\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Blur radius\"</Label>\n            <Slider default_value=default_value thumb_labels=thumb_labels class=NARROW_THUMB />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

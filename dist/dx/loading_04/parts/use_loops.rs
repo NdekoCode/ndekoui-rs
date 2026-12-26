@@ -1,8 +1,3 @@
-//! When the loops of a thinking mark run: made when the mark starts
-//! running, paused whenever nobody sees it, and landed at rest when it
-//! stops. A script runs them, since Dioxus desktop and mobile run Rust
-//! outside the page.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::document::Eval;
@@ -11,23 +6,14 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use super::loops::{LoopSpec, specs_json};
 
-/// Where the script takes the mark of the element that holds the loops.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script takes the loops, as `[selector, index, keyframes,
-/// fallback, timing]` entries.
 const LOOPS_SLOT: &str = "__LOOPS__";
 
-/// What tells the script the mark stopped running: its elements glide back
-/// to rest.
 const LAND: &str = "land";
 
-/// What tells the script the mark goes straight to rest.
 const CANCEL: &str = "cancel";
 
-/// Makes the loops once the mark is in the page, paused; plays them only
-/// while the mark touches the screen in the tab that is shown; and on the
-/// message it waits for, lands each element at rest or lets go of it.
 const RUN_LOOPS: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(resolve));
 const root = document.querySelector('[data-ndekoui-loops="__MARK__"]');
@@ -98,19 +84,14 @@ for (const animation of animations) {
 }
 "#;
 
-/// The number of the next mark that loops.
 static NEXT_LOOPS: AtomicU64 = AtomicU64::new(0);
 
-/// Whether an indicator may loop: while it runs and the reduced motion
-/// setting is off. The script plays its loops only while the mark is on
-/// screen in the tab that is shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LoopGate {
     pub can_loop: bool,
     pub is_still: bool,
 }
 
-/// `useLoopGate`.
 pub fn use_loop_gate(is_running: bool) -> LoopGate {
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_still = should_reduce_motion();
@@ -118,8 +99,6 @@ pub fn use_loop_gate(is_running: bool) -> LoopGate {
     LoopGate { can_loop, is_still }
 }
 
-/// The element that holds the loops: write `"data-ndekoui-loops":
-/// looped.mark()` on it and hand its `onmounted` event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct LoopsMark {
     number: u64,
@@ -128,8 +107,6 @@ pub struct LoopsMark {
 }
 
 impl LoopsMark {
-    /// The value of the element's `data-ndekoui-loops` attribute. It comes
-    /// once the element has mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -139,14 +116,11 @@ impl LoopsMark {
         Some(value)
     }
 
-    /// Give it the element's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
     }
 
-    /// Starts the loops when the mark starts running, and stops them when
-    /// it stops.
     fn follow(&self, can_loop: bool, is_still: bool, specs_of: impl FnOnce() -> Vec<LoopSpec>) {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -177,7 +151,6 @@ impl LoopsMark {
         stored.set(Some(script));
     }
 
-    /// Tells the running script how the mark stops, if one runs.
     fn send(self, message: &str) {
         let script = self.script.try_peek();
         let Ok(script) = script else {
@@ -190,8 +163,6 @@ impl LoopsMark {
     }
 }
 
-/// Stopped by the reduced motion setting, a mark goes straight to rest
-/// instead of gliding there.
 fn finish_message_of(is_still: bool) -> &'static str {
     if is_still {
         return CANCEL;
@@ -199,10 +170,6 @@ fn finish_message_of(is_still: bool) -> &'static str {
     LAND
 }
 
-/// `useLoops`: the loops `specs_of` gives, on the element that takes the
-/// mark, made when it starts running and paused whenever it is not seen.
-/// When it stops running each element glides back to its resting style and
-/// the loops are gone. Call it on every render.
 pub fn use_loops(can_loop: bool, specs_of: impl FnOnce() -> Vec<LoopSpec>) -> LoopsMark {
     let number = use_hook(next_loops_number);
     let is_mounted = use_signal(|| false);

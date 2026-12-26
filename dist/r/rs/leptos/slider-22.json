@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/slider/slider_22.rs",
       "type": "registry:component",
       "target": "src/components/slider/slider_22.rs",
-      "sha256": "1b4bd796780ad901b5171c5b2b924fbe4f8234e042d28620ab5a344cd52bb33c",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::Orientation;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// One thumb on an upright track.\n#[component]\npub fn Slider22() -> impl IntoView {\n    let default_value = vec![5.0];\n    let thumb_labels = vec![\"Gain\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Gain\"</Label>\n            <div class=\"flex h-40 justify-center\">\n                <Slider\n                    default_value=default_value\n                    max=10.0\n                    orientation=Orientation::Vertical\n                    thumb_labels=thumb_labels\n                />\n            </div>\n        </div>\n    }\n}\n"
+      "sha256": "14ef49f06a9a431992a0b569d5c39d9d4fbc9b03886c73ddbd186ad42bb6c91a",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::Orientation;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n#[component]\npub fn Slider22() -> impl IntoView {\n    let default_value = vec![5.0];\n    let thumb_labels = vec![\"Gain\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Gain\"</Label>\n            <div class=\"flex h-40 justify-center\">\n                <Slider\n                    default_value=default_value\n                    max=10.0\n                    orientation=Orientation::Vertical\n                    thumb_labels=thumb_labels\n                />\n            </div>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

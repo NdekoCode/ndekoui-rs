@@ -27,7 +27,6 @@ pub fn aria_current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The one highlight of the active row. It travels from the old row to the new one.
 #[component]
 pub fn ActiveRowIndicator(group: TravelGroup) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -43,7 +42,6 @@ pub fn ActiveRowIndicator(group: TravelGroup) -> Element {
     }
 }
 
-/// A person's face, drawn from their name.
 #[component]
 pub fn PersonAvatar(person: &'static Person, #[props(default)] class: &'static str) -> Element {
     rsx! {

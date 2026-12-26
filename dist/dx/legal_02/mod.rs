@@ -28,21 +28,16 @@ const CUSTOMIZE: &str = "[data-customize]";
 
 const DIALOG_TITLE: &str = "[data-dialog-title]";
 
-/// Where `FOCUS_LATER` takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where `FOCUS_LATER` takes the selector of the element to focus.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Puts the focus, on the next frame, on the element the selector finds in the block. A script
-/// moves the focus, since Dioxus desktop and mobile run Rust outside the webview.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`)?.focus();
 });
 "#;
 
-/// Once a choice exists the banner is gone, so the focus goes back to the way to it.
 fn return_focus_of(has_choice: bool) -> &'static str {
     if has_choice {
         return SETTINGS;
@@ -50,7 +45,6 @@ fn return_focus_of(has_choice: bool) -> &'static str {
     CUSTOMIZE
 }
 
-/// Puts the focus, on the next frame, on the element `selector` finds in the block.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -62,9 +56,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = document::eval(&source);
 }
 
-/// A consent banner on a page it never covers: rejecting takes one press, as accepting does,
-/// and Customize opens a dialog with a switch for each kind of cookie. Once a choice is saved,
-/// Cookie settings at the foot of the page leads back to it.
 #[component]
 pub fn Legal02() -> Element {
     let session = use_session(SessionConfig::new(
@@ -84,7 +75,6 @@ pub fn Legal02() -> Element {
     let can_replay = session.is_finished() && !is_autoplaying;
     let page_inert = inert_of(state.is_dialog_open);
     let guide_label = format!("{SITE_NAME} guide");
-    // Every choice saves a consent, so the focus goes to the way back to it.
     let decide = move |action: ConsentAction| {
         session.act(action);
         focus_later(session.mark(), SETTINGS);

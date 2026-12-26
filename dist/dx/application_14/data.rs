@@ -14,7 +14,6 @@ pub struct Brand {
     pub name: &'static str,
 }
 
-/// The invented company the workflow belongs to.
 pub const BRAND: Brand = Brand { name: "Alderbank" };
 
 pub struct Person {
@@ -23,7 +22,6 @@ pub struct Person {
     pub role: &'static str,
 }
 
-/// Invented people of an invented shop: the ones a step can ask before it goes on.
 pub static PEOPLE: [Person; 3] = [
     Person {
         id: PersonId::Maren,
@@ -286,7 +284,6 @@ fn route_step() -> Step {
     Step::Branch(route)
 }
 
-/// `WORKFLOW`.
 pub fn workflow() -> Workflow {
     let trigger = TriggerStep {
         id: "trigger".to_string(),
@@ -325,7 +322,6 @@ pub struct DemoStep {
     pub instructions: &'static str,
 }
 
-/// What the demonstration adds to the Delivery branch, under the step it selects first.
 pub const DEMO_STEP: DemoStep = DemoStep {
     id: "draft",
     name: "Draft the update",

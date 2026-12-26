@@ -3,7 +3,6 @@ use ndekoui_dioxus::motion::{
     CubicBezier, Length, PresenceMotion, Target, Transition, TravelGroup, use_travel,
 };
 
-/// How a swapped content crossfades.
 pub const SWAP_TRANSITION: Transition =
     Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
@@ -128,7 +127,6 @@ const CHIP_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a swap changes: an icon shrinks out of focus, a label only blurs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SwapKind {
     #[default]
@@ -136,7 +134,6 @@ pub enum SwapKind {
     Label,
 }
 
-/// How a swapped content leaves and arrives.
 pub fn swap_variants_of(should_reduce_motion: bool, kind: SwapKind) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_SWAP;
@@ -147,8 +144,6 @@ pub fn swap_variants_of(should_reduce_motion: bool, kind: SwapKind) -> PresenceM
     ICON_SWAP
 }
 
-/// A row added to or removed from a list: its height opens or collapses,
-/// so the rows after it slide.
 pub fn row_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE;
@@ -170,8 +165,6 @@ pub fn morph_of(should_reduce_motion: bool) -> Transition {
     MORPH_SPRING
 }
 
-/// The mark behind the picked choice of a group; it travels to the next
-/// pick, as an element with a `layoutId`.
 #[component]
 pub fn TravelMark(travel: TravelGroup, transition: Transition, class: &'static str) -> Element {
     let mark = use_travel(travel, transition);

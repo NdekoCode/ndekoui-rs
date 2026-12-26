@@ -20,8 +20,8 @@
       "path": "registry/dioxus/components/notification/notification_21.rs",
       "type": "registry:component",
       "target": "src/components/notification/notification_21.rs",
-      "sha256": "06b266ffadf12852ecd65c640aaed214d591355e67ac02723ef94a4ff645f79b",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastAction, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nfn undo_move() {\n    toast::message(\"Task moved back to In review\", ToastOptions::new());\n}\n\nfn show_task_moved() {\n    let undo = ToastAction::new(\"Undo\", |_| undo_move());\n    let options = ToastOptions::new()\n        .description(\"Design review, in Atlas Redesign\")\n        .action(undo);\n    toast::message(\"Task moved to Done\", options);\n}\n\n/// A toast with a description and an Undo action.\n#[component]\npub fn Notification21() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            onclick: move |_| show_task_moved(),\n            \"Show toast with undo\"\n        }\n    }\n}\n"
+      "sha256": "bbeb5a10578c48025bef3de72e1ed0bac38c327b23042730b787988ec5c8c126",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastAction, ToastOptions};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\nfn undo_move() {\n    toast::message(\"Task moved back to In review\", ToastOptions::new());\n}\n\nfn show_task_moved() {\n    let undo = ToastAction::new(\"Undo\", |_| undo_move());\n    let options = ToastOptions::new()\n        .description(\"Design review, in Atlas Redesign\")\n        .action(undo);\n    toast::message(\"Task moved to Done\", options);\n}\n\n#[component]\npub fn Notification21() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            onclick: move |_| show_task_moved(),\n            \"Show toast with undo\"\n        }\n    }\n}\n"
     }
   ],
   "categories": [

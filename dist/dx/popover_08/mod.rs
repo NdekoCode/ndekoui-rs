@@ -58,7 +58,6 @@ fn notice_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     NOTICE_VARIANTS
 }
 
-/// A short form that confirms when the message is sent.
 #[component]
 pub fn Popover08() -> Element {
     let mut message = use_signal(|| "".to_string());

@@ -4,7 +4,6 @@ use crate::components::company_mark::{CompanyMark, CompanyMarkSize};
 
 use super::data::{ARTICLE, SITE_NAME};
 
-/// The page the banner sits on: a guide on the site of a fictional product, there to be read.
 #[component]
 pub fn SitePage(aside: Element) -> Element {
     rsx! {

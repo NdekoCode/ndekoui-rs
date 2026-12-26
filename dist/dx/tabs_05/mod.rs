@@ -34,7 +34,6 @@ const INDICATOR: &str = "pointer-events-none absolute bottom-0 left-0 h-0.5 w-(-
 
 const TAB: &str = "h-8 rounded-md px-2.5 hover:bg-foreground/5";
 
-/// Tabs that tint on hover above a sliding primary line.
 #[component]
 pub fn Tabs05() -> Element {
     rsx! {

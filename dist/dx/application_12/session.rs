@@ -10,7 +10,6 @@ use super::data::{
     ANSWER, FAILING_RUN, FILES, HUNKS, PASSING_RUN, PanelTab, StepId, TASK, step_of,
 };
 
-/// Where the session stands, in the order it moves through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Stage {
     Idle,
@@ -22,8 +21,6 @@ pub enum Stage {
     Declined,
 }
 
-/// `Failing` and `Passing` are the two runs while their output still
-/// streams.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TestRun {
     NoRun,
@@ -48,7 +45,6 @@ pub enum Decision {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepRun {
     pub id: StepId,
-    /// Running or done.
     pub status: CallStatus,
     pub timespan: Timespan,
 }
@@ -125,8 +121,6 @@ pub fn is_over(stage: Stage) -> bool {
     is_opened || is_declined
 }
 
-/// A person who takes over while the task is being typed sends the whole
-/// task, not the half that was typed.
 fn task_of(draft: &str) -> String {
     let trimmed = draft.trim();
     let is_unfinished_demo = TASK.starts_with(trimmed);
@@ -136,8 +130,6 @@ fn task_of(draft: &str) -> String {
     trimmed.to_string()
 }
 
-/// What Send would post now: the task, then follow-ups once the run is
-/// over. `None` while the agent works.
 pub fn sendable_text_of(state: &CodingState) -> Option<String> {
     if state.task.is_none() {
         let task = task_of(&state.draft);
@@ -244,7 +236,6 @@ fn hunk_started(state: &CodingState) -> CodingState {
     }
 }
 
-/// The page after the fix exists once the tests pass, never before.
 fn previewed(state: &CodingState, view: PageVersion) -> CodingState {
     let is_after = view == PageVersion::After;
     let has_passed = state.test_run == TestRun::Passed;
@@ -258,8 +249,6 @@ fn previewed(state: &CodingState, view: PageVersion) -> CodingState {
     }
 }
 
-/// The panel follows the agent from tab to tab until a person picks one
-/// themselves.
 fn focused(state: &CodingState, tab: PanelTab) -> CodingState {
     if !state.is_following_agent {
         return state.clone();
@@ -352,8 +341,6 @@ pub const LOG_MS: u32 = 110;
 
 pub const ANSWER_WORD_MS: u32 = 45;
 
-/// A stream is given a little longer than its lines need, so its last line
-/// lands before the next step.
 const STREAM_MARGIN_MS: f64 = 200.0;
 
 const KEY_MS: u64 = 34;
@@ -420,8 +407,6 @@ fn sheet(after: f64, is_open: bool) -> Step {
     SessionStep::new(after, CodingAction::Sheet(is_open)).by(StepBy::Demo)
 }
 
-/// The test is written and seen to fail before a line of the fix: that is
-/// what a reviewer wants to see first.
 fn opening() -> Vec<Step> {
     let send = SessionStep::new(500.0, CodingAction::Sent)
         .by(StepBy::Person)
@@ -504,8 +489,6 @@ fn closing() -> Vec<Step> {
     vec![allow, SessionStep::new(open_after, CodingAction::Opened)]
 }
 
-/// Under reduced motion the work is done, the tests show green and the
-/// pull request waits for an answer.
 fn resting() -> CodingState {
     let asked = resting_of(initial(), &opening(), apply_at);
     CodingState {
@@ -515,8 +498,6 @@ fn resting() -> CodingState {
     }
 }
 
-/// The coding session: a bug is described, the agent reads, proves it with
-/// a failing test, fixes it, then asks before it opens a pull request.
 pub fn session() -> SessionConfig<CodingState, CodingAction> {
     let mut script = opening();
     script.extend(closing());

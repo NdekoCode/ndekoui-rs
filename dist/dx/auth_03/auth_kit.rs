@@ -159,8 +159,6 @@ fn BrandMark() -> Element {
     }
 }
 
-/// A focused page: the window colour, the mark and its name, one card in
-/// the middle.
 #[component]
 pub fn AuthFrame(footer: &'static str, children: Element) -> Element {
     rsx! {
@@ -183,8 +181,6 @@ pub fn AuthFrame(footer: &'static str, children: Element) -> Element {
     }
 }
 
-/// What one step shows: the swap keeps the last content of a step that
-/// leaves, as the React item keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct StepContent {
     key: &'static str,
@@ -195,7 +191,6 @@ fn key_of_content(content: &StepContent) -> &'static str {
     content.key
 }
 
-/// One step, entering, at rest or leaving.
 #[component]
 fn StepRow(content: StepContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -211,7 +206,6 @@ fn StepRow(content: StepContent, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// The card resizes around it while one step gives way to the next.
 #[component]
 pub fn StepSwap(step_key: &'static str, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -234,7 +228,6 @@ pub fn StepSwap(step_key: &'static str, children: Element) -> Element {
     }
 }
 
-/// The step's mark: its icon on a raised tile.
 #[component]
 pub fn MarkTile(children: Element) -> Element {
     rsx! {
@@ -244,15 +237,12 @@ pub fn MarkTile(children: Element) -> Element {
     }
 }
 
-/// Puts the focus on a mounted element.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
     });
 }
 
-/// The step's mark, title and lead. With `auto_focus_title` the title takes
-/// the focus when the step opens, so screen readers hear where they are.
 #[component]
 pub fn CardHead(
     mark: Element,
@@ -281,15 +271,12 @@ pub fn CardHead(
     }
 }
 
-/// Rendered inside a `Field`, so the error is tied to its control. It grows
-/// in and folds away.
 #[component]
 pub fn ErrorPresence(error: Option<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = error_variants_of(should_reduce_motion());
     let has_error = error.is_some();
     let presence = use_presence(has_error, motion);
-    // The error folds away with the last words it showed.
     let mut kept_error = use_hook(|| CopyValue::new(String::new()));
     if let Some(text) = error {
         kept_error.set(text);
@@ -308,7 +295,6 @@ pub fn ErrorPresence(error: Option<String>) -> Element {
     }
 }
 
-/// The working spinner, as a list of none or one.
 fn spinners_of(is_working: bool) -> Vec<&'static str> {
     if is_working {
         return vec!["spinner"];
@@ -323,7 +309,6 @@ fn working_label_of(is_working: bool, label: &'static str, working_label: &'stat
     label.to_string()
 }
 
-/// The spinner, entering and leaving its place.
 #[component]
 fn SpinnerRow(presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -339,7 +324,6 @@ fn SpinnerRow(presence: PresenceRow, motion: PresenceMotion) -> Element {
     }
 }
 
-/// One label, entering and leaving its place.
 #[component]
 fn LabelRow(
     label: String,
@@ -360,8 +344,6 @@ fn LabelRow(
     }
 }
 
-/// Becomes its working state in place: a spinner joins the label and the
-/// pill resizes to it.
 #[component]
 pub fn SubmitButton(label: &'static str, working_label: &'static str, is_working: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -407,7 +389,6 @@ pub fn SubmitButton(label: &'static str, working_label: &'static str, is_working
     }
 }
 
-/// A label that swaps in place as its text changes, the box resizing to it.
 #[component]
 pub fn SwapLabel(text: String) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -432,8 +413,6 @@ pub fn SwapLabel(text: String) -> Element {
     }
 }
 
-/// Counts down once a second while it is above zero. Setting the seconds
-/// starts it again.
 pub fn use_countdown() -> Signal<u32> {
     let mut seconds = use_signal(|| 0_u32);
     use_cleanup_effect(move || {
@@ -448,7 +427,6 @@ pub fn use_countdown() -> Signal<u32> {
     seconds
 }
 
-/// The seconds as a clock, as `0:30`.
 pub fn clock_of(total_seconds: u32) -> String {
     let minutes = total_seconds / 60;
     let seconds = total_seconds % 60;

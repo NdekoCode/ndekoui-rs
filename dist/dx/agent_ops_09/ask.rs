@@ -26,10 +26,8 @@ const AVERAGE_WORDS: [&str; 3] = ["average", "avg", "mean"];
 
 const COUNT_WORDS: [&str; 3] = ["count", "many", "number"];
 
-/// After one of these the next dimensions become rows.
 const ROW_WORDS: [&str; 2] = ["by", "and"];
 
-/// After one of these the next dimension becomes the column.
 const COLUMN_WORDS: [&str; 4] = ["per", "across", "each", "over"];
 
 const FAILED_WORDS: [&str; 3] = ["failed", "failing", "failures"];
@@ -38,7 +36,6 @@ const DONE_WORDS: [&str; 4] = ["done", "finished", "successful", "succeeded"];
 
 const MAX_ROWS: usize = 2;
 
-/// Letters, digits and spaces stay; anything else becomes a space.
 fn letter_or_space(character: char) -> char {
     let is_letter = character.is_ascii_lowercase();
     let is_digit = character.is_ascii_digit();
@@ -82,8 +79,6 @@ fn aggregation_of(words: &[String]) -> Aggregation {
     Aggregation::Sum
 }
 
-/// A day is named in full or by its first letters: monday and mon both
-/// mean Mon.
 fn matches_word(word: &str, value_word: &str, dimension: DimensionId) -> bool {
     if dimension == DimensionId::Day {
         return word.starts_with(value_word);
@@ -104,8 +99,6 @@ fn is_named(words: &[String], value: &str, dimension: DimensionId) -> bool {
         .all(|value_word| names_word(words, value_word, dimension))
 }
 
-/// "claude sonnet" or "coder" in the question keeps only that value of
-/// its dimension.
 fn named_filters_of(words: &[String]) -> Vec<FilterSpec> {
     let mut filters = Vec::new();
     for dimension in DIMENSIONS {
@@ -155,8 +148,6 @@ enum Target {
     Columns,
 }
 
-/// Walks the words: "by" sends the next dimensions to the rows, "per"
-/// sends the next one to the column.
 fn placement_of(words: &[String]) -> Placement {
     let mut placement = Placement {
         rows: Vec::new(),
@@ -195,9 +186,6 @@ fn placement_of(words: &[String]) -> Placement {
     placement
 }
 
-/// Reads a plain question into the four wells with a handful of word
-/// lists: no model is called. It returns nothing when the question names
-/// no field.
 pub fn wells_of_question(text: &str) -> Option<Wells> {
     let words = words_of(text);
     let measure = words.iter().find_map(|word| measure_of(word));

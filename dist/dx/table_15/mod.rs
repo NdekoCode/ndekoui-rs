@@ -73,14 +73,12 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The edge a pinned column sticks to.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum PinSide {
     Left,
     Right,
 }
 
-/// The pinned columns of each edge, in the order they were pinned.
 #[derive(Clone, Default, PartialEq)]
 struct Pinning {
     left: Vec<EmployeeColumn>,
@@ -111,7 +109,6 @@ fn side_of(pinning: &Pinning, column: EmployeeColumn) -> Option<PinSide> {
     None
 }
 
-/// The pinning once `column` moved to `side`, or out of both edges.
 fn pinned(pinning: &Pinning, column: EmployeeColumn, side: Option<PinSide>) -> Pinning {
     let mut left = pinning.left.clone();
     let mut right = pinning.right.clone();
@@ -125,7 +122,6 @@ fn pinned(pinning: &Pinning, column: EmployeeColumn, side: Option<PinSide>) -> P
     Pinning { left, right }
 }
 
-/// The columns as the table draws them: left pins, the rest, right pins.
 fn ordered_columns(pinning: &Pinning) -> Vec<EmployeeColumn> {
     let mut columns = pinning.left.clone();
     for column in EMPLOYEE_COLUMNS {
@@ -146,8 +142,6 @@ fn pinned_attribute_of(side: Option<PinSide>) -> Option<&'static str> {
     }
 }
 
-/// The edge a pinned column draws its line on: the last left pin, the
-/// first right pin.
 fn pin_edge_of(pinning: &Pinning, column: EmployeeColumn) -> Option<&'static str> {
     let is_last_left = pinning.left.last() == Some(&column);
     if is_last_left {
@@ -160,7 +154,6 @@ fn pin_edge_of(pinning: &Pinning, column: EmployeeColumn) -> Option<&'static str
     None
 }
 
-/// The widths of the left pins before `column`.
 fn offset_from_left(pins: &[EmployeeColumn], column: EmployeeColumn, sizes: &Sizes) -> f64 {
     let mut offset = 0.0;
     for pin in pins {
@@ -172,7 +165,6 @@ fn offset_from_left(pins: &[EmployeeColumn], column: EmployeeColumn, sizes: &Siz
     offset
 }
 
-/// The widths of the right pins after `column`.
 fn offset_from_right(pins: &[EmployeeColumn], column: EmployeeColumn, sizes: &Sizes) -> f64 {
     let mut offset = 0.0;
     for pin in pins.iter().rev() {
@@ -206,7 +198,6 @@ fn control_key_of(side: Option<PinSide>) -> &'static str {
     "unpinned"
 }
 
-/// The button that unpins a pinned column, or the menu that pins it.
 fn pin_control(control: &str, column: EmployeeColumn, pinning: Signal<Pinning>) -> Element {
     let label = label_of(column);
     let mut pinning = pinning;
@@ -250,8 +241,6 @@ fn pin_control(control: &str, column: EmployeeColumn, pinning: Signal<Pinning>) 
     }
 }
 
-/// The pin control of a column head, swapped as the column is pinned or
-/// unpinned.
 #[component]
 fn SwappingPinControl(column: EmployeeColumn, pinning: Signal<Pinning>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -276,7 +265,6 @@ fn SwappingPinControl(column: EmployeeColumn, pinning: Signal<Pinning>) -> Eleme
     }
 }
 
-/// One control of the swap, entering and leaving its place.
 #[component]
 fn ControlRow(
     control: &'static str,
@@ -298,7 +286,6 @@ fn ControlRow(
     }
 }
 
-/// The head of a column: its label, its pin control and its resize edge.
 #[component]
 fn PinnableHead(column: EmployeeColumn, pinning: Signal<Pinning>, sizes: Sizes) -> Element {
     let index = column as usize;
@@ -324,7 +311,6 @@ fn PinnableHead(column: EmployeeColumn, pinning: Signal<Pinning>, sizes: Sizes) 
     }
 }
 
-/// Stick a column to the left or right edge while the rest scrolls.
 #[component]
 pub fn Table15() -> Element {
     let pinning = use_signal(Pinning::default);

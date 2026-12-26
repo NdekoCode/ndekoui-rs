@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_01.rs",
       "type": "registry:component",
       "target": "src/components/input/input_01.rs",
-      "sha256": "be12ba586eb187e3c846d261c1e6a123d47f512e05f368d3c8aed161421d52b1",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An email field with its label above.\n#[component]\npub fn Input01() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
+      "sha256": "8a109cedeaaf396c419fc784dd30c169ba83a3c304fd738cb3df1094654b7ad3",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input01() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

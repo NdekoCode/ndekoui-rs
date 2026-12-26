@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/switch/switch_02.rs",
       "type": "registry:component",
       "target": "src/components/switch/switch_02.rs",
-      "sha256": "f2b26a301768691a269fd0d679a54d79e4311b66696995267da4a816f816d7f7",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SMALL_SWITCH: &str = concat!(\n    \"h-4 w-6 \",\n    \"[&_[data-slot=switch-thumb]]:size-3 \",\n    \"[&_[data-slot=switch-thumb][data-checked]]:translate-x-2 \",\n    \"active:[&_[data-slot=switch-thumb]]:w-4 \",\n    \"active:[&_[data-slot=switch-thumb][data-checked]]:translate-x-1\",\n);\n\n/// A smaller track and thumb for dense rows.\n#[component]\npub fn Switch02() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <Switch id=id.clone() class=SMALL_SWITCH />\n            <Label attr:r#for=id.clone() class=\"sr-only\">\"Compact mode\"</Label>\n        </div>\n    }\n}\n"
+      "sha256": "7fb29302415a22c81c69569921eb0bf68d34bf357dc39516d83a586a81e639b4",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\nconst SMALL_SWITCH: &str = concat!(\n    \"h-4 w-6 \",\n    \"[&_[data-slot=switch-thumb]]:size-3 \",\n    \"[&_[data-slot=switch-thumb][data-checked]]:translate-x-2 \",\n    \"active:[&_[data-slot=switch-thumb]]:w-4 \",\n    \"active:[&_[data-slot=switch-thumb][data-checked]]:translate-x-1\",\n);\n\n#[component]\npub fn Switch02() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <Switch id=id.clone() class=SMALL_SWITCH />\n            <Label attr:r#for=id.clone() class=\"sr-only\">\"Compact mode\"</Label>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

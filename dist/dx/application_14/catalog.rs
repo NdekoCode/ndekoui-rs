@@ -69,7 +69,6 @@ impl PaletteEntry {
     }
 }
 
-/// `GROUP_WORD[group]`.
 pub fn group_word_of(group: PaletteGroup) -> &'static str {
     match group {
         PaletteGroup::Models => "Models",
@@ -119,7 +118,6 @@ fn logic_entries() -> Vec<PaletteEntry> {
     ]
 }
 
-/// `PALETTE`.
 pub fn palette() -> Vec<PaletteEntry> {
     let mut entries: Vec<PaletteEntry> = MODELS.iter().map(entry_of_model).collect();
     entries.extend(logic_entries());
@@ -135,7 +133,6 @@ pub fn entry_of(id: &str) -> Option<PaletteEntry> {
     palette().into_iter().find(|entry| entry.id() == id)
 }
 
-/// Agents take the series colours in their fixed order, so the third agent of a flow is always the third colour.
 const SERIES_ORDER: [SeriesSlot; 5] = [
     SeriesSlot::One,
     SeriesSlot::Two,
@@ -232,7 +229,6 @@ fn agent_step_of(model_id: ModelId, id: &str, series: SeriesSlot) -> Step {
     })
 }
 
-/// A step as it lands on the canvas: ready to run, with the first action of its product and plain settings.
 pub fn step_of_entry(entry: &PaletteEntry, id: &str, series: SeriesSlot) -> Step {
     match entry {
         PaletteEntry::Logic { logic, .. } => logic_step_of(*logic, id),

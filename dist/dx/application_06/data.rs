@@ -52,8 +52,6 @@ pub struct PastSession {
     pub summary: &'static str,
 }
 
-/// Invented sessions of an invented company. They open as read-only
-/// summaries.
 pub const PAST_SESSIONS: &[PastSession] = &[
     PastSession {
         id: "stock",
@@ -111,7 +109,6 @@ pub fn past_session_of(id: &str) -> &'static PastSession {
     found.unwrap_or(&PAST_SESSIONS[0])
 }
 
-/// How hard the agent thinks, from 1 to 5.
 pub type Effort = u8;
 
 pub const EFFORTS: [Effort; 5] = [1, 2, 3, 4, 5];
@@ -427,8 +424,6 @@ pub const THOUGHT_USD: f64 = 0.004;
 
 pub const ANSWER_USD: f64 = 0.005;
 
-/// Thinking harder costs more: the price of a step follows the effort it
-/// was asked at.
 pub fn effort_rate_of(effort: Effort) -> f64 {
     match effort {
         1 => 0.5,
@@ -451,7 +446,6 @@ pub struct Invoice {
     pub days_late: u32,
 }
 
-/// Invented customers and amounts. The figures are illustrative.
 pub const UNPAID: &[Invoice] = &[
     Invoice {
         customer: "Patrick Mbuyi",

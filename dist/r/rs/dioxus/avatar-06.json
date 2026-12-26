@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/avatar/avatar_06.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_06.rs",
-      "sha256": "70c3fd1e840a107ecf28918e7bfdb4d7f0d450486b6cb7e6ff50cb5e0b1b2f44",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with a grey dot for someone offline.\n#[component]\npub fn Avatar06() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n            span { class: \"border-card bg-muted-foreground absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2\",\n                span { class: \"sr-only\", \"Offline\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "f0838c77c53d9fe46935fdb85e3b9721164c4d4f35364c015e236a9b0d6dd545",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n#[component]\npub fn Avatar06() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n            span { class: \"border-card bg-muted-foreground absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2\",\n                span { class: \"sr-only\", \"Offline\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

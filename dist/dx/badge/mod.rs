@@ -30,15 +30,11 @@ impl BadgeVariant {
     }
 }
 
-/// The classes of a badge, as `badgeVariants` gives them, also for a badge
-/// drawn on another element, such as a link.
 pub fn badge_variants(variant: BadgeVariant) -> String {
     let parts = [BADGE_BASE, variant.class()];
     parts.join(" ")
 }
 
-/// A soft status pair, readable in both themes. Its other attributes reach
-/// the `<span>` through `attributes`.
 #[component]
 pub fn Badge(
     #[props(default)] variant: BadgeVariant,

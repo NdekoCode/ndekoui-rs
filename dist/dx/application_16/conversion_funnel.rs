@@ -9,7 +9,6 @@ use super::data::STAGES;
 use super::format::{COUNT_FORMAT, percent_of};
 use super::period_data::PeriodData;
 
-/// The narrowest a bar gets, so the last stage stays a bar and not a line.
 const MIN_SHARE: f64 = 0.16;
 
 const PRECISE_PERCENT: NumberFormatOptions = NumberFormatOptions {
@@ -18,8 +17,6 @@ const PRECISE_PERCENT: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// The first three stages are the primary colour, fading as the funnel narrows. The last one
-/// is a customer won.
 const BAR_FILL: [&str; 4] = [
     "bg-primary/90",
     "bg-primary/72",
@@ -31,8 +28,6 @@ const BAR: &str = "absolute inset-0 transition-[clip-path] duration-500 ease-(--
 
 const RATE: &str = "text-muted-foreground hidden w-9 justify-end text-xs @sm/card:inline-flex";
 
-/// Counts fall faster than a person can read bars, so a bar is as wide as the square root of
-/// its count.
 fn width_share_of(count: f64, first: f64) -> f64 {
     if first == 0.0 {
         return MIN_SHARE;
@@ -67,7 +62,6 @@ fn invisible_if(is_hidden: bool) -> &'static str {
     ""
 }
 
-/// One stage of the funnel, as its bar and its figures.
 struct StageRow {
     label: &'static str,
     count: f64,
@@ -99,7 +93,6 @@ fn stage_rows_of(funnel: &[f64]) -> Vec<StageRow> {
     rows
 }
 
-/// How many leads reach each stage, and how many of the stage before move on.
 #[component]
 pub fn ConversionFunnel(data: &'static PeriodData) -> Element {
     let first = data.funnel[0];

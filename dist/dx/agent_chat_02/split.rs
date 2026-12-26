@@ -14,8 +14,6 @@ const HANDLE: &str = "group/handle focus-visible:ring-ring/25 hidden w-3 shrink-
 
 const HANDLE_LINE: &str = "bg-foreground/15 group-hover/handle:bg-foreground/35 group-active/handle:bg-primary h-8 w-1 rounded-full transition-colors duration-150";
 
-/// Keeps the pointer on the handle under it while it drags, even off its
-/// edges.
 const CAPTURE: &str = r#"
 const handle = document.elementFromPoint(__X__, __Y__)?.closest('[role="separator"]');
 try {
@@ -38,7 +36,6 @@ fn split_from_key(key: &Key, split: f64) -> Option<f64> {
     }
 }
 
-/// The width of the conversation as the container's `--split`.
 pub fn split_value_of(split: f64) -> String {
     format!("{split}%")
 }
@@ -51,11 +48,9 @@ fn capture_pointer(event: &PointerEvent) {
     let script = CAPTURE.replace("__X__", &x);
     let script = script.replace("__Y__", &y);
     let script = script.replace("__POINTER__", &pointer);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// The share of the container left of the pointer, in percent.
 async fn percent_of(container: Option<Rc<MountedData>>, client_x: f64) -> Option<f64> {
     let container = container?;
     let rect = container.get_client_rect().await.ok()?;
@@ -64,12 +59,9 @@ async fn percent_of(container: Option<Rc<MountedData>>, client_x: f64) -> Option
     Some(share * 100.0)
 }
 
-/// While it is dragged the width goes out through `on_drag`; the split
-/// hears about it once, on release.
 #[component]
 pub fn ResizeHandle(
     split: f64,
-    /// The element whose `--split` the handle drives.
     container: Signal<Option<Rc<MountedData>>>,
     on_drag: EventHandler<f64>,
     on_split_change: EventHandler<f64>,

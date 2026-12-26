@@ -4,7 +4,6 @@ pub struct Person {
     pub name: &'static str,
 }
 
-/// The person answering the inbox.
 pub const ME: Person = Person {
     name: "Lena Brandt",
 };
@@ -14,7 +13,6 @@ pub struct Agent {
     pub series: SeriesSlot,
 }
 
-/// The agent that sorted the inbox and wrote the drafts.
 pub const WRITER: Agent = Agent {
     name: "Writer",
     series: SeriesSlot::Three,
@@ -58,7 +56,6 @@ pub struct Article {
     pub title: &'static str,
 }
 
-/// Invented help center articles.
 pub const ARTICLES: &[Article] = &[
     Article {
         id: 1,
@@ -114,16 +111,12 @@ pub struct Conversation {
     pub company: &'static str,
     pub subject: &'static str,
     pub received_ago: &'static str,
-    /// Why the agent sorted it under its topic, in a few words.
     pub reason: &'static str,
     pub message: &'static str,
-    /// The replies the agent wrote. Regenerate goes from one to the next.
     pub drafts: &'static [&'static str],
-    /// The help articles the replies are drawn from.
     pub sources: &'static [u32],
 }
 
-/// Invented customers, companies and messages.
 pub const CONVERSATIONS: &[Conversation] = &[
     Conversation {
         id: "locked-out",

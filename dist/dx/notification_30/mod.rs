@@ -51,7 +51,6 @@ const PREFERENCES: [Preference; 5] = [
     },
 ];
 
-/// Whether each kind of notification is on.
 #[derive(Clone, Copy, PartialEq)]
 struct Enabled {
     mention: bool,
@@ -133,15 +132,12 @@ fn stop(mut timer: CopyValue<Option<Task>>) {
     }
 }
 
-/// Waits `SAVE_DELAY_MS`, then marks the change saved.
 async fn finish_saving(mut state: Signal<SaveState>, mut timer: CopyValue<Option<Task>>) {
     wait_ms(SAVE_DELAY_MS).await;
     timer.set(None);
     state.set(SaveState::Saved);
 }
 
-/// Saving at each change, then saved once the last change has waited
-/// `SAVE_DELAY_MS`.
 fn use_save_state() -> (SaveState, impl FnMut() + Copy) {
     let mut state = use_signal(|| SaveState::Idle);
     let mut timer = use_hook(|| CopyValue::new(None::<Task>));
@@ -155,7 +151,6 @@ fn use_save_state() -> (SaveState, impl FnMut() + Copy) {
     (state(), save)
 }
 
-/// One kind of notification with the switch that turns it on or off.
 #[component]
 fn PreferenceRow(
     preference: Preference,
@@ -190,7 +185,6 @@ fn PreferenceRow(
     }
 }
 
-/// The kinds of notification to receive, saved as soon as one changes.
 #[component]
 pub fn Notification30() -> Element {
     let title_id = use_id();

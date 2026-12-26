@@ -58,7 +58,6 @@ const AGENTS: [PulseAgent; 3] = [
     },
 ];
 
-/// A planner handing work to three agents, who call five tools.
 #[component]
 pub fn Illustration03() -> Element {
     rsx! {

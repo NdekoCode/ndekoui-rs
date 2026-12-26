@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{
@@ -20,23 +19,17 @@ const SECTION_LABEL: &str = "text-muted-foreground mb-1.5 text-xs font-medium";
 
 const VALUE_BOX: &str = "bg-foreground/[0.03] dark:bg-foreground/[0.05] rounded-lg p-2.5 font-mono text-xs leading-relaxed";
 
-/// Where a tool call stands, as the AI SDK names it.
 #[allow(dead_code, reason = "an app uses only some of the states")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ToolState {
-    /// `input-streaming`: the call is being written.
     #[default]
     InputStreaming,
-    /// `input-available`: the call runs.
     InputAvailable,
-    /// `output-available`: the call answered.
     OutputAvailable,
-    /// `output-error`: the call failed.
     OutputError,
 }
 
 impl ToolState {
-    /// The AI SDK's name, the value of the card's `data-state`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::InputStreaming => "input-streaming",
@@ -82,10 +75,8 @@ impl ToolState {
     }
 }
 
-/// A tool call, as the AI SDK hands it over.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ToolPart {
-    /// The tool's name.
     pub r#type: String,
     pub state: ToolState,
     pub input: Option<JsonObject>,
@@ -94,7 +85,6 @@ pub struct ToolPart {
     pub error_text: Option<String>,
 }
 
-/// The input, unless it has no member.
 fn filled_record_of(record: Option<JsonObject>) -> Option<JsonObject> {
     let record = record?;
     let is_empty = record.is_empty();
@@ -104,7 +94,6 @@ fn filled_record_of(record: Option<JsonObject>) -> Option<JsonObject> {
     Some(record)
 }
 
-/// The text, unless it is empty: React draws nothing for an empty string.
 fn filled_text_of(text: Option<String>) -> Option<String> {
     let text = text?;
     let is_empty = text.is_empty();
@@ -114,7 +103,6 @@ fn filled_text_of(text: Option<String>) -> Option<String> {
     Some(text)
 }
 
-/// The error, for a call that failed.
 fn visible_error_of(state: ToolState, error_text: Option<String>) -> Option<String> {
     let is_failed = state == ToolState::OutputError;
     if !is_failed {
@@ -130,7 +118,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// A member of the input, as its key and its value's text.
 fn input_line_of(key: &str, value: &JsonValue) -> (String, String) {
     let key_text = key.to_string();
     let value_text = format_value(Some(value));
@@ -146,8 +133,6 @@ fn tool_input_of(input: JsonObject) -> Element {
     }
     let classes = cn(&[VALUE_BOX, "space-y-1"]);
 
-    // The key and its colon stay two text nodes, as React draws them, so
-    // the value starts at the same fraction of a pixel.
     rsx! {
         div {
             div { class: SECTION_LABEL, "Input" }
@@ -190,15 +175,10 @@ fn tool_error_of(error_text: String) -> Element {
     }
 }
 
-/// A card for one tool call: its state, its name, and a fold with its
-/// input, its output or its error. Its other attributes land on the card.
 #[component]
 pub fn Tool(
     tool_part: ToolPart,
-    /// Whether the fold starts open, when the caller does not hold it.
-    #[props(default)]
-    default_open: bool,
-    /// Whether the fold is open, for a caller that holds it.
+    #[props(default)] default_open: bool,
     open: Option<bool>,
     on_open_change: Option<EventHandler<bool>>,
     #[props(into)] class: Option<String>,

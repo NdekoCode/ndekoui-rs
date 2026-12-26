@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::textarea::Textarea;
 
-/// A dimmed field and label that cannot be edited.
 #[component]
 pub fn Textarea09() -> Element {
     let id = use_id();

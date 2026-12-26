@@ -110,8 +110,6 @@ fn initial_state() -> TreeState {
     }
 }
 
-/// The tree reads the menu through the signal, so its rows follow every
-/// move.
 fn tree_config(nodes: Signal<FlatNodes>) -> TreeConfig<NodeItem> {
     let get_item = move |node_id: &str| {
         let nodes = nodes.read();
@@ -165,8 +163,6 @@ fn menu_row(item: TreeItemInstance) -> Element {
     }
 }
 
-/// Rows drag to a new place with the pointer, or with Control+Shift+D and
-/// the arrows; screen readers hear where a drag from the keyboard is.
 #[component]
 pub fn Tree05() -> Element {
     let nodes = use_signal(|| flatten_branches(&SITE_MENU));

@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A card with an error orb for something that failed.
 #[component]
 pub fn Alert03() -> Element {
     rsx! {

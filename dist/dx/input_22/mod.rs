@@ -4,7 +4,6 @@ use crate::components::button::{Button, ButtonVariant};
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// An email field next to an outline Subscribe pill.
 #[component]
 pub fn Input22() -> Element {
     rsx! {

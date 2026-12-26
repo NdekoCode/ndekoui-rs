@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_08.rs",
       "type": "registry:component",
       "target": "src/components/input/input_08.rs",
-      "sha256": "a997050329bb059ea284055d8cbaafc5d3e7d82ab248894488ffbf11228a482e",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field and its label dimmed while it cannot be edited.\n#[component]\npub fn Input08() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\" disabled=true>\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
+      "sha256": "5801eba2a259677c5ac0a7cfd0ca39b244be1babab514f7af889f6146edfe26d",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input08() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\" disabled=true>\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

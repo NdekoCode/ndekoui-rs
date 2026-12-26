@@ -36,7 +36,6 @@ const PROGRESS_FILL: &str = "bg-primary h-full origin-left rounded-full transiti
 const FILE_STATE: &str =
     "text-muted-foreground flex w-[4.5rem] shrink-0 justify-end text-xs tabular-nums";
 
-/// The count turns to the warning tone in the last tenth of the room.
 const NEAR_LIMIT: usize = INSTRUCTIONS_LIMIT * 9 / 10;
 
 fn count_tone_of(count: usize) -> &'static str {
@@ -59,7 +58,6 @@ fn file_state_of(file: &LiveFile) -> String {
     format!("{}%", file.progress)
 }
 
-/// The look of a quiet control the demonstration presses.
 fn pressed_quiet_of(is_pressed: bool) -> &'static str {
     if is_pressed {
         return "scale-[0.94] bg-foreground/[0.07]";
@@ -67,8 +65,6 @@ fn pressed_quiet_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// The model a change presses: the first of `next_values`, when it is one
-/// of the models.
 fn picked_model_of(next_values: &[String]) -> Option<ModelId> {
     let next_value = next_values.first()?;
     let model = MODELS
@@ -81,7 +77,6 @@ fn file_id_of(file: &LiveFile) -> &'static str {
     file.id
 }
 
-/// A titled part of the form, with an optional note beside the title.
 #[component]
 fn Section(title: Element, aside: Option<Element>, children: Element) -> Element {
     rsx! {
@@ -189,7 +184,6 @@ fn FileRow(file: LiveFile, on_remove: EventHandler<&'static str>) -> Element {
     }
 }
 
-/// One file's row, folding in as it comes and out as it goes.
 #[component]
 fn FileItem(
     file: LiveFile,
@@ -209,8 +203,6 @@ fn FileItem(
     }
 }
 
-/// The draft's settings: the model, the instructions, the tools it may
-/// use and the files it reads.
 #[component]
 pub fn Configure(
     state: BuilderState,

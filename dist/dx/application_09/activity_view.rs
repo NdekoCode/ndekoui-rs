@@ -20,10 +20,8 @@ impl EntryMark {
     }
 }
 
-/// What a line of the feed shows.
 #[derive(Clone, PartialEq)]
 pub struct EntryView {
-    /// Who did it: an agent, or `None` when the person did.
     pub agent_id: Option<AgentId>,
     pub text: String,
     pub detail: String,

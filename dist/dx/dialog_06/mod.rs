@@ -53,7 +53,6 @@ const FAQ_ITEMS: [FaqItem; 9] = [
 
 const SCROLL_BODY: &str = "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pt-6 pb-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 focus-visible:ring-inset [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%_-_1.25rem),transparent)]";
 
-/// The actions stay at the bottom while the questions scroll.
 #[component]
 pub fn Dialog06() -> Element {
     let class = cn(&[&button_variants(

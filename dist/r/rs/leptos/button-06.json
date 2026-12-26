@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_06.rs",
       "type": "registry:component",
       "target": "src/components/button/button_06.rs",
-      "sha256": "11cfc67b8ead8dbe1afc924c4022cb4313372040e3722d942a6935b7bd2383dc",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::XIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A grey pill with a cross icon for dismissing.\n#[component]\npub fn Button06() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Secondary>\n            <XIcon class=\"-ms-1 opacity-60\" />\n            \"Dismiss\"\n        </Button>\n    }\n}\n"
+      "sha256": "76dcb8908936d38f3cac7cf11bde9807743242ca4e4324c21e5889cc7b098c2b",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::XIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button06() -> impl IntoView {\n    view! {\n        <Button variant=ButtonVariant::Secondary>\n            <XIcon class=\"-ms-1 opacity-60\" />\n            \"Dismiss\"\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

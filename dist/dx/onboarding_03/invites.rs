@@ -1,4 +1,3 @@
-/// A space, a comma or a semicolon separates addresses.
 fn is_separator(character: char) -> bool {
     let is_space = character.is_whitespace();
     let is_comma = character == ',';
@@ -6,15 +5,11 @@ fn is_separator(character: char) -> bool {
     is_space || is_comma || is_semicolon
 }
 
-/// A space, a comma or a semicolon ends an address as it is typed.
 pub fn ends_an_address(value: &str) -> bool {
     let last = value.chars().next_back();
     last.is_some_and(is_separator)
 }
 
-/// One @ with something before it, and a dot inside what follows. Read by
-/// hand, piece by piece, so a long pasted text can never make the check
-/// slow.
 fn is_email(text: &str) -> bool {
     let Some(at) = text.find('@') else {
         return false;
@@ -34,7 +29,6 @@ fn is_email(text: &str) -> bool {
 
 pub struct Committed {
     pub invites: Vec<String>,
-    /// What could not be read as an address stays in the box.
     pub draft: String,
     pub error: Option<String>,
 }
@@ -49,9 +43,6 @@ fn not_an_address_line_of(rejected: &[String]) -> String {
     format!("{first} and {others} more are not email addresses")
 }
 
-/// Turns what the address box holds into addresses: several can be pasted
-/// at once, separated by spaces, commas or semicolons. One that is already
-/// invited is not added twice.
 pub fn committed_invites(current: &[String], draft: &str) -> Committed {
     let pieces = draft.split(is_separator);
     let typed = pieces.filter(|piece| !piece.is_empty());

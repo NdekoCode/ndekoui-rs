@@ -36,8 +36,6 @@ fn device_id_of(device: &SignedInDevice) -> &'static str {
     device.id
 }
 
-/// One signed-in device: what it is, where, when it was last active, and its Sign out unless it
-/// is this one.
 #[component]
 fn DeviceRow(
     device: SignedInDevice,
@@ -77,7 +75,6 @@ fn DeviceRow(
     }
 }
 
-/// Asks before every other device is signed out: Escape cancels.
 #[component]
 fn SignOutAllConfirm(
     count: usize,
@@ -124,7 +121,6 @@ fn SignOutAllConfirm(
     }
 }
 
-/// A device row that folds away once it is signed out.
 #[component]
 fn DeviceItem(
     device: SignedInDevice,
@@ -145,7 +141,6 @@ fn DeviceItem(
     }
 }
 
-/// A device signed out folds away; the confirm for all of them opens above the list, in place.
 #[component]
 pub fn DeviceList(
     devices: Vec<SignedInDevice>,

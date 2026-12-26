@@ -1,8 +1,3 @@
-//! A globe of dots that a person turns, drawn with WebGL as the `cobe`
-//! library draws ndekoui's: the same shaders, dot map and buffers. cobe is
-//! MIT licensed, Copyright (c) 2021 Shu Ding. The globe runs in the page,
-//! since Dioxus desktop and mobile run Rust outside the webview.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::document::Eval;
@@ -13,15 +8,12 @@ use ndekoui_dioxus::globe::{
 };
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// Latitude, then longitude, in degrees.
 pub type GlobeLocation = (f64, f64);
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GlobeMarker {
     pub location: GlobeLocation,
-    /// `None` takes the globe's `marker_size`.
     pub size: Option<f64>,
-    /// Read to screen readers in the globe's hint.
     pub label: Option<String>,
 }
 
@@ -33,35 +25,20 @@ pub struct GlobeArc {
 
 const DEFAULT_MARKER_SIZE: f64 = 0.05;
 
-/// Seconds of one turn by itself.
 const DEFAULT_TURN_DURATION: f64 = 40.0;
 
-/// Degrees the globe leans towards the viewer when it mounts.
 const DEFAULT_TILT: f64 = 15.0;
 
 const ROOT_CLASS: &str = "relative aspect-square w-full max-w-[600px]";
 
 const HOST_CLASS: &str = "focus-visible:outline-ring size-full cursor-grab touch-pan-y rounded-full [contain:layout_paint_size] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing";
 
-/// What tells the script the globe goes away.
 const CLOSE: &str = "close";
 
-/// The messages that hand the script its settings and its focus.
 const CONFIGURE: &str = "configure";
 
 const FOCUS: &str = "focus";
 
-/// The globe, as page JavaScript: cobe's renderer, cut to what the globe
-/// asks of it (its markers and arcs take the globe's colours, it has no
-/// offset or scale of its own), and React's controller, which turns it and
-/// asks for frames only while it moves and shows. A `["configure",
-/// [markers, arcs, autoRotate, turnDuration, reducedMotion]]` message
-/// hands it its markers (`[latitude, longitude, size]`), arcs (`[from
-/// latitude, from longitude, to latitude, to longitude]`) and motion; a
-/// `["focus", [latitude, longitude]]` message turns it to a place and
-/// holds it there, and `["focus", null]` lets go of it. A nudge on its way
-/// keeps going when the place is let go, so a release and an arrow key in
-/// the same press do not depend on their order.
 const GLOBE_JS: &str = r##"
 await new Promise(requestAnimationFrame);
 const host = document.querySelector(`[data-ndekoui-globe="__MARK__"]`);
@@ -797,25 +774,18 @@ for (const [type, listener] of listeners) {
 controller.destroy();
 "##;
 
-/// A marker as the script takes it: latitude, longitude and size.
 type ScriptMarker = (f64, f64, f64);
 
-/// An arc as the script takes it: from latitude and longitude, to latitude
-/// and longitude.
 type ScriptArc = (f64, f64, f64, f64);
 
-/// What the props hand the script: markers, arcs, auto rotation, seconds
-/// a turn, reduced motion.
 type Settings = (Vec<ScriptMarker>, Vec<ScriptArc>, bool, f64, bool);
 
-/// The number of the next globe on the page.
 static NEXT_GLOBE: AtomicU64 = AtomicU64::new(0);
 
 fn next_globe_number() -> u64 {
     NEXT_GLOBE.fetch_add(1, Ordering::Relaxed)
 }
 
-/// A JavaScript string literal of `text`.
 fn literal_of(text: &str) -> String {
     format!("{text:?}")
 }
@@ -847,15 +817,12 @@ fn script_arc_of(arc: &GlobeArc) -> ScriptArc {
     (from_latitude, from_longitude, to_latitude, to_longitude)
 }
 
-/// What the globe was told last, so a render tells it only what changed,
-/// as React's effects with their dependencies.
 #[derive(Clone, Default, PartialEq)]
 struct Told {
     settings: Option<Settings>,
     focus: Option<Option<GlobeLocation>>,
 }
 
-/// Stops the script the globe runs, if any.
 fn stop(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut kept) = script.try_write() else {
         return;
@@ -867,7 +834,6 @@ fn stop(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(CLOSE);
 }
 
-/// Tells the script what changed since it was last told.
 fn tell(
     script: CopyValue<Option<Eval>>,
     mut told: CopyValue<Told>,
@@ -891,8 +857,6 @@ fn tell(
     }
 }
 
-/// The value of the host's mark, once it has mounted, so the server render
-/// matches React's.
 fn mark_of(number: u64, has_mounted: bool) -> Option<String> {
     if !has_mounted {
         return None;
@@ -908,24 +872,14 @@ fn labels_of(markers: &[GlobeMarker]) -> Vec<String> {
         .collect()
 }
 
-/// A globe of dots a person turns with the pointer or the arrow keys. It
-/// turns to `focus` and holds it there, draws `markers` and `arcs` in the
-/// theme's primary colour, and turns by itself when nothing holds it and
-/// `auto_rotate` lets it. Under reduced motion it jumps where it turns. The
-/// canvas is put in on the page, so the server draws its frame and its
-/// hint: what to do with it, and the labels of its markers.
 #[component]
 pub fn Globe(
     #[props(default)] markers: Vec<GlobeMarker>,
     #[props(default)] arcs: Vec<GlobeArc>,
     #[props(default)] focus: Option<GlobeLocation>,
     #[props(default = true)] auto_rotate: bool,
-    /// Seconds of one turn by itself.
-    #[props(default = DEFAULT_TURN_DURATION)]
-    turn_duration: f64,
-    /// Degrees the globe leans towards the viewer, read once, when it mounts.
-    #[props(default = DEFAULT_TILT)]
-    tilt: f64,
+    #[props(default = DEFAULT_TURN_DURATION)] turn_duration: f64,
+    #[props(default = DEFAULT_TILT)] tilt: f64,
     #[props(default = DEFAULT_MARKER_SIZE)] marker_size: f64,
     #[props(into, default = "Globe".to_string())] label: String,
     #[props(into)] class: Option<String>,
@@ -939,8 +893,6 @@ pub fn Globe(
     use_drop(move || stop(script));
     let has_mounted = is_mounted();
     let has_script = script.peek().is_some();
-    // Nothing runs on the server: the host has not mounted there. The tilt
-    // is read once, as the script starts.
     let starts = has_mounted && !has_script;
     if starts {
         let source = script_of(number, tilt);

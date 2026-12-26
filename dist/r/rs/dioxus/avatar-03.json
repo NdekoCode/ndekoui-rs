@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/avatar/avatar_03.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_03.rs",
-      "sha256": "7850be7cec0363fbacf3bce13eaada1714971945999c3aa1416fab670ea5de4b",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::UserRoundIcon;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\n/// A user icon for an account with no photo and no name yet.\n#[component]\npub fn Avatar03() -> Element {\n    rsx! {\n        Avatar {\n            AvatarFallback {\n                UserRoundIcon { class: \"size-4 opacity-60\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "3f03fe04f0022130a5b52f6a3dc0692e29d5a4dbd9230da77495449d98aa1dcf",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::UserRoundIcon;\n\nuse crate::components::ui::avatar::{Avatar, AvatarFallback};\n\n#[component]\npub fn Avatar03() -> Element {\n    rsx! {\n        Avatar {\n            AvatarFallback {\n                UserRoundIcon { class: \"size-4 opacity-60\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

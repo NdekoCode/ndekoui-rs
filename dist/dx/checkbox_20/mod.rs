@@ -68,8 +68,6 @@ fn theme_glyph_of(is_dark: bool) -> Element {
     }
 }
 
-/// A dark mode checkbox drawn as an icon button: the sun and the moon swap
-/// in place.
 #[component]
 pub fn Checkbox20() -> Element {
     let caption_id = use_id();
@@ -105,7 +103,6 @@ pub fn Checkbox20() -> Element {
     }
 }
 
-/// One theme's icon, entering and leaving its place.
 #[component]
 fn GlyphRow(is_dark: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

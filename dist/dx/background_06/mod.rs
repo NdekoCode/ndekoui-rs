@@ -10,22 +10,17 @@ use crate::components::use_autoplay::{AutoplayOptions, AutoplayStep, use_autopla
 use crate::components::demonstration::{PRESS_LEAD_MS, pressed_quiet_of, use_press};
 use crate::components::button::{Button, ButtonVariant};
 
-/// The light rises from the foot of the band as a dome.
 const DOME: &str = "ellipse 50% 100% at 50% 100%";
 
 const HOST_CLASS: &str =
     "pointer-events-none absolute inset-0 overflow-hidden transition-colors duration-500";
 
-/// A transform an element swings between, there and back, forever.
 struct Swing {
     from: &'static str,
     to: &'static str,
     period_ms: f64,
 }
 
-/// A layer of light: its box, how strong it is, the drift of its box and
-/// the breath of its light. Their periods differ, so the floor never moves
-/// in step.
 struct Layer {
     box_style: &'static str,
     strength: f64,
@@ -64,7 +59,6 @@ const LAYERS: [Layer; 2] = [
     },
 ];
 
-/// A wave is a ring of the hue that grows from the foot of the band.
 const WAVE_IMAGE: &str = "radial-gradient(ellipse 50% 100% at 50% 100%, transparent 58%, color-mix(in oklab, currentColor 30%, transparent) 80%, transparent)";
 
 const WAVE_CLASS: &str = "absolute bottom-0 -ml-[70%] h-full w-[140%] origin-bottom opacity-0";
@@ -75,17 +69,12 @@ const WAVE_MS: f64 = 1600.0;
 
 const WAVE_EASE: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// Under reduced motion a wave does not grow: it shows in place and fades.
 const STILL_WAVE_FRAMES: &str = r#"[{"transform":"scale(0.7)","opacity":0},{"transform":"scale(0.7)","opacity":1,"offset":0.3},{"transform":"scale(0.7)","opacity":0}]"#;
 
 const STILL_WAVE_MS: f64 = 900.0;
 
-/// The waves on the floor at once: a new one past this drops the oldest.
 const MAX_WAVES: usize = 4;
 
-/// Swings each layer and its light while the floor shows, and sends a
-/// wave from each share of the width it receives. Waves go when the floor
-/// stops showing.
 const FLOOR_BODY: &str = r#"(host) => {
 __HELPERS__
 const layers = __LAYERS__;
@@ -219,16 +208,12 @@ fn body_of(should_reduce_motion: bool) -> String {
     body.replace("__WAVE_EASE__", WAVE_EASE)
 }
 
-/// What sends a wave across a light floor from outside it, as React's
-/// imperative handle.
 #[derive(Clone, Copy, PartialEq)]
 struct LightFloorHandle {
     scene: CopyValue<Option<Scene>>,
 }
 
 impl LightFloorHandle {
-    /// Sends a wave from `x`, a share of the width from 0 to 1. Nothing
-    /// is sent while the floor does not show.
     fn pulse(&self, x: f64) {
         let scene = *self.scene.peek();
         let across = clamp(x, 0.0, 1.0);
@@ -238,13 +223,11 @@ impl LightFloorHandle {
     }
 }
 
-/// A handle for a light floor, kept for the life of the component.
 fn use_light_floor_handle() -> LightFloorHandle {
     let scene = use_hook(|| CopyValue::new(None));
     LightFloorHandle { scene }
 }
 
-/// A side of the band a press comes from.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Side {
     Left,
@@ -278,8 +261,6 @@ const SPOTS: [Spot; 3] = [
 
 const BETWEEN_PULSES_MS: f64 = 1700.0;
 
-/// A floor of light that answers a press: each button sends a wave from
-/// its side, and the band presses them in turn while nobody else does.
 #[component]
 pub fn Background06() -> Element {
     let floor = use_light_floor_handle();
@@ -320,18 +301,10 @@ pub fn Background06() -> Element {
     }
 }
 
-/// A floor of light that rises from the foot of a band, drifting and
-/// breathing, where a pulse sends a wave across it from the point it came
-/// from. The light moves by transforms alone. It fills its parent, which
-/// must be positioned. Under reduced motion the floor rests, and a wave
-/// shows in place and fades.
 #[component]
 fn LightFloor(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// Takes the pulse of the floor, for the band to send waves.
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
     handle: Option<LightFloorHandle>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

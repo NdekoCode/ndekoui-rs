@@ -7,14 +7,12 @@ pub enum ThemeId {
     Setup,
 }
 
-/// A theme the quotes are narrowed to, or all of them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThemeChoice {
     All,
     Theme(ThemeId),
 }
 
-/// The id a choice goes by in the toggle group.
 pub fn choice_key_of(choice: ThemeChoice) -> &'static str {
     match choice {
         ThemeChoice::All => "all",
@@ -30,7 +28,6 @@ pub struct Theme {
     pub spoken: &'static str,
 }
 
-/// A quote is written in parts: the phrase is the one its theme lights, a brand part wears its real mark.
 pub enum QuotePart {
     Text(&'static str),
     Phrase(&'static str),
@@ -83,7 +80,6 @@ pub const THEMES: &[Theme] = &[
     },
 ];
 
-/// Invented people and companies. The quotes are samples written for this block.
 pub const QUOTES: &[Quote] = &[
     Quote {
         id: "mara",

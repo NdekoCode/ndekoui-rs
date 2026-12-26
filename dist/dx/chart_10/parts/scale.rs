@@ -2,14 +2,12 @@
 
 use super::format::{js_number, js_round};
 
-/// The lowest and the highest value a plot holds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Domain {
     pub min: f64,
     pub max: f64,
 }
 
-/// A domain with round ticks: the gridlines of a plot.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scale {
     pub min: f64,
@@ -19,7 +17,6 @@ pub struct Scale {
 }
 
 impl Scale {
-    /// The lowest and the highest tick.
     pub fn domain(&self) -> Domain {
         Domain {
             min: self.min,
@@ -68,14 +65,12 @@ pub fn extent_of(values: &[f64]) -> Domain {
     Domain { min, max }
 }
 
-/// Bars and areas are read from zero, so their domain always holds it.
 pub fn with_zero(domain: Domain) -> Domain {
     let min = domain.min.min(0.0);
     let max = domain.max.max(0.0);
     Domain { min, max }
 }
 
-/// Where a value sits in a domain, from 0 at its lowest to 1 at its highest.
 pub fn ratio_of(value: f64, domain: Domain) -> f64 {
     let span = domain.max - domain.min;
     if span == 0.0 {
@@ -85,7 +80,6 @@ pub fn ratio_of(value: f64, domain: Domain) -> f64 {
     offset / span
 }
 
-/// A flat series still needs room above and below it to be drawn.
 fn span_of(domain: Domain) -> f64 {
     let span = domain.max - domain.min;
     if span > 0.0 {
@@ -114,7 +108,6 @@ fn decimals_of(step: f64) -> f64 {
     decimals.max(0.0)
 }
 
-/// Adding zero turns a negative zero into zero, which a number format would write as -0.
 fn rounded_to(value: f64, decimals: f64) -> f64 {
     let factor = 10f64.powf(decimals);
     let scaled = js_round(value * factor);
@@ -122,7 +115,6 @@ fn rounded_to(value: f64, decimals: f64) -> f64 {
     rounded + 0.0
 }
 
-/// A scale with round ticks that holds the whole domain, in at most `max_lines` steps.
 pub fn nice_scale_of(domain: Domain, max_lines: f64) -> Scale {
     let span = span_of(domain);
     let rough_step = span / max_lines;
@@ -150,7 +142,6 @@ pub fn nice_scale_of(domain: Domain, max_lines: f64) -> Scale {
     }
 }
 
-/// Columns share the plot equally and a mark sits in the middle of its column.
 pub fn column_center_of(index: usize, count: usize) -> f64 {
     let center = index as f64 + 0.5;
     center / count as f64
@@ -169,7 +160,6 @@ pub fn percent_of(share: f64) -> String {
     format!("{text}%")
 }
 
-/// The whole numbers that lead from one position to another: the start is left out, the end is kept.
 pub fn positions_to(from: usize, to: usize) -> Vec<usize> {
     if to >= from {
         return (from + 1..=to).collect();

@@ -11,7 +11,6 @@ use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
-/// How a dialog moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition = Transition::tween(0.2, EASE_OUT);
 
 const TRIGGER: &str = concat!(
@@ -32,9 +31,6 @@ const CLOSE: &str = concat!(
     "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-offset-2 disabled:pointer-events-none",
 );
 
-/// Opens the `<dialog>` as a modal one, and tells when it is open and when
-/// the person asks to close it. The backdrop belongs to the dialog's own
-/// element. The focus goes back to where it was.
 const MODAL: &str = r#"
 const focused = document.activeElement;
 if (!element.open) {
@@ -57,19 +53,15 @@ onClose(() => {
 });
 "#;
 
-/// What `MODAL` sends once the dialog is open.
 const OPENED: &str = "opened";
 
-/// The looks of a dialog as it comes, rests and goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DialogVariants {
     pub initial: Target,
     pub animate: Target,
-    /// Without one, the dialog goes at once.
     pub exit: Option<Target>,
 }
 
-/// The dialog grows a little as it fades in, and goes at once.
 impl Default for DialogVariants {
     fn default() -> Self {
         Self {
@@ -150,21 +142,12 @@ fn dialog_motion(
     motion
 }
 
-/// Groups the parts of a dialog, and holds whether it is open.
 #[component]
 pub fn Dialog(
-    /// The looks of the dialog as it comes, rests and goes.
-    #[props(default)]
-    variants: DialogVariants,
-    /// How the dialog moves from one look to the next.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
-    /// Whether the dialog starts open.
-    #[props(default)]
-    default_open: bool,
-    /// Called with whether the dialog is open when it opens or closes.
+    #[props(default)] variants: DialogVariants,
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// Whether the dialog is open, for a dialog the caller controls.
     open: Option<bool>,
     children: Element,
 ) -> Element {
@@ -197,7 +180,6 @@ pub fn Dialog(
     }
 }
 
-/// The button that opens the dialog.
 #[component]
 pub fn DialogTrigger(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<DialogContext>();
@@ -209,21 +191,16 @@ pub fn DialogTrigger(#[props(into)] class: Option<String>, children: Element) ->
     }
 }
 
-/// The dialog itself, a native modal `<dialog>` at the end of the page. A
-/// press on its backdrop and Escape close it.
 #[component]
 pub fn DialogContent(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<DialogContext>();
     let mut is_shown = use_signal(|| false);
-    // Shown from an effect, so a dialog that starts open plays its entry.
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || is_shown.set((context.is_open)()));
     let motion = (context.motion)();
     let presence = use_presence(is_shown(), motion);
     let mut mounted = use_hook(|| CopyValue::new(None::<MountedEvent>));
     let caller_class = class.unwrap_or_default();
     let content_class = cn(&[CONTENT, &caller_class]);
-    // A closed `<dialog>` is not drawn: its entry starts once it is open.
     let start_entry = move |_| {
         let event = mounted.write().take();
         if let Some(event) = event {
@@ -247,7 +224,6 @@ pub fn DialogContent(#[props(into)] class: Option<String>, children: Element) ->
     }
 }
 
-/// The native dialog, modal from the moment the page has it until it goes.
 #[component]
 fn Modal(
     class: String,
@@ -290,7 +266,6 @@ fn Modal(
     }
 }
 
-/// The title and the description, stacked.
 #[component]
 pub fn DialogHeader(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_class = class.unwrap_or_default();
@@ -301,7 +276,6 @@ pub fn DialogHeader(#[props(into)] class: Option<String>, children: Element) -> 
     }
 }
 
-/// The dialog's title, which labels it.
 #[component]
 pub fn DialogTitle(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<DialogContext>();
@@ -313,7 +287,6 @@ pub fn DialogTitle(#[props(into)] class: Option<String>, children: Element) -> E
     }
 }
 
-/// The dialog's description.
 #[component]
 pub fn DialogDescription(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<DialogContext>();
@@ -325,12 +298,10 @@ pub fn DialogDescription(#[props(into)] class: Option<String>, children: Element
     }
 }
 
-/// The button in the corner that closes the dialog.
 #[component]
 pub fn DialogClose(
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
-    /// What the button shows in place of the cross.
     children: Option<Element>,
 ) -> Element {
     let context = use_context::<DialogContext>();

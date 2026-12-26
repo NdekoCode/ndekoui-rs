@@ -1,5 +1,3 @@
-//! One choice on a grey track, the raised thumb travelling to it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -8,11 +6,8 @@ use crate::components::toggle_group::{ToggleGroup, ToggleGroupItem};
 
 const THUMB: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ring-foreground/10 dark:bg-foreground/[0.09] dark:ring-foreground/15";
 
-/// An option of `Segments`: its value and its label.
 pub type Segment = (&'static str, &'static str);
 
-/// The option a change presses: the first of `next_values`, when it is one
-/// of `segments`.
 fn picked_of(segments: &[Segment], next_values: &[String]) -> Option<&'static str> {
     let next_value = next_values.first()?;
     let segment = segments
@@ -21,8 +16,6 @@ fn picked_of(segments: &[Segment], next_values: &[String]) -> Option<&'static st
     Some(segment.0)
 }
 
-/// One choice on a grey track: the raised thumb travels to the segment
-/// picked.
 #[component]
 pub fn Segments(
     value: &'static str,

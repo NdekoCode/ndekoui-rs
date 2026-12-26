@@ -12,8 +12,6 @@ use crate::components::input::Input;
 use crate::components::live_region::LiveRegion;
 use crate::components::tree::{Tree, TreeItemLabel, use_tree_with};
 
-/// The folders open before a search, kept until the field is cleared or
-/// left.
 type OpenBeforeSearch = Signal<Option<Vec<String>>>;
 
 static SAVED_REPLIES: Branch = Branch {
@@ -93,8 +91,6 @@ static SAVED_REPLIES: Branch = Branch {
 
 const OPEN_AT_START: [&str; 1] = ["orders"];
 
-/// The arrow keys walk the matches while the caret stays in the field: the
-/// match they are on is the stronger one.
 const CURRENT_MATCH: &str = "[[data-search-match=true][data-focus=true]_&]:bg-warning/30";
 
 const MATCH_COUNT: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-xs tabular-nums";
@@ -138,8 +134,6 @@ fn spoken_matches_of(query: &str, match_count: usize) -> String {
     format!("{match_count} replies match {query}")
 }
 
-/// The folders open before the search, with the path to the focused row,
-/// once the field is cleared.
 fn restored_ids_of(saved_ids: Vec<String>, tree: TreeInstance) -> Vec<String> {
     let focused_row = tree.focused_item();
     let focused_id = focused_row.map(|row| row.id()).unwrap_or_default();
@@ -196,8 +190,6 @@ fn reply_row(item: TreeItemInstance) -> Element {
     }
 }
 
-/// Typing in the field or on a row searches the replies, opens every
-/// folder, and counts the matches at the end of the field.
 #[component]
 pub fn Tree07() -> Element {
     let mut open_before_search: OpenBeforeSearch = use_signal(|| None);
@@ -222,8 +214,6 @@ pub fn Tree07() -> Element {
                 Input {
                     value: query,
                     on_value_change: move |value: String| type_query(tree, open_before_search, value),
-                    // Leaving the field keeps every folder open: a click on
-                    // a match must find its row where it was.
                     onblur: move |_| {
                         tree.close_search();
                         open_before_search.set(None);

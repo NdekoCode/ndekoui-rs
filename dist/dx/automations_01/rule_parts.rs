@@ -73,8 +73,6 @@ fn choice_in(options: &[Choice], value: &str) -> Option<Choice> {
     found.copied()
 }
 
-/// The action the target slot shows: the action itself when its kind has
-/// targets, none otherwise. A slot that leaves keeps the last one.
 fn targets_of(action: &Action) -> Vec<Action> {
     let options = target_options_of(action.kind);
     if options.is_empty() {
@@ -83,7 +81,6 @@ fn targets_of(action: &Action) -> Vec<Action> {
     vec![action.clone()]
 }
 
-/// A select of `options` that hands back the option picked.
 #[component]
 pub fn ChoiceSelect(
     #[props(into)] label: String,
@@ -115,8 +112,6 @@ pub fn ChoiceSelect(
     }
 }
 
-/// One step of the rule on a rail: the tile and the line on the left, the
-/// step's rows on the right.
 #[component]
 pub fn Step(
     icon: Element,
@@ -157,7 +152,6 @@ pub fn Step(
     }
 }
 
-/// A dashed slot: the empty place where the next row goes.
 #[component]
 pub fn AddSlot(
     label: &'static str,
@@ -181,7 +175,6 @@ pub fn RowError(#[props(into)] id: String, error: Option<&'static str>) -> Eleme
     let height_presence = use_height_presence();
     let has_error = error.is_some();
     let presence = use_presence(has_error, height_presence);
-    // The error folds away with the last words it showed.
     let mut kept_error = use_hook(|| CopyValue::new(""));
     if let Some(text) = error {
         kept_error.set(text);
@@ -201,8 +194,6 @@ pub fn RowError(#[props(into)] id: String, error: Option<&'static str>) -> Eleme
     }
 }
 
-/// The control of a condition's value, drawn for its field: a select of
-/// the field's choices, a field of euros or a field of text.
 #[component]
 fn ValueControl(
     condition: Condition,
@@ -326,8 +317,6 @@ pub fn ConditionRow(
     }
 }
 
-/// The select of an action's target, fading in and out with the kind it
-/// belongs to.
 #[component]
 fn TargetSlot(action: Action, presence: PresenceRow, on_change: EventHandler<Action>) -> Element {
     let presence = use_row_presence(presence, FADE_PRESENCE);

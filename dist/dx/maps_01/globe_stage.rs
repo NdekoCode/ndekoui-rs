@@ -14,12 +14,8 @@ use super::session::{
     Facing, Handoff, facing_key_of, facing_location_of, handoff_key_of, regions_in_view_of,
 };
 
-/// The globe has come most of the way to a new view this long after it
-/// starts to turn.
 const TURN_LEAD_MS: u64 = 600;
 
-/// An arc draws itself in a few steps, one render each, while the globe
-/// settles: never one render a frame.
 const DRAW_STEPS: u32 = 6;
 
 const STEP_MS: u64 = 50;
@@ -28,11 +24,8 @@ const PICKED_MARKER: f64 = 0.075;
 
 const REGION_MARKER: f64 = 0.05;
 
-/// Close to the latitude of the views, so the globe barely tilts when it
-/// first faces one.
 const STARTING_TILT: f64 = 30.0;
 
-/// The meridian the globe starts on, ninety degrees west.
 const STARTING_LONGITUDE: f64 = -90.0;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,9 +34,6 @@ struct Settled {
     location: GlobeLocation,
 }
 
-/// The globe starts on the meridian ninety degrees west, tilted as asked,
-/// and still has to turn to its first view: even the first arc waits for
-/// it.
 fn starting_view() -> Settled {
     Settled {
         key: String::new(),
@@ -64,8 +54,6 @@ fn marker_size_of(is_picked: bool) -> f64 {
     REGION_MARKER
 }
 
-/// Only the regions near the centre of the view the globe leaves and of the
-/// one it turns to.
 fn markers_of(
     selected_id: RegionId,
     target: GlobeLocation,
@@ -105,8 +93,6 @@ fn arc_of(handoff: &Handoff, drawing: Drawing) -> Option<GlobeArc> {
     Some(GlobeArc { from, to: end })
 }
 
-/// The arc of the last hand-off, only while the globe faces its route:
-/// from elsewhere it would cross the rim.
 fn arcs_of(handoff: &Handoff, drawing: Drawing, is_framed: bool) -> Vec<GlobeArc> {
     if !is_framed {
         return Vec::new();
@@ -124,7 +110,6 @@ fn grown(drawing: Drawing) -> Drawing {
     }
 }
 
-/// Under reduced motion an arc is whole as soon as its hand-off happens.
 fn first_step_of(should_reduce_motion: bool) -> u32 {
     if should_reduce_motion {
         return DRAW_STEPS;
@@ -132,8 +117,6 @@ fn first_step_of(should_reduce_motion: bool) -> u32 {
     0
 }
 
-/// A globe a person turned by hand stays where they left it until a region
-/// is picked again.
 fn focus_of(is_held: bool, target: GlobeLocation) -> Option<GlobeLocation> {
     if is_held {
         return Some(target);
@@ -154,26 +137,19 @@ fn is_growing_of(drawing: Drawing, is_active: bool, is_framed: bool) -> bool {
     can_draw && is_drawing
 }
 
-/// Stops the timer `kept` holds, if any.
 fn clear_kept(kept: &Cell<Option<Timer>>) {
     if let Some(timer) = kept.take() {
         timer.clear();
     }
 }
 
-/// The globe draws frames only while it turns, and an arc draws itself in a
-/// few renders once the globe has nearly arrived. Between two beats nothing
-/// here renders, and the globe stays still.
 #[component]
 pub fn GlobeStage(
     selected_id: RegionId,
     handoff: Handoff,
     drawing_id: Option<u32>,
     facing: Facing,
-    /// False once a person turned the globe by hand.
     is_held: bool,
-    /// Nothing turns or draws while the block is off screen or the tab is
-    /// hidden.
     is_active: bool,
     #[props(into)] label: String,
 ) -> Element {
@@ -188,9 +164,6 @@ pub fn GlobeStage(
         step: DRAW_STEPS,
     };
     let mut drawing = use_hook(|| CopyValue::new(first_drawing));
-    // A new hand-off starts its arc over, and under reduced motion the
-    // globe arrives at once: both follow the render, as React's state set
-    // during render does.
     let is_new_drawing = drawing.peek().id != drawing_id;
     if is_new_drawing {
         let step = first_step_of(is_still);
@@ -219,7 +192,6 @@ pub fn GlobeStage(
     let turn_timer = use_hook(|| Rc::new(Cell::new(None::<Timer>)));
     let growth_timer = use_hook(|| Rc::new(Cell::new(None::<Timer>)));
     let turn_redraw = redraw.clone();
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|is_turning,
                               is_active,
                               facing_key,

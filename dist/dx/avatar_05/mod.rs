@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::avatar::Avatar;
 
-/// An avatar with a success dot for someone online.
 #[component]
 pub fn Avatar05() -> Element {
     rsx! {

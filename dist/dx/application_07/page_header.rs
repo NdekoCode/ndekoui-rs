@@ -16,7 +16,6 @@ use super::agent_parts::CostFigure;
 use super::data::{BRAND_NAME, RUN_ID, RUN_NOTE, RUN_TITLE};
 use super::model::{is_run_live, run_now_of};
 
-/// Every status, in the order the words are listed.
 const STATUS_ORDER: [RunStatus; 6] = [
     RunStatus::Idle,
     RunStatus::Running,
@@ -28,18 +27,12 @@ const STATUS_ORDER: [RunStatus; 6] = [
 
 const CLOCK_MS: u64 = 250;
 
-/// The slim bar takes over once the page has scrolled this far.
 const CONDENSE_AFTER_PX: u32 = 48;
 
 const DOT: &str = "size-1.5 shrink-0 rounded-full transition-colors duration-200";
 
 const SLIM: &str = "bg-card hairline-b border-border absolute inset-x-0 top-0 transition-[translate,opacity] duration-200 ease-(--ease-out-strong)";
 
-/// Follows the sentinel of the page header through the block's scroller
-/// and sends whether it has left it. It takes the block's autoplay mark,
-/// finds the scroller as the first div of the block's frame and the
-/// sentinel as the first span of a header in it, and stops at its next
-/// message.
 const FOLLOW_SENTINEL: &str = r#"
 const mark = await dioxus.recv();
 const scroller = document.querySelector(`[data-ndekoui-autoplay="${mark}"] > div > div`);
@@ -98,8 +91,6 @@ fn slim_tone_of(is_condensed: bool) -> &'static str {
     "-translate-y-full opacity-0"
 }
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a bar in view has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -130,8 +121,6 @@ fn tokens_of(run: &RunSnapshot) -> String {
     format_tokens(tokens)
 }
 
-/// The only text that ticks: the time the run has taken, which stops with
-/// the run.
 #[component]
 fn RunElapsed(run: RunSnapshot) -> Element {
     let is_live = is_run_live(&run);
@@ -164,8 +153,6 @@ fn Figure(label: &'static str, children: Element) -> Element {
     }
 }
 
-/// What the page header becomes once it scrolls away: one line that stays
-/// in view, drawn over the content with no change of layout.
 #[component]
 pub fn SlimBar(
     run: RunSnapshot,
@@ -202,8 +189,6 @@ pub fn SlimBar(
     }
 }
 
-/// Takes each answer the script sends: whether the bar takes the header's
-/// place.
 async fn take_condensed(mut script: Eval, mut is_condensed: Signal<bool>) {
     loop {
         let received = script.recv::<bool>().await;
@@ -221,7 +206,6 @@ fn follow_sentinel(mark: String, is_condensed: Signal<bool>) -> Eval {
     running
 }
 
-/// Tells the script to stop following the sentinel.
 fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -232,13 +216,9 @@ fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// Tells when the page has scrolled past the header: a sentinel near its
-/// top leaves the scroller, so nothing listens to scrolling. It takes the
-/// block's autoplay mark.
 pub fn use_condensed_header(mark: Option<String>) -> Signal<bool> {
     let is_condensed = use_signal(|| false);
     let following = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&mark,), move |(mark,)| {
         stop_following(following);
         let Some(mark) = mark else {

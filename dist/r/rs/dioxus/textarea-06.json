@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_06.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_06.rs",
-      "sha256": "3fc06780f7a26220dfe9347a848642072634c7db9145e3e843605679d3eea801",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// An invalid field with the message that explains the fix.\n#[component]\npub fn Textarea06() -> Element {\n    let id = use_id();\n    let error_id = format!(\"{id}-error\");\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Feedback\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Leave a comment\",\n                default_value: \"Hello!\",\n                aria_invalid: \"true\",\n                aria_describedby: \"{error_id}\",\n            }\n            p { id: \"{error_id}\", class: \"text-destructive-ink text-xs\",\n                \"Write at least 10 characters so we can act on it.\"\n            }\n        }\n    }\n}\n"
+      "sha256": "c783d8be7804f86ae6a285e62bb14906aa4e6646e139b1cdb621b4327da64f37",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea06() -> Element {\n    let id = use_id();\n    let error_id = format!(\"{id}-error\");\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Feedback\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Leave a comment\",\n                default_value: \"Hello!\",\n                aria_invalid: \"true\",\n                aria_describedby: \"{error_id}\",\n            }\n            p { id: \"{error_id}\", class: \"text-destructive-ink text-xs\",\n                \"Write at least 10 characters so we can act on it.\"\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

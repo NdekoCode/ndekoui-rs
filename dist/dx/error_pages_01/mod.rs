@@ -55,9 +55,6 @@ fn popular_glyph_of(icon: Icon) -> Element {
     icon(props)
 }
 
-/// A calm 404 with a search that suggests pages as you type, popular pages and Go home: on the
-/// folded map above, the trail that stops at the fold draws itself on to a pin once a page
-/// matches.
 #[component]
 pub fn ErrorPages01() -> Element {
     let session = use_session(SessionConfig::new(

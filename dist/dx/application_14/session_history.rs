@@ -5,7 +5,6 @@ use super::session::BuilderState;
 
 const HISTORY_DEPTH: usize = 50;
 
-/// True when `edit_key` names the same edit as the last one: a text typed key by key.
 fn is_continued(state: &BuilderState, edit_key: Option<&str>) -> bool {
     let Some(key) = edit_key else {
         return false;
@@ -29,8 +28,6 @@ fn selected_in(workflow: &Workflow, id: Option<&str>) -> Option<String> {
     Some(step.id().to_string())
 }
 
-/// Every change to the flow goes through here, so Undo can walk each of them back. Edits that
-/// carry the same key continue one another: a text typed key by key is one step of the history.
 pub fn edited(state: &BuilderState, workflow: Workflow, edit_key: Option<String>) -> BuilderState {
     if workflow == state.workflow {
         return state.clone();
@@ -52,8 +49,6 @@ pub fn edited(state: &BuilderState, workflow: Workflow, edit_key: Option<String>
     }
 }
 
-/// `state.notice?.restoresId ?? state.selectedId`: the step an Undo brings back, else the one
-/// selected.
 fn restored_id_of(state: &BuilderState) -> Option<&str> {
     if let Some(notice) = &state.notice
         && let Some(id) = &notice.restores_id
@@ -63,8 +58,6 @@ fn restored_id_of(state: &BuilderState) -> Option<&str> {
     state.selected_id.as_deref()
 }
 
-/// A walk through the history shows the flow as it was: what was selected stays so only if it is
-/// still there.
 fn walked_to(
     state: &BuilderState,
     workflow: Workflow,

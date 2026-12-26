@@ -11,7 +11,6 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use super::motion::SwapKind;
 use super::swap::Swap;
 
-/// Where an action that takes a moment stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActionState {
     Idle,
@@ -19,7 +18,6 @@ pub enum ActionState {
     Done,
 }
 
-/// The label a button shows in each state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActionLabels {
     pub idle: Cow<'static, str>,
@@ -31,7 +29,6 @@ const WORKING_MS: u64 = 800;
 
 const DONE_MS: u64 = 1600;
 
-/// The state as a key, so a swap follows it.
 pub fn key_of(state: ActionState) -> &'static str {
     match state {
         ActionState::Idle => "idle",
@@ -56,8 +53,6 @@ fn stop(mut timer: CopyValue<Option<Task>>) {
     }
 }
 
-/// Works for `WORKING_MS`, commits the change, stays done for `DONE_MS`,
-/// then is ready again.
 async fn play_action(
     mut state: Signal<ActionState>,
     mut timer: CopyValue<Option<Task>>,
@@ -71,8 +66,6 @@ async fn play_action(
     state.set(ActionState::Idle);
 }
 
-/// The life of an action that takes a moment: working, then done for a
-/// beat, then ready again. The change is committed when the work ends.
 #[derive(Clone, Copy, PartialEq)]
 pub struct TimedAction {
     state: Signal<ActionState>,
@@ -84,13 +77,10 @@ impl TimedAction {
         (self.state)()
     }
 
-    /// Whether the action is working or just done.
     pub fn is_busy(&self) -> bool {
         self.state() != ActionState::Idle
     }
 
-    /// Starts the action, unless it is already under way: `commit` runs
-    /// once the work ends.
     pub fn run(&self, commit: impl FnOnce() + 'static) {
         let mut state = self.state;
         let mut timer = self.timer;
@@ -104,7 +94,6 @@ impl TimedAction {
     }
 }
 
-/// An action that takes a moment, its timer stopped with its component.
 pub fn use_timed_action() -> TimedAction {
     let state = use_signal(|| ActionState::Idle);
     let timer = use_hook(|| CopyValue::new(None::<Task>));
@@ -126,8 +115,6 @@ fn icon_of(state: ActionState, idle_icon: Option<Element>) -> Element {
     }
 }
 
-/// One button that becomes its next state: its icon swaps, its label
-/// crossfades and its width follows the new label.
 #[component]
 pub fn ActionButton(
     state: ActionState,

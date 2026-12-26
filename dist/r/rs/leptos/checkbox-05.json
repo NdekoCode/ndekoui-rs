@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/checkbox/checkbox_05.rs",
       "type": "registry:component",
       "target": "src/components/checkbox/checkbox_05.rs",
-      "sha256": "ef541fc2d521c1f164130f423bcb13d392020ea8ec26a7298a1dcbc7b491c2eb",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nconst STRUCK_LABEL: &str = concat!(\n    \"line-through decoration-transparent peer-data-checked:decoration-current \",\n    \"transition-[text-decoration-color] duration-150 ease-(--ease-out-strong)\",\n);\n\n/// A task whose label is struck through once it is done.\n#[component]\npub fn Checkbox05() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex items-center gap-2\">\n            <Checkbox id=id.clone() default_checked=true />\n            <Label attr:r#for=id.clone() class=STRUCK_LABEL>\"Draft the release notes\"</Label>\n        </div>\n    }\n}\n"
+      "sha256": "f3b7ae7f4b43ccbb91346f31b174b55a48c17db0ba657a22ad2a6ad5b61f2a96",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::checkbox::Checkbox;\nuse crate::components::ui::label::Label;\n\nconst STRUCK_LABEL: &str = concat!(\n    \"line-through decoration-transparent peer-data-checked:decoration-current \",\n    \"transition-[text-decoration-color] duration-150 ease-(--ease-out-strong)\",\n);\n\n#[component]\npub fn Checkbox05() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex items-center gap-2\">\n            <Checkbox id=id.clone() default_checked=true />\n            <Label attr:r#for=id.clone() class=STRUCK_LABEL>\"Draft the release notes\"</Label>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

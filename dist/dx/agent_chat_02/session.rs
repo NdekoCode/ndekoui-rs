@@ -4,22 +4,15 @@ use crate::components::morph_button::MorphState;
 
 use super::data::{FIRST_PROMPT, SECOND_PROMPT};
 
-/// Where the exchange stands, in the order it moves through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Stage {
-    /// Nothing asked yet.
     Idle,
-    /// Writing the first version.
     Writing,
-    /// The first version is ready.
     Written,
-    /// Revising it.
     Revising,
-    /// The second version is ready.
     Revised,
 }
 
-/// What the artifact shows: the code, or what the revision changed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ArtifactView {
     Code,
@@ -40,7 +33,6 @@ pub struct ArtifactState {
     pub draft: String,
     pub asks: Vec<String>,
     pub stage: Stage,
-    /// The version shown, 1 or 2.
     pub version: u8,
     pub view: ArtifactView,
     pub apply: MorphState,
@@ -64,11 +56,8 @@ type Step = SessionStep<ArtifactState, ArtifactAction>;
 
 const LOOP_AFTER_MS: f64 = 2600.0;
 
-/// The typing shows this many characters at a time.
 const CHUNK: usize = 3;
 
-/// How long a version takes to write: the panel streams its lines during
-/// that time.
 const WRITE_MS: f64 = 2600.0;
 
 const REVISE_MS: f64 = 1700.0;
@@ -88,8 +77,6 @@ fn initial() -> ArtifactState {
     }
 }
 
-/// The field sends before the first ask and once the first version is
-/// ready.
 pub fn can_send_at(stage: Stage) -> bool {
     let is_idle = stage == Stage::Idle;
     let is_written = stage == Stage::Written;
@@ -200,7 +187,6 @@ fn delay_of_chunk(index: usize, start_after: f64) -> f64 {
     70.0
 }
 
-/// The demonstration types `text` a few characters at a time.
 fn typing_steps(text: &str, start_after: f64) -> Vec<Step> {
     let mut steps = Vec::new();
     let last = text.len() + CHUNK;
@@ -226,9 +212,6 @@ fn demo_step(after: f64, action: ArtifactAction) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
 
-/// Asked for a hero section, the assistant writes it in the artifact;
-/// asked for a change, it revises it, then the changes show and the
-/// second version is applied.
 fn script() -> Vec<Step> {
     let first_send = SessionStep::new(450.0, ArtifactAction::Sent)
         .by(StepBy::Person)
@@ -259,8 +242,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// The exchange's session. Under reduced motion it rests with the second
-/// version applied.
 pub fn session() -> SessionConfig<ArtifactState, ArtifactAction> {
     let script = script();
     let resting = resting_of(initial(), &script, |state, action, _| {

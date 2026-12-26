@@ -4,7 +4,6 @@ use ndekoui_dioxus::cn;
 use crate::components::recipes::FOCUS_RING;
 use crate::components::badge::{BadgeVariant, badge_variants};
 
-/// A badge that is a link and deepens its tint on hover.
 #[component]
 pub fn Badge05() -> Element {
     let class = cn(&[

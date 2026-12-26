@@ -10,7 +10,6 @@ fn count_value_of(counts: ScopeCounts, scope: Scope) -> f64 {
     count as f64
 }
 
-/// The tabs that show the active, done or all tasks, with their counts.
 #[component]
 pub fn ScopeSwitch(scope: Scope, counts: ScopeCounts, on_change: EventHandler<Scope>) -> Element {
     let change = move |value: String| {

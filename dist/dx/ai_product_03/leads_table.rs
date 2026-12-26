@@ -40,7 +40,6 @@ fn sort_label_of(column: SortColumn) -> &'static str {
     }
 }
 
-/// The direction `column` is sorted in, when the sort is on it.
 fn sorted_direction_of(sort: Option<Sort>, column: SortColumn) -> Option<SortDirection> {
     let sort = sort?;
     if sort.column != column {
@@ -79,8 +78,6 @@ fn order_class_of(is_figure: bool) -> &'static str {
     ""
 }
 
-/// A column head whose button sorts the table: ascending, descending, then
-/// back to the order of the list.
 #[component]
 fn SortHead(
     column: SortColumn,
@@ -126,8 +123,6 @@ fn phase_of(state: &LeadsState, cell: Cell) -> CellPhase {
     CellPhase::Empty
 }
 
-/// A cell the agent fills: a dash until it starts, a shimmer while it
-/// fetches, then the value.
 #[component]
 fn EnrichedCell(
     phase: CellPhase,
@@ -163,7 +158,6 @@ fn selected_state_of(is_selected: bool) -> Option<&'static str> {
     None
 }
 
-/// React writes a boolean data attribute as its text.
 fn flag_of(is_on: bool) -> &'static str {
     if is_on {
         return "true";
@@ -262,7 +256,6 @@ fn is_page_selected_of(row_count: usize, selected_on_page: usize) -> bool {
     has_rows && is_every_row
 }
 
-/// Selects every lead of the page, or none of them once all are selected.
 #[component]
 fn SelectPageBox(
     rows: Vec<&'static Lead>,
@@ -287,8 +280,6 @@ fn SelectPageBox(
     }
 }
 
-/// The leads of the page, with a head that selects and sorts them, and a
-/// row that offers to remove the filters when none is left.
 #[component]
 pub fn LeadsTable(
     rows: Vec<&'static Lead>,

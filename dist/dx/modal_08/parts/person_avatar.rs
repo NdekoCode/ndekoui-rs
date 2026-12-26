@@ -8,7 +8,6 @@ use super::people::{Person, Presence};
 
 const BADGE_STROKE: f64 = 2.75;
 
-/// How a presence reads and looks on an avatar.
 struct PresenceMeta {
     label: &'static str,
     color: &'static str,
@@ -64,7 +63,6 @@ fn presence_meta_of(presence: Presence) -> PresenceMeta {
     }
 }
 
-/// The size of a person's avatar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AvatarSize {
     Sm,
@@ -101,8 +99,6 @@ const PENDING: &str = "hairline-border border-foreground/25 text-muted-foregroun
 pub fn PersonAvatar(
     person: Person,
     #[props(default)] size: AvatarSize,
-    /// Drawn as a small glyph on the avatar; its label is read by screen
-    /// readers.
     presence: Option<Presence>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -131,8 +127,6 @@ fn PresenceBadge(presence: Presence, size: AvatarSize) -> Element {
     }
 }
 
-/// Someone invited who has not joined yet: an empty dashed slot with an
-/// envelope and a clock.
 #[component]
 pub fn PendingAvatar(
     #[props(default)] size: AvatarSize,

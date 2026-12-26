@@ -9,8 +9,6 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use self::brand_mark::TallyfoldMark;
 use self::data::{BRAND, LINKS, SOCIAL_LINKS};
 
-/// The mark and the copyright, one row of links and the social links, centred
-/// and stacked on phones.
 #[component]
 pub fn Footers02() -> Element {
     rsx! {

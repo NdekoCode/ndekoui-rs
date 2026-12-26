@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/badge/badge_07.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_07.rs",
-      "sha256": "834877fa2ca9831a79f34e8d3031f1cf9c3ebf1ae5149d28d03e5681e6fd49a4",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::CheckIcon;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n/// An outline badge with a success check.\n#[component]\npub fn Badge07() -> impl IntoView {\n    view! {\n        <Badge variant=BadgeVariant::Outline>\n            <CheckIcon stroke_width=2.5 class=\"text-success-foreground\" />\n            \"Verified\"\n        </Badge>\n    }\n}\n"
+      "sha256": "12f7ff66e5cf00a0d84b4366ee32d32adf95b17688e0f0b241831db70b0966c0",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::CheckIcon;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\n\n#[component]\npub fn Badge07() -> impl IntoView {\n    view! {\n        <Badge variant=BadgeVariant::Outline>\n            <CheckIcon stroke_width=2.5 class=\"text-success-foreground\" />\n            \"Verified\"\n        </Badge>\n    }\n}\n"
     }
   ],
   "categories": [

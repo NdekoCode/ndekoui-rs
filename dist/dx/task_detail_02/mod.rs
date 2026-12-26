@@ -30,10 +30,6 @@ use self::task_edits::{TaskPatch, comment_of, patched_task, with_comment};
 use self::task_feed::TaskFeed;
 use self::time_summary::TimeSummary;
 
-/// Sends 1 for each J and -1 for each K pressed outside a field or a menu,
-/// toward a task that exists, until it hears back. It first hears whether
-/// there is a task before and after the shown one. A script listens, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const FOLLOW_WALK: &str = r#"
 const ignoredTargets = 'input, textarea, select, [contenteditable="true"], [role="menu"]';
 const [hasPrevious, hasNext] = await dioxus.recv();
@@ -95,7 +91,6 @@ fn task_at(tasks: &[TaskDetail], position: usize) -> TaskDetail {
     tasks[position].clone()
 }
 
-/// The number of the task `step` places from `position`, if there is one.
 fn number_at(tasks: &[TaskDetail], position: usize, step: i64) -> Option<u32> {
     let start = position as i64;
     let index = start + step;
@@ -109,7 +104,6 @@ fn first_number_of(tasks: &[TaskDetail]) -> u32 {
     first.map(|task| task.number).unwrap_or_default()
 }
 
-/// Puts `update`'s result in place of the task `number`.
 fn replace_task(
     tasks: &mut [TaskDetail],
     number: u32,
@@ -132,7 +126,6 @@ fn add_comment(mut tasks: Signal<Vec<TaskDetail>>, number: u32, comment: FeedIte
     replace_task(&mut all, number, move |item| with_comment(item, comment));
 }
 
-/// The favourites with the task `number` added, or taken off if it was in.
 fn toggled_favourites(numbers: &[u32], number: u32) -> Vec<u32> {
     let is_favourite = numbers.contains(&number);
     if is_favourite {
@@ -156,14 +149,12 @@ fn opened_line_of(task: &TaskDetail) -> String {
     )
 }
 
-/// The listening script and the task that hears it.
 #[derive(Clone, Copy)]
 struct Walk {
     script: Eval,
     listener: Task,
 }
 
-/// Shows the task each step the script sends leads to.
 async fn walk_on_keys(
     mut script: Eval,
     tasks: Signal<Vec<TaskDetail>>,
@@ -185,7 +176,6 @@ async fn walk_on_keys(
     }
 }
 
-/// Stops the script and the task that hears it.
 fn stop_walk(walk: CopyValue<Option<Walk>>) {
     let Ok(running) = walk.try_peek() else {
         return;
@@ -197,8 +187,6 @@ fn stop_walk(walk: CopyValue<Option<Walk>>) {
     running.listener.cancel();
 }
 
-/// Listens for J and K on the page, starting over as the shown task or
-/// the list changes.
 fn follow_walk(
     mut walk: CopyValue<Option<Walk>>,
     tasks: Signal<Vec<TaskDetail>>,
@@ -217,7 +205,6 @@ fn follow_walk(
     walk.set(Some(Walk { script, listener }));
 }
 
-/// A label and its value, in the rail's details.
 #[component]
 fn DetailRow(label: &'static str, #[props(into)] value: String) -> Element {
     rsx! {
@@ -228,9 +215,6 @@ fn DetailRow(label: &'static str, #[props(into)] value: String) -> Element {
     }
 }
 
-/// A task opened as its own page: a top bar with the way back, arrows and
-/// J and K that walk the cycle, copies and a favourite star, the work on
-/// the left and a rail of properties, time and details on the right.
 #[component]
 pub fn TaskDetail02() -> Element {
     let tasks = use_signal(first_tasks);
@@ -239,7 +223,6 @@ pub fn TaskDetail02() -> Element {
     let mut fresh_item_id = use_signal(|| None::<String>);
     let mut favourite_numbers = use_signal(Vec::<u32>::new);
     let walk = use_hook(|| CopyValue::new(None::<Walk>));
-    // Effects run after mount, and never on the server.
     use_effect(move || follow_walk(walk, tasks, shown_number));
     use_drop(move || stop_walk(walk));
     let all = tasks();
@@ -294,7 +277,6 @@ pub fn TaskDetail02() -> Element {
                 on_previous: move |_| step(-1),
                 on_next: move |_| step(1),
             }
-            // The body is drawn anew when another task shows.
             for shown_key in [number] {
                 div {
                     key: "{shown_key}",

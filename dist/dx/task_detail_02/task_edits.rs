@@ -1,6 +1,3 @@
-//! The edits a task takes: a patch of one property, which notes a status
-//! change in the feed, and a new comment.
-
 use ndekoui_dioxus::time::{local_offset_ms, now_ms};
 
 use super::data::{
@@ -17,7 +14,6 @@ const SECONDS_PER_HOUR: u64 = 3600;
 
 const SECONDS_PER_DAY: u64 = 86_400;
 
-/// One property of a task changed, as React's `Partial<TaskDetail>` patch.
 #[derive(Clone, Debug, PartialEq)]
 pub enum TaskPatch {
     Status(StatusId),
@@ -30,7 +26,6 @@ pub enum TaskPatch {
     Children(Vec<ChildIssue>),
 }
 
-/// The local time of day, as date-fns writes `HH:mm:ss`.
 fn clock_time() -> String {
     let now = now_ms();
     let offset = local_offset_ms(now);
@@ -87,7 +82,6 @@ fn new_status_of(patch: &TaskPatch) -> Option<StatusId> {
     Some(*status)
 }
 
-/// The task with the patch applied; a new status adds a line to the feed.
 pub fn patched_task(task: &TaskDetail, patch: TaskPatch) -> TaskDetail {
     let mut next = task.clone();
     let next_status = new_status_of(&patch);

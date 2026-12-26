@@ -56,7 +56,6 @@ fn mood_text(mood: Mood) -> &'static str {
     }
 }
 
-/// The two round eyes most faces share.
 fn round_eyes() -> Element {
     rsx! {
         circle {
@@ -76,7 +75,6 @@ fn round_eyes() -> Element {
     }
 }
 
-/// The eyes and the mouth of the face for `mood`.
 fn face_features(mood: Mood) -> Element {
     match mood {
         Mood::Angry => rsx! {
@@ -122,7 +120,6 @@ fn MoodFace(mood: Mood) -> Element {
     }
 }
 
-/// Five round faces, from angry to laughing.
 #[component]
 pub fn Radio17() -> Element {
     let caption_id = use_id();

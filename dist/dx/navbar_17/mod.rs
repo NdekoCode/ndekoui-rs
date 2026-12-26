@@ -9,7 +9,6 @@ use crate::components::button::{Button, ButtonVariant};
 use self::parts::date_picker::DatePicker;
 use self::parts::filters::Filters;
 
-/// A report header: the trail home, a date range, filters and saved views.
 #[component]
 pub fn Navbar17() -> Element {
     rsx! {

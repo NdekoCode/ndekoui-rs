@@ -11,7 +11,6 @@ const FLOATING_LABEL: &str = concat!(
     "has-[+textarea:not(:placeholder-shown)]:bg-card has-[+textarea:not(:placeholder-shown)]:text-foreground",
 );
 
-/// A label that rises to the top edge on focus or once filled.
 #[component]
 pub fn Textarea14() -> Element {
     let id = use_id();

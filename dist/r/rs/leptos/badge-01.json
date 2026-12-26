@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/badge/badge_01.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_01.rs",
-      "sha256": "d711496f78286a9d2c4a0972a8e9a9a48f15ce33ea8f5f6011cda75cdf7aa67e",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// The default badge on the soft brand pair.\n#[component]\npub fn Badge01() -> impl IntoView {\n    view! { <Badge>\"Beta\"</Badge> }\n}\n"
+      "sha256": "936d8d808a2aae9270a674ba43921e426f76b24e1dd262f21723b358217e446e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Badge01() -> impl IntoView {\n    view! { <Badge>\"Beta\"</Badge> }\n}\n"
     }
   ],
   "categories": [

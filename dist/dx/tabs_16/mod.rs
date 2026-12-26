@@ -31,8 +31,6 @@ const PANELS: [Panel; 3] = [
 const PANEL_CARD: &str =
     "grow rounded-xl bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border";
 
-/// A column of icon tabs next to a content card; their names show in one
-/// tooltip that glides beside them.
 #[component]
 pub fn Tabs16() -> Element {
     let tab_hint = use_tooltip_handle::<&'static str>();

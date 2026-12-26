@@ -4,7 +4,6 @@ use super::data::{
     MEMBERS, Member, MemberId, PROJECTS, ProjectId, WEEKS, Week, WeekId, member_week_of,
 };
 
-/// Whose time the report shows: the whole team or one member.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
     Everyone,
@@ -12,7 +11,6 @@ pub enum Scope {
 }
 
 impl Scope {
-    /// The value of the scope's option, also written in the export's file name.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Everyone => "everyone",
@@ -51,7 +49,6 @@ pub struct OtherProjects {
     pub share: f64,
 }
 
-/// The ranked projects, the rest grouped as one row, and how many projects there are.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ranking {
     pub rows: Vec<RankedProject>,
@@ -59,7 +56,6 @@ pub struct Ranking {
     pub project_count: usize,
 }
 
-/// A duration split for display.
 pub struct DurationParts {
     pub hours: u32,
     pub minutes: u32,
@@ -138,7 +134,6 @@ pub fn total_minutes_of(bars: &[DayBar]) -> u32 {
     sum_of(&minutes)
 }
 
-/// Monday to Friday, counted up to today while the week is running.
 pub fn working_days_so_far_of(week: &Week) -> usize {
     let Some(today_index) = week.today_index else {
         return WORKING_DAYS;
@@ -147,7 +142,6 @@ pub fn working_days_so_far_of(week: &Week) -> usize {
     days_so_far.min(WORKING_DAYS)
 }
 
-/// Weekend time stays in the total but not in the average of a working day.
 pub fn average_workday_minutes_of(bars: &[DayBar], week: &Week) -> u32 {
     let working_days = working_days_so_far_of(week);
     let weekday_bars = bars.get(..WORKING_DAYS).unwrap_or(bars);

@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_11.rs",
       "type": "registry:component",
       "target": "src/components/button/button_11.rs",
-      "sha256": "1edf47c0aec700f521c22d7173c8c19e8c9084e54b8f018da1106a11e003750e",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill with a chevron that hints at more choices.\n#[component]\npub fn Button11() -> Element {\n    rsx! {\n        Button {\n            \"Export\"\n            ChevronDownIcon { class: \"-me-1 opacity-60\" }\n        }\n    }\n}\n"
+      "sha256": "62af88ae5004f0dbba80106a2af88366e3436e3e9dc02a3b9027b200262054ef",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button11() -> Element {\n    rsx! {\n        Button {\n            \"Export\"\n            ChevronDownIcon { class: \"-me-1 opacity-60\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

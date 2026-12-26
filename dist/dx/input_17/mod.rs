@@ -17,7 +17,6 @@ const BARE_SELECT: &str = "text-muted-foreground hover:text-foreground h-full w-
 
 const SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 w-(--hairline) shrink-0";
 
-/// A protocol picked from a native select before the address.
 #[component]
 pub fn Input17() -> Element {
     rsx! {

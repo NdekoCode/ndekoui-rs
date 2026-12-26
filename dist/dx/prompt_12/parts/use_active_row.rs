@@ -1,9 +1,5 @@
-//! Keeps the active row of a list in view as it changes.
-
 use dioxus::prelude::*;
 
-/// Scrolls the list itself, never the page: the list must be positioned
-/// so `offsetTop` is measured from it.
 const KEEP_ROW_IN_VIEW: &str = r#"
 const [listId, rowId] = await dioxus.recv();
 const list = document.getElementById(listId);
@@ -24,8 +20,6 @@ if (rowBottom > viewBottom) {
 }
 "#;
 
-/// Keeps the row `row_id` names in view inside the list `list_id` names,
-/// scrolling the list and never the page.
 pub fn use_active_row_in_view(list_id: &str, row_id: Option<String>) {
     let list = list_id.to_string();
     let follow = use_reactive((&list, &row_id), move |(list, row_id)| {

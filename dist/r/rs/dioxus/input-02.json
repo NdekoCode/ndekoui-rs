@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_02.rs",
       "type": "registry:component",
       "target": "src/components/input/input_02.rs",
-      "sha256": "40e45b1fe45d519efff9daf9bfa20390aa2096d2de95d4de0a6743739ac30e5f",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field whose label carries a required mark.\n#[component]\npub fn Input02() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel {\n                \"Email\"\n                span { class: \"text-destructive-ink -ms-1\", aria_hidden: \"true\", \"*\" }\n            }\n            Input {\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n                required: true,\n            }\n        }\n    }\n}\n"
+      "sha256": "b91e1ba50e50876fe415b35ba5b56bb393a20b9173a427f4a9845ed26a75a312",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input02() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel {\n                \"Email\"\n                span { class: \"text-destructive-ink -ms-1\", aria_hidden: \"true\", \"*\" }\n            }\n            Input {\n                r#type: \"email\",\n                placeholder: \"you@example.com\",\n                required: true,\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

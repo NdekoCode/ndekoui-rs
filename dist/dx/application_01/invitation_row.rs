@@ -1,5 +1,3 @@
-//! A pending invitation: not a member yet, so its outline is dashed.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::MailIcon;
@@ -23,7 +21,6 @@ fn sent_key_of(sent_label: &&'static str) -> &'static str {
     sent_label
 }
 
-/// The sent line: sending again swaps it for the new one in place.
 #[component]
 fn SentLine(sent_label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -39,7 +36,6 @@ fn SentLine(sent_label: &'static str, presence: PresenceRow, motion: PresenceMot
     }
 }
 
-/// A pending invitation: not a member yet, so its outline is dashed.
 #[component]
 pub fn InvitationRow(
     invitation: Invitation,

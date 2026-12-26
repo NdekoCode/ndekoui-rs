@@ -63,7 +63,6 @@ fn shield_tone_of(is_on: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// The setup key to add to an app, then the first code it shows.
 #[component]
 fn SetupSteps(
     state: SecurityState,
@@ -153,7 +152,6 @@ fn SetupSteps(
     }
 }
 
-/// Asks before two-step goes off: Escape keeps it on.
 #[component]
 fn TurnOffConfirm(on_keep: EventHandler<()>, on_confirm: EventHandler<()>) -> Element {
     let keep_on_escape = move |event: KeyboardEvent| {
@@ -195,7 +193,6 @@ fn TurnOffConfirm(on_keep: EventHandler<()>, on_confirm: EventHandler<()>) -> El
     }
 }
 
-/// The switch grows a setup panel under it; the first code turns it on.
 #[component]
 pub fn TwoStepCard(
     state: SecurityState,

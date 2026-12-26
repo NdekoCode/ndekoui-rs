@@ -40,7 +40,6 @@ fn topic_item_of(item: &'static Topic, count: usize, pressed: Option<&'static st
     }
 }
 
-/// The topics, one pressed at a time, each with the count of questions the search leaves in it.
 #[component]
 pub fn TopicChips(
     topic: &'static str,

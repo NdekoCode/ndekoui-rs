@@ -52,7 +52,6 @@ const PLAN_CARD: &str = concat!(
     "has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45",
 );
 
-/// Plans as choice cards, with what every paid plan includes.
 #[component]
 pub fn Dialog18() -> Element {
     let id = use_id();

@@ -14,21 +14,16 @@ fn is_send_key(event: &KeyboardEvent) -> bool {
     is_command && is_enter
 }
 
-/// Moves the focus to the field that just mounted, as React's `autoFocus`
-/// does.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
     });
 }
 
-/// Takes the focus off the field that has it.
 fn blur_field() {
     document::eval("document.activeElement?.blur()");
 }
 
-/// A comment field that grows with its text; Cmd or Ctrl and Enter sends,
-/// Escape leaves.
 #[component]
 pub fn CommentField(
     placeholder: &'static str,

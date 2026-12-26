@@ -13,14 +13,12 @@ use crate::components::demonstration::prefixes_of;
 use crate::components::brand_tile::{BrandTile, BrandTileSize};
 use crate::components::mesh_tile::MeshTile;
 
-/// A tool an agent of the team reaches for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TeamTool {
     pub name: &'static str,
     pub brand: BrandSlug,
 }
 
-/// An agent of the team: its role, its colour, its model and its tools.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TeamAgent {
     pub role: &'static str,
@@ -29,16 +27,12 @@ pub struct TeamAgent {
     pub tools: &'static [TeamTool],
 }
 
-/// A request the scene types, and the team it becomes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TeamPlay {
     pub prompt: &'static str,
     pub agents: &'static [TeamAgent],
 }
 
-/// One frame of the scene. `reveal` says how much of the team shows:
-/// nothing, the connectors, the cards with their roles, then their models
-/// and tools.
 #[derive(Clone, Debug, PartialEq)]
 struct Beat {
     play_index: usize,
@@ -142,11 +136,6 @@ fn beats_of_play(play_index: usize, prompt: &str) -> Vec<SceneFrame<Beat>> {
     beats
 }
 
-/// The book opens on the first team at rest. Every play is then typed,
-/// sent and branched in turn, and the round ends on the beats that bring
-/// the first play back, so the loop closes on its first frame. Before a
-/// play, the team on stage leaves: the cards fade out while they still
-/// hold their own content.
 fn beats_of(plays: &[TeamPlay]) -> Vec<SceneFrame<Beat>> {
     let Some(first) = plays.first() else {
         let blank = Beat {
@@ -219,8 +208,6 @@ fn Connectors(count: usize, is_drawn: bool) -> Element {
     }
 }
 
-/// A card is a seat, not an agent: it stays mounted when the team
-/// changes, so it can fade out and in with its new content.
 #[component]
 fn AgentCard(agent: TeamAgent, order: usize, reveal: u8) -> Element {
     let is_shown = reveal >= CARDS;
@@ -256,10 +243,6 @@ fn AgentCard(agent: TeamAgent, order: usize, reveal: u8) -> Element {
     }
 }
 
-/// A request typed into a prompt field branches into a team of agents,
-/// each card with its role, then its model and tools. The scene types
-/// each request in turn; it holds off screen and in a hidden tab, and
-/// rests on the first team under reduced motion.
 #[component]
 fn PromptToTeam(plays: &'static [TeamPlay], #[props(into)] class: Option<String>) -> Element {
     let play = use_scene_play();
@@ -422,7 +405,6 @@ const PLAYS: [TeamPlay; 2] = [
     },
 ];
 
-/// Two requests typed in turn, each branching into its team of agents.
 #[component]
 pub fn Illustration04() -> Element {
     rsx! {

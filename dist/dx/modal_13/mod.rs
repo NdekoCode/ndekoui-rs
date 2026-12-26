@@ -265,8 +265,6 @@ fn delete_workspace(_: ()) -> Element {
     }
 }
 
-/// Deleting a workspace: what goes with it, an export first, and its name
-/// typed to confirm, with a way to restore it after.
 #[component]
 pub fn Modal13() -> Element {
     rsx! {

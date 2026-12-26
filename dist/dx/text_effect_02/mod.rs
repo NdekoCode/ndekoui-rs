@@ -9,20 +9,14 @@ use crate::components::use_autoplay::{AutoplayOptions, AutoplayStep, use_autopla
 
 const DEFAULT_STRIPS: usize = 8;
 
-/// Neighbouring strips overlap by this much, so no hairline of background
-/// shows between them.
 const SEAM_PX: f64 = 0.4;
 
-/// Room on each side of a strip, so a shifted strip keeps its letters.
 const SIDE_ROOM: &str = "-12%";
 
-/// How far, in em, the strips next to the cut slide apart.
 const CUT_EM: f64 = 0.12;
 
-/// The outer strips reach past the line box, for accents and descenders.
 const OUTER_ROOM: &str = "-0.35em";
 
-/// How far from the cut, as a share of the height, a strip still slides.
 const CUT_REACH: f64 = 0.42;
 
 const ASSEMBLE_MS: f64 = 1050.0;
@@ -33,8 +27,6 @@ const LEAVE_SHARE: f64 = 40.0;
 
 const ENTER_SHARE: f64 = 64.0;
 
-/// The point of the assembly where a strip that left comes back in from
-/// the other side.
 const TURN_OFFSET: f64 = 0.26;
 
 const LEAVE_EASING: &str = "cubic-bezier(0.77, 0, 0.175, 1)";
@@ -45,7 +37,6 @@ const ROOT_CLASS: &str = "relative -mx-[0.15em] inline-block overflow-x-clip px-
 
 const SHIFT_CLASS: &str = "block transition-transform duration-[450ms] ease-(--ease-out-strong)";
 
-/// `Math.round`: a half goes up, toward positive infinity.
 fn js_round(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
@@ -73,7 +64,6 @@ fn band_of(index: usize, count: usize) -> String {
     format!("clip-path:inset({top} {SIDE_ROOM} {bottom} {SIDE_ROOM})")
 }
 
-/// Even strips leave to the right, odd ones to the left.
 fn travel_of(index: usize) -> f64 {
     if index.is_multiple_of(2) {
         return 1.0;
@@ -90,8 +80,6 @@ fn assemble_keyframes_of(index: usize) -> String {
     )
 }
 
-/// Cuts the word under the pointer and assembles the strips when told, in
-/// the page: the strips near a cut slide apart, one frame at a time.
 const SLICE_BODY: &str = r#"(root) => {
 const keyframesByStrip = __KEYFRAMES__;
 const strips = Array.from(root.querySelectorAll("[data-strip]"));
@@ -177,13 +165,10 @@ return {
 };
 }"#;
 
-/// The messages the script knows besides a cut, which is a number.
 const ASSEMBLE: &str = "assemble";
 
 const MEND: &str = "mend";
 
-/// The script runs only while the word plays: off screen, in a hidden tab
-/// and under reduced motion the strips rest.
 fn body_of(is_playing: bool, count: usize) -> Option<String> {
     if !is_playing {
         return None;
@@ -203,26 +188,20 @@ fn body_of(is_playing: bool, count: usize) -> Option<String> {
     Some(body)
 }
 
-/// Drives a [`SliceText`] from outside, as a demonstration does: make it
-/// with [`use_slice_text_handle`] and hand it to the text's `handle`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SliceTextHandle {
     scene: CopyValue<Option<Scene>>,
 }
 
 impl SliceTextHandle {
-    /// The strips fly apart and settle back into the word.
     pub fn assemble(&self) {
         self.send(ASSEMBLE);
     }
 
-    /// Cuts the word at `share` of its height: the strips near the cut
-    /// slide apart.
     pub fn cut_at(&self, share: f64) {
         self.send(share);
     }
 
-    /// Closes the cut.
     pub fn mend(&self) {
         self.send(MEND);
     }
@@ -240,23 +219,15 @@ impl SliceTextHandle {
     }
 }
 
-/// A handle that drives nothing until a [`SliceText`] takes it.
 fn use_slice_text_handle() -> SliceTextHandle {
     let scene = use_hook(|| CopyValue::new(None));
     SliceTextHandle { scene }
 }
 
-/// A word drawn in horizontal strips. Under the pointer the strips near it
-/// slide apart, as if the word were cut there, and they close when the
-/// pointer leaves; the strips can also fly apart and settle back into the
-/// word. The real text sits underneath, so it reads and selects as one
-/// word. Under reduced motion it stays whole.
 #[component]
 fn SliceText(
     text: &'static str,
-    /// How many strips the word is cut into.
-    #[props(default = DEFAULT_STRIPS)]
-    strips: usize,
+    #[props(default = DEFAULT_STRIPS)] strips: usize,
     handle: Option<SliceTextHandle>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -298,7 +269,6 @@ fn SliceText(
     }
 }
 
-/// Where the demonstration cuts the word, top to bottom.
 const SWEEP: [f64; 6] = [0.18, 0.3, 0.42, 0.54, 0.66, 0.78];
 
 const SWEEP_STEP_MS: f64 = 130.0;
@@ -316,8 +286,6 @@ fn demo_steps(slice: SliceTextHandle) -> Vec<AutoplayStep> {
     steps
 }
 
-/// A word cut in strips that slide apart under the pointer. While nobody
-/// takes over, the strips assemble, then a cut sweeps down the word.
 #[component]
 pub fn TextEffect02() -> Element {
     let slice = use_slice_text_handle();

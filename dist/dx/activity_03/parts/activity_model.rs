@@ -1,7 +1,6 @@
 use super::glyphs::{PriorityId, StatusId};
 use super::time::{day_key_of, day_label_of};
 
-/// The property a change touches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivityField {
     Status,
@@ -12,24 +11,16 @@ pub enum ActivityField {
     Label,
 }
 
-/// One side of a change: the value its property held.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChangeValue {
     Status(StatusId),
-    /// The id of a person.
     Person(&'static str),
-    /// An estimate, in minutes.
     Minutes(usize),
     Priority(PriorityId),
-    /// A due date, `2026-11-07`.
     Day(&'static str),
-    /// The id of a label.
     Label(&'static str),
 }
 
-/// A property going from one value to another. A side that is `None` was
-/// empty: a change with only `to` sets the property, one with only `from`
-/// clears it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ActivityChange {
     pub field: ActivityField,
@@ -37,7 +28,6 @@ pub struct ActivityChange {
     pub to: Option<ChangeValue>,
 }
 
-/// A change that sets an empty property.
 pub const fn set_to(field: ActivityField, to: ChangeValue) -> ActivityChange {
     ActivityChange {
         field,
@@ -46,7 +36,6 @@ pub const fn set_to(field: ActivityField, to: ChangeValue) -> ActivityChange {
     }
 }
 
-/// A change that replaces a value with another.
 pub const fn changed(field: ActivityField, from: ChangeValue, to: ChangeValue) -> ActivityChange {
     ActivityChange {
         field,
@@ -55,7 +44,6 @@ pub const fn changed(field: ActivityField, from: ChangeValue, to: ChangeValue) -
     }
 }
 
-/// What an event is about: a property, the task's creation or a comment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivityKind {
     Created,
@@ -72,7 +60,6 @@ pub enum ActivityKind {
 pub enum EventBody {
     Created,
     Change(ActivityChange),
-    /// The text of the comment.
     Comment(&'static str),
 }
 
@@ -233,7 +220,6 @@ pub fn kind_of(event: &ActivityEvent) -> ActivityKind {
     }
 }
 
-/// The change an event makes, for an event that changes a property.
 pub fn change_of(event: &ActivityEvent) -> Option<ActivityChange> {
     let EventBody::Change(change) = event.body else {
         return None;
@@ -241,7 +227,6 @@ pub fn change_of(event: &ActivityEvent) -> Option<ActivityChange> {
     Some(change)
 }
 
-/// The text of a comment, for a comment.
 pub fn comment_of(event: &ActivityEvent) -> Option<&'static str> {
     let EventBody::Comment(body) = event.body else {
         return None;
@@ -249,7 +234,6 @@ pub fn comment_of(event: &ActivityEvent) -> Option<&'static str> {
     Some(body)
 }
 
-/// The events of one day, under its label.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ActivityDay {
     pub key: String,
@@ -257,7 +241,6 @@ pub struct ActivityDay {
     pub events: Vec<ActivityEvent>,
 }
 
-/// The events grouped by day, each group in the order the events come.
 pub fn days_of(events: &[ActivityEvent]) -> Vec<ActivityDay> {
     let mut days: Vec<ActivityDay> = Vec::new();
     for event in events {

@@ -40,8 +40,6 @@ const CLINIC_OPENING: [Stage; 4] = [
 
 const DONE_COUNT: u32 = 3;
 
-/// Along the line the date takes the first row: the rail and its dots run
-/// under it, and the title starts under the rail.
 const ROW: &str = concat!(
     "group-data-[orientation=horizontal]/timeline:mt-0 ",
     "group-data-[orientation=vertical]/timeline:not-last:pb-6",
@@ -91,8 +89,6 @@ fn OpeningPlan(orientation: Orientation) -> Element {
     }
 }
 
-/// A clinic opening plan that lies along a line when its piece is wide and
-/// stacks when it is narrow.
 #[component]
 pub fn Timeline12() -> Element {
     rsx! {

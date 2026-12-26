@@ -3,8 +3,6 @@ use ndekoui_dioxus::icons::{CheckIcon, MinusIcon};
 
 use super::data::Cell;
 
-/// A check for included, a dash for not included, or the value itself; a
-/// screen reader hears the words.
 #[component]
 pub fn CellMark(cell: Cell) -> Element {
     match cell {

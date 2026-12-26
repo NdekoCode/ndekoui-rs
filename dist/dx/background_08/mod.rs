@@ -7,19 +7,8 @@ use self::parts::seeded::SEEDED_JS;
 use self::parts::stage_canvas::StageCanvas;
 use crate::components::button::Button;
 
-/// Where the scene takes how many nodes it lays for the size of the box.
 const DENSITY_SLOT: &str = "__DENSITY__";
 
-/// The web, as page JavaScript that builds the scene and gives it back,
-/// after `MATH_JS` and `SEEDED_JS`.
-///
-/// Nodes drift and turn back from the edges, one for a fixed area of the
-/// box under a ceiling, since every pair is compared each frame. Two nodes
-/// link with a hairline when they come close: the closer they are, the
-/// more ink the link takes. The pointer fades in as a node, links to its
-/// neighbours in the hue and tugs them a little. A node already in the box
-/// keeps its place when the box changes size. The still picture holds the
-/// nodes in place, their links drawn.
 const NODE_SCENE_JS: &str = r#"
 const AREA_PER_NODE = 12000;
 const MIN_NODES = 10;
@@ -285,7 +274,6 @@ fn scene_of(density: f64) -> String {
     format!("{MATH_JS}{SEEDED_JS}{scene}")
 }
 
-/// Nodes that link when they come close, with a button that steps the hue.
 #[component]
 pub fn Background08() -> Element {
     let cycle = use_hue_cycle();
@@ -301,25 +289,12 @@ pub fn Background08() -> Element {
     }
 }
 
-/// Nodes that drift on one canvas and link with a hairline when two of
-/// them come close: the closer they are, the more ink the link takes. The
-/// pointer joins as a node, links to its neighbours in the hue and tugs
-/// them a little. It fills its parent, which must be positioned. Under
-/// reduced motion the nodes stand still, their links drawn.
 #[component]
 fn NodeField(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. The
-    /// nodes and the pointer's links wear it.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// How many nodes for the size of the box: 1 is the usual count, 2 is
-    /// twice as many.
-    #[props(default = 1.0)]
-    density: f64,
-    /// The pointer joins the web. Without it, the nodes only drift.
-    #[props(default = true)]
-    interactive: bool,
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
+    #[props(default = 1.0)] density: f64,
+    #[props(default = true)] interactive: bool,
 ) -> Element {
     let scene = scene_of(density);
     let caller_class = class.unwrap_or_default();

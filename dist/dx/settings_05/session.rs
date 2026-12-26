@@ -5,7 +5,6 @@ use super::data::{
     CODE_LENGTH, DEVICES, LinkStatus, PROVIDERS, Provider, ProviderId, SignedInDevice, TODAY,
 };
 
-/// Off, being set up, checking the first code, on, or asking before it goes off.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum TwoStep {
     Off,
@@ -18,7 +17,6 @@ pub enum TwoStep {
 #[derive(Clone, PartialEq)]
 pub struct SecurityState {
     pub providers: [Provider; 3],
-    /// The provider whose Disconnect waits for a confirm, because it is the last way in.
     pub confirming_id: Option<ProviderId>,
     pub devices: Vec<SignedInDevice>,
     pub is_confirming_all: bool,
@@ -49,10 +47,8 @@ pub enum SecurityAction {
 
 type Step = SessionStep<SecurityState, SecurityAction>;
 
-/// How long a provider takes to send the person back once they allowed the link.
 pub const CONNECT_MS: u64 = 1100;
 
-/// How long the first code takes to be checked.
 pub const VERIFY_MS: u64 = 900;
 
 pub const LOOP_AFTER_MS: f64 = 3400.0;
@@ -166,7 +162,6 @@ fn disconnected(state: &SecurityState, id: ProviderId) -> SecurityState {
     }
 }
 
-/// The last way in is never removed by one press: it asks first.
 fn disconnect_asked(state: &SecurityState, id: ProviderId) -> SecurityState {
     let is_last_way = connected_count_of(state) == 1;
     if !is_last_way {
@@ -254,7 +249,6 @@ fn switched_on(state: &SecurityState) -> SecurityState {
     state.clone()
 }
 
-/// Leaving the setup unfinished turns it off at once; turning it off once it is on asks first.
 fn switched_off(state: &SecurityState) -> SecurityState {
     if state.two_step == TwoStep::On {
         return SecurityState {
@@ -367,9 +361,6 @@ fn code_steps(start_after: u64) -> Vec<Step> {
         .collect()
 }
 
-/// The demonstration tries to drop the last way in and keeps it, connects a second account, signs
-/// out a device it does not use, then sets up two-step and types the first code. That is where
-/// the page rests under reduced motion: every section in use, the code ready to send.
 fn before_verify() -> Vec<Step> {
     let google = ProviderId::Google;
     let github = ProviderId::GitHub;

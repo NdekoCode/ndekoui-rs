@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_03.rs",
       "type": "registry:component",
       "target": "src/components/input/input_03.rs",
-      "sha256": "78a410f8e79aa88ea5702358b888d56f2dfcaffaae434d5503d634377539f868",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldDescription, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A field with a short hint under it.\n#[component]\npub fn Input03() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n            FieldDescription { \"We will not share your email with anyone.\" }\n        }\n    }\n}\n"
+      "sha256": "3795e5e0e04043b6310d7d1bb55e01d43ef77954c075ac031f773820d722aa40",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldDescription, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input03() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Email\" }\n            Input { r#type: \"email\", placeholder: \"you@example.com\" }\n            FieldDescription { \"We will not share your email with anyone.\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

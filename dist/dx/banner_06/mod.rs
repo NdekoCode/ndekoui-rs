@@ -62,7 +62,6 @@ fn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     COLLAPSE_VARIANTS
 }
 
-/// A download and a learn more button, with a dismiss cross.
 #[component]
 pub fn Banner06() -> Element {
     let mut is_visible = use_signal(|| true);

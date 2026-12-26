@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/input/input_30.rs",
       "type": "registry:component",
       "target": "src/components/input/input_30.rs",
-      "sha256": "f16013a8a99c6226acba4614f83f06a4d6e03b8b889c4f277ced370a03a6d42f",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A native file picker with its button inside the field.\n#[component]\npub fn Input30() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Attachment\" }\n            Input {\n                r#type: \"file\",\n                class: \"text-muted-foreground file:border-foreground/12 dark:file:border-foreground/15 cursor-pointer p-0 pe-2.5 file:me-2.5 file:cursor-pointer file:border-e-(length:--hairline) file:px-2.5\",\n            }\n        }\n    }\n}\n"
+      "sha256": "07a9562bd79f60c06b028c83b5f2dac9a05e4e6026aefd19f0d2f1872c309380",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input30() -> Element {\n    rsx! {\n        Field { class: \"w-full max-w-xs\",\n            FieldLabel { \"Attachment\" }\n            Input {\n                r#type: \"file\",\n                class: \"text-muted-foreground file:border-foreground/12 dark:file:border-foreground/15 cursor-pointer p-0 pe-2.5 file:me-2.5 file:cursor-pointer file:border-e-(length:--hairline) file:px-2.5\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

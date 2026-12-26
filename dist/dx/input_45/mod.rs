@@ -34,7 +34,6 @@ fn SlotGroup(slots: &'static [usize]) -> Element {
     }
 }
 
-/// Six code slots in two joined groups of three.
 #[component]
 pub fn Input45() -> Element {
     let number_value = usize::try_from(CODE_LENGTH).unwrap_or_default();

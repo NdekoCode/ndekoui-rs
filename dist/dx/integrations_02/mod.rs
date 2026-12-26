@@ -15,7 +15,6 @@ const TILE_GAP: f64 = 16.0;
 
 const HUB_STYLE: &str = "--gem:var(--primary)";
 
-/// What screen readers hear in place of the rows of marks.
 fn tool_list() -> String {
     let mut names = Vec::new();
     for row in ROWS {
@@ -28,9 +27,6 @@ fn tool_list() -> String {
     format!("Works with {joined}")
 }
 
-/// Three rows of tool marks that slide past each other at their own pace
-/// around the product's mark, over a short line and a link to every
-/// integration.
 #[component]
 pub fn Integrations02() -> Element {
     let tools = tool_list();

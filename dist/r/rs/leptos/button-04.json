@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_04.rs",
       "type": "registry:component",
       "target": "src/components/button/button_04.rs",
-      "sha256": "869f62259ee21acb5c5cd07e9a54eddba74f191d5db88aeb040c8b541a099bbd",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ArchiveIcon;\n\nuse crate::components::ui::button::Button;\n\n/// A primary pill with a dimmed icon before its label.\n#[component]\npub fn Button04() -> impl IntoView {\n    view! {\n        <Button>\n            <ArchiveIcon class=\"-ms-1 opacity-60\" />\n            \"Archive\"\n        </Button>\n    }\n}\n"
+      "sha256": "dfdb9a1c49d0a728423512376518bed5a6d742efe2a985ddb7fca931153dde85",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ArchiveIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button04() -> impl IntoView {\n    view! {\n        <Button>\n            <ArchiveIcon class=\"-ms-1 opacity-60\" />\n            \"Archive\"\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

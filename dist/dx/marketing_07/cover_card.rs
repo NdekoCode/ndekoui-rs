@@ -11,18 +11,13 @@ const FACE: &str = "text-primary-foreground relative flex aspect-[1.586/1] w-ful
 
 const COVER: &str = "absolute top-0 left-[calc(50%-var(--card-w)/2)] w-(--card-w) cursor-grab select-none active:cursor-grabbing";
 
-/// The card shows at most this many of its members.
 const SHOWN_MEMBERS: usize = 4;
 
-/// The card's colour: its series hue, darkened.
 fn face_style_of(card: &GroupCard) -> String {
     let hue = series_color_of(card.series);
     format!("--face:color-mix(in oklab, {hue} 78%, black)")
 }
 
-/// The face of a group's payment card, the one at `index` of the groups:
-/// the brand, the group's name, the last four digits, the first members
-/// and the card network.
 #[component]
 fn CardFace(index: usize) -> Element {
     let card = &GROUP_CARDS[index];
@@ -78,9 +73,6 @@ fn CardFace(index: usize) -> Element {
     }
 }
 
-/// One card of the coverflow, the one at `index` of the groups, placed,
-/// turned, scaled and faded by how far it stands from the coverflow's
-/// `position`. A press picks it.
 #[component]
 pub fn CoverCard(
     index: usize,

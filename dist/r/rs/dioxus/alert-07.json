@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/alert/alert_07.rs",
       "type": "registry:component",
       "target": "src/components/alert/alert_07.rs",
-      "sha256": "37348e10c8164c495b79a25d08b06bf7632f296434b04cc506c5249b55c87fcc",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// A card with an info orb for a quick note.\n#[component]\npub fn Alert07() -> Element {\n    rsx! {\n        div {\n            role: \"status\",\n            class: \"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n            StatusOrb { tone: StatusOrbTone::Info, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\",\n                \"Invoices are now sent on the first day of each month.\"\n            }\n        }\n    }\n}\n"
+      "sha256": "69bf2b5081e940a97951a85bd7c95173498c7ed9012b7e7de304b9541473a160",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n#[component]\npub fn Alert07() -> Element {\n    rsx! {\n        div {\n            role: \"status\",\n            class: \"bg-card hairline-ring ring-border flex items-start gap-3 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\",\n            StatusOrb { tone: StatusOrbTone::Info, size: StatusOrbSize::Sm }\n            p { class: \"py-0.5 text-[13px] leading-5\",\n                \"Invoices are now sent on the first day of each month.\"\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

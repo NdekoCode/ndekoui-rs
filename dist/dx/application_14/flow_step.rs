@@ -21,7 +21,6 @@ fn asking_of(step: &Step, is_waiting: bool) -> Option<ApprovalStep> {
     Some(approval.clone())
 }
 
-/// The step that waits sits above the ones under it, so its card covers them and not the other way round.
 fn layer_of(is_waiting: bool) -> &'static str {
     if is_waiting {
         return "z-10";
@@ -34,10 +33,6 @@ fn is_waiting_of(step_run: Option<&StepRun>) -> bool {
     status == Some(StepStatus::Waiting)
 }
 
-/// One step of the list, with what the keyboard reaches right after it: its card when it waits for
-/// a person, then the points where a step can be added before the next one. `area` is the box the
-/// layout gives the step; `step_run` is the mark of this step in the run, so a beat that touches
-/// another step leaves this one as it is.
 #[component]
 pub fn FlowStep(
     placed: Placed,

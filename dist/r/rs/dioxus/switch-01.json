@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/switch/switch_01.rs",
       "type": "registry:component",
       "target": "src/components/switch/switch_01.rs",
-      "sha256": "911f45c077f51b81bc2b27cd83772d98810871e97d1a5fca10ed591dd0cca951",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n/// A switch named for screen readers only.\n#[component]\npub fn Switch01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\" }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Enable notifications\" }\n        }\n    }\n}\n"
+      "sha256": "aaa8eba713f4d1d9bb6835c8dfc5f6c9a7bb594ca4fdb086cd2afede4e893e5d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;\n\n#[component]\npub fn Switch01() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Switch { id: \"{id}\" }\n            Label { r#for: \"{id}\", class: \"sr-only\", \"Enable notifications\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -12,8 +12,6 @@ const THUMB: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ri
 
 const ITEM: &str = "h-7 rounded-md px-2.5 text-xs";
 
-/// The strip keeps the active month in view by moving itself, never the page. It takes the
-/// block's autoplay mark and centres the pressed month once the page shows it.
 const CENTER_ACTIVE: &str = r#"
 const mark = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -41,8 +39,6 @@ fn item_class_of(month_id: &str, pressed: Option<&str>) -> String {
     cn(&[ITEM, pressed_look])
 }
 
-/// The months on show, the one being read pressed; pressing one jumps the list to it. `mark` is
-/// the block's autoplay mark, which finds the strip.
 #[component]
 pub fn MonthNav(
     groups: Vec<MonthGroup>,
@@ -53,7 +49,6 @@ pub fn MonthNav(
 ) -> Element {
     let active = active_id.clone();
     let pressed_values = vec![active.unwrap_or_default()];
-    // Effects run once the page has the render, and never on the server.
     let center = use_reactive((&active_id, &mark), move |(_active_id, mark)| {
         let Some(mark) = mark else {
             return;

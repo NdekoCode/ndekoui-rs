@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_19.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_19.rs",
-      "sha256": "bea4b90e4437bf3a5291f511de1bcbcbb5413d362b2f382909d587821e8a9a8b",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A field that starts at one line and grows up to five.\n#[component]\npub fn Textarea19() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Message\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Write a message\",\n                class: \"max-h-[6lh] min-h-8 py-1.5\",\n            }\n        }\n    }\n}\n"
+      "sha256": "936bcc839453fea8a6a2c45a0bedd82d268e7f0ffaff0e18217b84c018b0fbf2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea19() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", \"Message\" }\n            Textarea {\n                id: \"{id}\",\n                placeholder: \"Write a message\",\n                class: \"max-h-[6lh] min-h-8 py-1.5\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

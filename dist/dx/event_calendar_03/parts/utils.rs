@@ -1,5 +1,3 @@
-//! The rules that label events and place them on days and hours.
-
 use std::collections::HashMap;
 
 use super::calendar_time::{
@@ -18,7 +16,6 @@ pub fn time_range_label_of(start: Moment, end: Moment) -> String {
     format!("{start_label} – {end_label}")
 }
 
-/// When the event runs on this day: its hours, its start, its end, or the whole day.
 pub fn time_label_on_day(event: &CalendarEvent, day: Moment) -> String {
     let starts_that_day = is_same_day(day, event.start);
     let ends_that_day = is_same_day(day, event.end);
@@ -47,7 +44,6 @@ pub fn aria_current_date_of(is_current_day: bool) -> Option<&'static str> {
     None
 }
 
-/// `"true"` for a data attribute that is set, none otherwise.
 pub fn flag_of(is_set: bool) -> Option<&'static str> {
     if is_set {
         return Some("true");
@@ -63,7 +59,6 @@ pub fn event_count_label_of(count: usize) -> String {
     }
 }
 
-/// How many events touch each day, keyed by `yyyy-MM-dd`.
 pub fn event_day_counts_of(events: &[CalendarEvent]) -> HashMap<String, usize> {
     let mut counts = HashMap::new();
     for event in events {
@@ -88,7 +83,6 @@ fn next_full_hour_of(time: Moment) -> i64 {
     next_hour.min(LAST_START_HOUR)
 }
 
-/// Where a new event starts on a day: the next full hour today, the morning on any other day.
 pub fn default_start_of(day: Moment) -> Moment {
     let mut hour = DEFAULT_START_HOUR;
     if is_today(day) {
@@ -113,7 +107,6 @@ pub fn snap_to_quarter_hour(time: Moment) -> Moment {
     hour_start + snapped_minutes * MINUTE_MS
 }
 
-/// The `--chip` colour of an event block, always a theme token.
 pub fn event_chip_style(color: EventColor) -> String {
     let token = color.token();
     format!("--chip:var(--{token})")
@@ -138,7 +131,6 @@ pub fn is_multi_day_event(event: &CalendarEvent) -> bool {
     event.all_day || is_spanning_days
 }
 
-/// Whether the event starts, ends or runs through this day.
 pub fn occurs_on_day(event: &CalendarEvent, day: Moment) -> bool {
     let starts_that_day = is_same_day(day, event.start);
     let ends_that_day = is_same_day(day, event.end);
@@ -162,7 +154,6 @@ pub fn events_for_day(events: &[CalendarEvent], day: Moment) -> Vec<CalendarEven
     starting_that_day
 }
 
-/// Multi-day events first, then by start time.
 pub fn sort_events(events: &[CalendarEvent]) -> Vec<CalendarEvent> {
     let mut sorted = events.to_vec();
     sorted.sort_by(|first, second| {
@@ -190,7 +181,6 @@ fn covers_without_starting(event: &CalendarEvent, day: Moment) -> bool {
     occurs_on_day(event, day)
 }
 
-/// Multi-day events that cover this day without starting on it.
 pub fn spanning_events_for_day(events: &[CalendarEvent], day: Moment) -> Vec<CalendarEvent> {
     events
         .iter()
@@ -234,7 +224,6 @@ fn hour_of(time: Moment) -> f64 {
     hours + minutes / 60.0
 }
 
-/// An event placed on the hour grid, in pixels and fractions of the column.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PositionedEvent {
     pub event: CalendarEvent,
@@ -271,8 +260,6 @@ fn width_of_column(column_index: usize) -> f64 {
     0.9
 }
 
-/// Places the timed events of one day on the hour grid. Overlapping events move to the next
-/// column, indented by 10% and drawn above the previous one.
 pub fn position_timed_events(events: &[CalendarEvent], day: Moment) -> Vec<PositionedEvent> {
     let day_start = start_of_day(day);
     let day_end = day_start + 24 * HOUR_MS;

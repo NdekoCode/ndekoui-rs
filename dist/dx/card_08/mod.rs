@@ -24,7 +24,6 @@ pub struct FolderFile {
     pub id: &'static str,
     pub name: &'static str,
     pub kind: FolderFileKind,
-    /// The size as it reads: "48 KB".
     pub size: &'static str,
 }
 
@@ -38,8 +37,6 @@ const BACK: &str = "absolute inset-x-0 top-3 bottom-0 rounded-lg rounded-ss-none
 
 const SHEET: &str = "bg-card hairline-ring ring-border absolute inset-x-6 bottom-3 flex h-[4.5rem] origin-bottom flex-col gap-1.5 rounded-md p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-transform duration-300 ease-(--ease-out-strong)";
 
-/// Each sheet rests tucked in the folder and has its own place in the fan.
-/// The middle one is drawn last, on top.
 const SHEETS: [(&str, &str); 3] = [
     (
         "left",
@@ -124,21 +121,14 @@ fn FileList(files: Vec<FolderFile>) -> Element {
     }
 }
 
-/// A folder whose sheets fan out when a person looks closer, and whose
-/// list of files folds open under it when it is pressed.
 #[component]
 fn FolderCard(
     #[props(into)] name: String,
     files: Vec<FolderFile>,
-    /// Whether the list of files shows under the folder.
     is_open: bool,
     on_open_change: EventHandler<bool>,
-    /// Fans the files out with no pointer on the folder, for a demonstration.
-    #[props(default)]
-    is_fanned: bool,
-    /// Shows the folder held down, for a demonstration that presses it.
-    #[props(default)]
-    is_pressed: bool,
+    #[props(default)] is_fanned: bool,
+    #[props(default)] is_pressed: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let list_id = use_id();
@@ -227,9 +217,6 @@ fn announcement_of(is_open: bool) -> String {
     format!("{FOLDER_NAME} closed")
 }
 
-/// A folder card: a look closer fans its sheets out, a press folds the
-/// list of its files open under it. The demonstration presses it shut,
-/// fans it and opens it again.
 #[component]
 pub fn Card08() -> Element {
     let mut is_open = use_signal(|| true);
@@ -255,15 +242,11 @@ pub fn Card08() -> Element {
             })
             .enabled(!is_hovered),
     );
-    // Only a person's press is said: a pointer resting on the folder pauses
-    // the demonstration, and that pause must stay silent.
     let open_from_folder = move |next_is_open: bool| {
         is_open.set(next_is_open);
         let message = announcement_of(next_is_open);
         announcement.set(message);
     };
-    // A pointer on the piece only pauses the demonstration: its fan holds
-    // then, and lets go once a person took over.
     let holds_demo_pose = demo.is_autoplaying() || is_hovered;
     let is_demo_fanned = is_fanned() && holds_demo_pose;
     let is_pressed = pressed().is_some();

@@ -90,7 +90,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Focuses the field whose id is sent, once the page has drawn the section that holds it.
 const FOCUS_FIELD: &str = r#"
 const id = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -159,7 +158,6 @@ fn SampleRow(format: &'static str, presence: PresenceRow, motion: PresenceMotion
     }
 }
 
-/// The sample line under the time format swaps with the format it describes.
 #[component]
 fn TimeSample(format: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -191,7 +189,6 @@ fn nav_item_of(section: &Section, changed_keys: &[&'static str]) -> NavItem {
     }
 }
 
-/// Edits one value and drops the error it showed.
 fn change_field(
     settings: SettingsDraft<ProfileValues>,
     mut shown_errors: Signal<ProfileErrors>,
@@ -210,9 +207,6 @@ fn shown_error_of(errors: &ProfileErrors, field: ProfileField) -> Option<String>
     error.cloned()
 }
 
-/// A profile page in three sections: the public profile, how teammates reach you, and language
-/// and region. Edits wait in a draft; a bar counts them and saves or discards them together,
-/// and saving with an invalid field opens its section and focuses it.
 #[component]
 pub fn Settings01() -> Element {
     let settings = use_settings_draft(initial_profile);

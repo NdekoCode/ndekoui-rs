@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::label::Label;
 use crate::components::select_native::SelectNative;
 
-/// A disabled first option asks for a choice until one is made.
 #[component]
 pub fn Select02() -> Element {
     let id = use_id();

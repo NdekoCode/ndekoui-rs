@@ -21,7 +21,6 @@ struct ChangeEvent {
     change: ActivityChange,
 }
 
-/// Changes one person made close together: the first, then the others.
 #[derive(Clone, Debug, PartialEq)]
 struct ChangeRun {
     first: ChangeEvent,
@@ -171,8 +170,6 @@ fn ChangeLine(event: ChangeEvent) -> Element {
     }
 }
 
-/// One person's run of changes: the first shows, a button unfolds the
-/// others.
 #[component]
 fn RunBlock(run: ChangeRun) -> Element {
     let mut is_open = use_signal(|| false);
@@ -219,8 +216,6 @@ fn RunBlock(run: ChangeRun) -> Element {
     }
 }
 
-/// A morning of changes folded by person: changes one person made within
-/// half an hour gather under one line that unfolds.
 #[component]
 pub fn Activity06() -> Element {
     let runs = runs_of(&MORNING);

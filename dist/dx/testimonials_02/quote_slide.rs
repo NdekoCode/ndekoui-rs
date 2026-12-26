@@ -6,7 +6,6 @@ use crate::components::company_mark::{CompanyMark, CompanyMarkSize};
 
 use super::data::{QuotePart, Slide};
 
-/// Slides are static: two are the same when they are the same one.
 impl PartialEq for Slide {
     fn eq(&self, other: &Self) -> bool {
         std::ptr::eq(self, other)
@@ -29,8 +28,6 @@ fn part_view_of(part: &'static QuotePart) -> Element {
     }
 }
 
-/// The person sits at the foot of the tallest slide, so their line stays put from one quote to the
-/// next.
 #[component]
 pub fn QuoteSlide(slide: &'static Slide) -> Element {
     let person = &slide.person;

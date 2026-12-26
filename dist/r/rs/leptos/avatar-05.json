@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/avatar/avatar_05.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_05.rs",
-      "sha256": "9e981b0a5cda4a0febf4056ac1102bbabc470b35ab1e9b2a4b5a6d3677853c2b",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// An avatar with a success dot for someone online.\n#[component]\npub fn Avatar05() -> impl IntoView {\n    view! {\n        <div class=\"relative inline-flex\">\n            <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n            <span\n                class=\"border-card bg-success absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2\"\n            >\n                <span class=\"sr-only\">\"Online\"</span>\n            </span>\n        </div>\n    }\n}\n"
+      "sha256": "70f6ea7d3e1d3af0c65c72bc7e6886cc538730c1e7406c01a050b9d9e76e9df0",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n#[component]\npub fn Avatar05() -> impl IntoView {\n    view! {\n        <div class=\"relative inline-flex\">\n            <Avatar seed=\"Kelly King\" attr:role=\"img\" attr:aria-label=\"Kelly King\" />\n            <span\n                class=\"border-card bg-success absolute -end-0.5 -bottom-0.5 size-3 rounded-full border-2\"\n            >\n                <span class=\"sr-only\">\"Online\"</span>\n            </span>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

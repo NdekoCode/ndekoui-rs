@@ -19,7 +19,6 @@ const MARK: &str = "keycap-3d text-muted-foreground inline-flex h-4 min-w-4 item
 
 const SOURCE_CHIP: &str = "bg-card dark:bg-foreground/[0.06] flex h-7 max-w-full items-center gap-1.5 rounded-full ps-1.5 pe-2.5 text-xs transition-[opacity,scale] duration-300 ease-(--ease-out-strong)";
 
-/// Each source lands a little after the one before it.
 const LANDING_DELAY: [&str; 3] = ["delay-0", "delay-100", "delay-200"];
 
 fn status_of(is_streaming: bool) -> String {
@@ -29,8 +28,6 @@ fn status_of(is_streaming: bool) -> String {
     count_of(ARTICLES.len(), "source", None)
 }
 
-/// A source waits out of sight while the draft streams, then settles from a
-/// slightly larger size.
 fn landing_of(has_landed: bool) -> &'static str {
     if has_landed {
         return "scale-100 opacity-100";
@@ -88,7 +85,6 @@ fn SourceChip(article: &'static Article, order: usize, has_landed: bool) -> Elem
     }
 }
 
-/// Only the draft draws again while it streams.
 #[component]
 pub fn DraftCard(
     is_streaming: bool,

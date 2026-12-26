@@ -16,8 +16,6 @@ fn item_class_of(pressed: Option<PeriodId>, period: PeriodId) -> String {
     cn(&[ITEM, pressed_quiet_of(is_pressed)])
 }
 
-/// The two periods of the figures as one switch with a thumb that travels.
-/// Pressing the period already shown would leave nothing pressed: it stays.
 #[component]
 pub fn PeriodSwitch(
     value: PeriodId,

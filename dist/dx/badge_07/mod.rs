@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::CheckIcon;
 
 use crate::components::badge::{Badge, BadgeVariant};
 
-/// An outline badge with a success check.
 #[component]
 pub fn Badge07() -> Element {
     rsx! {

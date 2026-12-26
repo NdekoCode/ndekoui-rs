@@ -15,7 +15,6 @@ const THUMB: &str = concat!(
 
 const STATE_ICON: &str = "pointer-events-none flex h-full w-9 items-center justify-center transition-opacity duration-200";
 
-/// A wide switch that shows the current mode on the free half.
 #[component]
 pub fn Switch13() -> Element {
     let class = cn(&[

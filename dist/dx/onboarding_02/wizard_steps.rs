@@ -15,26 +15,19 @@ use super::data::{Fields, ROLES, Role, SOURCES, SourceId, URL_PREFIX};
 use super::session::{TextField, WizardAction};
 use super::validate::{Errors, FieldName, is_separator};
 
-/// A tray inside the card, tinted when its source is the one picked. The
-/// whole tray answers the press.
 const CHOICE: &str = "bg-foreground/[0.04] has-data-checked:bg-primary/[0.08] relative flex items-center gap-3 rounded-lg p-3 transition-[background-color,scale] duration-150";
 
-/// Someone invited has not joined yet: a dashed slot with an envelope,
-/// since nobody is there.
 const INVITED: &str = "hairline-border border-foreground/25 flex h-7 max-w-full items-center gap-1.5 rounded-full border-dashed ps-2.5 pe-0.5 text-xs transition-opacity duration-200 starting:opacity-0";
 
 const REMOVE: &str = "focus-visible:ring-ring/25 hover:bg-foreground/[0.08] text-muted-foreground hover:text-foreground flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
 const LONE_ERROR: &str = "text-destructive-ink text-xs transition-[opacity,translate] duration-200 ease-(--ease-out-strong) starting:-translate-y-0.5 starting:opacity-0";
 
-/// The message of `field` while the field is at fault.
 fn error_of(errors: &Errors, field: FieldName) -> Option<String> {
     let message = errors.get(&field)?;
     Some(message.clone())
 }
 
-/// The error of a field, drawn anew at each refused try: `attempts` counts
-/// the refused entries.
 #[component]
 fn RefusedError(message: Option<String>, attempts: u32) -> Element {
     let Some(message) = message else {
@@ -47,7 +40,6 @@ fn RefusedError(message: Option<String>, attempts: u32) -> Element {
     }
 }
 
-/// The name of the workspace and the address that follows it.
 #[component]
 pub fn WorkspaceStep(
     fields: Fields,
@@ -103,8 +95,6 @@ pub fn WorkspaceStep(
     }
 }
 
-/// The first source carries the mark the focus goes to when no source is
-/// picked.
 fn field_mark_of(index: usize) -> Option<&'static str> {
     if index == 0 {
         return Some("source");
@@ -119,7 +109,6 @@ fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// The value of the radio group: nothing picked is an empty value.
 fn picked_value_of(fields: &Fields) -> String {
     let source = fields.source.unwrap_or_default();
     source.to_string()
@@ -131,7 +120,6 @@ fn choice_class_of(pressed: Option<&'static str>, id: SourceId) -> String {
     cn(&[CHOICE, pressed_quiet_of(is_pressed)])
 }
 
-/// The sources to pick from, then the name of the connection.
 #[component]
 pub fn SourceStep(
     fields: Fields,
@@ -210,7 +198,6 @@ pub fn SourceStep(
     }
 }
 
-/// A space, a comma or a semicolon ends an address as it is typed.
 fn ends_an_address(value: &str) -> bool {
     let last = value.chars().next_back();
     last.is_some_and(is_separator)
@@ -230,7 +217,6 @@ fn role_segments() -> Vec<Segment> {
     segments.collect()
 }
 
-/// The addresses to invite, as chips, and the role they join with.
 #[component]
 pub fn TeamStep(
     fields: Fields,
@@ -255,8 +241,6 @@ pub fn TeamStep(
             on_action.call(WizardAction::InviteCommitted);
         }
     };
-    // Enter adds what the box holds. On an empty box it is left alone, and
-    // goes on to the next step.
     let add_on_enter = move |event: KeyboardEvent| {
         let is_enter = event.key() == Key::Enter;
         if !is_enter || is_box_empty {

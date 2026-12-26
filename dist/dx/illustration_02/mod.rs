@@ -9,17 +9,12 @@ use crate::components::brand_tile::{BrandTile, BrandTileSize};
 
 const FIRST_ROW_SECONDS: u32 = 46;
 
-/// Each row runs a little slower than the one above it, so the rows drift
-/// apart instead of moving as one block.
 const ROW_SLOWDOWN_SECONDS: u32 = 8;
 
 const CHIP_GAP_PX: u32 = 10;
 
-/// Each row lays its chips out this many times, so the loop has no seam.
 const COPY_COUNT: usize = 4;
 
-/// Holds every row while the reel has the pointer, the keyboard focus, or
-/// is off screen.
 const HELD: &str = "group-hover/reel:*:[animation-play-state:paused] group-focus-visible/reel:*:[animation-play-state:paused] group-data-[held=true]/reel:*:[animation-play-state:paused]";
 
 const REEL_CLASS: &str = "group/reel focus-visible:ring-ring focus-visible:ring-offset-background flex w-full max-w-[34rem] flex-col gap-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
@@ -37,7 +32,6 @@ const COPY_CLASS: &str = "flex shrink-0 gap-(--marquee-gap) items-center pr-(--m
 
 const REPEATED_COPY_CLASS: &str = "motion-reduce:hidden";
 
-/// Under reduced motion the first copy wraps into a still, centred row.
 const FIRST_COPY_CLASS: &str =
     "motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0";
 
@@ -53,7 +47,6 @@ fn is_odd_row(row_index: usize) -> bool {
     row_index % 2 == 1
 }
 
-/// `class` when `is_set`, else nothing.
 fn class_when(is_set: bool, class: &'static str) -> &'static str {
     if is_set {
         return class;
@@ -88,8 +81,6 @@ fn ModelChip(model: SceneModel) -> Element {
     }
 }
 
-/// One row of chips that scrolls round without a seam: the second row and
-/// every other one after it runs the other way.
 #[component]
 fn ModelRow(row: &'static [SceneModel], row_index: usize) -> Element {
     let duration = duration_of(row_index);
@@ -118,16 +109,10 @@ fn ModelRow(row: &'static [SceneModel], row_index: usize) -> Element {
     }
 }
 
-/// Rows of model chips that scroll at their own pace, every other row the
-/// other way. The reel holds under the pointer, with the keyboard focus,
-/// off screen and in a hidden tab, and under reduced motion each row
-/// wraps into a still line.
 #[component]
 fn ModelReel(
     rows: &'static [&'static [SceneModel]],
-    /// What a screen reader calls the reel.
-    #[props(default = "Models")]
-    label: &'static str,
+    #[props(default = "Models")] label: &'static str,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let play = use_scene_play();
@@ -156,7 +141,6 @@ const SECOND_ROW: [SceneModel; 5] = [LLAMA, GROK, QWEN, COMMAND, SONAR];
 
 const ROWS: [&[SceneModel]; 2] = [&FIRST_ROW, &SECOND_ROW];
 
-/// Two rows of model chips drifting past each other.
 #[component]
 pub fn Illustration02() -> Element {
     rsx! {

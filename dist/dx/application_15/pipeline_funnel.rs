@@ -20,8 +20,6 @@ const STAGE_COUNT: usize = STAGES.len();
 
 const FUNNEL_HEIGHT: f64 = ROW_HEIGHT * STAGE_COUNT as f64;
 
-/// The first four stages are the primary colour, fading as the funnel narrows. The last one is a
-/// won deal.
 const ROW_FILL: [&str; STAGE_COUNT] = [
     "fill-primary/90",
     "fill-primary/75",
@@ -54,8 +52,6 @@ fn bottom_share_of(index: usize, shares: &[f64]) -> f64 {
     *next
 }
 
-/// A row runs from the width of its stage to the width of the next one, so the rows join into
-/// one funnel.
 fn row_path_of(index: usize, shares: &[f64]) -> String {
     let half = VIEW_WIDTH / 2.0;
     let top_half = shares[index] * half;
@@ -88,7 +84,6 @@ fn before_of(counts: &[u32; STAGE_COUNT], index: usize) -> u32 {
     counts[previous]
 }
 
-/// How many of the deals of the stage before reached the stage `index`, in percent.
 fn rate_at(counts: &[u32; STAGE_COUNT], index: usize) -> f64 {
     let before = before_of(counts, index);
     move_on_of(counts[index], before)
@@ -106,8 +101,6 @@ fn rate_class_of(has_share: bool) -> String {
     cn(&[RATE, "invisible"])
 }
 
-/// How many deals reached each stage, beside a funnel whose rows glide to their new widths when
-/// the counts change.
 #[component]
 pub fn PipelineFunnel(counts: [u32; STAGE_COUNT]) -> Element {
     let title_id = use_id();

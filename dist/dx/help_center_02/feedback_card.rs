@@ -30,7 +30,6 @@ fn thanks_line_of(has_note: bool) -> &'static str {
     "Your answer helps us decide which articles to rewrite first."
 }
 
-/// The question under an article. Yes thanks the reader at once; No first asks what was missing.
 #[component]
 pub fn FeedbackCard(
     state: FeedbackState,

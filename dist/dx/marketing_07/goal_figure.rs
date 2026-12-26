@@ -16,13 +16,10 @@ use super::data::GOAL;
 use super::pop_shape::{PopShape, ShapeKind};
 use super::reveal::Reveal;
 
-/// The figure drops once this share of it is on screen.
 const SEEN_AMOUNT: f64 = 0.6;
 
-/// How long after the drop starts the figure counts up to the goal.
 const LANDING_MS: u64 = 150;
 
-/// How long after the drop starts the confetti bursts from the figure.
 const BURST_MS: u64 = 700;
 
 const CONFETTI_COLORS: &[&str] = &[
@@ -35,7 +32,6 @@ const CONFETTI_COLORS: &[&str] = &[
 
 const DROP: Transition = Transition::tween(0.55, EASE_OUT_STRONG);
 
-/// Under reduced motion the figure only fades in.
 const FADE: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 fn hidden_look_of(fades: bool) -> &'static str {
@@ -69,8 +65,6 @@ fn look_of(has_dropped: bool, fades: bool) -> String {
     dropped_look_of()
 }
 
-/// The mark the watched element carries once it has mounted, so the
-/// page's observer finds it. The server draws none, as React does.
 fn watch_mark_of(is_mounted: bool, id: &str) -> Option<String> {
     if !is_mounted {
         return None;
@@ -79,8 +73,6 @@ fn watch_mark_of(is_mounted: bool, id: &str) -> Option<String> {
     Some(mark)
 }
 
-/// Throws the burst from the centre of the figure `origin` selects. The
-/// script throws nothing when the figure is not on the page.
 fn burst_from(origin: String) {
     let options = ConfettiOptions {
         particle_count: 80,
@@ -93,23 +85,17 @@ fn burst_from(origin: String) {
     confetti(options);
 }
 
-/// Lets the page draw the figure at its start, then drops it.
 async fn drop_after_paint(mut has_dropped: Signal<bool>) {
     let mut frames = Frames::start();
-    // The first frame draws the figure at its start; the drop moves from
-    // there.
     let _ = frames.next().await;
     let _ = frames.next().await;
     has_dropped.set(true);
 }
 
-/// The goal figure, falling from above into place once the section is on
-/// screen. Each replay draws a new one, which falls again.
 #[component]
 fn Figure(is_in_view: bool, value: f64) -> Element {
     let has_dropped = use_signal(|| false);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|is_in_view| {
         if !is_in_view {
             return;
@@ -126,19 +112,14 @@ fn Figure(is_in_view: bool, value: f64) -> Element {
     }
 }
 
-/// A group goal reached: the pot's figure drops in and counts up the first
-/// time it is on screen, and a button drops it again.
 #[component]
 pub fn GoalFigure() -> Element {
     let watch_id = use_id();
     let mut is_mounted = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || is_mounted.set(true));
     let selector = format!("[data-goal-watch=\"{watch_id}\"]");
     let in_view = use_in_view(selector, SEEN_AMOUNT);
-    // The figure is the first child of the watched element.
     let figure_selector = format!("[data-goal-watch=\"{watch_id}\"] > p:first-child");
-    // The drop plays once: the section counts as seen for good.
     let mut has_seen = use_signal(|| false);
     use_effect(move || {
         let is_shown = in_view();
@@ -149,7 +130,6 @@ pub fn GoalFigure() -> Element {
     let mut value = use_signal(|| 0.0);
     let mut round = use_signal(|| 0_u32);
     use_cleanup_effect(move || {
-        // Each replay drops the figure again.
         let _ = round();
         let is_seen = has_seen();
         if !is_seen {

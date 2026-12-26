@@ -20,9 +20,7 @@ pub struct AuthState {
     pub email: String,
     pub email_error: Option<String>,
     pub is_sending: bool,
-    /// The provider whose button is waiting for the person to come back.
     pub connecting: Option<ProviderId>,
-    /// Who the person is signed in as, once they are.
     pub account: String,
     pub code: String,
     pub code_error: Option<String>,
@@ -59,19 +57,14 @@ pub enum AuthAction {
 
 type Step = SessionStep<AuthState, AuthAction>;
 
-/// How long the email with the code takes to leave.
 pub const SEND_MS: u64 = 900;
 
-/// How long a code takes to be checked.
 pub const CHECK_MS: u64 = 800;
 
-/// How long a provider takes to send the person back.
 pub const PROVIDER_MS: u64 = 1100;
 
-/// How long a workspace takes to open.
 pub const OPEN_MS: u64 = 1400;
 
-/// How long "New code sent" stays on the button.
 pub const RESENT_MS: u64 = 1600;
 
 pub const LOOP_AFTER_MS: f64 = 3000.0;
@@ -105,7 +98,6 @@ fn workspace_of<'a>(state: &'a AuthState, id: &str) -> Option<&'a Workspace> {
     state.workspaces.iter().find(|workspace| workspace.id == id)
 }
 
-/// The workspace the person picked or made, if any.
 pub fn picked_of(state: &AuthState) -> Option<&Workspace> {
     let id = state.picked_id.as_deref()?;
     workspace_of(state, id)
@@ -115,8 +107,6 @@ fn provider_of(id: ProviderId) -> Option<&'static Provider> {
     PROVIDERS.iter().find(|provider| provider.id == id)
 }
 
-/// Some text, one `@`, and a domain of two or more parts joined by dots, none of them empty, with
-/// no space anywhere.
 fn is_email_like(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -275,7 +265,6 @@ fn code_checked(state: &AuthState) -> AuthState {
     moved(next, AuthStep::Workspace, SIGNED_IN.to_string())
 }
 
-/// The code being checked stays: clearing it would fail a check of the right code.
 fn resend_pressed(state: &AuthState) -> AuthState {
     if state.is_checking {
         return state.clone();
@@ -326,8 +315,6 @@ fn opened(state: &AuthState) -> AuthState {
     moved(state.clone(), AuthStep::Done, spoken)
 }
 
-/// The name in lower case, each run of other characters than `a-z` and `0-9` made one dash,
-/// with no dash at either end.
 fn slug_of(name: &str) -> String {
     let lowered = name.to_lowercase();
     let mut slug = String::new();
@@ -368,7 +355,6 @@ fn new_name_problem_of(state: &AuthState, name: &str) -> Option<String> {
     None
 }
 
-/// A workspace made here has one member, the person, and opens straight away.
 fn create_submitted(state: &AuthState) -> AuthState {
     let name = state.new_name.trim().to_string();
     let problem = new_name_problem_of(state, &name);
@@ -476,8 +462,6 @@ fn code_steps(start_after: u64) -> Vec<Step> {
         .collect()
 }
 
-/// The email, the code it brings, then the workspaces. That is where the page rests under reduced
-/// motion: signed in, every workspace and the way to make one in sight.
 fn to_workspaces() -> Vec<Step> {
     [
         email_steps(1200),
@@ -498,7 +482,6 @@ fn to_workspaces() -> Vec<Step> {
     .concat()
 }
 
-/// Signs in by email and code, then opens the first workspace.
 pub fn script() -> Vec<Step> {
     let pick = AuthAction::WorkspacePicked {
         id: "brightmoor".to_string(),

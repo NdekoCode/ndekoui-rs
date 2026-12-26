@@ -1,5 +1,3 @@
-//! One event in a list: its colour, when it runs that day, its title and its place.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -14,11 +12,9 @@ const ROW: &str = concat!(
     "data-past-event:opacity-60",
 );
 
-/// One event in a list: its colour, when it runs that day, its title and its place.
 #[component]
 pub fn EventListRow(
     event: CalendarEvent,
-    /// The day the row is listed under, so a multi-day event says when it runs that day.
     day: Moment,
     on_click: EventHandler<MouseEvent>,
     #[props(default)] class: String,

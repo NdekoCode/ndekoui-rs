@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/alert/alert_02.rs",
       "type": "registry:component",
       "target": "src/components/alert/alert_02.rs",
-      "sha256": "42c2b45045d78e621695c2e157df74c7637d96fabaae5d70109b4651dd92a9e4",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n/// The same warning drawn on the soft warning pair.\n#[component]\npub fn Alert02() -> impl IntoView {\n    view! {\n        <div\n            role=\"alert\"\n            class=\"bg-warning/10 text-warning-foreground hairline-ring ring-warning/25 flex items-start gap-3 rounded-xl px-4 py-2.5\"\n        >\n            <StatusOrb tone=StatusOrbTone::Warning size=StatusOrbSize::Sm />\n            <p class=\"py-0.5 text-[13px] leading-5\">\n                \"Some details are missing from your profile.\"\n            </p>\n        </div>\n    }\n}\n"
+      "sha256": "5a666f6b5035bcc10917a9ce90c21394b35ae85cbd4dbcda2ec224f40d19191e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\n#[component]\npub fn Alert02() -> impl IntoView {\n    view! {\n        <div\n            role=\"alert\"\n            class=\"bg-warning/10 text-warning-foreground hairline-ring ring-warning/25 flex items-start gap-3 rounded-xl px-4 py-2.5\"\n        >\n            <StatusOrb tone=StatusOrbTone::Warning size=StatusOrbSize::Sm />\n            <p class=\"py-0.5 text-[13px] leading-5\">\n                \"Some details are missing from your profile.\"\n            </p>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -57,7 +57,6 @@ struct Filters {
     due: DuePreset,
 }
 
-/// What an active filter chip removes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum ActiveFilter {
     Status(StatusId),
@@ -299,7 +298,6 @@ fn filter_label_of(filter: ActiveFilter, due: DuePreset) -> String {
     }
 }
 
-/// The filters without the one a chip names.
 fn without(filters: &Filters, filter: ActiveFilter) -> Filters {
     let mut next = filters.clone();
     match filter {
@@ -331,8 +329,6 @@ fn count_value_of(count: usize) -> f64 {
     count as f64
 }
 
-/// An active filter with the label its chip shows; a leaving chip keeps
-/// the last one.
 #[derive(Clone, PartialEq)]
 struct ShownFilter {
     filter: ActiveFilter,
@@ -348,7 +344,6 @@ fn shown_filters_of(filters: &Filters) -> Vec<ShownFilter> {
     shown.collect()
 }
 
-/// The chips as one text, so a change of them slides the others.
 fn layout_of(shown: &[ShownFilter]) -> String {
     let labels: Vec<&str> = shown.iter().map(|item| item.label.as_str()).collect();
     labels.join(" ")
@@ -389,7 +384,6 @@ fn CheckRow(
     }
 }
 
-/// One active filter's chip, scaling in and out as it joins or leaves.
 #[component]
 fn FilterChip(
     shown: ShownFilter,
@@ -427,7 +421,6 @@ fn FilterChip(
     }
 }
 
-/// The chips of the active filters, sliding as one joins or leaves.
 #[component]
 fn FilterChips(filters: Signal<Filters>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -436,8 +429,6 @@ fn FilterChips(filters: Signal<Filters>) -> Element {
     let shown = shown_filters_of(&filters.read());
     let slide = use_layout_slide();
     let layout = layout_of(&shown);
-    // Before the list pops its leaving chips, so the slide reads where the
-    // others stood.
     slide.follow(&layout, &LAYOUT_SLIDE, reduces_motion);
     let chips = use_presence_list(
         &shown,
@@ -606,8 +597,6 @@ fn task_filters(_: ()) -> Element {
     }
 }
 
-/// Task filters: status, assignee, priority and due date, with the active
-/// ones as chips and the count of matching tasks.
 #[component]
 pub fn Aside03() -> Element {
     rsx! {

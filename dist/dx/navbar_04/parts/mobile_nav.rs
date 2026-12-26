@@ -9,7 +9,6 @@ use crate::components::popover::{
 
 use super::nav_links::{NavLinkIcon, NavLinkItem, is_placeholder_href};
 
-/// Closes the mobile menu around a link, shared with the links it holds.
 #[derive(Clone, Copy)]
 struct CloseMenu(Callback<()>);
 
@@ -39,7 +38,6 @@ fn data_active_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// Three bars that fold into a cross while the menu is open.
 #[component]
 fn MenuToggleIcon() -> Element {
     let top = cn(&[
@@ -68,8 +66,6 @@ fn MenuToggleIcon() -> Element {
     }
 }
 
-/// The navbar's menu on small screens: a toggle that opens the links in a
-/// popover, which closes once a link is followed.
 #[component]
 pub fn MobileNav(#[props(into)] class: Option<String>, children: Element) -> Element {
     let mut is_open = use_signal(|| false);
@@ -93,7 +89,6 @@ pub fn MobileNav(#[props(into)] class: Option<String>, children: Element) -> Ele
     }
 }
 
-/// A link of the mobile menu, which closes the menu once followed.
 #[component]
 pub fn MobileNavLink(
     href: &'static str,
@@ -126,7 +121,6 @@ pub fn MobileNavLink(
     }
 }
 
-/// The links of the mobile menu, the active one marked.
 #[component]
 pub fn MobileNavLinks(
     links: &'static [NavLinkItem],
@@ -153,7 +147,6 @@ pub fn MobileNavLinks(
     }
 }
 
-/// A title over a group of the mobile menu.
 #[component]
 pub fn MobileNavHeading(children: Element) -> Element {
     rsx! {
@@ -161,7 +154,6 @@ pub fn MobileNavHeading(children: Element) -> Element {
     }
 }
 
-/// A line between groups of the mobile menu.
 #[component]
 pub fn MobileNavSeparator() -> Element {
     rsx! {

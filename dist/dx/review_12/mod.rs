@@ -23,7 +23,6 @@ use self::parts::settled_line::SettledLine;
 use self::parts::shake::{SHAKE_REST, use_shake};
 use self::parts::use_focus_hand_off::use_focus_hand_off;
 
-/// One answer the agent offers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct QuestionChoice {
     pub id: &'static str,
@@ -31,15 +30,12 @@ pub struct QuestionChoice {
     pub description: &'static str,
 }
 
-/// What a person answered: the choices picked and what they wrote.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QuestionAnswer {
     pub choice_ids: Vec<&'static str>,
     pub other: String,
 }
 
-/// The control a demonstration holds down: Send answer, Change, or a
-/// choice by its id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AgentQuestionPress {
     Submit,
@@ -54,8 +50,6 @@ struct QuestionActions {
     reopen: Callback<()>,
 }
 
-/// Picks and sends from outside, for a demonstration or a shortcut of the
-/// page.
 #[derive(Clone, Copy, PartialEq)]
 pub struct AgentQuestionHandle {
     actions: CopyValue<Option<QuestionActions>>,
@@ -84,7 +78,6 @@ impl AgentQuestionHandle {
     }
 }
 
-/// A handle for a question card, kept for the life of the component.
 fn use_agent_question_handle() -> AgentQuestionHandle {
     let actions = use_hook(|| CopyValue::new(None));
     AgentQuestionHandle { actions }
@@ -98,7 +91,6 @@ const ROW_PRESSED: &str = "scale-[0.985] bg-foreground/[0.06]";
 
 const MISSING: &str = "Pick an answer or write your own first";
 
-/// Keys 1 to 9 pick a choice.
 const MAX_NUMBERED: usize = 9;
 
 fn row_pressed_of(is_pressed: bool) -> &'static str {
@@ -108,7 +100,6 @@ fn row_pressed_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// The choice key `key` numbers, 1 to 9.
 fn digit_of(key: &Key) -> Option<usize> {
     let Key::Character(text) = key else {
         return None;
@@ -127,7 +118,6 @@ fn digit_of(key: &Key) -> Option<usize> {
     Some(digit as usize)
 }
 
-/// A written answer replaces the picked choice.
 fn active_ids_of(ids: &[&'static str], other: &str) -> Vec<&'static str> {
     let has_other = !other.trim().is_empty();
     if has_other {
@@ -190,7 +180,6 @@ fn other_mark_tone_of(is_chosen: bool) -> &'static str {
     ""
 }
 
-/// The mark of a choice: a dot that grows in once it is picked.
 #[component]
 fn RadioMark() -> Element {
     let classes = cn(&[MARK, "mt-0.5 rounded-full"]);
@@ -201,8 +190,6 @@ fn RadioMark() -> Element {
     }
 }
 
-/// One choice: a hidden radio, its mark, its title and description, and
-/// the number key that picks it.
 #[component]
 fn ChoiceRow(
     choice: QuestionChoice,
@@ -236,7 +223,6 @@ fn ChoiceRow(
     }
 }
 
-/// Another answer, written in place of the choices.
 #[component]
 fn OtherRow(
     value: String,
@@ -248,8 +234,6 @@ fn OtherRow(
     let classes = cn(&[ROW, "items-center", tone]);
     let mark_tone = other_mark_tone_of(is_chosen);
     let mark_classes = cn(&[MARK, "rounded-full", mark_tone]);
-    // Digits typed here are text: they never reach the card's number keys,
-    // as React skips them for a text field.
     let keep_digits = move |event: KeyboardEvent| {
         let key = event.key();
         let is_digit = digit_of(&key).is_some();
@@ -275,7 +259,6 @@ fn OtherRow(
     }
 }
 
-/// The hint once a send found no answer: it shakes each time it appears.
 #[component]
 fn MissingHint() -> Element {
     let shake = use_shake();
@@ -291,7 +274,6 @@ fn MissingHint() -> Element {
     }
 }
 
-/// What the card shows: the question, or the answer it got.
 #[derive(Clone, Debug, PartialEq)]
 enum QuestionFace {
     Asking,
@@ -319,15 +301,12 @@ fn face_of(answer: Option<QuestionAnswer>) -> QuestionFace {
     QuestionFace::Answered(answer)
 }
 
-/// The agent asking a person.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct QuestionAgent {
     pub name: &'static str,
     pub series: SeriesSlot,
 }
 
-/// The question itself: who asks and why, the choices with their number
-/// keys, another answer to write, and Send answer.
 #[component]
 fn AskingBody(
     agent: QuestionAgent,
@@ -365,7 +344,6 @@ fn AskingBody(
             return;
         }
         let key = event.key();
-        // The text field keeps its digits, so a digit here picks.
         if let Some(number) = digit_of(&key) {
             let index = number - 1;
             if let Some(choice) = keyed_choices.get(index) {
@@ -374,7 +352,6 @@ fn AskingBody(
             }
             return;
         }
-        // Send answer stops its own Enter, so Enter here sends.
         let is_enter = key == Key::Enter;
         if is_enter {
             event.prevent_default();
@@ -453,7 +430,6 @@ fn AskingBody(
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -468,26 +444,18 @@ fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     }
 }
 
-/// A question an agent asks before it goes on: its choices with number
-/// keys, another answer to write, and Send answer, which turns the card
-/// into the answer with a way back.
 #[component]
 fn AgentQuestion(
     agent: QuestionAgent,
     question: &'static str,
-    /// One line on why the agent asks before it goes on.
     reason: &'static str,
     choices: Vec<QuestionChoice>,
-    /// What a person wrote as another answer.
     other: String,
     on_other_change: EventHandler<String>,
-    /// Choices picked when the card first shows.
     default_choice_ids: Vec<&'static str>,
-    /// Putting the card back to its first state: change this number.
     reset_token: u32,
     handle: AgentQuestionHandle,
     pressed: Option<AgentQuestionPress>,
-    /// A demonstration is not read aloud.
     is_demonstrating: bool,
 ) -> Element {
     let defaults = default_choice_ids.clone();
@@ -642,8 +610,6 @@ fn resting_choices_of(is_resting: bool) -> Vec<&'static str> {
     Vec::new()
 }
 
-/// The card and its demonstration: Staging first is picked and sent, then
-/// changed for a written answer.
 #[component]
 fn QuestionDemo(is_resting: bool) -> Element {
     let mut other = use_signal(String::new);
@@ -709,9 +675,6 @@ fn QuestionDemo(is_resting: bool) -> Element {
     }
 }
 
-/// A question an agent asks before it goes on, with choices picked by
-/// number keys, another answer to write, and a sent answer that can be
-/// changed. Under reduced motion the card rests on a picked choice.
 #[component]
 pub fn Review12() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

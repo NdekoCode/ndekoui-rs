@@ -10,7 +10,6 @@ use crate::components::tooltip::{
     use_tooltip_handle,
 };
 
-/// Where a visit came from.
 #[derive(Clone, Copy)]
 enum Source {
     Direct,
@@ -31,7 +30,6 @@ struct Visits {
     referral: u32,
 }
 
-/// One day of the week and its visits by source.
 #[derive(Clone, Copy, PartialEq)]
 struct DayVisits {
     day: &'static str,
@@ -136,7 +134,6 @@ const READOUT_OFFSET: f64 = 6.0;
 
 const TOUCH: &str = "touch";
 
-/// The readout's classes: its surface, the popup transition, none while instant.
 fn readout_class() -> String {
     let parts = [READOUT_SURFACE, POPUP_TRANSITION, READOUT_INSTANT];
     parts.join(" ")
@@ -198,14 +195,12 @@ fn trigger_id_of(chart_id: &str, day: &DayVisits) -> String {
     format!("{chart_id}-{}", day.day)
 }
 
-/// The style of one source's share of a day's bar.
 fn segment_style_of(day: &DayVisits, total: u32, source: &SourceEntry) -> String {
     let count = count_of(day, source.key);
     let height = percent_of(count, total);
     format!("height:{height}")
 }
 
-/// One source's row in the readout.
 fn source_row(day: &DayVisits, source: &SourceEntry) -> Element {
     let dot_class = cn(&["size-2 shrink-0 rounded-full", source.color_class]);
     let count = count_of(day, source.key);
@@ -219,7 +214,6 @@ fn source_row(day: &DayVisits, source: &SourceEntry) -> Element {
     }
 }
 
-/// The date and each source's visits, for the day that opened the readout.
 fn readout_body(day: Option<DayVisits>) -> Element {
     let Some(day) = day else {
         return rsx! {};
@@ -234,8 +228,6 @@ fn readout_body(day: Option<DayVisits>) -> Element {
     }
 }
 
-/// A week's bars of visits by source, each opening the shared readout of
-/// its day, on hover, on focus and on a tap.
 #[component]
 pub fn Tooltip09() -> Element {
     let chart_id = use_id();
@@ -267,8 +259,6 @@ pub fn Tooltip09() -> Element {
     }
 }
 
-/// One day's bar: its sources stacked, its height the share of the
-/// busiest day.
 #[component]
 fn DayBar(day: DayVisits, trigger_id: String, readout: TooltipHandle<DayVisits>) -> Element {
     let mut pointer_type = use_hook(|| CopyValue::new(String::new()));
@@ -281,7 +271,6 @@ fn DayBar(day: DayVisits, trigger_id: String, readout: TooltipHandle<DayVisits>)
         pointer_type.set(kind);
     };
     let tap_trigger_id = trigger_id.clone();
-    // Base UI tooltips ignore touch, so a tap opens the readout itself.
     let open_on_tap = move |_event: MouseEvent| {
         let is_tap = pointer_type.peek().as_str() == TOUCH;
         if !is_tap {

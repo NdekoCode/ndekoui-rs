@@ -6,14 +6,12 @@ use ndekoui_dioxus::number_format::{
 
 use super::data::{MAX_VOLUME, PLANS, Plan, STOPS};
 
-/// A place on the track where another plan becomes the cheapest.
 pub struct Notch {
     pub volume: f64,
     pub position: f64,
     pub plan: &'static Plan,
 }
 
-/// The stretch of the track where one plan is the cheapest.
 pub struct Zone {
     pub plan: &'static Plan,
     pub from: f64,
@@ -59,8 +57,6 @@ pub fn format_volume(volume: f64) -> String {
     format_with(volume, &VOLUME_FORMAT)
 }
 
-/// The number in a typed text, whatever separators came with it; `None`
-/// while nothing is typed.
 pub fn volume_of_text(text: &str) -> Option<f64> {
     let kept = text.chars().filter(char::is_ascii_digit);
     let digits = kept.collect::<String>();
@@ -83,8 +79,6 @@ pub fn cost_of(plan: &Plan, volume: f64) -> f64 {
     plan.base_price + overage
 }
 
-/// The plan that costs the least for this volume. A tie goes to the
-/// smaller plan.
 pub fn cheapest_plan_at(volume: f64) -> &'static Plan {
     let mut cheapest = &PLANS[0];
     let mut lowest = cost_of(cheapest, volume);
@@ -98,8 +92,6 @@ pub fn cheapest_plan_at(volume: f64) -> &'static Plan {
     cheapest
 }
 
-/// Where a volume sits on the track: on a stop, or between two stops on a
-/// log scale.
 pub fn position_of(volume: f64) -> f64 {
     if volume <= FIRST_STOP {
         return 0.0;
@@ -130,7 +122,6 @@ pub fn share_of(position: f64) -> f64 {
     position / LAST_POSITION as f64
 }
 
-/// The arrow keys go from stop to stop, starting from any typed volume.
 pub fn stop_above(volume: f64) -> f64 {
     let mut stops = STOPS.iter().copied();
     let stop = stops.find(|candidate| *candidate > volume);
@@ -140,8 +131,6 @@ pub fn stop_above(volume: f64) -> f64 {
     stop
 }
 
-/// Under the first stop there is nowhere lower to go, so a typed 300 stays
-/// 300 instead of rising to it.
 pub fn stop_below(volume: f64) -> f64 {
     let stops = STOPS.iter().copied();
     let mut lower = stops.filter(|candidate| *candidate < volume);
@@ -152,8 +141,6 @@ pub fn stop_below(volume: f64) -> f64 {
     stop
 }
 
-/// The smallest volume past `low` where the cheapest plan is no longer the
-/// one at `low`.
 fn first_volume_of_change(low: f64, high: f64) -> f64 {
     let before = cheapest_plan_at(low);
     let mut below = low;
@@ -218,8 +205,6 @@ static NOTCHES: OnceLock<Vec<Notch>> = OnceLock::new();
 
 static ZONES: OnceLock<Vec<Zone>> = OnceLock::new();
 
-/// The prices are fixed, so the places where the cheapest plan changes are
-/// worked out once.
 pub fn notches() -> &'static [Notch] {
     NOTCHES.get_or_init(notches_of)
 }

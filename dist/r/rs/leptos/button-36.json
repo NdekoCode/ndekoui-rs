@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_36.rs",
       "type": "registry:component",
       "target": "src/components/button/button_36.rs",
-      "sha256": "d1e1dfe933a0c164dfa7f7f59e29b4b2d5e32a63c2b85bebd1e1ebf552e92320",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::QrCodeIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n/// A primary sign in joined to a QR code button.\n#[component]\npub fn Button36() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button size=ButtonSize::Icon attr:aria-label=\"Sign in with a QR code\" class=SEGMENT>\n                <QrCodeIcon />\n            </Button>\n            <Button class=SEGMENT>\"Sign in\"</Button>\n        </div>\n    }\n}\n"
+      "sha256": "d34032089beeb6a260bbf5c34430b8764222ef3577ae7d31fcb40785ded32ed6",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::QrCodeIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n#[component]\npub fn Button36() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button size=ButtonSize::Icon attr:aria-label=\"Sign in with a QR code\" class=SEGMENT>\n                <QrCodeIcon />\n            </Button>\n            <Button class=SEGMENT>\"Sign in\"</Button>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/slider/slider_11.rs",
       "type": "registry:component",
       "target": "src/components/slider/slider_11.rs",
-      "sha256": "5b0e6d16ceb7af981f495d00214b13822509f93df80c0e50e2d55a175ce6e4bd",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// Two thumbs that pick a minimum and a maximum.\n#[component]\npub fn Slider11() -> Element {\n    let default_value = vec![20.0, 70.0];\n    let thumb_labels = vec![\"Minimum age\".to_string(), \"Maximum age\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Age range\" }\n            Slider { default_value, step: 10.0, thumb_labels }\n        }\n    }\n}\n"
+      "sha256": "1216ac949c9ccd2f33ccec39b98e70c48d26f1dd43011a829b88be740b8088a2",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n#[component]\npub fn Slider11() -> Element {\n    let default_value = vec![20.0, 70.0];\n    let thumb_labels = vec![\"Minimum age\".to_string(), \"Maximum age\".to_string()];\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-3\",\n            Label { \"Age range\" }\n            Slider { default_value, step: 10.0, thumb_labels }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

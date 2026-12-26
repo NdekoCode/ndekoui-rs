@@ -22,8 +22,8 @@
       "path": "registry/leptos/components/input/input_39.rs",
       "type": "registry:component",
       "target": "src/components/input/input_39.rs",
-      "sha256": "5ff1cd65cc6bd89eadcdf3be195990f8da7eca368d84735358f2968031397589",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::Label;\nuse ndekoui_leptos::icons::ClockIcon;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A time field with a clock after its segments.\n#[component]\npub fn Input39() -> impl IntoView {\n    view! {\n        <TimeField class=\"flex w-full max-w-xs flex-col gap-1.5\">\n            <Label class=LABEL_RECIPE>\"Meeting time\"</Label>\n            <div class=\"relative\">\n                <DateInput class=\"pe-8\" />\n                <span class=\"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 z-10 flex w-8 items-center justify-center\">\n                    <ClockIcon class=\"size-4\" />\n                </span>\n            </div>\n        </TimeField>\n    }\n}\n"
+      "sha256": "6ba0abdd48b2637394bcb1d009d08c0230232836899336906e2ad28924ca726e",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::Label;\nuse ndekoui_leptos::icons::ClockIcon;\n\nuse crate::components::ui::datefield_rac::{DateInput, TimeField};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n#[component]\npub fn Input39() -> impl IntoView {\n    view! {\n        <TimeField class=\"flex w-full max-w-xs flex-col gap-1.5\">\n            <Label class=LABEL_RECIPE>\"Meeting time\"</Label>\n            <div class=\"relative\">\n                <DateInput class=\"pe-8\" />\n                <span class=\"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 z-10 flex w-8 items-center justify-center\">\n                    <ClockIcon class=\"size-4\" />\n                </span>\n            </div>\n        </TimeField>\n    }\n}\n"
     }
   ],
   "categories": [

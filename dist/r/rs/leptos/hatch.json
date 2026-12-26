@@ -17,8 +17,8 @@
       "path": "registry/leptos/lib/hatch.rs",
       "type": "registry:lib",
       "target": "src/components/lib/hatch.rs",
-      "sha256": "650946cc97441afb4f4093b3360e9fdf2dcd90f424f2d71b38ccf0d18d74fe39",
-      "content": "//! A hatched fill: thin diagonal stripes of a color, for a share that is\n//! planned or held rather than spent. The code ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::hatch::{HATCH_STRENGTH, hatch_of};\n//!\n//! let background = hatch_of(\"var(--primary)\", HATCH_STRENGTH);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::hatch::{HATCH_STRENGTH, hatch_of};\n"
+      "sha256": "f3c6c3413067364219a500b22de669b98bcb2cf97937c7c94a8b00b07c2506b7",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::hatch::{HATCH_STRENGTH, hatch_of};\n"
     }
   ],
   "categories": [

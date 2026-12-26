@@ -8,7 +8,6 @@ const FIRST_PAGE: i32 = 1;
 
 const TOTAL_PAGES: i32 = 10;
 
-/// Ghost pills whose arrow leans towards the page they open.
 #[component]
 pub fn Pagination02() -> Element {
     let mut current_page = use_signal(|| FIRST_PAGE);

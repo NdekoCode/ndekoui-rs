@@ -23,8 +23,6 @@ const RING: &str = "ring-primary/35 pointer-events-none absolute start-0 top-1/2
 const DOT: &str =
     "rounded-full transition-[background-color,scale] duration-150 ease-(--ease-out-strong)";
 
-/// Keeps the pointer on the ramp under it while it drags, as
-/// `setPointerCapture` does in React.
 const CAPTURE: &str = r#"
 const point = document.elementFromPoint(__X__, __Y__);
 const ramp = point?.closest('[data-effort]');
@@ -33,7 +31,6 @@ try {
 } catch (error) {}
 "#;
 
-/// The left edge of the ramp, read when a drag starts.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RampBox {
     left: f64,
@@ -80,7 +77,6 @@ fn effort_of(position: f64) -> Effort {
     bounded as Effort
 }
 
-/// Dioxus reads no computed style, so the ramp is read left to right.
 fn effort_at(client_x: f64, ramp: RampBox) -> Effort {
     let offset = client_x - ramp.left;
     let cells = (offset - PAD_PX) / CELL_PX;
@@ -122,7 +118,6 @@ fn capture_pointer(event: &PointerEvent) {
     let with_x = CAPTURE.replace("__X__", &x);
     let with_y = with_x.replace("__Y__", &y);
     let script = with_y.replace("__POINTER__", &pointer);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
@@ -133,8 +128,6 @@ async fn ramp_box_of(ramp: Option<Rc<MountedData>>) -> Option<RampBox> {
     Some(RampBox { left })
 }
 
-/// How hard the agent thinks, as five dots a ring slides over: dragged,
-/// pressed or moved with the arrow keys.
 #[component]
 pub fn EffortRamp(
     value: Effort,

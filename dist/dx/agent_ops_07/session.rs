@@ -14,7 +14,6 @@ pub enum View {
 }
 
 impl View {
-    /// The value the view switch gives this view.
     pub fn value(self) -> &'static str {
         match self {
             View::Configure => "configure",
@@ -23,7 +22,6 @@ impl View {
     }
 }
 
-/// The view the switch value `value` names.
 pub fn view_of(value: &str) -> Option<View> {
     match value {
         "configure" => Some(View::Configure),
@@ -37,7 +35,6 @@ pub struct LiveFile {
     pub id: &'static str,
     pub name: &'static str,
     pub size: &'static str,
-    /// From 0 to 100 while it uploads; 100 once it is indexed.
     pub progress: u32,
 }
 
@@ -52,7 +49,6 @@ pub struct ChatTurn {
     pub id: usize,
     pub role: TurnRole,
     pub text: String,
-    /// The tool the agent used before it answered.
     pub tool: Option<&'static str>,
 }
 
@@ -74,7 +70,6 @@ pub enum PublishStatus {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BuilderState {
-    /// What the live version runs with: the draft is compared with it.
     live: AgentConfig,
     pub live_version: u32,
     pub name: String,
@@ -159,7 +154,6 @@ fn is_added(state: &BuilderState, sample: &KnowledgeFile) -> bool {
     state.files.iter().any(|file| file.id == sample.id)
 }
 
-/// The next sample file Add a file brings in, none once both are in.
 pub fn next_sample_file_of(state: &BuilderState) -> Option<KnowledgeFile> {
     let next = SAMPLE_FILES.iter().find(|sample| !is_added(state, sample));
     next.copied()
@@ -209,8 +203,6 @@ fn file_changes_of(before: &[&'static str], files: &[LiveFile]) -> Vec<String> {
     changes
 }
 
-/// What the draft changes against the live version, one short line per
-/// change.
 pub fn changes_of(state: &BuilderState) -> Vec<String> {
     let live = &state.live;
     let mut changes = Vec::new();
@@ -240,7 +232,6 @@ pub fn changes_of(state: &BuilderState) -> Vec<String> {
     changes
 }
 
-/// A sample without a needed tool always has what it needs.
 fn has_tool_for(sample: &Sample, tools: ToolSwitches) -> bool {
     let Some(needed) = sample.needs else {
         return true;
@@ -248,7 +239,6 @@ fn has_tool_for(sample: &Sample, tools: ToolSwitches) -> bool {
     tools.is_on(needed)
 }
 
-/// A sample passes when the agent has the tool the prompt needs.
 fn result_of(sample: &Sample, tools: ToolSwitches) -> SampleStatus {
     if has_tool_for(sample, tools) {
         return SampleStatus::Pass;
@@ -266,8 +256,6 @@ fn have_samples_run(state: &BuilderState) -> bool {
     state.samples.iter().all(has_settled)
 }
 
-/// One tick of the sample run: the running sample gets its result and the
-/// next one starts.
 fn sample_ran(state: &BuilderState) -> BuilderState {
     if !state.is_review_open {
         return state.clone();
@@ -378,7 +366,6 @@ fn file_removed(state: &BuilderState, id: &str) -> BuilderState {
     next
 }
 
-/// Publish waits for a change, an open review and every sample's result.
 pub fn can_publish(state: &BuilderState) -> bool {
     let has_changes = !changes_of(state).is_empty();
     let has_run = have_samples_run(state);
@@ -413,8 +400,6 @@ fn live_config_of(state: &BuilderState) -> AgentConfig {
     }
 }
 
-/// The first attempt of a session fails, so the retry can be seen; the
-/// next one goes through.
 fn publish_settled(state: &BuilderState) -> BuilderState {
     if state.publish != PublishStatus::Pending {
         return state.clone();
@@ -497,8 +482,6 @@ fn delay_of_chunk(index: usize, start_after: f64) -> f64 {
     60.0
 }
 
-/// The demonstration types from what the field holds to the full text, a
-/// few characters at a time.
 fn typing_steps(
     from: &str,
     to: &str,
@@ -518,22 +501,18 @@ fn typing_steps(
     steps
 }
 
-/// The steps an upload goes through, in percent.
 pub const UPLOAD_STEPS: [u32; 3] = [35, 80, 100];
 
 pub const UPLOAD_STEP_MS: u32 = 600;
 
 pub const SAMPLE_MS: u32 = 800;
 
-/// One tick starts the first sample, then one tick per result.
 pub const SAMPLE_TICKS: usize = SAMPLE_COUNT + 1;
 
 pub const ANSWER_MS: u32 = 1100;
 
 pub const PUBLISH_MS: u32 = 1500;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 const LOOP_AFTER_MS: f64 = 4200.0;
@@ -576,8 +555,6 @@ fn has_retried(state: &BuilderState) -> bool {
     state.attempts >= 2
 }
 
-/// The instructions get a sentence, refunds switch on, the model moves up
-/// and a sample file uploads.
 fn editing() -> Vec<Step> {
     let mut steps = typing_steps(
         LIVE_INSTRUCTIONS,
@@ -601,8 +578,6 @@ fn editing() -> Vec<Step> {
     steps
 }
 
-/// The draft is edited and tested in the chat, then the review runs its
-/// samples and the first publish fails before the retry goes through.
 fn script() -> Vec<Step> {
     let mut steps = editing();
     steps.push(demo_step(1200.0, BuilderAction::View(View::Test)));
@@ -641,8 +616,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the draft is edited and the review is open, its
-/// samples run, ready to publish.
 fn resting() -> BuilderState {
     let mut state = initial();
     for step in editing() {
@@ -655,7 +628,6 @@ fn resting() -> BuilderState {
     state
 }
 
-/// The agent builder's session.
 pub fn session() -> SessionConfig<BuilderState, BuilderAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

@@ -39,7 +39,6 @@ fn leads_to(connections: &[Connection], start: &'static str, goal: &str) -> bool
     false
 }
 
-/// Why a wire cannot go from one step to another.
 enum Refusal {
     Missing,
     OwnStep,
@@ -47,7 +46,6 @@ enum Refusal {
     Loop,
 }
 
-/// Why a wire cannot go from one step to another, or None when it can.
 fn refusal_of(graph: &Graph, from: &str, to: &str) -> Option<Refusal> {
     let source = step_of(&graph.steps, Some(from));
     let target = step_of(&graph.steps, Some(to));
@@ -70,7 +68,6 @@ pub fn can_connect(graph: &Graph, from: &str, to: &str) -> bool {
     refusal_of(graph, from, to).is_none()
 }
 
-/// The steps a wire from `from` may land on.
 pub fn targets_of(graph: &Graph, from: &str) -> Vec<Step> {
     let open = graph
         .steps
@@ -89,7 +86,6 @@ pub enum ProblemField {
 pub struct Problem {
     pub step_id: &'static str,
     pub line: String,
-    /// The field to fill, when the problem is a missing value.
     pub field: Option<ProblemField>,
 }
 
@@ -133,7 +129,6 @@ fn input_problems_of(graph: &Graph, step: &Step) -> Vec<Problem> {
     }]
 }
 
-/// Both answers of a condition have to go somewhere. Any other step may end the flow.
 fn output_problems_of(graph: &Graph, step: &Step) -> Vec<Problem> {
     if step.kind != StepKind::Condition {
         return Vec::new();
@@ -170,7 +165,6 @@ pub struct OutputLine {
     pub target: Option<Step>,
 }
 
-/// Where each way out of a step leads, for the inspector and for screen readers.
 pub fn output_lines_of(graph: &Graph, step: &Step) -> Vec<OutputLine> {
     let lines = outputs_of(step.kind).iter().map(|output| {
         let target_id = target_of(&graph.connections, step.id, *output);
@@ -207,7 +201,6 @@ fn back_of(graph: &Graph, id: &str) -> Option<&'static str> {
     Some(link.from)
 }
 
-/// The steps a fork leads to, in the order of its outputs.
 fn siblings_of(graph: &Graph, id: &str) -> Vec<&'static str> {
     let source_id = back_of(graph, id);
     let Some(source) = step_of(&graph.steps, source_id) else {
@@ -238,7 +231,6 @@ fn sibling_of(graph: &Graph, id: &str, is_after: bool) -> Option<&'static str> {
     Some(*previous)
 }
 
-/// The step an arrow key moves to: along a connection, or to the other branch of a fork.
 pub fn neighbour_of(graph: &Graph, id: &str, step_move: Move) -> Option<&'static str> {
     match step_move {
         Move::Forward => forward_of(graph, id),

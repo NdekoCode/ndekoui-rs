@@ -12,15 +12,12 @@ use crate::components::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::live_region::LiveRegion;
 use crate::components::segments::{Segment, Segments};
 
-/// A billing period the pill can show.
 #[derive(Clone, Copy, PartialEq)]
 enum Period {
     Monthly,
     Yearly,
 }
 
-/// A year costs ten months, so a digit comes and goes with the change and
-/// the pill has a width to follow.
 fn amount_of(period: Period) -> f64 {
     match period {
         Period::Monthly => 24.0,
@@ -56,16 +53,12 @@ fn periods() -> Vec<Segment> {
     ]
 }
 
-/// Whole dollars, as `{ style: 'currency', currency: 'USD',
-/// maximumFractionDigits: 0 }` writes them.
 const WHOLE_DOLLARS: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     maximum_fraction_digits: Some(0),
     ..NumberFormatOptions::new()
 };
 
-/// Long enough in each period for the figures to land and be read before
-/// they roll again.
 const MONTHLY_HOLD_MS: f64 = 1800.0;
 
 const YEARLY_HOLD_MS: f64 = 3000.0;
@@ -88,9 +81,6 @@ fn announcement_of(period: Period) -> String {
     format!("{amount}, {caption}")
 }
 
-/// A pill with a price in it and the period under it: the figures roll to
-/// a new amount while the pill eases to their width, and only the words
-/// that change in the caption roll.
 #[component]
 fn PricePill(amount: f64, caption: String) -> Element {
     rsx! {
@@ -114,8 +104,6 @@ fn PricePill(amount: f64, caption: String) -> Element {
     }
 }
 
-/// A price pill that rolls between the monthly and the yearly price, on
-/// its own until a pointer rests on it, or from the period switch.
 #[component]
 pub fn Badge15() -> Element {
     let mut period = use_signal(|| Period::Monthly);

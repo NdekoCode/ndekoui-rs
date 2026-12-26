@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/input/input_36.rs",
       "type": "registry:component",
       "target": "src/components/input/input_36.rs",
-      "sha256": "2cb53a8bb37d45c7f773d8c333f48ddcb1ccaa23d133316a8079e8a4a7dc6ea9",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n/// A day typed segment by segment: month, day and year.\n#[component]\npub fn Input36() -> impl IntoView {\n    view! {\n        <DateField class=\"flex w-full max-w-xs flex-col gap-1.5\">\n            <Label class=LABEL_RECIPE>\"Start date\"</Label>\n            <DateInput />\n        </DateField>\n    }\n}\n"
+      "sha256": "b9177351ef383020a270f66d362310f86cee46d335a750c641f68f6254c6682d",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::aria_date_field::Label;\n\nuse crate::components::ui::datefield_rac::{DateField, DateInput};\nuse crate::components::ui::label::LABEL_RECIPE;\n\n#[component]\npub fn Input36() -> impl IntoView {\n    view! {\n        <DateField class=\"flex w-full max-w-xs flex-col gap-1.5\">\n            <Label class=LABEL_RECIPE>\"Start date\"</Label>\n            <DateInput />\n        </DateField>\n    }\n}\n"
     }
   ],
   "categories": [

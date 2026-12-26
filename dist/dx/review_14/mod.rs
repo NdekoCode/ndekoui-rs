@@ -37,7 +37,6 @@ enum SecretPhase {
     Saved,
 }
 
-/// How the typed key stands against the prefix a right key starts with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PrefixStatus {
     Empty,
@@ -46,7 +45,6 @@ pub enum PrefixStatus {
     Wrong,
 }
 
-/// The control a demonstration holds down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SecretRequestPress {
     Save,
@@ -61,8 +59,6 @@ struct SecretActions {
     toggle_reveal: Callback<()>,
 }
 
-/// Saves or reveals from outside, for a demonstration or a
-/// shortcut of the page.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SecretRequestHandle {
     actions: CopyValue<Option<SecretActions>>,
@@ -84,7 +80,6 @@ impl SecretRequestHandle {
     }
 }
 
-/// A handle for a secret request, kept for the life of the component.
 fn use_secret_request_handle() -> SecretRequestHandle {
     let actions = use_hook(|| CopyValue::new(None));
     SecretRequestHandle { actions }
@@ -94,7 +89,6 @@ const SAVING_MS: u64 = 700;
 
 const LAST_CHARACTERS: usize = 4;
 
-/// Shorter keys cannot be saved.
 const MIN_LENGTH: usize = 20;
 
 const NAME: &str = "LEDGER_API_KEY";
@@ -107,8 +101,6 @@ const EXPECTED_PREFIX: &str = "kl_test_";
 
 const PASTE_BLOCKED: &str = "Paste is blocked here, type the key or press Control V";
 
-/// Reads the page's clipboard and sends its text, or nothing when the
-/// browser refuses.
 const READ_CLIPBOARD: &str = r#"
 try {
   const text = await navigator.clipboard.readText();
@@ -189,7 +181,6 @@ fn masked_end_of(last_four: &str) -> String {
     format!("••••{last_four}")
 }
 
-/// The last characters of the key, all a saved card keeps.
 fn last_four_of(secret: &str) -> String {
     let count = secret.chars().count();
     let skipped = count.saturating_sub(LAST_CHARACTERS);
@@ -203,14 +194,12 @@ fn is_savable_of(value: &str) -> bool {
     is_right && is_long_enough
 }
 
-/// The text of the page's clipboard, or `None` when the browser refuses.
 async fn read_clipboard() -> Option<String> {
     let mut reading = document::eval(READ_CLIPBOARD);
     let read = reading.recv::<Option<String>>().await;
     read.ok().flatten()
 }
 
-/// The check line of a wrong prefix: it shakes as it appears.
 #[component]
 fn WrongPrefix(expected_prefix: &'static str) -> Element {
     let shake = use_shake();
@@ -262,8 +251,6 @@ fn check_line_of(status: PrefixStatus, expected_prefix: &'static str) -> Element
     }
 }
 
-/// What the card shows: the form, or the saved line with the end of the
-/// key it kept.
 #[derive(Clone, Debug, PartialEq)]
 enum SecretFace {
     Form,
@@ -284,8 +271,6 @@ fn face_of(phase: SecretPhase, last_four: String) -> SecretFace {
     SecretFace::Form
 }
 
-/// The form: what the key is for, where it is saved, the field with its
-/// prefix check, Paste and Save.
 #[component]
 fn SecretForm(
     value: String,
@@ -420,7 +405,6 @@ fn SecretForm(
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -435,18 +419,13 @@ fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     }
 }
 
-/// A request for a secret key: the field checks its prefix as it is typed,
-/// the key can be shown or pasted, and Save turns the card into one line
-/// that keeps only the key's last four characters.
 #[component]
 fn SecretRequest(
     value: String,
     on_value_change: EventHandler<String>,
-    /// Putting the card back to its first state: change this number.
     reset_token: u32,
     handle: SecretRequestHandle,
     pressed: Option<SecretRequestPress>,
-    /// A demonstration is not read aloud.
     is_demonstrating: bool,
 ) -> Element {
     let mut phase = use_signal(|| SecretPhase::Editing);
@@ -598,8 +577,6 @@ fn resting_value_of(is_resting: bool) -> String {
     String::new()
 }
 
-/// The card and its demonstration: a wrong start, the right key, a look at
-/// it, and Save.
 #[component]
 fn SecretDemo(is_resting: bool) -> Element {
     let mut value = use_signal(|| resting_value_of(is_resting));
@@ -660,9 +637,6 @@ fn SecretDemo(is_resting: bool) -> Element {
     }
 }
 
-/// A request for a secret key whose prefix is checked as it is typed, kept
-/// out of the chat and saved to a local file, then shown only by its last
-/// four characters. Under reduced motion the card rests on a typed key.
 #[component]
 pub fn Review14() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

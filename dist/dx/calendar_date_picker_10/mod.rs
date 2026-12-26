@@ -7,7 +7,6 @@ use self::parts::clock::clock_today;
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The month's name on the left, the buttons on the right.
 fn navigation_on_the_right() -> Vec<(DayPickerPart, String)> {
     vec![
         (
@@ -18,7 +17,6 @@ fn navigation_on_the_right() -> Vec<(DayPickerPart, String)> {
     ]
 }
 
-/// A month to pick one day, its buttons beside each other on the right.
 #[component]
 pub fn CalendarDatePicker10() -> Element {
     let today = use_hook(clock_today);

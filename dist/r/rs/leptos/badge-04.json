@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/badge/badge_04.rs",
       "type": "registry:component",
       "target": "src/components/badge/badge_04.rs",
-      "sha256": "4115b4ae943c7ed9258a3e627e0964f8c7fcfd40a508d3c66c75214c06f2d7f4",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n/// A compact badge that holds a single count.\n#[component]\npub fn Badge04() -> impl IntoView {\n    view! { <Badge class=\"min-w-5 px-1 tabular-nums\">\"6\"</Badge> }\n}\n"
+      "sha256": "254f654b4855cde9f77efb74ea31dedafd6083a318b456d2a6323ddd1b533d24",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Badge04() -> impl IntoView {\n    view! { <Badge class=\"min-w-5 px-1 tabular-nums\">\"6\"</Badge> }\n}\n"
     }
   ],
   "categories": [

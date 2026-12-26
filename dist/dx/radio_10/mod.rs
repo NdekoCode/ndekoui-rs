@@ -87,7 +87,6 @@ fn PrismaMark() -> Element {
     }
 }
 
-/// Radio cards for database providers, each led by its logo on a key cap.
 #[component]
 pub fn Radio10() -> Element {
     let id = use_id();

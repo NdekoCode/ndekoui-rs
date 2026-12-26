@@ -7,7 +7,6 @@ use super::format::px_of;
 use super::path::y_of;
 use super::scale::{Domain, Scale, column_center_of, percent_of};
 
-/// The least room one label of the category axis needs, text and breathing space.
 pub const LABEL_ROOM_PX: f64 = 56.0;
 
 const TICK: &str =
@@ -23,7 +22,6 @@ fn top_style_of(tick: f64, domain: Domain, height: f64) -> String {
     format!("top:{top}")
 }
 
-/// The figures of the value axis, one per gridline, in a column beside the plot.
 #[component]
 pub fn ValueAxis(
     scale: Scale,
@@ -52,7 +50,6 @@ pub fn ValueAxis(
     }
 }
 
-/// Zero is drawn stronger when values go below it, since bars start there.
 pub fn grid_tone_of(tick: f64, scale: &Scale) -> &'static str {
     let is_zero = tick == 0.0;
     let crosses_zero = scale.min < 0.0;
@@ -85,12 +82,10 @@ pub fn GridLines(scale: Scale, height: f64) -> Element {
 pub struct AxisLabel {
     pub id: String,
     pub text: String,
-    /// From 0 at the left edge of the plot to 1 at its right edge.
     pub ratio: f64,
     pub is_strong: bool,
 }
 
-/// Every how many positions a label is written, so the labels that are written never touch.
 pub fn label_step_of(count: usize, plot_width: f64) -> usize {
     let fitting = (plot_width / LABEL_ROOM_PX).floor();
     let label_count = fitting.max(1.0);
@@ -99,7 +94,6 @@ pub fn label_step_of(count: usize, plot_width: f64) -> usize {
     at_least_one as usize
 }
 
-/// The labels kept when one in `step` is written, counted back from the last so the latest is always named.
 pub fn spaced_labels_of(labels: Vec<AxisLabel>, step: usize) -> Vec<AxisLabel> {
     let last_index = labels.len().saturating_sub(1);
     labels
@@ -113,8 +107,6 @@ pub fn spaced_labels_of(labels: Vec<AxisLabel>, step: usize) -> Vec<AxisLabel> {
         .collect()
 }
 
-/// One label per position, under the middle of its column, written as often as the room allows.
-/// The one at `strong_index`, such as today, is set stronger.
 pub fn position_labels_of(
     labels: &[String],
     plot_width: f64,
@@ -142,8 +134,6 @@ fn strong_of(is_strong: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// A spread label slides from its left edge to its right edge as it crosses the plot; a centred
-/// label sits under its mark, for the few wide columns of a bar chart.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum LabelAlign {
     #[default]

@@ -18,8 +18,6 @@ pub struct Hit {
 
 struct Folded {
     text: String,
-    /// For each byte of the folded text, where its source character starts and ends in the
-    /// original text.
     starts: Vec<usize>,
     ends: Vec<usize>,
 }
@@ -36,13 +34,10 @@ struct Indexed {
     answer_text: String,
 }
 
-/// The combining accents an accented letter splits into once decomposed.
 const COMBINING_MARKS: RangeInclusive<char> = '\u{0300}'..='\u{036f}';
 
-/// One letter matches half the list, so a word counts from two letters.
 const MIN_WORD_LENGTH: usize = 2;
 
-/// The lowercase letter under a common Latin accent, as the decomposed letter without its marks.
 fn base_letter_of(character: char) -> char {
     match character {
         'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => 'a',
@@ -59,7 +54,6 @@ fn base_letter_of(character: char) -> char {
     }
 }
 
-/// The character in lowercase without its accents, so `É` and `e` match.
 fn folded_char_of(character: char) -> String {
     let mut folded = String::new();
     for lower in character.to_lowercase() {
@@ -158,7 +152,6 @@ pub fn in_topic(hits: &[Hit], topic: &str) -> Vec<Hit> {
     in_topic.copied().collect()
 }
 
-/// How many hits each topic holds, in the order of `TOPICS`.
 pub fn topic_counts_of(hits: &[Hit]) -> Vec<usize> {
     let counts = TOPICS.iter().map(|topic| in_topic(hits, topic.id).len());
     counts.collect()
@@ -204,7 +197,6 @@ fn part_of(text: &str, is_match: bool) -> MarkedPart {
     }
 }
 
-/// The text cut into plain and matching parts, with accents and case ignored by the match.
 pub fn marked_parts_of(text: &str, words: &[String]) -> Vec<MarkedPart> {
     let folded = folded_of(text);
     let ranges = words

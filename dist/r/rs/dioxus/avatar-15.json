@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/avatar/avatar_15.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_15.rs",
-      "sha256": "d9a709f5d8bef7bd3e21d2b6c5cca6833547f8abcc15b5a7722e450a2d2fbd60",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\n/// Four overlapping avatars at 36px.\n#[component]\npub fn Avatar15() -> Element {\n    rsx! {\n        div { class: \"flex -space-x-[0.675rem]\",\n            for member in MEMBERS.iter() {\n                Avatar {\n                    key: \"{member.name}\",\n                    class: \"ring-card size-9 ring-2\",\n                    seed: \"{member.name}\",\n                    role: \"img\",\n                    aria_label: \"{member.name}\",\n                }\n            }\n        }\n    }\n}\n"
+      "sha256": "2e89f3d842e653312fd1cbb47f8a463b0eb6053344f54ef998896e6dec7d2b09",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nstruct Member {\n    name: &'static str,\n}\n\nconst MEMBERS: [Member; 4] = [\n    Member {\n        name: \"Jordan Hayes\",\n    },\n    Member { name: \"Anna Novak\" },\n    Member {\n        name: \"Lina Haddad\",\n    },\n    Member { name: \"Ama Mensah\" },\n];\n\n#[component]\npub fn Avatar15() -> Element {\n    rsx! {\n        div { class: \"flex -space-x-[0.675rem]\",\n            for member in MEMBERS.iter() {\n                Avatar {\n                    key: \"{member.name}\",\n                    class: \"ring-card size-9 ring-2\",\n                    seed: \"{member.name}\",\n                    role: \"img\",\n                    aria_label: \"{member.name}\",\n                }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

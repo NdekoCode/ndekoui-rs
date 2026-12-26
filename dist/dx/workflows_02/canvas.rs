@@ -11,14 +11,12 @@ use super::use_pan_zoom::{VIEW_SCRIPT, use_pan_zoom};
 use super::wires::{HeldLayer, HeldWire, RefusedWire, WireLayer};
 use super::zoom_control::ZoomControl;
 
-/// A wire held out of a port by a pointer, and the node it is over.
 #[derive(Clone, Copy)]
 struct Wired {
     from: NodeId,
     aim: Option<NodeId>,
 }
 
-/// A wire lands on a node from this far around it.
 const AIM_REACH: f64 = 12.0;
 
 const FRAME: &str = "absolute inset-0 cursor-grab overflow-hidden rounded-xl outline-none select-none active:cursor-grabbing group-focus-within/canvas:touch-none";
@@ -31,16 +29,10 @@ const WIRE_MOVED: &str = "wireMoved";
 
 const WIRE_DROPPED: &str = "wireDropped";
 
-/// What the script reports: what happened, the key of a port, and a point of the plane or the
-/// zoom.
 type Report = (String, String, f64, f64);
 
-/// Where `GESTURE_SCRIPT` takes the selector of the frame.
 const FRAME_SLOT: &str = "__FRAME__";
 
-/// What the pointers do on the canvas, in the page, after `VIEW_SCRIPT`: one pans or pinches the
-/// view, one pressed on a port draws a wire, whose points of the plane go to Rust. Escape lets
-/// a wire go. A focused node comes into view unless a pointer is down. It ends on `close`.
 const GESTURE_SCRIPT: &str = r#"
 const frame = document.querySelector(__FRAME__);
 const plane = frame?.firstElementChild;
@@ -188,7 +180,6 @@ if (frame && plane) {
 }
 "#;
 
-/// A held wire only lives while something holds it: a pointer, or the demonstration.
 fn held_wiring_of(is_held: bool, wiring: Option<Wiring>) -> Option<Wiring> {
     if is_held {
         return wiring;
@@ -218,7 +209,6 @@ fn aim_of(held: Option<Wiring>, wires: &[Wire], id: NodeId) -> Aim {
     Aim::Closed
 }
 
-/// The demonstration has no pointer, so its wire is drawn from its port to the node it aims at.
 fn demo_wire_of(
     held: Option<Wiring>,
     layout: &GraphLayout,
@@ -262,7 +252,6 @@ fn input_of(layout: &GraphLayout, id: Option<NodeId>) -> Option<Point> {
     place.input
 }
 
-/// A wire is never over the node it leaves.
 fn other_than(from: NodeId, found: Option<NodeId>) -> Option<NodeId> {
     if found == Some(from) {
         return None;
@@ -270,7 +259,6 @@ fn other_than(from: NodeId, found: Option<NodeId>) -> Option<NodeId> {
     found
 }
 
-/// The wire a pointer holds: it ends on the pointer, or on the port of the node it is over.
 fn live_of(
     layout: &GraphLayout,
     orientation: Orientation,
@@ -308,7 +296,6 @@ fn canvas_script_of(frame_selector: &str) -> String {
     format!("{VIEW_SCRIPT}{gestures}")
 }
 
-/// Hands each report of the script to `take`, until the script ends.
 async fn follow_reports(mut script: Eval, take: Callback<Report>) {
     loop {
         let received = script.recv::<Report>().await;
@@ -319,11 +306,6 @@ async fn follow_reports(mut script: Eval, take: Callback<Report>) {
     }
 }
 
-/// The canvas of the pipeline: its wires, its nodes, a held or refused wire, and the zoom. A
-/// pointer pans the view or draws a wire out of a port. `is_laid_out` stays false until the
-/// editor knows how wide it is, and so which way the pipeline reads; `subject` is what Fit brings
-/// into view, for its accessible name. `running_id` is the node a run is on, which the view
-/// follows.
 #[component]
 pub fn Canvas(
     is_laid_out: bool,
@@ -395,15 +377,11 @@ pub fn Canvas(
         on_action.call(GraphAction::WireAimed { to: aim });
     });
 
-    // Effects run after mount, and never on the server. The script starts first, so the commands
-    // of the effects below reach it.
     use_effect(move || {
         let source = canvas_script_of(&frame_selector);
         let running = view.start(&source);
         spawn(follow_reports(running, take));
     });
-    // React sets the scene, then settles once the frame is ready and each time the pipeline turns.
-    // The bounds only change when it turns, so one effect does both, in that order.
     use_effect(use_reactive(
         (&bounds, &is_ready, &orientation),
         move |(bounds, is_ready, _)| {
@@ -447,8 +425,6 @@ pub fn Canvas(
                 is_retry_pressed,
                 on_action,
                 on_run,
-                // A node that takes the focus from the keyboard is brought into view. A pressed
-                // one is already under the pointer, which the script knows.
                 on_reveal: move |_: NodeId| view.reveal(rect),
             }
         }
@@ -470,7 +446,6 @@ pub fn Canvas(
                     refused: refused_wire.clone(),
                     live,
                 }
-                // Keyed on the refusal: each one says its reason again.
                 if let Some((refused, wire)) = refusal {
                     RefusalNote {
                         key: "{refused.id}",
@@ -484,8 +459,6 @@ pub fn Canvas(
     }
 }
 
-/// Why the wire was refused, said where it was let go. It is drawn inside the canvas, hanging from
-/// a point without width, so it never leaves the block nor widens the page.
 #[component]
 fn RefusalNote(at: Point, reason: String) -> Element {
     let raised = at.y - 14.0;

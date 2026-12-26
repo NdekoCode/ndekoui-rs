@@ -33,7 +33,6 @@ const QUESTIONS: [Question; 4] = [
     },
 ];
 
-/// Questions that open one at a time, with a chevron that turns.
 #[component]
 pub fn Accordion01() -> Element {
     let default_value = vec!["export".to_string()];

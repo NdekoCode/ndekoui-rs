@@ -58,8 +58,6 @@ fn social_label_of(name: &str, kind: SocialKind) -> String {
     format!("{name} on {site}")
 }
 
-/// One teammate as a row that opens in place onto their bio, where they
-/// work from and where to find them.
 #[component]
 pub fn MemberRow(
     member: &'static Member,

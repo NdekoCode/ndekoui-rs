@@ -19,8 +19,8 @@
       "path": "registry/leptos/lib/agent_run.rs",
       "type": "registry:lib",
       "target": "src/components/lib/agent_run.rs",
-      "sha256": "c98bbbf0df15e0e67973073c3e88a8c867a5b4c89d69d7421eaecbaac66cb3b5",
-      "content": "//! The agent run every AI view draws: its agents, plan, tool calls,\n//! approvals and usage, the events a backend streams, the store that\n//! applies them, and the formats of durations, token counts and costs. The\n//! model ships in `ndekoui-leptos`.\n//!\n//! ```ignore\n//! use crate::components::lib::agent_run::{RunEvent, RunSnapshot, create_run_store};\n//!\n//! let store = create_run_store(RunSnapshot::default());\n//! store.dispatch(RunEvent::RunStarted { title: None });\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::agent_run::*;\n"
+      "sha256": "bd571b10b58b22771a890419431fc88015924608f80e1c5f1ea9ce9af1163e63",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_leptos::agent_run::*;\n"
     }
   ],
   "categories": [

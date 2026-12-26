@@ -3,7 +3,6 @@ use crate::components::agent_run::SeriesSlot;
 
 pub const ACTIVITY_TITLE: &str = "Agent activity";
 
-/// A region of the globe, in the order of `REGIONS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RegionId {
     UsEast,
@@ -15,7 +14,6 @@ pub enum RegionId {
 #[derive(Clone, Copy, PartialEq)]
 pub struct Region {
     pub id: RegionId,
-    /// The id as React writes it, such as `us-east`.
     pub slug: &'static str,
     pub name: &'static str,
     pub place: &'static str,
@@ -24,8 +22,6 @@ pub struct Region {
 
 pub const REGION_COUNT: usize = 4;
 
-/// Neighbours on the globe sit less than sixty degrees apart, so every arc
-/// between them stays above the sphere.
 pub const REGIONS: [Region; REGION_COUNT] = [
     Region {
         id: RegionId::UsEast,
@@ -57,7 +53,6 @@ pub const REGIONS: [Region; REGION_COUNT] = [
     },
 ];
 
-/// The place of a region in `REGIONS`, and in every list kept by region.
 pub fn index_of(id: RegionId) -> usize {
     id as usize
 }
@@ -67,7 +62,6 @@ pub fn region_of(id: RegionId) -> Region {
     REGIONS[index]
 }
 
-/// The control the demonstration presses to pick a region.
 pub fn region_press_of(id: RegionId) -> &'static str {
     match id {
         RegionId::UsEast => "region-us-east",
@@ -77,7 +71,6 @@ pub fn region_press_of(id: RegionId) -> &'static str {
     }
 }
 
-/// An agent, in the order of `AGENTS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AgentId {
     Researcher,
@@ -109,14 +102,10 @@ pub fn agent_of(id: AgentId) -> Agent {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RegionLoad {
     pub runs: i32,
-    /// Thousands of tokens a minute.
     pub tokens: i32,
-    /// Cents an hour, so that sums stay exact.
     pub cents: i32,
 }
 
-/// Invented figures, in the order of `REGIONS`. The block marks them as
-/// illustrative.
 pub const LOADS: [RegionLoad; REGION_COUNT] = [
     RegionLoad {
         runs: 14,

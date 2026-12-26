@@ -39,7 +39,6 @@ pub struct StepRun {
     pub status: StepStatus,
     pub ms: f64,
     pub usd: f64,
-    /// One line the card shows in place of the kind: what a branch took, why a try failed.
     pub note: Option<String>,
 }
 
@@ -58,11 +57,9 @@ pub struct Beat {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Run {
-    /// Counts the runs, so what belongs to an earlier one can be told apart.
     pub token: u32,
     pub sample_id: SampleId,
     pub phase: RunPhase,
-    /// Counts the beats played in this run: a timer that fires late cannot play one twice.
     pub beat: u32,
     pub next: Option<Beat>,
     pub steps: BTreeMap<String, StepRun>,
@@ -76,19 +73,14 @@ pub struct Run {
 
 pub const WORD_MS: f64 = 45.0;
 
-/// A stream is given a little longer than its words need, so its last word lands before the step
-/// ends.
 const STREAM_MARGIN_MS: f64 = 400.0;
 
 const START_MS: f64 = 500.0;
 
-/// The run waits this long between two steps: the time the dot takes along the edge.
 pub const TRAVEL_MS: f64 = 380.0;
 
-/// How long a failure stays on the card before the step tries again.
 const RETRY_AFTER_MS: f64 = 800.0;
 
-/// The agent whose answer carries this name writes the email that goes back to the customer.
 const REPLY_NAME: &str = "reply";
 
 pub const IDLE_RUN: Run = Run {
@@ -144,8 +136,6 @@ pub fn started_run(run: &Run, workflow: &Workflow, sample_id: SampleId) -> Run {
     }
 }
 
-/// The marks of the last run leave the canvas. The count of runs stays, so a late timer still
-/// misses.
 pub fn cleared_run(run: &Run) -> Run {
     Run {
         token: run.token,
@@ -154,7 +144,6 @@ pub fn cleared_run(run: &Run) -> Run {
     }
 }
 
-/// The status a step reached in `run`, if it has one there.
 fn status_of(run: &Run, id: &str) -> Option<StepStatus> {
     let step_run = run.steps.get(id)?;
     Some(step_run.status)
@@ -184,15 +173,11 @@ pub fn live_id_of(run: &Run) -> Option<String> {
     Some(id.clone())
 }
 
-/// A failed try is followed by another one: a run that stops in between leaves the step
-/// unfinished too.
 fn is_unfinished(step_run: &StepRun) -> bool {
     let has_failed_try = step_run.status == StepStatus::Failed;
     is_live(step_run) || has_failed_try
 }
 
-/// A run that stops keeps what its steps did and drops what they were still doing: nothing would
-/// ever end it, and an Undo that brings the step back would show it at work or waiting for good.
 pub fn stopped_run(run: &Run) -> Run {
     let mut steps = BTreeMap::new();
     for (id, step_run) in &run.steps {
@@ -210,7 +195,6 @@ pub fn stopped_run(run: &Run) -> Run {
     }
 }
 
-/// A run that waits on a step that is gone has nothing left to wait for.
 pub fn reconciled_run(run: &Run, workflow: &Workflow) -> Run {
     if run.phase != RunPhase::Waiting {
         return run.clone();
@@ -223,7 +207,6 @@ pub fn reconciled_run(run: &Run, workflow: &Workflow) -> Run {
     stopped_run(run)
 }
 
-/// Only an agent writes prose. The others give a result with named parts.
 fn text_of(step: &Step, sample: &Sample, decision: Option<Decision>) -> Option<&'static str> {
     let Step::Agent(agent) = step else {
         return None;
@@ -252,7 +235,6 @@ fn is_streamed(step: &Step) -> bool {
     agent.agent.streams
 }
 
-/// A step that streams runs for as long as its text takes to arrive.
 pub fn try_ms_of(step: &Step, sample: &Sample, decision: Option<Decision>) -> f64 {
     let result = result_of(sample, step);
     let text = text_of(step, sample, decision);
@@ -284,7 +266,6 @@ fn start_delay_of(run: &Run) -> f64 {
     TRAVEL_MS
 }
 
-/// How long to wait before the next beat. None while the run has nothing to play.
 pub fn delay_of(run: &Run, workflow: &Workflow) -> Option<f64> {
     if run.phase != RunPhase::Running {
         return None;
@@ -318,7 +299,6 @@ fn decision_value(word: &str) -> JsonValue {
     JsonValue::object([("decision", JsonValue::from(word))])
 }
 
-/// What an approval gave: the decision of the person, once there is one.
 fn decision_output_of(status: Option<StepStatus>) -> JsonValue {
     if status == Some(StepStatus::Done) {
         return decision_value("approved");
@@ -329,7 +309,6 @@ fn decision_output_of(status: Option<StepStatus>) -> JsonValue {
     JsonValue::Object(Vec::new())
 }
 
-/// An approval gives what the person decided, so its output is not in the recorded results.
 pub fn exchange_of(run: &Run, step: &Step) -> StepExchange {
     let sample = sample_of(run.sample_id);
     let result = result_of(sample, step);

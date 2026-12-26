@@ -30,12 +30,10 @@ const SUB_CONTENT: &str = "min-w-40";
 
 const CHEVRON: &str = "ml-auto size-3.5";
 
-/// The look of an item.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DropdownMenuItemVariant {
     #[default]
     Default,
-    /// An action that destroys something, drawn in the destructive ink.
     Destructive,
 }
 
@@ -48,7 +46,6 @@ impl DropdownMenuItemVariant {
     }
 }
 
-/// `data-inset`, present on an inset row.
 fn inset_attribute(inset: bool) -> Option<&'static str> {
     inset.then_some("")
 }
@@ -61,23 +58,13 @@ fn destructive_classes(variant: DropdownMenuItemVariant) -> &'static str {
     ""
 }
 
-/// A menu of actions that opens from a button. It draws no element.
 #[component]
 pub fn DropdownMenu(
-    /// Whether the menu is open, for a menu the caller controls.
     open: Option<bool>,
-    /// Whether the menu starts open.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the menu opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// Whether the open menu locks the page's scroll and catches the
-    /// presses outside it.
-    #[props(default = true)]
-    modal: bool,
-    /// Whether the menu ignores the user.
-    #[props(default)]
-    disabled: bool,
+    #[props(default = true)] modal: bool,
+    #[props(default)] disabled: bool,
     children: Element,
 ) -> Element {
     rsx! {
@@ -92,8 +79,6 @@ pub fn DropdownMenu(
     }
 }
 
-/// The button that opens the menu. Give it a button's look with `class`
-/// (`button_variants`); its other attributes reach the `<button>`.
 #[component]
 pub fn DropdownMenuTrigger(
     #[props(into)] class: Option<String>,
@@ -112,7 +97,6 @@ pub fn DropdownMenuTrigger(
     }
 }
 
-/// Where a popup goes beside its trigger.
 #[derive(Clone, Copy)]
 struct ContentPlacement {
     side: Side,
@@ -143,7 +127,6 @@ fn menu_content(
     }
 }
 
-/// The popup of the menu, below its trigger by default.
 #[component]
 pub fn DropdownMenuContent(
     #[props(into)] class: Option<String>,
@@ -162,7 +145,6 @@ pub fn DropdownMenuContent(
     menu_content("dropdown-menu-content", placement, class, children)
 }
 
-/// Items that belong together, for assistive technology.
 #[component]
 pub fn DropdownMenuGroup(children: Element) -> Element {
     rsx! {
@@ -170,14 +152,10 @@ pub fn DropdownMenuGroup(children: Element) -> Element {
     }
 }
 
-/// A heading among the items, which labels nothing for assistive
-/// technology; `DropdownMenuGroupLabel` labels a group.
 #[component]
 pub fn DropdownMenuLabel(
     #[props(into)] class: Option<String>,
-    /// Lines the label up with the text of items that show an icon.
-    #[props(default)]
-    inset: bool,
+    #[props(default)] inset: bool,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -192,7 +170,6 @@ pub fn DropdownMenuLabel(
     }
 }
 
-/// The label of a `DropdownMenuGroup`.
 #[component]
 pub fn DropdownMenuGroupLabel(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -202,22 +179,15 @@ pub fn DropdownMenuGroupLabel(#[props(into)] class: Option<String>, children: El
     }
 }
 
-/// One action of the menu.
 #[component]
 pub fn DropdownMenuItem(
     #[props(into)] class: Option<String>,
-    /// Lines the item up with the text of items that show an icon.
-    #[props(default)]
-    inset: bool,
+    #[props(default)] inset: bool,
     #[props(default)] variant: DropdownMenuItemVariant,
     #[props(default)] disabled: bool,
-    /// Whether a press closes the menu.
-    #[props(default = true)]
-    close_on_click: bool,
+    #[props(default = true)] close_on_click: bool,
     onclick: Option<EventHandler<MouseEvent>>,
-    /// The text typing matches, instead of the item's own text.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
     children: Element,
 ) -> Element {
     let destructive = destructive_classes(variant);
@@ -238,7 +208,6 @@ pub fn DropdownMenuItem(
     }
 }
 
-/// An item that turns a setting on or off, with a mark while it is on.
 #[component]
 pub fn DropdownMenuCheckboxItem(
     #[props(into)] class: Option<String>,
@@ -266,7 +235,6 @@ pub fn DropdownMenuCheckboxItem(
     }
 }
 
-/// Radio items that share one value.
 #[component]
 pub fn DropdownMenuRadioGroup(
     #[props(into)] value: Option<String>,
@@ -285,15 +253,12 @@ pub fn DropdownMenuRadioGroup(
     }
 }
 
-/// One choice of a `DropdownMenuRadioGroup`, with a mark while chosen.
 #[component]
 pub fn DropdownMenuRadioItem(
     #[props(into)] value: String,
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
-    /// Whether a press closes the menu.
-    #[props(default)]
-    close_on_click: bool,
+    #[props(default)] close_on_click: bool,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -313,7 +278,6 @@ pub fn DropdownMenuRadioItem(
     }
 }
 
-/// A line between groups of items.
 #[component]
 pub fn DropdownMenuSeparator(#[props(into)] class: Option<String>) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -323,7 +287,6 @@ pub fn DropdownMenuSeparator(#[props(into)] class: Option<String>) -> Element {
     }
 }
 
-/// The keys of an item's shortcut, at the end of its row.
 #[component]
 pub fn DropdownMenuShortcut(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -333,8 +296,6 @@ pub fn DropdownMenuShortcut(#[props(into)] class: Option<String>, children: Elem
     }
 }
 
-/// A submenu: a `DropdownMenuSubTrigger` among the items and its
-/// `DropdownMenuSubContent`.
 #[component]
 pub fn DropdownMenuSub(
     open: Option<bool>,
@@ -347,13 +308,10 @@ pub fn DropdownMenuSub(
     }
 }
 
-/// The item that opens a submenu, with a chevron at its end.
 #[component]
 pub fn DropdownMenuSubTrigger(
     #[props(into)] class: Option<String>,
-    /// Lines the item up with the text of items that show an icon.
-    #[props(default)]
-    inset: bool,
+    #[props(default)] inset: bool,
     #[props(default)] disabled: bool,
     children: Element,
 ) -> Element {
@@ -371,7 +329,6 @@ pub fn DropdownMenuSubTrigger(
     }
 }
 
-/// The popup of a submenu, beside its trigger.
 #[component]
 pub fn DropdownMenuSubContent(
     #[props(into)] class: Option<String>,

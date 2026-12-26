@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::{ArrowRightIcon, MailIcon};
 
 use crate::components::button::{Button, ButtonVariant};
 
-/// A grey pill with a mail icon and an arrow that nudges on hover.
 #[component]
 pub fn Button10() -> Element {
     rsx! {

@@ -21,8 +21,8 @@
       "path": "registry/dioxus/ui/spinner.rs",
       "type": "registry:ui",
       "target": "src/components/ui/spinner.rs",
-      "sha256": "785af0b07e8ab5b1ed9db7bf42381aa51155ce4ef3b17d124c07eafc75d6e795",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::LoaderIcon;\n\nconst SPINNER: &str = \"text-muted-foreground inline-flex\";\n\n/// A small turning loader that screen readers announce as a status. Its\n/// other attributes reach the `<span>` through `attributes`.\n#[component]\npub fn Spinner(\n    #[props(into)] class: Option<String>,\n    /// What screen readers hear, `Loading` by default.\n    #[props(into, default = \"Loading\".to_string())]\n    label: String,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[SPINNER, &caller_classes]);\n\n    rsx! {\n        span {\n            \"data-slot\": \"spinner\",\n            role: \"status\",\n            \"aria-label\": label,\n            class: classes,\n            ..attributes,\n            LoaderIcon { class: \"size-4 animate-spin\" }\n        }\n    }\n}\n"
+      "sha256": "d5905f2f702ed6ff0284dd9a55d92a2b5ea3aaef2cb8105b6f54f3be11f372f7",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::LoaderIcon;\n\nconst SPINNER: &str = \"text-muted-foreground inline-flex\";\n\n#[component]\npub fn Spinner(\n    #[props(into)] class: Option<String>,\n    #[props(into, default = \"Loading\".to_string())] label: String,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[SPINNER, &caller_classes]);\n\n    rsx! {\n        span {\n            \"data-slot\": \"spinner\",\n            role: \"status\",\n            \"aria-label\": label,\n            class: classes,\n            ..attributes,\n            LoaderIcon { class: \"size-4 animate-spin\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

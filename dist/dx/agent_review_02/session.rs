@@ -10,8 +10,6 @@ pub enum ReplyStatus {
     Note,
 }
 
-/// A conversation on a line: the comment, the agent's reply, where its
-/// suggestion stands, and whether it is resolved and folded.
 #[derive(Clone, PartialEq)]
 pub struct Thread {
     pub line_key: &'static str,
@@ -24,7 +22,6 @@ pub struct Thread {
 
 #[derive(Clone, PartialEq)]
 pub struct ReviewState {
-    /// The line whose comment field is open.
     pub open_line: Option<&'static str>,
     pub draft: String,
     pub threads: Vec<Thread>,
@@ -251,11 +248,8 @@ pub const REPLY_MS: u64 = 1700;
 
 pub const APPLY_MS: u64 = 900;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
-/// The control the demonstration presses to open the target line's field.
 pub const PLUS_TARGET: &str = "plus-divide";
 
 pub fn script() -> Vec<Step> {
@@ -282,8 +276,6 @@ pub fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the thread rests open, so the applied suggestion can
-/// be read.
 pub fn resting() -> ReviewState {
     let mut state = initial();
     for step in script() {

@@ -39,7 +39,6 @@ const QUESTIONS: [Question; 4] = [
     },
 ];
 
-/// An icon in front of each question and a chevron at the end.
 #[component]
 pub fn Accordion05() -> Element {
     let default_value = vec!["export".to_string()];

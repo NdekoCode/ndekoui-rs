@@ -19,7 +19,6 @@ use self::parts::diff::{
 };
 use self::parts::path_parts::path_parts_of;
 
-/// What an agent did to a file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileStatus {
     Added,
@@ -28,11 +27,9 @@ pub enum FileStatus {
     Renamed,
 }
 
-/// One file an agent changed, with both versions of its text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChangedFile {
     pub path: &'static str,
-    /// For a renamed file, where it lived before.
     pub previous_path: Option<&'static str>,
     pub status: FileStatus,
     pub before: &'static str,
@@ -89,7 +86,6 @@ fn status_color_of(status: FileStatus) -> &'static str {
     }
 }
 
-/// The value of a status in the filter group.
 fn status_key_of(status: FileStatus) -> &'static str {
     match status {
         FileStatus::Added => "added",
@@ -131,7 +127,6 @@ fn sign_tone_of(kind: LineKind) -> &'static str {
     }
 }
 
-/// What screen readers hear before a changed line; nothing for a kept one.
 fn spoken_kind_of(kind: LineKind) -> Option<&'static str> {
     match kind {
         LineKind::Same => None,
@@ -140,7 +135,6 @@ fn spoken_kind_of(kind: LineKind) -> Option<&'static str> {
     }
 }
 
-/// A text to draw, or none when it is empty, as React draws nothing then.
 fn text_of(text: &str) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -172,8 +166,6 @@ fn block_at(index: usize, added_blocks: usize, removed_blocks: usize) -> BarBloc
     BarBlock::Neutral
 }
 
-/// Five blocks shared between additions and deletions; a change under five
-/// lines leaves the rest grey.
 fn bar_of(additions: usize, deletions: usize) -> Vec<BarBlock> {
     let total = additions + deletions;
     let filled = BAR_SIZE.min(total);
@@ -422,7 +414,6 @@ fn FileDiff(lines: Vec<DiffLine>, name: &'static str) -> Element {
     }
 }
 
-/// A file's row, a button that unfolds its diff below it.
 #[component]
 fn FileRow(file: ChangedFile, is_open: bool, on_toggle: EventHandler<()>) -> Element {
     let panel_id = use_id();
@@ -464,7 +455,6 @@ fn FileRow(file: ChangedFile, is_open: bool, on_toggle: EventHandler<()>) -> Ele
     }
 }
 
-/// A row of the list, entering and leaving as the filter changes.
 #[component]
 fn FileItem(
     file: ChangedFile,
@@ -553,8 +543,6 @@ fn change_statuses(
     notice.set(format!("Showing {shown}"));
 }
 
-/// Every changed file with its counts, filtered by status, each unfolding
-/// its own diff.
 #[component]
 fn ChangeSummary(files: &'static [ChangedFile]) -> Element {
     let open_paths = use_signal(Vec::<&'static str>::new);
@@ -729,8 +717,6 @@ Smaller orders are billed by tier, from 15.90 EUR per pallet."#,
     },
 ];
 
-/// Every file an agent changed with a status tile, a five-block bar and
-/// counts, filtered by status, each row unfolding its own diff.
 #[component]
 pub fn Review06() -> Element {
     rsx! {

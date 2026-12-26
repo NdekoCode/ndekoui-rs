@@ -30,7 +30,6 @@ impl SubmitPhase {
     }
 }
 
-/// The icon of a phase: a spinner while sending, a check once sent.
 #[component]
 fn PhaseIcon(phase: SubmitPhase) -> Element {
     match phase {
@@ -46,8 +45,6 @@ fn PhaseIcon(phase: SubmitPhase) -> Element {
     }
 }
 
-/// Sends the prompt, then says it is sending and that it was sent, its
-/// width following the words.
 #[component]
 pub fn SubmitButton(phase: SubmitPhase, can_send: bool, on_send: EventHandler<()>) -> Element {
     let is_idle = phase == SubmitPhase::Idle;

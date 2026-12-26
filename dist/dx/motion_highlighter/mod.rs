@@ -7,7 +7,6 @@ use ndekoui_dioxus::effect::{on_cleanup, use_cleanup_effect};
 use ndekoui_dioxus::time::Frames;
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// How the text is marked.
 #[allow(dead_code, reason = "an app uses only some of the actions")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum HighlighterAction {
@@ -19,7 +18,6 @@ pub enum HighlighterAction {
     Strike,
 }
 
-/// The colour of the mark.
 #[allow(dead_code, reason = "an app uses only some of the tones")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HighlighterTone {
@@ -53,7 +51,6 @@ impl HighlighterAction {
         2
     }
 
-    /// What the seed of the shape takes, so each action has its own.
     fn name(self) -> &'static str {
         match self {
             Self::Highlight => "highlight",
@@ -80,8 +77,6 @@ impl HighlighterAction {
 }
 
 impl HighlighterTone {
-    /// Marker fills behind the text: the fill tokens at a low opacity read
-    /// in both themes.
     fn band_class(self) -> &'static str {
         match self {
             Self::Primary => "text-primary",
@@ -92,8 +87,6 @@ impl HighlighterTone {
         }
     }
 
-    /// Pen lines on the page: the text pair of each status, measured for
-    /// both themes.
     fn line_class(self) -> &'static str {
         match self {
             Self::Primary => "text-primary",
@@ -111,7 +104,6 @@ struct Point {
     y: f64,
 }
 
-/// One line of the text, in the coordinates of the drawing layer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct LineBox {
     x: f64,
@@ -124,9 +116,7 @@ struct LineBox {
 struct Stroke {
     path: String,
     width: f64,
-    /// When the stroke starts, in seconds.
     delay: f64,
-    /// How long it takes, in seconds.
     duration: f64,
 }
 
@@ -135,14 +125,12 @@ struct StrokeShape {
     width: f64,
 }
 
-/// When a line is drawn, in seconds.
 #[derive(Clone, Copy)]
 struct DrawSlot {
     start: f64,
     length: f64,
 }
 
-/// What the strokes of a mark depend on, besides the lines of the text.
 #[derive(Clone, Copy)]
 struct StrokeOptions {
     action: HighlighterAction,
@@ -168,8 +156,6 @@ const DEFAULT_STROKE_WIDTH: f64 = 2.0;
 
 const DEFAULT_DURATION: f64 = 0.8;
 
-/// With two passes, the second starts while the first is still drawing, as
-/// a hand going over it again.
 const FIRST_PASS_SHARE: f64 = 0.7;
 
 const SECOND_PASS_OFFSET: f64 = 0.3;
@@ -190,8 +176,6 @@ const FULL_TURN_AND_OVERLAP: f64 = PI * 2.15;
 
 const LAYER_CLASS: &str = "pointer-events-none absolute top-0 left-0 size-px overflow-visible";
 
-/// The stroke's own length is 1, so an offset of 1 hides it all and an
-/// offset of 0 shows it all.
 const HIDDEN_STROKE: &str = "opacity:0;stroke-dasharray:1 1;stroke-dashoffset:1";
 
 const SHOWN_STROKE: &str = "opacity:1;stroke-dasharray:1 1;stroke-dashoffset:0";
@@ -208,7 +192,6 @@ fn seed_of(text: &str) -> u32 {
     hash
 }
 
-/// A seeded generator, so a mark keeps its shape when the text wraps anew.
 struct Random {
     state: u64,
 }
@@ -222,7 +205,6 @@ impl Random {
         Self { state }
     }
 
-    /// The next number, from 0 to 1.
     fn next(&mut self) -> f64 {
         let product = self.state * MULTIPLIER;
         self.state = product % MODULUS;
@@ -230,7 +212,6 @@ impl Random {
         offset as f64 / LAST_STATE as f64
     }
 
-    /// The next number, from `-amount` to `amount`.
     fn jitter(&mut self, amount: f64) -> f64 {
         let doubled = self.next() * 2.0;
         let centred = doubled - 1.0;
@@ -339,8 +320,6 @@ fn control_before_of(current: Point, next: Point, after: Point) -> Point {
     }
 }
 
-/// A curve through every point: Catmull-Rom written as cubic Bézier
-/// segments.
 fn smooth_path_of(points: &[Point]) -> String {
     let Some(first) = points.first() else {
         return String::new();
@@ -363,8 +342,6 @@ fn smooth_path_of(points: &[Point]) -> String {
     segments.join(" ")
 }
 
-/// A loop that starts at the upper left, goes once around and runs a little
-/// past its start, slightly wider.
 fn circle_path_of(line: LineBox, padding: f64, random: &mut Random) -> String {
     let half_width = line.width / 2.0;
     let half_height = line.height / 2.0;
@@ -430,8 +407,6 @@ fn shape_of(options: &StrokeOptions, line: LineBox, random: &mut Random) -> Stro
     }
 }
 
-/// Wrapped lines are drawn one after the other, each for its share of the
-/// whole length.
 fn slots_of(lines: &[LineBox], duration: f64, delay: f64) -> Vec<DrawSlot> {
     let total_width: f64 = lines.iter().map(|line| line.width).sum();
     let mut slots = Vec::new();
@@ -475,7 +450,6 @@ fn strokes_of(lines: &[LineBox], options: &StrokeOptions) -> Vec<Stroke> {
     strokes
 }
 
-/// The stroke draws itself along its path.
 fn drawing_of(stroke: &Stroke) -> String {
     let delay = stroke.delay;
     let duration = stroke.duration;
@@ -483,7 +457,6 @@ fn drawing_of(stroke: &Stroke) -> String {
     format!("transition:opacity 0.01s linear {delay}s,{line}")
 }
 
-/// Under reduced motion the whole stroke fades in.
 fn fading_in_of(stroke: &Stroke) -> String {
     let delay = stroke.delay;
     let fade = format!("opacity 0.2s cubic-bezier(0.23,1,0.32,1) {delay}s");
@@ -517,18 +490,10 @@ fn layer_class_of(action: HighlighterAction, tone: Option<HighlighterTone>) -> S
     cn(&[LAYER_CLASS, tone.line_class()])
 }
 
-/// Where the script takes the mark of the text it watches.
 const MARK_SLOT: &str = "__MARK__";
 
-/// What tells the script the text goes away.
 const CLOSE: &str = "close";
 
-/// Sends whether the text has been in view and the lines it runs over, as
-/// `[x, y, width, height]` in the coordinates of the drawing layer, each
-/// time one of them changes. The lines are measured once the fonts are
-/// loaded, and again when the first block around the text changes size. The
-/// script runs in the page, since Dioxus desktop and mobile run Rust
-/// outside the webview.
 const WATCH: &str = r#"
 await new Promise(requestAnimationFrame);
 const root = document.querySelector(`[data-ndekoui-highlighter="__MARK__"]`);
@@ -597,14 +562,10 @@ viewObserver.disconnect();
 sizeObserver.disconnect();
 "#;
 
-/// The number of the next text watched.
 static NEXT_TEXT: AtomicU64 = AtomicU64::new(0);
 
-/// What the script sends: whether the text has been in view, and its lines.
 type PageState = (bool, Vec<[f64; 4]>);
 
-/// The text in the page: write `"data-ndekoui-highlighter": text.mark()`
-/// on it and set `is_mounted` once it has mounted.
 #[derive(Clone, Copy)]
 struct WatchedText {
     number: u64,
@@ -614,8 +575,6 @@ struct WatchedText {
 }
 
 impl WatchedText {
-    /// The value of the mark. It comes once the text has mounted, so the
-    /// server render matches React's.
     fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -661,7 +620,6 @@ fn use_watched_text() -> WatchedText {
     let is_mounted = use_signal(|| false);
     let is_in_view = use_signal(|| false);
     let lines = use_signal(Vec::<LineBox>::new);
-    // Effects run once the page has the render, and never on the server.
     use_cleanup_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {
@@ -683,35 +641,15 @@ fn use_watched_text() -> WatchedText {
     }
 }
 
-/// Marks a piece of text by hand once it is in view: a marker band, an
-/// underline, a box, a circle or a strike that draws itself, one line of
-/// the text after the other. Under reduced motion the mark fades in.
 #[component]
 pub fn Highlighter(
-    /// How the text is marked.
-    #[props(default)]
-    action: HighlighterAction,
-    /// The colour of the mark: `Warning` for a highlight and `Primary` for
-    /// the other actions when left out.
+    #[props(default)] action: HighlighterAction,
     tone: Option<HighlighterTone>,
-    /// The thickness of the pen, in pixels. A highlight follows the height
-    /// of the line instead.
-    #[props(default = DEFAULT_STROKE_WIDTH)]
-    stroke_width: f64,
-    /// The room between the text and the mark, in pixels: 2, or 5 for a box
-    /// and 8 for a circle, when left out.
+    #[props(default = DEFAULT_STROKE_WIDTH)] stroke_width: f64,
     padding: Option<f64>,
-    /// How many times the pen goes over the text, one or two: once for a
-    /// highlight and twice for the other actions when left out.
     passes: Option<u32>,
-    /// How long the whole mark takes to draw, in seconds.
-    #[props(default = DEFAULT_DURATION)]
-    duration: f64,
-    /// The wait before the mark starts, in seconds.
-    #[props(default)]
-    delay: f64,
-    /// Draws or erases the mark. Left out, the mark draws once the text is
-    /// in view.
+    #[props(default = DEFAULT_DURATION)] duration: f64,
+    #[props(default)] delay: f64,
     show: Option<bool>,
     #[props(into)] class: Option<String>,
     children: Element,
@@ -757,8 +695,6 @@ pub fn Highlighter(
     }
 }
 
-/// One stroke of the pen. It is in the page hidden for a frame first, so
-/// its transition has something to start from.
 #[component]
 fn StrokePath(stroke: Stroke, action: HighlighterAction, is_shown: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

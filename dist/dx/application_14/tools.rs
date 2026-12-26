@@ -15,15 +15,12 @@ pub struct ToolField {
 pub struct ToolAction {
     pub id: &'static str,
     pub label: &'static str,
-    /// An event starts a flow. An action runs inside it.
     pub is_event: bool,
-    /// What the step calls its result, and what the result holds: {{order.total}}.
     pub namespace: &'static str,
     pub outputs: &'static [&'static str],
     pub fields: &'static [ToolField],
 }
 
-/// A known product wears its real mark. Kestrel Post is invented, so it wears a drawn one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ToolMark {
     Brand(BrandSlug),

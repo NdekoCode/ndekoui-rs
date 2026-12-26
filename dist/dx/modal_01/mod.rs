@@ -73,7 +73,6 @@ struct Invitation {
     line: String,
 }
 
-/// A summary line under the field: how many addresses are in a state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct SummaryLine {
     state: AddressState,
@@ -263,8 +262,6 @@ fn entry_of(email: &str, context: &AddressContext) -> AddressEntry {
     }
 }
 
-/// What sending will do with each address, knowing the team and the
-/// invitations sent.
 fn entries_of(addresses: &[String], invitations: &[Invitation]) -> Vec<AddressEntry> {
     let members = member_emails();
     let pending: Vec<&str> = invitations
@@ -307,8 +304,6 @@ fn refreshed_of(invitation: &Invitation, resent_emails: &[String]) -> Invitation
     resent_of(invitation)
 }
 
-/// The invitations once `sendable` is sent: new ones first, the pending
-/// ones sent again.
 fn invitations_after_send(
     previous: &[Invitation],
     sendable: &[AddressEntry],
@@ -382,7 +377,6 @@ fn count_value_of(count: usize) -> f64 {
     count as f64
 }
 
-/// Disarms the revoke button after a while.
 async fn disarm_later(mut is_armed: Signal<bool>) {
     wait_ms(REVOKE_ARMED_MS).await;
     is_armed.set(false);
@@ -549,8 +543,6 @@ fn InvitationRow(
     }
 }
 
-/// The rows shown; they open and close as invitations come and go. It
-/// mounts with the list, so the rows there then do not open.
 #[component]
 fn InvitationRows(
     shown: Vec<Invitation>,
@@ -657,7 +649,6 @@ fn InvitePeople() -> Element {
     let chips = chips_of(&entries);
     let current_role = role();
     let shown_invitations = invitations();
-    // Sends what the field held when the user asked, as the click saw it.
     let start_send = move |sent: Vec<AddressEntry>| {
         if sent.is_empty() {
             return;
@@ -758,8 +749,6 @@ fn invite_people(_: ()) -> Element {
     }
 }
 
-/// Invite many people at once: each address is tinted by what sending does
-/// with it, and the invitations sent wait below, to send again or revoke.
 #[component]
 pub fn Modal01() -> Element {
     rsx! {

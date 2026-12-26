@@ -3,8 +3,6 @@ use dioxus::prelude::*;
 use super::brand_mark::TallypotMark;
 use super::data::{BRAND, FOOTER_LINKS};
 
-/// The mark and the copyright beside the site's links, centred and
-/// stacked on phones.
 #[component]
 pub fn SiteFooter() -> Element {
     rsx! {

@@ -49,8 +49,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Rows that arrive or leave a list: their height opens and closes so the
-/// rows after them slide.
 pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -108,8 +106,6 @@ const COUNT_TRANSITION: Transition = Transition::tween(0.18, EASE_OUT_STRONG);
 
 const COUNT: &str = "relative inline-flex overflow-hidden tabular-nums";
 
-/// The new digits come in from the side of the change, and the old ones
-/// leave on the other. With reduced motion the offset is 0, a fade.
 fn count_variants_of(offset: f64) -> PresenceMotion {
     let enter = Target {
         opacity: Some(0.0),
@@ -156,7 +152,6 @@ fn motion_of(direction: f64, should_reduce_motion: bool) -> PresenceMotion {
     count_variants_of(offset)
 }
 
-/// The figure shown and the way it last moved.
 #[derive(Clone, Copy, PartialEq)]
 struct Shown {
     value: usize,
@@ -181,8 +176,6 @@ fn plain_number(value: usize) -> String {
     value.to_string()
 }
 
-/// What one key shows: the swap keeps the last content of a key that
-/// leaves, as the React part keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct SwapContent {
     key: String,
@@ -193,7 +186,6 @@ fn key_of_content(content: &SwapContent) -> String {
     content.key.clone()
 }
 
-/// An icon or a short label that becomes another one in place.
 #[component]
 pub fn Swap(
     #[props(into)] swap_key: String,
@@ -223,7 +215,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -239,8 +230,6 @@ fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// A figure as the count draws it: the number the digits roll on, and its
-/// text, such as a duration.
 #[derive(Clone, PartialEq)]
 struct Figure {
     value: usize,
@@ -251,9 +240,6 @@ fn value_of_figure(figure: &Figure) -> usize {
     figure.value
 }
 
-/// A figure the person just changed: the new digits slide in from the side
-/// of the change. `text` writes the value, such as a duration; the digits
-/// still roll on the number.
 #[component]
 pub fn RollingCount(
     value: usize,
@@ -288,7 +274,6 @@ pub fn RollingCount(
     }
 }
 
-/// One figure, entering, at rest or leaving.
 #[component]
 fn CountRow(figure: Figure, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

@@ -22,8 +22,8 @@
       "path": "registry/leptos/components/input/input_10.rs",
       "type": "registry:component",
       "target": "src/components/input/input_10.rs",
-      "sha256": "d6a391ac6749ec6b9682738c549f1086699099867329ebaad3915a1b0b643598",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::MailIcon;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// A mail icon at the end of an email field.\n#[component]\npub fn Input10() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer pe-8\" attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center peer-disabled:opacity-50\"\n                >\n                    <MailIcon class=\"size-4\" />\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
+      "sha256": "f2eb3e291c2fb51e166e90923917f216e4e02411b1967c0867f53b0cfd0a4465",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::MailIcon;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input10() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Email\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer pe-8\" attr:r#type=\"email\" attr:placeholder=\"you@example.com\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center peer-disabled:opacity-50\"\n                >\n                    <MailIcon class=\"size-4\" />\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

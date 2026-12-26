@@ -15,7 +15,6 @@ use self::parts::page::use_scene_reading;
 use self::parts::rounded::ROUNDED_JS;
 use self::parts::use_hover::use_hover;
 
-/// What the pointer is drawn as inside a `CursorArea`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CursorMode {
     Name,
@@ -23,12 +22,8 @@ pub enum CursorMode {
     Crosshair,
 }
 
-/// What the page reports of the cursor: whether it is inside the area,
-/// whether it is over a field, the word of the target under it, the last
-/// word it showed, and whether it follows the pointer at all.
 type Reading = (bool, bool, Option<String>, String, bool);
 
-/// What a demonstration asks of a `CursorArea`.
 #[derive(Clone, Copy, PartialEq)]
 enum CursorRequest {
     GlideTo { across: f64, down: f64 },
@@ -41,31 +36,17 @@ const LEAVE_MESSAGE: f64 = 1.0;
 
 const DEFAULT_COLOR: &str = "var(--primary)";
 
-/// The tip of the arrow sits on the point of the cursor.
 const ARROW_PATH: &str = "M0 0v15.2l4-3.9 2.6 5.9 2.7-1.2-2.6-5.8h5.6Z";
 
 const AREA: &str =
     "relative isolate data-[cursor=drawn]:cursor-none data-[cursor=drawn]:**:cursor-none";
 
-/// Where the body takes the follower's code.
 const FOLLOWER_SLOT: &str = "__FOLLOWER__";
 
-/// Where the body takes the rounding's code.
 const ROUNDED_SLOT: &str = "__ROUNDED__";
 
-/// Where the body takes whether reduced motion is on.
 const STILL_SLOT: &str = "__STILL__";
 
-/// The drawn cursor, run in the page on the area. It trails the pointer on
-/// a light spring, and a demonstration glides it from place to place: a
-/// gliding cursor is close enough to its place 420ms after it set off to
-/// tell what it is over. Near the right or the bottom edge, the name and
-/// the figures move to the other side of the cursor so the edge does not
-/// cut them. The system cursor stays over fields and
-/// `data-cursor="native"`, on touch screens, coarse pointers and under
-/// reduced motion. It sends what the cursor is over each time it changes;
-/// a message `[0, across, down]` glides it to a place in shares of the
-/// area, and `[1]` hides it.
 const CURSOR_SCRIPT: &str = r#"(area) => {
   __FOLLOWER__
   __ROUNDED__
@@ -289,52 +270,34 @@ fn dot_state_of(is_shown: bool, has_label: bool) -> &'static str {
     "shown"
 }
 
-/// Moves the drawn cursor of a `CursorArea` from outside, for a
-/// demonstration: make one with `use_cursor_area` and hand it to the area's
-/// `handle`.
 #[derive(Clone, Copy, PartialEq)]
 struct CursorAreaHandle {
     request: Signal<Option<CursorRequest>>,
 }
 
 impl CursorAreaHandle {
-    /// Glides the drawn cursor to a place of the area, in shares of its
-    /// width and height.
     fn glide_to(&self, across: f64, down: f64) {
         let asked = CursorRequest::GlideTo { across, down };
         let mut request = self.request;
         request.set(Some(asked));
     }
 
-    /// Hides the drawn cursor, as a pointer that left the area.
     fn leave(&self) {
         let mut request = self.request;
         request.set(Some(CursorRequest::Leave));
     }
 }
 
-/// A handle that moves the drawn cursor of a `CursorArea`.
 fn use_cursor_area() -> CursorAreaHandle {
     let request = use_signal(|| None);
     CursorAreaHandle { request }
 }
 
-/// An area where the pointer is drawn: an arrow with a name, a dot that
-/// grows into the word of a `data-cursor-label` target, or a crosshair with
-/// its coordinates. It trails the pointer on a light spring. The system
-/// cursor stays over fields and `data-cursor="native"`, and everywhere on
-/// touch screens, coarse pointers and under reduced motion.
 #[component]
 fn CursorArea(
     mode: CursorMode,
-    /// Whose arrow it is, in the name mode. Their picture is drawn from the
-    /// name.
-    #[props(into)]
-    name: String,
-    /// The colour of the arrow, such as the series colour of the person.
-    #[props(into)]
-    color: Option<String>,
-    /// Moves the drawn cursor from outside, for a demonstration.
+    #[props(into)] name: String,
+    #[props(into)] color: Option<String>,
     handle: Option<CursorAreaHandle>,
     #[props(into)] class: Option<String>,
     children: Element,
@@ -343,8 +306,6 @@ fn CursorArea(
     let is_still = should_reduce_motion();
     let body = script_of(is_still);
     let (scene, reading) = use_scene_reading::<Reading>(Some(body));
-    // The request goes again to a script that just started, on mount or
-    // when reduced motion changes, so a demonstration's last ask holds.
     use_effect(move || {
         let _restarted = should_reduce_motion();
         let has_mounted = scene.has_mounted();
@@ -453,7 +414,6 @@ fn CursorArea(
 struct BoardTile {
     id: &'static str,
     name: &'static str,
-    /// The word the cursor grows into over the tile: what a click does.
     action: &'static str,
     picture: Option<&'static str>,
 }
@@ -464,8 +424,6 @@ struct Waypoint {
     down: f64,
 }
 
-/// One beat of the demonstration: a change of mode, a glide to a place, or
-/// the cursor leaving the area.
 #[derive(Clone, Copy)]
 enum DemoBeat {
     Mode(CursorMode),
@@ -515,15 +473,11 @@ const ON_THE_WAY_OUT: Waypoint = Waypoint {
     down: 0.62,
 };
 
-/// Where the arrow rests under reduced motion: over the brief, as a
-/// colleague looking at it.
 const STILL_AT: Waypoint = Waypoint {
     across: 0.66,
     down: 0.34,
 };
 
-/// The same path in each mode: in from the corner, over the picture, over
-/// the brief, over the field, and out.
 fn round_of(mode: CursorMode) -> [(f64, DemoBeat); 7] {
     [
         (700.0, DemoBeat::Mode(mode)),
@@ -571,7 +525,6 @@ fn toggled_selection(current: Option<&'static str>, id: &'static str) -> Option<
     Some(id)
 }
 
-/// The face of a tile: its picture, or a document mark.
 #[component]
 fn TileFace(tile: BoardTile) -> Element {
     let Some(picture) = tile.picture else {
@@ -593,7 +546,6 @@ fn TileFace(tile: BoardTile) -> Element {
     }
 }
 
-/// A tile of the board, pressed while it is selected.
 #[component]
 fn BoardTileButton(tile: BoardTile, is_selected: bool, on_toggle: EventHandler<()>) -> Element {
     rsx! {
@@ -609,9 +561,6 @@ fn BoardTileButton(tile: BoardTile, is_selected: bool, on_toggle: EventHandler<(
     }
 }
 
-/// A board two people share, where a colleague's cursor is drawn with
-/// their name, as a word over what it can press, or as a crosshair with
-/// its coordinates.
 #[component]
 pub fn Effect03() -> Element {
     let mut mode = use_signal(|| CursorMode::Name);
@@ -646,8 +595,6 @@ pub fn Effect03() -> Element {
     let is_hovered = hover.is_hovered();
     let is_demo_stopped = !is_autoplaying && !is_hovered;
     let leaves_demo_cursor = is_demo_stopped && !is_still;
-    // Once a person took over, the cursor the demonstration drew goes:
-    // their own pointer draws it from now on.
     use_effect(use_reactive!(|leaves_demo_cursor| {
         if leaves_demo_cursor {
             area.leave();

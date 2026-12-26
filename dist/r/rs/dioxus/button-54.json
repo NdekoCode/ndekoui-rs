@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_54.rs",
       "type": "registry:component",
       "target": "src/components/button/button_54.rs",
-      "sha256": "21ec8ae77559ae748eb50ee30884ae60d925e7166840a38d652ebae6ec092696",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n/// A two-line outline button with a title, a hint and a chevron.\n#[component]\npub fn Button54() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            class: \"h-auto gap-4 px-5 py-3 text-start\",\n            span { class: \"flex flex-col gap-1\",\n                span { \"Talent Agency\" }\n                span { class: \"text-muted-foreground font-normal whitespace-break-spaces\",\n                    \"Matches for your roster\"\n                }\n            }\n            ChevronRightIcon { class: \"opacity-60 transition-transform group-hover/button:translate-x-0.5\" }\n        }\n    }\n}\n"
+      "sha256": "1945c92fc10a6979dd730a00dcf93bfb3343c325f9fb63f26a1433c84397b015",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button54() -> Element {\n    rsx! {\n        Button {\n            variant: ButtonVariant::Outline,\n            class: \"h-auto gap-4 px-5 py-3 text-start\",\n            span { class: \"flex flex-col gap-1\",\n                span { \"Talent Agency\" }\n                span { class: \"text-muted-foreground font-normal whitespace-break-spaces\",\n                    \"Matches for your roster\"\n                }\n            }\n            ChevronRightIcon { class: \"opacity-60 transition-transform group-hover/button:translate-x-0.5\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

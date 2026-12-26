@@ -4,28 +4,21 @@ use ndekoui_dioxus::cn;
 use crate::components::motion_number::MotionNumber;
 use crate::components::avatar::Avatar;
 
-/// Someone on a waitlist.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WaitlistPerson {
     pub id: String,
     pub name: String,
 }
 
-/// Someone in the stack.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StackEntry {
     pub id: String,
     pub name: String,
-    /// Slides in from the left when it appears, as someone who just
-    /// joined.
     pub is_arrival: bool,
-    /// What a screen reader says in place of the name, for someone whose
-    /// name is an address.
     pub label: Option<String>,
 }
 
 impl StackEntry {
-    /// Someone who started on the list: simply there, under their name.
     pub fn of(person: &WaitlistPerson) -> Self {
         Self {
             id: person.id.clone(),
@@ -43,15 +36,10 @@ struct StackItem {
     is_hidden: bool,
 }
 
-/// How many avatars the stack shows before the counter takes over.
 pub const VISIBLE_AVATARS: usize = 4;
 
-/// Someone who leaves the stack goes back the way they came: out at the
-/// left, where a new one slides in.
 const LEAVER_SLOT: i32 = -1;
 
-/// The nearer to the left, the higher: a new avatar lies over its
-/// neighbour and the one that tucks away lies under the counter.
 const FRONT_LAYER: i32 = 20;
 
 const AVATAR_CLASS: &str = "ring-card absolute top-0 left-0 size-8 translate-x-(--at) ring-2 transition-[translate,opacity] duration-500 ease-(--ease-out-strong) data-[hidden=true]:opacity-0";
@@ -111,8 +99,6 @@ fn label_of(entry: &StackEntry) -> String {
     label.unwrap_or_else(|| entry.name.clone())
 }
 
-/// One avatar, which keeps its element while its place changes, so each
-/// move is a transition.
 #[component]
 fn StackAvatar(item: StackItem) -> Element {
     let label = label_of(&item.entry);
@@ -131,21 +117,10 @@ fn StackAvatar(item: StackItem) -> Element {
     }
 }
 
-/// Avatars that overlap in a row, the latest on the left. A new one slides
-/// in at the left while the others shift one place to the right and the
-/// last one tucks under the counter, which rolls to its new figure. Every
-/// avatar keeps its own element, so each move is a transition of
-/// `translate` and `opacity` and nothing runs between two changes.
 #[component]
 pub fn WaitlistStack(
-    /// The people on the list, the latest first. The stack shows the first
-    /// few.
     entries: Vec<StackEntry>,
-    /// Someone who is on their way out of the stack, still drawn while
-    /// they fade.
     leaver: Option<WaitlistPerson>,
-    /// How many people are on the list in all, the ones in the stack
-    /// included. The counter says how many the stack does not show.
     count: f64,
     caption: &'static str,
 ) -> Element {

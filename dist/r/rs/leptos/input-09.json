@@ -22,8 +22,8 @@
       "path": "registry/leptos/components/input/input_09.rs",
       "type": "registry:component",
       "target": "src/components/input/input_09.rs",
-      "sha256": "5717e8e754670969657b823a36f96df407113510e42f5eb737f0fac70e821165",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::AtSignIcon;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An at sign before a username.\n#[component]\npub fn Input09() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Username\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer ps-8\" attr:placeholder=\"ada.lovelace\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex w-8 items-center justify-center peer-disabled:opacity-50\"\n                >\n                    <AtSignIcon class=\"size-4\" />\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
+      "sha256": "88b280009ebbcf47c75e8bc5c10b41e9e4e69cb2ebe8ec91f4f691a9e4847a77",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::AtSignIcon;\n\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input09() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\">\n            <FieldLabel>\"Username\"</FieldLabel>\n            <div class=\"relative\">\n                <Input class=\"peer ps-8\" attr:placeholder=\"ada.lovelace\" />\n                <span\n                    class=\"text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex w-8 items-center justify-center peer-disabled:opacity-50\"\n                >\n                    <AtSignIcon class=\"size-4\" />\n                </span>\n            </div>\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

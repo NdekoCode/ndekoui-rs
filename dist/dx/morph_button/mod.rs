@@ -10,8 +10,6 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 use crate::components::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 
-/// What a morph button is doing: waiting for a press, working on it, or
-/// done with it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MorphState {
     #[default]
@@ -20,19 +18,14 @@ pub enum MorphState {
     Done,
 }
 
-/// The label a morph button shows in each of its states.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MorphLabels {
-    /// The label of the idle state: the action, "Publish version".
     pub idle: String,
-    /// The label while the work runs: "Publishing".
     pub busy: String,
-    /// The label once the work is done: "Published".
     pub done: String,
 }
 
 impl MorphLabels {
-    /// The labels of the idle, busy and done states.
     pub fn new(idle: impl Into<String>, busy: impl Into<String>, done: impl Into<String>) -> Self {
         Self {
             idle: idle.into(),
@@ -41,7 +34,6 @@ impl MorphLabels {
         }
     }
 
-    /// The label of `state`.
     pub fn of(&self, state: MorphState) -> String {
         let label = match state {
             MorphState::Idle => &self.idle,
@@ -98,8 +90,6 @@ const FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The leaving glyph or label shrinks and blurs as the next grows in; with
-/// reduced motion they only fade.
 fn swap_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE;
@@ -107,8 +97,6 @@ fn swap_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP
 }
 
-/// The icon beside the label: a spinner while busy, a check once done, and
-/// the caller's icon, if any, while idle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Glyph {
     Idle,
@@ -158,8 +146,6 @@ fn idle_icon_view_of(idle_icon: Option<Element>) -> Element {
     idle_icon
 }
 
-/// While busy or done, the pill keeps its full colour: it is working, not
-/// unavailable.
 fn busy_class_of(is_busy: bool) -> &'static str {
     if is_busy {
         return "data-disabled:opacity-100 disabled:opacity-100";
@@ -167,17 +153,10 @@ fn busy_class_of(is_busy: bool) -> &'static str {
     ""
 }
 
-/// A button whose label becomes its result: the press starts the work, a
-/// spinner and the busy label show while it runs, then a check and the done
-/// label. The button keeps focus but takes no press until it is idle again,
-/// and its width follows the label.
 #[component]
 pub fn MorphButton(
-    /// Where the work stands.
     state: MorphState,
-    /// The label of each state.
     labels: MorphLabels,
-    /// The icon beside the idle label.
     idle_icon: Option<Element>,
     #[props(default)] variant: ButtonVariant,
     #[props(default)] size: ButtonSize,
@@ -234,7 +213,6 @@ pub fn MorphButton(
     }
 }
 
-/// The glyph of one state, entering and leaving its place.
 #[component]
 fn MorphGlyph(glyph: Glyph, idle_icon: Option<Element>, presence: PresenceRow) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -254,7 +232,6 @@ fn MorphGlyph(glyph: Glyph, idle_icon: Option<Element>, presence: PresenceRow) -
     }
 }
 
-/// The label of one state, entering and leaving its place.
 #[component]
 fn MorphLabel(label: String, presence: PresenceRow) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

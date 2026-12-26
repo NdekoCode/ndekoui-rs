@@ -9,7 +9,6 @@ use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
 const TRANSITION: Transition = Transition::spring(0.25, 0.1);
 
-/// Keeps the panel in the page while it closes.
 const PANEL_STAY: PresenceMotion = PresenceMotion {
     initial: Target::NONE,
     animate: Target::NONE,
@@ -26,7 +25,6 @@ const TOOL_BUTTON: &str = "text-muted-foreground hover:bg-foreground/5 hover:tex
 
 const ACTIVE_TOOL: &str = "bg-foreground/[0.06] text-foreground";
 
-/// The toolbar's tools, in their order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tool {
     User,
@@ -86,7 +84,6 @@ fn height_transition_of(should_reduce_motion: bool) -> Transition {
     TRANSITION
 }
 
-/// The height of the open panel's content, or nothing.
 fn panel_height_of(is_open: bool, content: Option<MeasuredSize>) -> f64 {
     if !is_open {
         return 0.0;
@@ -94,14 +91,12 @@ fn panel_height_of(is_open: bool, content: Option<MeasuredSize>) -> f64 {
     content.map(|size| size.height).unwrap_or_default()
 }
 
-/// The panel's height, which follows its content, and its fixed width.
 fn panel_style_of(height: f64, width: f64, transition: &Transition) -> String {
     let size = MeasuredSize { width, height };
     let moving = size_style(SizeAxis::Height, Some(size), transition);
     format!("{moving};width:{width}px")
 }
 
-/// The opacity of a tool's content, which fades as the choice changes.
 fn panel_fade_of(is_shown: bool) -> String {
     let opacity = panel_opacity_of(is_shown);
     let timing = TRANSITION.css_timing();
@@ -109,9 +104,6 @@ fn panel_fade_of(is_shown: bool) -> String {
     format!("opacity:{opacity};transition:{transition}")
 }
 
-/// A toolbar whose tools open a panel above it. The panel follows the
-/// height of the chosen tool's content, and closes on a second click or on
-/// a press outside.
 #[component]
 pub fn ToolbarExpandable() -> Element {
     let mut active = use_signal(|| None::<Tool>);
@@ -121,7 +113,6 @@ pub fn ToolbarExpandable() -> Element {
     let measured = use_measured_size();
     let container_id = use_id();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // The panel keeps the menu's first width.
     let mut panel_width = use_signal(|| 0.0);
     use_effect(move || {
         let is_known = *panel_width.peek() > 0.0;
@@ -131,12 +122,8 @@ pub fn ToolbarExpandable() -> Element {
             panel_width.set(width);
         }
     });
-    // A closed panel forgets its content's size, so the next one opens from
-    // nothing.
     use_effect(move || content.set(measured.size()));
     let is_open = active().is_some();
-    // The script that listens for presses finds the toolbar by its id, which
-    // comes once the page has it.
     let popup_id = is_mounted().then_some(container_id);
     use_dismiss(DismissOptions {
         open: is_open,
@@ -198,7 +185,6 @@ pub fn ToolbarExpandable() -> Element {
     }
 }
 
-/// The panel of a tool, drawn only while the tool is the chosen one.
 #[component]
 fn ToolRow(tool: Tool, is_active: bool, has_entered: bool) -> Element {
     let is_shown = is_active && has_entered;
@@ -211,7 +197,6 @@ fn ToolRow(tool: Tool, is_active: bool, has_entered: bool) -> Element {
     }
 }
 
-/// The button that opens and closes the panel of a tool.
 #[component]
 fn ToolToggle(tool: Tool, is_active: bool, onclick: EventHandler<MouseEvent>) -> Element {
     let state = tool_state_of(is_active);
@@ -261,7 +246,6 @@ fn tool_panel(tool: Tool) -> Element {
     }
 }
 
-/// The account and its edit button.
 #[component]
 fn UserPanel() -> Element {
     rsx! {
@@ -277,7 +261,6 @@ fn UserPanel() -> Element {
     }
 }
 
-/// How many messages wait.
 #[component]
 fn MessagesPanel() -> Element {
     rsx! {
@@ -288,7 +271,6 @@ fn MessagesPanel() -> Element {
     }
 }
 
-/// The latest documents.
 #[component]
 fn DocumentsPanel() -> Element {
     rsx! {
@@ -305,7 +287,6 @@ fn DocumentsPanel() -> Element {
     }
 }
 
-/// The balance.
 #[component]
 fn WalletPanel() -> Element {
     rsx! {

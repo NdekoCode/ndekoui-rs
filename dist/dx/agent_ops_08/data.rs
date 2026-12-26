@@ -50,7 +50,6 @@ pub enum LaneId {
 }
 
 impl LaneId {
-    /// The id the drag and drop knows the lane by.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Running => "running",
@@ -64,7 +63,6 @@ impl LaneId {
 pub struct Lane {
     pub id: LaneId,
     pub label: &'static str,
-    /// Said in an empty lane, which still takes a drop.
     pub empty_line: &'static str,
 }
 
@@ -95,7 +93,6 @@ pub fn lane_label_of(id: LaneId) -> &'static str {
     lane.label
 }
 
-/// The lane a drop target's id names.
 pub fn lane_id_of(value: &str) -> Option<LaneId> {
     let mut lanes = LANES.iter();
     let lane = lanes.find(|candidate| candidate.id.value() == value)?;
@@ -108,14 +105,11 @@ pub struct TaskSeed {
     pub title: &'static str,
     pub lane: LaneId,
     pub cost_usd: f64,
-    /// Minutes before the page loaded.
     pub started_ago: f64,
     pub ended_ago: Option<f64>,
-    /// What the agent asks a person to approve once its work is ready.
     pub request: &'static str,
 }
 
-/// Invented tasks and costs. The figures are illustrative.
 pub static TASKS: [TaskSeed; 5] = [
     TaskSeed {
         id: "couriers",
@@ -169,7 +163,6 @@ pub static TASKS: [TaskSeed; 5] = [
     },
 ];
 
-/// The task a dragged card's id names.
 pub fn task_id_of(value: &str) -> Option<&'static str> {
     let mut seeds = TASKS.iter();
     let seed = seeds.find(|candidate| candidate.id == value)?;

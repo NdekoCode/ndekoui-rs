@@ -16,7 +16,6 @@ const CONNECTOR: &str = concat!(
     "group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300",
 );
 
-/// The current step shows a spinner while the next one is saved.
 #[component]
 pub fn Stepper05() -> Element {
     let mut current_step = use_signal(|| 2);

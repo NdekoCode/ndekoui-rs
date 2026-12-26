@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/textarea/textarea_07.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_07.rs",
-      "sha256": "b839ddbf998948119715689fd22a533f0309c8be8fa283566eddc7b88a7e6962",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nconst FILLED: &str = concat!(\n    \"bg-foreground/[0.04] shadow-none ring-transparent \",\n    \"dark:bg-foreground/[0.06] dark:ring-transparent \",\n    \"focus-visible:bg-card dark:focus-visible:bg-foreground/[0.04]\",\n);\n\n/// A tinted field without an outline until it takes focus.\n#[component]\npub fn Textarea07() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Note to self\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Jot something down\" class=FILLED />\n        </div>\n    }\n}\n"
+      "sha256": "cf3792b1357119ef8ab10a341b552d87185e266b18395f075712b14d9dc7e196",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nconst FILLED: &str = concat!(\n    \"bg-foreground/[0.04] shadow-none ring-transparent \",\n    \"dark:bg-foreground/[0.06] dark:ring-transparent \",\n    \"focus-visible:bg-card dark:focus-visible:bg-foreground/[0.04]\",\n);\n\n#[component]\npub fn Textarea07() -> impl IntoView {\n    let id = use_id();\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-2\">\n            <Label attr:r#for=id.clone()>\"Note to self\"</Label>\n            <Textarea attr:id=id.clone() attr:placeholder=\"Jot something down\" class=FILLED />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::label::Label;
 use crate::components::slider::Slider;
 
-/// A slider that steps by ten with a softly squared thumb.
 #[component]
 pub fn Slider03() -> Element {
     let default_value = vec![20.0];

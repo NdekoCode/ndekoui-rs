@@ -38,7 +38,6 @@ const CONNECTOR: &str = concat!(
     "group-data-[state=completed]/step:after:scale-y-100 group-data-[state=completed]/step:after:duration-300",
 );
 
-/// A title and a description beside each vertical step.
 #[component]
 pub fn Stepper17() -> Element {
     rsx! {

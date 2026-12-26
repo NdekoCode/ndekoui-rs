@@ -27,7 +27,6 @@ fn subtask_of(
     }
 }
 
-/// The sub-tasks of the export task, as the demos start.
 pub fn subtasks() -> Vec<Subtask> {
     vec![
         subtask_of(
@@ -125,7 +124,6 @@ pub fn count_label(count: usize, singular: &str, plural: &str) -> String {
     format!("{count} {plural}")
 }
 
-/// The first `count` sub-tasks, as a demo that shows fewer starts.
 pub fn first_subtasks(count: usize) -> Vec<Subtask> {
     let first = subtasks().into_iter().take(count);
     first.collect()

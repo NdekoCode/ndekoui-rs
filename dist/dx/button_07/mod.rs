@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::DownloadIcon;
 
 use crate::components::button::{Button, ButtonVariant};
 
-/// An outline pill with an icon after its label.
 #[component]
 pub fn Button07() -> Element {
     rsx! {

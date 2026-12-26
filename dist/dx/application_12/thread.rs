@@ -19,9 +19,6 @@ fn coder_tile() -> Element {
     }
 }
 
-/// The conversation: the task, the coder's steps, its answer and its
-/// request to open a pull request, then any follow-ups. It follows its last
-/// line while the person has not scrolled away.
 #[component]
 pub fn Thread(
     state: CodingState,

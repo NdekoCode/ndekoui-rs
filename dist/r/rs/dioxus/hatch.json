@@ -17,8 +17,8 @@
       "path": "registry/dioxus/lib/hatch.rs",
       "type": "registry:lib",
       "target": "src/components/lib/hatch.rs",
-      "sha256": "f8cd58d26827f6e1d10bed349937f46e7c5dbeaa7fe2640db517e784309dc3cc",
-      "content": "//! A hatched fill: thin diagonal stripes of a color, for a share that is\n//! planned or held rather than spent. The code ships in `ndekoui-dioxus`.\n//!\n//! ```ignore\n//! use crate::components::lib::hatch::{HATCH_STRENGTH, hatch_of};\n//!\n//! let background = hatch_of(\"var(--primary)\", HATCH_STRENGTH);\n//! ```\n\n#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::hatch::{HATCH_STRENGTH, hatch_of};\n"
+      "sha256": "6be9bab9d36b4cf4fc40d6a423009a6fc3c0f0fb929bf0f8fce762e2404b2387",
+      "content": "#[allow(unused_imports, reason = \"a project uses only some of them\")]\npub use ndekoui_dioxus::hatch::{HATCH_STRENGTH, hatch_of};\n"
     }
   ],
   "categories": [

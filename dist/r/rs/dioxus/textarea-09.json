@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/textarea/textarea_09.rs",
       "type": "registry:component",
       "target": "src/components/textarea/textarea_09.rs",
-      "sha256": "02cf002d0a6b3f96ab040220f110b29ef3ad1195427602b6e695c07032d7615a",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n/// A dimmed field and label that cannot be edited.\n#[component]\npub fn Textarea09() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"group flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"group-has-disabled:opacity-50\", \"Comment\" }\n            Textarea {\n                id: \"{id}\",\n                disabled: true,\n                placeholder: \"Comments are closed\",\n            }\n        }\n    }\n}\n"
+      "sha256": "6075a1e59f2ffbf5f4594df8892aa6b5f3b073190a99ab387577c1ad25ae41f3",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\n#[component]\npub fn Textarea09() -> Element {\n    let id = use_id();\n    rsx! {\n        div { class: \"group flex w-full max-w-xs flex-col gap-2\",\n            Label { r#for: \"{id}\", class: \"group-has-disabled:opacity-50\", \"Comment\" }\n            Textarea {\n                id: \"{id}\",\n                disabled: true,\n                placeholder: \"Comments are closed\",\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

@@ -10,9 +10,6 @@ const GONE_WHEN_CLOSED: &str = "in-aria-[expanded=false]:scale-60 in-aria-[expan
 
 const LEAF: &str = "text-muted-foreground size-4";
 
-/// Two glyphs in one cell, `closed` then `open`. The swap reads
-/// `aria-expanded` on the row around it, so it needs no state and costs no
-/// script.
 pub fn opening_glyph(closed: Icon, open: Icon) -> Element {
     let closed_class = cn(&[LAYER, GONE_WHEN_OPEN]);
     let open_class = cn(&[LAYER, GONE_WHEN_CLOSED]);
@@ -32,12 +29,10 @@ pub fn opening_glyph(closed: Icon, open: Icon) -> Element {
     }
 }
 
-/// A folder that opens with its row.
 pub fn folder_glyph() -> Element {
     opening_glyph(FolderIcon, FolderOpenIcon)
 }
 
-/// A folder that opens with its row, or `leaf`, such as `FileIcon`.
 pub fn entry_glyph(is_folder: bool, leaf: Icon) -> Element {
     if is_folder {
         return folder_glyph();

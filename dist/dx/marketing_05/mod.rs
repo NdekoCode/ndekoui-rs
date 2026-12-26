@@ -17,9 +17,6 @@ use self::faq::Faq;
 use self::site_footer::SiteFooter;
 use self::site_header::SiteHeader;
 
-/// A contact page: the floating navbar, the team's details beside a form
-/// that checks its fields and confirms who replies, the questions teams ask
-/// before switching, and the footer.
 #[component]
 pub fn Marketing05() -> Element {
     rsx! {

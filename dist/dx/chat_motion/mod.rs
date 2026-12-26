@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::{
@@ -64,8 +63,6 @@ const FOLD_OPEN: &str = "opacity-100 duration-200";
 
 const FOLD_CLOSED: &str = "h-0 opacity-0 duration-100";
 
-/// What one key shows: the swap keeps the last content of a key that
-/// leaves, as the React item keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct SwapContent {
     key: String,
@@ -90,8 +87,6 @@ fn fold_state_of(open: bool) -> &'static str {
     FOLD_CLOSED
 }
 
-/// A closed fold is inert. Dioxus writes `inert="false"` for `false`, which
-/// the browser reads as inert too, so an open fold has no attribute at all.
 fn inert_of(open: bool) -> Option<bool> {
     if open {
         return None;
@@ -99,15 +94,9 @@ fn inert_of(open: bool) -> Option<bool> {
     Some(true)
 }
 
-/// Swaps its content for the new one each time `swap_key` changes: the old
-/// content shrinks, blurs and fades out of the flow while the new one grows
-/// in at its place, or both only fade with reduced motion. The leaving
-/// content keeps what it showed.
 #[component]
 pub fn Swap(
-    /// Changing the key swaps the old content for the new one.
-    #[props(into)]
-    swap_key: String,
+    #[props(into)] swap_key: String,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -136,7 +125,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -153,17 +141,12 @@ fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// Grows open and folds closed, its box following the content's height.
-/// Closed, the content keeps its place at zero height and the resizing box
-/// clips it, so it folds instead of vanishing.
 #[component]
 pub fn Fold(
     open: bool,
     #[props(into)] id: Option<String>,
     #[props(into)] class: Option<String>,
-    /// Classes of the folding content.
-    #[props(into)]
-    content_class: Option<String>,
+    #[props(into)] content_class: Option<String>,
     children: Element,
 ) -> Element {
     let state = fold_state_of(open);

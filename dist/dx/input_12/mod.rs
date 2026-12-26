@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
 
-/// A domain ending written inside the field after the name.
 #[component]
 pub fn Input12() -> Element {
     rsx! {

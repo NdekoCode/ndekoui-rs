@@ -12,14 +12,11 @@ use super::run::{StepRun, StepStatus};
 
 const TURNING_GLYPH: &str = "text-primary-ink size-4";
 
-/// Where the mark starts, as motion writes `rotate: 0` before it plays.
 const TURN_START: &str = "transform:none";
 
-/// One turn in 0.8s along `EASE_IN_OUT_STRONG`.
 const ONE_TURN: &str =
     "transform:rotate(360deg);transition:transform 0.8s cubic-bezier(0.77, 0, 0.175, 1)";
 
-/// `STATUS_WORD[status]`.
 fn status_word_of(status: StepStatus) -> &'static str {
     match status {
         StepStatus::Running => "running",
@@ -32,7 +29,6 @@ fn status_word_of(status: StepStatus) -> &'static str {
     }
 }
 
-/// The status as ndekoui writes it, the key the glyph swaps on.
 fn status_key_of(status: StepStatus) -> &'static str {
     match status {
         StepStatus::Running => "running",
@@ -52,7 +48,6 @@ fn turn_style_of(is_turned: bool) -> &'static str {
     TURN_START
 }
 
-/// Waits two of the page's frames, so the start is drawn before the turn.
 async fn turn_after_drawn(mut is_turned: Signal<bool>) {
     let mut frames = Frames::start();
     let _ = frames.next().await;
@@ -60,13 +55,10 @@ async fn turn_after_drawn(mut is_turned: Signal<bool>) {
     is_turned.set(true);
 }
 
-/// The mark turns once when a step starts, then holds still: nothing keeps spinning while a step
-/// only waits to end.
 #[component]
 fn TurningMark() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_turned = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         spawn(turn_after_drawn(is_turned));
     });
@@ -107,7 +99,6 @@ fn StatusGlyph(status: StepStatus) -> Element {
     }
 }
 
-/// A step that is done shows how long it took, one that was left out says so.
 fn caption_of(step_run: &StepRun) -> Option<String> {
     if step_run.status == StepStatus::Skipped {
         return Some("Skipped".to_string());
@@ -121,7 +112,6 @@ fn caption_of(step_run: &StepRun) -> Option<String> {
     None
 }
 
-/// Drawn for the eye only: the button of the step says the same state in words.
 #[component]
 pub fn StateMark(step_run: Option<StepRun>) -> Element {
     let Some(step_run) = step_run else {
@@ -152,7 +142,6 @@ fn timed_word_of(word: &str, ms: f64) -> String {
     format!("{word} in {duration}")
 }
 
-/// The state of a step in words, for its button and the inspector.
 pub fn state_words_of<'a>(step_run: impl Into<Option<&'a StepRun>>) -> String {
     let Some(step_run) = step_run.into() else {
         return "not run yet".to_string();

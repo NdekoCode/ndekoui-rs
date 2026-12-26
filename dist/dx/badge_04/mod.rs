@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::badge::Badge;
 
-/// A compact badge that holds a single count.
 #[component]
 pub fn Badge04() -> Element {
     rsx! {

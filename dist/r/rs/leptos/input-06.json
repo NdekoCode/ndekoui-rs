@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/input/input_06.rs",
       "type": "registry:component",
       "target": "src/components/input/input_06.rs",
-      "sha256": "74336b43bd412ddfe976cec8410925ce169b19f96f4f674bf2793577176228dc",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{ErrorMatch, Field, FieldError, FieldLabel};\nuse crate::components::ui::input::Input;\n\n/// An invalid field with a message that says how to fix it.\n#[component]\npub fn Input06() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\" invalid=true>\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" default_value=\"ada@lovelace\" />\n            <FieldError matching=ErrorMatch::Always>\n                \"This address has no domain ending. Try ada@lovelace.dev.\"\n            </FieldError>\n        </Field>\n    }\n}\n"
+      "sha256": "de688328c5153667e5c7a715272ed617c88851afaba89635bfbea2baca4bb75e",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::field::{ErrorMatch, Field, FieldError, FieldLabel};\nuse crate::components::ui::input::Input;\n\n#[component]\npub fn Input06() -> impl IntoView {\n    view! {\n        <Field class=\"w-full max-w-xs\" invalid=true>\n            <FieldLabel>\"Email\"</FieldLabel>\n            <Input attr:r#type=\"email\" default_value=\"ada@lovelace\" />\n            <FieldError matching=ErrorMatch::Always>\n                \"This address has no domain ending. Try ada@lovelace.dev.\"\n            </FieldError>\n        </Field>\n    }\n}\n"
     }
   ],
   "categories": [

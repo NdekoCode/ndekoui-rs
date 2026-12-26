@@ -19,8 +19,6 @@ fn note_key_of(is_done: bool) -> &'static str {
     "note"
 }
 
-/// `readonly` once the form left its idle state, as React leaves it out
-/// otherwise.
 fn readonly_if(is_locked: bool) -> Option<bool> {
     if is_locked {
         return Some(true);
@@ -28,9 +26,6 @@ fn readonly_if(is_locked: bool) -> Option<bool> {
     None
 }
 
-/// The waitlist form: one email field and the button that morphs from
-/// joining to joined, with the note under them that turns into a way to
-/// use another address once joined.
 #[component]
 pub fn EmailForm(
     email: String,

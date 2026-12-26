@@ -100,8 +100,6 @@ fn volume_glyph_icon(key: &str) -> Element {
     }
 }
 
-/// Minus and plus buttons around a level whose digit and speaker icon follow
-/// each step.
 #[component]
 pub fn Button29() -> Element {
     let mut volume = use_signal(|| INITIAL_VOLUME);
@@ -177,7 +175,6 @@ pub fn Button29() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

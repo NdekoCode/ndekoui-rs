@@ -30,7 +30,6 @@ const FILL: &str =
 
 const NO_TASK: &str = "Waiting for its turn";
 
-/// What fills a segment of the time strip.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum FillKind {
     Waiting,
@@ -48,7 +47,6 @@ impl FillKind {
     }
 }
 
-/// The wash only says what is live: a run at rest has none.
 fn wash_hue_of(status: RunStatus) -> Option<&'static str> {
     match status {
         RunStatus::Running => Some("var(--info)"),
@@ -70,7 +68,6 @@ fn is_owned_by(step: &PlanStep, agent: &RunAgent) -> bool {
     owner_id.value() == agent.id
 }
 
-/// The step the agent works on, else its first.
 fn step_of_agent<'a>(run: &'a RunSnapshot, agent: &RunAgent) -> Option<&'a PlanStep> {
     let mut owned = run.plan.iter().filter(|step| is_owned_by(step, agent));
     let first = owned.clone().next();
@@ -159,8 +156,6 @@ fn fill_class_of(kind: FillKind, status: StepStatus) -> String {
     }
 }
 
-/// A running segment fills over the time its step usually takes, in one
-/// transition on the compositor.
 fn fill_style_of(kind: FillKind, expected_ms: f64) -> String {
     match kind {
         FillKind::Waiting => {
@@ -180,8 +175,6 @@ fn Segment(step: PlanStep, is_waiting: bool) -> Element {
 
     rsx! {
         li { class: SEGMENT,
-            // Keyed by the kind in React: a new kind of fill comes in fresh,
-            // and a fill that only changes tone keeps its transition.
             for kind in fill {
                 span {
                     key: "{kind.key()}",
@@ -247,7 +240,6 @@ fn MonitorBody(run: RunSnapshot, agent: RunAgent) -> Element {
                 }
             }
             div { class: "bg-foreground/[0.04] flex flex-col gap-1.5 rounded-lg p-3",
-                // Keyed by the task in React: a new task fades in.
                 for shown_task in [task] {
                     p {
                         key: "{shown_task}",
@@ -273,8 +265,6 @@ fn MonitorBody(run: RunSnapshot, agent: RunAgent) -> Element {
     }
 }
 
-/// The agent the page follows, what it does now, the steps of the plan in
-/// time, and the request that waits on a person.
 #[component]
 pub fn Monitor(
     run: RunSnapshot,

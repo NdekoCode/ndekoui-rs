@@ -10,7 +10,6 @@ fn menu_label_of(is_open: bool) -> &'static str {
     "Open menu"
 }
 
-/// A plus that turns into a cross when the menu opens.
 #[component]
 pub fn Button21() -> Element {
     let mut is_open = use_signal(|| false);

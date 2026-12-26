@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/avatar/avatar_01.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_01.rs",
-      "sha256": "79371d3564391ff8d1cf3318b2ae5dbc82f4f79dff84077d558309aff685c67f",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n/// A round avatar: a gradient drawn from the name, covered by the photo when\n/// there is one.\n#[component]\npub fn Avatar01() -> Element {\n    rsx! {\n        Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n    }\n}\n"
+      "sha256": "918549debae3c0cebc2eb2af60347f2a383062f7f3632a6f4157128d3d4fe2a8",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\n#[component]\npub fn Avatar01() -> Element {\n    rsx! {\n        Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n    }\n}\n"
     }
   ],
   "categories": [

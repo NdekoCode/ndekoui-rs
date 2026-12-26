@@ -16,9 +16,6 @@ use super::use_focus_later::focus_node;
 use super::use_viewport::{Viewport, use_shown_view};
 use super::viewport::ViewStore;
 
-/// The frame clips its plane without being a scroll container. A step that takes the focus outside
-/// a frame that hides its overflow would scroll it, and the plane would no longer sit where the view
-/// says. The plane stays hidden until the frame has been measured, so it never shows at the wrong place.
 const FRAME: &str = "focus-visible:ring-ring/25 relative min-h-0 min-w-0 flex-1 cursor-grab touch-none self-stretch overflow-clip outline-none select-none focus-visible:ring-[3px] focus-visible:ring-inset active:cursor-grabbing [&:not([data-ready])_[data-plane]]:invisible";
 
 const GRID: &str = "pointer-events-none absolute top-0 left-0 origin-top-left bg-[radial-gradient(circle_at_1px_1px,color-mix(in_oklab,var(--foreground)_16%,transparent)_1px,transparent_1.5px)]";
@@ -29,7 +26,6 @@ enum HistoryKey {
     Redo,
 }
 
-/// Ctrl or Cmd with Z undoes, with Shift or with Y it redoes. A field being typed in keeps its own.
 fn history_key_of(event: &KeyboardEvent, is_typing: bool) -> Option<HistoryKey> {
     if is_typing {
         return None;
@@ -59,7 +55,6 @@ fn is_remove_key(key: &Key) -> bool {
     is_delete || is_backspace
 }
 
-/// The points where a step can be added, by the step the keyboard reaches them after.
 fn inserts_by_step_of(layout: &FlowLayout) -> BTreeMap<Option<String>, Vec<InsertPoint>> {
     let mut by_step: BTreeMap<Option<String>, Vec<InsertPoint>> = BTreeMap::new();
     for insert in &layout.inserts {
@@ -69,7 +64,6 @@ fn inserts_by_step_of(layout: &FlowLayout) -> BTreeMap<Option<String>, Vec<Inser
     by_step
 }
 
-/// The dots behind the plane. They follow the view on their own, so a drag draws nothing else again.
 #[component]
 fn Grid(store: ViewStore, is_drawn: bool) -> Element {
     let shown = use_shown_view(store);
@@ -81,8 +75,6 @@ fn Grid(store: ViewStore, is_drawn: bool) -> Element {
     }
 }
 
-/// The plane of the flow. Only its transform follows the view; what it holds draws again when the
-/// flow does.
 #[component]
 fn Plane(store: ViewStore, width: f64, height: f64, is_drawn: bool, children: Element) -> Element {
     let shown = use_shown_view(store);
@@ -99,10 +91,6 @@ fn Plane(store: ViewStore, width: f64, height: f64, is_drawn: bool, children: El
     }
 }
 
-/// The plane of the flow in its frame. The frame is a group named after the workflow and the steps
-/// are a list of buttons in the order of the flow, so the plan reads without the picture. It draws
-/// again when what it shows changes, never while the settings of a step are typed. `mark` is the
-/// one the template wears, so a step can take the focus back after a rename.
 #[component]
 pub fn Canvas(
     workflow: Workflow,
@@ -125,7 +113,6 @@ pub fn Canvas(
 ) -> Element {
     let hint_id = use_id();
     let mut renaming_id = use_signal(|| None::<String>);
-    // Only the frame itself pans with the arrow keys: a key on a step or in its menu is the step's.
     let mut is_frame_focused = use_signal(|| false);
     let mut latest = use_hook(|| CopyValue::new(layout.clone()));
     latest.set(layout.clone());
@@ -137,7 +124,6 @@ pub fn Canvas(
     let live_id = live_id_of(&run);
     let token = run.token;
 
-    // A session that starts again goes back to the opening view. A new run is followed again.
     let follow_token = use_reactive((&token,), move |(token,)| {
         let before = last_token.cloned();
         last_token.set(token);
@@ -205,7 +191,6 @@ pub fn Canvas(
     let start_rename = move |id: String| renaming_id.set(Some(id));
     let removable_id = selected_id.clone();
     let handle_keys = move |event: KeyboardEvent| {
-        // The one field inside the frame is the name of a step being renamed.
         let is_typing = renaming_id.peek().is_some();
         let history_key = history_key_of(&event, is_typing);
         if let Some(history_key) = history_key {

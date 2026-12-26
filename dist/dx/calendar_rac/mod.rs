@@ -54,7 +54,6 @@ fn today_dot_of(is_range: bool) -> String {
     cn(&[TODAY_DOT, TODAY_DOT_ON_SELECTION])
 }
 
-/// A day's class: the cell's own, a range's, then today's dot.
 fn cell_class(is_range: bool, day: CalendarCellDay) -> String {
     let today_dot = today_dot_of(is_range);
     let mut classes = vec![CELL];
@@ -79,14 +78,11 @@ fn CalendarGrid(#[props(default)] is_range: bool) -> Element {
     }
 }
 
-/// The root's class: `w-fit`, then the caller's.
 fn root_class(class: Option<String>) -> String {
     let caller_classes = class.unwrap_or_default();
     cn(&["w-fit", &caller_classes])
 }
 
-/// A month grid to choose one day, with the buttons that turn the month.
-/// Inside a date picker it shows the picker's day, and a choice closes it.
 #[component]
 pub fn Calendar(
     aria_label: Option<String>,
@@ -129,9 +125,6 @@ pub fn Calendar(
     }
 }
 
-/// A month grid to choose a range of days, with the buttons that turn the
-/// month. Inside a range picker it shows the picker's range, and a choice
-/// closes it.
 #[component]
 pub fn RangeCalendar(
     aria_label: Option<String>,

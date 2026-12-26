@@ -8,10 +8,8 @@ const NAME_BUTTON: &str = "group/name hover:bg-foreground/5 focus-visible:ring-r
 
 const PENCIL: &str = "text-muted-foreground size-3 shrink-0 opacity-0 transition-opacity duration-150 group-hover/name:opacity-100 group-focus-visible/name:opacity-100";
 
-/// Selects the text of the field that has the focus, as `event.currentTarget.select()`.
 const SELECT_FOCUSED: &str = "document.activeElement?.select?.();";
 
-/// The trimmed name when it says something new, else None.
 fn new_name_of(next: &str, value: &str) -> Option<String> {
     let name = next.trim();
     let is_filled = !name.is_empty();
@@ -22,8 +20,6 @@ fn new_name_of(next: &str, value: &str) -> Option<String> {
     Some(name.to_string())
 }
 
-/// The field leaves the page when a key settles it, which blurs it: only the first of the two
-/// counts.
 fn settle_once(
     mut is_settled: CopyValue<bool>,
     on_settle: EventHandler<(Option<String>, bool)>,
@@ -39,20 +35,16 @@ fn settle_once(
     on_settle.call((name, is_from_key));
 }
 
-/// Puts the focus on a mounted element.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
     });
 }
 
-/// A name edited where it stands: Enter keeps it, Escape gives it up, leaving the field keeps it.
 #[component]
 pub fn RenameInput(
     value: String,
     label: String,
-    /// The name is None when nothing changed. The flag tells a key ended the edit, so the focus has
-    /// to be put back.
     on_settle: EventHandler<(Option<String>, bool)>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -108,17 +100,12 @@ pub fn RenameInput(
 #[component]
 pub fn NameField(
     value: String,
-    /// The name of the field: "Workflow name".
-    #[props(into)]
-    label: String,
-    /// What the button does, before the name: "Rename the workflow".
-    #[props(into)]
-    action: String,
+    #[props(into)] label: String,
+    #[props(into)] action: String,
     on_rename: EventHandler<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let mut is_editing = use_signal(|| false);
-    // A key that ends the edit puts the focus back on the button once it is drawn again.
     let mut should_focus = use_hook(|| CopyValue::new(false));
     let settle = move |(name, is_from_key): (Option<String>, bool)| {
         is_editing.set(false);

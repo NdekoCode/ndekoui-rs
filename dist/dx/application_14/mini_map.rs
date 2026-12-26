@@ -17,7 +17,6 @@ const MAP_STEP: &str = "absolute top-0 left-0 rounded-[2px] transition-[translat
 
 const FRAME: &str = "bg-primary/10 ring-primary/60 focus-visible:ring-primary absolute top-0 left-0 cursor-grab touch-none rounded-[3px] ring-1 outline-none ring-inset focus-visible:ring-2 active:cursor-grabbing";
 
-/// Keeps the pointer on the frame under it while it drags, even off its edges.
 const CAPTURE: &str = r#"
 const frame = document.elementFromPoint(__X__, __Y__)?.closest("button");
 try {
@@ -70,8 +69,6 @@ fn is_selected_id(selected_id: Option<&str>, id: &str) -> bool {
     selected_id == Some(id)
 }
 
-/// The frame is written once the map is on the page, as React writes it from an effect: the
-/// server draws it without a style.
 fn frame_style_of(is_mounted: bool, view: &View, size: &Size, scale: f64) -> Option<String> {
     if !is_mounted {
         return None;
@@ -85,7 +82,6 @@ fn frame_style_of(is_mounted: bool, view: &View, size: &Size, scale: f64) -> Opt
     Some(style)
 }
 
-/// The capture script with the pointer of `event` written into it.
 fn capture_script_of(event: &PointerEvent) -> String {
     let point = event.client_coordinates();
     let x = point.x.to_string();
@@ -96,7 +92,6 @@ fn capture_script_of(event: &PointerEvent) -> String {
     script.replace("__POINTER__", &pointer)
 }
 
-/// One step of the flow as a small rectangle, in the place and the tone it has on the canvas.
 #[component]
 fn MapStep(entry: layout::Box, scale: f64, tone: &'static str) -> Element {
     let left = entry.x * scale;
@@ -110,8 +105,6 @@ fn MapStep(entry: layout::Box, scale: f64, tone: &'static str) -> Element {
     }
 }
 
-/// The whole flow as small rectangles, with the part the canvas shows as a frame. The frame
-/// follows the view, and dragging it pans the canvas.
 #[component]
 pub fn MiniMap(
     layout: FlowLayout,
@@ -124,7 +117,6 @@ pub fn MiniMap(
     let mut drag = use_hook(|| CopyValue::new(None::<Drag>));
     let mut is_mounted = use_signal(|| false);
     let shown = use_signal(|| store.get());
-    // The view changes on every frame of a drag or a glide: only the map hears about it.
     let subscription = use_hook(move || {
         let listener = move || {
             let mut shown = shown;
@@ -165,7 +157,6 @@ pub fn MiniMap(
     });
     let start_drag = move |event: PointerEvent| {
         let script = capture_script_of(&event);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&script);
         let point = event.client_coordinates();
         let started = Drag {
@@ -176,7 +167,6 @@ pub fn MiniMap(
         };
         drag.set(Some(started));
     };
-    // A move of the frame on the map is the opposite move of the plane, at the size the plane shows.
     let drag_frame = move |event: PointerEvent| {
         let Some(current) = drag.cloned() else {
             return;

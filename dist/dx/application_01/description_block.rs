@@ -14,7 +14,6 @@ fn push_paragraph(paragraphs: &mut Vec<String>, lines: &[&str]) {
     paragraphs.push(trimmed.to_string());
 }
 
-/// The text cut at its blank lines, as React splits it on `\n\s*\n`.
 fn paragraphs_of(text: &str) -> Vec<String> {
     let mut paragraphs = Vec::new();
     let mut lines: Vec<&str> = Vec::new();
@@ -38,15 +37,12 @@ fn is_save_key(event: &KeyboardEvent) -> bool {
     is_command && is_enter
 }
 
-/// Moves the focus to the field that just mounted, as the editor opens.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
     });
 }
 
-/// The task's description, read as paragraphs and edited in place; Cmd or
-/// Ctrl and Enter saves, Escape puts the text back.
 #[component]
 pub fn DescriptionBlock(paragraphs: Vec<String>, on_save: EventHandler<Vec<String>>) -> Element {
     let mut is_editing = use_signal(|| false);

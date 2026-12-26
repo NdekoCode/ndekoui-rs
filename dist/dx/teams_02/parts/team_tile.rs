@@ -1,11 +1,8 @@
-//! The tile of a team without a logo.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
 use crate::components::mesh_tile::MeshTile;
 
-/// The size of a team tile.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TileSize {
     Sm,
@@ -22,7 +19,6 @@ fn size_class_of(size: TileSize) -> &'static str {
     }
 }
 
-/// A team without a logo: a picture drawn from its name, in its colour.
 #[component]
 pub fn TeamTile(
     #[props(into)] name: String,

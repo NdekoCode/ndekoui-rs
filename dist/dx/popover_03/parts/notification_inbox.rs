@@ -9,7 +9,6 @@ use crate::components::badge::Badge;
 use crate::components::button::{Button, ButtonSize, ButtonVariant, button_variants};
 use crate::components::popover::{Popover, PopoverContent, PopoverTitle, PopoverTrigger};
 
-/// One notification of the inbox.
 struct Notification {
     id: u32,
     user: &'static str,
@@ -162,19 +161,16 @@ fn id_of(notification: &Notification) -> u32 {
     notification.id
 }
 
-/// The ids of the notifications unread at first.
 fn initial_unread_ids() -> Vec<u32> {
     let unread = INITIAL_NOTIFICATIONS.iter().filter(is_initially_unread);
     let ids = unread.map(id_of);
     ids.collect()
 }
 
-/// Forgets that the notification `id` is unread.
 fn mark_read(unread_ids: &mut Vec<u32>, id: u32) {
     unread_ids.retain(|unread| *unread != id);
 }
 
-/// A span that pops in while `is_shown` holds and pops away after.
 #[component]
 fn Pop(is_shown: bool, motion: PresenceMotion, class: &'static str, children: Element) -> Element {
     let presence = use_presence(is_shown, motion);
@@ -191,9 +187,6 @@ fn Pop(is_shown: bool, motion: PresenceMotion, class: &'static str, children: El
     }
 }
 
-/// A bell whose badge counts the unread notifications, opening the list of
-/// them; a notification is read once pressed. `with_avatar` draws each
-/// sender's avatar before their notification.
 #[component]
 pub fn NotificationInbox(#[props(default)] with_avatar: bool) -> Element {
     let mut unread_ids = use_signal(initial_unread_ids);

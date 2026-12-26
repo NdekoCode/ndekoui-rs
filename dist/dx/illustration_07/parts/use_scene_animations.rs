@@ -5,20 +5,12 @@ use dioxus::prelude::*;
 
 use super::use_scene_play::ScenePlay;
 
-/// Where the script takes the selector of the stage.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
-/// Where the script takes the function that makes the animations.
 const CREATE_SLOT: &str = "__CREATE__";
 const PLAY: &str = "play";
 const PAUSE: &str = "pause";
-/// What tells the script the stage goes away or its content changed.
 const CLOSE: &str = "close";
 
-/// Finds the stage, then waits for messages: the first `play` makes the
-/// animations with the scene's function, each `play` and `pause` plays
-/// or holds them where they are, and `close` cancels them. The script runs
-/// in the page, since Dioxus desktop and mobile run Rust outside the
-/// webview.
 const RUN: &str = r#"
 await new Promise(requestAnimationFrame);
 const stage = document.querySelector(`__SELECTOR__`);
@@ -49,8 +41,6 @@ for (const animation of made ?? []) {
 }
 "#;
 
-/// The script of one content of the scene, and whether it was last told
-/// to play.
 struct Running {
     key: String,
     script: Eval,
@@ -77,12 +67,6 @@ fn close(running: CopyValue<Option<Running>>) {
     }
 }
 
-/// The looping animations of a scene, made on its stage the first time it
-/// plays. They pause while the scene does not play and resume where they
-/// stopped, so nothing runs off screen or in a hidden tab. A new
-/// `reset_key` drops them and makes them again, for a scene whose content
-/// changed. `create` is a JavaScript function of the stage that gives back
-/// the animations it started. Call it on every render.
 pub fn use_scene_animations(play: &ScenePlay, is_playing: bool, create: &str, reset_key: &str) {
     let running = use_hook(|| CopyValue::new(None::<Running>));
     use_drop(move || close(running));

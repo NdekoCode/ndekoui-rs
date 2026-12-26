@@ -82,7 +82,6 @@ fn key_of_item(item: &InboxItem) -> &'static str {
     item.id
 }
 
-/// One of your replies under the notification, folding open as it arrives.
 #[component]
 fn ReplyRow(reply: Reply, presence: PresenceRow) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -110,8 +109,6 @@ fn ReplyRow(reply: Reply, presence: PresenceRow) -> Element {
     }
 }
 
-/// The message of a mention or a comment, your replies under it and a
-/// field to answer; Cmd or Ctrl and Enter sends.
 #[component]
 fn ReplyThread(
     item_id: &'static str,
@@ -186,7 +183,6 @@ fn ReplyThread(
     }
 }
 
-/// The facts of a task assigned to you.
 #[component]
 fn AssignmentFacts(
     due: &'static str,
@@ -213,7 +209,6 @@ fn AssignmentFacts(
     }
 }
 
-/// The status a task left and the one it reached.
 #[component]
 fn StatusChange(from: StatusId, to: StatusId) -> Element {
     rsx! {
@@ -259,9 +254,6 @@ fn kind_view_of(
     }
 }
 
-/// What a notification is about: the task, who did what and when, then the
-/// message, the assignment or the status change. It fades in place of the
-/// one shown before.
 #[component]
 fn DetailBody(
     item: InboxItem,
@@ -300,8 +292,6 @@ fn DetailBody(
     }
 }
 
-/// The bodies of the notification shown and of the one it replaces, the
-/// old one fading out where it stood.
 #[component]
 fn DetailBodies(
     item: InboxItem,
@@ -325,7 +315,6 @@ fn DetailBodies(
     }
 }
 
-/// The pane says this when no notification is selected.
 #[component]
 fn NothingSelected() -> Element {
     rsx! {
@@ -341,9 +330,6 @@ fn NothingSelected() -> Element {
     }
 }
 
-/// The selected notification: back to the list on a phone, read and
-/// archive actions, a link to the task, and its body; or a note when none
-/// is selected.
 #[component]
 pub fn NotificationDetail(
     item: Option<InboxItem>,

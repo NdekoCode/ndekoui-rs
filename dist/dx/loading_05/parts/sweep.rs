@@ -1,5 +1,3 @@
-//! The light that sweeps across the blocks of a skeleton.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::document::Eval;
@@ -11,16 +9,10 @@ const BLOCK_BASE: &str = "relative block overflow-hidden rounded-md [--sweep-lig
 
 const BAND: &str = "pointer-events-none absolute inset-y-0 left-0 w-[280px] bg-[linear-gradient(90deg,transparent,var(--sweep-light),transparent)]";
 
-/// Where the script takes the mark of the band it moves.
 const MARK_SLOT: &str = "__MARK__";
 
-/// What tells the script the band goes away.
 const CLOSE: &str = "close";
 
-/// Every band runs on the document timeline (start time 0), so all of them
-/// are at the same phase, and each is shifted by the left edge of its own
-/// block, so they draw one light across the page. A band 280 pixels wide
-/// travels 0.7 pixels a millisecond, and its pass takes 72% of its period.
 const RUN_SWEEP: &str = r#"
 const BAND_WIDTH_PX = 280;
 const SPEED_PX_PER_MS = 0.7;
@@ -59,10 +51,8 @@ observer?.disconnect();
 window.removeEventListener("resize", restart);
 "#;
 
-/// The number of the next band, for its mark.
 static NEXT_BAND: AtomicU64 = AtomicU64::new(0);
 
-/// Whether the blocks below a scope show the light.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SweepLight {
     Sweeping,
@@ -99,13 +89,11 @@ fn next_band_number() -> u64 {
     NEXT_BAND.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The light passing over one block, for as long as it is in the page.
 #[component]
 fn SweepBand() -> Element {
     let number = use_hook(next_band_number);
     let mut is_mounted = use_signal(|| false);
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {
@@ -142,8 +130,6 @@ fn SweepBand() -> Element {
     }
 }
 
-/// Lights the blocks below it while `is_active` and the reduced motion
-/// setting is off.
 #[component]
 pub fn SweepScope(is_active: bool, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -156,8 +142,6 @@ pub fn SweepScope(is_active: bool, children: Element) -> Element {
     children
 }
 
-/// A block of a skeleton, tinted, with the light of its scope passing over
-/// it.
 #[component]
 pub fn SweepBlock(#[props(into)] class: Option<String>) -> Element {
     let given = try_use_context::<SweepContext>();

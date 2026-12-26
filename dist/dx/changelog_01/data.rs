@@ -10,7 +10,6 @@ pub struct TagStyle {
     pub color: &'static str,
 }
 
-/// The chip a kind of change shows.
 pub fn tag_style_of(tag: ChangeTag) -> TagStyle {
     match tag {
         ChangeTag::New => TagStyle {

@@ -53,8 +53,6 @@ fn page_link_of(
     }
 }
 
-/// The pages of the docs by category, with a search over every page and section that takes their
-/// place while words are typed.
 #[component]
 pub fn DocsNav(
     search_id: String,

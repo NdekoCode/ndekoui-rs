@@ -22,7 +22,6 @@ const VALUE_TRIGGER: &str = "inline-flex h-7 min-w-0 max-w-full -mx-1.5 cursor-p
 
 const ADD_SLOT: &str = "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full hairline-border border-dashed border-foreground/20 text-muted-foreground outline-none transition-colors duration-150 hover:border-foreground/35 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 data-popup-open:border-foreground/35";
 
-/// What a value shows while it is not set.
 #[component]
 fn EmptyValue(text: &'static str) -> Element {
     rsx! {
@@ -33,7 +32,6 @@ fn EmptyValue(text: &'static str) -> Element {
     }
 }
 
-/// A property's icon and name, beside its value.
 #[component]
 fn PropertyRow(icon: Element, label: &'static str, children: Element) -> Element {
     rsx! {
@@ -52,7 +50,6 @@ fn status_label_of(status: StatusId) -> String {
     format!("Status: {name}. Change status")
 }
 
-/// The task's status, picked from a menu.
 #[component]
 fn StatusValue(status: StatusId, on_patch: EventHandler<TaskPatch>) -> Element {
     let status_key = status.value();
@@ -93,7 +90,6 @@ fn priority_label_of(priority: PriorityId) -> String {
     format!("Priority: {name}. Change priority")
 }
 
-/// The task's priority, picked from a menu.
 #[component]
 fn PriorityValue(priority: PriorityId, on_patch: EventHandler<TaskPatch>) -> Element {
     let priority_key = priority.value();
@@ -141,7 +137,6 @@ fn first_name_of(name: &'static str) -> &'static str {
     first_name
 }
 
-/// The menu of people, each checked while on the task.
 #[component]
 fn PeopleMenu(assignee_ids: Vec<&'static str>, on_patch: EventHandler<TaskPatch>) -> Element {
     rsx! {
@@ -165,7 +160,6 @@ fn PeopleMenu(assignee_ids: Vec<&'static str>, on_patch: EventHandler<TaskPatch>
     }
 }
 
-/// The people on the task, as chips, with a menu to add or take off people.
 #[component]
 fn PeopleValue(assignee_ids: Vec<&'static str>, on_patch: EventHandler<TaskPatch>) -> Element {
     let assignees = people_of(&assignee_ids);
@@ -197,7 +191,6 @@ fn PeopleValue(assignee_ids: Vec<&'static str>, on_patch: EventHandler<TaskPatch
     }
 }
 
-/// The menu of labels, each checked while on the task.
 #[component]
 fn LabelsMenu(label_ids: Vec<&'static str>, on_patch: EventHandler<TaskPatch>) -> Element {
     rsx! {
@@ -225,7 +218,6 @@ fn LabelsMenu(label_ids: Vec<&'static str>, on_patch: EventHandler<TaskPatch>) -
     }
 }
 
-/// The task's labels, as chips, with a menu to add or take off labels.
 #[component]
 fn LabelsValue(label_ids: Vec<&'static str>, on_patch: EventHandler<TaskPatch>) -> Element {
     let labels = labels_of(&label_ids);
@@ -264,7 +256,6 @@ fn due_tone_of(is_late: bool) -> String {
     String::new()
 }
 
-/// The task's due date, picked from a few days ahead, or cleared.
 #[component]
 fn DueValue(due: Option<String>, is_late: bool, on_patch: EventHandler<TaskPatch>) -> Element {
     let has_due = due.is_some();
@@ -323,7 +314,6 @@ fn estimate_key_of(estimate: Option<u32>) -> String {
     minutes.to_string()
 }
 
-/// The task's estimate, picked from a few durations, or cleared.
 #[component]
 fn EstimateValue(estimate: Option<u32>, on_patch: EventHandler<TaskPatch>) -> Element {
     let has_estimate = estimate.is_some();
@@ -370,7 +360,6 @@ fn EstimateValue(estimate: Option<u32>, on_patch: EventHandler<TaskPatch>) -> El
     }
 }
 
-/// The task's properties in one column, each picked in place.
 #[component]
 pub fn PropertyRows(task: TaskDetail, on_patch: EventHandler<TaskPatch>) -> Element {
     let is_late = is_overdue(&task);

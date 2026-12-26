@@ -16,8 +16,6 @@ use self::parts::use_card_demo::use_card_demo;
 pub struct RangeBand {
     pub id: &'static str,
     pub label: &'static str,
-    /// Where the band ends on the scale. A band starts where the one before
-    /// it ends, the first one at the start of the scale.
     pub up_to: f64,
 }
 
@@ -40,8 +38,6 @@ struct BandSpan {
 const BAND_GLOW: &str =
     "bg-primary/60 absolute inset-0 transition-opacity duration-300 ease-(--ease-out-strong)";
 
-/// Under 16rem the two tiles stack, each a row with its label beside the
-/// figure, so no label is cut.
 const AVERAGE_TILE: &str = "bg-foreground/[0.04] flex min-w-0 items-baseline justify-between gap-3 rounded-lg px-3 py-2.5 @3xs:flex-col @3xs:items-stretch @3xs:justify-start @3xs:gap-0.5";
 
 fn spans_of(bands: &[RangeBand], scale_start: f64) -> Vec<BandSpan> {
@@ -68,15 +64,11 @@ fn scale_end_of(spans: &[BandSpan], scale_start: f64) -> f64 {
     last.from + last.width
 }
 
-/// The band a value falls in: the first one that reaches it, or the last
-/// one for a value past the scale.
 fn band_of(value: f64, spans: &[BandSpan]) -> Option<&BandSpan> {
     let reaching = spans.iter().find(|span| value <= span.band.up_to);
     reaching.or(spans.last())
 }
 
-/// How far along the scale a value sits, from 0 to 100, held inside the
-/// track.
 fn share_of(value: f64, scale_start: f64, scale_end: f64) -> f64 {
     let length = scale_end - scale_start;
     if length <= 0.0 {
@@ -139,15 +131,8 @@ fn label_class_of(span: &BandSpan, active_band_id: Option<&str>) -> String {
     cn(&["truncate", tone])
 }
 
-/// The scale cut into its bands, the band the value falls in lit, and a
-/// marker where the value sits.
 #[component]
-fn RangeTrack(
-    spans: Vec<BandSpan>,
-    active_band_id: Option<&'static str>,
-    /// Where the marker sits, as a percentage of the track.
-    share: f64,
-) -> Element {
+fn RangeTrack(spans: Vec<BandSpan>, active_band_id: Option<&'static str>, share: f64) -> Element {
     let marker_style = format!("transform:translateX({share}cqw)");
     rsx! {
         div { class: "flex flex-col gap-2",
@@ -204,22 +189,15 @@ fn period_of(periods: &[RangePeriod], period_id: &str) -> Option<RangePeriod> {
     found.cloned()
 }
 
-/// One reading against a scale cut into bands: today's value rolls in, the
-/// band it falls in lights up and the marker slides to it, with the weekly
-/// and monthly averages beside it. A switch picks the period.
 #[component]
 fn RangeSummary(
     #[props(into)] title: String,
-    /// Where the scale starts. It ends where the last band does.
-    #[props(default)]
-    scale_start: f64,
+    #[props(default)] scale_start: f64,
     bands: Vec<RangeBand>,
     periods: Vec<RangePeriod>,
     #[props(into)] period_id: String,
     on_period_change: EventHandler<String>,
-    /// Says the readings are made up. Leave it out for real ones.
-    #[props(into)]
-    note: Option<String>,
+    #[props(into)] note: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let title_id = use_id();
@@ -342,9 +320,6 @@ fn announcement_of(period_id: &str) -> String {
     )
 }
 
-/// An energy reading: each period rolls its figure in, lights the band it
-/// falls in and slides the marker along the scale. The demonstration walks
-/// through the periods.
 #[component]
 pub fn Card14() -> Element {
     let mut period_id = use_signal(|| FIRST_PERIOD_ID.to_string());

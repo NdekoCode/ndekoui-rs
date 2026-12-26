@@ -69,8 +69,6 @@ fn section_of(part: &'static Section, base_id: &str) -> Element {
     }
 }
 
-/// The sections of the post, each heading carrying the id it has in the page, unique for each copy
-/// of the block.
 #[component]
 pub fn ArticleBody(base_id: String) -> Element {
     rsx! {

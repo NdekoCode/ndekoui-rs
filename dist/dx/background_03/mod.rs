@@ -7,8 +7,6 @@ use self::parts::stage_canvas::StageCanvas;
 use crate::components::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::segments::{Segment, Segments};
 
-/// How the light moves: a glow that follows the pointer, a light that
-/// rises from the bottom edge, or noise that flows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum DitherMode {
     Pointer,
@@ -18,23 +16,10 @@ enum DitherMode {
 
 const DEFAULT_CELL: f64 = 6.0;
 
-/// Where the scene takes the side of a dither cell.
 const SIZE_SLOT: &str = "__SIZE__";
 
-/// The scene method that sets the mode.
 const SET_MODE: &str = "setMode";
 
-/// The light and the dots that draw it, as page JavaScript that builds the
-/// scene and gives it back, after `MATH_JS`.
-///
-/// A 4 by 4 ordered dither of a light field: each cell eases towards its
-/// light, and only a dot that crosses its threshold is drawn or wiped. The
-/// light follows the pointer, or walks a slow loop without one, rises from
-/// the bottom edge as a horizon that swells along the width, or flows as
-/// the sum of four travelling waves. The horizon and the noise never rest;
-/// the pointer light rests once it has reached a pointer that stays still.
-/// The still picture holds the light at rest, every cell already where it
-/// is going. `setMode(mode)` takes `pointer`, `horizon` or `noise`.
 const DITHER_SCENE_JS: &str = r#"
 const MIN_CELL = 4;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -441,12 +426,8 @@ fn segments() -> Vec<Segment> {
     Vec::from(segments)
 }
 
-/// Long enough to see a mode move before the demonstration shows the next
-/// one.
 const MODE_HOLD_MS: f64 = 5200.0;
 
-/// One light drawn in dots, with the three ways it moves to pick from. The
-/// band shows each in turn while nobody picks one.
 #[component]
 pub fn Background03() -> Element {
     let mut mode = use_signal(|| DitherMode::Pointer);
@@ -479,28 +460,13 @@ pub fn Background03() -> Element {
     }
 }
 
-/// A soft light drawn as crisp dots: a 4 by 4 ordered dither of a light
-/// field, on one canvas. Each frame only draws or wipes the dots that cross
-/// their threshold. It fills its parent, which must be positioned. Under
-/// reduced motion the light stands still.
 #[component]
 fn DitherLight(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. The
-    /// dots wear it.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// A glow that follows the pointer, a light that rises from the bottom
-    /// edge, or noise that flows.
-    #[props(default = DitherMode::Pointer)]
-    mode: DitherMode,
-    /// The side of a dither cell, in pixels.
-    #[props(default = DEFAULT_CELL)]
-    size: f64,
-    /// In `Pointer` mode the glow follows the pointer. Without it, the glow
-    /// walks by itself.
-    #[props(default = true)]
-    interactive: bool,
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
+    #[props(default = DitherMode::Pointer)] mode: DitherMode,
+    #[props(default = DEFAULT_CELL)] size: f64,
+    #[props(default = true)] interactive: bool,
 ) -> Element {
     let scene = scene_of(size);
     let shown = value_of(mode).to_string();

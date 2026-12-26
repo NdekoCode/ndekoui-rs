@@ -14,7 +14,6 @@ const HIDDEN_PAGES: [&str; 3] = ["Documentation", "Themes", "GitHub"];
 
 const MENU_TRIGGER: &str = "hover:text-foreground focus-visible:ring-ring/50 data-popup-open:text-foreground flex size-5 items-center justify-center rounded-sm outline-none transition-colors focus-visible:ring-[3px]";
 
-/// A folder icon that opens the pages hidden from the trail.
 #[component]
 pub fn Breadcrumb02() -> Element {
     rsx! {

@@ -20,8 +20,8 @@
       "path": "registry/dioxus/ui/skeleton.rs",
       "type": "registry:ui",
       "target": "src/components/ui/skeleton.rs",
-      "sha256": "e6ea915e112cd884dd7d5b8b767f038d7572ff0834fbf91cd30d8f10e283d166",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst SKELETON: &str = \"bg-foreground/[0.06] animate-pulse rounded-md\";\n\n/// A light placeholder while content loads, hidden from screen readers.\n/// Its other attributes reach the `<div>` through `attributes`.\n#[component]\npub fn Skeleton(\n    #[props(into)] class: Option<String>,\n    /// Whether screen readers skip it. A placeholder that stands for what\n    /// they should hear, as chat-image's for its picture, sets it to false.\n    #[props(default = true)]\n    aria_hidden: bool,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[SKELETON, &caller_classes]);\n    let hidden = aria_hidden.to_string();\n\n    rsx! {\n        div {\n            \"data-slot\": \"skeleton\",\n            \"aria-hidden\": hidden,\n            class: classes,\n            ..attributes,\n            {children}\n        }\n    }\n}\n"
+      "sha256": "665d73e4507744930746dc6e7b9774311e678bde3e6d95fef9814f25f0aca810",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst SKELETON: &str = \"bg-foreground/[0.06] animate-pulse rounded-md\";\n\n#[component]\npub fn Skeleton(\n    #[props(into)] class: Option<String>,\n    #[props(default = true)] aria_hidden: bool,\n    #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,\n    children: Element,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[SKELETON, &caller_classes]);\n    let hidden = aria_hidden.to_string();\n\n    rsx! {\n        div {\n            \"data-slot\": \"skeleton\",\n            \"aria-hidden\": hidden,\n            class: classes,\n            ..attributes,\n            {children}\n        }\n    }\n}\n"
     }
   ],
   "categories": [

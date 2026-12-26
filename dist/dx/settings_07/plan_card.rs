@@ -106,7 +106,6 @@ fn end_label_of(is_cancelling: bool) -> &'static str {
     "Cancel subscription"
 }
 
-/// Only Cancel opens something: Resume acts at once.
 fn end_expanded_of(is_cancelling: bool, is_confirming: bool) -> Option<String> {
     if is_cancelling {
         return None;
@@ -114,7 +113,6 @@ fn end_expanded_of(is_cancelling: bool, is_confirming: bool) -> Option<String> {
     Some(is_confirming.to_string())
 }
 
-/// Cancelling is quiet until it is pending; Resume is then the action the card asks for.
 fn end_look_of(is_cancelling: bool, pressed: Option<&'static str>) -> String {
     if is_cancelling {
         let is_resume_pressed = pressed == Some("resume");
@@ -124,7 +122,6 @@ fn end_look_of(is_cancelling: bool, pressed: Option<&'static str>) -> String {
     cn(&["text-destructive-ink", pressed_quiet_of(is_cancel_pressed)])
 }
 
-/// The one highlight of the chooser: it travels to the plan picked.
 #[component]
 fn Thumb(group: TravelGroup, transition: Transition) -> Element {
     let thumb = use_travel(group, transition);
@@ -176,8 +173,6 @@ fn PlanRadio(
     }
 }
 
-/// One highlight travels to the plan picked; a plan too small for the team stays in place,
-/// dimmed.
 #[component]
 fn PlanChooser(
     state: BillingState,
@@ -305,7 +300,6 @@ fn CancelConfirm(
     }
 }
 
-/// The one featured surface of the page, so it wears the wash.
 #[component]
 pub fn PlanCard(
     state: BillingState,

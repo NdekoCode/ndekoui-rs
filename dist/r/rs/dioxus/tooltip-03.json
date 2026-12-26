@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/tooltip/tooltip_03.rs",
       "type": "registry:component",
       "target": "src/components/tooltip/tooltip_03.rs",
-      "sha256": "ea5095e22e34036b8db37f8143a3eb7ae611e01bee5276ebff1d3decbbb4a6c2",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n/// Explains why the button cannot be pressed yet.\n#[component]\npub fn Tooltip03() -> Element {\n    let number_value = 0u32;\n    let class = cn(&[\n        &button_variants(ButtonVariant::Outline, ButtonSize::Sm),\n        \"data-disabled:pointer-events-auto data-disabled:cursor-not-allowed\",\n    ]);\n    rsx! {\n        Tooltip {\n            TooltipTrigger {\n                delay: number_value,\n                close_on_click: false,\n                class,\n                button_disabled: true,\n                focusable_when_disabled: true,\n                \"Merge\"\n            }\n            TooltipContent { \"Needs one more approval to merge\" }\n        }\n    }\n}\n"
+      "sha256": "fb10e7fe31206cb1ca34f080d797500504f50f3203d6f601304dd47b770ff27a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};\nuse crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};\n\n#[component]\npub fn Tooltip03() -> Element {\n    let number_value = 0u32;\n    let class = cn(&[\n        &button_variants(ButtonVariant::Outline, ButtonSize::Sm),\n        \"data-disabled:pointer-events-auto data-disabled:cursor-not-allowed\",\n    ]);\n    rsx! {\n        Tooltip {\n            TooltipTrigger {\n                delay: number_value,\n                close_on_click: false,\n                class,\n                button_disabled: true,\n                focusable_when_disabled: true,\n                \"Merge\"\n            }\n            TooltipContent { \"Needs one more approval to merge\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

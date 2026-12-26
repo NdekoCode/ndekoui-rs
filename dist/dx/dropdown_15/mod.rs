@@ -123,7 +123,6 @@ fn theme_from_text(text: &str) -> Option<Theme> {
     }
 }
 
-/// Picks a theme and swaps the icon of its trigger.
 #[component]
 pub fn Dropdown15() -> Element {
     let mut theme: Signal<Theme> = use_signal(|| Theme::System);
@@ -175,7 +174,6 @@ pub fn Dropdown15() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(theme: Theme, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

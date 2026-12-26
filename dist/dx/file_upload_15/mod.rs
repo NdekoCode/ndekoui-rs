@@ -45,8 +45,6 @@ const DEMO_BUDGET: DemoFile = DemoFile {
     bytes: 310_000,
 };
 
-/// Where each of the visible sheets rests in the folder, the newest first,
-/// as motion writes its transform, and where it sinks as it leaves.
 const SHEET_POSES: [SheetPose; VISIBLE_SHEETS] = [
     SheetPose {
         rest: &[("opacity", "1"), ("transform", "translateY(-10px)")],
@@ -104,7 +102,6 @@ const FLAP: &str = "hairline-ring ring-primary/30 absolute inset-x-0 bottom-0 z-
 
 const DROP_ZONE: &str = "hairline-border border-foreground/20 relative flex flex-col items-center gap-3 rounded-xl border-dashed px-4 pt-12 pb-4 transition-[background-color,border-color] duration-200 ease-(--ease-out-strong) data-[over=true]:border-primary/50 data-[over=true]:bg-primary/[0.04]";
 
-/// A file of the folder's list.
 #[derive(Clone, Debug, PartialEq)]
 struct UploadEntry {
     id: String,
@@ -113,14 +110,12 @@ struct UploadEntry {
     starts_done: bool,
 }
 
-/// A file the demonstration drops in.
 #[derive(Clone, Copy)]
 struct DemoFile {
     name: &'static str,
     bytes: u64,
 }
 
-/// A look given as CSS text, as motion writes it.
 type CssLook = &'static [(&'static str, &'static str)];
 
 #[derive(Clone, Copy)]
@@ -210,13 +205,11 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
-/// The last sheets of the folder, the newest at the end.
 fn sheet_entries_of(entries: &[UploadEntry]) -> Vec<UploadEntry> {
     let skipped = entries.len().saturating_sub(VISIBLE_SHEETS);
     entries[skipped..].to_vec()
 }
 
-/// The slot of a sheet, 0 for the newest, while it is still shown.
 fn slot_of(sheets: &[UploadEntry], entry_id: &str) -> Option<usize> {
     let index = sheets.iter().position(|sheet| sheet.id == entry_id)?;
     let last_index = sheets.len() - 1;
@@ -246,9 +239,6 @@ fn sheet_motion_of(pose: SheetPose, transition: Transition) -> PresenceMotion {
     }
 }
 
-/// A sheet that stays moves to its new pose with `transition` once the
-/// page is live, as motion animates a changed `animate`. The presence's own
-/// transition, written after it, wins while the sheet falls in or leaves.
 fn layer_style_of(slot: usize, is_live: bool, transition: Transition) -> String {
     let z_index = 10 - slot;
     let layer = format!("z-index:{z_index}");
@@ -279,7 +269,6 @@ fn next_progress_of(current: u32, step: u32) -> u32 {
     next.min(100)
 }
 
-/// Fills the bar by `step` every tick, until the task is cancelled.
 async fn fill_bar(mut progress: Signal<u32>, step: u32) {
     let mut ticker = Ticker::every_ms(TICK_MS);
     while ticker.next().await {
@@ -295,10 +284,8 @@ fn stop(mut filler: CopyValue<Option<Task>>) {
     }
 }
 
-/// Fills the bar while the piece is on screen and the file is not done.
 fn use_bar_filling(progress: Signal<u32>, step: u32, is_done: bool, is_running: bool) {
     let mut filler = use_hook(|| CopyValue::new(None::<Task>));
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&is_done, &is_running), move |(is_done, is_running)| {
         stop(filler);
         let is_still = is_done || !is_running;
@@ -341,8 +328,6 @@ fn add_demo_files(
     is_demo_tipped.set(false);
 }
 
-/// A sheet of paper in the folder: it falls in, settles into its slot and
-/// sinks out as newer sheets push it back.
 #[component]
 fn Sheet(
     entry: UploadEntry,
@@ -351,7 +336,6 @@ fn Sheet(
     is_live: bool,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // A sheet that leaves keeps the slot it had.
     let mut kept_slot = use_hook(|| CopyValue::new(0_usize));
     let found = slot_of(&sheets, &entry.id);
     if let Some(slot) = found {
@@ -379,8 +363,6 @@ fn Sheet(
     }
 }
 
-/// The folder: its newest sheets inside, and a flap that tips back while
-/// files are over it.
 #[component]
 fn Folder(entries: Vec<UploadEntry>, is_tipped: bool, is_live: bool) -> Element {
     let sheets = sheet_entries_of(&entries);
@@ -415,7 +397,6 @@ fn Folder(entries: Vec<UploadEntry>, is_tipped: bool, is_live: bool) -> Element 
     }
 }
 
-/// One file of the list, its bar filling while the piece is on screen.
 #[component]
 fn UploadRow(
     entry: UploadEntry,
@@ -481,12 +462,6 @@ fn UploadRow(
     }
 }
 
-/// Files dropped on a folder fall in as sheets of paper while the flap
-/// tips back, and each one uploads in the list below.
-///
-/// Dioxus does not hand a drag's types to Rust, so any drag over the zone
-/// tips the folder where React waits for one that carries files, and a
-/// drop that brings no file adds nothing.
 #[component]
 pub fn FileUpload15() -> Element {
     let mut entries = use_signal(resting_entries);
@@ -496,9 +471,7 @@ pub fn FileUpload15() -> Element {
     let mut is_live = use_signal(|| false);
     let mut drag_depth = use_hook(|| CopyValue::new(0_u32));
     let added_count = use_hook(|| CopyValue::new(0_u32));
-    // The page's drags stay unfollowed: only the file input is used.
     let picker = use_window_file_drop(true);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || is_live.set(true));
     let mut add_from_person = move |files: Vec<FileData>| {
         add_files(entries, added_count, &files);

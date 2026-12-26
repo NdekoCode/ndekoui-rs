@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-/// The Fernpost mark: an envelope on a round tile.
 #[component]
 pub fn FernpostMark() -> Element {
     rsx! {

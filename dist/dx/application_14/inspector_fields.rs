@@ -27,7 +27,6 @@ fn variable_char_of(typed: char) -> char {
     '_'
 }
 
-/// A name other steps read between braces: letters, figures and underscores only.
 fn variable_name_of(typed: &str) -> String {
     typed.chars().map(variable_char_of).collect()
 }
@@ -39,7 +38,6 @@ fn creativity_segments() -> Vec<Segment> {
         .collect()
 }
 
-/// What an agent is told, the model it runs on, how it answers, and the name later steps read its answer by.
 #[component]
 pub fn AgentFields(step: AgentStep, on_change: EventHandler<AgentPatch>) -> Element {
     let instructions_id = use_id();
@@ -154,7 +152,6 @@ pub fn AgentFields(step: AgentStep, on_change: EventHandler<AgentPatch>) -> Elem
     }
 }
 
-/// Who an approval asks, how long it waits, and what happens when nobody answers.
 #[component]
 pub fn ApprovalFields(step: ApprovalStep, on_change: EventHandler<ApprovalPatch>) -> Element {
     let approval = step.approval;
@@ -201,7 +198,6 @@ pub fn ApprovalFields(step: ApprovalStep, on_change: EventHandler<ApprovalPatch>
     }
 }
 
-/// One field of an action, typed straight into the step.
 #[component]
 fn ToolFieldRow(
     field_id: String,
@@ -219,7 +215,6 @@ fn ToolFieldRow(
     }
 }
 
-/// A trigger listens for an event of its product. A tool or an output runs one of its actions.
 fn action_label_of(is_trigger: bool) -> &'static str {
     if is_trigger {
         return "Event";
@@ -227,7 +222,6 @@ fn action_label_of(is_trigger: bool) -> &'static str {
     "Action"
 }
 
-/// The product of a trigger, a tool or an output: its action, then the fields of that action.
 #[component]
 pub fn ProductFields(
     step: Step,
@@ -277,7 +271,6 @@ pub fn ProductFields(
     }
 }
 
-/// How long a wait lasts.
 #[component]
 pub fn WaitFields(step: WaitStep, on_change: EventHandler<WaitDuration>) -> Element {
     let change = move |key: String| {
@@ -299,7 +292,6 @@ pub fn WaitFields(step: WaitStep, on_change: EventHandler<WaitDuration>) -> Elem
     }
 }
 
-/// How many times a loop plays what follows it.
 #[component]
 pub fn LoopFields(step: LoopStep, on_change: EventHandler<LoopRounds>) -> Element {
     let change = move |key: String| {

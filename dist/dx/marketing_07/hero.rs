@@ -9,9 +9,6 @@ use super::coverflow::Coverflow;
 use super::data::{FEED_ANCHOR, HERO, LAUNCH_ANCHOR};
 use super::pop_shape::{PopShape, ShapeKind};
 
-/// The opening: the launch's promise and its two actions settle in over
-/// the coverflow of group cards, with a few flat shapes popping in around
-/// them.
 #[component]
 pub fn Hero() -> Element {
     let launch_href = format!("#{LAUNCH_ANCHOR}");

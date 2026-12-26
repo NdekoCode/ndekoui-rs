@@ -16,7 +16,6 @@ impl PlanId {
         }
     }
 
-    /// Plans sort by size, not by letter.
     pub fn rank(self) -> u8 {
         match self {
             Self::Starter => 0,
@@ -74,7 +73,6 @@ pub enum OwnerId {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Owner {
     pub id: OwnerId,
-    /// What the attributes and the demonstration's presses call the owner.
     pub key: &'static str,
     pub name: &'static str,
     pub first_name: &'static str,
@@ -133,18 +131,13 @@ pub struct Account {
     pub plan: PlanId,
     pub region: RegionId,
     pub seats: u32,
-    /// Seats added or removed since last quarter.
     pub seats_delta: i32,
-    /// The day the contract renews, as an ISO day.
     pub renewal: &'static str,
     pub health: Health,
     pub owner: OwnerId,
-    /// What the account team noticed last, as one plain fact.
     pub signal: &'static str,
 }
 
-/// The day the sample data is read on. A fixed day keeps the server and the
-/// browser on the same page.
 const TODAY: &str = "2026-11-12";
 
 const QUARTER_END: &str = "2026-12-31";
@@ -153,7 +146,6 @@ const THIS_YEAR: &str = "2026";
 
 pub const TODAY_LABEL: &str = "Nov 12";
 
-/// Invented companies, seats and dates. The figures are illustrative.
 pub static ACCOUNTS: [Account; 24] = [
     Account {
         id: "halden-works",
@@ -450,8 +442,6 @@ pub fn account_of(id: &str) -> &'static Account {
     found.unwrap_or(&ACCOUNTS[0])
 }
 
-/// A renewal still to come before the quarter ends. ISO days compare as
-/// text.
 pub fn renews_this_quarter(account: &Account) -> bool {
     let is_still_ahead = account.renewal >= TODAY;
     let is_before_quarter_end = account.renewal <= QUARTER_END;
@@ -469,8 +459,6 @@ fn month_label_of(month: &str) -> &'static str {
     found.copied().unwrap_or(MONTHS[0])
 }
 
-/// Dec 4 this year, Mar 18, 2027 after it, in a fixed time zone so a day
-/// never shifts between the server and the browser.
 pub fn renewal_label_of(renewal: &str) -> String {
     let mut parts = renewal.split('-');
     let year = parts.next().unwrap_or_default();
@@ -516,7 +504,6 @@ fn next_step_of(account: &Account) -> String {
     format!("Nothing to do before it renews on {day}.")
 }
 
-/// Three sentences written from the fields of the row. No model is called.
 pub fn summary_of(account: &Account) -> String {
     let plan = account.plan.label();
     let change = seats_change_of(account.seats_delta);

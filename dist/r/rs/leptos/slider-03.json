@@ -15,8 +15,8 @@
       "path": "registry/leptos/components/slider/slider_03.rs",
       "type": "registry:component",
       "target": "src/components/slider/slider_03.rs",
-      "sha256": "55fa3f5d091820937fef3a3581400b36bb9a6d561327e05272b5691de88e5ddf",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n/// A slider that steps by ten with a softly squared thumb.\n#[component]\npub fn Slider03() -> impl IntoView {\n    let default_value = vec![20.0];\n    let thumb_labels = vec![\"Grid spacing\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Grid spacing\"</Label>\n            <Slider\n                default_value=default_value\n                max=100.0\n                step=10.0\n                thumb_labels=thumb_labels\n                class=\"**:data-index:rounded-[5px]\"\n            />\n        </div>\n    }\n}\n"
+      "sha256": "3f9d44e3e1be0357babb981c14ddc5a2ba8a94df400a3656a64bc187c4010457",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::label::Label;\nuse crate::components::ui::slider::Slider;\n\n#[component]\npub fn Slider03() -> impl IntoView {\n    let default_value = vec![20.0];\n    let thumb_labels = vec![\"Grid spacing\".to_string()];\n    view! {\n        <div class=\"flex w-full max-w-xs flex-col gap-3\">\n            <Label>\"Grid spacing\"</Label>\n            <Slider\n                default_value=default_value\n                max=100.0\n                step=10.0\n                thumb_labels=thumb_labels\n                class=\"**:data-index:rounded-[5px]\"\n            />\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

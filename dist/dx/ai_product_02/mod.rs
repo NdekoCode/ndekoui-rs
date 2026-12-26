@@ -28,10 +28,6 @@ use self::session::{
 };
 use self::trend_cards::{SpendCard, TasksCard};
 
-/// An AI product's home page: the day's figures, a question field that
-/// answers about the runs, shortcuts, the agents waiting for the person and
-/// the week's spend and tasks. The demonstration asks a question and
-/// approves the first draft while the agents keep arriving.
 #[component]
 pub fn AiProduct02() -> Element {
     let session = use_session(SessionConfig::new(
@@ -45,7 +41,6 @@ pub fn AiProduct02() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut has_rolled = use_signal(|| false);
     let is_in_view = session.is_in_view();
-    // The counts roll up once, the first time the page is seen.
     use_effect(use_reactive!(|is_in_view| {
         if is_in_view {
             has_rolled.set(true);

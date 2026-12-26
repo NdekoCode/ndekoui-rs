@@ -1,5 +1,3 @@
-//! Seven days on an hour grid, with the spans of the week in a band on top.
-
 use dioxus::prelude::*;
 
 use super::calendar_time::{
@@ -20,7 +18,6 @@ use super::utils::{
     aria_current_date_of, flag_of, is_multi_day_event, occurs_on_day, position_timed_events,
 };
 
-/// An hour gutter, then seven days that keep a readable width by scrolling sideways on a phone.
 const WEEK_COLUMNS: &str = "grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]";
 
 const STICKY_GUTTER: &str = "bg-card sticky left-0 z-20";
@@ -73,8 +70,6 @@ fn day_heading(day: Moment, on_day_select: Option<EventHandler<Moment>>) -> Elem
     }
 }
 
-/// Whether a span shows its title on this day: where it starts, or on the
-/// first day of the week when it started before.
 fn shows_title_on(
     event: &CalendarEvent,
     day: Moment,
@@ -87,8 +82,6 @@ fn shows_title_on(
     is_first_day || is_first_visible_day
 }
 
-/// A span in the all-day band. Past its first shown day it keeps its bar
-/// but hides its title, and leaves the tab order.
 fn all_day_item(
     event: CalendarEvent,
     day: Moment,
@@ -154,8 +147,6 @@ fn all_day_cell(
     }
 }
 
-/// Where the current time line of a day column sits: once the page knows
-/// the time, and only in today's column of the week on screen.
 fn week_time_position_of(minute: Option<Moment>, current_date: Moment, day: Moment) -> Option<f64> {
     let now = minute?;
     if !is_today(day) {
@@ -167,7 +158,6 @@ fn week_time_position_of(minute: Option<Moment>, current_date: Moment, day: Mome
     Some(current_time_position_of(now))
 }
 
-/// What the columns of the week need to draw themselves.
 #[derive(Clone, Copy)]
 struct WeekContext {
     current_date: Moment,
@@ -206,16 +196,12 @@ fn day_column(
     }
 }
 
-/// Seven days on an hour grid: the spans of the week in a band on top, the
-/// timed events placed at their time, and a click on a free quarter hour
-/// plans one there.
 #[component]
 pub fn WeekView(
     current_date: Moment,
     events: Vec<CalendarEvent>,
     on_event_select: EventHandler<CalendarEvent>,
     on_event_create: EventHandler<Moment>,
-    /// Opens a day from its heading. Without it the headings are plain text.
     on_day_select: Option<EventHandler<Moment>>,
 ) -> Element {
     let minute = use_current_minute();

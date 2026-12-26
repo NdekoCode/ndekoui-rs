@@ -1,9 +1,6 @@
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 
-/// Draws the placeholder in the page's card, brand and info colours and
-/// sends it as a PNG data URL (null without a canvas), then again each time
-/// the theme's classes change, until it receives anything.
 const DRAW_PLACEHOLDER: &str = r#"
 const root = document.documentElement;
 const width = 1200;
@@ -60,7 +57,6 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// Takes each placeholder the page draws for as long as the cropper lives.
 async fn follow_placeholder(mut image: Signal<Option<String>>, mut page: Eval) {
     loop {
         let received = page.recv::<Option<String>>().await;
@@ -72,13 +68,9 @@ async fn follow_placeholder(mut image: Signal<Option<String>>, mut page: Eval) {
     }
 }
 
-/// The placeholder image the croppers show, drawn in the page's theme: none
-/// on the server and until the page has loaded, then a PNG data URL, drawn
-/// again when the theme changes.
 pub fn use_placeholder_image() -> Option<String> {
     let image = use_signal(|| None::<String>);
     let mut page = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let follow = document::eval(DRAW_PLACEHOLDER);
         page.set(Some(follow));

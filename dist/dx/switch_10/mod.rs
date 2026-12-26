@@ -82,7 +82,6 @@ fn theme_glyph_icon(key: &str) -> Element {
     }
 }
 
-/// A dark mode switch whose icon swaps the sun for the moon.
 #[component]
 pub fn Switch10() -> Element {
     let mut is_dark = use_signal(|| false);
@@ -115,7 +114,6 @@ pub fn Switch10() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
