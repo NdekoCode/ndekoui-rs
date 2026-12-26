@@ -1,0 +1,123 @@
+kind = "components"
+slug = "crypto"
+name = "Crypto"
+
+[[items]]
+name = "crypto-01"
+title = "Connect a wallet"
+description = "A dialog that lists wallets, waits for the approval, and handles a refusal or a disconnect."
+width = "compact"
+
+[[items]]
+name = "crypto-02"
+title = "Balance card"
+description = "The total balance with its trend over three periods and a button that hides the amounts."
+width = "compact"
+
+[[items]]
+name = "crypto-03"
+title = "Token list"
+description = "Tokens sorted by value, with a search, a refresh and the small balances hidden on demand."
+width = "compact"
+
+[[items]]
+name = "crypto-04"
+title = "Send in steps"
+description = "A transfer in three steps that checks the address and spots one that imitates a known contact."
+width = "compact"
+
+[[items]]
+name = "crypto-05"
+title = "Receive tokens"
+description = "A QR code and an address for each network, with an optional amount to request."
+width = "compact"
+
+[[items]]
+name = "crypto-06"
+title = "Token swap"
+description = "A swap with its rate, route, price impact and slippage limit, and a confirmation for costly orders."
+width = "compact"
+
+[[items]]
+name = "crypto-07"
+title = "Transaction review"
+description = "The last check before a transfer, with three fee speeds and a warning when the balance is short."
+width = "compact"
+
+[[items]]
+name = "crypto-08"
+title = "Transaction tracker"
+description = "A transaction followed from the signature to the last confirmation, including a failed one."
+width = "compact"
+
+[[items]]
+name = "crypto-09"
+title = "Activity by day"
+description = "Transactions grouped by day, filtered by kind, each one opening on its details."
+width = "compact"
+
+[[items]]
+name = "crypto-10"
+title = "Network switcher"
+description = "A menu that changes the network and offers a new try when one does not answer."
+width = "compact"
+
+[[items]]
+name = "crypto-11"
+title = "Network bridge"
+description = "The same token moved to another network, with its fees, its expected time and its three stages."
+width = "compact"
+
+[[items]]
+name = "crypto-12"
+title = "Staking form"
+description = "An amount and a lock period with the reward shown as an estimate and the risk stated."
+width = "compact"
+
+[[items]]
+name = "crypto-13"
+title = "Collectibles gallery"
+description = "A grid of pieces with favourites and a dialog that shows the details of each one."
+width = "wide"
+
+[[items]]
+name = "crypto-14"
+title = "Recovery phrase"
+description = "Twelve words revealed on demand, then checked by picking three of them."
+width = "compact"
+
+[[items]]
+name = "crypto-15"
+title = "App permissions"
+description = "The apps allowed to spend tokens, what each one can reach, and a button to revoke it."
+width = "compact"
+
+[[items]]
+name = "crypto-16"
+title = "Network fees"
+description = "The fee through the day, the cheapest hour, the cost of each action and an alert under a limit."
+width = "compact"
+
+[[items]]
+name = "crypto-17"
+title = "Shared approval"
+description = "A payment that goes out once three of five people approve it, with votes that can change."
+width = "compact"
+
+[[items]]
+name = "crypto-18"
+title = "Address book"
+description = "Saved contacts with a search, a checked form to add one and a confirmation to remove one."
+width = "compact"
+
+[[items]]
+name = "crypto-19"
+title = "Portfolio by network"
+description = "One bar split by network, where each part opens the tokens it holds."
+width = "compact"
+
+[[items]]
+name = "crypto-20"
+title = "Risky signature"
+description = "A signature request explained in plain words, where the safe choice comes first."
+width = "compact"
