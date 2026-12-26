@@ -1,13 +1,7 @@
-//! A Dioxus app for the web, desktop and mobile, with Tailwind 4 and the
-//! ndekoui theme.
-
 use dioxus::prelude::*;
 
-/// The stylesheet dx writes from `tailwind.css` on each build. The starter
-/// keeps an empty one, so the app compiles before the first build.
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
-/// Follows the system's light or dark setting, as ndekoui's site does.
 const THEME_SCRIPT: &str = r#"{
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const applyScheme = () => {

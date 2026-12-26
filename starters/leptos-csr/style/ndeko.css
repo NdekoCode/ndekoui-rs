@@ -1,8 +1,3 @@
-/*
- * ndekoui theme: tokens, materials and the reduced-motion switch.
- * Import it once, after `@import 'tailwindcss'`, in the stylesheet of the app.
- */
-
 :root {
   --radius: 0.625rem;
   --hairline: 1px;
@@ -27,7 +22,6 @@
   --input: hsl(240 3% 89%);
   --ring: rgb(204 58 0);
 
-  /* Text in a brand or status hue. The fill tokens can fail AA as text on the page (the primary is 3.74:1 on the dark one). */
   --primary-ink: rgb(165 43 0);
   --destructive-ink: hsl(0 74% 42%);
   --success: hsl(161 100% 37%);
@@ -52,7 +46,6 @@
   --chart-4: hsl(37 100% 80%);
   --chart-5: hsl(240 5% 65%);
 
-  /* Identity of agents and chart series, in this fixed order. Validated for colour-blind separation on adjacent slots; text never wears them. */
   --series-1: rgb(165 43 0);
   --series-2: #eb6834;
   --series-3: #9333ea;
@@ -106,7 +99,6 @@
   --series-5: #e0438a;
 }
 
-/* One device pixel for every line: half a CSS pixel on a 2x screen. */
 @media (min-resolution: 2dppx) {
   :root {
     --hairline: 0.5px;
@@ -218,10 +210,6 @@
   }
 }
 
-/*
- * Hairlines. Tailwind's `border` and `ring-1` are one CSS pixel, two device pixels on a Retina screen;
- * these draw one device pixel and still yield to `border-0` style variants.
- */
 @utility hairline-border {
   border-style: var(--tw-border-style, solid);
   border-width: var(--hairline);
@@ -274,13 +262,6 @@
     var(--tw-shadow, 0 0 #0000);
 }
 
-/*
- * Materials. Each one says something: a chip is an assigned value, a key cap is a key or an icon tile,
- * a gem is a kind (an issue type, an entity), a mesh is the picture of someone or something that has
- * none, a grain wash marks the featured surface or what is live, a raised surface floats above the page.
- */
-
-/* An assigned label in the hue of `--chip`: a tint deepening downwards, a hairline of the hue, a lower edge, a one-pixel drop. */
 @utility chip-3d {
   color: color-mix(in oklab, var(--chip, currentcolor) 72%, black);
   background-image: linear-gradient(
@@ -308,7 +289,6 @@
   }
 }
 
-/* A key cap: keyboard hints and the icon tile of a list row. */
 @utility keycap-3d {
   background-image: linear-gradient(to bottom, #ffffff, #f1f2f4);
   box-shadow:
@@ -327,7 +307,6 @@
   }
 }
 
-/* A faceted plate in the hue of `--gem`, for a white glyph. The edge and the shadow take the hue, never black. */
 @utility gem-plate {
   color: white;
   background-image:
@@ -354,11 +333,6 @@
   }
 }
 
-/*
- * A generated picture in the hue of `--mesh`, for an identity with no photo and no logo: a person, an agent, a team.
- * The hue itself, a warm light on one side, a violet shade on the other and a rosy rim, placed by `--mesh-key`,
- * `--mesh-shade` and `--mesh-rim`. It stands for someone or something, so no card, button or background wears it.
- */
 @utility mesh-fill {
   --mesh-body: var(--mesh, var(--primary));
   background-color: var(--mesh-body);
@@ -380,13 +354,6 @@
     );
 }
 
-/*
- * A grain wash: ink in the hue of `--wash` poured from one edge of a surface and fading out, with the grain of paper
- * in it. It says one of two things: this is the one featured surface of the view, or this is live right now, in the
- * hue of its state. Never decoration, never two in one view. The grain is a small tile used as a mask, drawn once and
- * repeated, so the wash costs nothing once it is painted. `--wash-a` and `--wash-b` place the two pools of ink,
- * `--wash-fade` says which way it fades and `--wash-strength` how much of it shows.
- */
 @utility grain-wash {
   --wash-ink: var(--wash, var(--primary));
   background-image:
@@ -417,7 +384,6 @@
   }
 }
 
-/* A floating layer: menus, popovers, selects, dialogs. A hairline and a soft two-step shadow. */
 @utility surface-raised {
   background-color: var(--popover);
   color: var(--popover-foreground);
@@ -432,7 +398,6 @@
   }
 }
 
-/* The one lifted object of a block: a card with a brand wash from its top corner and a shadow tinted with the brand. */
 @utility surface-brand {
   background-color: var(--card);
   box-shadow:
@@ -440,7 +405,6 @@
     0 1px 2px rgb(0 0 0 / 4%);
 }
 
-/* Reduced motion keeps fades and colour changes and drops movement. `animate-spin` keeps turning: a frozen loader reads as stuck. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

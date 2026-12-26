@@ -1,6 +1,3 @@
-//! The page of the Tauri app: Leptos in the window, with Tailwind 4 and the
-//! ndekoui theme.
-
 use leptos::prelude::*;
 
 fn main() {

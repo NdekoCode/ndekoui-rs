@@ -1,6 +1,3 @@
-//! A Leptos app that runs in the browser, with Tailwind 4 and the ndekoui
-//! theme.
-
 use leptos::prelude::*;
 
 fn main() {

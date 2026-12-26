@@ -3,7 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* The fonts and base styles of ndekoui's site. */
 @theme {
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,

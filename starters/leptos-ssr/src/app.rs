@@ -1,8 +1,5 @@
 use leptos::prelude::*;
 
-/// Follows the system's light or dark setting, as ndekoui's site does. It runs
-/// in the head, before the page shows, so the page never flashes the other
-/// theme.
 const THEME_SCRIPT: &str = r#"{
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const applyScheme = () => {
@@ -19,7 +16,6 @@ const THEME_SCRIPT: &str = r#"{
   darkQuery.addEventListener("change", applyScheme);
 }"#;
 
-/// The page the server sends. The browser takes over the `App` in its body.
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
         <!DOCTYPE html>

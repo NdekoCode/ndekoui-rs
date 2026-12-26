@@ -1,5 +1,3 @@
-//! The server: Axum renders the app, and serves the files cargo-leptos builds.
-
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
@@ -30,7 +28,5 @@ async fn main() {
         .expect("the server should keep running");
 }
 
-/// Without the `ssr` feature there is no server: cargo-leptos builds the
-/// browser side from `lib.rs`.
 #[cfg(not(feature = "ssr"))]
 fn main() {}
