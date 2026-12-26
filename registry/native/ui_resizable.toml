@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "resizable"
+title = "Resizable"
+description = "Panels split by handles that move with the pointer or the arrow keys, with limits, collapse and nesting."
