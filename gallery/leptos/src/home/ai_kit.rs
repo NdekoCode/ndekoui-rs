@@ -15,7 +15,7 @@ use crate::site::tile_header::{TileHeader, TitleTag};
 
 const AI_CATEGORIES: [&str; 6] = ["prompt", "answer", "agent", "run", "review", "voice"];
 
-const CATEGORY_PILL: &str = "bg-card hairline-ring ring-border text-foreground hover:bg-foreground/[0.03] focus-visible:ring-ring/25 inline-flex h-8 items-center gap-2 rounded-full px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors focus-visible:ring-[3px]";
+const CATEGORY_PILL: &str = "bg-card hairline-ring ring-border text-foreground hover:bg-foreground/[0.03] focus-visible:ring-ring/25 inline-flex h-8 items-center gap-2 rounded-md px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors focus-visible:ring-[3px]";
 
 const TILE: &str = "bg-foreground/[0.025] flex min-w-0 scroll-mt-20 flex-col rounded-2xl p-1.5";
 
@@ -169,7 +169,7 @@ pub fn AiKitSection(class: &'static str) -> impl IntoView {
     let pills = categories.into_iter().map(category_view_of).collect_view();
     let browse = || {
         view! {
-            <Button variant=ButtonVariant::Outline class="rounded-full" href="/components#ai">
+            <Button variant=ButtonVariant::Outline href="/components#ai">
                 "Browse the AI kit"
             </Button>
         }

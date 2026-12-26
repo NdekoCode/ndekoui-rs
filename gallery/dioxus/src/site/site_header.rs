@@ -26,7 +26,7 @@ const SCROLLED_BAR: &str = "bg-background/80 shadow-[0_1px_0_var(--border)] back
 const ROW: &str =
     "mx-auto flex h-16 w-full items-center gap-4 px-4 md:grid md:grid-cols-[1fr_auto_1fr]";
 
-const SECTION: &str = "text-muted-foreground aria-[current=page]:text-foreground hover:text-foreground focus-visible:ring-ring/25 relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px]";
+const SECTION: &str = "text-muted-foreground aria-[current=page]:text-foreground hover:text-foreground focus-visible:ring-ring/25 relative rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px]";
 
 const HIGHLIGHT_TRAVEL: Transition = Transition::spring(0.3, 0.0);
 
@@ -99,7 +99,7 @@ fn SectionHighlight(travel: TravelGroup, transition: Transition) -> Element {
             "data-ndekoui-travel": highlight.mark(),
             onmounted: move |event| highlight.on_mounted(event),
             "aria-hidden": "true",
-            class: "bg-foreground/[0.06] absolute inset-0 rounded-full",
+            class: "bg-foreground/[0.06] absolute inset-0 rounded-md",
         }
     }
 }

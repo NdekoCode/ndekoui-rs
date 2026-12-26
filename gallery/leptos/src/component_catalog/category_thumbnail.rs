@@ -14,9 +14,9 @@ const LINE: &str = "block h-1.5 rounded-full bg-foreground/10";
 
 const STRONG_LINE: &str = "block h-1.5 rounded-full bg-foreground/25";
 
-const PRIMARY_PILL: &str = "block h-5 rounded-full bg-primary shadow-[0_1px_2px_rgb(0_0_0/0.14),inset_0_1px_0_rgb(255_255_255/0.12)]";
+const PRIMARY_PILL: &str = "block h-5 rounded-[5px] bg-primary shadow-[0_1px_2px_rgb(0_0_0/0.14),inset_0_1px_0_rgb(255_255_255/0.12)]";
 
-const OUTLINE_PILL: &str = "block h-5 rounded-full bg-card hairline-ring ring-foreground/15 shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
+const OUTLINE_PILL: &str = "block h-5 rounded-[5px] bg-card hairline-ring ring-foreground/15 shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
 
 const FIELD: &str = "flex h-6 items-center gap-1.5 rounded-md bg-card px-2 hairline-ring ring-foreground/15 shadow-[0_1px_2px_rgb(0_0_0/0.05)] text-muted-foreground [&_svg]:size-3";
 

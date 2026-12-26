@@ -12,7 +12,7 @@ use crate::site::scroll::scroll_to_named_target;
 
 const SUGGEST_URL: &str = "https://github.com/ndekocode/ndekoui/issues/new";
 
-const CATEGORY_LINK: &str = "inline-flex h-7 shrink-0 items-center rounded-full px-3 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-[current=page]:bg-foreground aria-[current=page]:font-medium aria-[current=page]:text-background";
+const CATEGORY_LINK: &str = "inline-flex h-7 shrink-0 items-center rounded-md px-3 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-[current=page]:bg-foreground aria-[current=page]:font-medium aria-[current=page]:text-background";
 
 fn link_of(category: Category, current_slug: &str) -> impl IntoView + use<> {
     let is_current = category.slug == current_slug;
