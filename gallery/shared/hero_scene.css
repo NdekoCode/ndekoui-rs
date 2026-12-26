@@ -7,7 +7,7 @@
   z-index: -10;
   width: 100%;
   max-width: 80rem;
-  height: clamp(14rem, 24vw, 19rem);
+  height: clamp(12.5rem, 18vw, 15rem);
   margin-inline: auto;
   &:where(.dark, .dark *) {
     --scene-ground: hsl(240 4% 18%);
