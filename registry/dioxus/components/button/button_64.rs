@@ -10,7 +10,6 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 use crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// Where the removal stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum RemoveStatus {
     Idle,
@@ -24,10 +23,8 @@ const REMOVED_RESET_MS: u64 = 2000;
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-/// The confirm window in seconds.
 const CONFIRM_WINDOW_SECONDS: f64 = 3.0;
 
-/// The confirm window, at a steady pace, as motion's `ease: 'linear'`.
 const COUNTDOWN_TRANSITION: Transition =
     Transition::tween(CONFIRM_WINDOW_SECONDS, CubicBezier::new(0.0, 0.0, 1.0, 1.0));
 
@@ -99,8 +96,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The bar shrinks from full width to nothing, and goes at once when the
-/// window ends, as it has no exit.
 const COUNTDOWN_VARIANTS: PresenceMotion = PresenceMotion {
     initial: Target {
         css: &[("transform", "scaleX(1)")],
@@ -154,8 +149,6 @@ fn announcement_of(status: RemoveStatus) -> &'static str {
     }
 }
 
-/// The trash is dimmed until a first press asks for confirmation. A trash
-/// that leaves as the member is removed keeps its confirming look.
 fn trash_class_of(status: RemoveStatus) -> &'static str {
     if status == RemoveStatus::Idle {
         return IDLE_TRASH;
@@ -178,8 +171,6 @@ fn cancel_confirmation(mut status: Signal<RemoveStatus>) {
     status.set(RemoveStatus::Idle);
 }
 
-/// A remove button that asks for a second press within three seconds,
-/// with a bar that counts the window down.
 #[component]
 pub fn Button64() -> Element {
     let mut status = use_signal(|| RemoveStatus::Idle);
@@ -271,7 +262,6 @@ pub fn Button64() -> Element {
     }
 }
 
-/// The icon of the swap: a check once removed, else the trash.
 #[component]
 fn SwapIcon(
     is_removed: bool,
@@ -297,7 +287,6 @@ fn SwapIcon(
     }
 }
 
-/// One label of the swap, entering and leaving its place.
 #[component]
 fn SwapLabel(status: RemoveStatus, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

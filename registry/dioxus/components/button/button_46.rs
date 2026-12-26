@@ -29,7 +29,6 @@ const PROVIDERS: [Provider; 4] = [
     },
 ];
 
-/// The four sign in icon buttons sharing the full width.
 #[component]
 pub fn Button46() -> Element {
     rsx! {

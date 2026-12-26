@@ -12,7 +12,6 @@ const MIN_COMPRESSION: i32 = 0;
 
 const MAX_COMPRESSION: i32 = 100;
 
-/// A slider and a number field that follow each other.
 #[component]
 pub fn Slider16() -> Element {
     let input_id = use_id();

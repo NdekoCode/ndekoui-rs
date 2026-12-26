@@ -43,7 +43,6 @@ use super::parts::focus_later::focus_later;
 use super::parts::keyed_height::KeyedHeight;
 use super::parts::relative_time::RelativeTime;
 
-/// A step the agent added or skipped while it worked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum ChangeKind {
     Added,
@@ -65,7 +64,6 @@ struct PlanChange {
     kind: ChangeKind,
 }
 
-/// Where the plan stands, as a person reads it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PlanPhase {
     Waiting,
@@ -204,8 +202,6 @@ struct CurrentStep {
     total: usize,
 }
 
-/// The running step, or between two steps the next one, so the folded line
-/// never blinks empty.
 fn current_step_of(steps: &[PlanStep]) -> Option<CurrentStep> {
     let counted = counted_steps_of(steps);
     let running_index = counted
@@ -272,7 +268,6 @@ fn glyph_of(status: StepStatus) -> Element {
     }
 }
 
-/// The failure a failed step shows, when it says one.
 fn failure_of(step: &PlanStep) -> Option<String> {
     let is_failed = step.status == StepStatus::Failed;
     let failure = step.detail.clone().unwrap_or_default();
@@ -281,8 +276,6 @@ fn failure_of(step: &PlanStep) -> Option<String> {
     shows_failure.then_some(failure)
 }
 
-/// The mark of a step's status, swapped as the status changes, and its word
-/// for assistive technology.
 #[component]
 fn StepMark(status: StepStatus) -> Element {
     let word = step_status_word(status);
@@ -294,8 +287,6 @@ fn StepMark(status: StepStatus) -> Element {
     }
 }
 
-/// A duration that ticks keeps its width, so the title beside it never
-/// shifts.
 #[component]
 fn StepTime(step: PlanStep) -> Element {
     let has_started = step.started_at.is_some();
@@ -310,7 +301,6 @@ fn StepTime(step: PlanStep) -> Element {
 
 const STEP_TIME: &str = "text-muted-foreground min-w-8 shrink-0 text-end text-xs leading-5";
 
-/// One sub-step, kept current as it runs.
 #[component]
 fn SubstepRow(substep: PlanStep) -> Element {
     let title_class = cn(&["min-w-0 flex-1 leading-5", title_tone_of(substep.status)]);
@@ -324,7 +314,6 @@ fn SubstepRow(substep: PlanStep) -> Element {
     }
 }
 
-/// The sub-steps of a step, under its title.
 #[component]
 fn SubstepList(substeps: Vec<PlanStep>) -> Element {
     rsx! {
@@ -336,8 +325,6 @@ fn SubstepList(substeps: Vec<PlanStep>) -> Element {
     }
 }
 
-/// The soft highlight of the row the agent is on. It travels from row to
-/// row, as a `layoutId` does.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -351,7 +338,6 @@ fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// The note on a step the agent changed, fading in and out.
 #[component]
 fn ChangeChip(
     kind: ChangeKind,
@@ -374,7 +360,6 @@ fn ChangeChip(
     }
 }
 
-/// Why a step failed, opening under its title.
 #[component]
 fn FailureLine(text: String, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -390,8 +375,6 @@ fn FailureLine(text: String, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// What a step row draws: the highlight when the agent is on it, the mark,
-/// the title with its change, the failure, the time and the chevron.
 #[component]
 fn StepContent(
     step: PlanStep,
@@ -399,8 +382,6 @@ fn StepContent(
     agent: RunAgent,
     has_substeps: bool,
     is_open: bool,
-    /// The step the agent is on: the one that runs, or the next one in the
-    /// breath between two steps.
     is_current: bool,
     highlight: TravelGroup,
 ) -> Element {
@@ -460,8 +441,6 @@ fn StepContent(
     }
 }
 
-/// A step of the list, entering and leaving its place. A step with sub-steps
-/// is a button that folds them open.
 #[component]
 fn StepItem(
     step: PlanStep,
@@ -544,8 +523,6 @@ fn StepItem(
     }
 }
 
-/// The steps of the plan, each entering and leaving its place, with the
-/// highlight on the one the agent is on.
 #[component]
 fn StepList(
     steps: Vec<PlanStep>,
@@ -631,7 +608,6 @@ fn field_selector_of(step_id: &str) -> String {
     format!("[data-field=\"{step_id}\"]")
 }
 
-/// Which way a step moves in the editor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Direction {
     Up,
@@ -647,7 +623,6 @@ impl Direction {
     }
 }
 
-/// Where a step at `index` lands, when there is room.
 fn target_of(index: usize, direction: Direction, count: usize) -> Option<usize> {
     if direction == Direction::Up {
         return index.checked_sub(1);
@@ -664,8 +639,6 @@ fn moved_to(draft: Vec<DraftStep>, index: usize, target: usize) -> Vec<DraftStep
     next
 }
 
-/// A row moved to an end loses the button that moved it, so focus lands on
-/// the one still enabled.
 fn landing_button_of(target: usize, count: usize, direction: Direction) -> Direction {
     let is_at_top = target == 0;
     let is_at_bottom = target + 1 == count;
@@ -703,7 +676,6 @@ fn step_label_of(index: usize) -> String {
     format!("Step {number}")
 }
 
-/// A step of the editor as its row draws it.
 #[derive(Clone, Debug, PartialEq)]
 struct EditorRow {
     step: DraftStep,
@@ -726,7 +698,6 @@ fn editor_rows_of(draft: &[DraftStep]) -> Vec<EditorRow> {
     rows.collect()
 }
 
-/// A step of the editor: its name, and the buttons that move and remove it.
 #[component]
 fn EditorItem(
     row: EditorRow,
@@ -840,8 +811,6 @@ fn EditorItem(
     }
 }
 
-/// The plan made editable: rename, move, remove and add steps, then save
-/// or cancel. Escape cancels and Enter in a field saves.
 #[component]
 fn PlanEditor(
     steps: Vec<PlanStep>,
@@ -861,8 +830,6 @@ fn PlanEditor(
     let current = draft();
     let order_key = order_key_of(&current);
     let slide = use_layout_slide();
-    // The rows slide to their new places when the order changes, as with
-    // `layout='position'`, measured before the list below changes the page.
     slide.follow(&order_key, &spring, reduce);
     let editor_rows = editor_rows_of(&current);
     let list = use_presence_list(
@@ -876,8 +843,6 @@ fn PlanEditor(
     let shows_blank_error = shows && has_blank;
     let is_last_step = current.len() == 1;
     let blank_presence = use_presence(shows_blank_error, motion);
-    // Effects run after mount, and never on the server. The first field
-    // takes focus, as with `autoFocus`.
     use_effect(|| focus_later("[data-field]".to_string()));
     let rename = move |(step_id, title): (String, String)| {
         draft.with_mut(|all| {
@@ -1008,8 +973,6 @@ fn PlanEditor(
     }
 }
 
-/// How far the plan has come: a bar, the steps done out of all, the failed
-/// ones, and the time the run has taken.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Tally {
     total: usize,
@@ -1031,8 +994,6 @@ fn settled_share_of(tally: Tally) -> f64 {
     share_of(settled, tally.total)
 }
 
-/// The bar of steps settled, the count of steps done and failed, and the
-/// time the run has taken.
 #[component]
 fn PlanProgress(
     steps: Vec<PlanStep>,
@@ -1077,7 +1038,6 @@ fn PlanProgress(
     }
 }
 
-/// The folded line, kept whole so a line that leaves keeps its look.
 #[derive(Clone, Debug, PartialEq)]
 struct FoldedView {
     key: String,
@@ -1105,7 +1065,6 @@ fn folded_view_of(phase: PlanPhase, steps: &[PlanStep], run: Timespan) -> Folded
     }
 }
 
-/// The plan said in one line: the request, the end, or the step it is on.
 fn folded_line_of(line: FoldedView) -> Element {
     let step_count = count_of(line.step_count, "step", None);
     if line.phase == PlanPhase::Waiting {
@@ -1137,7 +1096,6 @@ fn folded_line_of(line: FoldedView) -> Element {
     }
 }
 
-/// One folded line, entering, at rest or leaving.
 #[component]
 fn FoldedLineRow(line: FoldedView, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -1153,7 +1111,6 @@ fn FoldedLineRow(line: FoldedView, presence: PresenceRow, motion: PresenceMotion
     }
 }
 
-/// The plan folded into one line.
 #[component]
 fn FoldedPlan(
     presence: PresenceRow,
@@ -1194,7 +1151,6 @@ fn FoldedPlan(
     }
 }
 
-/// The list of steps or the editor in its place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Pane {
     Steps,
@@ -1208,8 +1164,6 @@ fn pane_of(is_editing: bool) -> Pane {
     Pane::Steps
 }
 
-/// What shows under the steps: the request for approval, or the trace of
-/// the approval given.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Notice {
     Ask,
@@ -1236,7 +1190,6 @@ fn notices_of(is_waiting: bool, shows_trace: bool, resolved_at: f64) -> Vec<Noti
     notices
 }
 
-/// The list of steps or the editor in its place, entering and leaving.
 #[component]
 fn PaneRow(
     pane: Pane,
@@ -1273,7 +1226,6 @@ fn PaneRow(
     }
 }
 
-/// The request for approval or its trace, entering and leaving.
 #[component]
 fn NoticeRow(
     notice: Notice,
@@ -1334,8 +1286,6 @@ fn NoticeRow(
     }
 }
 
-/// The whole plan: the goal, the progress, the steps or the editor, and the
-/// request for approval or its trace.
 #[component]
 fn FullPlan(
     body_id: String,
@@ -1454,9 +1404,6 @@ fn is_live_status(status: RunStatus) -> bool {
     is_running || is_waiting
 }
 
-/// The row the agent is on. While the run is live it is the step that runs
-/// or, between two steps, the next one: the mark of the step that just ended
-/// and the highlight of the one that starts then move in the same instant.
 fn current_id_of(steps: &[PlanStep], is_live: bool) -> Option<String> {
     if is_live {
         let current = current_step_of(steps);
@@ -1466,7 +1413,6 @@ fn current_id_of(steps: &[PlanStep], is_live: bool) -> Option<String> {
     running.map(|step| step.id.clone())
 }
 
-/// Folded into one line or whole.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Look {
     Folded,
@@ -1489,10 +1435,6 @@ fn was_approved(approval: Option<&ApprovalRequest>) -> bool {
     approval.is_some_and(|request| request.status == ApprovalStatus::Approved)
 }
 
-/// An agent's plan, shown before it runs and followed as it runs. While the
-/// person's go-ahead is pending, the plan waits with Approve plan and Edit
-/// plan. The demonstration always passes every option, so the ones it never
-/// sets are left out.
 #[component]
 fn AgentPlan(
     goal: &'static str,
@@ -1500,13 +1442,11 @@ fn AgentPlan(
     steps: Vec<PlanStep>,
     status: RunStatus,
     approval: Option<ApprovalRequest>,
-    /// Steps the agent added or skipped while it worked.
     changes: Vec<PlanChange>,
     started_at: Option<f64>,
     ended_at: Option<f64>,
     on_approve: EventHandler<()>,
     on_save: EventHandler<Vec<PlanStep>>,
-    /// Shows Approve plan held down, for a demonstration that presses it.
     is_approve_pressed: bool,
 ) -> Element {
     let mut is_folded = use_signal(|| false);
@@ -1739,8 +1679,6 @@ fn has_step(plan: &[PlanStep], step_id: &str) -> bool {
     plan.iter().any(|step| step.id == step_id)
 }
 
-/// The agent's revision is planned with the rest, out of sight until the
-/// step it answers fails.
 fn with_revision_slot(plan: Vec<PlanStep>) -> Vec<PlanStep> {
     let has_revision = has_step(&plan, ADDED_STEP_ID);
     if has_revision {
@@ -1815,8 +1753,6 @@ fn events_of_step(step: &PlanStep, plan: &[PlanStep]) -> Vec<RunScriptStep> {
     events
 }
 
-/// The run follows the plan as approved, edits included: renamed, moved,
-/// removed and added steps.
 fn script_of(plan: &[PlanStep]) -> Vec<RunScriptStep> {
     let started = RunEvent::RunStarted { title: None };
     let mut script = vec![scripted(400, started)];
@@ -1896,9 +1832,6 @@ fn duration_of(script: &[RunScriptStep]) -> u64 {
     script.iter().map(|step| step.after).sum()
 }
 
-/// The demonstration approves the plan as it was proposed, so it knows how
-/// long that run takes: it holds for as long, then a moment more so the
-/// last check is seen landing, before the next round.
 fn demo_run_ms_of() -> f64 {
     let demo_plan = with_revision_slot(plan());
     let demo_script = script_of(&demo_plan);
@@ -1914,9 +1847,6 @@ fn plan_approved() -> RunEvent {
     }
 }
 
-/// Plays the script of the plan a person approved into the plan's run. The
-/// run hook keeps the script it starts with, where React swaps it, so each
-/// approval mounts a runner of its own that hands the run each snapshot.
 #[component]
 fn PlanRunner(
     script: Vec<RunScriptStep>,
@@ -1931,16 +1861,10 @@ fn PlanRunner(
     };
     let played = use_run_script(script, options);
     let snapshot = played.snapshot;
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|snapshot| on_change.call(snapshot)));
     rsx! {}
 }
 
-/// An agent's plan, approved and then followed step by step, with a step
-/// that fails and the revision the agent makes. The run is built from the
-/// plan a person approves, edits included, so its script is not known
-/// ahead: it plays into the run, and the demonstration only presses Approve
-/// plan and waits.
 #[component]
 pub fn Agent01() -> Element {
     let proposal = use_run_script(Vec::new(), RunScriptOptions::new(initial_run()));

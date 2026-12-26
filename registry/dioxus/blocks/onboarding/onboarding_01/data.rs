@@ -1,4 +1,3 @@
-/// The name of an invented workspace on its first day.
 pub const WORKSPACE_NAME: &str = "Solway Books";
 
 pub type StepId = &'static str;
@@ -8,10 +7,7 @@ pub struct SetupStep {
     pub id: StepId,
     pub title: &'static str,
     pub detail: &'static str,
-    /// What the button of the step says. A step that is done from the start
-    /// has none.
     pub action: Option<&'static str>,
-    /// A short how-to, for the steps that need one.
     pub how_to: Option<&'static [&'static str]>,
 }
 
@@ -65,7 +61,6 @@ pub const STEPS: &[SetupStep] = &[
     },
 ];
 
-/// The steps that are behind a person who has just signed up.
 pub const DONE_AT_FIRST: &[StepId] = &["workspace"];
 
 pub fn step_of(id: StepId) -> &'static SetupStep {

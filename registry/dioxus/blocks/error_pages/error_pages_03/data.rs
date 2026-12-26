@@ -17,7 +17,6 @@ pub struct Site {
     pub status_href: &'static str,
 }
 
-/// The planned maintenance, and how long it had run when the page loaded.
 pub struct MaintenanceWindow {
     pub planned_ms: f64,
     pub started_before_load_ms: f64,

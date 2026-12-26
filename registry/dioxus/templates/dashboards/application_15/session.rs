@@ -20,7 +20,6 @@ pub struct RunLive {
     pub note: &'static str,
 }
 
-/// Where each run of the agent stands, as React's `Record<RunId, RunLive>`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Runs {
     enrich: RunLive,
@@ -30,7 +29,6 @@ pub struct Runs {
 }
 
 impl Runs {
-    /// Where the run `id` stands.
     pub fn of(&self, id: RunId) -> RunLive {
         match id {
             RunId::Enrich => self.enrich,
@@ -313,7 +311,6 @@ const DEMO_DECIDES_AFTER_MS: f64 = 2000.0;
 
 const SWITCH_MS: f64 = 2600.0;
 
-/// The press of the demonstration on the task it ticks, `task-${DEMO_TASK}`.
 const DEMO_TASK_PRESS: &str = "task-proposal";
 
 fn layout_step(after: f64, layout: LayoutId) -> Step {
@@ -379,8 +376,6 @@ pub fn script() -> Vec<Step> {
     [opening(), closing()].concat()
 }
 
-/// Under reduced motion the figures are loaded, the agent's work is done and one person of the
-/// graph is open.
 pub fn resting() -> CrmState {
     let script = script();
     let finished = resting_of(initial(), &script, |state, action, _| {

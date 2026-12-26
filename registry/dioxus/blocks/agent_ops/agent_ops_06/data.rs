@@ -38,13 +38,11 @@ pub struct Endpoint {
     pub url: String,
     pub events: Vec<EventName>,
     pub secret: &'static str,
-    /// Deliveries of the last 24 hours, oldest hour first.
     pub hours: Vec<HourBucket>,
 }
 
 pub const HOURS: usize = 24;
 
-/// The shape of a working day: quiet at night, busy from mid-morning.
 const DAY_WAVE: [f64; HOURS] = [
     0.2, 0.15, 0.1, 0.1, 0.15, 0.3, 0.5, 0.75, 0.9, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.85, 0.75,
     0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25,
@@ -89,7 +87,6 @@ fn endpoint_of(
     }
 }
 
-/// Invented endpoints and secrets. The figures are illustrative.
 pub fn endpoints() -> Vec<Endpoint> {
     vec![
         endpoint_of(
@@ -120,7 +117,6 @@ pub fn endpoints() -> Vec<Endpoint> {
     ]
 }
 
-/// The secrets handed out by Create and by Rotate, in order.
 pub const NEW_SECRETS: [&str; 3] = [
     "whsec_Rb6nY2wE8qU4tK1mS9xF3vJ7pA5g2b8",
     "whsec_Lc4jP7sD1hX9zM3aQ6uW8eT2yN5k4f1",
@@ -140,8 +136,6 @@ pub struct Delivery {
     pub endpoint_id: &'static str,
     pub event: EventName,
     pub status: DeliveryStatus,
-    /// The HTTP status the endpoint answered with; none while the delivery
-    /// is on its way.
     pub code: Option<u32>,
     pub time: &'static str,
     pub ms: Option<u32>,
@@ -149,7 +143,6 @@ pub struct Delivery {
     pub response_body: &'static str,
 }
 
-/// What an endpoint answered.
 pub struct Answer {
     pub code: u32,
     pub ms: u32,
@@ -226,7 +219,6 @@ fn delivery_of(seed: DeliverySeed) -> Delivery {
 
 pub const FAILED_DELIVERY_ID: &str = "d-juniper-1";
 
-/// The failed delivery went out three times before the demo starts.
 const FAILED_SEED: DeliverySeed = DeliverySeed {
     attempt: 3,
     ..seed(
@@ -331,7 +323,6 @@ const SEEDS: [DeliverySeed; 12] = [
     ),
 ];
 
-/// Newest first within each endpoint.
 pub fn deliveries() -> Vec<Delivery> {
     let made = SEEDS.into_iter().map(delivery_of);
     made.collect()
@@ -373,7 +364,6 @@ fn run_data_of(event: EventName) -> JsonValue {
     }
 }
 
-/// The event a delivery carried.
 pub fn payload_of(delivery: &Delivery) -> JsonValue {
     let id = format!("evt_{}", delivery.id);
     let created = format!("2026-11-12T{}Z", delivery.time);
@@ -385,7 +375,6 @@ pub fn payload_of(delivery: &Delivery) -> JsonValue {
     ])
 }
 
-/// The headers every delivery is sent with; the signature is cut short.
 pub fn headers_of(delivery: &Delivery) -> JsonValue {
     let message_id = format!("msg_{}", delivery.id);
     let attempt = f64::from(delivery.attempt);

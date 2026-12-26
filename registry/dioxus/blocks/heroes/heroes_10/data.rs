@@ -38,7 +38,6 @@ pub const HERO: Hero = Hero {
     count_note: "Illustrative count",
 };
 
-/// The button's label in each state of the form: idle, busy and done.
 pub fn button_labels() -> MorphLabels {
     MorphLabels {
         idle: "Join the waitlist".to_string(),
@@ -72,7 +71,6 @@ pub const DEMO_NAMES: &[&str] = &[
 
 pub const BASE_COUNT: u32 = 2418;
 
-/// Avatars that show, and one more tucked under the counter while it leaves.
 pub const VISIBLE_COUNT: usize = 4;
 
 pub const KEPT_COUNT: usize = VISIBLE_COUNT + 1;

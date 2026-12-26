@@ -34,14 +34,10 @@ const SIGN_OUT_ALL: &str = "[data-sign-out-all]";
 
 const TWO_STEP: &str = "[data-two-step]";
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the selector of what it focuses.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Focuses what the selector finds in the block once the page has drawn it. A script moves the
-/// focus, since Dioxus desktop and mobile run Rust outside the page.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   const target = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`);
@@ -85,8 +81,6 @@ fn neighbour_of<'a>(others: &[&'a SignedInDevice], id: &str) -> Option<&'a Signe
     others.get(before_index).copied()
 }
 
-/// A device signed out takes its button with it: the focus goes to the next device, or to the
-/// list.
 fn focus_after_sign_out_of(devices: &[SignedInDevice], id: &str) -> String {
     let others: Vec<&SignedInDevice> = devices
         .iter()
@@ -109,9 +103,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = document::eval(&source);
 }
 
-/// A security page: the accounts that sign the person in, the devices signed in, and two-step
-/// verification. The last way in, every other device and two-step going off each ask before they
-/// go; the demonstration walks through all three sections.
 #[component]
 pub fn Settings05() -> Element {
     let session = use_session(SessionConfig::new(
@@ -219,7 +210,6 @@ pub fn Settings05() -> Element {
         focus_later(session.mark(), TWO_STEP);
     };
 
-    // A link or a check on its way belongs to the round it was asked for in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

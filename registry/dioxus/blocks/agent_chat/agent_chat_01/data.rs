@@ -8,10 +8,8 @@ pub const PROMPT: &str =
 
 pub const CONVERSATION_TITLE: &str = "Renewals at risk";
 
-/// The person who asks.
 pub const PERSON_NAME: &str = "Lena Brandt";
 
-/// A source the assistant reads, with the product it lives in.
 pub struct Source {
     pub id: &'static str,
     pub brand: BrandSlug,
@@ -67,7 +65,6 @@ pub fn plan() -> Vec<PlanStep> {
     ]
 }
 
-/// The mark of the product behind each tool, by tool name.
 pub fn call_brand_of(tool: &str) -> Option<BrandSlug> {
     match tool {
         "read_sheet" => Some(BrandSlug::GoogleDrive),
@@ -78,7 +75,6 @@ pub fn call_brand_of(tool: &str) -> Option<BrandSlug> {
     }
 }
 
-/// The email the assistant asks to send.
 pub struct Email {
     pub to: &'static str,
     pub subject: &'static str,

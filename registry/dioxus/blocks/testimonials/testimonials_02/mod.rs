@@ -28,8 +28,6 @@ enum Direction {
     Back,
 }
 
-/// `Auto` turns unless the system asks for reduced motion; a person's Play or Pause decides from
-/// then on.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Rotation {
     Auto,
@@ -78,13 +76,8 @@ const PLAYING_LINE: &str = "Quotes play again, a new one every 7 seconds";
 
 const STAGE: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] rounded-2xl p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] @2xl:p-10";
 
-/// What the stage script says when the stage comes in or out of view.
 const VIEW: &str = "view";
 
-/// Follows the stage, the parent of the panel whose id it receives, in and out of view as motion's
-/// `useInView` with `amount: 0.3` reads it, and the keyboard focus in and out of the section. It
-/// sends `["view", isInView]` and `["focus", isHeld]` until it receives anything. It runs in the
-/// page, since Dioxus desktop and mobile run Rust outside the webview.
 const WATCH_STAGE: &str = r#"
 const panelId = await dioxus.recv();
 const panel = document.getElementById(panelId);
@@ -143,7 +136,6 @@ fn blurred_at(x: f64) -> Target {
     }
 }
 
-/// The new quote comes from the side it travels from, and the old one leaves on the other.
 fn slide_motion_of(direction: Direction) -> PresenceMotion {
     let sign = sign_of(direction);
     let entering_x = sign * TRAVEL_PX;
@@ -201,7 +193,6 @@ fn spoken_slide_of(index: usize) -> String {
     )
 }
 
-/// Keeps what the stage script reports.
 async fn follow_stage(
     mut script: Eval,
     mut is_in_view: Signal<bool>,
@@ -220,7 +211,6 @@ async fn follow_stage(
     }
 }
 
-/// Tells the stage script to stop following.
 fn stop_watching(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -231,7 +221,6 @@ fn stop_watching(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// One quote of the stage, sliding in and out of its place.
 #[component]
 fn SlideLayer(index: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -246,9 +235,6 @@ fn SlideLayer(index: usize, presence: PresenceRow, motion: PresenceMotion) -> El
     }
 }
 
-/// A carousel of customer quotes that turns on its own while on screen: the bar of the current
-/// quote fills with the time it has left, a hover or the keyboard holds it, and Play or Pause, the
-/// arrows and the dots take over.
 #[component]
 pub fn Testimonials02() -> Element {
     let mut active_index = use_signal(|| 0_usize);
@@ -276,7 +262,6 @@ pub fn Testimonials02() -> Element {
 
     let mut stage_script = use_hook(|| CopyValue::new(None::<Eval>));
     let watched_panel = panel_id.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let script = document::eval(WATCH_STAGE);
         let _ = script.send(watched_panel.clone());
@@ -324,7 +309,6 @@ pub fn Testimonials02() -> Element {
         }
         show_by_person(index, direction_between(current, index));
     };
-    // Play while the keyboard is inside would otherwise wait for the focus to leave.
     let toggle_rotation = move |_: ()| {
         if is_rotating {
             rotation.set(Rotation::Off);

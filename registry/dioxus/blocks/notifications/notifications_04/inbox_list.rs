@@ -15,8 +15,6 @@ use super::data::{DAY_ORDER, DayGroup, InboxFilter, InboxItem, NotificationKind,
 use super::glyphs::{IssueTypeGem, SenderAvatar};
 use super::motion_parts::{UnreadDot, row_collapse_of};
 
-/// Moves the focus to the row `step` away from the focused one, held
-/// between the first and the last row of the inbox.
 const MOVE_ROW_FOCUS: &str = r#"
 const step = await dioxus.recv();
 const active = document.activeElement;
@@ -62,7 +60,6 @@ const FILTERS: &[FilterOption] = &[
     },
 ];
 
-/// What the list says when a filter leaves it empty.
 struct EmptyCopy {
     title: &'static str,
     text: &'static str,
@@ -110,8 +107,6 @@ fn step_of(key: &Key) -> i32 {
     0
 }
 
-/// The notifications of one day. A day that leaves keeps the rows it last
-/// had while it closes.
 #[derive(Clone, PartialEq)]
 struct DayBlock {
     day: DayGroup,
@@ -183,7 +178,6 @@ fn empty_filters_of(is_empty: bool, filter: InboxFilter) -> Vec<InboxFilter> {
     vec![filter]
 }
 
-/// Only the Unread tab carries a count, so only it needs a spoken label.
 fn tab_label_of(filter: InboxFilter, unread_count: usize) -> Option<String> {
     if filter != InboxFilter::Unread {
         return None;
@@ -200,8 +194,6 @@ fn shows_count_of(filter: InboxFilter, unread_count: usize) -> bool {
     is_unread_tab && has_unread
 }
 
-/// The tint behind the selected row, travelling to the next one as a
-/// `layoutId` does.
 #[component]
 fn Indicator(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -215,9 +207,6 @@ fn Indicator(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// One notification: the sender, the task and what happened, opening on a
-/// press, with an archive action that shows on hover or focus. It folds
-/// open as it arrives and closed as it is archived.
 #[component]
 fn InboxRow(
     item: InboxItem,
@@ -298,8 +287,6 @@ fn InboxRow(
     }
 }
 
-/// The notifications of one day under its name and count. It folds open as
-/// its first notification arrives and closed as its last one leaves.
 #[component]
 fn DaySection(
     day: DayGroup,
@@ -347,8 +334,6 @@ fn DaySection(
     }
 }
 
-/// What the list says once a filter leaves nothing to show, with a way
-/// back to every notification on a filtered view.
 #[component]
 fn EmptyInbox(
     filter: InboxFilter,
@@ -388,8 +373,6 @@ fn EmptyInbox(
     }
 }
 
-/// The inbox: filter tabs, a way to read everything at once, and the
-/// notifications grouped by day, walked with the arrow keys.
 #[component]
 pub fn InboxList(
     items: Vec<InboxItem>,

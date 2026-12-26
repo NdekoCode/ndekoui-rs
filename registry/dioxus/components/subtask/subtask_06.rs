@@ -52,8 +52,6 @@ fn ChecklistRow(subtask: Subtask, on_toggle: EventHandler<String>) -> Element {
     }
 }
 
-/// Sub-tasks folded under a meter: one segment fills per sub-task done, and
-/// the header opens the list.
 #[component]
 pub fn Subtask06() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

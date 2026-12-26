@@ -22,7 +22,6 @@ const PRESS_AFTER_MS: f64 = 1500.0;
 
 const LOOP_AFTER_MS: f64 = 3600.0;
 
-/// What the demonstration and the claim buttons change.
 #[derive(Clone, Copy)]
 struct OfferState {
     claimed: Signal<Claimed>,
@@ -52,7 +51,6 @@ fn with_claim(mine: &mut Vec<PerkId>, id: PerkId) {
     mine.push(id);
 }
 
-/// Other people take `count` spots of a perk, up to its cap.
 fn join(state: OfferState, id: PerkId, count: u32) {
     let mut claimed = state.claimed;
     let current = *claimed.peek();
@@ -60,8 +58,6 @@ fn join(state: OfferState, id: PerkId, count: u32) {
     claimed.set(next);
 }
 
-/// Claims one spot of a perk for the reader, unless it is theirs already
-/// or full.
 fn claim(state: OfferState, id: PerkId) {
     let is_mine = state.mine.peek().contains(&id);
     let perk = perk_of(id);
@@ -87,9 +83,6 @@ fn reset_demonstration(state: OfferState) {
     message.set(String::new());
 }
 
-/// A launch offer with three perks, each with a capped number of spots: the
-/// counts climb as other people join, a claim takes a spot and marks the
-/// perk as yours, and a countdown shows when the offer ends.
 #[component]
 pub fn AiProduct04() -> Element {
     let state = OfferState {

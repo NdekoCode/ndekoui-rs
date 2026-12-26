@@ -24,7 +24,6 @@ const BILLING_OPTIONS: [BillingOption; 3] = [
     },
 ];
 
-/// A radio group and its labels dimmed because they cannot be changed.
 #[component]
 pub fn Radio03() -> Element {
     let id = use_id();

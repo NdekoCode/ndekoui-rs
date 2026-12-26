@@ -37,7 +37,6 @@ fn MastercardMark() -> Element {
     }
 }
 
-/// A switch card for a saved card, led by its brand mark.
 #[component]
 pub fn Switch16() -> Element {
     let id = use_id();

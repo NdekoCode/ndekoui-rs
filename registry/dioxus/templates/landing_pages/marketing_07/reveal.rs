@@ -2,8 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::ui::settle::Settle;
 
-/// A section's content that settles in, item after item, the first time it
-/// comes on screen.
 #[component]
 pub fn Reveal(class: &'static str, group_class: &'static str, children: Element) -> Element {
     let mut is_seen = use_signal(|| false);

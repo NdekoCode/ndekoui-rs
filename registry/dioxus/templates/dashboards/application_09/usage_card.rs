@@ -46,8 +46,6 @@ fn bar_style_of(color: &str, share: f64) -> String {
     format!("background-color: {color}; transform: scaleX({share})")
 }
 
-/// The ring eases to its new length once per run, which is the only time
-/// it is painted again.
 #[component]
 fn UsageRing(share: f64) -> Element {
     let percent = percent_of(share);
@@ -86,7 +84,6 @@ fn UsageRing(share: f64) -> Element {
     }
 }
 
-/// One agent's spend this month, with its part of the budget as a bar.
 #[component]
 fn AgentSpend(agent_id: AgentId, amount: f64) -> Element {
     let agent = agent_of(agent_id);
@@ -110,8 +107,6 @@ fn AgentSpend(agent_id: AgentId, amount: f64) -> Element {
     }
 }
 
-/// What the month cost so far against the budget, and the part of each
-/// agent.
 #[component]
 pub fn UsageCard(spend: [f64; AGENT_COUNT]) -> Element {
     let title_id = use_id();

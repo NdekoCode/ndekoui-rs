@@ -7,13 +7,10 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// motion's `easeOut`, which a transition without an `ease` takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
-/// How motion fades an element that carries no transition.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// How long a segment moves at a `speed_segment` of 1, in seconds.
 const SEGMENT_DURATION: f64 = 0.3;
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
@@ -30,7 +27,6 @@ const OPAQUE: Look = Look {
     ..Look::NONE
 };
 
-/// How the segments move, from a list of ready looks.
 #[allow(dead_code, reason = "an app uses only some of the presets")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextEffectPreset {
@@ -42,7 +38,6 @@ pub enum TextEffectPreset {
     Slide,
 }
 
-/// What moves on its own: each word, each letter or each line.
 #[allow(dead_code, reason = "an app uses only some of the segments")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextEffectPer {
@@ -52,7 +47,6 @@ pub enum TextEffectPer {
     Line,
 }
 
-/// The element `TextEffect` draws, as its `as` prop.
 #[allow(dead_code, reason = "an app draws only some of the elements")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextEffectAs {
@@ -61,24 +55,15 @@ pub enum TextEffectAs {
     H3,
 }
 
-/// How the segments look and move, instead of a preset.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TextEffectVariants {
-    /// How a segment looks before it enters. With several looks, the
-    /// segments take them in turn.
     pub hidden: Vec<Look>,
-    /// How it looks once it is in.
     pub visible: Look,
-    /// How it looks once it has left.
     pub exit: Look,
-    /// How it moves: the ease of a tween, whose length stays the one
-    /// `speed_segment` gives, or a spring.
     pub transition: Option<Transition>,
-    /// How long each segment waits after the one before, in seconds.
     pub stagger: Option<f64>,
 }
 
-/// Where the segments stand.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Phase {
     Hidden,
@@ -86,7 +71,6 @@ enum Phase {
     Leaving,
 }
 
-/// How the segments move, once every prop is read.
 #[derive(Clone, PartialEq)]
 struct Plan {
     hidden: Vec<Look>,
@@ -98,8 +82,6 @@ struct Plan {
 }
 
 impl Plan {
-    /// The style of the segment at `index` of `count`: they enter from the
-    /// first to the last and leave from the last to the first.
     fn style_of(&self, phase: Phase, index: usize, count: usize, reduce: bool) -> String {
         match phase {
             Phase::Hidden => self.hidden_look_of(index).style(),
@@ -121,7 +103,6 @@ impl Plan {
         look.copied().unwrap_or(Look::NONE)
     }
 
-    /// How long `count` segments take to enter or to leave, in seconds.
     fn total_of(&self, count: usize) -> f64 {
         let last_index = count.saturating_sub(1);
         let waiting = self.delay + last_index as f64 * self.stagger;
@@ -201,8 +182,6 @@ fn default_stagger_of(per: TextEffectPer) -> f64 {
     }
 }
 
-/// How a segment moves. The effect gives the length of a tween, as
-/// ndekoui's does.
 fn segment_transition_of(variant: Option<Transition>, duration: f64) -> Transition {
     match variant {
         None => Transition::tween(duration, EASE_OUT),
@@ -211,8 +190,6 @@ fn segment_transition_of(variant: Option<Transition>, duration: f64) -> Transiti
     }
 }
 
-/// The words of a text with the spaces between them, as
-/// `text.split(/(\s+)/)`: an even place holds a word, an odd one spaces.
 fn words_of(text: &str) -> Vec<String> {
     let mut segments = Vec::new();
     let mut segment = String::new();
@@ -239,7 +216,6 @@ fn segments_of(text: &str, per: TextEffectPer) -> Vec<String> {
     words_of(text)
 }
 
-/// How many segments move on their own.
 fn count_of(text: &str, per: TextEffectPer) -> usize {
     if per == TextEffectPer::Char {
         return text.chars().count();
@@ -247,8 +223,6 @@ fn count_of(text: &str, per: TextEffectPer) -> usize {
     segments_of(text, per).len()
 }
 
-/// The container fades in as its segments enter, and stays until they have
-/// all left.
 fn container_motion_of(transition: Transition, exit_duration: f64) -> PresenceMotion {
     let opaque = Target {
         opacity: Some(1.0),
@@ -268,7 +242,6 @@ fn container_motion_of(transition: Transition, exit_duration: f64) -> PresenceMo
     }
 }
 
-/// The caller's style, then the look of the presence.
 fn joined_style(style: Option<String>, look: String) -> String {
     let Some(style) = style else {
         return look;
@@ -276,50 +249,22 @@ fn joined_style(style: Option<String>, look: String) -> String {
     format!("{style};{look}")
 }
 
-/// A text that enters word by word, letter by letter or line by line, and
-/// leaves the other way round when `trigger` turns false. Screen readers
-/// hear the whole text. Under reduced motion the segments only fade.
 #[component]
 pub fn TextEffect(
-    /// The text to show.
-    #[props(into)]
-    text: String,
-    /// What moves on its own.
-    #[props(default)]
-    per: TextEffectPer,
-    /// The element the text is drawn in.
-    #[props(default)]
-    r#as: TextEffectAs,
-    /// How the segments look and move, instead of `preset`.
+    #[props(into)] text: String,
+    #[props(default)] per: TextEffectPer,
+    #[props(default)] r#as: TextEffectAs,
     variants: Option<TextEffectVariants>,
     #[props(into)] class: Option<String>,
-    /// How the segments move, from the ready looks.
-    #[props(default)]
-    preset: TextEffectPreset,
-    /// How long the first segment waits, in seconds.
-    #[props(default)]
-    delay: f64,
-    /// How fast the segments follow each other: 2 is twice as fast.
-    #[props(default = 1.0)]
-    speed_reveal: f64,
-    /// How fast each segment moves: 2 is twice as fast.
-    #[props(default = 1.0)]
-    speed_segment: f64,
-    /// Shows the text, or makes it leave.
-    #[props(default = true)]
-    trigger: bool,
-    /// Called once the segments have all entered, and once they have all
-    /// left.
+    #[props(default)] preset: TextEffectPreset,
+    #[props(default)] delay: f64,
+    #[props(default = 1.0)] speed_reveal: f64,
+    #[props(default = 1.0)] speed_segment: f64,
+    #[props(default = true)] trigger: bool,
     on_animation_complete: Option<EventHandler<()>>,
-    /// Called when the segments start to enter or to leave.
     on_animation_start: Option<EventHandler<()>>,
-    /// Classes of a wrapper around each segment, such as one that clips it.
-    #[props(into)]
-    segment_wrapper_class: Option<String>,
-    /// How the whole text fades in.
-    #[props(default = DEFAULT_FADE)]
-    container_transition: Transition,
-    /// How each segment moves, instead of `speed_segment`.
+    #[props(into)] segment_wrapper_class: Option<String>,
+    #[props(default = DEFAULT_FADE)] container_transition: Transition,
     segment_transition: Option<Transition>,
     #[props(into)] style: Option<String>,
 ) -> Element {
@@ -340,7 +285,6 @@ pub fn TextEffect(
     let mut latest_total = use_hook(|| CopyValue::new(total));
     latest_total.set(total);
     let mut has_played = use_hook(|| CopyValue::new(false));
-    // A text hidden from the start has nothing to play.
     let tell = use_reactive((&trigger,), move |(is_shown,)| {
         let is_first = !*has_played.peek();
         let has_nothing_to_play = is_first && !is_shown;
@@ -391,7 +335,6 @@ fn phase_of(has_entered: bool, is_shown: bool) -> Phase {
     Phase::Leaving
 }
 
-/// The text while it is on the page: entering, at rest or leaving.
 #[component]
 fn EffectText(
     presence: PresenceRow,
@@ -456,7 +399,6 @@ fn EffectText(
     }
 }
 
-/// How many places of the stagger a segment takes.
 fn segment_length_of(segment: &str, per: TextEffectPer) -> usize {
     if per == TextEffectPer::Char {
         return segment.chars().count();
@@ -505,7 +447,6 @@ fn wrapper_class_of(per: TextEffectPer) -> &'static str {
     "inline-block"
 }
 
-/// The segment in its wrapper, when the caller gives one a class.
 fn wrapped_view(content: Element, per: TextEffectPer, segment_class: Option<&str>) -> Element {
     let Some(segment_class) = segment_class else {
         return content;

@@ -40,8 +40,6 @@ fn package_manager_id_text(package_manager_id: PackageManagerId) -> &'static str
     }
 }
 
-/// A card with a package manager switch, the matching install command and a
-/// copy button whose icon swaps to a check.
 #[component]
 pub fn Ctas02() -> Element {
     let mut manager: Signal<PackageManagerId> = use_signal(|| DEFAULT_MANAGER);

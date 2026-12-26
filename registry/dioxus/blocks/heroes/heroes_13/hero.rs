@@ -7,7 +7,6 @@ use crate::components::ui::settle::{Settle, SettleItem};
 
 use super::data::HERO;
 
-/// The opening screen: the promise, and the two ways in.
 #[component]
 pub fn Hero() -> Element {
     let mut is_shown = use_signal(|| false);

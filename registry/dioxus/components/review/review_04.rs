@@ -35,7 +35,6 @@ use super::parts::keys::is_shortcut_key;
 use super::parts::path_parts::path_parts_of;
 use super::parts::use_container_width::use_container_width;
 
-/// What happened to a line of a hunk.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HunkLineKind {
     Context,
@@ -43,22 +42,18 @@ pub enum HunkLineKind {
     Added,
 }
 
-/// What the reader decided for a hunk.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum HunkVerdict {
     Kept,
     Rejected,
 }
 
-/// One column of code with both line numbers, or the old and new versions
-/// side by side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DiffLayout {
     Unified,
     Split,
 }
 
-/// A line of a hunk, with its number in each version that holds it.
 #[derive(Clone, PartialEq, Eq)]
 struct HunkLine {
     id: String,
@@ -68,7 +63,6 @@ struct HunkLine {
     new_number: Option<usize>,
 }
 
-/// A hunk of the agent's change.
 #[derive(Clone, PartialEq, Eq)]
 struct ReviewHunk {
     id: &'static str,
@@ -76,7 +70,6 @@ struct ReviewHunk {
     lines: Vec<HunkLine>,
 }
 
-/// Which numbers a placed line shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Side {
     Both,
@@ -84,7 +77,6 @@ enum Side {
     New,
 }
 
-/// A line placed in the grid of a hunk.
 #[derive(Clone, PartialEq, Eq)]
 struct Placement {
     key: String,
@@ -94,8 +86,6 @@ struct Placement {
     side: Side,
 }
 
-/// A hunk as written in a diff: each line starts with its sign, a space for
-/// context, a minus or a plus.
 struct HunkSource {
     id: &'static str,
     old_start: usize,
@@ -103,7 +93,6 @@ struct HunkSource {
     lines: &'static [&'static str],
 }
 
-/// A hunk the agent has started writing, with how many of its lines show.
 #[derive(Clone, PartialEq, Eq)]
 struct StreamedHunk {
     hunk: ReviewHunk,
@@ -111,8 +100,6 @@ struct StreamedHunk {
     is_streaming: bool,
 }
 
-/// Under this width of the piece, two columns of code would not fit, so the
-/// split folds back to unified.
 const SPLIT_MIN_WIDTH: f64 = 640.0;
 
 const NUMBER_CELL: &str =
@@ -284,7 +271,6 @@ fn sign_tone_of(kind: HunkLineKind) -> &'static str {
     }
 }
 
-/// What screen readers hear before a changed line; nothing for context.
 fn spoken_kind_of(kind: HunkLineKind) -> Option<&'static str> {
     match kind {
         HunkLineKind::Context => None,
@@ -328,7 +314,6 @@ fn layout_from(value: &str) -> DiffLayout {
     DiffLayout::Unified
 }
 
-/// A text to draw, or none when it is empty, as React draws nothing then.
 fn text_of(text: &str) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -354,8 +339,6 @@ fn unified_placements_of(lines: &[HunkLine]) -> Vec<Placement> {
     placed.collect()
 }
 
-/// Places the pending change from `row`: removed lines on the left, the
-/// added lines facing them on the right. Returns the next free row.
 fn flush(
     placements: &mut Vec<Placement>,
     row: usize,
@@ -386,8 +369,6 @@ fn flush(
     row + height
 }
 
-/// Context sits on both sides; each run of removed lines faces the added
-/// lines that replace it.
 fn split_placements_of(lines: &[HunkLine]) -> Vec<Placement> {
     let mut placements = Vec::new();
     let mut row = 1;
@@ -451,7 +432,6 @@ fn layout_transition_of(should_reduce_motion: bool) -> Transition {
     LAYOUT_SPRING
 }
 
-/// A line fades in and out, sliding to its new cell with the layout.
 fn cell_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     PresenceMotion {
         initial: FADED,
@@ -543,7 +523,6 @@ fn review_hunks() -> Vec<ReviewHunk> {
     SOURCES.iter().map(hunk_of).collect()
 }
 
-/// How many lines the hunks add and remove.
 fn totals_of(hunks: &[ReviewHunk]) -> (usize, usize) {
     let mut additions = 0;
     let mut deletions = 0;
@@ -721,15 +700,10 @@ fn bounded_index_of(current: Option<usize>, step: isize, count: usize) -> usize 
     bounded as usize
 }
 
-/// The hunk nodes the keys move the focus to.
 type HunkNodes = Signal<Vec<(&'static str, Rc<MountedData>)>>;
 
-/// Where the script takes the mark of the piece.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Whether the focus that just left an element stayed inside the piece,
-/// read once the next element has it. A Dioxus focus event carries no
-/// related target.
 const READ_FOCUS_INSIDE: &str = r#"
 await new Promise((resolve) => setTimeout(resolve));
 const root = document.querySelector(`[data-ndekoui-autoplay="__MARK__"]`);
@@ -754,8 +728,6 @@ fn reviewed_words_of(reviewed: usize, total: usize) -> Vec<WordRollWord> {
     ]
 }
 
-/// The order and cells of the placed lines, which they slide to when it
-/// changes.
 fn placements_key_of(placements: &[Placement]) -> String {
     let cells: Vec<String> = placements
         .iter()
@@ -782,7 +754,6 @@ fn focus_hunk(hunk_nodes: HunkNodes, hunk_id: &str) {
     });
 }
 
-/// Clears the current hunk once the focus has left the piece.
 fn track_focus_leaving(mark: Option<String>, current_id: Signal<Option<&'static str>>) {
     let Some(mark) = mark else {
         return;
@@ -818,7 +789,6 @@ fn is_streamed_done(streamed: &[StreamedHunk], hunk_id: &str) -> bool {
     entry.is_some_and(|found| !found.is_streaming)
 }
 
-/// A line of code with its numbers, its sign and what a screen reader hears.
 #[component]
 fn LineCell(placement: Placement) -> Element {
     let line = placement.line.clone();
@@ -870,7 +840,6 @@ fn LineCell(placement: Placement) -> Element {
     }
 }
 
-/// A line in its cell, fading in and out and sliding with the layout.
 #[component]
 fn PlacedCell(placement: Placement, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -886,7 +855,6 @@ fn PlacedCell(placement: Placement, presence: PresenceRow, motion: PresenceMotio
     }
 }
 
-/// The stamp of a verdict, popping in beside the header.
 #[component]
 fn VerdictStamp(verdict: HunkVerdict, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -912,8 +880,6 @@ fn VerdictStamp(verdict: HunkVerdict, presence: PresenceRow, motion: PresenceMot
     }
 }
 
-/// A hunk the reader keeps or rejects; it streams in line by line and
-/// folds away once rejected.
 #[component]
 fn HunkView(
     entry: StreamedHunk,
@@ -938,7 +904,6 @@ fn HunkView(
     let placements = placements_of(&visible, layout);
     let slide = use_layout_slide();
     let placements_key = placements_key_of(&placements);
-    // Measures the lines before the list below changes the page.
     slide.follow(&placements_key, &transition, reduce);
     let cells = use_presence_list(
         &placements,
@@ -1038,7 +1003,6 @@ fn HunkView(
     }
 }
 
-/// A hunk's row, fading in as the agent starts it.
 #[component]
 fn HunkItem(presence: PresenceRow, children: Element) -> Element {
     let presence = use_row_presence(presence, HUNK_FADE);
@@ -1052,10 +1016,6 @@ fn HunkItem(presence: PresenceRow, children: Element) -> Element {
     }
 }
 
-/// An agent's change streaming in hunk by hunk: the reader keeps or
-/// rejects each one with the buttons or the J, K, Y and N keys, then
-/// applies what was kept. Lines slide to their cells when the layout turns
-/// split.
 #[component]
 pub fn Review04() -> Element {
     let hunks = use_hook(review_hunks);

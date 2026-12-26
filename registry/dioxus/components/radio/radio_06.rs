@@ -70,7 +70,6 @@ fn Stars(rating: i32) -> Element {
     }
 }
 
-/// Filter reviews by star rating, each option with its count.
 #[component]
 pub fn Radio06() -> Element {
     let id = use_id();

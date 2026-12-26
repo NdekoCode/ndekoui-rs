@@ -11,7 +11,6 @@ use crate::components::ui::input::Input;
 use super::data::{DOCS, NAV, NavItem, NavSection};
 use super::matching::{MarkedPart, items_matching, marked_parts_of, words_of};
 
-/// A mark keeps the browser's yellow unless its background is set.
 const MARK: &str = "bg-primary/15 text-foreground rounded-[3px]";
 
 const LINK: &str = "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground block rounded-md px-2 py-1.5 text-[13px] transition-colors duration-100";
@@ -23,14 +22,11 @@ const CLEAR: &str = "text-muted-foreground absolute end-1 top-1/2 size-6 -transl
 const EVERY_PAGE: &str =
     "text-primary-ink rounded-sm text-xs font-medium underline-offset-4 hover:underline";
 
-/// Focuses the field it is given the id of.
 const FOCUS_FIELD: &str = r#"
 const id = await dioxus.recv();
 document.getElementById(id)?.focus();
 "#;
 
-/// Reads at once, before the list changes, whether the keyboard pressed the focused control, then
-/// takes the field's id and focuses that field when it did.
 const FOCUS_FIELD_FROM_KEYBOARD: &str = r#"
 const isFromKeyboard = document.activeElement?.matches(":focus-visible") ?? false;
 const id = await dioxus.recv();
@@ -69,7 +65,6 @@ fn part_of(part: MarkedPart) -> Element {
     }
 }
 
-/// The title with each searched word marked.
 #[component]
 fn Marked(text: &'static str, words: Vec<String>) -> Element {
     let parts = marked_parts_of(text, &words);
@@ -140,14 +135,11 @@ fn group_of(
     }
 }
 
-/// The pages of the docs by section, with a search that keeps the pages whose title holds every
-/// typed word.
 #[component]
 pub fn DocsNav(
     query: String,
     pressed: Option<&'static str>,
     on_search: EventHandler<String>,
-    /// Called when a page is picked, so a sheet that holds the list can close.
     on_pick: Option<EventHandler<()>>,
 ) -> Element {
     let search_id = use_id();
@@ -173,13 +165,11 @@ pub fn DocsNav(
         event.stop_propagation();
         on_search.call(String::new());
     };
-    // The clear control leaves with the search it cleared, so its field takes the focus back.
     let cleared_field = search_id.clone();
     let clear_search = move |_: MouseEvent| {
         on_search.call(String::new());
         run_on_field(FOCUS_FIELD, cleared_field.clone());
     };
-    // The empty state leaves with the search too: a keyboard goes back to the field.
     let emptied_field = search_id.clone();
     let show_every_page = move |_: MouseEvent| {
         run_on_field(FOCUS_FIELD_FROM_KEYBOARD, emptied_field.clone());

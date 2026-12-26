@@ -29,12 +29,6 @@ use self::session::{
 const EMPTY_TABLE: &str =
     "No change yet. Suggestions and comments are listed here as the agents make them.";
 
-/// Puts each agent's pointer on its paragraph, 18px below the paragraph's
-/// top and at its reach along it, each time the page changes size. A
-/// pointer whose agent is on no paragraph stays where it was. It takes the
-/// block's autoplay mark and, per agent, its key, its paragraph's key and
-/// its reach, and stops at its next message. A script measures them, since
-/// Dioxus desktop and mobile run Rust outside the page.
 const PLACE_POINTERS: &str = r#"
 const [mark, places] = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -63,7 +57,6 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// An agent's key, its paragraph's key, and its reach along the paragraph.
 type Place = (&'static str, &'static str, f64);
 
 fn view_segments() -> Vec<Segment> {
@@ -129,7 +122,6 @@ fn pointers_hidden_of(view: DocView) -> &'static str {
     ""
 }
 
-/// A change or the comment, as the table lists it.
 #[derive(Clone, Copy, PartialEq)]
 struct TableRow {
     key: &'static str,
@@ -170,7 +162,6 @@ fn rows_of(state: &DocState) -> Vec<TableRow> {
     rows
 }
 
-/// A change or the comment in the table, with its author and state.
 #[component]
 fn ChangeRow(row: TableRow) -> Element {
     let agent = agent_of(row.author);
@@ -199,7 +190,6 @@ fn ChangeRow(row: TableRow) -> Element {
     }
 }
 
-/// The changes and the comment as a table, each with where it stands.
 #[component]
 fn ChangeTable(rows: Vec<TableRow>) -> Element {
     if rows.is_empty() {
@@ -226,7 +216,6 @@ fn ChangeTable(rows: Vec<TableRow>) -> Element {
     }
 }
 
-/// An agent in the document's header, with what it does now.
 #[component]
 fn AgentLabel(agent: &'static DocAgent, action: &'static str) -> Element {
     rsx! {
@@ -238,7 +227,6 @@ fn AgentLabel(agent: &'static DocAgent, action: &'static str) -> Element {
     }
 }
 
-/// The key the paragraph carries, or one nothing carries.
 fn target_key_of(target: Option<ParagraphId>) -> &'static str {
     let Some(target) = target else {
         return "";
@@ -263,7 +251,6 @@ fn place_pointers(mark: String, places: Vec<Place>) -> Eval {
     running
 }
 
-/// Tells the script to stop placing the pointers.
 fn stop_placing(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -274,9 +261,6 @@ fn stop_placing(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// A brief two agents edit at once: each has a named pointer that glides
-/// to the paragraph it works on, a suggestion types itself as a tracked
-/// change, the reviewer comments in the margin, and the table lists it all.
 #[component]
 pub fn AgentReview05() -> Element {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -296,7 +280,6 @@ pub fn AgentReview05() -> Element {
     let mark = session.mark();
     let places = places_of(&state);
     let mut placing = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     let place = use_reactive((&mark, &places, &is_doc), move |(mark, places, _)| {
         stop_placing(placing);
         let Some(mark) = mark else {

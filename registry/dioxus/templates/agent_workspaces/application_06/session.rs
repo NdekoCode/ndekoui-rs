@@ -11,7 +11,6 @@ use super::data::{
     THOUGHT, THOUGHT_USD, ToolId, demo_file, demo_photo, effort_rate_of, seed_of, step_seed_of,
 };
 
-/// Where a turn of the agent stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TurnStage {
     Thinking,
@@ -36,7 +35,6 @@ pub enum StepStatus {
     Skipped,
 }
 
-/// A step of a turn, running, waiting or over.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepRun {
     pub id: StepId,
@@ -45,7 +43,6 @@ pub struct StepRun {
     pub ended_at: Option<f64>,
 }
 
-/// A message a person sent and what the agent did with it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Turn {
     pub id: usize,
@@ -62,8 +59,6 @@ pub struct Turn {
     pub thought_ended_at: Option<f64>,
 }
 
-/// What a message carries when it leaves the composer: settings change
-/// after it, so it keeps its own copy.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Outgoing {
     pub id: usize,
@@ -74,7 +69,6 @@ pub struct Outgoing {
     pub effort: Effort,
 }
 
-/// Why the composer refused what was asked of it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hint {
     None,
@@ -147,7 +141,6 @@ fn initial() -> WorkspaceState {
     }
 }
 
-/// Whether the agent still works on a turn.
 pub fn is_turn_busy(turn: Option<&Turn>) -> bool {
     let Some(turn) = turn else {
         return false;
@@ -163,7 +156,6 @@ pub fn is_busy(state: &WorkspaceState) -> bool {
     is_turn_busy(last)
 }
 
-/// Only the live session and a new one take messages.
 pub fn is_read_only(state: &WorkspaceState) -> bool {
     let is_live = state.active_id == LIVE_ID;
     let is_new = state.active_id == NEW_ID;
@@ -171,9 +163,6 @@ pub fn is_read_only(state: &WorkspaceState) -> bool {
     !is_writable
 }
 
-/// What Send would post now. A person who takes over halfway through the
-/// first question sends the whole question, not the half that was typed.
-/// None when there is nothing to send.
 pub fn sendable_text_of(state: &WorkspaceState) -> Option<String> {
     if is_read_only(state) {
         return None;
@@ -240,8 +229,6 @@ fn start_turn(state: WorkspaceState, outgoing: Outgoing, now: f64) -> WorkspaceS
     next
 }
 
-/// A turn that ends hands the floor to the first message that waited for
-/// it.
 fn drain_queue(state: WorkspaceState, now: f64) -> WorkspaceState {
     let mut next = state;
     loop {
@@ -380,7 +367,6 @@ fn is_step_running(turn: &Turn, id: StepId) -> bool {
     run.is_some_and(|run| run.status == StepStatus::Running)
 }
 
-/// The turn at `index` when it is at `stage`.
 fn turn_in(state: &WorkspaceState, index: usize, stage: TurnStage) -> Option<&Turn> {
     let turn = state.turns.get(index)?;
     let is_at_stage = turn.stage == stage;
@@ -546,7 +532,6 @@ fn answered(state: &WorkspaceState, index: usize, now: f64) -> WorkspaceState {
     drain_queue(paid, now)
 }
 
-/// A new session reuses the live one while nothing was sent in it.
 fn new_session_target(state: &WorkspaceState) -> &'static str {
     if state.turns.is_empty() {
         return LIVE_ID;
@@ -634,8 +619,6 @@ pub const WORD_MS: u32 = 55;
 
 pub const ANSWER_WORD_MS: u32 = 45;
 
-/// A stream is given a little longer than its words need, so its last
-/// word lands before the next step.
 const STREAM_MARGIN_MS: f64 = 200.0;
 
 const KEY_MS: u64 = 40;
@@ -679,8 +662,6 @@ fn demo_step(after: f64, action: WorkspaceAction) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
 
-/// The demonstration switches the tools on one after the other; the menu
-/// shows pressed for the first.
 fn tool_steps() -> Vec<Step> {
     let mut steps = Vec::new();
     for (index, id) in DEMO_TOOLS.into_iter().enumerate() {
@@ -775,8 +756,6 @@ fn closing() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the agent waits on its request, with the composer
-/// filled in and a follow-up in the queue.
 fn resting() -> WorkspaceState {
     let opening = opening();
     let asked = resting_of(initial(), &opening, apply_at);
@@ -786,9 +765,6 @@ fn resting() -> WorkspaceState {
     }
 }
 
-/// The workspace's session: the question is typed with its files, tools,
-/// skill and effort, the agent thinks and works, a follow-up waits in the
-/// queue, the agent asks before it sends the reminders, then answers both.
 pub fn session() -> SessionConfig<WorkspaceState, WorkspaceAction> {
     let mut script = opening();
     let closing = closing();

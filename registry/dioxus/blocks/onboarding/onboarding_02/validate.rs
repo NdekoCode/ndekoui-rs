@@ -2,8 +2,6 @@ use std::collections::BTreeMap;
 
 use super::data::{Fields, StepId};
 
-/// The fields a step checks, in the order they are read: the first one with
-/// an error is the one that is said and focused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum FieldName {
     Name,
@@ -14,7 +12,6 @@ pub enum FieldName {
 }
 
 impl FieldName {
-    /// The mark of the field's control, `data-field` in the markup.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Name => "name",
@@ -26,7 +23,6 @@ impl FieldName {
     }
 }
 
-/// The message of each field at fault, read in the order of `FieldName`.
 pub type Errors = BTreeMap<FieldName, String>;
 
 const SHORTEST_NAME: usize = 2;
@@ -46,13 +42,11 @@ fn is_slug_word(word: &str) -> bool {
     word.chars().all(is_slug_character)
 }
 
-/// Lowercase letters and numbers, in words joined by single hyphens.
 fn is_slug(text: &str) -> bool {
     let mut words = text.split('-');
     words.all(is_slug_word)
 }
 
-/// A space, a comma or a semicolon ends an address.
 pub fn is_separator(character: char) -> bool {
     let is_space = character.is_whitespace();
     let is_comma = character == ',';
@@ -60,8 +54,6 @@ pub fn is_separator(character: char) -> bool {
     is_space || is_comma || is_semicolon
 }
 
-/// Solway Books becomes solway-books: what an address can hold, and nothing
-/// else.
 pub fn slug_of(name: &str) -> String {
     let lowered = name.to_lowercase();
     let words = lowered.split(|character: char| !is_slug_character(character));
@@ -70,9 +62,6 @@ pub fn slug_of(name: &str) -> String {
     kept.join("-")
 }
 
-/// One @ with something before it, and a dot inside what follows. Read by
-/// hand, piece by piece, so a long pasted text can never make the check
-/// slow.
 fn is_email(text: &str) -> bool {
     let Some(at) = text.find('@') else {
         return false;
@@ -90,7 +79,6 @@ fn is_email(text: &str) -> bool {
     dot > 0 && dot < last_place
 }
 
-/// The length as JavaScript counts it, in UTF-16 units.
 fn length_of(text: &str) -> usize {
     text.encode_utf16().count()
 }
@@ -156,8 +144,6 @@ fn team_errors_of(fields: &Fields) -> Errors {
     Errors::new()
 }
 
-/// What keeps a step from being left with Next. The review step has nothing
-/// to check.
 pub fn errors_of(step: StepId, fields: &Fields) -> Errors {
     match step {
         "workspace" => workspace_errors_of(fields),
@@ -167,7 +153,6 @@ pub fn errors_of(step: StepId, fields: &Fields) -> Errors {
     }
 }
 
-/// The first field at fault and its message.
 pub fn first_error_of(errors: &Errors) -> Option<(FieldName, String)> {
     let (field, message) = errors.iter().next()?;
     Some((*field, message.clone()))
@@ -175,7 +160,6 @@ pub fn first_error_of(errors: &Errors) -> Option<(FieldName, String)> {
 
 pub struct Committed {
     pub invites: Vec<String>,
-    /// What could not be read as an address stays in the box.
     pub invite_draft: String,
     pub error: Option<String>,
 }
@@ -190,9 +174,6 @@ fn not_an_address_line_of(rejected: &[String]) -> String {
     format!("{first} and {others} more are not email addresses")
 }
 
-/// Turns what the address box holds into addresses: several can be pasted
-/// at once, separated by spaces, commas or semicolons. One that is already
-/// invited is not added twice.
 pub fn committed_invites(fields: &Fields) -> Committed {
     let pieces = fields.invite_draft.split(is_separator);
     let typed = pieces.filter(|piece| !piece.is_empty());

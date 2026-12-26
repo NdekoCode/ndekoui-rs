@@ -30,16 +30,13 @@ use crate::components::ui::live_region::LiveRegion;
 struct AskSeries {
     id: &'static str,
     name: &'static str,
-    /// One value per label.
     values: &'static [f64],
 }
 
-/// What the chart draws for one question.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct AskResult {
     id: &'static str,
     question: &'static str,
-    /// The lines the chart draws for this question, and the one its answer is about.
     series: &'static [AskSeries],
     focus_id: &'static str,
 }
@@ -54,12 +51,10 @@ const PLOT_HEIGHT: f64 = 150.0;
 
 const MAX_LINES: f64 = 3.0;
 
-/// The plot lays nothing out by its width: the frame measures it all the same.
 const UNMEASURED_WIDTH: f64 = 0.0;
 
 const FOCUS_COLOR: &str = "var(--primary)";
 
-/// The lines an answer is not about step back to a quarter of the text colour.
 const MUTED_COLOR: &str = "color-mix(in oklab, var(--foreground) 22%, transparent)";
 
 fn color_of(series: &AskSeries, focus_id: &str) -> &'static str {
@@ -178,9 +173,6 @@ fn spoken_reading_of(result: &AskResult, index: usize, label: &str) -> String {
     format!("{label}: {joined}")
 }
 
-/// Lines are keyed by their place in the result, not by their series: a follow-up brings other
-/// series, and each line then reshapes into the one that takes its place instead of being replaced.
-/// The line the answer is about is drawn once more on top, in colour.
 #[component]
 fn AnswerLines(result: AskResult, scale: Scale) -> Element {
     let focus = focus_of(&result);
@@ -207,28 +199,19 @@ fn AnswerLines(result: AskResult, scale: Scale) -> Element {
     }
 }
 
-/// A question about the data, an answer that streams in, and the lines it is about drawn in
-/// colour. Suggestions and the questions already asked sit under the field.
 #[component]
 fn AskData(
     #[props(into)] title: String,
-    /// One label per position: what the readout names and the axis writes.
     labels: Vec<String>,
-    /// What the chart draws now. A new result reshapes the same lines.
     result: AskResult,
-    /// The line that answers the question, as it arrives.
     answer: WordStream,
     question: String,
     on_question_change: Callback<String>,
     on_ask: Callback<String>,
-    /// Questions offered under the field. A follow-up to the current answer comes first.
     suggestions: Vec<&'static str>,
-    /// The questions already asked, to go back to one of them.
     history: Vec<AskedQuestion>,
     on_revisit: Callback<&'static str>,
-    /// Said under the field when a question has no answer: what to try next.
     hint: Option<String>,
-    /// Shows Ask held down, for a demonstration that presses it.
     is_ask_pressed: bool,
 ) -> Element {
     let mut has_asked = use_signal(|| false);
@@ -263,9 +246,7 @@ fn AskData(
     let has_positions = count > 0;
     let is_readout_shown = reading.is_active() && has_positions;
     let has_history = history.len() > 1;
-    // A new result mounts its words afresh, so they fade in again.
     let keyed_result = [result.id];
-    // An answer is said aloud once a person has asked for one: a demonstration stays silent.
     let ask_by_hand = use_callback(move |text: String| {
         has_asked.set(true);
         on_ask.call(text);
@@ -421,9 +402,7 @@ const BY_REGION: [AskSeries; 3] = [
 struct Canned {
     result: AskResult,
     answer: &'static str,
-    /// Words a typed question has to hold to get this answer.
     keywords: &'static [&'static str],
-    /// A follow-up only answers after the question it follows.
     follows: Option<&'static str>,
 }
 
@@ -516,8 +495,6 @@ fn is_out_of_turn(candidate: &Canned, current_id: &str) -> bool {
     follows != current_id
 }
 
-/// The answer to a typed question: a follow-up of the current answer first, then any question it
-/// names.
 fn match_of(question: &str, current_id: &str) -> Option<&'static Canned> {
     let text = question.to_lowercase();
     CANNED.iter().find(|candidate| {
@@ -528,7 +505,6 @@ fn match_of(question: &str, current_id: &str) -> Option<&'static Canned> {
     })
 }
 
-/// The follow-up of the current answer when it has one, then the other questions that stand alone.
 fn suggestions_for(current_id: &str) -> Vec<&'static str> {
     let follow_ups = CANNED
         .iter()
@@ -566,8 +542,6 @@ fn month_labels() -> Vec<String> {
     MONTHS.iter().map(|month| month.to_string()).collect()
 }
 
-/// Questions about revenue answered in a line that streams in, with the lines the answer is about
-/// drawn in colour. The demonstration asks a follow-up by region, then where ground was lost.
 #[component]
 pub fn Chart15() -> Element {
     let first_answer = canned_of(FIRST_ANSWER_ID);

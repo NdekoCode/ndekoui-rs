@@ -5,7 +5,6 @@ use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescriptio
 
 const ASPECT_RATIO: f64 = 16.0 / 9.0;
 
-/// A cropper whose crop area keeps a 16:9 ratio.
 #[component]
 pub fn ImageCropper03() -> Element {
     let image = use_placeholder_image();

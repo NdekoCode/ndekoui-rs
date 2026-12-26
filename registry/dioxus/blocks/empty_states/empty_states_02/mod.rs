@@ -30,7 +30,6 @@ const CLEAR_SEARCH: &str = "text-muted-foreground hover:bg-foreground/5 hover:te
 
 const ROLE_COUNT: &str = "bg-primary/10 text-primary-ink -me-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs";
 
-/// Every role id has its role in `ROLES`.
 fn role_name_of(role_id: RoleId) -> &'static str {
     let role = ROLES.iter().find(|role| role.id == role_id);
     let Some(role) = role else {
@@ -126,8 +125,6 @@ fn slot_of(has_matches: bool) -> &'static str {
     NO_MATCH_SLOT
 }
 
-/// A list that leaves keeps the people it last drew, as React keeps the
-/// element it rendered last while it leaves.
 fn kept_members_of(
     current: Vec<&'static Member>,
     previous: &[&'static Member],
@@ -138,7 +135,6 @@ fn kept_members_of(
     previous.to_vec()
 }
 
-/// The notice that leaves keeps the line it last drew.
 fn kept_line_of(query: &str, role_ids: &[RoleId], previous: Option<&String>) -> String {
     let line = empty_line_of(query, role_ids, MEMBERS.len());
     let Some(previous) = previous else {
@@ -187,8 +183,6 @@ fn NoMatch(line: String, on_clear: EventHandler<()>) -> Element {
     }
 }
 
-/// The people the search and the filter keep, or, once they keep nobody,
-/// the people the list drew last.
 #[component]
 fn MemberList(query: Signal<String>, role_ids: Signal<Vec<RoleId>>) -> Element {
     let mut kept = use_hook(|| CopyValue::new(Vec::<&'static Member>::new()));
@@ -202,7 +196,6 @@ fn MemberList(query: Signal<String>, role_ids: Signal<Vec<RoleId>>) -> Element {
     }
 }
 
-/// The notice, keeping the line it drew last once someone matches.
 #[component]
 fn KeptNoMatch(
     query: Signal<String>,
@@ -218,7 +211,6 @@ fn KeptNoMatch(
     }
 }
 
-/// The slot below the search, fading between the people and the notice.
 #[component]
 fn SwapSlot(
     slot: &'static str,
@@ -253,8 +245,6 @@ fn SwapSlot(
     }
 }
 
-/// A people list whose search and role filter match nobody, saying what is
-/// applied and how to get everyone back with Clear filters.
 #[component]
 pub fn EmptyStates02() -> Element {
     let mut query = use_signal(|| INITIAL_QUERY.to_string());

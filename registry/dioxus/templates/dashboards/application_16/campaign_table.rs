@@ -18,11 +18,8 @@ use super::data::{CAMPAIGNS, CHANNELS, Campaign, CampaignStatus, Channel};
 use super::format::{COUNT_FORMAT, MONEY_FORMAT, PRECISE_MONEY_FORMAT, format_with};
 use super::period_data::{CampaignTotals, PeriodData};
 
-/// Motion's own transition for a `layout` element that names none.
 const LAYOUT_TRANSITION: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
-/// The classes of `TableRow`: a campaign row is drawn as its own `tr` so it can slide to its
-/// new place, as motion's `motion.create(TableRow)` does.
 const TABLE_ROW: &str = "hairline-b border-border hover:bg-foreground/[0.025] data-[state=selected]:bg-primary/[0.06] transition-colors";
 
 const SORT_BUTTON: &str = "group/sort focus-visible:ring-ring/25 hover:text-foreground flex h-10 w-full cursor-pointer items-center gap-1 px-3 outline-none focus-visible:ring-[3px] focus-visible:ring-inset";
@@ -89,8 +86,6 @@ fn class_if(is_on: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// A figure that changes is drawn again and fades in: the whole table changes with the period,
-/// and a row that travels keeps plain text.
 #[component]
 fn Figure(text: String) -> Element {
     let keyed = [text];
@@ -101,7 +96,6 @@ fn Figure(text: String) -> Element {
     }
 }
 
-/// The head of one column: a button that sorts the table by it.
 struct SortHead {
     key: SortKey,
     label: &'static str,
@@ -136,7 +130,6 @@ fn sort_heads_of(
     heads
 }
 
-/// One campaign of the table, with its figures for the period.
 struct CampaignRow {
     id: &'static str,
     name: &'static str,
@@ -163,7 +156,6 @@ fn campaign_row_of(
     }
 }
 
-/// The campaigns of one channel under its subtotals.
 struct ChannelGroup {
     name: &'static str,
     dot_style: String,
@@ -213,7 +205,6 @@ fn channel_groups_of(
     groups
 }
 
-/// The order of every row, so the rows slide when it changes.
 fn layout_of(groups: &[ChannelGroup]) -> String {
     let keys: Vec<&str> = groups
         .iter()
@@ -222,8 +213,6 @@ fn layout_of(groups: &[ChannelGroup]) -> String {
     keys.join(";")
 }
 
-/// The campaigns grouped by channel with their subtotals. A column head sorts every group, and
-/// the rows slide to their new places.
 #[component]
 pub fn CampaignTable(
     data: &'static PeriodData,
@@ -240,7 +229,6 @@ pub fn CampaignTable(
     let heads = sort_heads_of(sort_key, sort_direction, pressed);
     let groups = channel_groups_of(data, sort_key, sort_direction, selected_id);
     let layout = layout_of(&groups);
-    // Measures the rows before the table below changes the page.
     slide.follow(&layout, &LAYOUT_TRANSITION, should_reduce_motion());
     rsx! {
         ChartCard {

@@ -67,7 +67,6 @@ fn PlusMinusTrigger(#[props(into)] class: Option<String>, children: Element) -> 
     }
 }
 
-/// Each question on its own card, with a plus that becomes a minus.
 #[component]
 pub fn Accordion12() -> Element {
     let default_value = vec!["export".to_string()];

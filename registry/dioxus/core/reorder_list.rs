@@ -11,19 +11,14 @@ use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// How a row settles in its place.
 const SETTLE: Transition = Transition::spring(0.3, 0.0);
 
-/// How much of a pull past the list a row follows.
 const DRAG_ELASTIC: f64 = 0.08;
 
-/// A row lifts a little while it is held.
 const LIFTED: &str = "scale(1.02)";
 
 const AT_REST: &str = "none";
 
-/// The list runs down the page, where the writing direction turns no arrow
-/// round.
 const IS_RIGHT_TO_LEFT: bool = false;
 
 const LIST: &str = "flex flex-col gap-2";
@@ -49,7 +44,6 @@ fn lift_of(is_held: bool, reduces_motion: bool) -> &'static str {
     AT_REST
 }
 
-/// The row's `transition`, once it has been held: the server writes none.
 fn lift_settle_of(has_lifted: bool) -> Vec<Attribute> {
     if !has_lifted {
         return Vec::new();
@@ -59,8 +53,6 @@ fn lift_settle_of(has_lifted: bool) -> Vec<Attribute> {
     vec![settle]
 }
 
-/// A dragged row stays above the others until it is back in its place, as
-/// `Reorder.Item` raises it.
 fn z_index_of(offset: Point) -> &'static str {
     let is_away = offset != Point { x: 0.0, y: 0.0 };
     if is_away {
@@ -76,26 +68,18 @@ fn tab_index_of(is_tab_stop: bool) -> &'static str {
     "-1"
 }
 
-/// The row the tab key stops on: the one focused last, or the first one
-/// while none was, as `Reorder.Group` keeps it.
 fn tab_stop_of(keys: &[String], active: Option<String>) -> Option<String> {
     let focused = active.filter(|key| keys.contains(key));
     focused.or_else(|| keys.first().cloned())
 }
 
-/// What the list shares with its rows.
 #[derive(Clone, Copy, PartialEq)]
 struct ListContext {
-    /// The rows' keys, in order, as of the last render.
     keys: CopyValue<Vec<String>>,
-    /// The key of the row focused last.
     active: Signal<Option<String>>,
-    /// The key of the row that takes the focus once the page has the order.
     row_focus: Signal<Option<String>>,
     area: DragArea,
-    /// Moves a row by its buttons, which announces the move.
     on_move: Callback<(usize, usize)>,
-    /// Moves a row by a drag or its keys.
     on_reorder: Callback<(usize, usize)>,
     on_press: Callback<()>,
     on_drag_end: Callback<PanInfo>,
@@ -117,13 +101,8 @@ fn ReorderRow(
     let mut row_focus = list.row_focus;
     let mut row = use_signal(|| None::<Rc<MountedData>>);
     let mut has_lifted = use_signal(|| false);
-    // Where the row stood when Space picked it up, for Escape to put it
-    // back.
     let mut grabbed_at = use_signal(|| None::<usize>);
-    // Whether the row itself has the focus: its own keys answer only then.
     let mut is_row_focused = use_hook(|| CopyValue::new(false));
-    // A row that changes place leaves the page for a moment: that blur
-    // keeps it picked up.
     let mut is_moving = use_hook(|| CopyValue::new(false));
     let lift = use_callback(move |_: PanInfo| has_lifted.set(true));
     let drag = use_drag(DragOptions {
@@ -138,7 +117,6 @@ fn ReorderRow(
         ..DragOptions::new(Some(DragDirection::Y))
     });
     let focused_key = item_key.clone();
-    // Focuses the row itself when its keys asked for it.
     use_effect(move || {
         let wanted = row_focus();
         let is_this_row = wanted.as_ref() == Some(&focused_key);
@@ -271,28 +249,15 @@ fn ReorderRow(
     }
 }
 
-/// A list put in order by dragging its rows by their handle, with the move
-/// buttons, or from the keyboard. The caller holds the items. The other
-/// rows slide out of the way; under reduced motion they change place at
-/// once.
 #[component]
 pub fn ReorderList<T: Clone + PartialEq + 'static>(
-    /// The items, in order.
     items: Vec<T>,
-    /// Runs with the items in their new order.
     on_reorder: EventHandler<Vec<T>>,
-    /// What tells an item from the others.
     get_key: Callback<T, String>,
-    /// The name of an item for screen readers.
     get_label: Callback<T, String>,
-    /// What the row of an item shows.
     render_item: Callback<T, Element>,
-    /// Classes for the list.
-    #[props(into)]
-    class: Option<String>,
-    /// The name of the list for screen readers.
-    #[props(into)]
-    aria_label: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] aria_label: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
@@ -311,7 +276,6 @@ pub fn ReorderList<T: Clone + PartialEq + 'static>(
         .collect();
     latest_items.set(items.clone());
     latest_keys.set(keys.clone());
-    // Before the render changes the page, the rows measure where they stand.
     slide.follow(&keys.join(" "), &SETTLE, should_reduce_motion());
     let mut announce = move |item: T, index: usize, count: usize| {
         let label = get_label.call(item);

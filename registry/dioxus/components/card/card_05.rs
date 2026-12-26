@@ -23,7 +23,6 @@ use super::parts::keys::{side_step_of, use_in_view, use_keyboard_arrival};
 use super::parts::people::{AMARA, JONAS, MEI, RAFAEL};
 use super::parts::sample_note::SampleNote;
 
-/// One quote of the story.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StoryQuote {
     pub id: &'static str,
@@ -43,10 +42,8 @@ const SIDE_HINT: &str = "text-muted-foreground pointer-events-none absolute inse
 
 const ROOT: &str = "group/story bg-card hairline-ring ring-border relative flex w-full cursor-pointer flex-col gap-4 rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The share of the card on screen that runs the story.
 const IN_VIEW_AMOUNT: f64 = 0.3;
 
-/// Where the scripts take the mark of the bar they fill.
 const MARK_SLOT: &str = "__MARK__";
 
 const DURATION_SLOT: &str = "__DURATION__";
@@ -55,8 +52,6 @@ const RUNNING_SLOT: &str = "__RUNNING__";
 
 const ORDER_SLOT: &str = "__ORDER__";
 
-/// Fills the bar as the browser's own animation, running or paused, and
-/// sends `true` once it is full. Any message cancels it.
 const START_FILL: &str = r#"
 const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
 if (!bar?.animate) {
@@ -76,21 +71,17 @@ await dioxus.recv();
 fill.cancel();
 "#;
 
-/// Plays or pauses the fill of the bar where it stopped.
 const TURN_FILL: &str = r#"
 const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
 bar?.__ndekouiFill?.__ORDER__();
 "#;
 
-/// Cancels the fill when the segment that started it goes away.
 struct FillWatch {
     watch: Eval,
 }
 
 impl Drop for FillWatch {
     fn drop(&mut self) {
-        // Any message cancels the fill, and a page already gone has
-        // nothing left to cancel.
         let _ = self.watch.send(false);
     }
 }
@@ -123,7 +114,6 @@ fn turn_fill(mark: &str, is_running: bool) {
     let order = order_of(is_running);
     let script = TURN_FILL.replace(MARK_SLOT, mark);
     let script = script.replace(ORDER_SLOT, order);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
@@ -134,16 +124,12 @@ fn mark_once_mounted(mark: &str, is_mounted: bool) -> Option<String> {
     Some(mark.to_string())
 }
 
-/// The segment of the quote on screen. The browser fills it by itself, so
-/// the clock of the story costs no render: it is paused and resumed where
-/// it stopped, and it says when it is full.
 #[component]
 fn ActiveFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> Element {
     let mark = use_id();
     let mut is_mounted = use_signal(|| false);
     let mut has_started = use_hook(|| CopyValue::new(false));
     let fill_mark = mark_once_mounted(&mark, is_mounted());
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|is_running| {
         if !is_mounted() {
             return;
@@ -166,14 +152,10 @@ fn ActiveFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> 
     }
 }
 
-/// One segment of the story's bar: full for a quote already read, filling
-/// for the quote on screen.
 #[component]
 fn StorySegment(
     position: usize,
     active_position: usize,
-    /// Nothing fills by itself: the segment of the quote on screen is drawn
-    /// full.
     is_still: bool,
     duration_ms: f64,
     is_running: bool,
@@ -196,7 +178,6 @@ fn StorySegment(
     }
 }
 
-/// The quote on screen, rising in as the one before leaves.
 #[component]
 fn QuoteFigure(quote: StoryQuote, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -264,8 +245,6 @@ fn is_space(key: &Key) -> bool {
     *key == Key::Character(" ".to_string())
 }
 
-/// The side of the card a click lands on: -1 for the left half, 1 for the
-/// right one.
 async fn side_of(card: Option<Rc<MountedData>>, pointer_x: f64) -> Option<isize> {
     let card = card?;
     let bounds = card.get_client_rect().await.ok()?;
@@ -277,18 +256,11 @@ async fn side_of(card: Option<Rc<MountedData>>, pointer_x: f64) -> Option<isize>
     Some(1)
 }
 
-/// Quotes that follow one another like stories: a bar fills under each
-/// one, a click on a side or an arrow key steps, and Space pauses. The
-/// story runs only while the card is on screen.
 #[component]
 fn StoryQuotes(
     quotes: Vec<StoryQuote>,
-    /// How long each quote stays before the next one, in milliseconds.
-    #[props(default = DEFAULT_DURATION_MS)]
-    duration_ms: f64,
-    /// Says the quotes are made up. Leave it out for real ones.
-    #[props(into)]
-    note: Option<String>,
+    #[props(default = DEFAULT_DURATION_MS)] duration_ms: f64,
+    #[props(into)] note: Option<String>,
     #[props(into, default = "Quotes".to_string())] label: String,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -301,16 +273,11 @@ fn StoryQuotes(
     let is_in_view = use_in_view(card_selector.clone(), IN_VIEW_AMOUNT);
     let is_visible = use_document_visible();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Nothing changes under a keyboard that has just arrived: the story
-    // holds, and Space plays it. Focus that moves inside the card changes
-    // nothing.
     let hold = use_callback(move |_: ()| is_paused.set(true));
     use_keyboard_arrival(card_selector, hold);
     let count = quotes.len();
     let active_index = wrap_index(index(), count);
     let stepped_quotes = quotes.clone();
-    // A person who steps is reading at their own pace: the story holds
-    // until they play it again.
     let step = use_callback(move |direction: isize| {
         let current = wrap_index(*index.peek(), count) as isize;
         let stepped = current + direction;
@@ -352,7 +319,6 @@ fn StoryQuotes(
         let next_index = wrap_index(stepped, count);
         index.set(next_index as isize);
     };
-    // A control inside the card answers its own clicks and does not step.
     let step_from_side = move |event: MouseEvent| {
         let pointer_x = event.client_coordinates().x;
         let card = root.cloned();
@@ -378,7 +344,6 @@ fn StoryQuotes(
             toggle_pause.call(());
         }
     };
-    // Space on the button presses it, and must not reach the card.
     let keep_space = move |event: KeyboardEvent| {
         if is_space(&event.key()) {
             event.stop_propagation();
@@ -521,7 +486,6 @@ fn quotes() -> Vec<StoryQuote> {
     ]
 }
 
-/// Customer quotes that play like stories, one bar segment per quote.
 #[component]
 pub fn Card05() -> Element {
     let kept = use_kept_height();

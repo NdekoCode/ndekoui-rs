@@ -78,8 +78,6 @@ fn variants_of(should_reduce_motion: bool) -> PresenceMotion {
     PROFILE_VARIANTS
 }
 
-/// The next person after each one, so a round ends on the first person and
-/// the loop shows no seam.
 fn index_after(index: usize) -> usize {
     let next = index + 1;
     next % MEMBERS.len()
@@ -97,7 +95,6 @@ fn member_index_of(member_id: &str) -> Option<usize> {
     MEMBERS.iter().position(|member| member.id == member_id)
 }
 
-/// The profile shown, entering as it is picked while the last one leaves.
 #[component]
 fn ProfileSlot(index: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -113,8 +110,6 @@ fn ProfileSlot(index: usize, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// One person at a time in full, picked from a row of faces. A
-/// demonstration walks round the team until the first press.
 #[component]
 pub fn TeamSections03() -> Element {
     let mut active_index = use_signal(|| 0_usize);

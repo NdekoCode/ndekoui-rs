@@ -60,7 +60,6 @@ fn assignee_names_of(people: &[Person]) -> String {
     first_names.join(" and ")
 }
 
-/// Below the large screen, only the part the switch picks shows.
 fn main_class_of(pane: &str) -> String {
     if pane != TASK_PANE {
         return cn(&["min-w-0", "max-lg:hidden"]);
@@ -75,7 +74,6 @@ fn conversation_class_of(pane: &str) -> String {
     cn(&[CONVERSATION])
 }
 
-/// The status, the people and the due date, one per line.
 #[component]
 fn FactsLine() -> Element {
     let people = assignees_of();
@@ -100,7 +98,6 @@ fn FactsLine() -> Element {
     }
 }
 
-/// The sub-tasks under their heading, with how many are done.
 #[component]
 fn SubtaskSection(
     subtasks: Vec<Subtask>,
@@ -130,8 +127,6 @@ fn SubtaskSection(
     }
 }
 
-/// Someone answers after a while: their typing row shows first, then turns
-/// into the reply.
 fn answer(
     timeouts: Timeouts,
     mut work: Signal<WorkState>,
@@ -161,9 +156,6 @@ fn answer(
     timeouts.schedule(start_typing, TYPING_STARTS_AFTER_MS);
 }
 
-/// A task on a wide page: its facts, description and sub-tasks beside the
-/// conversation, where teammates answer a comment; a switch picks one of
-/// the two on smaller screens.
 #[component]
 pub fn TaskDetail04() -> Element {
     let mut work = use_signal(first_state);

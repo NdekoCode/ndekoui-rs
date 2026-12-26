@@ -1,6 +1,3 @@
-//! What the image upload buttons share: the row that shows the picked
-//! file's name, and the readings of the picked image.
-
 use ndekoui_dioxus::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};
 
 use crate::components::hooks::use_file_upload::FileWithPreview;
@@ -52,7 +49,6 @@ const ROW_FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// How the row with the file's name opens and closes.
 pub fn row_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE_VARIANTS;

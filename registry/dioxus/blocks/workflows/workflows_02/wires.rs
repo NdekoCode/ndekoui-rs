@@ -17,35 +17,23 @@ const LAYER: &str = "pointer-events-none absolute top-0 left-0 size-px overflow-
 
 const WIRE: &str = "fill-none stroke-2 [stroke-linecap:round]";
 
-/// `cn(WIRE, 'opacity-70')`: a wire at rest among the others.
 const RESTING_WIRE: &str = "fill-none stroke-2 [stroke-linecap:round] opacity-70";
 
-/// `cn(WIRE, SETTLING)`: a wire that has just been made shows at full strength, then settles
-/// among the others.
 const SETTLING_WIRE: &str = "fill-none stroke-2 [stroke-linecap:round] opacity-70 transition-opacity duration-500 starting:opacity-100";
 
 const REFUSED_WIRE: &str =
     "fill-none stroke-2 [stroke-linecap:round] stroke-destructive [stroke-dasharray:4_5]";
 
-/// The stroke's dashes at `pathLength: 0`, as motion writes them.
 const NOT_DRAWN: &str = "0 1";
 
-/// The stroke's dashes at `pathLength: 1`.
 const DRAWN: &str = "1 1";
 
-/// `DRAW`: the dashes move over the 0.5 seconds the class gives, on `EASE_OUT_STRONG`, beside
-/// the opacity the class settles.
 const DRAW: &str = "transition-property:opacity, stroke-dasharray;transition-timing-function:var(--default-transition-timing-function), cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// `REACH`: the dashes move over 0.45 seconds, on `EASE_OUT_STRONG`.
 const REACH: &str = "transition:stroke-dasharray 450ms cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// Where `SHAKE_END` takes the mark of the refused wire.
 const MARK_SLOT: &str = "__MARK__";
 
-/// `SHAKEN` over `SHAKE`: the end of a refused wire moves four pixels each way, then back, in
-/// 0.34 seconds, each step on `EASE_OUT_STRONG`. A script plays it, since Dioxus desktop and
-/// mobile run Rust outside the page.
 const SHAKE_END: &str = r#"
 const ease = "cubic-bezier(0.23, 1, 0.32, 1)";
 const frames = [
@@ -70,10 +58,8 @@ const FADED: Target = Target {
     ..Target::NONE
 };
 
-/// motion's tween of `{ duration: 0.15 }`.
 const LEAVE_TWEEN: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
-/// `LEAVE`: a refused wire comes in as it is, and fades as it goes.
 const LEAVE: PresenceMotion = PresenceMotion {
     initial: OPAQUE,
     animate: OPAQUE,
@@ -94,7 +80,6 @@ fn stroke_style_of(port: PortType) -> String {
     format!("stroke:{color}")
 }
 
-/// Where a drawn stroke stands.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Look {
     NotDrawn,
@@ -102,7 +87,6 @@ enum Look {
     Drawn,
 }
 
-/// Reduced motion shows the stroke drawn from the start.
 fn first_look_of(should_reduce_motion: bool) -> Look {
     if should_reduce_motion {
         return Look::Drawn;
@@ -131,16 +115,12 @@ fn wire_class_of(arrival: Arrival) -> &'static str {
     SETTLING_WIRE
 }
 
-/// A stroke that draws itself once it mounts, as motion's `pathLength` from 0 to 1. Reduced motion
-/// shows it drawn.
 #[component]
 fn DrawnPath(path: String, stroke: String, class: &'static str, draw: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first_look = first_look_of(*should_reduce_motion.peek());
     let mut look = use_signal(|| first_look);
     let mut element = use_signal(|| None::<Rc<MountedData>>);
-    // Effects run once the page has the render, and never on the server. Reading the stroke's box
-    // makes the page take its first look, so the next one moves from it.
     use_effect(move || {
         let Some(mounted) = element() else {
             return;
@@ -170,7 +150,6 @@ fn DrawnPath(path: String, stroke: String, class: &'static str, draw: &'static s
     }
 }
 
-/// Only a wire made from a menu draws itself: one let go by a hand is already where it lands.
 #[component]
 fn WirePath(wire: PlacedWire) -> Element {
     let stroke = stroke_style_of(wire.port_type);
@@ -215,13 +194,10 @@ pub struct RefusedWire {
     pub end: Point,
 }
 
-/// A wire that was refused: it stays a moment, its end shakes once, then it leaves.
 #[component]
 fn RefusedMark(wire: RefusedWire, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, LEAVE);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run once the page has the render, and never on the server. The mark comes once the
-    // group has mounted.
     use_effect(move || {
         let Some(mark) = presence.mark() else {
             return;
@@ -249,7 +225,6 @@ fn RefusedMark(wire: RefusedWire, presence: PresenceRow) -> Element {
     }
 }
 
-/// The wire a pointer holds. Only this path draws again while the pointer moves.
 #[component]
 fn LivePath(live: ReadSignal<Option<HeldWire>>) -> Element {
     let Some(held) = live() else {
@@ -263,8 +238,6 @@ fn LivePath(live: ReadSignal<Option<HeldWire>>) -> Element {
     }
 }
 
-/// The wire the demonstration holds out, from its port to the node it aims at; a refused wire;
-/// and the wire a pointer holds.
 #[component]
 pub fn HeldLayer(
     demo: Option<HeldWire>,
@@ -280,7 +253,6 @@ pub fn HeldLayer(
     let rows = refused_rows.rows();
     rsx! {
         svg { "aria-hidden": "true", class: LAYER,
-            // Keyed on its path: another aim draws a new wire.
             for held in demo {
                 DrawnPath {
                     key: "{held.path}",

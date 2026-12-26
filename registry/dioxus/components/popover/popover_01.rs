@@ -33,7 +33,6 @@ const WIDGETS: [Widget; 4] = [
     },
 ];
 
-/// Checkboxes to pick widgets, with clear and apply.
 #[component]
 pub fn Popover01() -> Element {
     let mut shown_widgets: Signal<Vec<String>> = use_signal(Vec::new);

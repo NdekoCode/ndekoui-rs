@@ -23,7 +23,6 @@ fn Shortcut(keys: &'static [&'static str]) -> Element {
     }
 }
 
-/// Grouped actions with keyboard shortcuts and a submenu.
 #[component]
 pub fn Dropdown08() -> Element {
     let class = cn(&[&button_variants(

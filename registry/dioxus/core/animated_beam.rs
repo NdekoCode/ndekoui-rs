@@ -10,7 +10,6 @@ struct Point {
     y: f64,
 }
 
-/// The beam in its container's box, in pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct BeamGeometry {
     width: f64,
@@ -19,16 +18,12 @@ struct BeamGeometry {
     end: Point,
 }
 
-/// The length of the light, as a share of the beam.
 const HEAD_LENGTH: f64 = 0.35;
 
-/// The easing of the travel, then of the rest after it, as SVG writes them.
 const TRAVEL_SPLINES: &str = "0.77 0 0.175 1;0 0 1 1";
 
 const BEAM_CLASS: &str = "pointer-events-none absolute inset-0 size-full";
 
-/// Measures the container and both elements each time one of them changes
-/// its size, and says when the container comes on screen and leaves it.
 const MEASURE: &str = r#"
 function find(mark) {
   return document.querySelector(`[data-ndekoui-beam="${mark}"]`);
@@ -63,21 +58,14 @@ screen.observe(container);
 onClose(() => screen.disconnect());
 "#;
 
-/// Whether the container is on screen, or the size of the container then
-/// the centre of both elements in it.
 type Report = (Option<bool>, Option<(f64, f64, f64, f64, f64, f64)>);
 
-/// The number of the next element beams find.
 static NEXT_ANCHOR: AtomicU64 = AtomicU64::new(0);
 
 fn next_anchor_number() -> u64 {
     NEXT_ANCHOR.fetch_add(1, Ordering::Relaxed)
 }
 
-/// An element beams find in the page: their container, or one they start
-/// from or go to. A `BeamNode` takes it as `node_ref`; on an element of
-/// your own, write `"data-ndekoui-beam": anchor.mark()` and hand its
-/// `onmounted` event to `on_mounted`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct BeamAnchor {
     number: u64,
@@ -85,8 +73,6 @@ pub struct BeamAnchor {
 }
 
 impl BeamAnchor {
-    /// The value of the element's `data-ndekoui-beam` attribute. It comes
-    /// once the element has mounted, so the server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -97,21 +83,18 @@ impl BeamAnchor {
         Some(mark)
     }
 
-    /// Give it the element's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
     }
 }
 
-/// An anchor for one element.
 pub fn use_beam_anchor() -> BeamAnchor {
     let number = use_hook(next_anchor_number);
     let is_mounted = use_signal(|| false);
     BeamAnchor { number, is_mounted }
 }
 
-/// The script, once all three elements are in the page.
 fn script_of(container: BeamAnchor, from: BeamAnchor, to: BeamAnchor) -> Option<String> {
     let container_mark = container.mark()?;
     let from_mark = from.mark()?;
@@ -129,7 +112,6 @@ fn shifted_of(point: Point, offset: Point) -> Point {
     }
 }
 
-/// The curve from `start` to `end`, bent `curvature` pixels to its side.
 fn curved_path_of(start: Point, end: Point, curvature: f64) -> String {
     let delta_x = end.x - start.x;
     let delta_y = end.y - start.y;
@@ -153,7 +135,6 @@ fn point_along(start: Point, end: Point, progress: f64) -> Point {
     }
 }
 
-/// Where each end of the light goes: its tail, then its head.
 struct Travel {
     tail_from: Point,
     tail_to: Point,
@@ -175,8 +156,6 @@ fn travel_of(geometry: &BeamGeometry, reverse: bool) -> Travel {
     }
 }
 
-/// How the light goes along the beam, as SVG times it: one round is the
-/// travel, then the rest at its end.
 #[derive(Clone, PartialEq)]
 struct BeamTiming {
     round: String,
@@ -194,7 +173,6 @@ fn timing_of(duration: f64, delay: f64, repeat_delay: f64) -> BeamTiming {
     }
 }
 
-/// One coordinate of the light, from `from` to `to` in each round.
 #[component]
 fn Moving(attribute: &'static str, from: f64, to: f64, timing: BeamTiming) -> Element {
     let BeamTiming {
@@ -217,45 +195,20 @@ fn Moving(attribute: &'static str, from: f64, to: f64, timing: BeamTiming) -> El
     }
 }
 
-/// A line between two elements of a container, with a light that travels
-/// along it. The container must be positioned. The beam follows the
-/// elements as they move with the layout. Its light stops off screen, and
-/// under reduced motion only the line stays.
 #[component]
 pub fn AnimatedBeam(
-    /// The box the beam is drawn in, around both elements.
     container_ref: BeamAnchor,
-    /// The element the beam starts from.
     from_ref: BeamAnchor,
-    /// The element the beam goes to.
     to_ref: BeamAnchor,
-    /// How far the beam bends to its side, in pixels.
-    #[props(default)]
-    curvature: f64,
-    /// Sends the light the other way.
-    #[props(default)]
-    reverse: bool,
-    /// One travel, in seconds.
-    #[props(default = 3.0)]
-    duration: f64,
-    /// The wait before the first travel, in seconds.
-    #[props(default)]
-    delay: f64,
-    /// The rest between two travels, in seconds.
-    #[props(default = 1.0)]
-    repeat_delay: f64,
-    /// Moves the start sideways, in pixels from the element's centre.
-    #[props(default)]
-    start_x_offset: f64,
-    /// Moves the start down, in pixels from the element's centre.
-    #[props(default)]
-    start_y_offset: f64,
-    /// Moves the end sideways, in pixels from the element's centre.
-    #[props(default)]
-    end_x_offset: f64,
-    /// Moves the end down, in pixels from the element's centre.
-    #[props(default)]
-    end_y_offset: f64,
+    #[props(default)] curvature: f64,
+    #[props(default)] reverse: bool,
+    #[props(default = 3.0)] duration: f64,
+    #[props(default)] delay: f64,
+    #[props(default = 1.0)] repeat_delay: f64,
+    #[props(default)] start_x_offset: f64,
+    #[props(default)] start_y_offset: f64,
+    #[props(default)] end_x_offset: f64,
+    #[props(default)] end_y_offset: f64,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let id = use_id();
@@ -361,7 +314,6 @@ pub fn AnimatedBeam(
     }
 }
 
-/// The size of a `BeamNode`.
 #[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BeamNodeSize {
@@ -381,7 +333,6 @@ impl BeamNodeSize {
     }
 }
 
-/// What a `BeamNode` is made of.
 #[allow(dead_code, reason = "an app uses only some of the materials")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BeamNodeMaterial {
@@ -403,14 +354,10 @@ impl BeamNodeMaterial {
 
 const NODE_CLASS: &str = "relative z-10 grid shrink-0 place-items-center";
 
-/// A tile for an icon, for beams to start from and go to.
 #[component]
 pub fn BeamNode(
-    /// The tile's anchor, which an `AnimatedBeam` finds it by.
     node_ref: Option<BeamAnchor>,
-    /// What the tile is made of.
-    #[props(default)]
-    material: BeamNodeMaterial,
+    #[props(default)] material: BeamNodeMaterial,
     #[props(default)] size: BeamNodeSize,
     #[props(into)] class: Option<String>,
     children: Element,

@@ -194,7 +194,6 @@ fn row_icon_of(icon: Icon) -> Element {
     icon(props)
 }
 
-/// The assignees as one text, so a change of them slides the chips.
 fn layout_of(assignees: &[Person]) -> String {
     let ids: Vec<&str> = assignees.iter().map(|person| person.id).collect();
     ids.join(" ")
@@ -255,7 +254,6 @@ fn StatusMenu(status: Signal<StatusId>) -> Element {
     }
 }
 
-/// An assignee's chip, scaling in and out as they join or leave.
 #[component]
 fn AssigneeChip(person: Person, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -276,8 +274,6 @@ fn AssigneeChip(person: Person, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// The assignees' row: their chips slide as one joins or leaves, followed
-/// by a menu to add or remove them.
 #[component]
 fn AssigneesRow(assignee_ids: Signal<Vec<&'static str>>) -> Element {
     let mut assignee_ids = assignee_ids;
@@ -287,8 +283,6 @@ fn AssigneesRow(assignee_ids: Signal<Vec<&'static str>>) -> Element {
     let assignees = people_by_ids(&assignee_ids.read());
     let slide = use_layout_slide();
     let layout = layout_of(&assignees);
-    // Before the list pops its leaving chips, so the slide reads where the
-    // others stood.
     slide.follow(&layout, &LAYOUT_SLIDE, reduces_motion);
     let chips = use_presence_list(
         &assignees,
@@ -422,7 +416,6 @@ fn CommentRow(comment: Comment) -> Element {
     }
 }
 
-/// A comment's row, opening as it joins the list.
 #[component]
 fn CommentItem(comment: Comment, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -437,7 +430,6 @@ fn CommentItem(comment: Comment, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// Adds the draft as a comment, then empties it.
 fn post(mut comments: Signal<Vec<Comment>>, mut draft: Signal<String>) {
     let text = draft.read().trim().to_string();
     if text.is_empty() {
@@ -630,8 +622,6 @@ fn task_details(_: ()) -> Element {
     }
 }
 
-/// A task's details: properties, sub-issues and comments, with a comment
-/// field held at the bottom.
 #[component]
 pub fn Aside01() -> Element {
     rsx! {

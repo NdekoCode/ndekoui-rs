@@ -1,6 +1,3 @@
-//! Invites one person to the team by e-mail address: a typo or an address
-//! already invited is said under the field instead of being sent.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::UserRoundPlusIcon;
 use ndekoui_dioxus::use_id;
@@ -14,7 +11,6 @@ use crate::components::ui::popover::{
 
 const INVALID_ADDRESS: &str = "Enter an address like name@company.com";
 
-/// The characters JavaScript's `\s` matches.
 fn is_js_space(character: char) -> bool {
     matches!(
         character,
@@ -29,8 +25,6 @@ fn is_js_space(character: char) -> bool {
     )
 }
 
-/// Whether `value` reads as an e-mail address: no spaces, one `@`, and a
-/// dot inside the part after it.
 fn is_email(value: &str) -> bool {
     let has_space = value.chars().any(is_js_space);
     if has_space {
@@ -63,8 +57,6 @@ fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// Invites one person to the team by e-mail address: a typo or an address
-/// already invited is said under the field instead of being sent.
 #[component]
 pub fn InvitePopover(
     team_name: &'static str,
@@ -80,8 +72,6 @@ pub fn InvitePopover(
     let error_text = error();
     let has_error = error_text.is_some();
     let described_by = described_by_of(has_error, &error_id);
-    // The address field takes the focus as the popover opens, as
-    // `autoFocus` does, whatever opened it.
     let focus_target = field_id.clone();
     let focus_field = use_callback(move |_: Option<InteractionType>| {
         let target_id = focus_target.clone();

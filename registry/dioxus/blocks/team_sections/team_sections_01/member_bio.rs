@@ -28,9 +28,6 @@ fn clamp_of(is_open: bool) -> &'static str {
     "line-clamp-3"
 }
 
-/// A bio cut to three lines, with Read more when the cut hides something.
-/// Each resize measures it again; while it is open there is nothing to
-/// measure, so the last answer stands.
 #[component]
 pub fn MemberBio(
     name: &'static str,

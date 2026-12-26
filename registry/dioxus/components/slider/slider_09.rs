@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::ui::label::Label;
 use crate::components::ui::slider::Slider;
 
-/// Low and high written above the two ends of the track.
 #[component]
 pub fn Slider09() -> Element {
     let default_value = vec![50.0];

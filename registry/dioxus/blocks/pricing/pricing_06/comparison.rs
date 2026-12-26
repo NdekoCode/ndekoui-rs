@@ -23,7 +23,6 @@ pub fn format_price(amount: i32) -> String {
     format.format(value)
 }
 
-/// The featured plan carries the one primary action of the block.
 pub fn action_variant_of(plan: &Plan) -> ButtonVariant {
     if plan.is_featured {
         return ButtonVariant::Default;
@@ -31,7 +30,6 @@ pub fn action_variant_of(plan: &Plan) -> ButtonVariant {
     ButtonVariant::Outline
 }
 
-/// A check and a dash compare by kind, a value by its text.
 fn signature_of(cell: Cell) -> &'static str {
     match cell {
         Cell::Check => "check",
@@ -53,8 +51,6 @@ fn is_different(row: &Row) -> bool {
     !is_same_in_every_plan(row)
 }
 
-/// With Only differences on, a row every plan shares folds away; a group
-/// left with no row folds its title too.
 pub fn visible_rows_of(group: &'static Group, is_only_differences: bool) -> Vec<&'static Row> {
     let rows = group.rows.iter();
     if !is_only_differences {
@@ -88,8 +84,6 @@ fn hidden_summary_of(count: usize) -> String {
     format!("{rows} every plan shares {verb} hidden")
 }
 
-/// The line under the switch, and what a screen reader hears when a person
-/// flips it.
 pub fn filter_summary_of(is_only_differences: bool) -> String {
     if is_only_differences {
         let shared = shared_row_count();

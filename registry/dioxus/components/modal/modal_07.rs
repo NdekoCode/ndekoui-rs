@@ -40,7 +40,6 @@ const NEW_CODE_LABELS: ActionLabels = ActionLabels {
     done: Cow::Borrowed("New code ready"),
 };
 
-/// motion's transition for a `layout` change when the element names none.
 const CHIP_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const CODE_PART: &str =
@@ -95,8 +94,6 @@ fn is_domain_label(label: &str) -> bool {
     !is_empty && is_allowed
 }
 
-/// Whether `value` reads as a domain like company.com: labels of lowercase
-/// letters, digits and dashes, joined by dots, at least two of them.
 fn is_domain(value: &str) -> bool {
     let labels: Vec<&str> = value.split('.').collect();
     let has_two = labels.len() >= 2;
@@ -104,7 +101,6 @@ fn is_domain(value: &str) -> bool {
     has_two && all_valid
 }
 
-/// What keeps `domain` off the list, if anything.
 fn domain_problem_of(domain: &str, taken: &[String]) -> Option<String> {
     if !is_domain(domain) {
         return Some(format!("{domain} is not a domain like company.com"));
@@ -326,7 +322,6 @@ fn DomainSlot(taken_domains: Vec<String>, on_add: EventHandler<String>) -> Eleme
     }
 }
 
-/// The allowed domains as chips, then the slot that adds one.
 #[component]
 fn DomainList(domains: Signal<Vec<String>>) -> Element {
     let mut domains = domains;
@@ -336,8 +331,6 @@ fn DomainList(domains: Signal<Vec<String>>) -> Element {
     let listed = domains();
     let slide = use_layout_slide();
     let layout = listed.join(",");
-    // Before the list pops its leaving chips, so the slide reads where the
-    // others stood.
     slide.follow(&layout, &CHIP_SLIDE, reduces_motion);
     let chips = use_presence_list(&listed, String::clone, PresenceMode::PopLayout);
     let rows = chips.rows();
@@ -449,8 +442,6 @@ fn workspace_access(_: ()) -> Element {
     }
 }
 
-/// How people join without an invitation: a code to share, the work e-mail
-/// domains that let them in, and the role they get.
 #[component]
 pub fn Modal07() -> Element {
     rsx! {

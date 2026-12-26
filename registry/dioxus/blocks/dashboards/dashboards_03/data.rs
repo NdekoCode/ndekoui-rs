@@ -1,4 +1,3 @@
-/// A sprint the report covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SprintId {
     S21,
@@ -7,7 +6,6 @@ pub enum SprintId {
 }
 
 impl SprintId {
-    /// The value of the sprint's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::S21 => "s21",
@@ -17,7 +15,6 @@ impl SprintId {
     }
 }
 
-/// How a workstream is doing, as its lead reports it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Health {
     OnTrack,
@@ -25,7 +22,6 @@ pub enum Health {
     OffTrack,
 }
 
-/// How a health reads on screen: its label and the colour of its chip.
 pub struct HealthMeta {
     pub label: &'static str,
     pub color: &'static str,
@@ -69,7 +65,6 @@ pub struct Lead {
 pub struct WorkstreamFigures {
     pub workstream_id: &'static str,
     pub done: u32,
-    /// Blocked tasks are counted inside `open`.
     pub open: u32,
     pub blocked: u32,
     pub health: Health,
@@ -88,7 +83,6 @@ pub struct Sprint {
     pub range_label: &'static str,
     pub goal: &'static str,
     pub working_days: u32,
-    /// Working days already behind the team. Equal to `working_days` once the sprint is over.
     pub days_elapsed: u32,
     pub workstreams: &'static [WorkstreamFigures],
 }

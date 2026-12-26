@@ -85,7 +85,6 @@ fn glyph_key_of(is_collapsed: &bool) -> bool {
     *is_collapsed
 }
 
-/// The arrow of the toggle, pointing where the sidebar will go.
 #[component]
 fn ToggleGlyph(is_collapsed: bool) -> Element {
     if is_collapsed {
@@ -98,7 +97,6 @@ fn ToggleGlyph(is_collapsed: bool) -> Element {
     }
 }
 
-/// One glyph of the toggle: it pops out where it stood while the next one enters.
 #[component]
 fn GlyphRow(is_collapsed: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -114,7 +112,6 @@ fn GlyphRow(is_collapsed: bool, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// Collapses the sidebar to a rail of icons, or expands it again; its arrow turns with it.
 #[component]
 fn SidebarToggle(is_collapsed: bool, on_toggle: EventHandler<()>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -155,7 +152,6 @@ fn page_icon_of(page: &NavItem) -> Element {
     (page.icon)(props)
 }
 
-/// The first faces of the team, then how many more there are.
 #[component]
 fn AvatarStack(people: &'static [Person]) -> Element {
     let shown_count = people.len().min(STACK_LIMIT);
@@ -177,8 +173,6 @@ fn AvatarStack(people: &'static [Person]) -> Element {
     }
 }
 
-/// The bar above every page: the way to the sidebar and its toggle, where the page sits, and
-/// the team.
 #[component]
 pub fn TopBar(
     page: &'static NavItem,

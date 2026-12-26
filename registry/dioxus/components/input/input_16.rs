@@ -11,7 +11,6 @@ const BARE_INPUT: &str =
 
 const SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 w-(--hairline) shrink-0";
 
-/// A price with an inline currency sign and a segment for its code.
 #[component]
 pub fn Input16() -> Element {
     let class = cn(&[BARE_INPUT, "ps-6 tabular-nums"]);

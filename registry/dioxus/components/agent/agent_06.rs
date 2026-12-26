@@ -42,7 +42,6 @@ use super::parts::focus_later::focus_later;
 use super::parts::keyed_height::KeyedHeight;
 use super::parts::use_agent_announcement::use_agent_announcement;
 
-/// How the main agents are laid out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum FleetView {
     #[default]
@@ -66,7 +65,6 @@ impl FleetView {
         }
     }
 
-    /// The places of an item's parts, as the item's inline style.
     const fn grid_style(self) -> &'static str {
         match self {
             Self::Rows => {
@@ -122,7 +120,6 @@ fn views() -> Vec<Segment> {
     vec![Segment::new("rows", "Rows"), Segment::new("cards", "Cards")]
 }
 
-/// Which main agents show.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum FleetFilter {
     All,
@@ -164,7 +161,6 @@ impl FleetFilter {
     }
 }
 
-/// A main agent, the sub-agents it started and what they spent together.
 #[derive(Clone, Debug, PartialEq)]
 struct FleetEntry {
     agent: RunAgent,
@@ -172,17 +168,13 @@ struct FleetEntry {
     spend: f64,
 }
 
-/// What an item says when its sub-agents need someone, and its classes.
 struct Attention {
     class: &'static str,
     text: String,
 }
 
-/// Motion's own fade, which an opacity and a scale play when no transition
-/// names them.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// motion's default `easeOut`, which the quick exit takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const QUICK_EXIT: Transition = Transition::tween(0.14, EASE_OUT);
@@ -396,8 +388,6 @@ fn with_open(open_ids: &[String], agent_id: &str, is_open: bool) -> Vec<String> 
     next
 }
 
-/// What decides where each item sits: the layout and which agents show.
-/// An item travels only when it changes.
 fn layout_key_of(view: FleetView, entries: &[FleetEntry]) -> String {
     let ids: Vec<&str> = entries
         .iter()
@@ -412,8 +402,6 @@ fn main_pulsing_ids_of(entries: &[FleetEntry]) -> Vec<String> {
     pulsing_ids_of(&main_agents)
 }
 
-/// The clocks hold still while a gate above is closed. With no gate, they
-/// tick.
 fn is_gate_open(gate: Option<ClockGateContext>) -> bool {
     let Some(ClockGateContext(is_open)) = gate else {
         return true;
@@ -435,7 +423,6 @@ fn empty_filters_of(is_empty: bool, filter: FleetFilter) -> Vec<FleetFilter> {
     Vec::new()
 }
 
-/// Each filter and how many main agents it shows.
 fn filter_counts_of(
     entries: &[FleetEntry],
     approvals: &[ApprovalRequest],
@@ -448,14 +435,11 @@ fn filter_counts_of(
     counts
 }
 
-/// The sub-agent row the focus goes to once its pressed button leaves.
 fn focus_row(agent_id: String) {
     let selector = format!("[data-sub-agent=\"{agent_id}\"]");
     focus_later(selector);
 }
 
-/// Agents at work across the team: totals, a filter, rows or cards, and
-/// the sub-agents of each main agent in a fold.
 #[component]
 pub fn Agent06() -> Element {
     let timeouts = use_timeouts();
@@ -529,7 +513,6 @@ pub fn Agent06() -> Element {
     }
 }
 
-/// A figure over the whole fleet.
 #[component]
 fn FleetTotal(label: &'static str, note: Option<&'static str>, children: Element) -> Element {
     rsx! {
@@ -543,21 +526,15 @@ fn FleetTotal(label: &'static str, note: Option<&'static str>, children: Element
     }
 }
 
-/// The fleet: its totals, the filter and the layout, and the main agents.
-/// The demonstration holds the layout and the open folds, so they come
-/// from outside.
 #[component]
 fn AgentFleet(
     agents: Vec<RunAgent>,
     approvals: Vec<ApprovalRequest>,
-    /// What was spent today before these agents, added to theirs in the
-    /// total.
     earlier_spend: f64,
     on_approve: EventHandler<String>,
     on_retry: EventHandler<String>,
     view: FleetView,
     on_view_change: EventHandler<FleetView>,
-    /// The main agents whose sub-agents show.
     open_ids: Vec<String>,
     on_open_change: EventHandler<(String, bool)>,
     pressed_approve_id: Option<String>,
@@ -607,7 +584,6 @@ fn AgentFleet(
     let frame_class = cn(&[ITEM_TRANSITION, view.list_surface(), hidden_of(is_empty)]);
     let list_class = cn(&["relative", view.list_layout()]);
     let slide = use_layout_slide();
-    // Measures the items before the new layout changes the page.
     slide.follow(&layout_key, &spring, reduce);
     let rows = use_presence_list(
         &visible_entries,
@@ -707,7 +683,6 @@ fn AgentFleet(
     }
 }
 
-/// What shows when no main agent matches the filter.
 #[component]
 fn EmptyNote(
     filter: FleetFilter,
@@ -734,9 +709,6 @@ fn EmptyNote(
     }
 }
 
-/// A main agent: its picture, task, state, spend and clock, and the fold
-/// of its sub-agents. When the layout or the agents shown change, the
-/// whole item slides to its new place.
 #[component]
 fn FleetItem(
     entry: FleetEntry,
@@ -757,8 +729,6 @@ fn FleetItem(
     let panel_id = use_id();
     let gate = try_use_context::<ClockGateContext>();
     let is_watched = is_gate_open(gate);
-    // A closed fold keeps its rows in the page, so their clocks hold still
-    // until it opens.
     let are_sub_clocks_live = is_open && is_watched;
     let agent = entry.agent.clone();
     let has_sub_agents = !entry.sub_agents.is_empty();
@@ -854,8 +824,6 @@ fn FleetItem(
     }
 }
 
-/// The sub-agents of a main agent. Approve or Retry hands the focus to the
-/// row once the pressed button leaves.
 #[component]
 fn SubAgentList(
     owner_name: String,
@@ -884,7 +852,6 @@ fn SubAgentList(
     }
 }
 
-/// A sub-agent: its picture, state, task, actions, cost and clock.
 #[component]
 fn SubAgentRow(
     agent: RunAgent,
@@ -957,15 +924,12 @@ const CLAUSE_FINDER_ID: &str = "clause-finder";
 
 const SHARE_APPROVAL_ID: &str = "share-summary";
 
-/// The demonstration presses the fold of a main agent under this name and
-/// the agent's id.
 const TOGGLE_PREFIX: &str = "toggle:";
 
 const CODER_TOGGLE: &str = "toggle:coder";
 
 const REVIEWER_TOGGLE: &str = "toggle:reviewer";
 
-/// When the page loaded: the agents started minutes before.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -976,7 +940,6 @@ fn since(minutes: f64) -> f64 {
     loaded_at() - ago
 }
 
-/// A main agent at work.
 fn lead(agent: RunAgent, task: &str, cost_usd: f64, minutes: f64) -> RunAgent {
     RunAgent {
         parent_id: None,
@@ -988,7 +951,6 @@ fn lead(agent: RunAgent, task: &str, cost_usd: f64, minutes: f64) -> RunAgent {
     }
 }
 
-/// A sub-agent at work.
 fn helper(id: &str, name: &str, series: SeriesSlot, model: &str, parent_id: &str) -> RunAgent {
     RunAgent {
         id: id.to_string(),
@@ -1148,13 +1110,11 @@ fn task_patch(status: AgentState, task: &str) -> RunAgentPatch {
     }
 }
 
-/// What the fleet shows, as the script and the person move it.
 #[derive(Clone, Debug, PartialEq)]
 struct FleetState {
     run: RunSnapshot,
     view: FleetView,
     open_ids: Vec<String>,
-    /// The agents a person or the demonstration sent for a second try.
     retried_ids: Vec<String>,
 }
 
@@ -1222,8 +1182,6 @@ fn has_approved_share(state: &FleetState) -> bool {
     })
 }
 
-/// The script and the hand of a person may both land the same share: only
-/// the first one counts.
 fn with_share_landed(state: &FleetState, now: f64) -> FleetState {
     let is_running = has_status(state, CLAUSE_FINDER_ID, AgentState::Running);
     let is_sharing = is_running && has_approved_share(state);
@@ -1239,7 +1197,6 @@ fn with_share_landed(state: &FleetState, now: f64) -> FleetState {
     }
 }
 
-/// A second try starts its clock again: the times of the first try go.
 fn without_times(run: RunSnapshot, agent_id: &str) -> RunSnapshot {
     let mut next = run;
     for agent in next.agents.iter_mut() {
@@ -1276,8 +1233,6 @@ fn with_retry(state: &FleetState, agent_id: &str, now: f64) -> FleetState {
     }
 }
 
-/// The same for a retry: the script lands it, and so does the timer a
-/// person's click starts.
 fn with_retry_landed(state: &FleetState, agent_id: &str, now: f64) -> FleetState {
     let is_running = has_status(state, agent_id, AgentState::Running);
     let was_retried = state.retried_ids.iter().any(|retried| retried == agent_id);
@@ -1325,13 +1280,10 @@ fn apply_at(state: &FleetState, action: &FleetAction, now: f64) -> FleetState {
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream it.
 fn reducer(state: &FleetState, action: &FleetAction) -> FleetState {
     apply_at(state, action, now_ms())
 }
 
-/// The fleet started minutes ago, so its resting state is stamped on the
-/// same clock as its agents.
 fn apply_after_loading(state: &FleetState, action: &FleetAction, since_start: f64) -> FleetState {
     let at = loaded_at() + since_start;
     apply_at(state, action, at)
@@ -1342,8 +1294,6 @@ fn landing(after: f64, events: Vec<RunEvent>) -> FleetStep {
     SessionStep::new(after, action)
 }
 
-/// What the demonstration does on its own: a person who takes over finds
-/// the same controls, and the fleet goes on.
 fn demo(after: f64, action: FleetAction) -> FleetStep {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
@@ -1427,7 +1377,6 @@ fn session_config() -> SessionConfig<FleetState, FleetAction> {
     SessionConfig::new(reducer, first, resting, steps, LOOP_AFTER_MS)
 }
 
-/// The main agent whose fold the demonstration holds down.
 fn pressed_toggle_of(pressed: Option<&str>) -> Option<String> {
     let toggled = pressed?.strip_prefix(TOGGLE_PREFIX)?;
     Some(toggled.to_string())

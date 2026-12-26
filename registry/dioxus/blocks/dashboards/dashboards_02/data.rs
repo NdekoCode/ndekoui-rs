@@ -1,6 +1,5 @@
 use std::sync::LazyLock;
 
-/// A week the report covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WeekId {
     W43,
@@ -9,7 +8,6 @@ pub enum WeekId {
 }
 
 impl WeekId {
-    /// The value of the week's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::W43 => "w43",
@@ -19,7 +17,6 @@ impl WeekId {
     }
 }
 
-/// A member of the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MemberId {
     Amara,
@@ -30,7 +27,6 @@ pub enum MemberId {
 }
 
 impl MemberId {
-    /// The value of the member's option, also written in the export's file name.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Amara => "amara",
@@ -42,7 +38,6 @@ impl MemberId {
     }
 }
 
-/// A project the team tracks time on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ProjectId {
     Harbor,
@@ -54,7 +49,6 @@ pub enum ProjectId {
 }
 
 impl ProjectId {
-    /// The project's id, shown when the project has no name.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Harbor => "harbor",
@@ -80,7 +74,6 @@ pub struct Week {
     pub number: u32,
     pub range_label: &'static str,
     pub days: [WeekDay; 7],
-    /// Index of today in `days`, or `None` when the week is over. Days after it are ahead.
     pub today_index: Option<usize>,
 }
 
@@ -102,7 +95,6 @@ pub struct ProjectShare {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MemberWeek {
-    /// Minutes tracked from Monday to Sunday.
     pub days: [u32; 7],
     pub mix: &'static [ProjectShare],
 }
@@ -157,7 +149,6 @@ fn week_day_of(month: &'static str, first_date: u32, index: usize) -> WeekDay {
     }
 }
 
-/// The seven days of a week that stays inside one month.
 fn week_days(month: &'static str, first_date: u32) -> [WeekDay; 7] {
     std::array::from_fn(|index| week_day_of(month, first_date, index))
 }
@@ -257,7 +248,6 @@ pub static PROJECTS: [Project; 6] = [
     },
 ];
 
-/// The minutes and the project mix of one member in one week.
 pub fn member_week_of(member_id: MemberId, week_id: WeekId) -> MemberWeek {
     match (member_id, week_id) {
         (MemberId::Amara, WeekId::W43) => MemberWeek {

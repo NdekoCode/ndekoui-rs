@@ -26,38 +26,32 @@ use crate::components::ui::live_duration::ClockGate;
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// The agent behind a request: its name and its series colour.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PermissionAgent {
     pub name: &'static str,
     pub series: SeriesSlot,
 }
 
-/// A request an agent makes to run one exact command.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PermissionEntry {
     pub request: ApprovalRequest,
     pub agent: PermissionAgent,
     pub tool: &'static str,
-    /// One line on what could go wrong, shown under the risk.
     pub why: &'static str,
 }
 
-/// What was decided about a request.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PermissionDecision {
     Allowed,
     Denied,
 }
 
-/// The decision a demonstration holds down before it takes it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PermissionPress {
     Allow,
     Deny,
 }
 
-/// A decision taken, with how long it lasts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PermissionResult {
     pub decision: PermissionDecision,
@@ -71,15 +65,12 @@ struct CardActions {
     deny: Callback<()>,
 }
 
-/// Picks a scope or decides from outside, for a demonstration or a shortcut
-/// of the page.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PermissionRequestHandle {
     actions: CopyValue<Option<CardActions>>,
 }
 
 impl PermissionRequestHandle {
-    /// Picks how long the permission lasts, as the segmented switch does.
     pub fn pick_scope(&self, scope: ApprovalScope) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -102,7 +93,6 @@ impl PermissionRequestHandle {
     }
 }
 
-/// A handle for a permission card, kept for the life of the component.
 pub fn use_permission_request_handle() -> PermissionRequestHandle {
     let actions = use_hook(|| CopyValue::new(None));
     PermissionRequestHandle { actions }
@@ -179,7 +169,6 @@ fn result_line_of(decision: PermissionDecision, scope: ApprovalScope, agent_name
     format!("allowed {words}")
 }
 
-/// What a decided request turns into: the command and what became of it.
 #[component]
 fn ResultLine(entry: PermissionEntry, result: PermissionResult) -> Element {
     let is_allowed = result.decision == PermissionDecision::Allowed;
@@ -204,9 +193,6 @@ fn ResultLine(entry: PermissionEntry, result: PermissionResult) -> Element {
     }
 }
 
-/// The request itself: who asks, the exact command, its risk, how long the
-/// permission lasts, and Allow or Deny. Enter on the card allows, Escape
-/// anywhere in it denies.
 #[component]
 fn RequestBody(
     entry: PermissionEntry,
@@ -219,8 +205,6 @@ fn RequestBody(
     let title_id = use_id();
     let keys_id = use_id();
     let warning_id = use_id();
-    // Focus events do not bubble: this is true only while the card itself
-    // holds the focus, as `event.target === event.currentTarget` in React.
     let mut is_card_focused = use_signal(|| false);
     let risk = entry.request.risk;
     let command = command_of(&entry);
@@ -325,23 +309,18 @@ fn RequestBody(
     }
 }
 
-/// The scope picked for one request.
 #[derive(Clone, Debug, PartialEq)]
 struct PickedScope {
     entry_id: String,
     scope: ApprovalScope,
 }
 
-/// A new request starts from its own suggested scope, never from the last
-/// one picked.
 fn picked_of(entry: &PermissionEntry) -> PickedScope {
     let scope = entry.request.scope.unwrap_or(ApprovalScope::Once);
     let entry_id = entry.request.id.clone();
     PickedScope { entry_id, scope }
 }
 
-/// The scope `picked` holds while it belongs to `entry`, else the entry's
-/// own suggested one.
 fn scope_of(picked: &PickedScope, entry: &PermissionEntry) -> ApprovalScope {
     let is_for_entry = picked.entry_id == entry.request.id;
     if is_for_entry {
@@ -350,7 +329,6 @@ fn scope_of(picked: &PickedScope, entry: &PermissionEntry) -> ApprovalScope {
     picked_of(entry).scope
 }
 
-/// What the card shows: the request, or what became of it.
 #[derive(Clone, Debug, PartialEq)]
 struct CardFace {
     entry: PermissionEntry,
@@ -390,7 +368,6 @@ fn face_content_of(
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -405,8 +382,6 @@ fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     }
 }
 
-/// A request to run an exact command, its risk and how long the permission
-/// lasts. Once a decision is taken, the card resizes into one result line.
 #[component]
 pub fn PermissionRequestCard(
     entry: PermissionEntry,
@@ -517,8 +492,6 @@ fn requests() -> Vec<PermissionEntry> {
 
 const NEXT_REQUEST_MS: u64 = 1800;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: u64 = 2200;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
@@ -532,9 +505,6 @@ fn announcement_of(entry: &PermissionEntry, result: Option<PermissionResult>) ->
     format!("{command}: {line}")
 }
 
-/// An agent asks to run an exact command with its risk, and the choice of
-/// how long it lasts unfolds a warning before the card resizes into what
-/// was allowed. The demonstration allows two requests and denies the third.
 #[component]
 pub fn Review02() -> Element {
     let entries = use_hook(requests);

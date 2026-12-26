@@ -19,7 +19,6 @@ pub enum ViewId {
 }
 
 impl ViewId {
-    /// The value of the view's tab.
     pub fn value(self) -> &'static str {
         match self {
             Self::All => "all",
@@ -67,7 +66,6 @@ impl SortColumn {
         }
     }
 
-    /// What the demonstration's presses call the column.
     pub fn key(self) -> &'static str {
         match self {
             Self::Name => "name",
@@ -77,8 +75,6 @@ impl SortColumn {
         }
     }
 
-    /// A column of figures starts from the largest; names and dates start
-    /// from the first.
     fn first_direction(self) -> SortDirection {
         match self {
             Self::Name => SortDirection::Asc,
@@ -116,8 +112,6 @@ pub enum BulkMode {
     Owners,
 }
 
-/// The owners a person assigned, by account. The others keep the owner of
-/// the data.
 pub type Owners = Vec<(&'static str, OwnerId)>;
 
 pub const PAGE_SIZE: usize = 8;
@@ -134,12 +128,8 @@ pub struct AccountsState {
     pub bulk_mode: BulkMode,
     pub owners: Owners,
     pub open_summaries: Vec<&'static str>,
-    /// A summary is written once: opened again, it is there at once.
     pub written_summaries: Vec<&'static str>,
-    /// The summary whose words are arriving.
     pub streaming_summary: Option<&'static str>,
-    /// Counts the changes of the rows on screen. Rows only fade in after
-    /// the first one, never on load.
     pub revision: u32,
     pub spoken: String,
 }
@@ -203,8 +193,6 @@ fn matches_every(account: &Account, filters: &[Filter]) -> bool {
     filters.iter().all(|filter| matches_filter(account, filter))
 }
 
-/// The accounts the filters keep, whatever the view. The tabs count from
-/// them.
 pub fn matching_of(filters: &[Filter]) -> Vec<&'static Account> {
     let accounts = ACCOUNTS.iter();
     accounts
@@ -226,8 +214,6 @@ fn order_of(first: &Account, second: &Account, column: SortColumn) -> Ordering {
     }
 }
 
-/// Two accounts level on the sorted column keep the order of their names,
-/// whatever the direction.
 fn compare_of(first: &Account, second: &Account, sort: Sort) -> Ordering {
     let order = order_of(first, second, sort.column);
     if order == Ordering::Equal {
@@ -276,7 +262,6 @@ fn result_of_state(state: &AccountsState) -> Vec<&'static Account> {
     result_of(&state.filters, state.view, state.sort)
 }
 
-/// The bar shows its actions again once nothing is selected.
 fn bulk_mode_for(selected: &[&'static str], mode: BulkMode) -> BulkMode {
     if selected.is_empty() {
         return BulkMode::Actions;
@@ -284,9 +269,6 @@ fn bulk_mode_for(selected: &[&'static str], mode: BulkMode) -> BulkMode {
     mode
 }
 
-/// The rows changed: the list starts again at its first page, and a
-/// selected account that left the list leaves the selection, so a bulk
-/// action never touches a row nobody can see.
 fn with_new_result(state: AccountsState, spoken_of: impl Fn(usize) -> String) -> AccountsState {
     let result = result_of_state(&state);
     let visible_ids: Vec<&'static str> = result.iter().map(|account| account.id).collect();
@@ -447,8 +429,6 @@ fn row_toggled(state: &AccountsState, id: &'static str) -> AccountsState {
     with_selection(state, selected)
 }
 
-/// The box of the header selects the rows of the page, or lets go of them
-/// when they all are.
 fn page_toggled(state: &AccountsState) -> AccountsState {
     let result = result_of_state(state);
     let rows = page_rows_of(&result, state.page);
@@ -588,8 +568,6 @@ fn typing_steps(text: &str, start_after: u64) -> Vec<Step> {
         .collect()
 }
 
-/// The two enterprise accounts of Europe that renew this quarter, and the
-/// one summarised at the end.
 const FIRST_ROW: &str = "greyfriars-bank";
 
 const SECOND_ROW: &str = "halden-works";
@@ -600,9 +578,6 @@ fn demo_step(after: f64, press: &'static str, action: AccountsAction) -> Step {
         .press(press)
 }
 
-/// A person does everything here, so every step is the demonstration's: a
-/// question becomes three chips, one is taken off, the two accounts that
-/// renew this quarter get a new owner, then the largest one is summarised.
 pub fn script() -> Vec<Step> {
     let steps = vec![
         demo_step(500.0, "ask", AccountsAction::Asked),
@@ -651,9 +626,6 @@ pub fn script() -> Vec<Step> {
     [typing_steps(ASK_EXAMPLE, 1200), steps].concat()
 }
 
-/// Under reduced motion the table rests where the script ends: two chips,
-/// the five accounts sorted by seats, two of them with their new owner, and
-/// the summary of the first one written out.
 pub fn resting() -> AccountsState {
     let mut state = initial();
     for step in script() {
@@ -666,6 +638,4 @@ pub fn resting() -> AccountsState {
     }
 }
 
-/// The summary takes about two seconds to arrive, then the table is left
-/// to read.
 pub const LOOP_AFTER_MS: f64 = 5600.0;

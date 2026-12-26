@@ -24,8 +24,6 @@ const DOT_ROUND_SECONDS: f64 = 1.2;
 
 const LINEAR: CubicBezier = CubicBezier::new(0.0, 0.0, 1.0, 1.0);
 
-/// The look a dot has before it breathes, as motion's first keyframe
-/// writes it.
 const DOT_FIRST_STYLE: &str = "opacity:0.25";
 
 const CONTENT_HIDDEN: Target = Target {
@@ -33,7 +31,6 @@ const CONTENT_HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The new content of a row fades in; the old one goes at once.
 const CONTENT_FADE: PresenceMotion = PresenceMotion {
     initial: CONTENT_HIDDEN,
     animate: Target {
@@ -47,8 +44,6 @@ const CONTENT_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Brings the end of the conversation into sight: at once the first time,
-/// then with a glide unless motion is reduced.
 const SCROLL_TO_END: &str = r#"
 const [mark, isFirst, behavior] = await dioxus.recv();
 const area = document.querySelector(`[data-ndekoui-conversation="${mark}"]`);
@@ -60,21 +55,18 @@ if (area && !isFirst) {
 }
 "#;
 
-/// Someone answering, drawn as a typing row until the reply arrives.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Typing {
     pub id: String,
     pub author_id: &'static str,
 }
 
-/// A comment, or the place of one still being typed.
 #[derive(Clone, Debug, PartialEq)]
 struct CommentItem {
     comment: TaskComment,
     is_typing: bool,
 }
 
-/// A row of the conversation: a comment or a change made around it.
 #[derive(Clone, Debug, PartialEq)]
 enum Item {
     Comment(CommentItem),
@@ -93,7 +85,6 @@ fn event_item_of(event: &WorkEvent) -> Item {
     Item::Event(event.clone())
 }
 
-/// The typing row sorts after everything else.
 fn typing_item_of(typing: &Typing) -> Item {
     let placeholder = TaskComment {
         id: typing.id.clone(),
@@ -140,7 +131,6 @@ fn by_time_then_order(first: &Item, second: &Item) -> Ordering {
     by_time.then(by_order)
 }
 
-/// Comments and the changes made around them, in the order they happened.
 fn items_of(comments: &[TaskComment], events: &[WorkEvent], typing: Option<&Typing>) -> Vec<Item> {
     let comment_items = comments.iter().map(comment_item_of);
     let shown_events = events.iter().filter(is_shown_event);
@@ -165,7 +155,6 @@ fn dot_plan(delay: f64) -> KeyframeLoop {
     KeyframeLoop::new(&values, timing)
 }
 
-/// A dot that breathes, a little after the one before it.
 #[component]
 fn TypingDot(delay: f64) -> Element {
     let looped = use_keyframe_loop(&dot_plan(delay));
@@ -179,7 +168,6 @@ fn TypingDot(delay: f64) -> Element {
     }
 }
 
-/// Three dots that breathe in turn; still under reduced motion.
 #[component]
 fn TypingDots() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -234,7 +222,6 @@ fn content_view_of(entry: &CommentItem) -> Element {
     }
 }
 
-/// What a comment row says: someone typing, or the comment itself.
 #[component]
 fn EntryContent(entry: CommentItem, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, CONTENT_FADE);
@@ -249,8 +236,6 @@ fn EntryContent(entry: CommentItem, presence: PresenceRow) -> Element {
     }
 }
 
-/// One row that holds the typing state, then becomes the comment once it
-/// is sent.
 #[component]
 fn CommentEntry(entry: CommentItem, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -279,7 +264,6 @@ fn CommentEntry(entry: CommentItem, presence: PresenceRow, motion: PresenceMotio
     }
 }
 
-/// A change made around the comments, in small type.
 #[component]
 fn EventLine(event: WorkEvent, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, FADE_PRESENCE);
@@ -302,7 +286,6 @@ fn EventLine(event: WorkEvent, presence: PresenceRow) -> Element {
     }
 }
 
-/// A row of the list: a comment entry or a change line.
 #[component]
 fn ItemRow(item: Item, presence: PresenceRow, motion: PresenceMotion) -> Element {
     match item {
@@ -335,9 +318,6 @@ fn comment_word_of(count: usize) -> String {
     "comments".to_string()
 }
 
-/// The comments of the task and the changes made around them, in the order
-/// they happened, with someone typing as they answer and the field to write
-/// to the team.
 #[component]
 pub fn ConversationPane(
     comments: Vec<TaskComment>,

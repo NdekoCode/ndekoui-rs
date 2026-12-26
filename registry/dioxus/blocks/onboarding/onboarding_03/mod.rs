@@ -35,15 +35,10 @@ use self::use_run_clock::use_run_clock;
 
 const LAST_INDEX: usize = PHASES.len() - 1;
 
-/// Where the focus script takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the focus script takes its selector.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Puts the focus on the element the selector finds in the block, on the
-/// next frame, once the page shows it. A script moves the focus, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   const root = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"]`);
@@ -89,7 +84,6 @@ fn continue_label_of(phase: PhaseId) -> &'static str {
     "Continue"
 }
 
-/// Linear, Linear and GitHub, Notion, Linear and GitHub.
 fn list_of(names: &[&str]) -> String {
     let Some((last, head)) = names.split_last() else {
         return String::new();
@@ -131,7 +125,6 @@ fn summary_of(phase: PhaseId, state: &WorkspaceState) -> String {
     }
 }
 
-/// Whether the last step is open on a run that is over.
 fn is_last_step_over_of(state: &WorkspaceState) -> bool {
     let is_watching = state.phase == "watch";
     let is_run_over = has_run_ended(&state.run);
@@ -149,9 +142,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = document::eval(&script);
 }
 
-/// What the current step asks for: the form of its step, or its first run.
-/// A body keeps the state it last had while its step was current, so the
-/// body that leaves shows what it showed, as React keeps a leaving element.
 #[component]
 fn PhaseBody(
     phase: PhaseId,
@@ -227,10 +217,6 @@ fn PhaseBody(
     }
 }
 
-/// A first-day setup that ends on real work: connect a tool, invite the
-/// team, create an agent, then watch its first job run with the tools that
-/// were connected. Each step folds into a line once it is done, with Edit
-/// to go back to it.
 #[component]
 pub fn Onboarding03() -> Element {
     let session = use_session(SessionConfig::new(
@@ -258,9 +244,6 @@ pub fn Onboarding03() -> Element {
     let message = spoken.to_string();
     let can_replay = session.is_finished() && !is_autoplaying;
 
-    // Works out where an action leads before it is sent: a step that changes
-    // takes the focus to its heading, an entry that is refused takes it to
-    // what has to change.
     let act_and_follow = move |action: WorkspaceAction| {
         let before = session.state();
         let after = reducer(&before, &action);
@@ -279,7 +262,6 @@ pub fn Onboarding03() -> Element {
             focus_later(session.mark(), &selector);
         }
     };
-    // The tool answers on its own a moment after the press, whoever pressed.
     let connect = move |tool: ToolId| {
         session.act(WorkspaceAction::ConnectPressed(tool));
         timeouts.schedule(
@@ -287,8 +269,6 @@ pub fn Onboarding03() -> Element {
             CONNECT_MS,
         );
     };
-    // The button that disconnects leaves with the connection, so the focus
-    // goes back to Connect.
     let disconnect = move |tool: ToolId| {
         session.act(WorkspaceAction::Disconnected(tool));
         let selector = format!("[data-connect=\"{tool}\"]");
@@ -298,8 +278,6 @@ pub fn Onboarding03() -> Element {
         session.act(WorkspaceAction::Typed(field, value));
     };
     let commit_invites = move |_: ()| act_and_follow(WorkspaceAction::InviteCommitted);
-    // The chip takes its button with it, so the focus goes back to the
-    // address box.
     let remove_invite = move |address: String| {
         session.act(WorkspaceAction::InviteRemoved(address));
         focus_later(session.mark(), "[data-field=\"invites\"]");
@@ -309,14 +287,10 @@ pub fn Onboarding03() -> Element {
     };
     let continue_step = move |_: ()| act_and_follow(WorkspaceAction::Continued);
     let edit = move |phase: PhaseId| act_and_follow(WorkspaceAction::Edited(phase));
-    // Run again leaves with the result it sat in, so the focus goes to the
-    // heading of the step.
     let run_again = move |_: ()| {
         session.act(WorkspaceAction::RanAgain);
         focus_later(session.mark(), "[data-phase-heading]");
     };
-    // A tool that is still connecting belongs to the round it was pressed
-    // in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

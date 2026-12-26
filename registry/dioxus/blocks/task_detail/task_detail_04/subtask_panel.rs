@@ -31,7 +31,6 @@ fn subtask_key_of(subtask: &Subtask) -> String {
     subtask.id.clone()
 }
 
-/// A sub-task: a press anywhere on the row checks it.
 #[component]
 fn SubtaskRow(
     subtask: Subtask,
@@ -72,8 +71,6 @@ fn SubtaskRow(
     }
 }
 
-/// The task's sub-tasks, each opening and closing in place, with a dashed
-/// line to add one.
 #[component]
 pub fn SubtaskPanel(
     subtasks: Vec<Subtask>,

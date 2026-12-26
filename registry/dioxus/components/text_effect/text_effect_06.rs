@@ -11,25 +11,20 @@ const DEFAULT_STEP_MS: f64 = 90.0;
 
 const DEFAULT_PAUSE_MS: f64 = 1400.0;
 
-/// One roll of a cube, in milliseconds.
 const ROLL_MS: f64 = 520.0;
 
 const ROLL_EASING: &str = "cubic-bezier(0.65, 0, 0.35, 1)";
 
-/// A cube turns round its own middle: half a line behind its face.
 const AXIS: &str = "50% 50% -0.5lh";
 
 const PERSPECTIVE: &str = "16em";
 
 const SPACE: char = ' ';
 
-/// The face under the letter, folded down, which the roll brings up.
 const BOTTOM_FACE: &str = "transform:rotateX(-90deg);transform-origin:50% 0%";
 
 const ROOT_CLASS: &str = "relative -mx-[0.12em] inline-block overflow-x-clip px-[0.12em]";
 
-/// The time between two starts of a letter's roll: the wave through every
-/// letter, the last roll, and the pause.
 fn period_of(letter_count: usize, step_ms: f64, pause_ms: f64) -> f64 {
     let steps = letter_count.saturating_sub(1) as f64;
     let wave_ms = steps * step_ms;
@@ -43,8 +38,6 @@ fn roll_keyframes_of(period: f64) -> String {
     )
 }
 
-/// Rolls each cube of the root forever, each a step after the one before,
-/// and takes the speed of the wave as a message.
 const ROLL_BODY: &str = r#"(root) => {
 const stepMs = __STEP_MS__;
 const period = __PERIOD__;
@@ -83,8 +76,6 @@ fn body_of(is_playing: bool, letter_count: usize, step_ms: f64, pause_ms: f64) -
     Some(body)
 }
 
-/// A letter as a small cube: the letter on its face and again on the face
-/// under it. A space stays flat.
 #[component]
 fn Cube(letter: char, position: usize) -> Element {
     let is_space = letter == SPACE;
@@ -110,29 +101,18 @@ fn Cube(letter: char, position: usize) -> Element {
     }
 }
 
-/// Letters that roll forward like small cubes one after another, a wave
-/// that runs through the word and starts again with no seam. It rolls only
-/// while someone can see it, and rests under reduced motion.
 #[component]
 fn RollingLetters(
     text: &'static str,
-    /// Milliseconds between the rolls of two letters next to each other.
-    #[props(default = DEFAULT_STEP_MS)]
-    step_ms: f64,
-    /// Milliseconds the word rests between two waves.
-    #[props(default = DEFAULT_PAUSE_MS)]
-    pause_ms: f64,
-    /// How fast the wave plays, 1 at its own pace.
-    #[props(default = 1.0)]
-    speed: f64,
+    #[props(default = DEFAULT_STEP_MS)] step_ms: f64,
+    #[props(default = DEFAULT_PAUSE_MS)] pause_ms: f64,
+    #[props(default = 1.0)] speed: f64,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let seen = use_play_while_seen();
     let letter_count = text.chars().count();
     let body = body_of(seen.is_playing, letter_count, step_ms, pause_ms);
     let scene = use_scene(body.clone());
-    // The rolls a script starts take the speed as a message, so each new
-    // script, after a pause too, gets the speed once it runs.
     let mut sent = use_hook(|| CopyValue::new(None::<(String, f64)>));
     let wanted = body.map(|body| (body, speed));
     let has_sent = *sent.peek() == wanted;
@@ -168,7 +148,6 @@ fn RollingLetters(
     }
 }
 
-/// The pace of the wave.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Pace {
     Calm,
@@ -204,8 +183,6 @@ const CALM_SHOWN_MS: f64 = 9000.0;
 
 const QUICK_SHOWN_MS: f64 = 6000.0;
 
-/// A word whose letters roll like cubes, with a control for the pace of
-/// the wave. It shows both paces in turn while nobody takes over.
 #[component]
 pub fn TextEffect06() -> Element {
     let mut pace = use_signal(|| Pace::Calm);

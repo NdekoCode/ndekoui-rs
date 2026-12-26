@@ -5,8 +5,6 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 const MS_PER_SECOND: f64 = 1000.0;
 
-/// Says the size of the beam's box, and the radius of its parent's corner,
-/// each time the box changes.
 const MEASURE: &str = r#"
 function radiusOf(parent) {
   if (!parent) {
@@ -23,8 +21,6 @@ observer.observe(element);
 onClose(() => observer.disconnect());
 "#;
 
-/// Sends the beam round the border, from where it last was. It pauses off
-/// screen, and once it has faded out when it is not active.
 const TRAVEL: &str = r#"
 const reducesMotion = __REDUCED__;
 if (reducesMotion) {
@@ -68,7 +64,6 @@ onClose(() => {
 });
 "#;
 
-/// The box the beam goes round, and the radius of its corners.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Frame {
     width: f64,
@@ -76,7 +71,6 @@ struct Frame {
     radius: f64,
 }
 
-/// One layer of the tail: its share of the beam's length, and its opacity.
 struct TailLayer {
     share: f64,
     opacity: f64,
@@ -107,7 +101,6 @@ const TAIL_LAYERS: [TailLayer; 5] = [
 
 const BEAM_CLASS: &str = "text-primary pointer-events-none absolute inset-0 size-full overflow-visible transition-opacity duration-300 ease-(--ease-out-strong) data-[active=false]:duration-150";
 
-/// The box with its corners, which are at most half of its short side.
 fn frame_of(size: (f64, f64, f64), radius: Option<f64>) -> Frame {
     let (width, height, parent_radius) = size;
     let radius = radius.unwrap_or(parent_radius);
@@ -127,9 +120,6 @@ fn perimeter_of(frame: &Frame) -> f64 {
     straight_width * 2.0 + straight_height * 2.0 + corners
 }
 
-/// The dashes that draw a layer. Every layer of the tail shares the head, so
-/// the stacked opacities fade towards the tail. The head leads the travel:
-/// at the end of the pattern going forward, at its start in reverse.
 fn dash_of(share: f64, beam_length: f64, period: f64, reverse: bool) -> String {
     let layer_length = beam_length * share;
     if reverse {
@@ -152,7 +142,6 @@ fn opacity_of(is_active: bool) -> u8 {
     u8::from(is_active)
 }
 
-/// What the script is told: whether the beam should travel.
 fn order_of(is_active: bool) -> &'static str {
     if is_active {
         return "run";
@@ -160,39 +149,17 @@ fn order_of(is_active: bool) -> &'static str {
     "rest"
 }
 
-/// A beam of light that goes round the border of the box around it, which
-/// must be positioned, with a tail that fades. It fades out and stops when
-/// it is not active, stops off screen, and stays still under reduced
-/// motion.
 #[component]
 pub fn BorderBeam(
-    /// One turn, in seconds.
-    #[props(default = 6.0)]
-    duration: f64,
-    /// The beam's length, as a share of the border.
-    #[props(default = 0.3)]
-    length: f64,
-    /// The beam's width, in pixels.
-    #[props(default = 1.5)]
-    width: f64,
-    /// How many beams share the border, evenly spread.
-    #[props(default = 1)]
-    count: u32,
-    /// Where the beam starts, as a share of the border.
-    #[props(default)]
-    offset: f64,
-    /// Sends the beam the other way round.
-    #[props(default)]
-    reverse: bool,
-    /// Whether the beam shows and travels.
-    #[props(default = true)]
-    active: bool,
-    /// The radius of the corners, in pixels: by default, the one of the box
-    /// around the beam.
+    #[props(default = 6.0)] duration: f64,
+    #[props(default = 0.3)] length: f64,
+    #[props(default = 1.5)] width: f64,
+    #[props(default = 1)] count: u32,
+    #[props(default)] offset: f64,
+    #[props(default)] reverse: bool,
+    #[props(default = true)] active: bool,
     radius: Option<f64>,
-    /// Classes for the beam: `text-*` sets its colour.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
 ) -> Element {
     let mut size = use_signal(|| (0.0_f64, 0.0_f64, 0.0_f64));
     let page = use_page_script(MEASURE, move |measured: (f64, f64, f64)| {
@@ -228,7 +195,6 @@ pub fn BorderBeam(
     }
 }
 
-/// The dashes of the beam on the border, which the script moves.
 #[component]
 fn BeamTrack(
     frame: Frame,

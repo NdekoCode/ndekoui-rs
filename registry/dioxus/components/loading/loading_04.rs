@@ -12,25 +12,18 @@ use super::parts::use_loops::{use_loop_gate, use_loops};
 
 const BAR_COUNT: usize = 5;
 
-/// The visor holds five bars, each a dot at rest, placed in hundredths of
-/// the mark: the drawing is 24 units wide, the bars 1.5 units, centred 2.4
-/// units apart on the visor's middle line.
 const BAR_LEFTS: [&str; BAR_COUNT] = ["26.875%", "36.875%", "46.875%", "56.875%", "66.875%"];
 
 const BAR_TOP: &str = "47.917%";
 
 const BAR_SIZE: &str = "6.25%";
 
-/// The tallest each bar kicks, from its resting dot: the visor narrows at
-/// its ends, so the end bars stay shorter.
 const BAR_REACH: [f64; BAR_COUNT] = [2.1, 2.7, 2.8, 2.6, 2.0];
 
-/// Each bar keeps its own rhythm, so the meter never moves as one block.
 const BAR_CYCLES_MS: [f64; BAR_COUNT] = [880.0, 1060.0, 940.0, 1140.0, 1000.0];
 
 const BAR_DELAYS_MS: [f64; BAR_COUNT] = [0.0, 140.0, 60.0, 200.0, 100.0];
 
-/// Under reduced motion the visor rests on one reading of its meter.
 const STILL_SCALES: [f64; BAR_COUNT] = [1.5, 2.3, 1.8, 2.5, 1.3];
 
 struct Beat {
@@ -38,8 +31,6 @@ struct Beat {
     fall: f64,
 }
 
-/// A meter kicks up fast and falls back slowly, three times a cycle; the
-/// numbers place them in the cycle.
 const BEATS: [Beat; 3] = [
     Beat {
         kick: 0.08,
@@ -55,7 +46,6 @@ const BEATS: [Beat; 3] = [
     },
 ];
 
-/// What is left of a kick once the bar has fallen back.
 const FALLEN_SHARE: f64 = 0.25;
 
 const METER_SEED: f64 = 7.0;
@@ -112,8 +102,6 @@ fn meter_keyframes_of(index: usize) -> String {
     keyframes_json(&frames)
 }
 
-/// The five bars of the visor bounce like a level meter, each on its own
-/// rhythm.
 fn meter_specs() -> Vec<LoopSpec> {
     let mut specs = Vec::new();
     for index in 0..BAR_COUNT {
@@ -180,7 +168,6 @@ fn Helmet() -> Element {
     }
 }
 
-/// The check the visor holds once the work is done.
 #[component]
 fn VisorCheckStroke() -> Element {
     let check = use_drawn_stroke(0.28, 0.12);
@@ -224,8 +211,6 @@ fn VisorMark(size: ThinkingSize, is_done: bool, can_loop: bool, is_still: bool) 
     }
 }
 
-/// A reviewer's turn whose thinking visor walks through its labels and
-/// lands on done.
 #[component]
 pub fn Loading04() -> Element {
     rsx! {
@@ -238,20 +223,11 @@ pub fn Loading04() -> Element {
     }
 }
 
-/// A thinking status: a small helmet drawn in the text colour whose visor
-/// shows a voice meter, five bars that bounce each on its own rhythm,
-/// beside a label a soft light passes over. When the work is done the meter
-/// settles and the visor holds a check.
 #[component]
 fn ThinkingVisor(
-    /// What the agent is doing, beside the mark and read by screen readers.
-    #[props(into, default = DEFAULT_LABEL.to_string())]
-    label: String,
+    #[props(into, default = DEFAULT_LABEL.to_string())] label: String,
     #[props(default)] size: ThinkingSize,
-    /// The work is over: the mark lands on its done state and the label
-    /// stops shimmering.
-    #[props(default)]
-    is_done: bool,
+    #[props(default)] is_done: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let gate = use_loop_gate(!is_done);

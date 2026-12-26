@@ -8,8 +8,6 @@ use super::parts::use_play_while_seen::use_play_while_seen;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::ui::segments::{Segment, Segments};
 
-/// Which way the phrase that leaves turns: `Up` tips its top edge away,
-/// `Down` its bottom edge.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum SwapDirection {
     #[default]
@@ -23,8 +21,6 @@ const TURN_MS: f64 = 640.0;
 
 const TURN_EASING: &str = "cubic-bezier(0.77, 0, 0.175, 1)";
 
-/// The two phrases are faces of one drum: they turn round an axis this far
-/// behind the line, so they stay a quarter turn apart.
 const AXIS: &str = "50% 50% -0.6em";
 
 const PERSPECTIVE: &str = "30em";
@@ -33,9 +29,6 @@ const SHARP: &str = "blur(0px)";
 
 const BLURRED: &str = "blur(2px)";
 
-/// The leaving phrase is gone by this share of the turn and the arriving
-/// one starts to show after the matching share, so the two never read as
-/// one smear.
 const LEAVES_BY: f64 = 0.6;
 
 const ARRIVES_FROM: f64 = 0.4;
@@ -82,9 +75,6 @@ fn timing() -> String {
     format!("{{\"duration\":{TURN_MS},\"easing\":\"{TURN_EASING}\"}}")
 }
 
-/// Turns the face at `previous` away and the face at `shown` in. The
-/// faces follow the line a screen reader reads, so face `n` is child
-/// `n + 1`.
 fn turn(selector: &str, previous: usize, shown: usize, direction: SwapDirection) {
     let timing = timing();
     let leave = leave_keyframes_of(direction);
@@ -93,7 +83,6 @@ fn turn(selector: &str, previous: usize, shown: usize, direction: SwapDirection)
     animate_child(selector, shown + 1, &arrive, &timing);
 }
 
-/// The index the rest timer runs for: none while the headline holds.
 fn turn_key_of(is_turning: bool, index: usize) -> Option<usize> {
     if !is_turning {
         return None;
@@ -101,22 +90,11 @@ fn turn_key_of(is_turning: bool, index: usize) -> Option<usize> {
     Some(index)
 }
 
-/// A headline that alternates between phrases. Each one turns away round
-/// an axis behind the line while the next turns in from the other side, in
-/// soft perspective. The phrases share one box, so the headline keeps the
-/// size of the longest and nothing under it moves. It holds under the
-/// pointer, off screen and in a hidden tab, and under reduced motion it
-/// rests on the first phrase.
 #[component]
 fn PerspectiveSwap(
-    /// The phrases the headline goes through, two or three of them.
     phrases: &'static [&'static str],
     #[props(default)] direction: SwapDirection,
-    /// How long a phrase rests before the next one turns in, in
-    /// milliseconds.
-    #[props(default = DEFAULT_HOLD_MS)]
-    hold_ms: u64,
-    /// What a screen reader reads in place of the phrases.
+    #[props(default = DEFAULT_HOLD_MS)] hold_ms: u64,
     label: Option<&'static str>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -193,8 +171,6 @@ const PHRASES: [&str; 3] = [
     "Review on Monday",
 ];
 
-/// About three turns each way, so both directions are seen before the
-/// demonstration goes round again.
 const UP_SHOWN_MS: f64 = 10000.0;
 
 const DOWN_SHOWN_MS: f64 = 10000.0;
@@ -217,8 +193,6 @@ fn directions() -> Vec<Segment> {
     vec![Segment::new("up", "Up"), Segment::new("down", "Down")]
 }
 
-/// A headline that turns between three phrases, with a control for the
-/// way they turn. It shows both ways in turn while nobody takes over.
 #[component]
 pub fn TextEffect05() -> Element {
     let mut direction = use_signal(|| SwapDirection::Up);

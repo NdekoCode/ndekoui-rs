@@ -26,8 +26,6 @@ const REMOVED_VALUE: &str = "inline-flex min-w-0 items-center gap-1 align-middle
 
 const NEW_VALUE: &str = "inline-flex min-w-0 items-center gap-1 align-middle text-foreground";
 
-/// The icon of a kind; a priority draws its bars, the way the property
-/// draws it in a menu.
 fn kind_glyph_of(kind: ActivityKind) -> Element {
     match kind {
         ActivityKind::Created => rsx! {
@@ -57,8 +55,6 @@ fn kind_glyph_of(kind: ActivityKind) -> Element {
     }
 }
 
-/// The kind of an event on a small key cap, the way the property draws it
-/// in a menu.
 #[component]
 pub fn EventGlyph(kind: ActivityKind, #[props(default)] class: &'static str) -> Element {
     let frame = cn(&[GLYPH_FRAME, class]);
@@ -130,7 +126,6 @@ pub fn sentence_of(event: &ActivityEvent) -> &'static str {
     }
 }
 
-/// A value drawn the way its property draws it.
 fn value_node_of(value: ChangeValue) -> Element {
     match value {
         ChangeValue::Status(status) => rsx! {
@@ -163,8 +158,6 @@ fn value_node_of(value: ChangeValue) -> Element {
     }
 }
 
-/// The old value muted, an arrow, then the new value drawn the way its
-/// property draws it.
 #[component]
 pub fn ChangeDetail(change: ActivityChange, #[props(default)] class: &'static str) -> Element {
     let has_from = change.from.is_some();

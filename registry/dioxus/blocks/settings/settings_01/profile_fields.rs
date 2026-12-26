@@ -12,11 +12,9 @@ use super::settings_kit::{ErrorPresence, SettingsRow, described_by_of};
 
 const MARK_SLOT: &str = "__MARK__";
 
-/// Opens the browser's file picker of the hidden input marked `__MARK__`.
 const OPEN_PICKER: &str =
     r#"document.querySelector('[data-ndekoui-photo-picker="__MARK__"]')?.click();"#;
 
-/// Empties the hidden input, so picking the same file again still reports a change.
 const EMPTY_PICKER: &str = r#"const input = document.querySelector('[data-ndekoui-photo-picker="__MARK__"]');
 if (input) {
   input.value = "";
@@ -47,7 +45,6 @@ fn run_on_picker(script: &str, mark: &str) {
     let _ = document::eval(&source);
 }
 
-/// Makes a `blob:` URL for the bytes of `file` in the page.
 async fn object_url_of(file: FileData) -> Option<String> {
     let bytes = file.read_bytes().await.ok()?;
     let media_type = file.content_type().unwrap_or_default();
@@ -68,9 +65,6 @@ fn utf16_length_of(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// The picked image stays in the browser as an object URL; nothing is uploaded. `seed` is what
-/// the gradient is drawn from while there is no photo: something that stays the same, such as
-/// the username.
 #[component]
 pub fn PhotoRow(
     photo: String,
@@ -80,7 +74,6 @@ pub fn PhotoRow(
     on_error: EventHandler<Option<String>>,
 ) -> Element {
     let mark = use_id();
-    // The mark reaches the page once it has the input, so the server render matches React's.
     let mut picker_mark = use_signal(|| None::<String>);
     let mut created_urls = use_hook(|| CopyValue::new(Vec::<String>::new()));
     let error_id = use_id();

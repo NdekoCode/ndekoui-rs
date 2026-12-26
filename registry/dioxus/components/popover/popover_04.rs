@@ -6,7 +6,6 @@ use crate::components::ui::popover::{
     Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Side,
 };
 
-/// A compact explanation with one action, too rich for a tooltip.
 #[component]
 pub fn Popover04() -> Element {
     let class = cn(&[&button_variants(

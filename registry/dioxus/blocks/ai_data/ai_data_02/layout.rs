@@ -9,16 +9,12 @@ pub struct Timed {
     pub end: i32,
 }
 
-/// Where a block sits in its day: which column of how many, among the
-/// blocks it overlaps.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
     pub column: usize,
     pub columns: usize,
 }
 
-/// The box of a block inside its day, as shares of the width and of the
-/// height of the day.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BlockBox {
     pub top: String,
@@ -36,7 +32,6 @@ fn by_start(first: &&Timed, second: &&Timed) -> Ordering {
     second.end.cmp(&first.end)
 }
 
-/// The first column whose last block has ended, or a new one.
 fn free_column_of(column_ends: &[i32], start: i32) -> usize {
     let free = column_ends.iter().position(|end| *end <= start);
     free.unwrap_or(column_ends.len())
@@ -58,10 +53,6 @@ fn close_cluster(places: &mut HashMap<String, Place>, cluster: &[&str], columns:
     }
 }
 
-/// Blocks that overlap in time share the width of the day, side by side.
-/// Blocks are read in order of start; a run of blocks that touch one
-/// another is a cluster, and every block of a cluster takes one column of
-/// as many as the cluster needed.
 pub fn places_of(items: &[Timed]) -> HashMap<String, Place> {
     let mut ordered: Vec<&Timed> = items.iter().collect();
     ordered.sort_by(by_start);
@@ -120,7 +111,6 @@ pub fn box_of(start: i32, end: i32, place: Option<Place>) -> BlockBox {
     }
 }
 
-/// The box as the inline style React writes from it.
 pub fn box_style_of(frame: &BlockBox) -> String {
     format!(
         "top:{};height:{};left:{};width:{}",

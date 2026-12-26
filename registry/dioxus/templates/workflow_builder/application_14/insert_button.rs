@@ -11,10 +11,6 @@ use super::palette::Palette;
 
 const TRIGGER: &str = "bg-card text-muted-foreground ring-foreground/15 hover:text-foreground hover:ring-foreground/30 focus-visible:ring-ring data-popup-open:bg-primary data-popup-open:text-primary-foreground data-popup-open:ring-primary hairline-ring absolute -top-2 -left-2 flex size-4 cursor-pointer items-center justify-center rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[color,background-color,box-shadow] duration-150 outline-none after:absolute after:-inset-2 focus-visible:ring-2";
 
-/// A small plus on an edge. It opens the palette beside it, and a pick adds the step right there.
-/// The point sits on a zero-size anchor, so centring it never widens the plane. `x` and `y` place
-/// it from the corner of the step it follows; `placement` says where a step added here goes, in
-/// words that follow "Add a step".
 #[component]
 pub fn InsertButton(
     x: f64,

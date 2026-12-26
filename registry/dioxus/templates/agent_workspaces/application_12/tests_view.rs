@@ -66,7 +66,6 @@ fn has_failed_in(test_run: TestRun) -> bool {
     is_failed || is_passing
 }
 
-/// While the second run streams, the result of the first one still stands.
 fn passed_of(test_run: TestRun) -> Option<usize> {
     if test_run == TestRun::Passed {
         return Some(TEST_COUNT);
@@ -148,8 +147,6 @@ fn line_in_of(is_streaming: bool) -> &'static str {
     ""
 }
 
-/// The first run steps back once the second one starts, so the eye goes to
-/// the new output.
 fn standing_of(is_superseded: bool) -> &'static str {
     if is_superseded {
         return "opacity-55";
@@ -157,8 +154,6 @@ fn standing_of(is_superseded: bool) -> &'static str {
     "opacity-100"
 }
 
-/// Only the run that streams draws again. Its lines land straight in the
-/// log: nothing resizes it line by line.
 #[component]
 fn LogRun(
     lines: &'static [LogLine],
@@ -188,7 +183,6 @@ fn LogRun(
     }
 }
 
-/// The result of each run of the tests, a cell per test, and their output.
 #[component]
 pub fn TestsView(test_run: TestRun, is_active: bool) -> Element {
     let follow = use_follow_bottom(FollowBottomOptions::default());

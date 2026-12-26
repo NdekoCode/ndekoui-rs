@@ -127,8 +127,6 @@ fn name_row(_item: TreeItemInstance) -> Element {
     }
 }
 
-/// A checkbox before each row, folders following their items, with Select
-/// all and Clear under the tree.
 #[component]
 pub fn Tree14() -> Element {
     let tree = use_tree_with(tree_config(), tree_features());

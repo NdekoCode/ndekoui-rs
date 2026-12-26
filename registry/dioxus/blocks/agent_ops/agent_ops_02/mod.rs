@@ -124,7 +124,6 @@ fn ship_variant_of(is_ready: bool) -> ButtonVariant {
     ButtonVariant::Outline
 }
 
-/// The cases the filter keeps, in the order of the suite.
 fn cases_of(state: &EvalState) -> Vec<&'static EvalCase> {
     let cases = CASES.iter().filter(|entry| matches_filter(state, entry));
     cases.collect()
@@ -155,9 +154,6 @@ fn Legend() -> Element {
     }
 }
 
-/// A prompt's eval run: the candidate version runs the suite against
-/// production, each regression waits for a person's decision, then the
-/// candidate ships.
 #[component]
 pub fn AgentOps02() -> Element {
     let session = use_session(session());
@@ -271,8 +267,6 @@ pub fn AgentOps02() -> Element {
                                 if has_no_open {
                                     Legend {}
                                 }
-                                // Keyed on the open case: another case fades
-                                // in, a tick of the run leaves it in place.
                                 for entry in open_case {
                                     div {
                                         key: "{entry.id}",

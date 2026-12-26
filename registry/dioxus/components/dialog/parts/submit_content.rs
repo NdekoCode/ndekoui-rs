@@ -1,8 +1,3 @@
-//! The inside of a dialog's submit button: an icon that comes in for the
-//! states that have one, and a label that becomes the next one while it
-//! slides to its new place, as the dialogs' `layout` label does. The label
-//! slides its position only; motion's `layout` also eases its width.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CheckIcon, LoaderCircleIcon};
 use ndekoui_dioxus::motion::{
@@ -75,17 +70,12 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The icon a submit state shows before its label.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SubmitIcon {
-    /// A spinning circle, while the form is sent.
     Loader,
-    /// A check mark, once it is sent.
     Check,
 }
 
-/// What the submit button shows in one state: the key of the state, its
-/// icon if it has one, and its label.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SubmitView {
     pub key: &'static str,
@@ -107,7 +97,6 @@ fn label_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     LABEL_VARIANTS
 }
 
-/// The icon of a view as the one row of a swap, or no row.
 fn icon_rows_of(view: &SubmitView) -> Vec<(&'static str, SubmitIcon)> {
     let Some(icon) = view.icon else {
         return Vec::new();
@@ -115,8 +104,6 @@ fn icon_rows_of(view: &SubmitView) -> Vec<(&'static str, SubmitIcon)> {
     vec![(view.key, icon)]
 }
 
-/// The icon and the label of the submit button. The label slides to its
-/// new place when an icon comes in or the label changes width.
 #[component]
 pub fn SubmitContent(view: SubmitView) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -124,7 +111,6 @@ pub fn SubmitContent(view: SubmitView) -> Element {
     let icon_motion = icon_variants_of(reduce);
     let label_motion = label_variants_of(reduce);
     let slide = use_layout_slide();
-    // Measures the label before the swaps below change the page.
     slide.follow(view.key, &SHIFT_TRANSITION, reduce);
     let icon_rows = icon_rows_of(&view);
     let icons = use_presence_list(
@@ -161,7 +147,6 @@ pub fn SubmitContent(view: SubmitView) -> Element {
     }
 }
 
-/// One state's icon, entering and leaving its place.
 #[component]
 fn IconRow(icon: SubmitIcon, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -185,7 +170,6 @@ fn IconRow(icon: SubmitIcon, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// One state's label, entering and leaving its place.
 #[component]
 fn LabelRow(label: String, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

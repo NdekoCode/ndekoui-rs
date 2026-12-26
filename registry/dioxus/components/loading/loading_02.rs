@@ -11,11 +11,8 @@ use super::parts::use_loops::{use_loop_gate, use_loops};
 
 const BAR_COUNT: usize = 5;
 
-/// How tall each bar grows at the top of its swell, from its resting pill:
-/// the middle one most.
 const PEAKS: [f64; BAR_COUNT] = [2.3, 2.9, 3.1, 2.8, 2.2];
 
-/// Under reduced motion the wave rests on one moment of its swell.
 const STILL_SCALES: [f64; BAR_COUNT] = [1.5, 2.6, 3.1, 2.1, 1.3];
 
 const SWELL_MS: f64 = 1150.0;
@@ -68,8 +65,6 @@ fn swell_keyframes_of(peak: f64) -> String {
     keyframes_json(&frames)
 }
 
-/// The bars rise and fall one after the other, from the first to the last,
-/// then breathe out together.
 fn swell_specs() -> Vec<LoopSpec> {
     let mut specs = Vec::new();
     for (index, peak) in PEAKS.into_iter().enumerate() {
@@ -130,8 +125,6 @@ fn WaveMark(size: ThinkingSize, is_done: bool, can_loop: bool, is_still: bool) -
     }
 }
 
-/// A writer's turn whose thinking wave walks through its labels and lands
-/// on done, with a compact wave after its name.
 #[component]
 pub fn Loading02() -> Element {
     rsx! {
@@ -145,23 +138,12 @@ pub fn Loading02() -> Element {
     }
 }
 
-/// A thinking status: five rounded bars swell one after the other, a small
-/// wave that breathes, beside a label a soft light passes over. When the
-/// work is done the bars settle and a check draws itself in their place.
 #[component]
 fn ThinkingWave(
-    /// What the agent is doing, beside the mark and read by screen readers.
-    #[props(into, default = DEFAULT_LABEL.to_string())]
-    label: String,
+    #[props(into, default = DEFAULT_LABEL.to_string())] label: String,
     #[props(default)] size: ThinkingSize,
-    /// The work is over: the mark lands on its done state and the label
-    /// stops shimmering.
-    #[props(default)]
-    is_done: bool,
-    /// Only the wave, for a header or a button; the label is still read by
-    /// screen readers.
-    #[props(default)]
-    is_compact: bool,
+    #[props(default)] is_done: bool,
+    #[props(default)] is_compact: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let gate = use_loop_gate(!is_done);
@@ -200,8 +182,6 @@ fn render_wave(state: IndicatorState) -> Element {
     }
 }
 
-/// The compact wave after the agent's name, as a list of conversations
-/// would show it.
 fn render_compact_wave(state: IndicatorState) -> Element {
     rsx! {
         span { "aria-hidden": "true", class: "flex",

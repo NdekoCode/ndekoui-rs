@@ -11,7 +11,6 @@ use super::result_cards::ResultCard;
 use super::session::{ANSWER_WORD_MS, Decision, StepRun, StepStatus, Turn, TurnStage};
 use super::thinking_row::ThinkingRow;
 
-/// The operator's tile, beside each of its turns.
 #[component]
 pub fn OperatorTile() -> Element {
     let color = series_color_of(OPERATOR.series);
@@ -33,8 +32,6 @@ fn has_answer_of(stage: TurnStage) -> bool {
     matches!(stage, TurnStage::Answering | TurnStage::Done)
 }
 
-/// The operator's side of a turn: its thought, the calls it made with what
-/// they produced, its request and its answer.
 #[component]
 pub fn AgentTurn(
     turn: Turn,

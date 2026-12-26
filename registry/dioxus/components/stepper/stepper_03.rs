@@ -17,7 +17,6 @@ const CONNECTOR: &str = concat!(
     "group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300",
 );
 
-/// Small dots, a ring on the current step and a check on done ones.
 #[component]
 pub fn Stepper03() -> Element {
     rsx! {

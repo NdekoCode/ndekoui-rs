@@ -28,12 +28,8 @@ const ACCEPT_KEY: &str = "accept";
 
 const START_OVER_KEY: &str = "start-over";
 
-/// The tint is one flat colour drawn as an image, so it can grow over the
-/// phrase from its first letter to its last, line after line.
 const PHRASE_TINT: &str = "rounded-[3px] bg-no-repeat [background-image:linear-gradient(var(--tint),var(--tint))] [--tint:color-mix(in_oklab,var(--primary)_15%,transparent)] dark:[--tint:color-mix(in_oklab,var(--primary)_25%,transparent)] bg-[length:100%_100%] transition-[background-size] duration-300 ease-(--ease-out-strong) starting:bg-[length:0%_100%]";
 
-/// The paragraph and its mirror share these metrics, so the phrase is
-/// measured where it is drawn.
 const MIRROR: &str = "px-1 py-0.5 text-sm leading-6 pointer-events-none absolute inset-0 break-words whitespace-pre-wrap text-transparent";
 
 const FIELD: &str = "px-1 py-0.5 text-sm leading-6 focus-visible:ring-ring/25 relative block w-full resize-none overflow-hidden rounded-md bg-transparent outline-none focus-visible:ring-[3px]";
@@ -63,15 +59,12 @@ const WORD_ARRIVAL: Transition = Transition::tween(0.22, EASE_OUT_STRONG);
 
 const BAR_RISE: Transition = Transition::tween(0.18, EASE_OUT_STRONG);
 
-/// A tween given only its length takes motion's default ease.
 const BAR_LEAVE: Transition = Transition::tween(0.1, EASE_IN_OUT);
 
 const BAR_FADE_IN: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
 const REMOVED_FADE: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
-/// In a demonstration the bar waits for the tint to cross the phrase, so
-/// the two read as one after the other.
 const SWEEP_DELAY_S: f64 = 0.24;
 
 const PULSE_TIMING: LoopTiming = LoopTiming {
@@ -82,7 +75,6 @@ const PULSE_TIMING: LoopTiming = LoopTiming {
 
 const LETTER: &str = "Hi Dana,\n\nI just wanted to reach out because we were wondering if it might be possible to get a credit for the October order, since a few of the lines seem to have been billed above the price we agreed on. Please let us know at your earliest convenience.";
 
-/// A stretch of the text, in characters.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Range {
     start: usize,
@@ -111,8 +103,6 @@ struct DiffPart {
     word: String,
 }
 
-/// A suggestion already on screen: the phrase, how it was asked and what
-/// came back.
 #[derive(Clone, Copy, PartialEq)]
 struct RewriteReview {
     start: usize,
@@ -124,11 +114,9 @@ struct RewriteReview {
 struct RewriteRequest {
     phrase: String,
     instruction: String,
-    /// 1 for the first take, then one more for each Try again.
     attempt: usize,
 }
 
-/// The text around the selection, and the selection itself.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Pieces {
     before: String,
@@ -142,13 +130,11 @@ struct BarPlace {
     top: f64,
 }
 
-/// The byte where the character numbered `index` starts, or the end.
 fn byte_at(text: &str, index: usize) -> usize {
     let found = text.char_indices().nth(index);
     found.map_or(text.len(), |(byte, _)| byte)
 }
 
-/// The characters from `start` to `end`, or nothing when they cross.
 fn slice_chars(text: &str, start: usize, end: usize) -> &str {
     let from = byte_at(text, start);
     let to = byte_at(text, end);
@@ -156,7 +142,6 @@ fn slice_chars(text: &str, start: usize, end: usize) -> &str {
     slice.unwrap_or_default()
 }
 
-/// The character a textarea's offset, counted in UTF-16 units, lands on.
 fn char_index_of(text: &str, offset: u32) -> usize {
     let wanted = offset as usize;
     let mut units = 0;
@@ -169,15 +154,12 @@ fn char_index_of(text: &str, offset: u32) -> usize {
     text.chars().count()
 }
 
-/// The UTF-16 offset of the character numbered `index`, as a textarea
-/// counts it.
 fn offset_of(text: &str, index: usize) -> u32 {
     let before = text.chars().take(index);
     let units: usize = before.map(char::len_utf16).sum();
     u32::try_from(units).unwrap_or(u32::MAX)
 }
 
-/// The character where `part` first starts in `text`.
 fn char_start_of(text: &str, part: &str) -> Option<usize> {
     let byte = text.find(part)?;
     let head = text.get(..byte)?;
@@ -202,8 +184,6 @@ fn is_word_at(characters: &[char], index: usize) -> bool {
     character.is_some_and(|found| is_word_character(*found))
 }
 
-/// A selection grown to whole words and trimmed of spaces, so a rewrite
-/// never cuts a word in half.
 fn phrase_range_of(text: &str, start: usize, end: usize) -> Option<Range> {
     let characters: Vec<char> = text.chars().collect();
     let length = characters.len();
@@ -277,8 +257,6 @@ fn part_of(kind: DiffKind, word: &str) -> DiffPart {
     }
 }
 
-/// Word by word: what stays, what goes and what arrives, removals before
-/// their replacement.
 fn diff_words(old_text: &str, new_text: &str) -> Vec<DiffPart> {
     let old_words = words_in(old_text);
     let new_words = words_in(new_text);
@@ -312,8 +290,6 @@ fn diff_words(old_text: &str, new_text: &str) -> Vec<DiffPart> {
     parts
 }
 
-/// How long an added word waits: one stagger for each word added before
-/// it.
 fn arrival_delay_of(parts: &[DiffPart], index: usize) -> f64 {
     let earlier = parts.iter().take(index);
     let added = earlier.filter(|part| part.kind == DiffKind::Added).count();
@@ -355,7 +331,6 @@ fn arrival_motion_of(should_reduce_motion: bool, delay: f64) -> PresenceMotion {
     }
 }
 
-/// A removed word fades out while the change is accepted.
 fn removed_style_of(is_accepting: bool) -> String {
     if !is_accepting {
         return "opacity:1".to_string();
@@ -418,7 +393,6 @@ fn sweep_delay_of(is_demonstrated: bool) -> f64 {
     0.0
 }
 
-/// The bar's look, then the place it takes over the phrase once measured.
 fn bar_style_of(look: String, place: Option<BarPlace>) -> String {
     let Some(place) = place else {
         return look;
@@ -452,7 +426,6 @@ fn review_announcement_of(proposal: &str, is_unchanged: bool) -> String {
     format!("Suggested: {proposal}. Tab accepts, Escape discards")
 }
 
-/// `aria-hidden` as React writes it: `"true"`, or no attribute.
 fn hidden_text_of(is_demonstrated: bool) -> Option<String> {
     let is_hidden = hidden_if(is_demonstrated);
     is_hidden.map(|hidden| hidden.to_string())
@@ -512,8 +485,6 @@ fn kind_of(instruction: &str) -> RewriteKind {
     found.map_or(RewriteKind::Direct, |entry| entry.kind)
 }
 
-/// Hand-written takes for the phrases of the demo letter; any other phrase
-/// falls back on the rules below.
 struct PreparedRewrite {
     phrase: &'static str,
     shorter: [&'static str; 2],
@@ -590,8 +561,6 @@ fn takes_of(entry: &PreparedRewrite, kind: RewriteKind) -> [&'static str; 2] {
     }
 }
 
-/// What may follow the words of a rule: a word boundary, one space, or any
-/// run of spaces.
 #[derive(Clone, Copy)]
 enum Tail {
     Boundary,
@@ -605,9 +574,6 @@ enum Case {
     Any,
 }
 
-/// A rule of the fallback rewrite, as a RegExp that starts on a word
-/// boundary: the first of `options` found there, then its tail, becomes
-/// `replacement`, everywhere in the text.
 #[derive(Clone, Copy)]
 struct Rule {
     options: &'static [&'static str],
@@ -744,7 +710,6 @@ fn second_take_rules_of(kind: RewriteKind) -> &'static [Rule] {
     }
 }
 
-/// A word character as RegExp's `\b` reads it.
 fn is_regex_word(character: char) -> bool {
     let is_alphanumeric = character.is_ascii_alphanumeric();
     let is_underscore = character == '_';
@@ -758,8 +723,6 @@ fn is_same_text(head: &str, option: &str, case: Case) -> bool {
     }
 }
 
-/// How many bytes of `after` the rule's tail takes, or `None` when the
-/// tail does not match.
 fn tail_length(after: &str, tail: Tail) -> Option<usize> {
     match tail {
         Tail::Boundary => {
@@ -795,7 +758,6 @@ fn option_length(rest: &str, option: &str, rule: &Rule) -> Option<usize> {
     Some(option.len() + tail)
 }
 
-/// The length in bytes of the rule's match at byte `at`, if any.
 fn match_length_at(text: &str, at: usize, rule: &Rule) -> Option<usize> {
     let rest = text.get(at..)?;
     let head = text.get(..at)?;
@@ -832,7 +794,6 @@ fn apply_rules(text: &str, rules: &[Rule]) -> String {
     next
 }
 
-/// A run of spaces as `\s{2,}` reads it: two or more become one space.
 fn run_of(run: &str) -> &str {
     let count = run.chars().count();
     if count >= 2 {
@@ -861,7 +822,6 @@ fn is_trailing_mark(character: char) -> bool {
     matches!(character, '.' | ',' | ';' | ':' | '!' | '?')
 }
 
-/// The trimmed text without its closing marks, and the marks.
 fn split_marks(text: &str) -> (&str, &str) {
     let trimmed = text.trim();
     let core = trimmed.trim_end_matches(is_trailing_mark);
@@ -915,8 +875,6 @@ fn prepared_take(phrase: &str, kind: RewriteKind, attempt: usize) -> Option<Stri
     Some(format!("{take}{marks}"))
 }
 
-/// The piece opens on its best picture: the first sentence already
-/// rewritten, waiting for an answer.
 fn first_review() -> RewriteReview {
     let found = char_start_of(LETTER, OPENING.phrase);
     let start = found.unwrap_or_default();
@@ -931,9 +889,6 @@ fn first_review() -> RewriteReview {
 
 const ID_SLOT: &str = "__ID__";
 
-/// Runs beside the piece found from its hint: sends each selection of the
-/// textarea, refuses edits, places the bar over the phrase each time the
-/// piece or the bar changes size, and moves focus once the page has drawn.
 const PIECE_SCRIPT: &str = r#"
 const hint = document.getElementById("__ID__");
 if (!hint) {
@@ -1074,8 +1029,6 @@ fn slot_key_of(index: usize, kind: DiffKind) -> String {
     format!("{name}-{index}")
 }
 
-/// Each word of the change with its key, its place and the wait before it
-/// arrives.
 fn slots_of(parts: &[DiffPart]) -> Vec<(String, usize, DiffPart, f64)> {
     let numbered = parts.iter().enumerate();
     let slots = numbered.map(|(index, part)| {
@@ -1097,11 +1050,8 @@ async fn listen(rewriter: Rewriter, mut script: Eval) {
     }
 }
 
-/// The piece's state and what changes it, as React's `RewriteInPlace`
-/// keeps it.
 #[derive(Clone, Copy)]
 struct Rewriter {
-    /// The text as the last render gave it.
     value: CopyValue<String>,
     on_value_change: EventHandler<String>,
     selection: Signal<Option<Range>>,
@@ -1112,12 +1062,9 @@ struct Rewriter {
     attempt: Signal<usize>,
     settled_range: Signal<Option<Range>>,
     place: Signal<Option<BarPlace>>,
-    /// Whether the Accept button holds the focus, for Tab.
     is_on_accept: Signal<bool>,
     timeouts: Timeouts,
     press: Callback<&'static str>,
-    /// The number of the rewrite under way: a new ask or a discard moves
-    /// it on, which drops the answer of the earlier one.
     request: CopyValue<u64>,
     is_demonstrated: CopyValue<bool>,
     script: CopyValue<Option<Eval>>,
@@ -1132,7 +1079,6 @@ impl Rewriter {
         let _ = script.send((kind, value));
     }
 
-    /// Starts the piece's script once, for the hint `hint_id` names.
     fn start(self, hint_id: &str) {
         let is_running = self.script.peek().is_some();
         if is_running {
@@ -1408,7 +1354,6 @@ impl Rewriter {
     }
 }
 
-/// Runs what the pointer and the bar do, for the demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct RewriteHandle {
     rewriter: CopyValue<Option<Rewriter>>,
@@ -1437,7 +1382,6 @@ fn demo_take(request: &RewriteRequest) -> String {
     rule_take(&request.phrase, kind, request.attempt)
 }
 
-/// An added word, which rises in once, after the words added before it.
 #[component]
 fn ArrivingWord(presence: PresenceRow, word: String, delay: f64) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -1454,7 +1398,6 @@ fn ArrivingWord(presence: PresenceRow, word: String, delay: f64) -> Element {
     }
 }
 
-/// An added word, which enters as it mounts.
 #[component]
 fn AddedWord(word: String, delay: f64) -> Element {
     let list = use_entering_presence_list(&[()], |_: &()| "word", PresenceMode::Sync);
@@ -1471,7 +1414,6 @@ fn AddedWord(word: String, delay: f64) -> Element {
     }
 }
 
-/// One word of the change, with the space before it.
 #[component]
 fn TrackedWord(index: usize, part: DiffPart, delay: f64, is_accepting: bool) -> Element {
     let space = space_before(index);
@@ -1502,8 +1444,6 @@ fn TrackedWord(index: usize, part: DiffPart, delay: f64, is_accepting: bool) -> 
     }
 }
 
-/// The phrase as a tracked change: removed words struck through, added
-/// words underlined and arriving one after the other.
 #[component]
 fn TrackedChange(parts: Vec<DiffPart>, is_accepting: bool) -> Element {
     let slots = slots_of(&parts);
@@ -1522,8 +1462,6 @@ fn TrackedChange(parts: Vec<DiffPart>, is_accepting: bool) -> Element {
     }
 }
 
-/// The text once a rewrite lands, the new words fading from the change's
-/// colour to the text's.
 #[component]
 fn SettledText(value: String, range: Option<Range>) -> Element {
     let Some(range) = range else {
@@ -1539,7 +1477,6 @@ fn SettledText(value: String, range: Option<Range>) -> Element {
     }
 }
 
-/// The answer to look over: discard, try again, or accept.
 fn review_actions(
     rewriter: Rewriter,
     is_unchanged: bool,
@@ -1594,7 +1531,6 @@ fn review_actions(
     }
 }
 
-/// The quick asks and the field for any other ask.
 fn ask_form(rewriter: Rewriter, pressed: Option<&'static str>, typed: String) -> Element {
     let mut instruction = rewriter.instruction;
     let cannot_send = typed.trim().is_empty();
@@ -1668,9 +1604,6 @@ fn bar_content_of(
     }
 }
 
-/// Rewrites a phrase in place: the selection gets a tint and a bar of
-/// quick asks, the answer shows as a tracked change, and accepting it
-/// writes it into the text.
 #[component]
 fn RewriteInPlace(
     value: String,
@@ -1750,7 +1683,6 @@ fn RewriteInPlace(
     let looped = use_keyframe_loop(&pulse_of(is_rewriting));
     let bar_motion = bar_motion_of(should_reduce_motion(), is_demonstrated);
     let bar = use_presence(shows_bar, bar_motion);
-    // A leaving bar keeps showing what it showed.
     let mut shown_mode = use_hook(|| CopyValue::new(current_mode));
     if shows_bar {
         shown_mode.set(current_mode);
@@ -1845,8 +1777,6 @@ fn select_next(letter: Signal<String>, rewriter: RewriteHandle, phrase: &'static
     rewriter.act(|actions| actions.select_phrase(start, end));
 }
 
-/// After the first sentence, a round rewrites one of these, a different
-/// one each time.
 const NEXT_REWRITES: [(&str, &str); 2] = [
     (REASON.phrase, "More direct"),
     (CLOSING.phrase, "Friendlier"),
@@ -1882,8 +1812,6 @@ fn steps_of_round(
     ]
 }
 
-/// A letter whose phrases are rewritten in place: select a phrase, pick a
-/// quick ask, then accept the tracked change.
 #[component]
 pub fn Prompt06() -> Element {
     let mut letter = use_signal(|| LETTER.to_string());

@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A required field marked with an asterisk after its label.
 #[component]
 pub fn Textarea02() -> Element {
     let id = use_id();

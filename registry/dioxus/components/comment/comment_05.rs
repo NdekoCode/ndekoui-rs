@@ -64,8 +64,6 @@ fn resolved_by() -> String {
     format!("Resolved by {name}")
 }
 
-/// Moves the focus to the button that just mounted, once the person has
-/// acted on the thread, as React's effect focuses it after each change.
 fn focus_after_change(event: MountedEvent, has_acted: bool) {
     if !has_acted {
         return;
@@ -126,8 +124,6 @@ fn ThreadBody() -> Element {
     }
 }
 
-/// A discussion thread that folds into one line once resolved, and can be
-/// peeked at or reopened.
 #[component]
 pub fn Comment05() -> Element {
     let mut state = use_signal(|| ThreadState::Open);

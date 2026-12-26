@@ -62,7 +62,6 @@ fn claim_step_of(claim_step: &'static ClaimStep, step: u32) -> Element {
     }
 }
 
-/// A claim's steps with their dates, three done and the payout to come.
 #[component]
 pub fn Timeline03() -> Element {
     rsx! {

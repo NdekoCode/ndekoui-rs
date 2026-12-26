@@ -26,7 +26,6 @@ fn aria_current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The one highlight of the active row. It travels from the old row to the new one.
 #[component]
 fn ActiveRowIndicator(group: TravelGroup) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -42,8 +41,6 @@ fn ActiveRowIndicator(group: TravelGroup) -> Element {
     }
 }
 
-/// A page of the sidebar: its icon, its name and the count of what waits there. The active
-/// row draws the highlight.
 #[component]
 pub fn NavRow(
     item: &'static NavItem,

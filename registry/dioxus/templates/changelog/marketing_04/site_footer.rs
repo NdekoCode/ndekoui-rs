@@ -7,9 +7,6 @@ use super::brand_mark::LoomboardMark;
 use super::data::{BRAND, CATEGORIES, SOCIAL_LINKS};
 use super::newsletter_form::NewsletterForm;
 
-/// The site footer: the brand with its tagline and a newsletter form, four
-/// columns of links marking the current page, then the copyright and the
-/// social links.
 fn current_attribute_of(is_current: bool) -> Option<&'static str> {
     if is_current {
         return Some("page");

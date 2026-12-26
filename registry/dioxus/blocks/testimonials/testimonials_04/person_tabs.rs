@@ -59,7 +59,6 @@ fn bar_class_of(index: usize, active_index: usize) -> String {
     cn(&[FILL, look])
 }
 
-/// A tab per customer, with a bar under each that is full for the stories already shown.
 #[component]
 pub fn PersonTabs(
     active_id: &'static str,

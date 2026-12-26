@@ -67,8 +67,6 @@ fn visible_tools_of(step: RunStep) -> Vec<ToolCall> {
     tools.filter(|tool| has_appeared(tool, step)).collect()
 }
 
-/// The reasoning: its words streaming in during a run, the whole text
-/// once it is done.
 #[component]
 fn ReasoningBody(is_running: bool, segments: Vec<StreamSegment>) -> Element {
     if is_running {
@@ -79,9 +77,6 @@ fn ReasoningBody(is_running: bool, segments: Vec<StreamSegment>) -> Element {
     rsx! { "{REASONING}" }
 }
 
-/// One tool call, opening its height as it comes and closing it as it goes.
-/// A row that leaves keeps what it last showed, as React keeps a leaving
-/// child's last render.
 #[component]
 fn ToolRow(
     tool: ToolCall,
@@ -111,8 +106,6 @@ fn ToolRow(
     }
 }
 
-/// A reply that thinks, calls its tools one by one, then answers with its
-/// sources, and can run again.
 #[component]
 pub fn Chat03() -> Element {
     let mut step = use_signal(|| FINISHED_STEP);

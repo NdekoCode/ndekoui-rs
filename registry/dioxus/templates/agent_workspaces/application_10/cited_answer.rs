@@ -30,12 +30,10 @@ fn is_cite_of(token: &AnswerToken, number: usize) -> bool {
     *token == AnswerToken::Cite(number)
 }
 
-/// Where the first mark of a source sits in the answer.
 fn first_mark_of(tokens: &[AnswerToken], number: usize) -> Option<usize> {
     tokens.iter().position(|token| is_cite_of(token, number))
 }
 
-/// A source shows under the answer once its first mark has streamed in.
 fn is_mark_shown(first_mark: Option<usize>, shown: usize) -> bool {
     let Some(mark) = first_mark else {
         return true;
@@ -64,15 +62,11 @@ fn toggled_pin(current: Option<usize>, number: usize) -> Option<usize> {
     Some(number)
 }
 
-/// The source a person points at, else the one they pinned, else the one
-/// the demonstration lights.
 fn lit_of(hovered: Option<usize>, pinned: Option<usize>, demo_lit: Option<usize>) -> Option<usize> {
     let chosen = hovered.or(pinned);
     chosen.or(demo_lit)
 }
 
-/// The numbered mark after a claim: pointing at it lights its source,
-/// pressing it keeps the source lit.
 #[component]
 fn CitationMark(
     number: usize,
@@ -109,7 +103,6 @@ fn CitationMark(
     }
 }
 
-/// A source under the answer, lit with its marks.
 #[component]
 fn SourcePill(number: usize, is_shown: bool, is_streaming: bool, is_lit: bool) -> Element {
     let source = source_of(number);
@@ -134,9 +127,6 @@ fn SourcePill(number: usize, is_shown: bool, is_streaming: bool, is_lit: bool) -
     }
 }
 
-/// The answer streams in with its citation marks; pointing at a mark
-/// lights its source under the answer. Only the answer draws again while
-/// it streams.
 #[component]
 pub fn CitedAnswer(
     is_streaming: bool,

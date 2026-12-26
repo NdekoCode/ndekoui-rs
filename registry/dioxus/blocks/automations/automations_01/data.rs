@@ -1,16 +1,11 @@
-/// The event that starts a rule, as the value of its select.
 pub type TriggerId = &'static str;
 
-/// What a condition tests, as the value of its select.
 pub type FieldId = &'static str;
 
-/// How a condition compares, as the value of its select.
 pub type OperatorId = &'static str;
 
-/// Whether every condition must hold, or one is enough.
 pub type MatchMode = &'static str;
 
-/// What an action does, as the value of its select.
 pub type ActionKind = &'static str;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -26,7 +21,6 @@ pub enum TargetKind {
     Channel,
 }
 
-/// One option of a select: the value it holds and the text it shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Choice {
     pub value: &'static str,
@@ -36,14 +30,12 @@ pub struct Choice {
 pub struct Trigger {
     pub value: TriggerId,
     pub label: &'static str,
-    /// How the trigger reads inside the rule sentence.
     pub phrase: &'static str,
 }
 
 pub struct FieldDefinition {
     pub id: FieldId,
     pub label: &'static str,
-    /// How the field reads inside the rule sentence: "the amount".
     pub noun: &'static str,
     pub kind: ValueKind,
     pub operators: &'static [Choice],
@@ -279,7 +271,6 @@ pub const CHANNEL_TARGETS: &[Choice] = &[
     },
 ];
 
-/// The rule the page opens on, which is also the last one saved.
 pub fn initial_rule() -> Rule {
     Rule {
         trigger: "card-payment",

@@ -15,8 +15,6 @@ const TOGGLE: &str = "hover:bg-foreground/[0.04] focus-visible:ring-ring/25 flex
 
 const CHEVRON: &str = "text-muted-foreground ms-auto size-3.5 shrink-0 transition-transform duration-200 ease-(--ease-out-strong)";
 
-/// A person's choice to open or fold the thought, which holds only while
-/// the agent stays in the state it was made in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct OpenChoice {
     made_while_thinking: bool,
@@ -39,7 +37,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// Open while the agent thinks, unless the person chose otherwise since.
 fn is_open_of(choice: Option<OpenChoice>, is_thinking: bool) -> bool {
     let Some(choice) = choice else {
         return is_thinking;
@@ -50,8 +47,6 @@ fn is_open_of(choice: Option<OpenChoice>, is_thinking: bool) -> bool {
     choice.is_open
 }
 
-/// The agent's thought, open while it thinks, then folded into one line
-/// that says how long it thought and how hard.
 #[component]
 pub fn ThinkingRow(
     text: &'static str,

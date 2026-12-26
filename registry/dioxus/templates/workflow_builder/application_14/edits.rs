@@ -1,10 +1,7 @@
 use super::model::{BranchOutput, BranchStep, InsertAt, Step, Workflow};
 
-/// What an edit makes of the list that holds the step, or None when it leaves the list as it is.
 type ListEdit<'e> = &'e dyn Fn(&[Step], usize) -> Option<Vec<Step>>;
 
-/// Every list and step an edit does not touch stays as it was: None says nothing changed, so the
-/// flow is not copied for nothing.
 fn edited_where_held(steps: &[Step], id: &str, edit: ListEdit) -> Option<Vec<Step>> {
     let found = steps.iter().position(|step| step.id() == id);
     if let Some(index) = found {
@@ -125,7 +122,6 @@ pub fn inserted(workflow: &Workflow, at: &InsertAt, step: &Step) -> Workflow {
     }
 }
 
-/// Copies never share an id with what they come from: the copy takes the base, what it holds the base and a rank.
 struct IdMint {
     base: String,
     count: usize,

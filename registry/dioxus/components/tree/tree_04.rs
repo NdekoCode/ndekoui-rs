@@ -90,8 +90,6 @@ static BOOKSHOP: Branch = Branch {
 
 const OPEN_AT_START: [&str; 2] = ["fiction", "crime"];
 
-/// The label draws its chevron first: reversing the row sends it to the
-/// end, and a shelf without one starts at the edge.
 const CHEVRON_AT_THE_END: &str = "flex-row-reverse not-in-data-[folder=true]:ps-2";
 
 fn shelf_glyph(is_section: bool) -> Element {
@@ -116,8 +114,6 @@ fn row_label(item: TreeItemInstance) -> Element {
     }
 }
 
-/// Shelves of a bookshop: a book icon leads each shelf and opens with it,
-/// while the chevron sits at the end of the row.
 #[component]
 pub fn Tree04() -> Element {
     let config = branch_config(&BOOKSHOP, &OPEN_AT_START);

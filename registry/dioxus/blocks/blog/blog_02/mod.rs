@@ -44,11 +44,6 @@ const NEXT_END: &str = "@lg:items-end @lg:text-end";
 
 const RELATED_LINK: &str = "group hover:bg-foreground/[0.03] -mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-100";
 
-/// Follows the scroll of the block's frame at most once a frame: fills the line at the top as
-/// `scaleX` of the share read, without a render, and sends the index of the heading being read
-/// when it changes. A heading counts as read once it rises above 96px from the top of the frame;
-/// the post ends before its last heading can rise there, so the end of the frame (1px of slack)
-/// marks the last one. It takes the block's autoplay mark, and stops at its next message.
 const FOLLOW_READING: &str = r#"
 const mark = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -107,10 +102,6 @@ cancelAnimationFrame(pending);
 frame.removeEventListener("scroll", follow);
 "#;
 
-/// Scrolls the block's frame to a heading, landing it 64px under the top of the frame, clear of
-/// the bar on phones, or to the top when no heading is named, then focuses the heading when asked.
-/// It takes the block's autoplay mark, the heading's section id or null, the scroll behaviour and
-/// whether to focus.
 const SCROLL_FRAME: &str = r#"
 const [mark, sectionId, behavior, shouldFocus] = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-autoplay="${mark}"] > div`);
@@ -134,7 +125,6 @@ if (shouldFocus) {
 }
 "#;
 
-/// The id a heading carries in the page, unique for each copy of the block.
 fn heading_id_of(base_id: &str, section_id: &str) -> String {
     format!("{base_id}-{section_id}")
 }
@@ -146,7 +136,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> &'static str {
     "smooth"
 }
 
-/// The heading a demonstration scroll goes to, none for the top of the post.
 fn target_of(section_id: &'static str) -> Option<&'static str> {
     if section_id == TOP {
         return None;
@@ -154,7 +143,6 @@ fn target_of(section_id: &'static str) -> Option<&'static str> {
     Some(section_id)
 }
 
-/// Scrolls the frame of the block `mark` names to the heading of `section_id`, or to the top.
 fn scroll_frame_to(
     mark: Option<String>,
     section_id: Option<&'static str>,
@@ -168,7 +156,6 @@ fn scroll_frame_to(
     let _ = script.send((mark, section_id, behavior, should_focus));
 }
 
-/// Names the section at each index the script sends.
 async fn name_read_heading(mut script: Eval, mut active_id: Signal<&'static str>) {
     loop {
         let received = script.recv::<usize>().await;
@@ -189,7 +176,6 @@ fn follow_reading(mark: String, active_id: Signal<&'static str>) -> Eval {
     running
 }
 
-/// Tells the script to stop following the scroll.
 fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -217,8 +203,6 @@ fn related_row_of(post: &'static Related) -> Element {
     }
 }
 
-/// A blog post in a reading frame: a line that fills as the reader goes down, contents that follow
-/// the section being read and jump to any other, a link to copy and share, and the posts around it.
 #[component]
 pub fn Blog02() -> Element {
     let session = use_session(SessionConfig::new(
@@ -241,7 +225,6 @@ pub fn Blog02() -> Element {
     let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
     let can_replay = session.is_finished() && !is_autoplaying;
     let is_copy_pressed = pressed == Some("copy-link");
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&mark,), move |(mark,)| {
         stop_following(reading);
         let Some(mark) = mark else {
@@ -272,7 +255,6 @@ pub fn Blog02() -> Element {
         copy_timer.schedule(move || session.act(PostAction::CopyReset), COPIED_FOR_MS);
     });
     use_effect(reset_copy);
-    // A jump also hands the focus to the heading, so the keyboard reads on from there.
     let jump_to = move |section_id: &'static str| {
         let behavior = scroll_behavior_of(should_reduce_motion());
         scroll_frame_to(session.mark(), Some(section_id), behavior, true);

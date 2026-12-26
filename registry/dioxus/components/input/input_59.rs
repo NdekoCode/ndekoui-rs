@@ -62,7 +62,6 @@ fn chip_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     CHIP_VARIANTS
 }
 
-/// Whether `tags` holds `candidate`, whatever its case.
 fn has_tag(tags: &[String], candidate: &str) -> bool {
     let normalized = candidate.to_lowercase();
     tags.iter().any(|tag| tag.to_lowercase() == normalized)
@@ -72,10 +71,6 @@ fn initial_tags() -> Vec<String> {
     INITIAL_TAGS.map(String::from).to_vec()
 }
 
-/// Tags typed into a combobox field and drawn as chips before the input.
-/// Enter adds the typed tag unless it is empty or already there, Escape
-/// clears the draft. A chip scales in and out, and the others slide to
-/// close the gap.
 #[component]
 pub fn Input59() -> Element {
     let input_id = use_id();
@@ -134,20 +129,13 @@ pub fn Input59() -> Element {
     }
 }
 
-/// The chips of the tags, drawn inside `ComboboxChips`. A chip scales in
-/// and out, or fades under reduced motion, and the other chips slide to
-/// their new places.
 #[component]
-fn TagChips(
-    /// The tags, in the order they were added.
-    tags: Vec<String>,
-) -> Element {
+fn TagChips(tags: Vec<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
     let chip_motion = chip_variants_of(reduce);
     let layout = tags.join("\n");
     let slide = use_layout_slide();
-    // Measures the chips before the chips below change the page.
     slide.follow(&layout, &CHIP_TRANSITION, reduce);
     let rows = use_presence_list(&tags, |tag: &String| tag.clone(), PresenceMode::PopLayout);
     let chip_rows = rows.rows();
@@ -164,7 +152,6 @@ fn TagChips(
     }
 }
 
-/// One tag's chip with its remove button, entering and leaving its place.
 #[component]
 fn TagChip(
     tag: String,
@@ -174,8 +161,6 @@ fn TagChip(
 ) -> Element {
     let presence = use_row_presence(presence, motion);
     let remove_label = format!("Remove {tag}");
-    // The chip hands its element to the presence and to the slide through
-    // one listener: only the first listener of a spread `onmounted` runs.
     let mounted = dioxus_elements::events::onmounted(move |event: MountedEvent| {
         presence.on_mounted(event.clone());
         slide.on_mounted(event);

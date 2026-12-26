@@ -9,8 +9,6 @@ const FRAME_REDUCED_CLASS: &str = "motion-reduce:static motion-reduce:h-auto mot
 const CARD_CLASS: &str =
     "relative top-(--stack-offset) w-full origin-top overflow-clip motion-reduce:top-0";
 
-/// Shrinks and dims each card as the next ones cover it. The deepest card
-/// ends at 0.9 of its size, and each card on top takes 0.04 at most.
 const SINK: &str = r#"
 const reducesMotion = __REDUCED__;
 function draw(progress) {
@@ -36,8 +34,6 @@ if (reducesMotion) {
 }
 "#;
 
-/// What the pile hands its cards. Each card counts itself in, so its place
-/// is the order it is drawn in.
 #[derive(Clone)]
 struct StackingCardsContext {
     count: CopyValue<usize>,
@@ -45,21 +41,12 @@ struct StackingCardsContext {
     frame_class: String,
 }
 
-/// A pile of cards: each one stays while the next slides over it, and
-/// shrinks and dims as it sinks. Under reduced motion the cards follow each
-/// other as a plain list.
 #[component]
 pub fn StackingCards(
     #[props(into)] class: Option<String>,
-    /// The class of the frame around each card, which takes its height.
-    #[props(into)]
-    frame_class: Option<String>,
-    /// The scrolling area to follow, instead of the page.
+    #[props(into)] frame_class: Option<String>,
     container_ref: Option<ScrollContainer>,
-    /// How much of each card shows above the next one, in pixels.
-    #[props(default = 16.0)]
-    peek: f64,
-    /// The `StackingCard`s, in order.
+    #[props(default = 16.0)] peek: f64,
     children: Element,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -85,7 +72,6 @@ pub fn StackingCards(
     }
 }
 
-/// One card of a `StackingCards` pile.
 #[component]
 pub fn StackingCard(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<StackingCardsContext>();

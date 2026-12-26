@@ -15,11 +15,8 @@ const KILOBYTE: f64 = 1024.0;
 
 const MEGABYTE: f64 = KILOBYTE * KILOBYTE;
 
-/// Where `NUDGE` takes the id of the hint.
 const ID_SLOT: &str = "__ID__";
 
-/// `NUDGE`: shakes the hint once, as motion's `x` keyframes over 0.28
-/// seconds.
 const NUDGE: &str = r#"
 const frames = [
   { transform: "translateX(0px)", easing: "ease-in-out" },
@@ -46,7 +43,6 @@ fn hint_text_of(hint: Hint) -> &'static str {
     }
 }
 
-/// 48 KB, 1.2 MB.
 fn format_bytes(bytes: f64) -> String {
     if bytes < MEGABYTE {
         let ratio = bytes / KILOBYTE;
@@ -73,7 +69,6 @@ fn is_send_key(event: &KeyboardEvent) -> bool {
     is_plain_enter && !is_composing
 }
 
-/// A picked file, by its name and its size, with a button that removes it.
 #[component]
 fn AttachmentChip(attachment: Attachment, on_remove: EventHandler<String>) -> Element {
     let size = format_bytes(attachment.bytes);
@@ -94,13 +89,10 @@ fn AttachmentChip(attachment: Attachment, on_remove: EventHandler<String>) -> El
     }
 }
 
-/// A refused entry nudges its reason once. Reduced motion keeps it still.
 #[component]
 fn HintLine(id: String, hint: Hint, refusals: u32) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let target = id.clone();
-    // Effects run once the page has the render, and never on the server:
-    // the line nudges as it appears and on each refusal after that.
     let nudge = use_reactive((&refusals,), move |(_count,)| {
         if should_reduce_motion() {
             return;
@@ -115,8 +107,6 @@ fn HintLine(id: String, hint: Hint, refusals: u32) -> Element {
     }
 }
 
-/// Nothing is uploaded here: a picked file is only listed, by its name and
-/// its size.
 #[component]
 pub fn PromptBox(
     draft: String,
@@ -144,8 +134,6 @@ pub fn PromptBox(
     let is_send_pressed = pressed == Some("send");
     let attach_class = cn(&["text-muted-foreground", pressed_quiet_of(is_attach_pressed)]);
     let send_class = cn(&["ms-auto", pressed_solid_of(is_send_pressed)]);
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_value = is_mounted().then_some(draft);
     let send_from_keys = move |event: KeyboardEvent| {
         if !is_send_key(&event) {

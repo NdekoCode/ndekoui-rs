@@ -52,9 +52,6 @@ fn trend_caption_of(point_name: &str) -> String {
     format!("{} by {unit}, illustrative", REPLY.label)
 }
 
-/// Three headline figures with the proof drawn under each, a switch between
-/// two periods that rolls the numbers and glides the proofs, and a
-/// demonstration that lights each comparison in turn.
 #[component]
 pub fn Stats01() -> Element {
     let mut period = use_signal(|| PeriodId::Days90);
@@ -84,8 +81,6 @@ pub fn Stats01() -> Element {
     let autoplay = use_autoplay(steps, options);
     let is_autoplaying = autoplay.is_autoplaying();
     let shown_lit_id = lit_id();
-    // A comparison the demonstration showed is not left behind once a person
-    // takes over.
     let is_lit = move |id: FigureId| {
         let is_shown_by_demonstration = shown_lit_id == Some(id);
         is_autoplaying && is_shown_by_demonstration

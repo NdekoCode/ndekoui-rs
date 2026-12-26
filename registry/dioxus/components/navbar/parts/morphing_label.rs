@@ -1,6 +1,3 @@
-//! A label that swaps with a blur as its value changes, its width
-//! following the new label.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{
     CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
@@ -63,8 +60,6 @@ fn label_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     LABEL_VARIANTS
 }
 
-/// Draws `children` for `value`; a new value swaps the label with a blur
-/// while the width follows it.
 #[component]
 pub fn MorphingLabel(
     value: String,
@@ -95,7 +90,6 @@ pub fn MorphingLabel(
     }
 }
 
-/// One value of the label, entering and leaving its place.
 #[component]
 fn MorphingRow(
     presence: PresenceRow,

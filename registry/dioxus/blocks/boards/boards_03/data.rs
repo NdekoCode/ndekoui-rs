@@ -1,4 +1,3 @@
-/// A column of the board.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ColumnId {
     Todo,
@@ -8,7 +7,6 @@ pub enum ColumnId {
 }
 
 impl ColumnId {
-    /// The column's id, as the page writes it.
     pub fn value(self) -> &'static str {
         match self {
             Self::Todo => "todo",
@@ -19,7 +17,6 @@ impl ColumnId {
     }
 }
 
-/// A person of the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PersonId {
     Amara,
@@ -28,7 +25,6 @@ pub enum PersonId {
 }
 
 impl PersonId {
-    /// The person's id, as the page writes it.
     pub fn value(self) -> &'static str {
         match self {
             Self::Amara => "amara",
@@ -38,19 +34,13 @@ impl PersonId {
     }
 }
 
-/// A lane of the swimlanes: a person, or `None` for the cards nobody holds
-/// yet.
 pub type LaneId = Option<PersonId>;
 
 #[derive(Debug, PartialEq)]
 pub struct Column {
     pub id: ColumnId,
     pub name: &'static str,
-    /// How many cards the column should hold at most, or `None` when it has
-    /// no limit.
     pub limit: Option<usize>,
-    /// The dot before the name: what the column means, never how full it
-    /// is.
     pub dot: &'static str,
 }
 
@@ -67,8 +57,6 @@ pub struct Card {
     pub title: String,
     pub column: ColumnId,
     pub assignee: Option<PersonId>,
-    /// Counts the drops: a dropped card lands where it was let go, it does
-    /// not travel from its column.
     pub drops: u32,
 }
 
@@ -120,7 +108,6 @@ pub static PEOPLE: [Person; 3] = [
     },
 ];
 
-/// A card of the board, numbered `number`.
 pub fn new_card(number: u32, title: &str, column: ColumnId, assignee: Option<PersonId>) -> Card {
     Card {
         id: format!("tw-{number}"),
@@ -132,8 +119,6 @@ pub fn new_card(number: u32, title: &str, column: ColumnId, assignee: Option<Per
     }
 }
 
-/// The cards of the board when the page loads, in the order they show in
-/// their column.
 pub fn first_cards() -> Vec<Card> {
     vec![
         new_card(

@@ -35,8 +35,6 @@ pub const SECTION: Section = Section {
     lead: "Five of us build Sundial and every one of us reads support. Pick someone to see what to ask them about.",
 };
 
-/// Invented people. The addresses use a domain reserved for examples, so
-/// nothing is ever sent.
 pub const MEMBERS: &[Member] = &[
     Member {
         id: "amelia",

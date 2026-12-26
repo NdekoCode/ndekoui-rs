@@ -28,7 +28,6 @@ use crate::components::ui::morph_button::{MorphButton, MorphLabels, MorphState};
 use crate::components::ui::replay_button::ReplayButton;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// How the agent's branch joins main.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Strategy {
     Current,
@@ -37,14 +36,12 @@ pub enum Strategy {
     Squash,
 }
 
-/// An agent that writes commits, in its series colour.
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct GraphAgent {
     name: &'static str,
     series: SeriesSlot,
 }
 
-/// A commit of the graph.
 #[derive(Clone, PartialEq)]
 struct GraphCommit {
     id: &'static str,
@@ -53,22 +50,18 @@ struct GraphCommit {
     parents: Vec<&'static str>,
     minutes_ago: i64,
     agent: Option<GraphAgent>,
-    /// The model the agent wrote the commit with, drawn neutral beside the
-    /// agent colours.
     model_brand: Option<BrandSlug>,
     model_name: Option<&'static str>,
     author: Option<&'static str>,
     is_checkpoint: bool,
 }
 
-/// A branch drawn in its own column.
 #[derive(Clone, Copy)]
 struct GraphLane {
     branch: &'static str,
     color: &'static str,
 }
 
-/// A commit placed in the graph.
 #[derive(Clone, PartialEq)]
 struct GraphNode {
     commit: GraphCommit,
@@ -78,14 +71,12 @@ struct GraphNode {
     is_ghost: bool,
 }
 
-/// The commits a strategy shows, and the ones it folds away.
 #[derive(Clone, Default, PartialEq)]
 struct GraphView {
     nodes: Vec<GraphNode>,
     ghosts: Vec<GraphNode>,
 }
 
-/// A line from a commit to its parent.
 #[derive(Clone, PartialEq)]
 struct Edge {
     key: String,
@@ -260,8 +251,6 @@ fn squash_commit_of(history: &[GraphCommit]) -> Option<GraphCommit> {
     Some(squash)
 }
 
-/// Rebased commits keep their messages and authors but move onto main,
-/// each on the one before it.
 fn rebased_of(history: &[GraphCommit]) -> Vec<GraphCommit> {
     let feature = feature_commits_of(history);
     let Some(main_tip) = main_tip_of(history) else {
@@ -388,9 +377,6 @@ fn applied_history_of(history: &[GraphCommit], strategy: Strategy) -> Vec<GraphC
     history.to_vec()
 }
 
-/// Every edge has the same shape (move, line, curve, line), so a path can
-/// morph into any other: a fork bends just above its parent, a merge just
-/// below its child, and a straight edge keeps its bend flat.
 fn edge_path_of(child: &GraphNode, parent: &GraphNode) -> String {
     let x1 = x_of(child.lane);
     let y1 = y_of(child.row);
@@ -490,7 +476,6 @@ fn ghost_opacity_of(is_ghost: bool) -> f64 {
     1.0
 }
 
-/// Fades in and out, gliding with `glide`, to `opacity` at rest.
 fn graph_motion_of(opacity: f64, glide: Transition) -> PresenceMotion {
     PresenceMotion {
         initial: FADED,
@@ -641,7 +626,6 @@ fn agent_commit(
     }
 }
 
-/// The model each agent of the demo writes with.
 fn model_of(agent: GraphAgent) -> (BrandSlug, &'static str) {
     if agent == WRITER {
         return (BrandSlug::OpenAi, "GPT mini");
@@ -778,14 +762,11 @@ fn footer_line_of(is_integrated: bool, preview_line: String) -> String {
     preview_line
 }
 
-/// The order of the rows, which the list slides to when it changes.
 fn layout_key_of(view: &GraphView) -> String {
     let ids: Vec<&str> = view.nodes.iter().map(|node| node.commit.id).collect();
     ids.join(",")
 }
 
-/// An edge, fading in and out. It takes its new path at once, where
-/// motion glides from the old one.
 #[component]
 fn EdgePath(edge: Edge, presence: PresenceRow, glide: Transition) -> Element {
     let motion = graph_motion_of(1.0, glide);
@@ -806,8 +787,6 @@ fn EdgePath(edge: Edge, presence: PresenceRow, glide: Transition) -> Element {
     }
 }
 
-/// A commit's dot, fading in and out. It takes its new place at once,
-/// where motion glides from the old one.
 #[component]
 fn CommitDot(node: GraphNode, presence: PresenceRow, glide: Transition) -> Element {
     let opacity = ghost_opacity_of(node.is_ghost);
@@ -834,7 +813,6 @@ fn CommitDot(node: GraphNode, presence: PresenceRow, glide: Transition) -> Eleme
     }
 }
 
-/// The lanes, edges and dots of the commits beside the list.
 #[component]
 fn BranchGraph(view: GraphView) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -873,7 +851,6 @@ fn BranchGraph(view: GraphView) -> Element {
     }
 }
 
-/// The mark of a commit's author: the agent's tile, or a person icon.
 #[component]
 fn AuthorMark(#[props(!optional)] agent: Option<GraphAgent>) -> Element {
     let Some(agent) = agent else {
@@ -889,7 +866,6 @@ fn AuthorMark(#[props(!optional)] agent: Option<GraphAgent>) -> Element {
     }
 }
 
-/// A commit with its author, its branch when it is the tip, and its age.
 #[component]
 fn CommitRow(
     node: GraphNode,
@@ -950,7 +926,6 @@ fn CommitRow(
     }
 }
 
-/// A row of the list, entering and leaving, sliding to its new place.
 #[component]
 fn CommitItem(
     node: GraphNode,
@@ -979,7 +954,6 @@ fn CommitItem(
     }
 }
 
-/// Asks before moving the branch back to a checkpoint.
 #[component]
 fn RestorePanel(
     target: GraphCommit,
@@ -1023,11 +997,6 @@ fn kept_after_restore(history: &[GraphCommit], later: &[GraphCommit]) -> Vec<Gra
     kept.cloned().collect()
 }
 
-/// An agent's branch beside main as a commit graph: each merge strategy
-/// previews where the commits would land before it is applied, and a
-/// checkpoint can take the branch back. Commits fade in and out and the
-/// rows slide to their new places; edges and dots take their new places at
-/// once, where motion glides them.
 #[component]
 pub fn Review07() -> Element {
     let mut own_history = use_signal(|| None::<Vec<GraphCommit>>);
@@ -1072,7 +1041,6 @@ pub fn Review07() -> Element {
     let glide = slow_spring_of(reduce);
     let slide = use_layout_slide();
     let layout_key = layout_key_of(&view);
-    // Measures the rows before the list below changes the page.
     slide.follow(&layout_key, &glide, reduce);
     let list = use_presence_list(
         &view.nodes,

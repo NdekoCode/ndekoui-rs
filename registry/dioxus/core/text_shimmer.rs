@@ -17,8 +17,6 @@ const SWEEP_END: &str = "0% center";
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 
-/// The light crosses the text once per `duration`, without end, and stays
-/// out of it under reduced motion.
 fn sweep_of(duration: f64, should_reduce_motion: bool) -> KeyframeLoop {
     if should_reduce_motion {
         return KeyframeLoop::still();
@@ -36,7 +34,6 @@ fn sweep_of(duration: f64, should_reduce_motion: bool) -> KeyframeLoop {
     }
 }
 
-/// The inline style: the light spreads further in a longer text.
 fn style_of(text: &str, spread: f64) -> String {
     let length = text.encode_utf16().count();
     let dynamic_spread = length as f64 * spread;
@@ -45,21 +42,12 @@ fn style_of(text: &str, spread: f64) -> String {
     )
 }
 
-/// A text a light sweeps across, for a label that says something is under
-/// way. Set `--base-color` and `--base-gradient-color` in `class` to change
-/// its colors. Under reduced motion the text stays still.
 #[component]
 pub fn TextShimmer(
-    /// The text the light crosses.
-    #[props(into)]
-    text: String,
+    #[props(into)] text: String,
     #[props(into)] class: Option<String>,
-    /// How long one sweep takes, in seconds.
-    #[props(default = 2.0)]
-    duration: f64,
-    /// How wide the light is, in pixels for each character of the text.
-    #[props(default = 2.0)]
-    spread: f64,
+    #[props(default = 2.0)] duration: f64,
+    #[props(default = 2.0)] spread: f64,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();

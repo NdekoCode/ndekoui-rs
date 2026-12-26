@@ -54,7 +54,6 @@ fn portrait_frame_classes() -> String {
     format!("{MARKER} border-none bg-transparent")
 }
 
-/// A review thread on a timeline, each remark under its author's portrait.
 #[component]
 pub fn Timeline07() -> Element {
     rsx! {

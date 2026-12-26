@@ -28,17 +28,14 @@ const DATABASES: [Database; 3] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn database_item_label(row: &Database) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `DATABASES`.
 fn databases_item_labels() -> Vec<ItemLabel> {
     DATABASES.iter().map(database_item_label).collect()
 }
 
-/// The last step is a select that switches between databases.
 #[component]
 pub fn Breadcrumb08() -> Element {
     let items = databases_item_labels();

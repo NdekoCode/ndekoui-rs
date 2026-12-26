@@ -7,33 +7,21 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{Transition, use_layout_slide};
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// A tile of the grid.
 #[derive(Clone, PartialEq)]
 pub struct SwapGridItem {
-    /// What the slots name the tile by.
     pub id: String,
-    /// The name screen readers hear.
     pub label: String,
-    /// What the tile shows.
     pub content: Element,
 }
 
-/// The id of the tile in each slot, or `None` for an empty slot.
 pub type SwapGridSlots = Vec<Option<String>>;
 
-/// How a tile settles in its slot.
 const SETTLE: Transition = Transition::spring(0.4, 0.0);
 
 const DEFAULT_COLUMNS: usize = 3;
 
-/// Where the script takes the mark of the grid.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Follows the pointer that drags a tile of the grid marked `__MARK__`. A
-/// press becomes a drag after 4 px; the grid hears `start`, `move`, then
-/// `drop` or `cancel`, each with the tile's place among the tiles, how far
-/// it is drawn from its slot and the slot under the pointer. It stops at
-/// the first message it receives.
 const FOLLOW_POINTER: &str = r#"
 await new Promise(requestAnimationFrame);
 const grid = document.querySelector(`[data-ndekoui-swap-grid="__MARK__"]`);
@@ -145,12 +133,8 @@ grid.removeEventListener("pointerup", release);
 grid.removeEventListener("pointercancel", cancel);
 "#;
 
-/// What the script sends: the kind of step, the tile's place among the
-/// tiles, how far it is drawn from its slot across and down, and the slot
-/// under the pointer, or -1.
 type PointerStep = (String, usize, f64, f64, i64);
 
-/// The number of the next grid, for its mark.
 static NEXT_GRID: AtomicU64 = AtomicU64::new(0);
 
 const GRID: &str = "relative grid gap-3";
@@ -163,14 +147,12 @@ const TILE_SURFACE: &str = "size-full rounded-xl bg-card text-card-foreground ha
 
 const HINT: &str = "Press Enter or Space to pick up an item, the arrow keys to swap it with its neighbour, Enter to drop it and Escape to cancel.";
 
-/// A distance across and down, in pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Offset {
     x: f64,
     y: f64,
 }
 
-/// A tile picked up with the keyboard.
 #[derive(Clone)]
 struct Grab {
     id: String,
@@ -232,7 +214,6 @@ fn slot_of(slots: &[Option<String>], id: &str) -> Option<usize> {
     slots.iter().position(|slot| slot.as_deref() == Some(id))
 }
 
-/// The transform of a tile drawn at `offset` from its slot.
 fn transform_of(offset: Offset) -> String {
     let is_at_rest = offset == Offset::default();
     if is_at_rest {
@@ -246,32 +227,24 @@ fn is_activation_key(key: &str) -> bool {
     matches!(key, "Enter" | " ")
 }
 
-/// The tile the pointer drags.
 #[derive(Clone, PartialEq)]
 struct DraggedTile {
     id: String,
     offset: Offset,
 }
 
-/// The grid's state, shared by its tiles.
 #[derive(Clone, Copy, PartialEq)]
 struct Grid {
-    /// The items as the caller last gave them.
     items: CopyValue<Vec<SwapGridItem>>,
     columns: CopyValue<usize>,
     slots: Signal<SwapGridSlots>,
-    /// Counts the times the tiles settle, so they slide even when the slots
-    /// stay the same.
     settled: Signal<u64>,
     on_slots_change: CopyValue<Option<EventHandler<SwapGridSlots>>>,
     dragged: Signal<Option<DraggedTile>>,
     target: Signal<Option<usize>>,
     grab: Signal<Option<Grab>>,
     announcement: Signal<String>,
-    /// The tile that takes the focus back once the page has the new order.
     wants_focus: Signal<Option<String>>,
-    /// A tile that changes slot leaves the page for a moment: that blur
-    /// keeps it picked up.
     is_moving: CopyValue<bool>,
 }
 
@@ -283,13 +256,11 @@ impl Grid {
         label.unwrap_or_else(|| id.to_string())
     }
 
-    /// Where the tile is, in words.
     fn position_now(self, slot: usize) -> String {
         let columns = *self.columns.peek();
         position_of(slot, columns)
     }
 
-    /// The slot of the tile, from 0.
     fn slot_now(self, id: &str) -> usize {
         let slots = self.slots.peek();
         slot_of(&slots, id).unwrap_or_default()
@@ -300,8 +271,6 @@ impl Grid {
         announcement.set(message);
     }
 
-    /// Lets the dragged tile go: the next render slides every tile from
-    /// where the page draws it.
     fn settle(self) {
         let mut settled = self.settled;
         settled += 1;
@@ -347,7 +316,6 @@ impl Grid {
         self.commit_slots(id, next);
     }
 
-    /// The tile at `place` among the tiles, which follow the slots' order.
     fn tile_at(self, place: usize) -> Option<String> {
         let slots = self.slots.peek();
         slots.iter().flatten().nth(place).cloned()
@@ -476,14 +444,10 @@ impl Grid {
     }
 }
 
-/// The script that follows the pointer, with the task that hears it.
 type RunningScript = (Eval, Task);
 
-/// Follows the pointer over the grid marked `number`, once it has mounted
-/// and until its component goes.
 fn use_pointer(grid: Grid, number: u64, is_mounted: Signal<bool>) {
     let mut running = use_hook(|| CopyValue::new(None::<RunningScript>));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         if !is_mounted() {
             return;
@@ -507,30 +471,15 @@ fn use_pointer(grid: Grid, number: u64, is_mounted: Signal<bool>) {
     });
 }
 
-/// A grid whose tiles trade places: drag one over another slot, or pick it
-/// up with Enter and move it with the arrow keys. Tiles slide to their new
-/// slots; under reduced motion they change place at once.
 #[component]
 pub fn SwapGrid(
-    /// The tiles.
     items: Vec<SwapGridItem>,
-    /// How many columns the grid has.
-    #[props(default = DEFAULT_COLUMNS)]
-    columns: usize,
-    /// The tile of each slot at first, with `None` for an empty slot. The
-    /// items fill the slots in order when it is not given.
+    #[props(default = DEFAULT_COLUMNS)] columns: usize,
     default_slots: Option<SwapGridSlots>,
-    /// Runs with the new slots after each move.
     on_slots_change: Option<EventHandler<SwapGridSlots>>,
-    /// Classes for the grid.
-    #[props(into)]
-    class: Option<String>,
-    /// Classes for each tile's surface.
-    #[props(into)]
-    item_class: Option<String>,
-    /// The name of the grid for screen readers.
-    #[props(into)]
-    aria_label: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] item_class: Option<String>,
+    #[props(into)] aria_label: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let number = use_hook(|| NEXT_GRID.fetch_add(1, Ordering::Relaxed));
@@ -559,8 +508,6 @@ pub fn SwapGrid(
     let slots = (grid.slots)();
     let settled = (grid.settled)();
     let slide = use_layout_slide();
-    // Before the render changes the page, the tiles measure where they are
-    // drawn.
     slide.follow(&settled.to_string(), &SETTLE, should_reduce_motion());
     let has_mounted = is_mounted();
     let mark = has_mounted.then(|| number.to_string());
@@ -631,7 +578,6 @@ fn SwapTile(
     id: String,
     label: String,
     placement: String,
-    /// How far the pointer has dragged the tile from its slot.
     offset: Option<Offset>,
     is_grabbed: bool,
     is_drop_target: bool,
@@ -640,10 +586,8 @@ fn SwapTile(
     children: Element,
 ) -> Element {
     let mut element = use_signal(|| None::<Rc<MountedData>>);
-    // Whether the tile itself has the focus: its keys answer only then.
     let mut is_focused = use_hook(|| CopyValue::new(false));
     let focused_id = id.clone();
-    // Focuses the tile again once it stands in its new slot.
     use_effect(move || {
         let wanted = (grid.wants_focus)();
         let is_this_tile = wanted.as_ref() == Some(&focused_id);

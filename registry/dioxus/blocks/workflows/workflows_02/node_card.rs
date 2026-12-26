@@ -29,8 +29,6 @@ use super::pipeline::refusal_of;
 use super::session::{GraphAction, NodeRun, ParamsChange, RunStatus, Wire};
 use super::wires::type_color_of;
 
-/// What a held wire makes of a node: where it leaves, a node that can take it, the one it is over,
-/// or one that cannot.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Aim {
     Idle,
@@ -101,7 +99,6 @@ fn aim_ring_of(aim: Aim) -> &'static str {
     }
 }
 
-/// A port sits on the edge of its node, in a square large enough for a finger.
 fn port_style_of(port: Point, place: &NodePlace) -> String {
     let x = port.x - place.rect.x - 12.0;
     let y = port.y - place.rect.y - 12.0;
@@ -142,7 +139,6 @@ fn TypeMark(port_type: PortType) -> Element {
     }
 }
 
-/// The ring closes over the time the node runs. It is drawn once per run and never loops.
 #[component]
 fn ProgressRing(ms: u64) -> Element {
     let ring_style = format!("transition-duration:{ms}ms");
@@ -353,7 +349,6 @@ fn PromptWidget(
     }
 }
 
-/// The setting of each node, edited where it applies. Loading has nothing to set.
 fn widget_of(
     id: NodeId,
     params: &Params,
@@ -399,8 +394,6 @@ fn message_of(run: &NodeRun) -> String {
     run.message.clone().unwrap_or_default()
 }
 
-/// What the node last produced. A result older than its settings stays, dimmed, until the next
-/// run.
 fn preview_of(
     id: NodeId,
     run: &NodeRun,
@@ -472,8 +465,6 @@ fn source_word_of(source_id: Option<NodeId>) -> String {
     format!("Fed by {title}")
 }
 
-/// Connecting without dragging: the port opens the nodes that can feed it. The others say what
-/// they give.
 #[component]
 fn InputPort(
     id: NodeId,
@@ -555,10 +546,6 @@ fn spoken_of(id: NodeId, status: RunStatus, source_id: Option<NodeId>) -> String
     format!("{}. {source}. {word}", node.title)
 }
 
-/// One node of the pipeline: what it takes and gives, its setting, what it last produced, and
-/// its ports. `signature` is what the node would compute now: a result with another one is out of
-/// date. `is_output_held` says a wire is held out of its output, by a pointer or by the
-/// demonstration. While `is_locked`, a run is going: settings and wires wait until it ends.
 #[component]
 pub fn NodeCard(
     id: NodeId,

@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A labelled field that grows with its text.
 #[component]
 pub fn Textarea01() -> Element {
     let id = use_id();

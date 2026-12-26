@@ -35,12 +35,8 @@ use self::session::{
 };
 use self::thread::Thread;
 
-/// The width of the `@3xl` container variant: under it the chats live in
-/// a sheet.
 const SIDEBAR_SHEET_BELOW_REM: f64 = 48.0;
 
-/// The width of the `@6xl` container variant: under it the run details
-/// live in a sheet.
 const DETAILS_SHEET_BELOW_REM: f64 = 72.0;
 
 const SIDEBAR_WIDTH: &str = "16rem";
@@ -141,8 +137,6 @@ fn inert_of(is_inert: bool) -> Option<bool> {
     None
 }
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -150,8 +144,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -160,15 +152,9 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// A chat assistant that shows its work: chats by day with a search, a
-/// thought that streams and folds, a run that plans, calls its tools and
-/// asks before it reads a file, a cited answer, and the run's plan, calls
-/// and cost in a panel that becomes a sheet on a narrow page.
 #[component]
 pub fn Application08() -> Element {
     let session = use_session(session());
-    // React measures one element at both widths. Each box marks its own
-    // element, and the inner frame is exactly as wide as the root.
     let sidebar_box = use_is_narrow(SIDEBAR_SHEET_BELOW_REM);
     let details_box = use_is_narrow(DETAILS_SHEET_BELOW_REM);
     let state = session.state();
@@ -205,8 +191,6 @@ pub fn Application08() -> Element {
         session.act(ChatAction::Sent);
     };
     let stop = move |_: ()| session.act(ChatAction::Stopped);
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = move |decision: Decision| {
         session.act(ChatAction::Decided(decision));
         focus_later(session.mark(), "[data-request]");

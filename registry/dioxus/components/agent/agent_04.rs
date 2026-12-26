@@ -35,15 +35,10 @@ use crate::components::ui::replay_button::ReplayButton;
 use super::parts::agent_tile::{AgentTile, AgentTileSize};
 use super::parts::crew::{RUN_TITLE, coder, crew, planner, researcher, writer};
 
-/// The task goes down the rail from one tile to the next: a box as tall as
-/// the rail slides in from above with the task at its foot. One transition
-/// on `translate`, played once when the hand-off starts.
 const TASK_TRAVEL: &str = "absolute inset-0 transition-[translate] duration-[1100ms] ease-(--ease-in-out-strong) starting:-translate-y-full";
 
-/// The tile that receives the task settles from a little larger, once.
 const TILE_LANDING: &str = "starting:scale-110 starting:opacity-55";
 
-/// Finds the agent chip under a point of the page, as motion gives it.
 const DROP_TARGET_AT: &str = r#"const [x, y] = await dioxus.recv();
 const stack = document.elementsFromPoint(x - window.scrollX, y - window.scrollY);
 const target = stack.find((element) => element.hasAttribute("data-drop-agent"));
@@ -51,37 +46,28 @@ return target ? target.getAttribute("data-drop-agent") : null;"#;
 
 const DRAG_SCALE: &str = "scale(1.03)";
 
-/// The scale settles back as motion's `whileDrag` lets go of it.
 const DRAG_SCALE_SETTLE: &str = "transform 0.3s cubic-bezier(0.23, 1, 0.32, 1)";
 
 const DRAG_CARD: &str = "bg-card hairline-ring ring-border relative z-20 flex cursor-grab items-center gap-2 rounded-lg py-1.5 ps-1 pe-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)] active:cursor-grabbing";
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// A piece of the context a hand-off passes on.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HandoffItem {
     pub id: &'static str,
     pub label: &'static str,
-    /// False when the item did not reach the next agent: it stays in the
-    /// view, struck through.
     pub is_passed: bool,
 }
 
-/// A station of the relay and the agent who holds it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RelayStation {
     pub id: String,
     pub agent: RunAgent,
-    /// The agent the station had before the person moved it.
     pub reassigned_from: Option<RunAgent>,
 }
 
-/// A hand-off of the run.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HandoffEntry {
-    /// The hand-off as a call: its label is the note passed along, its
-    /// status the delivery.
     pub call: ToolCall,
     pub to_station_id: String,
     pub items: Vec<HandoffItem>,
@@ -124,7 +110,6 @@ fn box_style_of(color: &str) -> String {
     format!("background-color:{color}")
 }
 
-/// The task on its way down the rail.
 #[component]
 fn TravellingTask(color: &'static str) -> Element {
     let tail_style = tail_style_of(color);
@@ -187,8 +172,6 @@ fn state_of(is_received: bool, outgoing: Option<&HandoffEntry>) -> StationState 
     StationState::Holding
 }
 
-/// The first station that has not received the work yet: the only one a
-/// person can still move.
 fn next_station_index_of(stations: &[RelayStation], handoffs: &[HandoffEntry]) -> Option<usize> {
     let mut later = stations.iter().enumerate().skip(1);
     let next = later.find(|(_, station)| incoming_of(handoffs, &station.id).is_none());
@@ -209,8 +192,6 @@ fn candidates_for(
     others.cloned().collect()
 }
 
-/// The agent chip under the pointer, if any: `point` is on the page, as
-/// motion gives it.
 async fn drop_target_at(point: Point) -> Option<String> {
     let script = document::eval(DROP_TARGET_AT);
     let message = (point.x, point.y);
@@ -237,7 +218,6 @@ fn delivery_glyph_of(is_running: bool) -> Element {
     }
 }
 
-/// A piece of context, struck through when it did not reach the next agent.
 #[component]
 fn ItemChip(item: HandoffItem) -> Element {
     if item.is_passed {
@@ -269,8 +249,6 @@ fn context_label_of(items: &[HandoffItem]) -> String {
     format!("Context: {passed} passed")
 }
 
-/// A hand-off on its way or delivered: the note passed along and the
-/// context, with what did not make it.
 #[component]
 fn HandoffBlock(handoff: HandoffEntry, receiver: RunAgent) -> Element {
     let is_running = handoff.call.status == CallStatus::Running;
@@ -318,10 +296,6 @@ fn drag_scale_of(is_dragging: bool, should_reduce_motion: bool) -> Option<&'stat
     is_lifted.then_some(DRAG_SCALE)
 }
 
-/// The lift of the card while dragged, and how it settles once it was:
-/// one `style` string, since style attributes of their own would each be
-/// written, empty, before the first drag. The string changes only as a drag
-/// starts and ends, and the drag writes its `translate` again each frame.
 fn card_style_of(scale: Option<&str>, settle: Option<&str>) -> Option<String> {
     let mut parts = Vec::new();
     if let Some(scale) = scale {
@@ -357,7 +331,6 @@ fn options_of(station: &RelayStation, candidates: &[RunAgent]) -> Vec<RunAgent> 
     options
 }
 
-/// An agent the next station can be dropped on.
 #[derive(Clone, Debug, PartialEq)]
 struct DropChip {
     agent: RunAgent,
@@ -389,8 +362,6 @@ fn hint_of(giver: Option<&RunAgent>, station: &RelayStation) -> Option<String> {
     Some(hint)
 }
 
-/// The station that has not received the work yet: drag it onto another
-/// agent or pick one from Reassign.
 #[component]
 fn NextStation(
     station: RelayStation,
@@ -415,8 +386,6 @@ fn NextStation(
         has_dragged.set(true);
         tell_interaction(true);
     });
-    // The page answers after a frame: a late answer after the drop is
-    // left alone.
     let track_drag = use_callback(move |info: PanInfo| {
         spawn(async move {
             let target = drop_target_at(info.point).await;
@@ -564,8 +533,6 @@ fn NextStation(
     }
 }
 
-/// The last station holds the work until the run ends: its time stops
-/// there, not at the clock of the page.
 fn timing_of(
     is_received: bool,
     incoming: Option<&HandoffEntry>,
@@ -605,8 +572,6 @@ fn received_ids_of(
     ids.collect()
 }
 
-/// A tile lands only when the task reaches it under the eyes of the person,
-/// not when the relay is first shown.
 fn landing_of(is_received: bool, was_received_at_first: bool) -> &'static str {
     let is_landing = is_received && !was_received_at_first;
     if is_landing {
@@ -622,14 +587,12 @@ fn upcoming_class_of(state: StationState) -> &'static str {
     ""
 }
 
-/// A hand-off the block shows: the entry and the agent who receives it.
 #[derive(Clone, Debug, PartialEq)]
 struct ShownHandoff {
     handoff: HandoffEntry,
     receiver: RunAgent,
 }
 
-/// Everything a station's row draws, worked out from the relay.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct StationLook {
     station: RelayStation,
@@ -644,7 +607,6 @@ struct StationLook {
     candidates: Vec<RunAgent>,
 }
 
-/// What the relay hands every row.
 #[derive(Clone, Debug, PartialEq)]
 struct RelayView {
     stations: Vec<RelayStation>,
@@ -702,7 +664,6 @@ fn station_look_of(relay: &RelayView, station_id: &str) -> Option<StationLook> {
     Some(look)
 }
 
-/// The value of an option as a list of none or one, for a presence list.
 fn listed<T: Clone>(value: &Option<T>) -> Vec<T> {
     let found = value.iter().cloned();
     found.collect()
@@ -731,9 +692,6 @@ fn received_key_of(is_received: bool) -> &'static str {
     "upcoming"
 }
 
-/// A relay of agents handing the work on, with what each hand-off passed
-/// and lost. A person can drag the next station onto another agent, or
-/// reassign it from its menu.
 #[component]
 pub fn Agent04() -> Element {
     let mut message = use_signal(String::new);
@@ -804,26 +762,17 @@ pub fn Agent04() -> Element {
     }
 }
 
-/// A relay of agents: each station with its agent, the hand-offs between
-/// them with what was passed and lost, and the next station a person can
-/// still give to another agent.
 #[component]
 fn AgentHandoff(
     stations: Vec<RelayStation>,
     handoffs: Vec<HandoffEntry>,
-    /// Agents who can take the next station.
     agents: Vec<RunAgent>,
     started_at: Option<f64>,
-    /// When the run ended, so the station that kept the work stops counting
-    /// there.
     ended_at: Option<f64>,
     #[props(default)] is_live: bool,
     on_reassign: Option<EventHandler<(String, String)>>,
-    /// True while a person drags the next station or has its menu open.
     on_interaction_change: Option<EventHandler<bool>>,
-    /// Shows Reassign held down, for a demonstration that presses it.
-    #[props(default)]
-    is_reassign_pressed: bool,
+    #[props(default)] is_reassign_pressed: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let has_started = started_at.is_some();
@@ -855,8 +804,6 @@ fn AgentHandoff(
     }
 }
 
-/// One station of the relay: its tile on the rail, its agent and state, and
-/// the hand-off it sends on.
 #[component]
 fn StationRow(
     look: StationLook,
@@ -963,8 +910,6 @@ fn StationRow(
     }
 }
 
-/// The note that the person moved the station, entering, at rest or
-/// leaving.
 #[component]
 fn ReassignedNote(agent: RunAgent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -979,7 +924,6 @@ fn ReassignedNote(agent: RunAgent, presence: PresenceRow, motion: PresenceMotion
     }
 }
 
-/// A hand-off's block, entering, at rest or leaving.
 #[component]
 fn HandoffRow(shown: ShownHandoff, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -994,7 +938,6 @@ fn HandoffRow(shown: ShownHandoff, presence: PresenceRow, motion: PresenceMotion
     }
 }
 
-/// A hand-off the script plays.
 struct HandoffPlan {
     id: &'static str,
     to_station_id: &'static str,
@@ -1094,13 +1037,10 @@ fn handoff_done(plan: &HandoffPlan) -> RunEvent {
     }
 }
 
-/// What the relay shows, as the script and the person move it.
 #[derive(Clone, Debug, PartialEq)]
 struct RelayState {
     run: RunSnapshot,
     stations: Vec<RelayStation>,
-    /// True while a person drags the next station or has its menu open: the
-    /// relay waits for them.
     is_interacting: bool,
 }
 
@@ -1130,7 +1070,6 @@ fn initial() -> RelayState {
     }
 }
 
-/// A station given back to its first agent forgets that it was ever moved.
 fn reassigned_station(station: &RelayStation, agent: RunAgent) -> RelayStation {
     let original = station.reassigned_from.clone();
     let original = original.unwrap_or_else(|| station.agent.clone());
@@ -1188,7 +1127,6 @@ fn apply_at(state: &RelayState, action: &RelayAction, now: f64) -> RelayState {
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream it.
 fn reducer(state: &RelayState, action: &RelayAction) -> RelayState {
     apply_at(state, action, now_ms())
 }

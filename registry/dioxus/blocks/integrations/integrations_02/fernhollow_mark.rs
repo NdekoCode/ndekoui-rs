@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
-/// The mark of Fernhollow, the product the section belongs to.
 #[component]
 pub fn FernhollowMark(class: &'static str) -> Element {
     let classes = cn(&["size-6 shrink-0", class]);

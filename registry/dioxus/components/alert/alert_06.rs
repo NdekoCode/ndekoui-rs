@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// The same confirmation drawn on the soft success pair.
 #[component]
 pub fn Alert06() -> Element {
     rsx! {

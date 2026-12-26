@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::BookOpenIcon;
 use crate::components::lib::recipes::FOCUS_RING;
 use crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTrigger};
 
-/// A cover link that previews the article with an arrow.
 #[component]
 pub fn Tooltip12() -> Element {
     let class = cn(&[

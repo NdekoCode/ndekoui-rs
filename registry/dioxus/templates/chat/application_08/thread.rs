@@ -22,7 +22,6 @@ fn is_stopped_mid_answer(state: &ChatState) -> bool {
     is_stopped && was_answering
 }
 
-/// The assistant's tile.
 #[component]
 fn AssistantTile() -> Element {
     let color = series_color_of(ASSISTANT_SERIES);
@@ -31,7 +30,6 @@ fn AssistantTile() -> Element {
     }
 }
 
-/// What the person wrote, on the end side.
 #[component]
 fn PersonBubble(#[props(into)] text: String) -> Element {
     rsx! {
@@ -41,7 +39,6 @@ fn PersonBubble(#[props(into)] text: String) -> Element {
     }
 }
 
-/// A line the assistant wrote, beside its tile.
 #[component]
 fn AssistantLine(text: &'static str) -> Element {
     rsx! {
@@ -52,7 +49,6 @@ fn AssistantLine(text: &'static str) -> Element {
     }
 }
 
-/// A message sent outside the scripted run, and the reply that says so.
 #[component]
 fn CannedReply(text: String) -> Element {
     rsx! {
@@ -77,7 +73,6 @@ fn line_of(line: &ChatLine) -> Element {
     }
 }
 
-/// A chat with nothing in it yet, with questions to start from.
 #[component]
 fn EmptyChat(
     suggestions: &'static [&'static str],
@@ -109,8 +104,6 @@ fn EmptyChat(
     }
 }
 
-/// The chat that holds the run: the question, then the assistant's
-/// thought, its work, its request and its answer.
 #[component]
 fn LiveChat(
     state: ChatState,
@@ -174,8 +167,6 @@ fn LiveChat(
     }
 }
 
-/// The conversation of the open chat, following its last line while the
-/// person has not scrolled away.
 #[component]
 pub fn Thread(
     state: ChatState,

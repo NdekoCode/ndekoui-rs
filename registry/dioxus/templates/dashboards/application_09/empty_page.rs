@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::IconProps;
 
 use super::data::{EmptyPage as EmptyPageCopy, NavItem};
 
-/// A page the template leaves empty: its icon, and what belongs on it.
 #[component]
 pub fn EmptyPage(item: &'static NavItem, page: EmptyPageCopy) -> Element {
     let props = IconProps {

@@ -18,7 +18,6 @@ pub enum TileSize {
     Lg,
 }
 
-/// `KEYCAP_CLASS[size]`.
 fn keycap_class_of(size: TileSize) -> &'static str {
     match size {
         TileSize::Md => "size-5 rounded-[5px]",
@@ -26,7 +25,6 @@ fn keycap_class_of(size: TileSize) -> &'static str {
     }
 }
 
-/// `GLYPH_CLASS[size]`.
 fn glyph_class_of(size: TileSize) -> &'static str {
     match size {
         TileSize::Md => "size-3",
@@ -55,7 +53,6 @@ fn mesh_size_of(size: TileSize) -> MeshTileSize {
     }
 }
 
-/// `LOGIC_ICON[logic]`, drawn at the size of the tile.
 fn glyph_of(logic: LogicKind, size: TileSize) -> Element {
     let class = glyph_class_of(size);
     match logic {
@@ -74,7 +71,6 @@ fn glyph_of(logic: LogicKind, size: TileSize) -> Element {
     }
 }
 
-/// A step of logic belongs to no product, so it wears a key cap with the icon of what it does.
 #[component]
 pub fn LogicTile(logic: LogicKind, #[props(default)] size: TileSize) -> Element {
     let keycap = keycap_class_of(size);
@@ -100,7 +96,6 @@ pub fn MarkTile(mark: ToolMark, #[props(default)] size: TileSize) -> Element {
     }
 }
 
-/// The logic a step of logic stands for. Only a branch, an approval, a wait or a loop reach it.
 fn logic_of(kind: StepKind) -> LogicKind {
     match kind {
         StepKind::Branch => LogicKind::Branch,
@@ -110,7 +105,6 @@ fn logic_of(kind: StepKind) -> LogicKind {
     }
 }
 
-/// An agent wears a picture in its series colour, a step of a product the mark of the product.
 #[component]
 pub fn StepTile(step: Step, #[props(default)] size: TileSize) -> Element {
     if let Step::Agent(agent) = &step {

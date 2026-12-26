@@ -16,7 +16,6 @@ fn first_value_of(values: &[f64]) -> f64 {
     first.copied().unwrap_or_default()
 }
 
-/// A stepped slider whose thumb carries its value in a bubble.
 #[component]
 pub fn Slider10() -> Element {
     let mut strength = use_signal(|| INITIAL_STRENGTH);

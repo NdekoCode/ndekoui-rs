@@ -20,8 +20,6 @@ use super::pricing_model::{
 
 const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex flex-col rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The amount keeps its place while its digits roll; only a change of
-/// period rolls the words around it.
 fn billing_words_of(period: BillingPeriod, estimate: &Estimate) -> Vec<WordRollWord> {
     if period == BillingPeriod::Monthly {
         return vec!["Billed".into(), "every".into(), "month".into()];
@@ -86,8 +84,6 @@ fn Notice(notice: CapNotice, is_fix_pressed: bool, on_fix: EventHandler<()>) -> 
     }
 }
 
-/// The month on the plan that fits, line by line, with the seat-cap notice
-/// and its fix.
 #[component]
 pub fn EstimateCard(
     estimate: Estimate,
@@ -101,7 +97,6 @@ pub fn EstimateCard(
     let presence_motion = row_presence_of(should_reduce_motion());
     let has_notice = notice.is_some();
     let presence = use_presence(has_notice, presence_motion);
-    // The notice that shows, or the last one while it folds away.
     let mut kept_notice = use_hook(|| CopyValue::new(notice));
     let last_notice = kept_notice.cloned();
     let shown_notice = notice.or(last_notice);
@@ -112,8 +107,6 @@ pub fn EstimateCard(
     let extra_hour_price = format_rate(estimate.plan.price_per_extra_hour);
     let billing_words = billing_words_of(period, &estimate);
     let period_order = period_order_of(period);
-    // The fix folds the notice away with the button that was pressed: the
-    // focus goes on to the next action.
     let fix_by_hand = move |()| {
         on_fix.call(());
         let Some(link) = start_link.cloned() else {

@@ -39,20 +39,15 @@ const FIELD: &str = "[data-notify-field]";
 
 const DONE: &str = "[data-notify-done]";
 
-/// Where the scripts below take the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where `FOCUS_LATER` takes the selector of the element to focus.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Answers whether the form of the block holds the focus. A script reads the focus, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const FORM_HAS_FOCUS: &str = r#"
 const form = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] form`);
 dioxus.send(form?.contains(document.activeElement) ?? false);
 "#;
 
-/// Puts the focus, on the next frame, on the element the selector finds in the block.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`)?.focus();
@@ -77,7 +72,6 @@ const fn status_variant_of(status: ServiceStatus) -> BadgeVariant {
     }
 }
 
-/// The pulse holds still while the page is off screen.
 fn paused_unless(is_in_view: bool) -> &'static str {
     if is_in_view {
         return "";
@@ -85,7 +79,6 @@ fn paused_unless(is_in_view: bool) -> &'static str {
     "[animation-play-state:paused]!"
 }
 
-/// Puts the focus, on the next frame, on the element `selector` finds in the block.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -108,8 +101,6 @@ async fn has_focus_in_form(mark: Option<String>) -> bool {
     answer.unwrap_or_default()
 }
 
-/// The address is saved on its own once sent. A focus held by the form follows it to the
-/// message.
 async fn save(session: NotifySession) {
     let had_focus = has_focus_in_form(session.mark()).await;
     session.act(NotifyAction::Saved);
@@ -119,9 +110,6 @@ async fn save(session: NotifySession) {
     focus_later(session.mark(), DONE);
 }
 
-/// Planned maintenance that counts down to the minute, lists what still works, and takes an
-/// address to write to: an address without its ending is refused with the reason, fixed, and
-/// saved with a drawn check.
 #[component]
 pub fn ErrorPages03() -> Element {
     let session = use_session(SessionConfig::new(
@@ -150,7 +138,6 @@ pub fn ErrorPages03() -> Element {
         let timer = start_timeout(saving, SAVE_MS);
         on_cleanup(move || timer.clear());
     });
-    // A refused address sends the person back to the field, where the reason is read with it.
     let submit = move |()| {
         let email = session.state().email;
         let is_refused = error_of(&email).is_some();

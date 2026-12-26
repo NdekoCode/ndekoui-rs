@@ -85,8 +85,6 @@ fn label_look_of(is_saving: bool, should_reduce_motion: bool) -> &'static str {
     LABEL_SHOWN
 }
 
-/// The label's look, then, once the page is live, the transition that
-/// moves it there, as motion animates a changed `animate`.
 fn label_style_of(is_saving: bool, should_reduce_motion: bool, is_live: bool) -> String {
     let look = label_look_of(is_saving, should_reduce_motion);
     if !is_live {
@@ -98,12 +96,10 @@ fn label_style_of(is_saving: bool, should_reduce_motion: bool, is_live: bool) ->
     format!("{look};transition:{opacity}, {filter}")
 }
 
-/// A save button whose label blurs away behind a spinner while it saves.
 #[component]
 pub fn Button14() -> Element {
     let mut is_saving = use_signal(|| false);
     let mut is_live = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || is_live.set(true));
     let should_reduce_motion = use_prefers_reduced_motion();
     let spinner_variants = spinner_variants_of(should_reduce_motion());

@@ -1,6 +1,3 @@
-//! A timeline of events, down the page or across it: each event's dot fills
-//! once its step is reached, and so does the line that leads to it.
-
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use dioxus::prelude::*;
@@ -12,7 +9,6 @@ const TIMELINE_CONTENT: &str = "text-muted-foreground text-[13px]";
 
 const TIMELINE_DATE: &str = "mb-1 block text-xs font-medium tabular-nums text-muted-foreground group-data-[orientation=vertical]/timeline:max-sm:h-4";
 
-/// `INDICATOR`, its lines joined.
 const INDICATOR: &str = "border-foreground/15 bg-card absolute size-4 rounded-full border-2 transition-[background-color,border-color,color,scale] duration-200 ease-(--ease-out-strong) group-data-completed/timeline-item:border-primary group-data-completed/timeline-item:duration-300 group-data-[orientation=horizontal]/timeline:-top-6 group-data-[orientation=horizontal]/timeline:left-0 group-data-[orientation=horizontal]/timeline:-translate-y-1/2 group-data-[orientation=vertical]/timeline:top-0 group-data-[orientation=vertical]/timeline:-left-6 group-data-[orientation=vertical]/timeline:-translate-x-1/2";
 
 const EMPTY_DOT: &str = "scale-75 group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:scale-100";
@@ -31,8 +27,6 @@ const TIMELINE_SEPARATOR_DOWN: &str = "group-data-[orientation=vertical]/timelin
 
 const TIMELINE_TITLE: &str = "text-foreground text-[13px] font-medium";
 
-/// The classes of an indicator: a dot when it holds nothing, a frame for
-/// its content otherwise.
 fn dot_class_of(is_empty_dot: bool) -> &'static str {
     if is_empty_dot {
         return EMPTY_DOT;
@@ -40,40 +34,28 @@ fn dot_class_of(is_empty_dot: bool) -> &'static str {
     ""
 }
 
-/// Whether the event at `step` is done once the timeline has reached
-/// `active_step`.
 fn is_completed_at(step: u32, active_step: u32) -> bool {
     step <= active_step
 }
 
-/// `data-completed={isCompleted || undefined}`.
 fn completed_mark_of(is_completed: bool) -> Option<&'static str> {
     is_completed.then_some("true")
 }
 
-/// What a `Timeline` shares with its parts: the step it has reached, and a
-/// way to move it.
 #[derive(Clone, Copy)]
 pub struct TimelineContext {
     pub active_step: Memo<u32>,
     pub set_active_step: Callback<u32>,
 }
 
-/// `useTimeline`: the timeline around the caller. It panics outside a
-/// `Timeline`.
 pub fn use_timeline() -> TimelineContext {
     let context = try_use_context::<TimelineContext>();
     context.expect("useTimeline must be used within a Timeline")
 }
 
-/// A timeline that has reached `value`, or `default_value` while its owner
-/// leaves the step to it.
 #[component]
 pub fn Timeline(
-    /// The step reached at first, when `value` is left out.
-    #[props(default = 1)]
-    default_value: u32,
-    /// The step reached, when the owner keeps it.
+    #[props(default = 1)] default_value: u32,
     value: Option<u32>,
     on_value_change: Option<EventHandler<u32>>,
     #[props(default = Orientation::Vertical)] orientation: Orientation,
@@ -113,7 +95,6 @@ pub fn Timeline(
     }
 }
 
-/// What an event says under its title.
 #[component]
 pub fn TimelineContent(
     #[props(into)] class: Option<String>,
@@ -128,7 +109,6 @@ pub fn TimelineContent(
     }
 }
 
-/// When an event happened, in a `time` element.
 #[component]
 pub fn TimelineDate(
     #[props(into)] class: Option<String>,
@@ -143,7 +123,6 @@ pub fn TimelineDate(
     }
 }
 
-/// The head of an event: its line, date, title and indicator.
 #[component]
 pub fn TimelineHeader(
     #[props(into)] class: Option<String>,
@@ -158,9 +137,6 @@ pub fn TimelineHeader(
     }
 }
 
-/// Without children it is a dot: a neutral ring ahead, the brand fill
-/// growing into place once its event is done. With children (an icon, an
-/// avatar) it is a frame and the content decides its fill.
 #[component]
 pub fn TimelineIndicator(
     #[props(into)] class: Option<String>,
@@ -182,7 +158,6 @@ pub fn TimelineIndicator(
     }
 }
 
-/// The event at `step`: done once the timeline reaches it.
 #[component]
 pub fn TimelineItem(
     step: u32,
@@ -213,8 +188,6 @@ pub fn TimelineItem(
     }
 }
 
-/// The line from an event to the next one, filled once the next one is
-/// done.
 #[component]
 pub fn TimelineSeparator(
     #[props(into)] class: Option<String>,
@@ -238,7 +211,6 @@ pub fn TimelineSeparator(
     }
 }
 
-/// An event's title.
 #[component]
 pub fn TimelineTitle(
     #[props(into)] class: Option<String>,

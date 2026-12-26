@@ -129,9 +129,6 @@ fn set_switch(settings: SettingsDraft<NotificationValues>, key: SwitchKey, check
     });
 }
 
-/// Notification settings by channel: email, mobile push and desktop. Each channel switch folds
-/// its events away, quiet hours refuse to save with the same start and end, and a bar counts the
-/// unsaved changes.
 #[component]
 pub fn Settings02() -> Element {
     let settings = use_settings_draft(initial_notifications);

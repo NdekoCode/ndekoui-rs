@@ -1,5 +1,3 @@
-//! A label that becomes another, its width following.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{
     CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
@@ -67,15 +65,8 @@ fn key_of_content(content: &LabelContent) -> String {
     content.key.clone()
 }
 
-/// A label that becomes another: the text crossfades through a light blur
-/// while its width follows. The leaving text keeps what it read.
 #[component]
-pub fn MorphLabel(
-    /// Changes when the label becomes another one.
-    #[props(into)]
-    value: String,
-    children: Element,
-) -> Element {
+pub fn MorphLabel(#[props(into)] value: String, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = variants_of(should_reduce_motion());
     let content = LabelContent {
@@ -101,7 +92,6 @@ pub fn MorphLabel(
     }
 }
 
-/// One value of the label, entering, at rest or leaving.
 #[component]
 fn LabelRow(content: LabelContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

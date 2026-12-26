@@ -56,7 +56,6 @@ const ALTERNATING_ITEM: &str = concat!(
     "even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:-right-6 even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:left-auto even:group-data-[orientation=vertical]/timeline:[&_[data-slot=timeline-separator]]:translate-x-1/2",
 );
 
-/// Milestones on both sides of a centred line.
 #[component]
 pub fn Timeline08() -> Element {
     let number_value = 3u32;

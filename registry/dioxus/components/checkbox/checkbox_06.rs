@@ -10,7 +10,6 @@ const STRUCK_LABEL: &str = concat!(
     "after:transition-[scale] after:duration-200 after:ease-(--ease-standard) peer-data-checked:after:scale-x-100",
 );
 
-/// A round success checkbox that draws a line through its task.
 #[component]
 pub fn Checkbox06() -> Element {
     let id = use_id();

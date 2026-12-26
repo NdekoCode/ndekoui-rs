@@ -1,5 +1,3 @@
-//! The five calendars of the sidebar and fictional events filed in them.
-
 use ndekoui_dioxus::date::CalendarDate;
 
 use crate::components::event_calendar::parts::calendar_time::{day_of, now};
@@ -11,8 +9,6 @@ use crate::components::event_calendar::parts::types::{
     CalendarEvent, EventColor, EventColorOption,
 };
 
-/// Each calendar owns one colour, so the colour picked in the dialog files
-/// the event: the dialog offers these names as its colours.
 pub const CALENDARS: &[EventColorOption] = &[
     EventColorOption {
         value: EventColor::Info,
@@ -40,7 +36,6 @@ const STANDUP_DAYS: [i64; 4] = [-1, 0, 1, 2];
 
 const STANDUP: Details = details("Team standup", EventColor::Primary, "Room 2B", "");
 
-/// One event of a calendar, timed or over whole days.
 enum Listed {
     Timed(Timed),
     AllDay(AllDay),
@@ -113,7 +108,6 @@ const WORK: &[Listed] = &[
     )),
 ];
 
-/// The team's events after the standups.
 const TEAM: &[Listed] = &[
     Listed::Timed(timed(
         "critique",
@@ -292,7 +286,6 @@ fn standups_of(today: CalendarDate) -> Vec<CalendarEvent> {
     standups.collect()
 }
 
-/// Fictional events around today, filed in the five calendars of the sidebar.
 pub fn build_calendar_events() -> Vec<CalendarEvent> {
     let today = day_of(now());
     let work = events_of(today, WORK);

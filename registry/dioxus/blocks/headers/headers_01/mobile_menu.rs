@@ -221,7 +221,6 @@ pub fn MobileMenuPanel(on_navigate: EventHandler<()>) -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

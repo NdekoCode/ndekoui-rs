@@ -47,14 +47,12 @@ const ASIDE: &str = "bg-card hairline-ring ring-border flex w-(--inspector) max-
 
 const UNDO_BAR: &str = "surface-raised pointer-events-auto flex h-9 max-w-full items-center gap-1 rounded-full ps-3.5 pe-1 text-[13px]";
 
-/// What the status beside Publish says.
 const PROBLEMS: &str = "problems";
 
 const READY: &str = "ready";
 
 const LIVE: &str = "live";
 
-/// Moves the focus once the page has drawn what the last action changed.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -62,7 +60,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// After a refusal the focus goes to the field to fill, or to the inspector when a wire is missing.
 const FOCUS_PROBLEM_LATER: &str = r#"
 const mark = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -174,7 +171,6 @@ fn focus_problem_later(mark: Option<String>) {
     let _ = script.send(mark);
 }
 
-/// How many problems keep the workflow from going live, or that it is ready to.
 #[component]
 fn ProblemStatus(count: usize, is_live: bool) -> Element {
     let status = status_of(count, is_live);
@@ -202,8 +198,6 @@ fn ProblemStatus(count: usize, is_live: bool) -> Element {
     }
 }
 
-/// It stays until it is used or dismissed: a timer would take the focus away with it. The last
-/// removed step stays shown while the line leaves.
 #[component]
 fn UndoLine(
     step: Option<Step>,
@@ -256,7 +250,6 @@ fn UndoLine(
     }
 }
 
-/// It lies over the canvas without taking its presses, so the zoom control under it still works.
 #[component]
 fn EmptyCanvas(on_restore: EventHandler<()>) -> Element {
     rsx! {
@@ -274,10 +267,6 @@ fn EmptyCanvas(on_restore: EventHandler<()>) -> Element {
     }
 }
 
-/// A workflow builder: five steps on a canvas that pans and zooms, wired from the port of one step
-/// to the next. A step moves along the grid, opens in an inspector beside the canvas or in a sheet
-/// over it on a phone, and is removed with an undo. The flow is checked as it changes, and Publish
-/// points at what is missing. The demonstration connects a step, fills it in and publishes.
 #[component]
 pub fn Workflows01() -> Element {
     let session = use_session(session());
@@ -411,8 +400,6 @@ pub fn Workflows01() -> Element {
                         div { class: "flex flex-wrap items-center gap-x-3 gap-y-2",
                             ReplayButton {
                                 is_shown: can_replay,
-                                // A new round starts on a fresh canvas, so the view a person left
-                                // does not hide the demonstration.
                                 on_replay: move |_| {
                                     session.restart();
                                     let next = round() + 1;
@@ -436,7 +423,6 @@ pub fn Workflows01() -> Element {
                         style: "{row_style}",
                         class: "flex min-h-0 flex-1",
                         div { class: "group/canvas bg-foreground/[0.03] relative min-w-0 flex-1 overflow-hidden rounded-xl",
-                            // Keyed on the round: each one draws the canvas anew.
                             for current_round in [round()] {
                                 Canvas {
                                     key: "{current_round}",

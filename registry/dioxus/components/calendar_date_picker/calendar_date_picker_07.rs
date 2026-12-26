@@ -8,7 +8,6 @@ use super::parts::clock::clock_today;
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The planned days, around today.
 fn planned_days(today: CalendarDate) -> DaySelection {
     let days = vec![
         today.add_days(-17),
@@ -19,7 +18,6 @@ fn planned_days(today: CalendarDate) -> DaySelection {
     DaySelection::Multiple(days)
 }
 
-/// A month to pick several days, four planned at first.
 #[component]
 pub fn CalendarDatePicker07() -> Element {
     let today = use_hook(clock_today);

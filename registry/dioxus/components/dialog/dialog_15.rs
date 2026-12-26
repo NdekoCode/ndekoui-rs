@@ -26,7 +26,6 @@ enum SubmitState {
     Sent,
 }
 
-/// One email field of the invite list.
 #[derive(Clone, PartialEq)]
 struct InviteRow {
     id: u32,
@@ -159,7 +158,6 @@ fn sent_label_of(count: usize) -> String {
     format!("{count} invites sent")
 }
 
-/// What the submit button shows in each state.
 fn submit_view_of(state: SubmitState, filled_count: usize) -> SubmitView {
     match state {
         SubmitState::Sending => SubmitView {
@@ -234,8 +232,6 @@ fn set_email(rows: &mut [InviteRow], row_id: u32, email: String) {
     row.email = email;
 }
 
-/// The id the input of the last row takes, for the dialog to focus it, or
-/// none for the other rows.
 fn last_row_id_of(index: usize, row_count: usize, last_input_id: &str) -> Option<String> {
     let is_last_row = index + 1 == row_count;
     if !is_last_row {
@@ -244,8 +240,6 @@ fn last_row_id_of(index: usize, row_count: usize, last_input_id: &str) -> Option
     Some(last_input_id.to_string())
 }
 
-/// An invite dialog: email fields that grow by one, a submit button whose
-/// label turns into the count sent, and a link to copy.
 #[component]
 pub fn Dialog15() -> Element {
     let id = use_id();
@@ -401,7 +395,6 @@ pub fn Dialog15() -> Element {
     }
 }
 
-/// The email fields, each opening its height as it comes.
 #[component]
 fn InviteList(
     rows: Signal<Vec<InviteRow>>,
@@ -432,8 +425,6 @@ fn InviteList(
     }
 }
 
-/// One email field, entering its place. The input of the last row takes
-/// the focus as it mounts once "Add another" has made rows.
 #[component]
 fn InviteInput(
     row: InviteRow,
@@ -484,7 +475,6 @@ fn InviteInput(
     }
 }
 
-/// The copy button's glyph: a copy icon that turns into a check.
 #[component]
 fn CopyGlyph(is_copied: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -504,7 +494,6 @@ fn CopyGlyph(is_copied: bool) -> Element {
     }
 }
 
-/// One glyph of the swap, entering and leaving its place.
 #[component]
 fn GlyphRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

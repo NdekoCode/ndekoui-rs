@@ -9,12 +9,9 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 use super::samples::{Sample, SampleId, sample_press_key_of};
 
-/// The email a test run sends through the flow, pinned over the top of the canvas while its marks
-/// show.
 #[component]
 pub fn SampleCard(
     sample: Sample,
-    /// The sample the card offers to run next.
     other: Sample,
     is_running: bool,
     pressed: Option<&'static str>,
@@ -50,7 +47,6 @@ pub fn SampleCard(
                     XIcon { class: "size-3.5" }
                 }
             }
-            // Keyed by the sample: a new sample is a new paragraph, which fades in again.
             for sample_id in [sample.id] {
                 p {
                     key: "{sample_id:?}",

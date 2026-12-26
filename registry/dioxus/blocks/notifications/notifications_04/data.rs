@@ -1,4 +1,3 @@
-/// The kinds of issue a task can be.
 #[derive(Clone, Copy, PartialEq)]
 pub enum IssueType {
     Task,
@@ -6,7 +5,6 @@ pub enum IssueType {
     Story,
 }
 
-/// Where a task stands.
 #[derive(Clone, Copy, PartialEq)]
 pub enum StatusId {
     Todo,
@@ -15,7 +13,6 @@ pub enum StatusId {
     Done,
 }
 
-/// What happened on a task, with what the notification tells about it.
 #[derive(Clone, Copy, PartialEq)]
 pub enum NotificationKind {
     Mention {
@@ -35,7 +32,6 @@ pub enum NotificationKind {
     },
 }
 
-/// The day a notification came in, as the list groups them.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DayGroup {
     Today,
@@ -43,7 +39,6 @@ pub enum DayGroup {
     Earlier,
 }
 
-/// The notifications the list shows.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum InboxFilter {
     All,

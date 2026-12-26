@@ -39,7 +39,6 @@ fn share_of(usd: f64, total: f64) -> f64 {
     share * 100.0
 }
 
-/// The spend of the model at `slot` of `MODELS`.
 fn usd_at(spends: &[f64], slot: usize) -> f64 {
     let Some(usd) = spends.get(slot) else {
         return 0.0;
@@ -47,8 +46,6 @@ fn usd_at(spends: &[f64], slot: usize) -> f64 {
     *usd
 }
 
-/// Each segment grows by its spend, so the gaps between them never push
-/// the last one out.
 fn segment_style_of(model: &Model, spends: &[f64], slot: usize) -> String {
     let usd = usd_at(spends, slot);
     let color = series_color_of(model.series);
@@ -74,13 +71,11 @@ fn spoken_bar_of(spends: &[f64], total: f64) -> String {
     format!("Spend by model: {joined}")
 }
 
-/// The segments only measure themselves again when the period changes.
 #[component]
 fn StackedBar(spends: Vec<f64>, total: f64, period: PeriodId) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
     let spring = spring_of(should_reduce_motion());
-    // Measures the segments before the bar below changes the page.
     slide.follow(period.value(), &spring, should_reduce_motion());
     let label = spoken_bar_of(&spends, total);
 
@@ -126,14 +121,8 @@ fn ModelRow(model: &'static Model, usd: f64, total: f64) -> Element {
     }
 }
 
-/// What each model spent in the period, as a bar and as a list.
 #[component]
-pub fn SpendByModel(
-    period: PeriodId,
-    total: f64,
-    /// The spend of each model, ordered as `MODELS`.
-    spends: Vec<f64>,
-) -> Element {
+pub fn SpendByModel(period: PeriodId, total: f64, spends: Vec<f64>) -> Element {
     rsx! {
         section { aria_label: "Spend by model", class: CARD,
             header { class: "flex items-center justify-between gap-2",

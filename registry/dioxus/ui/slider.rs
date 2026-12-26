@@ -19,9 +19,6 @@ const THUMB: &str = "block size-4 shrink-0 rounded-full bg-white shadow-[0_1px_3
 
 const THUMB_VALUE: &str = "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-background tabular-nums origin-bottom scale-95 opacity-0 transition-[opacity,scale] duration-150 ease-(--ease-out-strong) group-data-dragging/thumb:scale-100 group-data-dragging/thumb:opacity-100 group-has-focus-visible/thumb:scale-100 group-has-focus-visible/thumb:opacity-100";
 
-/// A value bubble above the thumb, shown while it is dragged or focused
-/// from the keyboard. Its other attributes reach the `<span>` through
-/// `attributes`.
 #[component]
 pub fn SliderThumbValue(
     #[props(into)] class: Option<String>,
@@ -42,12 +39,6 @@ pub fn SliderThumbValue(
     }
 }
 
-/// A track with one thumb per value: `vec![40.0]` draws one thumb,
-/// `vec![8.0, 24.0]` a range. `thumb_labels` names each thumb,
-/// `thumb_content` draws inside each thumb (a `SliderThumbValue`, say), and
-/// `get_aria_value_text` writes what each thumb announces from the
-/// formatted value, the value and the index. Its other attributes reach the
-/// root `<div>` through `attributes`.
 #[component]
 pub fn Slider(
     #[props(into)] class: Option<String>,
@@ -69,7 +60,6 @@ pub fn Slider(
     #[props(into)] thumb_class: Option<String>,
     thumb_content: Option<Callback<usize, Element>>,
     get_aria_value_text: Option<Callback<(String, f64, usize), String>>,
-    /// How the thumbs announce their values, as `15 GB`.
     format: Option<NumberFormatOptions>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
@@ -118,7 +108,6 @@ pub fn Slider(
     }
 }
 
-/// How many thumbs the values draw: one per value, one at least.
 fn thumb_count_of(value: Option<Vec<f64>>, default_value: Option<Vec<f64>>) -> usize {
     let values = value.or(default_value);
     let count = values.map_or(1, |values| values.len());

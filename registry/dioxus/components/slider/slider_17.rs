@@ -68,7 +68,6 @@ fn first_value_of(values: &[f64]) -> f64 {
     first.copied().unwrap_or_default()
 }
 
-/// The name of a rating from 1 to 5.
 fn rating_label_of(rating: f64) -> &'static str {
     let position = rating - 1.0;
     let index = position as usize;
@@ -117,8 +116,6 @@ fn AmazingFace(class: &'static str) -> Element {
     }
 }
 
-/// A rating whose name swaps above the track, between a sad and a happy
-/// face.
 #[component]
 pub fn Slider17() -> Element {
     let mut rating = use_signal(|| INITIAL_RATING);
@@ -164,7 +161,6 @@ pub fn Slider17() -> Element {
     }
 }
 
-/// One rating's name, entering and leaving its place.
 #[component]
 fn LabelRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

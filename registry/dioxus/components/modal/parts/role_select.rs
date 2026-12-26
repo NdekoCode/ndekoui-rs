@@ -7,7 +7,6 @@ use crate::components::ui::select::{
     Align, ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 };
 
-/// The glyph on a role's tile.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RoleGlyph {
     User,
@@ -87,7 +86,6 @@ fn item_labels_of(options: &[RoleOption]) -> Vec<ItemLabel> {
     labels.collect()
 }
 
-/// The option whose value the select picked, if it is one of `options`.
 fn option_of(options: &[RoleOption], next_value: Option<String>) -> Option<RoleOption> {
     let picked = next_value?;
     let mut candidates = options.iter();
@@ -115,17 +113,12 @@ fn glyph_of(glyph: RoleGlyph) -> Element {
     }
 }
 
-/// A compact role picker that fits in a field or at the end of a row; its
-/// menu says what each role can do.
 #[component]
 pub fn RoleSelect(
     value: &'static str,
     #[props(into)] options: Vec<RoleOption>,
     on_value_change: EventHandler<&'static str>,
-    /// Names the select for screen readers, since its trigger shows the
-    /// value only.
-    #[props(into)]
-    label: String,
+    #[props(into)] label: String,
     #[props(default)] disabled: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {

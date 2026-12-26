@@ -1,15 +1,11 @@
 use super::billing_model::SpendCap;
 
-/// A metered part of the plan.
 pub struct Meter {
     pub label: &'static str,
     pub used: f64,
     pub included: f64,
     pub unit: &'static str,
-    /// Price of each unit beyond the plan, or `None` when the plan stops at
-    /// its limit.
     pub overage_price: Option<f64>,
-    /// How many decimals the figures of this meter keep.
     pub decimals: u8,
 }
 

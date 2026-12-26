@@ -41,7 +41,6 @@ const FOLDER_TAB: &str = concat!(
     "data-active:bg-card",
 );
 
-/// Folder tabs with an icon before each label.
 #[component]
 pub fn Tabs11() -> Element {
     rsx! {

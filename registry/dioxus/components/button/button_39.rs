@@ -5,7 +5,6 @@ use crate::components::ui::button::{Button, ButtonSize};
 
 const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
 
-/// A primary fork button with a count and an options chevron.
 #[component]
 pub fn Button39() -> Element {
     rsx! {

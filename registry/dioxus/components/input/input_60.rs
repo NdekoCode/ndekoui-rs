@@ -11,7 +11,6 @@ use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// One reveal or hide: the cells morph for `duration_ms`.
 #[derive(Clone, Copy, PartialEq)]
 struct Morph {
     id: u32,
@@ -105,7 +104,6 @@ fn stagger_of(index: usize) -> u64 {
     stagger.min(MAX_STAGGER_MS)
 }
 
-/// The cell's swap, started later the further right the cell sits.
 fn cell_variants_of(index: usize) -> PresenceMotion {
     let delay = stagger_of(index) as f64 / 1000.0;
     PresenceMotion {
@@ -149,8 +147,6 @@ fn cell_content_of(shows_character: bool, character: String) -> Element {
     }
 }
 
-/// A password field whose show button morphs each dot into its character,
-/// one after the other, and back.
 #[component]
 pub fn Input60() -> Element {
     let input_id = use_id();
@@ -188,8 +184,6 @@ pub fn Input60() -> Element {
         let length = password.peek().chars().count();
         let current = *morph.peek();
         morph.set(Some(next_morph_of(current, length)));
-        // The page answers the scroll a moment later; the cells keep their
-        // place until it does.
         let Some(input) = input_ref() else {
             return;
         };
@@ -250,7 +244,6 @@ pub fn Input60() -> Element {
     }
 }
 
-/// The eye or the crossed eye, entering and leaving its place.
 #[component]
 fn GlyphRow(is_visible: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -266,8 +259,6 @@ fn GlyphRow(is_visible: bool, presence: PresenceRow, motion: PresenceMotion) -> 
     }
 }
 
-/// One character's cell over the field: a dot or the character, swapped
-/// after the cells before it.
 #[component]
 fn MaskCell(index: usize, character: String, is_visible: bool) -> Element {
     let motion = cell_variants_of(index);
@@ -288,7 +279,6 @@ fn MaskCell(index: usize, character: String, is_visible: bool) -> Element {
     }
 }
 
-/// The dot or the character of a cell, entering and leaving its place.
 #[component]
 fn CellRow(
     shows_character: bool,

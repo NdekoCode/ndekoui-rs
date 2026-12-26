@@ -79,17 +79,14 @@ const FRAMEWORKS: &[Framework] = &[
     },
 ];
 
-/// The label the chips show for one row's value.
 fn framework_item_label(row: &Framework) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels of the values of `FRAMEWORKS`.
 fn frameworks_item_labels() -> Vec<ItemLabel> {
     FRAMEWORKS.iter().map(framework_item_label).collect()
 }
 
-/// The chips of the chosen frameworks.
 fn draw_chips(selected: Vec<String>) -> Element {
     rsx! {
         MotionChips { items: frameworks_item_labels(), values: selected }
@@ -102,9 +99,6 @@ fn draw_framework(framework: ItemLabel) -> Element {
     }
 }
 
-/// A multiple select whose chosen frameworks show as chips, with a button
-/// that clears them all. A chip scales in and out, and the others slide to
-/// close the gap.
 #[component]
 pub fn Select47() -> Element {
     let items = frameworks_item_labels();

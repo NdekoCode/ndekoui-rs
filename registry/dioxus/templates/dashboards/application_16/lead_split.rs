@@ -10,8 +10,6 @@ use super::data::ORIGINS;
 use super::format::{COUNT_FORMAT, percent_of};
 use super::period_data::PeriodData;
 
-/// A segment is the whole bar clipped to its share, so every segment glides to its new place
-/// together and keeps its round ends.
 fn inset_of(start: f64, end: f64) -> String {
     let left = start * 100.0;
     let right = (1.0 - end) * 100.0;
@@ -20,7 +18,6 @@ fn inset_of(start: f64, end: f64) -> String {
     format!("inset(0 calc({right_text}% + 1px) 0 calc({left_text}% + 1px) round 6px)")
 }
 
-/// The style of each segment, in the order of `ORIGINS`.
 fn segment_styles_of(leads: &[f64], total: f64) -> Vec<String> {
     let mut styles = Vec::new();
     let mut used = 0.0;
@@ -40,7 +37,6 @@ fn dot_style_of(series: SeriesSlot) -> String {
     format!("background-color:{color}")
 }
 
-/// The share of the leads each origin brought, as a whole percentage.
 fn percents_of(leads: &[f64], total: f64) -> Vec<f64> {
     let mut percents = Vec::new();
     for count in leads {
@@ -50,7 +46,6 @@ fn percents_of(leads: &[f64], total: f64) -> Vec<f64> {
     percents
 }
 
-/// How the period's leads split by where they came from, as one bar and a list.
 #[component]
 pub fn LeadSplit(data: &'static PeriodData) -> Element {
     let styles = segment_styles_of(&data.leads, data.total_leads);

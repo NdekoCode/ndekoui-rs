@@ -6,9 +6,6 @@ use super::parts::use_play_while_seen::use_play_while_seen;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::ui::segments::{Segment, Segments};
 
-/// A word, or an icon drawn from one SVG path in a square of `size` units,
-/// as an icon of 24 by 24 is. `label` says what the icon shows, read by
-/// screen readers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum GlyphShape {
     Word {
@@ -21,14 +18,10 @@ enum GlyphShape {
     },
 }
 
-/// What the art was last told: its shape, whether it plays, and whether it
-/// rests on still frames.
 type Told = (GlyphShape, bool, bool);
 
-/// Where the script takes the selector of the art.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// What tells the script the art goes away.
 const CLOSE: &str = "close";
 
 const ART_CLASS: &str = "relative aspect-[2/1] w-full";
@@ -39,17 +32,6 @@ const WORD_CANVAS_CLASS: &str = "text-foreground absolute inset-0 size-full forc
 
 const ICON_CANVAS_CLASS: &str = "text-foreground absolute inset-0 size-full";
 
-/// Draws the art in the box the selector finds, on its canvas, and keeps
-/// the readable word over it the size of the drawn one. It owns every
-/// frame: it asks for frames only while it plays, thirty a second while
-/// something moves and twenty while it only shimmers, none off screen;
-/// under reduced motion it draws a still frame on each change. The pointer
-/// over the box lights the characters near it and a press sends a ripple.
-/// It takes `["state", kind, body, size, isPlaying, isStill]`, where the
-/// body is the word or the icon's path, `["point", across, down]` and
-/// `["ripple", across, down]` in shares of the art, `["release"]` and
-/// `close`. The script runs in the page, since Dioxus desktop and mobile
-/// run Rust outside the webview.
 const ART: &str = r#"
 await new Promise(requestAnimationFrame);
 const box = document.querySelector(`__SELECTOR__`);
@@ -795,7 +777,6 @@ fn kind_of(shape: GlyphShape) -> &'static str {
     }
 }
 
-/// The word, or the path of the icon.
 fn body_of(shape: GlyphShape) -> &'static str {
     match shape {
         GlyphShape::Word { text } => text,
@@ -838,22 +819,17 @@ fn canvas_class_of(shape: GlyphShape) -> &'static str {
     WORD_CANVAS_CLASS
 }
 
-/// Lights the art from outside, for a demonstration: React's imperative
-/// handle. It holds the script that draws the art while it shows.
 #[derive(Clone, Copy, PartialEq)]
 struct GlyphArtHandle {
     script: CopyValue<Option<Eval>>,
 }
 
 impl GlyphArtHandle {
-    /// The script, unless the art has not started it or has gone.
     fn running(&self) -> Option<Eval> {
         let script = self.script.try_peek().ok()?;
         *script
     }
 
-    /// Lights the characters around a point given in shares of the art, as
-    /// a pointer there would.
     fn point_at(&self, across: f64, down: f64) {
         let Some(running) = self.running() else {
             return;
@@ -868,7 +844,6 @@ impl GlyphArtHandle {
         let _ = running.send(("release",));
     }
 
-    /// Sends a ripple from a point given in shares of the art.
     fn ripple(&self, across: f64, down: f64) {
         let Some(running) = self.running() else {
             return;
@@ -877,14 +852,11 @@ impl GlyphArtHandle {
     }
 }
 
-/// A handle for the art, kept for the life of the component.
 fn use_glyph_art_handle() -> GlyphArtHandle {
     let script = use_hook(|| CopyValue::new(None));
     GlyphArtHandle { script }
 }
 
-/// Tells the running script the shape and whether the art plays or rests,
-/// when any of them changed since it was last told.
 fn tell(handle: GlyphArtHandle, mut told: CopyValue<Option<Told>>, now: Told) {
     let Some(running) = handle.running() else {
         return;
@@ -906,13 +878,6 @@ fn tell(handle: GlyphArtHandle, mut told: CopyValue<Option<Told>>, now: Told) {
     told.set(Some(now));
 }
 
-/// A word or an icon drawn in characters on one canvas, lit from the top
-/// left: slopes that face the light take dense characters in the brand
-/// ink, slopes in shade take faint ones, and a band of light crosses it
-/// now and then. A new shape sends the characters travelling to their new
-/// cells; the pointer lights the characters near it and a press sends a
-/// ripple. A word stays in the page as text that can be selected and read;
-/// an icon is read by its label. The page script draws it.
 #[component]
 fn GlyphArt(shape: GlyphShape, handle: GlyphArtHandle) -> Element {
     let seen = use_play_while_seen();
@@ -1008,7 +973,6 @@ fn choices() -> Vec<Segment> {
     ]
 }
 
-/// A pointer passing across the middle of the art from left to right.
 const PASS: [f64; 6] = [0.18, 0.3, 0.42, 0.54, 0.66, 0.78];
 
 const PASS_STEP_MS: f64 = 110.0;
@@ -1058,9 +1022,6 @@ fn play_beat(beat: GlyphBeat, mut choice: Signal<ShapeChoice>, art: GlyphArtHand
     }
 }
 
-/// A word, a bolt and a drop drawn in characters that travel from one
-/// shape to the next, lit by the pointer and rippled by a press. It shows
-/// itself while nobody points at it.
 #[component]
 pub fn TextEffect04() -> Element {
     let mut choice = use_signal(|| ShapeChoice::Word);
@@ -1077,8 +1038,6 @@ pub fn TextEffect04() -> Element {
         .on_reset(move || choice.set(ShapeChoice::Word))
         .enabled(!hover.is_hovered());
     let autoplay = use_autoplay(steps, options);
-    // A light the demonstration's pointer left on the art goes out once a
-    // person takes over.
     use_effect(move || {
         let autoplaying = autoplay.is_autoplaying();
         let hovered = hover.is_hovered();

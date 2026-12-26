@@ -6,7 +6,6 @@ use crate::components::ui::switch::Switch;
 
 use super::comparison::filter_summary_of;
 
-/// The Only differences switch, with a line that says what it hides.
 #[component]
 pub fn DifferencesSwitch(
     is_on: bool,

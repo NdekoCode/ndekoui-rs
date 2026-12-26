@@ -57,8 +57,6 @@ const EXPORT_LABELS: ActionLabels = ActionLabels {
     done: Cow::Borrowed("Exported"),
 };
 
-/// An amount in dollars, as `Intl.NumberFormat('en-US', { style:
-/// 'currency', currency: 'USD' })` writes it.
 fn money(value: f64) -> String {
     let options = NumberFormatOptions {
         style: NumberStyle::Currency(Currency::Usd),
@@ -277,8 +275,6 @@ fn payment_record(_: ()) -> Element {
     }
 }
 
-/// A payment record: the client, the time entries and the take-home, with
-/// actions that mark it paid and export the invoice.
 #[component]
 pub fn Modal14() -> Element {
     rsx! {

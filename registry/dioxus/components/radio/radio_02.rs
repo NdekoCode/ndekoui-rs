@@ -24,7 +24,6 @@ const DENSITY_OPTIONS: [DensityOption; 3] = [
     },
 ];
 
-/// A radio group whose picked option takes the info hue.
 #[component]
 pub fn Radio02() -> Element {
     let id = use_id();

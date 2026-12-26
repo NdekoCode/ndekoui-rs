@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use dioxus::prelude::*;
@@ -14,8 +13,6 @@ const ICON_SLOT: &str =
 const ICON: &str = "inline-flex transition-opacity duration-150";
 const ICON_SWAPPING: &str = "group-hover/trigger:opacity-0";
 const STEP_LINE: &str = "bg-border ms-[7.5px] h-4 w-px group-last/step:hidden";
-/// The panel classes of the `collapsible` item, whose wrapper keeps its own
-/// `data-slot`.
 const PANEL: &str = "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0";
 const CONTENT_LINE: &str = "bg-border ms-[7.5px] h-full w-px group-last/step:bg-transparent";
 const DOT: &str = "bg-muted-foreground/60 size-1.5 rounded-full";
@@ -26,8 +23,6 @@ fn classes_of(base: &str, class: Option<String>) -> String {
     cn(&[base, &caller_classes])
 }
 
-/// The steps the assistant took, one under the other, joined by a line.
-/// Its other attributes land on the `<div>`.
 #[component]
 pub fn ChainOfThought(
     #[props(into)] class: Option<String>,
@@ -41,8 +36,6 @@ pub fn ChainOfThought(
     }
 }
 
-/// One step: a trigger that folds its details, and the line down to the
-/// next step.
 #[component]
 pub fn ChainOfThoughtStep(
     open: Option<bool>,
@@ -76,16 +69,11 @@ fn icon_classes_of(is_swapping_icon: bool) -> String {
     cn(&parts)
 }
 
-/// The row that folds a step: its icon, or a dot, and its label.
 #[component]
 pub fn ChainOfThoughtTrigger(
     #[props(into)] class: Option<String>,
-    /// The step's icon, in place of the dot.
     left_icon: Option<Element>,
-    /// Lets the chevron take the place of the icon while the pointer is
-    /// over the row.
-    #[props(default = true)]
-    swap_icon_on_hover: bool,
+    #[props(default = true)] swap_icon_on_hover: bool,
     disabled: Option<bool>,
     children: Element,
 ) -> Element {
@@ -120,7 +108,6 @@ pub fn ChainOfThoughtTrigger(
     }
 }
 
-/// A step's details, beside the line down to the next step.
 #[component]
 pub fn ChainOfThoughtContent(
     #[props(default)] hidden_until_found: bool,
@@ -144,8 +131,6 @@ pub fn ChainOfThoughtContent(
     }
 }
 
-/// One line of a step's details. Its other attributes land on the
-/// `<div>`.
 #[component]
 pub fn ChainOfThoughtItem(
     #[props(into)] class: Option<String>,

@@ -12,7 +12,6 @@ const DEFAULT_REST_DELTA: f64 = 0.001;
 
 const ROOT_CLASS: &str = "inset-x-0 top-0 h-1 origin-left";
 
-/// Fills the bar with the scroll, on its spring or as it is.
 const FILL: &str = r#"
 const reducesMotion = __REDUCED__;
 const follower = springFollower(__SPRING__, 0);
@@ -36,7 +35,6 @@ followScroll(container, () => {
 });
 "#;
 
-/// The caller's spring over the default one, field by field.
 fn spring_of(options: SpringOptions) -> SpringOptions {
     SpringOptions {
         stiffness: options.stiffness.or(Some(DEFAULT_STIFFNESS)),
@@ -46,16 +44,10 @@ fn spring_of(options: SpringOptions) -> SpringOptions {
     }
 }
 
-/// A bar that fills as the page, or a scrolling area, is read. A spring
-/// smooths it; under reduced motion it follows the scroll as it is.
 #[component]
 pub fn ScrollProgress(
     #[props(into)] class: Option<String>,
-    /// The spring of the bar. What it leaves out keeps the default: a
-    /// stiffness of 200 and a damping of 50.
-    #[props(default = SpringOptions::NONE)]
-    spring_options: SpringOptions,
-    /// The area to follow, instead of the page.
+    #[props(default = SpringOptions::NONE)] spring_options: SpringOptions,
     container_ref: Option<ScrollContainer>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

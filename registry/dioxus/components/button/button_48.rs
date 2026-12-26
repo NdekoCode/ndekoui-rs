@@ -29,7 +29,6 @@ const PROVIDERS: [Provider; 4] = [
     },
 ];
 
-/// Stacked buttons with the icon at the start and the label centred.
 #[component]
 pub fn Button48() -> Element {
     rsx! {

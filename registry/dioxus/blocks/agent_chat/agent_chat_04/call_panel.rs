@@ -30,18 +30,14 @@ pub enum DiscMode {
     Ended,
 }
 
-/// How much of the gap to the new level is closed on each frame, so the
-/// disc breathes instead of jumping.
 const LEVEL_EASING: f64 = 0.16;
 
 const HALO_REACH: f64 = 0.22;
 
 const OUTER_REACH: f64 = 0.42;
 
-/// The simulated voice the disc breathes with.
 const VOICE_SEED: f64 = 2.4;
 
-/// The transcript shows the last few lines said.
 const RECENT_LINES: usize = 3;
 
 const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex flex-col items-center gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -70,7 +66,6 @@ fn intensity_of(mode: DiscMode) -> f64 {
     }
 }
 
-/// What the disc shows: connecting, listening, speaking, muted or ended.
 pub fn disc_mode_of(status: CallStatus, is_muted: bool, speaker: Option<Speaker>) -> DiscMode {
     if status == CallStatus::Ended {
         return DiscMode::Ended;
@@ -118,15 +113,12 @@ fn core_tone_of(mode: DiscMode) -> &'static str {
     "[--gem:var(--primary)]"
 }
 
-/// The halo's transform at `level`, or none while the disc rests.
 fn transform_of(level: Option<f64>, reach: f64) -> Option<String> {
     let level = level?;
     let scale = 1.0 + level * reach;
     Some(format!("transform: scale({scale})"))
 }
 
-/// Eases the level toward the voice on each of the page's frames, as loud
-/// as the latest `mode` makes it.
 async fn breathe(mut level: Signal<Option<f64>>, mode: Rc<Cell<DiscMode>>) {
     let mut frames = Frames::start();
     let mut current = 0.0;
@@ -140,7 +132,6 @@ async fn breathe(mut level: Signal<Option<f64>>, mode: Rc<Cell<DiscMode>>) {
     }
 }
 
-/// The disc's two halos. Only they draw again on each frame.
 #[component]
 fn Halos(level: Signal<Option<f64>>) -> Element {
     let current = level();
@@ -161,8 +152,6 @@ fn Halos(level: Signal<Option<f64>>) -> Element {
     }
 }
 
-/// A disc whose two halos breathe with the voice while `is_active`; with
-/// reduced motion they hold still.
 #[component]
 fn VoiceDisc(mode: DiscMode, is_active: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -171,7 +160,6 @@ fn VoiceDisc(mode: DiscMode, is_active: bool) -> Element {
     latest.set(mode);
     let breathing = use_hook(|| Rc::new(Cell::new(None::<Task>)));
     let should_reduce = should_reduce_motion();
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|is_active, should_reduce| {
         if let Some(task) = breathing.take() {
             task.cancel();
@@ -208,7 +196,6 @@ fn elapsed_of_call(started_at: Option<f64>, ended_at: Option<f64>, now: f64) -> 
     elapsed.max(0.0)
 }
 
-/// The call's length. Only this text draws again each second.
 #[component]
 fn CallClock(
     #[props(!optional)] started_at: Option<f64>,
@@ -230,7 +217,6 @@ fn CallClock(
     }
 }
 
-/// A line of the transcript, and whether it is the latest said.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct ShownLine {
     line: TranscriptLine,
@@ -266,7 +252,6 @@ fn key_of_line(item: &ShownLine) -> &'static str {
     item.line.id
 }
 
-/// A line said, dimmed once a newer one comes.
 #[component]
 fn TranscriptRow(item: ShownLine, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -289,7 +274,6 @@ fn TranscriptRow(item: ShownLine, presence: PresenceRow, motion: PresenceMotion)
     }
 }
 
-/// The last lines said, the newest at the bottom.
 #[component]
 fn Transcript(lines: &'static [TranscriptLine]) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -334,9 +318,6 @@ fn pressed_destructive_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// The call: its title and length, the breathing disc, what it is doing,
-/// the last lines said, and the mute and end buttons, which give way to
-/// `footer` once the call has ended.
 #[component]
 pub fn CallPanel(
     status: CallStatus,
@@ -345,7 +326,6 @@ pub fn CallPanel(
     lines: &'static [TranscriptLine],
     #[props(!optional)] started_at: Option<f64>,
     #[props(!optional)] ended_at: Option<f64>,
-    /// False while the block is off screen: the disc stops drawing.
     is_active: bool,
     #[props(!optional)] pressed: Option<&'static str>,
     on_toggle_mute: EventHandler<()>,

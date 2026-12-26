@@ -39,17 +39,14 @@ const MODELS: [Model; 4] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn model_item_label(row: &Model) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `MODELS`.
 fn models_item_labels() -> Vec<ItemLabel> {
     MODELS.iter().map(model_item_label).collect()
 }
 
-/// The label of the model that holds `value`, or the value itself.
 fn model_label_of(value: &str) -> String {
     let found = MODELS.iter().find(|option| option.value == value);
     let Some(model) = found else {
@@ -58,7 +55,6 @@ fn model_label_of(value: &str) -> String {
     model.label.to_string()
 }
 
-/// The chosen model's label, which morphs as the choice changes.
 fn render_model(value: String) -> Element {
     let label = model_label_of(&value);
     rsx! {
@@ -66,8 +62,6 @@ fn render_model(value: String) -> Element {
     }
 }
 
-/// A model select whose label morphs to the chosen model, a temporary chat
-/// button and the account.
 #[component]
 pub fn Navbar15() -> Element {
     let items = models_item_labels();

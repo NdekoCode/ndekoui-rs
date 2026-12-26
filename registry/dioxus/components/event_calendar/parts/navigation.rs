@@ -1,5 +1,3 @@
-//! Moving through the periods of the calendar, and naming them.
-
 use super::calendar_time::{
     Moment, add_days, add_months, add_years, day_number, day_of, day_year, days_from_today,
     full_date, month_day, month_day_year, month_key_of, month_year, short_month_year,
@@ -10,7 +8,6 @@ use super::types::CalendarView;
 
 const DAYS_PER_WEEK: i64 = 7;
 
-/// `yyyy-MM-dd`: a local calendar day as a key.
 pub fn day_key_of(moment: Moment) -> String {
     day_of(moment).iso_string()
 }
@@ -101,7 +98,6 @@ fn short_range_title_of(start: Moment, end: Moment) -> String {
     format!("{start_label} – {end_label}")
 }
 
-/// The heading of a period, in full and in a short form for narrow headers.
 pub fn period_title_of(date: Moment, view: CalendarView) -> (String, String) {
     match view {
         CalendarView::Year => {
@@ -129,7 +125,6 @@ fn relative_day_of(date: Moment) -> Option<String> {
     }
 }
 
-/// A short hint beside the heading: the week number, or where the day sits from today.
 pub fn period_caption_of(date: Moment, view: CalendarView) -> Option<String> {
     match view {
         CalendarView::Week => {
@@ -141,7 +136,6 @@ pub fn period_caption_of(date: Moment, view: CalendarView) -> Option<String> {
     }
 }
 
-/// The days of the week that holds `date`, from Sunday.
 pub fn week_days_of(date: Moment) -> Vec<Moment> {
     let week_start = week_start_of(date);
     (0..DAYS_PER_WEEK)

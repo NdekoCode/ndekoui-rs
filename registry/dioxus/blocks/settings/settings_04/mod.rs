@@ -35,14 +35,10 @@ const CREATE_KEY: &str = "[data-create-key]";
 
 const SECRET_COPY: &str = "[data-secret-copy]";
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the selector of what it focuses.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Focuses what the selector finds in the block once the page has drawn it. A script moves the
-/// focus, since Dioxus desktop and mobile run Rust outside the page.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   const target = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`);
@@ -74,7 +70,6 @@ fn keys_word_of(count: usize) -> &'static str {
     "keys"
 }
 
-/// The fill of a held Revoke belongs to the demonstration only while it plays.
 fn demo_hold_of(is_autoplaying: bool, holding_id: &Option<String>) -> Option<String> {
     if is_autoplaying {
         return holding_id.clone();
@@ -86,7 +81,6 @@ fn row_toggle_of(id: &str) -> String {
     format!("[data-row-toggle=\"{id}\"]")
 }
 
-/// The row after the revoked one, or the one before it.
 fn neighbour_of<'a>(keys: &'a [ApiKey], id: &str) -> Option<&'a ApiKey> {
     let Some(index) = keys.iter().position(|key| key.id == id) else {
         return keys.first();
@@ -99,7 +93,6 @@ fn neighbour_of<'a>(keys: &'a [ApiKey], id: &str) -> Option<&'a ApiKey> {
     keys.get(before_index)
 }
 
-/// A revoked row takes its button with it: the focus goes to the row after it, or before it.
 fn focus_after_revoke_of(keys: &[ApiKey], id: &str) -> String {
     let Some(neighbour) = neighbour_of(keys, id) else {
         return CREATE_KEY.to_string();
@@ -135,8 +128,6 @@ fn EmptyKeys() -> Element {
     }
 }
 
-/// API keys for the workspace: a key is made in the card, its secret shown once, and a key
-/// revoked only after a two-second hold.
 #[component]
 pub fn Settings04() -> Element {
     let session = use_session(SessionConfig::new(
@@ -236,7 +227,6 @@ pub fn Settings04() -> Element {
         focus_later(session.mark(), &target);
     };
 
-    // A key on its way belongs to the round it was asked for in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

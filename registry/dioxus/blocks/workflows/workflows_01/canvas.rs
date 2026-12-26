@@ -14,7 +14,6 @@ use super::use_pan_zoom::{VIEW_SCRIPT, use_pan_zoom};
 use super::wires::{HeldLayer, WireLayer};
 use super::zoom_control::ZoomControl;
 
-/// A wire held out of a port by a pointer, and the step it would land on.
 #[derive(Clone, Copy)]
 struct Wired {
     from: &'static str,
@@ -22,7 +21,6 @@ struct Wired {
     aim: Option<&'static str>,
 }
 
-/// A step a pointer moves along the grid: the cell it started on, and the cell it is on.
 #[derive(Clone, Copy)]
 struct Lifted {
     id: &'static str,
@@ -30,7 +28,6 @@ struct Lifted {
     cell: Cell,
 }
 
-/// A wire lands on a step from this far around its card.
 const AIM_REACH: f64 = 14.0;
 
 const FRAME: &str = "absolute inset-0 cursor-grab overflow-hidden rounded-xl outline-none select-none active:cursor-grabbing group-focus-within/canvas:touch-none";
@@ -55,19 +52,10 @@ const PUT: &str = "put";
 
 const OPEN: &str = "open";
 
-/// What the script reports: what happened, a step or a port, and a point of the plane, a shift
-/// along the plane or a flag.
 type Report = (String, String, f64, f64);
 
-/// Where `GESTURE_SCRIPT` takes the selector of the frame.
 const FRAME_SLOT: &str = "__FRAME__";
 
-/// What the pointers do on the canvas, in the page, after `VIEW_SCRIPT`. A press has not yet
-/// chosen between a click, a move and a pan: a mouse that moves a few pixels lifts the step, a
-/// finger held still lifts it and a finger that moves first pans. A second finger turns either
-/// into a pinch. A press on a port draws a wire, whose points of the plane go to Rust, and Escape
-/// lets it go. A click on a step opens it, unless it ends a move. A focused step comes into view
-/// unless a pointer is down. While a step moves, the grid follows the view. It ends on `close`.
 const GESTURE_SCRIPT: &str = r#"
 const MOUSE_SLOP = 4;
 const TOUCH_SLOP = 8;
@@ -363,7 +351,6 @@ if (frame && grid && plane) {
 }
 "#;
 
-/// Moves the focus to a step that is already on the canvas.
 const FOCUS_STEP: &str = r#"
 const selector = await dioxus.recv();
 document.querySelector(selector)?.focus();
@@ -376,7 +363,6 @@ fn grid_tone_of(is_shown: bool) -> &'static str {
     "opacity-0"
 }
 
-/// A held wire only lives while something holds it: a pointer, or the demonstration.
 fn held_wiring_of(is_held: bool, wiring: Option<Wiring>) -> Option<Wiring> {
     if is_held {
         return wiring;
@@ -405,7 +391,6 @@ fn is_pressed_port(pressed: &str, id: &str, output: OutputId) -> bool {
     pressed == port
 }
 
-/// The output a wire leaves: the one being held, or the one the demonstration is pressing.
 fn held_output_of(id: &str, held: Option<Wiring>, pressed: Option<&str>) -> Option<OutputId> {
     let is_from_here = held.is_some_and(|wiring| wiring.from == id);
     if is_from_here {
@@ -416,7 +401,6 @@ fn held_output_of(id: &str, held: Option<Wiring>, pressed: Option<&str>) -> Opti
     outputs.find(|output| is_pressed_port(pressed, id, *output))
 }
 
-/// The demonstration has no pointer, so its wire is drawn from its port to the step it aims at.
 fn demo_path_of(
     held: Option<Wiring>,
     layout: &CanvasLayout,
@@ -451,7 +435,6 @@ fn held_id_of(is_held: bool, id: Option<&'static str>) -> Option<&'static str> {
     None
 }
 
-/// The step a wire would land on: only one it may reach.
 fn aim_at(layout: &CanvasLayout, graph: &Graph, point: Point, from: &str) -> Option<&'static str> {
     let id = step_at(layout, point, AIM_REACH)?;
     if !can_connect(graph, from, id) {
@@ -460,7 +443,6 @@ fn aim_at(layout: &CanvasLayout, graph: &Graph, point: Point, from: &str) -> Opt
     Some(id)
 }
 
-/// The wire a pointer holds: it ends on the pointer, or on the port of the step it would land on.
 fn live_of(
     layout: &CanvasLayout,
     graph: &Graph,
@@ -477,7 +459,6 @@ fn live_of(
     Some((path, aim))
 }
 
-/// A wire held out of a port of a step, as the script names it: `step:output`.
 fn wired_of(graph: &Graph, key: &str) -> Option<Wired> {
     let (step_key, output_key) = key.split_once(':')?;
     let step = step_of(&graph.steps, Some(step_key))?;
@@ -530,7 +511,6 @@ fn focus_step(frame_selector: &str, id: &str) {
     let _ = script.send(selector);
 }
 
-/// Hands each report of the script to `take`, until the script ends.
 async fn follow_reports(mut script: Eval, take: Callback<Report>) {
     loop {
         let received = script.recv::<Report>().await;
@@ -541,12 +521,6 @@ async fn follow_reports(mut script: Eval, take: Callback<Report>) {
     }
 }
 
-/// The canvas of the workflow: its grid, its wires, its steps, a held wire, and the zoom. A
-/// pointer pans the view, moves a step along the grid or draws a wire out of a port; the keys move
-/// between the steps, move one along the grid or remove it. `is_laid_out` stays false until the
-/// builder knows how wide it is, and so which way the flow reads; `subject` is what Fit brings
-/// into view, for its accessible name; `covered` is the share of the frame a sheet covers from
-/// the bottom. `on_open` hears which step opens, and whether a key opened it.
 #[component]
 pub fn Canvas(
     is_laid_out: bool,
@@ -676,7 +650,6 @@ pub fn Canvas(
         on_open.call((step.id, is_from_keyboard));
     });
 
-    // Escape reaches the script, which lets a held wire go.
     let step_keys = use_callback(move |(event, id): (KeyboardEvent, &'static str)| {
         let key = event.key();
         let is_removal = key == Key::Delete || key == Key::Backspace;
@@ -712,17 +685,11 @@ pub fn Canvas(
         focus_step(&key_frame, next_id);
     });
 
-    // Effects run after mount, and never on the server. The script starts first, so the commands
-    // of the effects below reach it.
     use_effect(move || {
         let source = canvas_script_of(&frame_selector);
         let running = view.start(&source);
         spawn(follow_reports(running, take));
     });
-    // React sets the scene each time the layout or the sheet changes, pins the selected step each
-    // time the steps or the wires change, and settles once the frame is ready and each time the
-    // flow turns or the sheet moves, in that order. One effect does the three in that order, and
-    // remembers what it last pinned and settled for.
     use_effect(use_reactive(
         (
             &bounds,
@@ -782,8 +749,6 @@ pub fn Canvas(
                 is_lifted,
                 held_output: held_output_of(id, held, pressed),
                 inspector_id: inspector_id.clone(),
-                // A step that takes the focus from the keyboard is brought into view. A pressed
-                // one is already under the pointer, which the script knows.
                 on_reveal: move |_: ()| view.reveal(rect),
                 on_keys: move |event: KeyboardEvent| step_keys.call((event, id)),
                 on_action,

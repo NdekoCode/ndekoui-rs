@@ -10,7 +10,6 @@ pub enum RequestStatus {
 pub struct FeatureRequest {
     pub id: &'static str,
     pub title: &'static str,
-    /// The customer who asked first; the others who asked are counted.
     pub company: &'static str,
     pub others: usize,
     pub votes: u32,
@@ -123,7 +122,6 @@ pub const REQUESTS: &[FeatureRequest] = &[
     },
 ];
 
-/// The request the demonstration brings in at the top of the list.
 pub const ARRIVING: FeatureRequest = FeatureRequest {
     id: "share",
     title: "Share a saved view with a link",

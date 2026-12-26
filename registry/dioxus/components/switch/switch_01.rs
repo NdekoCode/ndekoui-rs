@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::switch::Switch;
 
-/// A switch named for screen readers only.
 #[component]
 pub fn Switch01() -> Element {
     let id = use_id();

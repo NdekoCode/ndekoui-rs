@@ -12,9 +12,7 @@ pub enum NotifyStatus {
 pub struct NotifyState {
     pub email: String,
     pub status: NotifyStatus,
-    /// Why the address was refused, shown under the field until it is edited.
     pub error: Option<&'static str>,
-    /// Counts the refusals, so the same reason refused twice nudges twice.
     pub refusals: i32,
     pub spoken: String,
 }
@@ -31,7 +29,6 @@ type Step = SessionStep<NotifyState, NotifyAction>;
 
 pub const SAVE_MS: u64 = 1200;
 
-/// The shortest ending an address takes after its last dot, as `.io`.
 const MIN_ENDING_LENGTH: usize = 2;
 
 pub fn initial() -> NotifyState {
@@ -50,7 +47,6 @@ fn is_ending_character(character: char) -> bool {
     !is_space && !is_separator
 }
 
-/// Whether the domain ends with a dot and two characters or more, as `/\.[^\s.@]{2,}$/`.
 fn has_ending(domain: &str) -> bool {
     let Some((_, ending)) = domain.rsplit_once('.') else {
         return false;
@@ -153,8 +149,6 @@ fn notify(after: f64) -> Step {
         .press("notify")
 }
 
-/// A person leaves out the ending of the address and is told so, adds it, and is put on the list.
-/// The address is saved on its own once it is sent.
 pub fn script() -> Vec<Step> {
     [
         typing(FIRST_TRY, "", 1600),
@@ -165,7 +159,6 @@ pub fn script() -> Vec<Step> {
     .concat()
 }
 
-/// Under reduced motion the address is on the list, with the way back to the form.
 pub fn resting() -> NotifyState {
     NotifyState {
         email: format!("{FIRST_TRY}{ENDING}"),

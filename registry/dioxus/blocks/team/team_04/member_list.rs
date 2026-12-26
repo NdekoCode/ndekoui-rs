@@ -1,6 +1,3 @@
-//! The members of the team, each with their task and the time they tracked
-//! over the week.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{Transition, TravelGroup, use_travel, use_travel_group};
 use ndekoui_dioxus::use_prefers_reduced_motion;
@@ -34,7 +31,6 @@ fn bar_style_of(minutes: usize) -> String {
     format!("transform:scaleX({share})")
 }
 
-/// The issue a member works on, or a quiet line when there is none.
 #[component]
 fn MemberTaskCell(member: Member) -> Element {
     let Some(task) = member.task else {
@@ -51,8 +47,6 @@ fn MemberTaskCell(member: Member) -> Element {
     }
 }
 
-/// The tint behind the picked member, travelling from the last one as a
-/// `layoutId` does.
 #[component]
 fn Indicator(travel: TravelGroup, transition: Transition) -> Element {
     let indicator = use_travel(travel, transition);
@@ -66,7 +60,6 @@ fn Indicator(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// One member, pressed to follow their activity.
 #[component]
 fn MemberRow(
     member: Member,
@@ -124,8 +117,6 @@ fn MemberRow(
     }
 }
 
-/// The members of the team; the one picked carries a tint that travels to
-/// the next pick.
 #[component]
 pub fn MemberList(
     members: &'static [Member],

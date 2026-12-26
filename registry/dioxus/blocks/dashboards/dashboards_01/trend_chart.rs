@@ -22,14 +22,12 @@ const PHONE_LABEL_STEP: usize = 3;
 
 const BUBBLE_GAP_PX: f64 = 10.0;
 
-/// How long the line takes to move to its new shape, as `{ duration: 0.3 }`.
 const MOVE_MS: f64 = 300.0;
 
 const MOVE_EASE: CubicBezier = CubicBezier::new(0.77, 0.0, 0.175, 1.0);
 
 const AXIS_LABEL: &str = "text-muted-foreground absolute top-0 -translate-x-1/2 text-[11px] whitespace-nowrap tabular-nums";
 
-/// One column of the chart: its axis label, its full name and its value.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TrendPoint {
     pub axis_label: &'static str,
@@ -153,7 +151,6 @@ fn text_when(is_shown: bool, text: String) -> String {
     String::new()
 }
 
-/// The heights `amount` of the way from one line to the other.
 fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     let mut mixed = Vec::new();
     for (start, end) in from.iter().zip(to) {
@@ -163,7 +160,6 @@ fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     mixed
 }
 
-/// Moves the heights from one shape to the next on the page's frames.
 async fn play_move(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -179,8 +175,6 @@ async fn play_move(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     shown.set(to);
 }
 
-/// The heights of the line's points, moving to each new shape as motion morphs a path's `d`,
-/// or put there at once under reduced motion. The first shape is drawn at rest.
 fn use_moved_ys(target: Vec<f64>) -> Vec<f64> {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduces_motion = should_reduce_motion();
@@ -209,7 +203,6 @@ fn use_moved_ys(target: Vec<f64>) -> Vec<f64> {
     shown()
 }
 
-/// One series as a line over twelve columns. The line moves to its new shape when the data changes.
 #[component]
 pub fn TrendChart(
     title: String,

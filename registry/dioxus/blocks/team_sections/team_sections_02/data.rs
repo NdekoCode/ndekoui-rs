@@ -40,7 +40,6 @@ pub const SECTION: Section = Section {
     lead: "Seven people across three teams. Open a name to read what they work on and how to reach them.",
 };
 
-/// Invented people.
 pub const GROUPS: &[Group] = &[
     Group {
         id: "product",

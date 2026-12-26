@@ -12,8 +12,6 @@ use self::brand_mark::LoomboardMark;
 use self::desktop_nav::DesktopNav;
 use self::mobile_menu::{MobileMenuPanel, MobileMenuTrigger};
 
-/// A marketing navbar whose menu panel resizes and slides between Product,
-/// Solutions and Resources, with an expanding menu on phones.
 #[component]
 pub fn Headers01() -> Element {
     let mut is_open = use_signal(|| false);

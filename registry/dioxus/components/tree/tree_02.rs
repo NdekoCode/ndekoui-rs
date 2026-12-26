@@ -105,8 +105,6 @@ fn row_label(_item: TreeItemInstance) -> Element {
     }
 }
 
-/// Locations of a warehouse, with vertical lines that show which aisle each
-/// rack belongs to and grow with the rows as a folder opens.
 #[component]
 pub fn Tree02() -> Element {
     let config = branch_config(&WAREHOUSE, &OPEN_AT_START);

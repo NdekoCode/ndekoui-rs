@@ -21,8 +21,6 @@ struct WeekItem {
     lane: usize,
 }
 
-/// Each campaign takes the first row where the one before it has ended, so the strip is as
-/// short as it can be.
 fn items_of_week() -> Vec<WeekItem> {
     let mut running = Vec::new();
     for campaign in &CAMPAIGNS {
@@ -105,7 +103,6 @@ fn caption_of(selected_id: Option<&str>) -> String {
     format!("{}, {}, {span}", campaign.name, channel.name)
 }
 
-/// One campaign of the week, as the chip that finds it in the table.
 struct Chip {
     id: &'static str,
     name: &'static str,
@@ -157,7 +154,6 @@ fn day_style_of(index: usize) -> String {
     format!("grid-column:{column};grid-row:1")
 }
 
-/// The campaigns that run this week, laid out by day. A chip finds its campaign in the table.
 #[component]
 pub fn WeekStrip(
     selected_id: Option<&'static str>,

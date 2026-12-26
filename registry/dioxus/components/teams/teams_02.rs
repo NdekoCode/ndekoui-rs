@@ -31,7 +31,6 @@ fn team_by_id(team_id: &str) -> Team {
     TEAMS[0]
 }
 
-/// One team of the menu: its tile, its name and its member count.
 #[component]
 fn TeamRow(team: Team) -> Element {
     rsx! {
@@ -44,8 +43,6 @@ fn TeamRow(team: Team) -> Element {
     }
 }
 
-/// A pill with the current team that opens every team with its tile and
-/// member count, the picked one marked.
 #[component]
 pub fn Teams02() -> Element {
     let mut current_id = use_signal(|| TEAMS[0].id.to_string());

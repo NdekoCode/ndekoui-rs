@@ -36,7 +36,6 @@ use self::search_palette::SearchPalette;
 use self::session::{DashboardAction, Decision, session};
 use self::top_bar::TopBar;
 
-/// The width of the `@3xl` container variant: under it the sidebar lives in a sheet.
 const SIDEBAR_SHEET_BELOW_REM: f64 = 48.0;
 
 const NEEDS_YOU: &str = "[data-needs-you]";
@@ -47,8 +46,6 @@ const NAV_OPEN: &str = "[data-nav-open]";
 
 const MAIN: &str = "bg-background @3xl/app:hairline-ring @3xl/app:ring-border flex min-w-0 flex-1 flex-col overflow-clip @3xl/app:rounded-xl @3xl/app:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Focuses what a selector finds in the block, once the page has drawn the change. It takes the
-/// block's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -57,9 +54,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Scrolls the page of the block to the requests, 16px above them, then moves the focus there
-/// without scrolling again, once the page has drawn the change. It takes the block's autoplay
-/// mark and the scroll behaviour.
 const REVIEW: &str = r#"
 const [mark, behavior] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -97,8 +91,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> &'static str {
     "smooth"
 }
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as inert too, so a page
-/// that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -116,7 +108,6 @@ fn is_search_shortcut(event: &KeyboardEvent) -> bool {
     is_k_key && has_modifier
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -125,7 +116,6 @@ fn focus_later(mark: Option<String>, selector: &'static str) {
     let _ = script.send((mark, selector));
 }
 
-/// Scrolls the page of the block `mark` names to the requests.
 fn review_in(mark: Option<String>, behavior: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -134,10 +124,6 @@ fn review_in(mark: Option<String>, behavior: &'static str) {
     let _ = script.send((mark, behavior));
 }
 
-/// An overview of AI agents at work: what they ran today, the requests that wait on a person,
-/// the latest activity and the month's spend, in an app shell with a sidebar, a top bar, a
-/// search palette and notifications. The round plays on its own until a person takes over;
-/// nothing calls a network.
 #[component]
 pub fn Application09() -> Element {
     let session = use_session(session());
@@ -167,8 +153,6 @@ pub fn Application09() -> Element {
         session.on_mounted(event.clone());
         narrow.on_mounted(event);
     };
-    // The answered request leaves, and with it the button that was pressed: the focus goes to
-    // the card that holds the next one.
     let decide = move |(request_id, decision): (RequestId, Decision)| {
         session.act(DashboardAction::Decided(request_id, decision));
         focus_later(session.mark(), NEEDS_YOU);

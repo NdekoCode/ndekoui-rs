@@ -52,7 +52,6 @@ const FAQ_ITEMS: [FaqItem; 9] = [
     },
 ];
 
-/// The same FAQ inside a scroll area with a thin scrollbar.
 #[component]
 pub fn Dialog04() -> Element {
     let class = cn(&[&button_variants(

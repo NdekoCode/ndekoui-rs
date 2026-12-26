@@ -17,7 +17,6 @@ const MEMBERS: [Member; 4] = [
     Member { name: "Ama Mensah" },
 ];
 
-/// Four overlapping avatars at 48px.
 #[component]
 pub fn Avatar17() -> Element {
     rsx! {

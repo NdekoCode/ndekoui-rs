@@ -31,7 +31,6 @@ use self::session::{
 
 const LOG_ROW: &str = "focus-visible:ring-ring/25 flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-[13px] transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
-/// The key of the approval card among the session log's layers.
 const APPROVAL_KEY: &str = "approval";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -150,7 +149,6 @@ fn timespan_of(state: &ComputerState) -> Timespan {
     }
 }
 
-/// The agent's tile, in its series colour.
 #[component]
 fn OperatorTile() -> Element {
     let color = series_color_of(OPERATOR.series);
@@ -160,7 +158,6 @@ fn OperatorTile() -> Element {
     }
 }
 
-/// Who made a move: the agent's tile or the person's avatar.
 #[component]
 fn ActorMark(actor: Actor) -> Element {
     if actor == Actor::Agent {
@@ -173,7 +170,6 @@ fn ActorMark(actor: Actor) -> Element {
     }
 }
 
-/// A move in the log: pressing it shows its frame in the browser.
 #[component]
 fn LogRow(
     frame: Frame,
@@ -209,7 +205,6 @@ fn LogRow(
     }
 }
 
-/// Every move so far, the agent's and the person's, one per frame.
 #[component]
 fn ActionLog(frames: Vec<Frame>, shown_id: usize, on_view: EventHandler<usize>) -> Element {
     let list = use_presence_list(&frames, |frame: &Frame| frame.id, PresenceMode::Sync);
@@ -230,8 +225,6 @@ fn ActionLog(frames: Vec<Frame>, shown_id: usize, on_view: EventHandler<usize>) 
     }
 }
 
-/// The card that asks before the agent pays, folding in and out as a row
-/// of the list does.
 #[component]
 fn ApprovalCard(
     amount: String,
@@ -289,10 +282,6 @@ fn ApprovalCard(
     }
 }
 
-/// An agent renews a domain in a browser it controls: its pointer glides
-/// from control to control, the person can take over or pause, a payment
-/// waits for their yes, and every move is a frame the scrubber can go back
-/// to.
 #[component]
 pub fn AgentReview04() -> Element {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)

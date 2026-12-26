@@ -8,20 +8,8 @@ use crate::components::ui::button::Button;
 
 const DEFAULT_PITCH: f64 = 20.0;
 
-/// Where the scene takes the distance between two cubes.
 const SIZE_SLOT: &str = "__SIZE__";
 
-/// The floor of cubes, as page JavaScript that builds the scene and gives
-/// it back, after `MATH_JS`.
-///
-/// Cubes sit on every other crossing of a grid one pitch wide and half a
-/// pitch tall, so each owns a square of one pitch that no other cube
-/// enters, and is wiped and drawn again without touching a neighbour. A
-/// cube rises under the pointer on a spring that does not bounce, and a
-/// slow wave crosses the field while nobody touches it; its top takes the
-/// hue as it rises. Only the cubes that moved are drawn again, and the
-/// loop sleeps until the next wave once nothing moves. The still picture
-/// stands the cubes as if a pointer rested on them.
 const CUBE_SCENE_JS: &str = r#"
 const MIN_PITCH = 10;
 const MAX_HEIGHT_SHARE = 0.5;
@@ -336,8 +324,6 @@ fn scene_of(size: f64) -> String {
     format!("{MATH_JS}{scene}")
 }
 
-/// A floor of cubes that rises under the pointer, with a button that steps
-/// the hue.
 #[component]
 pub fn Background02() -> Element {
     let cycle = use_hue_cycle();
@@ -353,25 +339,12 @@ pub fn Background02() -> Element {
     }
 }
 
-/// A floor of small isometric cubes on one canvas. They rise under the
-/// pointer, each on its own spring, and a slow wave crosses them while
-/// nobody touches them. Only the cubes that move are drawn again, and
-/// nothing is drawn while they rest. It fills its parent, which must be
-/// positioned. Under reduced motion the cubes stand still.
 #[component]
 fn CubeField(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. A
-    /// cube takes it as it rises.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// The distance between two cubes, in pixels.
-    #[props(default = DEFAULT_PITCH)]
-    size: f64,
-    /// Cubes rise under the pointer. Without it, only the idle wave crosses
-    /// the field.
-    #[props(default = true)]
-    interactive: bool,
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
+    #[props(default = DEFAULT_PITCH)] size: f64,
+    #[props(default = true)] interactive: bool,
 ) -> Element {
     let scene = scene_of(size);
     let caller_class = class.unwrap_or_default();

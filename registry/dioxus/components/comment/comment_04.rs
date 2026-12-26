@@ -17,11 +17,8 @@ use super::parts::motion_parts::Swap;
 use super::parts::people::CURRENT_USER_ID;
 use super::parts::time::NOW;
 
-/// Gives the focus back to the actions button of the comment that holds the
-/// focus, once the comment is drawn again.
 const FOCUS_ACTIONS: &str = "const item = document.activeElement?.closest('li'); requestAnimationFrame(() => item?.querySelector('[data-slot=dropdown-menu-trigger]')?.focus());";
 
-/// Puts the caret at the end of the field that holds the focus.
 const CARET_AT_END: &str = "const field = document.activeElement; const length = field.value.length; field.setSelectionRange(length, length);";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,8 +60,6 @@ fn edited_mark_of(comment: &CommentItem) -> String {
     "edited".to_string()
 }
 
-/// Moves the focus to the element that just mounted, as React's
-/// `autoFocus` does.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
@@ -162,8 +157,6 @@ fn CommentActions(on_edit: EventHandler<()>, on_delete: EventHandler<()>) -> Ele
     }
 }
 
-/// A comment of one's own with a menu to edit it in place or delete it,
-/// with an undo.
 #[component]
 pub fn Comment04() -> Element {
     let mut comment = use_signal(mine);

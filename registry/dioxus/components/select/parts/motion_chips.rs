@@ -57,7 +57,6 @@ fn chip_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     CHIP_VARIANTS
 }
 
-/// The items of `values` among `items`, in the order they were chosen.
 fn chosen_of(items: &[ItemLabel], values: &[String]) -> Vec<ItemLabel> {
     let mut chosen = Vec::with_capacity(values.len());
     for value in values {
@@ -70,24 +69,14 @@ fn chosen_of(items: &[ItemLabel], values: &[String]) -> Vec<ItemLabel> {
     chosen
 }
 
-/// The chips of the chosen `values`, drawn by the `render` of a
-/// `ComboboxValue` inside `ComboboxChips`. A chip scales in and out, or
-/// fades under reduced motion, and the other chips slide to their new
-/// places.
 #[component]
-pub fn MotionChips(
-    /// Every item of the combobox, with its label.
-    items: Vec<ItemLabel>,
-    /// The chosen values, in the order they were chosen.
-    values: Vec<String>,
-) -> Element {
+pub fn MotionChips(items: Vec<ItemLabel>, values: Vec<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
     let chip_motion = chip_variants_of(reduce);
     let chosen = chosen_of(&items, &values);
     let layout = values.join("\n");
     let slide = use_layout_slide();
-    // Measures the chips before the chips below change the page.
     slide.follow(&layout, &CHIP_TRANSITION, reduce);
     let rows = use_presence_list(
         &chosen,
@@ -108,8 +97,6 @@ pub fn MotionChips(
     }
 }
 
-/// One chosen item's chip with its remove button, entering and leaving its
-/// place.
 #[component]
 fn MotionChip(
     item: ItemLabel,
@@ -120,8 +107,6 @@ fn MotionChip(
     let presence = use_row_presence(presence, motion);
     let label = item.label;
     let remove_label = format!("Remove {label}");
-    // The chip hands its element to the presence and to the slide through
-    // one listener: only the first listener of a spread `onmounted` runs.
     let mounted = dioxus_elements::events::onmounted(move |event: MountedEvent| {
         presence.on_mounted(event.clone());
         slide.on_mounted(event);

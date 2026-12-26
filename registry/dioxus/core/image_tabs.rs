@@ -47,16 +47,12 @@ const NO_CLIP: &str = "none";
 
 const SHOWN_CLIP: &str = "inset(0 0 0 0)";
 
-/// `data-index` until the page has the panels.
 const NO_INDEX: &str = "-1";
 
-/// How the tabs are drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ImageTabsListVariant {
-    /// Rows with a title and a description.
     #[default]
     List,
-    /// Small pictures.
     Thumbnails,
 }
 
@@ -90,43 +86,33 @@ impl ImageTabsListVariant {
     }
 }
 
-/// How a picture takes the place of the last one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ImageTabsTransition {
     #[default]
     Fade,
-    /// The new picture is uncovered from the side of its tab.
     Clip,
 }
 
-/// The tabs' state, for a part of the caller's own.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ImageTabsContext {
-    /// The chosen value.
     pub value: ReadSignal<String>,
-    /// The value chosen before it.
     pub previous_value: ReadSignal<Option<String>>,
-    /// Which way the tabs lie.
     pub orientation: ReadSignal<Orientation>,
 }
 
-/// A tab or a panel of the tabs.
 #[derive(Clone, PartialEq)]
 struct PartEntry {
     value: String,
     id: String,
 }
 
-/// The tabs and panels, in order, which name each other in the page.
 #[derive(Clone, Copy)]
 struct ImageTabsParts {
     tabs: CopyValue<Vec<PartEntry>>,
     panels: CopyValue<Vec<PartEntry>>,
-    /// Counts the parts that have mounted: none has on the server.
     mounted: Signal<usize>,
 }
 
-/// The value on show and the one before it.
 #[derive(Clone, Copy)]
 struct Shown {
     value: Signal<String>,
@@ -172,12 +158,10 @@ impl PanelState {
     }
 }
 
-/// The state of the `ImageTabs` around the caller. It panics outside one.
 pub fn use_image_tabs() -> ImageTabsContext {
     use_context::<ImageTabsContext>()
 }
 
-/// Shares `value` with the parts below, as it is at each render.
 fn use_shared<T: Clone + PartialEq + 'static>(value: T) -> Signal<T> {
     let mut shared = use_context_provider(|| Signal::new(value.clone()));
     let is_same = *shared.peek() == value;
@@ -196,7 +180,6 @@ fn id_in(entries: &[PartEntry], value: &str) -> Option<String> {
     Some(entry.id.clone())
 }
 
-/// Lists a part for as long as its component lives, and gives its id.
 fn use_listed(
     parts: ImageTabsParts,
     mut entries: CopyValue<Vec<PartEntry>>,
@@ -212,7 +195,6 @@ fn use_listed(
         entry
     });
     let mut mounted = parts.mounted;
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let count = *mounted.peek();
         mounted.set(count + 1);
@@ -221,7 +203,6 @@ fn use_listed(
     id
 }
 
-/// Which way the choice last moved, as Base UI names it.
 fn direction_of(from: Option<usize>, to: Option<usize>, orientation: Orientation) -> &'static str {
     let (Some(from), Some(to)) = (from, to) else {
         return "none";
@@ -245,8 +226,6 @@ fn panel_state_of(value: &str, active: &str, previous: Option<&str>) -> PanelSta
     PanelState::Idle
 }
 
-/// Whether the panel comes after the chosen one. The panels are listed in
-/// order, so a chosen panel not listed yet comes later.
 fn is_after(own: Option<usize>, active: Option<usize>) -> bool {
     let Some(active) = active else {
         return false;
@@ -301,25 +280,13 @@ fn panel_tab_index(is_open: bool) -> &'static str {
     "-1"
 }
 
-/// Tabs that change the picture beside them. The pictures fade into each
-/// other, or uncover each other from the side of their tab.
 #[component]
 pub fn ImageTabs(
-    /// Classes for the grid that holds the tabs and the frame.
-    #[props(into)]
-    class: Option<String>,
-    /// The value chosen first.
-    #[props(into)]
-    default_value: String,
-    /// The chosen value, when the caller holds it.
-    #[props(into)]
-    value: Option<String>,
-    /// Runs with the new value each time the user chooses a tab.
+    #[props(into)] class: Option<String>,
+    #[props(into)] default_value: String,
+    #[props(into)] value: Option<String>,
     on_value_change: Option<EventHandler<String>>,
-    /// Which way the tabs lie.
-    #[props(default = Orientation::Vertical)]
-    orientation: Orientation,
-    /// An `ImageTabsList` and an `ImageTabsFrame`.
+    #[props(default = Orientation::Vertical)] orientation: Orientation,
     children: Element,
 ) -> Element {
     let is_held_by_caller = value.is_some();
@@ -364,22 +331,12 @@ pub fn ImageTabs(
     }
 }
 
-/// The tabs, with the indicator that slides to the chosen one.
 #[component]
 pub fn ImageTabsList(
-    /// Classes for the list.
-    #[props(into)]
-    class: Option<String>,
-    /// How the tabs are drawn.
-    #[props(default)]
-    variant: ImageTabsListVariant,
-    /// Whether a tab is chosen as soon as it gets the focus.
-    #[props(default = true)]
-    activate_on_focus: bool,
-    /// The name of the list for screen readers.
-    #[props(into)]
-    aria_label: Option<String>,
-    /// The `ImageTabsTab`s.
+    #[props(into)] class: Option<String>,
+    #[props(default)] variant: ImageTabsListVariant,
+    #[props(default = true)] activate_on_focus: bool,
+    #[props(into)] aria_label: Option<String>,
     children: Element,
 ) -> Element {
     use_shared(variant);
@@ -398,15 +355,11 @@ pub fn ImageTabsList(
     }
 }
 
-/// What ties a tab to its panel.
 pub struct TabLink {
-    /// The id of the tab.
     pub id: String,
-    /// The id of its panel, for `aria-controls`. None on the server.
     pub controls: Option<String>,
 }
 
-/// Lists the calling tab under `value`, so its panel names it.
 pub fn use_tab_link(value: &str) -> TabLink {
     let parts = use_context::<ImageTabsParts>();
     let id = use_listed(parts, parts.tabs, value);
@@ -416,22 +369,12 @@ pub fn use_tab_link(value: &str) -> TabLink {
     TabLink { id, controls }
 }
 
-/// A tab that shows the picture of the same `value`.
 #[component]
 pub fn ImageTabsTab(
-    /// The value the tab chooses.
-    #[props(into)]
-    value: String,
-    /// Classes for the tab.
-    #[props(into)]
-    class: Option<String>,
-    /// The name of the tab for screen readers, for a tab without text.
-    #[props(into)]
-    aria_label: Option<String>,
-    /// Whether the tab ignores the user.
-    #[props(default)]
-    disabled: bool,
-    /// What the tab shows.
+    #[props(into)] value: String,
+    #[props(into)] class: Option<String>,
+    #[props(into)] aria_label: Option<String>,
+    #[props(default)] disabled: bool,
     children: Element,
 ) -> Element {
     let variant = use_context::<Signal<ImageTabsListVariant>>();
@@ -451,14 +394,8 @@ pub fn ImageTabsTab(
     }
 }
 
-/// The title of a tab.
 #[component]
-pub fn ImageTabsTitle(
-    /// Classes for the title.
-    #[props(into)]
-    class: Option<String>,
-    children: Element,
-) -> Element {
+pub fn ImageTabsTitle(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_class = class.unwrap_or_default();
     let classes = cn(&[TITLE, &caller_class]);
     rsx! {
@@ -466,14 +403,8 @@ pub fn ImageTabsTitle(
     }
 }
 
-/// The line under the title of a tab.
 #[component]
-pub fn ImageTabsDescription(
-    /// Classes for the description.
-    #[props(into)]
-    class: Option<String>,
-    children: Element,
-) -> Element {
+pub fn ImageTabsDescription(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_class = class.unwrap_or_default();
     let classes = cn(&[DESCRIPTION, &caller_class]);
     rsx! {
@@ -481,17 +412,10 @@ pub fn ImageTabsDescription(
     }
 }
 
-/// The box the pictures share, one over the other.
 #[component]
 pub fn ImageTabsFrame(
-    /// Classes for the frame.
-    #[props(into)]
-    class: Option<String>,
-    /// How a picture takes the place of the last one. Under reduced motion
-    /// it always fades.
-    #[props(default)]
-    transition: ImageTabsTransition,
-    /// The `ImageTabsImage`s, or `ImageTabsPanel`s.
+    #[props(into)] class: Option<String>,
+    #[props(default)] transition: ImageTabsTransition,
     children: Element,
 ) -> Element {
     let reduces_motion = use_prefers_reduced_motion();
@@ -503,16 +427,10 @@ pub fn ImageTabsFrame(
     }
 }
 
-/// What the frame shows while the tab of the same `value` is chosen. It
-/// stays in the page, out of reach, while another one is.
 #[component]
 pub fn ImageTabsPanel(
-    /// The value of the tab that shows the panel.
-    #[props(into)]
-    value: String,
-    /// Classes for the panel.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] value: String,
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let context = use_image_tabs();
@@ -546,7 +464,6 @@ pub fn ImageTabsPanel(
     let listed = index.filter(|_| has_mounted);
     let data_index = listed.map_or(NO_INDEX.to_string(), |index| index.to_string());
     let closed_mark = mark_of(!is_open);
-    // Dioxus drops an empty `inert`, and browsers read `false` as inert too.
     let inert = (!is_open).then_some(true);
     let caller_class = class.unwrap_or_default();
     let classes = cn(&[PANEL, &caller_class]);
@@ -569,21 +486,12 @@ pub fn ImageTabsPanel(
     }
 }
 
-/// The picture the tab of the same `value` shows.
 #[component]
 pub fn ImageTabsImage(
-    /// The value of the tab that shows the picture.
-    #[props(into)]
-    value: String,
-    /// Where the picture is.
-    #[props(into)]
-    src: String,
-    /// What the picture shows, in words.
-    #[props(into)]
-    alt: String,
-    /// Classes for the picture.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] value: String,
+    #[props(into)] src: String,
+    #[props(into)] alt: String,
+    #[props(into)] class: Option<String>,
 ) -> Element {
     let caller_class = class.unwrap_or_default();
     let classes = cn(&[IMAGE, &caller_class]);

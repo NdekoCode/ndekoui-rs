@@ -13,7 +13,6 @@ const SEGMENT_BUTTON: &str = "text-muted-foreground hover:bg-foreground/[0.03] h
 
 const SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 w-(--hairline) shrink-0";
 
-/// A download button in its own segment after an invoice number.
 #[component]
 pub fn Input20() -> Element {
     rsx! {

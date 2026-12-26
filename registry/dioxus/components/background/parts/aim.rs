@@ -3,35 +3,21 @@ use dioxus::prelude::*;
 use super::loops::{Scene, loops_js};
 use super::pointer::POINTER_JS;
 
-/// A place in a box: from 0 at its left or top edge to 1 at its right or
-/// bottom edge.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Aim {
     pub x: f64,
     pub y: f64,
 }
 
-/// How an aim walks, and how it follows a pointer.
 #[derive(Clone, Copy, PartialEq)]
 pub struct AimOptions {
-    /// The round the aim walks while no pointer leads it. The first one is
-    /// where it rests.
     pub waypoints: &'static [Aim],
-    /// Milliseconds between two waypoints.
     pub step_ms: f64,
-    /// Milliseconds of the glide to a waypoint: `step_ms` for a walk
-    /// without a rest, less for one with rests.
     pub glide_ms: f64,
-    /// Milliseconds for the aim to reach a pointer.
     pub follow_ms: f64,
     pub is_interactive: bool,
 }
 
-/// `watchAim`, after `loops_js()` and `POINTER_JS`.
-///
-/// The aim walks from waypoint to waypoint while the host shows and goes
-/// to the pointer while one is over the host; hidden, its timer is gone
-/// and the glide in flight lands at once.
 const AIM_JS: &str = r#"
 function watchAim(host, options) {
   const { waypoints, stepMs, glideMs, followMs, isInteractive, onAim } = options;
@@ -93,7 +79,6 @@ function watchAim(host, options) {
 }
 "#;
 
-/// Runs the aim of the scene's element, as `watchAim`.
 const AIM_BODY: &str = r#"(host) => {
 __HELPERS__
 const onAim = __ON_AIM__;
@@ -111,10 +96,6 @@ fn waypoint_of(aim: &Aim) -> String {
     format!("{{\"x\":{},\"y\":{}}}", aim.x, aim.y)
 }
 
-/// The scene body that walks the aim with `options`. `on_aim` is the
-/// JavaScript function `(host, aim, durationMs, isFollowing)` that sends
-/// the picture there; a CSS transition carries it, so nothing is computed
-/// on the way and no frame is asked for.
 pub fn aim_body(options: &AimOptions, on_aim: &str) -> String {
     let loops = loops_js();
     let helpers = format!("{loops}{POINTER_JS}{AIM_JS}");
@@ -134,9 +115,6 @@ pub fn aim_body(options: &AimOptions, on_aim: &str) -> String {
     body.replace("__INTERACTIVE__", &is_interactive)
 }
 
-/// Puts `hue` on the scene element's `color` as it changes, and leaves the
-/// rest of its inline style to the aim, as React writes only what changed.
-/// Call it on every render.
 pub fn use_hue_on(scene: Scene, hue: &str) {
     let first = hue.to_string();
     let mut painted = use_hook(|| CopyValue::new(first));

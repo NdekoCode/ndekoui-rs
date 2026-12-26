@@ -1,8 +1,3 @@
-//! The calendar primitive with the date pickers' micro-interactions: a
-//! picked day settles in, a range grows from its start to its end, a new
-//! month slides in from the side it comes from and the card resizes to the
-//! number of weeks.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::date::CalendarDate;
@@ -33,8 +28,6 @@ const MONTH_AT_REST: Target = Target {
     ..Target::NONE
 };
 
-/// A month that is turned away goes at once, as motion's keyed element
-/// does outside `AnimatePresence`.
 const MONTH_GONE: Target = Target {
     opacity: Some(0.0),
     ..Target::NONE
@@ -45,16 +38,12 @@ const SETTLING_DAY_BUTTON: &str = concat!(
     "group-[.range-middle]:[transition-delay:var(--range-delay),var(--range-delay),0ms,0ms,0ms]",
 );
 
-/// The month a frame shows and the way the last turn went: -1 back, 1 on,
-/// 0 for the first month.
 #[derive(Clone, Copy, PartialEq)]
 struct ShownMonth {
     time: i64,
     direction: i64,
 }
 
-/// The frame's month once it shows the month starting `time` days after
-/// the epoch.
 fn shown_after(previous: ShownMonth, time: i64) -> ShownMonth {
     let is_same = previous.time == time;
     if is_same {
@@ -69,8 +58,6 @@ fn time_of(shown: &ShownMonth) -> i64 {
     shown.time
 }
 
-/// A new month comes from the side it was turned from; with reduced
-/// motion it only fades in.
 fn month_enter_of(direction: i64, should_reduce_motion: bool) -> Target {
     if should_reduce_motion {
         return MONTH_GONE;
@@ -96,7 +83,6 @@ fn month_motion_of(direction: i64, should_reduce_motion: bool) -> PresenceMotion
     }
 }
 
-/// The range's first day, none for a day or several days.
 fn range_start_of(selected: Option<&DaySelection>) -> Option<CalendarDate> {
     let Some(DaySelection::Range(Some(range))) = selected else {
         return None;
@@ -104,8 +90,6 @@ fn range_start_of(selected: Option<&DaySelection>) -> Option<CalendarDate> {
     range.from
 }
 
-/// How long a day of the range waits before it takes the range's look:
-/// 12ms per day from the range's start, at most 240ms.
 fn range_delay_of(day: CalendarDate, range_start: Option<CalendarDate>) -> i64 {
     let Some(range_start) = range_start else {
         return 0;
@@ -116,15 +100,12 @@ fn range_delay_of(day: CalendarDate, range_start: Option<CalendarDate>) -> i64 {
     capped_delay.max(0)
 }
 
-/// Each day's `--range-delay`, so a range grows from its start to its end.
 fn range_delay_style(day: CalendarDate, selected: Option<&DaySelection>) -> Option<String> {
     let range_start = range_start_of(selected);
     let delay = range_delay_of(day, range_start);
     Some(format!("--range-delay:{delay}ms"))
 }
 
-/// The caller's classes with the settling press on the day buttons, before
-/// the caller's own day button classes.
 fn with_settling_days(overrides: &[(DayPickerPart, String)]) -> Vec<(DayPickerPart, String)> {
     let mut names = Vec::new();
     let mut caller_day_button = String::new();
@@ -141,8 +122,6 @@ fn with_settling_days(overrides: &[(DayPickerPart, String)]) -> Vec<(DayPickerPa
     names
 }
 
-/// The calendar's `Month`: the picker draws it while it draws, so the
-/// frame with its state is a component.
 fn sliding_month(props: MonthFrameProps) -> Element {
     rsx! {
         SlidingMonth {
@@ -154,8 +133,6 @@ fn sliding_month(props: MonthFrameProps) -> Element {
     }
 }
 
-/// The month's content while it is the one on show, nothing once it is
-/// turned away.
 fn content_of(is_on_show: bool, children: &Element) -> Element {
     if is_on_show {
         return children.clone();
@@ -177,8 +154,6 @@ fn month_slide(
     }
 }
 
-/// A month in a card that eases to its size, sliding in from the side it
-/// is turned from.
 #[component]
 fn SlidingMonth(
     month: CalendarDate,
@@ -187,8 +162,6 @@ fn SlidingMonth(
     children: Element,
 ) -> Element {
     let time = month.days_since_epoch();
-    // A value no one listens to: the frame keeps the way the last turn went
-    // without drawing again.
     let mut held = use_hook(|| CopyValue::new(ShownMonth { time, direction: 0 }));
     let previous = held.cloned();
     let shown = shown_after(previous, time);
@@ -209,7 +182,6 @@ fn SlidingMonth(
     }
 }
 
-/// One month of the frame, entering from its side and going at once.
 #[component]
 fn MonthSlide(presence: PresenceRow, motion: PresenceMotion, children: Element) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -224,10 +196,6 @@ fn MonthSlide(presence: PresenceRow, motion: PresenceMotion, children: Element) 
     }
 }
 
-/// The calendar with the date pickers' micro-interactions: a picked day
-/// settles in, a range grows from its start to its end, a new month slides
-/// in from the side it comes from and the card resizes to the number of
-/// weeks. `today` is the day the server draws the month around.
 #[component]
 pub fn AnimatedCalendar(
     today: CalendarDate,

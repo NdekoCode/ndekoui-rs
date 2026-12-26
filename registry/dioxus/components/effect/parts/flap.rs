@@ -18,19 +18,12 @@ struct Fold {
     to: String,
 }
 
-/// What a flap shows until its clock has a reading, so the server and the
-/// browser print the same text.
 pub const FLAP_PLACEHOLDER: &str = "--";
 
-/// The fall and the landing, one after the other.
 const FOLD_MS: u64 = 340;
 
-/// The lower leaf waits edge-on until it is its turn to land.
 const WAITING_LEAF: &str = "transform:perspective(14em) rotateX(90deg)";
 
-/// The old upper half falls forward over the hinge, speeding up, then the
-/// new lower half, its next sibling, lands and slows down, so the card
-/// keeps one speed through the vertical.
 const FOLD_SCRIPT: &str = r#"(falling) => {
   const landing = falling.nextElementSibling;
   if (!landing) {
@@ -76,13 +69,10 @@ fn glyph_side_of(side: HalfSide) -> &'static str {
     "bottom-0"
 }
 
-/// One half of a card: the figure is laid out over the whole card and this
-/// window shows its upper or its lower part.
 #[component]
 fn Half(
     digits: String,
     side: HalfSide,
-    /// The mark of a leaf that runs its fold in the page.
     mark: Option<String>,
     on_mounted: Option<EventHandler<MountedEvent>>,
     style: Option<&'static str>,
@@ -107,8 +97,6 @@ fn Half(
     }
 }
 
-/// The two leaves of one fold: the old upper half falls forward, then the
-/// new lower half lands. They exist only while the fold plays.
 #[component]
 fn Leaves(from: String, to: String, on_done: EventHandler<()>) -> Element {
     let scene = use_scene(Some(FOLD_SCRIPT.to_string()));
@@ -138,24 +126,13 @@ fn lower_digits_of(fold: Option<&Fold>, settled: String) -> String {
     fold.from.clone()
 }
 
-/// A split flap card. When its figure changes the old upper half falls
-/// forward over the hinge and the new lower half lands behind it, in
-/// perspective. The first reading after the placeholder and any change
-/// under reduced motion simply appear. Its size follows the font size of
-/// its parent.
 #[component]
-pub fn Flap(
-    /// The figure on the card, two characters wide.
-    #[props(into)]
-    value: String,
-    #[props(into)] class: Option<String>,
-) -> Element {
+pub fn Flap(#[props(into)] value: String, #[props(into)] class: Option<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first = value.clone();
     let mut settled = use_signal(move || first);
     let mut fold = use_signal(|| None::<Fold>);
     let is_still = should_reduce_motion();
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|value, is_still| {
         let current = settled.peek().clone();
         let has_changed = value != current;

@@ -9,7 +9,6 @@ use super::data::{
     FOLDED_BY_DEMO, MEMO, QUESTION, StepId, answer_tokens, section_words_of, seed_of,
 };
 
-/// Where the research stands, in the order it moves through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Stage {
     Idle,
@@ -28,7 +27,6 @@ pub enum Decision {
     Denied,
 }
 
-/// A step of the research, running or done.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ActivityRun {
     pub id: StepId,
@@ -93,15 +91,12 @@ fn initial() -> ResearchState {
     }
 }
 
-/// Whether the run is over, the memo shared or kept.
 pub fn is_over(stage: Stage) -> bool {
     let is_shared = stage == Stage::Shared;
     let is_kept = stage == Stage::Kept;
     is_shared || is_kept
 }
 
-/// A person who takes over while the question is being typed sends the
-/// whole question, not the half that was typed.
 fn question_of(draft: &str) -> String {
     let trimmed = draft.trim();
     let is_unfinished_demo = QUESTION.starts_with(trimmed);
@@ -111,8 +106,6 @@ fn question_of(draft: &str) -> String {
     trimmed.to_string()
 }
 
-/// What Send would post now: the first question, then follow-ups once the
-/// run is over. Nothing while the agent works.
 pub fn sendable_text_of(state: &ResearchState) -> Option<String> {
     if state.question.is_none() {
         let question = question_of(&state.draft);
@@ -306,8 +299,6 @@ pub const WORD_MS: u32 = 55;
 
 pub const ANSWER_WORD_MS: u32 = 45;
 
-/// A stream is given a little longer than its words need, so its last
-/// word lands before the next step.
 const STREAM_MARGIN_MS: f64 = 200.0;
 
 const KEY_MS: u64 = 40;
@@ -318,7 +309,6 @@ pub const SHARE_MS: u64 = 900;
 
 const LOOP_AFTER_MS: f64 = 3200.0;
 
-/// The press the demonstration shows on the heading of `FOLDED_BY_DEMO`.
 const FOLD_PRESS: &str = "section-evidence";
 
 fn section_ms_of(index: usize) -> f64 {
@@ -365,8 +355,6 @@ fn sheet(after: f64, is_open: bool) -> Step {
     SessionStep::new(after, ResearchAction::Sheet(is_open)).by(StepBy::Demo)
 }
 
-/// Each source is read while the section drawn from the one before it is
-/// written.
 fn opening() -> Vec<Step> {
     let send = SessionStep::new(500.0, ResearchAction::Sent)
         .by(StepBy::Person)
@@ -441,8 +429,6 @@ fn closing() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the research is over and the request to share
-/// waits, with its buttons to read.
 fn resting() -> ResearchState {
     let opening = opening();
     let asked = resting_of(initial(), &opening, apply_at);
@@ -453,9 +439,6 @@ fn resting() -> ResearchState {
     }
 }
 
-/// The research's session: typed and sent, the question runs six steps
-/// while the memo is written, streams a cited answer, then asks to share
-/// the memo.
 pub fn session() -> SessionConfig<ResearchState, ResearchAction> {
     let mut script = opening();
     let closing = closing();

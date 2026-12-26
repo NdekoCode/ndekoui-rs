@@ -37,7 +37,6 @@ fn team_by_id(team_id: &str) -> Team {
     TEAMS[0]
 }
 
-/// The mark of the current team: it travels from the team it left.
 #[component]
 fn CurrentMark(group: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(group, transition);
@@ -51,8 +50,6 @@ fn CurrentMark(group: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// One team of the list: its tile, its name and its member count, marked
-/// when it is the current one.
 #[component]
 fn TeamItem(
     team: Team,
@@ -83,9 +80,6 @@ fn TeamItem(
     }
 }
 
-/// Moves an issue to another team: a search over the teams, whose empty
-/// state repeats the search and clears it, and a mark that travels to the
-/// team picked while the header's team name morphs.
 #[component]
 pub fn Teams09() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

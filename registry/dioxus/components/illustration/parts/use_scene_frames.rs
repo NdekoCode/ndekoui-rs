@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::effect::{Timer, start_timeout};
 
-/// One state of a scene and how long it holds before the next.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SceneFrame<State> {
     pub state: State,
@@ -13,7 +12,6 @@ fn next_index_of(index: usize, count: usize) -> usize {
     next % count
 }
 
-/// The frame the hold timer runs for: none while the scene holds still.
 fn timer_key_of(is_playing: bool, shown_index: usize) -> Option<usize> {
     if !is_playing {
         return None;
@@ -21,8 +19,6 @@ fn timer_key_of(is_playing: bool, shown_index: usize) -> Option<usize> {
     Some(shown_index)
 }
 
-/// Steps through `frames` in a loop while `is_playing`, each one held for
-/// its own time. Under reduced motion the scene rests on the first frame.
 pub fn use_scene_frames<State: Clone>(
     frames: &[SceneFrame<State>],
     is_playing: bool,

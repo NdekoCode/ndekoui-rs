@@ -19,8 +19,6 @@ fn stop(mut timer: CopyValue<Option<Task>>) {
     }
 }
 
-/// Puts `text` on the clipboard, then says it is copied for
-/// `COPIED_RESET_MS`.
 async fn play_copy(text: String, mut is_copied: Signal<bool>, mut timer: CopyValue<Option<Task>>) {
     let is_written = write_text(text).await;
     is_copied.set(is_written);
@@ -33,7 +31,6 @@ async fn play_copy(text: String, mut is_copied: Signal<bool>, mut timer: CopyVal
     is_copied.set(false);
 }
 
-/// Copies a text and says so for a moment.
 #[derive(Clone, Copy, PartialEq)]
 pub struct CopyAction {
     is_copied: Signal<bool>,
@@ -60,7 +57,6 @@ pub fn use_copy() -> CopyAction {
     CopyAction { is_copied, timer }
 }
 
-/// The glyph a copy button shows at rest.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CopyGlyph {
     #[default]
@@ -91,17 +87,12 @@ fn label_of(is_copied: bool, label: &'static str, copied_label: &'static str) ->
     label
 }
 
-/// A copy action whose icon becomes a check and whose label becomes Copied,
-/// then returns.
 #[component]
 pub fn CopyButton(
     #[props(into)] text: String,
-    /// Visible label. Leave it out for an icon button, and give
-    /// `aria_label` instead.
     label: Option<&'static str>,
     #[props(into)] aria_label: Option<String>,
     #[props(default = "Copied")] copied_label: &'static str,
-    /// Announced once the text is on the clipboard.
     announcement: &'static str,
     #[props(default)] glyph: CopyGlyph,
     #[props(default = ButtonVariant::Outline)] variant: ButtonVariant,

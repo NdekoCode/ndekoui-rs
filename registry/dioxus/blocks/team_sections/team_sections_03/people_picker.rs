@@ -38,8 +38,6 @@ fn tab_class_of(pressed_id: Option<&'static str>, member_id: &'static str) -> St
     cn(&[TAB, pressed_quiet_of(is_pressed)])
 }
 
-/// The row of people to pick from, with a raised spotlight that travels to
-/// the one shown.
 #[component]
 pub fn PeoplePicker(
     active_id: &'static str,

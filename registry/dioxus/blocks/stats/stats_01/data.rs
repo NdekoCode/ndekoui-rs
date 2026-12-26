@@ -6,7 +6,6 @@ pub enum PeriodId {
 
 pub struct Period {
     pub id: PeriodId,
-    /// The id as ndekoui writes it, the value of its toggle.
     pub value: &'static str,
     pub label: &'static str,
     pub spoken: &'static str,
@@ -30,7 +29,6 @@ pub const PERIODS: &[Period] = &[
     },
 ];
 
-/// One value per period, as React's `Record<PeriodId, T>`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ByPeriod<T: Copy> {
     pub days_90: T,
@@ -82,7 +80,6 @@ pub const SECTION: Section = Section {
     source: "Source: replace with the report these figures come from and its dates. Every figure here is illustrative.",
 };
 
-/// Invented figures. Each headline value agrees with the proof drawn under it.
 pub const REPLY: Figure = Figure {
     label: "Median first reply",
     detail: "From the moment a ticket arrives to the first answer the customer reads",
@@ -136,7 +133,6 @@ pub const DRAFTS: Figure = Figure {
 
 pub const FIGURES: [Figure; 3] = [REPLY, HANDOFF, DRAFTS];
 
-/// Median first reply in minutes: one point a week over 90 days, one a month over 12 months.
 pub const REPLY_TREND: ByPeriod<&'static [f64]> = ByPeriod {
     days_90: &[4.6, 4.4, 4.3, 4.1, 4.0, 3.9, 3.8, 3.8, 3.7, 3.6, 3.5, 3.4],
     months_12: &[8.9, 8.1, 7.2, 6.5, 6.0, 5.7, 5.4, 5.0, 4.6, 4.3, 4.0, 3.8],
@@ -146,7 +142,6 @@ pub const REPLY_TREND_MAX: f64 = 10.0;
 
 pub const WEEKDAYS: &[&str] = &["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/// Share of tickets resolved without a handoff, by day of the week. Their mean is the headline.
 pub const HANDOFF_BY_WEEKDAY: ByPeriod<&'static [f64]> = ByPeriod {
     days_90: &[67.0, 71.0, 72.0, 70.0, 69.0, 65.0, 62.0],
     months_12: &[58.0, 61.0, 62.0, 60.0, 59.0, 56.0, 57.0],
@@ -154,7 +149,6 @@ pub const HANDOFF_BY_WEEKDAY: ByPeriod<&'static [f64]> = ByPeriod {
 
 pub const EDIT_BUCKETS: &[&str] = &["No change", "1 to 5 words", "6 to 20 words", "Rewritten"];
 
-/// How much people change a draft before sending it. The first bucket is the headline.
 pub const EDIT_SHARES: ByPeriod<&'static [f64]> = ByPeriod {
     days_90: &[81.0, 12.0, 5.0, 2.0],
     months_12: &[74.0, 15.0, 7.0, 4.0],
@@ -168,7 +162,6 @@ pub fn period_of(id: PeriodId) -> &'static Period {
     period
 }
 
-/// The period whose toggle value is `value`.
 pub fn period_id_of(value: &str) -> Option<PeriodId> {
     let found = PERIODS.iter().find(|candidate| candidate.value == value);
     let period = found?;

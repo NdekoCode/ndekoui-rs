@@ -15,7 +15,6 @@ fn character_word_of(count: usize) -> &'static str {
     "characters"
 }
 
-/// A short code field that counts down the characters left below it.
 #[component]
 pub fn Input35() -> Element {
     let mut direction = use_signal(|| -1.0);

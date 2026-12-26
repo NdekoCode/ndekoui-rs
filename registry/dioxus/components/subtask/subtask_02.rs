@@ -103,8 +103,6 @@ fn EditableRow(
     }
 }
 
-/// Sub-tasks to add and remove: a new title goes in from the dashed line,
-/// and each row opens and closes in place.
 #[component]
 pub fn Subtask02() -> Element {
     let mut subtasks = use_signal(|| first_subtasks(FIRST_COUNT));

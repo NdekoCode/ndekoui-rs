@@ -62,14 +62,12 @@ const MESSAGES: [&str; 12] = [
     "Send it to accounts once I approve",
 ];
 
-/// The demo opens on a conversation already half way to the limit.
 const OPENING_TURNS: usize = 6;
 
 const SEND_EVERY_MS: f64 = 1100.0;
 
 const LOOP_AFTER_MS: f64 = 2600.0;
 
-/// The ring's look: calm, or warning near the limit.
 struct RingTone {
     trigger: &'static str,
     track: &'static str,
@@ -151,8 +149,6 @@ fn ring_step(after: f64, is_open: bool) -> ContextStep {
     step.by(StepBy::Demo).press("ring")
 }
 
-/// Messages go out until the ring warns, the breakdown opens, the older
-/// turns are folded and it closes.
 fn session_config() -> ContextSessionConfig {
     let mut script = send_steps();
     script.push(ring_step(900.0, true));
@@ -186,7 +182,6 @@ fn swap_key_of(next_message: Option<&'static str>) -> String {
     key.to_string()
 }
 
-/// The ring itself: a track, and an arc that closes as the context fills.
 #[component]
 fn RingGlyph(share: f64, is_warning: bool) -> Element {
     let tone = ring_tone_of(is_warning);
@@ -266,8 +261,6 @@ fn BreakdownRows(budget: ContextBudget) -> Element {
     }
 }
 
-/// What fills the context, part by part, with Compact when older turns can
-/// be folded.
 #[component]
 fn ContextBreakdown(
     budget: ContextBudget,
@@ -328,8 +321,6 @@ fn ContextBreakdown(
     }
 }
 
-/// A ring for a composer corner that closes toward the limit; it opens and
-/// closes the breakdown the page draws.
 #[component]
 fn ContextRing(
     budget: ContextBudget,
@@ -365,8 +356,6 @@ fn ContextRing(
     }
 }
 
-/// A ring for a composer corner that closes toward the limit as messages
-/// are sent, turns to warning above 85% and opens the breakdown.
 #[component]
 pub fn Run07() -> Element {
     let demo = use_context_session(session_config());

@@ -14,8 +14,6 @@ use super::samples::{SampleId, sample_of};
 
 const CARD: &str = "surface-raised focus-visible:ring-ring/25 absolute top-[calc(var(--step-height)+8px)] left-0 isolate flex w-60 origin-top-left scale-[calc(1/var(--zoom,1))] cursor-default flex-col gap-2.5 rounded-xl p-3 text-start transition-[opacity,translate] duration-200 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] @2xl/canvas:top-0 @2xl/canvas:left-[calc(var(--step-width)+8px)] starting:translate-y-1 starting:opacity-0";
 
-/// What a step asks a person before the run goes on. It hangs from its step on the canvas and keeps
-/// its size whatever the zoom, so its two answers stay easy to press on a phone.
 #[component]
 pub fn ApprovalCard(
     step: ApprovalStep,
@@ -26,7 +24,6 @@ pub fn ApprovalCard(
 ) -> Element {
     let title_id = use_id();
     let keys_id = use_id();
-    // Enter answers only on the card itself: on one of its buttons, the button answers.
     let mut is_card_focused = use_signal(|| false);
     let sample = sample_of(sample_id);
     let is_allow_pressed = pressed == Some("allow");

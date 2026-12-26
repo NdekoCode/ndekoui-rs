@@ -82,15 +82,12 @@ type ConnectStates = HashMap<&'static str, ConnectState>;
 
 type Attempts = HashMap<&'static str, u32>;
 
-/// What the empty state shows, kept as it was while it leaves.
 #[derive(Clone, PartialEq)]
 struct EmptyLook {
     view: &'static str,
     query: String,
 }
 
-/// A card of the list with its state, so a leaving card keeps the state
-/// it was drawn with, as React's leaving child keeps its props.
 #[derive(Clone, PartialEq)]
 struct CardItem {
     integration: &'static Integration,
@@ -126,7 +123,6 @@ fn attempts_of(attempts: &Attempts, id: &str) -> u32 {
     *count
 }
 
-/// The view whose id is `value`, as React's `isViewId` guard.
 fn view_id_of(value: &str) -> Option<&'static str> {
     let found = VIEWS.iter().find(|view| view.id == value);
     let view = found?;
@@ -172,7 +168,6 @@ fn visible_of(view: &str, query: &str, states: &ConnectStates) -> Vec<CardItem> 
     visible
 }
 
-/// The ids of the listed cards, which the slide follows.
 fn layout_of(visible: &[CardItem]) -> String {
     let ids: Vec<&str> = visible.iter().map(|item| item.integration.id).collect();
     ids.join("\n")
@@ -228,8 +223,6 @@ fn finish_connecting(
     attempts.write().insert(id, attempt_count + 1);
 }
 
-/// What the list shows when no tool is left: a way back to every tool, or
-/// a way out of the search.
 #[component]
 fn EmptyView(
     look: EmptyLook,
@@ -281,8 +274,6 @@ fn EmptyView(
     }
 }
 
-/// One card of the list, scaling in and out as the view and the search
-/// change it.
 #[component]
 fn CardRow(
     item: CardItem,
@@ -308,9 +299,6 @@ fn CardRow(
     }
 }
 
-/// An integrations page: views by category with a live count of the
-/// connected tools, a search, and a card per tool that connects, fails
-/// once for a tool that needs an owner's approval, and disconnects.
 #[component]
 pub fn Integrations01() -> Element {
     let states = use_signal(initial_states_of);
@@ -331,7 +319,6 @@ pub fn Integrations01() -> Element {
     let has_query = !current_query.is_empty();
     let layout = layout_of(&visible);
     let slide = use_layout_slide();
-    // Measures the cards before the list below changes the page.
     slide.follow(&layout, &CARD_LAYOUT, reduce);
     let list = use_presence_list(
         &visible,

@@ -13,8 +13,6 @@ fn holders_line_of(holders: u32) -> String {
     format!("{holders} people have this role today")
 }
 
-/// A choice that changes what new people can do: each option says what it allows and who holds
-/// it now.
 #[component]
 pub fn RoleChoice(
     labelled_by: String,

@@ -2,8 +2,6 @@ use crate::components::hooks::use_session::{SessionStep, StepBy};
 
 use super::data::{AgentId, REGION_COUNT, REGIONS, RUNS, RegionId, agent_of, index_of, region_of};
 
-/// A run on its way from one region to another, drawn as a light along
-/// their route.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Flight {
     pub id: &'static str,
@@ -14,15 +12,10 @@ pub struct Flight {
 
 #[derive(Clone, PartialEq)]
 pub struct MapState {
-    /// Runs live in each region, in the order of `REGIONS`. A run in flight
-    /// belongs to none until it lands.
     pub runs: [i32; REGION_COUNT],
     pub flights: Vec<Flight>,
-    /// The last flight that landed in each region: a ring answers it there.
     pub landings: [Option<&'static str>; REGION_COUNT],
-    /// The marker pinned open, with its routes lit.
     pub selected_id: Option<RegionId>,
-    /// The last change, said to screen readers.
     pub notice: String,
 }
 
@@ -38,7 +31,6 @@ pub enum MapAction {
 
 type Step = SessionStep<MapState, MapAction>;
 
-/// How long a light takes along its route. The run lands when it arrives.
 pub const FLIGHT_MS: f64 = 1400.0;
 
 pub const LOOP_AFTER_MS: f64 = 2000.0;
@@ -60,7 +52,6 @@ fn runs_word_of(count: i32) -> String {
     format!("{count} runs")
 }
 
-/// Europe, Frankfurt: 12 runs now.
 pub fn pinned_line_of(id: RegionId, runs: i32) -> String {
     let region = region_of(id);
     let count = runs_word_of(runs);
@@ -76,7 +67,6 @@ fn handoff_line_of(flight: &Flight) -> String {
     format!("{agent} handed a run from {from} to {to}")
 }
 
-/// The control the demonstration presses to pin a region's marker.
 pub fn marker_press_of(id: RegionId) -> &'static str {
     match id {
         RegionId::UsWest => "marker-us-west",
@@ -180,8 +170,6 @@ pub fn reducer(state: &MapState, action: &MapAction) -> MapState {
     }
 }
 
-/// Every live run, those in flight included: a hand-off moves a run, it
-/// does not end it.
 pub fn total_runs_of(state: &MapState) -> i32 {
     let mut total = state.flights.len() as i32;
     for region in REGIONS {
@@ -209,7 +197,6 @@ fn lands(after: f64, flight: Flight) -> Step {
     SessionStep::new(after, MapAction::Landed { id })
 }
 
-/// The demonstration pins a marker open, or closes the one it pinned.
 fn points(after: f64, id: RegionId) -> Step {
     let press = marker_press_of(id);
     SessionStep::new(after, MapAction::Toggled { id })
@@ -259,9 +246,6 @@ const SOUTH_TO_EAST: Flight = flight_of(
     RegionId::UsEast,
 );
 
-/// Two flights overlap once, and every run that leaves a region is made up
-/// by one that arrives or starts there, so the map ends the round as it
-/// began it.
 pub fn script() -> Vec<Step> {
     vec![
         departs(1400.0, EAST_TO_EUROPE),
@@ -294,8 +278,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion every route is drawn and still, with Europe pinned
-/// open to show its routes.
 pub fn resting() -> MapState {
     MapState {
         selected_id: Some(RegionId::Europe),

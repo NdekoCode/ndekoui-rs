@@ -2,7 +2,6 @@ use crate::components::hooks::use_session::{SessionStep, StepBy};
 
 use super::data::OptionalCategoryId;
 
-/// What each kind of cookie the visitor may refuse is set to.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct ConsentDraft {
     pub preferences: bool,
@@ -39,8 +38,6 @@ impl ConsentDraft {
 
 #[derive(Clone, PartialEq)]
 pub struct ConsentState {
-    /// The saved choice, or none while the visitor has not answered. Necessary cookies are always
-    /// on, so the choice keeps the kinds the visitor may refuse.
     pub consent: Option<ConsentDraft>,
     pub draft: ConsentDraft,
     pub is_dialog_open: bool,
@@ -97,7 +94,6 @@ fn saved_line_of(draft: ConsentDraft) -> String {
     format!("Saved: necessary cookies and {count} more kinds")
 }
 
-/// The dialog opens on the choice already saved, or on nothing but the necessary ones.
 fn dialog_opened(state: &ConsentState) -> ConsentState {
     ConsentState {
         is_dialog_open: true,
@@ -147,8 +143,6 @@ fn switched_on(id: OptionalCategoryId) -> ConsentAction {
     ConsentAction::CategorySwitched { id, is_on: true }
 }
 
-/// A visitor opens Customize, allows two kinds and saves, then comes back from Cookie settings and
-/// refuses everything with one press: rejecting takes no more than accepting.
 pub fn script() -> Vec<Step> {
     vec![
         demo(1600.0, "customize", ConsentAction::DialogOpened),
@@ -168,7 +162,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the banner waits with its three answers, as a visitor first sees it.
 pub fn resting() -> ConsentState {
     initial()
 }

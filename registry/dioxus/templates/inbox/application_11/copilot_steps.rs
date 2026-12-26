@@ -22,8 +22,6 @@ fn subline_of(step: &CopilotStep, status: CallStatus) -> &'static str {
     step.detail
 }
 
-/// A row rises in while the copilot is at that step. Coming back to the
-/// ticket shows what is already there, still.
 fn arrival_of(is_arriving: bool) -> &'static str {
     if is_arriving {
         return "transition-[opacity,translate] duration-300 ease-(--ease-out-strong) starting:translate-y-1 starting:opacity-0";
@@ -82,8 +80,6 @@ fn StepRow(run: StepRun, is_last: bool, articles_found: usize) -> Element {
                         class: "text-muted-foreground w-10 shrink-0 text-end text-xs",
                     }
                 }
-                // Keyed by status in React: the line comes back and fades in
-                // when the step is done.
                 for key in [subline_key] {
                     p {
                         key: "{key}",
@@ -109,8 +105,6 @@ fn StepRow(run: StepRun, is_last: bool, articles_found: usize) -> Element {
     }
 }
 
-/// Rows arrive at the end of the list, where nothing sits under them, so a
-/// fade is enough and nothing is resized by script.
 #[component]
 pub fn CopilotSteps(steps: Vec<StepRun>, articles_found: usize) -> Element {
     let last_index = steps.len().saturating_sub(1);

@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::PlusIcon;
 
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// An add button that keeps only its icon on small screens.
 #[component]
 pub fn Button19() -> Element {
     rsx! {

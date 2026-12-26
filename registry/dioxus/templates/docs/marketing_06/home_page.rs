@@ -65,7 +65,6 @@ fn suggestion_of(suggestion: &'static str, on_pick: EventHandler<String>) -> Ele
     }
 }
 
-/// Searches to start from, a press away.
 #[component]
 fn Suggestions(on_pick: EventHandler<String>) -> Element {
     rsx! {
@@ -78,7 +77,6 @@ fn Suggestions(on_pick: EventHandler<String>) -> Element {
     }
 }
 
-/// The suggestions, or the results once a word is typed: one fades out before the other fades in.
 #[component]
 fn SearchSwap(
     is_searching: bool,
@@ -109,8 +107,6 @@ fn SearchSwap(
     }
 }
 
-/// The docs home: a search over every page, searches to start from, and a card for each part of
-/// the docs.
 #[component]
 pub fn HomePage(
     search_id: String,
@@ -123,8 +119,6 @@ pub fn HomePage(
 ) -> Element {
     let words = words_of(&query);
     let is_searching = !words.is_empty();
-    // The row carries the query, so leaving results keep the last one, as React keeps a leaving
-    // child's last props.
     let shown = (is_searching, query.clone());
     let swap = use_presence_list(&[shown], |row: &(bool, String)| row.0, PresenceMode::Wait);
     let rows = swap.rows();

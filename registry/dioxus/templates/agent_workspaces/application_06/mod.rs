@@ -36,14 +36,10 @@ use self::session_header::{SessionHeader, status_word_of};
 use self::sessions_sidebar::{SessionsSidebar, rows_of};
 use self::thread::Thread;
 
-/// The width of the `@3xl` container variant: under it the sessions live in
-/// a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const MAIN: &str = "bg-background @3xl:hairline-ring @3xl:ring-border flex min-w-0 flex-1 flex-col overflow-clip @3xl:rounded-xl @3xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Focuses what a selector finds in the block, once the page has drawn the
-/// change. It takes the block's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -52,8 +48,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a page that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -111,8 +105,6 @@ fn last_stage_of(state: &WorkspaceState) -> Option<TurnStage> {
     Some(last.stage)
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -121,9 +113,6 @@ fn focus_later(mark: Option<String>, selector: &'static str) {
     let _ = script.send((mark, selector));
 }
 
-/// An agent workspace: past sessions on the side, and a session where a
-/// person attaches files, picks the tools and the effort, queues follow-ups
-/// and allows or denies what the agent asks. Nothing calls a network.
 #[component]
 pub fn Application06() -> Element {
     let config = session();
@@ -159,8 +148,6 @@ pub fn Application06() -> Element {
         }
         session.act(WorkspaceAction::Sent);
     };
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = move |decision: Decision| {
         session.act(WorkspaceAction::Decided(decision));
         focus_later(session.mark(), "[data-request]");

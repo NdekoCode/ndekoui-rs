@@ -7,7 +7,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 use super::parts::collapse::surface_collapse_of;
 
-/// A consent notice where declining is as easy as accepting.
 #[component]
 pub fn Notification15() -> Element {
     let mut is_visible = use_signal(|| true);

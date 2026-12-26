@@ -16,7 +16,6 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// The colour of a line of output.
 #[allow(dead_code, reason = "an app uses only some of the tones")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TerminalTone {
@@ -40,7 +39,6 @@ impl TerminalTone {
     }
 }
 
-/// A line of the session: a command that types itself, or what it prints.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TerminalLine {
     Command {
@@ -49,8 +47,6 @@ pub enum TerminalLine {
     Output {
         text: String,
         tone: TerminalTone,
-        /// The wait before the line shows, in milliseconds. The terminal's
-        /// `output_delay` when there is none.
         delay: Option<u64>,
     },
 }
@@ -82,15 +78,10 @@ const DEFAULT_TYPING_SPEED: u64 = 32;
 
 const DEFAULT_OUTPUT_DELAY: u64 = 120;
 
-/// Where the script takes the mark of the session it watches.
 const MARK_SLOT: &str = "__MARK__";
 
-/// What tells the script the session goes away.
 const CLOSE: &str = "close";
 
-/// Says once that half of the session shows, as motion's `useInView` with
-/// `once` reads it. The script runs in the page, since Dioxus desktop and
-/// mobile run Rust outside the webview.
 const WATCH: &str = r#"
 await new Promise(requestAnimationFrame);
 const element = document.querySelector(`[data-ndekoui-terminal="__MARK__"]`);
@@ -111,7 +102,6 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// The number of the next session watched.
 static NEXT_SESSION: AtomicU64 = AtomicU64::new(0);
 
 const ROOT_CLASS: &str = "bg-card hairline-ring ring-border w-full overflow-hidden rounded-xl font-mono text-[13px] leading-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -122,7 +112,6 @@ const HIDDEN_CLASS: &str = "opacity-0";
 
 const BLINK_SECONDS: f64 = 1.06;
 
-/// The caret shows for half a round, then hides for the other half.
 const BLINK_STEPS: &str = "steps(2, jump-none)";
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
@@ -183,7 +172,6 @@ fn status_of(index: usize, cursor: usize) -> LineStatus {
     }
 }
 
-/// The line that plays. Under reduced motion they all show at once.
 fn cursor_of(should_reduce_motion: bool, active_line: usize, line_count: usize) -> usize {
     if should_reduce_motion {
         return line_count;
@@ -230,7 +218,6 @@ fn key_of_copied(has_copied: &bool) -> bool {
     *has_copied
 }
 
-/// The wait before the line at `index` shows, when it is one of output.
 fn output_delay_at(lines: &[TerminalLine], index: usize, output_delay: u64) -> Option<u64> {
     let line = lines.get(index)?;
     match line {
@@ -239,7 +226,6 @@ fn output_delay_at(lines: &[TerminalLine], index: usize, output_delay: u64) -> O
     }
 }
 
-/// Every command of the session, one per line, or nothing without one.
 fn commands_of(lines: &[TerminalLine]) -> Option<String> {
     let commands: Vec<&str> = lines.iter().filter_map(TerminalLine::command).collect();
     if commands.is_empty() {
@@ -259,8 +245,6 @@ fn next_session_number() -> u64 {
     NEXT_SESSION.fetch_add(1, AtomicOrdering::Relaxed)
 }
 
-/// Whether the session has shown: write `"data-ndekoui-terminal":
-/// seen.mark()` on its element and set `is_mounted` once it has mounted.
 #[derive(Clone, Copy)]
 struct Seen {
     number: u64,
@@ -269,8 +253,6 @@ struct Seen {
 }
 
 impl Seen {
-    /// The value of the mark. It comes once the element has mounted, so the
-    /// server render matches React's.
     fn mark(&self) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -293,7 +275,6 @@ fn use_seen_once() -> Seen {
     let number = use_hook(next_session_number);
     let is_mounted = use_signal(|| false);
     let has_been_in_view = use_signal(|| false);
-    // Effects run once the page has the render, and never on the server.
     use_cleanup_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {
@@ -314,26 +295,13 @@ fn use_seen_once() -> Seen {
     }
 }
 
-/// A terminal that plays a session once it is in view: the commands type
-/// themselves and their output follows. It has a button to replay it and one
-/// to copy the commands. Under reduced motion the whole session shows at
-/// once.
 #[component]
 pub fn Terminal(
-    /// The commands and the output of the session, in order.
     lines: Vec<TerminalLine>,
-    /// The title in the bar.
-    #[props(into, default = DEFAULT_TITLE.to_string())]
-    title: String,
-    /// The text before each command.
-    #[props(into, default = DEFAULT_PROMPT.to_string())]
-    prompt: String,
-    /// The time each character takes, in milliseconds.
-    #[props(default = DEFAULT_TYPING_SPEED)]
-    typing_speed: u64,
-    /// The wait before each line of output, in milliseconds.
-    #[props(default = DEFAULT_OUTPUT_DELAY)]
-    output_delay: u64,
+    #[props(into, default = DEFAULT_TITLE.to_string())] title: String,
+    #[props(into, default = DEFAULT_PROMPT.to_string())] prompt: String,
+    #[props(default = DEFAULT_TYPING_SPEED)] typing_speed: u64,
+    #[props(default = DEFAULT_OUTPUT_DELAY)] output_delay: u64,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let mut run = use_signal(|| 0_u32);
@@ -342,7 +310,6 @@ pub fn Terminal(
     let commands = commands_of(&lines);
     let caller_class = class.unwrap_or_default();
     let root_class = cn(&[ROOT_CLASS, &caller_class]);
-    // A new run draws a new session, which plays from its first line.
     let session_key = run();
 
     rsx! {
@@ -405,7 +372,6 @@ fn Prompt(prompt: String) -> Element {
     }
 }
 
-/// A command that types itself while it plays, then says so.
 #[component]
 fn TypedCommand(
     text: String,
@@ -452,7 +418,6 @@ fn TypedCommand(
     }
 }
 
-/// A line that shows whole, or holds its place until its turn.
 #[component]
 fn StaticLine(line: TerminalLine, prompt: String, is_hidden: bool) -> Element {
     let hidden_class = hidden_class_of(is_hidden);
@@ -469,8 +434,6 @@ fn StaticLine(line: TerminalLine, prompt: String, is_hidden: bool) -> Element {
     }
 }
 
-/// One line of the session: typed while it is the command that plays, else
-/// whole.
 #[component]
 fn SessionLine(
     line: TerminalLine,
@@ -571,7 +534,6 @@ fn clear_reset(mut reset: CopyValue<Option<Timer>>) {
     }
 }
 
-/// Shows the check for a moment, starting the moment over on each copy.
 fn flag_copied(mut has_copied: Signal<bool>, mut reset: CopyValue<Option<Timer>>) {
     clear_reset(reset);
     has_copied.set(true);
@@ -622,7 +584,6 @@ fn CopyCommandsButton(commands: String) -> Element {
     }
 }
 
-/// The copy icon, or the check that takes its place for a moment.
 #[component]
 fn CopyIconRow(presence: PresenceRow, is_check: bool, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

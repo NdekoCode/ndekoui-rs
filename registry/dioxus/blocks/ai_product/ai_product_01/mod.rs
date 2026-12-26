@@ -67,10 +67,6 @@ fn tab_class_of(is_pressed: bool) -> String {
     ])
 }
 
-/// A workspace's usage page: the credits used in the period against the
-/// limit, split by model, with a notice to upgrade near the limit, the
-/// credits over time and the plan's other limits. The demonstration walks
-/// the three periods.
 #[component]
 pub fn AiProduct01() -> Element {
     let session = use_session(SessionConfig::new(

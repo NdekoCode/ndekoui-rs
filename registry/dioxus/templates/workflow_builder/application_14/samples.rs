@@ -8,13 +8,11 @@ pub enum SampleId {
     Refund,
 }
 
-/// What an approval asks a person for when this sample reaches it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SampleRequest {
     pub amount: &'static str,
     pub order: &'static str,
     pub item: &'static str,
-    /// How the live region names it: "refund of 34.90 EUR".
     pub spoken: &'static str,
 }
 
@@ -30,14 +28,11 @@ pub struct Sample {
     pub from: &'static str,
     pub subject: &'static str,
     pub body: &'static str,
-    /// What the email is about. A branch takes the output that carries this label.
     pub topic: &'static str,
     pub run_label: &'static str,
     pub reply: &'static str,
     pub reply_if_denied: &'static str,
     pub request: Option<SampleRequest>,
-    /// A step that fails on its first try with this sample. Kestrel Post is invented, so the
-    /// failure names no real product.
     pub failure: Option<SampleFailure>,
 }
 
@@ -62,7 +57,6 @@ const DELIVERY_BODY: &str = "Where is my order AB-20931? It was due on Tuesday."
 const REFUND_BODY: &str =
     "The hedge shears came with a bent blade. I would like a refund for order AB-20874.";
 
-/// Two invented customers of an invented shop.
 static SAMPLES: [Sample; 2] = [
     Sample {
         id: SampleId::Delivery,
@@ -98,7 +92,6 @@ static SAMPLES: [Sample; 2] = [
     },
 ];
 
-/// `samplePressKeyOf(id)`: the control the demonstration presses to run this sample.
 pub fn sample_press_key_of(id: SampleId) -> &'static str {
     match id {
         SampleId::Delivery => "sample-delivery",
@@ -116,8 +109,6 @@ pub fn other_sample_of(id: SampleId) -> &'static Sample {
     other.unwrap_or(&SAMPLES[0])
 }
 
-/// What a step took and gave in a run. `text` is what an agent wrote, for the ones that write
-/// prose.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StepResult {
     pub ms: f64,
@@ -310,7 +301,6 @@ fn refund_result_of(step_id: &str) -> Option<StepResult> {
     }
 }
 
-/// `RESULTS[id][stepId]`.
 fn recorded_of(id: SampleId, step_id: &str) -> Option<StepResult> {
     match id {
         SampleId::Delivery => delivery_result_of(step_id),
@@ -330,8 +320,6 @@ fn agent_result() -> StepResult {
     }
 }
 
-/// `KIND_RESULT[kind]`: what a step added on the canvas takes and gives, since a test run has no
-/// recorded result for it.
 fn kind_result_of(kind: StepKind) -> StepResult {
     match kind {
         StepKind::Trigger => {

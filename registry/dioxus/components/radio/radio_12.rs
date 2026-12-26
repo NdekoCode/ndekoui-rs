@@ -35,7 +35,6 @@ const METHOD_TILE: &str = concat!(
     "has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",
 );
 
-/// Three centred tiles with an icon and a name for the payment method.
 #[component]
 pub fn Radio12() -> Element {
     let id = use_id();

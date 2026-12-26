@@ -1,5 +1,3 @@
-//! An agent's turn in a conversation, for the thinking indicators.
-
 use dioxus::prelude::*;
 
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
@@ -17,14 +15,12 @@ const LABEL_HOLD_MS: f64 = 1800.0;
 
 const DONE_HOLD_MS: f64 = 2400.0;
 
-/// The agent whose turn it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ThinkingDemoAgent {
     pub name: &'static str,
     pub series: SeriesSlot,
 }
 
-/// What an indicator of the demonstration shows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IndicatorState {
     pub label: String,
@@ -54,18 +50,12 @@ fn label_of(steps: &[&str], step_index: usize, is_done: bool, done_label: &str) 
     step.to_string()
 }
 
-/// An agent's turn in a conversation: its name, then its status. The
-/// demonstration walks the work through its labels, lands it on done,
-/// holds, and starts again; the switch under the card lets a person do the
-/// same.
 #[component]
 pub fn ThinkingDemo(
     agent: ThinkingDemoAgent,
-    /// The labels the work goes through; the first one shows when it starts.
     steps: &'static [&'static str],
     done_label: &'static str,
     render_indicator: Callback<IndicatorState, Element>,
-    /// A second mark after the agent's name, for a variant shown in a header.
     render_beside_name: Option<Callback<IndicatorState, Element>>,
 ) -> Element {
     let mut step_index = use_signal(|| 0_usize);

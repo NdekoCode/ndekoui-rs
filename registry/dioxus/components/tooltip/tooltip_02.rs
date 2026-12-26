@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};
 
-/// A tooltip that stays dark in both themes.
 #[component]
 pub fn Tooltip02() -> Element {
     let number_value = 0u32;

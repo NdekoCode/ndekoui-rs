@@ -19,15 +19,10 @@ use super::projection::{
 };
 use super::session::{FLIGHT_MS, Flight, marker_press_of, pinned_line_of};
 
-/// The first half of a parabola, as an easing: fast away from the chord,
-/// slow at the top.
 const RISE: &str = "cubic-bezier(0.3333, 0.6667, 0.6667, 1)";
 
-/// The second half: slow from the top, fast back onto the chord.
 const FALL: &str = "cubic-bezier(0.3333, 0, 0.6667, 0.3333)";
 
-/// A marker this close to the top of the map opens its bubble below,
-/// inside the map.
 const NEAR_TOP: f64 = 0.35;
 
 const DOT_SCALE_MIN: f64 = 0.75;
@@ -53,7 +48,6 @@ const PAUSE: &str = "pause";
 
 const CANCEL: &str = "cancel";
 
-/// The slots of `FLY` that Rust fills.
 const MARK_SLOT: &str = "__MARK__";
 
 const SPANS_SLOT: &str = "__SPANS__";
@@ -66,13 +60,6 @@ const RISE_SLOT: &str = "__RISE__";
 
 const FALL_SLOT: &str = "__FALL__";
 
-/// Flies one light once its element is in the page. A quadratic curve is
-/// the straight line between its ends plus a parabola away from it: the
-/// light travels the line on one element and the parabola on the one
-/// inside it, both on transform, scaled from map units to the overlay's
-/// pixels. Then it pauses, plays or cancels them on each message. A
-/// finished light is never paused: playing it again would send it back to
-/// its start.
 const FLY: &str = r#"
 await new Promise((resolve) => requestAnimationFrame(resolve));
 const travel = document.querySelector('[data-ndekoui-flight="__MARK__"]');
@@ -118,7 +105,6 @@ while (true) {
 }
 "#;
 
-/// The number of the next light.
 static NEXT_LIGHT: AtomicU64 = AtomicU64::new(0);
 
 fn place_of(id: RegionId) -> MapPoint {
@@ -147,7 +133,6 @@ fn clamp(value: f64, min: f64, max: f64) -> f64 {
     at_least.min(max)
 }
 
-/// A busier region draws a larger dot.
 fn dot_style_of(runs: i32) -> String {
     let grown = f64::from(runs) * DOT_SCALE_PER_RUN;
     let raw = DOT_SCALE_MIN + grown;
@@ -176,8 +161,6 @@ fn bubble_place_of(is_near_top: bool) -> &'static str {
     "bottom-full mb-1"
 }
 
-/// The bubble slides from its left edge to its right edge as its marker
-/// crosses the map, so it never leaves it.
 fn bubble_shift_of(share: Share) -> String {
     let percent = share.left * 100.0;
     format!("transform:translateX(-{percent}%)")
@@ -219,8 +202,6 @@ fn is_marker_pressed(pressed: Option<&'static str>, id: RegionId) -> bool {
     pressed == Some(press)
 }
 
-/// The bend of the route a flight follows, whichever way it travels it, so
-/// the light stays on the drawn line.
 fn route_bend_of(flight: &Flight) -> MapPoint {
     let route = route_between(flight.from, flight.to);
     let mut from_id = flight.from;
@@ -234,8 +215,6 @@ fn route_bend_of(flight: &Flight) -> MapPoint {
     bend_of(from, to)
 }
 
-/// The line a flight crosses and the top of its parabola, in map units, as
-/// the JavaScript array `[spanX, spanY, bendX, bendY]`.
 fn spans_of(flight: &Flight) -> String {
     let from = place_of(flight.from);
     let to = place_of(flight.to);
@@ -270,7 +249,6 @@ fn message_of(is_active: bool) -> &'static str {
     PAUSE
 }
 
-/// Tells the running script `message`, if one runs.
 fn send(script: CopyValue<Option<Eval>>, message: &str) {
     let running = script.try_peek();
     let Ok(running) = running else {
@@ -282,7 +260,6 @@ fn send(script: CopyValue<Option<Eval>>, message: &str) {
     let _ = running.send(message);
 }
 
-/// Cancels the light and lets go of its script, if one runs.
 fn stop(mut script: CopyValue<Option<Eval>>) {
     send(script, CANCEL);
     let taken = script.try_write();
@@ -292,7 +269,6 @@ fn stop(mut script: CopyValue<Option<Eval>>) {
     *taken = None;
 }
 
-/// The value of the light's mark. It comes once the light has mounted.
 fn mark_of(number: u64, has_mounted: bool) -> Option<String> {
     if !has_mounted {
         return None;
@@ -319,9 +295,6 @@ fn RouteLayer(selected_id: Option<RegionId>) -> Element {
     }
 }
 
-/// One light, once: it leaves when its run departs and fades as the run
-/// lands. While `is_active` is false, off screen and in a hidden tab, the
-/// light waits where it is, as the session does.
 #[component]
 fn FlightLight(flight: Flight, is_active: bool) -> Element {
     let number = use_hook(|| NEXT_LIGHT.fetch_add(1, Ordering::Relaxed));
@@ -376,7 +349,6 @@ fn RegionMarker(
     runs: i32,
     is_pinned: bool,
     is_pressed: bool,
-    /// The flight that landed here last: a ring answers each new one.
     landing_id: Option<&'static str>,
     on_toggle: EventHandler<RegionId>,
 ) -> Element {
@@ -384,8 +356,6 @@ fn RegionMarker(
     let share = share_of_region(region.id);
     let is_near_top = share.top < NEAR_TOP;
     let shows_ring = !should_reduce_motion();
-    // A new landing draws a new ring, as React's key does; the same one
-    // keeps it.
     let ring = landing_id.filter(|_| shows_ring);
     let label = pinned_line_of(region.id, runs);
     let marker_class = cn(&[MARKER, pressed_quiet_of(is_pressed)]);
@@ -424,17 +394,12 @@ fn RegionMarker(
     }
 }
 
-/// The dotted map with an overlay drawn in its own units: routes as curves,
-/// a light along a route for each run handed off, and a button on each
-/// region. Under reduced motion the routes stay drawn and still, and no
-/// light travels.
 #[component]
 pub fn MapStage(
     runs: [i32; REGION_COUNT],
     flights: Vec<Flight>,
     landings: [Option<&'static str>; REGION_COUNT],
     selected_id: Option<RegionId>,
-    /// The marker a demonstration presses, shown held down.
     pressed: Option<&'static str>,
     is_active: bool,
     on_toggle: EventHandler<RegionId>,

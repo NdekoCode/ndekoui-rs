@@ -41,7 +41,6 @@ use self::session::{
 };
 use self::todo_list::TodoList;
 
-/// The width of the `@3xl` container variant: under it the sections live in a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const SCROLL_MARGIN_PX: f64 = 16.0;
@@ -52,8 +51,6 @@ const MENU_OPEN: &str = "[data-menu-open]";
 
 const MAIN: &str = "bg-background @3xl:hairline-ring @3xl:ring-border flex min-w-0 flex-1 flex-col overflow-hidden @3xl:rounded-xl @3xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Focuses what the selector finds in the block whose autoplay mark it receives, once the page
-/// has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -61,9 +58,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Scrolls the page of the block to a section, which lands a margin under the top of the page.
-/// It takes the block's autoplay mark, the section's id, the scroll behaviour and the margin.
-/// The page is the `div` of `main` that scrolls.
 const SCROLL_TO_SECTION: &str = r#"
 const [mark, sectionId, behavior, margin] = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -79,8 +73,6 @@ const top = Math.max(offset - margin, 0);
 scroller.scrollTo({ top, behavior });
 "#;
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as inert too, so a page
-/// that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -95,7 +87,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> &'static str {
     "smooth"
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -117,7 +108,6 @@ fn run_selector_of(id: RunId) -> String {
     format!("[data-run=\"{}\"]", id.value())
 }
 
-/// The node to pick next: none when the node picked is pressed again.
 fn node_after(selected_id: Option<&'static str>, id: &'static str) -> Option<&'static str> {
     if selected_id == Some(id) {
         return None;
@@ -125,7 +115,6 @@ fn node_after(selected_id: Option<&'static str>, id: &'static str) -> Option<&'s
     Some(id)
 }
 
-/// The day to pick next: none when the day picked is pressed again.
 fn day_after(day_index: Option<usize>, index: usize) -> Option<usize> {
     if day_index == Some(index) {
         return None;
@@ -133,10 +122,6 @@ fn day_after(day_index: Option<usize>, index: usize) -> Option<usize> {
     Some(index)
 }
 
-/// A sales overview for a small CRM team: key figures that count up, a graph of accounts and
-/// their people that changes layout, the agent's runs with a request to answer, the tasks, the
-/// pipeline, new leads by week and the next fourteen days. Under the `@3xl` step the sections
-/// live in a sheet.
 #[component]
 pub fn Application15() -> Element {
     let session = use_session(SessionConfig::new(
@@ -185,8 +170,6 @@ pub fn Application15() -> Element {
         session.act(CrmAction::DaySelected(next));
     };
     let toggle_task = move |id: &'static str| session.act(CrmAction::TaskToggled(id));
-    // The two buttons leave the row, so the focus goes to the row, which now says what was
-    // decided.
     let decide = move |(id, decision): (RunId, Decision)| {
         session.act(CrmAction::Decided(id, decision));
         let selector = run_selector_of(id);

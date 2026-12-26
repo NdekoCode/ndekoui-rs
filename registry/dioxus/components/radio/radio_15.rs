@@ -46,7 +46,6 @@ const PLAN_ROW: &str = concat!(
     "has-data-checked:z-10 has-data-checked:border-transparent has-data-checked:shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45",
 );
 
-/// Joined plan rows with prices and a popular badge.
 #[component]
 pub fn Radio15() -> Element {
     let id = use_id();

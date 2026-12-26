@@ -66,8 +66,6 @@ const ACTION_BUTTON: &str = "inline-flex size-6 cursor-pointer items-center just
 
 const TITLE: &str = "truncate text-[13px] font-medium";
 
-/// The action a row's button hands to the row's tooltip, whose label
-/// follows the row's read state.
 #[derive(Clone, Copy, PartialEq)]
 enum RowAction {
     ReadToggle,
@@ -124,9 +122,6 @@ fn title_tone_of(is_unread: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// One notification: the sender, the task and what happened, opening on a
-/// press, with read and archive actions that show on hover or focus. It
-/// folds open as it arrives and closed as it is archived.
 #[component]
 pub fn InboxRow(
     item: InboxItem,

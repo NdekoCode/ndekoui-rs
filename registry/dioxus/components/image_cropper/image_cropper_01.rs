@@ -55,14 +55,11 @@ fn preview_of(files: &[FileWithPreview]) -> Option<String> {
     image.preview.clone()
 }
 
-/// `jumpToZoom`: the slider and the zoom go to `next_zoom` at once.
 fn jump_to_zoom(mut target_zoom: Signal<f64>, zoom_spring: ZoomSpring, next_zoom: f64) {
     target_zoom.set(next_zoom);
     zoom_spring.jump(next_zoom);
 }
 
-/// A round avatar slot: a picked or dropped image opens a dialog to drag
-/// and zoom it under a crop area, and the part kept becomes the avatar.
 #[component]
 pub fn ImageCropper01() -> Element {
     let cropped_url = use_cropped_url();

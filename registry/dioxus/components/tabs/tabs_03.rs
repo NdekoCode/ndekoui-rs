@@ -34,7 +34,6 @@ const INDICATOR: &str = "pointer-events-none absolute top-0 left-0 h-(--active-t
 
 const TAB: &str = "h-7 rounded-full px-3 data-active:text-primary-foreground";
 
-/// A primary pill slides under the active tab.
 #[component]
 pub fn Tabs03() -> Element {
     rsx! {

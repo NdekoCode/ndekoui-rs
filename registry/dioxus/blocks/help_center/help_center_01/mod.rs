@@ -113,7 +113,6 @@ fn glyph_view_of(category: CategoryId) -> Element {
     icon(props)
 }
 
-/// A topic with its articles counted: all of them, or the matching ones while a search runs.
 #[component]
 fn CategoryCard(category: &'static Category, count: usize, is_searching: bool) -> Element {
     let has_none = is_searching && count == 0;
@@ -156,8 +155,6 @@ fn popular_row_of(article: &'static Article) -> Element {
     }
 }
 
-/// A help center home: a search that suggests articles as you type while the topics below count
-/// the matches, popular articles and a way to reach support.
 #[component]
 pub fn HelpCenter01() -> Element {
     let session = use_session(SessionConfig::new(

@@ -68,10 +68,8 @@ use self::use_kept::use_kept;
 use self::use_run_clock::use_run_clock;
 use self::use_viewport::use_viewport;
 
-/// The width of the `@3xl` container variant: under it the inspector lives in a sheet.
 const INSPECTOR_SHEET_BELOW_REM: f64 = 48.0;
 
-/// The width of the `@5xl` container variant: under it the palette lives in a sheet and the mini map is gone.
 const PALETTE_SHEET_BELOW_REM: f64 = 64.0;
 
 fn session_config() -> SessionConfig<BuilderState, BuilderAction> {
@@ -79,8 +77,6 @@ fn session_config() -> SessionConfig<BuilderState, BuilderAction> {
     config.hold_while(holds_for_run)
 }
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as inert too, so a page that
-/// is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -88,15 +84,10 @@ fn inert_of(is_inert: bool) -> Option<bool> {
     None
 }
 
-/// A workflow builder: a palette of steps, a canvas that pans and zooms with the flow drawn as a
-/// list, and the setup of the selected step beside it, or in sheets on a narrow page. A test run
-/// plays the flow on a sample email, waits on a person where a step asks first, and streams the
-/// reply. Nothing calls a network.
 #[component]
 pub fn Application14() -> Element {
     let config = use_hook(session_config);
     let session = use_session(config);
-    // One element carries one measure, and the inner shell is as wide as the block.
     let inspector_box = use_is_narrow(INSPECTOR_SHEET_BELOW_REM);
     let palette_box = use_is_narrow(PALETTE_SHEET_BELOW_REM);
     let has_inspector_sheet = inspector_box.is_narrow();

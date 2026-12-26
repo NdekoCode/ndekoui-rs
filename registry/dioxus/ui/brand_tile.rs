@@ -5,8 +5,6 @@ use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 
 const BRAND_TILE: &str = "keycap-3d inline-flex shrink-0 items-center justify-center";
 
-/// The size of a brand tile, from the height of a line of small text to a
-/// card's leading picture.
 #[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BrandTileSize {
@@ -15,12 +13,10 @@ pub enum BrandTileSize {
     Md,
     Lg,
     Xl,
-    /// ndekoui's `2xl`.
     Xxl,
 }
 
 impl BrandTileSize {
-    /// The classes of the tile: its square and its corners.
     pub fn class(self) -> &'static str {
         match self {
             Self::Sm => "size-4 rounded-[4px]",
@@ -31,7 +27,6 @@ impl BrandTileSize {
         }
     }
 
-    /// The classes of the mark on the tile.
     pub fn mark_class(self) -> &'static str {
         match self {
             Self::Sm => "size-2.5",
@@ -43,16 +38,11 @@ impl BrandTileSize {
     }
 }
 
-/// The mark of a known product on a key cap tile, so marks of every shape
-/// sit in the same square.
 #[component]
 pub fn BrandTile(
     brand: BrandSlug,
     #[props(default)] size: BrandTileSize,
-    /// The accessible name. Without it the tile is decorative, for a row
-    /// that already names the product.
-    #[props(into)]
-    title: Option<String>,
+    #[props(into)] title: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();

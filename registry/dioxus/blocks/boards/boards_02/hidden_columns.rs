@@ -21,8 +21,6 @@ fn row_tint_of(is_target: bool) -> &'static str {
     ""
 }
 
-/// One folded lane: its count, a button that shows it again, and a drop
-/// target that sends a card to the end of the lane.
 #[component]
 fn HiddenLaneRow(
     lane: LaneId,
@@ -51,8 +49,6 @@ fn HiddenLaneRow(
     }
 }
 
-/// Folded lanes gather at the end of the board. Each row still takes a
-/// dropped card.
 #[component]
 pub fn HiddenColumns(
     lanes: Vec<LaneId>,

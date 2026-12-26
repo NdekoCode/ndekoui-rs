@@ -13,7 +13,6 @@ fn trend_icon_of(direction: Direction) -> Icon {
     }
 }
 
-/// One key figure: its label, its value counting up once it is loaded, and how it moved.
 #[component]
 fn FigureCell(figure: Figure, is_loaded: bool) -> Element {
     let trend_icon = trend_icon_of(figure.direction);
@@ -40,7 +39,6 @@ fn FigureCell(figure: Figure, is_loaded: bool) -> Element {
     }
 }
 
-/// The three key figures of the overview, which count up once the page has loaded.
 #[component]
 pub fn FigureBand(is_loaded: bool) -> Element {
     rsx! {

@@ -35,8 +35,6 @@ const FADE_IN: &str = "transition-opacity duration-200 starting:opacity-0";
 const LOST_LINE: &str =
     "text-muted-foreground text-xs transition-opacity duration-200 starting:opacity-0";
 
-/// What a row draws. A row that leaves keeps the last of it, as React's
-/// leaving row keeps its last props.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShownServer {
     pub server: Server,
@@ -59,7 +57,6 @@ fn status_words() -> Vec<String> {
     Vec::from(words)
 }
 
-/// The key the reason line swaps on.
 fn status_key_of(status: ConnectionStatus) -> &'static str {
     match status {
         ConnectionStatus::Connected => "connected",
@@ -135,7 +132,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// The look of a quiet control the demonstration presses.
 fn pressed_quiet_of(is_pressed: bool) -> &'static str {
     if is_pressed {
         return "scale-[0.94] bg-foreground/[0.07] text-foreground";
@@ -236,9 +232,6 @@ fn ToolRow(
     }
 }
 
-/// A server: its mark, how many tools it lets the agent use, its status,
-/// the reason and the fix when it needs a person, and its tools folded
-/// under it.
 #[component]
 pub fn ServerRow(
     shown: ShownServer,

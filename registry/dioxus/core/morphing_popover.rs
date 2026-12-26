@@ -6,18 +6,14 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// How a popover moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition = Transition::spring(0.4, 0.1);
 
-/// What the trigger and the content share as they turn into each other.
 const FRAME: &str = "popover-trigger";
 
 const LABEL: &str = "popover-button";
 
 const CONTENT: &str = "surface-raised absolute overflow-hidden rounded-xl p-2";
 
-/// The looks of the content as it comes, rests and goes, on top of the
-/// morph.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MorphingPopoverVariants {
     pub initial: Target,
@@ -25,7 +21,6 @@ pub struct MorphingPopoverVariants {
     pub exit: Target,
 }
 
-/// No look of its own: the content comes out of the trigger.
 impl Default for MorphingPopoverVariants {
     fn default() -> Self {
         Self {
@@ -56,7 +51,6 @@ impl PopoverContext {
     }
 }
 
-/// The content stays in the page while it turns back into the trigger.
 fn content_motion(
     variants: MorphingPopoverVariants,
     transition: Transition,
@@ -77,23 +71,13 @@ fn content_motion(
     motion
 }
 
-/// Groups a trigger and the content it turns into.
 #[component]
 pub fn MorphingPopover(
-    /// How the trigger turns into the content and back.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
-    /// Whether the popover starts open.
-    #[props(default)]
-    default_open: bool,
-    /// Whether the popover is open, for a popover the caller controls.
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
+    #[props(default)] default_open: bool,
     open: Option<bool>,
-    /// Called with whether the popover is open when it opens or closes.
     on_open_change: Option<EventHandler<bool>>,
-    /// The looks of the content as it comes, rests and goes, on top of the
-    /// morph.
-    #[props(default)]
-    variants: MorphingPopoverVariants,
+    #[props(default)] variants: MorphingPopoverVariants,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -129,13 +113,9 @@ pub fn MorphingPopover(
     }
 }
 
-/// The button that turns into the content.
 #[component]
 pub fn MorphingPopoverTrigger(
-    /// Whether the button itself turns into the content, rather than a
-    /// frame around it.
-    #[props(default)]
-    as_child: bool,
+    #[props(default)] as_child: bool,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -170,7 +150,6 @@ pub fn MorphingPopoverTrigger(
     }
 }
 
-/// The button inside the frame, which moves on its own.
 #[component]
 fn LabelButton(
     class: Option<String>,
@@ -194,7 +173,6 @@ fn LabelButton(
     }
 }
 
-/// What the trigger turns into. A press outside and Escape turn it back.
 #[component]
 pub fn MorphingPopoverContent(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<PopoverContext>();
@@ -214,7 +192,6 @@ pub fn MorphingPopoverContent(#[props(into)] class: Option<String>, children: El
     }
 }
 
-/// The content while the page has it.
 #[component]
 fn PopoverFrame(
     class: Option<String>,

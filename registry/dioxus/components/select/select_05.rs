@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// The hairline and the focus halo take the brand colour.
 #[component]
 pub fn Select05() -> Element {
     let id = use_id();

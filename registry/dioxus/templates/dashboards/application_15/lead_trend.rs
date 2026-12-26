@@ -40,7 +40,6 @@ fn x_share_of(index: usize) -> f64 {
     position / last
 }
 
-/// A length in pixels as React writes a number in a style: `0` alone, any other value with `px`.
 fn px_of(value: f64) -> String {
     if value == 0.0 {
         return "0".to_string();
@@ -134,7 +133,6 @@ fn change_of(index: usize) -> String {
     format!("down {size}% on the week before")
 }
 
-/// The week under the pointer, from the box of the plot.
 async fn index_from(plot: Option<Rc<MountedData>>, client_x: f64) -> Option<usize> {
     let plot = plot?;
     let rect = plot.get_client_rect().await.ok()?;
@@ -146,7 +144,6 @@ async fn index_from(plot: Option<Rc<MountedData>>, client_x: f64) -> Option<usiz
     Some(clamp_index(index))
 }
 
-/// New leads week by week. The pointer or the arrow keys read a week; at rest it reads this week.
 #[component]
 pub fn LeadTrend() -> Element {
     let title_id = use_id();

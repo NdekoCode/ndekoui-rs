@@ -27,7 +27,6 @@ fn usd_of(amount: f64) -> String {
     format.format(amount)
 }
 
-/// The unpaid invoices the agent found, the largest first.
 #[component]
 fn InvoicesCard() -> Element {
     let hidden = UNPAID_TOTAL.count - UNPAID.len();
@@ -76,7 +75,6 @@ fn InvoicesCard() -> Element {
     }
 }
 
-/// The shared list and the people who can open it.
 #[component]
 fn SharedCard() -> Element {
     rsx! {
@@ -110,7 +108,6 @@ fn SharedCard() -> Element {
     }
 }
 
-/// What a step produced, as a card under it.
 #[component]
 pub fn ResultCard(kind: ResultKind) -> Element {
     if kind == ResultKind::Invoices {

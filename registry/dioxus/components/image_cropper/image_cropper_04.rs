@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use super::parts::placeholder_image::use_placeholder_image;
 use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
 
-/// A cropper whose crop area is outlined in the brand colour.
 #[component]
 pub fn ImageCropper04() -> Element {
     let image = use_placeholder_image();

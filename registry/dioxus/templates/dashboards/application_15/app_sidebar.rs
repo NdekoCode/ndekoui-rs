@@ -18,7 +18,6 @@ fn current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The one highlight of the active row. It travels from the old row to the new one.
 #[component]
 fn ActiveIndicator(group: TravelGroup) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -34,7 +33,6 @@ fn ActiveIndicator(group: TravelGroup) -> Element {
     }
 }
 
-/// A section of the sidebar: its icon and its name. The active row draws the highlight.
 #[component]
 fn NavRow(
     item: &'static NavItem,
@@ -59,8 +57,6 @@ fn NavRow(
     }
 }
 
-/// The sections of the overview, under the brand and above the sales lead. One copy shows at a
-/// time: in the sidebar, or in the sheet under the `@3xl` step.
 #[component]
 pub fn AppSidebar(active_id: SectionId, on_navigate: EventHandler<SectionId>) -> Element {
     let indicator = use_travel_group();

@@ -5,7 +5,6 @@ use crate::components::lib::recipes::ControlSize;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::components::ui::input::Input;
 
-/// Focuses the field whose id it receives without scrolling, and selects its text.
 const FOCUS_FIELD: &str = r#"
 const id = await dioxus.recv();
 const input = document.getElementById(id);
@@ -18,8 +17,6 @@ fn trimmed_of(draft: &str) -> String {
     trimmed.to_string()
 }
 
-/// The project's name in a field, selected and ready to type over: Save keeps the trimmed name,
-/// Cancel or Escape leave it as it was.
 #[component]
 pub fn TitleEditor(
     title: String,
@@ -29,7 +26,6 @@ pub fn TitleEditor(
     let mut draft = use_signal(|| title);
     let field_id = use_id();
     let focus_id = field_id.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let script = document::eval(FOCUS_FIELD);
         let _ = script.send(focus_id.clone());

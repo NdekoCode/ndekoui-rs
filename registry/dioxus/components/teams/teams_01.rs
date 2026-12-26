@@ -91,8 +91,6 @@ fn glyph_of(state: JoinState) -> Element {
     }
 }
 
-/// A team with its member stack, open tasks and time this week, where Join
-/// turns into Joined and your face joins the stack.
 #[component]
 pub fn Teams01() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -101,7 +99,6 @@ pub fn Teams01() -> Element {
     let slide = use_layout_slide();
     let state = join_state();
     let reduce = should_reduce_motion();
-    // The label slides to its new place as the glyph beside it changes.
     slide.follow(join_key_of(state), &morph_of(reduce), reduce);
     let is_joined = state == JoinState::Joined;
     let members = members_of(is_joined);
@@ -117,7 +114,6 @@ pub fn Teams01() -> Element {
             return;
         }
         join_state.set(JoinState::Joining);
-        // The timer belongs to the component: it stops if the card goes.
         start_timeout(move || join_state.set(JoinState::Joined), JOIN_DELAY_MS);
     };
     rsx! {

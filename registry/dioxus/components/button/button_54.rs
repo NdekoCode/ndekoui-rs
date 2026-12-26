@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::ChevronRightIcon;
 
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// A two-line outline button with a title, a hint and a chevron.
 #[component]
 pub fn Button54() -> Element {
     rsx! {

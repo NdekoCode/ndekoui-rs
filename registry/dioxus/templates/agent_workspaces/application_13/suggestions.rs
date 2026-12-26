@@ -25,8 +25,6 @@ fn kind_icon_of(kind: SuggestionKind) -> Element {
     }
 }
 
-/// The card whose task sits in the prompt keeps a ring, so the pick stays
-/// visible after the press.
 fn picked_of(is_picked: bool) -> &'static str {
     if is_picked {
         return "ring-primary/45";
@@ -71,8 +69,6 @@ fn SuggestionCard(
     }
 }
 
-/// The tasks a person can start from: a pick fills the prompt with the
-/// card's task.
 #[component]
 pub fn Suggestions(
     draft: String,

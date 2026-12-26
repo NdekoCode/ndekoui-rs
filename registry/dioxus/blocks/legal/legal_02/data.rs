@@ -1,4 +1,3 @@
-/// A kind of cookie the visitor may refuse.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum OptionalCategoryId {
     Preferences,
@@ -6,13 +5,11 @@ pub enum OptionalCategoryId {
     Marketing,
 }
 
-/// A kind of cookie that cannot be refused.
 pub struct Category {
     pub name: &'static str,
     pub line: &'static str,
 }
 
-/// A kind of cookie the visitor may refuse, with what it does.
 pub struct OptionalCategory {
     pub id: OptionalCategoryId,
     pub name: &'static str,

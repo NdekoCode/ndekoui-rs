@@ -25,9 +25,6 @@ const SCRUB_WORD: &str = "cursor-ew-resize touch-none";
 
 const POPUP: &str = "absolute top-full left-0 z-30 mt-1.5 block min-w-40";
 
-/// How far left the popup around the list `__LIST__` moves to stay
-/// inside the page, from where it stands now, `__SHIFT__` pixels from its
-/// own place.
 const POPUP_SHIFT: &str = r#"
 const listbox = document.getElementById("__LIST__");
 const popup = listbox ? listbox.parentElement : null;
@@ -42,8 +39,6 @@ if (overflow > 0) {
 return 0;
 "#;
 
-/// Keeps the pointer on the number marked `__ID__` while it dials, as
-/// `setPointerCapture` does in React.
 const CAPTURE_POINTER: &str = r#"
 const word = document.getElementById("__ID__");
 if (word) {
@@ -110,7 +105,6 @@ fn shown_id_of(is_mounted: bool, id: &str) -> Option<String> {
     None
 }
 
-/// A word of the sentence that opens a list of other words under it.
 #[component]
 fn ChoiceWord(#[props(into)] label: String, control: InlineListboxControl) -> Element {
     let options = control.options;
@@ -125,7 +119,6 @@ fn ChoiceWord(#[props(into)] label: String, control: InlineListboxControl) -> El
     let mut popup_left = use_signal(|| 0.0_f64);
     let is_popup_mounted = presence.is_mounted();
     let list_id = listbox.list_id();
-    // Effects run once the page has the render, and never on the server.
     use_effect(use_reactive(
         (&is_open, &is_popup_mounted),
         move |(_is_open, is_popup_mounted)| {
@@ -197,7 +190,6 @@ fn ChoiceWord(#[props(into)] label: String, control: InlineListboxControl) -> El
     }
 }
 
-/// Where a dial started.
 #[derive(Clone, Copy)]
 struct Dial {
     start_x: f64,
@@ -227,8 +219,6 @@ fn is_increase_key(key: &str) -> bool {
     key == "ArrowRight" || key == "ArrowUp"
 }
 
-/// A number of the sentence dialed by dragging it sideways, or with the
-/// arrow keys.
 #[component]
 fn ScrubWord(
     #[props(into)] label: String,
@@ -340,7 +330,6 @@ fn ScrubWord(
     }
 }
 
-/// The backup rule the sentence says.
 #[derive(Clone, Copy, PartialEq)]
 struct Rule {
     frequency: &'static str,
@@ -424,8 +413,6 @@ fn copy_noun_of(copies: i32) -> String {
     noun_of(count_of(copies), "copy", Some("copies"))
 }
 
-/// The numbers stay the same words while they change, so only the digits
-/// roll.
 fn explanation_of(rule: Rule) -> Vec<WordRollWord> {
     let stored = stored_gigabytes_of(rule);
     let unit = noun_of(count_of(rule.copies), rule.frequency, None);
@@ -466,21 +453,18 @@ fn spoken_rule_of(rule: Rule) -> String {
     format!("Back up every {frequency} at {time} and keep {copies} {copy_noun} for {scope}")
 }
 
-/// A word of the sentence that opens a list.
 #[derive(Clone, Copy, PartialEq)]
 enum WordId {
     Frequency,
     Scope,
 }
 
-/// A number of the sentence that dials.
 #[derive(Clone, Copy, PartialEq)]
 enum DialId {
     Hour,
     Copies,
 }
 
-/// The highlighted row of each list.
 #[derive(Clone, Copy, PartialEq)]
 struct Highlights {
     frequency: Option<&'static str>,
@@ -515,8 +499,6 @@ fn word_value_of(rule: Rule, id: WordId) -> &'static str {
     }
 }
 
-/// A backup rule written as a sentence: its words open lists and its
-/// numbers dial sideways, played on their own until a person takes over.
 #[component]
 pub fn Select53() -> Element {
     let mut rule = use_signal(|| RESTING_RULE);

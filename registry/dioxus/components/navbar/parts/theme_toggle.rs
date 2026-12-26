@@ -55,7 +55,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The colour scheme the toggle picks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Theme {
     Light,
@@ -88,7 +87,6 @@ fn switch_label_of(theme: Theme) -> String {
     format!("Switch to {} mode", name_of(next_theme))
 }
 
-/// The icon of one theme, popping in and out as the theme changes.
 #[component]
 fn ThemeRow(presence: PresenceRow, motion: PresenceMotion, theme: Theme) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -108,8 +106,6 @@ fn ThemeRow(presence: PresenceRow, motion: PresenceMotion, theme: Theme) -> Elem
     }
 }
 
-/// A button that switches between light and dark, its sun and moon
-/// swapping with a pop.
 #[component]
 pub fn ThemeToggle() -> Element {
     let mut theme = use_signal(|| Theme::Light);

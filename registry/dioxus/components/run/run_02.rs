@@ -49,8 +49,6 @@ enum TraceKind {
     Call,
 }
 
-/// One bar of the waterfall: an agent or one of its calls. An agent's
-/// status is read as a call's, `idle` being `queued`.
 #[derive(Clone, Debug, PartialEq)]
 struct TraceRow {
     id: String,
@@ -97,7 +95,6 @@ impl Filter {
         }
     }
 
-    /// `FILTER_WORD`: what the announcement calls the rows a filter keeps.
     const fn word(self) -> &'static str {
         match self {
             Self::All => "every call",
@@ -115,7 +112,6 @@ fn filter_of(value: &str) -> Filter {
     }
 }
 
-/// `FILTERS`.
 fn filter_segments() -> Vec<Segment> {
     vec![
         Segment::new("all", "All"),
@@ -130,7 +126,6 @@ struct Brush {
     current_x: f64,
 }
 
-/// Where a bar starts and ends, in percent of the time window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct BarSpan {
     start: f64,
@@ -145,7 +140,6 @@ enum LabelSide {
 }
 
 impl LabelSide {
-    /// `LABEL_LANE`.
     const fn lane(self) -> &'static str {
         match self {
             Self::After => "absolute inset-0 flex items-center justify-start ps-1.5",
@@ -154,7 +148,6 @@ impl LabelSide {
         }
     }
 
-    /// The side as React keys the label with it.
     const fn name(self) -> &'static str {
         match self {
             Self::After => "after",
@@ -170,7 +163,6 @@ struct Reframe {
     at: Option<f64>,
 }
 
-/// `STATUS_WORD`.
 const fn status_word_of(status: CallStatus) -> &'static str {
     match status {
         CallStatus::Queued => "queued",
@@ -181,7 +173,6 @@ const fn status_word_of(status: CallStatus) -> &'static str {
     }
 }
 
-/// `RUN_STATUS_LOOK`: the word of the run's badge.
 const fn status_label_of(status: RunStatus) -> &'static str {
     match status {
         RunStatus::Idle => "Not started",
@@ -193,7 +184,6 @@ const fn status_label_of(status: RunStatus) -> &'static str {
     }
 }
 
-/// `RUN_STATUS_LOOK`: the tone of the run's badge.
 const fn status_variant_of(status: RunStatus) -> BadgeVariant {
     match status {
         RunStatus::Done => BadgeVariant::Success,
@@ -204,8 +194,6 @@ const fn status_variant_of(status: RunStatus) -> BadgeVariant {
 
 const ORPHAN_SERIES: SeriesSlot = SeriesSlot::One;
 
-/// Two dispatches in one tick can land a few milliseconds apart: one call
-/// ending and the next starting.
 const HANDOFF_SLACK_MS: f64 = 30.0;
 
 const MIN_ZOOM_MS: f64 = 200.0;
@@ -214,7 +202,6 @@ const MIN_BRUSH_PX: f64 = 8.0;
 
 const LIVE_MARGIN_MS: f64 = 1500.0;
 
-/// A call that takes this long or more is slow.
 const SLOW_AFTER_MS: f64 = 1500.0;
 
 const HORIZONS: [f64; 9] = [
@@ -230,9 +217,6 @@ const MAX_TICKS: f64 = 5.0;
 
 const INDENT_PX: f64 = 12.0;
 
-/// A running bar and the playhead are drawn one step ahead and travel there
-/// at a constant speed, so one transition plays per step. `GROW` below lasts
-/// exactly as long.
 const GROW_STEP_MS: u64 = 1000;
 
 const MIN_BAR_PERCENT: f64 = 0.6;
@@ -242,15 +226,10 @@ const GROW: &str = "transition-transform duration-1000 ease-linear motion-reduce
 const GLIDE: &str =
     "transition-transform duration-300 ease-(--ease-in-out-strong) motion-reduce:transition-none";
 
-/// A bar is a clip that ends where the bar ends, holding a fill that starts
-/// where the bar starts. Both move by transform and their offsets add up, so
-/// the bar keeps its corners, its ring and its hatch while it grows.
 const BAR_CLIP: &str = "absolute inset-0 my-auto h-2.5 overflow-hidden rounded-[3px]";
 
 const BAR_FILL: &str = "absolute inset-0 rounded-[3px]";
 
-/// A call that is running starts from nothing, so its bar is seen growing
-/// from the first frame. A bar that arrives finished is drawn whole.
 const CLIP_BIRTH: &str = "starting:[transform:translateX(var(--bar-closed))]";
 
 const FILL_BIRTH: &str = "starting:[transform:translateX(100%)]";
@@ -263,8 +242,6 @@ const FAILED_RING: &str = "color-mix(in oklab, var(--destructive) 50%, transpare
 
 const ROW_GRID: &str = "grid grid-cols-[7.5rem_1fr] @lg:grid-cols-[10rem_1fr]";
 
-/// Where the time column of `ROW_GRID` starts, for what is drawn across
-/// every row at once.
 const TIME_COLUMN: &str = "start-[7.5rem] @lg:start-[10rem]";
 
 const ROW_BUTTON: &str = "hover:bg-foreground/[0.03] focus-visible:ring-ring/25 aria-expanded:bg-foreground/[0.03] h-8 w-full cursor-pointer items-center rounded-md text-start outline-none focus-visible:ring-[3px]";
@@ -283,7 +260,6 @@ const TICK_LABEL: &str = "text-muted-foreground absolute start-0 top-0 text-[11p
 
 const SECTION: &str = "bg-card hairline-ring ring-border @container flex flex-col gap-3 rounded-xl p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-4";
 
-/// The demonstration's height for the waterfall, kept while rows come and go.
 const SECTION_HEIGHT: &str = "min-h-[36.5rem] @lg:min-h-[34rem]";
 
 const CLEAR_SEARCH: &str = "text-muted-foreground hover:text-foreground hover:bg-foreground/5 focus-visible:ring-ring/25 absolute end-1 top-1/2 inline-flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[5px] outline-none focus-visible:ring-[3px]";
@@ -448,8 +424,6 @@ fn duration_of(row: &TraceRow, now: f64) -> f64 {
     end - row.started_at
 }
 
-/// The place in `nodes` of the node that ended last, no later than
-/// `cursor`; the first one wins a tie.
 fn last_ending_before(nodes: &[&TraceNode], cursor: f64, now: f64) -> Option<usize> {
     let mut best = None;
     let mut best_end = f64::NEG_INFINITY;
@@ -466,8 +440,6 @@ fn last_ending_before(nodes: &[&TraceNode], cursor: f64, now: f64) -> Option<usi
     best
 }
 
-/// Walks back from the end: the child that finished last, then the one that
-/// finished before it started, and so on.
 fn collect_critical(node: &TraceNode, now: f64, ids: &mut HashSet<String>) {
     ids.insert(node.row.id.clone());
     let mut remaining: Vec<&TraceNode> = node.children.iter().collect();
@@ -514,8 +486,6 @@ fn matching_rows_of(rows: &[TraceRow], filter: Filter, now: f64) -> Vec<TraceRow
     kept.cloned().collect()
 }
 
-/// How many rows a filter keeps at a given moment, counted from the run
-/// itself for the announcement.
 fn matching_count_of(run: &RunSnapshot, filter: Filter, now: f64) -> usize {
     let tree = tree_of(run);
     let rows = rows_of(&tree);
@@ -557,8 +527,6 @@ fn stepped_horizon_of(elapsed: f64) -> f64 {
     minutes * 60000.0
 }
 
-/// The fixed window holds as long as the run fits in it: bars only grow,
-/// none of them moves.
 fn fixed_horizon_of(spent: f64, window_ms: f64) -> Option<f64> {
     if spent > window_ms {
         return None;
@@ -611,7 +579,6 @@ fn ticks_of(time_window: TimeWindow) -> Vec<f64> {
     ticks
 }
 
-/// `Number(seconds.toFixed(2))`.
 fn two_digits_of(seconds: f64) -> f64 {
     let fixed = format!("{seconds:.2}");
     let parsed = fixed.parse::<f64>();
@@ -724,7 +691,6 @@ fn pan_direction_of(key: &str) -> f64 {
     1.0
 }
 
-/// A length as React writes a number of pixels: a zero has no unit.
 fn px_of(value: f64) -> String {
     if value == 0.0 {
         return "0".to_string();
@@ -764,8 +730,6 @@ fn translate_style_of(offset: f64) -> String {
     format!("transform:translateX({offset_text}%)")
 }
 
-/// The outline of a bar that has one: a failed call, or an agent, whose bar
-/// is a light tint.
 fn ring_color_of(row: &TraceRow) -> Option<String> {
     if row.status == CallStatus::Failed {
         return Some(FAILED_RING.to_string());
@@ -778,7 +742,6 @@ fn ring_color_of(row: &TraceRow) -> Option<String> {
     None
 }
 
-/// The fill's colours, as style declarations.
 fn fill_look_of(row: &TraceRow) -> String {
     let series = series_color_of(row.series);
     if row.status == CallStatus::Failed {
@@ -797,15 +760,12 @@ fn outline_of(ring: Option<String>) -> Option<String> {
     Some(outline)
 }
 
-/// The fill is cut at the end of the bar, so the clip draws that side of the
-/// outline.
 fn end_outline_of(ring: Option<String>) -> Option<String> {
     let ring = ring?;
     let outline = format!("inset calc(var(--hairline) * -1) 0 0 0 {ring}");
     Some(outline)
 }
 
-/// Without motion nothing travels, so nothing is drawn ahead of the present.
 fn lead_of(should_reduce_motion: bool) -> f64 {
     if should_reduce_motion {
         return 0.0;
@@ -813,8 +773,6 @@ fn lead_of(should_reduce_motion: bool) -> f64 {
     GROW_STEP_MS as f64
 }
 
-/// A running bar reaches one step past the present: it gets there as the
-/// step ends.
 fn reach_of(row: &TraceRow, now: f64, lead: f64) -> f64 {
     if let Some(ended_at) = row.ended_at {
         return ended_at;
@@ -922,8 +880,6 @@ fn label_birth_of(follows_end: bool) -> &'static str {
     ""
 }
 
-/// The window a bar last drew at and the clock time it changed at: none
-/// for the window it was born with.
 fn reframe_of(previous: Option<&Reframe>, window_key: String, now: f64) -> Reframe {
     let Some(previous) = previous else {
         return Reframe {
@@ -980,8 +936,6 @@ fn row_count_of(count: usize) -> String {
     format!("{count} rows")
 }
 
-/// What comes before the match, the match and what comes after it, when the
-/// trimmed query is found in `text`, ignoring case.
 fn highlight_of(text: &str, query: &str) -> Option<(String, String, String)> {
     let trimmed = query.trim();
     let needle = trimmed.to_lowercase();
@@ -1049,7 +1003,6 @@ fn toggle_id(ids: &mut Vec<String>, row_id: String) {
     ids.push(row_id);
 }
 
-/// `indexOf`: where `row_id` is among `ids`, or -1.
 fn index_in(ids: &[String], row_id: &str) -> isize {
     let found = ids.iter().position(|id| id == row_id);
     let Some(found) = found else {
@@ -1065,9 +1018,6 @@ fn id_at(ids: &[String], index: isize) -> Option<&String> {
     ids.get(index)
 }
 
-/// True from the render where the time window changes until the next tick
-/// of the clock, so a running bar glides to the new scale with the others
-/// instead of crawling there.
 fn use_reframing(time_window: TimeWindow, now: f64) -> bool {
     let mut reframe = use_hook(|| CopyValue::new(None::<Reframe>));
     let window_key = window_key_of(&time_window);
@@ -1078,7 +1028,6 @@ fn use_reframing(time_window: TimeWindow, now: f64) -> bool {
     is_reframing
 }
 
-/// The text with the first match of the query marked.
 #[component]
 fn Highlighted(text: String, query: String) -> Element {
     let parts = highlight_of(&text, &query);
@@ -1099,7 +1048,6 @@ fn guide_style_of(level: usize) -> String {
     format!("left:{left_text}")
 }
 
-/// One hairline per level of depth, in front of the row's name.
 #[component]
 fn IndentGuides(depth: usize) -> Element {
     let width = depth as f64 * INDENT_PX;
@@ -1121,7 +1069,6 @@ fn IndentGuides(depth: usize) -> Element {
     }
 }
 
-/// An agent's name after its colour, or a call's tool in mono.
 #[component]
 fn RowName(row: TraceRow, query: String) -> Element {
     if row.kind == TraceKind::Agent {
@@ -1142,7 +1089,6 @@ fn RowName(row: TraceRow, query: String) -> Element {
     }
 }
 
-/// The time grid behind a row's bar.
 #[component]
 fn GridLines(ticks: Vec<f64>, time_window: TimeWindow) -> Element {
     let line_class = cn(&[GRID_LINE, GLIDE]);
@@ -1164,8 +1110,6 @@ fn GridLines(ticks: Vec<f64>, time_window: TimeWindow) -> Element {
     }
 }
 
-/// A row's bar and how long it took: the bar grows while the call runs,
-/// and the duration sits after it, before it or inside it, wherever it fits.
 #[component]
 fn TraceBar(row: TraceRow, run_start: f64, time_window: TimeWindow, is_dimmed: bool) -> Element {
     let is_running = row.status == CallStatus::Running;
@@ -1190,8 +1134,6 @@ fn TraceBar(row: TraceRow, run_start: f64, time_window: TimeWindow, is_dimmed: b
     let fill_style = fill_style_of(&row, span);
     let label_style = label_style_of(side, span);
     let timespan = row_timespan_of(&row);
-    // A new side draws a new label, as React's `key={side}` does, so the
-    // label is born where its side starts.
     let sides = [side.name()];
     rsx! {
         span { class: lane_class,
@@ -1214,9 +1156,6 @@ fn TraceBar(row: TraceRow, run_start: f64, time_window: TimeWindow, is_dimmed: b
     }
 }
 
-/// The present, as a line that crosses the rows: it travels one step at a
-/// time, like the running bars it leads. It fades in and out with its
-/// window.
 #[component]
 fn Playhead(run_start: f64, time_window: TimeWindow, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -1238,7 +1177,6 @@ fn Playhead(run_start: f64, time_window: TimeWindow, presence: PresenceRow) -> E
     }
 }
 
-/// When the row started, how long it took and which agent ran it.
 #[component]
 fn DetailMeta(row: TraceRow, run_start: f64) -> Element {
     let started_at = started_label_of(&row, run_start);
@@ -1264,8 +1202,6 @@ fn DetailMeta(row: TraceRow, run_start: f64) -> Element {
     }
 }
 
-/// What a row opens on: its label, its times, what it was given, what it
-/// gave back and the error it ended on.
 #[component]
 fn RowDetail(row: TraceRow, run_start: f64) -> Element {
     let has_input = row.input.is_some();
@@ -1320,8 +1256,6 @@ fn focus_row(buttons: RowButtons, row_id: Option<&String>) {
     });
 }
 
-/// One row of the waterfall, entering, at rest or leaving: a button that
-/// opens on the row's details, the arrow keys moving between rows.
 #[component]
 fn TraceRowItem(
     row: TraceRow,
@@ -1394,8 +1328,6 @@ fn TraceRowItem(
     }
 }
 
-/// Keeps the pointer on the axis while a range is dragged, even past its
-/// edges, as `setPointerCapture` does in React.
 const CAPTURE: &str = r#"
 const point = document.elementFromPoint(__X__, __Y__);
 const axis = point?.closest('[role="group"]');
@@ -1412,11 +1344,9 @@ fn capture_pointer(event: &PointerEvent) {
     let with_x = CAPTURE.replace("__X__", &x);
     let with_y = with_x.replace("__Y__", &y);
     let script = with_y.replace("__POINTER__", &pointer);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// The left edge and the width of the axis, read once when a drag starts.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct AxisBox {
     left: f64,
@@ -1439,8 +1369,6 @@ fn position_in(client_x: f64, axis: AxisBox) -> f64 {
     f64::min(inside, axis.width)
 }
 
-/// The time axis: dragging across it zooms to the dragged range, plus and
-/// minus zoom in and out, the arrows move a zoomed range.
 #[component]
 fn TimeAxis(
     ticks: Vec<f64>,
@@ -1586,7 +1514,6 @@ fn TimeAxis(
     }
 }
 
-/// Reset zoom while zoomed, or a hint on how to zoom.
 #[component]
 fn ZoomControl(is_zoomed: bool, on_reset: EventHandler<()>) -> Element {
     let swap_key = is_zoomed.to_string();
@@ -1610,12 +1537,9 @@ fn ZoomControl(is_zoomed: bool, on_reset: EventHandler<()>) -> Element {
     }
 }
 
-/// True once a live run has lasted longer than its fixed window: from then
-/// on the axis follows the clock.
 fn use_has_outlasted(started_at: Option<f64>, is_running: bool) -> bool {
     let timeouts = use_timeouts();
     let outlasted_start = use_signal(|| None::<f64>);
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|started_at, is_running| {
         timeouts.clear_all();
         let Some(start) = started_at else {
@@ -1639,9 +1563,6 @@ fn use_has_outlasted(started_at: Option<f64>, is_running: bool) -> bool {
     has_outlasted && is_this_run
 }
 
-/// A run as a waterfall of its agents and their calls along one time axis:
-/// it filters to errors or slow calls, searches, shows the critical path,
-/// zooms to a dragged range and opens each row on its details.
 #[component]
 fn TraceWaterfall(run: RunSnapshot) -> Element {
     let mut filter = use_signal(|| Filter::All);
@@ -2144,8 +2065,6 @@ fn script() -> Vec<RunStep> {
     ]
 }
 
-/// The run takes about nine seconds, so every bar of the demo fits in a
-/// window that never moves.
 const WINDOW_MS: f64 = 10_000.0;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
@@ -2157,9 +2076,6 @@ fn session_config() -> SessionConfig<RunSnapshot, RunBatch> {
     SessionConfig::new(reduce_batch, first, resting, steps, LOOP_AFTER_MS)
 }
 
-/// A trace waterfall of a run of three agents: their calls as bars on one
-/// time axis, growing while they run, with filters, search, the critical
-/// path, zoom by dragging and each row opening on its details.
 #[component]
 pub fn Run02() -> Element {
     let session = use_session(session_config());

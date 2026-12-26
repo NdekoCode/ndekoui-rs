@@ -14,9 +14,6 @@ const ITEM_STATES: &str = "focus-visible:ring-ring/25 dark:bg-foreground/[0.04] 
 
 const INDICATOR: &str = "size-1.5 rounded-full bg-white transition-[scale,opacity] duration-150 ease-(--ease-out-strong) data-ending-style:scale-60 data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-60 data-starting-style:opacity-0";
 
-/// A column of radios that share one value. The arrow keys move between
-/// them and pick the one they reach. Its other attributes reach the
-/// `<div>` through `attributes`.
 #[component]
 pub fn RadioGroup(
     #[props(into)] class: Option<String>,
@@ -27,7 +24,6 @@ pub fn RadioGroup(
     #[props(default)] required: bool,
     #[props(into)] name: Option<String>,
     on_value_change: Option<EventHandler<String>>,
-    /// Runs when the pointer leaves the group.
     onmouseleave: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -57,9 +53,6 @@ pub fn RadioGroup(
     }
 }
 
-/// One radio of a `RadioGroup`: a small ring that fills with the primary
-/// colour, around a white dot that scales in, once picked. Its other
-/// attributes reach the `<span>` through `attributes`.
 #[component]
 pub fn RadioGroupItem(
     #[props(into)] value: String,

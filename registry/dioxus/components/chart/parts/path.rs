@@ -9,7 +9,6 @@ pub struct Point {
     pub y: f64,
 }
 
-/// Paths are drawn in a box this wide and stretched to the plot, so a change of width never redraws them.
 pub const VIEW_WIDTH: f64 = 1000.0;
 
 fn command_of(point: &Point, index: usize) -> String {
@@ -30,7 +29,6 @@ pub fn line_path_of(points: &[Point]) -> String {
     commands.join(" ")
 }
 
-/// The line closed down (or up) to a level, for the wash under a line.
 pub fn area_path_of(points: &[Point], level_y: f64) -> String {
     let (Some(first), Some(last)) = (points.first(), points.last()) else {
         return String::new();
@@ -42,7 +40,6 @@ pub fn area_path_of(points: &[Point], level_y: f64) -> String {
     format!("{line} L{last_x} {level} L{first_x} {level} Z")
 }
 
-/// The surface between two lines that share their x positions, for a range around a line.
 pub fn band_path_of(upper: &[Point], lower: &[Point]) -> String {
     if upper.is_empty() {
         return String::new();
@@ -53,14 +50,12 @@ pub fn band_path_of(upper: &[Point], lower: &[Point]) -> String {
     format!("{line} Z")
 }
 
-/// The pixel height of a value in a plot: the top of the domain is 0, its bottom is the plot height.
 pub fn y_of(value: f64, domain: Domain, height: f64) -> f64 {
     let ratio = ratio_of(value, domain);
     let from_bottom = ratio * height;
     height - from_bottom
 }
 
-/// One point per value, each in the middle of its column.
 pub fn plot_points_of(values: &[f64], domain: Domain, height: f64) -> Vec<Point> {
     let count = values.len();
     values
@@ -75,15 +70,12 @@ pub fn plot_points_of(values: &[f64], domain: Domain, height: f64) -> Vec<Point>
         .collect()
 }
 
-/// How many of the pieces lie before a segment when they are shared out evenly.
 fn pieces_before(segment: usize, segment_count: usize, piece_count: usize) -> usize {
     let share = segment as f64 / segment_count as f64;
     let pieces = share * piece_count as f64;
     pieces.floor() as usize
 }
 
-/// The same line through exactly `count` points: each segment is cut into equal parts, so two lines
-/// of different lengths share one structure and one can glide into the other.
 pub fn densify_of(points: &[Point], count: usize) -> Vec<Point> {
     let has_segments = points.len() >= 2;
     let has_room = count > points.len();

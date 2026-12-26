@@ -1,13 +1,3 @@
-//! Where a pointer falls inside a host, followed from the window, as page
-//! JavaScript a scene body declares before it uses it.
-
-/// `placeIn`, `centreIn` and `watchPointer`.
-///
-/// The pointer is followed from the window, as content laid over a
-/// background takes the pointer events of its own box, and read once a
-/// frame at most. `onMove` gets the place inside the host; `onLeave` is
-/// called once when the pointer goes out of it. The function returned
-/// ends the watch, and lets go of a pointer that was still over the host.
 pub const POINTER_JS: &str = r#"
 function placeIn(host, clientX, clientY) {
   const box = host.getBoundingClientRect();

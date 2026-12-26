@@ -12,21 +12,16 @@ fn described_by_of(has_hint: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// A field of one line and its button, with the hint an entry that gave nothing leaves under it.
 #[component]
 pub fn QuestionForm(
     #[props(into)] value: String,
     on_value_change: Callback<String>,
     on_submit: Callback<String>,
-    /// What the field is for, for screen readers.
-    #[props(into)]
-    label: String,
+    #[props(into)] label: String,
     #[props(into)] placeholder: String,
     #[props(into)] submit_label: String,
     is_submit_disabled: bool,
-    /// Shows the button held down, for a demonstration that presses it.
     is_submit_pressed: bool,
-    /// Said under the field after an entry that gave nothing: what to try next.
     hint: Option<String>,
 ) -> Element {
     let field_id = use_id();

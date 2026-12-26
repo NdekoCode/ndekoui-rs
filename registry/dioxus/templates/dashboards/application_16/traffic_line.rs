@@ -33,7 +33,6 @@ fn grid_top_of(step: usize) -> f64 {
     PLOT_HEIGHT - share * PLOT_HEIGHT
 }
 
-/// A `top` as React writes a number: in pixels, and a bare 0.
 fn top_style_of(top: f64) -> String {
     if top == 0.0 {
         return String::from("top:0");
@@ -85,8 +84,6 @@ fn top_of(value: f64, max: f64) -> f64 {
     PLOT_HEIGHT - share * PLOT_HEIGHT
 }
 
-/// The visits of each day of the period against the period before, read point by point with
-/// the pointer or the arrow keys.
 #[component]
 pub fn TrafficLine(data: &'static PeriodData) -> Element {
     let reading = use_reading(TRAFFIC_POINTS, ReadingMode::Point);

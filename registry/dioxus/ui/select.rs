@@ -42,46 +42,22 @@ const ITEM_TEXT: &str = "flex min-w-0 flex-1 items-center gap-2.5 truncate";
 
 const ITEM_INDICATOR: &str = "absolute right-1.5 flex items-center transition-[scale,opacity] duration-150 ease-(--ease-out-strong) data-ending-style:scale-75 data-ending-style:opacity-0 data-starting-style:scale-75 data-starting-style:opacity-0";
 
-/// A control that picks one value from a list. It draws the hidden input
-/// that carries the value in a form.
 #[component]
 pub fn Select(
-    /// The trigger's id; inside a field, the field gives one.
     id: Option<String>,
-    /// The selected value, for a select the caller controls.
     value: Option<Option<String>>,
-    /// The value it starts with.
-    #[props(into)]
-    default_value: Option<String>,
-    /// Runs when the user picks a value.
+    #[props(into)] default_value: Option<String>,
     on_value_change: Option<EventHandler<Option<String>>>,
-    /// Whether the list is open, for a select the caller controls.
     open: Option<bool>,
-    /// Whether the list starts open.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the list opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// The labels the trigger shows for the values.
-    #[props(default)]
-    items: Vec<ItemLabel>,
-    /// Draws the label the trigger shows for a value, for labels that are
-    /// views.
+    #[props(default)] items: Vec<ItemLabel>,
     label_view: Option<Callback<String, Element>>,
-    /// The name of the value in a form.
-    #[props(into)]
-    name: Option<String>,
+    #[props(into)] name: Option<String>,
     #[props(default)] disabled: bool,
-    /// Whether the user can browse the list but not change the value.
-    #[props(default)]
-    read_only: bool,
-    /// Whether a form needs a value.
-    #[props(default)]
-    required: bool,
-    /// Whether the open list locks the page's scroll and catches the
-    /// presses outside it.
-    #[props(default = true)]
-    modal: bool,
+    #[props(default)] read_only: bool,
+    #[props(default)] required: bool,
+    #[props(default = true)] modal: bool,
     children: Element,
 ) -> Element {
     rsx! {
@@ -105,8 +81,6 @@ pub fn Select(
     }
 }
 
-/// The button that shows the value and opens the list. Its other
-/// attributes reach the `<button>`.
 #[component]
 pub fn SelectTrigger(
     #[props(into)] class: Option<String>,
@@ -140,7 +114,6 @@ pub fn SelectTrigger(
     }
 }
 
-/// The text of the value, or `placeholder` while none is picked.
 #[component]
 pub fn SelectValue(
     #[props(into)] class: Option<String>,
@@ -153,8 +126,6 @@ pub fn SelectValue(
     }
 }
 
-/// The list that opens below the trigger, as wide as the trigger at
-/// least.
 #[component]
 pub fn SelectContent(
     #[props(into)] class: Option<String>,
@@ -178,15 +149,12 @@ pub fn SelectContent(
     }
 }
 
-/// One option of the list, marked while it holds the value.
 #[component]
 pub fn SelectItem(
     #[props(into)] value: String,
     #[props(into)] class: Option<String>,
     #[props(default)] disabled: bool,
-    /// The text typing matches, instead of the item's own text.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
     children: Element,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -204,7 +172,6 @@ pub fn SelectItem(
     }
 }
 
-/// Options that belong together, for assistive technology.
 #[component]
 pub fn SelectGroup(children: Element) -> Element {
     rsx! {
@@ -212,7 +179,6 @@ pub fn SelectGroup(children: Element) -> Element {
     }
 }
 
-/// The heading of a `SelectGroup`, which names it.
 #[component]
 pub fn SelectLabel(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -222,7 +188,6 @@ pub fn SelectLabel(#[props(into)] class: Option<String>, children: Element) -> E
     }
 }
 
-/// A line between groups of options.
 #[component]
 pub fn SelectSeparator(#[props(into)] class: Option<String>) -> Element {
     let caller_classes = class.unwrap_or_default();

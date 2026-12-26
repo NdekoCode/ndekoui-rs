@@ -4,7 +4,6 @@ use ndekoui_dioxus::Orientation;
 use crate::components::ui::label::Label;
 use crate::components::ui::slider::Slider;
 
-/// One thumb on an upright track.
 #[component]
 pub fn Slider22() -> Element {
     let default_value = vec![5.0];

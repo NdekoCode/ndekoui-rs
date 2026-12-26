@@ -9,8 +9,6 @@ const ZOOM_STEP: f64 = 1.25;
 
 const GROUP: &str = "bg-card hairline-ring ring-border absolute bottom-3 left-3 flex items-center gap-0.5 rounded-full p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
 
-/// It sits on the canvas and is the only part that draws again while the zoom changes.
-/// `subject` is what Fit brings into view, for its accessible name.
 #[component]
 pub fn ZoomControl(view: CanvasView, subject: &'static str) -> Element {
     let percent = view.percent();

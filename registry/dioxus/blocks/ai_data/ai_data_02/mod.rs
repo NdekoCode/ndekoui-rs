@@ -37,8 +37,6 @@ const ASK_FIELD: &str = "[data-ask-field]";
 
 const FIRST_BOOK: &str = "[data-book=\"1\"]";
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -46,15 +44,10 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Where `FOCUS_BACK` takes the autoplay mark of the block.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where `FOCUS_BACK` takes the id of the booking whose undo leaves.
 const ID_SLOT: &str = "__ID__";
 
-/// Sends the focus back to the question box when the Undo button that is
-/// about to leave holds it. It reads the focus at once, before the page
-/// drops the button.
 const FOCUS_BACK: &str = r#"
 const root = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"]`);
 const undo = root?.querySelector(`[data-undo="${__ID__}"]`);
@@ -80,7 +73,6 @@ fn described_by_of(has_hint: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// The meeting whose undo is still open, for the card that offers it.
 fn undoable_of(state: &CalendarState) -> Option<Booking> {
     let undo_id = state.undo_id.as_ref()?;
     let booking = state
@@ -109,8 +101,6 @@ fn undo_selector_of(id: &str) -> String {
     format!("[data-undo=\"{id}\"]")
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -119,8 +109,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// The undo leaves with its button: a focus that sat on it goes back to
-/// the question box.
 fn hand_back_focus(mark: Option<String>, id: &str) {
     let Some(mark) = mark else {
         return;
@@ -132,9 +120,6 @@ fn hand_back_focus(mark: Option<String>, id: &str) {
     let _ = document::eval(&source);
 }
 
-/// Three calendars a plain question searches: the assistant shades the
-/// busy time, offers the three best times with the reason for each, books
-/// one and keeps an undo for five seconds.
 #[component]
 pub fn AiData02() -> Element {
     let session = use_session(SessionConfig::new(
@@ -162,8 +147,6 @@ pub fn AiData02() -> Element {
     let described_by = described_by_of(has_hint, &hint_id);
     let undoable = undoable_of(&state);
     let shown_values = values_of(&state.shown);
-    // The busy time stays shaded for a moment before the times are
-    // offered, as it does in the demonstration.
     let offer_later =
         move || timeouts.schedule(move || session.act(CalendarAction::Offered), THINK_MS);
     let ask = move |event: FormEvent| {
@@ -182,8 +165,6 @@ pub fn AiData02() -> Element {
         hand_back_focus(session.mark(), &id);
         session.act(CalendarAction::UndoExpired(id));
     };
-    // The time that was pressed is gone once it is booked, so the focus
-    // goes to Undo, the next thing a person may want.
     let book = move |rank: usize| {
         let count = *booking_count.peek() + 1;
         booking_count.set(count);
@@ -213,7 +194,6 @@ pub fn AiData02() -> Element {
             session.act(CalendarAction::DayPicked(picked.id));
         }
     };
-    // A press that waits on a timer belongs to the round it was made in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

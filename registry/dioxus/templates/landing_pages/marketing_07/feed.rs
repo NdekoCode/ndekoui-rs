@@ -31,7 +31,6 @@ const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04]
 
 const LIST: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] flex flex-col rounded-xl p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The group the feed follows: the first card.
 fn lisbon() -> &'static GroupCard {
     &GROUP_CARDS[0]
 }
@@ -40,7 +39,6 @@ fn event_id_of(event: &FeedEvent) -> &'static str {
     event.id
 }
 
-/// What each of the others owes for a payment, in cents.
 fn share_cents_of(event: &FeedEvent) -> f64 {
     let amount = f64::from(event.amount_cents);
     let ways = f64::from(event.ways);
@@ -60,15 +58,12 @@ fn first_name_of(name: &'static str) -> &'static str {
     words.next().unwrap_or(name)
 }
 
-/// A person who owes a share, with the first name the chip shows.
 fn owing_of(name: &&'static str) -> (&'static str, &'static str) {
     let name = *name;
     let first_name = first_name_of(name);
     (name, first_name)
 }
 
-/// One payment: the row says who paid what and how many ways it splits,
-/// and opens on who owes their share.
 #[component]
 fn FeedRow(
     event: FeedEvent,
@@ -141,8 +136,6 @@ fn FeedRow(
     }
 }
 
-/// The group's payments as they come in: the month's total and your share
-/// count up, and each new payment slides in at the top of the feed.
 #[component]
 pub fn Feed() -> Element {
     let feed = use_session(session());

@@ -8,8 +8,6 @@ use crate::components::ui::dialog::{
     Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
 };
 
-/// Where a modal's content is drawn: open in the page as a preview, or
-/// inside the real dialog.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ModalHost {
     #[default]
@@ -17,13 +15,11 @@ pub enum ModalHost {
     Dialog,
 }
 
-/// Where the content around the caller is drawn.
 pub fn use_modal_host() -> ModalHost {
     let given = try_use_context::<ModalHost>();
     given.unwrap_or_default()
 }
 
-/// The width of a modal.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ModalSize {
     Sm,
@@ -54,7 +50,6 @@ const FOOTER: &str = "flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm
 
 const PREVIEW: &str = "surface-raised w-full rounded-2xl p-6 text-left";
 
-/// Draws its children where `host` says, for the parts that read it.
 #[component]
 fn ModalHostScope(host: ModalHost, children: Element) -> Element {
     use_context_provider(|| host);
@@ -91,8 +86,6 @@ pub fn ModalDescription(#[props(into)] class: Option<String>, children: Element)
     }
 }
 
-/// Leaves room for the dialog's close button, so the preview and the
-/// dialog lay out the same.
 #[component]
 pub fn ModalHeader(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -111,8 +104,6 @@ pub fn ModalFooter(#[props(into)] class: Option<String>, children: Element) -> E
     }
 }
 
-/// Closes the dialog. In the preview it stays a plain button that runs its
-/// own action, if any.
 #[component]
 pub fn ModalCloseButton(
     #[props(default)] variant: ButtonVariant,
@@ -148,15 +139,11 @@ pub fn ModalCloseButton(
     }
 }
 
-/// Shows a modal open and whole on the page, with a small trigger that
-/// opens the same content in the real dialog.
 #[component]
 pub fn ModalPreview(
     trigger_label: &'static str,
     #[props(default)] size: ModalSize,
     #[props(into)] class: Option<String>,
-    /// Draws the content, twice: open in the page, and inside the dialog
-    /// the trigger opens. Each call gives a copy with its own state.
     content: Callback<(), Element>,
 ) -> Element {
     let size_class = size_class_of(size);

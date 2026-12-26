@@ -16,7 +16,6 @@ const THUMB: &str = concat!(
     "group-focus-visible/switch:ring-[3px] group-focus-visible/switch:ring-ring/25",
 );
 
-/// A large thumb riding over a thin track, in the Material 2 manner.
 #[component]
 pub fn Switch06() -> Element {
     let id = use_id();

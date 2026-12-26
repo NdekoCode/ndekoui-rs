@@ -24,15 +24,10 @@ use self::tool_pills::ToolPills;
 
 const COLOUR_LAYER: &str = "pointer-events-none absolute inset-0 transition-opacity delay-200 duration-200 [clip-path:inset(0_calc(50%_-_3rem)_round_3rem)] data-[open=true]:opacity-0 data-[open=true]:delay-0 data-[open=true]:duration-100";
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the selector of what it focuses.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Focuses what the selector finds in the block once the page has drawn it.
-/// A script moves the focus, since Dioxus desktop and mobile run Rust
-/// outside the webview.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`)?.focus();
@@ -69,7 +64,6 @@ fn open_tool_of(open_id: Option<ToolId>) -> Option<&'static Tool> {
     tool_of(id)
 }
 
-/// The selector of the pill of the tool `id`.
 fn pill_selector_of(id: ToolId) -> Option<String> {
     let tool = tool_of(id)?;
     let selector = format!("[data-tool=\"{}\"]", tool.slug);
@@ -87,9 +81,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = document::eval(&source);
 }
 
-/// Rows of tool tiles drift behind a window that shows them in colour once
-/// connected. A press opens a tool: the window grows into its panel, with
-/// a connect button that morphs, and the pills below keep count.
 #[component]
 pub fn Integrations04() -> Element {
     let session = use_session(SessionConfig::new(
@@ -118,7 +109,6 @@ pub fn Integrations04() -> Element {
     let count_line = format!("of {} connected", TOOLS.len());
     let is_connect_pressed = session.pressed() == Some("connect");
 
-    // The tool connects on its own a moment after Connect, whoever pressed.
     use_cleanup_effect(move || {
         if !is_connecting() {
             return;

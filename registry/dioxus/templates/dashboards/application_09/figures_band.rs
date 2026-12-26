@@ -64,8 +64,6 @@ fn dot_class_of(has_dot: bool) -> String {
     cn(&[DOT, "opacity-0"])
 }
 
-/// One figure: its label, with a dot while it waits on the person, the
-/// number, and a line under it.
 #[component]
 fn Figure(
     label: &'static str,
@@ -86,8 +84,6 @@ fn Figure(
     }
 }
 
-/// The four figures of the week: runs today, what needs the person, the
-/// hours saved and the spend.
 #[component]
 pub fn FiguresBand(
     runs_today: u32,

@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};
 
-/// A short hint that says what the button does not show.
 #[component]
 pub fn Tooltip01() -> Element {
     let number_value = 0u32;

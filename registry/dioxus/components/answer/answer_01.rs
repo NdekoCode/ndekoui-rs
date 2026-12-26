@@ -132,7 +132,6 @@ const TURN_TRANSITION: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 const PILL_FADE_TRANSITION: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
-/// A turn fades out of the flow while the next one fades in.
 const TURN_FADE: PresenceMotion = PresenceMotion {
     initial: HIDDEN,
     animate: SHOWN,
@@ -163,19 +162,15 @@ const PILL_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A page an answer cites.
 #[derive(Clone, Debug, PartialEq)]
 struct AnswerSource {
     id: &'static str,
     site: &'static str,
     title: &'static str,
     href: String,
-    /// The line of the page the answer leans on.
     quote: &'static str,
 }
 
-/// A piece of a streamed answer: a word, a citation mark or a paragraph
-/// break.
 #[derive(Clone, Debug, PartialEq)]
 enum AnswerToken {
     Word(String),
@@ -183,8 +178,6 @@ enum AnswerToken {
     Break,
 }
 
-/// A token of a paragraph, with its place in the answer and in the
-/// paragraph.
 #[derive(Clone, Debug, PartialEq)]
 struct PlacedToken {
     index: usize,
@@ -192,14 +185,12 @@ struct PlacedToken {
     token: AnswerToken,
 }
 
-/// What a citation mark hands its card.
 #[derive(Clone, Debug, PartialEq)]
 struct CitationPayload {
     number: usize,
     source: AnswerSource,
 }
 
-/// A cited source shown as a pill under the answer.
 #[derive(Clone, Debug, PartialEq)]
 struct Pill {
     number: usize,
@@ -231,7 +222,6 @@ enum AnswerId {
 }
 
 impl AnswerId {
-    /// Its place in `ANSWERS`.
     const fn index(self) -> usize {
         match self {
             Self::PalletFee => 0,
@@ -255,19 +245,16 @@ const FOLLOW_UP_ORDER: [AnswerId; 3] = [
     AnswerId::Announced,
 ];
 
-/// A canned answer: the question, the search, the text and its sources.
 struct CannedAnswer {
     id: AnswerId,
     question: &'static str,
     query: &'static str,
     text: &'static str,
     found: Vec<AnswerSource>,
-    /// Source ids in mark order.
     cited: Vec<&'static str>,
     follow_ups: Vec<AnswerId>,
 }
 
-/// A question asked: the current one, or one folded above it.
 #[derive(Clone, Debug, PartialEq)]
 struct Turn {
     id: String,
@@ -275,7 +262,6 @@ struct Turn {
     answer_id: AnswerId,
 }
 
-/// An earlier question, as it stood when the next one was asked.
 #[derive(Clone, Debug, PartialEq)]
 struct TurnRecord {
     id: String,
@@ -285,7 +271,6 @@ struct TurnRecord {
     shown_tokens: usize,
 }
 
-/// The follow-up questions offered once an answer is done.
 #[derive(Clone, Debug, PartialEq)]
 struct FollowUps {
     key: String,
@@ -470,7 +455,6 @@ fn announced_answer() -> CannedAnswer {
     }
 }
 
-/// The answers in `AnswerId` order.
 fn answers() -> Vec<CannedAnswer> {
     vec![
         pallet_fee_answer(),
@@ -503,7 +487,6 @@ fn is_not_digit(character: char) -> bool {
     !character.is_ascii_digit()
 }
 
-/// The numbers of the `[n]` marks in `piece`.
 fn cite_numbers_of(piece: &str) -> Vec<usize> {
     let mut numbers = Vec::new();
     let mut rest = piece;
@@ -545,8 +528,6 @@ fn tokens_of_piece(piece: &str) -> Vec<AnswerToken> {
     tokens
 }
 
-/// "fee.[1] Before" gives the word "fee.", the mark 1 and the word
-/// "Before"; a blank line starts a paragraph.
 fn tokens_of(text: &str) -> Vec<AnswerToken> {
     let mut tokens = Vec::new();
     let paragraphs = text.split(PARAGRAPH_BREAK);
@@ -750,7 +731,6 @@ fn call_status_of(status: StepStatus) -> CallStatus {
     }
 }
 
-/// What a step says before, while and after it runs, and once stopped.
 struct StepWording {
     upcoming: String,
     running: String,
@@ -992,8 +972,6 @@ fn first_index_of(paragraph: &[PlacedToken]) -> usize {
     paragraph.first().map_or(0, |placed| placed.index)
 }
 
-/// The current turn as its row draws it: a leaving row keeps the last one
-/// it had.
 #[derive(Clone, Debug, PartialEq)]
 struct TurnItem {
     turn: Turn,
@@ -1001,7 +979,6 @@ struct TurnItem {
     feedback: Option<Feedback>,
 }
 
-/// A paragraph of the answer, keyed by its first token.
 #[derive(Clone, Debug, PartialEq)]
 struct ParagraphView {
     start: usize,
@@ -1016,7 +993,6 @@ fn cited_by_answer() -> Vec<Vec<AnswerSource>> {
 
 static CITED: LazyLock<Vec<Vec<AnswerSource>>> = LazyLock::new(cited_by_answer);
 
-/// The cited sources of an answer, in mark order.
 fn cited_for(id: AnswerId) -> &'static [AnswerSource] {
     let index = id.index();
     &CITED[index]
@@ -1117,8 +1093,6 @@ fn first_turn() -> Turn {
     }
 }
 
-/// A citation mark in the answer: a link to its source that opens the
-/// source's card, and lights its pill.
 #[component]
 fn CitationMark(
     number: usize,
@@ -1136,8 +1110,6 @@ fn CitationMark(
     let href = source.href.clone();
     let payload_value = CitationPayload { number, source };
     let payload = PreviewCardPayload::new(payload_value);
-    // The card's link takes no pointer or focus handlers of its own, so
-    // they join its attributes.
     let light_on_pointer =
         dioxus_elements::events::onpointerenter(move |_: PointerEvent| lit.set(Some(number)));
     let dim_on_pointer =
@@ -1169,7 +1141,6 @@ fn CitationMark(
     }
 }
 
-/// The card of a citation: its site, title and the line quoted.
 #[component]
 fn CitationBody(payload: CitationPayload) -> Element {
     let CitationPayload { number, source } = payload;
@@ -1189,7 +1160,6 @@ fn CitationBody(payload: CitationPayload) -> Element {
     }
 }
 
-/// The card the citation marks open, placed over the mark that opened it.
 #[component]
 fn CitationPopup(card: PreviewCardHandle<CitationPayload>) -> Element {
     let positioner_class = cn(&["z-50", POPOVER_GLIDE]);
@@ -1216,7 +1186,6 @@ fn CitationPopup(card: PreviewCardHandle<CitationPayload>) -> Element {
     }
 }
 
-/// One cited source under the answer.
 #[component]
 fn PillRow(
     pill: Pill,
@@ -1260,7 +1229,6 @@ fn PillRow(
     }
 }
 
-/// The sources cited so far, as pills that light with their marks.
 #[component]
 fn SourcePills(
     sources: &'static [AnswerSource],
@@ -1291,7 +1259,6 @@ fn SourcePills(
     }
 }
 
-/// A word of the answer, or a citation mark.
 #[component]
 fn TokenView(
     placed: PlacedToken,
@@ -1326,7 +1293,6 @@ fn TokenView(
     }
 }
 
-/// One paragraph of the answer, with the caret while it streams last.
 #[component]
 fn AnswerParagraph(
     tokens: Vec<PlacedToken>,
@@ -1353,14 +1319,10 @@ fn AnswerParagraph(
     }
 }
 
-/// An answer whose citation marks open their source's card, with the cited
-/// sources as pills under it.
 #[component]
 fn CitedAnswer(
     tokens: &'static [AnswerToken],
-    /// The cited sources in mark order: mark 1 is the first.
     sources: &'static [AnswerSource],
-    /// How many tokens have streamed so far.
     shown_tokens: usize,
     is_streaming: bool,
 ) -> Element {
@@ -1388,7 +1350,6 @@ fn CitedAnswer(
     }
 }
 
-/// Where a step stands, or the dashed ring once it was stopped.
 #[component]
 fn StepGlyph(status: StepStatus) -> Element {
     if status == StepStatus::Skipped {
@@ -1405,7 +1366,6 @@ fn StepGlyph(status: StepStatus) -> Element {
     }
 }
 
-/// A source the search found.
 #[component]
 fn FoundRow(source: AnswerSource, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -1425,7 +1385,6 @@ fn FoundRow(source: AnswerSource, presence: PresenceRow, motion: PresenceMotion)
     }
 }
 
-/// The sources the search found so far.
 #[component]
 fn FoundList(found: Vec<AnswerSource>, motion: PresenceMotion) -> Element {
     let list = use_presence_list(
@@ -1448,7 +1407,6 @@ fn FoundList(found: Vec<AnswerSource>, motion: PresenceMotion) -> Element {
     }
 }
 
-/// One step of the plan, and under the search, the query and what it found.
 #[component]
 fn StepRow(
     id: String,
@@ -1481,12 +1439,9 @@ fn StepRow(
     }
 }
 
-/// The steps of an answer folded into one rolling line: what it searched,
-/// read and wrote, with the clock while it looks.
 #[component]
 fn AnswerSteps(
     plan: Vec<PlanStep>,
-    /// What the search query was, shown under the first step.
     query: &'static str,
     found: Vec<AnswerSource>,
     cite_count: usize,
@@ -1547,7 +1502,6 @@ fn AnswerSteps(
     }
 }
 
-/// An icon action under the answer, with its own tooltip.
 #[component]
 fn ActionButton(
     tooltip: &'static str,
@@ -1573,7 +1527,6 @@ fn ActionButton(
     }
 }
 
-/// Copy, regenerate and rate the answer.
 #[component]
 fn AnswerActions(
     copy_text: String,
@@ -1618,7 +1571,6 @@ fn AnswerActions(
     }
 }
 
-/// The question asked, on the right.
 #[component]
 fn QuestionBubble(question: String) -> Element {
     rsx! {
@@ -1628,7 +1580,6 @@ fn QuestionBubble(question: String) -> Element {
     }
 }
 
-/// The question, the steps, the answer and its actions of one turn.
 #[component]
 fn TurnBody(
     turn: Turn,
@@ -1695,8 +1646,6 @@ fn TurnBody(
     }
 }
 
-/// The current turn, fading in, at rest, or fading out of the flow and
-/// holding what it showed once the next question comes.
 #[component]
 fn TurnRow(
     item: TurnItem,
@@ -1730,7 +1679,6 @@ fn TurnRow(
     }
 }
 
-/// An earlier question, folded to one line that opens on its answer.
 #[component]
 fn EarlierTurn(record: TurnRecord) -> Element {
     let mut is_open = use_signal(|| false);
@@ -1779,7 +1727,6 @@ fn EarlierTurn(record: TurnRecord) -> Element {
     }
 }
 
-/// An earlier question, folding into the list above the current one.
 #[component]
 fn EarlierRow(record: TurnRecord, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -1795,7 +1742,6 @@ fn EarlierRow(record: TurnRecord, presence: PresenceRow, motion: PresenceMotion)
     }
 }
 
-/// The follow-up questions offered once the answer is done.
 #[component]
 fn FollowUpsRow(
     item: FollowUps,
@@ -1834,7 +1780,6 @@ fn FollowUpsRow(
     }
 }
 
-/// The field for the next question, whose key stops the answer under way.
 #[component]
 fn Composer(
     draft: String,
@@ -1901,8 +1846,6 @@ fn Composer(
     }
 }
 
-/// Follows whether a share of the piece shows, once its root carries the
-/// mark its kept height gives it after mount.
 #[component]
 fn ViewWatch(selector: String, is_in_view: Signal<bool>) -> Element {
     let seen = use_in_view(selector, IN_VIEW_SHARE);
@@ -1911,10 +1854,6 @@ fn ViewWatch(selector: String, is_in_view: Signal<bool>) -> Element {
     rsx! {}
 }
 
-/// A search answer that streams with citations: it searches, reads and
-/// writes in a line that unfolds into its steps, each mark opens its
-/// source's card, and follow-up questions start a new turn while the
-/// earlier ones fold above.
 #[component]
 pub fn Answer01() -> Element {
     let mut turn = use_signal(first_turn);
@@ -1933,8 +1872,6 @@ pub fn Answer01() -> Element {
     let motion = row_presence_of(should_reduce_motion());
     let current = turn();
     let is_active = is_in_view() && !is_stopped();
-    // One run per answer: each plays its own script, and only the current
-    // turn's run plays.
     let runs = ANSWER_IDS.map(|id| {
         let is_current = current.answer_id == id;
         let options = RunScriptOptions {

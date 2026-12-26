@@ -173,7 +173,6 @@ fn file_row_of(file: &'static ProjectFile) -> Element {
     }
 }
 
-/// What the project is, its milestones, the latest activity and the team.
 #[component]
 pub fn OverviewPanel() -> Element {
     let list_class = cn(&[SURFACE, LIST]);
@@ -214,7 +213,6 @@ pub fn OverviewPanel() -> Element {
     }
 }
 
-/// The open tasks first, each with its state, due date and owner.
 #[component]
 pub fn TasksPanel() -> Element {
     let list_class = cn(&[SURFACE, LIST]);
@@ -233,7 +231,6 @@ pub fn TasksPanel() -> Element {
     }
 }
 
-/// The project's files, with who changed them last and their size.
 #[component]
 pub fn FilesPanel() -> Element {
     let list_class = cn(&[SURFACE, LIST]);
@@ -246,7 +243,6 @@ pub fn FilesPanel() -> Element {
     }
 }
 
-/// Everything the team did on the project, latest first.
 #[component]
 pub fn ActivityPanel() -> Element {
     let list_class = cn(&[SURFACE, LIST]);

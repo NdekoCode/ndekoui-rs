@@ -58,7 +58,6 @@ fn ToolPill(
     }
 }
 
-/// A pill per tool that opens it, green with a check once connected.
 #[component]
 pub fn ToolPills(
     connected: Vec<ToolId>,

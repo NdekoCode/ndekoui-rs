@@ -11,8 +11,6 @@ fn unread_count_of(items: &[InboxItem]) -> usize {
     unread.count()
 }
 
-/// The inbox as a page: how many notifications wait, a way to read them
-/// all, and the list.
 #[component]
 pub fn InboxPage(
     items: Signal<Vec<InboxItem>>,

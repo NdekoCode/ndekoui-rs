@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::ChevronRightIcon;
 
 use crate::components::ui::button::Button;
 
-/// A primary pill with a tinted cap holding the forward chevron.
 #[component]
 pub fn Button42() -> Element {
     rsx! {

@@ -62,7 +62,6 @@ const AGENTS: [PulseAgent; 3] = [
     },
 ];
 
-/// One agent's part of the close, beside its mark.
 struct Duty {
     name: &'static str,
     series: SeriesSlot,
@@ -87,9 +86,6 @@ const DUTIES: [Duty; 3] = [
     },
 ];
 
-/// A section where one planner hands each part of a month-end close to an
-/// agent: three duties with the mark of each agent, beside a pulse that runs
-/// from the planner to the agents and out to the tools each one was given.
 #[component]
 pub fn Features05() -> Element {
     rsx! {

@@ -2,8 +2,6 @@ use crate::components::hooks::use_session::{SessionStep, StepBy};
 
 use super::data::{DONE_AT_FIRST, STEPS, StepId, WORKSPACE_NAME, step_of};
 
-/// The guide is a card, a pill once snoozed, a short message once every
-/// step is done, or put away.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum View {
     Card,
@@ -27,14 +25,10 @@ pub enum StepStatus {
 
 #[derive(Clone, PartialEq)]
 pub struct ChecklistState {
-    /// The steps that are done, in the order they were done.
     pub done: Vec<StepId>,
     pub open_id: Option<StepId>,
-    /// The how-to that is unfolded inside the open step.
     pub how_to_id: Option<StepId>,
     pub view: View,
-    /// Who did the last step: the message that follows only fades for the
-    /// one who brought it up.
     pub completed_by: Option<Source>,
     pub spoken: String,
 }
@@ -54,8 +48,6 @@ type Step = SessionStep<ChecklistState, ChecklistAction>;
 
 pub const TOTAL: usize = STEPS.len();
 
-/// The steps are done in order: the first one that is not done is the
-/// current one.
 pub fn current_of(done: &[StepId]) -> Option<StepId> {
     let current = STEPS.iter().find(|step| !done.contains(&step.id));
     let step = current?;
@@ -118,8 +110,6 @@ fn how_to_toggled(state: &ChecklistState, id: StepId) -> ChecklistState {
     }
 }
 
-/// Doing the current step ticks it, and the next one unlocks and opens.
-/// After the last one the card says so.
 fn step_completed(state: &ChecklistState, id: StepId, source: Source) -> ChecklistState {
     if current_of(&state.done) != Some(id) {
         return state.clone();
@@ -212,8 +202,6 @@ pub fn reducer(state: &ChecklistState, action: &ChecklistAction) -> ChecklistSta
     }
 }
 
-/// How long the message that everything is done stays before the card
-/// fades.
 pub const COMPLETE_FOR_MS: u64 = 3600;
 
 fn completes(after: f64, id: StepId, press: &'static str) -> Step {
@@ -223,8 +211,6 @@ fn completes(after: f64, id: StepId, press: &'static str) -> Step {
         .press(press)
 }
 
-/// Two steps are done with their how-to read first: the state the guide
-/// rests in.
 fn first_steps() -> Vec<Step> {
     let read_how_to = ChecklistAction::HowToToggled("invite");
     vec![
@@ -235,10 +221,6 @@ fn first_steps() -> Vec<Step> {
     ]
 }
 
-/// A person does every step, so they are the demonstration's: the guide is
-/// snoozed into its pill and brought back, then the last steps are done. The
-/// fade that follows is the card's own doing, and it plays even when a
-/// person took over while the message was up.
 pub fn script() -> Vec<Step> {
     let mut steps = first_steps();
     let fade = ChecklistAction::CompletionFaded(Source::Demo);
@@ -257,8 +239,6 @@ pub fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion two of five steps are done and the third is open,
-/// with its button to press.
 pub fn resting() -> ChecklistState {
     let mut state = initial();
     for step in first_steps() {

@@ -10,7 +10,6 @@ use super::parts::page::use_scene;
 use super::parts::rounded::ROUNDED_JS;
 use super::parts::use_hover::use_hover;
 
-/// What a demonstration asks of a `ParallaxCard`.
 #[derive(Clone, Copy, PartialEq)]
 enum LeanRequest {
     Towards { across: f64, down: f64 },
@@ -19,32 +18,20 @@ enum LeanRequest {
 
 const DEFAULT_DEPTH_PX: f64 = 12.0;
 
-/// The picture moves the whole depth.
 const PICTURE_SHARE: f64 = 0.75;
 
-/// The message that settles the card back, keeping a keyboard lift.
 const REST_MESSAGE: f64 = 1.0;
 
 const TOWARDS_MESSAGE: f64 = 0.0;
 
 const CARD: &str = "focus-visible:ring-ring/25 focus-visible:ring-offset-background block w-full max-w-[18rem] rounded-xl transition-[scale] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] focus-visible:ring-offset-4 active:scale-[0.98]";
 
-/// Where the body takes the follower's code.
 const FOLLOWER_SLOT: &str = "__FOLLOWER__";
 
-/// Where the body takes the rounding's code.
 const ROUNDED_SLOT: &str = "__ROUNDED__";
 
-/// Where the body takes the depth, in pixels.
 const DEPTH_SLOT: &str = "__DEPTH__";
 
-/// The card's lean, run in the page. The card leans away from the pointer:
-/// every layer moves the other way, the deeper ones further. Each layer
-/// moves a share of the depth: the surface a quarter, the text a quarter,
-/// the picture three quarters; the surface grows by 2% as it lifts. A
-/// pointer is followed closely, a demonstration glides. A message
-/// `[0, across, down]` leans it towards a place in shares of the card from
-/// its centre, and `[1]` settles it back.
 const LEAN_SCRIPT: &str = r#"(card) => {
   __FOLLOWER__
   __ROUNDED__
@@ -151,7 +138,6 @@ const LEAN_SCRIPT: &str = r#"(card) => {
   };
 }"#;
 
-/// Under reduced motion the card stays still, so no script runs.
 fn script_of(is_still: bool, depth: f64) -> Option<String> {
     if is_still {
         return None;
@@ -170,8 +156,6 @@ fn message_of(request: LeanRequest) -> Vec<f64> {
     vec![TOWARDS_MESSAGE, across, down]
 }
 
-/// The picture is larger than its frame by the furthest it travels, so its
-/// edge never shows.
 fn picture_style_of(picture: &str, depth: f64) -> String {
     let travel = (depth * PICTURE_SHARE).ceil();
     let bleed = travel + 2.0;
@@ -179,16 +163,12 @@ fn picture_style_of(picture: &str, depth: f64) -> String {
     format!("background-image:url({picture});inset:{inset}px")
 }
 
-/// Leans a `ParallaxCard` from outside, for a demonstration: make one with
-/// `use_parallax_card` and hand it to the card's `handle`.
 #[derive(Clone, Copy, PartialEq)]
 struct ParallaxCardHandle {
     request: Signal<Option<LeanRequest>>,
 }
 
 impl ParallaxCardHandle {
-    /// Leans the card as if the pointer stood at this place, in shares of
-    /// the card from its centre, -0.5 to 0.5.
     fn lean_towards(&self, across: f64, down: f64) {
         let asked = LeanRequest::Towards { across, down };
         let mut request = self.request;
@@ -201,36 +181,19 @@ impl ParallaxCardHandle {
     }
 }
 
-/// A handle that leans a `ParallaxCard`.
 fn use_parallax_card() -> ParallaxCardHandle {
     let request = use_signal(|| None);
     ParallaxCardHandle { request }
 }
 
-/// A card that leans away from the pointer: its surface shifts a few pixels
-/// and grows to 102% while the text and the picture move further, so they
-/// read at three depths. One animation frame runs while it moves and none
-/// at rest; it stays still under a finger and under reduced motion.
 #[component]
 fn ParallaxCard(
     #[props(into)] href: String,
     #[props(into)] title: String,
-    /// A short line above the title: what the card opens and how long it
-    /// takes.
-    #[props(into)]
-    kicker: Option<String>,
-    /// The picture at the top of the card. It bleeds past the edges of its
-    /// frame and travels the furthest.
-    #[props(into)]
-    picture: String,
-    /// Who wrote it. Their picture is drawn from their name.
-    #[props(into)]
-    author: Option<String>,
-    /// How far the picture travels at the edge of the card, in pixels. The
-    /// surface moves a quarter of it and the text half.
-    #[props(default = DEFAULT_DEPTH_PX)]
-    depth: f64,
-    /// Leans the card from outside, for a demonstration.
+    #[props(into)] kicker: Option<String>,
+    #[props(into)] picture: String,
+    #[props(into)] author: Option<String>,
+    #[props(default = DEFAULT_DEPTH_PX)] depth: f64,
     handle: Option<ParallaxCardHandle>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -287,8 +250,6 @@ fn ParallaxCard(
     }
 }
 
-/// A link card to a travel story that leans away from the pointer, its
-/// picture, surface and text at three depths.
 #[component]
 pub fn Effect02() -> Element {
     let card = use_parallax_card();
@@ -307,8 +268,6 @@ pub fn Effect02() -> Element {
     let is_autoplaying = autoplay.is_autoplaying();
     let is_hovered = hover.is_hovered();
     let is_demo_stopped = !is_autoplaying && !is_hovered;
-    // A lean the demonstration leaves when a person takes over settles
-    // back: a keyboard has no pointer to undo it.
     use_effect(use_reactive!(|is_demo_stopped| {
         if is_demo_stopped {
             card.rest();

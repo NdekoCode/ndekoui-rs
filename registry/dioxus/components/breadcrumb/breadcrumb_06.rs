@@ -5,7 +5,6 @@ use crate::components::ui::breadcrumb::{
     Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
 };
 
-/// A trail separated by middle dots.
 #[component]
 pub fn Breadcrumb06() -> Element {
     rsx! {

@@ -5,7 +5,6 @@ use crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTr
 
 const LINK: &str = "text-primary-ink rounded-sm text-[13px] font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-/// A changelog link that previews a cover, a title and a summary.
 #[component]
 pub fn Tooltip06() -> Element {
     rsx! {

@@ -4,20 +4,14 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// What the card does under the pointer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HoverEffect {
-    /// The image grows a little.
     Zoom,
-    /// A panel with the meta rises over the image.
     Rise,
-    /// The card tilts toward the pointer, with a light along its edge.
     Tilt,
-    /// A line draws itself around the card.
     Trace,
 }
 
-/// The picture at the top of a card.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HoverEffectCardImage {
     pub src: String,
@@ -66,15 +60,12 @@ const TILT_DEGREES: f64 = 7.0;
 
 const TILT_SPRING: SpringOptions = SpringOptions::physical(260.0, 32.0, 1.0);
 
-/// The pointer's place when it is away: the middle of the card.
 const CENTRE: f64 = 0.5;
 
 const CARD_RADIUS: f64 = 14.0;
 
 const TRACE_STROKE: f64 = 1.5;
 
-/// The card's perspective, with its rotations once it has any, as motion
-/// writes them.
 fn tilt_style_of(ratio_x: f64, ratio_y: f64) -> String {
     let full_turn = TILT_DEGREES * 2.0;
     let rotate_x = TILT_DEGREES - full_turn * ratio_y;
@@ -89,7 +80,6 @@ fn tilt_style_of(ratio_x: f64, ratio_y: f64) -> String {
     format!("transform:{transform}")
 }
 
-/// The light along the edge, under the pointer.
 fn edge_light_style_of(ratio_x: f64, ratio_y: f64) -> String {
     let light_x = ratio_x * 100.0;
     let light_y = ratio_y * 100.0;
@@ -99,7 +89,6 @@ fn edge_light_style_of(ratio_x: f64, ratio_y: f64) -> String {
     format!("background:{light};{EDGE_MASK}")
 }
 
-/// The outline of a card, inside its edge by half the stroke.
 fn rounded_outline_of(size: MeasuredSize) -> String {
     let inset = TRACE_STROKE / 2.0;
     let r = CARD_RADIUS - inset;
@@ -114,7 +103,6 @@ fn rounded_outline_of(size: MeasuredSize) -> String {
     )
 }
 
-/// Sends the mouse's place on the card, from 0 to 1 on each side.
 const FOLLOW_MOUSE: &str = r#"
 listen(element, "pointermove", (event) => {
   if (event.pointerType !== "mouse") {
@@ -127,19 +115,13 @@ listen(element, "pointermove", (event) => {
 });
 "#;
 
-/// A link card that answers the pointer with one of four effects.
 #[component]
 pub fn HoverEffectCard(
-    /// What the card does under the pointer.
     effect: HoverEffect,
-    /// Where the card leads.
-    #[props(into)]
-    href: Option<String>,
+    #[props(into)] href: Option<String>,
     #[props(into)] title: String,
     #[props(into)] description: Option<String>,
-    /// A line under the text, or the panel that rises over the image.
     meta: Option<Element>,
-    /// The picture at the top of the card.
     image: Option<HoverEffectCardImage>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -174,7 +156,6 @@ pub fn HoverEffectCard(
     }
 }
 
-/// The image, over the whole of its frame.
 #[component]
 fn CardImage(image: HoverEffectCardImage, #[props(default)] class: &'static str) -> Element {
     rsx! {
@@ -182,7 +163,6 @@ fn CardImage(image: HoverEffectCardImage, #[props(default)] class: &'static str)
     }
 }
 
-/// The image in its frame, if the card has one.
 #[component]
 fn CardPicture(
     image: Option<HoverEffectCardImage>,
@@ -197,7 +177,6 @@ fn CardPicture(
     }
 }
 
-/// The title, the text and the meta of a card.
 #[component]
 fn CardText(title: String, description: Option<String>, meta: Option<Element>) -> Element {
     rsx! {
@@ -213,7 +192,6 @@ fn CardText(title: String, description: Option<String>, meta: Option<Element>) -
     }
 }
 
-/// The card that tilts toward the mouse.
 #[component]
 fn TiltCard(
     href: Option<String>,
@@ -259,7 +237,6 @@ fn TiltCard(
     }
 }
 
-/// The card a line draws itself around.
 #[component]
 fn TraceCard(
     href: Option<String>,

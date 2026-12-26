@@ -47,15 +47,12 @@ const QUESTION: &str = "Why does the total differ by a cent?";
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// Sends the caret of the field the sent selector finds, in UTF-16 units.
 const READ_CARET: &str = r#"
 const selector = await dioxus.recv();
 const field = document.querySelector(selector);
 dioxus.send(field ? field.selectionStart : null);
 "#;
 
-/// Puts the caret at the sent place once the page shows the new text,
-/// while the field has the focus.
 const PLACE_CARET: &str = r#"
 const [selector, caret] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -90,7 +87,6 @@ struct MentionItem {
     kind: MentionKind,
     name: &'static str,
     path: &'static str,
-    /// An estimate of what the item adds to the context.
     tokens: u32,
 }
 
@@ -99,7 +95,6 @@ struct MentionMessage {
     mentions: Vec<MentionItem>,
 }
 
-/// The `@` word the caret is in, in UTF-16 units as the field counts.
 #[derive(Clone, PartialEq)]
 struct MentionToken {
     start: usize,
@@ -114,7 +109,6 @@ struct MentionGroup {
     items: Vec<MentionItem>,
 }
 
-/// The text once the `@` word is taken out, and where the caret goes.
 struct TextEdit {
     text: String,
     caret: usize,
@@ -200,7 +194,6 @@ struct ComposerActions {
     pick_highlighted: Callback<()>,
 }
 
-/// Moves, jumps and picks from outside, for a demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct MentionComposerHandle {
     actions: CopyValue<Option<ComposerActions>>,
@@ -264,7 +257,6 @@ fn kind_icon_of(kind: MentionKind) -> Element {
     }
 }
 
-/// The count written as `Intl.NumberFormat('en-US')` writes it: `1,240`.
 fn token_text_of(tokens: u32) -> String {
     let options = NumberFormatOptions::new();
     let format = NumberFormat::new(NumberLocale::EnUs, &options);
@@ -287,8 +279,6 @@ fn utf16_length_of(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// The byte index of `text` at `units` UTF-16 units, as the field counts
-/// its caret; the end of the text past it.
 fn byte_index_of(text: &str, units: usize) -> usize {
     let mut counted = 0;
     for (index, letter) in text.char_indices() {
@@ -300,8 +290,6 @@ fn byte_index_of(text: &str, units: usize) -> usize {
     text.len()
 }
 
-/// The `@` word that ends at the caret: an `@` that starts a word, and no
-/// space after it.
 fn mention_token_at(value: &str, cursor: usize) -> Option<MentionToken> {
     let cursor_index = byte_index_of(value, cursor);
     let before = &value[..cursor_index];
@@ -327,8 +315,6 @@ fn mention_token_at(value: &str, cursor: usize) -> Option<MentionToken> {
     Some(token)
 }
 
-/// The token at the caret, or at the end of the text when no caret is
-/// known.
 fn token_of(value: &str, caret: Option<usize>) -> Option<MentionToken> {
     let length = utf16_length_of(value);
     let chosen = caret.unwrap_or(length);
@@ -336,7 +322,6 @@ fn token_of(value: &str, caret: Option<usize>) -> Option<MentionToken> {
     mention_token_at(value, cursor)
 }
 
-/// The text without the `@` word, one space kept where two would meet.
 fn text_without_token(value: &str, token: &MentionToken) -> TextEdit {
     let start_index = byte_index_of(value, token.start);
     let end_index = byte_index_of(value, token.end);
@@ -355,8 +340,6 @@ fn text_without_token(value: &str, token: &MentionToken) -> TextEdit {
     TextEdit { text, caret }
 }
 
-/// At the end of the text the caret is left unset, so text written from
-/// outside still lands after it.
 fn caret_after_of(edit: &TextEdit) -> Option<usize> {
     let is_at_end = edit.caret >= utf16_length_of(&edit.text);
     if is_at_end {
@@ -465,7 +448,6 @@ fn query_of(token: Option<&MentionToken>) -> String {
     token.query.clone()
 }
 
-/// The caret of the field the selector finds, when the page can tell.
 async fn caret_of(selector: String) -> Option<usize> {
     let script = document::eval(READ_CARET);
     let sent = script.send(selector);
@@ -481,7 +463,6 @@ fn place_caret(selector: String, caret: usize) {
     let _ = script.send((selector, caret));
 }
 
-/// One thing to attach, with the typed part of its name and path marked.
 #[component]
 fn OptionRow(
     item: MentionItem,
@@ -525,8 +506,6 @@ fn OptionRow(
     }
 }
 
-/// The things that match, grouped by kind, with the keys of the list
-/// under them.
 #[component]
 fn MentionList(
     groups: Vec<MentionGroup>,
@@ -592,8 +571,6 @@ fn MentionList(
     }
 }
 
-/// One attached thing, its tile arriving from the list row it was picked
-/// from.
 #[component]
 fn MentionChip(
     item: MentionItem,
@@ -631,7 +608,6 @@ fn MentionChip(
     }
 }
 
-/// The count of what is attached and its tokens, or what `@` does.
 #[component]
 fn MentionSummary(mentions: Vec<MentionItem>) -> Element {
     let count = mentions.len();
@@ -655,17 +631,13 @@ fn MentionSummary(mentions: Vec<MentionItem>) -> Element {
     }
 }
 
-/// A composer where `@` lists files, symbols, diffs, docs and pages to
-/// attach; each one picked becomes a chip above the text.
 #[component]
 fn MentionComposer(
     value: Signal<String>,
     mentions: Signal<Vec<MentionItem>>,
-    /// Shows the list without focus, for a demonstration.
     shows_unfocused: bool,
     on_send: EventHandler<MentionMessage>,
     handle: MentionComposerHandle,
-    /// The key a demonstration is holding down in the list.
     pressed_key: Option<ListKey>,
 ) -> Element {
     let mut value = value;
@@ -878,8 +850,6 @@ fn MentionComposer(
 
     rsx! {
         div { class: "relative flex w-full flex-col gap-2",
-            // React follows the caret on each selection change; clicks in
-            // the field are caught here, keys on the field itself.
             div { class: SHELL, onmouseup: move |_| follow_selection(),
                 AnimatedSize {
                     ul { aria_label: "Attached context", class: chips_class,
@@ -974,8 +944,6 @@ fn footnote_of(sent_count: usize) -> String {
     "Illustrative token estimates on sample files".to_string()
 }
 
-/// The composer typing two mentions on its own: one picked with the
-/// arrows, one by jumping to its group with Tab.
 #[component]
 fn MentionDemo(is_resting: bool) -> Element {
     let mut value = use_signal(|| starting_value_of(is_resting));
@@ -1042,15 +1010,10 @@ fn MentionDemo(is_resting: bool) -> Element {
     }
 }
 
-/// A composer where `@` attaches files, symbols, diffs, docs and pages,
-/// each picked from a grouped list and kept as a chip with its token
-/// estimate.
 #[component]
 pub fn Prompt12() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_resting = should_reduce_motion();
-    // A change of preference starts the demonstration again, at rest or
-    // playing.
     rsx! {
         MentionDemo { key: "{is_resting}", is_resting }
     }

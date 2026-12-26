@@ -9,8 +9,6 @@ const HEADER: [&str; 7] = [
 
 const FORMULA_PREFIXES: [char; 4] = ['=', '+', '-', '@'];
 
-/// Makes the file from what Rust sends, as React's `downloadCsv` does, and
-/// hands it to the download bar.
 const DOWNLOAD_SCRIPT: &str = r#"
 const [fileName, text] = await dioxus.recv();
 const file = new Blob([text], { type: "text/csv;charset=utf-8" });
@@ -22,8 +20,6 @@ link.click();
 window.setTimeout(() => URL.revokeObjectURL(url), 0);
 "#;
 
-/// Spreadsheet apps run a cell that starts with these characters as a
-/// formula.
 fn neutralized_cell_of(value: &str) -> String {
     let starts_like_formula = value.starts_with(FORMULA_PREFIXES);
     if starts_like_formula {
@@ -57,8 +53,6 @@ fn csv_row_of(account: &Account, owners: &Owners) -> Vec<String> {
     ]
 }
 
-/// One line per account, with the owner a person may have assigned since
-/// the page loaded.
 pub fn csv_rows_of(accounts: &[&'static Account], owners: &Owners) -> Vec<Vec<String>> {
     let header: Vec<String> = HEADER.iter().map(|cell| cell.to_string()).collect();
     let mut rows = vec![header];
@@ -67,8 +61,6 @@ pub fn csv_rows_of(accounts: &[&'static Account], owners: &Owners) -> Vec<Vec<St
     rows
 }
 
-/// Builds the file in the browser and hands it to the download bar: nothing
-/// leaves the page.
 pub fn download_csv(file_name: &str, rows: &[Vec<String>]) {
     let lines: Vec<String> = rows.iter().map(|row| csv_line_of(row)).collect();
     let text = lines.join("\n");

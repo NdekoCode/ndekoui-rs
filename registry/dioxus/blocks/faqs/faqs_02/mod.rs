@@ -11,8 +11,6 @@ use self::data::{CONTACT, QUESTIONS, SECTION};
 
 const FIRST_QUESTION_ID: &str = QUESTIONS[0].id;
 
-/// A centred heading, the questions on one card and a line that names who
-/// answers the rest.
 #[component]
 pub fn Faqs02() -> Element {
     let default_value = vec![FIRST_QUESTION_ID.to_string()];

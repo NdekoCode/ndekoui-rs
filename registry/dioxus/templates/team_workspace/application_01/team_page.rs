@@ -1,8 +1,3 @@
-//! The Team page: each member's card with the task they hold, its status
-//! and estimate, the time tracked today and an activity panel, the
-//! invitations still waiting below them, a search across both, and a
-//! popover that invites someone.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{SearchIcon, XIcon};
@@ -23,14 +18,12 @@ use super::member_card::{MemberActions, MemberCard};
 use super::member_parts::MEMBER_GRID;
 use super::use_team::TeamState;
 
-/// A row of the list: a member or an invitation still waiting.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Entry {
     Member(Member),
     Invitation(Invitation),
 }
 
-/// A column label above the cards, from xl.
 struct ColumnLabel {
     label: &'static str,
     is_figure: bool,
@@ -139,8 +132,6 @@ fn entry_key_of(entry: &Entry) -> String {
     }
 }
 
-/// The members, then the invitations, whose name or address holds the
-/// query.
 fn visible_entries_of(members: &[Member], invitations: &[Invitation], query: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for member in members {
@@ -191,7 +182,6 @@ fn column_class_of(index: usize, column: &ColumnLabel) -> String {
     cn(&[COLUMN, divider, alignment])
 }
 
-/// The labels of the columns, lined up with the cards' dividers.
 #[component]
 fn ColumnLabels() -> Element {
     let classes = cn(&[
@@ -212,7 +202,6 @@ fn ColumnLabels() -> Element {
     }
 }
 
-/// One row of the list, folding open as it joins and closing as it leaves.
 #[component]
 fn EntryRow(
     entry: Entry,
@@ -242,10 +231,6 @@ fn EntryRow(
     }
 }
 
-/// The Team page: each member's card with the task they hold, its status
-/// and estimate, the time tracked today and an activity panel, the
-/// invitations still waiting below them, a search across both, and a
-/// popover that invites someone.
 #[component]
 pub fn TeamPage(team: TeamState) -> Element {
     let mut query = use_signal(String::new);

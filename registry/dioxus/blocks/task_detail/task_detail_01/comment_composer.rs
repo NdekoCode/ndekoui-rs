@@ -18,13 +18,10 @@ fn trimmed_of(text: &str) -> String {
     trimmed.to_string()
 }
 
-/// Takes the focus off the field that has it.
 fn blur_field() {
     document::eval("document.activeElement?.blur()");
 }
 
-/// The comment field pinned under the feed; Cmd or Ctrl and Enter sends,
-/// Escape leaves the field without closing the drawer.
 #[component]
 pub fn CommentComposer(on_submit: EventHandler<String>) -> Element {
     let mut body = use_signal(String::new);

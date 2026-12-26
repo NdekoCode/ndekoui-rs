@@ -121,8 +121,6 @@ fn TaskClock(lane: LaneId, timespan: Timespan) -> Element {
     rsx! {}
 }
 
-/// A card keeps its layout id when it changes lane, so it travels from
-/// where it was drawn to its new place.
 #[component]
 fn TaskCard(
     task: BoardTask,
@@ -182,8 +180,6 @@ fn TaskCard(
 fn LaneColumn(
     lane: &'static Lane,
     tasks: Vec<BoardTask>,
-    /// Where every task sits: the cards that stay in the lane slide when it
-    /// changes.
     placement: String,
     group: TravelGroup,
     run: RunSnapshot,
@@ -228,8 +224,6 @@ fn LaneColumn(
     }
 }
 
-/// The plan as a board: each step in the lane of where it stands, and a
-/// card that changes lane travels there.
 #[component]
 pub fn Board(
     run: RunSnapshot,

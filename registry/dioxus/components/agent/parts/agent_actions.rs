@@ -27,7 +27,6 @@ fn approval_with_status_of<'a>(
     })
 }
 
-/// The approval the agent waits on, if any.
 pub fn pending_approval_of<'a>(
     approvals: &'a [ApprovalRequest],
     agent_id: &str,
@@ -35,7 +34,6 @@ pub fn pending_approval_of<'a>(
     approval_with_status_of(approvals, agent_id, ApprovalStatus::Pending)
 }
 
-/// The approval a person gave the agent, if any.
 pub fn approved_approval_of<'a>(
     approvals: &'a [ApprovalRequest],
     agent_id: &str,
@@ -50,13 +48,10 @@ fn tab_index_of(has_key_hints: bool) -> Option<i32> {
     None
 }
 
-/// What the actions show under an agent, each a row that enters and leaves.
 #[derive(Clone, Debug, PartialEq)]
 enum ActionRow {
-    /// Approve, with the title of the approval.
     Approve(String),
     Retry,
-    /// The trace of an approval given.
     Approved,
 }
 
@@ -94,10 +89,6 @@ fn action_rows_of(
     rows
 }
 
-/// Approve and Retry under an agent, and the trace of an approval given.
-/// Inside a tree the row keeps the focus and A or R decide: the buttons
-/// leave the tab order and show their key while the row, marked
-/// `group/row`, has visible focus.
 #[component]
 pub fn AgentActions(
     agent: RunAgent,
@@ -105,15 +96,9 @@ pub fn AgentActions(
     on_approve: Option<EventHandler<String>>,
     on_retry: Option<EventHandler<String>>,
     #[props(default)] has_key_hints: bool,
-    /// Called after Approve or Retry, once the pressed button is about to
-    /// leave.
     on_decided: Option<EventHandler<String>>,
-    /// Shows Approve held down, for a demonstration that presses it.
-    #[props(default)]
-    is_approve_pressed: bool,
-    /// Shows Retry held down, for a demonstration that presses it.
-    #[props(default)]
-    is_retry_pressed: bool,
+    #[props(default)] is_approve_pressed: bool,
+    #[props(default)] is_retry_pressed: bool,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = row_presence_of(should_reduce_motion());
@@ -175,8 +160,6 @@ pub fn AgentActions(
     }
 }
 
-/// Inside a tree, a key pressed on an action stays on it: it is not the
-/// row's key.
 fn kept_on_button(event: KeyboardEvent, has_key_hints: bool) {
     if !has_key_hints {
         return;
@@ -184,7 +167,6 @@ fn kept_on_button(event: KeyboardEvent, has_key_hints: bool) {
     event.stop_propagation();
 }
 
-/// The approval the agent waits on, and its Approve button.
 #[component]
 fn ApproveRow(
     title: String,
@@ -227,7 +209,6 @@ fn ApproveRow(
     }
 }
 
-/// The Retry button of a failed agent.
 #[component]
 fn RetryRow(
     agent_name: String,
@@ -270,7 +251,6 @@ fn RetryRow(
     }
 }
 
-/// The trace of an approval given.
 #[component]
 fn ApprovedRow(presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

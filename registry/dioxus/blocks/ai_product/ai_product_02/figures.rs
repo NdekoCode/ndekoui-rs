@@ -18,7 +18,6 @@ fn shown_of(is_rolled: bool, value: f64) -> f64 {
     f64::from(0)
 }
 
-/// One figure of the day: its label over its number.
 #[component]
 fn Figure(label: &'static str, children: Element) -> Element {
     rsx! {
@@ -29,8 +28,6 @@ fn Figure(label: &'static str, children: Element) -> Element {
     }
 }
 
-/// The day's runs, finished tasks, agents waiting and spend. The counts roll
-/// up from zero the first time the page is seen.
 #[component]
 pub fn Figures(is_rolled: bool, waiting: f64) -> Element {
     rsx! {

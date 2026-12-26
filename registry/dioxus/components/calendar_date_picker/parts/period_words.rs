@@ -1,6 +1,3 @@
-//! Periods read from what a person types: `last 2 weeks`, `q3`,
-//! `since sep 3`, `this month` or `sep`.
-
 use ndekoui_dioxus::date::CalendarDate;
 
 use super::typed_date::{
@@ -8,21 +5,16 @@ use super::typed_date::{
     month_number_of, read_typed_date, short_month_label_of,
 };
 
-/// Weeks start on Monday.
 const MONDAY: u32 = 1;
 
-/// The last day of a week, counted from its first.
 const LAST_DAY_OF_WEEK: i64 = 6;
 
 const MONTHS_PER_QUARTER: i32 = 3;
 
-/// The last month of a quarter, counted from its first.
 const LAST_MONTH_OF_QUARTER: i32 = 2;
 
-/// December, counted from January.
 const LAST_MONTH_OF_YEAR: i32 = 11;
 
-/// JavaScript's `Date` reads a year under 100 as one from 1900 on.
 const FIRST_FULL_YEAR: i32 = 100;
 
 const TWENTIETH_CENTURY: i32 = 1900;
@@ -37,14 +29,12 @@ const YEAR_DIGITS: usize = 4;
 
 const SINCE_LEAD: &str = "since ";
 
-/// Days from `from` to `to`, both included.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Period {
     pub from: CalendarDate,
     pub to: CalendarDate,
 }
 
-/// A period the panel offers as a row: what it reads and what it shows.
 pub struct PeriodPreset {
     pub phrase: &'static str,
     pub label: &'static str,
@@ -77,7 +67,6 @@ pub const PERIOD_PRESETS: [PeriodPreset; 6] = [
     },
 ];
 
-/// Lower case, single spaces between words, none around them.
 fn normalized(text: &str) -> String {
     let lower = text.to_lowercase();
     let words: Vec<&str> = lower.split_whitespace().collect();
@@ -90,7 +79,6 @@ fn last_days_of(today: CalendarDate, days: i64) -> Period {
     Period { from, to: today }
 }
 
-/// The first day of the quarter `date` falls in.
 fn start_of_quarter(date: CalendarDate) -> CalendarDate {
     let month = date.month() as i32;
     let month_index = month - 1;
@@ -99,14 +87,11 @@ fn start_of_quarter(date: CalendarDate) -> CalendarDate {
     month_start.add_months(-months_into_quarter)
 }
 
-/// The last day of the quarter that starts on `quarter_start`.
 fn end_of_quarter(quarter_start: CalendarDate) -> CalendarDate {
     let last_month = quarter_start.add_months(LAST_MONTH_OF_QUARTER);
     last_month.end_of_month()
 }
 
-/// `last 2 weeks`, `past 30 days`, as
-/// `^(?:last|past) (\d+) (days?|weeks?|months?)$`: the amount and the unit.
 fn counted_parts_of(text: &str) -> Option<(&str, &str)> {
     let words: Vec<&str> = text.split(' ').collect();
     let [lead, amount, unit] = words.as_slice() else {
@@ -123,8 +108,6 @@ fn counted_parts_of(text: &str) -> Option<(&str, &str)> {
     Some((*amount, *unit))
 }
 
-/// The days up to today: `last 2 weeks` is the 14 days ending today, `last
-/// 3 months` starts the day after the same day three months ago.
 fn counted_period_of(amount_text: &str, unit: &str, today: CalendarDate) -> Option<Period> {
     let amount: i64 = amount_text.parse().ok()?;
     if amount < 1 {
@@ -144,8 +127,6 @@ fn counted_period_of(amount_text: &str, unit: &str, today: CalendarDate) -> Opti
     Some(Period { from, to: today })
 }
 
-/// The year JavaScript's `Date` makes of `year`: one under 100 reads as
-/// one from 1900 on.
 fn date_year_of(year: i32) -> i32 {
     let is_short = (0..FIRST_FULL_YEAR).contains(&year);
     if is_short {
@@ -154,8 +135,6 @@ fn date_year_of(year: i32) -> i32 {
     year
 }
 
-/// `q3` or `q3 2025`, as `^q([1-4])(?: (\d{4}))?$`: the quarter and the
-/// year as typed.
 fn quarter_parts_of(text: &str) -> Option<(&str, Option<&str>)> {
     let words: Vec<&str> = text.split(' ').collect();
     let (quarter_word, year) = match words.as_slice() {
@@ -181,7 +160,6 @@ fn quarter_year_of(raw_year: Option<&str>, today: CalendarDate) -> Option<i32> {
     Some(date_year_of(year))
 }
 
-/// A quarter up to today at most; none when it has not started.
 fn quarter_period_of(digit: &str, raw_year: Option<&str>, today: CalendarDate) -> Option<Period> {
     let quarter: i32 = digit.parse().ok()?;
     let year = quarter_year_of(raw_year, today)?;
@@ -197,7 +175,6 @@ fn quarter_period_of(digit: &str, raw_year: Option<&str>, today: CalendarDate) -
     Some(Period { from, to })
 }
 
-/// What follows `since `, as `^since (.+)$`.
 fn since_rest_of(text: &str) -> Option<&str> {
     let rest = text.strip_prefix(SINCE_LEAD)?;
     if rest.is_empty() {
@@ -206,8 +183,6 @@ fn since_rest_of(text: &str) -> Option<&str> {
     Some(rest)
 }
 
-/// From the day typed after `since` to today; a day with no year is its
-/// latest one.
 fn since_period_of(rest: &str, today: CalendarDate) -> Option<Period> {
     let options = TypedDateOptions {
         today,
@@ -226,8 +201,6 @@ fn since_period_of(rest: &str, today: CalendarDate) -> Option<Period> {
     Some(Period { from, to: today })
 }
 
-/// A month named on its own is its latest one: "sep" in November is this
-/// September, "dec" is last December.
 fn month_period_of(text: &str, today: CalendarDate) -> Option<Period> {
     let month = month_number_of(text)?;
     let is_later = month > today.month();
@@ -312,7 +285,6 @@ fn named_period_of(text: &str, today: CalendarDate) -> Option<Period> {
     Some(period)
 }
 
-/// Reads `text` as a period up to `today`: none when it reads as nothing.
 pub fn read_period(text: &str, today: CalendarDate) -> Option<Period> {
     let clean = normalized(text);
     if clean.is_empty() {
@@ -334,7 +306,6 @@ pub fn read_period(text: &str, today: CalendarDate) -> Option<Period> {
     month_period_of(&clean, today)
 }
 
-/// The period of the same length that ends the day before `period` starts.
 pub fn previous_period_of(period: Period) -> Period {
     let span = period.to.days_since(period.from);
     let to = period.from.add_days(-1);
@@ -342,7 +313,6 @@ pub fn previous_period_of(period: Period) -> Period {
     Period { from, to }
 }
 
-/// `MMM d, y` with the year, `MMM d` without: `Sep 3, 2025`.
 fn day_text_of(date: CalendarDate, has_year: bool) -> String {
     let month = short_month_label_of(date);
     let day = date.day();
@@ -353,8 +323,6 @@ fn day_text_of(date: CalendarDate, has_year: bool) -> String {
     format!("{month} {day}, {year}")
 }
 
-/// `Sep 3 to Nov 20`, with the years when either end is not this year;
-/// one day alone when the period is one day.
 pub fn period_text_of(period: Period, today: CalendarDate) -> String {
     let this_year = today.year();
     let is_from_this_year = period.from.year() == this_year;

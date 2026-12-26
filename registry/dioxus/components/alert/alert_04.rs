@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// The same error drawn on the soft destructive pair.
 #[component]
 pub fn Alert04() -> Element {
     rsx! {

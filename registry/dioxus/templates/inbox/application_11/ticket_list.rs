@@ -132,7 +132,6 @@ fn is_row_pressed(pressed: Option<&'static str>, id: &str) -> bool {
     pressed == Some(press_key.as_str())
 }
 
-/// The tickets of `group`, in the order of `TICKETS`.
 fn tickets_in(live: &[TicketLive], group: GroupId) -> Vec<&'static Ticket> {
     let kept = TICKETS.iter().filter(|ticket| {
         let status = live_of(live, ticket.id).status;
@@ -171,8 +170,6 @@ pub fn StatusBadge(status: TicketStatus) -> Element {
     }
 }
 
-/// A ticket that is solved keeps its layout id, so its row travels from
-/// Open to Solved.
 #[component]
 fn TicketRow(
     ticket: &'static Ticket,
@@ -222,7 +219,6 @@ fn TicketRow(
     }
 }
 
-/// A group slides its heading and its rows when the tickets change places.
 #[component]
 fn TicketGroup(
     group: &'static Group,
@@ -274,13 +270,10 @@ fn TicketGroup(
     }
 }
 
-/// The tickets in two groups, Open and Solved. When a ticket is solved,
-/// its row travels to Solved and the others slide to their new places.
 #[component]
 pub fn TicketList(
     live: Vec<TicketLive>,
     #[props(!optional)] open_id: Option<&'static str>,
-    /// Which group every ticket sits in.
     placement: String,
     #[props(!optional)] pressed: Option<&'static str>,
     on_open: EventHandler<&'static str>,

@@ -1,26 +1,17 @@
 use std::f64::consts::PI;
 
-/// The radius of the line the letters are centred on, in em of the seal.
 const MIDDLE_EM: f64 = 4.4;
 
-/// How far from the centre of the seal the top of a letter stands, in em
-/// of the seal.
 pub const TOP_EM: f64 = 4.9;
 
 const CIRCUMFERENCE_EM: f64 = 2.0 * PI * MIDDLE_EM;
 
 const SEPARATOR: &str = " · ";
 
-/// One more repeat of the phrase is fitted only when its letters can stay
-/// at this share of their size or more.
 const LEAST_SHRINK: f64 = 0.85;
 
 const DEFAULT_ADVANCE_EM: f64 = 0.56;
 
-/// How wide a letter is, in em, for a typical sans face. The seal spreads
-/// its letters by these widths so that an i and an m do not stand the same
-/// distance apart; the real face may differ a little, and the ring still
-/// closes since the widths are only shares of the circumference.
 const ADVANCE_GROUPS: [(&str, f64); 17] = [
     (" ", 0.28),
     ("ijl", 0.23),
@@ -41,37 +32,28 @@ const ADVANCE_GROUPS: [(&str, f64); 17] = [
     ("W", 0.94),
 ];
 
-/// A letter of the ring.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RingLetter {
     pub char: char,
-    /// Degrees clockwise from the top, where the letter stands.
     pub angle: f64,
 }
 
-/// The letters of a ring and their size.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ring {
     pub letters: Vec<RingLetter>,
-    /// The size of the letters as a share of the text size of the seal: 1,
-    /// or less when the phrase is longer than the ring.
     pub scale: f64,
 }
 
 struct Slot {
     char: char,
-    /// Where the middle of the letter's slot lies along the ring, in em.
     centre: f64,
 }
 
-/// `Math.round`, which rounds a half up, toward positive infinity.
 pub fn js_round(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
 }
 
-/// The advance of the last group that holds `char`, as a map built in
-/// group order keeps.
 fn advance_of(char: char) -> f64 {
     let mut found = DEFAULT_ADVANCE_EM;
     for (chars, advance) in ADVANCE_GROUPS {
@@ -90,8 +72,6 @@ fn width_of(chars: &[char]) -> f64 {
     total
 }
 
-/// How many times the phrase goes round: as many as fit, or one more when
-/// the letters need not shrink much to make room.
 fn repeats_for(unit_width: f64) -> usize {
     let fits = CIRCUMFERENCE_EM / unit_width;
     let lower = fits.floor().max(1.0);
@@ -108,8 +88,6 @@ fn pick_repeats(upper_scale: f64, lower: f64, upper: f64) -> f64 {
     lower
 }
 
-/// Every letter gets a slot as wide as itself plus its share of what the
-/// ring has left over, so the slots fill the ring exactly.
 fn slots_of(unit: &[char], repeats: usize, scale: f64, spacing: f64) -> Vec<Slot> {
     let mut slots = Vec::new();
     let mut cursor = 0.0;
@@ -133,9 +111,6 @@ fn angle_of(position: f64, offset: f64) -> f64 {
     hundredths / 100.0
 }
 
-/// The letters of a phrase laid round a ring, the phrase repeated, a dot
-/// between two repeats, the first phrase centred at the top. The same text
-/// always gives the same ring.
 pub fn ring_of(text: &str) -> Ring {
     let phrase: Vec<char> = text.trim().chars().collect();
     if phrase.is_empty() {

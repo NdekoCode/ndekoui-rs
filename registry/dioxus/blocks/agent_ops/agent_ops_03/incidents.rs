@@ -32,7 +32,6 @@ fn key_of_update(update: &&'static IncidentUpdate) -> UpdateKind {
     update.kind
 }
 
-/// The updates that are out, newest first.
 fn newest_first_of(
     incident: &'static Incident,
     updates_out: usize,
@@ -43,7 +42,6 @@ fn newest_first_of(
     newest_first.collect()
 }
 
-/// One update of an incident on its timeline. The oldest one ends the line.
 #[component]
 fn UpdateItem(
     update: &'static IncidentUpdate,
@@ -82,7 +80,6 @@ fn UpdateItem(
     }
 }
 
-/// An incident with the updates that are out, the newest on top.
 #[component]
 fn IncidentCard(incident: &'static Incident, updates_out: usize) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -115,15 +112,12 @@ fn IncidentCard(incident: &'static Incident, updates_out: usize) -> Element {
     }
 }
 
-/// The live incident, once it has started, above the past ones.
 #[component]
 pub fn Incidents(live_updates_out: usize) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let row_motion = row_presence_of(should_reduce_motion());
     let has_live = live_updates_out > 0;
     let live = use_presence(has_live, row_motion);
-    // A leaving card keeps the updates it showed, as React keeps the last
-    // render of a leaving element.
     let mut kept_out = use_hook(|| CopyValue::new(0_usize));
     if has_live {
         kept_out.set(live_updates_out);

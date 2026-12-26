@@ -9,24 +9,18 @@
 # is registry/dioxus/ui/alert_dialog.rs, and components/core/word-roll.tsx
 # is registry/dioxus/core/word_roll.rs.
 
-# `cn`, which ndekoui-dioxus exports.
 [utils]
 crates = ["ndekoui-dioxus"]
 files = []
 
-# `use_prefers_reduced_motion`, which ndekoui-dioxus exports.
 [use-prefers-reduced-motion]
 crates = ["ndekoui-dioxus"]
 files = []
 
-# The icons, which ndekoui-dioxus exports as `icons`.
 [icons]
 crates = ["ndekoui-dioxus"]
 files = []
 
-# The easings, springs and presences the items share. Its file lands in a
-# project, which may tune them, and the motion math it uses ships in
-# ndekoui-dioxus.
 [motion-presets]
 crates = ["ndekoui-dioxus"]
 
@@ -261,11 +255,9 @@ crates = ["ndekoui-dioxus"]
 [motion-word-rotate]
 crates = ["ndekoui-dioxus"]
 
-# The class recipes the parts share, with no crate of its own.
 [recipes]
 crates = []
 
-# Counted nouns and the words of a phrase, with no crate of its own.
 [words]
 crates = []
 
@@ -467,11 +459,9 @@ crates = ["ndekoui-dioxus"]
 [copy-button]
 crates = ["ndekoui-dioxus"]
 
-# The seeded hash, whose math ships in ndekoui-dioxus.
 [seeded]
 crates = ["ndekoui-dioxus"]
 
-# The mesh picture, whose math ships in ndekoui-dioxus.
 [mesh]
 crates = ["ndekoui-dioxus"]
 
@@ -640,7 +630,6 @@ crates = ["ndekoui-dioxus"]
 [chat-system-message]
 crates = ["ndekoui-dioxus"]
 
-# The agent run, whose model ships in ndekoui-dioxus.
 [agent-run]
 crates = ["ndekoui-dioxus"]
 
@@ -1304,7 +1293,6 @@ crates = ["ndekoui-dioxus"]
 [inline-sheet]
 crates = ["ndekoui-dioxus"]
 
-# The speech envelope, whose math ships in ndekoui-dioxus.
 [speech-envelope]
 crates = ["ndekoui-dioxus"]
 
@@ -2883,8 +2871,6 @@ crates = ["ndekoui-dioxus"]
 [run-10]
 crates = ["ndekoui-dioxus"]
 
-# ndekoui's eight sample landscapes, plain files kept once in
-# registry/files/ and installed at public/images/scenes/.
 [sample-scenes]
 crates = []
 

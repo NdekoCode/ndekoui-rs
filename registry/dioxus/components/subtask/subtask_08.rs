@@ -91,7 +91,6 @@ const TRAVEL: Transition = Transition::spring(0.35, 0.0);
 
 const INSTANT: Transition = Transition::Instant;
 
-/// motion's own ease for a transition that gives only its length.
 const EASE_IN_OUT: CubicBezier = CubicBezier::new(0.42, 0.0, 0.58, 1.0);
 
 const TYPING_ENTER: Transition = Transition::tween(0.18, EASE_OUT_STRONG);
@@ -209,8 +208,6 @@ fn items_in_group(items: &[LiveItem], group: GroupId) -> Vec<LiveItem> {
     found
 }
 
-/// Where each item stands: its id and its group, as motion's
-/// `layoutDependency` reads it.
 fn signature_of(items: &[LiveItem]) -> String {
     let parts: Vec<String> = items.iter().map(signature_part_of).collect();
     parts.join("|")
@@ -269,8 +266,6 @@ fn group_name_of(group: OpenGroup) -> &'static str {
     }
 }
 
-/// The item with `id` ticked by `person_id` as the `order`th tick, or
-/// opened again when it was done.
 fn with_ticked(items: &[LiveItem], id: &str, person_id: &'static str, order: u32) -> Vec<LiveItem> {
     let mut next = items.to_vec();
     for item in &mut next {
@@ -306,7 +301,6 @@ fn is_fresh_id(fresh_id: Option<&str>, id: &str) -> bool {
     fresh_id == Some(id)
 }
 
-/// A fresh item fades in; the others are drawn at once.
 fn arrival_of(is_fresh: bool, transition: Transition) -> PresenceMotion {
     let mut initial = SHOWN;
     if is_fresh {
@@ -413,8 +407,6 @@ fn RowBody(
     }
 }
 
-/// One item of a group: it travels in from another group, and a fresh one
-/// fades in.
 #[component]
 fn LiveRow(
     item: LiveItem,
@@ -530,8 +522,6 @@ fn TypingStrip(typing: Option<Typing>) -> Element {
     }
 }
 
-/// A shared checklist that others fill while you watch: their items
-/// arrive, ticked items travel to Done, and the groups make room.
 #[component]
 pub fn Subtask08() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -549,7 +539,6 @@ pub fn Subtask08() -> Element {
     let reduce = should_reduce_motion();
     let transition = travel_of(reduce);
     let signature = signature_of(&items.read());
-    // Before the render changes the page, the rows measure where they stand.
     slide.follow(&signature, &transition, reduce);
     let mut add_item = move |title: String, group: OpenGroup, person_id: &'static str| {
         let number = *added_count.peek() + 1;

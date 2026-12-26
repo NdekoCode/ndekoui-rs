@@ -22,8 +22,6 @@ use self::session::{DirectionAction, LOOP_AFTER_MS, initial, reducer, resting, s
 
 const FIRST_TILE: &str = "[data-direction-tile]";
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -31,8 +29,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -41,10 +37,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// A new project that starts from a visual direction: the picked tile's art
-/// travels into a brief whose keywords can be edited, then the options are
-/// generated. The demonstration picks a direction, retypes a keyword and
-/// generates.
 #[component]
 pub fn AiProduct07() -> Element {
     let session = use_session(SessionConfig::new(
@@ -61,8 +53,6 @@ pub fn AiProduct07() -> Element {
     let is_autoplaying = session.is_autoplaying();
     let message = spoken_unless(is_autoplaying, &state.spoken);
     let can_replay = session.is_finished() && !is_autoplaying;
-    // The button leaves with the results, so the focus goes back to the
-    // first direction.
     let start_over = move |_: ()| {
         session.act(DirectionAction::StartedOver);
         focus_later(session.mark(), FIRST_TILE);

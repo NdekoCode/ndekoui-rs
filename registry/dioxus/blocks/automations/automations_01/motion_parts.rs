@@ -52,8 +52,6 @@ fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     HEIGHT_PRESENCE
 }
 
-/// Rows that join or leave a list open and close their own height, so what
-/// follows slides.
 pub fn use_height_presence() -> PresenceMotion {
     let should_reduce_motion = use_prefers_reduced_motion();
     height_presence_of(should_reduce_motion())

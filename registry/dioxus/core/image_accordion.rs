@@ -1,16 +1,13 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::{Orientation, cn};
 
-/// A panel of the accordion: its image and its caption.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ImageAccordionItem {
     pub id: String,
     pub src: String,
-    /// What the image shows, for screen readers.
     pub alt: String,
     pub title: String,
     pub description: Option<String>,
-    /// Where the open panel leads: the panel is then a link.
     pub href: Option<String>,
 }
 
@@ -43,26 +40,14 @@ fn first_id_of(items: &[ImageAccordionItem]) -> String {
     first.map(|item| item.id.clone()).unwrap_or_default()
 }
 
-/// Images side by side, or one above the other, where the one under the
-/// pointer, the focus or a press opens and shows its caption.
 #[component]
 pub fn ImageAccordion(
-    /// The panels.
     items: Vec<ImageAccordionItem>,
-    /// The panel open at first, the first one by default.
-    #[props(into)]
-    default_value: Option<String>,
-    /// The open panel, when the caller holds it.
-    #[props(into)]
-    value: Option<String>,
-    /// Called with the id of each panel that opens.
+    #[props(into)] default_value: Option<String>,
+    #[props(into)] value: Option<String>,
     on_value_change: Option<EventHandler<String>>,
-    /// `Horizontal` lays the panels side by side from the `sm` width up.
-    #[props(default)]
-    orientation: Orientation,
-    /// Classes of the list.
-    #[props(into)]
-    class: Option<String>,
+    #[props(default)] orientation: Orientation,
+    #[props(into)] class: Option<String>,
 ) -> Element {
     let mut internal_value = use_signal(|| default_value.unwrap_or_else(|| first_id_of(&items)));
     let own_id = internal_value();

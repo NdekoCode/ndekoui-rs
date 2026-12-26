@@ -18,7 +18,6 @@ use crate::components::ui::input::Input;
 use crate::components::ui::kbd::{Kbd, KbdGroup};
 use crate::components::ui::live_region::LiveRegion;
 
-/// A control of the find bar a demonstration can press.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum FindControl {
     Open,
@@ -27,8 +26,6 @@ enum FindControl {
     Close,
 }
 
-/// Which way a step carries the plate: to the next match or to the one
-/// before.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum StepDirection {
     Forward,
@@ -57,19 +54,15 @@ struct ArticleLayout {
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Search {
     query: String,
-    /// The match the plate is on, counted from 0 in the order of the page.
     active: usize,
 }
 
-/// Where the focus goes once the bar has changed, after a person opened or
-/// closed it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum FocusAfter {
     Field,
     Opener,
 }
 
-/// A count is said once the person stops typing, not on every key.
 const COUNT_SAID_AFTER_MS: u64 = 500;
 
 const COMMAND: &str = "⌘";
@@ -78,7 +71,6 @@ const CONTROL: &str = "Ctrl";
 
 const SENTENCE_STOPS: [char; 3] = ['.', '!', '?'];
 
-/// A closing quote or bracket stays with the sentence it closes.
 const SENTENCE_CLOSERS: [char; 4] = ['"', '\'', ')', ']'];
 
 const FIND_CLOSED: &str = "Find closed";
@@ -95,13 +87,10 @@ const COUNT: &str =
 
 const FRAME: &str = "bg-foreground/[0.03] focus-visible:ring-ring/25 relative max-h-48 overflow-y-auto rounded-xl px-4 py-3 text-[13px] leading-relaxed outline-none focus-visible:ring-[3px]";
 
-/// Whether the page runs on an Apple system.
 const IS_APPLE: &str = r#"
 return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 "#;
 
-/// Focuses the find field and selects its text. It takes the id of the
-/// article's title: the article sits beside the bar in the piece.
 const FOCUS_FIELD: &str = r#"
 const titleId = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -116,10 +105,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Brings the match the plate is on into the frame, scrolling the frame
-/// alone and never the page: a match closer than 24px to its edge is
-/// scrolled into the middle. It takes the id of the article's title and
-/// the scroll behavior.
 const REVEAL_ACTIVE_MATCH: &str = r#"
 const [titleId, behavior] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -164,17 +149,12 @@ fn is_space(letter: char) -> bool {
     letter.is_whitespace()
 }
 
-/// Where the run of letters that `passes` takes, from `start`, ends.
 fn run_end_of(letters: &[char], start: usize, passes: fn(char) -> bool) -> usize {
     let rest = letters.get(start..).unwrap_or_default();
     let length = rest.iter().take_while(|letter| passes(**letter)).count();
     start + length
 }
 
-/// Where the sentence that starts at `start` ends, as the pattern
-/// `[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$` reads it: its stop, any closing
-/// quote or bracket and the space after it. None when no sentence starts
-/// there.
 fn sentence_end_of(letters: &[char], start: usize) -> Option<usize> {
     let body_end = run_end_of(letters, start, is_body);
     if body_end == start {
@@ -205,8 +185,6 @@ fn sentences_of(text: &str) -> Vec<String> {
     found
 }
 
-/// Whether lowering the sentence kept every letter in its place, so a
-/// place found in the lowered text is the same place in the sentence.
 fn keeps_indexes(sentence: &str, haystack: &str) -> bool {
     let is_same_length = sentence.len() == haystack.len();
     let sentence_starts = sentence.char_indices().map(|(at, _)| at);
@@ -214,8 +192,6 @@ fn keeps_indexes(sentence: &str, haystack: &str) -> bool {
     is_same_length && sentence_starts.eq(haystack_starts)
 }
 
-/// The sentence cut into plain text and matches, each match numbered in
-/// the order of the page from `first_order`.
 fn pieces_of(sentence: &str, needle: &str, first_order: usize) -> Vec<Piece> {
     let haystack = sentence.to_lowercase();
     let has_needle = !needle.is_empty();
@@ -253,8 +229,6 @@ fn match_count_of(pieces: &[Piece]) -> usize {
     pieces.iter().filter(|piece| is_match(piece)).count()
 }
 
-/// Lays out a block of text as sentences, numbering its matches from
-/// `first_order`; hands back the next number too.
 fn block_layout_of(text: &str, needle: &str, first_order: usize) -> (Vec<SentenceLayout>, usize) {
     let mut sentences = Vec::new();
     let mut order = first_order;
@@ -285,8 +259,6 @@ fn article_layout_of(title: &str, paragraphs: &[&str], query: &str) -> ArticleLa
     }
 }
 
-/// The match after `shown`, or the one before, going round the ends.
-/// `total` is never 0 here.
 fn stepped_of(shown: usize, direction: StepDirection, total: usize) -> usize {
     match direction {
         StepDirection::Forward => {
@@ -362,9 +334,6 @@ fn active_mark_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The plate drawn in a match: one key while the search is on it, so a
-/// new search or a new match draws the plate again and it travels, as
-/// motion's `layoutDependency`.
 fn plate_keys_of(is_active: bool, plate_key: &str) -> Vec<String> {
     if is_active {
         return vec![plate_key.to_string()];
@@ -378,11 +347,8 @@ async fn reads_apple() -> bool {
     answer.unwrap_or(false)
 }
 
-/// The key that goes with F to find in a page: Command on Apple systems,
-/// Control elsewhere. The server and the first render say Control.
 fn use_find_modifier() -> &'static str {
     let mut is_apple = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         spawn(async move {
             let found = reads_apple().await;
@@ -402,7 +368,6 @@ fn reveal_active_match(title_id: &str, behavior: &str) {
     let _ = script.send((title_id, behavior));
 }
 
-/// Moves the focus to the element that just mounted.
 fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
@@ -423,8 +388,6 @@ fn is_find_shortcut(event: &KeyboardEvent) -> bool {
     is_f && has_modifier
 }
 
-/// What the find bar holds and what it does, shared by its rows through
-/// the context and by its handle.
 #[derive(Clone, Copy)]
 struct Finder {
     title: &'static str,
@@ -474,13 +437,11 @@ impl Finder {
         is_open.set(true);
     }
 
-    /// Puts this text in the find field, as typed.
     fn type_query(&self, query: String) {
         let mut search = self.search;
         search.set(Search { query, active: 0 });
     }
 
-    /// Carries the plate to the next match, or to the one before.
     fn step(&self, direction: StepDirection) {
         let title = self.title;
         let paragraphs = self.paragraphs;
@@ -549,8 +510,6 @@ impl Finder {
         self.count_timer.schedule(say_count, COUNT_SAID_AFTER_MS);
     }
 
-    /// Whether the focus waits to move to `target`, after a person opened
-    /// or closed the bar; the wish is used up.
     fn takes_focus(&self, target: FocusAfter) -> bool {
         let wanted = self.focus_after.cloned();
         let is_wanted = wanted == Some(target);
@@ -562,7 +521,6 @@ impl Finder {
     }
 }
 
-/// Searches from outside, for a demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct LitFindHandle {
     finder: CopyValue<Option<Finder>>,
@@ -598,14 +556,11 @@ impl LitFindHandle {
     }
 }
 
-/// A handle for a find bar, kept for the life of the component.
 fn use_lit_find_handle() -> LitFindHandle {
     let finder = use_hook(|| CopyValue::new(None));
     LitFindHandle { finder }
 }
 
-/// The plate behind the match the search is on, travelling from the last
-/// match it lit.
 #[component]
 fn FindPlate(group: TravelGroup, transition: Transition) -> Element {
     let plate = use_travel(group, transition);
@@ -650,9 +605,6 @@ fn piece_view(
     }
 }
 
-/// A sentence that holds a match stays lit; the others dim while a search
-/// finds something. The sentence stays in the page as the search changes,
-/// so its dimming fades.
 #[component]
 fn Sentence(
     sentence: SentenceLayout,
@@ -673,8 +625,6 @@ fn Sentence(
     }
 }
 
-/// The closed bar: a button that opens the field, which takes the focus
-/// back when a person closed the field.
 #[component]
 fn OpenerRow(
     presence: PresenceRow,
@@ -725,9 +675,6 @@ fn keys_in_field(event: &KeyboardEvent, finder: Finder) {
     finder.step_from_person(direction);
 }
 
-/// The open bar: the field, the place of the plate among the matches, and
-/// the buttons that step and close. The field takes the focus when a
-/// person opened it.
 #[component]
 fn BarRow(presence: PresenceRow, pressed: Option<FindControl>) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -820,20 +767,11 @@ fn keys_on_piece(event: &KeyboardEvent, finder: Finder) {
     }
 }
 
-/// An article searched by light. While a search finds something,
-/// everything dims except the sentences that hold a match, and one plate
-/// travels from match to match with Enter and Shift with Enter while the
-/// frame scrolls it into view. Command or Control with F opens the field
-/// from inside the piece, and Escape clears it.
 #[component]
 fn LitFind(
     title: &'static str,
-    /// The article, as paragraphs of plain text.
     paragraphs: &'static [&'static str],
-    /// Shows a control of the find bar held down, for a demonstration that
-    /// presses it.
     pressed: Option<FindControl>,
-    /// Searches from outside, for a demonstration.
     handle: LitFindHandle,
 ) -> Element {
     let is_open = use_signal(|| false);
@@ -863,7 +801,6 @@ fn LitFind(
     let mut kept_finder = handle.finder;
     kept_finder.set(Some(finder));
     let reveal_id = title_id.clone();
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let behavior = scroll_behavior_of(is_still());
         let is_searching = finder.is_searching();
@@ -994,8 +931,6 @@ fn step_beats(control: FindControl, direction: StepDirection) -> [FindBeat; 2] {
     ]
 }
 
-/// Opens the field and types, steps forward to a match below the fold and
-/// back once, then closes, each control pressed the way a person would.
 fn find_beats() -> Vec<FindBeat> {
     let mut beats = vec![
         FindBeat {
@@ -1038,10 +973,6 @@ fn step_of(beat: FindBeat, find: LitFindHandle, press: Callback<FindControl>) ->
     AutoplayStep::new(after, move || play_beat(&kind, find, press))
 }
 
-/// An article about a lighthouse with its own find bar. The demonstration
-/// opens the bar, types a word, carries the plate from match to match and
-/// closes the bar again; under reduced motion the piece rests on a search
-/// under way, the word lit and the plate on its third match.
 #[component]
 pub fn TextEffect03() -> Element {
     let find = use_lit_find_handle();
@@ -1057,7 +988,6 @@ pub fn TextEffect03() -> Element {
         .on_reset(move || find.close())
         .enabled(!hover.is_hovered());
     let autoplay = use_autoplay(steps, options);
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         if !is_still() {
             return;

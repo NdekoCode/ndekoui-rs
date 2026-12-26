@@ -10,7 +10,6 @@ use super::parts::motion_parts::Swap;
 use super::parts::people::{actor_name_of, person_of};
 use super::parts::time::relative_time_of;
 
-/// A run of a quote's text; a mention is drawn on a tint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Segment {
     text: &'static str,
@@ -107,7 +106,6 @@ fn segment_class_of(segment: &Segment) -> Option<&'static str> {
     None
 }
 
-/// A segment with its key: its place, then its text.
 struct KeyedSegment {
     key: String,
     segment: Segment,
@@ -126,8 +124,6 @@ fn keyed_segments_of(segments: &[Segment]) -> Vec<KeyedSegment> {
     keyed.collect()
 }
 
-/// The quote, cut to two lines while it is closed. While closed, each
-/// resize reports whether the cut hides any text.
 #[component]
 fn QuoteText(
     segments: &'static [Segment],
@@ -225,8 +221,6 @@ fn QuotedEntry(event: QuotedEvent) -> Element {
     }
 }
 
-/// Mentions and replies with the quoted comment cut to two lines; Show
-/// more opens the rest and appears only when the cut hides something.
 #[component]
 pub fn Activity07() -> Element {
     rsx! {

@@ -13,13 +13,10 @@ use self::data::HERO;
 use self::product_view::ProductView;
 use self::tilt_frame::TiltFrame;
 
-/// Where the script takes the mark of the hero.
 const MARK_SLOT: &str = "__MARK__";
 
 const CLOSE: &str = "close";
 
-/// Sends the hero's progress on each scroll: 0 while its top meets the top
-/// of the page, 1 once the page scrolled 240px past it.
 const FOLLOW_SCROLL: &str = r#"
 const section = document.querySelector(`[data-ndekoui-scroll="__MARK__"]`);
 if (!section) {
@@ -43,7 +40,6 @@ while (true) {
 window.removeEventListener("scroll", measure);
 "#;
 
-/// The hero's mark, once it has mounted, so the server render has none.
 fn scroll_mark_of(has_mounted: bool, mark: &str) -> Option<String> {
     if !has_mounted {
         return None;
@@ -62,7 +58,6 @@ fn close(script: CopyValue<Option<Eval>>) {
     let _ = opened.send(CLOSE);
 }
 
-/// Reads the script's progress for as long as the hero lives.
 async fn listen(progress: Signal<f64>, mut script: Eval) {
     let mut progress = progress;
     loop {
@@ -77,8 +72,6 @@ async fn listen(progress: Signal<f64>, mut script: Eval) {
     }
 }
 
-/// A centred title and two actions over the product itself, tilted back
-/// in 3D and laid flat as the page scrolls, playing its own demonstration.
 #[component]
 pub fn Heroes05() -> Element {
     let id = use_id();
@@ -86,7 +79,6 @@ pub fn Heroes05() -> Element {
     let mut is_mounted = use_signal(|| false);
     let progress = use_signal(|| 0.0_f64);
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {

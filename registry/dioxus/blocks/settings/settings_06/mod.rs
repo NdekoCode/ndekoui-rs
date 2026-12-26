@@ -22,14 +22,10 @@ use self::session::{
 };
 use self::settings_frame::{SettingsFrame, SettingsSection};
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the selector of what it focuses.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Focuses what the selector finds in the block once the page has drawn it. A script moves the
-/// focus, since Dioxus desktop and mobile run Rust outside the page.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   const target = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`);
@@ -56,8 +52,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = document::eval(&source);
 }
 
-/// License keys for the workspace: each key hidden in the middle until shown, copied in one press,
-/// and regenerated only after a confirm, after which the machines come back one by one.
 #[component]
 pub fn Settings06() -> Element {
     let session = use_session(SessionConfig::new(
@@ -114,7 +108,6 @@ pub fn Settings06() -> Element {
         }
     };
 
-    // The machines that held the old key come back one after another with the new one.
     let bring_machines_back = move |id: LicenseId, used: u32, round: u32| {
         let returns = returns_of(used);
         let mut wait = 0;
@@ -146,7 +139,6 @@ pub fn Settings06() -> Element {
         timeouts.schedule(issue, REGENERATE_MS);
     };
 
-    // A key on its way belongs to the round it was asked for in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

@@ -1,6 +1,3 @@
-//! The full calendar: a header with the period, the way to move through it
-//! and the view switcher, then the chosen view, and the dialog that edits events.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::PlusIcon;
@@ -31,10 +28,8 @@ use super::year_view::YearView;
 
 const ROOT: &str = "@container bg-card hairline-ring ring-border flex w-full min-w-0 flex-col rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The calendar takes the height of its parent, as in an app shell.
 const FILL_HEIGHT: &str = "h-full min-h-0";
 
-/// A view that fills the calendar scrolls inside it, with no height cap of its own.
 const FILL_SCROLL_HEIGHT: &str = "none";
 
 const FILL_FRAME: &str = "flex min-h-0 flex-1 flex-col";
@@ -43,14 +38,12 @@ const FADE_FRAME: &str = "flex flex-col";
 
 const NEW_EVENT: &str = "@max-md:w-8 @max-md:px-0";
 
-/// The new period starts slightly faded rather than blank, so quick clicks never flash.
 const FADED_STYLE: &str = "opacity:0.35";
 
 const RECOVERING_STYLE: &str = "opacity:1;transition:opacity 0.16s cubic-bezier(0.23, 1, 0.32, 1)";
 
 const TODAY_SHORTCUT: &str = "t";
 
-/// Where the fade of a new period stands.
 #[derive(Clone, Copy, PartialEq)]
 enum FadeStep {
     Rest,
@@ -116,19 +109,16 @@ fn direction_towards(target: Moment, from: Moment) -> i64 {
     difference.signum()
 }
 
-/// The new period or view replaces the old one in place, with a short fade and no sliding.
 #[component]
 fn ViewFade(change_key: String, class: &'static str, children: Element) -> Element {
     let mut step = use_signal(|| FadeStep::Rest);
     let mut previous_key = use_signal(|| change_key.clone());
-    // Effects run after the page shows the new period.
     use_effect(use_reactive((&change_key,), move |(key,)| {
         if *previous_key.peek() == key {
             return;
         }
         previous_key.set(key);
         step.set(FadeStep::Faded);
-        // The faded look paints for one frame before it eases back.
         spawn(async move {
             let mut frames = Frames::start();
             frames.next().await;
@@ -141,7 +131,6 @@ fn ViewFade(change_key: String, class: &'static str, children: Element) -> Eleme
     }
 }
 
-/// Fills the calendar, each view scrolling inside, or grows and shrinks to the view.
 #[component]
 fn ViewFrame(fill_height: bool, change_key: String, children: Element) -> Element {
     if fill_height {
@@ -156,7 +145,6 @@ fn ViewFrame(fill_height: bool, change_key: String, children: Element) -> Elemen
     }
 }
 
-/// With a day view the year opens the picked day; on its own it lists the picked day beside it.
 fn year_pane(
     current_date: Moment,
     events: Vec<CalendarEvent>,
@@ -198,8 +186,6 @@ fn year_pane(
     }
 }
 
-/// The way the title moves when Today is picked: towards today, or not at
-/// all when today is already in the period on screen.
 fn today_direction_of(today: Moment, current_date: Moment, is_same_period: bool) -> i64 {
     if is_same_period {
         return 0;
@@ -207,8 +193,6 @@ fn today_direction_of(today: Moment, current_date: Moment, is_same_period: bool)
     direction_towards(today, current_date)
 }
 
-/// The day a new event from the header starts on: today when the period
-/// on screen holds it, the current date otherwise.
 fn anchor_day_of(today: Moment, current_date: Moment, is_today_in_view: bool) -> Moment {
     if is_today_in_view {
         return today;
@@ -227,7 +211,6 @@ fn change_key_of(date: Moment, view: CalendarView) -> String {
     format!("{}-{period_key}", view.name())
 }
 
-/// The plus button of the header. It keeps its label on a wide calendar only.
 #[component]
 fn NewEventButton(class: &'static str, on_click: EventHandler<MouseEvent>) -> Element {
     let classes = cn(&[NEW_EVENT, class]);
@@ -239,7 +222,6 @@ fn NewEventButton(class: &'static str, on_click: EventHandler<MouseEvent>) -> El
     }
 }
 
-/// What the views need from the calendar.
 #[derive(Clone, Copy)]
 struct ViewContext {
     current_date: Moment,
@@ -310,29 +292,16 @@ fn view_of(
     }
 }
 
-/// A calendar of events in the views it is given: day, week, month, year
-/// and agenda. Today, previous and next move through the periods, keys
-/// switch the views, and a click on an event or a free slot opens the
-/// dialog that edits it.
 #[component]
 pub fn EventCalendar(
     list: EventList,
-    /// The views people can switch between, in this order. A single view hides the switcher.
-    #[props(default = all_views())]
-    views: Vec<CalendarView>,
-    /// The day the calendar shows, when the parent drives it, for example from a mini month.
+    #[props(default = all_views())] views: Vec<CalendarView>,
     date: Option<Moment>,
     on_date_change: Option<EventHandler<Moment>>,
-    /// Fills the height of its parent, each view scrolling inside, as in an app shell.
-    #[props(default)]
-    fill_height: bool,
-    /// An editor from `use_event_editor`, when something outside the calendar also opens the dialog.
+    #[props(default)] fill_height: bool,
     editor: Option<EventEditor>,
-    /// Named colours for the dialog, such as the calendars of an app.
-    #[props(default = EVENT_COLORS)]
-    color_options: &'static [EventColorOption],
+    #[props(default = EVENT_COLORS)] color_options: &'static [EventColorOption],
     #[props(default = "Colour")] color_legend: &'static str,
-    /// Placed before Today in the header.
     header_start: Option<Element>,
     #[props(default)] new_event_class: &'static str,
 ) -> Element {
@@ -395,7 +364,6 @@ pub fn EventCalendar(
         if has_modifier_key(&key_event) {
             return;
         }
-        // Keys typed in the dialog belong to the dialog.
         let is_dialog_open = active_editor.is_open;
         if *is_dialog_open.peek() {
             return;

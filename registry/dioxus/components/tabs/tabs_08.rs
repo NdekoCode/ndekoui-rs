@@ -34,7 +34,6 @@ const COUNT: &str = concat!(
     "opacity-50 transition-opacity group-data-active/tab:opacity-100",
 );
 
-/// Icons, a count and a New badge that dim on inactive tabs.
 #[component]
 pub fn Tabs08() -> Element {
     rsx! {

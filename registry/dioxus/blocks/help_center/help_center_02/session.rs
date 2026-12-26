@@ -18,7 +18,6 @@ pub enum FeedbackStatus {
 pub struct FeedbackState {
     pub status: FeedbackStatus,
     pub reason: String,
-    /// True once a reason went out with the answer.
     pub has_note: bool,
     pub spoken: String,
 }
@@ -129,7 +128,6 @@ fn typing(text: &str, start_after: u64) -> Vec<Step> {
         .collect()
 }
 
-/// A reader answers No, says what was missing and sends it; the question turns into a thank-you.
 pub fn script() -> Vec<Step> {
     let answer_no = FeedbackAction::Answered { answer: Answer::No };
     [
@@ -148,7 +146,6 @@ pub fn script() -> Vec<Step> {
     .concat()
 }
 
-/// Under reduced motion the reader has said what was missing and the thank-you stands in place.
 pub fn resting() -> FeedbackState {
     FeedbackState {
         status: FeedbackStatus::Thanked,

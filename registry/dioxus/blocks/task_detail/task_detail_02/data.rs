@@ -1,6 +1,3 @@
-//! The tasks of the cycle, with the people, statuses, priorities, types and
-//! labels they draw from.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum StatusId {
     Backlog,
@@ -11,7 +8,6 @@ pub enum StatusId {
 }
 
 impl StatusId {
-    /// The status as the React demo names it, for menu values and swap keys.
     pub fn value(self) -> &'static str {
         match self {
             Self::Backlog => "backlog",
@@ -33,8 +29,6 @@ pub enum PriorityId {
 }
 
 impl PriorityId {
-    /// The priority as the React demo names it, for menu values and swap
-    /// keys.
     pub fn value(self) -> &'static str {
         match self {
             Self::Urgent => "urgent",
@@ -87,8 +81,6 @@ pub struct Label {
     pub color: &'static str,
 }
 
-/// A child issue. Its number is its identity: React's id is `mos-` and the
-/// number, or `child-` and the number for one added here.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChildIssue {
     pub number: u32,
@@ -106,15 +98,12 @@ pub enum ChangeKind {
     Label,
 }
 
-/// What a feed item is: a comment, or a change of a kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FeedKind {
     Comment,
     Change(ChangeKind),
 }
 
-/// A comment or a change in the task's feed. `text` is the comment's body,
-/// or the sentence that tells the change.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FeedItem {
     pub id: String,
@@ -124,7 +113,6 @@ pub struct FeedItem {
     pub text: String,
 }
 
-/// Time someone tracked on the task.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WorkedTime {
     pub person_id: &'static str,
@@ -137,8 +125,6 @@ pub struct ParentTask {
     pub title: &'static str,
 }
 
-/// A task of the cycle. Its number is its identity: React's id is always
-/// `mos-` and the number.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TaskDetail {
     pub number: u32,
@@ -600,7 +586,6 @@ fn map_tiles_task() -> TaskDetail {
     }
 }
 
-/// The tasks the cycle starts with, as React's `TASKS`.
 pub fn first_tasks() -> Vec<TaskDetail> {
     vec![
         calendar_task(),

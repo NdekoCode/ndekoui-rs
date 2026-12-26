@@ -30,7 +30,6 @@ fn is_trying_again(status: StepStatus) -> bool {
     has_failed || is_retrying
 }
 
-/// The text of the step, once it streams or has its result.
 fn readable_text_of(text: Option<String>, is_readable: bool) -> Option<String> {
     if !is_readable {
         return None;
@@ -42,7 +41,6 @@ fn word_ms_of() -> u32 {
     WORD_MS as u32
 }
 
-/// What the run left for the step, or None when it has not run.
 fn step_run_of<'a>(run: &'a Run, step: &Step) -> Option<&'a StepRun> {
     if !has_run(run) {
         return None;
@@ -56,8 +54,6 @@ fn note_of(line: &'static str) -> Element {
     }
 }
 
-/// What the step gave. An agent that writes prose shows its text, word by word while it
-/// streams. Any other step shows its result once it has one.
 fn step_output_of(
     step: &Step,
     run: &Run,
@@ -79,7 +75,6 @@ fn step_output_of(
         return note_of("It waits for your answer on the canvas");
     }
     if let Some(text) = readable_text_of(exchange.text, is_readable) {
-        // A keyed list of one text: a new run mounts a new stream, as React does with `key`.
         let streams = std::iter::once(run.token);
         let word_ms = word_ms_of();
         return rsx! {
@@ -104,15 +99,8 @@ fn step_output_of(
     }
 }
 
-/// What the step took and gave in the last test run, its state, time and cost. A text that
-/// streams arrives word by word; it starts again for each new run.
 #[component]
-pub fn LastRunPanel(
-    step: Step,
-    run: Run,
-    /// False off screen: a text that streams holds its place.
-    is_active: bool,
-) -> Element {
+pub fn LastRunPanel(step: Step, run: Run, is_active: bool) -> Element {
     let Some(step_run) = step_run_of(&run, &step) else {
         return note_of(NOT_RUN);
     };

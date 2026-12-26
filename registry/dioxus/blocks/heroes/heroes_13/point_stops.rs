@@ -1,6 +1,3 @@
-/// The shapes of the page, as a JavaScript array for `createPointScene`: a
-/// sphere on the hero, a smaller one off to the side as the chat comes in,
-/// a ring around the chat card, and a wave under the abilities.
 pub const POINT_STOPS: &str = r#"[
   {
     anchorId: "hero",

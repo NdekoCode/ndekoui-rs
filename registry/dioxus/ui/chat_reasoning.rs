@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use dioxus::prelude::*;
@@ -15,8 +14,6 @@ const CONTENT: &str =
     "border-foreground/10 text-muted-foreground mt-2 border-s-2 ps-3 text-[13px] leading-relaxed";
 const MARKDOWN: &str = "text-muted-foreground text-[13px]";
 
-/// What the parts of a [`Reasoning`] share: whether it is open, how to
-/// open or fold it, and the id of its content.
 #[derive(Clone, PartialEq)]
 pub struct ReasoningContext {
     pub is_open: Memo<bool>,
@@ -24,26 +21,18 @@ pub struct ReasoningContext {
     pub content_id: String,
 }
 
-/// The state of the [`Reasoning`] around the caller.
 pub fn use_reasoning_context() -> ReasoningContext {
     try_consume_context::<ReasoningContext>()
         .expect("useReasoningContext must be used within a Reasoning")
 }
 
-/// The assistant's reasoning, folded under a trigger.
 #[component]
 pub fn Reasoning(
     #[props(into)] class: Option<String>,
-    /// Whether it is open, for a caller that holds it.
     open: Option<bool>,
-    /// Whether it starts open, when the caller does not hold it.
-    #[props(default)]
-    default_open: bool,
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
-    /// Opens the reasoning while it streams and folds it once the answer
-    /// starts. Only when the caller does not hold it.
-    #[props(default)]
-    is_streaming: bool,
+    #[props(default)] is_streaming: bool,
     children: Element,
 ) -> Element {
     let mut internal_open = use_signal(|| default_open || is_streaming);
@@ -92,8 +81,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// The button that opens or folds the reasoning. Its other attributes
-/// land on it.
 #[component]
 pub fn ReasoningTrigger(
     #[props(into)] class: Option<String>,
@@ -127,13 +114,9 @@ pub fn ReasoningTrigger(
     }
 }
 
-/// The folding reasoning: Markdown text, or the caller's own children.
 #[component]
 pub fn ReasoningContent(
-    /// The reasoning as Markdown, React's `markdown` flag with a string
-    /// child. Drawn in place of the children.
-    #[props(into)]
-    markdown: Option<String>,
+    #[props(into)] markdown: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(into)] content_class: Option<String>,
     children: Option<Element>,

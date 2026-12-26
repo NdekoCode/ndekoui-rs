@@ -35,8 +35,6 @@ const NOTICE: &str = "text-muted-foreground flex items-start gap-2 px-1 pt-3 tex
 
 const DROP_CARD: &str = "bg-card hairline-border border-foreground/25 flex flex-col items-center gap-2 rounded-2xl border-dashed px-10 py-8 text-center shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Puts the caret at the end of the field whose id is sent, focused, once
-/// the page has drawn the new text.
 const FOCUS_AT_END: &str = r#"
 const id = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -129,8 +127,6 @@ fn focus_at_end(id: String) {
     let _ = script.send(id);
 }
 
-/// The state of the composer that adding, removing and sending change
-/// together.
 #[derive(Clone, Copy)]
 struct Composer {
     draft: Signal<String>,
@@ -259,7 +255,6 @@ impl Composer {
     }
 }
 
-/// The icon a notice of `tone` leads with.
 #[component]
 fn NoticeIcon(tone: NoticeTone) -> Element {
     match tone {
@@ -272,7 +267,6 @@ fn NoticeIcon(tone: NoticeTone) -> Element {
     }
 }
 
-/// What the composer last said: a refusal or a sent note, rising in.
 #[component]
 fn NoticeLine(notice: Notice, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -291,8 +285,6 @@ fn NoticeLine(notice: Notice, presence: PresenceRow, motion: PresenceMotion) -> 
     }
 }
 
-/// Opens the file picker, or says why no file fits once the prompt is full.
-/// It is the action's button, drawn with the tooltip trigger.
 #[component]
 fn AttachButton(is_full: bool, disabled: bool, on_refuse: EventHandler<()>) -> Element {
     let upload = use_file_upload();
@@ -319,9 +311,6 @@ fn AttachButton(is_full: bool, disabled: bool, on_refuse: EventHandler<()>) -> E
     }
 }
 
-/// A composer that drafts with a model: files attached by the picker or a
-/// drop on the page, a model to pick, suggested prompts while the field is
-/// empty, and a send button that says it is sending, then sent.
 #[component]
 pub fn Chat02() -> Element {
     let draft = use_signal(String::new);

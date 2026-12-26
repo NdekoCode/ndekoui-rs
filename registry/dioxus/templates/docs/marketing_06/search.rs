@@ -28,7 +28,6 @@ struct Range {
     end: usize,
 }
 
-/// A single letter matches nearly every page, so a word counts from two letters.
 const MIN_WORD_LENGTH: usize = 2;
 
 const MAX_RESULTS: usize = 6;
@@ -138,7 +137,6 @@ fn ellipsis_if(is_cut: bool) -> &'static str {
     ""
 }
 
-/// Where the snippet starts: a little before the first match, or at the start of the text.
 fn snippet_start_of(first: Option<usize>) -> usize {
     let Some(first) = first else {
         return 0;
@@ -186,7 +184,6 @@ pub fn search_of(query: &str) -> Vec<SearchResult> {
     let scored = entries.into_iter().map(|entry| scored_of(entry, &words));
     let matching = scored.filter(|scored| scored.score > 0);
     let mut matching = matching.collect::<Vec<_>>();
-    // A stable sort, as JavaScript's, keeps the page order between equal scores.
     matching.sort_by_key(|scored| std::cmp::Reverse(scored.score));
     let kept = matching.into_iter().take(MAX_RESULTS);
     let results = kept.map(|scored| result_of(scored, &words));

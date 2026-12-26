@@ -10,7 +10,6 @@ pub enum LoadStatus {
 #[derive(Clone, PartialEq)]
 pub struct ServerState {
     pub status: LoadStatus,
-    /// Retries asked for so far. The page itself was the first try.
     pub attempts: i32,
     pub failures: i32,
     pub is_copied: bool,
@@ -29,7 +28,6 @@ type Step = SessionStep<ServerState, ServerAction>;
 
 pub const RETRY_MS: u64 = 1500;
 
-/// The simulated server fails the first retry and answers the second.
 const SUCCEEDS_ON_ATTEMPT: i32 = 2;
 
 pub fn initial() -> ServerState {
@@ -59,7 +57,6 @@ fn retried(state: &ServerState) -> ServerState {
     }
 }
 
-/// An answer only counts for the retry it belongs to.
 fn answered(state: &ServerState, attempt: i32) -> ServerState {
     let is_waiting = state.status == LoadStatus::Retrying;
     let is_current = attempt == state.attempts;
@@ -100,8 +97,6 @@ pub fn reducer(state: &ServerState, action: &ServerAction) -> ServerState {
 
 const COPY_AFTER_MS: u64 = RETRY_MS + 1300;
 
-/// A person tries again and gets the same error, copies the ID for support, and tries once more.
-/// The server answers on its own, whoever pressed.
 pub fn script() -> Vec<Step> {
     vec![
         SessionStep::new(1700.0, ServerAction::Retried)
@@ -116,7 +111,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the page shows the error after one retry that failed.
 pub fn resting() -> ServerState {
     ServerState {
         status: LoadStatus::Error,

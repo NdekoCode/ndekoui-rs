@@ -4,19 +4,15 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// How a disclosure moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// The looks of the content at both ends, on top of its height and its
-/// fade.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DisclosureVariants {
     pub expanded: Target,
     pub collapsed: Target,
 }
 
-/// No look of its own: the content opens by its height and its opacity.
 impl Default for DisclosureVariants {
     fn default() -> Self {
         Self {
@@ -45,7 +41,6 @@ impl DisclosureContext {
     }
 }
 
-/// `look` over the content's own height and opacity.
 fn content_look(look: Target, height: Length, opacity: f64) -> Target {
     Target {
         height: look.height.or(Some(height)),
@@ -76,29 +71,18 @@ fn content_motion(
     motion
 }
 
-/// A trigger and the content it shows and hides.
 #[component]
 pub fn Disclosure(
-    /// Whether the content is open. The trigger still toggles it, and a new
-    /// value takes over.
-    #[props(default)]
-    open: bool,
-    /// Called with whether the content is open when the trigger toggles it.
+    #[props(default)] open: bool,
     on_open_change: Option<EventHandler<bool>>,
     #[props(into)] class: Option<String>,
-    /// The looks of the open and of the closed content, on top of its height
-    /// and its opacity.
-    #[props(default)]
-    variants: DisclosureVariants,
-    /// How the content opens and closes.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
+    #[props(default)] variants: DisclosureVariants,
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
     children: Element,
 ) -> Element {
     let mut is_open = use_signal(|| open);
     let mut latest_change = use_hook(|| CopyValue::new(on_open_change));
     latest_change.set(on_open_change);
-    // Effects run once the page has the render, and never on the server.
     use_effect(use_reactive((&open,), move |(open,)| {
         let is_same = *is_open.peek() == open;
         if !is_same {
@@ -124,12 +108,9 @@ pub fn Disclosure(
     }
 }
 
-/// The button that shows and hides the content.
 #[component]
 pub fn DisclosureTrigger(
     #[props(into)] class: Option<String>,
-    /// Runs on a click in place of the toggle, for a disclosure whose
-    /// caller changes `open` itself.
     onclick: Option<EventHandler<MouseEvent>>,
     children: Element,
 ) -> Element {
@@ -167,7 +148,6 @@ pub fn DisclosureTrigger(
     }
 }
 
-/// What the trigger shows. It is in the page only while open.
 #[component]
 pub fn DisclosureContent(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = use_context::<DisclosureContext>();

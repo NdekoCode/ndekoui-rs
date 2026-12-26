@@ -214,8 +214,6 @@ fn PhaseBlock(phase: Phase, on_change: EventHandler<Phase>) -> Element {
     }
 }
 
-/// Sub-tasks in phases: a phase opens to its steps, and its own box checks
-/// them all at once, half checked while only some are done.
 #[component]
 pub fn Subtask05() -> Element {
     let mut phases = use_signal(first_phases);

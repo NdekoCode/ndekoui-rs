@@ -24,7 +24,6 @@ use crate::components::ui::replay_button::ReplayButton;
 
 use super::parts::path_parts::path_parts_of;
 
-/// An agent working on its own branch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MatrixAgent {
     pub id: &'static str,
@@ -32,14 +31,12 @@ pub struct MatrixAgent {
     pub series: SeriesSlot,
 }
 
-/// A file the agents may edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MatrixFile {
     pub id: &'static str,
     pub path: &'static str,
 }
 
-/// Where an agent's edit of a file stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EditState {
     Untouched,
@@ -47,32 +44,26 @@ pub enum EditState {
     Changed,
 }
 
-/// One way to write the overlapping lines.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Approach {
     pub summary: &'static str,
     pub lines: &'static [&'static str],
 }
 
-/// Two agents changed the same lines of a file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Conflict {
     pub file_id: &'static str,
-    /// Where the two edits overlap: "lines 16 to 19".
     pub place: &'static str,
     pub agents: [&'static str; 2],
     pub approaches: &'static [(&'static str, Approach)],
     pub combined: Approach,
 }
 
-/// How a conflict was settled.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settlement {
-    /// The agent whose approach was kept, or "combined".
     pub choice: &'static str,
 }
 
-/// The settlement of each file, by file id.
 type Settlements = Vec<(&'static str, Settlement)>;
 
 const COMBINED: &str = "combined";
@@ -116,7 +107,6 @@ fn has_changed(run: &RunSnapshot, agent_id: &str, file_id: &str) -> bool {
     state == EditState::Changed
 }
 
-/// Two agents changed the same lines once both of their edits have landed.
 fn is_conflict_visible(conflict: &Conflict, run: &RunSnapshot) -> bool {
     let [first, second] = conflict.agents;
     let is_first_done = has_changed(run, first, conflict.file_id);
@@ -164,7 +154,6 @@ fn approach_of(conflict: &Conflict, agent_id: &str) -> Option<Approach> {
     Some(*approach)
 }
 
-/// The agents of a conflict with their approaches.
 fn sides_of(conflict: &Conflict, agents: &[MatrixAgent]) -> Vec<(MatrixAgent, Approach)> {
     let mut sides = Vec::new();
     for agent_id in conflict.agents {
@@ -271,7 +260,6 @@ fn is_kept_by(settlement: Option<Settlement>, agent_id: &str) -> bool {
     is_chosen || is_combined
 }
 
-/// The mark of a kept edit, in the agent's colour.
 #[component]
 fn KeptMark(color: &'static str) -> Element {
     rsx! {
@@ -284,8 +272,6 @@ fn KeptMark(color: &'static str) -> Element {
     }
 }
 
-/// The mark of an edit as it stands: a dot while it is written, a square
-/// once it changed the file.
 fn cell_mark_of(state: EditState, color: &'static str) -> Element {
     match state {
         EditState::Writing => rsx! {
@@ -311,7 +297,6 @@ fn cell_mark_of(state: EditState, color: &'static str) -> Element {
     }
 }
 
-/// An agent's edit of a file, with its words for screen readers.
 #[component]
 fn EditCell(state: EditState, agent: MatrixAgent, is_kept: bool) -> Element {
     let color = series_color_of(agent.series);
@@ -338,7 +323,6 @@ fn EditCell(state: EditState, agent: MatrixAgent, is_kept: bool) -> Element {
     }
 }
 
-/// One agent's way to write the overlapping lines, with Use.
 #[component]
 fn ApproachCard(
     agent: MatrixAgent,
@@ -376,7 +360,6 @@ fn ApproachCard(
     }
 }
 
-/// Both approaches side by side, or the two combined, to keep one.
 #[component]
 fn ConflictPanel(
     conflict: Conflict,
@@ -442,7 +425,6 @@ fn ConflictPanel(
     }
 }
 
-/// The path of a file, its folder hidden on narrow screens.
 fn path_of(path: &'static str) -> Element {
     let parts = path_parts_of(path);
     let folder = parts.folder;
@@ -455,8 +437,6 @@ fn path_of(path: &'static str) -> Element {
     }
 }
 
-/// The file's cell: its path, and once its conflict shows, a button that
-/// opens it.
 #[component]
 fn FileCell(
     file: MatrixFile,
@@ -504,8 +484,6 @@ fn FileCell(
     }
 }
 
-/// A file's row of edits, and under it the panel of its conflict once it
-/// shows.
 #[component]
 fn FileRows(
     file: MatrixFile,
@@ -561,8 +539,6 @@ fn FileRows(
     }
 }
 
-/// Which agent edits which file, each conflict between two of them opening
-/// into their two approaches to keep one or both.
 #[component]
 fn ConflictMatrix(
     agents: &'static [MatrixAgent],
@@ -837,9 +813,6 @@ fn settle_notice_of(file_id: &str, choice: &str) -> String {
     format!("Kept the change from {shown} in {name}")
 }
 
-/// Three agents edit files on their own branches: each conflict between
-/// two of them opens into both approaches, to keep one or combine them,
-/// and Merge waits until the agents finish and every conflict is settled.
 #[component]
 pub fn Review08() -> Element {
     let mut settlements = use_signal(Settlements::new);

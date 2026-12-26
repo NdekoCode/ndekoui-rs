@@ -43,8 +43,6 @@ const SELECT_PAGE: &str = "[data-select-page]";
 
 const TAB: &str = "transition-[color,background-color,scale]";
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -52,7 +50,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// 1 to 8 of 24: the rows on screen out of the rows the filters keep.
 fn range_line_of(page: usize, shown: usize, total: usize) -> String {
     if total == 0 {
         return String::from("No account");
@@ -64,8 +61,6 @@ fn range_line_of(page: usize, shown: usize, total: usize) -> String {
     format!("{first} to {last} of {total}")
 }
 
-/// The chip that takes the place of a removed one: the next, or else the
-/// one before.
 fn neighbour_of(filters: &[Filter], kind: FilterKind) -> Option<FilterKind> {
     let kinds: Vec<FilterKind> = filters.iter().map(Filter::kind).collect();
     let index = kinds.iter().position(|candidate| *candidate == kind);
@@ -93,8 +88,6 @@ fn tab_class_of(pressed: Option<&'static str>, view: ViewId) -> String {
     cn(&[TAB, pressed_quiet_of(is_pressed)])
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -103,10 +96,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// An accounts table that a plain question filters: the question becomes
-/// chips, saved views count what the chips keep, and the person sorts,
-/// selects, assigns owners in a bar at the foot, exports a file and reads
-/// a summary written from a row.
 #[component]
 pub fn AiData01() -> Element {
     let session = use_session(SessionConfig::new(
@@ -139,8 +128,6 @@ pub fn AiData01() -> Element {
     let filters_now = state.filters.clone();
     let chosen = chosen_of(&result, &state.selected);
     let owners = state.owners.clone();
-    // The button that removes the filters leaves with the empty state, so
-    // the focus goes back to the question box.
     let act_on_table = move |action: AccountsAction| {
         let clears_filters = action == AccountsAction::FiltersCleared;
         session.act(action);
@@ -148,8 +135,6 @@ pub fn AiData01() -> Element {
             focus_later(session.mark(), ASK_FIELD);
         }
     };
-    // A chip that is removed takes its button with it: the focus goes to
-    // the chip that takes its place, or to the question box.
     let remove_filter = move |kind: FilterKind| {
         let neighbour = neighbour_of(&filters_now, kind);
         session.act(AccountsAction::FilterRemoved(kind));
@@ -178,8 +163,6 @@ pub fn AiData01() -> Element {
         session.act(AccountsAction::BulkModeSet(BulkMode::Actions));
         focus_later(session.mark(), "[data-bulk-assign]");
     };
-    // The bar leaves once its accounts have their owner, so the focus goes
-    // back to the table.
     let assign = move |owner: OwnerId| {
         session.act(AccountsAction::OwnerAssigned(owner));
         focus_later(session.mark(), SELECT_PAGE);
@@ -248,8 +231,6 @@ pub fn AiData01() -> Element {
                                 }
                             }
                         }
-                        // The panel follows the view, so it is drawn again for
-                        // each one.
                         for value in [view_value] {
                             TabsPanel {
                                 key: "{value}",

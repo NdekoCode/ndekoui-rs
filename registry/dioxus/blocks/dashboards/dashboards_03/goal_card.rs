@@ -21,7 +21,6 @@ const MARKER_HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The marker fades in and out; reduced motion keeps the fade and only drops the slide.
 const MARKER_MOTION: PresenceMotion = PresenceMotion {
     initial: MARKER_HIDDEN,
     animate: Target {
@@ -67,7 +66,6 @@ fn value_text_of(goal: &Goal) -> String {
     format!("{} of {} {task_word} done", goal.done, goal.planned)
 }
 
-/// The fill slides in from the left, as motion writes `x`: `none` once it fills the meter.
 fn fill_transform_of(share: f64) -> String {
     let hidden_share = 1.0 - share;
     if hidden_share == 0.0 {
@@ -84,7 +82,6 @@ fn fill_style_of(share: f64, transition: Transition) -> String {
     format!("transform:{transform};transition:{glide}")
 }
 
-/// Where the marker stands, as motion writes `x`: `none` at the start of the meter.
 fn marker_position_of(share: f64) -> String {
     if share == 0.0 {
         return "transform:none".to_string();
@@ -93,7 +90,6 @@ fn marker_position_of(share: f64) -> String {
     format!("transform:translateX({offset})")
 }
 
-/// A leaving marker stays where it stood, as motion keeps the last render of an element it plays out.
 fn kept_share_of(current: Option<f64>, last: f64) -> f64 {
     let Some(current) = current else {
         return last;
@@ -101,7 +97,6 @@ fn kept_share_of(current: Option<f64>, last: f64) -> f64 {
     current
 }
 
-/// Done against planned, with a marker where the team should be by today. Both slide into place.
 #[component]
 fn GoalMeter(goal: Goal, transition: Transition) -> Element {
     let value_text = value_text_of(&goal);
@@ -144,7 +139,6 @@ fn GoalMeter(goal: Goal, transition: Transition) -> Element {
     }
 }
 
-/// The sprint goal: done against planned, the pace verdict, and the time left.
 #[component]
 pub fn GoalCard(sprint: &'static Sprint, goal: Goal) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

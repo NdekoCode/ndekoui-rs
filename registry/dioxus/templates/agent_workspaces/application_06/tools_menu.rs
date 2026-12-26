@@ -16,9 +16,6 @@ use super::data::{SKILLS, SkillId, TOOLS, ToolId};
 
 const COUNT: &str = "bg-primary/10 text-primary-ink inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-medium";
 
-/// The tools and skills a message may use. The menu belongs to a person:
-/// the demonstration switches the tools on, and their chips arrive in the
-/// composer.
 #[component]
 pub fn ToolsMenu(
     tool_ids: Vec<ToolId>,

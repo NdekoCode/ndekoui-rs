@@ -36,9 +36,6 @@ const SETTINGS_ANCESTOR: &str = "Settings";
 
 const MAIN: &str = "bg-background md:hairline-ring md:ring-border flex min-w-0 flex-1 flex-col overflow-clip md:rounded-xl md:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Sends a message for each ⌘K or Ctrl+K anywhere on the page, after keeping the browser's own
-/// action from running, until it hears back. A script listens, since Dioxus desktop and mobile
-/// run Rust outside the webview.
 const FOLLOW_SHORTCUT: &str = r#"
 const followShortcut = (event) => {
   const key = event.key.toLowerCase();
@@ -81,14 +78,12 @@ fn workspace_of(values: &WorkspaceValues) -> Workspace {
     }
 }
 
-/// Starts listening for the shortcut on the page.
 fn follow_shortcut(mut script: CopyValue<Option<Eval>>, is_palette_open: Signal<bool>) {
     let running = document::eval(FOLLOW_SHORTCUT);
     script.set(Some(running));
     spawn(run_shortcut(running, is_palette_open));
 }
 
-/// Opens or closes the palette at each shortcut the script sends.
 async fn run_shortcut(mut script: Eval, mut is_palette_open: Signal<bool>) {
     loop {
         let received = script.recv::<String>().await;
@@ -99,7 +94,6 @@ async fn run_shortcut(mut script: Eval, mut is_palette_open: Signal<bool>) {
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_shortcut(script: CopyValue<Option<Eval>>) {
     let Ok(running) = script.try_peek() else {
         return;
@@ -110,10 +104,6 @@ fn stop_shortcut(script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// Account and workspace settings in an app shell: a settings rail with the workspace, search
-/// and the account menu, a sheet that holds it on small screens, and ⌘K for a palette of the
-/// pages. The shell keeps what each page saves, so the sidebar shows the saved name, title and
-/// photo, and a page opened again starts from what was saved.
 #[component]
 pub fn Application03() -> Element {
     let mut active_page_id = use_signal(|| PageId::Profile);
@@ -123,7 +113,6 @@ pub fn Application03() -> Element {
     let mut notifications = use_signal(initial_notifications);
     let mut workspace_values = use_signal(initial_workspace);
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || follow_shortcut(script, is_palette_open));
     use_drop(move || stop_shortcut(script));
 

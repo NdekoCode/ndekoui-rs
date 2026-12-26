@@ -1,29 +1,13 @@
 use crate::components::core::globe::GlobeLocation;
 
-/// A point of the sphere of radius one: towards longitude zero, towards
-/// longitude 90 east, towards the north pole.
 type Vector = [f64; 3];
 
-/// Two places this close, or exactly opposite, have no single path between
-/// them to follow.
 const SAME_PLACE: f64 = 0.0001;
 
-/// How far to the south of a route the globe looks from. Seen from a point
-/// on the route, an arc runs through the centre as a straight line; seen
-/// from here it bows over the surface, and both ends of a route of sixty
-/// degrees sit about thirty-five degrees from the centre, well inside the
-/// disk.
 const ROUTE_VIEW_ASIDE_DEG: f64 = 20.0;
 
-/// A picked region sits this far above the centre, so an arc that leaves
-/// it bows instead of running straight.
 const REGION_VIEW_SOUTH_DEG: f64 = 15.0;
 
-/// The globe draws its markers a little above the sphere and hides only
-/// those behind the disk, so a marker near the rim, or just past it, is
-/// drawn outside the disk. One shows only this close to the centre of a
-/// view, which keeps the largest dot inside the disk up to about
-/// sixty-eight degrees.
 const MARKER_REACH_DEG: f64 = 60.0;
 
 const HALF_TURN_DEG: f64 = 180.0;
@@ -49,8 +33,6 @@ fn vector_of(location: GlobeLocation) -> Vector {
     [x, y, z]
 }
 
-/// Rounding can push a sine or a cosine a hair past 1, where the inverse
-/// functions give no answer.
 fn within_unit(value: f64) -> f64 {
     let at_most_one = value.min(1.0);
     at_most_one.max(-1.0)
@@ -95,8 +77,6 @@ fn length_of(vector: Vector) -> f64 {
     flat.hypot(z)
 }
 
-/// A route with no length has no direction: it stays at zero instead of
-/// dividing by it.
 fn unit_of(vector: Vector) -> Vector {
     let length = length_of(vector);
     if length == 0.0 {
@@ -125,8 +105,6 @@ fn blend(start: f64, end: f64, start_weight: f64, end_weight: f64) -> f64 {
     from_start + from_end
 }
 
-/// The point a share of the way from one place to another, along the
-/// shortest path over the globe.
 pub fn point_along(from: GlobeLocation, to: GlobeLocation, share: f64) -> GlobeLocation {
     let start = vector_of(from);
     let end = vector_of(to);
@@ -150,14 +128,12 @@ pub fn point_along(from: GlobeLocation, to: GlobeLocation, share: f64) -> GlobeL
     location_of([x, y, z])
 }
 
-/// Fast at the start and slow at the end, the way a line is drawn by hand.
 pub fn drawn_share_of(progress: f64) -> f64 {
     let left = 1.0 - progress;
     let left_cubed = left.powi(3);
     1.0 - left_cubed
 }
 
-/// The pole of the circle a route runs along, taken on its southern side.
 fn south_side_of(start: Vector, end: Vector) -> Vector {
     let across = cross_of(start, end);
     let pole = unit_of(across);
@@ -168,8 +144,6 @@ fn south_side_of(start: Vector, end: Vector) -> Vector {
     pole
 }
 
-/// Where the globe looks from to show a route: past its middle, a little
-/// to its south.
 pub fn route_view_of(from: GlobeLocation, to: GlobeLocation) -> GlobeLocation {
     let start = vector_of(from);
     let end = vector_of(to);
@@ -191,8 +165,6 @@ pub fn region_view_of(location: GlobeLocation) -> GlobeLocation {
     (southern, longitude)
 }
 
-/// The angle between two places, seen from the centre of the earth, in
-/// degrees.
 fn degrees_apart_of(first: GlobeLocation, second: GlobeLocation) -> f64 {
     let start = vector_of(first);
     let end = vector_of(second);

@@ -18,7 +18,6 @@ pub enum StatusId {
 }
 
 impl StatusId {
-    /// The status as the React demo names it, for keys and menu values.
     pub fn value(self) -> &'static str {
         match self {
             Self::Backlog => "backlog",
@@ -71,7 +70,6 @@ pub fn status_of(id: StatusId) -> Status {
     found.copied().unwrap_or(STATUSES[0])
 }
 
-/// The status a menu value names, if it names one.
 pub fn status_id_of(value: &str) -> Option<StatusId> {
     let mut candidates = STATUSES.iter();
     let found = candidates.find(|status| status.id.value() == value);
@@ -247,7 +245,6 @@ pub fn PersonAvatar(person: Person, #[props(default)] class: &'static str) -> El
     }
 }
 
-/// The arc of the share done.
 #[component]
 fn RingArc(done: usize, total: usize) -> Element {
     rsx! {
@@ -278,8 +275,6 @@ fn RingArc(done: usize, total: usize) -> Element {
     }
 }
 
-/// The share of sub-tasks done; the arc travels on each check and becomes a
-/// check mark once all are done.
 #[component]
 pub fn ProgressRing(done: usize, total: usize) -> Element {
     let is_complete = is_complete_of(done, total);
@@ -296,8 +291,6 @@ pub fn ProgressRing(done: usize, total: usize) -> Element {
     }
 }
 
-/// A title that gets struck through from left to right when its sub-task is
-/// done.
 #[component]
 pub fn StrikeTitle(
     #[props(into)] title: String,
@@ -312,7 +305,6 @@ pub fn StrikeTitle(
     }
 }
 
-/// One segment per sub-task, filled from the left when it is done.
 #[component]
 pub fn SegmentMeter(states: Vec<bool>, #[props(default)] class: &'static str) -> Element {
     let classes = cn(&["flex gap-0.5", class]);

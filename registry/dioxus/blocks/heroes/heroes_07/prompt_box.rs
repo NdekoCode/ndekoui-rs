@@ -34,8 +34,6 @@ const TYPING: TypingOptions = TypingOptions {
     character_ms: TYPE_MS,
 };
 
-/// One step per character taken back, the full text held first, down to
-/// an empty field.
 fn erasing_steps(text: &str, typed: Signal<String>) -> Vec<AutoplayStep> {
     let mut remaining = prefixes_of(text);
     remaining.pop();
@@ -51,7 +49,6 @@ fn erasing_steps(text: &str, typed: Signal<String>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// Each question typed, held, then erased, one after the other.
 fn question_steps(typed: Signal<String>) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for question in QUESTIONS {
@@ -92,8 +89,6 @@ fn caret_class_of(is_live: bool) -> &'static str {
     ""
 }
 
-/// Sits over the empty field and uses its metrics, so the typed question
-/// lands where a person's would.
 #[component]
 fn TypedQuestion(text: String, is_live: bool) -> Element {
     let caret_class = cn(&[CARET, caret_class_of(is_live)]);
@@ -130,9 +125,6 @@ fn Hint(is_sent: bool) -> Element {
     }
 }
 
-/// The question box over the orbit: while it is on screen it types its
-/// sample questions and takes them back; once a person types and asks, it
-/// points to the sign-up.
 #[component]
 pub fn PromptBox() -> Element {
     let mut question = use_signal(String::new);

@@ -96,13 +96,10 @@ const INDENT: f64 = 20.0;
 
 const GLYPH: &str = "text-muted-foreground size-4";
 
-/// A file takes the column of the chevron, so file names and folder names
-/// start on one line.
 const COMPACT_LABEL: &str = "py-1 leading-5 not-in-data-[folder=true]:ps-2";
 
 const HINT: &str = "text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs";
 
-/// The icon of a file's kind, read from its extension.
 fn glyph_of(file_name: &str) -> Icon {
     let mut parts = file_name.rsplit('.');
     let extension = parts.next().unwrap_or_default();
@@ -116,8 +113,6 @@ fn glyph_of(file_name: &str) -> Icon {
     }
 }
 
-/// Folders first, then names, as `localeCompare` sorts them without
-/// telling capitals apart.
 fn sort_key_of(node: &FlatNode) -> String {
     let name = node.name.to_lowercase();
     if node.is_folder {
@@ -151,8 +146,6 @@ fn initial_state() -> TreeState {
     }
 }
 
-/// The tree reads the files through the signal, so its rows follow every
-/// move and stay sorted.
 fn tree_config(nodes: Signal<FlatNodes>) -> TreeConfig<NodeItem> {
     let get_item = move |node_id: &str| {
         let nodes = nodes.read();
@@ -215,8 +208,6 @@ fn file_row(item: TreeItemInstance) -> Element {
     }
 }
 
-/// Files drop on folders, with the pointer or with Control+Shift+D and the
-/// arrows; each folder keeps its folders first and its names sorted.
 #[component]
 pub fn Tree11() -> Element {
     let nodes = use_signal(|| flatten_branches(&REPOSITORY));

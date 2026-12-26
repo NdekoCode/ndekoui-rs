@@ -1,13 +1,9 @@
-/// Where the eyes look.
 #[derive(Clone, Copy)]
 pub struct Gaze {
-    /// From -1 (far left) to 1 (far right).
     pub x: f64,
-    /// From -1 (up) to 1 (down).
     pub y: f64,
 }
 
-/// The phrase on show and how much of it is typed.
 #[derive(Clone)]
 pub struct PhraseView {
     pub index: usize,
@@ -39,7 +35,6 @@ pub const PHRASES: [&str; 4] = [
     "podcasts about maps",
 ];
 
-/// The first phrase, typed in full.
 pub fn initial_view() -> PhraseView {
     let typed = PHRASES[0].to_string();
     PhraseView { index: 0, typed }

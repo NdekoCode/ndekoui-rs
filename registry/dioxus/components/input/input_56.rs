@@ -6,13 +6,8 @@ use crate::components::ui::input::Input;
 
 const TIMESTAMP_MASK: &str = "99:99:99";
 
-/// React's `{ placeholder: '-', showMaskOnHover: false }`: an empty slot
-/// shows `-` while the field has the focus, and the mask never shows on
-/// hover.
 const TIMESTAMP_PLACEHOLDER: &str = "-";
 
-/// A timestamp field under a mask: three pairs of digits split by colons,
-/// in tabular figures.
 #[component]
 pub fn Input56() -> Element {
     let timestamp = use_mask_input(TIMESTAMP_MASK, TIMESTAMP_PLACEHOLDER);

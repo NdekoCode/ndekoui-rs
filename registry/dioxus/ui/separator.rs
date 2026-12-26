@@ -5,8 +5,6 @@ use ndekoui_dioxus::separator::Separator as SeparatorPrimitive;
 
 const SEPARATOR: &str = "bg-border shrink-0 data-[orientation=horizontal]:h-(--hairline) data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-(--hairline) data-[orientation=vertical]:self-stretch";
 
-/// A line one device pixel thick, across the page or down it. Its other
-/// attributes reach the `<div>` through `attributes`.
 #[component]
 pub fn Separator(
     #[props(default)] orientation: Orientation,

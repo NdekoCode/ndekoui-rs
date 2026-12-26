@@ -24,7 +24,6 @@ pub enum Filter {
 }
 
 impl Filter {
-    /// The value its segment gives it.
     pub const fn value(self) -> &'static str {
         match self {
             Self::All => "all",
@@ -34,7 +33,6 @@ impl Filter {
     }
 }
 
-/// The filter a segment's value names.
 pub fn filter_of(value: &str) -> Filter {
     if value == Filter::Failing.value() {
         return Filter::Failing;
@@ -55,7 +53,6 @@ pub enum CellStatus {
     Flaky,
 }
 
-/// The cell of a result the grader gave.
 pub const fn outcome_status_of(outcome: Outcome) -> CellStatus {
     match outcome {
         Outcome::Pass => CellStatus::Pass,
@@ -67,11 +64,9 @@ pub const fn outcome_status_of(outcome: Outcome) -> CellStatus {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EvalState {
     pub phase: RunPhase,
-    /// How many cases the candidate has finished, in the order of the list.
     pub landed: usize,
     pub filter: Filter,
     pub open_id: Option<&'static str>,
-    /// The verdict on each case, ordered as `CASES`.
     verdicts: [Option<Verdict>; CASE_COUNT],
     pub ship: MorphState,
 }
@@ -90,7 +85,6 @@ pub enum EvalAction {
 
 type Step = SessionStep<EvalState, EvalAction>;
 
-/// How many cases run at the same time.
 const CONCURRENCY: usize = 2;
 
 const INITIAL: EvalState = EvalState {
@@ -102,7 +96,6 @@ const INITIAL: EvalState = EvalState {
     ship: MorphState::Idle,
 };
 
-/// Where the case `id` sits in `CASES`, past the end for an unknown id.
 fn index_of_case(id: &str) -> usize {
     let found = CASES.iter().position(|candidate| candidate.id == id);
     found.unwrap_or(CASE_COUNT)
@@ -114,8 +107,6 @@ pub fn verdict_of(state: &EvalState, id: &str) -> Option<Verdict> {
     *verdict
 }
 
-/// A change a person accepted counts as a pass: the expected answer follows
-/// the new reply.
 pub fn candidate_status_of(state: &EvalState, id: &str) -> CellStatus {
     if state.phase == RunPhase::Idle {
         return CellStatus::NotRun;
@@ -234,8 +225,6 @@ pub fn production_rate() -> PassRate {
     rate_of(passed, CASE_COUNT)
 }
 
-/// Counted over the cases run so far, so the figure is a pass rate at every
-/// moment of the run.
 pub fn candidate_rate_of(state: &EvalState) -> PassRate {
     let landed = &CASES[..state.landed];
     let statuses = landed.iter();
@@ -349,15 +338,12 @@ fn has_pressed_ship(state: &EvalState) -> bool {
     state.ship != MorphState::Idle
 }
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 const LAND_EVERY_MS: f64 = 340.0;
 
 const LOOP_AFTER_MS: f64 = 3800.0;
 
-/// The presses on the rows of the two regressions: `case-` and their id.
 const FIRST_ROW_PRESS: &str = "case-double-charge";
 const SECOND_ROW_PRESS: &str = "case-gift-card";
 
@@ -408,8 +394,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the run is over and the first regression is open,
-/// still to decide.
 fn resting() -> EvalState {
     let mut state = reducer(&INITIAL, &run_step().action);
     for step in landings() {
@@ -418,7 +402,6 @@ fn resting() -> EvalState {
     reducer(&state, &EvalAction::Opened(FIRST_REGRESSION))
 }
 
-/// The evals' session.
 pub fn session() -> SessionConfig<EvalState, EvalAction> {
     SessionConfig::new(reducer, INITIAL, resting(), script(), LOOP_AFTER_MS)
 }

@@ -5,7 +5,6 @@ use crate::components::ui::button::{Button, ButtonVariant};
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field with its send button aligned to the end.
 #[component]
 pub fn Textarea11() -> Element {
     let id = use_id();

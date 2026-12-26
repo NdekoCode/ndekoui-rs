@@ -10,8 +10,6 @@ use dioxus::prelude::*;
 use self::activity_card::ActivityCard;
 use self::working_cards::{OpenTasksCard, TeamCard};
 
-/// A weekly dashboard where one card failed to load: that card says so in
-/// its own place and offers a retry, while the other cards stay usable.
 #[component]
 pub fn EmptyStates03() -> Element {
     rsx! {

@@ -9,8 +9,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use self::board_stage::BoardStage;
 use self::data::HERO;
 
-/// A centred title and two actions over a planning board whose card moves
-/// from lane to lane, and a rule that posts once it reaches Done.
 #[component]
 pub fn Heroes02() -> Element {
     rsx! {

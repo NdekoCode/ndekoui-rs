@@ -20,13 +20,10 @@ fn format_of(fraction_digits: u8) -> NumberFormatOptions {
     }
 }
 
-/// A headline figure with what it measures, the comparison behind it on
-/// hover, focus or the demonstration's light, and the proof drawn below.
 #[component]
 pub fn FigureCell(
     figure: Figure,
     reading: Reading,
-    /// The demonstration shows the comparison as a hover would.
     is_lit: bool,
     #[props(default)] class: &'static str,
     children: Element,

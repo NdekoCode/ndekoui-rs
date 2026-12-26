@@ -12,7 +12,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 use super::data::{APPROVER, Integration, category_label_of, name_of};
 
-/// Where a tool stands with the workspace.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ConnectState {
     Idle,
@@ -134,7 +133,6 @@ fn label_of(state: ConnectState) -> &'static str {
     }
 }
 
-/// The key of the glyph drawn before the label, as a list of none or one.
 fn glyphs_of(state: ConnectState) -> Vec<&'static str> {
     match state {
         ConnectState::Connecting => vec!["connecting"],
@@ -177,7 +175,6 @@ fn described_by_of(is_failed: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// One glyph of the pill, entering and leaving its place.
 #[component]
 fn GlyphRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -193,7 +190,6 @@ fn GlyphRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// One label of the pill, entering and leaving its place.
 #[component]
 fn LabelRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -208,8 +204,6 @@ fn LabelRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// One pill for every state: Connect becomes Connecting, then Connected or
-/// Try again, and resizes to its label.
 #[component]
 fn ConnectButton(
     name: &'static str,
@@ -268,9 +262,6 @@ fn ConnectButton(
     }
 }
 
-/// A tool's card: its mark, name, category and what it reads, the connect
-/// pill, the owner's approval note when the first attempt is held, and a
-/// Disconnect button once connected.
 #[component]
 pub fn IntegrationCard(
     integration: &'static Integration,

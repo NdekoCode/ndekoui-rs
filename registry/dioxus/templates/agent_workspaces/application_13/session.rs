@@ -12,8 +12,6 @@ use super::data::{
     TITLE_WORDS, WAITING_RUN, demo_attachment, sessions,
 };
 
-/// A place in the field of glyphs, as a share of its width and of its
-/// height.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Point {
     pub x: f64,
@@ -84,7 +82,6 @@ type Step = SessionStep<StartState, StartAction>;
 
 const MINUTE_MS: f64 = 60_000.0;
 
-/// When the page loaded: the runs' clocks are set from it.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -179,8 +176,6 @@ fn short_title_of(text: &str) -> String {
     kept.join(" ")
 }
 
-/// A sent prompt becomes the newest run and the newest session. The list
-/// of runs keeps to the latest ones.
 fn sent(state: &StartState, now: f64) -> StartState {
     let text = state.draft.trim();
     if text.is_empty() {
@@ -248,8 +243,6 @@ fn patched_run(
     }
 }
 
-/// A run that starts again forgets when it stopped, so its clock counts on
-/// from its first start.
 fn run_started(state: &StartState, id: &str) -> StartState {
     patched_run(state, id, RunStatus::Queued, |run| Run {
         status: RunStatus::Running,
@@ -381,15 +374,12 @@ fn ripple(after: f64) -> Step {
     SessionStep::new(after, StartAction::Rippled).by(StepBy::Demo)
 }
 
-/// The press of `DEMO_SUGGESTION`'s card: `suggestion-` and its id.
 const DEMO_SUGGESTION_PRESS: &str = "suggestion-invoices";
 
 fn point(x: f64, y: f64) -> Option<Point> {
     Some(Point { x, y })
 }
 
-/// The lens glides the way a pointer would before a person touches
-/// anything, then the prompt is filled in.
 fn opening() -> Vec<Step> {
     let picked = StartAction::Picked(DEMO_SUGGESTION.prompt.to_string());
     let attached = StartAction::Attached(vec![demo_attachment()]);
@@ -432,12 +422,8 @@ fn closing() -> Vec<Step> {
     ]
 }
 
-/// Where the lens rests when nothing plays: high on the right, in the
-/// margin beside the title on a wide page.
 const RESTING_LENS: Point = Point { x: 0.82, y: 0.12 };
 
-/// Under reduced motion the prompt is filled in and ready to send, and one
-/// run waits for an answer.
 fn resting() -> StartState {
     let filled = resting_of(initial(), &opening(), apply_at);
     StartState {

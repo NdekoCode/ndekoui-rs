@@ -69,7 +69,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a row shows of a file.
 #[derive(Clone, PartialEq)]
 struct FileRow {
     id: String,
@@ -114,7 +113,6 @@ fn background_of(url: &str) -> String {
     format!("background-image:url({url})")
 }
 
-/// The preview of a file the reader picked; a stored file shows a glyph.
 fn local_preview_of(file: &FileWithPreview) -> Option<String> {
     let UploadedFile::Picked(_) = &file.file else {
         return None;
@@ -139,8 +137,6 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// A drop zone with a list of image files under it, each row opening and
-/// closing its height as it comes and goes.
 #[component]
 pub fn FileUpload07() -> Element {
     let options = FileUploadOptions {
@@ -236,8 +232,6 @@ pub fn FileUpload07() -> Element {
     }
 }
 
-/// One file of the list, opening its height as it comes and closing it as
-/// it goes.
 #[component]
 fn FileItem(
     file: FileRow,
@@ -277,7 +271,6 @@ fn FileItem(
     }
 }
 
-/// The picked image, or an image glyph for a stored file.
 #[component]
 fn Thumbnail(file: FileRow) -> Element {
     let Some(url) = file.preview else {

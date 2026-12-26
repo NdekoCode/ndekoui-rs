@@ -13,24 +13,16 @@ use super::viewport::{
     Size, View, ViewStore, clamped_to, create_view_store, fit_of, stepped_zoom, zoomed_around,
 };
 
-/// A press that moved less than this was a click on the empty canvas, not a drag.
 const DRAG_SLACK_PX: f64 = 4.0;
 
 const WHEEL_ZOOM_RATE: f64 = 0.0015;
 
-/// Where the script takes the mark of the frame it follows.
 const MARK_SLOT: &str = "__MARK__";
 
-/// What tells the script the frame goes away.
 const CLOSE: &str = "close";
 
-/// The number of the next frame, for its mark.
 static NEXT_FRAME: AtomicU64 = AtomicU64::new(0);
 
-/// Follows the frame in the page, since Dioxus desktop runs Rust outside the webview. It sends
-/// each size of the frame with what floats over it, a wheel turned with Ctrl or Cmd, and a drag
-/// that starts on the empty canvas: a press on a control, or on a layer drawn outside the frame,
-/// is not one. Each message is `[kind, a, b, c, measure]`.
 const FRAME_SCRIPT: &str = r#"
 const frame = document.querySelector('[data-ndekoui-viewport="__MARK__"]');
 if (!frame) {
@@ -118,7 +110,6 @@ frame.removeEventListener("pointerup", endPan);
 frame.removeEventListener("pointercancel", cancelPan);
 "#;
 
-/// Measures the frame once, with the card of the step that waits when asked.
 const MEASURE_SCRIPT: &str = r#"
 const [mark, withCard] = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-viewport="${mark}"]`);
@@ -129,7 +120,6 @@ if (!frame) {
 dioxus.send(measureOf(frame, withCard));
 "#;
 
-/// A message of the frame script: its kind, three numbers, and the measure that comes with a size.
 type FrameMessage = (String, f64, f64, f64, Option<RawMeasure>);
 
 #[derive(Clone, Copy, PartialEq)]
@@ -140,11 +130,6 @@ struct Drag {
     has_moved: bool,
 }
 
-/// Pan and zoom of the canvas: the frame wears `mark()` as its `data-ndekoui-viewport` attribute,
-/// `ready_mark()` as its `data-ready`, and its `onmounted` event. A drag on the empty canvas pans,
-/// Ctrl or Cmd with the wheel zooms round the pointer, and the view keeps its opening position
-/// through a change of size for as long as nothing has moved it. One value for the whole life of
-/// the canvas: the canvas, the tool bar and the mini map hold still while a step is typed into.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Viewport {
     pub store: ViewStore,
@@ -163,8 +148,6 @@ pub struct Viewport {
 }
 
 impl Viewport {
-    /// The value of the frame's `data-ndekoui-viewport` attribute, once it has mounted, so the
-    /// server render matches React's.
     pub fn mark(&self) -> Option<String> {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -179,7 +162,6 @@ impl Viewport {
         is_mounted.set(true);
     }
 
-    /// The plane stays hidden until the frame has been measured, so it never shows at the wrong place.
     pub fn ready_mark(&self) -> Option<&'static str> {
         let is_ready = (self.is_ready)();
         if !is_ready {
@@ -188,7 +170,6 @@ impl Viewport {
         Some("true")
     }
 
-    /// True once the frame is in the page: the plane and the dots then follow the view.
     pub fn is_mounted(&self) -> bool {
         (self.is_mounted)()
     }
@@ -251,12 +232,10 @@ impl Viewport {
         self.show(moved);
     }
 
-    /// Pans so a step shows clear of what floats over the frame.
     pub fn reveal(self, area: Box) {
         self.measure_then(false, move |measure| self.reveal_measured(&measure, &area));
     }
 
-    /// Pans to the step the run is on, with its card when it waits, unless a person moved the view.
     pub fn follow(self, area: Box) {
         let follows_run = self.follows_run.cloned();
         if !follows_run {
@@ -275,7 +254,6 @@ impl Viewport {
         follows_run.set(true);
     }
 
-    /// Once a person moves the view it is theirs: it stops following the run and stays where they put it.
     fn take_over(self) {
         let mut is_at_home = self.is_at_home;
         is_at_home.set(false);
@@ -332,7 +310,6 @@ impl Viewport {
         self.move_to(kept);
     }
 
-    /// The opening view follows the size of the flow for as long as nothing has moved it.
     fn settle_home(self) {
         let size = self.frame_size_of();
         let is_measured = size.width > 0.0;
@@ -344,7 +321,6 @@ impl Viewport {
         self.measure_then(false, move |measure| self.move_home(&measure));
     }
 
-    /// The frame, its overlays and the card are read in the page, then `then` runs with them.
     fn measure_then(self, with_card: bool, then: impl FnOnce(Measure) + 'static) {
         let is_mounted = *self.is_mounted.peek();
         if !is_mounted {
@@ -470,7 +446,6 @@ impl Viewport {
         }
     }
 
-    /// Starts the script, once the frame carries its mark.
     fn open(self) {
         let is_open = self.script.peek().is_some();
         if is_open {
@@ -508,7 +483,6 @@ async fn measure_frame(mark: String, with_card: bool) -> Option<Measure> {
     Some(measure_of(raw))
 }
 
-/// Reads the frame script for as long as the frame lives.
 async fn listen(viewport: Viewport, mut script: Eval) {
     loop {
         let received = script.recv::<FrameMessage>().await;
@@ -524,9 +498,6 @@ fn next_frame_number() -> u64 {
     NEXT_FRAME.fetch_add(1, Ordering::Relaxed)
 }
 
-/// `on_background_press` hears a click on the empty canvas. `on_wheel_zoom` hears the one gesture
-/// a demonstration cannot see by itself: a wheel is neither a press nor a key. Both are kept for
-/// the life of the canvas, so they come from `use_callback`.
 pub fn use_viewport(
     layout: &FlowLayout,
     on_background_press: Callback<()>,
@@ -564,7 +535,6 @@ pub fn use_viewport(
         on_wheel_zoom,
         script,
     };
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if has_mounted {
@@ -583,7 +553,6 @@ pub fn use_viewport(
     viewport
 }
 
-/// Hears every change of the view for as long as the component lives.
 fn use_view_listener(store: ViewStore, listener: impl Fn() + 'static) {
     let subscription = use_hook(move || {
         let unsubscribe = store.subscribe(listener);
@@ -599,8 +568,6 @@ fn use_view_listener(store: ViewStore, listener: impl Fn() + 'static) {
     });
 }
 
-/// The view as it stands, for the plane and the dots: only what reads it draws again on each frame
-/// of a drag or a glide.
 pub fn use_shown_view(store: ViewStore) -> Signal<View> {
     let shown = use_signal(|| store.get());
     let listener = move || {
@@ -618,8 +585,6 @@ fn percent_of(view: View) -> i64 {
     lifted.floor() as i64
 }
 
-/// The zoom as a whole percentage, where the view will rest. Only the text that shows it reads
-/// this, so a drag draws nothing else again.
 pub fn use_zoom_percent(store: ViewStore) -> i64 {
     let percent = use_signal(|| percent_of(store.rest()));
     let listener = move || {

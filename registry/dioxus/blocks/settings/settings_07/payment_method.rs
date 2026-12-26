@@ -26,7 +26,6 @@ fn save_state_of(is_saving: bool) -> MorphState {
     MorphState::Idle
 }
 
-/// A card face drawn with the page's own materials: the network's mark, a chip, the last digits.
 #[component]
 fn CardFace(card: Card) -> Element {
     let brand = card.brand;

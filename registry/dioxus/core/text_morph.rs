@@ -29,7 +29,6 @@ const FADE: TextMorphVariants = TextMorphVariants {
     exit: FADED,
 };
 
-/// The element `TextMorph` draws, as its `as` prop.
 #[allow(dead_code, reason = "an app draws only some of the elements")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextMorphAs {
@@ -38,8 +37,6 @@ pub enum TextMorphAs {
     Span,
 }
 
-/// How a letter looks before it enters, while it shows, and once it has
-/// left.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextMorphVariants {
     pub initial: Target,
@@ -47,8 +44,6 @@ pub struct TextMorphVariants {
     pub exit: Target,
 }
 
-/// A letter of the text. The second `e` of a text stays the second `e` of
-/// the next one, whatever its place and its case.
 #[derive(Clone, Debug, PartialEq)]
 struct Character {
     id: String,
@@ -81,7 +76,6 @@ fn id_of(character: &Character) -> String {
     character.id.clone()
 }
 
-/// The look with its opacity still fading while the rest lands at once.
 fn fading_only(look: Target, transition: Transition) -> Target {
     Target {
         opacity_transition: Some(transition),
@@ -89,7 +83,6 @@ fn fading_only(look: Target, transition: Transition) -> Target {
     }
 }
 
-/// How a letter enters and leaves. Under reduced motion it only fades.
 fn motion_of(
     variants: TextMorphVariants,
     transition: Transition,
@@ -116,34 +109,19 @@ fn motion_of(
     }
 }
 
-/// A text that turns into the next one letter by letter: the letters both
-/// texts have slide to their new places, the others fade in and out. Screen
-/// readers hear the whole text. Under reduced motion the letters take their
-/// places at once and only fade.
 #[component]
 pub fn TextMorph(
-    /// The text to show.
-    #[props(into)]
-    text: String,
-    /// `Span` keeps the markup valid inside a button or a paragraph.
-    #[props(default)]
-    r#as: TextMorphAs,
+    #[props(into)] text: String,
+    #[props(default)] r#as: TextMorphAs,
     #[props(into)] class: Option<String>,
     #[props(into)] style: Option<String>,
-    /// How a letter looks before it enters, while it shows, and once it has
-    /// left.
-    #[props(default = FADE)]
-    variants: TextMorphVariants,
-    /// How a letter enters, leaves and slides to its new place.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
+    #[props(default = FADE)] variants: TextMorphVariants,
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
     let characters = characters_of(&text);
     let slide = use_layout_slide();
-    // Before the list pops its leaving letters, so the slide reads where
-    // every letter stood.
     slide.follow(&text, &transition, reduce);
     let list = use_presence_list(&characters, id_of, PresenceMode::PopLayout);
     let motion = motion_of(variants, transition, reduce);
@@ -184,7 +162,6 @@ pub fn TextMorph(
     }
 }
 
-/// One letter, entering, at rest or leaving.
 #[component]
 fn Letter(label: String, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

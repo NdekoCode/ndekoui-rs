@@ -81,8 +81,6 @@ const OPEN_AT_START: [&str; 1] = ["interviews"];
 
 const FOCUSED_AT_START: &str = "churn-round";
 
-/// A line of 20px is what the rename field takes once its margins are
-/// counted, so a row keeps its height when it opens.
 const LABEL_AS_TALL_AS_THE_FIELD: &str = "leading-5";
 
 const RENAME_FIELD: &str = "-my-1 h-7 flex-1 px-1.5";
@@ -94,8 +92,6 @@ fn name_in(nodes: &FlatNodes, node_id: &str) -> String {
     node.name.to_lowercase()
 }
 
-/// The children of `node_id`, sorted by name as `localeCompare` does,
-/// without telling capitals apart.
 fn sorted_child_ids_of(nodes: &FlatNodes, node_id: &str) -> Vec<String> {
     let Some(node) = nodes.get(node_id) else {
         return Vec::new();
@@ -112,8 +108,6 @@ fn rename_node(nodes: &mut FlatNodes, node_id: &str, name: String) {
     node.name = name;
 }
 
-/// A field inside a button loses its spaces and its clicks in some
-/// browsers, so the row being renamed is a plain element.
 fn element_of(row: TreeItemInstance) -> TreeItemElement {
     if row.is_renaming() {
         return TreeItemElement::Div;
@@ -138,11 +132,8 @@ fn rename_focused_row(tree: TreeInstance) {
     focused_row.start_renaming();
 }
 
-/// Selects the whole name once the field has the focus.
 const SELECT_FIELD: &str = "document.activeElement?.select?.();";
 
-/// The tree reads the nodes through the signal, so its rows follow every
-/// rename and stay sorted.
 fn tree_config(nodes: Signal<FlatNodes>) -> TreeConfig<NodeItem> {
     let get_item = move |node_id: &str| {
         let nodes = nodes.read();
@@ -192,8 +183,6 @@ fn focus_field(field: Rc<MountedData>) {
     });
 }
 
-/// The field that renames `row`: it takes the focus with the whole name
-/// selected, Enter keeps the new name, and Escape or leaving it drops it.
 #[component]
 fn RenameField(row: TreeItemInstance) -> Element {
     let tree = row.tree();
@@ -216,7 +205,6 @@ fn RenameField(row: TreeItemInstance) -> Element {
     }
 }
 
-/// The row's name, or the field that renames it.
 #[component]
 fn RowName(row: TreeItemInstance) -> Element {
     if row.is_renaming() {
@@ -240,8 +228,6 @@ fn file_row(item: TreeItemInstance) -> Element {
     }
 }
 
-/// F2 or the Rename button opens a field on the focused row; the new name
-/// sorts the row to its place.
 #[component]
 pub fn Tree06() -> Element {
     let nodes = use_signal(|| flatten_branches(&LIBRARY));

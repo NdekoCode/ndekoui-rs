@@ -35,7 +35,6 @@ const PROGRESS_STOPS: [f64; 3] = [22.0, 58.0, 86.0];
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// Where a step of the checklist stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChecklistStepStatus {
     Pending,
@@ -61,18 +60,15 @@ impl ChecklistStepStatus {
     }
 }
 
-/// A step of an agent's checklist.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChecklistStep {
     pub id: &'static str,
     pub title: &'static str,
     pub status: ChecklistStepStatus,
-    /// How far the running step is, from 0 to 100.
     pub progress: Option<f64>,
     pub detail: Option<&'static str>,
 }
 
-/// A step as the script writes it.
 struct StepSpec {
     id: &'static str,
     title: &'static str,
@@ -182,7 +178,6 @@ fn bounded_of(share: f64) -> f64 {
     floored.min(1.0)
 }
 
-/// A ring that fills with `share`, from 0 to 1.
 #[component]
 fn Ring(size: f64, stroke: f64, share: f64, #[props(into)] fill_class: String) -> Element {
     let radius = (size - stroke) / 2.0;
@@ -225,7 +220,6 @@ fn Ring(size: f64, stroke: f64, share: f64, #[props(into)] fill_class: String) -
     }
 }
 
-/// The glyph of a step: a circle, a filling ring, then a drawn check.
 #[component]
 fn StepGlyph(step: ChecklistStep) -> Element {
     match step.status {
@@ -249,7 +243,6 @@ fn StepGlyph(step: ChecklistStep) -> Element {
     }
 }
 
-/// The mark of a step, which swaps when its state moves.
 #[component]
 fn StepMark(step: ChecklistStep) -> Element {
     let word = step.status.word();
@@ -269,8 +262,6 @@ fn shows_detail_of(step: &ChecklistStep) -> bool {
     is_running && has_detail
 }
 
-/// A step of the list: its mark, its title struck once done, its detail and
-/// its percent while it runs.
 #[component]
 fn StepRow(step: ChecklistStep) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -322,7 +313,6 @@ fn StepRow(step: ChecklistStep) -> Element {
     }
 }
 
-/// The state of the demonstration: the steps, and whether the list is open.
 #[derive(Clone, Debug, PartialEq)]
 struct ChecklistState {
     steps: Vec<ChecklistStep>,
@@ -477,8 +467,6 @@ fn announcement_of(steps: &[ChecklistStep]) -> String {
     String::new()
 }
 
-/// An agent works through a five-step checklist: each step runs with its
-/// percent, is struck once done, and the list folds away at the end.
 #[component]
 pub fn Agent11() -> Element {
     let session = use_session(SessionConfig::new(
@@ -529,19 +517,14 @@ pub fn Agent11() -> Element {
     }
 }
 
-/// An agent's checklist: a header with how many steps are done and a ring
-/// that fills, over the steps, which fold away.
 #[component]
 fn TaskChecklist(
     #[props(into)] title: String,
     agent: RunAgent,
     steps: Vec<ChecklistStep>,
-    /// When given, the parent owns the open state.
     is_open: Option<bool>,
     on_open_change: Option<EventHandler<bool>>,
-    /// Shows the header held down, for a demonstration that presses it.
-    #[props(default)]
-    is_toggle_pressed: bool,
+    #[props(default)] is_toggle_pressed: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let list_id = use_id();

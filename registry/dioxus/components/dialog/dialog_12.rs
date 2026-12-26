@@ -12,7 +12,6 @@ use crate::components::ui::dialog::{
 use crate::components::ui::otp_field::{OtpField, OtpFieldInput};
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};
 
-/// Where the code stands.
 #[derive(Clone, Copy, PartialEq)]
 enum CodeStatus {
     Entry,
@@ -20,7 +19,6 @@ enum CodeStatus {
     Verified,
 }
 
-/// What the dialog shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Step {
     Entry,
@@ -144,7 +142,6 @@ fn focus_by_id(id: &str) {
     document::eval(&script);
 }
 
-/// What the code entry and the close button read.
 #[derive(Clone, PartialEq)]
 struct CodeEntry {
     code: Signal<String>,
@@ -176,8 +173,6 @@ fn AcmeMark() -> Element {
     }
 }
 
-/// The mark of a step: the brand while the code is due, a success orb
-/// once it is confirmed.
 #[component]
 fn MarkSwap(step: Step, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -197,7 +192,6 @@ fn MarkSwap(step: Step, presence: PresenceRow, motion: PresenceMotion) -> Elemen
     }
 }
 
-/// The title of a step, entering and leaving its place.
 #[component]
 fn TitleSwap(step: Step, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -214,7 +208,6 @@ fn TitleSwap(step: Step, presence: PresenceRow, motion: PresenceMotion) -> Eleme
     }
 }
 
-/// The description of a step, entering and leaving its place.
 #[component]
 fn DescriptionSwap(step: Step, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -231,7 +224,6 @@ fn DescriptionSwap(step: Step, presence: PresenceRow, motion: PresenceMotion) ->
     }
 }
 
-/// The body of a step: the code entry, or the close button once confirmed.
 #[component]
 fn BodySwap(step: Step, presence: PresenceRow, entry: CodeEntry) -> Element {
     let presence = use_row_presence(presence, entry.content_variants);
@@ -260,7 +252,6 @@ fn BodySwap(step: Step, presence: PresenceRow, entry: CodeEntry) -> Element {
     }
 }
 
-/// The code's label, its four slots, the error, and the resend link.
 #[component]
 fn CodeFields(entry: CodeEntry) -> Element {
     let CodeEntry {
@@ -325,8 +316,6 @@ fn CodeFields(entry: CodeEntry) -> Element {
     }
 }
 
-/// A code check in a dialog: four slots, an error on a wrong code, and a
-/// success orb with a close button once the code matches.
 #[component]
 pub fn Dialog12() -> Element {
     let otp_id = use_id();
@@ -346,7 +335,6 @@ pub fn Dialog12() -> Element {
     let body_swap = use_swap(&step, |step: &Step| *step);
     let body_rows = body_swap.rows();
     let focus_id = close_id.clone();
-    // Effects run after the page has the render, and never on the server.
     use_effect(move || {
         let is_verified = status() == CodeStatus::Verified;
         if !is_verified {

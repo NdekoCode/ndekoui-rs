@@ -1,14 +1,3 @@
-/// Drawing on a canvas, as page JavaScript a scene script declares before
-/// it uses it: Dioxus desktop and mobile run Rust outside the webview.
-///
-/// `penOf(canvas, width, height)` sizes the backing store of a canvas for
-/// the screen, at most two device pixels a point, since more costs four
-/// times the fill for a picture nobody sees sharper, and hands back a pen
-/// that draws in CSS pixels. `tokenOf(element, token)` reads a theme token
-/// where the element stands, or its text colour when the token is not set.
-/// `watchTheme(onChange)` tells a canvas, which holds the colours it was
-/// drawn with, when the theme of the page changes, and gives back how to
-/// stop.
 pub const CANVAS_JS: &str = r#"
 const MAX_PIXEL_RATIO = 2;
 function pixelRatioOf() {

@@ -13,8 +13,6 @@ fn current_attribute_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// The mark and the copyright, one row of links with the current page's
-/// in the strong ink, and the social links, stacked on phones.
 #[component]
 pub fn SiteFooter() -> Element {
     rsx! {

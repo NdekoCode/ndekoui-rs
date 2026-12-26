@@ -16,8 +16,6 @@ use crate::components::ui::chat_motion::Swap;
 use crate::components::ui::company_mark::CompanyMark;
 use crate::components::ui::live_region::LiveRegion;
 
-/// Which way data runs along a beam: `In` sends data to the product,
-/// `Out` receives data from it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BeamFlow {
     In,
@@ -39,8 +37,6 @@ enum LightShape {
     Counterclockwise,
 }
 
-/// The light that runs along a beam. `origin` is where its transform
-/// starts from: the centre of its arc, or the start of its line.
 #[derive(Clone, Debug, PartialEq)]
 struct Light {
     origin: ScenePoint,
@@ -50,8 +46,6 @@ struct Light {
     shape: LightShape,
 }
 
-/// A tool, where it stands, and its beam as a path of the stage drawing,
-/// 300 by 200.
 #[derive(Clone, Debug, PartialEq)]
 struct Beam {
     tool: BeamTool,
@@ -74,8 +68,6 @@ const SOURCE_COLUMN: f64 = 0.1;
 
 const TARGET_COLUMN: f64 = 0.9;
 
-/// A tool nearly level with the product gets a straight beam: the arc
-/// through both would be almost flat.
 const LEVEL_WITHIN: f64 = 0.02;
 
 const FLOW_MS: usize = 2600;
@@ -110,7 +102,6 @@ fn view_point_of(point: ScenePoint) -> String {
     format!("{x} {y}")
 }
 
-/// The source and the target of a beam.
 fn ends_of(tool: &BeamTool, point: ScenePoint) -> (ScenePoint, ScenePoint) {
     if tool.flow == BeamFlow::In {
         return (point, HUB);
@@ -118,8 +109,6 @@ fn ends_of(tool: &BeamTool, point: ScenePoint) -> (ScenePoint, ScenePoint) {
     (HUB, point)
 }
 
-/// A straight beam: the light slides from the source to the target.
-/// Lengths are in hundredths of the stage width.
 fn line_light_of(source: ScenePoint, target: ScenePoint) -> Light {
     let span = span_between(source, target, STAGE_ASPECT);
     let length = span.length_percent;
@@ -149,7 +138,6 @@ fn sweep_of(from_deg: f64, to_deg: f64) -> u8 {
     0
 }
 
-/// The two ends of an arc light's turn, in the direction data runs.
 fn turn_of(flow: BeamFlow, tool_deg: f64, hub_deg: f64) -> (f64, f64) {
     let tool_end = rounded(tool_deg);
     let hub_end = rounded(hub_deg);
@@ -159,10 +147,6 @@ fn turn_of(flow: BeamFlow, tool_deg: f64, hub_deg: f64) -> (f64, f64) {
     (tool_end, hub_end)
 }
 
-/// A curved beam is an arc of the circle that passes through the tool and
-/// touches the level line of the product, so every beam runs into the
-/// product from its side. The light is turned around the centre of that
-/// circle, which moves it along the arc with a transform alone.
 fn arc_beam_of(tool: BeamTool, point: ScenePoint) -> Beam {
     let across = point.x - HUB.x;
     let down = (point.y - HUB.y) / STAGE_ASPECT;
@@ -238,8 +222,6 @@ fn column_beams_of(tools: &[BeamTool], flow: BeamFlow, column: f64) -> Vec<Beam>
         .collect()
 }
 
-/// Tools that send stand in a column on the left, tools that receive on
-/// the right.
 fn beams_of(tools: &[BeamTool]) -> Vec<Beam> {
     let mut beams = column_beams_of(tools, BeamFlow::In, SOURCE_COLUMN);
     let targets = column_beams_of(tools, BeamFlow::Out, TARGET_COLUMN);
@@ -247,8 +229,6 @@ fn beams_of(tools: &[BeamTool]) -> Vec<Beam> {
     beams
 }
 
-/// A light leaves from under its source and fades as it reaches its
-/// target. Written as JSON keyframes.
 fn light_keyframes_of(light: &Light) -> String {
     let from = &light.from;
     let to = &light.to;
@@ -257,8 +237,6 @@ fn light_keyframes_of(light: &Light) -> String {
     )
 }
 
-/// Each light starts part of the way into its round, so they never leave
-/// together.
 fn light_timing_of(index: usize) -> String {
     let stagger = index * FLOW_STAGGER_MS;
     let lead = stagger % FLOW_MS;
@@ -332,7 +310,6 @@ fn pause_key_of(is_paused: bool) -> &'static str {
     "pause"
 }
 
-/// Lights each beam forever: a JavaScript function of the stage.
 const ANIMATE_LIGHTS: &str = r#"(stage) => {
   const plans = __PLANS__;
   const animations = [];
@@ -393,8 +370,6 @@ fn ToolButton(
                 },
                 onpointerenter: move |event| point_with_mouse(event, Some(id)),
                 onpointerleave: move |event| point_with_mouse(event, None),
-                // A tap also gives the focus on some phones: only a focus
-                // from the keyboard counts as pointing at a tool.
                 onfocus: move |_| {
                     ring.focus();
                     if ring.is_focus_visible() {
@@ -412,15 +387,8 @@ fn ToolButton(
     }
 }
 
-/// Your product in the middle, the tools it connects around it: tools
-/// that send data on the left, tools that receive it on the right. Lights
-/// run along the beams in the direction data flows. Pointing at a tool or
-/// pinning it dims the others; a press on the stage or the button pauses
-/// the flow. It holds off screen and in a hidden tab, and rests under
-/// reduced motion.
 #[component]
 fn ToolBeam(
-    /// Your product, in the middle. Its mark is drawn from this name.
     product_name: &'static str,
     tools: &'static [BeamTool],
     #[props(into)] class: Option<String>,
@@ -598,7 +566,6 @@ const TOOLS: [BeamTool; 6] = [
     },
 ];
 
-/// A product between three tools that feed it and three it feeds.
 #[component]
 pub fn Illustration07() -> Element {
     rsx! {

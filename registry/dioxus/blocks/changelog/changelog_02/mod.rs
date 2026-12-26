@@ -32,7 +32,6 @@ use self::session::{
 };
 use self::use_month_spy::use_month_spy;
 
-/// An entry stops under the sticky month heading instead of behind it.
 const HEADING_HEIGHT_PX: f64 = 56.0;
 
 const FRAME: &str = "focus-visible:ring-ring/25 relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-inset @2xl:px-8";
@@ -40,8 +39,6 @@ const FRAME: &str = "focus-visible:ring-ring/25 relative min-h-0 flex-1 overflow
 const HEADING: &str =
     "bg-background sticky top-0 z-10 flex items-baseline gap-2 py-3 text-sm font-semibold";
 
-/// Scrolls the block's frame to the place it receives, once the page shows it: the block's
-/// autoplay mark, the `data-anchor` of the place, the space left above it and the behaviour.
 const SCROLL_FRAME_TO: &str = r#"
 const [mark, jumpKey, offset, behavior] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -55,7 +52,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Brings the block's frame, found by the autoplay mark it receives, back to its top.
 const SCROLL_FRAME_TOP: &str = r#"
 const mark = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-autoplay="${mark}"] > [role="region"]`);
@@ -94,8 +90,6 @@ fn line_of(copied_id: Option<&'static str>, shown_count: usize) -> String {
     format!("{count} shown")
 }
 
-/// Scrolls the frame to the place `jump_key` names: a month to its top, an entry under the
-/// sticky heading.
 fn scroll_frame_to(mark: String, jump_key: String, should_reduce_motion: bool) {
     let offset = offset_of(&jump_key);
     let behavior = scroll_behavior_of(should_reduce_motion);
@@ -103,8 +97,6 @@ fn scroll_frame_to(mark: String, jump_key: String, should_reduce_motion: bool) {
     let _ = script.send((mark, jump_key, offset, behavior));
 }
 
-/// A month of the log: its heading stays on top while its entries scroll under it, and its
-/// entries fold in and out as the filter changes.
 #[component]
 fn MonthSection(
     group: MonthGroup,
@@ -148,9 +140,6 @@ fn MonthSection(
     }
 }
 
-/// A changelog grouped by month in its own scrolling frame: filters by kind of change, a strip
-/// of months that follows the reading and jumps on press, entries that open their details and
-/// copy a link to themselves, and an address hash that opens the entry it names.
 #[component]
 pub fn Changelog02() -> Element {
     let session = use_session(SessionConfig::new(
@@ -179,7 +168,6 @@ pub fn Changelog02() -> Element {
     let is_empty = groups.is_empty();
     let copied_memo = use_memo(move || session.state().copied_id);
 
-    // Effects run once the page has the render, and never on the server.
     let follow_link = use_reactive((&linked_from_address,), move |(linked,)| {
         let Some(id) = linked else {
             return;
@@ -226,8 +214,6 @@ pub fn Changelog02() -> Element {
             session.act(LogAction::Copied { id: entry_id });
         });
     };
-    // A wheel or a trackpad scrolling the frame is a person reading: the demonstration stops
-    // for good.
     let yield_to_wheel = move |_: WheelEvent| {
         if is_autoplaying {
             session.take_over();

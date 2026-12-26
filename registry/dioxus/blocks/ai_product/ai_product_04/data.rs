@@ -1,6 +1,5 @@
 use crate::components::lib::agent_run::SeriesSlot;
 
-/// The offer the section announces.
 pub struct Offer {
     pub product: &'static str,
     pub label: &'static str,
@@ -37,7 +36,6 @@ pub enum PerkId {
 }
 
 impl PerkId {
-    /// The perk's place in a `Claimed` count.
     pub const fn index(self) -> usize {
         match self {
             Self::Price => 0,
@@ -84,7 +82,6 @@ pub const PERKS: [Perk; 3] = [
     },
 ];
 
-/// Spots taken in one perk at a time of the demonstration.
 pub struct Join {
     pub id: PerkId,
     pub count: u32,
@@ -123,7 +120,6 @@ pub const JOINS: [Join; 7] = [
 
 pub const DEMO_CLAIM: PerkId = PerkId::Call;
 
-/// The spots claimed in each perk, at the perk's `PerkId::index`.
 pub type Claimed = [u32; 3];
 
 const fn claimed_at_load_of() -> Claimed {

@@ -113,17 +113,12 @@ fn new_task_of(task_number: u32, title: String) -> Task {
     }
 }
 
-/// The card has just changed lanes: for one frame, a pointer that hits
-/// nothing keeps it where it went.
 async fn settle_moved_lane(mut moved_lane: CopyValue<bool>) {
     let mut frames = Frames::start();
     frames.next().await;
     moved_lane.set(false);
 }
 
-/// A team board: five lanes of task cards that move between lanes and
-/// within one by pointer, touch or keyboard, a card that leans with the
-/// drag, and a composer at the foot of each lane.
 #[component]
 pub fn Boards01() -> Element {
     let mut columns = use_signal(first_columns);

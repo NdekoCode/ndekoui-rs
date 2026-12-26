@@ -62,7 +62,6 @@ fn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     COLLAPSE_VARIANTS
 }
 
-/// A title, a short pitch and a button to try the feature.
 #[component]
 pub fn Banner09() -> Element {
     let mut is_visible = use_signal(|| true);

@@ -112,7 +112,6 @@ pub const ISSUE_LABELS: [IssueLabel; 2] = [
     },
 ];
 
-/// An invented workspace: it has no mark, so it wears a drawn initial.
 pub const WORKSPACE_NAME: &str = "Harbour chat";
 
 pub fn typed_length_of(card: CardId) -> usize {

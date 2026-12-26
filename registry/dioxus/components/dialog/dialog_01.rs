@@ -6,7 +6,6 @@ use crate::components::ui::alert_dialog::{
 };
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 
-/// An alert dialog that asks before an invoice goes out.
 #[component]
 pub fn Dialog01() -> Element {
     let class = button_variants(ButtonVariant::Outline, ButtonSize::Default);

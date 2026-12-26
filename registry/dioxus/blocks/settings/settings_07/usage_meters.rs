@@ -86,7 +86,6 @@ fn note_of(meter: Meter, used: f64, included: f64, tone: Tone) -> String {
     format!("{left} {} left", meter.unit)
 }
 
-/// The bar stops at its end: what goes past the plan is said in words under it.
 fn fill_style_of(used: f64, included: f64) -> String {
     let ratio = used / included;
     let share = ratio.min(1.0);
@@ -130,7 +129,6 @@ fn MeterRow(meter: Meter, used: f64, included: f64) -> Element {
     }
 }
 
-/// What the plan includes follows the plan: a change of plan moves every bar.
 #[component]
 pub fn UsageMeters(plan_id: PlanId, used: Used) -> Element {
     let surface_class = cn(&[SURFACE, "flex flex-col gap-5 p-4 @xl:p-5"]);

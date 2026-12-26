@@ -13,8 +13,6 @@ use super::session::AnswerId;
 
 const WORD_MS: u32 = 38;
 
-/// The question field over the suggested questions, and the answer that
-/// folds open under them, its words inking in one after the other.
 #[component]
 pub fn AskBar(
     question: String,
@@ -75,8 +73,6 @@ pub fn AskBar(
                 }
             }
             Fold { open: has_answer, id: answer_region_id,
-                // The answer draws again for each new answer, as React keys
-                // it by its id, so its words ink in again.
                 for text in answer_text {
                     div {
                         key: "{text}",

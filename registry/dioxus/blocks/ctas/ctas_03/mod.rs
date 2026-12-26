@@ -31,9 +31,6 @@ fn spoken_line_of(state: &CtaState) -> String {
     }
 }
 
-/// A call to action on the brand surface: a work email form that sends a
-/// sign-in link, beside a sample support queue that clears itself while
-/// the visitor reads.
 #[component]
 pub fn Ctas03() -> Element {
     let session = use_session(SessionConfig::new(

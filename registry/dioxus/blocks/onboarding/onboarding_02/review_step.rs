@@ -7,7 +7,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use super::calm_check::CalmCheck;
 use super::data::{Fields, Source, StepId, URL_PREFIX, role_label_of, source_of, step_of};
 
-/// The source the workspace starts with: none when the step was skipped.
 fn kept_source_of(fields: &Fields, skipped: &[StepId]) -> Option<&'static Source> {
     if skipped.contains(&"source") {
         return None;
@@ -30,8 +29,6 @@ fn is_team_skipped_of(fields: &Fields, skipped: &[StepId]) -> bool {
     is_skipped || has_nobody
 }
 
-/// One thing the wizard will create, with the way back to the step that
-/// sets it.
 #[component]
 fn ReviewRow(
     step: StepId,
@@ -62,7 +59,6 @@ fn ReviewRow(
     }
 }
 
-/// What a row says when its step was skipped.
 #[component]
 fn Skipped() -> Element {
     rsx! {
@@ -70,12 +66,10 @@ fn Skipped() -> Element {
     }
 }
 
-/// What the wizard will create, one row per step, each with its Edit link.
 #[component]
 pub fn ReviewStep(
     fields: Fields,
     skipped: Vec<StepId>,
-    /// While the workspace is being created nothing can be changed any more.
     is_locked: bool,
     pressed: Option<&'static str>,
     on_edit: EventHandler<StepId>,
@@ -129,7 +123,6 @@ pub fn ReviewStep(
     }
 }
 
-/// What the workspace starts with, in one or two short sentences.
 fn summary_of(fields: &Fields, skipped: &[StepId]) -> String {
     let slug = &fields.slug;
     let mut sentences = vec![format!("It lives at {URL_PREFIX}{slug}.")];
@@ -147,7 +140,6 @@ fn summary_of(fields: &Fields, skipped: &[StepId]) -> String {
     sentences.join(" ")
 }
 
-/// The workspace that now exists, with what it starts with.
 #[component]
 pub fn Success(fields: Fields, skipped: Vec<StepId>, on_restart: EventHandler<()>) -> Element {
     let name = fields.name.trim();

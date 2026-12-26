@@ -27,17 +27,10 @@ use self::session::{
 
 const THREAD: &str = "stroke-primary opacity-0 transition-[stroke-dashoffset] duration-300 ease-(--ease-out-strong) motion-reduce:transition-none";
 
-/// Where the script below takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script below takes the key of the pointed field.
 const ACTIVE_SLOT: &str = "__ACTIVE__";
 
-/// The thread from a value on the page to its row, written to the path
-/// directly: pointing at a value re-renders nothing but the two things it
-/// lights. The wrapper is the parent of the Document section, the path the
-/// one in its svg. A script measures them, since Dioxus desktop and mobile
-/// run Rust outside the page.
 const DRAW_THREAD: &str = r#"
 const root = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"]`);
 const wrapper = root?.querySelector('section[aria-label="Document"]')?.parentElement;
@@ -142,7 +135,6 @@ fn can_accept_of(state: &ExtractState) -> bool {
     is_reading_done(state) && !has_pending
 }
 
-/// The key the boxes and rows carry, or nothing any of them carries.
 fn active_key_of(active: Option<FieldId>) -> &'static str {
     let Some(id) = active else {
         return "";
@@ -162,9 +154,6 @@ fn draw_thread(mark: Option<String>, active: Option<FieldId>) {
     let _ = dioxus::document::eval(&source);
 }
 
-/// A purchase order read field by field: each value lights its box on the
-/// page and its row in the list, a thread runs between them, the values
-/// read with low confidence wait for a person, and Accept all saves them.
 #[component]
 pub fn AgentReview03() -> Element {
     let session = use_session(SessionConfig::new(
@@ -181,7 +170,6 @@ pub fn AgentReview03() -> Element {
     let pressed = session.pressed();
     let active_id = active_of(hovered(), state.pointed, is_autoplaying);
     let layout = (state.page, state.tab, state.shown);
-    // Effects run once the page has the render, and never on the server.
     let thread = use_reactive((&active_id, &layout), move |(active_id, _)| {
         draw_thread(session.mark(), active_id);
     });

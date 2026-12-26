@@ -6,26 +6,21 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// A row of the list and the image it shows.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ImageRevealItem {
     pub id: String,
     pub title: String,
-    /// What the end of the row says, such as a year.
     pub meta: Option<String>,
     pub src: String,
-    /// Where the row leads: it is then a link.
     pub href: Option<String>,
 }
 
-/// What brought the image in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PreviewSource {
     Pointer,
     Focus,
 }
 
-/// The image shown, and what it follows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Preview {
     id: String,
@@ -34,10 +29,8 @@ struct Preview {
 
 const FOLLOW_SPRING: SpringOptions = SpringOptions::physical(320.0, 32.0, 0.6);
 
-/// The space between the image and the end of the focused row, in pixels.
 const FOCUS_GAP: f64 = 16.0;
 
-/// The space between the image and the pointer, in pixels.
 const POINTER_GAP: f64 = 24.0;
 
 const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
@@ -52,8 +45,6 @@ const TITLE_CLASS: &str = "text-2xl font-semibold text-balance sm:text-3xl";
 
 const FRAME_CLASS: &str = "bg-foreground/[0.04] pointer-events-none absolute top-0 left-0 z-10 aspect-[3/2] w-60 overflow-hidden rounded-xl shadow-xl shadow-black/8 [@media(hover:none)]:hidden";
 
-/// Where the row that took the keyboard focus is in the list: its left and
-/// top, its width and height. It answers nothing for a press.
 const FOCUSED_ROW: &str = r#"
 const row = document.activeElement;
 if (!row || !row.matches(":focus-visible")) {
@@ -62,11 +53,8 @@ if (!row || !row.matches(":focus-visible")) {
 return [row.offsetLeft, row.offsetTop, row.offsetWidth, row.offsetHeight];
 "#;
 
-/// The left, the top, the width and the height of a row.
 type RowBox = (f64, f64, f64, f64);
 
-/// Keeps the image beside the pointer so the hovered title stays readable,
-/// and flips it left near the right edge.
 fn frame_left_of(pointer_x: f64, frame_width: f64, list_width: f64) -> f64 {
     let right_side = pointer_x + POINTER_GAP;
     let right_edge = right_side + frame_width;
@@ -103,7 +91,6 @@ fn frame_transition_of(is_visible: bool) -> String {
     format!("{opacity}, {transform}")
 }
 
-/// The image's place and how it moves there.
 #[derive(Clone, Copy, PartialEq)]
 struct FramePlace {
     x: SpringValue,
@@ -112,7 +99,6 @@ struct FramePlace {
 }
 
 impl FramePlace {
-    /// Heads for a place, or takes it at once.
     fn place_at(self, x: f64, y: f64, instantly: bool) {
         let should_jump = instantly || *self.should_reduce_motion.peek();
         if should_jump {
@@ -124,7 +110,6 @@ impl FramePlace {
         self.y.aim(y);
     }
 
-    /// `None` at the corner of the list, where it starts, as on the server.
     fn translate(self) -> Option<String> {
         let x = self.x.get();
         let y = self.y.get();
@@ -136,19 +121,16 @@ impl FramePlace {
     }
 }
 
-/// The size of the frame, whatever its scale.
 async fn frame_size_of(frame: &MountedData) -> Option<(f64, f64)> {
     let size = frame.get_scroll_size().await.ok()?;
     Some((size.width, size.height))
 }
 
-/// What the rows share.
 #[derive(Clone, Copy, PartialEq)]
 struct RevealState {
     list: CopyValue<Option<Rc<MountedData>>>,
     frame: CopyValue<Option<Rc<MountedData>>>,
     preview: Signal<Option<Preview>>,
-    /// The row that has the focus, for an answer that comes late.
     focused_id: CopyValue<Option<String>>,
     place: FramePlace,
 }
@@ -247,26 +229,14 @@ impl RevealState {
     }
 }
 
-/// A list of titles where the row under the pointer, or under the keyboard
-/// focus, shows its image. The image follows the pointer on a spring.
 #[component]
 pub fn ImageReveal(
-    /// The rows.
     items: Vec<ImageRevealItem>,
-    /// Called with the row pressed, for the rows without `href`.
     on_select: Option<EventHandler<ImageRevealItem>>,
-    /// Classes of the container.
-    #[props(into)]
-    class: Option<String>,
-    /// Classes of each row.
-    #[props(into)]
-    row_class: Option<String>,
-    /// Classes of each title.
-    #[props(into)]
-    title_class: Option<String>,
-    /// Classes of the image frame, such as its size.
-    #[props(into)]
-    image_class: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] row_class: Option<String>,
+    #[props(into)] title_class: Option<String>,
+    #[props(into)] image_class: Option<String>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let place = FramePlace {
@@ -374,10 +344,8 @@ fn RevealRow(
     }
 }
 
-/// The frame of the images, alone to be drawn again as it moves.
 #[component]
 fn RevealFrame(state: RevealState, class: Option<String>, children: Element) -> Element {
-    // Once the page is live, the frame moves between its looks.
     let mut is_live = use_signal(|| false);
     use_effect(move || is_live.set(true));
     let should_reduce_motion = state.place.should_reduce_motion;

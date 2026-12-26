@@ -77,8 +77,6 @@ const ROW_AVATAR: &str = "size-6 text-[10px]";
 
 const LARGE_ROW_AVATAR: &str = "size-7 text-[10px]";
 
-/// Rows that join or leave a list open and close their own height; under reduced motion they
-/// only fade.
 fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE;
@@ -93,7 +91,6 @@ fn count_label(count: usize, singular: &str, plural: &str) -> String {
     format!("{count} {plural}")
 }
 
-/// A row of a list that opens into its place and closes when it leaves.
 #[component]
 fn AnimatedRow(presence: PresenceRow, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -110,7 +107,6 @@ fn AnimatedRow(presence: PresenceRow, children: Element) -> Element {
     }
 }
 
-/// The title of a page, a count beside it, and its controls on the right.
 #[component]
 fn PageToolbar(title: &'static str, meta: String, children: Element) -> Element {
     rsx! {
@@ -126,7 +122,6 @@ fn PageToolbar(title: &'static str, meta: String, children: Element) -> Element 
     }
 }
 
-/// The scrolling body of a page, its content in a centred column.
 #[component]
 fn PageBody(children: Element) -> Element {
     rsx! {
@@ -136,8 +131,6 @@ fn PageBody(children: Element) -> Element {
     }
 }
 
-/// What a page shows when it has nothing to list. A plain function, as it takes an icon,
-/// which props cannot compare.
 fn empty_state(icon: Icon, title: &'static str, line: &'static str, action: Element) -> Element {
     let props = IconProps {
         class: Some("size-5".to_string()),
@@ -216,7 +209,6 @@ fn title_class_of(is_done: bool) -> &'static str {
     "min-w-0 flex-1 truncate text-[13px]"
 }
 
-/// The circle of a task, checked once it is done.
 #[component]
 fn StatusGlyph(is_done: bool) -> Element {
     if is_done {
@@ -229,8 +221,6 @@ fn StatusGlyph(is_done: bool) -> Element {
     }
 }
 
-/// A task: its status button, number, title, project, due date and, on team lists, its
-/// assignee.
 #[component]
 fn TaskRow(task: Task, show_assignee: bool, on_toggle: EventHandler<u32>) -> Element {
     let project = project_of(task.project_id);
@@ -266,7 +256,6 @@ fn TaskRow(task: Task, show_assignee: bool, on_toggle: EventHandler<u32>) -> Ele
     }
 }
 
-/// The tasks of the scope, each opening into its place and closing when it leaves.
 #[component]
 fn TaskList(visible: Vec<Task>, show_assignee: bool, on_toggle: EventHandler<u32>) -> Element {
     let list = use_presence_list(&visible, task_key_of, PresenceMode::Sync);
@@ -282,7 +271,6 @@ fn TaskList(visible: Vec<Task>, show_assignee: bool, on_toggle: EventHandler<u32
     }
 }
 
-/// A list of tasks with its active and done tabs; the empty tab offers the other one.
 #[component]
 pub fn TaskListPage(
     title: &'static str,
@@ -398,7 +386,6 @@ fn notification_key_of(notification: &Notification) -> &'static str {
     notification.id
 }
 
-/// A notification: the unread dot, who did what, on what and when. A click reads it.
 #[component]
 fn NotificationRow(notification: Notification, on_read: EventHandler<&'static str>) -> Element {
     let actor = person_of(notification.actor_id);
@@ -427,7 +414,6 @@ fn NotificationRow(notification: Notification, on_read: EventHandler<&'static st
     }
 }
 
-/// The notifications of the scope, each opening into its place and closing when it leaves.
 #[component]
 fn NotificationList(visible: Vec<Notification>, on_read: EventHandler<&'static str>) -> Element {
     let list = use_presence_list(&visible, notification_key_of, PresenceMode::Sync);
@@ -443,7 +429,6 @@ fn NotificationList(visible: Vec<Notification>, on_read: EventHandler<&'static s
     }
 }
 
-/// The inbox: unread notifications first, a click reads one, and all can be read at once.
 #[component]
 pub fn InboxPage(
     notifications: Vec<Notification>,
@@ -525,7 +510,6 @@ fn open_count_of(tasks: &[Task], project_id: &str) -> usize {
     open_tasks.count()
 }
 
-/// A project: its open tasks and its lead.
 #[component]
 fn ProjectRow(project: Project, open_count: usize) -> Element {
     let lead = person_of(project.lead_id);
@@ -545,7 +529,6 @@ fn ProjectRow(project: Project, open_count: usize) -> Element {
     }
 }
 
-/// The projects with their open tasks and their lead; a new one opens at the end.
 #[component]
 pub fn ProjectsPage(
     projects: Vec<Project>,
@@ -577,7 +560,6 @@ pub fn ProjectsPage(
     }
 }
 
-/// The people of the workspace, the viewer marked.
 #[component]
 pub fn MembersPage(people: &'static [Person]) -> Element {
     let meta = count_label(people.len(), "member", "members");
@@ -608,8 +590,6 @@ pub fn MembersPage(people: &'static [Person]) -> Element {
     }
 }
 
-/// A page of the team that has nothing to show yet. A plain function, as it takes an icon,
-/// which props cannot compare.
 pub fn empty_page_view(title: &'static str, icon: Icon, page: &'static EmptyPage) -> Element {
     rsx! {
         PageToolbar { title, meta: "Product team" }

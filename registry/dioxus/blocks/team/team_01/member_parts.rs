@@ -1,7 +1,3 @@
-//! The pieces a member card and an invitation row share: the column
-//! template, the rolling duration, faces with their presence, issue gems,
-//! the status chip menu and the swap every changing label uses.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::effect::{Timer, start_timeout};
@@ -24,8 +20,6 @@ use crate::components::ui::dropdown_menu::{
 
 use super::data::{IssueType, Member, Presence, STATUS_ORDER, StatusId};
 
-/// One column template for the labels, every member card and every
-/// invitation, so the dividers line up from xl.
 pub const MEMBER_GRID: &str = "grid grid-cols-3 xl:grid-cols-[minmax(13rem,1fr)_minmax(15rem,1.7fr)_7.5rem_7.5rem_8.5rem_3rem]";
 
 pub const MEMBER_CARD_HEIGHT: &str = "xl:min-h-[84px]";
@@ -108,7 +102,6 @@ const CHIP_TRIGGER: &str = "chip-3d focus-visible:ring-ring/25 inline-flex h-5 s
 
 const STATUS_FACE: &str = "flex items-center gap-1";
 
-/// How a presence, an issue type or a status reads and looks.
 struct Meta {
     label: &'static str,
     color: &'static str,
@@ -200,7 +193,6 @@ fn status_label_of(status: StatusId) -> &'static str {
     meta.label
 }
 
-/// The value the status menu carries for a status.
 fn status_value_of(status: StatusId) -> &'static str {
     match status {
         StatusId::Backlog => "backlog",
@@ -218,7 +210,6 @@ fn status_of(value: &str) -> Option<StatusId> {
     matching.next()
 }
 
-/// The swap of a glyph: it scales and blurs in and out.
 pub fn icon_swap_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE;
@@ -226,7 +217,6 @@ pub fn icon_swap_of(should_reduce_motion: bool) -> PresenceMotion {
     ICON_SWAP
 }
 
-/// The swap of a label: it blurs in and out.
 pub fn label_swap_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE;
@@ -241,8 +231,6 @@ pub fn stop(mut timer: CopyValue<Option<Timer>>) {
     }
 }
 
-/// Runs `task` after `delay_ms`, in place of the task waiting before. The
-/// timer stops with the component that started it.
 pub fn restart(mut timer: CopyValue<Option<Timer>>, task: impl FnOnce() + 'static, delay_ms: u64) {
     stop(timer);
     let started = start_timeout(
@@ -255,7 +243,6 @@ pub fn restart(mut timer: CopyValue<Option<Timer>>, task: impl FnOnce() + 'stati
     timer.set(Some(started));
 }
 
-/// The hours and the minutes of a duration.
 struct DurationParts {
     hours: u32,
     minutes: u32,
@@ -274,7 +261,6 @@ pub fn format_duration(total_minutes: u32) -> String {
     format!("{hours}h {minutes:02}m")
 }
 
-/// The time tracked today on the task the member holds.
 pub fn worked_today_of(member: &Member) -> u32 {
     let Some(task) = member.task else {
         return 0;
@@ -300,7 +286,6 @@ fn glyph_of(icon: Icon, class: &'static str, stroke_width: f64) -> Element {
     icon(props)
 }
 
-/// The glyph of a status in the menu, tinted with the status colour.
 fn option_glyph_of(status: StatusId) -> Element {
     let meta = status_meta_of(status);
     let style = format!("color:{}", meta.color);
@@ -336,7 +321,6 @@ fn status_key_of(status: &StatusId) -> &'static str {
     status_value_of(*status)
 }
 
-/// One value of a swap, entering and leaving its place.
 #[component]
 pub fn SwapSlot(
     class: &'static str,
@@ -357,8 +341,6 @@ pub fn SwapSlot(
     }
 }
 
-/// Hours and minutes roll as two numbers, but a screen reader hears the
-/// duration once.
 #[component]
 pub fn DurationFigure(minutes: u32, #[props(default)] class: &'static str) -> Element {
     let parts = duration_parts_of(minutes);
@@ -381,8 +363,6 @@ pub fn DurationFigure(minutes: u32, #[props(default)] class: &'static str) -> El
     }
 }
 
-/// A face with the person's presence as a small glyph on its corner, read
-/// out after the face.
 #[component]
 pub fn PresenceAvatar(name: &'static str, presence: Presence) -> Element {
     let meta = presence_meta_of(presence);
@@ -403,7 +383,6 @@ pub fn PresenceAvatar(name: &'static str, presence: Presence) -> Element {
     }
 }
 
-/// The kind of an issue as a small coloured gem.
 #[component]
 pub fn IssueTypeGem(issue_type: IssueType) -> Element {
     let meta = issue_type_meta_of(issue_type);
@@ -429,8 +408,6 @@ fn chip_style_of(status: StatusId) -> String {
     format!("--chip:{}", meta.color)
 }
 
-/// The status of a task as an assigned label. Picking another one applies
-/// it at once.
 #[component]
 pub fn StatusChipMenu(
     status: StatusId,

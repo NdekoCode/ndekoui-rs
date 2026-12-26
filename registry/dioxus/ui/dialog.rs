@@ -1,14 +1,5 @@
-//! A modal dialog over a dimmed page, as ndekoui's `dialog` draws Base UI's
-//! Dialog. A press outside, Escape and its close buttons close it; its
-//! height follows its content.
-//!
-//! The trigger and the close buttons take the button's look as classes, as
-//! React renders them through a `Button`.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-/// The element a description is drawn as: `DescriptionElement::Div` is
-/// ndekoui's `render={<div />}`.
 pub use ndekoui_dioxus::dialog::DescriptionElement;
 pub use ndekoui_dioxus::dialog::InteractionType;
 use ndekoui_dioxus::dialog::{
@@ -38,20 +29,14 @@ const FOOTER: &str = "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end";
 const TITLE: &str = "text-lg leading-tight font-semibold text-balance";
 const DESCRIPTION: &str = "text-muted-foreground text-[13px]";
 
-/// The value of `data-instant`, present only on an instant dialog.
 fn instant_attribute(instant: bool) -> Option<&'static str> {
     instant.then_some("true")
 }
 
-/// Groups the parts of a dialog.
 #[component]
 pub fn Dialog(
-    /// Whether the dialog is open, for a dialog the caller controls.
     open: Option<bool>,
-    /// Whether the dialog starts open.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the dialog opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
     children: Element,
 ) -> Element {
@@ -60,15 +45,10 @@ pub fn Dialog(
     }
 }
 
-/// The button that opens the dialog.
 #[component]
 pub fn DialogTrigger(
-    /// The trigger's classes, such as a button's look.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the trigger is disabled.
-    #[props(default)]
-    disabled: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -83,16 +63,10 @@ pub fn DialogTrigger(
     }
 }
 
-/// A button that closes the dialog.
 #[component]
 pub fn DialogClose(
-    /// The button's classes, such as a button's look.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the button is disabled.
-    #[props(default)]
-    disabled: bool,
-    /// Runs on a click, before the dialog closes.
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
     onclick: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -109,8 +83,6 @@ pub fn DialogClose(
     }
 }
 
-/// The body that holds the dialog's children, animating its height unless
-/// `animate_size` is off.
 #[component]
 fn DialogBody(animate_size: bool, class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -125,31 +97,14 @@ fn DialogBody(animate_size: bool, class: Option<String>, children: Element) -> E
     }
 }
 
-/// The dialog, over its backdrop, in a portal, with a close button in its
-/// corner.
 #[component]
 pub fn DialogContent(
-    /// Classes added to the popup's.
-    #[props(into)]
-    class: Option<String>,
-    /// Classes of the body that holds the children: its layout and gap.
-    #[props(into)]
-    content_class: Option<String>,
-    /// Whether the close button shows in the corner.
-    #[props(default = true)]
-    show_close_button: bool,
-    /// The close button's name for screen readers.
-    #[props(into, default = "Close".to_string())]
-    close_label: String,
-    /// Animates the dialog's height when its content changes.
-    #[props(default = true)]
-    animate_size: bool,
-    /// Opens and closes without motion, for a layer opened many times a day
-    /// from the keyboard.
-    #[props(default)]
-    instant: bool,
-    /// Chooses where the focus goes as the dialog opens, from what opened
-    /// it; else the dialog's default.
+    #[props(into)] class: Option<String>,
+    #[props(into)] content_class: Option<String>,
+    #[props(default = true)] show_close_button: bool,
+    #[props(into, default = "Close".to_string())] close_label: String,
+    #[props(default = true)] animate_size: bool,
+    #[props(default)] instant: bool,
     initial_focus: Option<Callback<Option<InteractionType>, InitialFocusTarget>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -185,12 +140,9 @@ pub fn DialogContent(
     }
 }
 
-/// The title and description, stacked.
 #[component]
 pub fn DialogHeader(
-    /// Classes added to the header's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -201,12 +153,9 @@ pub fn DialogHeader(
     }
 }
 
-/// The buttons, in a row from the small breakpoint on.
 #[component]
 pub fn DialogFooter(
-    /// Classes added to the footer's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -217,12 +166,9 @@ pub fn DialogFooter(
     }
 }
 
-/// The dialog's title, which labels it.
 #[component]
 pub fn DialogTitle(
-    /// Classes added to the title's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -233,15 +179,10 @@ pub fn DialogTitle(
     }
 }
 
-/// The dialog's description.
 #[component]
 pub fn DialogDescription(
-    /// Classes added to the description's.
-    #[props(into)]
-    class: Option<String>,
-    /// The element the description is drawn as, a `<p>` by default.
-    #[props(default)]
-    element: DescriptionElement,
+    #[props(into)] class: Option<String>,
+    #[props(default)] element: DescriptionElement,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {

@@ -24,7 +24,6 @@ const MENU_TRIGGER: &str = "text-muted-foreground -my-1 ms-auto -me-1 size-6";
 
 const APPROVAL: &str = "bg-warning/10 flex flex-col gap-2 rounded-md p-2.5 transition-opacity duration-300 starting:opacity-0";
 
-/// Focuses the field whose id it receives, once the page has unfolded it.
 const FOCUS_FIELD: &str = r#"
 const id = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -97,8 +96,6 @@ fn AgentChip(agent_id: AgentId) -> Element {
     }
 }
 
-/// What the agent asks a person to approve, with a way to send it back
-/// with a note.
 #[component]
 fn Approval(
     task_id: &'static str,
@@ -112,8 +109,6 @@ fn Approval(
     let mut note = use_signal(String::new);
     let approve_class = pressed_solid_of(is_approve_pressed);
     let field_id = note_id.clone();
-    // The buttons leave when the field unfolds, so the focus goes to the
-    // field.
     let ask = move |_| {
         is_asking.set(true);
         focus_field(&field_id);
@@ -176,7 +171,6 @@ fn Approval(
     }
 }
 
-/// The menu that moves a card to another lane without dragging it.
 #[component]
 fn CardMenu(
     task_id: &'static str,
@@ -209,9 +203,6 @@ fn CardMenu(
     }
 }
 
-/// What a card shows: its agent, its title, the time and money it took,
-/// and the approval it waits on. The copy under the pointer shows the task
-/// and nothing to press.
 #[component]
 pub fn TaskCardBody(
     task: Task,

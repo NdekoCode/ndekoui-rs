@@ -18,7 +18,6 @@ const ROW_SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// Rows whose focus ring must stay visible: they clip only while they grow or shrink.
 const REVEAL_HIDDEN: Target = Target {
     height: Some(Length::Px(0.0)),
     opacity: Some(0.0),
@@ -117,11 +116,8 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The slide of the attachments that close a removed one's gap. Reduced
-/// motion moves them at once: the slide is skipped then.
 pub const LAYOUT_SPRING: Transition = Transition::spring(0.3, 0.0);
 
-/// A turn opens its height as it comes; with reduced motion it only fades.
 pub fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -129,8 +125,6 @@ pub fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     ROW_PRESENCE
 }
 
-/// A sidebar row opens its height, clipped only while it moves; with
-/// reduced motion it only fades.
 pub fn reveal_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -138,8 +132,6 @@ pub fn reveal_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     REVEAL_PRESENCE
 }
 
-/// An attachment settles in from a hair smaller; with reduced motion it
-/// only fades.
 pub fn settle_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -147,7 +139,6 @@ pub fn settle_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     SETTLE_PRESENCE
 }
 
-/// A notice or the suggestions rise in; with reduced motion they only fade.
 pub fn rise_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -155,7 +146,6 @@ pub fn rise_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     RISE_PRESENCE
 }
 
-/// The fade of the lines under a reply.
 pub fn fade_presence() -> PresenceMotion {
     FADE_PRESENCE
 }

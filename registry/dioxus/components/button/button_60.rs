@@ -155,8 +155,6 @@ fn publish_status_text(publish_status: PublishStatus) -> &'static str {
     }
 }
 
-/// The label and icon morph from publish to publishing to published, and the
-/// width follows.
 #[component]
 pub fn Button60() -> Element {
     let mut status: Signal<PublishStatus> = use_signal(|| PublishStatus::Idle);
@@ -225,7 +223,6 @@ pub fn Button60() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(status: PublishStatus, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -242,7 +239,6 @@ fn SwapRow(status: PublishStatus, presence: PresenceRow, motion: PresenceMotion)
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow2(status: PublishStatus, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

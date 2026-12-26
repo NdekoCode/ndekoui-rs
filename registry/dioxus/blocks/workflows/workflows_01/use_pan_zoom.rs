@@ -9,20 +9,12 @@ pub const MAX_ZOOM: f64 = 1.6;
 
 const FULL_SIZE: i32 = 100;
 
-/// What the script reports when the zoom changes, with the new percentage.
 const PERCENT_REPORT: &str = "percent";
 
-/// What the script reports once the frame has a size.
 const MEASURED_REPORT: &str = "measured";
 
-/// What a command of Rust tells the script, then up to five numbers.
 type Command = (&'static str, f64, f64, f64, f64, f64);
 
-/// `createCanvasView` and the watch of its frame, in the page: Dioxus desktop and mobile run Rust
-/// outside the webview, and a drag or a pinch changes the transform on every frame. The script
-/// that runs it adds what its canvas does with the pointers, then follows the commands of
-/// `CanvasView` with `commandView`. It reports the zoom and the first size of the frame. A listener
-/// given to `subscribe` hears every change of the view.
 pub const VIEW_SCRIPT: &str = r#"
 const MIN_ZOOM = 0.4;
 const MAX_ZOOM = 1.6;
@@ -304,9 +296,6 @@ function createCanvasView(frame, plane, onPercent) {
   };
 }
 
-// A plain wheel pans only while the focus is inside the parent of the frame, so a page scrolled
-// past the canvas keeps scrolling. A pinch always zooms the canvas under it, never the page. The
-// first size is left to the canvas, which knows by then what it shows. Returns what stops it.
 function watchFrame(frame, view, onMeasured) {
   const scope = frame.parentElement ?? frame;
   let hasMeasured = false;
@@ -342,7 +331,6 @@ function boxOf([, x, y, width, height]) {
   return { x, y, width, height };
 }
 
-// Runs a command of `CanvasView` on the view.
 function commandView(view, command) {
   const [kind, value] = command;
   if (kind === "scene") {
@@ -375,15 +363,11 @@ function commandView(view, command) {
 }
 "#;
 
-/// The zoom as a whole percentage.
 pub fn percent_of(zoom: f64) -> i32 {
     let percent = (zoom * 100.0).round();
     percent as i32
 }
 
-/// Pan and zoom of a canvas as one transform on one plane element. The script of the canvas owns
-/// the transform; this handle sends it commands, and keeps what it reports. Only the zoom
-/// percentage draws again when it changes.
 #[derive(Clone, Copy, PartialEq)]
 pub struct CanvasView {
     script: CopyValue<Option<Eval>>,
@@ -407,7 +391,6 @@ impl CanvasView {
         self.send(command);
     }
 
-    /// Runs the script of the canvas, which starts with `VIEW_SCRIPT`.
     pub fn start(self, source: &str) -> Eval {
         let running = document::eval(source);
         let mut script = self.script;
@@ -415,7 +398,6 @@ impl CanvasView {
         running
     }
 
-    /// Takes a report of the script, and says whether it was the view's.
     pub fn take_report(self, kind: &str, value: f64) -> bool {
         if kind == PERCENT_REPORT {
             let mut percent = self.percent;
@@ -431,7 +413,6 @@ impl CanvasView {
         false
     }
 
-    /// The zoom as a whole percentage. Only what reads it draws again when it changes.
     pub fn percent(self) -> i32 {
         let percent = self.percent;
         percent()
@@ -450,12 +431,10 @@ impl CanvasView {
         self.send(("zoomTo", zoom, 0.0, 0.0, 0.0, 0.0));
     }
 
-    /// Shows everything again and hands the view back to the canvas, which refits it on its own.
     pub fn fit(self) {
         self.send(("fit", 0.0, 0.0, 0.0, 0.0, 0.0));
     }
 
-    /// What Fit shows, and the share of the frame a sheet covers from the bottom, from 0 to 1.
     pub fn set_scene(self, bounds: Rect, covered: f64) {
         let command = (
             "scene",
@@ -468,12 +447,10 @@ impl CanvasView {
         self.send(command);
     }
 
-    /// Called when the frame, the layout or the sheet changed: refits a view nobody moved.
     pub fn settle(self) {
         self.send(("settle", 0.0, 0.0, 0.0, 0.0, 0.0));
     }
 
-    /// The box to keep in view, now and whenever the frame changes size.
     pub fn pin(self, rect: Option<Rect>) {
         let Some(rect) = rect else {
             self.send(("unpin", 0.0, 0.0, 0.0, 0.0, 0.0));
@@ -482,13 +459,10 @@ impl CanvasView {
         self.send_rect("pin", rect);
     }
 
-    /// Brings a box into view, unless a pointer is down: the script of the canvas knows.
     pub fn reveal(self, rect: Rect) {
         self.send_rect("reveal", rect);
     }
 
-    /// While a step moves, the script of the canvas draws the grid it snaps to, `cell` pixels of the
-    /// plane apart, and keeps it under the plane as the view changes.
     pub fn follow_grid(self, is_moving: bool, cell: Point) {
         let value = f64::from(u8::from(is_moving));
         self.send(("grid", value, cell.x, cell.y, 0.0, 0.0));
@@ -499,8 +473,6 @@ impl CanvasView {
     }
 }
 
-/// The view of a canvas. Call it in the component that renders the frame; that component runs the
-/// script with `start`, and the script stops when it goes away.
 pub fn use_pan_zoom() -> CanvasView {
     let script = use_hook(|| CopyValue::new(None::<Eval>));
     let percent = use_signal(|| FULL_SIZE);

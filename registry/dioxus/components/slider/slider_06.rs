@@ -9,7 +9,6 @@ const GIGABYTES: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// A storage limit with its minimum, middle and maximum below.
 #[component]
 pub fn Slider06() -> Element {
     let default_value = vec![15.0];

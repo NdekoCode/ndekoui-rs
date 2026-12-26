@@ -20,8 +20,6 @@ fn app_brand_of(step: &Step) -> Option<BrandSlug> {
     choice.brand
 }
 
-/// What a step wears: a trigger and a condition the plate of their kind, an agent its own
-/// picture, a tool the mark of the app it acts in.
 #[component]
 pub fn StepTile(step: Step) -> Element {
     if step.kind == StepKind::Trigger {

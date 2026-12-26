@@ -27,16 +27,10 @@ fn glyph_of(is_copied: bool) -> Element {
     }
 }
 
-/// A small ghost button that copies `text`: for a moment, its copy icon
-/// gives way to a check and screen readers hear "Copied".
 #[component]
 pub fn CopyButton(
-    /// The text the button copies.
-    #[props(into)]
-    text: String,
-    /// What the button copies, as an action: "Copy the command".
-    #[props(into)]
-    label: String,
+    #[props(into)] text: String,
+    #[props(into)] label: String,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let mut is_copied = use_signal(|| false);

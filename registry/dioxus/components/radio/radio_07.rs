@@ -48,7 +48,6 @@ const SWATCH: &str = concat!(
     "[&_[data-slot=radio-group-indicator]]:size-2",
 );
 
-/// Round swatches in the theme hues for picking a label colour.
 #[component]
 pub fn Radio07() -> Element {
     let caption_id = use_id();

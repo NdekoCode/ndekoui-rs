@@ -25,7 +25,6 @@ const DURATION: &str = "text-muted-foreground w-12 shrink-0 text-end text-xs";
 
 const LAND: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
 
-/// motion's default `easeOut`, which the quick exit takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const LEAVE: Transition = Transition::tween(0.12, EASE_OUT);
@@ -40,7 +39,6 @@ const HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The result settles from a slightly larger size.
 const LANDING: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -59,7 +57,6 @@ const LANDING: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Reduced motion keeps the fade.
 const FADING_IN: PresenceMotion = PresenceMotion {
     initial: HIDDEN,
     animate: SHOWN,
@@ -122,12 +119,9 @@ fn glyph_view_of(status: StepStatus, starts_at_rest: bool) -> Element {
     }
 }
 
-/// A step of the plan. Its mark swaps as it runs; a step done when the row
-/// first draws shows its check at once.
 #[component]
 fn PlanRow(step: PlanStep) -> Element {
     let mut has_rendered = use_hook(|| CopyValue::new(false));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || has_rendered.set(true));
     let starts_at_rest = !has_rendered.cloned();
     let status = step.status;
@@ -152,8 +146,6 @@ fn PlanRow(step: PlanStep) -> Element {
     }
 }
 
-/// What the call found unfolds under it once it is done. The time sits in
-/// a box of its own width.
 #[component]
 fn CallRow(call: ToolCall, task: RunTask) -> Element {
     let is_running = call.status == CallStatus::Running;
@@ -183,7 +175,6 @@ fn CallRow(call: ToolCall, task: RunTask) -> Element {
     }
 }
 
-/// What the run hands back, landing under the tray once the run is over.
 #[component]
 fn ResultCard(run: Run, is_done: bool, on_run_again: EventHandler<()>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -220,9 +211,6 @@ fn ResultCard(run: Run, is_done: bool, on_run_again: EventHandler<()>) -> Elemen
     }
 }
 
-/// The first job of the agent as it happens: the plan ticks, two tools are
-/// called and the result lands under them. The tray wears the ink of a run
-/// in progress while it lasts.
 #[component]
 pub fn FirstRun(
     run: Run,

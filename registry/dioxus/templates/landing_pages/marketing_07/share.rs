@@ -28,8 +28,6 @@ const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04]
 
 const INVITED: &str = "border-foreground/25 text-muted-foreground bg-card ring-card flex size-9 items-center justify-center rounded-full border border-dashed ring-2";
 
-/// Receives `[title, text, url]`, sends whether the page has a share
-/// sheet, then opens it. A cancel is ignored.
 const OPEN_SHARE_SHEET: &str = r#"
 const [title, text, url] = await dioxus.recv();
 const canShare = typeof navigator.share === "function";
@@ -52,7 +50,6 @@ fn announcement_of(is_copied: bool, joined: usize) -> String {
     format!("{joined} of {MEMBER_TOTAL} have joined")
 }
 
-/// The members who have joined, the invited person last.
 fn joined_members_of(joined: usize) -> Vec<&'static str> {
     let mut everyone = SHARE.members.to_vec();
     everyone.push(SHARE.invited);
@@ -77,8 +74,6 @@ fn copy_label_of(is_copied: bool) -> Element {
     }
 }
 
-/// Copies the invite link, and says so for a moment. A page that refuses
-/// the clipboard leaves things as they are.
 async fn copy_invite(invite: Session<ShareState, ShareAction>, timeouts: Timeouts) {
     let url = invite_url();
     let has_written = write_text(url).await;
@@ -89,8 +84,6 @@ async fn copy_invite(invite: Session<ShareState, ShareAction>, timeouts: Timeout
     timeouts.schedule(move || invite.act(ShareAction::CopyEnded), COPIED_FOR_MS);
 }
 
-/// Opens the system's share sheet with the invite, or copies the link
-/// where the page has none.
 async fn share_invite(invite: Session<ShareState, ShareAction>, timeouts: Timeouts) {
     let mut sheet = document::eval(OPEN_SHARE_SHEET);
     let entries = vec![
@@ -110,9 +103,6 @@ async fn share_invite(invite: Session<ShareState, ShareAction>, timeouts: Timeou
     copy_invite(invite, timeouts).await;
 }
 
-/// The invite step: the link to copy or share, the members who have
-/// joined, and the ways the card pays. A demonstration copies the link and
-/// the last person joins.
 #[component]
 pub fn Share() -> Element {
     let invite = use_session(session());

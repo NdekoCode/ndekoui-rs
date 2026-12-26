@@ -15,7 +15,6 @@ const BAR: &str = concat!(
     "data-[state=active]:after:scale-x-100 data-[state=active]:after:duration-300 data-[state=completed]:after:scale-x-100 data-[state=completed]:after:duration-300",
 );
 
-/// A segmented bar that fills, with the step count under it.
 #[component]
 pub fn Stepper09() -> Element {
     let mut step = use_signal(|| usize::try_from(FIRST_STEP).unwrap_or_default());

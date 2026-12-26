@@ -26,8 +26,6 @@ fn copy_labels() -> Vec<String> {
     labels.collect()
 }
 
-/// One question of the list: its words marked by the search, a note when only the answer
-/// matches, and a button in the answer that copies the link to it.
 #[component]
 pub fn QuestionRow(
     hit: Hit,

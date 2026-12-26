@@ -1,10 +1,6 @@
 use dioxus::document::Eval;
 use dioxus::prelude::*;
 
-/// Follows the months of the block's frame and sends the one under the top of the frame: the
-/// first section, in the order of the page, crossing the top 30% of the frame, or the last one
-/// once the frame cannot scroll further (2px of slack). It takes the block's autoplay mark, reads
-/// the sections once the page has drawn them, and stops at its next message.
 const FOLLOW_MONTHS: &str = r#"
 const mark = await dioxus.recv();
 await new Promise(requestAnimationFrame);
@@ -50,7 +46,6 @@ observer.disconnect();
 frame.removeEventListener("scroll", markEnd);
 "#;
 
-/// Names the month at each id the script sends.
 async fn name_active_month(mut script: Eval, mut active_id: Signal<Option<String>>) {
     loop {
         let received = script.recv::<String>().await;
@@ -68,7 +63,6 @@ fn follow_months(mark: String, active_id: Signal<Option<String>>) -> Eval {
     running
 }
 
-/// Tells the script to stop following the months.
 fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -79,12 +73,9 @@ fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// The month under the top of the frame, followed as it scrolls. `months_key` changes when the
-/// months on show do, so the sections are watched again.
 pub fn use_month_spy(mark: Option<String>, months_key: String) -> Option<String> {
     let active_id = use_signal(|| None::<String>);
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&mark, &months_key), move |(mark, _months_key)| {
         stop_following(script);
         let Some(mark) = mark else {

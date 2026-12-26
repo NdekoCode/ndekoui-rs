@@ -10,7 +10,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// How the next theme is uncovered.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum RevealMode {
     Circle,
@@ -18,14 +17,12 @@ enum RevealMode {
     Fade,
 }
 
-/// The point a reveal starts from, in the coordinates of the window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RevealOrigin {
     x: f64,
     y: f64,
 }
 
-/// A reveal under way. Each one mounts a layer of its own.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Reveal {
     id: u32,
@@ -56,10 +53,6 @@ const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
 const CLOSE: &str = "close";
 
-/// Uncovers the layer from the point of the press, over 520ms, and says
-/// when it is done. The stage is the layer's parent, so the point is
-/// measured from the stage's corner. The script runs in the page, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const REVEAL_SCRIPT: &str = r#"
 await new Promise(requestAnimationFrame);
 const layer = document.querySelector(`[data-ndekoui-reveal="__MARK__"]`);
@@ -141,8 +134,6 @@ fn rays_state_of(is_dark: bool) -> &'static str {
     "scale-100 rotate-0 opacity-100"
 }
 
-/// A sun whose rays fold away while a cutter slides over its body and
-/// leaves a moon.
 #[component]
 fn SunMoonIcon(is_dark: bool) -> Element {
     let mask_id = use_id();
@@ -186,8 +177,6 @@ fn SunMoonIcon(is_dark: bool) -> Element {
     }
 }
 
-/// The middle of an element on the page, or the corner of the window
-/// before it has mounted.
 async fn center_of(element: Option<Rc<MountedData>>) -> RevealOrigin {
     let corner = RevealOrigin { x: 0.0, y: 0.0 };
     let Some(element) = element else {
@@ -204,16 +193,10 @@ async fn center_of(element: Option<Rc<MountedData>>) -> RevealOrigin {
     }
 }
 
-/// A button that switches to the dark theme and back, its icon a sun that
-/// turns into a moon. It hands the theme asked for to its parent, with the
-/// point the reveal starts from: where the press landed, or the middle of
-/// the button for a key press, which reports no place.
 #[component]
 fn ThemeSwitch(
     is_dark: bool,
-    /// The theme asked for, and the point the reveal starts from.
     on_dark_change: Callback<(bool, RevealOrigin)>,
-    /// The button once it is on the page, as React's `buttonRef`.
     button: Signal<Option<Rc<MountedData>>>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -279,8 +262,6 @@ fn reveal_script_of(reveal: &Reveal, mark: &str) -> String {
     script.replace("__MODE__", value_of(reveal.mode))
 }
 
-/// Hands the theme over once the reveal is done. A reveal that stops
-/// before its end hands nothing.
 async fn finish_on_end(mut script: Eval, on_finish: Callback<bool>, next_is_dark: bool) {
     loop {
         let received = script.recv::<bool>().await;
@@ -306,14 +287,11 @@ fn close(script: CopyValue<Option<Eval>>) {
     let _ = opened.send(CLOSE);
 }
 
-/// The next theme drawn above the current one and uncovered by a clip, so
-/// the page around it keeps its theme.
 #[component]
 fn RevealLayer(reveal: Reveal, on_finish: Callback<bool>) -> Element {
     let mark = use_id();
     let script = use_hook(|| CopyValue::new(None::<Eval>));
     let started_mark = mark.clone();
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let source = reveal_script_of(&reveal, &started_mark);
         let opened = document::eval(&source);
@@ -333,9 +311,6 @@ fn RevealLayer(reveal: Reveal, on_finish: Callback<bool>) -> Element {
     }
 }
 
-/// A small page in its own theme, which a reveal uncovers in the next one
-/// while the page around it keeps its theme. The layer draws its own copy
-/// of the page, since one Dioxus element mounts in one place.
 #[component]
 fn LocalThemeStage(
     is_dark: bool,
@@ -361,7 +336,6 @@ fn LocalThemeStage(
     }
 }
 
-/// A small dashboard, drawn in the stage's theme.
 #[component]
 fn MiniPage() -> Element {
     rsx! {
@@ -408,9 +382,6 @@ fn announcement_of(next_is_dark: bool) -> &'static str {
     "Dark theme off"
 }
 
-/// A theme switch that uncovers the next theme over a small page, by a
-/// circle from the press, a wipe or a fade. Under reduced motion the theme
-/// changes at once.
 #[component]
 pub fn Button65() -> Element {
     let mut mode = use_signal(|| RevealMode::Circle);

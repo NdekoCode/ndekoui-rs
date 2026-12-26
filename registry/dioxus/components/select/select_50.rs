@@ -53,7 +53,6 @@ fn mark_class_of(is_selected: bool) -> String {
     cn(&[MARK, state])
 }
 
-/// A list box that keeps any number of frameworks selected.
 #[component]
 pub fn Select50() -> Element {
     let label_id = use_id();

@@ -43,8 +43,6 @@ fn href_of(page: i64) -> String {
     format!("#/page/{page}")
 }
 
-/// The pill behind the current page, travelling to the next current page
-/// as a `layoutId` does.
 #[component]
 fn CurrentPill(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -57,8 +55,6 @@ fn CurrentPill(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// Round page links with first and last page buttons, the current page on
-/// a pill that slides from page to page.
 #[component]
 pub fn Pagination07() -> Element {
     let current_pill = use_travel_group();

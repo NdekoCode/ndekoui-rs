@@ -58,7 +58,6 @@ fn announcement_of(error: Option<&'static str>, status: MorphState) -> &'static 
     ""
 }
 
-/// The address joins the list once the wait is over.
 fn finish_join(mut status: Signal<MorphState>, email: Signal<String>, mut stack: Signal<Stack>) {
     status.set(MorphState::Done);
     let name = email.peek().clone();
@@ -74,9 +73,6 @@ fn focus_input(input_ref: Signal<Option<Rc<MountedData>>>) {
     });
 }
 
-/// A waitlist: one email field over the stack of the latest people who
-/// joined and their count. Its demonstration adds people, then types an
-/// address and joins; the first press inside ends it.
 #[component]
 pub fn Heroes10() -> Element {
     let mut email = use_signal(String::new);

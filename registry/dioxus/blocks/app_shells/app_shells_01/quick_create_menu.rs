@@ -8,7 +8,6 @@ use crate::components::ui::dropdown_menu::{
 };
 use crate::components::ui::kbd::Kbd;
 
-/// What the create menu makes.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CreateKind {
     Task,
@@ -16,7 +15,6 @@ pub enum CreateKind {
     Invite,
 }
 
-/// The plus button beside the search: a new task, a new project or an invitation.
 #[component]
 pub fn QuickCreateMenu(on_create: EventHandler<CreateKind>) -> Element {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Icon);

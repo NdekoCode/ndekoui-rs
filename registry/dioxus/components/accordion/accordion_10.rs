@@ -74,8 +74,6 @@ fn PlusMinusTrigger(#[props(into)] class: Option<String>, children: Element) -> 
     }
 }
 
-/// Settings sections led by an icon tile, closed with a plus that becomes a
-/// minus.
 #[component]
 pub fn Accordion10() -> Element {
     let default_value = vec!["two-step".to_string()];

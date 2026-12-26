@@ -1,5 +1,3 @@
-//! The words of a thinking status, with a light that passes over them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::{
@@ -19,8 +17,6 @@ const GLINT_RISE_MS: f64 = 140.0;
 
 const GLINT_FALL_MS: f64 = 260.0;
 
-/// How far the light lifts a letter towards the text colour: a soft
-/// shimmer, short of a flash.
 const GLINT_PEAK: f64 = 0.85;
 
 const PASS_REST_MS: f64 = 900.0;
@@ -127,8 +123,6 @@ fn glint_keyframes_of(period_ms: f64) -> String {
     keyframes_json(&frames)
 }
 
-/// A soft light passes over the letters one after the other: each one
-/// brightens towards the text colour and fades back.
 fn glint_specs_of(text: &str) -> Vec<LoopSpec> {
     let letter_count = letter_count_of(text);
     let period_ms = period_of(letter_count);
@@ -156,8 +150,6 @@ fn tone_of(is_done: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// A word never breaks inside itself; each letter carries its own light
-/// over it.
 #[component]
 fn Word(word: String) -> Element {
     let letters: Vec<String> = word.chars().map(String::from).collect();
@@ -177,7 +169,6 @@ fn Word(word: String) -> Element {
     }
 }
 
-/// One label's words, with the loops of their light.
 #[component]
 fn ShimmerText(text: String, can_loop: bool) -> Element {
     let looped = use_loops(can_loop, || glint_specs_of(&text));
@@ -197,7 +188,6 @@ fn ShimmerText(text: String, can_loop: bool) -> Element {
     }
 }
 
-/// One label, rising in, at rest or leaving.
 #[component]
 fn ShimmerRow(
     text: String,
@@ -218,10 +208,6 @@ fn ShimmerRow(
     }
 }
 
-/// The words of a status, muted while the work runs, with a light that
-/// passes over them letter by letter (opacity only), and in the text colour
-/// once it is done. A new label rises in as the old one leaves. The words
-/// are drawn for the eye: the status that holds them says them once.
 #[component]
 pub fn ShimmerLabel(text: String, is_done: bool, can_loop: bool, class: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

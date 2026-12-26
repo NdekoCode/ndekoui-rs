@@ -19,16 +19,12 @@ use super::state_mark::{StateMark, state_words_of};
 
 const CARD: &str = "bg-card relative flex h-(--step-height) w-(--step-width) items-center rounded-xl transition-[translate,box-shadow,opacity,scale,background-color] duration-200 ease-(--ease-out-strong)";
 
-/// A step that was just added grows into its place. The others were there already and do not play it.
 const ARRIVAL: &str = "starting:scale-95 starting:opacity-0";
 
 const RESTING: &str = "shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A step at work lifts by a pixel, under a hairline of the primary colour.
 const LIFTED: &str = "-translate-y-px shadow-[0_4px_10px_-3px_rgb(0_0_0/0.14)]";
 
-/// A note of the run takes the place of the kind with a fade. The kind itself is simply there when
-/// the page loads.
 const NOTE_FADE: &str = "transition-opacity duration-300 starting:opacity-0";
 
 const RENAMING: &str = "ring-primary/60 gap-2.5 px-2.5 ring-2";
@@ -39,7 +35,6 @@ const MENU_TRIGGER: &str = "text-muted-foreground absolute end-1.5 bottom-1.5 si
 
 const BUTTON: &str = "focus-visible:ring-ring focus-visible:ring-offset-background flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
-/// Whether the element that holds the focus took it from the keyboard.
 const KEYBOARD_FOCUS: &str = r#"
 const element = document.activeElement;
 return element !== null && element.matches(":focus-visible");
@@ -115,7 +110,6 @@ fn note_of(step_run: Option<&StepRun>) -> Option<String> {
     step_run.note.clone()
 }
 
-/// The note of the run, else the kind of the step.
 fn overline_of(step: &Step, note: Option<String>) -> String {
     if let Some(note) = note {
         return note;
@@ -124,7 +118,6 @@ fn overline_of(step: &Step, note: Option<String>) -> String {
     kind.to_string()
 }
 
-/// "Tool: Find the order, step 4 of 10, Refund branch, done in 0.7s".
 fn name_of(
     step: &Step,
     position: usize,
@@ -164,8 +157,6 @@ fn focus_button(button: Option<Rc<MountedData>>) {
     });
 }
 
-/// The actions of a step. After one of them the focus goes where the action leads: the field, the
-/// copy, the step before.
 #[component]
 fn NodeMenu(
     name: String,
@@ -202,8 +193,6 @@ fn NodeMenu(
     }
 }
 
-/// One step of the flow on the canvas: its picture, its kind or the note of the last run, its name,
-/// its state in the run and its menu. F2 renames it where it stands, Delete removes it.
 #[component]
 pub fn NodeCard(
     step: Step,
@@ -267,8 +256,6 @@ pub fn NodeCard(
         pressed_quiet_of(is_pressed),
     ]);
     let overline_class = cn(&[OVERLINE, overline_tone_of(status), note_fade_of(has_note)]);
-    // React keys the line by its text: a keyed list of one, so a new note mounts a new element,
-    // which fades in again.
     let overlines = std::iter::once(overline);
     let select_id = id.clone();
     let reveal_id = id.clone();
@@ -285,16 +272,12 @@ pub fn NodeCard(
                 aria_pressed: "{is_selected}",
                 "aria-keyshortcuts": "F2 Delete",
                 onmounted: move |event: MountedEvent| button.set(Some(event.data())),
-                // A click from the keyboard carries no point of a pointer: that is how Enter and
-                // Space are told apart from a tap.
                 onclick: move |event: MouseEvent| {
                     let point = event.client_coordinates();
                     let is_from_keyboard = point.x == 0.0 && point.y == 0.0;
                     focus_button(button());
                     on_select.call((select_id.clone(), is_from_keyboard));
                 },
-                // A step reached with the keyboard may sit outside the frame: the canvas brings it
-                // into view. A press of a pointer never moves it.
                 onfocus: move |_| {
                     let id = reveal_id.clone();
                     spawn(async move {

@@ -31,7 +31,6 @@ use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::mesh_tile::MeshTile;
 use crate::components::ui::slider::Slider;
-/// A page of the booking site the agent drives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Screen {
     Search,
@@ -41,7 +40,6 @@ pub enum Screen {
     Confirmed,
 }
 
-/// What the browser shows: its screen and what the search form holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Page {
     pub screen: Screen,
@@ -49,7 +47,6 @@ pub struct Page {
     pub dates: &'static str,
 }
 
-/// What the agent does to the page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActionKind {
     Navigate,
@@ -57,19 +54,16 @@ pub enum ActionKind {
     Type,
 }
 
-/// One step the agent takes in the browser.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BrowserAction {
     pub id: &'static str,
     pub kind: ActionKind,
     pub label: &'static str,
-    /// The element the pointer goes to; the address bar when it only loads a page.
     pub target: &'static str,
     pub page_after: Page,
     pub is_risky: bool,
 }
 
-/// Who drives the browser.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Agent,
@@ -77,7 +71,6 @@ enum Control {
     You,
 }
 
-/// Where the agent points, clicks and waits on the page.
 #[derive(Clone, Debug, PartialEq)]
 struct Frame {
     pointer_target: &'static str,
@@ -111,7 +104,6 @@ const DATED_PAGE: Page = Page {
     dates: "12 to 14 Dec",
 };
 
-/// The search, once sent, on another screen.
 const fn sent_page(screen: Screen) -> Page {
     Page {
         screen,
@@ -195,7 +187,6 @@ const MOVE_MS: u64 = 650;
 
 const SETTLE_MS: u64 = 550;
 
-/// A click lands first; the page it opens follows, so the ripple shows on the page where it happened.
 const LOAD_MS: u64 = 380;
 
 const LOADED_KEY: &str = "isLoaded";
@@ -214,7 +205,6 @@ const RIPPLE_CLASS: &str = "bg-primary/35 pointer-events-none absolute top-1/2 l
 
 const LOG_ROW: &str = "focus-visible:ring-ring/25 flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-start text-xs transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
-/// A stay on the results screen.
 struct Stay {
     id: &'static str,
     name: &'static str,
@@ -243,7 +233,6 @@ const STAYS: &[Stay] = &[
     },
 ];
 
-/// The pointer's fade, as `{ opacity: { duration: 0.2 } }`.
 const POINTER_FADE: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 const RIPPLE_END: Target = Target {
@@ -252,7 +241,6 @@ const RIPPLE_END: Target = Target {
     ..Target::NONE
 };
 
-/// A click's ring spreads and fades; React drops it without an exit.
 const RIPPLE: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.6),
@@ -326,7 +314,6 @@ const SHRUNK: Target = Target {
     ..Target::NONE
 };
 
-/// The paused chip and Back to live pop in and out.
 const POP: PresenceMotion = PresenceMotion {
     initial: SHRUNK,
     animate: Target {
@@ -341,7 +328,6 @@ const POP: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Motion's default opacity tween, which the approval card's fade takes.
 const OPACITY_DEFAULT: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const APPROVAL_FADE: PresenceMotion = PresenceMotion {
@@ -397,7 +383,6 @@ fn target_of(action: Option<&BrowserAction>) -> &'static str {
     action.target
 }
 
-/// Once a click has opened the next page, its element is gone: the pointer rests on the new page's title.
 fn pointer_target_of(action: Option<&BrowserAction>, page: Page) -> &'static str {
     let targets = screen_targets_of(page.screen);
     let target = target_of(action);
@@ -424,8 +409,6 @@ fn pointer_transition_of(should_reduce_motion: bool) -> Transition {
     Transition::spring(0.6, 0.15)
 }
 
-/// The pointer's opacity, with its fade once the page is live, as motion
-/// draws the first `animate` still and animates a changed one.
 fn pointer_style_of(is_shown: bool, is_live: bool, should_reduce_motion: bool) -> String {
     let opacity = pointer_opacity_of(is_shown);
     let still = format!("opacity:{opacity}");
@@ -457,7 +440,6 @@ fn target_class_of(is_risky: bool, class: &str) -> String {
     cn(&[TARGET, ring, class])
 }
 
-/// The ripple of the target `id`, keyed by the click that made it.
 fn ripple_keys_of(frame: &Frame, id: &str) -> Vec<String> {
     let is_rippling = frame.ripple_target == Some(id);
     if !is_rippling {
@@ -552,7 +534,6 @@ fn step(after: u64, event: RunEvent) -> RunScriptStep {
     RunScriptStep { after, event }
 }
 
-/// The risky step waits: the script holds on the pending approval until a person answers it.
 fn script() -> Vec<RunScriptStep> {
     let mut steps = vec![step(500, RunEvent::RunStarted { title: None })];
     for action in ACTIONS {
@@ -686,7 +667,6 @@ fn is_free_of(is_held: bool, is_denied: bool) -> bool {
     is_unheld && is_open
 }
 
-/// The index of the last call, -1 before the first.
 fn last_index_of(calls: &[ToolCall]) -> i64 {
     let count = i64::try_from(calls.len()).unwrap_or_default();
     count - 1
@@ -705,7 +685,6 @@ fn index_of(calls: &[ToolCall], id: &str) -> i64 {
     i64::try_from(position).unwrap_or_default()
 }
 
-/// Whether a row of the log is the viewed one; a leaving row has no index.
 fn is_viewed_of(index: i64, viewed_index: i64) -> bool {
     let is_listed = index >= 0;
     let is_same = index == viewed_index;
@@ -762,7 +741,6 @@ fn frame_of(
     }
 }
 
-/// The step a slider value names.
 fn slider_value_of(values: &[f64]) -> i64 {
     let first = values.first();
     let value = first.copied().unwrap_or_default();
@@ -779,7 +757,6 @@ fn slider_max_of(live_index: i64) -> f64 {
     max as f64
 }
 
-/// The index to view: none when it is the live one.
 fn viewed_index_of(index: i64, live_index: i64) -> Option<i64> {
     if index == live_index {
         return None;
@@ -820,8 +797,6 @@ fn aria_step_text_of(value: f64) -> String {
     step_text_of(index, ACTIONS.len())
 }
 
-/// The agent's pointer and its name, travelling from target to target as a
-/// `layoutId` does.
 #[component]
 fn NamedPointer(pointer: TravelGroup, is_shown: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -829,7 +804,6 @@ fn NamedPointer(pointer: TravelGroup, is_shown: bool) -> Element {
     let transition = pointer_transition_of(reduce);
     let travel = use_travel(pointer, transition);
     let mut is_live = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || is_live.set(true));
     let style = pointer_style_of(is_shown, is_live(), reduce);
     let color = series_color_of(AGENT_SERIES);
@@ -850,7 +824,6 @@ fn NamedPointer(pointer: TravelGroup, is_shown: bool) -> Element {
     }
 }
 
-/// The ring a click leaves where it landed.
 #[component]
 fn Ripple(presence: PresenceRow) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -867,8 +840,6 @@ fn Ripple(presence: PresenceRow) -> Element {
     }
 }
 
-/// An element the agent can point at: the pointer lives inside its current
-/// target and glides to the next.
 #[component]
 fn Pointable(
     id: &'static str,
@@ -895,7 +866,6 @@ fn Pointable(
     }
 }
 
-/// A form field's value, or its placeholder while it is empty.
 #[component]
 fn FieldValue(value: &'static str, placeholder: &'static str) -> Element {
     if value.is_empty() {
@@ -1061,7 +1031,6 @@ fn ConfirmedScreen(frame: Frame, pointer: TravelGroup) -> Element {
     }
 }
 
-/// The screen a row of the swap draws.
 fn screen_view(screen: Screen, page: Page, frame: Frame, pointer: TravelGroup) -> Element {
     match screen {
         Screen::Results => rsx! {
@@ -1082,7 +1051,6 @@ fn screen_view(screen: Screen, page: Page, frame: Frame, pointer: TravelGroup) -
     }
 }
 
-/// One screen of the swap, entering, at rest or leaving.
 #[component]
 fn ScreenRow(
     screen: Screen,
@@ -1104,8 +1072,6 @@ fn ScreenRow(
     }
 }
 
-/// The browser: its address bar, an optional banner, and the page, which
-/// swaps screens as the agent moves through the site.
 #[component]
 fn BrowserFrame(
     page: Page,
@@ -1170,7 +1136,6 @@ fn BrowserFrame(
     }
 }
 
-/// The card that asks a person to allow the payment.
 #[component]
 fn ApprovalCard(on_allow: EventHandler<()>, on_deny: EventHandler<()>) -> Element {
     rsx! {
@@ -1204,7 +1169,6 @@ fn ApprovalCard(on_allow: EventHandler<()>, on_deny: EventHandler<()>) -> Elemen
     }
 }
 
-/// The approval card, fading over the page while the payment waits.
 #[component]
 fn ApprovalOverlay(
     is_shown: bool,
@@ -1224,7 +1188,6 @@ fn ApprovalOverlay(
     }
 }
 
-/// One action of the log: when it started, what it did and how it went.
 #[component]
 fn ActionRow(
     call: ToolCall,
@@ -1269,7 +1232,6 @@ fn ActionRow(
     }
 }
 
-/// The agent's actions, newest last; picking one shows the page as it was.
 #[component]
 fn ActionLog(run: RunSnapshot, viewed_index: i64, on_view: EventHandler<i64>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -1297,7 +1259,6 @@ fn ActionLog(run: RunSnapshot, viewed_index: i64, on_view: EventHandler<i64>) ->
     }
 }
 
-/// The banner over the page: the denied payment, or the person's control.
 fn banner_view(control: Control, is_denied: bool, on_hand_back: Callback<()>) -> Element {
     if is_denied {
         return rsx! {
@@ -1325,11 +1286,6 @@ fn banner_view(control: Control, is_denied: bool, on_hand_back: Callback<()>) ->
     }
 }
 
-/// An agent books a stay in a browser while a person watches: its pointer
-/// glides to each element it acts on and a ripple marks each click. The
-/// payment waits for the person's approval, the person can pause the agent
-/// or take the browser over, and the slider or the action log shows the
-/// page as it was at any step.
 #[component]
 pub fn Review10() -> Element {
     let mut control = use_signal(|| Control::Agent);
@@ -1354,8 +1310,6 @@ pub fn Review10() -> Element {
     let restart = run.restart;
     let snapshot = run.snapshot;
     let should_hold = has_pending_approval(&snapshot);
-    // Effects run after mount, and never on the server. The script holds
-    // while an approval waits, as React keeps `isHeld` in step.
     use_effect(use_reactive!(|should_hold| {
         let is_holding = *is_held.peek();
         if should_hold == is_holding {

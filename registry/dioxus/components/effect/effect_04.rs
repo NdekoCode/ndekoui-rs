@@ -9,7 +9,6 @@ use super::parts::page::use_scene;
 use super::parts::rounded::ROUNDED_JS;
 use super::parts::use_hover::use_hover;
 
-/// A place the demonstration runs the light from, in shares of the pill.
 #[derive(Clone, Copy, PartialEq)]
 struct Reach {
     across: f64,
@@ -18,17 +17,8 @@ struct Reach {
 
 const PILL: &str = "group/pill bg-card hairline-ring ring-border hover:bg-foreground/[0.02] focus-visible:ring-ring/25 dark:bg-foreground/[0.04] dark:hover:bg-foreground/[0.06] relative inline-flex h-8 max-w-full items-center gap-2 rounded-full ps-3 pe-1 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,scale] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] active:scale-[0.97]";
 
-/// Where the body takes the rounding's code.
 const ROUNDED_SLOT: &str = "__ROUNDED__";
 
-/// The pill's light, run in the page. A conic sweep would crawl along the
-/// long edges of a pill and leap round its ends; the light is a small soft
-/// spot moved along the outline by a Web Animation on its transform, and a
-/// mask keeps only the ring of the pill, so it shows as the edge lighting
-/// up. It runs once the pointer comes within 120px, and again only after
-/// the pointer went 160px away; it listens only while the pill shows in
-/// the tab that is shown. A message `[across, down]` runs it from the side
-/// nearest that point, in shares of the pill.
 const PILL_SCRIPT: &str = r#"(pill) => {
   __ROUNDED__
   const light = pill.lastElementChild?.firstElementChild;
@@ -201,7 +191,6 @@ const PILL_SCRIPT: &str = r#"(pill) => {
   };
 }"#;
 
-/// Under reduced motion the pill never listens.
 fn script_of(is_still: bool) -> Option<String> {
     if is_still {
         return None;
@@ -210,17 +199,12 @@ fn script_of(is_still: bool) -> Option<String> {
     Some(script)
 }
 
-/// Runs the light of an `AnnouncementPill` from outside, for a
-/// demonstration: make one with `use_announcement_pill` and hand it to the
-/// pill's `handle`.
 #[derive(Clone, Copy, PartialEq)]
 struct AnnouncementPillHandle {
     request: Signal<Option<Reach>>,
 }
 
 impl AnnouncementPillHandle {
-    /// Runs the light once round the pill from the side nearest a point
-    /// given in shares of the pill.
     fn reach(&self, across: f64, down: f64) {
         let asked = Reach { across, down };
         let mut request = self.request;
@@ -228,31 +212,17 @@ impl AnnouncementPillHandle {
     }
 }
 
-/// A handle that runs the light of an `AnnouncementPill`.
 fn use_announcement_pill() -> AnnouncementPillHandle {
     let request = use_signal(|| None);
     AnnouncementPillHandle { request }
 }
 
-/// The pill above a headline. When the pointer comes within 120px, or the
-/// keyboard reaches it, a light runs once round its edge from the side the
-/// pointer came from, then rests. It listens only while it is on screen and
-/// the tab is shown, and never under reduced motion.
 #[component]
 fn AnnouncementPill(
     #[props(into)] href: String,
-    /// The news, in a few words.
-    #[props(into)]
-    text: String,
-    /// What pressing the pill does, said by the tag at its end: "Read the
-    /// post".
-    #[props(into)]
-    action: String,
-    /// Shows the arrow nudged as it is under the pointer, for a
-    /// demonstration.
-    #[props(default)]
-    is_nudged: bool,
-    /// Runs the light from outside, for a demonstration.
+    #[props(into)] text: String,
+    #[props(into)] action: String,
+    #[props(default)] is_nudged: bool,
     handle: Option<AnnouncementPillHandle>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -293,8 +263,6 @@ fn AnnouncementPill(
     }
 }
 
-/// An announcement pill above a headline, whose edge lights up as the
-/// pointer comes near.
 #[component]
 pub fn Effect04() -> Element {
     let pill = use_announcement_pill();
@@ -310,8 +278,6 @@ pub fn Effect04() -> Element {
         .on_reset(move || is_nudged.set(false))
         .enabled(!hover.is_hovered());
     let autoplay = use_autoplay(steps, options);
-    // A pointer on the piece only pauses the demonstration; once a person
-    // took over, the arrow the demonstration nudged goes back.
     use_effect(move || {
         let is_autoplaying = autoplay.is_autoplaying();
         let is_hovered = hover.is_hovered();

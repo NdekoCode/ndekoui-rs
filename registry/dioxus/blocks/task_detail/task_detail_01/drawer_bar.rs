@@ -12,7 +12,6 @@ use crate::components::ui::tooltip::{
 use super::motion_parts::Swap;
 use super::use_copied::use_copied;
 
-/// What the shared tooltip of the step buttons says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct TaskStepHint {
     label: &'static str,
@@ -36,8 +35,6 @@ fn copy_label_of(is_copied: bool) -> &'static str {
     "Copy link"
 }
 
-/// The drawer's top bar: arrows that walk the list, where the task stands
-/// in it, a copy of its link and the close button.
 #[component]
 pub fn DrawerBar(
     position: usize,

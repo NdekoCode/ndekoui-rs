@@ -15,7 +15,6 @@ use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use super::data::{AGENT_COUNT, Agent, AgentId, ModelId, main_agents, model_of, sub_agents_of};
 use super::session::{AgentLive, Decision};
 
-/// Every status, in the order the words are listed.
 const STATUS_ORDER: [AgentStatus; 5] = [
     AgentStatus::Idle,
     AgentStatus::Running,
@@ -91,7 +90,6 @@ fn decision_word_of(decision: Decision) -> &'static str {
     }
 }
 
-/// Three decimals under a dollar, two above.
 fn cost_format_of(usd: f64) -> NumberFormatOptions {
     if usd < 1.0 {
         return SMALL_COST;
@@ -138,7 +136,6 @@ fn live_of(agents: &[AgentLive; AGENT_COUNT], id: AgentId) -> AgentLive {
     agents[id.index()]
 }
 
-/// Whether the demonstration presses the toggle of `id`.
 fn is_toggle_pressed_of(pressed: Option<&'static str>, id: AgentId) -> bool {
     let toggle_control = format!("toggle-{}", id.value());
     pressed.is_some_and(|control| control == toggle_control)
@@ -308,8 +305,6 @@ fn FleetRow(
     }
 }
 
-/// Every main agent with its status, task, model, cost and time, each
-/// with its sub-agents folded under it.
 #[component]
 pub fn Fleet(
     agents: [AgentLive; AGENT_COUNT],

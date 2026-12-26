@@ -1,9 +1,3 @@
-//! The shapes the points gather into, as page JavaScript.
-
-/// `randomOf(seed)` and the clouds: `sphereCloud`, `ringCloud`, `waveCloud`
-/// and `scatterCloud`. A cloud is `{ x, y, light, isMoving, advance(time) }`:
-/// one place and one light per point, centred on zero, that `advance`
-/// moves to a moment of its loop.
 pub const POINT_SHAPES_JS: &str = r#"
 const FULL_TURN = Math.PI * 2;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));

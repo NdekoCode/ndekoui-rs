@@ -5,7 +5,6 @@ use crate::components::ui::breadcrumb::{
     Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
 };
 
-/// The trail on a small card with a hairline ring.
 #[component]
 pub fn Breadcrumb07() -> Element {
     rsx! {

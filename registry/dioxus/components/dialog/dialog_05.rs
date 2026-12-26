@@ -53,7 +53,6 @@ const FAQ_ITEMS: [FaqItem; 9] = [
 
 const SCROLL_BODY: &str = "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-5 pb-6 [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%_-_1.25rem),transparent)]";
 
-/// The title stays in place while the questions scroll under it.
 #[component]
 pub fn Dialog05() -> Element {
     let class = cn(&[&button_variants(

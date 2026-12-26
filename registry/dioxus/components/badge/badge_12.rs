@@ -59,7 +59,6 @@ fn remove_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     REMOVE_VARIANTS
 }
 
-/// A badge with a cross that removes it.
 #[component]
 pub fn Badge12() -> Element {
     let mut is_shown = use_signal(|| true);

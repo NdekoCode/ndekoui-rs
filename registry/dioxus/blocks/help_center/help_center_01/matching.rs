@@ -20,7 +20,6 @@ struct Scored {
     score: usize,
 }
 
-/// A single letter matches half the help center, so a word counts from two letters.
 const MIN_WORD_LENGTH: usize = 2;
 
 fn is_word(piece: &&str) -> bool {
@@ -96,7 +95,6 @@ pub fn marked_parts_of(text: &str, words: &[String]) -> Vec<MarkedPart> {
     parts
 }
 
-/// Every typed word must be found in the title or in the other words people use for it.
 fn score_of(article: &Article, words: &[String]) -> usize {
     let title = article.title.to_lowercase();
     let haystack = format!("{title} {}", article.terms);
@@ -116,7 +114,6 @@ fn by_score_then_order(first: &Scored, second: &Scored) -> Ordering {
     first.order.cmp(&second.order)
 }
 
-/// Articles that hold every typed word, the ones that say it in their title first.
 pub fn matches_of(query: &str) -> Vec<&'static Article> {
     let words = words_of(query);
     if words.is_empty() {

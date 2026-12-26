@@ -28,8 +28,6 @@ fn toggled(current: Option<Feedback>, choice: Feedback) -> Option<Feedback> {
     Some(choice)
 }
 
-/// An icon action under a reply, its tooltip and its accessible name
-/// saying what it does.
 #[component]
 fn ActionButton(
     tooltip: &'static str,
@@ -54,7 +52,6 @@ fn ActionButton(
     }
 }
 
-/// Copy the reply, or say whether it helped.
 #[component]
 pub fn ReplyActions(
     text: String,

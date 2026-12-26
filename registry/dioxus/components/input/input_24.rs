@@ -61,7 +61,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// A clear button that appears with a value and empties the field.
 #[component]
 pub fn Input24() -> Element {
     let mut project_name = use_signal(|| "Q3 launch plan".to_string());

@@ -74,8 +74,6 @@ const CHIP_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The preview of the first posted file. The page asks for it before the
-/// list draws it, as the server render of the React block does.
 const SCENE_PREVIEW: &str = "/images/scenes/scene-03.svg";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -106,7 +104,6 @@ struct AttachedComment {
     files: Vec<AttachedFile>,
 }
 
-/// What the page knows of a picked file.
 struct Picked {
     name: String,
     mime: String,
@@ -254,7 +251,6 @@ fn picked_files_of(event: &FormEvent) -> Vec<Picked> {
     picked.collect()
 }
 
-/// The ids of the chips, one per line, so the list slides when they change.
 fn layout_of(staged: &[StagedFile]) -> String {
     let ids: Vec<&str> = staged
         .iter()
@@ -358,8 +354,6 @@ fn StagedChip(
     }
 }
 
-/// A comment field that takes files: each picked file shows as a chip while
-/// it uploads, a refused one says why, and the comment posts with its files.
 #[component]
 pub fn Comment06() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -370,13 +364,11 @@ pub fn Comment06() -> Element {
     let mut body = use_signal(String::new);
     let mut staged = use_signal(Vec::<StagedFile>::new);
     let mut refusal = use_signal(|| None::<String>);
-    // The message a leaving refusal keeps while it closes.
     let mut kept_refusal = use_hook(|| CopyValue::new(String::new()));
     let timeouts = use_timeouts();
     let picker = use_window_file_drop(true);
     let current_staged = staged();
     let slide = use_layout_slide();
-    // Measures the chips before the list below changes the page.
     slide.follow(&layout_of(&current_staged), &ENTER, reduce);
     let comment_list = use_presence_list(
         &comments.read(),

@@ -16,10 +16,8 @@ use super::session::{NotifyState, NotifyStatus};
 const EDIT_LINK: &str =
     "text-primary-ink mt-1 rounded-sm text-xs font-medium underline-offset-4 hover:underline";
 
-/// Where `NUDGE` takes the id of the reason.
 const ID_SLOT: &str = "__ID__";
 
-/// `NUDGE`: shakes the reason once, as motion's `x` keyframes over 0.32 seconds.
 const NUDGE: &str = r#"
 const frames = [
   { transform: "translateX(0px)", easing: "ease-in-out" },
@@ -31,7 +29,6 @@ const frames = [
 document.getElementById(__ID__)?.animate(frames, { duration: 320 });
 "#;
 
-/// The hint's `initial` look, `{ x: 0 }`.
 const STILL_STYLE: &str = "transform:none";
 
 const fn submit_state_of(status: NotifyStatus) -> MorphState {
@@ -60,11 +57,9 @@ fn readonly_if(is_saving: bool) -> Option<bool> {
     None
 }
 
-/// The reason shakes its head once each time an address is refused.
 fn use_nudge_on_refusal(refusals: i32, hint_id: String) {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut seen_refusals = use_hook(|| CopyValue::new(refusals));
-    // Effects run once the page has the render, and never on the server.
     let nudge = use_reactive((&refusals,), move |(count,)| {
         let is_still = *should_reduce_motion.peek();
         let seen = seen_refusals.cloned();
@@ -80,7 +75,6 @@ fn use_nudge_on_refusal(refusals: i32, hint_id: String) {
     use_effect(nudge);
 }
 
-/// The form that asks for an address, then the message that it is on the list.
 #[component]
 pub fn NotifyForm(
     state: NotifyState,

@@ -38,9 +38,6 @@ fn key_of(item: &InboxItem) -> &'static str {
     item.id
 }
 
-/// The notifications, each row folding open or closed as it arrives or
-/// is archived; or, once none is left, the empty state. The two fade into
-/// each other in place.
 #[component]
 fn InboxPane(
     items: Vec<InboxItem>,
@@ -95,8 +92,6 @@ fn InboxPane(
     }
 }
 
-/// The notifications of the inbox, easing to the height of the list or of
-/// the empty state that takes its place once all is archived.
 #[component]
 pub fn InboxList(
     items: Signal<Vec<InboxItem>>,

@@ -1,4 +1,3 @@
-/// Where a person stands in the workspace.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     Tracking,
@@ -86,7 +85,6 @@ pub const PEOPLE: [Person; 9] = [
     },
 ];
 
-/// The person a preview is seen by.
 pub const CURRENT_USER: Person = PEOPLE[0];
 
 pub fn person_by_id(id: &str) -> Option<Person> {

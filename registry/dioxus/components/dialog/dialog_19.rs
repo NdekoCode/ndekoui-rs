@@ -61,7 +61,6 @@ fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// The cover band, with buttons to pick and remove its image.
 #[component]
 fn CoverImage() -> Element {
     let options = FileUploadOptions {
@@ -123,7 +122,6 @@ fn CoverImage() -> Element {
     }
 }
 
-/// The round profile picture, with a button over it to pick a new one.
 #[component]
 fn ProfilePicture() -> Element {
     let options = FileUploadOptions {
@@ -161,7 +159,6 @@ fn ProfilePicture() -> Element {
     }
 }
 
-/// The profile's fields: names, username, website and biography.
 #[component]
 fn ProfileForm(id: String, limit: CharacterLimit) -> Element {
     let first_name_id = format!("{id}-first-name");
@@ -248,8 +245,6 @@ fn ProfileForm(id: String, limit: CharacterLimit) -> Element {
     }
 }
 
-/// A profile editor: cover and picture uploads over the profile's fields,
-/// with a counter on the biography.
 #[component]
 pub fn Dialog19() -> Element {
     let id = use_id();

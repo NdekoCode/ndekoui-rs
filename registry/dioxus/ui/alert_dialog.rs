@@ -1,10 +1,3 @@
-//! A modal dialog that asks the person to confirm or cancel an action, as
-//! ndekoui's `alert-dialog` draws Base UI's AlertDialog. A press outside
-//! never closes it; its two buttons and Escape do.
-//!
-//! The trigger and the two buttons take the button's look as classes, as
-//! React renders them through a `Button`.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::dialog::{
@@ -25,15 +18,10 @@ const FOOTER: &str = "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end";
 const TITLE: &str = "text-lg leading-tight font-semibold text-balance";
 const DESCRIPTION: &str = "text-muted-foreground text-[13px]";
 
-/// Groups the parts of one alert dialog.
 #[component]
 pub fn AlertDialog(
-    /// Whether the dialog is open, for a dialog the caller controls.
     open: Option<bool>,
-    /// Whether the dialog starts open, for a dialog it controls itself.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the dialog opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
     children: Element,
 ) -> Element {
@@ -42,8 +30,6 @@ pub fn AlertDialog(
     }
 }
 
-/// The button that opens the dialog. Give it the button's look with
-/// `button_variants`, as React's `render={<Button />}` does.
 #[component]
 pub fn AlertDialogTrigger(
     #[props(into)] class: Option<String>,
@@ -62,8 +48,6 @@ pub fn AlertDialogTrigger(
     }
 }
 
-/// The dialog's box over its backdrop, drawn at the end of the page while
-/// it is open.
 #[component]
 pub fn AlertDialogContent(
     #[props(into)] class: Option<String>,
@@ -85,7 +69,6 @@ pub fn AlertDialogContent(
     }
 }
 
-/// The title and the description, stacked.
 #[component]
 pub fn AlertDialogHeader(
     #[props(into)] class: Option<String>,
@@ -99,7 +82,6 @@ pub fn AlertDialogHeader(
     }
 }
 
-/// The buttons: stacked on a phone, in a row at the end from `sm`.
 #[component]
 pub fn AlertDialogFooter(
     #[props(into)] class: Option<String>,
@@ -113,7 +95,6 @@ pub fn AlertDialogFooter(
     }
 }
 
-/// The dialog's heading, which labels it.
 #[component]
 pub fn AlertDialogTitle(
     #[props(into)] class: Option<String>,
@@ -132,7 +113,6 @@ pub fn AlertDialogTitle(
     }
 }
 
-/// The dialog's text, which describes it.
 #[component]
 pub fn AlertDialogDescription(
     #[props(into)] class: Option<String>,
@@ -151,7 +131,6 @@ pub fn AlertDialogDescription(
     }
 }
 
-/// The button that confirms the action and closes the dialog.
 #[component]
 pub fn AlertDialogAction(
     #[props(default)] variant: ButtonVariant,
@@ -175,7 +154,6 @@ pub fn AlertDialogAction(
     }
 }
 
-/// The button that cancels the action and closes the dialog.
 #[component]
 pub fn AlertDialogCancel(
     #[props(default = ButtonVariant::Outline)] variant: ButtonVariant,

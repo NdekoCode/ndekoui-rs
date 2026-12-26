@@ -7,7 +7,6 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// The colour of the phone's metal.
 #[allow(dead_code, reason = "an app uses only some of the finishes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IphoneFinish {
@@ -17,8 +16,6 @@ pub enum IphoneFinish {
     White,
 }
 
-/// The colour of the clock, the glyphs and the home indicator. `Auto` follows
-/// the theme; `Light` and `Dark` stay readable over a picture.
 #[allow(dead_code, reason = "an app uses only some of the status bars")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IphoneStatusBar {
@@ -76,7 +73,6 @@ impl IphoneFinish {
     }
 }
 
-/// A rounded rectangle of the phone.
 struct Plate {
     x: f64,
     y: f64,
@@ -85,8 +81,6 @@ struct Plate {
     radius: f64,
 }
 
-// Geometry in points of a 6.3 inch iPhone with a Dynamic Island: a 402 by
-// 874 screen.
 const DEVICE_WIDTH: f64 = 438.0;
 
 const DEVICE_HEIGHT: f64 = 904.0;
@@ -135,10 +129,8 @@ const HOME_INDICATOR_HEIGHT: f64 = 5.0;
 
 const BUTTON_DEPTH: f64 = 4.0;
 
-/// The room on each side of the island.
 const STATUS_ZONE_WIDTH: f64 = (SCREEN.width - ISLAND_WIDTH) / 2.0;
 
-/// The action and volume buttons: how far down each starts, and its height.
 const LEFT_BUTTONS: [(f64, f64); 3] = [(172.0, 36.0), (250.0, 62.0), (326.0, 62.0)];
 
 const LEFT_BUTTON_X: f64 = FRAME.x - BUTTON_DEPTH + 1.0;
@@ -149,10 +141,8 @@ const SIDE_BUTTON_HEIGHT: f64 = 100.0;
 
 const SIDE_BUTTON_X: f64 = FRAME.x + FRAME.width - 1.0;
 
-/// How far down each antenna line crosses the frame.
 const ANTENNA_LINES: [f64; 2] = [96.0, 808.0];
 
-/// The metal on each side of the glass, which the antenna lines cross.
 const RIM_WIDTH: f64 = GLASS.x - FRAME.x;
 
 const GLASS_FILL: &str = "hsl(240 8% 3%)";
@@ -161,15 +151,10 @@ const BATTERY_LEVEL: f64 = 0.8;
 
 const BATTERY_LEVEL_WIDTH: f64 = 18.5 * BATTERY_LEVEL;
 
-/// Where the script takes the mark of the video, and whether it holds.
 const MARK_SLOT: &str = "__MARK__";
 
 const PAUSED_SLOT: &str = "__PAUSED__";
 
-/// Plays the video, or pauses it under reduced motion. The script runs in
-/// the page, since Dioxus desktop and mobile run Rust outside the webview.
-/// A browser plays by itself only a video whose property is muted, and it
-/// may still refuse: the video then stays on its first frame.
 const PLAY: &str = r#"
 requestAnimationFrame(() => {
   const video = document.querySelector(`[data-ndekoui-iphone-video="__MARK__"]`);
@@ -186,7 +171,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// The number of the next video.
 static NEXT_VIDEO: AtomicU64 = AtomicU64::new(0);
 
 const ROOT_CLASS: &str = "@container relative w-full max-w-[438px]";
@@ -207,8 +191,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The next picture fades in over the last one, which goes once it is
-/// covered.
 const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -219,14 +201,12 @@ const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: MEDIA_FADE_SECONDS,
 };
 
-/// What fills the screen: a picture, or a video.
 #[derive(Clone, Debug, PartialEq)]
 struct Media {
     src: String,
     is_video: bool,
 }
 
-/// The video when there is one, else the picture.
 fn media_of(image_src: Option<String>, video_src: Option<String>) -> Option<Media> {
     if let Some(src) = video_src {
         return Some(Media {
@@ -249,7 +229,6 @@ fn has_source(media: &Media) -> bool {
     !media.src.is_empty()
 }
 
-/// `value` device pixels, scaled with the phone.
 fn unit(value: f64) -> String {
     format!("calc(var(--iphone-unit) * {value})")
 }
@@ -264,7 +243,6 @@ fn root_style_of(caller_style: Option<String>) -> String {
     format!("{own};{caller}")
 }
 
-/// The place, the size and the corners of a plate.
 fn plate_style(plate: &Plate) -> String {
     let left = unit(plate.x);
     let top = unit(plate.y);
@@ -330,7 +308,6 @@ fn glyph_zone_style() -> String {
     format!("width:{width};padding-left:{padding};gap:{gap}")
 }
 
-/// Keeps the content clear of the status bar and the home indicator.
 fn content_style_of(safe_area: bool) -> Option<String> {
     if !safe_area {
         return None;
@@ -355,46 +332,22 @@ fn play_or_pause(number: u64, is_paused: bool) {
     let paused = is_paused.to_string();
     let source = PLAY.replace(MARK_SLOT, &mark);
     let source = source.replace(PAUSED_SLOT, &paused);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&source);
 }
 
-/// An iPhone drawn in CSS and SVG around a picture, a muted looping
-/// video or live content. It scales with its width, up to 438 pixels.
 #[component]
 pub fn Iphone(
-    /// A picture that fills the screen. A new one fades in over it.
-    #[props(into)]
-    image_src: Option<String>,
-    /// A video that fills the screen instead, muted and looping. Under
-    /// reduced motion it stays paused, with its controls.
-    #[props(into)]
-    video_src: Option<String>,
-    /// The text that stands for the picture or the video.
-    #[props(into, default)]
-    alt: String,
-    /// The colour of the phone's metal.
-    #[props(default)]
-    finish: IphoneFinish,
-    /// The colour of the clock, the glyphs and the home indicator.
-    #[props(default)]
-    status_bar: IphoneStatusBar,
-    /// The clock of the status bar.
-    #[props(into, default = "9:41".to_string())]
-    time: String,
-    /// Keeps the content clear of the status bar and the home indicator.
-    #[props(default = true)]
-    safe_area: bool,
-    /// What screen readers say of the phone.
-    #[props(into, default = "Phone screen".to_string())]
-    label: String,
+    #[props(into)] image_src: Option<String>,
+    #[props(into)] video_src: Option<String>,
+    #[props(into, default)] alt: String,
+    #[props(default)] finish: IphoneFinish,
+    #[props(default)] status_bar: IphoneStatusBar,
+    #[props(into, default = "9:41".to_string())] time: String,
+    #[props(default = true)] safe_area: bool,
+    #[props(into, default = "Phone screen".to_string())] label: String,
     #[props(into)] class: Option<String>,
-    /// Your own inline style, written after the phone's.
-    #[props(into)]
-    style: Option<String>,
+    #[props(into)] style: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// Live content, over the picture when there is one. It scrolls inside
-    /// the screen.
     children: Option<Element>,
 ) -> Element {
     let media = media_of(image_src, video_src);
@@ -433,8 +386,6 @@ pub fn Iphone(
     }
 }
 
-/// The metal, the side buttons, the antenna lines and the glass, as one
-/// drawing.
 #[component]
 fn Hardware(finish: IphoneFinish) -> Element {
     let id = use_id();
@@ -571,7 +522,6 @@ fn Hardware(finish: IphoneFinish) -> Element {
     }
 }
 
-/// One button on the side of the frame.
 #[component]
 fn SideButton(x: f64, top: f64, height: f64, gradient_id: String, edge: &'static str) -> Element {
     rsx! {
@@ -732,8 +682,6 @@ fn HomeIndicator(tone_class: &'static str) -> Element {
     }
 }
 
-/// The picture or the video of the screen, and the one it replaces while
-/// it fades in.
 #[component]
 fn ScreenMedia(media: Media, alt: String) -> Element {
     let list = use_presence_list(&[media], key_of_media, PresenceMode::Sync);
@@ -776,14 +724,11 @@ fn MediaLayer(presence: PresenceRow, media: Media, alt: String) -> Element {
     }
 }
 
-/// A muted looping video that plays by itself, or stays paused with its
-/// controls under reduced motion.
 #[component]
 fn ScreenVideo(src: String, alt: String) -> Element {
     let number = use_hook(next_video_number);
     let mut is_mounted = use_signal(|| false);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let is_paused = should_reduce_motion();
         let has_mounted = is_mounted();

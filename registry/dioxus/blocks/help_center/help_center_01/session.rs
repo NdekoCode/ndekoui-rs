@@ -8,7 +8,6 @@ use super::matching::matches_of;
 pub struct HelpState {
     pub query: String,
     pub is_open: bool,
-    /// The suggestion Enter opens. Nothing is highlighted before the arrows are used.
     pub active_index: i32,
 }
 
@@ -41,7 +40,6 @@ pub fn suggestions_in(state: &HelpState) -> Vec<&'static Article> {
     suggested.collect()
 }
 
-/// The first arrow lands on the first or the last row, then the highlight wraps around the list.
 fn next_index_of(current: i32, by: i32, count: i32) -> i32 {
     if current == NOTHING_HIGHLIGHTED {
         if by == 1 {
@@ -74,7 +72,6 @@ fn moved(state: &HelpState, by: i32) -> HelpState {
     }
 }
 
-/// Escape closes the suggestions first, and clears the field when they are already closed.
 fn escaped(state: &HelpState) -> HelpState {
     if state.is_open {
         return HelpState {
@@ -137,8 +134,6 @@ fn arrow(after: f64, by: i32) -> Step {
         .press(press)
 }
 
-/// Someone types a word slowly enough for the counts below to follow each letter, walks the
-/// suggestions, and leaves with Escape twice: the round ends on the empty field it started from.
 pub fn script() -> Vec<Step> {
     [
         typing(QUERY, 1500),
@@ -154,8 +149,6 @@ pub fn script() -> Vec<Step> {
     .concat()
 }
 
-/// Under reduced motion the word is typed, the counts show the matches and the best one is
-/// highlighted.
 pub fn resting() -> HelpState {
     HelpState {
         query: QUERY.to_string(),

@@ -29,7 +29,6 @@ const PROVIDERS: [Provider; 4] = [
     },
 ];
 
-/// Stacked outline buttons that name each sign in provider.
 #[component]
 pub fn Button47() -> Element {
     rsx! {

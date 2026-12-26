@@ -5,7 +5,6 @@ use crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTr
 
 const LINK: &str = "text-primary-ink rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-/// A link that previews a short notice led by an icon.
 #[component]
 pub fn Tooltip05() -> Element {
     rsx! {

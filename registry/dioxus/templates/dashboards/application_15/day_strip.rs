@@ -8,8 +8,6 @@ use crate::components::ui::animated_size::AnimatedSize;
 use super::data::{EventKind, STRIP, StripDay, events_of_day, kind_word_of};
 use super::roving::roving_target_of;
 
-/// Focuses what a selector finds in the section a scope selects. It takes the scope and the
-/// selector.
 const FOCUS_IN: &str = r#"
 const [scope, selector] = await dioxus.recv();
 document.querySelector(scope)?.querySelector(selector)?.focus();
@@ -79,7 +77,6 @@ fn focus_in(scope: &str, selector: &str) {
     let _ = script.send((scope, selector));
 }
 
-/// One day of the strip: its weekday, its date, and a dot for each of its first three events.
 #[component]
 fn DayCell(
     day: StripDay,
@@ -130,7 +127,6 @@ fn DayCell(
     }
 }
 
-/// What is planned on the day picked, which fades in when the day changes.
 #[component]
 fn Agenda(#[props(!optional)] day_index: Option<usize>) -> Element {
     let Some(day_index) = day_index else {
@@ -175,8 +171,6 @@ fn Agenda(#[props(!optional)] day_index: Option<usize>) -> Element {
     }
 }
 
-/// The next fourteen days. The arrow keys move between them, and the day picked shows its
-/// agenda below.
 #[component]
 pub fn DayStrip(
     #[props(!optional)] day_index: Option<usize>,
@@ -188,7 +182,6 @@ pub fn DayStrip(
     let mut focus_index = use_signal(|| None::<usize>);
     let held = focus_index().or(day_index);
     let owner = held.unwrap_or(0);
-    // The focused day is the one the keys start from: the group itself never takes the focus.
     let walk = move |event: KeyboardEvent| {
         let current = *focus_index.peek();
         let Some(current) = current else {

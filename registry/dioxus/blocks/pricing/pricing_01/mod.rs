@@ -158,8 +158,6 @@ fn PlanCard(plan: &'static Plan, period: BillingPeriod) -> Element {
     }
 }
 
-/// A monthly and yearly segmented switch whose thumb travels while the digits
-/// of both prices roll to their new value, over two plans with example prices.
 #[component]
 pub fn Pricing01() -> Element {
     let mut period: Signal<BillingPeriod> = use_signal(|| DEFAULT_PERIOD);

@@ -10,9 +10,6 @@ use self::data::{BRAND, CATEGORIES, LEGAL_LINKS};
 
 const LINK: &str = "text-foreground/80 hover:text-foreground focus-visible:ring-ring/25 rounded-sm text-[13px] transition-colors outline-none focus-visible:ring-[3px]";
 
-/// Three lists of links beside the brand and a contact address, a back to top
-/// button whose arrow travels on hover, and the product name set across the
-/// full width at the bottom.
 #[component]
 pub fn Footers03() -> Element {
     let href = format!("mailto:{}", BRAND.email);

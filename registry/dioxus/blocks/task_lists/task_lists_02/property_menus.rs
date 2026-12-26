@@ -22,7 +22,6 @@ fn status_label_of(status: StatusId) -> String {
     format!("Status: {name}. Change status")
 }
 
-/// The status cell: its glyph opens a menu of the statuses.
 #[component]
 pub fn StatusPicker(status: StatusId, on_change: EventHandler<StatusId>) -> Element {
     let status_key = status.value();
@@ -61,7 +60,6 @@ fn priority_label_of(priority: PriorityId) -> String {
     format!("Priority: {name}. Change priority")
 }
 
-/// An unset priority shows only while the row is hovered or focused.
 fn priority_swap_class_of(priority: PriorityId) -> String {
     let is_unset = priority == PriorityId::None;
     if is_unset {
@@ -70,7 +68,6 @@ fn priority_swap_class_of(priority: PriorityId) -> String {
     String::new()
 }
 
-/// The priority cell: its glyph opens a menu of the priorities.
 #[component]
 pub fn PriorityPicker(priority: PriorityId, on_change: EventHandler<PriorityId>) -> Element {
     let priority_key = priority.value();
@@ -125,7 +122,6 @@ fn assignee_face_of(people: Vec<Person>) -> Element {
     }
 }
 
-/// The people cell: its faces open a menu to add or take off people.
 #[component]
 pub fn AssigneePicker(
     assignee_ids: Vec<&'static str>,

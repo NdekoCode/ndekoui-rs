@@ -31,7 +31,6 @@ fn href_of(base_id: &str, heading_id: &str) -> String {
     format!("#{id}")
 }
 
-/// The line on the rail, travelling to the heading being read, as a `layoutId` does.
 #[component]
 fn Marker(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -69,8 +68,6 @@ fn HeadingLink(
     }
 }
 
-/// The headings of the page beside it, a marker on the one being read; a link scrolls to its
-/// heading.
 #[component]
 pub fn OnThisPage(
     sections: &'static [Section],

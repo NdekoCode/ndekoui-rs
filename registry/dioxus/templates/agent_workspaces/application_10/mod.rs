@@ -29,14 +29,10 @@ use self::session::{
 use self::share_request::people_of;
 use self::thread::Thread;
 
-/// The width of the `@3xl` container variant: under it the memo lives in a
-/// sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const MEMO_CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex min-h-0 flex-1 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Focuses what a selector finds in the block, once the page has drawn the
-/// change. It takes the block's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -45,8 +41,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a page that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -81,8 +75,6 @@ fn announcement_of(stage: Stage) -> String {
     }
 }
 
-/// The step that runs now, said in the sheet while the thread is out of
-/// sight under it.
 fn step_in_progress_of(state: &ResearchState) -> Option<&'static str> {
     let mut runs = state.activity.iter();
     let running = runs.find(|run| run.status == CallStatus::Running)?;
@@ -90,8 +82,6 @@ fn step_in_progress_of(state: &ResearchState) -> Option<&'static str> {
     Some(seed.title)
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -100,9 +90,6 @@ fn focus_later(mark: Option<String>, selector: &'static str) {
     let _ = script.send((mark, selector));
 }
 
-/// A research agent in a workspace: it plans, searches and reads, writes a
-/// memo in its own panel as it goes, answers with sources, and asks before
-/// it shares the memo. Nothing calls a network.
 #[component]
 pub fn Application10() -> Element {
     let config = session();
@@ -137,8 +124,6 @@ pub fn Application10() -> Element {
         session.act(ResearchAction::Sent);
     };
     let type_draft = move |text: String| session.act(ResearchAction::Typed(text));
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = move |decision: Decision| {
         session.act(ResearchAction::Decided(decision));
         focus_later(session.mark(), "[data-request]");
@@ -226,8 +211,6 @@ pub fn Application10() -> Element {
                         class: "@3xl:hidden",
                         panel_class: "h-[80%] px-4 pb-4",
                         on_close: close_sheet,
-                        // The thread is out of sight under the sheet, so the
-                        // sheet says which step is running.
                         if is_narrow {
                             MemoPanel {
                                 stage,

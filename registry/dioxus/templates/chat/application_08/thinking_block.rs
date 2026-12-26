@@ -30,9 +30,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// A person's choice to open or close the thought, kept while the stage
-/// it was made in lasts: the thought opens while it is written and folds
-/// once it is done, unless the person chose.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct OpenChoice {
     is_open: bool,
@@ -49,8 +46,6 @@ fn open_of(choice: Option<OpenChoice>, is_thinking: bool) -> bool {
     choice.is_open
 }
 
-/// The assistant's thought, streamed while it thinks, then folded under
-/// how long it took.
 #[component]
 pub fn ThinkingBlock(
     stage: Stage,

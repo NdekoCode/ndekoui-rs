@@ -69,17 +69,14 @@ fn href_of(page: i32) -> String {
     format!("#/page/{page}")
 }
 
-/// The label the trigger shows for one row's value.
 fn page_option_item_label(row: &PageOption) -> ItemLabel {
     ItemLabel::new(row.value.to_string(), row.label)
 }
 
-/// The labels the trigger shows for the values of `PAGE_OPTIONS`.
 fn page_options_item_labels() -> Vec<ItemLabel> {
     PAGE_OPTIONS.iter().map(page_option_item_label).collect()
 }
 
-/// A select of every page between the arrows.
 #[component]
 pub fn Pagination11() -> Element {
     let mut current_page = use_signal(|| FIRST_PAGE);

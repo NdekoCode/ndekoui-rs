@@ -9,14 +9,12 @@ const CARD: &str =
 
 const WEEK_NUMBER: &str = "inline-flex size-9 items-center justify-center tabular-nums";
 
-/// The week's number in a square as large as a day.
 fn week_number_in_square(number: u32) -> Element {
     rsx! {
         span { class: WEEK_NUMBER, "{number}" }
     }
 }
 
-/// A month of six weeks to pick one day, each week led by its number.
 #[component]
 pub fn CalendarDatePicker13() -> Element {
     let today = use_hook(clock_today);

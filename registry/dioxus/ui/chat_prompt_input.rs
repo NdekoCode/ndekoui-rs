@@ -29,9 +29,6 @@ const DEFAULT_MAX_HEIGHT: f64 = 240.0;
 
 const MARK_SLOT: &str = "__MARK__";
 
-/// A click on the input that is not on one of its controls focuses the
-/// field, unless the input is disabled. A script listens in the page,
-/// since Dioxus desktop and mobile run Rust outside the webview.
 const FOCUS_ON_CLICK: &str = r#"
 const INTERACTIVE_TARGET = 'button, a, input, select, textarea, [role="button"], [role="option"]';
 const root = document.querySelector('[data-ndekoui-prompt-input="__MARK__"]');
@@ -53,8 +50,6 @@ root.addEventListener("click", (event) => {
 });
 "#;
 
-/// Sets the field's inline height to fit its text, up to the limit that
-/// arrives: pixels, or else a CSS length.
 const FIT_HEIGHT: &str = r#"
 const [pixels, length] = await dioxus.recv();
 const field = document.querySelector('[data-ndekoui-prompt-field="__MARK__"]');
@@ -71,19 +66,15 @@ if (pixels !== null) {
 field.style.height = `min(${scrollHeight}px, ${length})`;
 "#;
 
-/// The number of the next prompt input, for the marks of its elements.
 static NEXT_INPUT_NUMBER: AtomicU64 = AtomicU64::new(1);
 
 fn next_input_number() -> u64 {
     NEXT_INPUT_NUMBER.fetch_add(1, Ordering::Relaxed)
 }
 
-/// How tall the field grows before it scrolls.
 #[derive(Clone, Debug, PartialEq)]
 pub enum MaxHeight {
-    /// A height in pixels.
     Pixels(f64),
-    /// Any CSS length, such as `50vh`.
     Css(String),
 }
 
@@ -94,7 +85,6 @@ impl Default for MaxHeight {
 }
 
 impl MaxHeight {
-    /// The limit as the script reads it: pixels, or a CSS length.
     fn limit(&self) -> (Option<f64>, Option<String>) {
         match self {
             Self::Pixels(pixels) => (Some(*pixels), None),
@@ -103,7 +93,6 @@ impl MaxHeight {
     }
 }
 
-/// The choices of a prompt input that its parts read.
 #[derive(Clone, PartialEq)]
 struct PromptSettings {
     is_loading: bool,
@@ -112,7 +101,6 @@ struct PromptSettings {
     given_value: Option<String>,
 }
 
-/// What the parts of a prompt input share, as `usePromptInput` gives it.
 #[derive(Clone, Copy)]
 pub struct PromptInputContext {
     settings: Memo<PromptSettings>,
@@ -125,28 +113,23 @@ pub struct PromptInputContext {
 }
 
 impl PromptInputContext {
-    /// Whether an answer is on its way: Send becomes Stop.
     pub fn is_loading(&self) -> bool {
         self.settings.read().is_loading
     }
 
-    /// Whether the whole input takes no input.
     pub fn disabled(&self) -> bool {
         self.settings.read().disabled
     }
 
-    /// How tall the field grows.
     pub fn max_height(&self) -> MaxHeight {
         self.settings.read().max_height.clone()
     }
 
-    /// The text of the field.
     pub fn value(&self) -> String {
         let given = self.settings.read().given_value.clone();
         given.unwrap_or_else(|| (self.internal_value)())
     }
 
-    /// Changes the text of the field.
     pub fn set_value(&self, next_value: String) {
         let is_controlled = self.settings.peek().given_value.is_some();
         if !is_controlled {
@@ -159,7 +142,6 @@ impl PromptInputContext {
         }
     }
 
-    /// Sends the prompt, as Enter does.
     pub fn submit(&self) {
         let on_submit = *self.on_submit.peek();
         let Some(on_submit) = on_submit else {
@@ -168,8 +150,6 @@ impl PromptInputContext {
         on_submit.call(());
     }
 
-    /// The mark of the root, once it has mounted, so the server render
-    /// matches React's.
     fn root_mark(&self) -> Option<String> {
         let has_mounted = (self.is_root_mounted)();
         if !has_mounted {
@@ -179,7 +159,6 @@ impl PromptInputContext {
         Some(value)
     }
 
-    /// The mark of the field, once it has mounted.
     fn field_mark(&self) -> Option<String> {
         let has_mounted = (self.is_field_mounted)();
         if !has_mounted {
@@ -195,8 +174,6 @@ impl PromptInputContext {
     }
 }
 
-/// The value the field holds once it has mounted. The server writes the
-/// text inside the `<textarea>`, as React does, not in a `value` attribute.
 fn live_value_of(has_mounted: bool, text: &str) -> Option<String> {
     if !has_mounted {
         return None;
@@ -204,7 +181,6 @@ fn live_value_of(has_mounted: bool, text: &str) -> Option<String> {
     Some(text.to_string())
 }
 
-/// The text the server writes inside the `<textarea>`.
 fn server_text_of(has_mounted: bool, text: &str) -> Option<String> {
     if has_mounted {
         return None;
@@ -215,30 +191,21 @@ fn server_text_of(has_mounted: bool, text: &str) -> Option<String> {
     Some(text.to_string())
 }
 
-/// The prompt input the calling part is drawn in, as `usePromptInput`.
 pub fn use_prompt_input() -> PromptInputContext {
     try_use_context::<PromptInputContext>()
         .expect("use_prompt_input must be used within a PromptInput")
 }
 
-/// `data-*` set to `true` while `is_on`, as React prints `data-x={true}`.
 fn flag_of(is_on: bool) -> Option<&'static str> {
     is_on.then_some("true")
 }
 
-/// A composer: a field that grows with its text, and a row of actions.
-/// A click anywhere on it that is not on a control focuses the field.
-/// Without `value` it keeps its own text. Its other attributes land on
-/// its `div`.
 #[component]
 pub fn PromptInput(
     #[props(default)] is_loading: bool,
-    /// The text, for a caller that keeps it; changes come through `on_value_change`.
-    #[props(into)]
-    value: Option<String>,
+    #[props(into)] value: Option<String>,
     on_value_change: Option<EventHandler<String>>,
     #[props(default)] max_height: MaxHeight,
-    /// Runs on Enter and on Send.
     on_submit: Option<EventHandler<()>>,
     #[props(default)] disabled: bool,
     #[props(into)] class: Option<String>,
@@ -262,7 +229,6 @@ pub fn PromptInput(
     ));
     let value_change_slot = use_hook(|| CopyValue::new(None));
     let submit_slot = use_hook(|| CopyValue::new(None));
-    // The newest handlers, without drawing again: they are not state.
     let mut latest_value_change = value_change_slot;
     latest_value_change.set(on_value_change);
     let mut latest_submit = submit_slot;
@@ -324,14 +290,10 @@ pub fn PromptInput(
     }
 }
 
-/// The field of a prompt input. Enter sends the prompt, Shift+Enter starts
-/// a new line, and the field grows with its text unless
-/// `disable_autosize`. Its other attributes land on the `<textarea>`.
 #[component]
 pub fn PromptInputTextarea(
     #[props(default)] disable_autosize: bool,
     #[props(into)] class: Option<String>,
-    /// Runs first; a handler that prevents the default keeps Enter from sending.
     onkeydown: Option<EventHandler<KeyboardEvent>>,
     #[props(extends = GlobalAttributes, extends = textarea)] attributes: Vec<Attribute>,
 ) -> Element {
@@ -406,8 +368,6 @@ pub fn PromptInputTextarea(
     }
 }
 
-/// The row of actions under the field. Its other attributes land on its
-/// `div`.
 #[component]
 pub fn PromptInputActions(
     #[props(into)] class: Option<String>,
@@ -422,23 +382,12 @@ pub fn PromptInputActions(
     }
 }
 
-/// An action with a tooltip. Its children are drawn in the trigger's
-/// button, as React's `render={children}` draws its `Button`:
-/// `trigger_class` gives it a button's look and `onclick` its action; its
-/// other attributes, such as `aria_label`, land on the button. A disabled
-/// prompt input turns its tooltip off.
 #[component]
 pub fn PromptInputAction(
-    /// What the tooltip says.
-    #[props(into)]
-    tooltip: String,
+    #[props(into)] tooltip: String,
     #[props(default = Side::Top)] side: Side,
-    /// The tooltip's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// The classes of the action's button, such as a button's look.
-    #[props(into)]
-    trigger_class: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] trigger_class: Option<String>,
     onclick: Option<EventHandler<MouseEvent>>,
     open: Option<bool>,
     #[props(default)] default_open: bool,
@@ -463,7 +412,6 @@ pub fn PromptInputAction(
     }
 }
 
-/// The square drawn while an answer streams in.
 #[component]
 fn StopGlyph() -> Element {
     rsx! {
@@ -485,14 +433,9 @@ fn submit_mode_of(is_loading: bool) -> &'static str {
     "send"
 }
 
-/// Sends the prompt, or stops the answer while it loads. It waits
-/// disabled while the field is empty, and while loading without
-/// `on_stop`. Its other attributes land on the button.
 #[component]
 pub fn PromptInputSubmit(
-    /// Shown as Stop while loading; without it the button waits disabled.
     on_stop: Option<EventHandler<()>>,
-    /// Overrides the text check, for a prompt that can be sent with attachments only.
     can_submit: Option<bool>,
     #[props(into, default = "Send".to_string())] send_label: String,
     #[props(into, default = "Stop".to_string())] stop_label: String,

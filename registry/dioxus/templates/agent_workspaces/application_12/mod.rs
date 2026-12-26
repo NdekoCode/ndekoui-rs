@@ -39,8 +39,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// The width of the `@3xl` container variant: under it the diff, the tests
-/// and the preview live in a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const WORK_CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex min-h-0 min-w-0 flex-1 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -58,8 +56,6 @@ fn placeholder_of(stage: Stage) -> &'static str {
     "Coder is working"
 }
 
-/// One line for each change a person cannot see at a glance: the two test
-/// results, the request and its outcome.
 fn announcement_of(state: &CodingState) -> String {
     if state.stage == Stage::Asking {
         return format!(
@@ -81,8 +77,6 @@ fn announcement_of(state: &CodingState) -> String {
     String::new()
 }
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a page that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -90,8 +84,6 @@ fn inert_of(is_inert: bool) -> Option<bool> {
     None
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -100,10 +92,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// A coding agent fixes a bug: it reads the code, proves the bug with a
-/// failing test, writes the fix and checks the page, while the diff, the
-/// tests and the preview fill their tabs, then asks before it opens a pull
-/// request. Nothing calls a network.
 #[component]
 pub fn Application12() -> Element {
     let session = use_session(session());
@@ -132,8 +120,6 @@ pub fn Application12() -> Element {
         }
         session.act(CodingAction::Sent);
     };
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = move |decision: Decision| {
         session.act(CodingAction::Decided(decision));
         focus_later(session.mark(), "[data-request]");
@@ -151,8 +137,6 @@ pub fn Application12() -> Element {
         focus_later(session.mark(), "[data-work-open]");
     };
     let pick_tab = move |picked: PanelTab| session.act(CodingAction::TabPicked(picked));
-    // A step of the thread points at its tab. On a narrow page that tab is
-    // in the sheet, which opens with it.
     let show_tab = move |picked: PanelTab| {
         session.act(CodingAction::TabPicked(picked));
         if is_narrow {

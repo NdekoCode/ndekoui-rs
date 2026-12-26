@@ -11,8 +11,6 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// How much of Safari's toolbar shows: the address alone, or the sidebar,
-/// history and tab glyphs with it.
 #[allow(dead_code, reason = "an app uses only some of the modes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SafariMode {
@@ -34,7 +32,6 @@ const DEFAULT_URL: &str = "example.com";
 
 const DEFAULT_ASPECT_RATIO: f64 = 16.0 / 10.0;
 
-/// The colours of the close, minimize and zoom buttons.
 const TRAFFIC_LIGHTS: [&str; 3] = ["hsl(3 100% 67%)", "hsl(41 99% 59%)", "hsl(129 67% 47%)"];
 
 const ROOT_CLASS: &str = "bg-card text-card-foreground hairline-ring ring-foreground/10 @container relative w-full overflow-hidden rounded-xl shadow-xl shadow-black/8";
@@ -48,15 +45,10 @@ const CONTENT_CLASS: &str = "relative";
 const SCROLLING_CONTENT_CLASS: &str =
     "absolute inset-0 [scrollbar-width:thin] overflow-y-auto overscroll-contain";
 
-/// Where the script takes the mark of the video, and whether it holds.
 const MARK_SLOT: &str = "__MARK__";
 
 const PAUSED_SLOT: &str = "__PAUSED__";
 
-/// Plays the video, or pauses it under reduced motion. The script runs in
-/// the page, since Dioxus desktop and mobile run Rust outside the webview.
-/// A browser plays by itself only a video whose property is muted, and it
-/// may still refuse: the video then stays on its first frame.
 const PLAY: &str = r#"
 requestAnimationFrame(() => {
   const video = document.querySelector(`[data-ndekoui-safari-video="__MARK__"]`);
@@ -73,7 +65,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// The number of the next video.
 static NEXT_VIDEO: AtomicU64 = AtomicU64::new(0);
 
 const MEDIA_FADE_SECONDS: f64 = 0.24;
@@ -88,8 +79,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The next picture fades in over the last one, which goes once it is
-/// covered.
 const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -100,14 +89,12 @@ const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: MEDIA_FADE_SECONDS,
 };
 
-/// What fills the page: a picture, or a video.
 #[derive(Clone, Debug, PartialEq)]
 struct Media {
     src: String,
     is_video: bool,
 }
 
-/// The video when there is one, else the picture.
 fn media_of(image_src: Option<String>, video_src: Option<String>) -> Option<Media> {
     if let Some(src) = video_src {
         return Some(Media {
@@ -130,7 +117,6 @@ fn has_source(media: &Media) -> bool {
     !media.src.is_empty()
 }
 
-/// Whether `text` is the scheme of an address, such as `https`.
 fn is_scheme(text: &str) -> bool {
     let mut characters = text.chars();
     let first = characters.next();
@@ -153,15 +139,12 @@ fn without_protocol(url: &str) -> &str {
     url
 }
 
-/// The address as Safari shows it: without its protocol and its last slash.
 fn display_url_of(url: &str) -> String {
     let address = without_protocol(url);
     let shown = address.strip_suffix('/').unwrap_or(address);
     shown.to_string()
 }
 
-/// The shape of the page: the caller's, else 16 by 10, unless live content
-/// alone gives the window its height.
 fn content_ratio_of(aspect_ratio: Option<f64>, has_media: bool, has_children: bool) -> Option<f64> {
     if aspect_ratio.is_some() {
         return aspect_ratio;
@@ -178,7 +161,6 @@ fn ratio_style_of(content_ratio: Option<f64>) -> Option<String> {
     Some(format!("aspect-ratio:{ratio}"))
 }
 
-/// Content in a window of a fixed shape scrolls inside it.
 fn content_class_of(has_fixed_height: bool) -> String {
     if has_fixed_height {
         return cn(&[CONTENT_CLASS, SCROLLING_CONTENT_CLASS]);
@@ -199,39 +181,20 @@ fn play_or_pause(number: u64, is_paused: bool) {
     let paused = is_paused.to_string();
     let source = PLAY.replace(MARK_SLOT, &mark);
     let source = source.replace(PAUSED_SLOT, &paused);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&source);
 }
 
-/// A Safari window drawn around a picture, a muted looping video or live
-/// content.
 #[component]
 pub fn Safari(
-    /// The address in the toolbar, shown without its protocol.
-    #[props(into, default = DEFAULT_URL.to_string())]
-    url: String,
-    /// A picture that fills the page. A new one fades in over it.
-    #[props(into)]
-    image_src: Option<String>,
-    /// A video that fills the page instead, muted and looping. Under
-    /// reduced motion it stays paused, with its controls.
-    #[props(into)]
-    video_src: Option<String>,
-    /// The text that stands for the picture or the video.
-    #[props(into, default)]
-    alt: String,
-    /// How much of the toolbar shows.
-    #[props(default)]
-    mode: SafariMode,
-    /// The page's width over its height. Without it, a picture or a video
-    /// takes 16 by 10, and live content its own height.
+    #[props(into, default = DEFAULT_URL.to_string())] url: String,
+    #[props(into)] image_src: Option<String>,
+    #[props(into)] video_src: Option<String>,
+    #[props(into, default)] alt: String,
+    #[props(default)] mode: SafariMode,
     aspect_ratio: Option<f64>,
-    /// What screen readers say of the window, its address without it.
-    #[props(into)]
-    label: Option<String>,
+    #[props(into)] label: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
-    /// Live content, over the picture when there is one.
     children: Option<Element>,
 ) -> Element {
     let display_url = display_url_of(&url);
@@ -283,7 +246,6 @@ fn ToolbarGlyph(#[props(default)] class: &'static str, children: Element) -> Ele
     }
 }
 
-/// The address, centred: an empty glyph on the left balances the reload one.
 #[component]
 fn AddressField(url: String) -> Element {
     rsx! {
@@ -327,8 +289,6 @@ fn Toolbar(url: String, mode: SafariMode) -> Element {
     }
 }
 
-/// The picture or the video of the page, and the one it replaces while
-/// it fades in.
 #[component]
 fn WindowMedia(media: Media, alt: String) -> Element {
     let list = use_presence_list(&[media], key_of_media, PresenceMode::Sync);
@@ -371,14 +331,11 @@ fn MediaLayer(presence: PresenceRow, media: Media, alt: String) -> Element {
     }
 }
 
-/// A muted looping video that plays by itself, or stays paused with its
-/// controls under reduced motion.
 #[component]
 fn WindowVideo(src: String, alt: String) -> Element {
     let number = use_hook(next_video_number);
     let mut is_mounted = use_signal(|| false);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let is_paused = should_reduce_motion();
         let has_mounted = is_mounted();

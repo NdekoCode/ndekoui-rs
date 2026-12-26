@@ -78,7 +78,6 @@ const TASK_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The states the summary counts, each with its words.
 const SUMMARY_PARTS: [(AgentState, &[&str]); 3] = [
     (AgentState::Running, &["running"]),
     (AgentState::Waiting, &["waiting", "on", "you"]),
@@ -97,8 +96,6 @@ fn count_with_status(agents: &[RunAgent], status: AgentState) -> usize {
     matching.count()
 }
 
-/// A counted part of the summary: the state, how many agents are in it and
-/// its words.
 struct SummaryPart {
     status: AgentState,
     count: usize,
@@ -220,9 +217,6 @@ fn initial_run() -> RunSnapshot {
     }
 }
 
-/// The round stops while the review is still under way, with one agent in
-/// each of the five states: that is the picture the crew rests on, under
-/// reduced motion too.
 fn script() -> Vec<RunStep> {
     vec![
         update(
@@ -289,8 +283,6 @@ fn announcement_of(agent: &RunAgent) -> String {
     format!("{}: {word}. {task}", agent.name)
 }
 
-/// A crew of five agents, each with its state and its task, a summary of
-/// the states and a legend of what each one means.
 #[component]
 pub fn Agent10() -> Element {
     let session = use_session(session_config());
@@ -327,8 +319,6 @@ pub fn Agent10() -> Element {
     }
 }
 
-/// A crew at a glance: each agent with its picture, its task and its state,
-/// and a summary of how many run, wait and failed.
 #[component]
 pub fn AgentRoster(
     #[props(into)] title: String,
@@ -373,7 +363,6 @@ pub fn AgentRoster(
     }
 }
 
-/// The task of an agent: a new task rises in while the old one leaves.
 #[component]
 fn TaskLine(task: String) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -394,7 +383,6 @@ fn TaskLine(task: String) -> Element {
     }
 }
 
-/// One task, entering, at rest or leaving.
 #[component]
 fn TaskText(text: String, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -410,8 +398,6 @@ fn TaskText(text: String, presence: PresenceRow, motion: PresenceMotion) -> Elem
     }
 }
 
-/// A legend names the states, it runs nothing: its running mark holds
-/// still.
 #[component]
 fn AgentStatusLegend(#[props(into)] class: Option<String>) -> Element {
     let caller_classes = class.unwrap_or_default();

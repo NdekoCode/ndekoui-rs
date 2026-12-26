@@ -114,7 +114,6 @@ fn roll_of(should_reduce_motion: bool, index: usize) -> PresenceMotion {
     }
 }
 
-/// The first and the last groups stay readable, so a hidden key can still be told apart.
 fn shown_group_of(
     group: &'static str,
     index: usize,
@@ -251,7 +250,6 @@ fn pressed_class_of(pressed: Option<&str>, key: &str) -> String {
     cn(&["text-muted-foreground", pressed_quiet_of(is_pressed)])
 }
 
-/// One drawing of a group, rolling in or out.
 #[component]
 fn RollingText(text: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -267,7 +265,6 @@ fn RollingText(text: &'static str, presence: PresenceRow, motion: PresenceMotion
     }
 }
 
-/// One group of the key: a new text rolls in from below as the old one rolls out above.
 #[component]
 fn GroupSlot(text: &'static str, index: usize) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -289,7 +286,6 @@ fn GroupSlot(text: &'static str, index: usize) -> Element {
     }
 }
 
-/// Each group rolls on its own, a beat after the one before: shown, hidden or made anew.
 #[component]
 fn KeyText(groups: [&'static str; GROUP_COUNT], is_revealed: bool) -> Element {
     let spoken = spoken_key_of(&groups, is_revealed);
@@ -311,7 +307,6 @@ fn KeyText(groups: [&'static str; GROUP_COUNT], is_revealed: bool) -> Element {
     }
 }
 
-/// The places in use against the limit, with what is left or what the limit stops.
 #[component]
 fn SeatMeter(license: License, is_fresh: bool) -> Element {
     let label = license.meter_label;
@@ -350,7 +345,6 @@ fn SeatMeter(license: License, is_fresh: bool) -> Element {
     }
 }
 
-/// Asks before a new key replaces the old one: Escape keeps the key.
 #[component]
 fn RegenerateConfirm(
     license: License,
@@ -404,8 +398,6 @@ fn RegenerateConfirm(
     }
 }
 
-/// One license: its product, its key hidden in the middle, the places in use, and a Regenerate
-/// that asks first, in place.
 #[component]
 pub fn LicenseCard(
     license: License,

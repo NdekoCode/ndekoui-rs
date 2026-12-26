@@ -1,7 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! A chat message: the row, the sender's avatar or glyph, the bubble or
-//! plain text, and a row of actions whose tooltips glide from one action to
-//! the next.
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use dioxus::prelude::*;
@@ -36,8 +32,6 @@ fn classes_of(base: &str, caller_class: Option<String>) -> String {
     cn(&[base, &caller_classes])
 }
 
-/// One message: its avatar or glyph beside its content. Its other
-/// attributes land on the row.
 #[component]
 pub fn Message(
     #[props(into)] class: Option<String>,
@@ -51,15 +45,10 @@ pub fn Message(
     }
 }
 
-/// The sender's avatar. Without a picture it is a gradient drawn from `alt`.
 #[component]
 pub fn MessageAvatar(
-    /// The name of the sender.
-    #[props(into)]
-    alt: String,
-    /// Initials to show in place of the gradient.
-    #[props(into)]
-    fallback: Option<String>,
+    #[props(into)] alt: String,
+    #[props(into)] fallback: Option<String>,
     #[props(into)] src: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -78,13 +67,9 @@ pub fn MessageAvatar(
     }
 }
 
-/// A round plate of colour behind an icon, standing for the assistant. Its
-/// other attributes land on the plate.
 #[component]
 pub fn MessageGlyph(
-    /// The hue of the plate; any CSS colour or token.
-    #[props(into, default = DEFAULT_GLYPH_COLOR.to_string())]
-    color: String,
+    #[props(into, default = DEFAULT_GLYPH_COLOR.to_string())] color: String,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -104,13 +89,10 @@ pub fn MessageGlyph(
     }
 }
 
-/// How a message's content is drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MessageVariant {
-    /// On a soft rounded surface.
     #[default]
     Bubble,
-    /// As plain text.
     Plain,
 }
 
@@ -123,16 +105,10 @@ impl MessageVariant {
     }
 }
 
-/// The message's text or other content. `text` is React's string child:
-/// with `markdown`, it is read as markdown; otherwise its line breaks are
-/// kept. Without `text`, `children` are drawn as they are. Its other
-/// attributes land on the content.
 #[component]
 pub fn MessageContent(
     #[props(into)] text: Option<String>,
-    /// Reads `text` as markdown.
-    #[props(default)]
-    markdown: bool,
+    #[props(default)] markdown: bool,
     #[props(default)] variant: MessageVariant,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
@@ -165,7 +141,6 @@ pub fn MessageContent(
     }
 }
 
-/// What an action's tooltip shows, shared by the actions of a row.
 #[derive(Clone, Debug, PartialEq)]
 struct MessageActionHint {
     tooltip: String,
@@ -190,8 +165,6 @@ fn hint_tooltip_of(hint: Option<MessageActionHint>) -> Option<String> {
     Some(hint.tooltip)
 }
 
-/// The tooltip of a row of actions, showing the hint of the action under
-/// the pointer.
 #[component]
 fn MessageActionTooltip(action_hint: TooltipHandle<MessageActionHint>) -> Element {
     let hint = action_hint.payload();
@@ -204,9 +177,6 @@ fn MessageActionTooltip(action_hint: TooltipHandle<MessageActionHint>) -> Elemen
     }
 }
 
-/// A row of actions under a message. One tooltip serves them all and
-/// glides from one action to the next. Its other attributes land on the
-/// row.
 #[component]
 pub fn MessageActions(
     #[props(into)] class: Option<String>,
@@ -227,23 +197,12 @@ pub fn MessageActions(
     }
 }
 
-/// An action with a tooltip that says what it does. The action is a
-/// button, as React's `render={children}` draws its `Button`: `trigger_class`
-/// gives it a button's look, and its other attributes, such as
-/// `aria_label`, land on the button. In `MessageActions` it shares the
-/// row's gliding tooltip; alone it keeps its own.
 #[component]
 pub fn MessageAction(
-    /// What the tooltip says.
-    #[props(into)]
-    tooltip: String,
+    #[props(into)] tooltip: String,
     #[props(default = Side::Top)] side: Side,
-    /// The tooltip's classes.
-    #[props(into)]
-    class: Option<String>,
-    /// The classes of the action's button, such as a button's look.
-    #[props(into)]
-    trigger_class: Option<String>,
+    #[props(into)] class: Option<String>,
+    #[props(into)] trigger_class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -267,7 +226,6 @@ pub fn MessageAction(
         };
     }
 
-    // Outside `MessageActions` there is no row to glide along, so the action keeps its own tooltip.
     rsx! {
         Tooltip {
             TooltipTrigger { class: trigger_class, attributes, {children} }

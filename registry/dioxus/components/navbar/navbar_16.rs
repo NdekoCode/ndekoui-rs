@@ -10,8 +10,6 @@ use super::parts::notification_menu::NotificationMenu;
 use super::parts::search_field::SearchField;
 use super::parts::settings_menu::SettingsMenu;
 
-/// A dashboard bar: search, a test mode switch, apps, help,
-/// notifications, settings and a create button.
 #[component]
 pub fn Navbar16() -> Element {
     rsx! {

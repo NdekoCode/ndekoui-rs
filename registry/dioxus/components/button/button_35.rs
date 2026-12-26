@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
-/// One alignment the group offers.
 struct AlignOption {
     value: &'static str,
     label: &'static str,
@@ -46,8 +45,6 @@ fn is_selected_in(selection: &[String], value: &str) -> bool {
     selection.iter().any(|picked| picked == value)
 }
 
-/// A raised indicator that travels to the picked alignment, as a
-/// `layoutId` does.
 #[component]
 fn Indicator(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -60,7 +57,6 @@ fn Indicator(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// Text alignment, the picked option raised on a sliding indicator.
 #[component]
 pub fn Button35() -> Element {
     let indicator = use_travel_group();

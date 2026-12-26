@@ -5,7 +5,6 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 
-/// How long a line takes to glide to the next period's, as `{ duration: 0.5 }`.
 const GLIDE_MS: f64 = 500.0;
 
 const PLOT_WIDTH: f64 = 320.0;
@@ -36,7 +35,6 @@ fn plot_height_of() -> f64 {
     PLOT_HEIGHT - margins
 }
 
-/// The height of each point from the top of the plot.
 fn ys_of(values: &[f64], max: f64) -> Vec<f64> {
     let plot_height = plot_height_of();
     let mut ys = Vec::new();
@@ -56,8 +54,6 @@ fn command_of(index: usize) -> &'static str {
     "L"
 }
 
-/// Every period has as many points, so the two outlines share one structure
-/// and the path can glide.
 fn line_path_of(ys: &[f64]) -> String {
     let last_position = ys.len().saturating_sub(1);
     let last_count = last_position.max(1);
@@ -100,7 +96,6 @@ fn initial_of(day: &str) -> String {
     letter.to_string()
 }
 
-/// The heights `amount` of the way from one line to the other.
 fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     let mut mixed = Vec::new();
     for (start, end) in from.iter().zip(to) {
@@ -110,7 +105,6 @@ fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     mixed
 }
 
-/// Glides the heights from one line to the next on the page's frames.
 async fn glide(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -126,8 +120,6 @@ async fn glide(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     shown.set(to);
 }
 
-/// The heights of the line's points, gliding to each new period's as motion
-/// morphs a path's `d`, or put there at once under reduced motion.
 fn use_glided_ys(values: &'static [f64], max: f64) -> Vec<f64> {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduces_motion = should_reduce_motion();
@@ -156,8 +148,6 @@ fn use_glided_ys(values: &'static [f64], max: f64) -> Vec<f64> {
     shown()
 }
 
-/// The trend of a figure as a line over a soft area, gliding between
-/// periods, with its values in a table for screen readers.
 #[component]
 pub fn TrendLine(
     values: &'static [f64],
@@ -213,7 +203,6 @@ pub fn TrendLine(
     }
 }
 
-/// One bar per day of the week, rising to each period's share.
 #[component]
 pub fn WeekdayBars(
     values: &'static [f64],
@@ -260,7 +249,6 @@ pub fn WeekdayBars(
     }
 }
 
-/// How much people change a draft, one bar per bucket.
 #[component]
 pub fn Distribution(
     values: &'static [f64],

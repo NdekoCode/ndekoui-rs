@@ -14,7 +14,6 @@ use crate::components::ui::dropdown_menu::{
 
 use super::data::POST;
 
-/// Writes an email about the post, with its title and link. It takes the title and the link.
 const SHARE_BY_EMAIL: &str = r#"
 const [title, link] = await dioxus.recv();
 const subject = encodeURIComponent(title);
@@ -22,14 +21,12 @@ const body = encodeURIComponent(link);
 window.location.href = `mailto:?subject=${subject}&body=${body}`;
 "#;
 
-/// Shares the post on LinkedIn in a new tab. It takes the title and the link.
 const SHARE_ON_LINKED_IN: &str = r#"
 const [, link] = await dioxus.recv();
 const url = encodeURIComponent(link);
 window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, "_blank", "noopener,noreferrer");
 "#;
 
-/// Shares the post on X in a new tab. It takes the title and the link.
 const SHARE_ON_X: &str = r#"
 const [title, link] = await dioxus.recv();
 const url = encodeURIComponent(link);
@@ -37,8 +34,6 @@ const text = encodeURIComponent(title);
 window.open(`https://x.com/intent/post?url=${url}&text=${text}`, "_blank", "noopener,noreferrer");
 "#;
 
-/// Runs a share script with the title and the link of the post. A script reaches the page, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 fn share_with(source: &str) {
     let script = document::eval(source);
     let _ = script.send((POST.title, POST.link));
@@ -74,8 +69,6 @@ fn copy_icon_of(is_copied: bool) -> Element {
     }
 }
 
-/// Copies the link of the post, its icon and its label swapping while it says so, and shares the
-/// post by email, on LinkedIn or on X.
 #[component]
 pub fn PostActions(
     is_link_copied: bool,

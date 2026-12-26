@@ -3,7 +3,6 @@ use ndekoui_dioxus::use_id;
 
 const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] @container/card flex h-full scroll-mt-4 flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A card of the dashboard: a titled section that the sidebar can scroll to.
 #[component]
 pub fn ChartCard(
     title: &'static str,

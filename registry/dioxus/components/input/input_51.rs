@@ -76,8 +76,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// The key of the mark's swap: one per card type, as React keys it on the
-/// type.
 fn card_key_of(card_type: Option<CardType>) -> &'static str {
     let Some(card) = card_type else {
         return "unknown";
@@ -85,8 +83,6 @@ fn card_key_of(card_type: Option<CardType>) -> &'static str {
     card.display_name()
 }
 
-/// Card number, expiry date and security code in one outline, the card's
-/// image swapping in once its type is known.
 #[component]
 pub fn Input51() -> Element {
     let id = use_id();
@@ -155,7 +151,6 @@ pub fn Input51() -> Element {
     }
 }
 
-/// One card mark of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(card: Option<CardType>, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

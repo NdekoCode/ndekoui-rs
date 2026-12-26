@@ -19,8 +19,6 @@ fn member_count_label_of(count: u32) -> String {
     format!("{count} members")
 }
 
-/// The workspace at the top of the sidebar, opening its menu. The settings know one workspace,
-/// so the list holds it alone and picking it keeps it.
 #[component]
 pub fn WorkspaceSwitcher(current: Workspace, on_open_settings: EventHandler<()>) -> Element {
     let member_count_label = member_count_label_of(current.member_count);

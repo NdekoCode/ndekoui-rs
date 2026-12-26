@@ -60,8 +60,6 @@ fn label_of(label_key: LabelKey, progress: u32) -> Element {
     }
 }
 
-/// The button that generates the options, filling up while they are made,
-/// and the way back to the start once they are there.
 #[component]
 pub fn GenerateBar(
     phase: Phase,

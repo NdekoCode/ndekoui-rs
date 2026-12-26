@@ -60,7 +60,6 @@ fn status_word_of(status: StepStatus) -> &'static str {
     }
 }
 
-/// Whether the demonstration holds down the control `prefix-id`.
 fn is_pressed_as(pressed: Option<&str>, prefix: &str, id: StepId) -> bool {
     let Some(pressed) = pressed else {
         return false;
@@ -76,8 +75,6 @@ fn rows_of(is_open: bool) -> &'static str {
     "grid-rows-[0fr] opacity-0"
 }
 
-/// A closed part is inert. Dioxus writes `inert="false"` for `false`, which
-/// the browser reads as inert too, so an open part has no attribute at all.
 fn inert_of(is_open: bool) -> Option<bool> {
     if is_open {
         return None;
@@ -110,13 +107,9 @@ fn mark_view_of(status: StepStatus, number: usize, starts_at_rest: bool) -> Elem
     }
 }
 
-/// The number becomes a check when the step is done. Steps that are done
-/// when the mark first draws show their check at once, as inside
-/// `AnimatePresence initial={false}`.
 #[component]
 fn StepMark(status: StepStatus, number: usize) -> Element {
     let mut has_rendered = use_hook(|| CopyValue::new(false));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || has_rendered.set(true));
     let starts_at_rest = !has_rendered.cloned();
     let swap_key = status_word_of(status);
@@ -126,7 +119,6 @@ fn StepMark(status: StepStatus, number: usize) -> Element {
     }
 }
 
-/// The how-to of a step, folded under its toggle.
 #[component]
 fn HowTo(
     step_id: StepId,
@@ -160,8 +152,6 @@ fn HowTo(
     }
 }
 
-/// One step: its row opens a fold with what it asks, its how-to and, for
-/// the current step, the button that does it.
 #[component]
 fn StepRow(
     step: &'static SetupStep,
@@ -232,9 +222,6 @@ fn StepRow(
     }
 }
 
-/// A part of the card that opens to the height of what it holds. The row of
-/// a grid does it, so the steps inside keep folding at their own pace
-/// without a second measure chasing them.
 #[component]
 fn Reveal(is_open: bool, children: Element) -> Element {
     let class = cn(&[REVEAL, rows_of(is_open)]);
@@ -246,8 +233,6 @@ fn Reveal(is_open: bool, children: Element) -> Element {
     }
 }
 
-/// The card closes over its steps and opens on its closing message: it is
-/// the same card, saying something shorter.
 #[component]
 pub fn ChecklistCard(
     state: ChecklistState,

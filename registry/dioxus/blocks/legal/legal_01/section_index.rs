@@ -9,10 +9,6 @@ const ROW_HEIGHT_PX: f64 = 28.0;
 
 const LINK: &str = "focus-visible:ring-ring/25 flex h-7 items-center truncate rounded-sm ps-3.5 text-[13px] transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
-/// Follows the window scroll once per frame and sends the index of the section being read: the
-/// last heading above the reading line, 120px from the top of the window, or the last section
-/// once the page cannot scroll further (4px of slack). It takes the ids of the headings, and
-/// stops at its next message.
 const FOLLOW_SECTIONS: &str = r#"
 const domIds = await dioxus.recv();
 const isScrolledToBottom = () => {
@@ -53,7 +49,6 @@ window.removeEventListener("scroll", schedule);
 window.removeEventListener("resize", schedule);
 "#;
 
-/// Scrolls to the heading whose id and scroll behaviour it receives, then focuses it.
 const JUMP: &str = r#"
 const [domId, behavior] = await dioxus.recv();
 const heading = document.getElementById(domId);
@@ -82,7 +77,6 @@ fn aria_current_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// Names the section at each index the script sends.
 async fn name_current_section(
     mut script: Eval,
     sections: &'static [LegalSection],
@@ -112,7 +106,6 @@ fn follow_sections(document_id: &'static str, current_id: Signal<&'static str>) 
     running
 }
 
-/// Tells the script to stop following the scroll.
 fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -123,11 +116,9 @@ fn stop_following(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// Follows the window scroll once per frame and names the section being read.
 pub fn use_current_section(document_id: &'static str) -> &'static str {
     let current_id = use_signal(|| document_of(document_id).sections[0].id);
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&document_id,), move |(document_id,)| {
         stop_following(script);
         let running = follow_sections(document_id, current_id);
@@ -169,7 +160,6 @@ fn SectionLink(
     }
 }
 
-/// The sections of the open document, with a marker that travels to the one being read.
 #[component]
 pub fn SectionIndex(document_id: &'static str, current_id: &'static str) -> Element {
     let sections = document_of(document_id).sections;

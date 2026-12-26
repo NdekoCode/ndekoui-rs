@@ -32,8 +32,6 @@ const SEARCH_FIELD: &str = "[data-leads-search]";
 
 const SELECT_PAGE: &str = "[data-select-page]";
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -74,8 +72,6 @@ fn pass_line_of(state: &LeadsState, enriched: usize) -> String {
     String::from("Moving to the next lead")
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -84,10 +80,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// A leads table an agent enriches row by row: it lights the lead it works
-/// on, shimmers the cell it fetches and settles each value as it lands,
-/// while the person searches, filters by status and owner, sorts, selects
-/// and turns pages.
 #[component]
 pub fn AiProduct03() -> Element {
     let session = use_session(SessionConfig::new(
@@ -119,8 +111,6 @@ pub fn AiProduct03() -> Element {
     let message = spoken_unless(is_autoplaying, &state.spoken);
     let can_replay = session.is_finished() && !is_autoplaying;
     let agent_color = series_color_of(AGENT.series);
-    // The button of the empty state leaves with it, so the focus goes back
-    // to the search field.
     let act_on_table = move |action: LeadsAction| {
         let clears_filters = action == LeadsAction::FiltersCleared;
         session.act(action);

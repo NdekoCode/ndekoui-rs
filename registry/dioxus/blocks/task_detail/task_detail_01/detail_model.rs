@@ -1,6 +1,3 @@
-//! What the drawer derives from a task: names, keys, dates, durations, the
-//! feed's filters and day groups, and the wording of counts.
-
 use ndekoui_dioxus::date::CalendarDate;
 
 use super::data::{
@@ -17,7 +14,6 @@ pub enum FeedFilter {
 }
 
 impl FeedFilter {
-    /// The filter as the React demo names it, for the tab values.
     pub fn value(self) -> &'static str {
         match self {
             Self::All => "all",
@@ -27,7 +23,6 @@ impl FeedFilter {
     }
 }
 
-/// The feed items of one day, under the day's label.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DayGroup {
     pub day: String,
@@ -35,7 +30,6 @@ pub struct DayGroup {
     pub items: Vec<FeedItem>,
 }
 
-/// A due date the menu offers, with its name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DatePreset {
     pub label: &'static str,
@@ -80,14 +74,12 @@ pub fn labels_of(ids: &[&'static str]) -> Vec<Label> {
     found.copied().collect()
 }
 
-/// The status a menu value names, if it names one.
 pub fn status_id_of(value: &str) -> Option<StatusId> {
     let mut candidates = STATUSES.iter();
     let found = candidates.find(|status| status.id.value() == value);
     found.map(|status| status.id)
 }
 
-/// The priority a menu value names, if it names one.
 pub fn priority_id_of(value: &str) -> Option<PriorityId> {
     let mut candidates = PRIORITIES.iter();
     let found = candidates.find(|priority| priority.id.value() == value);
@@ -96,7 +88,6 @@ pub fn priority_id_of(value: &str) -> Option<PriorityId> {
 
 const FEED_FILTERS: [FeedFilter; 3] = [FeedFilter::All, FeedFilter::Comments, FeedFilter::History];
 
-/// The feed filter a tab value names, if it names one.
 pub fn feed_filter_of(value: &str) -> Option<FeedFilter> {
     let mut candidates = FEED_FILTERS.iter();
     let found = candidates.find(|filter| filter.value() == value);
@@ -137,7 +128,6 @@ const DAYS_PER_WEEK: u32 = 7;
 
 const MONDAY: u32 = 1;
 
-/// The day of a `yyyy-MM-dd` date or of a `yyyy-MM-ddTHH:mm:ss` stamp.
 fn day_of(iso: &str) -> Option<CalendarDate> {
     let day_text = iso.get(..10)?;
     CalendarDate::parse_iso(day_text)
@@ -149,14 +139,12 @@ fn today() -> CalendarDate {
     parsed.unwrap_or(fallback)
 }
 
-/// The date as date-fns writes `MMM d`, such as `Nov 6`.
 fn month_day_of(date: CalendarDate) -> String {
     let index = date.month() - 1;
     let month = SHORT_MONTH_NAMES[index as usize];
     format!("{month} {}", date.day())
 }
 
-/// The date as date-fns writes `EEE, MMM d`, such as `Fri, Nov 6`.
 fn weekday_month_day_of(date: CalendarDate) -> String {
     let weekday = SHORT_WEEKDAY_NAMES[date.weekday() as usize];
     let month_day = month_day_of(date);
@@ -177,7 +165,6 @@ pub fn long_date_of(iso: &str) -> String {
     weekday_month_day_of(date)
 }
 
-/// The time of a stamp as date-fns writes `HH:mm`.
 pub fn time_of(iso: &str) -> String {
     let time = iso.get(11..16);
     let shown = time.unwrap_or("00:00");
@@ -197,8 +184,6 @@ pub fn is_overdue(task: &TaskDetail) -> bool {
     due_date < today()
 }
 
-/// The first Monday after `date`, as date-fns' `nextMonday`: a week later
-/// when `date` is a Monday.
 fn next_monday_of(date: CalendarDate) -> CalendarDate {
     let shifted = MONDAY + DAYS_PER_WEEK - date.weekday();
     let mut days = shifted % DAYS_PER_WEEK;
@@ -253,7 +238,6 @@ fn matches_feed_filter(item: &FeedItem, filter: FeedFilter) -> bool {
     }
 }
 
-/// How many feed items each filter shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FeedCounts {
     all: usize,
@@ -283,7 +267,6 @@ pub fn feed_counts_of(items: &[FeedItem]) -> FeedCounts {
     }
 }
 
-/// The items the filter shows, oldest first, grouped by day.
 pub fn day_groups_of(items: &[FeedItem], filter: FeedFilter) -> Vec<DayGroup> {
     let shown = items
         .iter()
@@ -319,8 +302,6 @@ pub fn count_label(count: usize, singular: &str, plural: &str) -> String {
     format!("{count} {plural}")
 }
 
-/// The number the next child issue takes: one past every task and child
-/// number in use.
 pub fn next_number_of(tasks: &[TaskDetail]) -> u32 {
     let mut highest = 0;
     for task in tasks {

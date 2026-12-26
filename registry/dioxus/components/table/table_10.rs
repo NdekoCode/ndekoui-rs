@@ -189,7 +189,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// The header stays in place while the rows scroll under it.
 #[component]
 pub fn Table10() -> Element {
     let total_balance = total_balance_of(ACCOUNTS);

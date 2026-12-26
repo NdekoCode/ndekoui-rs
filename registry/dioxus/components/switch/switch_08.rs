@@ -68,7 +68,6 @@ fn state_label_of(is_on: bool) -> &'static str {
     "Off"
 }
 
-/// A switch whose On and Off label swaps as it changes.
 #[component]
 pub fn Switch08() -> Element {
     let mut is_on = use_signal(|| true);
@@ -101,7 +100,6 @@ pub fn Switch08() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(state_label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

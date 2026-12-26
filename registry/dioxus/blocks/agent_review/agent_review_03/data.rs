@@ -11,7 +11,6 @@ pub enum FieldId {
 }
 
 impl FieldId {
-    /// The id as the document and the record write it.
     pub fn key(self) -> &'static str {
         match self {
             Self::PoNumber => "po_number",
@@ -49,14 +48,9 @@ pub struct ExtractField {
     pub label: &'static str,
     pub kind: FieldType,
     pub value: &'static str,
-    /// How the value is printed on the page, when the document writes it
-    /// another way.
     pub printed: &'static str,
     pub page: u8,
-    /// Between 0 and 100. Illustrative: the demonstration does not read a
-    /// real document.
     pub confidence: u8,
-    /// Why a person should look, for a value read with low confidence.
     pub reason: Option<&'static str>,
 }
 

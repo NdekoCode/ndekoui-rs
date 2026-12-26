@@ -1,6 +1,3 @@
-//! The keys of a list of options, each pressed down as a demonstration
-//! uses it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -32,15 +29,10 @@ fn key_class_of(pressed: Option<ListKey>, key: ListKey) -> String {
     cn(&[KEY_MOTION, pressed_of(is_pressed)])
 }
 
-/// The keys that move, pick, jump and close, with the one a demonstration
-/// holds down shown pressed.
 #[component]
 pub fn ListKeys(
-    /// The key a demonstration is holding down.
     pressed: Option<ListKey>,
-    /// Adds Tab, for a list that has groups to jump between.
-    #[props(default)]
-    has_groups: bool,
+    #[props(default)] has_groups: bool,
     #[props(default = "picks")] enter_label: &'static str,
     #[props(default)] class: &'static str,
 ) -> Element {

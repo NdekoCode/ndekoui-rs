@@ -15,8 +15,6 @@ use self::data::HERO;
 use self::install_chip::InstallChip;
 use self::live_run::LiveRun;
 
-/// How long each last word of the title stays before the next one turns
-/// in, in seconds.
 const WORD_INTERVAL_S: f64 = 2.8;
 
 const ANNOUNCEMENT_LINK: &str = "group bg-foreground/[0.04] hover:bg-foreground/[0.07] focus-visible:ring-ring/25 inline-flex max-w-full items-center gap-2 rounded-full py-1 ps-1 pe-3 text-xs font-medium transition-[background-color,scale] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] active:scale-[0.97]";
@@ -28,9 +26,6 @@ fn title_words() -> Vec<String> {
     words.collect()
 }
 
-/// A hero whose last word of the title turns over on a drum, beside a small
-/// run of the agent whose plan ticks while two tools are called, with the
-/// install command to copy.
 #[component]
 pub fn Heroes06() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

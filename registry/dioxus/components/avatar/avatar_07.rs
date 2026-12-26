@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
 
-/// A rounded-corner avatar with an online dot on its top corner.
 #[component]
 pub fn Avatar07() -> Element {
     rsx! {

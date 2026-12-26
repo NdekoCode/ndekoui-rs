@@ -9,9 +9,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 use self::toast_tiles::{ArchiveTile, EstimateTile, ExportTile, InviteTile};
 
-/// Four cards, each raising one kind of toast: a success that confirms an
-/// invite, an error that says why and offers a retry, a loading toast that
-/// becomes the export's result, and an undo for an archived task.
 #[component]
 pub fn Notifications02() -> Element {
     rsx! {

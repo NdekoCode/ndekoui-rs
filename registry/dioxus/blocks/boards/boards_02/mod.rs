@@ -64,7 +64,6 @@ const SCREEN_READER_INSTRUCTIONS: &str = "To pick up a task, press Space or Ente
 
 const LANE_EXIT: Transition = Transition::tween(0.12, EASE_IN_OUT);
 
-/// A lane, or the hidden columns list, only fades out when it leaves.
 const LANE_PRESENCE: PresenceMotion = PresenceMotion {
     initial: Target::NONE,
     animate: Target::NONE,
@@ -86,14 +85,12 @@ const DROP_LINE: &str = "Drop a task here or create one";
 
 const HIDDEN_COLUMNS_KEY: &str = "hidden-columns";
 
-/// One entry of the board's row: a shown lane, or the hidden columns list.
 #[derive(Clone, Copy, PartialEq)]
 enum Entry {
     Lane(LaneId),
     HiddenColumns,
 }
 
-/// The counts the header and the filter pill show.
 #[derive(Clone, Copy, PartialEq)]
 struct BoardCounts {
     all: usize,
@@ -152,7 +149,6 @@ fn visible_lanes_of(hidden_lane_ids: &[LaneId]) -> Vec<LaneId> {
     visible.collect()
 }
 
-/// The folded lanes, in the order of the board.
 fn hidden_lanes_of(hidden_lane_ids: &[LaneId]) -> Vec<LaneId> {
     let lanes = LANES.iter().map(|lane| lane.id);
     let hidden = lanes.filter(|lane| hidden_lane_ids.contains(lane));
@@ -188,7 +184,6 @@ fn is_task_matching(tasks: &HashMap<String, Task>, filters: &Filters, task_id: &
     matches_filters(task, filters)
 }
 
-/// The cards of a lane the filters keep, in the lane's order.
 fn filtered_ids_of(
     task_ids: &[String],
     tasks: &HashMap<String, Task>,
@@ -225,7 +220,6 @@ fn board_counts_of(
     }
 }
 
-/// The cards of the shown lanes the filters hide, none without filters.
 fn hidden_by_filters_of(counts: BoardCounts) -> usize {
     if !counts.has_filters {
         return 0;
@@ -249,8 +243,6 @@ fn empty_line_of(columns: &Columns, lane: LaneId) -> &'static str {
     DROP_LINE
 }
 
-/// The lane a droppable stands for: a row of the hidden columns list, a
-/// lane, or a card's lane.
 fn over_lane_of(columns: &Columns, over_id: &str) -> Option<LaneId> {
     let hidden_lane = hidden_lane_of(over_id);
     if hidden_lane.is_some() {
@@ -266,8 +258,6 @@ fn dropped_lane_of(columns: &Columns, event: &DragEvent) -> Option<LaneId> {
     over_lane_of(columns, &over.id)
 }
 
-/// A task created while filters are on takes the filtered values, so it
-/// stays in sight.
 fn draft_task_of(task_number: u32, title: String, filters: &Filters) -> Task {
     let first_priority = filters.priorities.first();
     let priority = first_priority.copied().unwrap_or(Priority::Medium);
@@ -290,7 +280,6 @@ fn draft_task_of(task_number: u32, title: String, filters: &Filters) -> Task {
     }
 }
 
-/// Todo when it is shown, else the first lane shown.
 fn default_composer_lane_of(hidden_lane_ids: &[LaneId]) -> Option<LaneId> {
     let visible_lanes = visible_lanes_of(hidden_lane_ids);
     let has_todo = visible_lanes.contains(&LaneId::Todo);
@@ -307,23 +296,18 @@ fn entry_class_of(entry: Entry) -> &'static str {
     }
 }
 
-/// The keys of the row's entries, which change when a lane folds or
-/// comes back.
 fn layout_of(entries: &[Entry]) -> String {
     let keys = entries.iter().map(entry_key_of);
     let keys: Vec<&str> = keys.collect();
     keys.join("\n")
 }
 
-/// The card has just changed lanes: for one frame, a pointer that hits
-/// nothing keeps it where it went.
 async fn settle_moved_lane(mut moved_lane: CopyValue<bool>) {
     let mut frames = Frames::start();
     frames.next().await;
     moved_lane.set(false);
 }
 
-/// The actions of a lane: hiding it.
 #[component]
 fn LaneMenu(lane: LaneId, on_hide: EventHandler<LaneId>) -> Element {
     let meta = lane.meta();
@@ -343,12 +327,9 @@ fn LaneMenu(lane: LaneId, on_hide: EventHandler<LaneId>) -> Element {
     }
 }
 
-/// A lane, or the hidden columns list, in the board's row. It fades out
-/// when it leaves, and the others slide into its place.
 #[component]
 fn BoardEntry(presence: PresenceRow, class: &'static str, children: Element) -> Element {
     let presence = use_row_presence(presence, LANE_PRESENCE);
-    // A lane at rest has no style, and React writes no attribute for it.
     let look = presence.style();
     let has_look = !look.is_empty();
     let style = has_look.then_some(look);
@@ -364,9 +345,6 @@ fn BoardEntry(presence: PresenceRow, class: &'static str, children: Element) -> 
     }
 }
 
-/// A team board with filters: cards the filters leave out step aside, a
-/// floating pill counts them, and lanes fold into a hidden columns list
-/// that still takes dropped cards.
 #[component]
 pub fn Boards02() -> Element {
     let mut columns = use_signal(first_columns);
@@ -400,7 +378,6 @@ pub fn Boards02() -> Element {
     let hidden_lanes = hidden_lanes_of(&hidden_lane_ids.read());
     let entries = entries_of(&hidden_lane_ids.read());
     let layout = layout_of(&entries);
-    // Measures the entries before the row below changes the page.
     slide.follow(&layout, &SPRING, should_reduce_motion());
     let list = use_presence_list(&entries, entry_key_of, PresenceMode::PopLayout);
     let rows = list.rows();

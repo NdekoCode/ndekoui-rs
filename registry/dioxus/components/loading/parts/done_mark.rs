@@ -1,5 +1,3 @@
-//! The strokes a thinking mark lands on when the work is done.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
@@ -10,15 +8,12 @@ use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 
-/// Where the script takes the mark of the stroke it draws.
 const MARK_SLOT: &str = "__MARK__";
 
 const DURATION_SLOT: &str = "__DURATION__";
 
 const DELAY_SLOT: &str = "__DELAY__";
 
-/// Draws the stroke from its start, on a path of length 1, and holds it
-/// drawn.
 const DRAW_STROKE: &str = r#"
 requestAnimationFrame(() => {
   const stroke = document.querySelector('[data-ndekoui-stroke="__MARK__"]');
@@ -44,7 +39,6 @@ const NOT_DRAWN: &str = "0 1";
 
 const DRAWN: &str = "1 1";
 
-/// The number of the next stroke that draws itself.
 static NEXT_STROKE: AtomicU64 = AtomicU64::new(0);
 
 const FADE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
@@ -81,16 +75,8 @@ fn layer_start_of(should_reduce_motion: bool) -> Target {
     SHOWN
 }
 
-/// The strokes a mark lands on when the work is done, over the whole mark,
-/// in the text colour of success. It leaves faster than it came, and under
-/// reduced motion it fades in already drawn.
 #[component]
-pub fn DoneLayer(
-    /// The work is done: the layer comes in, and leaves when it starts again.
-    is_shown: bool,
-    /// Inside a 24 by 24 box.
-    children: Element,
-) -> Element {
+pub fn DoneLayer(is_shown: bool, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = layer_motion_of(should_reduce_motion());
     let presence = use_presence(is_shown, motion);
@@ -112,9 +98,6 @@ pub fn DoneLayer(
     }
 }
 
-/// A stroke that draws itself from its start: give it `pathLength="1"`,
-/// `stroke-dashoffset="0"`, `dash_array()` as its `stroke-dasharray`,
-/// `mark()` as its `data-ndekoui-stroke` and its `onmounted` event.
 #[derive(Clone, Copy, PartialEq)]
 pub struct DrawnStroke {
     number: u64,
@@ -123,8 +106,6 @@ pub struct DrawnStroke {
 }
 
 impl DrawnStroke {
-    /// Nothing drawn until the script draws it; already drawn under reduced
-    /// motion.
     pub fn dash_array(&self) -> &'static str {
         if self.is_still {
             return DRAWN;
@@ -132,8 +113,6 @@ impl DrawnStroke {
         NOT_DRAWN
     }
 
-    /// The value of the stroke's `data-ndekoui-stroke` attribute, once it
-    /// has mounted.
     pub fn mark(&self) -> Option<String> {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -143,19 +122,15 @@ impl DrawnStroke {
         Some(value)
     }
 
-    /// Give it the stroke's `onmounted` event.
     pub fn on_mounted(&self, _event: MountedEvent) {
         let mut is_mounted = self.is_mounted;
         is_mounted.set(true);
     }
 }
 
-/// A stroke that draws itself from its start over `duration_s` seconds,
-/// after `delay_s`; already drawn under reduced motion.
 pub fn use_drawn_stroke(duration_s: f64, delay_s: f64) -> DrawnStroke {
     let number = use_hook(next_stroke_number);
     let is_mounted = use_signal(|| false);
-    // The preference the page knows as the stroke mounts.
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_still = use_hook(|| should_reduce_motion.cloned());
     let stroke = DrawnStroke {
@@ -163,7 +138,6 @@ pub fn use_drawn_stroke(duration_s: f64, delay_s: f64) -> DrawnStroke {
         is_mounted,
         is_still,
     };
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {

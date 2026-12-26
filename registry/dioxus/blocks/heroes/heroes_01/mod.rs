@@ -8,8 +8,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 use self::data::HERO;
 
-/// The title on the left, a short paragraph and two actions on the right, under
-/// an announcement link.
 #[component]
 pub fn Heroes01() -> Element {
     rsx! {

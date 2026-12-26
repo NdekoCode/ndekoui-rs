@@ -13,7 +13,6 @@ use crate::components::ui::dialog::{
     DialogTrigger,
 };
 
-/// One step of the tour: its words, its glyph and the hue of its plate.
 struct OnboardingStep {
     title: &'static str,
     description: &'static str,
@@ -166,7 +165,6 @@ fn travel_transition_of(should_reduce_motion: bool) -> Transition {
     TRAVEL_TRANSITION
 }
 
-/// The step after `current`, never past the last one.
 fn next_step_of(current: usize) -> usize {
     let next = current + 1;
     next.min(LAST_STEP_INDEX)
@@ -176,8 +174,6 @@ fn title_of(index: &usize) -> &'static str {
     STEPS[*index].title
 }
 
-/// The dot of the current step, travelling to the next one as an element
-/// with a `layoutId`.
 #[component]
 fn StepIndicator(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -190,8 +186,6 @@ fn StepIndicator(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// A short onboarding tour, one step at a time, its glyph and words
-/// crossfading while a dot travels along the steps.
 #[component]
 pub fn Dialog20() -> Element {
     let indicator = use_travel_group();
@@ -306,8 +300,6 @@ pub fn Dialog20() -> Element {
     }
 }
 
-/// The glyph of one step on its coloured plate, entering and leaving its
-/// place.
 #[component]
 fn GlyphRow(index: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -328,7 +320,6 @@ fn GlyphRow(index: usize, presence: PresenceRow, motion: PresenceMotion) -> Elem
     }
 }
 
-/// One step's title or description, entering and leaving its place.
 #[component]
 fn TextRow(text: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

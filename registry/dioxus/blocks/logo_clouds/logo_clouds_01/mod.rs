@@ -18,7 +18,6 @@ fn hidden_from_readers_of(is_repeated: bool) -> Option<bool> {
     None
 }
 
-/// `class` when `is_set`, else nothing, as `is_set && class` gives `cn`.
 fn class_when(is_set: bool, class: &'static str) -> &'static str {
     if is_set {
         return class;
@@ -26,8 +25,6 @@ fn class_when(is_set: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// Neutral drawn marks with fictional names that scroll in a continuous loop,
-/// pause under the pointer and wrap into a still row when motion is reduced.
 #[component]
 pub fn LogoClouds01() -> Element {
     rsx! {

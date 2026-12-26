@@ -44,7 +44,6 @@ fn reply_at(replies: &'static [&'static str], count: usize) -> &'static str {
     replies[index]
 }
 
-/// Turns the turn `id` into a reply with `status` and `text`.
 fn with_reply(turns: &mut [ChatTurn], id: &str, status: ReplyStatus, text: &str) {
     for turn in turns.iter_mut() {
         if turn.id() != id {
@@ -75,8 +74,6 @@ fn change_feedback(mut feedback: Signal<FeedbackByTurn>, id: String, choice: Opt
     feedback.with_mut(|current| with_feedback(current, id, choice));
 }
 
-/// What names a new chat: the text sent, or the first file when only files
-/// were sent.
 fn title_source_of(prompt: &SentPrompt) -> String {
     let has_text = !prompt.text.is_empty();
     if has_text {
@@ -101,7 +98,6 @@ fn class_when(condition: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// What a send needs to know of the conversation it belongs to.
 #[derive(Clone)]
 struct SendTarget {
     conversation_id: String,
@@ -109,8 +105,6 @@ struct SendTarget {
     is_draft: bool,
 }
 
-/// The state of the conversation that sending, streaming and stopping
-/// change together.
 #[derive(Clone, Copy)]
 struct ConversationState {
     turns: Signal<Vec<ChatTurn>>,
@@ -228,7 +222,6 @@ impl ConversationState {
     }
 }
 
-/// The page the conversation is about, as the header shows it.
 #[component]
 fn PageHeading(page: PageContext) -> Element {
     rsx! {
@@ -244,8 +237,6 @@ fn PageHeading(page: PageContext) -> Element {
     }
 }
 
-/// One turn of the conversation, opening its height as it comes and
-/// closing it as it goes.
 #[component]
 fn TurnRow(
     turn: ChatTurn,
@@ -287,9 +278,6 @@ fn TurnRow(
     }
 }
 
-/// One conversation: its header, its turns, each reply thinking, then
-/// streaming in word by word, and the composer. A new chat starts empty,
-/// with suggestions, and takes its name from the first message.
 #[component]
 pub fn ConversationView(
     conversation: Conversation,

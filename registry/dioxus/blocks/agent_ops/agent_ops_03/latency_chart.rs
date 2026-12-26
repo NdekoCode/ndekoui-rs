@@ -19,7 +19,6 @@ const VIEW_BOX: &str = "0 0 1000 168";
 
 const PLOT_STYLE: &str = "height:168px";
 
-/// How long the lines take to move to their new shape, as `MOVE`.
 const MOVE_MS: f64 = 450.0;
 
 const MOVE_EASE: CubicBezier = CubicBezier::new(0.77, 0.0, 0.175, 1.0);
@@ -28,8 +27,6 @@ const P50_SERIES: SeriesSlot = SeriesSlot::One;
 
 const P95_SERIES: SeriesSlot = SeriesSlot::Two;
 
-/// The three ticks, top first: their share of the chart's top, the top of
-/// their label and the height of their line.
 static TICKS: [(f64, &str, &str); 3] = [
     (1.0, "top:0", "0"),
     (0.5, "top:84px", "84"),
@@ -49,7 +46,6 @@ fn y_of(value_ms: f64, top_ms: f64) -> f64 {
     PLOT_HEIGHT - bounded * PLOT_HEIGHT
 }
 
-/// The heights of both lines, p50 first, then p95.
 fn ys_of(service: &Service) -> Vec<f64> {
     let top_ms = f64::from(service.top_ms);
     let mut ys = Vec::new();
@@ -61,7 +57,6 @@ fn ys_of(service: &Service) -> Vec<f64> {
     ys
 }
 
-/// The p50 heights and the p95 heights.
 fn halves_of(ys: &[f64]) -> (&[f64], &[f64]) {
     let middle = ys.len() / 2;
     ys.split_at(middle)
@@ -88,7 +83,6 @@ fn path_of(ys: &[f64]) -> String {
     commands.join(" ")
 }
 
-/// 80 ms, 900 ms, 2.4 s.
 fn format_ms(value_ms: f64) -> String {
     if value_ms < 1000.0 {
         return format!("{value_ms} ms");
@@ -112,7 +106,6 @@ fn p95_tone_of(is_over_target: bool) -> &'static str {
     "text-foreground"
 }
 
-/// The value of the last hour.
 fn now_of(values: &[u32]) -> u32 {
     let last = values.last();
     last.copied().unwrap_or(0)
@@ -123,7 +116,6 @@ fn stroke_of(series: SeriesSlot) -> String {
     format!("stroke:{color}")
 }
 
-/// The tick labels, top first: the top of each label and its text.
 fn tick_labels_of(top_ms: f64) -> Vec<(&'static str, String)> {
     let mut labels = Vec::new();
     for (share, top_style, _) in &TICKS {
@@ -134,7 +126,6 @@ fn tick_labels_of(top_ms: f64) -> Vec<(&'static str, String)> {
     labels
 }
 
-/// One row of the table: the hour and both values, written out.
 fn table_rows_of(service: &Service) -> Vec<(String, String, String)> {
     let count = service.p50.len();
     let hours = service.p50.iter().zip(&service.p95);
@@ -150,7 +141,6 @@ fn table_rows_of(service: &Service) -> Vec<(String, String, String)> {
     rows
 }
 
-/// The heights `amount` of the way from one shape to the other.
 fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     let mut mixed = Vec::new();
     for (start, end) in from.iter().zip(to) {
@@ -160,7 +150,6 @@ fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     mixed
 }
 
-/// Moves the heights from one shape to the next on the page's frames.
 async fn play_move(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -176,9 +165,6 @@ async fn play_move(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     shown.set(to);
 }
 
-/// The heights of the lines' points, moving to each new shape as motion
-/// morphs a path's `d`, or put there at once under reduced motion. The
-/// first shape is drawn at rest.
 fn use_moved_ys(target: Vec<f64>) -> Vec<f64> {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduces_motion = should_reduce_motion();
@@ -207,8 +193,6 @@ fn use_moved_ys(target: Vec<f64>) -> Vec<f64> {
     shown()
 }
 
-/// One figure over the chart: a label, with the dot of its line when it
-/// has one, and a value in milliseconds.
 #[component]
 fn Figure(
     label: &'static str,
@@ -241,9 +225,6 @@ fn Figure(
     }
 }
 
-/// The response time of one service over the last 24 hours: p50 and p95
-/// lines under the target, with the values of the last hour over them.
-/// The lines move to the shape of each new service.
 #[component]
 pub fn LatencyChart(service: &'static Service) -> Element {
     let target_ys = ys_of(service);

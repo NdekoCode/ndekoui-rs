@@ -22,8 +22,6 @@ pub enum FormStatus {
 pub struct CtaState {
     pub email: String,
     pub form: FormStatus,
-    /// Counts the refused submits, so a second refusal nudges the field
-    /// again.
     pub attempts: u32,
     pub sent_to: String,
     pub tasks: Vec<TaskStatus>,
@@ -41,7 +39,6 @@ pub enum CtaAction {
 
 type Step = SessionStep<CtaState, CtaAction>;
 
-/// The control the demonstration presses to ask for the link.
 pub const SUBMIT: &str = "submit";
 
 fn is_inner_dot(index: usize, letter: char, last: usize) -> bool {
@@ -51,16 +48,12 @@ fn is_inner_dot(index: usize, letter: char, last: usize) -> bool {
     is_dot && has_before && has_after
 }
 
-/// Whether `domain` has a dot with something on each side of it.
 fn has_inner_dot(domain: &str) -> bool {
     let last = domain.len().saturating_sub(1);
     let mut letters = domain.char_indices();
     letters.any(|(index, letter)| is_inner_dot(index, letter, last))
 }
 
-/// Whether `email` reads as an address once trimmed: no space, one `@`
-/// with something before it, and a dot inside what follows, as React's
-/// `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`.
 fn is_email_like(email: &str) -> bool {
     let text = email.trim();
     let has_space = text.chars().any(char::is_whitespace);
@@ -196,9 +189,6 @@ fn submit(after: f64) -> Step {
         .press(SUBMIT)
 }
 
-/// The queue clears on its own clock. Someone types an address and asks
-/// for the link while the second conversation is being answered, and the
-/// rest of the queue goes on after the link is sent.
 pub fn script() -> Vec<Step> {
     let mut steps = vec![replying(1200.0, 0), resolved(1300.0, 0), replying(600.0, 1)];
     steps.extend(typing(TYPED_EMAIL, 500));
@@ -215,8 +205,6 @@ pub fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the address is typed and the whole queue is
-/// cleared.
 pub fn resting() -> CtaState {
     CtaState {
         email: TYPED_EMAIL.to_string(),

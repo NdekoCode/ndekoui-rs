@@ -1,22 +1,8 @@
-//! Puts a scene on a canvas, as page JavaScript a stage script runs.
-
 use super::frame_loop::FRAME_LOOP_JS;
 use super::pointer::POINTER_JS;
 use super::showing::SHOWING_JS;
 use super::surface::SURFACE_JS;
 
-/// `mountStage(canvas, scene, { isStill, isInteractive })`, after the
-/// pointer, showing, frame loop and surface scripts.
-///
-/// A scene draws; the stage decides when. A scene is an object with
-/// `ink(inks)`, `fit(surface, isStill)`, `draw(surface)`, `step(surface,
-/// seconds, now)`, which answers how long it can wait for its next frame,
-/// and, when it follows the pointer, `pointerMoved(x, y)` and
-/// `pointerLeft()`. The stage sizes the canvas for the screen, reads its
-/// colours, and runs the loop of the scene only while the canvas is on
-/// screen in a visible tab. It draws one frame when it is set up, so the
-/// picture is there before anything moves. It gives back `refresh`,
-/// `reink` and `dispose`, or `null` when the canvas has no 2D context.
 const STAGE_JS: &str = r#"
 function idle() {}
 function stageOf(surface, scene, { isStill, isInteractive }) {
@@ -111,7 +97,6 @@ function mountStage(canvas, scene, options) {
 }
 "#;
 
-/// Everything a stage script declares before it mounts a scene.
 pub fn stage_js() -> String {
     format!("{POINTER_JS}{SHOWING_JS}{FRAME_LOOP_JS}{SURFACE_JS}{STAGE_JS}")
 }

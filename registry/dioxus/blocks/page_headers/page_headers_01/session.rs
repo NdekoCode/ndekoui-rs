@@ -3,9 +3,7 @@ use crate::components::hooks::use_session::{SessionStep, StepBy};
 #[derive(Clone, PartialEq)]
 pub struct HeaderState {
     pub tab: &'static str,
-    /// Where the demonstration asks the frame to scroll. A person scrolls the frame directly.
     pub scroll_top: f64,
-    /// Counts the requests, so asking twice for the same place still scrolls.
     pub scroll_request: u32,
 }
 
@@ -39,7 +37,6 @@ pub fn reducer(state: &HeaderState, action: &HeaderAction) -> HeaderState {
     }
 }
 
-/// Far enough for the title to pass under the bar, short enough to stay inside the shortest tab.
 const READ_DOWN_TO: f64 = 320.0;
 
 fn scrolled_to(after: f64, top: f64) -> Step {
@@ -52,8 +49,6 @@ fn tab_picked(after: f64, control: &'static str, tab: &'static str) -> Step {
         .press(control)
 }
 
-/// A person reads down the overview until the header folds into its bar, comes back up, glances at
-/// the tasks and returns to the overview: the round ends where it began.
 pub fn script() -> Vec<Step> {
     vec![
         scrolled_to(1600.0, READ_DOWN_TO),

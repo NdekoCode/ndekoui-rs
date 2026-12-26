@@ -8,7 +8,6 @@ const NARROW_THUMB: &str = concat!(
     "**:data-index:border-[3px] **:data-index:border-card **:data-index:bg-primary **:data-index:shadow-none",
 );
 
-/// A tall, narrow brand thumb carved out of the surface.
 #[component]
 pub fn Slider05() -> Element {
     let default_value = vec![25.0];

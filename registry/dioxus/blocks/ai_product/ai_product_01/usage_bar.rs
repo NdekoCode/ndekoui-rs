@@ -13,20 +13,14 @@ const STAGGER_S: f64 = 0.07;
 
 const FILL_S: f64 = 0.7;
 
-/// motion's `EASE_OUT_STRONG`, as the browser writes it.
 const EASING: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// Where the script takes the mark of the element it plays.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the script takes its keyframes.
 const KEYFRAMES_SLOT: &str = "__KEYFRAMES__";
 
-/// Where the script takes its timing.
 const OPTIONS_SLOT: &str = "__OPTIONS__";
 
-/// Plays the keyframes on the marked element, once, where the browser has
-/// animations.
 const GROW: &str = r#"
 const element = document.querySelector(`[data-ndekoui-grow="__MARK__"]`);
 element?.animate?.(__KEYFRAMES__, __OPTIONS__);
@@ -40,8 +34,6 @@ struct Layer {
     delay: f64,
 }
 
-/// The segments overlap, longest at the bottom: each layer reaches the end
-/// of its model, so the one on top is the first segment.
 fn layers_of(by_model: &ByModel, limit: u32) -> Vec<Layer> {
     let mut layers = Vec::new();
     let mut running = 0_u32;
@@ -59,7 +51,6 @@ fn layers_of(by_model: &ByModel, limit: u32) -> Vec<Layer> {
     layers
 }
 
-/// Segments refill only after a change, and never under reduced motion.
 fn grows_of(has_changed: bool, should_reduce_motion: bool) -> bool {
     if should_reduce_motion {
         return false;
@@ -76,8 +67,6 @@ fn credits_text(value: u32) -> String {
     format.format(f64::from(value))
 }
 
-/// The transform motion writes for a scale along one axis: none at full
-/// size.
 pub fn scale_transform_of(function: &str, share: f64) -> String {
     if share == 1.0 {
         return "none".to_string();
@@ -86,8 +75,6 @@ pub fn scale_transform_of(function: &str, share: f64) -> String {
     format!("{function}({share_text})")
 }
 
-/// The mark the grow script finds an element by: only on an element that
-/// grows, so the server render stays React's.
 pub fn grow_mark_of(grows: bool, id: &str) -> Option<String> {
     if !grows {
         return None;
@@ -95,10 +82,6 @@ pub fn grow_mark_of(grows: bool, id: &str) -> Option<String> {
     Some(id.to_string())
 }
 
-/// Plays the transform of the element marked `mark` from `start` to the
-/// `end` it is drawn with, once, as motion's `initial` does for an element
-/// that mounts. The element holds `start` through its delay. Call it from
-/// the element's `onmounted`. Nothing runs on the server.
 pub fn grow_from(mark: &str, start: &str, end: &str, delay_s: f64, duration_s: f64) {
     let keyframes = format!(r#"[{{"transform":"{start}"}},{{"transform":"{end}"}}]"#);
     let delay_ms = delay_s * 1000.0;
@@ -109,12 +92,9 @@ pub fn grow_from(mark: &str, start: &str, end: &str, delay_s: f64, duration_s: f
     let with_mark = GROW.replace(MARK_SLOT, mark);
     let with_keyframes = with_mark.replace(KEYFRAMES_SLOT, &keyframes);
     let script = with_keyframes.replace(OPTIONS_SLOT, &options);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// One model's segment, drawn at its share, which grows from nothing when
-/// it mounts after a change.
 #[component]
 fn LayerFill(layer: Layer, grows: bool) -> Element {
     let grows = use_hook(|| grows);
@@ -137,8 +117,6 @@ fn LayerFill(layer: Layer, grows: bool) -> Element {
     }
 }
 
-/// The credits used against the limit, as one bar of overlapping model
-/// segments, with the limit marked at its end.
 #[component]
 pub fn UsageBar(
     period_id: PeriodId,
@@ -187,7 +165,6 @@ fn dot_style_of(series: SeriesSlot) -> String {
     format!("background-color:{color}")
 }
 
-/// Each model with its colour, its mark and the credits it used.
 #[component]
 pub fn ModelLegend(by_model: ByModel) -> Element {
     rsx! {

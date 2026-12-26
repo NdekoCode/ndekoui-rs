@@ -10,8 +10,6 @@ use crate::components::ui::field::{Field, FieldDescription, FieldLabel};
 use crate::components::ui::input::Input;
 use crate::components::ui::kbd::Kbd;
 
-/// Sends whether Caps Lock is on at each key and pointer press of the page,
-/// until it receives anything. Dioxus's events carry no Caps Lock state.
 const WATCH_CAPS_LOCK: &str = r#"
 const kinds = ['keydown', 'keyup', 'pointerdown'];
 function read(event) {
@@ -89,8 +87,6 @@ fn status_of(shows_warning: bool) -> &'static str {
     ""
 }
 
-/// The page's Caps Lock state, read at each press. Dropping it stops
-/// listening.
 struct CapsLockWatch {
     script: Eval,
 }
@@ -101,7 +97,6 @@ impl CapsLockWatch {
         Self { script }
     }
 
-    /// The state at the next press, or `None` once the page stops sending.
     async fn next(&mut self) -> Option<bool> {
         let received = self.script.recv::<bool>().await;
         received.ok()
@@ -110,8 +105,6 @@ impl CapsLockWatch {
 
 impl Drop for CapsLockWatch {
     fn drop(&mut self) {
-        // Any message stops the listeners, and a page already gone has
-        // nothing left to stop.
         let _ = self.script.send(false);
     }
 }
@@ -127,7 +120,6 @@ fn hint_line_of(shows_warning: bool) -> Element {
     rsx! { "Use 12 or more characters" }
 }
 
-/// A password field that warns, below it, while Caps Lock is on.
 #[component]
 pub fn Input61() -> Element {
     let mut is_caps_lock_on = use_signal(|| false);
@@ -139,8 +131,6 @@ pub fn Input61() -> Element {
     let shows_warning = is_on && has_focus;
     let swap = use_swap(&shows_warning, |shows_warning: &bool| *shows_warning);
     let rows = swap.rows();
-    // Effects run after mount, and never on the server. The task, and its
-    // listeners with it, ends with the component.
     use_effect(move || {
         spawn(async move {
             let mut watch = CapsLockWatch::start();
@@ -176,7 +166,6 @@ pub fn Input61() -> Element {
     }
 }
 
-/// One hint line, entering and leaving its place.
 #[component]
 fn LineRow(shows_warning: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

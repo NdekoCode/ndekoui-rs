@@ -6,10 +6,6 @@ const FRAME_CLASS: &str = "sticky top-0 flex h-svh flex-col justify-center gap-6
 
 const FRAME_REDUCED_CLASS: &str = "motion-reduce:static motion-reduce:h-auto motion-reduce:py-8";
 
-/// Slides the track with the scroll, over as much height as the track is
-/// wider than its frame. The track is clipped, not scrolled, so the browser
-/// cannot bring a focused card into view by itself: the page scrolls by the
-/// distance that moves the card in.
 const SLIDE: &str = r#"
 const FOCUS_INSET = 24;
 const reducesMotion = __REDUCED__;
@@ -82,32 +78,19 @@ if (reducesMotion) {
 }
 "#;
 
-/// A row that stays in view while the page scrolls down, and slides
-/// sideways with it from its first item to its last. Under reduced motion
-/// it is a row to scroll by hand.
 #[component]
 pub fn HorizontalScroll(
     #[props(into)] class: Option<String>,
-    /// The class of the frame that stays, which takes its height.
-    #[props(into)]
-    frame_class: Option<String>,
-    /// The class of the row that slides.
-    #[props(into)]
-    track_class: Option<String>,
-    /// The scrolling area to follow, instead of the page.
+    #[props(into)] frame_class: Option<String>,
+    #[props(into)] track_class: Option<String>,
     container_ref: Option<ScrollContainer>,
-    /// Draws how far the row has gone under it.
-    #[props(default)]
-    show_progress: bool,
-    /// The name of the section for screen readers.
-    #[props(into)]
-    aria_label: Option<String>,
+    #[props(default)] show_progress: bool,
+    #[props(into)] aria_label: Option<String>,
     children: Element,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduced = should_reduce_motion().to_string();
     let body = SLIDE.replace("__REDUCED__", &reduced);
-    // The script finds the bar once, so showing it starts a new one.
     let body = format!("const showsProgress = {show_progress};{body}");
     let source = scroll_script(container_ref, &body);
     let page = use_page_script(&source, |_: ()| {});

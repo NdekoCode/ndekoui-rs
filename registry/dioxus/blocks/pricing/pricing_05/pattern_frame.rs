@@ -5,8 +5,6 @@ use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 const FRAME: &str =
     "bg-foreground/[0.02] relative isolate overflow-hidden rounded-2xl p-5 @md:p-10";
 
-/// The zigzag tile: 16 by 10, drifting one whole tile to the side, so each
-/// loop ends exactly where it began.
 const TILE_WIDTH: &str = "16";
 
 const TILE_HEIGHT: &str = "10";
@@ -15,18 +13,10 @@ const ZIGZAG: &str = "M0 7.5 4 2.5 8 7.5 12 2.5 16 7.5";
 
 const HAIRLINE: &str = "stroke-width:var(--hairline, 1px)";
 
-/// The layer reaches one tile past the left edge, so the drift never
-/// uncovers a corner.
 const LAYER_STYLE: &str = "top:0;left:-16px;right:0;bottom:0";
 
-/// Where the script takes the mark of the frame.
 const MARK_SLOT: &str = "__MARK__";
 
-/// One Web Animation on the transform of the layer, made once and only
-/// paused or played: it runs on the compositor while a fifth of the frame
-/// is on screen in a shown tab, and stays where it stopped otherwise. A
-/// message stops it for good. The drift takes 3200ms per tile, slow enough
-/// to read as a texture.
 const DRIFT: &str = r#"
 await new Promise(requestAnimationFrame);
 const frame = document.querySelector(`[data-ndekoui-pattern="__MARK__"]`);
@@ -69,7 +59,6 @@ fn mark_once_mounted(mark: &str, is_mounted: bool) -> Option<String> {
     Some(mark.to_string())
 }
 
-/// Tells the drift that runs, if any, to stop.
 fn stop_drift(mut drift: CopyValue<Option<Eval>>) {
     let taken = drift.try_write();
     let Ok(mut taken) = taken else {
@@ -83,9 +72,6 @@ fn stop_drift(mut drift: CopyValue<Option<Eval>>) {
     let _ = stopped.send(true);
 }
 
-/// A tray drawn with a pattern of hairlines around a solid panel. The
-/// pattern drifts while the tray is on screen, stops off screen and in a
-/// hidden tab, and stays still under reduced motion.
 #[component]
 pub fn PatternFrame(#[props(into)] class: Option<String>, children: Element) -> Element {
     let raw_id = use_id();
@@ -94,7 +80,6 @@ pub fn PatternFrame(#[props(into)] class: Option<String>, children: Element) -> 
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut drift = use_hook(|| CopyValue::new(None::<Eval>));
     let drift_mark = mark.clone();
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let reduces = should_reduce_motion();
         let has_mounted = is_mounted();

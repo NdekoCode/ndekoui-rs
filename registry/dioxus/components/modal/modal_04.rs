@@ -72,7 +72,6 @@ fn candidates_of(members: &[ProjectMember]) -> Vec<ItemLabel> {
     candidates.collect()
 }
 
-/// The members and the owner.
 fn member_count_of(members: &[ProjectMember]) -> f64 {
     let count = members.len() + 1;
     count as f64
@@ -150,7 +149,6 @@ fn MemberRow(
     }
 }
 
-/// A member's row, opening as it joins and collapsing as it leaves.
 #[component]
 fn MemberItem(
     member: ProjectMember,
@@ -317,8 +315,6 @@ fn invite_to_project(_: ()) -> Element {
     }
 }
 
-/// Inviting teammates to a project: a search that adds them with an access,
-/// and the members, each with an access to change or a way out.
 #[component]
 pub fn Modal04() -> Element {
     rsx! {

@@ -70,8 +70,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The editor fades in when it opens and goes at once when it closes: it
-/// sits outside any `AnimatePresence`.
 const EDITOR_PRESENCE: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -87,14 +85,10 @@ const SPEND_FILL: &str =
 
 const MARKER: &str = "bg-foreground absolute top-0 left-0 h-3.5 w-0.5 -translate-x-1/2 rounded-full transition-opacity duration-150";
 
-/// Change cap: the first button of the card's header.
 const CHANGE_BUTTON: &str = ":scope > div:first-child button";
 
-/// The first control of the editor, as React's `editorRef` finds it.
 const EDITOR_CONTROL: &str = ":scope > [data-slot=\"animated-size\"] :is(button, input)";
 
-/// On the next frame, once the page shows it, focuses the element the
-/// selector finds in the card marked `mark`.
 const FOCUS_IN_CARD: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -143,8 +137,6 @@ fn shown_cap_of(is_editing: bool, draft: SpendCap, cap: SpendCap) -> SpendCap {
     cap
 }
 
-/// The card's mark, once it is in the page, so the server render matches
-/// React's.
 fn card_mark_of(is_mounted: bool, card_id: &str) -> Option<String> {
     if !is_mounted {
         return None;
@@ -165,9 +157,6 @@ fn set_capped(mut draft: Signal<SpendCap>, is_capped: bool) {
     draft.with_mut(|draft| draft.is_capped = is_capped);
 }
 
-/// Moves a save on: a save that ran hands the draft over and holds Saved,
-/// a save that held closes the editor and gives the focus back to Change
-/// cap.
 fn advance(
     current: SaveStatus,
     draft: SpendCap,
@@ -186,8 +175,6 @@ fn advance(
     focus_after_frame(card_id, CHANGE_BUTTON);
 }
 
-/// Spending so far against the whole range of caps, with a marker where
-/// the cap sits.
 #[component]
 fn SpendBar(spent: f64, cap: SpendCap) -> Element {
     let is_reached = is_cap_reached(cap, spent);
@@ -212,7 +199,6 @@ fn SpendBar(spent: f64, cap: SpendCap) -> Element {
     }
 }
 
-/// The switch, the slider and the buttons that change the cap.
 #[component]
 fn CapEditor(
     draft: Signal<SpendCap>,
@@ -290,8 +276,6 @@ fn no_cap_word() -> WordRollWord {
     WordRollWord::node("no-cap", "No cap", node)
 }
 
-/// The amount keeps its slot while it changes, so a new cap rolls its
-/// digits and only a switch rolls the words.
 fn cap_words_of(cap: SpendCap) -> Vec<WordRollWord> {
     if !cap.is_capped {
         return vec![no_cap_word()];
@@ -317,8 +301,6 @@ fn CapFigure(cap: SpendCap) -> Element {
     }
 }
 
-/// What is spent on demand against the cap, with a button that opens an
-/// editor to change the cap: a switch, a slider and a save that confirms.
 #[component]
 pub fn SpendCapCard(cap: SpendCap, spent: f64, on_cap_change: EventHandler<SpendCap>) -> Element {
     let mut is_editing = use_signal(|| false);
@@ -338,9 +320,6 @@ pub fn SpendCapCard(cap: SpendCap, spent: f64, on_cap_change: EventHandler<Spend
     let editor_presence = use_presence(editing, EDITOR_PRESENCE);
     let card_mark = card_mark_of(is_card_mounted(), &card_id);
     let effect_card_id = card_id.clone();
-    // Effects run once the page has the render, and never on the server. A
-    // change of the draft while it saves starts the wait again, as React's
-    // effect does.
     use_cleanup_effect(move || {
         let current = status();
         let current_draft = draft();

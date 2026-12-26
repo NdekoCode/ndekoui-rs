@@ -157,8 +157,6 @@ fn unread_note_of(is_unread: bool) -> &'static str {
     ""
 }
 
-/// One notification: opening it reads it, and its action marks it read or
-/// unread again.
 #[component]
 fn InboxRow(
     entry: InboxEntry,
@@ -224,7 +222,6 @@ fn InboxRow(
     }
 }
 
-/// An inbox whose unread count slides as notifications are read.
 #[component]
 pub fn Notification23() -> Element {
     let title_id = use_id();

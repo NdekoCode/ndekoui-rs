@@ -8,7 +8,6 @@ use super::search_palette::SearchTrigger;
 use super::sidebar_parts::{EntityTile, NavRow};
 use super::workspace_switcher::WorkspaceSwitcher;
 
-/// How many things wait on the pages that count them.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PageCounts {
     pub inbox: usize,
@@ -46,8 +45,6 @@ fn tools_class_of(is_collapsed: bool) -> &'static str {
     "flex gap-2"
 }
 
-/// The heading of a group of pages: the team with its tile, or the group's name. On the rail
-/// only the tile shows; the name stays for screen readers.
 #[component]
 fn GroupLabel(group: &'static NavGroup, is_collapsed: bool) -> Element {
     let Some(label_text) = label_text_of(group) else {
@@ -64,8 +61,6 @@ fn GroupLabel(group: &'static NavGroup, is_collapsed: bool) -> Element {
     }
 }
 
-/// The sidebar: the workspace, search and quick create, the pages by group, and the account.
-/// Collapsed, it is a rail of icons whose controls slide to their places with `slide`.
 #[component]
 pub fn AppSidebar(
     workspaces: &'static [Workspace],

@@ -5,7 +5,6 @@ pub enum ModelValue {
 }
 
 impl ModelValue {
-    /// The value as the select holds it.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Swift => "swift",
@@ -47,7 +46,6 @@ pub const MODELS: [Model; 2] = [
     },
 ];
 
-/// The model a select value names, if it names one.
 pub fn model_value_of(value: &str) -> Option<ModelValue> {
     let found = MODELS.iter().find(|model| model.value.as_str() == value);
     found.map(|model| model.value)

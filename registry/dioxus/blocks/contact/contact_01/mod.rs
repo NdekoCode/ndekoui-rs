@@ -10,8 +10,6 @@ use self::data::{CONTACT_DETAILS, SECTION};
 
 const DETAIL_LINK: &str = "text-primary-ink focus-visible:ring-ring/25 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]";
 
-/// A contact section: a title, the ways to reach the team, and a form that
-/// checks its fields, sends with a spinner and confirms who replies.
 #[component]
 pub fn Contact01() -> Element {
     rsx! {

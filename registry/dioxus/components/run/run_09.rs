@@ -29,8 +29,6 @@ use crate::components::ui::segments::{Segment, Segments};
 struct UsageEntity {
     id: &'static str,
     name: &'static str,
-    /// Fixed per entity, so a colour always means the same model or agent
-    /// whatever its rank.
     series: SeriesSlot,
     spend_usd: f64,
 }
@@ -41,10 +39,8 @@ struct UsagePeriod {
     limit_usd: f64,
     by_model: &'static [UsageEntity],
     by_agent: &'static [UsageEntity],
-    /// One spend per day of the period; days not reached yet are left out.
     daily_usd: &'static [f64],
     days_in_period: usize,
-    /// Index of today in `daily_usd`, when the period is the current one.
     today_index: Option<usize>,
     resets_on: &'static str,
 }
@@ -132,8 +128,6 @@ const LOCALE: NumberLocale = NumberLocale::EnUs;
 
 const WARNING_FROM: f64 = 0.8;
 
-/// The bar's scale rounds up in steps of $250, with room above the limit
-/// for its tick.
 const SCALE_STEP_USD: f64 = 250.0;
 
 const SCALE_HEADROOM: f64 = 1.2;
@@ -184,8 +178,6 @@ fn entities_of(period: &UsagePeriod, group_by: GroupBy) -> &'static [UsageEntity
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct StackSegment {
     entity: UsageEntity,
-    /// Where the segment starts on the bar and how much of it is its own,
-    /// both from 0 to 1.
     start: f64,
     share: f64,
 }
@@ -208,8 +200,6 @@ fn stack_of(entities: &[UsageEntity], scale: f64) -> Vec<StackSegment> {
     segments
 }
 
-/// A segment is the whole bar, moved to its start and scaled to its share:
-/// no width to lay out.
 fn segment_style_of(segment: &StackSegment) -> String {
     let offset = segment.start * 100.0;
     let color = series_color_of(segment.entity.series);
@@ -219,8 +209,6 @@ fn segment_style_of(segment: &StackSegment) -> String {
     )
 }
 
-/// A gap after a segment: a mark of the surface behind the bar, moved to
-/// where the segment ends.
 fn gap_style_of(segment: &StackSegment) -> String {
     let end = segment.start + segment.share;
     let offset = end * 100.0;
@@ -257,7 +245,6 @@ fn share_percent_of(entity: &UsageEntity, entities: &[UsageEntity]) -> f64 {
     percent_of(entity.spend_usd, base)
 }
 
-/// Days rise one after the other when a period arrives, 18ms apart.
 const DAY_STAGGER_MS: usize = 18;
 
 fn daily_bar_style_of(spend: f64, max_spend: f64, index: usize) -> String {
@@ -321,8 +308,6 @@ fn used_class_of(is_near_limit: bool) -> String {
     ])
 }
 
-/// What sits under the chart: the notice that asks to raise the limit, or
-/// the line that says it was raised.
 #[derive(Clone, Debug, PartialEq)]
 enum Note {
     Notice,
@@ -349,7 +334,6 @@ fn notes_of(is_notice_shown: bool, trace: Option<String>) -> Vec<Note> {
     notes
 }
 
-/// The look of the spend's parts as they come and go: a fade.
 const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -369,7 +353,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// How a period reads: its spend, its limit and how near the limit it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct UsageReading {
     total: f64,
@@ -524,7 +507,6 @@ const RAISE_BUSY_MS: u64 = 700;
 
 const RAISE_DONE_MS: u64 = 700;
 
-/// Every entity with nothing spent yet.
 const fn unspent<const N: usize>(entities: [UsageEntity; N]) -> [UsageEntity; N] {
     let mut unspent = entities;
     let mut index = 0;
@@ -541,8 +523,6 @@ const UNSPENT_AGENTS: [UsageEntity; 4] = unspent(THIS_MONTH_AGENTS);
 
 const NO_DAILY_SPEND: [f64; 18] = [0.0; 18];
 
-/// The first morning of the month: nothing spent yet, every day still to
-/// come.
 const MONTH_START: UsagePeriod = UsagePeriod {
     by_model: &UNSPENT_MODELS,
     by_agent: &UNSPENT_AGENTS,
@@ -582,8 +562,6 @@ fn raised_line_of(period_id: PeriodId, raised_limit: Option<f64>) -> Option<Stri
     Some(format!("Limit raised to {limit_text} until the reset"))
 }
 
-/// The notice waits on a person: the demonstration raises the limit after
-/// this long.
 const RAISE_AFTER_MS: f64 = 2500.0;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
@@ -597,8 +575,6 @@ fn period_message_of(period_id: PeriodId, raised_limit: Option<f64>) -> String {
     format!("{total_text} spent {}", period.label)
 }
 
-/// One part of the bar: it fades in and out, and glides to its new place
-/// and size.
 #[component]
 fn BarSegment(segment: StackSegment, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, FADE_PRESENCE);
@@ -620,7 +596,6 @@ fn segment_key_of(segment: &StackSegment) -> &'static str {
     segment.entity.id
 }
 
-/// The spend stacked on one bar, with a tick at the limit.
 #[component]
 fn StackedBar(entities: &'static [UsageEntity], reading: UsageReading, label: String) -> Element {
     let segments = stack_of(entities, reading.scale);
@@ -683,8 +658,6 @@ fn present_share_of(entity: &UsageEntity, entities: &[UsageEntity]) -> Option<f6
     Some(share_percent_of(entity, entities))
 }
 
-/// One line of the legend: its colour, its name, its share and its spend.
-/// A leaving line keeps the share it last had.
 #[component]
 fn LegendRow(entity: UsageEntity, share: Option<f64>, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, FADE_PRESENCE);
@@ -791,8 +764,6 @@ fn note_key_of(note: &Note) -> &'static str {
     note.key()
 }
 
-/// The notice that asks to raise the limit, or the line that says it was
-/// raised: each rises in and leaves upward.
 #[component]
 fn NoteRow(
     note: Note,
@@ -841,9 +812,6 @@ fn NoteRow(
     }
 }
 
-/// The spend of a period against its limit: a stacked bar, a legend
-/// grouped by model or agent, the spend per day, and a notice near the
-/// limit.
 #[component]
 fn UsageByModel(
     period: UsagePeriod,
@@ -854,7 +822,6 @@ fn UsageByModel(
     raise_state: MorphState,
     on_raise_limit: EventHandler<()>,
     raised_line: Option<String>,
-    /// Shows Raise limit held down, for a demonstration that presses it.
     is_raise_pressed: bool,
 ) -> Element {
     let title_id = use_id();
@@ -932,9 +899,6 @@ fn UsageByModel(
     }
 }
 
-/// The spend of the month against its limit, played on its own: the month
-/// starts from nothing, the limit is raised, and the spend is grouped by
-/// agent and back.
 #[component]
 pub fn Run09() -> Element {
     let mut period_id = use_signal(|| PeriodId::ThisMonth);
@@ -997,8 +961,6 @@ pub fn Run09() -> Element {
     let demo = use_autoplay(steps, options);
     let kept = use_kept_height();
     let is_autoplaying = demo.is_autoplaying();
-    // A person who takes over while the month is being rewound gets the
-    // month as it stands today.
     let is_starting = is_month_starting() && is_autoplaying;
     let current_period = period_id();
     let current_limit = raised_limit();

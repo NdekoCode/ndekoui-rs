@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::{ArrowRightIcon, EclipseIcon};
 use crate::components::lib::recipes::FOCUS_RING;
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A new feature with a learn more link at the end.
 #[component]
 pub fn Banner04() -> Element {
     let class = cn(&[

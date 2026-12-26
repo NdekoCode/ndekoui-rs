@@ -9,7 +9,6 @@ const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
 
 const SETTLE: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
 
-/// How far below its place an entry starts, in pixels.
 const SETTLE_DISTANCE: f64 = 8.0;
 
 const SETTLE_MARGIN: &str = "0px 0px -10% 0px";
@@ -26,7 +25,6 @@ const SETTLED: Target = Target {
     ..Target::NONE
 };
 
-/// The scrolling area the entries follow.
 #[derive(Clone, Copy)]
 struct TimelineAnimationContext {
     container_ref: Option<ScrollContainer>,
@@ -51,9 +49,6 @@ fn settle_of(should_reduce_motion: bool) -> Reveal {
     }
 }
 
-/// Fills the line of one entry as the middle of the scrolling area goes
-/// down it, and lights its dot as soon as the line leaves it. The segment
-/// runs from this dot to the next one.
 const FILL: &str = r#"
 const reducesMotion = __REDUCED__;
 const line = element.firstElementChild;
@@ -75,11 +70,9 @@ if (reducesMotion) {
 }
 "#;
 
-/// A list of entries on a line that fills as it is scrolled through.
 #[component]
 pub fn TimelineAnimation(
     #[props(into)] class: Option<String>,
-    /// The scrolling area to follow, instead of the page.
     container_ref: Option<ScrollContainer>,
     children: Element,
 ) -> Element {
@@ -92,9 +85,6 @@ pub fn TimelineAnimation(
     }
 }
 
-/// One entry: its dot, the line down to the next one, and its content,
-/// which settles into place the first time it is in view. Under reduced
-/// motion the line is full and the content is in place.
 #[component]
 pub fn TimelineAnimationItem(#[props(into)] class: Option<String>, children: Element) -> Element {
     let context = try_use_context::<TimelineAnimationContext>();

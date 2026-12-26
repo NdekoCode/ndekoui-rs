@@ -21,7 +21,6 @@ const ROW: &str = "hairline-ring ring-border flex items-center gap-3 rounded-xl 
 
 const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] flex flex-col justify-between gap-6 rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// How far the group is towards a perk, from 0 to 1.
 fn share_of(spend: f64, perk: &Perk) -> f64 {
     let share = spend / perk.threshold;
     share.min(1.0)
@@ -34,7 +33,6 @@ fn tone_of(is_unlocked: bool) -> &'static str {
     "bg-transparent"
 }
 
-/// The demonstration walks the slider through the spend path.
 fn tour_steps_of(mut spend: Signal<f64>) -> Vec<AutoplayStep> {
     let path = spend_path();
     let mut steps = Vec::new();
@@ -46,13 +44,9 @@ fn tour_steps_of(mut spend: Signal<f64>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// "Reached" with a drawn check once the group spends enough, else what is
-/// left to spend.
 #[component]
 fn PerkStatus(index: usize, spend: f64) -> Element {
     let perk = &PERKS[index];
-    // Effects run after mount, and never on the server: a check there on
-    // the first render is simply drawn.
     let mut has_rendered = use_hook(|| CopyValue::new(false));
     use_effect(move || has_rendered.set(true));
     let starts_at_rest = !has_rendered.cloned();
@@ -76,8 +70,6 @@ fn PerkStatus(index: usize, spend: f64) -> Element {
     }
 }
 
-/// One perk: its icon, what it gives, a bar that fills towards it, and
-/// its status.
 #[component]
 fn PerkRow(index: usize, spend: f64) -> Element {
     let perk = &PERKS[index];
@@ -108,9 +100,6 @@ fn PerkRow(index: usize, spend: f64) -> Element {
     }
 }
 
-/// Perks a group earns together: moving the slider to a month's spend
-/// fills each perk's bar and ticks the ones it reaches. A demonstration
-/// walks the slider while nobody touches it.
 #[component]
 pub fn Perks() -> Element {
     let mut spend = use_signal(|| DEFAULT_SPEND);

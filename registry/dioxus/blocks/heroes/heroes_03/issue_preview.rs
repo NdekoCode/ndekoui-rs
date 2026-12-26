@@ -6,7 +6,6 @@ use crate::components::ui::chip::Chip;
 
 use super::data::ISSUE;
 
-/// A scheduled issue of the newsletter, floating, for the eye only.
 #[component]
 pub fn IssuePreview() -> Element {
     rsx! {

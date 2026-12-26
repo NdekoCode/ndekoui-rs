@@ -21,7 +21,6 @@ pub struct Article {
     pub id: &'static str,
     pub title: &'static str,
     pub category: CategoryId,
-    /// Other words people type for the same thing.
     pub terms: &'static str,
     pub href: &'static str,
 }

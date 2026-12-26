@@ -96,20 +96,16 @@ const FRAMEWORKS: &[Framework] = &[
     },
 ];
 
-/// How many frameworks are chosen at first, from the top of the list.
 const INITIAL_COUNT: usize = 2;
 
-/// The label the chips show for one row's value.
 fn framework_item_label(row: &Framework) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels of the values of `FRAMEWORKS`.
 fn frameworks_item_labels() -> Vec<ItemLabel> {
     FRAMEWORKS.iter().map(framework_item_label).collect()
 }
 
-/// The values chosen at first: the first frameworks of the list.
 fn initial_values() -> Vec<String> {
     let first = &FRAMEWORKS[..INITIAL_COUNT];
     first
@@ -118,12 +114,10 @@ fn initial_values() -> Vec<String> {
         .collect()
 }
 
-/// The row that holds `value`.
 fn framework_of(value: &str) -> Option<&'static Framework> {
     FRAMEWORKS.iter().find(|framework| framework.value == value)
 }
 
-/// The input's placeholder: none once a framework is chosen.
 fn placeholder_of(chosen: &[String]) -> &'static str {
     if !chosen.is_empty() {
         return "";
@@ -131,7 +125,6 @@ fn placeholder_of(chosen: &[String]) -> &'static str {
     "Select frameworks"
 }
 
-/// The chips of the chosen frameworks, then the input.
 fn draw_chosen(selected: Vec<String>) -> Element {
     let placeholder = placeholder_of(&selected);
     rsx! {
@@ -148,8 +141,6 @@ fn draw_framework(item: ItemLabel) -> Element {
     }
 }
 
-/// A multiple select whose chosen frameworks show as chips in the field.
-/// A chip scales in and out, and the others slide to close the gap.
 #[component]
 pub fn Select46() -> Element {
     let items = frameworks_item_labels();

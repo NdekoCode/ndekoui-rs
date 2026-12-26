@@ -1,7 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! A small bar under a reply that asks whether it helped, then thanks the
-//! reader.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ThumbsUpIcon, XIcon};
@@ -16,17 +12,12 @@ const DEFAULT_TITLE: &str = "Was this reply helpful?";
 
 const DEFAULT_THANKS: &str = "Thanks for telling us";
 
-/// What the reader answered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FeedbackChoice {
-    /// The reply helped.
     Helpful,
-    /// The reply did not help.
     NotHelpful,
 }
 
-/// The text the bar shows: the thanks once the reader chose, else the
-/// question.
 fn shown_text_of(has_chosen: bool, title: String, thanks: String) -> String {
     if has_chosen {
         return thanks;
@@ -40,20 +31,12 @@ fn call_if_given(handler: Option<EventHandler<()>>) {
     }
 }
 
-/// Asks whether a reply helped with a thumb up and a thumb down. Once the
-/// reader picks one, the buttons go and the thanks takes the question's
-/// place while the bar narrows. `on_close` adds a close button.
 #[component]
 pub fn FeedbackBar(
     #[props(into)] class: Option<String>,
-    /// The question.
-    #[props(into, default = DEFAULT_TITLE.to_string())]
-    title: String,
-    /// Drawn before the question.
+    #[props(into, default = DEFAULT_TITLE.to_string())] title: String,
     icon: Option<Element>,
-    /// Replaces the title once a choice is made.
-    #[props(into, default = DEFAULT_THANKS.to_string())]
-    thanks: String,
+    #[props(into, default = DEFAULT_THANKS.to_string())] thanks: String,
     on_helpful: Option<EventHandler<()>>,
     on_not_helpful: Option<EventHandler<()>>,
     on_close: Option<EventHandler<()>>,

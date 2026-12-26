@@ -34,8 +34,6 @@ fn social_label_of(name: &str, kind: SocialKind) -> String {
     format!("{name} on {site}")
 }
 
-/// One teammate: who they are, where they work from, a bio that opens in
-/// place and where to find them.
 #[component]
 pub fn MemberCard(
     member: &'static Member,

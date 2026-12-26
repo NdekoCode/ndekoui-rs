@@ -30,8 +30,6 @@ const CLOSE_BUTTON_CLASS: &str = "absolute -top-1.5 -left-1.5 flex size-5 items-
 
 const TOAST_WIDTH: &str = "--width:22rem";
 
-/// Sends whether the page is dark, as the `dark` class on `<html>` says,
-/// then again each time the class changes, until it receives anything.
 const FOLLOW_THEME: &str = r#"
 const root = document.documentElement;
 const send = () => {
@@ -78,9 +76,6 @@ fn toast_icons() -> ToastIcons {
     }
 }
 
-/// The page's toasts, at its bottom right, in the page's light or dark
-/// theme: show them with `ndekoui_dioxus::toast`, such as
-/// `toast::success("Changes saved", ToastOptions::new())`.
 #[component]
 pub fn Toaster() -> Element {
     let theme = use_page_theme();
@@ -111,7 +106,6 @@ fn theme_of(is_dark: bool) -> ToasterTheme {
     ToasterTheme::Light
 }
 
-/// Reads whether the page is dark for as long as the toaster lives.
 async fn follow_theme(mut is_dark: Signal<bool>, mut page: Eval) {
     loop {
         let received = page.recv::<bool>().await;
@@ -123,12 +117,9 @@ async fn follow_theme(mut is_dark: Signal<bool>, mut page: Eval) {
     }
 }
 
-/// The page's theme, as the `dark` class on `<html>` gives it: light until
-/// the page has loaded, then following the class as the theme changes.
 fn use_page_theme() -> ToasterTheme {
     let is_dark = use_signal(|| false);
     let mut page = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let follow = document::eval(FOLLOW_THEME);
         page.set(Some(follow));

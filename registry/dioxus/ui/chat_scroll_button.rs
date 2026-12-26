@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ChevronDownIcon;
@@ -64,7 +63,6 @@ const BUTTON: &str = "shadow-md shadow-black/6";
 
 const LABEL: &str = "Scroll to the latest message";
 
-/// The button rises in and sinks out; with reduced motion it only fades.
 fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -72,20 +70,12 @@ fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     RISE_PRESENCE
 }
 
-/// A round button that appears once the reader scrolls up a
-/// `ChatContainerRoot`, and springs the list back down to its newest
-/// message. Its other attributes land on the button.
 #[component]
 pub fn ScrollButton(
     #[props(default = ButtonVariant::Outline)] variant: ButtonVariant,
     #[props(default = ButtonSize::Icon)] size: ButtonSize,
-    /// What the button does, for screen readers.
-    #[props(into, default = String::from(LABEL))]
-    label: String,
-    /// Classes of the element that appears and leaves, to place it over the
-    /// list.
-    #[props(into)]
-    wrapper_class: Option<String>,
+    #[props(into, default = String::from(LABEL))] label: String,
+    #[props(into)] wrapper_class: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {

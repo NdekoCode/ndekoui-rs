@@ -12,7 +12,6 @@ use super::data::model_of;
 use super::node_tile::{LogicTile, MarkTile, TileSize};
 use super::tools::tool_of;
 
-/// A row is positioned, so the word kept for screen readers inside it stays inside it.
 const ROW: &str = "group/entry relative hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md px-1.5 text-start outline-none transition-[background-color,scale] duration-150 ease-(--ease-out-strong) focus-visible:ring-[3px] focus-visible:ring-inset active:scale-[0.97]";
 
 const CLEAR: &str = "text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground focus-visible:ring-ring/25 absolute end-1 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md outline-none focus-visible:ring-[3px]";
@@ -47,7 +46,6 @@ fn entries_in(found: &[PaletteEntry], group: PaletteGroup) -> Vec<PaletteEntry> 
     entries.cloned().collect()
 }
 
-/// The groups the search left something in, each with its entries.
 fn groups_of(found: &[PaletteEntry]) -> Vec<(PaletteGroup, Vec<PaletteEntry>)> {
     let groups = GROUPS
         .into_iter()
@@ -56,7 +54,6 @@ fn groups_of(found: &[PaletteEntry]) -> Vec<(PaletteGroup, Vec<PaletteEntry>)> {
     filled.collect()
 }
 
-/// The name cut around the part that answers the search, or None when nothing is marked.
 fn match_parts_of(text: &str, query: &str) -> Option<(String, String, String)> {
     let start = match_start_of(text, query)?;
     let needle = query.trim();
@@ -67,7 +64,6 @@ fn match_parts_of(text: &str, query: &str) -> Option<(String, String, String)> {
     Some((before.to_string(), matched.to_string(), after.to_string()))
 }
 
-/// The part of a name that answers the search is marked, so it is clear why the entry stayed.
 fn matched_text_of(text: &str, query: &str) -> Element {
     let Some((before, matched, after)) = match_parts_of(text, query) else {
         return rsx! { "{text}" };
@@ -179,8 +175,6 @@ fn GroupList(
     }
 }
 
-/// The steps a flow can be made of, by group, with a search. Enter in the search adds the first
-/// step it found; `placement` says where a picked step goes: "After Track the parcel".
 #[component]
 pub fn Palette(
     placement: String,

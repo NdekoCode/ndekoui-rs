@@ -42,9 +42,6 @@ fn status_key_of(status: RefundStatus) -> &'static str {
     }
 }
 
-/// On a phone the request sits above the reply box, where it keeps to the
-/// amount, the reason and the answer. Enter on the card allows, Escape
-/// anywhere in it denies.
 #[component]
 fn RequestBody(
     #[props(!optional)] pressed: Option<&'static str>,
@@ -53,8 +50,6 @@ fn RequestBody(
 ) -> Element {
     let title_id = use_id();
     let keys_id = use_id();
-    // Focus events do not bubble: this is true only while the card itself
-    // holds the focus, as `event.target === event.currentTarget` in React.
     let mut is_card_focused = use_signal(|| false);
     let is_allow_pressed = pressed == Some("allow");
     let allow_class = pressed_solid_of(is_allow_pressed);
@@ -185,7 +180,6 @@ fn ResultLine(status: RefundStatus) -> Element {
             Swap { swap_key: key, class: "mt-px",
                 ResultGlyph { status }
             }
-            // Keyed by status in React: the line comes back and fades in.
             for shown_key in [key] {
                 p {
                     key: "{shown_key}",
@@ -197,7 +191,6 @@ fn ResultLine(status: RefundStatus) -> Element {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -230,8 +223,6 @@ fn face_content_of(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn RefundRequest(
     status: RefundStatus,

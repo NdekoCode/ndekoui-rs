@@ -18,8 +18,6 @@ const PLOT_STYLE: &str = "height:176px";
 
 const GROUP_SHARE: f64 = 0.72;
 
-/// A bar that is not in the period shrinks to the corner it grows out of when the period gets
-/// longer.
 const COLLAPSED: &str = "inset(100% 100% 0% 0% round 2px 2px 0 0)";
 
 const BAR: &str = "pointer-events-none absolute inset-0 transition-[clip-path,opacity] duration-[500ms,150ms] ease-(--ease-out-strong)";
@@ -31,7 +29,6 @@ const PLOT: &str = "focus-visible:ring-ring/25 relative touch-pan-y rounded-md o
 fn grid_style_of(step: usize) -> String {
     let share = step as f64 / GRID_STEPS as f64;
     let top = PLOT_HEIGHT - share * PLOT_HEIGHT;
-    // React writes a number in pixels, and a bare 0.
     if top == 0.0 {
         return String::from("top:0");
     }
@@ -44,7 +41,6 @@ fn percent_text(share: f64) -> String {
     format!("{percent:.2}%")
 }
 
-/// Where a bar stands among the period's months, its channel and its height.
 struct BarPlace {
     position: f64,
     channel_index: usize,
@@ -53,9 +49,6 @@ struct BarPlace {
     largest: f64,
 }
 
-/// Every bar is a layer as big as the plot, clipped to its own rectangle: one property says
-/// where it stands and how tall it is, so a bar glides to a new place and a new height in one
-/// movement, with its corner radius intact.
 fn bar_inset_of(place: &BarPlace) -> String {
     let slot_width = 1.0 / place.months as f64;
     let group_width = slot_width * GROUP_SHARE;
@@ -84,7 +77,6 @@ fn clip_of(is_present: bool, place: &BarPlace) -> String {
     bar_inset_of(place)
 }
 
-/// One bar of the plot: the month slot it belongs to, and its style.
 struct BarSpec {
     key: String,
     slot: usize,
@@ -153,7 +145,6 @@ fn is_minor_label(position: isize, months: usize) -> bool {
     is_crowded && is_odd
 }
 
-/// The month label of one slot: its class and where it stands.
 struct MonthLabel {
     label: &'static str,
     class: String,
@@ -194,7 +185,6 @@ fn reading_caption_of(bar: &BarSlot) -> String {
     format!("{}: {joined}", bar.label)
 }
 
-/// Each present month's figures, formatted for the table screen readers read.
 fn present_rows_of(data: &PeriodData) -> Vec<(&'static str, Vec<String>)> {
     let mut rows = Vec::new();
     for bar in &data.bars {
@@ -210,8 +200,6 @@ fn present_rows_of(data: &PeriodData) -> Vec<(&'static str, Vec<String>)> {
     rows
 }
 
-/// The clicks of each channel by month, read month by month with the pointer or the arrow
-/// keys. A longer period slides the bars aside to make room for the new months.
 #[component]
 pub fn ChannelBars(data: &'static PeriodData) -> Element {
     let months = data.months;

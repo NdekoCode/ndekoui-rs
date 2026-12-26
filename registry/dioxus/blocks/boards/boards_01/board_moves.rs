@@ -1,6 +1,3 @@
-//! Where a dragged card goes: the lane it is over, its place among that
-//! lane's cards, and the hit the board's collision detection reports.
-
 use ndekoui_dioxus::dnd::{
     Collision, CollisionArgs, DragEvent, Droppable, Over, array_move, closest_center,
     closest_corners, pointer_within,
@@ -8,7 +5,6 @@ use ndekoui_dioxus::dnd::{
 
 use super::data::{Columns, LANES, LaneId};
 
-/// The lane `id` names, or `None` when it names a card.
 pub fn lane_id_of(id: &str) -> Option<LaneId> {
     let lane = LANES.iter().find(|lane| lane.id.value() == id);
     lane.map(|lane| lane.id)
@@ -33,7 +29,6 @@ pub fn target_lane_of(columns: &Columns, over_id: &str) -> Option<LaneId> {
     lane.or_else(|| lane_of(columns, over_id))
 }
 
-/// The first hit that is a lane, with that lane.
 fn lane_hit_of(hits: &[Collision]) -> Option<(LaneId, &Collision)> {
     for hit in hits {
         if let Some(lane) = lane_id_of(&hit.id) {
@@ -43,8 +38,6 @@ fn lane_hit_of(hits: &[Collision]) -> Option<(LaneId, &Collision)> {
     None
 }
 
-/// Inside the lane under the pointer, the closest card wins; an empty lane is
-/// the target itself.
 pub fn detect_board_collision(args: &CollisionArgs, columns: &Columns) -> Vec<Collision> {
     let has_pointer = args.pointer.is_some();
     if !has_pointer {
@@ -80,8 +73,6 @@ fn is_below_over(event: &DragEvent, over: &Over) -> bool {
     translated.top > over_middle
 }
 
-/// Moves the dragged card into the lane under it, before or after the card it
-/// hovers.
 pub fn move_across_lanes(columns: &Columns, event: &DragEvent, over: &Over) -> Columns {
     let active_id = &event.active;
     let Some(from_lane) = lane_of(columns, active_id) else {
@@ -111,7 +102,6 @@ pub fn move_across_lanes(columns: &Columns, event: &DragEvent, over: &Over) -> C
     next
 }
 
-/// Reorders the dragged card inside its lane once it is dropped.
 pub fn reorder_in_lane(columns: &Columns, active_id: &str, over_id: &str) -> Columns {
     let Some(lane) = lane_of(columns, active_id) else {
         return columns.clone();

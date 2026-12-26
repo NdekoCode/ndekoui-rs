@@ -124,9 +124,6 @@ fn key_of(item: &InboxItem) -> &'static str {
     item.id
 }
 
-/// The notifications, each row folding open or closed as it arrives or
-/// is archived; or, once none is left, the empty state. The two fade into
-/// each other in place. A leaving pane keeps the items it last drew.
 #[component]
 fn InboxPane(
     items: Vec<InboxItem>,
@@ -179,8 +176,6 @@ fn InboxPane(
     }
 }
 
-/// The body of the inbox, easing to the height of the list or of the empty
-/// state.
 #[component]
 fn InboxBody(
     items: Signal<Vec<InboxItem>>,
@@ -209,10 +204,6 @@ fn InboxBody(
     }
 }
 
-/// An issue tracker page whose bell opens the inbox: each notification
-/// opens, toggles its read state or is archived, the bell's dot leaves once
-/// all is read, and the list gives way to an empty state once all is
-/// archived.
 #[component]
 pub fn Notifications01() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -240,7 +231,6 @@ pub fn Notifications01() -> Element {
         mark_all_read(&mut current);
     };
     let trigger_variants = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
-    // The merge drops the size's corner for the variant's, as the React render does.
     let trigger_class = cn(&[&trigger_variants]);
     rsx! {
         div { class: "bg-background text-foreground flex min-h-svh flex-col",

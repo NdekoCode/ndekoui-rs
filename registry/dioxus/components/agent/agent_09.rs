@@ -40,9 +40,6 @@ use super::parts::agent_tile::{AgentTile, AgentTileSize};
 use super::parts::crew::researcher;
 use super::parts::relative_time::RelativeTime;
 
-/// The sources an agent answers from, each with its sync: indexing, ready,
-/// failed and retried. A source lights in the agent's colour while the
-/// answer reads it.
 #[component]
 pub fn Agent09() -> Element {
     let timeouts = use_timeouts();
@@ -138,7 +135,6 @@ const DOCS_CHUNKS: f64 = 1820.0;
 
 const ADDED_CHUNKS: f64 = 640.0;
 
-/// What a re-sync of the drive finds: sixteen chunks more than before.
 const DRIVE_GAIN: f64 = 16.0;
 
 const QUESTION: &str = "Which discount applies when we order more than 500 units?";
@@ -155,8 +151,6 @@ const DRIVE_RETRY_ID: &str = "drive-2";
 
 const DRIVE_SYNCED_CHUNKS: f64 = 2340.0 + DRIVE_GAIN;
 
-/// The failed drive is retried by the demonstration after this long; a
-/// person who took over finds it waiting.
 const RETRY_AFTER_MS: f64 = 2200.0;
 
 const LOOP_AFTER_MS: f64 = 3400.0;
@@ -191,32 +185,25 @@ enum SourceState {
     Failed,
 }
 
-/// A source the answers draw on, and its latest sync job. The job's output
-/// carries `{ chunks, expected }` while it indexes.
 #[derive(Clone, Debug, PartialEq)]
 struct KnowledgeSource {
     id: &'static str,
     kind: SourceKind,
     name: &'static str,
-    /// What it is, in a few words: "PDF, 2.4 MB", "312 pages".
     detail: &'static str,
-    /// Chunks indexed at the last finished sync.
     chunks: f64,
     last_sync_at: Option<f64>,
     job: Option<ToolCall>,
 }
 
-/// An answer being written, and the sources it has read so far.
 #[derive(Clone, Debug, PartialEq)]
 struct SourceAnswer {
     agent: RunAgent,
     question: String,
-    /// The sources the answer draws on, in the order it reached them.
     used_ids: Vec<String>,
     is_done: bool,
 }
 
-/// A way to add a source, in the Add source menu.
 #[derive(Clone, Debug, PartialEq)]
 struct SourceKindChoice {
     kind: SourceKind,
@@ -283,7 +270,6 @@ fn morph_state_of(is_syncing: bool, is_confirming: bool) -> MorphState {
     MorphState::Idle
 }
 
-/// A count as `Intl.NumberFormat('en-US')` writes it: `1,820`.
 fn count_text_of(value: f64) -> String {
     let options = NumberFormatOptions::new();
     let format = NumberFormat::new(NumberLocale::EnUs, &options);
@@ -356,9 +342,6 @@ fn is_job_done(source: &KnowledgeSource) -> bool {
     job_status_of(source) == Some(CallStatus::Done)
 }
 
-/// What a source holds for good: the count of its last finished sync. A
-/// sync under way does not count yet, so the total of the header moves
-/// once, when the sync ends.
 fn settled_chunks_of(source: &KnowledgeSource) -> f64 {
     if is_job_done(source) {
         return chunks_of(source);
@@ -410,8 +393,6 @@ fn row_tint_of(is_lit: bool) -> &'static str {
     ""
 }
 
-/// The ring settles around the tile from a little larger, once, when the
-/// source lights.
 fn halo_of(is_lit: bool) -> &'static str {
     if is_lit {
         return "scale-100 opacity-100";
@@ -449,7 +430,6 @@ fn lit_color_of(answer: Option<&SourceAnswer>, source_id: &str) -> Option<&'stat
     Some(series_color_of(answer.agent.series))
 }
 
-/// When the page loaded: the sources were synced minutes or days before.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -517,8 +497,6 @@ fn sources() -> Vec<KnowledgeSource> {
     ]
 }
 
-/// The source each way of adding brings in, for the ways the demonstration
-/// offers.
 fn addable_of(kind: SourceKind) -> Option<KnowledgeSource> {
     match kind {
         SourceKind::File => Some(source_of(
@@ -673,8 +651,6 @@ fn with_sync(state: &KnowledgeState, source_id: &str, job_id: &str, now: f64) ->
     with_run(state, run)
 }
 
-/// The script and the timer a person's click starts may both land the
-/// same sync: only the first one counts.
 fn with_sync_landed(state: &KnowledgeState, job_id: &str, chunks: f64, now: f64) -> KnowledgeState {
     let job = state.run.calls.iter().find(|call| call.id == job_id);
     let is_running = job.is_some_and(|job| job.status == CallStatus::Running);
@@ -761,13 +737,10 @@ fn apply_at(state: &KnowledgeState, action: &KnowledgeAction, now: f64) -> Knowl
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream it.
 fn reducer(state: &KnowledgeState, action: &KnowledgeAction) -> KnowledgeState {
     apply_at(state, action, now_ms())
 }
 
-/// The sources were synced minutes or days ago, so the resting state is
-/// stamped on the same clock.
 fn apply_after_loading(
     state: &KnowledgeState,
     action: &KnowledgeAction,
@@ -882,8 +855,6 @@ fn synced_chunks_of(source: &KnowledgeSource) -> f64 {
     chunks
 }
 
-/// A job started by a click is named after the moment of the click, so two
-/// syncs of one source never share an id.
 fn next_job_id_of(source_id: &str) -> String {
     let moment = now_ms().floor();
     format!("{source_id}-job-{moment}")
@@ -912,14 +883,11 @@ fn add_choices_of(state: &KnowledgeState) -> Vec<SourceKindChoice> {
     ]
 }
 
-/// The chunks indexed at one step of an added source.
 fn indexed_at(step: u64) -> f64 {
     let reached = ADDED_CHUNKS * step as f64;
     (reached / INDEX_STEPS as f64).round()
 }
 
-/// The event of one indexing step of an added source: progress, then done
-/// at the last step.
 fn index_event_of(job_id: &str, step: u64) -> RunEvent {
     let chunks = indexed_at(step);
     let is_last = step == INDEX_STEPS;
@@ -969,8 +937,6 @@ fn idle_icon_of(is_failed: bool) -> Element {
     }
 }
 
-/// The sources, the total they hold, the Add source menu, and the answer
-/// that reads them.
 #[component]
 fn KnowledgeSources(
     sources: Vec<KnowledgeSource>,
@@ -1054,7 +1020,6 @@ fn KnowledgeSources(
     }
 }
 
-/// One source in the list, entering and leaving it.
 #[component]
 fn SourceItem(
     source: KnowledgeSource,
@@ -1081,8 +1046,6 @@ fn SourceItem(
     }
 }
 
-/// A source: its kind, name and detail, where its sync stands, and its
-/// sync button. It lights in the colour of the agent whose answer uses it.
 #[component]
 fn SourceRow(
     source: KnowledgeSource,
@@ -1155,8 +1118,6 @@ fn SourceRow(
     }
 }
 
-/// Where a sync stands, swapped as it moves on. The leaving one keeps what
-/// it showed.
 #[component]
 fn SignalSlot(source: KnowledgeSource, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -1171,7 +1132,6 @@ fn SignalSlot(source: KnowledgeSource, presence: PresenceRow, motion: PresenceMo
     }
 }
 
-/// Where a source's sync stands, in a line.
 #[component]
 fn SourceSignal(source: KnowledgeSource) -> Element {
     let state = source_state_of(&source);
@@ -1207,9 +1167,6 @@ fn SourceSignal(source: KnowledgeSource) -> Element {
     }
 }
 
-/// A count that climbs while a source is indexed is plain text in a box of
-/// fixed width: it changes too often for digits that roll, and nothing
-/// beside it moves when it gains a digit.
 #[component]
 fn IndexingSignal(source: KnowledgeSource) -> Element {
     let progress = progress_of(source.job.as_ref());
@@ -1236,8 +1193,6 @@ fn IndexingSignal(source: KnowledgeSource) -> Element {
     }
 }
 
-/// Re-sync for a ready source, Retry for a failed one. It says Synced for
-/// a moment once a sync ends.
 #[component]
 fn SyncButton(
     source: KnowledgeSource,
@@ -1283,8 +1238,6 @@ fn SyncButton(
     }
 }
 
-/// The answer being written: who writes it, what it was asked, and how
-/// many sources it drew on.
 #[component]
 fn AnswerTrace(answer: SourceAnswer) -> Element {
     let line = answer_line_of(&answer);

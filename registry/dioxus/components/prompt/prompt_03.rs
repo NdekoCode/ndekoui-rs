@@ -35,8 +35,6 @@ use crate::components::ui::popover::{
 use crate::components::ui::segments::{Segment, Segments};
 use crate::components::ui::switch::Switch;
 
-/// `inline` draws the panel in the page under its trigger, with no layer to
-/// open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PickerSurface {
     Popover,
@@ -44,8 +42,6 @@ enum PickerSurface {
     Inline,
 }
 
-/// Quicker than a tab thumb: the highlight follows the pointer from row to
-/// row.
 const HIGHLIGHT_TRAVEL: Transition = Transition::spring(0.22, 0.0);
 
 const TIERS: [Tier; 3] = [Tier::One, Tier::Two, Tier::Three];
@@ -62,9 +58,6 @@ const ROW: &str = "relative flex cursor-default items-start gap-2.5 rounded-md p
 
 const CLOSE: &str = "close";
 
-/// Follows the width of the window, since Dioxus desktop and mobile run
-/// Rust outside the webview: sends whether it is at least 640px wide, then
-/// each change, until it is told to close.
 const WATCH_WIDTH: &str = r#"
 const query = window.matchMedia("(min-width: 640px)");
 const send = () => dioxus.send(query.matches);
@@ -74,7 +67,6 @@ await dioxus.recv();
 query.removeEventListener("change", send);
 "#;
 
-/// Scrolls the list back to its top.
 const SCROLL_TO_TOP: &str = r#"
 const listId = await dioxus.recv();
 document.getElementById(listId)?.scrollTo({ top: 0 });
@@ -92,7 +84,6 @@ fn highlight_travel_of(should_reduce_motion: bool) -> Transition {
     HIGHLIGHT_TRAVEL
 }
 
-/// `SPEED_BAR_HEIGHT`.
 const fn speed_bar_height_of(tier: Tier) -> &'static str {
     match tier {
         Tier::One => "h-1.5",
@@ -101,7 +92,6 @@ const fn speed_bar_height_of(tier: Tier) -> &'static str {
     }
 }
 
-/// Runs a script that reads one id.
 fn run_with_id(script: &str, id: String) {
     let opened = document::eval(script);
     let _ = opened.send(id);
@@ -118,7 +108,6 @@ fn close_watch(script: CopyValue<Option<Eval>>) {
     let _ = opened.send(CLOSE);
 }
 
-/// Reads the script's answers for as long as the picker lives.
 async fn follow_width(is_wide: Signal<bool>, mut script: Eval) {
     let mut is_wide = is_wide;
     loop {
@@ -133,12 +122,9 @@ async fn follow_width(is_wide: Signal<bool>, mut script: Eval) {
     }
 }
 
-/// Whether the window is at least 640px wide: true on the server, as
-/// React's server snapshot.
 fn use_is_wide() -> Signal<bool> {
     let is_wide = use_signal(|| true);
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let is_open = script.peek().is_some();
         if is_open {
@@ -254,14 +240,12 @@ fn matches_model(model: &ModelOption, query: &str) -> bool {
     includes_query(&text, query)
 }
 
-/// The models of a lab that match the search.
 fn models_of_lab(lab: LabId, query: &str) -> Vec<ModelOption> {
     let from_lab = MODELS.into_iter().filter(|model| model.lab == lab);
     let matching = from_lab.filter(|model| matches_model(model, query));
     matching.collect()
 }
 
-/// The labs with at least one model that matches the search.
 fn shown_labs_of(query: &str) -> Vec<Lab> {
     let shown = LABS.into_iter().filter(|lab| {
         let models = models_of_lab(lab.id, query);
@@ -270,7 +254,6 @@ fn shown_labs_of(query: &str) -> Vec<Lab> {
     shown.collect()
 }
 
-/// The matching models in the order the list shows them, lab by lab.
 fn visible_of(query: &str) -> Vec<ModelOption> {
     let mut flat = Vec::new();
     for lab in LABS {
@@ -319,7 +302,6 @@ fn HasMark(has: bool, label: &'static str) -> Element {
     }
 }
 
-/// A row of the comparison.
 #[derive(Clone, Copy, PartialEq)]
 enum Fact {
     Context,
@@ -395,7 +377,6 @@ fn columns_of(picked: ModelOption, other: Option<ModelOption>) -> Vec<ModelOptio
     columns
 }
 
-/// The picked model beside the highlighted one, fact by fact.
 #[component]
 fn CompareTable(picked: ModelOption, other: Option<ModelOption>) -> Element {
     let caption = caption_of(picked, other);
@@ -510,8 +491,6 @@ fn side_column_of(is_side: bool) -> &'static str {
     ""
 }
 
-/// In a dialog the width belongs to the dialog; only a popover grows
-/// sideways for Compare.
 fn size_axis_of(layout: PickerSurface) -> SizeAxis {
     if layout == PickerSurface::Popover {
         return SizeAxis::Both;
@@ -523,7 +502,6 @@ fn option_id_of(base_id: &str, model_id: &str) -> String {
     format!("{base_id}-option-{model_id}")
 }
 
-/// Arrow keys move the highlight by one row.
 fn step_of(key: &Key) -> isize {
     match key {
         Key::ArrowDown => 1,
@@ -541,8 +519,6 @@ struct PanelActions {
     compare: Callback<bool>,
 }
 
-/// Runs what the keys of the panel do while it is shown, for a
-/// demonstration. Does nothing while no panel is shown.
 #[derive(Clone, Copy, PartialEq)]
 struct ModelPickerHandle {
     actions: CopyValue<Option<PanelActions>>,
@@ -562,7 +538,6 @@ fn use_picker_handle() -> ModelPickerHandle {
     ModelPickerHandle { actions }
 }
 
-/// The highlight under the active row, gliding from the one active before.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -576,7 +551,6 @@ fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// One model of the list: its name, hint, facts and skills.
 #[component]
 fn ModelRow(
     model: ModelOption,
@@ -590,8 +564,6 @@ fn ModelRow(
     on_pick: EventHandler<&'static str>,
 ) -> Element {
     let model_id = model.id;
-    // A mark present on the row's first render is simply there, as inside
-    // `AnimatePresence initial={false}`.
     let mut has_rendered = use_hook(|| CopyValue::new(false));
     use_effect(move || has_rendered.set(true));
     let starts_at_rest = !has_rendered.cloned();
@@ -628,7 +600,6 @@ fn ModelRow(
     }
 }
 
-/// The models of one lab, under the lab's name.
 #[component]
 fn ModelGroupRows(
     lab: Lab,
@@ -668,8 +639,6 @@ fn ModelGroupRows(
     }
 }
 
-/// The search, the models lab by lab, and the comparison of the picked
-/// model with the highlighted one.
 #[component]
 fn ModelPanel(
     picked_id: &'static str,
@@ -843,8 +812,6 @@ fn ModelPanel(
     }
 }
 
-/// The lab's tile, the model's name and the chevron of the picker's
-/// trigger.
 #[component]
 fn TriggerFace(model: ModelOption) -> Element {
     rsx! {
@@ -858,8 +825,6 @@ fn trigger_label_of(model: ModelOption) -> String {
     format!("Model: {}, change", model.name)
 }
 
-/// A model picker: a dialog under 640px and a popover above unless
-/// `opens_as` says which, or a panel in the page.
 #[component]
 fn ModelPicker(
     value: &'static str,
@@ -976,8 +941,6 @@ fn surface_segments() -> Vec<Segment> {
     ]
 }
 
-/// The surface a choice of the segments names; `auto` leaves it to the
-/// width of the window.
 fn as_of(choice: &str) -> Option<PickerSurface> {
     match choice {
         "inline" => Some(PickerSurface::Inline),
@@ -1025,9 +988,6 @@ fn steps_of(picker: ModelPickerHandle) -> Vec<AutoplayStep> {
     steps
 }
 
-/// A model picker that opens inline, as a popover or as a dialog: a
-/// search, models lab by lab with their context, speed and price, and a
-/// comparison with the picked model.
 #[component]
 pub fn Prompt03() -> Element {
     let mut model_id = use_signal(|| START_MODEL);

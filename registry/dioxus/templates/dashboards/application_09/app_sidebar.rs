@@ -7,7 +7,6 @@ use super::data::{NavGroup, PageId, Person, Workspace};
 use super::sidebar_parts::NavRow;
 use super::workspace_switcher::WorkspaceSwitcher;
 
-/// How many things wait on the pages that count them.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PageCounts {
     pub approvals: usize,
@@ -20,8 +19,6 @@ fn count_of(counts: PageCounts, page_id: PageId) -> usize {
     0
 }
 
-/// The sidebar: the workspace, the pages by group with the count of
-/// requests that wait, and the account.
 #[component]
 pub fn AppSidebar(
     workspaces: &'static [Workspace],

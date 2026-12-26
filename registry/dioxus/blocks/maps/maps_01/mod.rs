@@ -32,14 +32,10 @@ fn is_arrow_key(key: &Key) -> bool {
     )
 }
 
-/// A person who turns the globe by hand keeps it where they leave it,
-/// until a region is picked again.
 fn let_go(mut released_id: Signal<Option<RegionId>>, selected_id: RegionId) {
     released_id.set(Some(selected_id));
 }
 
-/// The latest hand-off, under the globe, so the arc says what it is. It
-/// stays on one line.
 #[component]
 fn HandoffLine(handoff: Handoff) -> Element {
     let agent = agent_of(handoff.agent_id);
@@ -68,9 +64,6 @@ fn HandoffLine(handoff: Handoff) -> Element {
     }
 }
 
-/// A globe of agent activity by region: a hand-off turns the globe to its
-/// route and draws its arc, picking a region turns the globe to it, and
-/// each region's runs, tokens and spend roll as runs come and go.
 #[component]
 pub fn Maps01() -> Element {
     let session = use_session(SessionConfig::new(

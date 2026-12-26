@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
 
-/// An avatar with rounded corners.
 #[component]
 pub fn Avatar04() -> Element {
     rsx! {

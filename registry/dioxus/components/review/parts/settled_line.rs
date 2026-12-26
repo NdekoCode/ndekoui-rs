@@ -1,23 +1,16 @@
-//! What a card becomes once it is settled: one line that says what
-//! happened, and the way back.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
 use crate::components::lib::demonstration::pressed_quiet_of;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// One line that says what happened, with an action to undo it. The action
-/// is the focus hand-off stop of the settled card.
 #[component]
 pub fn SettledLine(
     icon: Element,
     action_label: &'static str,
     action_icon: Element,
     on_action: EventHandler<()>,
-    /// Shows the action held down, for a demonstration that presses it.
-    #[props(default)]
-    is_action_pressed: bool,
+    #[props(default)] is_action_pressed: bool,
     #[props(default)] class: &'static str,
     children: Element,
 ) -> Element {

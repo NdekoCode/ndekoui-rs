@@ -22,7 +22,6 @@ pub enum Cell {
     Value(&'static str),
 }
 
-/// What each plan holds for a row, as React's `Record<PlanId, Cell>`.
 #[derive(PartialEq)]
 pub struct Cells {
     pub solo: Cell,

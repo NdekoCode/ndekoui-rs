@@ -1,9 +1,5 @@
-//! A squarified treemap: entries laid out in a rectangle, each with an area
-//! in proportion to its value.
-
 use std::cmp::Ordering;
 
-/// A rectangle of the layout, in the units of the field it is laid on.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TreemapRect {
     pub x: f64,
@@ -12,14 +8,12 @@ pub struct TreemapRect {
     pub height: f64,
 }
 
-/// What to place: an id and a value.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TreemapEntry {
     pub id: String,
     pub value: f64,
 }
 
-/// An entry and the rectangle it was given.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlacedEntry {
     pub id: String,
@@ -27,7 +21,6 @@ pub struct PlacedEntry {
     pub rect: TreemapRect,
 }
 
-/// An entry and the area it takes.
 #[derive(Clone, Debug)]
 struct SizedEntry {
     entry: TreemapEntry,
@@ -51,8 +44,6 @@ fn total_area(row: &[SizedEntry]) -> f64 {
     total
 }
 
-/// The worst aspect ratio of a row laid along a side: the closer to 1, the
-/// squarer its tiles.
 fn worst_ratio(row: &[SizedEntry], side: f64) -> f64 {
     let mut max = 0.0_f64;
     let mut min = f64::INFINITY;
@@ -76,8 +67,6 @@ fn placed_of(item: &SizedEntry, rect: TreemapRect) -> PlacedEntry {
     }
 }
 
-/// Lays a row along the shorter side of the free rectangle and returns what
-/// is left of it.
 fn layout_row(row: &[SizedEntry], rect: TreemapRect, placed: &mut Vec<PlacedEntry>) -> TreemapRect {
     let row_area = total_area(row);
     let is_wide = rect.width >= rect.height;
@@ -123,8 +112,6 @@ fn layout_row(row: &[SizedEntry], rect: TreemapRect, placed: &mut Vec<PlacedEntr
     }
 }
 
-/// Squarified treemap (Bruls, Huizing and van Wijk): entries sorted by
-/// value, then by id, so the same input always gives the same layout.
 pub fn squarify(entries: &[TreemapEntry], rect: TreemapRect) -> Vec<PlacedEntry> {
     let positive = entries.iter().filter(|entry| entry.value > 0.0);
     let mut sorted: Vec<TreemapEntry> = positive.cloned().collect();

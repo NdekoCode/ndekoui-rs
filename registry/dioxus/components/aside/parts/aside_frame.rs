@@ -7,8 +7,6 @@ use crate::components::ui::sheet::{
     Sheet, SheetClose, SheetContent, SheetDescription, SheetSide, SheetTitle, SheetTrigger,
 };
 
-/// Where an aside's content is drawn: open in the page as a preview, or
-/// inside the real sheet.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AsideHost {
     #[default]
@@ -16,7 +14,6 @@ pub enum AsideHost {
     Sheet,
 }
 
-/// Where the content around the caller is drawn.
 pub fn use_aside_host() -> AsideHost {
     let given = try_use_context::<AsideHost>();
     given.unwrap_or_default()
@@ -30,19 +27,14 @@ const PREVIEW: &str = "surface-raised flex w-full max-w-sm flex-col overflow-hid
 
 const SHEET: &str = "gap-0 p-0 [--aside-surface:var(--card)]";
 
-/// The background of the surface the aside sits on, for parts that must
-/// cover what scrolls under them.
 pub const ASIDE_SURFACE: &str = "bg-[var(--aside-surface)]";
 
-/// Draws its children where `host` says, for the parts that read it.
 #[component]
 fn AsideHostScope(host: AsideHost, children: Element) -> Element {
     use_context_provider(|| host);
     children
 }
 
-/// The aside's title: the sheet's title inside the sheet, a heading in
-/// the preview.
 #[component]
 pub fn AsideTitle(#[props(into)] class: Option<String>, children: Element) -> Element {
     let host = use_aside_host();
@@ -58,8 +50,6 @@ pub fn AsideTitle(#[props(into)] class: Option<String>, children: Element) -> El
     }
 }
 
-/// The aside's description: the sheet's description inside the sheet, a
-/// paragraph in the preview.
 #[component]
 pub fn AsideDescription(#[props(into)] class: Option<String>, children: Element) -> Element {
     let host = use_aside_host();
@@ -75,8 +65,6 @@ pub fn AsideDescription(#[props(into)] class: Option<String>, children: Element)
     }
 }
 
-/// The close button of the sheet's header. The preview has nothing to
-/// close, so it draws nothing.
 #[component]
 pub fn AsideCloseButton(
     #[props(into, default = "Close panel".to_string())] label: String,
@@ -94,15 +82,11 @@ pub fn AsideCloseButton(
     }
 }
 
-/// Shows an aside open and whole on the page, with a small trigger that
-/// slides the same content in as a real sheet.
 #[component]
 pub fn AsidePreview(
     trigger_label: &'static str,
     #[props(default)] side: SheetSide,
     #[props(into)] class: Option<String>,
-    /// Draws the content, twice: open in the page, and inside the sheet the
-    /// trigger opens. Each call gives a copy with its own state.
     content: Callback<(), Element>,
 ) -> Element {
     let caller_classes = class.unwrap_or_default();

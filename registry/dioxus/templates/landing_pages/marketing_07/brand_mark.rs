@@ -1,6 +1,5 @@
 use dioxus::prelude::*;
 
-/// The Tallypot mark: a payment card on a round tile.
 #[component]
 pub fn TallypotMark() -> Element {
     rsx! {

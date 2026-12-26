@@ -40,13 +40,10 @@ const INDENT_PX: usize = 18;
 
 const GUIDE_OFFSET_PX: usize = 12;
 
-/// How long the second try of an agent takes: the script lands it that
-/// long after the retry.
 const RETRY_MS: u64 = 1600;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// Motion's own fade, which a `motion.p` with only an opacity plays.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const SUMMARY_FADE: PresenceMotion = PresenceMotion {
@@ -68,9 +65,6 @@ const SUMMARY_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The branch that ties a sub-agent to the one that started it draws
-/// itself when the row arrives: the stem grows down from the parent, then
-/// the twig reaches the row. Two transitions on `scale`.
 const STEM_DRAW: &str =
     "origin-top transition-[scale] duration-300 ease-(--ease-out-strong) starting:scale-y-0";
 
@@ -80,7 +74,6 @@ const TWIG_DRAW: &str = "origin-left transition-[scale] delay-150 duration-200 e
 
 const ROW_CLASS: &str = "group/row hover:bg-foreground/[0.025] focus-visible:ring-ring/25 overflow-hidden rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-inset";
 
-/// A visible row of the tree.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct TreeRow {
     agent: RunAgent,
@@ -335,7 +328,6 @@ fn attempt_in(attempts: &BTreeMap<String, u32>, agent_id: &str) -> u32 {
     attempt.copied().unwrap_or(1)
 }
 
-/// The summary of a folded row keeps its last words while it fades out.
 fn kept_summary_of(row: &TreeRow, previous: Option<&String>) -> String {
     let has_hidden = !row.hidden.is_empty();
     let shows_summary = row.is_folded && has_hidden;
@@ -345,16 +337,12 @@ fn kept_summary_of(row: &TreeRow, previous: Option<&String>) -> String {
     previous.cloned().unwrap_or_default()
 }
 
-/// The inside of a row: its branch, its agent and state, its actions, and
-/// the cost and time of its branch.
 #[component]
 fn TreeRowContent(
     row: TreeRow,
     attempt: u32,
     approvals: Vec<ApprovalRequest>,
     is_still: bool,
-    /// False for the rows the tree was first shown with: they are there,
-    /// they do not arrive.
     draws_branch: bool,
     is_approve_pressed: bool,
     is_retry_pressed: bool,
@@ -477,8 +465,6 @@ fn row_with_id(rows: &[TreeRow], agent_id: &str) -> Option<(usize, TreeRow)> {
     Some((index, row))
 }
 
-/// A crew as a tree of who started whom, with the cost and time of each
-/// branch: fold a branch, approve or retry from the keyboard.
 #[component]
 pub fn Agent05() -> Element {
     let timeouts = use_timeouts();
@@ -558,14 +544,12 @@ pub fn Agent05() -> Element {
     }
 }
 
-/// Moves focus to the row of an agent, once the page has drawn it.
 fn focus_agent_row(mut focused_id: Signal<Option<String>>, agent_id: String) {
     let selector = format!("[data-agent-row=\"{agent_id}\"]");
     focused_id.set(Some(agent_id));
     focus_later(selector);
 }
 
-/// Moves focus to the row at `index`, when there is one.
 fn focus_row_at(focused_id: Signal<Option<String>>, rows: &[TreeRow], index: Option<usize>) {
     let row = index.and_then(|position| rows.get(position));
     let Some(row) = row else {
@@ -574,8 +558,6 @@ fn focus_row_at(focused_id: Signal<Option<String>>, rows: &[TreeRow], index: Opt
     focus_agent_row(focused_id, row.agent.id.clone());
 }
 
-/// Once a person folds or unfolds, every row that shows up arrives: none
-/// is quiet any more.
 fn fold_in(
     mut folded: Signal<Vec<String>>,
     mut quiet_ids: Signal<Vec<String>>,
@@ -587,32 +569,22 @@ fn fold_in(
     quiet_ids.set(Vec::new());
 }
 
-/// A key the tree acts on, and the row it was pressed on.
 #[derive(Clone)]
 struct RowKey {
     event: KeyboardEvent,
     agent_id: String,
 }
 
-/// The tree of agents, each under the one that started it: arrows move and
-/// fold, Enter toggles, A approves and R retries the focused row.
 #[component]
 fn AgentTree(
     agents: Vec<RunAgent>,
     #[props(default)] approvals: Vec<ApprovalRequest>,
-    /// How many times each agent ran. From the second, its row says it was
-    /// retried.
-    #[props(default)]
-    attempts: BTreeMap<String, u32>,
+    #[props(default)] attempts: BTreeMap<String, u32>,
     on_approve: Option<EventHandler<String>>,
     on_retry: Option<EventHandler<String>>,
     #[props(default)] default_folded: Vec<String>,
-    /// The agent whose Approve a demonstration holds down.
-    #[props(default)]
-    pressed_approve_id: Option<String>,
-    /// The agent whose Retry a demonstration holds down.
-    #[props(default)]
-    pressed_retry_id: Option<String>,
+    #[props(default)] pressed_approve_id: Option<String>,
+    #[props(default)] pressed_retry_id: Option<String>,
     #[props(into, default = String::from("Agents"))] label: String,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -762,7 +734,6 @@ fn AgentTree(
     }
 }
 
-/// One row of the tree, entering, at rest or leaving.
 #[component]
 fn TreeItem(
     row: TreeRow,
@@ -912,8 +883,6 @@ fn status_patch(status: AgentState, task: &str, cost_usd: f64) -> RunAgentPatch 
     }
 }
 
-/// An agent joins idle and starts in the same batch, so its clock is
-/// stamped from the moment it shows up.
 fn joined(agent: RunAgent) -> Vec<RunEvent> {
     let starting = RunAgentPatch {
         status: Some(AgentState::Running),
@@ -927,7 +896,6 @@ fn joined(agent: RunAgent) -> Vec<RunEvent> {
     vec![RunEvent::AgentAdded(idle), starting]
 }
 
-/// What the tree shows, as the script and the person move it.
 #[derive(Clone, Debug, PartialEq)]
 struct TreeState {
     run: RunSnapshot,
@@ -980,7 +948,6 @@ fn with_approval(state: &TreeState, approval_id: &str, now: f64) -> TreeState {
     }
 }
 
-/// A second try starts its clock again: the end of the first try goes.
 fn without_end(run: RunSnapshot, agent_id: &str) -> RunSnapshot {
     let mut next = run;
     for agent in next.agents.iter_mut() {
@@ -1012,8 +979,6 @@ fn with_retry(state: &TreeState, agent_id: &str, now: f64) -> TreeState {
     TreeState { run, attempts }
 }
 
-/// The script and the hand of a person may both land the same retry: only
-/// the first one counts.
 fn with_retry_landed(state: &TreeState, agent_id: &str, now: f64) -> TreeState {
     let agent = agent_of(state, agent_id);
     let is_running = agent.is_some_and(|agent| agent.status == AgentState::Running);
@@ -1046,7 +1011,6 @@ fn apply_at(state: &TreeState, action: &TreeAction, now: f64) -> TreeState {
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream it.
 fn reducer(state: &TreeState, action: &TreeAction) -> TreeState {
     apply_at(state, action, now_ms())
 }

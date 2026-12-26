@@ -16,22 +16,16 @@ use crate::components::ui::animated_size::{AnimatedSize, SizeAxis};
 
 const TOOLTIP_DELAY_MS: u32 = 400;
 
-/// Long enough for the pointer to cross the gap between two triggers of one gliding tooltip.
 pub const TOOLTIP_GLIDE_CLOSE_DELAY: u32 = 120;
 
 const BUBBLE: &str = "relative max-w-64 rounded-lg px-2 py-1 text-xs font-medium leading-snug text-balance text-popover-foreground [--tooltip-top:var(--popover)] [--tooltip-bottom:color-mix(in_oklab,var(--popover),var(--primary)_9%)] bg-linear-to-b from-(--tooltip-top) to-(--tooltip-bottom) hairline-ring ring-border shadow-md shadow-black/6 origin-(--transform-origin) transition-[opacity,scale] duration-[125ms] ease-(--ease-out-strong) data-starting-style:scale-[0.97] data-starting-style:opacity-0 data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:transition-none";
 
 const ARROW: &str = "flex fill-(--tooltip-bottom) stroke-border data-[side=bottom]:-top-[6px] data-[side=bottom]:fill-(--tooltip-top) data-[side=top]:-bottom-[6px] data-[side=top]:rotate-180 data-[side=left]:-right-[9px] data-[side=left]:rotate-90 data-[side=right]:-left-[9px] data-[side=right]:-rotate-90";
 
-/// The first open does not glide: the positioner places the popup while it
-/// still holds transitions off. `data-instant` covers the provider's
-/// instant phase and cursor tracking.
 pub const TOOLTIP_GLIDE: &str = "transition-[top,left,right,bottom,transform] duration-200 ease-(--ease-out-strong) data-closed:transition-none data-instant:transition-none";
 
-/// The arrow remounts when the side changes, so it fades in on its new edge instead of jumping round a corner.
 const ARROW_GLIDE: &str = "transition-[left,top,opacity] duration-[200ms,200ms,125ms] ease-(--ease-out-strong) starting:opacity-0 data-instant:transition-none";
 
-/// The bubble's `max-w-64` minus its padding, so a long label still wraps inside the resizing box.
 const GLIDE_LABEL_MAX_WIDTH: &str = "max-w-62";
 
 fn positioner_class_of(glide: bool) -> String {
@@ -48,7 +42,6 @@ fn arrow_class_of(glide: bool) -> String {
     cn(&[ARROW])
 }
 
-/// Groups the tooltips inside it: once one is open, the next opens at once.
 #[component]
 pub fn TooltipProvider(
     #[props(default = TOOLTIP_DELAY_MS)] delay: u32,
@@ -61,7 +54,6 @@ pub fn TooltipProvider(
     }
 }
 
-/// A tooltip: its trigger and its content.
 #[component]
 pub fn Tooltip(
     open: Option<bool>,
@@ -85,11 +77,6 @@ pub fn Tooltip(
     }
 }
 
-/// The element the tooltip describes. Attributes the caller adds land on
-/// its button. `button_disabled` and `focusable_when_disabled` are a render
-/// `Button`'s `disabled` and `focusableWhenDisabled`; `plain` draws it as a
-/// render `<button type="button">`, without a `tabindex`; `render` draws it
-/// as another part's element, which takes its `data-slot` too.
 #[component]
 pub fn TooltipTrigger(
     #[props(into)] class: Option<String>,
@@ -133,9 +120,6 @@ pub fn TooltipTrigger(
     }
 }
 
-/// The element the tooltip describes when it also opens the dropdown menu
-/// it is drawn in, as a `TooltipTrigger` whose `render` is a
-/// `DropdownMenuTrigger`.
 #[component]
 pub fn TooltipMenuTrigger(
     #[props(into)] class: Option<String>,
@@ -149,12 +133,10 @@ pub fn TooltipMenuTrigger(
     }
 }
 
-/// One handle per mounted component, so two copies of a demo never share an open state.
 pub fn use_tooltip_handle<P: std::any::Any + Clone>() -> TooltipHandle<P> {
     ndekoui_dioxus::tooltip::use_tooltip_handle()
 }
 
-/// The label, eased to its size when the tooltip glides.
 fn tooltip_body(glide: bool, children: Element) -> Element {
     if !glide {
         return children;
@@ -164,7 +146,6 @@ fn tooltip_body(glide: bool, children: Element) -> Element {
     }
 }
 
-/// The arrow, drawn again when the side changes.
 fn arrow_of(side_name: &'static str, class: String) -> Element {
     rsx! {
         TooltipArrow { key: "{side_name}", class,
@@ -184,8 +165,6 @@ fn arrow_of(side_name: &'static str, class: String) -> Element {
     }
 }
 
-/// The tooltip's bubble, with its arrow. `glide` moves it to the next
-/// trigger of a shared tooltip and eases it to the size of its label.
 #[component]
 pub fn TooltipContent(
     #[props(into)] class: Option<String>,
@@ -199,7 +178,6 @@ pub fn TooltipContent(
     let popup_classes = cn(&[BUBBLE, &caller_classes]);
     let positioner_class = positioner_class_of(glide);
     let arrow_class = arrow_class_of(glide);
-    // The arrow remounts on a new side.
     let arrow_key = side.as_str();
     rsx! {
         TooltipPortal {

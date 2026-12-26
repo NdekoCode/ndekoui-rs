@@ -57,9 +57,6 @@ const ENTER: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const EXIT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// The spring AnimatedSize resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the surrounding
-/// layout follows, instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const HEIGHT_PRESENCE: PresenceMotion = PresenceMotion {
@@ -112,8 +109,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// What one key shows: the swap keeps the last content of a key that
-/// leaves, as the React part keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct SwapContent {
     key: String,
@@ -124,16 +119,8 @@ fn key_of_content(content: &SwapContent) -> String {
     content.key.clone()
 }
 
-/// Content that becomes another: the old one shrinks out of focus while
-/// the new one settles in its place. The leaving content keeps what it
-/// showed.
 #[component]
-pub fn Swap(
-    /// Changes when the content becomes another one.
-    #[props(into)]
-    swap_key: String,
-    children: Element,
-) -> Element {
+pub fn Swap(#[props(into)] swap_key: String, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = swap_variants_of(should_reduce_motion());
     let content = SwapContent {
@@ -156,7 +143,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -172,8 +158,6 @@ fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// A text that becomes another: the old words blur out while the new ones
-/// settle.
 #[component]
 pub fn MorphText(#[props(into)] text: String) -> Element {
     rsx! {
@@ -181,8 +165,6 @@ pub fn MorphText(#[props(into)] text: String) -> Element {
     }
 }
 
-/// A block that opens to its height as it arrives and closes as it
-/// leaves, or only fades under reduced motion.
 pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -190,7 +172,6 @@ pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     HEIGHT_PRESENCE
 }
 
-/// A block that fades in and out in place.
 pub fn fade_presence() -> PresenceMotion {
     FADE_PRESENCE
 }

@@ -18,12 +18,10 @@ const RESTING: &str = "translateX(0px) translateY(0px) translateZ(0px) scale(1) 
 
 const LETTER_STYLE: &str = "color:var(--base-color);transform:none";
 
-/// How long the wave rests between two rounds, in seconds per letter.
 const REST_PER_LETTER: f64 = 0.05;
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 
-/// How the wave runs through the letters, and where it takes each one.
 #[derive(Clone, PartialEq)]
 struct Wave {
     duration: f64,
@@ -32,8 +30,6 @@ struct Wave {
     peak: String,
 }
 
-/// The keyframes of one property: its rest, its peak, its rest again. The
-/// round holds its last keyframe for the rest between two rounds.
 fn track_of(
     wave: &Wave,
     property: &'static str,
@@ -59,8 +55,6 @@ fn track_of(
     }
 }
 
-/// What the letter at `index` plays. Under reduced motion it stays in place
-/// and only its color follows the wave.
 fn plan_of(wave: &Wave, index: usize, count: usize, should_reduce_motion: bool) -> KeyframeLoop {
     let color = track_of(wave, "color", [BASE_COLOR, PEAK_COLOR], index, count);
     let mut tracks = vec![color];
@@ -71,41 +65,17 @@ fn plan_of(wave: &Wave, index: usize, count: usize, should_reduce_motion: bool) 
     KeyframeLoop { tracks }
 }
 
-/// A text whose letters rise, turn and light up one after the other, in a
-/// wave without end. Set `--base-color` and `--base-gradient-color` in
-/// `class` to change its colors. Under reduced motion the letters stay in
-/// place and only their color follows the wave.
 #[component]
 pub fn TextShimmerWave(
-    /// The text the wave runs through.
-    #[props(into)]
-    text: String,
+    #[props(into)] text: String,
     #[props(into)] class: Option<String>,
-    /// How long a letter takes to rise and come back, in seconds.
-    #[props(default = 1.0)]
-    duration: f64,
-    /// How far a letter comes forward at its peak, in pixels.
-    #[props(default = 10.0)]
-    z_distance: f64,
-    /// How far a letter moves sideways at its peak, in pixels.
-    #[props(default = 2.0)]
-    x_distance: f64,
-    /// How far a letter moves down at its peak, in pixels: below 0, it
-    /// rises.
-    #[props(default = -2.0)]
-    y_distance: f64,
-    /// How fast the wave goes from one letter to the next: 2 is twice as
-    /// fast.
-    #[props(default = 1.0)]
-    spread: f64,
-    /// The size of a letter at its peak: 1 keeps its size.
-    #[props(default = 1.1)]
-    scale_distance: f64,
-    /// How far a letter turns at its peak, in degrees.
-    #[props(default = 10.0)]
-    rotate_y_distance: f64,
-    /// How a letter moves to its peak and back, instead of `duration` with
-    /// an ease in and out.
+    #[props(default = 1.0)] duration: f64,
+    #[props(default = 10.0)] z_distance: f64,
+    #[props(default = 2.0)] x_distance: f64,
+    #[props(default = -2.0)] y_distance: f64,
+    #[props(default = 1.0)] spread: f64,
+    #[props(default = 1.1)] scale_distance: f64,
+    #[props(default = 10.0)] rotate_y_distance: f64,
     transition: Option<Transition>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -136,7 +106,6 @@ pub fn TextShimmerWave(
     }
 }
 
-/// One letter of the wave.
 #[component]
 fn WaveLetter(character: char, plan: KeyframeLoop) -> Element {
     let looped = use_keyframe_loop(&plan);

@@ -5,7 +5,6 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// The two looks of the element, out of view and in view.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct InViewVariants {
     pub hidden: Target,
@@ -13,7 +12,6 @@ pub struct InViewVariants {
 }
 
 impl InViewVariants {
-    /// A fade.
     pub const FADE: Self = Self {
         hidden: Target {
             opacity: Some(0.0),
@@ -26,8 +24,6 @@ impl InViewVariants {
     };
 }
 
-/// What the elements inside an `InView` read to move with it, as motion
-/// hands its variants down.
 #[derive(Clone, Copy)]
 pub struct InViewState {
     view: ElementInView,
@@ -35,31 +31,18 @@ pub struct InViewState {
 }
 
 impl InViewState {
-    /// Whether the `InView` shows its visible look.
     pub fn is_visible(&self) -> bool {
         let is_viewed = self.is_viewed;
         self.view.is_in_view() || is_viewed()
     }
 }
 
-/// Moves its content from a hidden look to a visible one as it comes into
-/// view, and back as it leaves, unless `once` or `view_options` keep it
-/// visible. Under reduced motion only the fades and blurs are played.
 #[component]
 pub fn InView(
-    /// The hidden and the visible look: a fade by default.
-    #[props(default = InViewVariants::FADE)]
-    variants: InViewVariants,
-    /// How it moves between them. By default each property takes motion's
-    /// own transition.
+    #[props(default = InViewVariants::FADE)] variants: InViewVariants,
     transition: Option<Transition>,
-    /// When it counts as in view: the area, its margin, the share that must
-    /// show, and whether it is seen once for all.
-    #[props(default)]
-    view_options: InViewOptions,
-    /// Stays visible once the move to the visible look has ended.
-    #[props(default)]
-    once: bool,
+    #[props(default)] view_options: InViewOptions,
+    #[props(default)] once: bool,
     children: Element,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

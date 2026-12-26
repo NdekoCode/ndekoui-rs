@@ -1,9 +1,3 @@
-//! The engine of the glyph field, as page JavaScript that follows
-//! `GLYPH_PAINT_JS`.
-
-/// `createGlyphField(canvas, host)`: one canvas behind the content of
-/// `host`. The lens follows the pointer over `host`, a press on empty
-/// space sends a ripple, and nothing is drawn while nothing moves.
 pub const GLYPH_ENGINE_JS: &str = r#"
 const POINTER_EASE_S = 0.12;
 const DEMO_EASE_S = 0.38;

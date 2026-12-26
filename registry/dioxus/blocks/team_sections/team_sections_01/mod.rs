@@ -15,12 +15,8 @@ use self::data::{MEMBERS, SECTION};
 use self::member_card::MemberCard;
 use self::opening_card::OpeningCard;
 
-/// From two columns on, this card sits in the last row, so opening its bio
-/// moves no other card.
 const SHOWN_ID: &str = "mei";
 
-/// The open bios: `None` until someone opens one, so closed while the
-/// demonstration plays and one open under reduced motion.
 type OpenIds = Option<Vec<&'static str>>;
 
 fn open_ids_of(state: &OpenIds, should_reduce_motion: bool) -> Vec<&'static str> {
@@ -42,9 +38,6 @@ fn with_toggled(ids: &[&'static str], id: &'static str, is_open: bool) -> Vec<&'
     others
 }
 
-/// A grid of the team, each card with a bio that opens in place, and one
-/// dashed seat for the role still open. A demonstration opens one bio and
-/// closes it again until the first press.
 #[component]
 pub fn TeamSections01() -> Element {
     let mut state = use_signal(|| None::<Vec<&'static str>>);

@@ -93,7 +93,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Hairlines between the columns as well as the rows.
 #[component]
 pub fn Table05() -> Element {
     rsx! {

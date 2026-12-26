@@ -20,8 +20,6 @@ const SLIDE_THRESHOLD_PX: f64 = 6.0;
 
 const TRIGGER: &str = "bg-card hairline-ring ring-foreground/12 flex h-8 w-full cursor-pointer touch-none items-center justify-between gap-2 rounded-md px-2 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:bg-foreground/[0.04] dark:ring-foreground/15 outline-none select-none focus-visible:ring-ring/25 focus-visible:ring-[3px]";
 
-/// Keeps the pointer on the trigger marked `__ID__` while it slides, as
-/// `setPointerCapture` does in React.
 const CAPTURE_POINTER: &str = r#"
 const trigger = document.getElementById("__ID__");
 if (trigger) {
@@ -61,7 +59,6 @@ const fn list_motion(enter_scale: f64) -> PresenceMotion {
 const LIST_MOTION: PresenceMotion = list_motion(0.96);
 const STILL_LIST_MOTION: PresenceMotion = list_motion(1.0);
 
-/// Where a press on the trigger started, and whether it has slid since.
 #[derive(Clone, Copy)]
 struct Press {
     x: f64,
@@ -87,8 +84,6 @@ fn origin_y_of(index: usize) -> f64 {
     LISTBOX_PADDING_PX + rows_above + row_center
 }
 
-/// The list opens over its trigger with the current row in the trigger's
-/// place.
 fn list_style_of(index: usize) -> String {
     let top = list_top_of(index);
     let origin = origin_y_of(index);
@@ -103,8 +98,6 @@ fn shown_id_of(is_mounted: bool, id: &str) -> Option<String> {
     None
 }
 
-/// A select whose list opens over its trigger: press, slide to a row and
-/// let go to pick it, or open it with a tap or the keyboard.
 #[component]
 fn SlideSelect(
     #[props(into)] label: String,
@@ -244,7 +237,6 @@ fn SlideSelect(
     }
 }
 
-/// A setting of the event.
 #[derive(Clone, Copy, PartialEq)]
 enum SettingId {
     Repeat,
@@ -360,8 +352,6 @@ const NO_HIGHLIGHTS: Highlights = [None, None, None];
 
 const RESTING_VALUES: Values = ["week", "15", "home"];
 
-/// Three settings of a new event, each a select that opens over its
-/// trigger, played on their own until a person takes over.
 #[component]
 pub fn Select52() -> Element {
     let mut values = use_signal(|| RESTING_VALUES);

@@ -22,7 +22,6 @@ const DOLLARS: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// An amount in dollars and cents, as `Intl.NumberFormat` writes it in USD.
 pub fn dollars_of(amount: f64) -> String {
     let format = NumberFormat::new(NumberLocale::EnUs, &DOLLARS);
     let Ok(format) = format else {
@@ -57,7 +56,6 @@ fn status_variant_of(status: InvoiceStatus) -> BadgeVariant {
     }
 }
 
-/// The name follows the state of the button, so it always holds the words it shows.
 fn download_label_of(status: DownloadStatus, invoice_id: &str) -> String {
     let labels = download_labels();
     let words = labels.of(morph_of(status));
@@ -105,7 +103,6 @@ fn InvoiceRow(
     }
 }
 
-/// A wide table scrolls inside its own frame on a phone, never the page.
 #[component]
 pub fn Invoices(
     downloads: BTreeMap<&'static str, DownloadStatus>,

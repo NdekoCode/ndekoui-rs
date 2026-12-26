@@ -19,7 +19,6 @@ fn media_class_of(index: usize) -> &'static str {
     ""
 }
 
-/// `DEMOS[id]`.
 fn demo_of(id: AbilityId) -> Element {
     match id {
         AbilityId::Plan => rsx! {
@@ -43,8 +42,6 @@ fn AbilityDemo(id: AbilityId) -> Element {
     }
 }
 
-/// The three abilities, each beside a small demonstration that plays on
-/// sample data.
 #[component]
 pub fn Abilities() -> Element {
     rsx! {

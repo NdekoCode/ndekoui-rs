@@ -8,7 +8,6 @@ use crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};
 
 use super::parts::collapse::surface_collapse_of;
 
-/// A new version to install now or later.
 #[component]
 pub fn Notification16() -> Element {
     let mut is_visible = use_signal(|| true);

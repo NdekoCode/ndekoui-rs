@@ -40,7 +40,6 @@ fn reply_at(count: usize) -> &'static str {
     REPLIES[index]
 }
 
-/// Turns the turn `id` into a reply with `status` and `text`.
 fn with_reply(turns: &mut [ChatTurn], id: &str, status: ReplyStatus, text: &str) {
     for turn in turns.iter_mut() {
         if turn.id() != id {
@@ -71,8 +70,6 @@ fn change_feedback(mut feedback: Signal<FeedbackByTurn>, id: String, choice: Opt
     feedback.with_mut(|current| with_feedback(current, id, choice));
 }
 
-/// The state of the conversation that sending, streaming and stopping
-/// change together.
 #[derive(Clone, Copy)]
 struct Conversation {
     turns: Signal<Vec<ChatTurn>>,
@@ -177,8 +174,6 @@ impl Conversation {
     }
 }
 
-/// One turn of the conversation, opening its height as it comes and
-/// closing it as it goes.
 #[component]
 fn TurnRow(
     turn: ChatTurn,
@@ -217,9 +212,6 @@ fn TurnRow(
     }
 }
 
-/// A conversation about a page: the reader's questions and the assistant's
-/// replies, each reply thinking, then streaming in word by word, with a
-/// composer that sends on Enter and stops a reply on its way.
 #[component]
 pub fn Chat01() -> Element {
     let turns = use_signal(seed_turns);

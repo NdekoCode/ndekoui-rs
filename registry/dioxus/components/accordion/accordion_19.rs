@@ -124,7 +124,6 @@ fn AnswerRow(answer: &'static Answer) -> Element {
     }
 }
 
-/// Each question opens on follow-up questions that open on their own.
 #[component]
 pub fn Accordion19() -> Element {
     let default_value = vec!["export".to_string()];

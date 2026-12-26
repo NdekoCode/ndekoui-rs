@@ -161,7 +161,6 @@ const GRID_ROW: &str = "*:border-border [&>:not(:last-child)]:hairline-r";
 
 const VERTICAL_LABEL: &str = "relative left-[calc(50%-0.5rem)] block rotate-180 leading-4 whitespace-nowrap [text-orientation:sideways] [writing-mode:vertical-rl]";
 
-/// Every availability of a feature: desktop first, then mobile.
 fn availabilities_of(feature: &'static Feature) -> impl Iterator<Item = &'static Availability> {
     let desktop = feature.desktop.iter();
     desktop.chain(feature.mobile.iter())
@@ -182,7 +181,6 @@ fn availability_mark(since: Option<&'static str>) -> Element {
     }
 }
 
-/// Grouped platform columns with a mark and a version for each feature.
 #[component]
 pub fn Table11() -> Element {
     let first = &FEATURES[0];

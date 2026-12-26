@@ -132,8 +132,6 @@ fn name_row(_item: TreeItemInstance) -> Element {
     }
 }
 
-/// A checkbox at the end of each row, folders following their items, and a
-/// count that rolls as boxes change.
 #[component]
 pub fn Tree13() -> Element {
     let tree = use_tree_with(tree_config(), tree_features());

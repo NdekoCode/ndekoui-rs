@@ -15,17 +15,14 @@ const GROUP_LAYOUT: &str = "flex h-8 items-stretch overflow-hidden";
 
 const GROUP_FOCUS: &str = "focus-within:border-foreground/30 focus-within:ring-ring/25 dark:focus-within:border-foreground/25 focus-within:ring-[3px]";
 
-/// The class react-phone-number-input gives its root.
 const PHONE_INPUT: &str = "PhoneInput";
 
 const NUMBER_INPUT: &str = "placeholder:text-muted-foreground/75 h-full min-w-0 flex-1 bg-transparent px-2.5 outline-none PhoneInputInput";
 
 const COUNTRY_SELECT: &str = "text-muted-foreground hover:bg-foreground/[0.03] hover:text-foreground border-foreground/12 dark:border-foreground/15 relative flex shrink-0 items-center border-e-(length:--hairline) ps-2.5 pe-2 transition-colors has-disabled:pointer-events-none has-disabled:opacity-50";
 
-/// Without a country the swap keys on React's `String(undefined)`.
 const NO_COUNTRY_KEY: &str = "undefined";
 
-/// E.164 numbers hold at most 15 digits, calling code included.
 const MAX_DIGITS: usize = 15;
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
@@ -74,23 +71,18 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A country of the list: its code, its English name and its calling code,
-/// as react-phone-number-input lists them.
 struct Country {
     code: &'static str,
     name: &'static str,
     calling_code: &'static str,
 }
 
-/// A country's flag from country-flag-icons (3x2): its view box and what
-/// the `<svg>` holds.
 struct Flag {
     code: &'static str,
     view_box: &'static str,
     body: &'static str,
 }
 
-/// How a national number is grouped, as rust-ui's `PhoneFormat`.
 struct PhoneFormat {
     groups: &'static [usize],
     max_digits: usize,
@@ -107,8 +99,6 @@ fn country_of(code: &str) -> Option<&'static Country> {
     COUNTRIES.iter().find(|country| country.code == code)
 }
 
-/// The groups of a country's national number, as rust-ui's
-/// `PhoneFormat::for_country` lists them.
 fn format_of(code: &str) -> PhoneFormat {
     match code {
         "US" | "CA" | "BS" | "BB" | "DO" | "JM" | "TT" => PhoneFormat {
@@ -158,8 +148,6 @@ fn format_of(code: &str) -> PhoneFormat {
     }
 }
 
-/// The digits in groups, as rust-ui's `PhoneFormat::format`: the digits
-/// past the last group follow it.
 fn grouped_of(digits: &str, groups: &[usize]) -> String {
     let mut grouped = String::new();
     let mut rest = digits;
@@ -179,8 +167,6 @@ fn grouped_of(digits: &str, groups: &[usize]) -> String {
     grouped
 }
 
-/// The country a calling code dials: the main one, as libphonenumber's
-/// metadata names it, when several countries share it.
 fn country_of_calling_code(calling_code: &str) -> Option<&'static str> {
     let shared = MAIN_COUNTRIES
         .iter()
@@ -194,8 +180,6 @@ fn country_of_calling_code(calling_code: &str) -> Option<&'static str> {
     single.map(|country| country.code)
 }
 
-/// The country the digits dial: the chosen one while its calling code
-/// still leads them, else the one of the longest calling code that leads.
 fn detected_of(digits: &str, chosen: Option<&'static str>) -> Option<&'static str> {
     let chosen_country = chosen.and_then(country_of);
     if let Some(country) = chosen_country {
@@ -216,13 +200,11 @@ fn detected_of(digits: &str, chosen: Option<&'static str>) -> Option<&'static st
     None
 }
 
-/// The digits of what was typed, at most as many as E.164 allows.
 fn digits_of(typed: &str) -> String {
     let digits = typed.chars().filter(char::is_ascii_digit);
     digits.take(MAX_DIGITS).collect()
 }
 
-/// The digits cut to the country's calling code and national length.
 fn capped_of(digits: String, country: Option<&'static str>) -> String {
     let Some(country) = country.and_then(country_of) else {
         return digits;
@@ -233,8 +215,6 @@ fn capped_of(digits: String, country: Option<&'static str>) -> String {
     kept.collect()
 }
 
-/// The number as the field shows it: `+`, the calling code, then the
-/// national number in groups.
 fn shown_of(digits: &str, country: Option<&'static str>) -> String {
     if digits.is_empty() {
         return String::new();
@@ -266,8 +246,6 @@ fn option_label_of(country: &Country) -> String {
     format!("{} +{}", country.name, country.calling_code)
 }
 
-/// A phone number field: a country picker showing the flag of the country
-/// the number dials, before the number in its international form.
 #[component]
 pub fn Input47() -> Element {
     let mut digits = use_signal(String::new);
@@ -352,8 +330,6 @@ pub fn Input47() -> Element {
     }
 }
 
-/// One flag of the swap, entering and leaving its place: the country's
-/// flag titled with its code, else a phone icon.
 #[component]
 fn FlagRow(
     country: Option<&'static str>,
@@ -385,10 +361,6 @@ fn FlagRow(
         }
     }
 }
-
-// The tables below are generated from the React render of the list,
-// country-flag-icons 1.6.20 (3x2) and libphonenumber-js 1.13.15 metadata
-// (S/tmp/agents/e-misc2/phone-data.py).
 
 const COUNTRIES: [Country; 245] = [
     Country {

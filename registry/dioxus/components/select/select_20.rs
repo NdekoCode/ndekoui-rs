@@ -29,17 +29,14 @@ const FRAMEWORKS: [Framework; 4] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn framework_item_label(row: &Framework) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `FRAMEWORKS`.
 fn frameworks_item_labels() -> Vec<ItemLabel> {
     FRAMEWORKS.iter().map(framework_item_label).collect()
 }
 
-/// An invalid field with the message that says how to fix it.
 #[component]
 pub fn Select20() -> Element {
     let items = frameworks_item_labels();

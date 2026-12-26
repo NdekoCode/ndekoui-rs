@@ -11,7 +11,6 @@ use crate::components::ui::tooltip::{
     TooltipProvider, TooltipStore, TooltipTrigger, use_tooltip_handle,
 };
 
-/// One way the camera pans, with the hint its tooltip shows.
 #[derive(Clone, Copy)]
 struct PanDirection {
     label: &'static str,
@@ -58,7 +57,6 @@ const PAN_DOWN: PanDirection = PanDirection {
     class: "col-start-2",
 };
 
-/// The side the tooltip opens on: the direction's own, else the top.
 fn side_of(direction: Option<PanDirection>) -> Side {
     let Some(direction) = direction else {
         return Side::Top;
@@ -66,7 +64,6 @@ fn side_of(direction: Option<PanDirection>) -> Side {
     direction.side
 }
 
-/// A pan button that hands its direction to the shared tooltip.
 fn pan_button(direction: PanDirection, pan_hint: TooltipHandle<PanDirection>) -> Element {
     let button_class = button_variants(ButtonVariant::Outline, ButtonSize::Icon);
     let class = cn(&[&button_class, direction.class]);
@@ -83,8 +80,6 @@ fn pan_button(direction: PanDirection, pan_hint: TooltipHandle<PanDirection>) ->
     }
 }
 
-/// A camera pad: one tooltip glides between the four pan buttons and opens
-/// on the side each one points to.
 #[component]
 pub fn Tooltip07() -> Element {
     let pan_hint = use_tooltip_handle::<PanDirection>();

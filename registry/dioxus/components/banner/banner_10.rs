@@ -17,7 +17,6 @@ const SECONDS_PER_HOUR: i64 = 3600;
 
 const EMPTY_DIGITS: &str = "--";
 
-/// Sends the seconds from now to the next midnight of the page's time zone.
 const READ_SECONDS_UNTIL_MIDNIGHT: &str = r#"
 const epochSecond = Math.floor(Date.now() / 1000);
 const midnight = new Date(epochSecond * 1000);
@@ -75,7 +74,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
 
 const TIMER: &str = "bg-card hairline-ring ring-border hairline-divide-x divide-border flex h-7 items-center rounded-md text-[13px] tabular-nums";
 
-/// The hours, minutes and seconds left, as two digits each.
 struct Countdown {
     hours: String,
     minutes: String,
@@ -89,7 +87,6 @@ fn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     COLLAPSE_VARIANTS
 }
 
-/// The seconds left until the page's midnight, as the page reads them.
 async fn page_seconds_until_midnight() -> Option<i64> {
     let mut script = document::eval(READ_SECONDS_UNTIL_MIDNIGHT);
     let received = script.recv::<i64>().await;
@@ -119,8 +116,6 @@ fn countdown_of(remaining: Option<i64>) -> Countdown {
     }
 }
 
-/// A sale banner with a live countdown to midnight. The server draws empty
-/// digits; the page's clock fills them once mounted.
 #[component]
 pub fn Banner10() -> Element {
     let mut is_visible = use_signal(|| true);
@@ -128,8 +123,6 @@ pub fn Banner10() -> Element {
     let collapse_variants = collapse_variants_of(should_reduce_motion());
     let presence = use_presence(is_visible(), collapse_variants);
     let mut remaining = use_signal(|| None::<i64>);
-    // Effects run after mount, and never on the server. The task, and its
-    // ticker with it, ends with the component.
     use_effect(move || {
         spawn(async move {
             let mut ticker = Ticker::every_ms(SECOND_MS);

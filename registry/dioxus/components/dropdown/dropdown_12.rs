@@ -11,7 +11,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenuSeparator, DropdownMenuTrigger,
 };
 
-/// The avatar itself opens the account menu.
 #[component]
 pub fn Dropdown12() -> Element {
     let class = cn(&[

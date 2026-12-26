@@ -5,7 +5,6 @@ use super::data::{
 };
 use super::trend_chart::TrendPoint;
 
-/// One figure of the band: its total over the period and the line that explains it.
 #[derive(Clone, PartialEq)]
 pub struct MetricFigure {
     pub metric: &'static MetricDefinition,
@@ -29,7 +28,6 @@ pub fn metric_of(metric_id: MetricId) -> &'static MetricDefinition {
     metric
 }
 
-/// `Math.round`: a half goes up, toward positive infinity.
 fn js_round(value: f64) -> f64 {
     let shifted = value + 0.5;
     shifted.floor()
@@ -49,7 +47,6 @@ fn total_of(metric: &MetricDefinition, values: &[f64]) -> f64 {
     js_round(average)
 }
 
-/// A number as `Intl.NumberFormat('en')` writes it, such as `5,120`.
 fn digits_of(value: f64) -> String {
     let options = NumberFormatOptions::new();
     let format = NumberFormat::new(NumberLocale::EnUs, &options);

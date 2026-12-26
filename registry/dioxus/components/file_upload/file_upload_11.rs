@@ -38,8 +38,6 @@ const ROW_ACTION: &str = "text-muted-foreground hover:text-foreground";
 
 const TABLE_FRAME: &str = "bg-card hairline-ring ring-border overflow-hidden rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The classes of `TableRow`, for a row that fades: the part takes no
-/// mount handler, which the fade needs.
 const TABLE_ROW: &str = "hairline-b border-border hover:bg-foreground/[0.025] data-[state=selected]:bg-primary/[0.06] transition-colors";
 
 const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
@@ -66,14 +64,12 @@ const ROW_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a row of the table shows of its file.
 #[derive(Clone, Debug, PartialEq)]
 struct FileRow {
     id: String,
     name: String,
     size: u64,
     media_type: String,
-    /// The page's own URL of a picked file, to download it again.
     local_url: Option<String>,
 }
 
@@ -194,7 +190,6 @@ fn file_icon_of(kind: FileKind) -> Element {
     }
 }
 
-/// The extension in capitals, or `Unknown` for a name without one.
 fn type_label_of(name: &str) -> String {
     let Some((_, extension)) = name.rsplit_once('.') else {
         return "Unknown".to_string();
@@ -223,7 +218,6 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// A link that downloads a picked file again; a stored file has none.
 #[component]
 fn DownloadAction(url: Option<String>, name: String) -> Element {
     let Some(url) = url else {
@@ -243,7 +237,6 @@ fn DownloadAction(url: Option<String>, name: String) -> Element {
     }
 }
 
-/// One file of the table, fading in and out.
 #[component]
 fn FileTableRow(file: FileRow, presence: PresenceRow, on_remove: EventHandler<String>) -> Element {
     let presence = use_row_presence(presence, ROW_VARIANTS);
@@ -282,8 +275,6 @@ fn FileTableRow(file: FileRow, presence: PresenceRow, on_remove: EventHandler<St
     }
 }
 
-/// The table of the files kept, made when it shows, so its first rows do
-/// not enter.
 #[component]
 fn FileTable(files: Vec<FileRow>, on_remove: EventHandler<String>) -> Element {
     let list = use_presence_list(&files, |file: &FileRow| file.id.clone(), PresenceMode::Sync);
@@ -314,8 +305,6 @@ fn FileTable(files: Vec<FileRow>, on_remove: EventHandler<String>) -> Element {
     }
 }
 
-/// A drop zone that gives way to a table of its files, each with its type,
-/// its size and its actions.
 #[component]
 pub fn FileUpload11() -> Element {
     let options = FileUploadOptions {

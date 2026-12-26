@@ -36,8 +36,6 @@ const MAX_OFFSET: f64 = 10.0;
 
 const DEFAULT_OFFSET: f64 = 0.0;
 
-/// Where an axis starts: its own offset at first, the default once the
-/// position has been reset.
 fn start_offset_of(axis: &Axis, has_been_reset: bool) -> Vec<f64> {
     if has_been_reset {
         return vec![DEFAULT_OFFSET];
@@ -50,7 +48,6 @@ fn first_text_of(values: &[String]) -> String {
     first.cloned().unwrap_or_default()
 }
 
-/// One axis: its name, a slider and a field kept in step.
 #[component]
 fn AxisSlider(name: &'static str, start_offset: Vec<f64>) -> Element {
     let input_id = use_id();
@@ -104,8 +101,6 @@ fn AxisSlider(name: &'static str, start_offset: Vec<f64>) -> Element {
     }
 }
 
-/// Three axis sliders, each with its field, and a button that puts them
-/// all back at zero.
 #[component]
 pub fn Slider25() -> Element {
     let mut reset_count = use_signal(|| 0);

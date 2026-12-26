@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::aria_interactions::{FocusRing, use_focus_ring};
 
-/// What a control is being offered: nothing, a hand on it, or a press.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pose {
     Rest,
@@ -27,8 +26,6 @@ fn is_press_key(key: &str) -> bool {
     PRESS_KEYS.contains(&key)
 }
 
-/// The handlers of `use_pose`: hand each to the event of its name on an
-/// ancestor of the control, since the events reach it from inside.
 #[derive(Clone, Copy)]
 pub struct PoseHandlers {
     is_hovered: Signal<bool>,
@@ -37,8 +34,6 @@ pub struct PoseHandlers {
 }
 
 impl PoseHandlers {
-    /// The pose the control shows now. Only a focus the keyboard brought
-    /// reaches the control.
     pub fn pose(&self) -> Pose {
         let is_hovered = self.is_hovered;
         let is_pressed = self.is_pressed;
@@ -47,7 +42,6 @@ impl PoseHandlers {
         pose_of(is_pressed(), is_reached)
     }
 
-    /// `pointerenter`.
     pub fn hover_starts(&self, event: PointerEvent) {
         let is_touch = event.pointer_type() == TOUCH;
         if !is_touch {
@@ -56,7 +50,6 @@ impl PoseHandlers {
         }
     }
 
-    /// `pointerleave`.
     pub fn hover_ends(&self) {
         let mut is_hovered = self.is_hovered;
         is_hovered.set(false);
@@ -64,31 +57,26 @@ impl PoseHandlers {
         is_pressed.set(false);
     }
 
-    /// `pointerdown`.
     pub fn pointer_presses(&self) {
         let mut is_pressed = self.is_pressed;
         is_pressed.set(true);
     }
 
-    /// `pointerup` and `pointercancel`.
     pub fn pointer_releases(&self) {
         let mut is_pressed = self.is_pressed;
         is_pressed.set(false);
     }
 
-    /// `focusin`.
     pub fn focus_starts(&self) {
         self.focus.focus();
     }
 
-    /// `focusout`.
     pub fn focus_ends(&self) {
         self.focus.blur();
         let mut is_pressed = self.is_pressed;
         is_pressed.set(false);
     }
 
-    /// `keydown`.
     pub fn key_presses(&self, event: KeyboardEvent) {
         let key = event.key().to_string();
         if is_press_key(&key) {
@@ -97,7 +85,6 @@ impl PoseHandlers {
         }
     }
 
-    /// `keyup`.
     pub fn key_releases(&self, event: KeyboardEvent) {
         let key = event.key().to_string();
         if is_press_key(&key) {
@@ -107,9 +94,6 @@ impl PoseHandlers {
     }
 }
 
-/// What a control is being offered. A mouse or a pen on it, or the
-/// keyboard on it, is a hover; a press of the pointer or of Space or Enter
-/// is a press. A finger never hovers, so a touch only presses.
 pub fn use_pose() -> PoseHandlers {
     let is_hovered = use_signal(|| false);
     let is_pressed = use_signal(|| false);

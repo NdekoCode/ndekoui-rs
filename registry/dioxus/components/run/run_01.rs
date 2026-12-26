@@ -37,14 +37,10 @@ use super::parts::scenario::{
 
 const CHEVRON: &str = "text-muted-foreground size-4 shrink-0 transition-transform duration-200 ease-(--ease-out-strong)";
 
-/// A duration that ticks keeps its width, so nothing beside it shifts ten
-/// times a second.
 const TICKING_TIME: &str = "text-muted-foreground inline-block min-w-8 text-end text-xs";
 
 const RETRY_MS: u64 = 1300;
 
-/// A call that waits on a person is retried by the demonstration after this
-/// long.
 const RETRY_AFTER_MS: f64 = 2500.0;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
@@ -73,8 +69,6 @@ fn retry_word_of(status: CallStatus) -> &'static str {
     "Retried"
 }
 
-/// A running call and a finished one share one key, so the clock keeps
-/// counting instead of swapping.
 fn time_key_of(status: CallStatus) -> &'static str {
     if status == CallStatus::Queued {
         return "queued";
@@ -85,7 +79,6 @@ fn time_key_of(status: CallStatus) -> &'static str {
     "timed"
 }
 
-/// How long a call took, or the word for a call that has not started.
 #[component]
 fn CallTime(call: ToolCall) -> Element {
     let is_running = call.status == CallStatus::Running;
@@ -108,7 +101,6 @@ fn CallTime(call: ToolCall) -> Element {
     }
 }
 
-/// The title of a section of a call, with a button that copies it.
 #[component]
 fn SectionHeader(
     title: &'static str,
@@ -123,14 +115,12 @@ fn SectionHeader(
     }
 }
 
-/// What the call was given: an object, empty when nothing was given.
 fn input_of(call: &ToolCall) -> JsonValue {
     let members = call.input.clone();
     let members = members.unwrap_or_default();
     JsonValue::Object(members)
 }
 
-/// What a call was given and what it gave back, or the error it ended on.
 #[component]
 fn CallDetails(call: ToolCall) -> Element {
     let input = input_of(&call);
@@ -182,25 +172,17 @@ fn CallDetails(call: ToolCall) -> Element {
     }
 }
 
-/// The error a failed call shows keeps its last words while it leaves.
 fn kept_error_of(call: &ToolCall, previous: &str) -> String {
     let error = call.error.clone();
     error.unwrap_or_else(|| previous.to_string())
 }
 
-/// One tool call: a row that opens on its arguments and its result, says
-/// when it failed and offers a retry.
 #[component]
 fn ToolCallCard(
     call: ToolCall,
-    /// How many times the call has run. From the second, the row says it
-    /// was retried.
     attempt: u32,
     on_retry: Option<EventHandler<String>>,
-    /// One line on what came back. It slides in under the call when it is
-    /// done.
     result_line: Option<&'static str>,
-    /// Shows Retry held down, for a demonstration that presses it.
     is_retry_pressed: bool,
 ) -> Element {
     let mut is_open = use_signal(|| false);
@@ -392,7 +374,6 @@ fn attempt_in(attempts: &BTreeMap<String, u32>, call_id: &str) -> u32 {
     attempt.copied().unwrap_or(1)
 }
 
-/// `RESULT_LINES`: one line per call on what came back.
 fn result_line_of(call_id: &str) -> Option<&'static str> {
     match call_id {
         "search" => Some("5 results, the price list first"),
@@ -402,14 +383,11 @@ fn result_line_of(call_id: &str) -> Option<&'static str> {
     }
 }
 
-/// A group of tool calls that folds under one line: how many ran, how many
-/// failed and how long they took.
 #[component]
 pub fn ToolCallGroup(
     calls: Vec<ToolCall>,
     attempts: BTreeMap<String, u32>,
     on_retry: Option<EventHandler<String>>,
-    /// The call whose Retry a demonstration holds down.
     pressed_retry_id: Option<&'static str>,
 ) -> Element {
     let mut is_open = use_signal(|| true);
@@ -474,7 +452,6 @@ pub fn ToolCallGroup(
     }
 }
 
-/// One call of the group, entering, at rest or leaving.
 #[component]
 fn CallItem(
     call: ToolCall,
@@ -503,7 +480,6 @@ fn CallItem(
     }
 }
 
-/// What the calls show, as the script and the person move them.
 #[derive(Clone, Debug, PartialEq)]
 struct CallsState {
     run: RunSnapshot,
@@ -540,7 +516,6 @@ fn attempt_of(state: &CallsState, call_id: &str) -> u32 {
     attempt_in(&state.attempts, call_id)
 }
 
-/// `RETRY_OUTPUTS`: what a second try gives back.
 fn retry_output_of(call_id: &str) -> Option<JsonValue> {
     if call_id == "page" {
         return Some(page_output());
@@ -548,8 +523,6 @@ fn retry_output_of(call_id: &str) -> Option<JsonValue> {
     None
 }
 
-/// A second try starts its clock again: the error and the times of the
-/// first try go.
 fn without_first_try(run: RunSnapshot, call_id: &str) -> RunSnapshot {
     let mut next = run;
     for call in next.calls.iter_mut() {
@@ -592,8 +565,6 @@ fn with_retry(state: &CallsState, call_id: &str, now: f64) -> CallsState {
     CallsState { run, attempts }
 }
 
-/// The script and the hand of a person may both land the same retry: only
-/// the first one counts.
 fn with_retry_landed(state: &CallsState, call_id: &str, now: f64) -> CallsState {
     let call = call_of(state, call_id);
     let is_running = call.is_some_and(|call| call.status == CallStatus::Running);
@@ -630,7 +601,6 @@ fn apply_at(state: &CallsState, action: &CallsAction, now: f64) -> CallsState {
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream it.
 fn reducer(state: &CallsState, action: &CallsAction) -> CallsState {
     apply_at(state, action, now_ms())
 }
@@ -772,8 +742,6 @@ fn announcement_of(calls: &[ToolCall]) -> String {
     format!("{}: {word}", latest.label)
 }
 
-/// A group of tool calls an agent made, each opening on its arguments and
-/// its result; a call that failed offers a retry.
 #[component]
 pub fn Run01() -> Element {
     let timeouts = use_timeouts();

@@ -23,8 +23,6 @@ const TABS: [InspectorTab; 3] = [
     InspectorTab::Run,
 ];
 
-/// The panel is positioned: a word kept for screen readers inside it would widen the page
-/// otherwise.
 const PANEL: &str = "relative -mx-1 flex min-h-0 flex-col overflow-y-auto px-1 pb-1";
 
 const HEADING: &str = "focus-visible:ring-ring/25 truncate rounded-sm text-sm font-medium outline-none focus-visible:ring-[3px]";
@@ -42,7 +40,6 @@ fn tab_of(value: &str) -> Option<InspectorTab> {
         .find(|candidate| tab_key_of(*candidate) == value)
 }
 
-/// The dot beside Last run tells the step has something to show there.
 fn has_run_mark(run: &Run, step: &Step) -> bool {
     let Some(step_run) = run.steps.get(step.id()) else {
         return false;
@@ -50,8 +47,6 @@ fn has_run_mark(run: &Run, step: &Step) -> bool {
     step_run.status != StepStatus::Skipped
 }
 
-/// Each kind of step has its own setup. Every change applies at once, and the flow reads as
-/// unsaved until it is saved.
 #[component]
 fn SetupPanel(
     step: Step,
@@ -150,8 +145,6 @@ fn SetupPanel(
     }
 }
 
-/// The setup of the selected step, what it can read, and what it did in the last run. Escape
-/// gives the focus back to the step on the canvas; with no step selected it says how to pick one.
 #[component]
 pub fn Inspector(
     workflow: Workflow,
@@ -159,11 +152,9 @@ pub fn Inspector(
     #[props(!optional)] selected_id: Option<String>,
     tab: InspectorTab,
     run: Run,
-    /// False off screen: a text that streams holds its place.
     is_active: bool,
     on_act: EventHandler<BuilderAction>,
     on_mint_id: Callback<(), String>,
-    /// Escape gives the focus back to the step on the canvas.
     on_leave: EventHandler<()>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -221,7 +212,6 @@ pub fn Inspector(
         on_act.call(BuilderAction::StepReset { id });
     };
     let step_class = cn(&["flex min-h-0 flex-col gap-3", &caller]);
-    // A keyed list of one setup: another step mounts a new setup, as React does with `key`.
     let setups = std::iter::once(step.clone());
     rsx! {
         section {

@@ -30,7 +30,6 @@ const TABS: [Tab; 3] = [
 const PANEL_CARD: &str =
     "grow rounded-xl bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border";
 
-/// A segmented column of tabs next to a content card.
 #[component]
 pub fn Tabs17() -> Element {
     rsx! {

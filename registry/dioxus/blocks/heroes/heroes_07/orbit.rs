@@ -13,12 +13,8 @@ const FULL_TURN: f64 = 360.0;
 
 const RING: &str = "border-foreground/15 absolute top-1/2 left-1/2 aspect-square -translate-1/2 rounded-full border border-dashed";
 
-/// Where the script takes the mark of the orbit.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Sends whether a tenth of the orbit is on screen each time it crosses
-/// that share, until it receives anything. It waits up to a second of
-/// frames for the orbit, whose mark comes only once it has mounted.
 const WATCH_VIEW: &str = r#"
 let element = null;
 for (let frame = 0; frame < 60 && !element; frame += 1) {
@@ -47,8 +43,6 @@ fn ring_size_of(id: RingId) -> &'static str {
     }
 }
 
-/// Where the tile at `index` of `count` sits on its circle, as `left` and
-/// `top` written with one decimal.
 fn place_of(index: usize, count: usize, start_degrees: f64) -> String {
     let share = FULL_TURN / count as f64;
     let degrees = start_degrees + share * index as f64;
@@ -87,7 +81,6 @@ fn spin_style_of(seconds: f64, is_reversed: bool, is_playing: bool) -> String {
     )
 }
 
-/// The orbit's mark, once it has mounted, so the server render has none.
 fn orbit_mark_of(has_mounted: bool, mark: &str) -> Option<String> {
     if !has_mounted {
         return None;
@@ -95,15 +88,12 @@ fn orbit_mark_of(has_mounted: bool, mark: &str) -> Option<String> {
     Some(mark.to_string())
 }
 
-/// Stops watching when the orbit goes away.
 struct ViewWatch {
     watch: Eval,
 }
 
 impl Drop for ViewWatch {
     fn drop(&mut self) {
-        // Any message stops the script, and a page already gone has
-        // nothing left to stop.
         let _ = self.watch.send(false);
     }
 }
@@ -121,8 +111,6 @@ async fn follow_view(mark: String, mut is_in_view: Signal<bool>) {
     }
 }
 
-/// The circle turns one way and each tile turns back the other way at the
-/// same speed, so the marks stay upright.
 #[component]
 fn RingView(ring: &'static Ring, is_playing: bool, should_reduce_motion: bool) -> Element {
     let spin_class = spin_class_of(should_reduce_motion);
@@ -147,9 +135,6 @@ fn RingView(ring: &'static Ring, is_playing: bool, should_reduce_motion: bool) -
     }
 }
 
-/// The apps the assistant reads, on two dashed rings turning in opposite
-/// directions behind the prompt. They turn only while on screen in a
-/// shown tab, and stand still under reduced motion.
 #[component]
 pub fn Orbit() -> Element {
     let mark = use_id();
@@ -158,7 +143,6 @@ pub fn Orbit() -> Element {
     let is_visible = use_document_visible();
     let should_reduce_motion = use_prefers_reduced_motion();
     let watched = mark.clone();
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {

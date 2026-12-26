@@ -23,8 +23,6 @@ const GROUP: &str = "inline-flex w-fit items-center gap-0.5 data-[orientation=ve
 
 const TRAVELLING_GROUP: &str = "isolate";
 
-/// What the items read of their group: its look, and the indicator that
-/// travels to the pressed item.
 #[derive(Clone, PartialEq)]
 struct ToggleGroupStyle {
     variant: ToggleVariant,
@@ -62,18 +60,13 @@ fn travelling_group_class(should_travel: bool) -> &'static str {
     ""
 }
 
-/// Toggles that share one value: a layout switch, a set of filters.
 #[component]
 pub fn ToggleGroup(
     #[props(into)] class: Option<String>,
     #[props(default)] variant: ToggleVariant,
     #[props(default)] size: ToggleSize,
-    /// Slides one shared indicator to the pressed item. For groups where one item is pressed at a time; ignored with `multiple`.
-    #[props(default)]
-    travel: bool,
-    /// Classes of the travelling indicator, for a raised thumb instead of the flat tint.
-    #[props(into)]
-    indicator_class: Option<String>,
+    #[props(default)] travel: bool,
+    #[props(into)] indicator_class: Option<String>,
     #[props(default)] multiple: bool,
     value: Option<Vec<String>>,
     #[props(default)] default_value: Vec<String>,
@@ -120,7 +113,6 @@ pub fn ToggleGroup(
     }
 }
 
-/// The look of the group the calling item belongs to, when there is one.
 fn group_style() -> Option<Memo<ToggleGroupStyle>> {
     try_use_context::<Memo<ToggleGroupStyle>>()
 }
@@ -152,8 +144,6 @@ fn group_travels(style: Option<&ToggleGroupStyle>) -> bool {
     style.travels
 }
 
-/// The classes an item adds to the toggle's: a travelling item leaves its
-/// pressed tint to the indicator.
 fn item_class_of(is_travelling: bool, class: &str) -> String {
     if is_travelling {
         return cn(&[TRAVELLING_ITEM, class]);
@@ -212,8 +202,6 @@ pub fn ToggleGroupItem(
     }
 }
 
-/// Draws the travelling indicator in the pressed item of a travelling
-/// group, before the item's own content.
 #[component]
 fn IndicatorSlot(style: Option<ToggleGroupStyle>, variant: ToggleVariant) -> Element {
     let toggle = use_toggle_state();

@@ -13,8 +13,6 @@ fn forward<T: 'static>(event: Event<T>, handler: Option<EventHandler<Event<T>>>)
     handler.call(event);
 }
 
-/// Hands the field's text to `on_value_change`, then the event to
-/// `oninput`.
 fn change_value(
     event: FormEvent,
     on_value_change: Option<EventHandler<String>>,
@@ -27,18 +25,11 @@ fn change_value(
     forward(event, oninput);
 }
 
-/// A field that grows with its content, up to twelve lines. Its other
-/// attributes reach the `<textarea>` through `attributes`.
 #[component]
 pub fn Textarea(
     #[props(into)] class: Option<String>,
-    /// The text the field starts with.
-    #[props(into)]
-    default_value: Option<String>,
-    /// The text the field shows, for a field the caller controls.
-    #[props(into)]
-    value: Option<String>,
-    /// Runs with the field's text each time the user changes it.
+    #[props(into)] default_value: Option<String>,
+    #[props(into)] value: Option<String>,
     on_value_change: Option<EventHandler<String>>,
     oninput: Option<EventHandler<FormEvent>>,
     onchange: Option<EventHandler<FormEvent>>,
@@ -69,8 +60,6 @@ pub fn Textarea(
             }
         };
     };
-    // The server writes the starting text as the field's content, as React
-    // does; once mounted, the field's own value follows `value`.
     let starting_text = use_hook(|| value.clone());
     let mut is_mounted = use_signal(|| false);
     let shown_value = is_mounted().then_some(value);

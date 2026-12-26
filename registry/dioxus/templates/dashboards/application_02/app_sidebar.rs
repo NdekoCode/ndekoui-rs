@@ -10,7 +10,6 @@ use super::search_palette::SearchTrigger;
 use super::sidebar_parts::{EntityTile, NavRow};
 use super::workspace_switcher::WorkspaceSwitcher;
 
-/// The heading of a group of pages: the team with its tile, or the group's name.
 #[component]
 fn GroupLabel(group: &'static NavGroup) -> Element {
     if let Some(team) = group.team {
@@ -31,8 +30,6 @@ fn GroupLabel(group: &'static NavGroup) -> Element {
     }
 }
 
-/// The sidebar: the workspace, search, the reports by group, and the account. It hides only
-/// where it can be shown again.
 #[component]
 pub fn AppSidebar(
     workspaces: &'static [Workspace],

@@ -83,8 +83,6 @@ fn is_send_key(event: &KeyboardEvent) -> bool {
     is_plain_enter && !is_composing
 }
 
-/// What the composer shows: the request for a yes, with its title, or the
-/// field. A leaving request keeps its title.
 #[derive(Clone, PartialEq)]
 enum Face {
     Approval(String),
@@ -105,7 +103,6 @@ fn face_key_of(face: &Face) -> &'static str {
     }
 }
 
-/// The email the assistant asks to send, with Deny and Allow.
 #[component]
 fn ApprovalCard(
     title: String,
@@ -154,7 +151,6 @@ fn ApprovalCard(
     }
 }
 
-/// Where the person types, sending on Enter while the field can send.
 #[component]
 fn Field(
     draft: String,
@@ -166,8 +162,6 @@ fn Field(
     let mut is_mounted = use_signal(|| false);
     let send_class = pressed_solid_of(is_send_pressed);
     let classes = cn(&[SHELL, FIELD_SHELL]);
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_value = is_mounted().then_some(draft);
     let handle_keys = move |event: KeyboardEvent| {
         if !is_send_key(&event) {
@@ -204,7 +198,6 @@ fn Field(
     }
 }
 
-/// One face of the composer, entering, at rest or leaving.
 #[component]
 fn FaceRow(
     face: Face,
@@ -245,8 +238,6 @@ fn FaceRow(
     }
 }
 
-/// The request for a yes takes the place of the field, where the person was
-/// typing, and gives it back.
 #[component]
 pub fn Composer(
     approval: Option<String>,

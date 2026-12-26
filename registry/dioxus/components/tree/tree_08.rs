@@ -13,15 +13,12 @@ use crate::components::ui::animated_size::AnimatedSize;
 use crate::components::ui::input::Input;
 use crate::components::ui::tree::{Tree, TreeItem, TreeItemLabel, use_tree_with};
 
-/// A team, and the ids of the teams inside it.
 struct Team {
     id: &'static str,
     name: &'static str,
     children: &'static [&'static str],
 }
 
-/// What the tree reads for an id: its team, or none for an id the data
-/// does not hold.
 type TeamItem = Option<&'static Team>;
 
 static TEAMS: [Team; 18] = [
@@ -250,8 +247,6 @@ fn matches(team_id: &str, normalized_query: &str) -> bool {
     lowered_name.contains(normalized_query)
 }
 
-/// The teams that match `query`, with their parents and the teams inside
-/// them.
 fn visible_ids_for(query: &str) -> Vec<String> {
     let normalized_query = query.to_lowercase();
     let mut visible_ids: Vec<String> = Vec::new();
@@ -279,7 +274,6 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
-/// `data-visible`: every row shows while nothing is typed.
 fn visible_state_of(team_id: &str, query: &str, visible_ids: &[String]) -> &'static str {
     if query.is_empty() {
         return bool_text(true);
@@ -332,8 +326,6 @@ fn folder_glyph() -> Element {
     }
 }
 
-/// The filter takes `value`: the tree marks the matches and opens every
-/// folder, or goes back to the folders open at the start once it is empty.
 fn apply_query(tree: TreeInstance, mut query: Signal<String>, value: String) {
     query.set(value.clone());
     tree.set_search(value.clone());
@@ -345,7 +337,6 @@ fn apply_query(tree: TreeInstance, mut query: Signal<String>, value: String) {
     tree.set_expanded_items(expanded_items());
 }
 
-/// One team, hidden while the filter leaves it out.
 #[component]
 fn TeamRow(item: TreeItemInstance, query: String, visible_ids: Vec<String>) -> Element {
     let team_id = item.id();
@@ -370,7 +361,6 @@ fn TeamRow(item: TreeItemInstance, query: String, visible_ids: Vec<String>) -> E
     }
 }
 
-/// Only the matches and their folders stay in the tree.
 #[component]
 pub fn Tree08() -> Element {
     let query = use_signal(String::new);

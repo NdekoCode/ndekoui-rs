@@ -17,11 +17,8 @@ const AVATAR_IMAGE: &str =
 
 const AVATAR_FALLBACK: &str = "bg-muted flex size-full items-center justify-center";
 
-/// The name of the inline style attribute.
 const STYLE: &str = "style";
 
-/// The fill of an avatar: the gradient drawn from its seed, or the muted
-/// surface without one.
 fn fill_of(seed: Option<&str>) -> &'static str {
     if seed.is_none() {
         return "bg-muted";
@@ -29,8 +26,6 @@ fn fill_of(seed: Option<&str>) -> &'static str {
     "mesh-fill"
 }
 
-/// The gradient's properties, then the caller's own style, which can still
-/// override any of them.
 fn style_with_mesh(seed: Option<&str>, style: Option<String>) -> Option<String> {
     let Some(seed) = seed else {
         return style;
@@ -44,15 +39,12 @@ fn style_with_mesh(seed: Option<&str>, style: Option<String>) -> Option<String> 
     Some(merged)
 }
 
-/// Whether the attribute is the inline `style` itself, not one CSS
-/// property.
 fn is_inline_style(attribute: &Attribute) -> bool {
     let is_named_style = attribute.name == STYLE;
     let has_no_namespace = attribute.namespace.is_none();
     is_named_style && has_no_namespace
 }
 
-/// The caller's inline style, taken out of the other attributes.
 fn split_style(attributes: Vec<Attribute>) -> (Option<String>, Vec<Attribute>) {
     let mut style = None;
     let mut others = Vec::new();
@@ -69,17 +61,9 @@ fn split_style(attributes: Vec<Attribute>) -> (Option<String>, Vec<Attribute>) {
     (style, others)
 }
 
-/// A round picture of someone: the image once it has loaded, its fallback
-/// until then. Someone without a picture gets a gradient drawn from `seed`,
-/// the same every time. Its other attributes, such as `role` and
-/// `aria-label`, reach the `<span>` through `attributes`, and its `style`
-/// comes after the gradient's properties, so it can override any of them.
 #[component]
 pub fn Avatar(
-    /// A name or an address. Someone without a picture gets a gradient drawn
-    /// from it, the same every time.
-    #[props(into)]
-    seed: Option<String>,
+    #[props(into)] seed: Option<String>,
     #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -101,14 +85,10 @@ pub fn Avatar(
     }
 }
 
-/// The picture of an avatar, which fades in once it has loaded. Its other
-/// attributes, such as `loading`, reach the `<img>` through `attributes`.
 #[component]
 pub fn AvatarImage(
     #[props(into)] src: Option<String>,
-    /// The text that stands for the picture.
-    #[props(into)]
-    alt: Option<String>,
+    #[props(into)] alt: Option<String>,
     #[props(into)] src_set: Option<String>,
     #[props(into)] sizes: Option<String>,
     #[props(into)] cross_origin: Option<String>,
@@ -136,9 +116,6 @@ pub fn AvatarImage(
     }
 }
 
-/// What an avatar shows until its picture has loaded, such as initials,
-/// once `delay` milliseconds have passed. Its other attributes reach the
-/// `<span>` through `attributes`.
 #[component]
 pub fn AvatarFallback(
     #[props(default)] delay: u32,

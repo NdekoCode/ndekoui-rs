@@ -19,10 +19,8 @@ use crate::components::ui::scroll_area::ScrollArea;
 
 const CARD: &str = "bg-card hairline-ring ring-border overflow-hidden rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// 1 July 1980, in days since 1970-01-01.
 const START_MONTH_DAYS: i64 = 3834;
 
-/// 1 July 2030, in days since 1970-01-01.
 const END_MONTH_DAYS: i64 = 22096;
 
 const FIRST_YEAR: i32 = 1980;
@@ -52,8 +50,6 @@ const YEAR_TRIGGER: &str =
 
 const MONTH_GRID: &str = "grid grid-cols-3 gap-2 px-3 py-1";
 
-/// Scrolls the list so the current year sits at its top: the year's row
-/// holds the section whose place among the sections is the year's.
 const SCROLL_TO_YEAR: &str = r#"
 const [listId, yearIndex] = await dioxus.recv();
 const list = document.getElementById(listId);
@@ -69,8 +65,6 @@ if (!viewport || !section) {
 viewport.scrollTop = section.parentElement.offsetTop;
 "#;
 
-/// Whether the year view is open, and the month on show, which the caption
-/// and the grid share.
 #[derive(Clone, Copy)]
 struct YearView {
     is_open: Signal<bool>,
@@ -105,7 +99,6 @@ fn end_month() -> CalendarDate {
     CalendarDate::from_days_since_epoch(END_MONTH_DAYS)
 }
 
-/// The month's name on the left, the buttons on the right.
 fn navigation_on_the_right() -> Vec<(DayPickerPart, String)> {
     vec![
         (
@@ -143,7 +136,6 @@ fn is_outside_range(month: CalendarDate) -> bool {
     is_too_early || is_too_late
 }
 
-/// The first day of each month of `year`.
 fn months_of(year: i32) -> Vec<CalendarDate> {
     let Some(january) = CalendarDate::new(year, 1, 1) else {
         return Vec::new();
@@ -152,21 +144,17 @@ fn months_of(year: i32) -> Vec<CalendarDate> {
     months.collect()
 }
 
-/// `MMM`: `Jul`.
 fn short_month_of(month: CalendarDate) -> &'static str {
     let index = month.month() - 1;
     SHORT_MONTH_NAMES[index as usize]
 }
 
-/// The calendar's `CaptionLabel`: the picker draws it while it draws, so
-/// the caption with its state is a component.
 fn year_view_caption(props: CaptionLabelProps) -> Element {
     rsx! {
         YearViewCaption { text: props.text }
     }
 }
 
-/// The month's caption as a button that opens and closes the year view.
 #[component]
 fn YearViewCaption(text: String) -> Element {
     let year_view = use_year_view();
@@ -187,14 +175,12 @@ fn YearViewCaption(text: String) -> Element {
     }
 }
 
-/// The calendar's `MonthGrid`, a component for its state.
 fn year_view_grid(props: MonthGridProps) -> Element {
     rsx! {
         YearViewGrid { {props.children} }
     }
 }
 
-/// The month's grid, with the year view over it while it is open.
 #[component]
 fn YearViewGrid(children: Element) -> Element {
     let year_view = use_year_view();
@@ -210,8 +196,6 @@ fn YearViewGrid(children: Element) -> Element {
     }
 }
 
-/// Every year from 1980 to 2030, the current one open, scrolled to and
-/// with its month focused.
 #[component]
 fn YearList() -> Element {
     let year_view = use_year_view();
@@ -219,7 +203,6 @@ fn YearList() -> Element {
     let opening_month = use_hook(|| *year_view.month.peek());
     let current_month_node = use_signal(|| None::<Rc<MountedData>>);
     let scroll_list_id = list_id.clone();
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         let year_index = opening_month.year() - FIRST_YEAR;
         let script = document::eval(SCROLL_TO_YEAR);
@@ -245,7 +228,6 @@ fn YearList() -> Element {
     }
 }
 
-/// A year's row.
 fn year_row(
     year: i32,
     opening_month: CalendarDate,
@@ -264,7 +246,6 @@ fn year_row(
     }
 }
 
-/// A year that opens to its months.
 #[component]
 fn YearSection(
     year: i32,
@@ -294,9 +275,6 @@ fn YearSection(
     }
 }
 
-/// A month of the year view, filled while it is the month on show. The
-/// month that was on show as the view opened keeps its node to take the
-/// focus.
 fn month_button(
     month: CalendarDate,
     shown: CalendarDate,
@@ -330,8 +308,6 @@ fn month_button(
     }
 }
 
-/// A month to pick one day whose caption opens a year view: every year
-/// from 1980 to 2030, each opening to its months.
 #[component]
 pub fn CalendarDatePicker18() -> Element {
     let today = use_hook(clock_today);

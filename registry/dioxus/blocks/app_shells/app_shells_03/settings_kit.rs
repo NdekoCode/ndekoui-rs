@@ -97,14 +97,12 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// One value of a select.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SelectOption {
     pub value: &'static str,
     pub label: &'static str,
 }
 
-/// One value of a choice, with the line that explains it.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ChoiceOption {
     pub value: &'static str,
@@ -126,7 +124,6 @@ fn view_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     VIEW_VARIANTS
 }
 
-/// The id a control points to with `aria-describedby`, while its error shows.
 pub fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     if has_error {
         return Some(error_id.to_string());
@@ -134,7 +131,6 @@ pub fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// A settings page: its title, the line under it, then its sections in one scrolling column.
 #[component]
 pub fn SettingsPage(
     title: &'static str,
@@ -154,7 +150,6 @@ pub fn SettingsPage(
     }
 }
 
-/// A titled group of rows on one surface. `line` explains the group under its title.
 #[component]
 pub fn SettingsSection(
     #[props(into)] title: String,
@@ -176,7 +171,6 @@ pub fn SettingsSection(
     }
 }
 
-/// A row of a section: its label and line on the left, its control on the right.
 #[component]
 fn SettingsRow(
     label: &'static str,
@@ -207,7 +201,6 @@ fn edit_text_of(is_saved: bool) -> &'static str {
     "Edit"
 }
 
-/// Moves the focus to the field that just mounted, as React's `autoFocus` does.
 pub fn focus_mounted(event: MountedEvent) {
     spawn(async move {
         let _ = event.set_focus(true).await;
@@ -236,7 +229,6 @@ fn cancel_on_escape(
     stop_editing(error, is_editing);
 }
 
-/// Checks the trimmed draft; a valid one is saved, the form closes and the button says Saved.
 fn save_draft(
     draft: Signal<String>,
     mut error: Signal<Option<&'static str>>,
@@ -256,7 +248,6 @@ fn save_draft(
     is_saved.set(true);
 }
 
-/// One label of the edit button, entering and leaving as the other one takes its place.
 #[component]
 fn EditLabelRow(is_saved: bool, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -276,7 +267,6 @@ fn EditLabelRow(is_saved: bool, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// The label of the edit button: Edit, or Saved with a check for a moment after a save.
 #[component]
 fn EditLabel(is_saved: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -295,7 +285,6 @@ fn EditLabel(is_saved: bool) -> Element {
     }
 }
 
-/// One view of an inline row, the value or its form, swapped as a whole.
 #[component]
 fn InlineView(presence: PresenceRow, motion: PresenceMotion, children: Element) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -311,8 +300,6 @@ fn InlineView(presence: PresenceRow, motion: PresenceMotion, children: Element) 
     }
 }
 
-/// A value edited in place: Edit opens a small form, Save checks the draft and closes it, and
-/// the button says Saved for a moment. Escape cancels.
 #[component]
 pub fn InlineTextRow(
     label: &'static str,
@@ -338,7 +325,6 @@ pub fn InlineTextRow(
     let rows = views.rows();
     let lower_label = label.to_lowercase();
     let edit_label = format!("Edit {lower_label}");
-    // The saved notice reads for a moment, then the button says Edit again.
     use_cleanup_effect(move || {
         if !is_saved() {
             return;
@@ -416,7 +402,6 @@ pub fn InlineTextRow(
     }
 }
 
-/// A setting turned on or off by a switch named by its row.
 #[component]
 pub fn SwitchRow(
     label: &'static str,
@@ -451,7 +436,6 @@ pub fn select_labels_of(options: &'static [SelectOption]) -> Vec<ItemLabel> {
     labels.collect()
 }
 
-/// A setting picked from a short list, named by its row.
 #[component]
 pub fn SelectRow(
     label: &'static str,
@@ -489,7 +473,6 @@ pub fn SelectRow(
     }
 }
 
-/// The card's look: tinted while its value is the picked one.
 fn choice_class_of(option: &ChoiceOption, value: &str) -> String {
     let is_picked = option.value == value;
     if is_picked {
@@ -498,7 +481,6 @@ fn choice_class_of(option: &ChoiceOption, value: &str) -> String {
     CHOICE.to_string()
 }
 
-/// A setting with a few values as cards of one radio group, each with the line that explains it.
 #[component]
 pub fn ChoiceCards(
     label: &'static str,
@@ -538,8 +520,6 @@ fn is_name_typed_of(typed: &str, name: &str) -> bool {
     typed.trim() == name
 }
 
-/// A destructive action that asks for the name of what it removes, then schedules the removal
-/// with a way to cancel it.
 #[component]
 pub fn DangerRow(
     label: &'static str,

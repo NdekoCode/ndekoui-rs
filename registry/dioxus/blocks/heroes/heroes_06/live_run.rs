@@ -83,8 +83,6 @@ fn key_of_call(call: &ToolCall) -> String {
     call.id.clone()
 }
 
-/// What a step shows beside its title: a drawn check once done, a spinner
-/// while it runs, a ring before.
 #[component]
 fn StepGlyph(status: StepStatus) -> Element {
     if status == StepStatus::Done {
@@ -105,7 +103,6 @@ fn StepGlyph(status: StepStatus) -> Element {
     }
 }
 
-/// One step of the plan; its glyph swaps as its status moves on.
 #[component]
 fn PlanRow(step: PlanStep) -> Element {
     let status = step.status;
@@ -127,8 +124,6 @@ fn PlanRow(step: PlanStep) -> Element {
     }
 }
 
-/// A tool call, entering, at rest or leaving. What it found unfolds under
-/// it once it is done; its time sits in a box of its own width.
 #[component]
 fn CallItem(call: ToolCall, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -173,9 +168,6 @@ fn CallItem(call: ToolCall, presence: PresenceRow, motion: PresenceMotion) -> El
     }
 }
 
-/// A small run of the agent, playing beside the hero: the plan ticks while
-/// two tools are called and their results unfold, under the ink of a run in
-/// progress. Clicking in it lets the run end; Replay starts it again.
 #[component]
 pub fn LiveRun() -> Element {
     let session = use_session(session());

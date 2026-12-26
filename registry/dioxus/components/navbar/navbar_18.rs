@@ -8,7 +8,6 @@ use super::parts::team_switcher::TeamSwitcher;
 
 const TEAMS: [&str; 3] = ["Acme Inc.", "Lumen Labs", "Junon"];
 
-/// A team switcher, a sitemap and wireframe toggle, export and upgrade.
 #[component]
 pub fn Navbar18() -> Element {
     rsx! {

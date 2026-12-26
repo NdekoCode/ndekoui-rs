@@ -25,9 +25,7 @@ use crate::components::ui::select::{
 struct MatchupContender {
     id: &'static str,
     name: &'static str,
-    /// Fixed per contender, so a colour always names the same one whoever it meets.
     series: SeriesSlot,
-    /// One score per criterion, where a higher score is better.
     scores: &'static [f64],
 }
 
@@ -36,30 +34,24 @@ struct Lead {
     criterion: &'static str,
     first: f64,
     second: f64,
-    /// How far ahead the leader is. Zero when the two are level.
     size: f64,
-    /// None when the two are level.
     leader: Option<MatchupContender>,
 }
 
-/// The shape is drawn in a square of this many units from its centre to an edge.
 const HALF_VIEW: f64 = 100.0;
 
 const VIEW_BOX: &str = "-100 -100 200 200";
 
 const PETAL_REACH: f64 = 62.0;
 
-/// A criterion where the two are level still shows a bud, so no direction of the shape is empty.
 const BUD_REACH: f64 = 9.0;
 
 const PETAL_GROWTH: f64 = PETAL_REACH - BUD_REACH;
 
 const LABEL_REACH: f64 = 84.0;
 
-/// How far along a petal its sides stop spreading and turn back in.
 const FLARE: f64 = 0.55;
 
-/// Petals stay this share inside the line that splits two neighbours, so they never touch.
 const CLEARANCE: f64 = 0.88;
 
 const FULL_TURN: f64 = PI * 2.0;
@@ -114,7 +106,6 @@ fn leads_of(
         .collect()
 }
 
-/// The widest gap between any two contenders on any criterion: the lead a full petal stands for.
 fn widest_gap_of(criteria: &[&'static str], contenders: &[MatchupContender]) -> f64 {
     let mut widest: f64 = 1.0;
     for index in 0..criteria.len() {
@@ -139,7 +130,6 @@ fn angle_of(index: usize, count: usize) -> f64 {
     share * FULL_TURN
 }
 
-/// A point turned round the centre by an angle, clockwise from straight up, written for a path.
 fn turned(x: f64, y: f64, angle: f64) -> String {
     let cos = js_cos(angle);
     let sin = js_sin(angle);
@@ -150,8 +140,6 @@ fn turned(x: f64, y: f64, angle: f64) -> String {
     format!("{left} {top}")
 }
 
-/// A petal from the centre to its tip. Its sides leave the centre inside the line that splits two
-/// neighbours, so petals of any length never overlap, and they meet at a round tip.
 fn petal_path_of(reach: f64, angle: f64, criterion_count: usize) -> String {
     let half_slice = PI / criterion_count as f64;
     let spread = half_slice.tan() * CLEARANCE;
@@ -167,14 +155,12 @@ fn petal_path_of(reach: f64, angle: f64, criterion_count: usize) -> String {
     format!("M{base} C{right_out} {right_in} {tip} C{left_in} {left_out} {base} Z")
 }
 
-/// The petal of the criterion at `index`.
 fn petal_of(lead: &Lead, index: usize, widest_gap: f64, count: usize) -> String {
     let reach = reach_of(lead, widest_gap);
     let angle = angle_of(index, count);
     petal_path_of(reach, angle, count)
 }
 
-/// A distance from the centre of the square, as a percentage from its left or top edge.
 fn percent_from_centre(distance: f64) -> String {
     let share = distance / HALF_VIEW;
     let percent = 50.0 + share * 50.0;
@@ -182,7 +168,6 @@ fn percent_from_centre(distance: f64) -> String {
     format!("{text}%")
 }
 
-/// Where the label of a criterion sits round the shape, in percentages of its square.
 fn label_place_of(angle: f64) -> String {
     let x = js_sin(angle) * LABEL_REACH;
     let y = -js_cos(angle) * LABEL_REACH;
@@ -244,7 +229,6 @@ fn is_led_by(lead: &Lead, contender: &MatchupContender) -> bool {
     leader.id == contender.id
 }
 
-/// The two criteria a contender leads by the most, in words.
 fn strengths_of(leads: &[Lead], contender: &MatchupContender) -> String {
     let mut own: Vec<&Lead> = leads
         .iter()
@@ -297,7 +281,6 @@ fn lit_row_of(is_lit: bool) -> &'static str {
     ""
 }
 
-/// A petal is dimmed while another criterion is read.
 fn is_dimmed_at(active_index: Option<usize>, index: usize) -> bool {
     let Some(active_index) = active_index else {
         return false;
@@ -342,9 +325,7 @@ fn ContenderPicker(
     label: &'static str,
     contenders: Vec<MatchupContender>,
     #[props(into)] value: String,
-    /// The contender on the other side, which this side cannot also pick.
-    #[props(into)]
-    taken_id: String,
+    #[props(into)] taken_id: String,
     on_value_change: EventHandler<String>,
 ) -> Element {
     let items: Vec<ItemLabel> = contenders.iter().map(item_label_of).collect();
@@ -389,8 +370,6 @@ fn reading_of_lead(lead: Option<&Lead>) -> String {
     lead_words_of(lead)
 }
 
-/// Two contenders side by side, criterion by criterion: each petal leans to the one who leads it,
-/// as long as the lead, and a sentence says where each one is strongest.
 #[component]
 fn Matchup(
     #[props(into)] title: String,
@@ -400,7 +379,6 @@ fn Matchup(
     #[props(into)] second_id: String,
     on_first_id_change: EventHandler<String>,
     on_second_id_change: EventHandler<String>,
-    /// Lights a criterion from outside, for a demonstration.
     guide_index: Option<usize>,
 ) -> Element {
     let mut has_picked = use_signal(|| false);
@@ -420,7 +398,6 @@ fn Matchup(
     let is_demonstrating = !has_picked();
     let spoken = spoken_unless(is_demonstrating, &sentence).to_string();
     let summary = format!("{sentence}.");
-    // The sentence is said aloud once a person has picked a contender: a demonstration stays silent.
     let pick_first = move |id: String| {
         has_picked.set(true);
         on_first_id_change.call(id);
@@ -608,10 +585,8 @@ const FIRST_MODEL: &str = "lumen-max";
 
 const RESTING_RIVAL: &str = "lumen-swift";
 
-/// Cost, speed, then context: where the two resting contenders are furthest apart.
 const WALK: [usize; 3] = [3, 2, 4];
 
-/// Two models compared criterion by criterion, with a picker on each side.
 #[component]
 pub fn Chart12() -> Element {
     let mut first_id = use_signal(|| String::from(FIRST_MODEL));

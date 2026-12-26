@@ -127,8 +127,6 @@ fn PageSkeleton(kind: PageKind) -> Element {
     }
 }
 
-/// A page skeleton whose blocks share one light that sweeps across them,
-/// switching between a profile, a feed and a gallery.
 #[component]
 pub fn Loading05() -> Element {
     let mut kind = use_signal(|| PageKind::Profile);

@@ -32,8 +32,6 @@ const MANAGER_ITEM: &str = "h-6 rounded-md px-2.5 font-mono text-xs";
 
 const STEP_NUMBER: &str = "keycap-3d text-muted-foreground flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-medium tabular-nums";
 
-/// The words before the package keep their key while the package manager changes, so only they
-/// roll.
 fn command_words_of(lead: &'static str, rest: &'static str) -> Vec<WordRollWord> {
     let lead_key = format!("lead-{lead}");
     let lead_node = rsx! { "{lead}" };
@@ -89,7 +87,6 @@ fn tab_of(value: &str) -> Option<InstallTab> {
     None
 }
 
-/// Whether the demonstration presses the package manager `manager`.
 fn is_manager_pressed(pressed: Option<&'static str>, manager: Manager) -> bool {
     let control = pressed.and_then(|control| control.strip_prefix("pm-"));
     control == Some(manager.id())
@@ -149,7 +146,6 @@ fn manual_step_of(
     }
 }
 
-/// A line of code in a tray, with its own copy button.
 #[component]
 pub fn CodeLine(code: &'static str) -> Element {
     let class = cn(&[CODE_TRAY, CODE_BLOCK]);
@@ -167,8 +163,6 @@ pub fn CodeLine(code: &'static str) -> Element {
     }
 }
 
-/// The two ways to install: one command to copy, or the steps by hand, both written for the
-/// package manager picked beside them.
 #[component]
 pub fn Install(
     manager: Manager,

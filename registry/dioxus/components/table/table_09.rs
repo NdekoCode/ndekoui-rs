@@ -23,7 +23,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Field names on the left and one record's values on the right.
 #[component]
 pub fn Table09() -> Element {
     let text = currency(1000.0);

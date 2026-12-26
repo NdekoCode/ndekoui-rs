@@ -14,8 +14,6 @@ const MIN_LENGTH: usize = 12;
 const SEGMENT_STAGGER_MS: usize = 40;
 const LABEL_SHIFT_PX: f64 = 8.0;
 
-/// A strength level: its name, the colour of the filled segments and the
-/// colour of its name.
 struct Level {
     label: &'static str,
     tone: &'static str,
@@ -73,8 +71,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The new name comes in from the side the strength moved towards, and the
-/// old one leaves on the other, as motion's `custom` looks.
 fn label_variants_of(direction: f64) -> PresenceMotion {
     let offset = direction * LABEL_SHIFT_PX;
     let enter = Target {
@@ -130,8 +126,6 @@ fn has_symbol(password: &str) -> bool {
         .any(|character| !character.is_ascii_alphanumeric())
 }
 
-/// The strength from 0 (empty) to 4: one point a check, at least 1 once
-/// anything is typed. The length counts UTF-16 units, as JavaScript does.
 fn level_of(password: &str) -> usize {
     if password.is_empty() {
         return 0;
@@ -154,8 +148,6 @@ fn direction_between(previous_level: usize, next_level: usize) -> f64 {
     1.0
 }
 
-/// The segments fill from the start when the strength rises, and empty
-/// from the end when it falls.
 fn segment_delay_of(index: usize, direction: f64) -> String {
     if direction > 0.0 {
         let delay = index * SEGMENT_STAGGER_MS;
@@ -179,8 +171,6 @@ fn segment_class_of(index: usize, level: usize) -> String {
     cn(&[SEGMENT_FILL, fill, LEVELS[level].tone])
 }
 
-/// Four segments fill in turn as the password gets stronger and the
-/// strength label slides in the same direction.
 #[component]
 pub fn Input63() -> Element {
     let label_id = use_id();
@@ -250,7 +240,6 @@ pub fn Input63() -> Element {
     }
 }
 
-/// One strength name, entering and leaving its place.
 #[component]
 fn LabelRow(level: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

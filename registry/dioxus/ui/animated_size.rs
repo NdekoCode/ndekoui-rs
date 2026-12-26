@@ -9,7 +9,6 @@ const SIZE_SPRING: Transition = Transition::spring(0.3, 0.0);
 
 const INSTANT: Transition = Transition::Instant;
 
-/// The element `AnimatedSize` draws, as its `as` prop.
 #[allow(dead_code, reason = "an app draws only some of the elements")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AnimatedSizeAs {
@@ -51,19 +50,12 @@ fn span_content_class_of(inner_class: &str) -> String {
     cn(&["block", inner_class])
 }
 
-/// Animates its own size to the size of its content, so a container that
-/// changes content resizes smoothly. Attributes the caller adds land on the
-/// content.
 #[component]
 pub fn AnimatedSize(
     #[props(default)] axis: SizeAxis,
-    /// `Span` keeps the markup valid inside a button or a label.
-    #[props(default)]
-    r#as: AnimatedSizeAs,
+    #[props(default)] r#as: AnimatedSizeAs,
     #[props(into)] class: Option<String>,
-    /// Classes of the measured content, for example its flex layout.
-    #[props(into)]
-    content_class: Option<String>,
+    #[props(into)] content_class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {

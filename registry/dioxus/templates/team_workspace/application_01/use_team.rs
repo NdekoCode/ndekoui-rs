@@ -1,6 +1,3 @@
-//! The team of the Team page, kept by the shell so a visit to another page
-//! leaves it as it was.
-
 use dioxus::prelude::*;
 
 use super::data::{
@@ -9,8 +6,6 @@ use super::data::{
 };
 use super::member_card::MemberActions;
 
-/// The team's members, invitations and unheld tasks, with what changes
-/// them: React's `TeamState`.
 #[derive(Clone, Copy, PartialEq)]
 pub struct TeamState {
     pub members: Signal<Vec<Member>>,
@@ -34,8 +29,6 @@ fn task_of_member(members: &[Member], member_id: &str) -> Option<MemberTask> {
     member.task
 }
 
-/// Adds `minutes` to the member's entry for the task they hold, or starts
-/// one.
 fn add_time_to(member: &mut Member, minutes: u32) {
     let Some(task) = member.task else {
         return;
@@ -85,7 +78,6 @@ fn invitation_of(email: String) -> Invitation {
     }
 }
 
-/// The team of the Team page, made once by the shell.
 pub fn use_team() -> TeamState {
     let mut members = use_signal(first_members);
     let mut invitations = use_signal(first_invitations);

@@ -23,7 +23,6 @@ use super::weekly_figures::{
     total_minutes_of, week_of, working_days_so_far_of,
 };
 
-/// One choice of the scope select: its value, its label, and the member it stands for.
 struct ScopeOption {
     value: Scope,
     label: &'static str,
@@ -77,7 +76,6 @@ fn scope_item_label_of(option: &ScopeOption) -> ItemLabel {
     ItemLabel::new(option.value.value(), option.label)
 }
 
-/// The labels the trigger shows for the values of `SCOPE_OPTIONS`.
 fn scope_item_labels() -> Vec<ItemLabel> {
     let labels = SCOPE_OPTIONS.iter().map(scope_item_label_of);
     labels.collect()
@@ -138,7 +136,6 @@ fn MemberFace(name: &'static str) -> Element {
     }
 }
 
-/// The first load: the chart card and the ranking card as placeholders.
 #[component]
 fn WeekSkeleton() -> Element {
     let chart_class = cn(&[REPORT_SURFACE, "flex flex-col gap-5 p-5"]);
@@ -168,8 +165,6 @@ fn WeekSkeleton() -> Element {
     }
 }
 
-/// A team's week: hours by day as bars and where the time went as a ranking, for the team or
-/// one member, with a week switch that keeps the last result on screen while the next loads.
 #[component]
 pub fn WeeklyReportPage() -> Element {
     let load = use_simulated_load(INITIAL_QUERY);

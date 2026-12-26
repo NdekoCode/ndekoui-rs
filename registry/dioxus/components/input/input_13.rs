@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A price between a currency sign and its code.
 #[component]
 pub fn Input13() -> Element {
     rsx! {

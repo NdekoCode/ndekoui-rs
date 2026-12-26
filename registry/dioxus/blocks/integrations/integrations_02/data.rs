@@ -8,7 +8,6 @@ pub struct Section {
 
 pub struct LogoRow {
     pub id: &'static str,
-    /// Pixels per second.
     pub speed: f64,
     pub reverse: bool,
     pub brands: &'static [BrandSlug],

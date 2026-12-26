@@ -95,7 +95,6 @@ fn row_label(item: TreeItemInstance) -> Element {
     }
 }
 
-/// Folders and files with icons, the folder icon opening with its row.
 #[component]
 pub fn Tree03() -> Element {
     let config = branch_config(&SHARED_DRIVE, &OPEN_AT_START);

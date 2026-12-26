@@ -40,7 +40,6 @@ fn banner_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     BANNER_PRESENCE
 }
 
-/// It never covers the page: no backdrop, the article under it still scrolls and reads.
 #[component]
 pub fn ConsentBanner(
     is_shown: bool,
@@ -104,7 +103,6 @@ pub fn ConsentBanner(
     }
 }
 
-/// What the banner leaves behind once a choice is saved: the way back to it.
 #[component]
 pub fn SettingsLink(is_shown: bool, is_pressed: bool, on_open: EventHandler<()>) -> Element {
     let presence = use_presence(is_shown, fade_presence());

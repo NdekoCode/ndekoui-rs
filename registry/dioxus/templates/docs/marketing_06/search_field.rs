@@ -7,7 +7,6 @@ use crate::components::ui::input::Input;
 
 const CLEAR: &str = "text-muted-foreground absolute end-1 top-1/2 size-6 -translate-y-1/2";
 
-/// Focuses the field it is given the id of.
 const FOCUS_FIELD: &str = r#"
 const id = await dioxus.recv();
 document.getElementById(id)?.focus();
@@ -18,8 +17,6 @@ fn focus_field(field_id: String) {
     let _ = running.send(field_id);
 }
 
-/// A search field with a cross that clears it: Enter opens the first result, Escape clears the
-/// search.
 #[component]
 pub fn SearchField(
     id: String,
@@ -46,7 +43,6 @@ pub fn SearchField(
             on_change.call(String::new());
         }
     };
-    // The cross leaves with the search it cleared, so its field takes the focus back.
     let field_id = id.clone();
     let clear = move |_: MouseEvent| {
         on_change.call(String::new());

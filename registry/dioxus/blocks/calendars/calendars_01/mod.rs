@@ -27,7 +27,6 @@ fn shown_events_of(events: &[CalendarEvent], hidden_colors: &[EventColor]) -> Ve
     shown.cloned().collect()
 }
 
-/// Shows the calendar of `color` again, so an event saved in it stays in sight.
 fn show_calendar_of(mut hidden_colors: Signal<Vec<EventColor>>, color: EventColor) {
     hidden_colors
         .write()
@@ -42,9 +41,6 @@ fn toggle_color(hidden_colors: &mut Vec<EventColor>, color: EventColor) {
     hidden_colors.push(color);
 }
 
-/// A calendar app: a sidebar with a new event button, a month that moves the
-/// calendar and the calendars that filter it, beside a full-height event
-/// calendar. On a narrow screen the sidebar opens in a sheet.
 #[component]
 pub fn Calendars01() -> Element {
     let list = use_event_list(build_calendar_events);
@@ -100,7 +96,6 @@ pub fn Calendars01() -> Element {
         let start = default_start_of(*date.peek());
         editor.open_new_event(start);
     };
-    // Drawn twice, in the aside and in the sheet.
     let sidebar = move || {
         rsx! {
             CalendarSidebar {

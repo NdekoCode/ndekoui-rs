@@ -11,8 +11,6 @@ use self::brand_mark::LoomboardMark;
 use self::data::{BRAND, CATEGORIES, SOCIAL_LINKS};
 use self::newsletter_form::NewsletterForm;
 
-/// The brand with its tagline and a newsletter form that confirms in
-/// place, four columns of links, then the copyright and the social links.
 #[component]
 pub fn Footers01() -> Element {
     rsx! {

@@ -28,7 +28,6 @@ pub enum InstallAction {
 
 type Step = SessionStep<InstallState, InstallAction>;
 
-/// How long the editor takes to start the server and list its tools.
 pub const CONNECT_MS: u32 = 3200;
 
 const LOOP_AFTER_MS: f64 = 3800.0;
@@ -40,8 +39,6 @@ const INITIAL: InstallState = InstallState {
     connection: Connection::Idle,
 };
 
-/// Under reduced motion the card rests connected, on the config the
-/// demonstration ends with.
 const RESTING: InstallState = InstallState {
     editor_id: EditorId::Cursor,
     transport: Transport::Local,
@@ -49,8 +46,6 @@ const RESTING: InstallState = InstallState {
     connection: Connection::Connected,
 };
 
-/// A new config has not been copied yet, so the card stops waiting for
-/// the old one.
 fn changed(next: InstallState) -> InstallState {
     InstallState {
         connection: Connection::Idle,
@@ -94,8 +89,6 @@ fn has_copied(state: &InstallState) -> bool {
     state.connection != Connection::Idle
 }
 
-/// The demonstration picks Cursor, a local server for every project, then
-/// copies the config and the editor connects.
 fn script() -> Vec<Step> {
     let copy = SessionStep::new(2200.0, InstallAction::Copied)
         .by(StepBy::Person)
@@ -110,7 +103,6 @@ fn script() -> Vec<Step> {
     ]
 }
 
-/// The install card's session.
 pub fn session() -> SessionConfig<InstallState, InstallAction> {
     SessionConfig::new(reducer, INITIAL, RESTING, script(), LOOP_AFTER_MS)
 }

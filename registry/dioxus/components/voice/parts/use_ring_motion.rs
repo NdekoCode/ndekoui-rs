@@ -9,10 +9,8 @@ use super::ring_loops::ring_script_of;
 use super::ring_pace::{POLL_MS, POLL_S, START_LEVEL, heard_level_of, pace_of, rate_of};
 use super::use_play_while_seen::PlayWhileSeen;
 
-/// What tells the script the ring goes away.
 const CLOSE: &str = "close";
 
-/// What the script was last told.
 #[derive(Clone, Copy, Default, PartialEq)]
 struct Told {
     is_still: bool,
@@ -34,8 +32,6 @@ fn stop(mut task: CopyValue<Option<Task>>) {
     }
 }
 
-/// While the ring is seen, reads the level a few times a second and
-/// retimes the lap.
 async fn retime(script: Eval) {
     let mut followed = START_LEVEL;
     let mut elapsed = 0.0;
@@ -52,9 +48,6 @@ async fn retime(script: Eval) {
     }
 }
 
-/// Tells the script what changed since it was last told, in the order
-/// the ring's effects run: reduced motion, then the laps, then whether
-/// they play.
 fn tell(script: Eval, told: Told, now: Told) {
     if told.is_still != now.is_still {
         let _ = script.send(("still", flag_of(now.is_still)));
@@ -67,12 +60,6 @@ fn tell(script: Eval, told: Told, now: Told) {
     }
 }
 
-/// The animations of a ring are made when it becomes active and paused
-/// whenever it is not seen, so they ask for no frame off screen or in a
-/// hidden tab. While it is seen a timer reads the level a few times a
-/// second and retimes the lap. When the ring goes quiet each bar glides
-/// back to rest and the animations are gone. Under reduced motion none are
-/// made. Call it on every render.
 pub fn use_ring_motion(seen: PlayWhileSeen, spec: RingSpec, is_active: bool) {
     let script = use_hook(|| CopyValue::new(None::<Eval>));
     let told = use_hook(|| CopyValue::new(Told::default()));

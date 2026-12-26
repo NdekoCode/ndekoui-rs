@@ -61,7 +61,6 @@ fn hint_of(can_compare: bool) -> &'static str {
     "The page as it is today. The fixed one shows once the tests pass"
 }
 
-/// One line of the order: what it is and what it costs.
 #[component]
 fn SummaryRow(#[props(into)] label: String, #[props(into)] value: String) -> Element {
     rsx! {
@@ -72,8 +71,6 @@ fn SummaryRow(#[props(into)] label: String, #[props(into)] value: String) -> Ele
     }
 }
 
-/// The checkout page of the invented shop, drawn in HTML: nothing in it can
-/// be pressed.
 #[component]
 fn OrderSummary(version: PageVersion) -> Element {
     let subtotal = money_of(ORDER.subtotal);
@@ -110,8 +107,6 @@ fn OrderSummary(version: PageVersion) -> Element {
     }
 }
 
-/// What the page gets right or wrong. Each version draws a new note, so it
-/// fades in again.
 #[component]
 fn VersionNote(version: PageVersion) -> Element {
     let subtotal = money_of(ORDER.subtotal);
@@ -134,8 +129,6 @@ fn VersionNote(version: PageVersion) -> Element {
     }
 }
 
-/// The fixed page exists once the tests pass. Until then there is nothing
-/// to compare with, so the switch stays away.
 #[component]
 pub fn PreviewView(
     version: PageVersion,

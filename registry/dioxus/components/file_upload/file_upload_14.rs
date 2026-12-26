@@ -16,9 +16,6 @@ use crate::components::ui::dialog::{
 };
 use crate::components::ui::slider::Slider;
 
-/// Receives an image's address and the area to keep, draws that part of
-/// the image on a canvas and sends a `blob:` URL of it as a PNG, null when
-/// the image cannot be read.
 const CROP_IMAGE: &str = r#"
 const [url, x, y, width, height] = await dioxus.recv();
 const loadImage = () => new Promise((resolve, reject) => {
@@ -53,14 +50,11 @@ if (!blob) {
 }
 "#;
 
-/// Receives a `blob:` URL and revokes it.
 const REVOKE_URL: &str = r#"
 const url = await dioxus.recv();
 URL.revokeObjectURL(url);
 "#;
 
-/// `croppedBlobOf`, as an address: a `blob:` URL of the part `area` of the
-/// image at `url` as a PNG, none when the image cannot be read.
 async fn cropped_url_of(url: String, area: CropArea) -> Option<String> {
     let mut script = document::eval(CROP_IMAGE);
     let message = (url, area.x, area.y, area.width, area.height);
@@ -74,8 +68,6 @@ fn revoke(url: String) {
     let _ = script.send(url);
 }
 
-/// Puts `next` as the cropped image's address, revoking the one it
-/// replaces, as React's effect revokes it.
 fn replace_cropped_url(mut cropped_url: Signal<Option<String>>, next: Option<String>) {
     let previous = cropped_url.replace(next);
     if let Some(previous) = previous {
@@ -83,7 +75,6 @@ fn replace_cropped_url(mut cropped_url: Signal<Option<String>>, next: Option<Str
     }
 }
 
-/// The address of the cropped image, revoked when the item goes.
 fn use_cropped_url() -> Signal<Option<String>> {
     let cropped_url = use_signal(|| None::<String>);
     use_drop(move || {
@@ -95,27 +86,20 @@ fn use_cropped_url() -> Signal<Option<String>> {
     cropped_url
 }
 
-/// The zoom's spring, over `useSpring`'s own rest thresholds.
 const ZOOM_SPRING: SpringOptions = SpringOptions {
     rest_speed: Some(0.01),
     rest_delta: Some(0.001),
     ..SpringOptions::physical(400.0, 40.0, 1.0)
 };
 
-/// The zoom as motion's `useSpring` moves it, followed as
-/// `useMotionValueEvent(spring, 'change', setZoom)` follows it: `set`
-/// springs there from where it is, at its speed, and `jump` puts it there
-/// at once.
 #[derive(Clone, Copy)]
 struct ZoomSpring {
     value: Signal<f64>,
-    /// The spring under way, with the time it began.
     glide: CopyValue<Option<(Spring, f64)>>,
     settling: Signal<Option<Task>>,
 }
 
 impl ZoomSpring {
-    /// The zoom, followed as it moves.
     fn value(&self) -> f64 {
         let value = self.value;
         value()
@@ -140,7 +124,6 @@ impl ZoomSpring {
         settling.set(Some(task));
     }
 
-    /// The speed of the spring under way, in zoom per second.
     fn velocity(&self) -> f64 {
         let glide = *self.glide.peek();
         let Some((spring, started_at)) = glide else {
@@ -161,7 +144,6 @@ impl ZoomSpring {
     }
 }
 
-/// Moves the zoom along the spring, a frame at a time, until it is done.
 async fn settle(zoom: ZoomSpring, spring: Spring) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -177,7 +159,6 @@ async fn settle(zoom: ZoomSpring, spring: Spring) {
     }
 }
 
-/// `useSpring(initial)` with the zoom's spring.
 fn use_zoom_spring(initial: f64) -> ZoomSpring {
     let value = use_signal(|| initial);
     let glide = use_hook(|| CopyValue::new(None));
@@ -229,14 +210,11 @@ fn preview_of(files: &[FileWithPreview]) -> Option<String> {
     image.preview.clone()
 }
 
-/// `jumpToZoom`: the slider and the zoom go to `next_zoom` at once.
 fn jump_to_zoom(mut target_zoom: Signal<f64>, zoom_spring: ZoomSpring, next_zoom: f64) {
     target_zoom.set(next_zoom);
     zoom_spring.jump(next_zoom);
 }
 
-/// A round avatar slot: a picked or dropped image opens a dialog to drag
-/// and zoom it under a crop area, and the part kept becomes the avatar.
 #[component]
 pub fn FileUpload14() -> Element {
     let cropped_url = use_cropped_url();

@@ -1,12 +1,5 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
-//! A panel that slides in from an edge of the screen over a dimmed page, as
-//! ndekoui's `sheet` draws Base UI's Dialog. A press outside, Escape and its
-//! close buttons close it.
-//!
-//! The trigger and the close buttons take the button's look as classes, as
-//! React renders them through a `Button`.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::dialog::{
@@ -33,22 +26,16 @@ const FOOTER: &str = "mt-auto flex flex-col gap-2";
 const TITLE: &str = "text-lg leading-tight font-semibold";
 const DESCRIPTION: &str = "text-muted-foreground text-[13px]";
 
-/// The edge a sheet slides in from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SheetSide {
-    /// Along the right edge, the default.
     #[default]
     Right,
-    /// Along the left edge.
     Left,
-    /// Down from the top edge.
     Top,
-    /// Up from the bottom edge.
     Bottom,
 }
 
 impl SheetSide {
-    /// The value of `data-side`.
     pub fn as_str(self) -> &'static str {
         match self {
             SheetSide::Right => "right",
@@ -58,7 +45,6 @@ impl SheetSide {
         }
     }
 
-    /// The place and the slide of a sheet on this side.
     fn class(self) -> &'static str {
         match self {
             SheetSide::Right => SIDE_RIGHT,
@@ -69,15 +55,10 @@ impl SheetSide {
     }
 }
 
-/// Groups the parts of a sheet.
 #[component]
 pub fn Sheet(
-    /// Whether the sheet is open, for a sheet the caller controls.
     open: Option<bool>,
-    /// Whether the sheet starts open.
-    #[props(default)]
-    default_open: bool,
-    /// Runs when the sheet opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
     children: Element,
 ) -> Element {
@@ -86,15 +67,10 @@ pub fn Sheet(
     }
 }
 
-/// The button that opens the sheet.
 #[component]
 pub fn SheetTrigger(
-    /// The trigger's classes, such as a button's look.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the trigger is disabled.
-    #[props(default)]
-    disabled: bool,
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -109,16 +85,10 @@ pub fn SheetTrigger(
     }
 }
 
-/// A button that closes the sheet.
 #[component]
 pub fn SheetClose(
-    /// The button's classes, such as a button's look.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the button is disabled.
-    #[props(default)]
-    disabled: bool,
-    /// Runs on a click, before the sheet closes.
+    #[props(into)] class: Option<String>,
+    #[props(default)] disabled: bool,
     onclick: Option<EventHandler<MouseEvent>>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
@@ -135,22 +105,12 @@ pub fn SheetClose(
     }
 }
 
-/// The sheet, over its backdrop, in a portal, along its side, with a close
-/// button in its corner.
 #[component]
 pub fn SheetContent(
-    /// Classes added to the popup's.
-    #[props(into)]
-    class: Option<String>,
-    /// The edge the sheet slides in from.
-    #[props(default)]
-    side: SheetSide,
-    /// Whether the close button shows in the corner.
-    #[props(default = true)]
-    show_close_button: bool,
-    /// The close button's name for screen readers.
-    #[props(into, default = "Close".to_string())]
-    close_label: String,
+    #[props(into)] class: Option<String>,
+    #[props(default)] side: SheetSide,
+    #[props(default = true)] show_close_button: bool,
+    #[props(into, default = "Close".to_string())] close_label: String,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -178,12 +138,9 @@ pub fn SheetContent(
     }
 }
 
-/// The title and description, stacked, clear of the close button.
 #[component]
 pub fn SheetHeader(
-    /// Classes added to the header's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -194,12 +151,9 @@ pub fn SheetHeader(
     }
 }
 
-/// The buttons, stacked at the bottom of the sheet.
 #[component]
 pub fn SheetFooter(
-    /// Classes added to the footer's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -210,12 +164,9 @@ pub fn SheetFooter(
     }
 }
 
-/// The sheet's title, which labels it.
 #[component]
 pub fn SheetTitle(
-    /// Classes added to the title's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {
@@ -226,12 +177,9 @@ pub fn SheetTitle(
     }
 }
 
-/// The sheet's description.
 #[component]
 pub fn SheetDescription(
-    /// Classes added to the description's.
-    #[props(into)]
-    class: Option<String>,
+    #[props(into)] class: Option<String>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Element,
 ) -> Element {

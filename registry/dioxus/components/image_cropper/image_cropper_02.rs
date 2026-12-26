@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use super::parts::placeholder_image::use_placeholder_image;
 use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
 
-/// Drags the image under the crop area, and zooms it with the wheel or a pinch.
 #[component]
 pub fn ImageCropper02() -> Element {
     let image = use_placeholder_image();

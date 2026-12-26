@@ -40,8 +40,6 @@ fn CheckRow(name: &'static str, check: Check) -> Element {
     }
 }
 
-/// The pull request's checks: how many passed, a bar that fills with them,
-/// and a row per check with its status, its run and how long it took.
 #[component]
 pub fn ChecksBox(checks: Option<Checks>) -> Element {
     let passed = passed_count_of(&checks);

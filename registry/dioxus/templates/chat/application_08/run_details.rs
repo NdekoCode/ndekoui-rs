@@ -17,7 +17,6 @@ use crate::components::ui::progress::Progress;
 use super::data::{CONTEXT_LIMIT, ModelId, Tokens, call_seed_of, model_of, plan_seed_of};
 use super::session::{CallRun, CallRunStatus, PlanRun, Stage, StepStatus};
 
-/// Under a dollar a cost keeps three decimals, as in the rest of the kit.
 const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     minimum_fraction_digits: Some(3),
@@ -82,7 +81,6 @@ fn done_count_of(plan: &[PlanRun]) -> usize {
     done.count()
 }
 
-/// The mark of a step or a call the run skipped.
 #[component]
 fn SkippedMark() -> Element {
     rsx! {
@@ -93,7 +91,6 @@ fn SkippedMark() -> Element {
     }
 }
 
-/// Where a step stands: a dot to do, a dash skipped, else its call mark.
 #[component]
 fn StepMark(status: StepStatus) -> Element {
     if status == StepStatus::Upcoming {
@@ -114,7 +111,6 @@ fn StepMark(status: StepStatus) -> Element {
     }
 }
 
-/// How long a step has run, or ran.
 #[component]
 fn PlanClock(run: PlanRun) -> Element {
     if run.status == StepStatus::Running {
@@ -139,7 +135,6 @@ fn PlanClock(run: PlanRun) -> Element {
     rsx! {}
 }
 
-/// The steps the run planned, and how far it went.
 #[component]
 fn PlanSection(plan: Vec<PlanRun>, stage: Stage) -> Element {
     let count = plan.len();
@@ -178,7 +173,6 @@ fn PlanSection(plan: Vec<PlanRun>, stage: Stage) -> Element {
     }
 }
 
-/// One tool call, with its tokens and where it stands.
 #[component]
 fn CallRow(call: CallRun) -> Element {
     let seed = call_seed_of(call.id);
@@ -207,7 +201,6 @@ fn CallRow(call: CallRun) -> Element {
     }
 }
 
-/// The tools the run called.
 #[component]
 fn CallsSection(calls: Vec<CallRun>) -> Element {
     let count = calls.len();
@@ -234,8 +227,6 @@ fn CallsSection(calls: Vec<CallRun>) -> Element {
     }
 }
 
-/// What the run cost, the tokens it used and the share of the context
-/// window they fill.
 #[component]
 fn UsageSection(tokens: Tokens, cost_usd: f64, model: ModelId) -> Element {
     let total = tokens.input + tokens.output;
@@ -284,8 +275,6 @@ fn UsageSection(tokens: Tokens, cost_usd: f64, model: ModelId) -> Element {
     }
 }
 
-/// The run behind the answer: its plan, the tools it called and what the
-/// run cost.
 #[component]
 pub fn RunDetails(
     stage: Stage,

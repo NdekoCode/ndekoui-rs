@@ -10,7 +10,6 @@ const BARE_INPUT: &str =
 
 const SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 w-(--hairline) shrink-0";
 
-/// The protocol in its own segment, inside the outline of the address.
 #[component]
 pub fn Input14() -> Element {
     rsx! {

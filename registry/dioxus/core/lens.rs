@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::motion::use_page_script;
 use ndekoui_dioxus::{cn, use_id, use_prefers_reduced_motion};
 
-/// A place in the lens's box, in pixels from its top left corner.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct LensPosition {
     pub x: f64,
@@ -11,8 +10,6 @@ pub struct LensPosition {
 
 const RESTING_SCALE: f64 = 0.9;
 
-/// The typed properties the lens moves on, which the script sets on its
-/// root.
 const LENS_X: &str = "--ndekoui-lens-x";
 const LENS_Y: &str = "--ndekoui-lens-y";
 const LENS_SCALE: &str = "--ndekoui-lens-scale";
@@ -22,8 +19,6 @@ const ROOT_CLASS: &str = "focus-visible:outline-ring relative cursor-zoom-in tou
 
 const RING_CLASS: &str = "hairline-ring ring-card/80 pointer-events-none absolute top-0 left-0 rounded-full shadow-[0_8px_24px_-6px_rgb(0_0_0/0.3)]";
 
-/// Shows the lens under the pointer or for the keyboard, and moves it. The
-/// component tells it whether motion is reduced.
 const MAGNIFY: &str = r#"
 const restingScale = __RESTING_SCALE__;
 const alwaysVisible = __ALWAYS_VISIBLE__;
@@ -144,7 +139,6 @@ onTold = (message) => {
   draw();
 };
 draw();
-// The first values land at once: only later ones move.
 getComputedStyle(element).getPropertyValue('__OPENNESS__');
 hasTransitions = true;
 dioxus.send(true);
@@ -157,7 +151,6 @@ listen(element, 'focusout', hideForKeyboard);
 listen(element, 'keydown', moveWithKeys, { passive: false });
 "#;
 
-/// The position given to the script: `null` for the centre.
 fn position_text_of(position: Option<LensPosition>) -> String {
     let Some(LensPosition { x, y }) = position else {
         return "null".to_string();
@@ -189,8 +182,6 @@ fn scale_of(is_shown: bool) -> f64 {
     RESTING_SCALE
 }
 
-/// The transform of the ring on the server, each part at rest left out as
-/// motion does.
 fn first_ring_transform_of(x: f64, y: f64, scale: f64) -> String {
     let mut parts = Vec::new();
     if x != 0.0 {
@@ -208,14 +199,12 @@ fn first_ring_transform_of(x: f64, y: f64, scale: f64) -> String {
     parts.join(" ")
 }
 
-/// The styles of the lens's three layers.
 struct LensStyles {
     glass: String,
     zoom: String,
     ring: String,
 }
 
-/// The lens at rest, as the server draws it.
 fn first_styles_of(position: LensPosition, size: f64, zoom: f64, is_shown: bool) -> LensStyles {
     let LensPosition { x, y } = position;
     let radius = size / 2.0;
@@ -230,7 +219,6 @@ fn first_styles_of(position: LensPosition, size: f64, zoom: f64, is_shown: bool)
     }
 }
 
-/// The lens on the properties the script moves.
 fn moving_styles_of(size: f64, zoom: f64) -> LensStyles {
     let radius = size / 2.0;
     LensStyles {
@@ -244,25 +232,14 @@ fn moving_styles_of(size: f64, zoom: f64) -> LensStyles {
     }
 }
 
-/// A magnifier over its content, under the pointer or moved with the arrow
-/// keys, and hidden with Escape. Under reduced motion it only fades.
 #[component]
 pub fn Lens(
     children: Element,
-    /// How many times larger the content shows.
-    #[props(default = 2.0)]
-    zoom: f64,
-    /// The width of the lens, in pixels.
-    #[props(default = 160.0)]
-    size: f64,
-    /// Where the lens starts: by default, at the centre.
+    #[props(default = 2.0)] zoom: f64,
+    #[props(default = 160.0)] size: f64,
     default_position: Option<LensPosition>,
-    /// Keeps the lens shown when nothing points at it.
-    #[props(default)]
-    always_visible: bool,
-    /// The accessible name of the magnifier.
-    #[props(into, default = "Magnifier".to_string())]
-    label: String,
+    #[props(default)] always_visible: bool,
+    #[props(into, default = "Magnifier".to_string())] label: String,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let hint_id = use_id();

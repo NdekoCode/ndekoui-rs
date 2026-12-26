@@ -34,10 +34,7 @@ struct HealthSignal {
     value: f64,
     format: NumberFormatOptions,
     suffix: Option<&'static str>,
-    /// The range this signal should stay in, in words: "95% or more".
     target: &'static str,
-    /// Same count of points in every period, so the line morphs from one to
-    /// the next.
     points: &'static [f64],
     is_out_of_range: bool,
 }
@@ -94,7 +91,6 @@ const SPARK_HEIGHT: f64 = 24.0;
 
 const SPARK_PADDING: f64 = 2.0;
 
-/// How long a sparkline takes to glide to the next period's line.
 const MORPH_MS: f64 = 450.0;
 
 fn gauge_tone_of(score: i32) -> &'static str {
@@ -146,8 +142,6 @@ fn path_command_of(index: usize) -> &'static str {
     "L"
 }
 
-/// Each line is scaled to its own period, so the shape reads even when the
-/// values sit close together: the height of each point, from the top.
 fn spark_heights_of(points: &[f64]) -> Vec<f64> {
     let mut min = f64::INFINITY;
     let mut max = f64::NEG_INFINITY;
@@ -179,7 +173,6 @@ fn spark_path_of(heights: &[f64]) -> String {
     commands.join(" ")
 }
 
-/// The heights `amount` of the way from one line to the other.
 fn mixed_heights_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     let mut mixed = Vec::new();
     for (start, end) in from.iter().zip(to) {
@@ -196,8 +189,6 @@ fn spark_tone_of(is_out_of_range: bool) -> &'static str {
     "stroke-muted-foreground"
 }
 
-/// The signals answer a change of period one after the other, this long
-/// apart.
 const WAVE_MS: u64 = 70;
 
 fn wave_delay_of(index: usize, should_reduce_motion: bool) -> u64 {
@@ -219,9 +210,6 @@ fn signal_spoken_of(signal: &HealthSignal) -> String {
     format!("{word}, target {}", signal.target)
 }
 
-/// While it is written the summary already holds its whole text, each word
-/// hidden until its turn: the panel takes its size once and no line pushes
-/// the next one down.
 fn laid_out_words_of(status: SummaryStatus, words: Vec<String>, shown: usize) -> Vec<String> {
     if status == SummaryStatus::Streaming {
         return words;
@@ -485,16 +473,12 @@ const RESEARCHER_MODEL: &str = "Claude Sonnet";
 
 const THINK_MS: u64 = 1100;
 
-/// The summary arrives a few words at a time: one render per group, never
-/// one per word.
 const WORDS_PER_GROUP: usize = 3;
 
 const GROUP_MS: u64 = 150;
 
 const APPLY_MS: u64 = 900;
 
-/// A control that waits on a person is pressed by the demonstration after
-/// this long.
 const ANSWER_AFTER_MS: u64 = 2500;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
@@ -548,8 +532,6 @@ fn announcement_of(summary: SummaryStatus, action: ActionStatus, fallback: &str)
     fallback.to_string()
 }
 
-/// How long a summary takes to write itself, from the click to its last
-/// word.
 fn writing_time_of(word_count: usize) -> u64 {
     let groups = word_count.div_ceil(WORDS_PER_GROUP);
     let stream_time = GROUP_MS * groups as u64;
@@ -567,7 +549,6 @@ enum PressKey {
     Apply,
 }
 
-/// The health score on a half ring, with the change since the last period.
 #[component]
 fn HealthGauge(report: HealthReport) -> Element {
     let dash_offset = 100 - report.score;
@@ -633,7 +614,6 @@ fn HealthGauge(report: HealthReport) -> Element {
     }
 }
 
-/// Glides the heights from one line to the next on the page's frames.
 async fn glide(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -649,8 +629,6 @@ async fn glide(mut shown: Signal<Vec<f64>>, from: Vec<f64>, to: Vec<f64>) {
     shown.set(to);
 }
 
-/// The heights of a sparkline's points, gliding to each new line as motion
-/// morphs a path's `d`, or put there at once under reduced motion.
 fn use_spark_heights(points: &'static [f64]) -> Vec<f64> {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduces_motion = should_reduce_motion();
@@ -704,8 +682,6 @@ fn Sparkline(signal: HealthSignal) -> Element {
     }
 }
 
-/// A value that follows another one after a delay, so the rows of a list
-/// answer a change as a wave.
 fn use_lagged(value: HealthSignal, delay: u64) -> HealthSignal {
     let mut shown = use_signal(|| value);
     let timeouts = use_timeouts();
@@ -731,8 +707,6 @@ fn signal_status_of(signal: &HealthSignal) -> Element {
     }
 }
 
-/// One signal: its value, its line over the period, and whether it is in
-/// range. The row answers a change of period `index` beats late.
 #[component]
 fn SignalRow(latest: HealthSignal, index: usize) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -797,7 +771,6 @@ fn summary_control_of(
     })
 }
 
-/// A word of the summary, laid out from the start and shown on its turn.
 #[component]
 fn SummaryWord(word: String, is_shown: bool) -> Element {
     rsx! {
@@ -809,8 +782,6 @@ fn SummaryWord(word: String, is_shown: bool) -> Element {
     }
 }
 
-/// The summary: a button that asks for it, a pause while it is read, then
-/// its words, which can be stopped and written again.
 #[component]
 fn SummaryPanel(
     summary: SummaryState,
@@ -875,8 +846,6 @@ fn SummaryPanel(
     }
 }
 
-/// The change the agent suggests, with its reason and a button that
-/// applies it: the first try fails, the second one goes through.
 #[component]
 fn ActionCard(status: ActionStatus, is_apply_pressed: bool, on_apply: EventHandler<()>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -929,8 +898,6 @@ fn ActionCard(status: ActionStatus, is_apply_pressed: bool, on_apply: EventHandl
     }
 }
 
-/// An agent's health over a period: a score, five signals with their
-/// lines, a summary it writes on request, and one change it suggests.
 #[component]
 fn AgentHealth(
     report: HealthReport,
@@ -942,8 +909,6 @@ fn AgentHealth(
     on_stop_summary: EventHandler<()>,
     action_status: ActionStatus,
     on_apply_action: EventHandler<()>,
-    /// Show Generate summary or Apply held down, for a demonstration that
-    /// presses them.
     is_generate_pressed: bool,
     is_apply_pressed: bool,
 ) -> Element {
@@ -990,8 +955,6 @@ fn AgentHealth(
     }
 }
 
-/// Shows the next words of the summary, then schedules the ones after,
-/// until every word is out.
 fn stream_from(
     shown: usize,
     word_count: usize,
@@ -1018,9 +981,6 @@ fn stream_from(
     );
 }
 
-/// An agent's health card that plays on its own: the period switches and
-/// back, a summary is written, and the suggested change fails once before
-/// it goes through.
 #[component]
 pub fn Run10() -> Element {
     let mut period_id = use_signal(|| PeriodId::Week);

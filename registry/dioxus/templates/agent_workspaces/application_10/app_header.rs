@@ -13,7 +13,6 @@ use crate::components::ui::replay_button::ReplayButton;
 use super::data::{MODEL, WORKSPACE};
 use super::session::Stage;
 
-/// Every status word, in the order of the stages.
 const STATUS_WORDS: [&str; 8] = [
     "Ready",
     "Researching",
@@ -25,7 +24,6 @@ const STATUS_WORDS: [&str; 8] = [
     "Done",
 ];
 
-/// Under a dollar a cost keeps three decimals, as in the rest of the kit.
 const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     minimum_fraction_digits: Some(3),
@@ -68,8 +66,6 @@ fn pulse_of(stage: Stage) -> &'static str {
     }
 }
 
-/// The workspace, the run's status, the model and its cost, and the button
-/// that opens the memo when it lives in a sheet.
 #[component]
 pub fn AppHeader(
     stage: Stage,

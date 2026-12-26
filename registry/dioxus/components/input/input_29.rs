@@ -38,9 +38,6 @@ const STEPPER_SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 h-(--hai
 
 const INPUT: &str = "h-full min-w-0 flex-1 bg-transparent px-2.5 tabular-nums outline-none";
 
-/// Plays the slide on the input whose mark arrives, unless the slide of the
-/// last step still plays there. The keyframes and the options arrive as
-/// JSON.
 const STEP_SLIDE: &str = r#"
 const [mark, keyframes, options] = await dioxus.recv();
 const input = document.querySelector(`[data-ndekoui-step-slide="${mark}"]`);
@@ -69,7 +66,6 @@ fn direction_of(previous: Option<f64>, next: Option<f64>) -> f64 {
     1.0
 }
 
-/// The first keyframe, written as JSON.
 fn entering_frame_of(direction: f64, should_reduce_motion: bool) -> String {
     if should_reduce_motion {
         return r#"{"opacity":0}"#.to_string();
@@ -78,7 +74,6 @@ fn entering_frame_of(direction: f64, should_reduce_motion: bool) -> String {
     format!(r#"{{"opacity":0,"transform":"translateY({offset}px)"}}"#)
 }
 
-/// The last keyframe, written as JSON.
 fn settled_frame_of(should_reduce_motion: bool) -> &'static str {
     if should_reduce_motion {
         return r#"{"opacity":1}"#;
@@ -86,7 +81,6 @@ fn settled_frame_of(should_reduce_motion: bool) -> &'static str {
     r#"{"opacity":1,"transform":"translateY(0)"}"#
 }
 
-/// The input's mark, and the slide it plays when a step changes its value.
 #[derive(Clone, Copy)]
 struct StepSlide {
     previous_value: CopyValue<Option<f64>>,
@@ -95,8 +89,6 @@ struct StepSlide {
 }
 
 impl StepSlide {
-    /// The input's `data-ndekoui-step-slide`: it comes once the page has the
-    /// input, so the server render matches React's.
     fn mark_of(self, mark: &str) -> Option<String> {
         let is_mounted = self.is_mounted;
         let has_mounted = is_mounted();
@@ -106,8 +98,6 @@ impl StepSlide {
         Some(mark.to_string())
     }
 
-    /// The number slides in from above or below when a stepper or an arrow
-    /// key changes it, and not while the last slide still plays.
     fn slide_on_step(self, mark: &str, value: Option<f64>, reason: NumberFieldChangeReason) {
         let mut previous_value = self.previous_value;
         let previous = previous_value.cloned();
@@ -131,7 +121,6 @@ fn use_step_slide(initial_value: f64) -> StepSlide {
     let previous_value = use_hook(|| CopyValue::new(Some(initial_value)));
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut is_mounted = use_signal(|| false);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || is_mounted.set(true));
     StepSlide {
         previous_value,
@@ -140,8 +129,6 @@ fn use_step_slide(initial_value: f64) -> StepSlide {
     }
 }
 
-/// A number field for a monthly budget in euros, written as a price, with
-/// both steppers stacked on its right. A step slides the number up or down.
 #[component]
 pub fn Input29() -> Element {
     let mark = use_id();

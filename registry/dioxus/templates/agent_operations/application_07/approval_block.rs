@@ -61,7 +61,6 @@ fn approval_view_of(run: &RunSnapshot) -> ApprovalView {
     ApprovalView::Posting
 }
 
-/// The request that waits, else the one the run already answered.
 fn shown_approval_of(run: &RunSnapshot) -> ApprovalRequest {
     let pending = pending_approvals_of(run);
     if let Some(first) = pending.first() {
@@ -105,8 +104,6 @@ fn risk_variant_of(risk: RiskLevel) -> BadgeVariant {
     }
 }
 
-/// The request: what it does, its risk, the exact command, and Allow or
-/// Deny. Enter on the card allows, Escape anywhere in it denies.
 #[component]
 fn RequestBody(
     approval: ApprovalRequest,
@@ -115,8 +112,6 @@ fn RequestBody(
 ) -> Element {
     let title_id = use_id();
     let keys_id = use_id();
-    // Focus events do not bubble: this is true only while the card itself
-    // holds the focus, as `event.target === event.currentTarget` in React.
     let mut is_card_focused = use_signal(|| false);
     let is_allow_pressed = pressed == Some("allow");
     let allow_class = pressed_solid_of(is_allow_pressed);
@@ -222,7 +217,6 @@ fn ResultLine(view: ApprovalView) -> Element {
             Swap { swap_key: key, class: "mt-px",
                 ResultGlyph { view }
             }
-            // Keyed by the view in React: the line comes back and fades in.
             for shown_key in [key] {
                 p {
                     key: "{shown_key}",
@@ -234,7 +228,6 @@ fn ResultLine(view: ApprovalView) -> Element {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -267,8 +260,6 @@ fn face_content_of(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn ApprovalBlock(
     run: RunSnapshot,

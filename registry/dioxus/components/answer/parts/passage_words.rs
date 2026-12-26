@@ -1,11 +1,7 @@
-//! The words of a question that a passage shares, to mark them in the
-//! passage.
-
 use std::collections::HashSet;
 
 use crate::components::lib::words::words_of;
 
-/// A run of a passage: a word, or the spaces between two words.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PassagePiece {
     pub text: String,
@@ -26,15 +22,12 @@ fn is_edge_punctuation(character: char) -> bool {
     !character.is_alphanumeric()
 }
 
-/// A word in lower case, without the punctuation at its edges: `Fee,`
-/// reads `fee`.
 pub fn bare_word_of(word: &str) -> String {
     let lower = word.to_lowercase();
     let bare = lower.trim_matches(is_edge_punctuation);
     bare.to_string()
 }
 
-/// A plural matches its singular: fees finds fee.
 fn stem_of(word: String) -> String {
     let length = word.chars().count();
     let ends_with_s = word.ends_with('s');
@@ -61,7 +54,6 @@ fn is_key_word(normal: &str) -> bool {
     !is_noise
 }
 
-/// The words of `question` worth finding in a passage.
 pub fn key_words_of(question: &str) -> HashSet<String> {
     let mut keys = HashSet::new();
     for word in words_of(question) {
@@ -73,8 +65,6 @@ pub fn key_words_of(question: &str) -> HashSet<String> {
     keys
 }
 
-/// The runs of `text`, words and the spaces between them in turn, as
-/// JavaScript's `split(/(\s+)/)` keeps them, without empty ones.
 pub fn space_runs_of(text: &str) -> Vec<String> {
     let mut runs: Vec<String> = Vec::new();
     let mut was_space: Option<bool> = None;
@@ -92,8 +82,6 @@ pub fn space_runs_of(text: &str) -> Vec<String> {
     runs
 }
 
-/// `passage` cut into its words and spaces, each word marked when it is
-/// one of `keys`.
 pub fn passage_pieces_of(passage: &str, keys: &HashSet<String>) -> Vec<PassagePiece> {
     let runs = space_runs_of(passage);
     let mut pieces = Vec::new();

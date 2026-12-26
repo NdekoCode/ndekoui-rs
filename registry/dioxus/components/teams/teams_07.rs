@@ -23,7 +23,6 @@ const FADE: Transition = Transition::tween(0.15, CubicBezier::new(0.23, 1.0, 0.3
 
 const FACE: &str = "bg-card hairline-ring ring-border absolute inset-0 flex flex-col rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] [backface-visibility:hidden]";
 
-/// How a face looks: its turn around the vertical axis and its opacity.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct FaceLook {
     rotate_y: f64,
@@ -131,7 +130,6 @@ fn reduced_faces_of(is_flipped: bool) -> FaceMotion {
     }
 }
 
-/// The transform of a turn, as motion writes it: `none` at rest.
 fn transform_of(rotate_y: f64) -> String {
     if rotate_y == 0.0 {
         return "none".to_string();
@@ -139,8 +137,6 @@ fn transform_of(rotate_y: f64) -> String {
     format!("rotateY({rotate_y}deg)")
 }
 
-/// A face's style, with its transition once the page is live, as motion
-/// animates a changed `animate` and draws the first one still.
 fn face_style_of(look: FaceLook, transition: Transition, is_live: bool) -> String {
     let opacity = look.opacity;
     let transform = transform_of(look.rotate_y);
@@ -154,7 +150,6 @@ fn face_style_of(look: FaceLook, transition: Transition, is_live: bool) -> Strin
     format!("{still};transition:{turn}, {fade}")
 }
 
-/// Focuses the button that flips the card, once it has mounted.
 fn focus_flip_button(button: Option<Rc<MountedData>>) {
     let Some(button) = button else {
         return;
@@ -164,7 +159,6 @@ fn focus_flip_button(button: Option<Rc<MountedData>>) {
     });
 }
 
-/// The front of the card: the member, their role, and the two actions.
 #[component]
 fn FrontFace(on_flip: EventHandler<()>, on_button_mounted: EventHandler<MountedEvent>) -> Element {
     let member = member();
@@ -206,7 +200,6 @@ fn FrontFace(on_flip: EventHandler<()>, on_button_mounted: EventHandler<MountedE
     }
 }
 
-/// The back of the card: how to reach the member and their week.
 #[component]
 fn BackFace(on_flip: EventHandler<()>, on_button_mounted: EventHandler<MountedEvent>) -> Element {
     let member = member();
@@ -294,8 +287,6 @@ fn BackFace(on_flip: EventHandler<()>, on_button_mounted: EventHandler<MountedEv
     }
 }
 
-/// A member card that flips to their details: contact, local time, teams
-/// and their week against the target.
 #[component]
 pub fn Teams07() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -304,7 +295,6 @@ pub fn Teams07() -> Element {
     let mut was_flipped_by_person = use_hook(|| CopyValue::new(false));
     let mut front_button = use_signal(|| None::<Rc<MountedData>>);
     let mut back_button = use_signal(|| None::<Rc<MountedData>>);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || is_live.set(true));
     use_effect(move || {
         let flipped = is_flipped();

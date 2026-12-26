@@ -1,13 +1,9 @@
-//! The living icons play their one-shot acts with a script in the page,
-//! since Dioxus desktop and mobile run Rust outside the webview.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{ArrowRightIcon, BellIcon};
 use ndekoui_dioxus::{use_id, use_prefers_reduced_motion};
 
 use super::use_pose::Pose;
 
-/// The icons that answer the hand.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LivingIconName {
     Arrow,
@@ -16,13 +12,11 @@ pub enum LivingIconName {
     Bell,
 }
 
-/// One-shot keyframes and their options, written as JSON.
 struct Act {
     keyframes: String,
     options: &'static str,
 }
 
-/// What a glyph plays when it is reached and when it is pressed.
 struct Acts {
     hover: Act,
     press: Act,
@@ -32,17 +26,12 @@ const SWING_OFFSETS: [f64; 6] = [0.0, 0.16, 0.42, 0.64, 0.82, 1.0];
 
 const SWING_REACH: [f64; 6] = [0.0, 1.0, -0.75, 0.45, -0.2, 0.0];
 
-/// The bell hangs from its top, a little below the top of its box.
 const BELL_HINGE: &str = "transform-origin:50% 8%";
 
-/// The lid turns about its left end, which is where the bin's hinge would
-/// be.
 const LID_HINGE: &str = "transform-origin:4px 7.5px";
 
 const POSE_MOTION: &str = "transition-transform duration-200 ease-(--ease-out-strong)";
 
-/// The arrow leaves through the right edge of its slot and comes back from
-/// the left edge, with a short beat of an empty slot between.
 const ARROW_ROLL: &str = r#"[{"offset":0,"transform":"translateX(0%)","opacity":1,"easing":"cubic-bezier(0.77, 0, 0.175, 1)"},{"offset":0.4,"transform":"translateX(130%)","opacity":0},{"offset":0.46,"transform":"translateX(-130%)","opacity":0,"easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"offset":1,"transform":"translateX(0%)","opacity":1}]"#;
 
 const ARROW_POKE: &str = r#"[{"offset":0,"transform":"translateX(0px)"},{"offset":0.4,"transform":"translateX(2.5px)"},{"offset":1,"transform":"translateX(0px)"}]"#;
@@ -55,7 +44,6 @@ const BELL_HOVER_OPTIONS: &str = r#"{"duration":800}"#;
 
 const BELL_PRESS_OPTIONS: &str = r#"{"duration":520}"#;
 
-/// Finds the glyph by its mark and plays the keyframes once.
 const PLAY_ACT: &str = r#"
 const element = document.querySelector(`[data-ndekoui-act="__MARK__"]`);
 if (!element?.animate) {
@@ -119,8 +107,6 @@ fn lid_turn_of(pose: Pose) -> &'static str {
     }
 }
 
-/// The act a change of pose plays, if any: the press act on any press, the
-/// hover act when the control is reached from rest.
 fn act_of(previous: Pose, pose: Pose, acts: &Acts) -> Option<&Act> {
     if pose == Pose::Press {
         return Some(&acts.press);
@@ -134,8 +120,6 @@ fn act_of(previous: Pose, pose: Pose, acts: &Acts) -> Option<&Act> {
     None
 }
 
-/// The element that plays the acts: give it `mark()` as its
-/// `data-ndekoui-act` attribute, and its `onmounted` event.
 #[derive(Clone, Copy, PartialEq)]
 struct ActTarget {
     mark: Signal<String>,
@@ -143,8 +127,6 @@ struct ActTarget {
 }
 
 impl ActTarget {
-    /// The element's `data-ndekoui-act` attribute, once it has mounted, so
-    /// the server render matches React's.
     fn mark(&self) -> Option<String> {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -160,15 +142,12 @@ impl ActTarget {
     }
 }
 
-/// Plays an act on the element when the pose changes. Nothing plays under
-/// reduced motion.
 fn use_acts(pose: Pose, acts_of: fn() -> Acts) -> ActTarget {
     let id = use_id();
     let mark = use_signal(|| id);
     let is_mounted = use_signal(|| false);
     let is_still = use_prefers_reduced_motion();
     let mut before = use_hook(|| CopyValue::new(Pose::Rest));
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive((&pose,), move |(pose,)| {
         let previous = *before.peek();
         before.set(pose);
@@ -192,7 +171,6 @@ fn use_acts(pose: Pose, acts_of: fn() -> Acts) -> ActTarget {
         let script = PLAY_ACT.replace("__MARK__", &current);
         let script = script.replace("__KEYFRAMES__", &act.keyframes);
         let script = script.replace("__OPTIONS__", act.options);
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&script);
     }));
     ActTarget { mark, is_mounted }
@@ -230,8 +208,6 @@ fn BellGlyph(pose: Pose) -> Element {
     }
 }
 
-/// The module's tray and arrow cannot move apart, so this one draws them
-/// as two parts on the same grid and stroke.
 #[component]
 fn DownloadGlyph(pose: Pose) -> Element {
     let drop = arrow_drop_of(pose);
@@ -254,8 +230,6 @@ fn DownloadGlyph(pose: Pose) -> Element {
     }
 }
 
-/// The module's bin draws its lid and its body as one shape, so the lid
-/// cannot lift; this one draws them apart.
 #[component]
 fn BinGlyph(pose: Pose) -> Element {
     let turn = lid_turn_of(pose);
@@ -280,8 +254,6 @@ fn BinGlyph(pose: Pose) -> Element {
     }
 }
 
-/// The icon of `icon` in `pose`: the arrow leaves and returns, the bin
-/// lifts its lid, the bell swings once, the download drops.
 #[component]
 pub fn LivingGlyph(icon: LivingIconName, pose: Pose) -> Element {
     match icon {

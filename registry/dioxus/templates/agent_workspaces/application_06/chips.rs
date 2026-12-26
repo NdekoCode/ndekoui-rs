@@ -16,7 +16,6 @@ const REMOVE: &str = "text-muted-foreground hover:bg-foreground/[0.07] hover:tex
 
 const KIND_ICON: &str = "text-muted-foreground size-3.5 shrink-0";
 
-/// 48 KB, 1.2 MB.
 fn format_bytes(bytes: u64) -> String {
     let size = bytes as f64;
     if size < MEGABYTE {
@@ -40,7 +39,6 @@ fn kind_icon_of(kind: AttachmentKind) -> Element {
     }
 }
 
-/// The cross that takes a chip out of the message.
 #[component]
 fn RemoveButton(label: String, on_remove: EventHandler<()>) -> Element {
     rsx! {
@@ -54,8 +52,6 @@ fn RemoveButton(label: String, on_remove: EventHandler<()>) -> Element {
     }
 }
 
-/// A file of a message, by its name and size. `on_remove` is left out on
-/// a message that was already sent: its files can no longer change.
 #[component]
 pub fn AttachmentChip(attachment: Attachment, on_remove: Option<EventHandler<String>>) -> Element {
     let size = format_bytes(attachment.bytes);
@@ -77,7 +73,6 @@ pub fn AttachmentChip(attachment: Attachment, on_remove: Option<EventHandler<Str
     }
 }
 
-/// A tool switched on for the next message.
 #[component]
 pub fn ToolChip(tool_id: ToolId, on_remove: EventHandler<ToolId>) -> Element {
     let tool = tool_of(tool_id);
@@ -93,7 +88,6 @@ pub fn ToolChip(tool_id: ToolId, on_remove: EventHandler<ToolId>) -> Element {
     }
 }
 
-/// A skill switched on for the next message.
 #[component]
 pub fn SkillChip(skill_id: SkillId, on_remove: EventHandler<SkillId>) -> Element {
     let skill = skill_of(skill_id);

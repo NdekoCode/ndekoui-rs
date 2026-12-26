@@ -26,7 +26,6 @@ const PLANS: [Plan; 2] = [
     },
 ];
 
-/// Each option has a quiet sublabel and a line of help.
 #[component]
 pub fn Radio04() -> Element {
     let id = use_id();

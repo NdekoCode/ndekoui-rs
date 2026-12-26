@@ -10,7 +10,6 @@ use super::format::js_round;
 use super::scale::{clamp, lerp, positions_to};
 use crate::components::hooks::use_timeouts::{Timeouts, use_timeouts};
 
-/// Keeps the pointer on the track under it while it drags, as `setPointerCapture` does in React.
 const CAPTURE: &str = r#"
 const point = document.elementFromPoint(__X__, __Y__);
 const track = point?.closest('[role="slider"]');
@@ -19,8 +18,6 @@ try {
 } catch (error) {}
 "#;
 
-/// `Columns` share the track equally and the handle sits in the middle of one; `Edges` are the
-/// lines between columns, both ends included.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum Placement {
     #[default]
@@ -34,27 +31,22 @@ struct Sample {
     position: f64,
 }
 
-/// The left edge and the width of the track, read once when a drag starts.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct TrackBox {
     left: f64,
     width: f64,
 }
 
-/// After the hand lets go, the handle travels as far as its speed would carry it in this time.
 const MOMENTUM_MS: f64 = 140.0;
 
-/// A hand that stopped this long before letting go carries nothing.
 const STILL_AFTER_MS: f64 = 90.0;
 
 const FIRST_COAST_MS: f64 = 36.0;
 
-/// Each position of a coast takes this much longer than the one before, so the handle slows to a stop.
 const COAST_SLOWDOWN: f64 = 1.28;
 
 const PAGE_STEP: i64 = 3;
 
-/// How much of the newest reading of the speed is kept: one sample alone is too jumpy.
 const SPEED_SMOOTHING: f64 = 0.6;
 
 fn position_from(client_x: f64, track: TrackBox, count: usize, placement: Placement) -> f64 {
@@ -98,13 +90,9 @@ fn capture_pointer(event: &PointerEvent) {
     let with_x = CAPTURE.replace("__X__", &x);
     let with_y = with_x.replace("__Y__", &y);
     let script = with_y.replace("__POINTER__", &pointer);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// A handle that moves from one position to the next under a hand: it catches on each position,
-/// it keeps going for a moment when it is flicked, and the arrow keys move it one position at a
-/// time. The track, which is the one tab stop, takes each handler and its `onmounted` event.
 #[derive(Clone, Copy)]
 pub struct StepDrag {
     count: usize,
@@ -147,7 +135,6 @@ impl StepDrag {
         }
     }
 
-    /// Goes to a position through every one on the way, each a little later than the last.
     pub fn flick_to(&self, target: i64) {
         self.timeouts.clear_all();
         let last_index = self.last_index() as f64;

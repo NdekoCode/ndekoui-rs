@@ -6,7 +6,6 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 const DEFAULT_LERP: f64 = 0.12;
 
-/// Smooths the wheel of `container`, or of the page without one.
 const SMOOTH: &str = r#"
 const MIN_LERP = 0.01;
 const LINE_HEIGHT = 100 / 3;
@@ -206,24 +205,16 @@ if (container) {
 onClose(attachSmoothScroll(scroller, __LERP__));
 "#;
 
-/// What `use_smooth_scroll` takes.
 #[derive(Clone, Copy, PartialEq)]
 pub struct SmoothScrollOptions {
-    /// The scrolling area to smooth, instead of the page.
     pub container: Option<ScrollContainer>,
-    /// The share of the way left that each frame covers, from 0.01 to 1.
     pub lerp: f64,
-    /// Whether the wheel is smoothed.
     pub enabled: bool,
 }
 
-/// Smooths the wheel of the page, or of a scrolling area. Touch, the
-/// keyboard and the scrollbar stay native, and so does everything under
-/// reduced motion. Call it on every render.
 pub fn use_smooth_scroll(options: SmoothScrollOptions) {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut has_mounted = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || has_mounted.set(true));
     let is_wanted = options.enabled && !should_reduce_motion();
     let is_running = is_wanted && has_mounted();
@@ -234,19 +225,11 @@ pub fn use_smooth_scroll(options: SmoothScrollOptions) {
     use_running_script(source, |_: ()| {});
 }
 
-/// A scrolling area whose wheel glides. An element inside that scrolls, or
-/// that carries `data-smooth-scroll-ignore`, keeps its own.
 #[component]
 pub fn SmoothScroll(
-    /// Smooths the page instead of an area of its own.
-    #[props(default)]
-    root: bool,
-    /// The share of the way left that each frame covers, from 0.01 to 1.
-    #[props(default = DEFAULT_LERP)]
-    lerp: f64,
-    /// Whether the wheel is smoothed.
-    #[props(default = true)]
-    enabled: bool,
+    #[props(default)] root: bool,
+    #[props(default = DEFAULT_LERP)] lerp: f64,
+    #[props(default = true)] enabled: bool,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {

@@ -1,22 +1,9 @@
-//! The links and the guides of the graph are drawn on one canvas, and every node is a real button
-//! the engine moves with a transform. Frames are asked for only while a layout change is gliding:
-//! at rest nothing runs, and a change while the graph is off screen or under reduced motion lands
-//! at once.
-//!
-//! The engine is page JavaScript, since Dioxus desktop and mobile run Rust outside the webview.
-//! It measures the stage and asks Rust for the arrangements of that size, which
-//! `graph_layouts` computes, so the layouts are written once.
-
 use dioxus::document::{Eval, EvalError};
 use dioxus::prelude::*;
 
 use super::data::{GRAPH_LINKS, GRAPH_NODES, NodeKind};
 use super::graph_layouts::{Guide, LAYOUT_IDS, LayoutId, StageBox, arrangement_of};
 
-/// The engine. It takes the selector of its section, the nodes as `[id, kind]`, the links as
-/// `[accountId, contactId]`, the first layout and every layout. It sends each size it measures
-/// and takes `["arrangements", ...]`, `["layout", id, shouldGlide]`,
-/// `["highlight", selectedId, previewId]`, `["live", isLive]` and `["dispose"]`.
 const ENGINE: &str = r#"
 const GLIDE_MS = 900;
 const ACCOUNT_STAGGER_MS = 18;
@@ -408,16 +395,12 @@ themeObserver.disconnect();
 
 const DISPOSE: (&str,) = ("dispose",);
 
-/// A node as the engine reads it: `[id, kind]`.
 type Seed = (&'static str, &'static str);
 
-/// A place of one layout as the engine reads it: `[nodeId, x, y]`.
 type Spot = (&'static str, f64, f64);
 
-/// A guide of one layout as the engine reads it: `[kind, [four numbers]]`.
 type GuideLine = (&'static str, [f64; 4]);
 
-/// Every layout for one stage size, as the engine reads it: `[layoutId, places, guides]`.
 type LayoutSet = (&'static str, Vec<Spot>, Vec<GuideLine>);
 
 fn kind_word_of(kind: NodeKind) -> &'static str {
@@ -470,7 +453,6 @@ fn layout_sets_of(stage: StageBox) -> Vec<LayoutSet> {
     sets.collect()
 }
 
-/// Answers each size the engine measures with the arrangements of that size.
 async fn answer_stages(mut script: Eval) {
     loop {
         let received = script.recv::<(f64, f64)>().await;
@@ -486,8 +468,6 @@ async fn answer_stages(mut script: Eval) {
     }
 }
 
-/// What the graph tells its engine. The engine starts with the first message, once the page has
-/// the graph, and stops with it.
 #[derive(Clone, Copy)]
 pub struct GraphEngine {
     script: CopyValue<Option<Eval>>,
@@ -496,7 +476,6 @@ pub struct GraphEngine {
 }
 
 impl GraphEngine {
-    /// The running engine, started on the first call with the layout drawn now.
     fn running(self) -> Eval {
         let current = *self.script.peek();
         if let Some(script) = current {
@@ -532,7 +511,6 @@ impl GraphEngine {
         let _ = script.send(("live", is_live));
     }
 
-    /// Stops the engine, if it runs.
     fn dispose(self) {
         let current = self.script.try_peek();
         let Ok(current) = current else {
@@ -545,8 +523,6 @@ impl GraphEngine {
     }
 }
 
-/// The engine of the graph in the section `scope` selects. `layout` is the layout drawn now: the
-/// engine starts on it.
 pub fn use_graph_engine(scope: String, layout: LayoutId) -> GraphEngine {
     let script = use_hook(|| CopyValue::new(None::<Eval>));
     let scope = use_hook(|| CopyValue::new(scope));

@@ -133,7 +133,6 @@ fn PromiseRow(item: Commitment, is_done: bool, on_toggle: EventHandler<()>) -> E
     }
 }
 
-/// One promise of the list, entering, at rest or leaving.
 #[component]
 fn PromiseItem(
     item: Commitment,
@@ -158,8 +157,6 @@ fn PromiseItem(
     }
 }
 
-/// The promises of the week: a new one lands on the list, and the done ones
-/// tick off.
 #[component]
 pub fn NotesDemo() -> Element {
     let mut state = use_signal(first);

@@ -22,8 +22,6 @@ use crate::components::ui::textarea::Textarea;
 use super::data::{Conversation, ME, TopicId, WRITER, articles_of, topic_label_of};
 use super::session::{ConversationLive, SendStatus, draft_of};
 
-/// How long one word of a rewritten draft takes to follow the one before
-/// it.
 const WORD_MS: u32 = 40;
 
 const SOURCE: &str = "bg-card dark:bg-foreground/[0.06] flex h-6 max-w-full items-center gap-1.5 rounded-full ps-2 pe-2.5 text-xs";
@@ -56,8 +54,6 @@ fn topic_variant_of(topic: TopicId) -> BadgeVariant {
     BadgeVariant::Secondary
 }
 
-/// Draft 2 of 2 while the words are the agent's, and whose they are once a
-/// person changed them.
 fn version_line_of(conversation: &Conversation, live: &ConversationLive) -> String {
     if live.edited.is_some() {
         return String::from("Edited by you");
@@ -72,8 +68,6 @@ fn editing_text_of(live: &ConversationLive) -> String {
     editing.unwrap_or_default()
 }
 
-/// The reply the agent drafted, the articles it is drawn from, and what a
-/// person can do with it: send, edit or rewrite.
 #[component]
 fn DraftCard(
     conversation: &'static Conversation,
@@ -123,8 +117,6 @@ fn DraftCard(
                     "{version_line}"
                 }
             }
-            // A rewritten draft arrives as a new text, so its words fade in
-            // again.
             if !is_editing {
                 for rewrites in [live.rewrites] {
                     p {
@@ -217,8 +209,6 @@ fn DraftCard(
     }
 }
 
-/// What is left once the reply is sent: reopen it, or go to the next
-/// conversation that waits.
 #[component]
 fn Handled(has_next: bool, on_reopen: EventHandler<()>, on_next: EventHandler<()>) -> Element {
     rsx! {
@@ -251,8 +241,6 @@ fn Handled(has_next: bool, on_reopen: EventHandler<()>, on_next: EventHandler<()
     }
 }
 
-/// The conversation on one side of the thread, the reply on the other, and
-/// under them what is left to do.
 #[component]
 pub fn ReadingPane(
     conversation: &'static Conversation,
@@ -277,7 +265,6 @@ pub fn ReadingPane(
     let is_handled = live.status == SendStatus::Handled;
     let has_sent = live.sent.is_some();
     let presence = use_presence(has_sent, row_presence);
-    // The reply leaves with the words it showed.
     let mut kept_sent = use_hook(|| CopyValue::new(String::new()));
     if let Some(text) = &live.sent {
         kept_sent.set(text.clone());

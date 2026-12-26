@@ -8,8 +8,6 @@ use super::data::{
 use super::graph::{Graph, Problem, can_connect, problems_of, step_of, target_of};
 use super::layout::Cell;
 
-/// How a wire came to be: there from the start, let go by a hand where it now sits, or made from a
-/// menu. Only the last one draws itself, since the two others are already where they belong.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Arrival {
     Placed,
@@ -35,8 +33,6 @@ impl Wire {
     }
 }
 
-/// A wire held out of a port: by a pointer, or by the demonstration. `to` is the step it would land
-/// on.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Wiring {
     pub from: &'static str,
@@ -65,10 +61,8 @@ pub struct BuilderState {
     pub selected_id: Option<&'static str>,
     pub is_inspector_open: bool,
     pub wiring: Option<Wiring>,
-    /// The step Undo brings back, with the wires it had.
     pub removed: Option<Removed>,
     pub publish: PublishState,
-    /// The last change, said to screen readers.
     pub notice: String,
 }
 
@@ -421,7 +415,6 @@ fn removed(state: &BuilderState, id: &str) -> BuilderState {
     }
 }
 
-/// A wire comes back with its step only where it still fits: its port may have been used since.
 fn rewired(state: BuilderState, wire: &Wire) -> BuilderState {
     let graph = graph_of(&state);
     let current = target_of(&graph.connections, wire.from, wire.output);
@@ -459,7 +452,6 @@ fn undone(state: &BuilderState) -> BuilderState {
     }
 }
 
-/// Publish refuses a workflow with problems and opens the first one, so the way on is in view.
 fn refused(state: &BuilderState, problems: &[Problem]) -> BuilderState {
     let Some(first) = problems.first() else {
         return state.clone();
@@ -550,7 +542,6 @@ fn reducer(state: &BuilderState, action: &BuilderAction) -> BuilderState {
     }
 }
 
-/// How long publishing takes before the workflow is live.
 pub const PUBLISH_MS: u64 = 1400;
 
 fn connecting_steps() -> Vec<Beat> {
@@ -570,14 +561,12 @@ fn connecting_steps() -> Vec<Beat> {
     ]
 }
 
-/// One problem is left, so this press is refused and opens the step that has it.
 fn refused_step() -> Beat {
     SessionStep::new(1500.0, BuilderAction::PublishStarted)
         .by(StepBy::Demo)
         .press("publish")
 }
 
-/// The text arrives a few letters at a time: the whole builder renders again on each beat.
 const TYPED_LETTERS: usize = 3;
 
 fn ends_group(index: usize, last: usize) -> bool {
@@ -612,7 +601,6 @@ fn typing_steps() -> Vec<Beat> {
     steps.collect()
 }
 
-/// The last step is the system's answer, so it plays even once a person has taken over.
 fn publishing_steps() -> Vec<Beat> {
     vec![
         SessionStep::new(1100.0, BuilderAction::PublishStarted)
@@ -637,8 +625,6 @@ fn placed_again(wire: &Wire) -> Wire {
     }
 }
 
-/// Under reduced motion the builder rests on the most telling moment: every wire in place, one
-/// problem left and the inspector open on the field that has it.
 fn resting() -> BuilderState {
     let mut state = initial();
     let mut beats = connecting_steps();
@@ -656,8 +642,6 @@ fn resting() -> BuilderState {
 
 const LOOP_AFTER_MS: f64 = 4200.0;
 
-/// The session of the builder: the demonstration wires the No answer, is refused once, types the
-/// missing instructions and publishes.
 pub fn session() -> SessionConfig<BuilderState, BuilderAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

@@ -12,8 +12,6 @@ use super::parts::seal_ring::{TOP_EM, js_round, ring_of};
 use super::parts::use_hover::use_hover;
 use super::parts::use_play_while_seen::use_play_while_seen;
 
-/// The ring is one turn long at normal speed over this many seconds, and
-/// the speed it turns at is a playback rate of it.
 const TURN_SECONDS: f64 = 60.0;
 
 const DEFAULT_SECONDS_PER_TURN: f64 = 28.0;
@@ -23,16 +21,10 @@ const SEAL_CLASS: &str =
 
 const RING_CLASS: &str = "absolute inset-0 select-none *:absolute *:top-[calc(50%-var(--r))] *:left-[calc(50%-0.5em)] *:h-(--r) *:w-[1em] *:origin-bottom *:text-center *:leading-none";
 
-/// Where the script takes the mark of the ring.
 const MARK_SLOT: &str = "__MARK__";
 
-/// What tells the script the ring goes away.
 const CLOSE: &str = "close";
 
-/// Turns the ring with the Web Animations API, one turn repeated without
-/// end and paused, then takes `[rate, shouldTurn]` messages: the speed
-/// changes without a jump, and the turn plays or holds. The script runs in
-/// the page, since Dioxus desktop and mobile run Rust outside the webview.
 const TURN: &str = r#"
 await new Promise(requestAnimationFrame);
 const element = document.querySelector(`[data-ndekoui-ring="__MARK__"]`);
@@ -58,16 +50,12 @@ for (;;) {
 turn.cancel();
 "#;
 
-/// The number of the next ring.
 static NEXT_RING: AtomicU64 = AtomicU64::new(0);
 
 fn next_ring_number() -> u64 {
     NEXT_RING.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The letters stand in a ring that has the size of the seal's text. When
-/// a long phrase makes them smaller, the ring is given the smaller text
-/// size and the top of the letters is measured in it.
 fn ring_style_of(scale: f64) -> String {
     let size = js_round(scale * 1000.0) / 1000.0;
     let top = js_round((TOP_EM / size) * 1000.0) / 1000.0;
@@ -84,8 +72,6 @@ fn rate_of(seconds_per_turn: f64) -> f64 {
     TURN_SECONDS / seconds_per_turn
 }
 
-/// The turning ring: give it `mark()` as its `data-ndekoui-ring` attribute,
-/// and its `onmounted` event.
 #[derive(Clone, Copy, PartialEq)]
 struct Turn {
     number: u64,
@@ -93,8 +79,6 @@ struct Turn {
 }
 
 impl Turn {
-    /// The ring's `data-ndekoui-ring` attribute, once it has mounted, so the
-    /// server render matches React's.
     fn mark(&self) -> Option<String> {
         let has_mounted = (self.is_mounted)();
         if !has_mounted {
@@ -110,13 +94,10 @@ impl Turn {
     }
 }
 
-/// Turns the ring at `rate` while `should_turn`, from the time it is in the
-/// page; it stops for good when the seal goes away.
 fn use_turn(rate: f64, should_turn: bool) -> Turn {
     let number = use_hook(next_ring_number);
     let is_mounted = use_signal(|| false);
     let mut running = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive(
         (&rate, &should_turn),
         move |(rate, should_turn)| {
@@ -146,20 +127,11 @@ fn use_turn(rate: f64, should_turn: bool) -> Turn {
     Turn { number, is_mounted }
 }
 
-/// A round seal in one colour: a line of text turns slowly round a label
-/// that stays still. The ring is one element turned by a transform that the
-/// browser runs off the main thread, and it holds wherever nobody can read
-/// it. The seal is read as one image.
 #[component]
 fn Seal(
-    /// The line that turns round the ring.
     text: &'static str,
-    /// The word at the centre, which stays still.
     label: &'static str,
-    /// How long one full turn takes, in seconds.
     seconds_per_turn: f64,
-    /// Stops the ring. It also holds off screen, in a hidden tab, under the
-    /// pointer and under reduced motion.
     is_turning: bool,
 ) -> Element {
     let seen = use_play_while_seen();
@@ -206,7 +178,6 @@ fn Seal(
     }
 }
 
-/// How fast the seal turns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pace {
     Calm,
@@ -245,14 +216,10 @@ fn seconds_per_turn_of(pace: Pace) -> f64 {
     }
 }
 
-/// Long enough at each pace for the difference to be seen before the
-/// demonstration goes round again.
 const CALM_SHOWN_MS: f64 = 6000.0;
 
 const QUICK_SHOWN_MS: f64 = 5000.0;
 
-/// A seal whose ring of text turns round its label, calm then quick on its
-/// own until a pointer rests on it, or at the pace a person picks.
 #[component]
 pub fn Badge16() -> Element {
     let mut pace = use_signal(|| Pace::Calm);

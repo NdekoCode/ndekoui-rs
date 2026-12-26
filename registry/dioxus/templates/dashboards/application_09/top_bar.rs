@@ -21,8 +21,6 @@ fn page_icon_of(page: &NavItem) -> Element {
     (page.icon)(props)
 }
 
-/// The bar above every page: the way to the sidebar on narrow screens,
-/// where the page sits, search and the notifications.
 #[component]
 pub fn TopBar(
     workspace_name: &'static str,

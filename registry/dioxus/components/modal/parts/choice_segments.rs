@@ -5,7 +5,6 @@ use ndekoui_dioxus::icons::{LightbulbIcon, ThumbsUpIcon, TriangleAlertIcon};
 use crate::components::ui::toggle::ToggleSize;
 use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
-/// The glyph a segment shows before its label.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SegmentGlyph {
     Lightbulb,
@@ -38,7 +37,6 @@ fn glyph_view_of(glyph: SegmentGlyph) -> Element {
     }
 }
 
-/// The option the group pressed, if it is one of `options`.
 fn option_of(options: &[SegmentOption], next_values: &[String]) -> Option<SegmentOption> {
     let next_value = next_values.first()?;
     let mut candidates = options.iter();
@@ -46,17 +44,12 @@ fn option_of(options: &[SegmentOption], next_values: &[String]) -> Option<Segmen
     found.copied()
 }
 
-/// One choice out of a few on a segmented track: a raised thumb travels to
-/// the picked segment.
 #[component]
 pub fn ChoiceSegments(
     value: &'static str,
     #[props(into)] options: Vec<SegmentOption>,
     on_value_change: EventHandler<&'static str>,
-    /// Names the group for screen readers when no visible label points at
-    /// it.
-    #[props(into)]
-    label: String,
+    #[props(into)] label: String,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let pressed_values = vec![value.to_string()];

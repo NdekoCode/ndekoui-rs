@@ -27,7 +27,6 @@ const TEAM_SIZE: usize = 5;
 
 const STACK_LIMIT: usize = 4;
 
-/// motion's transition for a `layout` change when the element names none.
 const STACK_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const OUTSIDE_THE_TEAM: [Person; 3] = [
@@ -67,7 +66,6 @@ const SEARCH_GLYPH: &str =
 
 const NOTE: &str = "text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs sm:mr-auto";
 
-/// The people of the workspace outside the team, then the ones outside it.
 fn directory_people() -> Vec<Person> {
     let in_workspace = PEOPLE[TEAM_SIZE..].iter();
     let everyone = in_workspace.chain(OUTSIDE_THE_TEAM.iter());
@@ -168,7 +166,6 @@ fn count_value_of(count: usize) -> f64 {
     count as f64
 }
 
-/// The chips the stack shows, as one text, so a change of it slides them.
 fn layout_of(shown: &[Person]) -> String {
     let shown_ids = shown.iter().map(|person| person.id);
     let ids: Vec<&str> = shown_ids.collect();
@@ -198,8 +195,6 @@ fn PickedStack(picked: Vec<Person>, on_clear: EventHandler<()>) -> Element {
     let shown = shown_of(&picked);
     let slide = use_layout_slide();
     let layout = layout_of(&shown);
-    // Before the list pops its leaving chips, so the slide reads where the
-    // others stood.
     slide.follow(&layout, &STACK_SLIDE, reduces_motion);
     let chips = use_presence_list(&shown, |person: &Person| person.id, PresenceMode::PopLayout);
     let chip_rows = chips.rows();
@@ -446,8 +441,6 @@ fn add_members(_: ()) -> Element {
     }
 }
 
-/// Adding workspace people to a team: a search, a stack of the people
-/// picked, and the list, whose added people collapse out.
 #[component]
 pub fn Modal08() -> Element {
     rsx! {

@@ -19,15 +19,12 @@ pub enum ModelId {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ModelOption {
     pub id: ModelId,
-    /// The value of the model in its menu.
     pub key: &'static str,
     pub name: &'static str,
     pub brand: BrandSlug,
     pub usd_per_thousand_tokens: f64,
 }
 
-/// Coarse price tiers, not the price list of any maker. The figures are
-/// illustrative.
 pub const MODELS: [ModelOption; 4] = [
     ModelOption {
         id: ModelId::ClaudeSonnet,
@@ -129,8 +126,6 @@ const fn assistant(text: &'static str) -> ChatLine {
     }
 }
 
-/// Invented chats about an invented exporter. They only open as read-only
-/// transcripts.
 pub const CHATS: [Chat; 7] = [
     Chat {
         id: "stock",
@@ -219,8 +214,6 @@ pub fn chat_of(id: &str) -> &'static Chat {
 pub const QUESTION: &str =
     "Can the Goma coffee lot reach Antwerp before 28 November, and what will it cost?";
 
-/// The live chat suggests the question its run answers. A new chat
-/// suggests others, which only get the stock reply.
 pub const LIVE_SUGGESTIONS: &[&str] = &[QUESTION];
 
 pub const NEW_SUGGESTIONS: &[&str] = &[
@@ -241,7 +234,6 @@ pub enum StepId {
 }
 
 impl StepId {
-    /// The step's key in a list.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Booking => "booking",
@@ -262,7 +254,6 @@ pub enum CallId {
 }
 
 impl CallId {
-    /// The call's key in a list.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Notes => "notes",
@@ -363,7 +354,6 @@ pub fn call_seed_of(id: CallId) -> &'static CallSeed {
     found.unwrap_or(&CALLS[0])
 }
 
-/// The tokens a run or a part of it used.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Tokens {
     pub input: u32,
@@ -435,7 +425,6 @@ pub enum AnswerToken {
     Cite(usize),
 }
 
-/// The number of a mark such as `[2]`, none for a word.
 fn cited_number_of(piece: &str) -> Option<usize> {
     let opened = piece.strip_prefix('[')?;
     let digits = opened.strip_suffix(']')?;

@@ -59,7 +59,6 @@ fn remove_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     REMOVE_VARIANTS
 }
 
-/// A taller outline tag with a roomy remove button.
 #[component]
 pub fn Badge13() -> Element {
     let mut is_shown = use_signal(|| true);

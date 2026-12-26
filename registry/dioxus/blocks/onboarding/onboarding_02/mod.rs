@@ -32,15 +32,10 @@ use self::wizard_steps::{SourceStep, TeamStep, WorkspaceStep};
 
 const FORM: &str = "flex flex-col gap-5";
 
-/// Where the scripts below take the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where the focus script takes its selector.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Puts the focus on the element the selector finds in the block, on the
-/// next frame, once the page shows it. A script moves the focus, since
-/// Dioxus desktop and mobile run Rust outside the webview.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   const root = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"]`);
@@ -48,8 +43,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// The button leaves with the review once the workspace exists: a focus
-/// that sat on it goes to the message.
 const FOCUS_SUCCESS_IF_ON_FINISH: &str = r#"
 const root = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"]`);
 const finish = root?.querySelector("[data-finish]");
@@ -70,8 +63,6 @@ fn finish_labels() -> MorphLabels {
     MorphLabels::new("Create workspace", "Creating", "Created")
 }
 
-/// Once the workspace exists every step counts as done: the stepper is told
-/// the step after the last.
 fn active_number_of(state: &WizardState) -> usize {
     let is_created = state.finish == FinishStatus::Created;
     if is_created {
@@ -88,7 +79,6 @@ fn current_step_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// A step opened from the review leads back to it.
 fn next_label_of(is_returning: bool) -> &'static str {
     if is_returning {
         return "Back to review";
@@ -96,8 +86,6 @@ fn next_label_of(is_returning: bool) -> &'static str {
     "Next"
 }
 
-/// The first step is there when the page loads. The ones that follow fade
-/// in.
 fn arrival_of(has_moved: bool) -> &'static str {
     if has_moved {
         return "transition-opacity duration-200 starting:opacity-0";
@@ -126,7 +114,6 @@ fn is_current_step(state: &WizardState, index: usize) -> bool {
     is_shown && !is_created
 }
 
-/// Runs `script` with the block's autoplay mark in it.
 fn run_in_block(script: &str, mark: Option<String>) {
     let Some(mark) = mark else {
         return;
@@ -142,7 +129,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     run_in_block(&script, mark);
 }
 
-/// One step of the stepper, open up to the furthest step reached.
 fn stepper_step(index: usize, candidate: &'static WizardStep, state: &WizardState) -> Element {
     let number = index + 1;
     let has_separator = number != TOTAL;
@@ -170,8 +156,6 @@ fn stepper_step(index: usize, candidate: &'static WizardStep, state: &WizardStat
     }
 }
 
-/// The form of one step: its heading, its fields and the buttons that leave
-/// it. A new step brings a new form.
 #[component]
 fn WizardForm(
     step: StepId,
@@ -294,10 +278,6 @@ fn WizardForm(
     }
 }
 
-/// A wizard that sets up a workspace in four steps: its name and address,
-/// a data source, the people to invite, then a review before anything is
-/// created. Optional steps can be skipped, the stepper goes back to any step
-/// reached, and Edit on the review leads back to it.
 #[component]
 pub fn Onboarding02() -> Element {
     let session = use_session(SessionConfig::new(
@@ -317,9 +297,6 @@ pub fn Onboarding02() -> Element {
     let message = spoken.to_string();
     let can_replay = session.is_finished() && !is_autoplaying;
 
-    // Works out where an action leads before it is sent: a step that changes
-    // takes the focus to its heading, an entry that is refused takes it to
-    // the first field at fault.
     let act_and_follow = move |action: WizardAction| {
         let before = session.state();
         let after = reducer(&before, &action);
@@ -360,14 +337,11 @@ pub fn Onboarding02() -> Element {
         };
         act_and_follow(WizardAction::Jumped(target.id));
     };
-    // The chip takes its button with it, so the focus goes back to the
-    // address box.
     let remove_invite = move |address: String| {
         session.act(WizardAction::InviteRemoved(address));
         focus_later(session.mark(), "[data-field=\"invites\"]");
     };
     let restart_setup = move |_: ()| act_and_follow(WizardAction::Restarted);
-    // A workspace on its way belongs to the round it was asked for in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();

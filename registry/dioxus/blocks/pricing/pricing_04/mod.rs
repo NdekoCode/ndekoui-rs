@@ -20,21 +20,14 @@ use self::volume_model::{cheapest_plan_at, clamp_volume, position_of, volume_at,
 use self::volume_sentence::VolumeSentence;
 use self::volume_track::VolumeTrack;
 
-/// Where the demonstration drags the volume: past the notch where Scale
-/// becomes the cheapest.
 const DEMO_SCRUB_TO: f64 = 200_000.0;
 
-/// What the demonstration then types, back in the stretch where Hobby is
-/// the cheapest.
 const DEMO_TYPED: &str = "4500";
 
-/// The pause between two stops when the demonstration drags the number.
 const SCRUB_STEP_MS: u64 = 130;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// A drag of the demonstration from stop to stop, through the same handler
-/// a hand uses.
 fn scrub_steps(
     from: f64,
     to: f64,
@@ -76,9 +69,6 @@ fn announcement_of(cheapest: &Plan, is_over_limit: bool) -> String {
     format!("{name} is the cheapest plan at this volume.")
 }
 
-/// A usage-priced section: one sentence holds the volume a person expects,
-/// typed or dragged, a log track shows where each plan is the cheapest, and
-/// every plan card prices itself for that volume.
 #[component]
 pub fn Pricing04() -> Element {
     let mut volume = use_signal(|| START_VOLUME);
@@ -132,8 +122,6 @@ pub fn Pricing04() -> Element {
     let autoplay = use_autoplay(steps, options);
     let kept = use_kept_height();
     let is_autoplaying = autoplay.is_autoplaying();
-    // A person who takes over in the middle of the drag lets go of the
-    // number.
     let shows_demo_scrub = is_demo_scrubbing() && is_autoplaying;
     let shown_draft = draft();
     let shows_over_limit = is_over_limit();

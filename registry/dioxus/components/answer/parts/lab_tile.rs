@@ -4,7 +4,6 @@ use crate::components::ui::brand_tile::{BrandTile, BrandTileSize};
 
 use super::labs::{LabId, lab_of};
 
-/// The tile of a lab's brand, beside its model's answer.
 #[component]
 pub fn LabTile(
     lab: LabId,

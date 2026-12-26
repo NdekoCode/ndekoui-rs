@@ -142,8 +142,6 @@ fn MatchGlyph(state: MatchState) -> Element {
     }
 }
 
-/// The confirmation stays quiet while it follows the password and shows a cross
-/// or a check once it differs or matches.
 #[component]
 pub fn Input62() -> Element {
     let mut password = use_signal(|| "".to_string());
@@ -212,7 +210,6 @@ pub fn Input62() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(state: MatchState, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

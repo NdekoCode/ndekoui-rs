@@ -18,15 +18,12 @@ pub enum RunStatus {
     Done,
 }
 
-/// What a line of the activity feed keeps its place by: a run keeps it
-/// while it goes from running to done.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EntryKey {
     Run(RunId),
     Decision(RequestId),
 }
 
-/// A line of the activity feed: a run of an agent, or a person's answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivityEntry {
     Run(RunId, RunStatus),
@@ -58,7 +55,6 @@ pub struct DashboardState {
     pub notifications: Vec<NotificationEntry>,
     pub runs_today: u32,
     pub hours_saved: f64,
-    /// What each agent spent this month, in `AGENT_ORDER`.
     pub spend: [f64; AGENT_COUNT],
     pub page_id: PageId,
     pub is_nav_open: bool,
@@ -393,10 +389,6 @@ fn person_decides(
     pressed.answered_when(is_answered(request_id))
 }
 
-/// The Writer finishes its digest and asks to send it. A person allows the
-/// journal entries, so the Reconciler posts them, then turns the refund
-/// down. The agents' steps play for everyone, the two answers are the
-/// person's.
 fn script() -> Vec<Step> {
     vec![
         SessionStep::new(2600.0, DashboardAction::Finished(RunId::Digest)),
@@ -416,8 +408,6 @@ fn apply_at(state: &DashboardState, action: &DashboardAction, _now: f64) -> Dash
     reducer(state, action)
 }
 
-/// Under reduced motion the round is over: the entries are posted, the
-/// refund is turned down and the digest waits.
 fn resting() -> DashboardState {
     let steps = script();
     let ended = resting_of(initial(), &steps, apply_at);
@@ -428,7 +418,6 @@ fn resting() -> DashboardState {
     }
 }
 
-/// The overview's session.
 pub fn session() -> SessionConfig<DashboardState, DashboardAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

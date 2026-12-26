@@ -30,20 +30,14 @@ use self::session::{
 };
 use self::ticket_list::TicketList;
 
-/// The width of the `@4xl` container variant: under it the ticket list
-/// lives in a sheet.
 const LIST_SHEET_BELOW_REM: f64 = 56.0;
 
-/// The width of the `@2xl` container variant: under it the copilot lives in
-/// a sheet.
 const COPILOT_SHEET_BELOW_REM: f64 = 42.0;
 
 const MAIN: &str = "bg-background @2xl:hairline-ring @2xl:ring-border flex min-w-0 flex-1 flex-col overflow-clip @2xl:rounded-xl @2xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
 const REPLY_AREA: &str = "mx-auto flex min-h-0 w-full max-w-2xl shrink flex-col gap-2 overflow-y-auto px-3 pt-1 pb-3 @2xl:px-4 @2xl:pb-4";
 
-/// Focuses what a selector finds in the block, once the page has drawn the
-/// change. It takes the block's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -52,8 +46,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Focuses the reply field with the caret after its last character, once
-/// the page has drawn the change. It takes the block's autoplay mark.
 const FOCUS_REPLY_END: &str = r#"
 const mark = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -68,8 +60,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a page that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -86,8 +76,6 @@ fn is_scripted_open(state: &InboxState) -> bool {
     state.open_id == Some(SCRIPTED_TICKET)
 }
 
-/// The copilot follows one ticket: its work, its draft and its refund show
-/// on that ticket only.
 fn work_of(state: &InboxState) -> Option<CopilotWork> {
     if !is_scripted_open(state) {
         return None;
@@ -114,8 +102,6 @@ fn refund_of(state: &InboxState) -> RefundStatus {
     state.refund
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -132,17 +118,11 @@ fn focus_reply_at_end(mark: Option<String>) {
     let _ = script.send(mark);
 }
 
-/// A help desk inbox with a copilot beside the conversation: it reads the
-/// ticket, looks up the customer, finds the articles, drafts a reply a
-/// person inserts, edits or discards, and asks before it refunds. Nothing
-/// calls a network.
 #[component]
 pub fn Application11() -> Element {
     let config = session();
     let session = use_session(config);
     let timeouts = use_timeouts();
-    // One element carries one measure, and the inner shell is as wide as
-    // the block: the list measures the block, the copilot the shell.
     let compact = use_is_narrow(LIST_SHEET_BELOW_REM);
     let phone = use_is_narrow(COPILOT_SHEET_BELOW_REM);
     let state = session.state();
@@ -196,8 +176,6 @@ pub fn Application11() -> Element {
         }
         timeouts.schedule(move || session.act(InboxAction::Delivered(id)), SEND_MS);
     };
-    // Insert leaves the reply ready to send as it is; Edit puts the caret at
-    // its end.
     let insert = move |()| {
         session.act(InboxAction::DraftInserted);
         focus_later(session.mark(), "[data-reply-send]");
@@ -215,8 +193,6 @@ pub fn Application11() -> Element {
         focus_later(session.mark(), "[data-reply-field]");
     };
     let type_reply = move |text: String| session.act(InboxAction::ReplyTyped(text));
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = move |decision: Decision| {
         session.act(InboxAction::RefundDecided(decision));
         focus_later(session.mark(), "[data-request]");

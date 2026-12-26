@@ -15,28 +15,20 @@ pub enum SendStatus {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ConversationLive {
     pub status: SendStatus,
-    /// Which of the agent's drafts shows.
     pub variant: usize,
-    /// The draft as a person saved it, once they changed it.
     pub edited: Option<String>,
-    /// What the editing field holds while the draft is being changed.
     pub editing: Option<String>,
-    /// Counts the rewrites, so a rewritten draft arrives as a new text.
     pub rewrites: u32,
-    /// The reply that was sent.
     pub sent: Option<String>,
 }
 
-/// Where each conversation stands, by its id.
 pub type LiveById = BTreeMap<&'static str, ConversationLive>;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct InboxState {
     pub selected_id: &'static str,
-    /// A narrow page shows the list or the conversation, never both.
     pub is_reading: bool,
     pub live: LiveById,
-    /// The conversation whose draft is arriving word by word.
     pub streaming_id: Option<&'static str>,
     pub spoken: String,
 }
@@ -87,15 +79,11 @@ pub fn initial() -> InboxState {
     }
 }
 
-/// Where the conversation `id` stands: still untouched when the inbox
-/// does not know it.
 pub fn live_of(live: &LiveById, id: &str) -> ConversationLive {
     let found = live.get(id).cloned();
     found.unwrap_or(FRESH)
 }
 
-/// The reply as it would be sent: what a person saved, or the draft of the
-/// agent.
 pub fn draft_of(conversation: &Conversation, live: &ConversationLive) -> String {
     if let Some(edited) = &live.edited {
         return edited.clone();
@@ -125,8 +113,6 @@ fn is_open(state: &InboxState, conversation: &Conversation) -> bool {
     has_status(state, conversation.id, SendStatus::Open)
 }
 
-/// The next conversation down the list that still waits for a reply,
-/// starting again from the top.
 pub fn next_open_after(state: &InboxState, id: &str) -> Option<&'static Conversation> {
     let index = CONVERSATIONS
         .iter()
@@ -166,8 +152,6 @@ fn opened(state: &InboxState, id: &'static str) -> InboxState {
     }
 }
 
-/// A draft can be rewritten or sent while it is open and nobody is
-/// changing it.
 fn is_ready(live: Option<&ConversationLive>) -> bool {
     let Some(live) = live else {
         return false;
@@ -225,8 +209,6 @@ fn draft_typed(state: &InboxState, id: &str, text: &str) -> InboxState {
     patched(state, id, |live| live.editing = Some(text.to_string()))
 }
 
-/// An empty reply cannot be saved: the button that saves it is off while
-/// the field is empty.
 fn edit_saved(state: &InboxState, id: &str) -> InboxState {
     let live = state.live.get(id);
     let editing = live.and_then(|found| found.editing.as_deref());
@@ -320,12 +302,10 @@ pub fn reducer(state: &InboxState, action: &InboxAction) -> InboxState {
     }
 }
 
-/// How long a reply takes to leave.
 pub const SEND_MS: u64 = 900;
 
 const KEY_MS: u64 = 40;
 
-/// What the demonstration adds to the second draft before it saves it.
 const ADDED_SENTENCE: &str = " Thank you for flagging it so quickly.";
 
 fn typing_step(index: usize, typed: &str, start_after: u64) -> Step {
@@ -351,7 +331,6 @@ fn demo_step(after: f64, press: &'static str, action: InboxAction) -> Step {
     step.press(press)
 }
 
-/// The first draft is rewritten and sent, then the list comes back.
 fn first_reply() -> Vec<Step> {
     let delivered = SessionStep::new(SEND_MS as f64, InboxAction::Delivered(FIRST.id));
     vec![
@@ -363,7 +342,6 @@ fn first_reply() -> Vec<Step> {
     ]
 }
 
-/// The second draft is opened, changed and saved.
 fn second_edit() -> Vec<Step> {
     let opening = vec![
         demo_step(1400.0, "row-double-charge", InboxAction::Opened(SECOND.id)),
@@ -373,17 +351,10 @@ fn second_edit() -> Vec<Step> {
     [opening, typing_steps(900), saving].concat()
 }
 
-/// The inbox is already sorted and drafted, so a person does everything
-/// from here and every step is the demonstration's, except the reply that
-/// leaves on its own once Send is pressed. The first draft is rewritten and
-/// sent, then the second one is edited and saved.
 pub fn script() -> Vec<Step> {
     [first_reply(), second_edit()].concat()
 }
 
-/// Under reduced motion the inbox rests where the script ends: the first
-/// conversation is handled in its place, and the second one is open with
-/// the draft a person just changed.
 pub fn resting() -> InboxState {
     let mut state = initial();
     for step in script() {

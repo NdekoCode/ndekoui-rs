@@ -20,7 +20,6 @@ enum Range {
     Week,
 }
 
-/// Whether someone's timer runs now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TimerState {
     Tracking,
@@ -37,8 +36,6 @@ struct WorkEntry {
     last_at: &'static str,
 }
 
-/// A row as it draws: its entry, and the longest entry of its range, which
-/// fills its bar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct WorkRowData {
     entry: WorkEntry,
@@ -208,7 +205,6 @@ fn bar_style_of(row: WorkRowData) -> String {
     format!("transform:scaleX({share_text})")
 }
 
-/// An avatar with a small badge while the person's timer runs or pauses.
 #[component]
 fn TrackingAvatar(person: Person, tracking: TimerState) -> Element {
     let is_tracking = tracking == TimerState::Tracking;
@@ -274,8 +270,6 @@ fn WorkRow(row: WorkRowData, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// Who tracked time on what, today or this week: rows slide to their new
-/// order, figures roll and bars grow as the range changes.
 #[component]
 pub fn Activity04() -> Element {
     let mut range = use_signal(|| Range::Today);
@@ -285,7 +279,6 @@ pub fn Activity04() -> Element {
     let motion = height_presence_of(reduce);
     let range_value = range_value_of(current);
     let slide = use_layout_slide();
-    // Measures the rows before the list below changes the page.
     slide.follow(range_value, &ENTER, reduce);
     let rows = rows_of(current);
     let list = use_presence_list(

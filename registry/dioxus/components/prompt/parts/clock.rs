@@ -1,13 +1,9 @@
-//! The minutes and seconds clock of the prompt demos.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
 use crate::components::hooks::use_agent_run::use_now;
 use crate::components::lib::media_clock::format_clock;
 
-/// A minutes and seconds clock since `started_at`; only this text draws
-/// again while it runs.
 #[component]
 pub fn ClockSince(
     started_at: f64,

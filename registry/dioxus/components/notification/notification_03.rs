@@ -8,7 +8,6 @@ use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone}
 
 use super::parts::collapse::surface_collapse_of;
 
-/// A one-line notice that confirms a save.
 #[component]
 pub fn Notification03() -> Element {
     let mut is_visible = use_signal(|| true);

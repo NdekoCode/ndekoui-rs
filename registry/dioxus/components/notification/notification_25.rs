@@ -260,7 +260,6 @@ fn BellRow(entry: BellEntry, on_open: EventHandler<&'static str>) -> Element {
     }
 }
 
-/// One filter of the panel, with its unread count.
 #[component]
 fn FilterTab(item: TabItem, unread: usize) -> Element {
     let label = tab_label_of(item.label, unread);
@@ -274,8 +273,6 @@ fn FilterTab(item: TabItem, unread: usize) -> Element {
     }
 }
 
-/// The notifications of one filter, fading in and out as the filter
-/// changes.
 #[component]
 fn TabEntries(
     tab: InboxTab,
@@ -300,8 +297,6 @@ fn TabEntries(
     }
 }
 
-/// The content of the bell: one component, drawn inline in the preview and
-/// inside the real popover.
 #[component]
 fn InboxPanel(
     entries: Signal<Vec<BellEntry>>,
@@ -372,8 +367,6 @@ fn InboxPanel(
     }
 }
 
-/// A bell whose popover lists the notifications by filter, drawn inline
-/// too.
 #[component]
 pub fn Notification25() -> Element {
     let mut entries = use_signal(|| ENTRIES.to_vec());
@@ -386,7 +379,6 @@ pub fn Notification25() -> Element {
         entries.set(next);
     };
     let trigger_variants = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);
-    // The merge drops the size's corner for the variant's, as the React render does.
     let trigger_class = cn(&[&trigger_variants]);
     rsx! {
         div { class: "flex w-full max-w-[26rem] flex-col items-end gap-2",

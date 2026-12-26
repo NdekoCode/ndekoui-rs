@@ -15,8 +15,6 @@ const MARK: &str = concat!(
 
 const UNCHECKED: &str = "data-unchecked:bg-foreground/[0.06] data-unchecked:text-muted-foreground cursor-pointer transition-colors select-none";
 
-/// A filter badge that toggles: its check pops in and the badge widens to
-/// make room.
 #[component]
 pub fn Badge11() -> Element {
     let badge_class = badge_variants(BadgeVariant::Default);

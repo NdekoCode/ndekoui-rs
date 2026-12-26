@@ -27,7 +27,6 @@ use super::parts::people::{AMARA, INGRID, JONAS, MEI, Person, RAFAEL};
 use super::parts::sample_note::SampleNote;
 use super::parts::use_card_demo::use_card_demo;
 
-/// One reply under a post.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PostReply {
     pub id: &'static str,
@@ -35,23 +34,17 @@ pub struct PostReply {
     pub text: &'static str,
 }
 
-/// One post of the deck.
 #[derive(Clone)]
 pub struct Post {
     pub id: &'static str,
     pub author: Person,
-    /// How long ago it was posted, as the card shows it: "2h".
     pub age: &'static str,
     pub text: &'static str,
-    /// What the inner panel shows: a picture, a chart, any drawing.
     pub visual: fn() -> Element,
-    /// Likes from everyone else: the viewer's own like is added on top.
     pub like_count: u32,
     pub replies: Vec<PostReply>,
 }
 
-/// Two posts are the same when everything but the visual matches: the
-/// visual goes with the post.
 impl PartialEq for Post {
     fn eq(&self, other: &Self) -> bool {
         let words = (self.id, self.author, self.age, self.text);
@@ -64,7 +57,6 @@ impl PartialEq for Post {
     }
 }
 
-/// The control a demonstration holds down before it acts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PostDeckPress {
     Like,
@@ -85,8 +77,6 @@ const OUT_TILT_DEG: i32 = -8;
 
 const LEAVE_MS: u64 = 260;
 
-/// A drag turns the card a little as it moves, and past this distance a
-/// release turns the deck.
 const TILT_PER_PX: f64 = 0.04;
 
 const SWIPE_PX: f64 = 72.0;
@@ -95,8 +85,6 @@ const SHARED_FOR_MS: u64 = 1600;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// Under 20rem a post needs a third line of text, so the cards and the
-/// deck grow by one line there.
 const CARD: &str = "bg-card hairline-ring ring-border absolute inset-x-0 bottom-0 flex h-[18.75rem] origin-top flex-col gap-3 rounded-xl p-4 @max-xs:h-[20rem] shadow-[0_1px_2px_rgb(0_0_0/0.04)] ease-(--ease-out-strong) select-none";
 
 const FRONT: &str = "cursor-grab touch-pan-y data-[dragging=true]:cursor-grabbing data-[dragging=true]:transition-none";
@@ -113,12 +101,10 @@ const EMPTY: &str = "hairline-border border-foreground/20 text-muted-foreground 
 
 const PANEL: &str = "flex size-full items-center justify-center";
 
-/// Where the script takes the mark of the card a pointer holds.
 const MARK_SLOT: &str = "__MARK__";
 
 const POINTER_SLOT: &str = "__POINTER__";
 
-/// Keeps the pointer on the card while it drags, even off its edges.
 const CAPTURE: &str = r#"
 const card = document.querySelector(`[data-ndekoui-card="__MARK__"]`);
 card?.setPointerCapture(__POINTER__);
@@ -130,15 +116,12 @@ struct DeckActions {
     toggle_like: Callback<()>,
 }
 
-/// Turns the deck or likes from outside, for a demonstration or a shortcut
-/// of the page.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PostDeckHandle {
     actions: CopyValue<Option<DeckActions>>,
 }
 
 impl PostDeckHandle {
-    /// The front post leaves to the back.
     pub fn next(&self) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -146,7 +129,6 @@ impl PostDeckHandle {
         actions.show_next.call(());
     }
 
-    /// Likes the front post, or takes the like back.
     pub fn toggle_like(&self) {
         let Some(actions) = self.actions.cloned() else {
             return;
@@ -155,13 +137,11 @@ impl PostDeckHandle {
     }
 }
 
-/// A handle for a post deck, kept for the life of the component.
 fn use_post_deck_handle() -> PostDeckHandle {
     let actions = use_hook(|| CopyValue::new(None));
     PostDeckHandle { actions }
 }
 
-/// A drag that holds the front card.
 #[derive(Clone, Copy)]
 struct Drag {
     pointer_id: i32,
@@ -169,7 +149,6 @@ struct Drag {
     offset_x: f64,
 }
 
-/// One card of the deck, as the deck places it.
 struct PostPlace {
     id: &'static str,
     post: Post,
@@ -185,8 +164,6 @@ struct PostPlace {
     link: Option<String>,
 }
 
-/// The drag of a finger is added to the place of the card through two
-/// custom properties.
 fn transform_of(shift_percent: i32, offset_y: i32, scale: f64, tilt: i32) -> String {
     let shift = format!("calc({shift_percent}% + var(--drag-x, 0px))");
     let turn = format!("calc({tilt}deg + var(--drag-tilt, 0deg))");
@@ -200,9 +177,6 @@ fn opacity_of(is_shown: bool) -> u8 {
     0
 }
 
-/// The front card sits lowest and largest; each card behind it shows a
-/// strip above it, and the fourth is hidden. The card on its way out swings
-/// off to the left.
 fn placement_of(depth: usize, is_out: bool, count: usize) -> String {
     if is_out {
         let swung_out = transform_of(OUT_SHIFT_PERCENT, OUT_DROP_PX, 1.0, OUT_TILT_DEG);
@@ -222,8 +196,6 @@ fn placement_of(depth: usize, is_out: bool, count: usize) -> String {
     format!("transform:{transform};opacity:{opacity};z-index:{stack_order}")
 }
 
-/// The place of the card, with the drag of a finger on top while it holds
-/// the card.
 fn dragged_style_of(placement: &str, drag: Option<Drag>) -> String {
     let Some(held) = drag else {
         return placement.to_string();
@@ -300,7 +272,6 @@ fn is_in(ids: &[String], id: &str) -> bool {
     ids.iter().any(|candidate| candidate == id)
 }
 
-/// The drag `event` belongs to, if the card is held by that pointer.
 fn held_by(drag: Option<Drag>, event: &PointerEvent) -> Option<Drag> {
     let held = drag?;
     if held.pointer_id != event.pointer_id() {
@@ -313,11 +284,9 @@ fn capture_pointer(mark: &str, pointer_id: i32) {
     let pointer = pointer_id.to_string();
     let script = CAPTURE.replace(MARK_SLOT, mark);
     let script = script.replace(POINTER_SLOT, &pointer);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// The replies of a post, or a line saying there are none.
 #[component]
 fn Replies(replies: Vec<PostReply>) -> Element {
     if replies.is_empty() {
@@ -353,8 +322,6 @@ fn panel_of(shows_replies: bool, replies: &[PostReply], visual: fn() -> Element)
     visual()
 }
 
-/// The inner panel of a card: the replies or the visual, one fading into
-/// the other.
 #[component]
 fn CardPanel(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -370,8 +337,6 @@ fn CardPanel(content: Element, presence: PresenceRow) -> Element {
     }
 }
 
-/// One post of the deck, placed by the deck. The front card follows a
-/// finger sideways, and a long enough drag turns the deck.
 #[component]
 fn PostCard(
     post: Post,
@@ -379,8 +344,6 @@ fn PostCard(
     count: usize,
     placement: String,
     is_front: bool,
-    /// The card takes its pose at once, to travel from there on the next
-    /// change.
     is_placed: bool,
     is_liked: bool,
     is_saved: bool,
@@ -456,15 +419,12 @@ fn PostCard(
             on_swipe.call(-1);
         }
     };
-    // A drag the browser takes back, to scroll the page for instance,
-    // turns nothing.
     let cancel = move |event: PointerEvent| {
         let held = held_by(drag(), &event);
         if held.is_some() {
             drag.set(None);
         }
     };
-    // A press on a control is the control's own: it never grabs the card.
     let keep_press = move |event: PointerEvent| event.stop_propagation();
     rsx! {
         li {
@@ -577,9 +537,6 @@ fn PostCard(
     }
 }
 
-/// A deck of posts: the front one sits lowest and largest, the next two
-/// peek above it. A drag, an arrow key or Next turns the deck; each card
-/// likes, opens its replies, copies its link and bookmarks.
 #[component]
 fn PostDeck(
     posts: Vec<Post>,
@@ -587,19 +544,11 @@ fn PostDeck(
     saved_ids: Vec<String>,
     on_liked_change: EventHandler<(String, bool)>,
     on_saved_change: EventHandler<(String, bool)>,
-    /// The link Share copies. The mark turns into a check once the
-    /// clipboard takes it. Without it, no share control is drawn.
     link_of: Option<Callback<Post, String>>,
-    /// Turns the deck or likes from outside.
     handle: Option<PostDeckHandle>,
-    /// Shows Like or Next held down, for a demonstration that presses it.
     pressed: Option<PostDeckPress>,
-    /// Keeps the live region quiet while a demonstration turns the deck.
-    #[props(default)]
-    is_silent: bool,
-    /// Says the posts are made up. Leave it out for real posts.
-    #[props(into)]
-    note: Option<String>,
+    #[props(default)] is_silent: bool,
+    #[props(into)] note: Option<String>,
 ) -> Element {
     let hint_id = use_id();
     let count = posts.len();
@@ -787,7 +736,6 @@ fn PostDeck(
     }
 }
 
-/// One bar of the sprint goals.
 struct GoalBar {
     id: &'static str,
     height: &'static str,
@@ -846,7 +794,6 @@ fn bar_tone_of(is_closed: bool) -> &'static str {
     "bg-foreground/15"
 }
 
-/// The goals of a sprint as bars, the closed ones in the brand colour.
 fn goals_visual() -> Element {
     rsx! {
         div { "aria-hidden": "true", class: "flex h-20 items-end gap-2",
@@ -861,7 +808,6 @@ fn goals_visual() -> Element {
     }
 }
 
-/// A small empty state: a mark, two lines of text and a button.
 fn empty_state_visual() -> Element {
     rsx! {
         div {
@@ -875,7 +821,6 @@ fn empty_state_visual() -> Element {
     }
 }
 
-/// The build time before and after, as two bars.
 fn build_visual() -> Element {
     rsx! {
         div {
@@ -895,7 +840,6 @@ fn build_visual() -> Element {
     }
 }
 
-/// Three weeks in a row, each ticked.
 fn streak_visual() -> Element {
     rsx! {
         ul { "aria-hidden": "true", class: "flex flex-col gap-1.5 text-xs",
@@ -980,7 +924,6 @@ fn posts() -> Vec<Post> {
     ]
 }
 
-/// Keeps `id` in the list, or takes it out.
 fn with_id(ids: &mut Vec<String>, id: &str, is_included: bool) {
     ids.retain(|candidate| candidate != id);
     if is_included {
@@ -992,8 +935,6 @@ fn link_of(post: Post) -> String {
     format!("https://example.com/posts/{}", post.id)
 }
 
-/// A deck of team posts to like, reply to and swipe through. The
-/// demonstration likes the front post and turns the deck.
 #[component]
 pub fn Card04() -> Element {
     let mut liked_ids = use_signal(Vec::<String>::new);

@@ -32,7 +32,6 @@ const SEGMENT: &str = concat!(
     "has-focus-visible:z-10 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",
 );
 
-/// What the submit button shows in each state.
 fn submit_view_of(state: SubmitState) -> SubmitView {
     match state {
         SubmitState::Sending => SubmitView {
@@ -53,7 +52,6 @@ fn submit_view_of(state: SubmitState) -> SubmitView {
     }
 }
 
-/// A scale from 0 to 8 on joined pills, then a reason.
 #[component]
 pub fn Dialog11() -> Element {
     let mut submit_state: Signal<SubmitState> = use_signal(|| SubmitState::Idle);

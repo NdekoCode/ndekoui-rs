@@ -105,7 +105,6 @@ fn total_capacity() -> usize {
     LOADS.iter().map(|load| load.capacity_hours).sum()
 }
 
-/// One member's planned hours against their capacity.
 #[component]
 fn LoadRow(load: Load, week: &'static str) -> Element {
     let member = member_by_id(load.member_id);
@@ -147,7 +146,6 @@ fn LoadRow(load: Load, week: &'static str) -> Element {
     }
 }
 
-/// Planned hours against each member's capacity, this week or the next.
 #[component]
 pub fn Teams08() -> Element {
     let title_id = use_id();

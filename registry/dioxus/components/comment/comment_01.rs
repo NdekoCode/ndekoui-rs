@@ -92,7 +92,6 @@ fn ReplyRow(reply: CommentItem, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// A comment, its replies that fold away, and a field to answer it.
 #[component]
 fn ThreadView(thread: Thread) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -178,7 +177,6 @@ fn ThreadView(thread: Thread) -> Element {
     }
 }
 
-/// Comment threads whose replies fold away, each with a field to answer it.
 #[component]
 pub fn Comment01() -> Element {
     let threads = threads();

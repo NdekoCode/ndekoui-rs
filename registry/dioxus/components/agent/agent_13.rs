@@ -25,7 +25,6 @@ const LOOP_AFTER_MS: f64 = 3000.0;
 
 const PULL_REQUEST_TOOL: &str = "github-create_pull_request";
 
-/// Where a tool server stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServerStatus {
     Connected,
@@ -67,27 +66,20 @@ impl ServerStatus {
     }
 }
 
-/// A tool of a server.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ServerTool {
     pub id: String,
     pub name: &'static str,
-    /// How many times the agent called it this week.
     pub calls: usize,
     pub is_on: bool,
 }
 
-/// A server that lends the agent its tools.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ToolServer {
     pub id: &'static str,
     pub name: &'static str,
-    /// A known product wears its real mark. Without one, the server wears a
-    /// mark drawn from its name.
     pub brand: Option<BrandSlug>,
     pub status: ServerStatus,
-    /// True for the moment after a sign-in went through: the status says
-    /// "Signed in".
     pub is_signed_in: bool,
     pub failure: Option<&'static str>,
     pub tools: Vec<ServerTool>,
@@ -167,13 +159,11 @@ fn tool_name_class_of(is_connected: bool, is_on: bool) -> String {
     ])
 }
 
-/// Whether the demonstration holds down the control `prefix:id`.
 fn is_pressed_key(pressed_key: Option<&str>, prefix: &str, id: &str) -> bool {
     let key = format!("{prefix}:{id}");
     pressed_key == Some(key.as_str())
 }
 
-/// The mark of a server: its product's logo, or a mark drawn from its name.
 #[component]
 fn ServerMark(brand: Option<BrandSlug>, name: &'static str) -> Element {
     let Some(brand) = brand else {
@@ -186,7 +176,6 @@ fn ServerMark(brand: Option<BrandSlug>, name: &'static str) -> Element {
     }
 }
 
-/// The state of a server: a dot, or a spinner while it waits, and its word.
 #[component]
 fn StatusLine(server: ToolServer) -> Element {
     let word = status_word_of(&server);
@@ -206,7 +195,6 @@ fn StatusLine(server: ToolServer) -> Element {
     }
 }
 
-/// How many tools a server lends, and how many are on once it is connected.
 #[component]
 fn ToolCount(server: ToolServer) -> Element {
     let tools = count_of(server.tools.len(), "tool", None);
@@ -227,7 +215,6 @@ fn ToolCount(server: ToolServer) -> Element {
     }
 }
 
-/// The tools of a server, each with its calls and the switch that allows it.
 #[component]
 fn ToolRows(
     server: ToolServer,
@@ -261,7 +248,6 @@ fn ToolRows(
     }
 }
 
-/// What the drawer of a server says above its tools.
 #[component]
 fn DrawerNote(server: ToolServer) -> Element {
     let is_failed = server.status == ServerStatus::Failed;
@@ -277,8 +263,6 @@ fn DrawerNote(server: ToolServer) -> Element {
     }
 }
 
-/// A server of the list: its row opens the drawer of its tools, and a
-/// button signs in again or retries when it needs to.
 #[component]
 fn ServerRow(
     server: ToolServer,
@@ -419,7 +403,6 @@ fn servers() -> Vec<ToolServer> {
     ]
 }
 
-/// The servers and the one whose drawer is open.
 #[derive(Clone, Debug, PartialEq)]
 struct ServersState {
     servers: Vec<ToolServer>,
@@ -578,8 +561,6 @@ fn announcement_of(state: &ServersState) -> String {
     String::new()
 }
 
-/// An agent's tool servers: open one to switch its tools, sign in again to
-/// one that needs it, retry one that failed.
 #[component]
 pub fn Agent13() -> Element {
     let timeouts = use_timeouts();
@@ -639,22 +620,14 @@ pub fn Agent13() -> Element {
     }
 }
 
-/// The servers an agent takes its tools from, each a row that opens the
-/// drawer of its tools.
 #[component]
 fn ToolServers(
     servers: Vec<ToolServer>,
-    /// The server whose tools show, or none when every drawer is closed.
     open_id: Option<&'static str>,
     on_open_change: EventHandler<Option<&'static str>>,
     on_tool_change: EventHandler<(&'static str, String, bool)>,
-    /// Reconnect for a server that needs signing in, Retry for one that
-    /// failed.
     on_reconnect: EventHandler<&'static str>,
-    /// The control a demonstration holds down: `row:github`,
-    /// `reconnect:notion`.
-    #[props(default)]
-    pressed_key: Option<&'static str>,
+    #[props(default)] pressed_key: Option<&'static str>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let toggle = move |server_id: &'static str| {

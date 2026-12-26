@@ -12,16 +12,13 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 
-/// One line of a feature's list.
 #[derive(Clone)]
 pub struct LinearModalPoint {
     pub title: String,
     pub description: String,
-    /// Drawn in a tile before the text.
     pub icon: Option<Icon>,
 }
 
-/// Two points are the same when they say the same with the same icon.
 impl PartialEq for LinearModalPoint {
     fn eq(&self, other: &Self) -> bool {
         let same_title = self.title == other.title;
@@ -39,23 +36,16 @@ fn is_same_icon(first: Option<Icon>, second: Option<Icon>) -> bool {
     }
 }
 
-/// A feature: what its card says, and what its dialog adds.
 #[derive(Clone, PartialEq)]
 pub struct LinearModalFeature {
-    /// What names the feature among the others: the card and the dialog
-    /// share it.
     pub id: String,
     pub title: String,
-    /// The line of the card.
     pub summary: String,
-    /// The text of the dialog.
     pub description: String,
     pub image: LinearModalImage,
-    /// The list under the text of the dialog.
     pub points: Vec<LinearModalPoint>,
 }
 
-/// The picture of a feature.
 #[derive(Clone, PartialEq)]
 pub struct LinearModalImage {
     pub src: String,
@@ -88,8 +78,6 @@ const CARD: &str = concat!(
     "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
 );
 
-/// The radius and the shadow go through the style, where the morph finds
-/// them and keeps their size as the frame stretches.
 const CARD_STYLE: &str =
     "border-radius:14px;box-shadow:0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1px rgba(0, 0, 0, 0.03)";
 
@@ -129,7 +117,6 @@ fn title_name(id: &str) -> String {
     format!("{id}-title")
 }
 
-/// A part that only keeps its place beside the ones around it.
 fn beside(side: MorphSide) -> MorphOptions {
     MorphOptions {
         name: None,
@@ -153,7 +140,6 @@ fn content_motion(should_reduce_motion: bool) -> PresenceMotion {
         exit: FADED,
         transition: CONTENT_IN,
         delay: CONTENT_DELAY,
-        // It stays, out of sight, so the dialog keeps its size as it closes.
         exit_transition: CLOSE,
         exit_delay: 0.0,
     };
@@ -167,19 +153,13 @@ fn content_motion(should_reduce_motion: bool) -> PresenceMotion {
     motion
 }
 
-/// Feature cards that each grow into a dialog with the whole story, and
-/// shrink back into their place.
 #[component]
 pub fn LinearModal(
-    /// The features, one card each.
     features: Vec<LinearModalFeature>,
     #[props(into)] class: Option<String>,
-    /// The name of the dialog's close button for screen readers.
-    #[props(into, default = "Close".to_string())]
-    close_label: String,
+    #[props(into, default = "Close".to_string())] close_label: String,
 ) -> Element {
     let mut is_open = use_signal(|| false);
-    // Kept while the dialog closes.
     let mut active = use_signal(|| None::<LinearModalFeature>);
     let group = use_morph_group(is_open(), transition_of(is_open()), MorphSwap::Cut);
     use_context_provider(|| group);
@@ -212,7 +192,6 @@ pub fn LinearModal(
     }
 }
 
-/// The card of a feature, which turns into its dialog.
 #[component]
 fn FeatureCard(feature: LinearModalFeature, on_open: EventHandler<LinearModalFeature>) -> Element {
     let frame = use_morph(MorphOptions::source(frame_name(&feature.id)));
@@ -265,7 +244,6 @@ fn FeatureCard(feature: LinearModalFeature, on_open: EventHandler<LinearModalFea
     }
 }
 
-/// The dialog of the open feature.
 #[component]
 fn FeatureStory(feature: LinearModalFeature, is_open: bool, close_label: String) -> Element {
     let frame = use_morph(MorphOptions {
@@ -274,8 +252,6 @@ fn FeatureStory(feature: LinearModalFeature, is_open: bool, close_label: String)
     });
     let image = use_morph(MorphOptions::layer(image_name(&feature.id)));
     let title = use_morph(MorphOptions::layer(title_name(&feature.id)));
-    // The dialog's parts draw the popup and its title: they come into the
-    // page with the picture.
     let picture_mounted = move |_| {
         frame.on_mounted();
         image.on_mounted();
@@ -318,14 +294,11 @@ fn FeatureStory(feature: LinearModalFeature, is_open: bool, close_label: String)
     }
 }
 
-/// The text and the list, which fade in once the dialog is on its way.
 #[component]
 fn FeatureDetails(description: String, points: Vec<LinearModalPoint>, is_open: bool) -> Element {
     let content = use_morph(beside(MorphSide::Layer));
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut is_shown = use_signal(|| false);
-    // Shown from an effect, so the entry plays. Effects run once the page
-    // has the render, and never on the server.
     use_effect(use_reactive((&is_open,), move |(is_open,)| {
         is_shown.set(is_open);
     }));
@@ -359,7 +332,6 @@ fn FeatureDetails(description: String, points: Vec<LinearModalPoint>, is_open: b
     }
 }
 
-/// One line of the dialog's list.
 #[component]
 fn PointRow(point: LinearModalPoint) -> Element {
     let icon = point.icon.map(|draw_icon| {

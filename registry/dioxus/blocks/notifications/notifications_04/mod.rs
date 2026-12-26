@@ -75,16 +75,12 @@ const PILL_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A notification archived a moment ago, with the place it held, so Undo
-/// puts it back there.
 #[derive(Clone, Copy, PartialEq)]
 struct Archived {
     item: InboxItem,
     index: usize,
 }
 
-/// A reply you wrote under a notification. `number` counts every reply, so
-/// each one keeps its row.
 #[derive(Clone, PartialEq)]
 pub struct Reply {
     pub number: usize,
@@ -120,8 +116,6 @@ fn initial_items() -> Vec<InboxItem> {
     items
 }
 
-/// On the Unread filter the selected notification stays, so reading it
-/// does not pull it from under the pointer.
 fn is_visible(item: &InboxItem, filter: InboxFilter, selected_id: Option<&str>) -> bool {
     if filter == InboxFilter::Mentions {
         return matches!(item.kind, NotificationKind::Mention { .. });
@@ -154,8 +148,6 @@ fn index_of(items: &[InboxItem], item_id: &str) -> Option<usize> {
     items.iter().position(|item| item.id == item_id)
 }
 
-/// The notification to select once `item_id` is archived: the next one in
-/// the list, or the one before when it was the last.
 fn neighbour_of(visible: &[InboxItem], item_id: &str) -> Option<&'static str> {
     let found = index_of(visible, item_id);
     let next_index = found.map_or(0, |index| index + 1);
@@ -201,8 +193,6 @@ fn pill_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     PILL_RISE
 }
 
-/// On a phone one pane shows at a time: the list until a notification
-/// opens.
 fn list_pane_of(is_detail_open_on_phone: bool) -> &'static str {
     if is_detail_open_on_phone {
         return "hidden";
@@ -221,7 +211,6 @@ fn key_of_archived(archived: &Archived) -> &'static str {
     archived.item.id
 }
 
-/// The pill that says what was just archived, with a way to bring it back.
 #[component]
 fn UndoPill(
     archived: Archived,
@@ -252,10 +241,6 @@ fn UndoPill(
     }
 }
 
-/// A two-pane inbox: notifications grouped by day with filters on the left,
-/// the selected one on the right with replies, read and archive actions.
-/// An archived notification can come back for a few seconds; on a phone the
-/// panes take turns.
 #[component]
 pub fn Notifications04() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

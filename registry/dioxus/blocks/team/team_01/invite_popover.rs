@@ -1,8 +1,3 @@
-//! Several addresses at once, each a chip tinted by what sending does to
-//! it, and the role of the batch inside the field. Sending morphs the
-//! button to Sent, then the popover closes and the invitations join the
-//! list.
-
 use std::rc::Rc;
 
 use dioxus::document::{Eval, EvalError};
@@ -35,8 +30,6 @@ use crate::components::ui::select::{
 use super::data::{Role, role_label_of, role_of, role_value_of};
 use super::member_parts::{SwapSlot, icon_swap_of, label_swap_of, restart, stop};
 
-/// What sending does to an address: a new invitation, nothing for a
-/// pending one or a typo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AddressState {
     New,
@@ -50,7 +43,6 @@ struct AddressEntry {
     state: AddressState,
 }
 
-/// Where a send stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SendState {
     Idle,
@@ -58,7 +50,6 @@ enum SendState {
     Sent,
 }
 
-/// How a chip looks for what sending does with its address.
 #[derive(Clone, Copy)]
 struct ChipLook {
     color: &'static str,
@@ -66,7 +57,6 @@ struct ChipLook {
     hint: &'static str,
 }
 
-/// A role to pick for the people invited, with what it lets them do.
 struct RoleOption {
     value: Role,
     line: &'static str,
@@ -84,9 +74,6 @@ const PUNCTUATION_SEPARATORS: &str = ",;<>\"'()";
 
 const COMMIT_KEYS: [&str; 5] = ["Enter", ",", ";", " ", "Tab"];
 
-/// Takes over the pastes into the address field whose id comes first: it
-/// reads the pasted text and keeps the browser from inserting it, as the
-/// React field does, and sends the text. Any later message stops it.
 const TAKE_PASTES: &str = r#"
 const fieldId = await dioxus.recv();
 function paste(event) {
@@ -134,10 +121,8 @@ const PRESENCE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const PRESENCE_OUT: Transition = Transition::tween(0.14, EASE_OUT_STRONG);
 
-/// Motion's own transition for an opacity that names none.
 const MOTION_DEFAULT: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// Motion's own transition for a `layout` element that names none.
 const LAYOUT_TRANSITION: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const CHIP_HIDDEN: Target = Target {
@@ -221,7 +206,6 @@ fn chip_look_of(state: AddressState) -> ChipLook {
     }
 }
 
-/// The characters JavaScript's `\s` matches.
 fn is_js_space(character: char) -> bool {
     matches!(
         character,
@@ -242,8 +226,6 @@ fn is_separator(character: char) -> bool {
     is_space || is_punctuation
 }
 
-/// Whether `value` reads as an e-mail address: no spaces, one `@`, and a
-/// dot inside the part after it.
 fn is_email(value: &str) -> bool {
     let has_space = value.chars().any(is_js_space);
     if has_space {
@@ -269,8 +251,6 @@ fn normalize_address(value: &str) -> String {
     trimmed.to_lowercase()
 }
 
-/// The addresses in what was typed or pasted; words around an address,
-/// such as names copied from a mail, are left out.
 fn split_addresses(text: &str) -> Vec<String> {
     let tokens = text.split(is_separator);
     let holds_an_address = text.contains('@');
@@ -459,15 +439,11 @@ fn tile_style_of(option: &RoleOption) -> String {
     format!("--chip:{}", option.color)
 }
 
-/// The chips drawn, the leaving ones included, in their order: the slide
-/// follows it, so the others slide once a chip comes in or starts leaving.
 fn layout_of(rows: &[PresenceItem<String, AddressEntry>]) -> String {
     let keys: Vec<&str> = rows.iter().map(|row| row.key.as_str()).collect();
     keys.join(",")
 }
 
-/// The send button becomes its next state: its icon swaps, its label
-/// crossfades and its width follows.
 #[component]
 fn SendButton(state: SendState, count: usize, is_disabled: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -512,7 +488,6 @@ fn SendButton(state: SendState, count: usize, is_disabled: bool) -> Element {
     }
 }
 
-/// The role the people invited get, inside the field.
 #[component]
 fn RoleSelect(role: Role, on_change: EventHandler<Role>) -> Element {
     let items = role_item_labels();
@@ -563,8 +538,6 @@ fn RoleSelect(role: Role, on_change: EventHandler<Role>) -> Element {
     }
 }
 
-/// One address, scaling in and out while the others slide to their new
-/// places.
 #[component]
 fn AddressChip(
     entry: AddressEntry,
@@ -609,8 +582,6 @@ fn AddressChip(
     }
 }
 
-/// The chips of the field. It comes with the first address, so a chip that
-/// joins an empty field does not animate in.
 #[component]
 fn AddressList(entries: Vec<AddressEntry>, on_remove: EventHandler<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -624,8 +595,6 @@ fn AddressList(entries: Vec<AddressEntry>, on_remove: EventHandler<String>) -> E
     );
     let rows = list.rows();
     let layout = layout_of(&rows);
-    // Before the page draws a chip that came in or pops one that leaves, so
-    // the slide reads where the others stood, as elements with `layout`.
     slide.follow(&layout, &LAYOUT_TRANSITION, reduce);
     rsx! {
         ul { aria_label: "Addresses to invite", class: "contents",
@@ -643,7 +612,6 @@ fn AddressList(entries: Vec<AddressEntry>, on_remove: EventHandler<String>) -> E
     }
 }
 
-/// What the typed addresses do once sent, under the field.
 #[component]
 fn SummaryNote(id: String, summary: Vec<SummaryLine>) -> Element {
     let has_summary = !summary.is_empty();
@@ -670,8 +638,6 @@ fn SummaryNote(id: String, summary: Vec<SummaryLine>) -> Element {
     }
 }
 
-/// Hands each paste the page script reads to `on_paste`, for as long as the
-/// script runs.
 async fn take_pastes(mut script: Eval, on_paste: Callback<String>) {
     loop {
         let received = script.recv::<String>().await;
@@ -683,10 +649,6 @@ async fn take_pastes(mut script: Eval, on_paste: Callback<String>) {
     }
 }
 
-/// Several addresses at once, each a chip tinted by what sending does to
-/// it, and the role of the batch inside the field. Sending morphs the
-/// button to Sent, then the popover closes and the invitations join the
-/// list.
 #[component]
 pub fn InvitePopover(
     team_name: &'static str,
@@ -728,8 +690,6 @@ pub fn InvitePopover(
             let _ = element.set_focus(true).await;
         });
     };
-    // The address field takes the focus as the popover opens, as
-    // `autoFocus` does, whatever opened it.
     let focus_id = input_id.clone();
     let focus_field = use_callback(move |_: Option<InteractionType>| {
         let target_id = focus_id.clone();
@@ -763,8 +723,6 @@ pub fn InvitePopover(
         addresses.with_mut(|current| current.retain(|item| *item != email));
         focus_input();
     };
-    // A paste joins the draft and the pasted text with a space, then turns
-    // them into chips, as the React field reads `clipboardData`.
     let take_paste = use_callback(move |pasted: String| {
         let typed = draft.peek().clone();
         let text = format!("{typed} {pasted}");
@@ -772,7 +730,6 @@ pub fn InvitePopover(
         draft.set(String::new());
     });
     let paste_field_id = input_id.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let script = document::eval(TAKE_PASTES);
         let field_id = paste_field_id.clone();

@@ -35,8 +35,6 @@ const OPTION: &str = "hover:bg-foreground/[0.03] relative isolate flex items-sta
 
 const GLYPH: &str = "text-muted-foreground size-4";
 
-/// A shown result with its place on the page. A leaving row keeps the place it had, as motion
-/// keeps the last render of a row it plays out.
 #[derive(Clone, PartialEq)]
 struct ShownResult {
     index: i32,
@@ -90,7 +88,6 @@ fn shown_of(results: &[&'static IndexedPage]) -> Vec<ShownResult> {
     shown.collect()
 }
 
-/// The ids of the shown results, which the slide follows.
 fn layout_of(results: &[&'static IndexedPage]) -> String {
     let ids: Vec<&str> = results.iter().map(|page| page.id).collect();
     ids.join(" ")
@@ -126,7 +123,6 @@ fn Trail(trail: &'static [&'static str]) -> Element {
     }
 }
 
-/// The highlight behind the active result, travelling to the next one as a `layoutId` does.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -188,7 +184,6 @@ fn ResultRow(
     }
 }
 
-/// The input keeps the focus; the arrows walk a highlight through these rows.
 #[component]
 pub fn ResultList(
     list_id: String,
@@ -203,7 +198,6 @@ pub fn ResultList(
     let travel_transition = spring_of(reduce);
     let layout = layout_of(&results);
     let slide = use_layout_slide();
-    // Measures the rows before the list below changes the page.
     slide.follow(&layout, &SPRING, reduce);
     let shown = shown_of(&results);
     let list = use_presence_list(

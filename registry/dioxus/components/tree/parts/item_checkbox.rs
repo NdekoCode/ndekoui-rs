@@ -3,9 +3,6 @@ use ndekoui_dioxus::tree::{CheckedState, TreeItemInstance};
 
 use crate::components::ui::checkbox::Checkbox;
 
-/// The checkbox of a row: checked, partly checked for a folder with only
-/// some of its items checked, or empty. The bottom margin matches the gap
-/// under each row, so the box sits on the middle of the label.
 #[component]
 pub fn ItemCheckbox(item: TreeItemInstance) -> Element {
     let state = item.checked_state();

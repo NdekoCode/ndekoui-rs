@@ -15,7 +15,6 @@ use crate::components::ui::button::{Button, ButtonVariant};
 use self::data::{PAGE_SIZE, RELEASES, Release, SECTION};
 use self::release_entry::{ReleaseEntry, release_anchor_of};
 
-/// Focuses the element whose id is sent, once the page has drawn it.
 const FOCUS_BY_ID: &str = r#"
 const id = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -49,7 +48,6 @@ const FADE_SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// A release rises in; it has no exit, as releases are only added.
 const PRESENCE_VARIANTS: PresenceMotion = PresenceMotion {
     initial: HIDDEN,
     animate: SHOWN,
@@ -99,7 +97,6 @@ fn focus_by_id(id: String) {
     let _ = script.send(id);
 }
 
-/// One release of the list, rising in when "Load more" adds it.
 #[component]
 fn ReleaseRow(release: Release, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -114,8 +111,6 @@ fn ReleaseRow(release: Release, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// A changelog that lists releases newest first and loads more of them a
-/// page at a time, focusing the first new one.
 #[component]
 pub fn Changelog01() -> Element {
     let mut visible_count = use_signal(|| PAGE_SIZE);
@@ -128,7 +123,6 @@ pub fn Changelog01() -> Element {
     let shown_count_label = shown_count_label_of(count, RELEASES.len());
     let count_value = count as f64;
 
-    // Effects run once the page shows the new releases, as React's does.
     use_effect(move || {
         let target = focus_target_id();
         let Some(id) = target else {

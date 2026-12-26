@@ -35,7 +35,6 @@ const INDICATOR: &str = "pointer-events-none absolute top-0 left-0 h-(--active-t
 const PANEL_CARD: &str =
     "grow rounded-xl bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] hairline-ring ring-border";
 
-/// A primary line slides along the start edge of a tab column.
 #[component]
 pub fn Tabs18() -> Element {
     rsx! {

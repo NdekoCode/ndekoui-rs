@@ -6,24 +6,19 @@ const DEFAULT_DISTANCE: f64 = 80.0;
 
 const DEFAULT_MAX_VISIBLE: usize = 5;
 
-/// How long an image stays when `lifetime` is not given, in milliseconds.
 const DEFAULT_LIFETIME: u64 = 900;
 
 const ROOT_CLASS: &str = "relative isolate overflow-hidden";
 
 const IMAGE_CLASS: &str = "h-40 w-32 max-w-none -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-[0_1px_2px_rgb(0_0_0/0.08)]";
 
-/// An image the trail draws.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageTrailImage {
     pub src: String,
 }
 
-/// Between two addresses handed to the script: no address holds one.
 const ADDRESS_BREAK: &str = "\n";
 
-/// Drops an image each time the pointer has moved `distance` pixels. The
-/// addresses of the images come through `onTold`.
 const DRAW_TRAIL: &str = r#"
 const distance = __DISTANCE__;
 const maxVisible = __MAX_VISIBLE__;
@@ -109,44 +104,25 @@ listen(element, "pointerleave", () => {
 });
 "#;
 
-/// Twice the images shown at once: a leaving image keeps its slot.
 fn slot_count_of(max_visible: usize) -> usize {
     max_visible * 2
 }
 
-/// The addresses of the images, for the script.
 fn addresses_of(images: &[ImageTrailImage]) -> String {
     let addresses: Vec<&str> = images.iter().map(|image| image.src.as_str()).collect();
     addresses.join(ADDRESS_BREAK)
 }
 
-/// Images dropped behind the pointer as it crosses the area, each leaving
-/// after a while or once enough others follow. Touch and reduced motion
-/// draw none.
 #[component]
 pub fn ImageTrail(
-    /// The images, in the order the trail draws them.
     images: Vec<ImageTrailImage>,
-    /// What the area shows over the trail.
     children: Element,
-    /// Classes of the area.
-    #[props(into)]
-    class: Option<String>,
-    /// Classes of each image, such as its size.
-    #[props(into)]
-    image_class: Option<String>,
-    /// How far the pointer moves between two images, in pixels.
-    #[props(default = DEFAULT_DISTANCE)]
-    distance: f64,
-    /// The most images shown at once.
-    #[props(default = DEFAULT_MAX_VISIBLE)]
-    max_visible: usize,
-    /// How long each image stays, in milliseconds.
-    #[props(default = DEFAULT_LIFETIME)]
-    lifetime: u64,
-    /// Keeps the last images where they landed.
-    #[props(default)]
-    persist: bool,
+    #[props(into)] class: Option<String>,
+    #[props(into)] image_class: Option<String>,
+    #[props(default = DEFAULT_DISTANCE)] distance: f64,
+    #[props(default = DEFAULT_MAX_VISIBLE)] max_visible: usize,
+    #[props(default = DEFAULT_LIFETIME)] lifetime: u64,
+    #[props(default)] persist: bool,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let slot_count = slot_count_of(max_visible);

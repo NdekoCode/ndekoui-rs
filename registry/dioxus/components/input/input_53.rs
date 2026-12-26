@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A value on a soft fill that can be selected but not edited.
 #[component]
 pub fn Input53() -> Element {
     rsx! {

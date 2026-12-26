@@ -40,8 +40,6 @@ const QUESTION_WORDS: [&str; 2] = ["question", "questions"];
 
 const ROW: &str = "px-[3px] py-[3px]";
 
-/// Scrolls the question's row into view on the next frame, once the page has drawn it open: the
-/// block's autoplay mark, the row's anchor and the behaviour.
 const SCROLL_ROW_INTO_VIEW: &str = r#"
 const [mark, anchor, behavior] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -102,7 +100,6 @@ fn first_shown_of(visible: &[Hit]) -> Option<&'static str> {
     first.map(|hit| hit.question.id)
 }
 
-/// The question's hit while the list shows it, else a hit that matches nothing.
 fn hit_in(visible: &[Hit], question: &'static Question) -> Hit {
     let found = visible.iter().find(|hit| hit.question.id == question.id);
     let missing = Hit {
@@ -113,8 +110,6 @@ fn hit_in(visible: &[Hit], question: &'static Question) -> Hit {
     found.copied().unwrap_or(missing)
 }
 
-/// Scrolls the question's row into view through a script, since Dioxus desktop and mobile run
-/// Rust outside the webview.
 fn scroll_row_into_view(mark: String, question_id: &str, should_reduce_motion: bool) {
     let anchor = anchor_of(question_id);
     let behavior = scroll_behavior_of(should_reduce_motion);
@@ -122,9 +117,6 @@ fn scroll_row_into_view(mark: String, question_id: &str, should_reduce_motion: b
     let _ = script.send((mark, anchor, behavior));
 }
 
-/// A searchable FAQ: words matched with or without their accents and marked in the questions and
-/// answers, topics that count what the search leaves, a link to copy for every answer, an address
-/// hash that opens the question it names, and the person to ask when nothing matches.
 #[component]
 pub fn Faqs03() -> Element {
     let session = use_session(SessionConfig::new(
@@ -161,7 +153,6 @@ pub fn Faqs03() -> Element {
     let is_clear_search_pressed = pressed == Some("clear-search");
     let copied_memo = use_memo(move || session.state().copied_id);
 
-    // Effects run once the page has the render, and never on the server.
     let follow_link = use_reactive((&linked_from_address,), move |(linked,)| {
         let Some(id) = linked else {
             return;

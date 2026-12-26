@@ -16,11 +16,8 @@ pub struct Task {
     pub started_at: f64,
     pub ended_at: Option<f64>,
     pub request: &'static str,
-    /// What a person asked for when they sent the task back.
     pub note: Option<String>,
     pub was_approved: bool,
-    /// Counts the drops: a dropped card lands where it was let go, it does
-    /// not travel from its lane.
     pub drops: u32,
 }
 
@@ -32,8 +29,6 @@ pub struct LastMove {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BoardState {
-    /// In the order of the lanes: a task that changes lane goes to the end
-    /// of its new one.
     pub tasks: Vec<Task>,
     pub last_move: Option<LastMove>,
 }
@@ -52,7 +47,6 @@ type Step = SessionStep<BoardState, BoardAction>;
 
 const MINUTE_MS: f64 = 60_000.0;
 
-/// When the page loaded: the tasks' clocks are set from it.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -92,8 +86,6 @@ pub fn tasks_in(state: &BoardState, lane: LaneId) -> Vec<Task> {
     tasks.cloned().collect()
 }
 
-/// Where every task sits. Cards only measure themselves again when it
-/// changes.
 pub fn placement_of(state: &BoardState) -> String {
     let places = state
         .tasks
@@ -115,8 +107,6 @@ fn is_in_lane(state: &BoardState, id: &str, lane: LaneId) -> bool {
     task.lane == lane
 }
 
-/// Work stops the clock when a task leaves Running and starts it again when
-/// it comes back.
 fn timed_for(task: &Task, lane: LaneId, now: f64) -> Task {
     let mut next = task.clone();
     next.lane = lane;
@@ -230,11 +220,8 @@ fn has_left_review(state: &BoardState, id: &str) -> bool {
     !is_in_lane(state, id, LaneId::Review)
 }
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
-/// How long an agent takes to rework a task a person sent back.
 pub const REWORK_MS: u64 = 4200;
 
 pub const REWORK_USD: f64 = 0.038;
@@ -262,13 +249,10 @@ fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion two tasks wait in Needs review, with their buttons
-/// to read.
 fn resting() -> BoardState {
     apply_at(&initial(), &FIRST_SUBMIT, loaded_at())
 }
 
-/// The board's session.
 pub fn session() -> SessionConfig<BoardState, BoardAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

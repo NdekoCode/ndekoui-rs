@@ -2,8 +2,6 @@ use dioxus::prelude::*;
 
 use super::data::PerkId;
 
-/// The line mark of a perk: a price tag, a speech bubble or a stack of
-/// coins.
 #[component]
 pub fn PerkMark(perk: PerkId, class: &'static str) -> Element {
     match perk {

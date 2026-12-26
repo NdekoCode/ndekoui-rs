@@ -75,7 +75,6 @@ const TICK_MS: u64 = 400;
 
 const SECONDS_PER_TICK: f64 = TICK_MS as f64 / 1000.0;
 
-/// A finished job shows its check for this many ticks, then leaves.
 const LEAVE_TICKS: i32 = 4;
 
 const TICKS_BEFORE_RETRY: usize = 12;
@@ -86,15 +85,12 @@ const RESTING_TICKS: usize = 9;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// A job the queue starts with.
 struct JobSpec {
     id: &'static str,
     kind: JobKind,
     title: &'static str,
     detail: &'static str,
-    /// Percent of the job done each second.
     rate: f64,
-    /// The first attempt stops here, with this error.
     fails_at: Option<f64>,
     error: Option<&'static str>,
 }
@@ -129,7 +125,6 @@ const SPECS: [JobSpec; 3] = [
     },
 ];
 
-/// A background job as the queue runs it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct JobState {
     id: &'static str,
@@ -137,14 +132,12 @@ struct JobState {
     title: &'static str,
     detail: &'static str,
     status: JobStatus,
-    /// From 0 to 100.
     progress: f64,
     seconds_left: Option<u32>,
     error: Option<&'static str>,
     rate: f64,
     fails_at: Option<f64>,
     attempts: u32,
-    /// Ticks left before a finished job leaves the list.
     leave_in: Option<i32>,
 }
 
@@ -490,7 +483,6 @@ fn JobGlyph(kind: JobKind) -> Element {
     }
 }
 
-/// What sits in the ring: the batch's percent, or a check once it closed.
 #[component]
 fn RingCenter(share: f64, is_closed: bool) -> Element {
     if is_closed {
@@ -508,8 +500,6 @@ fn RingCenter(share: f64, is_closed: bool) -> Element {
     }
 }
 
-/// How far the whole batch went: the ring fills as jobs run, and shows a
-/// check once every job left the list.
 #[component]
 fn QueueRing(share: f64, is_closed: bool) -> Element {
     let dash_offset = ring_dash_offset_of(share);
@@ -574,8 +564,6 @@ fn JobStatusLine(job: JobState) -> Element {
     }
 }
 
-/// One job: its icon, title and detail, its state, Retry or Cancel, its
-/// progress bar and, when it failed, the error.
 #[component]
 fn JobRow(
     job: JobState,
@@ -591,7 +579,6 @@ fn JobRow(
     let has_error = job.error.is_some();
     let is_error_shown = is_failed && has_error;
     let error_presence = use_presence(is_error_shown, motion);
-    // The error stays written while its line folds away.
     let mut last_error = use_hook(|| CopyValue::new(""));
     if let Some(error) = job.error {
         last_error.set(error);
@@ -665,8 +652,6 @@ fn JobRow(
     }
 }
 
-/// The jobs an agent runs in the background: a ring for the whole batch,
-/// one row per job, and a note once every job finished.
 #[component]
 fn BackgroundTasks(
     jobs: Vec<JobState>,
@@ -721,8 +706,6 @@ fn BackgroundTasks(
     }
 }
 
-/// Background jobs that run on their own: one fails and is retried, each
-/// leaves the list once done, and the ring closes on the batch.
 #[component]
 pub fn Run14() -> Element {
     let session = use_session(session_config());

@@ -55,7 +55,6 @@ const QUESTION_BUBBLE: &str = "bg-foreground/[0.05] dark:bg-foreground/[0.07] ma
 
 const QUESTION: &str = "Which supplier is cheapest for 50 pallets a month?";
 
-/// A site the search found, known by the id of its call.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct ThinkingSite {
     id: &'static str,
@@ -166,15 +165,12 @@ const BUTTON_ENTER: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The reader's choice to open or close the fold, for the phase of the
-/// run it was made in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct OpenChoice {
     phase: u64,
     is_open: bool,
 }
 
-/// Whether the run thinks, and how many times that changed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct ThinkingPhase {
     is_thinking: bool,
@@ -195,7 +191,6 @@ fn button_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     BUTTON_ENTER
 }
 
-/// The call mark a step shows, for every status but skipped.
 fn call_status_of(status: StepStatus) -> CallStatus {
     match status {
         StepStatus::Running => CallStatus::Running,
@@ -291,8 +286,6 @@ fn output_tokens_of(run: &RunSnapshot) -> usize {
     tokens as usize
 }
 
-/// Whether the fold is open: the reader's choice of this phase, else open
-/// while the run thinks.
 fn open_of(choice: Option<OpenChoice>, phase: u64, is_thinking: bool) -> bool {
     let Some(choice) = choice else {
         return is_thinking;
@@ -303,8 +296,6 @@ fn open_of(choice: Option<OpenChoice>, phase: u64, is_thinking: bool) -> bool {
     choice.is_open
 }
 
-/// The phase after `phase` for a run that thinks or not: a new one each
-/// time that changes.
 fn next_phase_of(phase: ThinkingPhase, is_thinking: bool) -> ThinkingPhase {
     if phase.is_thinking == is_thinking {
         return phase;
@@ -491,7 +482,6 @@ fn kept_selector_of(mark: String) -> String {
     format!("[data-ndekoui-kept-height=\"{mark}\"]")
 }
 
-/// The mark of a step: a dashed circle once skipped, else its call mark.
 #[component]
 fn StepGlyph(status: StepStatus) -> Element {
     if status == StepStatus::Skipped {
@@ -508,7 +498,6 @@ fn StepGlyph(status: StepStatus) -> Element {
     }
 }
 
-/// One source of the search, popping in as it is found.
 #[component]
 fn SiteTile(call: ToolCall, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -528,7 +517,6 @@ fn SiteTile(call: ToolCall, presence: PresenceRow, motion: PresenceMotion) -> El
     }
 }
 
-/// The sources the search has found, and how many.
 #[component]
 fn SearchRow(calls: Vec<ToolCall>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -564,7 +552,6 @@ fn SearchRow(calls: Vec<ToolCall>) -> Element {
     }
 }
 
-/// The tool a step calls, with how long it has run.
 #[component]
 fn ToolRow(call: ToolCall) -> Element {
     let is_running = call.status == CallStatus::Running;
@@ -581,8 +568,6 @@ fn ToolRow(call: ToolCall) -> Element {
     }
 }
 
-/// While it streams, the oldest lines fade under a mask so the newest one
-/// stays in view.
 #[component]
 fn ReasoningRow(shown: usize, is_streaming: bool) -> Element {
     let frame_class = reasoning_frame_of(is_streaming);
@@ -602,7 +587,6 @@ fn ReasoningRow(shown: usize, is_streaming: bool) -> Element {
     }
 }
 
-/// One step of the thinking, with what it found under it.
 #[component]
 fn ThinkingStepRow(step_id: String, run: RunSnapshot) -> Element {
     let step = step_of(&run, &step_id);
@@ -641,8 +625,6 @@ fn ThinkingStepRow(step_id: String, run: RunSnapshot) -> Element {
     }
 }
 
-/// The thinking of a model: a headline that says how long it thought, and
-/// its steps under a fold that stays open while it thinks.
 #[component]
 fn ThinkingBlock(run: RunSnapshot, on_answer_now: EventHandler<()>) -> Element {
     let is_thinking = is_thinking_status(&run);
@@ -652,8 +634,6 @@ fn ThinkingBlock(run: RunSnapshot, on_answer_now: EventHandler<()>) -> Element {
         number: 0,
     };
     let mut phase = use_hook(|| CopyValue::new(first_phase));
-    // A new phase of the run drops the reader's choice, as the React item
-    // resets it while rendering.
     let next_phase = next_phase_of(*phase.peek(), is_thinking);
     phase.set(next_phase);
     let is_open = open_of(open_choice(), next_phase.number, is_thinking);
@@ -726,8 +706,6 @@ fn ThinkingBlock(run: RunSnapshot, on_answer_now: EventHandler<()>) -> Element {
     }
 }
 
-/// Follows whether a share of the piece shows, once its root carries the
-/// mark its kept height gives it after mount.
 #[component]
 fn ViewWatch(selector: String, is_in_view: Signal<bool>) -> Element {
     let seen = use_in_view(selector, IN_VIEW_AMOUNT);
@@ -736,9 +714,6 @@ fn ViewWatch(selector: String, is_in_view: Signal<bool>) -> Element {
     rsx! {}
 }
 
-/// A model that thinks before it answers: it searches, compares and
-/// reasons in a fold that closes once it answers, and can be asked to
-/// answer at once.
 #[component]
 pub fn Answer04() -> Element {
     let mut is_cut = use_signal(|| false);

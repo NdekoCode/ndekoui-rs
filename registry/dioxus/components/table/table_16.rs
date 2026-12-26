@@ -17,10 +17,8 @@ use crate::components::ui::badge::Badge;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::table::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
 
-/// The table shows the first accounts of the list.
 const ROW_COUNT: usize = 5;
 
-/// TanStack's default column size, in pixels.
 const COLUMN_SIZE: u32 = 150;
 
 const TRAVEL: SortTransition = SortTransition {
@@ -44,7 +42,6 @@ const SORT_BUTTON: &str = "text-muted-foreground hover:text-foreground gap-1.5 p
 
 const CELL_CLASS: &str = "data-dragging:bg-card truncate";
 
-/// The column's id, which the drag and drop knows it by.
 fn id_of(column: AccountColumn) -> &'static str {
     match column {
         AccountColumn::Name => "name",
@@ -86,8 +83,6 @@ fn sort_button_order_of(column: AccountColumn) -> &'static str {
     ""
 }
 
-/// The direction TanStack sorts a column in first: text from A, figures
-/// from the largest.
 fn first_direction_of(column: AccountColumn) -> SortDirection {
     if column.is_figure() {
         return SortDirection::Descending;
@@ -100,8 +95,6 @@ fn direction_in(sorting: Option<Sorting>, column: AccountColumn) -> Option<SortD
     direction_of(sorting, column)
 }
 
-/// The sorting after a click on `column`'s head. Nothing is sorted at
-/// first, and a sorted column never goes back to unsorted.
 fn next_sorting_of(current: Option<Sorting>, column: AccountColumn) -> Sorting {
     let Some(current) = current else {
         let direction = first_direction_of(column);
@@ -110,8 +103,6 @@ fn next_sorting_of(current: Option<Sorting>, column: AccountColumn) -> Sorting {
     next_sorting(current, column)
 }
 
-/// The rows in `sorting`'s order, or in the list's order when nothing is
-/// sorted.
 fn rows_of(sorting: Option<Sorting>) -> Vec<&'static Account> {
     let first_accounts = &ACCOUNTS[..ROW_COUNT];
     let accounts: Vec<&'static Account> = first_accounts.iter().collect();
@@ -135,8 +126,6 @@ fn layer_of(is_dragging: bool) -> u8 {
     0
 }
 
-/// The style of a sortable head or cell, in React's order; the values
-/// React leaves undefined are left out.
 fn sortable_style_of(sortable: Sortable) -> String {
     let mut style = String::from("position:relative");
     if let Some(transform) = sortable.transform() {
@@ -178,8 +167,6 @@ fn cell_of(account: &'static Account, column: AccountColumn) -> Element {
     }
 }
 
-/// A column head: a grip that drags the column and a button that sorts by
-/// it.
 #[component]
 fn DraggableHead(column: AccountColumn, mut sorting: Signal<Option<Sorting>>) -> Element {
     let id = id_of(column);
@@ -232,7 +219,6 @@ fn DraggableHead(column: AccountColumn, mut sorting: Signal<Option<Sorting>>) ->
     }
 }
 
-/// A cell that follows its column while the column is dragged.
 #[component]
 fn DragAlongCell(account: &'static Account, column: AccountColumn) -> Element {
     let id = id_of(column);
@@ -252,8 +238,6 @@ fn DragAlongCell(account: &'static Account, column: AccountColumn) -> Element {
     }
 }
 
-/// Accounts whose columns reorder by dragging their grip, with the mouse,
-/// a finger or the keyboard, and sort with a click on their head.
 #[component]
 pub fn Table16() -> Element {
     let dnd_id = use_id();

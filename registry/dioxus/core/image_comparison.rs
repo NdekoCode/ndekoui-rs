@@ -4,10 +4,8 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{SpringOptions, SpringValue, use_spring_follow};
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// Where the slider starts, in percent of the width.
 const FIRST_POSITION: f64 = 50.0;
 
-/// The slider sticks to the pointer when `spring_options` is not given.
 const DEFAULT_SPRING_OPTIONS: SpringOptions = SpringOptions::timed(0.0, 0.0);
 
 const ROOT_CLASS: &str = "relative overflow-hidden select-none";
@@ -16,7 +14,6 @@ const IMAGE_CLASS: &str = "absolute inset-0 h-full w-full object-cover";
 
 const SLIDER_CLASS: &str = "absolute top-0 bottom-0 w-1 cursor-ew-resize";
 
-/// Where the slider of the comparison is, from 0 to 100.
 #[derive(Clone, Copy)]
 struct ImageComparisonContext {
     position: SpringValue,
@@ -29,7 +26,6 @@ fn hover_cursor_of(enable_hover: bool) -> &'static str {
     ""
 }
 
-/// Where `client_x` falls in the comparison, from 0 to 100.
 async fn position_from(root: Rc<MountedData>, client_x: f64) -> Option<f64> {
     let bounds = root.get_client_rect().await.ok()?;
     let x = client_x - bounds.origin.x;
@@ -38,21 +34,12 @@ async fn position_from(root: Rc<MountedData>, client_x: f64) -> Option<f64> {
     Some(percentage.clamp(0.0, 100.0))
 }
 
-/// Two images over each other, split by a slider that follows the pointer:
-/// while it is pressed, or as it hovers with `enable_hover`.
 #[component]
 pub fn ImageComparison(
-    /// The two images and the slider.
     children: Element,
-    /// Classes of the comparison.
-    #[props(into)]
-    class: Option<String>,
-    /// Whether the slider follows the pointer without a press.
-    #[props(default)]
-    enable_hover: bool,
-    /// The spring the slider follows the pointer on.
-    #[props(default = DEFAULT_SPRING_OPTIONS)]
-    spring_options: SpringOptions,
+    #[props(into)] class: Option<String>,
+    #[props(default)] enable_hover: bool,
+    #[props(default = DEFAULT_SPRING_OPTIONS)] spring_options: SpringOptions,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mut root = use_hook(|| CopyValue::new(None::<Rc<MountedData>>));
@@ -110,12 +97,9 @@ pub fn ImageComparison(
     }
 }
 
-/// The side of the slider an image sits behind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ImageComparisonPosition {
-    /// Clipped from the left edge to the slider.
     Left,
-    /// Clipped from the slider to the right edge.
     Right,
 }
 
@@ -129,19 +113,11 @@ fn clip_path_of(side: ImageComparisonPosition, position: f64) -> String {
     }
 }
 
-/// One image of the comparison, clipped at the slider.
 #[component]
 pub fn ImageComparisonImage(
-    /// Classes of the image.
-    #[props(into)]
-    class: Option<String>,
-    /// What the image shows, for screen readers.
-    #[props(into)]
-    alt: String,
-    /// The address of the image.
-    #[props(into)]
-    src: String,
-    /// The side the image is clipped from.
+    #[props(into)] class: Option<String>,
+    #[props(into)] alt: String,
+    #[props(into)] src: String,
     position: ImageComparisonPosition,
 ) -> Element {
     let comparison = use_context::<ImageComparisonContext>();
@@ -154,15 +130,8 @@ pub fn ImageComparisonImage(
     }
 }
 
-/// The bar between the two images, with a handle of your own as children.
 #[component]
-pub fn ImageComparisonSlider(
-    /// Classes of the slider.
-    #[props(into)]
-    class: Option<String>,
-    /// The handle.
-    children: Element,
-) -> Element {
+pub fn ImageComparisonSlider(#[props(into)] class: Option<String>, children: Element) -> Element {
     let comparison = use_context::<ImageComparisonContext>();
     let position = comparison.position.get();
     let caller_class = class.unwrap_or_default();

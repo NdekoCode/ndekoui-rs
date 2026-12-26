@@ -35,12 +35,9 @@ use crate::components::lib::demonstration::{hold, spoken_unless};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::live_region::LiveRegion;
 
-/// One model and how its sample requests are drawn: where they gather in tokens and in seconds,
-/// and how far they stray from there.
 struct Model {
     id: &'static str,
     name: &'static str,
-    /// Fixed per group, so a colour always names the same thing.
     series: SeriesSlot,
     seed: u32,
     request_count: usize,
@@ -58,7 +55,6 @@ struct ScatterPoint {
     y: f64,
 }
 
-/// A place in the plot as shares of its width and height, from its top left corner.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct PlotPoint {
     x: f64,
@@ -76,7 +72,6 @@ struct Placed {
 #[derive(Clone, Debug, PartialEq)]
 struct Selection {
     ids: HashSet<String>,
-    /// The outline that was drawn, or `None` when a whole group was picked.
     lasso: Option<Vec<PlotPoint>>,
     group_id: Option<&'static str>,
 }
@@ -84,14 +79,12 @@ struct Selection {
 struct Layout {
     x_scale: Scale,
     y_scale: Scale,
-    /// The points from left to right: the order the arrow keys read them in.
     placed: Vec<Placed>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 struct Figures {
     count: usize,
-    /// The average of the vertical measure, and the group most points belong to.
     average_y: f64,
     leader: &'static str,
 }
@@ -108,18 +101,14 @@ const MAX_LINES: f64 = 4.0;
 
 const FALLBACK_WIDTH: f64 = 460.0;
 
-/// The lasso is drawn in a box of this many units a side, stretched to the plot.
 const LASSO_UNITS: f64 = 1000.0;
 
 const LASSO_VIEW_BOX: &str = "0 0 1000 1000";
 
-/// A lasso of fewer places than this is a click, which clears the selection.
 const MIN_LASSO_PLACES: usize = 6;
 
-/// A new place is kept once the pointer has moved this share of the plot away from the last one.
 const MIN_STEP: f64 = 0.012;
 
-/// How close the pointer has to be to a point to read it, in pixels.
 const HOVER_REACH_PX: f64 = 28.0;
 
 const FALLBACK_COLOR: &str = "var(--muted-foreground)";
@@ -140,17 +129,14 @@ const CAPTION: &str = "Latency against tokens, by group";
 
 const PLOT_LABEL: &str = "Latency against tokens. Use the arrow keys to read each point from left to right, or pick a group below.";
 
-/// What one point is, in the plural, and what a group is.
 const NOUN: &str = "requests";
 
 const GROUP_NOUN: &str = "models";
 
-/// What each axis measures, as the readout says it.
 const X_NAME: &str = "tokens";
 
 const Y_NAME: &str = "latency";
 
-/// Written after the average of the vertical measure.
 const Y_UNIT: &str = "s";
 
 const GROUP_PICKER_LABEL: &str = "Select the requests of one group";
@@ -223,14 +209,12 @@ const SECOND_MIN: f64 = 0.1;
 
 const SECOND_MAX: f64 = 4.0;
 
-/// Longer requests take longer: a share of how far a request strays in tokens is added to its time.
 const TOKEN_PULL: f64 = 0.5;
 
 const LOOP_CORNERS: usize = 40;
 
 const FULL_TURN: f64 = PI * 2.0;
 
-/// How uneven a loop is: a hand does not draw a perfect oval.
 const WOBBLE: f64 = 0.07;
 
 const MAX_OVAL: Oval = Oval {
@@ -247,12 +231,10 @@ const SWIFT_OVAL: Oval = Oval {
 
 const TRACE_MS: f64 = 1100.0;
 
-/// A selection stays long enough to be read once its lasso is closed.
 const READ_SWIFT_MS: f64 = TRACE_MS + 2600.0;
 
 const READ_MAX_MS: f64 = TRACE_MS + 1800.0;
 
-/// The sample requests placed on their scales, worked out once.
 static LAYOUT: LazyLock<Layout> = LazyLock::new(sample_layout);
 
 static MAX_LOOP: LazyLock<Vec<PlotPoint>> = LazyLock::new(|| loop_of(&MAX_OVAL, 5));
@@ -294,7 +276,6 @@ fn placed_of(point: ScatterPoint, x_scale: &Scale, y_scale: &Scale) -> Placed {
     }
 }
 
-/// Left to right, as JavaScript's sort orders them: equal places keep their order.
 fn by_place_x(first: &Placed, second: &Placed) -> Ordering {
     let order = first.place.x.partial_cmp(&second.place.x);
     order.unwrap_or(Ordering::Equal)
@@ -317,7 +298,6 @@ fn layout_of(points: Vec<ScatterPoint>) -> Layout {
     }
 }
 
-/// Whether a horizontal ray from a place crosses the edge between two corners of an outline.
 fn ray_crosses(place: PlotPoint, from: PlotPoint, to: PlotPoint) -> bool {
     let is_from_below = from.y > place.y;
     let is_to_below = to.y > place.y;
@@ -333,7 +313,6 @@ fn ray_crosses(place: PlotPoint, from: PlotPoint, to: PlotPoint) -> bool {
     place.x < crossing_x
 }
 
-/// A place is inside an outline when a ray from it crosses the outline an odd number of times.
 fn is_inside(place: PlotPoint, outline: &[PlotPoint]) -> bool {
     let Some(mut previous) = outline.last().copied() else {
         return false;
@@ -394,7 +373,6 @@ fn group_id_of(selection: Option<&Selection>) -> Option<&'static str> {
     selection?.group_id
 }
 
-/// A dot outside the selection fades; with nothing selected every dot is drawn in full.
 fn is_outside_of(selection: Option<&Selection>, id: &str) -> bool {
     let Some(selection) = selection else {
         return false;
@@ -415,7 +393,6 @@ fn lasso_points_of(path: &[PlotPoint]) -> String {
     corners.join(" ")
 }
 
-/// The outline of the selection, once the lasso that drew it is closed.
 fn settled_points_of(selection: Option<&Selection>, is_drawing: bool) -> String {
     if is_drawing {
         return String::new();
@@ -431,7 +408,6 @@ fn is_far_enough(from: PlotPoint, to: PlotPoint) -> bool {
     dx + dy >= MIN_STEP
 }
 
-/// Keeps a new place of a lasso once the pointer has moved far enough from the last one.
 fn add_place(path: &mut Vec<PlotPoint>, place: PlotPoint) -> bool {
     let Some(last) = path.last().copied() else {
         return false;
@@ -451,7 +427,6 @@ fn pixels_between(first: PlotPoint, second: PlotPoint, width: f64, height: f64) 
     across.hypot(down)
 }
 
-/// The point nearest to the pointer, when one is within reach.
 fn nearest_to(placed: &[Placed], pointer: PlotPoint, width: f64, height: f64) -> Option<usize> {
     let mut nearest = None;
     let mut nearest_distance = HOVER_REACH_PX;
@@ -520,7 +495,6 @@ fn hidden_unless(is_shown: bool) -> &'static str {
     "hidden"
 }
 
-/// The last label of the horizontal axis names what it measures.
 fn last_label_of(text: String, is_last: bool) -> String {
     if is_last {
         return format!("{text} {X_NAME}");
@@ -539,7 +513,6 @@ fn tick_label_of(tick: f64, last_tick: Option<f64>, domain: Domain) -> AxisLabel
     }
 }
 
-/// The ticks that fit the width of the plot, counted back from the last, which names the measure.
 fn tick_labels_of(scale: &Scale, plot_width: f64) -> Vec<AxisLabel> {
     let last_tick = scale.ticks.last().copied();
     let domain = scale.domain();
@@ -552,7 +525,6 @@ fn tick_labels_of(scale: &Scale, plot_width: f64) -> Vec<AxisLabel> {
     spaced_labels_of(all, step)
 }
 
-/// Without a selection the headline says how wide it reads; with one, which group leads in it.
 fn leader_words_of(has_selection: bool, leader: &str) -> String {
     if !has_selection {
         let group_count = MODELS.len();
@@ -567,7 +539,6 @@ fn headline_of(figures: &Figures, leader_words: &str) -> String {
     format!("{count} {NOUN}, {average_text}{Y_UNIT} average {Y_NAME}, {leader_words}")
 }
 
-/// A selection is said once a person has made one: what a demonstration draws stays silent.
 fn spoken_selection_of(has_selection: bool, headline: &str, has_selected_by_hand: bool) -> String {
     if !has_selection {
         return String::new();
@@ -643,7 +614,6 @@ fn corner_at(oval: &Oval, corner: usize, random: &mut SeededRandom) -> PlotPoint
     PlotPoint { x, y }
 }
 
-/// A loop round a cluster, the way a hand draws it.
 fn loop_of(oval: &Oval, seed: u32) -> Vec<PlotPoint> {
     let mut random = seeded_random(seed);
     (0..LOOP_CORNERS)
@@ -651,15 +621,12 @@ fn loop_of(oval: &Oval, seed: u32) -> Vec<PlotPoint> {
         .collect()
 }
 
-/// How many corners of a traced lasso are drawn at this point of its trace.
 fn drawn_corners_of(progress: f64, corner_count: usize) -> usize {
     let drawn = progress * corner_count as f64;
     let whole = drawn.ceil() as usize;
     whole.min(corner_count)
 }
 
-/// Keeps the pointer on the plot while a lasso is drawn, even past its edges, as
-/// `setPointerCapture` does in React.
 const CAPTURE: &str = r#"
 const point = document.elementFromPoint(__X__, __Y__);
 const plot = point?.closest('[role="group"]');
@@ -676,12 +643,9 @@ fn capture_pointer(event: &PointerEvent) {
     let with_x = CAPTURE.replace("__X__", &x);
     let with_y = with_x.replace("__Y__", &y);
     let script = with_y.replace("__POINTER__", &pointer);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
-/// Where the pointer is in the plot, from its place on the plot itself: every layer inside lets
-/// the pointer through, so the plot is the target.
 fn place_from(event: &PointerEvent, width: f64) -> PlotPoint {
     let offset = event.element_coordinates();
     let x = offset.x / width;
@@ -689,13 +653,10 @@ fn place_from(event: &PointerEvent, width: f64) -> PlotPoint {
     PlotPoint { x, y }
 }
 
-/// The selection of the scatter and the lasso being drawn, shared with the demonstration, which
-/// traces, selects and clears from outside as React's handle does.
 #[derive(Clone, Copy, PartialEq)]
 struct Lasso {
     selection: Signal<Option<Selection>>,
     is_drawing: Signal<bool>,
-    /// The `points` of the outline being drawn: none until something is drawn.
     drawn: Signal<Option<String>>,
     tracing: Signal<Option<Task>>,
 }
@@ -717,7 +678,6 @@ impl Lasso {
         task.cancel();
     }
 
-    /// Selects what a lasso holds at once, with nothing drawn on the way.
     fn select_lasso(&self, path: &[PlotPoint]) {
         let layout: &'static Layout = &LAYOUT;
         let selection = lasso_selection_of(&layout.placed, path);
@@ -735,7 +695,6 @@ impl Lasso {
         selected.set(None);
     }
 
-    /// Draws a lasso through these places over a duration, then selects what it holds.
     fn trace(&self, path: &'static [PlotPoint], duration_ms: f64) {
         self.stop_tracing();
         let mut is_drawing = self.is_drawing;
@@ -748,7 +707,6 @@ impl Lasso {
         tracing.set(Some(task));
     }
 
-    /// The trace on the page's frames: more corners drawn each frame, then the lasso closes.
     async fn play_trace(self, path: &'static [PlotPoint], duration_ms: f64) {
         let mut frames = Frames::start();
         while let Some(elapsed) = frames.next().await {
@@ -765,7 +723,6 @@ impl Lasso {
     }
 }
 
-/// The lasso the piece opens with already holds a cluster.
 fn use_lasso() -> Lasso {
     let selection = use_signal(|| {
         let layout: &'static Layout = &LAYOUT;
@@ -792,7 +749,6 @@ fn fill_of(entry: &Placed) -> String {
     format!("fill:{}", entry.color)
 }
 
-/// Three hundred dots, drawn again only when the selection changes, never when a readout moves.
 #[component]
 fn Dots(lasso: Lasso) -> Element {
     let layout: &'static Layout = &LAYOUT;
@@ -813,7 +769,6 @@ fn Dots(lasso: Lasso) -> Element {
     }
 }
 
-/// The outline being drawn, written on every frame of a trace without drawing the plot again.
 #[component]
 fn DrawnLasso(lasso: Lasso) -> Element {
     let points = lasso.drawn.read().clone();
@@ -841,7 +796,6 @@ fn dot_style_of(model: &Model) -> String {
     format!("background-color:{color}")
 }
 
-/// The legend is also the way in for the keyboard: a group button selects every point of that group.
 #[component]
 fn GroupPicker(
     selected_group_id: Option<&'static str>,
@@ -871,8 +825,6 @@ fn GroupPicker(
     }
 }
 
-/// Latency against tokens for three hundred requests. A person draws a lasso around a cluster, or
-/// picks a model, and the headline reads what the selection holds; the arrow keys read each point.
 #[component]
 fn LassoScatter(lasso: Lasso) -> Element {
     let layout: &'static Layout = &LAYOUT;
@@ -903,8 +855,6 @@ fn LassoScatter(lasso: Lasso) -> Element {
     let ring_left = percent_of(shown_place.x);
     let ring_top = percent_of(shown_place.y);
     let leader_words = leader_words_of(has_selection, figures.leader);
-    // Last on its line, the phrase takes its new width at once: its words still roll, and no
-    // width is animated frame by frame.
     let leader_widths = vec![leader_words.clone()];
     let headline = headline_of(&figures, &leader_words);
     let summary = format!("{headline}.");
@@ -1099,8 +1049,6 @@ fn LassoScatter(lasso: Lasso) -> Element {
     }
 }
 
-/// Latency against tokens for three models. A demonstration clears the opening lasso, traces one
-/// round the fast model's cluster, then one round the largest model's, until a person takes over.
 #[component]
 pub fn Chart11() -> Element {
     let lasso = use_lasso();

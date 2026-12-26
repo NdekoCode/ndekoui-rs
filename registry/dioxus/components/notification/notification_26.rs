@@ -25,8 +25,6 @@ enum InviteState {
     Declined,
 }
 
-/// What the answer area shows: a result's key, with the state it was drawn
-/// in, which a leaving result keeps.
 #[derive(Clone, Copy, PartialEq)]
 struct Answer {
     key: &'static str,
@@ -53,7 +51,6 @@ const BLURRED: Target = Target {
     ..Target::NONE
 };
 
-/// How the answer area swaps between the buttons and a result.
 const RESULT_VARIANTS: PresenceMotion = PresenceMotion {
     initial: BLURRED,
     animate: Target {
@@ -121,7 +118,6 @@ fn accept_label_of(state: InviteState) -> &'static str {
     "Accept"
 }
 
-/// The spinner opens beside the label, as wide as its icon.
 fn spinner_motion_of(morph: Transition) -> PresenceMotion {
     PresenceMotion {
         initial: SPINNER_CLOSED,
@@ -141,7 +137,6 @@ fn stop(mut timer: CopyValue<Option<Task>>) {
     }
 }
 
-/// Waits `JOIN_DELAY_MS`, then marks the invite joined.
 async fn finish_joining(mut state: Signal<InviteState>, mut timer: CopyValue<Option<Task>>) {
     wait_ms(JOIN_DELAY_MS).await;
     timer.set(None);
@@ -181,8 +176,6 @@ fn TeamChip() -> Element {
     }
 }
 
-/// The accept label: a new label starts where the last one stood and
-/// settles in its own place, as an element with `layout`.
 #[component]
 fn AcceptLabel(travel: TravelGroup, transition: Transition, label: &'static str) -> Element {
     let moved = use_travel(travel, transition);
@@ -230,7 +223,6 @@ fn InviteActions(
                         LoaderIcon { class: "animate-spin" }
                     }
                 }
-                // A new label is a new element, as React's `key` makes it.
                 {
                     rsx! {
                         AcceptLabel {
@@ -294,8 +286,6 @@ fn DeclinedResult(on_undo: EventHandler<()>) -> Element {
     }
 }
 
-/// What the answer area shows for one result: the buttons while the invite
-/// waits, then what the answer did.
 #[component]
 fn AnswerRow(
     answer: Answer,
@@ -327,8 +317,6 @@ fn AnswerRow(
     }
 }
 
-/// An invitation to a team that is accepted after a short wait, or
-/// declined, with a way back from either answer.
 #[component]
 pub fn Notification26() -> Element {
     let mut state = use_signal(|| InviteState::Pending);

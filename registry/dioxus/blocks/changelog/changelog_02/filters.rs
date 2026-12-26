@@ -27,7 +27,6 @@ fn item_class_of(filter: TypeFilter, pressed: Option<&str>) -> String {
     cn(&[ITEM, pressed_look])
 }
 
-/// The kinds of change, one pressed at a time, each with its count of entries.
 #[component]
 pub fn TypeFilters(
     filter: TypeFilter,

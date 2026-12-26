@@ -23,10 +23,6 @@ const DEFAULT_DESCRIPTION: &str = "Use mouse wheel or pinch gesture to zoom. Dra
 
 const MARK_SLOT: &str = "__MARK__";
 
-/// Follows the presses, wheel turns and touches on the cropper marked
-/// `__MARK__` and sends each as `[kind, deltaY, points]`, the points from
-/// the cropper's centre, keeping them from the page as the cropper does.
-/// Rust moves and zooms the image. Any message stops it.
 const FOLLOW_GESTURES: &str = r#"
 const root = document.querySelector('[data-ndekoui-cropper="__MARK__"]');
 if (root) {
@@ -81,8 +77,6 @@ if (root) {
 }
 "#;
 
-/// Receives the address of an image, loads it off the page and sends its
-/// own size, `[0, 0]` when it fails.
 const NATURAL_SIZE: &str = r#"
 const url = await dioxus.recv();
 const size = await new Promise((resolve) => {
@@ -94,10 +88,8 @@ const size = await new Promise((resolve) => {
 dioxus.send(size);
 "#;
 
-/// A gesture the page sends: its kind, the wheel's turn and the points.
 type Reading = (String, f64, Vec<(f64, f64)>);
 
-/// The number of the next cropper, for the mark its script finds it by.
 static NEXT_CROPPER_NUMBER: AtomicU64 = AtomicU64::new(1);
 
 fn next_cropper_number() -> u64 {
@@ -109,8 +101,6 @@ fn point_of(coordinates: (f64, f64)) -> Point {
     Point { x, y }
 }
 
-/// The image's own size, once it has loaded; none for an image that
-/// failed.
 fn natural_size_of(size: (f64, f64)) -> Option<MeasuredSize> {
     let (width, height) = size;
     let is_empty = width <= 0.0 || height <= 0.0;
@@ -120,8 +110,6 @@ fn natural_size_of(size: (f64, f64)) -> Option<MeasuredSize> {
     Some(MeasuredSize { width, height })
 }
 
-/// Loads the image at `url` off the page, as the cropper does with
-/// `new Image()`, and sets its own size once it has loaded or failed.
 async fn read_natural_size(url: String, mut natural_size: Signal<Option<MeasuredSize>>) {
     let mut script = document::eval(NATURAL_SIZE);
     let _ = script.send(url);
@@ -130,7 +118,6 @@ async fn read_natural_size(url: String, mut natural_size: Signal<Option<Measured
     natural_size.set(size);
 }
 
-/// Hands the page's gestures to the cropper for as long as it lives.
 async fn follow_gestures(mut script: Eval, state: CropperState) {
     loop {
         let received = script.recv::<Reading>().await;
@@ -142,7 +129,6 @@ async fn follow_gestures(mut script: Eval, state: CropperState) {
     }
 }
 
-/// What the cropper keeps and hands its parts.
 #[derive(Clone, Copy)]
 struct CropperState {
     image: Memo<String>,
@@ -177,8 +163,6 @@ impl CropperState {
         offset.set(next);
     }
 
-    /// The cropper's own zoom goes back to the smallest, unless the caller
-    /// holds it.
     fn reset_zoom(&self) {
         let is_controlled = self.held_zoom.peek().is_some();
         let min_zoom = self.layout_now().min_zoom;
@@ -190,8 +174,6 @@ impl CropperState {
         internal_zoom.set(min_zoom);
     }
 
-    /// The cropper's `updateZoom`: the caller hears of the new zoom, or the
-    /// cropper keeps it when the zoom is its own.
     fn update_zoom(&self, next: f64) {
         if let Some(on_zoom_change) = self.on_zoom_change {
             on_zoom_change.call(next);
@@ -235,8 +217,6 @@ impl CropperState {
         }
     }
 
-    /// Starts over with the image at `url`: centred, at the smallest zoom
-    /// unless the caller holds it, and measured once it has loaded.
     fn load_image(&self, url: String) {
         self.set_offset(CENTRED);
         self.reset_zoom();
@@ -253,8 +233,6 @@ impl CropperState {
         loading.set(Some(task));
     }
 
-    /// Keeps the image over the crop area as the sizes or the zoom change,
-    /// and reports the crop.
     fn settle(&self) {
         let current_layout = *self.layout.read();
         let current_zoom = *self.zoom.read();
@@ -382,29 +360,14 @@ impl CropperState {
     }
 }
 
-/// An image to drag and zoom under a fixed crop area, as
-/// `@origin-space/image-cropper`'s `Cropper.Root`: a mouse or a finger
-/// drags it, the wheel or a pinch zooms it about the pointer, and the arrow
-/// keys move it. `zoom` makes the zoom the caller's, who hears of each new
-/// zoom through `on_zoom_change`. `on_crop_change` hears of the part of the
-/// image the crop area covers, in the image's own pixels, after each
-/// gesture. Draw `CropperDescription`, `CropperImage` and `CropperCropArea`
-/// inside.
 #[component]
 pub fn Cropper(
     #[props(into)] class: Option<String>,
-    /// The address of the image.
-    #[props(into)]
-    image: String,
-    /// The room around the crop area, in pixels.
-    #[props(default = 25.0)]
-    crop_padding: f64,
-    /// The crop area's width over its height.
-    #[props(default = 1.0)]
-    aspect_ratio: f64,
+    #[props(into)] image: String,
+    #[props(default = 25.0)] crop_padding: f64,
+    #[props(default = 1.0)] aspect_ratio: f64,
     #[props(default = 1.0)] min_zoom: f64,
     #[props(default = 3.0)] max_zoom: f64,
-    /// The zoom, for a cropper whose zoom the caller holds.
     zoom: Option<f64>,
     on_crop_change: Option<EventHandler<Option<CropArea>>>,
     on_zoom_change: Option<EventHandler<f64>>,
@@ -462,7 +425,6 @@ pub fn Cropper(
     };
     use_context_provider(|| state);
 
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let url = image();
         state.load_image(url);
@@ -515,8 +477,6 @@ pub fn Cropper(
     }
 }
 
-/// What the cropper tells screen readers about its gestures, hidden from
-/// sight.
 #[component]
 pub fn CropperDescription(#[props(into)] class: Option<String>) -> Element {
     let state = use_context::<CropperState>();
@@ -529,7 +489,6 @@ pub fn CropperDescription(#[props(into)] class: Option<String>) -> Element {
     }
 }
 
-/// The image, at its offset and zoom under the crop area.
 #[component]
 pub fn CropperImage(#[props(into)] class: Option<String>) -> Element {
     let state = use_context::<CropperState>();
@@ -558,7 +517,6 @@ pub fn CropperImage(#[props(into)] class: Option<String>) -> Element {
     }
 }
 
-/// The crop area, centred in the cropper, with the mask around it.
 #[component]
 pub fn CropperCropArea(#[props(into)] class: Option<String>) -> Element {
     let state = use_context::<CropperState>();

@@ -50,9 +50,6 @@ const ALL_RESULTS: &str =
 const NO_MATCH: &str =
     "No article mentions these words yet. Try another word, or write to us below.";
 
-/// Sends a message for each press that starts outside the search, until it hears back. The
-/// field's id comes first: the search is the field's parent. A script listens, since Dioxus
-/// desktop and mobile run Rust outside the webview.
 const FOLLOW_OUTSIDE_PRESS: &str = r#"
 const fieldId = await dioxus.recv();
 const closeFromOutside = (event) => {
@@ -68,14 +65,11 @@ await dioxus.recv();
 document.removeEventListener("pointerdown", closeFromOutside);
 "#;
 
-/// Clicks the option whose id it receives.
 const CLICK_OPTION: &str = r#"
 const optionId = await dioxus.recv();
 document.getElementById(optionId)?.click();
 "#;
 
-/// Sends whether the focus stays inside the search once it has moved, as React reads the
-/// `relatedTarget` of the blur. It takes the field's id: the search is the field's parent.
 const FOCUS_STAYS_INSIDE: &str = r#"
 const fieldId = await dioxus.recv();
 await new Promise((resolve) => setTimeout(resolve, 0));
@@ -119,7 +113,6 @@ fn active_id_of(list_id: &str, active_index: i32, is_listed: bool) -> Option<Str
     Some(option_id)
 }
 
-/// The title of the topic an article sits in.
 pub fn category_title_of(article: &Article) -> &'static str {
     let category = CATEGORIES
         .iter()
@@ -143,7 +136,6 @@ fn key_class_of(is_pressed: bool) -> String {
     cn(&[KEY_MOTION, pressed_look])
 }
 
-/// Opens the suggestion Enter points at: the highlighted one, else the first.
 fn open_active(list_id: &str, active_index: i32) {
     let index = active_index.max(0);
     let option_id = option_id_of(list_id, index);
@@ -151,7 +143,6 @@ fn open_active(list_id: &str, active_index: i32) {
     let _ = script.send(option_id);
 }
 
-/// Starts listening for presses outside the search.
 fn follow_outside_press(field_id: String, on_close: EventHandler<()>) -> Eval {
     let running = document::eval(FOLLOW_OUTSIDE_PRESS);
     let _ = running.send(field_id);
@@ -159,7 +150,6 @@ fn follow_outside_press(field_id: String, on_close: EventHandler<()>) -> Eval {
     running
 }
 
-/// Closes the suggestions at each press outside the script sends.
 async fn close_on_outside_press(mut script: Eval, on_close: EventHandler<()>) {
     loop {
         let received = script.recv::<bool>().await;
@@ -170,7 +160,6 @@ async fn close_on_outside_press(mut script: Eval, on_close: EventHandler<()>) {
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_listening(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -181,7 +170,6 @@ fn stop_listening(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// Closes the suggestions once the focus has left the search.
 async fn close_when_left(field_id: String, on_close: EventHandler<()>) {
     let mut script = document::eval(FOCUS_STAYS_INSIDE);
     let _ = script.send(field_id);
@@ -208,7 +196,6 @@ fn MarkedTitle(title: &'static str, words: Vec<String>) -> Element {
     }
 }
 
-/// The highlight behind the active suggestion, travelling to the next one as a `layoutId` does.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -256,19 +243,14 @@ fn SuggestionRow(
     }
 }
 
-/// The search of the help center: suggestions as you type, the typed words marked, the arrows
-/// walking them, Enter opening one and a link to every result.
 #[component]
 pub fn HelpSearch(
     query: String,
     is_open: bool,
     active_index: i32,
     suggestions: Vec<&'static Article>,
-    /// All the articles that match, of which the first few are suggested.
     match_count: usize,
     pressed: Option<&'static str>,
-    /// While the demonstration plays, the suggestions show without the focus and a click
-    /// elsewhere leaves them be.
     is_demonstrating: bool,
     on_type: EventHandler<String>,
     on_focus: EventHandler<()>,
@@ -292,7 +274,6 @@ pub fn HelpSearch(
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
     let field_id = input_id.clone();
     let left_field = input_id.clone();
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&listens_outside,), move |(listens_outside,)| {
         stop_listening(script);
         if !listens_outside {
@@ -328,7 +309,6 @@ pub fn HelpSearch(
             open_active(&opened_list, active_index);
         }
     };
-    // The focus may move to the link to every result, which keeps the suggestions open.
     let close_when_leaving = move |_: FocusEvent| {
         spawn(close_when_left(left_field.clone(), on_close));
     };

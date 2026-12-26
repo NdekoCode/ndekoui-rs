@@ -16,8 +16,6 @@ use super::section_link::{scroll_to_section, section_hash_of};
 
 const LINK: &str = "text-foreground hover:bg-foreground/5 aria-[current=page]:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 items-center justify-between rounded-md px-3 text-base font-medium transition-colors outline-none focus-visible:ring-[3px]";
 
-/// How long the sheet takes to slide away; a section link scrolls once it
-/// has gone, as React's `onOpenChangeComplete`.
 const CLOSE_MS: u64 = 200;
 
 fn current_attribute_of(is_current: bool) -> Option<&'static str> {
@@ -27,10 +25,6 @@ fn current_attribute_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// The menu on phones: a sheet from the right with the same links, the
-/// current one ticked, and the two actions at its foot. Following a link
-/// closes it; a link to a section of the page scrolls there once the sheet
-/// has gone.
 #[component]
 pub fn MobileSheet(
     links: &'static [NavLink],

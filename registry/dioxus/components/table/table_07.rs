@@ -118,7 +118,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Checkboxes select rows one by one or all at once.
 #[component]
 pub fn Table07() -> Element {
     let mut selected_ids: Signal<Vec<String>> = use_signal(Vec::new);

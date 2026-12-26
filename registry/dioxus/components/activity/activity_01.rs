@@ -33,7 +33,6 @@ fn time_aria_label_of(label: &str) -> String {
     format!("{label}. Switch between the exact and the relative time")
 }
 
-/// The time of an event, relative until a click shows the exact one.
 #[component]
 fn EventTime(at: &'static str) -> Element {
     let mut is_exact = use_signal(|| false);
@@ -79,8 +78,6 @@ fn HistoryEntry(event: ActivityEvent) -> Element {
     }
 }
 
-/// The history of a task: every change with who made it, the value before
-/// and after, and a time that switches between relative and exact.
 #[component]
 pub fn Activity01() -> Element {
     let events = history_events();

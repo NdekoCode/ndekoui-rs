@@ -121,9 +121,6 @@ fn is_hold_key(event: &KeyboardEvent) -> bool {
     HOLD_KEYS.contains(&key.as_str())
 }
 
-/// The resting fill and what holding adds to it. Clip-path moves the fill; with reduced motion
-/// the fill fades in over the same two seconds, because the theme drops clip-path transitions
-/// in that mode.
 fn fill_parts_of(should_reduce_motion: bool) -> [&'static str; 2] {
     if should_reduce_motion {
         return [FADE_FILL, FADE_FILL_HOLDING];
@@ -186,8 +183,6 @@ fn LabelRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// A destructive action that asks for intent: the fill crosses the pill while it is pressed and
-/// drains on release.
 #[component]
 fn HoldButton(label: &'static str, hint: &'static str, on_complete: EventHandler<()>) -> Element {
     let mut is_holding = use_signal(|| false);
@@ -199,7 +194,6 @@ fn HoldButton(label: &'static str, hint: &'static str, on_complete: EventHandler
     let shown_label = hold_label_of(is_holding(), label);
     let labels = use_swap(&shown_label, label_key_of);
     let rows = labels.rows();
-    // The hold completes after two seconds; letting go earlier, or leaving, clears it.
     use_cleanup_effect(move || {
         if !is_holding() {
             return;
@@ -312,8 +306,6 @@ fn SlotRow(
     }
 }
 
-/// The control of a row, swapped as a whole when its state flips. `content` draws the control
-/// for a state, so the leaving one keeps its look.
 #[component]
 fn SwapSlot(slot_key: bool, content: Callback<bool, Element>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -450,7 +442,6 @@ fn is_name_typed_of(typed: &str, name: &str) -> bool {
     typed.trim() == name
 }
 
-/// Destructive rows apply at once: archive asks for a two-second hold, delete asks for the name.
 #[component]
 pub fn DangerZone(workspace_name: String) -> Element {
     let is_archived = use_signal(|| false);

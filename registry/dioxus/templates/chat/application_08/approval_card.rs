@@ -26,8 +26,6 @@ const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] 
 
 const BODY: &str = "focus-visible:ring-ring/25 relative isolate flex flex-col gap-3 rounded-xl p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-inset";
 
-/// Escape anywhere in the card denies; Enter on the card itself allows.
-/// Enter on a button presses that button, which keeps it from the card.
 fn decide_from_keys(event: &KeyboardEvent, on_decide: EventHandler<Decision>) {
     let key = event.key();
     if key == Key::Escape {
@@ -41,16 +39,12 @@ fn decide_from_keys(event: &KeyboardEvent, on_decide: EventHandler<Decision>) {
     }
 }
 
-/// Enter on a button presses that button: only Enter on the card itself
-/// allows.
 fn keep_enter_on_button(event: &KeyboardEvent) {
     if event.key() == Key::Enter {
         event.stop_propagation();
     }
 }
 
-/// The request, with its two answers: Enter on the card allows it, and
-/// Escape anywhere in it denies it.
 #[component]
 fn RequestBody(pressed: Option<&'static str>, on_decide: EventHandler<Decision>) -> Element {
     let title_id = use_id();
@@ -158,8 +152,6 @@ fn result_line_of(view: RequestView) -> &'static str {
     "Not answered. The run was stopped before the sheet was read"
 }
 
-/// What came of the request. The line is keyed by its view, so it mounts
-/// again and fades in each time.
 #[component]
 fn ResultLine(view: RequestView) -> Element {
     rsx! {
@@ -183,7 +175,6 @@ fn view_key_of(is_asking: &bool) -> &'static str {
     "result"
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     let presence = use_row_presence(presence, fade_presence());
@@ -198,8 +189,6 @@ fn FaceRow(content: Element, presence: PresenceRow) -> Element {
     }
 }
 
-/// The assistant's request to read the forwarder's rate sheet, which
-/// gives way to what came of it once a person answers.
 #[component]
 pub fn ApprovalCard(
     view: RequestView,

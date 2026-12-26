@@ -4,7 +4,6 @@ use ndekoui_dioxus::icons::{
     CircleCheckIcon, ClockIcon, FolderIcon, Icon, InboxIcon, LayersIcon, RefreshCwIcon, UsersIcon,
 };
 
-/// A page of the app.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PageId {
     Inbox,
@@ -16,7 +15,6 @@ pub enum PageId {
     TeamTimesheets,
 }
 
-/// A team, drawn as a tile in its colour.
 #[derive(PartialEq)]
 pub struct Entity {
     pub name: &'static str,
@@ -43,14 +41,12 @@ pub struct NavGroup {
     pub items: &'static [NavItem],
 }
 
-/// Pages live in a static list, so the same page is the same address.
 impl PartialEq for NavItem {
     fn eq(&self, other: &Self) -> bool {
         std::ptr::eq(self, other)
     }
 }
 
-/// Groups live in a static list, so the same group is the same address.
 impl PartialEq for NavGroup {
     fn eq(&self, other: &Self) -> bool {
         std::ptr::eq(self, other)
@@ -64,7 +60,6 @@ pub struct Person {
     pub role: &'static str,
 }
 
-/// A project; a draft made in the app gets its own id.
 #[derive(Clone, PartialEq)]
 pub struct Project {
     pub id: Cow<'static, str>,
@@ -72,7 +67,6 @@ pub struct Project {
     pub lead_id: &'static str,
 }
 
-/// A task, known by its number: `LAT-142` is number 142.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Task {
     pub number: u32,
@@ -359,7 +353,6 @@ const TIMESHEETS_PAGE: EmptyPage = EmptyPage {
     line: "Hours the team logs on tasks appear here, day by day",
 };
 
-/// The empty state of a page that has nothing to list yet.
 pub fn empty_page_of(page_id: PageId) -> Option<&'static EmptyPage> {
     match page_id {
         PageId::TeamCycles => Some(&CYCLES_PAGE),
@@ -384,7 +377,6 @@ pub fn project_of(project_id: &str) -> &'static Project {
     &PROJECTS[0]
 }
 
-/// What a task shows as its number, such as `LAT-142`.
 pub fn number_label_of(task: &Task) -> String {
     format!("LAT-{}", task.number)
 }

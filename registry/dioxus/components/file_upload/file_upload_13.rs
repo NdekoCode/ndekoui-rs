@@ -39,7 +39,6 @@ const CONGESTION_DELAY_MS: u64 = 500;
 
 const FILLED_BAR_PAUSE_MS: u64 = 500;
 
-/// How many values a `u32` takes, to bring a draw between 0 and 1.
 const RANDOM_RANGE: f64 = 4_294_967_296.0;
 
 const DOCUMENT_EXTENSIONS: [&str; 3] = [".pdf", ".doc", ".docx"];
@@ -105,7 +104,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a row of the list shows of its file.
 #[derive(Clone, Debug, PartialEq)]
 struct FileRow {
     id: String,
@@ -114,7 +112,6 @@ struct FileRow {
     media_type: String,
 }
 
-/// How far the upload of a picked file has gone.
 #[derive(Clone, Debug, PartialEq)]
 struct UploadProgress {
     file_id: String,
@@ -122,15 +119,12 @@ struct UploadProgress {
     completed: bool,
 }
 
-/// The bytes an upload has sent, and the last share it reported.
 #[derive(Clone, Copy, Default)]
 struct SentBytes {
     uploaded: u64,
     last_reported: u32,
 }
 
-/// A xorshift stream of numbers from 0 to 1, seeded from a file's id, for
-/// the chunk sizes and waits of its simulated upload.
 #[derive(Clone, Copy)]
 struct RandomStream {
     state: u32,
@@ -150,8 +144,6 @@ impl RandomStream {
     }
 }
 
-/// One simulated upload of a file, sent chunk by chunk. It stops on its
-/// own once the file's progress is gone, as when the file is removed.
 #[derive(Clone)]
 struct UploadRun {
     file_id: String,
@@ -336,7 +328,6 @@ fn with_completed(items: &mut [UploadProgress], file_id: &str) {
     }
 }
 
-/// The wait before the next chunk, now and then slowed by congestion.
 fn next_chunk_delay(random: &mut RandomStream) -> u64 {
     let spread = random.next() * CHUNK_DELAY_SPREAD_MS;
     let delay = spread.floor() as u64;
@@ -364,8 +355,6 @@ impl UploadRun {
     }
 }
 
-/// Sends one chunk of a random size, reports the new share, then waits
-/// for the next chunk or, once every byte is sent, for the full bar.
 fn send_chunk(run: UploadRun, sent: SentBytes, mut random: RandomStream) {
     if run.is_cancelled() {
         return;
@@ -395,8 +384,6 @@ fn send_chunk(run: UploadRun, sent: SentBytes, mut random: RandomStream) {
     timeouts.schedule(move || run.complete(), FILLED_BAR_PAUSE_MS);
 }
 
-/// One file of the list with the bar of its upload, each opening and
-/// closing in place.
 #[component]
 fn UploadRow(
     file: FileRow,
@@ -464,8 +451,6 @@ fn UploadRow(
     }
 }
 
-/// The files kept, made when the list shows, so its first rows do not
-/// enter.
 #[component]
 fn UploadList(
     files: Vec<FileRow>,
@@ -491,8 +476,6 @@ fn UploadList(
     }
 }
 
-/// A drop zone whose new files upload with a progress bar each, dimmed
-/// until they are sent.
 #[component]
 pub fn FileUpload13() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

@@ -85,15 +85,12 @@ fn is_halted_in(stage: Stage) -> bool {
     is_declined || is_stopped
 }
 
-/// The run in one line under the thought: the step it is on, how long it
-/// has worked, and a bar with one segment per step.
 #[component]
 pub fn WorkLine(
     plan: Vec<PlanRun>,
     stage: Stage,
     started_at: Option<f64>,
     ended_at: Option<f64>,
-    /// False while the details are already on screen.
     can_show_details: bool,
     on_show_details: EventHandler<()>,
 ) -> Element {

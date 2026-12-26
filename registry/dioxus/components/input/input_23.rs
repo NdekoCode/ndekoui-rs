@@ -89,7 +89,6 @@ fn visibility_glyph_icon(key: &str) -> Element {
     }
 }
 
-/// An eye button reveals or hides the password and swaps its icon.
 #[component]
 pub fn Input23() -> Element {
     let mut is_visible = use_signal(|| false);
@@ -132,7 +131,6 @@ pub fn Input23() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(glyph: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

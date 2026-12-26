@@ -39,7 +39,6 @@ use self::session::{
 };
 use self::wells::{ChipShared, FieldList, WellGrid};
 
-/// Mouse and touch only: the chips' menus are the keyboard path.
 const SENSORS: Sensors = Sensors {
     mouse: Activation::Distance(4.0),
     touch: Activation::Delay {
@@ -58,8 +57,6 @@ const OVERLAY_CHIP: &str = "surface-raised cursor-grabbing pe-2";
 const ASK_FAILED_LINE: &str =
     "No field in that question. Name a figure and a field, like cost by model per day.";
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -67,7 +64,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// The field of a chip's drag id, `list:cost` or `well:cost`.
 fn field_of_drag_id(id: &str) -> Option<FieldId> {
     let mut parts = id.split(':');
     let field_key = parts.nth(1)?;
@@ -77,7 +73,6 @@ fn field_of_drag_id(id: &str) -> Option<FieldId> {
     field.map(|field| field.id)
 }
 
-/// The well under the held chip.
 fn well_over(event: &DragEvent) -> Option<WellId> {
     let over = event.over.as_ref()?;
     WELL_IDS
@@ -85,7 +80,6 @@ fn well_over(event: &DragEvent) -> Option<WellId> {
         .find(|candidate| candidate.key() == over.id)
 }
 
-/// The preview a held field gives over a well that can take it.
 fn preview_for(field: Option<FieldId>, well: Option<WellId>) -> Option<Preview> {
     let field = field?;
     let well = well?;
@@ -95,8 +89,6 @@ fn preview_for(field: Option<FieldId>, well: Option<WellId>) -> Option<Preview> 
     Some(Preview { field, well })
 }
 
-/// A preview only lives while something holds the field: the
-/// demonstration, or a person's pointer.
 fn live_preview_of(is_held: bool, preview: Option<Preview>) -> Option<Preview> {
     if is_held {
         return preview;
@@ -110,8 +102,6 @@ fn place_of(wells: &Wells, field: FieldId) -> String {
     format!("{}:{well_key}", field.key())
 }
 
-/// Where every field sits. Chips only measure themselves again when it
-/// changes.
 fn placement_of(wells: &Wells) -> String {
     let places: Vec<String> = FIELDS
         .iter()
@@ -155,7 +145,6 @@ fn lower_label_of(dimension: &DimensionId) -> String {
     label.to_lowercase()
 }
 
-/// Sum of cost by agent and model per day: the table said in one line.
 fn title_of(table: &PivotTable, wells: &Wells) -> String {
     let value_labels: Vec<String> = table.values.iter().map(value_label_of).collect();
     let rows: Vec<String> = wells.rows.iter().map(lower_label_of).collect();
@@ -200,7 +189,6 @@ fn described_by_of(has_ask_failed: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// The field whose chip changes place with the action.
 fn moved_field_of(action: &PivotAction) -> Option<FieldId> {
     match action {
         PivotAction::Placed { field, .. } => Some(*field),
@@ -209,7 +197,6 @@ fn moved_field_of(action: &PivotAction) -> Option<FieldId> {
     }
 }
 
-/// The chip under the pointer while a field is held.
 fn overlay_chip_of(id: &str) -> Element {
     let Some(field) = field_of_drag_id(id) else {
         return rsx! {};
@@ -221,8 +208,6 @@ fn overlay_chip_of(id: &str) -> Element {
     }
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -231,10 +216,6 @@ fn focus_later(mark: Option<String>, selector: &str) {
     let _ = script.send((mark, selector));
 }
 
-/// A pivot of last week's agent runs: fields are dragged into four wells,
-/// or moved through their menus, a held field shows its table before it
-/// is dropped, a plain question fills the wells, and the table folds its
-/// groups and leaves as a CSV file.
 #[component]
 pub fn AgentOps09() -> Element {
     let session = use_session(SessionConfig::new(
@@ -280,8 +261,6 @@ pub fn AgentOps09() -> Element {
     let is_swap_pressed = pressed == Some("swap");
     let swap_class = pressed_quiet_of(is_swap_pressed);
     let csv_rows = csv_rows_of(&table);
-    // A chip that changes place is a new element: the focus follows it to
-    // its menu button.
     let act_on_chip = use_callback(move |action: PivotAction| {
         let moved = moved_field_of(&action);
         session.act(action);

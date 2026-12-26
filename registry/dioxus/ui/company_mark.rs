@@ -6,26 +6,19 @@ use crate::components::lib::seeded::{hash_of, picked_from};
 const COMPANY_MARK: &str =
     "hairline-ring inline-flex shrink-0 items-center justify-center ring-inset";
 
-/// The role of a mark that has a name.
 const IMAGE_ROLE: &str = "img";
 
-/// The value of `aria-hidden` on a decorative mark.
 const HIDDEN: &str = "true";
 
 const LEAF_OUTLINE: &str = "M12 21C6.5 17.5 5 11 12 3c7 8 5.5 14.5 0 18Z";
 
-/// The ink colour, which always fills its square.
 const INK: &str = "#18181b";
 
-/// Colours a company would pick for itself. They belong to the mark, so
-/// they stay the same in both themes.
 const COLORS: [&str; 12] = [
     "#8b5cf6", "#e5484d", "#0f9b8e", INK, "#2f9e5b", "#52607a", "#c28a04", "#c2379a", "#5b5bd6",
     "#2f4fc4", "#0b84f3", "#f26b21",
 ];
 
-/// A name lands on a position of this list, so the order is part of the
-/// design: moving a shape changes whose mark it is.
 const SHAPES: [Shape; 16] = [
     Shape::Hexagon,
     Shape::Sunrise,
@@ -45,16 +38,12 @@ const SHAPES: [Shape; 16] = [
     Shape::Waves,
 ];
 
-/// Most companies fill their square with their colour; one in three draws
-/// in colour on a plain square.
 const PLATES: [Plate; 3] = [Plate::Solid, Plate::Solid, Plate::Paper];
 
 const SHAPE_SHIFT: u32 = 14;
 const COLOR_SHIFT: u32 = 1;
 const PLATE_SHIFT: u32 = 20;
 
-/// The size of a company mark, from the height of a line of small text to a
-/// list's leading picture.
 #[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CompanyMarkSize {
@@ -65,7 +54,6 @@ pub enum CompanyMarkSize {
 }
 
 impl CompanyMarkSize {
-    /// The classes of the size: its square and its corners.
     pub fn class(self) -> &'static str {
         match self {
             Self::Sm => "size-4 rounded-[4px]",
@@ -75,7 +63,6 @@ impl CompanyMarkSize {
     }
 }
 
-/// The shape a mark draws in its square.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Shape {
     Hexagon,
@@ -96,7 +83,6 @@ enum Shape {
     Waves,
 }
 
-/// How a mark wears its colour: filling its square, or drawn on a plain one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Plate {
     Solid,
@@ -114,7 +100,6 @@ impl Plate {
     }
 }
 
-/// What a seed draws: its shape, its colour and its plate.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Mark {
     shape: Shape,
@@ -122,8 +107,6 @@ struct Mark {
     plate: Plate,
 }
 
-/// The entry of a list the hash lands on, as `pickedFrom` gives it. The
-/// lists of a mark are never empty.
 fn landed_on<T: Copy>(list: &[T], hash: u32, shift: u32) -> T {
     let first = list[0];
     let picked = picked_from(list, hash, shift);
@@ -133,8 +116,6 @@ fn landed_on<T: Copy>(list: &[T], hash: u32, shift: u32) -> T {
     *entry
 }
 
-/// Ink on a plain square disappears in the dark theme, so the ink colour
-/// always fills its square.
 fn plate_of(hash: u32, color: &str) -> Plate {
     let is_ink = color == INK;
     if is_ink {
@@ -155,7 +136,6 @@ fn mark_of(seed: &str) -> Mark {
     }
 }
 
-/// Whether the title names the mark: an empty one does not, as in ndekoui.
 fn is_named(title: Option<&str>) -> bool {
     let Some(text) = title else {
         return false;
@@ -177,12 +157,10 @@ fn hidden_of(is_named: bool) -> Option<&'static str> {
     Some(HIDDEN)
 }
 
-/// The value of the mark's `style`: its colour, for its classes.
 fn mark_style_of(mark: Mark) -> String {
     format!("--mark:{}", mark.color)
 }
 
-/// The drawing of a shape, on a 24 by 24 grid.
 fn shape_view(shape: Shape) -> Element {
     match shape {
         Shape::Hexagon => rsx! {
@@ -374,20 +352,11 @@ fn shape_view(shape: Shape) -> Element {
     }
 }
 
-/// The mark of a company that has no logo to show: a shape and a colour
-/// drawn from its name, in the square a real logo would fill. A known
-/// product wears its own mark through `BrandTile` instead.
 #[component]
 pub fn CompanyMark(
-    /// The name of the company, or its id when the name can change. The same
-    /// text gives the same mark everywhere.
-    #[props(into)]
-    seed: String,
+    #[props(into)] seed: String,
     #[props(default)] size: CompanyMarkSize,
-    /// The accessible name. Without it the mark is decorative, for a row
-    /// that already names the company.
-    #[props(into)]
-    title: Option<String>,
+    #[props(into)] title: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let mark = mark_of(&seed);

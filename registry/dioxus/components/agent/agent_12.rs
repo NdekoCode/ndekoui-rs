@@ -26,8 +26,6 @@ use crate::components::ui::replay_button::ReplayButton;
 use super::parts::agent_tile::{AgentTile, AgentTileSize};
 use super::parts::crew::writer;
 
-/// Moves the focus from the focused mark to the one the key names: the
-/// first, the last, or the one before or after it.
 const MOVE_FOCUS: &str = "const key = await dioxus.recv(); const mark = document.activeElement?.parentElement; const group = mark?.parentElement; if (group) { let next = mark.nextElementSibling; if (key === 'Home') { next = group.firstElementChild; } if (key === 'End') { next = group.lastElementChild; } if (key === 'ArrowLeft') { next = mark.previousElementSibling; } next?.querySelector('button')?.focus(); }";
 
 const MARK_KEYS: [&str; 4] = ["ArrowLeft", "ArrowRight", "Home", "End"];
@@ -94,7 +92,6 @@ const MARK_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// How a past run of a scheduled agent ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RunMarkStatus {
     Done,
@@ -132,14 +129,11 @@ impl RunMarkStatus {
     }
 }
 
-/// A run of a scheduled agent, as a mark of its history.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunMark {
     pub id: String,
     pub status: RunMarkStatus,
-    /// When the run happened, in a few words: "Mon 9 Nov".
     pub when: &'static str,
-    /// What to say of the run, in a few words: "Done in 38 s".
     pub note: &'static str,
 }
 
@@ -233,8 +227,6 @@ fn active_of(runs: &[RunMark], active_id: Option<&str>) -> Option<RunMark> {
     active.cloned()
 }
 
-/// The clock reads 0 until the page is live, so the countdown holds a dash
-/// instead of a wrong time.
 #[component]
 fn NextRunIn(at: f64) -> Element {
     let now = use_live_now(1000, true);
@@ -251,7 +243,6 @@ fn NextRunIn(at: f64) -> Element {
     }
 }
 
-/// Arrow keys, Home and End move the focus along the marks.
 fn move_focus(event: KeyboardEvent) {
     let key = event.key().to_string();
     let is_mark_key = MARK_KEYS.contains(&key.as_str());
@@ -263,8 +254,6 @@ fn move_focus(event: KeyboardEvent) {
     let _ = script.send(key);
 }
 
-/// The last runs as marks the keyboard walks, and a line that reads the
-/// pointed or focused one.
 #[component]
 fn RunMarks(runs: Vec<RunMark>) -> Element {
     let mut hovered_id = use_signal(|| None::<String>);
@@ -276,7 +265,6 @@ fn RunMarks(runs: Vec<RunMark>) -> Element {
     let order = order_of(&runs);
     let layout = order.join(" ");
     let slide = use_layout_slide();
-    // Measures the marks before the new order changes the page.
     slide.follow(&layout, &SPRING, reduce);
     let rows = use_presence_list(
         &runs,
@@ -324,7 +312,6 @@ fn RunMarks(runs: Vec<RunMark>) -> Element {
     }
 }
 
-/// One mark, entering, at rest or leaving.
 #[component]
 fn MarkRow(
     run: RunMark,
@@ -410,7 +397,6 @@ fn has_running_of(runs: &[RunMark]) -> bool {
     runs.iter().any(|run| run.status == RunMarkStatus::Running)
 }
 
-/// What the schedule shows, as the script moves it.
 #[derive(Clone, Debug, PartialEq)]
 struct ScheduleState {
     is_paused: bool,
@@ -554,8 +540,6 @@ fn announcement_of(state: &ScheduleState) -> String {
     String::new()
 }
 
-/// An agent that runs on a schedule, with its last runs as marks: pause it,
-/// resume it or run it now.
 #[component]
 pub fn Agent12() -> Element {
     let timeouts = use_timeouts();
@@ -614,31 +598,19 @@ pub fn Agent12() -> Element {
     }
 }
 
-/// A scheduled agent: what it does, when it runs next, its last runs, and
-/// the buttons that pause it or run it now.
 #[component]
 fn ScheduledAgent(
     agent: RunAgent,
     #[props(into)] task: String,
-    /// The schedule in words: "Every weekday at 9:00".
-    #[props(into)]
-    schedule: String,
-    /// The same schedule as a cron expression: "0 9 * * 1-5".
-    #[props(into)]
-    cron: String,
-    /// When the next run starts, in milliseconds.
+    #[props(into)] schedule: String,
+    #[props(into)] cron: String,
     next_run_at: f64,
     is_paused: bool,
-    /// The last runs, oldest first.
     runs: Vec<RunMark>,
     on_paused_change: Option<EventHandler<bool>>,
     on_run_now: Option<EventHandler<()>>,
-    /// Shows Pause held down, for a demonstration that presses it.
-    #[props(default)]
-    is_pause_pressed: bool,
-    /// Shows Run now held down, for a demonstration that presses it.
-    #[props(default)]
-    is_run_pressed: bool,
+    #[props(default)] is_pause_pressed: bool,
+    #[props(default)] is_run_pressed: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let pause_label = pause_label_of(is_paused);

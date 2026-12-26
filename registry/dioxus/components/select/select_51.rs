@@ -94,7 +94,6 @@ fn mark_class_of(is_selected: bool) -> String {
     cn(&[MARK, state])
 }
 
-/// A list box of sandwich fillings in three sections, any number selected.
 #[component]
 pub fn Select51() -> Element {
     let label_id = use_id();

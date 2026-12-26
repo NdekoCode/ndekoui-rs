@@ -15,14 +15,11 @@ const CARD_CONTENT: &str = "px-5";
 
 const CARD_FOOTER: &str = "flex items-center gap-2 px-5";
 
-/// The classes of a part: its own, then the caller's.
 fn classes_of(own: &str, class: Option<String>) -> String {
     let caller_classes = class.unwrap_or_default();
     cn(&[own, &caller_classes])
 }
 
-/// A surface on one hairline with a soft shadow. Each part takes its other
-/// attributes through `attributes`.
 #[component]
 pub fn Card(
     #[props(into)] class: Option<String>,

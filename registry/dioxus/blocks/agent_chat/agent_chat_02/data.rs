@@ -10,8 +10,6 @@ pub const FIRST_REPLY: &str =
 pub const SECOND_REPLY: &str =
     "Revised. The lead now says how long setup takes and a second button opens the demo.";
 
-/// A line of code. Its key is stable across versions, so a line that did
-/// not change keeps its place when a revision lands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CodeLine {
     pub key: &'static str,
@@ -117,7 +115,6 @@ const CLOSING: [CodeLine; 4] = [
     },
 ];
 
-/// The lines of version 1 or 2.
 pub fn lines_of(version: u8) -> Vec<CodeLine> {
     if version == 2 {
         let parts: [&[CodeLine]; 5] = [&OPENING, &LEAD_V2, &MIDDLE, &[DEMO_BUTTON], &CLOSING];
@@ -132,7 +129,6 @@ fn marked(lines: &[CodeLine], kind: DiffKind) -> Vec<DiffLine> {
     marked.collect()
 }
 
-/// What the revision changed, line by line.
 pub fn changes() -> Vec<DiffLine> {
     let parts = [
         marked(&OPENING, DiffKind::Same),
@@ -145,7 +141,6 @@ pub fn changes() -> Vec<DiffLine> {
     parts.concat()
 }
 
-/// The code of `lines`, as the copy button gives it.
 pub fn source_of(lines: &[CodeLine]) -> String {
     let texts = lines.iter().map(|line| line.text);
     let texts: Vec<&str> = texts.collect();

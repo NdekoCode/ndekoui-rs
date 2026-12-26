@@ -1,7 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
-/// The way the content runs.
 #[allow(dead_code, reason = "an app runs its content one way or the other")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MarqueeDirection {
@@ -53,7 +52,6 @@ const PAUSE_CLASS: &str = "group-hover/marquee:[animation-play-state:paused] gro
 
 const REVERSE_CLASS: &str = "[animation-direction:reverse]!";
 
-/// `class` when it applies, and nothing otherwise.
 fn class_when(applies: bool, class: &'static str) -> &'static str {
     if applies {
         return class;
@@ -69,7 +67,6 @@ fn style_of(gap: f64, duration: Option<f64>) -> String {
     format!("{gap_style};--marquee-duration:{seconds}s")
 }
 
-/// The class of one copy. Under reduced motion only the first one shows.
 fn copy_class_of(direction: MarqueeDirection, is_repeated: bool) -> String {
     let mut reduced_class = direction.first_copy_reduced_class();
     if is_repeated {
@@ -82,30 +79,15 @@ fn copy_class_of(direction: MarqueeDirection, is_repeated: bool) -> String {
     ])
 }
 
-/// Content that runs past without end. Only the first copy reaches screen
-/// readers and the keyboard. Under reduced motion it stays still, and a
-/// horizontal one wraps onto several lines.
 #[component]
 pub fn Marquee(
     #[props(default)] direction: MarqueeDirection,
-    /// Runs the content the other way.
-    #[props(default)]
-    reverse: bool,
-    /// Stops while the pointer or the focus is on it.
-    #[props(default = true)]
-    pause_on_hover: bool,
-    /// The space between two items, in pixels.
-    #[props(default = 16.0)]
-    gap: f64,
-    /// How long one loop takes, in seconds: 40 for a row and 60 for a
-    /// column when it is not given.
+    #[props(default)] reverse: bool,
+    #[props(default = true)] pause_on_hover: bool,
+    #[props(default = 16.0)] gap: f64,
     duration: Option<f64>,
-    /// How many copies of the content cover one half of the track.
-    #[props(default = 2)]
-    repeat: usize,
-    /// Fades the content out at both ends.
-    #[props(default = true)]
-    fade: bool,
+    #[props(default = 2)] repeat: usize,
+    #[props(default = true)] fade: bool,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -135,12 +117,9 @@ pub fn Marquee(
     }
 }
 
-/// One copy of the content.
 #[component]
 fn MarqueeCopy(direction: MarqueeDirection, is_repeated: bool, children: Element) -> Element {
     let aria_hidden = is_repeated.then_some("true");
-    // Dioxus writes `inert="false"` for `false`, which browsers read as
-    // inert, so the first copy has no attribute at all.
     let inert = is_repeated.then_some(true);
 
     rsx! {

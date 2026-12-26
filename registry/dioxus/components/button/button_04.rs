@@ -3,7 +3,6 @@ use ndekoui_dioxus::icons::ArchiveIcon;
 
 use crate::components::ui::button::Button;
 
-/// A primary pill with a dimmed icon before its label.
 #[component]
 pub fn Button04() -> Element {
     rsx! {

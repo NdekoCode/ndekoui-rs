@@ -1,6 +1,3 @@
-//! The classes the column labels, the group bands and the rows share, so
-//! their cells line up.
-
 pub const TASK_GRID: &str = "grid items-center gap-x-2 px-2 sm:px-4 grid-cols-[1.25rem_1.75rem_minmax(0,1fr)_3.75rem] @2xl:grid-cols-[1.25rem_1.75rem_4rem_1.75rem_minmax(0,1fr)_4.25rem_4.25rem] @4xl:grid-cols-[1.25rem_1.75rem_4rem_1.75rem_minmax(0,1fr)_11rem_4.25rem_4.25rem]";
 
 pub const PRIORITY_CELL: &str = "hidden @2xl:flex";

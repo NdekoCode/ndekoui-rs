@@ -19,7 +19,6 @@ fn href_of(page: i32) -> String {
     format!("#/page/{page}")
 }
 
-/// The page count and its two arrows grouped in the centre.
 #[component]
 pub fn Pagination04() -> Element {
     let mut page = use_signal(|| FIRST_PAGE);

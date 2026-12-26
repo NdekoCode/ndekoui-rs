@@ -45,7 +45,6 @@ struct RecentInvite {
     status: InviteStatus,
 }
 
-/// An address in the field, and whether a seat of the plan is kept for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct FieldEntry {
     email: String,
@@ -53,8 +52,6 @@ struct FieldEntry {
     has_seat: bool,
 }
 
-/// People in the workspace who are not in the recent list, each holding a
-/// seat.
 const OTHER_MEMBERS: usize = 3;
 
 const SEATS_PER_STEP: usize = 5;
@@ -84,7 +81,6 @@ const SEAT_CELL: &str = "h-2 min-w-0 flex-1 rounded-full border transition-[back
 
 const RECENT_LIST: &str = "bg-card hairline-ring ring-border flex flex-col overflow-hidden rounded-xl py-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// motion's transition for a `layout` change when the element names none.
 const SEAT_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 fn recent_of(email: &str, status: InviteStatus) -> RecentInvite {
@@ -161,8 +157,6 @@ fn chips_of(entries: &[FieldEntry]) -> Vec<FieldChip> {
     chips.collect()
 }
 
-/// Hands the free seats to the new addresses, in the order they were
-/// added.
 fn entries_of(addresses: &[String], recent: &[RecentInvite], free_seats: usize) -> Vec<FieldEntry> {
     let members = member_emails();
     let pending: Vec<&str> = recent.iter().map(|invite| invite.email.as_str()).collect();
@@ -275,7 +269,6 @@ fn seated_emails_of(entries: &[FieldEntry]) -> Vec<String> {
     emails.collect()
 }
 
-/// The recent list once `sent` is sent: the new invitations first.
 fn recent_after_send(previous: &[RecentInvite], sent: &[String]) -> Vec<RecentInvite> {
     let created = sent
         .iter()
@@ -345,8 +338,6 @@ fn SeatCell(cell_class: String, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// The seats of the plan, one cell each; the cells added slide the others
-/// aside. It mounts with the meter, so the cells there then do not open.
 #[component]
 fn SeatCells(capacity: usize, used: usize, reserved: usize, label_id: String) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -354,8 +345,6 @@ fn SeatCells(capacity: usize, used: usize, reserved: usize, label_id: String) ->
     let cell_variants = chip_variants_of(reduces_motion);
     let slide = use_layout_slide();
     let layout = capacity.to_string();
-    // Before the list adds its cells, so the slide reads where the others
-    // stood.
     slide.follow(&layout, &SEAT_SLIDE, reduces_motion);
     let seats = seats_of(capacity);
     let list = use_presence_list(&seats, |index: &usize| *index, PresenceMode::Sync);
@@ -459,7 +448,6 @@ fn InviteWithSeats() -> Element {
         PresenceMode::Sync,
     );
     let rows = list.rows();
-    // Sends the seated addresses as the click saw them.
     let start_send = move |sent: Vec<String>| {
         if sent.is_empty() {
             return;
@@ -539,8 +527,6 @@ fn invite_with_seats(_: ()) -> Element {
     }
 }
 
-/// Invite people while the plan has seats: each address takes a seat, the
-/// ones past the last seat turn red until seats are added.
 #[component]
 pub fn Modal02() -> Element {
     rsx! {

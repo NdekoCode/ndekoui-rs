@@ -30,12 +30,8 @@ const FIRST_TASK_NUMBER: u32 = 100;
 
 const MAIN: &str = "bg-background md:hairline-ring md:ring-border flex min-w-0 flex-1 flex-col overflow-clip md:rounded-xl md:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// What the script sends for ⌘K or Ctrl+K.
 const PALETTE_SHORTCUT: &str = "palette";
 
-/// Sends `palette` for each ⌘K or Ctrl+K and `create` for each bare C pressed outside a field,
-/// anywhere on the page, after keeping the browser's own action from running, until it hears
-/// back. A script listens, since Dioxus desktop and mobile run Rust outside the webview.
 const FOLLOW_SHORTCUTS: &str = r#"
 const isTypingTarget = (target) => {
   if (!(target instanceof HTMLElement)) {
@@ -178,7 +174,6 @@ fn sidebar_content_class_of(is_hidden: bool) -> &'static str {
     "h-full p-0"
 }
 
-/// Starts listening for the shortcuts on the page.
 fn follow_shortcuts(
     mut script: CopyValue<Option<Eval>>,
     is_palette_open: Signal<bool>,
@@ -189,7 +184,6 @@ fn follow_shortcuts(
     spawn(run_shortcuts(running, is_palette_open, create_task));
 }
 
-/// Opens or closes the palette, or makes a task, at each shortcut the script sends.
 async fn run_shortcuts(
     mut script: Eval,
     mut is_palette_open: Signal<bool>,
@@ -208,7 +202,6 @@ async fn run_shortcuts(
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_shortcuts(script: CopyValue<Option<Eval>>) {
     let Ok(running) = script.try_peek() else {
         return;
@@ -219,9 +212,6 @@ fn stop_shortcuts(script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// A workspace app: a sidebar on the window colour with search, quick create and an account
-/// menu, and every page in one rounded panel beside it. ⌘K opens the command palette and C
-/// makes a task.
 #[component]
 pub fn AppShells01() -> Element {
     let mut active_page_id = use_signal(|| PageId::MyTasks);
@@ -241,7 +231,6 @@ pub fn AppShells01() -> Element {
         active_page_id.set(PageId::MyTasks);
     });
     let script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run after mount, and never on the server.
     use_effect(move || follow_shortcuts(script, is_palette_open, create_task));
     use_drop(move || stop_shortcuts(script));
 

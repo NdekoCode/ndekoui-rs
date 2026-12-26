@@ -37,7 +37,6 @@ fn MastercardMark() -> Element {
     }
 }
 
-/// A checkbox card for a saved card, led by its brand mark.
 #[component]
 pub fn Checkbox15() -> Element {
     let id = use_id();

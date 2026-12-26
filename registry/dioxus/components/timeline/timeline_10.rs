@@ -106,7 +106,6 @@ fn relative_time_of(seconds_ago: i32) -> String {
     count_of(days as i32, "day")
 }
 
-/// Who did what and how long ago, with an icon per action.
 #[component]
 pub fn Timeline10() -> Element {
     rsx! {

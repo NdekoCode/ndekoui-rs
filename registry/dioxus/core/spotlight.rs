@@ -3,7 +3,6 @@ use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::{SpringOptions, use_page_script, use_spring_follow};
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// Without a bounce, the light settles under the pointer without passing it.
 const FOLLOW_SPRING: SpringOptions = SpringOptions {
     bounce: Some(0.0),
     ..SpringOptions::NONE
@@ -13,8 +12,6 @@ const LIGHT_CLASS: &str = "pointer-events-none absolute rounded-full bg-[radial-
 
 const LIGHT_COLORS: &str = "from-foreground/20 via-foreground/10 to-foreground/5";
 
-/// Prepares the element around the light, then says when the pointer comes
-/// over it and leaves it, and where it is.
 const FOLLOW: &str = r#"
 const parent = element.parentElement;
 if (!parent) {
@@ -33,7 +30,6 @@ listen(parent, 'mouseenter', () => dioxus.send([true, null]));
 listen(parent, 'mouseleave', () => dioxus.send([false, null]));
 "#;
 
-/// Whether the pointer has come or left, or where it now is.
 type Report = (Option<bool>, Option<(f64, f64)>);
 
 fn visibility_of(is_hovered: bool) -> &'static str {
@@ -43,18 +39,11 @@ fn visibility_of(is_hovered: bool) -> &'static str {
     "opacity-0"
 }
 
-/// A light that follows the pointer over the element around it, which it
-/// makes positioned and clips. Under reduced motion it stays right under
-/// the pointer, without the spring.
 #[component]
 pub fn Spotlight(
     #[props(into)] class: Option<String>,
-    /// The side of the light, in pixels.
-    #[props(default = 200.0)]
-    size: f64,
-    /// The spring the light follows the pointer on.
-    #[props(default = FOLLOW_SPRING)]
-    spring_options: SpringOptions,
+    #[props(default = 200.0)] size: f64,
+    #[props(default = FOLLOW_SPRING)] spring_options: SpringOptions,
 ) -> Element {
     let mut is_hovered = use_signal(|| false);
     let prefers_reduced_motion = use_prefers_reduced_motion();

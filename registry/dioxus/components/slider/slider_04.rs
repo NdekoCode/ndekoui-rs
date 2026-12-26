@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::ui::label::Label;
 use crate::components::ui::slider::Slider;
 
-/// A thumb filled with the brand colour of the track.
 #[component]
 pub fn Slider04() -> Element {
     let default_value = vec![25.0];

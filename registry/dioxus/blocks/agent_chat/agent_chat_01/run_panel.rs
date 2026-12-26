@@ -72,7 +72,6 @@ fn key_of_call(call: &ToolCall) -> String {
     call.id.clone()
 }
 
-/// How many steps of the plan are done.
 pub fn done_steps_of(run: &RunSnapshot) -> usize {
     let done = run
         .plan
@@ -81,8 +80,6 @@ pub fn done_steps_of(run: &RunSnapshot) -> usize {
     done.count()
 }
 
-/// What a step shows beside its title: a drawn check once done, a spinner
-/// while it runs, a dash once skipped, a ring before.
 #[component]
 fn StepGlyph(status: StepStatus) -> Element {
     if status == StepStatus::Done {
@@ -105,7 +102,6 @@ fn StepGlyph(status: StepStatus) -> Element {
     }
 }
 
-/// The mark of the product behind a tool, or a plain tile.
 #[component]
 fn CallTile(brand: Option<BrandSlug>) -> Element {
     let Some(brand) = brand else {
@@ -120,7 +116,6 @@ fn CallTile(brand: Option<BrandSlug>) -> Element {
     }
 }
 
-/// One step of the plan; its glyph swaps as its status moves on.
 #[component]
 fn PlanRow(step: PlanStep) -> Element {
     let status = step.status;
@@ -140,7 +135,6 @@ fn PlanRow(step: PlanStep) -> Element {
     }
 }
 
-/// A tool call, entering, at rest or leaving.
 #[component]
 fn CallItem(call: ToolCall, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -167,8 +161,6 @@ fn CallItem(call: ToolCall, presence: PresenceRow, motion: PresenceMotion) -> El
     }
 }
 
-/// The calls of the run. Mounted with the first call, which then shows at
-/// rest; the later ones open in.
 #[component]
 fn CallList(calls: Vec<ToolCall>, motion: PresenceMotion) -> Element {
     let list = use_presence_list(&calls, key_of_call, PresenceMode::Sync);
@@ -191,8 +183,6 @@ fn CallList(calls: Vec<ToolCall>, motion: PresenceMotion) -> Element {
     }
 }
 
-/// The run beside the conversation: the cost so far, the run's status and
-/// time, the plan ticking and each tool call as it runs.
 #[component]
 pub fn RunPanel(run: RunSnapshot, #[props(default)] class: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

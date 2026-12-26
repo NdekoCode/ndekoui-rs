@@ -5,11 +5,9 @@ use ndekoui_dioxus::motion::{
 };
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// How the panels move when their caller gives no transition.
 const DEFAULT_TRANSITION: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// The looks of a panel as it comes, rests and goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TransitionPanelVariants {
     pub enter: Target,
@@ -17,7 +15,6 @@ pub struct TransitionPanelVariants {
     pub exit: Target,
 }
 
-/// No look: the next panel takes the place of the last one at once.
 impl Default for TransitionPanelVariants {
     fn default() -> Self {
         Self {
@@ -52,22 +49,13 @@ fn key_of_index(index: &usize) -> usize {
     *index
 }
 
-/// Shows one panel at a time: the next one enters while the last one
-/// leaves, taken out of the flow.
 #[component]
 pub fn TransitionPanel(
-    /// The place of the panel to show.
     active_index: usize,
-    /// Draws the panel at a place.
     panel: Callback<usize, Element>,
     #[props(into)] class: Option<String>,
-    /// How the panels enter and leave.
-    #[props(default = DEFAULT_TRANSITION)]
-    transition: Transition,
-    /// The looks of a panel as it comes, rests and goes. They may change
-    /// between two panels, such as with the direction of the change.
-    #[props(default)]
-    variants: TransitionPanelVariants,
+    #[props(default = DEFAULT_TRANSITION)] transition: Transition,
+    #[props(default)] variants: TransitionPanelVariants,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = panel_motion(variants, transition, should_reduce_motion());
@@ -85,7 +73,6 @@ pub fn TransitionPanel(
     }
 }
 
-/// One panel, entering and leaving.
 #[component]
 fn MovingPanel(presence: PresenceRow, motion: PresenceMotion, children: Element) -> Element {
     let presence = use_row_presence(presence, motion);

@@ -212,8 +212,6 @@ fn filled_of(is_filled: bool) -> Option<&'static str> {
     None
 }
 
-/// One timeout at a time, cleared when the next one starts or when it is
-/// cancelled. The timer stops with the component that started it.
 #[derive(Clone, Copy, PartialEq)]
 struct Schedule {
     timer: CopyValue<Option<Timer>>,
@@ -247,7 +245,6 @@ fn use_schedule() -> Schedule {
     Schedule { timer }
 }
 
-/// The team's name, saved through Saving and Saved.
 #[component]
 fn NameField(saved_name: Signal<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -258,7 +255,6 @@ fn NameField(saved_name: Signal<String>) -> Element {
     let schedule = use_schedule();
     let slide = use_layout_slide();
     let state = save_state();
-    // The label slides to its new place as the glyph beside it changes.
     slide.follow(save_key_of(state), &morph_of(reduce), reduce);
     let text = draft();
     let trimmed = text.trim().to_string();
@@ -310,7 +306,6 @@ fn NameField(saved_name: Signal<String>) -> Element {
     }
 }
 
-/// The colour of the team's tile, as a row of swatches.
 #[component]
 fn ColourField(swatch_id: Signal<&'static str>) -> Element {
     let label_id = use_id();
@@ -356,7 +351,6 @@ fn ColourField(swatch_id: Signal<&'static str>) -> Element {
     }
 }
 
-/// One hint of the visibility, entering, at rest or leaving.
 #[component]
 fn HintRow(visibility: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -372,7 +366,6 @@ fn HintRow(visibility: &'static str, presence: PresenceRow, motion: PresenceMoti
     }
 }
 
-/// Who can find the team, with what that means below.
 #[component]
 fn VisibilityField(visibility: Signal<&'static str>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -410,7 +403,6 @@ fn VisibilityField(visibility: Signal<&'static str>) -> Element {
     }
 }
 
-/// Whether a manager approves each join request; private teams take none.
 #[component]
 fn ApprovalField(is_private: bool, is_required: Signal<bool>) -> Element {
     let label_id = use_id();
@@ -437,8 +429,6 @@ fn ApprovalField(is_private: bool, is_required: Signal<bool>) -> Element {
     }
 }
 
-/// The label of the hold button, drawn twice: on the button and on the
-/// fill that covers it.
 #[component]
 fn HoldLabel() -> Element {
     rsx! {
@@ -447,7 +437,6 @@ fn HoldLabel() -> Element {
     }
 }
 
-/// The hold button and what it does, before the team is archived.
 #[component]
 fn HoldButton(hold_state: Signal<HoldState>, schedule: Schedule) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -541,8 +530,6 @@ fn archive_content_of(
     }
 }
 
-/// The archive control or its archived notice, entering, at rest or
-/// leaving.
 #[component]
 fn ArchiveRow(
     is_archived: bool,
@@ -564,7 +551,6 @@ fn ArchiveRow(
     }
 }
 
-/// Archiving the team takes a press held until the fill covers the button.
 #[component]
 fn ArchiveField() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -595,8 +581,6 @@ fn ArchiveField() -> Element {
     }
 }
 
-/// The settings of a team: its name, colour, visibility, join requests,
-/// and an archive held down to confirm.
 #[component]
 pub fn Teams06() -> Element {
     let name = use_signal(|| "Atlas Redesign".to_string());

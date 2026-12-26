@@ -31,12 +31,6 @@ const LABEL_SHIFT_PX: f64 = 8.0;
 const COPIED_FOR_MS: u64 = 1600;
 const SAMPLE_PASSWORD: &str = "T7#mQ2!xLw9@Rk4v";
 
-/// Draws a strong password from the page's cryptographic source, one
-/// character of each kind first so it meets every rule, then the scramble
-/// frames that settle on it one character at a time. It gives back the
-/// password followed by the frames. The script runs in the page, since
-/// Dioxus desktop and mobile run Rust outside the webview, and only the
-/// page has `crypto.getRandomValues`.
 const DRAW_PASSWORD: &str = r#"
 const LOWER = "abcdefghijkmnopqrstuvwxyz";
 const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -78,7 +72,6 @@ for (let settled = 0; settled <= target.length; settled += 1) {
 return drawn;
 "#;
 
-/// A rule a strong password meets.
 struct Rule {
     label: &'static str,
     is_met_by: fn(&str) -> bool,
@@ -122,7 +115,6 @@ const RULES: [Rule; 4] = [
     },
 ];
 
-/// How a strength level reads and is drawn.
 struct Level {
     label: &'static str,
     tone: &'static str,
@@ -185,7 +177,6 @@ const fn label_motion_of(offset: f64) -> PresenceMotion {
     }
 }
 
-/// A stronger password slides its label up, a weaker one down.
 const RISING_LABEL: PresenceMotion = label_motion_of(LABEL_SHIFT_PX);
 
 const FALLING_LABEL: PresenceMotion = label_motion_of(-LABEL_SHIFT_PX);
@@ -293,15 +284,12 @@ fn rule_ink_of(is_met: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// The controls the demonstration presses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Generate,
     Copy,
 }
 
-/// A strong password and the scramble frames that settle on it, drawn by
-/// the page, or `None` when the page cannot draw them.
 async fn draw_password() -> Option<(String, Vec<String>)> {
     let length = GENERATED_LENGTH.to_string();
     let script = DRAW_PASSWORD.replace("__LENGTH__", &length);
@@ -315,8 +303,6 @@ async fn draw_password() -> Option<(String, Vec<String>)> {
     Some((target, drawn))
 }
 
-/// A password field with a strength meter, a generator that scrambles into
-/// a strong password, a copy button and the rules it meets.
 #[component]
 pub fn Input65() -> Element {
     let mut password = use_signal(|| SAMPLE_PASSWORD.to_string());
@@ -329,8 +315,6 @@ pub fn Input65() -> Element {
     let timeouts = use_timeouts();
     let should_reduce_motion = use_prefers_reduced_motion();
     let level = level_of(&password.read());
-    // The direction is taken from the level the writer last saw, as a
-    // scheduled frame keeps the level of the render that scheduled it.
     let mut write_from = move |from_level: usize, next: String| {
         let next_level = level_of(&next);
         direction.set(direction_between(from_level, next_level));
@@ -350,7 +334,6 @@ pub fn Input65() -> Element {
             announcement.set(strength_message_of(next_level));
         }
     };
-    // Plays the scramble and calls `done` once the password has settled.
     let generate = move |done: Option<Callback<()>>| {
         spawn(async move {
             let Some((target, frames)) = draw_password().await else {
@@ -561,7 +544,6 @@ pub fn Input65() -> Element {
     }
 }
 
-/// The name of a strength level, sliding in and out as the level changes.
 #[component]
 fn StrengthLabel(level: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -579,7 +561,6 @@ fn StrengthLabel(level: usize, presence: PresenceRow, motion: PresenceMotion) ->
     }
 }
 
-/// A rule of the password, its glyph swapping as it becomes met.
 #[component]
 fn RuleRow(label: &'static str, is_met: bool) -> Element {
     let ink = rule_ink_of(is_met);

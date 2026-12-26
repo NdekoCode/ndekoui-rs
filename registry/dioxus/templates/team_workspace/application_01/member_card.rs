@@ -1,7 +1,3 @@
-//! A member as a card: who they are, the task they hold with its status,
-//! the time tracked today, the estimate, and today's activity folding open
-//! under the card.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{
@@ -32,7 +28,6 @@ use super::member_parts::{
 };
 use super::task_glyphs::IssueTypeGem;
 
-/// What a card can change about its member; the team page runs them.
 #[derive(Clone, Copy, PartialEq)]
 pub struct MemberActions {
     pub assign_task: Callback<(&'static str, MemberTask)>,
@@ -177,7 +172,6 @@ fn controls_of(is_open: bool, panel_id: &str) -> Option<String> {
     None
 }
 
-/// The share of the day's total `minutes` make, in whole percents.
 fn share_of(minutes: u32, total: u32) -> u32 {
     if total == 0 {
         return 0;
@@ -239,7 +233,6 @@ fn manager_note_of(role: Role) -> &'static str {
     ""
 }
 
-/// The open tasks, one press away from the member.
 #[component]
 fn AssignTaskMenu(
     name: &'static str,
@@ -273,9 +266,6 @@ fn AssignTaskMenu(
     }
 }
 
-/// One face of the task cell, sliding up as the next task takes its place:
-/// the task with its kind, number, status chip and title, or a way to
-/// assign one.
 #[component]
 fn TaskSlot(
     task: Option<MemberTask>,
@@ -319,8 +309,6 @@ fn TaskSlot(
     }
 }
 
-/// The task the member holds, or a way to assign one; the two swap in
-/// place.
 #[component]
 fn TaskCell(member: Member, open_tasks: Vec<MemberTask>, actions: MemberActions) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -343,8 +331,6 @@ fn TaskCell(member: Member, open_tasks: Vec<MemberTask>, actions: MemberActions)
     }
 }
 
-/// The actions on a member: unassign their task, change their role, remove
-/// them.
 #[component]
 fn MemberMenu(member: Member, actions: MemberActions) -> Element {
     let member_id = member.id;
@@ -402,8 +388,6 @@ fn MemberMenu(member: Member, actions: MemberActions) -> Element {
     }
 }
 
-/// One task of the day: its time and its share of the total, the bar
-/// growing as time is added.
 #[component]
 fn ActivityRow(entry: ActivityEntry, total: u32) -> Element {
     let share = share_of(entry.minutes, total);
@@ -430,8 +414,6 @@ fn ActivityRow(entry: ActivityEntry, total: u32) -> Element {
     }
 }
 
-/// Today's tasks of the member with their time, and quick buttons that
-/// add time to the task they hold.
 #[component]
 fn ActivityPanel(member: Member, panel_id: String, actions: MemberActions) -> Element {
     let member_id = member.id;
@@ -473,9 +455,6 @@ fn ActivityPanel(member: Member, panel_id: String, actions: MemberActions) -> El
     }
 }
 
-/// A member as a card: who they are, the task they hold with its status,
-/// the time tracked today, the estimate, and today's activity folding open
-/// under the card.
 #[component]
 pub fn MemberCard(member: Member, open_tasks: Vec<MemberTask>, actions: MemberActions) -> Element {
     let mut is_activity_open = use_signal(|| false);

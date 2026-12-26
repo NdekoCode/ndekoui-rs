@@ -14,7 +14,6 @@ pub enum ShapeKind {
 
 const POP: Transition = Transition::spring(0.5, 0.0);
 
-/// Under reduced motion the shape only fades in.
 const FADE: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 const SHAPE: &str = "pointer-events-none absolute opacity-90";
@@ -28,7 +27,6 @@ fn kind_class_of(kind: ShapeKind) -> &'static str {
     }
 }
 
-/// A ring is drawn by its border, the other shapes by their fill.
 fn paint_of(kind: ShapeKind, color: &str) -> String {
     if kind == ShapeKind::Ring {
         return format!("border-color:{color}");
@@ -68,8 +66,6 @@ fn look_of(is_seen: bool, fades: bool, delay: f64) -> String {
     popped_look_of(delay)
 }
 
-/// A flat shape in a series colour that pops in, shrunk and faded, the
-/// first time it comes on screen. Under reduced motion it only fades in.
 #[component]
 pub fn PopShape(
     kind: ShapeKind,

@@ -59,8 +59,6 @@ fn unread_count_of(items: &[InboxItem]) -> usize {
     unread.count()
 }
 
-/// The bell of the top bar: its dot tells something is unread, and it opens
-/// the inbox. Opening a notification closes it.
 #[component]
 pub fn InboxPopover(
     items: Signal<Vec<InboxItem>>,

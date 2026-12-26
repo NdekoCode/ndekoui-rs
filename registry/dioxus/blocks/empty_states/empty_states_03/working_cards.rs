@@ -37,7 +37,6 @@ fn task_title_class_of(is_done: bool) -> &'static str {
     TASK_TITLE
 }
 
-/// A person's avatar at the size of a dashboard row.
 #[component]
 pub fn PersonAvatar(person: &'static Person) -> Element {
     rsx! {
@@ -45,7 +44,6 @@ pub fn PersonAvatar(person: &'static Person) -> Element {
     }
 }
 
-/// The tasks still open for the viewer, each ticked off in place.
 #[component]
 pub fn OpenTasksCard() -> Element {
     let mut tasks = use_signal(|| OPEN_TASKS.to_vec());
@@ -98,7 +96,6 @@ fn TeamRow(member: &'static TeamMember) -> Element {
     }
 }
 
-/// What each teammate is working on now.
 #[component]
 pub fn TeamCard() -> Element {
     rsx! {

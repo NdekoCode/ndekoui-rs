@@ -9,7 +9,6 @@ use super::data::{
     FieldDefinition, FieldId, PERSON_TARGETS, Rule, TRIGGERS, TargetKind, ValueKind,
 };
 
-/// The problems of a rule, each under the id of the row it belongs to.
 pub type RuleErrors = BTreeMap<String, &'static str>;
 
 pub const ACTIONS_ERROR_KEY: &str = "actions";
@@ -24,7 +23,6 @@ const MONEY_FORMAT: NumberFormatOptions = NumberFormatOptions {
 
 const MISSING_VALUE: &str = "…";
 
-/// A row of the rule, known by its id.
 pub trait RowItem {
     fn id(&self) -> &str;
 }
@@ -87,15 +85,11 @@ pub fn digits_of(text: &str) -> String {
     digits.collect()
 }
 
-/// The number a field of digits holds; an empty one holds zero, as
-/// `Number('')` does.
 fn amount_of(value: &str) -> f64 {
     let parsed = value.parse::<f64>();
     parsed.unwrap_or(0.0)
 }
 
-/// `amount` as `Intl.NumberFormat('en-IE', { style: 'currency', currency:
-/// 'EUR', maximumFractionDigits: 0 })` writes it.
 fn money_of(amount: f64) -> String {
     let format = NumberFormat::new(MONEY_LOCALE, &MONEY_FORMAT);
     let Ok(format) = format else {
@@ -187,8 +181,6 @@ fn actions_phrase_of(rule: &Rule) -> String {
     list_of(&phrases, "and")
 }
 
-/// The rule read back as one sentence, so the person can check it says what
-/// they mean.
 pub fn sentence_of(rule: &Rule) -> String {
     let trigger = trigger_phrase_of(rule);
     let actions = actions_phrase_of(rule);
@@ -255,8 +247,6 @@ pub fn action_for_kind(id: &str, kind: ActionKind) -> Action {
     }
 }
 
-/// The first field the conditions do not test yet, so a new row starts on
-/// something useful.
 pub fn unused_field_of(conditions: &[Condition]) -> FieldId {
     let is_used = |id: FieldId| conditions.iter().any(|condition| condition.field == id);
     let unused = FIELDS.iter().find(|field| !is_used(field.id));
@@ -266,8 +256,6 @@ pub fn unused_field_of(conditions: &[Condition]) -> FieldId {
     field.id
 }
 
-/// The first kind the rule does not use yet, so a new action row starts on
-/// something useful.
 pub fn unused_action_kind_of(actions: &[Action]) -> ActionKind {
     let is_used = |kind: ActionKind| actions.iter().any(|action| action.kind == kind);
     let unused = ACTIONS.iter().find(|definition| !is_used(definition.kind));

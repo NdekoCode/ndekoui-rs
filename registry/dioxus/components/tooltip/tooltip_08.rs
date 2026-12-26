@@ -25,7 +25,6 @@ const STATS: [Stat; 3] = [
     },
 ];
 
-/// A deployment link that previews its status and figures.
 #[component]
 pub fn Tooltip08() -> Element {
     rsx! {

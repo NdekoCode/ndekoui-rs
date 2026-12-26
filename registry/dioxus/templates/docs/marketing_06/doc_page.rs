@@ -38,8 +38,6 @@ fn section_of(
     }
 }
 
-/// A page of the docs: where it sits, its sections, the pages around it and, beside it, its
-/// contents.
 #[component]
 pub fn DocPage(
     page: &'static DocPageContent,

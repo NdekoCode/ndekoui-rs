@@ -9,8 +9,6 @@ use crate::components::core::word_roll::WordRoll;
 use crate::components::ui::brand_tile::{BrandTile, BrandTileSize};
 use crate::components::ui::mesh_tile::MeshTile;
 
-/// Where the hand from the agent points: the model it hands to, and the
-/// angle it turned to, kept so the next turn takes the short way round.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Link {
     index: usize,
@@ -85,8 +83,6 @@ fn label_of(agent_name: &str, models: &[SceneModel], active: &SceneModel) -> Str
     format!("{agent_name} can hand a step to {list}. It is using {using}")
 }
 
-/// The link after a hand over to `active_index`: the same while the
-/// model stays, else turned the short way round to the new model.
 fn link_after(last: Link, active_index: usize, slot_count: usize) -> Link {
     let has_handed_over = last.index != active_index;
     if !has_handed_over {
@@ -100,20 +96,12 @@ fn link_after(last: Link, active_index: usize, slot_count: usize) -> Link {
     }
 }
 
-/// An agent in the middle of a slow orbit of models. A hand from the
-/// agent turns to the model it hands the step to, and the line under the
-/// agent rolls to that model's name. It holds off screen and in a hidden
-/// tab, and rests on the first model under reduced motion.
 #[component]
 fn ModelOrbit(
     agent_name: &'static str,
     models: &'static [SceneModel],
-    /// How long the agent stays with a model, in milliseconds.
-    #[props(default = DEFAULT_HAND_OVER_MS)]
-    hand_over_ms: u64,
-    /// One turn of the orbit, in seconds.
-    #[props(default = DEFAULT_ORBIT_SECONDS)]
-    orbit_seconds: u32,
+    #[props(default = DEFAULT_HAND_OVER_MS)] hand_over_ms: u64,
+    #[props(default = DEFAULT_ORBIT_SECONDS)] orbit_seconds: u32,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let play = use_scene_play();
@@ -181,7 +169,6 @@ fn ModelOrbit(
 
 const MODELS: [SceneModel; 5] = [CLAUDE, CHATGPT, GEMINI, MISTRAL, DEEPSEEK];
 
-/// A planner agent handing its steps round five models.
 #[component]
 pub fn Illustration01() -> Element {
     rsx! {

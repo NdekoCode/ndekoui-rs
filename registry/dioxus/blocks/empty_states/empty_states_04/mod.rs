@@ -84,7 +84,6 @@ const REST_MS: f64 = 2800.0;
 
 const RESET_AFTER_MS: f64 = 3200.0;
 
-/// The control the demonstration shows a press on.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Control {
     Action,
@@ -107,14 +106,12 @@ fn scene_id_text(scene_id: SceneId) -> &'static str {
     }
 }
 
-/// The scene a pressed tab names.
 fn scene_from_text(text: &str) -> Option<&'static SceneCopy> {
     SCENES
         .iter()
         .find(|candidate| scene_id_text(candidate.id) == text)
 }
 
-/// Every scene id has its scene in `SCENES`.
 fn scene_of(scene_id: SceneId) -> &'static SceneCopy {
     let found = SCENES.iter().find(|candidate| candidate.id == scene_id);
     let Some(found) = found else {
@@ -123,7 +120,6 @@ fn scene_of(scene_id: SceneId) -> &'static SceneCopy {
     found
 }
 
-/// The scene after the one at `index`, while there is one.
 fn next_scene_of(index: usize) -> Option<SceneId> {
     let next = SCENES.get(index + 1)?;
     Some(next.id)
@@ -155,9 +151,6 @@ fn tab_class_of(pressed: Option<Control>, scene_id: SceneId) -> String {
     cn(&[TAB, pressed_quiet_of(is_pressed)])
 }
 
-/// One scene in the stage, crossfading in as it is picked and out as
-/// another takes its place. While it leaves, its action keeps the state it
-/// showed last, as React keeps the leaving element as it last drew it.
 #[component]
 fn SceneSlot(
     scene_id: SceneId,
@@ -201,9 +194,6 @@ fn SceneSlot(
     }
 }
 
-/// Four empty states in one stage, each with a drawing whose parts breathe
-/// while it is seen, a sentence on what is missing and the one action that
-/// fills it. A demonstration walks through them until the first press.
 #[component]
 pub fn EmptyStates04() -> Element {
     let mut scene_id = use_signal(|| FIRST_SCENE);

@@ -30,8 +30,6 @@ const LINKS: [NavLinkItem; 4] = [
     },
 ];
 
-/// A logo, links whose active pill slides from link to link, and sign-in
-/// buttons.
 #[component]
 pub fn Navbar01() -> Element {
     let (active_label, navigate) = use_active_link("Home");

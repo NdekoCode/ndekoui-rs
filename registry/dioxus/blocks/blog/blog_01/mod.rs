@@ -48,14 +48,10 @@ const EMPTY: &str = "bg-foreground/[0.025] flex flex-col items-center gap-3 roun
 
 const SEARCH: &str = "[data-search]";
 
-/// Where `FOCUS_LATER` takes the block's autoplay mark.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Where `FOCUS_LATER` takes the selector of the element to focus.
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
-/// Puts the focus, on the next frame, on the element the selector finds in the block. A script
-/// moves the focus, since Dioxus desktop and mobile run Rust outside the webview.
 const FOCUS_LATER: &str = r#"
 requestAnimationFrame(() => {
   document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"] ${__SELECTOR__}`)?.focus();
@@ -122,7 +118,6 @@ fn filter_label_of(filter: TopicFilter) -> &'static str {
     topic_of(id).label
 }
 
-/// Whether the demonstration presses the filter `key`.
 fn is_topic_pressed(pressed: Option<&'static str>, key: &str) -> bool {
     let control = pressed.and_then(|control| control.strip_prefix("topic-"));
     control == Some(key)
@@ -153,13 +148,11 @@ fn shown_of(posts: &[&'static Post], count: usize) -> Vec<&'static Post> {
     shown.collect()
 }
 
-/// The ids of the shown posts, which the slide follows.
 fn layout_of(posts: &[&'static Post]) -> String {
     let ids: Vec<&str> = posts.iter().map(|post| post.id).collect();
     ids.join(" ")
 }
 
-/// Puts the focus, on the next frame, on the element `selector` finds in the block.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -186,7 +179,6 @@ fn filter_item_of(filter: TopicFilter, pressed: Option<&'static str>) -> Element
     }
 }
 
-/// One post of the grid, rising in and fading out as the topic, the search and the page change.
 #[component]
 fn PostRow(post: &'static Post, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -202,8 +194,6 @@ fn PostRow(post: &'static Post, presence: PresenceRow, motion: PresenceMotion) -
     }
 }
 
-/// The grid of the shown posts. It is mounted while any post matches, so a grid that comes back
-/// starts at rest, and the posts that stay slide to their new places.
 #[component]
 fn PostGrid(shown: Vec<&'static Post>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -211,7 +201,6 @@ fn PostGrid(shown: Vec<&'static Post>) -> Element {
     let motion = card_motion_of(reduce);
     let layout = layout_of(&shown);
     let slide = use_layout_slide();
-    // Measures the posts before the grid below changes the page.
     slide.follow(&layout, &SLOW_SPRING, reduce);
     let list = use_presence_list(
         &shown,
@@ -236,8 +225,6 @@ fn PostGrid(shown: Vec<&'static Post>) -> Element {
     }
 }
 
-/// A blog index: the newest post set apart, topics that travel with a count each, a search, and a
-/// grid that loads more posts a row at a time and says what it shows.
 #[component]
 pub fn Blog01() -> Element {
     let session = use_session(SessionConfig::new(
@@ -280,13 +267,10 @@ pub fn Blog01() -> Element {
         };
         session.act(BlogAction::TopicPicked { topic });
     };
-    // The button leaves with the empty state, so the focus goes to the search it emptied.
     let show_all = move |_: MouseEvent| {
         session.act(BlogAction::Cleared);
         focus_later(session.mark(), SEARCH);
     };
-    // The first card that arrives takes the focus, so the keyboard carries on where the reading
-    // does.
     let load_more = move |_: MouseEvent| {
         session.act(BlogAction::LoadedMore);
         let Some(first_new) = first_new else {

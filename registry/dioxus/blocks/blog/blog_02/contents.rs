@@ -51,8 +51,6 @@ fn section_title_of(section_id: &str) -> &'static str {
     section.title
 }
 
-/// `@starting-style` also plays when the page loads, so the title fades in only once it replaced
-/// another.
 fn title_entrance_of(has_changed: bool) -> &'static str {
     if has_changed {
         return "transition-opacity duration-150 starting:opacity-0";
@@ -60,7 +58,6 @@ fn title_entrance_of(has_changed: bool) -> &'static str {
     ""
 }
 
-/// Whether the demonstration presses the contents link of `section_id`.
 fn is_link_pressed(pressed: Option<&'static str>, section_id: &str) -> bool {
     let control = pressed.and_then(|control| control.strip_prefix("toc-"));
     control == Some(section_id)
@@ -99,8 +96,6 @@ fn ContentsLink(
     }
 }
 
-/// The line on the rail of the contents, travelling to the section being read, as a `layoutId`
-/// does.
 #[component]
 fn Marker(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -113,7 +108,6 @@ fn Marker(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// The contents beside the post on wide screens, a marker on the section being read.
 #[component]
 pub fn TableOfContents(
     active_id: &'static str,
@@ -149,7 +143,6 @@ pub fn TableOfContents(
     }
 }
 
-/// The contents above the post on narrow screens: the section being read, opening to the list.
 #[component]
 pub fn OnThisPage(
     active_id: &'static str,
@@ -162,7 +155,6 @@ pub fn OnThisPage(
     let open = is_open();
     let is_first_change = active_id != first_active_id;
     let has_active_changed = is_latched() || is_first_change;
-    // The flag stays up once the first section was left, as React's state does.
     let latch = use_reactive((&is_first_change,), move |(is_first_change,)| {
         let was_latched = *is_latched.peek();
         if is_first_change && !was_latched {
@@ -187,7 +179,6 @@ pub fn OnThisPage(
             class: "bg-background hairline-b border-border sticky top-0 z-10 -mx-4 px-4 @3xl:hidden",
             CollapsibleTrigger { class: trigger_class,
                 span { class: "text-muted-foreground shrink-0 text-xs", "On this page" }
-                // Drawn again for each section, as React's `key`, so the entrance plays on each change.
                 for id in [active_id] {
                     span { key: "{id}", class: title_class.clone(), "{active_title}" }
                 }

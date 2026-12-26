@@ -15,7 +15,6 @@ const BARE_SELECT: &str = "text-muted-foreground hover:text-foreground h-full w-
 
 const SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 w-(--hairline) shrink-0";
 
-/// A domain ending picked from a native select after the name.
 #[component]
 pub fn Input18() -> Element {
     rsx! {

@@ -36,8 +36,6 @@ fn tasks_word_of(count: usize) -> &'static str {
     "tasks"
 }
 
-/// The ring shows the target at every width; the tray only exists side by
-/// side.
 fn lane_tone_of(is_target: bool) -> &'static str {
     if is_target {
         return "ring-primary/25 ring-2 @3xl:bg-primary/[0.06]";
@@ -52,9 +50,6 @@ fn slot_tone_of(is_target: bool) -> &'static str {
     "border-foreground/20"
 }
 
-/// A card that changes lane keeps its layout id, so it travels to its new
-/// place. A card a person dropped takes a new one: it is already where it
-/// was let go.
 #[component]
 fn DraggableCard(
     task: Task,
@@ -95,14 +90,10 @@ fn DraggableCard(
     }
 }
 
-/// A lane takes a drop anywhere, even when it is empty. On a phone the
-/// lanes stack and lose their tray.
 #[component]
 pub fn BoardLane(
     lane: &'static Lane,
     tasks: Vec<Task>,
-    /// Where every task sits: the cards and the header slide when it
-    /// changes.
     placement: String,
     group: TravelGroup,
     pressed: Option<&'static str>,

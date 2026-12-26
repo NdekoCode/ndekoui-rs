@@ -17,7 +17,6 @@ use super::session::{Notice, RunTotals};
 use super::use_viewport::{Viewport, use_zoom_percent};
 use super::viewport::ViewStore;
 
-/// Under a dollar a cost keeps three decimals, as in the rest of the kit.
 const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     minimum_fraction_digits: Some(3),
@@ -43,14 +42,12 @@ const NO_TOTALS: RunTotals = RunTotals {
     cost_usd: 0.0,
 };
 
-/// A key that played Undo or Redo shows on its button, the way a press would.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HistoryEcho {
     Undo,
     Redo,
 }
 
-/// The only part of the tool bar that draws again while the canvas zooms.
 #[component]
 fn ZoomValue(store: ViewStore) -> Element {
     let percent = use_zoom_percent(store);
@@ -67,8 +64,6 @@ fn has_figures_of(last_run: Option<RunTotals>, has_run_started: bool) -> bool {
     has_last_run || has_run_started
 }
 
-/// The figures of the last run that ended. They stand at zero while the first run plays and roll
-/// once, when a run ends: a figure never ticks while a run is on its way.
 #[component]
 fn RunFigures(#[props(!optional)] last_run: Option<RunTotals>, has_run_started: bool) -> Element {
     let has_figures = has_figures_of(last_run, has_run_started);
@@ -100,7 +95,6 @@ fn notice_key_of(notice: &Notice) -> u32 {
     notice.token
 }
 
-/// What just happened, keyed by its token: a newer line rises in while the older one leaves.
 #[component]
 fn NoticeLine(
     notice: Notice,
@@ -135,8 +129,6 @@ fn history_class_of(echo: Option<HistoryEcho>, own: HistoryEcho) -> String {
     cn(&["text-muted-foreground", pressed_quiet_of(is_echoed)])
 }
 
-/// Zoom, fit and history at the bottom of the canvas, then the figures of the last run. What just
-/// happened shows in one line above it, with its way back: "Step removed, Undo".
 #[component]
 pub fn ToolBar(
     viewport: Viewport,

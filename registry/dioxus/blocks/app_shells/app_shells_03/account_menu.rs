@@ -15,7 +15,6 @@ use super::data::PageId;
 
 const TRIGGER: &str = "flex h-9 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left outline-none transition-colors duration-150 hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-/// Who is signed in, then the account's pages and the way out.
 #[component]
 fn AccountMenuItems(name: String, role: String, on_open_settings: EventHandler<PageId>) -> Element {
     let seed = name.clone();
@@ -53,8 +52,6 @@ fn AccountMenuItems(name: String, role: String, on_open_settings: EventHandler<P
     }
 }
 
-/// The signed-in person at the foot of the sidebar, opening their account menu. The name and
-/// the title follow the profile settings.
 #[component]
 pub fn AccountMenu(name: String, role: String, on_open_settings: EventHandler<PageId>) -> Element {
     let seed = name.clone();

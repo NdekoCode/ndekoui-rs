@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::use_page_script;
 
-/// The edge a drawer slides in from, and goes back to.
 pub use crate::components::ui::sheet::SheetSide as DrawerSide;
 use crate::components::ui::sheet::{Sheet, SheetContent};
 pub use crate::components::ui::sheet::{
@@ -13,22 +12,14 @@ pub use crate::components::ui::sheet::{
 
 const DRAG_LOOK: &str = "data-[dragging=true]:cursor-grabbing data-[dragging=true]:select-none";
 
-/// Where `DRAG_PANEL` takes the side of the drawer.
 const SIDE_SLOT: &str = "__SIDE__";
 
-/// Makes the panel around the grip follow the pointer. Dragged past a
-/// third of its size, or flicked, toward its edge, it asks to close; let go
-/// before that, it slides back.
 const DRAG_PANEL: &str = r#"
 const side = "__SIDE__";
-// Pixels per millisecond.
 const FLICK_VELOCITY = 0.11;
 const DISMISS_FRACTION = 0.35;
-// How far the pointer goes, in pixels, before a press becomes a drag.
 const DRAG_THRESHOLD = 6;
-// How far the panel gives when it is pulled the other way.
 const WRONG_WAY_LIMIT = 28;
-// The last stretch of the drag its speed is read from, in milliseconds.
 const VELOCITY_WINDOW = 100;
 const MAX_SAMPLES = 12;
 const SNAP_BACK = { duration: 300, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
@@ -214,15 +205,10 @@ impl DrawerContext {
     }
 }
 
-/// A sheet the person can also drag back to its edge.
 #[component]
 pub fn DirectionalDrawer(
-    /// Whether the drawer is open, for a drawer the caller controls.
     open: Option<bool>,
-    /// Whether the drawer starts open.
-    #[props(default)]
-    default_open: bool,
-    /// Called with whether the drawer is open when it opens or closes.
+    #[props(default)] default_open: bool,
     on_open_change: Option<EventHandler<bool>>,
     children: Element,
 ) -> Element {
@@ -240,13 +226,9 @@ pub fn DirectionalDrawer(
     }
 }
 
-/// The panel. Dragged past a third of its size, or flicked, toward its
-/// edge, it closes; let go before that, it slides back.
 #[component]
 pub fn DirectionalDrawerContent(
-    /// The edge the drawer slides in from.
-    #[props(default)]
-    side: DrawerSide,
+    #[props(default)] side: DrawerSide,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -261,8 +243,6 @@ pub fn DirectionalDrawerContent(
     }
 }
 
-/// The grip along the panel's inner edge, which makes the panel around it
-/// follow the pointer.
 #[component]
 fn DragGrip(side: DrawerSide) -> Element {
     let context = use_context::<DrawerContext>();

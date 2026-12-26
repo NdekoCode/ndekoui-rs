@@ -59,7 +59,6 @@ fn pie_dash_of(share: f64) -> String {
     format!("{filled_text} {circumference_text}")
 }
 
-/// A ring with a pie that fills as the work moves on.
 #[component]
 fn StartedShape(share: f64) -> Element {
     rsx! {
@@ -132,7 +131,6 @@ fn glyph_style_of(status: StatusId) -> String {
     format!("color:{color}")
 }
 
-/// The shape and color of a status.
 #[component]
 pub fn StatusGlyph(status: StatusId) -> Element {
     rsx! {
@@ -147,7 +145,6 @@ pub fn StatusGlyph(status: StatusId) -> Element {
     }
 }
 
-/// A person's face.
 #[component]
 pub fn PersonAvatar(person: Person, class: &'static str) -> Element {
     let classes = cn(&["size-6 text-[10px]", class]);
@@ -156,7 +153,6 @@ pub fn PersonAvatar(person: Person, class: &'static str) -> Element {
     }
 }
 
-/// The faces of the people on the task, ringed in the page's color.
 #[component]
 pub fn PeopleStack(people: Vec<Person>) -> Element {
     rsx! {
@@ -198,7 +194,6 @@ fn ring_class_of(done: usize, total: usize) -> String {
     cn(&[RING_ARC])
 }
 
-/// The share of sub-tasks done, as an arc that travels round a ring.
 #[component]
 pub fn ProgressRing(done: usize, total: usize) -> Element {
     rsx! {
@@ -243,7 +238,6 @@ fn line_class_of(is_done: bool) -> String {
     cn(&[STRIKE_LINE])
 }
 
-/// A title struck from left to right when its sub-task is done.
 #[component]
 pub fn StrikeTitle(title: String, is_done: bool, class: &'static str) -> Element {
     rsx! {
@@ -277,7 +271,6 @@ fn event_icon_of(kind: WorkEventKind) -> Element {
     }
 }
 
-/// The kind of a change on a small key cap.
 #[component]
 pub fn EventGlyph(kind: WorkEventKind, class: &'static str) -> Element {
     let classes = cn(&[GLYPH_FRAME, class]);
@@ -286,8 +279,6 @@ pub fn EventGlyph(kind: WorkEventKind, class: &'static str) -> Element {
     }
 }
 
-/// A comment's words, with each mention of a known person drawn as a
-/// tinted chip.
 #[component]
 pub fn CommentText(body: String) -> Element {
     let segments = segments_of(&body);

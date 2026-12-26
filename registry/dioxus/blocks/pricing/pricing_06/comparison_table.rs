@@ -13,18 +13,12 @@ use super::comparison::{action_variant_of, format_price, visible_rows_of};
 use super::data::{Cell, GROUPS, Group, PLANS, Plan, Row};
 use super::differences_switch::DifferencesSwitch;
 
-/// The featured plan keeps one quiet band of tint from its header to its
-/// last row.
 const FEATURED_BAND: &str = "bg-primary/[0.03] dark:bg-primary/[0.05]";
 
-/// The line under the header is drawn by each cell, so it stays with the
-/// header while it sticks. The one-pixel height lets the content fill the
-/// cell, so the featured band reaches its top.
 const HEAD_CELL: &str = "bg-background sticky top-0 z-10 h-px p-0 text-left align-bottom font-normal shadow-[inset_0_calc(var(--hairline)*-1)_0_var(--border)]";
 
 const TITLE_KEY: &str = "title";
 
-/// What a group's body draws: its title, then its rows.
 #[derive(Clone, Copy, PartialEq)]
 enum Line {
     Title,
@@ -50,7 +44,6 @@ fn line_key_of(line: &Line) -> &'static str {
     }
 }
 
-/// The title comes while the group has a row to show.
 fn lines_of(group: &'static Group, is_only_differences: bool) -> Vec<Line> {
     let rows = visible_rows_of(group, is_only_differences);
     let mut lines = Vec::new();
@@ -119,7 +112,6 @@ fn GroupHead(group: &'static Group, presence: PresenceRow, motion: PresenceMotio
     }
 }
 
-/// One plan's cell of a row, folding its own height.
 #[component]
 fn FeatureCell(
     plan: &'static Plan,
@@ -143,8 +135,6 @@ fn FeatureCell(
     }
 }
 
-/// Every cell folds its own height, so the row closes from its tallest cell
-/// down to nothing.
 #[component]
 fn FeatureRow(row: &'static Row, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let row_fade = use_row_presence(presence.clone(), fade_presence());
@@ -177,7 +167,6 @@ fn FeatureRow(row: &'static Row, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// A group's title or one of its rows: a key keeps the same kind of line.
 #[component]
 fn TableLine(
     group: &'static Group,
@@ -195,7 +184,6 @@ fn TableLine(
     }
 }
 
-/// A group's title and rows, coming and going as Only differences flips.
 #[component]
 fn GroupBody(group: &'static Group, is_only_differences: bool, motion: PresenceMotion) -> Element {
     let lines = lines_of(group, is_only_differences);
@@ -216,8 +204,6 @@ fn GroupBody(group: &'static Group, is_only_differences: bool, motion: PresenceM
     }
 }
 
-/// The plans side by side under a header that sticks, with the rows every
-/// plan shares folding away on demand.
 #[component]
 pub fn ComparisonTable(
     is_only_differences: bool,

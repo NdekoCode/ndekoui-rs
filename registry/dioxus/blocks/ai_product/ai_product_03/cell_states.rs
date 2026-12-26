@@ -5,11 +5,8 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
-/// Where a script takes the mark of the element it plays.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Sweeps the marked band across its bar, forever at an even pace, until it
-/// is told to stop.
 const SWEEP: &str = r#"
 const band = document.querySelector(`[data-ndekoui-shimmer="__MARK__"]`);
 const sweep = [{ transform: "translateX(-100%)" }, { transform: "translateX(200%)" }];
@@ -18,14 +15,12 @@ await dioxus.recv();
 animation?.cancel();
 "#;
 
-/// Settles the marked value from a little larger and faded, once.
 const SETTLE: &str = r#"
 const value = document.querySelector(`[data-ndekoui-landing="__MARK__"]`);
 const keyframes = [{ opacity: 0, transform: "scale(1.04)" }, { opacity: 1, transform: "scale(1)" }];
 value?.animate?.(keyframes, { duration: 280, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
 "#;
 
-/// Fades the marked value in, once.
 const FADE: &str = r#"
 const value = document.querySelector(`[data-ndekoui-landing="__MARK__"]`);
 const keyframes = [{ opacity: 0 }, { opacity: 1 }];
@@ -36,7 +31,6 @@ const BAR: &str = "bg-foreground/[0.07] relative block h-3 overflow-hidden round
 
 const BAND: &str = "via-foreground/10 absolute inset-y-0 start-0 w-1/2 bg-linear-to-r from-transparent to-transparent";
 
-/// The number of the next marked element.
 static NEXT_MARK: AtomicU64 = AtomicU64::new(0);
 
 fn next_mark() -> String {
@@ -44,7 +38,6 @@ fn next_mark() -> String {
     number.to_string()
 }
 
-/// Tells the sweep script to stop its band.
 fn stop(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -62,8 +55,6 @@ fn sweeps_of(is_active: bool, should_reduce_motion: bool) -> bool {
     is_active
 }
 
-/// A bar where a value is being fetched, crossed by a light band. Off
-/// screen, or under reduced motion, the band stays still.
 #[component]
 pub fn ShimmerBar(is_active: bool, class: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -71,7 +62,6 @@ pub fn ShimmerBar(is_active: bool, class: &'static str) -> Element {
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
     let reduces = should_reduce_motion();
     let source = SWEEP.replace(MARK_SLOT, &mark);
-    // Effects run once the page has the render, and never on the server.
     let start = use_reactive((&is_active, &reduces), move |(is_active, reduces)| {
         stop(script);
         let sweeps = sweeps_of(is_active, reduces);
@@ -98,16 +88,12 @@ fn land_script_of(should_reduce_motion: bool) -> &'static str {
     SETTLE
 }
 
-/// A value the agent found. The one that has just arrived settles in as it
-/// mounts; a value that was there already is simply drawn, as motion reads
-/// `initial` only once.
 #[component]
 pub fn LandedValue(is_landing: bool, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mark = use_hook(next_mark);
     let was_landing = use_hook(|| is_landing);
     let held_mark = mark.clone();
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         if !was_landing {
             return;

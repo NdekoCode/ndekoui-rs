@@ -1,10 +1,5 @@
-//! What fills a model's context window: its parts, the room left and what
-//! is held back for the answer, for a conversation that grows turn by turn
-//! and folds its older turns into a summary.
-
 use crate::components::lib::hatch::hatch_of;
 
-/// A part of the context.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ContextPartId {
     System,
@@ -15,7 +10,6 @@ pub enum ContextPartId {
 }
 
 impl ContextPartId {
-    /// The part's name in keys and attributes.
     pub const fn key(self) -> &'static str {
         match self {
             Self::System => "system",
@@ -26,8 +20,6 @@ impl ContextPartId {
         }
     }
 
-    /// Parts are parts of one whole, not entities: they take the chart ramp
-    /// and a muted fill, never the series.
     pub const fn fill(self) -> &'static str {
         match self {
             Self::System => "color-mix(in oklab, var(--muted-foreground) 30%, transparent)",
@@ -39,8 +31,6 @@ impl ContextPartId {
     }
 }
 
-/// A place in the window: one of its parts, the room left, or what is held
-/// back for the answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ContextSlot {
     Part(ContextPartId),
@@ -49,7 +39,6 @@ pub enum ContextSlot {
 }
 
 impl ContextSlot {
-    /// The slot's name in keys and attributes.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Part(id) => id.key(),
@@ -59,7 +48,6 @@ impl ContextSlot {
     }
 }
 
-/// A file, a tool result, a turn or a summary held in the context.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ContextItem {
     pub id: String,
@@ -67,7 +55,6 @@ pub struct ContextItem {
     pub tokens: f64,
 }
 
-/// A part of the context and what it holds.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ContextPart {
     pub id: ContextPartId,
@@ -76,17 +63,13 @@ pub struct ContextPart {
     pub items: Vec<ContextItem>,
 }
 
-/// The window: its limit, the share held back for the answer and its
-/// parts.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ContextBudget {
     pub limit: f64,
-    /// Held back for the model's answer: never filled by the context.
     pub reserve: f64,
     pub parts: Vec<ContextPart>,
 }
 
-/// How full the window is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ContextLevel {
     Room,
@@ -112,11 +95,8 @@ impl ContextLevel {
     }
 }
 
-/// Every word a level can show, so the widest one sets the width.
 pub const LEVEL_LABELS: [&str; 3] = ["Plenty of room", "Filling up", "Compact soon"];
 
-/// What a compaction folded: how many turns, into a summary of how many
-/// tokens.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Compaction {
     pub folded_turns: usize,
@@ -131,7 +111,6 @@ const FILLING_FROM: f64 = 0.6;
 
 const COMPACT_FROM: f64 = 0.85;
 
-/// The newest turns stay word for word after a compaction.
 const KEPT_TURNS: usize = 2;
 
 const SUMMARY_SHARE: f64 = 0.08;
@@ -160,10 +139,8 @@ const TURN_TOKENS: [f64; 12] = [
     11_800.0, 8_600.0,
 ];
 
-/// How many turns the whole conversation has.
 pub const TURN_COUNT: usize = TURN_TOKENS.len();
 
-/// The look of the share held for the answer: a muted fill with a hatch.
 pub fn reserve_style() -> String {
     let fill = "color-mix(in oklab, var(--muted-foreground) 8%, transparent)";
     let hatch = hatch_of("var(--muted-foreground)", 40.0);
@@ -188,7 +165,6 @@ fn turn_of(index: usize, tokens: f64) -> ContextItem {
     }
 }
 
-/// Every turn of the conversation, in order.
 pub fn all_turns() -> Vec<ContextItem> {
     let turns = TURN_TOKENS
         .iter()
@@ -240,8 +216,6 @@ pub fn level_of(budget: &ContextBudget) -> ContextLevel {
     ContextLevel::Compact
 }
 
-/// The tokens of the turns a compaction folds away: every turn of the
-/// conversation but the newest ones.
 pub fn foldable_tokens_of(budget: &ContextBudget) -> f64 {
     let conversation = budget
         .parts
@@ -294,8 +268,6 @@ pub fn turn_count_of(count: usize) -> String {
     format!("{count} turns")
 }
 
-/// The window for these turns, without the removed files, with the older
-/// turns folded into a summary once a compaction landed.
 pub fn budget_of(
     turns: &[ContextItem],
     removed_file_ids: &[String],

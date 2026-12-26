@@ -18,7 +18,6 @@ use crate::components::ui::switch::Switch;
 
 use super::parts::sweep::{SweepBlock, SweepScope};
 
-/// Where a loading gate stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GateStatus {
     Loading,
@@ -48,9 +47,6 @@ const DEFAULT_ERROR_TITLE: &str = "Could not load this";
 
 const DEFAULT_ERROR_HINT: &str = "Check your connection, then try again.";
 
-/// Inert while the layer is hidden. Dioxus writes `inert="false"` for
-/// `false`, which the browser reads as inert too, so a shown layer has no
-/// attribute at all.
 fn inert_of(is_shown: bool) -> Option<bool> {
     if is_shown {
         return None;
@@ -65,9 +61,6 @@ fn layer_state_of(is_shown: bool) -> &'static str {
     HIDDEN_LAYER
 }
 
-/// An invoice behind a loading gate: a skeleton with a sweeping light while
-/// it loads, the invoice once it is there, and a retry when it fails, with
-/// switches that make the load slow or make it fail.
 #[component]
 pub fn Loading07() -> Element {
     let mut status = use_signal(|| GateStatus::Ready);
@@ -173,9 +166,6 @@ pub fn Loading07() -> Element {
     }
 }
 
-/// Shows a skeleton while its content loads, the content once it is
-/// ready, and a way to retry when it fails. The content is always laid
-/// out, which is what keeps the box the same size.
 #[component]
 fn LoadingGate(
     status: GateStatus,
@@ -185,7 +175,6 @@ fn LoadingGate(
     #[props(into, default = DEFAULT_ERROR_HINT.to_string())] error_hint: String,
     #[props(into)] retry_class: Option<String>,
     #[props(into)] class: Option<String>,
-    /// The real content.
     children: Element,
 ) -> Element {
     let is_loading = status == GateStatus::Loading;
@@ -321,7 +310,6 @@ fn InvoiceSummary() -> Element {
     }
 }
 
-/// The control a demonstration presses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Reload,

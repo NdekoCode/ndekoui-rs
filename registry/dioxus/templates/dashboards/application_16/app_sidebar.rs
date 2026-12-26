@@ -19,7 +19,6 @@ fn current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The highlight of the active row. It travels from the old row to the new one.
 #[component]
 fn ActiveIndicator(group: TravelGroup) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -35,7 +34,6 @@ fn ActiveIndicator(group: TravelGroup) -> Element {
     }
 }
 
-/// The sections of the dashboard under the brand, and the person who reads them at the foot.
 #[component]
 pub fn AppSidebar(
     active_id: SectionId,

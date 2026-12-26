@@ -29,7 +29,6 @@ const LOCATION_CHIP: &str = concat!(
     "has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45",
 );
 
-/// Small cards in a row for picking a server location.
 #[component]
 pub fn Radio14() -> Element {
     let id = use_id();

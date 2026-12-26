@@ -65,7 +65,6 @@ fn tag_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     TAG_VARIANTS
 }
 
-/// Whether `tags` holds `candidate`, whatever its case.
 fn has_tag(tags: &[String], candidate: &str) -> bool {
     let normalized = candidate.to_lowercase();
     tags.iter().any(|tag| tag.to_lowercase() == normalized)
@@ -75,8 +74,6 @@ fn initial_tags() -> Vec<String> {
     INITIAL_TAGS.map(String::from).to_vec()
 }
 
-/// Tags typed into a field, each removed by its own button. The other tags
-/// slide to close the gap.
 #[component]
 pub fn Input58() -> Element {
     let mut input_ref = use_signal(|| None::<Rc<MountedData>>);
@@ -88,7 +85,6 @@ pub fn Input58() -> Element {
     let current = tags();
     let layout = current.join("\n");
     let slide = use_layout_slide();
-    // Measures the tags before the list below changes the page.
     slide.follow(&layout, &LIST_TRANSITION, reduce);
     let rows = use_presence_list(
         &current,
@@ -154,7 +150,6 @@ pub fn Input58() -> Element {
     }
 }
 
-/// One tag with its remove button, entering and leaving its place.
 #[component]
 fn TagRow(
     tag: String,

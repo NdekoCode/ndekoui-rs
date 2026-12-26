@@ -14,8 +14,6 @@ use super::agent_parts::{
 };
 use super::panel::Panel;
 
-/// A page lets this many dots pulse at once. Past it, a running agent is
-/// told by its colour and its word.
 const MAX_PULSING: usize = 3;
 
 const ROW: &str = "focus-visible:ring-ring/25 flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-start transition-[background-color,opacity,scale] duration-150 outline-none focus-visible:ring-[3px]";
@@ -124,7 +122,6 @@ fn FleetRow(
                             "{role}"
                         }
                     }
-                    // Keyed by the task in React: a new task fades in.
                     for shown_task in [task] {
                         span {
                             key: "{shown_task}",
@@ -148,8 +145,6 @@ fn FleetRow(
     }
 }
 
-/// The agents of the run, what each does now, its time and its spend.
-/// Picking one makes the monitor follow it.
 #[component]
 pub fn Fleet(
     run: RunSnapshot,

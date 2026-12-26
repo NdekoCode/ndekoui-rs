@@ -65,7 +65,6 @@ fn toggle_label_of(is_expanded: bool) -> &'static str {
     "Show more"
 }
 
-/// Switches between show more and show less, and turns its chevron.
 #[component]
 pub fn Button49() -> Element {
     let mut is_expanded = use_signal(|| false);
@@ -99,7 +98,6 @@ pub fn Button49() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

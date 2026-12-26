@@ -29,8 +29,6 @@ const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
 const HOUR_MS: i64 = 60 * 60 * 1000;
 
-/// A fixed afternoon, 18 March 2026 at 15:00 UTC, so the groups read the
-/// same in every visit.
 const NOW: i64 = 1_773_846_000_000;
 
 const START_CHAT: &str = "credit-request";
@@ -51,14 +49,12 @@ const RENAME_FIELD: &str = "bg-card hairline-ring ring-ring/40 focus-visible:rin
 const HIGHLIGHT: &str =
     "bg-foreground/[0.06] dark:bg-foreground/[0.08] absolute inset-0 rounded-md";
 
-/// Motion's default ease for a tween given only its duration.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const POP_ENTER: Transition = Transition::tween(0.15, EASE_OUT);
 
 const POP_EXIT: Transition = Transition::tween(0.1, EASE_OUT);
 
-/// Focuses the control the sent selector finds once the page shows it.
 const FOCUS_IN: &str = r#"
 const selector = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -66,7 +62,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Selects the text of the field that just took the focus.
 const SELECT_FOCUSED: &str = r#"
 document.activeElement?.select?.();
 "#;
@@ -84,14 +79,11 @@ enum GroupId {
 struct Conversation {
     id: &'static str,
     title: String,
-    /// The last message, searched along with the title.
     preview: &'static str,
     updated_at: i64,
     is_pinned: bool,
 }
 
-/// Headings and rows in one list, so a pinned row glides to its new group
-/// instead of jumping.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum Entry {
     Heading(GroupId),
@@ -115,7 +107,6 @@ struct ListActions {
     search: Callback<String>,
 }
 
-/// Runs what the rows, their menus and the search do, for a demonstration.
 #[derive(Clone, Copy, PartialEq)]
 struct ConversationListHandle {
     actions: CopyValue<Option<ListActions>>,
@@ -135,7 +126,6 @@ fn use_list_handle() -> ConversationListHandle {
     ConversationListHandle { actions }
 }
 
-/// What every row reads and runs, shared by the list.
 #[derive(Clone, Copy, PartialEq)]
 struct RowContext {
     conversations: Signal<Vec<Conversation>>,
@@ -222,7 +212,6 @@ fn rows_of(entries: &[Entry]) -> Vec<&'static str> {
     rows
 }
 
-/// The order of the list, so the rows glide only when it changes.
 fn order_of(entries: &[Entry]) -> String {
     let keys = entries.iter().map(|entry| format!("{entry:?}"));
     let keys: Vec<String> = keys.collect();
@@ -316,8 +305,6 @@ fn is_delete_key(key: &Key) -> bool {
     *key == Key::Delete || *key == Key::Backspace
 }
 
-/// The row that holds the single tab stop: the focused one if it is still
-/// shown, else the active one, else the first.
 fn tab_stop_of(
     rows: &[&'static str],
     focus_id: Option<&'static str>,
@@ -384,8 +371,6 @@ fn pop_scale_of(should_reduce_motion: bool) -> Option<f64> {
     Some(0.6)
 }
 
-/// A small mark that comes with a change of state: the pin of a row, the
-/// cross of a search.
 fn pop_of(should_reduce_motion: bool) -> PresenceMotion {
     let scale = pop_scale_of(should_reduce_motion);
     PresenceMotion {
@@ -444,8 +429,6 @@ fn pin_in(conversations: &mut [Conversation], id: &str, is_pinned: bool) {
     }
 }
 
-/// Focuses the control `action` names in the row `id` names, inside the
-/// list the mark names, once the page shows it.
 fn focus_in(list_mark: &str, id: &str, action: &str) {
     let selector = format!(
         "[data-ndekoui-chats=\"{list_mark}\"] [data-row=\"{id}\"] [data-action=\"{action}\"]"
@@ -454,7 +437,6 @@ fn focus_in(list_mark: &str, id: &str, action: &str) {
     let _ = script.send(selector);
 }
 
-/// The highlight under the open chat, gliding from the one opened before.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -468,8 +450,6 @@ fn Highlight(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// Mounted for each rename; Enter or leaving saves, Escape keeps the old
-/// title.
 #[component]
 fn RenameField(
     draft: Signal<String>,
@@ -524,7 +504,6 @@ fn RenameField(
     }
 }
 
-/// Asks before a chat goes; Escape keeps it.
 #[component]
 fn ConfirmDelete(id: &'static str, context: RowContext) -> Element {
     let title = title_in(&context.conversations.read(), id);
@@ -563,7 +542,6 @@ fn ConfirmDelete(id: &'static str, context: RowContext) -> Element {
     }
 }
 
-/// The chat's title, pin and menu, as the row shows it most of the time.
 #[component]
 fn RowView(id: &'static str, group: GroupId, context: RowContext) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -636,8 +614,6 @@ fn RowView(id: &'static str, group: GroupId, context: RowContext) -> Element {
     }
 }
 
-/// One chat: its title and menu, its rename field, or the question before
-/// it is deleted.
 #[component]
 fn ConversationRow(id: &'static str, group: GroupId, context: RowContext) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -684,7 +660,6 @@ fn heading_of(group: GroupId) -> Element {
     }
 }
 
-/// A heading or a chat, coming and going with its height.
 #[component]
 fn EntryItem(
     entry: Entry,
@@ -711,15 +686,11 @@ fn EntryItem(
     }
 }
 
-/// A chat history grouped by day, with pinned chats on top, a search that
-/// marks what it finds, and rename, pin and delete on each row.
 #[component]
 fn ConversationList(
     conversations: Signal<Vec<Conversation>>,
     active_id: Signal<&'static str>,
     handle: ConversationListHandle,
-    /// A demonstration drives the list: nothing takes the focus and nothing
-    /// is read aloud.
     is_demonstrated: bool,
 ) -> Element {
     let mut conversations = conversations;
@@ -749,7 +720,6 @@ fn ConversationList(
     let line = announcement_or_results(announcement.cloned(), results);
     let message = spoken_unless(is_demonstrated, &line).to_string();
     let slide = use_layout_slide();
-    // Measures the rows before the list below changes the page.
     slide.follow(&order_of(&entries), &spring, reduce);
     let entry_list = use_presence_list(&entries, |entry: &Entry| *entry, PresenceMode::Sync);
     let entry_rows = entry_list.rows();
@@ -870,8 +840,6 @@ fn ConversationList(
             focus_row(next, "open");
         }
     };
-    // The rename field stops its own presses and keys, so only those
-    // elsewhere reach the list.
     let mut end_scripted_rename = move || {
         let is_renaming = renaming_id().is_some();
         let is_scripted = is_demonstrated && is_renaming;
@@ -927,8 +895,6 @@ fn ConversationList(
     rsx! {
         nav {
             aria_label: "Chat history",
-            // A rename the demonstration left open ends when the person
-            // acts anywhere but in its field.
             onpointerdown: move |_| end_scripted_rename(),
             onkeydown: move |_| end_scripted_rename(),
             class: "flex flex-col gap-2",
@@ -1115,7 +1081,6 @@ fn typing_of(
     steps.collect()
 }
 
-/// Types into the search, or into the rename field.
 fn type_into(list: ConversationListHandle, search: bool, typed: String) {
     list.act(|actions| {
         if search {
@@ -1126,8 +1091,6 @@ fn type_into(list: ConversationListHandle, search: bool, typed: String) {
     });
 }
 
-/// A chat history that opens, pins, renames and searches chats on its own,
-/// grouped by day with pinned chats first.
 #[component]
 pub fn Prompt10() -> Element {
     let mut conversations = use_signal(starting_conversations);

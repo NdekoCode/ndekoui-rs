@@ -5,7 +5,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
 
-/// Files, media and a more button joined into one pill.
 #[component]
 pub fn Button33() -> Element {
     rsx! {

@@ -1,6 +1,3 @@
-//! A month of events where spans read as bars and timed events as a dot
-//! with their time, and busy days fold into a list.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::use_measured_size;
 
@@ -31,10 +28,8 @@ const DAY_NUMBER_BUTTON: &str = concat!(
     "not-data-today:hover:bg-foreground/[0.07] focus-visible:ring-[3px] focus-visible:ring-ring/25",
 );
 
-/// Room for two events on a narrow calendar, up to four on a wide one.
 const CELL_CONTENT: &str = "flex-1 min-h-[calc((var(--event-height)+var(--event-gap))*2)] @2xl:min-h-[calc((var(--event-height)+var(--event-gap))*3)] @4xl:min-h-[calc((var(--event-height)+var(--event-gap))*4)]";
 
-/// Room for one event when the rows share the height of the calendar.
 const CELL_CONTENT_FILL: &str = "flex-1 min-h-[calc(var(--event-height)+var(--event-gap))]";
 
 const GRID: &str = "grid min-h-0 flex-1 auto-rows-fr";
@@ -54,7 +49,6 @@ fn day_label_of(day: Moment, event_count: usize) -> String {
     format!("{date}, {count_label}")
 }
 
-/// The days of the weeks that hold the month of `current_date`, from Sunday.
 fn month_days_of(current_date: Moment) -> Vec<Moment> {
     let first_day = day_of(current_date).start_of_month();
     let last_day = first_day.end_of_month();
@@ -65,7 +59,6 @@ fn month_days_of(current_date: Moment) -> Vec<Moment> {
     (0..day_total).map(|index| add_days(start, index)).collect()
 }
 
-/// The events of a busy day that do not fit its cell, in a popover.
 #[component]
 fn MoreEvents(
     day: Moment,
@@ -87,7 +80,6 @@ fn MoreEvents(
                 on_open_change: move |(open, _reason): (bool, OpenChangeReason)| is_open.set(open),
                 PopoverTrigger { class: MORE_TRIGGER, aria_label: trigger_label, "+{remaining_count} more" }
                 PopoverContent { class: "w-60 p-2",
-                    // The layer leaves the calendar, so it carries the event sizes itself.
                     div { class: "contents", style: content_style,
                         p { class: "px-1.5 pt-1 pb-0.5 text-[13px] font-medium", "{day_label}" }
                         div { class: "flex flex-col",
@@ -224,7 +216,6 @@ fn grid_class_of(fill_height: bool) -> &'static str {
     GRID
 }
 
-/// What every cell of the month needs to draw itself.
 #[derive(Clone, Copy, PartialEq)]
 struct CellContext {
     current_date: Moment,
@@ -236,7 +227,6 @@ struct CellContext {
     on_day_select: Option<EventHandler<Moment>>,
 }
 
-/// One day of the month: its number, the events that fit, and a "more" button for the rest.
 #[component]
 fn MonthCell(
     day: Moment,
@@ -322,18 +312,14 @@ fn month_week(
     }
 }
 
-/// A month of weeks, each day listing the events that fit and a "more" button for the rest.
 #[component]
 pub fn MonthView(
     current_date: Moment,
     events: Vec<CalendarEvent>,
     on_event_select: EventHandler<CalendarEvent>,
     on_event_create: EventHandler<Moment>,
-    /// Opens a day, for example in the day view. Without it the day numbers are plain text.
     on_day_select: Option<EventHandler<Moment>>,
-    /// The rows share the height of the calendar instead of growing to their events.
-    #[props(default)]
-    fill_height: bool,
+    #[props(default)] fill_height: bool,
 ) -> Element {
     let month_start = start_of(day_of(current_date).start_of_month());
     let month_end = start_of(day_of(current_date).end_of_month());

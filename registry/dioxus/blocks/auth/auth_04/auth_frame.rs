@@ -97,7 +97,6 @@ fn problem_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     PROBLEM_VARIANTS
 }
 
-/// The product mark: two waves on a rounded tile.
 #[component]
 fn ProductMark() -> Element {
     rsx! {
@@ -130,9 +129,6 @@ fn ProductMark() -> Element {
     }
 }
 
-/// A focused page that follows its own width: the window colour, the product mark, one card in
-/// the middle. `mark` and `on_mounted` let the session find the block; `aside` sits at the end of
-/// the top bar; `announcer` is the live region of the page, outside the card that resizes.
 #[component]
 pub fn AuthFrame(
     mark: Option<String>,
@@ -167,8 +163,6 @@ pub fn AuthFrame(
     }
 }
 
-/// What one step shows: the swap keeps the last content of a step that
-/// leaves, as the React item keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct StepContent {
     key: &'static str,
@@ -179,7 +173,6 @@ fn key_of_content(content: &StepContent) -> &'static str {
     content.key
 }
 
-/// One step, entering, at rest or leaving.
 #[component]
 fn StepRow(content: StepContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -195,7 +188,6 @@ fn StepRow(content: StepContent, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// The card resizes around it while one step gives way to the next.
 #[component]
 pub fn StepSwap(step_key: &'static str, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -218,8 +210,6 @@ pub fn StepSwap(step_key: &'static str, children: Element) -> Element {
     }
 }
 
-/// The title takes the focus when a person moves to its step, so a screen reader says where they
-/// are. The demonstration never moves the focus there.
 #[component]
 pub fn CardHead(mark: Element, #[props(into)] title: String, children: Element) -> Element {
     rsx! {
@@ -238,14 +228,12 @@ pub fn CardHead(mark: Element, #[props(into)] title: String, children: Element) 
     }
 }
 
-/// Rendered inside a `Field`, so the control points to it. It grows in and folds away.
 #[component]
 pub fn FieldProblem(problem: Option<String>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = problem_variants_of(should_reduce_motion());
     let has_problem = problem.is_some();
     let presence = use_presence(has_problem, motion);
-    // The problem folds away with the last words it showed.
     let mut kept_problem = use_hook(|| CopyValue::new(String::new()));
     if let Some(text) = problem {
         kept_problem.set(text);

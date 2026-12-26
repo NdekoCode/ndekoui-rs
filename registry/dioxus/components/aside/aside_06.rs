@@ -181,8 +181,6 @@ fn WorkspaceTile(workspace: Workspace) -> Element {
     }
 }
 
-/// The mark behind the active row, travelling from row to row as a
-/// `layoutId` does.
 #[component]
 fn ActiveIndicator(travel: TravelGroup, transition: Transition) -> Element {
     let mark = use_travel(travel, transition);
@@ -440,8 +438,6 @@ fn workspace_sidebar(_: ()) -> Element {
     }
 }
 
-/// A workspace navigation: a workspace switcher, pages, projects that fold
-/// and the account menu.
 #[component]
 pub fn Aside06() -> Element {
     rsx! {

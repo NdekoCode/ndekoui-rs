@@ -60,14 +60,12 @@ const ROW_FADE: PresenceMotion = PresenceMotion {
 
 const OTHER_TONE: &str = "bg-foreground/15";
 
-/// The "other" row before there ever was one.
 const NO_OTHER: OtherProjects = OtherProjects {
     count: 0,
     minutes: 0,
     share: 0.0,
 };
 
-/// A ranked project with its place, which a leaving row keeps.
 #[derive(Clone, Copy, PartialEq)]
 struct RankedEntry {
     rank: usize,
@@ -114,7 +112,6 @@ fn muted_class_of(is_muted: bool) -> &'static str {
     ""
 }
 
-/// The fill slides in from the left, as motion writes `x`: `none` once it fills the meter.
 fn meter_transform_of(share: f64) -> String {
     let hidden_share = 1.0 - share;
     if hidden_share == 0.0 {
@@ -142,13 +139,11 @@ fn entries_of(rows: &[RankedProject]) -> Vec<RankedEntry> {
     entries
 }
 
-/// The ids of the ranked projects in order, which the slide follows.
 fn layout_of(rows: &[RankedProject]) -> String {
     let ids: Vec<&str> = rows.iter().map(|row| row.id.value()).collect();
     ids.join(" ")
 }
 
-/// The "other" row keeps what it showed last while it leaves.
 fn kept_other_of(current: Option<OtherProjects>, last: OtherProjects) -> OtherProjects {
     let Some(current) = current else {
         return last;
@@ -156,7 +151,6 @@ fn kept_other_of(current: Option<OtherProjects>, last: OtherProjects) -> OtherPr
     current
 }
 
-/// A thin meter whose fill slides into place, so its rounded end never stretches.
 #[component]
 fn ShareMeter(share: f64, tone: &'static str, transition: Transition) -> Element {
     let class = cn(&["absolute inset-0 rounded-full", tone]);
@@ -196,7 +190,6 @@ fn RankRow(
     }
 }
 
-/// One ranked project, entering, leaving and moving with the ranking.
 #[component]
 fn RankedItem(
     entry: RankedEntry,
@@ -224,8 +217,6 @@ fn RankedItem(
     }
 }
 
-/// Shares read as text first: percentage, name, a thin meter, the time. Rows travel when the
-/// ranking changes.
 #[component]
 pub fn ProjectRanking(
     rows: Vec<RankedProject>,
@@ -239,7 +230,6 @@ pub fn ProjectRanking(
     let is_empty = rows.is_empty();
     let layout = layout_of(&rows);
     let slide = use_layout_slide();
-    // Measures the rows before the list below changes the page.
     slide.follow(&layout, &move_transition, reduces_motion);
     let entries = entries_of(&rows);
     let list = use_presence_list(

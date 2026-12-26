@@ -20,18 +20,14 @@ use super::parts::use_card_demo::use_card_demo;
 pub struct DoneProject {
     pub id: &'static str,
     pub name: &'static str,
-    /// The colour of the project's tiles and of its dot in the legend.
     pub series: SeriesSlot,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DoneRange {
     pub id: &'static str,
-    /// The word on the switch, and the words that end the headline:
-    /// "Week", "this week".
     pub label: &'static str,
     pub phrase: &'static str,
-    /// Tasks done per project id over the range.
     pub done: Vec<(&'static str, u32)>,
 }
 
@@ -39,22 +35,14 @@ const PILE_WIDTH: f64 = 260.0;
 
 const TILE_GAP: f64 = 2.0;
 
-/// A row sits a little into the one under it, the way loose tiles settle.
 const ROW_RISE: f64 = 0.9;
 
-/// Rotated tiles dip under their own base line: the pile rests this far
-/// above the floor so no corner is cut.
 const FLOOR_PX: f64 = 3.0;
 
-/// A wider heap for more tiles: its first row grows with the square root
-/// of the count.
 const HEAP_SPREAD: f64 = 2.6;
 
-/// A month of a busy team would bury the card: the heap stops growing
-/// here, the headline keeps the real count.
 const MAX_TILES: usize = 90;
 
-/// A tile shifts by up to 2px and leans by up to 7 degrees.
 const NUDGE_STEPS: u32 = 5;
 
 const LEAN_STEPS: u32 = 15;
@@ -73,8 +61,6 @@ const DRAIN_MS: u64 = 440;
 
 const TILE: &str = "gem-plate absolute bottom-0 left-0 flex items-center justify-center transition-[translate,opacity] duration-500 ease-(--ease-in-out-strong)";
 
-/// The heap is laid out on a fixed width: a narrow card shows its middle,
-/// where every tile lands, and clips the empty sides.
 const PILE_FRAME: &str = "flex flex-col items-center overflow-hidden";
 
 const DROPPED_IN: &str = "starting:-translate-y-36 starting:opacity-0";
@@ -114,15 +100,12 @@ fn first_row_of(count: usize, size: f64) -> usize {
     at_least_one as usize
 }
 
-/// A whole number spread evenly around zero: 5 steps give -2 to 2.
 fn centred_on(bits: u32, steps: u32) -> i64 {
     let half = i64::from(steps / 2);
     let within = i64::from(bits % steps);
     within - half
 }
 
-/// A tile leans and shifts by a few pixels drawn from its place, the same
-/// on the server and in the browser.
 fn place_of(count: usize, row: usize, column: usize, row_start: f64, size: f64) -> TilePlace {
     let key = format!("{count}-{row}-{column}");
     let seed = hash_of(&key);
@@ -141,9 +124,6 @@ fn place_of(count: usize, row: usize, column: usize, row_start: f64, size: f64) 
     TilePlace { x, y, turn, row }
 }
 
-/// Where each tile of a heap rests, worked out once from the count: rows
-/// centred on the floor, each one tile shorter than the row under it.
-/// Nothing is simulated while the tiles fall.
 fn pile_of(count: usize, size: f64) -> Vec<TilePlace> {
     let mut places = Vec::new();
     let step = size + TILE_GAP;
@@ -183,8 +163,6 @@ fn total_of(range: &DoneRange, projects: &[DoneProject]) -> u32 {
     total
 }
 
-/// One series per tile, the projects taking turns, so the heap mixes their
-/// colours the way a week mixes their tasks.
 fn tile_series_of(range: &DoneRange, projects: &[DoneProject]) -> Vec<SeriesSlot> {
     let mut left: Vec<u32> = projects
         .iter()
@@ -247,7 +225,6 @@ fn class_if(is_on: bool, classes: &'static str) -> &'static str {
     ""
 }
 
-/// One tile of a heap, where it rests.
 #[derive(Clone, Debug, PartialEq)]
 struct Tile {
     key: String,
@@ -298,9 +275,6 @@ fn tile_class_of(has_dropped: bool, is_draining: bool) -> String {
     cn(&[TILE, dropped, drained])
 }
 
-/// The heap of tiles of the range shown. The tiles fall away through the
-/// floor before the next range lands; the heap the card starts with is
-/// there and does not fall in.
 #[component]
 fn Pile(tiles: Vec<Tile>, is_draining: bool, has_dropped: bool) -> Element {
     let tile_class = tile_class_of(has_dropped, is_draining);
@@ -327,18 +301,13 @@ fn range_of(ranges: &[DoneRange], range_id: &str) -> Option<DoneRange> {
     found.cloned()
 }
 
-/// The tasks a team finished over a range, as a heap of tiles in the
-/// colours of their projects. A switch picks the range: the heap drains
-/// through the floor and the next one falls in.
 #[component]
 fn DonePile(
     projects: Vec<DoneProject>,
     ranges: Vec<DoneRange>,
     #[props(into)] range_id: String,
     on_range_change: EventHandler<String>,
-    /// Says the counts are made up. Leave it out for real counts.
-    #[props(into)]
-    note: Option<String>,
+    #[props(into)] note: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let title_id = use_id();
@@ -349,7 +318,6 @@ fn DonePile(
     let current_shown = shown_id();
     let is_draining = range_id != current_shown;
     let reduces_motion = should_reduce_motion();
-    // Effects run after mount, and never on the server.
     use_effect(use_reactive!(|is_draining, range_id, reduces_motion| {
         timeouts.clear_all();
         if !is_draining {
@@ -491,9 +459,6 @@ fn announcement_of(range_id: &str) -> String {
     format!("{total} {word} {}", range.phrase)
 }
 
-/// A heap of finished tasks: each range drains the heap through the floor
-/// and drops a new one in, tile by tile, in the colours of the projects.
-/// The demonstration walks through the ranges.
 #[component]
 pub fn Card09() -> Element {
     let mut range_id = use_signal(|| FIRST_RANGE_ID.to_string());

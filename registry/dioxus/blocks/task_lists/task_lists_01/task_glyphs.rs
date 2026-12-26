@@ -21,7 +21,6 @@ fn pie_dash_of(share: f64) -> String {
     format!("{filled_text} {circumference_text}")
 }
 
-/// A ring with a pie that fills as the work moves on.
 #[component]
 fn StartedShape(share: f64) -> Element {
     rsx! {
@@ -94,7 +93,6 @@ fn glyph_style_of(status: StatusId) -> String {
     format!("color:{color}")
 }
 
-/// The shape and color of a status.
 #[component]
 pub fn StatusGlyph(status: StatusId) -> Element {
     rsx! {
@@ -109,7 +107,6 @@ pub fn StatusGlyph(status: StatusId) -> Element {
     }
 }
 
-/// One bar of the priority glyph: where it stands and how tall it is.
 struct PriorityBar {
     x: f64,
     height: f64,
@@ -216,7 +213,6 @@ fn priority_shape_of(priority: PriorityId) -> Element {
     }
 }
 
-/// The bars of a priority, or the urgent mark.
 #[component]
 pub fn PriorityGlyph(priority: PriorityId, #[props(default)] class: &'static str) -> Element {
     let classes = cn(&["text-foreground size-3.5 shrink-0", class]);
@@ -244,7 +240,6 @@ fn type_glyph_of(kind: IssueTypeId) -> Element {
     }
 }
 
-/// The small colored plate that tells a task's type.
 #[component]
 pub fn IssueTypeGem(kind: IssueTypeId) -> Element {
     let meta = issue_type_of(kind);
@@ -260,7 +255,6 @@ pub fn IssueTypeGem(kind: IssueTypeId) -> Element {
     }
 }
 
-/// Tells that someone tracks time on the task right now.
 #[component]
 pub fn LivePill(person_name: &'static str) -> Element {
     let spoken = format!(", {person_name} is tracking time on it");
@@ -276,7 +270,6 @@ pub fn LivePill(person_name: &'static str) -> Element {
     }
 }
 
-/// How many of the task's sub-tasks are done.
 #[component]
 pub fn SubTaskCountTag(count: SubTaskCount) -> Element {
     let fraction = format!("{}/{}", count.done, count.total);
@@ -289,7 +282,6 @@ pub fn SubTaskCountTag(count: SubTaskCount) -> Element {
     }
 }
 
-/// A person's face.
 #[component]
 pub fn PersonAvatar(person: Person, #[props(default)] class: &'static str) -> Element {
     let classes = cn(&["size-5 text-[9px]", class]);
@@ -302,7 +294,6 @@ const MAX_STACKED_PEOPLE: usize = 3;
 
 const HIDDEN_PEOPLE: &str = "bg-muted text-muted-foreground ring-background relative inline-flex size-5 items-center justify-center rounded-full text-[10px] font-medium tabular-nums ring-2";
 
-/// Up to three faces, then the count of the others.
 #[component]
 pub fn PeopleStack(people: Vec<Person>) -> Element {
     let shown_count = people.len().min(MAX_STACKED_PEOPLE);
@@ -327,7 +318,6 @@ pub fn PeopleStack(people: Vec<Person>) -> Element {
 
 const MAX_SHOWN_LABELS: usize = 2;
 
-/// Up to two labels, then the count of the others.
 #[component]
 pub fn LabelChips(label_ids: Vec<&'static str>) -> Element {
     let labels = labels_of(&label_ids);

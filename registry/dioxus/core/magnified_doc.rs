@@ -20,8 +20,6 @@ const DEFAULT_MAGNIFICATION: f64 = 1.6;
 
 const DEFAULT_DISTANCE: f64 = 120.0;
 
-/// Below this presence the magnifier starts under the pointer, where it
-/// would otherwise slide from where it last was.
 const RESTING_PRESENCE: f64 = 0.05;
 
 const POINTER_SPRING: SpringOptions = following(520.0, 46.0);
@@ -38,7 +36,6 @@ const TAB: &str = "keycap-3d text-foreground focus-visible:ring-ring focus-visib
 
 const DOT: &str = "bg-foreground size-1 rounded-full opacity-0 transition-opacity duration-150 group-has-[[data-active]]/dock-item:opacity-100";
 
-/// A spring with the rest thresholds motion's `useSpring` gives it.
 const fn following(stiffness: f64, damping: f64) -> SpringOptions {
     let mut options = SpringOptions::physical(stiffness, damping, 1.0);
     options.rest_delta = Some(0.001);
@@ -46,11 +43,6 @@ const fn following(stiffness: f64, damping: f64) -> SpringOptions {
     options
 }
 
-/// A number that follows its target on a spring. A new target steers it
-/// from where it is, at the speed it has. Times are in milliseconds.
-///
-/// Ported from `motion-dom` 14.9.1 (`value/utils/follow.mjs`), MIT License,
-/// Copyright (c) 2024 Motion B.V.
 #[derive(Clone, Copy)]
 struct Follower {
     options: SpringOptions,
@@ -59,7 +51,6 @@ struct Follower {
     run: Option<Run>,
 }
 
-/// The spring that runs, and when it started.
 #[derive(Clone, Copy)]
 struct Run {
     spring: Spring,
@@ -117,7 +108,6 @@ impl Follower {
     }
 }
 
-/// Where the magnifier is, and how much of it is there, from 0 to 1.
 #[derive(Clone, Copy)]
 struct Magnifier {
     pointer: Follower,
@@ -158,14 +148,12 @@ impl Magnifier {
     }
 }
 
-/// Where the dock's items stand at rest, in order, from its left edge.
 #[derive(Clone, Default, PartialEq)]
 struct DockLayout {
     centers: Vec<f64>,
     sizes: Vec<f64>,
 }
 
-/// All an item needs to know its place under the magnifier.
 #[derive(Clone, PartialEq)]
 struct DockMetrics {
     pointer_x: f64,
@@ -175,8 +163,6 @@ struct DockMetrics {
     distance: f64,
 }
 
-/// How strongly the magnifier holds an item that stands `offset` pixels
-/// from the pointer: 1 under it, 0 from `distance` on.
 fn weight_of(offset: f64, distance: f64) -> f64 {
     let ratio = offset.abs() / distance;
     if ratio >= 1.0 {
@@ -187,7 +173,6 @@ fn weight_of(offset: f64, distance: f64) -> f64 {
     f64::midpoint(wave, 1.0)
 }
 
-/// How many pixels the item gains.
 fn growth_of(index: usize, metrics: &DockMetrics) -> f64 {
     let center = metrics.layout.centers.get(index).copied().unwrap_or(0.0);
     let size = metrics.layout.sizes.get(index).copied().unwrap_or(0.0);
@@ -205,8 +190,6 @@ fn scale_of(index: usize, metrics: &DockMetrics) -> f64 {
     1.0 + growth / size
 }
 
-/// Moves each item as if its neighbours had grown in width, so the row
-/// spreads like a dock without animating layout.
 fn shift_of(index: usize, metrics: &DockMetrics) -> f64 {
     let count = metrics.layout.centers.len();
     let growths = (0..count).map(|other| growth_of(other, metrics));
@@ -233,7 +216,6 @@ fn label_style(index: usize, metrics: &DockMetrics) -> String {
     moved_style("translateY", -growth)
 }
 
-/// The tab grows from its foot.
 fn tab_style(index: usize, metrics: &DockMetrics) -> String {
     let scale = scale_of(index, metrics);
     if scale == 1.0 {
@@ -242,10 +224,6 @@ fn tab_style(index: usize, metrics: &DockMetrics) -> String {
     format!("transform:scale({scale});transform-origin:50% 100% 0")
 }
 
-/// Sends where a mouse or a pen is over the dock, from its left edge, with
-/// the items' places at rest: neither `offsetLeft` nor `offsetWidth` sees
-/// their transforms. It sends `null` when the pointer leaves, and stops
-/// once it receives anything.
 const FOLLOW_POINTER: &str = r#"
 const mark = await dioxus.recv();
 await new Promise(requestAnimationFrame);
@@ -266,24 +244,20 @@ await dioxus.recv();
 listeners.abort();
 "#;
 
-/// The number of the next dock of the app.
 static NEXT_DOCK: AtomicU64 = AtomicU64::new(0);
 
 fn next_dock_number() -> u64 {
     NEXT_DOCK.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The pointer over the dock, then the centers and the sizes of the items.
 type PointerReading = (f64, Vec<f64>, Vec<f64>);
 
-/// What the dock shares with its items.
 #[derive(Clone, Copy)]
 struct DockContext {
     metrics: Signal<DockMetrics>,
     magnifier: CopyValue<Magnifier>,
     is_playing: CopyValue<bool>,
     script: CopyValue<Option<Eval>>,
-    /// The items, in order, by the number each took when it came.
     items: Signal<Vec<usize>>,
     next_item: CopyValue<usize>,
 }
@@ -298,7 +272,6 @@ impl DockContext {
         number
     }
 
-    /// Follows the pointer for as long as the dock is on the page.
     async fn listen(self, number: u64, reduces_motion: ReadSignal<bool>) {
         let mut script = document::eval(FOLLOW_POINTER);
         let _ = script.send(number.to_string());
@@ -336,8 +309,6 @@ impl DockContext {
         }
     }
 
-    /// Draws at each frame until the springs rest. The task goes with the
-    /// dock.
     async fn play(self) {
         let mut frames = Frames::start();
         let mut magnifier = self.magnifier;
@@ -358,21 +329,12 @@ impl DockContext {
     }
 }
 
-/// Tabs drawn as a dock over the picture they change.
 #[component]
 pub fn MagnifiedDoc(
-    /// Classes for the box that holds the stage and the dock.
-    #[props(into)]
-    class: Option<String>,
-    /// The value chosen first.
-    #[props(into)]
-    default_value: String,
-    /// The chosen value, when the caller holds it.
-    #[props(into)]
-    value: Option<String>,
-    /// Runs with the new value each time the user chooses an item.
+    #[props(into)] class: Option<String>,
+    #[props(into)] default_value: String,
+    #[props(into)] value: Option<String>,
     on_value_change: Option<EventHandler<String>>,
-    /// A `MagnifiedDocStage` and a `MagnifiedDocDock`.
     children: Element,
 ) -> Element {
     let caller_class = class.unwrap_or_default();
@@ -389,23 +351,12 @@ pub fn MagnifiedDoc(
     }
 }
 
-/// The dock. Its items grow under the pointer and push their neighbours
-/// aside, on springs. They keep their size under reduced motion and touch.
 #[component]
 pub fn MagnifiedDocDock(
-    /// Classes for the dock.
-    #[props(into)]
-    class: Option<String>,
-    /// How many times its size the item under the pointer takes.
-    #[props(default = DEFAULT_MAGNIFICATION)]
-    magnification: f64,
-    /// How far the pointer reaches, in pixels.
-    #[props(default = DEFAULT_DISTANCE)]
-    distance: f64,
-    /// The name of the dock for screen readers.
-    #[props(into)]
-    aria_label: Option<String>,
-    /// The `MagnifiedDocItem`s.
+    #[props(into)] class: Option<String>,
+    #[props(default = DEFAULT_MAGNIFICATION)] magnification: f64,
+    #[props(default = DEFAULT_DISTANCE)] distance: f64,
+    #[props(into)] aria_label: Option<String>,
     children: Element,
 ) -> Element {
     let reduces_motion = use_prefers_reduced_motion();
@@ -425,7 +376,6 @@ pub fn MagnifiedDocDock(
         items: Signal::new(Vec::new()),
         next_item: CopyValue::new(0),
     });
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         is_mounted.set(true);
         spawn(dock.listen(number, reduces_motion));
@@ -457,19 +407,11 @@ pub fn MagnifiedDocDock(
     }
 }
 
-/// An item of the dock, which shows the picture of the same `value`.
 #[component]
 pub fn MagnifiedDocItem(
-    /// The value the item chooses.
-    #[props(into)]
-    value: String,
-    /// The name of the item, shown above it under the pointer or the focus.
-    #[props(into)]
-    label: String,
-    /// Classes for the item's button.
-    #[props(into)]
-    class: Option<String>,
-    /// The icon or the picture of the item.
+    #[props(into)] value: String,
+    #[props(into)] label: String,
+    #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
     let dock = use_context::<DockContext>();
@@ -479,7 +421,6 @@ pub fn MagnifiedDocItem(
         items.write().retain(|item| *item != number);
     });
     let TabLink { id, controls } = use_tab_link(&value);
-    // Read, not followed: the pointer's next move draws the items again.
     let items = dock.items.peek();
     let position = items.iter().position(|item| *item == number);
     drop(items);

@@ -14,7 +14,6 @@ struct Placement {
     far: &'static str,
 }
 
-/// A post always lands on the same placement, so its cover never changes between visits.
 const PLACEMENTS: &[Placement] = &[
     Placement {
         gem: "left-[24%] top-[52%]",
@@ -97,8 +96,6 @@ fn glyph_of(topic: TopicId) -> Element {
     }
 }
 
-/// The cover of a post: its topic's glyph on a plate in the topic's colour, with two ghost plates
-/// placed from the post's id.
 #[component]
 pub fn Cover(topic: TopicId, seed: &'static str, #[props(default)] size: CoverSize) -> Element {
     let series = topic_of(topic).series;

@@ -87,7 +87,6 @@ fn next_label_of(is_last_tip: bool) -> &'static str {
     "Next"
 }
 
-/// Short tips read one after another, then start over.
 #[component]
 pub fn Popover05() -> Element {
     let mut tip_index = use_signal(|| 0);
@@ -153,7 +152,6 @@ pub fn Popover05() -> Element {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(tip_index: usize, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -171,7 +169,6 @@ fn SwapRow(tip_index: usize, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow2(next_label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

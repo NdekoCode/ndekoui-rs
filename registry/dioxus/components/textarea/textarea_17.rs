@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field that keeps its height and scrolls instead of growing.
 #[component]
 pub fn Textarea17() -> Element {
     let id = use_id();

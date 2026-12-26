@@ -48,7 +48,6 @@ enum QueryCell {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct QueryError {
     message: &'static str,
-    /// The line of the query the message points at, counted from 1.
     line: usize,
 }
 
@@ -59,7 +58,6 @@ struct QueryRun {
     status: QueryStatus,
     columns: &'static [&'static str],
     rows: &'static [[QueryCell; 3]],
-    /// How long the query took, in milliseconds.
     ms: Option<u32>,
     error: Option<QueryError>,
 }
@@ -176,7 +174,6 @@ const FAILED_BROKEN: QueryRun = QueryRun {
     ..RUNNING_BROKEN
 };
 
-/// motion's default `easeOut`, which the bar's exit takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const PROGRESS_START: Target = Target {
@@ -427,7 +424,6 @@ fn progress_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     PROGRESS_MOTION
 }
 
-/// The error a run shows: only a failed run has one.
 fn shown_error_of(run: &QueryRun) -> Option<QueryError> {
     let has_failed = run.status == QueryStatus::Error;
     if !has_failed {
@@ -441,8 +437,6 @@ fn error_line_of(run: &QueryRun) -> Option<usize> {
     error.map(|error| error.line)
 }
 
-/// The alignment of a column's header: the alignment of its first shown
-/// cell, the start while no row has come.
 fn header_align_of(rows: &[[QueryCell; 3]], visible_count: usize, index: usize) -> &'static str {
     if visible_count == 0 {
         return align_of(None);
@@ -465,13 +459,8 @@ fn announcement_of(run: &QueryRun) -> String {
     format!("The query returned {rows} in {ms} milliseconds")
 }
 
-/// Where the script takes the mark of the notice it shakes.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Shakes the notice once from side to side with the Web Animations API,
-/// as motion plays `x: [0, -4, 4, -2, 0]`, each step on the same curve. The
-/// script runs in the page, since Dioxus desktop and mobile run Rust
-/// outside the webview.
 const NUDGE: &str = r#"
 await new Promise(requestAnimationFrame);
 const element = document.querySelector(`[data-ndekoui-nudge="__MARK__"]`);
@@ -484,14 +473,12 @@ const frames = offsets.map((offset) => ({ transform: `translateX(${offset}px)`, 
 element.animate(frames, { duration: 300 });
 "#;
 
-/// The number of the next notice shaken.
 static NEXT_NUDGE: AtomicU64 = AtomicU64::new(0);
 
 fn next_nudge_number() -> u64 {
     NEXT_NUDGE.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The notice's mark, once it has mounted, so a server render has none.
 fn nudge_mark_of(is_mounted: bool, number: u64) -> Option<String> {
     if !is_mounted {
         return None;
@@ -509,7 +496,6 @@ fn cell_class_of(cell: &QueryCell) -> String {
     cn(&[CELL, align])
 }
 
-/// The thin bar across the top that grows while the query runs.
 #[component]
 fn RunLine(is_running: bool) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -528,7 +514,6 @@ fn RunLine(is_running: bool) -> Element {
     }
 }
 
-/// The rows of a result as they arrive, numbers aligned to the end.
 #[component]
 fn ResultTable(
     columns: &'static [&'static str],
@@ -570,7 +555,6 @@ fn ResultTable(
     }
 }
 
-/// How many rows came back, and how long the query took.
 #[component]
 fn ResultFooter(run: QueryRun) -> Element {
     let row_count = run.rows.len();
@@ -593,13 +577,11 @@ fn ResultFooter(run: QueryRun) -> Element {
     }
 }
 
-/// Says where the query failed, with a way to see that line.
 #[component]
 fn ErrorNotice(error: QueryError, on_show_line: EventHandler<()>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let number = use_hook(next_nudge_number);
     let mut is_mounted = use_signal(|| false);
-    // Effects run once the page has the render, and never on the server.
     use_effect(move || {
         let has_mounted = is_mounted();
         if !has_mounted {
@@ -639,7 +621,6 @@ fn ErrorNotice(error: QueryError, on_show_line: EventHandler<()>) -> Element {
     }
 }
 
-/// One line of the query, its number and its coloured pieces.
 #[component]
 fn CodeLine(index: usize, line: &'static str, error_line: Option<usize>) -> Element {
     let number = index + 1;
@@ -666,7 +647,6 @@ fn CodeLine(index: usize, line: &'static str, error_line: Option<usize>) -> Elem
     }
 }
 
-/// The query, line by line, the failing line marked.
 #[component]
 fn QueryCode(sql: &'static str, error_line: Option<usize>) -> Element {
     rsx! {
@@ -683,8 +663,6 @@ fn QueryCode(sql: &'static str, error_line: Option<usize>) -> Element {
     }
 }
 
-/// A query's result: its status, the rows as they arrive or the error, and
-/// the query itself, with ways to copy both.
 #[component]
 fn QueryResult(
     run: QueryRun,
@@ -776,9 +754,6 @@ fn QueryResult(
     }
 }
 
-/// A SQL query that runs, returns its rows one by one, then fails on a
-/// second try: the result and the query sit in two tabs, the failing line
-/// marked, and the demonstration copies the query.
 #[component]
 pub fn Answer08() -> Element {
     let config = SessionConfig::new(reducer, INITIAL, RESTING, script(), LOOP_AFTER_MS);

@@ -21,8 +21,6 @@ const NEXT: &str = "gap-1 pe-2.5";
 
 const ELLIPSIS: &str = "text-muted-foreground flex size-8 items-center justify-center";
 
-/// A link drawn as a button stays a link for screen readers, as ndekoui's
-/// `Button` keeps it.
 const LINK_ROLE: &str = "link";
 
 const PREVIOUS_LABEL: &str = "Go to previous page";
@@ -33,19 +31,15 @@ const PREVIOUS_TEXT: &str = "Previous";
 
 const NEXT_TEXT: &str = "Next";
 
-/// The classes of a part: its own, then the caller's.
 fn classes_of(own: &str, class: Option<String>) -> String {
     let caller_classes = class.unwrap_or_default();
     cn(&[own, &caller_classes])
 }
 
-/// Whether the caller gave `name` through `attributes`.
 fn has_attribute(attributes: &[Attribute], name: &str) -> bool {
     attributes.iter().any(|attribute| attribute.name == name)
 }
 
-/// `attributes` with `name` set to `value` first, unless the caller gave
-/// its own, which then wins as it does after a spread in React.
 fn with_default(
     mut attributes: Vec<Attribute>,
     name: &'static str,
@@ -59,7 +53,6 @@ fn with_default(
     attributes
 }
 
-/// The current page link has an outline; the others are ghosts.
 fn variant_of(is_active: Option<bool>) -> ButtonVariant {
     let active = is_active.unwrap_or(false);
     if active {
@@ -68,7 +61,6 @@ fn variant_of(is_active: Option<bool>) -> ButtonVariant {
     ButtonVariant::Ghost
 }
 
-/// `aria-current="page"` on the current page link only.
 fn aria_current_of(is_active: Option<bool>) -> Option<&'static str> {
     let active = is_active.unwrap_or(false);
     if active {
@@ -77,7 +69,6 @@ fn aria_current_of(is_active: Option<bool>) -> Option<&'static str> {
     None
 }
 
-/// `true` or `false`, as React writes a boolean attribute.
 fn bool_text(value: bool) -> &'static str {
     if value {
         return "true";
@@ -85,9 +76,6 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
-/// Page navigation, as a `nav` landmark named "Pagination" unless
-/// `aria_label` names it otherwise. Each part takes its other attributes
-/// through `attributes`.
 #[component]
 pub fn Pagination(
     #[props(into)] class: Option<String>,
@@ -101,7 +89,6 @@ pub fn Pagination(
     }
 }
 
-/// The row of items.
 #[component]
 pub fn PaginationContent(
     #[props(into)] class: Option<String>,
@@ -114,7 +101,6 @@ pub fn PaginationContent(
     }
 }
 
-/// One place in the row: a link or an ellipsis.
 #[component]
 pub fn PaginationItem(
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
@@ -125,9 +111,6 @@ pub fn PaginationItem(
     }
 }
 
-/// A link to a page, drawn as a button: an outline on the current page
-/// (`is_active`), a ghost elsewhere. `is_disabled` keeps it from being
-/// followed and says so with `aria-disabled`.
 #[component]
 pub fn PaginationLink(
     #[props(into)] href: Option<String>,
@@ -166,7 +149,6 @@ pub fn PaginationLink(
     }
 }
 
-/// The link to the page before, a chevron then `label`.
 #[component]
 pub fn PaginationPrevious(
     #[props(into)] href: Option<String>,
@@ -193,7 +175,6 @@ pub fn PaginationPrevious(
     }
 }
 
-/// The link to the page after, `label` then a chevron.
 #[component]
 pub fn PaginationNext(
     #[props(into)] href: Option<String>,
@@ -220,8 +201,6 @@ pub fn PaginationNext(
     }
 }
 
-/// Stands for the pages the row leaves out. Hidden from assistive
-/// technology.
 #[component]
 pub fn PaginationEllipsis(
     #[props(into)] class: Option<String>,

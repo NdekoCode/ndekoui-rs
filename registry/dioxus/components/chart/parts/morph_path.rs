@@ -7,13 +7,10 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 
-/// The stroke of a line: 2px whatever the width of the plot, with round joins and ends.
 pub const LINE_STROKE: &str = "fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round]";
 
-/// How long a shape takes to glide to its new outline, in milliseconds.
 const MORPH_MS: f64 = 300.0;
 
-/// What is there on mount does not fade in: only a shape that replaced another one does.
 const SWAP_FADE: &str =
     "transition-opacity duration-200 ease-(--ease-out-strong) starting:opacity-0";
 
@@ -24,7 +21,6 @@ fn swap_fade_of(has_changed: bool) -> &'static str {
     ""
 }
 
-/// A piece of a path: a figure that glides, or the text between two figures.
 #[derive(Clone, Debug, PartialEq)]
 enum Piece {
     Figure(f64),
@@ -39,7 +35,6 @@ fn starts_figure(character: char, next: Option<char>) -> bool {
     is_digit || is_signed || is_point
 }
 
-/// The figures of a path and the text around them, in order.
 fn pieces_of(path: &str) -> Vec<Piece> {
     let characters: Vec<char> = path.chars().collect();
     let mut pieces = Vec::new();
@@ -87,7 +82,6 @@ fn same_shape(from: &[Piece], to: &[Piece]) -> bool {
     })
 }
 
-/// The outline `amount` of the way from one path to the other.
 fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     let mut path = String::new();
     for pair in from.iter().zip(to) {
@@ -104,8 +98,6 @@ fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     path
 }
 
-/// Glides the shown outline from `from` to `to` on the page's frames, or puts it there at once
-/// when the two outlines differ in structure, as motion does.
 async fn glide(mut shown: Signal<String>, from: String, to: String) {
     let from_pieces = pieces_of(&from);
     let to_pieces = pieces_of(&to);
@@ -128,17 +120,12 @@ async fn glide(mut shown: Signal<String>, from: String, to: String) {
     shown.set(to);
 }
 
-/// A shape that glides to its new outline when the data changes, as long as both outlines have the
-/// same number of points. Under reduced motion the new shape replaces the old one with a fade.
 #[component]
 pub fn MorphPath(
     #[props(into)] d: String,
-    /// True while the shape follows a hand: it is redrawn where the hand is, with no glide behind it.
-    #[props(default)]
-    is_instant: bool,
+    #[props(default)] is_instant: bool,
     #[props(into)] class: Option<String>,
     #[props(into)] style: Option<String>,
-    /// For a shape that is its own hit target.
     on_pointer_enter: Option<EventHandler<()>>,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

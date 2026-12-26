@@ -23,7 +23,6 @@ const LINK: &str = concat!(
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
 );
 
-/// What the submit button shows in each state.
 fn submit_view_of(state: SubmitState) -> SubmitView {
     match state {
         SubmitState::Sending => SubmitView {
@@ -44,7 +43,6 @@ fn submit_view_of(state: SubmitState) -> SubmitView {
     }
 }
 
-/// A short message with links to help, sent in place.
 #[component]
 pub fn Dialog10() -> Element {
     let mut submit_state: Signal<SubmitState> = use_signal(|| SubmitState::Idle);

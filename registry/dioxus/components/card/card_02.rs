@@ -23,7 +23,6 @@ use super::parts::sample_note::SampleNote;
 use super::parts::ticket::{TearDirection, TearLine, ticket_mask_of, ticket_outline_filter};
 use super::parts::use_card_demo::use_card_demo;
 
-/// One service a receipt offers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ReceiptService {
     pub id: &'static str,
@@ -32,8 +31,6 @@ pub struct ReceiptService {
     pub price: f64,
 }
 
-/// A receipt is a draft until Start project is pressed, and confirmed once
-/// the start went through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReceiptStatus {
     Draft,
@@ -43,8 +40,6 @@ pub enum ReceiptStatus {
 
 const TEAR: &str = "absolute inset-x-3 top-0";
 
-/// Under 18rem the status goes under the reference, so the client and the
-/// reference keep the whole width.
 const HEAD: &str = "bg-card grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-t-xl px-5 pt-5 pb-4 @2xs:grid-cols-[auto_minmax(0,1fr)_auto]";
 
 const HEAD_TEXT: &str = "col-start-2 truncate @max-2xs:whitespace-normal";
@@ -68,19 +63,14 @@ const CLIENT: &str = "Halden Works";
 
 const START_MS: u64 = 900;
 
-/// Long enough for the start to go through and for the confirmed receipt
-/// to be read.
 const CONFIRMED_HOLD_MS: f64 = 3100.0;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
 const START: &str = "start";
 
-/// Where the script takes the id of the receipt's title.
 const ID_SLOT: &str = "__ID__";
 
-/// Edit hides once the receipt is a draft again, so the focus moves first
-/// to Start project, which stays.
 const FOCUS_START: &str = r#"
 const receipt = document.querySelector(`[aria-labelledby="__ID__"]`);
 const start = receipt?.querySelector(".mt-4 > button:last-child");
@@ -160,7 +150,6 @@ fn morph_state_of(status: ReceiptStatus) -> MorphState {
     }
 }
 
-/// One service of the receipt, ticked in or left out.
 #[component]
 fn ServiceLine(
     service: ReceiptService,
@@ -194,7 +183,6 @@ fn ServiceLine(
     }
 }
 
-/// Draft or Confirmed, one badge becoming the other.
 #[component]
 fn StatusBadge(status: ReceiptStatus) -> Element {
     let is_confirmed = status == ReceiptStatus::Confirmed;
@@ -214,30 +202,19 @@ fn StatusBadge(status: ReceiptStatus) -> Element {
     }
 }
 
-/// A receipt cut like a ticket: the client, the services to tick, and the
-/// total, with Start project at its foot. Started, the lines lock until
-/// Edit takes it back to a draft.
 #[component]
 fn ServiceReceipt(
     #[props(into)] client: String,
-    /// What the receipt is for, with its number.
-    #[props(into)]
-    reference: String,
+    #[props(into)] reference: String,
     services: Vec<ReceiptService>,
     selected_ids: Vec<&'static str>,
     on_selected_change: EventHandler<(&'static str, bool)>,
     status: ReceiptStatus,
     on_start: EventHandler<()>,
-    /// Back to a draft, to change the selection after the start.
     on_edit: EventHandler<()>,
-    /// Says the prices are made up. Leave it out for real prices.
-    #[props(into)]
-    note: Option<String>,
-    /// The service line a demonstration ticks, shown held down.
+    #[props(into)] note: Option<String>,
     pressed_service_id: Option<&'static str>,
-    /// Shows Start project held down.
-    #[props(default)]
-    is_start_pressed: bool,
+    #[props(default)] is_start_pressed: bool,
 ) -> Element {
     let title_id = use_id();
     let total = total_of(&services, &selected_ids);
@@ -251,7 +228,6 @@ fn ServiceReceipt(
     let count_line = count_line_of(selected_count, services.len());
     let focus_script = FOCUS_START.replace(ID_SLOT, &title_id);
     let edit = move |_: MouseEvent| {
-        // The script needs no answer: it runs on its own.
         let _ = document::eval(&focus_script);
         on_edit.call(());
     };
@@ -381,7 +357,6 @@ fn first_selection() -> Vec<&'static str> {
     vec!["design", "build"]
 }
 
-/// Keeps `service_id` among the ticked services, or leaves it out.
 fn with_service(selected_ids: &mut Vec<&'static str>, service_id: &'static str, is_selected: bool) {
     selected_ids.retain(|selected_id| *selected_id != service_id);
     if is_selected {
@@ -399,9 +374,6 @@ fn announcement_of(status: ReceiptStatus, total: f64, count: usize) -> String {
     summary
 }
 
-/// A service receipt cut like a ticket: tick the services, read the total,
-/// start the project. The demonstration ticks two services, unticks one
-/// and starts the project.
 #[component]
 pub fn Card02() -> Element {
     let mut selected_ids = use_signal(first_selection);

@@ -16,10 +16,8 @@ use super::parts::use_peek::{use_hover, use_peek};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PaperFile {
     pub name: &'static str,
-    /// The kind and the size as they read: "PDF", "2.4 MB".
     pub kind: &'static str,
     pub size: &'static str,
-    /// When it last changed, as the card shows it: "Edited 2h ago".
     pub edited: &'static str,
 }
 
@@ -27,18 +25,12 @@ const FILE_GEM: &str = "--gem:var(--primary)";
 
 const STACK: &str = "group/stack @container relative block h-60 w-full cursor-pointer rounded-xl text-start outline-none transition-[scale] duration-150 ease-(--ease-out-strong) active:scale-[0.98] focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-4";
 
-/// A piece rises first and turns a moment later: the second delay is the
-/// one of its rotation.
 const MOVING: &str = "origin-bottom transition-[translate,rotate] duration-300 ease-(--ease-out-strong) [transition-delay:0ms,70ms]";
 
 const SHEET: &str = "bg-card hairline-ring ring-border absolute inset-x-14 bottom-4 flex h-32 flex-col gap-2 rounded-lg p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Two profile cards fan out side by side, so they narrow under 20rem to
-/// keep the names in the clear.
 const PROFILE: &str = "bg-card hairline-ring ring-border absolute bottom-24 flex h-14 w-36 items-center gap-2 rounded-lg p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)] @max-xs:w-32";
 
-/// Each sheet rests behind the card with its top showing, and has its own
-/// place in the fan.
 const SHEETS: [(&str, &str); 3] = [
     (
         "left",
@@ -98,23 +90,14 @@ fn shared_with_of(people: &[Person]) -> String {
     format!("shared with {list}")
 }
 
-/// A file with the papers and the people it is shared with tucked behind
-/// it. A look closer fans them out; a press keeps them fanned.
 #[component]
 fn PaperStack(
     file: PaperFile,
-    /// The people the file is shared with. The first two have their card
-    /// behind it.
     people: Vec<Person>,
-    /// Whether the stack stays fanned out once the pointer has left.
     is_pinned: bool,
     on_pinned_change: EventHandler<bool>,
-    /// Fans the stack out with no pointer on it, for a demonstration.
-    #[props(default)]
-    is_fanned: bool,
-    /// Shows the stack held down, for a demonstration that presses it.
-    #[props(default)]
-    is_pressed: bool,
+    #[props(default)] is_fanned: bool,
+    #[props(default)] is_pressed: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let peek = use_peek();
@@ -202,9 +185,6 @@ fn announcement_of(is_pinned: bool) -> String {
     "The papers are back behind the card".to_string()
 }
 
-/// A stack of papers behind a file card: a look closer fans the papers
-/// and the people it is shared with out, a press keeps them fanned. The
-/// demonstration fans it, pins it and lets it go.
 #[component]
 pub fn Card10() -> Element {
     let mut is_pinned = use_signal(|| false);
@@ -230,15 +210,11 @@ pub fn Card10() -> Element {
             })
             .enabled(!is_hovered),
     );
-    // Only a person's press is said: a pointer resting on the stack pauses
-    // the demonstration, and that pause must stay silent.
     let pin_from_stack = move |next_is_pinned: bool| {
         is_pinned.set(next_is_pinned);
         let message = announcement_of(next_is_pinned);
         announcement.set(message);
     };
-    // A pointer on the piece only pauses the demonstration: its fan holds
-    // then, and lets go once a person took over.
     let holds_demo_pose = demo.is_autoplaying() || is_hovered;
     let is_demo_fanned = is_fanned() && holds_demo_pose;
     let is_pressed = pressed().is_some();

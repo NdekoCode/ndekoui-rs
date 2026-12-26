@@ -96,7 +96,6 @@ pub const EMPLOYEES: &[Employee] = &[
     },
 ];
 
-/// A column of the employee tables, in their order.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum EmployeeColumn {
     Name,
@@ -124,7 +123,6 @@ pub const EMPLOYEE_COLUMNS: [EmployeeColumn; 10] = [
     EmployeeColumn::Performance,
 ];
 
-/// The width of a column before it is resized, as TanStack Table's default.
 pub const DEFAULT_COLUMN_SIZE: f64 = 150.0;
 
 const SHORT_MONTHS: [&str; 12] = [
@@ -150,7 +148,6 @@ pub fn is_figure_column(column: EmployeeColumn) -> bool {
     column == EmployeeColumn::Balance
 }
 
-/// The alignment of a column's head and cells: figures sit right.
 pub fn align_class_of(column: EmployeeColumn) -> &'static str {
     if is_figure_column(column) {
         return "text-right tabular-nums";
@@ -183,7 +180,6 @@ pub fn performance_text(performance: Performance) -> &'static str {
     }
 }
 
-/// The rank of a performance, lowest first.
 pub fn performance_rank(performance: Performance) -> u8 {
     match performance {
         Performance::Poor => 0,
@@ -205,7 +201,6 @@ fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// An ISO date as a medium US date, such as `Mar 14, 2021`.
 pub fn day_of(iso_date: &str) -> String {
     let Some(date) = CalendarDate::parse_iso(iso_date) else {
         return iso_date.to_string();
@@ -215,7 +210,6 @@ pub fn day_of(iso_date: &str) -> String {
     format!("{month} {}, {}", date.day(), date.year())
 }
 
-/// What a cell of `column` shows for `employee`.
 pub fn employee_cell(employee: &'static Employee, column: EmployeeColumn) -> Element {
     match column {
         EmployeeColumn::Name => rsx! {

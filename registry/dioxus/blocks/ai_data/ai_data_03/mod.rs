@@ -35,8 +35,6 @@ const LIST: &str = "w-full @3xl:flex @3xl:w-80 @3xl:shrink-0";
 
 const PANE: &str = "min-w-0 flex-1 @3xl:sticky @3xl:top-8 @3xl:flex @3xl:self-start";
 
-/// Focuses what the selector finds in the block whose autoplay mark it
-/// receives, once the page has drawn the change.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -44,9 +42,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Once the page has drawn the opened conversation, focuses its heading
-/// when the row that opened it is out of the page: a narrow page hides the
-/// list while a conversation is open.
 const FOCUS_HEADING_IF_ROW_HIDDEN: &str = r#"
 const [mark, id] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -62,12 +57,8 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Where `FOCUS_NEXT_STEP` takes the autoplay mark of the block.
 const MARK_SLOT: &str = "__MARK__";
 
-/// Sends the focus to what can be done next when Send, about to leave with
-/// the draft, holds it: the next conversation, or else Reopen. It reads the
-/// focus at once, before the page drops the button.
 const FOCUS_NEXT_STEP: &str = r#"
 const root = document.querySelector(`[data-ndekoui-autoplay="${__MARK__}"]`);
 const send = root?.querySelector("[data-send]");
@@ -81,8 +72,6 @@ if (send && send === document.activeElement) {
 }
 "#;
 
-/// Focuses the draft field once the page has drawn it, with the caret after
-/// its last character.
 const FOCUS_DRAFT_END: &str = r#"
 const mark = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -97,8 +86,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// A narrow page shows the list until a conversation is opened. A wide one
-/// shows both.
 fn list_visibility_of(is_reading: bool) -> &'static str {
     if is_reading {
         return "hidden";
@@ -117,8 +104,6 @@ fn row_selector_of(id: &str) -> String {
     format!("[data-row=\"{id}\"]")
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: &str) {
     let Some(mark) = mark else {
         return;
@@ -152,9 +137,6 @@ fn focus_draft_end(mark: Option<String>) {
     let _ = script.send(mark);
 }
 
-/// An inbox an agent already sorted by topic and drafted a reply for: a
-/// person opens a conversation, rewrites, edits or sends the draft, then
-/// reopens it or moves on to the next one that waits.
 #[component]
 pub fn AiData03() -> Element {
     let session = use_session(SessionConfig::new(
@@ -184,9 +166,6 @@ pub fn AiData03() -> Element {
     let list_class = cn(&[LIST, list_visibility_of(state.is_reading)]);
     let pane_class = cn(&[PANE, pane_visibility_of(state.is_reading)]);
     let total = CONVERSATIONS.len();
-    // On a narrow page the list leaves when a conversation opens and takes
-    // the pressed row with it: the focus then goes to the heading of the
-    // conversation. On a wide page the row keeps it.
     let open = move |id: &'static str| {
         session.act(InboxAction::Opened(id));
         focus_heading_if_row_hidden(session.mark(), id);
@@ -196,8 +175,6 @@ pub fn AiData03() -> Element {
         let selector = row_selector_of(selected_id);
         focus_later(session.mark(), &selector);
     };
-    // Send leaves with the draft once the reply is gone: a focus that sat
-    // on it goes to what can be done next.
     let deliver = move |id: &'static str| {
         focus_next_step(session.mark());
         session.act(InboxAction::Delivered(id));
@@ -237,7 +214,6 @@ pub fn AiData03() -> Element {
         session.act(InboxAction::Opened(conversation.id));
         focus_later(session.mark(), PANE_HEADING);
     };
-    // A reply on its way belongs to the round it was sent in.
     let replay = move |_: ()| {
         timeouts.clear_all();
         session.restart();
@@ -288,9 +264,6 @@ pub fn AiData03() -> Element {
                                 on_open: open,
                             }
                         }
-                        // The pane is drawn again for each conversation, as
-                        // the React item keys it by id; the list keeps its
-                        // rows.
                         div { class: pane_class,
                             for id in [selected_id] {
                                 ReadingPane {

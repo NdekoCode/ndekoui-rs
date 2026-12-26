@@ -17,7 +17,6 @@ fn slot_label_of(index: i32) -> Option<String> {
     Some(format!("Character {position} of {}", CODE_LENGTH))
 }
 
-/// Four code slots joined into one control.
 #[component]
 pub fn Input44() -> Element {
     let number_value = usize::try_from(CODE_LENGTH).unwrap_or_default();

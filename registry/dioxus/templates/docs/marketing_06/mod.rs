@@ -42,13 +42,8 @@ use self::session::{
 
 const COPIED_FOR_MS: u64 = 1600;
 
-/// The width of the `@3xl` container step, where the sidebar takes the place of the sheet.
 const SIDEBAR_FROM_REM: f64 = 48.0;
 
-/// Follows the scroll of the template's frame at most once a frame, and sends the id of the
-/// heading being read when it changes: the first heading of the page, or the last one that rose
-/// above 96px from the top of the frame. It takes the template's autoplay mark, and stops at its
-/// next message.
 const FOLLOW_READING: &str = r#"
 const mark = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-autoplay="${mark}"] [data-frame]`);
@@ -90,10 +85,6 @@ cancelAnimationFrame(pending);
 frame.removeEventListener("scroll", follow);
 "#;
 
-/// Scrolls the template's frame to a heading, landing it 64px under the top of the frame, just
-/// under the read line, or at once to the top when no heading is named, then focuses the heading
-/// when asked. It takes the template's autoplay mark, the heading's id or null, the scroll
-/// behaviour and whether to focus.
 const SCROLL_FRAME: &str = r#"
 const [mark, headingId, behavior, shouldFocus] = await dioxus.recv();
 const frame = document.querySelector(`[data-ndekoui-autoplay="${mark}"] [data-frame]`);
@@ -117,8 +108,6 @@ if (shouldFocus) {
 }
 "#;
 
-/// Focuses what a selector finds in the template, once the page has drawn the change. It takes
-/// the template's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -127,7 +116,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// The id a heading carries in the page, unique for each copy of the template.
 fn heading_id_of(base_id: &str, heading_id: &str) -> String {
     format!("{base_id}-{heading_id}")
 }
@@ -139,7 +127,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> &'static str {
     "smooth"
 }
 
-/// The heading a scroll goes to, none for the top of the page.
 fn target_of(heading_id: &'static str) -> Option<&'static str> {
     if heading_id == TOP {
         return None;
@@ -154,7 +141,6 @@ fn doc_page_of(route: Route) -> Option<&'static DocPageContent> {
     Some(page_of(page_id))
 }
 
-/// The heading the rail marks, once the page it belongs to is the one on screen.
 fn active_heading_of(page: &'static DocPageContent, active_id: &'static str) -> &'static str {
     let is_on_page = page.sections.iter().any(|section| section.id == active_id);
     if is_on_page {
@@ -163,7 +149,6 @@ fn active_heading_of(page: &'static DocPageContent, active_id: &'static str) -> 
     page.sections[0].id
 }
 
-/// Scrolls the frame of the template `mark` names to the heading of `heading_id`, or to the top.
 fn scroll_frame_to(
     mark: Option<String>,
     heading_id: Option<&'static str>,
@@ -177,7 +162,6 @@ fn scroll_frame_to(
     let _ = script.send((mark, heading_id, behavior, should_focus));
 }
 
-/// Focuses the element `selector` finds in the template, once the page has drawn the change.
 fn focus_later(mark: Option<String>, selector: &'static str) {
     let Some(mark) = mark else {
         return;
@@ -186,7 +170,6 @@ fn focus_later(mark: Option<String>, selector: &'static str) {
     let _ = script.send((mark, selector));
 }
 
-/// Marks each heading the script reads, when it belongs to the page on screen.
 async fn name_read_heading(
     mut script: Eval,
     session: Session<DocsState, DocsAction>,
@@ -223,7 +206,6 @@ fn follow_reading(
     running
 }
 
-/// Tells a running script to stop.
 fn stop_script(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -234,8 +216,6 @@ fn stop_script(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// Product docs: a home with a search over every page, pages with their contents, a sidebar that
-/// a sheet holds on narrow screens, and an install section for each package manager.
 #[component]
 pub fn Marketing06() -> Element {
     let session = use_session(SessionConfig::new(
@@ -265,7 +245,6 @@ pub fn Marketing06() -> Element {
     let can_replay = session.is_finished() && !is_autoplaying;
     let message = spoken_unless(is_autoplaying, &state.spoken).to_string();
     let search_id = format!("{base_id}-search");
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&mark,), move |(mark,)| {
         stop_script(reading);
         let Some(mark) = mark else {
@@ -296,8 +275,6 @@ pub fn Marketing06() -> Element {
         command_timer.schedule(move || session.act(DocsAction::CommandReset), COPIED_FOR_MS);
     });
     use_effect(reset_command);
-    // The page changes under the pointer of a person, so the keyboard starts reading from the top
-    // of the new one.
     let start_reading = move || focus_later(session.mark(), "[data-frame]");
     let open_page = move |page_id: PageId| {
         let route = Route::Page(page_id);
@@ -334,7 +311,6 @@ pub fn Marketing06() -> Element {
             session.take_over();
         }
     };
-    // A jump also hands the focus to the heading, so the keyboard reads on from there.
     let jump_to = move |heading_id: &'static str| {
         let behavior = scroll_behavior_of(should_reduce_motion());
         scroll_frame_to(session.mark(), Some(heading_id), behavior, true);

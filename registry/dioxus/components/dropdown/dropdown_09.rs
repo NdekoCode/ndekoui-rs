@@ -24,7 +24,6 @@ fn Shortcut(keys: &'static [&'static str]) -> Element {
     }
 }
 
-/// Icons, shortcuts and submenus holding a radio group and checkboxes.
 #[component]
 pub fn Dropdown09() -> Element {
     let mut framework = use_signal(|| "nextjs".to_string());

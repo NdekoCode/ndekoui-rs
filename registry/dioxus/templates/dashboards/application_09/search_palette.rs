@@ -22,8 +22,6 @@ fn heading_of(group: &NavGroup) -> &'static str {
     label
 }
 
-/// The search of the top bar: an icon on narrow screens, a field with its
-/// shortcut on wide ones. Both open the palette.
 #[component]
 pub fn SearchTrigger(on_open: EventHandler<()>) -> Element {
     let field_class = cn(&[CONTROL_RECIPE, SEARCH_FIELD]);
@@ -47,8 +45,6 @@ pub fn SearchTrigger(on_open: EventHandler<()>) -> Element {
     }
 }
 
-/// The palette: review the requests while some wait, go to a page, or
-/// find an agent.
 #[component]
 pub fn SearchPalette(
     open: bool,

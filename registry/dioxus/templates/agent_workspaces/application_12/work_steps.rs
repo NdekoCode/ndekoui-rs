@@ -56,8 +56,6 @@ fn written_hunks_of(file_id: FileId, hunks_done: usize) -> Vec<Hunk> {
     own.collect()
 }
 
-/// A file wears the strongest thing known about it: changed, then where the
-/// bug is, then read.
 fn mark_of(file_id: FileId, hunks: &[Hunk], is_cause_known: bool) -> FileMark {
     if !hunks.is_empty() {
         return FileMark::Modified;
@@ -128,8 +126,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// A choice holds only while the agent stays in the state it was made in:
-/// once the agent starts or stops working, the list follows it again.
 fn open_of(choice: Option<(bool, bool)>, is_working: bool) -> bool {
     let Some((was_working, is_open)) = choice else {
         return is_working;
@@ -146,8 +142,6 @@ fn read_files_of(files_read: usize) -> Vec<FileId> {
     ids.collect()
 }
 
-/// Open while the agent works, so each mark is seen as it changes, then
-/// folded into one line.
 #[component]
 fn FileList(
     files_read: usize,
@@ -221,9 +215,6 @@ fn is_cause_known_in(steps: &[StepRun]) -> bool {
     status == Some(CallStatus::Done)
 }
 
-/// One step of the run, with its time, what it found and, while reading,
-/// the files it read. The line under the title fades in again when the
-/// step ends.
 #[component]
 fn StepRow(
     run: StepRun,
@@ -290,8 +281,6 @@ fn StepRow(
     }
 }
 
-/// Steps arrive at the end of the list, where nothing sits under them yet,
-/// so a fade is enough.
 #[component]
 pub fn WorkSteps(
     steps: Vec<StepRun>,

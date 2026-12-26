@@ -11,8 +11,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenuTrigger,
 };
 
-/// A help button that opens links to the documentation, support and
-/// contact.
 #[component]
 pub fn InfoMenu() -> Element {
     let trigger_class = cn(&[

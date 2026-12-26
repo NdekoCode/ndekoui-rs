@@ -1,5 +1,3 @@
-/// What sending does to an address: a new invitation, the e-mail again for
-/// a pending one, nothing for a member or a typo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AddressState {
     New,
@@ -14,7 +12,6 @@ pub struct AddressEntry {
     pub state: AddressState,
 }
 
-/// The glyph an address chip shows before the address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AddressGlyph {
     Clock,
@@ -29,7 +26,6 @@ pub struct AddressLook {
     pub hint: &'static str,
 }
 
-/// The addresses of the team, and the ones invited already.
 pub struct AddressContext<'a> {
     pub member_emails: &'a [&'a str],
     pub pending_emails: &'a [&'a str],
@@ -62,7 +58,6 @@ pub fn look_of(state: AddressState) -> AddressLook {
     }
 }
 
-/// The characters JavaScript's `\s` matches.
 fn is_js_space(character: char) -> bool {
     matches!(
         character,
@@ -83,8 +78,6 @@ fn is_separator(character: char) -> bool {
     is_space || is_punctuation
 }
 
-/// Whether `value` reads as an e-mail address: no spaces, one `@`, and a
-/// dot inside the part after it.
 pub fn is_email(value: &str) -> bool {
     let has_space = value.chars().any(is_js_space);
     if has_space {
@@ -110,9 +103,6 @@ fn normalize_address(value: &str) -> String {
     trimmed.to_lowercase()
 }
 
-/// The addresses in what was typed or pasted, without repeats. When the
-/// text holds an address, the words around it are names copied from a mail
-/// client and are left out.
 pub fn split_addresses(text: &str) -> Vec<String> {
     let tokens = text.split(is_separator);
     let holds_an_address = text.contains('@');

@@ -47,8 +47,6 @@ fn worked_tint_of(is_tracked: bool) -> &'static str {
     ""
 }
 
-/// Up to three avatars of the people on a task, a count of the others, and
-/// their names for screen readers.
 #[component]
 fn AssigneeStack(assignee_ids: Vec<&'static str>) -> Element {
     let people = people_of(&assignee_ids);
@@ -83,8 +81,6 @@ fn AssigneeStack(assignee_ids: Vec<&'static str>) -> Element {
     }
 }
 
-/// The content of a card, shared by the card in its lane and the card under
-/// the pointer.
 #[component]
 pub fn TaskCardBody(task: BoardCard) -> Element {
     let priority = priority_of(task.priority);

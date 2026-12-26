@@ -1,7 +1,5 @@
 use std::f64::consts::PI;
 
-/// `Sm` is 20px and sits beside a label, `Md` is 40px and fits a button,
-/// `Lg` is 96px and stands alone.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SoundRingSize {
     Sm,
@@ -10,7 +8,6 @@ pub enum SoundRingSize {
     Lg,
 }
 
-/// The square, the bars and their reach of one size of ring.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RingSpec {
     pub px: f64,
@@ -20,8 +17,6 @@ pub struct RingSpec {
     pub width: f64,
 }
 
-/// A bar at full scale ends at the edge of the square: inner plus length
-/// is half of it.
 pub fn ring_spec_of(size: SoundRingSize) -> RingSpec {
     match size {
         SoundRingSize::Sm => RingSpec {
@@ -48,27 +43,20 @@ pub fn ring_spec_of(size: SoundRingSize) -> RingSpec {
     }
 }
 
-/// One turn of the peak round the ring at its base speed: the level makes
-/// it shorter or longer.
 pub const LAP_MS: f64 = 1800.0;
 
 const REST_SCALE: f64 = 0.22;
 
 const REST_OPACITY: f64 = 0.32;
 
-/// A peak is a smooth hump that falls to nothing this many bars away on
-/// each side.
 const REACH_BARS: f64 = 5.0;
 
 const PEAK_LIFT: f64 = 0.88;
 
 const ECHO_LIFT: f64 = 0.36;
 
-/// The echo comes half a lap after the peak, straight across the ring.
 const ECHO_SHARE_OF_LAP: f64 = 0.5;
 
-/// Under reduced motion the peak stands this share of the ring clockwise
-/// from the top.
 const STILL_PEAK_SHARE: f64 = 0.15;
 
 fn wrapped_gap(first: f64, second: f64, bars: f64) -> f64 {
@@ -89,9 +77,6 @@ fn hump_of(distance: f64) -> f64 {
     lifted / 2.0
 }
 
-/// How high a bar stands, from 0 at rest to 1 at full height, at a place
-/// of its lap counted in bars. A lap starts at rest, so a bar that has not
-/// begun its lap yet is already in the right pose.
 fn lift_at(place: f64, bars: f64) -> f64 {
     let echo_offset = bars * ECHO_SHARE_OF_LAP;
     let echo_center = REACH_BARS + echo_offset;
@@ -118,7 +103,6 @@ fn lifted_from(rest: f64, lift: f64) -> f64 {
     rest + climb
 }
 
-/// The transform and opacity of a bar at one lift.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BarPose {
     pub transform: String,
@@ -166,16 +150,12 @@ fn is_needed_knot(lifts: &[f64], knot: usize) -> bool {
     is_edge || is_near_lift
 }
 
-/// One keyframe of a bar's lap.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LapKeyframe {
     pub offset: f64,
     pub pose: BarPose,
 }
 
-/// The lap of one bar, shared by every bar of the ring: a knot per bar
-/// along the lap, where the stretches of rest between the two humps need
-/// no knot of their own.
 pub fn lap_keyframes_of(spec: RingSpec) -> Vec<LapKeyframe> {
     let lifts = lap_lifts_of(spec.bars);
     let bars = spec.bars as f64;
@@ -191,7 +171,6 @@ pub fn lap_keyframes_of(spec: RingSpec) -> Vec<LapKeyframe> {
     keyframes
 }
 
-/// The keyframes as the JSON `element.animate` reads.
 pub fn keyframes_json_of(keyframes: &[LapKeyframe]) -> String {
     let mut written = Vec::new();
     for keyframe in keyframes {
@@ -206,8 +185,6 @@ pub fn keyframes_json_of(keyframes: &[LapKeyframe]) -> String {
     format!("[{joined}]")
 }
 
-/// Each bar starts its lap a bar later than the one before it, so the
-/// peak turns clockwise.
 pub fn lap_delay_of(index: usize, bars: usize) -> f64 {
     let share = index as f64 / bars as f64;
     share * LAP_MS
@@ -228,7 +205,6 @@ fn bar_style_of(index: usize, spec: RingSpec, lift: f64) -> String {
     )
 }
 
-/// The style of a bar at rest.
 pub fn rest_style_of(index: usize, spec: RingSpec) -> String {
     bar_style_of(index, spec, 0.0)
 }
@@ -241,14 +217,11 @@ fn still_lift_of(index: usize, bars: usize) -> f64 {
     lift_at(place, count)
 }
 
-/// The pose of a bar under reduced motion: the ring stands on one frame
-/// of its lap and stays there.
 pub fn still_style_of(index: usize, spec: RingSpec) -> String {
     let lift = still_lift_of(index, spec.bars);
     bar_style_of(index, spec, lift)
 }
 
-/// The style of the ring's square.
 pub fn ring_style_of(spec: RingSpec) -> String {
     let px = spec.px;
     format!("width:{px}px;height:{px}px")

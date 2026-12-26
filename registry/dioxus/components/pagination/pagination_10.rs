@@ -61,12 +61,10 @@ struct Range {
     last_row: i32,
 }
 
-/// The label the trigger shows for one row's value.
 fn rows_per_page_entry_item_label(row: &RowsPerPageEntry) -> ItemLabel {
     ItemLabel::new(row.value.to_string(), row.label)
 }
 
-/// The labels the trigger shows for the values of `ROWS_PER_PAGE`.
 fn rows_per_page_item_labels() -> Vec<ItemLabel> {
     ROWS_PER_PAGE
         .iter()
@@ -74,7 +72,6 @@ fn rows_per_page_item_labels() -> Vec<ItemLabel> {
         .collect()
 }
 
-/// Rows per page, the visible row range and arrows to the first and last page.
 #[component]
 pub fn Pagination10() -> Element {
     let mut rows_per_page = use_signal(|| 25);

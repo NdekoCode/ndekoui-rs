@@ -15,7 +15,6 @@ use crate::components::ui::select::{
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// 1 July 1980, in days since 1970-01-01.
 const FIRST_MONTH_DAYS: i64 = 3834;
 
 const TRIGGER: &str = "w-fit font-medium";
@@ -30,12 +29,10 @@ fn first_month() -> CalendarDate {
     CalendarDate::from_days_since_epoch(FIRST_MONTH_DAYS)
 }
 
-/// The caption as wide as the card.
 fn caption_edge_to_edge() -> Vec<(DayPickerPart, String)> {
     vec![(DayPickerPart::MonthCaption, "mx-0".to_string())]
 }
 
-/// Hands the picker the month's index or the year picked.
 fn emit_change(on_change: EventHandler<i32>, value: Option<String>) {
     let Some(text) = value else {
         return;
@@ -52,7 +49,6 @@ fn item_label_of(option: &DropdownOption) -> ItemLabel {
     ItemLabel::new(value, label)
 }
 
-/// The labels the trigger shows for the choices.
 fn item_labels_of(options: &[DropdownOption]) -> Vec<ItemLabel> {
     options.iter().map(item_label_of).collect()
 }
@@ -64,8 +60,6 @@ fn growing_of(grow: bool) -> &'static str {
     ""
 }
 
-/// A caption's month or year as a select; `grow` lets it take the room
-/// left.
 fn calendar_select(props: DropdownProps, grow: bool) -> Element {
     let DropdownProps {
         value,
@@ -99,7 +93,6 @@ fn calendar_select(props: DropdownProps, grow: bool) -> Element {
     }
 }
 
-/// The month's select, which takes the room the year's leaves.
 fn month_select(props: DropdownProps) -> Element {
     calendar_select(props, true)
 }
@@ -108,7 +101,6 @@ fn year_select(props: DropdownProps) -> Element {
     calendar_select(props, false)
 }
 
-/// The two selects side by side.
 fn selects_nav(props: DropdownNavProps) -> Element {
     rsx! {
         div { class: SELECTS_NAV, {props.children} }
@@ -123,8 +115,6 @@ fn month_and_year_selects() -> CaptionDropdowns {
     }
 }
 
-/// A month to pick one day whose caption is a month select and a year
-/// select, from July 1980 to the end of this year.
 #[component]
 pub fn CalendarDatePicker11() -> Element {
     let today = use_hook(clock_today);

@@ -18,8 +18,6 @@ use super::session::{
     verdict_of,
 };
 
-/// Moves the focus from the focused row to the row `step` away, when
-/// there is one.
 const MOVE_BETWEEN_ROWS: &str = r#"
 const step = await dioxus.recv();
 const active = document.activeElement;
@@ -166,8 +164,6 @@ fn CaseRow(
     let row_label = row_label_of(entry, candidate, mark);
     let production_status = outcome_status_of(entry.production.outcome);
     let detail = use_presence(is_open, motion);
-    // The arrow keys walk the rows; Tab still reaches the buttons inside an
-    // open case.
     let move_between_rows = move |event: KeyboardEvent| {
         let step = step_of(&event.key());
         if step == 0 {
@@ -229,8 +225,6 @@ fn CaseRow(
     }
 }
 
-/// The suite's cases with the production and candidate result of each; a
-/// row opens the case under it on a narrow screen.
 #[component]
 pub fn CaseGrid(
     state: EvalState,

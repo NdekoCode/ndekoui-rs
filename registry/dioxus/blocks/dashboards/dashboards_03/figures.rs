@@ -37,7 +37,6 @@ pub struct Goal {
     pub done: u32,
     pub planned: u32,
     pub share: f64,
-    /// Where the team should be by today, as a share of the plan. `None` once the sprint is over.
     pub expected_share: Option<f64>,
     pub verdict: String,
     pub time_line: String,

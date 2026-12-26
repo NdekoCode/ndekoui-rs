@@ -21,9 +21,6 @@ const SHELL: &str = "bg-card hairline-ring ring-foreground/12 has-[textarea:focu
 
 const FIELD: &str = "placeholder:text-muted-foreground/75 field-sizing-content max-h-[8lh] min-h-[2lh] resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
 
-/// Opens the file picker, or empties it once its files are read so the
-/// same file can be picked again. It takes the picker's mark and what to
-/// do.
 const PICKER: &str = r#"
 const [mark, action] = await dioxus.recv();
 const input = document.querySelector(`[data-ndekoui-file-input="${mark}"]`);
@@ -37,8 +34,6 @@ if (action === "open") {
 input.value = "";
 "#;
 
-/// The nudge of a refused request, as motion's `x` keyframes over 0.28
-/// seconds.
 const NUDGE: &str = r#"
 const selector = await dioxus.recv();
 const hint = document.querySelector(selector);
@@ -99,13 +94,11 @@ fn run_picker(mark: &str, action: &'static str) {
     let _ = script.send((mark.to_string(), action));
 }
 
-/// Why the composer refused, nudged each time it refuses again.
 #[component]
 fn HintLine(id: String, hint: Hint) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let selector = format!("[id=\"{id}\"]");
     let mut is_mounted = use_signal(|| false);
-    // Effects run after mount, and never on the server.
     use_effect(move || {
         if !is_mounted() {
             return;
@@ -127,8 +120,6 @@ fn HintLine(id: String, hint: Hint) -> Element {
     }
 }
 
-/// Nothing is uploaded here: a picked file is only listed, by its name and
-/// its size.
 #[component]
 pub fn Composer(
     draft: String,
@@ -165,10 +156,7 @@ pub fn Composer(
     let send_press = pressed_solid_of(pressed == Some("send"));
     let send_class = cn(&["ms-auto", send_press]);
     let described_by = described_by_of(has_hint, &hint_id);
-    // The server leaves the empty field without a value, as React does;
-    // once mounted, the field's value follows the draft.
     let shown_value = is_mounted().then_some(draft);
-    // The picker's mark is written once the page runs, as React writes none.
     let shown_mark = is_mounted().then(|| picker_mark.clone());
     let open_mark = picker_mark.clone();
 
@@ -307,7 +295,6 @@ pub fn Composer(
     }
 }
 
-/// Said in place of the composer on a session that only shows a summary.
 #[component]
 pub fn ReadOnlyNote(on_new_session: EventHandler<()>) -> Element {
     rsx! {

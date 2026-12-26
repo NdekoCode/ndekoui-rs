@@ -12,32 +12,12 @@ use crate::components::ui::button::Button;
 
 const DEFAULT_COUNT: f64 = 9.0;
 
-/// Where the scene takes how many threads come in from each edge.
 const COUNT_SLOT: &str = "__COUNT__";
 
-/// The scene method that finds the target by a CSS selector and follows
-/// its box.
 const FOLLOW: &str = "follow";
 
-/// The scene method that sends a light out along every thread.
 const PULSE: &str = "pulse";
 
-/// The threads, as page JavaScript that builds the scene and gives it
-/// back, after `MATH_JS` and `SEEDED_JS`; `centreIn` comes with the stage.
-///
-/// Half the threads come in from the left edge and half from the right,
-/// each at an even place on its edge, strayed a little, and all gather
-/// through the target. A thread runs level from its edge, bends, and runs
-/// level again into its place in the bundle. The threads tighten as the
-/// pointer nears the target and part around the pointer. A pulse sends a
-/// light out from the target along every thread, its tail fading behind
-/// it; under reduced motion it lights every thread at once and fades. The
-/// loop runs while the hand moves or a light travels.
-///
-/// Dioxus cannot hand an element to the page, so `follow(selector)` finds
-/// the target a frame later, once the page has its mark, aims the threads
-/// at it and aims them again each time its box changes, as React's effect
-/// does. `pulse()` sends a light.
 const THREAD_SCENE_JS: &str = r#"
 const MIN_COUNT = 3;
 const MAX_COUNT = 16;
@@ -527,24 +507,17 @@ fn scene_of(count: f64) -> String {
     format!("{MATH_JS}{SEEDED_JS}{scene}")
 }
 
-/// The CSS selector of an element by its scene mark.
 fn selector_of(mark: &str) -> String {
     format!("[data-ndekoui-scene=\"{mark}\"]")
 }
 
-/// Long enough for a light to reach the edges and fade before the
-/// demonstration presses again.
 const BETWEEN_PULSES_MS: f64 = 2600.0;
 
-/// The control the demonstration presses.
 const LIGHT: &str = "light";
 
-/// Threads that gather through one button, which sends a light along
-/// them. The band presses it while nobody else does.
 #[component]
 pub fn Background12() -> Element {
     let threads = use_stage_handle();
-    // No script runs on the button: the mark only lets the threads find it.
     let target = use_scene(None);
     let (pressed, press) = use_press::<&'static str>();
     let lead = PRESS_LEAD_MS as f64;
@@ -577,30 +550,13 @@ pub fn Background12() -> Element {
     }
 }
 
-/// Hairline threads that come in from the left and right edges and gather
-/// through one element. They are in place from the start, tighten as the
-/// pointer nears the target and part around the pointer, and a pulse,
-/// through `handle`, sends a light out along every one. One canvas, drawn
-/// only while something moves. It fills its parent, which must be
-/// positioned. Under reduced motion the threads stand still, and a pulse
-/// lights them all at once and fades.
 #[component]
 fn Threads(
     #[props(into)] class: Option<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. A
-    /// light takes it.
-    #[props(into, default = DEFAULT_HUE.to_string())]
-    hue: String,
-    /// How many threads come in from each edge.
-    #[props(default = DEFAULT_COUNT)]
-    count: f64,
-    /// The CSS selector of the element the threads gather through, once it
-    /// is on the page.
+    #[props(into, default = DEFAULT_HUE.to_string())] hue: String,
+    #[props(default = DEFAULT_COUNT)] count: f64,
     target: Option<String>,
-    /// The threads tighten as the pointer nears the target, and part
-    /// around the pointer.
-    #[props(default = true)]
-    interactive: bool,
+    #[props(default = true)] interactive: bool,
     handle: StageHandle,
 ) -> Element {
     let scene = scene_of(count);

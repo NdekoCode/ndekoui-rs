@@ -3,27 +3,20 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{Spring, SpringOptions};
 use ndekoui_dioxus::time::{Frames, now_ms};
 
-/// The zoom's spring, over `useSpring`'s own rest thresholds.
 const ZOOM_SPRING: SpringOptions = SpringOptions {
     rest_speed: Some(0.01),
     rest_delta: Some(0.001),
     ..SpringOptions::physical(400.0, 40.0, 1.0)
 };
 
-/// The zoom as motion's `useSpring` moves it, followed as
-/// `useMotionValueEvent(spring, 'change', setZoom)` follows it: `set`
-/// springs there from where it is, at its speed, and `jump` puts it there
-/// at once.
 #[derive(Clone, Copy)]
 pub struct ZoomSpring {
     value: Signal<f64>,
-    /// The spring under way, with the time it began.
     glide: CopyValue<Option<(Spring, f64)>>,
     settling: Signal<Option<Task>>,
 }
 
 impl ZoomSpring {
-    /// The zoom, followed as it moves.
     pub fn value(&self) -> f64 {
         let value = self.value;
         value()
@@ -48,7 +41,6 @@ impl ZoomSpring {
         settling.set(Some(task));
     }
 
-    /// The speed of the spring under way, in zoom per second.
     fn velocity(&self) -> f64 {
         let glide = *self.glide.peek();
         let Some((spring, started_at)) = glide else {
@@ -69,7 +61,6 @@ impl ZoomSpring {
     }
 }
 
-/// Moves the zoom along the spring, a frame at a time, until it is done.
 async fn settle(zoom: ZoomSpring, spring: Spring) {
     let mut frames = Frames::start();
     while let Some(elapsed) = frames.next().await {
@@ -85,7 +76,6 @@ async fn settle(zoom: ZoomSpring, spring: Spring) {
     }
 }
 
-/// `useSpring(initial)` with the zoom's spring.
 pub fn use_zoom_spring(initial: f64) -> ZoomSpring {
     let value = use_signal(|| initial);
     let glide = use_hook(|| CopyValue::new(None));

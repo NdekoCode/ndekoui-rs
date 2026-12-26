@@ -47,7 +47,6 @@ pub const OPENING: Opening = Opening {
     href: "#",
 };
 
-/// Invented people.
 pub const MEMBERS: &[Member] = &[
     Member {
         id: "clara",

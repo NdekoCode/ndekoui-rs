@@ -39,8 +39,6 @@ fn footer_of(flow: Flow) -> &'static str {
     }
 }
 
-/// Sign in, create an account and reset a password on one page: each flow
-/// links to the others and the card swaps from one to the next.
 #[component]
 pub fn Application04() -> Element {
     let mut flow = use_signal(|| Flow::SignIn);

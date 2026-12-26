@@ -33,9 +33,6 @@ const PILL: &str = "bg-primary text-primary-foreground flex h-4 min-w-4 items-ce
 
 const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] relative mx-auto min-h-[30rem] max-w-3xl rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Sends `true` at each press outside the wrapper of the trigger, until it receives anything
-/// else. It takes the block's autoplay mark first, and listens with a script since Dioxus
-/// desktop and mobile run Rust outside the webview.
 const FOLLOW_OUTSIDE_PRESS: &str = r#"
 const mark = await dioxus.recv();
 const closeFromOutside = (event) => {
@@ -52,7 +49,6 @@ await dioxus.recv();
 document.removeEventListener("pointerdown", closeFromOutside);
 "#;
 
-/// Gives the focus back to the trigger of the block whose autoplay mark it receives.
 const FOCUS_TRIGGER: &str = r#"
 const mark = await dioxus.recv();
 document.querySelector(`[data-ndekoui-autoplay="${mark}"] [aria-haspopup="dialog"]`)?.focus();
@@ -104,7 +100,6 @@ fn pill_start_of(should_reduce_motion: bool) -> Target {
     PILL_HIDDEN
 }
 
-/// The panel scales in from its corner and leaves faster than it came.
 fn panel_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let start = panel_start_of(should_reduce_motion);
     PresenceMotion {
@@ -146,8 +141,6 @@ fn is_note_pressed(pressed: Option<&str>, note_id: &str) -> bool {
     pressed_id == Some(note_id)
 }
 
-/// The count the pill shows: the current one, or the last one while the pill leaves, as React
-/// keeps a leaving child's last render.
 fn use_kept_count(unread: usize) -> usize {
     let mut kept = use_hook(|| CopyValue::new(unread));
     if unread > 0 {
@@ -158,7 +151,6 @@ fn use_kept_count(unread: usize) -> usize {
 
 type NewsSession = Session<NewsState, NewsAction>;
 
-/// Starts listening for presses outside the wrapper of the trigger.
 fn follow_outside_press(mark: String, session: NewsSession) -> Eval {
     let running = document::eval(FOLLOW_OUTSIDE_PRESS);
     let _ = running.send(mark);
@@ -166,7 +158,6 @@ fn follow_outside_press(mark: String, session: NewsSession) -> Eval {
     running
 }
 
-/// Closes the panel at each press outside the script sends.
 async fn close_on_outside_press(mut script: Eval, session: NewsSession) {
     loop {
         let received = script.recv::<bool>().await;
@@ -177,7 +168,6 @@ async fn close_on_outside_press(mut script: Eval, session: NewsSession) {
     }
 }
 
-/// Tells the script to stop listening.
 fn stop_listening(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -188,8 +178,6 @@ fn stop_listening(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// The open list of notes, scaling in from its corner: Mark all read, the notes, and the line
-/// that says when all is read.
 fn news_panel_of(
     presence: Presence,
     panel_id: String,
@@ -255,9 +243,6 @@ fn news_panel_of(
     }
 }
 
-/// A What’s new button in an app header: its pill counts the unread notes and rolls down as
-/// they are read; its panel lists the notes, marks them all read and closes on Escape or a
-/// press outside.
 #[component]
 pub fn Changelog03() -> Element {
     let session = use_session(SessionConfig::new(
@@ -284,7 +269,6 @@ pub fn Changelog03() -> Element {
     let panel = use_presence(is_open, panel_motion_of(should_reduce_motion()));
     let pill = use_presence(has_unread, pill_motion_of(should_reduce_motion()));
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     let follow = use_reactive((&listens_outside, &mark), move |(listens_outside, mark)| {
         stop_listening(script);
         if !listens_outside {

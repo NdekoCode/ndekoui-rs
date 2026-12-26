@@ -109,8 +109,6 @@ const INCOMING: [LiveEvent; 4] = [
     },
 ];
 
-/// The updates that arrived but are not shown yet, newest first, and how
-/// many of the incoming ones have arrived.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Inbox {
     pending: Vec<LiveEvent>,
@@ -150,7 +148,6 @@ const FADE_HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The fade of a row or a pill under reduced motion, and of `Up to date`.
 const FADE: PresenceMotion = PresenceMotion {
     initial: FADE_HIDDEN,
     animate: Target {
@@ -191,7 +188,6 @@ fn slide_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     SLIDE_PRESENCE
 }
 
-/// The pill that counts the updates scales in; `Up to date` only fades.
 fn pill_motion_of(is_pending: bool, should_reduce_motion: bool) -> PresenceMotion {
     if !is_pending {
         return FADE;
@@ -230,7 +226,6 @@ fn update_word_of(count: usize) -> &'static str {
     "new updates"
 }
 
-/// What the header shows: the pill keeps the count it had while it leaves.
 #[derive(Clone, Copy, PartialEq)]
 struct Pill {
     pending_count: usize,
@@ -273,8 +268,6 @@ fn LiveRow(event: LiveEvent, presence: PresenceRow, motion: PresenceMotion) -> E
     }
 }
 
-/// The pill that reveals the waiting updates, or `Up to date`, each
-/// entering and leaving its place.
 #[component]
 fn PillRow(
     is_pending: bool,
@@ -314,8 +307,6 @@ fn PillRow(
     }
 }
 
-/// A workspace feed that receives updates live: a pill counts the ones
-/// waiting, and a click slides them in at the top.
 #[component]
 pub fn Activity05() -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

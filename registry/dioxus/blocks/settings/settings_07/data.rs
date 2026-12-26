@@ -8,7 +8,6 @@ pub enum PlanId {
 }
 
 impl PlanId {
-    /// The plan's name in radio values and data attributes.
     pub fn value(self) -> &'static str {
         match self {
             Self::Starter => "starter",
@@ -22,7 +21,6 @@ impl PlanId {
 pub struct Plan {
     pub id: PlanId,
     pub name: &'static str,
-    /// Dollars a month.
     pub price: u32,
     pub seats: u32,
     pub line: &'static str,
@@ -35,7 +33,6 @@ pub enum MeterId {
     Runs,
 }
 
-/// What each plan includes of one meter.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Included {
     pub starter: f64,
@@ -44,7 +41,6 @@ pub struct Included {
 }
 
 impl Included {
-    /// What `plan` includes.
     pub fn of(self, plan: PlanId) -> f64 {
         match plan {
             PlanId::Starter => self.starter,
@@ -59,7 +55,6 @@ pub struct Meter {
     pub id: MeterId,
     pub label: &'static str,
     pub used: f64,
-    /// What the plan includes, so the meters follow a change of plan.
     pub included: Included,
     pub unit: &'static str,
     pub decimals: u8,
@@ -73,7 +68,6 @@ pub enum CardBrand {
 }
 
 impl CardBrand {
-    /// The network's name, as a sentence says it.
     pub fn name(self) -> &'static str {
         match self {
             Self::Visa => "Visa",
@@ -82,7 +76,6 @@ impl CardBrand {
         }
     }
 
-    /// The network's mark.
     pub fn slug(self) -> BrandSlug {
         match self {
             Self::Visa => BrandSlug::Visa,
@@ -106,7 +99,6 @@ pub enum InvoiceStatus {
 }
 
 impl InvoiceStatus {
-    /// The status as the saved file writes it.
     pub fn value(self) -> &'static str {
         match self {
             Self::Paid => "paid",
@@ -119,7 +111,6 @@ impl InvoiceStatus {
 pub struct Invoice {
     pub id: &'static str,
     pub date: &'static str,
-    /// Dollars.
     pub amount: f64,
     pub status: InvoiceStatus,
     pub lines: &'static [&'static str],
@@ -133,7 +124,6 @@ pub const RENEWAL_DAY: &str = "30 Nov";
 
 pub const USAGE_RESETS_ON: &str = "1 Dec";
 
-/// From this share of what the plan includes, a meter turns to the warning pair.
 pub const NEAR_LIMIT_SHARE: f64 = 0.8;
 
 pub const PLANS: &[Plan] = &[
@@ -199,7 +189,6 @@ pub const METERS: &[Meter] = &[
     },
 ];
 
-/// The card on file when the page loads.
 pub fn starting_card() -> Card {
     Card {
         brand: CardBrand::Visa,

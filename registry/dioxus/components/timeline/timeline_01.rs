@@ -33,7 +33,6 @@ const DOT: &str = concat!(
     "group-data-completed/timeline-item:border-primary group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:scale-100 group-data-completed/timeline-item:duration-300",
 );
 
-/// Milestone titles on a vertical line, the first three done.
 #[component]
 pub fn Timeline01() -> Element {
     let number_value = 3u32;

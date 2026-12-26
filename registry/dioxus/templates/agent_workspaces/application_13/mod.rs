@@ -30,14 +30,10 @@ use self::session::{Decision, RUN_MS, START_MS, StartAction, sent_run_id_of, ses
 use self::session_sidebar::SessionSidebar;
 use self::suggestions::Suggestions;
 
-/// The width of the `@3xl` container variant: under it the recent sessions
-/// live in a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const MAIN: &str = "bg-background @3xl:hairline-ring @3xl:ring-border relative flex min-w-0 flex-1 flex-col overflow-hidden @3xl:rounded-xl @3xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Focuses what a selector finds in the block, once the page has drawn the
-/// change. It takes the block's autoplay mark and the selector.
 const FOCUS_LATER: &str = r#"
 const [mark, selector] = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -46,8 +42,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Focuses the prompt with the caret after its last character, once the
-/// page has drawn the change. It takes the block's autoplay mark.
 const FOCUS_PROMPT_END: &str = r#"
 const mark = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -62,8 +56,6 @@ requestAnimationFrame(() => {
 });
 "#;
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a page that is not inert has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -71,8 +63,6 @@ fn inert_of(is_inert: bool) -> Option<bool> {
     None
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(mark: Option<String>, selector: String) {
     let Some(mark) = mark else {
         return;
@@ -93,10 +83,6 @@ fn run_selector_of(id: &str) -> String {
     format!("[data-run=\"{id}\"]")
 }
 
-/// The start screen of an agent workspace: a prompt with files, a model
-/// and a mode, tasks to start from, the runs under way and the past
-/// sessions. Nothing calls a network: a real agent plugs in where a prompt
-/// is sent and where a run that waits is answered.
 #[component]
 pub fn Application13() -> Element {
     let config = session();
@@ -116,8 +102,6 @@ pub fn Application13() -> Element {
         session.on_mounted(event.clone());
         narrow.on_mounted(event);
     };
-    // The run of a sent prompt starts, then ends: a backend would send
-    // these two events itself.
     let send = move |()| {
         let current = session.state();
         session.act(StartAction::Sent);
@@ -153,8 +137,6 @@ pub fn Application13() -> Element {
         focus_prompt_at_end(session.mark());
     };
     let start_new_session = move |()| fill_prompt(String::new());
-    // The two buttons leave the row, so the focus goes to the row, which
-    // now says what was decided.
     let decide = move |(id, decision): (String, Decision)| {
         session.act(StartAction::Decided(id.clone(), decision));
         focus_later(session.mark(), run_selector_of(&id));

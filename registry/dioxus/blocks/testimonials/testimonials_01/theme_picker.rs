@@ -60,7 +60,6 @@ fn choice_class_of(choice: Choice, pressed: Option<ThemeChoice>) -> String {
     cn(&[ITEM, pressed_look])
 }
 
-/// The themes a visitor can light in the quotes, one at a time, each with its count.
 #[component]
 pub fn ThemePicker(
     value: ThemeChoice,
@@ -69,7 +68,6 @@ pub fn ThemePicker(
 ) -> Element {
     let key = choice_key_of(value);
     let pressed_values = vec![key.to_string()];
-    // Pressing the chosen theme again would leave nothing pressed: the choice stays.
     let change = move |next_values: Vec<String>| {
         let Some(next_value) = next_values.first() else {
             return;

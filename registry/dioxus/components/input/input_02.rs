@@ -3,7 +3,6 @@ use dioxus::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A field whose label carries a required mark.
 #[component]
 pub fn Input02() -> Element {
     rsx! {

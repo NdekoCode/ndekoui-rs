@@ -16,7 +16,6 @@ use crate::components::ui::label::Label;
 const ICON_TILE: &str =
     "keycap-3d text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg";
 
-/// Card number, expiry and CVC that format as you type.
 #[component]
 pub fn Dialog16() -> Element {
     let id = use_id();

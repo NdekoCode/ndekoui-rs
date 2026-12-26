@@ -1,7 +1,6 @@
 use super::data::{NODES, NodeId, PortType, node_of};
 use super::session::Wire;
 
-/// A wide canvas reads from left to right. A phone reads from top to bottom.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Orientation {
     Across,
@@ -14,7 +13,6 @@ pub struct Point {
     pub y: f64,
 }
 
-/// A box of the plane: its top left corner and its size.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Rect {
     pub x: f64,
@@ -27,22 +25,17 @@ const NODE_WIDTH: f64 = 216.0;
 
 const NODE_HEIGHT: f64 = 168.0;
 
-/// The room between two nodes along the pipeline, where their wire runs.
 const GAP: f64 = 40.0;
 
-/// How far every other node steps aside, so a wire curves instead of running straight.
 const ASIDE: f64 = 48.0;
 
-/// The ports of a wide canvas sit on the first line of the node, beside its types.
 const PORT_INSET: f64 = 18.0;
 
-/// How far a wire runs straight out of a port before it turns.
 const MIN_REACH: f64 = 28.0;
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct NodePlace {
     pub rect: Rect,
-    /// Where its wire arrives. The first node takes no input.
     pub input: Option<Point>,
     pub output: Point,
 }
@@ -57,7 +50,6 @@ pub struct PlacedWire {
 
 #[derive(Clone, PartialEq)]
 pub struct GraphLayout {
-    /// One place for each node, in the order of `NODES`.
     places: [NodePlace; 5],
     pub wires: Vec<PlacedWire>,
     pub bounds: Rect,
@@ -184,7 +176,6 @@ fn wire_id_of(link: &Wire) -> String {
     format!("{from}:{to}")
 }
 
-/// Everything the canvas draws, worked out from the nodes and their wires alone.
 pub fn layout_of(links: &[Wire], orientation: Orientation) -> GraphLayout {
     let places = NODES.map(|node| node_place_of(node.id, orientation));
     let mut wires = Vec::new();
@@ -219,7 +210,6 @@ fn contains(rect: Rect, point: Point, reach: f64) -> bool {
     is_inside_x && is_inside_y
 }
 
-/// The node under a point of the canvas, with some reach around it so a wire lands easily.
 pub fn node_at(layout: &GraphLayout, point: Point, reach: f64) -> Option<NodeId> {
     let found = NODES
         .iter()

@@ -85,7 +85,6 @@ fn tab_id_of(document_id: &str) -> String {
     format!("legal-01-tab-{document_id}")
 }
 
-/// The labels the trigger shows for the documents.
 fn document_labels() -> Vec<ItemLabel> {
     let labels = DOCUMENTS
         .iter()
@@ -93,8 +92,6 @@ fn document_labels() -> Vec<ItemLabel> {
     labels.collect()
 }
 
-/// A new document starts at its title, so a reader deep in the last one does not land mid-text.
-/// It takes the id of the article; the title stops 32px under the top of the window.
 const BRING_INTO_VIEW: &str = r#"
 const articleId = await dioxus.recv();
 const top = document.getElementById(articleId)?.getBoundingClientRect().top ?? 0;
@@ -175,7 +172,6 @@ fn DocumentBody(document_id: &'static str) -> Element {
     }
 }
 
-/// One document of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(document_id: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -190,9 +186,6 @@ fn SwapRow(document_id: &'static str, presence: PresenceRow, motion: PresenceMot
     }
 }
 
-/// Terms, privacy and cookie policies in one page: a vertical list of documents whose indicator
-/// travels to the open one, each document with a short summary, and an index whose marker follows
-/// the section being read.
 #[component]
 pub fn Legal01() -> Element {
     let mut document_id = use_signal(|| DOCUMENTS[0].id);

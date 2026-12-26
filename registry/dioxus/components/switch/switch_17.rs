@@ -30,7 +30,6 @@ fn SupabaseMark() -> Element {
     }
 }
 
-/// A switch card for an integration, led by its logo on a key cap.
 #[component]
 pub fn Switch17() -> Element {
     let id = use_id();

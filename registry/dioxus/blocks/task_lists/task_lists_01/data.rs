@@ -1,6 +1,3 @@
-//! The tasks, people, statuses, priorities, types and labels the list
-//! starts from.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum StatusId {
     InProgress,
@@ -11,7 +8,6 @@ pub enum StatusId {
 }
 
 impl StatusId {
-    /// The status as the React demo names it, for menu and filter values.
     pub fn value(self) -> &'static str {
         match self {
             Self::InProgress => "in_progress",
@@ -33,7 +29,6 @@ pub enum PriorityId {
 }
 
 impl PriorityId {
-    /// The priority as the React demo names it, for menu and filter values.
     pub fn value(self) -> &'static str {
         match self {
             Self::Urgent => "urgent",
@@ -54,7 +49,6 @@ pub enum IssueTypeId {
 }
 
 impl IssueTypeId {
-    /// The type as the React demo names it, for filter values.
     pub fn value(self) -> &'static str {
         match self {
             Self::Task => "task",
@@ -104,8 +98,6 @@ pub struct SubTaskCount {
     pub total: u32,
 }
 
-/// A task of the list. Its number is its identity: React's id is always
-/// `mos-` and the number.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Task {
     pub number: u32,
@@ -254,7 +246,6 @@ pub const LABELS: [Label; 6] = [
     },
 ];
 
-/// A task of the first list, with fixed text.
 struct TaskSeed {
     number: u32,
     title: &'static str,
@@ -502,7 +493,6 @@ fn task_of(seed: &TaskSeed) -> Task {
     }
 }
 
-/// The tasks the list starts with.
 pub fn first_tasks() -> Vec<Task> {
     let tasks = TASKS.iter().map(task_of);
     tasks.collect()

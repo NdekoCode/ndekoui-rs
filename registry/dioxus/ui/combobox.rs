@@ -62,8 +62,6 @@ const LIST: &str = "outline-none";
 
 const ITEM: &str = "pr-8";
 
-/// The box around the input and its chips, drawn like a control. Its other
-/// attributes reach the `<div>`.
 #[component]
 pub fn ComboboxInputGroup(
     #[props(into)] class: Option<String>,
@@ -82,9 +80,6 @@ pub fn ComboboxInputGroup(
     }
 }
 
-/// The text field that filters the list. Its other attributes reach the
-/// `<input>`. `onkeydown` runs first on a key and, by returning `true`,
-/// keeps the field's own handling from running.
 #[component]
 pub fn ComboboxInput(
     #[props(into)] class: Option<String>,
@@ -105,8 +100,6 @@ pub fn ComboboxInput(
     }
 }
 
-/// A small button beside the input that opens the list, a chevron unless
-/// `children` draw something else.
 #[component]
 pub fn ComboboxTrigger(
     #[props(into)] class: Option<String>,
@@ -137,16 +130,11 @@ fn draw_or_chevron(children: Option<Element>) -> Element {
     drawn
 }
 
-/// A trigger drawn like the select trigger: it shows the chosen value or
-/// the placeholder and opens the list. Put the `ComboboxInput` inside
-/// `ComboboxContent` to search from the popup.
 #[component]
 pub fn ComboboxSelectTrigger(
     #[props(into)] class: Option<String>,
     #[props(default)] size: ControlSize,
-    /// Shown while nothing is chosen. Ignored when children are given.
-    #[props(into)]
-    placeholder: Option<String>,
+    #[props(into)] placeholder: Option<String>,
     #[props(default)] disabled: bool,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
     children: Option<Element>,
@@ -184,7 +172,6 @@ fn chosen_value(children: Option<Element>, placeholder: Option<String>) -> Eleme
     drawn
 }
 
-/// A button that clears the value, named by `label`.
 #[component]
 pub fn ComboboxClear(
     #[props(into)] class: Option<String>,
@@ -204,7 +191,6 @@ pub fn ComboboxClear(
     }
 }
 
-/// The row of chips, one per chosen value, with the input at its end.
 #[component]
 pub fn ComboboxChips(
     #[props(into)] class: Option<String>,
@@ -223,7 +209,6 @@ pub fn ComboboxChips(
     }
 }
 
-/// One chosen value, drawn as a chip.
 #[component]
 pub fn ComboboxChip(
     #[props(into)] class: Option<String>,
@@ -242,7 +227,6 @@ pub fn ComboboxChip(
     }
 }
 
-/// The button inside a chip that takes its value out.
 #[component]
 pub fn ComboboxChipRemove(
     #[props(into)] class: Option<String>,
@@ -262,7 +246,6 @@ pub fn ComboboxChipRemove(
     }
 }
 
-/// The popup that opens below the input, as wide as its anchor.
 #[component]
 pub fn ComboboxContent(
     #[props(into)] class: Option<String>,
@@ -294,7 +277,6 @@ pub fn ComboboxContent(
     }
 }
 
-/// The text the popup shows while the query keeps no item.
 #[component]
 pub fn ComboboxEmpty(
     #[props(into)] class: Option<String>,
@@ -313,8 +295,6 @@ pub fn ComboboxEmpty(
     }
 }
 
-/// The list of items: `each` draws one item from each item the query
-/// keeps, or `children` draw the items.
 #[component]
 pub fn ComboboxList(
     #[props(into)] class: Option<String>,
@@ -335,7 +315,6 @@ pub fn ComboboxList(
     }
 }
 
-/// One item of the list, marked while it holds a chosen value.
 #[component]
 pub fn ComboboxItem(
     #[props(into)] value: String,
@@ -361,7 +340,6 @@ pub fn ComboboxItem(
     }
 }
 
-/// Items that belong together, for assistive technology.
 #[component]
 pub fn ComboboxGroup(children: Element) -> Element {
     rsx! {
@@ -369,7 +347,6 @@ pub fn ComboboxGroup(children: Element) -> Element {
     }
 }
 
-/// The heading of a `ComboboxGroup`, which names it.
 #[component]
 pub fn ComboboxGroupLabel(#[props(into)] class: Option<String>, children: Element) -> Element {
     let caller_classes = class.unwrap_or_default();
@@ -379,7 +356,6 @@ pub fn ComboboxGroupLabel(#[props(into)] class: Option<String>, children: Elemen
     }
 }
 
-/// A line between groups of items.
 #[component]
 pub fn ComboboxSeparator(#[props(into)] class: Option<String>) -> Element {
     let caller_classes = class.unwrap_or_default();

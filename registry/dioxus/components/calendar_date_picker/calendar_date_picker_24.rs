@@ -43,7 +43,6 @@ const PRICE: &str = "text-muted-foreground group-data-selected:text-primary-fore
 
 const GOOD_PRICE: &str = "text-success-foreground group-data-selected:text-primary-foreground";
 
-/// The first day with a price: the prices run for 180 days from it.
 #[derive(Clone, Copy)]
 struct PricesFrom(CalendarDate);
 
@@ -57,8 +56,6 @@ fn pricing_class_names() -> Vec<(DayPickerPart, String)> {
     ]
 }
 
-/// A price from 80 to 200 that looks random but is the same for a day on
-/// every render.
 fn price_of_day(day_index: i64) -> i64 {
     let index = day_index as f64;
     let angle = index * WAVE_STEP;
@@ -72,7 +69,6 @@ fn price_of_day(day_index: i64) -> i64 {
     LOWEST_PRICE + whole_offset
 }
 
-/// The day's price, none outside the 180 priced days.
 fn price_on(date: CalendarDate, prices: Option<PricesFrom>) -> Option<i64> {
     let PricesFrom(first_day) = prices?;
     let day_index = date.days_since(first_day);
@@ -83,8 +79,6 @@ fn price_on(date: CalendarDate, prices: Option<PricesFrom>) -> Option<i64> {
     Some(price_of_day(day_index))
 }
 
-/// The days without a price: before the first priced day and after the
-/// last.
 fn unpriced_days(first_day: CalendarDate) -> Vec<Matcher> {
     let last_index = PRICED_DAYS - 1;
     let last_day = first_day.add_days(last_index);
@@ -98,7 +92,6 @@ fn good_price_tone_of(is_good_price: bool) -> &'static str {
     ""
 }
 
-/// The price under a day's number, green under 100.
 fn price_tag_of(price: i64) -> Element {
     let is_good_price = price < GOOD_PRICE_THRESHOLD;
     let tone = good_price_tone_of(is_good_price);
@@ -110,8 +103,6 @@ fn price_tag_of(price: i64) -> Element {
     }
 }
 
-/// A day's button content: its number over its price. It runs while the
-/// day's button draws, so it reads the prices without a hook.
 fn priced_day(date: CalendarDate) -> Element {
     let prices = try_consume_context::<PricesFrom>();
     let price = price_on(date, prices);
@@ -126,7 +117,6 @@ fn priced_day(date: CalendarDate) -> Element {
     }
 }
 
-/// Two months to pick one day of the next 180, each day showing its price.
 #[component]
 pub fn CalendarDatePicker24() -> Element {
     let today = use_hook(clock_today);

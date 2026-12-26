@@ -9,23 +9,16 @@ fn formatter() -> NumberFormat {
     formatter.unwrap_or_else(|error| panic!("the default number format is invalid: {error}"))
 }
 
-/// `Math.round`: a half goes up.
 fn rounded(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
 }
 
-/// A number that counts to each new value on a spring, in whole numbers.
-/// Under reduced motion it shows the new value at once.
 #[component]
 pub fn AnimatedNumber(
-    /// The number to show.
     value: f64,
     #[props(into)] class: Option<String>,
-    /// The spring the number counts on: its duration, in seconds, and its
-    /// bounce, or its physics.
-    #[props(default)]
-    spring_options: SpringOptions,
+    #[props(default)] spring_options: SpringOptions,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();

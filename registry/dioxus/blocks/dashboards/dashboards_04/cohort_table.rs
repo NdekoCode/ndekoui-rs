@@ -18,11 +18,8 @@ const RING: &str = "ring-foreground ring-offset-card pointer-events-none absolut
 
 const CAPTION: &str = "Share of each weekly sign-up cohort still subscribed, week by week. Use the arrow keys to move between weeks and cohorts.";
 
-/// Where the script below takes the key of the cell it focuses.
 const KEY_SLOT: &str = "__KEY__";
 
-/// Puts the focus on a cell of the table that holds the focus now, once the page has drawn it. A
-/// script moves the focus, since Dioxus desktop and mobile run Rust outside the page.
 const FOCUS_CELL: &str = r#"
 const table = document.activeElement?.closest("table");
 requestAnimationFrame(() => {
@@ -54,7 +51,6 @@ fn focus_cell(selection: Selection) {
     let _ = document::eval(&source);
 }
 
-/// The ring around the selected cell, travelling to the next one as a `layoutId` does.
 #[component]
 fn SelectionRing(marks: TravelGroup, transition: Transition) -> Element {
     let ring = use_travel(marks, transition);
@@ -68,7 +64,6 @@ fn SelectionRing(marks: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// One week of a cohort: a shaded button, or a dashed slot for a week still to come.
 #[component]
 fn WeekCell(
     cohort: &'static Cohort,
@@ -120,7 +115,6 @@ fn WeekCell(
     }
 }
 
-/// One sign-up week: its label, its size and a cell per week since.
 #[component]
 fn CohortRow(
     cohort: &'static Cohort,
@@ -156,8 +150,6 @@ fn CohortRow(
     }
 }
 
-/// The retention grid: one row per sign-up week, one cell per week since. The arrow keys move the
-/// selection, staying on weeks that already happened.
 #[component]
 pub fn CohortTable(
     mode: DisplayMode,

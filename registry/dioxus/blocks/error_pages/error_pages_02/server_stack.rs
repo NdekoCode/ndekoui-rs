@@ -25,7 +25,6 @@ const VENT_XS: [i32; 3] = [140, 146, 152];
 
 const FILL_MOTION: &str = "transition-[fill] duration-300";
 
-/// A running light before its first blink, as its `initial`.
 const LIGHT_FIRST_STYLE: &str = "opacity:0.25";
 
 const BLINK_SECONDS: f64 = 0.9;
@@ -77,7 +76,6 @@ fn tone_of(index: usize, status: LoadStatus) -> PlateTone {
     PlateTone::Ok
 }
 
-/// A light that blinks while a retry is really on its way.
 #[component]
 fn RunningLight(x: i32, y: i32, index: usize) -> Element {
     let looped = use_keyframe_loop(&blink_of(index));
@@ -175,8 +173,6 @@ fn Plate(top: i32, tone: PlateTone) -> Element {
     }
 }
 
-/// Three servers, the middle one failing: its lights run while a retry is on its way and turn
-/// green once the page is back.
 #[component]
 pub fn ServerStack(status: LoadStatus) -> Element {
     rsx! {

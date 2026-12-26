@@ -10,11 +10,8 @@ use super::data::{EDITORS, Editor, EditorId};
 
 const THUMB: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ring-foreground/10 dark:bg-foreground/[0.09] dark:ring-foreground/15";
 
-/// A choice of an `OptionSwitch`: its value and its label.
 pub type Choice = (&'static str, &'static str);
 
-/// The editor a change presses: the first of `next_values`, when it is one
-/// of the editors.
 fn picked_editor_of(next_values: &[String]) -> Option<EditorId> {
     let next_value = next_values.first()?;
     let editor = EDITORS
@@ -23,8 +20,6 @@ fn picked_editor_of(next_values: &[String]) -> Option<EditorId> {
     Some(editor.id)
 }
 
-/// The choice a change presses: the first of `next_values`, when it is one
-/// of `choices`.
 fn picked_choice_of(choices: &[Choice], next_values: &[String]) -> Option<&'static str> {
     let next_value = next_values.first()?;
     let choice = choices
@@ -33,7 +28,6 @@ fn picked_choice_of(choices: &[Choice], next_values: &[String]) -> Option<&'stat
     Some(choice.0)
 }
 
-/// The editor's mark, or its initial on a tile when the mark set has none.
 #[component]
 fn EditorMark(editor: Editor) -> Element {
     if let Some(brand) = editor.brand {
@@ -46,7 +40,6 @@ fn EditorMark(editor: Editor) -> Element {
     }
 }
 
-/// The editors as tiles, the raised thumb travelling to the one picked.
 #[component]
 pub fn EditorTiles(value: EditorId, on_value_change: EventHandler<EditorId>) -> Element {
     let pressed_values = vec![value.value().to_string()];
@@ -78,7 +71,6 @@ pub fn EditorTiles(value: EditorId, on_value_change: EventHandler<EditorId>) -> 
     }
 }
 
-/// A segmented switch that can be locked when the editor leaves no choice.
 #[component]
 pub fn OptionSwitch(
     label: &'static str,

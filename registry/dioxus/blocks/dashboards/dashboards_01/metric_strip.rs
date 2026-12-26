@@ -22,7 +22,6 @@ fn metric_id_of(value: &str) -> Option<MetricId> {
     Some(metric.id)
 }
 
-/// The figures band. Each cell is a tab that picks the figure the chart below draws.
 #[component]
 pub fn MetricStrip(
     figures: Vec<MetricFigure>,

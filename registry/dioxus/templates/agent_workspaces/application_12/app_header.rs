@@ -10,8 +10,6 @@ use crate::components::ui::replay_button::ReplayButton;
 use super::data::{REPOSITORY, StepId};
 use super::session::{CodingState, Stage};
 
-/// The words of each working step, then of each stage, in the order the
-/// roll reads them.
 const STATUS_WORDS: [&str; 12] = [
     "Reading the code",
     "Reproducing the bug",
@@ -82,7 +80,6 @@ fn status_of(state: &CodingState) -> &'static str {
     working_word_of(running.id)
 }
 
-/// Only a stage where the agent is busy breathes.
 fn pulse_of(stage: Stage) -> &'static str {
     let is_working = stage == Stage::Working;
     let is_answering = stage == Stage::Answering;
@@ -94,8 +91,6 @@ fn pulse_of(stage: Stage) -> &'static str {
     ""
 }
 
-/// The repository, what the agent is doing now, Replay, and on a narrow
-/// page the button that opens the diff and the tests.
 #[component]
 pub fn AppHeader(
     state: CodingState,

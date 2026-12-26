@@ -5,7 +5,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A card expiry date that writes itself as `MM / YY`.
 #[component]
 pub fn Input49() -> Element {
     let id = use_id();

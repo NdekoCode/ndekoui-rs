@@ -51,7 +51,6 @@ const FAQ_ITEMS: [FaqItem; 9] = [
     },
 ];
 
-/// A long FAQ that scrolls with the native scrollbar.
 #[component]
 pub fn Dialog03() -> Element {
     let class = cn(&[&button_variants(

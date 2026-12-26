@@ -4,7 +4,6 @@ use crate::components::ui::brand_tile::{BrandTile, BrandTileSize};
 
 use super::data::{QuotePart, Story};
 
-/// Stories are static: two are the same when they are the same one.
 impl PartialEq for Story {
     fn eq(&self, other: &Self) -> bool {
         std::ptr::eq(self, other)
@@ -27,7 +26,6 @@ fn part_view_of(part: &'static QuotePart) -> Element {
     }
 }
 
-/// A customer's story in their words, with who they are below it.
 #[component]
 pub fn StoryQuote(story: &'static Story) -> Element {
     let person = &story.person;

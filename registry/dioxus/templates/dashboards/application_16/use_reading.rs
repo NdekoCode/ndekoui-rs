@@ -5,8 +5,6 @@ use dioxus::prelude::*;
 use super::chart_math::clamp;
 use super::roving::roving_target_of;
 
-/// A line has a point at each edge of its plot; bars have a column each, so a pointer lands on
-/// the column under it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReadingMode {
     Point,
@@ -29,7 +27,6 @@ fn index_at_of(ratio: f64, count: usize, mode: ReadingMode) -> usize {
     kept as usize
 }
 
-/// The position a pointer at `client_x` reads in the plot.
 async fn index_from(
     plot: Option<Rc<MountedData>>,
     client_x: f64,
@@ -44,8 +41,6 @@ async fn index_from(
     Some(index)
 }
 
-/// What a plot reads out: the position under the pointer or the one the arrow keys reached, and
-/// the last position when nobody reads. The plot is the one tab stop of its chart.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Reading {
     pub shown_index: usize,
@@ -57,7 +52,6 @@ pub struct Reading {
 }
 
 impl Reading {
-    /// The plot hands its `onmounted` event here, so a pointer can be placed in it.
     pub fn mount(&self, event: MountedEvent) {
         let mut plot = self.plot;
         plot.set(Some(event.data()));

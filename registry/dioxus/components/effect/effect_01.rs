@@ -13,12 +13,8 @@ const DEFAULT_GAP_PX: f64 = 10.0;
 
 const STAGGER_MS: usize = 35;
 
-/// Every card turns around the same point: under the middle of the stack,
-/// a little less than one card height below it.
 const PIVOT: &str = "50% 190%";
 
-/// At rest the cards behind the front one lean a little to either side,
-/// so the stack reads as a pile of cards.
 const REST_LEAN_DEG: f64 = 2.0;
 
 const TOUCH: &str = "touch";
@@ -54,8 +50,6 @@ fn rest_angle_of(index: usize) -> f64 {
     sign * REST_LEAN_DEG * fading
 }
 
-/// The front card ends at the right end of the fan, each card behind it one
-/// step to its left.
 fn fan_place_of(index: usize, count: usize, spread: f64, gap: f64) -> FanPlace {
     let has_one_card_at_most = count < 2;
     if has_one_card_at_most {
@@ -74,8 +68,6 @@ fn fan_place_of(index: usize, count: usize, spread: f64, gap: f64) -> FanPlace {
     }
 }
 
-/// The front card leads on the way out and the back card on the way in, so
-/// the cards never cross.
 fn delay_of(index: usize, count: usize, is_fanned_out: bool) -> usize {
     if is_fanned_out {
         return index * STAGGER_MS;
@@ -105,28 +97,13 @@ fn pose_style_of(index: usize, count: usize, is_fanned_out: bool, spread: f64, g
     )
 }
 
-/// A stack of cards that fans out under the pointer or the keyboard focus
-/// and closes again when they leave. A finger cannot hover, so a tap opens
-/// the fan and the next tap closes it. Fanned, the outer cards stand past
-/// the sides of the stack: with the default spread, leave about two thirds
-/// of a card of room on each side.
 #[component]
 fn FanStack(
-    /// The cards, the front one first.
     cards: Vec<Element>,
-    /// What the stack holds, read out when the keyboard reaches it: "Four
-    /// wallpapers".
-    #[props(into)]
-    label: String,
-    /// The angle between the two outermost cards once fanned out, in degrees.
-    #[props(default = DEFAULT_SPREAD_DEG)]
-    spread: f64,
-    /// The distance between two neighbouring cards once fanned out, in pixels.
-    #[props(default = DEFAULT_GAP_PX)]
-    gap: f64,
-    /// Fans the cards out with no pointer on them, for a demonstration.
-    #[props(default)]
-    is_fanned: bool,
+    #[props(into)] label: String,
+    #[props(default = DEFAULT_SPREAD_DEG)] spread: f64,
+    #[props(default = DEFAULT_GAP_PX)] gap: f64,
+    #[props(default)] is_fanned: bool,
     #[props(into)] class: Option<String>,
 ) -> Element {
     let count = cards.len();
@@ -162,8 +139,6 @@ fn FanStack(
                     is_focused.set(true);
                 }
             },
-            // The stack's own cards take no focus, so a focus that leaves
-            // the stack never stays inside it.
             onfocusout: move |_| {
                 ring.blur();
                 is_focused.set(false);
@@ -214,7 +189,6 @@ const WALLPAPERS: [Wallpaper; 4] = [
     },
 ];
 
-/// One wallpaper: its picture over its name and what it shows.
 #[component]
 fn WallpaperCard(wallpaper: Wallpaper) -> Element {
     let picture = format!("background-image:url({})", wallpaper.picture);
@@ -233,8 +207,6 @@ fn WallpaperCard(wallpaper: Wallpaper) -> Element {
     }
 }
 
-/// A stack of four wallpapers that fans out on its own, then under the
-/// pointer, the keyboard focus or a tap.
 #[component]
 pub fn Effect01() -> Element {
     let mut is_fanned = use_signal(|| false);
@@ -248,8 +220,6 @@ pub fn Effect01() -> Element {
         .on_reset(move || is_fanned.set(false))
         .enabled(!hover.is_hovered());
     let autoplay = use_autoplay(steps, options);
-    // A pointer on the piece only pauses the demonstration, so its fan
-    // holds; once a person took over, the fan it left closes.
     use_effect(move || {
         let is_autoplaying = autoplay.is_autoplaying();
         let is_hovered = hover.is_hovered();

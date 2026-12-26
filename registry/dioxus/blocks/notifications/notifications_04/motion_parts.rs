@@ -8,9 +8,6 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 
-/// The spring AnimatedSize resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the list follows,
-/// instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const ARRIVE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
@@ -129,8 +126,6 @@ const DOT_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A row whose spacing sits inside it: its height and opacity close
-/// together, or it only fades under reduced motion.
 pub fn row_collapse_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE;
@@ -152,8 +147,6 @@ fn dot_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     DOT_PRESENCE
 }
 
-/// What one key shows: the swap keeps the last icon of a key that leaves,
-/// as the React part keeps the last element of a key.
 #[derive(Clone, PartialEq)]
 struct SwapContent {
     key: String,
@@ -164,15 +157,8 @@ fn key_of_content(content: &SwapContent) -> String {
     content.key.clone()
 }
 
-/// An icon that becomes another: the old one shrinks out of focus while
-/// the new one settles. The leaving icon keeps what it showed.
 #[component]
-pub fn Swap(
-    /// Changes when the icon becomes another one.
-    #[props(into)]
-    swap_key: String,
-    children: Element,
-) -> Element {
+pub fn Swap(#[props(into)] swap_key: String, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = swap_presence_of(should_reduce_motion());
     let content = SwapContent {
@@ -193,7 +179,6 @@ pub fn Swap(
     }
 }
 
-/// One key's icon, entering, at rest or leaving.
 #[component]
 fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -209,8 +194,6 @@ fn SwapRow(content: SwapContent, presence: PresenceRow, motion: PresenceMotion) 
     }
 }
 
-/// The primary dot of an unread notification. It shrinks away when the
-/// notification is read.
 #[component]
 pub fn UnreadDot(is_unread: bool, class: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

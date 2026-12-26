@@ -2,7 +2,6 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{ScrollContainer, scroll_script, use_page_script};
 use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
-/// The way a row runs at rest.
 #[allow(dead_code, reason = "an app runs its rows one way or the other")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollVelocityDirection {
@@ -13,16 +12,10 @@ pub enum ScrollVelocityDirection {
 
 const FIRST_COPY_COUNT: usize = 3;
 
-/// The copy that screen readers and the keyboard reach; the others are
-/// visual repeats.
 const READABLE_COPY: usize = 1;
 
 const FADE_CLASS: &str = "mask-x-from-85%";
 
-/// Runs one row while the rows are in view, and tells how many copies it
-/// needs: enough to cover the row twice over the width of one copy, so
-/// neither edge ever shows a gap. The track starts one copy to the left, so
-/// the readable copy sits at the left edge at rest.
 const RUN: &str = r#"
 const reducesMotion = __REDUCED__;
 const speed = __SPEED__;
@@ -98,7 +91,6 @@ if (!reducesMotion) {
 }
 "#;
 
-/// What a `ScrollVelocity` hands its rows.
 #[derive(Clone, Copy)]
 struct ScrollVelocityContext {
     container_ref: Option<ScrollContainer>,
@@ -120,23 +112,13 @@ fn padding_of(gap: f64) -> String {
     format!("padding-inline-end:{gap}px")
 }
 
-/// Rows of content that run without end, faster while the page scrolls.
-/// They rest out of view, and stay still under reduced motion.
 #[component]
 pub fn ScrollVelocity(
-    /// The scrolling area to follow, instead of the page.
     container_ref: Option<ScrollContainer>,
-    /// Turns the rows around while the page scrolls up.
-    #[props(default = true)]
-    reverse_on_scroll_up: bool,
-    /// Leans the rows against the way they run, with the speed.
-    #[props(default = true)]
-    lean: bool,
-    /// Fades the rows out at both ends.
-    #[props(default = true)]
-    fade: bool,
+    #[props(default = true)] reverse_on_scroll_up: bool,
+    #[props(default = true)] lean: bool,
+    #[props(default = true)] fade: bool,
     #[props(into)] class: Option<String>,
-    /// The `ScrollVelocityRow`s.
     children: Element,
 ) -> Element {
     use_context_provider(|| ScrollVelocityContext {
@@ -156,17 +138,11 @@ pub fn ScrollVelocity(
     }
 }
 
-/// One row of a `ScrollVelocity`. Its content repeats as often as the row
-/// needs; only one copy reaches screen readers and the keyboard.
 #[component]
 pub fn ScrollVelocityRow(
-    /// How fast the row runs at rest, in pixels per second.
-    #[props(default = 40.0)]
-    speed: f64,
+    #[props(default = 40.0)] speed: f64,
     #[props(default)] direction: ScrollVelocityDirection,
-    /// The space after each copy, in pixels.
-    #[props(default = 32.0)]
-    gap: f64,
+    #[props(default = 32.0)] gap: f64,
     #[props(into)] class: Option<String>,
     children: Element,
 ) -> Element {
@@ -203,13 +179,10 @@ pub fn ScrollVelocityRow(
     }
 }
 
-/// One copy of a row's content.
 #[component]
 fn RowCopy(index: usize, style: String, children: Element) -> Element {
     let is_repeated = index != READABLE_COPY;
     let aria_hidden = is_repeated.then_some("true");
-    // Dioxus writes `inert="false"` for `false`, which browsers read as
-    // inert, so the readable copy has no attribute at all.
     let inert = is_repeated.then_some(true);
 
     rsx! {

@@ -11,14 +11,11 @@ use super::graph_layouts::{LAYOUT_OPTIONS, LayoutId};
 use super::graph_node::GraphNodeButton;
 use super::roving::roving_target_of;
 
-/// Focuses what a selector finds in the section a scope selects. It takes the scope and the
-/// selector.
 const FOCUS_IN: &str = r#"
 const [scope, selector] = await dioxus.recv();
 document.querySelector(scope)?.querySelector(selector)?.focus();
 "#;
 
-/// The ids lit with `id`: a person and their account, or an account and its people.
 fn group_of(id: Option<&'static str>) -> Option<Vec<&'static str>> {
     let id = id?;
     let contact = contact_of(id);
@@ -74,7 +71,6 @@ fn focus_in(scope: &str, selector: &str) {
     let _ = script.send((scope, selector));
 }
 
-/// What the graph says under it: the node read or picked, or how to pick one.
 #[component]
 fn Caption(#[props(!optional)] shown_id: Option<&'static str>) -> Element {
     let details = shown_id.and_then(details_of);
@@ -96,8 +92,6 @@ fn Caption(#[props(!optional)] shown_id: Option<&'static str>) -> Element {
     }
 }
 
-/// The accounts and their people as a graph that changes layout. The arrow keys walk the nodes,
-/// a node shows who it works with, and Escape lets go of the one picked.
 #[component]
 pub fn AccountGraph(
     layout: LayoutId,
@@ -121,8 +115,6 @@ pub fn AccountGraph(
     let preview = preview_id();
     let shown_id = preview.or(selected_id);
     let engine = use_graph_engine(scope.clone(), layout);
-    // Effects run once the page has the render, and never on the server: the engine starts with
-    // the first of them.
     use_effect(use_reactive((&is_live,), move |(is_live,)| {
         engine.set_live(is_live);
     }));
@@ -141,7 +133,6 @@ pub fn AccountGraph(
             on_layout_change.call(picked);
         }
     };
-    // The focused node is the one the keys start from: the plane itself never takes the focus.
     let walk_scope = scope;
     let walk = move |event: KeyboardEvent| {
         let is_escape = event.key() == Key::Escape;

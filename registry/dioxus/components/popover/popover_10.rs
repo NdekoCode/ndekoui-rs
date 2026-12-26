@@ -39,13 +39,10 @@ const POPUP: &str = "surface-raised flex w-[18.5rem] flex-col items-center gap-2
 const FLYING: &str =
     "pointer-events-none absolute top-0 left-0 z-[70] flex items-center justify-center text-xl";
 
-/// Finds the message field inside the piece.
 const MESSAGE_FIELD: &str = "input[aria-label=\"Message\"]";
 
 const CLOSE: &str = "close";
 
-/// Where the caret stands inside an input: after its padding and border,
-/// past the text before it measured on a canvas, less what it scrolled.
 const CARET_OFFSET: &str = r#"
 function caretOffsetOf(input, caret) {
   const style = getComputedStyle(input);
@@ -61,8 +58,6 @@ function caretOffsetOf(input, caret) {
 }
 "#;
 
-/// Puts the ghost caret of the piece the sent selector finds where the
-/// sent caret stands.
 const PLACE_GHOST: &str = r#"
 const [rootSelector, caret] = await dioxus.recv();
 const root = document.querySelector(rootSelector);
@@ -74,8 +69,6 @@ if (input && ghost) {
 }
 "#;
 
-/// Sends the flight of an emoji from the centre of its button to the
-/// caret, in the coordinates of the piece, or null.
 const FLIGHT_PATH: &str = r#"
 const [rootSelector, buttonSelector, caret] = await dioxus.recv();
 const root = document.querySelector(rootSelector);
@@ -97,8 +90,6 @@ dioxus.send([
 ]);
 "#;
 
-/// Flies an emoji from its start to just after the caret over 420ms, and
-/// says when it landed.
 const FLY: &str = r#"
 const [mark, startX, startY, endX, endY] = await dioxus.recv();
 const element = document.querySelector(`[data-ndekoui-flight="${mark}"]`);
@@ -122,26 +113,20 @@ for (;;) {
 animation.cancel();
 "#;
 
-/// Sends the caret of the field the sent selector finds, in UTF-16 units.
 const READ_CARET: &str = r#"
 const selector = await dioxus.recv();
 const field = document.querySelector(selector);
 dioxus.send(field ? field.selectionStart : null);
 "#;
 
-/// Where the landing sits past the caret, in pixels.
 const LANDING_GAP_PX: f64 = 8.0;
 
-/// The message and where its caret stands, in UTF-16 units as the input
-/// counts them.
 #[derive(Clone, Debug, PartialEq)]
 struct Draft {
     text: String,
     caret: usize,
 }
 
-/// An emoji flying from the field to the caret, in the coordinates of the
-/// piece.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Flight {
     id: u32,
@@ -156,7 +141,6 @@ fn rest_draft() -> Draft {
     Draft { text, caret }
 }
 
-/// The byte where a caret stands, from its place in UTF-16 units.
 fn byte_of(text: &str, caret: usize) -> usize {
     let mut units = 0;
     for (byte, character) in text.char_indices() {
@@ -182,8 +166,6 @@ fn place_ghost(root: String, caret: usize) {
     let _ = script.send((root, caret));
 }
 
-/// The flight from the button the selector finds to the caret, when the
-/// page can measure both.
 async fn flight_path_of(root: String, button: String, caret: usize) -> Option<(Cell, Cell)> {
     let source = format!("{CARET_OFFSET}{FLIGHT_PATH}");
     let mut script = document::eval(&source);
@@ -201,7 +183,6 @@ async fn flight_path_of(root: String, button: String, caret: usize) -> Option<(C
     Some((from, to))
 }
 
-/// The caret of the field the selector finds, when the page can tell.
 async fn caret_of(selector: String) -> Option<usize> {
     let script = document::eval(READ_CARET);
     let sent = script.send(selector);
@@ -230,8 +211,6 @@ async fn land_on_finish(
     }
 }
 
-/// Follows the caret of the message field the selector finds, as the
-/// person moves it.
 fn keep_caret(selector: Option<String>, draft: Signal<Draft>) {
     let Some(selector) = selector else {
         return;
@@ -260,9 +239,6 @@ fn close(script: CopyValue<Option<Eval>>) {
     let _ = opened.send(CLOSE);
 }
 
-/// A message field with an emoji picker. Its emoji sit in a round field
-/// that a drag throws and the arrow keys walk; a picked emoji flies from
-/// the field to the caret and lands in the text there.
 #[component]
 pub fn Popover10() -> Element {
     let mut draft = use_signal(rest_draft);
@@ -309,7 +285,6 @@ pub fn Popover10() -> Element {
         .map(|mark| format!("[data-ndekoui-autoplay=\"{mark}\"]"));
     let input_selector = root.as_ref().map(|root| format!("{root} {MESSAGE_FIELD}"));
     let current_draft = draft();
-    // Places the ghost caret, shown while the popover holds the focus.
     use_effect(use_reactive(
         (&current_draft, &shows_ghost, &root),
         move |(current, shows, root)| {
@@ -467,7 +442,6 @@ pub fn Popover10() -> Element {
     }
 }
 
-/// An emoji on its way from the field to the caret, landing after 420ms.
 #[component]
 fn FlyingEmoji(flight: Flight, on_landed: Callback<(u32, &'static str)>) -> Element {
     let mark = use_id();
@@ -475,7 +449,6 @@ fn FlyingEmoji(flight: Flight, on_landed: Callback<(u32, &'static str)>) -> Elem
     let half = FLIGHT_SIZE_PX / 2.0;
     let start_x = flight.from.x - half;
     let start_y = flight.from.y - half;
-    // Effects run after mount, and never on the server.
     let flown = mark.clone();
     use_effect(move || {
         let landing_x = flight.to.x + LANDING_GAP_PX - half;

@@ -8,7 +8,6 @@ use super::search_palette::SearchTrigger;
 use super::sidebar_parts::{NAV_ROW, NavRow};
 use super::workspace_switcher::WorkspaceSwitcher;
 
-/// The name of a group of pages, when it has one.
 #[component]
 fn GroupLabel(group: &'static NavGroup) -> Element {
     let Some(label) = group.label else {
@@ -21,8 +20,6 @@ fn GroupLabel(group: &'static NavGroup) -> Element {
     }
 }
 
-/// The settings rail. Back to app is a plain link, so the template can point it at the app it
-/// lives in.
 #[component]
 pub fn AppSidebar(
     workspace: Workspace,

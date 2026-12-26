@@ -23,8 +23,6 @@ const MINUTES_PER_HOUR: f64 = 60.0;
 
 const MOVE_TRANSITION: Transition = Transition::tween(0.3, CubicBezier::new(0.77, 0.0, 0.175, 1.0));
 
-/// The bar's own dimming fade, as `transition-opacity duration-150`, kept next to the move
-/// the inline transition adds.
 const DIM_FADE: &str = "opacity 150ms var(--default-transition-timing-function)";
 
 const BAR: &str = "absolute inset-0 rounded-t-[5px] transition-opacity duration-150";
@@ -62,7 +60,6 @@ fn filled_ratio_of(bar: &DayBar, top_minutes: f64) -> f64 {
     f64::from(bar.minutes) / top_minutes
 }
 
-/// The bar slides up from below its slot, as motion writes `y`: `none` once fully up.
 fn bar_transform_of(ratio: f64) -> String {
     let hidden = 1.0 - ratio;
     if hidden == 0.0 {
@@ -123,7 +120,6 @@ fn table_value_of(bar: &DayBar) -> String {
     format_duration(bar.minutes)
 }
 
-/// The bubble opens on today, or on the last day with time when the week is over.
 fn default_index_of(bars: &[DayBar]) -> usize {
     let today_index = bars.iter().position(|bar| bar.is_today);
     if let Some(today_index) = today_index {
@@ -164,7 +160,6 @@ fn is_dimmed_of(is_active: bool, shown_index: usize, index: usize) -> bool {
     is_active && !is_shown
 }
 
-/// One day's column. The bar moves to its new height when the day's time changes.
 #[component]
 fn DayColumn(bar: DayBar, is_dimmed: bool, top_minutes: f64, transition: Transition) -> Element {
     let is_empty_day = bar.minutes == 0;
@@ -186,8 +181,6 @@ fn DayColumn(bar: DayBar, is_dimmed: bool, top_minutes: f64, transition: Transit
     }
 }
 
-/// Hours per day as rounded bars. Bars move to their new height when the data changes, never
-/// on mount. The children show over the empty plot, which keeps its hour lines and day slots.
 #[component]
 pub fn DayBars(title: String, bars: Vec<DayBar>, is_empty: bool, children: Element) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

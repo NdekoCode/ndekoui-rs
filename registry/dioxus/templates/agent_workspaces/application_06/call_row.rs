@@ -44,8 +44,6 @@ fn step_tile_of(seed: &'static StepSeed) -> Element {
     }
 }
 
-/// The status mark's look for a step that runs, waits or is done. A
-/// skipped step shows a dash in its place.
 fn call_status_of(status: StepStatus) -> CallStatus {
     match status {
         StepStatus::Running => CallStatus::Running,
@@ -92,8 +90,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// One call of the agent: what it does, its status and duration, and what
-/// went in and came out once opened. What it produced shows under it.
 #[component]
 pub fn CallRow(run: StepRun, is_last: bool, children: Element) -> Element {
     let mut is_open = use_signal(|| false);
@@ -149,7 +145,6 @@ pub fn CallRow(run: StepRun, is_last: bool, children: Element) -> Element {
                     span { class: "text-muted-foreground min-h-5 text-xs leading-5",
                         span { class: "text-foreground/70", "{kind_word_of(seed.kind)}" }
                         span { "aria-hidden": "true", " · " }
-                        // Keyed by status in React: the line comes back and fades in.
                         for shown_key in [status_key] {
                             span {
                                 key: "{shown_key}",

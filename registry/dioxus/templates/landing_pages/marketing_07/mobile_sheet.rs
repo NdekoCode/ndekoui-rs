@@ -15,14 +15,8 @@ use super::section_link::{scroll_to_section, section_hash_of};
 
 const LINK: &str = "text-foreground hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 items-center rounded-md px-3 text-base font-medium transition-colors outline-none focus-visible:ring-[3px]";
 
-/// The sheet's exit (`data-ending-style:duration-200`). The sheet has no
-/// `on_open_change_complete`, so a followed section link waits this long
-/// before the page scrolls, once the sheet has gone and the page is free.
 const SHEET_EXIT_MS: u64 = 200;
 
-/// The menu on phones: a sheet from the right with the same links and the
-/// reservation at its foot. Following a link closes it; a link to a
-/// section of this page scrolls there once the sheet has gone.
 #[component]
 pub fn MobileSheet(links: &'static [NavLink]) -> Element {
     let mut is_open = use_signal(|| false);

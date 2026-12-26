@@ -13,7 +13,6 @@ use crate::components::lib::recipes::POPUP_TRANSITION;
 
 const ARROW: &str = "fill-popover stroke-border flex data-[side=bottom]:-top-[6px] data-[side=left]:-right-[9px] data-[side=left]:rotate-90 data-[side=right]:-left-[9px] data-[side=right]:-rotate-90 data-[side=top]:-bottom-[6px] data-[side=top]:rotate-180";
 
-/// A card that previews what a link points to.
 #[component]
 pub fn HoverCard(
     open: Option<bool>,
@@ -26,8 +25,6 @@ pub fn HoverCard(
     }
 }
 
-/// The link that opens the card. Attributes the caller adds, such as its
-/// `href`, land on it.
 #[component]
 pub fn HoverCardTrigger(
     #[props(into)] class: Option<String>,
@@ -48,7 +45,6 @@ pub fn HoverCardTrigger(
     }
 }
 
-/// The card's arrow.
 fn card_arrow() -> Element {
     rsx! {
         PreviewCardArrow { class: ARROW,
@@ -64,7 +60,6 @@ fn card_arrow() -> Element {
     }
 }
 
-/// The card, placed against its link, with an optional arrow.
 #[component]
 pub fn HoverCardContent(
     #[props(into)] class: Option<String>,

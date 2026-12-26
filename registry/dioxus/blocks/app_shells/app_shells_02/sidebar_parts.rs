@@ -18,7 +18,6 @@ const INDICATOR_TRAVEL: Transition =
 
 const INSTANT: Transition = Transition::Instant;
 
-/// The spring of the rail morph, the same as the width of the sidebar.
 pub const MORPH_SPRING: Transition = Transition::spring(0.3, 0.0);
 
 const COUNT_DOT: &str =
@@ -47,8 +46,6 @@ fn aria_current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The one highlight of the active row. It travels from the old row to the new one.
-/// Its rounding is inline, as React keeps it on the element it morphs.
 #[component]
 fn ActiveRowIndicator(group: TravelGroup) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -65,7 +62,6 @@ fn ActiveRowIndicator(group: TravelGroup) -> Element {
     }
 }
 
-/// The picture of a team: a gradient drawn from its name, in its colour.
 #[component]
 pub fn EntityTile(entity: &'static Entity) -> Element {
     rsx! {
@@ -73,7 +69,6 @@ pub fn EntityTile(entity: &'static Entity) -> Element {
     }
 }
 
-/// A person's face, drawn from their name.
 #[component]
 pub fn PersonAvatar(person: &'static Person, #[props(default)] class: &'static str) -> Element {
     rsx! {
@@ -81,9 +76,6 @@ pub fn PersonAvatar(person: &'static Person, #[props(default)] class: &'static s
     }
 }
 
-/// A page of the sidebar: its icon, its name and the count of what waits there. The active
-/// row draws the highlight. On the rail only the icon shows, a dot stands for the count, and a
-/// tooltip names the page.
 #[component]
 pub fn NavRow(
     item: &'static NavItem,

@@ -16,8 +16,6 @@ fn new_task_label_of(status: StatusId) -> String {
     format!("New task in {name}")
 }
 
-/// The row a new task's title is typed in, under the group it goes to. It
-/// opens while `is_drafting` holds and closes once it no longer does.
 #[component]
 pub fn DraftRow(
     status: StatusId,
@@ -57,7 +55,6 @@ pub fn DraftRow(
             on_cancel.call(());
         }
     };
-    // A new draft starts empty, with the caret in its field.
     let start_draft = move |event: MountedEvent| {
         title.set(String::new());
         spawn(async move {

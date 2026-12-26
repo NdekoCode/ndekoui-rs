@@ -49,7 +49,6 @@ const CORE_TILE: &str = concat!(
     "has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50",
 );
 
-/// A grid of CPU sizes where the largest one is not available.
 #[component]
 pub fn Radio13() -> Element {
     let caption_id = use_id();

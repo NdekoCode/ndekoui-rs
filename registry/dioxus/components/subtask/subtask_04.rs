@@ -28,7 +28,6 @@ const SEGMENT: &str =
 
 const TITLE: &str = "min-w-0 flex-1 truncate text-[13px] transition-colors duration-200";
 
-/// The list with one sub-task changed.
 fn patched(subtasks: &[Subtask], subtask_id: &str, change: impl Fn(&mut Subtask)) -> Vec<Subtask> {
     let mut next = subtasks.to_vec();
     let found = next.iter_mut().find(|subtask| subtask.id == subtask_id);
@@ -38,7 +37,6 @@ fn patched(subtasks: &[Subtask], subtask_id: &str, change: impl Fn(&mut Subtask)
     next
 }
 
-/// The person a menu value names, or nobody.
 fn assignee_id_of(value: &str) -> Option<&'static str> {
     if value == UNASSIGNED {
         return None;
@@ -211,8 +209,6 @@ fn StatusBreakdown(subtasks: Vec<Subtask>) -> Element {
     }
 }
 
-/// Sub-tasks with a status and an assignee each, both changed from small
-/// menus on the row; the bar above sums up the statuses.
 #[component]
 pub fn Subtask04() -> Element {
     let mut subtasks = use_signal(|| first_subtasks(FIRST_COUNT));

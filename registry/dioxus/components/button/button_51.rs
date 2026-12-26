@@ -76,8 +76,6 @@ fn remove_label_of(file_name: &str) -> String {
     format!("Remove {file_name}")
 }
 
-/// An image picker: a square preview, an upload button whose label says
-/// what a press does next, and the picked file's name with a remove link.
 #[component]
 pub fn Button51() -> Element {
     let options = FileUploadOptions {
@@ -91,8 +89,6 @@ pub fn Button51() -> Element {
     let image_id = id_of(&files);
     let has_image = image_id.is_some();
     let has_file_name = file_name.is_some();
-    // The leaving row keeps the last name, as motion keeps a leaving
-    // element's last content.
     let mut kept_name = use_hook(|| CopyValue::new(String::new()));
     if let Some(name) = file_name {
         kept_name.set(name);
@@ -181,7 +177,6 @@ pub fn Button51() -> Element {
     }
 }
 
-/// One label of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);

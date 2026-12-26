@@ -95,14 +95,10 @@ fn announcement_of(period: BillingPeriod) -> String {
     format!("{price} a month. {note}.")
 }
 
-/// One plan inside a tray of drifting hairlines, its monthly price rolling
-/// to the yearly one when the billing switch moves.
 #[component]
 pub fn Pricing05() -> Element {
     let mut period = use_signal(|| BillingPeriod::Monthly);
     let mut announcement = use_signal(String::new);
-    // Only a person's choice is said: the demonstration moves the same
-    // switch in silence.
     let change_period = move |value: String| {
         let Some(next) = period_of_value(&value) else {
             return;

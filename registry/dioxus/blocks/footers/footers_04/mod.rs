@@ -12,8 +12,6 @@ use self::data::BRAND;
 use self::language_select::LanguageSelect;
 use self::sitemap::Sitemap;
 
-/// Five link columns that fold into an accordion on phones, a support address
-/// with a copy button that confirms with a check, and a language select.
 #[component]
 pub fn Footers04() -> Element {
     rsx! {

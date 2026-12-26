@@ -27,8 +27,6 @@ pub enum PlanDecision {
     Changes,
 }
 
-/// A check of the pull request: where it stands, which run it is on, and
-/// when that run started and ended.
 #[derive(Clone, Copy, Default, PartialEq)]
 pub struct Check {
     pub status: CallStatus,
@@ -36,16 +34,13 @@ pub struct Check {
     pub span: Timespan,
 }
 
-/// The checks in the order of `CHECKS`.
 pub type Checks = [Check; CHECK_COUNT];
 
 #[derive(Clone, PartialEq)]
 pub struct TaskState {
     pub status: IssueStatus,
-    /// The ids of the activity entries, oldest first.
     pub events: Vec<&'static str>,
     pub plan: PlanStatus,
-    /// None until the pull request opens.
     pub checks: Option<Checks>,
     pub merge: MorphState,
     pub is_branch_deleted: bool,
@@ -96,8 +91,6 @@ pub fn passed_count_of(checks: &Option<Checks>) -> usize {
     checks.iter().filter(|check| has_passed(check)).count()
 }
 
-/// The check `id` of `checks`, or a check that has not started once the
-/// checks are gone.
 pub fn check_at(checks: &Option<Checks>, id: CheckId) -> Check {
     let Some(checks) = checks else {
         return Check::default();
@@ -206,7 +199,6 @@ fn branch_changed(state: &TaskState, is_deleted: bool) -> TaskState {
     }
 }
 
-/// The agent only works once a person has approved its plan.
 fn work(state: &TaskState, actions: &[TaskAction], now: f64) -> TaskState {
     if state.plan != PlanStatus::Approved {
         return state.clone();
@@ -264,8 +256,6 @@ fn has_pressed_merge(state: &TaskState) -> bool {
     state.merge != MorphState::Idle
 }
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 pub fn script() -> Vec<Step> {
@@ -324,12 +314,8 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// The clock the resting state is played on, so its durations read the
-/// same each time.
 const RESTING_START_MS: f64 = 1000.0;
 
-/// Under reduced motion the whole script has played: merged, the branch
-/// deleted.
 pub fn resting() -> TaskState {
     let mut state = initial();
     let mut now = RESTING_START_MS;

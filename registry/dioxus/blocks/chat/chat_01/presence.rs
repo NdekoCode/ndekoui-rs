@@ -48,7 +48,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A turn opens its height as it comes; with reduced motion it only fades.
 pub fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -56,7 +55,6 @@ pub fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     ROW_PRESENCE
 }
 
-/// The fade of the lines under a reply.
 pub fn fade_presence() -> PresenceMotion {
     FADE_PRESENCE
 }

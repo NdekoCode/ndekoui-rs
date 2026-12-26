@@ -26,7 +26,6 @@ const PANELS: [Panel; 3] = [
     },
 ];
 
-/// Icon tabs whose names show in one tooltip that glides between them.
 #[component]
 pub fn Tabs15() -> Element {
     let tab_hint = use_tooltip_handle::<&'static str>();

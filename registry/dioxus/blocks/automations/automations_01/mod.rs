@@ -39,8 +39,6 @@ const SAVED_HOLD_MS: u64 = 1200;
 
 const FIRST_FREE_ID: u32 = 3;
 
-/// On the next frame, once the page shows the new row, focuses the first
-/// control of the row the id marks.
 const FOCUS_FIRST_CONTROL: &str = r#"
 const id = await dioxus.recv();
 requestAnimationFrame(() => {
@@ -70,7 +68,6 @@ fn status_after(status: SaveStatus) -> SaveStatus {
     SaveStatus::Idle
 }
 
-/// Moves a save on: Saving holds Saved, Saved goes back to idle.
 fn advance(current: SaveStatus, mut status: Signal<SaveStatus>) {
     let next = status_after(current);
     status.set(next);
@@ -164,7 +161,6 @@ fn MatchSwitch(value: MatchMode, on_value_change: EventHandler<MatchMode>) -> El
     }
 }
 
-/// One state's word, entering and leaving its place.
 #[component]
 fn SwapLabel(label: &'static str, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -200,7 +196,6 @@ fn ActiveLabel(is_active: bool) -> Element {
     }
 }
 
-/// One condition of the list, opening and closing its height.
 #[component]
 fn ConditionItem(
     condition: Condition,
@@ -235,7 +230,6 @@ fn ConditionItem(
     }
 }
 
-/// One action of the list, opening and closing its height.
 #[component]
 fn ActionItem(
     action: Action,
@@ -268,9 +262,6 @@ fn ActionItem(
     }
 }
 
-/// A rule builder for spending: when an event happens, if its conditions
-/// hold, run its actions. The rule reads back as one sentence, and saving
-/// shows what is missing before it confirms.
 #[component]
 pub fn Automations01() -> Element {
     let mut rule = use_signal(initial_rule);
@@ -309,7 +300,6 @@ pub fn Automations01() -> Element {
     );
     let action_list = action_rows.rows();
 
-    // Effects run once the page has the render, and never on the server.
     use_cleanup_effect(move || {
         let current = status();
         if current == SaveStatus::Idle {

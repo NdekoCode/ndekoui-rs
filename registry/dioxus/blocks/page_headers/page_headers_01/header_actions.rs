@@ -30,23 +30,14 @@ impl ActionId {
     }
 }
 
-/// Edit stays in the row the longest, Watch folds first.
 const BY_PRIORITY: &[ActionId] = &[ActionId::Edit, ActionId::Share, ActionId::Watch];
 
-/// In the row the primary action sits at the end, next to More.
 const ROW_ORDER: &[ActionId] = &[ActionId::Watch, ActionId::Share, ActionId::Edit];
 
-/// The measuring copies stay out of the tab order.
 const UNREACHABLE: i32 = -1;
 
 const ROW: &str = "flex shrink-0 items-center gap-2 transition-opacity duration-150";
 
-/// Counts how many actions fit beside the title each time the row or the measuring copies change
-/// size, and sends the count. The title keeps at least 160px of the row (less the row's 12px
-/// gap), each action takes its measured width and the 8px gap, More always stays, and the actions
-/// fit in the order Edit, Share, Watch. It takes the block's autoplay mark, finds the measuring
-/// copies by their `data-measure` and the row two levels above them, and stops at its next
-/// message.
 const FIT_ACTIONS: &str = r#"
 const mark = await dioxus.recv();
 const root = document.querySelector(`[data-ndekoui-autoplay="${mark}"]`);
@@ -100,7 +91,6 @@ fn variant_of(id: ActionId) -> ButtonVariant {
     ButtonVariant::Outline
 }
 
-/// The row hides until it knows how many actions fit, so nothing jumps.
 fn unmeasured_of(is_measured: bool) -> &'static str {
     if is_measured {
         return "";
@@ -130,7 +120,6 @@ fn watch_icon_of(is_watching: bool) -> Element {
     }
 }
 
-/// What the actions show and run, the same in the row and in the menu.
 #[derive(Clone, Copy)]
 struct Actions {
     is_watching: bool,
@@ -227,7 +216,6 @@ fn archive_item_of(is_archived: bool, on_archive: EventHandler<()>) -> Element {
     }
 }
 
-/// Takes each count the script sends.
 async fn take_counts(
     mut script: Eval,
     mut visible_count: Signal<usize>,
@@ -250,7 +238,6 @@ fn fit_actions(mark: String, visible_count: Signal<usize>, is_measured: Signal<b
     running
 }
 
-/// Tells the script to stop counting.
 fn stop_fitting(mut script: CopyValue<Option<Eval>>) {
     let Ok(mut current) = script.try_write() else {
         return;
@@ -261,12 +248,8 @@ fn stop_fitting(mut script: CopyValue<Option<Eval>>) {
     let _ = running.send(true);
 }
 
-/// The header's actions: as many as fit beside the title stay in the row, Edit the longest, and
-/// the others fold into More, which also archives or restores the project.
 #[component]
 pub fn HeaderActions(
-    /// The block's autoplay mark, which finds the row the title shares with the actions: its
-    /// width decides how many actions stay out.
     mark: Option<String>,
     is_watching: bool,
     is_link_copied: bool,
@@ -279,7 +262,6 @@ pub fn HeaderActions(
     let visible_count = use_signal(|| BY_PRIORITY.len());
     let is_measured = use_signal(|| false);
     let mut fitting = use_hook(|| CopyValue::new(None::<Eval>));
-    // Effects run once the page has the render, and never on the server.
     let fit = use_reactive((&mark,), move |(mark,)| {
         stop_fitting(fitting);
         let Some(mark) = mark else {

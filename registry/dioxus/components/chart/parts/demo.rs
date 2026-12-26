@@ -6,12 +6,9 @@
 use crate::components::hooks::use_autoplay::AutoplayStep;
 use crate::components::lib::demonstration::key_delay_of;
 
-/// When a walk starts and how far apart its positions are, in milliseconds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WalkOptions {
-    /// Milliseconds before the first position.
     pub start_after: u64,
-    /// Milliseconds between two positions.
     pub step_ms: u64,
 }
 
@@ -20,7 +17,6 @@ pub const WALK: WalkOptions = WalkOptions {
     step_ms: 240,
 };
 
-/// One step per position, so a reading crosses a plot the way a pointer does.
 pub fn walk_steps<Position>(
     positions: &[Position],
     move_to: impl FnMut(Position) + Clone + 'static,
@@ -41,7 +37,6 @@ where
         .collect()
 }
 
-/// What a demonstration points at lets go the moment a person takes over.
 pub fn while_demonstrating<Value>(is_demonstrating: bool, value: Option<Value>) -> Option<Value> {
     if is_demonstrating {
         return value;

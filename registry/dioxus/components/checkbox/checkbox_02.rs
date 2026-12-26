@@ -4,7 +4,6 @@ use ndekoui_dioxus::use_id;
 use crate::components::ui::checkbox::Checkbox;
 use crate::components::ui::label::Label;
 
-/// A select all box that starts half checked.
 #[component]
 pub fn Checkbox02() -> Element {
     let mut is_checked = use_signal(|| false);

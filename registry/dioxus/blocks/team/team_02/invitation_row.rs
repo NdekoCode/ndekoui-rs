@@ -1,6 +1,3 @@
-//! A pending invitation inside the table: a dashed avatar slot, its state
-//! chip and its actions in the row menu.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ClockIcon, EllipsisIcon, MailIcon, SendIcon, TrashIcon};
@@ -23,8 +20,6 @@ fn sent_key_of(label: &&'static str) -> &'static str {
     label
 }
 
-/// Someone invited who has not joined: an empty dashed slot with an
-/// envelope and a clock.
 #[component]
 fn PendingAvatar() -> Element {
     rsx! {
@@ -41,8 +36,6 @@ fn PendingAvatar() -> Element {
     }
 }
 
-/// When the invitation is sent again, the sent line becomes the new one in
-/// place.
 #[component]
 fn SentLabel(label: &'static str) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -64,7 +57,6 @@ fn SentLabel(label: &'static str) -> Element {
     }
 }
 
-/// The waiting state of an invitation, as a warning chip.
 #[component]
 fn PendingChip() -> Element {
     rsx! {
@@ -75,8 +67,6 @@ fn PendingChip() -> Element {
     }
 }
 
-/// A pending invitation inside the table: a dashed avatar slot, its state
-/// chip and its actions in the row menu.
 #[component]
 pub fn InvitationRow(
     invitation: Invitation,

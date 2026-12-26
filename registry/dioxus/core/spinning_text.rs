@@ -7,13 +7,11 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 
 const LINEAR: CubicBezier = CubicBezier::new(0.0, 0.0, 1.0, 1.0);
 
-/// How motion fades a letter whose look carries no transition.
 const LETTER_TRANSITION: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const LETTER_CLASS: &str = "absolute top-1/2 left-1/2 inline-block";
 
-/// Puts a letter at its place on the circle.
 const LETTER_PLACE: &str = "font-size:calc(var(--font-size, 2) * 1rem);transform:translate(-50%, -50%)\nrotate(calc(360deg / var(--total) * var(--index)))\ntranslateY(calc(var(--radius, 5) * -1ch));transform-origin:center";
 
 const FULL_TURN: f64 = 360.0;
@@ -23,14 +21,10 @@ const SHOWN: Look = Look {
     ..Look::NONE
 };
 
-/// How the letters enter when the text mounts.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpinningTextVariants {
-    /// How a letter looks before it enters.
     pub hidden: Look,
-    /// How it looks once it is in.
     pub visible: Look,
-    /// How long each letter waits after the one before, in seconds.
     pub stagger: f64,
 }
 
@@ -40,8 +34,6 @@ const STILL_LETTERS: SpinningTextVariants = SpinningTextVariants {
     stagger: 0.0,
 };
 
-/// One turn after the other, without end. Under reduced motion the text
-/// stays still.
 fn spin_of(transition: &Transition, reverse: bool, should_reduce_motion: bool) -> KeyframeLoop {
     if should_reduce_motion {
         return KeyframeLoop::still();
@@ -64,34 +56,17 @@ fn spin_of(transition: &Transition, reverse: bool, should_reduce_motion: bool) -
     }
 }
 
-/// A text set on a circle that turns without end. Screen readers hear it
-/// once, as a line. Under reduced motion the circle stays still.
 #[component]
 pub fn SpinningText(
-    /// The text on the circle. End it with a space, so its end and its
-    /// start stay apart.
-    #[props(into)]
-    text: String,
+    #[props(into)] text: String,
     #[props(into)] style: Option<String>,
-    /// How long a turn takes, in seconds.
-    #[props(default = 10.0)]
-    duration: f64,
+    #[props(default = 10.0)] duration: f64,
     #[props(into)] class: Option<String>,
-    /// Turns the circle to the left.
-    #[props(default)]
-    reverse: bool,
-    /// The size of the letters, in `rem`.
-    #[props(default = 1.0)]
-    font_size: f64,
-    /// The radius of the circle, in `ch`.
-    #[props(default = 5.0)]
-    radius: f64,
-    /// How a turn moves, instead of `duration` at a steady pace.
+    #[props(default)] reverse: bool,
+    #[props(default = 1.0)] font_size: f64,
+    #[props(default = 5.0)] radius: f64,
     transition: Option<Transition>,
-    /// How the letters enter when the text mounts: they are there from the
-    /// start when left out.
-    #[props(default = STILL_LETTERS)]
-    variants: SpinningTextVariants,
+    #[props(default = STILL_LETTERS)] variants: SpinningTextVariants,
 ) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();
     let reduce = should_reduce_motion();
@@ -132,7 +107,6 @@ pub fn SpinningText(
     }
 }
 
-/// How the letter at `index` looks, on its way in or in place.
 fn letter_look_of(
     variants: &SpinningTextVariants,
     index: usize,

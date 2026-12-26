@@ -68,8 +68,6 @@ fn avatar_action_of(has_image: bool) -> &'static str {
     "Upload image"
 }
 
-/// A round avatar button: the picked image shows inside it, a remove badge
-/// pops in at its corner, and the file's name opens below it.
 #[component]
 pub fn Button52() -> Element {
     let options = FileUploadOptions {
@@ -83,8 +81,6 @@ pub fn Button52() -> Element {
     let image_id = id_of(&files);
     let has_image = image_id.is_some();
     let has_file_name = file_name.is_some();
-    // The leaving row keeps the last name, as motion keeps a leaving
-    // element's last content.
     let mut kept_name = use_hook(|| CopyValue::new(String::new()));
     if let Some(name) = file_name {
         kept_name.set(name);

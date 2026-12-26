@@ -80,7 +80,6 @@ fn badge_text_of(unread_count: i32) -> String {
     unread_count.to_string()
 }
 
-/// A bell with an unread count that clears when clicked.
 #[component]
 pub fn Button25() -> Element {
     let mut unread_count = use_signal(|| INITIAL_UNREAD_COUNT);

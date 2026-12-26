@@ -41,8 +41,6 @@ fn orb_tone_of(is_degraded: bool) -> StatusOrbTone {
     StatusOrbTone::Success
 }
 
-/// While the fault slows the model endpoints, their chart shows the end of
-/// both lines lifted.
 fn chart_service_of(state: &StatusState) -> &'static Service {
     let is_models = state.selected == ServiceId::Models;
     let is_slow = is_models && is_slow_now(state);
@@ -52,7 +50,6 @@ fn chart_service_of(state: &StatusState) -> &'static Service {
     service_of(state.selected)
 }
 
-/// The day the demonstration reads leaves with the demonstration.
 fn demo_reading_of(is_demonstrating: bool, reading: Option<Reading>) -> Option<Reading> {
     if is_demonstrating {
         return reading;
@@ -60,9 +57,6 @@ fn demo_reading_of(is_demonstrating: bool, reading: Option<Reading>) -> Option<R
     None
 }
 
-/// A status page while an incident unfolds: the model endpoints slow down,
-/// the incident gets its updates until it is resolved, and a visitor
-/// subscribes to the next ones.
 #[component]
 pub fn AgentOps03() -> Element {
     let session = use_session(session());

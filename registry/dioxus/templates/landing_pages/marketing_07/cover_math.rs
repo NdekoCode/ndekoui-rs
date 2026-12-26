@@ -1,6 +1,3 @@
-//! Where each card of the coverflow stands for an offset from the centre,
-//! in cards: its shift, turn, depth, scale, fade and stacking.
-
 pub const CARD_STEP: f64 = 0.62;
 
 const FAR_STEP: f64 = 0.3;
@@ -13,10 +10,8 @@ const SCALE_LOSS: f64 = 0.1;
 
 const FADE_FROM: f64 = 2.0;
 
-/// Past an end, the drag moves the cards this share of the hand's travel.
 const EDGE_GIVE: f64 = 0.35;
 
-/// `Math.sign`: 0 at 0, where `f64::signum` gives 1.
 fn sign_of(value: f64) -> f64 {
     if value == 0.0 {
         return 0.0;
@@ -24,7 +19,6 @@ fn sign_of(value: f64) -> f64 {
     value.signum()
 }
 
-/// The number as JavaScript prints it: `-0` reads `0`.
 fn printed(value: f64) -> f64 {
     value + 0.0
 }
@@ -80,7 +74,6 @@ pub fn nearest_index_of(position: f64, last_index: usize) -> usize {
     bounded as usize
 }
 
-/// The position under the hand: past either end it gives only a little.
 pub fn held_position_of(position: f64, last_index: usize) -> f64 {
     let last = last_index as f64;
     if position < 0.0 {

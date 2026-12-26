@@ -31,7 +31,6 @@ fn key_of(step: Step) -> &'static str {
     }
 }
 
-/// A dot that is neither the first nor the last character of the domain.
 fn has_inner_dot(domain: &str) -> bool {
     let characters: Vec<char> = domain.chars().collect();
     let count = characters.len();
@@ -42,7 +41,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains(&'.')
 }
 
-/// Text, an `@`, and a domain with a dot inside, with no space anywhere.
 fn is_email_like(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -92,7 +90,6 @@ fn focus_node(node: Rc<MountedData>) {
     });
 }
 
-/// Puts the focus in the field whose node `kept` holds, once it is drawn.
 fn focus_kept(kept: Signal<Option<Rc<MountedData>>>) {
     let node = kept.peek().clone();
     let Some(node) = node else {
@@ -101,8 +98,6 @@ fn focus_kept(kept: Signal<Option<Rc<MountedData>>>) {
     focus_node(node);
 }
 
-/// Create an account: a name, a work email and a password whose rules tick
-/// as it is typed, then a step that asks to confirm the email.
 #[component]
 pub fn Auth02() -> Element {
     let mut step = use_signal(|| Step::Form);
@@ -129,7 +124,6 @@ pub fn Auth02() -> Element {
     let has_email_error = email_error.read().is_some();
     let creating = is_creating();
 
-    // The account is created a moment after Create account.
     use_cleanup_effect(move || {
         if !is_creating() {
             return;
@@ -159,7 +153,6 @@ pub fn Auth02() -> Element {
     let mount_name = move |event: MountedEvent| {
         let node = event.data();
         name_node.set(Some(node.clone()));
-        // A person who comes back to this step lands in the field.
         if *has_moved.peek() {
             focus_node(node);
         }
@@ -179,7 +172,6 @@ pub fn Auth02() -> Element {
         name_error.set(name_problem);
         email_error.set(email_problem);
         password_error.set(password_problem);
-        // The first field with a problem, in the form's order, takes the focus.
         if has_name_problem {
             focus_kept(name_node);
             return;

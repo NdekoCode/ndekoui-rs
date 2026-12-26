@@ -22,13 +22,9 @@ use super::parts::use_card_demo::use_card_demo;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Night {
     pub id: &'static str,
-    /// The day the night ended on, short for the column and whole for the
-    /// detail: "Thu", "Thursday".
     pub day: &'static str,
     pub day_name: &'static str,
-    /// Minutes asleep.
     pub minutes: u32,
-    /// When the lights went out, as it reads: "22:40".
     pub bedtime: &'static str,
 }
 
@@ -38,8 +34,6 @@ const LIGHT_PX: f64 = 10.0;
 
 const LIGHT_GAP_PX: f64 = 4.0;
 
-/// Each light of the picked night comes on this long after the one under
-/// it.
 const FILL_STEP_MS: u32 = 45;
 
 const TWO_DIGITS: NumberFormatOptions = NumberFormatOptions {
@@ -49,8 +43,6 @@ const TWO_DIGITS: NumberFormatOptions = NumberFormatOptions {
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// Under 16rem the seven columns share the width equally, with no padding
-/// of their own, so Sunday stays in the card.
 const COLUMN: &str = "flex cursor-pointer flex-col items-center gap-2 rounded-lg px-1.5 py-1.5 text-xs outline-none @max-3xs:flex-1 @max-3xs:px-0 transition-[background-color,scale,color] duration-150 ease-(--ease-out-strong) hover:bg-foreground/[0.04] focus-visible:ring-ring/25 focus-visible:ring-[3px]";
 
 const GLOW: &str = "bg-primary absolute inset-0 rounded-full transition-[opacity,scale] duration-300 ease-(--ease-out-strong)";
@@ -68,8 +60,6 @@ enum LightLevel {
     Full,
 }
 
-/// How much of the hour with this number was slept: all of it, some of it,
-/// none.
 fn level_of(minutes: u32, hour: u32) -> LightLevel {
     let hours_slept = f64::from(minutes) / 60.0;
     let hour_number = f64::from(hour);
@@ -106,8 +96,6 @@ fn glow_of(level: LightLevel, is_picked: bool) -> &'static str {
     GLOW_OFF
 }
 
-/// The lights of the picked night come on from the bottom up. A night that
-/// is left goes dark at once.
 fn fill_delay_of(hour: u32, is_picked: bool) -> String {
     if !is_picked {
         return "transition-delay:0ms".to_string();
@@ -192,7 +180,6 @@ fn tab_stop_of(is_picked: bool) -> i32 {
     -1
 }
 
-/// One light of a column, ready to draw.
 #[derive(Clone, Debug, PartialEq)]
 struct Light {
     hour: u32,
@@ -263,8 +250,6 @@ fn NightColumn(
     }
 }
 
-/// Keeps the element of the column at this place, so the arrow keys can
-/// move the focus to it.
 fn keep_column(columns: &mut Vec<Option<Rc<MountedData>>>, index: usize, element: Rc<MountedData>) {
     let needed = index + 1;
     if columns.len() < needed {
@@ -277,21 +262,14 @@ fn index_of(nights: &[Night], night_id: &str) -> Option<usize> {
     nights.iter().position(|night| night.id == night_id)
 }
 
-/// A week of sleep as columns of lights, one light per hour slept, against
-/// a dashed goal line. Picking a night, with a click or the arrow keys,
-/// lights its column from the bottom up and rolls its figures in.
 #[component]
 fn NightsCard(
     nights: Vec<Night>,
     goal_minutes: u32,
     #[props(into)] selected_id: String,
     on_select: EventHandler<String>,
-    /// How many hours a column holds, one light each.
     max_hours: Option<u32>,
-    /// Says the nights are made up. Leave it out for real ones.
-    #[props(into)]
-    note: Option<String>,
-    /// The night a demonstration picks, shown held down.
+    #[props(into)] note: Option<String>,
     pressed_id: Option<String>,
     #[props(into)] class: Option<String>,
 ) -> Element {
@@ -497,9 +475,6 @@ fn announcement_of(night_id: &str) -> String {
     spoken_night_of(night, GOAL_MINUTES)
 }
 
-/// A week of sleep: picking a night lights its column hour by hour and
-/// rolls its time asleep and its distance from the goal. The
-/// demonstration picks a few nights in turn.
 #[component]
 pub fn Card13() -> Element {
     let mut selected_id = use_signal(|| LAST_NIGHT_ID.to_string());

@@ -9,7 +9,6 @@ use super::parts::use_scene_play::use_scene_play;
 use crate::components::lib::demonstration::prefixes_of;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// The keyboard the scene types on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum KeyboardLayout {
     #[default]
@@ -17,15 +16,11 @@ pub enum KeyboardLayout {
     Azerty,
 }
 
-/// The letters of each row, left to right, and how many grid columns
-/// each row starts in from the left. A letter key is two columns wide.
 struct LayoutPlan {
     rows: [&'static str; 3],
     indents: [usize; 3],
 }
 
-/// A key of the keyboard: its place in the grid, and where a ripple
-/// starts under it, on the floor.
 #[derive(Clone, Debug, PartialEq)]
 struct KeyPlace {
     id: String,
@@ -35,8 +30,6 @@ struct KeyPlace {
     floor_top: String,
 }
 
-/// One frame of the scene. `strike` counts the key presses of the round,
-/// so each one starts its own ripple.
 #[derive(Clone, Debug, PartialEq)]
 struct Beat {
     prompt_index: usize,
@@ -68,14 +61,10 @@ const AZERTY: LayoutPlan = LayoutPlan {
     indents: [0, 0, 2],
 };
 
-/// The floor reaches past the keyboard on every side, by these shares of
-/// its width and of its height.
 const FLOOR_PAST_X: f64 = 0.06;
 
 const FLOOR_PAST_Y: f64 = 0.12;
 
-/// A letter key is as tall as it is wide: a row is a tenth of the width,
-/// less most of the 3px gap between two keys.
 const KEY_GRID: &str = "grid-template-columns:repeat(20, minmax(0, 1fr));grid-auto-rows:calc(10cqw - 2.7px);gap:3px;transform-style:preserve-3d";
 
 const TILT: &str = "transform:rotateX(36deg);transform-style:preserve-3d";
@@ -92,8 +81,6 @@ const KEY_UP_MS: f64 = 95.0;
 
 const TYPING_SEED: f64 = 5.0;
 
-/// Enough rings for a new one at every key while the earlier ones are
-/// still spreading.
 const RIPPLE_COUNT: usize = 6;
 
 const RIPPLE_KEYFRAMES: &str =
@@ -133,8 +120,6 @@ fn layout_of(value: &str) -> KeyboardLayout {
     KeyboardLayout::Qwerty
 }
 
-/// Where a ripple starts under a key: the middle of the key, on the
-/// floor that reaches past the keyboard.
 fn floor_spot_of(start: usize, span: usize, row: usize, row_count: usize) -> (String, String) {
     let half_span = span as f64 / 2.0;
     let middle = start as f64 + half_span;
@@ -168,8 +153,6 @@ fn key_place_of(
     }
 }
 
-/// The letter rows, an Enter key that fills the end of the last one, and
-/// a space bar under them.
 fn keys_of(layout: KeyboardLayout) -> Vec<KeyPlace> {
     let plan = plan_of(layout);
     let row_count = plan.rows.len() + 1;
@@ -214,8 +197,6 @@ fn keys_of(layout: KeyboardLayout) -> Vec<KeyPlace> {
     keys
 }
 
-/// The key a character is typed with. A character the keyboard does not
-/// draw is typed without a key going down.
 fn key_of(character: char) -> Option<String> {
     if character == ' ' {
         return Some(SPACE.to_string());
@@ -228,10 +209,6 @@ fn key_of(character: char) -> Option<String> {
     None
 }
 
-/// The book opens on the first prompt, typed. Each next prompt starts
-/// with Enter going down and the line leaving, then its keys go down and
-/// up one by one. The round ends just before the first prompt is whole
-/// again, so the loop closes on its first frame.
 fn beats_of(prompts: &[&str]) -> Vec<SceneFrame<Beat>> {
     let first = prompts.first().copied().unwrap_or_default();
     let mut strike = 0;
@@ -316,8 +293,6 @@ fn label_of(prompt: &str, layout: KeyboardLayout) -> String {
     format!("A prompt types itself on a {name} keyboard: {prompt}")
 }
 
-/// The place under the key held down, as `left` and `top`, if a key the
-/// keyboard draws is down.
 fn ripple_spot_of(layout: KeyboardLayout, pressed: Option<&str>) -> Option<(String, String)> {
     let pressed = pressed?;
     let keys = keys_of(layout);
@@ -331,9 +306,6 @@ fn floor_inset() -> String {
     format!("inset-inline:{inline};inset-block:{block}")
 }
 
-/// Starts ring `strike` of the floor under `stage` at `spot`, as a ripple
-/// under a key. The script runs in the page, since Dioxus desktop and
-/// mobile run Rust outside the webview.
 const RIPPLE: &str = r#"
 const rings = document.querySelectorAll(`__STAGE__ [data-ripple]`);
 const ring = rings[__INDEX__];
@@ -356,7 +328,6 @@ fn ripple(stage: &str, strike: usize, spot: &(String, String)) {
     let script = script.replace("__TOP__", &top);
     let script = script.replace("__KEYFRAMES__", RIPPLE_KEYFRAMES);
     let script = script.replace("__TIMING__", RIPPLE_TIMING);
-    // The script needs no answer: it runs on its own.
     let _ = document::eval(&script);
 }
 
@@ -374,15 +345,8 @@ fn Keycap(place: KeyPlace, is_pressed: bool) -> Element {
     }
 }
 
-/// A prompt types itself on a tilted keyboard: each key goes down as its
-/// letter lands in the field, and a ripple spreads on the floor under it.
-/// Enter sends the line and the next prompt starts. It holds off screen
-/// and in a hidden tab, and rests on the first prompt under reduced
-/// motion.
 #[component]
 fn PromptKeyboard(
-    /// The prompts the scene types in turn. Letters and spaces press their
-    /// keys.
     prompts: &'static [&'static str],
     #[props(default)] layout: KeyboardLayout,
     #[props(into)] class: Option<String>,
@@ -465,7 +429,6 @@ fn layouts() -> Vec<Segment> {
     ]
 }
 
-/// A prompt typing itself on a keyboard, with a choice of layout.
 #[component]
 pub fn Illustration09() -> Element {
     let mut layout = use_signal(|| KeyboardLayout::Qwerty);

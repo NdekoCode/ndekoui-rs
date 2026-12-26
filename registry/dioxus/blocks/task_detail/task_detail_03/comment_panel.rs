@@ -13,7 +13,6 @@ fn comment_key_of(comment: &TaskComment) -> String {
     comment.id.clone()
 }
 
-/// A comment: its author's face, name, time and words.
 #[component]
 fn CommentRow(comment: TaskComment, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
@@ -49,7 +48,6 @@ fn CommentRow(comment: TaskComment, presence: PresenceRow, motion: PresenceMotio
     }
 }
 
-/// The task's comments, each new one opening in place.
 #[component]
 pub fn CommentPanel(comments: Vec<TaskComment>) -> Element {
     let should_reduce_motion = use_prefers_reduced_motion();

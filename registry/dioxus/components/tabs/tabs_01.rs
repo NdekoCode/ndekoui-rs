@@ -27,7 +27,6 @@ const TABS: [Tab; 3] = [
     },
 ];
 
-/// A raised plate slides to the active tab on a grey track.
 #[component]
 pub fn Tabs01() -> Element {
     rsx! {

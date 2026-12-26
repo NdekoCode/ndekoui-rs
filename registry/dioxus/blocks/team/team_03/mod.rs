@@ -68,7 +68,6 @@ fn invitation_of(email: &str, role: Role) -> Invitation {
     }
 }
 
-/// The new invitations first, then the ones already waiting.
 fn with_created(previous: &[Invitation], emails: &[String], role: Role) -> Vec<Invitation> {
     let mut next = Vec::new();
     for email in emails {
@@ -86,8 +85,6 @@ fn mark_resent(invitations: &mut [Invitation], invitation_id: &str) {
     }
 }
 
-/// The list while it holds someone, the empty state once it holds no one.
-/// The list keeps its last rows while it fades out.
 fn slot_key_of(invitations: &[Invitation]) -> &'static str {
     if invitations.is_empty() {
         return EMPTY_KEY;
@@ -95,8 +92,6 @@ fn slot_key_of(invitations: &[Invitation]) -> &'static str {
     LIST_KEY
 }
 
-/// The pending list or its empty state, crossfading as the last invitation
-/// goes or the first one comes.
 #[component]
 fn PendingSlot(
     slot: &'static str,
@@ -140,7 +135,6 @@ fn PendingSlot(
     }
 }
 
-/// The invitations still waiting, with their count.
 #[component]
 fn PendingSection(
     invitations: Vec<Invitation>,
@@ -177,7 +171,6 @@ fn PendingSection(
     }
 }
 
-/// The people already in the team.
 #[component]
 fn MembersSection() -> Element {
     let heading_id = use_id();
@@ -210,9 +203,6 @@ fn MembersSection() -> Element {
     }
 }
 
-/// A team's people and the invitations still waiting, with a sheet that
-/// invites more: each address becomes a chip, sending morphs its button,
-/// and the Invited tab lists what was sent.
 #[component]
 pub fn Team03() -> Element {
     let mut invitations = use_signal(first_invitations);
