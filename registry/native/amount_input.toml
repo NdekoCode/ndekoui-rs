@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "amount-input"
+title = "Amount input"
+description = "A large amount field that shrinks to fit, switches between token and dollars, and limits the decimals."
