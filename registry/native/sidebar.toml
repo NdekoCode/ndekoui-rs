@@ -1,0 +1,99 @@
+kind = "components"
+slug = "sidebar"
+name = "Sidebar"
+
+[[items]]
+name = "sidebar-01"
+title = "Grouped navigation"
+description = "Pages sorted in named groups, with counts and a mark that travels to the open page."
+width = "wide"
+
+[[items]]
+name = "sidebar-02"
+title = "Folds to icons"
+description = "A sidebar that shrinks to its icons, each named by a tooltip."
+width = "wide"
+
+[[items]]
+name = "sidebar-03"
+title = "Sections that open"
+description = "Pages nested under sections that open and close in place."
+width = "wide"
+
+[[items]]
+name = "sidebar-04"
+title = "Workspace and account"
+description = "The workspace menu at the top, the account menu at the bottom."
+width = "wide"
+
+[[items]]
+name = "sidebar-05"
+title = "Rail and panel"
+description = "A rail of mailboxes beside the list of messages, for a mail app."
+width = "wide"
+
+[[items]]
+name = "sidebar-06"
+title = "File tree"
+description = "Folders and files to open with the pointer or the arrow keys."
+width = "wide"
+
+[[items]]
+name = "sidebar-07"
+title = "Floating with search"
+description = "A detached panel whose search finds any page from the keyboard."
+width = "wide"
+
+[[items]]
+name = "sidebar-08"
+title = "Inset with page header"
+description = "The page sits in its own card, under a header with the way back."
+width = "wide"
+
+[[items]]
+name = "sidebar-09"
+title = "Chat history"
+description = "Past chats grouped by day, to rename, pin or delete with a way to undo."
+width = "wide"
+
+[[items]]
+name = "sidebar-10"
+title = "Ordered favourites"
+description = "Favourite pages put in order by drag or from the keyboard."
+width = "wide"
+
+[[items]]
+name = "sidebar-11"
+title = "Trial and usage"
+description = "Days left in the trial and what the plan has used, in the footer."
+width = "wide"
+
+[[items]]
+name = "sidebar-12"
+title = "Settings navigation"
+description = "The app menu gives way to the settings menu, with a way back."
+width = "wide"
+
+[[items]]
+name = "sidebar-13"
+title = "Documentation tree"
+description = "Chapters on the left that follow the section being read."
+width = "wide"
+
+[[items]]
+name = "sidebar-14"
+title = "Details on the right"
+description = "Pick an order and its details open in a sidebar on the right."
+width = "wide"
+
+[[items]]
+name = "sidebar-15"
+title = "Team channels"
+description = "Channels with unread and muted states, and direct messages with presence."
+width = "wide"
+
+[[items]]
+name = "sidebar-16"
+title = "Resizable by its edge"
+description = "Drag the edge to change the width, press it twice to reset."
+width = "wide"
