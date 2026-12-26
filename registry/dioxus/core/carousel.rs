@@ -314,7 +314,7 @@ pub fn Carousel(
     }
 }
 
-const NAVIGATION_BUTTON: &str = "bg-card hairline-ring ring-border pointer-events-auto h-fit w-fit rounded-full p-2 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[opacity,scale] duration-150 ease-(--ease-out-strong) active:scale-[0.97]";
+const NAVIGATION_BUTTON: &str = "bg-card hairline-ring ring-border pointer-events-auto h-fit w-fit rounded-md p-2 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[opacity,scale] duration-150 ease-(--ease-out-strong) active:scale-[0.97]";
 
 const NAVIGATION_ICON: &str = "stroke-foreground";
 
@@ -628,7 +628,7 @@ const SWAP_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-const AUTOPLAY_TOGGLE: &str = "bg-card hairline-ring ring-border text-foreground focus-visible:ring-ring focus-visible:ring-offset-background grid size-8 place-items-center rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-transform duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]";
+const AUTOPLAY_TOGGLE: &str = "bg-card hairline-ring ring-border text-foreground focus-visible:ring-ring focus-visible:ring-offset-background grid size-8 place-items-center rounded-md shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-transform duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]";
 
 fn autoplay_label_of(is_paused: bool) -> &'static str {
     if is_paused {
