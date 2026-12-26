@@ -1,0 +1,39 @@
+kind = "components"
+slug = "trace"
+name = "Trace"
+
+[[items]]
+name = "trace-01"
+title = "Waterfall of spans"
+description = "One order followed through four services, with branches to fold and the time each step spends itself."
+width = "full"
+
+[[items]]
+name = "trace-02"
+title = "Agent run"
+description = "The steps of an agent as a tree, with what each one received and returned."
+width = "full"
+
+[[items]]
+name = "trace-03"
+title = "Live log"
+description = "Lines that keep arriving, filtered by level or by word, with a pause and the detail of each line."
+width = "full"
+
+[[items]]
+name = "trace-04"
+title = "Status by day"
+description = "Sixty days of each service as bars, with what went wrong on the day you point at."
+width = "wide"
+
+[[items]]
+name = "trace-05"
+title = "Incident timeline"
+description = "Notes and public updates in order, with a form that adds one and moves the stage."
+width = "wide"
+
+[[items]]
+name = "trace-06"
+title = "Two runs compared"
+description = "The same work done twice, step by step, with what got faster, slower, new or gone."
+width = "wide"
