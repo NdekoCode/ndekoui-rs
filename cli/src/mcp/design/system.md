@@ -15,8 +15,8 @@ All tokens ship as the `theme` registry item, in `ndeko.css`. Colours are full v
 | `--foreground` | `hsl(240 6% 10%)` | `hsl(240 5% 90%)` | text |
 | `--muted-foreground` | `hsl(240 4% 42%)` | `hsl(240 5% 62%)` | hints, meta, icons |
 | `--border` | `hsl(240 3% 89%)` | `hsl(240 4% 16%)` | hairlines |
-| `--primary` | `hsl(239 84% 67%)` | same | fills: the one primary action, checked controls, indicators |
-| `--primary-ink` | `hsl(243 75% 59%)` | `hsl(234 89% 74%)` | brand text and links |
+| `--primary` | `hsl(18 100% 40%)` | same | fills: the one primary action, checked controls, indicators |
+| `--primary-ink` | `hsl(18 100% 35%)` | `hsl(20 95% 62%)` | brand text and links |
 | `--success`, `--warning`, `--info`, `--destructive` | measured pairs | measured pairs | tints and fills |
 | `--*-foreground`, `--destructive-ink` | measured pairs | measured pairs | status text |
 | `--series-1` to `--series-5` | fixed set | fixed set | identity of agents and chart series, in this fixed order |
@@ -25,14 +25,14 @@ Rules:
 
 - New code uses semantic tokens only. No raw palette class (`bg-orange-600`), no hex value in a component.
 - `--primary` is identical in both themes, so the call to action looks the same everywhere.
-- A fill token is never used as text on the page. Indigo-500 measures 4.28:1 on the light page and fails AA; brand text uses `text-primary-ink` (6.02:1 light, 6.64:1 dark).
+- A fill token is never used as text on the page. Rust's orange measures 3.81:1 on the dark page and fails AA; brand text uses `text-primary-ink` (5.85:1 light, 7.37:1 dark).
 - Status colours appear as soft pairs (`bg-success/10 text-success-foreground`), chips, dots and orbs. A saturated fill with white text never carries a status.
 - State greys come from foreground alpha, never from named greys, so one hover works on the page and on a card: `2.5 / 3 / 4 / 5 / 6 / 10 / 15 / 20` percent.
 - Series colours name an entity: an agent, a model, a chart series. They are taken in order and never by rank, so a filter never repaints what stays. Text never wears them; a dot, a lane, a line or a chip does.
 
 ### Themes
 
-Nine presets recolour the library through the tokens above: Indigo (the default), Ocean, Lagoon, Forest, Ember, Rose, Plum, Graphite and Sand. Each is an item named `theme-<name>` that sets the identity tokens for light and dark (`--primary`, `--primary-foreground`, `--primary-ink`, `--ring`, `--sidebar-primary`, `--sidebar-ring` and the chart colours) and, for Graphite and Sand, the neutral surfaces too. Status colours never change. Brand text on the page and on a card, and the text on the primary fill, need 4.5:1; the focus ring, and the white switch thumb and radio dot drawn on the fill, need 3:1.
+The `theme` item wears Rust's orange, the default. Nine presets recolour the library through the tokens above: Indigo, Ocean, Lagoon, Forest, Ember, Rose, Plum, Graphite and Sand. Each is an item named `theme-<name>` that sets the identity tokens for light and dark (`--primary`, `--primary-foreground`, `--primary-ink`, `--ring`, `--sidebar-primary`, `--sidebar-ring` and the chart colours) and, for Graphite and Sand, the neutral surfaces too. Status colours never change. Brand text on the page and on a card, and the text on the primary fill, need 4.5:1; the focus ring, and the white switch thumb and radio dot drawn on the fill, need 3:1.
 
 ## 2. Radius
 
