@@ -23,7 +23,7 @@ const LIGHT_TOKENS: Palette = Palette {
     foreground: "hsl(240 6% 10%)",
     muted_foreground: "hsl(240 4% 42%)",
     border: "hsl(240 3% 89%)",
-    primary: "hsl(239 84% 67%)",
+    primary: "var(--primary)",
     primary_foreground: "hsl(0 0% 100%)",
 };
 
@@ -33,7 +33,7 @@ const DARK_TOKENS: Palette = Palette {
     foreground: "hsl(240 5% 90%)",
     muted_foreground: "hsl(240 5% 62%)",
     border: "hsl(240 4% 16%)",
-    primary: "hsl(239 84% 67%)",
+    primary: "var(--primary)",
     primary_foreground: "hsl(0 0% 100%)",
 };
 
