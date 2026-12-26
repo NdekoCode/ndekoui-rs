@@ -4,12 +4,17 @@ use ndekoui_leptos::icons::{ArrowRightIcon, TerminalIcon};
 
 use super::pause_offscreen::PauseOffscreen;
 use super::section_heading::DISPLAY_TITLE;
+use crate::components::core::globe::Globe;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 use crate::components::ui::button::{Button, ButtonSize};
 use crate::site::framework_switch::FrameworkMark;
 use crate::site::frameworks::Framework;
 
 const FERRIS: &str = include_str!("../../../shared/ferris.svg");
+
+const GLOBE_TILT: f64 = -34.0;
+
+const GLOBE_TURN_SECONDS: f64 = 90.0;
 
 const SETTLE_STEP_MS: usize = 70;
 
@@ -64,7 +69,15 @@ fn HeroScene() -> impl IntoView {
             <div aria-hidden="true">
                 <div class="hero-scene-glow"></div>
                 <div class="hero-scene-ground">
-                    <div class="hero-scene-planet"></div>
+                    <div class="hero-scene-planet">
+                        <div class="hero-scene-globe" inert=true>
+                            <Globe
+                                tilt=GLOBE_TILT
+                                turn_duration=GLOBE_TURN_SECONDS
+                                class="max-w-none"
+                            />
+                        </div>
+                    </div>
                 </div>
                 <div class="hero-scene-crab" inner_html=FERRIS></div>
             </div>
