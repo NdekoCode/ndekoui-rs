@@ -34,7 +34,7 @@ pub fn Avatar20() -> Element {
             Button {
                 variant: ButtonVariant::Secondary,
                 size: ButtonSize::IconLg,
-                class: "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground ring-card size-10 text-xs ring-2",
+                class: "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground ring-card size-10 rounded-full text-xs ring-2",
                 aria_label: "Show 3 more members",
                 "+3"
             }

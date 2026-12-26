@@ -289,7 +289,7 @@ fn TileRow(
                 size: ButtonSize::Icon,
                 onclick: move |_| on_remove.call(removed.clone()),
                 aria_label: "Remove {name}",
-                class: "border-background absolute -end-2 -top-2 size-6 border-2 ring-0",
+                class: "border-background absolute -end-2 -top-2 size-6 rounded-full border-2 ring-0",
                 XIcon { class: "size-3.5" }
             }
         }

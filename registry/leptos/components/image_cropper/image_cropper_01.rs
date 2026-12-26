@@ -165,7 +165,7 @@ pub fn ImageCropper01() -> impl IntoView {
                         size=ButtonSize::Icon
                         on_click=remove_cropped_image
                         attr:aria-label="Remove image"
-                        class="border-background absolute -end-1 -top-1 size-6 border-2 ring-0"
+                        class="border-background absolute -end-1 -top-1 size-6 rounded-full border-2 ring-0"
                     >
                         <XIcon class="size-3.5" />
                     </Button>

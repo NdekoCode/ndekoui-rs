@@ -94,7 +94,7 @@ pub fn Pricing02() -> impl IntoView {
                             <div
                                 role="group"
                                 aria-labelledby="pricing-02-seats"
-                                class="bg-card hairline-ring ring-foreground/12 dark:bg-foreground/[0.04] dark:ring-foreground/15 inline-flex items-center gap-1 rounded-full p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]"
+                                class="bg-card hairline-ring ring-foreground/12 dark:bg-foreground/[0.04] dark:ring-foreground/15 inline-flex items-center gap-1 rounded-lg p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]"
                             >
                                 <Button
                                     variant=ButtonVariant::Ghost

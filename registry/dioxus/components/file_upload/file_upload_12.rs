@@ -284,7 +284,7 @@ fn FileTile(
                 size: ButtonSize::Icon,
                 onclick: move |_| on_remove.call(removed_id.clone()),
                 aria_label: remove_label,
-                class: "border-background absolute -end-2 -top-2 size-6 border-2 ring-0",
+                class: "border-background absolute -end-2 -top-2 size-6 rounded-full border-2 ring-0",
                 XIcon { class: "size-3.5" }
             }
             div { class: "flex min-w-0 flex-col gap-0.5 p-3",

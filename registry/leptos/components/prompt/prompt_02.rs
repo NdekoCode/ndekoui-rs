@@ -1462,7 +1462,7 @@ fn AttachmentTile(
                     attr:aria-label=remove_label
                     disabled=disabled
                     on_click=remove
-                    class="absolute -end-1.5 -top-1.5 size-5"
+                    class="absolute -end-1.5 -top-1.5 size-5 rounded-full"
                 >
                     <XIcon class="size-3" />
                 </Button>
