@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "audio-player"
+title = "Audio player"
+description = "The parts of an audio player around one audio element: play, seek, volume, speed and keyboard shortcuts."
