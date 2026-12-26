@@ -15,7 +15,13 @@ const FERRIS: &str = include_str!("../../../shared/ferris.svg");
 
 const GLOBE_TILT: f64 = -34.0;
 
-const GLOBE_TURN_SECONDS: f64 = 90.0;
+const GLOBE_TURN_SECONDS: f64 = 160.0;
+
+const GLOBE_SCALE: f64 = 2.051;
+
+const GLOBE_OFFSET: (f64, f64) = (0.0, 0.4003);
+
+const GLOBE_DOTS: f64 = 32000.0;
 
 const SETTLE_STEP_MS: usize = 70;
 
@@ -84,6 +90,9 @@ fn HeroScene() -> impl IntoView {
                             <Globe
                                 tilt=GLOBE_TILT
                                 turn_duration=GLOBE_TURN_SECONDS
+                                scale=GLOBE_SCALE
+                                offset=GLOBE_OFFSET
+                                dots=GLOBE_DOTS
                                 class="max-w-none"
                             />
                         </div>

@@ -92,7 +92,7 @@ pub fn HomePage() -> Element {
     };
     rsx! {
         document::Title { "{PAGE_TITLE}" }
-        div { class: "relative isolate",
+        div { class: "relative isolate overflow-x-clip",
             HeroBackdrop {}
             AnnouncementBar {}
             SiteHeader { is_wide: true }

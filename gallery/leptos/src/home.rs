@@ -95,7 +95,7 @@ pub fn HomePage() -> impl IntoView {
         }
     };
     view! {
-        <div class="relative isolate">
+        <div class="relative isolate overflow-x-clip">
             <HeroBackdrop />
             <AnnouncementBar />
             <SiteHeader is_wide=true />
