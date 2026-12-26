@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "rating"
+title = "Rating"
+description = "A star rating with half steps, arrow keys and a read only form."
