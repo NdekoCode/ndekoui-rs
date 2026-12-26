@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "token-mark"
+title = "Token mark"
+description = "A round mark drawn from a seed, the same for the same token, with an optional network badge."
