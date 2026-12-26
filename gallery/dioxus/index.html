@@ -27,6 +27,19 @@
         }
         root.classList.add(theme);
         root.style.colorScheme = theme;
+        let palette = null;
+        try {
+          palette = window.localStorage.getItem("palette");
+        } catch (error) {
+          palette = null;
+        }
+        if (palette !== null) {
+          const isCustom = palette.startsWith("?");
+          root.dataset.theme = palette;
+          if (isCustom) {
+            root.dataset.theme = "custom";
+          }
+        }
       }
     </script>
     <script>

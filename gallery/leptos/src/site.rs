@@ -31,6 +31,7 @@ pub mod site_footer;
 pub mod site_header;
 mod site_search;
 pub mod site_shell;
+pub mod palette;
 pub mod theme;
 pub mod theme_switch;
 pub mod theme_toggle;

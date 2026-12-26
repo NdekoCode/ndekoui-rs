@@ -2,12 +2,14 @@ use leptos::prelude::*;
 
 use super::details::ThemeDetails;
 use super::generator_panel::ThemeGeneratorPanel;
-use super::model::css::{CUSTOM_SCOPE, scoped, stylesheet_of};
+use super::model::css::stylesheet_of;
 use super::model::generator::{DEFAULT_CHOICE, GeneratorChoice, generate_theme};
+use super::model::palette::Palette;
 use super::model::presets::{Preset, default_preset};
 use super::model::share::{GENERATOR_ANCHOR, choice_from_search, share_url_of};
 use super::preset_gallery::PresetGallery;
 use super::preview::ThemePreview;
+use crate::site::palette::use_page_palette;
 
 const SECTION_TITLE: &str = "text-base font-semibold";
 
@@ -21,50 +23,47 @@ pub fn ThemesWorkbench() -> impl IntoView {
     let search = location.search().unwrap_or_default();
     let origin = location.origin().unwrap_or_default();
     let address_choice = choice_from_search(&search);
-    let is_shared = address_choice.is_some();
-    let first_choice = address_choice.unwrap_or(DEFAULT_CHOICE);
+    let palette = use_page_palette();
+    if let Some(choice) = address_choice {
+        palette.choose(Palette::Custom(choice));
+    }
 
-    let picked = RwSignal::new(default_preset());
-    let choice = RwSignal::new(first_choice);
-    let shows_custom = RwSignal::new(is_shared);
+    let last_choice = RwSignal::new(DEFAULT_CHOICE);
+    let choice = Memo::new(move |_| {
+        let custom_choice = palette.current().choice();
+        custom_choice.unwrap_or_else(|| last_choice.get())
+    });
+    let picked = Memo::new(move |_| {
+        let preset = palette.current().preset();
+        preset.unwrap_or_else(default_preset)
+    });
     let generated = Memo::new(move |_| generate_theme(choice.get()));
     let custom_stylesheet = Memo::new(move |_| {
         let choice = choice.get();
         generated.with(|theme| stylesheet_of(theme, choice))
     });
     let share_url = Signal::derive(move || share_url_of(&origin, choice.get()));
-    let custom_rules = move || custom_stylesheet.with(|css| scoped(css, CUSTOM_SCOPE));
 
-    let scope = Memo::new(move |_| {
-        if shows_custom.get() {
-            return CUSTOM_SCOPE;
-        }
-        picked.get().name
-    });
+    let scope = Memo::new(move |_| palette.current().scope());
     let preview_name = Memo::new(move |_| {
-        if shows_custom.get() {
-            return CUSTOM_NAME;
-        }
-        picked.get().item_name
+        let preset = palette.current().preset();
+        preset.map_or(CUSTOM_NAME, |preset| preset.item_name)
     });
     let picked_swatch = Signal::derive(move || {
-        if shows_custom.get() {
-            return String::new();
-        }
-        picked.get().name.to_string()
+        let preset = palette.current().preset();
+        let name = preset.map_or("", |preset| preset.name);
+        name.to_string()
     });
 
     let pick_preset = move |preset: &'static Preset| {
-        picked.set(preset);
-        shows_custom.set(false);
+        palette.choose(Palette::Preset(preset));
     };
     let change_choice = move |next: GeneratorChoice| {
-        choice.set(next);
-        shows_custom.set(true);
+        last_choice.set(next);
+        palette.choose(Palette::Custom(next));
     };
 
     view! {
-        <style>{custom_rules}</style>
         <div class="grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
             <section
                 aria-labelledby="themes-gallery-title"
@@ -75,7 +74,7 @@ pub fn ThemesWorkbench() -> impl IntoView {
                         "Pick a theme"
                     </h2>
                     <p class=SECTION_LEAD>
-                        "The preview takes its colours. Each one installs with a single command and changes colour only."
+                        "The whole site takes its colours. Each one installs with a single command and changes colour only."
                     </p>
                 </div>
                 <PresetGallery picked_name=picked_swatch on_pick=pick_preset />

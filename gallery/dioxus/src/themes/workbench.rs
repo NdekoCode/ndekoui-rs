@@ -2,12 +2,14 @@ use dioxus::prelude::*;
 
 use super::details::ThemeDetails;
 use super::generator_panel::ThemeGeneratorPanel;
-use super::model::css::{CUSTOM_SCOPE, scoped, stylesheet_of};
+use super::model::css::stylesheet_of;
 use super::model::generator::{DEFAULT_CHOICE, GeneratorChoice, generate_theme};
+use super::model::palette::Palette;
 use super::model::presets::{Preset, default_preset};
 use super::model::share::{GENERATOR_ANCHOR, choice_from_search, share_url_of};
 use super::preset_gallery::PresetGallery;
 use super::preview::ThemePreview;
+use crate::site::palette::use_page_palette;
 use crate::site::query_of;
 
 const SECTION_TITLE: &str = "text-base font-semibold";
@@ -36,39 +38,39 @@ pub fn ThemesWorkbench() -> Element {
         let route = history().current_route();
         choice_from_search(query_of(&route))
     });
-    let is_shared = address_choice.is_some();
-    let first_choice = address_choice.unwrap_or(DEFAULT_CHOICE);
+    let page_palette = use_page_palette();
+    use_hook(|| {
+        if let Some(choice) = address_choice {
+            page_palette.choose(Palette::Custom(choice));
+        }
+    });
     let origin = use_origin();
 
-    let mut picked = use_signal(default_preset);
-    let mut choice = use_signal(|| first_choice);
-    let mut shows_custom = use_signal(|| is_shared);
+    let palette = page_palette.current();
+    let mut last_choice = use_signal(|| DEFAULT_CHOICE);
+    let choice = use_memo(move || {
+        let custom_choice = page_palette.current().choice();
+        custom_choice.unwrap_or_else(&*last_choice)
+    });
     let generated = use_memo(move || generate_theme(choice()));
     let custom_stylesheet = use_memo(move || stylesheet_of(&generated.read(), choice()));
     let share_url = share_url_of(&origin, choice());
-    let custom_rules = scoped(&custom_stylesheet.read(), CUSTOM_SCOPE);
 
-    let preset = picked();
-    let mut scope = preset.name;
-    let mut preview_name = preset.item_name;
-    let mut picked_name = preset.name;
-    if shows_custom() {
-        scope = CUSTOM_SCOPE;
-        preview_name = CUSTOM_NAME;
-        picked_name = "";
-    }
+    let scope = palette.scope();
+    let picked = palette.preset();
+    let preset = picked.unwrap_or_else(default_preset);
+    let preview_name = picked.map_or(CUSTOM_NAME, |preset| preset.item_name);
+    let picked_name = picked.map_or("", |preset| preset.name);
 
     let pick_preset = move |next: &'static Preset| {
-        picked.set(next);
-        shows_custom.set(false);
+        page_palette.choose(Palette::Preset(next));
     };
     let change_choice = move |next: GeneratorChoice| {
-        choice.set(next);
-        shows_custom.set(true);
+        last_choice.set(next);
+        page_palette.choose(Palette::Custom(next));
     };
 
     rsx! {
-        style { "{custom_rules}" }
         div { class: "grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start",
             section {
                 "aria-labelledby": "themes-gallery-title",
@@ -76,7 +78,7 @@ pub fn ThemesWorkbench() -> Element {
                 div { class: "flex flex-col gap-1",
                     h2 { id: "themes-gallery-title", class: SECTION_TITLE, "Pick a theme" }
                     p { class: SECTION_LEAD,
-                        "The preview takes its colours. Each one installs with a single command and changes colour only."
+                        "The whole site takes its colours. Each one installs with a single command and changes colour only."
                     }
                 }
                 PresetGallery { picked_name, on_pick: pick_preset }

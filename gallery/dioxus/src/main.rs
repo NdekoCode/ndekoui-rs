@@ -38,6 +38,7 @@ use crate::mcp::content::MCP_PAGE_PATH;
 use crate::registry::{RegistryItem, registry_item_of};
 use crate::site::not_found::NotFound;
 use crate::site::site_shell::SiteShell;
+use crate::site::palette::{PaletteRules, use_palette_provider};
 use crate::site::theme::use_theme_provider;
 use crate::themes::ThemesPage;
 use crate::themes::model::share::THEMES_PATH;
@@ -148,10 +149,12 @@ fn page_at(path: &str) -> Element {
 #[component]
 fn App() -> Element {
     use_theme_provider();
+    use_palette_provider();
     let route = history().current_route();
     let path = path_of(&route);
     let page = page_at(path);
     rsx! {
+        PaletteRules {}
         div { class: "isolate min-h-screen",
             TooltipProvider {
                 div { class: BARE_SHELL,

@@ -14,8 +14,7 @@ mod workbench;
 
 use dioxus::prelude::*;
 
-use self::model::css::scoped;
-use self::model::presets::{PRESETS, Preset};
+use self::model::presets::PRESETS;
 use self::workbench::ThemesWorkbench;
 use crate::kit::page::count_label_of;
 use crate::site::scroll::use_scroll_to_named_target;
@@ -24,19 +23,13 @@ const PAGE_TITLE: &str = "Themes for Leptos, Dioxus and Tailwind CSS - ndekoui";
 
 const SHORT_CODE: &str = "[&_.overflow-auto]:max-h-80";
 
-fn scope_rules_of(preset: &Preset) -> String {
-    scoped(preset.stylesheet(), preset.name)
-}
-
 #[component]
 pub fn ThemesPage() -> Element {
     let count = count_label_of(PRESETS.len(), "theme", "themes");
-    let scope_rules = use_hook(|| PRESETS.iter().map(scope_rules_of).collect::<String>());
     use_scroll_to_named_target();
     rsx! {
         document::Title { "{PAGE_TITLE}" }
         div { class: "flex flex-col gap-14",
-            style { "{scope_rules}" }
             header { class: "flex flex-col gap-1",
                 p { class: "text-primary-ink text-xs font-medium", "{count}" }
                 h1 { class: "text-2xl font-semibold text-balance sm:text-3xl", "Themes" }

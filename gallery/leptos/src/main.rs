@@ -37,6 +37,7 @@ use crate::mcp::content::MCP_PAGE_PATH;
 use crate::registry::{RegistryItem, registry_item_of};
 use crate::site::not_found::NotFound;
 use crate::site::site_shell::SiteShell;
+use crate::site::palette::{PaletteRules, provide_palette};
 use crate::site::theme::provide_theme;
 use crate::themes::ThemesPage;
 use crate::themes::model::share::THEMES_PATH;
@@ -143,10 +144,12 @@ fn page_at(path: &str) -> AnyView {
 #[component]
 fn App() -> impl IntoView {
     provide_theme();
+    provide_palette();
     let location = window().location();
     let path = location.pathname().unwrap_or_default();
     let page = page_at(&path);
     view! {
+        <PaletteRules />
         <div class="isolate min-h-screen">
             <TooltipProvider>
                 <div class=BARE_SHELL>{page}<Toaster /></div>
