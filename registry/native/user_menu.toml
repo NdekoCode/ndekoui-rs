@@ -1,0 +1,75 @@
+kind = "components"
+slug = "user-menu"
+name = "User menu"
+
+[[items]]
+name = "user-menu-01"
+title = "Name and plan"
+description = "An account button with the name and the plan, and the usual menu behind it."
+width = "compact"
+
+[[items]]
+name = "user-menu-02"
+title = "Status with expiry"
+description = "Say you are busy and choose when the status clears itself."
+width = "compact"
+
+[[items]]
+name = "user-menu-03"
+title = "Theme in the menu"
+description = "Three theme tiles inside the account menu, driven by the arrow keys too."
+width = "compact"
+
+[[items]]
+name = "user-menu-04"
+title = "Several accounts"
+description = "Move between accounts on one computer and see what waits in each."
+width = "compact"
+
+[[items]]
+name = "user-menu-05"
+title = "Avatar only"
+description = "A round button for a page header, with the details inside the menu."
+width = "compact"
+
+[[items]]
+name = "user-menu-06"
+title = "Opens to the side"
+description = "The account row of a sidebar footer, whose menu opens beside it."
+width = "compact"
+
+[[items]]
+name = "user-menu-07"
+title = "Usage and upgrade"
+description = "What the plan has used this month, with the upgrade next to it."
+width = "compact"
+
+[[items]]
+name = "user-menu-08"
+title = "Organisation and role"
+description = "Pick the organisation to work in, and the role decides what is allowed."
+width = "compact"
+
+[[items]]
+name = "user-menu-09"
+title = "Keyboard shortcuts"
+description = "Every action shows its keys, and they work with the menu closed."
+width = "compact"
+
+[[items]]
+name = "user-menu-10"
+title = "Sign out confirmation"
+description = "Signing out asks first when drafts are waiting on this computer."
+width = "compact"
+
+[[items]]
+name = "user-menu-11"
+title = "Mobile sheet"
+description = "On a phone the avatar opens a sheet with large rows."
+width = "compact"
+
+[[items]]
+name = "user-menu-12"
+title = "Presence and focus"
+description = "Choose how others see you and start a timed focus."
+width = "compact"
