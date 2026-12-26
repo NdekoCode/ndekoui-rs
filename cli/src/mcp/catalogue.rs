@@ -27,7 +27,42 @@ pub struct Family {
 pub const FAMILIES: &[Family] = &[
     Family {
         name: "AI",
-        slugs: &["prompt", "answer", "agent", "run", "review", "voice"],
+        slugs: &[
+            "prompt",
+            "answer",
+            "agent",
+            "run",
+            "review",
+            "voice",
+            "ai-studio",
+            "assistant",
+        ],
+    },
+    Family {
+        name: "Accounts",
+        slugs: &["auth-kit", "user-menu", "workspace-switcher"],
+    },
+    Family {
+        name: "Finance",
+        slugs: &["trading", "crypto", "payment"],
+    },
+    Family {
+        name: "Media",
+        slugs: &["audio-player", "video-player", "carousel"],
+    },
+    Family {
+        name: "Create",
+        slugs: &[
+            "notes",
+            "editor",
+            "color-picker",
+            "avatar-generator",
+            "signature",
+        ],
+    },
+    Family {
+        name: "Planning and layout",
+        slugs: &["kanban", "gantt", "sortable", "resizable"],
     },
     Family {
         name: "Actions",
@@ -46,15 +81,36 @@ pub const FAMILIES: &[Family] = &[
             "calendar-date-picker",
             "file-upload",
             "image-cropper",
+            "number-field",
+            "phone-input",
+            "time-picker",
+            "tags-input",
+            "rating",
         ],
     },
     Family {
         name: "Overlays",
-        slugs: &["dialog", "modal", "aside", "popover", "tooltip"],
+        slugs: &[
+            "dialog",
+            "modal",
+            "aside",
+            "popover",
+            "tooltip",
+            "drawer",
+            "context-menu",
+        ],
     },
     Family {
         name: "Navigation",
-        slugs: &["navbar", "breadcrumb", "pagination", "tabs", "stepper"],
+        slugs: &[
+            "navbar",
+            "breadcrumb",
+            "pagination",
+            "tabs",
+            "stepper",
+            "sidebar",
+            "menubar",
+        ],
     },
     Family {
         name: "Data display",
