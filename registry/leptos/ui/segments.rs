@@ -35,6 +35,12 @@ fn picked_of(segments: &[Segment], next_values: &[String]) -> Option<String> {
     Some(segment.value.clone())
 }
 
+fn label_of(segments: &[Segment], value: &str) -> Option<String> {
+    let mut segments = segments.iter();
+    let segment = segments.find(|segment| segment.value == value)?;
+    Some(segment.label.clone())
+}
+
 #[component]
 pub fn Segments(
     #[prop(into)] value: Signal<String>,
@@ -67,9 +73,14 @@ pub fn Segments(
         cn(&[SEGMENT, &caller_classes])
     });
     let segment_view = move |segment: Segment| {
+        let value = segment.value.clone();
+        let label = move || {
+            let segments = segments.get();
+            label_of(&segments, &value)
+        };
         view! {
             <ToggleGroupItem value=segment.value disabled=segment.is_disabled class=item_classes>
-                {segment.label}
+                {label}
             </ToggleGroupItem>
         }
     };
