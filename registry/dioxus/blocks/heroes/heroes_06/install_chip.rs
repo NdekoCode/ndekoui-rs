@@ -5,7 +5,7 @@ use crate::components::ui::copy_button::CopyButton;
 #[component]
 pub fn InstallChip(command: &'static str) -> Element {
     rsx! {
-        div { class: "bg-foreground/[0.04] inline-flex h-9 max-w-full items-center gap-2 rounded-full ps-3.5 pe-1.5 font-mono text-[13px]",
+        div { class: "bg-foreground/[0.04] inline-flex h-9 max-w-full items-center gap-2 rounded-lg ps-3.5 pe-1.5 font-mono text-[13px]",
             span {
                 aria_hidden: "true",
                 class: "text-muted-foreground select-none",
@@ -15,7 +15,6 @@ pub fn InstallChip(command: &'static str) -> Element {
             CopyButton {
                 text: command,
                 label: "Copy the install command",
-                class: "rounded-full",
             }
         }
     }

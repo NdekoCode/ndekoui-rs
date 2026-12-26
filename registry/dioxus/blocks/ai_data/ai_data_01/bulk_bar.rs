@@ -16,7 +16,7 @@ use super::session::BulkMode;
 
 const CHOICES: &str = "flex items-center gap-1 transition-opacity duration-200 starting:opacity-0";
 
-const BAR: &str = "surface-raised pointer-events-auto flex h-11 max-w-full items-center gap-2 rounded-full ps-4 pe-1.5";
+const BAR: &str = "surface-raised pointer-events-auto flex h-11 max-w-full items-center gap-2 rounded-xl ps-4 pe-1.5";
 
 const COUNT: &str = "shrink-0 items-baseline gap-1 text-[13px] font-medium";
 

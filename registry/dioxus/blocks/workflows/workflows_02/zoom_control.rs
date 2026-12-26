@@ -7,7 +7,7 @@ use super::use_pan_zoom::{CanvasView, MAX_ZOOM, MIN_ZOOM, percent_of};
 
 const ZOOM_STEP: f64 = 1.25;
 
-const GROUP: &str = "bg-card hairline-ring ring-border absolute bottom-3 left-3 flex items-center gap-0.5 rounded-full p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
+const GROUP: &str = "bg-card hairline-ring ring-border absolute bottom-3 left-3 flex items-center gap-0.5 rounded-lg p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
 
 #[component]
 pub fn ZoomControl(view: CanvasView, subject: &'static str) -> Element {
@@ -28,7 +28,6 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> Element {
                 disabled: is_smallest,
                 focusable_when_disabled: true,
                 onclick: move |_| view.zoom_step(1.0 / ZOOM_STEP),
-                class: "rounded-full",
                 MinusIcon {}
             }
             Button {
@@ -37,7 +36,7 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> Element {
                 size: ButtonSize::Sm,
                 aria_label: reset_label,
                 onclick: move |_| view.zoom_to(1.0),
-                class: "w-12 rounded-full px-0 tabular-nums",
+                class: "w-12 px-0 tabular-nums",
                 "{percent}%"
             }
             Button {
@@ -48,7 +47,6 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> Element {
                 disabled: is_largest,
                 focusable_when_disabled: true,
                 onclick: move |_| view.zoom_step(ZOOM_STEP),
-                class: "rounded-full",
                 PlusIcon {}
             }
             Button {
@@ -57,7 +55,6 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> Element {
                 size: ButtonSize::IconSm,
                 aria_label: fit_label,
                 onclick: move |_| view.fit(),
-                class: "rounded-full",
                 MaximizeIcon {}
             }
         }

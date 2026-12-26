@@ -19,7 +19,7 @@ pub fn Heroes01() -> Element {
                         class: "bg-card hairline-ring ring-border hover:bg-foreground/[0.03] focus-visible:ring-ring/25 dark:bg-foreground/[0.04] inline-flex max-w-full items-center gap-2 rounded-full py-1 ps-1 pe-3 text-xs font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,scale] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] active:scale-[0.97]",
                         Badge {
                             variant: BadgeVariant::Secondary,
-                            class: "text-muted-foreground rounded-full",
+                            class: "text-muted-foreground",
                             "{HERO.announcement.label}"
                         }
                         span { class: "truncate", "{HERO.announcement.text}" }

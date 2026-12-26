@@ -34,7 +34,7 @@ use self::session::{
     reducer, resting, script,
 };
 
-const PILL_CLASS: &str = "surface-raised focus-visible:ring-ring pointer-events-auto flex h-9 origin-bottom-right cursor-pointer items-center gap-2 rounded-full ps-2 pe-3.5 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:ring-2";
+const PILL_CLASS: &str = "surface-raised focus-visible:ring-ring pointer-events-auto flex h-9 origin-bottom-right cursor-pointer items-center gap-2 rounded-md ps-2 pe-3.5 text-xs font-medium transition-[background-color,scale] duration-150 outline-none focus-visible:ring-2";
 
 const FOLD_AWAY: Target = Target {
     opacity: Some(0.0),

@@ -259,7 +259,7 @@ fn EventToggle(
             variant=ToggleVariant::Outline
             pressed=is_on
             on_pressed_change=toggle
-            class="gap-1 rounded-full px-2.5 font-mono text-xs"
+            class="gap-1 px-2.5 font-mono text-xs"
         >
             {check}
             {event.name()}

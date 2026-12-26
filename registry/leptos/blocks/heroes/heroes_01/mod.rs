@@ -21,7 +21,7 @@ pub fn Heroes01() -> impl IntoView {
                     >
                         <Badge
                             variant=BadgeVariant::Secondary
-                            class="text-muted-foreground rounded-full"
+                            class="text-muted-foreground"
                         >
                             {HERO.announcement.label}
                         </Badge>

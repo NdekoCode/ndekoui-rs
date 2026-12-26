@@ -20,7 +20,7 @@ use super::data::{
 use super::session::Frame;
 
 const DRAWN_BUTTON: &str =
-    "bg-primary text-primary-foreground inline-flex h-7 items-center rounded-full px-3 font-medium";
+    "bg-primary text-primary-foreground inline-flex h-7 items-center rounded-md px-3 font-medium";
 
 const PERIOD: &str = "focus-visible:ring-ring/25 h-6 rounded-md px-2.5 transition-colors duration-150 outline-none focus-visible:ring-[3px] enabled:cursor-pointer";
 

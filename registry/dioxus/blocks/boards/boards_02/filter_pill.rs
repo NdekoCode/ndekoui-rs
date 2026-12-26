@@ -8,7 +8,7 @@ use crate::components::core::word_roll::WordRoll;
 use crate::components::lib::motion_presets::{EASE_OUT_STRONG, FADE};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-const PILL: &str = "surface-raised pointer-events-auto flex h-10 items-center gap-3 rounded-full pr-1.5 pl-4 text-[13px]";
+const PILL: &str = "surface-raised pointer-events-auto flex h-10 items-center gap-3 rounded-xl pr-1.5 pl-4 text-[13px]";
 
 const PILL_OUT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 

@@ -383,7 +383,6 @@ pub fn AmountFilter(
                         size=ButtonSize::IconSm
                         attr:aria-label="Clear the amount filter"
                         on_click=clear_amount
-                        class="rounded-full"
                     >
                         <XIcon />
                     </Button>

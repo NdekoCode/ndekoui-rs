@@ -99,7 +99,6 @@ pub fn Pricing02() -> impl IntoView {
                                 <Button
                                     variant=ButtonVariant::Ghost
                                     size=ButtonSize::IconSm
-                                    class="rounded-full"
                                     attr:aria-label="Remove a seat"
                                     disabled=is_remove_disabled
                                     focusable_when_disabled=true
@@ -114,7 +113,6 @@ pub fn Pricing02() -> impl IntoView {
                                 <Button
                                     variant=ButtonVariant::Ghost
                                     size=ButtonSize::IconSm
-                                    class="rounded-full"
                                     attr:aria-label="Add a seat"
                                     disabled=is_add_disabled
                                     focusable_when_disabled=true

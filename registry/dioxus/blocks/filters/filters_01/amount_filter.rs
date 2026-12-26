@@ -373,7 +373,6 @@ pub fn AmountFilter(
                         size: ButtonSize::IconSm,
                         aria_label: "Clear the amount filter",
                         onclick: move |_| on_value_change.call(FULL_RANGE),
-                        class: "rounded-full",
                         XIcon {}
                     }
                 }
