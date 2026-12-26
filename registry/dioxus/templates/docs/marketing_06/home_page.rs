@@ -15,7 +15,7 @@ use super::search_results::SearchResults;
 
 const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] hover:bg-foreground/[0.02] group flex h-full flex-col gap-3 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors duration-150";
 
-const SUGGESTION: &str = "bg-foreground/[0.05] hover:bg-foreground/[0.08] cursor-pointer rounded-full px-3 py-1 text-xs transition-colors duration-150 active:scale-[0.97]";
+const SUGGESTION: &str = "bg-foreground/[0.05] hover:bg-foreground/[0.08] cursor-pointer rounded-md px-3 py-1 text-xs transition-colors duration-150 active:scale-[0.97]";
 
 fn category_card_of(category: &'static Category, on_open_page: EventHandler<PageId>) -> Element {
     let page = page_of(category.page_id);

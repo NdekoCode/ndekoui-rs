@@ -11,9 +11,9 @@ const HIGHLIGHT_TRANSITION: Transition = Transition::spring(0.3, 0.0);
 
 const FADE_TRANSITION: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
-const LINK: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 relative inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px]";
+const LINK: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 relative inline-flex h-8 items-center rounded-md px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px]";
 
-const HIGHLIGHT: &str = "bg-foreground/5 absolute inset-0 rounded-full";
+const HIGHLIGHT: &str = "bg-foreground/5 absolute inset-0 rounded-md";
 
 fn layout_transition_of(should_reduce_motion: bool) -> Transition {
     if should_reduce_motion {

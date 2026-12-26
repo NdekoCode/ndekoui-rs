@@ -91,7 +91,6 @@ pub fn Pricing() -> Element {
                                 Button {
                                     variant: ButtonVariant::Ghost,
                                     size: ButtonSize::IconSm,
-                                    class: "rounded-full",
                                     aria_label: "Remove a seat",
                                     disabled: !can_remove_seat,
                                     focusable_when_disabled: true,
@@ -105,7 +104,6 @@ pub fn Pricing() -> Element {
                                 Button {
                                     variant: ButtonVariant::Ghost,
                                     size: ButtonSize::IconSm,
-                                    class: "rounded-full",
                                     aria_label: "Add a seat",
                                     disabled: !can_add_seat,
                                     focusable_when_disabled: true,
