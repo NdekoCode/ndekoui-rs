@@ -1,0 +1,27 @@
+kind = "components"
+slug = "tour"
+name = "Product tour"
+
+[[items]]
+name = "tour-01"
+title = "Spotlight tour"
+description = "Four stops that light one part of the screen at a time, with keys to move and a way to leave."
+width = "wide"
+
+[[items]]
+name = "tour-02"
+title = "Getting started checklist"
+description = "First steps to open a shop, with the time left and a list you can hide and bring back."
+width = "compact"
+
+[[items]]
+name = "tour-03"
+title = "Hint dots"
+description = "Small dots beside the fields that explain them once, then stay away until asked back."
+width = "compact"
+
+[[items]]
+name = "tour-04"
+title = "What is new"
+description = "A button with an unread count that opens the latest changes, one page for each."
+width = "compact"
