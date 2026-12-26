@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "number-field"
+title = "Number field"
+description = "A number field with steppers that repeat while held, a label to drag and formatted values."
