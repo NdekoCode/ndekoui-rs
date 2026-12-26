@@ -1,0 +1,27 @@
+kind = "components"
+slug = "phone-input"
+name = "Phone input"
+
+[[items]]
+name = "phone-input-01"
+title = "Confirm a number"
+description = "Type a number, receive a code and correct either one."
+width = "compact"
+
+[[items]]
+name = "phone-input-02"
+title = "Emergency contacts"
+description = "Who to call on a hike, with a limit and a check on every number."
+width = "compact"
+
+[[items]]
+name = "phone-input-03"
+title = "Text reminders"
+description = "The country picks the language, and the text is shown before you save."
+width = "wide"
+
+[[items]]
+name = "phone-input-04"
+title = "Call me back"
+description = "Leave a number and follow the call through its stages."
+width = "compact"
