@@ -385,7 +385,7 @@ pub fn CompanyMark(
                 "fill": "currentColor",
                 "focusable": "false",
                 "aria-hidden": "true",
-                class: "size-[62%]",
+                class: "size-[62%] text-current",
                 {shape}
             }
         }
