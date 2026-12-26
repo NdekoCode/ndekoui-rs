@@ -143,14 +143,14 @@ const STEP_FADE: PresenceMotion = PresenceMotion {
 };
 
 const SCALE_SEGMENT: &str = concat!(
-    "relative isolate flex h-7 flex-1 cursor-pointer items-center justify-center rounded-full text-[13px] font-medium tabular-nums text-muted-foreground",
+    "relative isolate flex h-7 flex-1 cursor-pointer items-center justify-center rounded-sm text-[13px] font-medium tabular-nums text-muted-foreground",
     " transition-colors duration-150 hover:text-foreground has-data-checked:text-foreground",
     " has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",
 );
 
-const SCALE_THUMB: &str = "absolute inset-0 -z-10 rounded-full bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ring-foreground/10 dark:bg-foreground/[0.09] dark:ring-foreground/15";
+const SCALE_THUMB: &str = "absolute inset-0 -z-10 rounded-sm bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ring-foreground/10 dark:bg-foreground/[0.09] dark:ring-foreground/15";
 
-const SCALE_TRACK: &str = "bg-foreground/[0.05] flex flex-1 gap-0.5 rounded-full p-0.5";
+const SCALE_TRACK: &str = "bg-foreground/[0.05] flex flex-1 gap-0.5 rounded-md p-0.5";
 
 const ATTACHED: &str = "bg-card hairline-ring ring-border flex h-11 items-center gap-2.5 rounded-lg pr-1.5 pl-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 

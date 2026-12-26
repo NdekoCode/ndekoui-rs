@@ -54,7 +54,7 @@ const ALL_FILTERS: [FilterId; 4] = [
     FilterId::Comments,
 ];
 
-const CHIP: &str = "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-ring/25 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] active:scale-[0.97]";
+const CHIP: &str = "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-ring/25 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] active:scale-[0.97]";
 
 const CHIP_ACTIVE: &str = "bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.08]";
 

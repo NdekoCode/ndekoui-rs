@@ -201,7 +201,7 @@ fn ProfileSkeleton() -> Element {
                     }
                 }
             }
-            SweepBlock { class: "h-8 w-28 rounded-full" }
+            SweepBlock { class: "h-8 w-28 rounded-md" }
         }
     }
 }

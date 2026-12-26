@@ -35,7 +35,7 @@ pub fn Avatar22() -> Element {
             }
             Button {
                 variant: ButtonVariant::Ghost,
-                class: "text-muted-foreground hover:text-foreground rounded-full px-3 text-xs hover:bg-transparent",
+                class: "text-muted-foreground hover:text-foreground px-3 text-xs hover:bg-transparent",
                 aria_label: "Show 3 more members",
                 "+3"
             }

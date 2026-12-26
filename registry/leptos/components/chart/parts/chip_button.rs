@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
-const CHIP: &str = "hairline-ring ring-foreground/12 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/25 max-w-full cursor-pointer truncate rounded-full px-2.5 py-1 text-start text-xs outline-none";
+const CHIP: &str = "hairline-ring ring-foreground/12 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/25 max-w-full cursor-pointer truncate rounded-md px-2.5 py-1 text-start text-xs outline-none";
 
 const CHIP_MOTION: &str = "transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) focus-visible:ring-[3px] active:scale-[0.97]";
 

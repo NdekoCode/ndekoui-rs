@@ -40,7 +40,7 @@ const CIRCUMFERENCE: f64 = 2.0 * PI * RING_RADIUS;
 
 const WARNING_FROM: f64 = 0.85;
 
-const RING_TRIGGER: &str = "focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-8 cursor-pointer items-center justify-center rounded-full transition-[background-color,scale] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+const RING_TRIGGER: &str = "focus-visible:ring-ring focus-visible:ring-offset-background inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-[background-color,scale] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
 const RING_TRACK: &str = "transition-[stroke] duration-300";
 

@@ -12,7 +12,7 @@ use super::parts::swap::Swap;
 use super::parts::team_tile::TeamTile;
 use super::parts::teams::{TEAMS, Team, member_count_label_of};
 
-const TRIGGER: &str = "inline-flex h-8 max-w-full cursor-pointer items-center gap-2 rounded-full bg-card ps-1 pe-2.5 text-[13px] font-medium outline-none hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-colors duration-150 hover:bg-foreground/[0.03] focus-visible:ring-[3px] focus-visible:ring-ring/25 data-popup-open:bg-foreground/[0.04] dark:bg-foreground/[0.04]";
+const TRIGGER: &str = "inline-flex h-8 max-w-full cursor-pointer items-center gap-2 rounded-md bg-card ps-1 pe-2.5 text-[13px] font-medium outline-none hairline-ring ring-foreground/12 shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-colors duration-150 hover:bg-foreground/[0.03] focus-visible:ring-[3px] focus-visible:ring-ring/25 data-popup-open:bg-foreground/[0.04] dark:bg-foreground/[0.04]";
 
 fn count_of(count: usize) -> String {
     count.to_string()

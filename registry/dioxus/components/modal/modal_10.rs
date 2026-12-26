@@ -101,7 +101,7 @@ const SCHEDULE_LABELS: ActionLabels = ActionLabels {
 const CHIP_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const SLOT_CHIP: &str = concat!(
-    "flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 text-xs font-medium tabular-nums text-muted-foreground",
+    "flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-card px-3 text-xs font-medium tabular-nums text-muted-foreground",
     " shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 transition-[color,background-color,box-shadow] duration-150",
     " hover:text-foreground dark:bg-foreground/[0.04]",
     " has-data-checked:bg-primary/10 has-data-checked:text-primary-ink has-data-checked:ring-primary/35",

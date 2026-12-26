@@ -58,7 +58,7 @@ const LINE_NUMBER: &str =
 
 const CHEVRON: &str = "text-muted-foreground size-4 shrink-0 transition-transform duration-200 ease-(--ease-out-strong)";
 
-const FILTER_ITEM: &str = "data-pressed:bg-primary/10 data-pressed:text-primary-ink dark:data-pressed:bg-primary/15 h-7 gap-1.5 rounded-full ps-1 pe-2.5 text-xs";
+const FILTER_ITEM: &str = "data-pressed:bg-primary/10 data-pressed:text-primary-ink dark:data-pressed:bg-primary/15 h-7 gap-1.5 rounded-md ps-1 pe-2.5 text-xs";
 
 fn status_letter_of(status: FileStatus) -> &'static str {
     match status {

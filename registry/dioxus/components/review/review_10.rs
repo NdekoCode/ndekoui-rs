@@ -193,7 +193,7 @@ const LOADED_KEY: &str = "isLoaded";
 
 const SITE_FIELD: &str = "bg-card hairline-ring ring-foreground/12 flex h-7 w-full items-center rounded-md px-2 text-[11px]";
 
-const SITE_BUTTON: &str = "bg-primary text-primary-foreground flex h-7 items-center justify-center rounded-full px-3 text-[11px] font-medium";
+const SITE_BUTTON: &str = "bg-primary text-primary-foreground flex h-7 items-center justify-center rounded-md px-3 text-[11px] font-medium";
 
 const TARGET: &str = "relative inline-flex rounded-md transition-shadow duration-200";
 
