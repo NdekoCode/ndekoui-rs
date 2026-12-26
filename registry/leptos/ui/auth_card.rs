@@ -1,9 +1,10 @@
 #![allow(dead_code, reason = "a screen uses only some of the parts")]
 
 use leptos::attr::custom::custom_attribute;
-use leptos::html::H1;
 use leptos::prelude::*;
 use leptos::tachys::reactive_graph::OwnedView;
+use leptos::wasm_bindgen::JsCast;
+use leptos::web_sys::{Element, FocusOptions, HtmlElement};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::LoaderCircleIcon;
@@ -11,7 +12,7 @@ use ndekoui_leptos::motion::{
     CubicBezier, Length, PresenceMode, PresenceMotion, PresenceRow, Target, Transition,
     use_presence, use_presence_list, use_row_presence, use_swap,
 };
-use ndekoui_leptos::use_prefers_reduced_motion;
+use ndekoui_leptos::{use_id, use_prefers_reduced_motion};
 
 use crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::ui::button::{Button, ButtonSize};
@@ -109,7 +110,7 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
 };
 
 const SHELL: &str =
-    "bg-foreground/[0.035] hairline-ring ring-border w-full max-w-[25rem] rounded-2xl p-1";
+    "bg-foreground/[0.035] hairline-ring ring-border w-full max-w-[25rem] min-w-0 rounded-2xl p-1";
 
 const CARD: &str = "bg-card hairline-ring ring-border rounded-xl p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-[color-mix(in_oklab,var(--card),var(--foreground)_3%)]";
 
@@ -120,6 +121,37 @@ const SUBMIT: &str = "w-full data-working:data-disabled:opacity-100";
 const HEAD: &str = "flex flex-col items-center gap-4 text-center";
 
 const DIVIDER: &str = "text-muted-foreground flex items-center gap-3 text-xs before:h-(--hairline) before:flex-1 before:bg-border after:h-(--hairline) after:flex-1 after:bg-border";
+
+const STEP: &str = "[data-auth-step]";
+
+const STEP_TITLE: &str = "h2[tabindex='-1']";
+
+fn focused_step() -> Option<Element> {
+    let focused = document().active_element()?;
+    focused.closest(STEP).ok()?
+}
+
+fn title_to_focus(step_id: &str) -> Option<HtmlElement> {
+    let step = document().get_element_by_id(step_id)?;
+    let left = focused_step()?;
+    let is_same_step = left == step;
+    let is_sibling = left.parent_element() == step.parent_element();
+    let comes_from_sibling = is_sibling && !is_same_step;
+    if !comes_from_sibling {
+        return None;
+    }
+    let title = step.query_selector(STEP_TITLE).ok()??;
+    title.dyn_into::<HtmlElement>().ok()
+}
+
+fn focus_step_title(step_id: &str) {
+    let Some(title) = title_to_focus(step_id) else {
+        return;
+    };
+    let options = FocusOptions::new();
+    options.set_prevent_scroll(true);
+    let _ = title.focus_with_options(&options);
+}
 
 fn step_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
@@ -167,8 +199,20 @@ fn StepRow(
     });
     let content_view = content_owner.with(|| content());
     let drawn = OwnedView::new_with_owner(content_view, content_owner);
+    let id = use_id();
+    let step_id = id.clone();
+    Effect::new(move |_| {
+        let step_id = step_id.clone();
+        request_animation_frame(move || focus_step_title(&step_id));
+    });
     view! {
-        <div class="flex flex-col gap-6" style=move || presence.style() node_ref=presence.node()>
+        <div
+            id=id
+            data-auth-step=""
+            class="flex flex-col gap-6"
+            style=move || presence.style()
+            node_ref=presence.node()
+        >
             {drawn}
         </div>
     }
@@ -243,7 +287,9 @@ pub fn AuthHead(
         <div class=head>
             {mark}
             <div class="flex flex-col gap-1.5">
-                <h2 class="text-lg font-semibold text-balance">{move || title.get()}</h2>
+                <h2 tabindex="-1" class="text-lg font-semibold text-balance outline-none">
+                    {move || title.get()}
+                </h2>
                 <div class="text-muted-foreground text-[13px] text-pretty">{children()}</div>
             </div>
         </div>
@@ -410,7 +456,7 @@ pub fn use_countdown() -> RwSignal<u32> {
         if current == 0 {
             return;
         }
-        let tick = move || seconds.update(|left| *left -= 1);
+        let tick = move || seconds.set(current - 1);
         let timer = start_timeout(tick, 1000);
         on_cleanup(move || timer.clear());
     });

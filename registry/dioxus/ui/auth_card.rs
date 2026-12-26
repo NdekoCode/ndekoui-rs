@@ -8,7 +8,7 @@ use ndekoui_dioxus::motion::{
     CubicBezier, Length, PresenceMode, PresenceMotion, PresenceRow, Target, Transition,
     use_presence, use_presence_list, use_row_presence, use_swap,
 };
-use ndekoui_dioxus::use_prefers_reduced_motion;
+use ndekoui_dioxus::{use_id, use_prefers_reduced_motion};
 
 use crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::ui::button::{Button, ButtonSize};
@@ -106,7 +106,7 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
 };
 
 const SHELL: &str =
-    "bg-foreground/[0.035] hairline-ring ring-border w-full max-w-[25rem] rounded-2xl p-1";
+    "bg-foreground/[0.035] hairline-ring ring-border w-full max-w-[25rem] min-w-0 rounded-2xl p-1";
 
 const CARD: &str = "bg-card hairline-ring ring-border rounded-xl p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-[color-mix(in_oklab,var(--card),var(--foreground)_3%)]";
 
@@ -117,6 +117,25 @@ const SUBMIT: &str = "w-full data-working:data-disabled:opacity-100";
 const HEAD: &str = "flex flex-col items-center gap-4 text-center";
 
 const DIVIDER: &str = "text-muted-foreground flex items-center gap-3 text-xs before:h-(--hairline) before:flex-1 before:bg-border after:h-(--hairline) after:flex-1 after:bg-border";
+
+const FOCUS_STEP_TITLE: &str = r#"
+const id = await dioxus.recv();
+requestAnimationFrame(() => {
+  const step = document.getElementById(id);
+  const left = document.activeElement?.closest("[data-auth-step]");
+  const comesFromSibling = left && left !== step && left.parentElement === step?.parentElement;
+  if (!comesFromSibling) {
+    return;
+  }
+  const title = step.querySelector("h2[tabindex='-1']");
+  title?.focus({ preventScroll: true });
+});
+"#;
+
+fn focus_step_title(step_id: &str) {
+    let script = document::eval(FOCUS_STEP_TITLE);
+    let _ = script.send(step_id.to_string());
+}
 
 fn step_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
@@ -152,13 +171,20 @@ fn key_of_content(content: &StepContent) -> &'static str {
 #[component]
 fn StepRow(content: StepContent, presence: PresenceRow, motion: PresenceMotion) -> Element {
     let presence = use_row_presence(presence, motion);
+    let id = use_id();
+    let step_id = id.clone();
     rsx! {
         div {
+            id,
+            "data-auth-step": "",
             class: "flex flex-col gap-6",
             style: presence.style(),
             "data-ndekoui-pop": presence.pop_id(),
             "data-ndekoui-presence": presence.mark(),
-            onmounted: move |event| presence.on_mounted(event),
+            onmounted: move |event| {
+                presence.on_mounted(event);
+                focus_step_title(&step_id);
+            },
             {content.element}
         }
     }
@@ -228,7 +254,11 @@ pub fn AuthHead(
         div { class: head,
             {mark}
             div { class: "flex flex-col gap-1.5",
-                h2 { class: "text-lg font-semibold text-balance", "{title}" }
+                h2 {
+                    tabindex: "-1",
+                    class: "text-lg font-semibold text-balance outline-none",
+                    "{title}"
+                }
                 div { class: "text-muted-foreground text-[13px] text-pretty", {children} }
             }
         }
@@ -344,7 +374,7 @@ pub fn SubmitButton(
             size: ButtonSize::Lg,
             disabled: is_blocked,
             focusable_when_disabled: true,
-            "data-working": is_working,
+            "data-working": is_working.then_some("true"),
             class: button_class,
             AnimatedSize {
                 r#as: AnimatedSizeAs::Span,
