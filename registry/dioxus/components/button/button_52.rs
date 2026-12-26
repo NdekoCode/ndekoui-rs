@@ -102,7 +102,7 @@ pub fn Button52() -> Element {
             div { class: "relative inline-flex",
                 Button {
                     variant: ButtonVariant::Outline,
-                    class: "size-16 overflow-hidden rounded-full p-0",
+                    class: "size-16 overflow-hidden p-0",
                     onclick: move |_| actions.open_file_dialog(),
                     aria_label: avatar_action_of(has_image),
                     Avatar { class: "size-full bg-transparent ring-0",
@@ -124,7 +124,7 @@ pub fn Button52() -> Element {
                             size: ButtonSize::Icon,
                             onclick: remove_image,
                             aria_label: "Remove image",
-                            class: "border-background size-6 rounded-full border-2 ring-0",
+                            class: "border-background size-6 border-2 ring-0",
                             XIcon { class: "size-3.5" }
                         }
                     }

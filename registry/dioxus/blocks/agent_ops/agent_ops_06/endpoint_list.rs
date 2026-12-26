@@ -225,7 +225,7 @@ fn EventToggle(event: EventName, is_on: bool, on_action: EventHandler<WebhookAct
             variant: ToggleVariant::Outline,
             pressed: is_on,
             on_pressed_change: move |_: bool| on_action.call(WebhookAction::EventToggled(event)),
-            class: "gap-1 px-2.5 font-mono text-xs",
+            class: "gap-1 rounded-full px-2.5 font-mono text-xs",
             if is_on {
                 CheckIcon { class: "size-3" }
             }

@@ -31,7 +31,7 @@ pub fn Pagination02() -> Element {
                 PaginationItem {
                     Button {
                         variant: ButtonVariant::Ghost,
-                        class: "ps-2.5",
+                        class: "rounded-full ps-2.5",
                         disabled: is_first_page,
                         onclick: go_to_previous_page,
                         ArrowLeftIcon { class: "opacity-60 transition-transform duration-150 group-hover/button:-translate-x-0.5" }
@@ -41,7 +41,7 @@ pub fn Pagination02() -> Element {
                 PaginationItem {
                     Button {
                         variant: ButtonVariant::Ghost,
-                        class: "pe-2.5",
+                        class: "rounded-full pe-2.5",
                         disabled: is_last_page,
                         onclick: go_to_next_page,
                         "Next"

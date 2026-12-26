@@ -1436,7 +1436,7 @@ fn AttachmentTile(
                     aria_label: remove_label,
                     disabled,
                     onclick: remove,
-                    class: "absolute -end-1.5 -top-1.5 size-5 rounded-full",
+                    class: "absolute -end-1.5 -top-1.5 size-5",
                     XIcon { class: "size-3" }
                 }
             }

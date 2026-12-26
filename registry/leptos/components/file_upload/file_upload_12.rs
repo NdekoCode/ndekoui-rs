@@ -276,7 +276,7 @@ fn FileTile(
                 size=ButtonSize::Icon
                 on_click=remove
                 attr:aria-label=remove_label
-                class="border-background absolute -end-2 -top-2 size-6 rounded-full border-2 ring-0"
+                class="border-background absolute -end-2 -top-2 size-6 border-2 ring-0"
             >
                 <XIcon class="size-3.5" />
             </Button>

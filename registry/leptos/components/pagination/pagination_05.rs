@@ -55,6 +55,7 @@ pub fn Pagination05() -> impl IntoView {
                             size=ButtonSize::Default
                             is_disabled=is_disabled
                             on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, previous_page())
+                            class="rounded-full"
                         >
                             "Previous"
                         </PaginationLink>
@@ -65,6 +66,7 @@ pub fn Pagination05() -> impl IntoView {
                             size=ButtonSize::Default
                             is_disabled=is_disabled_2
                             on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, next_page())
+                            class="rounded-full"
                         >
                             "Next"
                         </PaginationLink>

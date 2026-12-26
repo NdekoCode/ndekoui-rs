@@ -26,7 +26,7 @@ const SCORES: [usize; 9] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const SEGMENT: &str = concat!(
     "relative flex h-8 flex-1 cursor-pointer items-center justify-center bg-card text-[13px] font-medium tabular-nums ",
     "shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 transition-[color,background-color,box-shadow] duration-150 ",
-    "rounded-none first:rounded-s-md last:rounded-e-md hover:bg-foreground/[0.03] ",
+    "rounded-none first:rounded-s-full last:rounded-e-full hover:bg-foreground/[0.03] ",
     "has-data-checked:z-10 has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:ring-(--ring-color) ",
     "[--ring-color:color-mix(in_oklab,black_15%,var(--primary))] dark:[--ring-color:color-mix(in_oklab,white_15%,var(--primary))] ",
     "has-focus-visible:z-10 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",

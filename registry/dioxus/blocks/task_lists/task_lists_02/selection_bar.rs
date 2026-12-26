@@ -65,7 +65,7 @@ const BAR_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-const BAR_CLASS: &str = "surface-raised pointer-events-auto flex h-11 max-w-full items-center gap-0.5 rounded-xl py-1 ps-4 pe-1.5";
+const BAR_CLASS: &str = "surface-raised pointer-events-auto flex h-11 max-w-full items-center gap-0.5 rounded-full py-1 ps-4 pe-1.5";
 
 fn bar_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {

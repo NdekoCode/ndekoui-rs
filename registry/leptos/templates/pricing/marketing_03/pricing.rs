@@ -91,11 +91,12 @@ pub fn Pricing() -> impl IntoView {
                             <div
                                 role="group"
                                 aria-labelledby="marketing-03-seats"
-                                class="bg-card hairline-ring ring-foreground/12 dark:bg-foreground/[0.04] dark:ring-foreground/15 inline-flex items-center gap-1 rounded-lg p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]"
+                                class="bg-card hairline-ring ring-foreground/12 dark:bg-foreground/[0.04] dark:ring-foreground/15 inline-flex items-center gap-1 rounded-full p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]"
                             >
                                 <Button
                                     variant=ButtonVariant::Ghost
                                     size=ButtonSize::IconSm
+                                    class="rounded-full"
                                     attr:aria-label="Remove a seat"
                                     disabled=is_remove_disabled
                                     focusable_when_disabled=true
@@ -110,6 +111,7 @@ pub fn Pricing() -> impl IntoView {
                                 <Button
                                     variant=ButtonVariant::Ghost
                                     size=ButtonSize::IconSm
+                                    class="rounded-full"
                                     attr:aria-label="Add a seat"
                                     disabled=is_add_disabled
                                     focusable_when_disabled=true

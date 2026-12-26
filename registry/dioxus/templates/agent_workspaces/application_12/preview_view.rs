@@ -100,7 +100,7 @@ fn OrderSummary(version: PageVersion) -> Element {
             }
             span {
                 "aria-hidden": "true",
-                class: "bg-primary text-primary-foreground pointer-events-none flex h-8 items-center justify-center rounded-md text-[13px] font-medium select-none",
+                class: "bg-primary text-primary-foreground pointer-events-none flex h-8 items-center justify-center rounded-full text-[13px] font-medium select-none",
                 "Pay now"
             }
         }

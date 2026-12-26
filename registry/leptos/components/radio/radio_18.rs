@@ -7,7 +7,7 @@ const SCORES: [&str; 6] = ["0", "1", "2", "3", "4", "5"];
 
 const SCORE_SEGMENT: &str = concat!(
     "relative flex h-8 flex-1 cursor-pointer items-center justify-center bg-card text-[13px] font-medium text-foreground tabular-nums shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 transition-[box-shadow,color] duration-150 ",
-    "first:rounded-s-md last:rounded-e-md ",
+    "first:rounded-s-full last:rounded-e-full ",
     "has-data-checked:z-10 has-data-checked:text-primary-ink has-data-checked:ring-primary/45 ",
     "has-focus-visible:z-10 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/25",
 );

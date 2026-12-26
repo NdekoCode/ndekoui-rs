@@ -57,7 +57,7 @@ pub fn FileUpload02() -> impl IntoView {
             <div class="relative inline-flex">
                 <Button
                     variant=ButtonVariant::Outline
-                    class="size-16 overflow-hidden rounded-full p-0"
+                    class="size-16 overflow-hidden p-0"
                     on_click=open_file_dialog
                     attr:aria-label=move || avatar_action_of(has_image())
                 >
@@ -80,7 +80,7 @@ pub fn FileUpload02() -> impl IntoView {
                         size=ButtonSize::Icon
                         on_click=remove_image
                         attr:aria-label="Remove image"
-                        class="border-background absolute -end-1 -top-1 size-6 rounded-full border-2 ring-0"
+                        class="border-background absolute -end-1 -top-1 size-6 border-2 ring-0"
                     >
                         <XIcon class="size-3.5" />
                     </Button>

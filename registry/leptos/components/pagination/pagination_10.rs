@@ -157,6 +157,7 @@ pub fn Pagination10() -> impl IntoView {
                             aria_label="Go to first page"
                             is_disabled=is_disabled
                             on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, FIRST_PAGE)
+                            class="rounded-full"
                         >
                             <ChevronFirstIcon />
                         </PaginationLink>
@@ -167,6 +168,7 @@ pub fn Pagination10() -> impl IntoView {
                             aria_label="Go to previous page"
                             is_disabled=is_disabled_2
                             on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, previous_page())
+                            class="rounded-full"
                         >
                             <ChevronLeftIcon />
                         </PaginationLink>
@@ -177,6 +179,7 @@ pub fn Pagination10() -> impl IntoView {
                             aria_label="Go to next page"
                             is_disabled=is_disabled_3
                             on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, next_page())
+                            class="rounded-full"
                         >
                             <ChevronRightIcon />
                         </PaginationLink>
@@ -187,6 +190,7 @@ pub fn Pagination10() -> impl IntoView {
                             aria_label="Go to last page"
                             is_disabled=is_disabled_4
                             on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, total_pages() as i32)
+                            class="rounded-full"
                         >
                             <ChevronLastIcon />
                         </PaginationLink>

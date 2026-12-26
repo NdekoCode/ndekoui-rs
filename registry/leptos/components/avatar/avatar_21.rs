@@ -40,7 +40,7 @@ pub fn Avatar21() -> impl IntoView {
             <div class="flex -space-x-3">{members}</div>
             <Button
                 variant=ButtonVariant::Ghost
-                class="text-muted-foreground hover:text-foreground px-3 text-xs hover:bg-transparent"
+                class="text-muted-foreground hover:text-foreground rounded-full px-3 text-xs hover:bg-transparent"
                 attr:aria-label="Show 3 more members"
             >
                 "+3"

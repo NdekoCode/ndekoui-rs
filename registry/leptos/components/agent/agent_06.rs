@@ -620,7 +620,7 @@ fn AgentFleet(
                     counted as f64
                 });
                 view! {
-                    <ToggleGroupItem value=candidate.value() class="px-3 text-xs">
+                    <ToggleGroupItem value=candidate.value() class="rounded-full px-3 text-xs">
                         {candidate.label()}
                         <span class="text-muted-foreground tabular-nums">
                             <MotionNumber value=count />

@@ -45,6 +45,7 @@ pub fn Pagination04() -> impl IntoView {
                         aria_label="Go to previous page"
                         is_disabled=is_disabled
                         on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, previous_page())
+                        class="rounded-full"
                     >
                         <ChevronLeftIcon />
                     </PaginationLink>
@@ -71,6 +72,7 @@ pub fn Pagination04() -> impl IntoView {
                         aria_label="Go to next page"
                         is_disabled=is_disabled_2
                         on_click=move |event: leptos::ev::MouseEvent| go_to_page(event, next_page())
+                        class="rounded-full"
                     >
                         <ChevronRightIcon />
                     </PaginationLink>

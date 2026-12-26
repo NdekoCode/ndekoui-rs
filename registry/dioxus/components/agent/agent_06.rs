@@ -628,7 +628,7 @@ fn AgentFleet(
                         ToggleGroupItem {
                             key: "{candidate.value()}",
                             value: candidate.value(),
-                            class: "px-3 text-xs",
+                            class: "rounded-full px-3 text-xs",
                             {candidate.label()}
                             span { class: "text-muted-foreground tabular-nums",
                                 MotionNumber { value: count }

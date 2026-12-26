@@ -7,7 +7,7 @@ use crate::components::ui::button::{Button, ButtonSize};
 const BASE_SCORE: i32 = 235;
 
 const SEGMENT: &str = concat!(
-    "rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10 ",
+    "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10 ",
     "aria-pressed:bg-[color-mix(in_oklab,black_12%,var(--primary))] hover:aria-pressed:bg-[color-mix(in_oklab,black_12%,var(--primary))]",
 );
 

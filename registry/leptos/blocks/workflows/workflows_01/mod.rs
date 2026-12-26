@@ -266,7 +266,7 @@ fn UndoLine(
                 style=move || presence.style()
                 node_ref=presence.node()
             >
-                <div class="surface-raised pointer-events-auto flex h-9 max-w-full items-center gap-1 rounded-xl ps-3.5 pe-1 text-[13px]">
+                <div class="surface-raised pointer-events-auto flex h-9 max-w-full items-center gap-1 rounded-full ps-3.5 pe-1 text-[13px]">
                     <span class="min-w-0 truncate">{move || name.get()}" removed"</span>
                     <Button
                         r#type="button"
@@ -274,7 +274,7 @@ fn UndoLine(
                         size=ButtonSize::Sm
                         attr:data-undo="true"
                         on_click=move |_| on_undo.run(())
-                        class="text-primary-ink"
+                        class="text-primary-ink rounded-full"
                     >
                         <UndoIcon />
                         "Undo"
@@ -285,7 +285,7 @@ fn UndoLine(
                         size=ButtonSize::IconSm
                         attr:aria-label="Dismiss"
                         on_click=move |_| on_dismiss.run(())
-                        class="text-muted-foreground"
+                        class="text-muted-foreground rounded-full"
                     >
                         <XIcon />
                     </Button>

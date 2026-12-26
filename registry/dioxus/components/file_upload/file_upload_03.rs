@@ -96,7 +96,7 @@ pub fn FileUpload03() -> Element {
                         size: ButtonSize::Icon,
                         onclick: remove_image,
                         aria_label: "Remove image",
-                        class: "border-background absolute -end-1 -top-1 size-6 rounded-full border-2 ring-0",
+                        class: "border-background absolute -end-1 -top-1 size-6 border-2 ring-0",
                         XIcon { class: "size-3.5" }
                     }
                 }

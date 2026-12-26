@@ -193,7 +193,7 @@ fn ProfileSkeleton() -> impl IntoView {
                 <SweepBlock class="h-3 w-1/2 rounded-full" />
             </div>
             <div class="flex gap-6">{stats}</div>
-            <SweepBlock class="h-8 w-28 rounded-md" />
+            <SweepBlock class="h-8 w-28 rounded-full" />
         </div>
     }
 }

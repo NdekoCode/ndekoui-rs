@@ -20,7 +20,7 @@ const PANEL_STAY: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-const PANEL_BUTTON: &str = "bg-card text-foreground hairline-ring ring-foreground/12 hover:bg-foreground/[0.03] focus-visible:ring-ring relative h-8 w-full scale-100 appearance-none items-center justify-center rounded-md px-3.5 text-[13px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) select-none focus-visible:ring-2 active:scale-[0.97] dark:bg-foreground/[0.04] dark:ring-foreground/15";
+const PANEL_BUTTON: &str = "bg-card text-foreground hairline-ring ring-foreground/12 hover:bg-foreground/[0.03] focus-visible:ring-ring relative h-8 w-full scale-100 appearance-none items-center justify-center rounded-full px-3.5 text-[13px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) select-none focus-visible:ring-2 active:scale-[0.97] dark:bg-foreground/[0.04] dark:ring-foreground/15";
 
 const TOOL_BUTTON: &str = "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring relative flex h-9 w-9 shrink-0 scale-100 appearance-none items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) select-none focus-visible:ring-2 focus-visible:outline-hidden active:scale-[0.97]";
 

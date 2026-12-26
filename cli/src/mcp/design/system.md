@@ -36,7 +36,7 @@ Nine presets recolour the library through the tokens above: Indigo (the default)
 
 ## 2. Radius
 
-`--radius` is `0.625rem`. `rounded-sm` 6px for chips, `rounded-md` 8px for menu rows, ghost buttons and fields, `rounded-lg` 10px for tooltips and tiles, `rounded-xl` 14px for cards, popovers and menus, `rounded-2xl` 18px for dialogs and sheets. `rounded-3xl` is not part of the scale. Buttons take the radius of the fields, `rounded-md`, so a button and an input on one row share their corners. `rounded-full` is for avatars, dots, tracks, switches and small labels.
+`--radius` is `0.625rem`. `rounded-sm` 6px for chips, `rounded-md` 8px for menu rows, ghost buttons and fields, `rounded-lg` 10px for tooltips and tiles, `rounded-xl` 14px for cards, popovers and menus, `rounded-2xl` 18px for dialogs and sheets. `rounded-3xl` is not part of the scale. Buttons that carry a general action (Default and Lg sizes) take the radius of the fields, `rounded-md`, so a button and an input on one row share their corners. Buttons with a special job stay round (`rounded-full`): compact tools (Sm), icon buttons, media controls, filters and the controls of a toolbar. Ghost and link buttons keep the row radius.
 
 A surface nested in another keeps the corners concentric: its radius is the outer radius minus the gap between them. A tray that is `rounded-2xl` with `p-1.5` holds a stage that is `rounded-[calc(var(--radius-2xl)-0.375rem)]`, never `rounded-xl`, whose curve would not run parallel to the tray.
 

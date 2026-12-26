@@ -41,7 +41,7 @@ const TAB_INDICATOR: &str = "bg-foreground/[0.06] pointer-events-none absolute t
 
 const PANEL: &str = "focus-visible:ring-ring/25 rounded-xl outline-none focus-visible:ring-[3px]";
 
-const BAR: &str = "surface-raised pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-xl py-1.5 pr-1.5 pl-4";
+const BAR: &str = "surface-raised pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-full py-1.5 pr-1.5 pl-4";
 
 const ERROR: &str = "text-destructive-ink overflow-hidden text-xs sm:max-w-64 sm:text-right";
 

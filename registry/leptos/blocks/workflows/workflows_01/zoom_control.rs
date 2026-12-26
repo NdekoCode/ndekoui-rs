@@ -8,7 +8,7 @@ use super::use_pan_zoom::{CanvasView, MAX_ZOOM, MIN_ZOOM, percent_of};
 
 const ZOOM_STEP: f64 = 1.25;
 
-const GROUP: &str = "bg-card hairline-ring ring-border absolute bottom-3 left-3 flex items-center gap-0.5 rounded-lg p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
+const GROUP: &str = "bg-card hairline-ring ring-border absolute bottom-3 left-3 flex items-center gap-0.5 rounded-full p-0.5 shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
 
 #[component]
 pub fn ZoomControl(view: CanvasView, subject: &'static str) -> impl IntoView {
@@ -39,6 +39,7 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> impl IntoView {
                 disabled=is_smallest
                 focusable_when_disabled=true
                 on_click=zoom_out
+                class="rounded-full"
             >
                 <MinusIcon />
             </Button>
@@ -48,7 +49,7 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> impl IntoView {
                 size=ButtonSize::Sm
                 attr:aria-label=reset_label
                 on_click=reset
-                class="w-12 px-0 tabular-nums"
+                class="w-12 rounded-full px-0 tabular-nums"
             >
                 {move || view.percent()}
                 "%"
@@ -61,6 +62,7 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> impl IntoView {
                 disabled=is_largest
                 focusable_when_disabled=true
                 on_click=zoom_in
+                class="rounded-full"
             >
                 <PlusIcon />
             </Button>
@@ -70,6 +72,7 @@ pub fn ZoomControl(view: CanvasView, subject: &'static str) -> impl IntoView {
                 size=ButtonSize::IconSm
                 attr:aria-label=fit_label
                 on_click=fit
+                class="rounded-full"
             >
                 <MaximizeIcon />
             </Button>

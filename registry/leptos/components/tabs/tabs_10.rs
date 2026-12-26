@@ -37,14 +37,14 @@ const TABS: [Tab; 3] = [
 ];
 
 const LIST: &str = concat!(
-    "relative mb-2.5 inline-flex h-8 overflow-hidden rounded-md bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 ",
+    "relative mb-2.5 inline-flex h-8 overflow-hidden rounded-full bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-ring ring-foreground/12 ",
     "dark:bg-foreground/[0.04] dark:ring-foreground/15",
 );
 
 const INDICATOR: &str = "pointer-events-none absolute inset-y-0 left-0 w-(--active-tab-width) translate-x-(--active-tab-left) bg-foreground/[0.06] transition-[translate,width] duration-200 ease-(--ease-out-strong)";
 
 const SEGMENT: &str = concat!(
-    "h-full px-3.5 first-of-type:rounded-s-md last-of-type:rounded-e-md focus-visible:ring-inset ",
+    "h-full px-3.5 first-of-type:rounded-s-full last-of-type:rounded-e-full focus-visible:ring-inset ",
     "not-first-of-type:hairline-l border-foreground/12 dark:border-foreground/15",
 );
 

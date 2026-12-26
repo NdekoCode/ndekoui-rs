@@ -10,7 +10,7 @@ Install pieces with `cargo ndekoui add` and compose them; do not restyle them. E
 
 ## Radius (section 2)
 - `rounded-sm` chips, `rounded-md` menu rows, ghost buttons and fields, `rounded-lg` tooltips and tiles, `rounded-xl` cards, popovers and menus, `rounded-2xl` dialogs and sheets. No `rounded-3xl`.
-- Buttons take the radius of the fields (`rounded-md`).
+- A general action (`Default`, `Lg`) takes the radius of the fields (`rounded-md`). A button with a special job stays round (`rounded-full`): compact tools (`Sm`), icon buttons, media controls, filters, toolbars. The sizes of `Button` do it.
 - A surface nested in another keeps concentric corners: inner radius = outer radius minus the gap.
 
 ## Colour (sections 1 and 13)

@@ -21,9 +21,9 @@ const CONTENT_CLASS: &str = "flex min-w-0 flex-1 flex-col";
 
 const ICON_CLASS: &str = "flex shrink-0 [&>*]:shrink-0";
 
-const ACTION_BUTTON_CLASS: &str = "ms-auto inline-flex h-7 shrink-0 cursor-pointer items-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.14),inset_0_1px_0_rgb(255_255_255/0.12)] outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+const ACTION_BUTTON_CLASS: &str = "ms-auto inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.14),inset_0_1px_0_rgb(255_255_255/0.12)] outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
-const CANCEL_BUTTON_CLASS: &str = "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-md bg-card px-3 text-xs font-medium text-foreground hairline-ring ring-foreground/12 outline-none hover:bg-foreground/[0.03]";
+const CANCEL_BUTTON_CLASS: &str = "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full bg-card px-3 text-xs font-medium text-foreground hairline-ring ring-foreground/12 outline-none hover:bg-foreground/[0.03]";
 
 const CLOSE_BUTTON_CLASS: &str = "absolute -top-1.5 -left-1.5 flex size-5 items-center justify-center rounded-full bg-popover text-muted-foreground hairline-ring ring-border hover:text-foreground";
 

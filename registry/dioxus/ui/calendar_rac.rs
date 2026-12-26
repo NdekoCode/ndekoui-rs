@@ -8,7 +8,7 @@ use ndekoui_dioxus::aria_date_picker::DatePickerState;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};
 
-const NAV_BUTTON: &str = "flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none transition-[color,background-color,box-shadow,scale] duration-150 ease-(--ease-out-strong) data-hovered:bg-foreground/5 data-hovered:text-foreground data-pressed:scale-[0.97] data-focus-visible:ring-[3px] data-focus-visible:ring-ring/25";
+const NAV_BUTTON: &str = "flex size-8 items-center justify-center rounded-full text-muted-foreground outline-none transition-[color,background-color,box-shadow,scale] duration-150 ease-(--ease-out-strong) data-hovered:bg-foreground/5 data-hovered:text-foreground data-pressed:scale-[0.97] data-focus-visible:ring-[3px] data-focus-visible:ring-ring/25";
 
 #[component]
 fn CalendarHeader() -> Element {

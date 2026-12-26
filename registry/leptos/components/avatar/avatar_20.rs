@@ -41,7 +41,7 @@ pub fn Avatar20() -> impl IntoView {
             <Button
                 variant=ButtonVariant::Secondary
                 size=ButtonSize::IconLg
-                class="bg-muted text-muted-foreground hover:bg-muted hover:text-foreground ring-card size-10 rounded-full text-xs ring-2"
+                class="bg-muted text-muted-foreground hover:bg-muted hover:text-foreground ring-card size-10 text-xs ring-2"
                 attr:aria-label="Show 3 more members"
             >
                 "+3"

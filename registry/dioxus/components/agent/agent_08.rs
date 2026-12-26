@@ -867,7 +867,7 @@ fn AgentMemory(
                                 key: "{value}",
                                 value,
                                 variant: ToggleVariant::Outline,
-                                class: "px-3 text-xs",
+                                class: "rounded-full px-3 text-xs",
                                 "{label}"
                                 span { class: "text-muted-foreground tabular-nums",
                                     MotionNumber { value: count }

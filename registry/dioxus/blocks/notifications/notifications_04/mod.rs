@@ -222,7 +222,7 @@ fn UndoPill(
     rsx! {
         div {
             role: "status",
-            class: "surface-raised absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-xl py-1 ps-4 pe-1 text-[13px]",
+            class: "surface-raised absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full py-1 ps-4 pe-1 text-[13px]",
             style: presence.style(),
             "data-ndekoui-presence": presence.mark(),
             onmounted: move |event| presence.on_mounted(event),

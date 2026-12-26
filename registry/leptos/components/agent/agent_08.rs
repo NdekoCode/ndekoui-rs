@@ -832,7 +832,7 @@ fn AgentMemory(
                     <ToggleGroupItem
                         value=scope_value_of(scope).to_string()
                         variant=ToggleVariant::Outline
-                        class="px-3 text-xs"
+                        class="rounded-full px-3 text-xs"
                     >
                         {scope_label_of(scope)}
                         <span class="text-muted-foreground tabular-nums">

@@ -22,10 +22,10 @@ const OUTLINE: &str = concat!(
     "dark:bg-foreground/[0.04] dark:ring-foreground/15 dark:hover:bg-foreground/[0.07] dark:data-popup-open:bg-foreground/[0.08] dark:aria-expanded:bg-foreground/[0.08] dark:focus-visible:ring-ring",
 );
 
-const GHOST: &str = "hover:bg-foreground/5 hover:text-foreground data-popup-open:bg-foreground/5 aria-expanded:bg-foreground/5";
+const GHOST: &str = "rounded-md hover:bg-foreground/5 hover:text-foreground data-popup-open:bg-foreground/5 aria-expanded:bg-foreground/5";
 
 const BUTTON_BASE: &str = concat!(
-    "group/button relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium ",
+    "group/button relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium ",
     "outline-none transition-[color,background-color,box-shadow,scale] duration-150 ease-(--ease-out-strong) ",
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ",
     "active:not-aria-[haspopup]:scale-[0.97] ",
@@ -55,7 +55,7 @@ impl ButtonVariant {
             Self::Outline => OUTLINE,
             Self::Secondary => "bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.09]",
             Self::Ghost => GHOST,
-            Self::Link => "text-primary-ink underline-offset-4 hover:underline",
+            Self::Link => "rounded-md text-primary-ink underline-offset-4 hover:underline",
         }
     }
 }
@@ -76,8 +76,8 @@ impl ButtonSize {
     pub fn class(self) -> &'static str {
         match self {
             Self::Sm => "h-7 px-2.5 text-xs",
-            Self::Default => "h-8 px-3.5 text-[13px]",
-            Self::Lg => "h-9 px-4 text-[13px]",
+            Self::Default => "rounded-md h-8 px-3.5 text-[13px]",
+            Self::Lg => "rounded-md h-9 px-4 text-[13px]",
             Self::IconSm => "size-7",
             Self::Icon => "size-8",
             Self::IconLg => "size-9",

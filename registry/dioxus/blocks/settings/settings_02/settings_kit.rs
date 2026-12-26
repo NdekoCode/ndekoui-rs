@@ -42,7 +42,7 @@ const SEGMENT: &str = "text-muted-foreground hover:text-foreground data-checked:
 
 const THUMB: &str = "bg-card hairline-ring ring-foreground/10 dark:bg-foreground/[0.09] absolute inset-0 rounded-md shadow-[0_1px_2px_rgb(0_0_0/0.08)]";
 
-const BAR: &str = "surface-raised pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-xl py-1.5 pr-1.5 pl-4";
+const BAR: &str = "surface-raised pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-full py-1.5 pr-1.5 pl-4";
 
 const ERROR: &str = "text-destructive-ink overflow-hidden text-xs sm:max-w-64 sm:text-right";
 

@@ -11,7 +11,7 @@ use crate::components::ui::dropdown_menu::{
 
 use super::page_text::TextFormat;
 
-const MENU_TRIGGER: &str = "-ms-px rounded-none rounded-e-md px-2 focus-visible:z-10";
+const MENU_TRIGGER: &str = "-ms-px rounded-none rounded-e-full px-2 focus-visible:z-10";
 
 fn copy_icon_of(is_copied: bool) -> Element {
     if is_copied {
@@ -40,7 +40,7 @@ pub fn CopyPage(
                 variant: ButtonVariant::Outline,
                 size: ButtonSize::Sm,
                 onclick: move |_| on_copy.call(TextFormat::Plain),
-                class: "rounded-none rounded-s-md focus-visible:z-10",
+                class: "rounded-none rounded-s-full focus-visible:z-10",
                 Swap { swap_key: icon_key, {copy_icon_of(is_copied)} }
                 "Copy page"
             }

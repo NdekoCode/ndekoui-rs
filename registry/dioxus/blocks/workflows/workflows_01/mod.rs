@@ -45,7 +45,7 @@ const INSPECTOR_LABEL: &str = "Step inspector";
 
 const ASIDE: &str = "bg-card hairline-ring ring-border flex w-(--inspector) max-w-[46%] shrink-0 flex-col rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-opacity duration-200 starting:opacity-0";
 
-const UNDO_BAR: &str = "surface-raised pointer-events-auto flex h-9 max-w-full items-center gap-1 rounded-xl ps-3.5 pe-1 text-[13px]";
+const UNDO_BAR: &str = "surface-raised pointer-events-auto flex h-9 max-w-full items-center gap-1 rounded-full ps-3.5 pe-1 text-[13px]";
 
 const PROBLEMS: &str = "problems";
 
@@ -231,7 +231,7 @@ fn UndoLine(
                         size: ButtonSize::Sm,
                         "data-undo": "true",
                         onclick: move |_| on_undo.call(()),
-                        class: "text-primary-ink",
+                        class: "text-primary-ink rounded-full",
                         UndoIcon {}
                         "Undo"
                     }
@@ -241,7 +241,7 @@ fn UndoLine(
                         size: ButtonSize::IconSm,
                         aria_label: "Dismiss",
                         onclick: move |_| on_dismiss.call(()),
-                        class: "text-muted-foreground",
+                        class: "text-muted-foreground rounded-full",
                         XIcon {}
                     }
                 }

@@ -115,7 +115,7 @@ struct Inbox {
     delivered: usize,
 }
 
-const PILL: &str = "bg-primary/10 text-primary-ink hover:bg-primary/15 focus-visible:ring-ring/25 dark:bg-primary/20 inline-flex h-7 origin-right cursor-pointer items-center gap-1.5 rounded-md px-3 text-xs font-medium outline-none focus-visible:ring-[3px]";
+const PILL: &str = "bg-primary/10 text-primary-ink hover:bg-primary/15 focus-visible:ring-ring/25 dark:bg-primary/20 inline-flex h-7 origin-right cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium outline-none focus-visible:ring-[3px]";
 
 const SLIDE_HIDDEN: Target = Target {
     height: Some(Length::Px(0.0)),

@@ -40,7 +40,7 @@ pub fn ClosingBand() -> Element {
                     }
                 }
                 div { class: "flex flex-wrap items-center justify-center gap-3",
-                    Button { size: ButtonSize::Lg, class: "px-5", href: "/components",
+                    Button { size: ButtonSize::Lg, class: "rounded-full px-5", href: "/components",
                         "Browse components"
                         ArrowRightIcon {}
                     }

@@ -6,7 +6,7 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const BASE_SCORE: i32 = 235;
 
-const SEGMENT: &str = "rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10 aria-pressed:text-primary-ink";
+const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10 aria-pressed:text-primary-ink";
 
 const COUNT_SEGMENT: &str = concat!(
     "flex items-center px-3 text-[13px] font-medium tabular-nums ",
