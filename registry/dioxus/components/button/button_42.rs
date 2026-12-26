@@ -8,7 +8,7 @@ pub fn Button42() -> Element {
     rsx! {
         Button { class: "pe-11",
             "Next"
-            span { class: "bg-primary-foreground/15 pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-full",
+            span { class: "bg-primary-foreground/15 pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-md",
                 ChevronRightIcon { class: "opacity-60" }
             }
         }

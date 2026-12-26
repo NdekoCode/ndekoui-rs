@@ -33,7 +33,7 @@ pub fn Pagination02() -> impl IntoView {
                 <PaginationItem>
                     <Button
                         variant=ButtonVariant::Ghost
-                        class="rounded-full ps-2.5"
+                        class="ps-2.5"
                         disabled=disabled
                         on_click=go_to_previous_page
                     >
@@ -46,7 +46,7 @@ pub fn Pagination02() -> impl IntoView {
                 <PaginationItem>
                     <Button
                         variant=ButtonVariant::Ghost
-                        class="rounded-full pe-2.5"
+                        class="pe-2.5"
                         disabled=disabled_2
                         on_click=go_to_next_page
                     >

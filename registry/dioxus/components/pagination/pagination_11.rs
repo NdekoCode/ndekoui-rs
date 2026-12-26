@@ -108,7 +108,6 @@ pub fn Pagination11() -> Element {
                         aria_label: "Go to first page",
                         is_disabled: is_first_page,
                         onclick: move |event: Event<MouseData>| go_to_page(event, FIRST_PAGE),
-                        class: "rounded-full",
                         ChevronFirstIcon {
                         }
                     }
@@ -119,7 +118,6 @@ pub fn Pagination11() -> Element {
                         aria_label: "Go to previous page",
                         is_disabled: is_first_page,
                         onclick: move |event: Event<MouseData>| go_to_page(event, previous_page),
-                        class: "rounded-full",
                         ChevronLeftIcon {
                         }
                     }
@@ -160,7 +158,6 @@ pub fn Pagination11() -> Element {
                         aria_label: "Go to next page",
                         is_disabled: is_last_page,
                         onclick: move |event: Event<MouseData>| go_to_page(event, next_page),
-                        class: "rounded-full",
                         ChevronRightIcon {
                         }
                     }
@@ -171,7 +168,6 @@ pub fn Pagination11() -> Element {
                         aria_label: "Go to last page",
                         is_disabled: is_last_page,
                         onclick: move |event: Event<MouseData>| go_to_page(event, TOTAL_PAGES),
-                        class: "rounded-full",
                         ChevronLastIcon {
                         }
                     }

@@ -16,9 +16,9 @@ const PAGES_TO_DISPLAY: i64 = 5;
 
 const TRAVEL_TRANSITION: Transition = Transition::spring(0.3, 0.0);
 
-const CURRENT_PILL: &str = "bg-card hairline-ring ring-foreground/12 dark:bg-foreground/[0.04] dark:ring-foreground/15 absolute inset-0 rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
+const CURRENT_PILL: &str = "bg-card hairline-ring ring-foreground/12 dark:bg-foreground/[0.04] dark:ring-foreground/15 absolute inset-0 rounded-md shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
 
-const LINK: &str = "rounded-full max-sm:size-8";
+const LINK: &str = "max-sm:size-8";
 
 fn travel_transition_of(should_reduce_motion: bool) -> Transition {
     if should_reduce_motion {

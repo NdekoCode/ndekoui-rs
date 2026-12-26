@@ -3,7 +3,7 @@ use ndekoui_leptos::icons::SquareArrowOutUpRightIcon;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
+const SEGMENT: &str = "rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10";
 
 #[component]
 pub fn Button37() -> impl IntoView {

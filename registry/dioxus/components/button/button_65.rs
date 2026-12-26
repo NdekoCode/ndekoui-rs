@@ -345,7 +345,7 @@ fn MiniPage() -> Element {
                     span { class: "text-sm font-medium", "This week" }
                     span { class: "text-muted-foreground text-xs", "Illustrative figures" }
                 }
-                span { class: "bg-primary text-primary-foreground flex h-7 items-center rounded-full px-3 text-xs font-medium",
+                span { class: "bg-primary text-primary-foreground flex h-7 items-center rounded-md px-3 text-xs font-medium",
                     "Export"
                 }
             }

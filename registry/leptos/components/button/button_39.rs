@@ -3,7 +3,7 @@ use ndekoui_leptos::icons::{ChevronDownIcon, GitForkIcon};
 
 use crate::components::ui::button::{Button, ButtonSize};
 
-const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
+const SEGMENT: &str = "rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10";
 
 #[component]
 pub fn Button39() -> impl IntoView {

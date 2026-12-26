@@ -105,7 +105,7 @@ pub fn Pagination08() -> Element {
                         href: href_of(previous_page),
                         aria_label: "Go to previous page",
                         onclick: move |event| go_to_page(event, previous_page),
-                        class: edge_classes("rounded-s-full"),
+                        class: edge_classes("rounded-s-md"),
                         ChevronLeftIcon {}
                     }
                 }
@@ -142,7 +142,7 @@ pub fn Pagination08() -> Element {
                         href: href_of(next_page),
                         aria_label: "Go to next page",
                         onclick: move |event| go_to_page(event, next_page),
-                        class: edge_classes("rounded-e-full"),
+                        class: edge_classes("rounded-e-md"),
                         ChevronRightIcon {}
                     }
                 }

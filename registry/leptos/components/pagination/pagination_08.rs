@@ -140,7 +140,7 @@ pub fn Pagination08() -> impl IntoView {
                         href=previous_href
                         attr:aria-label="Go to previous page"
                         on_click=go_to_previous
-                        class=edge_classes("rounded-s-full")
+                        class=edge_classes("rounded-s-md")
                     >
                         <ChevronLeftIcon />
                     </Button>
@@ -156,7 +156,7 @@ pub fn Pagination08() -> impl IntoView {
                         href=next_href
                         attr:aria-label="Go to next page"
                         on_click=go_to_next
-                        class=edge_classes("rounded-e-full")
+                        class=edge_classes("rounded-e-md")
                     >
                         <ChevronRightIcon />
                     </Button>

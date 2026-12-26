@@ -3,7 +3,7 @@ use ndekoui_leptos::icons::{FlipHorizontalIcon, FlipVerticalIcon};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
+const SEGMENT: &str = "rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10";
 
 #[component]
 pub fn Button31() -> impl IntoView {

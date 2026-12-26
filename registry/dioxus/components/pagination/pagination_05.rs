@@ -60,7 +60,6 @@ pub fn Pagination05() -> Element {
                             size: ButtonSize::Default,
                             is_disabled: is_first_page,
                             onclick: move |event: Event<MouseData>| go_to_page(event, previous_page),
-                            class: "rounded-full",
                             "Previous"
                         }
                     }
@@ -70,7 +69,6 @@ pub fn Pagination05() -> Element {
                             size: ButtonSize::Default,
                             is_disabled: is_last_page,
                             onclick: move |event: Event<MouseData>| go_to_page(event, next_page),
-                            class: "rounded-full",
                             "Next"
                         }
                     }

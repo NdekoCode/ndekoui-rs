@@ -39,7 +39,6 @@ pub fn Pagination01() -> Element {
                         href,
                         is_disabled: is_first_page,
                         onclick: move |event: Event<MouseData>| go_to_page(event, previous_page),
-                        class: "rounded-full",
                     }
                 }
                 PaginationItem {
@@ -47,7 +46,6 @@ pub fn Pagination01() -> Element {
                         href: href_2,
                         is_disabled: is_last_page,
                         onclick: move |event: Event<MouseData>| go_to_page(event, next_page),
-                        class: "rounded-full",
                     }
                 }
             }
