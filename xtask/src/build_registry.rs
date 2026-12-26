@@ -16,6 +16,9 @@ use crate::workspace::{self, is_unchanged};
 use dx_tree::TREE;
 
 const OUTPUT: &str = "dist/r/rs";
+const NATIVE: &str = "native";
+const NATIVE_REGISTRY: &str = "registry/native.json";
+const NATIVE_START: usize = 1_000_000;
 const INDEX: &str = "index.json";
 const REGISTRY_NAME: &str = "ndekoui";
 const HOMEPAGE: &str = "https://ui.ndekocode.dev";
@@ -102,13 +105,15 @@ struct Item {
 }
 
 struct UpstreamRegistry {
+    workspace: PathBuf,
     repository: PathBuf,
     entries: BTreeMap<String, Vec<Value>>,
 }
 
 impl UpstreamRegistry {
-    fn new(repository: PathBuf) -> Self {
+    fn new(workspace: PathBuf, repository: PathBuf) -> Self {
         Self {
+            workspace,
             repository,
             entries: BTreeMap::new(),
         }
@@ -117,11 +122,19 @@ impl UpstreamRegistry {
     fn entries(&mut self, commit: &str) -> Result<&[Value], String> {
         let is_read = self.entries.contains_key(commit);
         if !is_read {
-            let entries = read_entries(&self.repository, commit)?;
+            let entries = self.read(commit)?;
             self.entries.insert(commit.to_string(), entries);
         }
         let entries = &self.entries[commit];
         Ok(entries)
+    }
+
+    fn read(&self, commit: &str) -> Result<Vec<Value>, String> {
+        let is_native = commit == NATIVE;
+        if is_native {
+            return read_native_entries(&self.workspace);
+        }
+        read_entries(&self.repository, commit)
     }
 
     fn commits(&self) -> String {
@@ -171,7 +184,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let theme_commit = parity["theme"]["commit"]
         .as_str()
         .ok_or("parity.json has no theme.commit")?;
-    let mut ndekoui = UpstreamRegistry::new(settings.ndekoui);
+    let mut ndekoui = UpstreamRegistry::new(settings.workspace.clone(), settings.ndekoui);
     let infos = theme_infos(&mut ndekoui, theme_commit)?;
     let sources = theme_sources(&settings.workspace, &infos)?;
     let crates = code_items::workspace_crates(&settings.workspace)?;
@@ -242,11 +255,22 @@ fn item_counts(flavours: &[FlavourItems]) -> String {
 fn read_entries(repository: &Path, commit: &str) -> Result<Vec<Value>, String> {
     let upstream = Upstream::at(repository.to_path_buf(), commit)?;
     let registry_bytes = upstream.read(REGISTRY)?;
-    let mut registry: Value = serde_json::from_slice(&registry_bytes)
-        .map_err(|error| format!("ndekoui's {REGISTRY} is not valid JSON: {error}"))?;
+    entries_of(&registry_bytes, "ndekoui's registry.json")
+}
+
+fn read_native_entries(workspace: &Path) -> Result<Vec<Value>, String> {
+    let path = workspace.join(NATIVE_REGISTRY);
+    let bytes =
+        fs::read(&path).map_err(|error| format!("Cannot read {NATIVE_REGISTRY}: {error}"))?;
+    entries_of(&bytes, NATIVE_REGISTRY)
+}
+
+fn entries_of(bytes: &[u8], source: &str) -> Result<Vec<Value>, String> {
+    let mut registry: Value = serde_json::from_slice(bytes)
+        .map_err(|error| format!("{source} is not valid JSON: {error}"))?;
     let items = registry.get_mut("items").map(Value::take);
     let Some(Value::Array(entries)) = items else {
-        return Err("ndekoui's registry.json has no items".to_string());
+        return Err(format!("{source} has no items"));
     };
     Ok(entries)
 }

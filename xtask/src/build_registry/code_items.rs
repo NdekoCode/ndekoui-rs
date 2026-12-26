@@ -9,8 +9,8 @@ use serde_json::Value;
 use toml_edit::{DocumentMut, Item as TomlItem, TableLike};
 
 use super::{
-    CrateNeed, Entry, Flavour, Item, ItemFile, PLAIN_FILE_TYPE, PLAIN_FILES_FOLDER,
-    UpstreamRegistry, is_name_character, item_info, sha256_hex,
+    CrateNeed, Entry, Flavour, Item, ItemFile, NATIVE, NATIVE_START, PLAIN_FILE_TYPE,
+    PLAIN_FILES_FOLDER, UpstreamRegistry, is_name_character, item_info, sha256_hex,
 };
 
 const MANIFEST: &str = "items.toml";
@@ -352,7 +352,9 @@ fn item(
 ) -> Result<Item, String> {
     let name = &listing.name;
     let row = row(rows, name, flavour)?;
-    let (position, entry) = upstream_entry(registry, row.commit, name)?;
+    let (rank, entry) = upstream_entry(registry, row.commit, name)?;
+    let is_native = row.commit == NATIVE;
+    let position = if is_native { NATIVE_START + rank } else { rank };
     let info = item_info(entry, position)?;
     let files = files(inputs.workspace, flavour, listing, entry)?;
     let crates = crate_needs(inputs.crates, flavour, listing)?;
@@ -586,9 +588,42 @@ fn mirrored_file(
     if is_plain {
         return plain_file(workspace, owner, upstream_path, upstream_file);
     }
+    let native_module = upstream_path.strip_suffix(".rs");
+    if let Some(module) = native_module {
+        return native_file(workspace, flavour, owner, module);
+    }
     let (place, modules) = place_of(upstream_path, file_type)?;
     let path = registry_path(flavour, place, &modules);
     placed_file(workspace, owner, place, &modules, path)
+}
+
+fn native_file(
+    workspace: &Path,
+    flavour: Flavour,
+    owner: &str,
+    native_module: &str,
+) -> Result<ItemFile, String> {
+    let placed = native_module.split_once('/');
+    let (folder, registry) =
+        placed.ok_or_else(|| format!("`{owner}` has a native file without a folder"))?;
+    let place = PLACES.iter().find(|place| place.folder == folder);
+    let place = place.ok_or_else(|| format!("`{owner}` has a native file in {folder}"))?;
+    let modules = native_paths(place, registry)
+        .ok_or_else(|| format!("`{owner}` has a native file outside a group: {native_module}"))?;
+    let path = registry_path(flavour, place, &modules);
+    placed_file(workspace, owner, place, &modules, path)
+}
+
+fn native_paths(place: &Place, registry: &str) -> Option<ModulePaths> {
+    let is_in_item_folder = matches!(place.nesting, Nesting::ItemFolder);
+    if !is_in_item_folder {
+        return Some(same_paths(registry.to_string()));
+    }
+    let (_, project) = registry.split_once('/')?;
+    Some(ModulePaths {
+        registry: registry.to_string(),
+        project: project.to_string(),
+    })
 }
 
 fn registry_path(flavour: Flavour, place: &Place, modules: &ModulePaths) -> String {
