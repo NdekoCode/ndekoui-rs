@@ -1,0 +1,111 @@
+kind = "components"
+slug = "ai-studio"
+name = "AI studio"
+
+[[items]]
+name = "ai-studio-01"
+title = "Prompt playground"
+description = "Two models answer the same prompt side by side, with a temperature and a longest reply to set."
+width = "wide"
+
+[[items]]
+name = "ai-studio-02"
+title = "Compare models"
+description = "Set your monthly traffic and read what each model would cost and which ones fit."
+width = "wide"
+
+[[items]]
+name = "ai-studio-03"
+title = "Prompt versions"
+description = "Every saved version of a prompt, with the words that changed and a way to restore one."
+width = "wide"
+
+[[items]]
+name = "ai-studio-04"
+title = "Label the examples"
+description = "Sort examples one by one with the keyboard, undo a mistake and filter by label."
+width = "wide"
+
+[[items]]
+name = "ai-studio-05"
+title = "Evaluation run"
+description = "Cases pass or fail one after the other, and each failure opens on what was expected."
+width = "wide"
+
+[[items]]
+name = "ai-studio-06"
+title = "Fine-tune job"
+description = "A training job with its loss curve, a pause and the checkpoints you can keep."
+width = "wide"
+
+[[items]]
+name = "ai-studio-07"
+title = "Picture variations"
+description = "A grid of pictures drawn from a seed, where you lock the good ones and vary the rest."
+width = "wide"
+
+[[items]]
+name = "ai-studio-08"
+title = "Repaint a picture"
+description = "Paint over a part of the picture, describe the change and compare before and after."
+width = "wide"
+
+[[items]]
+name = "ai-studio-09"
+title = "Read a text aloud"
+description = "Pick a voice and a speed, then follow the words as they are read."
+width = "wide"
+
+[[items]]
+name = "ai-studio-10"
+title = "Correct the speakers"
+description = "A transcript where you rename speakers and give a line to the right person."
+width = "wide"
+
+[[items]]
+name = "ai-studio-11"
+title = "Retrieval inspector"
+description = "The passages a question finds, their scores and the exact text the model receives."
+width = "wide"
+
+[[items]]
+name = "ai-studio-12"
+title = "Token counter"
+description = "Your text cut into coloured pieces, with their number, their cost and the room left."
+width = "wide"
+
+[[items]]
+name = "ai-studio-13"
+title = "System prompt builder"
+description = "Blocks to write, order and switch off, beside the prompt they make together."
+width = "wide"
+
+[[items]]
+name = "ai-studio-14"
+title = "Guardrails with a test"
+description = "Rules that stop, hide or cut a reply, tried at once on a text of your own."
+width = "wide"
+
+[[items]]
+name = "ai-studio-15"
+title = "Usage and budget"
+description = "A monthly budget with its alerts, and the day each one goes out."
+width = "wide"
+
+[[items]]
+name = "ai-studio-16"
+title = "Model router"
+description = "Rules read from the top send each request to a model, with a test to see which one wins."
+width = "wide"
+
+[[items]]
+name = "ai-studio-17"
+title = "Shape of the reply"
+description = "Describe the fields you expect and check three replies against them."
+width = "wide"
+
+[[items]]
+name = "ai-studio-18"
+title = "Live log"
+description = "Lines arrive while you read, with a pause, a level filter and a search."
+width = "wide"
