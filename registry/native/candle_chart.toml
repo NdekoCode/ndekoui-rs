@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "candle-chart"
+title = "Candle chart"
+description = "Price candles and volume with a crosshair, pan, zoom, moving averages, price lines you can drag and a keyboard reading."
