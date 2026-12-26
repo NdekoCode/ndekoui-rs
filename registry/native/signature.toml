@@ -1,0 +1,27 @@
+kind = "components"
+slug = "signature"
+name = "Signature"
+
+[[items]]
+name = "signature-01"
+title = "Draw a signature"
+description = "Three pen weights, undo and clear, then the drawing saved or downloaded as SVG."
+width = "compact"
+
+[[items]]
+name = "signature-02"
+title = "Type or draw"
+description = "A name in three handwritings or a drawing, adopted once the agreement is ticked."
+width = "compact"
+
+[[items]]
+name = "signature-03"
+title = "Sign a document"
+description = "The signature is drawn in a dialog, placed on its line and sent with the agreement."
+width = "wide"
+
+[[items]]
+name = "signature-04"
+title = "Initials in several places"
+description = "Initials placed on each part of a document, with the next open place one press away."
+width = "wide"
