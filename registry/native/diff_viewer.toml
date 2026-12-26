@@ -1,0 +1,27 @@
+kind = "components"
+slug = "diff-viewer"
+name = "Diff viewer"
+
+[[items]]
+name = "diff-viewer-01"
+title = "Side by side"
+description = "The two versions of a file next to each other, with buttons to go from change to change."
+width = "full"
+
+[[items]]
+name = "diff-viewer-02"
+title = "One column"
+description = "Changes in a single column, with the untouched lines folded until you ask for them."
+width = "wide"
+
+[[items]]
+name = "diff-viewer-03"
+title = "Word by word"
+description = "A text whose changed words are accepted or refused one at a time, by button or by letter."
+width = "wide"
+
+[[items]]
+name = "diff-viewer-04"
+title = "Files with comments"
+description = "A list of files to read and tick, with comments on any line that can be solved."
+width = "full"
