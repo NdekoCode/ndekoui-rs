@@ -1,0 +1,39 @@
+kind = "components"
+slug = "avatar-generator"
+name = "Avatar generator"
+
+[[items]]
+name = "avatar-generator-01"
+title = "Style and seed"
+description = "Any words draw an avatar in six styles, with a shuffle and the way back to the last ones."
+width = "compact"
+
+[[items]]
+name = "avatar-generator-02"
+title = "Face builder"
+description = "Skin, hair, eyes, mouth and extras chosen on the face itself, with a surprise and an undo."
+width = "wide"
+
+[[items]]
+name = "avatar-generator-03"
+title = "Team set from names"
+description = "One avatar for each name in the list, in one style, each redrawn on request."
+width = "full"
+
+[[items]]
+name = "avatar-generator-04"
+title = "Palette choice"
+description = "Six palettes and three shapes seen at once on four styles of avatar."
+width = "wide"
+
+[[items]]
+name = "avatar-generator-05"
+title = "Export as SVG"
+description = "The size and the shape of the file, its code to copy and its download."
+width = "compact"
+
+[[items]]
+name = "avatar-generator-06"
+title = "Avatar in a profile form"
+description = "An avatar picked from drawn ones or a photo uploaded, with the name checked before saving."
+width = "compact"
