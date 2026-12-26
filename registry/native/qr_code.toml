@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "qr-code"
+title = "QR code"
+description = "A QR code drawn as one SVG path from any text up to 213 bytes, always dark on light so a camera reads it."
