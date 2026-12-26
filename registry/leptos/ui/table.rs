@@ -115,12 +115,12 @@ pub fn TableHead(
 #[component]
 pub fn TableCell(
     #[prop(into, optional)] class: MaybeProp<String>,
-    children: Children,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let classes = classes_of(TABLE_CELL, class);
     view! {
         <td data-slot="table-cell" class=classes>
-            {children()}
+            {children.map(|children| children())}
         </td>
     }
 }

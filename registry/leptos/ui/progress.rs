@@ -54,7 +54,7 @@ pub fn Progress(
     #[prop(into, optional)] min: MaybeProp<f64>,
     #[prop(into, optional)] max: MaybeProp<f64>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    children: Children,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let classes = classes_of(ROOT, class);
     let fill_style = Signal::derive(move || {
@@ -64,7 +64,7 @@ pub fn Progress(
     });
     view! {
         <ProgressPrimitive value=value min=min max=max class=classes attr:data-slot="progress">
-            {children()}
+            {children.map(|children| children())}
             <ProgressTrack class=TRACK>
                 <ProgressIndicator class=FILL style=fill_style />
             </ProgressTrack>

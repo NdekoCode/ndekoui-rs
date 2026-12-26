@@ -46,7 +46,7 @@ pub fn PopoverTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
     #[prop(into, optional)] id: Option<String>,
-    children: ChildrenFn,
+    #[prop(optional)] children: Option<ChildrenFn>,
 ) -> impl IntoView {
     view! {
         <PopoverTriggerPrimitive
@@ -55,7 +55,7 @@ pub fn PopoverTrigger(
             nostrip:id=id
             attr:data-slot="popover-trigger"
         >
-            {children()}
+            {children.as_ref().map(|children| children())}
         </PopoverTriggerPrimitive>
     }
 }
