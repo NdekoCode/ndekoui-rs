@@ -1,0 +1,27 @@
+kind = "components"
+slug = "query-builder"
+name = "Query builder"
+
+[[items]]
+name = "query-builder-01"
+title = "Nested rules"
+description = "Rules joined by and or or, with groups inside groups and the matching customers counted live."
+width = "wide"
+
+[[items]]
+name = "query-builder-02"
+title = "Saved filters"
+description = "Filters kept as tabs, with a mark on the ones changed and a choice to save or go back."
+width = "wide"
+
+[[items]]
+name = "query-builder-03"
+title = "Filter as a sentence"
+description = "A filter written as one sentence whose words open a short list of choices."
+width = "wide"
+
+[[items]]
+name = "query-builder-04"
+title = "Segment with a count"
+description = "A group of customers with its size and its towns, ready to receive a letter."
+width = "full"
