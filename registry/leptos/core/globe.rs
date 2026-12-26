@@ -417,6 +417,22 @@ fn size_canvas(canvas: &HtmlCanvasElement, side: f64, pixel_ratio: f64) {
     canvas.set_height(whole_pixels);
 }
 
+#[derive(Clone, Copy)]
+struct View {
+    scale: f64,
+    offset: (f64, f64),
+    dots: f64,
+}
+
+impl View {
+    fn offset_in(self, width: f64, height: f64) -> (f64, f64) {
+        let (across_share, down_share) = self.offset;
+        let across = 2.0 * across_share * width / self.scale;
+        let down = 2.0 * down_share * height / self.scale;
+        (across, down)
+    }
+}
+
 struct Renderer {
     gl: Gl,
     canvas: HtmlCanvasElement,
@@ -432,6 +448,7 @@ struct Renderer {
     marker_count: usize,
     arc_count: usize,
     colors: GlobeColors,
+    view: View,
     _dot_map: Option<DotMap>,
 }
 
@@ -441,6 +458,7 @@ impl Renderer {
         side: f64,
         pixel_ratio: f64,
         colors: GlobeColors,
+        view: View,
     ) -> Option<Self> {
         let gl = Gl::of(&canvas)?;
         size_canvas(&canvas, side, pixel_ratio);
@@ -472,6 +490,7 @@ impl Renderer {
             marker_count: 0,
             arc_count: 0,
             colors,
+            view,
             _dot_map: dot_map,
         })
     }
@@ -533,9 +552,10 @@ impl Renderer {
         gl.feed(position, 2.0, 0.0, 0.0, PER_VERTEX);
         gl.uniform2f(size, width, height);
         gl.uniform2f(angles, phi, theta);
-        gl.uniform1f(samples, MAP_SAMPLES);
-        gl.uniform1f(scale, SCALE);
-        gl.uniform2f(offset, 0.0, 0.0);
+        gl.uniform1f(samples, self.view.dots);
+        gl.uniform1f(scale, self.view.scale);
+        let (across, down) = self.view.offset_in(width, height);
+        gl.uniform2f(offset, across, down);
         gl.uniform3fv(base, self.colors.base);
         gl.uniform3fv(glow, self.colors.glow);
         let light = [
@@ -579,8 +599,9 @@ impl Renderer {
         gl.uniform1f(phi_at, phi);
         gl.uniform1f(theta_at, theta);
         gl.uniform2f(size, width, height);
-        gl.uniform1f(scale, SCALE);
-        gl.uniform2f(offset, 0.0, 0.0);
+        gl.uniform1f(scale, self.view.scale);
+        let (across, down) = self.view.offset_in(width, height);
+        gl.uniform2f(offset, across, down);
         gl.uniform3fv(color, self.colors.arc);
         gl.uniform1f(elevation, MARKER_ELEVATION);
         gl.draw_instances("TRIANGLE_STRIP", ARC_VERTICES, self.arc_count);
@@ -608,8 +629,9 @@ impl Renderer {
         gl.uniform1f(phi_at, phi);
         gl.uniform1f(theta_at, theta);
         gl.uniform2f(size, width, height);
-        gl.uniform1f(scale, SCALE);
-        gl.uniform2f(offset, 0.0, 0.0);
+        gl.uniform1f(scale, self.view.scale);
+        let (across, down) = self.view.offset_in(width, height);
+        gl.uniform2f(offset, across, down);
         gl.uniform3fv(color, self.colors.marker);
         gl.uniform1f(elevation, MARKER_ELEVATION);
         gl.draw_instances("TRIANGLES", 6, self.marker_count);
@@ -984,13 +1006,13 @@ fn theme_watch_options() -> MutationObserverInit {
     options
 }
 
-fn mount_globe(host: HtmlElement, tilt: f64) -> Option<GlobeWatch> {
+fn mount_globe(host: HtmlElement, tilt: f64, view: View) -> Option<GlobeWatch> {
     let canvas = canvas_of(&host)?;
     let side = side_of(&host);
     let pixel_ratio = pixel_ratio_of();
     let theme_colors = theme_colors_of(&host);
     let colors = theme_colors.unwrap_or(DEFAULT_COLORS);
-    let renderer = Renderer::new(canvas.clone(), side, pixel_ratio, colors);
+    let renderer = Renderer::new(canvas.clone(), side, pixel_ratio, colors, view);
     let turning = Turning {
         motion: GlobeMotion::new(tilt),
         frame: None,
@@ -1073,6 +1095,9 @@ pub fn Globe(
     #[prop(into, default = Signal::stored(true))] auto_rotate: Signal<bool>,
     #[prop(into, default = Signal::stored(DEFAULT_TURN_DURATION))] turn_duration: Signal<f64>,
     #[prop(default = DEFAULT_TILT)] tilt: f64,
+    #[prop(default = SCALE)] scale: f64,
+    #[prop(optional)] offset: (f64, f64),
+    #[prop(default = MAP_SAMPLES)] dots: f64,
     #[prop(into, default = Signal::stored(DEFAULT_MARKER_SIZE))] marker_size: Signal<f64>,
     #[prop(into, default = "Globe".into())] label: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -1082,6 +1107,11 @@ pub fn Globe(
     let prefers_reduced_motion = use_prefers_reduced_motion();
     let hint_id = use_id();
     let starting_tilt = radians_of(tilt);
+    let view = View {
+        scale,
+        offset,
+        dots,
+    };
     let settings_untracked = move || Settings {
         markers: markers.get_untracked(),
         arcs: arcs.get_untracked(),
@@ -1095,7 +1125,7 @@ pub fn Globe(
             return;
         };
         let element: &HtmlElement = loaded.unchecked_ref();
-        let mounted = mount_globe(element.clone(), starting_tilt);
+        let mounted = mount_globe(element.clone(), starting_tilt, view);
         watch.set_value(mounted);
         let settings = settings_untracked();
         let location = focus.get_untracked();
