@@ -1,0 +1,27 @@
+kind = "components"
+slug = "emoji-picker"
+name = "Emoji picker"
+
+[[items]]
+name = "emoji-picker-01"
+title = "Picker beside a message"
+description = "A full picker with search, categories, recent picks and skin tones, writing into a message field."
+width = "compact"
+
+[[items]]
+name = "emoji-picker-02"
+title = "Reaction bar"
+description = "Five quick reactions under a post, and one button that opens the whole picker in place."
+width = "compact"
+
+[[items]]
+name = "emoji-picker-03"
+title = "Reactions on messages"
+description = "A conversation where each message takes reactions and shows who left them."
+width = "wide"
+
+[[items]]
+name = "emoji-picker-04"
+title = "Page icon"
+description = "An emoji or a coloured icon for a page, picked by hand or at random, and easy to remove."
+width = "wide"
