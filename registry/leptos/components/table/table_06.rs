@@ -97,7 +97,6 @@ fn service_of(service: &Service) -> impl IntoView + use<> {
     }
 }
 
-/// Eight columns of service data in compact rows on a card.
 #[component]
 pub fn Table06() -> impl IntoView {
     let services = SERVICES.iter().map(service_of);

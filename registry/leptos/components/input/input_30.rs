@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A native file picker with its button inside the field.
 #[component]
 pub fn Input30() -> impl IntoView {
     view! {

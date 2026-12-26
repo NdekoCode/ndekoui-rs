@@ -4,7 +4,6 @@ use ndekoui_leptos::aria_date_field::Label;
 use crate::components::ui::datefield_rac::{DateField, DateInput};
 use crate::components::ui::label::LABEL_RECIPE;
 
-/// A day typed segment by segment: month, day and year.
 #[component]
 pub fn Input36() -> impl IntoView {
     view! {

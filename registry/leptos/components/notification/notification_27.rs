@@ -28,7 +28,6 @@ const CARD: &str = "bg-card hairline-ring ring-border relative flex w-full max-w
 
 const CHEVRON: &str = "transition-transform duration-200 ease-(--ease-out-strong)";
 
-/// How a status shows: its name, its colour and its glyph.
 #[derive(Clone, Copy)]
 struct StatusMeta {
     label: &'static str,
@@ -171,8 +170,6 @@ fn EarlierRow(update: EarlierUpdate) -> impl IntoView {
     }
 }
 
-/// A status change on a task, with its earlier updates folded under it and
-/// a read state that the dot and the button follow.
 #[component]
 pub fn Notification27() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

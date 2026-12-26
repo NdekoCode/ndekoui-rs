@@ -10,7 +10,6 @@ use ndekoui_leptos::visibility::{use_document_visible, use_in_view};
 
 use crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 
-/// The way the drum turns: `Up` brings the next phrase from below.
 pub use ndekoui_leptos::motion::WordRollDirection as WordRotateDirection;
 
 const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
@@ -19,7 +18,6 @@ const TURN_IN: Transition = Transition::tween(0.5, EASE_OUT_STRONG);
 
 const TURN_OUT: Transition = Transition::tween(0.35, EASE_OUT_STRONG);
 
-/// The leaving phrase fades out before it has turned away.
 const TURN_OUT_FADE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const FADE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
@@ -56,7 +54,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// Under reduced motion, the phrases fade into each other in place.
 const FADE: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -67,15 +64,12 @@ const FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// How long each phrase stays, in seconds, when `interval` is not given.
 const DEFAULT_INTERVAL: f64 = 2.5;
 
-/// The drum counts as on screen as soon as any part of it shows.
 const ON_SCREEN_SHARE: f64 = 0.0;
 
 const ROOT_CLASS: &str = "inline-flex items-baseline";
 
-/// The phrase the drum faces, and its place in the list.
 #[derive(Clone, PartialEq)]
 struct ShownWord {
     index: usize,
@@ -86,7 +80,6 @@ fn key_of_shown(shown: &ShownWord) -> usize {
     shown.index
 }
 
-/// The side the next phrase turns in from.
 fn arriving_side_of(direction: WordRotateDirection) -> &'static [(&'static str, &'static str)] {
     if direction == WordRotateDirection::Down {
         return UPPER;
@@ -94,7 +87,6 @@ fn arriving_side_of(direction: WordRotateDirection) -> &'static [(&'static str, 
     LOWER
 }
 
-/// The side the last phrase turns away to.
 fn leaving_side_of(direction: WordRotateDirection) -> &'static [(&'static str, &'static str)] {
     if direction == WordRotateDirection::Down {
         return LOWER;
@@ -121,8 +113,6 @@ fn leaving_look_of(direction: WordRotateDirection) -> Target {
     }
 }
 
-/// The phrases sit on a drum: the next one turns in from one side while
-/// the last one turns away, or they fade under reduced motion.
 fn motion_of(direction: WordRotateDirection, should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE;
@@ -140,7 +130,6 @@ fn motion_of(direction: WordRotateDirection, should_reduce_motion: bool) -> Pres
     }
 }
 
-/// The place of the phrase the drum faces: `index` wraps round the list.
 fn current_index_of(index: usize, count: usize) -> usize {
     let slot_count = count.max(1);
     index % slot_count
@@ -162,7 +151,6 @@ fn interval_ms_of(seconds: f64) -> u64 {
     milliseconds.round() as u64
 }
 
-/// The sentence screen readers hear: `accessible_text`, or every phrase.
 fn spoken_text_of(words: &[String], accessible_text: Option<String>) -> String {
     if let Some(accessible_text) = accessible_text {
         return accessible_text;
@@ -170,34 +158,15 @@ fn spoken_text_of(words: &[String], accessible_text: Option<String>) -> String {
     words.join(", ")
 }
 
-/// Phrases on a drum that turns on a timer: the next one turns in from one
-/// side while the last one turns away, and the sentence around them slides
-/// to the new width. The drum holds under the pointer, off screen and in a
-/// hidden tab. Screen readers hear every phrase once, and under reduced
-/// motion the phrases fade into each other in place.
 #[component]
 pub fn WordRotate(
-    /// The phrases, in the order the drum shows them.
-    #[prop(into)]
-    words: Signal<Vec<String>>,
-    /// How long each phrase stays before the next one turns in, in seconds.
-    #[prop(into, default = Signal::stored(DEFAULT_INTERVAL))]
-    interval: Signal<f64>,
-    /// The way the drum turns. `Up` brings the next phrase from below.
-    #[prop(into, optional)]
-    direction: Signal<WordRotateDirection>,
-    /// Holds the drum on its phrase, for example under reduced motion.
-    #[prop(into, optional)]
-    paused: Signal<bool>,
-    /// Holds the drum while the pointer is over it.
-    #[prop(into, default = Signal::stored(true))]
-    pause_on_hover: Signal<bool>,
-    /// Called with the place of each new phrase.
-    #[prop(into, optional)]
-    on_index_change: Option<Callback<usize>>,
-    /// The sentence read by screen readers instead of the phrases.
-    #[prop(into, optional)]
-    accessible_text: MaybeProp<String>,
+    #[prop(into)] words: Signal<Vec<String>>,
+    #[prop(into, default = Signal::stored(DEFAULT_INTERVAL))] interval: Signal<f64>,
+    #[prop(into, optional)] direction: Signal<WordRotateDirection>,
+    #[prop(into, optional)] paused: Signal<bool>,
+    #[prop(into, default = Signal::stored(true))] pause_on_hover: Signal<bool>,
+    #[prop(into, optional)] on_index_change: Option<Callback<usize>>,
+    #[prop(into, optional)] accessible_text: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let root = NodeRef::<Span>::new();
@@ -215,7 +184,6 @@ pub fn WordRotate(
         let is_held = paused.get() || is_held_by_pointer;
         has_several_words && is_on_screen && !is_held
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if !is_turning.get() {
             return;
@@ -276,7 +244,6 @@ pub fn WordRotate(
     }
 }
 
-/// One phrase on the drum, turning in and away.
 #[component]
 fn DrumFace(presence: PresenceRow, motion: Signal<PresenceMotion>, word: String) -> impl IntoView {
     let presence = use_row_presence(presence, motion);

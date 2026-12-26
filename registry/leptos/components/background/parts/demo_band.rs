@@ -2,12 +2,10 @@ use leptos::html::Section;
 use leptos::prelude::*;
 use ndekoui_leptos::use_id;
 
-/// Where the band sets its headline and its actions.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum BandAlign {
     #[default]
     Center,
-    /// At the foot of the band, leaving its middle to the background.
     End,
 }
 
@@ -18,16 +16,10 @@ fn alignment_of(align: BandAlign) -> &'static str {
     }
 }
 
-/// The band every background is shown in: the page colour, a headline in
-/// the foreground colour and the actions laid straight over the
-/// background, to prove that text stays readable above it.
 #[component]
 pub fn DemoBand(
     title: &'static str,
-    /// The background under test. It fills the band, behind the headline
-    /// and the actions.
-    #[prop(into)]
-    background: ViewFn,
+    #[prop(into)] background: ViewFn,
     #[prop(optional)] align: BandAlign,
     #[prop(optional)] node_ref: NodeRef<Section>,
     children: Children,

@@ -42,7 +42,6 @@ pub struct AssistantTurn {
     pub status: ReplyStatus,
 }
 
-/// A reply that reasons and calls its tools before it answers.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ReasoningTurn {
     pub id: String,
@@ -78,7 +77,6 @@ pub enum ModelValue {
 }
 
 impl ModelValue {
-    /// The value as the select holds it.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Swift => "swift",
@@ -109,7 +107,6 @@ pub struct Conversation {
     pub is_draft: bool,
 }
 
-/// How far the run has come, from 0 to `FINISHED_STEP`.
 pub type RunStep = u8;
 
 pub struct ScheduledStep {
@@ -154,7 +151,6 @@ pub const MODELS: [Model; 2] = [
     },
 ];
 
-/// The model a select value names, if it names one.
 pub fn model_value_of(value: &str) -> Option<ModelValue> {
     let found = MODELS.iter().find(|model| model.value.as_str() == value);
     found.map(|model| model.value)

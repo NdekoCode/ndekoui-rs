@@ -134,7 +134,6 @@ const TURN_TRANSITION: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 const PILL_FADE_TRANSITION: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
-/// A turn fades out of the flow while the next one fades in.
 const TURN_FADE: PresenceMotion = PresenceMotion {
     initial: HIDDEN,
     animate: SHOWN,
@@ -165,19 +164,15 @@ const PILL_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A page an answer cites.
 #[derive(Clone, Debug, PartialEq)]
 struct AnswerSource {
     id: &'static str,
     site: &'static str,
     title: &'static str,
     href: String,
-    /// The line of the page the answer leans on.
     quote: &'static str,
 }
 
-/// A piece of a streamed answer: a word, a citation mark or a paragraph
-/// break.
 #[derive(Clone, Debug, PartialEq)]
 enum AnswerToken {
     Word(String),
@@ -185,8 +180,6 @@ enum AnswerToken {
     Break,
 }
 
-/// A token of a paragraph, with its place in the answer and in the
-/// paragraph.
 #[derive(Clone, Debug, PartialEq)]
 struct PlacedToken {
     index: usize,
@@ -194,14 +187,12 @@ struct PlacedToken {
     token: AnswerToken,
 }
 
-/// What a citation mark hands its card.
 #[derive(Clone, Debug, PartialEq)]
 struct CitationPayload {
     number: usize,
     source: AnswerSource,
 }
 
-/// A cited source shown as a pill under the answer.
 #[derive(Clone, Debug, PartialEq)]
 struct Pill {
     number: usize,
@@ -233,7 +224,6 @@ enum AnswerId {
 }
 
 impl AnswerId {
-    /// Its place in `ANSWERS`.
     const fn index(self) -> usize {
         match self {
             Self::PalletFee => 0,
@@ -257,19 +247,16 @@ const FOLLOW_UP_ORDER: [AnswerId; 3] = [
     AnswerId::Announced,
 ];
 
-/// A canned answer: the question, the search, the text and its sources.
 struct CannedAnswer {
     id: AnswerId,
     question: &'static str,
     query: &'static str,
     text: &'static str,
     found: Vec<AnswerSource>,
-    /// Source ids in mark order.
     cited: Vec<&'static str>,
     follow_ups: Vec<AnswerId>,
 }
 
-/// A question asked: the current one, or one folded above it.
 #[derive(Clone, Debug, PartialEq)]
 struct Turn {
     id: String,
@@ -277,7 +264,6 @@ struct Turn {
     answer_id: AnswerId,
 }
 
-/// An earlier question, as it stood when the next one was asked.
 #[derive(Clone, Debug, PartialEq)]
 struct TurnRecord {
     id: String,
@@ -287,14 +273,12 @@ struct TurnRecord {
     shown_tokens: usize,
 }
 
-/// The follow-up questions offered once an answer is done.
 #[derive(Clone, Debug, PartialEq)]
 struct FollowUps {
     key: String,
     ids: Vec<AnswerId>,
 }
 
-/// What the current turn reads from the piece.
 #[derive(Clone, Copy)]
 struct TurnState {
     snapshot: Signal<RunSnapshot>,
@@ -482,7 +466,6 @@ fn announced_answer() -> CannedAnswer {
     }
 }
 
-/// The answers in `AnswerId` order.
 fn answers() -> Vec<CannedAnswer> {
     vec![
         pallet_fee_answer(),
@@ -515,7 +498,6 @@ fn is_not_digit(character: char) -> bool {
     !character.is_ascii_digit()
 }
 
-/// The numbers of the `[n]` marks in `piece`.
 fn cite_numbers_of(piece: &str) -> Vec<usize> {
     let mut numbers = Vec::new();
     let mut rest = piece;
@@ -557,8 +539,6 @@ fn tokens_of_piece(piece: &str) -> Vec<AnswerToken> {
     tokens
 }
 
-/// "fee.[1] Before" gives the word "fee.", the mark 1 and the word
-/// "Before"; a blank line starts a paragraph.
 fn tokens_of(text: &str) -> Vec<AnswerToken> {
     let mut tokens = Vec::new();
     let paragraphs = text.split(PARAGRAPH_BREAK);
@@ -798,7 +778,6 @@ fn call_status_of(status: StepStatus) -> CallStatus {
     }
 }
 
-/// What a step says before, while and after it runs, and once stopped.
 struct StepWording {
     upcoming: String,
     running: String,
@@ -1086,8 +1065,6 @@ fn is_last_paragraph(paragraphs: &[Vec<PlacedToken>], start: usize) -> bool {
     last_start == Some(start)
 }
 
-/// Lets a turn follow its signals while it is the current one, and holds it
-/// still once the next one comes.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -1096,8 +1073,6 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// A citation mark in the answer: a link to its source that opens the
-/// source's card, and lights its pill.
 #[component]
 fn CitationMark(
     number: usize,
@@ -1144,7 +1119,6 @@ fn CitationMark(
     }
 }
 
-/// The card of a citation: its site, title and the line quoted.
 #[component]
 fn CitationBody(payload: CitationPayload) -> impl IntoView {
     let CitationPayload { number, source } = payload;
@@ -1165,7 +1139,6 @@ fn CitationBody(payload: CitationPayload) -> impl IntoView {
     }
 }
 
-/// The card the citation marks open, placed over the mark that opened it.
 #[component]
 fn CitationPopup(card: PreviewCardHandle<CitationPayload>) -> impl IntoView {
     let positioner_class = Signal::derive(|| cn(&["z-50", POPOVER_GLIDE]));
@@ -1192,7 +1165,6 @@ fn CitationPopup(card: PreviewCardHandle<CitationPayload>) -> impl IntoView {
     }
 }
 
-/// One cited source under the answer.
 #[component]
 fn PillRow(
     pill: Pill,
@@ -1240,7 +1212,6 @@ fn PillRow(
     }
 }
 
-/// The sources cited so far, as pills that light with their marks.
 #[component]
 fn SourcePills(
     sources: StoredValue<Vec<AnswerSource>>,
@@ -1289,7 +1260,6 @@ fn token_view_of(
     }
 }
 
-/// One paragraph of the answer, with the caret while it streams last.
 #[component]
 fn AnswerParagraph(
     start: usize,
@@ -1316,16 +1286,11 @@ fn AnswerParagraph(
     }
 }
 
-/// An answer whose citation marks open their source's card, with the cited
-/// sources as pills under it.
 #[component]
 fn CitedAnswer(
     tokens: &'static [AnswerToken],
-    /// The cited sources in mark order: mark 1 is the first.
     sources: Vec<AnswerSource>,
-    /// How many tokens have streamed so far.
-    #[prop(into)]
-    shown_tokens: Signal<usize>,
+    #[prop(into)] shown_tokens: Signal<usize>,
     #[prop(into)] is_streaming: Signal<bool>,
 ) -> impl IntoView {
     let lit = RwSignal::new(None::<usize>);
@@ -1368,7 +1333,6 @@ fn step_glyph_of(status: StepStatus) -> AnyView {
     view! { <CallStatusMark status=call_status /> }.into_any()
 }
 
-/// A source the search found.
 #[component]
 fn FoundRow(
     source: AnswerSource,
@@ -1387,7 +1351,6 @@ fn FoundRow(
     }
 }
 
-/// One step of the plan, and under the search, the query and what it found.
 #[component]
 fn StepRow(
     id: String,
@@ -1436,12 +1399,9 @@ fn StepRow(
     }
 }
 
-/// The steps of an answer folded into one rolling line: what it searched,
-/// read and wrote, with the clock while it looks.
 #[component]
 fn AnswerSteps(
     plan: Signal<Vec<PlanStep>>,
-    /// What the search query was, shown under the first step.
     query: &'static str,
     found: Signal<Vec<AnswerSource>>,
     cite_count: usize,
@@ -1507,7 +1467,6 @@ fn AnswerSteps(
     }
 }
 
-/// An icon action under the answer, with its own tooltip.
 #[component]
 fn ActionButton(
     tooltip: &'static str,
@@ -1535,7 +1494,6 @@ fn ActionButton(
     }
 }
 
-/// Copy, regenerate and rate the answer.
 #[component]
 fn AnswerActions(copy_text: String, state: TurnState) -> impl IntoView {
     let feedback = state.feedback;
@@ -1574,7 +1532,6 @@ fn AnswerActions(copy_text: String, state: TurnState) -> impl IntoView {
     }
 }
 
-/// The question asked, on the right.
 #[component]
 fn QuestionBubble(#[prop(into)] question: String) -> impl IntoView {
     view! {
@@ -1584,7 +1541,6 @@ fn QuestionBubble(#[prop(into)] question: String) -> impl IntoView {
     }
 }
 
-/// The question, the steps, the answer and its actions of one turn.
 #[component]
 fn TurnBody(turn: Turn, state: TurnState) -> impl IntoView {
     let answer = answer_of(turn.answer_id);
@@ -1642,8 +1598,6 @@ fn TurnBody(turn: Turn, state: TurnState) -> impl IntoView {
     }
 }
 
-/// The current turn, fading in, at rest, or fading out of the flow and
-/// holding what it showed once the next question comes.
 #[component]
 fn TurnRow(
     turn: Turn,
@@ -1655,8 +1609,6 @@ fn TurnRow(
     let row_id = turn.id.clone();
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the turn changes, before the content's own effects,
-    // so the leaving turn never draws the next one's run.
     ImmediateEffect::new_scoped(move || {
         let is_current = current_id.with(|current| *current == row_id);
         follow_or_hold(&held_owner, is_current);
@@ -1670,7 +1622,6 @@ fn TurnRow(
     }
 }
 
-/// An earlier question, folded to one line that opens on its answer.
 #[component]
 fn EarlierTurn(record: TurnRecord) -> impl IntoView {
     let is_open = RwSignal::new(false);
@@ -1727,7 +1678,6 @@ fn EarlierTurn(record: TurnRecord) -> impl IntoView {
     }
 }
 
-/// An earlier question, folding into the list above the current one.
 #[component]
 fn EarlierRow(
     record: TurnRecord,
@@ -1742,7 +1692,6 @@ fn EarlierRow(
     }
 }
 
-/// The follow-up questions offered once the answer is done.
 #[component]
 fn FollowUpsRow(
     item: FollowUps,
@@ -1780,7 +1729,6 @@ fn FollowUpsRow(
     }
 }
 
-/// The field for the next question, whose key stops the answer under way.
 #[component]
 fn Composer(
     draft: RwSignal<String>,
@@ -1834,10 +1782,6 @@ fn Composer(
     }
 }
 
-/// A search answer that streams with citations: it searches, reads and
-/// writes in a line that unfolds into its steps, each mark opens its
-/// source's card, and follow-up questions start a new turn while the
-/// earlier ones fold above.
 #[component]
 pub fn Answer01() -> impl IntoView {
     let first = answer_of(AnswerId::PalletFee);
@@ -1861,8 +1805,6 @@ pub fn Answer01() -> impl IntoView {
     let motion = Signal::derive(move || row_presence_of(should_reduce_motion.get()));
     let timeouts = use_timeouts();
     let is_active = Signal::derive(move || is_in_view.get() && !is_stopped.get());
-    // One run per answer: each plays its own script, and only the current
-    // turn's run plays.
     let runs = ANSWER_IDS.map(|id| {
         let is_current_active = Signal::derive(move || {
             let is_current = turn.with(|current| current.answer_id == id);

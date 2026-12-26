@@ -53,7 +53,6 @@ fn people_label_of(count: usize) -> String {
     format!("{count} people")
 }
 
-/// The first load: the band and the chart as placeholders.
 #[component]
 fn OverviewSkeleton() -> impl IntoView {
     let class = cn(&[REPORT_SURFACE, "flex flex-col gap-6 p-2 pb-5"]);
@@ -78,8 +77,6 @@ fn OverviewSkeleton() -> impl IntoView {
     }
 }
 
-/// A team overview: four figures over a period, each a tab that picks the series the trend
-/// chart draws, with a period switch that keeps the last result on screen while the next loads.
 #[component]
 pub fn Dashboards01() -> impl IntoView {
     let load = use_simulated_load(PeriodId::Weeks);

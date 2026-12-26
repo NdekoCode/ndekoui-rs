@@ -19,7 +19,6 @@ fn media_class_of(index: usize) -> &'static str {
     ""
 }
 
-/// `DEMOS[id]`.
 fn demo_of(id: AbilityId) -> AnyView {
     match id {
         AbilityId::Plan => view! { <PlanDemo /> }.into_any(),
@@ -37,8 +36,6 @@ fn AbilityDemo(id: AbilityId) -> impl IntoView {
     }
 }
 
-/// The three abilities, each beside a small demonstration that plays on
-/// sample data.
 #[component]
 pub fn Abilities() -> impl IntoView {
     let rows = ABILITIES.iter().enumerate().map(|(index, ability)| {

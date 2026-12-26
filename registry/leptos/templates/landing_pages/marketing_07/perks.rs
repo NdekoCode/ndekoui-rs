@@ -22,7 +22,6 @@ const ROW: &str = "hairline-ring ring-border flex items-center gap-3 rounded-xl 
 
 const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] flex flex-col justify-between gap-6 rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// How far the group is towards a perk, from 0 to 1.
 fn share_of(spend: f64, perk: &Perk) -> f64 {
     let share = spend / perk.threshold;
     share.min(1.0)
@@ -35,7 +34,6 @@ fn tone_of(is_unlocked: bool) -> &'static str {
     "bg-transparent"
 }
 
-/// The demonstration walks the slider through the spend path.
 fn tour_steps_of(spend: RwSignal<f64>) -> Vec<AutoplayStep> {
     let path = spend_path();
     let mut steps = Vec::new();
@@ -47,12 +45,8 @@ fn tour_steps_of(spend: RwSignal<f64>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// "Reached" with a drawn check once the group spends enough, else what is
-/// left to spend.
 #[component]
 fn PerkStatus(perk: &'static Perk, spend: Signal<f64>) -> impl IntoView {
-    // Effects run after mount, and never on the server: a check there on
-    // the first render is simply drawn.
     let has_rendered = StoredValue::new(false);
     Effect::new(move |_| has_rendered.set_value(true));
     let starts_at_rest = move || !has_rendered.get_value();
@@ -77,8 +71,6 @@ fn PerkStatus(perk: &'static Perk, spend: Signal<f64>) -> impl IntoView {
     }
 }
 
-/// One perk: its icon, what it gives, a bar that fills towards it, and
-/// its status.
 #[component]
 fn PerkRow(perk: &'static Perk, spend: Signal<f64>) -> impl IntoView {
     let class = move || {
@@ -116,9 +108,6 @@ fn PerkRow(perk: &'static Perk, spend: Signal<f64>) -> impl IntoView {
     }
 }
 
-/// Perks a group earns together: moving the slider to a month's spend
-/// fills each perk's bar and ticks the ones it reaches. A demonstration
-/// walks the slider while nobody touches it.
 #[component]
 pub fn Perks() -> impl IntoView {
     let spend = RwSignal::new(DEFAULT_SPEND);
@@ -141,7 +130,6 @@ pub fn Perks() -> impl IntoView {
     };
     let thumb_labels = vec![PERKS_SECTION.spend_label.to_string()];
     let perk_row_of = move |perk: &'static Perk| view! { <PerkRow perk=perk spend=spend_now /> };
-    // Built inside the reveal, so the rows see its context.
     let rows = move || {
         let rows = PERKS.iter().map(perk_row_of);
         rows.collect_view()

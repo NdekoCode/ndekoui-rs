@@ -50,7 +50,6 @@ enum QueryCell {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct QueryError {
     message: &'static str,
-    /// The line of the query the message points at, counted from 1.
     line: usize,
 }
 
@@ -61,7 +60,6 @@ struct QueryRun {
     status: QueryStatus,
     columns: &'static [&'static str],
     rows: &'static [[QueryCell; 3]],
-    /// How long the query took, in milliseconds.
     ms: Option<u32>,
     error: Option<QueryError>,
 }
@@ -178,7 +176,6 @@ const FAILED_BROKEN: QueryRun = QueryRun {
     ..RUNNING_BROKEN
 };
 
-/// motion's default `easeOut`, which the bar's exit takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const PROGRESS_START: Target = Target {
@@ -435,7 +432,6 @@ fn progress_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     PROGRESS_MOTION
 }
 
-/// The error a run shows: only a failed run has one.
 fn shown_error_of(run: &QueryRun) -> Option<QueryError> {
     let has_failed = run.status == QueryStatus::Error;
     if !has_failed {
@@ -449,8 +445,6 @@ fn error_line_of(run: &QueryRun) -> Option<usize> {
     error.map(|error| error.line)
 }
 
-/// The alignment of a column's header: the alignment of its first shown
-/// cell, the start while no row has come.
 fn header_align_of(rows: &[[QueryCell; 3]], visible_count: usize, index: usize) -> &'static str {
     if visible_count == 0 {
         return align_of(None);
@@ -487,8 +481,6 @@ fn nudge_frame_of(offset: f64) -> Object {
     frame
 }
 
-/// Shakes the notice once from side to side with the Web Animations API, as
-/// motion plays `x: [0, -4, 4, -2, 0]`, each step on the same curve.
 fn play_nudge(element: &HtmlDivElement) {
     let keyframes = Array::new();
     for offset in NUDGE_PX {
@@ -511,7 +503,6 @@ fn play_nudge(element: &HtmlDivElement) {
     let _ = method.call2(target, &keyframes, &options);
 }
 
-/// The cells of one row of the result.
 fn cells_of(row: &[QueryCell; 3]) -> impl IntoView {
     row.iter()
         .map(|cell| {
@@ -522,7 +513,6 @@ fn cells_of(row: &[QueryCell; 3]) -> impl IntoView {
         .collect_view()
 }
 
-/// The thin bar across the top that grows while the query runs.
 #[component]
 fn RunLine(#[prop(into)] is_running: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -540,7 +530,6 @@ fn RunLine(#[prop(into)] is_running: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// The rows of a result as they arrive, numbers aligned to the end.
 #[component]
 fn ResultTable(
     columns: &'static [&'static str],
@@ -583,7 +572,6 @@ fn ResultTable(
     }
 }
 
-/// How many rows came back, and how long the query took.
 #[component]
 fn ResultFooter(#[prop(into)] run: Signal<QueryRun>) -> impl IntoView {
     let row_count = Memo::new(move |_| run.get().rows.len());
@@ -611,12 +599,10 @@ fn ResultFooter(#[prop(into)] run: Signal<QueryRun>) -> impl IntoView {
     }
 }
 
-/// Says where the query failed, with a way to see that line.
 #[component]
 fn ErrorNotice(error: QueryError, on_show_line: Callback<()>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let node = NodeRef::<Div>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;
@@ -653,7 +639,6 @@ fn ErrorNotice(error: QueryError, on_show_line: Callback<()>) -> impl IntoView {
     }
 }
 
-/// One line of the query, its number and its coloured pieces.
 #[component]
 fn CodeLine(
     number: usize,
@@ -682,7 +667,6 @@ fn CodeLine(
     }
 }
 
-/// The query, line by line, the failing line marked.
 #[component]
 fn QueryCode(
     #[prop(into)] sql: Signal<&'static str>,
@@ -701,8 +685,6 @@ fn QueryCode(
     view! { <div class=CODE>{lines}</div> }
 }
 
-/// A query's result: its status, the rows as they arrive or the error, and
-/// the query itself, with ways to copy both.
 #[component]
 fn QueryResult(
     #[prop(into)] run: Signal<QueryRun>,
@@ -794,9 +776,6 @@ fn QueryResult(
     }
 }
 
-/// A SQL query that runs, returns its rows one by one, then fails on a
-/// second try: the result and the query sit in two tabs, the failing line
-/// marked, and the demonstration copies the query.
 #[component]
 pub fn Answer08() -> impl IntoView {
     let config = SessionConfig::new(reducer, INITIAL, RESTING, script(), LOOP_AFTER_MS);

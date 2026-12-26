@@ -45,7 +45,6 @@ fn tool_status_of(index: usize, tools_shown: usize) -> CallStatus {
     CallStatus::Running
 }
 
-/// While the apps are read, the tools shown so far and the one at work.
 fn shown_tool_count_of(phase: Phase, tools_shown: usize, tool_count: usize) -> usize {
     if phase != Phase::Reading {
         return tool_count;

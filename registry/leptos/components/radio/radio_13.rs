@@ -65,7 +65,6 @@ fn option_of(option: &'static CoreOption) -> impl IntoView + use<> {
     }
 }
 
-/// A grid of CPU sizes where the largest one is not available.
 #[component]
 pub fn Radio13() -> impl IntoView {
     let caption_id = use_id();

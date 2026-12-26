@@ -19,9 +19,6 @@ fn note_key_of(is_done: bool) -> &'static str {
     "note"
 }
 
-/// The waitlist form: one email field and the button that morphs from
-/// joining to joined, with the note under them that turns into a way to
-/// use another address once joined.
 #[component]
 pub fn EmailForm(
     #[prop(into)] email: Signal<String>,

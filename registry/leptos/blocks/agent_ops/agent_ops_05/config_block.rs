@@ -15,8 +15,6 @@ use crate::components::ui::json_view::json_tokens_of;
 use super::data::{EditorId, Scope, Snippet, SnippetLanguage, Transport};
 use super::item_in;
 
-/// The editor and the options a config is for: a new key means a new
-/// config arrived.
 pub type ConfigKey = (EditorId, Transport, Scope);
 
 const FADE_OUT: Target = Target {
@@ -29,7 +27,6 @@ const FADE_IN: Target = Target {
     ..Target::NONE
 };
 
-/// Another editor's config fades in as the last one fades out.
 const CONFIG_FADE: PresenceMotion = PresenceMotion {
     initial: FADE_OUT,
     animate: FADE_IN,
@@ -53,8 +50,6 @@ const fn token_class_of(kind: JsonTokenKind) -> &'static str {
     }
 }
 
-/// The config last shown, and the lines the last change of an option
-/// brought in.
 #[derive(Clone, Debug, PartialEq)]
 struct Shown {
     key: ConfigKey,
@@ -62,8 +57,6 @@ struct Shown {
     fresh: Vec<String>,
 }
 
-/// A line is fresh when an option changed it; a new editor brings a whole
-/// new config and none is.
 fn fresh_lines_of(is_same_editor: bool, before: &[String], after: &[String]) -> Vec<String> {
     if !is_same_editor {
         return Vec::new();
@@ -72,7 +65,6 @@ fn fresh_lines_of(is_same_editor: bool, before: &[String], after: &[String]) -> 
     fresh.cloned().collect()
 }
 
-/// What is shown once the config `key` with `lines` arrives.
 fn shown_after(previous: Option<&Shown>, key: ConfigKey, lines: Vec<String>) -> Shown {
     let Some(previous) = previous else {
         let fresh = Vec::new();
@@ -86,7 +78,6 @@ fn shown_after(previous: Option<&Shown>, key: ConfigKey, lines: Vec<String>) -> 
     Shown { key, lines, fresh }
 }
 
-/// A changed line lights once, then settles back into the block.
 fn fresh_class_of(is_fresh: bool) -> &'static str {
     if is_fresh {
         return "transition-colors duration-1000 ease-out starting:bg-primary/25";
@@ -125,7 +116,6 @@ fn copy_glyph_of(is_copied: bool) -> AnyView {
     view! { <CopyIcon /> }.into_any()
 }
 
-/// A line as text, or tinted by piece when it is JSON.
 fn code_content_of(line: &str, language: SnippetLanguage) -> AnyView {
     if language != SnippetLanguage::Json {
         return line.to_string().into_any();
@@ -138,7 +128,6 @@ fn code_content_of(line: &str, language: SnippetLanguage) -> AnyView {
     spans.collect_view().into_any()
 }
 
-/// One editor's config in the block, with the lines an option just changed.
 #[derive(Clone, Debug, PartialEq)]
 struct ConfigView {
     editor_id: EditorId,
@@ -151,7 +140,6 @@ fn key_of_config(config: &ConfigView) -> EditorId {
     config.editor_id
 }
 
-/// A line of a config, known by its place and its text.
 #[derive(Clone, Debug, PartialEq)]
 struct CodeRow {
     key: String,
@@ -169,7 +157,6 @@ fn code_rows_of(config: &ConfigView) -> Vec<CodeRow> {
     rows.collect()
 }
 
-/// A line of the config, lit once when an option brought it in.
 #[component]
 fn CodeLine(line: String, language: SnippetLanguage, config: Memo<ConfigView>) -> impl IntoView {
     let content = code_content_of(&line, language);
@@ -183,7 +170,6 @@ fn CodeLine(line: String, language: SnippetLanguage, config: Memo<ConfigView>) -
     view! { <span class=class>{content}</span> }
 }
 
-/// One editor's config, fading in and out as the editor changes.
 #[component]
 fn ConfigPre(
     fallback: ConfigView,
@@ -213,14 +199,9 @@ fn ConfigPre(
     }
 }
 
-/// The config of the editor picked, with its label and a copy button.
-/// Lines an option changes light once; another editor's config fades in.
 #[component]
 pub fn ConfigBlock(
-    /// Changes with the editor and with each option, so the block knows a
-    /// new config arrived.
-    #[prop(into)]
-    config_key: Signal<ConfigKey>,
+    #[prop(into)] config_key: Signal<ConfigKey>,
     #[prop(into)] snippet: Signal<Snippet>,
     #[prop(into)] is_copied: Signal<bool>,
     #[prop(into)] is_copy_pressed: Signal<bool>,

@@ -1,5 +1,3 @@
-//! Frames at thirty a second at most, for a background drawn on a canvas.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -10,27 +8,16 @@ const FRAMES_PER_SECOND: f64 = 30.0;
 
 const FRAME_MS: f64 = 1000.0 / FRAMES_PER_SECOND;
 
-/// The timer between two frames ends this long before the next one is
-/// due, so the frame it asks for lands on the screen refresh that is due
-/// and not on the one after.
 const REFRESH_LEAD_MS: f64 = 5.0;
 
 const TIMER_MS: f64 = FRAME_MS - REFRESH_LEAD_MS;
 
-/// A frame that comes late, after a long task, moves the picture no
-/// further than this long would.
 const MAX_STEP_S: f64 = 0.05;
 
-/// What a frame answers while the picture still moves: the next one comes
-/// as soon as the cap allows.
 pub const NEXT_FRAME: f64 = 0.0;
 
-/// What a frame answers once the picture has come to rest: nothing is
-/// asked for until `wake`.
 pub const AT_REST: f64 = f64::INFINITY;
 
-/// The page's clock in milliseconds, as `performance.now()` reads it: the
-/// clock of animation frames.
 pub fn clock_now() -> f64 {
     let performance = window().performance();
     performance.map(|clock| clock.now()).unwrap_or_default()
@@ -43,8 +30,6 @@ struct Pending {
     last_frame_at: f64,
 }
 
-/// Draws one frame, `seconds` after the last one, at `now`, and answers
-/// how many milliseconds it can wait for the next.
 type FrameHandler = Box<dyn FnMut(f64, f64) -> f64>;
 
 struct Looping {
@@ -52,10 +37,6 @@ struct Looping {
     on_frame: RefCell<FrameHandler>,
 }
 
-/// Frames at thirty a second at most. Between two frames there is one
-/// timer and no animation frame, so a 120 Hz screen does not run four
-/// rounds of main-thread work for one frame drawn. Stopped or at rest, the
-/// loop holds no timer and asks for no frame.
 #[derive(Clone)]
 pub struct FrameLoop {
     looping: Rc<Looping>,

@@ -1,6 +1,3 @@
-//! What the list derives from its tasks: scopes, filters, groups, labels
-//! and the wording of counts.
-
 use ndekoui_leptos::date::CalendarDate;
 
 use super::data::{
@@ -16,7 +13,6 @@ pub enum Scope {
 }
 
 impl Scope {
-    /// The scope as the React demo names it, for the tab values.
     pub fn value(self) -> &'static str {
         match self {
             Self::Active => "active",
@@ -97,7 +93,6 @@ const FILTER_KEYS: [FilterKey; 5] = [
     FilterKey::Kind,
 ];
 
-/// The values picked under each filter; the default picks none.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Filters {
     status: Vec<&'static str>,
@@ -131,7 +126,6 @@ impl Filters {
 
 pub const NO_ASSIGNEE: &str = "none";
 
-/// The tasks drawn under one status.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TaskGroupData {
     pub status: StatusId,
@@ -173,21 +167,18 @@ pub fn tracker_of(task: &Task) -> Option<Person> {
     found.copied()
 }
 
-/// The status a menu value names, if it names one.
 pub fn status_id_of(value: &str) -> Option<StatusId> {
     let mut candidates = STATUSES.iter();
     let found = candidates.find(|status| status.id.value() == value);
     found.map(|status| status.id)
 }
 
-/// The priority a menu value names, if it names one.
 pub fn priority_id_of(value: &str) -> Option<PriorityId> {
     let mut candidates = PRIORITIES.iter();
     let found = candidates.find(|priority| priority.id.value() == value);
     found.map(|priority| priority.id)
 }
 
-/// The scope a tab value names, if it names one.
 pub fn scope_id_of(value: &str) -> Option<Scope> {
     let mut candidates = SCOPES.iter();
     let found = candidates.find(|scope| scope.id.value() == value);
@@ -290,7 +281,6 @@ pub fn toggled_filters(
     next
 }
 
-/// How many tasks each scope holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ScopeCounts {
     active: usize,
@@ -316,8 +306,6 @@ pub fn scope_counts_of(tasks: &[Task]) -> ScopeCounts {
     ScopeCounts { active, done, all }
 }
 
-/// The groups the scope shows, in its order: a status with tasks placed
-/// under it, or the one a draft is open in.
 pub fn groups_of(
     tasks: &[Task],
     scope: Scope,
@@ -341,8 +329,6 @@ pub fn groups_of(
     groups
 }
 
-/// The tasks with the one of `number` changed, as React's `patchedTask`
-/// maps them.
 pub fn patched_tasks(tasks: &[Task], number: u32, change: impl Fn(&mut Task)) -> Vec<Task> {
     let mut next = tasks.to_vec();
     let found = next.iter_mut().find(|task| task.number == number);
@@ -362,7 +348,6 @@ const SHORT_MONTH_NAMES: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// The due date as date-fns writes `MMM d`, such as `Nov 6`.
 pub fn due_label_of(due: &str) -> String {
     let Some(date) = CalendarDate::parse_iso(due) else {
         return due.to_string();
@@ -372,7 +357,6 @@ pub fn due_label_of(due: &str) -> String {
     format!("{month} {}", date.day())
 }
 
-/// Whether an open task is past its due date.
 pub fn is_overdue(task: &Task) -> bool {
     let Some(due) = task.due else {
         return false;

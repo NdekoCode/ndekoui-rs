@@ -14,7 +14,6 @@ const SEPARATED_MONTH: &str = concat!(
     "sm:before:inset-y-2 sm:before:-left-4 sm:before:w-(--hairline)",
 );
 
-/// Two months apart, a hairline between them.
 fn two_months() -> Vec<(DayPickerPart, String)> {
     vec![
         (DayPickerPart::Months, "gap-8".to_string()),
@@ -28,8 +27,6 @@ fn next_twenty_five_days(today: CalendarDate) -> DaySelection {
     DaySelection::Range(Some(range))
 }
 
-/// Two months side by side to pick a range that spans them, turned two by
-/// two.
 #[component]
 pub fn CalendarDatePicker22() -> impl IntoView {
     let today = clock_today();

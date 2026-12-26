@@ -208,8 +208,6 @@ fn filled_of(is_filled: bool) -> Option<&'static str> {
     None
 }
 
-/// One timeout at a time, cleared when the next one starts, when it is
-/// cancelled, and when the component goes away.
 #[derive(Clone, Copy)]
 struct Schedule {
     timer: StoredValue<Option<Timer>>,
@@ -249,7 +247,6 @@ impl Schedule {
     }
 }
 
-/// The team's name, saved through Saving and Saved.
 #[component]
 fn NameField(saved_name: RwSignal<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -268,7 +265,6 @@ fn NameField(saved_name: RwSignal<String>) -> impl IntoView {
         let is_busy = save_state.get() != SaveState::Idle;
         !can_save.get() && !is_busy
     });
-    // The label slides to its new place as the glyph beside it changes.
     let move_to = move |next: SaveState| {
         let reduce = should_reduce_motion.get_untracked();
         slide.slide_on_change(morph_of(reduce), reduce);
@@ -312,7 +308,6 @@ fn NameField(saved_name: RwSignal<String>) -> impl IntoView {
     }
 }
 
-/// The colour of the team's tile, as a row of swatches.
 #[component]
 fn ColourField(swatch_id: RwSignal<&'static str>) -> impl IntoView {
     let label_id = use_id();
@@ -328,7 +323,6 @@ fn ColourField(swatch_id: RwSignal<&'static str>) -> impl IntoView {
             swatch_id.set(swatch.id);
         }
     };
-    // Built inside the group, so each item finds it.
     let swatches = move || {
         SWATCHES
             .iter()
@@ -370,7 +364,6 @@ fn ColourField(swatch_id: RwSignal<&'static str>) -> impl IntoView {
     }
 }
 
-/// One hint of the visibility, entering, at rest or leaving.
 #[component]
 fn HintRow(
     visibility: &'static str,
@@ -389,7 +382,6 @@ fn HintRow(
     }
 }
 
-/// Who can find the team, with what that means below.
 #[component]
 fn VisibilityField(visibility: RwSignal<&'static str>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -421,7 +413,6 @@ fn VisibilityField(visibility: RwSignal<&'static str>) -> impl IntoView {
     }
 }
 
-/// Whether a manager approves each join request; private teams take none.
 #[component]
 fn ApprovalField(
     #[prop(into)] is_private: Signal<bool>,
@@ -453,8 +444,6 @@ fn ApprovalField(
     }
 }
 
-/// The label of the hold button, drawn twice: on the button and on the
-/// fill that covers it.
 #[component]
 fn HoldLabel() -> impl IntoView {
     view! {
@@ -463,7 +452,6 @@ fn HoldLabel() -> impl IntoView {
     }
 }
 
-/// The hold button and what it does, before the team is archived.
 #[component]
 fn HoldButton(hold_state: RwSignal<HoldState>, schedule: Schedule) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -554,8 +542,6 @@ fn archive_content_of(
     .into_any()
 }
 
-/// The archive control or its archived notice, entering, at rest or
-/// leaving.
 #[component]
 fn ArchiveRow(
     is_archived: bool,
@@ -576,7 +562,6 @@ fn ArchiveRow(
     }
 }
 
-/// Archiving the team takes a press held until the fill covers the button.
 #[component]
 fn ArchiveField() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -605,8 +590,6 @@ fn ArchiveField() -> impl IntoView {
     }
 }
 
-/// The settings of a team: its name, colour, visibility, join requests,
-/// and an archive held down to confirm.
 #[component]
 pub fn Teams06() -> impl IntoView {
     let name = RwSignal::new("Atlas Redesign".to_string());

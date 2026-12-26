@@ -11,7 +11,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenuSeparator, DropdownMenuTrigger,
 };
 
-/// A header with avatar, name and email over icon actions.
 #[component]
 pub fn Dropdown11() -> impl IntoView {
     let class = cn(&[&button_variants(ButtonVariant::Outline, ButtonSize::Icon)]);

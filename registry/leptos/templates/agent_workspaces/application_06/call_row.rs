@@ -43,8 +43,6 @@ fn step_tile_of(seed: &'static StepSeed) -> AnyView {
     .into_any()
 }
 
-/// The status mark's look for a step that runs, waits or is done. A
-/// skipped step shows a dash in its place.
 fn call_status_of(status: StepStatus) -> CallStatus {
     match status {
         StepStatus::Running => CallStatus::Running,
@@ -92,8 +90,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// One call of the agent: what it does, its status and duration, and what
-/// went in and came out once opened. What it produced shows under it.
 #[component]
 pub fn CallRow(
     #[prop(into)] run: Signal<StepRun>,
@@ -112,7 +108,6 @@ pub fn CallRow(
     };
     let chevron_class = Signal::derive(move || cn(&[CHEVRON, chevron_turn_of(is_open.get())]));
     let expanded = move || is_open.get().to_string();
-    // Keyed by status in React: the line comes back and fades in.
     let subline = move || {
         let current = status.get();
         view! {

@@ -1,7 +1,3 @@
-//! When the loops of a thinking mark run: made when the mark starts
-//! running, paused whenever nobody sees it, and landed at rest when it
-//! stops.
-
 use leptos::html::Span;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
@@ -10,22 +6,16 @@ use ndekoui_leptos::visibility::{use_document_visible, use_in_view};
 
 use super::loops::{LoopSpec, cancel_all, hold_or_play, land_all, start_loops};
 
-/// A mark plays as soon as any part of it touches the screen.
 const ON_SCREEN_SHARE: f64 = 0.0;
 
-/// Whether an indicator may loop and whether it plays right now. It loops
-/// while it runs and the reduced motion setting is off; it plays only
-/// while it is on screen in the tab that is shown.
 #[derive(Clone, Copy)]
 pub struct LoopGate {
-    /// The status the gate watches: give it to its `node_ref`.
     pub node_ref: NodeRef<Span>,
     pub can_loop: Signal<bool>,
     pub is_playing: Signal<bool>,
     pub is_still: Signal<bool>,
 }
 
-/// `useLoopGate`.
 pub fn use_loop_gate(is_running: Signal<bool>) -> LoopGate {
     let node_ref = NodeRef::<Span>::new();
     let is_in_view = use_in_view(node_ref, ON_SCREEN_SHARE);
@@ -51,10 +41,6 @@ pub fn use_loop_gate(is_running: Signal<bool>) -> LoopGate {
     }
 }
 
-/// `useLoops`: the loops of the mark `root` holds, made when it starts
-/// running and paused whenever it is not seen, so they ask for no frame off
-/// screen or in a hidden tab. When it stops running each element glides
-/// back to its resting style and the loops are gone.
 pub fn use_loops(
     root: NodeRef<Span>,
     can_loop: Signal<bool>,
@@ -63,7 +49,6 @@ pub fn use_loops(
 ) {
     let is_still = use_prefers_reduced_motion();
     let running = StoredValue::new_local(Vec::<JsValue>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let loops = can_loop.get();
         let element = root.get();
@@ -94,8 +79,6 @@ pub fn use_loops(
     });
 }
 
-/// Stopped by the reduced motion setting, a mark goes straight to rest
-/// instead of gliding there.
 fn finish(animations: &[JsValue], can_glide: bool) {
     if !can_glide {
         cancel_all(animations);

@@ -47,8 +47,6 @@ fn invoice_key_of(invoice: &&'static Invoice) -> &'static str {
     invoice.id
 }
 
-/// The empty state keeps the line it last showed while it leaves, as
-/// React's leaving child keeps its props.
 fn kept_line_of(current: String, is_shown: bool, last: Option<&String>) -> String {
     if is_shown {
         return current;
@@ -65,8 +63,6 @@ fn status_tab_of(filter: &'static StatusOption) -> impl IntoView + use<> {
     view! { <TabsTab value=value>{text}</TabsTab> }
 }
 
-/// One invoice of the list, opening into its place and closing when the
-/// filters drop it.
 #[component]
 fn InvoiceRow(
     invoice: &'static Invoice,
@@ -98,8 +94,6 @@ fn InvoiceRow(
     }
 }
 
-/// What the list shows when no invoice passes the filters, with the way
-/// back to all of them.
 #[component]
 fn NoMatch(
     #[prop(into)] line: Signal<String>,
@@ -122,9 +116,6 @@ fn NoMatch(
     }
 }
 
-/// A list of invoices narrowed by status tabs and an amount range picked
-/// over a histogram of the amounts; the rows open and close as the filters
-/// change, and an empty result offers to reset them.
 #[component]
 pub fn Filters01() -> impl IntoView {
     let status = RwSignal::new(StatusFilter::All);

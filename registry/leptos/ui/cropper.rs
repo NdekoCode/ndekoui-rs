@@ -21,7 +21,6 @@ const CROP_AREA: &str = "pointer-events-none absolute border-2 border-white shad
 
 const DEFAULT_DESCRIPTION: &str = "Use mouse wheel or pinch gesture to zoom. Drag with mouse or touch, or use arrow keys to pan the image within the crop area.";
 
-/// What the cropper hands its parts.
 #[derive(Clone, Copy)]
 struct CropperContext {
     image: Memo<String>,
@@ -31,23 +30,18 @@ struct CropperContext {
     description_id: StoredValue<String>,
 }
 
-/// An image the browser loads off the page to read its own size, with the
-/// handler of its end.
 struct PendingImage {
     image: HtmlImageElement,
     _on_end: Closure<dyn FnMut(Event)>,
 }
 
 impl PendingImage {
-    /// Stops listening: the end of this load no longer counts.
     fn forget(self) {
         self.image.set_onload(None);
         self.image.set_onerror(None);
     }
 }
 
-/// The image's own size, once it has loaded; none for an image that
-/// failed.
 fn natural_size_of(image: &HtmlImageElement) -> Option<MeasuredSize> {
     let width = f64::from(image.natural_width());
     let height = f64::from(image.natural_height());
@@ -58,8 +52,6 @@ fn natural_size_of(image: &HtmlImageElement) -> Option<MeasuredSize> {
     Some(MeasuredSize { width, height })
 }
 
-/// Loads the image at `url` off the page, as the cropper does with
-/// `new Image()`, and sets `natural_size` once it has loaded or failed.
 fn start_loading(url: &str, natural_size: RwSignal<Option<MeasuredSize>>) -> Option<PendingImage> {
     let image = HtmlImageElement::new().ok()?;
     let loaded = image.clone();
@@ -96,7 +88,6 @@ fn stop_listening(listeners: StoredValue<Vec<WindowListenerHandle>>) {
     }
 }
 
-/// The centre of the element that handles `event`, on the page.
 fn centre_of(event: &Event) -> Option<Point> {
     let target = event.current_target()?;
     let element = target.dyn_into::<Element>().ok()?;
@@ -122,7 +113,6 @@ fn client_point_of(event: &ev::MouseEvent) -> Point {
     }
 }
 
-/// The fingers still on the cropper, from its centre.
 fn touch_points_of(event: &ev::TouchEvent) -> Vec<Point> {
     let Some(centre) = centre_of(event) else {
         return Vec::new();
@@ -140,31 +130,15 @@ fn touch_points_of(event: &ev::TouchEvent) -> Vec<Point> {
     points
 }
 
-/// An image to drag and zoom under a fixed crop area, as
-/// `@origin-space/image-cropper`'s `Cropper.Root`: a mouse or a finger
-/// drags it, the wheel or a pinch zooms it about the pointer, and the arrow
-/// keys move it. `zoom` makes the zoom the caller's, who hears of each new
-/// zoom through `on_zoom_change`. `on_crop_change` hears of the part of the
-/// image the crop area covers, in the image's own pixels, after each
-/// gesture. Draw `CropperDescription`, `CropperImage` and `CropperCropArea`
-/// inside.
 #[component]
 pub fn Cropper(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The address of the image.
-    #[prop(into)]
-    image: Signal<String>,
-    /// The room around the crop area, in pixels.
-    #[prop(default = 25.0)]
-    crop_padding: f64,
-    /// The crop area's width over its height.
-    #[prop(default = 1.0)]
-    aspect_ratio: f64,
+    #[prop(into)] image: Signal<String>,
+    #[prop(default = 25.0)] crop_padding: f64,
+    #[prop(default = 1.0)] aspect_ratio: f64,
     #[prop(default = 1.0)] min_zoom: f64,
     #[prop(default = 3.0)] max_zoom: f64,
-    /// The zoom, for a cropper whose zoom the caller holds.
-    #[prop(into, optional)]
-    zoom: MaybeProp<f64>,
+    #[prop(into, optional)] zoom: MaybeProp<f64>,
     #[prop(into, optional)] on_crop_change: Option<Callback<Option<CropArea>>>,
     #[prop(into, optional)] on_zoom_change: Option<Callback<f64>>,
     children: Children,
@@ -194,8 +168,6 @@ pub fn Cropper(
             max_zoom,
         )
     });
-    // The cropper's own zoom goes back to the smallest, unless the caller
-    // holds it.
     let reset_zoom = move || {
         let is_controlled = zoom.get_untracked().is_some();
         let is_reset = internal_zoom.get_untracked() == min_zoom;
@@ -204,8 +176,6 @@ pub fn Cropper(
         }
         internal_zoom.set(min_zoom);
     };
-    // The cropper's `updateZoom`: the caller hears of the new zoom, or the
-    // cropper keeps it when the zoom is its own.
     let update_zoom = move |next: f64| {
         if let Some(on_zoom_change) = on_zoom_change {
             on_zoom_change.run(next);
@@ -241,7 +211,6 @@ pub fn Cropper(
         }
     };
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let url = image.get();
         offset.set(CENTRED);
@@ -254,8 +223,6 @@ pub fn Cropper(
         let started = start_loading(&url, natural_size);
         let _ = pending_image.try_set_value(started);
     });
-    // Keeps the image over the crop area as the sizes or the zoom change,
-    // and reports the crop.
     Effect::new(move |_| {
         let current_layout = layout.get();
         let current_zoom = effective_zoom.get();
@@ -423,8 +390,6 @@ pub fn Cropper(
     }
 }
 
-/// What the cropper tells screen readers about its gestures, hidden from
-/// sight.
 #[component]
 pub fn CropperDescription(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = expect_context::<CropperContext>();
@@ -441,7 +406,6 @@ pub fn CropperDescription(#[prop(into, optional)] class: MaybeProp<String>) -> i
     }
 }
 
-/// The image, at its offset and zoom under the crop area.
 #[component]
 pub fn CropperImage(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = expect_context::<CropperContext>();
@@ -475,7 +439,6 @@ pub fn CropperImage(#[prop(into, optional)] class: MaybeProp<String>) -> impl In
     }
 }
 
-/// The crop area, centred in the cropper, with the mask around it.
 #[component]
 pub fn CropperCropArea(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let context = expect_context::<CropperContext>();

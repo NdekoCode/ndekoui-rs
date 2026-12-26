@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
 
-/// A segmented switch between the sitemap and the wireframe views.
 #[component]
 pub fn AppToggle() -> impl IntoView {
     view! {

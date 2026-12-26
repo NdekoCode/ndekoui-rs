@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
 
-/// An avatar with a success dot for someone online.
 #[component]
 pub fn Avatar05() -> impl IntoView {
     view! {

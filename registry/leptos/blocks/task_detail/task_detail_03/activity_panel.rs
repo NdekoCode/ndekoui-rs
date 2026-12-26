@@ -4,7 +4,6 @@ use super::data::WorkEvent;
 use super::work_glyphs::EventGlyph;
 use super::work_model::{EventDay, actor_name_of, clock_of, event_days_of};
 
-/// A change: its glyph, who made it, what it did and when.
 fn event_row_of(event: WorkEvent) -> impl IntoView + use<> {
     let name = actor_name_of(event.actor_id);
     let clock = clock_of(event.at);
@@ -23,7 +22,6 @@ fn event_row_of(event: WorkEvent) -> impl IntoView + use<> {
     }
 }
 
-/// The changes of one day, under its label.
 fn day_section_of(day: EventDay) -> impl IntoView + use<> {
     let label = day.label;
     let section_label = label.clone();
@@ -37,8 +35,6 @@ fn day_section_of(day: EventDay) -> impl IntoView + use<> {
     }
 }
 
-/// What happened on the task, by day, the newest first. The days are drawn
-/// anew from the events, so a sub-task checked again shows its last word.
 #[component]
 pub fn ActivityPanel(#[prop(into)] events: Signal<Vec<WorkEvent>>) -> impl IntoView {
     let days = move || {

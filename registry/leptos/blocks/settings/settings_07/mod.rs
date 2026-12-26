@@ -31,7 +31,6 @@ use self::session::{
 use self::settings_frame::{SettingsFrame, SettingsSection};
 use self::usage_meters::UsageMeters;
 
-/// The address of a saved file lives long enough for the browser to start the download.
 const RELEASE_FILE_AFTER_MS: u64 = 1000;
 
 const TEXT_TYPE: &str = "text/plain";
@@ -54,7 +53,6 @@ fn card_field_selector_of(field: CardField) -> String {
     format!("[data-card-field=\"{}\"]", field.value())
 }
 
-/// The file a person saves: the invoice in words, marked as a sample.
 fn invoice_text_of(invoice: &Invoice) -> String {
     let total = dollars_of(invoice.amount);
     let mut lines = vec![
@@ -72,7 +70,6 @@ fn invoice_text_of(invoice: &Invoice) -> String {
     lines.join("\n")
 }
 
-/// `URL.createObjectURL(new Blob([text], { type }))`.
 fn text_url_of(text: &str) -> Option<String> {
     let part = JsValue::from_str(text);
     let parts = Array::of1(&part);
@@ -82,7 +79,6 @@ fn text_url_of(text: &str) -> Option<String> {
     Url::create_object_url_with_blob(&file).ok()
 }
 
-/// Nothing calls a network: the invoice is written in the page and handed to the browser.
 fn save_file(invoice: &Invoice, timeouts: Timeouts) {
     let text = invoice_text_of(invoice);
     let Some(address) = text_url_of(&text) else {
@@ -121,13 +117,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses what `selector` finds in the block once the page has drawn it.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// Billing for a workspace: the plan changes or cancels in place, the meters follow the plan,
-/// invoices download as files and a new card is checked before it is saved.
 #[component]
 pub fn Settings07() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -248,7 +241,6 @@ pub fn Settings07() -> impl IntoView {
         );
     });
 
-    // A change on its way belongs to the round it was asked for in.
     let replay = Callback::new(move |()| {
         timeouts.clear_all();
         restart.run(());

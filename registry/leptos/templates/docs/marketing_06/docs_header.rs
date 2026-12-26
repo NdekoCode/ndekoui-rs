@@ -21,8 +21,6 @@ fn current_of(is_home: bool) -> Option<&'static str> {
     None
 }
 
-/// The bar above the docs: the menu that opens the sidebar on narrow screens, the product's mark
-/// that leads home, its version and the replay button.
 #[component]
 pub fn DocsHeader(
     #[prop(into)] is_home: Signal<bool>,

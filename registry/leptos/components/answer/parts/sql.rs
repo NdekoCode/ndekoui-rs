@@ -1,4 +1,3 @@
-/// What a piece of a SQL line is, for its colour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SqlTokenKind {
     Keyword,
@@ -9,7 +8,6 @@ pub enum SqlTokenKind {
     Plain,
 }
 
-/// A piece of a SQL line and what it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SqlToken {
     pub text: String,
@@ -40,7 +38,6 @@ fn is_word_at(chars: &[char], index: usize) -> bool {
     chars.get(index).is_some_and(is_word_char)
 }
 
-/// Where a run of characters that pass `test` ends, from `start`.
 fn run_end(chars: &[char], start: usize, test: fn(&char) -> bool) -> usize {
     let mut index = start;
     while chars.get(index).is_some_and(test) {
@@ -49,7 +46,6 @@ fn run_end(chars: &[char], start: usize, test: fn(&char) -> bool) -> usize {
     index
 }
 
-/// A comment runs to the end of the line.
 fn comment_end(chars: &[char], start: usize) -> Option<usize> {
     let opening = chars.get(start..start + 2);
     let opens = opening == Some(&COMMENT_OPENING[..]);
@@ -59,8 +55,6 @@ fn comment_end(chars: &[char], start: usize) -> Option<usize> {
     Some(chars.len())
 }
 
-/// A quoted string, where two quotes stand for one; the longest one that
-/// closes, as the pattern's backtracking finds it.
 fn string_end(chars: &[char], start: usize) -> Option<usize> {
     let opens = chars.get(start) == Some(&QUOTE);
     if !opens {
@@ -84,7 +78,6 @@ fn string_end(chars: &[char], start: usize) -> Option<usize> {
     closing
 }
 
-/// The end of `.` and its digits after a whole number, if there are any.
 fn fraction_end(chars: &[char], dot: usize) -> Option<usize> {
     let is_dot = chars.get(dot) == Some(&'.');
     if !is_dot {
@@ -98,7 +91,6 @@ fn fraction_end(chars: &[char], dot: usize) -> Option<usize> {
     Some(end)
 }
 
-/// A number standing alone as a word, with or without a fraction.
 fn number_end(chars: &[char], start: usize) -> Option<usize> {
     let starts_with_digit = chars.get(start).is_some_and(char::is_ascii_digit);
     if !starts_with_digit {
@@ -153,8 +145,6 @@ fn word_kind_of(word: &str, next_character: Option<&char>) -> SqlTokenKind {
     SqlTokenKind::Plain
 }
 
-/// Where the token at `start` ends, and what it is: a comment, a string, a
-/// number, a word, a run of spaces, or any other character.
 fn token_at(chars: &[char], start: usize) -> (usize, SqlTokenKind) {
     if let Some(end) = comment_end(chars, start) {
         return (end, SqlTokenKind::Comment);
@@ -176,8 +166,6 @@ fn token_at(chars: &[char], start: usize) -> (usize, SqlTokenKind) {
     (start + 1, SqlTokenKind::Plain)
 }
 
-/// One line of SQL cut into pieces to colour. Joining their text gives the
-/// line back.
 pub fn sql_tokens_of(line: &str) -> Vec<SqlToken> {
     let chars: Vec<char> = line.chars().collect();
     let mut tokens = Vec::new();

@@ -6,7 +6,6 @@ use ndekoui_leptos::cn;
 use crate::components::lib::agent_run::{SeriesSlot, series_color_of};
 use crate::components::ui::mesh_tile::MeshTile;
 
-/// The size of an agent's picture.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AgentTileSize {
     Sm,
@@ -16,7 +15,6 @@ pub enum AgentTileSize {
 }
 
 impl AgentTileSize {
-    /// The square and the corners of the size.
     pub const fn class(self) -> &'static str {
         match self {
             Self::Sm => "size-5 rounded-[5px]",
@@ -26,8 +24,6 @@ impl AgentTileSize {
     }
 }
 
-/// The picture of an agent: a gradient drawn from its name, in its series
-/// colour. Its name always sits beside it.
 #[component]
 pub fn AgentTile(
     #[prop(into)] name: String,

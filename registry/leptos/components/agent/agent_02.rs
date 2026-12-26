@@ -34,9 +34,6 @@ use super::parts::agent_tile::{AgentTile, AgentTileSize};
 use super::parts::crew::{RUN_TITLE, coder, planner, researcher, reviewer, writer};
 use super::parts::demo::DECIDE_AFTER_MS;
 
-/// A crew drawn as lanes along one clock: each task a bar in its agent's
-/// lane, each hand-off a curve between lanes, and a request to approve on
-/// the lane that waits for it.
 #[component]
 pub fn Agent02() -> impl IntoView {
     let session = use_session::<Div, _, _>(session_config());
@@ -87,25 +84,16 @@ pub fn Agent02() -> impl IntoView {
     }
 }
 
-/// Under this width the lanes stand side by side and time runs down: 560px
-/// at the default root size.
 const WIDE_REM: f64 = 35.0;
 
 const LANE_PX: f64 = 44.0;
 
 const DOWN_HEIGHT_PX: f64 = 300.0;
 
-/// The demonstration takes about sixteen seconds with its approval: the
-/// whole run fits, so no lane ever moves.
 const DEMO_WINDOW_MS: f64 = 18_000.0;
 
-/// Tasks that left the window a moment ago stay mounted while the lagging
-/// track carries them out.
 const KEEP_MS: f64 = 2500.0;
 
-/// The now line is drawn one step ahead and travels there at a constant
-/// speed, so one transition plays per step. `GROW` below lasts exactly as
-/// long.
 const GROW_STEP_MS: u64 = 1000;
 
 const GROW: &str = "transition-transform duration-1000 ease-linear motion-reduce:transition-none";
@@ -137,7 +125,6 @@ fn orientation_of(is_wide: bool) -> Orientation {
     Orientation::Down
 }
 
-/// Without motion nothing travels, so nothing is drawn ahead of the present.
 fn lead_of(is_live: bool, should_reduce_motion: bool) -> f64 {
     if should_reduce_motion {
         return 0.0;
@@ -162,8 +149,6 @@ struct Frame {
     window_ms: f64,
 }
 
-/// The frame of the lanes: the end of the run, or the present drawn ahead,
-/// seen from the start of the run.
 fn frame_of(started_at: Option<f64>, ended_at: Option<f64>, reach: f64, window_ms: f64) -> Frame {
     let time = ended_at.unwrap_or(reach);
     let origin = started_at.unwrap_or(time);
@@ -174,8 +159,6 @@ fn frame_of(started_at: Option<f64>, ended_at: Option<f64>, reach: f64, window_m
     }
 }
 
-/// Where a moment sits on the track, in percent of the window from the
-/// start of the run.
 fn along_of(frame: Frame, time: f64) -> f64 {
     let offset = time - frame.origin;
     let ratio = offset / frame.window_ms;
@@ -193,8 +176,6 @@ fn lived_of(frame: Frame) -> f64 {
     lived.max(0.0)
 }
 
-/// How far the run has outgrown the window, in percent of it. While the
-/// run fits, nothing drifts.
 fn drift_of(frame: Frame) -> f64 {
     let lived = lived_of(frame);
     let overflow = (lived - frame.window_ms).max(0.0);
@@ -202,8 +183,6 @@ fn drift_of(frame: Frame) -> f64 {
     ratio * 100.0
 }
 
-/// Where the now line stands in the window, in percent. It stops at the
-/// far edge once the lanes drift.
 fn now_share_of(frame: Frame) -> f64 {
     let lived = lived_of(frame);
     let shown = lived.min(frame.window_ms);
@@ -211,7 +190,6 @@ fn now_share_of(frame: Frame) -> f64 {
     ratio * 100.0
 }
 
-/// A length in pixels as React writes a number in a style: `0` bare.
 fn px_of(value: f64) -> String {
     let number = number_text(value);
     if value == 0.0 {
@@ -248,11 +226,6 @@ fn place_of(orientation: Orientation, start: f64, size: f64) -> String {
     format!("left:{start}%;width:{size}%")
 }
 
-/// What is still open (a running task, a request that waits) is drawn to
-/// the end of the window after the one being filled. The cover ahead of
-/// the now line hides the part not lived yet, so its growing end is the
-/// now line itself, and its own box changes once per window instead of
-/// once per tick.
 fn open_end_of(frame: Frame) -> f64 {
     let lived = lived_of(frame);
     let windows_lived = (lived / frame.window_ms).floor();
@@ -304,7 +277,6 @@ fn bar_place_of(task: &ToolCall, frame: Frame, orientation: Orientation) -> Stri
     place_of(orientation, along, size)
 }
 
-/// The place and the color of a task's bar, as one style.
 fn bar_style_of(
     task: &ToolCall,
     series: SeriesSlot,
@@ -351,7 +323,6 @@ const fn drift_line_of(orientation: Orientation) -> &'static str {
     }
 }
 
-/// The stripes of a request that waits, from its asking to its answer.
 fn hatch_style_of(approval: &ApprovalRequest, frame: Frame, orientation: Orientation) -> String {
     let start = approval.requested_at.unwrap_or(frame.time);
     let open_end = open_end_of(frame);
@@ -404,7 +375,6 @@ fn status_key_of(approval: &ApprovalRequest) -> String {
     format!("{:?}", approval.status)
 }
 
-/// A hand-off from a task in one lane to the task it started in another.
 #[derive(Clone, Debug, PartialEq)]
 struct Connector {
     key: String,
@@ -456,7 +426,6 @@ fn connectors_of(tasks: &[ToolCall], agents: &[RunAgent], frame: Frame) -> Vec<C
     found.collect()
 }
 
-/// SVG units: 10 per percent of the window along time, 100 per lane across.
 fn path_of(connector: &Connector, orientation: Orientation) -> String {
     let from_along = connector.from_along * 10.0;
     let to_along = connector.to_along * 10.0;
@@ -494,7 +463,6 @@ fn stroke_style_of(series: SeriesSlot) -> String {
     format!("stroke:{color}")
 }
 
-/// A connector as drawn: its key, its curve and its stroke.
 fn drawn_of(connector: &Connector, orientation: Orientation) -> (String, String, String) {
     let path = path_of(connector, orientation);
     let stroke = stroke_style_of(connector.series);
@@ -506,14 +474,11 @@ fn seconds_of(window_ms: f64, share: f64) -> f64 {
     (milliseconds / 1000.0).round()
 }
 
-/// While the run fits in the window the marks count from its start.
 fn since_start_word_of(window_ms: f64, share: f64) -> String {
     let seconds = seconds_of(window_ms, share);
     format!("{seconds}s")
 }
 
-/// Once the lanes drift, the far edge is now and the marks count back
-/// from it.
 fn ago_word_of(window_ms: f64, share: f64) -> String {
     let seconds = seconds_of(window_ms, share);
     format!("{seconds}s ago")
@@ -788,7 +753,6 @@ fn announcement_of(run: &RunSnapshot) -> String {
     format!("{name} started: {}", latest.label)
 }
 
-/// An agent of the run, followed by its id.
 fn agent_signal(run: Signal<RunSnapshot>, agent_id: String) -> Signal<RunAgent> {
     Signal::derive(move || {
         let found = run.with(|current| agent_named(&current.agents, &agent_id).cloned());
@@ -796,8 +760,6 @@ fn agent_signal(run: Signal<RunSnapshot>, agent_id: String) -> Signal<RunAgent> 
     })
 }
 
-/// A task of the run, followed by its id, keeping its last look once it
-/// leaves.
 fn task_signal(run: Signal<RunSnapshot>, first: ToolCall) -> Signal<ToolCall> {
     Signal::derive(move || {
         let found = run.with(|current| {
@@ -811,7 +773,6 @@ fn task_signal(run: Signal<RunSnapshot>, first: ToolCall) -> Signal<ToolCall> {
     })
 }
 
-/// A request of the run, followed by its id.
 fn approval_signal(run: Signal<RunSnapshot>, first: ApprovalRequest) -> Signal<ApprovalRequest> {
     Signal::derive(move || {
         let found = run.with(|current| {
@@ -832,9 +793,6 @@ fn agent_ids_of(run: Signal<RunSnapshot>) -> Vec<(usize, String)> {
     })
 }
 
-/// One lane per agent along a shared clock. While the run fits in the
-/// window the lanes fill from its start and no task moves; once it
-/// outgrows it, the far edge is now and time drifts back.
 #[component]
 fn AgentLanes(
     run: Signal<RunSnapshot>,
@@ -986,7 +944,6 @@ fn AgentLanes(
     .into_any()
 }
 
-/// The name, picture and status of the agent a lane belongs to.
 #[component]
 fn LaneLabel(
     agent: Signal<RunAgent>,
@@ -1024,9 +981,6 @@ fn LaneLabel(
     .into_any()
 }
 
-/// What moves with time: the lanes, their hand-offs and the cover ahead
-/// of now. It is drawn again when the run starts over or the lanes turn,
-/// so neither glides.
 #[component]
 fn Track(
     run: Signal<RunSnapshot>,
@@ -1067,8 +1021,6 @@ fn Track(
     .into_any()
 }
 
-/// The hand-offs between lanes, as curves from the end of one task to the
-/// start of the one it handed to.
 #[component]
 fn Connectors(
     run: Signal<RunSnapshot>,
@@ -1108,8 +1060,6 @@ fn Connectors(
     }
 }
 
-/// One agent's lane: its tasks, the stripes of a request that waits, and
-/// the marker of each request.
 #[component]
 fn Lane(
     run: Signal<RunSnapshot>,
@@ -1180,8 +1130,6 @@ fn pressed_signal(
     })
 }
 
-/// A task as a bar from its start to its end, or to now while it runs; its
-/// tooltip names it and counts its time.
 #[component]
 fn TaskBar(
     task: Signal<ToolCall>,
@@ -1221,7 +1169,6 @@ fn TaskBar(
     }
 }
 
-/// The stripes behind a lane while its request waits.
 #[component]
 fn WaitingHatch(
     approval: Signal<ApprovalRequest>,
@@ -1243,8 +1190,6 @@ fn marker_icon_of(is_pending: bool) -> AnyView {
     view! { <CheckIcon /> }.into_any()
 }
 
-/// The marker of a request on its lane: a hand while it waits, a check
-/// once approved. It opens the request to approve it.
 #[component]
 fn ApprovalMarker(
     approval: Signal<ApprovalRequest>,
@@ -1295,8 +1240,6 @@ fn ApprovalMarker(
     }
 }
 
-/// What the request asks, and its approve button or the word that it was
-/// approved.
 fn decision_of(is_pending: bool, approval_id: String, on_approve: Callback<String>) -> AnyView {
     if is_pending {
         let approve =
@@ -1318,7 +1261,6 @@ fn decision_of(is_pending: bool, approval_id: String, on_approve: Callback<Strin
     .into_any()
 }
 
-/// The request at one status, fading in over the last one.
 #[component]
 fn ApprovalCard(
     approval: ApprovalRequest,
@@ -1348,10 +1290,6 @@ fn ApprovalCard(
     }
 }
 
-/// What lies ahead of now, drawn as the surface of the lanes: it hides the
-/// part of an open task that has not been lived yet and its edge is the
-/// now line. Moving this one cover fills every lane, so no bar is resized
-/// while it grows.
 #[component]
 fn NowCover(
     frame: Signal<Frame>,

@@ -1,8 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! A block of code in a chat reply: a header with its language and a copy
-//! button, and the code highlighted as Shiki does with the GitHub light and
-//! dark themes.
-
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -17,15 +12,12 @@ use crate::components::ui::chat_motion::Swap;
 
 const CODE_BLOCK: &str = "not-prose bg-card text-card-foreground hairline-ring ring-border flex w-full flex-col overflow-clip rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Shiki writes both themes as CSS variables on every token; the `dark`
-/// class picks which one paints.
 const CODE_AREA: &str = "w-full overflow-x-auto font-mono text-[13px] leading-relaxed [&_pre]:min-w-max [&_pre]:bg-transparent [&_pre]:px-4 [&_pre]:py-3 [&_pre]:outline-none [&_.shiki]:text-(--shiki-light) [&_.shiki_span]:text-(--shiki-light) dark:[&_.shiki]:text-(--shiki-dark) dark:[&_.shiki_span]:text-(--shiki-dark)";
 
 const CODE_BLOCK_GROUP: &str = "flex items-center justify-between gap-2 py-1.5 ps-4 pe-1.5";
 
 const CODE_BLOCK_LANGUAGE: &str = "text-muted-foreground font-mono text-xs";
 
-/// The language a block is read in when nothing else is said.
 const DEFAULT_LANGUAGE: &str = "tsx";
 
 const COPIED_FOR_MS: u64 = 1600;
@@ -35,8 +27,6 @@ fn classes_of(base: &str, caller_class: Option<String>) -> String {
     cn(&[base, &caller_classes])
 }
 
-/// A text as a text only when it has one: Leptos writes an empty text as a
-/// space on the server.
 fn shown_text_of(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -44,7 +34,6 @@ fn shown_text_of(text: String) -> Option<String> {
     Some(text)
 }
 
-/// The card that holds a block of code.
 #[component]
 pub fn CodeBlock(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -59,15 +48,10 @@ pub fn CodeBlock(
     }
 }
 
-/// The code, plain on the server and highlighted once the page runs, as
-/// ndekoui highlights it after mounting. Languages the highlighter does not
-/// read show as plain text.
 #[component]
 pub fn CodeBlockCode(
     #[prop(into)] code: Signal<String>,
-    /// The language of the code, `tsx` when it is not given.
-    #[prop(into, optional)]
-    language: MaybeProp<String>,
+    #[prop(into, optional)] language: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let is_mounted = RwSignal::new(false);
@@ -96,7 +80,6 @@ pub fn CodeBlockCode(
     }
 }
 
-/// The header row above the code, for its language and actions.
 #[component]
 pub fn CodeBlockGroup(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -111,7 +94,6 @@ pub fn CodeBlockGroup(
     }
 }
 
-/// The name of the code's language, in the header.
 #[component]
 pub fn CodeBlockLanguage(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -140,7 +122,6 @@ fn clear_reset(reset: StoredValue<Option<TimeoutHandle>>) {
     }
 }
 
-/// Shows the check for a moment, starting the moment over on each copy.
 fn flag_copied(is_copied: RwSignal<bool>, reset: StoredValue<Option<TimeoutHandle>>) {
     clear_reset(reset);
     is_copied.set(true);
@@ -153,8 +134,6 @@ fn flag_copied(is_copied: RwSignal<bool>, reset: StoredValue<Option<TimeoutHandl
     reset.set_value(Some(handle));
 }
 
-/// Copies `code`; for a moment its copy icon gives way to a check and its
-/// label says "Copied". `on_copy_error` runs when the page refuses to copy.
 #[component]
 pub fn CodeBlockCopyButton(
     #[prop(into)] code: Signal<String>,

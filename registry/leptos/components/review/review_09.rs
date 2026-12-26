@@ -37,28 +37,22 @@ use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, Ta
 
 use super::parts::use_container_width::use_container_width;
 
-/// A field read off a document, with how sure the reader is of it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ExtractedField {
     pub id: &'static str,
     pub label: &'static str,
-    /// The key the field takes in the saved record.
     pub key: &'static str,
     pub value: &'static str,
-    /// From 0 to 1.
     pub confidence: f64,
-    /// Why the reader is unsure, shown when the field is checked by a person.
     pub reason: Option<&'static str>,
 }
 
-/// How a person checked an unsure field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FieldCheck {
     Confirmed,
     Edited,
 }
 
-/// Where a field stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum FieldStatus {
     Reading,
@@ -67,14 +61,12 @@ enum FieldStatus {
     Checked(FieldCheck),
 }
 
-/// Which tab shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tab {
     Fields,
     Json,
 }
 
-/// A box drawn around a part of the document.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct ThreadBox {
     x: f64,
@@ -83,7 +75,6 @@ struct ThreadBox {
     height: f64,
 }
 
-/// The line from a field to the part of the document it was read from.
 #[derive(Clone, Debug, PartialEq)]
 struct Thread {
     field_id: &'static str,
@@ -91,7 +82,6 @@ struct Thread {
     frame: ThreadBox,
 }
 
-/// An element's place, as `getBoundingClientRect` gives it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Rect {
     left: f64,
@@ -100,7 +90,6 @@ struct Rect {
     height: f64,
 }
 
-/// What the bottom of the panel shows: the next unsure field, or Accept.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Slot {
     Review {
@@ -110,7 +99,6 @@ enum Slot {
     Accept,
 }
 
-/// The elements each field and each part of the document took, by id.
 type NodeMap = StoredValue<HashMap<&'static str, Element>, LocalStorage>;
 
 const LOW_CONFIDENCE: f64 = 0.8;
@@ -133,12 +121,10 @@ const SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// Motion's own move for opacity.
 const OPACITY_DEFAULT: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const QUICK_EXIT: Transition = Transition::tween(0.1, EASE_IN_OUT);
 
-/// The box and its line fade in, and out in a tenth of a second.
 const GROUP_FADE: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: SHOWN,
@@ -149,8 +135,6 @@ const GROUP_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// `THREAD_DRAW`: the line draws itself from the field, as `pathLength`
-/// moves from 0 to 1.
 const THREAD_DRAW: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -169,7 +153,6 @@ const THREAD_DRAW: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// `THREAD_FADE`: the line is drawn at once and only fades.
 const THREAD_FADE: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -196,7 +179,6 @@ fn is_field_output(value: &JsonValue) -> bool {
     matches!(found, Some((_, JsonValue::String(_))))
 }
 
-/// Whether the call gave back a field's value.
 fn has_output(call: Option<&ToolCall>) -> bool {
     let Some(call) = call else {
         return false;
@@ -237,8 +219,6 @@ fn padded_box_of(rect: Rect) -> ThreadBox {
     }
 }
 
-/// Beside the document the thread leaves the field sideways; under it, it
-/// leaves from the top.
 fn side_path_of(field: Rect, frame: ThreadBox) -> String {
     let x1 = field.left;
     let half_field = field.height / 2.0;
@@ -262,7 +242,6 @@ fn vertical_path_of(field: Rect, frame: ThreadBox) -> String {
     format!("M {x1} {y1} C {x1} {pull1} {x2} {pull2} {x2} {y2}")
 }
 
-/// The thread from the field to its region, in the root's frame.
 fn thread_of(field_id: &'static str, origin: Rect, field: Rect, region: Rect) -> Thread {
     let field_rect = relative_rect_of(field, origin);
     let region_rect = relative_rect_of(region, origin);
@@ -301,7 +280,6 @@ fn thread_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     THREAD_DRAW
 }
 
-/// The element's place in the page.
 fn rect_of(element: &Element) -> Rect {
     let rect = element.get_bounding_client_rect();
     Rect {
@@ -312,13 +290,11 @@ fn rect_of(element: &Element) -> Rect {
     }
 }
 
-/// Keeps the element `node` holds under `id` in `nodes` while it lives.
 fn register<E>(node: NodeRef<E>, nodes: NodeMap, id: &'static str)
 where
     E: ElementType,
     E::Output: JsCast + Clone + 'static,
 {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(loaded) = node.get() else {
             return;
@@ -335,14 +311,11 @@ where
     });
 }
 
-/// The box around the region and the line to its field: the box fades in
-/// as the line draws itself.
 #[component]
 fn ThreadMark(thread: Signal<Thread>, presence: PresenceRow) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let group = use_row_presence(presence, GROUP_FADE);
     let is_drawn = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_drawn.set(true));
     let stroke_motion = Signal::derive(move || thread_motion_of(should_reduce_motion.get()));
     let stroke = use_presence(is_drawn, stroke_motion);
@@ -379,7 +352,6 @@ fn ThreadMark(thread: Signal<Thread>, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// The latest item of the row keyed `key`, the last one while it leaves.
 fn latest_of<T>(rows: Vec<PresenceItem<&'static str, T>>, key: &'static str, fallback: T) -> T {
     let row = rows.into_iter().find(|row| row.key == key);
     let Some(row) = row else {
@@ -388,7 +360,6 @@ fn latest_of<T>(rows: Vec<PresenceItem<&'static str, T>>, key: &'static str, fal
     row.item
 }
 
-/// The layer that draws the thread over the whole card.
 #[component]
 fn ThreadLayer(thread: Signal<Option<Thread>>) -> impl IntoView {
     let threads = Signal::derive(move || thread.get().into_iter().collect::<Vec<_>>());
@@ -409,8 +380,6 @@ fn ThreadLayer(thread: Signal<Option<Thread>>) -> impl IntoView {
     }
 }
 
-/// What each marked part of the document and each field row share: the
-/// pointed id, where their elements are kept, and the pointer's moves.
 #[derive(Clone, Copy)]
 struct Pointing {
     active_id: Signal<Option<&'static str>>,
@@ -426,7 +395,6 @@ fn region_tone_of(is_active: bool) -> &'static str {
     ""
 }
 
-/// A part of the document a field was read from.
 #[component]
 fn Region(
     id: &'static str,
@@ -452,7 +420,6 @@ fn Region(
     }
 }
 
-/// The scanned invoice, each read part marked.
 #[component]
 fn Invoice(regions: Pointing) -> impl IntoView {
     view! {
@@ -622,7 +589,6 @@ fn field_label_of(field: &ExtractedField, value: &str) -> String {
     format!("{}: {value}, {percent}% sure", field.label)
 }
 
-/// A read field, sliding in as the reader reaches it.
 #[component]
 fn FieldItem(
     field: ExtractedField,
@@ -678,8 +644,6 @@ fn FieldItem(
     }
 }
 
-/// The card that asks a person to check one unsure field: confirm it, or
-/// edit it in place.
 #[component]
 fn ReviewCard(
     field: ExtractedField,
@@ -697,7 +661,6 @@ fn ReviewCard(
     let input_id = Signal::derive(move || format!("edit-{}", field.id));
     let draft_value = Signal::derive(move || draft.get());
     let input_ref = NodeRef::<leptos::html::Input>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(input) = input_ref.get() else {
             return;
@@ -814,7 +777,6 @@ fn ReviewCard(
     }
 }
 
-/// The review card of one field, rising in as the one before it is checked.
 #[component]
 fn ReviewSlot(
     field: ExtractedField,
@@ -854,7 +816,6 @@ fn accept_line_of(is_saved: bool) -> &'static str {
     "Every unsure field is checked"
 }
 
-/// Accept all, once every unsure field is checked.
 #[component]
 fn AcceptSlot(
     presence: PresenceRow,
@@ -1129,10 +1090,6 @@ fn slot_key_of(slot: &Slot) -> &'static str {
     }
 }
 
-/// An agent reads an invoice field by field. Each field shows how sure it
-/// is; pointing at one draws a thread to where it was read, unsure ones
-/// wait for a person to confirm or edit them, then Accept all saves the
-/// record.
 #[component]
 pub fn Review09() -> impl IntoView {
     let checks = RwSignal::new(HashMap::<&'static str, FieldCheck>::new());
@@ -1182,7 +1139,6 @@ pub fn Review09() -> impl IntoView {
     let total = FIELDS.len();
     let progress = Signal::derive(move || progress_words_of(read_count, total));
     let tab_value = Signal::derive(move || tab_value_of(tab.get()).to_string());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         root_size.track();
         let Some(field_id) = active_id.get() else {

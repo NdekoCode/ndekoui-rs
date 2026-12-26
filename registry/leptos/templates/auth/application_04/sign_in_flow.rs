@@ -65,7 +65,6 @@ fn focus_input(input_ref: NodeRef<InputElement>) {
     let _ = input.focus();
 }
 
-/// Puts the focus in the first slot of the code.
 fn focus_first_slot(form: &HtmlElement) {
     let Ok(Some(slot)) = form.query_selector("input") else {
         return;
@@ -87,9 +86,6 @@ fn slots_view() -> impl IntoView {
     slots.collect_view()
 }
 
-/// Sign in without a password: an email, then the 6-digit code sent to it,
-/// with a countdown before a new code can be sent. Links lead to the other
-/// flows.
 #[component]
 pub fn SignInFlow(
     starts_focused: bool,
@@ -122,7 +118,6 @@ pub fn SignInFlow(
         resend_label_of(seconds, was_resent)
     });
 
-    // The code is sent a moment after Send code.
     Effect::new(move |_| {
         if !is_sending.get() {
             return;
@@ -139,7 +134,6 @@ pub fn SignInFlow(
         on_cleanup(move || timer.clear());
     });
 
-    // The code is checked a moment after it is complete.
     Effect::new(move |_| {
         let Some(checking) = checking_code.get() else {
             return;
@@ -157,7 +151,6 @@ pub fn SignInFlow(
         on_cleanup(move || timer.clear());
     });
 
-    // New code sent reads for a moment, then the countdown shows.
     Effect::new(move |_| {
         if !is_resent.get() {
             return;
@@ -223,7 +216,6 @@ pub fn SignInFlow(
     let forgot_password = Callback::new(move |_: ev::MouseEvent| on_forgot_password.run(()));
 
     let email_step = move || {
-        // A person who comes back to this step lands in the field.
         Effect::new(move |_| {
             let Some(input) = email_ref.get() else {
                 return;
@@ -287,7 +279,6 @@ pub fn SignInFlow(
     };
 
     let code_step = move || {
-        // The first slot takes the focus when the step opens.
         Effect::new(move |_| {
             let Some(form) = code_form_ref.get() else {
                 return;

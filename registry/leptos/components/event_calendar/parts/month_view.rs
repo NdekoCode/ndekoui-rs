@@ -1,6 +1,3 @@
-//! A month of events where spans read as bars and timed events as a dot
-//! with their time, and busy days fold into a list.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{MeasuredElement, use_measured_size};
@@ -32,10 +29,8 @@ const DAY_NUMBER_BUTTON: &str = concat!(
     "not-data-today:hover:bg-foreground/[0.07] focus-visible:ring-[3px] focus-visible:ring-ring/25",
 );
 
-/// Room for two events on a narrow calendar, up to four on a wide one.
 const CELL_CONTENT: &str = "flex-1 min-h-[calc((var(--event-height)+var(--event-gap))*2)] @2xl:min-h-[calc((var(--event-height)+var(--event-gap))*3)] @4xl:min-h-[calc((var(--event-height)+var(--event-gap))*4)]";
 
-/// Room for one event when the rows share the height of the calendar.
 const CELL_CONTENT_FILL: &str = "flex-1 min-h-[calc(var(--event-height)+var(--event-gap))]";
 
 const GRID: &str = "grid min-h-0 flex-1 auto-rows-fr";
@@ -55,7 +50,6 @@ fn day_label_of(day: Moment, event_count: usize) -> String {
     format!("{date}, {count_label}")
 }
 
-/// The days of the weeks that hold the month of `current_date`, from Sunday.
 fn month_days_of(current_date: Moment) -> Vec<Moment> {
     let first_day = day_of(current_date).start_of_month();
     let last_day = first_day.end_of_month();
@@ -66,7 +60,6 @@ fn month_days_of(current_date: Moment) -> Vec<Moment> {
     (0..day_total).map(|index| add_days(start, index)).collect()
 }
 
-/// The events of a busy day that do not fit its cell, in a popover.
 #[component]
 fn MoreEvents(
     day: Moment,
@@ -115,7 +108,6 @@ fn MoreEvents(
                     {format!("+{remaining_count} more")}
                 </PopoverTrigger>
                 <PopoverContent class="w-60 p-2">
-                    // The layer leaves the calendar, so it carries the event sizes itself.
                     <div class="contents" style=content_style.clone()>
                         <p class="px-1.5 pt-1 pb-0.5 text-[13px] font-medium">{heading.get_value()}</p>
                         <div class="flex flex-col">{items}</div>
@@ -216,7 +208,6 @@ fn grid_class_of(fill_height: bool) -> &'static str {
     GRID
 }
 
-/// The events of a cell. The first cell is measured: its height sets how many events fit.
 fn cell_content(
     is_reference_cell: bool,
     measured: MeasuredElement,
@@ -229,7 +220,6 @@ fn cell_content(
     view! { <div class=class>{children}</div> }.into_any()
 }
 
-/// What every cell of the month needs to draw itself.
 #[derive(Clone, Copy)]
 struct CellContext {
     current_date: Moment,
@@ -305,19 +295,14 @@ fn month_cell(
     }
 }
 
-/// A month of weeks, each day listing the events that fit and a "more" button for the rest.
 #[component]
 pub fn MonthView(
     #[prop(into)] current_date: Signal<Moment>,
     #[prop(into)] events: Signal<Vec<CalendarEvent>>,
     #[prop(into)] on_event_select: Callback<CalendarEvent>,
     #[prop(into)] on_event_create: Callback<Moment>,
-    /// Opens a day, for example in the day view. Without it the day numbers are plain text.
-    #[prop(default = None)]
-    on_day_select: Option<Callback<Moment>>,
-    /// The rows share the height of the calendar instead of growing to their events.
-    #[prop(optional)]
-    fill_height: bool,
+    #[prop(default = None)] on_day_select: Option<Callback<Moment>>,
+    #[prop(optional)] fill_height: bool,
 ) -> impl IntoView {
     let month_start = Memo::new(move |_| {
         let first_day = day_of(current_date.get()).start_of_month();
@@ -328,7 +313,6 @@ pub fn MonthView(
         start_of(last_day)
     });
     let measured = use_measured_size();
-    // Only a new height draws the cells again, not each new measure.
     let content_height = Memo::new(move |_| measured.size().map(|size| size.height));
     let roving = use_roving_day(current_date, month_start.into(), month_end.into());
     let weekdays = week_days_of(now())

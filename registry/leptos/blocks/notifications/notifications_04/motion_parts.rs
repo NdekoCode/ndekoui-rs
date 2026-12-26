@@ -9,9 +9,6 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 
-/// The spring AnimatedSize resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the list follows,
-/// instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const ARRIVE: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
@@ -130,8 +127,6 @@ const DOT_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A row whose spacing sits inside it: its height and opacity close
-/// together, or it only fades under reduced motion.
 pub fn row_collapse_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE;
@@ -153,8 +148,6 @@ fn dot_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     DOT_PRESENCE
 }
 
-/// Lets a row's content follow its signals while its key is the current
-/// one, and holds it still once the key changes.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -163,15 +156,8 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// An icon that becomes another: the old one shrinks out of focus while
-/// the new one settles. The leaving icon keeps what it showed.
 #[component]
-pub fn Swap(
-    /// Changes when the icon becomes another one.
-    #[prop(into)]
-    swap_key: Signal<String>,
-    children: ChildrenFn,
-) -> impl IntoView {
+pub fn Swap(#[prop(into)] swap_key: Signal<String>, children: ChildrenFn) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || swap_presence_of(should_reduce_motion.get()));
     let list = use_swap(swap_key, String::clone);
@@ -188,7 +174,6 @@ pub fn Swap(
     }
 }
 
-/// One key's icon, entering, at rest or leaving.
 #[component]
 fn SwapRow(
     row_key: String,
@@ -200,13 +185,10 @@ fn SwapRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the key changes, before the content's own effects,
-    // so the leaving icon never draws the next key's state.
     ImmediateEffect::new_scoped(move || {
         let is_current = swap_key.with(|current| *current == row_key);
         follow_or_hold(&held_owner, is_current);
     });
-    // The content draws under its own owner, so its effects hold with it.
     let content_view = content_owner.with(|| content());
     let drawn = OwnedView::new_with_owner(content_view, content_owner);
     view! {
@@ -216,8 +198,6 @@ fn SwapRow(
     }
 }
 
-/// The primary dot of an unread notification. It shrinks away when the
-/// notification is read.
 #[component]
 pub fn UnreadDot(#[prop(into)] is_unread: Signal<bool>, class: &'static str) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

@@ -15,21 +15,16 @@ use super::session_setup::AgentPatch;
 
 type Step = SessionStep<BuilderState, BuilderAction>;
 
-/// The pace a person types at, the default of the library: the script has no need of a faster
-/// one.
 const KEY_MS: u64 = 42;
 
 pub const SAVE_MS: f64 = 900.0;
 
-/// A request that waits on a person is answered by the demonstration after this long.
 const DEMO_DECIDES_AFTER_MS: f64 = 2500.0;
 
 pub const LOOP_AFTER_MS: f64 = 3600.0;
 
-/// `nodePressKeyOf(DEMO_STEP.afterId)`: the card of the step the new one goes after.
 const AFTER_STEP_PRESS: &str = "node-track";
 
-/// `pressKeyOf(DEMO_STEP.entryId)`: the palette entry of the new step.
 const ENTRY_PRESS: &str = "palette-model-claude-haiku";
 
 const SAVE_PRESS: &str = "save";
@@ -73,12 +68,10 @@ fn typing_steps(text: &str, start_after: u64) -> Vec<Step> {
     steps
 }
 
-/// The run is played by its own clock. The script waits here until the run reaches the cue.
 fn wait_for(cue: Cue) -> Step {
     SessionStep::new(0.0, BuilderAction::CuePassed { cue })
 }
 
-/// A sheet the demonstration opens or closes, as a person would on a narrow page.
 fn sheet(after: f64, action: BuilderAction) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
@@ -113,8 +106,6 @@ fn added_step() -> Step {
         .press(ENTRY_PRESS)
 }
 
-/// A step is added to the Delivery branch and set up. On a narrow page the palette and the
-/// inspector live in sheets, which the demonstration opens and closes as a person would.
 fn building() -> Vec<Step> {
     let mut steps = vec![
         picked_after_step(),
@@ -150,8 +141,6 @@ fn allowed_step() -> Step {
         .answered_when(has_no_request)
 }
 
-/// Two runs: a delivery question that goes through the new step, then a refund that stops on the
-/// approval. Starting a run and answering the approval are the steps of a person.
 fn running() -> Vec<Step> {
     let refund_press = sample_press_key_of(SampleId::Refund);
     let delivery = run_with(1000.0, SampleId::Delivery, RUN_PRESS).answered_when(has_run_once);
@@ -172,7 +161,6 @@ fn running() -> Vec<Step> {
     ]
 }
 
-/// `SCRIPT`.
 pub fn script() -> Vec<Step> {
     let mut steps = building();
     steps.extend(running());
@@ -191,15 +179,12 @@ fn cues_of(steps: &[Step]) -> Vec<Cue> {
 
 static CUES: LazyLock<Vec<Cue>> = LazyLock::new(|| cues_of(&script()));
 
-/// The steps of the system hold while the run has not reached the cue the script waits for.
 pub fn holds_for_run(state: &BuilderState) -> bool {
     let found = CUES.get(state.cues_passed);
     let cue = found.copied().unwrap_or(Cue::Settled);
     !is_cue_open(state, cue)
 }
 
-/// `RESTING`: under reduced motion the flow shows its last run finished, the Refund branch taken,
-/// the others skipped, the reply written.
 pub fn resting() -> BuilderState {
     let steps = script();
     let played = resting_of(initial(), &steps, apply_at);

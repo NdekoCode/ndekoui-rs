@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
 
-/// An avatar with a grey dot for someone offline.
 #[component]
 pub fn Avatar06() -> impl IntoView {
     view! {

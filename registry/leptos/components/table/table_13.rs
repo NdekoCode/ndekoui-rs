@@ -132,7 +132,6 @@ const SORT_BUTTON: &str = "text-muted-foreground hover:text-foreground -mx-2.5 g
 
 const NUMBER_INPUT: &str = "flex-1 [-moz-appearance:textfield] focus-visible:z-10 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
-/// A column the table sorts by.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum SortColumn {
     Keyword,
@@ -141,10 +140,8 @@ enum SortColumn {
     Traffic,
 }
 
-/// The sorted column and its direction. This table always sorts by one.
 type Sorting = (SortColumn, SortDirection);
 
-/// The lowest and highest figure a range filter lets through.
 type Range = (Option<f64>, Option<f64>);
 
 const INITIAL_SORTING: Sorting = (SortColumn::Traffic, SortDirection::Ascending);
@@ -226,7 +223,6 @@ fn row_state_of(is_selected: bool) -> Option<&'static str> {
     None
 }
 
-/// The direction a first click gives: figures start with the largest.
 fn first_sort_of(column: SortColumn) -> SortDirection {
     if column == SortColumn::Keyword {
         return SortDirection::Ascending;
@@ -259,7 +255,6 @@ fn ordered_by(order: Ordering, direction: SortDirection) -> Ordering {
     order
 }
 
-/// A bound typed in a range filter; an empty field sets none.
 fn bound_of(text: &str) -> Option<f64> {
     if text.is_empty() {
         return None;
@@ -274,8 +269,6 @@ fn bound_text(bound: Option<f64>) -> String {
     bound.to_string()
 }
 
-/// Whether `value` sits in `range`, read as TanStack Table's
-/// `inNumberRange`: a missing bound is open and swapped bounds still work.
 fn is_in_range(value: f64, range: Range) -> bool {
     let (min, max) = range;
     let low = min.unwrap_or(f64::NEG_INFINITY);
@@ -299,7 +292,6 @@ fn matches_intent(keyword: &Keyword, intent: Option<Intent>) -> bool {
     keyword.intents.contains(&intent)
 }
 
-/// The filters above the table.
 #[derive(Clone, Copy)]
 struct Filters {
     search: RwSignal<String>,
@@ -340,7 +332,6 @@ impl Filters {
     }
 }
 
-/// The keywords the filters keep, in the order of `sorting`.
 fn visible_keywords(filters: Filters, sorting: Sorting) -> Vec<&'static Keyword> {
     let (column, direction) = sorting;
     let mut rows = KEYWORDS
@@ -446,7 +437,6 @@ fn RangeFilter(range: RwSignal<Range>, label: &'static str) -> impl IntoView {
     }
 }
 
-/// A head that sorts its column when clicked.
 fn sort_head(label: &'static str, column: SortColumn, sorting: RwSignal<Sorting>) -> impl IntoView {
     let is_figure = column != SortColumn::Keyword;
     let direction = move || direction_in(sorting.get(), column);
@@ -538,7 +528,6 @@ fn keyword_row<Toggle: Fn(&'static str, bool) + Copy + Send + Sync + 'static>(
     }
 }
 
-/// Search, select and range filters above a sortable table.
 #[component]
 pub fn Table13() -> impl IntoView {
     let filters = Filters::new();

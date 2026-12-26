@@ -88,8 +88,6 @@ fn add_arrival(requests: &mut Vec<FeatureRequest>) {
     requests.insert(0, ARRIVING);
 }
 
-/// A vote is one more customer asking, so the line of who asked counts
-/// them too.
 fn add_vote(requests: &mut [FeatureRequest], id: &str) {
     let found = requests.iter_mut().find(|request| request.id == id);
     let Some(request) = found else {
@@ -211,9 +209,6 @@ fn RequestRow(request: Signal<FeatureRequest>) -> impl IntoView {
     }
 }
 
-/// One request of the list, entering at the top and leaving on a restart.
-/// It follows its request in the list, and keeps the last one it drew
-/// while it leaves.
 #[component]
 fn RequestItem(
     request: FeatureRequest,
@@ -236,10 +231,6 @@ fn RequestItem(
     }
 }
 
-/// The app the hero sells, drawn with the look of our blocks and playing on
-/// its own: a request arrives at the top, a vote lands and one request
-/// ships. It is a picture, so nothing in it is reachable; the first click
-/// on it ends the demonstration.
 #[component]
 pub fn ProductView() -> impl IntoView {
     let requests = RwSignal::new(REQUESTS.to_vec());

@@ -109,7 +109,6 @@ fn tree_config() -> TreeConfig<BranchItem> {
     config
 }
 
-/// Checking a folder checks the folder itself too.
 fn tree_features() -> TreeFeatures {
     TreeFeatures {
         selection: true,
@@ -134,8 +133,6 @@ fn record_row(item: TreeItemInstance) -> AnyView {
     .into_any()
 }
 
-/// Checking a folder checks it and everything inside it, and the number of
-/// documents rolls to the new total.
 #[component]
 pub fn Tree15() -> impl IntoView {
     let tree = use_tree_with(tree_config(), tree_features());

@@ -2,7 +2,6 @@ use crate::components::lib::agent_run::SeriesSlot;
 
 pub const MAP_TITLE: &str = "Live runs";
 
-/// A region of the map, in the order of `REGIONS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RegionId {
     UsWest,
@@ -24,7 +23,6 @@ pub struct Region {
 
 pub const REGION_COUNT: usize = 6;
 
-/// From west to east: the order Tab follows across the map.
 pub const REGIONS: [Region; REGION_COUNT] = [
     Region {
         id: RegionId::UsWest,
@@ -70,7 +68,6 @@ pub const REGIONS: [Region; REGION_COUNT] = [
     },
 ];
 
-/// The place of a region in `REGIONS`, and in every list kept by region.
 pub fn index_of(id: RegionId) -> usize {
     id as usize
 }
@@ -86,7 +83,6 @@ pub struct Route {
     pub to: RegionId,
 }
 
-/// The routes runs are handed along. None crosses the edge of the map.
 pub const ROUTES: [Route; 5] = [
     Route {
         from: RegionId::UsWest,
@@ -116,7 +112,6 @@ fn joins(route: &Route, first: RegionId, second: RegionId) -> bool {
     is_same_way || is_other_way
 }
 
-/// The route between two regions, whichever way it is listed.
 pub fn route_between(first: RegionId, second: RegionId) -> Option<Route> {
     let found = ROUTES
         .iter()
@@ -130,7 +125,6 @@ pub fn touches_region(route: &Route, id: Option<RegionId>) -> bool {
     leaves_it || reaches_it
 }
 
-/// An agent, in the order of `AGENT_IDS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AgentId {
     Researcher,
@@ -166,6 +160,4 @@ pub fn agent_of(id: AgentId) -> Agent {
 
 pub const AGENT_IDS: [AgentId; 3] = [AgentId::Researcher, AgentId::Writer, AgentId::Coder];
 
-/// Runs live in each region when the map opens, in the order of `REGIONS`.
-/// Invented, and marked as illustrative.
 pub const RUNS: [i32; REGION_COUNT] = [7, 14, 5, 11, 6, 8];

@@ -16,7 +16,6 @@ const SHORT_MONTH_NAMES: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// The dash between the two ends of a range, between thin spaces.
 const RANGE_DASH: &str = "\u{2009}\u{2013}\u{2009}";
 
 fn short_month_of(date: CalendarDate) -> &'static str {
@@ -24,17 +23,14 @@ fn short_month_of(date: CalendarDate) -> &'static str {
     SHORT_MONTH_NAMES[month_index as usize]
 }
 
-/// `MMM d`: `Nov 20`.
 fn month_day_of(date: CalendarDate) -> String {
     format!("{} {}", short_month_of(date), date.day())
 }
 
-/// `MMM d, yyyy`: `Nov 20, 2026`.
 fn short_date_of(date: CalendarDate) -> String {
     format!("{}, {}", month_day_of(date), date.year())
 }
 
-/// The end of a range within one year: the day alone within one month.
 fn same_year_end_of(from: CalendarDate, to: CalendarDate) -> String {
     if from.is_same_month(to) {
         return to.day().to_string();
@@ -42,8 +38,6 @@ fn same_year_end_of(from: CalendarDate, to: CalendarDate) -> String {
     month_day_of(to)
 }
 
-/// The range as `Intl.DateTimeFormat('en-US', { month: 'short', day:
-/// 'numeric', year: 'numeric' })` writes it: `Nov 20 – 24, 2026`.
 fn range_label_of(selection: &DaySelection) -> String {
     let Some(range) = selection.range() else {
         return EMPTY_LABEL.to_string();
@@ -64,8 +58,6 @@ fn range_label_of(selection: &DaySelection) -> String {
     format!("{}{RANGE_DASH}{}, {}", month_day_of(from), end, to.year())
 }
 
-/// A button that opens a month to pick a range; its label morphs into the
-/// chosen dates.
 #[component]
 pub fn DatePicker() -> impl IntoView {
     let range = RwSignal::new(DaySelection::Range(None));

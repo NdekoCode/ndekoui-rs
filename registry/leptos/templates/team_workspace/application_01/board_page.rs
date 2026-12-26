@@ -84,10 +84,6 @@ fn number_of(cards: &HashMap<String, BoardCard>, task_id: &str) -> String {
     cards[task_id].number.clone()
 }
 
-/// The team board: five lanes of task cards that move between lanes and
-/// within one by pointer, touch or keyboard, a card that leans with the
-/// drag, and a composer at the foot of each lane. A drop hands the new
-/// order back to the shell, which sets each task's status from its lane.
 #[component]
 pub fn BoardPage(
     #[prop(into)] tasks: Signal<Vec<Task>>,
@@ -187,8 +183,6 @@ pub fn BoardPage(
         moved_lane.set_value(true);
         let next = move_across_lanes(&current, &event, over);
         columns.set(next);
-        // The card has just changed lanes: for one frame, a pointer that hits
-        // nothing keeps it where it went.
         request_animation_frame(move || moved_lane.set_value(false));
     };
 
@@ -246,7 +240,6 @@ pub fn BoardPage(
         }
     };
 
-    // Called inside the DndContext's children, so each lane finds the context.
     let lanes = move || {
         let lanes = BOARD_ORDER.into_iter().map(lane_view);
         lanes.collect_view()

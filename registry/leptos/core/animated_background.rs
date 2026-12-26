@@ -8,10 +8,8 @@ use ndekoui_leptos::motion::{
     use_presence, use_travel, use_travel_group,
 };
 
-/// How motion moves a `layoutId` when no transition is given.
 const DEFAULT_TRAVEL: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
-/// How motion fades when no transition is given.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const ITEM: &str = "relative inline-flex";
@@ -28,7 +26,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The element an item draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AnimatedBackgroundItemAs {
     #[default]
@@ -36,7 +33,6 @@ pub enum AnimatedBackgroundItemAs {
     Button,
 }
 
-/// What the group shares with its items.
 #[derive(Clone, Copy)]
 struct BackgroundContext {
     active: RwSignal<Option<String>>,
@@ -46,12 +42,8 @@ struct BackgroundContext {
     enable_hover: bool,
     has_default: bool,
     travel: TravelGroup,
-    /// Counts the times the background has faded away: the next one then
-    /// shows in its place instead of travelling from the last one.
     generation: StoredValue<u64>,
-    /// Whether the page draws the background, leaving or not.
     is_drawn: StoredValue<bool>,
-    /// Whether the next background shows at full strength from the start.
     enters_opaque: RwSignal<bool>,
 }
 
@@ -66,7 +58,6 @@ impl BackgroundContext {
         }
     }
 
-    /// Notes that the background left without another one taking over.
     fn note_left(self) {
         let active = self.active.try_get_untracked();
         let has_next = active.flatten().is_some();
@@ -100,30 +91,13 @@ fn fade_of(transition: Option<Transition>, enters_opaque: bool) -> PresenceMotio
     }
 }
 
-/// One background shared by a group of items: it travels to the item the
-/// user clicks, or points at with `enable_hover`. Each choice is an
-/// `AnimatedBackgroundItem`. Under reduced motion the background changes
-/// place at once and still fades.
 #[component]
 pub fn AnimatedBackground(
-    /// The id of the item that holds the background first. A new value
-    /// moves the background to its item.
-    #[prop(into, optional)]
-    default_value: MaybeProp<String>,
-    /// Runs with the id of the item that takes the background, or `None`
-    /// when the pointer leaves.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<Option<String>>>,
-    /// Classes for the background.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// How the background travels and fades.
-    #[prop(into, optional)]
-    transition: Option<Transition>,
-    /// Moves the background under the pointer instead of on click.
-    #[prop(optional)]
-    enable_hover: bool,
-    /// The `AnimatedBackgroundItem`s.
+    #[prop(into, optional)] default_value: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<Option<String>>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] transition: Option<Transition>,
+    #[prop(optional)] enable_hover: bool,
     children: Children,
 ) -> impl IntoView {
     let first = default_value.get_untracked();
@@ -141,7 +115,6 @@ pub fn AnimatedBackground(
         is_drawn: StoredValue::new(false),
         enters_opaque: RwSignal::new(has_default),
     };
-    // Runs only when the caller gives another default.
     Effect::watch(
         move || default_value.get(),
         move |next, _, _| {
@@ -155,7 +128,6 @@ pub fn AnimatedBackground(
     view! { <Provider value=context>{children()}</Provider> }
 }
 
-/// The background, drawn in the item that holds it.
 #[component]
 fn Background(context: BackgroundContext, presence: Presence) -> impl IntoView {
     let generation = context.generation.get_value();
@@ -177,20 +149,11 @@ fn Background(context: BackgroundContext, presence: Presence) -> impl IntoView {
     }
 }
 
-/// A choice of an `AnimatedBackground`. Other attributes reach its element
-/// through `attr:`.
 #[component]
 pub fn AnimatedBackgroundItem(
-    /// The id the group knows the item by, written as `data-id`.
-    #[prop(into)]
-    id: String,
-    /// The element the item draws.
-    #[prop(optional)]
-    r#as: AnimatedBackgroundItemAs,
-    /// Classes for the item, which reads `data-checked`.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// What the item shows above the background.
+    #[prop(into)] id: String,
+    #[prop(optional)] r#as: AnimatedBackgroundItemAs,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = expect_context::<BackgroundContext>();
@@ -204,7 +167,6 @@ pub fn AnimatedBackgroundItem(
         fade_of(context.transition, enters_opaque)
     });
     let presence = use_presence(is_active, motion);
-    // The background of an item leaves at once when another item takes it.
     let is_drawn = Memo::new(move |_| {
         let is_mounted = presence.is_mounted();
         let has_choice = context.active.with(Option::is_some);

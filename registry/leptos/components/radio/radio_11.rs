@@ -63,7 +63,6 @@ fn tool_of(tool: &'static Tool, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// A two-column grid of tool tiles where one is picked.
 #[component]
 pub fn Radio11() -> impl IntoView {
     let id = use_id();

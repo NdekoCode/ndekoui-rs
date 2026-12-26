@@ -1,7 +1,5 @@
 use super::data::{DEFAULT_SPEND, SPEND_RANGE};
 
-/// One move of the demonstration's slider: wait `after` milliseconds, then
-/// show `value`.
 pub struct SpendStep {
     pub after: f64,
     pub value: f64,
@@ -20,8 +18,6 @@ fn delay_of(is_first_of_leg: bool) -> f64 {
     TICK_MS
 }
 
-/// The slider walks one step at a time to each waypoint in turn, holding
-/// a moment before each leg.
 fn path_of(start: f64, waypoints: &[f64]) -> Vec<SpendStep> {
     let mut steps = Vec::new();
     let mut current = start;

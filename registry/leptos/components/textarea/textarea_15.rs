@@ -16,7 +16,6 @@ const INSET_TEXTAREA: &str = concat!(
     "selection:bg-primary selection:text-primary-foreground",
 );
 
-/// A label drawn inside the field, above the text.
 #[component]
 pub fn Textarea15() -> impl IntoView {
     let id = use_id();

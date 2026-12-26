@@ -73,7 +73,6 @@ fn comparison_of(delta_points: i32, week: usize) -> Comparison {
     }
 }
 
-/// How the selected cell compares with the average of every cohort that reached its week.
 fn comparison_at(selection: Selection) -> Comparison {
     let (_, cell) = cell_of(selection);
     let average = WEEK_AVERAGES[selection.week];
@@ -95,8 +94,6 @@ fn height_of(rate: f64) -> String {
     format!("{percent}%")
 }
 
-/// The week the curve marks: the selected one while the curve is the selected cohort's, the last
-/// one it marked while it fades out.
 fn kept_week_of(selection: Selection, cohort_index: usize, last: Option<&usize>) -> usize {
     let is_current = selection.cohort_index == cohort_index;
     if is_current {
@@ -142,8 +139,6 @@ fn bar_of(cohort: &'static Cohort, week: usize, selected_week: Memo<usize>) -> A
     .into_any()
 }
 
-/// The selected cohort week by week, each bar against the average of every cohort that reached
-/// that week.
 #[component]
 fn CohortCurve(cohort: &'static Cohort, selected_week: Memo<usize>) -> impl IntoView {
     let bars = (0..WEEK_COUNT).map(|week| bar_of(cohort, week, selected_week));
@@ -168,7 +163,6 @@ fn CohortCurve(cohort: &'static Cohort, selected_week: Memo<usize>) -> impl Into
     }
 }
 
-/// One cohort's curve, fading in, at rest or fading out.
 #[component]
 fn CurveRow(
     cohort_index: usize,
@@ -188,7 +182,6 @@ fn CurveRow(
     }
 }
 
-/// The selected cell: its share, how it compares with the average, and its cohort week by week.
 #[component]
 pub fn CohortPanel(#[prop(into)] selection: Signal<Selection>) -> impl IntoView {
     let picked = Memo::new(move |_| cell_of(selection.get()));

@@ -1,5 +1,3 @@
-//! The header of the calendar: today, previous and next, and the period on screen.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{ChevronLeftIcon, ChevronRightIcon};
@@ -41,7 +39,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The title nudges towards the way the period moved, and fades only with reduced motion.
 fn title_variants_of(direction: i64, should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_VARIANTS;
@@ -67,7 +64,6 @@ fn title_variants_of(direction: i64, should_reduce_motion: bool) -> PresenceMoti
     }
 }
 
-/// The title of the period on screen, known by its view and period.
 #[derive(Clone, PartialEq)]
 struct PeriodTitle {
     key: String,
@@ -82,7 +78,6 @@ fn period_title_for(date: Moment, view: CalendarView) -> PeriodTitle {
     PeriodTitle { key, full, short }
 }
 
-/// One title of the heading, entering and leaving its place.
 #[component]
 fn TitleRow(
     presence: PresenceRow,
@@ -98,7 +93,6 @@ fn TitleRow(
     }
 }
 
-/// The period on screen. Only the heading answers previous and next, with a short nudge.
 #[component]
 fn PeriodHeading(
     #[prop(into)] view: Signal<CalendarView>,
@@ -130,21 +124,15 @@ fn PeriodHeading(
     .into_any()
 }
 
-/// Today, previous and next, and the period heading, then the switcher and
-/// the actions. On a narrow calendar the switcher takes a row of its own.
 #[component]
 pub fn CalendarHeader(
     #[prop(into)] view: Signal<CalendarView>,
     #[prop(into)] date: Signal<Moment>,
-    /// `1` after next, `-1` after previous, `0` when the view changes.
-    #[prop(into)]
-    direction: Signal<i64>,
+    #[prop(into)] direction: Signal<i64>,
     #[prop(into)] on_previous: Callback<ev::MouseEvent>,
     #[prop(into)] on_next: Callback<ev::MouseEvent>,
     #[prop(into)] on_today: Callback<ev::MouseEvent>,
-    /// Placed before Today, for example a button that opens a sidebar.
-    #[prop(optional, into)]
-    start: Option<ViewFn>,
+    #[prop(optional, into)] start: Option<ViewFn>,
     children: Children,
 ) -> impl IntoView {
     let previous_label = move || format!("Previous {}", period_unit_of(view.get()));

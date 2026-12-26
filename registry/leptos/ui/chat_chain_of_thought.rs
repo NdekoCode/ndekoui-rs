@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use leptos::prelude::*;
@@ -14,8 +13,6 @@ const ICON_SLOT: &str =
 const ICON: &str = "inline-flex transition-opacity duration-150";
 const ICON_SWAPPING: &str = "group-hover/trigger:opacity-0";
 const STEP_LINE: &str = "bg-border ms-[7.5px] h-4 w-px group-last/step:hidden";
-/// The panel classes of the `collapsible` item, whose wrapper keeps its own
-/// `data-slot`.
 const PANEL: &str = "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0";
 const CONTENT_LINE: &str = "bg-border ms-[7.5px] h-full w-px group-last/step:bg-transparent";
 const DOT: &str = "bg-muted-foreground/60 size-1.5 rounded-full";
@@ -29,8 +26,6 @@ fn classes_of(base: &'static str, class: MaybeProp<String>) -> Signal<String> {
     })
 }
 
-/// The steps the assistant took, one under the other, joined by a line.
-/// Attributes added with `attr:` land on the `<div>`.
 #[component]
 pub fn ChainOfThought(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -45,8 +40,6 @@ pub fn ChainOfThought(
     }
 }
 
-/// One step: a trigger that folds its details, and the line down to the
-/// next step.
 #[component]
 pub fn ChainOfThoughtStep(
     #[prop(into, optional)] open: MaybeProp<bool>,
@@ -81,17 +74,11 @@ fn icon_classes_of(is_swapping_icon: bool) -> String {
     cn(&parts)
 }
 
-/// The row that folds a step: its icon, or a dot, and its label.
 #[component]
 pub fn ChainOfThoughtTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The step's icon, in place of the dot.
-    #[prop(into, optional)]
-    left_icon: Option<ViewFn>,
-    /// Lets the chevron take the place of the icon while the pointer is
-    /// over the row.
-    #[prop(default = true)]
-    swap_icon_on_hover: bool,
+    #[prop(into, optional)] left_icon: Option<ViewFn>,
+    #[prop(default = true)] swap_icon_on_hover: bool,
     #[prop(into, optional)] disabled: MaybeProp<bool>,
     children: Children,
 ) -> impl IntoView {
@@ -122,7 +109,6 @@ pub fn ChainOfThoughtTrigger(
     }
 }
 
-/// A step's details, beside the line down to the next step.
 #[component]
 pub fn ChainOfThoughtContent(
     #[prop(optional)] hidden_until_found: bool,
@@ -152,8 +138,6 @@ pub fn ChainOfThoughtContent(
     }
 }
 
-/// One line of a step's details. Attributes added with `attr:` land on
-/// the `<div>`.
 #[component]
 pub fn ChainOfThoughtItem(
     #[prop(into, optional)] class: MaybeProp<String>,

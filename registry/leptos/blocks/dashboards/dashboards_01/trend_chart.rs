@@ -21,14 +21,12 @@ const PHONE_LABEL_STEP: usize = 3;
 
 const BUBBLE_GAP_PX: f64 = 10.0;
 
-/// How long the line takes to move to its new shape, as `{ duration: 0.3 }`.
 const MOVE_MS: f64 = 300.0;
 
 const MOVE_EASE: CubicBezier = CubicBezier::new(0.77, 0.0, 0.175, 1.0);
 
 const AXIS_LABEL: &str = "text-muted-foreground absolute top-0 -translate-x-1/2 text-[11px] whitespace-nowrap tabular-nums";
 
-/// One column of the chart: its axis label, its full name and its value.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TrendPoint {
     pub axis_label: &'static str,
@@ -130,7 +128,6 @@ fn text_when(is_shown: bool, text: String) -> Option<String> {
     None
 }
 
-/// The heights `amount` of the way from one line to the other.
 fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     let mut mixed = Vec::new();
     for (start, end) in from.iter().zip(to) {
@@ -140,7 +137,6 @@ fn mixed_ys_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     mixed
 }
 
-/// One frame of a move, then the next, until the move is done or a newer one took over.
 fn play_move(
     shown: RwSignal<Vec<f64>>,
     generation: StoredValue<u64>,
@@ -168,8 +164,6 @@ fn play_move(
     });
 }
 
-/// The heights of the line's points, moving to each new shape as motion morphs a path's `d`,
-/// or put there at once under reduced motion. The first shape is drawn at rest.
 fn use_moved_ys(target: Memo<Vec<f64>>) -> RwSignal<Vec<f64>> {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first = target.get_untracked();
@@ -194,7 +188,6 @@ fn use_moved_ys(target: Memo<Vec<f64>>) -> RwSignal<Vec<f64>> {
     shown
 }
 
-/// One series as a line over twelve columns. The line moves to its new shape when the data changes.
 #[component]
 pub fn TrendChart(
     #[prop(into)] title: Signal<String>,

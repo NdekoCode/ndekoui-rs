@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use leptos::attr::custom::custom_attribute;
@@ -17,8 +16,6 @@ const CONTENT: &str =
     "border-foreground/10 text-muted-foreground mt-2 border-s-2 ps-3 text-[13px] leading-relaxed";
 const MARKDOWN: &str = "text-muted-foreground text-[13px]";
 
-/// What the parts of a [`Reasoning`] share: whether it is open, how to
-/// open or fold it, and the id of its content.
 #[derive(Clone)]
 pub struct ReasoningContext {
     pub is_open: Signal<bool>,
@@ -26,26 +23,17 @@ pub struct ReasoningContext {
     pub content_id: String,
 }
 
-/// The state of the [`Reasoning`] around the caller.
 pub fn use_reasoning_context() -> ReasoningContext {
     use_context::<ReasoningContext>().expect("useReasoningContext must be used within a Reasoning")
 }
 
-/// The assistant's reasoning, folded under a trigger.
 #[component]
 pub fn Reasoning(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Whether it is open, for a caller that holds it.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether it starts open, when the caller does not hold it.
-    #[prop(optional)]
-    default_open: bool,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
     #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
-    /// Opens the reasoning while it streams and folds it once the answer
-    /// starts. Only when the caller does not hold it.
-    #[prop(into, optional)]
-    is_streaming: Signal<bool>,
+    #[prop(into, optional)] is_streaming: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     let starts_streaming = is_streaming.get_untracked();
@@ -84,11 +72,8 @@ pub fn Reasoning(
         content_id: use_id(),
     };
 
-    // The provider gives each reasoning its own owner, so two of them side
-    // by side keep their own state.
     view! {
         <Provider value=reasoning>
-            // A plain attribute: `class=` writes an empty one without a class.
             <div data-slot="reasoning" {..custom_attribute("class", move || class.get())}>
                 {children()}
             </div>
@@ -103,8 +88,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// The button that opens or folds the reasoning. Attributes added with
-/// `attr:` land on it.
 #[component]
 pub fn ReasoningTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -146,13 +129,9 @@ pub fn ReasoningTrigger(
     }
 }
 
-/// The folding reasoning: Markdown text, or the caller's own children.
 #[component]
 pub fn ReasoningContent(
-    /// The reasoning as Markdown, React's `markdown` flag with a string
-    /// child. Drawn in place of the children.
-    #[prop(into, optional)]
-    markdown: MaybeProp<String>,
+    #[prop(into, optional)] markdown: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] content_class: MaybeProp<String>,
     #[prop(optional)] children: Option<Children>,

@@ -35,7 +35,6 @@ fn described_by_of(is_missing: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// The select holds nothing until a choice is made, so its placeholder shows.
 fn chosen_of(value: &str) -> Option<String> {
     if value.is_empty() {
         return None;
@@ -94,7 +93,6 @@ fn ChoiceControl(
     };
     let invalid = move || is_missing.get().to_string();
     let describing = move || described_by.get();
-    // The list draws its items again each time it opens.
     let items = move || {
         let items = choices.iter().map(choice_item_of);
         items.collect_view()
@@ -114,7 +112,6 @@ fn ChoiceControl(
     }
 }
 
-/// The hint of an empty field is the sentence the step shows on the canvas.
 #[component]
 fn FieldRow(
     look: &'static FieldLook,
@@ -198,7 +195,6 @@ fn open_tone_of(must_lead: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// Both answers of a condition have to lead somewhere. Any other step may end the flow.
 fn lead_row_of(line: OutputLine) -> impl IntoView {
     let must_lead = line.output != OutputId::Next;
     let Some(target) = line.target else {
@@ -225,8 +221,6 @@ fn problem_line_of(problem: Problem) -> impl IntoView {
     view! { <li>{problem.line}</li> }
 }
 
-/// The rows of the fields a kind of step has. They are built once for each kind, and follow the
-/// step they show.
 fn field_rows_of(
     kind: StepKind,
     step: Signal<Step>,
@@ -250,9 +244,6 @@ fn field_rows_of(
     rows.collect_view()
 }
 
-/// The inspector of the step the canvas opened: its name and fields, the flow problems that
-/// concern it, where its ways out lead, and the button that deletes it. `problems` are the
-/// problems of this step alone.
 #[component]
 pub fn Inspector(
     #[prop(into)] step: Signal<Step>,

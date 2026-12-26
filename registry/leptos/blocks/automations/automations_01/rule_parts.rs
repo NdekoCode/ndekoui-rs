@@ -78,15 +78,12 @@ fn choice_item_of(choice: Choice) -> impl IntoView {
     view! { <SelectItem value=choice.value>{choice.label}</SelectItem> }
 }
 
-/// The last error a row showed, so it folds away with its words.
 fn kept_error_of(current: Option<&'static str>, last: Option<&&'static str>) -> &'static str {
     let kept = last.copied();
     let shown = current.or(kept);
     shown.unwrap_or_default()
 }
 
-/// The target a slot shows: its action's while the action keeps its kind,
-/// the last one once the slot leaves.
 fn kept_target_of(action: &Action, kind: ActionKind, last: Option<&String>) -> String {
     if action.kind == kind {
         return action.target.clone();
@@ -95,8 +92,6 @@ fn kept_target_of(action: &Action, kind: ActionKind, last: Option<&String>) -> S
     kept.unwrap_or_default()
 }
 
-/// The kinds the target slot shows: the action's kind when it has targets,
-/// none otherwise.
 fn target_kinds_of(kind: ActionKind) -> Vec<ActionKind> {
     let options = target_options_of(kind);
     if options.is_empty() {
@@ -105,7 +100,6 @@ fn target_kinds_of(kind: ActionKind) -> Vec<ActionKind> {
     vec![kind]
 }
 
-/// A select of `options` that hands back the option picked.
 #[component]
 pub fn ChoiceSelect(
     #[prop(into)] label: String,
@@ -140,8 +134,6 @@ pub fn ChoiceSelect(
     }
 }
 
-/// One step of the rule on a rail: the tile and the line on the left, the
-/// step's rows on the right.
 #[component]
 pub fn Step(
     icon: Icon,
@@ -182,7 +174,6 @@ pub fn Step(
     }
 }
 
-/// A dashed slot: the empty place where the next row goes.
 #[component]
 pub fn AddSlot(
     label: &'static str,
@@ -224,9 +215,6 @@ pub fn RowError(
     }
 }
 
-/// The control of a condition's value, drawn for its field: a select of
-/// the field's choices, a field of euros or a field of text. Its row draws
-/// it again when the field changes.
 #[component]
 fn ValueControl(
     field_id: FieldId,
@@ -376,8 +364,6 @@ pub fn ConditionRow(
     .into_any()
 }
 
-/// The select of an action's target, fading in and out with the kind it
-/// belongs to.
 #[component]
 fn TargetSlot(
     kind: ActionKind,

@@ -73,7 +73,6 @@ fn assistant_tile() -> impl IntoView {
     }
 }
 
-/// A message the person sent.
 #[component]
 fn PersonMessage(#[prop(into)] text: Signal<String>) -> impl IntoView {
     view! {
@@ -83,7 +82,6 @@ fn PersonMessage(#[prop(into)] text: Signal<String>) -> impl IntoView {
     }
 }
 
-/// What the assistant is doing while it writes.
 #[component]
 fn WorkingLine(word: String) -> impl IntoView {
     view! {
@@ -94,7 +92,6 @@ fn WorkingLine(word: String) -> impl IntoView {
     }
 }
 
-/// The version a reply wrote, which opens it in the artifact.
 #[component]
 fn VersionCard(
     version: u8,
@@ -125,8 +122,6 @@ fn VersionCard(
     }
 }
 
-/// The assistant's turn: what it is doing, then its reply and the version
-/// it wrote.
 #[component]
 fn Reply(
     #[prop(into)] is_working: Signal<bool>,
@@ -157,9 +152,6 @@ fn Reply(
     .into_any()
 }
 
-/// A chat beside the artifact it writes: a first version streams into the
-/// panel, a revision follows, its changes show and a version is applied.
-/// On a narrow piece the artifact opens in a sheet under the chat.
 #[component]
 pub fn AgentChat02() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

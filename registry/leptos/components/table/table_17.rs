@@ -77,7 +77,6 @@ const ACCOUNTS: &[Account] = &[
     },
 ];
 
-/// The columns of a row: the expander, the checkbox and five fields.
 const COLUMN_COUNT: usize = 7;
 
 const EXPANDER_CLASS: &str = "w-px py-0 pe-0";
@@ -178,7 +177,6 @@ fn note_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     NOTE_VARIANTS
 }
 
-/// Adds `id` to the list, or takes it out.
 fn toggled(ids: &[String], id: &str, is_in: bool) -> Vec<String> {
     let others = ids
         .iter()
@@ -191,7 +189,6 @@ fn toggled(ids: &[String], id: &str, is_in: bool) -> Vec<String> {
     others
 }
 
-/// The note of an account, faded in below its row while it is open.
 #[component]
 fn NoteRow(
     note: &'static str,
@@ -291,7 +288,6 @@ fn account_rows<Toggle: Fn(&str, bool) + Copy + Send + Sync + 'static>(
     }
 }
 
-/// Rows that carry a note open below to show it.
 #[component]
 pub fn Table17() -> impl IntoView {
     let selected_ids: RwSignal<Vec<String>> = RwSignal::new(Vec::new());

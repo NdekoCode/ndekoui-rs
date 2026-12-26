@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use super::parts::placeholder_image::use_placeholder_image;
 use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
 
-/// A cropper with a round crop area, for avatars.
 #[component]
 pub fn ImageCropper07() -> impl IntoView {
     let image = use_placeholder_image();

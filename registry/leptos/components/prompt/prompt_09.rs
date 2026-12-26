@@ -43,41 +43,28 @@ const END_PAUSE_MS: u64 = 650;
 
 const STICK_DISTANCE: i32 = 48;
 
-/// The piece plays itself: once the queue is empty it waits this long and
-/// starts again.
 const LOOP_AFTER_MS: f64 = 2800.0;
 
-/// The piece opens with the first sentence of the answer written, so it
-/// reads before anything plays.
 const SEED_WORDS: usize = 16;
 
 const MAX_FIELD_HEIGHT: f64 = 120.0;
 
 const DRAG_ELASTIC: f64 = 0.08;
 
-/// motion's transition for a `layoutId` change when the element names
-/// none: the bubble flies in from its card with it.
 const BUBBLE_TRAVEL: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
-/// The bubble settles once its flight is over, as `onLayoutAnimationComplete`
-/// calls it.
 const LANDING_DELAY_MS: u64 = 450;
 
-/// The bubble lands: `scale: [1.04, 1]` over 0.32 seconds.
 const LANDING_KEYFRAMES: &str = r#"[{"transform":"scale(1.04)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"scale(1)"}]"#;
 
 const LANDING_OPTIONS: &str = r#"{"duration":320}"#;
 
-/// A dragged card lifts a little, as `whileDrag`.
 const LIFTED: &str = "scale(1.02)";
 
 const AT_REST: &str = "none";
 
-/// The lift settles back with the card's spring.
 const LIFT_SETTLE: &str = "transform 0.3s cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// The list runs down the page, where the writing direction turns no
-/// arrow round.
 const IS_RIGHT_TO_LEFT: bool = false;
 
 const FIRST_PROMPT: &str = "Compare the shipping terms of Brightmoor and Ostrava";
@@ -137,14 +124,10 @@ struct Message {
     role: Role,
     text: String,
     status: MessageStatus,
-    /// The prompt waited in the queue: its bubble flies in from its card
-    /// and settles where it lands.
     came_from_queue: bool,
-    /// Words already written when the answer first shows.
     starts_at: usize,
 }
 
-/// What the key next to the field shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum KeyGlyph {
     Send,
@@ -216,8 +199,6 @@ fn prompt_messages_of(item: &QueuedPrompt, came_from_queue: bool) -> Vec<Message
     vec![prompt, answer]
 }
 
-/// The streaming answer ended with `status`, cut to `shown_text` when
-/// given.
 fn finished_one(message: &Message, status: MessageStatus, shown_text: Option<&str>) -> Message {
     let is_streaming = message.status == MessageStatus::Streaming;
     if !is_streaming {
@@ -259,7 +240,6 @@ fn message_of(messages: &[Message], id: &str) -> Option<Message> {
     found.cloned()
 }
 
-/// The first `count` words, as the answer showed them.
 fn shown_text_of(words: &[String], count: usize) -> String {
     let shown = words.iter().take(count);
     let kept: Vec<&str> = shown.map(String::as_str).collect();
@@ -301,7 +281,6 @@ fn index_of(items: &[QueuedPrompt], id: &str) -> Option<usize> {
     items.iter().position(|item| item.id == id)
 }
 
-/// Where the card stands, from 0.
 fn position_of(items: &[QueuedPrompt], id: &str) -> usize {
     let found = index_of(items, id);
     found.unwrap_or_default()
@@ -313,7 +292,6 @@ fn text_of(items: &[QueuedPrompt], id: &str) -> String {
     text.unwrap_or_default()
 }
 
-/// The prompt the queue sends on its own once the answer is over.
 fn continuing_of(first: Option<QueuedPrompt>, is_paused: bool) -> Option<QueuedPrompt> {
     if is_paused {
         return None;
@@ -346,7 +324,6 @@ fn move_step_of(event: &ev::KeyboardEvent) -> isize {
     }
 }
 
-/// Where the card at `index` goes one `step` on, inside the queue.
 fn target_of(index: usize, step: isize, count: usize) -> Option<usize> {
     let target = index.checked_add_signed(step)?;
     let is_inside = target < count;
@@ -365,8 +342,6 @@ fn lift_settle_of(has_lifted: bool) -> Option<&'static str> {
     has_lifted.then_some(LIFT_SETTLE)
 }
 
-/// A dragged card stays above the others until it is back in its place,
-/// as `Reorder.Item` raises it.
 fn z_index_of(offset: Point) -> &'static str {
     let is_away = offset != Point { x: 0.0, y: 0.0 };
     if is_away {
@@ -375,8 +350,6 @@ fn z_index_of(offset: Point) -> &'static str {
     "unset"
 }
 
-/// The card the tab key stops on: the one focused last, or the first one
-/// while none was, as `Reorder.Group` keeps it.
 fn tab_stop_of(items: &[QueuedPrompt], active: Option<&str>) -> Option<String> {
     let is_listed = |id: &&str| index_of(items, id).is_some();
     let focused = active.filter(is_listed);
@@ -392,7 +365,6 @@ fn tab_index_of(is_tab_stop: bool) -> &'static str {
     "-1"
 }
 
-/// The card a key was pressed on.
 fn row_of(event: &ev::KeyboardEvent) -> Option<HtmlElement> {
     let target = event.current_target()?;
     target.dyn_into::<HtmlElement>().ok()
@@ -405,7 +377,6 @@ fn sibling_of(row: &HtmlElement, is_before: bool) -> Option<Element> {
     row.next_element_sibling()
 }
 
-/// Carries the focus to the card next to `row` that stands at `target`.
 fn focus_neighbour(row: &HtmlElement, index: usize, target: usize) {
     let is_before = target < index;
     let Some(neighbour) = sibling_of(row, is_before) else {
@@ -498,8 +469,6 @@ fn stop_message_of(queued: usize) -> String {
     format!("Answer stopped. {queued} {prompts} wait in the queue, Send next releases them")
 }
 
-/// One play of `keyframes` on the element, as motion's `animate` of
-/// `useAnimate` does it, through the browser's own animations.
 fn play_keyframes(element: &HtmlElement, keyframes: &str, options: &str) {
     let Ok(frames) = JSON::parse(keyframes) else {
         return;
@@ -517,8 +486,6 @@ fn play_keyframes(element: &HtmlElement, keyframes: &str, options: &str) {
     let _ = animate.call2(element, &frames, &timing);
 }
 
-/// A queued prompt: its grip drags it, Alt and the arrows move it, a press
-/// on its text edits it in place, and its menu moves or removes it.
 #[component]
 fn QueuedCard(
     item: QueuedPrompt,
@@ -561,7 +528,6 @@ fn QueuedCard(
         on_reorder: Some(on_reorder),
         ..DragOptions::new(Some(DragDirection::Y))
     });
-    // The field takes the focus once the page has it, as `autoFocus`.
     Effect::new(move |_| {
         let Some(field) = field_ref.get() else {
             return;
@@ -573,7 +539,6 @@ fn QueuedCard(
         is_editing.set(true);
     };
     let end_edit = move |should_save: bool| {
-        // The field's blur, as it leaves the page, finds the edit over.
         let is_open = is_editing.get_untracked();
         if !is_open {
             return;
@@ -620,10 +585,7 @@ fn QueuedCard(
         };
         on_reorder.run((at, target));
     };
-    // Where the card stood when Space grabbed it, for Escape to put it back.
     let grabbed_at = StoredValue::new(None::<usize>);
-    // A card moved by its keys leaves the page for a moment: that blur
-    // keeps it grabbed.
     let is_moving = StoredValue::new(false);
     let move_row = move |row: HtmlElement, at: usize, target: usize| {
         is_moving.set_value(true);
@@ -795,8 +757,6 @@ fn QueuedCard(
     }
 }
 
-/// The prompts waiting their turn: a count, Send next after a stop, and
-/// the cards in order.
 #[component]
 fn PromptQueue(
     queue: RwSignal<Vec<QueuedPrompt>>,
@@ -876,8 +836,6 @@ fn PromptQueue(
     }
 }
 
-/// A sent prompt. One that waited in the queue flies in from its card and
-/// settles where it lands.
 #[component]
 fn UserBubble(message: Message, group: TravelGroup) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -885,7 +843,6 @@ fn UserBubble(message: Message, group: TravelGroup) -> impl IntoView {
     let travel = use_travel(group.part(&travel_key), BUBBLE_TRAVEL);
     let bubble_ref = NodeRef::<html::Div>::new();
     let came_from_queue = message.came_from_queue;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(bubble) = bubble_ref.get() else {
             return;
@@ -908,14 +865,10 @@ fn UserBubble(message: Message, group: TravelGroup) -> impl IntoView {
     }
 }
 
-/// The words tick in here, so an answer that streams re-renders its own
-/// text and nothing around it.
 #[component]
 fn StreamingText(
     message: Message,
-    /// False off screen and in a hidden tab: the answer holds its place.
     is_active: Signal<bool>,
-    /// Called with the number of words written, each time one arrives.
     on_progress: Callback<usize>,
     on_complete: Callback<()>,
 ) -> impl IntoView {
@@ -923,7 +876,6 @@ fn StreamingText(
     let total = all_words.len();
     let words = StoredValue::new(all_words);
     let shown = RwSignal::new(message.starts_at);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_on = is_active.get();
         let count = shown.get();
@@ -980,8 +932,6 @@ fn finished_view_of(message: &Message) -> AnyView {
     view! { <div class=ANSWER_TEXT>{text}{badge}</div> }.into_any()
 }
 
-/// An answer: it streams while it is the one under way, then rests as text,
-/// marked when it was stopped.
 #[component]
 fn AssistantText(
     id: String,
@@ -1014,11 +964,6 @@ fn AssistantText(
     }
 }
 
-/// A chat whose next prompts wait in a queue while the answer streams:
-/// typing during an answer queues the prompt, the cards reorder by drag,
-/// keys or menu and edit in place, the next one leaves on its own when
-/// the answer ends and flies into the thread. Escape stops the answer and
-/// pauses the queue until Send next.
 #[component]
 pub fn Prompt09() -> impl IntoView {
     let messages = RwSignal::new(seed_messages());
@@ -1045,7 +990,6 @@ pub fn Prompt09() -> impl IntoView {
         !is_answering.get() && is_empty
     });
     use_autosize(composer_ref, draft_text, MAX_FIELD_HEIGHT);
-    // The cards measure where they stand before the queue changes.
     let change_queue = Callback::new(move |next: Vec<QueuedPrompt>| {
         let reduce = should_reduce_motion.get_untracked();
         let transition = spring_of(reduce);
@@ -1063,7 +1007,6 @@ pub fn Prompt09() -> impl IntoView {
         let height = thread.scroll_height();
         thread.set_scroll_top(height);
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         messages.track();
         stick_to_bottom();
@@ -1087,7 +1030,6 @@ pub fn Prompt09() -> impl IntoView {
             return;
         };
         let rest = queue.with_untracked(|items| rest_of(items));
-        // The card leaves first, so its bubble flies in from where it stood.
         change_queue.run(rest);
         let sent = prompt_messages_of(&next, true);
         let mut thread = finished;
@@ -1217,8 +1159,6 @@ pub fn Prompt09() -> impl IntoView {
     let autoplay = use_autoplay::<html::Div>(no_steps, options);
     use_kept_height(autoplay.node_ref);
     let is_in_view = autoplay.is_in_view;
-    // Under reduced motion the piece does not play by itself: the answer
-    // holds until a person acts on it.
     let is_streaming = Signal::derive(move || {
         let plays_alone = !should_reduce_motion.get();
         let can_stream = plays_alone || has_acted.get();

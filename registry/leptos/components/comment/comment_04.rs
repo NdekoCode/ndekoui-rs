@@ -59,7 +59,6 @@ fn edited_mark_of(comment: &CommentItem) -> String {
     "edited".to_string()
 }
 
-/// Focuses the first element of `root` that `selector` finds.
 fn focus_in(root: &HtmlElement, selector: &str) {
     let Ok(Some(found)) = root.query_selector(selector) else {
         return;
@@ -198,8 +197,6 @@ fn DeletedNote(on_undo: Callback<()>) -> impl IntoView {
     }
 }
 
-/// A comment of one's own with a menu to edit it in place or delete it,
-/// with an undo.
 #[component]
 pub fn Comment04() -> impl IntoView {
     let comment = RwSignal::new(mine());

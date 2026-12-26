@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use leptos::prelude::*;
 use leptos::tachys::reactive_graph::OwnedView;
 use ndekoui_leptos::cn;
@@ -79,8 +78,6 @@ fn fold_state_of(open: bool) -> &'static str {
     FOLD_CLOSED
 }
 
-/// Lets the content of a swapped row follow its signals while its key is
-/// the current one, and holds it still once the key changes.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -89,16 +86,9 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// Swaps its content for the new one each time `swap_key` changes: the old
-/// content shrinks, blurs and fades out of the flow while the new one grows
-/// in at its place, or both only fade with reduced motion. The leaving
-/// content keeps what it showed, as the React item keeps the last element
-/// of a key. Attributes added with `attr:` land on the outer `span`.
 #[component]
 pub fn Swap(
-    /// Changing the key swaps the old content for the new one.
-    #[prop(into)]
-    swap_key: Signal<String>,
+    #[prop(into)] swap_key: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
@@ -126,7 +116,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(
     row_key: String,
@@ -138,13 +127,10 @@ fn SwapRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the key changes, before the content's own effects,
-    // so the leaving content never draws the next key's state.
     ImmediateEffect::new_scoped(move || {
         let is_current = swap_key.with(|current| *current == row_key);
         follow_or_hold(&held_owner, is_current);
     });
-    // The content draws under its own owner, so its effects hold with it.
     let content_view = content_owner.with(|| content());
     let drawn = OwnedView::new_with_owner(content_view, content_owner);
 
@@ -155,18 +141,12 @@ fn SwapRow(
     }
 }
 
-/// Grows open and folds closed, its box following the content's height.
-/// Closed, the content keeps its place at zero height and the resizing box
-/// clips it, so it folds instead of vanishing. Attributes added with `attr:`
-/// land on the resizing box.
 #[component]
 pub fn Fold(
     #[prop(into)] open: Signal<bool>,
     #[prop(into, optional)] id: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Classes of the folding content.
-    #[prop(into, optional)]
-    content_class: MaybeProp<String>,
+    #[prop(into, optional)] content_class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let fold_class = move || {

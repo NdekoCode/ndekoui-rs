@@ -1,6 +1,3 @@
-//! The pieces the week and day views share: the scrolling area, the hour
-//! labels, the current time line, the placed events and the quarter-hour slots.
-
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -19,21 +16,18 @@ const HOUR_ROW: &str = "hairline-b border-border relative h-(--week-cells-height
 
 const QUARTER_SLOT: &str = "not-data-dragging:hover:bg-foreground/[0.03] absolute h-[calc(var(--week-cells-height)/4)] w-full cursor-pointer";
 
-/// The hour labels sit half a line above their row, so the first one stays readable.
 const HOUR_LABEL_ROOM_PX: f64 = 16.0;
 
 const QUARTERS: [i64; 4] = [0, 1, 2, 3];
 
 const MINUTES_PER_QUARTER: i64 = 15;
 
-/// Where the area opens: the morning, with room for its hour label.
 fn scroll_start_px() -> i32 {
     let hour_top = (SCROLL_TO_HOUR - START_HOUR) as f64 * WEEK_CELLS_HEIGHT;
     let scroll_top = hour_top - HOUR_LABEL_ROOM_PX;
     scroll_top as i32
 }
 
-/// The hours of a day, from the first hour of the grid to the last.
 pub fn hours_of_day(day: Moment) -> Vec<Moment> {
     let day_start = start_of_day(day);
     (START_HOUR..END_HOUR)
@@ -41,13 +35,9 @@ pub fn hours_of_day(day: Moment) -> Vec<Moment> {
         .collect()
 }
 
-/// The scrolling area of the week and day views. It opens on the morning,
-/// keeps the day headers on top and the hours on the left, and can be
-/// scrolled from the keyboard.
 #[component]
 pub fn TimeGridScroller(#[prop(into)] label: Signal<String>, children: Children) -> impl IntoView {
     let scroller = NodeRef::<html::Div>::new();
-    // Effects run once the area is in the page.
     Effect::new(move |_| {
         let Some(scroller) = scroller.get() else {
             return;
@@ -61,7 +51,6 @@ pub fn TimeGridScroller(#[prop(into)] label: Signal<String>, children: Children)
     }
 }
 
-/// One row per hour, labelled from the second hour on.
 pub fn hour_labels(hours: &[Moment]) -> impl IntoView + use<> {
     hours
         .iter()
@@ -80,7 +69,6 @@ pub fn hour_labels(hours: &[Moment]) -> impl IntoView + use<> {
         .collect_view()
 }
 
-/// A line across the grid at the current time.
 pub fn current_time_line(position: f64) -> impl IntoView {
     let style = format!("top:{position}%");
     view! {
@@ -102,7 +90,6 @@ fn positioned_style_of(positioned: &PositionedEvent) -> String {
     )
 }
 
-/// The timed events of a day, each placed at its time.
 pub fn positioned_events(
     positioned_events: Vec<PositionedEvent>,
     view: CalendarView,
@@ -138,7 +125,6 @@ fn quarter_style_of(quarter: i64) -> String {
     format!("top:calc(var(--week-cells-height) / 4 * {quarter})")
 }
 
-/// Four click targets per hour, one for each quarter.
 pub fn quarter_slots(
     day: Moment,
     hours: &[Moment],

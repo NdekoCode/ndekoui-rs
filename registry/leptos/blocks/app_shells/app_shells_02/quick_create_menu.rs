@@ -8,7 +8,6 @@ use crate::components::ui::dropdown_menu::{DropdownMenu, DropdownMenuContent, Dr
 use crate::components::ui::kbd::Kbd;
 use crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipMenuTrigger};
 
-/// What the create menu makes.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CreateKind {
     Task,
@@ -30,8 +29,6 @@ fn menu_align_of(is_collapsed: bool) -> Align {
     Align::End
 }
 
-/// The plus button beside the search: a new task, a new project or an invitation. On the rail
-/// it names itself in a tooltip and its menu opens to the right.
 #[component]
 pub fn QuickCreateMenu(
     #[prop(into)] is_collapsed: Signal<bool>,
@@ -39,7 +36,6 @@ pub fn QuickCreateMenu(
 ) -> impl IntoView {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Icon);
     let is_tooltip_disabled = Signal::derive(move || !is_collapsed.get());
-    // The menu's side is fixed once drawn, so it is drawn again when the rail flips.
     let content = move || {
         let collapsed = is_collapsed.get();
         let side = menu_side_of(collapsed);

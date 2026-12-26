@@ -53,7 +53,6 @@ fn person_row_of(person: &'static Person) -> impl IntoView + use<> {
     }
 }
 
-/// The unpaid invoices the agent found, the largest first.
 #[component]
 fn InvoicesCard() -> impl IntoView {
     let hidden = UNPAID_TOTAL.count - UNPAID.len();
@@ -86,7 +85,6 @@ fn InvoicesCard() -> impl IntoView {
     }
 }
 
-/// The shared list and the people who can open it.
 #[component]
 fn SharedCard() -> impl IntoView {
     let people = FINANCE_TEAM.iter().map(person_row_of);
@@ -113,7 +111,6 @@ fn SharedCard() -> impl IntoView {
     }
 }
 
-/// What a step produced, as a card under it.
 #[component]
 pub fn ResultCard(kind: ResultKind) -> impl IntoView {
     if kind == ResultKind::Invoices {

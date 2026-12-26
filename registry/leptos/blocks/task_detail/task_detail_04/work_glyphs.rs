@@ -59,7 +59,6 @@ fn pie_dash_of(share: f64) -> String {
     format!("{filled_text} {circumference_text}")
 }
 
-/// A ring with a pie that fills as the work moves on.
 #[component]
 fn StartedShape(share: f64) -> impl IntoView {
     view! {
@@ -114,7 +113,6 @@ fn glyph_style_of(status: StatusId) -> String {
     format!("color:{color}")
 }
 
-/// The shape and color of a status.
 #[component]
 pub fn StatusGlyph(status: StatusId) -> impl IntoView {
     view! {
@@ -130,7 +128,6 @@ pub fn StatusGlyph(status: StatusId) -> impl IntoView {
     }
 }
 
-/// A person's face.
 #[component]
 pub fn PersonAvatar(person: Person, class: &'static str) -> impl IntoView {
     let classes = cn(&["size-6 text-[10px]", class]);
@@ -141,7 +138,6 @@ fn stacked_avatar_of(person: Person) -> impl IntoView + use<> {
     view! { <PersonAvatar person=person class="size-5 text-[9px] ring-2 ring-background" /> }
 }
 
-/// The faces of the people on the task, ringed in the page's color.
 #[component]
 pub fn PeopleStack(people: Vec<Person>) -> impl IntoView {
     let avatars = people.into_iter().map(stacked_avatar_of);
@@ -175,7 +171,6 @@ fn ring_class_of(done: usize, total: usize) -> String {
     cn(&[RING_ARC])
 }
 
-/// The share of sub-tasks done, as an arc that travels round a ring.
 #[component]
 pub fn ProgressRing(
     #[prop(into)] done: Signal<usize>,
@@ -222,7 +217,6 @@ fn line_class_of(is_done: bool) -> String {
     cn(&[STRIKE_LINE])
 }
 
-/// A title struck from left to right when its sub-task is done.
 #[component]
 pub fn StrikeTitle(
     title: String,
@@ -248,7 +242,6 @@ fn event_icon_of(kind: WorkEventKind) -> AnyView {
     }
 }
 
-/// The kind of a change on a small key cap.
 #[component]
 pub fn EventGlyph(kind: WorkEventKind, class: &'static str) -> impl IntoView {
     let classes = cn(&[GLYPH_FRAME, class]);
@@ -262,8 +255,6 @@ fn segment_view_of(segment: Segment) -> AnyView {
     view! { <span>{segment.text}</span> }.into_any()
 }
 
-/// A comment's words, with each mention of a known person drawn as a
-/// tinted chip.
 #[component]
 pub fn CommentText(body: String) -> impl IntoView {
     let segments = segments_of(&body);

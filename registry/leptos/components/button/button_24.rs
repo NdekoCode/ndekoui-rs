@@ -15,13 +15,10 @@ fn bookmark_hint_of(is_bookmarked: bool) -> &'static str {
     "Bookmark this"
 }
 
-/// `""` while pressed, else no attribute, as a toggle marks itself.
 fn pressed_mark_of(is_pressed: bool) -> Option<&'static str> {
     is_pressed.then_some("")
 }
 
-/// A bookmark toggle whose tooltip says what a press does next. The
-/// tooltip's trigger is drawn as the toggle.
 #[component]
 pub fn Button24() -> impl IntoView {
     let is_bookmarked = RwSignal::new(false);

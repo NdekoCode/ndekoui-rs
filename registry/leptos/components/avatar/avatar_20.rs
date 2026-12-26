@@ -31,7 +31,6 @@ fn member_of(member: &Member) -> impl IntoView + use<> {
     }
 }
 
-/// Four overlapping avatars and a button for the three others.
 #[component]
 pub fn Avatar20() -> impl IntoView {
     let members = MEMBERS.iter().map(member_of);

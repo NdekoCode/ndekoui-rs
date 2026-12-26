@@ -78,7 +78,6 @@ fn continue_label_of(phase: PhaseId) -> &'static str {
     "Continue"
 }
 
-/// Linear, Linear and GitHub, Notion, Linear and GitHub.
 fn list_of(names: &[&str]) -> String {
     let Some((last, head)) = names.split_last() else {
         return String::new();
@@ -120,15 +119,12 @@ fn summary_of(phase: PhaseId, state: &WorkspaceState) -> String {
     }
 }
 
-/// Whether the last step is open on a run that is over.
 fn is_last_step_over_of(state: &WorkspaceState) -> bool {
     let is_watching = state.phase == "watch";
     let is_run_over = has_run_ended(&state.run);
     is_watching && is_run_over
 }
 
-/// The state a body shows: the live one while its step is current, the
-/// last one it had once its step is left, as React keeps a leaving element.
 fn kept_state_of(
     current: &WorkspaceState,
     phase: PhaseId,
@@ -163,8 +159,6 @@ fn focus_element(element: Option<web_sys::Element>) {
     }
 }
 
-/// Puts the focus on the element `selector` finds in the block, on the next
-/// frame, once the page shows it.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || {
         let found = element_in(root, &selector);
@@ -172,9 +166,6 @@ fn focus_later(root: NodeRef<Div>, selector: String) {
     });
 }
 
-/// What the current step asks for: the form of its step, or its first run.
-/// A body keeps the state it last had while its step was current, so the
-/// body that leaves shows what it showed.
 #[component]
 fn PhaseBody(
     phase: PhaseId,
@@ -255,10 +246,6 @@ fn PhaseBody(
     .into_any()
 }
 
-/// A first-day setup that ends on real work: connect a tool, invite the
-/// team, create an agent, then watch its first job run with the tools that
-/// were connected. Each step folds into a line once it is done, with Edit
-/// to go back to it.
 #[component]
 pub fn Onboarding03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -288,9 +275,6 @@ pub fn Onboarding03() -> impl IntoView {
     });
     let can_replay = Signal::derive(move || is_finished.get() && !is_autoplaying.get());
 
-    // Works out where an action leads before it is sent: a step that changes
-    // takes the focus to its heading, an entry that is refused takes it to
-    // what has to change.
     let act_and_follow = Callback::new(move |action: WorkspaceAction| {
         let before = state.get_untracked();
         let after = reducer(&before, &action);
@@ -308,7 +292,6 @@ pub fn Onboarding03() -> impl IntoView {
             focus_later(root, format!("[data-field=\"{field}\"]"));
         }
     });
-    // The tool answers on its own a moment after the press, whoever pressed.
     let connect = Callback::new(move |tool: ToolId| {
         act.run(WorkspaceAction::ConnectPressed(tool));
         timeouts.schedule(
@@ -316,8 +299,6 @@ pub fn Onboarding03() -> impl IntoView {
             CONNECT_MS,
         );
     });
-    // The button that disconnects leaves with the connection, so the focus
-    // goes back to Connect.
     let disconnect = Callback::new(move |tool: ToolId| {
         act.run(WorkspaceAction::Disconnected(tool));
         focus_later(root, format!("[data-connect=\"{tool}\"]"));
@@ -328,8 +309,6 @@ pub fn Onboarding03() -> impl IntoView {
     let commit_invites = Callback::new(move |_: ()| {
         act_and_follow.run(WorkspaceAction::InviteCommitted);
     });
-    // The chip takes its button with it, so the focus goes back to the
-    // address box.
     let remove_invite = Callback::new(move |address: String| {
         act.run(WorkspaceAction::InviteRemoved(address));
         focus_later(root, String::from("[data-field=\"invites\"]"));
@@ -343,14 +322,10 @@ pub fn Onboarding03() -> impl IntoView {
     let edit = Callback::new(move |phase: PhaseId| {
         act_and_follow.run(WorkspaceAction::Edited(phase));
     });
-    // Run again leaves with the result it sat in, so the focus goes to the
-    // heading of the step.
     let run_again = Callback::new(move |_: ()| {
         act.run(WorkspaceAction::RanAgain);
         focus_later(root, String::from("[data-phase-heading]"));
     });
-    // A tool that is still connecting belongs to the round it was pressed
-    // in.
     let replay = Callback::new(move |_: ()| {
         timeouts.clear_all();
         restart.run(());

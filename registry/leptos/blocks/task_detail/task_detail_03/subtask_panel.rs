@@ -38,8 +38,6 @@ fn subtask_in(subtasks: &[Subtask], id: &str) -> Option<Subtask> {
     found.cloned()
 }
 
-/// The row's sub-task as the list has it now, or as the row last showed it
-/// once it has left the list.
 fn kept_subtask_of(found: Option<Subtask>, previous: Option<&Subtask>, first: &Subtask) -> Subtask {
     if let Some(subtask) = found {
         return subtask;
@@ -48,7 +46,6 @@ fn kept_subtask_of(found: Option<Subtask>, previous: Option<&Subtask>, first: &S
     kept.clone()
 }
 
-/// A sub-task: a press anywhere on the row checks it.
 #[component]
 fn SubtaskRow(
     first: Subtask,
@@ -85,8 +82,6 @@ fn SubtaskRow(
     }
 }
 
-/// The task's sub-tasks, each opening and closing in place, with a dashed
-/// line to add one.
 #[component]
 pub fn SubtaskPanel(
     #[prop(into)] subtasks: Signal<Vec<Subtask>>,

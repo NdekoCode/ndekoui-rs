@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::switch::Switch;
 
-/// A switch that turns the success hue when it is on.
 #[component]
 pub fn Switch03() -> impl IntoView {
     let id = use_id();

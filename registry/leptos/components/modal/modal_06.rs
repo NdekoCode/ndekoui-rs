@@ -367,8 +367,6 @@ fn ManageAccess() -> impl IntoView {
     }
 }
 
-/// Inviting someone with a role whose permissions can be changed one by
-/// one, with a way back to the role's own.
 #[component]
 pub fn Modal06() -> impl IntoView {
     view! {

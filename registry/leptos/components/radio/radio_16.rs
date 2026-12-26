@@ -50,7 +50,6 @@ fn star_of(
     }
 }
 
-/// Five stars that light up under the pointer and keep the chosen rating.
 #[component]
 pub fn Radio16() -> impl IntoView {
     let rating = RwSignal::new(0);

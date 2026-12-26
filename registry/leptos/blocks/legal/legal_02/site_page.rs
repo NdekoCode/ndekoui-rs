@@ -9,7 +9,6 @@ fn paragraph_of(paragraph: &&'static str) -> impl IntoView + use<> {
     view! { <p class="text-muted-foreground text-base leading-relaxed text-pretty">{text}</p> }
 }
 
-/// The page the banner sits on: a guide on the site of a fictional product, there to be read.
 #[component]
 pub fn SitePage(#[prop(into)] aside: ViewFn) -> impl IntoView {
     let paragraphs = ARTICLE.paragraphs.iter().map(paragraph_of).collect_view();

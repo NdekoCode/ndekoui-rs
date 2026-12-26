@@ -17,7 +17,6 @@ const STAGE: &str =
 const STAGE_FADE: &str =
     "[mask-image:linear-gradient(to_bottom,transparent,black_16%,black_84%,transparent)]";
 
-/// The apps named in one sentence: commas, then `and` before the last.
 fn spoken_apps_of(names: &[&str]) -> String {
     let Some((last, others)) = names.split_last() else {
         return String::new();
@@ -26,8 +25,6 @@ fn spoken_apps_of(names: &[&str]) -> String {
     format!("{listed} and {last}")
 }
 
-/// A centred title over a question box that types its own questions,
-/// circled by the apps the assistant reads from.
 #[component]
 pub fn Heroes07() -> impl IntoView {
     let all_apps = apps();

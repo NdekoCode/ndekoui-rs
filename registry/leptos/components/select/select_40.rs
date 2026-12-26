@@ -30,8 +30,6 @@ const MEMBERS: &[Member] = &[
     },
 ];
 
-/// The label the trigger shows for a value of `MEMBERS`, or the value
-/// itself when no row holds it.
 fn draw_member_label(value: String) -> AnyView {
     let found = MEMBERS.iter().find(|member| member.value == value);
     let Some(member) = found else {
@@ -64,7 +62,6 @@ fn MemberPortrait(member: &'static Member) -> impl IntoView {
     }
 }
 
-/// Two-line rows with an avatar, a name and a handle.
 #[component]
 pub fn Select40() -> impl IntoView {
     let members = move || {

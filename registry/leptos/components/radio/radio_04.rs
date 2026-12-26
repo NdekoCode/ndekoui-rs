@@ -57,7 +57,6 @@ fn plan_of(plan: &'static Plan, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// Each option has a quiet sublabel and a line of help.
 #[component]
 pub fn Radio04() -> impl IntoView {
     let id = use_id();

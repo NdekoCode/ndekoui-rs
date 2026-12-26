@@ -1,7 +1,3 @@
-//! Bars that rise and fall with a voice: a live level, such as a
-//! microphone's, or a simulated voice when none is given. Every few frames
-//! they take a new sample and slide the older ones along.
-
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
@@ -12,14 +8,10 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::lib::speech_envelope::speech_level_at;
 
-/// How long the bars wait between two samples, in milliseconds.
 const SAMPLE_EVERY_MS: f64 = 70.0;
 
-/// The lowest a bar sinks, as a share of its height.
 const FLOOR: f64 = 0.16;
 
-/// How much of the gap to the target intensity is closed on each frame, so
-/// silence settles instead of snapping.
 const INTENSITY_EASING: f64 = 0.12;
 
 const LEVEL_BARS: &str = "flex h-5 items-center gap-[3px]";
@@ -27,7 +19,6 @@ const LEVEL_BARS: &str = "flex h-5 items-center gap-[3px]";
 const LEVEL_BAR: &str =
     "bg-primary h-full w-[3px] shrink-0 rounded-full transition-transform duration-75 ease-linear";
 
-/// The height bar `index` rests at before it plays, as a share of its own.
 fn resting_scale_of(index: u32, seed: f64) -> f64 {
     let sample_time = f64::from(index) * 140.0;
     let level = speech_level_at(sample_time, seed + 1.3);
@@ -40,16 +31,12 @@ fn resting_scales_of(count: u32, seed: f64) -> VecDeque<f64> {
         .collect()
 }
 
-/// The height bar `index` shows: what was last painted on it, or where it
-/// rests when nothing was.
 fn scale_of(painted: &[f64], index: u32, seed: f64) -> f64 {
     let position = index as usize;
     let sample = painted.get(position).copied();
     sample.unwrap_or_else(|| resting_scale_of(index, seed))
 }
 
-/// The page's steady clock, `performance.now()`, in milliseconds: unlike
-/// the date, it never jumps when the system's clock is set.
 fn page_time_ms() -> f64 {
     let performance = window().performance();
     performance.map_or(0.0, |clock| clock.now())
@@ -59,9 +46,6 @@ fn transform_of(scale: f64) -> String {
     format!("scaleY({scale})")
 }
 
-/// The voice the bars follow while they play: the samples they show, how
-/// loud the simulated voice is as it eases toward its target, and when they
-/// last took a sample.
 struct Voice {
     samples: VecDeque<f64>,
     seed: f64,
@@ -79,10 +63,6 @@ impl Voice {
         }
     }
 
-    /// The frame `elapsed` milliseconds after the bars started playing: the
-    /// simulated voice eases toward `intensity`, and once a sample is due
-    /// the bars move along by one, which `level` gives when there is one.
-    /// It returns the samples to paint when they moved.
     fn play_frame(
         &mut self,
         elapsed: f64,
@@ -113,8 +93,6 @@ impl Voice {
     }
 }
 
-/// The bars while they play: the voice they follow, when it started, the
-/// samples they show, and the frame they wait for.
 #[derive(Clone)]
 struct Playing {
     voice: Rc<RefCell<Voice>>,
@@ -126,7 +104,6 @@ struct Playing {
 }
 
 impl Playing {
-    /// Draws on the page's next frame.
     fn request_frame(self) {
         let frame = self.frame;
         let requested = request_animation_frame_with_handle(move || self.draw());
@@ -146,7 +123,6 @@ impl Playing {
     }
 }
 
-/// Stops waiting for the frame the bars asked for.
 fn cancel_frame(frame: StoredValue<Option<AnimationFrameRequestHandle>>) {
     let requested = frame.try_update_value(Option::take).flatten();
     let Some(handle) = requested else {
@@ -155,20 +131,11 @@ fn cancel_frame(frame: StoredValue<Option<AnimationFrameRequestHandle>>) {
     handle.cancel();
 }
 
-/// Bars that follow a voice while `is_active`: a live `level` drives them,
-/// such as a microphone's, or a simulated voice `intensity` loud when there
-/// is none. With reduced motion they hold still. Only each bar's transform
-/// changes as they play; nothing else draws again.
 #[component]
 pub fn LevelBars(
     #[prop(into)] is_active: Signal<bool>,
-    /// Scales the simulated voice: 1 while someone speaks, near 0 in silence.
-    #[prop(into, default = Signal::stored(1.0))]
-    intensity: Signal<f64>,
-    /// A live level between 0 and 1, such as a microphone analyser. Left
-    /// out, a simulated voice drives the bars.
-    #[prop(optional, into)]
-    level: Option<Callback<(), f64>>,
+    #[prop(into, default = Signal::stored(1.0))] intensity: Signal<f64>,
+    #[prop(optional, into)] level: Option<Callback<(), f64>>,
     #[prop(default = 16)] count: u32,
     #[prop(default = 0.0)] seed: f64,
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -178,7 +145,6 @@ pub fn LevelBars(
     let resting = resting_scales_of(count, seed);
     let painted = RwSignal::new(Vec::from(resting));
     let frame = StoredValue::new(None::<AnimationFrameRequestHandle>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_running = is_active.get();
         let should_reduce = should_reduce_motion.get();

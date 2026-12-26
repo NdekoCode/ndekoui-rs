@@ -35,9 +35,6 @@ fn utf16_length_of(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// The picked image stays in the browser as an object URL; nothing is uploaded. `seed` is what
-/// the gradient is drawn from while there is no photo: something that stays the same, such as
-/// the username.
 #[component]
 pub fn PhotoRow(
     #[prop(into)] photo: Signal<String>,

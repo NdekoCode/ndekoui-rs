@@ -75,8 +75,6 @@ fn AgentChip(agent_id: AgentId) -> impl IntoView {
     }
 }
 
-/// What the agent asks a person to approve, with a way to send it back
-/// with a note.
 #[component]
 fn Approval(
     task_id: &'static str,
@@ -100,8 +98,6 @@ fn Approval(
         };
         on_approve.run(task_id);
     };
-    // The buttons leave when the field unfolds, so the focus goes to the
-    // field.
     let ask = move |_| {
         is_asking.set(true);
         request_animation_frame(move || focus_field(note_ref));
@@ -169,7 +165,6 @@ fn Approval(
     }
 }
 
-/// The menu that moves a card to another lane without dragging it.
 #[component]
 fn CardMenu(
     task_id: &'static str,
@@ -211,16 +206,11 @@ fn CardMenu(
     }
 }
 
-/// What a card shows. A card keeps its lane while it lives: a task that
-/// changes lane is drawn by a new card in its new lane, so only its cost
-/// changes under it.
 #[component]
 pub fn TaskCardBody(
     #[prop(into)] task: Signal<Task>,
     #[prop(into, optional)] pressed: Signal<Option<&'static str>>,
-    /// The copy under the pointer shows the task and nothing to press.
-    #[prop(optional)]
-    is_overlay: bool,
+    #[prop(optional)] is_overlay: bool,
     #[prop(into, optional)] on_approve: Option<Callback<&'static str>>,
     #[prop(into, optional)] on_send_back: Option<Callback<(&'static str, String)>>,
     #[prop(into, optional)] on_move: Option<Callback<(&'static str, LaneId)>>,

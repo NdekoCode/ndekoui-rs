@@ -55,8 +55,6 @@ fn variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// Lets a row's content follow its signals while its key is the current
-/// one, and holds it still once the key changes.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -65,13 +63,9 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// An icon that becomes another: the old one shrinks out of focus while
-/// the new one settles. The leaving icon keeps what it showed.
 #[component]
 pub fn Swap(
-    /// Changes when the content becomes another one.
-    #[prop(into)]
-    swap_key: Signal<String>,
+    #[prop(into)] swap_key: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
@@ -97,7 +91,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(
     row_key: String,
@@ -110,13 +103,10 @@ fn SwapRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the key changes, before the content's own effects,
-    // so the leaving content never draws the next key's state.
     ImmediateEffect::new_scoped(move || {
         let is_current = swap_key.with(|current| *current == row_key);
         follow_or_hold(&held_owner, is_current);
     });
-    // The content draws under its own owner, so its effects hold with it.
     let content_view = content_owner.with(|| content());
     let drawn = OwnedView::new_with_owner(content_view, content_owner);
     view! {

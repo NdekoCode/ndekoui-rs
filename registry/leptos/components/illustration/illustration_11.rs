@@ -21,44 +21,31 @@ struct WheelPlace {
     location: GlobeLocation,
 }
 
-/// Where an option of the wheel stands: its `transform` and its opacity.
 struct Pose {
     transform: String,
     opacity: f64,
 }
 
-/// A point of the sphere of radius one: towards longitude zero, towards
-/// longitude 90 east, towards the north pole.
 type Direction = [f64; 3];
 
 const ITEM_PX: f64 = 36.0;
 
-/// The wheel is a drum: each item sits this many degrees further round it
-/// than the one before.
 const STEP_DEG: f64 = 22.0;
 
 const QUARTER_TURN_DEG: f64 = 90.0;
 
 const SMALLEST_SCALE: f64 = 0.72;
 
-/// A press becomes a drag once the pointer has moved this far: under it,
-/// it is a tap on a region.
 const DRAG_AFTER_PX: f64 = 4.0;
 
-/// Past its first or last region the wheel gives, a third as far as it is
-/// pulled.
 const GIVE_PAST_END: f64 = 0.35;
 
-/// How far a flick carries the wheel: where it would land after this long
-/// at the speed it was let go.
 const MOMENTUM_MS: f64 = 260.0;
 
 const HELD_STILL_MS: f64 = 80.0;
 
 const GLIDE_EASE_MS: f64 = 130.0;
 
-/// A frame that comes late, after a hidden tab, turns the wheel no further
-/// than this long would.
 const MAX_STEP_MS: f64 = 50.0;
 
 const SETTLED_WITHIN: f64 = 0.002;
@@ -67,15 +54,10 @@ const MAX_ECHOES: usize = 16;
 
 const EARTH_RADIUS_KM: f64 = 6371.0;
 
-/// A round trip over fibre covers about a hundred kilometres each way per
-/// millisecond, after a fixed cost at both ends.
 const FIXED_LATENCY_MS: f64 = 8.0;
 
 const KM_PER_ROUND_TRIP_MS: f64 = 50.0;
 
-/// How far to the side of the route the globe looks from. Seen from
-/// straight above the middle of the route, its arc lies edge on and reads
-/// as a straight line.
 const VIEW_ASIDE_DEG: f64 = 20.0;
 
 const OPTION_SELECTOR: &str = "[role=\"option\"]";
@@ -87,8 +69,6 @@ const BAND_CLASS: &str =
 
 const OPTION_CLASS: &str = "text-muted-foreground aria-selected:text-foreground absolute inset-x-0 top-1/2 -mt-[18px] flex h-9 cursor-pointer items-center justify-center text-[15px] font-medium transition-colors duration-150";
 
-/// `Math.round`: a half goes up, toward positive infinity, where Rust's
-/// `round` goes away from zero.
 fn js_round(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
@@ -124,7 +104,6 @@ fn pose_of(offset: f64) -> Pose {
     Pose { transform, opacity }
 }
 
-/// The pose as React writes its style object on the server.
 fn style_of(pose: &Pose) -> String {
     format!("transform:{};opacity:{}", pose.transform, pose.opacity)
 }
@@ -165,17 +144,11 @@ fn key_step_of(key: &str) -> Option<f64> {
     }
 }
 
-/// The wheel moves outside the reactive graph: a drag and a glide write the
-/// pose of every item to its element, and frames are asked for only while
-/// it turns. The component hears about it when another region reaches the
-/// centre.
 struct Wheel {
     me: Weak<RefCell<Wheel>>,
     host: HtmlElement,
     items: Vec<HtmlElement>,
     last_index: f64,
-    /// Indexes the wheel itself reported while it turned: the parent only
-    /// hands them back.
     echoes: Vec<usize>,
     position: f64,
     target: f64,
@@ -335,8 +308,6 @@ fn aim_at(wheel: &mut Wheel, index: f64, is_instant: bool) {
     wake(wheel);
 }
 
-/// The region under a tap. Items sit closer together towards the rims of
-/// the drum, so the height is read back as an angle.
 fn tapped_index_of(wheel: &Wheel, event: &PointerEvent) -> f64 {
     let rect = wheel.host.get_bounding_client_rect();
     let half_height = rect.height() / 2.0;
@@ -352,8 +323,6 @@ fn tapped_index_of(wheel: &Wheel, event: &PointerEvent) -> f64 {
     js_round(landing)
 }
 
-/// True for an index the wheel itself reported while it turned: the
-/// parent only hands it back.
 fn is_echo(wheel: &mut Wheel, index: usize) -> bool {
     let found = wheel.echoes.iter().position(|echo| *echo == index);
     let Some(at) = found else {
@@ -483,8 +452,6 @@ fn distance_km_of(from: GlobeLocation, to: GlobeLocation) -> f64 {
     EARTH_RADIUS_KM * angle
 }
 
-/// A rough round trip between two places, from the distance alone. It is
-/// an estimate for a demo, never a measure.
 fn latency_ms_of(from: GlobeLocation, to: GlobeLocation) -> f64 {
     let distance = distance_km_of(from, to);
     let travel = distance / KM_PER_ROUND_TRIP_MS;
@@ -524,8 +491,6 @@ fn scaled_of(direction: Direction, factor: f64) -> Direction {
     [x * factor, y * factor, z * factor]
 }
 
-/// A route with no length or no side has no direction there: it stays at
-/// zero instead of dividing by it.
 fn unit_of(direction: Direction) -> Direction {
     let [x, y, z] = direction;
     let flat = x.hypot(y);
@@ -546,8 +511,6 @@ fn cross_of(first: Direction, second: Direction) -> Direction {
     [x_up - x_down, y_up - y_down, z_up - z_down]
 }
 
-/// The pole of the circle the route runs along, taken on its southern
-/// side: looked at from there, the arc bows upwards.
 fn south_side_of(start: Direction, end: Direction) -> Direction {
     let across = cross_of(start, end);
     let pole = unit_of(across);
@@ -558,8 +521,6 @@ fn south_side_of(start: Direction, end: Direction) -> Direction {
     pole
 }
 
-/// Where the globe turns to: the middle of the route seen from a little to
-/// its south, so both ends stay in sight when they can.
 fn view_of(from: GlobeLocation, to: GlobeLocation) -> GlobeLocation {
     let start = direction_of(from);
     let end = direction_of(to);
@@ -575,7 +536,6 @@ fn view_of(from: GlobeLocation, to: GlobeLocation) -> GlobeLocation {
     location_of(view)
 }
 
-/// What the globe shows for the route to the region at the centre.
 #[derive(Clone, PartialEq)]
 struct Route {
     markers: Vec<GlobeMarker>,
@@ -609,8 +569,6 @@ fn route_of(region: &WheelPlace) -> Route {
     }
 }
 
-/// The region at `index`. The wheel and the tour only ever give an index
-/// of the list; one past it would read the last region.
 fn region_at(index: usize) -> &'static WheelPlace {
     let last = REGIONS.len() - 1;
     let bounded = index.min(last);
@@ -625,17 +583,9 @@ fn region_names() -> Vec<String> {
     REGIONS.iter().map(|place| place.name.to_string()).collect()
 }
 
-/// A wheel of server regions next to a globe: turning the wheel, by drag,
-/// tap, click or keys, draws the route from the visitor to the region at
-/// its centre and rolls the estimated round trip.
 #[component]
 fn RegionWheel(
-    /// The region at the centre of the wheel. The wheel glides to it when it
-    /// changes from outside.
-    #[prop(into)]
-    index: Signal<usize>,
-    /// Called as the wheel turns, each time another region reaches its
-    /// centre.
+    #[prop(into)] index: Signal<usize>,
     on_index_change: Callback<usize>,
 ) -> impl IntoView {
     let host_ref = NodeRef::<Div>::new();
@@ -644,7 +594,6 @@ fn RegionWheel(
     let is_still = use_prefers_reduced_motion();
     let base_id = use_id();
     let last_index = REGIONS.len() - 1;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(host) = host_ref.get() else {
             return;
@@ -891,9 +840,6 @@ fn announcement_of(index: usize) -> String {
     )
 }
 
-/// A wheel of server regions that turns a globe to the route from the
-/// visitor to the picked region, with an estimated round trip. It tours
-/// four regions while nobody takes over.
 #[component]
 pub fn Illustration11() -> impl IntoView {
     let index = RwSignal::new(START_INDEX);

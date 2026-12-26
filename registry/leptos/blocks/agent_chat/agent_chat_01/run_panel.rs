@@ -99,7 +99,6 @@ fn step_ids_of(plan: &[PlanStep]) -> Vec<String> {
     ids.collect()
 }
 
-/// The step with `id` as the run has it now.
 fn step_in(plan: &[PlanStep], id: &str) -> PlanStep {
     let found = plan.iter().find(|step| step.id == id);
     found.cloned().unwrap_or_default()
@@ -109,14 +108,12 @@ fn key_of_call(call: &ToolCall) -> String {
     call.id.clone()
 }
 
-/// The call as the run has it now, or as it was when it left.
 fn current_call_of(calls: &[ToolCall], fallback: &ToolCall) -> ToolCall {
     let found = calls.iter().find(|call| call.id == fallback.id);
     let current = found.unwrap_or(fallback);
     current.clone()
 }
 
-/// How many steps of the plan are done.
 pub fn done_steps_of(run: &RunSnapshot) -> usize {
     let done = run
         .plan
@@ -125,7 +122,6 @@ pub fn done_steps_of(run: &RunSnapshot) -> usize {
     done.count()
 }
 
-/// One step of the plan; its glyph swaps as its status moves on.
 #[component]
 fn PlanRow(step_id: String, plan: Signal<Vec<PlanStep>>) -> impl IntoView {
     let step = Memo::new(move |_| plan.with(|plan| step_in(plan, &step_id)));
@@ -146,7 +142,6 @@ fn PlanRow(step_id: String, plan: Signal<Vec<PlanStep>>) -> impl IntoView {
     }
 }
 
-/// A tool call, entering, at rest or leaving.
 #[component]
 fn CallItem(
     fallback: ToolCall,
@@ -178,8 +173,6 @@ fn CallItem(
     }
 }
 
-/// The calls of the run. Mounted with the first call, which then shows at
-/// rest; the later ones open in.
 #[component]
 fn CallList(calls: Signal<Vec<ToolCall>>, motion: Signal<PresenceMotion>) -> impl IntoView {
     let list = use_presence_list(calls, key_of_call, PresenceMode::Sync);
@@ -201,8 +194,6 @@ fn CallList(calls: Signal<Vec<ToolCall>>, motion: Signal<PresenceMotion>) -> imp
     }
 }
 
-/// The run beside the conversation: the cost so far, the run's status and
-/// time, the plan ticking and each tool call as it runs.
 #[component]
 pub fn RunPanel(
     #[prop(into)] run: Signal<RunSnapshot>,

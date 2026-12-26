@@ -20,8 +20,6 @@ fn projects() -> CheckboxTreeNode {
     CheckboxTreeNode::parent("all", "All projects", children)
 }
 
-/// Nested project boxes: a parent ticks or clears its whole branch and
-/// shows a mixed mark when only some of it is ticked.
 #[component]
 pub fn Checkbox18() -> impl IntoView {
     let id = use_id();

@@ -1,5 +1,3 @@
-//! The light that sweeps across the blocks of a skeleton.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -27,7 +25,6 @@ const BAND: &str = "pointer-events-none absolute inset-y-0 left-0 w-[280px] bg-[
 
 const RESIZE: &str = "resize";
 
-/// Whether the blocks below a scope show the light.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SweepLight {
     Sweeping,
@@ -74,7 +71,6 @@ fn cancel(animation: &JsValue) {
     let _ = method.call0(animation);
 }
 
-/// Starts the band's pass again from where its block now stands.
 fn restart_band(band: &Element, block: &Element, playing: &RefCell<Option<JsValue>>) {
     let previous = playing.borrow_mut().take();
     if let Some(previous) = previous {
@@ -102,7 +98,6 @@ fn restart_band(band: &Element, block: &Element, playing: &RefCell<Option<JsValu
     *playing.borrow_mut() = animation;
 }
 
-/// What a band runs while it is in the page.
 struct BandWatch {
     playing: Rc<RefCell<Option<JsValue>>>,
     observer: ResizeObserver,
@@ -146,14 +141,10 @@ fn watch_band(band: Element) -> Option<BandWatch> {
     })
 }
 
-/// Every band runs on the document timeline (start time 0), so all of them
-/// are at the same phase, and each is shifted by the left edge of its own
-/// block, so they draw one light across the page.
 #[component]
 fn SweepBand() -> impl IntoView {
     let band_ref = NodeRef::<Span>::new();
     let watch = StoredValue::new_local(None::<BandWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(band) = band_ref.get() else {
             return;
@@ -172,8 +163,6 @@ fn SweepBand() -> impl IntoView {
     view! { <span node_ref=band_ref aria-hidden="true" class=BAND></span> }
 }
 
-/// Lights the blocks below it while `is_active` and the reduced motion
-/// setting is off.
 #[component]
 pub fn SweepScope(#[prop(into)] is_active: Signal<bool>, children: Children) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -187,8 +176,6 @@ pub fn SweepScope(#[prop(into)] is_active: Signal<bool>, children: Children) -> 
     children()
 }
 
-/// A block of a skeleton, tinted, with the light of its scope passing over
-/// it.
 #[component]
 pub fn SweepBlock(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let given = use_context::<SweepContext>();

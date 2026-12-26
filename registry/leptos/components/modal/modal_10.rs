@@ -99,7 +99,6 @@ const SCHEDULE_LABELS: ActionLabels = ActionLabels {
     done: Cow::Borrowed("Scheduled"),
 };
 
-/// motion's transition for a `layout` change when the element names none.
 const CHIP_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const SLOT_CHIP: &str = concat!(
@@ -166,14 +165,12 @@ fn is_other(person: &&Person) -> bool {
     person.id != CURRENT_USER.id
 }
 
-/// The people of the team picked to attend, in the team's order.
 fn attendees_of(ids: &[&'static str]) -> Vec<Person> {
     let others = PEOPLE.iter().filter(is_other);
     let picked = others.filter(|person| ids.contains(&person.id));
     picked.copied().collect()
 }
 
-/// The people of the team who could still be invited.
 fn candidates_of(ids: &[&'static str]) -> Vec<Person> {
     let others = PEOPLE.iter().filter(is_other);
     let left = others.filter(|person| !ids.contains(&person.id));
@@ -418,8 +415,6 @@ fn ScheduleContent() -> impl IntoView {
     }
 }
 
-/// A meeting to schedule: attendees as chips, the free slots, a duration and
-/// the meeting link, summed up in one line.
 #[component]
 pub fn Modal10() -> impl IntoView {
     view! {

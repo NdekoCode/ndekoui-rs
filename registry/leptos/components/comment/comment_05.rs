@@ -67,8 +67,6 @@ fn resolved_by() -> String {
     format!("Resolved by {name}")
 }
 
-/// Focuses the last button of the thread: the one that shows it when it is
-/// folded, else the footer's.
 fn focus_last_button(section: &HtmlElement) {
     let Ok(buttons) = section.query_selector_all("button") else {
         return;
@@ -126,8 +124,6 @@ fn ThreadBody() -> impl IntoView {
     view! { <ul class="flex flex-col gap-3">{rows}</ul> }
 }
 
-/// A discussion thread that folds into one line once resolved, and can be
-/// peeked at or reopened.
 #[component]
 pub fn Comment05() -> impl IntoView {
     let state = RwSignal::new(ThreadState::Open);

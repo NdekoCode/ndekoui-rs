@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// An email field with its label above.
 #[component]
 pub fn Input01() -> impl IntoView {
     view! {

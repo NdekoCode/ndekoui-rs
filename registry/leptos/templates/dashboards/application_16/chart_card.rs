@@ -10,8 +10,6 @@ fn section_value_of(section: Option<SectionId>) -> Option<&'static str> {
     Some(section.value())
 }
 
-/// A card of the dashboard: a title named for assistive technology, a line under it, and the
-/// chart. A card a section of the sidebar scrolls to carries that section.
 #[component]
 pub fn ChartCard(
     title: &'static str,

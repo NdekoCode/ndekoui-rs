@@ -21,8 +21,6 @@ use super::motion_parts::{MorphText, Swap, fade_presence, height_presence_of};
 
 const INVALID_HINT: &str = "Enter an email address such as name@example.com";
 
-/// A card that names one kind of toast and holds the control that raises
-/// it.
 #[component]
 fn Tile(title: &'static str, line: &'static str, children: Children) -> impl IntoView {
     view! {
@@ -36,8 +34,6 @@ fn Tile(title: &'static str, line: &'static str, children: Children) -> impl Int
     }
 }
 
-/// An invite form: a valid address raises a success toast, an invalid one
-/// a message under the field.
 #[component]
 pub fn InviteTile() -> impl IntoView {
     let field_id = use_id();
@@ -109,7 +105,6 @@ fn show_save_failure() {
     toast::error("Couldn’t save the estimate", options);
 }
 
-/// A save that fails: the error toast says why and offers a retry.
 #[component]
 pub fn EstimateTile() -> impl IntoView {
     view! {
@@ -159,8 +154,6 @@ fn ready_title() -> impl IntoView {
     view! { <MorphText text=text /> }
 }
 
-/// An export that takes a moment: one toast shows it running, then
-/// becomes its result.
 #[component]
 pub fn ExportTile() -> impl IntoView {
     let is_exporting = RwSignal::new(false);
@@ -197,8 +190,6 @@ pub fn ExportTile() -> impl IntoView {
     }
 }
 
-/// The task row, or once archived the note that restores it: the row
-/// folds closed as it leaves, the note fades in its place.
 #[component]
 fn TaskPane(
     is_archived: bool,
@@ -241,7 +232,6 @@ fn TaskPane(
     .into_any()
 }
 
-/// A task archived at once, with an undo toast that brings it back.
 #[component]
 pub fn ArchiveTile() -> impl IntoView {
     let is_archived = RwSignal::new(false);

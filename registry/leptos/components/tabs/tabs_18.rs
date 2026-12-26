@@ -51,7 +51,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A primary line slides along the start edge of a tab column.
 #[component]
 pub fn Tabs18() -> impl IntoView {
     let tabs = move || {

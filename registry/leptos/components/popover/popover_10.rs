@@ -55,16 +55,12 @@ const POPUP: &str = "surface-raised flex w-[18.5rem] flex-col items-center gap-2
 const FLYING: &str =
     "pointer-events-none absolute top-0 left-0 z-[70] flex items-center justify-center text-xl";
 
-/// The message and where its caret stands, in UTF-16 units as the input
-/// counts them.
 #[derive(Clone, Debug, PartialEq)]
 struct Draft {
     text: String,
     caret: usize,
 }
 
-/// An emoji flying from the field to the caret, in the coordinates of the
-/// piece.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Flight {
     id: u32,
@@ -79,7 +75,6 @@ fn rest_draft() -> Draft {
     Draft { text, caret }
 }
 
-/// The byte where a caret stands, from its place in UTF-16 units.
 fn byte_of(text: &str, caret: usize) -> usize {
     let mut units = 0;
     for (byte, character) in text.char_indices() {
@@ -105,8 +100,6 @@ fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     found.dyn_into::<Function>().ok()
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON. It is
-/// `None` when the page refuses them.
 fn animate(element: &Element, keyframes: &str, options: &str) -> Option<JsValue> {
     let keyframes = JSON::parse(keyframes).ok()?;
     let options = JSON::parse(options).ok()?;
@@ -127,7 +120,6 @@ fn pixels_of(style: &web_sys::CssStyleDeclaration, name: &str) -> f64 {
     number.parse().unwrap_or(0.0)
 }
 
-/// How wide `text` is in the input's font, measured on a canvas.
 fn measured_width_of(input: &Element, text: &str) -> Option<f64> {
     let style = window().get_computed_style(input).ok()??;
     let weight = style.get_property_value("font-weight").ok()?;
@@ -153,8 +145,6 @@ fn measured_width_of(input: &Element, text: &str) -> Option<f64> {
     width.as_f64()
 }
 
-/// Where the caret stands inside the input: after its padding and border,
-/// past the text before it, less what the input scrolled.
 fn caret_offset_of(input: &HtmlInputElement, caret: usize) -> Cell {
     let Ok(Some(style)) = window().get_computed_style(input) else {
         return Cell::default();
@@ -175,8 +165,6 @@ fn caret_offset_of(input: &HtmlInputElement, caret: usize) -> Cell {
     }
 }
 
-/// The flight of an emoji from the centre of its button to the caret, in
-/// the coordinates of the piece.
 fn flight_path_of(
     input: NodeRef<InputElement>,
     root: NodeRef<Div>,
@@ -205,9 +193,6 @@ fn caret_of(input: NodeRef<InputElement>) -> Option<usize> {
     usize::try_from(caret).ok()
 }
 
-/// A message field with an emoji picker. Its emoji sit in a round field
-/// that a drag throws and the arrow keys walk; a picked emoji flies from
-/// the field to the caret and lands in the text there.
 #[component]
 pub fn Popover10() -> impl IntoView {
     let draft = RwSignal::new(rest_draft());
@@ -232,7 +217,6 @@ pub fn Popover10() -> impl IntoView {
         flights.update(|current| current.retain(|flight| flight.id != id));
         draft.update(|current| *current = with_inserted(current, glyph));
     });
-    // Places the ghost caret, shown while the popover holds the focus.
     Effect::new(move |_| {
         let caret = draft.with(|current| current.caret);
         let Some(ghost) = ghost_ref.get() else {
@@ -425,7 +409,6 @@ pub fn Popover10() -> impl IntoView {
     }
 }
 
-/// An emoji on its way from the field to the caret, landing after 420ms.
 #[component]
 fn FlyingEmoji(flight: Flight, on_landed: Callback<(u32, &'static str)>) -> impl IntoView {
     let element_ref = NodeRef::<Span>::new();
@@ -433,7 +416,6 @@ fn FlyingEmoji(flight: Flight, on_landed: Callback<(u32, &'static str)>) -> impl
     let half = FLIGHT_SIZE_PX / 2.0;
     let start_x = flight.from.x - half;
     let start_y = flight.from.y - half;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = element_ref.get() else {
             return;

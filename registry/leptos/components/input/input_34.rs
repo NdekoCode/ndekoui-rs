@@ -12,7 +12,6 @@ const MAX_LENGTH: usize = 50;
 
 const COUNTER: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2.5 text-xs tabular-nums peer-disabled:opacity-50";
 
-/// A headline field whose character count rolls up or down inside it.
 #[component]
 pub fn Input34() -> impl IntoView {
     let counter_id = use_id();

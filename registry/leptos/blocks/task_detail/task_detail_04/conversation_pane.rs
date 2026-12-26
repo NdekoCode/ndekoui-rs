@@ -26,8 +26,6 @@ const DOT_ROUND_SECONDS: f64 = 1.2;
 
 const LINEAR: CubicBezier = CubicBezier::new(0.0, 0.0, 1.0, 1.0);
 
-/// The look a dot has before it breathes, as motion's first keyframe
-/// writes it.
 const DOT_FIRST_STYLE: &str = "opacity:0.25";
 
 const CONTENT_HIDDEN: Target = Target {
@@ -35,7 +33,6 @@ const CONTENT_HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The new content of a row fades in; the old one goes at once.
 const CONTENT_FADE: PresenceMotion = PresenceMotion {
     initial: CONTENT_HIDDEN,
     animate: Target {
@@ -49,21 +46,18 @@ const CONTENT_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Someone answering, drawn as a typing row until the reply arrives.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Typing {
     pub id: String,
     pub author_id: &'static str,
 }
 
-/// A comment, or the place of one still being typed.
 #[derive(Clone, Debug, PartialEq)]
 struct CommentItem {
     comment: TaskComment,
     is_typing: bool,
 }
 
-/// A row of the conversation: a comment or a change made around it.
 #[derive(Clone, Debug, PartialEq)]
 enum Item {
     Comment(CommentItem),
@@ -82,7 +76,6 @@ fn event_item_of(event: &WorkEvent) -> Item {
     Item::Event(event.clone())
 }
 
-/// The typing row sorts after everything else.
 fn typing_item_of(typing: &Typing) -> Item {
     let placeholder = TaskComment {
         id: typing.id.clone(),
@@ -129,7 +122,6 @@ fn by_time_then_order(first: &Item, second: &Item) -> Ordering {
     by_time.then(by_order)
 }
 
-/// Comments and the changes made around them, in the order they happened.
 fn items_of(comments: &[TaskComment], events: &[WorkEvent], typing: Option<&Typing>) -> Vec<Item> {
     let comment_items = comments.iter().map(comment_item_of);
     let shown_events = events.iter().filter(is_shown_event);
@@ -154,8 +146,6 @@ fn live_event_of(item: &Item, id: &str) -> Option<WorkEvent> {
     Some(event.clone())
 }
 
-/// The change `first` started as, as the list holds it now, or as the row
-/// showed it last once it is gone.
 fn held_event_of(previous: Option<&WorkEvent>, items: &[Item], first: &WorkEvent) -> WorkEvent {
     let mut candidates = items.iter();
     let found = candidates.find_map(|item| live_event_of(item, &first.id));
@@ -176,8 +166,6 @@ fn live_entry_of(item: &Item, id: &str) -> Option<CommentItem> {
     Some(entry.clone())
 }
 
-/// The comment row `first` started as, as the list holds it now, or as the
-/// row showed it last once it is gone.
 fn held_entry_of(
     previous: Option<&CommentItem>,
     items: &[Item],
@@ -202,7 +190,6 @@ fn dot_plan(delay: f64) -> KeyframeLoop {
     KeyframeLoop::new(&values, timing)
 }
 
-/// A dot that breathes, a little after the one before it.
 #[component]
 fn TypingDot(delay: f64) -> impl IntoView {
     let looped = use_keyframe_loop(Signal::stored(dot_plan(delay)));
@@ -215,7 +202,6 @@ fn TypingDot(delay: f64) -> impl IntoView {
     }
 }
 
-/// Three dots that breathe in turn; still under reduced motion.
 #[component]
 fn TypingDots() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -276,7 +262,6 @@ fn content_view_of(entry: CommentItem) -> AnyView {
     .into_any()
 }
 
-/// What a comment row says: someone typing, or the comment itself.
 #[component]
 fn EntryContent(entry: CommentItem, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, CONTENT_FADE);
@@ -287,8 +272,6 @@ fn EntryContent(entry: CommentItem, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// One row that holds the typing state, then becomes the comment once it
-/// is sent.
 #[component]
 fn CommentEntry(
     entry: Memo<CommentItem>,
@@ -328,7 +311,6 @@ fn event_text_view_of(event: WorkEvent) -> impl IntoView + use<> {
     }
 }
 
-/// A change made around the comments, in small type.
 #[component]
 fn EventLine(event: Memo<WorkEvent>, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, FADE_PRESENCE);
@@ -345,8 +327,6 @@ fn EventLine(event: Memo<WorkEvent>, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// A row of the list; it follows its item, which a kept row of `For` does
-/// not see change.
 #[component]
 fn ItemRow(
     first: Item,
@@ -388,9 +368,6 @@ fn pane_class_of(class: &str) -> String {
     cn(&[PANE, class])
 }
 
-/// The comments of the task and the changes made around them, in the order
-/// they happened, with someone typing as they answer and the field to write
-/// to the team.
 #[component]
 pub fn ConversationPane(
     #[prop(into)] comments: Signal<Vec<TaskComment>>,

@@ -57,7 +57,6 @@ fn widget_of<ToggleWidget: Fn(&str, bool) + Copy + Send + Sync + 'static>(
     }
 }
 
-/// Checkboxes to pick widgets, with clear and apply.
 #[component]
 pub fn Popover01() -> impl IntoView {
     let shown_widgets: RwSignal<Vec<String>> = RwSignal::new(Vec::new());

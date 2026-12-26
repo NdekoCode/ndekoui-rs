@@ -26,7 +26,6 @@ fn step_of(step: usize) -> impl IntoView + use<> {
     }
 }
 
-/// Progress bars between two arrow buttons.
 #[component]
 pub fn Stepper08() -> impl IntoView {
     let current_step = RwSignal::new(2);

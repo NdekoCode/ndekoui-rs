@@ -3,21 +3,13 @@ use std::rc::Rc;
 
 use leptos::prelude::*;
 
-/// A frame that comes late, after a long task, moves the values no further
-/// than this would.
 const MAX_ELAPSED_S: f64 = 0.05;
 
-/// The spring is worked out in steps this short, so a stiff spring stays
-/// steady on a slow frame.
 const STEP_S: f64 = 1.0 / 120.0;
 
-/// How a follower moves.
 #[derive(Clone, Copy)]
 pub struct FollowerOptions {
-    /// How hard each value is pulled to its target: about 120 glides, 700
-    /// trails a pointer closely.
     pub stiffness: f64,
-    /// How close to its target a value counts as arrived, in its own unit.
     pub precision: f64,
 }
 
@@ -75,9 +67,6 @@ impl Springs {
     }
 }
 
-/// Values that follow their targets like a spring that does not bounce.
-/// Each frame hands them to `draw`, which writes them to the page; no frame
-/// is asked for once they have all arrived.
 #[derive(Clone)]
 pub struct Follower {
     springs: Rc<RefCell<Springs>>,
@@ -127,8 +116,6 @@ fn request_frame(springs: &Rc<RefCell<Springs>>) {
 }
 
 impl Follower {
-    /// Sends the values towards new targets. Frames run until every value
-    /// has arrived, then stop.
     pub fn follow(&self, targets: &[f64]) {
         let mut state = self.springs.borrow_mut();
         state.aim(targets);
@@ -141,8 +128,6 @@ impl Follower {
         request_frame(&self.springs);
     }
 
-    /// Puts the values on new targets at once and draws them, with no
-    /// movement.
     pub fn place(&self, targets: &[f64]) {
         self.stop();
         let mut state = self.springs.borrow_mut();
@@ -156,7 +141,6 @@ impl Follower {
         self.springs.borrow_mut().stiffness = stiffness;
     }
 
-    /// Asks for no more frames. The values stay where they are.
     pub fn stop(&self) {
         let frame = self.springs.borrow_mut().frame.take();
         if let Some(frame) = frame {
@@ -165,7 +149,6 @@ impl Follower {
     }
 }
 
-/// `count` values at 0 that follow their targets, drawn by `draw`.
 pub fn create_follower(
     count: usize,
     draw: impl Fn(&[f64]) + 'static,

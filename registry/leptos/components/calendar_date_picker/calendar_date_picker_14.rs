@@ -11,8 +11,6 @@ const CARD: &str =
 
 const WEEKS_BACK: i64 = 28;
 
-/// A month to pick one day, four weeks back at first, and a button back to
-/// the current month.
 #[component]
 pub fn CalendarDatePicker14() -> impl IntoView {
     let today = clock_today();

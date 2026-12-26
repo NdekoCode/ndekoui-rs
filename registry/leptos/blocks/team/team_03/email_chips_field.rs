@@ -1,6 +1,3 @@
-//! Addresses become chips on Enter, comma or space; a pasted list splits
-//! into chips.
-
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -70,7 +67,6 @@ const REMOVE: &str = "hover:bg-foreground/10 focus-visible:ring-ring/25 flex siz
 
 const INPUT: &str = "placeholder:text-muted-foreground/75 h-6 min-w-40 flex-1 bg-transparent px-1 text-base outline-none md:text-[13px]";
 
-/// The glyph a chip carries before its address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChipGlyph {
     Clock,
@@ -78,7 +74,6 @@ pub enum ChipGlyph {
     AlertCircle,
 }
 
-/// How a chip looks for what sending will do with its address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChipLook {
     pub color: &'static str,
@@ -86,7 +81,6 @@ pub struct ChipLook {
     pub hint: &'static str,
 }
 
-/// An address of the field with its look.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FieldChip {
     pub email: String,
@@ -118,7 +112,6 @@ fn last_email_of(chips: &[FieldChip]) -> Option<String> {
     Some(last.email.clone())
 }
 
-/// The characters that make a paste a list: spaces, commas, semicolons.
 fn is_list_separator(character: char) -> bool {
     let is_space = character.is_whitespace();
     let is_punctuation = character == ',' || character == ';';
@@ -134,8 +127,6 @@ fn same_keys(
     drawn_keys.eq(next_keys)
 }
 
-/// One address, scaling in and out while the others slide to their new
-/// places.
 #[component]
 fn EmailChip(
     first: FieldChip,
@@ -149,8 +140,6 @@ fn EmailChip(
     let email = first.email.clone();
     let first_look = first.look;
     let look_email = email.clone();
-    // A row keeps its first item: read the look anew, and keep the last one
-    // once the chip leaves.
     let look = Memo::new(move |previous: Option<&ChipLook>| {
         let found = chips.with(|all| look_by_email(all, &look_email));
         let kept = previous.copied().unwrap_or(first_look);
@@ -183,14 +172,10 @@ fn EmailChip(
     }
 }
 
-/// Addresses become chips on Enter, comma or space; a pasted list splits
-/// into chips.
 #[component]
 pub fn EmailChipsField(
     id: String,
-    /// The addresses, each with the look of what sending does with it.
-    #[prop(into)]
-    chips: Signal<Vec<FieldChip>>,
+    #[prop(into)] chips: Signal<Vec<FieldChip>>,
     #[prop(into)] draft: Signal<String>,
     #[prop(into)] is_invalid: Signal<bool>,
     described_by: String,
@@ -208,9 +193,6 @@ pub fn EmailChipsField(
         PresenceMode::Sync,
     );
     let drawn = RwSignal::new_local(list.rows());
-    // Effects run after mount, and never on the server. When a chip comes in
-    // or has left, the chips are measured before the page changes, then
-    // slide to their new places, as elements with `layout`.
     Effect::new(move |_| {
         let next = list.rows();
         let is_same = drawn.with_untracked(|rows| same_keys(rows, &next));

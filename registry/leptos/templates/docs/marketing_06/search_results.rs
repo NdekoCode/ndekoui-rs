@@ -9,7 +9,6 @@ use crate::components::lib::words::noun_of;
 
 use super::search::{MarkedPart, SearchResult, marked_parts_of, search_of, words_of};
 
-/// A mark keeps the browser's yellow unless its background is set.
 const MARK: &str = "bg-primary/15 text-foreground rounded-[3px]";
 
 const CLEAR: &str =
@@ -17,8 +16,6 @@ const CLEAR: &str =
 
 const RESULT: &str = "hover:bg-foreground/[0.04] flex flex-col gap-0.5 rounded-lg px-2 py-2 text-start transition-colors duration-100";
 
-/// What the results show: nothing before a word is typed, a way out when no page matches, or the
-/// list.
 #[derive(Clone, Copy, PartialEq)]
 enum Shown {
     Nothing,
@@ -43,7 +40,6 @@ fn part_of(part: MarkedPart) -> AnyView {
     view! { <span>{part.text}</span> }.into_any()
 }
 
-/// The text with each searched word marked.
 #[component]
 fn Marked(text: String, words: Vec<String>) -> impl IntoView {
     let parts = marked_parts_of(&text, &words);
@@ -149,8 +145,6 @@ fn results_of(
     .into_any()
 }
 
-/// The pages and sections that hold every typed word, best first, each with the words marked in
-/// its title and in a snippet of its text.
 #[component]
 pub fn SearchResults(
     #[prop(into)] query: Signal<String>,

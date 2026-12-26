@@ -97,7 +97,6 @@ fn spoken_story_of(index: usize) -> String {
     format!("{}, {} at {}", person.name, person.role, person.company)
 }
 
-/// The next person of every story, so a round ends on the first story and the loop shows no seam.
 fn rotation_steps_of(active_index: RwSignal<usize>) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for index in 0..STORIES.len() {
@@ -107,7 +106,6 @@ fn rotation_steps_of(active_index: RwSignal<usize>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// One story of the quote, fading in and out of its place.
 #[component]
 fn QuoteLayer(
     index: usize,
@@ -122,15 +120,8 @@ fn QuoteLayer(
     }
 }
 
-/// A portrait per customer beside their story: the stories turn on their own, a hover holds
-/// them, and a tab per person or the arrows choose one.
 #[component]
-pub fn Testimonials04(
-    /// Moves to the next story every few seconds until a person clicks, types or tabs into the
-    /// block.
-    #[prop(default = true)]
-    autoplay: bool,
-) -> impl IntoView {
+pub fn Testimonials04(#[prop(default = true)] autoplay: bool) -> impl IntoView {
     let active_index = RwSignal::new(0_usize);
     let is_hovered = RwSignal::new(false);
     let message = RwSignal::new(String::new());

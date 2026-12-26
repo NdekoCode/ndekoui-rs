@@ -76,7 +76,6 @@ fn theme_glyph_icon(key: &str) -> AnyView {
     }
 }
 
-/// A dark mode switch whose icon swaps the sun for the moon.
 #[component]
 pub fn Switch10() -> impl IntoView {
     let is_dark = RwSignal::new(false);
@@ -104,7 +103,6 @@ pub fn Switch10() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

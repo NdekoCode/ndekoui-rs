@@ -1,7 +1,3 @@
-//! The team, its members with their task and the time they tracked today,
-//! the tasks nobody holds and the invitations still waiting.
-
-/// Where a member stands right now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     Tracking,
@@ -10,7 +6,6 @@ pub enum Presence {
     Offline,
 }
 
-/// The kind of an issue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IssueType {
     Task,
@@ -19,7 +14,6 @@ pub enum IssueType {
     Epic,
 }
 
-/// Where a task stands on the board.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatusId {
     Backlog,
@@ -29,7 +23,6 @@ pub enum StatusId {
     Done,
 }
 
-/// What a member may do in the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     Manager,
@@ -37,7 +30,6 @@ pub enum Role {
     Viewer,
 }
 
-/// A task a member holds, or one nobody holds yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MemberTask {
     pub id: &'static str,
@@ -47,7 +39,6 @@ pub struct MemberTask {
     pub status: StatusId,
 }
 
-/// The time a member tracked today on one task.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ActivityEntry {
     pub task_id: &'static str,
@@ -56,7 +47,6 @@ pub struct ActivityEntry {
     pub minutes: u32,
 }
 
-/// A person of the team, with the task they hold and their day.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Member {
     pub id: &'static str,
@@ -70,7 +60,6 @@ pub struct Member {
     pub activity: Vec<ActivityEntry>,
 }
 
-/// An invitation sent and not taken yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Invitation {
     pub id: String,
@@ -97,7 +86,6 @@ pub fn role_label_of(role: Role) -> &'static str {
     }
 }
 
-/// The value a menu or a select carries for a role.
 pub fn role_value_of(role: Role) -> &'static str {
     match role {
         Role::Manager => "manager",
@@ -106,7 +94,6 @@ pub fn role_value_of(role: Role) -> &'static str {
     }
 }
 
-/// The role a menu or a select value names, if any.
 pub fn role_of(value: &str) -> Option<Role> {
     let roles = [Role::Manager, Role::Member, Role::Viewer];
     let mut matching = roles

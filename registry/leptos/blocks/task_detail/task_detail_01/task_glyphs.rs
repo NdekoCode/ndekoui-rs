@@ -19,7 +19,6 @@ fn pie_dash_of(share: f64) -> String {
     format!("{filled_text} {circumference_text}")
 }
 
-/// A ring with a pie that fills as the work moves on.
 #[component]
 fn StartedShape(share: f64) -> impl IntoView {
     view! {
@@ -74,7 +73,6 @@ fn glyph_style_of(status: StatusId) -> String {
     format!("color:{color}")
 }
 
-/// The shape and color of a status.
 #[component]
 pub fn StatusGlyph(#[prop(into)] status: Signal<StatusId>) -> impl IntoView {
     view! {
@@ -90,7 +88,6 @@ pub fn StatusGlyph(#[prop(into)] status: Signal<StatusId>) -> impl IntoView {
     }
 }
 
-/// One bar of the priority glyph: where it stands and how tall it is.
 struct PriorityBar {
     x: f64,
     height: f64,
@@ -182,7 +179,6 @@ fn priority_shape_of(priority: PriorityId) -> AnyView {
     view! { <g fill="currentColor">{drawn}</g> }.into_any()
 }
 
-/// The bars of a priority, or the urgent mark.
 #[component]
 pub fn PriorityGlyph(
     #[prop(into)] priority: Signal<PriorityId>,
@@ -209,7 +205,6 @@ fn type_glyph_of(kind: IssueTypeId) -> AnyView {
     }
 }
 
-/// The small colored plate that tells a task's type.
 #[component]
 pub fn IssueTypeGem(kind: IssueTypeId) -> impl IntoView {
     let meta = issue_type_of(kind);
@@ -226,7 +221,6 @@ pub fn IssueTypeGem(kind: IssueTypeId) -> impl IntoView {
     }
 }
 
-/// A person's face.
 #[component]
 pub fn PersonAvatar(person: Person, #[prop(optional)] class: &'static str) -> impl IntoView {
     let classes = cn(&["size-5 text-[9px]", class]);
@@ -241,8 +235,6 @@ fn stacked_avatar_of(person: Person) -> impl IntoView + use<> {
     view! { <PersonAvatar person=person class="ring-2 ring-card" /> }
 }
 
-/// Up to three faces, then the count of the others, ringed in the card's
-/// color.
 #[component]
 pub fn PeopleStack(people: Vec<Person>) -> impl IntoView {
     let shown_count = people.len().min(MAX_STACKED_PEOPLE);

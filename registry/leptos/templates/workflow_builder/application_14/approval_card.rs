@@ -21,8 +21,6 @@ fn is_on_card(event: &ev::KeyboardEvent) -> bool {
     target == current
 }
 
-/// What a step asks a person before the run goes on. It hangs from its step on the canvas and keeps
-/// its size whatever the zoom, so its two answers stay easy to press on a phone.
 #[component]
 pub fn ApprovalCard(
     #[prop(into)] step: Signal<ApprovalStep>,

@@ -19,7 +19,6 @@ fn clear_timer(timer: StoredValue<Option<TimeoutHandle>>) {
     }
 }
 
-/// Copies a text and says so for a moment.
 #[derive(Clone, Copy)]
 struct CopyAction {
     is_copied: RwSignal<bool>,
@@ -27,8 +26,6 @@ struct CopyAction {
 }
 
 impl CopyAction {
-    /// Puts `text` on the clipboard, then says it is copied for
-    /// `COPIED_RESET_MS`.
     fn copy(&self, text: &'static str) {
         let is_copied = self.is_copied;
         let timer = self.timer;
@@ -57,7 +54,6 @@ fn use_copy() -> CopyAction {
     CopyAction { is_copied, timer }
 }
 
-/// The glyph a copy button shows at rest.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CopyGlyph {
     #[default]
@@ -75,13 +71,10 @@ fn glyph_of(is_copied: bool, glyph: CopyGlyph) -> AnyView {
     view! { <CopyIcon /> }.into_any()
 }
 
-/// An icon button that copies a text; its icon becomes a check for a
-/// moment, and screen readers hear `announcement`.
 #[component]
 pub fn CopyIconButton(
     text: &'static str,
     #[prop(into)] label: String,
-    /// Announced once the text is on the clipboard.
     announcement: &'static str,
     #[prop(optional)] glyph: CopyGlyph,
     #[prop(into, optional)] class: MaybeProp<String>,

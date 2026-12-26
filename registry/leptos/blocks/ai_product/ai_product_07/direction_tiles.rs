@@ -9,7 +9,6 @@ use super::direction_art::DirectionArt;
 
 pub const ART_STYLE: &str = "border-radius:10px";
 
-/// motion's own transition for a `layoutId` that sets none.
 pub const ART_TRAVEL: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const TILE: &str = "focus-visible:ring-ring/25 flex w-full cursor-pointer flex-col gap-2 rounded-xl p-2 text-start transition-[background-color,opacity,scale] duration-200 ease-(--ease-out-strong) outline-none focus-visible:ring-[3px] active:scale-[0.97]";
@@ -24,7 +23,6 @@ fn tone_of(is_picked: bool, is_stepped_back: bool) -> &'static str {
     "bg-foreground/[0.04] hover:bg-foreground/[0.07]"
 }
 
-/// React writes a boolean ARIA state as its text.
 fn flag_of(is_on: bool) -> &'static str {
     if is_on {
         return "true";
@@ -32,8 +30,6 @@ fn flag_of(is_on: bool) -> &'static str {
     "false"
 }
 
-/// The art of a tile, which travels to the brief when the tile is picked
-/// and back when another one is, as motion's `layoutId`.
 #[component]
 fn TileArt(direction: &'static Direction, group: TravelGroup) -> impl IntoView {
     let part = group.part(direction.id.key());
@@ -89,8 +85,6 @@ fn DirectionTile(
     }
 }
 
-/// The four directions to start from. The picked one leaves an empty frame
-/// behind, and the others step back.
 #[component]
 pub fn DirectionTiles(
     picked_id: Signal<Option<DirectionId>>,

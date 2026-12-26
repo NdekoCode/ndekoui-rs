@@ -80,7 +80,6 @@ fn slots_view(has_error: Signal<bool>) -> impl IntoView {
     slots.collect_view()
 }
 
-/// The setup key to add to an app, then the first code it shows.
 #[component]
 fn SetupSteps(
     state: Signal<SecurityState>,
@@ -167,7 +166,6 @@ fn SetupSteps(
     }
 }
 
-/// Asks before two-step goes off: Escape keeps it on.
 #[component]
 fn TurnOffConfirm(on_keep: Callback<()>, on_confirm: Callback<()>) -> impl IntoView {
     let keep_on_escape = move |event: ev::KeyboardEvent| {
@@ -211,7 +209,6 @@ fn TurnOffConfirm(on_keep: Callback<()>, on_confirm: Callback<()>) -> impl IntoV
     }
 }
 
-/// The switch grows a setup panel under it; the first code turns it on.
 #[component]
 pub fn TwoStepCard(
     state: Signal<SecurityState>,

@@ -57,8 +57,6 @@ fn social_link_of(link: &SocialLink) -> impl IntoView + use<> {
     }
 }
 
-/// The brand with its tagline and a newsletter form that confirms in
-/// place, four columns of links, then the copyright and the social links.
 #[component]
 pub fn Footers01() -> impl IntoView {
     let categories = CATEGORIES.iter().map(category_of);

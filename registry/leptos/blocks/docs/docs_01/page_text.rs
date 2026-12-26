@@ -47,7 +47,6 @@ fn manual_lines_of(manager: Manager, format: TextFormat) -> Vec<String> {
     lines
 }
 
-/// The whole page as text, plain or in Markdown, with the commands of `manager`.
 pub fn page_text_of(manager: Manager, format: TextFormat) -> String {
     let init_command = format!("{} {INIT_ARGS}", runner_of(manager));
     let requirements = REQUIREMENTS.iter().map(|line| bullet_of(line, format));

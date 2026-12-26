@@ -32,8 +32,6 @@ fn button_label_of(is_running: bool) -> &'static str {
     "Send the message"
 }
 
-/// Where the person writes to the assistant: Enter sends while the field
-/// can send, and the button stops the run while it works.
 #[component]
 pub fn Composer(
     #[prop(into)] draft: Signal<String>,

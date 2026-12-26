@@ -8,13 +8,10 @@ pub enum BillingPeriod {
 pub struct Plan {
     pub id: &'static str,
     pub name: &'static str,
-    /// Per seat and per month, billed every month.
     pub monthly_seat_price: f64,
-    /// Per seat and per month, billed once a year.
     pub yearly_seat_price: f64,
     pub max_seats: f64,
     pub included_hours_per_seat: f64,
-    /// For each hour recorded past what the seats include.
     pub price_per_extra_hour: f64,
 }
 

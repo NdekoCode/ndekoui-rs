@@ -5,7 +5,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A card security code field.
 #[component]
 pub fn Input50() -> impl IntoView {
     let id = use_id();

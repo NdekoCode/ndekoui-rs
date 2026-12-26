@@ -21,9 +21,6 @@ use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_
 use crate::components::lib::speech_envelope::noise_at;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// A word, or an icon drawn from one SVG path in a square of `size` units,
-/// as an icon of 24 by 24 is. `label` says what the icon shows, read by
-/// screen readers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum GlyphShape {
     Word {
@@ -36,7 +33,6 @@ enum GlyphShape {
     },
 }
 
-/// Where the grid of characters sits in the art, in CSS pixels.
 #[derive(Clone, Copy, Debug, Default)]
 struct Layout {
     width: f64,
@@ -47,22 +43,16 @@ struct Layout {
     origin_y: f64,
 }
 
-/// The covered cells of a shape, from left to right, and how lit each one
-/// is.
 struct Field {
     cells: Vec<usize>,
     brightness: Vec<f64>,
 }
 
-/// How much of each cell the shape covers, and the size the word was drawn
-/// at.
 struct Coverage {
     cells: Vec<f64>,
     word_size: f64,
 }
 
-/// One character: it travels from where it was to its cell when the shape
-/// changes.
 #[derive(Clone, Copy, Debug, Default)]
 struct Traveller {
     from_x: f64,
@@ -75,8 +65,6 @@ struct Traveller {
     phase: f64,
 }
 
-/// Where a character stands, and how lit it is. A character a smaller
-/// shape has no cell for fades where it stood.
 #[derive(Clone, Copy, Debug, Default)]
 struct Spot {
     x: f64,
@@ -84,8 +72,6 @@ struct Spot {
     light: f64,
 }
 
-/// The characters of a swarm where they stand now, with their order from
-/// left to right.
 struct Standing {
     spots: Vec<Spot>,
     order: Vec<usize>,
@@ -130,23 +116,16 @@ const GLYPH_FONT_PX: f64 = 11.0;
 
 const GLYPH_FONT: &str = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
-/// A backing store above two device pixels a point costs four times the
-/// fill for a picture nobody sees sharper.
 const MAX_PIXEL_RATIO: f64 = 2.0;
 
-/// A word fills this share of the height of the art, less when it is long;
-/// an icon this share of its shorter side.
 const WORD_HEIGHT_SHARE: f64 = 0.78;
 
 const WORD_WIDTH_SHARE: f64 = 0.9;
 
 const ICON_SHARE: f64 = 0.86;
 
-/// A cell this much covered by the shape holds a character.
 const COVERED_FROM: f64 = 0.3;
 
-/// The light comes from the top left: a slope that faces it is lit, a slope
-/// that turns away is in shade.
 const LIGHT_ACROSS: f64 = -FRAC_1_SQRT_2;
 
 const LIGHT_DOWN: f64 = -FRAC_1_SQRT_2;
@@ -159,7 +138,6 @@ const SHIMMER: f64 = 0.08;
 
 const SHIMMER_HERTZ: f64 = 0.22;
 
-/// A band of light crosses the art from the top left every few seconds.
 const SWEEP_PERIOD_S: f64 = 5.5;
 
 const SWEEP_GAIN: f64 = 0.32;
@@ -180,23 +158,16 @@ const RIPPLE_LIFE_MS: f64 = 1300.0;
 
 const MORPH_MS: f64 = 760.0;
 
-/// Characters set off from left to right, the last this long after the
-/// first.
 const MORPH_SWEEP_MS: f64 = 260.0;
 
 const GHOST_FADE_MS: f64 = 320.0;
 
-/// While something moves the art draws thirty frames a second, and twenty
-/// while it only shimmers.
 const BUSY_FRAME_MS: f64 = 33.0;
 
 const IDLE_FRAME_MS: f64 = 50.0;
 
-/// A pointer that stopped this long ago only shimmers.
 const POINTER_SETTLED_MS: f64 = 400.0;
 
-/// A frame that comes late moves the shimmer no further than this long
-/// would.
 const LONGEST_STEP_MS: f64 = 100.0;
 
 const SAMPLES_ACROSS: usize = 4;
@@ -275,8 +246,6 @@ fn layout_of(width: f64, height: f64) -> Layout {
     }
 }
 
-/// The 2D context of a canvas, drawn on through its methods by name, as
-/// the crates bind no canvas drawing.
 struct Pen {
     context: JsValue,
 }
@@ -342,8 +311,6 @@ fn pen_of(canvas: &HtmlCanvasElement) -> Option<Pen> {
     Some(Pen { context })
 }
 
-/// A pen whose pixels are read back, which the browser keeps in memory
-/// for that.
 fn reading_pen_of(canvas: &HtmlCanvasElement) -> Option<Pen> {
     let options = Object::new();
     let key = JsValue::from_str("willReadFrequently");
@@ -359,7 +326,6 @@ fn canvas_made() -> Option<HtmlCanvasElement> {
     made.dyn_into::<HtmlCanvasElement>().ok()
 }
 
-/// A `Path2D` of the SVG path `data`.
 fn outline_of(data: &str) -> Option<JsValue> {
     let global = js_sys::global();
     let key = JsValue::from_str("Path2D");
@@ -377,8 +343,6 @@ fn word_size_of(tallest: f64, room: f64, measured: f64) -> f64 {
     tallest
 }
 
-/// Draws the word as large as the art allows and hands back its size, so
-/// the readable copy over the art can match it.
 fn draw_word(pen: &Pen, text: &str, width: f64, height: f64, family: &str) -> f64 {
     let tallest = height * WORD_HEIGHT_SHARE;
     let tallest_font = format!("600 {tallest}px {family}");
@@ -407,7 +371,6 @@ fn draw_icon(pen: &Pen, path: &str, size: f64, width: f64, height: f64) {
     let _ = pen.call_with("fill", &arguments);
 }
 
-/// Draws the shape and hands back the size of a word, or 0 for an icon.
 fn draw_shape(pen: &Pen, shape: GlyphShape, width: f64, height: f64, family: &str) -> f64 {
     match shape {
         GlyphShape::Word { text } => draw_word(pen, text, width, height, family),
@@ -427,16 +390,12 @@ fn pixels_of(pen: &Pen, width: f64, height: f64) -> Option<Vec<u8>> {
     Some(bytes.to_vec())
 }
 
-/// The pixel `sample` of `samples` across a cell takes, in a row or a
-/// column of cells of side `cell`.
 fn sample_of(index: usize, sample: usize, cell: f64, samples: usize) -> usize {
     let offset = ((sample as f64 + 0.5) * cell) / samples as f64;
     let place = index as f64 * cell + offset;
     place.floor() as usize
 }
 
-/// How much of each cell the shape covers, from 0 to 1, read from a
-/// drawing of it at the size of the grid.
 fn coverage_of(shape: GlyphShape, layout: &Layout, family: &str) -> Coverage {
     let width = layout.cols as f64 * CELL_W;
     let height = layout.rows as f64 * CELL_H;
@@ -491,8 +450,6 @@ fn coverage_at(coverage: &[f64], layout: &Layout, col: i64, row: i64) -> f64 {
     coverage[index as usize]
 }
 
-/// The shape as a gentle hill: each cell is the mean of its neighbours, so
-/// the slopes run over two or three cells.
 fn softened(coverage: &[f64], layout: &Layout) -> Vec<f64> {
     let mut soft = vec![0.0; coverage.len()];
     for row in 0..layout.rows {
@@ -511,8 +468,6 @@ fn softened(coverage: &[f64], layout: &Layout) -> Vec<f64> {
     soft
 }
 
-/// The covered cells, from left to right, each lit by how much its slope
-/// faces the light.
 fn field_of(coverage: &[f64], layout: &Layout) -> Field {
     let first_pass = softened(coverage, layout);
     let hill = softened(&first_pass, layout);
@@ -558,14 +513,12 @@ fn phase_of(index: usize) -> f64 {
     noise * TAU
 }
 
-/// How far a character has gone on its way to its cell, from 0 to 1.
 fn travel_of(traveller: &Traveller, since_morph: f64) -> f64 {
     let started = since_morph - traveller.delay;
     let progress = clamp_unit(started / MORPH_MS);
     ease_in_out(progress)
 }
 
-/// Where a character stands after `since_morph` of its travel.
 fn spot_of(traveller: &Traveller, since_morph: f64) -> Spot {
     let travel = travel_of(traveller, since_morph);
     let x = traveller.from_x + (traveller.to_x - traveller.from_x) * travel;
@@ -574,7 +527,6 @@ fn spot_of(traveller: &Traveller, since_morph: f64) -> Spot {
     Spot { x, y, light }
 }
 
-/// Every character standing in its cell at once, with no travel.
 fn settled_swarm_of(field: &Field, layout: &Layout) -> Vec<Traveller> {
     let mut swarm = Vec::with_capacity(field.cells.len());
     for (index, cell) in field.cells.iter().enumerate() {
@@ -603,8 +555,6 @@ fn left_to_right(first: &Spot, second: &Spot) -> Ordering {
     across.then(down)
 }
 
-/// Where each character of a swarm stands now, and how lit it is, sorted
-/// from left to right.
 fn standing_of(swarm: &[Traveller], since_morph: f64) -> Standing {
     let mut spots = Vec::with_capacity(swarm.len());
     for traveller in swarm {
@@ -615,10 +565,6 @@ fn standing_of(swarm: &[Traveller], since_morph: f64) -> Standing {
     Standing { spots, order }
 }
 
-/// The characters of the old shape set off for the cells of the new one,
-/// the leftmost to the leftmost, so the shape re-forms across rather than
-/// in a scramble. When the new shape has more cells, some characters split
-/// in two; when it has fewer, the ones left over fade where they stand.
 fn morphed_swarm_of(
     current: &[Traveller],
     since_morph: f64,
@@ -724,8 +670,6 @@ fn font_family_of(element: &HtmlElement) -> String {
     styles.get_property_value("font-family").unwrap_or_default()
 }
 
-/// A canvas holds the colours it was drawn with: it is told when the theme
-/// of the page changes.
 fn theme_watch_of(on_change: &Closure<dyn Fn()>) -> Option<MutationObserver> {
     let function = on_change.as_ref().unchecked_ref();
     let observer = MutationObserver::new(function).ok()?;
@@ -774,8 +718,6 @@ fn ripple_at(ripples: &[Ripple], now: f64, x: f64, y: f64) -> f64 {
     total
 }
 
-/// Copies one character of the atlas, from its row at `source_y`, onto the
-/// cell at `x`, `y`.
 fn stamp(pen: &Pen, atlas: &Atlas, alpha: f64, source_x: f64, source_y: f64, x: f64, y: f64) {
     let source_width = CELL_W * atlas.ratio;
     let source_height = CELL_H * atlas.ratio;
@@ -829,11 +771,6 @@ fn overlay_font_of(shape: GlyphShape, size: f64) -> String {
     format!("{rounded}px")
 }
 
-/// The art on its canvas. It owns every frame: the component hands it a
-/// shape and whether it may play, and it asks for frames only while it
-/// plays, thirty a second while something moves and twenty while it only
-/// shimmers, none off screen. Under reduced motion it draws a still frame
-/// on each change.
 struct Engine {
     canvas: HtmlCanvasElement,
     host: HtmlElement,
@@ -872,8 +809,6 @@ fn rebuild_atlas(engine: &mut Engine) {
     engine.atlas = atlas_of(&engine.glyphs, &inks.ink, &inks.lit);
 }
 
-/// A zoom changes the ratio without resizing the box: frames keep the
-/// ratio the canvas was sized with until the next resize.
 fn size_canvas(engine: &mut Engine) {
     engine.backing_ratio = pixel_ratio_of();
     let width = (engine.layout.width * engine.backing_ratio).round() as u32;
@@ -1000,8 +935,6 @@ fn schedule_in(shared: &SharedEngine, wait: f64) {
     shared.borrow_mut().timer = scheduled.ok();
 }
 
-/// Draws the frame at `now`, and gives how long to wait for the next one
-/// while the art plays.
 fn advance(engine: &mut Engine, now: f64) -> Option<f64> {
     engine.frame = None;
     let elapsed = (now - engine.last_frame_at).max(0.0);
@@ -1034,8 +967,6 @@ fn start(shared: &SharedEngine) {
     request_tick(shared);
 }
 
-/// How long until the next frame the cap allows, or nothing when a frame
-/// is already on its way.
 fn wake_wait_of(engine: &Engine) -> Option<f64> {
     if engine.frame.is_some() {
         return None;
@@ -1045,9 +976,6 @@ fn wake_wait_of(engine: &Engine) -> Option<f64> {
     Some(wait.max(0.0))
 }
 
-/// Something changed: the next frame comes as soon as the cap allows, so a
-/// pointer moving at the rate of the screen draws thirty frames a second
-/// at most, the still frame of reduced motion too.
 fn wake(shared: &SharedEngine) {
     let wait = wake_wait_of(&shared.borrow());
     if let Some(wait) = wait {
@@ -1072,8 +1000,6 @@ fn repaint(shared: &SharedEngine) {
     wake(shared);
 }
 
-/// Sends the characters to the cells of `next`, or settles them there at
-/// once under reduced motion. False when the shape is the same.
 fn reshape(engine: &mut Engine, next: GlyphShape) -> bool {
     let next_key = shape_key_of(next);
     if next_key == engine.shape_key {
@@ -1103,7 +1029,6 @@ fn set_shape(shared: &SharedEngine, next: GlyphShape) {
     }
 }
 
-/// True when the frames start again.
 fn switch_playing(engine: &mut Engine, next: bool) -> bool {
     if next == engine.is_playing {
         return false;
@@ -1116,8 +1041,6 @@ fn switch_playing(engine: &mut Engine, next: bool) -> bool {
     false
 }
 
-/// The engine is born with the first value, so hearing it again must not
-/// cancel the frame it asked for.
 fn set_playing(shared: &SharedEngine, next: bool) {
     let should_start = switch_playing(&mut shared.borrow_mut(), next);
     if should_start {
@@ -1148,7 +1071,6 @@ fn ripple(shared: &SharedEngine, x: f64, y: f64) {
     wake(shared);
 }
 
-/// A point given in shares of the art, in pixels of its box.
 fn place_of(shared: &SharedEngine, across: f64, down: f64) -> (f64, f64) {
     let engine = shared.borrow();
     let width = f64::from(engine.host.client_width());
@@ -1156,7 +1078,6 @@ fn place_of(shared: &SharedEngine, across: f64, down: f64) -> (f64, f64) {
     (across * width, down * height)
 }
 
-/// Where a pointer event lands in the box of the art.
 fn place_of_event(shared: &SharedEngine, event: &PointerEvent) -> (f64, f64) {
     let engine = shared.borrow();
     let rect = engine.host.get_bounding_client_rect();
@@ -1202,8 +1123,6 @@ fn engine_of(
     }
 }
 
-/// The engine while the art is on the page, with what watches its box and
-/// the theme: dropping it stops its frames and its watchers.
 struct GlyphRun {
     shared: SharedEngine,
     resizer: ResizeObserver,
@@ -1261,8 +1180,6 @@ fn shared_of(run: &Option<GlyphRun>) -> Option<SharedEngine> {
     Some(Rc::clone(&run.shared))
 }
 
-/// Lights the art from outside, for a demonstration: React's imperative
-/// handle. It holds the engine while the art shows.
 #[derive(Clone, Copy)]
 struct GlyphArtHandle {
     run: StoredValue<Option<GlyphRun>, LocalStorage>,
@@ -1279,8 +1196,6 @@ impl GlyphArtHandle {
         found.flatten()
     }
 
-    /// Lights the characters around a point given in shares of the art, as
-    /// a pointer there would.
     fn point_at(&self, across: f64, down: f64) {
         let Some(shared) = self.engine() else {
             return;
@@ -1296,7 +1211,6 @@ impl GlyphArtHandle {
         release(&shared);
     }
 
-    /// Sends a ripple from a point given in shares of the art.
     fn ripple(&self, across: f64, down: f64) {
         let Some(shared) = self.engine() else {
             return;
@@ -1353,13 +1267,6 @@ fn canvas_class_of(shape: GlyphShape) -> &'static str {
     WORD_CANVAS_CLASS
 }
 
-/// A word or an icon drawn in characters on one canvas, lit from the top
-/// left: slopes that face the light take dense characters in the brand
-/// ink, slopes in shade take faint ones, and a band of light crosses it
-/// now and then. A new shape sends the characters travelling to their new
-/// cells; the pointer lights the characters near it and a press sends a
-/// ripple. A word stays in the page as text that can be selected and read;
-/// an icon is read by its label.
 #[component]
 fn GlyphArt(#[prop(into)] shape: Signal<GlyphShape>, handle: GlyphArtHandle) -> impl IntoView {
     let seen = use_play_while_seen::<Div>();
@@ -1368,7 +1275,6 @@ fn GlyphArt(#[prop(into)] shape: Signal<GlyphShape>, handle: GlyphArtHandle) -> 
     let is_still = seen.is_still;
     let canvas_ref = NodeRef::<Canvas>::new();
     let overlay_ref = NodeRef::<Span>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let still = is_still.get();
         let Some(canvas) = canvas_ref.get() else {
@@ -1383,7 +1289,6 @@ fn GlyphArt(#[prop(into)] shape: Signal<GlyphShape>, handle: GlyphArtHandle) -> 
         let current = shape.get_untracked();
         let playing = is_playing.get_untracked();
         let started = GlyphRun::start(canvas, host.into(), overlay.into(), current, still, playing);
-        // Setting the new run drops the last one, which stops it.
         handle.run.set_value(started);
     });
     Effect::new(move |_| {
@@ -1486,7 +1391,6 @@ fn choices() -> Vec<Segment> {
     ]
 }
 
-/// A pointer passing across the middle of the art from left to right.
 const PASS: [f64; 6] = [0.18, 0.3, 0.42, 0.54, 0.66, 0.78];
 
 const PASS_STEP_MS: f64 = 110.0;
@@ -1536,9 +1440,6 @@ fn play_beat(beat: GlyphBeat, choice: RwSignal<ShapeChoice>, art: GlyphArtHandle
     }
 }
 
-/// A word, a bolt and a drop drawn in characters that travel from one
-/// shape to the next, lit by the pointer and rippled by a press. It shows
-/// itself while nobody points at it.
 #[component]
 pub fn TextEffect04() -> impl IntoView {
     let choice = RwSignal::new(ShapeChoice::Word);
@@ -1562,8 +1463,6 @@ pub fn TextEffect04() -> impl IntoView {
         let hovered = is_hovered.get();
         !autoplaying && !hovered
     });
-    // A light the demonstration's pointer left on the art goes out once a
-    // person takes over.
     Effect::new(move |_| {
         if is_demo_stopped.get() {
             art.release();

@@ -27,7 +27,6 @@ fn save_state_of(is_saving: bool) -> MorphState {
     MorphState::Idle
 }
 
-/// A card face drawn with the page's own materials: the network's mark, a chip, the last digits.
 #[component]
 fn CardFace(card: Memo<Card>) -> impl IntoView {
     let brand_key = Signal::derive(move || card.get().brand.name().to_string());

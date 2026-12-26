@@ -27,8 +27,6 @@ use super::parts::lab_tile::LabTile;
 use super::parts::labs::LabId;
 use super::parts::use_container_width::container_width_of;
 
-/// Below this width of the piece, the panel opens under the chat instead
-/// of beside it.
 const SPLIT_MIN_WIDTH: f64 = 640.0;
 
 const CHAT_MIN_PX: f64 = 200.0;
@@ -43,12 +41,8 @@ const SHIFT_STEP: f64 = 10.0;
 
 const APPLYING_MS: u64 = 800;
 
-/// The root's border box until it is measured: the 880 px the piece is
-/// laid out for, plus the root's padding.
 const FALLBACK_WIDTH: f64 = 904.0;
 
-/// The root's `p-3` on both sides: the measure reads its border box, and
-/// the layout follows its content box.
 const ROOT_PADDING_PX: f64 = 24.0;
 
 const THUMB: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ring-foreground/10 dark:bg-foreground/[0.09] dark:ring-foreground/15";
@@ -78,7 +72,6 @@ const HANDLE_GRIP: &str = "keycap-3d text-muted-foreground relative flex h-7 w-3
 
 const TITLE: &str = "pallet-fee-notice.md";
 
-/// A version of the artifact: its lines of Markdown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct ArtifactVersion {
     id: &'static str,
@@ -126,8 +119,6 @@ const VERSIONS: [ArtifactVersion; 3] = [
     },
 ];
 
-/// A turn of the conversation. An answer names the version it wrote; a
-/// question of the user names none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct ChatTurn {
     id: &'static str,
@@ -175,15 +166,12 @@ enum LineKind {
     Removed,
 }
 
-/// A line of the document, marked as kept, added or removed against the
-/// version before.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct DiffLine {
     kind: LineKind,
     text: &'static str,
 }
 
-/// What the document shows: a version, plainly or against the one before.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct PanelContent {
     version: ArtifactVersion,
@@ -191,7 +179,6 @@ struct PanelContent {
     is_diffing: bool,
 }
 
-/// The share of the split the panel may take, in percent.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Bounds {
     min: f64,
@@ -276,8 +263,6 @@ fn diff_line(kind: LineKind, text: &'static str) -> DiffLine {
     DiffLine { kind, text }
 }
 
-/// For each pair of positions, how many lines the rest of both versions
-/// have in common.
 fn common_lengths(before: &[&str], after: &[&str]) -> Vec<Vec<usize>> {
     let width = after.len() + 1;
     let height = before.len() + 1;
@@ -298,8 +283,6 @@ fn common_lengths(before: &[&str], after: &[&str]) -> Vec<Vec<usize>> {
     table
 }
 
-/// The lines of `after` against `before`: kept, added or removed, along
-/// their longest common run.
 fn line_diff_of(before: &[&'static str], after: &[&'static str]) -> Vec<DiffLine> {
     let table = common_lengths(before, after);
     let mut lines = Vec::new();
@@ -351,7 +334,6 @@ fn lines_of(content: PanelContent) -> Vec<DiffLine> {
     line_diff_of(previous.lines, content.version.lines)
 }
 
-/// The text of a `# heading` line, without its mark.
 fn heading_text_of(text: &'static str) -> Option<&'static str> {
     let rest = text.strip_prefix('#')?;
     let trimmed = rest.trim_start();
@@ -416,7 +398,6 @@ fn version_of(id: &str) -> Option<ArtifactVersion> {
     VERSIONS.into_iter().find(|version| version.id == id)
 }
 
-/// The version at `index`, or the first one when there is none.
 fn version_at(index: Option<usize>) -> ArtifactVersion {
     let found = index.and_then(|index| VERSIONS.get(index));
     found.copied().unwrap_or(VERSIONS[0])
@@ -470,8 +451,6 @@ fn step_of(is_shift: bool) -> f64 {
     KEY_STEP
 }
 
-/// The width a key asks the panel for, or none for a key the handle does
-/// not take.
 fn key_target_of(key: &str, percent: f64, step: f64, bounds: Bounds) -> Option<f64> {
     match key {
         "ArrowLeft" => Some(percent + step),
@@ -482,8 +461,6 @@ fn key_target_of(key: &str, percent: f64, step: f64, bounds: Bounds) -> Option<f
     }
 }
 
-/// The width the layout follows: the root's content box, or the fallback
-/// until the root is measured.
 fn content_width_of(size: Option<MeasuredSize>) -> f64 {
     let border_width = container_width_of(size, FALLBACK_WIDTH);
     border_width - ROOT_PADDING_PX
@@ -527,7 +504,6 @@ fn handle_of(event: &ev::PointerEvent) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// Lets go of a pointer the handle holds.
 fn release_pointer(event: &ev::PointerEvent) {
     let Some(handle) = handle_of(event) else {
         return;
@@ -539,7 +515,6 @@ fn release_pointer(event: &ev::PointerEvent) {
     }
 }
 
-/// The text of a line: a heading without its mark, or a plain line.
 fn line_text_of(text: &'static str) -> AnyView {
     if let Some(heading) = heading_text_of(text) {
         return view! {
@@ -550,8 +525,6 @@ fn line_text_of(text: &'static str) -> AnyView {
     view! { <span class="min-w-0 text-[13px] leading-6">{text}</span> }.into_any()
 }
 
-/// A text, or none when it is empty, so the element holds no text at all,
-/// as React draws an empty string.
 fn text_of(text: &'static str) -> Option<&'static str> {
     if text.is_empty() {
         return None;
@@ -559,7 +532,6 @@ fn text_of(text: &'static str) -> Option<&'static str> {
     Some(text)
 }
 
-/// A line of the document, with its mark when changes show.
 #[component]
 fn DocumentLine(line: DiffLine, shows_gutter: bool) -> impl IntoView {
     let tone = line_tone_of(line.kind);
@@ -587,8 +559,6 @@ fn DocumentLine(line: DiffLine, shows_gutter: bool) -> impl IntoView {
     }
 }
 
-/// The document of one version, swapped in when the version or the
-/// changes view changes.
 #[component]
 fn DocumentLines(
     content: PanelContent,
@@ -609,7 +579,6 @@ fn DocumentLines(
     }
 }
 
-/// The check beside the version that was applied.
 #[component]
 fn AppliedCheck(is_applied: Signal<bool>) -> impl IntoView {
     let presence = use_presence(is_applied, CHECK_POP);
@@ -626,7 +595,6 @@ fn AppliedCheck(is_applied: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// A version to pick, marked once applied.
 #[component]
 fn VersionItem(
     version: ArtifactVersion,
@@ -646,8 +614,6 @@ fn VersionItem(
     }
 }
 
-/// The artifact: its versions, a way to apply one, and its lines, marked
-/// against the version before when changes show.
 #[component]
 fn ArtifactPanel(
     id: String,
@@ -783,8 +749,6 @@ fn ArtifactPanel(
     }
 }
 
-/// One turn of the conversation: a question, or an answer with the chip
-/// of the version it wrote.
 #[component]
 fn TurnRow(
     turn: ChatTurn,
@@ -831,7 +795,6 @@ fn TurnRow(
     .into_any()
 }
 
-/// The conversation that wrote the artifact.
 #[component]
 fn ChatColumn(
     version_id: Signal<&'static str>,
@@ -856,8 +819,6 @@ fn ChatColumn(
     }
 }
 
-/// A separator in the window splitter pattern: its value is the width of
-/// the artifact panel.
 #[component]
 fn ResizeHandle(
     percent: Signal<f64>,
@@ -938,8 +899,6 @@ fn ResizeHandle(
     }
 }
 
-/// A chat beside the artifact it writes, split by a handle that resizes
-/// the panel; on a narrow piece the panel opens under the chat.
 #[component]
 pub fn Answer06() -> impl IntoView {
     let version_id = RwSignal::new("v3");

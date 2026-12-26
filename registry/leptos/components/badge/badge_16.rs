@@ -13,8 +13,6 @@ use super::parts::seal_ring::{TOP_EM, js_round, ring_of};
 use super::parts::use_hover::use_hover;
 use super::parts::use_play_while_seen::use_play_while_seen;
 
-/// The ring is one turn long at normal speed over this many seconds, and
-/// the speed it turns at is a playback rate of it.
 const TURN_SECONDS: f64 = 60.0;
 
 const DEFAULT_SECONDS_PER_TURN: f64 = 28.0;
@@ -26,9 +24,6 @@ const SEAL_CLASS: &str =
 
 const RING_CLASS: &str = "absolute inset-0 select-none *:absolute *:top-[calc(50%-var(--r))] *:left-[calc(50%-0.5em)] *:h-(--r) *:w-[1em] *:origin-bottom *:text-center *:leading-none";
 
-/// The letters stand in a ring that has the size of the seal's text. When
-/// a long phrase makes them smaller, the ring is given the smaller text
-/// size and the top of the letters is measured in it.
 fn ring_style_of(scale: f64) -> String {
     let size = js_round(scale * 1000.0) / 1000.0;
     let top = js_round((TOP_EM / size) * 1000.0) / 1000.0;
@@ -45,14 +40,12 @@ fn rate_of(seconds_per_turn: f64) -> f64 {
     TURN_SECONDS / seconds_per_turn
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Calls the method `name` of `object` with `argument`, when it has one.
 fn call_method(object: &JsValue, name: &str, argument: &JsValue) {
     let Some(method) = method_of(object, name) else {
         return;
@@ -60,8 +53,6 @@ fn call_method(object: &JsValue, name: &str, argument: &JsValue) {
     let _ = method.call1(object, argument);
 }
 
-/// One turn of the ring, repeated without end and paused, as
-/// `element.animate(TURN_KEYFRAMES, { duration, iterations: Infinity })`.
 fn start_turn(element: &Element) -> Option<JsValue> {
     let keyframes = JSON::parse(TURN_KEYFRAMES).ok()?;
     let options = Object::new();
@@ -75,7 +66,6 @@ fn start_turn(element: &Element) -> Option<JsValue> {
     Some(animation)
 }
 
-/// Sets the speed of the turn without a jump, then plays or holds it.
 fn steer(animation: &JsValue, rate: f64, should_turn: bool) {
     let rate = JsValue::from_f64(rate);
     call_method(animation, "updatePlaybackRate", &rate);
@@ -86,20 +76,11 @@ fn steer(animation: &JsValue, rate: f64, should_turn: bool) {
     call_method(animation, "pause", &JsValue::UNDEFINED);
 }
 
-/// A round seal in one colour: a line of text turns slowly round a label
-/// that stays still. The ring is one element turned by a transform that the
-/// browser runs off the main thread, and it holds wherever nobody can read
-/// it. The seal is read as one image.
 #[component]
 fn Seal(
-    /// The line that turns round the ring.
     text: &'static str,
-    /// The word at the centre, which stays still.
     label: &'static str,
-    /// How long one full turn takes, in seconds.
     seconds_per_turn: Signal<f64>,
-    /// Stops the ring. It also holds off screen, in a hidden tab, under the
-    /// pointer and under reduced motion.
     is_turning: Signal<bool>,
 ) -> impl IntoView {
     let seen = use_play_while_seen::<Span>();
@@ -116,7 +97,6 @@ fn Seal(
         is_shown && is_on && is_free
     });
     let rate = Signal::derive(move || rate_of(seconds_per_turn.get()));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let chosen_rate = rate.get();
         let turns = should_turn.get();
@@ -177,7 +157,6 @@ fn Seal(
     }
 }
 
-/// How fast the seal turns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pace {
     Calm,
@@ -216,14 +195,10 @@ fn seconds_per_turn_of(pace: Pace) -> f64 {
     }
 }
 
-/// Long enough at each pace for the difference to be seen before the
-/// demonstration goes round again.
 const CALM_SHOWN_MS: f64 = 6000.0;
 
 const QUICK_SHOWN_MS: f64 = 5000.0;
 
-/// A seal whose ring of text turns round its label, calm then quick on its
-/// own until a pointer rests on it, or at the pace a person picks.
 #[component]
 pub fn Badge16() -> impl IntoView {
     let pace = RwSignal::new(Pace::Calm);

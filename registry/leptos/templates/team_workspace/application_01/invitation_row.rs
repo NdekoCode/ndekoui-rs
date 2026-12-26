@@ -1,5 +1,3 @@
-//! A pending invitation: not a member yet, so its outline is dashed.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -24,7 +22,6 @@ fn sent_key_of(sent_label: &&'static str) -> &'static str {
     sent_label
 }
 
-/// The sent line: sending again swaps it for the new one in place.
 #[component]
 fn SentLine(
     sent_label: &'static str,
@@ -39,7 +36,6 @@ fn SentLine(
     }
 }
 
-/// A pending invitation: not a member yet, so its outline is dashed.
 #[component]
 pub fn InvitationRow(
     #[prop(into)] invitation: Signal<Invitation>,

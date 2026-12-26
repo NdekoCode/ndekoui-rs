@@ -8,7 +8,6 @@ use super::people::{Person, Presence};
 
 const BADGE_STROKE: f64 = 2.75;
 
-/// How a presence reads and looks on an avatar.
 struct PresenceMeta {
     label: &'static str,
     color: &'static str,
@@ -56,7 +55,6 @@ fn presence_meta_of(presence: Presence) -> PresenceMeta {
     }
 }
 
-/// The size of a person's avatar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AvatarSize {
     Xs,
@@ -90,15 +88,11 @@ const BADGE_RING: &str = "absolute -right-0.5 -bottom-0.5 flex rounded-full bg-[
 
 const BADGE: &str = "chip-3d flex items-center justify-center rounded-full";
 
-/// A person's avatar, with their presence as a small glyph when given.
 #[component]
 pub fn PersonAvatar(
     person: Person,
     #[prop(optional)] size: AvatarSize,
-    /// Drawn as a small glyph on the avatar, never as a plain dot; its
-    /// label is read by screen readers.
-    #[prop(optional)]
-    presence: Option<Presence>,
+    #[prop(optional)] presence: Option<Presence>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let classes = move || {

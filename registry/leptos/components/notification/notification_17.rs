@@ -13,7 +13,6 @@ const LINK: &str = concat!(
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
 );
 
-/// Who invited you to what, with Accept or Decline.
 #[component]
 pub fn Notification17() -> impl IntoView {
     let is_visible = RwSignal::new(true);

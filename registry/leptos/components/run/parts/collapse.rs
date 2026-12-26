@@ -16,8 +16,6 @@ const CLOSED: Target = Target {
     ..Target::NONE
 };
 
-/// The closed look, which the panel keeps while its content stays in the
-/// page.
 const CLOSED_STYLE: &str = "height:0px;opacity:0";
 
 const MOTION: PresenceMotion = PresenceMotion {
@@ -43,8 +41,6 @@ fn motion_of(should_reduce_motion: bool) -> PresenceMotion {
     MOTION
 }
 
-/// The presence draws nothing once the panel has closed: the panel then
-/// rests at its closed look.
 fn panel_style_of(style: String) -> String {
     if style.is_empty() {
         return CLOSED_STYLE.to_string();
@@ -52,11 +48,6 @@ fn panel_style_of(style: String) -> String {
     style
 }
 
-/// A panel that folds and keeps its content in the page. Open, it takes the
-/// height of its content without animating it, so a row that arrives
-/// inside moves once, by its own presence. The padding leaves room for
-/// focus rings and the margin takes it back, also when the panel is
-/// closed.
 #[component]
 pub fn Collapse(
     #[prop(into)] open: Signal<bool>,

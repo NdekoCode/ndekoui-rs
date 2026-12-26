@@ -36,7 +36,6 @@ fn panel_of(panel: &Panel) -> impl IntoView + use<> {
     }
 }
 
-/// Icon tabs whose names show in one tooltip that glides between them.
 #[component]
 pub fn Tabs15() -> impl IntoView {
     let tab_hint = use_tooltip_handle::<&'static str>();

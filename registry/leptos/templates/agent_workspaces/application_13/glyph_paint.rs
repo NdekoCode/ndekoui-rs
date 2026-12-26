@@ -17,16 +17,12 @@ const HALF_SPRITE_PX: f64 = SPRITE_PX / 2.0;
 
 const GLYPHS: [&str; 3] = ["·", "+", "/"];
 
-/// Out of a hundred cells, how many are dots and how many are dots or plus
-/// signs. The rest are slashes.
 const DOT_SHARE: u32 = 62;
 
 const DOT_OR_PLUS_SHARE: u32 = 86;
 
 const LENS_RADIUS_PX: f64 = 150.0;
 
-/// The glyphs stay faint at the heart of the lens: text sits above the
-/// field and must stay easy to read.
 const LENS_INK: f64 = 0.6;
 
 pub const RIPPLE_MS: f64 = 1500.0;
@@ -39,15 +35,10 @@ const RIPPLE_PUSH_PX: f64 = 5.0;
 
 const RIPPLE_INK: f64 = 0.55;
 
-/// A backing store above two device pixels a point costs four times the
-/// fill for glyphs nobody sees sharper.
 const MAX_PIXEL_RATIO: f64 = 2.0;
 
-/// Under this much ink a lens counts as away: it is neither drawn nor
-/// waited for.
 pub const REST_ALPHA: f64 = 0.01;
 
-/// A sprite is drawn in device pixels, as its side is counted.
 const IDENTITY: [f64; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
 
 #[derive(Clone, Copy, Default)]
@@ -88,15 +79,12 @@ fn pixel_ratio_of() -> f64 {
     known_ratio.min(MAX_PIXEL_RATIO)
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// The same cell always shows the same glyph, so the field does not
-/// shuffle between two frames. The products wrap as `Math.imul` does.
 fn glyph_index_of(column: i64, row: i64) -> usize {
     let column_hash = (column as u32).wrapping_mul(73_856_093);
     let row_hash = (row as u32).wrapping_mul(19_349_663);
@@ -111,8 +99,6 @@ fn glyph_index_of(column: i64, row: i64) -> usize {
     2
 }
 
-/// Each glyph is drawn as text once, in the colour and the mono face of the
-/// canvas, then stamped.
 fn sprite_of(glyph: &str, ink: &str, face: &str, pixel_ratio: f64) -> Option<HtmlCanvasElement> {
     let created = document().create_element("canvas").ok()?;
     let sprite = created.dyn_into::<HtmlCanvasElement>().ok()?;
@@ -154,8 +140,6 @@ fn centre_of(cell: i64) -> f64 {
     start + HALF_CELL_PX
 }
 
-/// The square a lens or a ring was drawn into, with room for the glyphs
-/// that straddle its edge.
 fn patch_around(x: f64, y: f64, reach: f64) -> Patch {
     let margin = reach + SPRITE_PX;
     let left = x - margin;
@@ -168,8 +152,6 @@ fn patch_around(x: f64, y: f64, reach: f64) -> Patch {
     }
 }
 
-/// The canvas of the field: its pen, its size in points, its three glyphs
-/// and the squares the last frame drew into.
 pub struct Surface {
     canvas: HtmlCanvasElement,
     pen: Pen,
@@ -184,8 +166,6 @@ pub struct Surface {
 }
 
 impl Surface {
-    /// The field of `canvas`, measured and inked, or `None` when the canvas
-    /// gives no 2D context.
     pub fn of(canvas: HtmlCanvasElement) -> Option<Self> {
         let pen = pen_of(&canvas, 0.0, 0.0)?;
         let found = canvas.get_context("2d").ok().flatten()?;
@@ -204,7 +184,6 @@ impl Surface {
             sprites: Vec::new(),
             inked: Vec::new(),
         };
-        // The glyphs are inked before anything can ask for a frame.
         surface.measure();
         Some(surface)
     }
@@ -228,8 +207,6 @@ impl Surface {
         self.sprites = inked.unwrap_or_default();
     }
 
-    /// The canvas keeps its pixels when its backing store keeps its size,
-    /// so what the last frame drew is wiped first.
     pub fn measure(&mut self) {
         self.wipe();
         let rect = self.canvas.get_bounding_client_rect();
@@ -260,8 +237,6 @@ impl Surface {
         let _ = self.draw_image.apply(&self.context, &arguments);
     }
 
-    /// Only what the last frame inked is wiped, never the whole canvas: a
-    /// still lens leaves most of it untouched.
     fn wipe(&mut self) {
         self.pen.set_number("globalAlpha", 1.0);
         for patch in &self.inked {
@@ -275,8 +250,6 @@ impl Surface {
         self.inked.clear();
     }
 
-    /// Only the cells under the lens are drawn: the rest of the field costs
-    /// nothing.
     fn paint_lens(&mut self, lens: Lens) {
         if lens.alpha <= REST_ALPHA {
             return;
@@ -305,8 +278,6 @@ impl Surface {
         }
     }
 
-    /// A ring that widens and fades: the glyphs on its crest show and are
-    /// pushed outwards a little.
     fn paint_ripple(&mut self, ripple: Ripple, now: f64) {
         let age = now - ripple.started_at;
         let spent = age / RIPPLE_MS;

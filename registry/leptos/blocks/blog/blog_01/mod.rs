@@ -112,7 +112,6 @@ fn filter_label_of(filter: TopicFilter) -> &'static str {
     topic_of(id).label
 }
 
-/// Whether the demonstration presses the filter `key`.
 fn is_topic_pressed(pressed: Option<&'static str>, key: &str) -> bool {
     let control = pressed.and_then(|control| control.strip_prefix("topic-"));
     control == Some(key)
@@ -143,7 +142,6 @@ fn shown_of(posts: &[&'static Post], count: usize) -> Vec<&'static Post> {
     shown.collect()
 }
 
-/// Puts the focus, on the next frame, on the element `selector` finds in the block.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || {
         let Some(root) = root.get_untracked() else {
@@ -177,7 +175,6 @@ fn filter_item_of(
     }
 }
 
-/// One post of the grid, rising in and fading out as the topic, the search and the page change.
 #[component]
 fn PostRow(
     post: &'static Post,
@@ -192,16 +189,12 @@ fn PostRow(
     }
 }
 
-/// The grid of the shown posts. It is mounted while any post matches, so a grid that comes back
-/// starts at rest, and the posts that stay slide to their new places.
 #[component]
 fn PostGrid(#[prop(into)] shown: Signal<Vec<&'static Post>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || card_motion_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(shown.get_untracked());
-    // Effects run after mount, and never on the server. The posts are measured before the page
-    // shows the new grid, then slide there.
     Effect::new(move |_| {
         let next = shown.get();
         let is_drawn = drawn.with_untracked(|current| *current == next);
@@ -229,8 +222,6 @@ fn PostGrid(#[prop(into)] shown: Signal<Vec<&'static Post>>) -> impl IntoView {
     }
 }
 
-/// A blog index: the newest post set apart, topics that travel with a count each, a search, and a
-/// grid that loads more posts a row at a time and says what it shows.
 #[component]
 pub fn Blog01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -284,13 +275,10 @@ pub fn Blog01() -> impl IntoView {
         act.run(BlogAction::TopicPicked { topic });
     };
     let search = move |query: String| act.run(BlogAction::Searched { query });
-    // The button leaves with the empty state, so the focus goes to the search it emptied.
     let show_all = move |_: ev::MouseEvent| {
         act.run(BlogAction::Cleared);
         focus_later(root, SEARCH.to_string());
     };
-    // The first card that arrives takes the focus, so the keyboard carries on where the reading
-    // does.
     let load_more = move |_: ev::MouseEvent| {
         let index = shown_count.get_untracked();
         let first_new = posts.with_untracked(|posts| posts.get(index).copied());
@@ -307,7 +295,6 @@ pub fn Blog01() -> impl IntoView {
             .map(|filter| filter_item_of(filter, pressed));
         items.collect_view()
     };
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex flex-col gap-4 pb-8">
             <div class="flex min-h-7 items-center gap-2 text-[13px]">

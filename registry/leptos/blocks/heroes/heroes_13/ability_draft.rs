@@ -95,8 +95,6 @@ fn can_redraft_in(stage: DraftStage) -> bool {
     is_ready || is_sent
 }
 
-/// The reply: its words wait in place while the message is read, then
-/// stream in. A new round streams again from the first word.
 #[component]
 fn DraftBody(
     stage: Signal<DraftStage>,
@@ -135,8 +133,6 @@ fn DraftBody(
     view! { {body} }
 }
 
-/// A message comes in, the reply drafts itself, and nothing is sent until
-/// someone presses Send.
 #[component]
 pub fn DraftDemo() -> impl IntoView {
     let stage = RwSignal::new(DraftStage::Reading);
@@ -164,7 +160,6 @@ pub fn DraftDemo() -> impl IntoView {
     });
     use_kept_height(autoplay.node_ref);
     use_resting_state(should_reduce_motion, DraftStage::Ready, stage);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let current = stage.get();
         round.track();

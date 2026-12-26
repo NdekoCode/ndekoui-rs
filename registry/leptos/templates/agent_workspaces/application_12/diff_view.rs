@@ -49,7 +49,6 @@ fn spoken_kind_of(kind: LineKind) -> &'static str {
     }
 }
 
-/// The lines a set of hunks adds and removes.
 #[component]
 pub fn ChangeCounts(#[prop(into)] hunks: Signal<Vec<Hunk>>) -> impl IntoView {
     let additions = move || {
@@ -69,7 +68,6 @@ pub fn ChangeCounts(#[prop(into)] hunks: Signal<Vec<Hunk>>) -> impl IntoView {
     }
 }
 
-/// The mark of a modified file.
 #[component]
 pub fn ModifiedTile() -> impl IntoView {
     view! {
@@ -100,9 +98,6 @@ fn CodeLine(line: DiffLine, ink_class: Signal<Option<&'static str>>) -> impl Int
     }
 }
 
-/// Only the lines of the hunk being written draw again. Each line keeps its
-/// place before it is written, so a hunk has its final height from its
-/// first line.
 #[component]
 fn HunkLines(hunk: Hunk, is_streaming: Signal<bool>, is_active: Signal<bool>) -> impl IntoView {
     let total = hunk.lines.len();
@@ -129,8 +124,6 @@ fn HunkLines(hunk: Hunk, is_streaming: Signal<bool>, is_active: Signal<bool>) ->
     view! { <div class="flex w-max min-w-full flex-col py-1">{lines}</div> }
 }
 
-/// A hunk rises in while the agent writes it. Coming back to the tab shows
-/// the hunks already there, still.
 fn arrival_of(is_streaming: bool) -> &'static str {
     if is_streaming {
         return ARRIVAL;
@@ -155,8 +148,6 @@ fn HunkCard(hunk: Hunk, is_streaming: Signal<bool>, is_active: Signal<bool>) -> 
                     {header_of(&hunk)}
                 </span>
             </div>
-            // The scroller is positioned: a hidden word for screen readers
-            // would widen the page otherwise.
             <div role="region" aria-label=region_label tabindex="0" class=HUNK_SCROLLER>
                 <HunkLines hunk=hunk is_streaming=is_streaming is_active=is_active />
             </div>
@@ -169,7 +160,6 @@ fn shown_hunks_of(hunks_started: usize) -> Vec<(usize, Hunk)> {
     started.enumerate().collect()
 }
 
-/// The hunks the agent wrote so far, the last one streaming in.
 #[component]
 pub fn DiffView(
     #[prop(into)] hunks_started: Signal<usize>,

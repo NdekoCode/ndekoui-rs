@@ -1,5 +1,3 @@
-//! An agent's turn in a conversation, for the thinking indicators.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 
@@ -18,14 +16,12 @@ const LABEL_HOLD_MS: f64 = 1800.0;
 
 const DONE_HOLD_MS: f64 = 2400.0;
 
-/// The agent whose turn it is.
 #[derive(Clone, Copy, Debug)]
 pub struct ThinkingDemoAgent {
     pub name: &'static str,
     pub series: SeriesSlot,
 }
 
-/// What an indicator of the demonstration shows.
 #[derive(Clone, Copy)]
 pub struct IndicatorState {
     pub label: Signal<String>,
@@ -55,26 +51,18 @@ fn label_of(steps: &[&str], step_index: usize, is_done: bool, done_label: &str) 
     step.to_string()
 }
 
-/// `aria-hidden` as React writes it: `"true"`, or no attribute.
 fn hidden_text_of(is_autoplaying: bool) -> Option<String> {
     let is_hidden = hidden_if(is_autoplaying);
     is_hidden.map(|hidden| hidden.to_string())
 }
 
-/// An agent's turn in a conversation: its name, then its status. The
-/// demonstration walks the work through its labels, lands it on done,
-/// holds, and starts again; the switch under the card lets a person do the
-/// same.
 #[component]
 pub fn ThinkingDemo(
     agent: ThinkingDemoAgent,
-    /// The labels the work goes through; the first one shows when it starts.
     steps: &'static [&'static str],
     done_label: &'static str,
     render_indicator: Callback<IndicatorState, AnyView>,
-    /// A second mark after the agent's name, for a variant shown in a header.
-    #[prop(optional)]
-    render_beside_name: Option<Callback<IndicatorState, AnyView>>,
+    #[prop(optional)] render_beside_name: Option<Callback<IndicatorState, AnyView>>,
 ) -> impl IntoView {
     let step_index = RwSignal::new(0_usize);
     let is_done = RwSignal::new(false);

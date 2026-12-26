@@ -91,7 +91,6 @@ fn member() -> Member {
     member_by_id("sana")
 }
 
-/// The task the member is on, from medium screens up.
 #[component]
 fn CurrentTask() -> impl IntoView {
     view! {
@@ -114,7 +113,6 @@ fn CurrentTask() -> impl IntoView {
     }
 }
 
-/// The member with their task, their role and a menu of actions.
 #[component]
 fn MemberDetails(role: RwSignal<Role>, on_remove: Callback<()>) -> impl IntoView {
     let member = member();
@@ -161,7 +159,6 @@ fn MemberDetails(role: RwSignal<Role>, on_remove: Callback<()>) -> impl IntoView
     }
 }
 
-/// What stays once the member is removed, with a way back.
 #[component]
 fn RemovedNotice(on_undo: Callback<()>) -> impl IntoView {
     let member = member();
@@ -188,7 +185,6 @@ fn content_of(is_removed: bool, role: RwSignal<Role>, removed: RwSignal<bool>) -
     view! { <MemberDetails role=role on_remove=remove /> }.into_any()
 }
 
-/// The row or its removal notice, entering, at rest or leaving.
 #[component]
 fn RowState(
     is_removed: bool,
@@ -205,8 +201,6 @@ fn RowState(
     }
 }
 
-/// One member with presence on the avatar, the current task and time
-/// today, a role menu, and removal that turns into Undo.
 #[component]
 pub fn Teams03() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

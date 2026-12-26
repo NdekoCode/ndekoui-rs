@@ -24,7 +24,6 @@ const FADE: Transition = Transition::tween(0.15, CubicBezier::new(0.23, 1.0, 0.3
 
 const FACE: &str = "bg-card hairline-ring ring-border absolute inset-0 flex flex-col rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] [backface-visibility:hidden]";
 
-/// How a face looks: its turn around the vertical axis and its opacity.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct FaceLook {
     rotate_y: f64,
@@ -128,7 +127,6 @@ fn reduced_faces_of(is_flipped: bool) -> FaceMotion {
     }
 }
 
-/// The transform of a turn, as motion writes it: `none` at rest.
 fn transform_of(rotate_y: f64) -> String {
     if rotate_y == 0.0 {
         return "none".to_string();
@@ -136,8 +134,6 @@ fn transform_of(rotate_y: f64) -> String {
     format!("rotateY({rotate_y}deg)")
 }
 
-/// A face's style, with its transition once the page is live, as motion
-/// animates a changed `animate` and draws the first one still.
 fn face_style_of(look: FaceLook, transition: Transition, is_live: bool) -> String {
     let opacity = look.opacity;
     let transform = transform_of(look.rotate_y);
@@ -151,7 +147,6 @@ fn face_style_of(look: FaceLook, transition: Transition, is_live: bool) -> Strin
     format!("{still};transition:{turn}, {fade}")
 }
 
-/// Focuses the first button of a face, the one that flips the card.
 fn focus_flip_button(face: NodeRef<Div>) {
     let Some(face) = face.get_untracked() else {
         return;
@@ -166,7 +161,6 @@ fn focus_flip_button(face: NodeRef<Div>) {
     let _ = button.focus();
 }
 
-/// The front of the card: the member, their role, and the two actions.
 #[component]
 fn FrontFace(on_flip: Callback<()>) -> impl IntoView {
     let member = member();
@@ -205,7 +199,6 @@ fn FrontFace(on_flip: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The back of the card: how to reach the member and their week.
 #[component]
 fn BackFace(on_flip: Callback<()>) -> impl IntoView {
     let member = member();
@@ -284,8 +277,6 @@ fn BackFace(on_flip: Callback<()>) -> impl IntoView {
     }
 }
 
-/// A member card that flips to their details: contact, local time, teams
-/// and their week against the target.
 #[component]
 pub fn Teams07() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -304,7 +295,6 @@ pub fn Teams07() -> impl IntoView {
         let motion = faces.get();
         face_style_of(motion.back, motion.transition, is_live.get())
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_live.set(true));
     Effect::new(move |_| {
         let flipped = is_flipped.get();

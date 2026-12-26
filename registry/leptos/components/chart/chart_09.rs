@@ -37,13 +37,10 @@ enum UptimeState {
 struct UptimeDay {
     label: String,
     state: UptimeState,
-    /// How long the service was degraded or down that day.
     minutes: Option<u32>,
-    /// What happened, in one line.
     note: Option<&'static str>,
 }
 
-/// The counts of days a bar can show, most first. Each needs 3px a day and 2px between two days.
 const DAY_COUNTS: [usize; 3] = [90, 60, 30];
 
 const FEWEST_DAYS: usize = 30;
@@ -112,7 +109,6 @@ fn width_of_days(count: usize) -> f64 {
     pitches - DAY_GAP_PX
 }
 
-/// The most days that fit, so the bars thin out on a narrow piece and nothing scrolls sideways.
 fn fitting_day_count_of(width: f64) -> usize {
     let fitting = DAY_COUNTS
         .iter()
@@ -159,7 +155,6 @@ fn down_minutes_of(day: &UptimeDay) -> f64 {
     minutes.unwrap_or(MINUTES_PER_DAY)
 }
 
-/// The share of the measured time the service was not down. Days without data are left out of it.
 fn uptime_of(days: &[UptimeDay]) -> Option<f64> {
     let measured: Vec<&UptimeDay> = days.iter().filter(|day| has_data(day)).collect();
     if measured.is_empty() {
@@ -198,7 +193,6 @@ fn summary_of(service: &str, days: &[UptimeDay]) -> String {
     )
 }
 
-/// An index counted in every day, as an index in the days that are shown. `None` when it is not shown.
 fn shown_index_of(index: Option<usize>, hidden_count: usize) -> Option<usize> {
     let index = index?;
     index.checked_sub(hidden_count)
@@ -217,7 +211,6 @@ fn words_of(day: Option<UptimeDay>) -> Option<String> {
     Some(words)
 }
 
-/// A day is said when the arrow keys reach it, and its note when it is the one kept open.
 fn spoken_of(
     day: Option<&UptimeDay>,
     is_reading_by_keys: bool,
@@ -239,7 +232,6 @@ fn spoken_of(
     format!("{reading}. {note}")
 }
 
-/// The day last selected stays written while its details fold away.
 fn kept_day_of(day: Option<UptimeDay>, previous: Option<&Option<UptimeDay>>) -> Option<UptimeDay> {
     if day.is_some() {
         return day;
@@ -256,7 +248,6 @@ fn row_of(index: usize, day: &UptimeDay) -> DataRow {
     }
 }
 
-/// The details of the day kept open under the bar, with a button that closes them.
 #[component]
 fn DayDetail(day: UptimeDay, on_clear: Callback<()>) -> impl IntoView {
     let icon = icon_of(day.state);
@@ -286,20 +277,13 @@ fn DayDetail(day: UptimeDay, on_clear: Callback<()>) -> impl IntoView {
     }
 }
 
-/// One bar per day for a service: the latest days that fit, read with the pointer or the arrow
-/// keys, and one day kept open under the bar with Enter or a click.
 #[component]
 fn UptimeBar(
     #[prop(into)] service: String,
-    /// The oldest day first. The bar shows as many of the latest days as its width holds.
     days: Vec<UptimeDay>,
-    /// The day whose details stay open under the bar, counted in `days`.
-    #[prop(into)]
-    selected_index: Signal<Option<usize>>,
+    #[prop(into)] selected_index: Signal<Option<usize>>,
     on_selected_index_change: Callback<Option<usize>>,
-    /// Shows the readout of a day without a pointer, for a demonstration. Counted in `days`.
-    #[prop(into)]
-    guide_index: Signal<Option<usize>>,
+    #[prop(into)] guide_index: Signal<Option<usize>>,
 ) -> impl IntoView {
     let total = days.len();
     let days = StoredValue::new(days);
@@ -379,7 +363,6 @@ fn UptimeBar(
             on_selected_index_change.run(None);
         }
     };
-    // The details fold away with the button that closed them, so the focus goes back to the days.
     let close_details = Callback::new(move |()| {
         on_selected_index_change.run(None);
         let Some(element) = plot.get_untracked() else {
@@ -501,9 +484,7 @@ struct Incident {
 struct Service {
     id: &'static str,
     name: &'static str,
-    /// The first day the service was measured. Before it, there is no data.
     measured_from: usize,
-    /// What went wrong, by day.
     incidents: &'static [Incident],
 }
 
@@ -660,7 +641,6 @@ fn select_in(
     selection.insert(service_id, index);
 }
 
-/// What each colour of a day stands for.
 #[component]
 fn StateLegend() -> impl IntoView {
     let items = STATES
@@ -682,8 +662,6 @@ fn StateLegend() -> impl IntoView {
     }
 }
 
-/// Three services, one bar per day: up, degraded, down or no data. Each bar reads one day at a
-/// time and keeps the details of a day open under it.
 #[component]
 pub fn Chart09() -> impl IntoView {
     let guide = RwSignal::new(None::<Guide>);

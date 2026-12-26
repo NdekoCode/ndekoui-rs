@@ -59,7 +59,6 @@ fn needs_look_of(field: &ExtractField, review: ReviewStatus) -> bool {
     is_low_confidence(field) && is_pending
 }
 
-/// Whether the demonstration presses the Confirm of the field `id`.
 fn is_confirm_of(pressed: Option<&'static str>, id: FieldId) -> bool {
     let Some(control) = pressed else {
         return false;
@@ -74,7 +73,6 @@ fn trimmed_of(draft: Option<&String>) -> String {
     draft.trim().to_string()
 }
 
-/// What a flagged field shows: why it is flagged, and its confirm and edit controls.
 #[component]
 fn FlaggedBody(
     field: &'static ExtractField,
@@ -88,7 +86,6 @@ fn FlaggedBody(
     let input = NodeRef::<Input>::new();
     let confirm_class = Signal::derive(move || pressed_solid_of(is_pressed.get()).to_string());
     let label = format!("{}, corrected value", field.label);
-    // The field takes the focus as it opens.
     Effect::new(move |_| {
         let Some(element) = input.get() else {
             return;
@@ -160,8 +157,6 @@ fn FlaggedBody(
     }
 }
 
-/// A field read from the document: its row lights with its box on the
-/// page, and a value read with low confidence opens what a person decides.
 #[component]
 fn FieldRow(
     field: &'static ExtractField,
@@ -235,7 +230,6 @@ fn read_fields_of(state: &ExtractState) -> Vec<&'static ExtractField> {
     FIELDS.iter().take(state.shown).collect()
 }
 
-/// The fields read so far, each with its confidence.
 #[component]
 pub fn FieldList(
     state: Signal<ExtractState>,
@@ -296,7 +290,6 @@ fn record_of(state: &ExtractState) -> JsonValue {
     JsonValue::object(members)
 }
 
-/// The fields read so far as the record they become.
 #[component]
 pub fn JsonPanel(state: Signal<ExtractState>) -> impl IntoView {
     let record = Signal::derive(move || state.with(record_of));
@@ -315,7 +308,6 @@ fn schema_row(field: &'static ExtractField) -> impl IntoView {
     }
 }
 
-/// Every field the extraction looks for, with its type.
 #[component]
 pub fn SchemaPanel() -> impl IntoView {
     let rows = FIELDS.iter().map(schema_row).collect_view();

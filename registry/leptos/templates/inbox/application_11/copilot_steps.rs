@@ -22,8 +22,6 @@ fn subline_of(step: &CopilotStep, status: CallStatus) -> &'static str {
     step.detail
 }
 
-/// A row rises in while the copilot is at that step. Coming back to the
-/// ticket shows what is already there, still.
 fn arrival_of(is_arriving: bool) -> &'static str {
     if is_arriving {
         return "transition-[opacity,translate] duration-300 ease-(--ease-out-strong) starting:translate-y-1 starting:opacity-0";
@@ -36,7 +34,6 @@ fn articles_of(found: usize) -> Vec<&'static Article> {
     shown.collect()
 }
 
-/// The run of the step `id`, or `first` once it left the list.
 fn run_in(steps: &[StepRun], id: StepId, first: StepRun) -> StepRun {
     let found = steps.iter().find(|run| run.id == id);
     let run = found.copied();
@@ -75,8 +72,6 @@ fn StepRow(
         id == StepId::Search && has_articles
     };
     let row_class = move || cn(&[STEP_ROW, arrival_of(is_running.get())]);
-    // Keyed by status in React: the line comes back and fades in when the
-    // step is done.
     let subline = move || {
         let current = status.get();
         view! {
@@ -116,8 +111,6 @@ fn StepRow(
     }
 }
 
-/// Rows arrive at the end of the list, where nothing sits under them, so a
-/// fade is enough and nothing is resized by script.
 #[component]
 pub fn CopilotSteps(
     #[prop(into)] steps: Signal<Vec<StepRun>>,

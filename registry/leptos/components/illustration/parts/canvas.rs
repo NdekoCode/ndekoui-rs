@@ -4,8 +4,6 @@ use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::js_sys::{Array, Function, Reflect};
 use leptos::web_sys::{Element, HtmlCanvasElement, MutationObserver, MutationObserverInit};
 
-/// A backing store above two device pixels a point costs four times the
-/// fill for a picture nobody sees sharper.
 const MAX_PIXEL_RATIO: f64 = 2.0;
 
 fn known_ratio_of(ratio: f64) -> f64 {
@@ -21,15 +19,12 @@ fn pixel_ratio_of() -> f64 {
     known_ratio.min(MAX_PIXEL_RATIO)
 }
 
-/// A canvas's 2D context, reached through its methods and properties by
-/// name, as the crates bind no canvas drawing.
 #[derive(Clone)]
 pub struct Pen {
     context: JsValue,
 }
 
 impl Pen {
-    /// Calls `method` with `arguments` and hands back what it returns.
     pub fn call_with(&self, method: &str, arguments: &Array) -> Option<JsValue> {
         let key = JsValue::from_str(method);
         let found = Reflect::get(&self.context, &key).ok()?;
@@ -37,7 +32,6 @@ impl Pen {
         Reflect::apply(&function, &self.context, arguments).ok()
     }
 
-    /// Calls `method` with numbers.
     pub fn call(&self, method: &str, values: &[f64]) {
         let arguments = Array::new();
         for value in values {
@@ -60,8 +54,6 @@ impl Pen {
     }
 }
 
-/// Sizes the backing store of a canvas for the screen and hands back a pen
-/// that draws in CSS pixels.
 pub fn pen_of(canvas: &HtmlCanvasElement, width: f64, height: f64) -> Option<Pen> {
     let ratio = pixel_ratio_of();
     let pixel_width = (width * ratio).round() as u32;
@@ -80,8 +72,6 @@ pub fn pen_of(canvas: &HtmlCanvasElement, width: f64, height: f64) -> Option<Pen
     Some(pen)
 }
 
-/// The value of a theme token where the element stands, or its text colour
-/// when the token is not set.
 pub fn token_of(element: &Element, token: &str) -> String {
     let computed = window().get_computed_style(element);
     let Some(styles) = computed.ok().flatten() else {
@@ -95,7 +85,6 @@ pub fn token_of(element: &Element, token: &str) -> String {
     styles.get_property_value("color").unwrap_or_default()
 }
 
-/// Watches the theme of the page until it is dropped.
 pub struct ThemeWatch {
     observer: MutationObserver,
     _on_change: Closure<dyn FnMut()>,
@@ -107,8 +96,6 @@ impl Drop for ThemeWatch {
     }
 }
 
-/// A canvas holds the colours it was drawn with: it is told when the theme
-/// of the page changes.
 pub fn watch_theme(on_change: impl FnMut() + 'static) -> Option<ThemeWatch> {
     let callback = Closure::<dyn FnMut()>::new(on_change);
     let function = callback.as_ref().unchecked_ref();

@@ -19,31 +19,21 @@ const LAYER: &str = "pointer-events-none absolute top-0 left-0 size-px overflow-
 
 const WIRE: &str = "fill-none stroke-2 [stroke-linecap:round]";
 
-/// `cn(WIRE, 'opacity-70')`: a wire at rest among the others.
 const RESTING_WIRE: &str = "fill-none stroke-2 [stroke-linecap:round] opacity-70";
 
-/// `cn(WIRE, SETTLING)`: a wire that has just been made shows at full strength, then settles
-/// among the others.
 const SETTLING_WIRE: &str = "fill-none stroke-2 [stroke-linecap:round] opacity-70 transition-opacity duration-500 starting:opacity-100";
 
 const REFUSED_WIRE: &str =
     "fill-none stroke-2 [stroke-linecap:round] stroke-destructive [stroke-dasharray:4_5]";
 
-/// The stroke's dashes at `pathLength: 0`, as motion writes them.
 const NOT_DRAWN: &str = "0 1";
 
-/// The stroke's dashes at `pathLength: 1`.
 const DRAWN: &str = "1 1";
 
-/// `DRAW`: the dashes move over the 0.5 seconds the class gives, on `EASE_OUT_STRONG`, beside
-/// the opacity the class settles.
 const DRAW: &str = "transition-property:opacity, stroke-dasharray;transition-timing-function:var(--default-transition-timing-function), cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// `REACH`: the dashes move over 0.45 seconds, on `EASE_OUT_STRONG`.
 const REACH: &str = "transition:stroke-dasharray 450ms cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// `SHAKEN` over `SHAKE`: four pixels each way, then back, in 0.34 seconds, each step on
-/// `EASE_OUT_STRONG`.
 const SHAKEN_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"translateX(-4px)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"translateX(4px)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"translateX(-3px)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"translateX(3px)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"translateX(0px)"}]"#;
 
 const SHAKE_TIMING: &str = r#"{"duration":340}"#;
@@ -58,10 +48,8 @@ const FADED: Target = Target {
     ..Target::NONE
 };
 
-/// motion's tween of `{ duration: 0.15 }`.
 const LEAVE_TWEEN: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
-/// `LEAVE`: a refused wire comes in as it is, and fades as it goes.
 const LEAVE: PresenceMotion = PresenceMotion {
     initial: OPAQUE,
     animate: OPAQUE,
@@ -82,7 +70,6 @@ fn stroke_style_of(port: PortType) -> String {
     format!("stroke:{color}")
 }
 
-/// Where a drawn stroke stands.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Look {
     NotDrawn,
@@ -90,7 +77,6 @@ enum Look {
     Drawn,
 }
 
-/// Reduced motion shows the stroke drawn from the start.
 fn first_look_of(should_reduce_motion: bool) -> Look {
     if should_reduce_motion {
         return Look::Drawn;
@@ -124,7 +110,6 @@ fn wire_of(layout: &GraphLayout, id: &str) -> Option<PlacedWire> {
     Some(found.clone())
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -142,8 +127,6 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// A stroke that draws itself once it mounts, as motion's `pathLength` from 0 to 1. Reduced motion
-/// shows it drawn.
 #[component]
 fn DrawnPath(
     #[prop(into)] path: Signal<String>,
@@ -155,8 +138,6 @@ fn DrawnPath(
     let first_look = first_look_of(should_reduce_motion.get_untracked());
     let look = RwSignal::new(first_look);
     let node = NodeRef::<Path>::new();
-    // Effects run after mount, and never on the server. Reading the stroke's box makes the page
-    // take its first look, so the next one moves from it.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;
@@ -186,8 +167,6 @@ fn DrawnPath(
     }
 }
 
-/// Only a wire made from a menu draws itself: one let go by a hand is already where it lands. It
-/// follows its wire in the layout, and keeps the last one it drew while the row goes.
 #[component]
 fn WirePath(wire: PlacedWire, layout: Signal<GraphLayout>) -> impl IntoView {
     let id = wire.id.clone();
@@ -234,13 +213,11 @@ pub struct RefusedWire {
     pub end: Point,
 }
 
-/// A wire that was refused: it stays a moment, its end shakes once, then it leaves.
 #[component]
 fn RefusedMark(wire: RefusedWire, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, LEAVE);
     let should_reduce_motion = use_prefers_reduced_motion();
     let end = NodeRef::<Circle>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = end.get() else {
             return;
@@ -258,9 +235,6 @@ fn RefusedMark(wire: RefusedWire, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// The wire the demonstration holds out, from its port to the node it aims at; a refused wire;
-/// and the wire a pointer holds, whose path is written to the element on every move, never
-/// rendered.
 #[component]
 pub fn HeldLayer(
     #[prop(into)] demo: Signal<Option<HeldWire>>,
@@ -276,7 +250,6 @@ pub fn HeldLayer(
         |wire: &RefusedWire| wire.id,
         PresenceMode::Sync,
     );
-    // Keyed on its path: another aim draws a new wire.
     let demo_wire = move || {
         let held = demo.get()?;
         let stroke = stroke_style_of(held.port_type);

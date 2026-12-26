@@ -3,7 +3,6 @@ use ndekoui_leptos::icons::ChevronLeftIcon;
 
 use crate::components::ui::button::Button;
 
-/// A primary pill with a tinted cap holding the back chevron.
 #[component]
 pub fn Button41() -> impl IntoView {
     view! {

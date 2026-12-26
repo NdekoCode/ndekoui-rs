@@ -9,7 +9,6 @@ use super::data::NavLink;
 
 const HIGHLIGHT_TRANSITION: Transition = Transition::spring(0.3, 0.0);
 
-/// Under reduced motion the highlight jumps between links and only fades.
 const FADE_TRANSITION: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
 const LINK: &str = "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground focus-visible:ring-ring/25 relative inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px]";
@@ -59,9 +58,6 @@ fn current_attribute_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// The soft highlight behind the hovered link. It travels from where the
-/// last one stood while the highlight still shows; once it has faded out,
-/// a new round starts and the next one fades in where it is drawn.
 #[component]
 fn Highlight(
     group: TravelGroup,
@@ -83,14 +79,9 @@ fn Highlight(
     }
 }
 
-/// The links of the bar on wide screens: a soft highlight follows the
-/// pointer or the keyboard from link to link, and the current page's link
-/// keeps the strong ink.
 #[component]
 pub fn NavLinks(links: &'static [NavLink], current_id: Option<&'static str>) -> impl IntoView {
     let hovered = RwSignal::new(None::<&'static str>);
-    // The link that draws the highlight: the hovered one, and the last one
-    // while the highlight fades out.
     let drawn = RwSignal::new(None::<&'static str>);
     let round = RwSignal::new(0_u32);
     let should_reduce_motion = use_prefers_reduced_motion();

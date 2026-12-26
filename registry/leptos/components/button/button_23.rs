@@ -9,7 +9,6 @@ fn menu_label_of(is_open: bool) -> &'static str {
     "Open menu"
 }
 
-/// Three lines that fold into a cross when the menu opens.
 #[component]
 pub fn Button23() -> impl IntoView {
     let is_open = RwSignal::new(false);

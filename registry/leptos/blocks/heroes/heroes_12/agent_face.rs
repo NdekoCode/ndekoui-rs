@@ -8,11 +8,8 @@ use crate::components::hooks::use_agent_run::use_document_visible;
 use super::data::HERO;
 use super::use_gaze::use_gaze;
 
-/// The stroke weight of the icon module, kept at the same width however
-/// large the drawing is shown.
 const STROKE_WIDTH: f64 = 1.75;
 
-/// The eyes move once three tenths of the face are on screen.
 const IN_VIEW_SHARE: f64 = 0.3;
 
 const OUTLINE: &str = "stroke-foreground/70";
@@ -25,9 +22,6 @@ const EYE: &str = "fill-foreground origin-center [transform-box:fill-box]";
 
 const EYES_FOLLOW_GAZE: &str = "transition-transform duration-150 ease-out [transform:translate(calc(var(--gaze-x,0)*1px),calc(var(--gaze-y,0)*1px))]";
 
-/// The assistant's face: a small robot whose eyes follow the pointer,
-/// glance about and blink while it is on screen in a shown tab, and rest
-/// under reduced motion.
 #[component]
 pub fn AgentFace() -> impl IntoView {
     let face = NodeRef::<svg::Svg>::new();

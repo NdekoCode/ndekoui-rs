@@ -10,7 +10,6 @@ use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 
 use super::data::ToolMeta;
 
-/// Every status, in the order the words are listed.
 const STATUS_ORDER: [AgentStatus; 5] = [
     AgentStatus::Idle,
     AgentStatus::Running,
@@ -70,7 +69,6 @@ fn pulse_of(is_live: bool) -> &'static str {
     ""
 }
 
-/// Matches `format_cost`: three decimals under a dollar, two above.
 fn cost_format_of(usd: f64) -> NumberFormatOptions {
     if usd < 1.0 {
         return SMALL_COST;
@@ -78,8 +76,6 @@ fn cost_format_of(usd: f64) -> NumberFormatOptions {
     LARGE_COST
 }
 
-/// A dot only breathes while its agent really runs, and the page lets a
-/// few of them do it at a time.
 #[component]
 pub fn StatusDot(
     #[prop(into)] status: Signal<AgentStatus>,
@@ -105,8 +101,6 @@ pub fn AgentTile(
     view! { <MeshTile seed=name color=color size=size class=class /> }
 }
 
-/// A known tool wears its real mark. The ledger has none, so it wears a
-/// key cap with a book.
 #[component]
 pub fn ToolTile(tool: &'static ToolMeta) -> impl IntoView {
     if let Some(brand) = tool.brand {

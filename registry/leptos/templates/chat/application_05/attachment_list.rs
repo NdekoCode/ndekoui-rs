@@ -22,7 +22,6 @@ const LIST_PADDING: &str = "px-1 pt-1 pb-2";
 
 const ITEM: &str = "bg-card hairline-ring ring-border flex h-11 max-w-60 items-center gap-2 rounded-lg ps-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Room for the remove button.
 const ITEM_REMOVABLE: &str = "pe-1";
 
 const ITEM_FIXED: &str = "pe-3";
@@ -30,8 +29,6 @@ const ITEM_FIXED: &str = "pe-3";
 const PLATE: &str =
     "gem-plate inline-flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5";
 
-/// A size as the composer writes it: bytes, whole kilobytes, or megabytes
-/// to one decimal.
 pub fn format_bytes(size: u64) -> String {
     if size < KILOBYTE {
         return format!("{size} B");
@@ -74,7 +71,6 @@ fn item_end_of(is_removable: bool) -> &'static str {
     ITEM_FIXED
 }
 
-/// The icon of an attachment's kind.
 #[component]
 fn KindIcon(kind: AttachmentKind) -> impl IntoView {
     match kind {
@@ -83,7 +79,6 @@ fn KindIcon(kind: AttachmentKind) -> impl IntoView {
     }
 }
 
-/// One attached file, settling in and out.
 #[component]
 fn AttachmentItem(
     attachment: Attachment,
@@ -132,9 +127,6 @@ fn AttachmentItem(
     }
 }
 
-/// The files attached to a prompt or a sent message, removable while they
-/// are in the composer. The others slide to close the gap a removed one
-/// leaves.
 #[component]
 pub fn AttachmentList(
     #[prop(into)] attachments: Signal<Vec<Attachment>>,
@@ -145,8 +137,6 @@ pub fn AttachmentList(
     let motion = Signal::derive(move || settle_presence_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(attachments.get_untracked());
-    // Effects run after mount, and never on the server. The items are
-    // measured before the page shows the new list, then slide there.
     Effect::new(move |_| {
         let next = attachments.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);

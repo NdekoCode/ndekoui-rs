@@ -3,7 +3,6 @@ use ndekoui_leptos::icons::PlusIcon;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// A round outline button with a plus icon.
 #[component]
 pub fn Button20() -> impl IntoView {
     view! {

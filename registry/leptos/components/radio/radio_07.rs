@@ -62,7 +62,6 @@ fn swatch_of(swatch: &'static Swatche) -> impl IntoView + use<> {
     }
 }
 
-/// Round swatches in the theme hues for picking a label colour.
 #[component]
 pub fn Radio07() -> impl IntoView {
     let caption_id = use_id();

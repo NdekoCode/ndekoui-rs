@@ -19,7 +19,6 @@ fn href_of(page: i32) -> String {
     format!("#/page/{page}")
 }
 
-/// The current page and the total sit between two arrows at both ends.
 #[component]
 pub fn Pagination03() -> impl IntoView {
     let page = RwSignal::new(FIRST_PAGE);

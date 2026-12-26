@@ -31,7 +31,6 @@ fn SlotGroup(slots: &'static [usize]) -> impl IntoView {
     view! { <div class="flex">{slots}</div> }
 }
 
-/// Six code slots in two joined groups of three.
 #[component]
 pub fn Input45() -> impl IntoView {
     let number_value = usize::try_from(CODE_LENGTH).unwrap_or_default();

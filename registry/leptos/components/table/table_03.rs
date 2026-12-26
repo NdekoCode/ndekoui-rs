@@ -117,7 +117,6 @@ fn account_of(account: &Account) -> impl IntoView + use<> {
     }
 }
 
-/// Rows separated by space, with a rounded hover.
 #[component]
 pub fn Table03() -> impl IntoView {
     let total_balance = total_balance_of(ACCOUNTS);

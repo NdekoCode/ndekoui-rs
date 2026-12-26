@@ -84,7 +84,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a row of the list shows of its file.
 #[derive(Clone, Debug, PartialEq)]
 struct FileRow {
     id: String,
@@ -216,7 +215,6 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// One file of the list, opening and closing in place.
 #[component]
 fn FileListRow(
     file: FileRow,
@@ -260,8 +258,6 @@ fn FileListRow(
     }
 }
 
-/// The files kept, made when the list shows, so its first rows do not
-/// enter.
 #[component]
 fn FileList(
     #[prop(into)] files: Signal<Vec<FileRow>>,
@@ -283,7 +279,6 @@ fn FileList(
     }
 }
 
-/// A drop zone that lists its files, each row opening and closing in place.
 #[component]
 pub fn FileUpload10() -> impl IntoView {
     let options = FileUploadOptions {

@@ -7,8 +7,6 @@ use crate::components::hooks::use_agent_run::use_document_visible;
 use super::model::Workflow;
 use super::run::{Run, delay_of};
 
-/// Plays a run beat by beat, the way a backend would stream it: each beat is asked for once the one
-/// before it has had its time. Nothing ticks off screen, in a hidden tab, or while the run waits.
 pub fn use_run_clock(
     run: Signal<Run>,
     workflow: Signal<Workflow>,
@@ -20,7 +18,6 @@ pub fn use_run_clock(
         Memo::new(move |_| run.with(|run| workflow.with(|workflow| delay_of(run, workflow))));
     let beat_key = Memo::new(move |_| run.with(|run| (run.token, run.beat)));
     let is_playing = Memo::new(move |_| is_on_screen.get() && is_visible.get());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let (token, beat) = beat_key.get();
         let playing = is_playing.get();

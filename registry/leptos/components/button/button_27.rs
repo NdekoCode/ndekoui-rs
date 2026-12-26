@@ -23,7 +23,6 @@ fn next_vote_of(current_vote: Vote, cast_vote: Vote) -> Vote {
     cast_vote
 }
 
-/// Upvote and downvote joined around a score.
 #[component]
 pub fn Button27() -> impl IntoView {
     let vote: RwSignal<Vote> = RwSignal::new(0);

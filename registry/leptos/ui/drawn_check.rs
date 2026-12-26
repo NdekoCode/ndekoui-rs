@@ -1,5 +1,3 @@
-//! A check that draws itself on a small chip. Reduced motion shows it drawn.
-
 #![allow(
     dead_code,
     reason = "a project uses only some of the tones, entrances and paces"
@@ -19,19 +17,14 @@ const CHIP: &str =
 
 const STROKE_PATH: &str = "M2.6 6.4 4.9 8.7 9.5 3.6";
 
-/// `EASE_OUT_STRONG`, as CSS writes it.
 const EASE_OUT_STRONG: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// `POP`: how long the chip takes to grow in, in milliseconds.
 const POP_MS: u64 = 160;
 
-/// The stroke's dashes at `pathLength: 0`, as motion writes them.
 const NOT_DRAWN: &str = "0 1";
 
-/// The stroke's dashes at `pathLength: 1`.
 const DRAWN: &str = "1 1";
 
-/// The chip's colour.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DrawnCheckTone {
     #[default]
@@ -39,30 +32,21 @@ pub enum DrawnCheckTone {
     Success,
 }
 
-/// How the mark arrives.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DrawnCheckEntrance {
-    /// The chip grows in and its check draws.
     #[default]
     Pop,
-    /// The chip is there at once and only its check draws.
     Draw,
-    /// The same, the first time the mark is on screen rather than when it
-    /// mounts, for a list that can be hidden at the moment the mark lands.
     DrawInView,
 }
 
-/// How fast the check draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DrawnCheckPace {
-    /// The stroke draws in 280ms after 80ms.
     #[default]
     Quick,
-    /// The stroke draws in 320ms after 100ms.
     Calm,
 }
 
-/// `TONE_CLASS`.
 const fn tone_class_of(tone: DrawnCheckTone) -> &'static str {
     match tone {
         DrawnCheckTone::Primary => "[--chip:var(--primary)]",
@@ -70,8 +54,6 @@ const fn tone_class_of(tone: DrawnCheckTone) -> &'static str {
     }
 }
 
-/// `DRAW`: how long the stroke takes to draw, then how long it waits
-/// first, in milliseconds.
 const fn draw_of(pace: DrawnCheckPace) -> (u64, u64) {
     match pace {
         DrawnCheckPace::Quick => (280, 80),
@@ -79,7 +61,6 @@ const fn draw_of(pace: DrawnCheckPace) -> (u64, u64) {
     }
 }
 
-/// Where a part of the mark stands in its entrance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
     Waiting,
@@ -94,7 +75,6 @@ fn first_phase_of(starts_done: bool) -> Phase {
     Phase::Waiting
 }
 
-/// The stroke's dashes in `phase`: none drawn while it waits.
 fn dash_array_of(phase: Phase) -> &'static str {
     match phase {
         Phase::Waiting => NOT_DRAWN,
@@ -102,8 +82,6 @@ fn dash_array_of(phase: Phase) -> &'static str {
     }
 }
 
-/// The stroke's style in `phase`: the transition that draws it, while it
-/// draws.
 fn stroke_style_of(phase: Phase, pace: DrawnCheckPace) -> Option<String> {
     let is_moving = phase == Phase::Moving;
     if !is_moving {
@@ -115,8 +93,6 @@ fn stroke_style_of(phase: Phase, pace: DrawnCheckPace) -> Option<String> {
     Some(transition)
 }
 
-/// The chip's look in `phase` as it pops in: from clear and at 70%, or
-/// only clear with reduced motion.
 fn chip_style_of(phase: Phase, fades: bool) -> String {
     match (phase, fades) {
         (Phase::Waiting, false) => String::from("opacity: 0; transform: scale(0.7)"),
@@ -129,10 +105,6 @@ fn chip_style_of(phase: Phase, fades: bool) -> String {
     }
 }
 
-/// Plays an entrance once `is_cued`, unless it `starts_done`: `read_element`
-/// reads the element, so the page computes its waiting look and the next
-/// look moves from it, and says whether it has mounted. The entrance is done
-/// `moves_ms` after it starts.
 fn use_entrance(
     is_cued: Signal<bool>,
     starts_done: bool,
@@ -142,7 +114,6 @@ fn use_entrance(
     let first = first_phase_of(starts_done);
     let phase = RwSignal::new(first);
     let timeouts = use_timeouts();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_cued_now = is_cued.get();
         let is_waiting = phase.get_untracked() == Phase::Waiting;
@@ -160,7 +131,6 @@ fn use_entrance(
     phase
 }
 
-/// The check's stroke: it draws once `is_cued`, or is drawn from the start.
 #[component]
 fn Stroke(pace: DrawnCheckPace, is_cued: Signal<bool>, starts_drawn: bool) -> impl IntoView {
     let path = NodeRef::<Path>::new();
@@ -196,27 +166,15 @@ fn Stroke(pace: DrawnCheckPace, is_cued: Signal<bool>, starts_drawn: bool) -> im
     }
 }
 
-/// A check that draws itself on a small chip. Reduced motion shows it
-/// drawn. `Pop` grows the chip in as its check draws; `Draw` only draws the
-/// check; `DrawInView` draws it the first time the mark is on screen.
 #[component]
 pub fn DrawnCheck(
     #[prop(optional)] tone: DrawnCheckTone,
-    /// Read by screen readers. Leave it out when the row already says it is
-    /// done or selected.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
+    #[prop(into, optional)] label: MaybeProp<String>,
     #[prop(optional)] entrance: DrawnCheckEntrance,
     #[prop(optional)] pace: DrawnCheckPace,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Present on the first render of an `AnimatePresence initial={false}`:
-    /// the mark is simply there, with no entrance.
-    #[prop(optional)]
-    starts_at_rest: bool,
+    #[prop(optional)] starts_at_rest: bool,
 ) -> impl IntoView {
-    // The preference the page knows as the mark mounts: false while the
-    // page is first drawn, as motion picks the first look on the first
-    // render.
     let fades = use_prefers_reduced_motion().get_untracked();
     let starts_drawn = fades || starts_at_rest;
     let chip = NodeRef::<Span>::new();

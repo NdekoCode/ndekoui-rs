@@ -39,8 +39,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
 
 const COUNTER: &str = "text-end text-xs tabular-nums transition-colors duration-150";
 
-/// The new figure comes in from the side the count moved towards, and the
-/// old one leaves on the other, as motion's `custom` looks.
 fn digit_variants_of(direction: f64) -> PresenceMotion {
     let offset = direction * DIGIT_SHIFT_PX;
     let enter = Target {
@@ -117,8 +115,6 @@ fn remaining_words_of(remaining: usize) -> &'static str {
     "characters left"
 }
 
-/// A bio field that counts down the characters left; the count turns amber
-/// near the limit and red at it.
 #[component]
 pub fn Textarea16() -> impl IntoView {
     let id = use_id();
@@ -174,7 +170,6 @@ pub fn Textarea16() -> impl IntoView {
     }
 }
 
-/// One figure of the count, entering and leaving its place.
 #[component]
 fn FigureSlide(
     remaining: usize,

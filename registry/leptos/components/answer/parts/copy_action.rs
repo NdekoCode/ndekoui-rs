@@ -26,15 +26,10 @@ fn glyph_of(is_copied: bool) -> AnyView {
     view! { <CopyIcon class="size-3.5" /> }.into_any()
 }
 
-/// A copy icon button with its own tooltip, for a message's row of
-/// actions: the button is the tooltip's trigger, as React's
-/// `MessageAction` renders its child.
 #[component]
 pub fn CopyAction(
     #[prop(into)] text: Signal<String>,
-    /// What the button copies, as an action: "Copy the answer".
     label: &'static str,
-    /// What the tooltip says.
     tooltip: &'static str,
     #[prop(into, optional)] on_copied: Option<Callback<()>>,
     #[prop(into, optional)] class: MaybeProp<String>,

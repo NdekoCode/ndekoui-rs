@@ -28,7 +28,6 @@ const BAR_FILL: &str = "bg-foreground/10 size-full transition-colors duration-15
 
 const PRICE_SIGN: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-[13px] peer-disabled:opacity-50";
 
-/// One bar of the histogram: the prices from `start` up to `end`.
 #[derive(Clone, Copy, PartialEq)]
 struct Bar {
     start: f64,
@@ -139,8 +138,6 @@ fn show_label_of(matches: usize) -> String {
     format!("Show {matches} items")
 }
 
-/// A price range over a histogram of the prices: the bars in the range
-/// light up, and the button counts the items it holds.
 #[component]
 pub fn Slider26() -> impl IntoView {
     let id = use_id();

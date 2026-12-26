@@ -1,4 +1,3 @@
-/// What a voice agent is doing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum VoiceState {
     #[default]
@@ -24,13 +23,11 @@ pub fn voice_state_word_of(state: VoiceState) -> &'static str {
     }
 }
 
-/// The words of every state, so a roll keeps the width of the longest.
 pub fn voice_state_labels() -> Vec<String> {
     let words = VOICE_STATES.map(voice_state_word_of);
     words.map(str::to_string).to_vec()
 }
 
-/// A number for each state.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct StateTable {
     pub idle: f64,

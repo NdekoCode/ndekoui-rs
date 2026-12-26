@@ -35,7 +35,6 @@ use self::session::{
 
 const LOG_ROW: &str = "focus-visible:ring-ring/25 flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-[13px] transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
-/// The key of the approval card among the session log's layers.
 const APPROVAL_KEY: &str = "approval";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -170,7 +169,6 @@ fn latest_of<K: PartialEq, T>(rows: Vec<PresenceItem<K, T>>, key: K, fallback: T
     row.item
 }
 
-/// The agent's tile, in its series colour.
 #[component]
 fn OperatorTile() -> impl IntoView {
     let color = series_color_of(OPERATOR.series);
@@ -185,7 +183,6 @@ fn actor_mark_of(actor: Actor) -> AnyView {
     view! { <Avatar class="size-6" seed=PERSON_NAME /> }.into_any()
 }
 
-/// A move in the log: pressing it shows its frame in the browser.
 #[component]
 fn LogRow(
     frame: Signal<Frame>,
@@ -225,7 +222,6 @@ fn LogRow(
     }
 }
 
-/// Every move so far, the agent's and the person's, one per frame.
 #[component]
 fn ActionLog(
     frames: Signal<Vec<Frame>>,
@@ -247,8 +243,6 @@ fn ActionLog(
     }
 }
 
-/// The card that asks before the agent pays, folding in and out as a row
-/// of the list does.
 #[component]
 fn ApprovalCard(
     amount: Signal<String>,
@@ -300,10 +294,6 @@ fn ApprovalCard(
     }
 }
 
-/// An agent renews a domain in a browser it controls: its pointer glides
-/// from control to control, the person can take over or pause, a payment
-/// waits for their yes, and every move is a frame the scrubber can go back
-/// to.
 #[component]
 pub fn AgentReview04() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)

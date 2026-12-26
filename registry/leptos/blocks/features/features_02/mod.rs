@@ -35,8 +35,6 @@ fn feature_of(feature: &Feature) -> impl IntoView + use<> {
     }
 }
 
-/// A split heading above six short items, each led by a key cap icon tile, two
-/// of them with their shortcut.
 #[component]
 pub fn Features02() -> impl IntoView {
     let features = FEATURES.iter().map(feature_of);

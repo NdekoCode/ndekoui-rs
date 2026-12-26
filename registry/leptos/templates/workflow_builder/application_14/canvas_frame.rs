@@ -6,12 +6,10 @@ use super::viewport::{Insets, Rect, Size, View, grid_offset_of, home_of, shift_i
 
 pub const GRID_CELL: f64 = 20.0;
 
-/// What is kept in view around a step the canvas pans to, so the edge that leaves it shows too.
 const REVEAL_MARGIN: f64 = 20.0;
 
 const PAN_STEP: f64 = 56.0;
 
-/// `ARROW_OFFSET[key]`: an arrow key moves the view that way, so what is on the canvas slides the other way.
 pub fn arrow_offset_of(key: &str) -> Option<Point> {
     match key {
         "ArrowLeft" => Some(Point {
@@ -36,7 +34,6 @@ pub fn arrow_offset_of(key: &str) -> Option<Point> {
 
 const SAFE_MARGIN: f64 = 16.0;
 
-/// A press on one of these is a press on the interface, not on the empty canvas behind it.
 const SOLID: &str = "button, a, input, textarea, select, label, [data-solid]";
 
 pub fn flow_size_of(layout: &FlowLayout) -> Size {
@@ -46,8 +43,6 @@ pub fn flow_size_of(layout: &FlowLayout) -> Size {
     }
 }
 
-/// A layer drawn outside the frame (the menu of a step, the palette of a plus) still sends its
-/// presses to the frame. Taken for the canvas, its item would lose its click to a pan.
 pub fn is_on_background(frame: &Element, target: Option<EventTarget>) -> bool {
     let Some(target) = target else {
         return false;
@@ -70,7 +65,6 @@ fn overlay_of(frame: &HtmlElement, name: &str) -> Option<DomRect> {
     Some(overlay.get_bounding_client_rect())
 }
 
-/// An overlay with no height covers nothing.
 fn covering(rect: Option<DomRect>) -> Option<DomRect> {
     let rect = rect?;
     if rect.height() > 0.0 {
@@ -79,7 +73,6 @@ fn covering(rect: Option<DomRect>) -> Option<DomRect> {
     None
 }
 
-/// The tool bar and the row of buttons cover the frame: a view that shows the whole flow leaves them their room.
 pub fn insets_of(frame: &HtmlElement) -> Insets {
     let bounds = frame.get_bounding_client_rect();
     let top_box = overlay_of(frame, "top");
@@ -97,7 +90,6 @@ pub fn insets_of(frame: &HtmlElement) -> Insets {
     insets
 }
 
-/// Only what floats above or under a span counts: a card beside it hides nothing of it.
 fn clear_span_of(frame: &HtmlElement, left: f64, right: f64) -> (f64, f64) {
     let bounds = frame.get_bounding_client_rect();
     let middle = bounds.height() / 2.0;
@@ -137,7 +129,6 @@ fn clear_span_of(frame: &HtmlElement, left: f64, right: f64) -> (f64, f64) {
     (top, bottom)
 }
 
-/// How far the view moves so a step shows clear of what floats over the frame. None when it already does.
 pub fn reveal_shift_of(
     frame: &HtmlElement,
     size: Size,

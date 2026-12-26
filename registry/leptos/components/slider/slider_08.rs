@@ -16,7 +16,6 @@ fn figure_text(value: f64) -> String {
     value.to_string()
 }
 
-/// The value beside the label, rolling when it steps.
 #[component]
 pub fn Slider08() -> impl IntoView {
     let readout = RwSignal::new(readout_of(INITIAL_CONTRAST));

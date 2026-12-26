@@ -19,7 +19,6 @@ use crate::components::ui::switch::Switch;
 
 use super::parts::sweep::{SweepBlock, SweepScope};
 
-/// Where a loading gate stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GateStatus {
     Loading,
@@ -56,9 +55,6 @@ fn layer_state_of(is_shown: bool) -> &'static str {
     HIDDEN_LAYER
 }
 
-/// An invoice behind a loading gate: a skeleton with a sweeping light while
-/// it loads, the invoice once it is there, and a retry when it fails, with
-/// switches that make the load slow or make it fail.
 #[component]
 pub fn Loading07() -> impl IntoView {
     let slow_id = "loading-07-slow";
@@ -166,9 +162,6 @@ pub fn Loading07() -> impl IntoView {
     }
 }
 
-/// Shows a skeleton while its content loads, the content once it is
-/// ready, and a way to retry when it fails. The content is always laid
-/// out, which is what keeps the box the same size.
 #[component]
 fn LoadingGate(
     #[prop(into)] status: Signal<GateStatus>,
@@ -178,7 +171,6 @@ fn LoadingGate(
     #[prop(into, default = DEFAULT_ERROR_HINT.to_string())] error_hint: String,
     #[prop(into, optional)] retry_class: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The real content.
     children: Children,
 ) -> impl IntoView {
     let is_loading = Signal::derive(move || status.get() == GateStatus::Loading);
@@ -313,7 +305,6 @@ fn InvoiceSummary() -> impl IntoView {
     }
 }
 
-/// The control a demonstration presses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Reload,

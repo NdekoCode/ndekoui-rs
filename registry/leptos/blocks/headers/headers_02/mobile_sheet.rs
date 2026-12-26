@@ -21,9 +21,6 @@ fn current_attribute_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// The menu on phones: a sheet from the right with the same links, the
-/// current one ticked, and the two actions at its foot. Following a link
-/// closes it.
 #[component]
 pub fn MobileSheet(
     links: &'static [NavLink],
@@ -57,7 +54,6 @@ pub fn MobileSheet(
             </li>
         }
     };
-    // Built inside the sheet, so the rows see its context.
     let items = move || {
         let rows = links.iter().map(link_of);
         rows.collect_view()

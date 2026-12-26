@@ -58,7 +58,6 @@ struct Filters {
     due: DuePreset,
 }
 
-/// What an active filter chip removes.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum ActiveFilter {
     Status(StatusId),
@@ -300,8 +299,6 @@ fn filter_label_of(filter: ActiveFilter, due: DuePreset) -> String {
     }
 }
 
-/// A chip's label; the due chip keeps the one it showed once its preset is
-/// cleared, while it leaves.
 fn kept_label_of(previous: Option<&String>, filter: ActiveFilter, due: DuePreset) -> String {
     let is_cleared = due == DuePreset::Any;
     let kept = previous.filter(|_| is_cleared);
@@ -311,7 +308,6 @@ fn kept_label_of(previous: Option<&String>, filter: ActiveFilter, due: DuePreset
     filter_label_of(filter, due)
 }
 
-/// The filters without the one a chip names.
 fn without(filters: &Filters, filter: ActiveFilter) -> Filters {
     let mut next = filters.clone();
     match filter {
@@ -376,7 +372,6 @@ fn CheckRow(
     }
 }
 
-/// One active filter's chip, scaling in and out as it joins or leaves.
 #[component]
 fn FilterChip(
     filter: ActiveFilter,
@@ -408,7 +403,6 @@ fn FilterChip(
     }
 }
 
-/// The chips of the active filters, sliding as one joins or leaves.
 #[component]
 fn FilterChips(filters: RwSignal<Filters>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -600,8 +594,6 @@ fn TaskFilters() -> impl IntoView {
     }
 }
 
-/// Task filters: status, assignee, priority and due date, with the active
-/// ones as chips and the count of matching tasks.
 #[component]
 pub fn Aside03() -> impl IntoView {
     view! {

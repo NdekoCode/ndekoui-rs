@@ -44,9 +44,6 @@ fn legal_link_of(link: &'static FooterLink) -> impl IntoView + use<> {
     }
 }
 
-/// Three lists of links beside the brand and a contact address, a back to top
-/// button whose arrow travels on hover, and the product name set across the
-/// full width at the bottom.
 #[component]
 pub fn Footers03() -> impl IntoView {
     let categories = CATEGORIES.iter().map(category_of);

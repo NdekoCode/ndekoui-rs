@@ -116,13 +116,11 @@ fn match_tab_of(mode: &'static Choice) -> impl IntoView + use<> {
     view! { <TabsTab value=value>{text}</TabsTab> }
 }
 
-/// The row of `items` whose id is `id`, if it is still in the list.
 fn found_by_id<T: RowItem + Clone>(items: &[T], id: &str) -> Option<T> {
     let found = items.iter().find(|item| item.id() == id);
     found.cloned()
 }
 
-/// Puts the focus on the first control of the row `row_id` marks.
 fn focus_first_control_of(row_id: &str) {
     let selector = format!("[data-rule-row=\"{row_id}\"]");
     let row = document().query_selector(&selector).ok().flatten();
@@ -173,7 +171,6 @@ fn MatchSwitch(
     }
 }
 
-/// One state's word, entering and leaving its place.
 #[component]
 fn SwapLabel(
     label: &'static str,
@@ -203,9 +200,6 @@ fn ActiveLabel(#[prop(into)] is_active: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// One condition of the list, opening and closing its height. It follows
-/// its condition in the rule, and keeps the last one it drew while it
-/// leaves.
 #[component]
 fn ConditionItem(
     condition: Condition,
@@ -253,8 +247,6 @@ fn ConditionItem(
     }
 }
 
-/// One action of the list, opening and closing its height. It follows its
-/// action in the rule, and keeps the last one it drew while it leaves.
 #[component]
 fn ActionItem(
     action: Action,
@@ -298,9 +290,6 @@ fn ActionItem(
     }
 }
 
-/// A rule builder for spending: when an event happens, if its conditions
-/// hold, run its actions. The rule reads back as one sentence, and saving
-/// shows what is missing before it confirms.
 #[component]
 pub fn Automations01() -> impl IntoView {
     let rule = RwSignal::new(initial_rule());
@@ -343,7 +332,6 @@ pub fn Automations01() -> impl IntoView {
     let match_presence = use_presence(has_several_conditions, switch_variants);
     let active = Signal::from(is_active);
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let current = status.get();
         if current == SaveStatus::Idle {

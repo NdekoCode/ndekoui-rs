@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// A ghost cancel next to the primary save.
 #[component]
 pub fn Button12() -> impl IntoView {
     view! {

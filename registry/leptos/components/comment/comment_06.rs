@@ -76,8 +76,6 @@ const CHIP_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The preview of the first posted file. The page asks for it before the
-/// list draws it, as the server render of the React block does.
 const SCENE_PREVIEW: &str = "/images/scenes/scene-03.svg";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -243,8 +241,6 @@ fn picked_files_of(input: &leptos::web_sys::HtmlInputElement) -> Vec<File> {
     (0..count).filter_map(|index| list.get(index)).collect()
 }
 
-/// Whether the file `file_id` names has finished uploading, or what it
-/// showed last once it is gone.
 fn held_ready_of(previous: Option<&bool>, staged: &[StagedFile], file_id: &str) -> bool {
     let mut candidates = staged.iter();
     let found = candidates.find(|staged| staged.file.id == file_id);
@@ -346,8 +342,6 @@ fn StagedChip(
     }
 }
 
-/// A comment field that takes files: each picked file shows as a chip while
-/// it uploads, a refused one says why, and the comment posts with its files.
 #[component]
 pub fn Comment06() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -361,8 +355,6 @@ pub fn Comment06() -> impl IntoView {
     let timeouts = use_timeouts();
     let slide = use_layout_slide();
     let drawn = RwSignal::new(Vec::<StagedFile>::new());
-    // Effects run after mount, and never on the server. The chips are
-    // measured before the page shows the new list, then slide there.
     Effect::new(move |_| {
         let next = staged.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);

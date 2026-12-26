@@ -270,8 +270,6 @@ fn ShareProject() -> impl IntoView {
     }
 }
 
-/// Sharing a project: who can open it, with a tint that travels to the
-/// picked choice, what the link allows, and the link to copy.
 #[component]
 pub fn Modal05() -> impl IntoView {
     view! {

@@ -45,7 +45,6 @@ fn task_title_class_of(is_done: bool) -> &'static str {
     TASK_TITLE
 }
 
-/// A person's avatar at the size of a dashboard row.
 #[component]
 pub fn PersonAvatar(person: &'static Person) -> impl IntoView {
     view! { <Avatar class="size-6 text-[10px]" seed=person.name /> }
@@ -71,7 +70,6 @@ fn task_row_of(task: OpenTask, tasks: RwSignal<Vec<OpenTask>>) -> impl IntoView 
     }
 }
 
-/// The tasks still open for the viewer, each ticked off in place.
 #[component]
 pub fn OpenTasksCard() -> impl IntoView {
     let tasks = RwSignal::new(OPEN_TASKS.to_vec());
@@ -112,7 +110,6 @@ fn team_row_of(member: &'static TeamMember) -> impl IntoView {
     }
 }
 
-/// What each teammate is working on now.
 #[component]
 pub fn TeamCard() -> impl IntoView {
     let rows = move || {

@@ -11,8 +11,6 @@ fn end_padding_of(has_end: bool) -> &'static str {
     ""
 }
 
-/// A search input with a magnifier at its start and, when given, a control
-/// at its end.
 #[component]
 pub fn SearchField(
     #[prop(optional, into)] end: Option<ViewFn>,

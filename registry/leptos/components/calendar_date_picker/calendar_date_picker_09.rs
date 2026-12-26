@@ -16,7 +16,6 @@ const BAND_DAY: &str = concat!(
 
 const ROUND_END: &str = "rounded-full group-[.range-start:not(.range-end)]:rounded-e-full group-[.range-end:not(.range-start)]:rounded-s-full";
 
-/// Round ends joined by a band.
 fn round_ends_with_band() -> Vec<(DayPickerPart, String)> {
     vec![
         (DayPickerPart::Day, BAND_DAY.to_string()),
@@ -30,7 +29,6 @@ fn three_days_from(today: CalendarDate) -> DaySelection {
     DaySelection::Range(Some(range))
 }
 
-/// A month to pick a range, whose round ends are joined by a band.
 #[component]
 pub fn CalendarDatePicker09() -> impl IntoView {
     let today = clock_today();

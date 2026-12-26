@@ -19,7 +19,6 @@ use super::data::{
 };
 use super::session::{CallRun, CallRunStatus, PlanRun, Stage, StepStatus};
 
-/// Under a dollar a cost keeps three decimals, as in the rest of the kit.
 const COST_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     minimum_fraction_digits: Some(3),
@@ -101,7 +100,6 @@ fn done_count_of(plan: &[PlanRun]) -> usize {
     done.count()
 }
 
-/// The mark of a step or a call the run skipped.
 #[component]
 fn SkippedMark() -> impl IntoView {
     view! {
@@ -112,7 +110,6 @@ fn SkippedMark() -> impl IntoView {
     }
 }
 
-/// Where a step stands: a dot to do, a dash skipped, else its call mark.
 #[component]
 fn StepMark(#[prop(into)] status: Signal<StepStatus>) -> impl IntoView {
     let mark = Signal::derive(move || step_mark_status_of(status.get()));
@@ -135,7 +132,6 @@ fn StepMark(#[prop(into)] status: Signal<StepStatus>) -> impl IntoView {
     }
 }
 
-/// How long a step has run, or ran.
 #[component]
 fn PlanClock(#[prop(into)] run: Signal<PlanRun>) -> impl IntoView {
     let span = Signal::derive(move || timespan_of(run.get()));
@@ -163,7 +159,6 @@ fn PlanClock(#[prop(into)] run: Signal<PlanRun>) -> impl IntoView {
     }
 }
 
-/// One step of the plan, which keeps its element as it moves on.
 #[component]
 fn PlanRow(id: StepId, plan: Signal<Vec<PlanRun>>) -> impl IntoView {
     let run = Memo::new(move |_| plan.with(|plan| run_in(plan, id)));
@@ -178,7 +173,6 @@ fn PlanRow(id: StepId, plan: Signal<Vec<PlanRun>>) -> impl IntoView {
     }
 }
 
-/// The steps the run planned, and how far it went.
 #[component]
 fn PlanSection(
     #[prop(into)] plan: Signal<Vec<PlanRun>>,
@@ -218,7 +212,6 @@ fn PlanSection(
     }
 }
 
-/// One tool call, which keeps its element as its status changes.
 #[component]
 fn CallRow(id: CallId, calls: Signal<Vec<CallRun>>) -> impl IntoView {
     let seed = call_seed_of(id);
@@ -242,7 +235,6 @@ fn CallRow(id: CallId, calls: Signal<Vec<CallRun>>) -> impl IntoView {
     }
 }
 
-/// The tools the run called.
 #[component]
 fn CallsSection(#[prop(into)] calls: Signal<Vec<CallRun>>) -> impl IntoView {
     let count = Memo::new(move |_| calls.with(Vec::len));
@@ -270,8 +262,6 @@ fn CallsSection(#[prop(into)] calls: Signal<Vec<CallRun>>) -> impl IntoView {
     }
 }
 
-/// What the run cost, the tokens it used and the share of the context
-/// window they fill.
 #[component]
 fn UsageSection(
     #[prop(into)] tokens: Signal<Tokens>,
@@ -340,8 +330,6 @@ fn UsageSection(
     }
 }
 
-/// The run behind the answer: its plan, the tools it called and what the
-/// run cost.
 #[component]
 pub fn RunDetails(
     #[prop(into)] stage: Signal<Stage>,

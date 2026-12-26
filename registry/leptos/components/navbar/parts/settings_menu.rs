@@ -8,7 +8,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 };
 
-/// A settings button that opens the settings sections.
 #[component]
 pub fn SettingsMenu() -> impl IntoView {
     let trigger_class = cn(&[

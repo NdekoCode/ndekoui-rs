@@ -42,8 +42,6 @@ const POWER_THUMB: &str = concat!(
 const POWER_GLYPH: &str =
     "absolute size-3.5 transition-[opacity,scale] duration-150 ease-(--ease-out-strong)";
 
-/// A server dashboard bar: links underlined as they are followed, status
-/// badges and a power switch whose thumb swaps its icon.
 #[component]
 pub fn Navbar20() -> impl IntoView {
     let (active_label, navigate) = use_active_link("Overview");

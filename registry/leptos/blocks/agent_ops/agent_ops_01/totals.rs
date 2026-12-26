@@ -69,7 +69,6 @@ fn PeriodLabel(subject: &'static str, #[prop(into)] period: Signal<PeriodId>) ->
     view! { <WordRoll text=text labels=labels_of(subject) /> }
 }
 
-/// Waiting on you is what waits now, whatever the period.
 #[component]
 pub fn TotalsBand(
     #[prop(into)] totals: Signal<Totals>,

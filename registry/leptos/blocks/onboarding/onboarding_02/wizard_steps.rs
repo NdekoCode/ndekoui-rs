@@ -16,19 +16,14 @@ use super::data::{ROLES, Role, SOURCES, Source, URL_PREFIX};
 use super::session::{TextField, WizardAction, WizardState};
 use super::validate::{FieldName, is_separator};
 
-/// A tray inside the card, tinted when its source is the one picked. The
-/// whole tray answers the press.
 const CHOICE: &str = "bg-foreground/[0.04] has-data-checked:bg-primary/[0.08] relative flex items-center gap-3 rounded-lg p-3 transition-[background-color,scale] duration-150";
 
-/// Someone invited has not joined yet: a dashed slot with an envelope,
-/// since nobody is there.
 const INVITED: &str = "hairline-border border-foreground/25 flex h-7 max-w-full items-center gap-1.5 rounded-full border-dashed ps-2.5 pe-0.5 text-xs transition-opacity duration-200 starting:opacity-0";
 
 const REMOVE: &str = "focus-visible:ring-ring/25 hover:bg-foreground/[0.08] text-muted-foreground hover:text-foreground flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
 const LONE_ERROR: &str = "text-destructive-ink text-xs transition-[opacity,translate] duration-200 ease-(--ease-out-strong) starting:-translate-y-0.5 starting:opacity-0";
 
-/// The message of `field` while the field is at fault.
 fn error_of(state: &WizardState, field: FieldName) -> Option<String> {
     let message = state.errors.get(&field)?;
     Some(message.clone())
@@ -38,13 +33,10 @@ fn error_memo(state: Signal<WizardState>, field: FieldName) -> Memo<Option<Strin
     Memo::new(move |_| state.with(|state| error_of(state, field)))
 }
 
-/// Counts the refused entries: a message that comes back after a new try
-/// arrives again.
 fn attempts_memo(state: Signal<WizardState>) -> Memo<u32> {
     Memo::new(move |_| state.with(|state| state.attempts))
 }
 
-/// The error of a field, drawn anew at each refused try.
 #[component]
 fn RefusedError(message: Memo<Option<String>>, attempts: Memo<u32>) -> impl IntoView {
     let text = move || message.get().unwrap_or_default();
@@ -55,7 +47,6 @@ fn RefusedError(message: Memo<Option<String>>, attempts: Memo<u32>) -> impl Into
     }
 }
 
-/// The name of the workspace and the address that follows it.
 #[component]
 pub fn WorkspaceStep(
     state: Signal<WizardState>,
@@ -110,8 +101,6 @@ pub fn WorkspaceStep(
     }
 }
 
-/// The first source carries the mark the focus goes to when no source is
-/// picked.
 fn field_mark_of(index: usize) -> Option<&'static str> {
     if index == 0 {
         return Some("source");
@@ -126,7 +115,6 @@ fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// The value of the radio group: nothing picked is an empty value.
 fn picked_value_of(state: &WizardState) -> String {
     let source = state.fields.source.unwrap_or_default();
     source.to_string()
@@ -162,7 +150,6 @@ fn source_choice(
     }
 }
 
-/// The sources to pick from, then the name of the connection.
 #[component]
 pub fn SourceStep(
     state: Signal<WizardState>,
@@ -235,7 +222,6 @@ pub fn SourceStep(
     }
 }
 
-/// A space, a comma or a semicolon ends an address as it is typed.
 fn ends_an_address(value: &str) -> bool {
     let last = value.chars().next_back();
     last.is_some_and(is_separator)
@@ -255,7 +241,6 @@ fn role_segments() -> Vec<Segment> {
     segments.collect()
 }
 
-/// Someone invited, with the button that takes them off the list.
 fn invited_chip(address: String, on_remove: Callback<String>) -> impl IntoView {
     let label = format!("Remove {address}");
     let removed = StoredValue::new(address.clone());
@@ -275,7 +260,6 @@ fn invited_chip(address: String, on_remove: Callback<String>) -> impl IntoView {
     }
 }
 
-/// The addresses to invite, as chips, and the role they join with.
 #[component]
 pub fn TeamStep(
     state: Signal<WizardState>,
@@ -301,8 +285,6 @@ pub fn TeamStep(
             on_action.run(WizardAction::InviteCommitted);
         }
     };
-    // Enter adds what the box holds. On an empty box it is left alone, and
-    // goes on to the next step.
     let add_on_enter = move |event: ev::KeyboardEvent| {
         let is_enter = event.key() == "Enter";
         let is_box_empty = state.with_untracked(is_box_empty_of);

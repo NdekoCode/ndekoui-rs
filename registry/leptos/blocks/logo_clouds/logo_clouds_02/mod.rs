@@ -16,8 +16,6 @@ fn mark_of(mark: &PlaceholderMark) -> impl IntoView + use<> {
     }
 }
 
-/// A short line on the left and six drawn marks with fictional names in one
-/// row, two columns on phones.
 #[component]
 pub fn LogoClouds02() -> impl IntoView {
     let marks = MARKS.iter().map(mark_of);

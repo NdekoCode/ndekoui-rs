@@ -18,7 +18,6 @@ const DEFAULT_LERP: f64 = 0.12;
 
 const MIN_LERP: f64 = 0.01;
 
-/// What one line of a wheel counts for, in pixels.
 const LINE_HEIGHT: f64 = 100.0 / 3.0;
 
 const REFERENCE_FRAME_MS: f64 = 1000.0 / 60.0;
@@ -27,18 +26,14 @@ const SETTLED_DISTANCE: f64 = 0.5;
 
 const OWN_WRITE_TOLERANCE: f64 = 1.5;
 
-/// An element that carries it keeps the browser's own wheel.
 const IGNORE_ATTRIBUTE: &str = "data-smooth-scroll-ignore";
 
-/// The page, or a scrolling area.
 struct Scroller {
-    /// The element that scrolls: the page's root for the page.
     element: Element,
     is_page: bool,
 }
 
 impl Scroller {
-    /// `None` while the area is not in the page.
     fn find(container: Option<NodeRef<Div>>) -> Option<Self> {
         let Some(container) = container else {
             let element = document().document_element()?;
@@ -120,7 +115,6 @@ fn pixel_delta_of(event: &WheelEvent, scroller: &Scroller) -> f64 {
     }
 }
 
-/// Whether an element inside the scroller takes the wheel itself.
 fn owns_wheel(element: &Element, delta: f64) -> bool {
     if element.has_attribute(IGNORE_ATTRIBUTE) {
         return true;
@@ -165,7 +159,6 @@ fn is_gesture_for_browser(event: &WheelEvent) -> bool {
     is_horizontal || is_pinch_zoom || is_sideways || is_empty || is_handled
 }
 
-/// The way of a scroller to where the wheel sends it.
 struct Glide {
     scroller: Scroller,
     kept_per_frame: f64,
@@ -197,7 +190,6 @@ impl Glide {
         }
     }
 
-    /// How long the frame counts for, in milliseconds.
     fn elapsed(&self) -> f64 {
         let performance = window().performance();
         let now = performance.map(|clock| clock.now()).unwrap_or_default();
@@ -254,9 +246,6 @@ impl Glide {
             self.current.set(position);
             self.target.set(position);
         }
-        // At an edge with nothing left to finish, the wheel goes back to
-        // the browser: it chains to the page around a scrolling area, and
-        // keeps the overscroll bounce of the page.
         let highest = self.scroller.max().max(0.0);
         let target = self.target.get();
         let pushes_past_top = delta < 0.0 && target <= 0.0;
@@ -274,9 +263,6 @@ impl Glide {
         }
     }
 
-    /// Keyboard, scrollbar, anchors, focus and find in page scroll
-    /// natively: when the position moves without us, the smoothing stops
-    /// and starts again from there.
     fn on_scroll(&self) {
         let position = self.scroller.read();
         let drift = (position - self.last_written.get()).abs();
@@ -290,7 +276,6 @@ impl Glide {
     }
 }
 
-/// The smoothing of a scroller, until it is dropped.
 struct SmoothWheel {
     glide: Rc<Glide>,
     target: EventTarget,
@@ -308,8 +293,6 @@ impl SmoothWheel {
         });
         let scrolled = Rc::clone(&glide);
         let on_scroll = Closure::<dyn FnMut()>::new(move || scrolled.on_scroll());
-        // The wheel listener cannot be passive: taking over the wheel means
-        // cancelling its default.
         listen(&target, "wheel", on_wheel.as_ref().unchecked_ref(), false);
         listen(&target, "scroll", on_scroll.as_ref().unchecked_ref(), true);
         Self {
@@ -342,23 +325,15 @@ fn listen(target: &EventTarget, kind: &str, callback: &js_sys::Function, is_pass
         .add_event_listener_with_callback_and_add_event_listener_options(kind, callback, &options);
 }
 
-/// What `use_smooth_scroll` takes.
 #[derive(Clone, Copy)]
 pub struct SmoothScrollOptions {
-    /// The scrolling area to smooth, instead of the page.
     pub container: Option<NodeRef<Div>>,
-    /// The share of the way left that each frame covers, from 0.01 to 1.
     pub lerp: f64,
-    /// Whether the wheel is smoothed.
     pub enabled: Signal<bool>,
 }
 
-/// Smooths the wheel of the page, or of a scrolling area. Touch, the
-/// keyboard and the scrollbar stay native, and so does everything under
-/// reduced motion.
 pub fn use_smooth_scroll(options: SmoothScrollOptions) {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_enabled = options.enabled.get();
         let reduces_motion = should_reduce_motion.get();
@@ -369,26 +344,16 @@ pub fn use_smooth_scroll(options: SmoothScrollOptions) {
             return;
         };
         let wheel = SmoothWheel::attach(scroller, options.lerp);
-        // Owned by this run of the effect, so the listeners go away when
-        // the effect runs again or goes away.
         StoredValue::new_local(wheel);
     });
 }
 
-/// A scrolling area whose wheel glides. An element inside that scrolls, or
-/// that carries `data-smooth-scroll-ignore`, keeps its own.
 #[component]
 pub fn SmoothScroll(
     children: Children,
-    /// Smooths the page instead of an area of its own.
-    #[prop(optional)]
-    root: bool,
-    /// The share of the way left that each frame covers, from 0.01 to 1.
-    #[prop(default = DEFAULT_LERP)]
-    lerp: f64,
-    /// Whether the wheel is smoothed.
-    #[prop(into, default = Signal::stored(true))]
-    enabled: Signal<bool>,
+    #[prop(optional)] root: bool,
+    #[prop(default = DEFAULT_LERP)] lerp: f64,
+    #[prop(into, default = Signal::stored(true))] enabled: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let area = NodeRef::<Div>::new();

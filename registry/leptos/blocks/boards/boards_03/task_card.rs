@@ -18,11 +18,9 @@ const CARD_GRIP: &str = "focus-visible:ring-ring/25 cursor-grab touch-manipulati
 
 const EMPTY_SEAT: &str = "border-foreground/25 size-5 shrink-0 rounded-full border border-dashed";
 
-/// motion's own transition for an opacity that names none.
 pub const OPACITY_DEFAULT: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// motion's own spring for a position that names no transition.
 const POSITION_DEFAULT: Transition = Transition::Spring(SpringOptions::physical(500.0, 25.0, 1.0));
 
 const ARRIVAL: PresenceMotion = PresenceMotion {
@@ -83,8 +81,6 @@ const STILL: PresenceMotion = PresenceMotion {
     ..LIFTED
 };
 
-/// What a card needs to move: its layout group, as the `LayoutGroup`; the
-/// slide of the cards that stay; and the travel's transition.
 #[derive(Clone, Copy)]
 pub struct CardMotion {
     pub group: TravelGroup,
@@ -103,8 +99,6 @@ fn card_label_of(card: &Card) -> String {
     format!("{} {}, {holder}, in {column}", card.number, card.title)
 }
 
-/// A card added here arrives once; every other card is already there,
-/// whatever the view.
 fn arrival_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ARRIVAL_FADE;
@@ -126,17 +120,12 @@ fn dragging_class_of(is_dragging: bool) -> &'static str {
     ""
 }
 
-/// Shown from the first render, or, for an element that enters, once the
-/// page has it.
 fn shown_after_mount(enters: bool) -> RwSignal<bool> {
     let is_shown = RwSignal::new(!enters);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_shown.set(true));
     is_shown
 }
 
-/// Nobody holds these cards yet: an empty dashed seat, since no one is
-/// there.
 #[component]
 pub fn LaneMark(lane: LaneId) -> impl IntoView {
     let Some(person) = person_of(lane) else {
@@ -145,7 +134,6 @@ pub fn LaneMark(lane: LaneId) -> impl IntoView {
     view! { <Avatar seed=person.name class="size-5" /> }.into_any()
 }
 
-/// The content of a card.
 #[component]
 fn CardBody(card: Card) -> impl IntoView {
     let holder = lane_name_of(card.assignee);
@@ -168,9 +156,6 @@ fn CardBody(card: Card) -> impl IntoView {
     }
 }
 
-/// A card keeps its layout id across columns, lanes and views, so it
-/// glides to its new place. A card a person dropped takes a new one: it is
-/// already where it was let go.
 #[component]
 pub fn TaskCard(card: Card, is_fresh: bool, motion: CardMotion) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -209,8 +194,6 @@ pub fn TaskCard(card: Card, is_fresh: bool, motion: CardMotion) -> impl IntoView
     }
 }
 
-/// The card under the pointer: lifted on a raised surface while it
-/// travels.
 #[component]
 pub fn OverlayCard(card: Card) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

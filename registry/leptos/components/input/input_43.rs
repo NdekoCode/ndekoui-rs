@@ -20,7 +20,6 @@ const RANGE_ERROR: &str = "text-destructive-ink text-xs transition-[opacity,tran
 
 const UNAVAILABLE_MESSAGE: &str = "This range includes booked days. Pick dates around them.";
 
-/// The stays already booked, counted from `now`.
 fn booked_ranges_from(now: CalendarDate) -> [CalendarRange; 3] {
     [
         CalendarRange {
@@ -38,14 +37,12 @@ fn booked_ranges_from(now: CalendarDate) -> [CalendarRange; 3] {
     ]
 }
 
-/// Whether two ranges share a day.
 fn ranges_overlap(first: CalendarRange, second: CalendarRange) -> bool {
     let ends_after_start = first.end >= second.start;
     let starts_before_end = first.start <= second.end;
     ends_after_start && starts_before_end
 }
 
-/// Whether `date` falls on a Saturday or a Sunday.
 fn is_weekend(date: CalendarDate) -> bool {
     let weekday = date.weekday();
     let is_sunday = weekday == 0;
@@ -53,7 +50,6 @@ fn is_weekend(date: CalendarDate) -> bool {
     is_sunday || is_saturday
 }
 
-/// Whether `date` is booked or on a weekend, once today is known.
 fn is_date_unavailable(date: CalendarDate, now: Option<CalendarDate>) -> bool {
     let Some(now) = now else {
         return false;
@@ -64,7 +60,6 @@ fn is_date_unavailable(date: CalendarDate, now: Option<CalendarDate>) -> bool {
     is_booked || is_on_weekend
 }
 
-/// The error of a range that takes in a booked stay.
 fn validate_range(range: CalendarRange, now: Option<CalendarDate>) -> Option<String> {
     let now = now?;
     let booked_ranges = booked_ranges_from(now);
@@ -77,8 +72,6 @@ fn validate_range(range: CalendarRange, now: Option<CalendarDate>) -> Option<Str
     None
 }
 
-/// A range of days around booked stays and weekends: a range that takes
-/// one in shows why below the field.
 #[component]
 pub fn Input43() -> impl IntoView {
     let today = use_today();

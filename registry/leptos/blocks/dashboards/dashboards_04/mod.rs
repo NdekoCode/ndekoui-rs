@@ -17,13 +17,11 @@ const REPORT_SURFACE: &str = "bg-card hairline-ring ring-border rounded-xl shado
 
 const LEGEND_STOPS: [f64; 5] = [0.0, 0.25, 0.5, 0.75, 1.0];
 
-/// The display mode a tab value names, if it names one.
 fn mode_of(value: &str) -> Option<DisplayMode> {
     let option = DISPLAY_MODES.iter().find(|option| option.value == value)?;
     Some(option.id)
 }
 
-/// The tab value of a display mode.
 fn value_of(mode: DisplayMode) -> &'static str {
     let option = DISPLAY_MODES.iter().find(|option| option.id == mode);
     let Some(option) = option else {
@@ -39,7 +37,6 @@ fn cohort_count_label_of(count: usize) -> String {
     format!("{count} weekly cohorts")
 }
 
-/// The scale of the shades, from none to all of the cohort still subscribed.
 #[component]
 fn ShadeLegend() -> impl IntoView {
     let stops = LEGEND_STOPS.iter().map(|stop| {
@@ -60,8 +57,6 @@ fn ShadeLegend() -> impl IntoView {
     }
 }
 
-/// A retention report: weekly sign-up cohorts against the weeks since, shown as a share or as
-/// customers, with the selected cell explained beside the grid.
 #[component]
 pub fn Dashboards04() -> impl IntoView {
     let mode = RwSignal::new(DisplayMode::Percent);

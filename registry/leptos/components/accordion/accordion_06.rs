@@ -94,7 +94,6 @@ fn PlusMinusTrigger(
     }
 }
 
-/// An icon in front of each question and a plus that becomes a minus.
 #[component]
 pub fn Accordion06() -> impl IntoView {
     let questions = move || {

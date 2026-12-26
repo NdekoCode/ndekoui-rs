@@ -4,10 +4,8 @@ use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::motion::{CubicBezier, Look, Transition, use_entrance};
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// motion's `easeIn`.
 const EASE_IN: CubicBezier = CubicBezier::new(0.42, 0.0, 1.0, 1.0);
 
-/// Only its ease counts: `duration` gives the length of a tween.
 const DEFAULT_TRANSITION: Transition = Transition::tween(0.5, EASE_IN);
 
 const NO_BREAK_SPACE: &str = "\u{a0}";
@@ -33,16 +31,12 @@ const TURNED_AWAY: Look = Look {
     ..Look::NONE
 };
 
-/// Where one of a letter's two faces starts, and where it goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextRollFace {
     pub initial: Look,
     pub animate: Look,
 }
 
-/// The moves of a letter's two faces, under ndekoui's names: `enter` is the
-/// face that shows first and turns away, `exit` the one that takes its
-/// place.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextRollVariants {
     pub enter: TextRollFace,
@@ -60,7 +54,6 @@ const ROLL: TextRollVariants = TextRollVariants {
     },
 };
 
-/// What every letter reads from the roll.
 #[derive(Clone, Copy)]
 struct RollParts {
     has_entered: Signal<bool>,
@@ -87,8 +80,6 @@ fn delay_of(
     get_delay.run(index)
 }
 
-/// The transition over `duration`: a spring given its physics keeps its own
-/// length, as in motion.
 fn timed(transition: Transition, duration: f64) -> Transition {
     match transition {
         Transition::Tween { ease, .. } => Transition::tween(duration, ease),
@@ -112,42 +103,22 @@ fn face_style_of(face: TextRollFace, delay: f64, parts: RollParts) -> String {
     face.animate.moving_style(&parts.transition, delay, reduce)
 }
 
-/// A text whose letters roll into place one after the other when it
-/// mounts, each on two faces. Screen readers hear the whole text once, and
-/// under reduced motion the letters are in place at once.
 #[component]
 pub fn TextRoll(
-    /// The text to show.
-    #[prop(into)]
-    text: Signal<String>,
-    /// How long a face takes to turn, in seconds.
-    #[prop(default = 0.5)]
-    duration: f64,
-    /// How long the first face of the letter at an index waits before it
-    /// turns away, in seconds: a tenth of a second per letter when left out.
-    #[prop(into, optional)]
-    get_enter_delay: Option<Callback<usize, f64>>,
-    /// How long the second face of the letter at an index waits before it
-    /// arrives, in seconds: the first face's delay and 0.2 when left out.
-    #[prop(into, optional)]
-    get_exit_delay: Option<Callback<usize, f64>>,
+    #[prop(into)] text: Signal<String>,
+    #[prop(default = 0.5)] duration: f64,
+    #[prop(into, optional)] get_enter_delay: Option<Callback<usize, f64>>,
+    #[prop(into, optional)] get_exit_delay: Option<Callback<usize, f64>>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// How a face turns: the ease of a tween, or a spring.
-    #[prop(default = DEFAULT_TRANSITION)]
-    transition: Transition,
-    /// Where the two faces of a letter start and go.
-    #[prop(default = ROLL)]
-    variants: TextRollVariants,
-    /// Called once the last letter is in place.
-    #[prop(into, optional)]
-    on_animation_complete: Option<Callback<()>>,
+    #[prop(default = DEFAULT_TRANSITION)] transition: Transition,
+    #[prop(default = ROLL)] variants: TextRollVariants,
+    #[prop(into, optional)] on_animation_complete: Option<Callback<()>>,
 ) -> impl IntoView {
     let parts = RollParts {
         has_entered: use_entrance(),
         should_reduce_motion: use_prefers_reduced_motion(),
         transition: timed(transition, duration),
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(on_animation_complete) = on_animation_complete else {
             return;

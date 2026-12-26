@@ -1,5 +1,3 @@
-//! Icon tabs that name themselves in one tooltip gliding between them.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{BoxIcon, HouseIcon, PanelsTopLeftIcon};
@@ -14,7 +12,6 @@ const ICON_COUNT: &str = "keycap-3d absolute -top-1.5 left-full inline-flex h-4 
 
 const HINT_DELAY: u32 = 0;
 
-/// The tab a hint trigger draws: the trigger's id becomes the tab's.
 fn tab_of(value: &'static str, label: &'static str, trigger: TriggerRender) -> AnyView {
     let TriggerRender {
         id,
@@ -45,7 +42,6 @@ fn tab_of(value: &'static str, label: &'static str, trigger: TriggerRender) -> A
     .into_any()
 }
 
-/// A tab that hands its name to the shared hint tooltip.
 #[component]
 fn HintedTab(
     value: &'static str,
@@ -68,8 +64,6 @@ fn HintedTab(
     }
 }
 
-/// The overview, projects and packages tabs, drawn as icons that name
-/// themselves in `tab_hint`.
 #[component]
 pub fn HintedTabs(tab_hint: TooltipHandle<&'static str>) -> impl IntoView {
     view! {

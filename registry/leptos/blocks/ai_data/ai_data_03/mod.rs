@@ -44,8 +44,6 @@ const LIST: &str = "w-full @3xl:flex @3xl:w-80 @3xl:shrink-0";
 
 const PANE: &str = "min-w-0 flex-1 @3xl:sticky @3xl:top-8 @3xl:flex @3xl:self-start";
 
-/// A narrow page shows the list until a conversation is opened. A wide one
-/// shows both.
 fn list_visibility_of(is_reading: bool) -> &'static str {
     if is_reading {
         return "hidden";
@@ -75,7 +73,6 @@ fn found_in(root: NodeRef<Div>, selector: &str) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// Whether the element `selector` finds in the block holds the focus.
 fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     let Some(target) = found_in(root, selector) else {
         return false;
@@ -92,14 +89,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// Whether the row of `id` is out of the page: a narrow page hides the
-/// list while a conversation is open.
 fn is_row_hidden(root: NodeRef<Div>, id: &str) -> bool {
     let selector = row_selector_of(id);
     let Some(row) = found_in(root, &selector) else {
@@ -109,8 +102,6 @@ fn is_row_hidden(root: NodeRef<Div>, id: &str) -> bool {
     parent.is_none()
 }
 
-/// Focuses what can be done once a reply is sent: the next conversation,
-/// or else Reopen.
 fn focus_what_comes_next(root: NodeRef<Div>) {
     request_animation_frame(move || {
         let next = found_in(root, NEXT);
@@ -122,7 +113,6 @@ fn focus_what_comes_next(root: NodeRef<Div>) {
     });
 }
 
-/// Focuses the draft field with the caret after its last character.
 fn focus_draft_end(root: NodeRef<Div>) {
     let Some(field) = found_in(root, DRAFT_FIELD) else {
         return;
@@ -136,9 +126,6 @@ fn focus_draft_end(root: NodeRef<Div>) {
     let _ = field.set_selection_range(end, end);
 }
 
-/// An inbox an agent already sorted by topic and drafted a reply for: a
-/// person opens a conversation, rewrites, edits or sends the draft, then
-/// reopens it or moves on to the next one that waits.
 #[component]
 pub fn AiData03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -183,9 +170,6 @@ pub fn AiData03() -> impl IntoView {
     let pane_class = move || cn(&[PANE, pane_visibility_of(is_reading.get())]);
     let total = CONVERSATIONS.len();
     let total_line = format!("of {total} handled");
-    // On a narrow page the list leaves when a conversation opens and takes
-    // the pressed row with it: the focus then goes to the heading of the
-    // conversation. On a wide page the row keeps it.
     let open = Callback::new(move |id: &'static str| {
         act.run(InboxAction::Opened(id));
         request_animation_frame(move || {
@@ -199,8 +183,6 @@ pub fn AiData03() -> impl IntoView {
         act.run(InboxAction::Closed);
         focus_later(node_ref, row_selector_of(id));
     });
-    // Send leaves with the draft once the reply is gone: a focus that sat
-    // on it goes to what can be done next.
     let deliver = move |id: &'static str| {
         let had_focus = has_focus_in(node_ref, SEND);
         act.run(InboxAction::Delivered(id));
@@ -248,13 +230,10 @@ pub fn AiData03() -> impl IntoView {
         act.run(InboxAction::Opened(conversation.id));
         focus_later(node_ref, PANE_HEADING.to_string());
     });
-    // A reply on its way belongs to the round it was sent in.
     let replay = Callback::new(move |()| {
         timeouts.clear_all();
         restart.run(());
     });
-    // The pane is drawn again for each conversation, as the React item
-    // keys it by id; the list keeps its rows.
     let pane = move || {
         let id = selected_id.get();
         let conversation = conversation_of(id);

@@ -111,8 +111,6 @@ fn task_clock_of(lane: LaneId, timespan: Signal<Timespan>) -> AnyView {
     ().into_any()
 }
 
-/// A card keeps its layout id when it changes lane, so it travels from
-/// where it was drawn to its new place.
 #[component]
 fn TaskCard(
     task: BoardTask,
@@ -183,7 +181,6 @@ fn TaskCard(
 fn LaneColumn(
     lane: &'static Lane,
     tasks: Signal<Vec<BoardTask>>,
-    /// Slides the cards that stay in the lane when the tasks change places.
     slide: LayoutSlide,
     group: TravelGroup,
     run: Signal<RunSnapshot>,
@@ -242,8 +239,6 @@ fn lane_columns_of(
     columns
 }
 
-/// The plan as a board: each step in the lane of where it stands, and a
-/// card that changes lane travels there.
 #[component]
 pub fn Board(
     #[prop(into)] run: Signal<RunSnapshot>,
@@ -258,9 +253,6 @@ pub fn Board(
     let first_placement = placement_of(&first);
     let tasks = RwSignal::new(first);
     let drawn_placement = StoredValue::new(first_placement);
-    // Effects run after mount, and never on the server. When the tasks
-    // change places, the lanes are measured before the page shows it, then
-    // the cards that stay slide there.
     Effect::new(move |_| {
         let next = run.with(board_of);
         let next_placement = placement_of(&next);

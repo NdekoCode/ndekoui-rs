@@ -49,9 +49,6 @@ fn phrase_of(
     }
 }
 
-/// An oversized statement above a row of the three facts it rests on: as the
-/// raised card travels from fact to fact, the part of the statement that fact
-/// backs takes the brand ink.
 #[component]
 pub fn Heroes04() -> impl IntoView {
     let picked: RwSignal<FactId> = RwSignal::new(FIRST_FACT);

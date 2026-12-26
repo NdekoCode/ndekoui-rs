@@ -61,8 +61,6 @@ fn collaborator_of(collaborator: &Collaborator) -> impl IntoView + use<> {
     }
 }
 
-/// A back link and title, document tools and the collaborators with their
-/// presence.
 #[component]
 pub fn Navbar19() -> impl IntoView {
     let collaborators = COLLABORATORS.iter().map(collaborator_of);

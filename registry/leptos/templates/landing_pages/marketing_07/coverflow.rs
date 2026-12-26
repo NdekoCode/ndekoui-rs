@@ -39,26 +39,19 @@ const DRAG_THRESHOLD_PX: f64 = 4.0;
 
 const FLING_MS: f64 = 220.0;
 
-/// The info under the cards shows at most this many members.
 const SHOWN_MEMBERS: usize = 4;
 
-/// A press on the cards, from the pointer going down to it coming up.
 #[derive(Clone, Copy)]
 struct Press {
     pointer_id: i32,
     start_x: f64,
     start_position: f64,
-    /// How far the hand travels, in pixels, to move one card.
     step: f64,
     last_x: f64,
     last_time: f64,
-    /// In pixels per millisecond, smoothed.
     velocity: f64,
 }
 
-/// The coverflow's position, in cards, as a motion value: set by the hand,
-/// or moved frame by frame by a glide until a newer glide or a press stops
-/// it.
 #[derive(Clone, Copy)]
 struct CoverPosition {
     value: RwSignal<f64>,
@@ -85,8 +78,6 @@ impl CoverPosition {
         self.run.update_value(|run| *run += 1);
     }
 
-    /// Sends the cards to `target` on the glide, starting at `velocity`
-    /// cards per second.
     fn glide_to(&self, target: f64, velocity: f64) {
         self.stop();
         let from = self.get_untracked();
@@ -97,8 +88,6 @@ impl CoverPosition {
     }
 }
 
-/// Moves the position along the glide on the next frame, and asks for the
-/// one after until the glide is over or another run has begun.
 fn play_frame(position: CoverPosition, glide: Glide, run: u64, started_at: f64) {
     request_animation_frame(move || {
         let current_run = position.run.try_get_value();
@@ -130,8 +119,6 @@ fn grabbing_class_of(is_dragging: bool) -> &'static str {
     ""
 }
 
-/// Where the keys send the cards from `active`, for the keys that move
-/// them.
 fn key_target_of(key: &str, active: usize) -> Option<f64> {
     let index = active as f64;
     match key {
@@ -143,8 +130,6 @@ fn key_target_of(key: &str, active: usize) -> Option<f64> {
     }
 }
 
-/// How far the hand travels to move one card: a share of the first card's
-/// width.
 fn card_step_of(event: &PointerEvent) -> Option<f64> {
     let target = event.current_target()?;
     let stage = target.dyn_into::<Element>().ok()?;
@@ -154,8 +139,6 @@ fn card_step_of(event: &PointerEvent) -> Option<f64> {
     Some(width * CARD_STEP)
 }
 
-/// Keeps the pointer on the cards while it drags, as `setPointerCapture`
-/// does in React.
 fn capture_pointer(event: &PointerEvent, pointer_id: i32) {
     let Some(target) = event.current_target() else {
         return;
@@ -181,8 +164,6 @@ fn release_pointer(event: &PointerEvent) {
     let _ = stage.release_pointer_capture(pointer_id);
 }
 
-/// The smoothed speed of the hand once it has moved `moved` pixels in
-/// `elapsed` milliseconds.
 fn smoothed_velocity_of(previous: f64, moved: f64, elapsed: f64) -> f64 {
     let speed = moved / elapsed;
     let kept = previous * 0.6;
@@ -190,8 +171,6 @@ fn smoothed_velocity_of(previous: f64, moved: f64, elapsed: f64) -> f64 {
     kept + added
 }
 
-/// The demonstration visits the cards in turn, then comes back to the
-/// first one shown.
 fn tour_steps_of(go_to: impl Fn(f64, f64) + Copy + Send + Sync + 'static) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for index in TOUR_INDEXES {
@@ -218,9 +197,6 @@ fn spoken_line_of(card: &GroupCard) -> String {
     format!("{}, {member_count}", card.name)
 }
 
-/// The groups' cards in a coverflow: drag them, use the arrow keys or pick
-/// a dot, and the card in front names its group, its members and what it
-/// spent this month. While it is on screen it tours the cards by itself.
 #[component]
 pub fn Coverflow() -> impl IntoView {
     let start = START_INDEX as f64;
@@ -247,7 +223,6 @@ pub fn Coverflow() -> impl IntoView {
     let options = AutoplayOptions::new().loop_after(TOUR_STEP_MS);
     let autoplay = use_autoplay::<Div>(tour_steps_of(go_to), options);
     let is_autoplaying = autoplay.is_autoplaying;
-    // A press that ends a drag is no pick.
     let pick = Callback::new(move |index: usize| {
         let was_dragged = has_moved.get_value();
         if was_dragged {

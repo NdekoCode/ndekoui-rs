@@ -41,7 +41,6 @@ use self::panels::{ActivityPanel, FilesPanel, OverviewPanel, TasksPanel};
 use self::session::{HeaderAction, LOOP_AFTER_MS, initial, reducer, resting, script};
 use self::title_editor::TitleEditor;
 
-/// The bar is 48px high: the title counts as gone once it has passed under it.
 const UNDER_THE_BAR: &str = "-48px 0px 0px 0px";
 
 const COPIED_FOR_MS: u64 = 1600;
@@ -52,10 +51,8 @@ const SHOWN_MEMBERS: usize = 4;
 
 const ARCHIVED: &str = "Archived";
 
-/// Where the focus goes back once the title editor closes.
 const EDIT_OR_MORE: &str = "[data-action=\"edit\"], [data-action=\"more\"]";
 
-/// What the observer calls with the entries it reports.
 type EntriesCallback = Closure<dyn FnMut(Array, IntersectionObserver)>;
 
 fn tab_of(value: &str) -> Option<&'static str> {
@@ -124,12 +121,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// Whether the last entry says the title row has passed above the bar, none without an entry.
 fn is_condensed_of(entries: &Array) -> Option<bool> {
     let last = entries.at(-1);
     let entry = last.dyn_into::<IntersectionObserverEntry>().ok()?;
@@ -141,7 +136,6 @@ fn is_condensed_of(entries: &Array) -> Option<bool> {
     Some(is_gone && is_above)
 }
 
-/// Follows the title row through the frame. Dropping it stops watching.
 struct CondenseWatch {
     observer: IntersectionObserver,
     _on_entries: EntriesCallback,
@@ -202,9 +196,6 @@ fn member_avatar_of(name: &'static &'static str) -> impl IntoView + use<> {
     view! { <Avatar seed=seed class="ring-background size-5 ring-2" /> }
 }
 
-/// A project page header that folds into a bar as the page scrolls: a breadcrumb, a title to
-/// rename in place, the status, the people and the progress, actions that fold into More when the
-/// row runs out of room, and tabs over the project's overview, tasks, files and activity.
 #[component]
 pub fn PageHeaders01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -247,7 +238,6 @@ pub fn PageHeaders01() -> impl IntoView {
     let scroll_request = Memo::new(move |_| state.with(|state| state.scroll_request));
     let scroll_top = Memo::new(move |_| state.with(|state| state.scroll_top));
     let tab_value = Signal::derive(move || state.with(|state| state.tab.to_string()));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let request = scroll_request.get();
         let top = scroll_top.get();
@@ -267,15 +257,12 @@ pub fn PageHeaders01() -> impl IntoView {
             return;
         };
         let started = CondenseWatch::start(&frame, &row, is_condensed);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {
         let stopped = watch.try_update_value(Option::take);
         drop(stopped);
     });
-    // A wheel or a trackpad scrolling the frame is a person reading: the demonstration stops for
-    // good.
     let yield_to_wheel = move |_: ev::WheelEvent| {
         if is_autoplaying.get_untracked() {
             take_over.run(());
@@ -387,7 +374,6 @@ pub fn PageHeaders01() -> impl IntoView {
     let members_line = format!("{} members", MEMBERS.len());
     let not_shown_line = format!(", {other_members} not shown");
     let percent_line = format!("{percent}%");
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let top_bar = view! {
         <div class="flex min-h-7 items-center gap-3">
             <Breadcrumb attr:class="min-w-0 flex-1">

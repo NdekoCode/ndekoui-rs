@@ -68,7 +68,6 @@ fn state_label_of(is_on: bool) -> &'static str {
     "Off"
 }
 
-/// A switch whose On and Off label swaps as it changes.
 #[component]
 pub fn Switch08() -> impl IntoView {
     let is_on = RwSignal::new(true);
@@ -98,7 +97,6 @@ pub fn Switch08() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     state_label: &'static str,

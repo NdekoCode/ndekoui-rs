@@ -77,7 +77,6 @@ const TICK_MS: u64 = 400;
 
 const SECONDS_PER_TICK: f64 = TICK_MS as f64 / 1000.0;
 
-/// A finished job shows its check for this many ticks, then leaves.
 const LEAVE_TICKS: i32 = 4;
 
 const TICKS_BEFORE_RETRY: usize = 12;
@@ -88,15 +87,12 @@ const RESTING_TICKS: usize = 9;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// A job the queue starts with.
 struct JobSpec {
     id: &'static str,
     kind: JobKind,
     title: &'static str,
     detail: &'static str,
-    /// Percent of the job done each second.
     rate: f64,
-    /// The first attempt stops here, with this error.
     fails_at: Option<f64>,
     error: Option<&'static str>,
 }
@@ -131,7 +127,6 @@ const SPECS: [JobSpec; 3] = [
     },
 ];
 
-/// A background job as the queue runs it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct JobState {
     id: &'static str,
@@ -139,14 +134,12 @@ struct JobState {
     title: &'static str,
     detail: &'static str,
     status: JobStatus,
-    /// From 0 to 100.
     progress: f64,
     seconds_left: Option<u32>,
     error: Option<&'static str>,
     rate: f64,
     fails_at: Option<f64>,
     attempts: u32,
-    /// Ticks left before a finished job leaves the list.
     leave_in: Option<i32>,
 }
 
@@ -490,8 +483,6 @@ fn job_glyph_of(kind: JobKind) -> AnyView {
     }
 }
 
-/// How far the whole batch went: the ring fills as jobs run, and shows a
-/// check once every job left the list.
 #[component]
 fn QueueRing(share: Signal<f64>, is_closed: Signal<bool>) -> impl IntoView {
     let view_box = format!("0 0 {RING_SIZE} {RING_SIZE}");
@@ -564,8 +555,6 @@ fn job_status_line_of(job: JobState) -> AnyView {
     }
 }
 
-/// One job: its icon, title and detail, its state, Retry or Cancel, its
-/// progress bar and, when it failed, the error.
 #[component]
 fn JobRow(
     item: JobState,
@@ -578,7 +567,6 @@ fn JobRow(
 ) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
     let id = item.id;
-    // A row keeps the job as it last was while it leaves the list.
     let job = Memo::new(move |previous: Option<&JobState>| {
         let last = previous.copied().unwrap_or(item);
         let current = jobs.with(|jobs| job_in(jobs, id));
@@ -673,8 +661,6 @@ fn JobRow(
     }
 }
 
-/// The jobs an agent runs in the background: a ring for the whole batch,
-/// one row per job, and a note once every job finished.
 #[component]
 fn BackgroundTasks(
     jobs: Signal<Vec<JobState>>,
@@ -733,8 +719,6 @@ fn BackgroundTasks(
     }
 }
 
-/// Background jobs that run on their own: one fails and is retried, each
-/// leaves the list once done, and the ring closes on the batch.
 #[component]
 pub fn Run14() -> impl IntoView {
     let session = use_session::<Div, _, _>(session_config());

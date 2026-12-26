@@ -41,7 +41,6 @@ fn provider_of(provider: &Provider) -> impl IntoView + use<> {
     }
 }
 
-/// Four icon buttons to sign in with Google, Facebook, X or GitHub.
 #[component]
 pub fn Button45() -> impl IntoView {
     let providers = PROVIDERS.iter().map(provider_of);

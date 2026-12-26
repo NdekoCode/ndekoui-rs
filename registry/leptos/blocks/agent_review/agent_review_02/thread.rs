@@ -54,8 +54,6 @@ fn TypingDots() -> impl IntoView {
     }
 }
 
-/// The button shows idle until the work runs: once done, the line that
-/// says where it landed takes its place.
 fn morph_state_of(apply: MorphState) -> MorphState {
     if apply == MorphState::Busy {
         return MorphState::Busy;
@@ -158,8 +156,6 @@ fn chevron_of(is_folded: bool) -> &'static str {
     "rotate-180"
 }
 
-/// A conversation on a line: the comment, the agent's reply with its
-/// suggested change, and once resolved, a header that folds it.
 #[component]
 pub fn ReviewThread(
     thread: Signal<Thread>,

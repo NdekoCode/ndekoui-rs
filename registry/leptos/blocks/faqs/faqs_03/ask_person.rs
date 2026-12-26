@@ -13,8 +13,6 @@ fn heading_of(query: &str, topic_label: &str, is_in_other_topics: bool) -> Strin
     format!("Nothing matches “{query}”")
 }
 
-/// When no question matches: the person who answers by email, a way back to every topic when the
-/// words match elsewhere, and a way to clear the search.
 #[component]
 pub fn AskPerson(
     #[prop(into)] query: Signal<String>,

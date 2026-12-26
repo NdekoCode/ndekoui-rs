@@ -8,20 +8,15 @@ use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
 
-/// How the element arrives.
 #[allow(dead_code, reason = "an app uses only some of the presets")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollAnimationPreset {
-    /// It fades in as it rises 16 pixels.
     #[default]
     FadeUp,
-    /// It fades in as it grows from 96%.
     ScaleIn,
-    /// It is uncovered from its bottom edge up.
     ClipReveal,
 }
 
-/// The two looks of a preset, and how long it takes, in seconds.
 struct Preset {
     hidden: Target,
     visible: Target,
@@ -76,8 +71,6 @@ fn preset_of(preset: ScrollAnimationPreset) -> Preset {
     }
 }
 
-/// How the element moves. Under reduced motion both looks are the final
-/// one, so it is drawn in place.
 fn reveal_of(preset: ScrollAnimationPreset, delay: f64, should_reduce_motion: bool) -> Reveal {
     let Preset {
         hidden,
@@ -102,23 +95,14 @@ fn reveal_of(preset: ScrollAnimationPreset, delay: f64, should_reduce_motion: bo
     }
 }
 
-/// Brings its content in once, the first time enough of it is in view.
 #[component]
 pub fn ScrollAnimation(
     children: Children,
-    /// How the content arrives.
-    #[prop(optional)]
-    preset: ScrollAnimationPreset,
-    /// How long it waits before it moves, in seconds.
-    #[prop(optional)]
-    delay: f64,
-    /// The share of the content that must be in view, from 0 to 1.
-    #[prop(default = 0.3)]
-    amount: f64,
+    #[prop(optional)] preset: ScrollAnimationPreset,
+    #[prop(optional)] delay: f64,
+    #[prop(default = 0.3)] amount: f64,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The scrolling area it is seen in, instead of the window.
-    #[prop(optional)]
-    container_ref: Option<NodeRef<Div>>,
+    #[prop(optional)] container_ref: Option<NodeRef<Div>>,
 ) -> impl IntoView {
     let node = ElementNode::new();
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -139,22 +123,13 @@ pub fn ScrollAnimation(
     }
 }
 
-/// A frame whose layer slides against the scroll while the frame crosses
-/// the view. The layer is taller than the frame, so no edge ever shows.
-/// Under reduced motion it holds still.
 #[component]
 pub fn ScrollParallax(
     children: Children,
-    /// How far the layer goes each way, in pixels.
-    #[prop(default = 40.0)]
-    strength: f64,
+    #[prop(default = 40.0)] strength: f64,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The class of the layer that slides.
-    #[prop(into, optional)]
-    layer_class: MaybeProp<String>,
-    /// The scrolling area to follow, instead of the page.
-    #[prop(optional)]
-    container_ref: Option<NodeRef<Div>>,
+    #[prop(into, optional)] layer_class: MaybeProp<String>,
+    #[prop(optional)] container_ref: Option<NodeRef<Div>>,
 ) -> impl IntoView {
     let frame = ElementNode::new();
     let should_reduce_motion = use_prefers_reduced_motion();

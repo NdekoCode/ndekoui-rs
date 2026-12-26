@@ -30,16 +30,12 @@ fn clamp_of(is_open: bool) -> &'static str {
     "line-clamp-3"
 }
 
-/// Whether the clamp hides part of the text.
 fn is_cut(element: &Element) -> bool {
     let scroll_height = element.scroll_height();
     let client_height = element.client_height();
     scroll_height > client_height
 }
 
-/// A resize observer that tells whether the clamp hides something, at
-/// every width, and stops when it is dropped. While the bio is open there
-/// is nothing to measure, so the last answer stands.
 struct CutWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn FnMut()>,
@@ -73,23 +69,18 @@ impl Drop for CutWatch {
     }
 }
 
-/// `useCanExpand`: Read more shows only when the clamp hides something.
 fn use_can_expand(text_ref: NodeRef<P>, is_open: Signal<bool>) -> Signal<bool> {
     let can_expand = RwSignal::new(true);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(text) = text_ref.get() else {
             return;
         };
         let watch = CutWatch::start(&text, is_open, can_expand);
-        // Owned by this run of the effect, so the watch is dropped, which
-        // stops it, when the effect runs again or goes away.
         StoredValue::new_local(watch);
     });
     can_expand.into()
 }
 
-/// A bio cut to three lines, with Read more when the cut hides something.
 #[component]
 pub fn MemberBio(
     name: &'static str,

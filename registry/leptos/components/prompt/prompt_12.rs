@@ -73,7 +73,6 @@ struct MentionItem {
     kind: MentionKind,
     name: &'static str,
     path: &'static str,
-    /// An estimate of what the item adds to the context.
     tokens: u32,
 }
 
@@ -82,7 +81,6 @@ struct MentionMessage {
     mentions: Vec<MentionItem>,
 }
 
-/// The `@` word the caret is in, in UTF-16 units as the field counts.
 #[derive(Clone, PartialEq)]
 struct MentionToken {
     start: usize,
@@ -97,7 +95,6 @@ struct MentionGroup {
     items: Vec<MentionItem>,
 }
 
-/// The text once the `@` word is taken out, and where the caret goes.
 struct TextEdit {
     text: String,
     caret: usize,
@@ -183,7 +180,6 @@ struct ComposerActions {
     pick_highlighted: Callback<()>,
 }
 
-/// Moves, jumps and picks from outside, for a demonstration.
 #[derive(Clone, Copy)]
 struct MentionComposerHandle {
     actions: StoredValue<Option<ComposerActions>>,
@@ -240,7 +236,6 @@ fn kind_icon_of(kind: MentionKind) -> AnyView {
     }
 }
 
-/// The count written as `Intl.NumberFormat('en-US')` writes it: `1,240`.
 fn token_text_of(tokens: u32) -> String {
     let options = NumberFormatOptions::new();
     let format = NumberFormat::new(NumberLocale::EnUs, &options);
@@ -275,8 +270,6 @@ fn utf16_length_of(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// The byte index of `text` at `units` UTF-16 units, as the field counts
-/// its caret; the end of the text past it.
 fn byte_index_of(text: &str, units: usize) -> usize {
     let mut counted = 0;
     for (index, letter) in text.char_indices() {
@@ -288,8 +281,6 @@ fn byte_index_of(text: &str, units: usize) -> usize {
     text.len()
 }
 
-/// The `@` word that ends at the caret: an `@` that starts a word, and no
-/// space after it.
 fn mention_token_at(value: &str, cursor: usize) -> Option<MentionToken> {
     let cursor_index = byte_index_of(value, cursor);
     let before = &value[..cursor_index];
@@ -315,7 +306,6 @@ fn mention_token_at(value: &str, cursor: usize) -> Option<MentionToken> {
     Some(token)
 }
 
-/// The text without the `@` word, one space kept where two would meet.
 fn text_without_token(value: &str, token: &MentionToken) -> TextEdit {
     let start_index = byte_index_of(value, token.start);
     let end_index = byte_index_of(value, token.end);
@@ -334,8 +324,6 @@ fn text_without_token(value: &str, token: &MentionToken) -> TextEdit {
     TextEdit { text, caret }
 }
 
-/// At the end of the text the caret is left unset, so text written from
-/// outside still lands after it.
 fn caret_after_of(edit: &TextEdit) -> Option<usize> {
     let is_at_end = edit.caret >= utf16_length_of(&edit.text);
     if is_at_end {
@@ -458,8 +446,6 @@ fn units_of(caret: usize) -> u32 {
     u32::try_from(caret).unwrap_or(u32::MAX)
 }
 
-/// Puts the caret at `caret` once the page shows the new text, while the
-/// field has the focus.
 fn place_caret(host: Option<HtmlDivElement>, caret: usize) {
     let Some(host) = host else {
         return;
@@ -480,7 +466,6 @@ fn place_caret(host: Option<HtmlDivElement>, caret: usize) {
     });
 }
 
-/// One thing to attach, with the typed part of its name and path marked.
 #[component]
 fn OptionRow(
     item: MentionItem,
@@ -523,8 +508,6 @@ fn OptionRow(
     }
 }
 
-/// The things that match, grouped by kind, with the keys of the list
-/// under them.
 #[component]
 fn MentionList(
     #[prop(into)] groups: Signal<Vec<MentionGroup>>,
@@ -596,8 +579,6 @@ fn MentionList(
     }
 }
 
-/// One attached thing, its tile arriving from the list row it was picked
-/// from.
 #[component]
 fn MentionChip(
     item: MentionItem,
@@ -631,7 +612,6 @@ fn MentionChip(
     }
 }
 
-/// The count of what is attached and its tokens, or what `@` does.
 #[component]
 fn MentionSummary(#[prop(into)] mentions: Signal<Vec<MentionItem>>) -> impl IntoView {
     let count = Signal::derive(move || mentions.with(Vec::len));
@@ -663,20 +643,14 @@ fn MentionSummary(#[prop(into)] mentions: Signal<Vec<MentionItem>>) -> impl Into
     }
 }
 
-/// A composer where `@` lists files, symbols, diffs, docs and pages to
-/// attach; each one picked becomes a chip above the text.
 #[component]
 fn MentionComposer(
     value: RwSignal<String>,
     mentions: RwSignal<Vec<MentionItem>>,
-    /// Shows the list without focus, for a demonstration.
-    #[prop(into)]
-    shows_unfocused: Signal<bool>,
+    #[prop(into)] shows_unfocused: Signal<bool>,
     on_send: Callback<MentionMessage>,
     handle: MentionComposerHandle,
-    /// The key a demonstration is holding down in the list.
-    #[prop(into)]
-    pressed_key: Signal<Option<ListKey>>,
+    #[prop(into)] pressed_key: Signal<Option<ListKey>>,
 ) -> impl IntoView {
     let is_focused = RwSignal::new(false);
     let highlighted_id = RwSignal::new(None::<&'static str>);
@@ -991,8 +965,6 @@ fn footnote_of(sent_count: usize) -> String {
     "Illustrative token estimates on sample files".to_string()
 }
 
-/// The composer typing two mentions on its own: one picked with the
-/// arrows, one by jumping to its group with Tab.
 #[component]
 fn MentionDemo(is_resting: bool) -> impl IntoView {
     let value = RwSignal::new(starting_value_of(is_resting));
@@ -1050,14 +1022,9 @@ fn MentionDemo(is_resting: bool) -> impl IntoView {
     }
 }
 
-/// A composer where `@` attaches files, symbols, diffs, docs and pages,
-/// each picked from a grouped list and kept as a chip with its token
-/// estimate.
 #[component]
 pub fn Prompt12() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // A change of preference starts the demonstration again, at rest or
-    // playing.
     move || {
         let is_resting = should_reduce_motion.get();
         view! { <MentionDemo is_resting=is_resting /> }

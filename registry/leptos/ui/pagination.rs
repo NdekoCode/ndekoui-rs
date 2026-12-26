@@ -22,15 +22,12 @@ const NEXT: &str = "gap-1 pe-2.5";
 
 const ELLIPSIS: &str = "text-muted-foreground flex size-8 items-center justify-center";
 
-/// A link drawn as a button stays a link for screen readers, as ndekoui's
-/// `Button` keeps it.
 const LINK_ROLE: &str = "link";
 
 const PREVIOUS_LABEL: &str = "Go to previous page";
 
 const NEXT_LABEL: &str = "Go to next page";
 
-/// The classes of a part: its own, then the caller's.
 fn classes_of(
     own: &'static str,
     class: MaybeProp<String>,
@@ -42,7 +39,6 @@ fn classes_of(
     }
 }
 
-/// The current page link has an outline; the others are ghosts.
 fn variant_of(is_active: Option<bool>) -> ButtonVariant {
     let active = is_active.unwrap_or(false);
     if active {
@@ -51,7 +47,6 @@ fn variant_of(is_active: Option<bool>) -> ButtonVariant {
     ButtonVariant::Ghost
 }
 
-/// `aria-current="page"` on the current page link only.
 fn aria_current_of(is_active: Option<bool>) -> Option<&'static str> {
     let active = is_active.unwrap_or(false);
     if active {
@@ -60,7 +55,6 @@ fn aria_current_of(is_active: Option<bool>) -> Option<&'static str> {
     None
 }
 
-/// `true` or `false`, as React writes a boolean data attribute.
 fn bool_text(value: bool) -> &'static str {
     if value {
         return "true";
@@ -68,9 +62,6 @@ fn bool_text(value: bool) -> &'static str {
     "false"
 }
 
-/// Page navigation, as a `nav` landmark named "Pagination" unless
-/// `aria_label` names it otherwise. Each part takes its other attributes
-/// through `attr:`.
 #[component]
 pub fn Pagination(
     #[prop(into, optional)] aria_label: MaybeProp<String>,
@@ -89,7 +80,6 @@ pub fn Pagination(
     }
 }
 
-/// The row of items.
 #[component]
 pub fn PaginationContent(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -103,15 +93,11 @@ pub fn PaginationContent(
     }
 }
 
-/// One place in the row: a link or an ellipsis.
 #[component]
 pub fn PaginationItem(children: Children) -> impl IntoView {
     view! { <li data-slot="pagination-item">{children()}</li> }
 }
 
-/// A link to a page, drawn as a button: an outline on the current page
-/// (`is_active`), a ghost elsewhere. `is_disabled` keeps it from being
-/// followed and says so with `aria-disabled`.
 #[component]
 pub fn PaginationLink(
     #[prop(into, optional)] href: MaybeProp<String>,
@@ -163,7 +149,6 @@ pub fn PaginationLink(
     }
 }
 
-/// The link to the page before, a chevron then `label`.
 #[component]
 pub fn PaginationPrevious(
     #[prop(into, optional)] href: MaybeProp<String>,
@@ -197,7 +182,6 @@ pub fn PaginationPrevious(
     }
 }
 
-/// The link to the page after, `label` then a chevron.
 #[component]
 pub fn PaginationNext(
     #[prop(into, optional)] href: MaybeProp<String>,
@@ -231,8 +215,6 @@ pub fn PaginationNext(
     }
 }
 
-/// Stands for the pages the row leaves out. Hidden from assistive
-/// technology.
 #[component]
 pub fn PaginationEllipsis(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = classes_of(ELLIPSIS, class);

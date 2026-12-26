@@ -9,7 +9,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// How the cursor looks as it comes in, while it shows and as it leaves.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CursorVariants {
     pub initial: Target,
@@ -17,26 +16,22 @@ pub struct CursorVariants {
     pub exit: Target,
 }
 
-/// Without variants, the cursor shows and hides at once.
 const NO_VARIANTS: CursorVariants = CursorVariants {
     initial: Target::NONE,
     animate: Target::NONE,
     exit: Target::NONE,
 };
 
-/// As quick as a spring goes: the cursor stays under the pointer.
 const TIGHT_SPRING: SpringOptions = SpringOptions {
     duration: Some(0.0),
     ..SpringOptions::NONE
 };
 
-/// motion's own easing, for a cursor given no transition.
 const DEFAULT_TRANSITION: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const CURSOR_CLASS: &str = "pointer-events-none fixed top-0 left-0 z-50";
 
-/// A look without its scale and its height, which reduced motion drops.
 fn faded(look: Target) -> Target {
     Target {
         scale: None,
@@ -69,8 +64,6 @@ fn motion_of(variants: CursorVariants, transition: Transition) -> PresenceMotion
     }
 }
 
-/// The transform motion writes: the pointer's place, left out at 0, then
-/// the half of itself the cursor steps back.
 fn transform_of(x: f64, y: f64) -> String {
     let mut parts = Vec::new();
     if x != 0.0 {
@@ -108,29 +101,15 @@ fn side_of(side: Result<leptos::wasm_bindgen::JsValue, leptos::wasm_bindgen::JsV
     length.unwrap_or_default()
 }
 
-/// Your own content in place of the pointer, following it on a spring:
-/// over the whole page, or only over the element around it. Under reduced
-/// motion it stays right under the pointer, and only fades in and out.
 #[component]
 pub fn Cursor(
     children: ChildrenFn,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The spring the cursor follows the pointer on.
-    #[prop(default = TIGHT_SPRING)]
-    spring_config: SpringOptions,
-    /// Shows the cursor only over the element around it.
-    #[prop(optional)]
-    attach_to_parent: bool,
-    /// How the cursor comes in and leaves.
-    #[prop(optional)]
-    transition: Option<Transition>,
-    /// How the cursor looks as it comes in, while it shows and as it
-    /// leaves.
-    #[prop(optional)]
-    variants: Option<CursorVariants>,
-    /// Called with the pointer's place in the window each time it moves.
-    #[prop(into, optional)]
-    on_position_change: Option<Callback<(f64, f64)>>,
+    #[prop(default = TIGHT_SPRING)] spring_config: SpringOptions,
+    #[prop(optional)] attach_to_parent: bool,
+    #[prop(optional)] transition: Option<Transition>,
+    #[prop(optional)] variants: Option<CursorVariants>,
+    #[prop(into, optional)] on_position_change: Option<Callback<(f64, f64)>>,
 ) -> impl IntoView {
     let cursor = NodeRef::<Div>::new();
     let is_visible = RwSignal::new(!attach_to_parent);
@@ -152,7 +131,6 @@ pub fn Cursor(
         x.aim(pointer_x);
         y.aim(pointer_y);
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let window = window();
         let width = side_of(window.inner_width());

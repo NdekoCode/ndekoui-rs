@@ -16,7 +16,6 @@ use ndekoui_leptos::portal::Portal;
 use ndekoui_leptos::scroll_lock::use_scroll_lock;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// What the trigger and the dialog share as they turn into each other.
 const FRAME: &str = "dialog";
 
 const TITLE: &str = "dialog-title-container";
@@ -46,21 +45,16 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The looks of a part of the dialog as it comes, rests and goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MorphingDialogVariants {
     pub initial: Target,
     pub animate: Target,
     pub exit: Target,
-    /// How the part comes, when it does not follow the dialog.
     pub transition: Option<Transition>,
-    /// How long the part waits before it comes, in seconds.
     pub delay: f64,
-    /// How the part goes, when it does not follow the dialog.
     pub exit_transition: Option<Transition>,
 }
 
-/// No look: the part comes and goes with the dialog.
 impl Default for MorphingDialogVariants {
     fn default() -> Self {
         Self {
@@ -83,7 +77,6 @@ struct DialogContext {
 }
 
 impl DialogContext {
-    /// `part` with the dialog's own number, as an id.
     fn id_of(self, part: &str) -> String {
         let id = self.id.get_value();
         format!("motion-ui-morphing-dialog-{part}-{id}")
@@ -110,12 +103,8 @@ fn part_motion(
     motion
 }
 
-/// Plays `variants` on a part of the dialog, from the moment the page has
-/// the dialog.
 fn use_part_presence(context: DialogContext, variants: Signal<MorphingDialogVariants>) -> Presence {
     let is_shown = RwSignal::new(false);
-    // Shown from an effect, so the part plays its entry. Effects run after
-    // mount, and never on the server.
     Effect::new(move |_| is_shown.set(context.is_open.get()));
     let motion = Signal::derive(move || {
         let reduces_motion = context.should_reduce_motion.get();
@@ -124,7 +113,6 @@ fn use_part_presence(context: DialogContext, variants: Signal<MorphingDialogVari
     use_presence(is_shown, motion)
 }
 
-/// Adds a part to the morph, on the side it is drawn on.
 fn part_options(name: &str) -> MorphOptions {
     let side = use_context::<MorphSide>();
     let side = side.unwrap_or(MorphSide::Layer);
@@ -134,12 +122,9 @@ fn part_options(name: &str) -> MorphOptions {
     }
 }
 
-/// Groups a trigger and the dialog it turns into.
 #[component]
 pub fn MorphingDialog(
-    /// How the trigger turns into the dialog and back.
-    #[prop(into, default = Signal::stored(MORPH_TRANSITION))]
-    transition: Signal<Transition>,
+    #[prop(into, default = Signal::stored(MORPH_TRANSITION))] transition: Signal<Transition>,
     children: Children,
 ) -> impl IntoView {
     let is_open = RwSignal::new(false);
@@ -158,21 +143,15 @@ pub fn MorphingDialog(
     }
 }
 
-/// The button that turns into the dialog.
 #[component]
 pub fn MorphingDialogTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The button's inline style. A `border-radius` in pixels given here
-    /// keeps its shape on the way.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = expect_context::<DialogContext>();
     let button = NodeRef::<Button>::new();
     let frame = use_morph(MorphOptions::source(FRAME));
-    // The focus comes back once the dialog has closed. Effects run after
-    // mount, and never on the server.
     Effect::new(move |was_open: Option<bool>| {
         let is_open = context.is_open.get();
         let has_closed = was_open == Some(true) && !is_open;
@@ -215,7 +194,6 @@ pub fn MorphingDialogTrigger(
     }
 }
 
-/// Holds the dialog over a dimmed page, at the end of the page's body.
 #[component]
 pub fn MorphingDialogContainer(children: ChildrenFn) -> impl IntoView {
     let context = expect_context::<DialogContext>();
@@ -250,7 +228,6 @@ pub fn MorphingDialogContainer(children: ChildrenFn) -> impl IntoView {
     }
 }
 
-/// The elements of the dialog the Tab key reaches.
 fn focusable_elements(dialog: &HtmlElement) -> Vec<HtmlElement> {
     let Ok(found) = dialog.query_selector_all(FOCUSABLE) else {
         return Vec::new();
@@ -259,7 +236,6 @@ fn focusable_elements(dialog: &HtmlElement) -> Vec<HtmlElement> {
     nodes.filter_map(|node| node.dyn_into().ok()).collect()
 }
 
-/// Sends the Tab key from one end of the dialog to the other.
 fn loop_focus(event: &ev::KeyboardEvent, dialog: &HtmlElement) {
     let elements = focusable_elements(dialog);
     let mut leaving = elements.last();
@@ -278,15 +254,10 @@ fn loop_focus(event: &ev::KeyboardEvent, dialog: &HtmlElement) {
     }
 }
 
-/// The dialog the trigger turns into. A press outside and Escape close it,
-/// and the focus stays inside it.
 #[component]
 pub fn MorphingDialogContent(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The dialog's inline style. A `border-radius` in pixels given here
-    /// keeps its shape on the way.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let context = expect_context::<DialogContext>();
@@ -304,7 +275,6 @@ pub fn MorphingDialogContent(
         on_dismiss: Some(Callback::new(move |_| context.is_open.set(false))),
         ..DismissOptions::new()
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(dialog) = dialog.get() else {
             return;
@@ -343,7 +313,6 @@ pub fn MorphingDialogContent(
     }
 }
 
-/// The title, which moves from the trigger to the dialog.
 #[component]
 pub fn MorphingDialogTitle(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -359,7 +328,6 @@ pub fn MorphingDialogTitle(
     }
 }
 
-/// The line under the title, which moves with it.
 #[component]
 pub fn MorphingDialogSubtitle(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -375,17 +343,11 @@ pub fn MorphingDialogSubtitle(
     }
 }
 
-/// The text of the dialog, which the trigger does not show.
 #[component]
 pub fn MorphingDialogDescription(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Whether the text stretches with the dialog on the way, rather than
-    /// keep its own size.
-    #[prop(optional)]
-    disable_layout_animation: bool,
-    /// The looks of the text as it comes, rests and goes.
-    #[prop(into, optional)]
-    variants: Signal<MorphingDialogVariants>,
+    #[prop(optional)] disable_layout_animation: bool,
+    #[prop(into, optional)] variants: Signal<MorphingDialogVariants>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let context = expect_context::<DialogContext>();
@@ -425,20 +387,12 @@ pub fn MorphingDialogDescription(
     view! { <Show when=move || presence.is_mounted()>{description()}</Show> }
 }
 
-/// The picture, which grows from the trigger to the dialog.
 #[component]
 pub fn MorphingDialogImage(
-    /// Where the picture is.
-    #[prop(into)]
-    src: String,
-    /// What the picture shows, for screen readers.
-    #[prop(into)]
-    alt: String,
+    #[prop(into)] src: String,
+    #[prop(into)] alt: String,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The picture's inline style. A `border-radius` in pixels given here
-    /// keeps its shape on the way.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
 ) -> impl IntoView {
     let image = use_morph(part_options(IMAGE));
 
@@ -453,16 +407,11 @@ pub fn MorphingDialogImage(
     }
 }
 
-/// The button that closes the dialog.
 #[component]
 pub fn MorphingDialogClose(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The looks of the button as it comes, rests and goes.
-    #[prop(into, optional)]
-    variants: Signal<MorphingDialogVariants>,
-    /// What the button shows in place of the cross.
-    #[prop(optional)]
-    children: Option<ChildrenFn>,
+    #[prop(into, optional)] variants: Signal<MorphingDialogVariants>,
+    #[prop(optional)] children: Option<ChildrenFn>,
 ) -> impl IntoView {
     let context = expect_context::<DialogContext>();
     let presence = use_part_presence(context, variants);

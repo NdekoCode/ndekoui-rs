@@ -18,7 +18,6 @@ pub enum StatusId {
 }
 
 impl StatusId {
-    /// The status as the React demo names it, for keys and menu values.
     pub fn value(self) -> &'static str {
         match self {
             Self::Backlog => "backlog",
@@ -65,8 +64,6 @@ pub const STATUSES: [Status; 5] = [
     },
 ];
 
-/// A screen reader line's text, or none while it is empty, so the line
-/// holds no text at all, as React draws an empty string.
 pub fn spoken_text_of(message: String) -> Option<String> {
     let is_empty = message.is_empty();
     if is_empty {
@@ -81,7 +78,6 @@ pub fn status_of(id: StatusId) -> Status {
     found.copied().unwrap_or(STATUSES[0])
 }
 
-/// The status a menu value names, if it names one.
 pub fn status_id_of(value: &str) -> Option<StatusId> {
     let mut candidates = STATUSES.iter();
     let found = candidates.find(|status| status.id.value() == value);
@@ -238,7 +234,6 @@ pub fn PersonAvatar(person: Person, #[prop(optional)] class: &'static str) -> im
     view! { <Avatar class=classes seed=person.name /> }
 }
 
-/// The arc of the share done.
 #[component]
 fn RingArc(done: Signal<usize>, total: Signal<usize>) -> impl IntoView {
     let dash_offset = move || dash_offset_of(done.get(), total.get());
@@ -267,8 +262,6 @@ fn RingArc(done: Signal<usize>, total: Signal<usize>) -> impl IntoView {
     }
 }
 
-/// The share of sub-tasks done; the arc travels on each check and becomes a
-/// check mark once all are done.
 #[component]
 pub fn ProgressRing(
     #[prop(into)] done: Signal<usize>,
@@ -288,8 +281,6 @@ pub fn ProgressRing(
     }
 }
 
-/// A title that gets struck through from left to right when its sub-task is
-/// done.
 #[component]
 pub fn StrikeTitle(
     #[prop(into)] title: Signal<String>,
@@ -304,7 +295,6 @@ pub fn StrikeTitle(
     }
 }
 
-/// One segment per sub-task, filled from the left when it is done.
 #[component]
 pub fn SegmentMeter(
     #[prop(into)] states: Signal<Vec<bool>>,

@@ -70,12 +70,8 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The slide of the attachments that close a removed one's gap. Reduced
-/// motion moves them at once: the slide is skipped then.
 pub const LAYOUT_SPRING: Transition = Transition::spring(0.3, 0.0);
 
-/// An attachment settles in from a hair smaller; with reduced motion it
-/// only fades.
 pub fn settle_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -83,7 +79,6 @@ pub fn settle_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     SETTLE_PRESENCE
 }
 
-/// A notice or the suggestions rise in; with reduced motion they only fade.
 pub fn rise_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;

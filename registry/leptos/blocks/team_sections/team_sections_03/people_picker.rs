@@ -65,8 +65,6 @@ fn tab_of(
     }
 }
 
-/// The row of people to pick from, with a raised spotlight that travels to
-/// the one shown.
 #[component]
 pub fn PeoplePicker(
     active_id: Signal<&'static str>,

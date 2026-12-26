@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ChevronDownIcon;
@@ -64,7 +63,6 @@ const BUTTON: &str = "shadow-md shadow-black/6";
 
 const LABEL: &str = "Scroll to the latest message";
 
-/// The button rises in and sinks out; with reduced motion it only fades.
 fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -72,21 +70,12 @@ fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     RISE_PRESENCE
 }
 
-/// A round button that appears once the reader scrolls up a
-/// `ChatContainerRoot`, and springs the list back down to its newest
-/// message. Attributes added with `attr:` land on the element that appears
-/// and leaves.
 #[component]
 pub fn ScrollButton(
     #[prop(into, default = ButtonVariant::Outline.into())] variant: Signal<ButtonVariant>,
     #[prop(into, default = ButtonSize::Icon.into())] size: Signal<ButtonSize>,
-    /// What the button does, for screen readers.
-    #[prop(into, default = String::from(LABEL).into())]
-    label: Signal<String>,
-    /// Classes of the element that appears and leaves, to place it over the
-    /// list.
-    #[prop(into, optional)]
-    wrapper_class: MaybeProp<String>,
+    #[prop(into, default = String::from(LABEL).into())] label: Signal<String>,
+    #[prop(into, optional)] wrapper_class: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let stick = use_chat_container();

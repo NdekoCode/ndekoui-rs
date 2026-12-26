@@ -67,8 +67,6 @@ fn caller_classes(class: MaybeProp<String>) -> String {
     caller_class.unwrap_or_default()
 }
 
-/// The box around the input and its chips, drawn like a control. Its other
-/// attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn ComboboxInputGroup(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -85,9 +83,6 @@ pub fn ComboboxInputGroup(
     }
 }
 
-/// The text field that filters the list. Its other attributes reach the
-/// `<input>` through `attr:`. `on_key_down` runs first on a key and, by
-/// returning `true`, keeps the field's own handling from running.
 #[component]
 pub fn ComboboxInput(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -108,8 +103,6 @@ pub fn ComboboxInput(
     }
 }
 
-/// A small button beside the input that opens the list, a chevron unless
-/// `children` draw something else.
 #[component]
 pub fn ComboboxTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -140,16 +133,11 @@ fn draw_or_chevron(children: StoredValue<Option<ChildrenFn>>) -> AnyView {
     drawn.into_any()
 }
 
-/// A trigger drawn like the select trigger: it shows the chosen value or
-/// the placeholder and opens the list. Put the `ComboboxInput` inside
-/// `ComboboxContent` to search from the popup.
 #[component]
 pub fn ComboboxSelectTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] size: Signal<ControlSize>,
-    /// Shown while nothing is chosen. Ignored when children are given.
-    #[prop(into, optional)]
-    placeholder: MaybeProp<String>,
+    #[prop(into, optional)] placeholder: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
     #[prop(optional)] children: Option<ChildrenFn>,
 ) -> impl IntoView {
@@ -192,7 +180,6 @@ fn chosen_value(
     drawn.into_any()
 }
 
-/// A button that clears the value, named by `label`.
 #[component]
 pub fn ComboboxClear(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -215,7 +202,6 @@ pub fn ComboboxClear(
     }
 }
 
-/// The row of chips, one per chosen value, with the input at its end.
 #[component]
 pub fn ComboboxChips(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -232,8 +218,6 @@ pub fn ComboboxChips(
     }
 }
 
-/// One chosen value, drawn as a chip. `node_ref` hands its `<div>` to a
-/// caller that moves it.
 #[component]
 pub fn ComboboxChip(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -255,7 +239,6 @@ pub fn ComboboxChip(
     }
 }
 
-/// The button inside a chip that takes its value out.
 #[component]
 pub fn ComboboxChipRemove(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -276,7 +259,6 @@ pub fn ComboboxChipRemove(
     }
 }
 
-/// The popup that opens below the input, as wide as its anchor.
 #[component]
 pub fn ComboboxContent(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -292,7 +274,6 @@ pub fn ComboboxContent(
         let caller_classes = caller_classes(class);
         cn(&[MENU_POPUP, CONTENT, &caller_classes])
     });
-    // The portal draws its content again each time the list opens.
     let children = StoredValue::new(children);
     view! {
         <ComboboxPortal>
@@ -311,7 +292,6 @@ pub fn ComboboxContent(
     }
 }
 
-/// The text the popup shows while the query keeps no item.
 #[component]
 pub fn ComboboxEmpty(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -328,8 +308,6 @@ pub fn ComboboxEmpty(
     }
 }
 
-/// The list of items: `each` draws one item from each item the query
-/// keeps, or `children` draw the items.
 #[component]
 pub fn ComboboxList(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -350,7 +328,6 @@ pub fn ComboboxList(
     }
 }
 
-/// One item of the list, marked while it holds a chosen value.
 #[component]
 pub fn ComboboxItem(
     #[prop(into)] value: String,
@@ -377,13 +354,11 @@ pub fn ComboboxItem(
     }
 }
 
-/// Items that belong together, for assistive technology.
 #[component]
 pub fn ComboboxGroup(children: Children) -> impl IntoView {
     view! { <ComboboxGroupPrimitive attr:data-slot="combobox-group">{children()}</ComboboxGroupPrimitive> }
 }
 
-/// The heading of a `ComboboxGroup`, which names it.
 #[component]
 pub fn ComboboxGroupLabel(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -400,7 +375,6 @@ pub fn ComboboxGroupLabel(
     }
 }
 
-/// A line between groups of items.
 #[component]
 pub fn ComboboxSeparator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = Signal::derive(move || {

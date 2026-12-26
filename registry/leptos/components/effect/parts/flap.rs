@@ -21,8 +21,6 @@ struct Fold {
     to: String,
 }
 
-/// What a flap shows until its clock has a reading, so the server and the
-/// browser print the same text.
 pub const FLAP_PLACEHOLDER: &str = "--";
 
 const FALL_MS: f64 = 170.0;
@@ -35,13 +33,10 @@ const LIT: &str = "brightness(1)";
 
 const SHADED: &str = "brightness(0.82)";
 
-/// The upper leaf speeds up as it falls and the lower one slows down as it
-/// lands, so the card keeps one speed through the vertical.
 const FALL_EASING: &str = "cubic-bezier(0.4, 0, 1, 1)";
 
 const LAND_EASING: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// The lower leaf waits edge-on until it is its turn to land.
 const WAITING_LEAF: &str = "transform:perspective(14em) rotateX(90deg)";
 
 const HALF: &str = "absolute inset-x-0 h-1/2 overflow-hidden";
@@ -64,8 +59,6 @@ fn glyph_side_of(side: HalfSide) -> &'static str {
     "bottom-0"
 }
 
-/// One half of a card: the figure is laid out over the whole card and this
-/// window shows its upper or its lower part.
 #[component]
 fn Half(
     #[prop(into)] digits: Signal<String>,
@@ -119,8 +112,6 @@ fn cancel_all(animations: &[JsValue]) {
     }
 }
 
-/// The old upper half falls forward, then the new lower half lands and
-/// calls `on_done`.
 fn play_fold(falling: &Element, landing: &Element, on_done: Callback<()>) -> Vec<JsValue> {
     let mut started = Vec::new();
     let fall_start = keyframe_of("0deg", LIT);
@@ -146,14 +137,11 @@ fn play_fold(falling: &Element, landing: &Element, on_done: Callback<()>) -> Vec
     started
 }
 
-/// The two leaves of one fold: the old upper half falls forward, then the
-/// new lower half lands. They exist only while the fold plays.
 #[component]
 fn Leaves(from: String, to: String, on_done: Callback<()>) -> impl IntoView {
     let falling = NodeRef::<Span>::new();
     let landing = NodeRef::<Span>::new();
     let playing = StoredValue::new_local(Vec::<JsValue>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let falling = falling.get();
         let landing = landing.get();
@@ -184,23 +172,15 @@ fn lower_digits_of(fold: Option<&Fold>, settled: String) -> String {
     fold.from.clone()
 }
 
-/// A split flap card. When its figure changes the old upper half falls
-/// forward over the hinge and the new lower half lands behind it, in
-/// perspective. The first reading after the placeholder and any change
-/// under reduced motion simply appear. Its size follows the font size of
-/// its parent.
 #[component]
 pub fn Flap(
-    /// The figure on the card, two characters wide.
-    #[prop(into)]
-    value: Signal<String>,
+    #[prop(into)] value: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let is_still = use_prefers_reduced_motion();
     let first = value.get_untracked();
     let settled = RwSignal::new(first);
     let fold = RwSignal::new(None::<Fold>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let next = value.get();
         let current = settled.get_untracked();

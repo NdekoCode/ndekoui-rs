@@ -50,7 +50,6 @@ const PLAN_TILE: &str = concat!(
 const FIELD_REVEAL_TRANSITION: Transition =
     Transition::tween(0.2, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-/// The coupon field fades in, and never leaves.
 const FIELD_REVEAL_VARIANTS: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -83,7 +82,6 @@ fn plan_of(plan: &'static BillingPlan) -> impl IntoView + use<> {
     }
 }
 
-/// A billing period, card fields and a coupon field on demand.
 #[component]
 pub fn Dialog17() -> impl IntoView {
     let id = use_id();
@@ -111,9 +109,6 @@ pub fn Dialog17() -> impl IntoView {
         is_coupon_shown.set(true);
     };
     let change_coupon_code = move |code: String| coupon_code.set(code);
-    // Effects run after mount, and never on the server. The coupon field
-    // takes the focus as "Add coupon" shows it, not as the dialog opens
-    // again on it.
     Effect::new(move |_| {
         let Some(input) = coupon_ref.get() else {
             return;

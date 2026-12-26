@@ -31,7 +31,6 @@ use crate::components::ui::live_region::LiveRegion;
 
 const SPARK_HEIGHT: f64 = 28.0;
 
-/// Room above and below the curve, so its 2px stroke and its end dot are never cut.
 const SPARK_INSET: f64 = 4.0;
 
 const SPARK_INSETS: f64 = 2.0 * SPARK_INSET;
@@ -42,7 +41,6 @@ const PLOT_HEIGHT: f64 = 160.0;
 
 const MAX_LINES: f64 = 4.0;
 
-/// The curve is drawn through this many points, so two series of different lengths can glide into each other.
 const MORPH_POINTS: usize = 60;
 
 const FALLBACK_WIDTH: f64 = 360.0;
@@ -75,7 +73,6 @@ enum MetricId {
 struct Metric {
     id: MetricId,
     label: &'static str,
-    /// Fourteen days: last week, then this week.
     values: [f64; 14],
     format: TickFormat,
     format_tick: TickFormat,
@@ -176,8 +173,6 @@ fn end_style_of(end: &Point) -> String {
     format!("left:{left};top:{top}")
 }
 
-/// A curve with no axis: its shape and where it ends. The end wears a dot ringed in the colour of
-/// the surface.
 #[component]
 fn Sparkline(values: &'static [f64], #[prop(into)] label: String) -> impl IntoView {
     let domain = extent_of(values);
@@ -216,7 +211,6 @@ fn Sparkline(values: &'static [f64], #[prop(into)] label: String) -> impl IntoVi
     }
 }
 
-/// Each tile is a tab that picks the curve the plot draws, and shows that same curve in small.
 #[component]
 fn StatTiles(
     #[prop(into)] value: Signal<MetricId>,
@@ -263,7 +257,6 @@ fn StatTiles(
     }
 }
 
-/// An area under a curve, read one day at a time, under the tiles that pick what it draws.
 #[component]
 fn AreaChart(
     #[prop(into)] metric: Signal<&'static Metric>,
@@ -397,8 +390,6 @@ fn AreaChart(
     .into_any()
 }
 
-/// Four figures of the week as tiles, each with its own small curve. Picking a tile draws its
-/// fourteen days in the plot under them, which reads one day at a time.
 #[component]
 pub fn Chart03() -> impl IntoView {
     let metric_id = RwSignal::new(MetricId::Signups);

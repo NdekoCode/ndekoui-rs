@@ -255,8 +255,6 @@ fn DeleteWorkspaceContent() -> impl IntoView {
     }
 }
 
-/// Deleting a workspace: what goes with it, an export first, and its name
-/// typed to confirm, with a way to restore it after.
 #[component]
 pub fn Modal13() -> impl IntoView {
     view! {

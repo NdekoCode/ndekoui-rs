@@ -80,7 +80,6 @@ fn PlusMinusTrigger(
     }
 }
 
-/// A plus that folds into a minus when its answer opens.
 #[component]
 pub fn Accordion02() -> impl IntoView {
     let questions = move || {

@@ -36,18 +36,12 @@ const ORB_STYLE: &str = "width:200px;height:200px";
 
 const STATE_EASE_S: f64 = 0.25;
 
-/// A frame is skipped when the last one is younger than this: the sphere
-/// never draws above about 66 frames a second.
 const MIN_FRAME_MS: f64 = 15.0;
 
-/// A long stall (a tab that was hidden) moves the springs by this much at
-/// most.
 const MAX_STEP_S: f64 = 0.05;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// Listens, thinks and speaks once, then listens again before the
-/// demonstration ends the call.
 const CALL_MS: f64 = 9300.0;
 
 const CALL: &str = "call";
@@ -80,8 +74,6 @@ fn field_of(holder: FieldHolder) -> SharedField {
     created
 }
 
-/// The sphere while it plays: drawn each frame from the state it eases
-/// towards and the level of the simulated voice.
 struct OrbRun {
     pen: Pen,
     field: SharedField,
@@ -124,10 +116,6 @@ fn draw_frame(run: &Rc<RefCell<OrbRun>>, request: FrameRequest) {
     draw_field(&current.pen, current.geometry, &mut field, &frame, &palette);
 }
 
-/// A sphere of particles that turns, breathes and swells with the voice:
-/// neutral while it listens, in the brand colour while the agent speaks.
-/// It draws only while someone can see it, and holds one still frame
-/// under reduced motion.
 #[component]
 fn ParticleOrb(#[prop(into)] state: Signal<VoiceState>) -> impl IntoView {
     let seen = use_play_while_seen::<Canvas>();
@@ -135,7 +123,6 @@ fn ParticleOrb(#[prop(into)] state: Signal<VoiceState>) -> impl IntoView {
     let is_playing = seen.is_playing;
     let field = StoredValue::new_local(None::<SharedField>);
     let request = StoredValue::new(None::<AnimationFrameRequestHandle>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(canvas) = canvas_ref.get() else {
             return;
@@ -158,7 +145,6 @@ fn ParticleOrb(#[prop(into)] state: Signal<VoiceState>) -> impl IntoView {
         };
         draw_still();
         let watch = watch_theme(draw_still);
-        // Owned by this run of the effect, so the watch stops with it.
         StoredValue::new_local(watch);
     });
     Effect::new(move |_| {
@@ -212,7 +198,6 @@ fn ParticleOrb(#[prop(into)] state: Signal<VoiceState>) -> impl IntoView {
     }
 }
 
-/// The two looks of the call button.
 #[derive(Clone, Copy, PartialEq)]
 enum CallKey {
     Start,
@@ -284,9 +269,6 @@ fn next_state_of(state: VoiceState) -> VoiceState {
     }
 }
 
-/// A voice call with an agent: a sphere of particles listens, thinks and
-/// speaks in turn, with its state rolling under it and a button to start
-/// or end the call.
 #[component]
 pub fn Voice04() -> impl IntoView {
     let state = RwSignal::new(VoiceState::Idle);

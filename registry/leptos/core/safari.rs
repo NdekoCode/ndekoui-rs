@@ -12,8 +12,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
-/// How much of Safari's toolbar shows: the address alone, or the sidebar,
-/// history and tab glyphs with it.
 #[allow(dead_code, reason = "an app uses only some of the modes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SafariMode {
@@ -35,7 +33,6 @@ const DEFAULT_URL: &str = "example.com";
 
 const DEFAULT_ASPECT_RATIO: f64 = 16.0 / 10.0;
 
-/// The colours of the close, minimize and zoom buttons.
 const TRAFFIC_LIGHTS: [&str; 3] = ["hsl(3 100% 67%)", "hsl(41 99% 59%)", "hsl(129 67% 47%)"];
 
 const ROOT_CLASS: &str = "bg-card text-card-foreground hairline-ring ring-foreground/10 @container relative w-full overflow-hidden rounded-xl shadow-xl shadow-black/8";
@@ -61,8 +58,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The next picture fades in over the last one, which goes once it is
-/// covered.
 const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -73,14 +68,12 @@ const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: MEDIA_FADE_SECONDS,
 };
 
-/// What fills the page: a picture, or a video.
 #[derive(Clone, Debug, PartialEq)]
 struct Media {
     src: String,
     is_video: bool,
 }
 
-/// The video when there is one, else the picture.
 fn media_of(image_src: Option<String>, video_src: Option<String>) -> Option<Media> {
     if let Some(src) = video_src {
         return Some(Media {
@@ -103,8 +96,6 @@ fn has_source(media: &Media) -> bool {
     !media.src.is_empty()
 }
 
-/// A text as a text only when it has one: Leptos writes an empty text as a
-/// space on the server.
 fn shown_text_of(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -112,7 +103,6 @@ fn shown_text_of(text: String) -> Option<String> {
     Some(text)
 }
 
-/// Whether `text` is the scheme of an address, such as `https`.
 fn is_scheme(text: &str) -> bool {
     let mut characters = text.chars();
     let first = characters.next();
@@ -135,15 +125,12 @@ fn without_protocol(url: &str) -> &str {
     url
 }
 
-/// The address as Safari shows it: without its protocol and its last slash.
 fn display_url_of(url: &str) -> String {
     let address = without_protocol(url);
     let shown = address.strip_suffix('/').unwrap_or(address);
     shown.to_string()
 }
 
-/// The shape of the page: the caller's, else 16 by 10, unless live content
-/// alone gives the window its height.
 fn content_ratio_of(aspect_ratio: Option<f64>, has_media: bool, has_children: bool) -> Option<f64> {
     if aspect_ratio.is_some() {
         return aspect_ratio;
@@ -160,7 +147,6 @@ fn ratio_style_of(content_ratio: Option<f64>) -> Option<String> {
     Some(format!("aspect-ratio:{ratio}"))
 }
 
-/// Content in a window of a fixed shape scrolls inside it.
 fn content_class_of(has_fixed_height: bool) -> String {
     if has_fixed_height {
         return cn(&[CONTENT_CLASS, SCROLLING_CONTENT_CLASS]);
@@ -172,37 +158,17 @@ fn figure_label_of(label: Option<String>, display_url: &str) -> String {
     label.unwrap_or_else(|| format!("Browser window at {display_url}"))
 }
 
-/// A Safari window drawn around a picture, a muted looping video or live
-/// content. Its other attributes reach the `<figure>` through `attr:`.
 #[component]
 pub fn Safari(
-    /// The address in the toolbar, shown without its protocol.
-    #[prop(into, default = DEFAULT_URL.into())]
-    url: Signal<String>,
-    /// A picture that fills the page. A new one fades in over it.
-    #[prop(into, optional)]
-    image_src: MaybeProp<String>,
-    /// A video that fills the page instead, muted and looping. Under
-    /// reduced motion it stays paused, with its controls.
-    #[prop(into, optional)]
-    video_src: MaybeProp<String>,
-    /// The text that stands for the picture or the video.
-    #[prop(into, optional)]
-    alt: Signal<String>,
-    /// How much of the toolbar shows.
-    #[prop(into, optional)]
-    mode: Signal<SafariMode>,
-    /// The page's width over its height. Without it, a picture or a video
-    /// takes 16 by 10, and live content its own height.
-    #[prop(into, optional)]
-    aspect_ratio: MaybeProp<f64>,
-    /// What screen readers say of the window, its address without it.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
+    #[prop(into, default = DEFAULT_URL.into())] url: Signal<String>,
+    #[prop(into, optional)] image_src: MaybeProp<String>,
+    #[prop(into, optional)] video_src: MaybeProp<String>,
+    #[prop(into, optional)] alt: Signal<String>,
+    #[prop(into, optional)] mode: Signal<SafariMode>,
+    #[prop(into, optional)] aspect_ratio: MaybeProp<f64>,
+    #[prop(into, optional)] label: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Live content, over the picture when there is one.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let display_url = Signal::derive(move || url.with(|url| display_url_of(url)));
     let figure_label = move || display_url.with(|url| figure_label_of(label.get(), url));
@@ -260,7 +226,6 @@ fn ToolbarGlyph(#[prop(optional)] class: &'static str, children: Children) -> im
     view! { <span class=cn(&[TOOLBAR_GLYPH_CLASS, class])>{children()}</span> }
 }
 
-/// The address, centred: an empty glyph on the left balances the reload one.
 #[component]
 fn AddressField(url: Signal<String>) -> impl IntoView {
     view! {
@@ -321,8 +286,6 @@ fn Toolbar(url: Signal<String>, mode: Signal<SafariMode>) -> impl IntoView {
     }
 }
 
-/// The picture or the video of the page, and the one it replaces while
-/// it fades in.
 #[component]
 fn WindowMedia(media: Memo<Option<Media>>, alt: Signal<String>) -> impl IntoView {
     let items = Signal::derive(move || {
@@ -360,8 +323,6 @@ fn media_view(media: Media, alt: Signal<String>) -> AnyView {
     .into_any()
 }
 
-/// A muted looping video that plays by itself, or stays paused with its
-/// controls under reduced motion.
 #[component]
 fn WindowVideo(src: String, alt: Signal<String>) -> impl IntoView {
     let video = NodeRef::<Video>::new();
@@ -373,7 +334,6 @@ fn WindowVideo(src: String, alt: Signal<String>) -> impl IntoView {
         let is_hidden = is_decorative && !shows_controls;
         is_hidden.then_some("true")
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = video.get() else {
             return;
@@ -382,14 +342,10 @@ fn WindowVideo(src: String, alt: Signal<String>) -> impl IntoView {
             let _ = element.pause();
             return;
         }
-        // A browser plays by itself only a video whose property is muted,
-        // which the attribute does not set after the page has loaded.
         element.set_muted(true);
         let Ok(playback) = element.play() else {
             return;
         };
-        // A browser may refuse to play: the video then stays on its first
-        // frame.
         spawn_local(async move {
             let _ = JsFuture::from(playback).await;
         });

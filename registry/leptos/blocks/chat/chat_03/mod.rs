@@ -69,8 +69,6 @@ fn visible_tools_of(step: RunStep) -> Vec<ToolCall> {
     tools.filter(|tool| has_appeared(tool, step)).collect()
 }
 
-/// The call as its row shows it. A row that leaves keeps what it last
-/// showed, as React keeps a leaving child's last render.
 fn shown_part_of(tool: &ToolCall, step: RunStep, previous: Option<&ToolPart>) -> ToolPart {
     let Some(previous) = previous else {
         return tool_part_of(tool, step);
@@ -82,8 +80,6 @@ fn shown_part_of(tool: &ToolCall, step: RunStep, previous: Option<&ToolPart>) ->
     tool_part_of(tool, step)
 }
 
-/// The reasoning: its words streaming in during a run, the whole text
-/// once it is done.
 #[component]
 fn ReasoningBody(
     #[prop(into)] is_running: Signal<bool>,
@@ -97,7 +93,6 @@ fn ReasoningBody(
     }
 }
 
-/// One tool call, opening its height as it comes and closing it as it goes.
 #[component]
 fn ToolRow(
     tool: ToolCall,
@@ -123,8 +118,6 @@ fn ToolRow(
     }
 }
 
-/// A reply that thinks, calls its tools one by one, then answers with its
-/// sources, and can run again.
 #[component]
 pub fn Chat03() -> impl IntoView {
     let step = RwSignal::new(FINISHED_STEP);

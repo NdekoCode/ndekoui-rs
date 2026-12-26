@@ -8,28 +8,22 @@ use super::data::{
 };
 use super::format::{change_words_of, percent_change_of};
 
-/// Twenty-four whole months, November 2024 to October 2026, drawn from fixed seeds: nothing is
-/// random between two renders.
 const HISTORY_MONTHS: usize = 24;
 
-/// The bar chart always holds twelve month slots; a shorter period fills the last ones.
 pub const BAR_SLOTS: usize = 12;
 
 pub const TRAFFIC_POINTS: usize = 90;
 
-/// The history starts on 1 November 2024: month 0 is the eleventh month of 2024.
 const FIRST_YEAR: usize = 2024;
 
 const FIRST_MONTH: usize = 10;
 
-/// 1 November 2024 is a Friday, the fifth day of a week that starts on Monday.
 const FIRST_WEEKDAY: usize = 4;
 
 const SHORT_MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// Mulberry32, as the React source draws it: the same seed gives the same numbers in [0, 1).
 struct SeededRandom {
     state: u32,
 }
@@ -61,7 +55,6 @@ fn is_leap_year(year: usize) -> bool {
     is_plain_leap || is_fourth_century
 }
 
-/// The calendar year and the month of the year (0 for January) of a month of the history.
 fn calendar_of(month: usize) -> (usize, usize) {
     let counted = FIRST_MONTH + month;
     let year = FIRST_YEAR + counted / 12;
@@ -83,7 +76,6 @@ fn days_in_month_of(month: usize) -> usize {
     }
 }
 
-/// The day of the history each month starts on, and the day after the last one.
 static MONTH_STARTS: LazyLock<Vec<usize>> = LazyLock::new(|| {
     let mut starts = vec![0];
     for month in 0..HISTORY_MONTHS {
@@ -104,7 +96,6 @@ fn year_of(month: usize) -> usize {
     year
 }
 
-/// `Nov 9`: the month and the day of a day of the history.
 fn day_label_of(day: usize) -> String {
     let mut month = 0;
     while month + 1 < HISTORY_MONTHS && MONTH_STARTS[month + 1] <= day {
@@ -115,7 +106,6 @@ fn day_label_of(day: usize) -> String {
     format!("{label} {day_of_month}")
 }
 
-/// Saturday and Sunday bring about a quarter fewer visits.
 fn rhythm_of(weekday: usize) -> f64 {
     if weekday >= 5 {
         return 0.74;
@@ -193,7 +183,6 @@ fn monthly_series(growth: &Growth, phase: f64) -> Vec<f64> {
     series
 }
 
-/// The clicks of each channel by month, in the order of `CHANNELS`.
 static CLICKS: LazyLock<[Vec<f64>; 3]> = LazyLock::new(|| {
     let search = monthly_series(&SEARCH_GROWTH, 0.8);
     let social = monthly_series(&SOCIAL_GROWTH, 1.6);
@@ -256,7 +245,6 @@ struct CampaignMonths {
     leads: Vec<f64>,
 }
 
-/// A campaign that has not started contributes nothing; one that has just started ramps up.
 fn scale_of(is_running: bool, ramp: f64, noise: f64) -> f64 {
     if !is_running {
         return 0.0;
@@ -297,7 +285,6 @@ fn campaign_months_of(campaign: &Campaign, index: usize) -> CampaignMonths {
     }
 }
 
-/// The months of each campaign, in the order of `CAMPAIGNS`.
 static CAMPAIGN_MONTHS: LazyLock<Vec<CampaignMonths>> = LazyLock::new(|| {
     let mut months = Vec::new();
     for (index, campaign) in CAMPAIGNS.iter().enumerate() {
@@ -314,7 +301,6 @@ fn sum_of(values: &[f64]) -> f64 {
     total
 }
 
-/// The months a period holds, counted back from the last one: [first, end).
 fn window_of(months: usize, shift: usize) -> (usize, usize) {
     let end = HISTORY_MONTHS - shift;
     let first = end - months;
@@ -331,8 +317,6 @@ fn day_range_of(months: usize, shift: usize) -> (usize, usize) {
     (MONTH_STARTS[first], MONTH_STARTS[end])
 }
 
-/// The average of the days that fall in each of `count` equal parts of a span, so any period
-/// gives the same number of points.
 fn buckets_of(days: &[f64], count: usize) -> Vec<f64> {
     let length = days.len();
     let mut buckets = Vec::new();
@@ -353,7 +337,6 @@ fn buckets_of(days: &[f64], count: usize) -> Vec<f64> {
 pub struct BarSlot {
     pub label: &'static str,
     pub is_present: bool,
-    /// The clicks of each channel, in the order of `CHANNELS`.
     pub values: Vec<f64>,
 }
 
@@ -405,9 +388,7 @@ pub struct PeriodData {
     pub leads_change: String,
     pub goals: Vec<GoalResult>,
     pub funnel: Vec<f64>,
-    /// The totals of each campaign, in the order of `CAMPAIGNS`.
     campaigns: Vec<CampaignTotals>,
-    /// The totals of each channel, in the order of `CHANNELS`.
     groups: Vec<CampaignTotals>,
 }
 
@@ -427,7 +408,6 @@ impl PeriodData {
     }
 }
 
-/// The share of each stage that moves on to the next one, by period.
 const FUNNEL_RATES: [[f64; 3]; 3] = [[0.49, 0.38, 0.34], [0.45, 0.35, 0.31], [0.41, 0.32, 0.28]];
 
 const DEMO_SHARE: [f64; 3] = [0.2, 0.18, 0.16];
@@ -612,7 +592,6 @@ fn build_period_data(id: PeriodId) -> PeriodData {
     }
 }
 
-/// The data of each period, in the order of `PERIODS`, built once.
 static PERIOD_DATA: LazyLock<[PeriodData; 3]> = LazyLock::new(|| {
     [
         build_period_data(PeriodId::Quarter),

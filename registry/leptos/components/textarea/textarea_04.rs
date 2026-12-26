@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field that says it is optional beside its label.
 #[component]
 pub fn Textarea04() -> impl IntoView {
     let id = use_id();

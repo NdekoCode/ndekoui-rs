@@ -31,16 +31,12 @@ const ADDON_BOX: &str =
 
 const POINTER: &str = "pointer-events-none absolute top-0 left-0 flex items-start transition-[translate,opacity] duration-500 ease-(--ease-in-out-strong) motion-reduce:transition-none";
 
-/// Where the pointer rests on its target, as shares of the target's size.
 const REACH_X: f64 = 0.6;
 
 const REACH_Y: f64 = 0.55;
 
-/// What the live form shares with the page: whether the person has the
-/// controls, and their changes.
 #[derive(Clone, Copy)]
 pub struct FormHandlers {
-    /// True while the person has the controls of the live frame.
     pub can_act: Signal<bool>,
     pub is_addon_pressed: Signal<bool>,
     pub on_toggle_addon: Callback<()>,
@@ -89,7 +85,6 @@ fn domain_row(domain: &'static Domain) -> impl IntoView {
     }
 }
 
-/// The registrar's list of the person's domains.
 #[component]
 fn ListPage() -> impl IntoView {
     let rows = DOMAINS.iter().map(domain_row).collect_view();
@@ -102,7 +97,6 @@ fn ListPage() -> impl IntoView {
     }
 }
 
-/// The page of the domain that expires.
 #[component]
 fn DomainPage() -> impl IntoView {
     view! {
@@ -163,7 +157,6 @@ fn period_button(
     }
 }
 
-/// The renewal form: the period, the add-on and the total.
 #[component]
 fn RenewPage(frame: Signal<Frame>, form: FormHandlers) -> impl IntoView {
     let total = Signal::derive(move || frame.with(|frame| total_of(frame.period, frame.has_addon)));
@@ -222,7 +215,6 @@ fn RenewPage(frame: Signal<Frame>, form: FormHandlers) -> impl IntoView {
     }
 }
 
-/// The page that confirms the renewal.
 #[component]
 fn DonePage() -> impl IntoView {
     view! {
@@ -255,7 +247,6 @@ fn target_in(viewport: &Element, target: Option<PointerTarget>) -> Option<Elemen
     found.ok().flatten()
 }
 
-/// Puts the pointer on its target, or hides it when the page has none.
 fn place_pointer(viewport: &Element, pointer: &HtmlElement, target: Option<PointerTarget>) {
     let style = pointer.style();
     let element = target_in(viewport, target);
@@ -276,8 +267,6 @@ fn place_pointer(viewport: &Element, pointer: &HtmlElement, target: Option<Point
     let _ = style.remove_property("opacity");
 }
 
-/// Places the pointer again each time the viewport changes size. Dropping
-/// it stops watching.
 struct PointerWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn Fn()>,
@@ -311,12 +300,9 @@ impl Drop for PointerWatch {
     }
 }
 
-/// The browser the agent controls: its address bar, the page of the shown
-/// frame, and the agent's named pointer gliding to what it works on.
 #[component]
 pub fn BrowserFrame(
     frame: Signal<Frame>,
-    /// The agent's pointer dims while it waits for the person.
     is_agent_waiting: Signal<bool>,
     form: FormHandlers,
 ) -> impl IntoView {
@@ -329,7 +315,6 @@ pub fn BrowserFrame(
     let target = Memo::new(move |_| frame.with(|frame| frame.pointer));
     let frame_id = Memo::new(move |_| frame.with(|frame| frame.id));
     let page = Memo::new(move |_| frame.with(|frame| frame.page));
-    // Effects run after the page has the render, and never on the server.
     Effect::new(move |_| {
         let target = target.get();
         frame_id.track();
@@ -342,7 +327,6 @@ pub fn BrowserFrame(
         let viewport: Element = viewport.unchecked_into();
         let pointer: HtmlElement = pointer.unchecked_into();
         let started = PointerWatch::start(viewport, pointer, target);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

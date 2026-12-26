@@ -42,7 +42,6 @@ fn score_of(score: usize) -> impl IntoView + use<> {
     }
 }
 
-/// What the submit button shows in each state.
 fn submit_view_of(state: SubmitState) -> SubmitView {
     match state {
         SubmitState::Sending => SubmitView {
@@ -63,7 +62,6 @@ fn submit_view_of(state: SubmitState) -> SubmitView {
     }
 }
 
-/// A scale from 0 to 8 on joined pills, then a reason.
 #[component]
 pub fn Dialog11() -> impl IntoView {
     let submit_state: RwSignal<SubmitState> = RwSignal::new(SubmitState::Idle);

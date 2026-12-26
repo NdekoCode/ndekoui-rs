@@ -27,7 +27,6 @@ fn active_look_of(is_active: bool) -> &'static str {
     ""
 }
 
-/// The line on the rail, travelling to the heading being read, as a `layoutId` does.
 #[component]
 fn Marker(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
@@ -70,8 +69,6 @@ fn row_of(
     }
 }
 
-/// The headings of the page beside it, a marker on the one being read; a link scrolls to its
-/// heading.
 #[component]
 pub fn OnThisPage(
     #[prop(into)] active_id: Signal<&'static str>,

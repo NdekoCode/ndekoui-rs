@@ -4,7 +4,6 @@ use ndekoui_leptos::icons::PlusIcon;
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};
 
-/// A round add button that names itself in a tooltip.
 #[component]
 pub fn Button22() -> impl IntoView {
     let number_value = 0u32;

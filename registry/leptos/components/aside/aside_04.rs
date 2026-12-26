@@ -12,10 +12,8 @@ use crate::components::ui::select::{
 };
 use crate::components::ui::switch::Switch;
 
-/// Whether each channel is on for one event: inbox, e-mail, mobile.
 type ChannelSettings = [bool; 3];
 
-/// The settings of every event, in the order of `EventSetting::slot`.
 type Settings = [ChannelSettings; 7];
 
 struct Channel {
@@ -166,8 +164,6 @@ fn switched_on_count(settings: &Settings, group: &EventGroup) -> usize {
     count
 }
 
-/// The settings with `channel` of each event set to `is_on`, or every
-/// channel when `channel` is `None`.
 fn with_channels(
     settings: &Settings,
     slots: &[usize],
@@ -192,7 +188,6 @@ fn item_labels_of(options: &[Choice]) -> Vec<ItemLabel> {
     labels.collect()
 }
 
-/// The option a select value names, if any.
 fn option_of(options: &[Choice], value: Option<String>) -> Option<Choice> {
     let value = value?;
     let mut candidates = options.iter();
@@ -238,7 +233,6 @@ fn SmallSelect(
     }
 }
 
-/// One channel's switch for one event.
 #[component]
 fn ChannelSwitch(
     settings: RwSignal<Settings>,
@@ -261,8 +255,6 @@ fn ChannelSwitch(
     }
 }
 
-/// A group's heading row, with a checkbox for all its switches, then one
-/// row per event.
 #[component]
 fn GroupRows(group: &'static EventGroup, settings: RwSignal<Settings>) -> impl IntoView {
     let checkbox_id = use_id();
@@ -326,7 +318,6 @@ fn GroupRows(group: &'static EventGroup, settings: RwSignal<Settings>) -> impl I
     .into_any()
 }
 
-/// Which events reach which channel, quiet hours and the digest.
 #[component]
 fn NotificationSettings() -> impl IntoView {
     let settings = RwSignal::new(INITIAL_SETTINGS);
@@ -429,8 +420,6 @@ fn NotificationSettings() -> impl IntoView {
     }
 }
 
-/// Notification settings: a switch per event and channel, quiet hours and
-/// a digest.
 #[component]
 pub fn Aside04() -> impl IntoView {
     view! {

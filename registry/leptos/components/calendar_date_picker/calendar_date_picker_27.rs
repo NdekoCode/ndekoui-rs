@@ -32,7 +32,6 @@ fn is_empty_of(selection: &DaySelection) -> bool {
     !has_date
 }
 
-/// The date picked, as date-fns' `PPP` writes it: `November 20th, 2026`.
 fn date_label_of(selection: &DaySelection) -> String {
     let DaySelection::Single(Some(date)) = selection else {
         return EMPTY_LABEL.to_string();
@@ -47,8 +46,6 @@ fn empty_tone_of(is_empty: bool) -> &'static str {
     ""
 }
 
-/// A field that opens a month to pick one date; its label swaps to the
-/// date picked.
 #[component]
 pub fn CalendarDatePicker27() -> impl IntoView {
     let id = use_id();

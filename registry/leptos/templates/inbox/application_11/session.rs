@@ -41,7 +41,6 @@ pub enum Decision {
     Denied,
 }
 
-/// Where a ticket stands in this session.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TicketLive {
     pub id: &'static str,
@@ -52,7 +51,6 @@ pub struct TicketLive {
     pub sent_replies: Vec<String>,
 }
 
-/// A step of the copilot: running, then done.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepRun {
     pub id: StepId,
@@ -73,7 +71,6 @@ impl StepRun {
 #[derive(Clone, Debug, PartialEq)]
 pub struct InboxState {
     pub open_id: Option<&'static str>,
-    /// One entry per ticket, in the order of `TICKETS`.
     pub live: Vec<TicketLive>,
     pub steps: Vec<StepRun>,
     pub customer_fields: usize,
@@ -112,7 +109,6 @@ pub enum InboxAction {
 
 type Step = SessionStep<InboxState, InboxAction>;
 
-/// The control the demonstration presses to open the scripted ticket.
 pub const SCRIPTED_PRESS: &str = "ticket-torn-bag";
 
 fn earlier_replies_of(id: &str) -> Vec<String> {
@@ -156,7 +152,6 @@ fn initial() -> InboxState {
     }
 }
 
-/// Where the ticket `id` stands.
 pub fn live_of(live: &[TicketLive], id: &str) -> TicketLive {
     let found = live.iter().find(|entry| entry.id == id);
     let fallback = &live[0];
@@ -185,8 +180,6 @@ fn status_name_of(status: TicketStatus) -> &'static str {
     }
 }
 
-/// Which group every ticket sits in. The rows of the list only measure
-/// themselves again when it changes.
 pub fn placement_of(state: &InboxState) -> String {
     let places = state.live.iter().map(|live| {
         let status = status_name_of(live.status);
@@ -308,8 +301,6 @@ fn draft_ready(state: &InboxState) -> InboxState {
     }
 }
 
-/// Insert never throws away what a person already wrote: the draft goes
-/// under it.
 fn with_draft(reply: &str) -> String {
     let written = reply.trim();
     let draft = draft_text();
@@ -379,8 +370,6 @@ fn send_pressed(state: &InboxState) -> InboxState {
     }
 }
 
-/// Once its ticket is answered, a draft has nothing left to offer: it
-/// leaves the reply box, used or not.
 fn draft_after_reply(state: &InboxState, id: &str) -> DraftStatus {
     let is_its_ticket = id == SCRIPTED_TICKET;
     let has_draft = state.draft != DraftStatus::None;
@@ -526,8 +515,6 @@ fn has_pressed_send(state: &InboxState) -> bool {
 
 pub const DRAFT_WORD_MS: u32 = 45;
 
-/// A stream is given a little longer than its words need, so its last word
-/// lands before the next step.
 const STREAM_MARGIN_MS: f64 = 200.0;
 
 const DEMO_DECIDES_AFTER_MS: f64 = 2500.0;
@@ -552,8 +539,6 @@ fn demo(after: f64, action: InboxAction) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
 
-/// On a narrow page the list and the copilot live in sheets, which the
-/// demonstration opens and closes as a person would.
 fn opening() -> Vec<Step> {
     let open_scripted = SessionStep::new(900.0, InboxAction::Opened(SCRIPTED_TICKET))
         .by(StepBy::Person)
@@ -628,8 +613,6 @@ fn closing() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the draft waits in the reply box with its sources
-/// and the refund waits for an answer.
 fn resting(opening: &[Step]) -> InboxState {
     let asked = resting_of(initial(), opening, apply_at);
     InboxState {
@@ -640,8 +623,6 @@ fn resting(opening: &[Step]) -> InboxState {
     }
 }
 
-/// The inbox's session: the copilot works the torn bag, asks for a refund,
-/// then the reply is inserted and sent.
 pub fn session() -> SessionConfig<InboxState, InboxAction> {
     let opening = opening();
     let resting = resting(&opening);

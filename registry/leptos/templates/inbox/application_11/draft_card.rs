@@ -21,7 +21,6 @@ const MARK: &str = "keycap-3d text-muted-foreground inline-flex h-4 min-w-4 item
 
 const SOURCE_CHIP: &str = "bg-card dark:bg-foreground/[0.06] flex h-7 max-w-full items-center gap-1.5 rounded-full ps-1.5 pe-2.5 text-xs transition-[opacity,scale] duration-300 ease-(--ease-out-strong)";
 
-/// Each source lands a little after the one before it.
 const LANDING_DELAY: [&str; 3] = ["delay-0", "delay-100", "delay-200"];
 
 fn status_of(is_streaming: bool) -> String {
@@ -31,8 +30,6 @@ fn status_of(is_streaming: bool) -> String {
     count_of(ARTICLES.len(), "source", None)
 }
 
-/// A source waits out of sight while the draft streams, then settles from a
-/// slightly larger size.
 fn landing_of(has_landed: bool) -> &'static str {
     if has_landed {
         return "scale-100 opacity-100";
@@ -40,8 +37,6 @@ fn landing_of(has_landed: bool) -> &'static str {
     "invisible scale-[1.04] opacity-0"
 }
 
-/// The space before the word at `index`, as a text only when there is one:
-/// Leptos writes an empty text as a space on the server.
 fn space_before(index: usize) -> Option<&'static str> {
     let space = leading_space_of(index);
     if space.is_empty() {
@@ -84,8 +79,6 @@ fn word_view(
         let is_last_shown = index + 1 == shown.get();
         is_streaming.get() && is_last_shown
     };
-    // A word outside a stream has no class at all, as in ndekoui, where
-    // Leptos's `class` would still write an empty one.
     view! {
         {space_before(index)}
         <span {..custom_attribute("class", ink)}>
@@ -131,7 +124,6 @@ fn SourceChip(
     }
 }
 
-/// Only the draft draws again while it streams.
 #[component]
 pub fn DraftCard(
     #[prop(into)] is_streaming: Signal<bool>,

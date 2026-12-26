@@ -82,14 +82,12 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a tile of the grid shows of its file.
 #[derive(Clone, Debug, PartialEq)]
 struct FileRow {
     id: String,
     name: String,
     size: u64,
     media_type: String,
-    /// The page's own URL of a picked file, to show it.
     local_preview: Option<String>,
 }
 
@@ -192,8 +190,6 @@ fn background_of(url: &str) -> String {
     format!("background-image:url({url})")
 }
 
-/// The top of a tile: the picture of a picked image, a tinted mark for a
-/// stored one, or the icon of any other file.
 fn file_preview_of(media_type: &str, name: &str, local_preview: Option<String>) -> AnyView {
     let is_image = media_type.starts_with("image/");
     if !is_image {
@@ -254,7 +250,6 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// One file of the grid, scaling in and out.
 #[component]
 fn FileTile(
     file: FileRow,
@@ -293,8 +288,6 @@ fn FileTile(
     }
 }
 
-/// The grid of the files kept, made when it shows, so its first tiles do
-/// not enter. The tiles slide to close the gap a removed one leaves.
 #[component]
 fn FileGrid(
     #[prop(into)] files: Signal<Vec<FileRow>>,
@@ -304,8 +297,6 @@ fn FileGrid(
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
     let drawn = RwSignal::new(files.get_untracked());
-    // Effects run after mount, and never on the server. The tiles are
-    // measured before the page shows the new grid, then slide there.
     Effect::new(move |_| {
         let next = files.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -335,8 +326,6 @@ fn FileGrid(
     }
 }
 
-/// A drop zone that fills with a grid of file tiles, images shown, the
-/// other tiles sliding into a removed one's place.
 #[component]
 pub fn FileUpload12() -> impl IntoView {
     let options = FileUploadOptions {

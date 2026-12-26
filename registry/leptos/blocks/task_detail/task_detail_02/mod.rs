@@ -50,8 +50,6 @@ fn is_ignored_target(target: Option<EventTarget>) -> bool {
     found.is_some()
 }
 
-/// Whether a key press belongs to something else: a shortcut with a
-/// modifier, or typing in a field or a menu.
 fn is_ignored_key(event: &ev::KeyboardEvent) -> bool {
     let is_command = event.meta_key() || event.ctrl_key();
     if is_command || event.alt_key() {
@@ -80,7 +78,6 @@ fn task_at(tasks: &[TaskDetail], position: usize) -> TaskDetail {
     tasks[position].clone()
 }
 
-/// The number of the task `step` places from `position`, if there is one.
 fn number_at(tasks: &[TaskDetail], position: usize, step: i64) -> Option<u32> {
     let start = position as i64;
     let index = start + step;
@@ -94,7 +91,6 @@ fn first_number_of(tasks: &[TaskDetail]) -> u32 {
     first.map(|task| task.number).unwrap_or_default()
 }
 
-/// Puts `update`'s result in place of the task `number`.
 fn replace_task(
     tasks: &mut [TaskDetail],
     number: u32,
@@ -119,7 +115,6 @@ fn add_comment(tasks: RwSignal<Vec<TaskDetail>>, number: u32, comment: FeedItem)
     });
 }
 
-/// The favourites with the task `number` added, or taken off if it was in.
 fn toggled_favourites(numbers: &[u32], number: u32) -> Vec<u32> {
     let is_favourite = numbers.contains(&number);
     if is_favourite {
@@ -143,7 +138,6 @@ fn opened_line_of(task: &TaskDetail) -> String {
     )
 }
 
-/// A label and its value, in the rail's details.
 #[component]
 fn DetailRow(label: &'static str, #[prop(into)] value: Signal<String>) -> impl IntoView {
     view! {
@@ -154,9 +148,6 @@ fn DetailRow(label: &'static str, #[prop(into)] value: Signal<String>) -> impl I
     }
 }
 
-/// The page's body for one task: the title and the work on the left, the
-/// rail of properties, time and details on the right. It is drawn anew for
-/// each task, as React's keyed body, so edits in progress start over.
 #[component]
 fn TaskBody(
     task: Signal<TaskDetail>,
@@ -228,9 +219,6 @@ fn TaskBody(
     }
 }
 
-/// A task opened as its own page: a top bar with the way back, arrows and
-/// J and K that walk the cycle, copies and a favourite star, the work on
-/// the left and a rail of properties, time and details on the right.
 #[component]
 pub fn TaskDetail02() -> impl IntoView {
     let tasks = RwSignal::new(first_tasks());
@@ -256,7 +244,6 @@ pub fn TaskDetail02() -> impl IntoView {
         favourite_numbers.with(|numbers| numbers.contains(&number))
     });
 
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let walk = window_event_listener(ev::keydown, move |event| {
             if is_ignored_key(&event) {
@@ -305,7 +292,6 @@ pub fn TaskDetail02() -> impl IntoView {
         }
     });
     let body = move || {
-        // The body is drawn anew when another task shows.
         current_number.track();
         view! {
             <TaskBody

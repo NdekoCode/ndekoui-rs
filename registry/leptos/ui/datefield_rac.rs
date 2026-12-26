@@ -5,7 +5,6 @@ use ndekoui_leptos::aria_date_field::{
 };
 use ndekoui_leptos::cn;
 
-/// A field for a day: its label and its input go inside.
 #[component]
 pub fn DateField(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -31,7 +30,6 @@ pub fn DateField(
     }
 }
 
-/// A field for a time of day: its label and its input go inside.
 #[component]
 pub fn TimeField(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -68,8 +66,6 @@ pub const DATE_INPUT_STYLE: &str = concat!(
     "data-focus-within:has-aria-invalid:border-destructive/60 data-focus-within:has-aria-invalid:ring-destructive/20 dark:data-focus-within:has-aria-invalid:ring-destructive/40",
 );
 
-/// The field's segments in a box, styled unless `unstyled`. In a range
-/// picker, `field_slot` (React's `slot`) says which end it holds.
 #[component]
 pub fn DateInput(
     #[prop(into, optional)] class: MaybeProp<String>,

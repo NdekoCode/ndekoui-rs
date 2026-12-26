@@ -118,7 +118,6 @@ fn member_of(member: &Member) -> impl IntoView + use<> {
     }
 }
 
-/// Each person shows an avatar, a name and a handle.
 #[component]
 pub fn Table02() -> impl IntoView {
     let members = MEMBERS.iter().map(member_of);

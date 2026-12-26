@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::avatar::Avatar;
 use crate::components::ui::button::Button;
 
-/// A primary pill that starts with an avatar and shows a handle.
 #[component]
 pub fn Button17() -> impl IntoView {
     view! {

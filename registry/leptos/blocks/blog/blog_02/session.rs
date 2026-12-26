@@ -2,9 +2,7 @@ use crate::components::hooks::use_session::{SessionStep, StepBy};
 
 #[derive(Clone, PartialEq)]
 pub struct PostState {
-    /// The heading the demonstration scrolls the frame to, or the top of the post.
     pub read_to: &'static str,
-    /// Counts the requests, so asking twice for the same place still scrolls.
     pub read_request: u32,
     pub is_link_copied: bool,
     pub spoken: String,
@@ -59,8 +57,6 @@ fn pressed(after: f64, control: &'static str, action: PostAction) -> Step {
         .press(control)
 }
 
-/// A reader goes down the post one section at a time, jumps to the last one from the table of
-/// contents, copies the link and goes back to the top: the round ends where it began.
 pub fn script() -> Vec<Step> {
     vec![
         read_to(1500.0, "small-changes"),

@@ -17,8 +17,6 @@ use super::context::{
 };
 use super::use_context_demo::CompactStatus;
 
-/// What the offer row shows: Compact on offer, or the line a compaction
-/// left.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum OfferEntry {
     Offer,
@@ -75,8 +73,6 @@ fn offer_text_of(budget: &ContextBudget) -> String {
     )
 }
 
-/// What a screen reader hears of a context: how full it is, and the
-/// compaction once one landed.
 pub fn context_announcement_of(
     level: ContextLevel,
     level_word: &str,
@@ -92,8 +88,6 @@ pub fn context_announcement_of(
     format!("Context: {level_word}")
 }
 
-/// Near the limit, Compact on offer with the tokens left; once a compaction
-/// landed, the line it left. One rises in as the other leaves.
 #[component]
 pub fn CompactOffer(
     #[prop(into)] budget: Signal<ContextBudget>,
@@ -101,9 +95,7 @@ pub fn CompactOffer(
     #[prop(into)] compact_status: Signal<CompactStatus>,
     #[prop(into)] compaction: Signal<Option<Compaction>>,
     #[prop(into)] on_compact: Callback<()>,
-    /// Shows Compact held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_pressed: Signal<bool>,
+    #[prop(into, optional)] is_pressed: Signal<bool>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || rise_presence_of(should_reduce_motion.get()));
@@ -129,7 +121,6 @@ pub fn CompactOffer(
     }
 }
 
-/// The offer or the trace, entering, at rest or leaving.
 #[component]
 fn OfferRow(
     entry: OfferEntry,

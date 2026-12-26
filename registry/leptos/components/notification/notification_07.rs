@@ -13,7 +13,6 @@ const LINK: &str = concat!(
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
 );
 
-/// The success notice with a link to the result.
 #[component]
 pub fn Notification07() -> impl IntoView {
     let is_visible = RwSignal::new(true);

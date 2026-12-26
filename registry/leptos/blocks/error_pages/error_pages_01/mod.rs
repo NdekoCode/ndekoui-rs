@@ -68,9 +68,6 @@ fn popular_row_of(page: &'static PopularPage) -> impl IntoView + use<> {
     }
 }
 
-/// A calm 404 with a search that suggests pages as you type, popular pages and Go home: on the
-/// folded map above, the trail that stops at the fold draws itself on to a pin once a page
-/// matches.
 #[component]
 pub fn ErrorPages01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -94,7 +91,6 @@ pub fn ErrorPages01() -> impl IntoView {
     let active_index = Signal::derive(move || state.with(|state| state.active_index));
     let home_class = cn(&[HOME_LINK, FOCUS_RING]);
     let popular_rows = POPULAR.iter().map(popular_row_of).collect_view();
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex min-h-16 items-center gap-3 px-4 @2xl:px-8">
             <a href=SITE.home_href class=home_class>

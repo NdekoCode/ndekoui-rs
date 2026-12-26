@@ -31,13 +31,10 @@ use self::session::{
 
 const THREAD: &str = "stroke-primary opacity-0 transition-[stroke-dashoffset] duration-300 ease-(--ease-out-strong) motion-reduce:transition-none";
 
-/// The thread's style once it is hidden.
 const THREAD_HIDDEN: &str = "opacity: 0";
 
-/// The thread's style at the start of its stroke, before it draws.
 const THREAD_UNDRAWN: &str = "transition: none; stroke-dashoffset: 1; opacity: 1";
 
-/// The thread's style once drawn: the stroke offset slides to 0.
 const THREAD_DRAWN: &str = "stroke-dashoffset: 0; opacity: 1";
 
 fn tab_segments() -> Vec<Segment> {
@@ -119,9 +116,6 @@ fn found_in(wrapper: &Element, selector: &str) -> Option<Element> {
     found.ok().flatten()
 }
 
-/// The curve from the value's box on the page to its row, in the wrapper's
-/// frame. None when either is missing, or when the list sits under the page
-/// instead of beside it.
 fn curve_of(wrapper: &Element, active: Option<FieldId>) -> Option<String> {
     let key = active?.key();
     let box_selector = format!("[data-box='{key}']");
@@ -145,9 +139,6 @@ fn curve_of(wrapper: &Element, active: Option<FieldId>) -> Option<String> {
     Some(curve)
 }
 
-/// The thread is written to the path directly: pointing at a value
-/// re-renders nothing but the two things it lights. It draws from its
-/// start each time it moves.
 fn draw_thread(wrapper: &Element, path: &Element, active: Option<FieldId>) {
     let curve = curve_of(wrapper, active);
     let Some(curve) = curve else {
@@ -156,14 +147,10 @@ fn draw_thread(wrapper: &Element, path: &Element, active: Option<FieldId>) {
     };
     let _ = path.set_attribute("d", &curve);
     let _ = path.set_attribute("style", THREAD_UNDRAWN);
-    // Reading the box lays the path out at the start of its stroke.
     let _ = path.get_bounding_client_rect();
     let _ = path.set_attribute("style", THREAD_DRAWN);
 }
 
-/// A purchase order read field by field: each value lights its box on the
-/// page and its row in the list, a thread runs between them, the values
-/// read with low confidence wait for a person, and Accept all saves them.
 #[component]
 pub fn AgentReview03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -182,7 +169,6 @@ pub fn AgentReview03() -> impl IntoView {
         active_of(hovered.get(), pointed, is_autoplaying.get())
     });
     let layout = Memo::new(move |_| state.with(|state| (state.page, state.tab, state.shown)));
-    // Effects run after the page has the render, and never on the server.
     Effect::new(move |_| {
         let active = active_id.get();
         layout.track();

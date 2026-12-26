@@ -83,7 +83,6 @@ fn order_event_of(order_event: &'static OrderEvent, step: u32) -> impl IntoView 
     }
 }
 
-/// An order's journey with an icon per step, three steps done.
 #[component]
 pub fn Timeline06() -> impl IntoView {
     let order_events = move || {

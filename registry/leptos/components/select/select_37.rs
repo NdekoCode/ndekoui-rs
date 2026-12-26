@@ -103,8 +103,6 @@ const CONTINENTS: &[Continent] = &[
     },
 ];
 
-/// The label the trigger shows for a value of `COUNTRIES`, or the value
-/// itself when no row holds it.
 fn draw_country_label(value: String) -> AnyView {
     let mut rows = CONTINENTS
         .iter()
@@ -155,7 +153,6 @@ fn CountryName(country: &'static Country) -> impl IntoView {
     }
 }
 
-/// Countries grouped by continent, each with its two-letter code.
 #[component]
 pub fn Select37() -> impl IntoView {
     let continents = move || {

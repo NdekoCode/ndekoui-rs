@@ -71,7 +71,6 @@ fn sidebar_content_class_of(is_hidden: bool) -> String {
     "h-full p-0".to_string()
 }
 
-/// Whether the key is ⌘K or Ctrl+K.
 fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -80,9 +79,6 @@ fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_k_key && has_modifier
 }
 
-/// Team reports in an app shell: the overview of the workspace, the team's weekly report and
-/// the health of a project, behind a sidebar on the window colour with search and an account
-/// menu. ⌘K opens the palette of the reports.
 #[component]
 pub fn Application02() -> impl IntoView {
     let active_page_id = RwSignal::new(PageId::Overview);
@@ -93,7 +89,6 @@ pub fn Application02() -> impl IntoView {
     let active_page = Signal::derive(move || nav_item_of(active_page_id.get()));
     let ancestor = Signal::derive(move || ancestor_of(active_page_id.get(), workspace.name));
     let current_user = person_of(CURRENT_USER_ID);
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let shortcuts = window_event_listener(ev::keydown, move |event| {
             if !is_palette_shortcut(&event) {
@@ -112,7 +107,6 @@ pub fn Application02() -> impl IntoView {
         is_navigation_open.set(false);
         is_palette_open.set(true);
     });
-    // One workspace: choosing it keeps it.
     let keep_workspace = Callback::new(|_: &'static str| ());
     let hide_sidebar = Callback::new(move |()| is_sidebar_hidden.set(true));
     let show_sidebar = Callback::new(move |()| is_sidebar_hidden.set(false));

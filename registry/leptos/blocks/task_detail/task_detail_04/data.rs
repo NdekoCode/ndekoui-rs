@@ -1,6 +1,3 @@
-//! The task, the people on it, its sub-tasks, comments and the changes
-//! made to it.
-
 #[allow(
     dead_code,
     reason = "the demo task shows one status, the glyph draws each of them"
@@ -36,8 +33,6 @@ pub struct TaskComment {
     pub author_id: &'static str,
     pub at: &'static str,
     pub body: String,
-    /// Order of what was added during the visit, which all shares the same
-    /// time; 0 for what was there before.
     pub seq: u64,
 }
 
@@ -71,8 +66,6 @@ pub struct Task {
     pub description: &'static str,
 }
 
-/// The previews read every time against one fixed moment, so the server and
-/// the browser print the same labels.
 pub const NOW: &str = "2026-11-05T11:00:00";
 
 pub const TEAM_KEY: &str = "MOS";
@@ -227,7 +220,6 @@ pub fn first_events() -> Vec<WorkEvent> {
     ]
 }
 
-/// What the team answers to the first comments of the visit, in order.
 pub fn later_replies() -> Vec<TaskComment> {
     vec![
         comment_of(

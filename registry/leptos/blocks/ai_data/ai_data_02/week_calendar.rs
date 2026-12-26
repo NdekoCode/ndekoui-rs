@@ -25,17 +25,14 @@ use super::find::{Busy, Slot, Suggestion, busy_bands_of};
 use super::layout::{BlockBox, Place, Timed, box_of, box_style_of, places_of};
 use super::session::{Booking, Search, SearchStatus, slot_line_of};
 
-/// A block shorter than this only has room for its title.
 const TWO_LINES_FROM_MINUTES: i32 = 45;
 
 const BUSY_COLOR: &str = "var(--foreground)";
 
 const BUSY_STRENGTH: f64 = 20.0;
 
-/// The busy time of one day is shaded a little after the day before it.
 const SHADE_STAGGER_MS: usize = 70;
 
-/// The times offered land one after the other, the best first.
 const LANDING_STAGGER: f64 = 0.08;
 
 const GRID: &str =
@@ -51,7 +48,6 @@ const SETTLE: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
 
 const SLOT_EXIT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// Motion's own ease, for a duration given without one.
 const EASE_IN_OUT: CubicBezier = CubicBezier::new(0.42, 0.0, 0.58, 1.0);
 
 const SLOT_FADE_EXIT: Transition = Transition::tween(0.12, EASE_IN_OUT);
@@ -97,8 +93,6 @@ const SLOT_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// `SLOT_BOOKED_TARGET`: motion's `scale: [1.04, 1]`, played once as a
-/// time turns solid.
 const SETTLE_KEYFRAMES: &str = r#"[{"transform":"scale(1.04)"},{"transform":"none"}]"#;
 
 const SETTLE_TIMING: &str = r#"{"duration":300,"easing":"cubic-bezier(0.23, 1, 0.32, 1)"}"#;
@@ -114,8 +108,6 @@ fn slot_id_of(slot: &Slot) -> String {
     format!("{}-{}-{}", slot.day.value(), slot.start, slot.end)
 }
 
-/// What sits on top of the meetings of a day: a time that is offered, or
-/// the meeting it became, with the box it takes.
 #[derive(Clone, Debug, PartialEq)]
 struct SlotItem {
     id: String,
@@ -124,7 +116,6 @@ struct SlotItem {
     frame: BlockBox,
 }
 
-/// The places of a day's blocks, and the times that sit on its meetings.
 #[derive(Clone, Debug, PartialEq)]
 struct DayLayout {
     places: HashMap<String, Place>,
@@ -158,7 +149,6 @@ fn booking_item_of(booking: &Booking, places: &HashMap<String, Place>) -> SlotIt
     }
 }
 
-/// The times are on the calendar only while they are offered.
 fn offers_on(search: Option<&Search>, day: DayId) -> Vec<Suggestion> {
     let Some(search) = search else {
         return Vec::new();
@@ -238,7 +228,6 @@ fn is_searching_in(search: Option<&Search>) -> bool {
     search.status != SearchStatus::Booked
 }
 
-/// The busy time the open question shades on this day.
 fn bands_on(search: Option<&Search>, taken: &[Busy], day: DayId) -> Vec<Slot> {
     let Some(search) = search else {
         return Vec::new();
@@ -257,7 +246,6 @@ fn shade_delay_of(search: Option<&Search>, day: DayId) -> String {
     format!("{delay}ms")
 }
 
-/// While a question is open, the days it does not ask about step back.
 fn dim_of(is_set_aside: bool) -> &'static str {
     if is_set_aside {
         return "opacity-40";
@@ -279,7 +267,6 @@ fn event_visibility_of(is_shown: bool) -> &'static str {
     "pointer-events-none opacity-0"
 }
 
-/// A narrow page shows the picked day alone; a wide one shows the week.
 fn day_visibility_of(is_picked: bool) -> &'static str {
     if is_picked {
         return "block";
@@ -294,7 +281,6 @@ fn today_tone_of(is_today: bool) -> &'static str {
     "text-foreground"
 }
 
-/// The value of `aria-hidden` for a block that shows or not.
 fn hidden_of(is_shown: bool) -> &'static str {
     if is_shown {
         return "false";
@@ -310,8 +296,6 @@ fn landing_delay_of(suggestion: Option<&Suggestion>) -> f64 {
     order as f64 * LANDING_STAGGER
 }
 
-/// A time lands from a slightly larger size, after the ones ranked above
-/// it. Reduced motion keeps the fade only.
 fn slot_presence_of(suggestion: Option<&Suggestion>, should_reduce_motion: bool) -> PresenceMotion {
     let delay = landing_delay_of(suggestion);
     if should_reduce_motion {
@@ -372,7 +356,6 @@ fn kept_item_of(found: Option<SlotItem>, last: Option<&SlotItem>, first: &SlotIt
     kept.clone()
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -390,7 +373,6 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// Plays the settle on the block that holds the booked meeting.
 fn settle(booked: NodeRef<Div>) {
     let Some(inner) = booked.get_untracked() else {
         return;
@@ -427,8 +409,6 @@ fn EventBlock(title: String, start: i32, end: i32, person: PersonId) -> impl Int
     }
 }
 
-/// A meeting booked here sits on the calendar of everyone in it: it shows
-/// while one of them does.
 #[component]
 fn BookedBlock(
     booking: Booking,
@@ -490,9 +470,6 @@ fn GhostButton(
     }
 }
 
-/// One element from the dashed offer to the solid meeting: only its look
-/// changes when it is booked. It never gets shorter than its number,
-/// however short the meeting asked for.
 #[component]
 fn SlotBlock(
     id: String,
@@ -505,8 +482,6 @@ fn SlotBlock(
     on_book: Callback<usize>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // A row keeps its first item: read it anew, and keep the last one, with
-    // its box, once the time leaves.
     let item = Memo::new(move |last: Option<&SlotItem>| {
         let found = slots.with(|current| item_by_id(current, &id));
         kept_item_of(found, last, &first)
@@ -520,9 +495,6 @@ fn SlotBlock(
     });
     let presence = use_row_presence(presence, motion);
     let booked_ref = NodeRef::<Div>::new();
-    // Effects run after mount, and never on the server. A time that is
-    // booked settles again from a slightly larger size as it turns solid,
-    // once the page shows the meeting.
     Effect::new(move |was_booked: Option<bool>| {
         let is_now_booked = is_booked.get();
         let has_turned = was_booked == Some(false) && is_now_booked;
@@ -584,8 +556,6 @@ fn EventItem(
     }
 }
 
-/// The busy time of one band, keyed by its start: it reads its end anew
-/// while it stays.
 #[component]
 fn BandShade(
     first: Slot,
@@ -716,22 +686,14 @@ fn hour_label(hour: &i32) -> impl IntoView {
     }
 }
 
-/// The week of the three calendars, with the busy time the open question
-/// shades and the times it offers. A key typed in the question box does
-/// not lay the week out again: each day reads only what it shows.
 #[component]
 pub fn WeekCalendar(
     #[prop(into)] shown: Signal<Vec<PersonId>>,
-    /// The day a narrow page shows.
-    #[prop(into)]
-    day: Signal<DayId>,
+    #[prop(into)] day: Signal<DayId>,
     #[prop(into)] search: Signal<Option<Search>>,
     #[prop(into)] hot: Signal<Option<usize>>,
     #[prop(into)] bookings: Signal<Vec<Booking>>,
-    /// The busy time of every person, which the open question shades for
-    /// those it asks about.
-    #[prop(into)]
-    taken: Signal<Vec<Busy>>,
+    #[prop(into)] taken: Signal<Vec<Busy>>,
     on_hover: Callback<Option<usize>>,
     on_book: Callback<usize>,
 ) -> impl IntoView {

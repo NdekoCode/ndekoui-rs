@@ -8,8 +8,6 @@ const THOUSANDS: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// A count of tokens in thousands, "12.4k", whose digits roll as it
-/// changes.
 #[component]
 pub fn TokenCount(
     #[prop(into)] tokens: Signal<f64>,

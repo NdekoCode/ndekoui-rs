@@ -36,7 +36,6 @@ fn option_of(option: &'static VisibilityOption, id: String) -> impl IntoView + u
     }
 }
 
-/// Three options stacked, one of them always picked.
 #[component]
 pub fn Radio01() -> impl IntoView {
     let id = use_id();

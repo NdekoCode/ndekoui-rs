@@ -25,12 +25,8 @@ const COMFORT_SHARE: f64 = 0.55;
 
 const KEY_LANDING_SHARE: f64 = 0.3;
 
-/// A frame that comes late, after a long task, moves the field no further
-/// than this would.
 const MAX_ELAPSED_MS: f64 = 32.0;
 
-/// A drag whose pointer rested this long before letting go does not throw
-/// the field.
 const RESTING_MS: f64 = 90.0;
 
 const FIELD: &str = "group/field bg-foreground/[0.04] relative shrink-0 touch-none overflow-hidden rounded-full select-none";
@@ -41,8 +37,6 @@ const ITEM: &str = "focus-visible:ring-ring absolute top-1/2 left-1/2 flex curso
 
 const EMPTY: &str = "text-muted-foreground absolute inset-0 flex items-center justify-center px-12 text-center text-[13px]";
 
-/// Where the field stands, and where it is going: towards a target, or
-/// thrown at a speed that fades.
 #[derive(Clone, Copy, Default)]
 struct Motion {
     x: f64,
@@ -53,7 +47,6 @@ struct Motion {
     last_time: f64,
 }
 
-/// A press on the field, which turns into a drag once it travels.
 #[derive(Clone, Copy)]
 struct Drag {
     start_x: f64,
@@ -71,7 +64,6 @@ struct FieldActions {
     focus_first: Callback<()>,
 }
 
-/// Moves the field from outside, for a demonstration or the search.
 #[derive(Clone, Copy)]
 pub struct EmojiFieldHandle {
     actions: StoredValue<Option<FieldActions>>,
@@ -86,7 +78,6 @@ impl Default for EmojiFieldHandle {
 }
 
 impl EmojiFieldHandle {
-    /// Brings this emoji towards the centre, as a person's drag would.
     pub fn glide_to(&self, glyph: &'static str) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -94,7 +85,6 @@ impl EmojiFieldHandle {
         actions.glide_to.run(glyph);
     }
 
-    /// Adds this emoji, as a press on it does.
     pub fn pick(&self, glyph: &'static str) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -102,7 +92,6 @@ impl EmojiFieldHandle {
         actions.pick.run(glyph);
     }
 
-    /// Moves the focus to the first emoji.
     pub fn focus_first(&self) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -111,20 +100,17 @@ impl EmojiFieldHandle {
     }
 }
 
-/// Larger towards the centre.
 fn swell_of(distance: f64) -> f64 {
     let share = (distance / RADIUS_PX).min(1.0);
     1.35 - 0.9 * share
 }
 
-/// Fainter near the rim.
 fn fade_of(distance: f64) -> f64 {
     let past = (distance - RADIUS_PX * 0.7) / (RADIUS_PX * 0.4);
     let share = past.clamp(0.0, 1.0);
     1.0 - share * 0.65
 }
 
-/// The point kept within `reach` of the centre, and whether it was out.
 fn within_reach(x: f64, y: f64, reach: f64) -> (Cell, bool) {
     let distance = x.hypot(y);
     if distance <= reach {
@@ -150,7 +136,6 @@ fn now_of() -> f64 {
     performance.map(|clock| clock.now()).unwrap_or_default()
 }
 
-/// The arrow keys' steps on the grid.
 fn direction_of(key: &str) -> Option<Cell> {
     match key {
         "ArrowRight" => Some(Cell { x: 1.0, y: 0.0 }),
@@ -172,8 +157,6 @@ fn item_style_of(cell: Cell, offset: Cell) -> String {
     )
 }
 
-/// The emoji the Tab key reaches: the one last focused while it is shown,
-/// else the first.
 fn focusable_glyph_of(items: &[EmojiItem], active_glyph: &str) -> &'static str {
     let shown = items.iter().find(|item| item.glyph == active_glyph);
     if let Some(item) = shown {
@@ -191,8 +174,6 @@ fn center_of(element: &HtmlElement) -> Cell {
     }
 }
 
-/// The button of the emoji at `index`: the buttons are the field's first
-/// children, in the order of the list.
 fn button_at(field: NodeRef<Div>, index: usize) -> Option<HtmlElement> {
     let element = field.get_untracked()?;
     let position = u32::try_from(index).ok()?;
@@ -208,8 +189,6 @@ fn focus_quietly(element: &HtmlElement) {
 }
 
 impl Motion {
-    /// One frame of travel: towards the target, or on with the speed
-    /// fading. Whether the field still moves.
     fn advance(&mut self, now: f64, reach: f64) -> bool {
         let elapsed = (now - self.last_time).min(MAX_ELAPSED_MS);
         self.last_time = now;
@@ -252,8 +231,6 @@ impl Motion {
     }
 }
 
-/// The field's travel: its state, its frame, the reach of its places and
-/// the offset its emoji are drawn at.
 #[derive(Clone, Copy)]
 struct FieldMotion {
     state: StoredValue<Motion>,
@@ -271,7 +248,6 @@ impl FieldMotion {
         });
     }
 
-    /// Frames run until the field rests.
     fn start_loop(self) {
         let is_running = self.frame.get_value().is_some();
         if is_running {
@@ -282,7 +258,6 @@ impl FieldMotion {
         request_frame(self);
     }
 
-    /// Lands where the field was going at once, for reduced motion.
     fn land_at(self, target: Cell) {
         let reach = self.reach.get_value();
         let (kept, _) = within_reach(target.x, target.y, reach);
@@ -335,15 +310,10 @@ fn tick(motion: FieldMotion) {
     }
 }
 
-/// The emoji in a round field, spiralling out from the centre and larger
-/// there. A drag throws the field, the arrow keys walk the grid and glide
-/// the focused emoji in, and a press or Enter picks one, with the point it
-/// left from.
 #[component]
 pub fn EmojiField(
     #[prop(into)] items: Signal<Vec<EmojiItem>>,
     #[prop(into)] query: Signal<String>,
-    /// The emoji picked and the centre of its button in the window.
     on_pick: Callback<(EmojiItem, Cell)>,
     handle: EmojiFieldHandle,
 ) -> impl IntoView {
@@ -367,8 +337,6 @@ pub fn EmojiField(
         items.with_untracked(|shown| shown.iter().position(|item| item.glyph == glyph))
     };
     let cell_at = move |index: usize| cells.with_untracked(|placed| placed.get(index).copied());
-    // Each new search packs the emoji again from the centre, gliding them
-    // to their new places.
     Effect::new(move |_| {
         items.track();
         query.track();

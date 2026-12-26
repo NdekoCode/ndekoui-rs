@@ -6,7 +6,6 @@ use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescriptio
 
 const CROP_PADDING: f64 = 20.0;
 
-/// `JSON.stringify(area, null, 2)`.
 fn crop_data_of(area: CropArea) -> String {
     let CropArea {
         x,
@@ -17,8 +16,6 @@ fn crop_data_of(area: CropArea) -> String {
     format!("{{\n  \"x\": {x},\n  \"y\": {y},\n  \"width\": {width},\n  \"height\": {height}\n}}")
 }
 
-/// A cropper that shows the part of the image its crop area covers, in the
-/// image's own pixels.
 #[component]
 pub fn ImageCropper10() -> impl IntoView {
     let image = use_placeholder_image();

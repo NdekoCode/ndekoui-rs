@@ -32,7 +32,6 @@ const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04]
 
 const LIST: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] flex flex-col rounded-xl p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The group the feed follows: the first card.
 fn lisbon() -> &'static GroupCard {
     &GROUP_CARDS[0]
 }
@@ -41,7 +40,6 @@ fn event_id_of(event: &FeedEvent) -> &'static str {
     event.id
 }
 
-/// What each of the others owes for a payment, in cents.
 fn share_cents_of(event: &FeedEvent) -> f64 {
     let amount = f64::from(event.amount_cents);
     let ways = f64::from(event.ways);
@@ -79,8 +77,6 @@ fn member_avatar_of(member: &&'static str) -> impl IntoView + use<> {
     view! { <Avatar seed=member attr:role="img" attr:aria-label=member class="ring-card size-7 ring-2" /> }
 }
 
-/// One payment: the row says who paid what and how many ways it splits,
-/// and opens on who owes their share.
 #[component]
 fn FeedRow(
     event: FeedEvent,
@@ -141,8 +137,6 @@ fn FeedRow(
     }
 }
 
-/// The group's payments as they come in: the month's total and your share
-/// count up, and each new payment slides in at the top of the feed.
 #[component]
 pub fn Feed() -> impl IntoView {
     let feed = use_session::<Div, _, _>(session());
@@ -166,7 +160,6 @@ pub fn Feed() -> impl IntoView {
     let toggle_row = Callback::new(move |id: &'static str| act.run(FeedAction::Toggled { id }));
     let group = lisbon();
     let total_label = FEED_SECTION.total_label.to_lowercase();
-    // Built inside the reveal, so the avatars see its context.
     let avatars = move || {
         let avatars = group.members.iter().map(member_avatar_of);
         avatars.collect_view()

@@ -33,7 +33,6 @@ fn figure_cell(figure: &'static Figure, is_loaded: Signal<bool>) -> impl IntoVie
     }
 }
 
-/// The three key figures of the month, which count up once they are loaded.
 #[component]
 pub fn FigureBand(#[prop(into)] is_loaded: Signal<bool>) -> impl IntoView {
     let cells = move || {

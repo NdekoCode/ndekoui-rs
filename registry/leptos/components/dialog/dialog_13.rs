@@ -43,7 +43,6 @@ fn AcmeMark() -> impl IntoView {
     }
 }
 
-/// Name, email and password, with Google as the other way in.
 #[component]
 pub fn Dialog13() -> impl IntoView {
     let id = use_id();

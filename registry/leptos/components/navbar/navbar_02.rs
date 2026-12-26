@@ -11,19 +11,16 @@ use crate::components::ui::navigation_menu::{
 use super::parts::logo::LogoLink;
 use super::parts::mobile_nav::{MobileNav, MobileNavHeading, MobileNavLink, MobileNavSeparator};
 
-/// A link of a menu.
 struct MenuEntry {
     href: &'static str,
     label: &'static str,
 }
 
-/// A feature link, with the line under its label.
 struct Feature {
     entry: MenuEntry,
     description: &'static str,
 }
 
-/// An about link, with its icon.
 struct AboutEntry {
     entry: MenuEntry,
     icon: Icon,
@@ -104,7 +101,6 @@ fn entry_of_about(about: &'static AboutEntry) -> &'static MenuEntry {
     &about.entry
 }
 
-/// A titled group of links in the mobile menu.
 #[component]
 fn MobileSection(title: &'static str, entries: Vec<&'static MenuEntry>) -> impl IntoView {
     let links = entries.into_iter().map(|entry| {
@@ -163,8 +159,6 @@ fn about_link_of(about: &'static AboutEntry) -> impl IntoView + use<> {
     }
 }
 
-/// A logo and a menu whose items open panels of links, folded into one
-/// sectioned menu on small screens.
 #[component]
 pub fn Navbar02() -> impl IntoView {
     let top_link = cn(&[

@@ -5,7 +5,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
 
-/// Two joined icon buttons to flip horizontally or vertically.
 #[component]
 pub fn Button31() -> impl IntoView {
     view! {

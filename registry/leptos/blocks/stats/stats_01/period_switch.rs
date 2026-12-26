@@ -23,8 +23,6 @@ fn item_of(period: &'static Period, pressed: Signal<Option<PeriodId>>) -> impl I
     }
 }
 
-/// The two periods of the figures as one switch with a thumb that travels.
-/// Pressing the period already shown would leave nothing pressed: it stays.
 #[component]
 pub fn PeriodSwitch(
     #[prop(into)] value: Signal<PeriodId>,

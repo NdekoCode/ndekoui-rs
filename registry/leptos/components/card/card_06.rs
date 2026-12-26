@@ -16,24 +16,17 @@ use crate::components::ui::chat_motion::Swap;
 
 use super::parts::keys::is_keyboard_arrival;
 
-/// One tag of a row.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RowTag {
     pub id: &'static str,
     pub label: &'static str,
-    /// A known product wears its own mark. Leave it out for a plain tag.
     pub brand: Option<BrandSlug>,
 }
 
-/// One full turn of a row, in seconds. Each row has its own, so two rows
-/// never move as one.
 const ROW_SECONDS: [u32; 3] = [52, 64, 58];
 
-/// A row holds at least this many tags per half, so a short list still
-/// fills the card from edge to edge.
 const MIN_TAGS_PER_HALF: usize = 8;
 
-/// The share of the card on screen that starts the rows.
 const IN_VIEW_AMOUNT: f64 = 0.3;
 
 const FADED_EDGES: &str = "[mask-image:linear-gradient(to_right,transparent,black_3rem,black_calc(100%_-_3rem),transparent)]";
@@ -89,8 +82,6 @@ fn brand_class_of(has_brand: bool) -> &'static str {
     ""
 }
 
-/// One tag. A tag drawn again to fill the row or to close the loop is not
-/// read a second time.
 #[component]
 fn Tag(tag: RowTag, is_copy: bool) -> impl IntoView {
     let has_brand = tag.brand.is_some();
@@ -105,9 +96,6 @@ fn Tag(tag: RowTag, is_copy: bool) -> impl IntoView {
     }
 }
 
-/// Half a track: the tags, drawn as many times as the row needs. The
-/// second half only closes the loop: it repeats the first and stays out of
-/// the reading order.
 #[component]
 fn TagHalf(tags: Vec<RowTag>, copies: usize, is_repeat: bool) -> impl IntoView {
     let hidden = is_repeat.to_string();
@@ -126,7 +114,6 @@ fn TagHalf(tags: Vec<RowTag>, copies: usize, is_repeat: bool) -> impl IntoView {
     }
 }
 
-/// One row of tags drifting on its own clock.
 #[component]
 fn TagRow(tags: Vec<RowTag>, row_index: usize, is_playing: Signal<bool>) -> impl IntoView {
     let copies = copies_of(tags.len());
@@ -147,14 +134,10 @@ fn TagRow(tags: Vec<RowTag>, row_index: usize, is_playing: Signal<bool>) -> impl
     }
 }
 
-/// A card with rows of tags that drift sideways, odd rows the other way,
-/// over a title and a line of text. The rows hold while the pointer rests
-/// on them, off screen, and once paused.
 #[component]
 fn TagRowsCard(
     #[prop(into)] title: String,
     #[prop(into)] description: String,
-    /// Each list is one row. Odd rows drift the other way.
     rows: Vec<Vec<RowTag>>,
 ) -> impl IntoView {
     let card_ref = NodeRef::<Div>::new();
@@ -169,8 +152,6 @@ fn TagRowsCard(
     });
     let toggle_pause =
         Callback::new(move |_: ev::MouseEvent| is_paused.update(|paused| *paused = !*paused));
-    // The rows hold still for someone who arrives with the keyboard, and
-    // the button then offers to play them.
     let hold_on_keyboard_focus = move |event: ev::FocusEvent| {
         if is_keyboard_arrival(&event) {
             is_paused.set(true);
@@ -267,8 +248,6 @@ fn rows() -> Vec<Vec<RowTag>> {
     ]
 }
 
-/// Rows of tool tags drifting sideways over a title, with a button that
-/// pauses them.
 #[component]
 pub fn Card06() -> impl IntoView {
     let box_ref = NodeRef::<Div>::new();

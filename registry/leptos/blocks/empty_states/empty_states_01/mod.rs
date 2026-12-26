@@ -24,7 +24,6 @@ const DRAFT_KEY: &str = "draft";
 
 const LIST: &str = "bg-card hairline-ring ring-border hairline-divide-y divide-border overflow-clip rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A row of the list: the draft a new project is named in, or a project.
 #[derive(Clone, PartialEq)]
 enum ListRow {
     Draft,
@@ -65,8 +64,6 @@ fn list_rows_of(is_creating: bool, projects: &[Project]) -> Vec<ListRow> {
     rows
 }
 
-/// A list that leaves keeps the rows it last drew, as React keeps the
-/// element it rendered last while it leaves.
 fn kept_rows_of(current: Vec<ListRow>, previous: &[ListRow]) -> Vec<ListRow> {
     if !current.is_empty() {
         return current;
@@ -111,7 +108,6 @@ fn EmptyProjects(on_create: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The slot below the header, fading between the empty state and the list.
 #[component]
 fn SwapSlot(
     shown: &'static str,
@@ -153,9 +149,6 @@ fn SwapSlot(
     .into_any()
 }
 
-/// A project list with nothing in it yet: one sentence on what is missing and
-/// the action that adds the first project, which then takes the place of the
-/// empty slot.
 #[component]
 pub fn EmptyStates01() -> impl IntoView {
     let projects = RwSignal::new(Vec::<Project>::new());

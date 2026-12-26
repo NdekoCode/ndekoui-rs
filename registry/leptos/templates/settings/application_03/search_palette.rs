@@ -12,7 +12,6 @@ use super::data::{NavGroup, NavItem, PageId};
 
 const SEARCH_TRIGGER: &str = "text-muted-foreground flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 text-left";
 
-/// The heading of a group: its label, or Personal.
 fn heading_of(group: &NavGroup) -> &'static str {
     if let Some(label) = group.label {
         return label;
@@ -45,7 +44,6 @@ fn page_group_of(
     on_open_change: Callback<bool>,
     on_navigate: Callback<PageId>,
 ) -> impl IntoView + use<> {
-    // Built inside the group, so the items see its context.
     let items = move || {
         let items = group
             .items
@@ -56,7 +54,6 @@ fn page_group_of(
     view! { <CommandGroup heading=heading_of(group)>{items}</CommandGroup> }
 }
 
-/// The search field of the sidebar; it opens the command palette.
 #[component]
 pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     let classes = cn(&[CONTROL_RECIPE, SEARCH_TRIGGER]);
@@ -70,7 +67,6 @@ pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The command palette: every settings page under its group.
 #[component]
 pub fn CommandPalette(
     #[prop(into)] open: Signal<bool>,
@@ -78,7 +74,6 @@ pub fn CommandPalette(
     groups: &'static [NavGroup],
     on_navigate: Callback<PageId>,
 ) -> impl IntoView {
-    // Built inside the list, so the groups see its context.
     let page_groups = move || {
         let groups = groups
             .iter()

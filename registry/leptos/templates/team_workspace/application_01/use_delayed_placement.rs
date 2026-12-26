@@ -8,8 +8,6 @@ use super::data::{StatusId, Task};
 
 const MOVE_DELAY_MS: u64 = 450;
 
-/// Keeps a task under the status it left for a moment after its status
-/// changes, so the new status shows on the row before the row moves.
 #[derive(Clone, Copy)]
 pub struct DelayedPlacement {
     should_reduce_motion: Signal<bool>,
@@ -27,8 +25,6 @@ impl DelayedPlacement {
         });
     }
 
-    /// Holds the task of `number` under `previous_status`, unless it is
-    /// held already; a later change restarts the wait.
     pub fn hold(self, number: u32, previous_status: StatusId) {
         if self.should_reduce_motion.get_untracked() {
             return;
@@ -51,7 +47,6 @@ impl DelayedPlacement {
         });
     }
 
-    /// The status the task shows under: the held one, or its own.
     pub fn placement_of(self, task: &Task) -> StatusId {
         let held = self.held.with(|held| held.get(&task.number).copied());
         held.unwrap_or(task.status)

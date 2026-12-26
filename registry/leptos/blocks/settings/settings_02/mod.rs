@@ -99,7 +99,6 @@ fn TimeSelect(
     };
     let invalid_text = move || is_invalid.get().to_string();
     let described = move || described_by.get();
-    // The list draws its items again each time it opens.
     let items = move || {
         let items = QUIET_TIMES.iter().map(time_item_of);
         items.collect_view()
@@ -150,9 +149,6 @@ fn set_switch(settings: SettingsDraft<NotificationValues>, key: SwitchKey, check
     });
 }
 
-/// Notification settings by channel: email, mobile push and desktop. Each channel switch folds
-/// its events away, quiet hours refuse to save with the same start and end, and a bar counts the
-/// unsaved changes.
 #[component]
 pub fn Settings02() -> impl IntoView {
     let settings = use_settings_draft(initial_notifications());
@@ -249,8 +245,6 @@ pub fn Settings02() -> impl IntoView {
             />
         }
     };
-    // Built lazily, inside the tabs, so each panel reads their context; as `AnyView`, so the
-    // page's view type stays shallow enough to compile.
     let email_panel = move || {
         view! {
             <SectionPanel value="email" animates_in=animates_in>

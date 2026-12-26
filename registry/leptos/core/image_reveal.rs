@@ -8,26 +8,21 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
-/// A row of the list and the image it shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct ImageRevealItem {
     pub id: String,
     pub title: String,
-    /// What the end of the row says, such as a year.
     pub meta: Option<String>,
     pub src: String,
-    /// Where the row leads: it is then a link.
     pub href: Option<String>,
 }
 
-/// What brought the image in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PreviewSource {
     Pointer,
     Focus,
 }
 
-/// The image shown, and what it follows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Preview {
     id: String,
@@ -36,10 +31,8 @@ struct Preview {
 
 const FOLLOW_SPRING: SpringOptions = SpringOptions::physical(320.0, 32.0, 0.6);
 
-/// The space between the image and the end of the focused row, in pixels.
 const FOCUS_GAP: f64 = 16.0;
 
-/// The space between the image and the pointer, in pixels.
 const POINTER_GAP: f64 = 24.0;
 
 const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
@@ -59,8 +52,6 @@ fn is_keyboard_focus(row: &HtmlElement) -> bool {
     matched.unwrap_or(false)
 }
 
-/// Keeps the image beside the pointer so the hovered title stays readable,
-/// and flips it left near the right edge.
 fn frame_left_of(pointer_x: f64, frame_width: f64, list_width: f64) -> f64 {
     let right_side = pointer_x + POINTER_GAP;
     let right_edge = right_side + frame_width;
@@ -97,7 +88,6 @@ fn frame_transition_of(is_visible: bool) -> String {
     format!("{opacity}, {transform}")
 }
 
-/// The image's place and how it moves there.
 #[derive(Clone, Copy)]
 struct FramePlace {
     x: SpringValue,
@@ -106,7 +96,6 @@ struct FramePlace {
 }
 
 impl FramePlace {
-    /// Heads for a place, or takes it at once.
     fn place_at(self, x: f64, y: f64, instantly: bool) {
         let should_jump = instantly || self.should_reduce_motion.get_untracked();
         if should_jump {
@@ -118,7 +107,6 @@ impl FramePlace {
         self.y.aim(y);
     }
 
-    /// `None` at the corner of the list, where it starts, as on the server.
     fn translate(self) -> Option<String> {
         let x = self.x.get();
         let y = self.y.get();
@@ -130,7 +118,6 @@ impl FramePlace {
     }
 }
 
-/// What the rows share.
 #[derive(Clone, Copy)]
 struct RevealState {
     list: NodeRef<Ul>,
@@ -213,28 +200,14 @@ impl RevealState {
     }
 }
 
-/// A list of titles where the row under the pointer, or under the keyboard
-/// focus, shows its image. The image follows the pointer on a spring.
 #[component]
 pub fn ImageReveal(
-    /// The rows.
-    #[prop(into)]
-    items: Signal<Vec<ImageRevealItem>>,
-    /// Called with the row pressed, for the rows without `href`.
-    #[prop(into, optional)]
-    on_select: Option<Callback<ImageRevealItem>>,
-    /// Classes of the container.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Classes of each row.
-    #[prop(into, optional)]
-    row_class: MaybeProp<String>,
-    /// Classes of each title.
-    #[prop(into, optional)]
-    title_class: MaybeProp<String>,
-    /// Classes of the image frame, such as its size.
-    #[prop(into, optional)]
-    image_class: MaybeProp<String>,
+    #[prop(into)] items: Signal<Vec<ImageRevealItem>>,
+    #[prop(into, optional)] on_select: Option<Callback<ImageRevealItem>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] row_class: MaybeProp<String>,
+    #[prop(into, optional)] title_class: MaybeProp<String>,
+    #[prop(into, optional)] image_class: MaybeProp<String>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let preview = RwSignal::new(None::<Preview>);
@@ -250,7 +223,6 @@ pub fn ImageReveal(
         place,
     };
     let is_visible = Memo::new(move |_| preview.with(Option::is_some));
-    // Once the page is live, the frame moves between its looks.
     let is_live = RwSignal::new(false);
     Effect::new(move |_| is_live.set(true));
     let root_class = move || {

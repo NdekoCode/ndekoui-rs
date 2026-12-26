@@ -6,8 +6,6 @@ use leptos::web_sys::Element;
 use super::chart_math::clamp;
 use super::roving::roving_target_of;
 
-/// A line has a point at each edge of its plot; bars have a column each, so a pointer lands on
-/// the column under it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReadingMode {
     Point,
@@ -45,8 +43,6 @@ fn ratio_of(event: &PointerEvent) -> Option<f64> {
     Some(ratio)
 }
 
-/// What a plot reads out: the position under the pointer or the one the arrow keys reached,
-/// and the last position when nobody reads. The plot is the one tab stop of its chart.
 #[derive(Clone, Copy)]
 pub struct Reading {
     count: Signal<usize>,

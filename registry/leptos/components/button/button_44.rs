@@ -6,7 +6,6 @@ use crate::components::ui::button::Button;
 
 const BASE_STARS: i32 = 729;
 
-/// A primary star button with a quiet count.
 #[component]
 pub fn Button44() -> impl IntoView {
     let is_starred = RwSignal::new(false);

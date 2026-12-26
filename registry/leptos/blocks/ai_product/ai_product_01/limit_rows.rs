@@ -31,8 +31,6 @@ fn fill_style_of(share: f64) -> String {
     format!("transform:translateX(-{remaining_text}%)")
 }
 
-/// One limit of the plan: its name, how much of it is used, and a meter
-/// that turns amber near the limit.
 #[component]
 fn LimitRow(limit: Limit) -> impl IntoView {
     let share = share_of(limit.used, limit.max);
@@ -66,7 +64,6 @@ fn LimitRow(limit: Limit) -> impl IntoView {
     }
 }
 
-/// The plan's limits, each with its meter.
 #[component]
 pub fn LimitRows() -> impl IntoView {
     let rows = LIMITS

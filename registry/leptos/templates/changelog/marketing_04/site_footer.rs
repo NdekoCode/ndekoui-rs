@@ -62,9 +62,6 @@ fn social_link_of(link: &SocialLink) -> impl IntoView + use<> {
     }
 }
 
-/// The site footer: the brand with its tagline and a newsletter form, four
-/// columns of links marking the current page, then the copyright and the
-/// social links.
 #[component]
 pub fn SiteFooter() -> impl IntoView {
     let categories = CATEGORIES.iter().map(category_of);

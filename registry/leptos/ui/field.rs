@@ -16,10 +16,6 @@ const ERROR: &str = "text-destructive-ink text-xs";
 
 const ERROR_MOTION: &str = "transition-[opacity,translate] duration-200 ease-(--ease-out-strong) data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:-translate-y-0.5 data-starting-style:opacity-0";
 
-/// A field: a label, a control such as an `Input`, and the messages that
-/// describe it, stacked, which the field ties together and validates. A
-/// disabled field fades its label. Its other attributes reach the `<div>`
-/// through `attr:`.
 #[component]
 pub fn Field(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -51,8 +47,6 @@ pub fn Field(
     }
 }
 
-/// The field's label, on the label's recipe, pointing at its control. Its
-/// other attributes reach the `<label>` through `attr:`.
 #[component]
 pub fn FieldLabel(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -72,10 +66,6 @@ pub fn FieldLabel(
     }
 }
 
-/// A hint under the field's control, in small muted text, which describes
-/// the control: a `<p>`, or a `<div>` with `DescriptionElement::Div` for a
-/// hint made of blocks such as a list. Its other attributes reach the
-/// element through `attr:`.
 #[component]
 pub fn FieldDescription(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -101,11 +91,6 @@ pub fn FieldDescription(
     }
 }
 
-/// The field's error, in small red text, drawn while the field's
-/// validation failed, or as `matching` says: `ErrorMatch::Always` for a
-/// field the caller marks invalid. It fades in from just above and fades
-/// out. Without children, it shows the validation's message. Its other
-/// attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn FieldError(
     #[prop(into, optional)] class: MaybeProp<String>,

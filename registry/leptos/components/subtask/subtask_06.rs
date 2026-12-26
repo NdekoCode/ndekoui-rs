@@ -54,8 +54,6 @@ fn ChecklistRow(
     }
 }
 
-/// Sub-tasks folded under a meter: one segment fills per sub-task done, and
-/// the header opens the list.
 #[component]
 pub fn Subtask06() -> impl IntoView {
     let all_subtasks = RwSignal::new(subtasks());

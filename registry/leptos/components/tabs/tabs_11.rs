@@ -58,7 +58,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// Folder tabs with an icon before each label.
 #[component]
 pub fn Tabs11() -> impl IntoView {
     let tabs = move || {

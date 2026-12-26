@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::checkbox::Checkbox;
 use crate::components::ui::label::Label;
 
-/// A select all box that starts half checked.
 #[component]
 pub fn Checkbox02() -> impl IntoView {
     let is_checked = RwSignal::new(false);

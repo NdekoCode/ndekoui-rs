@@ -8,7 +8,6 @@ use super::search_palette::SearchTrigger;
 use super::sidebar_parts::{EntityTile, NavRow};
 use super::workspace_switcher::WorkspaceSwitcher;
 
-/// How many things wait on the pages that count them.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PageCounts {
     pub inbox: usize,
@@ -81,8 +80,6 @@ fn nav_row_of(
     }
 }
 
-/// The sidebar: the workspace, search and quick create, the pages by group, and the account.
-/// Collapsed, it is a rail of icons whose controls slide to their places with `slide`.
 #[component]
 pub fn AppSidebar(
     workspaces: &'static [Workspace],

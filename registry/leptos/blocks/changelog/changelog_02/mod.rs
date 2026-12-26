@@ -37,7 +37,6 @@ use self::session::{
 };
 use self::use_month_spy::use_month_spy;
 
-/// An entry stops under the sticky month heading instead of behind it.
 const HEADING_HEIGHT_PX: f64 = 56.0;
 
 const FRAME: &str = "focus-visible:ring-ring/25 relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 outline-none focus-visible:ring-[3px] focus-visible:ring-inset @2xl:px-8";
@@ -83,8 +82,6 @@ fn entries_in(groups: &[MonthGroup], month_id: &str) -> Vec<Entry> {
     entries.unwrap_or_default()
 }
 
-/// Scrolls the frame to the place `jump_key` names: a month to its top, an entry under the
-/// sticky heading.
 fn scroll_frame_to(frame_ref: NodeRef<Div>, jump_key: &str, should_reduce_motion: bool) {
     let Some(frame) = frame_ref.get_untracked() else {
         return;
@@ -127,8 +124,6 @@ fn entry_row_of(
     }
 }
 
-/// A month of the log: its heading stays on top while its entries scroll under it, and its
-/// entries fold in and out as the filter changes.
 #[component]
 fn MonthSection(
     group: MonthGroup,
@@ -168,9 +163,6 @@ fn MonthSection(
     }
 }
 
-/// A changelog grouped by month in its own scrolling frame: filters by kind of change, a strip
-/// of months that follows the reading and jumps on press, entries that open their details and
-/// copy a link to themselves, and an address hash that opens the entry it names.
 #[component]
 pub fn Changelog02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -211,7 +203,6 @@ pub fn Changelog02() -> impl IntoView {
         has_finished && !is_autoplaying.get()
     });
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(id) = linked_from_address.get() else {
             return;
@@ -219,7 +210,6 @@ pub fn Changelog02() -> impl IntoView {
         take_over.run(());
         act.run(LogAction::Linked { id });
     });
-    // The frame scrolls once the page has drawn the place it jumps to.
     Effect::new(move |_| {
         let (jump_key, jump_request) = jump.get();
         let is_still = should_reduce_motion.get();
@@ -256,8 +246,6 @@ pub fn Changelog02() -> impl IntoView {
             act.run(LogAction::Copied { id: entry_id });
         });
     });
-    // A wheel or a trackpad scrolling the frame is a person reading: the demonstration stops
-    // for good.
     let yield_to_wheel = move |_: ev::WheelEvent| {
         if is_autoplaying.get_untracked() {
             take_over.run(());

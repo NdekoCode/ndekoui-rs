@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// The same warning drawn on the soft warning pair.
 #[component]
 pub fn Alert02() -> impl IntoView {
     view! {

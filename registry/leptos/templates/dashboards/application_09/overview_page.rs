@@ -20,8 +20,6 @@ fn running_count_of(activity: &[ActivityEntry]) -> usize {
     running.count()
 }
 
-/// The overview: the title, the four figures, what needs the person, the
-/// feed, and the month's usage.
 #[component]
 pub fn OverviewPage(
     #[prop(into)] state: Signal<DashboardState>,

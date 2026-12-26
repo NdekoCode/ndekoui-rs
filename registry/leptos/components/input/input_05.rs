@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A field whose border and halo take the brand colour on focus.
 #[component]
 pub fn Input05() -> impl IntoView {
     view! {

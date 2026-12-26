@@ -27,7 +27,6 @@ fn stepped_readout(current: Readout, step: f64) -> Readout {
     readout_after(current, credits, true)
 }
 
-/// Monthly credits set by dragging or by minus and plus buttons.
 #[component]
 pub fn Slider20() -> impl IntoView {
     let readout = RwSignal::new(readout_of(INITIAL_CREDITS));

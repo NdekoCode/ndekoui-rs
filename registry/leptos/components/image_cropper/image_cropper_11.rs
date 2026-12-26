@@ -11,7 +11,6 @@ fn background_of(url: &str) -> String {
     format!("background-image:url({url})")
 }
 
-/// The cropped image, or an empty slot until there is one.
 #[component]
 fn CroppedPreview(#[prop(into)] url: Signal<Option<String>>) -> impl IntoView {
     move || {
@@ -36,7 +35,6 @@ fn CroppedPreview(#[prop(into)] url: Signal<Option<String>>) -> impl IntoView {
     }
 }
 
-/// A cropper beside a button that crops the image and shows the result.
 #[component]
 pub fn ImageCropper11() -> impl IntoView {
     let image = use_placeholder_image();

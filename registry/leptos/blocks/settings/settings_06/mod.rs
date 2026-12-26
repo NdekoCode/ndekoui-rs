@@ -51,8 +51,6 @@ fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// License keys for the workspace: each key hidden in the middle until shown, copied in one press,
-/// and regenerated only after a confirm, after which the machines come back one by one.
 #[component]
 pub fn Settings06() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -112,7 +110,6 @@ pub fn Settings06() -> impl IntoView {
         }
     });
 
-    // The machines that held the old key come back one after another with the new one.
     let bring_machines_back = move |id: LicenseId, used: u32, round: u32| {
         let returns = returns_of(used);
         let mut wait = 0;
@@ -143,7 +140,6 @@ pub fn Settings06() -> impl IntoView {
         timeouts.schedule(issue, REGENERATE_MS);
     });
 
-    // A key on its way belongs to the round it was asked for in.
     let replay = Callback::new(move |()| {
         timeouts.clear_all();
         restart.run(());

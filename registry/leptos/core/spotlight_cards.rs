@@ -5,7 +5,6 @@ use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{SpringOptions, SpringValue, use_spring_follow};
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// The colour of the light.
 #[allow(dead_code, reason = "an app uses only some of the tints")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SpotlightTint {
@@ -15,7 +14,6 @@ pub enum SpotlightTint {
 }
 
 impl SpotlightTint {
-    /// The colour of the light on a card's border.
     fn edge(self) -> &'static str {
         match self {
             Self::Neutral => "color-mix(in oklab, var(--foreground) 32%, transparent)",
@@ -23,7 +21,6 @@ impl SpotlightTint {
         }
     }
 
-    /// The colour of the light inside a card.
     fn fill(self) -> &'static str {
         match self {
             Self::Neutral => "color-mix(in oklab, var(--foreground) 3%, transparent)",
@@ -32,7 +29,6 @@ impl SpotlightTint {
     }
 }
 
-/// The light the cards of a group share: where it is in the window.
 #[derive(Clone, Copy)]
 struct SpotlightContext {
     x: SpringValue,
@@ -63,14 +59,9 @@ fn light_of(radius: u32, place: (f64, f64), color: &str) -> String {
     format!("radial-gradient({radius}px circle at {x}px {y}px, {color}, transparent)")
 }
 
-/// A grid of cards under one light: it follows the mouse on a spring and
-/// shows on the cards around it, first on their borders. Under reduced
-/// motion the light stays right under the mouse.
 #[component]
 pub fn SpotlightCards(
-    /// The colour of the light.
-    #[prop(optional)]
-    tint: SpotlightTint,
+    #[prop(optional)] tint: SpotlightTint,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
@@ -92,7 +83,6 @@ pub fn SpotlightCards(
             y.aim(pointer_y);
             return;
         }
-        // The light comes on under the mouse, not where it last went out.
         x.jump(pointer_x);
         y.jump(pointer_y);
         is_lit.set(true);
@@ -114,19 +104,14 @@ pub fn SpotlightCards(
     }
 }
 
-/// One card of a `SpotlightCards` group: a link that the group's light
-/// shows on.
 #[component]
 pub fn SpotlightCard(
-    /// Where the card leads.
-    #[prop(into, optional)]
-    href: MaybeProp<String>,
+    #[prop(into, optional)] href: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let SpotlightContext { x, y, tint } = expect_context::<SpotlightContext>();
     let card = NodeRef::<A>::new();
-    // Where the light is from the card's corner, read as the light moves.
     let place = move || {
         let pointer_x = x.get();
         let pointer_y = y.get();

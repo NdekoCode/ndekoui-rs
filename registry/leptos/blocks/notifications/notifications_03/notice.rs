@@ -10,8 +10,6 @@ use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone}
 use super::data::{NoticeData, NoticeText, NoticeTone};
 use super::motion_parts::{MorphText, fade_presence, height_presence_of};
 
-/// Where a notice stands: waiting on the reader, working on the fix, or
-/// fixed.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum NoticePhase {
     Open,
@@ -48,8 +46,6 @@ fn action_label_of(notice: &NoticeData, is_working: bool) -> &'static str {
     notice.action
 }
 
-/// The notice's title and line for one state; the open and the fixed
-/// wording fade into each other in place.
 #[component]
 fn NoticeCopy(notice: NoticeData, is_resolved: bool, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, fade_presence());
@@ -62,10 +58,6 @@ fn NoticeCopy(notice: NoticeData, is_resolved: bool, presence: PresenceRow) -> i
     }
 }
 
-/// One notice: what went wrong and why, the action that fixes it with a
-/// link to the source, and a dismiss button. Once fixed, its wording turns
-/// to the outcome and its actions fold away. It opens to its height as it
-/// arrives and closes as it is dismissed.
 #[component]
 pub fn Notice(
     notice: NoticeData,

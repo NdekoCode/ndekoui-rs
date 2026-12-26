@@ -51,7 +51,6 @@ fn announcement_of(is_copied: bool, joined: usize) -> String {
     format!("{joined} of {MEMBER_TOTAL} have joined")
 }
 
-/// The members who have joined, the invited person last.
 fn joined_members_of(joined: usize) -> Vec<&'static str> {
     let mut everyone = SHARE.members.to_vec();
     everyone.push(SHARE.invited);
@@ -89,7 +88,6 @@ fn network_chip_of(network: &NetworkMark) -> impl IntoView + use<> {
     }
 }
 
-/// `{ title, text, url }`, as `navigator.share` takes it.
 fn share_data() -> Object {
     let data = Object::new();
     let url = invite_url();
@@ -106,7 +104,6 @@ fn share_data() -> Object {
     data
 }
 
-/// The page's `navigator.share`, when it has one.
 fn native_share() -> Option<Function> {
     let navigator = window().navigator();
     let key = JsValue::from_str(SHARE_METHOD);
@@ -114,8 +111,6 @@ fn native_share() -> Option<Function> {
     found.dyn_into::<Function>().ok()
 }
 
-/// Copies the invite link, and says so for a moment. A page that refuses
-/// the clipboard leaves things as they are.
 async fn copy_invite(act: Callback<ShareAction>, timeouts: Timeouts) {
     let url = invite_url();
     let has_written = write_text(&url).await;
@@ -126,8 +121,6 @@ async fn copy_invite(act: Callback<ShareAction>, timeouts: Timeouts) {
     timeouts.schedule(move || act.run(ShareAction::CopyEnded), COPIED_FOR_MS);
 }
 
-/// Opens the system's share sheet with the invite, or copies the link
-/// where the page has none. A cancel leaves things as they are.
 async fn share_invite(act: Callback<ShareAction>, timeouts: Timeouts) {
     let Some(share) = native_share() else {
         copy_invite(act, timeouts).await;
@@ -145,9 +138,6 @@ async fn share_invite(act: Callback<ShareAction>, timeouts: Timeouts) {
     let _ = JsFuture::from(promise).await;
 }
 
-/// The invite step: the link to copy or share, the members who have
-/// joined, and the ways the card pays. A demonstration copies the link and
-/// the last person joins.
 #[component]
 pub fn Share() -> impl IntoView {
     let config = session();
@@ -177,7 +167,6 @@ pub fn Share() -> impl IntoView {
     let copy = move |_: ev::MouseEvent| spawn_local(copy_invite(act, timeouts));
     let share = move |_: ev::MouseEvent| spawn_local(share_invite(act, timeouts));
     let members = move || joined_members_of(joined.get());
-    // Built inside the reveal, so the chips see its context.
     let networks = move || {
         let chips = NETWORKS.iter().map(network_chip_of);
         chips.collect_view()

@@ -47,7 +47,6 @@ use crate::components::ui::live_duration::ClockGate;
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::textarea::Textarea;
 
-/// How far the agent may go before it changes a file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PermissionMode {
     Ask,
@@ -69,7 +68,6 @@ fn mode_key_of(mode: PermissionMode) -> &'static str {
     }
 }
 
-/// `isPermissionMode`: the mode a radio value names, if any.
 fn mode_of_key(key: &str) -> Option<PermissionMode> {
     MODES.into_iter().find(|mode| mode_key_of(*mode) == key)
 }
@@ -90,7 +88,6 @@ fn mode_hint_of(mode: PermissionMode) -> &'static str {
     }
 }
 
-/// `MODE_PHRASE`: how the working notice says the mode.
 fn mode_phrase_of(mode: PermissionMode) -> &'static str {
     match mode {
         PermissionMode::Ask => "it asks before each edit",
@@ -107,7 +104,6 @@ fn mode_icon_of(mode: PermissionMode, class: &'static str) -> AnyView {
     }
 }
 
-/// `MODE_LABELS`: every label, so the trigger keeps the widest width.
 fn mode_labels() -> Vec<String> {
     let labels = MODES.into_iter().map(mode_label_of);
     labels.map(String::from).collect()
@@ -115,7 +111,6 @@ fn mode_labels() -> Vec<String> {
 
 const FAMILY_LAB: LabId = LabId::Anthropic;
 
-/// `FAMILY_MODELS`: the models of one lab the composer offers.
 fn family_models() -> Vec<ModelOption> {
     let models = MODELS.into_iter();
     models.filter(|model| model.lab == FAMILY_LAB).collect()
@@ -127,14 +122,12 @@ fn family_labels() -> Vec<String> {
     names.map(String::from).collect()
 }
 
-/// `isFamilyModel`: the model id a radio value names, if it is offered.
 fn family_id_of(value: &str) -> Option<&'static str> {
     let models = family_models();
     let found = models.into_iter().find(|model| model.id == value)?;
     Some(found.id)
 }
 
-/// The apps the agent may reach.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AppId {
     Calendar,
@@ -179,12 +172,10 @@ const SWITCH_TRACK: &str = "bg-foreground/15 dark:bg-foreground/20 group-data-ch
 
 const SWITCH_THUMB: &str = "block size-3 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2)] transition-transform duration-200 ease-(--ease-out-strong) group-data-checked/app:translate-x-3 rtl:group-data-checked/app:-translate-x-3";
 
-/// The classes a quiet menu trigger adds to its ghost button.
 const QUIET_TRIGGER: &str = "text-muted-foreground hover:text-foreground gap-1.5 px-2";
 
 const FOLDER_TRIGGER: &str = "max-w-full gap-1.5 px-2.5";
 
-/// `withApp`: the apps with `id` turned on or off, a turned-on app last.
 fn with_app(apps: &[AppId], id: AppId, is_on: bool) -> Vec<AppId> {
     let others = apps.iter().copied().filter(|app| *app != id);
     let mut next: Vec<AppId> = others.collect();
@@ -199,14 +190,12 @@ fn apps_label_of(count: usize) -> String {
     format!("Connected apps, {apps} on")
 }
 
-/// Whether a file shows as a thumbnail or as a named row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AttachmentKind {
     Image,
     File,
 }
 
-/// A file the prompt carries.
 #[derive(Clone, Debug, PartialEq)]
 struct Attachment {
     id: String,
@@ -214,8 +203,6 @@ struct Attachment {
     size: u64,
     kind: AttachmentKind,
     is_uploading: bool,
-    /// An object URL for the thumbnail, revoked when the file is removed
-    /// or sent.
     preview_url: Option<String>,
 }
 
@@ -223,7 +210,6 @@ const KILOBYTE: f64 = 1024.0;
 
 const MEGABYTE: f64 = KILOBYTE * 1024.0;
 
-/// `formatBytes`: 820 B, 12 KB, 1.4 MB.
 fn format_bytes(size: u64) -> String {
     let bytes = size as f64;
     if bytes < KILOBYTE {
@@ -241,30 +227,22 @@ fn format_bytes(size: u64) -> String {
 
 const UPLOAD_MS: u64 = 1100;
 
-/// How long the closed ring keeps its check before the tile shows what it
-/// holds.
 const CHECK_HOLD_MS: u64 = 900;
 
 const RING_RADIUS: &str = "7";
 
 const RING_CHECK: &str = "M5.7 9.2 8 11.4 12.4 6.6";
 
-/// The dashes of a stroke at `pathLength: 1`, as motion writes them.
 const DRAWN: &str = "1 1";
 
-/// The ring's dashes at `pathLength: 0.04`.
 const RING_START: &str = "0.04 1";
 
-/// The check's dashes at `pathLength: 0`.
 const CHECK_START: &str = "0 1";
 
-/// The ring closes over the upload, along `[0.4, 0, 0.2, 1]`.
 const RING_TRANSITION: &str = "transition: stroke-dasharray 1100ms cubic-bezier(0.4, 0, 0.2, 1)";
 
-/// `CHECK_DRAW`: 0.24s along `[0.23, 1, 0.32, 1]`.
 const CHECK_TRANSITION: &str = "transition: stroke-dasharray 240ms cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// Where a tile stands after its upload.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum UploadPhase {
     Uploading,
@@ -282,7 +260,6 @@ fn upload_phase_of(is_uploading: bool, is_confirming: bool) -> UploadPhase {
     UploadPhase::Settled
 }
 
-/// The upload flag as last seen, and how many uploads have finished.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct UploadTrack {
     was_uploading: bool,
@@ -307,9 +284,6 @@ fn next_track_of(last: Option<&UploadTrack>, is_uploading: bool) -> UploadTrack 
     }
 }
 
-/// `useUploadPhase`: after the upload, the tile confirms it for a moment
-/// before it settles. The finished upload is seen in the same pass as the
-/// flag, so the ring never shows the settled look between the two.
 fn use_upload_phase(is_uploading: Signal<bool>) -> Signal<UploadPhase> {
     let track = Memo::new(move |last: Option<&UploadTrack>| {
         let now = is_uploading.get();
@@ -317,7 +291,6 @@ fn use_upload_phase(is_uploading: Signal<bool>) -> Signal<UploadPhase> {
     });
     let settled = RwSignal::new(0_u32);
     let timeouts = use_timeouts();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let finished = track.get().finished;
         let has_finished = finished > 0;
@@ -333,11 +306,8 @@ fn use_upload_phase(is_uploading: Signal<bool>) -> Signal<UploadPhase> {
     })
 }
 
-/// Whether a stroke that mounted undrawn draws now: false for its first
-/// frames, so the page paints the start before the transition runs.
 fn use_drawing() -> RwSignal<bool> {
     let is_drawing = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         request_animation_frame(move || {
             request_animation_frame(move || {
@@ -382,7 +352,6 @@ fn upload_word_of(attachment: &Attachment) -> String {
     format_bytes(attachment.size)
 }
 
-/// The tiles fade and grow in and out of their place.
 const TILE_HIDDEN: Target = Target {
     opacity: Some(0.0),
     scale: Some(0.95),
@@ -395,7 +364,6 @@ const TILE_SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// `layoutSpring` moves the tiles' look as well as their place.
 fn tile_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let spring = spring_of(should_reduce_motion);
     PresenceMotion {
@@ -419,7 +387,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// motion's default for opacity, which the ring layer takes.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const RING_LAYER_MOTION: PresenceMotion = PresenceMotion {
@@ -463,10 +430,8 @@ const NOTICE: &str = "text-muted-foreground flex items-start gap-2 px-1 pt-1 tex
 
 const PLACEHOLDER: &str = "Ask to plan, edit or explain. Paste or drop files";
 
-/// The Dictate key, found in the composer to give it the focus back.
 const MIC_BUTTON: &str = "button[aria-label=\"Dictate\"]";
 
-/// The Done key, the last of the recording strip.
 const DONE_BUTTON: &str = ".h-8 > button:last-child";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -493,7 +458,6 @@ fn tone_key_of(tone: NoticeTone) -> &'static str {
     }
 }
 
-/// `NOTICE_ICON`.
 fn notice_icon_of(tone: NoticeTone) -> AnyView {
     match tone {
         NoticeTone::Working => {
@@ -514,7 +478,6 @@ fn notice_icon_of(tone: NoticeTone) -> AnyView {
     }
 }
 
-/// The line under the composer.
 #[derive(Clone, Debug, PartialEq)]
 struct Notice {
     tone: NoticeTone,
@@ -554,7 +517,6 @@ const FOLDERS: [&str; 4] = [
     "~/notes",
 ];
 
-/// `isFolderIn`: the folder a radio value names, if it is offered.
 fn folder_of(value: &str) -> Option<&'static str> {
     FOLDERS.into_iter().find(|folder| *folder == value)
 }
@@ -604,8 +566,6 @@ fn seed_notice() -> Notice {
     notice_of(NoticeTone::Done, "Answered")
 }
 
-/// What a picked, pasted or dropped file brings; a demonstration attaches
-/// one without a file behind it.
 struct Incoming {
     name: String,
     size: u64,
@@ -622,7 +582,6 @@ fn demo_file() -> Incoming {
     }
 }
 
-/// The controls a demonstration shows held down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PressKey {
     Attach,
@@ -744,7 +703,6 @@ fn is_any_uploading(attachments: &[Attachment]) -> bool {
     attachments.iter().any(|item| item.is_uploading)
 }
 
-/// `canSend`: something to send, and no file still on its way.
 fn can_send_of(draft: &str, attachments: &[Attachment]) -> bool {
     let has_text = !draft.trim().is_empty();
     let has_attachments = !attachments.is_empty();
@@ -763,8 +721,6 @@ fn find_attachment(attachments: &[Attachment], id: &str) -> Option<Attachment> {
     found.cloned()
 }
 
-/// The attachment while its id is in the list, the last one seen while
-/// its tile leaves.
 fn kept_attachment_of(
     found: Option<Attachment>,
     last: Option<&Attachment>,
@@ -788,8 +744,6 @@ fn trigger_class_of(variant: ButtonVariant, caller_classes: &str) -> String {
     cn(&[&button, caller_classes])
 }
 
-/// Gives the focus to the control `selector` finds in the composer, once
-/// the page has drawn it.
 fn focus_in(shell: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || {
         let Some(shell) = shell.get_untracked() else {
@@ -806,8 +760,6 @@ fn focus_in(shell: NodeRef<Div>, selector: &'static str) {
     });
 }
 
-/// `caretToEnd`: puts the caret after the last character once the page
-/// shows the new text.
 fn caret_to_end(shell: NodeRef<Div>) {
     request_animation_frame(move || {
         let Some(shell) = shell.get_untracked() else {
@@ -825,7 +777,6 @@ fn caret_to_end(shell: NodeRef<Div>) {
     });
 }
 
-/// The composer's state and what changes it.
 #[derive(Clone, Copy)]
 struct Composer {
     draft: RwSignal<String>,
@@ -841,12 +792,10 @@ struct Composer {
     timeouts: Timeouts,
     shell: NodeRef<Div>,
     file_input: NodeRef<Input>,
-    /// The object URLs made for thumbnails, revoked when the piece goes.
     previews: StoredValue<Vec<String>>,
     drag_depth: StoredValue<u32>,
     id_counter: StoredValue<u64>,
     sent_draft: StoredValue<String>,
-    /// Whether the demonstration plays, once the autoplay is set up.
     demonstrated: StoredValue<Signal<bool>>,
 }
 
@@ -1139,8 +1088,6 @@ impl Composer {
         self.send();
     }
 
-    /// Escape drops the recording or stops the answer. Keys of a menu's
-    /// popup never reach the composer, so every key here is its own.
     fn handle_escape(self, event: &ev::KeyboardEvent) {
         if event.key() != "Escape" {
             return;
@@ -1175,7 +1122,6 @@ impl Composer {
     }
 }
 
-/// The permission mode, picked from a menu above its trigger.
 #[component]
 fn PermissionModeMenu(
     mode: RwSignal<PermissionMode>,
@@ -1233,7 +1179,6 @@ fn PermissionModeMenu(
     .into_any()
 }
 
-/// The model of the lab's family, picked from a menu above its trigger.
 #[component]
 fn ModelMenu(
     model_id: RwSignal<&'static str>,
@@ -1295,7 +1240,6 @@ fn ModelMenu(
     .into_any()
 }
 
-/// The apps the agent may reach, each turned on or off by a switch row.
 #[component]
 fn ConnectedAppsMenu(
     apps: RwSignal<Vec<AppId>>,
@@ -1305,7 +1249,6 @@ fn ConnectedAppsMenu(
     let number = Signal::derive(move || count.get() as f64);
     let aria_label = move || apps_label_of(count.get());
     let trigger_class = trigger_class_of(ButtonVariant::Ghost, QUIET_TRIGGER);
-    // The popup draws its items again each time it opens.
     let item_class = StoredValue::new(cn(&[MENU_ITEM, "group/app h-auto py-1.5"]));
     let app_items = move || {
         APPS.into_iter()
@@ -1353,7 +1296,6 @@ fn ConnectedAppsMenu(
     .into_any()
 }
 
-/// The folder the agent works in.
 #[component]
 fn FolderMenu(
     folder: RwSignal<&'static str>,
@@ -1401,7 +1343,6 @@ fn FolderMenu(
     .into_any()
 }
 
-/// The check that draws itself inside the closed ring.
 #[component]
 fn RingCheck() -> impl IntoView {
     let reduces = use_prefers_reduced_motion().get_untracked();
@@ -1427,8 +1368,6 @@ fn RingCheck() -> impl IntoView {
     }
 }
 
-/// A ring that closes over the upload; once `is_done`, a check draws
-/// itself inside it.
 #[component]
 fn UploadRing(#[prop(into)] is_done: Signal<bool>) -> impl IntoView {
     let reduces = use_prefers_reduced_motion().get_untracked();
@@ -1481,8 +1420,6 @@ fn file_glyph_of(shows_ring: bool, is_confirmed: Signal<bool>) -> AnyView {
     view! { <FileTextIcon class="size-3.5" /> }.into_any()
 }
 
-/// A file of the prompt: a thumbnail for an image, a named row for any
-/// other file, with the ring of its upload while it lasts.
 #[component]
 fn AttachmentTile(
     attachment: Memo<Attachment>,
@@ -1565,8 +1502,6 @@ fn AttachmentTile(
     .into_any()
 }
 
-/// One tile of the list, fading and growing in and out of its place. It
-/// follows its attachment by id, and keeps the last one while it leaves.
 #[component]
 fn AttachmentRow(
     id: String,
@@ -1594,8 +1529,6 @@ fn AttachmentRow(
     .into_any()
 }
 
-/// The files of the prompt. A file that goes leaves the flow at once, and
-/// the others slide to their new places.
 #[component]
 fn AttachmentList(composer: Composer) -> impl IntoView {
     let attachments = composer.attachments;
@@ -1603,8 +1536,6 @@ fn AttachmentList(composer: Composer) -> impl IntoView {
     let slide = use_layout_slide();
     let first_ids = attachments.with_untracked(|items| ids_of(items));
     let drawn_ids = RwSignal::new(first_ids);
-    // The tiles are measured before the page shows the new order, then
-    // slide there.
     Effect::new(move |_| {
         let next = attachments.with(|items| ids_of(items));
         let is_same = drawn_ids.with_untracked(|drawn| *drawn == next);
@@ -1646,7 +1577,6 @@ fn blink_class_of(is_blinking: bool) -> &'static str {
     ""
 }
 
-/// The red dot of a recording, blinking while the composer is on screen.
 #[component]
 fn RecordingDot(#[prop(into)] is_blinking: Signal<bool>) -> impl IntoView {
     let classes = move || {
@@ -1656,8 +1586,6 @@ fn RecordingDot(#[prop(into)] is_blinking: Signal<bool>) -> impl IntoView {
     view! { <span aria-hidden="true" class=classes></span> }
 }
 
-/// The strip that lies over the footer while the microphone records: the
-/// level, the time, Cancel and Done.
 #[component]
 fn RecordingStrip(
     composer: Composer,
@@ -1703,8 +1631,6 @@ fn RecordingStrip(
     .into_any()
 }
 
-/// The controls under the field. It keeps its place while the recording
-/// strip lies over it, so nothing resizes when one becomes the other.
 #[component]
 fn FooterBar(composer: Composer, pressed: Signal<Option<PressKey>>) -> impl IntoView {
     let phase = composer.phase;
@@ -1780,8 +1706,6 @@ fn FooterBar(composer: Composer, pressed: Signal<Option<PressKey>>) -> impl Into
     .into_any()
 }
 
-/// The field with its files and its controls. Files dropped on it or
-/// pasted into the field are attached.
 #[component]
 fn ComposerShell(composer: Composer, pressed: Signal<Option<PressKey>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -1845,7 +1769,6 @@ fn ComposerShell(composer: Composer, pressed: Signal<Option<PressKey>>) -> impl 
     .into_any()
 }
 
-/// One notice, fading in and out of the line under the composer.
 #[component]
 fn NoticeRow(notice: Notice, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, Signal::stored(fade_presence()));
@@ -1857,7 +1780,6 @@ fn NoticeRow(notice: Notice, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// The line under the composer: a new notice takes the place of the last.
 #[component]
 fn NoticeLine(notice: RwSignal<Option<Notice>>) -> impl IntoView {
     let items = Signal::derive(move || notice_list_of(notice.get()));
@@ -1897,11 +1819,6 @@ fn demo_steps(composer: Composer, press: Callback<PressKey>) -> Vec<AutoplayStep
     ]
 }
 
-/// A coding agent's composer: files attach by picking, pasting or
-/// dropping, each with its upload ring, and the footer picks the
-/// permission mode, the model, the connected apps and the working folder.
-/// The microphone records a dictation that lands word by word, and the
-/// send key stops an answer under way.
 #[component]
 pub fn Prompt02() -> impl IntoView {
     let composer = Composer::new();

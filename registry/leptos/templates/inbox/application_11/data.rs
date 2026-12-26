@@ -72,7 +72,6 @@ pub struct Ticket {
 
 pub const SCRIPTED_TICKET: &str = "torn-bag";
 
-/// Invented customers, orders and amounts. The figures are illustrative.
 pub static TICKETS: [Ticket; 5] = [
     Ticket {
         id: SCRIPTED_TICKET,
@@ -166,7 +165,6 @@ pub fn ticket_of(id: &str) -> &'static Ticket {
     ticket.unwrap_or(&TICKETS[0])
 }
 
-/// The replies already sent on a ticket, by ticket.
 pub const EARLIER_REPLIES: [(&str, &str); 1] = [(
     "gift",
     "Hi Clara, the card is now applied and the difference is back on your payment method. Noor, Oatfield support",
@@ -199,7 +197,6 @@ pub static CUSTOMER_FIELDS: [CustomerField; 3] = [
     },
 ];
 
-/// The value of the field `key` of `customer`.
 pub fn customer_value_of(customer: &Customer, key: CustomerKey) -> &'static str {
     match key {
         CustomerKey::Plan => customer.plan,
@@ -291,8 +288,6 @@ pub const REFUND: Refund = Refund {
     reason: "One of two bags arrived torn, with a photo",
 };
 
-/// True whether the refund is allowed or denied: the reply only says it was
-/// asked for.
 const DRAFT: &str = "Hi Ines, I am sorry one of your bags arrived torn. Damaged bags are refunded in full, [1] so I have asked for a refund of $19.00 on order OF-20418. You will get an email as soon as it is confirmed, and the money reaches your card within 3 to 5 working days. [2] Your next delivery is not affected. Noor, Oatfield support";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -301,7 +296,6 @@ pub enum DraftToken {
     Cite(u32),
 }
 
-/// The article number of a mark such as `[1]`, none for a word.
 fn cited_of(piece: &str) -> Option<u32> {
     let opened = piece.strip_prefix('[')?;
     let digits = opened.strip_suffix(']')?;
@@ -328,7 +322,6 @@ fn is_word_piece(piece: &str) -> bool {
     cited_of(piece).is_none()
 }
 
-/// What Insert puts in the reply box: the draft without its marks.
 pub fn draft_text() -> String {
     let pieces = words_of(DRAFT);
     let words: Vec<String> = pieces

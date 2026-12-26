@@ -36,7 +36,6 @@ fn option_of(option: &'static BillingOption, id: String) -> impl IntoView + use<
     }
 }
 
-/// A radio group and its labels dimmed because they cannot be changed.
 #[component]
 pub fn Radio03() -> impl IntoView {
     let id = use_id();

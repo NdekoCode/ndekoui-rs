@@ -1,6 +1,3 @@
-//! A value you can change in place: Enter saves, clicking away keeps what
-//! was typed, Escape puts the saved value back.
-
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -26,7 +23,6 @@ const MAX_HOURS: u32 = 99;
 
 const MINUTES_PER_HOUR: u32 = 60;
 
-/// The hours and minutes as typed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Draft {
     hours: String,
@@ -42,7 +38,6 @@ fn draft_of(total_minutes: u32) -> Draft {
     }
 }
 
-/// The leading whole number of `text`, as `parseInt` reads it, or 0.
 fn whole_number_of(text: &str) -> i64 {
     let trimmed = text.trim_start();
     let is_negative = trimmed.starts_with('-');
@@ -85,8 +80,6 @@ fn trigger_class_of(has_estimate: bool) -> String {
     cn(&[VALUE_FIELD, "text-muted-foreground"])
 }
 
-/// A value you can change in place: Enter saves, clicking away keeps what
-/// was typed, Escape puts the saved value back.
 #[component]
 pub fn EstimateField(
     #[prop(into)] minutes: Signal<u32>,
@@ -121,8 +114,6 @@ pub fn EstimateField(
         }
         is_open.set(false);
     });
-    // The hours field takes the focus as the popover opens, as `autoFocus`
-    // does, whatever opened it.
     let focus_hours = Callback::new(move |_: Option<InteractionType>| {
         let Some(field) = hours_ref.get_untracked() else {
             return InitialFocusTarget::FirstTabbable;

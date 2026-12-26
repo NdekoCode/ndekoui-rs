@@ -62,7 +62,6 @@ fn workspace_of(values: &WorkspaceValues) -> Workspace {
     }
 }
 
-/// Whether the key is ⌘K or Ctrl+K.
 fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -71,10 +70,6 @@ fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_k_key && has_modifier
 }
 
-/// Account and workspace settings in an app shell: a settings rail with the workspace, search
-/// and the account menu, a sheet that holds it on small screens, and ⌘K for a palette of the
-/// pages. The shell keeps what each page saves, so the sidebar shows the saved name, title and
-/// photo, and a page opened again starts from what was saved.
 #[component]
 pub fn Application03() -> impl IntoView {
     let active_page_id = RwSignal::new(PageId::Profile);
@@ -92,7 +87,6 @@ pub fn Application03() -> impl IntoView {
     let account_photo = Signal::derive(move || profile.with(|values| values.photo.clone()));
     let ancestor = Some(SETTINGS_ANCESTOR.to_string());
 
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let shortcut = window_event_listener(ev::keydown, move |event| {
             if is_palette_shortcut(&event) {
@@ -119,7 +113,6 @@ pub fn Application03() -> impl IntoView {
         Callback::new(move |values: NotificationValues| notifications.set(values));
     let save_workspace = Callback::new(move |values: WorkspaceValues| workspace_values.set(values));
 
-    // The sidebar shows twice, beside the page and in the sheet of small screens.
     let app_sidebar = move || {
         view! {
             <AppSidebar
@@ -155,8 +148,6 @@ pub fn Application03() -> impl IntoView {
         </Sheet>
     }
     .into_any();
-    // Each page starts from what was saved when it opens, so the values are read untracked: a
-    // save does not draw the page again.
     let pages = view! {
         <Show when=move || active_page_id.get() == PageId::Profile>
             <ProfilePage

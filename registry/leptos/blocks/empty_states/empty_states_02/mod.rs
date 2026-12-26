@@ -30,7 +30,6 @@ const CLEAR_SEARCH: &str = "text-muted-foreground hover:bg-foreground/5 hover:te
 
 const ROLE_COUNT: &str = "bg-primary/10 text-primary-ink -me-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs";
 
-/// Every role id has its role in `ROLES`.
 fn role_name_of(role_id: RoleId) -> &'static str {
     let role = ROLES.iter().find(|role| role.id == role_id);
     let Some(role) = role else {
@@ -126,8 +125,6 @@ fn slot_of(has_matches: bool) -> &'static str {
     NO_MATCH_SLOT
 }
 
-/// A list that leaves keeps the people it last drew, as React keeps the
-/// element it rendered last while it leaves.
 fn kept_members_of(
     current: Vec<&'static Member>,
     previous: &[&'static Member],
@@ -138,7 +135,6 @@ fn kept_members_of(
     previous.to_vec()
 }
 
-/// The notice that leaves keeps the line it last drew.
 fn kept_line_of(query: &str, role_ids: &[RoleId], previous: Option<&String>) -> String {
     let line = empty_line_of(query, role_ids, MEMBERS.len());
     let Some(previous) = previous else {
@@ -196,7 +192,6 @@ fn NoMatch(line: Memo<String>, on_clear: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The slot below the search, fading between the people and the notice.
 #[component]
 fn SwapSlot(
     kind: &'static str,
@@ -238,8 +233,6 @@ fn SwapSlot(
     .into_any()
 }
 
-/// A people list whose search and role filter match nobody, saying what is
-/// applied and how to get everyone back with Clear filters.
 #[component]
 pub fn EmptyStates02() -> impl IntoView {
     let query = RwSignal::new(INITIAL_QUERY.to_string());

@@ -59,8 +59,6 @@ fn assignee_names_of(people: &[Person]) -> String {
     first_names.join(" and ")
 }
 
-/// Where the task sits, its title, status, people, due date and what it
-/// is about.
 #[component]
 fn TaskHeader() -> impl IntoView {
     let people = assignees_of();
@@ -89,8 +87,6 @@ fn TaskHeader() -> impl IntoView {
     }
 }
 
-/// The segmented switch between the sub-tasks, the comments and the
-/// activity, each with a count that rolls.
 #[component]
 fn WorkTabList(
     done_count: Signal<usize>,
@@ -129,9 +125,6 @@ fn WorkTabList(
     }
 }
 
-/// A task opened on its own page: its facts above, and its sub-tasks,
-/// comments and activity behind a segmented switch; the comment field
-/// opens under the comments only.
 #[component]
 pub fn TaskDetail03() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

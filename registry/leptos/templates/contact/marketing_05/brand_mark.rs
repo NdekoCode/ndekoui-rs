@@ -1,6 +1,5 @@
 use leptos::prelude::*;
 
-/// The Driftdesk mark: an inbox tray on a rounded tile.
 #[component]
 pub fn DriftdeskMark() -> impl IntoView {
     view! {

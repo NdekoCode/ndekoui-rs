@@ -62,7 +62,6 @@ fn item_of(item: &'static FaqItem) -> impl IntoView + use<> {
     }
 }
 
-/// The actions stay at the bottom while the questions scroll.
 #[component]
 pub fn Dialog06() -> impl IntoView {
     let faq_items = move || {

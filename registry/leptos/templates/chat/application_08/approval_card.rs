@@ -27,8 +27,6 @@ const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] 
 
 const BODY: &str = "focus-visible:ring-ring/25 relative isolate flex flex-col gap-3 rounded-xl p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-inset";
 
-/// The request, with its two answers: Enter on the card allows it, and
-/// Escape anywhere in it denies it.
 #[component]
 fn RequestBody(
     #[prop(into)] pressed: Signal<Option<&'static str>>,
@@ -152,8 +150,6 @@ fn result_line_of(view: RequestView) -> &'static str {
     "Not answered. The run was stopped before the sheet was read"
 }
 
-/// What came of the request. The line mounts again with each view, so it
-/// fades in each time.
 #[component]
 fn ResultLine(#[prop(into)] view: Signal<RequestView>) -> impl IntoView {
     let swap_key = Signal::derive(move || view.get().key().to_string());
@@ -182,7 +178,6 @@ fn view_key_of(is_asking: &bool) -> &'static str {
     "result"
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(presence: PresenceRow, children: Children) -> impl IntoView {
     let presence = use_row_presence(presence, fade_presence());
@@ -193,8 +188,6 @@ fn FaceRow(presence: PresenceRow, children: Children) -> impl IntoView {
     }
 }
 
-/// The assistant's request to read the forwarder's rate sheet, which
-/// gives way to what came of it once a person answers.
 #[component]
 pub fn ApprovalCard(
     #[prop(into)] view: Signal<RequestView>,

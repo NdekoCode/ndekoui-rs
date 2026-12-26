@@ -17,11 +17,8 @@ use super::data::{CAMPAIGNS, CHANNELS, Campaign, CampaignStatus, Channel, Sectio
 use super::format::{COUNT_FORMAT, MONEY_FORMAT, PRECISE_MONEY_FORMAT, format_with};
 use super::period_data::{CampaignTotals, PeriodData};
 
-/// The rows are TableRow's own `<tr>`, so they can slide to their new places as motion's
-/// `layout='position'` rows do.
 const ROW: &str = "hairline-b border-border hover:bg-foreground/[0.025] data-[state=selected]:bg-primary/[0.06] transition-colors cursor-pointer";
 
-/// Motion's default layout transition.
 const ROW_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const FIGURE: &str = "inline-block tabular-nums transition-opacity duration-300 starting:opacity-0";
@@ -32,7 +29,6 @@ const ARROW: &str = "size-3 transition-[opacity,rotate] duration-150 ease-(--eas
 
 const NAME_BUTTON: &str = "focus-visible:ring-ring/25 flex max-w-full cursor-pointer items-center gap-2 rounded-md text-start text-[13px] font-medium outline-none focus-visible:ring-[3px]";
 
-/// The sort a table shows: its column and its direction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TableSort {
     pub key: SortKey,
@@ -114,7 +110,6 @@ fn ids_of(rows: &[&'static Campaign]) -> Vec<&'static str> {
     ids.collect()
 }
 
-/// The ids of each channel's campaigns, in the order the sort asks for.
 fn order_of(data: &PeriodData, sort: TableSort) -> Vec<Vec<&'static str>> {
     let mut order = Vec::new();
     for channel in &CHANNELS {
@@ -125,8 +120,6 @@ fn order_of(data: &PeriodData, sort: TableSort) -> Vec<Vec<&'static str>> {
     order
 }
 
-/// A figure that changes is drawn again and fades in: the whole table changes with the
-/// period, and a row that travels keeps plain text.
 fn figure_view(text: Signal<String>) -> impl IntoView {
     view! {
         <For each=move || [text.get()] key=|shown| shown.clone() let:shown>
@@ -135,7 +128,6 @@ fn figure_view(text: Signal<String>) -> impl IntoView {
     }
 }
 
-/// A column head that sorts the table, and turns the sort round when it already does.
 #[component]
 fn SortHead(
     column: &'static SortColumn,
@@ -171,8 +163,6 @@ fn SortHead(
     }
 }
 
-/// One campaign: its status, its name and its four figures for the period. The row slides to
-/// its new place when the sort moves it.
 #[component]
 fn CampaignRow(
     campaign: &'static Campaign,
@@ -273,8 +263,6 @@ fn group_rows(
     }
 }
 
-/// Every campaign of the period, grouped by channel with the channel's totals, sorted by the
-/// column a person picks.
 #[component]
 pub fn CampaignTable(
     #[prop(into)] data: Signal<&'static PeriodData>,
@@ -291,8 +279,6 @@ pub fn CampaignTable(
         order_of(current, sort.get())
     });
     let shown_order = RwSignal::new(order.get_untracked());
-    // Effects run after mount, and never on the server. The rows are measured before the page
-    // shows the new order, then slide there.
     Effect::new(move |_| {
         let next = order.get();
         let is_drawn = shown_order.with_untracked(|shown| *shown == next);

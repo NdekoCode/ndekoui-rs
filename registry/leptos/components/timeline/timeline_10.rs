@@ -135,7 +135,6 @@ fn item_of(item: &'static Activity) -> impl IntoView + use<> {
     }
 }
 
-/// Who did what and how long ago, with an icon per action.
 #[component]
 pub fn Timeline10() -> impl IntoView {
     let items = move || {

@@ -54,7 +54,6 @@ pub enum SectionId {
 }
 
 impl SectionId {
-    /// The section's `data-section`.
     pub fn value(self) -> &'static str {
         match self {
             Self::Overview => "overview",
@@ -106,7 +105,6 @@ pub static NAV: [NavItem; 6] = [
     },
 ];
 
-/// Which way a figure moved.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Direction {
     Up,
@@ -418,7 +416,6 @@ fn graph_links_of() -> Vec<GraphLink> {
     links.collect()
 }
 
-/// Each account comes before its own contacts, which is the order the keyboard walks them in.
 pub static GRAPH_NODES: LazyLock<Vec<GraphNode>> = LazyLock::new(graph_nodes_of);
 
 pub static GRAPH_LINKS: LazyLock<Vec<GraphLink>> = LazyLock::new(graph_links_of);
@@ -546,7 +543,6 @@ pub enum RunId {
 }
 
 impl RunId {
-    /// The run's `data-run`.
     pub fn value(self) -> &'static str {
         match self {
             Self::Enrich => "enrich",
@@ -611,7 +607,6 @@ pub struct RunCopy {
     pub done: &'static str,
 }
 
-/// What a run says while it works and once it is done, as `RUN_COPY[id]`.
 pub fn run_copy_of(id: RunId) -> RunCopy {
     match id {
         RunId::Enrich => RunCopy {
@@ -651,7 +646,6 @@ pub struct DayEvent {
     pub time: &'static str,
 }
 
-/// The strip starts on a fixed day, so the server and the browser draw the same dates.
 pub const STRIP_START: &str = "2026-11-13";
 
 pub const STRIP_DAYS: usize = 14;
@@ -715,7 +709,6 @@ pub static EVENTS: [DayEvent; 8] = [
     },
 ];
 
-/// The word of an event kind, as `KIND_WORD[kind]`.
 pub fn kind_word_of(kind: EventKind) -> &'static str {
     match kind {
         EventKind::Call => "Call",
@@ -737,10 +730,8 @@ pub struct StripDay {
     pub spoken: String,
 }
 
-/// `{ weekday: 'short' }` in `en-US`, Sunday first.
 const SHORT_WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/// `{ weekday: 'long' }` in `en-US`, Sunday first.
 const LONG_WEEKDAYS: [&str; 7] = [
     "Sunday",
     "Monday",
@@ -751,7 +742,6 @@ const LONG_WEEKDAYS: [&str; 7] = [
     "Saturday",
 ];
 
-/// `{ month: 'long' }` in `en-US`, January first.
 const LONG_MONTHS: [&str; 12] = [
     "January",
     "February",
@@ -767,7 +757,6 @@ const LONG_MONTHS: [&str; 12] = [
     "December",
 ];
 
-/// `{ weekday: 'long', day: 'numeric', month: 'long' }` in `en-US`: `Friday, November 13`.
 fn spoken_day_of(date: CalendarDate) -> String {
     let weekday_index = date.weekday() as usize;
     let weekday = LONG_WEEKDAYS[weekday_index];

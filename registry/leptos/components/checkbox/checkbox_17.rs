@@ -69,7 +69,6 @@ fn tool_of(tool: &Tool, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// A two-column grid of tool tiles that can each be checked.
 #[component]
 pub fn Checkbox17() -> impl IntoView {
     let id = use_id();

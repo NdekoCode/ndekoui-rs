@@ -29,7 +29,6 @@ const NOTICE: &str = "text-muted-foreground flex items-start gap-2 px-1 pt-3 tex
 
 const DROP_CARD: &str = "bg-card hairline-border border-foreground/25 flex flex-col items-center gap-2 rounded-2xl border-dashed px-10 py-8 text-center shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// What the composer hands over on send.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SentPrompt {
     pub text: String,
@@ -109,7 +108,6 @@ fn utf16_length_of(text: &str) -> u32 {
     u32::try_from(units).unwrap_or(u32::MAX)
 }
 
-/// Puts the caret at the end of the field with `id`, focused.
 fn focus_at_end(id: &str) {
     let Some(element) = document().get_element_by_id(id) else {
         return;
@@ -122,7 +120,6 @@ fn focus_at_end(id: &str) {
     let _ = field.set_selection_range(end, end);
 }
 
-/// The icon a notice of `tone` leads with.
 #[component]
 fn NoticeIcon(tone: NoticeTone) -> impl IntoView {
     match tone {
@@ -135,7 +132,6 @@ fn NoticeIcon(tone: NoticeTone) -> impl IntoView {
     }
 }
 
-/// What the composer last said: a refusal or a sent note, rising in.
 #[component]
 fn NoticeLine(
     notice: Notice,
@@ -154,8 +150,6 @@ fn NoticeLine(
     }
 }
 
-/// Opens the file picker, or says why no file fits once the prompt is full.
-/// It is the action's button, drawn with the tooltip trigger.
 #[component]
 fn AttachButton(#[prop(into)] is_full: Signal<bool>, on_refuse: Callback<()>) -> impl IntoView {
     let upload = use_file_upload();
@@ -182,9 +176,6 @@ fn AttachButton(#[prop(into)] is_full: Signal<bool>, on_refuse: Callback<()>) ->
     }
 }
 
-/// The composer of a conversation: files attached by the picker or a drop
-/// on the page, a model to pick, suggested prompts while a new chat is
-/// empty, and a send button that stops the reply on its way.
 #[component]
 pub fn Composer(
     #[prop(into)] is_busy: Signal<bool>,

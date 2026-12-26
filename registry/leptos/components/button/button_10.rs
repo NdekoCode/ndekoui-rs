@@ -3,7 +3,6 @@ use ndekoui_leptos::icons::{ArrowRightIcon, MailIcon};
 
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// A grey pill with a mail icon and an arrow that nudges on hover.
 #[component]
 pub fn Button10() -> impl IntoView {
     view! {

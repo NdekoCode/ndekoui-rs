@@ -14,18 +14,13 @@ const TICK_MS: u64 = 100;
 const BAR: &str =
     "bg-success h-full origin-left rounded-full transition-transform duration-100 ease-linear";
 
-/// The bar's style for the share of the time left.
 fn bar_style_of(remaining_ms: f64) -> String {
     let remaining_share = remaining_ms / TOAST_DURATION_MS;
     format!("transform:scaleX({remaining_share})")
 }
 
-/// The time left before the toast closes, counted down every tick while
-/// not paused, from where the last pause left it. It closes the toast once
-/// it reaches zero.
 fn use_remaining_time(is_paused: Signal<bool>, toast_id: ToastId) -> ReadSignal<f64> {
     let remaining_ms = RwSignal::new(TOAST_DURATION_MS);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if is_paused.get() {
             return;
@@ -55,8 +50,6 @@ fn use_remaining_time(is_paused: Signal<bool>, toast_id: ToastId) -> ReadSignal<
     remaining_ms.read_only()
 }
 
-/// The toast's content: it closes after 5 seconds, and its countdown waits
-/// while it is hovered or holds the focus.
 #[component]
 fn TimedToast(toast_id: ToastId) -> impl IntoView {
     let is_hovered = RwSignal::new(false);
@@ -68,8 +61,6 @@ fn TimedToast(toast_id: ToastId) -> impl IntoView {
         toast::dismiss(toast_id.clone());
     };
     view! {
-        // Focus moving between two of its controls leaves it and comes back
-        // in the same task, so the countdown sees it stay.
         <div
             class="flex w-full gap-3 font-normal"
             on:pointerenter=move |_| is_hovered.set(true)
@@ -116,7 +107,6 @@ fn show_timed_toast() {
     toast::custom(render_timed_toast, options);
 }
 
-/// A custom toast that closes after 5 seconds and pauses while hovered.
 #[component]
 pub fn Notification20() -> impl IntoView {
     view! {

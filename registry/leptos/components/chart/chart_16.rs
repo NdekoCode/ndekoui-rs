@@ -32,7 +32,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// One line for the forecast, or a swarm of the futures it could become.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ForecastView {
     Line,
@@ -45,17 +44,12 @@ const MAX_LINES: f64 = 4.0;
 
 const FALLBACK_WIDTH: f64 = 420.0;
 
-/// How many likely futures the range is read from, and the share of them left out at each end.
 const FUTURE_COUNT: usize = 30;
 
 const TAIL_SHARE: f64 = 0.1;
 
-/// The part of a future's spread that is surprise from month to month; the rest is a drift that
-/// builds up.
 const SURPRISE_SHARE: f64 = 0.4;
 
-/// Spreads the seeds of the futures over the whole range of the generator, so no two of them start
-/// alike.
 const SEED_STEP: u32 = 2_654_435_761;
 
 const CASH_COLOR: &str = "var(--primary)";
@@ -142,7 +136,6 @@ fn likely_words() -> String {
     format!("in {kept} of 10 likely futures")
 }
 
-/// Cash that has run out stays at zero: it does not come back on its own.
 fn floored_of(balances: &[f64]) -> Vec<f64> {
     let mut is_out = false;
     balances
@@ -159,13 +152,10 @@ fn floored_of(balances: &[f64]) -> Vec<f64> {
         .collect()
 }
 
-/// The whole months the cash lasts, or none when it lasts past the last month drawn.
 fn runway_of(balances: &[f64]) -> Option<usize> {
     balances.iter().position(|balance| *balance <= 0.0)
 }
 
-/// Where a future sits among the others, from -1 to 1: most of them near the middle and a few at
-/// the edges, so the heart of the swarm looks solid and its edges thin.
 fn place_of(rank: usize) -> f64 {
     let middle = rank as f64 + 0.5;
     let share = middle / FUTURE_COUNT as f64;
@@ -180,8 +170,6 @@ fn place_of(rank: usize) -> f64 {
     1.0 - fall
 }
 
-/// One likely future: the forecast plus a drift that builds month after month, and small surprises
-/// on the way.
 fn future_of(forecast: &[f64], spread: f64, rank: usize) -> Vec<f64> {
     let order = rank as u32 + 1;
     let seed = order.wrapping_mul(SEED_STEP);
@@ -209,7 +197,6 @@ fn futures_of(forecast: &[f64], spread: f64) -> Vec<Vec<f64>> {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RunwayRange {
-    /// None when even that future lasts past the last month drawn.
     low: Option<usize>,
     high: Option<usize>,
 }
@@ -226,8 +213,6 @@ fn tail_count_of(count: usize) -> usize {
     tail.floor() as usize
 }
 
-/// The runways most futures fall between, once the tenth that runs out soonest and the tenth that
-/// lasts longest are left out.
 fn runway_range_of(futures: &[Vec<f64>]) -> RunwayRange {
     let mut ordered: Vec<Option<usize>> = futures.iter().map(|future| runway_of(future)).collect();
     ordered.sort_by(|first, second| lasting_of(*first).total_cmp(&lasting_of(*second)));
@@ -262,7 +247,6 @@ fn band_at(futures: &[Vec<f64>], month: usize) -> Band {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Months {
     value: usize,
-    /// True when the cash lasts past the last month drawn: the figure is that many months and more.
     is_beyond: bool,
 }
 
@@ -312,7 +296,6 @@ fn is_same_months(first: Months, second: Months) -> bool {
     is_same_value && is_same_reach
 }
 
-/// A range whose two ends meet is said as one figure.
 fn is_spread(runway: Runway) -> bool {
     !is_same_months(runway.low, runway.high)
 }
@@ -321,7 +304,6 @@ fn unit_of(months: Months) -> &'static str {
     noun_of(months.value as f64, "month", "months")
 }
 
-/// A word of the runway: a figure whose digits turn, or a word around it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum RunwayWord {
     Figure { key: &'static str, months: Months },
@@ -329,8 +311,6 @@ enum RunwayWord {
     Unit(Months),
 }
 
-/// The runway in words that roll: the figure keeps its place and its digits turn, the words around
-/// it come and go.
 fn runway_words_of(forecast_view: ForecastView, runway: Runway) -> Vec<RunwayWord> {
     if forecast_view == ForecastView::Line {
         let figure = RunwayWord::Figure {
@@ -460,8 +440,6 @@ fn scale_of(actuals: &[f64], plan: &[f64], forecast: &[f64], futures: &[Vec<f64>
     nice_scale_of(domain, MAX_LINES)
 }
 
-/// On the line view the futures lie folded on the forecast, so switching view spreads them out
-/// from it.
 fn future_shape_of<'a>(forecast_view: ForecastView, future: &'a str, forecast: &'a str) -> &'a str {
     if forecast_view == ForecastView::Range {
         return future;
@@ -483,8 +461,6 @@ fn future_tone_of(forecast_view: ForecastView) -> &'static str {
     "opacity-0"
 }
 
-/// Where the month the cash runs out sits across the plot, or none when it lasts past the last
-/// month.
 fn out_share_of(runway: Option<usize>, today_index: usize, count: usize) -> Option<f64> {
     let runway = runway?;
     let months_ahead = runway + 1;
@@ -534,8 +510,6 @@ fn to_of(span: OutSpan) -> f64 {
     span.to.unwrap_or(1.0)
 }
 
-/// The bar runs from the soonest month out to the latest; when the latest futures outlast the
-/// plot, it runs to its edge.
 fn bar_style_of(span: OutSpan) -> String {
     let from = from_of(span);
     let to = to_of(span);
@@ -555,8 +529,6 @@ fn zero_style_of(zero_top: f64) -> String {
     format!("transform:translateY({top}px)")
 }
 
-/// Everything a forecast gives the chart: its likely futures, its runway and the shapes drawn for
-/// it.
 #[derive(Clone, Debug, PartialEq)]
 struct Drawing {
     scale: Scale,
@@ -633,7 +605,6 @@ fn future_shape_at(forecast_view: ForecastView, drawing: &Drawing, rank: usize) 
     shape.to_string()
 }
 
-/// The runway of the plan alone, the figure a what-if is compared with.
 fn plan_runway_of(plan: &[f64], monthly_spread: f64) -> Runway {
     let plan_futures = futures_of(plan, monthly_spread);
     let plan_line = runway_of(plan);
@@ -724,8 +695,6 @@ fn likely_top_of(
     Some(y_of(likely.high, domain, PLOT_HEIGHT))
 }
 
-/// The bubble sits above the highest thing read at that month, the top of the likely range
-/// included.
 fn bubble_top_of(
     reading: &MonthReading,
     forecast_view: ForecastView,
@@ -812,16 +781,11 @@ fn what_if_tone_of(is_on_plan: bool) -> &'static str {
     "text-foreground"
 }
 
-/// A change to the plan, read from a sentence.
 #[derive(Clone, Debug, PartialEq)]
 struct WhatIf {
-    /// What the words were understood as, in a few words.
     label: String,
-    /// The month ahead it starts in, from 1 for the month after today.
     from_month: usize,
-    /// What it does to the cash every month from then on: below zero when it costs.
     monthly: f64,
-    /// What it does to the cash once, in its first month.
     once: f64,
 }
 
@@ -831,7 +795,6 @@ const HORIZON: usize = 24;
 
 const FIRST_YEAR: usize = 2025;
 
-/// July, counted from 0 for January.
 const FIRST_CALENDAR_MONTH: usize = 6;
 
 const TODAY_INDEX: usize = PAST_MONTHS - 1;
@@ -842,7 +805,6 @@ const MONTHS_IN_YEAR: usize = 12;
 
 const MONTH_COUNT: usize = PAST_MONTHS + HORIZON;
 
-/// A month as `{ month: 'short', year: 'numeric' }` writes it, counted from the first month drawn.
 fn month_label_at(index: usize) -> String {
     let month = FIRST_CALENDAR_MONTH + index;
     let years_on = month / MONTHS_IN_YEAR;
@@ -867,16 +829,12 @@ const ACTUALS: [f64; 6] = [
 
 const CASH_TODAY: f64 = ACTUALS[TODAY_INDEX];
 
-/// What the plan burns in its first month ahead, and how much less each month after as revenue
-/// grows.
 const BURN: f64 = 150_000.0;
 
 const BURN_EASING: f64 = 1_500.0;
 
 const MONTHLY_SPREAD: f64 = 30_000.0;
 
-/// The figures the rules work with: a fully loaded hire, monthly revenue, and what customers pay a
-/// month.
 const HEAD_COST: f64 = 18_000.0;
 
 const REVENUE: f64 = 210_000.0;
@@ -958,7 +916,6 @@ const COUNT_NAMES: [&str; 11] = [
     "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
 ];
 
-/// The units an amount may carry, in the order the patterns try them, and what each one counts.
 const AMOUNT_UNITS: [(&str, f64); 4] = [
     ("k", 1_000.0),
     ("m", 1_000_000.0),
@@ -1044,8 +1001,6 @@ fn is_word_character(character: &char) -> bool {
     is_alphanumeric || is_underscore
 }
 
-/// Where a figure that starts at `start` ends, as `\d+(?:\.\d+)?` reads it: digits, then a point
-/// and digits when digits follow the point.
 fn figure_end_at(characters: &[char], start: usize) -> Option<usize> {
     if !is_digit_at(characters, start) {
         return None;
@@ -1073,7 +1028,6 @@ fn letters_end_at(characters: &[char], start: usize) -> usize {
     end
 }
 
-/// A run of letters first, then a figure, as `[a-z]+|\d+(?:\.\d+)?` tries them.
 fn token_end_at(characters: &[char], start: usize) -> Option<usize> {
     let letters_end = letters_end_at(characters, start);
     if letters_end > start {
@@ -1086,7 +1040,6 @@ fn text_between(characters: &[char], start: usize, end: usize) -> String {
     characters[start..end].iter().collect()
 }
 
-/// The words and figures of a text, in order.
 fn words_in(text: &str) -> Vec<String> {
     let characters: Vec<char> = text.chars().collect();
     let mut tokens = Vec::new();
@@ -1109,7 +1062,6 @@ fn has_any(tokens: &[String], candidates: &[&str]) -> bool {
         .any(|token| candidates.contains(&token.as_str()))
 }
 
-/// `Number(text)` for a figure the patterns read.
 fn number_of(text: &str) -> f64 {
     text.parse::<f64>().unwrap_or(f64::NAN)
 }
@@ -1135,8 +1087,6 @@ fn token_before(tokens: &[String], index: usize, distance: usize) -> Option<&Str
     tokens.get(before)
 }
 
-/// The count said just before a word, one adjective allowed between them: "two engineers",
-/// "3 senior designers".
 fn count_before(tokens: &[String], index: usize) -> f64 {
     let nearest = count_of(token_before(tokens, index, 1));
     if let Some(nearest) = nearest {
@@ -1179,7 +1129,6 @@ fn calendar_month_of(token: &str) -> Option<usize> {
         .position(|name| name.starts_with(token))
 }
 
-/// How many months ahead a named month is: March means the next March to come.
 fn months_ahead_of(calendar_month: usize) -> usize {
     let shifted = calendar_month as i64 - TODAY_CALENDAR_MONTH as i64;
     let wrapped = shifted + MONTHS_IN_YEAR as i64;
@@ -1190,7 +1139,6 @@ fn months_ahead_of(calendar_month: usize) -> usize {
     ahead as usize
 }
 
-/// The month a what-if starts in: a month it names, "in 3 months", or else the next month.
 fn start_month_of(tokens: &[String]) -> usize {
     for token in tokens {
         let calendar_month = calendar_month_of(token);
@@ -1222,7 +1170,6 @@ fn starts_with_at(characters: &[char], index: usize, word: &str) -> bool {
     rest.starts_with(&wanted)
 }
 
-/// One space, when there is one, as ` ?` takes it.
 fn after_space(characters: &[char], index: usize) -> usize {
     if characters.get(index) == Some(&' ') {
         return index + 1;
@@ -1230,7 +1177,6 @@ fn after_space(characters: &[char], index: usize) -> usize {
     index
 }
 
-/// `/(\d+(?:\.\d+)?) ?(?:%|percent)/` at one place in the text.
 fn percent_at(characters: &[char], start: usize) -> Option<f64> {
     let end = figure_end_at(characters, start)?;
     let after = after_space(characters, end);
@@ -1249,7 +1195,6 @@ fn percent_in(text: &str) -> Option<f64> {
     (0..characters.len()).find_map(|start| percent_at(&characters, start))
 }
 
-/// A figure and the unit after it, if any.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct AmountMatch {
     figure: f64,
@@ -1263,7 +1208,6 @@ fn unit_at(characters: &[char], index: usize) -> Option<(&'static str, f64)> {
     unit.copied()
 }
 
-/// `/\$ ?(\d+(?:\.\d+)?) ?(k|m|thousand|million)?/` at one place in the text.
 fn signed_amount_at(characters: &[char], start: usize) -> Option<AmountMatch> {
     if characters.get(start) != Some(&'$') {
         return None;
@@ -1283,7 +1227,6 @@ fn is_boundary_at(characters: &[char], index: usize) -> bool {
     !next.is_some_and(is_word_character)
 }
 
-/// The first unit that reads at `index` and ends a word, as `(k|m|thousand|million)\b` tries them.
 fn bounded_unit_at(characters: &[char], index: usize) -> Option<f64> {
     let unit = AMOUNT_UNITS.iter().find(|(word, _)| {
         let is_there = starts_with_at(characters, index, word);
@@ -1294,7 +1237,6 @@ fn bounded_unit_at(characters: &[char], index: usize) -> Option<f64> {
     unit.map(|(_, size)| *size)
 }
 
-/// `/(\d+(?:\.\d+)?) ?(k|m|thousand|million)\b/` at one place in the text.
 fn unit_amount_at(characters: &[char], start: usize) -> Option<AmountMatch> {
     let end = figure_end_at(characters, start)?;
     let unit_start = after_space(characters, end);
@@ -1307,7 +1249,6 @@ fn unit_amount_at(characters: &[char], start: usize) -> Option<AmountMatch> {
     })
 }
 
-/// An amount with a dollar sign, or with a unit such as 20k or 1m.
 fn amount_match_of(text: &str) -> Option<AmountMatch> {
     let characters: Vec<char> = text.chars().collect();
     let mut places = 0..characters.len();
@@ -1340,7 +1281,6 @@ fn way_of(is_down: bool) -> &'static str {
     "up"
 }
 
-/// A sentence as the rules read it: the text in lower case, and its words and figures in order.
 struct Sentence {
     text: String,
     tokens: Vec<String>,
@@ -1392,7 +1332,6 @@ fn role_in(tokens: &[String]) -> Option<FoundRole> {
     None
 }
 
-/// The first count said after the word that hires, when no role is named: "hire two".
 fn count_after_hire(tokens: &[String]) -> f64 {
     let hire_index = tokens
         .iter()
@@ -1499,8 +1438,6 @@ fn customer_change_of(sentence: &Sentence) -> Option<WhatIf> {
     })
 }
 
-/// A saving said as an amount, as a share of the burn, or a tenth of the burn when no figure is
-/// given.
 fn saving_of(text: &str) -> f64 {
     let amount = amount_in(text);
     if let Some(amount) = amount {
@@ -1551,8 +1488,6 @@ fn funding_of(sentence: &Sentence) -> Option<WhatIf> {
 
 type Rule = fn(&Sentence) -> Option<WhatIf>;
 
-/// The first rule that recognises the sentence reads it. Prices come first, since "raise prices" is
-/// not a raise.
 const RULES: [Rule; 5] = [
     price_change_of,
     hire_of,
@@ -1561,7 +1496,6 @@ const RULES: [Rule; 5] = [
     funding_of,
 ];
 
-/// Longer than any what-if: the patterns never read more than this, however much is pasted.
 const MAX_SENTENCE_LENGTH: usize = 200;
 
 fn what_if_of(words: &str) -> Option<WhatIf> {
@@ -1587,7 +1521,6 @@ const DEMO_TEXT: &str = "lose our biggest customer";
 
 const TRY: &str = "try";
 
-/// The months of a figure word, or the last ones it showed once it has left the phrase.
 fn figure_months_in(words: &[RunwayWord], key: &str, last: Option<&Months>) -> Months {
     let found = words.iter().find_map(|word| match word {
         RunwayWord::Figure {
@@ -1599,7 +1532,6 @@ fn figure_months_in(words: &[RunwayWord], key: &str, last: Option<&Months>) -> M
     found.or(last.copied()).unwrap_or_default()
 }
 
-/// The months the unit word counts, or the last ones it counted once it has left the phrase.
 fn unit_months_in(words: &[RunwayWord], last: Option<&Months>) -> Months {
     let found = words.iter().find_map(|word| match word {
         RunwayWord::Unit(months) => Some(*months),
@@ -1608,8 +1540,6 @@ fn unit_months_in(words: &[RunwayWord], last: Option<&Months>) -> Months {
     found.or(last.copied()).unwrap_or_default()
 }
 
-/// A word of the roll. Its view is drawn once, when its slot first shows it, so it reads the words
-/// for the figure it shows while its key stays.
 fn roll_word_of(word: &RunwayWord, words: Memo<Vec<RunwayWord>>) -> WordRollWord {
     let text = word_text_of(word);
     match *word {
@@ -1632,15 +1562,10 @@ fn roll_word_of(word: &RunwayWord, words: Memo<Vec<RunwayWord>>) -> WordRollWord
     }
 }
 
-/// Where the cash runs out, on the zero line: one mark under the line, or the soonest and the
-/// latest of the likely futures with a bar between them. The marks only move, so the one mark parts
-/// in two. When the latest futures outlast the plot, the bar runs to its edge.
 #[component]
 fn OutMarks(
     #[prop(into)] out_span: Signal<OutSpan>,
-    /// Pixels from the top of the plot down to zero.
-    #[prop(into)]
-    zero_top: Signal<f64>,
+    #[prop(into)] zero_top: Signal<f64>,
 ) -> impl IntoView {
     let style = move || zero_style_of(zero_top.get());
     let bar_classes = move || {
@@ -1705,11 +1630,9 @@ fn readout_lines_of(reading: MonthReading, forecast_view: ForecastView) -> AnyVi
     .into_any()
 }
 
-/// What the words were understood as, so a person sees what the forecast now holds.
 #[component]
 fn WhatIfLine(
     #[prop(into)] what_if: Signal<Option<String>>,
-    /// Leaves the what-if and goes back to the plan.
     on_clear: Callback<()>,
 ) -> impl IntoView {
     let is_on_plan = Signal::derive(move || what_if.with(Option::is_none));
@@ -1741,42 +1664,24 @@ fn WhatIfLine(
     }
 }
 
-/// Cash so far, then the plan and a forecast that a what-if in plain words reshapes, drawn as one
-/// line or as a swarm of likely futures, with the runway they leave in words that roll.
 #[component]
 fn ForecastWhatIf(
     #[prop(into)] title: String,
-    /// One label per month: the months that happened, then the months ahead.
     labels: Vec<String>,
-    /// The cash at the end of each month that happened. The last one is today.
     actuals: Vec<f64>,
-    /// The cash the plan expects at the end of each month ahead. It may fall below zero: the chart
-    /// stops at zero.
     plan: Vec<f64>,
-    /// The cash at the end of each month ahead with the what-if, or the plan when there is none.
-    #[prop(into)]
-    forecast: Signal<Vec<f64>>,
-    /// How far the cash flow of a month can stray from the forecast: each likely future drifts and
-    /// wanders within it.
+    #[prop(into)] forecast: Signal<Vec<f64>>,
     monthly_spread: f64,
     #[prop(into)] forecast_view: Signal<ForecastView>,
     on_view_change: Callback<ForecastView>,
-    /// The what-if as it was understood. None on the plan.
-    #[prop(into)]
-    what_if: Signal<Option<String>>,
-    /// Leaves the what-if and goes back to the plan.
+    #[prop(into)] what_if: Signal<Option<String>>,
     on_clear: Callback<()>,
     #[prop(into)] question: Signal<String>,
     on_question_change: Callback<String>,
     on_ask: Callback<String>,
-    /// What-ifs offered under the field.
     suggestions: Vec<&'static str>,
-    /// Said under the field when a what-if was not understood: what to try next.
-    #[prop(into)]
-    hint: Signal<Option<String>>,
-    /// Shows Try held down, for a demonstration that presses it.
-    #[prop(into)]
-    is_try_pressed: Signal<bool>,
+    #[prop(into)] hint: Signal<Option<String>>,
+    #[prop(into)] is_try_pressed: Signal<bool>,
 ) -> impl IntoView {
     let plot_width = use_plot_width(FALLBACK_WIDTH);
     let has_acted = RwSignal::new(false);
@@ -1892,7 +1797,6 @@ fn ForecastWhatIf(
         let width = plot_width.width();
         labels.with_value(|labels| position_labels_of(labels, width, Some(today_index)))
     });
-    // What a person does is said aloud; what a demonstration does stays silent.
     let ask_by_hand = Callback::new(move |text: String| {
         has_acted.set(true);
         on_ask.run(text);
@@ -2036,9 +1940,6 @@ fn ForecastWhatIf(
     .into_any()
 }
 
-/// A cash runway that a what-if in plain words reshapes: a hire, a customer lost or won, a price
-/// change, a spending cut or a raise. The demonstration shows the range, loses the biggest
-/// customer, then hires two engineers again.
 #[component]
 pub fn Chart16() -> impl IntoView {
     let forecast_view = RwSignal::new(ForecastView::Line);

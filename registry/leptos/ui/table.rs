@@ -20,7 +20,6 @@ const TABLE_CELL: &str =
 
 const TABLE_CAPTION: &str = "text-muted-foreground mt-4 text-xs";
 
-/// The classes of a part: its own, then the caller's.
 fn classes_of(
     own: &'static str,
     class: MaybeProp<String>,
@@ -32,15 +31,10 @@ fn classes_of(
     }
 }
 
-/// A table in a container that scrolls it sideways when it is wider than
-/// the page. `class` and `style` go on the `<table>`; attributes added with
-/// `attr:` land on the container, and those of every other part on its element.
 #[component]
 pub fn Table(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Inline style of the `<table>`, such as its width.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = classes_of(TABLE, class);
@@ -92,8 +86,6 @@ pub fn TableFooter(
     }
 }
 
-/// A row, tinted while the pointer is over it, or while it carries
-/// `data-state="selected"`.
 #[component]
 pub fn TableRow(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -107,7 +99,6 @@ pub fn TableRow(
     }
 }
 
-/// A header cell. A column of checkboxes shrinks to them.
 #[component]
 pub fn TableHead(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -121,8 +112,6 @@ pub fn TableHead(
     }
 }
 
-/// A cell, which spans columns with `attr:colspan`. A column of checkboxes
-/// shrinks to them.
 #[component]
 pub fn TableCell(
     #[prop(into, optional)] class: MaybeProp<String>,

@@ -26,7 +26,6 @@ pub fn format_duration(minutes: u32) -> String {
     format!("{hours}h {rest:02}m")
 }
 
-/// `icon` drawn with `class` and `stroke_width`.
 pub fn glyph_of(icon: Icon, class: &'static str, stroke_width: f64) -> AnyView {
     let props = IconProps::builder()
         .class(class)
@@ -57,7 +56,6 @@ fn worked_tint_of(is_tracked: bool) -> &'static str {
     ""
 }
 
-/// The issue type as a small colored gem, its name for screen readers.
 #[component]
 fn IssueTypeGem(issue_type: IssueType) -> impl IntoView {
     let meta = &ISSUE_TYPES[issue_type as usize];
@@ -83,8 +81,6 @@ fn avatar_of(person: &&'static Person) -> impl IntoView + use<> {
     view! { <Avatar class="ring-card -ml-1 size-5 ring-2 first:ml-0" seed=person.name /> }
 }
 
-/// Up to three avatars of the people on a task, a count of the others, and
-/// their names for screen readers.
 #[component]
 fn AssigneeStack(assignee_ids: Vec<&'static str>) -> impl IntoView {
     let found = assignee_ids.iter().filter_map(|id| person_of(id));
@@ -120,8 +116,6 @@ fn AssigneeStack(assignee_ids: Vec<&'static str>) -> impl IntoView {
     .into_any()
 }
 
-/// The content of a card, shared by the card in its lane and the card under
-/// the pointer.
 #[component]
 pub fn TaskCardBody(task: Task) -> impl IntoView {
     let priority = &PRIORITIES[task.priority as usize];

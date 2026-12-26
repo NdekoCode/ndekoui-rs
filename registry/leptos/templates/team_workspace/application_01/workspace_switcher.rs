@@ -31,7 +31,6 @@ fn workspace_item_of(workspace: &'static Workspace) -> impl IntoView + use<> {
     }
 }
 
-/// The workspace at the top of the sidebar, opening a menu to switch to another one.
 #[component]
 pub fn WorkspaceSwitcher(
     workspaces: &'static [Workspace],
@@ -48,7 +47,6 @@ pub fn WorkspaceSwitcher(
             on_select.run(workspace.id);
         }
     };
-    // Built inside the radio group, so the items see its context.
     let items = move || {
         let items = workspaces.iter().map(workspace_item_of);
         items.collect_view()

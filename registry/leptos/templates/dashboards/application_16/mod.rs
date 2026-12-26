@@ -46,7 +46,6 @@ use self::session::{LOOP_AFTER_MS, MarketingAction, initial, reducer, resting, s
 use self::traffic_line::TrafficLine;
 use self::week_strip::WeekStrip;
 
-/// The width of the `@3xl` container variant: under it the sections live in a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const SCROLL_MARGIN_PX: f64 = 16.0;
@@ -79,12 +78,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the page, once the page has drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// Scrolls the page to the card of `id`, or to the top when the section has no card of its own.
 fn scroll_to_section(
     root: NodeRef<Div>,
     scroller: NodeRef<Div>,
@@ -115,10 +112,6 @@ fn scroll_to_section(
     scroller.scroll_to_with_scroll_to_options(&options);
 }
 
-/// A marketing dashboard: leads by origin, goals, traffic against the period before, clicks by
-/// channel, the conversion funnel, the campaigns of the week and a sortable table of every
-/// campaign. The period, the sort and the selection play on their own until a person takes
-/// over; nothing calls a network.
 #[component]
 pub fn Application16() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -206,7 +199,6 @@ pub fn Application16() -> impl IntoView {
             }
         })
     };
-    // Built inside the page's own view, so every card sees the page's context.
     let page = move || {
         view! {
             <Settle

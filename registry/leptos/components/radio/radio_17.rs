@@ -56,7 +56,6 @@ fn mood_text(mood: Mood) -> &'static str {
     }
 }
 
-/// The two round eyes most faces share.
 fn round_eyes() -> impl IntoView {
     view! {
         <circle cx="9" cy="10" r="1" fill="currentColor" stroke="none" />
@@ -64,7 +63,6 @@ fn round_eyes() -> impl IntoView {
     }
 }
 
-/// The eyes and the mouth of the face for `mood`.
 fn face_features(mood: Mood) -> AnyView {
     match mood {
         Mood::Angry => view! {
@@ -128,7 +126,6 @@ fn MoodFace(mood: Mood) -> impl IntoView {
     }
 }
 
-/// Five round faces, from angry to laughing.
 #[component]
 pub fn Radio17() -> impl IntoView {
     let caption_id = use_id();

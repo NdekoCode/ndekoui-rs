@@ -21,14 +21,12 @@ struct Wired {
     aim: Option<NodeId>,
 }
 
-/// What the pointers on the canvas are doing: moving the view, or holding a wire out of a port.
 #[derive(Clone, Copy)]
 enum Gesture {
     Pan,
     Wire(Wired),
 }
 
-/// A wire lands on a node from this far around it.
 const AIM_REACH: f64 = 12.0;
 
 const FRAME: &str = "absolute inset-0 cursor-grab overflow-hidden rounded-xl outline-none select-none active:cursor-grabbing group-focus-within/canvas:touch-none";
@@ -37,7 +35,6 @@ const PLANE: &str = "absolute top-0 left-0 origin-top-left";
 
 const MAIN_BUTTON: i16 = 0;
 
-/// A held wire only lives while something holds it: a pointer, or the demonstration.
 fn held_wiring_of(is_held: bool, wiring: Option<Wiring>) -> Option<Wiring> {
     if is_held {
         return wiring;
@@ -67,7 +64,6 @@ fn aim_of(held: Option<Wiring>, wires: &[Wire], id: NodeId) -> Aim {
     Aim::Closed
 }
 
-/// The demonstration has no pointer, so its wire is drawn from its port to the node it aims at.
 fn demo_wire_of(
     held: Option<Wiring>,
     layout: &GraphLayout,
@@ -111,7 +107,6 @@ fn input_of(layout: &GraphLayout, id: Option<NodeId>) -> Option<Point> {
     place.input
 }
 
-/// A wire is never over the node it leaves.
 fn other_than(from: NodeId, found: Option<NodeId>) -> Option<NodeId> {
     if found == Some(from) {
         return None;
@@ -133,7 +128,6 @@ fn hidden_of(is_ready: bool) -> &'static str {
     "invisible"
 }
 
-/// The element that listens: the frame.
 fn listener_of(event: &Event) -> Option<Element> {
     let target = event.current_target()?;
     target.dyn_into::<Element>().ok()
@@ -164,8 +158,6 @@ fn holds_focus(frame: &HtmlElement) -> bool {
     frame.contains(Some(node))
 }
 
-/// The canvas owns the wheel and the touch gestures while it holds the focus. Some browsers do not
-/// give the focus to what is pressed, so the frame takes it first.
 fn engage(frame: &HtmlElement) {
     if holds_focus(frame) {
         return;
@@ -180,11 +172,6 @@ fn closest_of(target: &Element, selector: &str) -> Option<Element> {
     found.flatten()
 }
 
-/// The canvas of the pipeline: its wires, its nodes, a held or refused wire, and the zoom. A
-/// pointer pans the view or draws a wire out of a port. `is_laid_out` stays false until the
-/// editor knows how wide it is, and so which way the pipeline reads; `subject` is what Fit brings
-/// into view, for its accessible name. `running_id` is the node a run is on, which the view
-/// follows.
 #[component]
 pub fn Canvas(
     #[prop(into)] is_laid_out: Signal<bool>,
@@ -246,8 +233,6 @@ pub fn Canvas(
     });
     let bounds = Memo::new(move |_| layout.with(|layout| layout.bounds));
 
-    // React sets the scene, then settles once the frame is ready and each time the pipeline turns.
-    // The bounds only change when it turns, so one effect does both, in that order.
     Effect::new(move |_| {
         orientation.track();
         view.set_scene(bounds.get());
@@ -257,7 +242,6 @@ pub fn Canvas(
     });
     Effect::new(move |_| view.pin(pinned_rect.get()));
 
-    // The wire ends on the pointer, or on the port of the node it is over.
     let draw_live = move |active: Wired, client: Point| {
         let point = view.to_plane(client);
         let current = orientation.get_untracked();
@@ -392,8 +376,6 @@ pub fn Canvas(
         gesture.set_value(None);
         end_wire(GraphAction::WireCancelled);
     };
-    // A node that takes the focus from the keyboard is brought into view. A pressed one is already
-    // under the pointer.
     let reveal_node = Callback::new(move |id: NodeId| {
         let is_pointer_down = gesture.with_value(Option::is_some);
         if is_pointer_down {
@@ -444,7 +426,6 @@ pub fn Canvas(
         }
     });
     let cards = cards.collect_view();
-    // Keyed on the refusal: each one says its reason again.
     let refusal_note = move || {
         let wire = refused_wire.get()?;
         let reason = refused.with(|refused| {
@@ -480,8 +461,6 @@ pub fn Canvas(
     }
 }
 
-/// Why the wire was refused, said where it was let go. It is drawn inside the canvas, hanging from
-/// a point without width, so it never leaves the block nor widens the page.
 #[component]
 fn RefusalNote(at: Point, reason: String) -> impl IntoView {
     let raised = at.y - 14.0;

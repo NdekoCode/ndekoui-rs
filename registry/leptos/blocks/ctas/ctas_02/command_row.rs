@@ -199,7 +199,6 @@ pub fn CommandRow(command: Signal<&'static str>) -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     command: &'static str,
@@ -214,7 +213,6 @@ fn SwapRow(
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow2(
     glyph: &'static str,

@@ -145,7 +145,6 @@ fn edit_step(index: usize, typed: String, start_after: u64) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
 
-/// The demonstration clears the keyword, then types the new one.
 fn edit_steps(text: &str, start_after: u64) -> Vec<Step> {
     let mut prefixes = vec![String::new()];
     prefixes.extend(prefixes_of(text));
@@ -155,11 +154,8 @@ fn edit_steps(text: &str, start_after: u64) -> Vec<Step> {
         .collect()
 }
 
-/// The steps a generation takes to reach 100.
 const PROGRESS_STEPS: u32 = FULL.div_ceil(PROGRESS_STEP);
 
-/// The generation is the agent's work: it goes on once a person has taken
-/// over.
 fn generation() -> Vec<Step> {
     let steps = 0..PROGRESS_STEPS;
     steps

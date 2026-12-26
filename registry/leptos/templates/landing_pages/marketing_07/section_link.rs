@@ -1,7 +1,5 @@
 use leptos::prelude::document;
 
-/// The hash of a link to a section of this page, such as `#contact`, or
-/// `None` for any other address, a bare `#` included.
 pub fn section_hash_of(href: &str) -> Option<&str> {
     let is_hash = href.starts_with('#');
     let names_a_section = href.len() > 1;
@@ -12,7 +10,6 @@ pub fn section_hash_of(href: &str) -> Option<&str> {
     Some(href)
 }
 
-/// Scrolls the section a hash names into view.
 pub fn scroll_to_section(hash: &str) {
     let Some(id) = hash.strip_prefix('#') else {
         return;

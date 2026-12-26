@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// A field and its label dimmed while the choice is locked.
 #[component]
 pub fn Select08() -> impl IntoView {
     let id = use_id();

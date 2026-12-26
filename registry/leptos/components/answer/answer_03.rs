@@ -184,14 +184,12 @@ enum ReadState {
     Reading,
 }
 
-/// One written version of the answer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Version {
     id: String,
     sentences: [&'static str; 3],
 }
 
-/// The reasons and the note a bad answer is sent with.
 type SentReasons = (Vec<&'static str>, String);
 
 fn send_labels() -> MorphLabels {
@@ -264,7 +262,6 @@ fn markdown_of(version: &Version) -> String {
     format!("**Claude**\n\n{body}")
 }
 
-/// When each sentence starts being read, and when the reading ends.
 fn read_times_of(sentences: &[&'static str]) -> (Vec<u64>, u64) {
     let mut starts = Vec::new();
     let mut elapsed = 0;
@@ -351,7 +348,6 @@ fn read_glyph_of(is_reading: bool) -> AnyView {
     view! { <Volume2Icon class="size-3.5" /> }.into_any()
 }
 
-/// Puts `text` on the clipboard, then says `line` once it is there.
 fn copy_and_say(text: String, line: &'static str, notice: RwSignal<String>) {
     spawn_local(async move {
         let is_copied = write_text(&text).await;
@@ -361,7 +357,6 @@ fn copy_and_say(text: String, line: &'static str, notice: RwSignal<String>) {
     });
 }
 
-/// The reasons and the note a bad answer is sent with.
 #[component]
 fn ReasonPanel(on_send: Callback<SentReasons>, on_done: Callback<()>) -> impl IntoView {
     let reasons = RwSignal::new(Vec::<&'static str>::new());
@@ -453,8 +448,6 @@ fn ReasonPanel(on_send: Callback<SentReasons>, on_done: Callback<()>) -> impl In
     }
 }
 
-/// An icon action under the answer, with its own tooltip: `MessageAction`
-/// takes no press, so each action keeps a tooltip of its own.
 #[component]
 fn ActionButton(
     #[prop(into)] tooltip: MaybeProp<String>,
@@ -487,7 +480,6 @@ fn ActionButton(
     }
 }
 
-/// The previous and next buttons around "1 / 2".
 #[component]
 fn VersionSwitch(
     index: Signal<usize>,
@@ -539,10 +531,6 @@ fn VersionSwitch(
     }
 }
 
-/// The "Bad answer" button: the trigger of its tooltip and of the reasons
-/// popover at once, as React's `MessageAction` around a `PopoverTrigger`.
-/// The space before the sentence at `index`, as a text only when there is
-/// one: Leptos writes an empty text as a space on the server.
 fn space_before(index: usize) -> Option<&'static str> {
     let space = leading_space_of(index);
     if space.is_empty() {
@@ -584,8 +572,6 @@ fn bad_answer_trigger_of(trigger: TriggerRender, is_down: Signal<bool>) -> AnyVi
     .into_any()
 }
 
-/// Copy, regenerate, switch versions, rate, read aloud and more, under the
-/// answer.
 #[component]
 fn MessageActionBar(
     copy_text: Signal<String>,
@@ -746,7 +732,6 @@ fn MessageActionBar(
     }
 }
 
-/// One version of the answer, which blurs out as the next one blurs in.
 #[component]
 fn BodyRow(
     version: Version,
@@ -785,9 +770,6 @@ fn BodyRow(
     }
 }
 
-/// An answer with its row of actions: copy, regenerate into up to four
-/// versions to page through, rate with reasons, read aloud, share and
-/// report.
 #[component]
 pub fn Answer03() -> impl IntoView {
     let version_count = RwSignal::new(1_usize);

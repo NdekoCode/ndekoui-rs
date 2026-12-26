@@ -4,7 +4,6 @@ use crate::components::ui::button::{Button, ButtonVariant};
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// An email field next to an outline Subscribe pill.
 #[component]
 pub fn Input22() -> impl IntoView {
     view! {

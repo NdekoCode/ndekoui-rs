@@ -11,7 +11,6 @@ const ROW_GAP: f64 = 36.0;
 
 const PADDING: f64 = 32.0;
 
-/// Under a branch: the line that carries its outputs sideways, then down each column a label, an insert point and the first step.
 const FORK_BUS: f64 = 14.0;
 
 const FORK_LABEL: f64 = 18.0;
@@ -20,7 +19,6 @@ const FORK_INSERT: f64 = 42.0;
 
 const FORK_STEP: f64 = 56.0;
 
-/// Where outputs join: the line that brings them back under the branch, then the step they join at.
 const JOIN_BUS: f64 = 30.0;
 
 const JOIN_STEP: f64 = 30.0;
@@ -50,12 +48,9 @@ pub struct Box {
 pub struct FlowEdge {
     pub id: String,
     pub from_id: String,
-    /// None for the edge that ends the flow.
     pub to_id: Option<String>,
     pub output_id: Option<String>,
-    /// Where the label of an output sits. Its text is not here: a layout reads only the structure of the flow.
     pub label_at: Option<Point>,
-    /// The corners the path turns at, from its first point to its last: what travels along the edge follows them.
     pub points: Vec<Point>,
     pub path: String,
 }
@@ -66,7 +61,6 @@ pub struct InsertPoint {
     pub at: InsertAt,
     pub x: f64,
     pub y: f64,
-    /// The step read just before this point in the order of the flow: the keyboard reaches the point right after it.
     pub after_id: Option<String>,
 }
 
@@ -75,13 +69,11 @@ pub struct FlowLayout {
     pub width: f64,
     pub height: f64,
     pub trunk_x: f64,
-    /// In the order of the flow, the outputs of a branch left to right.
     pub boxes: Vec<Box>,
     pub edges: Vec<FlowEdge>,
     pub inserts: Vec<InsertPoint>,
 }
 
-/// An edge that has left its step and has not reached the next one yet.
 #[derive(Clone)]
 struct OpenEnd {
     from_id: String,
@@ -102,7 +94,6 @@ struct Placement {
     bottom: f64,
 }
 
-/// A list is as wide as its widest step, and a branch as wide as its outputs side by side.
 fn width_of_list(steps: &[Step]) -> f64 {
     let mut width = NODE_WIDTH;
     for step in steps {
@@ -148,7 +139,6 @@ fn towards(from: Point, to: Point, distance: f64) -> Point {
     }
 }
 
-/// An elbow: the line stops short of the corner and a curve takes the turn, never over more than half a side.
 fn elbow_of(before: Point, corner: Point, after: Point) -> String {
     let side_in = distance_of(before, corner);
     let side_out = distance_of(corner, after);
@@ -177,7 +167,6 @@ fn path_of(points: &[Point]) -> String {
     parts.join(" ")
 }
 
-/// Straight down when the target sits under the end, else down to a line just above the target and across to it.
 fn route_to(end: &OpenEnd, target: Point) -> Vec<Point> {
     let last = end.points[end.points.len() - 1];
     let mut points = end.points.clone();
@@ -233,7 +222,6 @@ fn add_insert(draft: &mut Draft, at: InsertAt, point: Point) {
     });
 }
 
-/// The edge of an output leaves the branch, runs along the line under it and stops above its own column.
 fn fork_end_of(branch: &BranchStep, output: &BranchOutput, from: Point, column_x: f64) -> OpenEnd {
     let bus_y = from.y + FORK_BUS;
     let mut points = vec![
@@ -288,8 +276,6 @@ fn place_branch(draft: &mut Draft, branch: &BranchStep, from: Point) -> Placemen
     Placement { ends, bottom }
 }
 
-/// Places a list of steps down one column. `incoming` are the edges that reach its first step. It
-/// returns the edges that leave it, for the step that comes next in the list above.
 fn place_list(
     draft: &mut Draft,
     steps: &[Step],
@@ -359,9 +345,6 @@ fn open_end_of(step: &Step, exit: Point) -> OpenEnd {
     }
 }
 
-/// Between two steps the point sits halfway. Under the last step of an output it sits close to the
-/// step, since the line then turns towards the join. The last step of the trunk has none: the point
-/// that ends the flow stands for it.
 fn add_own_insert(draft: &mut Draft, step: &Step, exit: Point, is_last: bool, is_trunk: bool) {
     let after = InsertAt::After {
         step_id: step.id().to_string(),
@@ -393,7 +376,6 @@ fn tail_y_of(bottom: f64, last: Option<&Step>) -> f64 {
     bottom + TAIL_DROP
 }
 
-/// The whole canvas from the data and nothing else: where each step sits, how each edge runs, where a step can be added.
 pub fn layout_of(workflow: &Workflow) -> FlowLayout {
     let mut draft = Draft {
         boxes: Vec::new(),

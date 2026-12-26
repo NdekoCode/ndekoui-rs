@@ -1,6 +1,3 @@
-//! The pieces the team page shares: faces with their presence, issue
-//! glyphs, the team tile, the row collapse and the sliding figure.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{
@@ -22,7 +19,6 @@ const GEM_STROKE: f64 = 2.5;
 
 const BADGE_STROKE: f64 = 2.75;
 
-/// How a presence or an issue type reads and looks.
 struct Meta {
     label: &'static str,
     color: &'static str,
@@ -88,13 +84,11 @@ pub fn format_minutes(minutes: usize) -> String {
     format!("{hours}h {rest:02}m")
 }
 
-/// The team's picture, drawn from its name in its colour.
 #[component]
 pub fn TeamTile(name: &'static str, color: &'static str) -> impl IntoView {
     view! { <MeshTile seed=name color=color class="size-10 rounded-xl" /> }
 }
 
-/// The kind of an issue as a small coloured gem.
 #[component]
 pub fn IssueTypeGem(issue_type: IssueType) -> impl IntoView {
     let meta = issue_type_meta_of(issue_type);
@@ -116,15 +110,12 @@ pub fn IssueTypeGem(issue_type: IssueType) -> impl IntoView {
     }
 }
 
-/// A member's face.
 #[component]
 pub fn MemberAvatar(member: Member, #[prop(optional)] class: &'static str) -> impl IntoView {
     let classes = cn(&["size-7 text-[10px]", class]);
     view! { <Avatar class=classes seed=member.name /> }
 }
 
-/// A face with the person's presence as a small glyph on its corner, read
-/// out after the name.
 #[component]
 pub fn PresenceAvatar(member: Member) -> impl IntoView {
     let presence = presence_meta_of(member.presence);
@@ -153,8 +144,6 @@ pub fn PresenceAvatar(member: Member) -> impl IntoView {
     }
 }
 
-/// The spring `AnimatedSize` resizes with, so rows close at the pace their
-/// list follows.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const ARRIVE_OPACITY: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
@@ -236,8 +225,6 @@ const SLIDE_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The new figure comes in from the side the value moved towards, and the
-/// old one leaves on the other.
 fn slide_variants_of(direction: f64) -> PresenceMotion {
     let offset = direction * SHIFT_PX;
     let enter = Target {
@@ -280,7 +267,6 @@ fn direction_of(previous: usize, next: usize) -> f64 {
     -1.0
 }
 
-/// The figure shown and the way it last moved.
 #[derive(Clone, Copy, PartialEq)]
 struct Shown {
     value: usize,
@@ -301,8 +287,6 @@ fn shown_of(previous: Option<&Shown>, value: usize) -> Shown {
     Shown { value, direction }
 }
 
-/// A figure that changed under the person's choice: it slides in the
-/// direction of the change.
 #[component]
 pub fn SlidingFigure(
     #[prop(into)] value: Signal<usize>,
@@ -327,7 +311,6 @@ pub fn SlidingFigure(
     }
 }
 
-/// One figure, entering, at rest or leaving.
 #[component]
 fn FigureRow(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);

@@ -5,22 +5,17 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
-/// How an accordion moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// What an attribute without a value holds.
 const PRESENT: &str = "";
 
-/// The looks of a content panel at both ends, on top of its height and its
-/// fade.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AccordionVariants {
     pub expanded: Target,
     pub collapsed: Target,
 }
 
-/// No look of its own: the panel opens by its height and its opacity.
 impl Default for AccordionVariants {
     fn default() -> Self {
         Self {
@@ -45,7 +40,6 @@ impl AccordionContext {
             .with(|expanded| expanded.as_deref() == Some(value))
     }
 
-    /// Opens the item, or closes it when it is the open one.
     fn toggle(self, value: &str) {
         let current = self.expanded.get_untracked();
         let is_open = current.as_deref() == Some(value);
@@ -59,11 +53,9 @@ impl AccordionContext {
     }
 }
 
-/// The value of the item around a trigger or a panel.
 #[derive(Clone, Copy)]
 struct ItemValue(StoredValue<String>);
 
-/// `look` over a panel's own height and opacity.
 fn panel_look(look: Target, height: Length, opacity: f64) -> Target {
     Target {
         height: look.height.or(Some(height)),
@@ -103,24 +95,13 @@ fn closed_attribute(is_expanded: bool) -> Option<&'static str> {
     is_closed.then_some(PRESENT)
 }
 
-/// A stack of items where one panel at a time is open.
 #[component]
 pub fn Accordion(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// How the panels open and close.
-    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))]
-    transition: Signal<Transition>,
-    /// The looks of an open and of a closed panel, on top of its height and
-    /// its opacity.
-    #[prop(into, optional)]
-    variants: Signal<AccordionVariants>,
-    /// The value of the open item, for an accordion the caller controls.
-    #[prop(optional)]
-    expanded_value: Option<Signal<Option<String>>>,
-    /// Called with the value of the item that opens, or `None` when the open
-    /// one closes.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<Option<String>>>,
+    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))] transition: Signal<Transition>,
+    #[prop(into, optional)] variants: Signal<AccordionVariants>,
+    #[prop(optional)] expanded_value: Option<Signal<Option<String>>>,
+    #[prop(into, optional)] on_value_change: Option<Callback<Option<String>>>,
     children: Children,
 ) -> impl IntoView {
     let own_expanded = RwSignal::new(None);
@@ -149,12 +130,9 @@ pub fn Accordion(
     }
 }
 
-/// One item: a trigger and the panel it opens.
 #[component]
 pub fn AccordionItem(
-    /// What names the item among the others.
-    #[prop(into)]
-    value: String,
+    #[prop(into)] value: String,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
@@ -177,7 +155,6 @@ pub fn AccordionItem(
     }
 }
 
-/// The button that opens and closes its item.
 #[component]
 pub fn AccordionTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -206,7 +183,6 @@ pub fn AccordionTrigger(
     }
 }
 
-/// The panel its item's trigger opens. It is in the page only while open.
 #[component]
 pub fn AccordionContent(
     #[prop(into, optional)] class: MaybeProp<String>,

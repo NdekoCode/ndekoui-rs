@@ -9,7 +9,6 @@ const HALF_TURN: f64 = 180.0;
 
 const MIN_SPEED: f64 = 0.01;
 
-/// The smallest length JavaScript writes without an exponent.
 const MIN_PLAIN: f64 = 1e-6;
 
 const RING_CLASS: &str = "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full motion-reduce:animate-none";
@@ -18,8 +17,6 @@ const PATH_CLASS: &str = "hairline-ring ring-border";
 
 const ITEM_CLASS: &str = "pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 animate-spin items-center justify-center motion-reduce:animate-none";
 
-/// The directions of the ring and of its items, which turn the other way
-/// to stay upright.
 struct Directions {
     ring: &'static str,
     item: &'static str,
@@ -45,7 +42,6 @@ fn play_state_of(is_paused: bool) -> &'static str {
     "running"
 }
 
-/// The style that turns an element: a turn in `seconds`, one way.
 fn turn_style_of(seconds: f64, direction: &str, is_paused: bool) -> String {
     let play_state = play_state_of(is_paused);
     format!(
@@ -53,7 +49,6 @@ fn turn_style_of(seconds: f64, direction: &str, is_paused: bool) -> String {
     )
 }
 
-/// A length as JavaScript prints it: a tiny one takes an exponent.
 fn number_text_of(value: f64) -> String {
     let size = value.abs();
     let is_tiny = size < MIN_PLAIN && size > 0.0;
@@ -79,36 +74,17 @@ fn path_class_of(path: bool) -> &'static str {
     ""
 }
 
-/// Items that turn round the centre of the box around them, which must be
-/// positioned, each staying upright. Under reduced motion they stay still.
 #[component]
 pub fn OrbitingCircles(
-    /// What turns, evenly spread round the circle.
     items: Vec<AnyView>,
-    /// The radius of the circle, in pixels.
-    #[prop(default = 120.0)]
-    radius: f64,
-    /// One turn, in seconds.
-    #[prop(default = 24.0)]
-    duration: f64,
-    /// How many times faster than `duration` the items turn.
-    #[prop(default = 1.0)]
-    speed: f64,
-    /// Turns the items the other way.
-    #[prop(optional)]
-    reverse: bool,
-    /// Where the first item starts, in degrees from the right.
-    #[prop(default = -90.0)]
-    start_angle: f64,
-    /// The side of the box each item takes, in pixels.
-    #[prop(default = 40.0)]
-    icon_size: f64,
-    /// Whether the circle itself shows.
-    #[prop(default = true)]
-    path: bool,
-    /// Holds the items where they are.
-    #[prop(into, optional)]
-    paused: Signal<bool>,
+    #[prop(default = 120.0)] radius: f64,
+    #[prop(default = 24.0)] duration: f64,
+    #[prop(default = 1.0)] speed: f64,
+    #[prop(optional)] reverse: bool,
+    #[prop(default = -90.0)] start_angle: f64,
+    #[prop(default = 40.0)] icon_size: f64,
+    #[prop(default = true)] path: bool,
+    #[prop(into, optional)] paused: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let directions = directions_of(reverse);

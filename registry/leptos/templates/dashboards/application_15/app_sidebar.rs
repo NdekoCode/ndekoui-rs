@@ -19,7 +19,6 @@ fn current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The one highlight of the active row. It travels from the old row to the new one.
 #[component]
 fn ActiveIndicator(group: TravelGroup) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -60,8 +59,6 @@ fn nav_row(
     }
 }
 
-/// The brand, the sections of the overview with a highlight that travels to the active one, and
-/// the person signed in.
 #[component]
 pub fn AppSidebar(
     #[prop(into)] active_id: Signal<SectionId>,

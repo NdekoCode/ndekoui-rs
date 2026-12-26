@@ -9,11 +9,9 @@ use super::parts::use_scene_play::use_scene_play;
 use crate::components::lib::agent_run::{SeriesSlot, series_color_of};
 use crate::components::ui::avatar::Avatar;
 
-/// The task the subtasks branch from, and the person who owns it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FlowTask {
     pub title: &'static str,
-    /// Their picture is drawn from this name.
     pub owner: &'static str,
 }
 
@@ -26,7 +24,6 @@ pub struct FlowSubtask {
     pub note_count: usize,
 }
 
-/// The person whose cursor moves a card.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FlowCursor {
     pub name: &'static str,
@@ -57,7 +54,6 @@ struct Beat {
     cursor: CursorState,
 }
 
-/// Where a card stands and how long it takes to get there.
 #[derive(Clone, Debug, PartialEq)]
 struct Pose {
     translate: String,
@@ -76,13 +72,10 @@ const ROW_PITCH_PX: usize = 56;
 
 const CARD_STAGGER_MS: u64 = 110;
 
-/// The branches to the subtasks start once the trunk is down, one after
-/// the other.
 const BRANCH_AFTER_MS: u64 = 200;
 
 const BRANCH_STAGGER_MS: u64 = 100;
 
-/// A card never lies quite straight once it is put down.
 const TILTS_DEG: [f64; 4] = [-1.2, 0.9, -0.7, 1.1];
 
 const REST: Beat = Beat {
@@ -147,8 +140,6 @@ const CURSOR_CLASS: &str = "pointer-events-none absolute left-5 z-10 h-12 w-[cal
 
 const TASK_CLASS: &str = "bg-card hairline-ring ring-border absolute top-0 left-0 flex h-14 w-[66%] items-center gap-2 rounded-xl px-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The round ends on the card in the air above its slot: the first frame,
-/// back at rest, is the drop.
 fn beats() -> Vec<SceneFrame<Beat>> {
     vec![
         SceneFrame {
@@ -227,8 +218,6 @@ fn settled_pose_of(is_shown: bool, tilt: f64) -> Pose {
     hidden_home("200ms")
 }
 
-/// The pose of the card the cursor moves. Hidden at home it goes back
-/// without a transition: it returns from the slot while nobody can see it.
 fn moved_pose_of(card: CardState, is_shown: bool, tilt: f64, carry: &str) -> Pose {
     match card {
         CardState::Held => Pose {
@@ -270,7 +259,6 @@ fn pose_style_of(pose: &Pose) -> String {
     format!("translate:{translate};rotate:{rotate};scale:{scale};transition-duration:{duration}")
 }
 
-/// Where the cursor is and how long it takes to get there.
 fn cursor_pose_of(cursor: CursorState, carry: &str) -> String {
     match cursor {
         CursorState::Near => "translate:0px 0px;transition-duration:700ms".to_string(),
@@ -298,8 +286,6 @@ fn is_still_in_list(card: CardState) -> bool {
     is_home || is_held
 }
 
-/// How far the last card travels to its slot: half the stage across, and
-/// up to the row its slot is on.
 fn carry_of(last_index: usize, slot_index: usize) -> String {
     let rows_up = last_index - slot_index;
     let up = rows_up * ROW_PITCH_PX;
@@ -367,14 +353,9 @@ fn NamedCursor(
     }
 }
 
-/// A task branches into its subtasks, drawn as cards on a short tree.
-/// A named cursor picks up the last card and carries it to the empty slot
-/// next to the one before. It holds off screen and in a hidden tab, and
-/// rests with the card in its slot under reduced motion.
 #[component]
 fn TaskFlow(
     task: FlowTask,
-    /// The cursor moves the last one into the empty slot.
     subtasks: &'static [FlowSubtask],
     cursor: FlowCursor,
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -547,8 +528,6 @@ const CURSOR: FlowCursor = FlowCursor {
     series: SeriesSlot::Five,
 };
 
-/// A launch task branching into three subtasks, a teammate moving the
-/// last one into the next slot.
 #[component]
 pub fn Illustration06() -> impl IntoView {
     view! { <TaskFlow task=TASK subtasks=&SUBTASKS cursor=CURSOR /> }

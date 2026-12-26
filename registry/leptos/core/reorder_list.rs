@@ -12,19 +12,14 @@ use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// How a row settles in its place.
 const SETTLE: Transition = Transition::spring(0.3, 0.0);
 
-/// How much of a pull past the list a row follows.
 const DRAG_ELASTIC: f64 = 0.08;
 
-/// A row lifts a little while it is held.
 const LIFTED: &str = "scale(1.02)";
 
 const AT_REST: &str = "none";
 
-/// The list runs down the page, where the writing direction turns no arrow
-/// round.
 const IS_RIGHT_TO_LEFT: bool = false;
 
 const LIST: &str = "flex flex-col gap-2";
@@ -50,13 +45,10 @@ fn lift_of(is_held: bool, reduces_motion: bool) -> &'static str {
     AT_REST
 }
 
-/// The row's `transition`, once it has been held: the server writes none.
 fn lift_settle_of(has_lifted: bool) -> Option<String> {
     has_lifted.then(|| SETTLE.css_timing().transition("transform"))
 }
 
-/// A dragged row stays above the others until it is back in its place, as
-/// `Reorder.Item` raises it.
 fn z_index_of(offset: Point) -> &'static str {
     let is_away = offset != Point { x: 0.0, y: 0.0 };
     if is_away {
@@ -72,7 +64,6 @@ fn tab_index_of(is_tab_stop: bool) -> &'static str {
     "-1"
 }
 
-/// The row a key was pressed on.
 fn row_of(event: &ev::KeyboardEvent) -> Option<HtmlElement> {
     let target = event.current_target()?;
     target.dyn_into::<HtmlElement>().ok()
@@ -85,7 +76,6 @@ fn sibling_of(row: &HtmlElement, is_before: bool) -> Option<Element> {
     row.next_element_sibling()
 }
 
-/// Carries the focus to the row next to `row` that stands at `target`.
 fn focus_neighbour(row: &HtmlElement, index: usize, target: usize) {
     let is_before = target < index;
     let neighbour = sibling_of(row, is_before);
@@ -95,8 +85,6 @@ fn focus_neighbour(row: &HtmlElement, index: usize, target: usize) {
     }
 }
 
-/// Gives the focus back to the element that has it, once the page has the
-/// new order. `is_moving` holds until then.
 fn keep_focus(is_moving: StoredValue<bool>) {
     let focused = document().active_element();
     is_moving.set_value(true);
@@ -109,21 +97,14 @@ fn keep_focus(is_moving: StoredValue<bool>) {
     });
 }
 
-/// What the list shares with its rows.
 #[derive(Clone, Copy)]
 struct ListContext {
     keys: Memo<Vec<String>>,
-    /// The key of the row focused last.
     active: RwSignal<Option<String>>,
-    /// The key of the row the tab key stops on.
     tab_stop: Memo<Option<String>>,
     area: DragArea,
-    /// A row that changes place leaves the page for a moment: that blur
-    /// keeps it picked up.
     is_moving: StoredValue<bool>,
-    /// Moves a row by its buttons, which announces the move.
     on_move: Callback<(usize, usize)>,
-    /// Moves a row by a drag or its keys.
     on_reorder: Callback<(usize, usize)>,
     on_press: Callback<()>,
     on_drag_end: Callback<PanInfo>,
@@ -149,8 +130,6 @@ fn ReorderRow(
     let count = Memo::new(move |_| list.keys.with(Vec::len));
     let is_first = Signal::derive(move || index.get() == 0);
     let is_last = Signal::derive(move || index.get() + 1 == count.get());
-    // Where the row stood when Space picked it up, for Escape to put it
-    // back.
     let grabbed_at = RwSignal::new(None::<usize>);
     let has_lifted = RwSignal::new(false);
     let lift = Callback::new(move |_: PanInfo| has_lifted.set(true));
@@ -284,33 +263,15 @@ fn ReorderRow(
     }
 }
 
-/// A list put in order by dragging its rows by their handle, with the move
-/// buttons, or from the keyboard. The caller holds the items. The other
-/// rows slide out of the way; under reduced motion they change place at
-/// once.
 #[component]
 pub fn ReorderList<T>(
-    /// The items, in order.
-    #[prop(into)]
-    items: Signal<Vec<T>>,
-    /// Runs with the items in their new order.
-    #[prop(into)]
-    on_reorder: Callback<Vec<T>>,
-    /// What tells an item from the others.
-    #[prop(into)]
-    get_key: Callback<T, String>,
-    /// The name of an item for screen readers.
-    #[prop(into)]
-    get_label: Callback<T, String>,
-    /// What the row of an item shows.
-    #[prop(into)]
-    render_item: Callback<T, AnyView>,
-    /// Classes for the list.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The name of the list for screen readers.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
+    #[prop(into)] items: Signal<Vec<T>>,
+    #[prop(into)] on_reorder: Callback<Vec<T>>,
+    #[prop(into)] get_key: Callback<T, String>,
+    #[prop(into)] get_label: Callback<T, String>,
+    #[prop(into)] render_item: Callback<T, AnyView>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
 ) -> impl IntoView
 where
     T: Clone + PartialEq + Send + Sync + 'static,
@@ -344,7 +305,6 @@ where
         let position = index + 1;
         announcement.set(format!("{label} moved to position {position} of {count}"));
     };
-    // The rows measure where they stand before the order changes.
     let change_order = move |from: usize, to: usize| {
         let current = items.get_untracked();
         let next = move_item(&current, from, to);
@@ -410,7 +370,6 @@ where
                 children=move |first| {
                     let key = get_key.run(first.clone());
                     let own_key = key.clone();
-                    // The item as the caller last gave it under this key.
                     let item = Memo::new(move |_| {
                         let listed = items.get();
                         let found = listed.into_iter().find(|item| {

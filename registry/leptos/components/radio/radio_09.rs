@@ -111,7 +111,6 @@ fn VisaMark() -> impl IntoView {
     }
 }
 
-/// Radio cards for saved cards, each led by its brand mark.
 #[component]
 pub fn Radio09() -> impl IntoView {
     let id = use_id();

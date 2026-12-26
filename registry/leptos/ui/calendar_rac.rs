@@ -54,7 +54,6 @@ fn today_dot_of(is_range: bool) -> String {
     cn(&[TODAY_DOT, TODAY_DOT_ON_SELECTION])
 }
 
-/// A day's class: the cell's own, a range's, then today's dot.
 fn cell_class(is_range: bool, day: CalendarCellDay) -> String {
     let today_dot = today_dot_of(is_range);
     let mut classes = vec![CELL];
@@ -80,7 +79,6 @@ fn CalendarGrid(#[prop(optional)] is_range: bool) -> impl IntoView {
     }
 }
 
-/// The root's class: `w-fit`, then the caller's.
 fn root_class(class: MaybeProp<String>) -> Signal<String> {
     Signal::derive(move || {
         let caller_class = class.get();
@@ -89,8 +87,6 @@ fn root_class(class: MaybeProp<String>) -> Signal<String> {
     })
 }
 
-/// A month grid to choose one day, with the buttons that turn the month.
-/// Inside a date picker it shows the picker's day, and a choice closes it.
 #[component]
 pub fn Calendar(
     #[prop(into, optional)] aria_label: MaybeProp<String>,
@@ -134,9 +130,6 @@ pub fn Calendar(
     }
 }
 
-/// A month grid to choose a range of days, with the buttons that turn the
-/// month. Inside a range picker it shows the picker's range, and a choice
-/// closes it.
 #[component]
 pub fn RangeCalendar(
     #[prop(into, optional)] aria_label: MaybeProp<String>,

@@ -51,7 +51,6 @@ const TRAVEL: Transition = Transition::spring(0.35, 0.0);
 
 const INSTANT: Transition = Transition::Instant;
 
-/// motion's own transition for opacity, as the note line gives none.
 const OPACITY_DEFAULT: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const FADED: Target = Target {
@@ -86,7 +85,6 @@ fn travel_of(should_reduce_motion: bool) -> Transition {
     TRAVEL
 }
 
-/// The travel group of a note line: one per line, as its `layoutId`.
 fn travel_group_of(groups: &[TravelGroup; 4], line: NoteLine) -> TravelGroup {
     let mut lines = NOTES.iter();
     let index = lines.position(|note| note.id == line.id);
@@ -104,7 +102,6 @@ fn index_of_line(notes: &[NoteLine], line: NoteLine) -> Option<usize> {
     lines.position(|note| note.id == line.id)
 }
 
-/// The buttons of the note rows, in order.
 fn note_buttons_of(list: &Element) -> Vec<Element> {
     let mut buttons = Vec::new();
     let mut row = list.first_element_child();
@@ -119,7 +116,6 @@ fn note_buttons_of(list: &Element) -> Vec<Element> {
     buttons
 }
 
-/// Focuses the note button at `index`, or the last one.
 fn focus_note_button(section: &Element, index: usize) {
     let list = section.query_selector("ul");
     let Some(list) = list.ok().flatten() else {
@@ -179,7 +175,6 @@ fn SubtaskRow(line: ConvertedLine, travel: TravelGroup) -> impl IntoView {
     }
 }
 
-/// Measures both lists where they stand, before a note becomes a sub-task.
 fn slide_lists(slides: [LayoutSlide; 2], should_reduce_motion: bool) {
     let transition = travel_of(should_reduce_motion);
     for slide in slides {
@@ -187,8 +182,6 @@ fn slide_lists(slides: [LayoutSlide; 2], should_reduce_motion: bool) {
     }
 }
 
-/// Notes that become sub-tasks: the line travels from the notes to the
-/// sub-tasks, and the rows around it slide to their new places.
 #[component]
 pub fn Subtask07() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -204,7 +197,6 @@ pub fn Subtask07() -> impl IntoView {
     let has_converted = move || converted.with(|lines| !lines.is_empty());
     let converted_count = Signal::derive(move || converted.with(Vec::len));
     let empty_note = use_presence(has_no_notes, EMPTY_NOTE_FADE);
-    // Effects run after the page shows the new notes.
     Effect::new(move |_| {
         let index = focus_index.get();
         notes.track();

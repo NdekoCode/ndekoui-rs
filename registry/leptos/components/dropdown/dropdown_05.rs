@@ -10,7 +10,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenuItemVariant, DropdownMenuSeparator, DropdownMenuTrigger,
 };
 
-/// Each group of actions opens with a short label.
 #[component]
 pub fn Dropdown05() -> impl IntoView {
     let class = cn(&[&button_variants(

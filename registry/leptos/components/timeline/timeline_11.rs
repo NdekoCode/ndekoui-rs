@@ -89,8 +89,6 @@ fn Schedule(orientation: Orientation) -> impl IntoView {
     }
 }
 
-/// A launch schedule that lies along a line when its piece is wide and
-/// stacks when it is narrow.
 #[component]
 pub fn Timeline11() -> impl IntoView {
     let narrow = move || view! { <Schedule orientation=Orientation::Vertical /> };

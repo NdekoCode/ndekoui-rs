@@ -51,7 +51,6 @@ const PREFERENCES: [Preference; 5] = [
     },
 ];
 
-/// Whether each kind of notification is on.
 #[derive(Clone, Copy, PartialEq)]
 struct Enabled {
     mention: bool,
@@ -133,8 +132,6 @@ fn clear_timer(timer: StoredValue<Option<TimeoutHandle>>) {
     }
 }
 
-/// Saving at each change, then saved once the last change has waited
-/// `SAVE_DELAY_MS`.
 fn use_save_state() -> (Signal<SaveState>, Callback<()>) {
     let state = RwSignal::new(SaveState::Idle);
     let timer = StoredValue::new(None::<TimeoutHandle>);
@@ -153,7 +150,6 @@ fn use_save_state() -> (Signal<SaveState>, Callback<()>) {
     (state.into(), save)
 }
 
-/// One kind of notification with the switch that turns it on or off.
 #[component]
 fn PreferenceRow(
     preference: Preference,
@@ -197,7 +193,6 @@ fn PreferenceRow(
     }
 }
 
-/// The kinds of notification to receive, saved as soon as one changes.
 #[component]
 pub fn Notification30() -> impl IntoView {
     let title_id = use_id();

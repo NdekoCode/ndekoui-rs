@@ -18,7 +18,6 @@ const HIDDEN_COUNT: &str = "bg-muted text-muted-foreground ring-background -ml-1
 
 const PAGE_ICON: &str = "text-muted-foreground size-4 shrink-0";
 
-/// The first faces of the team, then how many more there are.
 #[component]
 fn AvatarStack(people: &'static [Person]) -> impl IntoView {
     let shown_count = people.len().min(STACK_LIMIT);
@@ -39,8 +38,6 @@ fn AvatarStack(people: &'static [Person]) -> impl IntoView {
     }
 }
 
-/// The bar above every page: the way to the sidebar, where the page sits, the team and
-/// what the page passes in (the inbox bell).
 #[component]
 pub fn TopBar(
     #[prop(into)] page: Signal<&'static NavItem>,

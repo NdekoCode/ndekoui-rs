@@ -45,8 +45,6 @@ const SECTION: &str = "bg-card dark:bg-foreground/[0.03] flex flex-col gap-4 rou
 
 const STATUS: &str = "flex min-h-6 items-center gap-2 text-[13px] transition-colors duration-200";
 
-/// The item of the row `key`: the latest while it is in the list, the last
-/// one while it leaves.
 fn item_in<K, T>(list: &PresenceList<K, T>, key: &K) -> Option<T>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -57,8 +55,6 @@ where
     row.map(|row| row.item)
 }
 
-/// The edge takes the colour of the editor the card waits for, and keeps
-/// it once connected.
 fn edge_of(is_lit: bool) -> &'static str {
     if is_lit {
         return "ring-2 ring-(--edge)";
@@ -66,7 +62,6 @@ fn edge_of(is_lit: bool) -> &'static str {
     "hairline-ring ring-border"
 }
 
-/// An editor with one list of servers has no project choice to offer.
 fn shown_scope_of(editor: &Editor, scope: Scope) -> Scope {
     if editor.scope_note.is_some() {
         return Scope::Everywhere;
@@ -125,9 +120,6 @@ fn status_glyph_of(connection: Connection) -> AnyView {
     }
 }
 
-/// Adding an MCP server to an editor: pick the editor and where the server
-/// runs, copy the config it reads, and the card waits for the editor's
-/// first connection.
 #[component]
 pub fn AgentOps05() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

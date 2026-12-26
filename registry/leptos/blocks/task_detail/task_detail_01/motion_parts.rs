@@ -50,8 +50,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Rows that arrive or leave a list: their height opens and closes so the
-/// rows after them slide.
 pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -103,8 +101,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// Lets a key's content follow its signals while the key is the current
-/// one, and holds it still once the key changes.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -113,7 +109,6 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// An icon or a short label that becomes another one in place.
 #[component]
 pub fn Swap(
     #[prop(into)] swap_key: Signal<String>,
@@ -143,7 +138,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(
     row_key: String,
@@ -155,13 +149,10 @@ fn SwapRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the key changes, before the content's own effects,
-    // so the leaving content never draws the next key's state.
     ImmediateEffect::new_scoped(move || {
         let is_current = swap_key.with(|current| *current == row_key);
         follow_or_hold(&held_owner, is_current);
     });
-    // The content draws under its own owner, so its effects hold with it.
     let content_view = content_owner.with(|| content());
     let drawn = OwnedView::new_with_owner(content_view, content_owner);
     view! {

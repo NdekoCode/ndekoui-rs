@@ -19,7 +19,6 @@ fn month_of(month: &str) -> &'static str {
     name.copied().unwrap_or_default()
 }
 
-/// An ISO date as `d MMM yyyy` writes it: `28 Oct 2026`.
 fn readable_date_of(iso_date: &str) -> String {
     let mut parts = iso_date.split('-');
     let year = parts.next().unwrap_or_default();
@@ -30,13 +29,10 @@ fn readable_date_of(iso_date: &str) -> String {
     format!("{day_number} {month_name} {year}")
 }
 
-/// The id of a release's entry, which "Load more" focuses.
 pub fn release_anchor_of(version: &str) -> String {
     format!("changelog-01-release-{version}")
 }
 
-/// One release: its date and version beside its title, kinds of change,
-/// summary and list of changes.
 #[component]
 pub fn ReleaseEntry(release: Release) -> impl IntoView {
     let readable_date = readable_date_of(release.date);

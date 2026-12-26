@@ -9,7 +9,6 @@ const ITEM: &str = concat!(
     "data-pressed:bg-primary data-pressed:text-primary-foreground",
 );
 
-/// Four joined primary toggles where one alignment stays selected.
 #[component]
 pub fn Button32() -> impl IntoView {
     let alignment = RwSignal::new(vec!["center".to_string()]);

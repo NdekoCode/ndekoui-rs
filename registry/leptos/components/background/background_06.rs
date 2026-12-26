@@ -15,22 +15,17 @@ use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_
 use crate::components::lib::demonstration::{PRESS_LEAD_MS, pressed_quiet_of, use_press};
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// The light rises from the foot of the band as a dome.
 const DOME: &str = "ellipse 50% 100% at 50% 100%";
 
 const HOST_CLASS: &str =
     "pointer-events-none absolute inset-0 overflow-hidden transition-colors duration-500";
 
-/// A transform an element swings between, there and back, forever.
 struct Swing {
     from: &'static str,
     to: &'static str,
     period_ms: f64,
 }
 
-/// A layer of light: its box, how strong it is, the drift of its box and
-/// the breath of its light. Their periods differ, so the floor never moves
-/// in step.
 struct Layer {
     box_style: &'static str,
     strength: f64,
@@ -69,7 +64,6 @@ const LAYERS: [Layer; 2] = [
     },
 ];
 
-/// A wave is a ring of the hue that grows from the foot of the band.
 const WAVE_IMAGE: &str = "radial-gradient(ellipse 50% 100% at 50% 100%, transparent 58%, color-mix(in oklab, currentColor 30%, transparent) 80%, transparent)";
 
 const WAVE_CLASS: &str = "absolute bottom-0 -ml-[70%] h-full w-[140%] origin-bottom opacity-0";
@@ -80,22 +74,18 @@ const WAVE_MS: f64 = 1600.0;
 
 const WAVE_EASE: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// Under reduced motion a wave does not grow: it shows in place and fades.
 const STILL_WAVE_FRAMES: &str = r#"[{"transform":"scale(0.7)","opacity":0},{"transform":"scale(0.7)","opacity":1,"offset":0.3},{"transform":"scale(0.7)","opacity":0}]"#;
 
 const STILL_WAVE_MS: f64 = 900.0;
 
-/// The waves on the floor at once: a new one past this drops the oldest.
 const MAX_WAVES: usize = 4;
 
-/// A wave on the floor: its number, its animation and its element.
 struct Wave {
     id: u64,
     run: JsValue,
     element: Element,
 }
 
-/// The waves on the floor, oldest first, and the number of the next one.
 #[derive(Default)]
 struct Waves {
     live: Vec<Wave>,
@@ -229,8 +219,6 @@ fn send_wave(host: &Element, waves: StoredWaves, across: f64, should_reduce_moti
     });
 }
 
-/// What sends a wave across a light floor from outside it, as React's
-/// imperative handle.
 #[derive(Clone, Copy)]
 struct LightFloorHandle {
     pulse: StoredValue<Option<Callback<f64>>>,
@@ -242,8 +230,6 @@ impl LightFloorHandle {
         Self { pulse }
     }
 
-    /// Sends a wave from `x`, a share of the width from 0 to 1. Nothing
-    /// is sent while the floor does not show.
     fn pulse(&self, x: f64) {
         let pulse = self.pulse.get_value();
         if let Some(pulse) = pulse {
@@ -252,7 +238,6 @@ impl LightFloorHandle {
     }
 }
 
-/// A side of the band a press comes from.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Side {
     Left,
@@ -286,8 +271,6 @@ const SPOTS: [Spot; 3] = [
 
 const BETWEEN_PULSES_MS: f64 = 1700.0;
 
-/// A floor of light that answers a press: each button sends a wave from
-/// its side, and the band presses them in turn while nobody else does.
 #[component]
 pub fn Background06() -> impl IntoView {
     let floor = LightFloorHandle::new();
@@ -335,26 +318,16 @@ pub fn Background06() -> impl IntoView {
     }
 }
 
-/// A floor of light that rises from the foot of a band, drifting and
-/// breathing, where a pulse sends a wave across it from the point it came
-/// from. The light moves by transforms alone. It fills its parent, which
-/// must be positioned. Under reduced motion the floor rests, and a wave
-/// shows in place and fades.
 #[component]
 fn LightFloor(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// Takes the pulse of the floor, for the band to send waves.
-    #[prop(optional)]
-    handle: Option<LightFloorHandle>,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(optional)] handle: Option<LightFloorHandle>,
 ) -> impl IntoView {
     let host = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let loops = use_loops(host);
     let waves: StoredWaves = StoredValue::new_local(Waves::default());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let reduce = should_reduce_motion.get();
         let Some(element) = host.get() else {

@@ -57,7 +57,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A primary pill slides between tabs that carry an icon.
 #[component]
 pub fn Tabs09() -> impl IntoView {
     let tabs = move || {

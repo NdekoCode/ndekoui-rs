@@ -12,20 +12,17 @@ const LAND_EASING: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 const BAR: &str = "[data-bar]";
 
-/// The animations of a ring's bars and the pace they play at.
 pub struct RingLoops {
     pub animations: Vec<JsValue>,
     pub pace: i32,
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Calls the method `name` of `object` with `argument`, when it has one.
 fn call_method(object: &JsValue, name: &str, argument: &JsValue) {
     let Some(method) = method_of(object, name) else {
         return;
@@ -39,9 +36,6 @@ fn property_of(object: &JsValue, name: &str) -> JsValue {
     found.unwrap_or(JsValue::UNDEFINED)
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON. `forever`
-/// repeats it without end, as `iterations: Infinity`, which JSON cannot
-/// write. It is `None` when the page refuses them.
 fn animate(element: &Element, keyframes: &str, options: &str, forever: bool) -> Option<JsValue> {
     let keyframes = JSON::parse(keyframes).ok()?;
     let options = JSON::parse(options).ok()?;
@@ -70,9 +64,6 @@ fn bars_of(root: &Element) -> Vec<Element> {
     bars
 }
 
-/// One animation per bar on transform and opacity, all with the same
-/// keyframes: the browser's own animation engine plays them, so the page
-/// does no work per frame.
 pub fn start_ring_loops(root: &Element, spec: RingSpec) -> RingLoops {
     let keyframes = lap_keyframes_of(spec);
     let keyframes = keyframes_json_of(&keyframes);
@@ -91,8 +82,6 @@ pub fn start_ring_loops(root: &Element, spec: RingSpec) -> RingLoops {
     }
 }
 
-/// Every bar changes speed in the same task, so the peak keeps its shape
-/// while the lap gets faster or slower.
 pub fn set_lap_pace(loops: &mut RingLoops, pace: i32) {
     if pace == loops.pace {
         return;
@@ -105,8 +94,6 @@ pub fn set_lap_pace(loops: &mut RingLoops, pace: i32) {
     }
 }
 
-/// A cancelled animation is left alone: playing or even pausing it would
-/// bring it back and hold its bar in a pose its ring has already left.
 fn is_cancelled(animation: &JsValue) -> bool {
     let state = property_of(animation, "playState");
     state.as_string().as_deref() == Some("idle")
@@ -134,7 +121,6 @@ pub fn cancel_all(animations: &[JsValue]) {
     }
 }
 
-/// A bar's transform and opacity as the page draws them now.
 struct Pose {
     transform: String,
     opacity: String,
@@ -188,10 +174,6 @@ fn pose_json_of(pose: &Pose) -> String {
     format!(r#"{{"transform":{transform:?},"opacity":{opacity:?}}}"#)
 }
 
-/// From the pose its lap left it in, each bar glides back to its resting
-/// style, then lets go. The poses are read together, then the laps are
-/// dropped, then the resting poses are read together, so the page
-/// restyles twice whatever the number of bars.
 pub fn land_all(animations: &[JsValue]) {
     let landings = landings_of(animations);
     cancel_all(animations);

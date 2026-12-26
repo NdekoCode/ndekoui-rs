@@ -23,43 +23,30 @@ const DEFAULT_SQUARE: f64 = 4.0;
 
 const DEFAULT_GAP: f64 = 4.0;
 
-/// A square outside the word never gets darker than this: the grid stays a
-/// texture behind text.
 const DEFAULT_CEILING: f64 = 0.3;
 
-/// A square of the word sits between these two, so the word reads by
-/// opacity alone.
 const WORD_FLOOR: f64 = 0.55;
 
 const WORD_CEILING: f64 = 0.9;
 
 const FLICKER_MS: f64 = 520.0;
 
-/// The share of the squares that start a flicker each second: a few at a
-/// time.
 const FLICKER_RATE: f64 = 0.04;
 
-/// A new word surfaces over this long: each of its squares starts at its
-/// own moment.
 const WORD_SPREAD_MS: f64 = 700.0;
 
-/// The word is set this tall, as a share of the rows, and narrowed to fit
-/// this share of the columns.
 const WORD_HEIGHT_SHARE: f64 = 0.44;
 
 const WORD_WIDTH_SHARE: f64 = 0.86;
 
 const WORD_WEIGHT: u32 = 600;
 
-/// How much ink a pixel of the word needs for its square to belong to the
-/// word, out of 255.
 const INK_THRESHOLD: u8 = 110;
 
 const ALPHA_OFFSET: usize = 3;
 
 const CHANNELS: usize = 4;
 
-/// Below this a square is not drawn at all.
 const FAINT: f64 = 0.004;
 
 const SEED: u32 = 20_261_112;
@@ -74,13 +61,10 @@ struct GridOptions {
     word_at: f64,
 }
 
-/// The squares, the level each one shows, and the flickers on their way.
 struct Grid {
     square: f64,
     gap: f64,
     pitch: f64,
-    /// The margin wiped around a square, so no rim is left on a screen of
-    /// uneven density.
     bleed: f64,
     ceiling: f64,
     word_at: f64,
@@ -96,15 +80,11 @@ struct Grid {
     to: Vec<f64>,
     starts_at: Vec<f64>,
     is_busy: Vec<bool>,
-    /// The squares in the middle of a flicker, packed at the start of the
-    /// list.
     busy: Vec<usize>,
     busy_count: usize,
     is_word: Vec<bool>,
     word: String,
     has_shown_word: bool,
-    /// Flickers owed by the rate and not started yet: the rate rarely gives
-    /// a whole number a frame.
     owed: f64,
     random: Box<dyn FnMut() -> f64>,
 }
@@ -147,8 +127,6 @@ fn grid_of(options: GridOptions) -> Grid {
     }
 }
 
-/// A level for one square: high inside the word, low and mostly dim
-/// outside it.
 fn level_for(grid: &mut Grid, index: usize) -> f64 {
     let roll = (grid.random)();
     let is_in_word = grid.is_word[index];
@@ -171,7 +149,6 @@ fn set_text(pen: &JsValue, property: &str, value: &str) {
     let _ = Reflect::set(pen, &key, &value);
 }
 
-/// Calls the method `name` of `pen` with `arguments`.
 fn call(pen: &JsValue, name: &str, arguments: &Array) -> Option<JsValue> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(pen, &key).ok()?;
@@ -188,7 +165,6 @@ fn numbers_of(values: &[f64]) -> Array {
     arguments
 }
 
-/// The 2D context of a sheet `columns` pixels wide and `rows` tall.
 fn sheet_pen_of(columns: usize, rows: usize) -> Option<JsValue> {
     let sheet = document().create_element("canvas").ok()?;
     let sheet: HtmlCanvasElement = sheet.dyn_into().ok()?;
@@ -219,7 +195,6 @@ fn fill_text(pen: &JsValue, word: &str, x: f64, y: f64) {
     let _ = call(pen, "fillText", &arguments);
 }
 
-/// The channels of every pixel of the sheet, four a pixel.
 fn pixels_of(pen: &JsValue, columns: usize, rows: usize) -> Vec<u8> {
     let width = columns as f64;
     let height = rows as f64;
@@ -237,9 +212,6 @@ fn pixels_of(pen: &JsValue, columns: usize, rows: usize) -> Vec<u8> {
     pixels.to_vec()
 }
 
-/// The word, as one pixel a square: it is drawn as text on a sheet as
-/// large as the grid, in the face the canvas inherits, and a square belongs
-/// to the word where its pixel took enough ink.
 fn read_word(grid: &Grid) -> Vec<bool> {
     let columns = grid.columns;
     let rows = grid.rows;
@@ -279,8 +251,6 @@ fn read_word(grid: &Grid) -> Vec<bool> {
     mask
 }
 
-/// Starts a square on its way to a new level. A square already on its way
-/// heads for the new one.
 fn begin_flicker(grid: &mut Grid, index: usize, starts_at: f64) {
     grid.from[index] = grid.level[index];
     grid.to[index] = level_for(grid, index);
@@ -302,9 +272,6 @@ fn settle_levels(grid: &mut Grid) {
     grid.is_busy.fill(false);
 }
 
-/// The squares that enter or leave the word change level. The first word,
-/// and any word under reduced motion, is there at once. A later word
-/// surfaces: each square starts at its own moment.
 fn take_word(grid: &mut Grid, now: f64) {
     let mask = read_word(grid);
     let is_at_once = grid.is_still || !grid.has_shown_word;
@@ -331,8 +298,6 @@ fn count_along(length: f64, grid: &Grid) -> usize {
     count.max(0.0) as usize
 }
 
-/// The grid is centred in the box on whole pixels, so every square has
-/// crisp edges.
 fn offset_of(length: f64, count: usize, grid: &Grid) -> f64 {
     let pitched = count as f64 * grid.pitch;
     let spanned = pitched - grid.gap;
@@ -401,8 +366,6 @@ fn draw_grid(grid: &Grid, surface: &Surface) {
     }
 }
 
-/// A few squares, picked at random, start towards a new level. One
-/// already on its way is left alone.
 fn start_flickers(grid: &mut Grid, seconds: f64, now: f64) {
     let count = grid.level.len();
     let per_second = count as f64 * FLICKER_RATE;
@@ -419,8 +382,6 @@ fn start_flickers(grid: &mut Grid, seconds: f64, now: f64) {
     }
 }
 
-/// Moves one square along its flicker and draws it. It answers whether the
-/// flicker has ended.
 fn advance_square(pen: &Pen, grid: &mut Grid, index: usize, now: f64) -> bool {
     let age = now - grid.starts_at[index];
     if age < 0.0 {
@@ -434,8 +395,6 @@ fn advance_square(pen: &Pen, grid: &mut Grid, index: usize, now: f64) -> bool {
     progress == 1.0
 }
 
-/// Only the squares in the middle of a flicker are drawn. One that has
-/// ended leaves the list.
 fn advance_flickers(pen: &Pen, grid: &mut Grid, now: f64) {
     let mut slot = 0;
     while slot < grid.busy_count {
@@ -495,13 +454,10 @@ impl Scene for Grid {
 
 const WORDS: [&str; 3] = ["ndeko", "quiet", "fields"];
 
-/// The word sits above the middle of the band, clear of the headline at
-/// its foot.
 const WORD_AT: f64 = 0.38;
 
 const WORD_HOLD_MS: f64 = 3600.0;
 
-/// The control the demonstration presses.
 const NEXT: &str = "next";
 
 fn word_of(round: usize) -> &'static str {
@@ -509,8 +465,6 @@ fn word_of(round: usize) -> &'static str {
     WORDS[index]
 }
 
-/// A grid where a new word surfaces square by square, with a button that
-/// sets the next word. The band presses it while nobody else does.
 #[component]
 pub fn Background05() -> impl IntoView {
     let round = RwSignal::new(0_usize);
@@ -542,35 +496,15 @@ pub fn Background05() -> impl IntoView {
     }
 }
 
-/// A grid of small squares that flicker under a low ceiling, a few at a
-/// time, on one canvas. A word can be set into it: its squares sit higher,
-/// and a new word surfaces square by square. Only the squares in the
-/// middle of a flicker are drawn. It fills its parent, which must be
-/// positioned. Under reduced motion the grid stands still, the word in it.
 #[component]
 fn FlickeringGrid(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. The
-    /// squares wear it.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// The side of a square, in pixels.
-    #[prop(default = DEFAULT_SQUARE)]
-    size: f64,
-    /// The space between two squares, in pixels.
-    #[prop(default = DEFAULT_GAP)]
-    gap: f64,
-    /// The darkest a square outside the word gets, from 0 to 1.
-    #[prop(default = DEFAULT_CEILING)]
-    max_opacity: f64,
-    /// A word whose squares sit higher than the rest. It reads by opacity
-    /// alone.
-    #[prop(into, default = Signal::stored(String::new()))]
-    word: Signal<String>,
-    /// Where the middle of the word sits down the grid, from 0 at the top
-    /// to 1 at the bottom.
-    #[prop(default = 0.5)]
-    word_at: f64,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(default = DEFAULT_SQUARE)] size: f64,
+    #[prop(default = DEFAULT_GAP)] gap: f64,
+    #[prop(default = DEFAULT_CEILING)] max_opacity: f64,
+    #[prop(into, default = Signal::stored(String::new()))] word: Signal<String>,
+    #[prop(default = 0.5)] word_at: f64,
 ) -> impl IntoView {
     let options = GridOptions {
         size,
@@ -581,7 +515,6 @@ fn FlickeringGrid(
     let grid = Rc::new(RefCell::new(grid_of(options)));
     let scene: SharedScene = grid.clone();
     let stage = use_stage_handle();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let shown = word.get();
         grid.borrow_mut().set_word(&shown);

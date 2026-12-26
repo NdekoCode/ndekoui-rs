@@ -16,16 +16,12 @@ use super::use_focus_later::focus_node;
 use super::use_viewport::Viewport;
 use super::viewport::{MAX_ZOOM, MIN_ZOOM};
 
-/// The dots are drawn once on a layer large enough for the smallest zoom, then only moved.
 fn grid_style() -> String {
     let spare = GRID_CELL * MAX_ZOOM * 2.0;
     let size = format!("calc((100% + {spare}px) / {MIN_ZOOM})");
     format!("width:{size};height:{size};background-size:{GRID_CELL}px {GRID_CELL}px")
 }
 
-/// The frame clips its plane without being a scroll container. A step that takes the focus outside
-/// a frame that hides its overflow would scroll it, and the plane would no longer sit where the view
-/// says. The plane stays hidden until the frame has been measured, so it never shows at the wrong place.
 const FRAME: &str = "focus-visible:ring-ring/25 relative min-h-0 min-w-0 flex-1 cursor-grab touch-none self-stretch overflow-clip outline-none select-none focus-visible:ring-[3px] focus-visible:ring-inset active:cursor-grabbing [&:not([data-ready])_[data-plane]]:invisible";
 
 #[derive(Clone, Copy)]
@@ -52,7 +48,6 @@ fn history_key_of(event: &ev::KeyboardEvent) -> Option<HistoryKey> {
     Some(HistoryKey::Undo)
 }
 
-/// A step that waits shows its card beside it: the two have to be in view together.
 fn box_with_card(step_box: Box, viewport: Viewport) -> Box {
     let Some(frame) = viewport.frame_ref.get_untracked() else {
         return step_box;
@@ -75,7 +70,6 @@ fn box_with_card(step_box: Box, viewport: Viewport) -> Box {
     }
 }
 
-/// The points where a step can be added that the keyboard reaches after one step, or on their own.
 fn inserts_after(layout: &FlowLayout, after_id: Option<&str>) -> Vec<InsertPoint> {
     let found = layout
         .inserts
@@ -84,7 +78,6 @@ fn inserts_after(layout: &FlowLayout, after_id: Option<&str>) -> Vec<InsertPoint
     found.cloned().collect()
 }
 
-/// A step of the list with its place on the plane and the points that hang from it.
 #[derive(Clone, PartialEq)]
 struct Row {
     placed: Placed,
@@ -123,9 +116,6 @@ fn is_id(current: &Option<String>, id: &str) -> bool {
     current.as_deref() == Some(id)
 }
 
-/// The plane of the flow in its frame. The frame is a group named after the workflow and the steps
-/// are a list of buttons in the order of the flow, so the plan reads without the picture. It draws
-/// again when what it shows changes, never while the settings of a step are typed.
 #[component]
 pub fn Canvas(
     #[prop(into)] workflow: Signal<Workflow>,
@@ -159,7 +149,6 @@ pub fn Canvas(
     let frame_label =
         move || workflow.with(|workflow| format!("{}, workflow canvas", workflow.name));
 
-    // A session that starts again goes back to the opening view. A new run is followed again.
     Effect::new(move |previous: Option<u32>| {
         let current = token.get();
         let Some(before) = previous else {

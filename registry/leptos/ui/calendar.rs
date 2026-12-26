@@ -50,8 +50,6 @@ fn nav_button() -> String {
     cn(&[&variant_classes, NAV_BUTTON_TONE])
 }
 
-/// The calendar's own class for `part`, none where react-day-picker's
-/// `rdp-` class stays.
 fn default_class_of(part: DayPickerPart) -> Option<String> {
     let class = match part {
         DayPickerPart::Months => MONTHS,
@@ -75,8 +73,6 @@ fn default_class_of(part: DayPickerPart) -> Option<String> {
     Some(class.to_string())
 }
 
-/// The calendar's classes, each caller's class merged after the calendar's
-/// own for its part.
 fn merged_class_names(overrides: &[(DayPickerPart, String)]) -> DayPickerClassNames {
     let mut names = DayPickerClassNames::default();
     for part in DayPickerPart::ALL {
@@ -101,9 +97,6 @@ fn calendar_chevron(props: ChevronProps) -> AnyView {
     }
 }
 
-/// A month grid to pick a day, several days or a range, with the days of
-/// the months around shown by default. `class_names` adds classes to the
-/// calendar's own, part by part.
 #[component]
 pub fn Calendar(
     #[prop(into, optional)] mode: MaybeProp<DayPickerMode>,

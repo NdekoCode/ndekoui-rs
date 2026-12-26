@@ -42,8 +42,6 @@ const WAREHOUSE_LOG: [LogEntry; 4] = [
 
 const LOG_CARD: &str = "bg-card hairline-ring ring-border w-full max-w-md rounded-xl py-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The log has no rail: each row gives back the room the timeline keeps
-/// for one.
 const LOG_ROW: &str = concat!(
     "flex-row gap-2.5 px-4 py-2.5 ",
     "group-data-[orientation=vertical]/timeline:ms-0 group-data-[orientation=vertical]/timeline:not-last:pb-2.5",
@@ -65,8 +63,6 @@ fn tone_word_of(tone: Tone) -> &'static str {
     }
 }
 
-/// The dot sits in a box as tall as one line of text, so it stays on the
-/// first line of a long message.
 #[component]
 fn ToneDot(tone: Tone) -> impl IntoView {
     let color = tone_dot_of(tone);
@@ -99,8 +95,6 @@ fn entry_of(entry: &'static LogEntry, step: u32) -> impl IntoView + use<> {
     }
 }
 
-/// A warehouse log in a card: a colored dot per entry and its time, no
-/// rail.
 #[component]
 pub fn Timeline09() -> impl IntoView {
     let entries = move || {

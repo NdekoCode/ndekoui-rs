@@ -1,7 +1,3 @@
-//! A command menu: a search field over grouped commands that the search
-//! filters and ranks, as ndekoui's `command` draws cmdk's `Command`, alone
-//! or in a dialog.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::command::{
@@ -40,15 +36,10 @@ fn classes_with(
     }
 }
 
-/// The menu.
 #[component]
 pub fn Command(
-    /// Classes added to the menu's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The menu's name for screen readers.
-    #[prop(into, optional)]
-    label: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] label: String,
     children: Children,
 ) -> impl IntoView {
     let classes = classes_with(COMMAND, class);
@@ -59,24 +50,13 @@ pub fn Command(
     }
 }
 
-/// The menu in a dialog, opened without motion, as a command palette.
 #[component]
 pub fn CommandDialog(
-    /// Whether the dialog is open, for a dialog the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Runs when the dialog opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// The dialog's title, for screen readers.
-    #[prop(into, optional, default = "Command palette".into())]
-    title: String,
-    /// The dialog's description, for screen readers.
-    #[prop(into, optional, default = "Search for a command to run.".into())]
-    description: String,
-    /// Classes added to the dialog's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional, default = "Command palette".into())] title: String,
+    #[prop(into, optional, default = "Search for a command to run.".into())] description: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let content_class = classes_with(DIALOG_CONTENT, class);
@@ -100,25 +80,13 @@ pub fn CommandDialog(
     }
 }
 
-/// The search field, after a magnifier.
 #[component]
 pub fn CommandInput(
-    /// Classes added to the field's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The text shown while the field is empty.
-    #[prop(into, optional)]
-    placeholder: MaybeProp<String>,
-    /// The search, when the caller holds it.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Called with each search typed.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// The field's name for screen readers, on the field itself rather than
-    /// on its wrapper.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] placeholder: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
 ) -> impl IntoView {
     let classes = classes_with(INPUT, class);
     view! {
@@ -136,12 +104,9 @@ pub fn CommandInput(
     }
 }
 
-/// The scrolling list of commands.
 #[component]
 pub fn CommandList(
-    /// Classes added to the list's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = classes_with(LIST, class);
@@ -152,12 +117,9 @@ pub fn CommandList(
     }
 }
 
-/// What shows while no command matches.
 #[component]
 pub fn CommandEmpty(
-    /// Classes added to the line's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let classes = classes_with(EMPTY, class);
@@ -168,18 +130,11 @@ pub fn CommandEmpty(
     }
 }
 
-/// Commands under a heading.
 #[component]
 pub fn CommandGroup(
-    /// The heading.
-    #[prop(into, optional)]
-    heading: Option<String>,
-    /// Whether the group shows whatever the search.
-    #[prop(optional)]
-    force_mount: bool,
-    /// Classes added to the group's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] heading: Option<String>,
+    #[prop(optional)] force_mount: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = classes_with(GROUP, class);
@@ -195,15 +150,10 @@ pub fn CommandGroup(
     }
 }
 
-/// A line between groups.
 #[component]
 pub fn CommandSeparator(
-    /// Whether the line stays while the search has text.
-    #[prop(optional)]
-    always_render: bool,
-    /// Classes added to the line's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] always_render: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let classes = classes_with(MENU_SEPARATOR, class);
     view! {
@@ -215,24 +165,13 @@ pub fn CommandSeparator(
     }
 }
 
-/// A command.
 #[component]
 pub fn CommandItem(
-    /// The value the search reads, else the item's text.
-    #[prop(into, optional)]
-    value: Option<String>,
-    /// Whether the command is off.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Whether the command shows whatever the search.
-    #[prop(optional)]
-    force_mount: bool,
-    /// Runs when the command is chosen.
-    #[prop(into, optional)]
-    on_select: Option<Callback<String>>,
-    /// Classes added to the item's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] value: Option<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(optional)] force_mount: bool,
+    #[prop(into, optional)] on_select: Option<Callback<String>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = classes_with(ITEM, class);
@@ -250,12 +189,9 @@ pub fn CommandItem(
     }
 }
 
-/// The key that runs a command, at the end of its line.
 #[component]
 pub fn CommandShortcut(
-    /// Classes added to the key's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = classes_with(SHORTCUT, class);

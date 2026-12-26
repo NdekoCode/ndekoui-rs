@@ -15,7 +15,6 @@ fn is_send_key(event: &ev::KeyboardEvent) -> bool {
     is_command && is_enter
 }
 
-/// Lets go of the field the key was typed in.
 fn blur_target(event: &ev::KeyboardEvent) {
     let Some(target) = event.current_target() else {
         return;
@@ -26,8 +25,6 @@ fn blur_target(event: &ev::KeyboardEvent) {
     let _ = field.blur();
 }
 
-/// The comment field pinned under the feed; Cmd or Ctrl and Enter sends,
-/// Escape leaves the field without closing the drawer.
 #[component]
 pub fn CommentComposer(on_submit: Callback<String>) -> impl IntoView {
     let body = RwSignal::new(String::new());

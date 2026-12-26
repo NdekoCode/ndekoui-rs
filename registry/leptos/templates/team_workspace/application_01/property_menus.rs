@@ -31,13 +31,11 @@ fn status_item_of(status: Status) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's statuses, drawn anew each time the menu opens.
 fn status_items() -> impl IntoView {
     let items = STATUSES.into_iter().map(status_item_of);
     items.collect_view()
 }
 
-/// The status cell: its glyph opens a menu of the statuses.
 #[component]
 pub fn StatusPicker(
     #[prop(into)] status: Signal<StatusId>,
@@ -72,7 +70,6 @@ fn priority_label_of(priority: PriorityId) -> String {
     format!("Priority: {name}. Change priority")
 }
 
-/// An unset priority shows only while the row is hovered or focused.
 fn priority_swap_class_of(priority: PriorityId) -> String {
     let is_unset = priority == PriorityId::None;
     if is_unset {
@@ -90,13 +87,11 @@ fn priority_item_of(priority: Priority) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's priorities, drawn anew each time the menu opens.
 fn priority_items() -> impl IntoView {
     let items = PRIORITIES.into_iter().map(priority_item_of);
     items.collect_view()
 }
 
-/// The priority cell: its glyph opens a menu of the priorities.
 #[component]
 pub fn PriorityPicker(
     #[prop(into)] priority: Signal<PriorityId>,
@@ -157,7 +152,6 @@ fn person_item_of(
     }
 }
 
-/// The menu's people, drawn anew each time the menu opens.
 fn person_items(
     assignee_ids: Signal<Vec<&'static str>>,
     on_toggle: Callback<(&'static str, bool)>,
@@ -167,7 +161,6 @@ fn person_items(
     items.collect_view()
 }
 
-/// The people cell: its faces open a menu to add or take off people.
 #[component]
 pub fn AssigneePicker(
     #[prop(into)] assignee_ids: Signal<Vec<&'static str>>,

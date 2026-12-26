@@ -28,7 +28,6 @@ fn variable_char_of(character: char) -> char {
     '_'
 }
 
-/// A name other steps read between braces: letters, figures and underscores only.
 fn variable_name_of(typed: &str) -> String {
     typed.chars().map(variable_char_of).collect()
 }
@@ -40,7 +39,6 @@ fn creativity_segments() -> Vec<Segment> {
     segments.collect()
 }
 
-/// The setup of an agent: its instructions, its model, how free it is, and what it hands on.
 #[component]
 pub fn AgentFields(
     #[prop(into)] step: Signal<AgentStep>,
@@ -168,7 +166,6 @@ pub fn AgentFields(
     }
 }
 
-/// The setup of an approval: who is asked, how long they have, and what happens when no one answers.
 #[component]
 pub fn ApprovalFields(
     #[prop(into)] step: Signal<ApprovalStep>,
@@ -214,7 +211,6 @@ pub fn ApprovalFields(
     }
 }
 
-/// One field of a tool action, labelled with its name.
 #[component]
 fn ToolFieldRow(
     field: &'static ToolField,
@@ -232,7 +228,6 @@ fn ToolFieldRow(
     }
 }
 
-/// A trigger listens for an event of its product. A tool or an output runs one of its actions.
 fn action_label_of(is_trigger: bool) -> &'static str {
     if is_trigger {
         return "Event";
@@ -240,7 +235,6 @@ fn action_label_of(is_trigger: bool) -> &'static str {
     "Action"
 }
 
-/// The tool, the action and the values of a product step, or the first tool for any other step.
 fn tool_id_of(step: &Step) -> ToolId {
     let setup = tool_setup_of(step);
     setup.map_or(ToolId::Gmail, |setup| setup.tool_id)
@@ -272,7 +266,6 @@ fn offered_choices(tool_id: ToolId, is_trigger: bool) -> Vec<Choice<String>> {
     choices.collect()
 }
 
-/// `ProductStep` is a trigger, a tool or an output: the inspector hands the step itself.
 #[component]
 pub fn ProductFields(
     #[prop(into)] step: Signal<Step>,
@@ -298,7 +291,6 @@ pub fn ProductFields(
             <ChoiceSelect label=label value=action_id choices=choices on_change=on_pick_action />
         }
     };
-    // Keyed on the action and the field, so a row keeps its input while its value is typed.
     let fields = move || {
         let tool = tool_of(tool_id.get());
         let action = action_of(tool, &action_id.get());
@@ -321,7 +313,6 @@ pub fn ProductFields(
     }
 }
 
-/// The setup of a wait: how long the flow pauses.
 #[component]
 pub fn WaitFields(
     #[prop(into)] step: Signal<WaitStep>,
@@ -336,7 +327,6 @@ pub fn WaitFields(
     }
 }
 
-/// The setup of a loop: how many rounds it runs.
 #[component]
 pub fn LoopFields(
     #[prop(into)] step: Signal<LoopStep>,

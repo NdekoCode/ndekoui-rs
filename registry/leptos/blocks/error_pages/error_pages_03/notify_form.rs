@@ -21,12 +21,10 @@ use super::session::{NotifyState, NotifyStatus};
 const EDIT_LINK: &str =
     "text-primary-ink mt-1 rounded-sm text-xs font-medium underline-offset-4 hover:underline";
 
-/// `NUDGE`: motion's `x` keyframes, played once over 0.32 seconds.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"ease-in-out"},{"transform":"translateX(-4px)","easing":"ease-in-out"},{"transform":"translateX(4px)","easing":"ease-in-out"},{"transform":"translateX(-2px)","easing":"ease-in-out"},{"transform":"translateX(0px)"}]"#;
 
 const NUDGE_TIMING: &str = r#"{"duration":320}"#;
 
-/// The hint's `initial` look, `{ x: 0 }`.
 const STILL_STYLE: &str = "transform:none";
 
 const fn submit_state_of(status: NotifyStatus) -> MorphState {
@@ -48,7 +46,6 @@ fn described_by_of(has_error: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -66,12 +63,10 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// The reason shakes its head once each time an address is refused.
 fn use_nudge_on_refusal(refusals: Memo<i32>) -> NodeRef<P> {
     let hint = NodeRef::<P>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let seen_refusals = StoredValue::new(refusals.get_untracked());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let count = refusals.get();
         let is_still = should_reduce_motion.get_untracked();
@@ -89,7 +84,6 @@ fn use_nudge_on_refusal(refusals: Memo<i32>) -> NodeRef<P> {
     hint
 }
 
-/// The form that asks for an address, then the message that it is on the list.
 #[component]
 pub fn NotifyForm(
     #[prop(into)] state: Signal<NotifyState>,
@@ -114,7 +108,6 @@ pub fn NotifyForm(
         pressed_solid_of(is_pressed).to_string()
     });
     let described_hint = hint_id.clone();
-    // Shared with the reason, which the form builds again each time it shows.
     let hint_key = StoredValue::new(hint_id);
     let described_by = Signal::derive(move || described_by_of(has_error.get(), &described_hint));
     let invalid_value = move || has_error.get().to_string();

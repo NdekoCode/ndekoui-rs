@@ -109,8 +109,6 @@ const INCOMING: [LiveEvent; 4] = [
     },
 ];
 
-/// The updates that arrived but are not shown yet, newest first, and how
-/// many of the incoming ones have arrived.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Inbox {
     pending: Vec<LiveEvent>,
@@ -150,7 +148,6 @@ const FADE_HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The fade of a row or a pill under reduced motion, and of `Up to date`.
 const FADE: PresenceMotion = PresenceMotion {
     initial: FADE_HIDDEN,
     animate: Target {
@@ -191,7 +188,6 @@ fn slide_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     SLIDE_PRESENCE
 }
 
-/// The pill that counts the updates scales in; `Up to date` only fades.
 fn pill_motion_of(is_pending: bool, should_reduce_motion: bool) -> PresenceMotion {
     if !is_pending {
         return FADE;
@@ -230,7 +226,6 @@ fn update_word_of(count: usize) -> &'static str {
     "new updates"
 }
 
-/// The pill keeps the count it showed while it leaves.
 fn held_count_of(previous: Option<&usize>, is_current: bool, count: usize) -> usize {
     if is_current {
         return count;
@@ -275,8 +270,6 @@ fn LiveRow(
     }
 }
 
-/// The pill that reveals the waiting updates, or `Up to date`, each
-/// entering and leaving its place.
 #[component]
 fn PillRow(
     is_pending: bool,
@@ -322,8 +315,6 @@ fn PillRow(
     .into_any()
 }
 
-/// A workspace feed that receives updates live: a pill counts the ones
-/// waiting, and a click slides them in at the top.
 #[component]
 pub fn Activity05() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -333,7 +324,6 @@ pub fn Activity05() -> impl IntoView {
     let is_exhausted = Memo::new(move |_| inbox.with(is_exhausted_of));
     let pending_count = Signal::derive(move || inbox.with(|inbox| inbox.pending.len()));
     let has_pending = Signal::derive(move || pending_count.get() > 0);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if is_exhausted.get() {
             return;

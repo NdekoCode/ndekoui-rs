@@ -10,21 +10,15 @@ const FRAME_CLASS: &str = "pointer-events-none absolute inset-0 rounded-[inherit
 
 const TRAIL_CLASS: &str = "bg-muted-foreground absolute aspect-square";
 
-/// One lap of the border, from its top left corner.
 const LAP: &str = r#"[{"offsetDistance":"0%"},{"offsetDistance":"100%"}]"#;
 
-/// How the trail goes round.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BorderTrailTransition {
-    /// One lap, in seconds.
     pub duration: f64,
-    /// The easing of each lap.
     pub ease: CubicBezier,
-    /// How many laps follow the first one: `None` never stops.
     pub repeat: Option<u32>,
 }
 
-/// Five seconds a lap at an even pace, without end.
 const DEFAULT_TRANSITION: BorderTrailTransition = BorderTrailTransition {
     duration: 5.0,
     ease: CubicBezier::new(0.0, 0.0, 1.0, 1.0),
@@ -56,25 +50,13 @@ fn trail_style_of(size: f64, style: Option<String>) -> String {
     format!("{path};{style}")
 }
 
-/// A light that travels along the border of the box around it, which must
-/// be positioned. Under reduced motion it stays at its start.
 #[component]
 pub fn BorderTrail(
-    /// Classes for the light, such as its colour.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The side of the light, in pixels.
-    #[prop(default = 60.0)]
-    size: f64,
-    /// How the light goes round: its lap, easing and number of laps.
-    #[prop(default = DEFAULT_TRANSITION)]
-    transition: BorderTrailTransition,
-    /// Called once the last lap is over.
-    #[prop(into, optional)]
-    on_animation_complete: Option<Callback<()>>,
-    /// More inline styles for the light.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(default = 60.0)] size: f64,
+    #[prop(default = DEFAULT_TRANSITION)] transition: BorderTrailTransition,
+    #[prop(into, optional)] on_animation_complete: Option<Callback<()>>,
+    #[prop(into, optional)] style: MaybeProp<String>,
 ) -> impl IntoView {
     let trail = NodeRef::<Div>::new();
     let prefers_reduced_motion = use_prefers_reduced_motion();
@@ -83,7 +65,6 @@ pub fn BorderTrail(
             on_animation_complete.run(());
         }
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = trail.get() else {
             return;
@@ -97,7 +78,6 @@ pub fn BorderTrail(
             return;
         };
         played.on_finish(complete);
-        // Owned by this run of the effect, which cancels it when it ends.
         StoredValue::new_local(played);
     });
     let trail_class = move || {

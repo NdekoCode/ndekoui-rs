@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use super::parts::placeholder_image::use_placeholder_image;
 use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
 
-/// A cropper with a light mask in the card colour around the crop area.
 #[component]
 pub fn ImageCropper05() -> impl IntoView {
     let image = use_placeholder_image();

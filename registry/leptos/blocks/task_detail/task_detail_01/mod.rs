@@ -51,8 +51,6 @@ fn is_ignored_target(target: Option<EventTarget>) -> bool {
     found.is_some()
 }
 
-/// Whether a key press belongs to something else: a shortcut with a
-/// modifier, or typing in a field or a menu.
 fn is_ignored_key(event: &ev::KeyboardEvent) -> bool {
     let is_command = event.meta_key() || event.ctrl_key();
     if is_command || event.alt_key() {
@@ -81,7 +79,6 @@ fn task_at(tasks: &[TaskDetail], position: usize) -> TaskDetail {
     tasks[position].clone()
 }
 
-/// The number of the task `step` places from `position`, if there is one.
 fn number_at(tasks: &[TaskDetail], position: usize, step: i64) -> Option<u32> {
     let start = position as i64;
     let index = start + step;
@@ -95,7 +92,6 @@ fn first_number_of(tasks: &[TaskDetail]) -> u32 {
     first.map(|task| task.number).unwrap_or_default()
 }
 
-/// Puts `update`'s result in place of the task `number`.
 fn replace_task(
     tasks: &mut [TaskDetail],
     number: u32,
@@ -131,7 +127,6 @@ fn task_in(tasks: &[TaskDetail], number: u32) -> Option<TaskDetail> {
     found.cloned()
 }
 
-/// The task as the list has it now, or as it first was.
 fn kept_task_of(found: Option<TaskDetail>, first: &TaskDetail) -> TaskDetail {
     let Some(task) = found else {
         return first.clone();
@@ -150,7 +145,6 @@ fn parent_line_of(parent: ParentTask) -> String {
     format!("Part of {key} {}", parent.title)
 }
 
-/// A task of the list; a press opens it in the drawer.
 #[component]
 fn TaskListRow(
     first: TaskDetail,
@@ -197,8 +191,6 @@ fn TaskListRow(
     }
 }
 
-/// The drawer's scrolling body for one task. It is drawn anew for each
-/// task, as React's keyed body, so edits in progress start over.
 #[component]
 fn TaskBody(
     task: Signal<TaskDetail>,
@@ -252,9 +244,6 @@ fn TaskBody(
     }
 }
 
-/// A cycle's tasks in a list; a task opens in a drawer docked beside the
-/// page, with arrows and J and K that walk the list, properties picked in
-/// place, child issues, a filtered feed and a comment field at its foot.
 #[component]
 pub fn TaskDetail01() -> impl IntoView {
     let tasks = RwSignal::new(first_tasks());
@@ -279,7 +268,6 @@ pub fn TaskDetail01() -> impl IntoView {
     let link = Signal::derive(move || task_url_of(current_number.get()));
     let header_meta = move || tasks.with(|all| header_meta_of(all));
 
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         if !is_open.get() {
             return;
@@ -337,7 +325,6 @@ pub fn TaskDetail01() -> impl IntoView {
         }
     });
     let body = move || {
-        // The body is drawn anew when another task shows.
         current_number.track();
         view! {
             <TaskBody

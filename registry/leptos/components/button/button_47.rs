@@ -36,7 +36,6 @@ fn provider_of(provider: &Provider) -> impl IntoView + use<> {
     view! { <Button variant=ButtonVariant::Outline>{glyph} "Sign in with " {name}</Button> }
 }
 
-/// Stacked outline buttons that name each sign in provider.
 #[component]
 pub fn Button47() -> impl IntoView {
     let providers = PROVIDERS.iter().map(provider_of);

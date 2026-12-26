@@ -3,15 +3,12 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{ElementNode, InViewOptions, use_in_view_within};
 
-/// A one percent band across the middle of the scrolling area: the step
-/// that crosses it is active.
 const MIDDLE_BAND: &str = "-50% 0px -49% 0px";
 
 const STEP_CLASS: &str = "group/step flex min-h-[70svh] flex-col justify-center gap-4 py-10";
 
 const PANEL_CLASS: &str = "sticky top-0 hidden h-svh items-center self-start @xl:flex";
 
-/// One step: its text, and the picture the panel shows while it is active.
 #[derive(Clone)]
 pub struct StickyScrollStep {
     pub title: ViewFn,
@@ -19,7 +16,6 @@ pub struct StickyScrollStep {
     pub media: ViewFn,
 }
 
-/// The side of the panel on a wide screen.
 #[allow(dead_code, reason = "an app puts its panel on one side or the other")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StickyScrollSide {
@@ -44,26 +40,14 @@ fn state_of(is_active: bool) -> &'static str {
     "inactive"
 }
 
-/// Steps that scroll past a panel that stays: the panel shows the picture
-/// of the step in the middle of the scrolling area. On a narrow screen each
-/// step carries its own picture.
 #[component]
 pub fn StickyScroll(
-    /// The steps, in order.
     steps: Vec<StickyScrollStep>,
-    /// The scrolling area the steps go through, instead of the window.
-    #[prop(optional)]
-    container_ref: Option<NodeRef<Div>>,
-    /// The side of the panel on a wide screen.
-    #[prop(optional)]
-    media_side: StickyScrollSide,
+    #[prop(optional)] container_ref: Option<NodeRef<Div>>,
+    #[prop(optional)] media_side: StickyScrollSide,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The class of the panel that stays, which takes its height.
-    #[prop(into, optional)]
-    frame_class: MaybeProp<String>,
-    /// The class of each step.
-    #[prop(into, optional)]
-    step_class: MaybeProp<String>,
+    #[prop(into, optional)] frame_class: MaybeProp<String>,
+    #[prop(into, optional)] step_class: MaybeProp<String>,
 ) -> impl IntoView {
     let active_index = RwSignal::new(0_usize);
     let root_class = move || {
@@ -104,9 +88,6 @@ pub fn StickyScroll(
                             .enumerate()
                             .map(|(index, picture)| {
                                 let state = move || state_of(active_index.get() == index);
-                                // The outgoing picture stays opaque under the
-                                // incoming one until its fade ends, so the panel
-                                // never shows the page through a half-faded pair.
                                 view! {
                                     <div
                                         data-state=state
@@ -124,7 +105,6 @@ pub fn StickyScroll(
     }
 }
 
-/// One step of the list, which becomes active as it crosses the middle.
 #[component]
 fn StepRow(
     step: StickyScrollStep,
@@ -140,7 +120,6 @@ fn StepRow(
         ..InViewOptions::default()
     };
     let is_crossing = use_in_view_within(node, options);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if is_crossing.get() {
             active_index.set(index);
@@ -165,8 +144,6 @@ fn StepRow(
     }
 }
 
-/// A pile of sections: each one stays at the top while the next covers it.
-/// Its other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn StickySections(
     children: Children,
@@ -180,8 +157,6 @@ pub fn StickySections(
     view! { <div class=root_class>{children()}</div> }
 }
 
-/// One section of the pile, as tall as the screen unless its class says
-/// otherwise. Its other attributes reach the `<section>` through `attr:`.
 #[component]
 pub fn StickySection(
     children: Children,

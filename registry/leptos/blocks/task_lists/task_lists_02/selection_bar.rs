@@ -76,7 +76,6 @@ fn bar_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     BAR_PRESENCE
 }
 
-/// The value every task shares, or nothing when they differ.
 fn shared_value_of(values: &[&'static str]) -> &'static str {
     let Some(first) = values.first() else {
         return "";
@@ -105,8 +104,6 @@ fn is_assigned_to_all(tasks: &[Task], person_id: &'static str) -> bool {
     each.all(|task| task.assignee_ids.contains(&person_id))
 }
 
-/// The tasks while some are selected; the last ones while the bar leaves,
-/// as React's leaving bar keeps its props.
 fn kept_tasks_of(current: Vec<Task>, previous: Option<&Vec<Task>>) -> Vec<Task> {
     if !current.is_empty() {
         return current;
@@ -114,7 +111,6 @@ fn kept_tasks_of(current: Vec<Task>, previous: Option<&Vec<Task>>) -> Vec<Task> 
     previous.cloned().unwrap_or_default()
 }
 
-/// The thin line between the bar's groups.
 #[component]
 fn BarDivider() -> impl IntoView {
     view! { <span aria-hidden="true" class="bg-border mx-1 h-5 w-(--hairline)"></span> }
@@ -129,7 +125,6 @@ fn status_item_of(status: Status) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's statuses, drawn anew each time the menu opens.
 fn status_items() -> impl IntoView {
     let items = STATUSES.into_iter().map(status_item_of);
     items.collect_view()
@@ -144,7 +139,6 @@ fn priority_item_of(priority: Priority) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's priorities, drawn anew each time the menu opens.
 fn priority_items() -> impl IntoView {
     let items = PRIORITIES.into_iter().map(priority_item_of);
     items.collect_view()
@@ -165,7 +159,6 @@ fn person_item_of(
     }
 }
 
-/// The menu's people, drawn anew each time the menu opens.
 fn person_items(
     tasks: Memo<Vec<Task>>,
     on_assignee: Callback<(&'static str, bool)>,
@@ -176,8 +169,6 @@ fn person_items(
     items.collect_view()
 }
 
-/// The floating bar that changes the status, priority or people of every
-/// selected task at once. It rises in while `tasks` holds some.
 #[component]
 pub fn SelectionBar(
     #[prop(into)] tasks: Signal<Vec<Task>>,

@@ -26,7 +26,6 @@ use crate::components::ui::segments::{Segment, Segments};
 use super::parts::path_parts::path_parts_of;
 use super::parts::use_focus_hand_off::use_focus_hand_off;
 
-/// A file a turn changed, with its line counts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FileChange {
     pub path: &'static str,
@@ -34,18 +33,14 @@ pub struct FileChange {
     pub removed: usize,
 }
 
-/// The checkpoint saved at the start of a turn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Checkpoint {
     pub id: &'static str,
-    /// The turn that made the checkpoint, as the person asked it.
     pub turn: &'static str,
     pub time: &'static str,
-    /// The files that turn changed.
     pub changes: &'static [FileChange],
 }
 
-/// What a rewind puts back.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RewindMode {
     #[default]
@@ -53,19 +48,15 @@ pub enum RewindMode {
     Both,
 }
 
-/// Where the card stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RewindState {
     pub selected_id: Option<&'static str>,
     pub now_id: &'static str,
-    /// Where Now was before the first rewind, so Redo can go back there.
     pub redo_id: Option<&'static str>,
     pub mode: RewindMode,
-    /// The mode the last rewind used.
     pub applied_mode: RewindMode,
 }
 
-/// The control a demonstration holds down: a row by its id, Rewind or Redo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CheckpointRewindPress {
     Rewind,
@@ -81,7 +72,6 @@ struct RewindActions {
     redo: Callback<()>,
 }
 
-/// Picks, rewinds and redoes from outside, for a demonstration.
 #[derive(Clone, Copy)]
 pub struct CheckpointRewindHandle {
     actions: StoredValue<Option<RewindActions>>,
@@ -125,14 +115,12 @@ impl CheckpointRewindHandle {
     }
 }
 
-/// A checkpoint and its place in the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct CheckpointEntry {
     index: usize,
     checkpoint: Checkpoint,
 }
 
-/// What the panel under the list shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct PanelFace {
     key: &'static str,
@@ -213,7 +201,6 @@ fn index_of_id(checkpoints: &[Checkpoint], id: &str) -> Option<usize> {
     checkpoints.iter().position(|entry| entry.id == id)
 }
 
-/// Adds `change` to the file it touches, or lists it.
 fn merge_change(merged: &mut Vec<FileChange>, change: FileChange) {
     let existing = merged.iter_mut().find(|kept| kept.path == change.path);
     let Some(existing) = existing else {
@@ -224,7 +211,6 @@ fn merge_change(merged: &mut Vec<FileChange>, change: FileChange) {
     existing.removed += change.removed;
 }
 
-/// The files the turns after `target_index`, up to Now, changed.
 fn revert_of(checkpoints: &[Checkpoint], now_index: usize, target_index: usize) -> Vec<FileChange> {
     let mut merged = Vec::new();
     let first = target_index + 1;
@@ -244,7 +230,6 @@ fn lines_of(files: &[FileChange]) -> usize {
     lines
 }
 
-/// The picked checkpoint, when it comes before Now.
 fn previewed_of(checkpoints: &[Checkpoint], state: &RewindState) -> Option<usize> {
     let now = index_of_id(checkpoints, state.now_id)?;
     let selected_id = state.selected_id?;
@@ -276,8 +261,6 @@ fn panel_key_of(is_empty: bool, is_previewing: bool, is_rewound: bool) -> &'stat
     "hint"
 }
 
-/// The panel for `state`: what a rewind would undo, the rewind made, or a
-/// hint.
 fn face_of(checkpoints: &[Checkpoint], state: &RewindState) -> PanelFace {
     let now_index = index_of_id(checkpoints, state.now_id);
     let previewed = previewed_of(checkpoints, state);
@@ -375,7 +358,6 @@ fn folder_of(folder: &'static str) -> Option<&'static str> {
     Some(folder)
 }
 
-/// The latest item of the row keyed `key`, the last one while it leaves.
 fn latest_of<T>(rows: Vec<PresenceItem<&'static str, T>>, key: &'static str, fallback: T) -> T {
     let row = rows.into_iter().find(|row| row.key == key);
     let Some(row) = row else {
@@ -391,7 +373,6 @@ fn is_input_target(event: &ev::KeyboardEvent) -> bool {
     target.dyn_ref::<HtmlInputElement>().is_some()
 }
 
-/// One checkpoint: a radio row with its dot on the line.
 #[component]
 fn CheckpointRow(
     checkpoint: Checkpoint,
@@ -455,7 +436,6 @@ fn CheckpointRow(
     }
 }
 
-/// A row of the list, with its presence.
 #[component]
 fn CheckpointItem(
     entry: CheckpointEntry,
@@ -495,8 +475,6 @@ fn CheckpointItem(
     }
 }
 
-/// A file the rewind undoes, with its counts and a bar of added and
-/// removed lines.
 #[component]
 fn FileLine(file: Signal<FileChange>) -> impl IntoView {
     let path = file.with_untracked(|current| current.path);
@@ -532,7 +510,6 @@ fn FileLine(file: Signal<FileChange>) -> impl IntoView {
     }
 }
 
-/// A file row of the preview, entering and leaving as the pick changes.
 #[component]
 fn FileItem(file: Signal<FileChange>, presence: PresenceRow) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -545,7 +522,6 @@ fn FileItem(file: Signal<FileChange>, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// What rewinding to the picked checkpoint undoes, the mode, and Rewind.
 #[component]
 fn PreviewPanel(
     face: Signal<PanelFace>,
@@ -621,7 +597,6 @@ fn PreviewPanel(
     }
 }
 
-/// Where the card was rewound to, with Redo.
 #[component]
 fn RewoundPanel(
     face: Signal<PanelFace>,
@@ -655,7 +630,6 @@ fn RewoundPanel(
     }
 }
 
-/// One face of the panel, fading in or out as the next takes its place.
 #[component]
 fn PanelRow(presence: PresenceRow, children: Children) -> impl IntoView {
     let presence = use_row_presence(presence, fade_presence());
@@ -666,18 +640,13 @@ fn PanelRow(presence: PresenceRow, children: Children) -> impl IntoView {
     }
 }
 
-/// The checkpoints of a session on a line, Now marked: picking one shows
-/// what rewinding to it undoes, Rewind goes back, Redo returns.
 #[component]
 fn CheckpointRewind(
     checkpoints: &'static [Checkpoint],
-    /// The state the card first shows. Rewinding and redoing are kept in it.
     initial_state: RewindState,
-    /// Putting the card back to its first state: change this number.
     reset_token: Signal<u32>,
     handle: CheckpointRewindHandle,
     pressed: Signal<Option<CheckpointRewindPress>>,
-    /// A demonstration is not read aloud.
     is_demonstrating: Signal<bool>,
 ) -> impl IntoView {
     let state = RwSignal::new(initial_state);
@@ -993,8 +962,6 @@ fn initial_state_of(is_resting: bool) -> RewindState {
     start_state_of(CHECKPOINTS)
 }
 
-/// The card and its demonstration: Round totals to cents is picked, the
-/// mode turns to code and conversation, Rewind goes back, Redo returns.
 #[component]
 fn RewindDemo(is_resting: bool) -> impl IntoView {
     let round = RwSignal::new(0_u32);
@@ -1033,10 +1000,6 @@ fn RewindDemo(is_resting: bool) -> impl IntoView {
     }
 }
 
-/// The checkpoints of an agent session, each turn on a line: picking one
-/// shows the files rewinding to it would undo, Rewind goes back in code
-/// only or with the conversation, and Redo returns. Under reduced motion
-/// the card rests rewound.
 #[component]
 pub fn Review16() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

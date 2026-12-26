@@ -11,7 +11,6 @@ const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
 
 const SETTLE: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
 
-/// How far below its place an entry starts, in pixels.
 const SETTLE_DISTANCE: f64 = 8.0;
 
 const SETTLE_MARGIN: &str = "0px 0px -10% 0px";
@@ -28,7 +27,6 @@ const SETTLED: Target = Target {
     ..Target::NONE
 };
 
-/// The scrolling area the entries follow.
 #[derive(Clone, Copy)]
 struct TimelineAnimationContext {
     container_ref: Option<NodeRef<Div>>,
@@ -53,7 +51,6 @@ fn settle_of(should_reduce_motion: bool) -> Reveal {
     }
 }
 
-/// The dot lights up as soon as the line leaves it.
 fn reached_opacity_of(progress: f64) -> u8 {
     if progress > 0.0 {
         return 1;
@@ -61,14 +58,11 @@ fn reached_opacity_of(progress: f64) -> u8 {
     0
 }
 
-/// A list of entries on a line that fills as it is scrolled through.
 #[component]
 pub fn TimelineAnimation(
     children: Children,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The scrolling area to follow, instead of the page.
-    #[prop(optional)]
-    container_ref: Option<NodeRef<Div>>,
+    #[prop(optional)] container_ref: Option<NodeRef<Div>>,
 ) -> impl IntoView {
     let context = TimelineAnimationContext { container_ref };
     let root_class = move || {
@@ -83,9 +77,6 @@ pub fn TimelineAnimation(
     }
 }
 
-/// One entry: its dot, the line down to the next one, and its content,
-/// which settles into place the first time it is in view. Under reduced
-/// motion the line is full and the content is in place.
 #[component]
 pub fn TimelineAnimationItem(
     children: Children,
@@ -106,8 +97,6 @@ pub fn TimelineAnimationItem(
     let is_settled = Signal::derive(move || is_in_view.get() || should_reduce_motion.get());
     let settle = Signal::derive(move || settle_of(should_reduce_motion.get()));
     let settle_style = use_reveal(settle, is_settled);
-    // The segment runs from this dot to the next one, so its progress fills
-    // the line exactly where the middle of the scrolling area is.
     let progress = use_scroll_progress(segment, container_ref, ["start center", "end center"]);
     let line_fill = move || {
         if should_reduce_motion.get() {

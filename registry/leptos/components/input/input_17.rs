@@ -21,7 +21,6 @@ fn protocol_of(protocol: &'static str) -> impl IntoView + use<> {
     view! { <option value=protocol>{protocol}</option> }
 }
 
-/// A protocol picked from a native select before the address.
 #[component]
 pub fn Input17() -> impl IntoView {
     let protocols = move || {

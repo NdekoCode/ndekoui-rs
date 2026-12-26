@@ -28,7 +28,6 @@ fn group_of(group: &'static FeatureGroup) -> impl IntoView + use<> {
     }
 }
 
-/// The grouped table of everything the plan includes.
 #[component]
 pub fn FeatureTable() -> impl IntoView {
     let groups = FEATURE_GROUPS.iter().map(group_of);

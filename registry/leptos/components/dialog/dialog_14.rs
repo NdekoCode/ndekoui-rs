@@ -44,7 +44,6 @@ fn AcmeMark() -> impl IntoView {
     }
 }
 
-/// Email and password with remember me and a reset link.
 #[component]
 pub fn Dialog14() -> impl IntoView {
     let id = use_id();

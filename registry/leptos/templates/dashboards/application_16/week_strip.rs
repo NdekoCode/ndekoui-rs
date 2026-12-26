@@ -22,15 +22,12 @@ struct WeekItem {
     lane: usize,
 }
 
-/// The days a campaign runs on this week, or none.
 fn span_of(campaign: &'static Campaign) -> Option<(&'static Campaign, usize, usize)> {
     let from = campaign.week_from?;
     let to = campaign.week_to?;
     Some((campaign, from, to))
 }
 
-/// Each campaign takes the first row where the one before it has ended, so the strip is as
-/// short as it can be.
 fn items_of_week() -> Vec<WeekItem> {
     let spans = CAMPAIGNS.iter().filter_map(span_of);
     let mut running: Vec<(&'static Campaign, usize, usize)> = spans.collect();
@@ -161,8 +158,6 @@ fn chip_view(
     }
 }
 
-/// The campaigns that run this week, laid on the days they run. Picking one finds it in the
-/// table below.
 #[component]
 pub fn WeekStrip(
     #[prop(into)] selected_id: Signal<Option<&'static str>>,

@@ -69,8 +69,6 @@ fn retry_labels() -> MorphLabels {
     MorphLabels::new("Retry", "Retrying", "Delivered")
 }
 
-/// whsec_ and the last four characters stay readable, so two secrets can
-/// be told apart.
 fn masked_of(secret: &str) -> String {
     let start = secret.len().saturating_sub(SHOWN_TAIL);
     let tail = &secret[start..];
@@ -151,8 +149,6 @@ fn pressed_button_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// A delivery shows the retry control while it fails or once it has been
-/// sent again.
 fn shows_retry(delivery: &Delivery) -> bool {
     let was_sent_again = delivery.attempt > 1;
     let is_settled = delivery.status == DeliveryStatus::Done;
@@ -193,8 +189,6 @@ fn delivery_in(deliveries: &[Delivery], id: &str) -> Option<Delivery> {
     found.copied()
 }
 
-/// The item of the row `key`: the latest while it is in the list, the last
-/// one while it leaves.
 fn item_in<K, T>(list: &PresenceList<K, T>, key: &K) -> Option<T>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -205,8 +199,6 @@ where
     row.map(|row| row.item)
 }
 
-/// One bar per hour, as tall as its traffic; an hour with a failure takes
-/// the failure colour.
 #[component]
 fn HourStrip(
     #[prop(into)] hours: Signal<Vec<HourBucket>>,
@@ -414,8 +406,6 @@ fn SecretRow(
     }
 }
 
-/// The open delivery's inspector, folding in as it opens and out as it
-/// closes.
 #[component]
 fn InspectorItem(
     fallback: Delivery,
@@ -438,8 +428,6 @@ fn InspectorItem(
     }
 }
 
-/// One endpoint: its health, its success rate over a day, its signing
-/// secret, and its recent deliveries with the open one inspected.
 #[component]
 pub fn EndpointDetail(
     #[prop(into)] endpoint: Signal<Endpoint>,

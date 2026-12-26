@@ -61,7 +61,6 @@ const ROW_FADE: PresenceMotion = PresenceMotion {
 
 const OTHER_TONE: &str = "bg-foreground/15";
 
-/// The "other" row before there ever was one.
 const NO_OTHER: OtherProjects = OtherProjects {
     count: 0,
     minutes: 0,
@@ -108,7 +107,6 @@ fn muted_class_of(is_muted: bool) -> &'static str {
     ""
 }
 
-/// The fill slides in from the left, as motion writes `x`: `none` once it fills the meter.
 fn meter_transform_of(share: f64) -> String {
     let hidden_share = 1.0 - share;
     if hidden_share == 0.0 {
@@ -125,13 +123,11 @@ fn meter_style_of(share: f64, transition: Transition) -> String {
     format!("transform:{transform};transition:{glide}")
 }
 
-/// A row's rank and figures in the current ranking.
 fn ranked_of(rows: &[RankedProject], id: ProjectId) -> Option<(usize, RankedProject)> {
     let rank = rows.iter().position(|row| row.id == id)?;
     Some((rank, rows[rank]))
 }
 
-/// A leaving row keeps what it showed last, as motion keeps the last render of a row it plays out.
 fn kept_ranked_of(
     found: Option<(usize, RankedProject)>,
     last: Option<&(usize, RankedProject)>,
@@ -144,7 +140,6 @@ fn kept_ranked_of(
     kept.unwrap_or((0, first))
 }
 
-/// The "other" row keeps what it showed last while it leaves.
 fn kept_other_of(current: Option<OtherProjects>, last: Option<&OtherProjects>) -> OtherProjects {
     if let Some(current) = current {
         return current;
@@ -153,7 +148,6 @@ fn kept_other_of(current: Option<OtherProjects>, last: Option<&OtherProjects>) -
     kept.unwrap_or(NO_OTHER)
 }
 
-/// A thin meter whose fill slides into place, so its rounded end never stretches.
 #[component]
 fn ShareMeter(
     share: Signal<f64>,
@@ -200,7 +194,6 @@ fn RankRow(
     }
 }
 
-/// One ranked project, entering, leaving and moving with the ranking.
 #[component]
 fn RankedItem(
     id: ProjectId,
@@ -232,8 +225,6 @@ fn RankedItem(
     }
 }
 
-/// Shares read as text first: percentage, name, a thin meter, the time. Rows travel when the
-/// ranking changes.
 #[component]
 pub fn ProjectRanking(
     #[prop(into)] rows: Signal<Vec<RankedProject>>,
@@ -246,8 +237,6 @@ pub fn ProjectRanking(
     let is_empty = move || rows.with(Vec::is_empty);
     let slide = use_layout_slide();
     let drawn = RwSignal::new(rows.get_untracked());
-    // Effects run after mount, and never on the server. The rows are measured where they stand
-    // before the page shows the new ranking, then move to their new places.
     Effect::new(move |_| {
         let next = rows.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);

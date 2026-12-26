@@ -72,9 +72,6 @@ fn skill_items(
     items.collect_view()
 }
 
-/// The tools and skills a message may use. The menu belongs to a person:
-/// the demonstration switches the tools on, and their chips arrive in the
-/// composer.
 #[component]
 pub fn ToolsMenu(
     #[prop(into)] tool_ids: Signal<Vec<ToolId>>,

@@ -116,8 +116,6 @@ pub struct EmptyPage {
     pub line: &'static str,
 }
 
-/// The template draws the overview: every other page of the sidebar says
-/// what belongs on it.
 pub fn empty_page_of(page_id: PageId) -> Option<EmptyPage> {
     let page = match page_id {
         PageId::Overview => return None,
@@ -149,8 +147,6 @@ pub fn empty_page_of(page_id: PageId) -> Option<EmptyPage> {
     Some(page)
 }
 
-/// The agents, in `AGENT_ORDER`: the index is the agent's place in
-/// `AGENTS` and in a spend list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AgentId {
     Reconciler,
@@ -243,7 +239,6 @@ pub struct RequestSeed {
     pub waiting: &'static str,
 }
 
-/// Invented requests and amounts. The figures are illustrative.
 const ENTRIES: RequestSeed = RequestSeed {
     id: RequestId::Entries,
     agent_id: AgentId::Reconciler,
@@ -324,7 +319,6 @@ pub struct RunSeed {
     pub done_detail: &'static str,
     pub hours_saved: f64,
     pub cost_usd: f64,
-    /// The run starts only if this request was allowed.
     pub after_approval: Option<RequestId>,
 }
 
@@ -433,7 +427,6 @@ pub const BUDGET_USD: f64 = 120.0;
 
 pub const BUDGET_LABEL: &str = "$120";
 
-/// What each agent spent this month, in `AGENT_ORDER`.
 pub const BASE_SPEND: [f64; AGENT_COUNT] = [14.6, 9.8, 8.4, 3.9, 1.5];
 
 pub struct Page {

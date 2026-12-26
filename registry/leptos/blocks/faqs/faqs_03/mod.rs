@@ -89,7 +89,6 @@ fn first_shown_of(visible: &[Hit]) -> Option<&'static str> {
     first.map(|hit| hit.question.id)
 }
 
-/// The question's hit while the list shows it, else a hit that matches nothing.
 fn hit_in(visible: &[Hit], question: &'static Question) -> Hit {
     let found = visible.iter().find(|hit| hit.question.id == question.id);
     let missing = Hit {
@@ -100,7 +99,6 @@ fn hit_in(visible: &[Hit], question: &'static Question) -> Hit {
     found.copied().unwrap_or(missing)
 }
 
-/// Scrolls the question's row into view, once the page has drawn it open.
 fn scroll_row_into_view(root: NodeRef<Div>, question_id: &str, should_reduce_motion: bool) {
     let Some(root) = root.get_untracked() else {
         return;
@@ -154,9 +152,6 @@ fn question_of(
     }
 }
 
-/// A searchable FAQ: words matched with or without their accents and marked in the questions and
-/// answers, topics that count what the search leaves, a link to copy for every answer, an address
-/// hash that opens the question it names, and the person to ask when nothing matches.
 #[component]
 pub fn Faqs03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -206,7 +201,6 @@ pub fn Faqs03() -> impl IntoView {
 
     use_kept_height(root);
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(id) = linked_from_address.get() else {
             return;
@@ -269,7 +263,6 @@ pub fn Faqs03() -> impl IntoView {
         });
         rows.collect_view()
     };
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex flex-col gap-3">
             <h2 class="text-2xl font-semibold text-balance @2xl:text-3xl">{SECTION.title}</h2>

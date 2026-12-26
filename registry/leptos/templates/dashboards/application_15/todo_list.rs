@@ -26,7 +26,6 @@ fn task_key_of(id: &&'static str) -> &'static str {
     id
 }
 
-/// One task: a checkbox, its title and when it is due. A task done is struck through.
 #[component]
 fn TaskRow(
     id: &'static str,
@@ -59,7 +58,6 @@ fn TaskRow(
     }
 }
 
-/// The person's tasks, with the count of those left. A task the agent adds grows in at the top.
 #[component]
 pub fn TodoList(
     #[prop(into)] task_ids: Signal<Vec<&'static str>>,

@@ -20,8 +20,6 @@ fn now_of() -> f64 {
     performance.map(|clock| clock.now()).unwrap_or_default()
 }
 
-/// The laps of one active ring, from the moment they start until the ring
-/// goes quiet: dropping it lands them.
 struct RingRun {
     root: Element,
     loops: SharedLoops,
@@ -30,8 +28,6 @@ struct RingRun {
 }
 
 impl Drop for RingRun {
-    /// Stopped by the reduced motion setting, a ring goes straight to rest
-    /// instead of gliding there.
     fn drop(&mut self) {
         self.running.try_set_value(None);
         let animations = self.loops.borrow().animations.clone();
@@ -64,12 +60,6 @@ fn retime(
     set_lap_pace(&mut loops.borrow_mut(), pace);
 }
 
-/// The animations of a ring are made when it becomes active and paused
-/// whenever it is not seen, so they ask for no frame off screen or in a
-/// hidden tab. While it is seen a timer reads the level a few times a
-/// second and retimes the lap. When the ring goes quiet each bar glides
-/// back to rest and the animations are gone. Under reduced motion none are
-/// made.
 pub fn use_ring_motion(
     root: NodeRef<Span>,
     spec: RingSpec,
@@ -88,7 +78,6 @@ pub fn use_ring_motion(
         let on_screen = is_on_screen.get();
         loops && on_screen
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(span) = root.get() else {
             return;
@@ -102,7 +91,6 @@ pub fn use_ring_motion(
         let loops = Rc::new(RefCell::new(started));
         running.set_value(Some(loops.clone()));
         let playing = loops.clone();
-        // Owned by this run of the effect, so both go away with it.
         Effect::new(move |_| {
             let live = is_live.get();
             let animations = playing.borrow().animations.clone();

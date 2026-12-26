@@ -48,8 +48,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A tool call or the answer opens its height as it comes; with reduced
-/// motion it only fades.
 pub fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;

@@ -40,7 +40,6 @@ fn reply_at(count: usize) -> &'static str {
     REPLIES[index]
 }
 
-/// Turns the turn `id` into a reply with `status` and `text`.
 fn with_reply(turns: &mut [ChatTurn], id: &str, status: ReplyStatus, text: &str) {
     for turn in turns.iter_mut() {
         if turn.id() != id {
@@ -77,15 +76,11 @@ fn reply_with_id(turn: &ChatTurn, id: &str) -> Option<AssistantTurn> {
     Some(reply.clone())
 }
 
-/// The reply as the list holds it. A reply leaves only while it thinks, as
-/// it came, so a leaving row shows the reply it was made with.
 fn live_reply_of(turns: &[ChatTurn], first: &AssistantTurn) -> AssistantTurn {
     let found = turns.iter().find_map(|turn| reply_with_id(turn, &first.id));
     found.unwrap_or_else(|| first.clone())
 }
 
-/// One turn of the conversation, opening its height as it comes and
-/// closing it as it goes.
 #[component]
 fn TurnRow(
     turn: ChatTurn,
@@ -130,9 +125,6 @@ fn TurnRow(
     }
 }
 
-/// A conversation about a page: the reader's questions and the assistant's
-/// replies, each reply thinking, then streaming in word by word, with a
-/// composer that sends on Enter and stops a reply on its way.
 #[component]
 pub fn Chat01() -> impl IntoView {
     let turns = RwSignal::new(seed_turns());
@@ -153,7 +145,6 @@ pub fn Chat01() -> impl IntoView {
         active_id.set(None);
         active_text.set(String::new());
     };
-    // Runs inside the stream's effect: its reads stay untracked.
     let finish_reply = Callback::new(move |()| {
         let Some(id) = active_id.get_untracked() else {
             return;

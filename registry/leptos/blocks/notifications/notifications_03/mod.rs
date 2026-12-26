@@ -68,8 +68,6 @@ fn shown_notices_of(dismissed_ids: &[&'static str]) -> Vec<NoticeData> {
     shown
 }
 
-/// The notices the list draws: the shown ones, or the last ones once the
-/// list leaves empty, as React keeps a leaving child's last render.
 fn kept_notices_of(
     current: Vec<NoticeData>,
     previous: Option<&Vec<NoticeData>>,
@@ -83,9 +81,6 @@ fn kept_notices_of(
     previous.clone()
 }
 
-/// The notices, each folding open or closed as it arrives or is
-/// dismissed; or, once all are dismissed, a line that brings them back.
-/// The two fade into each other in place.
 #[component]
 fn NoticesPane(
     has_notices: bool,
@@ -153,7 +148,6 @@ fn NoticesPane(
     .into_any()
 }
 
-/// One source and its state, whose badge swaps once its notice is fixed.
 #[component]
 fn SourceRow(source: Source, phases: RwSignal<Phases>) -> impl IntoView {
     let state = Signal::derive(move || {
@@ -181,9 +175,6 @@ fn SourceRow(source: Source, phases: RwSignal<Phases>) -> impl IntoView {
     }
 }
 
-/// A settings page whose notices say what broke in an import or a sync
-/// and why: each one's action fixes it, the notice turns to the outcome
-/// and the source's badge follows; dismissed notices come back on demand.
 #[component]
 pub fn Notifications03() -> impl IntoView {
     let dismissed_ids = RwSignal::new(Vec::<&'static str>::new());

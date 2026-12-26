@@ -5,7 +5,6 @@ use ndekoui_leptos::icons::{ArrowRightIcon, MailIcon};
 use crate::components::lib::recipes::FOCUS_RING;
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A centred announcement that links to the news.
 #[component]
 pub fn Banner02() -> impl IntoView {
     let class = cn(&[

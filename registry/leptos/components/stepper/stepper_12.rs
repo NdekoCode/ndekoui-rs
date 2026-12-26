@@ -61,7 +61,6 @@ fn row_of(row: &Step) -> impl IntoView + use<> {
     }
 }
 
-/// A title and a description beside each step.
 #[component]
 pub fn Stepper12() -> impl IntoView {
     let steps = move || {

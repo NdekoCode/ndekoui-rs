@@ -1,13 +1,9 @@
-//! How many cells it takes to cover an element, counted again when its
-//! box changes.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::web_sys::{HtmlElement, ResizeObserver};
 
-/// How many cells it takes to cover a box.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Cells {
     pub columns: f64,
@@ -23,8 +19,6 @@ fn cells_of(element: &HtmlElement, cell: f64) -> Cells {
     Cells { columns, rows }
 }
 
-/// Counts the cells of a box again each time it changes size. Dropping it
-/// stops watching.
 struct CellWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn Fn()>,
@@ -59,14 +53,9 @@ impl Drop for CellWatch {
     }
 }
 
-/// How many cells of `cell` pixels it take to cover the element `host`
-/// holds, counted again when its box changes. Both counts are 0 until the
-/// box has been measured, as on the server, and the signal only changes
-/// when a count does.
 pub fn use_cells(host: NodeRef<Div>, cell: Signal<f64>) -> Signal<Cells> {
     let cells = RwSignal::new(Cells::default());
     let watch = StoredValue::new_local(None::<CellWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let side = cell.get();
         let Some(element) = host.get() else {
@@ -74,7 +63,6 @@ pub fn use_cells(host: NodeRef<Div>, cell: Signal<f64>) -> Signal<Cells> {
         };
         let element: HtmlElement = element.into();
         let started = CellWatch::start(element, side, cells);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

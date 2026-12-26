@@ -1,6 +1,5 @@
 use leptos::prelude::*;
 
-/// Where a step stands against the steps done.
 #[derive(Clone, Copy, PartialEq)]
 pub enum StepState {
     Done,
@@ -16,7 +15,6 @@ fn state_word_of(state: StepState) -> &'static str {
     }
 }
 
-/// Where `step` stands once `done_count` steps are done.
 pub fn step_state_of(step: u32, done_count: u32) -> StepState {
     if step <= done_count {
         return StepState::Done;
@@ -27,7 +25,6 @@ pub fn step_state_of(step: u32, done_count: u32) -> StepState {
     StepState::Ahead
 }
 
-/// `step` for the current step's `aria-current`, nothing for the others.
 pub fn current_step_of(state: StepState) -> Option<&'static str> {
     if state == StepState::Current {
         return Some("step");
@@ -35,8 +32,6 @@ pub fn current_step_of(state: StepState) -> Option<&'static str> {
     None
 }
 
-/// The colour of the marker says where a step stands: this says it in
-/// words for a screen reader.
 #[component]
 pub fn StepStateNote(#[prop(into)] state: Signal<StepState>) -> impl IntoView {
     let text = move || {

@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::checkbox::Checkbox;
 use crate::components::ui::label::Label;
 
-/// A label, a sublabel and a description with the box at the end.
 #[component]
 pub fn Checkbox13() -> impl IntoView {
     let id = use_id();

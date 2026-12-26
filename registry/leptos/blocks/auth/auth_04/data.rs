@@ -11,7 +11,6 @@ pub struct Provider {
     pub id: ProviderId,
     pub name: &'static str,
     pub brand: BrandSlug,
-    /// The account the provider hands back once it lets the person in.
     pub account: &'static str,
 }
 
@@ -28,7 +27,6 @@ pub const PERSON_NAME: &str = "Dana Whitfield";
 
 pub const CODE_LENGTH: usize = 6;
 
-/// The preview sends no email, so it says which code it accepts.
 pub const PREVIEW_CODE: &str = "428913";
 
 pub const PREVIEW_CODE_LABEL: &str = "428 913";
@@ -60,7 +58,6 @@ fn workspace(id: &str, name: &str, members: u32) -> Workspace {
     }
 }
 
-/// The workspaces the person already belongs to.
 pub fn workspaces() -> Vec<Workspace> {
     vec![
         workspace("brightmoor", "Brightmoor", 24),

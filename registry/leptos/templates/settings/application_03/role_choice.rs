@@ -27,8 +27,6 @@ fn role_of(option: &'static RoleOption) -> impl IntoView + use<> {
     }
 }
 
-/// A choice that changes what new people can do: each option says what it allows and who holds
-/// it now.
 #[component]
 pub fn RoleChoice(
     labelled_by: String,
@@ -43,7 +41,6 @@ pub fn RoleChoice(
             on_value_change.run(option.value);
         }
     };
-    // Built inside the group, so each radio reads its context.
     let roles = move || {
         let roles = options.iter().map(role_of);
         roles.collect_view()

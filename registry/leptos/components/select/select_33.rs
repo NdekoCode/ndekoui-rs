@@ -25,12 +25,10 @@ const LANGUAGES: [Language; 3] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn language_item_label(row: &Language) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `LANGUAGES`.
 fn languages_item_labels() -> Vec<ItemLabel> {
     LANGUAGES.iter().map(language_item_label).collect()
 }
@@ -41,7 +39,6 @@ fn language_of(language: &'static Language) -> impl IntoView + use<> {
     view! { <SelectItem value=value>{text}</SelectItem> }
 }
 
-/// A muted prefix names the setting before its value.
 #[component]
 pub fn Select33() -> impl IntoView {
     let languages = move || {

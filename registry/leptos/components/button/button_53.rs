@@ -5,7 +5,6 @@ use ndekoui_leptos::icons::{
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// Four icon buttons around a centre to pan a camera.
 #[component]
 pub fn Button53() -> impl IntoView {
     view! {

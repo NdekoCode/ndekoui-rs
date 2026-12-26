@@ -18,7 +18,6 @@ fn push_paragraph(paragraphs: &mut Vec<String>, lines: &[&str]) {
     paragraphs.push(trimmed.to_string());
 }
 
-/// The text cut at its blank lines, as React splits it on `\n\s*\n`.
 fn paragraphs_of(text: &str) -> Vec<String> {
     let mut paragraphs = Vec::new();
     let mut lines: Vec<&str> = Vec::new();
@@ -35,7 +34,6 @@ fn paragraphs_of(text: &str) -> Vec<String> {
     paragraphs
 }
 
-/// Focuses the field inside `editor`, once it is in the page.
 fn focus_field(editor: &HtmlElement) {
     let Ok(Some(field)) = editor.query_selector("textarea") else {
         return;
@@ -56,8 +54,6 @@ fn paragraph_of(paragraph: String) -> impl IntoView {
     view! { <p>{paragraph}</p> }
 }
 
-/// The task's description, read as paragraphs and edited in place; Cmd or
-/// Ctrl and Enter saves, Escape puts the text back.
 #[component]
 pub fn DescriptionBlock(
     #[prop(into)] paragraphs: Signal<Vec<String>>,
@@ -75,7 +71,6 @@ pub fn DescriptionBlock(
         let is_reading = !is_editing.get();
         is_reading && is_empty.get()
     });
-    // Effects run after mount, once the editor is in the page.
     Effect::new(move |_| {
         let Some(editor) = editor_ref.get() else {
             return;

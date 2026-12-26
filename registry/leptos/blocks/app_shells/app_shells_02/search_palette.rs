@@ -54,7 +54,6 @@ fn page_group_of(
     on_open_change: Callback<bool>,
     on_navigate: Callback<PageId>,
 ) -> impl IntoView + use<> {
-    // Built inside the group, so the items see its context.
     let items = move || {
         let items = group
             .items
@@ -65,7 +64,6 @@ fn page_group_of(
     view! { <CommandGroup heading=heading_of(group)>{items}</CommandGroup> }
 }
 
-/// The search of the rail: an icon that names itself and its shortcut in a tooltip.
 fn search_icon_of(on_open: Callback<()>) -> AnyView {
     let classes = cn(&[CONTROL_RECIPE, SEARCH_ICON_BUTTON]);
     let open_palette = move |_: MouseEvent| on_open.run(());
@@ -104,7 +102,6 @@ fn search_trigger_of(is_collapsed: bool, on_open: Callback<()>) -> AnyView {
     .into_any()
 }
 
-/// The search field of the sidebar; it opens the command palette. On the rail it is an icon.
 #[component]
 pub fn SearchTrigger(
     #[prop(into)] is_collapsed: Signal<bool>,
@@ -113,7 +110,6 @@ pub fn SearchTrigger(
     move || search_trigger_of(is_collapsed.get(), on_open)
 }
 
-/// The command palette: a new task, then every page of the sidebar under its group.
 #[component]
 pub fn CommandPalette(
     #[prop(into)] open: Signal<bool>,
@@ -126,7 +122,6 @@ pub fn CommandPalette(
         on_open_change.run(false);
         on_create_task.run(());
     });
-    // Built inside the list, so the groups see its context.
     let page_groups = move || {
         let groups = groups
             .iter()

@@ -1,6 +1,3 @@
-//! What a card becomes once it is settled: one line that says what
-//! happened, and the way back.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -8,17 +5,13 @@ use ndekoui_leptos::cn;
 use crate::components::lib::demonstration::pressed_quiet_of;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// One line that says what happened, with an action to undo it. The action
-/// is the focus hand-off stop of the settled card.
 #[component]
 pub fn SettledLine(
     #[prop(into)] icon: ViewFn,
     action_label: &'static str,
     #[prop(into)] action_icon: ViewFn,
     on_action: Callback<()>,
-    /// Shows the action held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_action_pressed: Signal<bool>,
+    #[prop(into, optional)] is_action_pressed: Signal<bool>,
     #[prop(optional)] class: &'static str,
     children: Children,
 ) -> impl IntoView {

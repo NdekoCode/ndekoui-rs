@@ -2,13 +2,11 @@ use super::data::{ContentBlock, DOCUMENTS, LegalDocument, ListItem};
 
 const WORDS_PER_MINUTE: usize = 220;
 
-/// The document with this id, or the first one.
 pub fn document_of(id: &str) -> &'static LegalDocument {
     let found = DOCUMENTS.iter().find(|candidate| candidate.id == id);
     found.unwrap_or(&DOCUMENTS[0])
 }
 
-/// The id of the document `value` names, when it names one.
 pub fn document_id_of(value: &str) -> Option<&'static str> {
     let found = DOCUMENTS.iter().find(|candidate| candidate.id == value);
     found.map(|legal_document| legal_document.id)

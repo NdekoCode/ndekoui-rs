@@ -28,10 +28,6 @@ fn ripple_demo_of(engine: &Option<GlyphFieldEngine>) {
     engine.ripple_demo();
 }
 
-/// The field of glyphs behind the content of the element that holds it. It
-/// takes its colour and its mono face from the classes of the canvas,
-/// draws only while it is in view, and holds one still frame under reduced
-/// motion. It is decoration: nothing in it is read aloud.
 #[component]
 pub fn GlyphField(
     #[prop(into)] is_active: Signal<bool>,
@@ -46,7 +42,6 @@ pub fn GlyphField(
         let is_still = should_reduce_motion.get();
         is_active.get() && !is_still
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = canvas.get() else {
             return;

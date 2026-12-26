@@ -20,7 +20,6 @@ pub fn cell_word_of(status: CellStatus) -> &'static str {
     }
 }
 
-/// A running cell breathes; at most two run at the same time.
 fn cell_tone_of(status: CellStatus) -> &'static str {
     match status {
         CellStatus::NotRun => "hairline-border border-foreground/20 border-dashed",
@@ -32,7 +31,6 @@ fn cell_tone_of(status: CellStatus) -> &'static str {
     }
 }
 
-/// The key the glyph swaps on.
 fn cell_key_of(status: CellStatus) -> &'static str {
     match status {
         CellStatus::NotRun => "none",
@@ -73,7 +71,6 @@ fn cell_glyph_of(status: CellStatus) -> AnyView {
     }
 }
 
-/// A case's state as a small tile, its glyph swapping as the state moves.
 #[component]
 pub fn StatusCell(
     #[prop(into)] status: Signal<CellStatus>,

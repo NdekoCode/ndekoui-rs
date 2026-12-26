@@ -1,4 +1,3 @@
-/// Where a person stands in the workspace.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     Tracking,
@@ -74,7 +73,6 @@ pub fn person_by_id(id: &str) -> Option<Person> {
     found.copied()
 }
 
-/// The known people among `ids`, in the order of `ids`.
 pub fn people_by_ids(ids: &[&'static str]) -> Vec<Person> {
     let found = ids.iter().filter_map(|id| person_by_id(id));
     found.collect()

@@ -112,8 +112,6 @@ fn side_of(step_index: usize) -> Side {
     Side::Right
 }
 
-/// A product tour: a popover that walks from tile to tile, each step
-/// anchored to its own tile.
 #[component]
 pub fn Popover09() -> impl IntoView {
     let step_index = RwSignal::new(0_usize);
@@ -232,7 +230,6 @@ pub fn Popover09() -> impl IntoView {
     }
 }
 
-/// One step of the swap, entering and leaving its place.
 #[component]
 fn StepRow(
     step_index: usize,
@@ -253,7 +250,6 @@ fn StepRow(
     }
 }
 
-/// One label of the next button, entering and leaving its place.
 #[component]
 fn LabelRow(
     is_last_step: bool,

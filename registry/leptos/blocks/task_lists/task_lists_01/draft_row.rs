@@ -18,8 +18,6 @@ fn new_task_label_of(status: StatusId) -> String {
     format!("New task in {name}")
 }
 
-/// The row a new task's title is typed in, under the group it goes to.
-/// `presence` is the group body's, which opens and closes the row.
 #[component]
 pub fn DraftRow(
     status: StatusId,
@@ -29,7 +27,6 @@ pub fn DraftRow(
 ) -> impl IntoView {
     let input_ref = NodeRef::<html::Input>::new();
     let title = RwSignal::new(String::new());
-    // Effects run after mount, once the input is in the page.
     Effect::new(move |_| {
         let Some(input) = input_ref.get() else {
             return;

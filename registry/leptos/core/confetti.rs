@@ -1,7 +1,3 @@
-//! A burst of confetti drawn on a canvas over the page, in the brand
-//! colours and with no package. The canvas's 2D context is reached through
-//! its methods by name, as the crates bind no canvas drawing.
-
 use std::cell::RefCell;
 use std::f64::consts::{PI, TAU};
 
@@ -14,7 +10,6 @@ use leptos::web_sys::{Element, HtmlCanvasElement};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// The shape of one piece.
 #[derive(Clone, Copy, Debug)]
 pub enum ConfettiShape {
     Square,
@@ -22,30 +17,19 @@ pub enum ConfettiShape {
     Ribbon,
 }
 
-/// How a burst is thrown. `ConfettiOptions::default()` holds ndekoui's
-/// defaults: take the fields you change and `..ConfettiOptions::default()`.
 #[derive(Clone, Debug)]
 pub struct ConfettiOptions {
     pub particle_count: u32,
-    /// The element whose centre the burst starts from. `None` starts it
-    /// from the middle of the viewport.
     pub origin: Option<Element>,
-    /// Degrees from the right, counter-clockwise: 90 throws straight up.
     pub angle: f64,
-    /// Degrees the pieces fan out over, around `angle`.
     pub spread: f64,
     pub velocity: f64,
-    /// The share of its speed a piece keeps from one frame to the next.
     pub decay: f64,
     pub gravity: f64,
-    /// Sideways speed added to every piece.
     pub drift: f64,
-    /// Milliseconds a piece flies before it has faded.
     pub duration: f64,
-    /// Colours, or `var(--token)` read from the document.
     pub colors: &'static [&'static str],
     pub shapes: &'static [ConfettiShape],
-    /// Scales the size of every piece.
     pub scalar: f64,
 }
 
@@ -78,11 +62,8 @@ const STILL_LIFETIME_MS: f64 = 900.0;
 
 const STILL_SCATTER: f64 = 80.0;
 
-/// Under reduced motion, this share of the pieces fades in place.
 const STILL_SHARE: f64 = 0.4;
 
-/// A backing store above two device pixels a point costs four times the
-/// fill for a picture nobody sees sharper.
 const MAX_PIXEL_RATIO: f64 = 2.0;
 
 const DEFAULT_COLORS: &[&str] = &[
@@ -131,14 +112,12 @@ struct Particle {
     is_still: bool,
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Calls `function` on `object` with numbers.
 fn call_with(function: &Function, object: &JsValue, values: &[f64]) {
     let arguments = Array::new();
     for value in values {
@@ -153,7 +132,6 @@ fn set_property(object: &JsValue, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// The canvas's 2D context, reached through its methods by name.
 struct Pen {
     context: JsValue,
     set_transform: Function,
@@ -197,7 +175,6 @@ impl Pen {
         set_property(&self.context, "fillStyle", &value);
     }
 
-    /// Draws in points: one unit is `ratio` device pixels.
     fn scale_to(&self, ratio: f64) {
         let values = [ratio, 0.0, 0.0, ratio, 0.0, 0.0];
         call_with(&self.set_transform, &self.context, &values);
@@ -241,7 +218,6 @@ impl Pen {
     }
 }
 
-/// The canvas over the page while pieces fly. One stage serves every burst.
 struct Stage {
     canvas: HtmlCanvasElement,
     pen: Pen,
@@ -267,7 +243,6 @@ fn pick_from<Item>(items: &[Item]) -> Option<&Item> {
     items.get(index)
 }
 
-/// An empty list gives no colour, which the canvas ignores.
 fn color_from(colors: &[String]) -> String {
     let Some(color) = pick_from(colors) else {
         return String::new();
@@ -275,7 +250,6 @@ fn color_from(colors: &[String]) -> String {
     color.clone()
 }
 
-/// An empty list draws squares.
 fn shape_from(shapes: &[ConfettiShape]) -> ConfettiShape {
     let Some(shape) = pick_from(shapes) else {
         return ConfettiShape::Square;
@@ -291,8 +265,6 @@ fn prefers_reduced_motion() -> bool {
     query.matches()
 }
 
-/// The page's clock in milliseconds, as `performance.now()` reads it: the
-/// clock of animation frames.
 fn clock_now() -> f64 {
     let performance = window().performance();
     performance.map(|clock| clock.now()).unwrap_or_default()
@@ -302,7 +274,6 @@ fn is_token_char(character: char) -> bool {
     matches!(character, 'a'..='z' | 'A'..='Z' | '0'..='9' | '_' | '-')
 }
 
-/// `--token` when `color` is `var(--token)`.
 fn token_of(color: &str) -> Option<&str> {
     let trimmed = color.trim();
     let inner = trimmed.strip_prefix("var(")?;
@@ -327,8 +298,6 @@ fn token_value_of(token: &str) -> String {
     styles.get_property_value(token).unwrap_or_default()
 }
 
-/// Canvas cannot read CSS variables, so `var(--token)` colours are resolved
-/// against the document first.
 fn resolve_color(color: &str) -> String {
     let Some(token) = token_of(color) else {
         return color.to_string();
@@ -373,8 +342,6 @@ fn known_ratio_of(ratio: f64) -> f64 {
     1.0
 }
 
-/// Sizes the backing store for the viewport on this screen, and gives the
-/// pixel ratio it used.
 fn fit_canvas(canvas: &HtmlCanvasElement) -> f64 {
     let screen_ratio = window().device_pixel_ratio();
     let known_ratio = known_ratio_of(screen_ratio);
@@ -475,7 +442,6 @@ fn draw_particle(pen: &Pen, particle: &Particle) {
     pen.restore();
 }
 
-/// Ages, moves and draws one piece, and tells whether it is still flying.
 fn advance(particle: &mut Particle, pen: &Pen, elapsed: f64, steps: f64) -> bool {
     particle.age += elapsed;
     let is_done = particle.age >= particle.lifetime;
@@ -489,7 +455,6 @@ fn advance(particle: &mut Particle, pen: &Pen, elapsed: f64, steps: f64) -> bool
     true
 }
 
-/// Draws one frame at `time`, and tells whether pieces are still flying.
 fn draw_frame(stage: &mut Stage, time: f64) -> bool {
     let since_last_frame = time - stage.last_time;
     let positive_gap = since_last_frame.max(0.0);
@@ -523,8 +488,6 @@ fn tick() {
     request_animation_frame(tick);
 }
 
-/// Adds the pieces to the stage on screen, or to a new one that starts
-/// drawing.
 fn add_to_stage(particles: Vec<Particle>) {
     let taken = STAGE.take();
     let is_new = taken.is_none();
@@ -624,9 +587,6 @@ fn particle_count_of(options: &ConfettiOptions, is_still: bool) -> u32 {
     options.particle_count
 }
 
-/// Throws one burst of confetti from the centre of an element or of the
-/// viewport. With reduced motion, a few pieces fade in place instead. Call
-/// it in the browser, from an event or an effect.
 pub fn confetti(options: ConfettiOptions) {
     let is_still = prefers_reduced_motion();
     let count = particle_count_of(&options, is_still);
@@ -647,8 +607,6 @@ pub fn confetti(options: ConfettiOptions) {
     add_to_stage(particles);
 }
 
-/// The options of a burst that starts from the element clicked, unless they
-/// name another one.
 fn options_from(event: &MouseEvent, options: ConfettiOptions) -> ConfettiOptions {
     let clicked = event.current_target();
     let element = clicked.and_then(|target| target.dyn_into::<Element>().ok());
@@ -656,30 +614,14 @@ fn options_from(event: &MouseEvent, options: ConfettiOptions) -> ConfettiOptions
     ConfettiOptions { origin, ..options }
 }
 
-/// A button that throws a burst of confetti from its centre each time it is
-/// clicked, after its own `on_click`. Its other attributes reach the button
-/// through `attr:`.
 #[component]
 pub fn ConfettiButton(
-    /// How the burst is thrown. Its `origin` is the button when left out.
-    #[prop(optional)]
-    options: ConfettiOptions,
-    /// How the button is drawn.
-    #[prop(into, optional)]
-    variant: Signal<ButtonVariant>,
-    /// How large the button is.
-    #[prop(into, optional)]
-    size: Signal<ButtonSize>,
-    /// Classes for the button.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Runs before the burst is thrown.
-    #[prop(into, optional)]
-    on_click: Option<Callback<MouseEvent>>,
-    /// What the button shows.
+    #[prop(optional)] options: ConfettiOptions,
+    #[prop(into, optional)] variant: Signal<ButtonVariant>,
+    #[prop(into, optional)] size: Signal<ButtonSize>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_click: Option<Callback<MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let options = StoredValue::new_local(options);

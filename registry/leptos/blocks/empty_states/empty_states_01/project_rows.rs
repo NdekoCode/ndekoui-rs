@@ -23,7 +23,6 @@ fn ProjectTile() -> impl IntoView {
     }
 }
 
-/// One project of the list, opening into its place and closing when deleted.
 #[component]
 pub fn ProjectRow(
     project: Project,
@@ -58,8 +57,6 @@ pub fn ProjectRow(
     }
 }
 
-/// The row a new project is named in: it takes the focus when it opens,
-/// Enter creates the project and Escape drops it.
 #[component]
 pub fn DraftProjectRow(
     presence: PresenceRow,
@@ -72,7 +69,6 @@ pub fn DraftProjectRow(
     let input_ref = NodeRef::<leptos::html::Input>::new();
     let name = RwSignal::new(String::new());
     let can_create = Memo::new(move |_| name.with(|name| !name.trim().is_empty()));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(input) = input_ref.get() else {
             return;

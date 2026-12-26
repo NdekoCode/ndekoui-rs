@@ -12,7 +12,6 @@ use super::session::{Decision, Turn, WorkspaceState};
 
 const PERSON_BUBBLE: &str = "bg-foreground/[0.06] max-w-[85%] self-end rounded-2xl rounded-ee-md px-3.5 py-2 text-sm leading-relaxed";
 
-/// A message the person sent, as its bubble.
 #[component]
 fn PersonBubble(text: String) -> impl IntoView {
     view! { <p class=PERSON_BUBBLE>{text}</p> }
@@ -48,7 +47,6 @@ fn files_of(attachments: Vec<Attachment>) -> Option<impl IntoView + use<>> {
     Some(files)
 }
 
-/// What the person sent: the files, the text and the settings it ran with.
 #[component]
 fn PersonMessage(turn: Turn) -> impl IntoView {
     let settings = settings_line_of(&turn);
@@ -65,7 +63,6 @@ fn PersonMessage(turn: Turn) -> impl IntoView {
     }
 }
 
-/// A line written in a new session, and the operator's fixed reply.
 #[component]
 fn CannedReply(text: String) -> impl IntoView {
     view! {
@@ -79,7 +76,6 @@ fn CannedReply(text: String) -> impl IntoView {
     }
 }
 
-/// What an empty session says before the first message.
 #[component]
 fn EmptySession() -> impl IntoView {
     view! {
@@ -92,7 +88,6 @@ fn EmptySession() -> impl IntoView {
     }
 }
 
-/// An earlier session, as its prompt and a summary of what came of it.
 #[component]
 fn PastSummary(id: &'static str) -> impl IntoView {
     let session = past_session_of(id);
@@ -111,7 +106,6 @@ fn PastSummary(id: &'static str) -> impl IntoView {
     }
 }
 
-/// A turn: the person's message, then the operator's side.
 #[component]
 fn TurnView(
     turn: Signal<Turn>,
@@ -142,9 +136,6 @@ fn past_of(active_id: &'static str, is_past: bool) -> Option<impl IntoView + use
     Some(view! { <PastSummary id=active_id /> })
 }
 
-/// The open session: the live run, a new session's lines, or an earlier
-/// session's summary. It follows its last line while the person has not
-/// scrolled away.
 #[component]
 pub fn Thread(
     #[prop(into)] state: Signal<WorkspaceState>,

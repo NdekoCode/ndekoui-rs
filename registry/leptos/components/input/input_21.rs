@@ -12,7 +12,6 @@ const SEGMENT_BUTTON: &str = "text-foreground hover:bg-foreground/[0.03] focus-v
 
 const SEPARATOR: &str = "bg-foreground/12 dark:bg-foreground/15 w-(--hairline) shrink-0";
 
-/// A Send invite segment after an email field.
 #[component]
 pub fn Input21() -> impl IntoView {
     view! {

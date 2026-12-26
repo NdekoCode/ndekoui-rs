@@ -68,8 +68,6 @@ fn avatar_action_of(has_image: bool) -> &'static str {
     "Upload image"
 }
 
-/// A round avatar button: the picked image shows inside it, a remove badge
-/// pops in at its corner, and the file's name opens below it.
 #[component]
 pub fn Button52() -> impl IntoView {
     let options = FileUploadOptions {

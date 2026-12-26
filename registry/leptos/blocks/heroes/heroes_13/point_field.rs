@@ -1,6 +1,3 @@
-//! Points that gather into one shape per part of the page and flow into the
-//! next one as the page scrolls.
-
 use std::cmp::Ordering;
 use std::f64::consts::PI;
 
@@ -10,8 +7,6 @@ use leptos::web_sys::Element;
 use super::canvas_stage::{AT_REST, Inks, NEXT_FRAME, Scene, Surface, wipe_surface};
 use super::point_shapes::{Cloud, ShapeId, random_of, ring_cloud, sphere_cloud, wave_cloud};
 
-/// Where a shape stands on the page: it holds from `at` to `until` of the
-/// box of the element `anchor_id`, its centre a share of the window.
 pub struct StopSpec {
     pub anchor_id: &'static str,
     pub at: f64,
@@ -19,11 +14,8 @@ pub struct StopSpec {
     pub shape: ShapeId,
     pub centre_x: f64,
     pub centre_y: f64,
-    /// How much the shape scrolls with its anchor: 0 stays put, 1 scrolls
-    /// with it.
     pub follow: f64,
     pub size: f64,
-    /// The element a ring goes round, and whose centre it takes.
     pub wraps_id: Option<&'static str>,
 }
 
@@ -74,8 +66,6 @@ const EDGE_PX: f64 = 6.0;
 
 const RING_GAP_SHARE: f64 = 0.04;
 
-/// The ring passes behind the corners of the card it goes round, so it
-/// hugs the sides instead of clearing the corners.
 const RING_REACH_X: f64 = 1.22;
 
 const RING_REACH_Y: f64 = 1.2;
@@ -114,7 +104,6 @@ fn scroll_y_now() -> f64 {
     window().scroll_y().unwrap_or_default()
 }
 
-/// The particles: where each one lands, and the stops it travels through.
 pub struct PointField {
     inks: Inks,
     is_still: bool,
@@ -192,7 +181,6 @@ fn rank_keys_of(stop: &Stop, count: usize) -> Vec<f64> {
     keys
 }
 
-/// As JavaScript's `sort` reads `keys[first] - keys[second]`.
 fn compare_keys(keys: &[f64], first: usize, second: usize) -> Ordering {
     let order = keys[first].partial_cmp(&keys[second]);
     order.unwrap_or(Ordering::Equal)
@@ -204,8 +192,6 @@ fn order_of(keys: &[f64]) -> Vec<usize> {
     order
 }
 
-/// Pairs the points of two shapes from left to right, so a shape flows into
-/// the next one without crossing itself.
 fn slots_after(previous: &Stop, next: &Stop, count: usize) -> Vec<usize> {
     let from_keys = rank_keys_of(previous, count);
     let from_order = order_of(&from_keys);
@@ -287,7 +273,6 @@ fn level_of(light: f64) -> usize {
     level as usize
 }
 
-/// `stops[index + 1] ?? stops[index]`.
 fn next_index_of(index: usize, stop_count: usize) -> usize {
     let next = index + 1;
     if next < stop_count {
@@ -506,8 +491,6 @@ impl Scene for PointField {
     }
 }
 
-/// `createPointScene`: a field with nothing laid yet, which the stage fits
-/// to its canvas.
 pub fn create_point_scene(specs: &'static [StopSpec]) -> PointField {
     PointField {
         inks: Inks::default(),

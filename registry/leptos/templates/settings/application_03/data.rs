@@ -6,7 +6,6 @@ use ndekoui_leptos::icons::{
 
 use super::settings_kit::{ChoiceOption, SettingsValues};
 
-/// A page of the settings.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PageId {
     Profile,
@@ -14,7 +13,6 @@ pub enum PageId {
     Workspace,
 }
 
-/// The workspace as the sidebar shows it: its name follows the saved settings.
 #[derive(Clone, PartialEq)]
 pub struct Workspace {
     pub id: &'static str,
@@ -34,8 +32,6 @@ pub struct NavGroup {
     pub items: &'static [NavItem],
 }
 
-/// A teammate. Their face is drawn from their id; the signed-in person's name, title and photo
-/// come from the profile as last saved.
 pub struct Person {
     pub id: &'static str,
 }
@@ -81,13 +77,10 @@ pub const SETTINGS_GROUPS: &[NavGroup] = &[
     },
 ];
 
-/// One of the three sections of the profile page: `profile`, `contact` or `region`.
 pub type ProfileSectionId = &'static str;
 
-/// The name of a profile value, as the page and its errors know it.
 pub type ProfileField = &'static str;
 
-/// The profile the page edits.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProfileValues {
     pub photo: String,
@@ -130,10 +123,8 @@ impl SettingsValues for ProfileValues {
     }
 }
 
-/// The username the profile starts with; the avatar gradient is drawn from it.
 pub const INITIAL_USERNAME: &str = "amara";
 
-/// The profile as it was last saved, when the page opens.
 pub fn initial_profile() -> ProfileValues {
     ProfileValues {
         photo: String::new(),
@@ -167,7 +158,6 @@ const CONTACT_KEYS: &[ProfileField] = &["email", "phone", "showEmail"];
 
 const REGION_KEYS: &[ProfileField] = &["language", "timeZone", "weekStart", "timeFormat"];
 
-/// The values a profile section holds, so its tab can say it has unsaved changes.
 pub fn profile_section_keys_of(section: ProfileSectionId) -> &'static [ProfileField] {
     match section {
         "profile" => PROFILE_KEYS,
@@ -248,7 +238,6 @@ pub const TIME_FORMATS: &[ChoiceOption] = &[
     },
 ];
 
-/// The sample line under the time format, for `format`.
 pub fn time_format_sample_of(format: &str) -> &'static str {
     if format == "12h" {
         return "A meeting at half past two shows as 2:30 PM";
@@ -256,20 +245,15 @@ pub fn time_format_sample_of(format: &str) -> &'static str {
     "A meeting at half past two shows as 14:30"
 }
 
-/// One of the three channels: `email`, `push` or `desktop`.
 pub type ChannelId = &'static str;
 
-/// The name of a value the page saves.
 pub type NotificationKey = &'static str;
 
-/// The name of a value a switch turns on or off.
 pub type SwitchKey = &'static str;
 
-/// What the page edits: the switches by name, how emails are grouped and the quiet hours.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NotificationValues {
     pub switches: BTreeMap<SwitchKey, bool>,
-    /// `instant`, `hourly` or `daily`.
     pub email_delivery: &'static str,
     pub quiet_from: &'static str,
     pub quiet_to: &'static str,
@@ -328,7 +312,6 @@ const INITIAL_SWITCHES: [(SwitchKey, bool); 20] = [
     ("desktopPreview", true),
 ];
 
-/// The settings as they were last saved, when the page opens.
 pub fn initial_notifications() -> NotificationValues {
     let switches = BTreeMap::from(INITIAL_SWITCHES);
     NotificationValues {
@@ -524,7 +507,6 @@ pub const DELIVERIES: &[ChoiceOption] = &[
     },
 ];
 
-/// The line under the delivery choice, for `delivery`.
 pub fn delivery_line_of(delivery: &str) -> &'static str {
     match delivery {
         "instant" => "One email per notification, as it happens",
@@ -576,10 +558,8 @@ pub const QUIET_TIMES: &[ChoiceOption] = &[
     },
 ];
 
-/// One of the sections of the workspace page: `general`, `members` or `danger`.
 pub type WorkspaceSectionId = &'static str;
 
-/// The name of a value the page saves, as React names it.
 pub type WorkspaceField = &'static str;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -587,9 +567,7 @@ pub struct WorkspaceValues {
     pub name: String,
     pub slug: String,
     pub time_zone: &'static str,
-    /// `member`, `viewer` or `guest`.
     pub default_role: &'static str,
-    /// `admins` or `admins-members`.
     pub invite_policy: &'static str,
     pub approve_joins: bool,
     pub allowed_domain: String,
@@ -616,7 +594,6 @@ impl SettingsValues for WorkspaceValues {
     }
 }
 
-/// The settings as they were last saved, when the page opens.
 pub fn initial_workspace() -> WorkspaceValues {
     WorkspaceValues {
         name: "Lattice Studio".to_string(),
@@ -647,7 +624,6 @@ pub const WORKSPACE_FACTS: WorkspaceFacts = WorkspaceFacts {
     deletion_date: "19 November 2026",
 };
 
-/// The values a workspace section holds, for the dot on its tab.
 pub fn workspace_section_keys_of(section: WorkspaceSectionId) -> &'static [WorkspaceField] {
     match section {
         "general" => &["name", "slug", "timeZone"],
@@ -661,7 +637,6 @@ pub fn workspace_section_keys_of(section: WorkspaceSectionId) -> &'static [Works
     }
 }
 
-/// The workspace section that holds `field`.
 pub fn workspace_field_section_of(field: WorkspaceField) -> WorkspaceSectionId {
     match field {
         "name" | "slug" | "timeZone" => "general",
@@ -674,7 +649,6 @@ pub struct RoleOption {
     pub value: &'static str,
     pub label: &'static str,
     pub line: &'static str,
-    /// How many people hold the role today, so the choice reads against real numbers.
     pub holders: u32,
 }
 

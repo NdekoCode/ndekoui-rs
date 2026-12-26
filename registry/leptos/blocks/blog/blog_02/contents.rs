@@ -52,8 +52,6 @@ fn section_title_of(section_id: &str) -> &'static str {
     section.title
 }
 
-/// `@starting-style` also plays when the page loads, so the title fades in only once it replaced
-/// another.
 fn title_entrance_of(has_changed: bool) -> &'static str {
     if has_changed {
         return "transition-opacity duration-150 starting:opacity-0";
@@ -61,7 +59,6 @@ fn title_entrance_of(has_changed: bool) -> &'static str {
     ""
 }
 
-/// Whether the demonstration presses the contents link of `section_id`.
 fn is_link_pressed(pressed: Option<&'static str>, section_id: &str) -> bool {
     let control = pressed.and_then(|control| control.strip_prefix("toc-"));
     control == Some(section_id)
@@ -102,15 +99,12 @@ fn ContentsLink(
     }
 }
 
-/// The line on the rail of the contents, travelling to the section being read, as a `layoutId`
-/// does.
 #[component]
 fn Marker(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() class=MARKER></span> }
 }
 
-/// The contents beside the post on wide screens, a marker on the section being read.
 #[component]
 pub fn TableOfContents(
     #[prop(into)] active_id: Signal<&'static str>,
@@ -153,7 +147,6 @@ pub fn TableOfContents(
     }
 }
 
-/// The contents above the post on narrow screens: the section being read, opening to the list.
 #[component]
 pub fn OnThisPage(
     #[prop(into)] active_id: Signal<&'static str>,
@@ -172,7 +165,6 @@ pub fn OnThisPage(
         is_open.set(false);
         on_jump.run(section_id);
     });
-    // Drawn again for each section, as React's `key`, so the entrance plays on each change.
     let active_title = move || {
         let entrance = title_entrance_of(has_active_changed.get());
         let class = cn(&[TITLE, entrance]);

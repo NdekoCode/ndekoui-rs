@@ -17,8 +17,6 @@ fn link_of(link: &FooterLink) -> impl IntoView + use<> {
     }
 }
 
-/// The mark and the copyright beside the site's links, centred and
-/// stacked on phones.
 #[component]
 pub fn SiteFooter() -> impl IntoView {
     let links = FOOTER_LINKS.iter().map(link_of);

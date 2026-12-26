@@ -92,8 +92,6 @@ fn row_label(_item: TreeItemInstance) -> AnyView {
     view! { <TreeItemLabel /> }.into_any()
 }
 
-/// Help topics in folders that open with a click or the arrow keys, their
-/// rows arriving with height and opacity.
 #[component]
 pub fn Tree01() -> impl IntoView {
     let config = branch_config(&HELP_CENTER, &OPEN_AT_START);

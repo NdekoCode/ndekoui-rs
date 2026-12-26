@@ -17,7 +17,6 @@ fn part_view_of(part: &'static QuotePart) -> AnyView {
     }
 }
 
-/// A customer's story in their words, with who they are below it.
 #[component]
 pub fn StoryQuote(story: &'static Story) -> impl IntoView {
     let person = &story.person;

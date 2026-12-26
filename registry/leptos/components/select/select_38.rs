@@ -26,8 +26,6 @@ const MEMBERS: &[Member] = &[
     },
 ];
 
-/// The label the trigger shows for a value of `MEMBERS`, or the value
-/// itself when no row holds it.
 fn draw_member_label(value: String) -> AnyView {
     let found = MEMBERS.iter().find(|member| member.value == value);
     let Some(member) = found else {
@@ -57,7 +55,6 @@ fn MemberName(member: &'static Member) -> impl IntoView {
     }
 }
 
-/// Team members with their avatar, in the list and in the trigger.
 #[component]
 pub fn Select38() -> impl IntoView {
     let members = move || {

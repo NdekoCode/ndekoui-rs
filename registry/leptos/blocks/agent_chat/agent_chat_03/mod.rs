@@ -48,7 +48,6 @@ const FADE_SHOWN: Target = Target {
 
 const CLOSING_FADE: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
-/// The closing line fades in, and out when the next one replaces it.
 const CLOSING: PresenceMotion = PresenceMotion {
     initial: FADE_HIDDEN,
     animate: FADE_SHOWN,
@@ -59,14 +58,12 @@ const CLOSING: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A check the assistant shows, known by its label.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct CheckItem {
     label: &'static str,
     status: CheckStatus,
 }
 
-/// A card on the canvas, known by its id.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct CardItem {
     card: CardId,
@@ -145,8 +142,6 @@ fn key_of_line(line: &&'static str) -> &'static str {
     line
 }
 
-/// The item of the row `key`: the latest while it is in the list, the last
-/// one while it leaves.
 fn item_in<K, T>(list: &PresenceList<K, T>, key: &K) -> Option<T>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -165,8 +160,6 @@ fn is_send_key(event: &leptos::ev::KeyboardEvent) -> bool {
     is_plain_enter && !is_composing
 }
 
-/// A check the assistant ran: a spinner while it runs, a drawn check once
-/// done.
 #[component]
 fn CheckRow(
     fallback: CheckItem,
@@ -195,7 +188,6 @@ fn CheckRow(
     }
 }
 
-/// A card's row on the canvas, opening in when the card is drafted.
 #[component]
 fn CardRow(
     fallback: CardItem,
@@ -230,8 +222,6 @@ fn CardRow(
     }
 }
 
-/// What the assistant says once the cards are drafted, then once the rule
-/// is live.
 #[component]
 fn ClosingLine(line: &'static str, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, CLOSING);
@@ -243,9 +233,6 @@ fn ClosingLine(line: &'static str, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// An assistant beside a canvas: asked for an automation, it checks what it
-/// needs and drafts the rule, the issue and the post as cards that can be
-/// changed until the rule is run.
 #[component]
 pub fn AgentChat03() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

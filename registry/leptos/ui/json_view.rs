@@ -1,6 +1,3 @@
-//! A value printed as `JSON.stringify(value, null, 2)` writes it, each piece
-//! tinted by what it is: keys, strings, numbers, literals and marks.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::json::{JsonToken, JsonTokenKind, JsonValue};
@@ -9,7 +6,6 @@ pub use ndekoui_leptos::json::{json_text_of, json_tokens_of};
 
 const JSON_VIEW: &str = "bg-foreground/[0.03] dark:bg-foreground/[0.05] overflow-x-auto rounded-lg p-2.5 font-mono text-xs leading-relaxed";
 
-/// `TOKEN_CLASS`: the tint of each kind of piece.
 const fn token_class_of(kind: JsonTokenKind) -> &'static str {
     match kind {
         JsonTokenKind::Key => "text-foreground",
@@ -26,7 +22,6 @@ fn token_view(token: JsonToken) -> impl IntoView {
     view! { <span class=class>{token.text}</span> }
 }
 
-/// The pieces of `value`'s text, each in its tinted span.
 fn tokens_view(value: Option<JsonValue>) -> impl IntoView {
     let source = json_text_of(value.as_ref());
     let tokens = json_tokens_of(&source);
@@ -34,7 +29,6 @@ fn tokens_view(value: Option<JsonValue>) -> impl IntoView {
     spans.collect_view()
 }
 
-/// `value` as JSON, tinted piece by piece. No value prints nothing.
 #[component]
 pub fn JsonView(
     #[prop(into)] value: MaybeProp<JsonValue>,

@@ -7,7 +7,6 @@ use ndekoui_leptos::icons::{
     MailIcon, MemoryIcon, PencilIcon, SearchIcon, TerminalIcon,
 };
 
-/// The size of a tool's tile.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ToolTileSize {
     Sm,
@@ -17,7 +16,6 @@ pub enum ToolTileSize {
 }
 
 impl ToolTileSize {
-    /// The square, the corners and the glyph of the size.
     pub const fn class(self) -> &'static str {
         match self {
             Self::Sm => "size-6 rounded-md [&_svg]:size-3.5",
@@ -27,8 +25,6 @@ impl ToolTileSize {
     }
 }
 
-/// The glyph of a tool, by its name. A tool with no glyph of its own gets
-/// the blocks.
 pub fn tool_glyph_of(tool: &str) -> AnyView {
     match tool {
         "web_search" => view! { <SearchIcon /> }.into_any(),
@@ -45,8 +41,6 @@ pub fn tool_glyph_of(tool: &str) -> AnyView {
     }
 }
 
-/// The tool name sits beside the tile or in the label of its control, so
-/// screen readers skip the glyph.
 #[component]
 pub fn ToolTile(
     #[prop(into)] tool: String,

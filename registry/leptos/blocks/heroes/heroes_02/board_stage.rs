@@ -160,7 +160,6 @@ fn BoardHeader() -> impl IntoView {
     }
 }
 
-/// One status of the rule, entering and leaving its place.
 #[component]
 fn StatusRow(
     status: &'static str,
@@ -202,8 +201,6 @@ fn RuleCard(has_rule_run: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// The moving card, which travels from the lane it left to the one that
-/// holds it, as motion's `layoutId`.
 #[component]
 fn MovingCard(group: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let travel = use_travel(group, transition);
@@ -249,9 +246,6 @@ fn LaneColumn(
     }
 }
 
-/// A planning board whose card moves on to the next lane every few
-/// seconds, the cards around it sliding to their new places, and the rule
-/// card that posts once the card reaches Done. Still under reduced motion.
 #[component]
 pub fn BoardStage() -> impl IntoView {
     let moving_lane_index = RwSignal::new(0_usize);
@@ -261,14 +255,12 @@ pub fn BoardStage() -> impl IntoView {
     let has_rule_run = Signal::derive(move || moving_lane_index.get() == DONE_LANE_INDEX);
     let group = use_travel_group();
     let slide = use_layout_slide();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if should_reduce_motion.get() {
             return;
         }
         let move_card = move || {
             let transition = card_transition.get_untracked();
-            // Before the page shows the card in its next lane.
             slide.slide_on_change(transition, false);
             moving_lane_index.update(|index| *index = next_lane_index_of(*index));
         };

@@ -99,7 +99,6 @@ fn text_when(is_shown: bool, text: &'static str) -> Option<&'static str> {
     None
 }
 
-/// A read-only link with a copy button that confirms with a check.
 #[component]
 pub fn Input54() -> impl IntoView {
     let is_copied = RwSignal::new(false);
@@ -151,7 +150,6 @@ pub fn Input54() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

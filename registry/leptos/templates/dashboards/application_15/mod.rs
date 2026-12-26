@@ -44,7 +44,6 @@ use self::session::{
 };
 use self::todo_list::TodoList;
 
-/// The width of the `@3xl` container variant: under it the sections live in a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const SCROLL_MARGIN_PX: f64 = 16.0;
@@ -73,12 +72,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the page, once the page has drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// Scrolls the page to the section of `id`, a little above its top.
 fn scroll_to_section(
     root: NodeRef<Div>,
     scroller: NodeRef<Div>,
@@ -108,9 +105,6 @@ fn scroll_to_section(
     scroller.scroll_to_with_scroll_to_options(&options);
 }
 
-/// A sales overview: key figures, a map of the accounts and their people, an agent whose runs
-/// wait on the person's answer, a to do list, the pipeline, the new leads and the next fourteen
-/// days. Nothing calls a network.
 #[component]
 pub fn Application15() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -187,8 +181,6 @@ pub fn Application15() -> impl IntoView {
         act.run(CrmAction::DaySelected(Some(index)));
     });
     let toggle_task = Callback::new(move |id: &'static str| act.run(CrmAction::TaskToggled(id)));
-    // The two buttons leave the row, so the focus goes to the row, which now says what was
-    // decided.
     let decide = Callback::new(move |(id, decision): (RunId, Decision)| {
         act.run(CrmAction::Decided(id, decision));
         let selector = format!("[data-run=\"{}\"]", id.value());

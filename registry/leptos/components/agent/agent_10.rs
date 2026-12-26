@@ -79,7 +79,6 @@ const TASK_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The states the summary counts, each with its words.
 const SUMMARY_PARTS: [(AgentState, &[&str]); 3] = [
     (AgentState::Running, &["running"]),
     (AgentState::Waiting, &["waiting", "on", "you"]),
@@ -98,8 +97,6 @@ fn count_with_status(agents: &[RunAgent], status: AgentState) -> usize {
     matching.count()
 }
 
-/// A counted part of the summary: the state, how many agents are in it and
-/// its words.
 struct SummaryPart {
     status: AgentState,
     count: usize,
@@ -233,9 +230,6 @@ fn initial_run() -> RunSnapshot {
     }
 }
 
-/// The round stops while the review is still under way, with one agent in
-/// each of the five states: that is the picture the crew rests on, under
-/// reduced motion too.
 fn script() -> Vec<RunStep> {
     vec![
         update(
@@ -302,8 +296,6 @@ fn announcement_of(agent: &RunAgent) -> String {
     format!("{}: {word}. {task}", agent.name)
 }
 
-/// A crew of five agents, each with its state and its task, a summary of
-/// the states and a legend of what each one means.
 #[component]
 pub fn Agent10() -> impl IntoView {
     let session = use_session::<Div, _, _>(session_config());
@@ -338,8 +330,6 @@ pub fn Agent10() -> impl IntoView {
     }
 }
 
-/// A crew at a glance: each agent with its picture, its task and its state,
-/// and a summary of how many run, wait and failed.
 #[component]
 pub fn AgentRoster(
     #[prop(into)] title: String,
@@ -374,8 +364,6 @@ pub fn AgentRoster(
     }
 }
 
-/// A row of the roster: the agent's name and series stay, its state and task
-/// follow the run.
 #[component]
 fn RosterRow(
     agent: RunAgent,
@@ -404,7 +392,6 @@ fn RosterRow(
     }
 }
 
-/// The task of an agent: a new task rises in while the old one leaves.
 #[component]
 fn TaskLine(#[prop(into)] task: Signal<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -419,7 +406,6 @@ fn TaskLine(#[prop(into)] task: Signal<String>) -> impl IntoView {
     }
 }
 
-/// One task, entering, at rest or leaving.
 #[component]
 fn TaskText(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -430,8 +416,6 @@ fn TaskText(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>)
     }
 }
 
-/// A legend names the states, it runs nothing: its running mark holds
-/// still.
 #[component]
 fn AgentStatusLegend(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = move || {

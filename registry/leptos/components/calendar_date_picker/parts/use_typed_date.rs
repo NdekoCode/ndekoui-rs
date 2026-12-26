@@ -1,6 +1,3 @@
-//! The state of a field that reads a typed date: the text, the date it
-//! holds, a preview of the reading and the error to show.
-
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
 use leptos::web_sys::js_sys;
@@ -19,33 +16,25 @@ const SHORT_MONTH_LABELS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// 13 November 2026, a day whose number cannot be a month, to see which
-/// comes first in the page's language.
 const SAMPLE_YEAR: u32 = 2026;
 
 const SAMPLE_MONTH_INDEX: i32 = 10;
 
 const SAMPLE_DAY: i32 = 13;
 
-/// The days a field accepts.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DayLimits {
     pub min: Option<CalendarDate>,
     pub max: Option<CalendarDate>,
-    /// Days of the week that cannot be picked, 0 for Sunday.
     pub disabled_weekdays: Vec<u32>,
 }
 
-/// What the text reads as, to show under the field.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TypedDatePreview {
     pub text: String,
-    /// The text typed so far reads as nothing yet, so this is the last date
-    /// it did read as.
     pub is_stale: bool,
 }
 
-/// `d MMM`: `14 Nov`.
 fn day_and_month_label_of(date: CalendarDate) -> String {
     let day = date.day();
     let month_index = date.month() - 1;
@@ -53,7 +42,6 @@ fn day_and_month_label_of(date: CalendarDate) -> String {
     format!("{day} {month}")
 }
 
-/// Why `date` cannot be picked, none when it can.
 pub fn blocked_reason_of(date: CalendarDate, limits: &DayLimits) -> Option<String> {
     if let Some(min) = limits.min {
         let is_too_early = date < min;
@@ -84,8 +72,6 @@ fn part_type_of(part: JsValue) -> Option<String> {
     kind.as_string()
 }
 
-/// Whether the page's language writes the day before the month, as
-/// `Intl.DateTimeFormat` orders a sample date. Browser only.
 fn locale_is_day_first() -> bool {
     let global = js_sys::global();
     let navigator_key = JsValue::from_str("navigator");
@@ -107,8 +93,6 @@ fn locale_is_day_first() -> bool {
     day_place < month_place
 }
 
-/// The last date the text read as: kept while it reads as nothing, gone
-/// once it is empty.
 fn last_ready_after(reading: TypedDateReading, kept: Option<TypedDate>) -> Option<TypedDate> {
     match reading {
         TypedDateReading::Ready(value) => Some(value),
@@ -140,7 +124,6 @@ fn error_of(
     None
 }
 
-/// A typed date field's state, as `useTypedDate` returns it.
 #[derive(Clone, Copy)]
 pub struct TypedDatePicker {
     pub text: RwSignal<String>,
@@ -157,8 +140,6 @@ impl TypedDatePicker {
         self.text.set(next);
     }
 
-    /// What the text reads as, or the last date it read as while it reads
-    /// as nothing.
     pub fn preview(self) -> Option<TypedDatePreview> {
         let today = self.today.get()?;
         let reading = self.reading.get();
@@ -181,8 +162,6 @@ impl TypedDatePicker {
         })
     }
 
-    /// The day out of the limits, or the text that could not be read once
-    /// it was committed.
     pub fn error(self) -> Option<String> {
         let reading = self.reading.get();
         let blocked_reason = self
@@ -200,8 +179,6 @@ impl TypedDatePicker {
         self.touched_text.set(Some(text));
     }
 
-    /// Takes the reading as the field's date and writes it back in full;
-    /// none when the text is empty, unreadable or out of the limits.
     pub fn commit(self) -> Option<TypedDate> {
         let reading = self.reading.get_untracked();
         let is_empty = reading == TypedDateReading::Empty;
@@ -226,8 +203,6 @@ impl TypedDatePicker {
         Some(value)
     }
 
-    /// Picks `date`, keeping the time already read; none when the day is
-    /// out of the limits, though the text still shows it.
     pub fn pick_day(self, date: CalendarDate) -> Option<TypedDate> {
         let value = self.value.get_untracked();
         let last_ready = self.last_ready.get_untracked();
@@ -246,7 +221,6 @@ impl TypedDatePicker {
         Some(next)
     }
 
-    /// Back to `next_text`, with no date and nothing touched.
     pub fn reset(self, next_text: &str) {
         self.text.set(next_text.to_string());
         self.value.set(None);
@@ -254,8 +228,6 @@ impl TypedDatePicker {
     }
 }
 
-/// `useTypedDate`: `today` is none until the page is live, since the day is
-/// only known in the browser.
 pub fn use_typed_date(
     today: Signal<Option<CalendarDate>>,
     limits: Signal<DayLimits>,
@@ -266,7 +238,6 @@ pub fn use_typed_date(
     let value = RwSignal::new(None::<TypedDate>);
     let touched_text = RwSignal::new(None::<String>);
     let is_day_first = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let found = locale_is_day_first();
         is_day_first.set(found);

@@ -15,10 +15,8 @@ use crate::components::ui::morph_button::{MorphButton, MorphLabels, MorphState};
 
 use super::session::{Subscription, is_email};
 
-/// `NUDGE`: motion's `x` keyframes `[0, -4, 4, 0]`.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"ease-in-out"},{"transform":"translateX(-4px)","easing":"ease-in-out"},{"transform":"translateX(4px)","easing":"ease-in-out"},{"transform":"translateX(0px)"}]"#;
 
-/// `NUDGE_TIMING`: 0.28 seconds.
 const NUDGE_TIMING: &str = r#"{"duration":280}"#;
 
 const fn morph_state_of(subscription: Subscription) -> MorphState {
@@ -40,7 +38,6 @@ fn described_by_of(is_invalid: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -58,9 +55,6 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// The email field and its button, which morphs from asking to subscribed,
-/// with the refusal under them, or the address the updates go to and a
-/// way to stop them.
 #[component]
 pub fn Subscribe(
     #[prop(into)] email: Signal<String>,
@@ -93,8 +87,6 @@ pub fn Subscribe(
         let address = email.get();
         format!("Updates go to {address}")
     };
-    // A refused address nudges the field 4px once; reduced motion keeps the
-    // message only.
     let submit = move |event: ev::SubmitEvent| {
         event.prevent_default();
         let is_refused = email.with_untracked(|text| !is_email(text));

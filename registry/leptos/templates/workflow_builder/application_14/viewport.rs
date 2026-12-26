@@ -4,7 +4,6 @@ use leptos::prelude::*;
 
 use super::layout::Point;
 
-/// Where the plane of the canvas stands in its frame: one translation and one scale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct View {
     pub x: f64,
@@ -26,7 +25,6 @@ pub struct Rect {
     pub bottom: f64,
 }
 
-/// The part of the frame that toolbars and cards cover at its top and at its bottom.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Insets {
     pub top: f64,
@@ -39,15 +37,12 @@ pub const MAX_ZOOM: f64 = 1.6;
 
 const ZOOM_STEP: f64 = 0.1;
 
-/// Under this size the names on the cards stop being readable, so a canvas never opens smaller.
 const HOME_MIN_ZOOM: f64 = 0.8;
 
-/// What stays of the flow in the frame however far it is panned, so it cannot be lost.
 const KEPT_IN_FRAME: f64 = 72.0;
 
 const GLIDE_MS: f64 = 320.0;
 
-/// A step counts as a tenth already reached when the zoom sits this close to it.
 const STEP_SLACK: f64 = 0.001;
 
 const REST_VIEW: View = View {
@@ -61,7 +56,6 @@ fn clamped_zoom(zoom: f64) -> f64 {
     MIN_ZOOM.max(capped)
 }
 
-/// The whole flow, centred in the free part of the frame, never larger than life.
 pub fn fit_of(frame: Size, flow: Size, insets: Insets) -> View {
     let free_height = frame.height - insets.top - insets.bottom;
     let zoom_across = frame.width / flow.width;
@@ -79,8 +73,6 @@ pub fn fit_of(frame: Size, flow: Size, insets: Insets) -> View {
     }
 }
 
-/// What a canvas opens on: the whole flow when it stays readable, else the top of the trunk at a
-/// readable size.
 pub fn home_of(frame: Size, flow: Size, trunk_x: f64, insets: Insets) -> View {
     let fit = fit_of(frame, flow, insets);
     if fit.zoom >= HOME_MIN_ZOOM {
@@ -95,7 +87,6 @@ pub fn home_of(frame: Size, flow: Size, trunk_x: f64, insets: Insets) -> View {
     }
 }
 
-/// A new zoom that keeps the point under `anchor` where it is.
 pub fn zoomed_around(view: View, zoom: f64, anchor: Point) -> View {
     let next = clamped_zoom(zoom);
     let ratio = next / view.zoom;
@@ -104,7 +95,6 @@ pub fn zoomed_around(view: View, zoom: f64, anchor: Point) -> View {
     View { x, y, zoom: next }
 }
 
-/// The next tenth above or under a zoom: 88% goes to 90% or to 80%. `direction` is 1 or -1.
 pub fn stepped_zoom(zoom: f64, direction: i8) -> f64 {
     let tenths = zoom / ZOOM_STEP;
     if direction == 1 {
@@ -145,8 +135,6 @@ pub fn shown_of(view: View, rect: Rect) -> Rect {
     }
 }
 
-/// How far to move along one axis so a span fits between two bounds. Its start wins when it
-/// cannot fit.
 pub fn shift_into(start: f64, end: f64, least: f64, most: f64) -> f64 {
     if start < least {
         return least - start;
@@ -162,8 +150,6 @@ fn positive_modulo(value: f64, size: f64) -> f64 {
     (remainder + size) % size
 }
 
-/// The grid starts one tile before the frame and slides by less than a tile, so it never shows an
-/// edge and its dots stay on the same points of the plane at every zoom.
 pub fn grid_offset_of(view: View, cell: f64) -> Point {
     let scaled = cell * view.zoom;
     let x = positive_modulo(view.x, scaled);
@@ -191,7 +177,6 @@ fn view_between(origin: View, target: View, share: f64) -> View {
     }
 }
 
-/// The page's steady clock, `performance.now()`, in milliseconds.
 fn page_time_ms() -> f64 {
     let performance = window().performance();
     performance.map_or(0.0, |clock| clock.now())
@@ -217,22 +202,17 @@ struct ViewState {
     next_listener: u64,
 }
 
-/// The view lives outside the reactive graph: it changes on every frame of a drag or a glide, and
-/// only the elements it moves are written to. A frame is asked for while a glide lasts, never at
-/// rest.
 #[derive(Clone, Copy)]
 pub struct ViewStore {
     state: StoredValue<ViewState, LocalStorage>,
 }
 
 impl ViewStore {
-    /// Where the plane stands now, in the middle of a glide included.
     pub fn get(self) -> View {
         let view = self.state.try_with_value(|state| state.view);
         view.unwrap_or(REST_VIEW)
     }
 
-    /// Where it will rest: the end of the glide, or where it stands.
     pub fn rest(self) -> View {
         let target = self.state.try_with_value(|state| state.target);
         target.unwrap_or(REST_VIEW)
@@ -259,7 +239,6 @@ impl ViewStore {
         self.notify();
     }
 
-    /// Hears every change of the view. The function it gives back stops hearing.
     pub fn subscribe(
         self,
         listener: impl Fn() + 'static,
@@ -291,7 +270,6 @@ impl ViewStore {
         });
     }
 
-    /// The listeners are copied out first, so one of them may read the store.
     fn notify(self) {
         let listeners = self.state.try_with_value(listeners_of);
         let listeners = listeners.unwrap_or_default();
@@ -307,7 +285,6 @@ impl ViewStore {
     }
 }
 
-/// One frame of a glide. A store whose canvas has left the page stops there.
 fn tick(store: ViewStore) {
     let now = page_time_ms();
     let progress = store.state.try_update_value(|state| {

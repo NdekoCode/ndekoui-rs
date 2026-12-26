@@ -37,14 +37,12 @@ enum Phase {
     Failed,
 }
 
-/// The controls a demonstration shows held down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PressKey {
     Key,
     Cancel,
 }
 
-/// Where the words go, in UTF-16 units as the field counts them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct CaretRange {
     start: usize,
@@ -82,12 +80,8 @@ const TRANSCRIBE_MS: u64 = 1100;
 
 const START_TEXT: &str = "Notes for Monday: ask Priya for the rollout numbers. ";
 
-/// How long the demonstration speaks before it stops the take: short
-/// enough for the short sentence.
 const TAKE_MS: f64 = 2600.0;
 
-/// One take in three is dropped with Escape, so the strip shows how it
-/// folds back.
 const CANCEL_ROUND: u32 = 3;
 
 fn key_name_of(phase: Phase) -> &'static str {
@@ -156,7 +150,6 @@ fn utf16_len(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// The byte where `offset` UTF-16 units of `text` end.
 fn byte_index_of(text: &str, offset: usize) -> usize {
     let mut units = 0;
     for (index, character) in text.char_indices() {
@@ -177,8 +170,6 @@ fn announcement_of(phase: Phase, added: String) -> String {
     }
 }
 
-/// While it transcribes, the key keeps its colour: it is working, not
-/// unavailable.
 fn busy_class_of(is_busy: bool) -> &'static str {
     if is_busy {
         return "data-disabled:opacity-100 disabled:opacity-100";
@@ -193,14 +184,11 @@ fn blink_class_of(is_blinking: bool) -> &'static str {
     ""
 }
 
-/// `aria-hidden` as React writes it: `"true"`, or no attribute.
 fn hidden_text_of(is_demonstrated: bool) -> Option<String> {
     let is_hidden = hidden_if(is_demonstrated);
     is_hidden.map(|hidden| hidden.to_string())
 }
 
-/// A longer take gives a longer sentence, the way a real speech service
-/// would.
 async fn demo_transcribe(take_ms: f64) -> &'static str {
     wait_ms(TRANSCRIBE_MS).await;
     let is_short = take_ms < SHORT_TAKE_MS;
@@ -216,8 +204,6 @@ fn writing_ms_of(phrase: &str) -> f64 {
     steps * WORD_GAP_MS as f64
 }
 
-/// What the microphone key and Escape do, for a demonstration beside the
-/// field, as React's `DictationHandle`.
 #[derive(Clone, Copy)]
 struct DictationHandle {
     press: Callback<PressKey>,
@@ -225,7 +211,6 @@ struct DictationHandle {
     cancel: Callback<()>,
 }
 
-/// The dictation field's state and what changes it.
 #[derive(Clone, Copy)]
 struct Dictation {
     notes: RwSignal<String>,
@@ -288,7 +273,6 @@ impl Dictation {
         CaretRange { start: end, end }
     }
 
-    /// Drops the transcription under way, if any.
     fn abort(&self) {
         self.request.try_update_value(|request| *request += 1);
     }
@@ -403,7 +387,6 @@ impl Dictation {
         self.start_recording();
     }
 
-    /// Fits the field to its text, up to `MAX_FIELD_HEIGHT`.
     fn fit_height(&self) {
         let Some(textarea) = self.textarea() else {
             return;
@@ -415,7 +398,6 @@ impl Dictation {
     }
 }
 
-/// What a row of the strip under the field reads.
 #[derive(Clone, Copy)]
 struct Strip {
     dictation: Dictation,
@@ -442,8 +424,6 @@ fn RecordingDot(#[prop(into)] is_blinking: Signal<bool>) -> impl IntoView {
     view! { <span aria-hidden="true" class=classes></span> }
 }
 
-/// One state of the strip under the field: it rises in as the field
-/// changes state, and the last one is pinned while it leaves.
 #[component]
 fn StripRow(
     phase: Phase,
@@ -540,9 +520,6 @@ fn StripRow(
     }
 }
 
-/// A notes field that takes dictation: the microphone key records a take,
-/// a strip under the text shows the level and the time, and the words land
-/// at the caret one by one once transcribed. Escape drops the take.
 #[component]
 fn DictationField(
     notes: RwSignal<String>,
@@ -583,7 +560,6 @@ fn DictationField(
         pressed,
         is_on_screen,
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         notes.track();
         dictation.fit_height();
@@ -719,9 +695,6 @@ fn steps_of(round: u32, handle: StoredValue<Option<DictationHandle>>) -> Vec<Aut
     steps
 }
 
-/// A meeting-notes field that takes dictation, shown by a demonstration
-/// that records, transcribes and writes the words at the caret, and one
-/// round in three drops the take with Escape.
 #[component]
 pub fn Voice03() -> impl IntoView {
     let notes = RwSignal::new(START_TEXT.to_string());

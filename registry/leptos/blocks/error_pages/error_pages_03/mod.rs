@@ -57,7 +57,6 @@ const fn status_variant_of(status: ServiceStatus) -> BadgeVariant {
     }
 }
 
-/// The pulse holds still while the page is off screen.
 fn paused_unless(is_in_view: bool) -> &'static str {
     if is_in_view {
         return "";
@@ -79,7 +78,6 @@ fn service_row_of(service: &AffectedService) -> impl IntoView + use<> {
     }
 }
 
-/// Whether the form of the block holds the focus.
 fn has_focus_in_form(root: NodeRef<Div>) -> bool {
     let Some(root) = root.get_untracked() else {
         return false;
@@ -95,7 +93,6 @@ fn has_focus_in_form(root: NodeRef<Div>) -> bool {
     form.contains(Some(active_node))
 }
 
-/// Puts the focus, on the next frame, on the element `selector` finds in the block.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || {
         let Some(root) = root.get_untracked() else {
@@ -109,9 +106,6 @@ fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     });
 }
 
-/// Planned maintenance that counts down to the minute, lists what still works, and takes an
-/// address to write to: an address without its ending is refused with the reason, fixed, and
-/// saved with a drawn check.
 #[component]
 pub fn ErrorPages03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -130,8 +124,6 @@ pub fn ErrorPages03() -> impl IntoView {
     });
     let can_replay = Signal::derive(move || is_finished.get() && !is_autoplaying.get());
     use_kept_height(root);
-    // The address is saved on its own once sent. A focus held by the form follows it to the
-    // message.
     Effect::new(move |_| {
         if !is_saving.get() {
             return;
@@ -147,7 +139,6 @@ pub fn ErrorPages03() -> impl IntoView {
         let timer = start_timeout(save, SAVE_MS);
         on_cleanup(move || timer.clear());
     });
-    // A refused address sends the person back to the field, where the reason is read with it.
     let submit = Callback::new(move |()| {
         let is_refused = state.with_untracked(|state| error_of(&state.email).is_some());
         act.run(NotifyAction::Submitted);
@@ -171,7 +162,6 @@ pub fn ErrorPages03() -> impl IntoView {
     let notify_class = cn(&[CARD, "p-5"]);
     let services = SERVICES.iter().map(service_row_of).collect_view();
     let heading_id = affected_id.clone();
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex min-h-16 items-center gap-3 px-4 @2xl:px-8">
             <a href=SITE.home_href class=home_class>

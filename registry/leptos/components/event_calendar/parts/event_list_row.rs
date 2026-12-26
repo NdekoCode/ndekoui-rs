@@ -1,5 +1,3 @@
-//! One event in a list: its colour, when it runs that day, its title and its place.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -15,11 +13,9 @@ const ROW: &str = concat!(
     "data-past-event:opacity-60",
 );
 
-/// One event in a list: its colour, when it runs that day, its title and its place.
 #[component]
 pub fn EventListRow(
     event: CalendarEvent,
-    /// The day the row is listed under, so a multi-day event says when it runs that day.
     day: Moment,
     #[prop(into)] on_click: Callback<ev::MouseEvent>,
     #[prop(optional, into)] class: String,

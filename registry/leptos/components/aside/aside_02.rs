@@ -179,7 +179,6 @@ fn segment_style_at(projects: &[ProjectTime], index: usize) -> String {
     )
 }
 
-/// How a note's badge reads and looks.
 struct NoteBadge {
     label: &'static str,
     variant: BadgeVariant,
@@ -411,8 +410,6 @@ fn MemberProfile() -> impl IntoView {
     }
 }
 
-/// A member's profile: details, time by project, the current task, notes
-/// and files.
 #[component]
 pub fn Aside02() -> impl IntoView {
     view! {

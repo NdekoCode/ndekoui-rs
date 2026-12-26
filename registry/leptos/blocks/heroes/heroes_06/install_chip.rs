@@ -2,8 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::copy_button::CopyButton;
 
-/// The command that installs the product, on one line, with a button that
-/// copies it.
 #[component]
 pub fn InstallChip(command: &'static str) -> impl IntoView {
     view! {

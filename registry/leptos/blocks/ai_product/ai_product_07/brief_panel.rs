@@ -18,15 +18,12 @@ use super::direction_tiles::{ART_STYLE, ART_TRAVEL};
 use super::generate_bar::GenerateBar;
 use super::session::{DirectionState, Phase};
 
-/// The brief rises in after the art has started to travel, as
-/// `{ duration: 0.3, ease: EASE_OUT_STRONG, delay: 0.18 }`.
 const REVEAL: &str =
     r#"[{"opacity":0,"transform":"translateY(6px)"},{"opacity":1,"transform":"none"}]"#;
 
 const REVEAL_OPTIONS: &str =
     r#"{"duration":300,"delay":180,"easing":"cubic-bezier(0.23, 1, 0.32, 1)","fill":"backwards"}"#;
 
-/// Under reduced motion the brief only fades in, as `{ duration: 0.2 }`.
 const REVEAL_STILL: &str = r#"[{"opacity":0},{"opacity":1}]"#;
 
 const REVEAL_STILL_OPTIONS: &str = r#"{"duration":200,"easing":"ease-in-out"}"#;
@@ -44,8 +41,6 @@ fn reveal_of(should_reduce_motion: bool) -> (&'static str, &'static str) {
     (REVEAL, REVEAL_OPTIONS)
 }
 
-/// Plays the reveal on an element that has just mounted. Nothing plays
-/// where the browser has no animations.
 fn reveal(element: &Element, should_reduce_motion: bool) {
     let (keyframes, options) = reveal_of(should_reduce_motion);
     let Ok(keyframes) = JSON::parse(keyframes) else {
@@ -64,13 +59,10 @@ fn reveal(element: &Element, should_reduce_motion: bool) {
     let _ = animate.call2(element, &keyframes, &options);
 }
 
-/// A part of the brief that rises in each time it mounts, as a keyed
-/// `motion.div` with an `initial`.
 #[component]
 fn Reveal(class: &'static str, children: Children) -> impl IntoView {
     let node = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;
@@ -165,8 +157,6 @@ fn KeywordField(
     }
 }
 
-/// The brief's keywords, each one a field the person can change until the
-/// options are being made.
 #[component]
 fn Keywords(
     keywords: Signal<Vec<String>>,
@@ -228,8 +218,6 @@ fn Results(direction: &'static Direction) -> impl IntoView {
     }
 }
 
-/// The picked direction's art in the brief, which has travelled from its
-/// tile, as motion's `layoutId`.
 #[component]
 fn BriefArt(direction: &'static Direction, group: TravelGroup) -> impl IntoView {
     let part = group.part(direction.id.key());
@@ -253,9 +241,6 @@ fn has_results_of(phase: Phase) -> bool {
     is_generating || is_done
 }
 
-/// The brief of the picked direction: its art, palette, type pair and
-/// keywords to edit, the button that generates options, and the options
-/// once they are made. Each new pick draws its art and brief anew.
 #[component]
 fn PickedBrief(
     state: Signal<DirectionState>,
@@ -344,8 +329,6 @@ fn PickedBrief(
     }
 }
 
-/// The brief of the picked direction, or an empty frame until one is
-/// picked.
 #[component]
 pub fn BriefPanel(
     state: Signal<DirectionState>,

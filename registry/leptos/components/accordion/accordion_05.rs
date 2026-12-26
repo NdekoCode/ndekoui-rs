@@ -58,7 +58,6 @@ fn question_of(question: &Question) -> impl IntoView + use<> {
     }
 }
 
-/// An icon in front of each question and a chevron at the end.
 #[component]
 pub fn Accordion05() -> impl IntoView {
     let questions = move || {

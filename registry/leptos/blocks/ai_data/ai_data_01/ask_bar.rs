@@ -19,14 +19,12 @@ const CHIP: &str = "chip-3d inline-flex h-7 max-w-full items-center gap-0.5 roun
 
 const CHIP_REMOVE: &str = "focus-visible:ring-ring/25 hover:bg-foreground/[0.08] flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-70 transition-[opacity,background-color,scale] duration-150 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px]";
 
-/// The chips of one question land one after the other.
 const LANDING_STAGGER: f64 = 0.06;
 
 const LAND: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
 
 const LEAVE: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// Motion's own fade, for an opacity given no transition.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const CHIP_FADE: PresenceMotion = PresenceMotion {
@@ -70,8 +68,6 @@ const CHIP_LANDING: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// A chip settles from a slightly larger size. Reduced motion keeps the
-/// fade only.
 fn chip_presence_of(should_reduce_motion: bool, order: usize) -> PresenceMotion {
     if should_reduce_motion {
         return CHIP_FADE;
@@ -104,8 +100,6 @@ fn filter_by_kind(filters: &[Filter], kind: FilterKind) -> Option<Filter> {
     found.cloned()
 }
 
-/// One filter as a chip that lands, leaves, and slides to its new place
-/// with the others.
 #[component]
 fn FilterChip(
     first: Filter,
@@ -121,8 +115,6 @@ fn FilterChip(
         chip_presence_of(should_reduce_motion.get(), order)
     });
     let presence = use_row_presence(presence, motion);
-    // A row keeps its first filter: read it anew, and keep the last one
-    // once the chip leaves.
     let filter = Memo::new(move |previous: Option<&Filter>| {
         let found = filters.with(|current| filter_by_kind(current, kind));
         let kept = previous.cloned().unwrap_or_else(|| first.clone());
@@ -156,8 +148,6 @@ fn FilterChip(
     }
 }
 
-/// The question box that turns a plain question into filters, and the
-/// chips of the filters it found.
 #[component]
 pub fn AskBar(
     question: Signal<String>,
@@ -174,9 +164,6 @@ pub fn AskBar(
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
     let drawn = RwSignal::new(filters.get_untracked());
-    // Effects run after mount, and never on the server. When the chips
-    // change places, they are measured before the page shows the new list,
-    // then slide there, as elements with `layout='position'`.
     Effect::new(move |_| {
         let next = filters.get();
         let next_kinds = kinds_of(&next);

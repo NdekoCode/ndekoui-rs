@@ -36,7 +36,6 @@ fn option_of(option: &'static DensityOption, id: String) -> impl IntoView + use<
     }
 }
 
-/// A radio group whose picked option takes the info hue.
 #[component]
 pub fn Radio02() -> impl IntoView {
     let id = use_id();

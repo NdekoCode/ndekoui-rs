@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// The same note drawn on the soft info pair.
 #[component]
 pub fn Alert08() -> impl IntoView {
     view! {

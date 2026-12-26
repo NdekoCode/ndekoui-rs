@@ -15,8 +15,6 @@ const FORMULA_PREFIXES: [char; 4] = ['=', '+', '-', '@'];
 
 const CSV_TYPE: &str = "text/csv;charset=utf-8";
 
-/// Spreadsheet apps run a cell that starts with these characters as a
-/// formula.
 fn neutralized_cell_of(value: &str) -> String {
     let starts_like_formula = value.starts_with(FORMULA_PREFIXES);
     if starts_like_formula {
@@ -50,8 +48,6 @@ fn csv_row_of(account: &Account, owners: &Owners) -> Vec<String> {
     ]
 }
 
-/// One line per account, with the owner a person may have assigned since
-/// the page loaded.
 pub fn csv_rows_of(accounts: &[&'static Account], owners: &Owners) -> Vec<Vec<String>> {
     let header: Vec<String> = HEADER.iter().map(|cell| cell.to_string()).collect();
     let mut rows = vec![header];
@@ -60,7 +56,6 @@ pub fn csv_rows_of(accounts: &[&'static Account], owners: &Owners) -> Vec<Vec<St
     rows
 }
 
-/// `URL.createObjectURL(new Blob([text], { type }))`.
 fn csv_url_of(text: &str) -> Option<String> {
     let part = JsValue::from_str(text);
     let parts = Array::of1(&part);
@@ -70,8 +65,6 @@ fn csv_url_of(text: &str) -> Option<String> {
     Url::create_object_url_with_blob(&file).ok()
 }
 
-/// Builds the file in the browser and hands it to the download bar: nothing
-/// leaves the page.
 pub fn download_csv(file_name: &str, rows: &[Vec<String>]) {
     let lines: Vec<String> = rows.iter().map(|row| csv_line_of(row)).collect();
     let text = lines.join("\n");

@@ -27,8 +27,6 @@ fn segment_view_of(segment: Segment) -> AnyView {
     view! { <span>{segment.text}</span> }.into_any()
 }
 
-/// A comment's words, with each mention of a known person drawn as a
-/// tinted chip.
 #[component]
 pub fn CommentText(
     #[prop(into)] body: String,
@@ -40,7 +38,6 @@ pub fn CommentText(
     view! { <p class=classes>{pieces}</p> }
 }
 
-/// The author's name and how long ago they wrote, then `children`.
 #[component]
 pub fn CommentMeta(
     comment: CommentItem,
@@ -61,7 +58,6 @@ pub fn CommentMeta(
     }
 }
 
-/// The caller's content, or the comment's own words.
 fn content_of(children: Option<Children>, body: String) -> AnyView {
     if let Some(children) = children {
         return children();
@@ -69,8 +65,6 @@ fn content_of(children: Option<Children>, body: String) -> AnyView {
     view! { <CommentText body=body /> }.into_any()
 }
 
-/// Avatar, author and time, then the words aligned under the name.
-/// `children` replaces the words.
 #[component]
 pub fn CommentBlock(
     comment: CommentItem,

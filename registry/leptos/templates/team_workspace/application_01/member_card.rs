@@ -1,7 +1,3 @@
-//! A member as a card: who they are, the task they hold with its status,
-//! the time tracked today, the estimate, and today's activity folding open
-//! under the card.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -34,7 +30,6 @@ use super::member_parts::{
 };
 use super::task_glyphs::IssueTypeGem;
 
-/// What a card can change about its member; the team page runs them.
 #[derive(Clone, Copy)]
 pub struct MemberActions {
     pub assign_task: Callback<(&'static str, MemberTask)>,
@@ -179,7 +174,6 @@ fn controls_of(is_open: bool, panel_id: &str) -> Option<String> {
     None
 }
 
-/// The share of the day's total `minutes` make, in whole percents.
 fn share_of(minutes: u32, total: u32) -> u32 {
     if total == 0 {
         return 0;
@@ -210,7 +204,6 @@ fn task_number_of(member: &Member) -> Option<&'static str> {
     Some(task.number)
 }
 
-/// The status of the task `task_id` while the member still holds it.
 fn status_of_task(member: &Member, task_id: &str) -> Option<StatusId> {
     let task = member.task?;
     if task.id != task_id {
@@ -259,13 +252,11 @@ fn role_item_of(role: Role) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's roles, drawn anew each time the submenu opens.
 fn role_items() -> impl IntoView {
     let items = ROLES.into_iter().map(role_item_of);
     items.collect_view()
 }
 
-/// The open tasks, one press away from the member.
 #[component]
 fn AssignTaskMenu(
     name: &'static str,
@@ -306,8 +297,6 @@ fn AssignTaskMenu(
     }
 }
 
-/// The task the member holds: its kind, number and status chip, then its
-/// title. The status follows the member while the task stays theirs.
 #[component]
 fn AssignedTask(task: MemberTask, member: Signal<Member>, actions: MemberActions) -> impl IntoView {
     let member_id = member.with_untracked(|current| current.id);
@@ -330,7 +319,6 @@ fn AssignedTask(task: MemberTask, member: Signal<Member>, actions: MemberActions
     }
 }
 
-/// A member without a task: a dashed button to assign one.
 #[component]
 fn NoTask(
     member: Signal<Member>,
@@ -350,7 +338,6 @@ fn NoTask(
     }
 }
 
-/// One face of the task cell, sliding up as the next task takes its place.
 #[component]
 fn TaskSlot(
     first: Option<MemberTask>,
@@ -376,8 +363,6 @@ fn TaskSlot(
     }
 }
 
-/// The task the member holds, or a way to assign one; the two swap in
-/// place.
 #[component]
 fn TaskCell(
     member: Signal<Member>,
@@ -402,8 +387,6 @@ fn TaskCell(
     }
 }
 
-/// The actions on a member: unassign their task, change their role, remove
-/// them.
 #[component]
 fn MemberMenu(member: Signal<Member>, actions: MemberActions) -> impl IntoView {
     let member_id = member.with_untracked(|current| current.id);
@@ -465,8 +448,6 @@ fn MemberMenu(member: Signal<Member>, actions: MemberActions) -> impl IntoView {
     }
 }
 
-/// One task of the day: its time and its share of the total, the bar
-/// growing as time is added.
 #[component]
 fn ActivityRow(first: ActivityEntry, member: Signal<Member>, total: Signal<u32>) -> impl IntoView {
     let task_id = first.task_id;
@@ -506,8 +487,6 @@ fn ActivityRow(first: ActivityEntry, member: Signal<Member>, total: Signal<u32>)
     }
 }
 
-/// Today's tasks of the member with their time, and quick buttons that
-/// add time to the task they hold.
 #[component]
 fn ActivityPanel(
     member: Signal<Member>,
@@ -561,7 +540,6 @@ fn ActivityPanel(
     }
 }
 
-/// The member's face, name and title.
 #[component]
 fn NameCell(member: Signal<Member>) -> impl IntoView {
     let first = member.get_untracked();
@@ -591,7 +569,6 @@ fn NameCell(member: Signal<Member>) -> impl IntoView {
     }
 }
 
-/// The day's total, pressed to fold today's activity open.
 #[component]
 fn TotalCell(
     member: Signal<Member>,
@@ -627,9 +604,6 @@ fn TotalCell(
     }
 }
 
-/// A member as a card: who they are, the task they hold with its status,
-/// the time tracked today, the estimate, and today's activity folding open
-/// under the card.
 #[component]
 pub fn MemberCard(
     #[prop(into)] member: Signal<Member>,

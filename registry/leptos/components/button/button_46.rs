@@ -46,7 +46,6 @@ fn provider_of(provider: &Provider) -> impl IntoView + use<> {
     }
 }
 
-/// The four sign in icon buttons sharing the full width.
 #[component]
 pub fn Button46() -> impl IntoView {
     let providers = PROVIDERS.iter().map(provider_of);

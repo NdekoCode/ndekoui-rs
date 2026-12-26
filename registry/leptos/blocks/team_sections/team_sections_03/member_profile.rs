@@ -50,8 +50,6 @@ fn topic_of(topic: &'static str) -> impl IntoView {
     }
 }
 
-/// One person in full: who they are, what to ask them about and how to
-/// reach them.
 #[component]
 pub fn MemberProfile(member: &'static Member) -> impl IntoView {
     let name = member.name;

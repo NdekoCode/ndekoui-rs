@@ -34,8 +34,6 @@ fn ChecklistRow(
     }
 }
 
-/// A checklist of sub-tasks: each check strikes its title and moves the
-/// ring, which becomes a check mark once all are done.
 #[component]
 pub fn Subtask01() -> impl IntoView {
     let subtasks = RwSignal::new(first_subtasks(FIRST_COUNT));

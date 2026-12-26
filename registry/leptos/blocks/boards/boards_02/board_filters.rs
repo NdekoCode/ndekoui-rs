@@ -1,6 +1,3 @@
-//! Which cards the filters keep: values of one property combine with "or",
-//! properties combine with "and".
-
 use super::data::{LabelId, Priority, Task};
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -43,7 +40,6 @@ fn matches_label(task: &Task, filters: &Filters) -> bool {
     labels.any(|label_id| filters.labels.contains(label_id))
 }
 
-/// Values of one property combine with "or", properties combine with "and".
 pub fn matches_filters(task: &Task, filters: &Filters) -> bool {
     let has_priority = matches_priority(task, filters);
     let has_assignee = matches_assignee(task, filters);
@@ -51,8 +47,6 @@ pub fn matches_filters(task: &Task, filters: &Filters) -> bool {
     has_priority && has_assignee && has_label
 }
 
-/// `values` with `value` taken out when it is there, added at the end when
-/// it is not.
 pub fn toggled_value<Value: Copy + PartialEq>(values: &[Value], value: Value) -> Vec<Value> {
     let is_picked = values.contains(&value);
     if is_picked {

@@ -2,23 +2,16 @@ use crate::components::lib::agent_run::{CallStatus, PlanStep, StepStatus, Timesp
 
 use super::data::{Tool, ToolId, ToolTask, tool_of};
 
-/// A first run as a short film of five moments. A moment starts or ends a
-/// step of the plan or a call to a tool; what is on screen is worked out
-/// from how many moments have passed and when.
 #[derive(Clone, Default, PartialEq)]
 pub struct Run {
-    /// The tools the run works with: the first two that are connected.
     pub tools: Vec<ToolId>,
     pub started_at: f64,
-    /// How many moments the run has been through.
     pub tick: usize,
-    /// When each moment happened.
     pub stamps: Vec<f64>,
 }
 
 const RUN_TICKS: usize = 5;
 
-/// The wait before each moment, the first one included.
 pub const TICK_DELAYS_MS: [u64; RUN_TICKS] = [700, 1100, 1500, 1400, 1600];
 
 const fn sum_of(values: &[u64]) -> u64 {
@@ -33,7 +26,6 @@ const fn sum_of(values: &[u64]) -> u64 {
 
 pub const RUN_MS: u64 = sum_of(&TICK_DELAYS_MS);
 
-/// The moment something starts at and the moment it ends at.
 struct Span {
     from: usize,
     to: usize,
@@ -94,8 +86,6 @@ fn call_status_of(run: &Run, span: &Span) -> CallStatus {
     CallStatus::Queued
 }
 
-/// The time of a moment. Moments are counted from one, their times are
-/// kept from zero. A moment not reached yet has no time.
 fn stamp_of(run: &Run, moment: usize) -> Option<f64> {
     let index = moment.checked_sub(1)?;
     run.stamps.get(index).copied()
@@ -107,8 +97,6 @@ pub struct RunTask {
     pub task: &'static ToolTask,
 }
 
-/// Two things to do: one in each of two tools, or two in the same one when
-/// it is the only one.
 pub fn tasks_of(tools: &[ToolId]) -> Vec<RunTask> {
     let Some(&first_id) = tools.first() else {
         return Vec::new();
@@ -144,7 +132,6 @@ fn name_of(id: &ToolId) -> &'static str {
     tool.name
 }
 
-/// Linear and GitHub, or Linear when both tasks are in it.
 fn tool_names_of(tools: &[ToolId]) -> String {
     let names: Vec<&str> = tools.iter().map(name_of).collect();
     names.join(" and ")
@@ -189,7 +176,6 @@ fn finding_line_of(entry: &RunTask) -> String {
     format!("{}.", entry.task.finding)
 }
 
-/// What the agent hands back: where it looked, then what it found there.
 pub fn result_of(run: &Run) -> String {
     let tasks = tasks_of(&run.tools);
     let names = tool_names_of(&run.tools);
@@ -198,7 +184,6 @@ pub fn result_of(run: &Run) -> String {
     sentences.join(" ")
 }
 
-/// The run from its start to its last moment, for the clock that times it.
 pub fn run_times_of(run: &Run) -> Timespan {
     Timespan {
         started_at: Some(run.started_at),

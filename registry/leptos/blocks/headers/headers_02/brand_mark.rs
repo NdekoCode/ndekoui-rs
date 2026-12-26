@@ -1,6 +1,5 @@
 use leptos::prelude::*;
 
-/// The Fernpost mark: an envelope on a round tile.
 #[component]
 pub fn FernpostMark() -> impl IntoView {
     view! {

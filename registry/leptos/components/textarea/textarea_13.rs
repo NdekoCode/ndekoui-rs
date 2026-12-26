@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A small label that sits on the top edge of the field.
 #[component]
 pub fn Textarea13() -> impl IntoView {
     let id = use_id();

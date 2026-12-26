@@ -65,7 +65,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// An outlined pill of tabs with icons, the active segment tinted.
 #[component]
 pub fn Tabs10() -> impl IntoView {
     let tabs = move || {

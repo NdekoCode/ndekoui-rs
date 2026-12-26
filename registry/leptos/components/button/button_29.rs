@@ -92,8 +92,6 @@ fn volume_glyph_icon(key: &str) -> AnyView {
     }
 }
 
-/// Minus and plus buttons around a level whose digit and speaker icon follow
-/// each step.
 #[component]
 pub fn Button29() -> impl IntoView {
     let volume = RwSignal::new(INITIAL_VOLUME);
@@ -161,7 +159,6 @@ pub fn Button29() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

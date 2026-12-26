@@ -73,8 +73,6 @@ fn chip_motion_for(should_reduce_motion: bool) -> PresenceMotion {
     CHIP_MOTION
 }
 
-/// One plan priced for the volume of the sentence; the cheapest one lifts
-/// out of the row.
 #[component]
 pub fn PlanCard(
     plan: &'static Plan,

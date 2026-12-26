@@ -103,10 +103,6 @@ fn glyph_of(is_updating: bool) -> AnyView {
     view! { <DownloadIcon /> }.into_any()
 }
 
-/// A release notice whose update button turns into a spinner while the
-/// update runs. The icon slides to its new place as the label changes
-/// width; it slides its position only, where motion's `layout` also eases
-/// its width.
 #[component]
 pub fn Banner12() -> impl IntoView {
     let is_updating = RwSignal::new(false);
@@ -115,8 +111,6 @@ pub fn Banner12() -> impl IntoView {
     let label_motion = Signal::derive(move || label_variants_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(false);
-    // Effects run after mount, and never on the server. The icon is
-    // measured before the page shows the next state, then slides there.
     Effect::new(move |_| {
         let next = is_updating.get();
         let is_drawn = drawn.get_untracked() == next;
@@ -181,7 +175,6 @@ pub fn Banner12() -> impl IntoView {
     }
 }
 
-/// The icon of one state, entering and leaving its place.
 #[component]
 fn IconRow(
     is_updating: bool,
@@ -196,7 +189,6 @@ fn IconRow(
     }
 }
 
-/// The label of one state, entering and leaving its place.
 #[component]
 fn LabelRow(
     is_updating: bool,

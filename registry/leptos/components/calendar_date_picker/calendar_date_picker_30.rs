@@ -45,7 +45,6 @@ const SWAP_SHIFT_PX: f64 = 10.0;
 
 const NARROW_REM: f64 = 36.0;
 
-/// The demonstration picks from 12 days ago to 4 days ago.
 const DEMO_START_DAYS_AGO: i64 = 12;
 
 const DEMO_END_DAYS_AGO: i64 = 4;
@@ -86,21 +85,18 @@ const STEP_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The panel's view: the periods to pick from, or the days of a calendar.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Step {
     Periods,
     Days,
 }
 
-/// A period picked by its words, read again each day, or by its days.
 #[derive(Clone, PartialEq)]
 enum Selection {
     Phrase(String),
     Days(Period),
 }
 
-/// A control the demonstration presses.
 #[derive(Clone, Copy, PartialEq)]
 enum PressKey {
     Typed,
@@ -155,7 +151,6 @@ fn text_of_period(period: Option<Period>, today: Option<CalendarDate>) -> String
     period_text_of(period, today)
 }
 
-/// The period before `period`, as text; empty while either is unknown.
 fn previous_text_of(period: Option<Period>, today: Option<CalendarDate>) -> String {
     let (Some(period), Some(today)) = (period, today) else {
         return String::new();
@@ -164,7 +159,6 @@ fn previous_text_of(period: Option<Period>, today: Option<CalendarDate>) -> Stri
     period_text_of(previous, today)
 }
 
-/// The text trimmed, its first letter in capitals.
 fn capitalized(text: &str) -> String {
     let trimmed = text.trim();
     let mut characters = trimmed.chars();
@@ -176,7 +170,6 @@ fn capitalized(text: &str) -> String {
     format!("{upper}{rest}")
 }
 
-/// The words a typed period is kept as.
 fn phrase_of(text: &str) -> String {
     let trimmed = text.trim();
     trimmed.to_lowercase()
@@ -219,7 +212,6 @@ fn first_shown_month_of(today: Option<CalendarDate>, month_count: u32) -> Option
     Some(first_month)
 }
 
-/// The days after today cannot be picked.
 fn future_matchers_of(today: Option<CalendarDate>) -> Vec<Matcher> {
     let Some(today) = today else {
         return Vec::new();
@@ -227,8 +219,6 @@ fn future_matchers_of(today: Option<CalendarDate>) -> Vec<Matcher> {
     vec![Matcher::After(today)]
 }
 
-/// The new step comes in from the side it was opened towards, and the old
-/// one leaves on the other, as motion's `custom` looks.
 fn step_slide_of(direction: f64) -> PresenceMotion {
     let offset = direction * SWAP_SHIFT_PX;
     let enter = Target {
@@ -264,7 +254,6 @@ fn step_motion_of(should_reduce_motion: bool, direction: f64) -> PresenceMotion 
     step_slide_of(direction)
 }
 
-/// The day the demonstration's range ends on, none while it is half picked.
 fn demo_end_of(today: CalendarDate, is_complete: bool) -> Option<CalendarDate> {
     if !is_complete {
         return None;
@@ -280,13 +269,11 @@ fn typing() -> TypingOptions {
     }
 }
 
-/// The picker's state: the panel, its draft and what was applied.
 #[derive(Clone, Copy)]
 struct PeriodPickerState {
     today: Signal<Option<CalendarDate>>,
     is_open: RwSignal<bool>,
     step: RwSignal<Step>,
-    /// 1 when the days step opens, -1 when the periods come back.
     step_shift: RwSignal<f64>,
     text: RwSignal<String>,
     draft: RwSignal<Selection>,
@@ -312,7 +299,6 @@ fn use_period_picker(today: Signal<Option<CalendarDate>>) -> PeriodPickerState {
 }
 
 impl PeriodPickerState {
-    /// Opens the panel on what was applied.
     fn open_panel(&self) {
         let today = self.today.get_untracked();
         let applied = self.applied.get_untracked();
@@ -397,7 +383,6 @@ impl PeriodPickerState {
     }
 }
 
-/// A period to pick: its name, its days and a mark while it is picked.
 #[component]
 fn PeriodRow(
     #[prop(into)] label: MaybeProp<String>,
@@ -434,8 +419,6 @@ fn PeriodRow(
     }
 }
 
-/// A field that reads a typed period, with the period it reads as on top
-/// of the presets.
 #[component]
 fn PeriodsStep(picker: PeriodPickerState, pressed: Signal<Option<PressKey>>) -> impl IntoView {
     let today = picker.today;
@@ -532,8 +515,6 @@ fn PeriodsStep(picker: PeriodPickerState, pressed: Signal<Option<PressKey>>) -> 
     }
 }
 
-/// The days of one month, or two side by side when there is room, up to
-/// today.
 #[component]
 fn DaysStep(picker: PeriodPickerState, is_two_up: Signal<bool>) -> impl IntoView {
     let today = picker.today;
@@ -559,8 +540,6 @@ fn DaysStep(picker: PeriodPickerState, is_two_up: Signal<bool>) -> impl IntoView
         };
         picker.choose_days(range);
     };
-    // A new month count mounts a new calendar, as React's `key` does, so
-    // it opens on the months that end with today.
     let calendar = move || {
         let shows_two = is_two_up.get();
         let month_count = month_count_of(shows_two);
@@ -600,7 +579,6 @@ fn DaysStep(picker: PeriodPickerState, is_two_up: Signal<bool>) -> impl IntoView
     }
 }
 
-/// One step of the panel, sliding in as the other leaves.
 #[component]
 fn StepSlide(
     step: Step,
@@ -630,8 +608,6 @@ fn step_view_of(
     view! { <PeriodsStep picker=picker pressed=pressed /> }.into_any()
 }
 
-/// The comparison switch, the previous period it adds and the buttons that
-/// close the panel.
 #[component]
 fn PanelFooter(picker: PeriodPickerState, pressed: Signal<Option<PressKey>>) -> impl IntoView {
     let compare_id = use_id();
@@ -701,8 +677,6 @@ fn PanelFooter(picker: PeriodPickerState, pressed: Signal<Option<PressKey>>) -> 
     }
 }
 
-/// The trigger's label: plain text until today is known, then rolling
-/// from one period to the next.
 fn trigger_label_view(has_today: bool, text: Signal<String>) -> AnyView {
     if has_today {
         return view! { <WordRoll text=text /> }.into_any();
@@ -710,16 +684,11 @@ fn trigger_label_view(has_today: bool, text: Signal<String>) -> AnyView {
     view! { <span>{move || text.get()}</span> }.into_any()
 }
 
-/// A trigger that opens a panel of periods, drawn inside `container`, with
-/// the applied period and the one it is compared with under it.
 #[component]
 fn PeriodPicker(
     picker: PeriodPickerState,
-    /// The element the panel is drawn in, so it stays inside the component.
     container: Signal<Option<Element>, LocalStorage>,
     is_two_up: Signal<bool>,
-    /// True while a demonstration plays: it neither takes the focus nor
-    /// gives it back.
     is_demonstrating: Signal<bool>,
     pressed: Signal<Option<PressKey>>,
 ) -> impl IntoView {
@@ -837,8 +806,6 @@ fn PeriodPicker(
     }
 }
 
-/// A period typed in words (`last 2 weeks`, `Q3`, `since sep 3`) or picked
-/// from presets or days, with a comparison with the period before.
 #[component]
 pub fn CalendarDatePicker30() -> impl IntoView {
     let today = use_today();

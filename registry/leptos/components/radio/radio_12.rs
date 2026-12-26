@@ -58,7 +58,6 @@ fn method_of(method: &'static PaymentMethod, id: String) -> impl IntoView + use<
     }
 }
 
-/// Three centred tiles with an icon and a name for the payment method.
 #[component]
 pub fn Radio12() -> impl IntoView {
     let id = use_id();

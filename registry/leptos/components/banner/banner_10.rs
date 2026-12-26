@@ -70,7 +70,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
 
 const TIMER: &str = "bg-card hairline-ring ring-border hairline-divide-x divide-border flex h-7 items-center rounded-md text-[13px] tabular-nums";
 
-/// The hours, minutes and seconds left, as two digits each.
 #[derive(Clone, PartialEq)]
 struct Countdown {
     hours: String,
@@ -90,8 +89,6 @@ fn current_second() -> i64 {
     seconds.floor() as i64
 }
 
-/// Seconds from `epoch_second` to the next midnight of the page's time
-/// zone. Runs on the page only.
 fn seconds_until_midnight(epoch_second: i64) -> i64 {
     let midnight = Date::new_0();
     let epoch_ms = epoch_second * SECOND_MS as i64;
@@ -130,8 +127,6 @@ fn countdown_of(epoch_second: i64) -> Countdown {
     }
 }
 
-/// A sale banner with a live countdown to midnight. The server draws empty
-/// digits; the page's clock fills them once mounted.
 #[component]
 pub fn Banner10() -> impl IntoView {
     let is_visible = RwSignal::new(true);
@@ -142,7 +137,6 @@ pub fn Banner10() -> impl IntoView {
         Signal::derive(collapse_variants),
     );
     let epoch_second = RwSignal::new(CLOCK_NOT_STARTED);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let tick = move || epoch_second.set(current_second());
         tick();

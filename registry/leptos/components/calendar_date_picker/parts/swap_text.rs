@@ -1,5 +1,3 @@
-//! A label that becomes its next value with the swap micro-interaction.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{
     CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
@@ -12,7 +10,6 @@ const SWAP_ROW: &str = "origin-left truncate";
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-/// Small and blurred, out of sight.
 const SWAP_AWAY: Target = Target {
     opacity: Some(0.0),
     scale: Some(0.6),
@@ -61,9 +58,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// A label that becomes its next value with the swap micro-interaction:
-/// the old text shrinks away with a blur while the new one grows in its
-/// place.
 #[component]
 pub fn SwapText(
     #[prop(into)] text: Signal<String>,
@@ -90,7 +84,6 @@ pub fn SwapText(
     }
 }
 
-/// One value of the label, entering and leaving its place.
 #[component]
 fn SwapRow(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);

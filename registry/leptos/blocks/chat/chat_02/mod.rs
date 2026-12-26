@@ -111,7 +111,6 @@ fn utf16_length_of(text: &str) -> u32 {
     u32::try_from(units).unwrap_or(u32::MAX)
 }
 
-/// Puts the caret at the end of the field with `id`, focused.
 fn focus_at_end(id: &str) {
     let Some(element) = document().get_element_by_id(id) else {
         return;
@@ -124,7 +123,6 @@ fn focus_at_end(id: &str) {
     let _ = field.set_selection_range(end, end);
 }
 
-/// The icon a notice of `tone` leads with.
 #[component]
 fn NoticeIcon(tone: NoticeTone) -> impl IntoView {
     match tone {
@@ -137,7 +135,6 @@ fn NoticeIcon(tone: NoticeTone) -> impl IntoView {
     }
 }
 
-/// What the composer last said: a refusal or a sent note, rising in.
 #[component]
 fn NoticeLine(
     notice: Notice,
@@ -156,8 +153,6 @@ fn NoticeLine(
     }
 }
 
-/// Opens the file picker, or says why no file fits once the prompt is full.
-/// It is the action's button, drawn with the tooltip trigger.
 #[component]
 fn AttachButton(
     #[prop(into)] is_full: Signal<bool>,
@@ -189,9 +184,6 @@ fn AttachButton(
     }
 }
 
-/// A composer that drafts with a model: files attached by the picker or a
-/// drop on the page, a model to pick, suggested prompts while the field is
-/// empty, and a send button that says it is sending, then sent.
 #[component]
 pub fn Chat02() -> impl IntoView {
     let draft = RwSignal::new(String::new());

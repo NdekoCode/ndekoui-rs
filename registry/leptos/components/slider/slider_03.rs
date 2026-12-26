@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::label::Label;
 use crate::components::ui::slider::Slider;
 
-/// A slider that steps by ten with a softly squared thumb.
 #[component]
 pub fn Slider03() -> impl IntoView {
     let default_value = vec![20.0];

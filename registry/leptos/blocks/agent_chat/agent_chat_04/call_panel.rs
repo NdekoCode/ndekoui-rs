@@ -31,18 +31,14 @@ pub enum DiscMode {
     Ended,
 }
 
-/// How much of the gap to the new level is closed on each frame, so the
-/// disc breathes instead of jumping.
 const LEVEL_EASING: f64 = 0.16;
 
 const HALO_REACH: f64 = 0.22;
 
 const OUTER_REACH: f64 = 0.42;
 
-/// The simulated voice the disc breathes with.
 const VOICE_SEED: f64 = 2.4;
 
-/// The transcript shows the last few lines said.
 const RECENT_LINES: usize = 3;
 
 const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex flex-col items-center gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -71,7 +67,6 @@ fn intensity_of(mode: DiscMode) -> f64 {
     }
 }
 
-/// What the disc shows: connecting, listening, speaking, muted or ended.
 pub fn disc_mode_of(status: CallStatus, is_muted: bool, speaker: Option<Speaker>) -> DiscMode {
     if status == CallStatus::Ended {
         return DiscMode::Ended;
@@ -108,7 +103,6 @@ fn core_tone_of(mode: DiscMode) -> &'static str {
     "[--gem:var(--primary)]"
 }
 
-/// The page's steady clock, `performance.now()`, in milliseconds.
 fn page_time_ms() -> f64 {
     let performance = window().performance();
     performance.map_or(0.0, |clock| clock.now())
@@ -124,8 +118,6 @@ fn set_transform(element: &HtmlElement, transform: &str) {
     let _ = style.set_property("transform", transform);
 }
 
-/// The disc while it breathes: its two halos, the mode it follows, when it
-/// started, the level it eased to, and the frame it waits for.
 #[derive(Clone)]
 struct Breath {
     halo: NodeRef<Span>,
@@ -137,7 +129,6 @@ struct Breath {
 }
 
 impl Breath {
-    /// Draws on the page's next frame.
     fn request_frame(self) {
         let frame = self.frame;
         let requested = request_animation_frame_with_handle(move || self.draw());
@@ -168,7 +159,6 @@ impl Breath {
     }
 }
 
-/// Stops waiting for the frame the disc asked for and lets the halos rest.
 fn stop_breathing(
     frame: StoredValue<Option<AnimationFrameRequestHandle>>,
     halo: NodeRef<Span>,
@@ -186,9 +176,6 @@ fn stop_breathing(
     }
 }
 
-/// A disc whose two halos breathe with the voice while `is_active`. The
-/// level is written to the halos on each frame, so nothing else draws
-/// again; with reduced motion they hold still.
 #[component]
 fn VoiceDisc(
     #[prop(into)] mode: Signal<DiscMode>,
@@ -198,7 +185,6 @@ fn VoiceDisc(
     let outer = NodeRef::<Span>::new();
     let frame = StoredValue::new(None::<AnimationFrameRequestHandle>);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_drawing = is_active.get();
         let should_reduce = should_reduce_motion.get();
@@ -254,7 +240,6 @@ fn elapsed_of_call(started_at: Option<f64>, ended_at: Option<f64>, now: f64) -> 
     elapsed.max(0.0)
 }
 
-/// The call's length. Only this text draws again each second.
 #[component]
 fn CallClock(
     #[prop(into)] started_at: Signal<Option<f64>>,
@@ -278,7 +263,6 @@ fn CallClock(
     }
 }
 
-/// A line of the transcript, and whether it is the latest said.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct ShownLine {
     line: TranscriptLine,
@@ -314,7 +298,6 @@ fn key_of_line(item: &ShownLine) -> &'static str {
     item.line.id
 }
 
-/// A line said, dimmed once a newer one comes.
 #[component]
 fn TranscriptRow(
     fallback: ShownLine,
@@ -342,7 +325,6 @@ fn TranscriptRow(
     }
 }
 
-/// The last lines said, the newest at the bottom.
 #[component]
 fn Transcript(#[prop(into)] lines: Signal<&'static [TranscriptLine]>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -393,9 +375,6 @@ fn pressed_destructive_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// The call: its title and length, the breathing disc, what it is doing,
-/// the last lines said, and the mute and end buttons, which give way to
-/// `footer` once the call has ended.
 #[component]
 pub fn CallPanel(
     #[prop(into)] status: Signal<CallStatus>,
@@ -404,9 +383,7 @@ pub fn CallPanel(
     #[prop(into)] lines: Signal<&'static [TranscriptLine]>,
     #[prop(into)] started_at: Signal<Option<f64>>,
     #[prop(into)] ended_at: Signal<Option<f64>>,
-    /// False while the block is off screen: the disc stops drawing.
-    #[prop(into)]
-    is_active: Signal<bool>,
+    #[prop(into)] is_active: Signal<bool>,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     on_toggle_mute: Callback<()>,
     on_end: Callback<()>,

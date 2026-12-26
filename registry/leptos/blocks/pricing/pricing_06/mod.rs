@@ -18,8 +18,6 @@ use self::data::{PlanId, SECTION};
 use self::differences_switch::DifferencesSwitch;
 use self::plan_accordions::PlanAccordions;
 
-/// On a narrow page the featured plan starts open, so its rows are there
-/// when the page is reached.
 const OPEN_AT_START: [PlanId; 1] = [PlanId::Studio];
 
 const LOOP_AFTER_MS: f64 = 2600.0;
@@ -28,16 +26,11 @@ fn open_at_start() -> Vec<PlanId> {
     OPEN_AT_START.to_vec()
 }
 
-/// A comparison of every plan, feature by feature: a table with a sticky
-/// header on a wide page, one accordion per plan on a narrow one, and an
-/// Only differences switch that folds away the rows every plan shares.
 #[component]
 pub fn Pricing06() -> impl IntoView {
     let is_only_differences = RwSignal::new(false);
     let open_plans = RwSignal::new(open_at_start());
     let announcement = RwSignal::new(String::new());
-    // Only a person's flip is said: the demonstration flips the same state
-    // in silence.
     let change_only_differences = Callback::new(move |is_on: bool| {
         is_only_differences.set(is_on);
         announcement.set(filter_summary_of(is_on));

@@ -12,7 +12,6 @@ use super::data::{App, INNER_RING, OUTER_RING, Ring, RingId};
 
 const FULL_TURN: f64 = 360.0;
 
-/// The orbit plays once a tenth of it is on screen.
 const IN_VIEW_SHARE: f64 = 0.1;
 
 const RING: &str = "border-foreground/15 absolute top-1/2 left-1/2 aspect-square -translate-1/2 rounded-full border border-dashed";
@@ -24,8 +23,6 @@ fn ring_size_of(id: RingId) -> &'static str {
     }
 }
 
-/// Where the tile at `index` of `count` sits on its circle, as `left` and
-/// `top` written with one decimal.
 fn place_of(index: usize, count: usize, start_degrees: f64) -> String {
     let share = FULL_TURN / count as f64;
     let degrees = start_degrees + share * index as f64;
@@ -86,8 +83,6 @@ fn tile_of(
     }
 }
 
-/// The circle turns one way and each tile turns back the other way at the
-/// same speed, so the marks stay upright.
 #[component]
 fn RingView(
     ring: &'static Ring,
@@ -109,9 +104,6 @@ fn RingView(
     }
 }
 
-/// The apps the assistant reads, on two dashed rings turning in opposite
-/// directions behind the prompt. They turn only while on screen in a
-/// shown tab, and stand still under reduced motion.
 #[component]
 pub fn Orbit() -> impl IntoView {
     let node = NodeRef::<html::Div>::new();

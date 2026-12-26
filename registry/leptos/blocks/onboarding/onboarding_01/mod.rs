@@ -57,8 +57,6 @@ const FADE_AWAY: Target = Target {
     ..Target::NONE
 };
 
-/// `{ duration: 0.5 }`: a tween given only its length takes motion's
-/// default ease.
 const FADE_AWAY_TRANSITION: Transition = Transition::tween(0.5, EASE_IN_OUT);
 
 const CARD_HIDDEN: Target = Target {
@@ -89,7 +87,6 @@ const STILL_SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// What motion plays for an opacity given no transition.
 const DEFAULT_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const PILL: PresenceMotion = PresenceMotion {
@@ -102,7 +99,6 @@ const PILL: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Reduced motion keeps the fades and drops the folding.
 const STILL: PresenceMotion = PresenceMotion {
     initial: STILL_HIDDEN,
     animate: STILL_SHOWN,
@@ -113,8 +109,6 @@ const STILL: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// How the card leaves: folded into its pill, closed by a person, or faded
-/// once everything is done.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Leaving {
     Fold,
@@ -122,7 +116,6 @@ enum Leaving {
     Fade,
 }
 
-/// What the corner of the page shows: the card or its pill.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Face {
     Card,
@@ -137,7 +130,6 @@ fn exit_of(leaving: Leaving) -> (Target, Transition) {
     }
 }
 
-/// The card grows in, and leaves as `leaving` says at the moment it goes.
 fn card_motion_of(leaving: Leaving) -> PresenceMotion {
     let (exit, exit_transition) = exit_of(leaving);
     PresenceMotion {
@@ -181,8 +173,6 @@ fn faces_of(view: View) -> Vec<Face> {
     }
 }
 
-/// The state while the card is shown, and the last one it showed while it
-/// leaves, as the leaving element of `AnimatePresence` keeps its props.
 fn kept_state_of(current: ChecklistState, last: Option<&ChecklistState>) -> ChecklistState {
     if shows_card_of(current.view) {
         return current;
@@ -193,7 +183,6 @@ fn kept_state_of(current: ChecklistState, last: Option<&ChecklistState>) -> Chec
     last.clone()
 }
 
-/// The step after this one, which opens when this one is done.
 fn step_after(id: StepId) -> Option<StepId> {
     let index = STEPS.iter().position(|step| step.id == id)?;
     let next = STEPS.get(index + 1)?;
@@ -212,7 +201,6 @@ fn focus_element(element: Option<web_sys::Element>) {
     }
 }
 
-/// Whether the element `selector` finds in the block holds the focus.
 fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     let Some(found) = element_in(root, selector) else {
         return false;
@@ -221,8 +209,6 @@ fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     active == Some(found)
 }
 
-/// Puts the focus on the element `selector` finds in the block, on the next
-/// frame, once the page shows it.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || {
         let found = element_in(root, &selector);
@@ -230,8 +216,6 @@ fn focus_later(root: NodeRef<Div>, selector: String) {
     });
 }
 
-/// The button of the current step when there is one, the first step
-/// otherwise.
 fn focus_guide(root: NodeRef<Div>) {
     request_animation_frame(move || {
         let action = element_in(root, "[data-step-cta]");
@@ -241,7 +225,6 @@ fn focus_guide(root: NodeRef<Div>) {
     });
 }
 
-/// The card, popping out of the flow as it leaves.
 #[component]
 fn CardFace(
     presence: PresenceRow,
@@ -276,7 +259,6 @@ fn CardFace(
     }
 }
 
-/// The pill the card folds into when snoozed.
 #[component]
 fn PillFace(
     presence: PresenceRow,
@@ -314,9 +296,6 @@ fn PillFace(
     }
 }
 
-/// A workspace on its first day, with a setup guide in the corner: five
-/// steps done in order, each opening the next, a how-to under some, a pill
-/// it folds into when snoozed and a short message once every step is done.
 #[component]
 pub fn Onboarding01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -350,8 +329,6 @@ pub fn Onboarding01() -> impl IntoView {
     });
     let can_replay = Signal::derive(move || is_finished.get() && !is_autoplaying.get());
 
-    // The message leaves on its own: a focus that sat on it goes to the
-    // button that brings the guide back.
     let fade_completion = move || {
         let had_focus = has_focus_in(root, "[data-complete]");
         act.run(ChecklistAction::CompletionFaded(Source::Person));
@@ -359,8 +336,6 @@ pub fn Onboarding01() -> impl IntoView {
             focus_later(root, String::from("[data-setup-guide]"));
         }
     };
-    // The button that was pressed folds away with its step, so the focus
-    // goes to the button of the next one.
     let complete = Callback::new(move |id: StepId| {
         let next_id = step_after(id);
         act.run(ChecklistAction::StepCompleted(id, Source::Person));
@@ -386,7 +361,6 @@ pub fn Onboarding01() -> impl IntoView {
         act.run(ChecklistAction::Dismissed);
         focus_later(root, String::from("[data-setup-guide]"));
     });
-    // A message that waits to fade belongs to the round it came up in.
     let replay = Callback::new(move |_: ()| {
         timeouts.clear_all();
         restart.run(());

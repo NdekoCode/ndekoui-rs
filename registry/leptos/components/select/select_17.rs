@@ -26,12 +26,10 @@ const SHIFTS: [Shift; 3] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn shift_item_label(row: &Shift) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `SHIFTS`.
 fn shifts_item_labels() -> Vec<ItemLabel> {
     SHIFTS.iter().map(shift_item_label).collect()
 }
@@ -42,7 +40,6 @@ fn shift_of(shift: &'static Shift) -> impl IntoView + use<> {
     view! { <SelectItem value=value>{text}</SelectItem> }
 }
 
-/// A clock icon before the value in the trigger.
 #[component]
 pub fn Select17() -> impl IntoView {
     let shifts = move || {

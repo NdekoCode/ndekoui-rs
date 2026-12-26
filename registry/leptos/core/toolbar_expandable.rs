@@ -10,7 +10,6 @@ use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 const TRANSITION: Transition = Transition::spring(0.25, 0.1);
 
-/// Keeps the panel in the page while it closes.
 const PANEL_STAY: PresenceMotion = PresenceMotion {
     initial: Target::NONE,
     animate: Target::NONE,
@@ -27,7 +26,6 @@ const TOOL_BUTTON: &str = "text-muted-foreground hover:bg-foreground/5 hover:tex
 
 const ACTIVE_TOOL: &str = "bg-foreground/[0.06] text-foreground";
 
-/// The toolbar's tools, in their order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tool {
     User,
@@ -87,7 +85,6 @@ fn height_transition_of(should_reduce_motion: bool) -> Transition {
     TRANSITION
 }
 
-/// The height of the open panel's content, or nothing.
 fn panel_height_of(is_open: bool, content: Option<MeasuredSize>) -> f64 {
     if !is_open {
         return 0.0;
@@ -95,16 +92,12 @@ fn panel_height_of(is_open: bool, content: Option<MeasuredSize>) -> f64 {
     content.map(|size| size.height).unwrap_or_default()
 }
 
-/// The panel's height, which follows its content, and its fixed width.
 fn panel_style_of(height: f64, width: f64, transition: &Transition) -> String {
     let size = MeasuredSize { width, height };
     let moving = size_style(SizeAxis::Height, Some(size), transition);
     format!("{moving};width:{width}px")
 }
 
-/// A toolbar whose tools open a panel above it. The panel follows the
-/// height of the chosen tool's content, and closes on a second click or on
-/// a press outside.
 #[component]
 pub fn ToolbarExpandable() -> impl IntoView {
     let active = RwSignal::new(None::<Tool>);
@@ -113,7 +106,6 @@ pub fn ToolbarExpandable() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let content = use_measured_size();
     let menu = use_measured_size();
-    // The panel keeps the menu's first width.
     let panel_width = Memo::new(move |first: Option<&f64>| {
         let known = first.copied().unwrap_or_default();
         if known > 0.0 {
@@ -165,7 +157,6 @@ pub fn ToolbarExpandable() -> impl IntoView {
         TOOLS.map(|tool| {
             let is_selected = move || active.get() == Some(tool);
             let style = move || {
-                // The first look is drawn before the content is measured.
                 let has_entered = content.size().is_some();
                 let is_shown = is_selected() && has_entered;
                 let opacity = panel_opacity_of(is_shown);
@@ -223,7 +214,6 @@ fn tool_panel(tool: Tool) -> AnyView {
     }
 }
 
-/// The account and its edit button.
 #[component]
 fn UserPanel() -> impl IntoView {
     view! {
@@ -241,7 +231,6 @@ fn UserPanel() -> impl IntoView {
     }
 }
 
-/// How many messages wait.
 #[component]
 fn MessagesPanel() -> impl IntoView {
     view! {
@@ -254,7 +243,6 @@ fn MessagesPanel() -> impl IntoView {
     }
 }
 
-/// The latest documents.
 #[component]
 fn DocumentsPanel() -> impl IntoView {
     view! {
@@ -273,7 +261,6 @@ fn DocumentsPanel() -> impl IntoView {
     }
 }
 
-/// The balance.
 #[component]
 fn WalletPanel() -> impl IntoView {
     view! {

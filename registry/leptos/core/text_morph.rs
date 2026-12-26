@@ -29,7 +29,6 @@ const FADE: TextMorphVariants = TextMorphVariants {
     exit: FADED,
 };
 
-/// The element `TextMorph` draws, as its `as` prop.
 #[allow(dead_code, reason = "an app draws only some of the elements")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextMorphAs {
@@ -38,8 +37,6 @@ pub enum TextMorphAs {
     Span,
 }
 
-/// How a letter looks before it enters, while it shows, and once it has
-/// left.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextMorphVariants {
     pub initial: Target,
@@ -47,8 +44,6 @@ pub struct TextMorphVariants {
     pub exit: Target,
 }
 
-/// A letter of the text. The second `e` of a text stays the second `e` of
-/// the next one, whatever its place and its case.
 #[derive(Clone, Debug, PartialEq)]
 struct Character {
     id: String,
@@ -81,14 +76,12 @@ fn id_of(character: &Character) -> String {
     character.id.clone()
 }
 
-/// What the letter `id` shows now, if the text still has it.
 fn label_of_id(characters: &[Character], id: &str) -> Option<String> {
     let mut characters = characters.iter();
     let character = characters.find(|character| character.id == id)?;
     Some(character.label.clone())
 }
 
-/// The look with its opacity still fading while the rest lands at once.
 fn fading_only(look: Target, transition: Transition) -> Target {
     Target {
         opacity_transition: Some(transition),
@@ -96,7 +89,6 @@ fn fading_only(look: Target, transition: Transition) -> Target {
     }
 }
 
-/// How a letter enters and leaves. Under reduced motion it only fades.
 fn motion_of(
     variants: TextMorphVariants,
     transition: Transition,
@@ -123,34 +115,19 @@ fn motion_of(
     }
 }
 
-/// A text that turns into the next one letter by letter: the letters both
-/// texts have slide to their new places, the others fade in and out. Screen
-/// readers hear the whole text. Under reduced motion the letters take their
-/// places at once and only fade.
 #[component]
 pub fn TextMorph(
-    /// The text to show.
-    #[prop(into)]
-    text: Signal<String>,
-    /// `Span` keeps the markup valid inside a button or a paragraph.
-    #[prop(optional)]
-    r#as: TextMorphAs,
+    #[prop(into)] text: Signal<String>,
+    #[prop(optional)] r#as: TextMorphAs,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] style: MaybeProp<String>,
-    /// How a letter looks before it enters, while it shows, and once it has
-    /// left.
-    #[prop(default = FADE)]
-    variants: TextMorphVariants,
-    /// How a letter enters, leaves and slides to its new place.
-    #[prop(default = DEFAULT_TRANSITION)]
-    transition: Transition,
+    #[prop(default = FADE)] variants: TextMorphVariants,
+    #[prop(default = DEFAULT_TRANSITION)] transition: Transition,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let characters = Memo::new(move |_| text.with(|text| characters_of(text)));
     let shown = RwSignal::new(characters.get_untracked());
     let slide = use_layout_slide();
-    // Effects run after mount, and never on the server. The letters are
-    // measured before the page shows the new text.
     Effect::new(move |_| {
         let next = characters.get();
         let is_shown = shown.with_untracked(|shown| *shown == next);
@@ -194,8 +171,6 @@ pub fn TextMorph(
     }
 }
 
-/// One letter, entering, at rest or leaving. It follows the case the text
-/// gives it, and keeps the last one while it leaves.
 #[component]
 fn Letter(
     character: Character,

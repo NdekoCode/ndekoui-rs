@@ -34,7 +34,6 @@ fn step_of(step: usize) -> impl IntoView + use<> {
     }
 }
 
-/// Small dots, a ring on the current step and a check on done ones.
 #[component]
 pub fn Stepper03() -> impl IntoView {
     let steps = move || {

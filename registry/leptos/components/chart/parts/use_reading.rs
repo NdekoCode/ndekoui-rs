@@ -12,7 +12,6 @@ use super::scale::{clamp_index, column_index_at};
 
 const FOCUS_VISIBLE: &str = ":focus-visible";
 
-/// Where the column under the pointer is, from the box of the element the handler sits on.
 fn column_index_from(event: &MouseEvent, count: usize) -> usize {
     let target = event.current_target();
     let element = target.and_then(|target| target.dyn_into::<Element>().ok());
@@ -46,7 +45,6 @@ pub fn active_index_of(is_active: bool, shown_index: usize) -> Option<usize> {
     None
 }
 
-/// A reading is said aloud only while the arrow keys move it: a pointer and a demonstration stay silent.
 pub fn reading_aloud(is_reading_by_keys: bool, reading: String) -> String {
     if is_reading_by_keys {
         return reading;
@@ -69,9 +67,6 @@ fn is_keyboard_focus(event: &FocusEvent) -> bool {
     element.matches(FOCUS_VISIBLE).unwrap_or(false)
 }
 
-/// One reading position for a plot that is one tab stop. The pointer wins while it is over the
-/// plot, then the arrow keys, then the position a demonstration points at. A reading that opens
-/// appears in place; one that moves glides, which `is_gliding` tells the readout.
 #[derive(Clone, Copy)]
 pub struct Reading {
     count: Signal<usize>,
@@ -122,7 +117,6 @@ impl Reading {
         self.last_index.set(index);
     }
 
-    /// `None` when the pointer is over the plot and on no mark.
     pub fn point_to(&self, index: Option<usize>) {
         let Some(index) = index else {
             self.pointer_index.set(None);
@@ -195,9 +189,6 @@ impl Reading {
     }
 }
 
-/// The reading of a plot: `count` positions from left to right, `default_index` where it opens the
-/// first time the plot takes keyboard focus, `guide_index` a position shown from outside while
-/// nobody reads the plot, and `on_select` for Enter, Space or a click on a position.
 pub fn use_reading(
     count: Signal<usize>,
     default_index: usize,
@@ -221,7 +212,6 @@ pub fn use_reading(
         let highest_index = count.get().saturating_sub(1);
         clamp_index(wanted, 0, highest_index)
     });
-    // A new guide moves the last position with it, and glides when it follows another guide.
     Effect::watch(
         move || guide_index.get(),
         move |guide, seen, _| {

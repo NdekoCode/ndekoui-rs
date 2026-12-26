@@ -96,14 +96,10 @@ fn announcement_of(period: BillingPeriod) -> String {
     format!("{price} a month. {note}.")
 }
 
-/// One plan inside a tray of drifting hairlines, its monthly price rolling
-/// to the yearly one when the billing switch moves.
 #[component]
 pub fn Pricing05() -> impl IntoView {
     let period = RwSignal::new(BillingPeriod::Monthly);
     let announcement = RwSignal::new(String::new());
-    // Only a person's choice is said: the demonstration moves the same
-    // switch in silence.
     let change_period = Callback::new(move |value: String| {
         let Some(next) = period_of_value(&value) else {
             return;

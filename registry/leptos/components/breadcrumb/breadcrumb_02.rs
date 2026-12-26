@@ -18,7 +18,6 @@ fn page_of(page: &'static str) -> impl IntoView + use<> {
     view! { <MenuLinkItem href="#" close_on_click=true class=MENU_ITEM>{page}</MenuLinkItem> }
 }
 
-/// A folder icon that opens the pages hidden from the trail.
 #[component]
 pub fn Breadcrumb02() -> impl IntoView {
     let hidden_pages = move || {

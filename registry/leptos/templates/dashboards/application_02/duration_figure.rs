@@ -11,7 +11,6 @@ const TWO_DIGITS: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// Hours and minutes roll as two numbers, but a screen reader hears the duration once.
 #[component]
 pub fn DurationFigure(#[prop(into)] minutes: Signal<u32>, class: &'static str) -> impl IntoView {
     let hours = Signal::derive(move || {

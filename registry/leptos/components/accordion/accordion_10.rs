@@ -110,8 +110,6 @@ fn PlusMinusTrigger(
     }
 }
 
-/// Settings sections led by an icon tile, closed with a plus that becomes a
-/// minus.
 #[component]
 pub fn Accordion10() -> impl IntoView {
     let sections = move || {

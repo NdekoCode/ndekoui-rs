@@ -21,7 +21,6 @@ pub enum CardField {
 }
 
 impl CardField {
-    /// The field's name in data attributes.
     pub fn value(self) -> &'static str {
         match self {
             Self::Number => "number",
@@ -58,7 +57,6 @@ pub struct CardErrors {
 }
 
 impl CardErrors {
-    /// The refusal of one field, if it has one.
     pub fn of(&self, field: CardField) -> Option<String> {
         let error = match field {
             CardField::Number => &self.number,
@@ -79,7 +77,6 @@ impl CardErrors {
     }
 }
 
-/// What each meter used this month.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Used {
     pub seats: f64,
@@ -88,7 +85,6 @@ pub struct Used {
 }
 
 impl Used {
-    /// What one meter used.
     pub fn of(self, id: MeterId) -> f64 {
         match id {
             MeterId::Seats => self.seats,
@@ -111,7 +107,6 @@ impl Used {
 #[derive(Clone, PartialEq)]
 pub struct BillingState {
     pub plan_id: PlanId,
-    /// The plan ends with its term instead of renewing.
     pub is_cancelling: bool,
     pub is_confirming_cancel: bool,
     pub is_choosing_plan: bool,
@@ -122,7 +117,6 @@ pub struct BillingState {
     pub is_editing_card: bool,
     pub card_draft: CardDraft,
     pub card_errors: CardErrors,
-    /// Counts the refused saves, so a message that comes back nudges again.
     pub card_attempts: u32,
     pub is_saving_card: bool,
     pub downloads: BTreeMap<&'static str, DownloadStatus>,
@@ -151,23 +145,18 @@ pub enum BillingAction {
 
 type Step = SessionStep<BillingState, BillingAction>;
 
-/// How long a change of plan takes to apply.
 pub const SWITCH_MS: u64 = 900;
 
-/// How long a new card takes to be checked.
 pub const SAVE_CARD_MS: u64 = 900;
 
-/// How long an invoice takes to be prepared.
 pub const DOWNLOAD_MS: u64 = 700;
 
-/// How long Downloaded stays before the button is ready again.
 pub const DOWNLOADED_MS: u64 = 1600;
 
 pub const LOOP_AFTER_MS: f64 = 3000.0;
 
 const FIELD_ORDER: [CardField; 3] = [CardField::Number, CardField::Expiry, CardField::Cvc];
 
-/// The month the sample lives in: a card that ends before it has expired.
 const THIS_YEAR: u32 = 26;
 
 const THIS_MONTH: u32 = 11;
@@ -212,13 +201,11 @@ pub fn plan_of(plan_id: PlanId) -> Plan {
     plan.unwrap_or(PLANS[0])
 }
 
-/// A plan with fewer seats than the people already in the workspace cannot be picked.
 pub fn is_too_small(plan_id: PlanId, seats_used: f64) -> bool {
     let seats = plan_of(plan_id).seats;
     f64::from(seats) < seats_used
 }
 
-/// Where one invoice's download stands.
 pub fn download_status_of(
     downloads: &BTreeMap<&'static str, DownloadStatus>,
     id: &str,
@@ -264,7 +251,6 @@ fn switch_pressed(state: &BillingState) -> BillingState {
     }
 }
 
-/// Picking a plan also answers a pending cancellation: the new plan renews.
 fn plan_switched(state: &BillingState) -> BillingState {
     if !state.is_switching_plan {
         return state.clone();
@@ -351,7 +337,6 @@ fn digits_of(value: &str) -> String {
     value.chars().filter(char::is_ascii_digit).collect()
 }
 
-/// Whether `digits` start with `lead` and a second digit from `low` to `high`.
 fn starts_with_pair(digits: &str, lead: u8, low: u8, high: u8) -> bool {
     let bytes = digits.as_bytes();
     let Some((&first, rest)) = bytes.split_first() else {
@@ -427,7 +412,6 @@ fn has_ended(month: u32, year: u32) -> bool {
     is_past_year || is_past_month
 }
 
-/// Two digits, as `\d{2}` reads them.
 fn two_digits_of(text: &str) -> Option<u32> {
     let is_two = text.len() == 2;
     let is_digits = text.bytes().all(|byte| byte.is_ascii_digit());
@@ -438,7 +422,6 @@ fn two_digits_of(text: &str) -> Option<u32> {
     text.parse().ok()
 }
 
-/// The month and year of `MM/YY`, with spaces allowed around the slash.
 fn expiry_parts_of(trimmed: &str) -> Option<(u32, u32)> {
     let (month_text, year_text) = trimmed.split_once('/')?;
     let month = two_digits_of(month_text.trim_end())?;
@@ -513,7 +496,6 @@ fn card_save_pressed(state: &BillingState) -> BillingState {
     }
 }
 
-/// 08 / 28 is kept as 08/28.
 fn compact_expiry_of(expiry: &str) -> String {
     let trimmed = expiry.trim();
     trimmed
@@ -603,9 +585,6 @@ pub fn reducer(state: &BillingState, action: &BillingAction) -> BillingState {
     }
 }
 
-/// Automations keep running while the page is open, an invoice is downloaded, then the
-/// subscription is cancelled in place. That is where the page rests under reduced motion: the
-/// plan reads Cancels on 30 Nov, with Resume beside it, and the runs meter has turned amber.
 fn before_resume() -> Vec<Step> {
     vec![
         SessionStep::new(

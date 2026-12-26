@@ -41,7 +41,6 @@ fn location_of(location: &'static Location, id: String) -> impl IntoView + use<>
     }
 }
 
-/// Small cards in a row for picking a server location.
 #[component]
 pub fn Radio14() -> impl IntoView {
     let id = use_id();

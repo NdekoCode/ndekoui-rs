@@ -19,8 +19,6 @@ const GLIDE_MS: f64 = 900.0;
 
 const ACCOUNT_STAGGER_MS: f64 = 18.0;
 
-/// Contacts follow their accounts a little later, so a layout change reads as a hand pulling the
-/// graph along.
 const CONTACT_LAG_MS: f64 = 90.0;
 
 const CONTACT_STAGGER_MS: f64 = 14.0;
@@ -45,14 +43,12 @@ const PREVIEW_WIDTH: f64 = 1.5;
 
 const SELECTED_WIDTH: f64 = 1.8;
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Calls `function` on `object` with numbers.
 fn call_with(function: &Function, object: &JsValue, values: &[f64]) {
     let arguments = Array::new();
     for value in values {
@@ -67,8 +63,6 @@ fn set_property(object: &JsValue, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// The canvas's 2D context, reached through its methods by name, as the crates bind no canvas
-/// drawing.
 struct Pen {
     context: JsValue,
     set_transform: Function,
@@ -153,7 +147,6 @@ struct MovingNode {
     delay: f64,
 }
 
-/// How strongly the guides of each layout show, in the order of `LAYOUT_IDS`.
 type GuideLevels = [f64; 5];
 
 struct EngineState {
@@ -171,9 +164,7 @@ struct EngineState {
     accent: String,
     is_live: bool,
     is_revealed: bool,
-    /// True while frames are asked for, React's `frame !== 0`.
     is_running: bool,
-    /// Counts the frame loops started, so a cancelled loop stops at its next frame.
     generation: u64,
     started_at: f64,
     last_tick: f64,
@@ -251,7 +242,6 @@ fn nodes_of(plane: &HtmlElement) -> Vec<MovingNode> {
     nodes
 }
 
-/// The count of nodes of the same kind before this one.
 fn kind_index_of(is_account: bool, account_count: usize, contact_count: usize) -> usize {
     if is_account {
         return account_count;
@@ -454,7 +444,6 @@ fn measure(state: &mut EngineState) {
     settle(state);
 }
 
-/// Moves every node one frame along its glide and fades the guides; true while anything moves.
 fn advance(state: &mut EngineState, now: f64) -> bool {
     let elapsed = now - state.started_at;
     let gap_since_last = now - state.last_tick;
@@ -496,7 +485,6 @@ fn advance(state: &mut EngineState, now: f64) -> bool {
     is_moving || is_fading
 }
 
-/// `Math.sign`: zero stays zero.
 fn sign_of(value: f64) -> f64 {
     if value == 0.0 {
         return 0.0;
@@ -547,7 +535,6 @@ fn wake(shared: &SharedState) {
     ask_frame(shared.clone(), generation);
 }
 
-/// Watches the size of the canvas until it is dropped.
 struct SizeWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn FnMut(Array)>,
@@ -573,8 +560,6 @@ fn watch_size(canvas: &HtmlCanvasElement, shared: SharedState) -> Option<SizeWat
     })
 }
 
-/// Watches the theme of the page until it is dropped: the canvas holds the colours it was drawn
-/// with.
 struct ThemeWatch {
     observer: MutationObserver,
     _on_change: Closure<dyn FnMut()>,
@@ -608,10 +593,6 @@ fn watch_theme(shared: SharedState) -> Option<ThemeWatch> {
     })
 }
 
-/// The links and the guides of the graph are drawn on one canvas, and every node is a real
-/// button the engine moves with a transform. Frames are asked for only while a layout change is
-/// gliding: at rest nothing runs, and a change while the graph is off screen or under reduced
-/// motion lands at once. Dropping it stops everything.
 pub struct GraphEngine {
     shared: SharedState,
     _size: Option<SizeWatch>,

@@ -5,20 +5,14 @@ use crate::components::core::dotted_map_points::{
     DOTTED_MAP_BOUNDS, DOTTED_MAP_HEIGHT, DOTTED_MAP_PATH, DOTTED_MAP_WIDTH,
 };
 
-/// A place on the map.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DottedMapMarker {
-    /// The latitude, in degrees.
     pub lat: f64,
-    /// The longitude, in degrees.
     pub lng: f64,
-    /// The name shown above the marker.
     pub label: Option<String>,
-    /// Whether the marker pulses. The map's own `pulse` when left out.
     pub pulse: Option<bool>,
 }
 
-/// A marker with its place on the grid.
 #[derive(Clone, PartialEq)]
 struct PlacedMarker {
     marker: DottedMapMarker,
@@ -26,8 +20,6 @@ struct PlacedMarker {
     y: f64,
 }
 
-/// The half dot of room kept around the grid, so the dots on its edge are
-/// whole.
 const EDGE: f64 = 0.5;
 
 const VIEW_WIDTH: f64 = DOTTED_MAP_WIDTH + EDGE * 2.0;
@@ -42,7 +34,6 @@ const LONGITUDE_SPAN: f64 = DOTTED_MAP_BOUNDS.lng_max - DOTTED_MAP_BOUNDS.lng_mi
 
 const LATITUDE_SPAN: f64 = DOTTED_MAP_BOUNDS.lat_max - DOTTED_MAP_BOUNDS.lat_min;
 
-/// Each marker pulses a little after the one before it.
 const PULSE_STAGGER_MS: usize = 450;
 
 const PULSE_CLASS: &str =
@@ -83,7 +74,6 @@ fn view_box_of() -> String {
     format!("{start} {start} {VIEW_WIDTH} {VIEW_HEIGHT}")
 }
 
-/// The disc of a marker, over the one that pulses.
 fn marker_view(placed: PlacedMarker, index: usize, radius: f64, is_pulsing: bool) -> impl IntoView {
     let PlacedMarker { x, y, .. } = placed;
     let pulse = is_pulsing.then(|| {
@@ -107,7 +97,6 @@ fn marker_view(placed: PlacedMarker, index: usize, radius: f64, is_pulsing: bool
     }
 }
 
-/// The name of a marker, when it has one.
 fn label_view(placed: &PlacedMarker) -> Option<impl IntoView + use<>> {
     let label = placed.marker.label.clone()?;
     let style = label_style_of(placed);
@@ -118,30 +107,15 @@ fn label_view(placed: &PlacedMarker) -> Option<impl IntoView + use<>> {
     })
 }
 
-/// A world map drawn in dots from a pre-generated grid: one path whose
-/// round-capped dashes put a dot on every grid unit of land. Its markers
-/// can pulse and carry a name.
 #[component]
 pub fn DottedMap(
-    /// The places marked on the map.
-    #[prop(into, optional)]
-    markers: Signal<Vec<DottedMapMarker>>,
-    /// Whether the markers pulse, unless they say otherwise.
-    #[prop(into, optional)]
-    pulse: Signal<bool>,
-    /// The width of each dot, in grid units.
-    #[prop(into, default = Signal::stored(DEFAULT_DOT_SIZE))]
-    dot_size: Signal<f64>,
-    /// The width of each marker, in grid units.
-    #[prop(into, default = Signal::stored(DEFAULT_MARKER_SIZE))]
-    marker_size: Signal<f64>,
+    #[prop(into, optional)] markers: Signal<Vec<DottedMapMarker>>,
+    #[prop(into, optional)] pulse: Signal<bool>,
+    #[prop(into, default = Signal::stored(DEFAULT_DOT_SIZE))] dot_size: Signal<f64>,
+    #[prop(into, default = Signal::stored(DEFAULT_MARKER_SIZE))] marker_size: Signal<f64>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Classes of the dots, such as their colour.
-    #[prop(into, optional)]
-    dot_class: MaybeProp<String>,
-    /// What screen readers say of the map.
-    #[prop(into, default = "World map".into())]
-    label: Signal<String>,
+    #[prop(into, optional)] dot_class: MaybeProp<String>,
+    #[prop(into, default = "World map".into())] label: Signal<String>,
 ) -> impl IntoView {
     let root_class = move || {
         let caller_class = class.get().unwrap_or_default();

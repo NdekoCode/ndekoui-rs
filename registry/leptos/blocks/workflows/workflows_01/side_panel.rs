@@ -13,10 +13,8 @@ const MAX_WIDTH: f64 = 440.0;
 
 const KEY_STEP: f64 = 16.0;
 
-/// How far the sheet has to be pulled down before letting go closes it.
 const CLOSE_AFTER_PX: f64 = 72.0;
 
-/// The share of the canvas the sheet covers, which the canvas keeps clear of the selected step.
 pub const SHEET_SHARE: f64 = 0.58;
 
 const HANDLE: &str = "group/handle focus-visible:ring-ring/25 flex w-3 shrink-0 cursor-col-resize touch-none items-center justify-center rounded-full outline-none focus-visible:ring-[3px]";
@@ -34,7 +32,6 @@ fn bounded(width: f64) -> f64 {
     MAX_WIDTH.min(at_least)
 }
 
-/// The panel sits on the right, so moving the handle to the left widens it.
 fn width_from_key(key: &str, width: f64) -> Option<f64> {
     match key {
         "ArrowLeft" => Some(bounded(width + KEY_STEP)),
@@ -57,15 +54,12 @@ fn capture_pointer(event: &ev::PointerEvent) {
     let _ = element.set_pointer_capture(event.pointer_id());
 }
 
-/// The element whose `--inspector` the handle drives: the row that holds it.
 fn container_of(event: &Event) -> Option<HtmlElement> {
     let handle = listener_of(event)?;
     let container = handle.parent_element()?;
     container.dyn_into::<HtmlElement>().ok()
 }
 
-/// While it is dragged the width is written to the container. The builder hears about it once,
-/// on release.
 #[component]
 pub fn ResizeHandle(
     #[prop(into)] width: Signal<f64>,
@@ -148,8 +142,6 @@ fn element_target_of(event: &Event) -> Option<Element> {
     target.dyn_into::<Element>().ok()
 }
 
-/// Escape pressed in the panel itself. The list of a select opened from it is drawn elsewhere on
-/// the page and closes on its own Escape.
 pub fn is_own_escape(event: &ev::KeyboardEvent) -> bool {
     let Some(panel) = listener_of(event) else {
         return false;
@@ -163,8 +155,6 @@ pub fn is_own_escape(event: &ev::KeyboardEvent) -> bool {
     is_inside && is_escape
 }
 
-/// Drawn inside the block, over the lower part of the canvas, which stays in use above it. Its
-/// grip follows the finger and closes the sheet when it is pulled far enough.
 #[component]
 pub fn BottomSheet(
     id: String,
@@ -214,7 +204,6 @@ pub fn BottomSheet(
             on_close.run(());
         }
     };
-    // A press on the grip closes the sheet. The click that ends a pull does not.
     let close_from_grip = move |_: ev::MouseEvent| {
         let was_pulled = pulled.get_value() > 4.0;
         pulled.set_value(0.0);

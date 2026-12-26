@@ -45,7 +45,6 @@ fn question_of(question: &Question) -> impl IntoView + use<> {
     }
 }
 
-/// Questions that open one at a time, with a chevron that turns.
 #[component]
 pub fn Accordion01() -> impl IntoView {
     let questions = move || {

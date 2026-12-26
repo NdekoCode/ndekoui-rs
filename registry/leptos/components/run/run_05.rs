@@ -24,18 +24,13 @@ use super::parts::context_header::ContextHeader;
 use super::parts::token_count::TokenCount;
 use super::parts::use_context_demo::{CompactStatus, filling_session, use_context_session};
 
-/// A part's place on the bar.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct BarSegment {
     id: ContextPartId,
-    /// Where the segment starts on the bar, from 0 to 1.
     start: f64,
-    /// How much of the bar is its own, from 0 to 1.
     share: f64,
 }
 
-/// The order of the parts along the bar. The summary sits where the turns
-/// it replaces were.
 const BAR_ORDER: [ContextPartId; 5] = [
     ContextPartId::System,
     ContextPartId::Tools,
@@ -44,8 +39,6 @@ const BAR_ORDER: [ContextPartId; 5] = [
     ContextPartId::Conversation,
 ];
 
-/// The summary is drawn last, over the conversation, so it can cover the
-/// turns it is folding.
 const PAINT_ORDER: [ContextPartId; 5] = [
     ContextPartId::System,
     ContextPartId::Tools,
@@ -88,9 +81,6 @@ fn segments_of(budget: &ContextBudget) -> Vec<BarSegment> {
     segments
 }
 
-/// While the context is compacted, the summary spreads over the turns it
-/// folds. When the compaction lands it shrinks to its own size and the
-/// turns that stay slide against it: the bar folds.
 fn with_folding(segments: Vec<BarSegment>, folding_share: f64) -> Vec<BarSegment> {
     let folded = segments.into_iter().map(|segment| {
         if segment.id != ContextPartId::Summary {
@@ -123,8 +113,6 @@ fn segment_in(segments: &[BarSegment], id: ContextPartId) -> Option<BarSegment> 
     found.copied()
 }
 
-/// A segment is the whole bar, moved to its start and scaled to its share:
-/// no width to lay out.
 fn segment_style_of(segment: BarSegment) -> String {
     let offset = segment.start * 100.0;
     let offset_text = number_text(offset);
@@ -133,8 +121,6 @@ fn segment_style_of(segment: BarSegment) -> String {
     format!("background-color:{fill};transform:translateX({offset_text}%) scaleX({share_text})")
 }
 
-/// A gap after a segment: a mark of the surface behind the bar, moved to
-/// where the segment ends.
 fn gap_style_of(segment: BarSegment) -> String {
     let end = segment.start + segment.share;
     let offset = end * 100.0;
@@ -183,8 +169,6 @@ fn PartDot(fill: &'static str) -> impl IntoView {
     view! { <span aria-hidden="true" class="size-2 shrink-0 rounded-full" style=style></span> }
 }
 
-/// The parts of the context on one bar, then the reserve, hatched, at its
-/// end.
 #[component]
 fn SegmentBar(
     budget: Signal<ContextBudget>,
@@ -237,7 +221,6 @@ fn SegmentBar(
     }
 }
 
-/// A part of the legend: its dot, its name and its tokens.
 #[component]
 fn PartRow(part: Signal<ContextPart>, id: ContextPartId) -> impl IntoView {
     let label = move || part.with(|part| part.label);
@@ -251,7 +234,6 @@ fn PartRow(part: Signal<ContextPart>, id: ContextPartId) -> impl IntoView {
     }
 }
 
-/// A file of the context, with the button that takes it out.
 #[component]
 fn FileRow(file: ContextItem, on_remove: Callback<String>) -> impl IntoView {
     let remove_label = format!("Remove {} from the context", file.label);
@@ -273,7 +255,6 @@ fn FileRow(file: ContextItem, on_remove: Callback<String>) -> impl IntoView {
     }
 }
 
-/// A file row of the open files part, entering, at rest or leaving.
 #[component]
 fn FileItem(
     file: ContextItem,
@@ -289,7 +270,6 @@ fn FileItem(
     }
 }
 
-/// The files part: it opens on the files it holds, each one removable.
 #[component]
 fn FilesRow(part: Signal<ContextPart>, on_remove: Callback<String>) -> impl IntoView {
     let is_open = RwSignal::new(false);
@@ -341,8 +321,6 @@ fn FilesRow(part: Signal<ContextPart>, on_remove: Callback<String>) -> impl Into
     }
 }
 
-/// A row of the legend, entering, at rest or leaving. It follows its part
-/// in the budget, and keeps the last one while it leaves.
 #[component]
 fn LegendItem(
     part: ContextPart,
@@ -371,9 +349,6 @@ fn LegendItem(
     }
 }
 
-/// How full a model context is, its parts on one bar with removable files:
-/// near the limit, Compact spreads a summary over the old turns and the bar
-/// folds.
 #[component]
 pub fn ContextWindowBar(
     budget: Signal<ContextBudget>,
@@ -433,9 +408,6 @@ pub fn ContextWindowBar(
     }
 }
 
-/// How full a model context is, its parts on one bar with removable files:
-/// near the limit, Compact spreads a summary over the old turns and the bar
-/// folds.
 #[component]
 pub fn Run05() -> impl IntoView {
     let demo = use_context_session(filling_session());

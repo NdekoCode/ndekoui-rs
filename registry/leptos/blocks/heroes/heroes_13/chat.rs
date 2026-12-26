@@ -32,7 +32,6 @@ fn mask_of(has_turns: bool) -> &'static str {
     ""
 }
 
-/// Reduced motion moves the answer on at once.
 fn wait_of(delay: u64, should_reduce_motion: bool) -> u64 {
     if should_reduce_motion {
         return 0;
@@ -55,7 +54,6 @@ fn is_last_in(state: &ChatState, id: u32) -> bool {
     last.is_some_and(|turn| turn.id == id)
 }
 
-/// An earlier turn shows its answer whole: only the last one moves.
 fn turn_phase_of(state: &ChatState, id: u32) -> Phase {
     if is_last_in(state, id) {
         return state.phase;
@@ -91,8 +89,6 @@ fn ThreadTurn(turn: Turn, state: Signal<ChatState>, is_active: Signal<bool>) -> 
     }
 }
 
-/// The sample conversation: it types and sends a question on its own, then
-/// hands the thread to whoever clicks or types in it.
 #[component]
 pub fn Chat() -> impl IntoView {
     let session = use_session::<Div, _, _>(SessionConfig::new(
@@ -140,7 +136,6 @@ pub fn Chat() -> impl IntoView {
     let phase = Signal::derive(move || state.with(|state| state.phase));
     let draft = Signal::derive(move || state.with(|state| state.draft.clone()));
     let turns = move || state.with(|state| state.turns.clone());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let (_, _, delay) = tick_key.get();
         let active = is_active.get();

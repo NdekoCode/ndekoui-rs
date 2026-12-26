@@ -73,8 +73,6 @@ fn neighbour_of<'a>(others: &[&'a SignedInDevice], id: &str) -> Option<&'a Signe
     others.get(before_index).copied()
 }
 
-/// A device signed out takes its button with it: the focus goes to the next device, or to the
-/// list.
 fn focus_after_sign_out_of(devices: &[SignedInDevice], id: &str) -> String {
     let others: Vec<&SignedInDevice> = devices
         .iter()
@@ -103,9 +101,6 @@ fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// A security page: the accounts that sign the person in, the devices signed in, and two-step
-/// verification. The last way in, every other device and two-step going off each ask before they
-/// go; the demonstration walks through all three sections.
 #[component]
 pub fn Settings05() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -224,7 +219,6 @@ pub fn Settings05() -> impl IntoView {
         focus_later(root, TWO_STEP.to_string());
     });
 
-    // A link or a check on its way belongs to the round it was asked for in.
     let replay = Callback::new(move |()| {
         timeouts.clear_all();
         restart.run(());

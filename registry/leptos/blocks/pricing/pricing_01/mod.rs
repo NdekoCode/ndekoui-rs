@@ -163,8 +163,6 @@ fn PlanCard(plan: &'static Plan, period: Signal<BillingPeriod>) -> impl IntoView
     }
 }
 
-/// A monthly and yearly segmented switch whose thumb travels while the digits
-/// of both prices roll to their new value, over two plans with example prices.
 #[component]
 pub fn Pricing01() -> impl IntoView {
     let period: RwSignal<BillingPeriod> = RwSignal::new(DEFAULT_PERIOD);

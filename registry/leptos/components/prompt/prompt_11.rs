@@ -44,7 +44,6 @@ const DISMISS_SPEED: f64 = 500.0;
 
 const DRAG_ELASTIC: f64 = 0.8;
 
-/// The front card sits on this layer, each card behind it one lower.
 const FRONT_LAYER: isize = 100;
 
 const CARD_BASE: &str = "absolute inset-x-2 top-0 origin-bottom";
@@ -91,7 +90,6 @@ struct DeckPrompt {
     hint: &'static str,
 }
 
-/// The side a card leaves to.
 #[derive(Clone, Copy, PartialEq)]
 enum DeckSide {
     Left,
@@ -153,8 +151,6 @@ struct DeckActions {
     pick: Callback<()>,
 }
 
-/// Sends the front card away and uses it from outside, for a
-/// demonstration.
 #[derive(Clone, Copy)]
 struct DeckHandle {
     actions: StoredValue<Option<DeckActions>>,
@@ -169,7 +165,6 @@ impl Default for DeckHandle {
 }
 
 impl DeckHandle {
-    /// Sends the front card away to the right, as Right does.
     fn next(&self) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -177,7 +172,6 @@ impl DeckHandle {
         actions.next.run(());
     }
 
-    /// Uses the front card, as pressing it does.
     fn pick(&self) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -202,8 +196,6 @@ fn side_of_sign(value: f64) -> DeckSide {
     DeckSide::Right
 }
 
-/// The side a thrown card leaves to: where it was pulled, or where it was
-/// flung when it was let go where it started.
 fn side_of(offset: f64, speed: f64) -> DeckSide {
     if offset != 0.0 {
         return side_of_sign(offset);
@@ -255,8 +247,6 @@ fn pose_of(rank: isize, side: DeckSide) -> Pose {
     }
 }
 
-/// The card's `transform` as motion writes it: the moves that are not at
-/// rest, or `none`. Its `x` is the drag's `translate`.
 fn transform_of(pose: Pose) -> String {
     let mut moves = Vec::new();
     if pose.y != 0.0 {
@@ -280,9 +270,6 @@ fn z_index_of(rank: isize) -> String {
     layer.to_string()
 }
 
-/// The tilt that follows the card's pull, as `useTransform` maps x from
-/// -320, 0 and 320 to -4, 0 and 4 degrees, held at the ends. None while
-/// the card is upright.
 fn rotate_of(x: f64) -> Option<String> {
     let reach = x / EXIT_PX;
     let held = reach.clamp(-1.0, 1.0);
@@ -294,8 +281,6 @@ fn rotate_of(x: f64) -> Option<String> {
     Some(rotate)
 }
 
-/// A card moves to its new place with the deck's spring once the page is
-/// live, as motion animates a changed `animate`.
 fn pose_transition_of(is_live: bool, glide: Transition) -> Option<String> {
     if !is_live {
         return None;
@@ -307,7 +292,6 @@ fn pose_transition_of(is_live: bool, glide: Transition) -> Option<String> {
     Some(transition)
 }
 
-/// What motion renders on the card a press drags, the front one.
 fn drag_style_of(is_front: bool, value: &'static str) -> Option<&'static str> {
     is_front.then_some(value)
 }
@@ -319,7 +303,6 @@ fn drag_of(is_front: bool) -> Option<DragDirection> {
     None
 }
 
-/// The card springs back to where it rests unless it leaves.
 fn held_in_place() -> DragLimits {
     let sides = BoxSides {
         left: Some(0.0),
@@ -378,7 +361,6 @@ fn has_modifier_of(event: &ev::KeyboardEvent) -> bool {
     is_command || is_alt
 }
 
-/// Whether the focus is on a card, so the next front card takes it.
 fn is_card_focused() -> bool {
     let active = document().active_element();
     let Some(active) = active else {
@@ -388,7 +370,6 @@ fn is_card_focused() -> bool {
     matched.unwrap_or(false)
 }
 
-/// The card at `index`, or "Show them again" once every card has left.
 fn front_target_of(root: &HtmlElement, index: usize) -> Option<HtmlElement> {
     let cards = root.query_selector_all(DECK_CARD).ok()?;
     let position = u32::try_from(index).ok()?;
@@ -400,8 +381,6 @@ fn front_target_of(root: &HtmlElement, index: usize) -> Option<HtmlElement> {
     empty.dyn_into::<HtmlElement>().ok()
 }
 
-/// Gives the focus to the new front card once the page has drawn it
-/// without `inert`.
 fn focus_front(root: NodeRef<Div>, index: usize) {
     request_animation_frame(move || {
         let Some(root) = root.get_untracked() else {
@@ -424,8 +403,6 @@ fn has_text_of(text: &str) -> bool {
     !trimmed.is_empty()
 }
 
-/// One card of the deck: the front one drags sideways and leaves when it
-/// is thrown, the ones behind it wait smaller and lower.
 #[component]
 fn DeckCard(
     prompt: DeckPrompt,
@@ -458,9 +435,6 @@ fn DeckCard(
         on_end: Some(end_drag),
         ..DragOptions::new(direction)
     });
-    // The card leaves or comes back along x with the deck's spring, from
-    // where the drag let it go and with its speed, as `animate` moves the
-    // `x` the drag moves.
     Effect::new(move |previous: Option<f64>| {
         let target = pose.get().x;
         let has_moved = previous.is_some_and(|previous| previous != target);
@@ -517,18 +491,13 @@ fn DeckCard(
     }
 }
 
-/// A deck of suggested prompts: the front card is used with a press or
-/// Enter, and a throw or an arrow key sends it away to show the next one.
 #[component]
 fn PromptDeck(
     prompts: &'static [DeckPrompt],
     on_pick: Callback<DeckPrompt>,
     handle: DeckHandle,
-    /// Shows the front card held down, for a demonstration that presses it.
     is_front_pressed: Signal<bool>,
-    /// Putting the deck back to its first state: change this number.
     reset_token: Signal<u32>,
-    /// A demonstration is not read aloud.
     is_demonstrating: Signal<bool>,
 ) -> impl IntoView {
     let index = RwSignal::new(0_usize);
@@ -550,7 +519,6 @@ fn PromptDeck(
     let empty = use_presence(is_empty, fade_presence());
     let empty_text = empty_text_of(count);
     let has_prompts = count > 0;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_live.set(true));
     Effect::new(move |previous: Option<u32>| {
         let token = reset_token.get();
@@ -716,7 +684,6 @@ fn PromptDeck(
     }
 }
 
-/// The field the picked idea is typed into.
 #[component]
 fn TypedComposer(
     value: Signal<String>,
@@ -752,8 +719,6 @@ fn TypedComposer(
     }
 }
 
-/// A deck of prompt ideas over a composer: a card thrown aside shows the
-/// next idea, and the picked one is typed into the field.
 #[component]
 pub fn Prompt11() -> impl IntoView {
     let round = RwSignal::new(0_u32);
@@ -762,7 +727,6 @@ pub fn Prompt11() -> impl IntoView {
     let deck = DeckHandle::default();
     let (pressed, press) = use_press::<DemoPress>();
     let is_front_pressed = Signal::derive(move || pressed.get() == Some(DemoPress::Front));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(text) = job.get() else {
             return;

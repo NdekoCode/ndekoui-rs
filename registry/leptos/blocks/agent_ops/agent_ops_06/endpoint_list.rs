@@ -49,7 +49,6 @@ pub fn health_word_of(health: Health) -> &'static str {
     }
 }
 
-/// Retrying is the one live state, so it is the one that breathes.
 pub fn health_dot_of(health: Health) -> &'static str {
     match health {
         Health::Healthy => "bg-success",
@@ -95,7 +94,6 @@ fn step_of(key: &str) -> i64 {
     0
 }
 
-/// The place of the focused row among `rows`, if a row has the focus.
 fn index_of_active(rows: &NodeList, active: &Element) -> Option<u32> {
     for index in 0..rows.length() {
         let Some(row) = rows.item(index) else {
@@ -108,7 +106,6 @@ fn index_of_active(rows: &NodeList, active: &Element) -> Option<u32> {
     None
 }
 
-/// The arrow keys walk the rows of a list.
 pub fn move_between_rows(event: ev::KeyboardEvent) {
     let key = event.key();
     let step = step_of(&key);
@@ -144,7 +141,6 @@ pub fn move_between_rows(event: ev::KeyboardEvent) {
     let _ = row.focus();
 }
 
-/// What an endpoint's row shows of the state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RowLook {
     health: Health,
@@ -351,7 +347,6 @@ fn EndpointForm(
     }
 }
 
-/// The one time the secret of a new endpoint is on screen.
 #[component]
 fn CreatedNotice(secret: &'static str, on_done: Callback<()>) -> impl IntoView {
     view! {
@@ -380,8 +375,6 @@ fn CreatedNotice(secret: &'static str, on_done: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The endpoints with their health and success rate, and the form that
-/// adds one.
 #[component]
 pub fn EndpointList(
     #[prop(into)] state: Signal<WebhookState>,

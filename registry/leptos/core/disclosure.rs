@@ -6,7 +6,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// How a disclosure moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition =
     Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
@@ -14,15 +13,12 @@ const ENTER: &str = "Enter";
 
 const SPACE: &str = " ";
 
-/// The looks of the content at both ends, on top of its height and its
-/// fade.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DisclosureVariants {
     pub expanded: Target,
     pub collapsed: Target,
 }
 
-/// No look of its own: the content opens by its height and its opacity.
 impl Default for DisclosureVariants {
     fn default() -> Self {
         Self {
@@ -49,7 +45,6 @@ impl DisclosureContext {
     }
 }
 
-/// `look` over the content's own height and opacity.
 fn content_look(look: Target, height: Length, opacity: f64) -> Target {
     Target {
         height: look.height.or(Some(height)),
@@ -80,29 +75,17 @@ fn content_motion(
     motion
 }
 
-/// A trigger and the content it shows and hides.
 #[component]
 pub fn Disclosure(
-    /// Whether the content is open. The trigger still toggles it, and a new
-    /// value takes over.
-    #[prop(into, optional)]
-    open: Signal<bool>,
-    /// Called with whether the content is open when the trigger toggles it.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] open: Signal<bool>,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The looks of the open and of the closed content, on top of its height
-    /// and its opacity.
-    #[prop(into, optional)]
-    variants: Signal<DisclosureVariants>,
-    /// How the content opens and closes.
-    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))]
-    transition: Signal<Transition>,
+    #[prop(into, optional)] variants: Signal<DisclosureVariants>,
+    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))] transition: Signal<Transition>,
     children: Children,
 ) -> impl IntoView {
     let first_open = open.get_untracked();
     let is_open = RwSignal::new(first_open);
-    // Effects run after mount, and never on the server.
     Effect::new(move |synced: Option<bool>| {
         let next = open.get();
         let is_new = synced.is_some_and(|synced| synced != next);
@@ -129,14 +112,10 @@ pub fn Disclosure(
     }
 }
 
-/// The button that shows and hides the content.
 #[component]
 pub fn DisclosureTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Runs on a click in place of the toggle, for a disclosure whose
-    /// caller changes `open` itself.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let context = expect_context::<DisclosureContext>();
@@ -173,7 +152,6 @@ pub fn DisclosureTrigger(
     }
 }
 
-/// What the trigger shows. It is in the page only while open.
 #[component]
 pub fn DisclosureContent(
     #[prop(into, optional)] class: MaybeProp<String>,

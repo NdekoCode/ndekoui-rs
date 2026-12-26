@@ -18,13 +18,10 @@ use super::parts::comment_parts::{CommentBlock, PersonAvatar};
 use super::parts::motion_parts::{EASE_OUT_STRONG, height_presence_of};
 use super::parts::people::{CURRENT_USER_ID, PEOPLE, Person};
 
-/// The longest text after `@` still read as a name being typed.
 const MAX_QUERY_LENGTH: usize = 24;
 
 const MAX_SUGGESTIONS: usize = 5;
 
-/// The field and the layer of marks under it share one box and one text
-/// setting, or the marks drift off the words.
 const FIELD_BOX: &str = "col-start-1 row-start-1 max-h-40 min-h-16 w-full px-3 pt-2.5 pb-1";
 
 const FIELD_TEXT: &str =
@@ -32,8 +29,6 @@ const FIELD_TEXT: &str =
 
 const MENTION_MARK: &str = "rounded-[3px] bg-primary/15 text-transparent dark:bg-primary/25";
 
-/// Keeps a last empty line drawn in the layer when the text ends with a
-/// line break.
 const MIRROR_TAIL: &str = "\u{200B}";
 
 const FORM: &str = "bg-card hairline-ring ring-foreground/12 focus-within:ring-ring/25 dark:bg-foreground/[0.04] dark:ring-foreground/15 relative rounded-lg shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-shadow duration-150 focus-within:ring-[3px]";
@@ -83,15 +78,12 @@ const POPUP_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The name being typed after `@`: where the `@` stands, in UTF-16 units as
-/// the field counts, and the text after it.
 #[derive(Clone, Debug, PartialEq)]
 struct MentionQuery {
     start: usize,
     text: String,
 }
 
-/// The field's text after an edit, with where the caret goes.
 #[derive(Clone, Debug, PartialEq)]
 struct TextEdit {
     value: String,
@@ -118,8 +110,6 @@ fn utf16_length_of(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
-/// The byte index of `text` at `units` UTF-16 units, as the field counts
-/// its caret; the end of the text past it.
 fn byte_index_of(text: &str, units: usize) -> usize {
     let mut counted = 0;
     for (index, letter) in text.char_indices() {
@@ -210,7 +200,6 @@ fn inserted_at(text: &str, start: usize, end: usize, insert: &str) -> TextEdit {
     TextEdit { value, caret }
 }
 
-/// The index of the highlighted suggestion, kept inside the list.
 fn highlighted_of(active_index: usize, count: usize) -> usize {
     let last = count.saturating_sub(1);
     active_index.min(last)
@@ -236,8 +225,6 @@ fn caret_of(field: NodeRef<Textarea>, body: &str) -> usize {
     selection.map_or(fallback, |caret| caret as usize)
 }
 
-/// The words of the field drawn again under it, with each mention marked,
-/// so the mentions show tinted through the transparent field.
 #[component]
 fn MentionLayer(#[prop(into)] text: Signal<String>, layer_ref: NodeRef<Div>) -> impl IntoView {
     let classes = cn(&[
@@ -304,8 +291,6 @@ fn PostedComment(
     }
 }
 
-/// A comment field that suggests people as one types `@` and a name, marks
-/// each mention in the text, and posts the comment above it.
 #[component]
 pub fn Comment02() -> impl IntoView {
     let list_id = use_id();
@@ -331,7 +316,6 @@ pub fn Comment02() -> impl IntoView {
         let is_shown = shows_suggestions.get();
         is_shown.then(|| option_id_of(&active_list_id, highlighted.get()))
     };
-    // The list keeps the people it showed last while it closes.
     let shown_people = Memo::new(move |previous: Option<&Vec<Person>>| {
         let people = suggestions.get();
         if people.is_empty() {

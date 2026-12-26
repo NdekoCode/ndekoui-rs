@@ -35,8 +35,6 @@ fn layer_of(story: &'static Story, active_id: Signal<&'static str>) -> impl Into
     }
 }
 
-/// Every portrait is laid out at once and only the current one is opaque, so a change of person
-/// is an opacity crossfade on the compositor and the frame never changes size.
 #[component]
 pub fn PortraitStack(#[prop(into)] active_id: Signal<&'static str>) -> impl IntoView {
     let layers = STORIES.iter().map(|story| layer_of(story, active_id));

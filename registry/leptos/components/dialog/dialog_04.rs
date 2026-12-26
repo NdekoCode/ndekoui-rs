@@ -61,7 +61,6 @@ fn item_of(item: &'static FaqItem) -> impl IntoView + use<> {
     }
 }
 
-/// The same FAQ inside a scroll area with a thin scrollbar.
 #[component]
 pub fn Dialog04() -> impl IntoView {
     let faq_items = move || {

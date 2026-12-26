@@ -41,8 +41,6 @@ use self::use_delayed_placement::{DelayedPlacement, use_delayed_placement};
 
 const NEW_TASK_STATUS: StatusId = StatusId::Todo;
 
-/// What the list area shows: the table, the empty result of a search or
-/// filters, or the empty scope.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Pane {
     List,
@@ -151,8 +149,6 @@ fn group_tasks_of(groups: &[TaskGroupData], status: StatusId) -> Option<Vec<Task
     found.map(|group| group.tasks.clone())
 }
 
-/// A group's tasks as the list has them now, or as they last were once
-/// the group leaves.
 fn use_group_tasks(groups: Signal<Vec<TaskGroupData>>, status: StatusId) -> Signal<Vec<Task>> {
     let kept = Memo::new(move |previous: Option<&Vec<Task>>| {
         let found = groups.with(|all| group_tasks_of(all, status));
@@ -170,8 +166,6 @@ fn is_drafting_of(draft_status: Signal<Option<StatusId>>, status: StatusId) -> S
     Signal::derive(move || draft_status.get() == Some(status))
 }
 
-/// The groups of the table, which fade in and out as statuses gain or
-/// lose their last task.
 #[component]
 fn TaskGroups(
     #[prop(into)] groups: Signal<Vec<TaskGroupData>>,
@@ -202,8 +196,6 @@ fn TaskGroups(
     }
 }
 
-/// One pane of the list area, fading in or out. A leaving pane holds what
-/// it showed, as React's leaving child keeps its last props.
 #[component]
 fn PaneRow(
     pane: Pane,
@@ -214,7 +206,6 @@ fn PaneRow(
     let presence = use_row_presence(presence, fade_presence());
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the pane changes, before the content's own effects.
     ImmediateEffect::new_scoped(move || {
         let is_current = current.with(|shown| *shown == pane);
         follow_or_hold(&held_owner, is_current);
@@ -234,9 +225,6 @@ fn PaneRow(
     }
 }
 
-/// A team's tasks grouped by status, with scope tabs, search and filters;
-/// each row changes its priority, status and people from small menus, and a
-/// task whose status changes waits a moment before it moves to its group.
 #[component]
 pub fn TaskLists01() -> impl IntoView {
     let tasks = RwSignal::new(first_tasks());

@@ -1,6 +1,5 @@
 use leptos::prelude::*;
 
-/// The Tallypot mark: a payment card on a round tile.
 #[component]
 pub fn TallypotMark() -> impl IntoView {
     view! {

@@ -70,7 +70,6 @@ fn LineRow(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>) 
     }
 }
 
-/// A row line that swaps with the value it describes.
 #[component]
 pub fn SwappingLine(#[prop(into)] text: Signal<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -85,7 +84,6 @@ pub fn SwappingLine(#[prop(into)] text: Signal<String>) -> impl IntoView {
     }
 }
 
-/// Rows that fold into the row above them. The surface resizes, the rows below stay put.
 #[component]
 pub fn Fold(#[prop(into)] is_open: Signal<bool>, children: ChildrenFn) -> impl IntoView {
     let rows = move || {
@@ -128,7 +126,6 @@ fn event_row_of(
     }
 }
 
-/// The channel switch heads its own list; turning it off folds the events away.
 #[component]
 pub fn ChannelEvents(
     channel: &'static Channel,

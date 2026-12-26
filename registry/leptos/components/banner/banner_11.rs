@@ -5,7 +5,6 @@ use ndekoui_leptos::icons::MailIcon;
 use crate::components::lib::recipes::FOCUS_RING;
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A centred line that invites a newsletter subscription.
 #[component]
 pub fn Banner11() -> impl IntoView {
     let class = cn(&[

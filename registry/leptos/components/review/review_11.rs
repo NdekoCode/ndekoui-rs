@@ -22,15 +22,11 @@ use crate::components::ui::mesh_tile::MeshTile;
 use super::parts::keys::is_shortcut_key;
 use super::parts::use_container_width::use_container_width;
 
-/// An edit suggested inside the prose.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Suggestion {
     pub id: &'static str,
-    /// Words the edit takes out; empty for an insertion.
     pub removed: &'static str,
-    /// Words the edit puts in; empty for a deletion.
     pub added: &'static str,
-    /// Why the edit helps, in a few words.
     pub reason: &'static str,
 }
 
@@ -46,7 +42,6 @@ pub enum Decision {
     Rejected,
 }
 
-/// Where the card sits inside the paragraph's box.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct CardPlace {
     left: f64,
@@ -67,7 +62,6 @@ const ADDED_PART: &str = "rounded-[3px] underline decoration-1 underline-offset-
 
 const MARK: &str = "focus-visible:ring-ring/40 cursor-pointer rounded-[3px] box-decoration-clone transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-2";
 
-/// A part of a mark leaves with a short fade and comes back at rest.
 const PART_MOTION: PresenceMotion = PresenceMotion {
     initial: Target::NONE,
     animate: Target::NONE,
@@ -83,7 +77,6 @@ const PART_MOTION: PresenceMotion = PresenceMotion {
 
 const CARD_EXIT: Transition = Transition::tween(0.1, EASE_IN_OUT);
 
-/// The Undo button: the first button of the row under the paragraph.
 const UNDO_SELECTOR: &str = ":scope > div:nth-of-type(2) > button";
 
 fn decision_word_of(decision: Decision) -> &'static str {
@@ -131,8 +124,6 @@ fn active_tone_of(is_active: bool) -> &'static str {
     ""
 }
 
-/// A motion style, or no attribute at all when it is empty, as React
-/// writes none for an element at rest.
 fn style_attribute_of(style: String) -> Option<String> {
     if style.is_empty() {
         return None;
@@ -140,8 +131,6 @@ fn style_attribute_of(style: String) -> Option<String> {
     Some(style)
 }
 
-/// Under the last line of the mark, kept inside the paragraph so it never
-/// runs off a narrow piece.
 fn place_of(container: &Element, mark: &Element) -> CardPlace {
     let origin = container.get_bounding_client_rect();
     let fragments = mark.get_client_rects();
@@ -177,7 +166,6 @@ fn is_mark_target(target: Option<EventTarget>) -> bool {
     role.as_deref() == Some("button")
 }
 
-/// The mark of a pending suggestion, found by its position.
 fn mark_selector_of(position: usize) -> String {
     format!(r#"[role="button"][aria-label^="Suggestion {position} of "]"#)
 }
@@ -199,8 +187,6 @@ fn focus_in(root: &Element, selector: &str) {
     let _ = element.focus();
 }
 
-/// From no active mark, moving forward lands on the first and moving back
-/// on the last.
 fn moved_index_of(current_index: Option<usize>, step: isize, count: usize) -> usize {
     let Some(current) = current_index else {
         return first_index_for(step, count);
@@ -266,7 +252,6 @@ fn first_id_of(pending: &[Suggestion]) -> Option<&'static str> {
     first.map(|entry| entry.id)
 }
 
-/// The next suggestion still waiting after `id`, wrapping to the start.
 fn pending_after(
     suggestions: &[Suggestion],
     id: &str,
@@ -280,8 +265,6 @@ fn pending_after(
     waiting.next().copied()
 }
 
-/// The card's looks: it rises in where the mark is and glides when the
-/// mark moves.
 fn card_motion_of(place: CardPlace, glide: Transition) -> PresenceMotion {
     PresenceMotion {
         initial: Target {
@@ -312,17 +295,12 @@ fn card_motion_of(place: CardPlace, glide: Transition) -> PresenceMotion {
     }
 }
 
-/// A card that stays glides to a new place, as motion animates a changed
-/// `animate`; the presence's own transition, written after, wins while it
-/// enters or leaves.
 fn card_style_of(look: String, glide: Transition) -> String {
     let timing = glide.css_timing();
     let moving = timing.transition("transform");
     format!("width:{CARD_WIDTH}px;transition:{moving};{look}")
 }
 
-/// A suggestion inside the prose: what it takes out and what it puts in,
-/// a button while it waits for a decision.
 #[component]
 fn SuggestionMark(
     suggestion: Suggestion,
@@ -430,8 +408,6 @@ fn SuggestionMark(
     }
 }
 
-/// Suggested edits marked inside a paragraph, each settled from a card
-/// that glides to it or with the keys.
 #[component]
 fn ProseDiff(pieces: &'static [ProsePiece]) -> impl IntoView {
     let decisions = RwSignal::new(HashMap::<&'static str, Decision>::new());
@@ -464,7 +440,6 @@ fn ProseDiff(pieces: &'static [ProsePiece]) -> impl IntoView {
         active_stop.or(first)
     });
     let card_suggestion = Memo::new(move |_| card_suggestion_of(is_card_open.get(), active.get()));
-    // A leaving card keeps showing the suggestion it had.
     let shown_card = Memo::new(move |previous: Option<&Option<Suggestion>>| {
         let current = card_suggestion.get();
         let kept = previous.copied().flatten();
@@ -477,7 +452,6 @@ fn ProseDiff(pieces: &'static [ProsePiece]) -> impl IntoView {
     let has_no_history = Signal::derive(move || history.with(Vec::is_empty));
     let has_no_pending = Signal::derive(move || pending_count.get() == 0);
     let width = use_container_width(container_ref, 0.0);
-    // The card follows its mark when the paragraph reflows.
     Effect::new(move |_| {
         width.track();
         let Some(id) = active_id.get() else {
@@ -829,9 +803,6 @@ const PIECES: &[ProsePiece] = &[
     ),
 ];
 
-/// Suggested edits marked inside a paragraph, each accepted or rejected
-/// from a card that glides to it or with Y and N, with J and K to move,
-/// Undo and a count that rolls.
 #[component]
 pub fn Review11() -> impl IntoView {
     let color = series_color_of(SeriesSlot::Three);

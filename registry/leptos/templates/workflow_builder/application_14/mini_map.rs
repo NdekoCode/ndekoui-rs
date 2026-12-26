@@ -87,7 +87,6 @@ fn is_selected_id(selected_id: Option<&str>, id: &str) -> bool {
     selected_id == Some(id)
 }
 
-/// One step of the flow as a small rectangle, in the place and the tone it has on the canvas.
 #[component]
 fn MapStep(
     id: String,
@@ -112,8 +111,6 @@ fn MapStep(
     view! { <span style=style class=class></span> }
 }
 
-/// The whole flow as small rectangles, with the part the canvas shows as a frame. The frame is
-/// written to straight from the view, and dragging it pans the canvas.
 #[component]
 pub fn MiniMap(
     #[prop(into)] layout: Signal<FlowLayout>,
@@ -136,8 +133,6 @@ pub fn MiniMap(
         let caller_class = class.get().unwrap_or_default();
         cn(&[MAP, &caller_class])
     };
-    // A pan only moves the frame. Its size is written again when the zoom or the canvas changes
-    // size, never on each frame of a drag.
     let place = move || {
         let Some(frame) = frame_ref.get_untracked() else {
             return;
@@ -166,7 +161,6 @@ pub fn MiniMap(
     Effect::new(move |_| {
         scale.track();
         written_size.set_value(String::new());
-        // Only the scale reruns this: the view reaches the frame through the subscription.
         untrack(place);
         let unsubscribe = store.subscribe(place);
         on_cleanup(unsubscribe);
@@ -186,7 +180,6 @@ pub fn MiniMap(
         };
         drag.set_value(Some(started));
     };
-    // A move of the frame on the map is the opposite move of the plane, at the size the plane shows.
     let drag_frame = move |event: ev::PointerEvent| {
         let Some(current) = drag.get_value() else {
             return;

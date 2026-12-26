@@ -49,8 +49,6 @@ const NEW_TASK_STATUS: StatusId = StatusId::Todo;
 const IGNORED_ESCAPE_TARGETS: &str =
     r#"input, textarea, select, [contenteditable="true"], [role="menu"]"#;
 
-/// What the list area shows: the table, the empty result of a search or
-/// filters, or the empty scope.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Pane {
     List,
@@ -128,8 +126,6 @@ fn visible_groups_of(
     groups_of(&visible_tasks, scope, placement_of, draft_status)
 }
 
-/// Whether an Escape belongs to something else: a field, an open menu, or
-/// a handler that took it already.
 fn is_ignored_escape(event: &ev::KeyboardEvent) -> bool {
     if event.default_prevented() {
         return true;
@@ -145,8 +141,6 @@ fn is_ignored_escape(event: &ev::KeyboardEvent) -> bool {
     found.is_some()
 }
 
-/// The numbers of the tasks shown in the open groups, in the order they
-/// show.
 fn shown_ids_of(groups: &[TaskGroupData], collapsed: &[StatusId]) -> Vec<u32> {
     let open_groups = groups
         .iter()
@@ -178,8 +172,6 @@ fn selection_state_of(selected_count: usize, shown_count: usize) -> SelectionSta
     SelectionState::Some
 }
 
-/// A change made on a selected row reaches every selected task; one made
-/// on another row reaches only that task.
 fn targets_of(shown_selected: &[u32], number: u32) -> Vec<u32> {
     let is_in_selection = shown_selected.contains(&number);
     if is_in_selection {
@@ -188,7 +180,6 @@ fn targets_of(shown_selected: &[u32], number: u32) -> Vec<u32> {
     vec![number]
 }
 
-/// The tasks with the ones of `numbers` changed.
 fn patched_where(tasks: &[Task], numbers: &[u32], change: impl Fn(&mut Task)) -> Vec<Task> {
     let mut next = tasks.to_vec();
     let targets = next
@@ -200,8 +191,6 @@ fn patched_where(tasks: &[Task], numbers: &[u32], change: impl Fn(&mut Task)) ->
     next
 }
 
-/// The tasks of `numbers` whose status is not `status` yet, with the
-/// status they leave.
 fn moving_of(tasks: &[Task], numbers: &[u32], status: StatusId) -> Vec<(u32, StatusId)> {
     let targets = tasks.iter().filter(|task| numbers.contains(&task.number));
     let moving = targets.filter(|task| task.status != status);
@@ -215,14 +204,11 @@ fn assignees_in(tasks: &[Task], number: u32) -> Option<Vec<&'static str>> {
     found.map(|task| task.assignee_ids.clone())
 }
 
-/// The ids of `ids` that `others` does not hold.
 fn missing_from(ids: &[&'static str], others: &[&'static str]) -> Vec<&'static str> {
     let missing = ids.iter().filter(|id| !others.contains(id));
     missing.copied().collect()
 }
 
-/// Applies one row's change of people to a task: the people taken off
-/// leave it, the people added join it.
 fn assign_after(target: &mut Task, added: &[&'static str], removed: &[&'static str]) {
     let kept = missing_from(&target.assignee_ids, removed);
     let joining = missing_from(added, &kept);
@@ -256,8 +242,6 @@ fn group_tasks_of(groups: &[TaskGroupData], status: StatusId) -> Option<Vec<Task
     found.map(|group| group.tasks.clone())
 }
 
-/// A group's tasks as the list has them now, or as they last were once
-/// the group leaves.
 fn use_group_tasks(groups: Signal<Vec<TaskGroupData>>, status: StatusId) -> Signal<Vec<Task>> {
     let kept = Memo::new(move |previous: Option<&Vec<Task>>| {
         let found = groups.with(|all| group_tasks_of(all, status));
@@ -275,8 +259,6 @@ fn is_drafting_of(draft_status: Signal<Option<StatusId>>, status: StatusId) -> S
     Signal::derive(move || draft_status.get() == Some(status))
 }
 
-/// The groups of the table, which fade in and out as statuses gain or
-/// lose their last task.
 #[component]
 fn TaskGroups(
     #[prop(into)] groups: Signal<Vec<TaskGroupData>>,
@@ -309,8 +291,6 @@ fn TaskGroups(
     }
 }
 
-/// One pane of the list area, fading in or out. A leaving pane holds what
-/// it showed, as React's leaving child keeps its last props.
 #[component]
 fn PaneRow(
     pane: Pane,
@@ -321,7 +301,6 @@ fn PaneRow(
     let presence = use_row_presence(presence, fade_presence());
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the pane changes, before the content's own effects.
     ImmediateEffect::new_scoped(move || {
         let is_current = current.with(|shown| *shown == pane);
         follow_or_hold(&held_owner, is_current);
@@ -341,10 +320,6 @@ fn PaneRow(
     }
 }
 
-/// A team's tasks grouped by status, with scope tabs, search and filters.
-/// Rows are picked with their boxes (Shift picks a run of them), and a
-/// floating bar changes the status, priority or people of every picked
-/// task at once; a change made on a picked row reaches them all too.
 #[component]
 pub fn TaskLists02() -> impl IntoView {
     let tasks = RwSignal::new(first_tasks());
@@ -407,8 +382,6 @@ pub fn TaskLists02() -> impl IntoView {
     });
     let header_meta = move || tasks.with(|all| header_meta_of(all));
 
-    // Escape clears the selection while there is one, unless a field or a
-    // menu takes it.
     Effect::new(move |_| {
         if !has_selection.get() {
             return;

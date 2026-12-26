@@ -10,16 +10,10 @@ use crate::components::lib::motion_presets::row_presence_of;
 use super::data::SECTION;
 use super::volume_model::{format_volume, position_of, stop_above, stop_below, volume_at};
 
-/// How far the pointer travels to reach the next stop when it drags the
-/// number.
 const PX_PER_STOP: f64 = 8.0;
 
-/// Under this distance a press on the number is a click, and the click
-/// opens it for typing.
 const DRAG_THRESHOLD_PX: f64 = 4.0;
 
-/// Room for "10,000,000" and one key more: a longer entry would push the
-/// sentence past the width of a phone.
 const MAX_TYPED_CHARACTERS: &str = "11";
 
 const NUMBER: &str = "bg-primary/10 text-primary-ink hover:bg-primary/15 focus-visible:ring-ring/25 data-scrubbing:bg-primary/20 col-start-1 row-start-1 w-full min-w-0 cursor-ew-resize touch-pan-y rounded-xl px-2 tabular-nums transition-[background-color,box-shadow] duration-150 outline-none focus:cursor-text focus-visible:ring-[3px]";
@@ -53,8 +47,6 @@ fn is_primary_press(event: &ev::PointerEvent) -> bool {
     event.button() == 0
 }
 
-/// A press let go outside the number never reaches its pointerup: the next
-/// move finds no button down.
 fn is_released(event: &ev::PointerEvent) -> bool {
     event.buttons() == 0
 }
@@ -65,8 +57,6 @@ fn is_focused(input: &HtmlInputElement) -> bool {
     active.as_ref() == Some(element)
 }
 
-/// A press on the number while it is not being typed in may become a drag:
-/// no caret, no focus yet.
 fn keep_focus_away(event: ev::MouseEvent) {
     let Some(input) = input_of(&event) else {
         return;
@@ -77,22 +67,12 @@ fn keep_focus_away(event: ev::MouseEvent) {
     event.prevent_default();
 }
 
-/// "I expect 12,000 requests a month". The number is a field: drag it
-/// sideways to scrub through the stops, click it to type, Up and Down step
-/// from stop to stop, Escape puts back what was there. The field takes the
-/// width of a hidden copy of its text, so it is given no width of its own.
 #[component]
 pub fn VolumeSentence(
     #[prop(into)] volume: Signal<f64>,
-    /// What is typed in the number, while a person or the demonstration
-    /// types; `None` shows the volume.
-    #[prop(into)]
-    draft: Signal<Option<String>>,
+    #[prop(into)] draft: Signal<Option<String>>,
     #[prop(into)] is_over_limit: Signal<bool>,
-    /// The demonstration drags the number: it wears the look of a hand on
-    /// it.
-    #[prop(into)]
-    is_demo_scrubbing: Signal<bool>,
+    #[prop(into)] is_demo_scrubbing: Signal<bool>,
     hint_id: String,
     on_type: Callback<String>,
     on_commit: Callback<()>,

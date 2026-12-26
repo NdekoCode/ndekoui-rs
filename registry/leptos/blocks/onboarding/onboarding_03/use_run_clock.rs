@@ -5,8 +5,6 @@ use ndekoui_leptos::visibility::use_document_visible;
 
 use super::run::{Run, TICK_DELAYS_MS, is_run_done};
 
-/// A run and the moment it waits for: a new run or a new moment starts a
-/// new wait.
 #[derive(Clone, Copy, PartialEq)]
 struct Wait {
     started_at: f64,
@@ -21,7 +19,6 @@ struct Pending {
     scheduled_at: f64,
 }
 
-/// The wait of a run that still has moments left.
 fn wait_of(run: &Option<Run>) -> Option<Wait> {
     let run = run.as_ref()?;
     if is_run_done(run) {
@@ -45,7 +42,6 @@ fn remaining_of(saved: Option<Pending>, wait: Wait) -> u64 {
     saved.remaining
 }
 
-/// What is left of a wait once the clock stops.
 fn keep_left(saved: &mut Option<Pending>) {
     let Some(pending) = saved else {
         return;
@@ -55,10 +51,6 @@ fn keep_left(saved: &mut Option<Pending>) {
     pending.remaining = pending.remaining.saturating_sub(spent);
 }
 
-/// Plays a first run one moment at a time, for the demonstration and for a
-/// person alike: it asks for the next moment once the one before had its
-/// time. Off screen and in a hidden tab it keeps what was left of the wait,
-/// so a run never moves while nobody looks.
 pub fn use_run_clock(run: Signal<Option<Run>>, is_on_screen: Signal<bool>, on_tick: Callback<()>) {
     let is_visible = use_document_visible();
     let pending = StoredValue::new(None::<Pending>);

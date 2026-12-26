@@ -66,7 +66,6 @@ const ROW_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The totals row before the table has totals to show.
 const NO_TOTALS: Totals = Totals {
     done: 0,
     open: 0,
@@ -102,7 +101,6 @@ fn quiet_class_of(is_quiet: bool) -> String {
     String::new()
 }
 
-/// The fill slides in from the left, as motion writes `x`: `none` once it fills the meter.
 fn fill_transform_of(share: f64) -> String {
     let hidden_share = 1.0 - share;
     if hidden_share == 0.0 {
@@ -129,7 +127,6 @@ fn row_by_id(rows: &[WorkstreamRow], id: &str) -> Option<WorkstreamRow> {
     found.copied()
 }
 
-/// A leaving row keeps what it showed last, as motion keeps the last render of a row it plays out.
 fn kept_row_of(
     found: Option<WorkstreamRow>,
     last: Option<&WorkstreamRow>,
@@ -209,7 +206,6 @@ fn HealthChip(#[prop(into)] health: Signal<Health>) -> impl IntoView {
     }
 }
 
-/// One workstream, entering and leaving in place when the filter or the sprint changes.
 #[component]
 fn WorkstreamItem(
     id: &'static str,
@@ -260,8 +256,6 @@ fn WorkstreamItem(
     }
 }
 
-/// One grid for the header, the rows and the totals, so the figures line up. Rows enter and
-/// leave in place. The children show under the rows while the table is empty.
 #[component]
 pub fn WorkstreamTable(
     #[prop(into)] rows: Signal<Vec<WorkstreamRow>>,

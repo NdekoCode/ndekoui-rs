@@ -24,7 +24,6 @@ fn MastercardMark() -> impl IntoView {
     }
 }
 
-/// A switch card for a saved card, led by its brand mark.
 #[component]
 pub fn Switch16() -> impl IntoView {
     let id = use_id();

@@ -34,7 +34,6 @@ fn grid_top_of(step: usize) -> f64 {
     PLOT_HEIGHT - share * PLOT_HEIGHT
 }
 
-/// A `top` as React writes a number: in pixels, and a bare 0.
 fn top_style_of(top: f64) -> String {
     if top == 0.0 {
         return String::from("top:0");
@@ -112,8 +111,6 @@ fn axis_label(data: Signal<&'static PeriodData>, point: usize) -> impl IntoView 
     view! { <Swap swap_key=label>{label.get_untracked()}</Swap> }
 }
 
-/// Average visits a day across the period, against the same span before it. The plot reads
-/// each point under the pointer or the arrow keys.
 #[component]
 pub fn TrafficLine(#[prop(into)] data: Signal<&'static PeriodData>) -> impl IntoView {
     let count = Signal::derive(|| TRAFFIC_POINTS);

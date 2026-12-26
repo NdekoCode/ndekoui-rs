@@ -16,9 +16,6 @@ const OTP_FIELD_INPUT: &str =
 
 const OTP_FIELD_SEPARATOR: &str = "bg-foreground/20 h-0.5 w-2 rounded-full";
 
-/// A one-time code in a row of one-character slots. Typing moves on to the
-/// next slot, and a paste fills the slots from the one it lands in. Its
-/// other attributes reach the `<div>` around the slots through `attr:`.
 #[component]
 pub fn OtpField(
     length: usize,
@@ -80,9 +77,6 @@ pub fn OtpField(
     }
 }
 
-/// One slot of an OTP field, on the shared control recipe. Name every slot
-/// but the first, which the field's label names, with `aria_label`. Its
-/// other attributes reach the `<input>` through `attr:`.
 #[component]
 pub fn OtpFieldInput(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -105,8 +99,6 @@ pub fn OtpFieldInput(
     }
 }
 
-/// The short dash between two groups of slots. Its other attributes reach
-/// the `<div>` through `attr:`.
 #[component]
 pub fn OtpFieldSeparator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = Signal::derive(move || {

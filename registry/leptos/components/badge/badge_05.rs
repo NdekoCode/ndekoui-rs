@@ -4,7 +4,6 @@ use ndekoui_leptos::cn;
 use crate::components::lib::recipes::FOCUS_RING;
 use crate::components::ui::badge::{BadgeVariant, badge_variants};
 
-/// A badge that is a link and deepens its tint on hover.
 #[component]
 pub fn Badge05() -> impl IntoView {
     let class = cn(&[

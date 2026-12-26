@@ -12,8 +12,6 @@ pub enum SearchStatus {
     Booked,
 }
 
-/// One question and what came of it: first the busy time is shaded, then
-/// the times are offered, then one is booked.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Search {
     pub request: MeetingRequest,
@@ -24,8 +22,6 @@ pub struct Search {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Booking {
     pub slot: Slot,
-    /// The demonstration and a person name their bookings apart, so an
-    /// undo that runs out only ever ends its own.
     pub id: String,
     pub attendees: Vec<PersonId>,
     pub title: String,
@@ -34,17 +30,12 @@ pub struct Booking {
 #[derive(Clone, Debug, PartialEq)]
 pub struct CalendarState {
     pub question: String,
-    /// Why the last question could not be answered.
     pub ask_hint: Option<&'static str>,
-    /// Whose calendars show.
     pub shown: Vec<PersonId>,
-    /// The day a narrow page shows.
     pub day: DayId,
     pub search: Option<Search>,
-    /// The suggestion under the pointer or the focus.
     pub hot: Option<usize>,
     pub bookings: Vec<Booking>,
-    /// The booking that can still be undone.
     pub undo_id: Option<String>,
     pub spoken: String,
 }
@@ -100,8 +91,6 @@ fn busy_of_booking(booking: &Booking) -> Vec<Busy> {
     busy.collect()
 }
 
-/// The time every person is taken: their own meetings, and the ones booked
-/// here that they attend.
 pub fn taken_of(bookings: &[Booking]) -> Vec<Busy> {
     let events = EVENTS.iter().map(|event| {
         let slot = Slot {
@@ -115,7 +104,6 @@ pub fn taken_of(bookings: &[Booking]) -> Vec<Busy> {
     events.chain(booked).collect()
 }
 
-/// 1 calendar, 3 calendars.
 pub fn calendars_word_of(count: usize) -> String {
     if count == 1 {
         return String::from("1 calendar");
@@ -149,8 +137,6 @@ fn unanswered(state: &CalendarState, hint: &'static str) -> CalendarState {
     }
 }
 
-/// A new question settles the last booking: its undo goes, the meeting
-/// stays.
 fn asked(state: &CalendarState) -> CalendarState {
     let Some(request) = request_of_question(&state.question) else {
         return unanswered(state, NO_ATTENDEE_LINE);
@@ -223,8 +209,6 @@ fn cooled(state: &CalendarState) -> CalendarState {
     }
 }
 
-/// A narrow page shows one day: it follows the suggestion a person points
-/// at.
 fn hovered(state: &CalendarState, rank: Option<usize>) -> CalendarState {
     let Some(search) = &state.search else {
         return cooled(state);
@@ -282,7 +266,6 @@ fn booked(state: &CalendarState, rank: usize, id: &str) -> CalendarState {
     }
 }
 
-/// The meeting leaves and the times it was picked from are offered again.
 fn undone(state: &CalendarState) -> CalendarState {
     let Some(undo_id) = &state.undo_id else {
         return state.clone();
@@ -373,7 +356,6 @@ pub fn reducer(state: &CalendarState, action: &CalendarAction) -> CalendarState 
     }
 }
 
-/// How long the busy time stays shaded before the times are offered.
 pub const THINK_MS: u64 = 1200;
 
 pub const UNDO_MS: u64 = 5000;
@@ -399,8 +381,6 @@ fn demo_step(after: f64, action: CalendarAction) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
 
-/// The question is typed and sent, the assistant shades the busy time and
-/// offers three times.
 fn asking() -> Vec<Step> {
     let steps = vec![
         demo_step(500.0, CalendarAction::Asked).press("ask"),
@@ -409,8 +389,6 @@ fn asking() -> Vec<Step> {
     [typing_steps(EXAMPLES[0], 1200), steps].concat()
 }
 
-/// The demonstration looks at each time, books the best one and lets the
-/// undo run out.
 fn booking() -> Vec<Step> {
     let book_best = CalendarAction::Booked {
         rank: 1,
@@ -430,8 +408,6 @@ pub fn script() -> Vec<Step> {
     [asking(), booking()].concat()
 }
 
-/// Under reduced motion the three times are on the calendar, waiting for a
-/// choice.
 pub fn resting() -> CalendarState {
     let mut state = initial();
     for step in asking() {

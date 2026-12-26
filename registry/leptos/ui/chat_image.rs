@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::object_url::use_object_url;
@@ -15,7 +14,6 @@ fn has_text(text: Option<&str>) -> bool {
     text.is_some_and(|text| !text.is_empty())
 }
 
-/// The `data:` URL of `base64` text, when there is some.
 fn data_url_of(base64: Option<&str>, media_type: &str) -> Option<String> {
     let has_base64 = has_text(base64);
     if !has_base64 {
@@ -25,7 +23,6 @@ fn data_url_of(base64: Option<&str>, media_type: &str) -> Option<String> {
     Some(format!("data:{media_type};base64,{base64}"))
 }
 
-/// The bytes the picture draws from, when it has no base64 text.
 fn raw_bytes_of(base64: Option<String>, uint8_array: Option<Vec<u8>>) -> Option<Vec<u8>> {
     let has_base64 = has_text(base64.as_deref());
     if has_base64 {
@@ -34,19 +31,10 @@ fn raw_bytes_of(base64: Option<String>, uint8_array: Option<Vec<u8>>) -> Option<
     uint8_array
 }
 
-/// A picture an assistant generated, drawn from its base64 text or from
-/// its bytes, as the AI SDK hands them over. Until it has either, a
-/// pulsing placeholder stands in, which screen readers read as the
-/// picture. Attributes added with `attr:` land on the picture, and on the
-/// placeholder while there is no picture.
 #[component]
 pub fn Image(
-    /// The picture as base64 text.
-    #[prop(into, optional)]
-    base64: MaybeProp<String>,
-    /// The picture's bytes, used when there is no base64 text.
-    #[prop(into, optional)]
-    uint8_array: MaybeProp<Vec<u8>>,
+    #[prop(into, optional)] base64: MaybeProp<String>,
+    #[prop(into, optional)] uint8_array: MaybeProp<Vec<u8>>,
     #[prop(into, default = String::from(DEFAULT_MEDIA_TYPE).into())] media_type: Signal<String>,
     #[prop(into)] alt: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,

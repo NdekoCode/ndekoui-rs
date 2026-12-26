@@ -7,7 +7,6 @@ use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone}
 
 const TEXT_ACTION: &str = "h-auto px-0 text-[13px] leading-5";
 
-/// The toast's content: the sent message with View and Undo.
 #[component]
 fn MessageSentToast(toast_id: ToastId) -> impl IntoView {
     let close = move |_| {
@@ -56,7 +55,6 @@ fn show_message_sent() {
     toast::custom(render_message_sent, ToastOptions::new());
 }
 
-/// A sent message in a custom toast with View and Undo.
 #[component]
 pub fn Notification22() -> impl IntoView {
     view! {

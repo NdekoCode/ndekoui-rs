@@ -15,8 +15,6 @@ fn is_current_link(link: &MenuLink) -> bool {
     link.is_current
 }
 
-/// The Resources trigger reads as current when one of its links is the
-/// page shown.
 fn resources_trigger_class() -> &'static str {
     let holds_current_page = RESOURCE_LINKS.iter().any(is_current_link);
     if holds_current_page {

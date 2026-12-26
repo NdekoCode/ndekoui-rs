@@ -15,7 +15,6 @@ const THUMB: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08)] hairline-ring ri
 
 const ITEM: &str = "h-7 rounded-md px-2.5 text-xs";
 
-/// The strip keeps the active month in view by moving itself, never the page.
 fn center_active(strip: &HtmlElement) {
     let found = strip.query_selector("[data-pressed]").ok().flatten();
     let active = found.and_then(|found| found.dyn_into::<HtmlElement>().ok());
@@ -54,7 +53,6 @@ fn month_item_of(group: MonthGroup, pressed: Signal<Option<&'static str>>) -> im
     }
 }
 
-/// The months on show, the one being read pressed; pressing one jumps the list to it.
 #[component]
 pub fn MonthNav(
     #[prop(into)] groups: Signal<Vec<MonthGroup>>,
@@ -67,8 +65,6 @@ pub fn MonthNav(
         let active = active_id.get();
         vec![active.unwrap_or_default()]
     });
-    // Effects run after mount, and never on the server. The strip moves once the page shows
-    // the newly pressed month.
     Effect::new(move |_| {
         active_id.track();
         let Some(strip) = strip_ref.get() else {

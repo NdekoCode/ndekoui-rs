@@ -25,8 +25,6 @@ fn item_of(item: &'static Question) -> impl IntoView + use<> {
     }
 }
 
-/// A centred heading, the questions on one card and a line that names who
-/// answers the rest.
 #[component]
 pub fn Faqs02() -> impl IntoView {
     let questions = move || {

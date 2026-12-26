@@ -25,14 +25,12 @@ use self::data::{
 
 const MAIN: &str = "bg-background md:hairline-ring md:ring-border flex min-w-0 flex-1 flex-col overflow-clip md:rounded-xl md:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The first words of a message, as a new chat is named.
 fn title_of(text: &str) -> String {
     let words = text.split_whitespace();
     let shown: Vec<&str> = words.take(TITLE_WORD_LIMIT).collect();
     shown.join(" ")
 }
 
-/// The conversations the sidebar lists: every one but an unsent new chat.
 fn listed_of(conversations: &[Conversation]) -> Vec<Conversation> {
     let listed = conversations
         .iter()
@@ -40,7 +38,6 @@ fn listed_of(conversations: &[Conversation]) -> Vec<Conversation> {
     listed.cloned().collect()
 }
 
-/// Names the conversation `conversation_id` with `title`, which lists it.
 fn name_conversation_in(conversations: &mut [Conversation], conversation_id: &str, title: &str) {
     for conversation in conversations.iter_mut() {
         if conversation.id != conversation_id {
@@ -75,8 +72,6 @@ fn first_id_of(conversations: &[Conversation]) -> String {
     id.unwrap_or_default()
 }
 
-/// The conversation as the list holds it now, renamed once its first
-/// message is sent; the one the pane was made with once it is gone.
 fn live_conversation_of(conversations: &[Conversation], first: &Conversation) -> Conversation {
     let found = conversations
         .iter()
@@ -85,8 +80,6 @@ fn live_conversation_of(conversations: &[Conversation], first: &Conversation) ->
     live.clone()
 }
 
-/// One conversation's pane. It stays mounted, hidden while another is
-/// open, so a reply keeps streaming in the background.
 #[component]
 fn ConversationPane(
     conversation: Conversation,
@@ -111,10 +104,6 @@ fn ConversationPane(
     }
 }
 
-/// A chat assistant for a team's pages: the conversations in a sidebar
-/// that becomes a sheet on phones, a new chat named from its first
-/// message, replies that think and stream in, and one reply that reasons
-/// and calls its tools before it answers.
 #[component]
 pub fn Application05() -> impl IntoView {
     let conversations = RwSignal::new(seed_conversations());

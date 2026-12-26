@@ -85,7 +85,6 @@ fn PlusMinusTrigger(
     }
 }
 
-/// Each question on its own card, with a plus that becomes a minus.
 #[component]
 pub fn Accordion12() -> impl IntoView {
     let questions = move || {

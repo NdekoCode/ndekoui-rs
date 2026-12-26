@@ -16,7 +16,6 @@ use super::parts::flap::{FLAP_PLACEHOLDER, Flap};
 use super::parts::on_screen::use_on_screen;
 use super::parts::use_hover::use_hover;
 
-/// A unit of a flap clock, one card each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FlapUnit {
     Days,
@@ -25,7 +24,6 @@ pub enum FlapUnit {
     Seconds,
 }
 
-/// What a flap clock tells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FlapClockMode {
     Time,
@@ -49,8 +47,6 @@ const UNIT_ORDER: [FlapUnit; 4] = [
 
 const DEFAULT_UNITS: &[FlapUnit] = &[FlapUnit::Hours, FlapUnit::Minutes, FlapUnit::Seconds];
 
-/// A card is two characters wide, so the largest unit of a countdown stops
-/// at this.
 const LARGEST_FIGURE: u64 = 99;
 
 fn seconds_in(unit: FlapUnit) -> u64 {
@@ -99,8 +95,6 @@ fn ordered_units_of(units: &[FlapUnit]) -> Vec<FlapUnit> {
         .collect()
 }
 
-/// The hours, minutes or seconds of the local time at `now`. Before the
-/// clock's first reading, as on the server, there is no time to read.
 fn time_value_of(unit: FlapUnit, now: f64) -> u64 {
     let has_reading = now > 0.0;
     if !has_reading {
@@ -163,8 +157,6 @@ fn flap_text_of(figures: &[Figure], unit: FlapUnit, has_clock: bool) -> String {
     two_digits_of(value.unwrap_or_default())
 }
 
-/// No text at all for an empty one: Leptos writes an empty text as a space
-/// on the server, React writes nothing.
 fn text_or_nothing(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -194,7 +186,6 @@ fn units_of(figures: &[Figure]) -> Vec<FlapUnit> {
     figures.iter().map(|figure| figure.unit).collect()
 }
 
-/// One card of the clock over the name of its unit.
 #[component]
 fn FigureCard(unit: FlapUnit, #[prop(into)] text: Signal<String>) -> impl IntoView {
     view! {
@@ -205,8 +196,6 @@ fn FigureCard(unit: FlapUnit, #[prop(into)] text: Signal<String>) -> impl IntoVi
     }
 }
 
-/// A flap clock that counts down to the doors opening, then tells the
-/// local time, with a switch between the two.
 #[component]
 pub fn Effect05() -> impl IntoView {
     let mode = RwSignal::new(FlapClockMode::Countdown);
@@ -253,26 +242,12 @@ pub fn Effect05() -> impl IntoView {
     }
 }
 
-/// Split flap cards that tell the local time or count down to a moment. A
-/// card folds over its hinge when its figure changes. The clock ticks once
-/// a second, only while it is on screen and the tab is shown; it is the one
-/// part of the page that draws again. Its size follows the width it is
-/// given.
 #[component]
 fn FlapClock(
-    /// `Time` shows the local time; `Countdown` counts down to `until`.
-    #[prop(into)]
-    mode: Signal<FlapClockMode>,
-    /// The moment a countdown ends, as a timestamp in milliseconds.
-    #[prop(into, optional)]
-    until: Signal<f64>,
-    /// The cards to show, left to right. `Days` only counts down, and a
-    /// countdown shows up to 99 of its largest unit.
-    #[prop(default = DEFAULT_UNITS)]
-    units: &'static [FlapUnit],
-    /// What the clock tells, read by screen readers: "Doors open in".
-    #[prop(into)]
-    label: Signal<String>,
+    #[prop(into)] mode: Signal<FlapClockMode>,
+    #[prop(into, optional)] until: Signal<f64>,
+    #[prop(default = DEFAULT_UNITS)] units: &'static [FlapUnit],
+    #[prop(into)] label: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let node = NodeRef::<Div>::new();
@@ -339,6 +314,4 @@ fn mode_segments() -> Vec<Segment> {
     ]
 }
 
-/// A countdown that starts a few seconds above two hours, so that a few
-/// seconds in, hours, minutes and seconds all fold at once.
 const COUNTDOWN_MS: f64 = 7_203_500.0;

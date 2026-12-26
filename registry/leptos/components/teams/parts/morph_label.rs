@@ -1,5 +1,3 @@
-//! A label that becomes another, its width following.
-
 use leptos::prelude::*;
 use leptos::tachys::reactive_graph::OwnedView;
 use ndekoui_leptos::motion::{
@@ -58,8 +56,6 @@ fn variants_of(should_reduce_motion: bool) -> PresenceMotion {
     BLUR_VARIANTS
 }
 
-/// Lets a row's content follow its signals while its key is the current
-/// one, and holds it still once the key changes.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -68,15 +64,8 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// A label that becomes another: the text crossfades through a light blur
-/// while its width follows. The leaving text keeps what it read.
 #[component]
-pub fn MorphLabel(
-    /// Changes when the label becomes another one.
-    #[prop(into)]
-    value: Signal<String>,
-    children: ChildrenFn,
-) -> impl IntoView {
+pub fn MorphLabel(#[prop(into)] value: Signal<String>, children: ChildrenFn) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || variants_of(should_reduce_motion.get()));
     let list = use_swap(value, String::clone);
@@ -95,7 +84,6 @@ pub fn MorphLabel(
     }
 }
 
-/// One value of the label, entering, at rest or leaving.
 #[component]
 fn LabelRow(
     row_key: String,
@@ -107,8 +95,6 @@ fn LabelRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the value changes, before the content's own effects,
-    // so the leaving label never reads the next value.
     ImmediateEffect::new_scoped(move || {
         let is_current = value.with(|current| *current == row_key);
         follow_or_hold(&held_owner, is_current);

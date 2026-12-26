@@ -1,10 +1,3 @@
-//! A modal dialog that asks the person to confirm or cancel an action, as
-//! ndekoui's `alert-dialog` draws Base UI's AlertDialog. A press outside
-//! never closes it; its two buttons and Escape do.
-//!
-//! The trigger and the two buttons take the button's look as classes, as
-//! React renders them through a `Button`.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -26,18 +19,11 @@ const FOOTER: &str = "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end";
 const TITLE: &str = "text-lg leading-tight font-semibold text-balance";
 const DESCRIPTION: &str = "text-muted-foreground text-[13px]";
 
-/// Groups the parts of an alert dialog.
 #[component]
 pub fn AlertDialog(
-    /// Whether the dialog is open, for a dialog the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the dialog starts open.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs when the dialog opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -47,15 +33,10 @@ pub fn AlertDialog(
     }
 }
 
-/// The button that opens the dialog.
 #[component]
 pub fn AlertDialogTrigger(
-    /// The trigger's classes, such as a button's look.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the trigger is disabled.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -65,12 +46,9 @@ pub fn AlertDialogTrigger(
     }
 }
 
-/// The dialog, over its backdrop, in a portal.
 #[component]
 pub fn AlertDialogContent(
-    /// Classes added to the popup's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let popup_class = Signal::derive(move || {
@@ -90,12 +68,9 @@ pub fn AlertDialogContent(
     }
 }
 
-/// The title and description, stacked.
 #[component]
 pub fn AlertDialogHeader(
-    /// Classes added to the header's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = move || {
@@ -110,12 +85,9 @@ pub fn AlertDialogHeader(
     }
 }
 
-/// The buttons, in a row from the small breakpoint on.
 #[component]
 pub fn AlertDialogFooter(
-    /// Classes added to the footer's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = move || {
@@ -130,12 +102,9 @@ pub fn AlertDialogFooter(
     }
 }
 
-/// The dialog's title, which labels it.
 #[component]
 pub fn AlertDialogTitle(
-    /// Classes added to the title's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -150,12 +119,9 @@ pub fn AlertDialogTitle(
     }
 }
 
-/// The dialog's description.
 #[component]
 pub fn AlertDialogDescription(
-    /// Classes added to the description's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -170,24 +136,13 @@ pub fn AlertDialogDescription(
     }
 }
 
-/// The button that confirms, then closes the dialog.
 #[component]
 pub fn AlertDialogAction(
-    /// The button's look.
-    #[prop(into, optional)]
-    variant: Signal<ButtonVariant>,
-    /// The button's size.
-    #[prop(into, optional, default = Signal::stored(ButtonSize::Lg))]
-    size: Signal<ButtonSize>,
-    /// Classes added to the button's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button is disabled.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Runs on a click, before the dialog closes.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] variant: Signal<ButtonVariant>,
+    #[prop(into, optional, default = Signal::stored(ButtonSize::Lg))] size: Signal<ButtonSize>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -208,24 +163,15 @@ pub fn AlertDialogAction(
     }
 }
 
-/// The button that cancels, then closes the dialog.
 #[component]
 pub fn AlertDialogCancel(
-    /// The button's look.
-    #[prop(into, optional, default = Signal::stored(ButtonVariant::Outline))]
-    variant: Signal<ButtonVariant>,
-    /// The button's size.
-    #[prop(into, optional, default = Signal::stored(ButtonSize::Lg))]
-    size: Signal<ButtonSize>,
-    /// Classes added to the button's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button is disabled.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Runs on a click, before the dialog closes.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional, default = Signal::stored(ButtonVariant::Outline))] variant: Signal<
+        ButtonVariant,
+    >,
+    #[prop(into, optional, default = Signal::stored(ButtonSize::Lg))] size: Signal<ButtonSize>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {

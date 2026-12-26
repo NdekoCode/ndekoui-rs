@@ -16,14 +16,10 @@ use super::session::{BuilderState, PublishStatus, SampleStatus, can_publish, cha
 
 const CHECK_PATH: &str = "M5 10.4 8.6 14 15 6.6";
 
-/// `EASE_OUT_STRONG`, as CSS writes it.
 const EASE_OUT_STRONG: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// `SETTLE`: how long the mark takes to settle, in milliseconds.
 const SETTLE_MS: u64 = 300;
 
-/// `DRAW`: how long the check takes to draw, then how long it waits first,
-/// in milliseconds.
 const DRAW_MS: u64 = 500;
 const DRAW_DELAY_MS: u64 = 120;
 
@@ -35,7 +31,6 @@ const CHANGE_DOT: &str = "bg-foreground/30 mt-2 size-1 shrink-0 rounded-full";
 
 const LIVE_TITLE: &str = "text-lg leading-tight font-semibold";
 
-/// Where the live mark stands in its entrance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
     Waiting,
@@ -43,8 +38,6 @@ enum Phase {
     Done,
 }
 
-/// The mark's look: it settles from a touch larger, or only fades in with
-/// reduced motion.
 fn mark_style_of(phase: Phase, should_reduce_motion: bool) -> String {
     match (phase, should_reduce_motion) {
         (Phase::Waiting, false) => String::from("opacity:0;transform:scale(1.04)"),
@@ -57,8 +50,6 @@ fn mark_style_of(phase: Phase, should_reduce_motion: bool) -> String {
     }
 }
 
-/// The check's dashes, as motion writes `pathLength`: drawn from the start
-/// with reduced motion.
 fn dash_array_of(phase: Phase, should_reduce_motion: bool) -> &'static str {
     let is_waiting = phase == Phase::Waiting;
     let is_undrawn = is_waiting && !should_reduce_motion;
@@ -68,7 +59,6 @@ fn dash_array_of(phase: Phase, should_reduce_motion: bool) -> &'static str {
     "1 1"
 }
 
-/// The transition that draws the check, while it draws.
 fn stroke_style_of(phase: Phase, should_reduce_motion: bool) -> Option<String> {
     let is_moving = phase == Phase::Moving;
     let draws = is_moving && !should_reduce_motion;
@@ -98,7 +88,6 @@ fn sample_tone_of(status: SampleStatus) -> &'static str {
     }
 }
 
-/// The key a sample's mark and word swap on.
 fn sample_key_of(status: SampleStatus) -> &'static str {
     match status {
         SampleStatus::Queued => "queued",
@@ -184,14 +173,12 @@ fn SampleRow(sample: Sample, #[prop(into)] status: Signal<SampleStatus>) -> impl
     }
 }
 
-/// A check that settles in and draws itself once the version is live.
 #[component]
 fn LiveMark() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mark = NodeRef::<Span>::new();
     let phase = RwSignal::new(Phase::Waiting);
     let timeouts = use_timeouts();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = mark.get() else {
             return;
@@ -200,8 +187,6 @@ fn LiveMark() -> impl IntoView {
         if !is_waiting {
             return;
         }
-        // Reading the element makes the page compute its waiting look, so
-        // its next look moves from it.
         let _ = element.get_bounding_client_rect();
         phase.set(Phase::Moving);
         let moves_ms = DRAW_DELAY_MS + DRAW_MS;
@@ -236,7 +221,6 @@ fn LiveMark() -> impl IntoView {
     }
 }
 
-/// What the sheet shows once the version is live.
 #[component]
 fn LiveNote(
     title_id: String,
@@ -268,8 +252,6 @@ fn LiveNote(
     }
 }
 
-/// What changed, how the sample prompts did, and the button that
-/// publishes.
 #[component]
 fn DraftReview(
     title_id: String,
@@ -304,7 +286,6 @@ fn DraftReview(
         let is_publish_pressed = pressed.get() == Some("publish");
         pressed_solid_of(is_publish_pressed).to_string()
     });
-    // Built inside the list, so each row's swaps find what they need.
     let sample_rows = move || {
         let indexed = SAMPLES.iter().enumerate();
         let rows = indexed.map(|(index, sample)| {
@@ -374,8 +355,6 @@ fn DraftReview(
     .into_any()
 }
 
-/// Drawn inside the block, so the demonstration never opens a layer over
-/// the rest of the page.
 #[component]
 pub fn ReviewPanel(
     #[prop(into)] state: Signal<BuilderState>,

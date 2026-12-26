@@ -42,12 +42,10 @@ const PAGE_SIZES: [PageSize; 4] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn page_size_item_label(row: &PageSize) -> ItemLabel {
     ItemLabel::new(row.value.to_string(), row.label)
 }
 
-/// The labels the trigger shows for the values of `PAGE_SIZES`.
 fn page_sizes_item_labels() -> Vec<ItemLabel> {
     PAGE_SIZES.iter().map(page_size_item_label).collect()
 }
@@ -58,9 +56,6 @@ fn page_size_of(size: &'static PageSize) -> impl IntoView {
     view! { <SelectItem value=value>{text}</SelectItem> }
 }
 
-/// Accounts read a page at a time: sortable columns, a rows per page
-/// select, the rows on show and arrows to the first, previous, next and
-/// last page.
 #[component]
 pub fn Table18() -> impl IntoView {
     let page_size_id = use_id();
@@ -92,12 +87,10 @@ pub fn Table18() -> impl IntoView {
     };
     let first_value = Signal::derive(move || range().first_row as f64);
     let last_value = Signal::derive(move || range().last_row as f64);
-    // A new sorting goes back to the first page.
     let sort = move |column: AccountColumn| {
         sorting.update(|current| *current = next_sorting(*current, column));
         page_index.set(0);
     };
-    // A new page size keeps the top row of the page in view.
     let change_page_size = move |value: Option<String>| {
         let Some(value) = value else {
             return;

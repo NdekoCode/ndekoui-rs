@@ -6,7 +6,6 @@ use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{SpringOptions, listen, use_spring_follow};
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// Without a bounce, the light settles under the pointer without passing it.
 const FOLLOW_SPRING: SpringOptions = SpringOptions {
     bounce: Some(0.0),
     ..SpringOptions::NONE
@@ -23,18 +22,11 @@ fn visibility_of(is_hovered: bool) -> &'static str {
     "opacity-0"
 }
 
-/// A light that follows the pointer over the element around it, which it
-/// makes positioned and clips. Under reduced motion it stays right under
-/// the pointer, without the spring.
 #[component]
 pub fn Spotlight(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The side of the light, in pixels.
-    #[prop(default = 200.0)]
-    size: f64,
-    /// The spring the light follows the pointer on.
-    #[prop(default = FOLLOW_SPRING)]
-    spring_options: SpringOptions,
+    #[prop(default = 200.0)] size: f64,
+    #[prop(default = FOLLOW_SPRING)] spring_options: SpringOptions,
 ) -> impl IntoView {
     let light = NodeRef::<Div>::new();
     let is_hovered = RwSignal::new(false);
@@ -42,7 +34,6 @@ pub fn Spotlight(
     let x = use_spring_follow(0.0, spring_options);
     let y = use_spring_follow(0.0, spring_options);
     let half = size / 2.0;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(light) = light.get() else {
             return;

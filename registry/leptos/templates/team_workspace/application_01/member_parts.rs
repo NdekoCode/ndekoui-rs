@@ -1,7 +1,3 @@
-//! The pieces a member card and an invitation row share: the column
-//! template, the rolling duration, faces with their presence, the status
-//! chip menu and the swap every changing label uses.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{
@@ -24,8 +20,6 @@ use crate::components::ui::dropdown_menu::{
 use super::data::{BOARD_ORDER, Member, Presence, StatusId, status_icon_of};
 use super::task_model::{status_id_of, status_of};
 
-/// One column template for the labels, every member card and every
-/// invitation, so the dividers line up from xl.
 pub const MEMBER_GRID: &str = "grid grid-cols-3 xl:grid-cols-[minmax(13rem,1fr)_minmax(15rem,1.7fr)_7.5rem_7.5rem_8.5rem_3rem]";
 
 pub const MEMBER_CARD_HEIGHT: &str = "xl:min-h-[84px]";
@@ -88,7 +82,6 @@ const CHIP_TRIGGER: &str = "chip-3d focus-visible:ring-ring/25 inline-flex h-5 s
 
 const STATUS_FACE: &str = "flex items-center gap-1";
 
-/// How a presence or a status reads and looks.
 struct Meta {
     label: &'static str,
     color: &'static str,
@@ -125,7 +118,6 @@ fn status_chip_meta_of(status: StatusId) -> Meta {
     }
 }
 
-/// The swap of a glyph or a label: it scales and blurs in and out.
 pub fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_VARIANTS;
@@ -133,7 +125,6 @@ pub fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// The hours and the minutes of a duration.
 struct DurationParts {
     hours: u32,
     minutes: u32,
@@ -152,7 +143,6 @@ pub fn format_duration(total_minutes: u32) -> String {
     format!("{hours}h {minutes:02}m")
 }
 
-/// The time tracked today on the task the member holds.
 pub fn worked_today_of(member: &Member) -> u32 {
     let Some(task) = member.task else {
         return 0;
@@ -177,7 +167,6 @@ fn glyph_of(icon: Icon, class: &'static str, stroke_width: f64) -> AnyView {
     icon(props)
 }
 
-/// The glyph of a status in the menu, tinted with the status colour.
 fn option_glyph_of(status: StatusId) -> AnyView {
     let meta = status_chip_meta_of(status);
     let style = format!("color:{}", meta.color);
@@ -213,13 +202,11 @@ fn status_item_of(status: StatusId) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's statuses, drawn anew each time the menu opens.
 fn status_items() -> impl IntoView {
     let items = BOARD_ORDER.into_iter().map(status_item_of);
     items.collect_view()
 }
 
-/// One value of a swap, entering and leaving its place.
 #[component]
 fn SwapSlot(
     class: &'static str,
@@ -235,8 +222,6 @@ fn SwapSlot(
     }
 }
 
-/// Hours and minutes roll as two numbers, but a screen reader hears the
-/// duration once.
 #[component]
 pub fn DurationFigure(
     #[prop(into)] minutes: Signal<u32>,
@@ -267,8 +252,6 @@ pub fn DurationFigure(
     }
 }
 
-/// A face with the person's presence as a small glyph on its corner, read
-/// out after the face.
 #[component]
 pub fn PresenceAvatar(name: &'static str, presence: Presence) -> impl IntoView {
     let meta = presence_meta_of(presence);
@@ -301,8 +284,6 @@ fn chip_style_of(status: StatusId) -> String {
     format!("--chip:{}", meta.color)
 }
 
-/// The status of a task as an assigned label. Picking another one applies
-/// it at once.
 #[component]
 pub fn StatusChipMenu(
     #[prop(into)] status: Signal<StatusId>,

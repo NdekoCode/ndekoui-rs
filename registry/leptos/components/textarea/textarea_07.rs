@@ -10,7 +10,6 @@ const FILLED: &str = concat!(
     "focus-visible:bg-card dark:focus-visible:bg-foreground/[0.04]",
 );
 
-/// A tinted field without an outline until it takes focus.
 #[component]
 pub fn Textarea07() -> impl IntoView {
     let id = use_id();

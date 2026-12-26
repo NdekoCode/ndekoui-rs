@@ -1,6 +1,3 @@
-//! A context that fills turn by turn, played as a session: turns arrive, a
-//! person removes files and compacts.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 
@@ -14,7 +11,6 @@ use super::context::{
     compaction_of,
 };
 
-/// Where a compaction stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CompactStatus {
     Idle,
@@ -23,34 +19,24 @@ pub enum CompactStatus {
 
 const COMPACT_MS: f64 = 900.0;
 
-/// An offer that waits on a person is taken by the demonstration after
-/// this long.
 const COMPACT_AFTER_MS: f64 = 2500.0;
 
-/// The demos open on a conversation already under way and fill it one turn
-/// at a time.
 const OPENING_TURNS: usize = 5;
 
 const TURN_EVERY_MS: f64 = 900.0;
 
 const FILLING_LOOP_AFTER_MS: f64 = 3400.0;
 
-/// A context that fills turn by turn.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ContextState {
-    /// How many turns of the conversation the context holds.
     pub turn_count: usize,
     pub removed_file_ids: Vec<String>,
     pub compaction: Option<Compaction>,
     pub compact_status: CompactStatus,
-    /// The part a demonstration points at, in the views that light one
-    /// part.
     pub spotlight: Option<ContextSlot>,
-    /// Whether the breakdown is open, in the views that fold it.
     pub is_breakdown_open: bool,
 }
 
-/// What moves a context on.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ContextAction {
     Turn,
@@ -85,8 +71,6 @@ fn folded_turns_of(compaction: Option<Compaction>) -> usize {
     compaction.map_or(0, |compaction| compaction.folded_turns)
 }
 
-/// Compact is offered again only once new turns can be folded into the
-/// summary.
 fn can_compact_in(state: &ContextState) -> bool {
     let turns = turns_in(state);
     let next = compaction_of(&turns);
@@ -127,8 +111,6 @@ fn with_compact_started(state: &ContextState) -> ContextState {
     }
 }
 
-/// The script and the hand of a person may both land the same compaction:
-/// only the first one counts.
 fn with_compact_landed(state: &ContextState) -> ContextState {
     let is_compacting = state.compact_status == CompactStatus::Compacting;
     if !is_compacting {
@@ -166,22 +148,16 @@ fn has_compacted(state: &ContextState) -> bool {
     is_compacting || is_compacted
 }
 
-/// A turn that arrives on its own: the conversation going on, which always
-/// plays.
 pub fn turn_step(after: f64) -> ContextStep {
     SessionStep::new(after, ContextAction::Turn)
 }
 
-/// A message a person sends: the demonstration presses Send for them until
-/// they take over.
 pub fn send_step(after: f64, turn_count: usize) -> ContextStep {
     let step = SessionStep::new(after, ContextAction::Turn);
     let by_person = step.by(StepBy::Person).press("send");
     by_person.answered_when(move |state: &ContextState| state.turn_count >= turn_count)
 }
 
-/// Compact pressed by the demonstration once it is offered, then the
-/// summary landing.
 pub fn compact_steps() -> Vec<ContextStep> {
     let compact = SessionStep::new(COMPACT_AFTER_MS, ContextAction::Compact);
     let pressed = compact.by(StepBy::Person).press("compact");
@@ -197,16 +173,12 @@ fn arriving_turns() -> Vec<ContextStep> {
     steps.collect()
 }
 
-/// The conversation fills until Compact is offered, the demonstration takes
-/// it and the summary lands.
 pub fn filling_script() -> Vec<ContextStep> {
     let mut steps = arriving_turns();
     steps.extend(compact_steps());
     steps
 }
 
-/// Under reduced motion nothing plays: the context rests full, with Compact
-/// on offer, which a person can still take.
 pub fn filling_session() -> ContextSessionConfig {
     let initial = context_state_at(OPENING_TURNS);
     let resting = context_state_at(TURN_COUNT);
@@ -229,14 +201,11 @@ fn budget_before_in(state: &ContextState) -> ContextBudget {
     budget_of(&turns, &state.removed_file_ids, None)
 }
 
-/// A context session: the session itself, its window with and without the
-/// compaction, and what a person does to it.
 #[derive(Clone, Copy)]
 pub struct ContextDemo {
     pub session: Session<Div, ContextState, ContextAction>,
     timeouts: Timeouts,
     pub budget: Memo<ContextBudget>,
-    /// The window as it was before the compaction landed.
     pub budget_before: Memo<ContextBudget>,
     pub can_compact: Memo<bool>,
 }
@@ -296,7 +265,6 @@ impl ContextDemo {
     }
 }
 
-/// Plays `config` and gives what a context view reads and does.
 pub fn use_context_session(config: ContextSessionConfig) -> ContextDemo {
     let session = use_session::<Div, _, _>(config);
     let timeouts = use_timeouts();

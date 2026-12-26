@@ -1,6 +1,3 @@
-//! The workspace of the demo: its people, the tasks of the Mossline Web team
-//! with their feeds, the inbox, and the team with its invitations.
-
 use ndekoui_leptos::icons::{
     CircleCheckIcon, CircleDashedIcon, CircleIcon, Columns3Icon, EclipseIcon, EyeIcon, Icon,
     InboxIcon, UsersIcon,
@@ -16,7 +13,6 @@ pub enum StatusId {
 }
 
 impl StatusId {
-    /// The value as the React demo names it, for menu values and swap keys.
     pub fn value(self) -> &'static str {
         match self {
             Self::InProgress => "in_progress",
@@ -38,7 +34,6 @@ pub enum PriorityId {
 }
 
 impl PriorityId {
-    /// The value as the React demo names it, for menu values and swap keys.
     pub fn value(self) -> &'static str {
         match self {
             Self::Urgent => "urgent",
@@ -59,7 +54,6 @@ pub enum IssueTypeId {
 }
 
 impl IssueTypeId {
-    /// The value as the React demo names it, for menu values and swap keys.
     pub fn value(self) -> &'static str {
         match self {
             Self::Task => "task",
@@ -70,7 +64,6 @@ impl IssueTypeId {
     }
 }
 
-/// The size a task is given on the board.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Size {
     S,
@@ -80,7 +73,6 @@ pub enum Size {
 }
 
 impl Size {
-    /// The size as the React demo writes it.
     pub fn label(self) -> &'static str {
         match self {
             Self::S => "S",
@@ -132,8 +124,6 @@ pub struct SubTaskCount {
     pub total: u32,
 }
 
-/// A child issue. Its number is its identity: React's id is always `mos-`
-/// and the number.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChildIssue {
     pub number: u32,
@@ -152,16 +142,12 @@ pub enum ChangeKind {
     Priority,
 }
 
-/// What a feed item is: a comment, or a change of a kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FeedKind {
     Comment,
     Change(ChangeKind),
 }
 
-/// A comment or a change in a task's feed, React's `FeedComment` and
-/// `FeedChange`. `text` is the comment's body, or the sentence that tells
-/// the change.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FeedItem {
     pub id: String,
@@ -171,7 +157,6 @@ pub struct FeedItem {
     pub text: String,
 }
 
-/// Time worked on a task.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WorkedTime {
     pub minutes: u32,
@@ -183,7 +168,6 @@ pub struct ParentTask {
     pub title: &'static str,
 }
 
-/// A task of the team. Its id is always `mos-` and its number.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Task {
     pub id: String,
@@ -206,7 +190,6 @@ pub struct Task {
     pub worked: Vec<WorkedTime>,
 }
 
-/// A page of the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PageId {
     Inbox,
@@ -215,7 +198,6 @@ pub enum PageId {
     Team,
 }
 
-/// A team, drawn as a tile in its colour.
 pub struct Entity {
     pub name: &'static str,
     pub color: &'static str,
@@ -262,7 +244,6 @@ pub struct InboxItem {
     pub is_unread: bool,
 }
 
-/// Where a member stands right now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     Tracking,
@@ -270,7 +251,6 @@ pub enum Presence {
     Away,
 }
 
-/// What a member may do in the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     Manager,
@@ -278,7 +258,6 @@ pub enum Role {
     Viewer,
 }
 
-/// A task a member holds, or one nobody holds yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MemberTask {
     pub id: &'static str,
@@ -288,7 +267,6 @@ pub struct MemberTask {
     pub status: StatusId,
 }
 
-/// The time a member tracked today on one task.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ActivityEntry {
     pub task_id: &'static str,
@@ -297,7 +275,6 @@ pub struct ActivityEntry {
     pub minutes: u32,
 }
 
-/// A person of the team, with the task they hold and their day.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Member {
     pub id: &'static str,
@@ -311,7 +288,6 @@ pub struct Member {
     pub activity: Vec<ActivityEntry>,
 }
 
-/// An invitation sent and not taken yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Invitation {
     pub id: String,
@@ -378,7 +354,6 @@ pub const NAV_GROUPS: &[NavGroup] = &[
     },
 ];
 
-/// A static, so the current user can be lent for the app's whole life.
 pub static PEOPLE: [Person; 5] = [
     Person {
         id: "amara",
@@ -435,7 +410,6 @@ pub const STATUSES: [Status; 5] = [
     },
 ];
 
-/// The icon of each status, React's `STATUS_ICONS`.
 pub fn status_icon_of(id: StatusId) -> Icon {
     match id {
         StatusId::Backlog => CircleDashedIcon,
@@ -582,7 +556,6 @@ fn paragraphs_of(paragraphs: &[&str]) -> Vec<String> {
     owned.collect()
 }
 
-/// The tasks the app starts with, React's `TASKS`.
 pub fn first_tasks() -> Vec<Task> {
     vec![
         Task {
@@ -1331,7 +1304,6 @@ pub const INBOX: [InboxItem; 6] = [
     },
 ];
 
-/// The label of a role, React's `ROLE_LABEL`.
 pub fn role_label_of(role: Role) -> &'static str {
     match role {
         Role::Manager => "Manager",
@@ -1340,7 +1312,6 @@ pub fn role_label_of(role: Role) -> &'static str {
     }
 }
 
-/// The value a menu or a select carries for a role.
 pub fn role_value_of(role: Role) -> &'static str {
     match role {
         Role::Manager => "manager",
@@ -1349,7 +1320,6 @@ pub fn role_value_of(role: Role) -> &'static str {
     }
 }
 
-/// The role a menu or a select value names, if any.
 pub fn role_of(value: &str) -> Option<Role> {
     let roles = [Role::Manager, Role::Member, Role::Viewer];
     let mut matching = roles
@@ -1388,7 +1358,6 @@ const fn entry_of(
     }
 }
 
-/// The members the team starts with, React's `MEMBERS`.
 pub fn first_members() -> Vec<Member> {
     vec![
         Member {
@@ -1546,7 +1515,6 @@ fn invitation_of(id: &str, email: &str, role: Role, sent_label: &'static str) ->
     }
 }
 
-/// The invitations the team starts with, React's `INVITATIONS`.
 pub fn first_invitations() -> Vec<Invitation> {
     vec![
         invitation_of(

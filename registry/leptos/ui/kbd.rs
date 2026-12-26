@@ -5,8 +5,6 @@ const KBD: &str = "keycap-3d text-muted-foreground pointer-events-none inline-fl
 
 const KBD_GROUP: &str = "inline-flex items-center gap-1";
 
-/// A key cap for shortcuts. Its other attributes reach the `<kbd>` through
-/// `attr:`.
 #[component]
 pub fn Kbd(#[prop(into, optional)] class: MaybeProp<String>, children: Children) -> impl IntoView {
     let classes = move || {
@@ -22,7 +20,6 @@ pub fn Kbd(#[prop(into, optional)] class: MaybeProp<String>, children: Children)
     }
 }
 
-/// Key caps side by side, such as ⌘ and K.
 #[component]
 pub fn KbdGroup(
     #[prop(into, optional)] class: MaybeProp<String>,

@@ -62,7 +62,6 @@ const AGENTS: [PulseAgent; 3] = [
     },
 ];
 
-/// One agent's part of the close, beside its mark.
 struct Duty {
     name: &'static str,
     series: SeriesSlot,
@@ -100,9 +99,6 @@ fn duty_of(duty: &Duty) -> impl IntoView + use<> {
     }
 }
 
-/// A section where one planner hands each part of a month-end close to an
-/// agent: three duties with the mark of each agent, beside a pulse that runs
-/// from the planner to the agents and out to the tools each one was given.
 #[component]
 pub fn Features05() -> impl IntoView {
     let duties = DUTIES.iter().map(duty_of);

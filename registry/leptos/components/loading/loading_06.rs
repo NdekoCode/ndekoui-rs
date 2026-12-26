@@ -21,7 +21,6 @@ const LAST_LINE_WIDTH: &str = "w-1/2";
 
 const STAT_COUNT: usize = 3;
 
-/// The kind of content a skeleton stands in for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SkeletonKind {
     Text,
@@ -108,8 +107,6 @@ fn indexes_of(count: usize) -> std::ops::Range<usize> {
     0..safe_count
 }
 
-/// Skeleton presets for text, a profile, a list and media, under one light
-/// that sweeps across them, with the content each one stands in for.
 #[component]
 pub fn Loading06() -> impl IntoView {
     let kind = RwSignal::new(SkeletonKind::Text);
@@ -158,7 +155,6 @@ pub fn Loading06() -> impl IntoView {
     }
 }
 
-/// Lines of text: a title, then the body, its last line short.
 #[component]
 fn TextSkeleton(#[prop(default = 4)] lines: usize) -> impl IntoView {
     let widths = line_widths_of(lines);
@@ -175,7 +171,6 @@ fn TextSkeleton(#[prop(default = 4)] lines: usize) -> impl IntoView {
     }
 }
 
-/// A cover, the face over it, a name and a few counts.
 #[component]
 fn ProfileSkeleton() -> impl IntoView {
     let stats = indexes_of(STAT_COUNT).map(|_| {
@@ -203,7 +198,6 @@ fn ProfileSkeleton() -> impl IntoView {
     }
 }
 
-/// Rows of an inbox or a table.
 #[component]
 fn ListSkeleton(#[prop(default = 4)] rows: usize) -> impl IntoView {
     let rows = indexes_of(rows).map(|_| {
@@ -222,7 +216,6 @@ fn ListSkeleton(#[prop(default = 4)] rows: usize) -> impl IntoView {
     view! { <div class="flex flex-col gap-4">{rows}</div> }
 }
 
-/// A grid of covers or photos.
 #[component]
 fn MediaSkeleton(#[prop(default = 4)] tiles: usize) -> impl IntoView {
     let tiles = indexes_of(tiles).map(|_| {
@@ -237,7 +230,6 @@ fn MediaSkeleton(#[prop(default = 4)] tiles: usize) -> impl IntoView {
     view! { <div class="grid grid-cols-2 gap-3">{tiles}</div> }
 }
 
-/// The skeleton of one kind of content, with its defaults.
 #[component]
 fn SkeletonPreset(kind: Signal<SkeletonKind>) -> impl IntoView {
     move || match kind.get() {

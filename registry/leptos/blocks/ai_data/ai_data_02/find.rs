@@ -10,8 +10,6 @@ pub struct Slot {
     pub end: i32,
 }
 
-/// Time one person is taken: a meeting of theirs, or one booked here that
-/// they attend.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Busy {
     pub person: PersonId,
@@ -22,7 +20,6 @@ pub struct Busy {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Suggestion {
     pub slot: Slot,
-    /// 1 is the best time found.
     pub rank: usize,
     pub reason: String,
 }
@@ -33,10 +30,8 @@ struct Candidate {
     reason: String,
 }
 
-/// Candidate times start on the hour and on the half hour.
 const STEP_MINUTES: usize = 30;
 
-/// Less room than this between two meetings reads as back to back.
 const BREATHING_MINUTES: i32 = 15;
 
 const LUNCH_START: i32 = 12 * 60;
@@ -45,8 +40,6 @@ const LUNCH_END: i32 = 13 * 60;
 
 const LATE_AFTER: i32 = 17 * 60;
 
-/// Two times offered on one day sit at least this far apart, so the three
-/// are real choices.
 const SPREAD_MINUTES: i32 = 60;
 
 const SUGGESTION_COUNT: usize = 3;
@@ -70,7 +63,6 @@ fn is_free(taken: &[&Busy], slot: Slot) -> bool {
     !taken.iter().any(|busy| overlaps(busy.slot, slot))
 }
 
-/// The meeting one of them leaves right before the slot, if any.
 fn meeting_just_before<'a>(taken: &[&'a Busy], slot: Slot) -> Option<&'a Busy> {
     let found = taken.iter().find(|busy| {
         let is_same_day = busy.slot.day == slot.day;
@@ -82,7 +74,6 @@ fn meeting_just_before<'a>(taken: &[&'a Busy], slot: Slot) -> Option<&'a Busy> {
     found.copied()
 }
 
-/// The meeting one of them has to reach right after the slot, if any.
 fn meeting_just_after<'a>(taken: &[&'a Busy], slot: Slot) -> Option<&'a Busy> {
     let found = taken.iter().find(|busy| {
         let is_same_day = busy.slot.day == slot.day;
@@ -106,9 +97,6 @@ fn owned_title_of(busy: &Busy) -> String {
     format!("{} {}", owner.possessive, busy.title)
 }
 
-/// A slot starts from the best score and pays for what makes it worse. Its
-/// reason names the first thing a person would mind, or says there is
-/// none.
 fn candidate_of(taken: &[&Busy], slot: Slot, who: &str) -> Candidate {
     let before = meeting_just_before(taken, slot);
     let after = meeting_just_after(taken, slot);
@@ -162,8 +150,6 @@ fn candidates_on(
     free.map(|slot| candidate_of(taken, slot, who)).collect()
 }
 
-/// The best score first; between equals the earlier day, then the earlier
-/// hour.
 fn by_preference(first: &Candidate, second: &Candidate) -> Ordering {
     if first.score != second.score {
         return second.score.cmp(&first.score);
@@ -186,9 +172,6 @@ fn is_too_close(candidate: &Candidate, chosen: &Candidate) -> bool {
     is_same_day && starts_before_reach && ends_after_reach
 }
 
-/// Works out when everyone asked is free for the length asked, and keeps
-/// the best three: no model is called. `taken` holds the busy time of
-/// every person; only the attendees are looked at.
 pub fn suggestions_of(request: &MeetingRequest, taken: &[Busy]) -> Vec<Suggestion> {
     let theirs: Vec<&Busy> = taken
         .iter()
@@ -222,7 +205,6 @@ pub fn suggestions_of(request: &MeetingRequest, taken: &[Busy]) -> Vec<Suggestio
         .collect()
 }
 
-/// Whether `start` falls inside the last band, so it joins it.
 fn joins_last(bands: &[Slot], start: i32) -> bool {
     let Some(last) = bands.last() else {
         return false;
@@ -230,8 +212,6 @@ fn joins_last(bands: &[Slot], start: i32) -> bool {
     start <= last.end
 }
 
-/// The busy time of the attendees on one day, as bands that do not
-/// overlap: what the calendar shades.
 pub fn busy_bands_of(taken: &[Busy], attendees: &[PersonId], day: DayId) -> Vec<Slot> {
     let mut ordered: Vec<Slot> = taken
         .iter()

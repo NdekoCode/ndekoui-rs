@@ -15,12 +15,10 @@ const BUBBLE_MOTION: &str =
 
 const BUBBLE_HIDDEN: &str = "scale-[0.97] opacity-0";
 
-/// A point in the first or last third of the plot keeps its bubble inside the plot on a phone.
 const START_SHARE: f64 = 1.0 / 3.0;
 
 const END_SHARE: f64 = 2.0 / 3.0;
 
-/// The top of a value axis and its round ticks, from zero.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NiceScale {
     pub top: f64,
@@ -52,7 +50,6 @@ pub fn nice_scale(max_value: f64, max_lines: f64) -> NiceScale {
     NiceScale { top, ticks }
 }
 
-/// Columns share the plot equally and a mark sits in the middle of its column.
 pub fn column_center_of(index: usize, count: usize) -> f64 {
     let position = index as f64;
     let center = position + 0.5;
@@ -60,13 +57,11 @@ pub fn column_center_of(index: usize, count: usize) -> f64 {
     center / columns
 }
 
-/// A share as a CSS percentage, written as JavaScript writes the number.
 pub fn percent_of(share: f64) -> String {
     let percent = share * 100.0;
     format!("{percent}%")
 }
 
-/// A length as React writes a numeric style: a bare 0, anything else in px.
 pub fn px_of(value: f64) -> String {
     if value == 0.0 {
         return "0".to_string();
@@ -74,7 +69,6 @@ pub fn px_of(value: f64) -> String {
     format!("{value}px")
 }
 
-/// The column under the pointer, from the box of the element the handler sits on.
 fn column_index_at(event: &PointerEvent, count: usize) -> usize {
     let target = event.current_target();
     let element = target.and_then(|target| target.dyn_into::<Element>().ok());
@@ -118,8 +112,6 @@ fn is_keyboard_focus(event: &FocusEvent) -> bool {
     element.matches(FOCUS_VISIBLE).unwrap_or(false)
 }
 
-/// One reading position for a chart: the pointer column wins while it is over the plot,
-/// the arrow keys move it while the plot has keyboard focus.
 #[derive(Clone, Copy)]
 pub struct ActiveIndex {
     count: Signal<usize>,
@@ -212,7 +204,6 @@ pub fn use_active_index(count: Signal<usize>, default_index: usize) -> ActiveInd
     }
 }
 
-/// Where the value bubble sits against its point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BubbleAlign {
     Start,
@@ -252,7 +243,6 @@ fn hidden_class_of(is_visible: bool) -> &'static str {
     BUBBLE_HIDDEN
 }
 
-/// The one value bubble of a chart. It stays mounted so it can fade out where it was.
 #[component]
 pub fn ChartBubble(
     #[prop(into)] left: Signal<String>,

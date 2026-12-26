@@ -4,11 +4,8 @@ use leptos::web_sys::MouseEvent;
 use ndekoui_leptos::motion::{SpringOptions, use_spring_follow};
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// How far the pointer goes from the centre, as a share of the side.
 const HALF: f64 = 0.5;
 
-/// Where a value lies between `from` and `to` when the pointer is at
-/// `position`, from -0.5 to 0.5.
 fn along(position: f64, from: f64, to: f64) -> f64 {
     let clamped = position.clamp(-HALF, HALF);
     let progress = clamped + HALF;
@@ -22,7 +19,6 @@ fn transform_of(x: f64, y: f64, factor: f64) -> String {
     format!("perspective(1000px) rotateX({rotate_x}deg) rotateY({rotate_y}deg)")
 }
 
-/// The turn at the top left corner: a reversed card turns the other way.
 fn signed_factor_of(rotation_factor: f64, is_revese: bool) -> f64 {
     if is_revese {
         return -rotation_factor;
@@ -37,24 +33,14 @@ fn lead_style_of(style: Option<String>) -> String {
     format!("transform-style:preserve-3d;{style}")
 }
 
-/// A card that leans under the pointer, on a spring, and settles back when
-/// the pointer leaves. Under reduced motion it stays flat.
 #[component]
 pub fn Tilt(
     children: Children,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// More inline styles, written before the turn.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
-    /// How far the card leans at its edges, in degrees.
-    #[prop(default = 15.0)]
-    rotation_factor: f64,
-    /// Leans the card away from the pointer instead of towards it.
-    #[prop(optional)]
-    is_revese: bool,
-    /// The spring the card leans on.
-    #[prop(default = SpringOptions::NONE)]
-    spring_options: SpringOptions,
+    #[prop(into, optional)] style: MaybeProp<String>,
+    #[prop(default = 15.0)] rotation_factor: f64,
+    #[prop(optional)] is_revese: bool,
+    #[prop(default = SpringOptions::NONE)] spring_options: SpringOptions,
 ) -> impl IntoView {
     let card = NodeRef::<Div>::new();
     let prefers_reduced_motion = use_prefers_reduced_motion();

@@ -1,5 +1,3 @@
-//! The strokes a thinking mark lands on when the work is done.
-
 use leptos::prelude::*;
 use leptos::tachys::html::element::ElementType;
 use leptos::wasm_bindgen::{JsCast, JsValue};
@@ -16,7 +14,6 @@ const EASE_OUT_STRONG_CSS: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 
-/// From nothing drawn to the whole stroke, on a path of length 1.
 const DRAW_KEYFRAMES: &str = r#"[{"strokeDasharray":"0 1"},{"strokeDasharray":"1 1"}]"#;
 
 const FADE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
@@ -53,17 +50,8 @@ fn layer_start_of(should_reduce_motion: bool) -> Target {
     SHOWN
 }
 
-/// The strokes a mark lands on when the work is done, over the whole mark,
-/// in the text colour of success. It leaves faster than it came, and under
-/// reduced motion it fades in already drawn.
 #[component]
-pub fn DoneLayer(
-    /// The work is done: the layer comes in, and leaves when it starts again.
-    #[prop(into)]
-    is_shown: Signal<bool>,
-    /// Inside a 24 by 24 box.
-    children: ChildrenFn,
-) -> impl IntoView {
+pub fn DoneLayer(#[prop(into)] is_shown: Signal<bool>, children: ChildrenFn) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || layer_motion_of(should_reduce_motion.get()));
     let presence = use_presence(is_shown, motion);
@@ -86,8 +74,6 @@ pub fn DoneLayer(
     }
 }
 
-/// Draws the stroke from its start over `duration_s` seconds, after
-/// `delay_s`.
 fn draw(element: &Element, duration_s: f64, delay_s: f64) {
     let options = Object::new();
     let duration_ms = duration_s * MILLISECONDS_PER_SECOND;
@@ -103,9 +89,6 @@ fn draw(element: &Element, duration_s: f64, delay_s: f64) {
     let _ = play_keyframes(element, DRAW_KEYFRAMES, &options);
 }
 
-/// A stroke that draws itself from its start, after `delay_s` seconds;
-/// already drawn under reduced motion. Give the stroke `pathLength="1"`,
-/// `stroke-dashoffset="0"` and `stroke-dasharray="1 1"`, and this node.
 pub fn use_drawn_stroke<E>(duration_s: f64, delay_s: f64) -> NodeRef<E>
 where
     E: ElementType,
@@ -113,7 +96,6 @@ where
 {
     let node_ref = NodeRef::<E>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(stroke) = node_ref.get() else {
             return;

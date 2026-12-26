@@ -21,8 +21,6 @@ use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::visibility::use_document_visible;
 use ndekoui_leptos::{Orientation, cn, use_prefers_reduced_motion};
 
-/// How long each slide stays when `autoplay_delay` is not given, in
-/// milliseconds.
 const DEFAULT_AUTOPLAY_DELAY: f64 = 5000.0;
 
 const ROOT_CLASS: &str = "group/hover relative";
@@ -33,13 +31,10 @@ const FOCUS_VISIBLE: &str = ":focus-visible";
 
 const TRAVEL_TRANSITION: Transition = Transition::spring(0.3, 0.0);
 
-/// The parts of the carousel's travel group: the dot and the ring of the
-/// thumbnails travel apart.
 const INDICATOR_PART: &str = "indicator";
 
 const THUMBNAIL_PART: &str = "thumbnail";
 
-/// The state of a carousel, for its parts and for parts of your own.
 #[derive(Clone, Copy)]
 pub struct CarouselContext {
     index: RwSignal<usize>,
@@ -53,8 +48,6 @@ pub struct CarouselContext {
     autoplay: Memo<bool>,
     is_autoplay_paused: RwSignal<bool>,
     autoplay_progress: RwSignal<f64>,
-    /// Counts the runs of the autoplay clock, so a run that was stopped
-    /// asks for no more frames.
     clock_run: StoredValue<u64>,
     is_hovered: RwSignal<bool>,
     is_keyboard_focused: RwSignal<bool>,
@@ -63,12 +56,10 @@ pub struct CarouselContext {
 }
 
 impl CarouselContext {
-    /// The position the carousel shows.
     pub fn index(&self) -> usize {
         self.index.get()
     }
 
-    /// Goes to another position.
     pub fn set_index(&self, index: usize) {
         self.index.set(index);
         if let Some(on_index_change) = self.on_index_change {
@@ -76,30 +67,24 @@ impl CarouselContext {
         }
     }
 
-    /// How many slides the carousel has: 0 until the page has them.
     pub fn items_count(&self) -> usize {
         self.items_count.get()
     }
 
-    /// The last position the carousel reaches, lower than the count of its
-    /// slides with `slides_per_view`.
     pub fn last_index(&self) -> usize {
         self.last_index.get()
     }
 
-    /// Whether `next` moves.
     pub fn can_go_next(&self) -> bool {
         let has_next = self.index.get() < self.last_index.get();
         self.is_loop.get() || has_next
     }
 
-    /// Whether `previous` moves.
     pub fn can_go_previous(&self) -> bool {
         let has_previous = self.index.get() > 0;
         self.is_loop.get() || has_previous
     }
 
-    /// Goes to the next slide, wrapping with `loop`.
     pub fn next(&self) {
         let index = self.index.get_untracked();
         let has_next = index < self.last_index.get_untracked();
@@ -112,7 +97,6 @@ impl CarouselContext {
         }
     }
 
-    /// Goes to the previous slide, wrapping with `loop`.
     pub fn previous(&self) {
         let index = self.index.get_untracked();
         let has_previous = index > 0;
@@ -126,13 +110,10 @@ impl CarouselContext {
         }
     }
 
-    /// The time spent on the current slide, from 0 to 1.
     pub fn autoplay_progress(&self) -> f64 {
         self.autoplay_progress.get()
     }
 
-    /// What autoplay does once a slide's time is up: the first slide
-    /// follows the last, with or without `loop`.
     fn advance(&self) {
         let index = self.index.get_untracked();
         let has_next = index < self.last_index.get_untracked();
@@ -148,8 +129,6 @@ impl CarouselContext {
     }
 }
 
-/// The state of the carousel around a part: where it is, `next`,
-/// `previous` and `set_index`.
 pub fn use_carousel() -> CarouselContext {
     expect_context::<CarouselContext>()
 }
@@ -164,14 +143,11 @@ fn last_index_of(items_count: usize, slides_per_view: Option<f64>) -> usize {
     reached as usize
 }
 
-/// The clock of one slide under autoplay: it fills the progress from where
-/// it was held, then moves on.
 #[derive(Clone, Copy)]
 struct SlideClock {
     carousel: CarouselContext,
     run: u64,
     started_at: f64,
-    /// The progress it starts from.
     held_at: f64,
     delay: f64,
 }
@@ -210,12 +186,9 @@ impl SlideClock {
     }
 }
 
-/// Moves to the next slide each time `delay` milliseconds have passed while
-/// `should_advance`, keeping the time already spent when it is held.
 fn use_slide_clock(carousel: CarouselContext, should_advance: Memo<bool>, delay: Signal<f64>) {
     Effect::new(move |previous: Option<usize>| {
         let index = carousel.index.get();
-        // A slide more or fewer starts the clock again.
         carousel.last_index.track();
         let delay = delay.get();
         let has_moved = previous != Some(index);
@@ -245,7 +218,6 @@ fn is_editable_target(target: Option<EventTarget>) -> bool {
     is_field || element.is_content_editable()
 }
 
-/// How an arrow key moves the carousel.
 #[derive(Clone, Copy)]
 enum KeyStep {
     Next,
@@ -288,50 +260,20 @@ fn does_focus_stay_inside(event: &ev::FocusEvent, root: NodeRef<Div>) -> bool {
     root.contains(next)
 }
 
-/// A row of slides that moves one position at a time: with the pointer,
-/// the arrow keys, its navigation, its indicators or on its own. Autoplay
-/// holds under the pointer, while a keyboard user is inside, while a slide
-/// is dragged and in a hidden tab. Under reduced motion the slides change
-/// at once and autoplay is off.
 #[component]
 pub fn Carousel(
-    /// The content elements of the carousel.
     children: Children,
-    /// Classes of the carousel's container.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The position the carousel starts at.
-    #[prop(optional)]
-    initial_index: usize,
-    /// The position the carousel shows, when the caller holds it.
-    #[prop(into, optional)]
-    index: MaybeProp<usize>,
-    /// Called with each new position.
-    #[prop(into, optional)]
-    on_index_change: Option<Callback<usize>>,
-    /// Whether dragging is disabled.
-    #[prop(into, optional)]
-    disable_drag: Signal<bool>,
-    /// The axis of the slides, the arrows, the arrow keys and the drag.
-    #[prop(into, optional)]
-    orientation: Signal<Orientation>,
-    /// Whether the last slide leads back to the first, and the first to the
-    /// last.
-    #[prop(into, optional)]
-    r#loop: Signal<bool>,
-    /// How many slides fit in the view: it sets their width and stops at
-    /// the last full view.
-    #[prop(into, optional)]
-    slides_per_view: MaybeProp<f64>,
-    /// Whether the slides advance on their own. Off under reduced motion.
-    #[prop(into, optional)]
-    autoplay: Signal<bool>,
-    /// The time on each slide, in milliseconds.
-    #[prop(into, default = Signal::stored(DEFAULT_AUTOPLAY_DELAY))]
-    autoplay_delay: Signal<f64>,
-    /// The name of the carousel region.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] initial_index: usize,
+    #[prop(into, optional)] index: MaybeProp<usize>,
+    #[prop(into, optional)] on_index_change: Option<Callback<usize>>,
+    #[prop(into, optional)] disable_drag: Signal<bool>,
+    #[prop(into, optional)] orientation: Signal<Orientation>,
+    #[prop(into, optional)] r#loop: Signal<bool>,
+    #[prop(into, optional)] slides_per_view: MaybeProp<f64>,
+    #[prop(into, optional)] autoplay: Signal<bool>,
+    #[prop(into, default = Signal::stored(DEFAULT_AUTOPLAY_DELAY))] autoplay_delay: Signal<f64>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
 ) -> impl IntoView {
     let root = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -366,7 +308,6 @@ pub fn Carousel(
         is_dragging: RwSignal::new(false),
         travel: use_travel_group(),
     };
-    // Follows the position the caller holds, each time it changes.
     Effect::new(move |previous: Option<Option<usize>>| {
         let held = index.get();
         let is_first_run = previous.is_none();
@@ -493,19 +434,11 @@ fn next_icon_of(is_vertical: bool) -> AnyView {
     view! { <ChevronRightIcon class=NAVIGATION_ICON size=NAVIGATION_ICON_SIZE /> }.into_any()
 }
 
-/// The previous and next buttons, shown while the pointer is over the
-/// carousel.
 #[component]
 pub fn CarouselNavigation(
-    /// Classes of the navigation container.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Classes of the navigation buttons.
-    #[prop(into, optional)]
-    class_button: MaybeProp<String>,
-    /// Whether the navigation buttons are always visible.
-    #[prop(into, optional)]
-    always_show: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] class_button: MaybeProp<String>,
+    #[prop(into, optional)] always_show: Signal<bool>,
 ) -> impl IntoView {
     let carousel = use_carousel();
     let container_class = move || {
@@ -543,14 +476,11 @@ pub fn CarouselNavigation(
     }
 }
 
-/// How the dots show the active position.
 #[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CarouselIndicatorVariant {
-    /// The active dot takes the strong tone.
     #[default]
     Dots,
-    /// One dot slides to the active position.
     Travel,
 }
 
@@ -577,18 +507,11 @@ fn indicator_row_of(orientation: Orientation) -> &'static str {
     }
 }
 
-/// One dot per position, each a button that goes there.
 #[component]
 pub fn CarouselIndicator(
-    /// Classes of the indicator container.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Classes of the indicator buttons.
-    #[prop(into, optional)]
-    class_button: MaybeProp<String>,
-    /// With `Travel`, one dot slides to the active position.
-    #[prop(into, optional)]
-    variant: Signal<CarouselIndicatorVariant>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] class_button: MaybeProp<String>,
+    #[prop(into, optional)] variant: Signal<CarouselIndicatorVariant>,
 ) -> impl IntoView {
     let carousel = use_carousel();
     let positions = Memo::new(move |_| {
@@ -623,7 +546,6 @@ fn IndicatorButton(
     let is_travel = move || variant.get() == CarouselIndicatorVariant::Travel;
     let shows_travelling_dot = Memo::new(move |_| is_travel() && is_active.get());
     let button_class = move || {
-        // The travelling dot carries the strong tone on its own.
         let is_strong = is_active.get() && !is_travel();
         let tone = indicator_tone_of(is_strong);
         let caller_class = class.get().unwrap_or_default();
@@ -653,14 +575,11 @@ fn TravellingDot() -> impl IntoView {
     view! { <span node_ref=dot.node() class="bg-foreground absolute inset-0 rounded-full"></span> }
 }
 
-/// What the bar of a carousel shows.
 #[allow(dead_code, reason = "an app uses only some of the types")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CarouselProgressType {
-    /// The position among the slides.
     #[default]
     Position,
-    /// The time spent on this slide.
     Autoplay,
 }
 
@@ -678,8 +597,6 @@ fn position_shift_of(index: usize, last_index: usize) -> f64 {
     missing * 100.0
 }
 
-/// The bar's transform for the time spent, as motion writes it: `none` once
-/// it is full.
 fn progress_transform_of(progress: f64) -> String {
     let is_full = progress == 1.0;
     if is_full {
@@ -690,19 +607,11 @@ fn progress_transform_of(progress: f64) -> String {
     format!("translateX({shift}%)")
 }
 
-/// A bar of the position among the slides, or of the time spent on this
-/// one. The `Autoplay` bar shows only with `autoplay`.
 #[component]
 pub fn CarouselProgress(
-    /// Classes of the track.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Classes of the bar.
-    #[prop(into, optional)]
-    class_bar: MaybeProp<String>,
-    /// The position among the slides, or the time left on this slide.
-    #[prop(optional)]
-    r#type: CarouselProgressType,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] class_bar: MaybeProp<String>,
+    #[prop(optional)] r#type: CarouselProgressType,
 ) -> impl IntoView {
     let carousel = use_carousel();
     let is_autoplay_type = r#type == CarouselProgressType::Autoplay;
@@ -810,14 +719,8 @@ fn autoplay_icon_of(is_paused: bool) -> AnyView {
     view! { <PauseIcon class="size-4" /> }.into_any()
 }
 
-/// A button that pauses the slideshow for good, or plays it again. It shows
-/// only with `autoplay`.
 #[component]
-pub fn CarouselAutoplayToggle(
-    /// Classes of the button.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn CarouselAutoplayToggle(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let carousel = use_carousel();
     move || {
         let is_available = carousel.autoplay.get();
@@ -849,7 +752,6 @@ fn AutoplayButton(class: MaybeProp<String>) -> impl IntoView {
     }
 }
 
-/// One icon of the toggle, entering and leaving its place.
 #[component]
 fn AutoplayIcon(is_paused: bool, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, SWAP_MOTION);
@@ -881,8 +783,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> ScrollBehavior {
     ScrollBehavior::Smooth
 }
 
-/// Where the list scrolls so that it shows a thumbnail whole, or nothing
-/// when it already does.
 fn scroll_target_of(start: i32, size: i32, view_start: i32, view_size: i32) -> Option<i32> {
     let end = start + size;
     let view_end = view_start + view_size;
@@ -937,22 +837,15 @@ fn thumbnail_at(list: &HtmlElement, index: usize) -> Option<HtmlElement> {
     element.dyn_into::<HtmlElement>().ok()
 }
 
-/// A strip of thumbnails that scrolls to keep the active one in view.
 #[component]
 pub fn CarouselThumbnails(
-    /// The thumbnails.
     children: Children,
-    /// Classes of the strip.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The name of the strip, `Slides` by default.
-    #[prop(into, default = MaybeProp::from("Slides"))]
-    aria_label: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, default = MaybeProp::from("Slides"))] aria_label: MaybeProp<String>,
 ) -> impl IntoView {
     let carousel = use_carousel();
     let should_reduce_motion = use_prefers_reduced_motion();
     let list = NodeRef::<Div>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let index = carousel.index();
         let orientation = carousel.orientation.get();
@@ -980,18 +873,12 @@ pub fn CarouselThumbnails(
 
 const THUMBNAIL_CLASS: &str = "focus-visible:ring-ring/40 relative size-14 shrink-0 cursor-pointer overflow-hidden rounded-lg opacity-60 transition-opacity duration-150 outline-none hover:opacity-100 focus-visible:ring-[3px] data-[active=true]:opacity-100";
 
-/// A thumbnail that opens its slide. The ring slides to the active one.
 #[component]
 pub fn CarouselThumbnail(
-    /// The slide it opens.
     index: usize,
     children: Children,
-    /// Classes of the thumbnail, `size-14` by default.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Its name, `Go to slide n` by default.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
 ) -> impl IntoView {
     let carousel = use_carousel();
     let is_active = Memo::new(move |_| carousel.index() == index);
@@ -1036,13 +923,10 @@ fn ThumbnailRing() -> impl IntoView {
     }
 }
 
-/// The spring the slides move on when `transition` is not given.
 const DEFAULT_TRANSITION: Transition = Transition::Spring(SpringOptions::physical(90.0, 18.0, 1.0));
 
-/// How far a drag goes, in pixels, before it changes the slide.
 const DRAG_THRESHOLD: f64 = 10.0;
 
-/// A dragged track comes back where it rests: the index moves it.
 const DRAG_LIMITS: DragLimits = DragLimits::Sides(BoxSides {
     top: Some(0.0),
     left: Some(0.0),
@@ -1050,15 +934,12 @@ const DRAG_LIMITS: DragLimits = DragLimits::Sides(BoxSides {
     right: Some(0.0),
 });
 
-/// The share of a slide in view for it to count as visible.
 const VISIBLE_SHARE: f64 = 0.5;
 
 const TRACK_CLASS: &str = "flex items-center";
 
-/// What the observer of the slides calls with the entries it reports.
 type EntriesCallback = Closure<dyn FnMut(Array)>;
 
-/// Counts the slides the track shows. Dropping it stops counting.
 struct SlidesWatch {
     observer: IntersectionObserver,
     _on_entries: EntriesCallback,
@@ -1101,7 +982,6 @@ impl Drop for SlidesWatch {
     }
 }
 
-/// What the track's place depends on.
 struct TrackPlace {
     index: usize,
     last_index: usize,
@@ -1110,7 +990,6 @@ struct TrackPlace {
     slides_per_view: Option<f64>,
 }
 
-/// How far the track moves back, as a share of the view in percent.
 fn offset_of(place: &TrackPlace) -> f64 {
     let Some(slides_per_view) = place.slides_per_view else {
         let visible_items = place.visible_items.max(1);
@@ -1125,7 +1004,6 @@ fn offset_of(place: &TrackPlace) -> f64 {
     start * slide_share
 }
 
-/// The track's transform, as motion writes it: `none` at the first slide.
 fn track_transform_of(orientation: Orientation, offset: f64) -> String {
     let is_at_start = offset == 0.0;
     if is_at_start {
@@ -1154,7 +1032,6 @@ fn drag_direction_of(disable_drag: bool, orientation: Orientation) -> Option<Dra
     }
 }
 
-/// What motion writes on an element a press drags, while it drags.
 fn drag_look_of(direction: Option<DragDirection>, value: &'static str) -> Option<&'static str> {
     direction.map(|_| value)
 }
@@ -1173,18 +1050,11 @@ fn track_cursor_of(disable_drag: bool) -> &'static str {
     "cursor-grab active:cursor-grabbing"
 }
 
-/// The track of the slides: it moves to the active one, and a drag past
-/// 10 pixels goes to the next or the previous one.
 #[component]
 pub fn CarouselContent(
-    /// The slides, each a `CarouselItem`.
     children: Children,
-    /// Classes of the track.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// How the slides move to a new position.
-    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))]
-    transition: Signal<Transition>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))] transition: Signal<Transition>,
 ) -> impl IntoView {
     let carousel = use_carousel();
     let orientation = carousel.orientation;
@@ -1192,15 +1062,11 @@ pub fn CarouselContent(
     let should_reduce_motion = use_prefers_reduced_motion();
     let track = NodeRef::<Div>::new();
     let visible_items = RwSignal::new(1_usize);
-    // The page first draws the track at its start, as on the server, and
-    // the track moves to its slide from there.
     let is_live = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = track.get() else {
             return;
         };
-        // Reading the box makes the browser compute the first look.
         let _ = element.get_bounding_client_rect();
         is_live.set(true);
     });
@@ -1210,8 +1076,6 @@ pub fn CarouselContent(
             return;
         };
         let watch = SlidesWatch::start(&element, visible_items);
-        // Owned by this run of the effect, so the watch is dropped, which
-        // stops it, when the effect runs again or goes away.
         StoredValue::new_local(watch);
     });
 
@@ -1252,7 +1116,6 @@ pub fn CarouselContent(
             let transform = track_transform_of(orientation.get(), offset);
             return Some(transform);
         }
-        // The server writes a transform only on a track that drags.
         let is_draggable = !disable_drag.get();
         is_draggable.then(|| "none".to_string())
     };
@@ -1304,19 +1167,13 @@ fn basis_of(slides_per_view: Option<f64>) -> Option<String> {
     Some(format!("{basis}%"))
 }
 
-/// One slide of a `CarouselContent`.
 #[component]
 pub fn CarouselItem(
-    /// The content of the slide.
     children: Children,
-    /// Classes of the slide.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let carousel = use_carousel();
     let items_count = carousel.items_count;
-    // The carousel counts its slides once the page has them, as React's
-    // effect does, so the server draws no dots.
     Effect::new(move |_| {
         items_count.update(|count| *count += 1);
         on_cleanup(move || {

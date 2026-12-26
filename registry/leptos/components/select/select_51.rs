@@ -96,7 +96,6 @@ fn mark_class_of(is_selected: Signal<bool>) -> Signal<String> {
     })
 }
 
-/// A list box of sandwich fillings in three sections, any number selected.
 #[component]
 pub fn Select51() -> impl IntoView {
     let label_id = use_id();

@@ -29,7 +29,6 @@ fn step_of(step: usize) -> impl IntoView + use<> {
     }
 }
 
-/// Four numbered steps joined by a line that fills as you move on.
 #[component]
 pub fn Stepper01() -> impl IntoView {
     let steps = move || {

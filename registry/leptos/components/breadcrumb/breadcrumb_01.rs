@@ -18,7 +18,6 @@ fn page_of(page: &'static str) -> impl IntoView + use<> {
     view! { <MenuLinkItem href="#" close_on_click=true class=MENU_ITEM>{page}</MenuLinkItem> }
 }
 
-/// A trail whose middle pages fold into a menu behind an ellipsis.
 #[component]
 pub fn Breadcrumb01() -> impl IntoView {
     let hidden_pages = move || {

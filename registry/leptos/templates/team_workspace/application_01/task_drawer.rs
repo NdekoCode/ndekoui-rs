@@ -32,8 +32,6 @@ fn is_ignored_target(target: Option<EventTarget>) -> bool {
     found.is_some()
 }
 
-/// Whether a key press belongs to something else: a shortcut with a
-/// modifier, or typing in a field or a menu.
 fn is_ignored_key(event: &ev::KeyboardEvent) -> bool {
     let is_command = event.meta_key() || event.ctrl_key();
     if is_command || event.alt_key() {
@@ -63,8 +61,6 @@ fn number_of(task: Option<&Task>) -> Option<u32> {
     task.map(|found| found.number)
 }
 
-/// A task opened from outside the walked list, or one that left it, is
-/// walked on its own.
 fn walk_of(sequence: &[u32], shown: Option<u32>) -> Vec<u32> {
     let Some(number) = shown else {
         return Vec::new();
@@ -80,7 +76,6 @@ fn position_in(walk: &[u32], shown: Option<u32>) -> usize {
     found.unwrap_or(0)
 }
 
-/// The number `step` places from `position` in the walk, if there is one.
 fn number_at(walk: &[u32], position: usize, step: i64) -> Option<u32> {
     let start = position as i64;
     let index = start + step;
@@ -89,7 +84,6 @@ fn number_at(walk: &[u32], position: usize, step: i64) -> Option<u32> {
     found.copied()
 }
 
-/// The task as the list has it now, or as the drawer first showed it.
 fn kept_task_of(found: Option<Task>, first: &Task) -> Task {
     let Some(task) = found else {
         return first.clone();
@@ -102,8 +96,6 @@ fn parent_line_of(parent: ParentTask) -> String {
     format!("Part of {key} {}", parent.title)
 }
 
-/// The drawer's scrolling body for one task. It is drawn anew for each
-/// task, as React's keyed body, so edits in progress start over.
 #[component]
 fn TaskBody(
     task: Signal<Task>,
@@ -157,8 +149,6 @@ fn TaskBody(
     }
 }
 
-/// The sheet of the shown task. It keeps the task it first showed, should
-/// that task leave the list while the sheet is up.
 #[component]
 fn DrawerSheet(
     first: Task,
@@ -197,7 +187,6 @@ fn DrawerSheet(
         }
     });
     let body = move || {
-        // The body is drawn anew when another task shows.
         current_number.track();
         view! {
             <TaskBody
@@ -231,10 +220,6 @@ fn DrawerSheet(
     }
 }
 
-/// The drawer a task opens in: arrows and J and K walk the tasks it was
-/// opened from, properties are picked in place, and it holds the
-/// description, the child issues, a filtered feed and a comment field at
-/// its foot. Nothing is drawn before a task is shown.
 #[component]
 pub fn TaskDrawer(
     #[prop(into)] tasks: Signal<Vec<Task>>,
@@ -266,7 +251,6 @@ pub fn TaskDrawer(
     let place = Signal::derive(move || position.get() + 1);
     let total = Signal::derive(move || walk.with(|ids| ids.len()));
 
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         if !is_open.get() {
             return;
@@ -305,7 +289,6 @@ pub fn TaskDrawer(
     let previous = Callback::new(move |()| step(-1));
     let next = Callback::new(move |()| step(1));
     move || {
-        // The sheet appears once a task is shown, as React draws nothing before.
         has_task.track();
         let first = task.get_untracked();
         first.map(|first| {

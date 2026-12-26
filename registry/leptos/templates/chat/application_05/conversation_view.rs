@@ -45,7 +45,6 @@ fn reply_at(replies: &'static [&'static str], count: usize) -> &'static str {
     replies[index]
 }
 
-/// Turns the turn `id` into a reply with `status` and `text`.
 fn with_reply(turns: &mut [ChatTurn], id: &str, status: ReplyStatus, text: &str) {
     for turn in turns.iter_mut() {
         if turn.id() != id {
@@ -82,15 +81,11 @@ fn reply_with_id(turn: &ChatTurn, id: &str) -> Option<AssistantTurn> {
     Some(reply.clone())
 }
 
-/// The reply as the list holds it. A reply leaves only while it thinks, as
-/// it came, so a leaving row shows the reply it was made with.
 fn live_reply_of(turns: &[ChatTurn], first: &AssistantTurn) -> AssistantTurn {
     let found = turns.iter().find_map(|turn| reply_with_id(turn, &first.id));
     found.unwrap_or_else(|| first.clone())
 }
 
-/// What names a new chat: the text sent, or the first file when only files
-/// were sent.
 fn title_source_of(prompt: &SentPrompt) -> String {
     let has_text = !prompt.text.is_empty();
     if has_text {
@@ -115,7 +110,6 @@ fn class_when(condition: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// The page the conversation is about, as the header shows it.
 #[component]
 fn PageHeading(page: PageContext) -> impl IntoView {
     view! {
@@ -133,8 +127,6 @@ fn PageHeading(page: PageContext) -> impl IntoView {
     }
 }
 
-/// One turn of the conversation, opening its height as it comes and
-/// closing it as it goes.
 #[component]
 fn TurnRow(
     turn: ChatTurn,
@@ -180,9 +172,6 @@ fn TurnRow(
     }
 }
 
-/// One conversation: its header, its turns, each reply thinking, then
-/// streaming in word by word, and the composer. A new chat starts empty,
-/// with suggestions, and takes its name from the first message.
 #[component]
 pub fn ConversationView(
     #[prop(into)] conversation: Signal<Conversation>,
@@ -209,7 +198,6 @@ pub fn ConversationView(
         active_id.set(None);
         active_text.set(String::new());
     };
-    // Runs inside the stream's effect: its reads stay untracked.
     let finish_reply = Callback::new(move |()| {
         let Some(id) = active_id.get_untracked() else {
             return;

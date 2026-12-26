@@ -22,8 +22,6 @@ const IN_PLACE: Target = Target {
     ..Target::NONE
 };
 
-/// A new line starts 4px aside and springs into place; the line it replaces goes at once, as a
-/// remounted element does.
 const NUDGE: PresenceMotion = PresenceMotion {
     initial: PUSHED,
     animate: IN_PLACE,
@@ -58,7 +56,6 @@ pub fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     None
 }
 
-/// The error shown, or the last one while it folds away.
 fn kept_error_of(current: Option<String>, last: Option<&String>) -> String {
     if let Some(text) = current {
         return text;
@@ -69,8 +66,6 @@ fn kept_error_of(current: Option<String>, last: Option<&String>) -> String {
     kept.clone()
 }
 
-/// A settings page that follows its own width: one column, the title above, the sections under
-/// it. `aside` sits beside the title: the Replay of the demonstration.
 #[component]
 pub fn SettingsFrame(
     node_ref: NodeRef<Div>,
@@ -99,7 +94,6 @@ fn line_view_of(line: ViewFn) -> impl IntoView {
     view! { <p class="text-muted-foreground text-xs text-pretty">{line.run()}</p> }
 }
 
-/// One titled part of the page: its line under the title, when it has one, then its content.
 #[component]
 pub fn SettingsSection(
     title: &'static str,
@@ -124,7 +118,6 @@ pub fn SettingsSection(
     }
 }
 
-/// One drawing of the error, for one refused entry.
 #[component]
 fn NudgedText(
     id: String,
@@ -140,7 +133,6 @@ fn NudgedText(
     }
 }
 
-/// The error drawn anew at each refused entry, so it nudges again.
 #[component]
 fn NudgedLine(id: String, text: Memo<String>, attempts: Signal<u32>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -160,9 +152,6 @@ fn NudgedLine(id: String, text: Memo<String>, attempts: Signal<u32>) -> impl Int
     }
 }
 
-/// A refusal grows in under its field, nudges 4px, and folds away once the person types again.
-/// The field points to it with `aria-describedby` while it shows; a new refusal of the same entry
-/// (`attempts`) nudges the line again.
 #[component]
 pub fn ErrorLine(
     id: String,

@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// A browser list where several options can be picked.
 #[component]
 pub fn Select48() -> impl IntoView {
     let id = use_id();

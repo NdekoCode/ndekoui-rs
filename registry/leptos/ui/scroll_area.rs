@@ -18,15 +18,11 @@ const SCROLLBAR_ORIENTATION_CLASS: &str = "data-[orientation=horizontal]:h-2.5 d
 const THUMB_CLASS: &str =
     "bg-foreground/20 hover:bg-foreground/30 relative flex-1 rounded-full transition-colors";
 
-/// An area that scrolls its content with thin scrollbars of its own, which
-/// show while the pointer is over it or it scrolls.
 #[component]
 pub fn ScrollArea(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] style: MaybeProp<String>,
-    /// How far content must hide past an edge to count as overflowing it.
-    #[prop(into, optional)]
-    overflow_edge_threshold: MaybeProp<EdgeThresholds>,
+    #[prop(into, optional)] overflow_edge_threshold: MaybeProp<EdgeThresholds>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -53,7 +49,6 @@ pub fn ScrollArea(
     }
 }
 
-/// A scrollbar of the `ScrollArea` around it, with its thumb.
 #[component]
 pub fn ScrollBar(
     #[prop(default = Orientation::Vertical)] orientation: Orientation,

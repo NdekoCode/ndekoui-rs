@@ -19,7 +19,6 @@ use super::use_pan_zoom::{CanvasView, use_pan_zoom};
 use super::wires::{HeldLayer, WireLayer};
 use super::zoom_control::ZoomControl;
 
-/// A press that has not yet chosen between a click, a move and a pan.
 #[derive(Clone, Copy)]
 struct Press {
     pointer_id: i32,
@@ -30,7 +29,6 @@ struct Press {
     is_touch: bool,
 }
 
-/// A step a pointer moves along the grid, and the cell it is on.
 #[derive(Clone, Copy)]
 struct Moving {
     pointer_id: i32,
@@ -41,7 +39,6 @@ struct Moving {
     cell: Cell,
 }
 
-/// A wire held out of a port by a pointer, and the step it would land on.
 #[derive(Clone, Copy)]
 struct Wired {
     pointer_id: i32,
@@ -50,7 +47,6 @@ struct Wired {
     aim: Option<&'static str>,
 }
 
-/// What the pointers on the canvas are doing.
 #[derive(Clone, Copy)]
 enum Gesture {
     Pan,
@@ -63,10 +59,8 @@ const MOUSE_SLOP: f64 = 4.0;
 
 const TOUCH_SLOP: f64 = 8.0;
 
-/// A finger held still this long on a step lifts it. A finger that moves first pans the canvas.
 const HOLD_MS: u64 = 220;
 
-/// A wire lands on a step from this far around its card.
 const AIM_REACH: f64 = 14.0;
 
 const FRAME: &str = "absolute inset-0 cursor-grab overflow-hidden rounded-xl outline-none select-none active:cursor-grabbing group-focus-within/canvas:touch-none";
@@ -98,7 +92,6 @@ fn hidden_of(is_ready: bool) -> &'static str {
     "invisible"
 }
 
-/// A held wire only lives while something holds it: a pointer, or the demonstration.
 fn held_wiring_of(is_held: bool, wiring: Option<Wiring>) -> Option<Wiring> {
     if is_held {
         return wiring;
@@ -127,7 +120,6 @@ fn is_port_press(pressed: Option<&'static str>, step_id: &str, output: OutputId)
     pressed == Some(press.as_str())
 }
 
-/// The output a wire leaves: the one being held, or the one the demonstration is pressing.
 fn held_output_of(
     step_id: &'static str,
     held: Option<Wiring>,
@@ -146,7 +138,6 @@ fn output_point_of(layout: &CanvasLayout, id: &str, output: OutputId) -> Option<
     place.output_of(output)
 }
 
-/// The demonstration has no pointer, so its wire is drawn from its port to the step it aims at.
 fn demo_path_of(
     held: Option<Wiring>,
     layout: &CanvasLayout,
@@ -188,7 +179,6 @@ fn held_id_of(is_held: bool, id: Option<&'static str>) -> Option<&'static str> {
     None
 }
 
-/// What a card keeps while its step goes: the one it found, else the last, else the first.
 fn kept_of<T: Clone>(found: Option<T>, last: Option<&T>, first: &T) -> T {
     if let Some(found) = found {
         return found;
@@ -229,7 +219,6 @@ fn client_point_of(event: &ev::PointerEvent) -> Point {
     }
 }
 
-/// The element that listens: the frame.
 fn listener_of(event: &Event) -> Option<Element> {
     let target = event.current_target()?;
     target.dyn_into::<Element>().ok()
@@ -265,8 +254,6 @@ fn holds_focus(frame: &HtmlElement) -> bool {
     frame.contains(Some(node))
 }
 
-/// The canvas owns the wheel and the touch gestures while it holds the focus. Some browsers do not
-/// give the focus to a pressed button, so the frame takes it first.
 fn engage(frame: &HtmlElement) {
     if holds_focus(frame) {
         return;
@@ -303,11 +290,6 @@ fn sync_grid(grid: NodeRef<Div>, view: CanvasView, cell: Point) {
     let _ = style.set_property("background-position", &position);
 }
 
-/// The canvas of the workflow: its wires, its steps and the zoom. A pointer pans the view, moves a
-/// step along the grid, or draws a wire out of a port; the keys follow the connections and move
-/// or remove a step. `is_laid_out` stays false until the builder knows how wide it is, and so
-/// which way the flow reads; `subject` is what Fit brings into view, for its accessible name;
-/// `covered` is the share of the frame a sheet covers from the bottom.
 #[component]
 pub fn Canvas(
     #[prop(into)] is_laid_out: Signal<bool>,
@@ -364,12 +346,10 @@ pub fn Canvas(
     let bounds = Memo::new(move |_| layout.with(|layout| layout.bounds));
 
     Effect::new(move |_| view.set_scene(bounds.get(), covered.get()));
-    // React pins again each time the layout is worked out anew.
     Effect::new(move |_| {
         layout.track();
         view.pin(pinned_rect.get());
     });
-    // The scene goes first, so a settle never reads the share of an old sheet.
     Effect::new(move |_| {
         orientation.track();
         let share = covered.get();
@@ -408,7 +388,6 @@ pub fn Canvas(
         }
         Some(id)
     };
-    // The wire ends on the pointer, or on the port of the step it would land on.
     let draw_live = move |active: Wired, point: Point| {
         let start =
             layout.with_untracked(|layout| output_point_of(layout, active.from, active.output));
@@ -502,7 +481,6 @@ pub fn Canvas(
         gesture.set_value(Some(Gesture::Pan));
         view.grab(pointer_id, client_point_of(event));
     };
-    // A second finger turns a pan into a pinch, even when the first one came down on a step.
     let join_gesture = move |event: &ev::PointerEvent, active: Gesture| {
         if let Some(press) = touch_press_of(active) {
             let start = Point {
@@ -700,7 +678,6 @@ pub fn Canvas(
         on_action.run(BuilderAction::Selected { id: Some(next_id) });
         focus_step(frame, next_id);
     };
-    // The click that ends a move belongs to the move. A click made with a key never does.
     let open_step = Callback::new(move |(id, is_from_keyboard): (&'static str, bool)| {
         let ends_move = did_drag.get_value() && !is_from_keyboard;
         did_drag.set_value(false);
@@ -709,8 +686,6 @@ pub fn Canvas(
         }
         on_open.run((id, is_from_keyboard));
     });
-    // A step that takes the focus from the keyboard is brought into view. A pressed one is
-    // already under the pointer.
     let reveal_step = Callback::new(move |id: &'static str| {
         let rect = layout.with_untracked(|layout| rect_of(layout, Some(id)));
         let is_pointer_down = gesture.with_value(Option::is_some);

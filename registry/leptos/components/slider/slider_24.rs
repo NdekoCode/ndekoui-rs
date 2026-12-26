@@ -17,7 +17,6 @@ const VALUE_BUBBLE: &str = concat!(
     "group-has-focus-visible/thumb:scale-100 group-has-focus-visible/thumb:opacity-100",
 );
 
-/// The difficulty of the thumb at `index`, as text.
 fn difficulty_text_at(difficulties: &[f64], index: usize) -> String {
     let found = difficulties.get(index);
     let difficulty = found.copied().unwrap_or_default();
@@ -31,8 +30,6 @@ fn thumb_labels() -> Vec<String> {
     ]
 }
 
-/// A vertical range whose thumbs show their value in a bubble while they
-/// are dragged or focused.
 #[component]
 pub fn Slider24() -> impl IntoView {
     let difficulties = RwSignal::new(INITIAL_DIFFICULTIES.to_vec());

@@ -36,7 +36,6 @@ const ROW: &str = "group/row flex items-start font-mono text-xs leading-6";
 
 const PLUS: &str = "bg-primary text-primary-foreground flex size-5 cursor-pointer items-center justify-center rounded-md transition-[opacity,scale] duration-150 outline-none group-hover/row:opacity-100 focus-visible:opacity-100 active:scale-[0.97] [@media(hover:none)]:opacity-60";
 
-/// The key of a line's comment field among its layers.
 const FIELD_KEY: &str = "field";
 
 fn line_word_of(kind: LineKind) -> Option<&'static str> {
@@ -83,8 +82,6 @@ fn plus_class_of(is_pressed: bool) -> &'static str {
     "opacity-0"
 }
 
-/// The lines a suggestion just added light for a moment, then keep the
-/// tint of an added line.
 fn fresh_class_of(is_fresh: bool) -> &'static str {
     if is_fresh {
         return "transition-colors duration-1000 ease-out starting:bg-primary/30";
@@ -97,7 +94,6 @@ fn line_number_of(line: &NumberedLine) -> u32 {
     number.unwrap_or_default()
 }
 
-/// Whether the demonstration presses the plus of the line `key`.
 fn is_plus_of(control: &str, key: &str) -> bool {
     control.strip_prefix("plus-") == Some(key)
 }
@@ -194,7 +190,6 @@ fn CommentField(
     let cannot_post = Signal::derive(move || !can_post.get());
     let post_class = Signal::derive(move || pressed_solid_of(is_post_pressed.get()).to_string());
     let field = NodeRef::<Textarea>::new();
-    // The field takes the focus as it opens, once a person took over.
     Effect::new(move |_| {
         let Some(element) = field.get() else {
             return;
@@ -254,7 +249,6 @@ fn CommentField(
     }
 }
 
-/// A layer under a line, folding in and out as a row of the list does.
 #[component]
 fn LineLayer(presence: PresenceRow, children: Children) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -268,8 +262,6 @@ fn LineLayer(presence: PresenceRow, children: Children) -> impl IntoView {
     }
 }
 
-/// A line of the diff with what opens under it: the comment field, then
-/// its conversation.
 #[component]
 fn LineItem(
     line: Signal<NumberedLine>,
@@ -349,9 +341,6 @@ fn LineItem(
     }
 }
 
-/// A file diff where a comment on a line gets a reply with a suggested
-/// change: Apply suggestion becomes Applied in a commit, the new lines light
-/// up in the file and the thread folds once resolved.
 #[component]
 pub fn AgentReview02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);

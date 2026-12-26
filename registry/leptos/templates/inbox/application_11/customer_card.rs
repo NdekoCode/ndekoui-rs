@@ -36,8 +36,6 @@ fn field_row(
     }
 }
 
-/// A field the copilot has not looked up yet shows a bar where its value
-/// will be.
 #[component]
 pub fn CustomerCard(
     customer: &'static Customer,

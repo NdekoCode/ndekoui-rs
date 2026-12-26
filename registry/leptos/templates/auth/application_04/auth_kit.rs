@@ -131,8 +131,6 @@ fn error_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     ERROR_VARIANTS
 }
 
-/// A focused page: the window colour, the mark and its name, one card in
-/// the middle.
 #[component]
 pub fn AuthFrame(#[prop(into)] footer: Signal<&'static str>, children: Children) -> impl IntoView {
     view! {
@@ -155,8 +153,6 @@ pub fn AuthFrame(#[prop(into)] footer: Signal<&'static str>, children: Children)
     }
 }
 
-/// Lets a step follow its signals while it is the current one, and holds it
-/// still once the next step takes its place.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -165,7 +161,6 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// One step, entering, at rest or leaving.
 #[component]
 fn StepRow(
     row_key: &'static str,
@@ -177,8 +172,6 @@ fn StepRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the step changes, before the content's own effects,
-    // so the leaving step never draws the next step's state.
     ImmediateEffect::new_scoped(move || {
         let is_current = step_key.get() == row_key;
         follow_or_hold(&held_owner, is_current);
@@ -192,7 +185,6 @@ fn StepRow(
     }
 }
 
-/// The card resizes around it while one step gives way to the next.
 #[component]
 pub fn StepSwap(
     #[prop(into)] step_key: Signal<&'static str>,
@@ -214,7 +206,6 @@ pub fn StepSwap(
     }
 }
 
-/// The step's mark: its icon on a raised tile.
 #[component]
 pub fn MarkTile(children: Children) -> impl IntoView {
     view! {
@@ -224,8 +215,6 @@ pub fn MarkTile(children: Children) -> impl IntoView {
     }
 }
 
-/// The step's mark, title and lead. With `auto_focus_title` the title takes
-/// the focus when the step opens, so screen readers hear where they are.
 #[component]
 pub fn CardHead(
     #[prop(into)] mark: ViewFn,
@@ -260,7 +249,6 @@ pub fn CardHead(
     }
 }
 
-/// The error shown, or the last one while it folds away.
 fn kept_error_of(current: Option<String>, last: Option<&String>) -> String {
     if let Some(text) = current {
         return text;
@@ -271,8 +259,6 @@ fn kept_error_of(current: Option<String>, last: Option<&String>) -> String {
     kept.clone()
 }
 
-/// Rendered inside a `Field`, so the error is tied to its control. It grows
-/// in and folds away.
 #[component]
 pub fn ErrorPresence(#[prop(into)] error: Signal<Option<String>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -294,7 +280,6 @@ pub fn ErrorPresence(#[prop(into)] error: Signal<Option<String>>) -> impl IntoVi
     }
 }
 
-/// The working spinner, as a list of none or one.
 fn spinners_of(is_working: bool) -> Vec<&'static str> {
     if is_working {
         return vec!["spinner"];
@@ -309,7 +294,6 @@ fn working_label_of(is_working: bool, label: &'static str, working_label: &'stat
     label.to_string()
 }
 
-/// The spinner, entering and leaving its place.
 #[component]
 fn SpinnerRow(presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -320,7 +304,6 @@ fn SpinnerRow(presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl Int
     }
 }
 
-/// One label, entering and leaving its place.
 #[component]
 fn LabelRow(
     label: String,
@@ -329,7 +312,6 @@ fn LabelRow(
     #[prop(optional)] class: Option<&'static str>,
 ) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
-    // A plain attribute: `class=` writes an empty one for a label without a class.
     view! {
         <span
             {..custom_attribute("class", class)}
@@ -341,8 +323,6 @@ fn LabelRow(
     }
 }
 
-/// Becomes its working state in place: a spinner joins the label and the
-/// pill resizes to it.
 #[component]
 pub fn SubmitButton(
     label: &'static str,
@@ -386,7 +366,6 @@ pub fn SubmitButton(
     }
 }
 
-/// A label that swaps in place as its text changes, the box resizing to it.
 #[component]
 pub fn SwapLabel(#[prop(into)] text: Signal<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -406,8 +385,6 @@ pub fn SwapLabel(#[prop(into)] text: Signal<String>) -> impl IntoView {
     }
 }
 
-/// Counts down once a second while it is above zero. Setting the seconds
-/// starts it again.
 pub fn use_countdown() -> RwSignal<u32> {
     let seconds = RwSignal::new(0_u32);
     Effect::new(move |_| {
@@ -422,7 +399,6 @@ pub fn use_countdown() -> RwSignal<u32> {
     seconds
 }
 
-/// The seconds as a clock, as `0:30`.
 pub fn clock_of(total_seconds: u32) -> String {
     let minutes = total_seconds / 60;
     let seconds = total_seconds % 60;

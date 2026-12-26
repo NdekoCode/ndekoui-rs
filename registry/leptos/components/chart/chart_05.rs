@@ -24,15 +24,12 @@ use crate::components::lib::demonstration::hold;
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// A week that happened.
 #[derive(Clone, Debug, PartialEq)]
 struct OutlookActual {
     label: String,
     value: f64,
 }
 
-/// A week that might happen: its most likely value and one standard deviation of the forecast,
-/// which grows with the distance from today.
 #[derive(Clone, Debug, PartialEq)]
 struct OutlookForecast {
     label: String,
@@ -46,12 +43,10 @@ const MAX_LINES: f64 = 4.0;
 
 const FALLBACK_WIDTH: f64 = 360.0;
 
-/// The band is three bands of the same faint tint, one inside the other, so its heart looks solid and its edges thin.
 const BAND_LAYERS: [f64; 3] = [0.34, 0.67, 1.0];
 
 const LAYER_OPACITY: f64 = 0.11;
 
-/// The tint keeps this much of itself at the far end of the forecast.
 const FAR_OPACITY: f64 = 0.35;
 
 const BAND_TINT: &str = "stop-color:var(--primary)";
@@ -70,7 +65,6 @@ const PAST_SIGNUPS: [f64; 12] = [
     820.0, 860.0, 845.0, 910.0, 940.0, 925.0, 990.0, 1040.0, 1010.0, 1080.0, 1130.0, 1160.0,
 ];
 
-/// The median and the spread of each week to come.
 const NEXT_SIGNUPS: [(f64, f64); 8] = [
     (1195.0, 28.0),
     (1230.0, 42.0),
@@ -82,7 +76,6 @@ const NEXT_SIGNUPS: [(f64, f64); 8] = [
     (1420.0, 98.0),
 ];
 
-/// From the last weeks that happened into the weeks that might.
 const WALK: [usize; 8] = [9, 10, 11, 12, 13, 14, 15, 16];
 
 const GUIDE_WALK: WalkOptions = WalkOptions {
@@ -90,7 +83,6 @@ const GUIDE_WALK: WalkOptions = WalkOptions {
     step_ms: 300,
 };
 
-/// How many standard deviations each side of the median hold that share of the outcomes.
 fn deviations_of(confidence: u32) -> f64 {
     match confidence {
         50 => 0.674,
@@ -99,7 +91,6 @@ fn deviations_of(confidence: u32) -> f64 {
     }
 }
 
-/// The axis is fitted to the widest band, so it stays still when the confidence changes.
 const WIDEST: f64 = 1.96;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -126,7 +117,6 @@ fn scale_of(actuals: &[OutlookActual], forecast: &[OutlookForecast]) -> Scale {
     nice_scale_of(extent, MAX_LINES)
 }
 
-/// Every position, the actuals then the forecast, and the scale they are drawn on.
 struct Plot<'a> {
     count: usize,
     scale: &'a Scale,
@@ -147,8 +137,6 @@ fn actual_points_of(actuals: &[OutlookActual], plot: &Plot) -> Vec<Point> {
         .collect()
 }
 
-/// A line through the forecast, from today outwards, `reach` standard deviations away from the
-/// median. It leaves from the last actual value, where nothing is uncertain yet.
 fn edge_of(today: Point, forecast: &[OutlookForecast], reach: f64, plot: &Plot) -> Vec<Point> {
     let first_index = plot.count - forecast.len();
     let mut edge = vec![today];
@@ -167,12 +155,10 @@ fn band_of(today: Point, forecast: &[OutlookForecast], reach: f64, plot: &Plot) 
     band_path_of(&upper, &lower)
 }
 
-/// The value drawn at a position: what happened, or what is most likely, with its range.
 #[derive(Clone, Debug, PartialEq)]
 struct Reading {
     label: String,
     value: f64,
-    /// `None` for a position that already happened.
     range: Option<Range>,
 }
 
@@ -262,8 +248,6 @@ fn weeks_of() -> (Vec<OutlookActual>, Vec<OutlookForecast>) {
     (actuals, forecast)
 }
 
-/// What happened up to today, and what might happen after it as a band that widens with the
-/// distance. The band holds the share of likely outcomes the confidence names.
 #[component]
 fn OutlookChart(
     #[prop(into)] confidence: Signal<u32>,
@@ -490,8 +474,6 @@ fn confidence_of(id: &str) -> u32 {
     }
 }
 
-/// Signups a week, with a forecast band that widens past today. The confidence switch narrows or
-/// widens the band, and the sentence above rolls to the range at the horizon.
 #[component]
 pub fn Chart05() -> impl IntoView {
     let confidence_id = RwSignal::new(String::from("80"));

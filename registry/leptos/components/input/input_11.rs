@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// The protocol written inside the field before the address.
 #[component]
 pub fn Input11() -> impl IntoView {
     view! {

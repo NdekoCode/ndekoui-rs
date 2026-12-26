@@ -1,4 +1,3 @@
-/// The stretch of time the overview covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PeriodId {
     Days,
@@ -7,7 +6,6 @@ pub enum PeriodId {
 }
 
 impl PeriodId {
-    /// The value of the period's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Days => "days",
@@ -17,7 +15,6 @@ impl PeriodId {
     }
 }
 
-/// The figure the chart draws.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MetricId {
     Tracked,
@@ -27,7 +24,6 @@ pub enum MetricId {
 }
 
 impl MetricId {
-    /// The value of the figure's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Tracked => "tracked",
@@ -53,14 +49,12 @@ pub struct Period {
     pub points: &'static [PeriodPoint],
 }
 
-/// How the points of a period add up to the figure of the band.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Aggregate {
     Sum,
     Average,
 }
 
-/// How the figure is compared with the previous period.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Change {
     Percent,
@@ -310,7 +304,6 @@ pub static METRICS: [MetricDefinition; 4] = [
     },
 ];
 
-/// The values of one figure over one period, and its total over the period before.
 pub fn series_of(period_id: PeriodId, metric_id: MetricId) -> MetricSeries {
     match (period_id, metric_id) {
         (PeriodId::Days, MetricId::Tracked) => MetricSeries {

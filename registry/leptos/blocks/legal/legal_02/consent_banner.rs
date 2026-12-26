@@ -40,7 +40,6 @@ fn banner_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     BANNER_PRESENCE
 }
 
-/// The classes of a banner button the demonstration presses as `control`.
 fn pressed_class_of(
     pressed: Signal<Option<&'static str>>,
     control: &'static str,
@@ -51,7 +50,6 @@ fn pressed_class_of(
     })
 }
 
-/// It never covers the page: no backdrop, the article under it still scrolls and reads.
 #[component]
 pub fn ConsentBanner(
     #[prop(into)] is_shown: Signal<bool>,
@@ -117,7 +115,6 @@ pub fn ConsentBanner(
     }
 }
 
-/// What the banner leaves behind once a choice is saved: the way back to it.
 #[component]
 pub fn SettingsLink(
     #[prop(into)] is_shown: Signal<bool>,

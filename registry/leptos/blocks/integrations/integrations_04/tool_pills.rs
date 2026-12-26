@@ -75,7 +75,6 @@ fn pill_of(
     }
 }
 
-/// A pill per tool that opens it, green with a check once connected.
 #[component]
 pub fn ToolPills(
     #[prop(into)] connected: Signal<Vec<ToolId>>,

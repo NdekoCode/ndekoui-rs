@@ -13,7 +13,6 @@ pub enum SortKey {
 }
 
 impl SortKey {
-    /// The control the demonstration presses to sort by the column.
     pub fn press(self) -> &'static str {
         match self {
             Self::Name => "sort-name",
@@ -65,8 +64,6 @@ pub static SORT_COLUMNS: [SortColumn; 5] = [
     },
 ];
 
-/// Names read from A to Z and a lower cost is better, so those two start ascending. The others
-/// start with the biggest.
 pub fn default_direction_of(key: SortKey) -> SortDirection {
     let starts_ascending = key == SortKey::Name || key == SortKey::Cost;
     if starts_ascending {
@@ -104,8 +101,6 @@ fn name_order_of(first: &Campaign, second: &Campaign) -> Ordering {
     first_name.cmp(&second_name)
 }
 
-/// The campaigns of one channel in the order a column asks for. Equal values keep the order of
-/// their names.
 pub fn sorted_campaigns(
     members: &[&'static Campaign],
     data: &PeriodData,

@@ -1,5 +1,3 @@
-/// The position an arrow key, Home or End moves to inside a row of items that share one tab
-/// stop. None for any other key.
 pub fn roving_target_of(key: &str, current: usize, count: usize) -> Option<usize> {
     let last = count.saturating_sub(1);
     let is_forward = key == "ArrowRight" || key == "ArrowDown";

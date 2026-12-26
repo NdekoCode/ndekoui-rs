@@ -11,7 +11,6 @@ const FLOATING_LABEL: &str = concat!(
     "has-[+input:not(:placeholder-shown)]:bg-card has-[+input:not(:placeholder-shown)]:text-foreground has-[+input:not(:placeholder-shown)]:-translate-y-[calc(50%_+_18px)] has-[+input:not(:placeholder-shown)]:scale-90",
 );
 
-/// A label that moves up to the edge when the field is focused or filled.
 #[component]
 pub fn Input32() -> impl IntoView {
     view! {

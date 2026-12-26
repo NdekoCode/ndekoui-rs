@@ -47,7 +47,6 @@ const SELECT_PAGE: &str = "[data-select-page]";
 
 const TAB: &str = "transition-[color,background-color,scale]";
 
-/// 1 to 8 of 24: the rows on screen out of the rows the filters keep.
 fn range_line_of(page: usize, shown: usize, total: usize) -> String {
     if total == 0 {
         return String::from("No account");
@@ -59,8 +58,6 @@ fn range_line_of(page: usize, shown: usize, total: usize) -> String {
     format!("{first} to {last} of {total}")
 }
 
-/// The chip that takes the place of a removed one: the next, or else the
-/// one before.
 fn neighbour_of(filters: &[Filter], kind: FilterKind) -> Option<FilterKind> {
     let kinds: Vec<FilterKind> = filters.iter().map(Filter::kind).collect();
     let index = kinds.iter().position(|candidate| *candidate == kind);
@@ -95,16 +92,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// An accounts table that a plain question filters: the question becomes
-/// chips, saved views count what the chips keep, and the person sorts,
-/// selects, assigns owners in a bar at the foot, exports a file and reads
-/// a summary written from a row.
 #[component]
 pub fn AiData01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -164,8 +155,6 @@ pub fn AiData01() -> impl IntoView {
     let selected_count = Signal::derive(move || state.with(|current| current.selected.len()));
     let bulk_mode = Signal::derive(move || state.with(|current| current.bulk_mode));
     let view_value = Signal::derive(move || view_id.get().value().to_string());
-    // The button that removes the filters leaves with the empty state, so
-    // the focus goes back to the question box.
     let act_on_table = Callback::new(move |action: AccountsAction| {
         let clears_filters = action == AccountsAction::FiltersCleared;
         act.run(action);
@@ -175,8 +164,6 @@ pub fn AiData01() -> impl IntoView {
     });
     let on_type = Callback::new(move |text: String| act.run(AccountsAction::QuestionTyped(text)));
     let on_ask = Callback::new(move |()| act.run(AccountsAction::Asked));
-    // A chip that is removed takes its button with it: the focus goes to
-    // the chip that takes its place, or to the question box.
     let remove_filter = Callback::new(move |kind: FilterKind| {
         let neighbour = filters.with_untracked(|current| neighbour_of(current, kind));
         act.run(AccountsAction::FilterRemoved(kind));
@@ -205,8 +192,6 @@ pub fn AiData01() -> impl IntoView {
         act.run(AccountsAction::BulkModeSet(BulkMode::Actions));
         focus_later(node_ref, String::from("[data-bulk-assign]"));
     });
-    // The bar leaves once its accounts have their owner, so the focus goes
-    // back to the table.
     let assign = Callback::new(move |owner: OwnerId| {
         act.run(AccountsAction::OwnerAssigned(owner));
         focus_later(node_ref, SELECT_PAGE.to_string());
@@ -253,7 +238,6 @@ pub fn AiData01() -> impl IntoView {
             </TabsTab>
         }
     };
-    // The panel follows the view, so it is drawn again for each one.
     let panel = move || {
         let value = view_id.get().value();
         view! {

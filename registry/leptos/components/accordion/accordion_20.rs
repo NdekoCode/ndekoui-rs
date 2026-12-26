@@ -161,7 +161,6 @@ fn AnswerRow(answer: &'static Answer) -> impl IntoView {
     }
 }
 
-/// Questions and follow-up questions, each with its own icon.
 #[component]
 pub fn Accordion20() -> impl IntoView {
     let questions = move || {

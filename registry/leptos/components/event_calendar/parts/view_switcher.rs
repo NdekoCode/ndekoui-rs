@@ -1,5 +1,3 @@
-//! The segmented control that switches the view of the calendar.
-
 use leptos::prelude::*;
 
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
@@ -7,8 +5,6 @@ use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
 use super::constants::VIEW_OPTIONS;
 use super::types::CalendarView;
 
-/// A segmented control whose thumb travels to the chosen view. It takes a
-/// row of its own on a narrow calendar and sits in the header row on a wide one.
 #[component]
 pub fn ViewSwitcher(
     views: Vec<CalendarView>,

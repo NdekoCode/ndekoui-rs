@@ -34,10 +34,8 @@ use self::data::{BLOG, NEXT, POST, PREVIOUS, RELATED, Related, SECTIONS};
 use self::post_actions::PostActions;
 use self::session::{LOOP_AFTER_MS, PostAction, TOP, initial, reducer, resting, script};
 
-/// A heading counts as read once it rises above this line of the frame.
 const READ_LINE_PX: f64 = 96.0;
 
-/// Where a heading lands after a jump: under the line, clear of the bar on phones.
 const LANDING_PX: f64 = 64.0;
 
 const COPIED_FOR_MS: u64 = 1600;
@@ -57,7 +55,6 @@ const NEXT_END: &str = "@lg:items-end @lg:text-end";
 
 const RELATED_LINK: &str = "group hover:bg-foreground/[0.03] -mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-100";
 
-/// The id a heading carries in the page, unique for each copy of the block.
 fn heading_id_of(base_id: &str, section_id: &str) -> String {
     format!("{base_id}-{section_id}")
 }
@@ -68,8 +65,6 @@ fn is_at_end_of(frame: &Element) -> bool {
     bottom >= end
 }
 
-/// The post ends before its last heading can rise to the read line, so the end of the frame marks
-/// it.
 fn read_heading_of(frame: &Element) -> &'static str {
     if is_at_end_of(frame) {
         return LAST_SECTION;
@@ -107,7 +102,6 @@ fn share_read_of(frame: &Element) -> f64 {
     scrolled / f64::from(range)
 }
 
-/// Scrolls the frame to the heading of `section_id`, or to the top, and gives back the heading.
 fn scroll_frame_to(
     frame: &Element,
     section_id: &str,
@@ -149,8 +143,6 @@ fn related_row_of(post: &'static Related) -> impl IntoView + use<> {
     }
 }
 
-/// A blog post in a reading frame: a line that fills as the reader goes down, contents that follow
-/// the section being read and jump to any other, a link to copy and share, and the posts around it.
 #[component]
 pub fn Blog02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -178,7 +170,6 @@ pub fn Blog02() -> impl IntoView {
     let read_to = Memo::new(move |_| state.with(|state| state.read_to));
     let is_link_copied = Memo::new(move |_| state.with(|state| state.is_link_copied));
     let is_copy_pressed = Signal::derive(move || pressed.get() == Some("copy-link"));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let request = read_request.get();
         let heading = read_to.get();
@@ -223,8 +214,6 @@ pub fn Blog02() -> impl IntoView {
             active_id.set(read_id);
         }
     };
-    // The line and the contents follow the scroll at most once a frame, without a render for the
-    // line.
     let follow_reading = move |_: ev::Event| {
         let is_waiting = pending_frame.with_value(Option::is_some);
         if is_waiting {
@@ -238,7 +227,6 @@ pub fn Blog02() -> impl IntoView {
             take_over.run(());
         }
     };
-    // A jump also hands the focus to the heading, so the keyboard reads on from there.
     let jump_to = Callback::new(move |section_id: &'static str| {
         let Some(frame) = frame_ref.get_untracked() else {
             return;
@@ -270,7 +258,6 @@ pub fn Blog02() -> impl IntoView {
     let next_class = cn(&[CARD, NEIGHBOUR, NEXT_END, FOCUS_RING]);
     let related_rows = RELATED.iter().map(related_row_of);
     let related_rows = related_rows.collect_view();
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let top_bar = view! {
         <div class="flex min-h-16 items-center gap-3">
             <Breadcrumb attr:class="min-w-0 flex-1">

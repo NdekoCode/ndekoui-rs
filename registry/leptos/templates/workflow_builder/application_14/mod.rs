@@ -71,14 +71,10 @@ use self::use_kept::use_kept;
 use self::use_run_clock::use_run_clock;
 use self::use_viewport::use_viewport;
 
-/// The width of the `@3xl` container variant: under it the inspector lives in a sheet.
 const INSPECTOR_SHEET_BELOW_REM: f64 = 48.0;
 
-/// The width of the `@5xl` container variant: under it the palette lives in a sheet and the mini map is gone.
 const PALETTE_SHEET_BELOW_REM: f64 = 64.0;
 
-/// A workflow builder: a palette of steps, a canvas that pans and zooms, the setup of the selected
-/// step, and test runs that play beat by beat on a sample email. Nothing calls a network.
 #[component]
 pub fn Application14() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)

@@ -9,7 +9,6 @@ use ndekoui_leptos::visibility::{use_document_visible, use_in_view};
 use super::canvas_stage::{SharedScene, Stage, mount_stage};
 use super::point_field::{StopSpec, create_point_scene};
 
-/// The canvas shows as soon as any part of its box touches the screen.
 const ON_SCREEN_SHARE: f64 = 0.0;
 
 fn show_stage(stage: &Option<Stage>, is_showing: bool) {
@@ -18,10 +17,6 @@ fn show_stage(stage: &Option<Stage>, is_showing: bool) {
     }
 }
 
-/// The field of points behind the whole page: it gathers into one shape per
-/// part of the page and flows into the next as the page scrolls. It is
-/// decoration, so it lets every pointer event through and hides from
-/// assistive technology.
 #[component]
 pub fn PointBackdrop(stops: &'static [StopSpec]) -> impl IntoView {
     let canvas = NodeRef::<Canvas>::new();
@@ -33,7 +28,6 @@ pub fn PointBackdrop(stops: &'static [StopSpec]) -> impl IntoView {
         on_screen && is_tab_shown.get()
     });
     let stage = StoredValue::new_local(None::<Stage>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_still = should_reduce_motion.get();
         let Some(element) = canvas.get() else {

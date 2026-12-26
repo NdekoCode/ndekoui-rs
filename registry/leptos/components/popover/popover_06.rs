@@ -89,7 +89,6 @@ fn text_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     TEXT_VARIANTS
 }
 
-/// Tips with previous and next buttons and a step count.
 #[component]
 pub fn Popover06() -> impl IntoView {
     let tip_index = RwSignal::new(0);
@@ -166,7 +165,6 @@ pub fn Popover06() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     tip_index: usize,

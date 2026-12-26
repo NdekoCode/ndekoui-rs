@@ -74,7 +74,6 @@ fn section_of(section: &Section) -> impl IntoView + use<> {
     }
 }
 
-/// Settings sections led by an icon tile, a title and a description.
 #[component]
 pub fn Accordion09() -> impl IntoView {
     let sections = move || {

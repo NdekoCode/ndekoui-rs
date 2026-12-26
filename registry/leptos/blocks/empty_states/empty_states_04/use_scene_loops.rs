@@ -1,7 +1,3 @@
-//! Calm loops on opacity and transform only, as Web Animations made once
-//! and paused whenever the scene is not on screen. Under reduced motion
-//! none is made, so the scene stays as drawn.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::{JsCast, JsValue};
@@ -17,19 +13,13 @@ const CANCEL: &str = "cancel";
 
 const EASING: &str = "ease-in-out";
 
-/// One loop of a scene: the parts `selector` finds, the keyframes they
-/// play and their timing.
 pub struct SceneLoop {
     pub selector: &'static str,
-    /// The keyframes, as the JSON array `element.animate` takes.
     pub keyframes: &'static str,
     pub duration: f64,
-    /// Each part after the first starts this much later, so the loop
-    /// travels across them.
     pub stagger: f64,
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
@@ -48,8 +38,6 @@ fn set_option(options: &Object, name: &str, value: &JsValue) {
     let _ = Reflect::set(options, &key, value);
 }
 
-/// The timing of the part at `index`: endless, eased both ways, and
-/// started `index` staggers late.
 fn options_of(scene_loop: &SceneLoop, index: u32) -> Object {
     let options = Object::new();
     let duration = JsValue::from_f64(scene_loop.duration);
@@ -64,7 +52,6 @@ fn options_of(scene_loop: &SceneLoop, index: u32) -> Object {
     options
 }
 
-/// The parts under `root` that `selector` finds.
 fn parts_of(root: &Element, selector: &str) -> Array {
     let Some(query) = method_of(root, "querySelectorAll") else {
         return Array::new();
@@ -76,13 +63,11 @@ fn parts_of(root: &Element, selector: &str) -> Array {
     Array::from(&found)
 }
 
-/// `part.animate(keyframes, options)`, or `None` when the page refuses it.
 fn animate(part: &JsValue, keyframes: &JsValue, options: &Object) -> Option<JsValue> {
     let method = method_of(part, "animate")?;
     method.call2(part, keyframes, options).ok()
 }
 
-/// Makes every loop of the scene, paused.
 fn start_loops(root: &Element, loops: &[SceneLoop]) -> Vec<JsValue> {
     let mut created = Vec::new();
     for scene_loop in loops {
@@ -122,12 +107,9 @@ fn cancel_all(animations: &[JsValue]) {
     }
 }
 
-/// `useSceneLoops`: the loops of the scene `root` holds, made once it is in
-/// the page and played only while `is_playing`.
 pub fn use_scene_loops(root: NodeRef<Div>, loops: &'static [SceneLoop], is_playing: Signal<bool>) {
     let should_reduce_motion = use_prefers_reduced_motion();
     let running = StoredValue::new_local(Vec::<JsValue>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let element = root.get();
         let is_still = should_reduce_motion.get();

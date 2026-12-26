@@ -9,7 +9,6 @@ use crate::components::ui::popover::{
     Align, Popover, PopoverClose, PopoverContent, PopoverTitle, PopoverTrigger,
 };
 
-/// A dashboard widget the filters can show.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Widget {
     value: &'static str,
@@ -37,8 +36,6 @@ static WIDGETS: [Widget; 4] = [
 
 const CONTENT: &str = "flex w-44 flex-col gap-3 p-3";
 
-/// Moves `value` to the end of the shown widgets when checked, drops it
-/// otherwise.
 fn toggle_widget(shown_widgets: &mut Vec<&'static str>, value: &'static str, is_checked: bool) {
     shown_widgets.retain(|widget| *widget != value);
     if is_checked {
@@ -46,7 +43,6 @@ fn toggle_widget(shown_widgets: &mut Vec<&'static str>, value: &'static str, is_
     }
 }
 
-/// One widget with its checkbox.
 #[component]
 fn WidgetOption(
     widget: &'static Widget,
@@ -65,7 +61,6 @@ fn WidgetOption(
     }
 }
 
-/// A button that opens the widgets to show, with clear and apply actions.
 #[component]
 pub fn Filters() -> impl IntoView {
     let shown_widgets = RwSignal::new(Vec::<&'static str>::new());

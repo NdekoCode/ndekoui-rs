@@ -17,10 +17,6 @@ const CHEVRON: &str = "text-muted-foreground size-4 shrink-0 transition-transfor
 const CONTENT: &str = "text-muted-foreground h-(--accordion-panel-height) overflow-hidden text-[13px] transition-[height] duration-200 ease-(--ease-out-strong) data-ending-style:h-0 data-starting-style:h-0";
 const CONTENT_INNER: &str = "pb-3";
 
-/// A stack of sections that open and close one at a time, or several at
-/// once with `multiple`. `value` holds the open items for the caller, and
-/// `default_value` gives the first ones. Other attributes reach the `<div>`
-/// through `attr:`.
 #[component]
 pub fn Accordion(
     #[prop(into, optional)] value: MaybeProp<Vec<String>>,
@@ -58,8 +54,6 @@ pub fn Accordion(
     }
 }
 
-/// One section of the accordion, open while the accordion's value holds
-/// `value`. Other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn AccordionItem(
     #[prop(into, optional)] value: Option<String>,
@@ -87,9 +81,6 @@ pub fn AccordionItem(
     }
 }
 
-/// The section's heading: a button that opens and closes it, with a
-/// chevron that turns while open. Other attributes reach the `<button>`
-/// through `attr:`.
 #[component]
 pub fn AccordionTrigger(
     #[prop(into, optional)] disabled: Signal<bool>,
@@ -118,9 +109,6 @@ pub fn AccordionTrigger(
     }
 }
 
-/// The section's content, whose height moves as it opens and closes.
-/// `class` goes to the inner `<div>` around the content; other attributes
-/// reach the panel through `attr:`.
 #[component]
 pub fn AccordionContent(
     #[prop(optional)] hidden_until_found: Option<bool>,
@@ -149,6 +137,5 @@ pub fn AccordionContent(
     }
 }
 
-/// `AccordionContent`, by the other name ndekoui exports it under.
 #[allow(unused_imports, reason = "an app uses one of the two names")]
 pub use self::AccordionContent as AccordionPanel;

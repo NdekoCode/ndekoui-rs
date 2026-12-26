@@ -18,8 +18,6 @@ const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.04] 
 
 const BLOCKQUOTE: &str = "text-sm leading-6 text-pretty transition-colors duration-300";
 
-/// A flat tint drawn as an image, so its size can grow from the start of the phrase on every line
-/// it wraps to. The browser paints a mark yellow by default: its own colour is cleared.
 const PHRASE: &str = "from-primary/15 to-primary/15 -mx-0.5 rounded-[3px] bg-transparent bg-linear-to-r bg-no-repeat box-decoration-clone px-0.5 font-medium transition-[background-size,color] duration-500 ease-(--ease-out-strong) motion-reduce:transition-colors";
 
 fn emphasis_of(quote: &Quote, theme: ThemeChoice) -> Emphasis {
@@ -67,7 +65,6 @@ fn part_view_of(part: &'static QuotePart, emphasis: Memo<Emphasis>) -> AnyView {
     }
 }
 
-/// One quote: its words, the phrase its theme lights, and who said it.
 #[component]
 pub fn QuoteCard(quote: &'static Quote, #[prop(into)] theme: Signal<ThemeChoice>) -> impl IntoView {
     let emphasis = Memo::new(move |_| emphasis_of(quote, theme.get()));

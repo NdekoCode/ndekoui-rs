@@ -28,7 +28,6 @@ impl DirectionId {
         }
     }
 
-    /// The control the demonstration presses to pick this direction.
     pub fn press(self) -> &'static str {
         match self {
             Self::Paper => "tile-paper",
@@ -86,8 +85,6 @@ pub struct Direction {
     pub id: DirectionId,
     pub name: &'static str,
     pub line: &'static str,
-    /// Background, ink, accent, soft accent. They are the content of the
-    /// sample, so they do not follow the theme.
     pub swatches: [Swatch; 4],
     pub display: FontKind,
     pub text: FontKind,
@@ -220,7 +217,6 @@ pub const DEMO_KEYWORD: DemoKeyword = DemoKeyword {
     text: "patterned",
 };
 
-/// The direction with `id`, or the first one when none has it.
 pub fn direction_of(id: DirectionId) -> &'static Direction {
     let found = DIRECTIONS.iter().find(|candidate| candidate.id == id);
     found.unwrap_or(&DIRECTIONS[0])

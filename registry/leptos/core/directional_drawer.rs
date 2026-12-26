@@ -7,7 +7,6 @@ use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
 use leptos::web_sys::{Element, HtmlElement, Node, PointerEvent};
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
-/// The edge a drawer slides in from, and goes back to.
 pub use crate::components::ui::sheet::SheetSide as DrawerSide;
 use crate::components::ui::sheet::{Sheet, SheetContent};
 pub use crate::components::ui::sheet::{
@@ -16,19 +15,14 @@ pub use crate::components::ui::sheet::{
     SheetTitle as DirectionalDrawerTitle, SheetTrigger as DirectionalDrawerTrigger,
 };
 
-/// The speed of a flick, in pixels per millisecond.
 const FLICK_VELOCITY: f64 = 0.11;
 
-/// The share of the panel a drag has to cover to close it.
 const DISMISS_FRACTION: f64 = 0.35;
 
-/// How far the pointer goes, in pixels, before a press becomes a drag.
 const DRAG_THRESHOLD: f64 = 6.0;
 
-/// How far the panel gives when it is pulled the other way.
 const WRONG_WAY_LIMIT: f64 = 28.0;
 
-/// The last stretch of the drag its speed is read from, in milliseconds.
 const VELOCITY_WINDOW: f64 = 100.0;
 
 const MAX_SAMPLES: usize = 12;
@@ -48,7 +42,6 @@ fn moves_across(side: DrawerSide) -> bool {
     matches!(side, DrawerSide::Left | DrawerSide::Right)
 }
 
-/// The way out: toward larger offsets or smaller ones.
 fn dismiss_sign_of(side: DrawerSide) -> f64 {
     match side {
         DrawerSide::Top | DrawerSide::Left => -1.0,
@@ -79,13 +72,11 @@ fn along(side: DrawerSide, x: f64, y: f64) -> f64 {
     y
 }
 
-/// The drag so far, positive toward the way out.
 fn travel_of(side: DrawerSide, delta_x: f64, delta_y: f64) -> f64 {
     let distance = along(side, delta_x, delta_y);
     distance * dismiss_sign_of(side)
 }
 
-/// The travel the panel shows: the wrong way, it resists more and more.
 fn dampened_travel(travel: f64) -> f64 {
     if travel >= 0.0 {
         return travel;
@@ -111,7 +102,6 @@ struct DragSample {
     time: f64,
 }
 
-/// The speed at the end of the drag, in pixels per millisecond.
 fn velocity_of(samples: &[DragSample]) -> f64 {
     let Some(latest) = samples.last() else {
         return 0.0;
@@ -129,7 +119,6 @@ fn velocity_of(samples: &[DragSample]) -> f64 {
     covered / elapsed
 }
 
-/// A drag in progress.
 struct DragSession {
     pointer_id: i32,
     start_x: f64,
@@ -139,7 +128,6 @@ struct DragSession {
     samples: Vec<DragSample>,
 }
 
-/// Whether the drag went far enough, or fast enough, to close the panel.
 fn should_dismiss(session: &DragSession) -> bool {
     let last = session.samples.last();
     let travel = last.map(|sample| sample.travel).unwrap_or_default();
@@ -166,18 +154,11 @@ impl DrawerContext {
     }
 }
 
-/// A sheet the person can also drag back to its edge.
 #[component]
 pub fn DirectionalDrawer(
-    /// Whether the drawer is open, for a drawer the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the drawer starts open.
-    #[prop(optional)]
-    default_open: bool,
-    /// Called with whether the drawer is open when it opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
     children: Children,
 ) -> impl IntoView {
     let own_open = RwSignal::new(default_open);
@@ -199,13 +180,9 @@ pub fn DirectionalDrawer(
     }
 }
 
-/// The panel. Dragged past a third of its size, or flicked, toward its
-/// edge, it closes; let go before that, it slides back.
 #[component]
 pub fn DirectionalDrawerContent(
-    /// The edge the drawer slides in from.
-    #[prop(into, optional)]
-    side: Signal<DrawerSide>,
+    #[prop(into, optional)] side: Signal<DrawerSide>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
@@ -226,14 +203,11 @@ pub fn DirectionalDrawerContent(
     }
 }
 
-/// The grip along the panel's inner edge, which makes the panel around it
-/// follow the pointer.
 #[component]
 fn DragGrip(side: DrawerSide) -> impl IntoView {
     let context = expect_context::<DrawerContext>();
     let should_reduce_motion = use_prefers_reduced_motion();
     let grip = NodeRef::<Span>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(panel) = grip.get().and_then(|grip| grip.parent_element()) else {
             return;
@@ -270,7 +244,6 @@ fn DragGrip(side: DrawerSide) -> impl IntoView {
     }
 }
 
-/// The panel under the pointer.
 #[derive(Clone, Copy)]
 struct PanelDrag {
     side: DrawerSide,
@@ -278,13 +251,10 @@ struct PanelDrag {
     should_reduce_motion: Signal<bool>,
     panel: StoredValue<HtmlElement, LocalStorage>,
     session: StoredValue<Option<DragSession>, LocalStorage>,
-    /// The slide back that plays, if any.
     snap: StoredValue<Option<JsValue>, LocalStorage>,
 }
 
 impl PanelDrag {
-    /// Whether the press starts on the panel, and on nothing that takes a
-    /// press itself.
     fn can_start(self, event: &PointerEvent) -> bool {
         let is_dragged = self.session.with_value(Option::is_some);
         let is_main_button = event.button() == 0;
@@ -407,7 +377,6 @@ impl PanelDrag {
     }
 }
 
-/// The pointer now belongs to the panel, and selects no text.
 fn start_dragging(panel: &HtmlElement, pointer_id: i32) {
     let _ = panel.set_pointer_capture(pointer_id);
     let selection = window().get_selection();
@@ -428,7 +397,6 @@ fn set(object: &Object, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// Calls the method `name` of `object`, if the page has it.
 fn call(object: &JsValue, name: &str, arguments: &Array) -> Option<JsValue> {
     let key = JsValue::from_str(name);
     let method = Reflect::get(object, &key).ok()?;

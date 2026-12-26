@@ -26,8 +26,6 @@ const SHELL: &str = "bg-card hairline-ring ring-foreground/12 has-[textarea:focu
 
 const FIELD: &str = "placeholder:text-muted-foreground/75 field-sizing-content max-h-[8lh] min-h-[2lh] resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
 
-/// The nudge of a refused request, as motion's `x` keyframes over 0.28
-/// seconds.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)"},{"transform":"translateX(-4px)"},{"transform":"translateX(4px)"},{"transform":"translateX(0px)"}]"#;
 
 const NUDGE_OPTIONS: &str = r#"{"duration":280,"easing":"ease-in-out"}"#;
@@ -101,12 +99,10 @@ fn nudge(element: &HtmlElement) {
     let _ = animate.call2(element, &keyframes, &options);
 }
 
-/// Why the composer refused, nudged each time it refuses again.
 #[component]
 fn HintLine(id: String, hint: Signal<Hint>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let line = NodeRef::<P>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = line.get() else {
             return;
@@ -125,8 +121,6 @@ fn HintLine(id: String, hint: Signal<Hint>) -> impl IntoView {
     }
 }
 
-/// Nothing is uploaded here: a picked file is only listed, by its name and
-/// its size.
 #[component]
 pub fn Composer(
     #[prop(into)] draft: Signal<String>,
@@ -309,7 +303,6 @@ pub fn Composer(
     }
 }
 
-/// Said in place of the composer on a session that only shows a summary.
 #[component]
 pub fn ReadOnlyNote(on_new_session: Callback<()>) -> impl IntoView {
     view! {

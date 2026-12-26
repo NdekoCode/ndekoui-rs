@@ -29,7 +29,6 @@ fn shown_text_of(is_final: bool, final_text: &str, rest_text: &str) -> String {
     rest_text.to_string()
 }
 
-/// One count, frame by frame.
 #[derive(Clone, Copy)]
 struct Count {
     options: NumberFormatOptions,
@@ -40,8 +39,6 @@ struct Count {
     has_counted: RwSignal<bool>,
 }
 
-/// Writes one frame of the count to the element, then asks for the next one, until the count is
-/// done or a newer run took over.
 fn count_frame(element: HtmlSpanElement, count: Count, started_at: Option<f64>) {
     request_animation_frame(move || {
         let current_run = count.runs.try_get_value();
@@ -66,17 +63,12 @@ fn count_frame(element: HtmlSpanElement, count: Count, started_at: Option<f64>) 
     });
 }
 
-/// A figure that counts up once. The text is written to the element on each frame, so nothing
-/// renders while it counts, and the final text is laid out invisibly so the figure never changes
-/// width.
 #[component]
 pub fn CountUp(
     value: f64,
     format: NumberFormatOptions,
     suffix: &'static str,
-    /// False until the figure is loaded: it reads zero, then counts up to its value once.
-    #[prop(into)]
-    is_loaded: Signal<bool>,
+    #[prop(into)] is_loaded: Signal<bool>,
     class: &'static str,
 ) -> impl IntoView {
     let live_ref = NodeRef::<Span>::new();
@@ -94,8 +86,6 @@ pub fn CountUp(
         let is_final = counted || is_reduced_and_loaded;
         shown_text_of(is_final, &shown_final, &rest_text)
     };
-    // Effects run after mount, and never on the server. A new run stops the last one, as
-    // React's cleanup cancels its frame.
     Effect::new(move |_| {
         let loaded = is_loaded.get();
         let counted = has_counted.get();

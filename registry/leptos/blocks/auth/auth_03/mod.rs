@@ -48,7 +48,6 @@ fn key_of(step: Step) -> &'static str {
     }
 }
 
-/// A dot that is neither the first nor the last character of the domain.
 fn has_inner_dot(domain: &str) -> bool {
     let characters: Vec<char> = domain.chars().collect();
     let count = characters.len();
@@ -59,7 +58,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains(&'.')
 }
 
-/// Text, an `@`, and a domain with a dot inside, with no space anywhere.
 fn is_email_like(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -117,9 +115,6 @@ fn focus_input(input_ref: NodeRef<InputElement>) {
     let _ = input.focus();
 }
 
-/// Reset a password: an email, a link sent to it with a countdown before it
-/// can be sent again, then a new password typed twice whose rules tick as it
-/// is typed.
 #[component]
 pub fn Auth03() -> impl IntoView {
     let step = RwSignal::new(Step::Request);
@@ -168,7 +163,6 @@ pub fn Auth03() -> impl IntoView {
     let is_password_ready =
         Signal::derive(move || password_rules.with(|rules| are_rules_met(rules)));
 
-    // The link is sent a moment after Send reset link.
     Effect::new(move |_| {
         if !is_sending.get() {
             return;
@@ -183,7 +177,6 @@ pub fn Auth03() -> impl IntoView {
         on_cleanup(move || timer.clear());
     });
 
-    // The password changes a moment after Change password.
     Effect::new(move |_| {
         if !is_changing.get() {
             return;
@@ -198,7 +191,6 @@ pub fn Auth03() -> impl IntoView {
         on_cleanup(move || timer.clear());
     });
 
-    // Link sent again reads for a moment, then the countdown shows.
     Effect::new(move |_| {
         if !is_resent.get() {
             return;
@@ -275,7 +267,6 @@ pub fn Auth03() -> impl IntoView {
     });
 
     let request_step = move || {
-        // A person who comes back to this step lands in the field.
         Effect::new(move |_| {
             let Some(input) = email_ref.get() else {
                 return;

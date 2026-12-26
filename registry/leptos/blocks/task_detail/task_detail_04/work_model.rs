@@ -7,7 +7,6 @@ use super::data::{
     CURRENT_USER_ID, NOW, PEOPLE, Person, Subtask, TEAM_KEY, TaskComment, WorkEvent, WorkEventKind,
 };
 
-/// The sub-tasks, comments and changes of the task, as the visit left them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct WorkState {
     pub subtasks: Vec<Subtask>,
@@ -15,7 +14,6 @@ pub struct WorkState {
     pub events: Vec<WorkEvent>,
 }
 
-/// A run of a comment's words: plain text, or a mention of a known person.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Segment {
     pub text: String,
@@ -28,7 +26,6 @@ const MINUTES_PER_DAY: i64 = 24 * MINUTES_PER_HOUR;
 
 const FIRST_FREE_NUMBER: u32 = 230;
 
-/// `2026-11-05`, the date at the start of an ISO text.
 const DATE_LENGTH: usize = 10;
 
 const HOUR_DIGITS: Range<usize> = 11..13;
@@ -41,7 +38,6 @@ const SHORT_MONTH_NAMES: [&str; 12] = [
 
 static CREATED_COUNT: AtomicU64 = AtomicU64::new(0);
 
-/// The order of what the visit adds, which all shares the same time.
 pub fn next_seq() -> u64 {
     let previous = CREATED_COUNT.fetch_add(1, Ordering::Relaxed);
     previous + 1
@@ -78,8 +74,6 @@ pub fn done_count_of(subtasks: &[Subtask]) -> usize {
     done.count()
 }
 
-/// A local date and time, as `parseISO` reads `2026-11-05T09:31:00` or
-/// `2026-11-07`.
 #[derive(Clone, Copy)]
 struct Moment {
     date: CalendarDate,
@@ -87,8 +81,6 @@ struct Moment {
     minute: u32,
 }
 
-/// The two digits of `iso` at `digits`: 0 for a text with no time, which
-/// `parseISO` reads as midnight.
 fn number_at(iso: &str, digits: Range<usize>) -> u32 {
     let Some(text) = iso.get(digits) else {
         return 0;
@@ -111,7 +103,6 @@ fn minutes_of_day(moment: Moment) -> i64 {
     hour_minutes + minute
 }
 
-/// `differenceInMinutes(later, earlier)`.
 fn minutes_from(earlier: Moment, later: Moment) -> i64 {
     let days = later.date.days_since(earlier.date);
     let later_minutes = minutes_of_day(later);
@@ -126,14 +117,12 @@ fn short_month_of(date: CalendarDate) -> &'static str {
     SHORT_MONTH_NAMES[index as usize]
 }
 
-/// `MMM d`: `Nov 5`.
 fn month_day_of(date: CalendarDate) -> String {
     let month = short_month_of(date);
     let day = date.day();
     format!("{month} {day}")
 }
 
-/// `differenceInCalendarDays(NOW, moment)`.
 fn days_before_now(moment: Moment) -> Option<i64> {
     let now = moment_of(NOW)?;
     let days = now.date.days_since(moment.date);
@@ -167,7 +156,6 @@ pub fn relative_time_of(iso: &str) -> String {
     label.unwrap_or_default()
 }
 
-/// `HH:mm`: `09:31`.
 pub fn clock_of(iso: &str) -> String {
     let Some(moment) = moment_of(iso) else {
         return String::new();
@@ -219,8 +207,6 @@ fn toggle_event_of(subtask: &Subtask) -> WorkEvent {
     }
 }
 
-/// A sub-task checked then unchecked in the same visit leaves one line in
-/// the log, not two.
 fn with_event(events: &[WorkEvent], event: WorkEvent) -> Vec<WorkEvent> {
     let others = events.iter().filter(|item| item.id != event.id);
     let mut next: Vec<WorkEvent> = others.cloned().collect();
@@ -315,7 +301,6 @@ pub fn with_comment(state: &WorkState, comment: TaskComment) -> WorkState {
     next
 }
 
-/// `@First Last` for each known person.
 fn mention_tokens() -> Vec<String> {
     let people = PEOPLE.iter();
     let tokens = people.map(|person| format!("@{}", person.name));
@@ -333,8 +318,6 @@ fn push_plain(segments: &mut Vec<Segment>, text: &str) {
     segments.push(segment);
 }
 
-/// Splits a comment into plain text and mentions of known people, written
-/// "@First Last".
 pub fn segments_of(text: &str) -> Vec<Segment> {
     let tokens = mention_tokens();
     let mut segments = Vec::new();

@@ -41,7 +41,6 @@ const OPEN_SURFACE: &str = "bg-card shadow-[0_1px_2px_rgb(0_0_0/0.05)] hairline-
 
 const INPUT: &str = "h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/75 md:text-[13px] [&::-webkit-search-cancel-button]:appearance-none";
 
-/// The search region, which holds the button while the search is closed.
 const REGION: &str = "[role=search]";
 
 fn surface_class_of(is_open: bool) -> String {
@@ -51,15 +50,12 @@ fn surface_class_of(is_open: bool) -> String {
     SURFACE.to_string()
 }
 
-/// The search region around the element an event happened on.
 fn region_of(event: &ev::KeyboardEvent) -> Option<Element> {
     let target = event.target()?;
     let element = target.dyn_into::<Element>().ok()?;
     element.closest(REGION).ok()?
 }
 
-/// Gives the focus back to the button of `region`, drawn again once the
-/// search closes.
 fn focus_open_button(region: &Element) {
     let Ok(Some(button)) = region.query_selector("button") else {
         return;
@@ -70,7 +66,6 @@ fn focus_open_button(region: &Element) {
     let _ = button.focus();
 }
 
-/// The closed search: a button that opens it.
 #[component]
 fn ClosedSearch(presence: PresenceRow, on_open: Callback<()>) -> impl IntoView {
     let presence = use_row_presence(presence, FADE_VARIANTS);
@@ -90,8 +85,6 @@ fn ClosedSearch(presence: PresenceRow, on_open: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The open search: a field that takes the focus as it appears, closes on
-/// Escape and closes when it loses the focus empty.
 #[component]
 fn OpenSearch(
     presence: PresenceRow,
@@ -145,7 +138,6 @@ fn OpenSearch(
     }
 }
 
-/// The row of the swap: the open field or the closed button.
 fn search_row_of(
     is_open_row: bool,
     presence: PresenceRow,
@@ -159,8 +151,6 @@ fn search_row_of(
     view! { <ClosedSearch presence=presence on_open=open_search /> }.into_any()
 }
 
-/// A search button that widens into a search field, and back once the
-/// field is left empty or Escape is pressed.
 #[component]
 pub fn ExpandableSearch() -> impl IntoView {
     let is_open = RwSignal::new(false);

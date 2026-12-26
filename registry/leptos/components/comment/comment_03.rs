@@ -232,7 +232,6 @@ fn picker_button_class_of(is_mine: bool) -> String {
     PICKER_BUTTON.to_string()
 }
 
-/// The reaction `id` names, or the one the chip showed last once it is gone.
 fn held_reaction_of(
     previous: Option<&Reaction>,
     reactions: &[Reaction],
@@ -362,8 +361,6 @@ fn ReactionPicker(
     }
 }
 
-/// A comment with reaction chips that count who reacted, and a picker to
-/// add one; the chips open, close and slide into place.
 #[component]
 pub fn Comment03() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -371,8 +368,6 @@ pub fn Comment03() -> impl IntoView {
     let reactions = RwSignal::new(first_reactions());
     let drawn = RwSignal::new(reactions.get_untracked());
     let slide = use_layout_slide();
-    // Effects run after mount, and never on the server. The chips are
-    // measured before the page shows the new list, then slide there.
     Effect::new(move |_| {
         let next = reactions.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);

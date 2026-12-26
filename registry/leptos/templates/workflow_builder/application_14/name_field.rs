@@ -10,7 +10,6 @@ const NAME_BUTTON: &str = "group/name hover:bg-foreground/5 focus-visible:ring-r
 
 const PENCIL: &str = "text-muted-foreground size-3 shrink-0 opacity-0 transition-opacity duration-150 group-hover/name:opacity-100 group-focus-visible/name:opacity-100";
 
-/// The trimmed name when it says something new, else None.
 fn new_name_of(next: &str, value: &str) -> Option<String> {
     let name = next.trim();
     let is_filled = !name.is_empty();
@@ -21,13 +20,10 @@ fn new_name_of(next: &str, value: &str) -> Option<String> {
     Some(name.to_string())
 }
 
-/// A name edited where it stands: Enter keeps it, Escape gives it up, leaving the field keeps it.
 #[component]
 pub fn RenameInput(
     #[prop(into)] value: String,
     #[prop(into)] label: String,
-    /// The name is None when nothing changed. The flag tells a key ended the edit, so the focus has
-    /// to be put back.
     on_settle: Callback<(Option<String>, bool)>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
@@ -35,8 +31,6 @@ pub fn RenameInput(
     let saved = StoredValue::new(value);
     let is_settled = StoredValue::new(false);
     let input_ref = NodeRef::<html::Input>::new();
-    // The field leaves the page when a key settles it, which blurs it: only the first of the two
-    // counts.
     let settle = move |next: String, is_from_key: bool| {
         if is_settled.get_value() {
             return;
@@ -71,7 +65,6 @@ pub fn RenameInput(
         };
         input.select();
     };
-    // Effects run after mount, and never on the server: the field takes the focus as it appears.
     Effect::new(move |_| {
         let Some(input) = input_ref.get() else {
             return;
@@ -109,12 +102,8 @@ fn focus_later(button_ref: NodeRef<html::Button>) {
 #[component]
 pub fn NameField(
     #[prop(into)] value: Signal<String>,
-    /// The name of the field: "Workflow name".
-    #[prop(into)]
-    label: String,
-    /// What the button does, before the name: "Rename the workflow".
-    #[prop(into)]
-    action: String,
+    #[prop(into)] label: String,
+    #[prop(into)] action: String,
     on_rename: Callback<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {

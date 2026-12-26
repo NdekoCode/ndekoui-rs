@@ -39,8 +39,6 @@ use self::session_header::{SessionHeader, status_word_of};
 use self::sessions_sidebar::{SessionsSidebar, rows_of};
 use self::thread::Thread;
 
-/// The width of the `@3xl` container variant: under it the sessions live in
-/// a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const MAIN: &str = "bg-background @3xl:hairline-ring @3xl:ring-border flex min-w-0 flex-1 flex-col overflow-clip @3xl:rounded-xl @3xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -102,8 +100,6 @@ fn found_in(root: NodeRef<Div>, selector: &str) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || {
         let Some(target) = found_in(root, selector) else {
@@ -113,9 +109,6 @@ fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     });
 }
 
-/// An agent workspace: past sessions on the side, and a session where a
-/// person attaches files, picks the tools and the effort, queues follow-ups
-/// and allows or denies what the agent asks. Nothing calls a network.
 #[component]
 pub fn Application06() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());
@@ -179,8 +172,6 @@ pub fn Application06() -> impl IntoView {
         }
         act.run(WorkspaceAction::Sent);
     });
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = Callback::new(move |decision: Decision| {
         act.run(WorkspaceAction::Decided(decision));
         focus_later(node_ref, "[data-request]");

@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use leptos::context::Provider;
@@ -14,7 +13,6 @@ const TRIGGER: &str = "bg-foreground/[0.06] text-muted-foreground hover:bg-foreg
 const TRIGGER_WITH_MARK: &str = "ps-0.5 pe-2";
 const CARD_LINK: &str = "focus-visible:ring-ring/25 flex flex-col gap-1.5 rounded-xl p-3 outline-none focus-visible:ring-[3px]";
 
-/// The cited page, shared by the parts of a [`Source`].
 #[derive(Clone, Copy)]
 struct SourceContext {
     href: Signal<String>,
@@ -25,8 +23,6 @@ fn use_source_context() -> SourceContext {
     use_context::<SourceContext>().expect("Source parts must be used within a Source")
 }
 
-/// The host of `href`, or its last path segment when it is not a full
-/// address.
 fn host_of(href: &str) -> String {
     let parsed = parsed_host(href);
     if let Some(host) = parsed {
@@ -40,7 +36,6 @@ fn host_of(href: &str) -> String {
     last_segment.to_owned()
 }
 
-/// The host of an absolute address, lowercased, without its user or port.
 fn parsed_host(href: &str) -> Option<String> {
     let (scheme, rest) = href.split_once(':')?;
     let mut scheme_chars = scheme.chars();
@@ -81,22 +76,17 @@ fn host_without_port(host_and_port: &str) -> &str {
     }
 }
 
-/// The site's name, the host without its `www.`.
 fn domain_of(href: &str) -> String {
     let host = host_of(href);
     let without_www = host.strip_prefix("www.").unwrap_or(&host);
     without_www.to_owned()
 }
 
-/// A cited page: a pill that previews the page's title and summary after
-/// a short pause.
 #[component]
 pub fn Source(#[prop(into)] href: Signal<String>, children: Children) -> impl IntoView {
     let domain = Memo::new(move |_| href.with(|href| domain_of(href)));
     let source = SourceContext { href, domain };
 
-    // The provider gives each source its own owner, so two sources side by
-    // side keep their own page and their own card.
     view! {
         <Provider value=source>
             <HoverCard>{children()}</HoverCard>
@@ -104,8 +94,6 @@ pub fn Source(#[prop(into)] href: Signal<String>, children: Children) -> impl In
     }
 }
 
-/// A mark drawn from the name of the site, so citing a page never loads
-/// anything from it.
 #[component]
 pub fn SourceMark(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let source = use_source_context();
@@ -118,7 +106,6 @@ pub fn SourceMark(#[prop(into, optional)] class: MaybeProp<String>) -> impl Into
     view! { <CompanyMark seed=source.domain class=classes /> }
 }
 
-/// The pill's extra padding when it draws the site's mark.
 fn mark_classes_of(show_mark: bool) -> &'static str {
     if show_mark {
         return TRIGGER_WITH_MARK;
@@ -126,15 +113,10 @@ fn mark_classes_of(show_mark: bool) -> &'static str {
     ""
 }
 
-/// The pill in the text: the citation's number, or the site's name.
 #[component]
 pub fn SourceTrigger(
-    /// What the pill says, the site's name by default.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
-    /// Draws the site's mark before the label.
-    #[prop(optional)]
-    show_mark: bool,
+    #[prop(into, optional)] label: MaybeProp<String>,
+    #[prop(optional)] show_mark: bool,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let source = use_source_context();
@@ -165,7 +147,6 @@ pub fn SourceTrigger(
     }
 }
 
-/// The card: the site, the page's title and its summary, as one link.
 #[component]
 pub fn SourceContent(
     #[prop(into)] title: Signal<String>,

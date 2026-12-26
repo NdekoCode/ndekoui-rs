@@ -11,7 +11,6 @@ struct Point {
     y: f64,
 }
 
-/// The beam in its container's box, in pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct BeamGeometry {
     width: f64,
@@ -20,10 +19,8 @@ struct BeamGeometry {
     end: Point,
 }
 
-/// The length of the light, as a share of the beam.
 const HEAD_LENGTH: f64 = 0.35;
 
-/// The easing of the travel, then of the rest after it, as SVG writes them.
 const TRAVEL_SPLINES: &str = "0.77 0 0.175 1;0 0 1 1";
 
 const BEAM_CLASS: &str = "pointer-events-none absolute inset-0 size-full";
@@ -45,7 +42,6 @@ fn shifted_of(point: Point, offset: Point) -> Point {
     }
 }
 
-/// The curve from `start` to `end`, bent `curvature` pixels to its side.
 fn curved_path_of(start: Point, end: Point, curvature: f64) -> String {
     let delta_x = end.x - start.x;
     let delta_y = end.y - start.y;
@@ -69,7 +65,6 @@ fn point_along(start: Point, end: Point, progress: f64) -> Point {
     }
 }
 
-/// Where each end of the light goes: its tail, then its head.
 struct Travel {
     tail_from: Point,
     tail_to: Point,
@@ -91,8 +86,6 @@ fn travel_of(geometry: &BeamGeometry, reverse: bool) -> Travel {
     }
 }
 
-/// How the light goes along the beam, as SVG times it: one round is the
-/// travel, then the rest at its end.
 #[derive(Clone)]
 struct BeamTiming {
     round: String,
@@ -110,7 +103,6 @@ fn timing_of(duration: f64, delay: f64, repeat_delay: f64) -> BeamTiming {
     }
 }
 
-/// One coordinate of the light, from `from` to `to` in each round.
 fn moving(
     attribute: &'static str,
     from: impl Fn() -> f64 + Send + Sync + 'static,
@@ -142,45 +134,20 @@ fn moving(
     }
 }
 
-/// A line between two elements of a container, with a light that travels
-/// along it. The container must be positioned. The beam follows the
-/// elements as they move with the layout. Its light stops off screen, and
-/// under reduced motion only the line stays.
 #[component]
 pub fn AnimatedBeam(
-    /// The box the beam is drawn in, around both elements.
     container_ref: NodeRef<Div>,
-    /// The element the beam starts from.
     from_ref: NodeRef<Div>,
-    /// The element the beam goes to.
     to_ref: NodeRef<Div>,
-    /// How far the beam bends to its side, in pixels.
-    #[prop(optional)]
-    curvature: f64,
-    /// Sends the light the other way.
-    #[prop(optional)]
-    reverse: bool,
-    /// One travel, in seconds.
-    #[prop(default = 3.0)]
-    duration: f64,
-    /// The wait before the first travel, in seconds.
-    #[prop(optional)]
-    delay: f64,
-    /// The rest between two travels, in seconds.
-    #[prop(default = 1.0)]
-    repeat_delay: f64,
-    /// Moves the start sideways, in pixels from the element's centre.
-    #[prop(optional)]
-    start_x_offset: f64,
-    /// Moves the start down, in pixels from the element's centre.
-    #[prop(optional)]
-    start_y_offset: f64,
-    /// Moves the end sideways, in pixels from the element's centre.
-    #[prop(optional)]
-    end_x_offset: f64,
-    /// Moves the end down, in pixels from the element's centre.
-    #[prop(optional)]
-    end_y_offset: f64,
+    #[prop(optional)] curvature: f64,
+    #[prop(optional)] reverse: bool,
+    #[prop(default = 3.0)] duration: f64,
+    #[prop(optional)] delay: f64,
+    #[prop(default = 1.0)] repeat_delay: f64,
+    #[prop(optional)] start_x_offset: f64,
+    #[prop(optional)] start_y_offset: f64,
+    #[prop(optional)] end_x_offset: f64,
+    #[prop(optional)] end_y_offset: f64,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let prefers_reduced_motion = use_prefers_reduced_motion();
@@ -196,7 +163,6 @@ pub fn AnimatedBeam(
         x: end_x_offset,
         y: end_y_offset,
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(container) = container_ref.get() else {
             return;
@@ -310,7 +276,6 @@ pub fn AnimatedBeam(
     }
 }
 
-/// The size of a `BeamNode`.
 #[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BeamNodeSize {
@@ -330,7 +295,6 @@ impl BeamNodeSize {
     }
 }
 
-/// What a `BeamNode` is made of.
 #[allow(dead_code, reason = "an app uses only some of the materials")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BeamNodeMaterial {
@@ -352,15 +316,10 @@ impl BeamNodeMaterial {
 
 const NODE_CLASS: &str = "relative z-10 grid shrink-0 place-items-center";
 
-/// A tile for an icon, for beams to start from and go to.
 #[component]
 pub fn BeamNode(
-    /// The tile's element, which an `AnimatedBeam` finds it by.
-    #[prop(optional)]
-    node_ref: NodeRef<Div>,
-    /// What the tile is made of.
-    #[prop(optional)]
-    material: BeamNodeMaterial,
+    #[prop(optional)] node_ref: NodeRef<Div>,
+    #[prop(optional)] material: BeamNodeMaterial,
     #[prop(optional)] size: BeamNodeSize,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,

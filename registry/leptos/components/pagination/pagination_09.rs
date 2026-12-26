@@ -69,8 +69,6 @@ fn href_of(page: i64) -> String {
     format!("#/page/{page}")
 }
 
-/// How many pages the results fill at `page_size` a page, the last one
-/// maybe partly.
 fn total_pages_of(page_size: i64) -> i64 {
     let whole_pages = TOTAL_RESULTS / page_size;
     let has_rest = TOTAL_RESULTS % page_size > 0;
@@ -80,12 +78,10 @@ fn total_pages_of(page_size: i64) -> i64 {
     whole_pages
 }
 
-/// The label the trigger shows for one row's value.
 fn page_size_item_label(row: &PageSize) -> ItemLabel {
     ItemLabel::new(row.value.to_string(), row.label)
 }
 
-/// The labels the trigger shows for the values of `PAGE_SIZES`.
 fn page_sizes_item_labels() -> Vec<ItemLabel> {
     PAGE_SIZES.iter().map(page_size_item_label).collect()
 }
@@ -96,16 +92,12 @@ fn page_size_of(size: &'static PageSize) -> impl IntoView + use<> {
     view! { <SelectItem value=value>{text}</SelectItem> }
 }
 
-/// The pill behind the current page, travelling to the next current page
-/// as a `layoutId` does.
 #[component]
 fn CurrentPill(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() class=CURRENT_PILL></span> }
 }
 
-/// Page links between a rolling page count and a page size select; a new
-/// page size goes back to the first page.
 #[component]
 pub fn Pagination09() -> impl IntoView {
     let page_size = RwSignal::new(FIRST_PAGE_SIZE);

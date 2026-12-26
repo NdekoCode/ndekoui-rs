@@ -21,13 +21,11 @@ pub enum InspectorTab {
     Run,
 }
 
-/// One line in the tool bar about what just happened, with a way back when there is one.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Notice {
     pub token: u32,
     pub text: String,
     pub can_undo: bool,
-    /// The step an Undo brings back, so it is selected again.
     pub restores_id: Option<String>,
 }
 
@@ -37,7 +35,6 @@ pub enum SaveStatus {
     Saving,
 }
 
-/// `at` is None for the save the sample data starts from: it reads "Saved 2 min ago" and never ticks.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct SaveState {
     pub status: SaveStatus,
@@ -50,7 +47,6 @@ pub struct RunTotals {
     pub cost_usd: f64,
 }
 
-/// A moment of a run the script waits for: the reply starts to stream, or the run has nothing left to play.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Cue {
     Reply,
@@ -60,9 +56,7 @@ pub enum Cue {
 #[derive(Clone, PartialEq, Debug)]
 pub struct BuilderState {
     pub workflow: Workflow,
-    /// The flow as it was last saved: what Reset gives back, and what "unsaved" is measured against.
     pub saved_workflow: Workflow,
-    /// The flow as it was when Save was pressed. A change made while it saves stays unsaved.
     pub saving_workflow: Option<Workflow>,
     pub save: SaveState,
     pub is_live: bool,
@@ -70,10 +64,8 @@ pub struct BuilderState {
     pub future: Vec<Workflow>,
     pub last_edit_key: Option<String>,
     pub selected_id: Option<String>,
-    /// The step that was just added: it grows into place and its edges draw themselves.
     pub arrived_id: Option<String>,
     pub tab: InspectorTab,
-    /// The inspector goes to the step that streams, until a person picks a step or a tab themselves.
     pub is_following_run: bool,
     pub run: Run,
     pub last_run: Option<RunTotals>,
@@ -186,7 +178,6 @@ pub enum BuilderAction {
     },
 }
 
-/// `INITIAL`.
 pub fn initial() -> BuilderState {
     BuilderState {
         workflow: workflow(),
@@ -215,12 +206,10 @@ pub fn initial() -> BuilderState {
     }
 }
 
-/// Read by content: a Reset, or an edit that puts back what was saved, leaves nothing to save.
 pub fn has_unsaved_changes(state: &BuilderState) -> bool {
     state.workflow != state.saved_workflow
 }
 
-/// A pick breaks the run of edits that continue one another: typing again later is another step of the history.
 fn selected(state: &BuilderState, id: Option<&str>) -> BuilderState {
     BuilderState {
         selected_id: id.map(str::to_string),
@@ -278,7 +267,6 @@ fn publish_line_of(is_live: bool) -> &'static str {
     DRAFT_LINE
 }
 
-/// Going live or back to draft is confirmed in words, in the tool bar and to a screen reader.
 fn published(state: &BuilderState, is_live: bool) -> BuilderState {
     if is_live == state.is_live {
         return state.clone();
@@ -325,7 +313,6 @@ fn spoken_after(before: &str, spoken: &str) -> String {
     spoken.to_string()
 }
 
-/// What a beat of the run changes around it: the inspector follows a step that streams, and a finished run leaves its totals.
 fn with_outcome(state: &BuilderState, outcome: Outcome) -> BuilderState {
     let run = outcome.run;
     let is_new_stream = run.streaming_id != state.run.streaming_id;
@@ -395,11 +382,8 @@ pub fn is_cue_open(state: &BuilderState, cue: Cue) -> bool {
     false
 }
 
-/// More beats than any run of the sample flow has: the walk to a cue always ends.
 const CUE_BEAT_LIMIT: usize = 200;
 
-/// Live, the script waits for a cue and this only counts it. When the resting state is worked out
-/// no clock plays the run, so the run is walked here up to the cue.
 fn cue_passed(state: &BuilderState, cue: Cue) -> BuilderState {
     let mut next = state.clone();
     for _ in 0..CUE_BEAT_LIMIT {

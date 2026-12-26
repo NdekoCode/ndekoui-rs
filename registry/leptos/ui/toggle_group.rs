@@ -25,8 +25,6 @@ const GROUP: &str = "inline-flex w-fit items-center gap-0.5 data-[orientation=ve
 
 const TRAVELLING_GROUP: &str = "isolate";
 
-/// What the items read of their group: its look, and the indicator that
-/// travels to the pressed item.
 #[derive(Clone, Copy)]
 struct ToggleGroupStyle {
     variant: Signal<ToggleVariant>,
@@ -64,18 +62,13 @@ fn travelling_group_class(should_travel: bool) -> &'static str {
     ""
 }
 
-/// Toggles that share one value: a layout switch, a set of filters.
 #[component]
 pub fn ToggleGroup(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] variant: Signal<ToggleVariant>,
     #[prop(into, optional)] size: Signal<ToggleSize>,
-    /// Slides one shared indicator to the pressed item. For groups where one item is pressed at a time; ignored with `multiple`.
-    #[prop(optional)]
-    travel: bool,
-    /// Classes of the travelling indicator, for a raised thumb instead of the flat tint.
-    #[prop(into, optional)]
-    indicator_class: MaybeProp<String>,
+    #[prop(optional)] travel: bool,
+    #[prop(into, optional)] indicator_class: MaybeProp<String>,
     #[prop(into, optional)] multiple: Signal<bool>,
     #[prop(into, optional)] value: MaybeProp<Vec<String>>,
     #[prop(optional)] default_value: Vec<String>,
@@ -126,7 +119,6 @@ pub fn ToggleGroup(
     }
 }
 
-/// The group's look, or a toggle's own look outside a group.
 fn group_style() -> Option<ToggleGroupStyle> {
     use_context::<ToggleGroupStyle>()
 }
@@ -152,8 +144,6 @@ fn group_travels(style: Option<ToggleGroupStyle>) -> bool {
     style.travels.get()
 }
 
-/// The classes an item adds to the toggle's: a travelling item leaves its
-/// pressed tint to the indicator.
 fn item_class_of(is_travelling: bool, class: &str) -> String {
     if is_travelling {
         return cn(&[TRAVELLING_ITEM, class]);
@@ -213,8 +203,6 @@ pub fn ToggleGroupItem(
     }
 }
 
-/// Draws the travelling indicator in the pressed item of a travelling
-/// group, before the item's own content.
 #[component]
 fn IndicatorSlot(
     style: Option<ToggleGroupStyle>,

@@ -7,8 +7,6 @@ use crate::components::ui::replay_button::ReplayButton;
 
 use super::data::PAGE;
 
-/// The title of the overview, the workspace and the week, then the note on
-/// the figures, Replay once the round is over, and the way to the requests.
 #[component]
 pub fn PageHeader(
     #[prop(into)] workspace_name: Signal<&'static str>,

@@ -52,7 +52,6 @@ fn question_of(question: &Question) -> impl IntoView + use<> {
     }
 }
 
-/// Each question on its own card, the chevron before the text.
 #[component]
 pub fn Accordion13() -> impl IntoView {
     let questions = move || {

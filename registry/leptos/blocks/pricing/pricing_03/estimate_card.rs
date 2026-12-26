@@ -21,11 +21,8 @@ use super::pricing_model::{
 
 const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex flex-col rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The card's only link: the start, where the focus goes after the fix.
 const START_LINK: &str = "a";
 
-/// The amount keeps its place while its digits roll; only a change of
-/// period rolls the words around it.
 fn billing_words_of(period: BillingPeriod, yearly_bill: Signal<f64>) -> Vec<WordRollWord> {
     if period == BillingPeriod::Monthly {
         return vec!["Billed".into(), "every".into(), "month".into()];
@@ -45,7 +42,6 @@ fn billing_words_of(period: BillingPeriod, yearly_bill: Signal<f64>) -> Vec<Word
     ]
 }
 
-/// The notice that shows, or the last one while it folds away.
 fn kept_notice_of(
     current: Option<CapNotice>,
     last: Option<&Option<CapNotice>>,
@@ -57,7 +53,6 @@ fn kept_notice_of(
     *last
 }
 
-/// Puts the focus on the card's start link.
 fn focus_start(card: NodeRef<html::Section>) {
     let Some(card) = card.get_untracked() else {
         return;
@@ -118,8 +113,6 @@ fn Notice(notice: CapNotice, is_fix_pressed: Signal<bool>, on_fix: Callback<()>)
     }
 }
 
-/// The month on the plan that fits, line by line, with the seat-cap notice
-/// and its fix.
 #[component]
 pub fn EstimateCard(
     #[prop(into)] estimate: Signal<Estimate>,
@@ -157,8 +150,6 @@ pub fn EstimateCard(
     let yearly_bill = Signal::derive(move || estimate.with(yearly_seat_bill_of));
     let billing_words = Signal::derive(move || billing_words_of(period.get(), yearly_bill));
     let period_order = Signal::derive(move || period_order_of(period.get()));
-    // The fix folds the notice away with the button that was pressed: the
-    // focus goes on to the next action.
     let fix_by_hand = Callback::new(move |()| {
         on_fix.run(());
         focus_start(card);

@@ -29,7 +29,6 @@ fn step_of(step: usize) -> impl IntoView + use<> {
     }
 }
 
-/// A finished step swaps its number for a check.
 #[component]
 pub fn Stepper02() -> impl IntoView {
     let steps = move || {

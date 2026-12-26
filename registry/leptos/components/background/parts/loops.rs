@@ -12,9 +12,6 @@ const PAUSE: &str = "pause";
 const CANCEL: &str = "cancel";
 const FINISH: &str = "finish";
 
-/// Endless animations that run only while their host shows. Off screen
-/// and in a hidden tab they are paused: they keep their place and ask for
-/// no frame. They go away with the host.
 #[derive(Clone, Copy)]
 pub struct Loops {
     running: StoredValue<Vec<JsValue>, LocalStorage>,
@@ -22,8 +19,6 @@ pub struct Loops {
 }
 
 impl Loops {
-    /// Cancels the animations the host ran, and runs `started` in their
-    /// place, paused until the host shows.
     pub fn replace(&self, started: Vec<JsValue>) {
         let is_showing = self.is_showing.get_untracked();
         hold_or_play(&started, is_showing);
@@ -34,13 +29,11 @@ impl Loops {
         call_each(&stopped, CANCEL);
     }
 
-    /// Whether the host shows.
     pub fn is_showing(&self) -> Signal<bool> {
         self.is_showing
     }
 }
 
-/// The endless animations of the host `host` holds, as `runWhileShowing`.
 pub fn use_loops<E>(host: NodeRef<E>) -> Loops
 where
     E: ElementType,
@@ -48,7 +41,6 @@ where
 {
     let is_showing = use_showing(host);
     let running = StoredValue::new_local(Vec::<JsValue>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let showing = is_showing.get();
         running.with_value(|running| hold_or_play(running, showing));
@@ -76,7 +68,6 @@ fn hold_or_play(animations: &[JsValue], is_showing: bool) {
     call_each(animations, name);
 }
 
-/// The method `name` of `object`, when it has one.
 pub fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
@@ -97,9 +88,6 @@ fn set_value(object: &Object, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON. `forever`
-/// repeats it without end, as `iterations: Infinity`, which JSON cannot
-/// write. It is `None` when the page refuses them.
 pub fn animate(
     element: &Element,
     keyframes: &str,
@@ -117,7 +105,6 @@ pub fn animate(
     animate.call2(element, &keyframes, &options).ok()
 }
 
-/// The prototype of the page's CSS transitions.
 fn transition_prototype() -> Option<Object> {
     let global = js_sys::global();
     let name = JsValue::from_str("CSSTransition");
@@ -127,9 +114,6 @@ fn transition_prototype() -> Option<Object> {
     prototype.dyn_into::<Object>().ok()
 }
 
-/// Lands every transition still running under `host` at its end value. A
-/// transition asks for frames until it ends, on screen or not, and a host
-/// that stops showing must ask for none.
 pub fn land_transitions(host: &Element) {
     let Some(get_animations) = method_of(host, "getAnimations") else {
         return;

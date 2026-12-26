@@ -32,7 +32,6 @@ fn key_of_update(update: &&'static IncidentUpdate) -> UpdateKind {
     update.kind
 }
 
-/// The updates that are out, newest first.
 fn newest_first_of(
     incident: &'static Incident,
     updates_out: usize,
@@ -43,7 +42,6 @@ fn newest_first_of(
     newest_first.collect()
 }
 
-/// One update of an incident on its timeline. The oldest one ends the line.
 #[component]
 fn UpdateItem(
     update: &'static IncidentUpdate,
@@ -83,7 +81,6 @@ fn UpdateItem(
     }
 }
 
-/// An incident with the updates that are out, the newest on top.
 #[component]
 fn IncidentCard(
     incident: &'static Incident,
@@ -118,15 +115,12 @@ fn IncidentCard(
     }
 }
 
-/// The live incident, once it has started, above the past ones.
 #[component]
 pub fn Incidents(#[prop(into)] live_updates_out: Signal<usize>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let row_motion = Signal::derive(move || row_presence_of(should_reduce_motion.get()));
     let has_live = Signal::derive(move || live_updates_out.get() > 0);
     let live = use_presence(has_live, row_motion);
-    // A leaving card keeps the updates it showed, as React keeps the last
-    // render of a leaving element.
     let kept_out = Memo::new(move |previous: Option<&usize>| {
         let current = live_updates_out.get();
         let kept = previous.copied().unwrap_or(0);

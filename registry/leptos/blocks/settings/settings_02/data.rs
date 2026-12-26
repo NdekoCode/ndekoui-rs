@@ -4,20 +4,15 @@ use ndekoui_leptos::icons::{Icon, MailIcon, MonitorIcon, SmartphoneIcon};
 
 use super::settings_kit::{ChoiceOption, SettingsValues};
 
-/// One of the three channels: `email`, `push` or `desktop`.
 pub type ChannelId = &'static str;
 
-/// The name of a value the page saves.
 pub type NotificationKey = &'static str;
 
-/// The name of a value a switch turns on or off.
 pub type SwitchKey = &'static str;
 
-/// What the page edits: the switches by name, how emails are grouped and the quiet hours.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NotificationValues {
     pub switches: BTreeMap<SwitchKey, bool>,
-    /// `instant`, `hourly` or `daily`.
     pub email_delivery: &'static str,
     pub quiet_from: &'static str,
     pub quiet_to: &'static str,
@@ -76,7 +71,6 @@ const INITIAL_SWITCHES: [(SwitchKey, bool); 20] = [
     ("desktopPreview", true),
 ];
 
-/// The settings as they were last saved, when the page opens.
 pub fn initial_notifications() -> NotificationValues {
     let switches = BTreeMap::from(INITIAL_SWITCHES);
     NotificationValues {
@@ -272,7 +266,6 @@ pub const DELIVERIES: &[ChoiceOption] = &[
     },
 ];
 
-/// The line under the delivery choice, for `delivery`.
 pub fn delivery_line_of(delivery: &str) -> &'static str {
     match delivery {
         "instant" => "One email per notification, as it happens",

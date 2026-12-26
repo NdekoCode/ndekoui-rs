@@ -13,25 +13,18 @@ use self::data::HERO;
 use self::product_view::ProductView;
 use self::tilt_frame::TiltFrame;
 
-/// The stretch of scroll, past the top of the hero, that lays the product
-/// view flat.
 const FLATTEN_SPAN_PX: f64 = 240.0;
 
-/// 0 while the top of the hero meets the top of the page, 1 once the page
-/// scrolled `FLATTEN_SPAN_PX` past it.
 fn progress_of(section_top: f64) -> f64 {
     let scrolled = -section_top;
     let progress = scrolled / FLATTEN_SPAN_PX;
     progress.clamp(0.0, 1.0)
 }
 
-/// A centred title and two actions over the product itself, tilted back
-/// in 3D and laid flat as the page scrolls, playing its own demonstration.
 #[component]
 pub fn Heroes05() -> impl IntoView {
     let section_ref = NodeRef::<html::Section>::new();
     let progress = RwSignal::new(0.0_f64);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let measure = move || {
             let Some(section) = section_ref.get_untracked() else {

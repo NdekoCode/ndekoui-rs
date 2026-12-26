@@ -133,7 +133,6 @@ fn PromiseRow(item: Commitment, is_done: Signal<bool>, on_toggle: Callback<()>) 
     }
 }
 
-/// One promise of the list, entering, at rest or leaving.
 #[component]
 fn PromiseItem(
     item: Commitment,
@@ -154,8 +153,6 @@ fn PromiseItem(
     }
 }
 
-/// The promises of the week: a new one lands on the list, and the done ones
-/// tick off.
 #[component]
 pub fn NotesDemo() -> impl IntoView {
     let state = RwSignal::new(first());

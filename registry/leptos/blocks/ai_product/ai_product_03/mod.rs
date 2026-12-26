@@ -82,16 +82,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// A leads table an agent enriches row by row: it lights the lead it works
-/// on, shimmers the cell it fetches and settles each value as it lands,
-/// while the person searches, filters by status and owner, sorts, selects
-/// and turns pages.
 #[component]
 pub fn AiProduct03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -150,8 +144,6 @@ pub fn AiProduct03() -> impl IntoView {
     let on_query = Callback::new(move |text: String| act.run(LeadsAction::QueryTyped(text)));
     let on_status = Callback::new(move |picked| act.run(LeadsAction::StatusPicked(picked)));
     let on_owner = Callback::new(move |picked| act.run(LeadsAction::OwnerPicked(picked)));
-    // The button of the empty state leaves with it, so the focus goes back
-    // to the search field.
     let act_on_table = Callback::new(move |action: LeadsAction| {
         let clears_filters = action == LeadsAction::FiltersCleared;
         act.run(action);

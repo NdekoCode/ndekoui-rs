@@ -9,11 +9,8 @@ use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 const FRAME: &str =
     "bg-foreground/[0.02] relative isolate overflow-hidden rounded-2xl p-5 @md:p-10";
 
-/// How much of the frame shows before the pattern drifts.
 const IN_VIEW_AMOUNT: f64 = 0.2;
 
-/// The zigzag tile: 16 by 10, drifting one whole tile to the side, so each
-/// loop ends exactly where it began.
 const TILE_WIDTH: &str = "16";
 
 const TILE_HEIGHT: &str = "10";
@@ -22,15 +19,11 @@ const ZIGZAG: &str = "M0 7.5 4 2.5 8 7.5 12 2.5 16 7.5";
 
 const HAIRLINE: &str = "stroke-width:var(--hairline, 1px)";
 
-/// The layer reaches one tile past the left edge, so the drift never
-/// uncovers a corner.
 const LAYER_STYLE: &str = "top:0;left:-16px;right:0;bottom:0";
 
 const DRIFT_FRAMES: &str =
     r#"[{"transform":"translate(0px, 0px)"},{"transform":"translate(16px, 0px)"}]"#;
 
-/// The time the pattern takes to drift by one tile, slow enough to read as
-/// a texture.
 const DRIFT_OPTIONS: &str = r#"{"duration":3200,"easing":"linear"}"#;
 
 const PLAY: &str = "play";
@@ -39,7 +32,6 @@ const PAUSE: &str = "pause";
 
 const CANCEL: &str = "cancel";
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
@@ -53,8 +45,6 @@ fn call(object: &JsValue, name: &str) {
     let _ = method.call0(object);
 }
 
-/// `element.animate(frames, { duration, iterations: Infinity, easing })`.
-/// It is `None` when the page refuses it.
 fn drift_of(element: &Element) -> Option<JsValue> {
     let frames = JSON::parse(DRIFT_FRAMES).ok()?;
     let options = JSON::parse(DRIFT_OPTIONS).ok()?;
@@ -81,12 +71,8 @@ fn cancel_drift(animation: StoredValue<Option<JsValue>, LocalStorage>) {
     call(&stopped, CANCEL);
 }
 
-/// One Web Animation on the transform of the layer, made once and only
-/// paused or played: it runs on the compositor while the frame is on
-/// screen and stays where it stopped when it leaves.
 fn use_drift(layer: NodeRef<Div>, is_drifting: Signal<bool>, should_reduce_motion: Signal<bool>) {
     let animation = StoredValue::new_local(None::<JsValue>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let reduces = should_reduce_motion.get();
         let Some(element) = layer.get() else {
@@ -117,9 +103,6 @@ fn use_drift(layer: NodeRef<Div>, is_drifting: Signal<bool>, should_reduce_motio
     on_cleanup(move || cancel_drift(animation));
 }
 
-/// A tray drawn with a pattern of hairlines around a solid panel. The
-/// pattern drifts while the tray is on screen, stops off screen and in a
-/// hidden tab, and stays still under reduced motion.
 #[component]
 pub fn PatternFrame(
     #[prop(into, optional)] class: MaybeProp<String>,

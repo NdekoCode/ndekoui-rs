@@ -39,7 +39,6 @@ fn filter_item_of(
     }
 }
 
-/// The kinds of change, one pressed at a time, each with its count of entries.
 #[component]
 pub fn TypeFilters(
     #[prop(into)] filter: Signal<TypeFilter>,

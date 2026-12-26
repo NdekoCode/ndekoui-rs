@@ -23,7 +23,6 @@ fn toolbar_width_of(is_open: bool) -> &'static str {
     CLOSED_WIDTH
 }
 
-/// The toolbar's width, and how it gets there once the page has it.
 fn toolbar_style_of(is_open: bool, moves: bool) -> String {
     let width = toolbar_width_of(is_open);
     if !moves {
@@ -34,15 +33,12 @@ fn toolbar_style_of(is_open: bool, moves: bool) -> String {
     format!("width:{width};transition:{transition}")
 }
 
-/// A toolbar that widens into a search field, and closes on its back button
-/// or on a press outside.
 #[component]
 pub fn ToolbarDynamic() -> impl IntoView {
     let is_open = RwSignal::new(false);
     let is_mounted = RwSignal::new(false);
     let container = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_mounted.set(true));
     let popup = Signal::derive_local(move || {
         let element = container.get()?;
@@ -98,7 +94,6 @@ pub fn ToolbarDynamic() -> impl IntoView {
     }
 }
 
-/// One of the toolbar's buttons.
 #[component]
 fn ToolButton(
     #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
@@ -119,11 +114,9 @@ fn ToolButton(
     }
 }
 
-/// The search field, which takes the focus as it comes into the page.
 #[component]
 fn SearchField() -> impl IntoView {
     let field = NodeRef::<Input>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if let Some(field) = field.get() {
             let _ = field.focus();

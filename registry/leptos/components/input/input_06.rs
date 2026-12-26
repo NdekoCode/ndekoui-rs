@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::field::{ErrorMatch, Field, FieldError, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// An invalid field with a message that says how to fix it.
 #[component]
 pub fn Input06() -> impl IntoView {
     view! {

@@ -56,8 +56,6 @@ fn preview_of(files: &[FileWithPreview]) -> Option<String> {
     image.preview.clone()
 }
 
-/// A round avatar slot: a picked or dropped image opens a dialog to drag
-/// and zoom it under a crop area, and the part kept becomes the avatar.
 #[component]
 pub fn ImageCropper01() -> impl IntoView {
     let cropped_url = use_cropped_url();

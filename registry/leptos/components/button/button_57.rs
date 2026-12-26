@@ -30,8 +30,6 @@ fn letter_of((index, letter): (i32, char)) -> impl IntoView + use<> {
     }
 }
 
-/// Each letter rolls up on hover and its copy rolls in from below, one after
-/// the other.
 #[component]
 pub fn Button57() -> impl IntoView {
     let letters = (0..).zip(LABEL.chars()).map(letter_of);

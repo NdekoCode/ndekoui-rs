@@ -4,7 +4,6 @@ use ndekoui_leptos::cn;
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipTrigger};
 
-/// Explains why the button cannot be pressed yet.
 #[component]
 pub fn Tooltip03() -> impl IntoView {
     let number_value = 0u32;

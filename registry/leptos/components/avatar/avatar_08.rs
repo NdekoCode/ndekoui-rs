@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
 
-/// An avatar with a verified seal on its top corner.
 #[component]
 pub fn Avatar08() -> impl IntoView {
     view! {

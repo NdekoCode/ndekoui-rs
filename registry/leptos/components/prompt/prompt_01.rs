@@ -50,7 +50,6 @@ use crate::components::ui::segments::{Segment, Segments};
 use crate::components::ui::textarea::Textarea;
 use crate::components::ui::tooltip::{Tooltip, TooltipContent, TooltipMenuTrigger, TooltipTrigger};
 
-/// What the line under the card says.
 #[derive(Clone, Debug, PartialEq)]
 enum TrayLine {
     Listening { since: f64 },
@@ -93,8 +92,6 @@ fn kind_key_of(kind: TrayLineKind) -> &'static str {
     }
 }
 
-/// The line fades in and out: motion's default easing for a transition
-/// given only its duration.
 const LINE_FADE_IN: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 const LINE_FADE_OUT: Transition = Transition::tween(0.14, EASE_IN_OUT);
@@ -118,17 +115,14 @@ const LINE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The answered line lands: `scale: [1.04, 1]` over 0.32 seconds.
 const LANDING_KEYFRAMES: &str = r#"[{"transform":"scale(1.04)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"scale(1)"}]"#;
 
 const LANDING_OPTIONS: &str = r#"{"duration":320}"#;
 
-/// The failed line is nudged: `x: [0, 4, 0]` over 0.28 seconds.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"translateX(4px)","easing":"cubic-bezier(0.23, 1, 0.32, 1)"},{"transform":"translateX(0px)"}]"#;
 
 const NUDGE_OPTIONS: &str = r#"{"duration":280}"#;
 
-/// Wide enough for 1m 04s, so a tick never moves the words beside the clock.
 const CLOCK_BOX: &str = "text-muted-foreground w-12 shrink-0 text-end";
 
 const TRAY: &str = "bg-foreground/[0.04] dark:bg-foreground/[0.05] rounded-2xl p-1";
@@ -187,7 +181,6 @@ fn failure_detail_of(run: &RunSnapshot) -> String {
     detail.clone()
 }
 
-/// Listening takes the tray before the answer does.
 fn tray_line_of(run: &RunSnapshot, listening_since: Option<f64>) -> Option<TrayLine> {
     if let Some(since) = listening_since {
         return Some(TrayLine::Listening { since });
@@ -226,7 +219,6 @@ fn line_text_of(line: &TrayLine) -> String {
     }
 }
 
-/// The line being drawn: the current one, or the last one while it leaves.
 fn kept_line_of(current: Option<TrayLine>, last: Option<&TrayLine>) -> TrayLine {
     if let Some(line) = current {
         return line;
@@ -265,7 +257,6 @@ fn line_role_of(is_demonstrated: bool) -> Option<&'static str> {
     Some("status")
 }
 
-/// The gate's state, or open without a gate.
 fn is_on_screen_of(gate: Option<ClockGateContext>) -> Signal<bool> {
     let Some(ClockGateContext(is_open)) = gate else {
         return Signal::stored(true);
@@ -273,8 +264,6 @@ fn is_on_screen_of(gate: Option<ClockGateContext>) -> Signal<bool> {
     is_open
 }
 
-/// One play of `keyframes` on the element, as motion's `animate` of
-/// `useAnimate` does it, through the browser's own animations.
 fn play_keyframes(element: &HtmlElement, keyframes: &str, options: &str) {
     let Ok(frames) = JSON::parse(keyframes) else {
         return;
@@ -292,7 +281,6 @@ fn play_keyframes(element: &HtmlElement, keyframes: &str, options: &str) {
     let _ = animate.call2(element, &frames, &timing);
 }
 
-/// The answered line lands, the failed one is nudged.
 fn play_kind_change(element: &HtmlElement, kind: TrayLineKind) {
     if kind == TrayLineKind::Answered {
         play_keyframes(element, LANDING_KEYFRAMES, LANDING_OPTIONS);
@@ -342,7 +330,6 @@ fn LineGlyph(kind: TrayLineKind, #[prop(into)] listening_intensity: Signal<f64>)
     }
 }
 
-/// The clock of a line that counts: listening, or an answer under way.
 #[component]
 fn LineTime(line: Signal<TrayLine>) -> impl IntoView {
     let kind = Memo::new(move |_| line.with(kind_of));
@@ -359,8 +346,6 @@ fn LineTime(line: Signal<TrayLine>) -> impl IntoView {
     }
 }
 
-/// The tray's line: its glyph, its words and its clock. An answer that
-/// lands grows a little, a failure is nudged and offers Retry.
 #[component]
 fn StatusLine(
     line: Signal<TrayLine>,
@@ -372,7 +357,6 @@ fn StatusLine(
     let should_reduce_motion = use_prefers_reduced_motion();
     let kind = Memo::new(move |_| line.with(kind_of));
     let last_kind = StoredValue::new(kind.get_untracked());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let current = kind.get();
         let last = last_kind.get_value();
@@ -432,9 +416,6 @@ fn StatusLine(
     .into_any()
 }
 
-/// The card sits in a tray whose line comes out from under it while an
-/// answer runs, after it lands, and while the microphone listens. A
-/// demonstration's line is shown but not read aloud.
 #[component]
 pub fn StatusTray(
     run: Signal<RunSnapshot>,
@@ -457,9 +438,6 @@ pub fn StatusTray(
     let shown_line = Signal::from(shown);
     let presence = use_presence(has_line, Signal::stored(LINE_PRESENCE));
     let role = move || line_role_of(is_demonstrated.get());
-    // The line is pinned to the bottom of a box that grows, so it comes out
-    // from under the card. It stays outside the resizing box because its
-    // clock ticks.
     view! {
         <div class=TRAY>
             <div class="relative z-10">{children()}</div>
@@ -490,7 +468,6 @@ pub fn StatusTray(
     .into_any()
 }
 
-/// What the tray's key does now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TrayKeyMode {
     Mic,
@@ -540,8 +517,6 @@ fn tray_key_mode_of(is_listening: bool, is_answering: bool, has_text: bool) -> T
     TrayKeyMode::Mic
 }
 
-/// One key for the tray: it dictates, sends, stops the answer or stops
-/// listening, and its glyph swaps with what it does.
 #[component]
 pub fn TrayKey(
     mode: Signal<TrayKeyMode>,
@@ -571,7 +546,6 @@ enum ToolId {
 #[derive(Clone, Copy)]
 struct Tool {
     id: ToolId,
-    /// The id of its step in the plan.
     key: &'static str,
     label: &'static str,
     step: &'static str,
@@ -640,7 +614,6 @@ const DEMO_PROMPTS: [&str; 3] = [
     "Draft a reply to the pricing question from Ostrava",
 ];
 
-/// One answer in three fails, so the tray shows its error and Retry.
 const FAILING_ROUND: usize = 3;
 
 fn idle_run() -> RunSnapshot {
@@ -651,8 +624,6 @@ fn idle_run() -> RunSnapshot {
     }
 }
 
-/// The piece opens on an answer that just landed, so the tray shows before
-/// anything plays.
 fn answered_run() -> RunSnapshot {
     RunSnapshot {
         status: RunStatus::Done,
@@ -785,8 +756,6 @@ fn plan_step(id: &str, title: String) -> PlanStep {
     }
 }
 
-/// The answer only does what it was given: a step for the files, one per
-/// tool that is on, then the writing.
 fn plan_of(file_count: usize, tools: &[ToolId]) -> Vec<PlanStep> {
     let read_title = read_title_of(file_count);
     let mut steps = vec![plan_step("read", read_title)];
@@ -800,8 +769,6 @@ fn plan_of(file_count: usize, tools: &[ToolId]) -> Vec<PlanStep> {
     steps
 }
 
-/// A failing answer breaks on its last tool, or on the writing when no tool
-/// is on.
 fn failing_step_id_of(steps: &[PlanStep]) -> String {
     let mut tool_steps = steps.iter().filter(|step| is_tool_step(step));
     let last_tool = tool_steps.next_back();
@@ -905,7 +872,6 @@ const CHIP_SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// The chips fade and grow in and out, on the spring that slides them.
 fn chip_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let spring = spring_of(should_reduce_motion);
     PresenceMotion {
@@ -940,8 +906,6 @@ fn with_tool(tools: &[ToolId], id: ToolId, is_on: bool) -> Vec<ToolId> {
     others
 }
 
-/// `caretToEnd`: puts the caret after the last character once the page
-/// shows the new text.
 fn caret_to_end(card: NodeRef<Div>) {
     request_animation_frame(move || {
         let Some(card) = card.get_untracked() else {
@@ -959,7 +923,6 @@ fn caret_to_end(card: NodeRef<Div>) {
     });
 }
 
-/// One attached file, fading and growing in and out of its place.
 #[component]
 fn FileChip(file: TrayFile, presence: PresenceRow, on_remove: Callback<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -986,15 +949,11 @@ fn FileChip(file: TrayFile, presence: PresenceRow, on_remove: Callback<String>) 
     .into_any()
 }
 
-/// The files the answer reads. A chip that goes leaves the flow at once,
-/// and the others slide to their new places.
 #[component]
 fn FileChips(files: RwSignal<Vec<TrayFile>>, on_remove: Callback<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
     let drawn = RwSignal::new(files.get_untracked());
-    // The chips are measured before the page shows the new order, then
-    // slide there.
     Effect::new(move |_| {
         let next = files.get();
         let is_same = drawn.with_untracked(|current| *current == next);
@@ -1025,8 +984,6 @@ fn FileChips(files: RwSignal<Vec<TrayFile>>, on_remove: Callback<String>) -> imp
     .into_any()
 }
 
-/// The tools the answer may use, toggled from a menu above the trigger,
-/// whose badge counts the ones that are on.
 #[component]
 fn ToolsMenu(tools: RwSignal<Vec<ToolId>>, disabled: Signal<bool>) -> impl IntoView {
     let count = Signal::derive(move || tools.with(Vec::len));
@@ -1079,7 +1036,6 @@ fn ToolsMenu(tools: RwSignal<Vec<ToolId>>, disabled: Signal<bool>) -> impl IntoV
     .into_any()
 }
 
-/// The prompt's state and what changes it.
 #[derive(Clone, Copy)]
 struct Tray {
     draft: RwSignal<String>,
@@ -1097,7 +1053,6 @@ struct Tray {
     draft_before_listening: StoredValue<String>,
     last_prompt: StoredValue<Option<SentPrompt>>,
     file_counter: StoredValue<u64>,
-    /// Whether the demonstration plays, once the autoplay is set up.
     demonstrated: StoredValue<Signal<bool>>,
 }
 
@@ -1165,8 +1120,6 @@ impl Tray {
         if should_fail {
             return;
         }
-        // A demonstration folds the tray itself when its next round starts,
-        // so the answered line holds through the loop.
         if self.is_demonstrated() {
             return;
         }
@@ -1286,9 +1239,6 @@ impl Tray {
         self.send();
     }
 
-    /// Escape cancels the dictation, stops the answer or folds a failure.
-    /// Keys of a menu's popup never reach the piece, so every key here is
-    /// its own.
     fn handle_escape(self, event: &ev::KeyboardEvent) {
         if event.key() != "Escape" {
             return;
@@ -1346,8 +1296,6 @@ impl Tray {
     }
 }
 
-/// The round's steps: the prompt is typed and sent; one round in three
-/// fails first, then the answer is retried.
 fn demo_steps(tray: Tray, press: Callback<PressKey>) -> Vec<AutoplayStep> {
     let round = tray.round.get();
     let file_count = tray.files.with(Vec::len);
@@ -1392,10 +1340,6 @@ fn demo_steps(tray: Tray, press: Callback<PressKey>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// A prompt in a tray: files and tools ride along, the key dictates,
-/// sends or stops, and the tray's line comes out from under the card to
-/// say what the answer does, with a live clock. A failed answer offers
-/// Retry; Escape cancels the dictation or stops the answer.
 #[component]
 pub fn Prompt01() -> impl IntoView {
     let tray = Tray::new();

@@ -90,7 +90,6 @@ fn copy_label_of(is_copied: bool) -> &'static str {
     "Copy to clipboard"
 }
 
-/// Copies a link and shows a check for a moment.
 #[component]
 pub fn Button30() -> impl IntoView {
     let is_copied = RwSignal::new(false);
@@ -141,7 +140,6 @@ pub fn Button30() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

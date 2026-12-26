@@ -43,7 +43,6 @@ const DIGITS: &str = "23456789";
 const SYMBOLS: &str = "!@#$%&*?";
 const POOL: &str = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?";
 
-/// A rule a strong password meets.
 struct Rule {
     label: &'static str,
     is_met_by: fn(&str) -> bool,
@@ -87,7 +86,6 @@ const RULES: [Rule; 4] = [
     },
 ];
 
-/// How a strength level reads and is drawn.
 struct Level {
     label: &'static str,
     tone: &'static str,
@@ -150,7 +148,6 @@ const fn label_motion_of(offset: f64) -> PresenceMotion {
     }
 }
 
-/// A stronger password slides its label up, a weaker one down.
 const RISING_LABEL: PresenceMotion = label_motion_of(LABEL_SHIFT_PX);
 
 const FALLING_LABEL: PresenceMotion = label_motion_of(-LABEL_SHIFT_PX);
@@ -220,16 +217,12 @@ fn segment_fill_of(index: usize, level: usize) -> &'static str {
     "scale-x-0"
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// A number from the page's cryptographic source, as
-/// `crypto.getRandomValues(new Uint32Array(1))[0] % size`. It is `None`
-/// when the page has no such source.
 fn random_index_of(size: usize) -> Option<usize> {
     let global = js_sys::global();
     let crypto = Reflect::get(&global, &JsValue::from_str("crypto")).ok()?;
@@ -255,8 +248,6 @@ fn shuffled(characters: &[char]) -> Option<Vec<char>> {
     Some(result)
 }
 
-/// One character of each kind first, so the result always meets every
-/// rule.
 fn strong_password_of(length: usize) -> Option<String> {
     let mut characters = vec![
         random_char_of(LOWER)?,
@@ -339,15 +330,12 @@ fn copy_glyph_of(is_copied: bool) -> AnyView {
     view! { <CopyIcon class="size-3.5 opacity-60" /> }.into_any()
 }
 
-/// The controls the demonstration presses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Generate,
     Copy,
 }
 
-/// A password field with a strength meter, a generator that scrambles into
-/// a strong password, a copy button and the rules it meets.
 #[component]
 pub fn Input65() -> impl IntoView {
     let password = RwSignal::new(SAMPLE_PASSWORD.to_string());
@@ -360,8 +348,6 @@ pub fn Input65() -> impl IntoView {
     let timeouts = use_timeouts();
     let should_reduce_motion = use_prefers_reduced_motion();
     let level = Memo::new(move |_| password.with(|text| level_of(text)));
-    // The direction is taken from the level the writer last saw, as a
-    // scheduled frame keeps the level of the render that scheduled it.
     let write_from = move |from_level: usize, next: String| {
         let next_level = level_of(&next);
         direction.set(direction_between(from_level, next_level));
@@ -378,8 +364,6 @@ pub fn Input65() -> impl IntoView {
             announcement.set(strength_message_of(next_level));
         }
     });
-    // How long the scramble takes, or `None` when the page could not draw
-    // a password.
     let generate = move || -> Option<u64> {
         let target = strong_password_of(GENERATED_LENGTH)?;
         timeouts.clear_all();
@@ -602,7 +586,6 @@ pub fn Input65() -> impl IntoView {
     }
 }
 
-/// The name of a strength level, sliding in and out as the level changes.
 #[component]
 fn StrengthLabel(
     level: usize,
@@ -620,7 +603,6 @@ fn StrengthLabel(
     }
 }
 
-/// A rule of the password, its glyph swapping as it becomes met.
 #[component]
 fn RuleRow(label: &'static str, is_met: Signal<bool>) -> impl IntoView {
     let glyph_key = Signal::derive(move || is_met.get().to_string());

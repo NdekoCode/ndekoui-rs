@@ -177,8 +177,6 @@ fn WorkspaceTile(workspace: Workspace) -> impl IntoView {
     view! { <CompanyMark seed=workspace.name size=CompanyMarkSize::Lg /> }
 }
 
-/// The mark behind the active row, travelling from row to row as a
-/// `layoutId` does.
 #[component]
 fn ActiveIndicator(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
@@ -446,8 +444,6 @@ fn WorkspaceSidebar() -> impl IntoView {
     }
 }
 
-/// A workspace navigation: a workspace switcher, pages, projects that fold
-/// and the account menu.
 #[component]
 pub fn Aside06() -> impl IntoView {
     view! {

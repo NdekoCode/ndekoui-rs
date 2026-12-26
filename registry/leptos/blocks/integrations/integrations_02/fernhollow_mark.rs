@@ -1,7 +1,6 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
-/// The mark of Fernhollow, the product the section belongs to.
 #[component]
 pub fn FernhollowMark(class: &'static str) -> impl IntoView {
     let classes = cn(&["size-6 shrink-0", class]);

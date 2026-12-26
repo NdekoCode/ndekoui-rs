@@ -28,16 +28,11 @@ use self::session::{
 };
 use self::trend_cards::{SpendCard, TasksCard};
 
-/// Once the page has been seen, the counts stay rolled.
 fn rolled_of(previous: Option<&bool>, is_in_view: bool) -> bool {
     let was_rolled = previous.copied().unwrap_or(false);
     was_rolled || is_in_view
 }
 
-/// An AI product's home page: the day's figures, a question field that
-/// answers about the runs, shortcuts, the agents waiting for the person and
-/// the week's spend and tasks. The demonstration asks a question and
-/// approves the first draft while the agents keep arriving.
 #[component]
 pub fn AiProduct02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);

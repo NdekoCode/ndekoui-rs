@@ -39,7 +39,6 @@ fn share_of(usd: f64, total: f64) -> f64 {
     share * 100.0
 }
 
-/// The spend of the model at `slot` of `MODELS`.
 fn usd_at(spends: &[f64], slot: usize) -> f64 {
     let Some(usd) = spends.get(slot) else {
         return 0.0;
@@ -47,8 +46,6 @@ fn usd_at(spends: &[f64], slot: usize) -> f64 {
     *usd
 }
 
-/// Each segment grows by its spend, so the gaps between them never push
-/// the last one out.
 fn segment_style_of(model: &Model, spends: &[f64], slot: usize) -> String {
     let usd = usd_at(spends, slot);
     let color = series_color_of(model.series);
@@ -74,7 +71,6 @@ fn spoken_bar_of(spends: &[f64], total: f64) -> String {
     format!("Spend by model: {joined}")
 }
 
-/// The segments only measure themselves again when the period changes.
 #[component]
 fn StackedBar(
     #[prop(into)] spends: Signal<Vec<f64>>,
@@ -85,8 +81,6 @@ fn StackedBar(
     let slide = use_layout_slide();
     let drawn = RwSignal::new(spends.get_untracked());
     let drawn_period = StoredValue::new(period.get_untracked());
-    // Effects run after mount, and never on the server. On a new period the
-    // segments are measured before the page shows it, then slide there.
     Effect::new(move |_| {
         let next = spends.get();
         let next_period = period.get();
@@ -145,14 +139,11 @@ fn ModelRow(
     }
 }
 
-/// What each model spent in the period, as a bar and as a list.
 #[component]
 pub fn SpendByModel(
     #[prop(into)] period: Signal<PeriodId>,
     #[prop(into)] total: Signal<f64>,
-    /// The spend of each model, ordered as `MODELS`.
-    #[prop(into)]
-    spends: Signal<Vec<f64>>,
+    #[prop(into)] spends: Signal<Vec<f64>>,
 ) -> impl IntoView {
     let rows = move || {
         let slots = MODELS.iter().enumerate();

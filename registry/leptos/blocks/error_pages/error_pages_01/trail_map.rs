@@ -31,20 +31,16 @@ const END_POINT: Spot = Spot { x: 194, y: 50 };
 
 const PIN: &str = "M0 0C-2-4-6-7-6-11A6 6 0 1 1 6-11C6-7 2-4 0 0Z";
 
-/// The trail's dashes at `pathLength: 1`, as motion writes them.
 const FOUND_DASHES: &str = "1 1";
 
-/// The trail's dashes at `pathLength: 0`.
 const LOST_DASHES: &str = "0 1";
 
 const DRAW: Transition = Transition::tween(0.7, EASE_OUT_STRONG);
 
-/// `LET_GO`: the trail fades, then its length drops once it is gone.
 const LET_GO_FADE: Transition = Transition::tween(0.15, EASE_IN_OUT);
 
 const LET_GO_DELAY_MS: u64 = 150;
 
-/// `FADE`, motion's tween of `{ duration: 0.2 }`.
 const FADE: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 const PIN_ARRIVE: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
@@ -53,7 +49,6 @@ const PIN_ARRIVE_DELAY_MS: u64 = 500;
 
 const PIN_LEAVE: Transition = Transition::tween(0.12, EASE_IN_OUT);
 
-/// The pin grows from its tip, where it touches the map.
 const PIN_ORIGIN: &str = "transform-origin:50% 100% 0;transform-box:fill-box";
 
 fn dashes_of(is_found: bool) -> &'static str {
@@ -70,7 +65,6 @@ fn opacity_of(is_shown: bool) -> &'static str {
     "opacity:0"
 }
 
-/// `trailMotionOf`: under reduced motion the trail is whole at once and only fades in.
 fn trail_transition_of(is_found: bool, should_reduce_motion: bool) -> String {
     if !is_found {
         let fade = LET_GO_FADE.css_timing().transition("opacity");
@@ -85,7 +79,6 @@ fn trail_transition_of(is_found: bool, should_reduce_motion: bool) -> String {
     format!("{fade}, {draw}")
 }
 
-/// The trail's look, then, once the page is live, the transition that moves it there.
 fn trail_style_of(is_found: bool, should_reduce_motion: bool, is_live: bool) -> String {
     let look = opacity_of(is_found);
     if !is_live {
@@ -156,12 +149,10 @@ fn contour_of(contour: &&'static str) -> impl IntoView + use<> {
     }
 }
 
-/// A folded map whose trail stops at the fold: it draws itself on to a pin once a page is found.
 #[component]
 pub fn TrailMap(#[prop(into)] is_found: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_live = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_live.set(true));
     let end_transform = format!("translate({} {})", END_POINT.x, END_POINT.y);
     let contours = CONTOURS.iter().map(contour_of).collect_view();

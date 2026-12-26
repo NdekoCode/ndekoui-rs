@@ -1,7 +1,3 @@
-//! The mark at the end of a card number field: the card's image once its
-//! type is known, as react-payment-inputs' `getCardImageProps` draws it,
-//! else a card icon.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::CreditCardIcon;
 use ndekoui_leptos::payment_card::{
@@ -28,7 +24,6 @@ fn card_image_of(card_type: Option<CardType>) -> AnyView {
     .into_any()
 }
 
-/// The card's image at the end of the number field, else a card icon.
 #[component]
 pub fn CardMark(card_type: Signal<Option<CardType>>) -> impl IntoView {
     view! { <span class=CARD_MARK>{move || card_image_of(card_type.get())}</span> }

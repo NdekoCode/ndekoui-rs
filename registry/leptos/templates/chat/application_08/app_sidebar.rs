@@ -68,8 +68,6 @@ fn live_status_of(state: &ChatState) -> Option<RowStatus> {
     None
 }
 
-/// The chat the person is in sits first of its day: the new chat, then
-/// the one that holds the run, then the older ones.
 pub fn rows_of(state: &ChatState) -> Vec<SidebarRow> {
     let mut rows = Vec::new();
     if let Some(first_line) = state.new_lines.first() {
@@ -119,8 +117,6 @@ fn rows_of_day(rows: &[SidebarRow], day: Day) -> Vec<SidebarRow> {
     of_day.cloned().collect()
 }
 
-/// The parts of a title around the first match of the query, none when
-/// it does not match.
 fn highlight_parts_of(title: &str, query: &str) -> Option<(String, String, String)> {
     let needle = needle_of(query);
     if needle.is_empty() {
@@ -149,7 +145,6 @@ fn current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// A title with the part that matches the search marked.
 fn highlighted_title_of(title: String, query: &str) -> AnyView {
     let parts = highlight_parts_of(&title, query);
     let Some((before, matched, after)) = parts else {
@@ -163,8 +158,6 @@ fn highlighted_title_of(title: String, query: &str) -> AnyView {
     .into_any()
 }
 
-/// One chat of the list, which opens or closes its height as the search
-/// keeps or drops it.
 #[component]
 fn ChatRow(
     row: SidebarRow,
@@ -177,7 +170,6 @@ fn ChatRow(
 ) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
     let id = row.id;
-    // A row that leaves keeps what it showed last.
     let current = Signal::derive(move || {
         let found = rows.with(|rows| rows.iter().find(|candidate| candidate.id == id).cloned());
         found.unwrap_or_else(|| row.clone())
@@ -215,7 +207,6 @@ fn ChatRow(
     }
 }
 
-/// The chats of one day, under its name.
 #[component]
 fn DaySection(
     day: Day,
@@ -250,8 +241,6 @@ fn DaySection(
     }
 }
 
-/// The search over the chats. The first Escape empties the field; a
-/// second one is left to the sheet, which closes.
 #[component]
 fn SearchField(#[prop(into)] value: Signal<String>, on_change: Callback<String>) -> impl IntoView {
     let has_query = Signal::derive(move || value.with(|value| !value.is_empty()));
@@ -291,7 +280,6 @@ fn SearchField(#[prop(into)] value: Signal<String>, on_change: Callback<String>)
     }
 }
 
-/// The chats, grouped by day under a search, with the new chat button.
 #[component]
 pub fn AppSidebar(
     #[prop(into)] rows: Signal<Vec<SidebarRow>>,

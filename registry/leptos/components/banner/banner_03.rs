@@ -5,7 +5,6 @@ use ndekoui_leptos::icons::EclipseIcon;
 use crate::components::lib::recipes::FOCUS_RING;
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A centred line that points to a plan upgrade.
 #[component]
 pub fn Banner03() -> impl IntoView {
     let class = cn(&[

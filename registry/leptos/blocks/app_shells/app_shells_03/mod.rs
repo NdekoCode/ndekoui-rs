@@ -39,7 +39,6 @@ const FIELD_SELECTOR: &str = "input, textarea, select";
 
 const MAIN: &str = "bg-background md:hairline-ring md:ring-border flex min-w-0 flex-1 flex-col overflow-clip md:rounded-xl md:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The settings the demo opens with, for the signed-in person and the product team.
 fn initial_settings() -> SettingsState {
     let user = person_of(CURRENT_USER_ID);
     SettingsState {
@@ -65,7 +64,6 @@ fn initial_settings() -> SettingsState {
     }
 }
 
-/// The sidebar item of a page, among the app's pages and the settings'.
 fn nav_item_of(page_id: PageId) -> &'static NavItem {
     let app_groups = NAV_GROUPS.iter();
     let all_groups = app_groups.chain(SETTINGS_GROUPS);
@@ -82,7 +80,6 @@ fn has_page(group: &NavGroup, page_id: PageId) -> bool {
     items.any(|item| item.id == page_id)
 }
 
-/// Where the page sits: Settings, the team, or the workspace.
 fn ancestor_of(page_id: PageId, workspace_name: &str, team_name: &str) -> Option<String> {
     let is_settings_page = mode_of(page_id) == SidebarMode::Settings;
     if is_settings_page {
@@ -187,7 +184,6 @@ fn is_typing_target(target: Option<EventTarget>) -> bool {
     is_field || element.is_content_editable()
 }
 
-/// Whether the key is ⌘K or Ctrl+K.
 fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -196,7 +192,6 @@ fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_k_key && has_modifier
 }
 
-/// Whether the key is a bare C, pressed outside a field.
 fn is_create_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -208,10 +203,6 @@ fn is_create_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_bare_c && !is_typing
 }
 
-/// A workspace app whose settings live in the same shell: the sidebar swaps the app's pages for
-/// the settings' pages with a way back, and the name, title and team name saved there show
-/// across the sidebar, the top bar and the palette. ⌘K opens the command palette and C makes a
-/// task.
 #[component]
 pub fn AppShells03() -> impl IntoView {
     let active_page_id = RwSignal::new(PageId::SettingsProfile);
@@ -265,7 +256,6 @@ pub fn AppShells03() -> impl IntoView {
         last_app_page_id.set(PageId::MyTasks);
     });
 
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let shortcuts = window_event_listener(ev::keydown, move |event| {
             if is_palette_shortcut(&event) {
@@ -281,7 +271,6 @@ pub fn AppShells03() -> impl IntoView {
         on_cleanup(move || shortcuts.remove());
     });
 
-    // An app page is remembered, so Back to app returns to it.
     let navigate = Callback::new(move |page_id: PageId| {
         active_page_id.set(page_id);
         is_navigation_open.set(false);
@@ -339,7 +328,6 @@ pub fn AppShells03() -> impl IntoView {
         };
         Some(page_view)
     };
-    // The sidebar shows twice, beside the page and in the sheet of small screens.
     let app_sidebar = move || {
         view! {
             <AppSidebar

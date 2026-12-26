@@ -27,19 +27,15 @@ const DOT_ROUND_SECONDS: f64 = 1.2;
 
 const LINEAR: CubicBezier = CubicBezier::new(0.0, 0.0, 1.0, 1.0);
 
-/// The look a dot has before it breathes, as motion's first keyframe
-/// writes it.
 const DOT_FIRST_STYLE: &str = "opacity:0.25";
 
 const FIRST_REPLY: &str = "Bold is fine, finance prints it anyway.";
 
-/// A row of the thread: a comment, or someone still typing one.
 #[derive(Clone, Debug, PartialEq)]
 struct Entry {
     id: String,
     author_id: &'static str,
     at: &'static str,
-    /// Empty while the author is still typing.
     body: Option<String>,
 }
 
@@ -65,7 +61,6 @@ const CONTENT_HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The new content of a row fades in; the old one goes at once.
 const CONTENT_FADE: PresenceMotion = PresenceMotion {
     initial: CONTENT_HIDDEN,
     animate: Target {
@@ -116,7 +111,6 @@ fn with_body(entries: &mut [Entry], entry_id: &str, body: &str) {
     }
 }
 
-/// The entry `id` names, or the one the row showed last once it is gone.
 fn held_entry_of(previous: Option<&Entry>, entries: &[Entry], id: &str) -> Entry {
     let mut candidates = entries.iter();
     let found = candidates.find(|entry| entry.id == id);
@@ -201,8 +195,6 @@ fn EntryContent(entry: Entry, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// One row that holds the typing state, then becomes the comment once it is
-/// sent.
 #[component]
 fn EntryRow(
     id: String,
@@ -230,8 +222,6 @@ fn EntryRow(
     }
 }
 
-/// Someone answers after a while: their typing row shows first, then turns
-/// into the comment.
 fn answer(timeouts: Timeouts, entries: RwSignal<Vec<Entry>>, reply: Reply, reply_index: usize) {
     let typing_id = format!("reply-{reply_index}");
     let typing = Entry {
@@ -248,8 +238,6 @@ fn answer(timeouts: Timeouts, entries: RwSignal<Vec<Entry>>, reply: Reply, reply
     timeouts.schedule(start_typing, TYPING_STARTS_AFTER_MS);
 }
 
-/// A comment thread that shows who is typing, each typing row turning into
-/// the comment once it is sent; a comment of one's own draws a reply.
 #[component]
 pub fn Comment08() -> impl IntoView {
     let entries = RwSignal::new(first_entries());

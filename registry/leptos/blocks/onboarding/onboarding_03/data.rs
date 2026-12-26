@@ -1,7 +1,6 @@
 use crate::components::lib::agent_run::SeriesSlot;
 use crate::components::lib::brand_logos::BrandSlug;
 
-/// An invented workspace on its first day.
 pub const WORKSPACE_NAME: &str = "Solway Books";
 
 pub type PhaseId = &'static str;
@@ -9,9 +8,7 @@ pub type PhaseId = &'static str;
 #[derive(PartialEq)]
 pub struct Phase {
     pub id: PhaseId,
-    /// The name of the step in its summary row.
     pub label: &'static str,
-    /// The heading of the step, which takes the focus when the step opens.
     pub title: &'static str,
     pub lead: &'static str,
 }
@@ -57,8 +54,6 @@ pub fn index_of_phase(id: PhaseId) -> usize {
 
 pub type ToolId = &'static str;
 
-/// What an agent does in a tool, said in plain words, and what it finds in
-/// this invented workspace.
 #[derive(PartialEq)]
 pub struct ToolTask {
     pub label: &'static str,
@@ -71,13 +66,9 @@ pub struct Tool {
     pub name: &'static str,
     pub brand: BrandSlug,
     pub shares: &'static str,
-    /// The first task is the one a run starts with. The second is used when
-    /// no other tool is connected.
     pub tasks: [ToolTask; 2],
 }
 
-/// Known products, under their own name and mark. The findings are invented
-/// and belong to the sample workspace.
 pub const TOOLS: &[Tool] = &[
     Tool {
         id: "notion",
@@ -156,7 +147,6 @@ pub type ModelId = &'static str;
 
 pub struct Model {
     pub id: ModelId,
-    /// The name of the model family, without a version.
     pub name: &'static str,
     pub maker: &'static str,
     pub brand: BrandSlug,
@@ -190,8 +180,6 @@ pub fn model_of(id: ModelId) -> &'static Model {
     model.unwrap_or(FALLBACK_MODEL)
 }
 
-/// The picture of the first agent is drawn from this, not from its name,
-/// which a person can change.
 pub const AGENT_SEED: &str = "first-agent";
 
 pub const AGENT_SERIES: SeriesSlot = SeriesSlot::One;

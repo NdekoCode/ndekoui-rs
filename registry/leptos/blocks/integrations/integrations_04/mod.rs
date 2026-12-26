@@ -58,7 +58,6 @@ fn open_tool_of(open_id: Option<ToolId>) -> Option<&'static Tool> {
     tool_of(id)
 }
 
-/// The selector of the pill of the tool `id`.
 fn pill_selector_of(id: ToolId) -> Option<String> {
     let tool = tool_of(id)?;
     let selector = format!("[data-tool=\"{}\"]", tool.slug);
@@ -86,14 +85,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses what `selector` finds in the block once the page has drawn it.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// Rows of tool tiles drift behind a window that shows them in colour once
-/// connected. A press opens a tool: the window grows into its panel, with
-/// a connect button that morphs, and the pills below keep count.
 #[component]
 pub fn Integrations04() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -137,7 +132,6 @@ pub fn Integrations04() -> impl IntoView {
     let count_line = format!("of {} connected", TOOLS.len());
     let is_connect_pressed = Signal::derive(move || pressed.get() == Some("connect"));
 
-    // The tool connects on its own a moment after Connect, whoever pressed.
     Effect::new(move |_| {
         if !is_connecting.get() {
             return;

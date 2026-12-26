@@ -12,8 +12,6 @@ const ZONE_INK: &str = "text-muted-foreground transition-colors duration-200 dat
 
 const ZONE_NAME: &str = "absolute top-0 left-0 -translate-x-1/2 text-xs whitespace-nowrap";
 
-/// A zero-width anchor moved by a share of the row: it never widens the
-/// page.
 fn anchor_style_of(share: f64) -> String {
     let percent = share * 100.0;
     format!("transform:translateX({percent}cqw)")
@@ -32,8 +30,6 @@ fn current_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// Notches drawn across the track where another plan becomes the cheapest;
-/// the track paints over their middle.
 #[component]
 fn TrackNotches() -> impl IntoView {
     let marks = notches()
@@ -87,8 +83,6 @@ fn ZoneNames(cheapest: Signal<&'static Plan>) -> impl IntoView {
     }
 }
 
-/// The same volume on a log track, with a notch wherever the cheapest plan
-/// changes and the plan named on each stretch.
 #[component]
 pub fn VolumeTrack(
     #[prop(into)] volume: Signal<f64>,

@@ -71,7 +71,6 @@ fn queue_of_2(queue: &Queue) -> impl IntoView + use<> {
     }
 }
 
-/// A count above each label, dimmed until its tab is active.
 #[component]
 pub fn Tabs14() -> impl IntoView {
     let queues = move || {

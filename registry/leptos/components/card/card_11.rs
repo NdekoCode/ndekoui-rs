@@ -28,18 +28,13 @@ use super::parts::use_peek::use_hover;
 pub struct PassDetails {
     pub event: &'static str,
     pub venue: &'static str,
-    /// The day, the hour and the seat as they read: "Thu 3 Dec", "09:30",
-    /// "C 14".
     pub date: &'static str,
     pub doors: &'static str,
     pub seat: &'static str,
     pub holder: &'static str,
-    /// The number printed on the stub. The pattern above it is drawn from
-    /// it and is never a working code.
     pub reference: &'static str,
 }
 
-/// A whole lean, from one edge of the face to the other, in degrees.
 const TILT_SPAN_DEG: f64 = 14.0;
 
 const PERSPECTIVE_PX: f64 = 900.0;
@@ -48,13 +43,8 @@ const TILT_SPRING: Transition = Transition::Spring(SpringOptions::physical(220.0
 
 const PATTERN_CELL_COUNT: u32 = 81;
 
-/// Two cells in five are inked, with no corner squares: it reads as a code
-/// and scans as nothing.
 const INKED_OUT_OF_FIVE: u32 = 2;
 
-/// Under 21rem the pass stands upright with its stub underneath: the notch
-/// that sat at the top of the tear moves to its other end, through the
-/// custom properties the two pieces set.
 const MAIN_NOTCHES: [&str; 2] = ["var(--main-notch)", "right bottom"];
 
 const STUB_NOTCHES: [&str; 2] = ["left top", "var(--stub-notch)"];
@@ -68,8 +58,6 @@ const FIELDS: &str =
 
 const PAPER: &str = "bg-[color-mix(in_oklab,var(--primary)_9%,var(--card))]";
 
-/// The paper is tinted, and the muted text colour was measured on a plain
-/// card: quiet text here is the foreground, lightened.
 const QUIET_INK: &str = "text-foreground/70";
 
 const PASS: &str = "group/pass @container relative flex w-full cursor-pointer flex-wrap text-start outline-none transition-[scale] duration-150 ease-(--ease-out-strong) active:scale-[0.98] focus-visible:ring-ring focus-visible:ring-offset-background rounded-xl focus-visible:ring-2 focus-visible:ring-offset-4";
@@ -114,7 +102,6 @@ fn torn_of(is_used: bool) -> &'static str {
     ""
 }
 
-/// The pass leaning towards a point of its face, as motion writes it.
 fn tilt_transform_of(across: f64, down: f64) -> String {
     let rotate_y = across * TILT_SPAN_DEG;
     let rotate_x = -down * TILT_SPAN_DEG;
@@ -126,8 +113,6 @@ fn set_value(object: &Object, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// The pass glides to its lean on the tilt spring, from wherever it stands
-/// now: the new animation starts from what the earlier ones show.
 fn lean(element: &HtmlElement, across: f64, down: f64) {
     let transform = tilt_transform_of(across, down);
     let keyframe = Object::new();
@@ -153,8 +138,6 @@ fn lean(element: &HtmlElement, across: f64, down: f64) {
     let _ = animate.call2(element, &keyframes, &options);
 }
 
-/// Leans the pass or sends the light across from outside, for a
-/// demonstration, as the pass's own pointer does.
 #[derive(Clone, Copy)]
 pub struct PassCardHandle {
     node: NodeRef<html::Button>,
@@ -163,8 +146,6 @@ pub struct PassCardHandle {
 }
 
 impl PassCardHandle {
-    /// Leans the pass towards a point of its face: -0.5 is the left or top
-    /// edge, 0.5 the right or bottom one.
     pub fn tilt_to(&self, across: f64, down: f64) {
         let should_reduce_motion = self.should_reduce_motion.get_untracked();
         if should_reduce_motion {
@@ -175,12 +156,10 @@ impl PassCardHandle {
         self.lean(bounded_across, bounded_down);
     }
 
-    /// The pass settles back flat.
     pub fn rest(&self) {
         self.lean(0.0, 0.0);
     }
 
-    /// Sends the band of light across the pass once.
     pub fn shine(&self) {
         self.shine_count.update(|count| *count += 1);
     }
@@ -193,7 +172,6 @@ impl PassCardHandle {
     }
 }
 
-/// A handle for a pass, to hand to `PassCard`.
 fn use_pass_card_handle() -> PassCardHandle {
     let node = NodeRef::new();
     let shine_count = RwSignal::new(0);
@@ -252,25 +230,14 @@ fn StatusChip(#[prop(into)] is_used: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// An event pass with a stub that tears away when the holder checks in. It
-/// leans towards the pointer and catches a band of light as it arrives.
 #[component]
 fn PassCard(
     pass: PassDetails,
-    /// Whether the holder is checked in: the stub tears away from the pass.
-    #[prop(into)]
-    is_used: Signal<bool>,
+    #[prop(into)] is_used: Signal<bool>,
     #[prop(into)] on_used_change: Callback<bool>,
-    /// Says the pass is made up. Leave it out for a real one.
-    #[prop(into, optional)]
-    note: Option<String>,
-    /// Leans the pass or sends the light across from outside, for a
-    /// demonstration.
-    #[prop(optional)]
-    handle: Option<PassCardHandle>,
-    /// Shows the pass held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_pressed: Signal<bool>,
+    #[prop(into, optional)] note: Option<String>,
+    #[prop(optional)] handle: Option<PassCardHandle>,
+    #[prop(into, optional)] is_pressed: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let handle = handle.unwrap_or_else(use_pass_card_handle);
@@ -420,9 +387,6 @@ fn announcement_of(is_used: bool) -> String {
     "The pass is valid again".to_string()
 }
 
-/// An event pass: it leans towards the pointer and catches the light, and
-/// a press checks the holder in, which tears the stub away. The
-/// demonstration leans it, checks in and undoes it.
 #[component]
 pub fn Card11() -> impl IntoView {
     let is_used = RwSignal::new(false);
@@ -434,8 +398,6 @@ pub fn Card11() -> impl IntoView {
         is_used.set(false);
         pass.rest();
     };
-    // Only a person's press is said: a pointer resting on the pass pauses
-    // the demonstration, and that pause must stay silent.
     let check_in_from_pass = Callback::new(move |next_is_used: bool| {
         is_used.set(next_is_used);
         let message = announcement_of(next_is_used);
@@ -461,9 +423,6 @@ pub fn Card11() -> impl IntoView {
         .enabled(is_enabled);
     let demo = use_card_demo(steps, options);
     let is_demo_stopped = move || !demo.is_autoplaying.get() && !hover.is_hovered();
-    // A tilt the demonstration leaves when a person takes over settles
-    // back: a keyboard has no pointer to undo it. Effects run after mount,
-    // and never on the server.
     Effect::new(move |_| {
         if is_demo_stopped() {
             pass.rest();

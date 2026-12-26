@@ -12,19 +12,15 @@ fn current_of(is_current: Option<bool>) -> &'static str {
     "text-muted-foreground"
 }
 
-/// A chip that can be the current one says whether it is; any other chip says nothing.
 fn pressed_of(is_current: Option<bool>) -> Option<String> {
     let is_current = is_current?;
     Some(is_current.to_string())
 }
 
-/// A suggestion or a past entry as a pill: one press puts it to work.
 #[component]
 pub fn ChipButton(
     on_click: Callback<()>,
-    /// Only for a chip that can be the current one, such as a question of the history.
-    #[prop(into, optional)]
-    is_current: MaybeProp<bool>,
+    #[prop(into, optional)] is_current: MaybeProp<bool>,
     children: Children,
 ) -> impl IntoView {
     let pressed = move || pressed_of(is_current.get());

@@ -12,8 +12,6 @@ use super::data::{EXAMPLES, day_of, time_range_of};
 use super::find::{Slot, Suggestion};
 use super::session::{Booking, Search, SearchStatus, calendars_word_of, slot_line_of};
 
-/// Each time offered arrives a little after the one ranked above it. The
-/// wait is on the fade only: the tint that answers the pointer never waits.
 const ARRIVAL_DELAY: [&str; 3] = ["delay-0", "delay-[0ms,75ms]", "delay-[0ms,150ms]"];
 
 const ROW: &str = "flex items-center gap-2.5 rounded-lg p-2 transition-[background-color,opacity] duration-[150ms,300ms] starting:opacity-0";
@@ -33,7 +31,6 @@ fn arrival_delay_of(rank: usize) -> &'static str {
     delay.unwrap_or_default()
 }
 
-/// The best time carries the one primary action of the block.
 fn book_variant_of(rank: usize) -> ButtonVariant {
     if rank == 1 {
         return ButtonVariant::Default;
@@ -41,7 +38,6 @@ fn book_variant_of(rank: usize) -> ButtonVariant {
     ButtonVariant::Outline
 }
 
-/// Thu 19, 11:00 to 11:45.
 fn slot_label_of(slot: &Slot) -> String {
     let day = day_of(slot.day);
     let range = time_range_of(slot.start, slot.end);
@@ -120,7 +116,6 @@ fn SuggestionRow(
     }
 }
 
-/// The bar under the card empties over the five seconds the undo stays.
 #[component]
 fn Booked(booking: Booking, on_undo: Callback<()>) -> impl IntoView {
     let guests = guest_names_of(&booking.attendees);
@@ -156,15 +151,12 @@ fn Booked(booking: Booking, on_undo: Callback<()>) -> impl IntoView {
     }
 }
 
-/// What the panel shows: the examples, the calendars being checked, the
-/// times found, or the meeting that was booked.
 #[derive(Clone, Debug, PartialEq)]
 enum Phase {
     Examples,
     Shading(Search),
     Offering(Search),
     Booked(Booking),
-    /// Booked, once its undo has run out.
     Empty,
 }
 
@@ -202,15 +194,11 @@ fn shading_view_of(search: &Search) -> AnyView {
     .into_any()
 }
 
-/// What the assistant says back: what it is checking, the times it found,
-/// then the one that was booked.
 #[component]
 pub fn SuggestionPanel(
     #[prop(into)] search: Signal<Option<Search>>,
     #[prop(into)] hot: Signal<Option<usize>>,
-    /// The meeting that can still be undone.
-    #[prop(into)]
-    booking: Signal<Option<Booking>>,
+    #[prop(into)] booking: Signal<Option<Booking>>,
     pressed: Signal<Option<&'static str>>,
     on_example: Callback<&'static str>,
     on_hover: Callback<Option<usize>>,
@@ -218,8 +206,6 @@ pub fn SuggestionPanel(
     on_undo: Callback<()>,
     on_clear: Callback<()>,
 ) -> impl IntoView {
-    // The panel is drawn again only when what it shows changes, so the
-    // times and the booked card fade in once, not at each key.
     let phase = Memo::new(move |_| {
         let current = search.get();
         let undoable = booking.get();

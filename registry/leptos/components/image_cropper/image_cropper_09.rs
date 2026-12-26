@@ -7,7 +7,6 @@ const MIN_ZOOM: f64 = 2.0;
 
 const MAX_ZOOM: f64 = 10.0;
 
-/// A cropper that zooms from 2x to 10x.
 #[component]
 pub fn ImageCropper09() -> impl IntoView {
     let image = use_placeholder_image();

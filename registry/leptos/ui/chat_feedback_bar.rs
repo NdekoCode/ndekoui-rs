@@ -1,7 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! A small bar under a reply that asks whether it helped, then thanks the
-//! reader.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{ThumbsUpIcon, XIcon};
@@ -16,17 +12,12 @@ const DEFAULT_TITLE: &str = "Was this reply helpful?";
 
 const DEFAULT_THANKS: &str = "Thanks for telling us";
 
-/// What the reader answered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FeedbackChoice {
-    /// The reply helped.
     Helpful,
-    /// The reply did not help.
     NotHelpful,
 }
 
-/// `text`, or `default` when it is not given. Leptos writes an empty text
-/// as a space on the server, so an empty one is none.
 fn text_or_default(text: Option<String>, default: &str) -> Option<String> {
     let text = text.unwrap_or_else(|| default.to_string());
     if text.is_empty() {
@@ -35,8 +26,6 @@ fn text_or_default(text: Option<String>, default: &str) -> Option<String> {
     Some(text)
 }
 
-/// The text the bar shows: the thanks once the reader chose, else the
-/// question.
 fn shown_text_of(
     has_chosen: bool,
     title: Option<String>,
@@ -54,21 +43,12 @@ fn run_if_given(callback: Option<Callback<()>>) {
     }
 }
 
-/// Asks whether a reply helped with a thumb up and a thumb down. Once the
-/// reader picks one, the buttons go and the thanks takes the question's
-/// place while the bar narrows. `on_close` adds a close button.
 #[component]
 pub fn FeedbackBar(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The question, "Was this reply helpful?" when it is not given.
-    #[prop(into, optional)]
-    title: MaybeProp<String>,
-    /// Drawn before the question.
-    #[prop(into, optional)]
-    icon: Option<ViewFn>,
-    /// Replaces the title once a choice is made.
-    #[prop(into, optional)]
-    thanks: MaybeProp<String>,
+    #[prop(into, optional)] title: MaybeProp<String>,
+    #[prop(into, optional)] icon: Option<ViewFn>,
+    #[prop(into, optional)] thanks: MaybeProp<String>,
     #[prop(into, optional)] on_helpful: Option<Callback<()>>,
     #[prop(into, optional)] on_not_helpful: Option<Callback<()>>,
     #[prop(into, optional)] on_close: Option<Callback<()>>,

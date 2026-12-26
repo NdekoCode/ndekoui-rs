@@ -19,7 +19,6 @@ struct Layers {
     text: HtmlElement,
 }
 
-/// What a demonstration asks of a `ParallaxCard`.
 #[derive(Clone, Copy)]
 enum LeanRequest {
     Towards { across: f64, down: f64 },
@@ -30,8 +29,6 @@ type StoredLean = StoredValue<Option<(Follower, Layers)>, LocalStorage>;
 
 const DEFAULT_DEPTH_PX: f64 = 12.0;
 
-/// Each layer moves this share of the depth: the surface least, the text on
-/// it a little more, the picture the whole depth.
 const SURFACE_SHARE: f64 = 0.25;
 
 const TEXT_SHARE: f64 = 0.25;
@@ -40,14 +37,12 @@ const PICTURE_SHARE: f64 = 0.75;
 
 const LIFT_SCALE: f64 = 0.02;
 
-/// A pointer is followed closely, a demonstration glides.
 const POINTER_STIFFNESS: f64 = 420.0;
 
 const DEMO_STIFFNESS: f64 = 90.0;
 
 const PRECISION: f64 = 0.004;
 
-/// Across, down and lift.
 const LEAN_COUNT: usize = 3;
 
 const AT_REST: [f64; 3] = [0.0, 0.0, 0.0];
@@ -85,8 +80,6 @@ fn clear_layers(layers: &Layers) {
     set_transform(&layers.text, "");
 }
 
-/// The card leans away from the pointer: every layer moves the other way,
-/// the deeper ones further.
 fn draw_lean(layers: &Layers, values: &[f64], depth: f64) {
     if is_at_rest(values) {
         clear_layers(layers);
@@ -112,8 +105,6 @@ fn within_card(share: f64) -> f64 {
     at_least.min(0.5)
 }
 
-/// The picture is larger than its frame by the furthest it travels, so its
-/// edge never shows.
 fn picture_style_of(picture: &str, depth: f64) -> String {
     let travel = (depth * PICTURE_SHARE).ceil();
     let bleed = travel + 2.0;
@@ -141,8 +132,6 @@ fn stop_lean(lean: StoredLean) {
     clear_layers(&layers);
 }
 
-/// Leans a `ParallaxCard` from outside, for a demonstration: make one with
-/// `new` and hand it to the card's `handle`.
 #[derive(Clone, Copy)]
 struct ParallaxCardHandle {
     request: RwSignal<Option<LeanRequest>>,
@@ -154,8 +143,6 @@ impl ParallaxCardHandle {
         Self { request }
     }
 
-    /// Leans the card as if the pointer stood at this place, in shares of
-    /// the card from its centre, -0.5 to 0.5.
     fn lean_towards(&self, across: f64, down: f64) {
         let asked = LeanRequest::Towards { across, down };
         self.request.set(Some(asked));
@@ -166,8 +153,6 @@ impl ParallaxCardHandle {
     }
 }
 
-/// A link card to a travel story that leans away from the pointer, its
-/// picture, surface and text at three depths.
 #[component]
 pub fn Effect02() -> impl IntoView {
     let card = ParallaxCardHandle::new();
@@ -190,8 +175,6 @@ pub fn Effect02() -> impl IntoView {
         let hovered = is_hovered.get();
         !autoplaying && !hovered
     });
-    // A lean the demonstration leaves when a person takes over settles
-    // back: a keyboard has no pointer to undo it.
     Effect::new(move |_| {
         let stopped = is_demo_stopped.get();
         if stopped {
@@ -218,32 +201,15 @@ pub fn Effect02() -> impl IntoView {
     }
 }
 
-/// A card that leans away from the pointer: its surface shifts a few pixels
-/// and grows to 102% while the text and the picture move further, so they
-/// read at three depths. One animation frame runs while it moves and none
-/// at rest; it stays still under a finger and under reduced motion.
 #[component]
 fn ParallaxCard(
     #[prop(into)] href: String,
     #[prop(into)] title: String,
-    /// A short line above the title: what the card opens and how long it
-    /// takes.
-    #[prop(into, optional)]
-    kicker: Option<String>,
-    /// The picture at the top of the card. It bleeds past the edges of its
-    /// frame and travels the furthest.
-    #[prop(into)]
-    picture: String,
-    /// Who wrote it. Their picture is drawn from their name.
-    #[prop(into, optional)]
-    author: Option<String>,
-    /// How far the picture travels at the edge of the card, in pixels. The
-    /// surface moves a quarter of it and the text half.
-    #[prop(default = DEFAULT_DEPTH_PX)]
-    depth: f64,
-    /// Leans the card from outside, for a demonstration.
-    #[prop(optional)]
-    handle: Option<ParallaxCardHandle>,
+    #[prop(into, optional)] kicker: Option<String>,
+    #[prop(into)] picture: String,
+    #[prop(into, optional)] author: Option<String>,
+    #[prop(default = DEFAULT_DEPTH_PX)] depth: f64,
+    #[prop(optional)] handle: Option<ParallaxCardHandle>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let card = NodeRef::<A>::new();
@@ -253,7 +219,6 @@ fn ParallaxCard(
     let lean: StoredLean = StoredValue::new_local(None);
     let focus_lift = StoredValue::new(0.0);
     let is_still = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(surface) = surface.get() else {
             return;

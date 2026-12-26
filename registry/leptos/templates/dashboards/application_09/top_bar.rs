@@ -14,8 +14,6 @@ use super::session::NotificationEntry;
 
 const PAGE_ICON: &str = "text-muted-foreground size-4 shrink-0";
 
-/// The bar above every page: the way to the sidebar on narrow screens,
-/// where the page sits, search and the notifications.
 #[component]
 pub fn TopBar(
     #[prop(into)] workspace_name: Signal<&'static str>,

@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// Options gathered under frontend and backend headings.
 #[component]
 pub fn Select11() -> impl IntoView {
     let id = use_id();

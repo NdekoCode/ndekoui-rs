@@ -4,7 +4,6 @@ use crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTr
 
 const LINK: &str = "text-primary-ink rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-/// A term in a sentence that opens its definition on hover.
 #[component]
 pub fn Tooltip04() -> impl IntoView {
     view! {

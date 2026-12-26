@@ -9,8 +9,6 @@ use crate::components::ui::dialog::{
     Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
 };
 
-/// Where a modal's content is drawn: open in the page as a preview, or
-/// inside the real dialog.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ModalHost {
     #[default]
@@ -18,13 +16,11 @@ pub enum ModalHost {
     Dialog,
 }
 
-/// Where the content around the caller is drawn.
 pub fn use_modal_host() -> ModalHost {
     let given = use_context::<ModalHost>();
     given.unwrap_or_default()
 }
 
-/// The width of a modal.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ModalSize {
     Sm,
@@ -55,7 +51,6 @@ const FOOTER: &str = "flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm
 
 const PREVIEW: &str = "surface-raised w-full rounded-2xl p-6 text-left";
 
-/// Draws its children where `host` says, for the parts that read it.
 #[component]
 fn ModalHostScope(host: ModalHost, children: Children) -> impl IntoView {
     provide_context(host);
@@ -97,8 +92,6 @@ pub fn ModalDescription(
     view! { <p class=classes>{children()}</p> }.into_any()
 }
 
-/// Leaves room for the dialog's close button, so the preview and the
-/// dialog lay out the same.
 #[component]
 pub fn ModalHeader(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -125,8 +118,6 @@ pub fn ModalFooter(
     view! { <div class=classes>{children()}</div> }
 }
 
-/// Closes the dialog. In the preview it stays a plain button that runs its
-/// own action, if any.
 #[component]
 pub fn ModalCloseButton(
     #[prop(optional)] variant: ButtonVariant,
@@ -164,15 +155,11 @@ pub fn ModalCloseButton(
     .into_any()
 }
 
-/// Shows a modal open and whole on the page, with a small trigger that
-/// opens the same content in the real dialog.
 #[component]
 pub fn ModalPreview(
     trigger_label: &'static str,
     #[prop(optional)] size: ModalSize,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The content, drawn twice: open in the page, and inside the dialog
-    /// the trigger opens.
     children: ChildrenFn,
 ) -> impl IntoView {
     let size_class = size_class_of(size);

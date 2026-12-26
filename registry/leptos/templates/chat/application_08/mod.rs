@@ -38,12 +38,8 @@ use self::session::{
 };
 use self::thread::Thread;
 
-/// The width of the `@3xl` container variant: under it the chats live in
-/// a sheet.
 const SIDEBAR_SHEET_BELOW_REM: f64 = 48.0;
 
-/// The width of the `@6xl` container variant: under it the run details
-/// live in a sheet.
 const DETAILS_SHEET_BELOW_REM: f64 = 72.0;
 
 const SIDEBAR_WIDTH: &str = "16rem";
@@ -150,16 +146,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// A chat assistant that shows its work: chats by day with a search, a
-/// thought that streams and folds, a run that plans, calls its tools and
-/// asks before it reads a file, a cited answer, and the run's plan, calls
-/// and cost in a panel that becomes a sheet on a narrow page.
 #[component]
 pub fn Application08() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());
@@ -219,8 +209,6 @@ pub fn Application08() -> impl IntoView {
         act.run(ChatAction::Sent);
     });
     let stop = Callback::new(move |()| act.run(ChatAction::Stopped));
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = Callback::new(move |decision: Decision| {
         act.run(ChatAction::Decided(decision));
         focus_later(node_ref, "[data-request]");

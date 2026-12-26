@@ -44,7 +44,6 @@ fn panel_of(panel: &Panel) -> impl IntoView + use<> {
     }
 }
 
-/// Icons, a count and a New badge that dim on inactive tabs.
 #[component]
 pub fn Tabs08() -> impl IntoView {
     let panels = move || {

@@ -10,8 +10,6 @@ use self::data::HERO;
 use self::issue_preview::IssuePreview;
 use self::waitlist_form::WaitlistForm;
 
-/// A beta waitlist: the title and a one-field form that confirms in place,
-/// next to a preview of a scheduled issue on wide screens.
 #[component]
 pub fn Heroes03() -> impl IntoView {
     view! {

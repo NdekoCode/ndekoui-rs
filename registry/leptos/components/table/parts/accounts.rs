@@ -8,7 +8,6 @@ use crate::components::ui::badge::BadgeVariant;
 
 use super::sort_glyph::{SortDirection, next_sort_of};
 
-/// Where an account stands.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Status {
     Active,
@@ -16,7 +15,6 @@ pub enum Status {
     Pending,
 }
 
-/// One account of the paginated tables.
 #[derive(PartialEq, Eq, Debug)]
 pub struct Account {
     pub id: &'static str,
@@ -190,13 +188,10 @@ pub const ACCOUNTS: &[Account] = &[
     },
 ];
 
-/// The classes of a text cell.
 pub const TEXT_CELL: &str = "truncate";
 
-/// The classes of a figure cell, its digits lined up on the right.
 pub const FIGURE_CELL: &str = "text-right tabular-nums";
 
-/// A column of the accounts that sorts the rows.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum AccountColumn {
     Name,
@@ -206,7 +201,6 @@ pub enum AccountColumn {
     Balance,
 }
 
-/// The sortable columns, in the order the table shows them.
 pub const ACCOUNT_COLUMNS: [AccountColumn; 5] = [
     AccountColumn::Name,
     AccountColumn::Email,
@@ -216,7 +210,6 @@ pub const ACCOUNT_COLUMNS: [AccountColumn; 5] = [
 ];
 
 impl AccountColumn {
-    /// The column's head text.
     pub fn label(self) -> &'static str {
         match self {
             Self::Name => "Name",
@@ -227,7 +220,6 @@ impl AccountColumn {
         }
     }
 
-    /// The column's width in pixels.
     pub fn width(self) -> u32 {
         match self {
             Self::Name => 180,
@@ -238,12 +230,10 @@ impl AccountColumn {
         }
     }
 
-    /// Whether the column holds figures, drawn on the right.
     pub fn is_figure(self) -> bool {
         self == Self::Balance
     }
 
-    /// The classes of the column's cells.
     pub fn align_class(self) -> &'static str {
         if self.is_figure() {
             return FIGURE_CELL;
@@ -251,8 +241,6 @@ impl AccountColumn {
         TEXT_CELL
     }
 
-    /// The direction a first click sorts the column in: numbers from the
-    /// largest, text from A.
     fn first_direction(self) -> SortDirection {
         if self.is_figure() {
             return SortDirection::Descending;
@@ -261,20 +249,17 @@ impl AccountColumn {
     }
 }
 
-/// The column the rows are sorted by, and in which direction.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Sorting {
     pub column: AccountColumn,
     pub direction: SortDirection,
 }
 
-/// The rows start sorted by name, from A.
 pub const INITIAL_SORTING: Sorting = Sorting {
     column: AccountColumn::Name,
     direction: SortDirection::Ascending,
 };
 
-/// The direction `column` is sorted in, when the rows are sorted by it.
 pub fn direction_of(sorting: Sorting, column: AccountColumn) -> Option<SortDirection> {
     let is_sorted_column = sorting.column == column;
     if !is_sorted_column {
@@ -283,8 +268,6 @@ pub fn direction_of(sorting: Sorting, column: AccountColumn) -> Option<SortDirec
     Some(sorting.direction)
 }
 
-/// The sorting after a click on `column`'s head. A sorted column flips; it
-/// never goes back to unsorted.
 pub fn next_sorting(current: Sorting, column: AccountColumn) -> Sorting {
     let direction = direction_of(current, column);
     let first = column.first_direction();
@@ -295,7 +278,6 @@ pub fn next_sorting(current: Sorting, column: AccountColumn) -> Sorting {
     Sorting { column, direction }
 }
 
-/// Every account, in the order of the list.
 pub fn all_accounts() -> Vec<&'static Account> {
     ACCOUNTS.iter().collect()
 }
@@ -328,7 +310,6 @@ pub fn currency(value: f64) -> String {
     format.format(value)
 }
 
-/// Two texts in alphabetical order, case aside.
 fn compare_text(first: &str, second: &str) -> Ordering {
     let first = first.to_lowercase();
     let second = second.to_lowercase();
@@ -355,35 +336,27 @@ fn compare_in(sorting: Sorting, first: &Account, second: &Account) -> Ordering {
     ordering
 }
 
-/// The accounts in `sorting`'s order. Equal rows keep their order in the
-/// list, in both directions.
 pub fn sorted_accounts(accounts: &[&'static Account], sorting: Sorting) -> Vec<&'static Account> {
     let mut sorted = accounts.to_vec();
     sorted.sort_by(|first, second| compare_in(sorting, first, second));
     sorted
 }
 
-/// The rows of page `index`, at `size` rows a page.
 pub fn page_of(rows: &[&'static Account], index: usize, size: usize) -> Vec<&'static Account> {
     let start = index * size;
     let page = rows.iter().skip(start).take(size);
     page.copied().collect()
 }
 
-/// How many pages `row_count` rows fill at `size` a page, the last one
-/// maybe partly.
 pub fn page_count_of(row_count: usize, size: usize) -> usize {
     row_count.div_ceil(size)
 }
 
-/// The page that keeps the top row of page `index` in view once pages
-/// hold `new_size` rows instead of `old_size`.
 pub fn resized_page_index(index: usize, old_size: usize, new_size: usize) -> usize {
     let top_row = old_size * index;
     top_row / new_size
 }
 
-/// The first and last row the page shows, counted from 1.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct RowRange {
     pub first_row: usize,
@@ -402,7 +375,6 @@ pub fn range_of(index: usize, size: usize, row_count: usize) -> RowRange {
     }
 }
 
-/// Adds `id` to the selection, or takes it out.
 pub fn toggled(ids: &[&'static str], id: &'static str, is_in: bool) -> Vec<&'static str> {
     let others = ids.iter().copied().filter(|entry| *entry != id);
     let mut next = others.collect::<Vec<&'static str>>();
@@ -416,8 +388,6 @@ fn is_on_page(page: &[&'static Account], id: &str) -> bool {
     page.iter().any(|account| account.id == id)
 }
 
-/// Adds every row of the page to the selection, or takes them all out;
-/// rows of other pages keep their state.
 pub fn with_page(
     ids: &[&'static str],
     page: &[&'static Account],
@@ -432,14 +402,12 @@ pub fn with_page(
     next
 }
 
-/// Whether the page holds rows and every one of them is selected.
 pub fn is_page_selected(ids: &[&'static str], page: &[&'static Account]) -> bool {
     let has_rows = !page.is_empty();
     let is_every_row = page.iter().all(|account| ids.contains(&account.id));
     has_rows && is_every_row
 }
 
-/// Whether some rows of the page are selected, but not all.
 pub fn is_page_partly_selected(ids: &[&'static str], page: &[&'static Account]) -> bool {
     let is_all = is_page_selected(ids, page);
     let has_any = page.iter().any(|account| ids.contains(&account.id));

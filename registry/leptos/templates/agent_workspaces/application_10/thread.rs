@@ -34,9 +34,6 @@ fn follow_up_of(text: String) -> impl IntoView {
     }
 }
 
-/// The conversation: the question, the researcher's steps, its cited
-/// answer and its request to share the memo, then any follow-ups. It
-/// follows its last line while the person has not scrolled away.
 #[component]
 pub fn Thread(
     state: Signal<ResearchState>,

@@ -28,22 +28,18 @@ use super::parts::diff::{
 use super::parts::path_parts::path_parts_of;
 use super::parts::use_container_width::use_container_width;
 
-/// What the reader decided for a hunk.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum HunkDecision {
     Accepted,
     Rejected,
 }
 
-/// One column of code with both line numbers, or the old and new versions
-/// side by side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InlineDiffLayout {
     Unified,
     Split,
 }
 
-/// Which line numbers a line shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Numbers {
     Both,
@@ -51,8 +47,6 @@ enum Numbers {
     New,
 }
 
-/// A row of the split view: the old line on the left, the new one on the
-/// right, either missing when the other side has more lines.
 #[derive(Clone, PartialEq, Eq)]
 struct SplitRow {
     key: String,
@@ -60,16 +54,12 @@ struct SplitRow {
     right: Option<DiffLine>,
 }
 
-/// What a hunk's body draws: the open diff in a layout, or the kept lines
-/// of a decision.
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct BodyState {
     decision: Option<HunkDecision>,
     layout: InlineDiffLayout,
 }
 
-/// Two columns of code need this much of the piece; below it the view
-/// stays unified.
 const SPLIT_MIN_WIDTH: f64 = 640.0;
 
 const CONTEXT_LINES: usize = 2;
@@ -189,7 +179,6 @@ fn sign_tone_of(kind: LineKind) -> &'static str {
     }
 }
 
-/// What screen readers hear before a changed line; nothing for a kept one.
 fn spoken_kind_of(kind: LineKind) -> Option<&'static str> {
     match kind {
         LineKind::Same => None,
@@ -234,7 +223,6 @@ fn layout_from(value: &str) -> InlineDiffLayout {
     InlineDiffLayout::Unified
 }
 
-/// A text to draw, or none when it is empty, as React draws nothing then.
 fn text_of(text: &str) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -275,7 +263,6 @@ fn side_number_of(line: &DiffLine, numbers: Numbers) -> Option<usize> {
     line.old_number
 }
 
-/// Adds the rows of the pending change, removed lines facing added ones.
 fn flush(rows: &mut Vec<SplitRow>, removed: &mut Vec<DiffLine>, added: &mut Vec<DiffLine>) {
     let height = removed.len().max(added.len());
     let mut lefts = std::mem::take(removed).into_iter();
@@ -297,8 +284,6 @@ fn key_or_empty(line: Option<&DiffLine>) -> &str {
     &line.key
 }
 
-/// Context sits on both sides; each run of removed lines faces the added
-/// lines that replace it.
 fn split_rows_of(lines: &[DiffLine]) -> Vec<SplitRow> {
     let mut rows = Vec::new();
     let mut removed = Vec::new();
@@ -395,7 +380,6 @@ fn piece_view_of(piece: WordPiece, kind: LineKind) -> AnyView {
     view! { <span>{text}</span> }.into_any()
 }
 
-/// The text of a line, with the words that changed against its partner marked.
 #[component]
 fn CodeText(line: DiffLine, partner: Option<DiffLine>) -> impl IntoView {
     let pieces = pieces_of(&line, partner.as_ref());
@@ -429,7 +413,6 @@ fn code_view_of(line: DiffLine, partner: Option<DiffLine>, is_resolved: bool) ->
     view! { <CodeText line=line partner=partner /> }.into_any()
 }
 
-/// A line of the diff with its numbers, its sign and its text.
 #[component]
 fn CodeLine(
     line: DiffLine,
@@ -458,7 +441,6 @@ fn CodeLine(
     }
 }
 
-/// The blank cell facing a line that has no match on the other side.
 #[component]
 fn EmptyCell() -> impl IntoView {
     view! {
@@ -530,8 +512,6 @@ fn resolved_view_of(lines: &[DiffLine], decision: HunkDecision) -> AnyView {
     view! { <div class="w-max min-w-full">{shown}</div> }.into_any()
 }
 
-/// Long lines scroll sideways inside their own block, so the header and its
-/// buttons stay in view.
 #[component]
 fn CodeScroller(#[prop(into)] label: Signal<String>, children: Children) -> impl IntoView {
     let region_label = move || format!("Code, {}", label.get());
@@ -547,7 +527,6 @@ fn CodeScroller(#[prop(into)] label: Signal<String>, children: Children) -> impl
     }
 }
 
-/// The body of a hunk in one state, entering and leaving its place.
 #[component]
 fn HunkBody(
     body: BodyState,
@@ -571,7 +550,6 @@ fn HunkBody(
     }
 }
 
-/// The chip of a decision, popping in beside the header.
 #[component]
 fn DecisionChip(decision: HunkDecision, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, CHIP_ENTER);
@@ -582,8 +560,6 @@ fn DecisionChip(decision: HunkDecision, presence: PresenceRow) -> impl IntoView 
     }
 }
 
-/// A hunk with its header, its decision buttons and its code, which swaps
-/// for the kept lines once decided.
 #[component]
 fn HunkView(
     lines: Vec<DiffLine>,
@@ -682,7 +658,6 @@ fn HunkView(
     .into_any()
 }
 
-/// A run of unchanged lines folded behind a button that shows them.
 #[component]
 fn FoldRow(
     lines: Vec<DiffLine>,
@@ -768,8 +743,6 @@ fn toggle_fold(open_folds: RwSignal<Vec<String>>, key: &str) {
     open_folds.update(|open| open.push(key.to_string()));
 }
 
-/// A file's diff, its hunks each taking a decision, the unchanged runs
-/// between them folded.
 #[component]
 fn InlineDiff(
     path: &'static str,
@@ -984,9 +957,6 @@ fn notice_of(decision: Option<HunkDecision>) -> &'static str {
     }
 }
 
-/// A file's diff split into hunks the reader accepts or rejects one by
-/// one, each settling to the lines it keeps, with unchanged runs folded
-/// and a split view when the piece is wide enough.
 #[component]
 pub fn Review05() -> impl IntoView {
     let layout_choice = RwSignal::new(InlineDiffLayout::Unified);

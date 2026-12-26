@@ -28,14 +28,12 @@ use self::invite_popover::InvitePopover;
 use self::member_parts::{TABLE_GRID, total_today_of, worked_today_of};
 use self::member_row::{MemberActions, MemberRow};
 
-/// A row of the table: a member or an invitation still waiting.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Entry {
     Member(Member),
     Invitation(Invitation),
 }
 
-/// What the members are ordered by: the team's own order, or a column.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SortKey {
     Team,
@@ -57,7 +55,6 @@ struct Sort {
     direction: SortDirection,
 }
 
-/// A column of the table's header.
 struct Column {
     label: &'static str,
     sort_key: Option<SortKey>,
@@ -109,8 +106,6 @@ const TABLE: &str = "bg-card hairline-ring ring-border overflow-hidden rounded-x
 const SORT_GLYPH_TRANSITION: Transition =
     Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-/// How a member row slides to its new place when the order changes, as its
-/// `layout='position'` with a spring.
 const ROW_LAYOUT: Transition = Transition::spring(0.3, 0.0);
 
 fn count_label(count: usize, singular: &str, plural: &str) -> String {
@@ -140,7 +135,6 @@ fn figure_of(member: &Member, key: SortKey) -> u32 {
     total_today_of(member)
 }
 
-/// The two members in the column's own order, before the direction.
 fn column_order_of(first: &Member, second: &Member, key: SortKey) -> Ordering {
     if key == SortKey::Name {
         return first.name.cmp(second.name);
@@ -158,7 +152,6 @@ fn compare_members(first: &Member, second: &Member, sort: Sort) -> Ordering {
     order
 }
 
-/// The members in the order `sort` asks; equal ones keep the team's order.
 fn sorted_members(mut members: Vec<Member>, sort: Sort) -> Vec<Member> {
     if sort.key == SortKey::Team {
         return members;
@@ -206,8 +199,6 @@ fn aria_sort_of(sort: Sort, key: Option<SortKey>) -> Option<&'static str> {
     Some("none")
 }
 
-/// The chevron of the sorted column points down, and turns up for an
-/// ascending order.
 fn glyph_transform_of(direction: SortDirection) -> &'static str {
     match direction {
         SortDirection::Ascending => "rotate(180deg)",
@@ -222,7 +213,6 @@ fn sort_glyph_transition_of(should_reduce_motion: bool) -> Transition {
     SORT_GLYPH_TRANSITION
 }
 
-/// The chevron's turn, eased as motion animates the changed variant.
 fn glyph_style_of(direction: SortDirection, transition: Transition) -> String {
     let transform = glyph_transform_of(direction);
     let timing = transition.css_timing();
@@ -237,7 +227,6 @@ fn key_of(entry: &Entry) -> String {
     }
 }
 
-/// The order of the rows, which the slide follows.
 fn layout_of(entries: &[Entry]) -> String {
     let mut keys = Vec::new();
     for entry in entries {
@@ -246,8 +235,6 @@ fn layout_of(entries: &[Entry]) -> String {
     keys.join(",")
 }
 
-/// The members whose name holds the query, in the order `sort` asks, then
-/// the invitations whose address holds it.
 fn visible_entries_of(
     members: &[Member],
     invitations: &[Invitation],
@@ -299,8 +286,6 @@ fn task_of_member(members: &[Member], member_id: &str) -> Option<MemberTask> {
     member.task
 }
 
-/// Adds `minutes` to the member's entry for the task they hold, or starts
-/// one.
 fn add_time_to(member: &mut Member, minutes: u32) {
     let Some(task) = member.task else {
         return;
@@ -341,8 +326,6 @@ fn mark_resent(invitations: &mut [Invitation], invitation_id: &str) {
     }
 }
 
-/// The member of the row as they are now, or as they last were once the
-/// row leaves.
 fn current_member_of(members: &[Member], member_id: &str, fallback: Member) -> Member {
     let found = members.iter().find(|member| member.id == member_id);
     let Some(found) = found else {
@@ -351,8 +334,6 @@ fn current_member_of(members: &[Member], member_id: &str, fallback: Member) -> M
     found.clone()
 }
 
-/// The invitation of the row as it is now, or as it last was once the row
-/// leaves.
 fn current_invitation_of(
     invitations: &[Invitation],
     invitation_id: &str,
@@ -367,8 +348,6 @@ fn current_invitation_of(
     found.clone()
 }
 
-/// The chevron of a sortable column: hidden until hovered, then pointing
-/// the way the sorted column runs.
 #[component]
 fn SortGlyph(sort: Signal<Sort>, column_key: SortKey) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -417,8 +396,6 @@ fn column_header_of(
     .into_any()
 }
 
-/// The labels of the columns; a sortable one orders the members when
-/// pressed, and again the other way.
 #[component]
 fn HeaderRow(#[prop(into)] sort: Signal<Sort>, on_sort: Callback<SortKey>) -> impl IntoView {
     let listed = COLUMNS.iter();
@@ -441,7 +418,6 @@ fn HeaderRow(#[prop(into)] sort: Signal<Sort>, on_sort: Callback<SortKey>) -> im
     }
 }
 
-/// A member's row in the table, following the member as they change.
 #[component]
 fn MemberItem(
     first: Member,
@@ -461,7 +437,6 @@ fn MemberItem(
     }
 }
 
-/// An invitation's row in the table, following its sent label.
 #[component]
 fn InvitationItem(
     first: Invitation,
@@ -486,7 +461,6 @@ fn InvitationItem(
     }
 }
 
-/// One row of the table, opening as it joins and closing as it leaves.
 #[component]
 fn EntryRow(
     first: Entry,
@@ -522,10 +496,6 @@ fn EntryRow(
     }
 }
 
-/// A team's day as one table: each member's task with its status and
-/// estimate, the time tracked today and an activity panel, the invitations
-/// still waiting below them, columns that sort the members, a search across
-/// both, and a popover that invites several people at once.
 #[component]
 pub fn Team02() -> impl IntoView {
     let members = RwSignal::new(first_members());
@@ -543,8 +513,6 @@ pub fn Team02() -> impl IntoView {
         invitations.with(|pending| visible_entries_of(&all_members, pending, &query, current_sort))
     });
     let drawn = RwSignal::new(visible_entries.get_untracked());
-    // Effects run after mount, and never on the server. The rows are
-    // measured before the page shows the new order, then slide there.
     Effect::new(move |_| {
         let next = visible_entries.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);

@@ -88,7 +88,6 @@ const FINDER_SIZE: i32 = 7;
 
 const QR_VIEWBOX_SIZE: i32 = QR_MODULES + QR_QUIET_ZONE * 2;
 
-/// FNV-1a's offset basis and prime.
 const HASH_OFFSET: u32 = 2_166_136_261;
 
 const HASH_PRIME: u32 = 16_777_619;
@@ -111,8 +110,6 @@ const CODE_PART: &str =
 const SCAN_PANEL: &str =
     "bg-foreground/[0.03] flex flex-col items-center gap-4 rounded-xl px-4 py-5 text-center";
 
-/// FNV-1a over the first UTF-16 unit of each character, as the React code
-/// hashes.
 fn hash_of(text: &str) -> u32 {
     let mut hash = HASH_OFFSET;
     for character in text.chars() {
@@ -125,8 +122,6 @@ fn hash_of(text: &str) -> u32 {
     hash
 }
 
-/// A xorshift stream of numbers from 0 to 1, seeded so the same link
-/// always draws the same code.
 struct RandomStream {
     state: u32,
 }
@@ -145,7 +140,6 @@ impl RandomStream {
     }
 }
 
-/// The corner of the finder pattern a module falls in, if any.
 fn finder_origin_of(row: i32, column: i32) -> Option<(i32, i32)> {
     let far = QR_MODULES - FINDER_SIZE;
     let is_top = row < FINDER_SIZE + 1;
@@ -185,9 +179,6 @@ fn is_finder_dark(local_row: i32, local_column: i32) -> bool {
     is_edge || is_core
 }
 
-/// Draws a code with the look of a QR code, derived from the link so it
-/// changes when the link does. It is not a scannable QR encoding: plug a QR
-/// encoder in to make it one.
 fn qr_path_of(text: &str) -> String {
     let seed = hash_of(text);
     let mut random = RandomStream::of(seed);
@@ -285,7 +276,6 @@ fn QrDrawing(url: String, presence: PresenceRow, motion: Signal<PresenceMotion>)
     }
 }
 
-/// The code of the link; a new link crossfades in over the old one.
 #[component]
 fn QrCode(#[prop(into)] url: Signal<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -449,8 +439,6 @@ fn InviteLinkContent() -> impl IntoView {
     }
 }
 
-/// An invite link with its expiry and approval, a code to scan beside it,
-/// and a reset that makes a new link and code.
 #[component]
 pub fn Modal03() -> impl IntoView {
     view! {

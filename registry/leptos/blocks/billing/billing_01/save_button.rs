@@ -9,7 +9,6 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 use crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::ui::button::Button;
 
-/// Where a save stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SaveStatus {
     Idle,
@@ -76,8 +75,6 @@ fn label_of(status: SaveStatus, idle_label: &'static str) -> &'static str {
     idle_label
 }
 
-/// While saving, the pill keeps its full colour: it is working, not
-/// unavailable.
 fn busy_class_of(is_busy: bool) -> &'static str {
     if is_busy {
         return "data-disabled:opacity-100 disabled:opacity-100";
@@ -85,7 +82,6 @@ fn busy_class_of(is_busy: bool) -> &'static str {
     ""
 }
 
-/// The glyph a status shows, as the one row of its swap, or no row.
 fn glyphs_of(status: SaveStatus) -> Vec<SaveStatus> {
     if status == SaveStatus::Idle {
         return Vec::new();
@@ -100,7 +96,6 @@ fn glyph_view_of(status: SaveStatus) -> AnyView {
     view! { <CheckIcon /> }.into_any()
 }
 
-/// One status's glyph, entering and leaving its place.
 #[component]
 fn GlyphRow(
     status: SaveStatus,
@@ -116,7 +111,6 @@ fn GlyphRow(
     }
 }
 
-/// One status's label, entering and leaving its place.
 #[component]
 fn LabelRow(
     label: &'static str,
@@ -131,7 +125,6 @@ fn LabelRow(
     }
 }
 
-/// The label becomes its next state and the pill resizes to it.
 #[component]
 pub fn SaveButton(
     #[prop(into)] status: Signal<SaveStatus>,

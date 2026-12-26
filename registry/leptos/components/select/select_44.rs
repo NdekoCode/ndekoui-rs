@@ -114,28 +114,23 @@ fn countries() -> impl Iterator<Item = &'static Country> {
         .flat_map(|continent| continent.items.iter())
 }
 
-/// The label the trigger shows for one row's value.
 fn country_item_label(row: &Country) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for every country of every continent.
 fn countries_item_labels() -> Vec<ItemLabel> {
     countries().map(country_item_label).collect()
 }
 
-/// The row that holds `value`.
 fn country_of(value: &str) -> Option<&'static Country> {
     let mut rows = countries();
     rows.find(|country| country.value == value)
 }
 
-/// Whether the query keeps the country of `value`.
 fn is_kept(kept: &[ItemLabel], value: &str) -> bool {
     kept.iter().any(|item| item.value == value)
 }
 
-/// The countries of a continent the query keeps.
 fn kept_countries_of(continent: &'static Continent, kept: &[ItemLabel]) -> Vec<&'static Country> {
     let rows = continent.items.iter();
     rows.filter(|country| is_kept(kept, country.value))
@@ -155,7 +150,6 @@ fn country_name(country: &'static Country) -> impl IntoView + use<> {
     }
 }
 
-/// The chosen country's name, or the prompt while none is chosen.
 fn selected_country_of(values: Vec<String>) -> AnyView {
     let first = values.first();
     let found = first.and_then(|value| country_of(value));
@@ -170,8 +164,6 @@ fn country_item(country: &'static Country) -> impl IntoView + use<> {
     view! { <ComboboxItem value=value>{country_name(country)}</ComboboxItem> }
 }
 
-/// A continent's group, or nothing when the query keeps none of its
-/// countries.
 fn group_of(continent: &'static Continent, kept: &[ItemLabel]) -> Option<AnyView> {
     let rows = kept_countries_of(continent, kept);
     if rows.is_empty() {
@@ -191,7 +183,6 @@ fn group_of(continent: &'static Continent, kept: &[ItemLabel]) -> Option<AnyView
     Some(group.into_any())
 }
 
-/// The continents with the countries the query keeps.
 #[component]
 fn CountryGroups() -> impl IntoView {
     let kept = use_combobox_items();
@@ -204,7 +195,6 @@ fn CountryGroups() -> impl IntoView {
     }
 }
 
-/// A searchable country select whose countries sit under their continent.
 #[component]
 pub fn Select44() -> impl IntoView {
     let items = countries_item_labels();

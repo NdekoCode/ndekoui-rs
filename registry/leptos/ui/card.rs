@@ -15,7 +15,6 @@ const CARD_CONTENT: &str = "px-5";
 
 const CARD_FOOTER: &str = "flex items-center gap-2 px-5";
 
-/// The classes of a part: its own, then the caller's.
 fn classes_of(
     own: &'static str,
     class: MaybeProp<String>,
@@ -27,8 +26,6 @@ fn classes_of(
     }
 }
 
-/// A surface on one hairline with a soft shadow. Each part takes its other
-/// attributes through `attr:`.
 #[component]
 pub fn Card(#[prop(into, optional)] class: MaybeProp<String>, children: Children) -> impl IntoView {
     let classes = classes_of(CARD, class);

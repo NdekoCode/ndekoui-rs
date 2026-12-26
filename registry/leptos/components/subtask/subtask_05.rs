@@ -164,7 +164,6 @@ fn PhaseBlock(
     on_change: Callback<Phase>,
 ) -> impl IntoView {
     let first = phase.clone();
-    // A row keeps its first phase: read it anew from the list.
     let current = Memo::new(move |_| {
         let found = phases.with(|all| phase_in(all, first.id));
         found.unwrap_or_else(|| first.clone())
@@ -230,8 +229,6 @@ fn PhaseBlock(
     }
 }
 
-/// Sub-tasks in phases: a phase opens to its steps, and its own box checks
-/// them all at once, half checked while only some are done.
 #[component]
 pub fn Subtask05() -> impl IntoView {
     let phases = RwSignal::new(first_phases());

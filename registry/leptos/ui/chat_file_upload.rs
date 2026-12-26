@@ -1,7 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! Files for a chat: a trigger that opens the browser's file picker, and a
-//! layer that covers the page while files are dragged over it. A drop
-//! anywhere on the window adds them, not only on the upload's children.
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use leptos::context::Provider;
@@ -66,8 +62,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The layer settles in from a hair smaller; with reduced motion it only
-/// fades.
 fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -75,20 +69,15 @@ fn presence_of(should_reduce_motion: bool) -> PresenceMotion {
     SETTLE_PRESENCE
 }
 
-/// What the parts of an upload share, as `useFileUpload` gives it.
 #[derive(Clone, Copy)]
 pub struct FileUploadContext {
-    /// Whether files are dragged over the page.
     pub is_dragging: Signal<bool>,
-    /// Whether the upload takes more than one file.
     pub multiple: Signal<bool>,
-    /// Whether the upload takes no files.
     pub disabled: Signal<bool>,
     input: NodeRef<html::Input>,
 }
 
 impl FileUploadContext {
-    /// Opens the browser's file picker.
     pub fn open_picker(&self) {
         let Some(input) = self.input.get_untracked() else {
             return;
@@ -97,24 +86,15 @@ impl FileUploadContext {
     }
 }
 
-/// The upload the calling part is drawn in, as `useFileUpload`.
 pub fn use_file_upload() -> FileUploadContext {
     use_context::<FileUploadContext>().expect("use_file_upload must be used within a FileUpload")
 }
 
-/// Takes the files a reader picks with the trigger or drops anywhere on the
-/// window, and hands them to `on_files_added`.
 #[component]
 pub fn FileUpload(
-    /// Gets the files of each pick or drop.
-    #[prop(into)]
-    on_files_added: Callback<Vec<File>>,
-    /// Whether a pick or a drop adds every file, or the first alone.
-    #[prop(into, default = true.into())]
-    multiple: Signal<bool>,
-    /// The kinds of file the picker offers, as the input's `accept`.
-    #[prop(into, optional)]
-    accept: MaybeProp<String>,
+    #[prop(into)] on_files_added: Callback<Vec<File>>,
+    #[prop(into, default = true.into())] multiple: Signal<bool>,
+    #[prop(into, optional)] accept: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
@@ -155,13 +135,9 @@ pub fn FileUpload(
     }
 }
 
-/// Opens the file picker. It is a Base UI button, as
-/// `render={<Button />}` draws it; `class` gives it a button's look.
 #[component]
 pub fn FileUploadTrigger(
-    /// The trigger's classes, such as a button's look.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let upload = use_file_upload();
@@ -180,8 +156,6 @@ pub fn FileUploadTrigger(
     }
 }
 
-/// The layer that covers the page while files are dragged over it, drawn
-/// at the end of `<body>`. It shows nothing on the server.
 #[component]
 pub fn FileUploadContent(
     #[prop(into, optional)] class: MaybeProp<String>,

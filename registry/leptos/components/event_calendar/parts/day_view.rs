@@ -1,5 +1,3 @@
-//! One day on an hour grid, with its spans in a band on top.
-
 use leptos::prelude::*;
 
 use super::calendar_time::{Moment, is_same_day, weekday_month_day};
@@ -52,7 +50,6 @@ fn all_day_band(
     }
 }
 
-/// The current time line, drawn once the page knows the time and only on the day it falls on.
 fn day_time_line(minute: Option<Moment>, current_date: Moment) -> Option<impl IntoView> {
     let now = minute?;
     if !is_now_in_view(now, current_date, CalendarView::Day) {
@@ -61,8 +58,6 @@ fn day_time_line(minute: Option<Moment>, current_date: Moment) -> Option<impl In
     Some(current_time_line(current_time_position_of(now)))
 }
 
-/// One day on an hour grid: its spans in a band on top, its timed events
-/// placed at their time, and a click on a free quarter hour plans one there.
 #[component]
 pub fn DayView(
     #[prop(into)] current_date: Signal<Moment>,

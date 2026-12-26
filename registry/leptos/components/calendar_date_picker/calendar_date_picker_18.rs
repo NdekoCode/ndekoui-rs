@@ -19,10 +19,8 @@ use crate::components::ui::scroll_area::ScrollArea;
 
 const CARD: &str = "bg-card hairline-ring ring-border overflow-hidden rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// 1 July 1980, in days since 1970-01-01.
 const START_MONTH_DAYS: i64 = 3834;
 
-/// 1 July 2030, in days since 1970-01-01.
 const END_MONTH_DAYS: i64 = 22096;
 
 const FIRST_YEAR: i32 = 1980;
@@ -56,8 +54,6 @@ const VIEWPORT: &str = "[data-slot=scroll-area-viewport]";
 
 const MONTH_BUTTON: &str = "[data-slot=button]";
 
-/// Whether the year view is open, and the month on show, which the caption
-/// and the grid share.
 #[derive(Clone, Copy)]
 struct YearView {
     is_open: RwSignal<bool>,
@@ -88,7 +84,6 @@ fn end_month() -> CalendarDate {
     CalendarDate::from_days_since_epoch(END_MONTH_DAYS)
 }
 
-/// The month's name on the left, the buttons on the right.
 fn navigation_on_the_right() -> Vec<(DayPickerPart, String)> {
     vec![
         (
@@ -126,7 +121,6 @@ fn is_outside_range(month: CalendarDate) -> bool {
     is_too_early || is_too_late
 }
 
-/// The first day of each month of `year`.
 fn months_of(year: i32) -> Vec<CalendarDate> {
     let Some(january) = CalendarDate::new(year, 1, 1) else {
         return Vec::new();
@@ -135,13 +129,11 @@ fn months_of(year: i32) -> Vec<CalendarDate> {
     months.collect()
 }
 
-/// `MMM`: `Jul`.
 fn short_month_of(month: CalendarDate) -> &'static str {
     let index = month.month() - 1;
     SHORT_MONTH_NAMES[index as usize]
 }
 
-/// The month's caption as a button that opens and closes the year view.
 fn year_view_caption(props: CaptionLabelProps) -> AnyView {
     let year_view = use_year_view();
     let text = props.text;
@@ -171,7 +163,6 @@ fn year_view_caption(props: CaptionLabelProps) -> AnyView {
     .into_any()
 }
 
-/// The month's grid, with the year view over it while it is open.
 fn year_view_grid(props: MonthGridProps) -> AnyView {
     let year_view = use_year_view();
     let table = props.children;
@@ -192,7 +183,6 @@ fn year_view_grid(props: MonthGridProps) -> AnyView {
     .into_any()
 }
 
-/// Scrolls the list so the current year sits at its top.
 fn scroll_to_current_year(list: &HtmlDivElement, current_year: NodeRef<html::Div>) {
     let Ok(Some(viewport)) = list.query_selector(VIEWPORT) else {
         return;
@@ -204,7 +194,6 @@ fn scroll_to_current_year(list: &HtmlDivElement, current_year: NodeRef<html::Div
     viewport.set_scroll_top(top);
 }
 
-/// Focuses the button of `month` in the current year's section.
 fn focus_current_month(current_year: NodeRef<html::Div>, month: CalendarDate) {
     let Some(year_element) = current_year.get_untracked() else {
         return;
@@ -222,15 +211,12 @@ fn focus_current_month(current_year: NodeRef<html::Div>, month: CalendarDate) {
     let _ = button.focus();
 }
 
-/// Every year from 1980 to 2030, the current one open, scrolled to and
-/// with its month focused.
 #[component]
 fn YearList() -> impl IntoView {
     let year_view = use_year_view();
     let list = NodeRef::<html::Div>::new();
     let current_year = NodeRef::<html::Div>::new();
     let opening_month = year_view.month.get_untracked();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(list_element) = list.get() else {
             return;
@@ -252,7 +238,6 @@ fn YearList() -> impl IntoView {
     }
 }
 
-/// A year's row, which holds the current year's node.
 fn year_row(year: i32, opening_month: CalendarDate, current_year: NodeRef<html::Div>) -> AnyView {
     let is_current_year = year == opening_month.year();
     let section = view! { <YearSection year=year default_open=is_current_year /> };
@@ -262,7 +247,6 @@ fn year_row(year: i32, opening_month: CalendarDate, current_year: NodeRef<html::
     view! { <div>{section}</div> }.into_any()
 }
 
-/// A year that opens to its months.
 #[component]
 fn YearSection(year: i32, default_open: bool) -> impl IntoView {
     let title = year.to_string();
@@ -286,7 +270,6 @@ fn YearSection(year: i32, default_open: bool) -> impl IntoView {
     }
 }
 
-/// A month of the year view, filled while it is the month on show.
 fn month_button(month: CalendarDate) -> impl IntoView {
     let year_view = use_year_view();
     let variant = Signal::derive(move || {
@@ -305,8 +288,6 @@ fn month_button(month: CalendarDate) -> impl IntoView {
     }
 }
 
-/// A month to pick one day whose caption opens a year view: every year
-/// from 1980 to 2030, each opening to its months.
 #[component]
 pub fn CalendarDatePicker18() -> impl IntoView {
     let today = clock_today();

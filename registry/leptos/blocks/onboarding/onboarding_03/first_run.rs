@@ -27,7 +27,6 @@ const DURATION: &str = "text-muted-foreground w-12 shrink-0 text-end text-xs";
 
 const LAND: Transition = Transition::tween(0.3, EASE_OUT_STRONG);
 
-/// motion's default `easeOut`, which the quick exit takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const LEAVE: Transition = Transition::tween(0.12, EASE_OUT);
@@ -42,7 +41,6 @@ const HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The result settles from a slightly larger size.
 const LANDING: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -61,7 +59,6 @@ const LANDING: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Reduced motion keeps the fade.
 const FADING_IN: PresenceMotion = PresenceMotion {
     initial: HIDDEN,
     animate: SHOWN,
@@ -124,11 +121,8 @@ fn glyph_view_of(status: StepStatus, starts_at_rest: bool) -> AnyView {
     ring.into_any()
 }
 
-/// A step of the plan. Its mark swaps as it runs; a step done when the row
-/// first draws shows its check at once.
 #[component]
 fn PlanRow(step: Signal<PlanStep>) -> impl IntoView {
-    // Effects run after mount, and never on the server.
     let has_rendered = StoredValue::new(false);
     Effect::new(move |_| has_rendered.set_value(true));
     let status = Memo::new(move |_| step.with(|step| step.status));
@@ -163,8 +157,6 @@ fn PlanRow(step: Signal<PlanStep>) -> impl IntoView {
     }
 }
 
-/// What the call found unfolds under it once it is done. The time sits in
-/// a box of its own width.
 #[component]
 fn CallRow(call: Signal<ToolCall>, task: RunTask) -> impl IntoView {
     let status = Memo::new(move |_| call.with(|call| call.status));
@@ -196,7 +188,6 @@ fn CallRow(call: Signal<ToolCall>, task: RunTask) -> impl IntoView {
     }
 }
 
-/// What the run hands back, landing under the tray once the run is over.
 #[component]
 fn ResultCard(
     run: Signal<Run>,
@@ -249,9 +240,6 @@ fn call_at(calls: &[ToolCall], index: usize) -> ToolCall {
     call.cloned().unwrap_or_default()
 }
 
-/// The first job of the agent as it happens: the plan ticks, two tools are
-/// called and the result lands under them. The tray wears the ink of a run
-/// in progress while it lasts.
 #[component]
 pub fn FirstRun(
     run: Signal<Run>,

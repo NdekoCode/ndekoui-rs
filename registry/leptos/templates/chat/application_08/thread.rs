@@ -27,14 +27,12 @@ fn is_stopped_mid_answer(state: &ChatState) -> bool {
     is_stopped && was_answering
 }
 
-/// The assistant's tile.
 #[component]
 fn AssistantTile() -> impl IntoView {
     let color = series_color_of(ASSISTANT_SERIES);
     view! { <MeshTile seed=ASSISTANT_NAME color=color size=MeshTileSize::Lg /> }
 }
 
-/// What the person wrote, on the end side.
 #[component]
 fn PersonBubble(#[prop(into)] text: Signal<String>) -> impl IntoView {
     view! {
@@ -44,7 +42,6 @@ fn PersonBubble(#[prop(into)] text: Signal<String>) -> impl IntoView {
     }
 }
 
-/// A line the assistant wrote, beside its tile.
 #[component]
 fn AssistantLine(text: &'static str) -> impl IntoView {
     view! {
@@ -55,7 +52,6 @@ fn AssistantLine(text: &'static str) -> impl IntoView {
     }
 }
 
-/// A message sent outside the scripted run, and the reply that says so.
 #[component]
 fn CannedReply(text: String) -> impl IntoView {
     view! {
@@ -76,7 +72,6 @@ fn line_view(line: &ChatLine) -> AnyView {
     view! { <AssistantLine text=line.text /> }.into_any()
 }
 
-/// A chat with nothing in it yet, with questions to start from.
 #[component]
 fn EmptyChat(
     suggestions: &'static [&'static str],
@@ -110,8 +105,6 @@ fn EmptyChat(
     }
 }
 
-/// The chat that holds the run: the question, then the assistant's
-/// thought, its work, its request and its answer.
 #[component]
 fn LiveChat(
     state: Signal<ChatState>,
@@ -187,8 +180,6 @@ fn LiveChat(
     }
 }
 
-/// The conversation of the open chat, following its last line while the
-/// person has not scrolled away.
 #[component]
 pub fn Thread(
     state: Signal<ChatState>,

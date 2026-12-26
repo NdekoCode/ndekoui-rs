@@ -81,8 +81,6 @@ fn meter_row_of(meter: &'static Meter) -> impl IntoView + use<> {
     }
 }
 
-/// The meters of the plan: what each used of what it includes, in a bar
-/// that turns amber near and past the limit.
 #[component]
 pub fn UsageMeters() -> impl IntoView {
     let meters = move || {

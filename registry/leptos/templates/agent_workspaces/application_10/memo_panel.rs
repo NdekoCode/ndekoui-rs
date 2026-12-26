@@ -53,8 +53,6 @@ fn press_key_of(section: &MemoSection) -> String {
     format!("section-{}", section.id)
 }
 
-/// One section of the memo: its heading folds it, its text streams in
-/// while it is written.
 #[component]
 fn SectionBlock(
     section: &'static MemoSection,
@@ -112,8 +110,6 @@ fn started_sections_of(sections_started: usize) -> Vec<(usize, &'static MemoSect
     started.enumerate().collect()
 }
 
-/// The memo the agent writes as it reads: a status line, the step that
-/// runs when the thread is out of sight, and the sections as they arrive.
 #[component]
 pub fn MemoPanel(
     #[prop(into)] stage: Signal<Stage>,

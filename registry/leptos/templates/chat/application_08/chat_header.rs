@@ -27,8 +27,6 @@ fn sidebar_label_of(has_sheet: bool, is_shown: bool) -> &'static str {
     "Show the chats"
 }
 
-/// A toggle state for the in-page panels; none for a button that opens a
-/// sheet.
 fn state_unless_sheet(has_sheet: bool, is_shown: bool) -> Option<String> {
     if has_sheet {
         return None;
@@ -50,8 +48,6 @@ fn details_tone_of(is_shown: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// The chat's bar: the chats toggle, the title, the model and the run
-/// details toggle, whose dot shows while the run works or waits.
 #[component]
 pub fn ChatHeader(
     #[prop(into)] title: Signal<String>,

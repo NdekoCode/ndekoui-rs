@@ -152,7 +152,6 @@ fn account_of<ToggleOne: Fn(&str, bool) + Copy + Send + Sync + 'static>(
     }
 }
 
-/// A table with selectable rows on a card surface.
 #[component]
 pub fn Table08() -> impl IntoView {
     let selected_ids: RwSignal<Vec<String>> = RwSignal::new(Vec::new());

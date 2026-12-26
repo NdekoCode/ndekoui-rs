@@ -63,7 +63,6 @@ fn plan_of(plan: &'static Plan, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// Two plan cards where the picked one takes a primary hairline.
 #[component]
 pub fn Radio08() -> impl IntoView {
     let id = use_id();

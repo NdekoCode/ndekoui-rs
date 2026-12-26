@@ -88,8 +88,6 @@ fn PlusMinusTrigger(
     }
 }
 
-/// Questions stacked as rows of a single card, with a plus that becomes a
-/// minus.
 #[component]
 pub fn Accordion16() -> impl IntoView {
     let questions = move || {

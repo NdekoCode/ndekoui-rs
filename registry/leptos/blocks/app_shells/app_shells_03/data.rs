@@ -8,7 +8,6 @@ use ndekoui_leptos::icons::{
 
 use super::settings_kit::{ChoiceOption, SelectOption};
 
-/// A page of the app or of its settings.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PageId {
     Inbox,
@@ -27,7 +26,6 @@ pub enum PageId {
     SettingsLabels,
 }
 
-/// A team, drawn as a tile in its colour.
 pub struct Entity {
     pub name: &'static str,
     pub color: &'static str,
@@ -58,7 +56,6 @@ pub struct Person {
     pub role: &'static str,
 }
 
-/// A project; a draft made in the app gets its own id.
 #[derive(Clone, PartialEq)]
 pub struct Project {
     pub id: Cow<'static, str>,
@@ -66,7 +63,6 @@ pub struct Project {
     pub lead_id: &'static str,
 }
 
-/// A task, known by its number: `LAT-142` is number 142.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Task {
     pub number: u32,
@@ -352,7 +348,6 @@ const TIMESHEETS_PAGE: EmptyPage = EmptyPage {
     line: "Hours the team logs on tasks appear here, day by day",
 };
 
-/// The empty state of a page that has nothing to list yet.
 pub fn empty_page_of(page_id: PageId) -> Option<&'static EmptyPage> {
     match page_id {
         PageId::TeamCycles => Some(&CYCLES_PAGE),
@@ -377,13 +372,10 @@ pub fn project_of(project_id: &str) -> &'static Project {
     &PROJECTS[0]
 }
 
-/// What a task shows as its number, such as `LAT-142`.
 pub fn number_label_of(task: &Task) -> String {
     format!("LAT-{}", task.number)
 }
 
-/// A value of a task property, such as a status or a label; one added in the app gets its own
-/// id and name.
 #[derive(Clone, PartialEq)]
 pub struct PropertyValue {
     pub id: Cow<'static, str>,
@@ -475,7 +467,6 @@ const INITIAL_ROLE_PAIRS: &[(&str, &str)] = &[
     ("jonas", "viewer"),
 ];
 
-/// Each person's role in the team, by person id.
 pub fn initial_roles() -> BTreeMap<&'static str, &'static str> {
     let pairs = INITIAL_ROLE_PAIRS.iter().copied();
     pairs.collect()

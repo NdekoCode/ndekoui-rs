@@ -90,8 +90,6 @@ fn text_when(is_shown: bool, text: &'static str) -> Option<&'static str> {
     None
 }
 
-/// A command in a monospace pill that copies itself and swaps its icon for a
-/// check.
 #[component]
 pub fn Button63() -> impl IntoView {
     let is_copied = RwSignal::new(false);
@@ -137,7 +135,6 @@ pub fn Button63() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

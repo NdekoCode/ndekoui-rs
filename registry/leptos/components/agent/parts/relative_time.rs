@@ -11,7 +11,6 @@ const HOUR_MS: f64 = 60.0 * MINUTE_MS;
 
 const DAY_MS: f64 = 24.0 * HOUR_MS;
 
-/// How long ago `at` was, seen from `now`, in a few words.
 pub fn relative_time_of(at: f64, now: f64) -> String {
     let age = now - at;
     let elapsed = age.max(0.0);
@@ -33,7 +32,6 @@ pub fn relative_time_of(at: f64, now: f64) -> String {
     format!("{days} days ago")
 }
 
-/// How long ago a moment was, counted again each second.
 #[component]
 pub fn RelativeTime(
     #[prop(into)] at: Signal<f64>,

@@ -13,7 +13,6 @@ fn side_tone_of(is_active: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// A sun and a moon on each side of a dark mode switch.
 #[component]
 pub fn Switch11() -> impl IntoView {
     let is_dark = RwSignal::new(false);

@@ -29,8 +29,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The new figure comes in from the side the count moved towards, and the
-/// old one leaves on the other.
 fn slide_variants_of(direction: f64) -> PresenceMotion {
     let offset = direction * SHIFT_PX;
     let enter = Target {
@@ -73,7 +71,6 @@ fn direction_of(previous: usize, next: usize) -> f64 {
     -1.0
 }
 
-/// The figure shown and the way it last moved.
 #[derive(Clone, Copy, PartialEq)]
 struct Shown {
     value: usize,
@@ -94,12 +91,9 @@ fn shown_of(previous: Option<&Shown>, value: usize) -> Shown {
     Shown { value, direction }
 }
 
-/// A figure the person just changed: it slides in the direction of the
-/// change.
 #[component]
 pub fn SlidingCount(
     #[prop(into)] value: Signal<usize>,
-    /// Writes the figure in words, with its singular branch.
     format: fn(usize) -> String,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
@@ -125,7 +119,6 @@ pub fn SlidingCount(
     }
 }
 
-/// One figure, entering, at rest or leaving.
 #[component]
 fn CountRow(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);

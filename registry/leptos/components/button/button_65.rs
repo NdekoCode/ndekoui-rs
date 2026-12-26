@@ -13,7 +13,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::segments::{Segment, Segments};
 
-/// How the next theme is uncovered.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum RevealMode {
     Circle,
@@ -21,14 +20,12 @@ enum RevealMode {
     Fade,
 }
 
-/// The point a reveal starts from, in the coordinates of the window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RevealOrigin {
     x: f64,
     y: f64,
 }
 
-/// A reveal under way. Each one mounts a layer of its own.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Reveal {
     next_is_dark: bool,
@@ -105,8 +102,6 @@ fn rays_state_of(is_dark: bool) -> &'static str {
     "scale-100 rotate-0 opacity-100"
 }
 
-/// A sun whose rays fold away while a cutter slides over its body and
-/// leaves a moon.
 #[component]
 fn SunMoonIcon(#[prop(into)] is_dark: Signal<bool>) -> impl IntoView {
     let mask_id = use_id();
@@ -141,8 +136,6 @@ fn farthest_corner_of(origin: RevealOrigin, width: f64, height: f64) -> f64 {
     reach_x.hypot(reach_y)
 }
 
-/// The keyframes that uncover a layer of `width` by `height` from
-/// `origin`, written as JSON.
 fn clip_keyframes_of(mode: RevealMode, origin: RevealOrigin, width: f64, height: f64) -> String {
     match mode {
         RevealMode::Fade => r#"[{"opacity":0},{"opacity":1}]"#.to_string(),
@@ -169,8 +162,6 @@ fn center_of_box(element: &Element) -> RevealOrigin {
     }
 }
 
-/// Where the press landed, or the middle of the button for a key press,
-/// which reports no click count.
 fn origin_of(event: &ev::MouseEvent) -> RevealOrigin {
     let is_from_keyboard = event.detail() == 0;
     if is_from_keyboard {
@@ -197,8 +188,6 @@ fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     found.dyn_into::<Function>().ok()
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON. It is
-/// `None` when the page refuses them.
 fn animate(element: &Element, keyframes: &str, options: &str) -> Option<JsValue> {
     let keyframes = JSON::parse(keyframes).ok()?;
     let options = JSON::parse(options).ok()?;
@@ -213,13 +202,9 @@ fn cancel(animation: &JsValue) {
     let _ = cancel.call0(animation);
 }
 
-/// A button that switches to the dark theme and back, its icon a sun that
-/// turns into a moon. It hands the theme asked for to its parent, with the
-/// point the reveal starts from.
 #[component]
 fn ThemeSwitch(
     #[prop(into)] is_dark: Signal<bool>,
-    /// The theme asked for, and the point the reveal starts from.
     on_dark_change: Callback<(bool, RevealOrigin)>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
@@ -263,13 +248,10 @@ fn hidden_start_of(mode: RevealMode) -> &'static str {
     }
 }
 
-/// The next theme drawn above the current one and uncovered by a clip, so
-/// the page around it keeps its theme.
 #[component]
 fn RevealLayer(reveal: Reveal, on_finish: Callback<bool>, children: Children) -> impl IntoView {
     let layer = NodeRef::<Div>::new();
     let running = StoredValue::new_local(None::<JsValue>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = layer.get() else {
             return;
@@ -314,8 +296,6 @@ fn RevealLayer(reveal: Reveal, on_finish: Callback<bool>, children: Children) ->
     }
 }
 
-/// A page in its own theme, which a reveal uncovers in the next one while
-/// the page around it keeps its theme.
 #[component]
 fn LocalThemeStage(
     #[prop(into)] is_dark: Signal<bool>,
@@ -331,7 +311,6 @@ fn LocalThemeStage(
         ])
     };
     let layer_children = children.clone();
-    // A new reveal mounts a new layer.
     let layer = move || {
         let current = reveal.get()?;
         let content = layer_children.clone();
@@ -350,7 +329,6 @@ fn LocalThemeStage(
     }
 }
 
-/// A small dashboard, drawn in the stage's theme.
 #[component]
 fn MiniPage() -> impl IntoView {
     let bars = BAR_HEIGHTS
@@ -397,9 +375,6 @@ fn announcement_of(next_is_dark: bool) -> &'static str {
     "Dark theme off"
 }
 
-/// A theme switch that uncovers the next theme over a small page, by a
-/// circle from the press, a wipe or a fade. Under reduced motion the theme
-/// changes at once.
 #[component]
 pub fn Button65() -> impl IntoView {
     let mode = RwSignal::new(RevealMode::Circle);

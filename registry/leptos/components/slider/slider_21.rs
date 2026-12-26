@@ -30,7 +30,6 @@ fn dollars_of(price: f64) -> String {
     format.format(price)
 }
 
-/// The price as dollars, with a plus at the top of the range.
 fn price_label_of(price: f64) -> String {
     let amount = dollars_of(price);
     if price == MAX_PRICE {
@@ -39,7 +38,6 @@ fn price_label_of(price: f64) -> String {
     amount
 }
 
-/// A price range written in the label, applied with a button.
 #[component]
 pub fn Slider21() -> impl IntoView {
     let readouts = RwSignal::new([MIN_PRICE, MAX_PRICE].map(readout_of).to_vec());

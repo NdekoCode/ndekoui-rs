@@ -6,7 +6,6 @@ use crate::components::ui::chat_motion::Swap;
 use crate::components::ui::chip::Chip;
 use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 
-/// A plan of the page.
 struct Plan {
     id: &'static str,
     name: &'static str,
@@ -96,14 +95,8 @@ fn PlanCard(plan: &'static Plan, edit_count: Signal<usize>) -> impl IntoView {
     }
 }
 
-/// A small pricing page drawn in HTML, so the preview is something an
-/// agent could be building.
 #[component]
-pub fn PricingPage(
-    /// How many edits the agent has made to the page so far.
-    #[prop(into)]
-    edit_count: Signal<usize>,
-) -> impl IntoView {
+pub fn PricingPage(#[prop(into)] edit_count: Signal<usize>) -> impl IntoView {
     let links = move || {
         let spans = NAV_LINKS.iter().map(|link| view! { <span>{*link}</span> });
         spans.collect_view()

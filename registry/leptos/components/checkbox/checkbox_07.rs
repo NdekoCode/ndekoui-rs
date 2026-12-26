@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::checkbox::Checkbox;
 use crate::components::ui::label::Label;
 
-/// An agreement checkbox with a link to the terms in its label.
 #[component]
 pub fn Checkbox07() -> impl IntoView {
     let id = use_id();

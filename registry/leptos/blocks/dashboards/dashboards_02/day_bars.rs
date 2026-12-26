@@ -24,8 +24,6 @@ const MINUTES_PER_HOUR: f64 = 60.0;
 
 const MOVE_TRANSITION: Transition = Transition::tween(0.3, CubicBezier::new(0.77, 0.0, 0.175, 1.0));
 
-/// The bar's own dimming fade, as `transition-opacity duration-150`, kept next to the move
-/// the inline transition adds.
 const DIM_FADE: &str = "opacity 150ms var(--default-transition-timing-function)";
 
 const BAR: &str = "absolute inset-0 rounded-t-[5px] transition-opacity duration-150";
@@ -63,7 +61,6 @@ fn filled_ratio_of(bar: &DayBar, top_minutes: f64) -> f64 {
     f64::from(bar.minutes) / top_minutes
 }
 
-/// The bar slides up from below its slot, as motion writes `y`: `none` once fully up.
 fn bar_transform_of(ratio: f64) -> String {
     let hidden = 1.0 - ratio;
     if hidden == 0.0 {
@@ -118,7 +115,6 @@ fn table_value_of(bar: &DayBar) -> String {
     format_duration(bar.minutes)
 }
 
-/// The bubble opens on today, or on the last day with time when the week is over.
 fn default_index_of(bars: &[DayBar]) -> usize {
     let today_index = bars.iter().position(|bar| bar.is_today);
     if let Some(today_index) = today_index {
@@ -161,14 +157,12 @@ fn text_when(is_shown: bool, text: String) -> Option<String> {
     None
 }
 
-/// The bar at `index`, or an empty one for a column that is on its way out.
 fn bar_at(bars: &[DayBar], index: usize) -> DayBar {
     let bar = bars.get(index);
     let bar = bar.cloned();
     bar.unwrap_or_default()
 }
 
-/// The columns of the plot, each known by its day, so a new week draws new columns.
 fn columns_of(bars: &[DayBar]) -> Vec<(usize, String)> {
     let mut columns = Vec::new();
     for (index, bar) in bars.iter().enumerate() {
@@ -177,7 +171,6 @@ fn columns_of(bars: &[DayBar]) -> Vec<(usize, String)> {
     columns
 }
 
-/// One day's column. The bar moves to its new height when the day's time changes.
 #[component]
 fn DayColumn(
     index: usize,
@@ -219,8 +212,6 @@ fn DayColumn(
     }
 }
 
-/// Hours per day as rounded bars. Bars move to their new height when the data changes, never
-/// on mount. The children show over the empty plot, which keeps its hour lines and day slots.
 #[component]
 pub fn DayBars(
     #[prop(into)] title: Signal<String>,

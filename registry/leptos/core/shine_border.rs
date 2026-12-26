@@ -6,13 +6,10 @@ use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{PlayTiming, PlayedKeyframes, listen};
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// What sends the light across the border.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ShineTrigger {
-    /// Again and again, with a rest in between.
     #[default]
     Loop,
-    /// The mouse coming over the element around it, or its keyboard focus.
     Hover,
 }
 
@@ -33,7 +30,6 @@ fn frame_style_of(width: f64) -> String {
     )
 }
 
-/// A sweep, then a rest off the border until the round is over.
 fn loop_sweep(band: &Element, sweep_ms: f64, rest_ms: f64) -> Option<PlayedKeyframes> {
     let cycle_ms = sweep_ms + rest_ms;
     let sweep_share = sweep_ms / cycle_ms;
@@ -75,33 +71,19 @@ fn is_keyboard_focus(event: &FocusEvent) -> bool {
     target.matches(":focus-visible").unwrap_or(false)
 }
 
-/// A light that sweeps across the border of the element around it, which
-/// must be positioned: again and again, or when the mouse or the keyboard
-/// reaches it. Under reduced motion it stays off.
 #[component]
 pub fn ShineBorder(
-    /// What sends the light across.
-    #[prop(optional)]
-    trigger: ShineTrigger,
-    /// One sweep, in seconds.
-    #[prop(default = 1.4)]
-    duration: f64,
-    /// The rest between two sweeps of a loop, in seconds.
-    #[prop(default = 4.0)]
-    interval: f64,
-    /// The border's width, in pixels.
-    #[prop(default = 1.0)]
-    width: f64,
-    /// Classes for the light: `text-*` sets its colour.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(optional)] trigger: ShineTrigger,
+    #[prop(default = 1.4)] duration: f64,
+    #[prop(default = 4.0)] interval: f64,
+    #[prop(default = 1.0)] width: f64,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let frame = NodeRef::<Span>::new();
     let band = NodeRef::<Span>::new();
     let prefers_reduced_motion = use_prefers_reduced_motion();
     let sweep_ms = duration * MS_PER_SECOND;
     let rest_ms = interval * MS_PER_SECOND;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_looping = trigger == ShineTrigger::Loop;
         let is_still = prefers_reduced_motion.get();
@@ -112,7 +94,6 @@ pub fn ShineBorder(
             return;
         }
         let sweep = loop_sweep(&band, sweep_ms, rest_ms);
-        // Owned by this run of the effect, which cancels it when it ends.
         StoredValue::new_local(sweep);
     });
     Effect::new(move |_| {

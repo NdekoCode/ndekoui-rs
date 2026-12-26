@@ -1,6 +1,3 @@
-//! A quiet button that plays a finished run again: it rises in once the run
-//! is over and leaves when the replay starts.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::RotateCcwIcon;
 use ndekoui_leptos::motion::use_presence;
@@ -11,15 +8,11 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const LABEL: &str = "Replay the run";
 
-/// Shown while `is_shown`, it calls `on_replay` when pressed. It rises in
-/// and sinks out; with reduced motion it only fades.
 #[component]
 pub fn ReplayButton(
     #[prop(into)] is_shown: Signal<bool>,
     #[prop(into)] on_replay: Callback<()>,
-    /// What the button says.
-    #[prop(into, default = String::from(LABEL).into())]
-    label: Signal<String>,
+    #[prop(into, default = String::from(LABEL).into())] label: Signal<String>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || rise_presence_of(should_reduce_motion.get()));

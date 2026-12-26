@@ -68,8 +68,6 @@ fn meta_of(count: usize) -> String {
     format!("{cards} · {limits}")
 }
 
-/// The drop glides the card to its new place; reduced motion puts it there
-/// at once.
 fn drop_animation_of(should_reduce_motion: bool) -> Option<DropAnimation> {
     if should_reduce_motion {
         return None;
@@ -77,8 +75,6 @@ fn drop_animation_of(should_reduce_motion: bool) -> Option<DropAnimation> {
     Some(DEFAULT_DROP_ANIMATION)
 }
 
-/// On the board the headers cap their columns; above the lanes they stand
-/// apart.
 fn body_gap_of(view: View) -> &'static str {
     if view == View::Board {
         return "gap-0";
@@ -95,8 +91,6 @@ fn place_line_of(target: &DropTarget) -> String {
     format!("{column}, lane of {lane_name}")
 }
 
-/// Would one more card take the column past its limit? Said while the card
-/// hovers there.
 fn limit_hint_of(cards: &[Card], card_id: &str, column: ColumnId) -> String {
     let target = column_of(column);
     let Some(limit) = target.limit else {
@@ -169,8 +163,6 @@ fn cancelled_line_of(cards: &[Card], event: &DragEvent) -> String {
     format!("Moving {title} was cancelled. It is back in {place}")
 }
 
-/// The move a drop makes, when the card was let go over a column or a
-/// cell.
 fn move_of(event: DragEvent) -> Option<BoardAction> {
     let over_id = over_id_of(&event);
     let target = target_of(over_id)?;
@@ -208,23 +200,16 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// The lifted card the overlay draws for the dragged id.
 fn overlay_card_of(drawn: RwSignal<BoardState>, id: &str) -> Option<impl IntoView + use<>> {
     let card = drawn.with_untracked(|current| card_of(&current.cards, id))?;
     let lifted = view! { <OverlayCard card=card /> };
     Some(lifted)
 }
 
-/// A product board whose columns keep a limit: past it, the header tints
-/// and its count rolls to Over by. Cards drag between columns, or between
-/// people when grouped by person, with a pointer, a finger or the keyboard,
-/// and glide to their new places.
 #[component]
 pub fn Boards03() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());
@@ -240,9 +225,6 @@ pub fn Boards03() -> impl IntoView {
     let dnd_id = use_id();
     let drawn = RwSignal::new(state.get_untracked());
     let drawn_placement = StoredValue::new(state.with_untracked(placement_of));
-    // Effects run after mount, and never on the server. When the cards
-    // move, the cards that stay are measured before the page shows the
-    // move, then slide to their new places.
     Effect::new(move |_| {
         let next = state.get();
         let next_placement = placement_of(&next);

@@ -18,7 +18,6 @@ use super::viewport::{
     Size, View, ViewStore, clamped_to, create_view_store, fit_of, stepped_zoom, zoomed_around,
 };
 
-/// A press that moved less than this was a click on the empty canvas, not a drag.
 const DRAG_SLACK_PX: f64 = 4.0;
 
 const WHEEL_ZOOM_RATE: f64 = 0.0015;
@@ -32,9 +31,6 @@ struct Drag {
     has_moved: bool,
 }
 
-/// Pan and zoom of the canvas: one transform on the plane, written straight to the element. A drag
-/// on the empty canvas pans, Ctrl or Cmd with the wheel zooms round the pointer, and the view keeps
-/// its opening position through a change of size for as long as nothing has moved it.
 #[derive(Clone, Copy)]
 pub struct Viewport {
     pub frame_ref: NodeRef<Div>,
@@ -63,7 +59,6 @@ impl Viewport {
         self.layout.with_untracked(flow_size_of)
     }
 
-    /// Once a person moves the view it is theirs: it stops following the run and stays where they put it.
     fn take_over(self) {
         self.is_at_home.set_value(false);
         self.follows_run.set_value(false);
@@ -230,7 +225,6 @@ impl Viewport {
         self.drag.set_value(None);
     }
 
-    /// A new size keeps the opening view for as long as nothing has moved it, else keeps the view in the frame.
     fn take_size(self, frame: &HtmlDivElement, size: Size) {
         self.frame_size.set_value(size);
         if self.is_at_home.get_value() {
@@ -279,7 +273,6 @@ fn size_of_entries(entries: &Array) -> Option<Size> {
     })
 }
 
-/// The frame's resize observer and its wheel listener, which stop when dropped.
 struct FrameWatch {
     frame: HtmlDivElement,
     observer: ResizeObserver,
@@ -344,8 +337,6 @@ fn written(viewport: Viewport) {
     write_view(view, plane.as_deref(), grid.as_deref());
 }
 
-/// `on_wheel_zoom` hears the one gesture a demonstration cannot see by itself: a wheel is neither a
-/// press nor a key.
 pub fn use_viewport(
     layout: Signal<FlowLayout>,
     on_background_press: Callback<()>,
@@ -368,7 +359,6 @@ pub fn use_viewport(
         on_background_press,
     };
     let store = viewport.store;
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         viewport.plane_ref.track();
         viewport.grid_ref.track();
@@ -385,7 +375,6 @@ pub fn use_viewport(
             return;
         };
         let started = FrameWatch::start(frame, viewport, on_wheel_zoom);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {
@@ -412,7 +401,6 @@ pub fn use_viewport(
     viewport
 }
 
-/// The zoom as a whole percentage. Only the text that shows it reads this, so a drag draws nothing else again.
 pub fn use_zoom_percent(store: ViewStore) -> Signal<u32> {
     let percent = RwSignal::new(100_u32);
     let read = move || {
@@ -422,7 +410,6 @@ pub fn use_zoom_percent(store: ViewStore) -> Signal<u32> {
             percent.set(rounded);
         }
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         read();
         let unsubscribe = store.subscribe(read);

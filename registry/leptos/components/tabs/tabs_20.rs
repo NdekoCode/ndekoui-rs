@@ -51,7 +51,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A soft tint slides down a column of tabs.
 #[component]
 pub fn Tabs20() -> impl IntoView {
     let tabs = move || {

@@ -26,7 +26,6 @@ fn period_segments() -> Vec<Segment> {
     segments.collect()
 }
 
-/// The title of the page, the months it covers, the replay and the period.
 #[component]
 pub fn PageHeader(
     #[prop(into)] period: Signal<PeriodId>,

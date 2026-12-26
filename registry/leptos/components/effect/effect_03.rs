@@ -24,7 +24,6 @@ use super::parts::follower::{Follower, FollowerOptions, create_follower};
 use super::parts::rounded::hundredths_of;
 use super::parts::use_hover::use_hover;
 
-/// What the pointer is drawn as inside a `CursorArea`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CursorMode {
     Name,
@@ -34,12 +33,8 @@ pub enum CursorMode {
 
 #[derive(Clone, Debug, PartialEq)]
 struct Presence {
-    /// The cursor is inside the area.
     is_inside: bool,
-    /// The word a target under the cursor gives with `data-cursor-label`.
     label: Option<String>,
-    /// The cursor is over a field, or over an element that asks for the
-    /// cursor of the system.
     is_native: bool,
 }
 
@@ -52,14 +47,12 @@ struct CursorParts {
     down: HtmlElement,
 }
 
-/// What a demonstration asks of a `CursorArea`.
 #[derive(Clone, Copy)]
 enum CursorRequest {
     GlideTo { across: f64, down: f64 },
     Leave,
 }
 
-/// The follower that draws the cursor, and the watch on the area's size.
 struct CursorRig {
     follower: Follower,
     observer: Option<ResizeObserver>,
@@ -78,25 +71,18 @@ const LABELLED_TARGET: &str = "[data-cursor-label]";
 
 const LABEL_ATTRIBUTE: &str = "data-cursor-label";
 
-/// A pointer is trailed by a light spring, a demonstration glides from
-/// place to place.
 const POINTER_STIFFNESS: f64 = 650.0;
 
 const DEMO_STIFFNESS: f64 = 70.0;
 
 const PRECISION_PX: f64 = 0.2;
 
-/// A gliding cursor is close enough to its place this long after it set
-/// off to tell what it is over.
 const ARRIVAL_MS: u64 = 420;
 
-/// Near the right or the bottom edge, the name and the figures move to the
-/// other side of the cursor so the edge does not cut them.
 const FLIP_ACROSS_PX: f64 = 128.0;
 
 const FLIP_DOWN_PX: f64 = 44.0;
 
-/// The tip of the arrow sits on the point of the cursor.
 const ARROW_PATH: &str = "M0 0v15.2l4-3.9 2.6 5.9 2.7-1.2-2.6-5.8h5.6Z";
 
 const TOUCH: &str = "touch";
@@ -106,8 +92,6 @@ const DEFAULT_COLOR: &str = "var(--primary)";
 const AREA: &str =
     "relative isolate data-[cursor=drawn]:cursor-none data-[cursor=drawn]:**:cursor-none";
 
-/// No text at all for an empty one: Leptos writes an empty text as a space
-/// on the server, React writes nothing.
 fn text_or_nothing(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -131,13 +115,9 @@ fn inside() -> Presence {
     }
 }
 
-/// Whether the main pointer of the device aims finely, as a mouse or a
-/// trackpad does. It is false on the server and in the first render, as
-/// reduced motion is.
 fn use_fine_pointer() -> Signal<bool> {
     let is_fine = RwSignal::new(false);
     let watch = StoredValue::new_local(None::<(MediaQueryList, Closure<dyn FnMut()>)>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let query = window().match_media(FINE_POINTER_QUERY);
         let Ok(Some(media)) = query else {
@@ -199,8 +179,6 @@ fn presence_of(target: Option<EventTarget>, area: &Element) -> Presence {
     }
 }
 
-/// What lies under a point of the area. The drawn cursor lets every
-/// pointer through, so it is never the answer.
 fn presence_at(area: &Element, x: f64, y: f64) -> Presence {
     let bounds = area.get_bounding_client_rect();
     let page_x = (bounds.left() + x) as f32;
@@ -288,8 +266,6 @@ fn stop_rig(rig: StoredRig) {
     }
 }
 
-/// Starts the follower that draws the cursor's parts, and keeps the area's
-/// size for the flips.
 fn rig_of(area: HtmlElement, parts: CursorParts) -> CursorRig {
     let width = f64::from(area.client_width());
     let height = f64::from(area.client_height());
@@ -324,8 +300,6 @@ fn rig_of(area: HtmlElement, parts: CursorParts) -> CursorRig {
     }
 }
 
-/// Moves the drawn cursor of a `CursorArea` from outside, for a
-/// demonstration: make one with `new` and hand it to the area's `handle`.
 #[derive(Clone, Copy)]
 struct CursorAreaHandle {
     request: RwSignal<Option<CursorRequest>>,
@@ -337,22 +311,16 @@ impl CursorAreaHandle {
         Self { request }
     }
 
-    /// Glides the drawn cursor to a place of the area, in shares of its
-    /// width and height.
     fn glide_to(&self, across: f64, down: f64) {
         let asked = CursorRequest::GlideTo { across, down };
         self.request.set(Some(asked));
     }
 
-    /// Hides the drawn cursor, as a pointer that left the area.
     fn leave(&self) {
         self.request.set(Some(CursorRequest::Leave));
     }
 }
 
-/// A board two people share, where a colleague's cursor is drawn with
-/// their name, as a word over what it can press, or as a crosshair with
-/// its coordinates.
 #[component]
 pub fn Effect03() -> impl IntoView {
     let mode = RwSignal::new(CursorMode::Name);
@@ -392,8 +360,6 @@ pub fn Effect03() -> impl IntoView {
         let is_demo_stopped = !autoplaying && !hovered;
         is_demo_stopped && !still
     });
-    // Once a person took over, the cursor the demonstration drew goes:
-    // their own pointer draws it from now on.
     Effect::new(move |_| {
         let leaves = leaves_demo_cursor.get();
         if leaves {
@@ -458,24 +424,12 @@ pub fn Effect03() -> impl IntoView {
     }
 }
 
-/// An area where the pointer is drawn: an arrow with a name, a dot that
-/// grows into the word of a `data-cursor-label` target, or a crosshair with
-/// its coordinates. It trails the pointer on a light spring. The system
-/// cursor stays over fields and `data-cursor="native"`, and everywhere on
-/// touch screens, coarse pointers and under reduced motion.
 #[component]
 fn CursorArea(
     #[prop(into)] mode: Signal<CursorMode>,
-    /// Whose arrow it is, in the name mode. Their picture is drawn from the
-    /// name.
-    #[prop(into)]
-    name: String,
-    /// The colour of the arrow, such as the series colour of the person.
-    #[prop(into, optional)]
-    color: Option<String>,
-    /// Moves the drawn cursor from outside, for a demonstration.
-    #[prop(optional)]
-    handle: Option<CursorAreaHandle>,
+    #[prop(into)] name: String,
+    #[prop(into, optional)] color: Option<String>,
+    #[prop(optional)] handle: Option<CursorAreaHandle>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
@@ -496,7 +450,6 @@ fn CursorArea(
         let still = is_still.get();
         fine && !still
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(area) = area.get() else {
             return;
@@ -752,7 +705,6 @@ fn CursorArea(
 struct BoardTile {
     id: &'static str,
     name: &'static str,
-    /// The word the cursor grows into over the tile: what a click does.
     action: &'static str,
     picture: Option<&'static str>,
 }
@@ -763,8 +715,6 @@ struct Waypoint {
     down: f64,
 }
 
-/// One beat of the demonstration: a change of mode, a glide to a place, or
-/// the cursor leaving the area.
 #[derive(Clone, Copy)]
 enum DemoBeat {
     Mode(CursorMode),
@@ -814,15 +764,11 @@ const ON_THE_WAY_OUT: Waypoint = Waypoint {
     down: 0.62,
 };
 
-/// Where the arrow rests under reduced motion: over the brief, as a
-/// colleague looking at it.
 const STILL_AT: Waypoint = Waypoint {
     across: 0.66,
     down: 0.34,
 };
 
-/// The same path in each mode: in from the corner, over the picture, over
-/// the brief, over the field, and out.
 fn round_of(mode: CursorMode) -> [(f64, DemoBeat); 7] {
     [
         (700.0, DemoBeat::Mode(mode)),
@@ -870,7 +816,6 @@ fn toggled_selection(current: Option<&'static str>, id: &'static str) -> Option<
     Some(id)
 }
 
-/// The face of a tile: its picture, or a document mark.
 #[component]
 fn TileFace(tile: BoardTile) -> impl IntoView {
     let Some(picture) = tile.picture else {
@@ -891,7 +836,6 @@ fn TileFace(tile: BoardTile) -> impl IntoView {
     .into_any()
 }
 
-/// A tile of the board, pressed while it is selected.
 #[component]
 fn BoardTileButton(
     tile: BoardTile,

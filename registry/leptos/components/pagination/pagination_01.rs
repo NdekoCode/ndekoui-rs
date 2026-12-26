@@ -17,7 +17,6 @@ fn href_of(page: i32) -> String {
     format!("#/page/{page}")
 }
 
-/// Two ghost pills at both ends that step through the pages.
 #[component]
 pub fn Pagination01() -> impl IntoView {
     let current_page = RwSignal::new(FIRST_PAGE);

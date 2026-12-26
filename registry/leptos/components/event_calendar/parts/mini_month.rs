@@ -1,5 +1,3 @@
-//! A month to pick a day from, with a dot on the days that hold events.
-
 use leptos::prelude::*;
 use ndekoui_leptos::date::CalendarDate;
 use ndekoui_leptos::day_picker::{
@@ -12,7 +10,6 @@ use super::calendar_time::{Moment, day_of, now, start_of};
 use super::types::CalendarEvent;
 use super::utils::event_day_counts_of;
 
-/// A small dot under the number of a day with events, light on the picked day.
 const BUSY_MARK: &str = concat!(
     "*:before:pointer-events-none *:before:absolute *:before:bottom-1 *:before:start-1/2 *:before:size-[3px] *:before:-translate-x-1/2 *:before:rounded-full *:before:bg-foreground/40 ",
     "[&[data-selected]>*]:before:bg-primary-foreground/70",
@@ -49,15 +46,12 @@ fn picked_day_of(selection: DaySelection) -> Option<CalendarDate> {
     picked
 }
 
-/// A month to pick a day from, with a dot on the days that hold events.
 #[component]
 pub fn MiniMonth(
     #[prop(into)] events: Signal<Vec<CalendarEvent>>,
     #[prop(into)] selected: Signal<Moment>,
     #[prop(into)] on_select: Callback<Moment>,
-    /// The month on screen, when the parent follows it.
-    #[prop(into, optional)]
-    month: MaybeProp<CalendarDate>,
+    #[prop(into, optional)] month: MaybeProp<CalendarDate>,
     #[prop(into, optional)] on_month_change: Option<Callback<CalendarDate>>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {

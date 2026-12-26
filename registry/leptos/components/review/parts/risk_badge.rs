@@ -1,6 +1,3 @@
-//! The level of a risk as a word and a mark, as the review group's
-//! `RiskBadge`.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{CircleAlertIcon, ShieldCheckIcon, TriangleAlertIcon};
 
@@ -31,8 +28,6 @@ fn icon_of(risk: RiskLevel) -> AnyView {
     }
 }
 
-/// The level of a risk as a word and a mark, so colour never carries it
-/// alone.
 #[component]
 pub fn RiskBadge(risk: RiskLevel, #[prop(optional)] class: &'static str) -> impl IntoView {
     let variant = variant_of(risk);

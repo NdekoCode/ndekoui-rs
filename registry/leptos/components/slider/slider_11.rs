@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::label::Label;
 use crate::components::ui::slider::Slider;
 
-/// Two thumbs that pick a minimum and a maximum.
 #[component]
 pub fn Slider11() -> impl IntoView {
     let default_value = vec![20.0, 70.0];

@@ -13,8 +13,6 @@ fn trimmed_of(draft: &str) -> String {
     trimmed.to_string()
 }
 
-/// The project's name in a field, selected and ready to type over: Save keeps the trimmed name,
-/// Cancel or Escape leave it as it was.
 #[component]
 pub fn TitleEditor(
     title: String,
@@ -26,7 +24,6 @@ pub fn TitleEditor(
     let field_id = use_id();
     let trimmed = Memo::new(move |_| draft.with(|text| trimmed_of(text)));
     let cannot_save = Signal::derive(move || trimmed.with(String::is_empty));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(input) = input_ref.get() else {
             return;

@@ -10,10 +10,7 @@ use super::search::{TypeFilter, matches_of, of_type};
 pub struct SearchState {
     pub query: String,
     pub filter: TypeFilter,
-    /// The page of results, counted from 1.
     pub page: usize,
-    /// The result Enter opens, on the current page. Nothing is highlighted before the arrows are
-    /// used.
     pub active_index: i32,
     pub search_ms: f64,
 }
@@ -60,7 +57,6 @@ pub fn page_of_results(state: &SearchState) -> Vec<&'static IndexedPage> {
     shown.take(PAGE_SIZE).collect()
 }
 
-/// The search itself is timed where it runs, so the figure on the page is the real one.
 fn searched(state: &SearchState, query: &str) -> SearchState {
     let started_at = now_ms();
     let _ = matches_of(query);
@@ -170,9 +166,6 @@ fn cleared(after: f64) -> Step {
         .press("key-escape")
 }
 
-/// Someone searches, walks the results, narrows to guides and back, turns a page and clears;
-/// then a misspelled word finds nothing and the correction the page offers is taken. The round
-/// ends empty.
 pub fn script() -> Vec<Step> {
     let correction = SearchAction::Typed {
         value: "signature".to_string(),
@@ -200,7 +193,6 @@ pub fn script() -> Vec<Step> {
     .concat()
 }
 
-/// Under reduced motion the results of a search are on the page with the first one highlighted.
 pub fn resting() -> SearchState {
     SearchState {
         query: "deliver".to_string(),

@@ -61,7 +61,6 @@ fn key_of(card: &ToneCard) -> &'static str {
     card.id
 }
 
-/// One notice, tinted by its tone, with a link and a dismiss button.
 #[component]
 fn ToneNotice(card: ToneCard, on_dismiss: Callback<&'static str>) -> impl IntoView {
     let tone_style = format!("--tone:{}", card.color);
@@ -101,7 +100,6 @@ fn ToneNotice(card: ToneCard, on_dismiss: Callback<&'static str>) -> impl IntoVi
     }
 }
 
-/// One card of the stack, folding open as it arrives and closed as it leaves.
 #[component]
 fn CardRow(
     card: ToneCard,
@@ -119,7 +117,6 @@ fn CardRow(
     }
 }
 
-/// Three notices tinted by their tone; each one folds away when dismissed.
 #[component]
 pub fn Notification29() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

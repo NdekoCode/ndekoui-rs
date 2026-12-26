@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// The label sits on the top edge of the field.
 #[component]
 pub fn Select13() -> impl IntoView {
     let id = use_id();

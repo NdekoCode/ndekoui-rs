@@ -76,8 +76,6 @@ fn remove_label_of(file_name: &str) -> String {
     format!("Remove {file_name}")
 }
 
-/// An image picker: a square preview, an upload button whose label says
-/// what a press does next, and the picked file's name with a remove link.
 #[component]
 pub fn Button51() -> impl IntoView {
     let options = FileUploadOptions {
@@ -175,7 +173,6 @@ pub fn Button51() -> impl IntoView {
     }
 }
 
-/// One label of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     label: &'static str,

@@ -19,8 +19,6 @@ fn key_of_request(request_id: &RequestId) -> RequestId {
     *request_id
 }
 
-/// A waiting request's row, sliding open as it comes and closed as it is
-/// answered.
 #[component]
 fn RequestItem(
     request_id: RequestId,
@@ -38,8 +36,6 @@ fn RequestItem(
     }
 }
 
-/// The one live surface of the page: agents that wait on a person, in the
-/// hue of waiting.
 #[component]
 pub fn NeedsYou(
     #[prop(into)] pending: Signal<Vec<RequestId>>,

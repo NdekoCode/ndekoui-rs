@@ -53,9 +53,6 @@ fn trend_caption_of(point_name: &str) -> String {
     format!("{} by {unit}, illustrative", REPLY.label)
 }
 
-/// Three headline figures with the proof drawn under each, a switch between
-/// two periods that rolls the numbers and glides the proofs, and a
-/// demonstration that lights each comparison in turn.
 #[component]
 pub fn Stats01() -> impl IntoView {
     let period = RwSignal::new(PeriodId::Days90);
@@ -87,8 +84,6 @@ pub fn Stats01() -> impl IntoView {
         .on_reset(reset_demonstration);
     let autoplay = use_autoplay::<Section>(steps, options);
     let is_autoplaying = autoplay.is_autoplaying;
-    // A comparison the demonstration showed is not left behind once a person
-    // takes over.
     let is_lit = move |id: FigureId| {
         Signal::derive(move || {
             let is_shown_by_demonstration = lit_id.get() == Some(id);

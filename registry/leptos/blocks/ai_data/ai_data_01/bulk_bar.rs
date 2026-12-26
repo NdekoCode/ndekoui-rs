@@ -15,8 +15,6 @@ use crate::components::ui::chat_motion::Swap;
 use super::data::{OWNERS, Owner, OwnerId};
 use super::session::BulkMode;
 
-/// What the bar offers arrives with a fade, since the bar changes width
-/// around it.
 const CHOICES: &str = "flex items-center gap-1 transition-opacity duration-200 starting:opacity-0";
 
 const BAR: &str = "surface-raised pointer-events-auto flex h-11 max-w-full items-center gap-2 rounded-full ps-4 pe-1.5";
@@ -30,8 +28,6 @@ fn export_word_of(is_exported: bool) -> &'static str {
     "Export"
 }
 
-/// On a narrow bar the names of the owners need the room the count takes
-/// while one is picked.
 fn count_visibility_of(is_picking_owner: bool) -> &'static str {
     if is_picking_owner {
         return "hidden @lg:flex";
@@ -39,8 +35,6 @@ fn count_visibility_of(is_picking_owner: bool) -> &'static str {
     "flex"
 }
 
-/// The count the bar shows: the live one, or the last one while the bar
-/// leaves with nothing selected.
 fn shown_count_of(count: usize, previous: Option<&usize>) -> usize {
     if count > 0 {
         return count;
@@ -48,8 +42,6 @@ fn shown_count_of(count: usize, previous: Option<&usize>) -> usize {
     previous.copied().unwrap_or(count)
 }
 
-/// The mode the bar shows: the live one, or the last one while the bar
-/// leaves with nothing selected.
 fn shown_mode_of(count: usize, mode: BulkMode, previous: Option<&BulkMode>) -> BulkMode {
     if count > 0 {
         return mode;
@@ -85,9 +77,6 @@ fn OwnerChoice(
     }
 }
 
-/// The bar keeps its place at the foot of the block whether it shows or
-/// not, so selecting a row moves nothing. The owners are picked in the bar
-/// itself: no layer opens over the table.
 #[component]
 pub fn BulkBar(
     count: Signal<usize>,

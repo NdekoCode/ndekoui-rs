@@ -1,28 +1,3 @@
-//! Files a reader picks or drops on a zone, as ndekoui's `useFileUpload`:
-//! the files kept with their previews, the errors of the ones refused, and
-//! the handlers for the zone and its file input.
-//!
-//! ```ignore
-//! let (upload, actions) = use_file_upload(FileUploadOptions::default());
-//! view! {
-//!     <div
-//!         on:dragenter=move |event| actions.handle_drag_enter(&event)
-//!         on:dragleave=move |event| actions.handle_drag_leave(&event)
-//!         on:dragover=move |event| actions.handle_drag_over(&event)
-//!         on:drop=move |event| actions.handle_drop(&event)
-//!     >
-//!         <input
-//!             type="file"
-//!             class="sr-only"
-//!             node_ref=actions.input_ref()
-//!             accept=actions.accept()
-//!             multiple=actions.multiple()
-//!             on:change=move |event| actions.handle_file_change(&event)
-//!         />
-//!     </div>
-//! }
-//! ```
-
 #![allow(dead_code, reason = "a project calls it where it draws an upload")]
 
 use leptos::ev::{DragEvent, Event};
@@ -38,25 +13,19 @@ const RANDOM_RADIX: u8 = 36;
 
 const IMAGE_FAMILY: &str = "image/";
 
-/// `formatBytes`: the size in the largest unit that keeps it at one or
-/// more, with at most `decimals` decimals, such as `1.5KB`.
 pub fn format_bytes(bytes: u64, decimals: i32) -> String {
     file_upload::format_bytes(bytes, decimals)
 }
 
-/// A file the upload starts with, already stored somewhere.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileMetadata {
     pub name: String,
     pub size: u64,
-    /// The media type, React's `type`.
     pub media_type: String,
     pub url: String,
     pub id: String,
 }
 
-/// A file of the upload: one the reader picked or dropped, or one it
-/// started with.
 #[derive(Clone, Debug, PartialEq)]
 pub enum UploadedFile {
     Picked(File),
@@ -89,7 +58,6 @@ impl UploadedFile {
         FileFacts::new(self.name(), self.size(), self.media_type())
     }
 
-    /// Whether its preview is a URL this upload made and must revoke.
     fn owns_image_preview(&self) -> bool {
         let Self::Picked(file) = self else {
             return false;
@@ -99,7 +67,6 @@ impl UploadedFile {
     }
 }
 
-/// A file with its id and, for a picked file, a `blob:` URL to show it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FileWithPreview {
     pub file: UploadedFile,
@@ -120,14 +87,10 @@ impl FileWithPreview {
     }
 }
 
-/// What the upload takes and whom it tells.
 #[derive(Clone)]
 pub struct FileUploadOptions {
-    /// The most files a multiple upload holds; none by default.
     pub max_files: Option<usize>,
-    /// The largest file in bytes; none by default.
     pub max_size: Option<u64>,
-    /// The input's `accept`, `*` by default.
     pub accept: String,
     pub multiple: bool,
     pub initial_files: Vec<FileMetadata>,
@@ -150,8 +113,6 @@ impl Default for FileUploadOptions {
     }
 }
 
-/// The files kept, whether files are over the zone, and the errors of the
-/// last addition.
 #[derive(Clone, Copy)]
 pub struct FileUploadState {
     pub files: Signal<Vec<FileWithPreview>, LocalStorage>,
@@ -159,7 +120,6 @@ pub struct FileUploadState {
     pub errors: Signal<Vec<String>>,
 }
 
-/// The handlers of the upload.
 #[derive(Clone, Copy)]
 pub struct FileUploadActions {
     files: RwSignal<Vec<FileWithPreview>, LocalStorage>,
@@ -171,7 +131,6 @@ pub struct FileUploadActions {
     input: NodeRef<html::Input>,
 }
 
-/// An id unlikely to repeat, as `${name}-${Date.now()}-${random}`.
 fn unique_id_of(name: &str) -> String {
     let now = Date::now();
     let random = Math::random();
@@ -252,8 +211,6 @@ impl FileUploadActions {
         input.set_value("");
     }
 
-    /// Adds the files that pass the rules and shows the errors of the
-    /// others. A single upload replaces its file.
     pub fn add_files(self, added: Vec<File>) {
         if added.is_empty() {
             return;
@@ -296,7 +253,6 @@ impl FileUploadActions {
         self.empty_input();
     }
 
-    /// Removes the file `id`, revoking the preview it made for an image.
     pub fn remove_file(self, id: &str) {
         let mut files = self.files.get_untracked();
         let removed = files.iter().find(|file| file.id == id);
@@ -309,7 +265,6 @@ impl FileUploadActions {
         self.errors.set(Vec::new());
     }
 
-    /// Removes every file and error, and empties the input.
     pub fn clear_files(self) {
         self.files.with_untracked(|files| revoke_all(files));
         self.empty_input();
@@ -327,7 +282,6 @@ impl FileUploadActions {
         self.is_dragging.set(true);
     }
 
-    /// Files leave the zone, unless the pointer only moved onto a child.
     pub fn handle_drag_leave(self, event: &DragEvent) {
         stop_drag(event);
         let zone = event.current_target();
@@ -349,8 +303,6 @@ impl FileUploadActions {
         stop_drag(event);
     }
 
-    /// Adds the dropped files, the first alone for a single upload, unless
-    /// the input is disabled.
     pub fn handle_drop(self, event: &DragEvent) {
         stop_drag(event);
         self.is_dragging.set(false);
@@ -370,7 +322,6 @@ impl FileUploadActions {
         self.add_files(dropped);
     }
 
-    /// Adds the files picked in the input.
     pub fn handle_file_change(self, event: &Event) {
         let picked = take_picked_files(event);
         if picked.is_empty() {
@@ -379,7 +330,6 @@ impl FileUploadActions {
         self.add_files(picked);
     }
 
-    /// Opens the browser's file picker.
     pub fn open_file_dialog(self) {
         let Some(input) = self.input.get_untracked() else {
             return;
@@ -387,24 +337,19 @@ impl FileUploadActions {
         input.click();
     }
 
-    /// The file input's `node_ref`, React's `getInputProps().ref`.
     pub fn input_ref(self) -> NodeRef<html::Input> {
         self.input
     }
 
-    /// The file input's `accept`.
     pub fn accept(self) -> String {
         self.rules.with_value(|rules| rules.accept.clone())
     }
 
-    /// The file input's `multiple`.
     pub fn multiple(self) -> bool {
         self.rules.with_value(|rules| rules.multiple)
     }
 }
 
-/// The state of an upload and its handlers, as `useFileUpload` returns
-/// them. Previews of picked images are revoked when their file goes.
 pub fn use_file_upload(options: FileUploadOptions) -> (FileUploadState, FileUploadActions) {
     let rules = UploadRules {
         max_files: options.max_files,

@@ -4,7 +4,6 @@ use ndekoui_leptos::icons::AtSignIcon;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// An at sign before a username.
 #[component]
 pub fn Input09() -> impl IntoView {
     view! {

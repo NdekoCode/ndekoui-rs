@@ -35,8 +35,6 @@ const TYPING: TypingOptions = TypingOptions {
     character_ms: TYPE_MS,
 };
 
-/// One step per character taken back, the full text held first, down to
-/// an empty field.
 fn erasing_steps(text: &str, write: Callback<String>) -> Vec<AutoplayStep> {
     let mut remaining = prefixes_of(text);
     remaining.pop();
@@ -51,7 +49,6 @@ fn erasing_steps(text: &str, write: Callback<String>) -> Vec<AutoplayStep> {
     steps
 }
 
-/// Each question typed, held, then erased, one after the other.
 fn question_steps(write: Callback<String>) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for question in QUESTIONS {
@@ -91,12 +88,9 @@ fn caret_class_of(is_live: bool) -> &'static str {
     ""
 }
 
-/// Sits over the empty field and uses its metrics, so the typed question
-/// lands where a person's would.
 #[component]
 fn TypedQuestion(text: RwSignal<String>, is_live: Signal<bool>) -> impl IntoView {
     let caret_class = move || cn(&[CARET, caret_class_of(is_live.get())]);
-    // React draws nothing for an empty text, Leptos a space.
     let shown_text = move || {
         let typed = text.get();
         let has_text = !typed.is_empty();
@@ -144,9 +138,6 @@ fn Hint(is_sent: RwSignal<bool>) -> impl IntoView {
     }
 }
 
-/// The question box over the orbit: while it is on screen it types its
-/// sample questions and takes them back; once a person types and asks, it
-/// points to the sign-up.
 #[component]
 pub fn PromptBox() -> impl IntoView {
     let question = RwSignal::new(String::new());

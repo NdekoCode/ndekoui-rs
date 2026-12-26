@@ -2,7 +2,6 @@ use super::data::{OutputId, Step, StepKind, output_word_of, outputs_of};
 use super::graph::Move;
 use super::session::Wire;
 
-/// A wide canvas reads from left to right. A narrow one, such as a phone, reads from top to bottom.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Orientation {
     Across,
@@ -15,7 +14,6 @@ pub struct Point {
     pub y: f64,
 }
 
-/// A box of the plane: its top left corner and its size.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Rect {
     pub x: f64,
@@ -30,15 +28,12 @@ pub struct Cell {
     pub lane: i32,
 }
 
-/// The pixels of one grid unit along the flow and across it.
 #[derive(Clone, Copy)]
 struct Pitch {
     level: f64,
     lane: f64,
 }
 
-/// A wide canvas has room for a whole name on one line. On a narrow one the name wraps to a second
-/// line.
 fn card_width_of(orientation: Orientation) -> f64 {
     if orientation == Orientation::Across {
         return 240.0;
@@ -46,10 +41,8 @@ fn card_width_of(orientation: Orientation) -> f64 {
     192.0
 }
 
-/// Tall enough for the kind, a name on two lines and one line of detail.
 const CARD_HEIGHT: f64 = 92.0;
 
-/// A step is twelve units from the next one.
 fn pitch_of(orientation: Orientation) -> Pitch {
     if orientation == Orientation::Across {
         return Pitch {
@@ -63,7 +56,6 @@ fn pitch_of(orientation: Orientation) -> Pitch {
     }
 }
 
-/// The grid drawn while a step is dragged: the lines a step snaps to.
 pub fn grid_of(orientation: Orientation) -> Point {
     if orientation == Orientation::Across {
         return Point { x: 24.0, y: 24.0 };
@@ -79,13 +71,11 @@ const LANE_MIN: i32 = -10;
 
 const LANE_MAX: i32 = 20;
 
-/// How far a wire runs straight out of a port before it turns.
 const MIN_REACH: f64 = 36.0;
 
 #[derive(Clone, PartialEq)]
 pub struct StepPlace {
     pub rect: Rect,
-    /// Where wires arrive. A trigger starts the flow and has none.
     pub input: Option<Point>,
     pub outputs: Vec<(OutputId, Point)>,
 }
@@ -114,10 +104,8 @@ pub struct OutputLabel {
 
 #[derive(Clone, PartialEq)]
 pub struct CanvasLayout {
-    /// One place for each step, in the order of the steps.
     places: Vec<(&'static str, StepPlace)>,
     pub wires: Vec<PlacedWire>,
-    /// Yes and No, written where each leaves a condition.
     pub labels: Vec<OutputLabel>,
     pub bounds: Rect,
 }
@@ -163,7 +151,6 @@ fn input_point_of(rect: Rect, orientation: Orientation) -> Point {
     }
 }
 
-/// One output leaves from the middle of the edge, two from its thirds.
 fn output_point_of(rect: Rect, index: usize, count: usize, orientation: Orientation) -> Point {
     let place = index as f64 + 1.0;
     let parts = count as f64 + 1.0;
@@ -302,7 +289,6 @@ fn bounds_of(places: &[(&'static str, StepPlace)], orientation: Orientation) -> 
     }
 }
 
-/// Everything the canvas draws, worked out from the steps and their wires alone.
 pub fn layout_of(steps: &[Step], links: &[Wire], orientation: Orientation) -> CanvasLayout {
     let places = steps
         .iter()
@@ -332,7 +318,6 @@ pub fn layout_of(steps: &[Step], links: &[Wire], orientation: Orientation) -> Ca
     }
 }
 
-/// The pixels between two drawn lines, along the flow and across it.
 fn line_gap_of(orientation: Orientation) -> Pitch {
     let grid = grid_of(orientation);
     if orientation == Orientation::Across {
@@ -347,14 +332,11 @@ fn line_gap_of(orientation: Orientation) -> Pitch {
     }
 }
 
-/// JavaScript's `Math.round`: a half goes up, also below zero.
 fn js_round(value: f64) -> f64 {
     let raised = value + 0.5;
     raised.floor()
 }
 
-/// A whole number of drawn lines, in grid units: on a phone a line is two units apart along the
-/// flow.
 fn snapped_units_of(pixels: f64, line_gap: f64, unit: f64) -> i32 {
     let lines = js_round(pixels / line_gap);
     let units_per_line = js_round(line_gap / unit);
@@ -362,7 +344,6 @@ fn snapped_units_of(pixels: f64, line_gap: f64, unit: f64) -> i32 {
     units as i32
 }
 
-/// The cell a step dragged by `dx` and `dy` pixels of the canvas snaps to: always on a drawn line.
 pub fn dragged_cell_of(orientation: Orientation, origin: Cell, dx: f64, dy: f64) -> Cell {
     let pitch = pitch_of(orientation);
     let line_gap = line_gap_of(orientation);
@@ -382,7 +363,6 @@ pub fn dragged_cell_of(orientation: Orientation, origin: Cell, dx: f64, dy: f64)
     }
 }
 
-/// The direction of an arrow key, or None for any other key.
 fn direction_of(key: &str) -> Option<Point> {
     match key {
         "ArrowLeft" => Some(Point { x: -1.0, y: 0.0 }),
@@ -393,7 +373,6 @@ fn direction_of(key: &str) -> Option<Point> {
     }
 }
 
-/// One line of the grid in the direction of an arrow key, or None for any other key.
 pub fn nudged_cell_of(orientation: Orientation, origin: Cell, key: &str) -> Option<Cell> {
     let direction = direction_of(key)?;
     let grid = grid_of(orientation);
@@ -403,7 +382,6 @@ pub fn nudged_cell_of(orientation: Orientation, origin: Cell, key: &str) -> Opti
     Some(cell)
 }
 
-/// An arrow key follows the flow in the direction the canvas reads.
 pub fn move_of_key(orientation: Orientation, key: &str) -> Option<Move> {
     if orientation == Orientation::Across {
         return match key {
@@ -433,7 +411,6 @@ fn contains(rect: Rect, point: Point, reach: f64) -> bool {
     is_inside_x && is_inside_y
 }
 
-/// The step under a point of the canvas, with some reach around its card so a wire lands easily.
 pub fn step_at(layout: &CanvasLayout, point: Point, reach: f64) -> Option<&'static str> {
     let (id, _) = layout
         .places

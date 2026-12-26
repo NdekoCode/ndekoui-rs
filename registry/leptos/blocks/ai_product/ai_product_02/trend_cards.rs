@@ -58,9 +58,6 @@ fn meter_style_of(share: f64, is_rolled: bool) -> String {
     format!("transform:translateX(-{length}%)")
 }
 
-/// The week as five bars, today's in full colour, with a table of the same
-/// values for assistive technology. The bars rise from the floor the first
-/// time the page is seen.
 #[component]
 fn MiniBars(
     values: &'static [f64],
@@ -120,8 +117,6 @@ fn MiniBars(
     }
 }
 
-/// The month's spend against the budget, as a figure, a meter and the week
-/// by day.
 #[component]
 pub fn SpendCard(is_rolled: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -167,7 +162,6 @@ pub fn SpendCard(is_rolled: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// The tasks done this week, as a figure and the week by day.
 #[component]
 pub fn TasksCard(is_rolled: Signal<bool>) -> impl IntoView {
     let total = Signal::derive(move || shown_of(is_rolled.get(), TASKS_DONE.total));

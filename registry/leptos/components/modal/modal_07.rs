@@ -42,7 +42,6 @@ const NEW_CODE_LABELS: ActionLabels = ActionLabels {
     done: Cow::Borrowed("New code ready"),
 };
 
-/// motion's transition for a `layout` change when the element names none.
 const CHIP_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const CODE_PART: &str =
@@ -97,8 +96,6 @@ fn is_domain_label(label: &str) -> bool {
     !is_empty && is_allowed
 }
 
-/// Whether `value` reads as a domain like company.com: labels of lowercase
-/// letters, digits and dashes, joined by dots, at least two of them.
 fn is_domain(value: &str) -> bool {
     let labels: Vec<&str> = value.split('.').collect();
     let has_two = labels.len() >= 2;
@@ -106,7 +103,6 @@ fn is_domain(value: &str) -> bool {
     has_two && all_valid
 }
 
-/// What keeps `domain` off the list, if anything.
 fn domain_problem_of(domain: &str, taken: &[String]) -> Option<String> {
     if !is_domain(domain) {
         return Some(format!("{domain} is not a domain like company.com"));
@@ -332,7 +328,6 @@ fn DomainSlot(
     }
 }
 
-/// The allowed domains as chips, then the slot that adds one.
 #[component]
 fn DomainList(domains: RwSignal<Vec<String>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -441,8 +436,6 @@ fn WorkspaceAccess() -> impl IntoView {
     }
 }
 
-/// How people join without an invitation: a code to share, the work e-mail
-/// domains that let them in, and the role they get.
 #[component]
 pub fn Modal07() -> impl IntoView {
     view! {

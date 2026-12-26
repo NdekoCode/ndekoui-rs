@@ -1,5 +1,3 @@
-//! Where the current time sits on the hour grid, refreshed every minute.
-
 use leptos::prelude::*;
 use ndekoui_leptos::effect::start_interval;
 
@@ -13,11 +11,8 @@ fn current_minute() -> Moment {
     now / MINUTE_MS * MINUTE_MS
 }
 
-/// The current minute, refreshed every minute. None on the server and
-/// before the page runs, so the first paint matches the server's.
 pub fn use_current_minute() -> ReadSignal<Option<Moment>> {
     let (minute, set_minute) = signal(None);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         set_minute.set(Some(current_minute()));
         let refresh = move || set_minute.set(Some(current_minute()));
@@ -27,14 +22,12 @@ pub fn use_current_minute() -> ReadSignal<Option<Moment>> {
     minute
 }
 
-/// Where the current time sits on the hour grid, as a percentage.
 pub fn current_time_position_of(now: Moment) -> f64 {
     let minutes_since_start = (hours_of(now) - START_HOUR) * 60 + minutes_of(now);
     let minutes_in_view = (END_HOUR - START_HOUR) * 60;
     minutes_since_start as f64 / minutes_in_view as f64 * 100.0
 }
 
-/// Whether the current time falls in the day or the week on screen.
 pub fn is_now_in_view(now: Moment, current_date: Moment, view: CalendarView) -> bool {
     if view == CalendarView::Day {
         return is_same_day(now, current_date);

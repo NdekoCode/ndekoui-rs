@@ -88,7 +88,6 @@ fn day_of(day: &'static Day, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// Round day chips that fill with the primary when picked.
 #[component]
 pub fn Checkbox19() -> impl IntoView {
     let id = use_id();

@@ -21,8 +21,6 @@ const TOGGLE: &str = "hover:bg-foreground/[0.04] focus-visible:ring-ring/25 flex
 
 const CHEVRON: &str = "text-muted-foreground size-3.5 shrink-0 transition-transform duration-200 ease-(--ease-out-strong)";
 
-/// A person's choice to open or fold the steps, which holds only while the
-/// research stays in the state it was made in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct OpenChoice {
     made_while_researching: bool,
@@ -83,7 +81,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// Open while the agent works, unless the person chose otherwise since.
 fn is_open_of(choice: Option<OpenChoice>, is_researching: bool) -> bool {
     let Some(choice) = choice else {
         return is_researching;
@@ -104,8 +101,6 @@ fn is_last_in(runs: &[ActivityRun], id: StepId) -> bool {
     last.is_some_and(|run| run.id == id)
 }
 
-/// One step: what it does, its status and duration, and what it found
-/// once done. It reads its run live, so a step that ends stays in place.
 #[component]
 fn ActivityRow(first: ActivityRun, activity: Signal<Vec<ActivityRun>>) -> impl IntoView {
     let id = first.id;
@@ -118,7 +113,6 @@ fn ActivityRow(first: ActivityRun, activity: Signal<Vec<ActivityRun>>) -> impl I
     let is_running = Signal::derive(move || status.get() == CallStatus::Running);
     let timespan = Signal::derive(move || timespan_of(&run.get()));
     let is_last = Memo::new(move |_| activity.with(|runs| is_last_in(runs, id)));
-    // Keyed by status in React: the line comes back and fades in.
     let subline = move || {
         let current = status.get();
         view! {
@@ -154,8 +148,6 @@ fn ActivityRow(first: ActivityRun, activity: Signal<Vec<ActivityRun>>) -> impl I
     }
 }
 
-/// Open while the agent works, then folded into one line that says how
-/// long the research took.
 #[component]
 pub fn ActivityTimeline(
     #[prop(into)] activity: Signal<Vec<ActivityRun>>,

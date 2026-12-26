@@ -12,25 +12,19 @@ use ndekoui_leptos::tree::{
 use crate::components::ui::chat_code_block::CodeBlockCopyButton;
 use crate::components::ui::tree::{Tree, TreeItem, TreeItemLabel, use_tree_with};
 
-/// A file of the project, placed in the tree by its path.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CodeTreeFile {
-    /// Its folders and its name, such as `src/lib/format-day.ts`.
     pub path: String,
     pub code: String,
-    /// The language it is highlighted in. Read from the extension when left
-    /// out.
     pub language: Option<String>,
 }
 
-/// A file, or a folder with its children in order.
 #[derive(Clone, Default)]
 struct TreeNode {
     name: String,
     children: Option<Vec<String>>,
 }
 
-/// The nodes by id: the path of the file or the folder.
 type Nodes = BTreeMap<String, TreeNode>;
 
 const ROOT_ID: &str = "__root__";
@@ -54,8 +48,6 @@ const SHOWN_WHEN_OPEN: &str = "scale-60 opacity-0 blur-[2px] in-aria-expanded:sc
 
 const FILE_GLYPH: &str = "text-muted-foreground size-4";
 
-/// The highlighter writes both themes as CSS variables on every token; the
-/// `dark` class picks which one paints.
 const CODE_AREA: &str = concat!(
     "min-h-0 flex-1 overflow-auto font-mono text-[13px] leading-relaxed ",
     "[&_pre]:min-w-max [&_pre]:bg-transparent [&_pre]:px-4 [&_pre]:py-3 [&_pre]:outline-none ",
@@ -69,7 +61,6 @@ const LINE_NUMBERS: &str = concat!(
     "[&_.line]:before:text-muted-foreground/60 [&_.line]:before:[counter-increment:line] [&_.line]:before:content-[counter(line)]",
 );
 
-/// The folders of a path, then its name.
 fn folder_and_name_of(path: &str) -> (&str, &str) {
     path.rsplit_once('/').unwrap_or(("", path))
 }
@@ -100,7 +91,6 @@ fn add_child(nodes: &mut Nodes, parent_id: &str, id: &str) {
     }
 }
 
-/// Adds the file at `path`, and the folders above it that are missing.
 fn add_path(nodes: &mut Nodes, path: &str) {
     let mut parent_id = ROOT_ID.to_string();
     let mut id = String::new();
@@ -124,7 +114,6 @@ fn add_path(nodes: &mut Nodes, path: &str) {
     }
 }
 
-/// Folders come first, then each kind goes by name, whatever its case.
 fn sort_key_of(nodes: &Nodes, id: &str) -> (bool, String) {
     let is_file = !is_folder_id(nodes, id);
     (is_file, id.to_lowercase())
@@ -173,7 +162,6 @@ fn folder_ids_of(nodes: &Nodes) -> Vec<String> {
     ids
 }
 
-/// The file at `path`, or the first one without it.
 fn selected_file_of(files: &[CodeTreeFile], path: Option<&str>) -> Option<CodeTreeFile> {
     let found = files.iter().find(|file| Some(file.path.as_str()) == path);
     let shown = found.or(files.first());
@@ -188,7 +176,6 @@ fn toggle_expanded(item: &TreeItemInstance) {
     item.expand();
 }
 
-/// A click opens or closes a folder, and shows a file.
 fn click_item(item: TreeItemInstance, _modifiers: Modifiers) {
     item.set_focused();
     if item.is_folder() {
@@ -208,7 +195,6 @@ fn tree_features() -> TreeFeatures {
     }
 }
 
-/// The tree of `files` with every folder open and `path` selected.
 fn tree_config(
     files: &[CodeTreeFile],
     path: Option<String>,
@@ -249,8 +235,6 @@ fn code_area_class_of(show_line_numbers: bool) -> String {
     cn(&[CODE_AREA])
 }
 
-/// A text as a text only when it has one: Leptos writes an empty text as a
-/// space on the server.
 fn shown_text_of(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -258,24 +242,13 @@ fn shown_text_of(text: String) -> Option<String> {
     Some(text)
 }
 
-/// A project in two panes: the tree of its files, and the code of the one
-/// selected. The code is plain on the server and highlighted once the page
-/// runs. Languages the highlighter does not read stay plain.
 #[component]
 pub fn CodeTreeViewer(
-    /// The files of the project. The tree is built from the first ones
-    /// given: draw the viewer again to show another project.
     files: Vec<CodeTreeFile>,
-    /// The path of the file shown first: the first file when left out.
-    #[prop(into, optional)]
-    default_path: Option<String>,
-    /// Numbers the lines of the code.
-    #[prop(into, default = Signal::stored(true))]
-    show_line_numbers: Signal<bool>,
+    #[prop(into, optional)] default_path: Option<String>,
+    #[prop(into, default = Signal::stored(true))] show_line_numbers: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// What screen readers say of the tree.
-    #[prop(into, default = DEFAULT_LABEL.into())]
-    aria_label: Signal<String>,
+    #[prop(into, default = DEFAULT_LABEL.into())] aria_label: Signal<String>,
 ) -> impl IntoView {
     let initial_file = selected_file_of(&files, default_path.as_deref());
     let has_files = initial_file.is_some();
@@ -339,7 +312,6 @@ fn FileRow(item: TreeItemInstance) -> impl IntoView {
     }
 }
 
-/// Two glyphs in one cell: the row's `aria-expanded` tells which one shows.
 #[component]
 fn FolderGlyph() -> impl IntoView {
     view! {
@@ -370,7 +342,6 @@ fn line_view(line: &str) -> impl IntoView + use<> {
 #[component]
 fn CodePanel(file: Signal<CodeTreeFile>, show_line_numbers: Signal<bool>) -> impl IntoView {
     let is_mounted = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_mounted.set(true));
     let path = Memo::new(move |_| file.with(|file| file.path.clone()));
     let code = Signal::derive(move || file.with(|file| file.code.clone()));

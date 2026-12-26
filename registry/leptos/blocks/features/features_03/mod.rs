@@ -136,8 +136,6 @@ fn feature_of(feature: &'static Feature) -> impl IntoView + use<> {
     }
 }
 
-/// Four views in a list whose indicator travels to the picked one, beside a
-/// preview that resizes and crossfades to show it.
 #[component]
 pub fn Features03() -> impl IntoView {
     let active_id: RwSignal<FeatureId> = RwSignal::new(DEFAULT_FEATURE_ID);
@@ -199,7 +197,6 @@ pub fn Features03() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     active_id: FeatureId,

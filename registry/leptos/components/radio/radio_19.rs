@@ -122,7 +122,6 @@ fn ThemeSketch(theme: ThemeName) -> impl IntoView {
     .into_any()
 }
 
-/// Small sketches of the light, dark and system themes to pick from.
 #[component]
 pub fn Radio19() -> impl IntoView {
     let caption_id = use_id();

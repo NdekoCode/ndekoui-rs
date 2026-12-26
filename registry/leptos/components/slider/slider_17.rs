@@ -68,7 +68,6 @@ fn first_value_of(values: &[f64]) -> f64 {
     first.copied().unwrap_or_default()
 }
 
-/// The name of a rating from 1 to 5.
 fn rating_label_of(rating: f64) -> &'static str {
     let position = rating - 1.0;
     let index = position as usize;
@@ -119,8 +118,6 @@ fn AmazingFace(class: &'static str) -> impl IntoView {
     }
 }
 
-/// A rating whose name swaps above the track, between a sad and a happy
-/// face.
 #[component]
 pub fn Slider17() -> impl IntoView {
     let rating = RwSignal::new(INITIAL_RATING);
@@ -159,7 +156,6 @@ pub fn Slider17() -> impl IntoView {
     }
 }
 
-/// One rating's name, entering and leaving its place.
 #[component]
 fn LabelRow(
     label: &'static str,

@@ -5,7 +5,6 @@ use crate::components::ui::breadcrumb::{
     Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
 };
 
-/// A trail separated by slashes, as in a file path.
 #[component]
 pub fn Breadcrumb05() -> impl IntoView {
     view! {

@@ -14,10 +14,8 @@ use super::session::{BuilderAction, BuilderState};
 use super::tool_bar::HistoryEcho;
 use super::use_focus_later::{CANVAS_FRAME, INSPECTOR_HEADING, focus_later, focus_node};
 
-/// How long the line "Step removed, Undo" stays in the tool bar.
 const NOTICE_MS: u64 = 6000;
 
-/// A step picked in the palette goes after the selected one, or at the end of the flow when none is.
 pub fn palette_target_of(selected_id: Option<String>) -> InsertAt {
     let Some(step_id) = selected_id else {
         return InsertAt::End;
@@ -25,8 +23,6 @@ pub fn palette_target_of(selected_id: Option<String>) -> InsertAt {
     InsertAt::After { step_id }
 }
 
-/// What a person does on the builder. The handlers read the state at the moment they run, so the
-/// canvas, the top bar and the tool bar stay still while a step is typed into.
 #[derive(Clone, Copy)]
 pub struct BuilderHandlers {
     pub echo: Signal<Option<HistoryEcho>>,
@@ -72,7 +68,6 @@ pub fn use_builder_handlers(
         format!("step-{count}")
     });
 
-    // The notice an action shows is the next one: its token is read before the action lands.
     let next_notice_token = move || state.with_untracked(|state| state.notice_count) + 1;
 
     let forget_notice_later = move |token: u32| {
@@ -82,7 +77,6 @@ pub fn use_builder_handlers(
         );
     };
 
-    // In the sheet of a narrow page a pick closes the sheet, and the focus goes to the step that arrived.
     let pick_entry = Callback::new(move |entry: PaletteEntry| {
         let id = mint_id.run(());
         let selected_id = state.with_untracked(|state| state.selected_id.clone());
@@ -100,7 +94,6 @@ pub fn use_builder_handlers(
         focus_node(root_ref, &id);
     });
 
-    // Enter or Space on a step moves the focus to the heading of its setup. A tap only selects.
     let select = Callback::new(move |(id, is_from_keyboard): (String, bool)| {
         act.run(BuilderAction::Selected { id: Some(id) });
         if !is_from_keyboard {
@@ -112,7 +105,6 @@ pub fn use_builder_handlers(
         focus_later(root_ref, INSPECTOR_HEADING.to_string());
     });
 
-    // Escape in the setup gives the focus back to the step it belongs to.
     let leave_inspector = Callback::new(move |_: ()| {
         let selected_id = state.with_untracked(|state| state.selected_id.clone());
         if has_inspector_sheet.get_untracked() {
@@ -140,7 +132,6 @@ pub fn use_builder_handlers(
         focus_later(root_ref, "[data-sheet-open=\"palette\"]".to_string());
     });
 
-    // The step leaves with its button, so the focus goes to the step read just before it.
     let remove = Callback::new(move |id: String| {
         let previous = state.with_untracked(|state| previous_of(&state.workflow, &id));
         let token = next_notice_token();
@@ -185,7 +176,6 @@ pub fn use_builder_handlers(
 
     let redo = Callback::new(move |_: ()| act.run(BuilderAction::Redone));
 
-    // The line that offered Undo leaves once it is pressed, so the focus goes to the step it brought back.
     let undo_from_notice = Callback::new(move |_: ()| {
         let restored_id = state.with_untracked(|state| {
             let notice = state.notice.as_ref();
@@ -209,7 +199,6 @@ pub fn use_builder_handlers(
         echo_key.run(HistoryEcho::Redo);
     });
 
-    // A backend would answer the save itself: here it comes back after a moment.
     let save = Callback::new(move |_: ()| {
         act.run(BuilderAction::SaveStarted);
         timeouts.schedule(move || act.run(BuilderAction::Saved), SAVE_MS as u64);
@@ -225,7 +214,6 @@ pub fn use_builder_handlers(
         act.run(BuilderAction::RunStarted { sample_id });
     });
 
-    // Test run in the top bar sends the email of the last run again.
     let run_again = Callback::new(move |_: ()| {
         let sample_id = state.with_untracked(|state| state.run.sample_id);
         start_run.run(sample_id);
@@ -233,7 +221,6 @@ pub fn use_builder_handlers(
 
     let clear_run = Callback::new(move |_: ()| act.run(BuilderAction::RunCleared));
 
-    // The two buttons leave with the card, so the focus goes to the step, which now says what was decided.
     let decide = Callback::new(move |decision: Decision| {
         let step_id = state.with_untracked(|state| waiting_id_of(&state.run));
         act.run(BuilderAction::Decided { decision });

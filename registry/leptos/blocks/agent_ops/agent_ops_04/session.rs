@@ -5,8 +5,6 @@ use super::data::{
     Tool, Transport, servers,
 };
 
-/// Restored is connected a moment ago: the row still shows the button that
-/// did it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnectionStatus {
     Connected,
@@ -25,11 +23,9 @@ pub struct ToolSetting {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ServerLive {
     pub status: ConnectionStatus,
-    /// One setting per tool, in the server's order.
     pub tools: Vec<ToolSetting>,
 }
 
-/// A server and where it stands now.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ServerEntry {
     pub server: Server,
@@ -57,9 +53,7 @@ pub struct DialogState {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct McpState {
     pub servers: Vec<ServerEntry>,
-    /// The server whose tools are unfolded.
     pub open_id: Option<String>,
-    /// The server that asks, in its own row, whether it should be removed.
     pub removing_id: Option<String>,
     pub dialog: DialogState,
     added_count: u32,
@@ -96,7 +90,6 @@ pub enum McpAction {
 
 type Step = SessionStep<McpState, McpAction>;
 
-/// A tool that writes asks first until a person decides otherwise.
 fn setting_of(tool: &Tool) -> ToolSetting {
     ToolSetting {
         name: tool.name,
@@ -145,8 +138,6 @@ fn initial() -> McpState {
     }
 }
 
-/// `https://`, then an address without spaces that ends in `/mcp`, with
-/// or without a last slash.
 fn is_remote_shape(address: &str) -> bool {
     let Some(rest) = address.strip_prefix("https://") else {
         return false;
@@ -162,8 +153,6 @@ fn is_remote_shape(address: &str) -> bool {
     !host.is_empty()
 }
 
-/// What a test connection answers, read from the address alone: nothing
-/// is called.
 fn failure_of(dialog: &DialogState) -> Option<&'static str> {
     let address = dialog.address.trim();
     if dialog.transport == Transport::Local {
@@ -259,7 +248,6 @@ fn removed(state: &McpState, id: &str) -> McpState {
     }
 }
 
-/// Changing a field makes the last test stale: Add waits for a new one.
 fn edited(state: &McpState, change: impl Fn(&mut DialogState)) -> McpState {
     if state.dialog.test == TestStatus::Testing {
         return state.clone();
@@ -410,8 +398,6 @@ fn delay_of_chunk(index: usize, start_after: f64) -> f64 {
     70.0
 }
 
-/// The demonstration types from what the field holds to the full text, a
-/// few characters at a time.
 fn typing_steps(
     from: &str,
     to: &str,
@@ -431,13 +417,10 @@ fn typing_steps(
     steps
 }
 
-/// How long a token takes to come back.
 pub const RECONNECT_MS: u32 = 1500;
 
-/// How long a restored row keeps its button before it settles.
 pub const SETTLE_MS: u32 = 1600;
 
-/// How long a test connection takes.
 pub const TEST_MS: u32 = 1200;
 
 const LOOP_AFTER_MS: f64 = 3600.0;
@@ -450,9 +433,6 @@ fn demo_step(after: f64, action: McpAction) -> Step {
     SessionStep::new(after, action).by(StepBy::Demo)
 }
 
-/// GitHub unfolds and lets one tool run without asking, Linear signs in
-/// again, then a server is added: its first address fails the test, the
-/// fixed one passes.
 fn script() -> Vec<Step> {
     let comment_runs_alone = McpAction::ToolAsks {
         id: server_id("github"),
@@ -494,8 +474,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the first server shows its tools and one server
-/// waits for a new token.
 fn resting() -> McpState {
     McpState {
         open_id: Some(server_id("github")),
@@ -503,7 +481,6 @@ fn resting() -> McpState {
     }
 }
 
-/// The MCP servers page's session.
 pub fn session() -> SessionConfig<McpState, McpAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

@@ -12,7 +12,6 @@ use super::parts::motion_parts::Swap;
 use super::parts::people::{actor_name_of, person_of};
 use super::parts::time::relative_time_of;
 
-/// A run of a quote's text; a mention is drawn on a tint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Segment {
     text: &'static str,
@@ -102,7 +101,6 @@ fn toggle_label_of(is_open: bool) -> &'static str {
     "Show more"
 }
 
-/// A run of the quote; a mention is drawn on a tint.
 fn segment_view_of(segment: &Segment) -> AnyView {
     let text = segment.text;
     if segment.is_mention {
@@ -111,15 +109,12 @@ fn segment_view_of(segment: &Segment) -> AnyView {
     view! { <span>{text}</span> }.into_any()
 }
 
-/// Whether the clamped text holds more than it shows.
 fn overflows_of(element: &Element) -> bool {
     let scroll_height = element.scroll_height();
     let client_height = element.client_height();
     scroll_height > client_height + 1
 }
 
-/// A resize observer that tells whether the text is clamped, and stops
-/// when it is dropped.
 struct ClampWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn FnMut()>,
@@ -149,8 +144,6 @@ impl Drop for ClampWatch {
     }
 }
 
-/// The quote, cut to two lines while it is closed. While closed, it
-/// reports whether the cut hides any text.
 #[component]
 fn QuoteText(
     segments: &'static [Segment],
@@ -159,7 +152,6 @@ fn QuoteText(
     is_clamped: RwSignal<bool>,
 ) -> impl IntoView {
     let text_ref = NodeRef::<leptos::html::P>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(text) = text_ref.get() else {
             return;
@@ -168,8 +160,6 @@ fn QuoteText(
             return;
         }
         let watch = ClampWatch::start(&text, is_clamped);
-        // Owned by this run of the effect, so the watch is dropped, which
-        // stops it, when the effect runs again or goes away.
         StoredValue::new_local(watch);
     });
     let classes = move || quote_class_of(is_open.get());
@@ -240,8 +230,6 @@ fn QuotedEntry(event: QuotedEvent) -> impl IntoView {
     }
 }
 
-/// Mentions and replies with the quoted comment cut to two lines; Show
-/// more opens the rest and appears only when the cut hides something.
 #[component]
 pub fn Activity07() -> impl IntoView {
     let entries = EVENTS

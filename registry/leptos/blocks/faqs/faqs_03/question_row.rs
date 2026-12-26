@@ -26,8 +26,6 @@ fn copy_labels() -> Vec<String> {
     labels.collect()
 }
 
-/// One question of the list: its words marked by the search, a note when only the answer
-/// matches, and a button in the answer that copies the link to it.
 #[component]
 pub fn QuestionRow(
     #[prop(into)] hit: Signal<Hit>,
@@ -37,7 +35,6 @@ pub fn QuestionRow(
     #[prop(into)] is_copied: Signal<bool>,
     on_copy: Callback<&'static str>,
 ) -> impl IntoView {
-    // A row keeps its question; the search only changes what it matches.
     let question = hit.with_untracked(|hit| hit.question);
     let is_answer_only = Signal::derive(move || {
         let is_searching = words.with(|words| !words.is_empty());

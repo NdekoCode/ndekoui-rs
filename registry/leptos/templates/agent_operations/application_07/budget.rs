@@ -45,7 +45,6 @@ fn slice_text_of(series: SeriesSlot, start: f64, share: f64) -> String {
     format!("background-color:{color};transform:translateX({offset}%) scaleX({share})")
 }
 
-/// Each agent's slice starts where the one before it ends.
 fn slice_style_of(run: &RunSnapshot, id: &str) -> String {
     let mut start = 0.0;
     for agent in &run.agents {
@@ -115,8 +114,6 @@ fn spend_row_of(
     view! { <SpendRow run=run focus_agent_id=focus_agent_id id=id /> }.into_any()
 }
 
-/// What the run has spent against its budget, slice by agent, with a
-/// warning once it nears the end.
 #[component]
 pub fn Budget(
     #[prop(into)] run: Signal<RunSnapshot>,

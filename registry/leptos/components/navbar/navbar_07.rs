@@ -34,8 +34,6 @@ fn page_of(page: &'static str) -> impl IntoView + use<> {
     view! { <MenuLinkItem href="#" close_on_click=true class=MENU_ITEM>{page}</MenuLinkItem> }
 }
 
-/// A breadcrumb from the logo to a project picked in place, with
-/// notifications and the account.
 #[component]
 pub fn Navbar07() -> impl IntoView {
     let parent_pages = move || {

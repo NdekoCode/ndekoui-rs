@@ -73,7 +73,6 @@ fn plan_of(plan: &'static Plan, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// Joined plan rows with prices and a popular badge.
 #[component]
 pub fn Radio15() -> impl IntoView {
     let id = use_id();

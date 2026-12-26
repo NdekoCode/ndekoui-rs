@@ -4,7 +4,6 @@ use ndekoui_leptos::icons::MailIcon;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A mail icon at the end of an email field.
 #[component]
 pub fn Input10() -> impl IntoView {
     view! {

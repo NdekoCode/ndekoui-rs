@@ -36,8 +36,6 @@ fn section_of(
     }
 }
 
-/// A page of the docs: where it sits, its sections, the pages around it and, beside it, its
-/// contents.
 #[component]
 pub fn DocPage(
     page: &'static DocPageContent,
@@ -45,7 +43,6 @@ pub fn DocPage(
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     install: InstallControls,
     base_id: String,
-    /// The group of the contents' marker, which outlives the page.
     marker: TravelGroup,
     on_jump: Callback<&'static str>,
     on_open_page: Callback<PageId>,

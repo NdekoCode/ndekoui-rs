@@ -20,7 +20,6 @@ fn index_of(index: usize) -> impl IntoView + use<> {
     view! { <OtpFieldInput aria_label=aria_label /> }
 }
 
-/// Four separate code slots.
 #[component]
 pub fn Input46() -> impl IntoView {
     let slots = move || {

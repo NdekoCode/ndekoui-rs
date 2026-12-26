@@ -60,7 +60,6 @@ fn status_word_of(status: StepStatus) -> &'static str {
     }
 }
 
-/// Whether the demonstration holds down the control `prefix-id`.
 fn is_pressed_as(pressed: Option<&str>, prefix: &str, id: StepId) -> bool {
     let Some(pressed) = pressed else {
         return false;
@@ -98,12 +97,8 @@ fn mark_view_of(status: StepStatus, number: usize, starts_at_rest: bool) -> AnyV
     }
 }
 
-/// The number becomes a check when the step is done. Steps that are done
-/// when the mark first draws show their check at once, as inside
-/// `AnimatePresence initial={false}`.
 #[component]
 fn StepMark(status: Signal<StepStatus>, number: usize) -> impl IntoView {
-    // Effects run after mount, and never on the server.
     let has_rendered = StoredValue::new(false);
     Effect::new(move |_| has_rendered.set_value(true));
     let swap_key = Signal::derive(move || {
@@ -125,7 +120,6 @@ fn how_to_line_of(line: &&'static str) -> impl IntoView {
     view! { <li class="ps-0.5">{*line}</li> }
 }
 
-/// The how-to of a step, folded under its toggle.
 #[component]
 fn HowTo(
     step_id: StepId,
@@ -163,8 +157,6 @@ fn HowTo(
     }
 }
 
-/// One step: its row opens a fold with what it asks, its how-to and, for
-/// the current step, the button that does it.
 #[component]
 fn StepRow(
     step: &'static SetupStep,
@@ -252,9 +244,6 @@ fn StepRow(
     }
 }
 
-/// A part of the card that opens to the height of what it holds. The row of
-/// a grid does it, so the steps inside keep folding at their own pace
-/// without a second measure chasing them.
 #[component]
 fn Reveal(is_open: Signal<bool>, children: Children) -> impl IntoView {
     let class = move || cn(&[REVEAL, rows_of(is_open.get())]);
@@ -268,8 +257,6 @@ fn Reveal(is_open: Signal<bool>, children: Children) -> impl IntoView {
     }
 }
 
-/// The card closes over its steps and opens on its closing message: it is
-/// the same card, saying something shorter.
 #[component]
 pub fn ChecklistCard(
     #[prop(into)] state: Signal<ChecklistState>,

@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field that starts at one line and grows up to five.
 #[component]
 pub fn Textarea19() -> impl IntoView {
     let id = use_id();

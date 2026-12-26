@@ -6,13 +6,10 @@ use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 
-/// The stroke of a line: 2px whatever the width of the plot, with round joins and ends.
 pub const LINE_STROKE: &str = "fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round]";
 
-/// How long a shape takes to glide to its new outline, in milliseconds.
 const MORPH_MS: f64 = 300.0;
 
-/// What is there on mount does not fade in: only a shape that replaced another one does.
 const SWAP_FADE: &str =
     "transition-opacity duration-200 ease-(--ease-out-strong) starting:opacity-0";
 
@@ -23,7 +20,6 @@ fn swap_fade_of(has_changed: bool) -> &'static str {
     ""
 }
 
-/// A piece of a path: a figure that glides, or the text between two figures.
 #[derive(Clone, Debug, PartialEq)]
 enum Piece {
     Figure(f64),
@@ -38,7 +34,6 @@ fn starts_figure(character: char, next: Option<char>) -> bool {
     is_digit || is_signed || is_point
 }
 
-/// The figures of a path and the text around them, in order.
 fn pieces_of(path: &str) -> Vec<Piece> {
     let characters: Vec<char> = path.chars().collect();
     let mut pieces = Vec::new();
@@ -86,7 +81,6 @@ fn same_shape(from: &[Piece], to: &[Piece]) -> bool {
     })
 }
 
-/// The outline `amount` of the way from one path to the other.
 fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     let mut path = String::new();
     for pair in from.iter().zip(to) {
@@ -103,7 +97,6 @@ fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     path
 }
 
-/// One frame of a glide, then the next, until the glide is done or a newer one took over.
 fn play_frame(
     shown: RwSignal<String>,
     generation: StoredValue<u64>,
@@ -132,8 +125,6 @@ fn play_frame(
     });
 }
 
-/// Glides the shown outline to `next`, or puts it there at once when the two outlines differ in
-/// structure, as motion does.
 fn glide_to(shown: RwSignal<String>, generation: StoredValue<u64>, next: String) {
     generation.update_value(|count| *count += 1);
     let glide = generation.get_value();
@@ -152,7 +143,6 @@ fn glide_to(shown: RwSignal<String>, generation: StoredValue<u64>, next: String)
     play_frame(shown, generation, glide, started_at, from, to, target);
 }
 
-/// No class attribute for an empty class list: React writes none.
 fn class_or_nothing(classes: String) -> Option<String> {
     if classes.is_empty() {
         return None;
@@ -160,19 +150,13 @@ fn class_or_nothing(classes: String) -> Option<String> {
     Some(classes)
 }
 
-/// A shape that glides to its new outline when the data changes, as long as both outlines have the
-/// same number of points. Under reduced motion the new shape replaces the old one with a fade.
 #[component]
 pub fn MorphPath(
     #[prop(into)] d: Signal<String>,
-    /// True while the shape follows a hand: it is redrawn where the hand is, with no glide behind it.
-    #[prop(into, optional)]
-    is_instant: Signal<bool>,
+    #[prop(into, optional)] is_instant: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] style: Option<Signal<String>>,
-    /// For a shape that is its own hit target.
-    #[prop(into, optional)]
-    on_pointer_enter: Option<Callback<()>>,
+    #[prop(into, optional)] on_pointer_enter: Option<Callback<()>>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first = d.get_untracked();

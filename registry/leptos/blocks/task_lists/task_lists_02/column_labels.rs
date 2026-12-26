@@ -7,7 +7,6 @@ use super::task_grid::{DUE_CELL, GUTTER_CELL, ID_CELL, LABELS_CELL, PRIORITY_CEL
 
 const LABEL_CELL: &str = "text-xs font-medium text-muted-foreground";
 
-/// How much of the shown tasks is selected.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SelectionState {
     None,
@@ -15,7 +14,6 @@ pub enum SelectionState {
     All,
 }
 
-/// The sticky row that names the table's columns.
 #[component]
 pub fn ColumnLabels(
     #[prop(into)] selection: Signal<SelectionState>,

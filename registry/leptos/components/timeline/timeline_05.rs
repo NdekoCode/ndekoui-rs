@@ -50,8 +50,6 @@ const CIRCLE_LOOK: &str = concat!(
     "group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:scale-100",
 );
 
-/// The stroke is one dash as long as the path: sliding it into place draws
-/// the check, and it leaves faster than it came.
 const CHECK_STROKE: &str = concat!(
     "opacity-0 transition-[stroke-dashoffset,opacity] duration-150 ease-(--ease-out-strong) [stroke-dasharray:1] [stroke-dashoffset:1] ",
     "group-data-completed/timeline-item:opacity-100 group-data-completed/timeline-item:delay-100 group-data-completed/timeline-item:duration-300 group-data-completed/timeline-item:[stroke-dashoffset:0]",
@@ -126,8 +124,6 @@ fn onboarding_step_of(
     }
 }
 
-/// An onboarding checklist on a timeline: the button marks the next step
-/// done, drawing its check, and the count and the button's label roll.
 #[component]
 pub fn Timeline05() -> impl IntoView {
     let done_count = RwSignal::new(DONE_AT_START);

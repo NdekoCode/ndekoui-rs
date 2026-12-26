@@ -29,8 +29,6 @@ fn model_id_of_key(key: &str) -> Option<ModelId> {
     found.map(|model| model.id)
 }
 
-/// The menu belongs to a person. The demonstration changes the value, and
-/// the name rolls to the new one.
 #[component]
 pub fn ModelPicker(
     #[prop(into)] value: Signal<ModelId>,

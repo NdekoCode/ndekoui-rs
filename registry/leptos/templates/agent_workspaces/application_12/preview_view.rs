@@ -61,7 +61,6 @@ fn hint_of(can_compare: bool) -> &'static str {
     "The page as it is today. The fixed one shows once the tests pass"
 }
 
-/// One line of the order: what it is and what it costs.
 #[component]
 fn SummaryRow(label: String, value: String) -> impl IntoView {
     view! {
@@ -72,8 +71,6 @@ fn SummaryRow(label: String, value: String) -> impl IntoView {
     }
 }
 
-/// The checkout page of the invented shop, drawn in HTML: nothing in it can
-/// be pressed.
 #[component]
 fn OrderSummary(version: Signal<PageVersion>) -> impl IntoView {
     let subtotal = money_of(ORDER.subtotal);
@@ -108,8 +105,6 @@ fn OrderSummary(version: Signal<PageVersion>) -> impl IntoView {
     }
 }
 
-/// What the page gets right or wrong. Each version draws a new note, so it
-/// fades in again.
 fn version_note(version: PageVersion) -> AnyView {
     let subtotal = money_of(ORDER.subtotal);
     let discount = money_of(ORDER.discount);
@@ -133,8 +128,6 @@ fn version_note(version: PageVersion) -> AnyView {
     .into_any()
 }
 
-/// The fixed page exists once the tests pass. Until then there is nothing
-/// to compare with, so the switch stays away.
 #[component]
 pub fn PreviewView(
     #[prop(into)] version: Signal<PageVersion>,

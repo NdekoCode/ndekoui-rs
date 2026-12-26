@@ -1,7 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
-//! A reply revealed word by word or character by character, from a whole
-//! text or from a text still arriving.
-
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
 use std::time::Duration;
@@ -15,23 +11,15 @@ use ndekoui_leptos::text_stream::{
 
 pub use ndekoui_leptos::text_stream::{StreamMode, StreamSegment};
 
-/// How long a word takes to fade in when nothing else is said.
 const DEFAULT_FADE_MS: u32 = 150;
 
 const SEGMENT: &str = "transition-opacity ease-(--ease-out-strong) starting:opacity-0";
 
-/// Where the text of a reply comes from.
 #[derive(Clone, Debug, PartialEq)]
 pub enum TextSource {
-    /// A whole text, revealed a piece at a time.
     Text(String),
-    /// A reply still arriving, such as one read from the network. What has
-    /// arrived shows at once. The caller reads the stream into `text` and
-    /// handles its errors.
     Arriving {
-        /// What has arrived so far.
         text: Signal<String>,
-        /// Whether the last chunk has arrived.
         is_done: Signal<bool>,
     },
 }
@@ -59,7 +47,6 @@ impl TextSource {
         matches!(self, Self::Text(_))
     }
 
-    /// The whole text, or nothing for a text still arriving.
     fn whole_text(&self) -> String {
         match self {
             Self::Text(text) => text.clone(),
@@ -67,8 +54,6 @@ impl TextSource {
         }
     }
 
-    /// What has arrived of a text still arriving, or nothing for a whole
-    /// text.
     fn arrived_text(&self) -> String {
         match self {
             Self::Text(_) => String::new(),
@@ -76,7 +61,6 @@ impl TextSource {
         }
     }
 
-    /// Whether the last chunk of a text still arriving has arrived.
     fn has_arrived(&self) -> bool {
         match self {
             Self::Text(_) => false,
@@ -85,26 +69,17 @@ impl TextSource {
     }
 }
 
-/// What `use_text_stream` reads: the source, and how fast and in which
-/// pieces it reveals.
 #[derive(Clone, Copy)]
 pub struct TextStreamOptions {
-    /// Where the text comes from.
     pub text_stream: Signal<TextSource>,
-    /// From 1, slowest, to 100, fastest.
     pub speed: Signal<u32>,
-    /// Words that fade in, or characters as typed.
     pub mode: Signal<StreamMode>,
-    /// Called once the whole text shows.
     pub on_complete: Option<Callback<()>>,
-    /// Milliseconds between two revealed pieces; overrides `speed`.
     pub segment_delay: Signal<Option<u32>>,
-    /// Characters revealed at a time in typewriter mode; overrides `speed`.
     pub character_chunk_size: Signal<Option<usize>>,
 }
 
 impl TextStreamOptions {
-    /// The options of `text_stream`, every other one at its default.
     pub fn new(text_stream: impl Into<Signal<TextSource>>) -> Self {
         Self {
             text_stream: text_stream.into(),
@@ -117,17 +92,11 @@ impl TextStreamOptions {
     }
 }
 
-/// What `use_text_stream` gives: the text revealed so far, its pieces, and
-/// the controls of the stream.
 #[derive(Clone, Copy)]
 pub struct TextStream {
-    /// The text revealed so far.
     pub displayed_text: Signal<String>,
-    /// The pieces revealed so far, numbered.
     pub segments: Signal<Vec<StreamSegment>>,
-    /// Whether the whole text shows.
     pub is_complete: Signal<bool>,
-    /// Whether the stream waits for `resume`.
     pub is_paused: Signal<bool>,
     source: Signal<TextSource>,
     state: RwSignal<SourcedProgress<TextSource>>,
@@ -139,30 +108,23 @@ impl TextStream {
         self.state.update(|state| state.change(&source, change));
     }
 
-    /// Back to no piece revealed, in the same run. A text still arriving
-    /// keeps what arrived: its caller owns it.
     pub fn reset(&self) {
         self.change(StreamProgress::reset);
     }
 
-    /// Back to no piece revealed, with the timer started over.
     pub fn start_streaming(&self) {
         self.change(StreamProgress::restarted);
     }
 
-    /// Holds the stream where it is.
     pub fn pause(&self) {
         self.change(StreamProgress::paused);
     }
 
-    /// Runs the stream on from where it paused.
     pub fn resume(&self) {
         self.change(StreamProgress::resumed);
     }
 }
 
-/// The pieces that show: the revealed pieces of a whole text, or every
-/// piece of what has arrived.
 fn visible_pieces_of(
     source: &TextSource,
     pieces: &[String],
@@ -177,8 +139,6 @@ fn visible_pieces_of(
     pieces_of(&arrived, mode, chunk_size)
 }
 
-/// Whether the whole text shows: every piece of a whole text revealed, or
-/// the last chunk of a text still arriving arrived.
 fn completion_of(source: &TextSource, progress: StreamProgress, piece_count: usize) -> bool {
     if source.is_text() {
         return progress.is_done(piece_count);
@@ -186,9 +146,6 @@ fn completion_of(source: &TextSource, progress: StreamProgress, piece_count: usi
     source.has_arrived()
 }
 
-/// Reveals a text a piece at a time: words in fade mode, a few characters
-/// in typewriter mode. A text still arriving shows as it arrives. A new
-/// source starts over.
 pub fn use_text_stream(options: TextStreamOptions) -> TextStream {
     let TextStreamOptions {
         text_stream,
@@ -244,9 +201,7 @@ pub fn use_text_stream(options: TextStreamOptions) -> TextStream {
         state,
     };
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
-        // Each run starts the timer over.
         run.track();
         if !is_whole_text.get() {
             return;
@@ -279,14 +234,11 @@ pub fn use_text_stream(options: TextStreamOptions) -> TextStream {
     stream
 }
 
-/// The indices of the segments, which key them.
 fn indices_of(segments: &[StreamSegment]) -> Vec<usize> {
     let indices = segments.iter().map(|segment| segment.index);
     indices.collect()
 }
 
-/// The text of the segment at `index`, as a text only when it has one:
-/// Leptos writes an empty text as a space on the server.
 fn segment_text_at(segments: &[StreamSegment], index: usize) -> Option<String> {
     let segment = segments.iter().find(|segment| segment.index == index)?;
     let is_empty = segment.text.is_empty();
@@ -296,8 +248,6 @@ fn segment_text_at(segments: &[StreamSegment], index: usize) -> Option<String> {
     Some(segment.text.clone())
 }
 
-/// A text as a text only when it has one: Leptos writes an empty text as a
-/// space on the server.
 fn shown_text_of(text: &str) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -305,13 +255,10 @@ fn shown_text_of(text: &str) -> Option<String> {
     Some(text.to_string())
 }
 
-/// The words of a reply as they arrive, each fading in.
 #[component]
 pub fn ResponseStreamSegments(
     #[prop(into)] segments: Signal<Vec<StreamSegment>>,
-    /// How long each word takes to fade in, in milliseconds.
-    #[prop(into, optional)]
-    fade_duration: MaybeProp<u32>,
+    #[prop(into, optional)] fade_duration: MaybeProp<u32>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let class_value = move || {
@@ -323,8 +270,6 @@ pub fn ResponseStreamSegments(
         format!("transition-duration:{duration}ms")
     };
     let indices = move || segments.with(|segments| indices_of(segments));
-    // A segment keeps its element when its text grows, as a word of a text
-    // still arriving does.
     let text_at = move |index: usize| segments.with(|segments| segment_text_at(segments, index));
 
     view! {
@@ -338,7 +283,6 @@ pub fn ResponseStreamSegments(
     }
 }
 
-/// The element `ResponseStream` draws, as its `as` prop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ResponseStreamAs {
     #[default]
@@ -347,35 +291,17 @@ pub enum ResponseStreamAs {
     Span,
 }
 
-/// A reply revealed as it streams: words that fade in, or characters as
-/// typed.
 #[component]
 pub fn ResponseStream(
-    /// Where the text comes from.
-    #[prop(into)]
-    text_stream: Signal<TextSource>,
-    /// The element drawn around the text.
-    #[prop(optional)]
-    r#as: ResponseStreamAs,
+    #[prop(into)] text_stream: Signal<TextSource>,
+    #[prop(optional)] r#as: ResponseStreamAs,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Fade mode only: how long each word takes to appear, in milliseconds.
-    #[prop(into, optional)]
-    fade_duration: MaybeProp<u32>,
-    /// Words that fade in, or characters as typed, the default.
-    #[prop(into, optional)]
-    mode: Signal<StreamMode>,
-    /// From 1, slowest, to 100, fastest; 20 when not given.
-    #[prop(into, optional)]
-    speed: MaybeProp<u32>,
-    /// Called once the whole text shows.
-    #[prop(into, optional)]
-    on_complete: Option<Callback<()>>,
-    /// Milliseconds between two revealed pieces; overrides `speed`.
-    #[prop(into, optional)]
-    segment_delay: MaybeProp<u32>,
-    /// Characters revealed at a time in typewriter mode; overrides `speed`.
-    #[prop(into, optional)]
-    character_chunk_size: MaybeProp<usize>,
+    #[prop(into, optional)] fade_duration: MaybeProp<u32>,
+    #[prop(into, optional)] mode: Signal<StreamMode>,
+    #[prop(into, optional)] speed: MaybeProp<u32>,
+    #[prop(into, optional)] on_complete: Option<Callback<()>>,
+    #[prop(into, optional)] segment_delay: MaybeProp<u32>,
+    #[prop(into, optional)] character_chunk_size: MaybeProp<usize>,
 ) -> impl IntoView {
     let options = TextStreamOptions {
         text_stream,

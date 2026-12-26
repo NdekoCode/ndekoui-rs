@@ -15,7 +15,6 @@ const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 
 const TOUCH: &str = "touch";
 
-/// The element `TextScramble` draws, as its `as` prop.
 #[allow(dead_code, reason = "an app draws only some of the elements")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextScrambleAs {
@@ -24,7 +23,6 @@ pub enum TextScrambleAs {
     Span,
 }
 
-/// A run of the scramble, and what it reads.
 #[derive(Clone, Copy)]
 struct Scramble {
     text: Signal<String>,
@@ -39,8 +37,6 @@ struct Scramble {
 }
 
 impl Scramble {
-    /// Scrambles the text and settles it from its first letter to its last.
-    /// A run under way goes on.
     fn start(self) {
         let is_running = self.timer.with_value(Option::is_some);
         if is_running {
@@ -93,7 +89,6 @@ impl Scramble {
     }
 }
 
-/// A character of the set, drawn from the time and the place it goes to.
 fn random_character_of(characters: &[char], index: usize) -> Option<char> {
     let seed = format!("{index}-{}", now_ms());
     let hash = hash_of(&seed) as usize;
@@ -101,8 +96,6 @@ fn random_character_of(characters: &[char], index: usize) -> Option<char> {
     characters.get(place).copied()
 }
 
-/// The text with its first letters settled, as far as `progress` goes, and
-/// the others drawn from the set. Spaces stay.
 fn scrambled_text_of(text: &str, progress: f64, characters: &[char]) -> String {
     let count = text.chars().count();
     let settled_count = progress * count as f64;
@@ -121,7 +114,6 @@ fn scrambled_text_of(text: &str, progress: f64, characters: &[char]) -> String {
     scrambled
 }
 
-/// The words of the text, each letter with its place in the text.
 fn words_of(text: &str) -> Vec<Vec<(usize, char)>> {
     let mut words = Vec::new();
     let mut word = Vec::new();
@@ -144,8 +136,6 @@ fn leading_space_of(word_index: usize) -> Option<&'static str> {
     Some(" ")
 }
 
-/// Each character keeps the width of its final letter, so the line never
-/// shifts while it scrambles.
 fn stable_letters(text: &str, shown: RwSignal<String>) -> impl IntoView + use<> {
     let mut words = Vec::new();
     for (word_index, word) in words_of(text).into_iter().enumerate() {
@@ -170,49 +160,21 @@ fn stable_letters(text: &str, shown: RwSignal<String>) -> impl IntoView + use<> 
     words
 }
 
-/// A text whose letters run through random characters, then settle from the
-/// first to the last. Screen readers hear the whole text. Under reduced
-/// motion the text shows at once.
 #[component]
 pub fn TextScramble(
-    /// The text to show.
-    #[prop(into)]
-    text: Signal<String>,
-    /// How long the text takes to settle, in seconds.
-    #[prop(default = 0.8)]
-    duration: f64,
-    /// How long each random character shows, in seconds.
-    #[prop(default = 0.04)]
-    speed: f64,
-    /// The characters the letters run through.
-    #[prop(into, default = DEFAULT_CHARACTERS.to_string())]
-    character_set: String,
-    /// `Span` keeps the markup valid inside a button or a link.
-    #[prop(optional)]
-    r#as: TextScrambleAs,
+    #[prop(into)] text: Signal<String>,
+    #[prop(default = 0.8)] duration: f64,
+    #[prop(default = 0.04)] speed: f64,
+    #[prop(into, default = DEFAULT_CHARACTERS.to_string())] character_set: String,
+    #[prop(optional)] r#as: TextScrambleAs,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Scrambles the text each time it turns true.
-    #[prop(into, default = Signal::stored(true))]
-    trigger: Signal<bool>,
-    /// Waits for the text to be on screen.
-    #[prop(optional)]
-    start_on_view: bool,
-    /// Scrambles the text again when the link or button around it is
-    /// hovered, or focused with the keyboard.
-    #[prop(optional)]
-    replay_on_hover: bool,
-    /// How long the text waits before it scrambles, in seconds.
-    #[prop(optional)]
-    delay: f64,
-    /// Keeps the width of each final letter, so the line never shifts.
-    #[prop(optional)]
-    stable_width: bool,
-    /// Called once the text has settled.
-    #[prop(into, optional)]
-    on_scramble_complete: Option<Callback<()>>,
-    /// Called when a mouse or a pen comes over the text.
-    #[prop(into, optional)]
-    on_hover_start: Option<Callback<()>>,
+    #[prop(into, default = Signal::stored(true))] trigger: Signal<bool>,
+    #[prop(optional)] start_on_view: bool,
+    #[prop(optional)] replay_on_hover: bool,
+    #[prop(optional)] delay: f64,
+    #[prop(optional)] stable_width: bool,
+    #[prop(into, optional)] on_scramble_complete: Option<Callback<()>>,
+    #[prop(into, optional)] on_hover_start: Option<Callback<()>>,
 ) -> impl IntoView {
     let face = NodeRef::<Span>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -233,7 +195,6 @@ pub fn TextScramble(
         let is_waiting_for_view = start_on_view && !is_seen.get();
         trigger.get() && !is_waiting_for_view
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| shown.set(text.get()));
     Effect::new(move |_| {
         if !should_start.get() {

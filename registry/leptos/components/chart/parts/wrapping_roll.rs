@@ -4,14 +4,10 @@ use ndekoui_leptos::cn;
 use super::use_word_stream::words_of;
 use crate::components::core::word_roll::WordRoll;
 
-/// A sentence that rolls and still wraps on a narrow piece. A `WordRoll` keeps all it holds on one
-/// line, so each word gets its own and the line breaks between them.
 #[component]
 pub fn WrappingRoll(
     #[prop(into)] text: Signal<String>,
-    /// The words roll up when it grows and down when it falls.
-    #[prop(into, optional)]
-    value: MaybeProp<f64>,
+    #[prop(into, optional)] value: MaybeProp<f64>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let words = Memo::new(move |_| text.with(|text| words_of(text)));

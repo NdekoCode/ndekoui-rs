@@ -33,8 +33,6 @@ use self::session::{Decision, RUN_MS, START_MS, StartAction, sent_run_id_of, ses
 use self::session_sidebar::SessionSidebar;
 use self::suggestions::Suggestions;
 
-/// The width of the `@3xl` container variant: under it the recent sessions
-/// live in a sheet.
 const SHEET_BELOW_REM: f64 = 48.0;
 
 const MAIN: &str = "bg-background @3xl:hairline-ring @3xl:ring-border relative flex min-w-0 flex-1 flex-col overflow-hidden @3xl:rounded-xl @3xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -48,8 +46,6 @@ fn found_in(root: NodeRef<Div>, selector: &str) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || {
         let Some(target) = found_in(root, &selector) else {
@@ -59,8 +55,6 @@ fn focus_later(root: NodeRef<Div>, selector: String) {
     });
 }
 
-/// Focuses the prompt with the caret after its last character, once the
-/// page has drawn the change.
 fn focus_prompt_at_end(root: NodeRef<Div>) {
     request_animation_frame(move || {
         let Some(field) = found_in(root, PROMPT_FIELD) else {
@@ -80,10 +74,6 @@ fn run_selector_of(id: &str) -> String {
     format!("[data-run=\"{id}\"]")
 }
 
-/// The start screen of an agent workspace: a prompt with files, a model
-/// and a mode, tasks to start from, the runs under way and the past
-/// sessions. Nothing calls a network: a real agent plugs in where a prompt
-/// is sent and where a run that waits is answered.
 #[component]
 pub fn Application13() -> impl IntoView {
     let config = session();
@@ -121,8 +111,6 @@ pub fn Application13() -> impl IntoView {
         let said = spoken_unless(is_autoplaying.get(), &spoken);
         said.to_string()
     });
-    // The run of a sent prompt starts, then ends: a backend would send
-    // these two events itself.
     let send = Callback::new(move |()| {
         let current = state.with_untracked(|current| (current.draft.clone(), current.sent_count));
         let (text, sent_count) = current;
@@ -157,8 +145,6 @@ pub fn Application13() -> impl IntoView {
         focus_prompt_at_end(node_ref);
     });
     let start_new_session = Callback::new(move |()| fill_prompt.run(String::new()));
-    // The two buttons leave the row, so the focus goes to the row, which
-    // now says what was decided.
     let decide = Callback::new(move |(id, decision): (String, Decision)| {
         act.run(StartAction::Decided(id.clone(), decision));
         focus_later(node_ref, run_selector_of(&id));

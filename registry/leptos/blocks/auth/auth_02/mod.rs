@@ -31,7 +31,6 @@ fn key_of(step: Step) -> &'static str {
     }
 }
 
-/// A dot that is neither the first nor the last character of the domain.
 fn has_inner_dot(domain: &str) -> bool {
     let characters: Vec<char> = domain.chars().collect();
     let count = characters.len();
@@ -42,7 +41,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains(&'.')
 }
 
-/// Text, an `@`, and a domain with a dot inside, with no space anywhere.
 fn is_email_like(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -93,8 +91,6 @@ fn focus_input(input_ref: NodeRef<InputElement>) {
     let _ = input.focus();
 }
 
-/// Create an account: a name, a work email and a password whose rules tick
-/// as it is typed, then a step that asks to confirm the email.
 #[component]
 pub fn Auth02() -> impl IntoView {
     let step = RwSignal::new(Step::Form);
@@ -124,7 +120,6 @@ pub fn Auth02() -> impl IntoView {
     let has_name_error = Signal::derive(move || name_error.with(Option::is_some));
     let has_email_error = Signal::derive(move || email_error.with(Option::is_some));
 
-    // The account is created a moment after Create account.
     Effect::new(move |_| {
         if !is_creating.get() {
             return;
@@ -165,7 +160,6 @@ pub fn Auth02() -> impl IntoView {
         name_error.set(name_problem);
         email_error.set(email_problem);
         password_error.set(password_problem);
-        // The first field with a problem, in the form's order, takes the focus.
         if has_name_problem {
             focus_input(name_ref);
             return;
@@ -186,7 +180,6 @@ pub fn Auth02() -> impl IntoView {
     });
 
     let form_step = move || {
-        // A person who comes back to this step lands in the name field.
         Effect::new(move |_| {
             let Some(input) = name_ref.get() else {
                 return;

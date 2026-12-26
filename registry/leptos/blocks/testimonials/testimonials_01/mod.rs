@@ -35,7 +35,6 @@ fn delay_before_pick(index: usize) -> f64 {
     READ_MS
 }
 
-/// The demonstration presses each theme in turn, then lights it.
 fn demo_steps_of(press: Callback<ThemeChoice>, theme: RwSignal<ThemeChoice>) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for (index, choice) in DEMO_THEMES.into_iter().enumerate() {
@@ -48,8 +47,6 @@ fn demo_steps_of(press: Callback<ThemeChoice>, theme: RwSignal<ThemeChoice>) -> 
     steps
 }
 
-/// A wall of customer quotes over a theme picker: picking a theme lights the phrase each
-/// matching quote is about and quiets the others.
 #[component]
 pub fn Testimonials01() -> impl IntoView {
     let theme = RwSignal::new(ThemeChoice::All);

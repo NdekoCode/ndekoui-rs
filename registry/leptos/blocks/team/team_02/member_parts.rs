@@ -1,8 +1,3 @@
-//! The pieces a member row and an invitation row share: the columns of the
-//! table, how a row joins and leaves it, the rolling duration, faces with
-//! their presence, issue gems, the status chip menu and the swap every
-//! changing label uses.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::effect::{Timer, start_timeout};
@@ -27,8 +22,6 @@ use crate::components::ui::dropdown_menu::{
 
 use super::data::{IssueType, Member, Presence, STATUS_ORDER, StatusId};
 
-/// The member columns of the card view, kept from xl so switching views
-/// moves nothing; phones and tablets keep fewer columns.
 pub const TABLE_GRID: &str = "grid grid-cols-[minmax(0,1fr)_auto_2.5rem] md:grid-cols-[minmax(12rem,1fr)_minmax(14rem,1.6fr)_8.5rem_3rem] xl:grid-cols-[minmax(13rem,1fr)_minmax(15rem,1.7fr)_7.5rem_7.5rem_8.5rem_3rem]";
 
 pub const TABLE_ROW_HEIGHT: &str = "min-h-[68px]";
@@ -109,9 +102,6 @@ const ROW_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const ROW_OUT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// The spring `AnimatedSize` resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the table follows,
-/// instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const ROW_HIDDEN: Target = Target {
@@ -161,7 +151,6 @@ const CHIP_TRIGGER: &str = "chip-3d focus-visible:ring-ring/25 inline-flex h-5 s
 
 const STATUS_FACE: &str = "flex items-center gap-1";
 
-/// How a presence, an issue type or a status reads and looks.
 struct Meta {
     label: &'static str,
     color: &'static str,
@@ -253,7 +242,6 @@ fn status_label_of(status: StatusId) -> &'static str {
     meta.label
 }
 
-/// The value the status menu carries for a status.
 fn status_value_of(status: StatusId) -> &'static str {
     match status {
         StatusId::Backlog => "backlog",
@@ -271,7 +259,6 @@ fn status_of(value: &str) -> Option<StatusId> {
     matching.next()
 }
 
-/// The swap of a glyph: it scales and blurs in and out.
 pub fn icon_swap_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE;
@@ -279,7 +266,6 @@ pub fn icon_swap_of(should_reduce_motion: bool) -> PresenceMotion {
     ICON_SWAP
 }
 
-/// The swap of a label: it blurs in and out.
 pub fn label_swap_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE;
@@ -287,8 +273,6 @@ pub fn label_swap_of(should_reduce_motion: bool) -> PresenceMotion {
     LABEL_SWAP
 }
 
-/// A table row added or removed: its height opens or closes with the fade,
-/// so the rows below slide.
 pub fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE;
@@ -303,7 +287,6 @@ pub fn stop(timer: StoredValue<Option<Timer>>) {
     }
 }
 
-/// Runs `task` after `delay_ms`, in place of the task waiting before.
 pub fn restart(timer: StoredValue<Option<Timer>>, task: impl FnOnce() + 'static, delay_ms: u64) {
     stop(timer);
     let started = start_timeout(
@@ -316,7 +299,6 @@ pub fn restart(timer: StoredValue<Option<Timer>>, task: impl FnOnce() + 'static,
     timer.set_value(Some(started));
 }
 
-/// The hours and the minutes of a duration.
 struct DurationParts {
     hours: u32,
     minutes: u32,
@@ -335,7 +317,6 @@ pub fn format_duration(total_minutes: u32) -> String {
     format!("{hours}h {minutes:02}m")
 }
 
-/// The time tracked today on the task the member holds.
 pub fn worked_today_of(member: &Member) -> u32 {
     let Some(task) = member.task else {
         return 0;
@@ -360,7 +341,6 @@ fn glyph_of(icon: Icon, class: &'static str, stroke_width: f64) -> AnyView {
     icon(props)
 }
 
-/// The glyph of a status in the menu, tinted with the status colour.
 fn option_glyph_of(status: StatusId) -> AnyView {
     let meta = status_meta_of(status);
     let style = format!("color:{}", meta.color);
@@ -395,13 +375,11 @@ fn status_item_of(status: StatusId) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's statuses, drawn anew each time the menu opens.
 fn status_items() -> impl IntoView {
     let items = STATUS_ORDER.into_iter().map(status_item_of);
     items.collect_view()
 }
 
-/// One value of a swap, entering and leaving its place.
 #[component]
 pub fn SwapSlot(
     class: &'static str,
@@ -417,8 +395,6 @@ pub fn SwapSlot(
     }
 }
 
-/// Hours and minutes roll as two numbers, but a screen reader hears the
-/// duration once.
 #[component]
 pub fn DurationFigure(
     #[prop(into)] minutes: Signal<u32>,
@@ -449,8 +425,6 @@ pub fn DurationFigure(
     }
 }
 
-/// A face with the person's presence as a small glyph on its corner, read
-/// out after the face.
 #[component]
 pub fn PresenceAvatar(name: &'static str, presence: Presence) -> impl IntoView {
     let meta = presence_meta_of(presence);
@@ -472,7 +446,6 @@ pub fn PresenceAvatar(name: &'static str, presence: Presence) -> impl IntoView {
     }
 }
 
-/// The kind of an issue as a small coloured gem.
 #[component]
 pub fn IssueTypeGem(issue_type: IssueType, #[prop(optional)] class: &'static str) -> impl IntoView {
     let meta = issue_type_meta_of(issue_type);
@@ -500,8 +473,6 @@ fn chip_style_of(status: StatusId) -> String {
     format!("--chip:{}", meta.color)
 }
 
-/// The status of a task as an assigned label. Picking another one applies
-/// it at once.
 #[component]
 pub fn StatusChipMenu(
     #[prop(into)] status: Signal<StatusId>,

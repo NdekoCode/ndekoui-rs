@@ -12,7 +12,6 @@ const CONNECTOR: &str = concat!(
     "group-data-[state=completed]/step:after:scale-x-100 group-data-[state=completed]/step:after:duration-300",
 );
 
-/// Steps that hold an avatar, a spinner and an icon.
 #[component]
 pub fn Stepper06() -> impl IntoView {
     view! {

@@ -67,9 +67,6 @@ fn chevron_turn_of(is_open: bool) -> &'static str {
     "rotate-0"
 }
 
-/// One sample quote set large on the featured card, with the person, their role
-/// and their company: the phrase it praises is a button whose chevron turns as
-/// the feature it speaks of unfolds under the quote.
 #[component]
 pub fn Testimonials03() -> impl IntoView {
     let note_state: RwSignal<NoteState> = RwSignal::new(NoteState::Rest);

@@ -53,8 +53,6 @@ fn is_connected(live: &ServerLive) -> bool {
     is_steady || is_restored
 }
 
-/// Only the tools of connected servers count: the agent cannot call the
-/// others.
 fn reach_of(state: &McpState) -> Reach {
     let mut reach = Reach::default();
     for entry in &state.servers {
@@ -104,8 +102,6 @@ fn shown_id_of(shown: &ShownServer) -> String {
     shown.server.id.clone()
 }
 
-/// The item of the row `key`: the latest while it is in the list, the last
-/// one while it leaves.
 fn item_in<K, T>(list: &PresenceList<K, T>, key: &K) -> Option<T>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -129,8 +125,6 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
@@ -158,7 +152,6 @@ fn ReachFigure(
     }
 }
 
-/// One server's row, folding in as it comes and out as it goes.
 #[component]
 fn ServerItem(
     fallback: ShownServer,
@@ -188,10 +181,6 @@ fn ServerItem(
     }
 }
 
-/// The MCP servers an agent can reach: each server's status and tools,
-/// a switch per tool to turn it off or make it ask first, a token that
-/// expired signed in again, and a dialog that tests a new server before
-/// it is added.
 #[component]
 pub fn AgentOps04() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

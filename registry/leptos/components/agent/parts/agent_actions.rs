@@ -26,7 +26,6 @@ fn approval_with_status_of<'a>(
     })
 }
 
-/// The approval the agent waits on, if any.
 pub fn pending_approval_of<'a>(
     approvals: &'a [ApprovalRequest],
     agent_id: &str,
@@ -34,7 +33,6 @@ pub fn pending_approval_of<'a>(
     approval_with_status_of(approvals, agent_id, ApprovalStatus::Pending)
 }
 
-/// The approval a person gave the agent, if any.
 pub fn approved_approval_of<'a>(
     approvals: &'a [ApprovalRequest],
     agent_id: &str,
@@ -49,13 +47,10 @@ fn tab_index_of(has_key_hints: bool) -> Option<i32> {
     None
 }
 
-/// What the actions show under an agent, each a row that enters and leaves.
 #[derive(Clone, Debug, PartialEq)]
 enum ActionRow {
-    /// Approve, with the title of the approval.
     Approve(String),
     Retry,
-    /// The trace of an approval given.
     Approved,
 }
 
@@ -101,10 +96,6 @@ fn key_hint_of(has_key_hints: bool, key: &'static str) -> Option<AnyView> {
     Some(hint.into_any())
 }
 
-/// Approve and Retry under an agent, and the trace of an approval given.
-/// Inside a tree the row keeps the focus and A or R decide: the buttons
-/// leave the tab order and show their key while the row, marked
-/// `group/row`, has visible focus.
 #[component]
 pub fn AgentActions(
     #[prop(into)] agent: Signal<RunAgent>,
@@ -112,16 +103,9 @@ pub fn AgentActions(
     #[prop(optional_no_strip)] on_approve: Option<Callback<String>>,
     #[prop(optional_no_strip)] on_retry: Option<Callback<String>>,
     #[prop(optional)] has_key_hints: bool,
-    /// Called after Approve or Retry, once the pressed button is about to
-    /// leave.
-    #[prop(into, optional)]
-    on_decided: Option<Callback<String>>,
-    /// Shows Approve held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_approve_pressed: Signal<bool>,
-    /// Shows Retry held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_retry_pressed: Signal<bool>,
+    #[prop(into, optional)] on_decided: Option<Callback<String>>,
+    #[prop(into, optional)] is_approve_pressed: Signal<bool>,
+    #[prop(into, optional)] is_retry_pressed: Signal<bool>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || row_presence_of(should_reduce_motion.get()));
@@ -192,7 +176,6 @@ pub fn AgentActions(
     }
 }
 
-/// The approval the agent waits on, and its Approve button.
 #[component]
 fn ApproveRow(
     title: String,
@@ -224,7 +207,6 @@ fn ApproveRow(
     }
 }
 
-/// The Retry button of a failed agent.
 #[component]
 fn RetryRow(
     agent_name: Signal<String>,
@@ -256,7 +238,6 @@ fn RetryRow(
     }
 }
 
-/// The trace of an approval given.
 #[component]
 fn ApprovedRow(presence: Presence) -> impl IntoView {
     view! {

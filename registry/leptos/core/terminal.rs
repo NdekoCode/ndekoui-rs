@@ -15,7 +15,6 @@ use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// The colour of a line of output.
 #[allow(dead_code, reason = "an app uses only some of the tones")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum TerminalTone {
@@ -39,7 +38,6 @@ impl TerminalTone {
     }
 }
 
-/// A line of the session: a command that types itself, or what it prints.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum TerminalLine {
     Command {
@@ -48,8 +46,6 @@ pub enum TerminalLine {
     Output {
         text: String,
         tone: TerminalTone,
-        /// The wait before the line shows, in milliseconds. The terminal's
-        /// `output_delay` when there is none.
         delay: Option<u64>,
     },
 }
@@ -81,7 +77,6 @@ const DEFAULT_TYPING_SPEED: u64 = 32;
 
 const DEFAULT_OUTPUT_DELAY: u64 = 120;
 
-/// How much of the session must show before it plays.
 const IN_VIEW_AMOUNT: f64 = 0.5;
 
 const ROOT_CLASS: &str = "bg-card hairline-ring ring-border w-full overflow-hidden rounded-xl font-mono text-[13px] leading-6 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -92,7 +87,6 @@ const HIDDEN_CLASS: &str = "opacity-0";
 
 const BLINK_SECONDS: f64 = 1.06;
 
-/// The caret shows for half a round, then hides for the other half.
 const BLINK_STEPS: &str = "steps(2, jump-none)";
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
@@ -153,7 +147,6 @@ fn status_of(index: usize, cursor: usize) -> LineStatus {
     }
 }
 
-/// The line that plays. Under reduced motion they all show at once.
 fn cursor_of(should_reduce_motion: bool, active_line: usize, line_count: usize) -> usize {
     if should_reduce_motion {
         return line_count;
@@ -200,7 +193,6 @@ fn key_of_copied(has_copied: &bool) -> bool {
     *has_copied
 }
 
-/// The wait before the line at `index` shows, when it is one of output.
 fn output_delay_at(lines: &[TerminalLine], index: usize, output_delay: u64) -> Option<u64> {
     let line = lines.get(index)?;
     match line {
@@ -209,7 +201,6 @@ fn output_delay_at(lines: &[TerminalLine], index: usize, output_delay: u64) -> O
     }
 }
 
-/// Every command of the session, one per line, or nothing without one.
 fn commands_of(lines: &[TerminalLine]) -> Option<String> {
     let commands: Vec<&str> = lines.iter().filter_map(TerminalLine::command).collect();
     if commands.is_empty() {
@@ -225,8 +216,6 @@ fn hidden_class_of(is_hidden: bool) -> &'static str {
     ""
 }
 
-/// A text as a text only when it has one: Leptos writes an empty text as a
-/// space on the server.
 fn shown_text_of(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -234,27 +223,13 @@ fn shown_text_of(text: String) -> Option<String> {
     Some(text)
 }
 
-/// A terminal that plays a session once it is in view: the commands type
-/// themselves and their output follows. It has a button to replay it and one
-/// to copy the commands. Under reduced motion the whole session shows at
-/// once.
 #[component]
 pub fn Terminal(
-    /// The commands and the output of the session, in order.
-    #[prop(into)]
-    lines: Signal<Vec<TerminalLine>>,
-    /// The title in the bar.
-    #[prop(into, default = DEFAULT_TITLE.into())]
-    title: Signal<String>,
-    /// The text before each command.
-    #[prop(into, default = DEFAULT_PROMPT.into())]
-    prompt: Signal<String>,
-    /// The time each character takes, in milliseconds.
-    #[prop(into, default = Signal::stored(DEFAULT_TYPING_SPEED))]
-    typing_speed: Signal<u64>,
-    /// The wait before each line of output, in milliseconds.
-    #[prop(into, default = Signal::stored(DEFAULT_OUTPUT_DELAY))]
-    output_delay: Signal<u64>,
+    #[prop(into)] lines: Signal<Vec<TerminalLine>>,
+    #[prop(into, default = DEFAULT_TITLE.into())] title: Signal<String>,
+    #[prop(into, default = DEFAULT_PROMPT.into())] prompt: Signal<String>,
+    #[prop(into, default = Signal::stored(DEFAULT_TYPING_SPEED))] typing_speed: Signal<u64>,
+    #[prop(into, default = Signal::stored(DEFAULT_OUTPUT_DELAY))] output_delay: Signal<u64>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let run = RwSignal::new(0_u32);
@@ -267,7 +242,6 @@ pub fn Terminal(
         cn(&[ROOT_CLASS, &caller_class])
     };
     let replay = move |_| run.update(|current| *current += 1);
-    // A new run draws a new session, which plays from its first line.
     let session = move || {
         run.track();
         view! {
@@ -333,7 +307,6 @@ fn Prompt(prompt: Signal<String>) -> impl IntoView {
     }
 }
 
-/// A command that types itself while it plays, then says so.
 #[component]
 fn TypedCommand(
     text: String,
@@ -383,7 +356,6 @@ fn TypedCommand(
     }
 }
 
-/// A line that shows whole, or holds its place until its turn.
 #[component]
 fn StaticLine(
     line: TerminalLine,
@@ -408,8 +380,6 @@ fn StaticLine(
     }
 }
 
-/// One line of the session: typed while it is the command that plays, else
-/// whole.
 #[component]
 fn SessionLine(
     index: usize,
@@ -456,7 +426,6 @@ fn TerminalSession(
     let session = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_in_view = use_in_view(session, IN_VIEW_AMOUNT);
-    // Seen once, the session keeps playing off screen.
     let has_been_in_view = Memo::new(move |seen| {
         let was_seen = seen.copied().unwrap_or(false);
         is_in_view.get() || was_seen
@@ -523,7 +492,6 @@ fn clear_reset(reset: StoredValue<Option<Timer>>) {
     }
 }
 
-/// Shows the check for a moment, starting the moment over on each copy.
 fn flag_copied(has_copied: RwSignal<bool>, reset: StoredValue<Option<Timer>>) {
     clear_reset(reset);
     has_copied.set(true);
@@ -547,7 +515,6 @@ fn CopyCommandsButton(commands: Signal<String>) -> impl IntoView {
             if !has_written {
                 return;
             }
-            // The button may have gone while the page wrote the text.
             if has_copied.is_disposed() {
                 return;
             }
@@ -573,7 +540,6 @@ fn CopyCommandsButton(commands: Signal<String>) -> impl IntoView {
     }
 }
 
-/// The copy icon, or the check that takes its place for a moment.
 #[component]
 fn CopyIconRow(
     presence: PresenceRow,

@@ -10,8 +10,6 @@ use super::data::{ORIGINS, Origin, SectionId};
 use super::format::{COUNT_FORMAT, percent_of};
 use super::period_data::PeriodData;
 
-/// A segment is the whole bar clipped to its share, so every segment glides to its new place
-/// together and keeps its round ends.
 fn inset_of(start: f64, end: f64) -> String {
     let left_share = start * 100.0;
     let right_share = (1.0 - end) * 100.0;
@@ -20,7 +18,6 @@ fn inset_of(start: f64, end: f64) -> String {
     format!("inset(0 calc({right}% + 1px) 0 calc({left}% + 1px) round 6px)")
 }
 
-/// Where the segment of the origin at `index` starts and ends along the bar.
 fn span_of(leads: &[f64], total: f64, index: usize) -> (f64, f64) {
     let mut used = 0.0;
     let mut start = 0.0;
@@ -83,7 +80,6 @@ fn origin_row(
     }
 }
 
-/// How many leads the period brought, and which origin each came from, as one split bar.
 #[component]
 pub fn LeadSplit(#[prop(into)] data: Signal<&'static PeriodData>) -> impl IntoView {
     let total = Signal::derive(move || data.get().total_leads);

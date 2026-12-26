@@ -34,7 +34,6 @@ use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::morph_button::{MorphButton, MorphLabels, MorphState};
 use crate::components::ui::textarea::Textarea;
 
-/// What the agent would do, shown before it does it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ApprovalPreview {
     Email {
@@ -48,8 +47,6 @@ pub enum ApprovalPreview {
     },
 }
 
-/// Where a request is: waiting, being approved, approved (check shown),
-/// then folded into its trace.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApprovalPhase {
     Waiting,
@@ -59,23 +56,19 @@ pub enum ApprovalPhase {
     Denied,
 }
 
-/// The agent that asks, by its name and its colour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ApprovalAgent {
     pub name: &'static str,
     pub series: SeriesSlot,
 }
 
-/// A request and where it stands.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ApprovalEntry {
     pub request: ApprovalRequest,
     pub agent: ApprovalAgent,
     pub preview: ApprovalPreview,
-    /// The verb of the outcome for the trace line: "Sent", "Written".
     pub outcome: &'static str,
     pub phase: ApprovalPhase,
-    /// Why it was denied, empty when no reason was given.
     pub reason: String,
     pub can_undo: bool,
 }
@@ -91,8 +84,6 @@ const PEEK_PX: usize = 7;
 
 const RECENT_MS: f64 = 60_000.0;
 
-/// Once the approval went through, the key is no longer an action: it
-/// wears the result.
 const APPROVED_LOOK: &str = "bg-success/15 text-success-foreground shadow-none ring-0";
 
 const TYPING_FIELDS: &str = "input, textarea, [contenteditable=\"true\"]";
@@ -101,7 +92,6 @@ const EMPTY: &str = "hairline-border border-foreground/20 flex flex-col items-ce
 
 const UNDO_LINE: &str = "bg-foreground/25 absolute inset-x-2 bottom-1 h-px origin-left scale-x-0 transition-transform duration-[5000ms] ease-linear starting:scale-x-100";
 
-/// motion's own fade for opacity, which the peeks leave unset.
 const PEEK_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 const PEEK_PRESENCE: PresenceMotion = PresenceMotion {
@@ -242,7 +232,6 @@ fn waiting_of(entries: &[ApprovalEntry]) -> Vec<ApprovalEntry> {
     waiting
 }
 
-/// The decided requests, the oldest decision first.
 fn traces_of(entries: &[ApprovalEntry]) -> Vec<ApprovalEntry> {
     let mut traces = Vec::new();
     for entry in entries {
@@ -261,7 +250,6 @@ fn front_key_of(front: &Option<ApprovalEntry>) -> String {
     entry.request.id.clone()
 }
 
-/// The latest item of the row keyed `key`, the last one while it leaves.
 fn latest_of<K: PartialEq, T>(rows: Vec<PresenceItem<K, T>>, key: &K, fallback: T) -> T {
     let row = rows.into_iter().find(|row| row.key == *key);
     let Some(row) = row else {
@@ -332,8 +320,6 @@ fn preview_of(preview: ApprovalPreview) -> AnyView {
     }
 }
 
-/// How long ago a decision was made, read again each second while it is on
-/// screen.
 #[component]
 fn RelativeTime(resolved_at: f64) -> impl IntoView {
     let node = NodeRef::<Span>::new();
@@ -347,7 +333,6 @@ fn RelativeTime(resolved_at: f64) -> impl IntoView {
     }
 }
 
-/// A decision in the trace, with Undo while its window is open.
 #[component]
 fn TraceRow(entry: Signal<ApprovalEntry>, on_undo: Callback<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -401,7 +386,6 @@ fn TraceRow(entry: Signal<ApprovalEntry>, on_undo: Callback<String>) -> impl Int
     }
 }
 
-/// A row of the trace, entering as a decision folds into it.
 #[component]
 fn TraceItem(
     entry: Signal<ApprovalEntry>,
@@ -418,7 +402,6 @@ fn TraceItem(
     }
 }
 
-/// The reason field that opens on Deny, focused as it opens.
 #[component]
 fn DenyForm(
     agent_name: &'static str,
@@ -429,7 +412,6 @@ fn DenyForm(
     on_back: Callback<()>,
 ) -> impl IntoView {
     let focus_id = reason_id.clone();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| focus_by_id(&focus_id));
     let value = Signal::derive(move || reason.get());
     let change_reason = Callback::new(move |text: String| reason.set(text));
@@ -473,8 +455,6 @@ fn DenyForm(
     }
 }
 
-/// The request in front: who asks, what it would do, and Approve or Deny,
-/// by click or by the A and D keys.
 #[component]
 fn RequestCard(
     entry: Signal<ApprovalEntry>,
@@ -625,7 +605,6 @@ fn RequestCard(
     .into_any()
 }
 
-/// A layer peeking under the request in front, one per request behind it.
 #[component]
 fn PeekLayer(depth: usize, presence: PresenceRow, peek_room: Memo<usize>) -> impl IntoView {
     let presence = use_row_presence(presence, PEEK_PRESENCE);
@@ -644,8 +623,6 @@ fn PeekLayer(depth: usize, presence: PresenceRow, peek_room: Memo<usize>) -> imp
     }
 }
 
-/// The request in front, or the empty state, rising in as the other pops
-/// out.
 #[component]
 fn FrontRow(
     presence: PresenceRow,
@@ -655,7 +632,6 @@ fn FrontRow(
     let should_reduce_motion = use_prefers_reduced_motion();
     let motion = Signal::derive(move || rise_presence_of(should_reduce_motion.get()));
     let presence = use_row_presence(presence, motion);
-    // React writes no class at all on the card's row.
     let Some(classes) = class else {
         return view! {
             <div style=move || presence.style() node_ref=presence.node()>
@@ -672,19 +648,13 @@ fn FrontRow(
     .into_any()
 }
 
-/// The requests that wait for a person, one in front and the others
-/// peeking under it, and the trace of the decisions made.
 #[component]
 pub fn ApprovalPrompt(
     entries: Signal<Vec<ApprovalEntry>>,
     on_approve: Callback<String>,
     on_deny: Callback<(String, String)>,
     on_undo: Callback<String>,
-    /// Shown when nothing waits, for example to load more requests.
-    #[prop(into)]
-    empty_action: ViewFn,
-    /// Shows Approve held down on the request in front, for a
-    /// demonstration that presses it.
+    #[prop(into)] empty_action: ViewFn,
     is_approve_pressed: Signal<bool>,
 ) -> impl IntoView {
     let title_id = use_id();
@@ -782,8 +752,6 @@ const CONFIRMED_MS: u64 = 500;
 
 const UNDO_MS: u64 = 5000;
 
-/// A request that waits on a person is approved by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
@@ -840,7 +808,6 @@ fn initial_entries() -> Vec<ApprovalEntry> {
     ]
 }
 
-/// Changes the entry of `request_id` with `change`.
 fn update_entry(
     entries: RwSignal<Vec<ApprovalEntry>>,
     request_id: &str,
@@ -880,8 +847,6 @@ fn undo_entry(entry: &mut ApprovalEntry) {
     entry.request.resolved_at = None;
 }
 
-/// A decision undone and taken again keeps its own window: only the
-/// matching decision closes.
 fn close_undo(entries: RwSignal<Vec<ApprovalEntry>>, request_id: &str, resolved_at: f64) {
     entries.update(|current| {
         for entry in current.iter_mut() {
@@ -904,9 +869,6 @@ fn title_of(entries: &[ApprovalEntry], request_id: &str) -> String {
     entry.request.title.clone()
 }
 
-/// Requests an agent sends before it acts, approved or denied with a reason
-/// by click or by key, each decision folding into a trace with a short
-/// window to undo it. The demonstration approves both requests.
 #[component]
 pub fn Review01() -> impl IntoView {
     let entries = RwSignal::new(initial_entries());

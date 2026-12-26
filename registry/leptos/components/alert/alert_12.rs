@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// The unmet password rules on the soft destructive pair.
 #[component]
 pub fn Alert12() -> impl IntoView {
     view! {

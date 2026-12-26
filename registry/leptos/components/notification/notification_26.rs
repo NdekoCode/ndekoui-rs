@@ -45,7 +45,6 @@ const BLURRED: Target = Target {
     ..Target::NONE
 };
 
-/// How the answer area swaps between the buttons and a result.
 const RESULT_VARIANTS: PresenceMotion = PresenceMotion {
     initial: BLURRED,
     animate: Target {
@@ -104,7 +103,6 @@ fn accept_label_of(state: InviteState) -> &'static str {
     "Accept"
 }
 
-/// The spinner opens beside the label, as wide as its icon.
 fn spinner_motion_of(morph: Transition) -> PresenceMotion {
     PresenceMotion {
         initial: SPINNER_CLOSED,
@@ -117,14 +115,11 @@ fn spinner_motion_of(morph: Transition) -> PresenceMotion {
     }
 }
 
-/// Whether the invite still waits for an answer.
 fn is_asking(state: InviteState) -> bool {
     let key = result_key_of(state);
     key == ACTIONS_KEY
 }
 
-/// The state the buttons show: the live one while the invite waits, and
-/// the last one once it is answered, so the leaving buttons keep it.
 fn use_asked_state(state: Signal<InviteState>) -> Signal<InviteState> {
     let asked = Memo::new(move |previous: Option<&InviteState>| {
         let current = state.get();
@@ -144,7 +139,6 @@ fn clear_timer(timer: StoredValue<Option<TimeoutHandle>>) {
     }
 }
 
-/// Starts the wait after which the invite is joined.
 fn use_join_timer(on_joined: Callback<()>) -> Callback<()> {
     let timer = StoredValue::new(None::<TimeoutHandle>);
     on_cleanup(move || clear_timer(timer));
@@ -186,8 +180,6 @@ fn TeamChip() -> impl IntoView {
     }
 }
 
-/// The accept label: a new label starts where the last one stood and
-/// settles in its own place, as an element with `layout`.
 #[component]
 fn AcceptLabel(
     travel: TravelGroup,
@@ -292,8 +284,6 @@ fn DeclinedResult(on_undo: Callback<()>) -> impl IntoView {
     }
 }
 
-/// What the answer area shows for one result: the buttons while the invite
-/// waits, then what the answer did.
 #[component]
 fn AnswerRow(
     result_key: &'static str,
@@ -322,8 +312,6 @@ fn AnswerRow(
     }
 }
 
-/// An invitation to a team that is accepted after a short wait, or
-/// declined, with a way back from either answer.
 #[component]
 pub fn Notification26() -> impl IntoView {
     let state = RwSignal::new(InviteState::Pending);

@@ -56,21 +56,17 @@ fn final_text() -> String {
     format!("{SECOND_SENTENCE} {THIRD_SENTENCE}")
 }
 
-/// A word or a run of spaces of the version shown, and whether the text
-/// of now has lost it.
 struct Token {
     text: String,
     is_returning: bool,
 }
 
-/// Whether a person holds the undo keys, and how many repeats they sent.
 #[derive(Clone, Copy, Default)]
 struct HeldUndo {
     is_held: bool,
     repeats: u32,
 }
 
-/// The controls the demonstration presses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Control {
     Rewind,
@@ -98,8 +94,6 @@ fn with_snapshot(history: &mut Vec<String>, text: &str) {
     history.drain(..extra);
 }
 
-/// The text cut into words and the runs of spaces between them, as
-/// `text.split(/(\s+)/)` cuts it.
 fn pieces_of(text: &str) -> Vec<String> {
     let mut pieces = vec![String::new()];
     let mut is_in_space = false;
@@ -170,7 +164,6 @@ fn clamped_index(index: isize, count: usize) -> usize {
     clamped.max(0) as usize
 }
 
-/// `Math.round` of a share that is never negative.
 fn rounded(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
@@ -215,7 +208,6 @@ fn if_rewinding(is_rewinding: bool, class: &'static str) -> &'static str {
     ""
 }
 
-/// Text that is empty renders nothing, as React writes no text node.
 fn text_or_none(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -229,12 +221,8 @@ fn token_view(token: Token) -> impl IntoView {
     view! { <span class=class>{text}</span> }
 }
 
-/// The version shown over the field, its words that the text of now has
-/// lost tinted as they come back.
 #[component]
 fn RewindView(shown_text: Signal<String>, now_text: Signal<String>) -> impl IntoView {
-    // Keyed as React keys them, so a word that comes back is a new
-    // element and plays its starting style.
     let tokens = move || {
         let shown = shown_text.get();
         let now = now_text.get();
@@ -261,8 +249,6 @@ fn RewindView(shown_text: Signal<String>, now_text: Signal<String>) -> impl Into
     }
 }
 
-/// The slider through the versions, with the way back to now and the way
-/// to keep the version shown.
 #[component]
 fn Scrubber(
     index: Signal<usize>,
@@ -384,8 +370,6 @@ fn Scrubber(
     }
 }
 
-/// A note field that keeps its versions as it is written, and a rewind
-/// that scrubs back through them, held undo included, to keep one.
 #[component]
 pub fn Textarea20() -> impl IntoView {
     let id = use_id();
@@ -407,7 +391,6 @@ pub fn Textarea20() -> impl IntoView {
     });
     let now_text = Signal::derive(move || text.get());
     let can_rewind = Signal::derive(move || count.get() > 1);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let current = text.get();
         if is_rewinding.get() {
@@ -439,7 +422,6 @@ pub fn Textarea20() -> impl IntoView {
         }
         let total = count.get_untracked() as isize;
         open_rewind(total - 2);
-        // The fold stops being inert once the page has the open state.
         request_animation_frame(move || {
             if let Some(slider) = slider_ref.get_untracked() {
                 let _ = slider.focus();

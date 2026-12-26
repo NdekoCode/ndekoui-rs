@@ -25,7 +25,6 @@ const BEFORE_TYPING_MS: f64 = 350.0;
 
 const TYPE_MS: f64 = 55.0;
 
-/// The phrase at `index` loses one key at a time, down to nothing.
 fn erasing_steps(index: usize, view: RwSignal<PhraseView>) -> Vec<AutoplayStep> {
     let mut remaining = prefixes_of(PHRASES[index]);
     remaining.pop();
@@ -58,8 +57,6 @@ fn writing_steps(index: usize, view: RwSignal<PhraseView>) -> Vec<AutoplayStep> 
     typing_steps(PHRASES[index], Callback::new(write), options)
 }
 
-/// Each phrase is erased and the next one typed; the last one types the
-/// first again, so a round ends where it began.
 fn phrase_steps(view: RwSignal<PhraseView>) -> Vec<AutoplayStep> {
     let mut steps = Vec::new();
     for index in 0..PHRASES.len() {
@@ -78,9 +75,6 @@ fn shown_text_of(is_autoplaying: bool, typed: String, phrase: &'static str) -> S
     phrase.to_string()
 }
 
-/// A personal hero: the assistant's drawn face, whose eyes follow the
-/// pointer, beside a headline that erases and types what the person
-/// makes, one phrase after another.
 #[component]
 pub fn Heroes12() -> impl IntoView {
     let view = RwSignal::new(initial_view());

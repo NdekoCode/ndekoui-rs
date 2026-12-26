@@ -23,11 +23,8 @@ use super::task_model::{
 use super::task_row::TaskRowHandlers;
 use super::use_delayed_placement::{DelayedPlacement, use_delayed_placement};
 
-/// The status a new task starts in.
 pub const NEW_TASK_STATUS: StatusId = StatusId::Todo;
 
-/// What the list area shows: the table, the empty result of a search or
-/// filters, or the empty scope.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Pane {
     List,
@@ -74,8 +71,6 @@ fn header_meta_of(tasks: &[Task]) -> String {
     format!("{total} · {tracked_count} tracked now")
 }
 
-/// The task numbers in the order the groups show them, for the drawer's
-/// previous and next.
 fn sequence_of(groups: &[TaskGroupData]) -> Vec<u32> {
     let mut numbers = Vec::new();
     for group in groups {
@@ -133,8 +128,6 @@ fn group_tasks_of(groups: &[TaskGroupData], status: StatusId) -> Option<Vec<Task
     found.map(|group| group.tasks.clone())
 }
 
-/// A group's tasks as the list has them now, or as they last were once
-/// the group leaves.
 fn use_group_tasks(groups: Signal<Vec<TaskGroupData>>, status: StatusId) -> Signal<Vec<Task>> {
     let kept = Memo::new(move |previous: Option<&Vec<Task>>| {
         let found = groups.with(|all| group_tasks_of(all, status));
@@ -152,8 +145,6 @@ fn is_drafting_of(draft_status: Signal<Option<StatusId>>, status: StatusId) -> S
     Signal::derive(move || draft_status.get() == Some(status))
 }
 
-/// The groups of the table, which fade in and out as statuses gain or
-/// lose their last task.
 #[component]
 fn TaskGroups(
     #[prop(into)] groups: Signal<Vec<TaskGroupData>>,
@@ -186,8 +177,6 @@ fn TaskGroups(
     }
 }
 
-/// One pane of the list area, fading in or out. A leaving pane holds what
-/// it showed, as React's leaving child keeps its last props.
 #[component]
 fn PaneRow(
     pane: Pane,
@@ -198,7 +187,6 @@ fn PaneRow(
     let presence = use_row_presence(presence, fade_presence());
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the pane changes, before the content's own effects.
     ImmediateEffect::new_scoped(move || {
         let is_current = current.with(|shown| *shown == pane);
         follow_or_hold(&held_owner, is_current);
@@ -218,10 +206,6 @@ fn PaneRow(
     }
 }
 
-/// The signed-in person's tasks grouped by status, with scope tabs, search
-/// and filters. A row changes its priority, status and people in place, a
-/// task whose status changes waits a moment before it moves, and a title
-/// opens the task with the list's order for previous and next.
 #[component]
 pub fn TaskListPage(
     #[prop(into)] tasks: Signal<Vec<Task>>,
@@ -238,8 +222,6 @@ pub fn TaskListPage(
     let collapsed = RwSignal::new(Vec::<StatusId>::new());
     let placement = use_delayed_placement();
 
-    // React corrects these while it renders: an open draft always shows,
-    // in the active scope and in an unfolded group.
     Effect::new(move |_| {
         let Some(status) = draft_status.get() else {
             return;

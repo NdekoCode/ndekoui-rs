@@ -10,7 +10,6 @@ const PAUSED: &str = "paused";
 
 const RUNNING: &str = "running";
 
-/// The fill of the current slide's bar, and the closure its end runs.
 struct SlideFill {
     animation: JsValue,
     _on_finish: Closure<dyn Fn()>,
@@ -62,8 +61,6 @@ fn options_of(duration_ms: f64) -> Object {
     options
 }
 
-/// Starts the fill paused, with `on_end` at its finish. It is `None` when the engine has no Web
-/// Animations.
 fn start_fill(element: &JsValue, duration_ms: f64, on_end: Callback<()>) -> Option<SlideFill> {
     let key = JsValue::from_str("animate");
     let animate = Reflect::get(element, &key).ok()?;
@@ -87,7 +84,6 @@ fn play_state_of(animation: &JsValue) -> Option<String> {
     state.as_string()
 }
 
-/// Plays a held fill when the clock runs, and holds a playing one when it stops.
 fn follow_running(fill: &SlideFill, is_running: bool) {
     let state = play_state_of(&fill.animation);
     let is_paused = state.as_deref() == Some(PAUSED);
@@ -103,10 +99,6 @@ fn follow_running(fill: &SlideFill, is_running: bool) {
     }
 }
 
-/// The time a slide has left is the fill of its bar: a Web Animation on the compositor, so a slide
-/// that waits costs no script at all, and a held one costs nothing. Its end moves the carousel on.
-/// A new `slide_key` starts a new fill; while `is_running` is false the fill stops where it is and
-/// goes on from there.
 pub fn use_slide_clock(
     fill: NodeRef<Span>,
     slide_key: Signal<&'static str>,
@@ -116,7 +108,6 @@ pub fn use_slide_clock(
     on_end: Callback<()>,
 ) {
     let playing = StoredValue::new_local(None::<SlideFill>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let element = fill.get();
         slide_key.track();

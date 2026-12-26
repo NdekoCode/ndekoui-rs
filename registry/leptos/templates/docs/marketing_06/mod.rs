@@ -44,18 +44,14 @@ use self::pages::{DocPage as DocPageContent, PageId, page_of};
 use self::search::{SearchResult, search_of};
 use self::session::{DocsAction, LOOP_AFTER_MS, Route, TOP, initial, reducer, resting, script};
 
-/// A heading counts as read once it rises above this line of the frame.
 const READ_LINE_PX: f64 = 96.0;
 
-/// Where a heading lands after a jump, just under the read line.
 const LANDING_PX: f64 = 64.0;
 
 const COPIED_FOR_MS: u64 = 1600;
 
-/// The width of the `@3xl` container step, where the sidebar takes the place of the sheet.
 const SIDEBAR_FROM_REM: f64 = 48.0;
 
-/// The id a heading carries in the page, unique for each copy of the template.
 fn heading_id_of(base_id: &str, heading_id: &str) -> String {
     format!("{base_id}-{heading_id}")
 }
@@ -74,7 +70,6 @@ fn page_id_of(route: Route) -> Option<PageId> {
     Some(page_id)
 }
 
-/// The heading the rail marks, once the page it belongs to is the one on screen.
 fn active_heading_of(page: &'static DocPageContent, active_id: &'static str) -> &'static str {
     let is_on_page = page.sections.iter().any(|section| section.id == active_id);
     if is_on_page {
@@ -101,7 +96,6 @@ fn read_heading_of(frame: &Element, page: &'static DocPageContent) -> &'static s
     active
 }
 
-/// Scrolls the frame to the heading of `heading_id`, or to the top, and gives back the heading.
 fn scroll_frame_to(
     frame: &Element,
     heading_id: &str,
@@ -141,13 +135,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the template, once the page has drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// Product docs: a home with a search over every page, pages with their contents, a sidebar that
-/// a sheet holds on narrow screens, and an install section for each package manager.
 #[component]
 pub fn Marketing06() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -189,8 +180,6 @@ pub fn Marketing06() -> impl IntoView {
     let manager = Memo::new(move |_| state.with(|state| state.manager));
     let install_tab = Memo::new(move |_| state.with(|state| state.install_tab));
     let is_command_copied = Memo::new(move |_| state.with(|state| state.is_command_copied));
-    // Effects run after mount, and never on the server. The scroll waits a frame, so the page it
-    // goes to is drawn first.
     Effect::new(move |_| {
         let request = read_request.get();
         let heading = read_to.get();
@@ -219,8 +208,6 @@ pub fn Marketing06() -> impl IntoView {
             handle.cancel();
         }
     });
-    // The page changes under the pointer of a person, so the keyboard starts reading from the top
-    // of the new one.
     let start_reading = move || focus_later(node_ref, "[data-frame]");
     let open_page = Callback::new(move |page_id: PageId| {
         let route = Route::Page(page_id);
@@ -267,7 +254,6 @@ pub fn Marketing06() -> impl IntoView {
             active_id.set(read_id);
         }
     };
-    // The rail follows the scroll at most once a frame.
     let follow_reading = move |_: ev::Event| {
         let is_waiting = pending_frame.with_value(Option::is_some);
         if is_waiting {
@@ -281,7 +267,6 @@ pub fn Marketing06() -> impl IntoView {
             take_over.run(());
         }
     };
-    // A jump also hands the focus to the heading, so the keyboard reads on from there.
     let jump_to = Callback::new(move |heading_id: &'static str| {
         let Some(frame) = frame_ref.get_untracked() else {
             return;
@@ -380,8 +365,6 @@ pub fn Marketing06() -> impl IntoView {
             }
         })
     };
-    // React keeps the page mounted from one page to the next, so the rail's marker travels between
-    // them: its group lives as long as a page is on screen.
     let doc_page = move || {
         let is_shown = !is_home.get();
         is_shown.then(|| {

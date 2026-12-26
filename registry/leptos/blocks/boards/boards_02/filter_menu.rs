@@ -38,7 +38,6 @@ enum FilterKey {
     Label,
 }
 
-/// A value one of the submenus filters on.
 #[derive(Clone, Copy)]
 enum FilterValue {
     Priority(Priority),
@@ -46,7 +45,6 @@ enum FilterValue {
     Label(LabelId),
 }
 
-/// What an option draws before its name.
 #[derive(Clone, Copy)]
 enum OptionGlyph {
     Dot(&'static str),
@@ -152,7 +150,6 @@ fn is_picked(filters: &Filters, value: FilterValue) -> bool {
     }
 }
 
-/// `filters` with `value` taken out when it is picked, added when it is not.
 fn toggled_filters(filters: &Filters, value: FilterValue) -> Filters {
     let mut next = filters.clone();
     match value {
@@ -177,7 +174,6 @@ fn property_glyph_of(key: FilterKey) -> AnyView {
     }
 }
 
-/// A dot in a glyph-sized box, in a priority's or a label's color.
 #[component]
 fn Dot(color: &'static str) -> impl IntoView {
     let dot_style = format!("background-color:{color}");
@@ -215,7 +211,6 @@ fn option_item_of(
     }
 }
 
-/// A property's values, drawn anew each time its submenu opens.
 fn option_items(
     options: &[FilterOption],
     filters: Signal<Filters>,
@@ -253,7 +248,6 @@ fn property_menu_of(
     }
 }
 
-/// The filter submenus, one per property.
 fn property_menus(
     tasks: Signal<Vec<Task>>,
     filters: Signal<Filters>,
@@ -265,8 +259,6 @@ fn property_menus(
     menus.collect_view()
 }
 
-/// One row per property, a submenu of values that apply at once, and Clear
-/// filters last.
 #[component]
 pub fn FilterMenu(
     #[prop(into)] tasks: Signal<Vec<Task>>,

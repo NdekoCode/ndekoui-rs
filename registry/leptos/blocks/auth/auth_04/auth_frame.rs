@@ -99,7 +99,6 @@ fn problem_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     PROBLEM_VARIANTS
 }
 
-/// The product mark: two waves on a rounded tile.
 #[component]
 fn ProductMark() -> impl IntoView {
     view! {
@@ -124,9 +123,6 @@ fn ProductMark() -> impl IntoView {
     }
 }
 
-/// A focused page that follows its own width: the window colour, the product mark, one card in
-/// the middle. `aside` sits at the end of the top bar; `announcer` is the live region of the
-/// page, outside the card that resizes.
 #[component]
 pub fn AuthFrame(
     node_ref: NodeRef<Div>,
@@ -160,8 +156,6 @@ pub fn AuthFrame(
     }
 }
 
-/// Lets a step follow its signals while it is the current one, and holds it
-/// still once the next step takes its place.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -170,7 +164,6 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// One step, entering, at rest or leaving.
 #[component]
 fn StepRow(
     row_key: &'static str,
@@ -182,8 +175,6 @@ fn StepRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the step changes, before the content's own effects,
-    // so the leaving step never draws the next step's state.
     ImmediateEffect::new_scoped(move || {
         let is_current = step_key.get() == row_key;
         follow_or_hold(&held_owner, is_current);
@@ -197,7 +188,6 @@ fn StepRow(
     }
 }
 
-/// The card resizes around it while one step gives way to the next.
 #[component]
 pub fn StepSwap(
     #[prop(into)] step_key: Signal<&'static str>,
@@ -219,8 +209,6 @@ pub fn StepSwap(
     }
 }
 
-/// The title takes the focus when a person moves to its step, so a screen reader says where they
-/// are. The demonstration never moves the focus there.
 #[component]
 pub fn CardHead(
     #[prop(into)] mark: ViewFn,
@@ -244,7 +232,6 @@ pub fn CardHead(
     }
 }
 
-/// The problem shown, or the last one while it folds away.
 fn kept_problem_of(current: Option<String>, last: Option<&String>) -> String {
     if let Some(text) = current {
         return text;
@@ -255,7 +242,6 @@ fn kept_problem_of(current: Option<String>, last: Option<&String>) -> String {
     kept.clone()
 }
 
-/// Rendered inside a `Field`, so the control points to it. It grows in and folds away.
 #[component]
 pub fn FieldProblem(#[prop(into)] problem: Signal<Option<String>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

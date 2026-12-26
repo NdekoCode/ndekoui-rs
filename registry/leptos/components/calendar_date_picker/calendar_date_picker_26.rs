@@ -14,8 +14,6 @@ const CALENDAR_BUTTON: &str = "z-10 -ms-8 flex w-8 items-center justify-center r
 
 const POPOVER: &str = "surface-raised rounded-xl outline-none origin-(--trigger-anchor-point) transition-[opacity,scale] duration-150 ease-(--ease-out-strong) data-entering:scale-95 data-entering:opacity-0 data-exiting:scale-95 data-exiting:opacity-0 data-exiting:duration-100";
 
-/// A range of days, typed in one field or picked in a range calendar whose
-/// height follows the month it shows.
 #[component]
 pub fn CalendarDatePicker26() -> impl IntoView {
     let group = cn(&[DATE_INPUT_STYLE, "pe-8"]);

@@ -27,8 +27,6 @@ fn nav_row_of(
     view! { <NavRow item=item is_active=is_active indicator=indicator on_select=on_navigate /> }
 }
 
-/// The settings rail. Back to app is a plain link, so the template can point it at the app it
-/// lives in.
 #[component]
 pub fn AppSidebar(
     #[prop(into)] workspace: Signal<Workspace>,

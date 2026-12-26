@@ -35,20 +35,16 @@ impl ActionId {
     }
 }
 
-/// Edit stays in the row the longest, Watch folds first.
 const BY_PRIORITY: &[ActionId] = &[ActionId::Edit, ActionId::Share, ActionId::Watch];
 
-/// In the row the primary action sits at the end, next to More.
 const ROW_ORDER: &[ActionId] = &[ActionId::Watch, ActionId::Share, ActionId::Edit];
 
-/// The title keeps at least this much of the row before an action gives way.
 const TITLE_MIN_PX: i32 = 160;
 
 const ROW_GAP_PX: i32 = 12;
 
 const ACTION_GAP_PX: i32 = 8;
 
-/// The measuring copies stay out of the tab order.
 const UNREACHABLE: i32 = -1;
 
 const ROW: &str = "flex shrink-0 items-center gap-2 transition-opacity duration-150";
@@ -99,7 +95,6 @@ fn variant_of(id: ActionId) -> ButtonVariant {
     ButtonVariant::Outline
 }
 
-/// The row hides until it knows how many actions fit, so nothing jumps.
 fn unmeasured_of(is_measured: bool) -> &'static str {
     if is_measured {
         return "";
@@ -121,7 +116,6 @@ fn watch_icon_of(is_watching: bool) -> AnyView {
     view! { <EyeIcon /> }.into_any()
 }
 
-/// What the actions show and run, the same in the row and in the menu.
 #[derive(Clone, Copy)]
 struct Actions {
     is_watching: Signal<bool>,
@@ -214,8 +208,6 @@ fn archive_item_of(is_archived: bool, on_archive: Callback<()>) -> AnyView {
     .into_any()
 }
 
-/// Counts again how many actions fit each time the row or the measuring copies change size.
-/// Dropping it stops watching.
 struct FitWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn Fn(Array)>,
@@ -254,11 +246,8 @@ impl Drop for FitWatch {
     }
 }
 
-/// The header's actions: as many as fit beside the title stay in the row, Edit the longest, and
-/// the others fold into More, which also archives or restores the project.
 #[component]
 pub fn HeaderActions(
-    /// The row the title shares with the actions: its width decides how many actions stay out.
     row_ref: NodeRef<Div>,
     #[prop(into)] is_watching: Signal<bool>,
     #[prop(into)] is_link_copied: Signal<bool>,
@@ -279,7 +268,6 @@ pub fn HeaderActions(
         on_share,
         on_watch,
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(row) = row_ref.get() else {
             return;
@@ -290,7 +278,6 @@ pub fn HeaderActions(
         let row: Element = row.unchecked_into();
         let measure: Element = measure.unchecked_into();
         let started = FitWatch::start(row, measure, visible_count, is_measured);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

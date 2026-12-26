@@ -11,7 +11,6 @@ use super::task_grid::{
 };
 use super::task_model::{due_label_of, is_overdue, task_key_of, tracker_of};
 
-/// What a row tells the list when its properties change, by task number.
 #[derive(Clone, Copy)]
 pub struct TaskRowHandlers {
     pub on_status_change: Callback<(u32, StatusId)>,
@@ -25,8 +24,6 @@ fn task_in(tasks: &[Task], number: u32) -> Option<Task> {
     found.cloned()
 }
 
-/// The row's task as the list has it now, or as it last was once the list
-/// drops it and the row leaves.
 fn use_live_task(tasks: Signal<Vec<Task>>, task: &Task) -> Memo<Task> {
     let first = task.clone();
     Memo::new(move |previous: Option<&Task>| {
@@ -58,7 +55,6 @@ fn title_class_of(status: StatusId) -> String {
     cn(&["truncate text-[13px]"])
 }
 
-/// The due date, in red once it has passed.
 #[component]
 fn DueDate(due: &'static str, task: Memo<Task>) -> impl IntoView {
     let tone_class = move || {
@@ -76,8 +72,6 @@ fn DueDate(due: &'static str, task: Memo<Task>) -> impl IntoView {
     }
 }
 
-/// One task: its priority, key, status, title, labels, people and due
-/// date, each changed in place.
 #[component]
 pub fn TaskRow(
     task: Task,

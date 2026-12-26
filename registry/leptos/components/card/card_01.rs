@@ -47,7 +47,6 @@ const STACK: &str = "flex w-full flex-col gap-3 rounded-xl";
 
 const EMPTY: &str = "hairline-border border-foreground/20 text-muted-foreground flex h-36 w-full items-center justify-center rounded-xl border-dashed text-[13px]";
 
-/// The control a demonstration holds down before it acts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ContactStackPress {
     Save,
@@ -60,8 +59,6 @@ struct StackActions {
     toggle_saved: Callback<()>,
 }
 
-/// Turns the stack or saves from outside, for a demonstration or a
-/// shortcut of the page.
 #[derive(Clone, Copy)]
 pub struct ContactStackHandle {
     actions: StoredValue<Option<StackActions>>,
@@ -76,7 +73,6 @@ impl Default for ContactStackHandle {
 }
 
 impl ContactStackHandle {
-    /// The front card leaves to the back.
     pub fn next(&self) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -84,7 +80,6 @@ impl ContactStackHandle {
         actions.deck.next();
     }
 
-    /// Saves the front contact, or lets it go.
     pub fn toggle_saved(&self) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -104,8 +99,6 @@ fn opacity_of(is_shown: bool) -> u8 {
     0
 }
 
-/// The front card sits lowest and largest; each card behind it shows a
-/// strip above it, and the fourth is hidden.
 fn placement_of(depth: usize, is_out: bool, count: usize) -> String {
     if is_out {
         let dropped = transform_of(DROP_PX, 1.0, DROP_TILT_DEG);
@@ -150,7 +143,6 @@ fn is_saved_in(saved_ids: &[String], contact_id: &str) -> bool {
     saved_ids.iter().any(|saved_id| saved_id == contact_id)
 }
 
-/// One contact of the stack, placed by its depth in the deck.
 #[component]
 fn ContactCard(
     contact: Person,
@@ -234,23 +226,14 @@ fn ContactCard(
     }
 }
 
-/// A stack of contact cards: the front one sits lowest and largest, the
-/// next two peek above it. A press on the front card or Next sends it to
-/// the back; Save keeps the contact.
 #[component]
 fn ContactStack(
     contacts: Vec<Person>,
     #[prop(into)] saved_ids: Signal<Vec<String>>,
     on_saved_change: Callback<(String, bool)>,
-    /// Turns the stack or saves from outside.
-    #[prop(optional)]
-    handle: Option<ContactStackHandle>,
-    /// Shows Save or Next held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    pressed: Signal<Option<ContactStackPress>>,
-    /// Keeps the live region quiet while a demonstration turns the stack.
-    #[prop(into, optional)]
-    is_silent: Signal<bool>,
+    #[prop(optional)] handle: Option<ContactStackHandle>,
+    #[prop(into, optional)] pressed: Signal<Option<ContactStackPress>>,
+    #[prop(into, optional)] is_silent: Signal<bool>,
 ) -> impl IntoView {
     let hint_id = use_id();
     let count = contacts.len();
@@ -394,7 +377,6 @@ fn contacts() -> Vec<Person> {
     vec![AMARA, JONAS, MEI, RAFAEL, INGRID]
 }
 
-/// Keeps `contact_id` among the saved contacts, or lets it go.
 fn with_saved(saved_ids: &mut Vec<String>, contact_id: &str, is_saved: bool) {
     saved_ids.retain(|saved_id| saved_id != contact_id);
     if is_saved {
@@ -402,9 +384,6 @@ fn with_saved(saved_ids: &mut Vec<String>, contact_id: &str, is_saved: bool) {
     }
 }
 
-/// A stack of contact cards that turns one card at a time, with Save on
-/// each card. The demonstration saves the front contact, then turns the
-/// stack.
 #[component]
 pub fn Card01() -> impl IntoView {
     let saved_ids = RwSignal::new(Vec::<String>::new());

@@ -30,12 +30,10 @@ const SUB_CONTENT: &str = "min-w-40";
 
 const CHEVRON: &str = "ml-auto size-3.5";
 
-/// The look of an item.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DropdownMenuItemVariant {
     #[default]
     Default,
-    /// An action that destroys something, drawn in the destructive ink.
     Destructive,
 }
 
@@ -53,7 +51,6 @@ fn caller_classes(class: MaybeProp<String>) -> String {
     caller_class.unwrap_or_default()
 }
 
-/// `data-inset`, present on an inset row.
 fn inset_attribute(inset: bool) -> Option<&'static str> {
     inset.then_some("")
 }
@@ -66,25 +63,13 @@ fn destructive_classes(variant: DropdownMenuItemVariant) -> &'static str {
     ""
 }
 
-/// A menu of actions that opens from a button. It draws no element.
 #[component]
 pub fn DropdownMenu(
-    /// Whether the menu is open, for a menu the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the menu starts open.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs when the menu opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// Whether the open menu locks the page's scroll and catches the
-    /// presses outside it.
-    #[prop(optional, default = true)]
-    modal: bool,
-    /// Whether the menu ignores the user.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(optional, default = true)] modal: bool,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -100,9 +85,6 @@ pub fn DropdownMenu(
     }
 }
 
-/// The button that opens the menu. Give it a button's look with `class`
-/// (`button_variants`); its other attributes reach the `<button>` through
-/// `attr:`.
 #[component]
 pub fn DropdownMenuTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -122,7 +104,6 @@ pub fn DropdownMenuTrigger(
     }
 }
 
-/// The popup of the menu, below its trigger by default.
 #[component]
 pub fn DropdownMenuContent(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -141,7 +122,6 @@ pub fn DropdownMenuContent(
     menu_content("dropdown-menu-content", placement, class, children)
 }
 
-/// Where a popup goes beside its trigger.
 #[derive(Clone, Copy)]
 struct ContentPlacement {
     side: Side,
@@ -160,7 +140,6 @@ fn menu_content(
         let caller_classes = caller_classes(class);
         cn(&[MENU_POPUP, &caller_classes])
     });
-    // The portal draws its content again each time the menu opens.
     let children = StoredValue::new(children);
     view! {
         <MenuPortal>
@@ -179,20 +158,15 @@ fn menu_content(
     }
 }
 
-/// Items that belong together, for assistive technology.
 #[component]
 pub fn DropdownMenuGroup(children: Children) -> impl IntoView {
     view! { <MenuGroup attr:data-slot="dropdown-menu-group">{children()}</MenuGroup> }
 }
 
-/// A heading among the items, which labels nothing for assistive
-/// technology; `DropdownMenuGroupLabel` labels a group.
 #[component]
 pub fn DropdownMenuLabel(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Lines the label up with the text of items that show an icon.
-    #[prop(optional)]
-    inset: bool,
+    #[prop(optional)] inset: bool,
     children: Children,
 ) -> impl IntoView {
     let classes = move || {
@@ -206,7 +180,6 @@ pub fn DropdownMenuLabel(
     }
 }
 
-/// The label of a `DropdownMenuGroup`.
 #[component]
 pub fn DropdownMenuGroupLabel(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -223,22 +196,15 @@ pub fn DropdownMenuGroupLabel(
     }
 }
 
-/// One action of the menu.
 #[component]
 pub fn DropdownMenuItem(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Lines the item up with the text of items that show an icon.
-    #[prop(optional)]
-    inset: bool,
+    #[prop(optional)] inset: bool,
     #[prop(optional)] variant: DropdownMenuItemVariant,
     #[prop(into, optional)] disabled: Signal<bool>,
-    /// Whether a press closes the menu.
-    #[prop(optional, default = true)]
-    close_on_click: bool,
+    #[prop(optional, default = true)] close_on_click: bool,
     #[prop(into, optional)] on_click: Option<Callback<leptos::ev::MouseEvent>>,
-    /// The text typing matches, instead of the item's own text.
-    #[prop(into, optional)]
-    label: Option<String>,
+    #[prop(into, optional)] label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -262,7 +228,6 @@ pub fn DropdownMenuItem(
     }
 }
 
-/// An item that turns a setting on or off, with a mark while it is on.
 #[component]
 pub fn DropdownMenuCheckboxItem(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -293,7 +258,6 @@ pub fn DropdownMenuCheckboxItem(
     }
 }
 
-/// Radio items that share one value.
 #[component]
 pub fn DropdownMenuRadioGroup(
     #[prop(into, optional)] value: MaybeProp<String>,
@@ -313,15 +277,12 @@ pub fn DropdownMenuRadioGroup(
     }
 }
 
-/// One choice of a `DropdownMenuRadioGroup`, with a mark while chosen.
 #[component]
 pub fn DropdownMenuRadioItem(
     #[prop(into)] value: String,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
-    /// Whether a press closes the menu.
-    #[prop(optional)]
-    close_on_click: bool,
+    #[prop(optional)] close_on_click: bool,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -344,7 +305,6 @@ pub fn DropdownMenuRadioItem(
     }
 }
 
-/// A line between groups of items.
 #[component]
 pub fn DropdownMenuSeparator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -354,7 +314,6 @@ pub fn DropdownMenuSeparator(#[prop(into, optional)] class: MaybeProp<String>) -
     view! { <SeparatorPrimitive class=classes attr:data-slot="dropdown-menu-separator" /> }
 }
 
-/// The keys of an item's shortcut, at the end of its row.
 #[component]
 pub fn DropdownMenuShortcut(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -371,8 +330,6 @@ pub fn DropdownMenuShortcut(
     }
 }
 
-/// A submenu: a `DropdownMenuSubTrigger` among the items and its
-/// `DropdownMenuSubContent`.
 #[component]
 pub fn DropdownMenuSub(
     #[prop(into, optional)] open: MaybeProp<bool>,
@@ -387,13 +344,10 @@ pub fn DropdownMenuSub(
     }
 }
 
-/// The item that opens a submenu, with a chevron at its end.
 #[component]
 pub fn DropdownMenuSubTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Lines the item up with the text of items that show an icon.
-    #[prop(optional)]
-    inset: bool,
+    #[prop(optional)] inset: bool,
     #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
@@ -414,7 +368,6 @@ pub fn DropdownMenuSubTrigger(
     }
 }
 
-/// The popup of a submenu, beside its trigger.
 #[component]
 pub fn DropdownMenuSubContent(
     #[prop(into, optional)] class: MaybeProp<String>,

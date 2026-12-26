@@ -91,7 +91,6 @@ fn PlusMinusTrigger(
     }
 }
 
-/// Settings sections with a description and a plus that becomes a minus.
 #[component]
 pub fn Accordion08() -> impl IntoView {
     let sections = move || {

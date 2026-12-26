@@ -85,7 +85,6 @@ fn hint_line_of(shows_warning: bool) -> AnyView {
     "Use 12 or more characters".into_any()
 }
 
-/// A password field that warns, below it, while Caps Lock is on.
 #[component]
 pub fn Input61() -> impl IntoView {
     let is_caps_lock_on = RwSignal::new(false);
@@ -133,7 +132,6 @@ pub fn Input61() -> impl IntoView {
     }
 }
 
-/// One hint line, entering and leaving its place.
 #[component]
 fn LineRow(
     shows_warning: bool,

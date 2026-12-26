@@ -81,8 +81,6 @@ fn line_number_of(lines: &[CodeLine], key: &str) -> usize {
     index.unwrap_or_default() + 1
 }
 
-/// A line that the revision added lights for a moment when it lands; the
-/// lines around it do not move.
 fn landing_class_of(is_revised: bool) -> &'static str {
     if is_revised {
         return "bg-primary/0 transition-colors duration-1000 ease-out starting:bg-primary/25";
@@ -114,8 +112,6 @@ fn diff_word_of(kind: DiffKind) -> &'static str {
     }
 }
 
-/// The lines of a version, keyed so a line the revision kept stays in
-/// place.
 #[component]
 fn CodeRows(
     #[prop(into)] lines: Signal<Vec<CodeLine>>,
@@ -148,7 +144,6 @@ fn CodeRows(
     }
 }
 
-/// Only this list re-renders while the first version is written.
 #[component]
 fn StreamedCode(#[prop(into)] is_active: Signal<bool>) -> impl IntoView {
     let total = lines_of(1).len();
@@ -176,7 +171,6 @@ fn change_row(line: DiffLine) -> impl IntoView {
     }
 }
 
-/// What the revision changed, line by line.
 #[component]
 fn ChangeRows() -> impl IntoView {
     let rows = changes().into_iter().map(change_row);
@@ -184,8 +178,6 @@ fn ChangeRows() -> impl IntoView {
     view! { <ol class=ROWS>{rows.collect_view()}</ol> }
 }
 
-/// The artifact: the file's code as it is written, its versions, what the
-/// revision changed and the button that applies a version.
 #[component]
 pub fn ArtifactPanel(
     #[prop(into)] state: Signal<ArtifactState>,

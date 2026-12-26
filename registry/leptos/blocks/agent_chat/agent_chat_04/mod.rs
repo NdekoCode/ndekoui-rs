@@ -19,14 +19,11 @@ use self::data::{NOTES, TODOS, TRANSCRIPT};
 use self::notes_page::NotesPage;
 use self::session::{CallStatus, SHARE_MS, VoiceAction, session};
 
-/// The first `count` items, or all of them when there are fewer.
 fn shown_of<T>(items: &'static [T], count: usize) -> &'static [T] {
     let end = count.min(items.len());
     &items[..end]
 }
 
-/// The item of the row `key`: the latest while it is in the list, the last
-/// one while it leaves.
 fn item_in<K, T>(list: &PresenceList<K, T>, key: &K) -> Option<T>
 where
     K: Clone + PartialEq + Send + Sync + 'static,
@@ -47,10 +44,6 @@ fn announcement_of(status: CallStatus, latest_todo: Option<&str>) -> String {
     format!("To-do added: {todo}")
 }
 
-/// A voice call with an assistant: a disc breathes with whoever speaks,
-/// the transcript scrolls under it, and beside it the assistant writes
-/// notes and to-dos as they are said. Once the call ends the page is a
-/// summary to copy or share.
 #[component]
 pub fn AgentChat04() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

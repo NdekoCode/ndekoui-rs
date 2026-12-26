@@ -1,8 +1,3 @@
-//! Puts a scene on a canvas. The stage sizes the canvas for the screen,
-//! reads its colours, and runs the loop of the scene only while the canvas
-//! shows. It draws one frame when it is set up, so the picture is there
-//! before anything moves.
-
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -15,23 +10,13 @@ use super::surface::{
     Inks, Surface, SurfaceWatch, create_surface, fit_surface, inks_of, is_fitted, watch_surface,
 };
 
-/// What a background draws on its canvas. The stage decides when; the
-/// scene only knows how.
 pub trait Scene {
-    /// The colours changed: the theme, or the hue.
     fn ink(&mut self, inks: &Inks);
 
-    /// The box changed, and the canvas was wiped: what depends on its size
-    /// is built again. `is_still` is the reduced motion setting: the scene
-    /// then holds its most telling picture and never moves.
     fn fit(&mut self, surface: &Surface, is_still: bool);
 
-    /// The whole picture as it stands.
     fn draw(&mut self, surface: &Surface);
 
-    /// Moves the picture on by `seconds` and draws what changed. It answers
-    /// how long it can wait for its next frame: `NEXT_FRAME`, `AT_REST`, or
-    /// a number of milliseconds.
     fn step(&mut self, surface: &Surface, seconds: f64, now: f64) -> f64;
 
     fn pointer_moved(&mut self, _x: f64, _y: f64) {}
@@ -43,12 +28,10 @@ pub type SharedScene = Rc<RefCell<dyn Scene>>;
 
 #[derive(Clone, Copy)]
 pub struct StageOptions {
-    /// Reduced motion: no pointer is followed and nothing moves by itself.
     pub is_still: bool,
     pub is_interactive: bool,
 }
 
-/// Wakes the loop, while the canvas shows.
 #[derive(Clone)]
 struct Waker {
     is_showing: Rc<Cell<bool>>,
@@ -76,24 +59,19 @@ struct Staging {
     watch: RefCell<Option<SurfaceWatch>>,
 }
 
-/// A scene on its canvas. Dropping it ends everything it runs.
 pub struct Stage {
     staging: Rc<Staging>,
 }
 
 impl Stage {
-    /// Something outside the loop changed the scene: it is drawn again, and
-    /// its loop is woken.
     pub fn refresh(&self) {
         refresh(&self.staging);
     }
 
-    /// Reads the colours again, and draws again when they changed.
     pub fn reink(&self) {
         reink(&self.staging);
     }
 
-    /// The canvas began or stopped showing: on screen, in a visible tab.
     pub fn follow_showing(&self, is_showing: bool) {
         let was_showing = self.staging.waker.is_showing.get();
         let is_same = was_showing == is_showing;
@@ -162,8 +140,6 @@ fn show(staging: &Staging) {
     staging.waker.frame_loop.start();
 }
 
-/// The pointer watch is taken out before it is dropped: dropping it lets
-/// go of the pointer, which calls into the scene.
 fn hide(staging: &Staging) {
     staging.waker.is_showing.set(false);
     let watch = staging.pointer.take();
@@ -198,8 +174,6 @@ fn reink(staging: &Staging) {
     staging.waker.wake();
 }
 
-/// In the loop, the next frame draws the change. Out of it, nothing would,
-/// so it is drawn here.
 fn refresh(staging: &Staging) {
     let is_showing = staging.waker.is_showing.get();
     let is_out_of_loop = staging.is_still || !is_showing;
@@ -237,8 +211,6 @@ fn surface_watch_of(staging: &Rc<Staging>) -> Option<SurfaceWatch> {
     watch_surface(&staging.canvas, Rc::new(on_resize), Rc::new(on_theme))
 }
 
-/// Puts `scene` on `canvas`, or gives `None` when the canvas has no 2D
-/// context. The stage starts hidden: `follow_showing` runs its loop.
 pub fn mount_stage(
     canvas: HtmlCanvasElement,
     scene: SharedScene,

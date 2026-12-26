@@ -54,7 +54,6 @@ fn row_of(row: &Step) -> impl IntoView + use<> {
     }
 }
 
-/// Titles beside each step, stacked under it when space runs out.
 #[component]
 pub fn Stepper11() -> impl IntoView {
     let steps = move || {

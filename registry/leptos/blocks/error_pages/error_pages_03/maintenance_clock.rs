@@ -28,7 +28,6 @@ struct Left {
     seconds: f64,
 }
 
-/// When the page loaded: the first time the clock asks.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -87,7 +86,6 @@ fn spoken_left_of(left: Left) -> String {
     format!("About {minutes} minutes left")
 }
 
-/// Until the browser has a clock, the planned figure stands in.
 fn remaining_of(now: f64) -> f64 {
     if now <= 0.0 {
         return LEFT_AT_LOAD;
@@ -125,9 +123,6 @@ fn bar_style_of(share: f64) -> String {
     format!("transform:scaleX({share})")
 }
 
-/// The only part of the page that ticks. Until the browser has a clock, the planned figure stands
-/// in, so the page and its first paint agree; the clock takes over at the same value. The seconds
-/// tick without stopping, so they are plain figures; the minutes change once a minute and roll.
 #[component]
 pub fn MaintenanceClock() -> impl IntoView {
     let now = use_now(TICK_MS, true);

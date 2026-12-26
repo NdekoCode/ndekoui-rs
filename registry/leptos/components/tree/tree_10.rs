@@ -96,7 +96,6 @@ const SELECTED_AT_START: &str = "family-tents";
 
 const CHILD_COUNT: &str = "text-muted-foreground ms-auto ps-2 text-xs tabular-nums";
 
-/// A category, a group ending with the number of its children.
 fn category_row(row: TreeItemInstance) -> AnyView {
     let is_group = row.is_folder();
     let child_count = row.children().len();
@@ -113,8 +112,6 @@ fn category_row(row: TreeItemInstance) -> AnyView {
     .into_any()
 }
 
-/// Two buttons open or close every folder, with the number of children at
-/// the end of each row.
 #[component]
 pub fn Tree10() -> impl IntoView {
     let notice = RwSignal::new(String::new());

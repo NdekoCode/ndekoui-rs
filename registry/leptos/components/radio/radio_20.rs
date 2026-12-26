@@ -4,7 +4,6 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};
 
-/// One billing period, with the saving it brings if any.
 struct BillingPeriod {
     value: &'static str,
     label: &'static str,
@@ -51,16 +50,12 @@ fn saving_tone_of(is_selected: bool) -> &'static str {
     "text-muted-foreground transition-colors duration-150"
 }
 
-/// The raised card that travels to the picked period, as a `layoutId`
-/// does.
 #[component]
 fn Indicator(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() class=INDICATOR></span> }
 }
 
-/// Monthly or yearly billing: a raised card slides to the pick and the
-/// yearly saving lights up with it.
 #[component]
 pub fn Radio20() -> impl IntoView {
     let indicator = use_travel_group();
@@ -69,7 +64,6 @@ pub fn Radio20() -> impl IntoView {
     let indicator_transition =
         Signal::derive(move || indicator_transition_of(should_reduce_motion.get()));
     let change_period = move |next: String| period.set(next);
-    // Drawn inside the group, so each item reads the group's value.
     let options = move || {
         let options = BILLING_PERIODS.iter().map(|option| {
             let is_selected = move || period.with(|picked| picked == option.value);

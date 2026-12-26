@@ -32,21 +32,16 @@ use super::parts::settled_line::SettledLine;
 use super::parts::use_container_width::use_container_width;
 use super::parts::use_focus_hand_off::use_focus_hand_off;
 
-/// One permission an app asks for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AppScope {
     pub id: &'static str,
     pub title: &'static str,
     pub description: &'static str,
     pub risk: RiskLevel,
-    /// A person can switch it off. A scope that is not optional is always
-    /// asked for.
     pub is_optional: bool,
-    /// What stops working while it is off.
     pub without: Option<&'static str>,
 }
 
-/// Where the connection stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnectPhase {
     Asking,
@@ -55,8 +50,6 @@ pub enum ConnectPhase {
     Declined,
 }
 
-/// The control a demonstration holds down: Connect, Disconnect or a scope
-/// by its id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnectAppPress {
     Connect,
@@ -64,7 +57,6 @@ pub enum ConnectAppPress {
     Scope(&'static str),
 }
 
-/// The agent that asks to connect.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ConnectAgent {
     pub name: &'static str,
@@ -77,8 +69,6 @@ struct ConnectActions {
     connect: Callback<()>,
 }
 
-/// Switches scopes and connects from outside, for a demonstration or a
-/// shortcut of the page.
 #[derive(Clone, Copy)]
 pub struct ConnectAppHandle {
     actions: StoredValue<Option<ConnectActions>>,
@@ -114,7 +104,6 @@ const DOT_PX: f64 = 8.0;
 
 const TILE: &str = "size-12 rounded-xl";
 
-/// Motion eases each keyframe of a tween in and out.
 const KEYFRAME_EASING: &str = "ease-in-out";
 
 fn connect_labels_of(count: usize) -> MorphLabels {
@@ -130,7 +119,6 @@ fn connect_state_of(phase: ConnectPhase) -> MorphState {
     MorphState::Idle
 }
 
-/// What the card shows below the handshake.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ConnectView {
     Asking,
@@ -191,8 +179,6 @@ fn translate_of(x: f64) -> String {
     format!("translateX({x}px)")
 }
 
-/// The dot's look at rest, as motion writes it: hidden, at the start of
-/// the line or at its end once linked.
 fn dot_style_of(phase: ConnectPhase, travel: f64) -> String {
     let is_linked = is_linked_phase(phase);
     let x = travel_of_linked(is_linked, travel);
@@ -221,7 +207,6 @@ fn off_tone_of(is_on: bool) -> &'static str {
     "opacity-60"
 }
 
-/// One keyframe of a Web Animation, eased in and out up to the next one.
 fn keyframe(property: &str, value: &str, offset: Option<f64>) -> Object {
     let frame = Object::new();
     let _ = Reflect::set(&frame, &property.into(), &value.into());
@@ -232,9 +217,6 @@ fn keyframe(property: &str, value: &str, offset: Option<f64>) -> Object {
     frame
 }
 
-/// Plays keyframes once with the Web Animations API, when the engine has
-/// it. The first keyframe holds through the delay; the inline style shows
-/// again once it ends.
 fn play_once(element: &Element, frames: Vec<Object>, duration: f64, delay: f64) {
     let options = Object::new();
     let _ = Reflect::set(&options, &"duration".into(), &JsValue::from_f64(duration));
@@ -250,8 +232,6 @@ fn play_once(element: &Element, frames: Vec<Object>, duration: f64, delay: f64) 
     let _ = animate.call2(element, &keyframes, &options);
 }
 
-/// The dot runs the line while the agent and the app connect, as motion's
-/// `x: [0, travel]` and `opacity: [0, 1, 1, 0]` over 800ms after 200ms.
 fn play_dot(element: &Element, travel: f64) {
     let end = format!("translateX({travel}px)");
     let path = vec![
@@ -268,8 +248,6 @@ fn play_dot(element: &Element, travel: f64) {
     play_once(element, fade, 800.0, 200.0);
 }
 
-/// A tile swells once as the dot reaches it, as motion's
-/// `scale: [1, 1.06, 1]` over 400ms after a second.
 fn play_settle(element: &Element) {
     let frames = vec![
         keyframe("transform", "scale(1)", None),
@@ -279,8 +257,6 @@ fn play_settle(element: &Element) {
     play_once(element, frames, 400.0, 1000.0);
 }
 
-/// One side of the handshake: a tile that swells as the link lands, and
-/// its name.
 #[component]
 fn TileSide(name: &'static str, phase: Signal<ConnectPhase>, children: Children) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -312,8 +288,6 @@ fn TileSide(name: &'static str, phase: Signal<ConnectPhase>, children: Children)
     }
 }
 
-/// The agent's tile and the app's, with the line between them that a dot
-/// runs once they connect.
 #[component]
 fn Handshake(
     agent: ConnectAgent,
@@ -383,7 +357,6 @@ fn Handshake(
     }
 }
 
-/// The switch of an optional scope, or a lock on a required one.
 fn control_of(
     scope: AppScope,
     is_on: Signal<bool>,
@@ -405,8 +378,6 @@ fn control_of(
     .into_any()
 }
 
-/// One scope: its switch or lock, its title, what it allows, its risk, and
-/// what stops working while it is off.
 #[component]
 fn ScopeRow(
     scope: AppScope,
@@ -454,7 +425,6 @@ fn ScopeRow(
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(presence: PresenceRow, children: Children) -> impl IntoView {
     let presence = use_row_presence(presence, fade_presence());
@@ -475,23 +445,16 @@ fn first_ids_of(
     given.clone()
 }
 
-/// An agent asking to connect to an app: the handshake, each scope with
-/// its risk and a switch for the optional ones, and Connect, which turns
-/// the card into the connection with a way back.
 #[component]
 fn ConnectApp(
     agent: ConnectAgent,
     app_name: &'static str,
     scopes: Vec<AppScope>,
-    /// The scopes switched on when the card first shows. All of them when
-    /// left out.
     default_granted_ids: Option<Vec<&'static str>>,
     default_phase: ConnectPhase,
-    /// Putting the card back to its first state: change this number.
     reset_token: Signal<u32>,
     handle: ConnectAppHandle,
     pressed: Signal<Option<ConnectAppPress>>,
-    /// A demonstration is not read aloud.
     is_demonstrating: Signal<bool>,
 ) -> impl IntoView {
     let all_ids: Vec<&'static str> = scopes.iter().map(|scope| scope.id).collect();
@@ -755,8 +718,6 @@ fn resting_phase_of(is_resting: bool) -> ConnectPhase {
     ConnectPhase::Asking
 }
 
-/// The card and its demonstration: Send invoices is switched off, then
-/// the agent connects with the rest.
 #[component]
 fn ConnectDemo(is_resting: bool) -> impl IntoView {
     let round = RwSignal::new(0_u32);
@@ -792,9 +753,6 @@ fn ConnectDemo(is_resting: bool) -> impl IntoView {
     }
 }
 
-/// An agent asking to connect to an app, with each permission's risk, a
-/// switch for the optional ones, and a handshake once it connects. Under
-/// reduced motion the card rests connected without sending invoices.
 #[component]
 pub fn Review17() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

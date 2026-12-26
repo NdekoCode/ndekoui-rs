@@ -11,8 +11,6 @@ use super::parts::index::{
 };
 use super::parts::sample_events::build_sample_events;
 
-/// A small month with a dot on busy days beside the events of the picked
-/// day, which change in place.
 #[component]
 pub fn EventCalendar07() -> impl IntoView {
     let list = use_event_list(build_sample_events);

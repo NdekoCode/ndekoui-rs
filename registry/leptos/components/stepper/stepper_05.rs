@@ -32,7 +32,6 @@ fn step_of(step: usize, is_loading: RwSignal<bool>) -> impl IntoView + use<> {
     }
 }
 
-/// The current step shows a spinner while the next one is saved.
 #[component]
 pub fn Stepper05() -> impl IntoView {
     let current_step = RwSignal::new(2);

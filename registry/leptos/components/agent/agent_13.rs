@@ -27,7 +27,6 @@ const LOOP_AFTER_MS: f64 = 3000.0;
 
 const PULL_REQUEST_TOOL: &str = "github-create_pull_request";
 
-/// Where a tool server stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServerStatus {
     Connected,
@@ -69,27 +68,20 @@ impl ServerStatus {
     }
 }
 
-/// A tool of a server.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ServerTool {
     pub id: String,
     pub name: &'static str,
-    /// How many times the agent called it this week.
     pub calls: usize,
     pub is_on: bool,
 }
 
-/// A server that lends the agent its tools.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ToolServer {
     pub id: &'static str,
     pub name: &'static str,
-    /// A known product wears its real mark. Without one, the server wears a
-    /// mark drawn from its name.
     pub brand: Option<BrandSlug>,
     pub status: ServerStatus,
-    /// True for the moment after a sign-in went through: the status says
-    /// "Signed in".
     pub is_signed_in: bool,
     pub failure: Option<&'static str>,
     pub tools: Vec<ServerTool>,
@@ -176,7 +168,6 @@ fn is_tool_on_in(server: &ToolServer, tool_id: &str) -> bool {
     tool.is_some_and(|tool| tool.is_on)
 }
 
-/// The mark of a server: its product's logo, or a mark drawn from its name.
 #[component]
 fn ServerMark(brand: Option<BrandSlug>, name: &'static str) -> impl IntoView {
     let Some(brand) = brand else {
@@ -185,7 +176,6 @@ fn ServerMark(brand: Option<BrandSlug>, name: &'static str) -> impl IntoView {
     view! { <BrandTile brand=brand size=BrandTileSize::Lg /> }.into_any()
 }
 
-/// The state of a server: a dot, or a spinner while it waits, and its word.
 #[component]
 fn StatusLine(server: Signal<ToolServer>) -> impl IntoView {
     let word = Signal::derive(move || server.with(status_word_of).to_string());
@@ -209,7 +199,6 @@ fn StatusLine(server: Signal<ToolServer>) -> impl IntoView {
     }
 }
 
-/// How many tools a server lends, and how many are on once it is connected.
 #[component]
 fn ToolCount(server: Signal<ToolServer>) -> impl IntoView {
     let is_connected =
@@ -233,7 +222,6 @@ fn ToolCount(server: Signal<ToolServer>) -> impl IntoView {
     }
 }
 
-/// The tools of a server, each with its calls and the switch that allows it.
 #[component]
 fn ToolRows(
     server: Signal<ToolServer>,
@@ -282,7 +270,6 @@ fn ToolRows(
     }
 }
 
-/// What the drawer of a server says above its tools.
 #[component]
 fn DrawerNote(server: Signal<ToolServer>) -> impl IntoView {
     move || {
@@ -299,8 +286,6 @@ fn DrawerNote(server: Signal<ToolServer>) -> impl IntoView {
     }
 }
 
-/// A server of the list: its row opens the drawer of its tools, and a
-/// button signs in again or retries when it needs to.
 #[component]
 fn ServerRow(
     server: Signal<ToolServer>,
@@ -463,7 +448,6 @@ fn servers() -> Vec<ToolServer> {
     ]
 }
 
-/// The servers and the one whose drawer is open.
 #[derive(Clone, Debug, PartialEq)]
 struct ServersState {
     servers: Vec<ToolServer>,
@@ -622,8 +606,6 @@ fn announcement_of(state: &ServersState) -> String {
     String::new()
 }
 
-/// An agent's tool servers: open one to switch its tools, sign in again to
-/// one that needs it, retry one that failed.
 #[component]
 pub fn Agent13() -> impl IntoView {
     let timeouts = use_timeouts();
@@ -692,24 +674,14 @@ pub fn Agent13() -> impl IntoView {
     }
 }
 
-/// The servers an agent takes its tools from, each a row that opens the
-/// drawer of its tools.
 #[component]
 fn ToolServers(
     #[prop(into)] servers: Signal<Vec<ToolServer>>,
-    /// The server whose tools show, or none when every drawer is closed.
-    #[prop(into)]
-    open_id: Signal<Option<&'static str>>,
+    #[prop(into)] open_id: Signal<Option<&'static str>>,
     #[prop(into)] on_open_change: Callback<Option<&'static str>>,
     #[prop(into)] on_tool_change: Callback<(&'static str, String, bool)>,
-    /// Reconnect for a server that needs signing in, Retry for one that
-    /// failed.
-    #[prop(into)]
-    on_reconnect: Callback<&'static str>,
-    /// The control a demonstration holds down: `row:github`,
-    /// `reconnect:notion`.
-    #[prop(into, optional)]
-    pressed_key: Signal<Option<&'static str>>,
+    #[prop(into)] on_reconnect: Callback<&'static str>,
+    #[prop(into, optional)] pressed_key: Signal<Option<&'static str>>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let toggle = Callback::new(move |server_id: &'static str| {
@@ -762,7 +734,6 @@ fn ToolServers(
     }
 }
 
-/// A server the list no longer holds: a failed one with no tools.
 fn missing_server(id: &'static str) -> ToolServer {
     ToolServer {
         id,

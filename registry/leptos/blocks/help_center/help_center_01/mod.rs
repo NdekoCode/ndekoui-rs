@@ -103,7 +103,6 @@ fn match_line_of(state: &HelpState, count: usize) -> String {
     format!("{count} articles match")
 }
 
-/// A topic with its articles counted: all of them, or the matching ones while a search runs.
 #[component]
 fn CategoryCard(
     category: &'static Category,
@@ -157,8 +156,6 @@ fn popular_row_of(article: &'static Article) -> impl IntoView + use<> {
     }
 }
 
-/// A help center home: a search that suggests articles as you type while the topics below count
-/// the matches, popular articles and a way to reach support.
 #[component]
 pub fn HelpCenter01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -201,7 +198,6 @@ pub fn HelpCenter01() -> impl IntoView {
     let popular = ARTICLES.iter().filter(is_popular);
     let popular_rows = popular.map(popular_row_of);
     let popular_rows = popular_rows.collect_view();
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex min-h-8 items-center gap-2">
             <a href=SITE.home_href class=home_class>

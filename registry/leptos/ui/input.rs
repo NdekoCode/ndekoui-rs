@@ -8,11 +8,6 @@ const FILE_INPUT: &str = "file:me-2 file:inline-flex file:h-full file:border-0 f
 
 const SEARCH_INPUT: &str = "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none";
 
-/// A text field on the shared control recipe, in three sizes. Its other
-/// attributes, such as `type` and `placeholder`, reach the `<input>` through
-/// `attr:`, and its events through `on:`. Inside a field, the field's
-/// messages follow `aria_describedby` in its `aria-describedby`. `node_ref`
-/// reaches the `<input>`, say to focus it.
 #[component]
 pub fn Input(
     #[prop(into, optional)] size: Signal<ControlSize>,

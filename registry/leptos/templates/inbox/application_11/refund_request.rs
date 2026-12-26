@@ -43,7 +43,6 @@ fn status_key_of(status: RefundStatus) -> &'static str {
     }
 }
 
-/// On a phone the title is only read out.
 fn title_of(is_compact: bool, title_id: String) -> AnyView {
     if is_compact {
         return view! {
@@ -70,7 +69,6 @@ fn title_of(is_compact: bool, title_id: String) -> AnyView {
     .into_any()
 }
 
-/// On a phone the request keeps to the amount, the reason and the answer.
 fn details_of(is_compact: bool) -> AnyView {
     if is_compact {
         return view! { <p class="text-muted-foreground truncate text-xs">{REFUND.reason}</p> }
@@ -91,9 +89,6 @@ fn details_of(is_compact: bool) -> AnyView {
     .into_any()
 }
 
-/// On a phone the request sits above the reply box, where it keeps to the
-/// amount, the reason and the answer. Enter on the card allows, Escape
-/// anywhere in it denies.
 #[component]
 fn RequestBody(
     #[prop(into)] pressed: Signal<Option<&'static str>>,
@@ -196,7 +191,6 @@ fn ResultLine(#[prop(into)] status: Signal<RefundStatus>) -> impl IntoView {
         let key = status_key_of(status.get());
         key.to_string()
     });
-    // Keyed by status in React: the line comes back and fades in.
     let line = move || {
         let current = status.get();
         view! {
@@ -216,7 +210,6 @@ fn ResultLine(#[prop(into)] status: Signal<RefundStatus>) -> impl IntoView {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(
     face: &'static str,
@@ -241,8 +234,6 @@ fn FaceRow(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn RefundRequest(
     #[prop(into)] status: Signal<RefundStatus>,

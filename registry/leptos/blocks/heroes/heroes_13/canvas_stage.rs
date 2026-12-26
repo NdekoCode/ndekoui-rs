@@ -1,6 +1,3 @@
-//! Puts a scene on a canvas: sizes the canvas for the screen, reads its
-//! colours, and runs the frames of the scene only while the canvas shows.
-
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
@@ -15,42 +12,32 @@ use leptos::web_sys::{
 };
 use ndekoui_leptos::effect::{Timer, start_timeout};
 
-/// A backing store above two device pixels costs four times the fill for a
-/// picture nobody sees sharper.
 const MAX_PIXEL_RATIO: f64 = 2.0;
 
 const FRAMES_PER_SECOND: f64 = 24.0;
 
 const FRAME_MS: f64 = 1000.0 / FRAMES_PER_SECOND;
 
-/// The timer between two frames ends this long before the next one is due,
-/// so the frame lands on the refresh that is due.
 const REFRESH_LEAD_MS: f64 = 5.0;
 
 const TIMER_MS: f64 = FRAME_MS - REFRESH_LEAD_MS;
 
-/// A frame that comes late, after a long task, moves the picture no further
-/// than this long would.
 const MAX_STEP_S: f64 = 0.05;
 
 const DARK_SCHEME: &str = "(prefers-color-scheme: dark)";
 
 const TRANSPARENT: &str = "transparent";
 
-/// What a frame answers while the picture still moves.
 pub const NEXT_FRAME: f64 = 0.0;
 
-/// What a frame answers once the picture has come to rest.
 pub const AT_REST: f64 = f64::INFINITY;
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Calls `function` on `object` with numbers.
 fn call_with(function: &Function, object: &JsValue, values: &[f64]) {
     let arguments = Array::new();
     for value in values {
@@ -65,8 +52,6 @@ fn set_property(object: &JsValue, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// A canvas's 2D context, reached through its methods by name, as the
-/// crates bind no canvas drawing.
 pub struct Pen {
     context: JsValue,
     set_transform: Function,
@@ -100,7 +85,6 @@ impl Pen {
         set_property(&self.context, "fillStyle", &value);
     }
 
-    /// Draws in points: one unit is `ratio` device pixels.
     fn scale_to(&self, ratio: f64) {
         let values = [ratio, 0.0, 0.0, ratio, 0.0, 0.0];
         call_with(&self.set_transform, &self.context, &values);
@@ -133,14 +117,12 @@ pub struct Surface {
     pixel_ratio: f64,
 }
 
-/// The colours a scene draws with.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Inks {
     pub hue: String,
     pub neutral: String,
 }
 
-/// No colour yet: nothing drawn shows until the canvas is read.
 impl Default for Inks {
     fn default() -> Self {
         Self {
@@ -150,19 +132,13 @@ impl Default for Inks {
     }
 }
 
-/// What a stage draws on its canvas. The stage decides when; the scene
-/// only knows how.
 pub trait Scene {
     fn ink(&mut self, inks: &Inks);
 
-    /// The box changed: what depends on its size is built again. `is_still`
-    /// is the reduced motion setting.
     fn fit(&mut self, surface: &Surface, is_still: bool);
 
     fn draw(&mut self, surface: &Surface);
 
-    /// Moves the picture on by `seconds` and draws it. It answers how long
-    /// it can wait for its next frame: `NEXT_FRAME` or `AT_REST`.
     fn step(&mut self, surface: &Surface, seconds: f64) -> f64;
 }
 
@@ -225,10 +201,6 @@ pub fn wipe_surface(surface: &Surface) {
         .clear_rect(0.0, 0.0, surface.width, surface.height);
 }
 
-/// A canvas cannot take a colour from a class, so it reads its colours from
-/// its own computed style, where the browser has already resolved the
-/// tokens for the current theme: the hue rides on `color`, the neutral on
-/// `text-decoration-color`, which paints nothing on a canvas.
 fn inks_of(canvas: &HtmlCanvasElement) -> Inks {
     let style = window().get_computed_style(canvas).ok().flatten();
     let Some(style) = style else {
@@ -262,8 +234,6 @@ fn theme_watch() -> MutationObserverInit {
 
 type SharedQuery = Rc<RefCell<Option<MediaQueryList>>>;
 
-/// The query names one density: once the screen has left it, a new query
-/// watches the next one, with the same handler.
 fn density_changed(density: &SharedQuery, on_resize: &dyn Fn()) {
     let query = density_query_of();
     let fresh = query_of(&query);
@@ -279,8 +249,6 @@ fn density_changed(density: &SharedQuery, on_resize: &dyn Fn()) {
     on_resize();
 }
 
-/// Watches the box of a canvas, the density of the screen and the theme of
-/// the page until it is dropped.
 struct SurfaceWatch {
     size: ResizeObserver,
     theme: MutationObserver,
@@ -358,7 +326,6 @@ fn watch_surface(
     })
 }
 
-/// The page's clock in milliseconds, as `performance.now()` reads it.
 fn clock_now() -> f64 {
     let performance = window().performance();
     performance.map(|clock| clock.now()).unwrap_or_default()
@@ -371,8 +338,6 @@ struct Pending {
     last_frame_at: f64,
 }
 
-/// Draws one frame, `seconds` after the last one, and answers how many
-/// milliseconds it can wait for the next.
 type FrameHandler = Box<dyn FnMut(f64) -> f64>;
 
 struct Looping {
@@ -380,10 +345,6 @@ struct Looping {
     on_frame: RefCell<FrameHandler>,
 }
 
-/// Frames at twenty-four a second at most. Between two frames there is one
-/// timer and no animation frame, so a fast screen does not run extra rounds
-/// of main-thread work. Stopped or at rest, the loop holds no timer and asks
-/// for no frame.
 struct FrameLoop {
     looping: Rc<Looping>,
 }
@@ -503,14 +464,11 @@ struct Staging {
     watch: RefCell<Option<SurfaceWatch>>,
 }
 
-/// A scene on its canvas. Dropping it ends everything it runs.
 pub struct Stage {
     staging: Rc<Staging>,
 }
 
 impl Stage {
-    /// The canvas began or stopped showing: on screen, in a visible tab.
-    /// Under reduced motion the picture never moves.
     pub fn follow_showing(&self, is_showing: bool) {
         let is_moving = !self.staging.is_still;
         let runs = is_showing && is_moving;
@@ -595,9 +553,6 @@ fn surface_watch_of(staging: &Rc<Staging>) -> Option<SurfaceWatch> {
     watch_surface(&staging.canvas, Rc::new(on_resize), Rc::new(on_theme))
 }
 
-/// Puts `scene` on `canvas` and draws its first picture, or gives `None`
-/// when the canvas has no 2D context. The stage starts still:
-/// `follow_showing` runs its frames.
 pub fn mount_stage(canvas: HtmlCanvasElement, scene: SharedScene, is_still: bool) -> Option<Stage> {
     let surface = create_surface(canvas.clone())?;
     let surface = Rc::new(RefCell::new(surface));

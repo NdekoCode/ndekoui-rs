@@ -30,7 +30,6 @@ pub enum OutputId {
 pub const OUTPUT_IDS: [OutputId; 3] = [OutputId::Next, OutputId::Yes, OutputId::No];
 
 impl OutputId {
-    /// The output as ndekoui writes it, for `data-port` and the ids of wires and labels.
     pub fn key(self) -> &'static str {
         match self {
             Self::Next => "next",
@@ -48,14 +47,12 @@ pub fn output_word_of(output: OutputId) -> &'static str {
     }
 }
 
-/// The output a `data-port` names, or None for anything else.
 pub fn output_of(key: &str) -> Option<OutputId> {
     OUTPUT_IDS
         .into_iter()
         .find(|candidate| candidate.key() == key)
 }
 
-/// A condition leaves by Yes or by No. Every other step has one way out.
 pub fn outputs_of(kind: StepKind) -> &'static [OutputId] {
     if kind == StepKind::Condition {
         return &[OutputId::Yes, OutputId::No];
@@ -87,15 +84,11 @@ pub struct Choice {
     pub brand: Option<BrandSlug>,
 }
 
-/// How a field looks and what it says while it is empty.
 pub struct FieldLook {
     pub label: &'static str,
     pub control: Control,
     pub placeholder: &'static str,
-    /// The choices of a select. A text field has none.
     pub choices: &'static [Choice],
-    /// Said under the field and on the step while the field is empty: a workflow cannot be
-    /// published without it.
     pub missing_line: &'static str,
 }
 
@@ -277,16 +270,12 @@ pub fn fields_of(kind: StepKind) -> &'static [FieldSpec] {
 
 #[derive(Clone, PartialEq)]
 pub struct Step {
-    /// One of the five steps of the sample: no action makes a new one.
     pub id: &'static str,
     pub kind: StepKind,
     pub name: String,
-    /// Its place along the flow and across it, in grid units. The layout turns them into pixels.
     pub level: i32,
     pub lane: i32,
-    /// The colour of an agent, kept when the step is renamed.
     pub series: Option<SeriesSlot>,
-    /// What each field holds. A field missing here is empty.
     pub values: Vec<(FieldId, String)>,
 }
 
@@ -312,8 +301,6 @@ fn values_of(entries: &[(FieldId, &str)]) -> Vec<(FieldId, String)> {
     values.collect()
 }
 
-/// An invented workflow. The agent has no instructions yet and nothing leaves the No output: the
-/// three problems the builder counts when it opens.
 pub fn initial_steps() -> Vec<Step> {
     vec![
         Step {
@@ -391,14 +378,12 @@ pub const CONNECTIONS: [Connection; 3] = [
     },
 ];
 
-/// What the demonstration types into the agent that has no instructions.
 pub const DEMO_INSTRUCTIONS: &str = "Look up the company and count its seats";
 
 pub fn choice_of(look: &FieldLook, value: &str) -> Option<&'static Choice> {
     look.choices.iter().find(|choice| choice.value == value)
 }
 
-/// A step whose name was cleared still has to be called something on the canvas and in a sentence.
 pub fn shown_name_of(step: &Step) -> &str {
     let name = step.name.trim();
     if name.is_empty() {

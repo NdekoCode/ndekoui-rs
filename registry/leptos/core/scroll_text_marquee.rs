@@ -6,7 +6,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
-/// The way the text runs at rest.
 #[allow(dead_code, reason = "an app runs its text one way or the other")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollTextMarqueeDirection {
@@ -29,8 +28,6 @@ fn sign_of(direction: ScrollTextMarqueeDirection) -> f64 {
     }
 }
 
-/// The way the text runs under `boost`. A bidirectional one turns with the
-/// scroll and keeps its way when the scroll stops.
 fn next_sign_of(boost: f64, base_sign: f64, current: f64, bidirectional: bool) -> f64 {
     if !bidirectional {
         return base_sign;
@@ -52,24 +49,14 @@ fn translate_of(offset: f64, copy_width: f64) -> String {
     format!("translateX({wrapped_offset}px)")
 }
 
-/// A line of large text that runs without end, faster while the page
-/// scrolls. It rests out of view, and stays still under reduced motion.
 #[component]
 pub fn ScrollTextMarquee(
     children: ChildrenFn,
-    /// How fast the text runs at rest, in pixels per second.
-    #[prop(default = 60.0)]
-    speed: f64,
+    #[prop(default = 60.0)] speed: f64,
     #[prop(optional)] direction: ScrollTextMarqueeDirection,
-    /// Turns the text around while the page scrolls up.
-    #[prop(optional)]
-    bidirectional: bool,
-    /// How many copies of the text follow each other.
-    #[prop(default = 4)]
-    repeat: usize,
-    /// The scrolling area to follow, instead of the page.
-    #[prop(optional)]
-    container_ref: Option<NodeRef<Div>>,
+    #[prop(optional)] bidirectional: bool,
+    #[prop(default = 4)] repeat: usize,
+    #[prop(optional)] container_ref: Option<NodeRef<Div>>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let root = ElementNode::new();

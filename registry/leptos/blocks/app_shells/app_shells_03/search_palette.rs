@@ -13,7 +13,6 @@ use super::data::{NavGroup, NavItem, PageId};
 
 const SEARCH_TRIGGER: &str = "text-muted-foreground flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 text-left";
 
-/// The heading of a group: the team's current name, the group's label, or Personal.
 fn heading_of(group: &NavGroup, team_name: &str) -> String {
     if group.team.is_some() {
         return team_name.to_string();
@@ -50,7 +49,6 @@ fn page_group_of(
     on_open_change: Callback<bool>,
     on_navigate: Callback<PageId>,
 ) -> impl IntoView + use<> {
-    // Built inside the group, so the items see its context.
     let items = move || {
         let items = group
             .items
@@ -62,7 +60,6 @@ fn page_group_of(
     view! { <CommandGroup heading=heading>{items}</CommandGroup> }
 }
 
-/// The search field of the sidebar; it opens the command palette.
 #[component]
 pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     let classes = cn(&[CONTROL_RECIPE, SEARCH_TRIGGER]);
@@ -76,7 +73,6 @@ pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The command palette: a new task, then every page of the sidebar under its group.
 #[component]
 pub fn CommandPalette(
     #[prop(into)] open: Signal<bool>,
@@ -90,7 +86,6 @@ pub fn CommandPalette(
         on_open_change.run(false);
         on_create_task.run(());
     });
-    // Built inside the list, so the groups see its context.
     let page_groups = move || {
         let name = team_name.get();
         let groups = groups

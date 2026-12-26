@@ -1,7 +1,3 @@
-//! One layer for reading and changing an event. A click on an event opens
-//! it here, ready to edit; a click on an empty slot opens it as a new event
-//! at that time.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::date::CalendarDate;
@@ -171,7 +167,6 @@ fn is_hour_outside_day(hours: i64) -> bool {
     is_before || is_after
 }
 
-/// When the event runs, in a sentence: the subtitle of the dialog.
 fn when_label_of(event: &CalendarEvent) -> String {
     let is_one_day = is_same_day(event.start, event.end);
     let is_all_day_on_one_day = event.all_day && is_one_day;
@@ -236,7 +231,6 @@ fn picked_day_of(selection: DaySelection) -> Option<CalendarDate> {
     picked
 }
 
-/// A date field: the date as a button that opens a month to pick another.
 #[component]
 fn DatePickerField(
     id: String,
@@ -283,7 +277,6 @@ fn DatePickerField(
     .into_any()
 }
 
-/// A time field: a quarter hour picked from a list.
 #[component]
 fn TimeSelectField(id: String, label: &'static str, value: RwSignal<String>) -> impl IntoView {
     let pick = move |next_value: Option<String>| {
@@ -323,7 +316,6 @@ fn TimeSelectField(id: String, label: &'static str, value: RwSignal<String>) -> 
     .into_any()
 }
 
-/// A label that swaps with a blur and a shrink as it changes.
 #[component]
 fn SwappingLabel(#[prop(into)] label: Signal<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -338,7 +330,6 @@ fn SwappingLabel(#[prop(into)] label: Signal<String>) -> impl IntoView {
     }
 }
 
-/// One value of a swapping label, entering and leaving its place.
 #[component]
 fn SwapRow(presence: PresenceRow, motion: Signal<PresenceMotion>, text: String) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -349,7 +340,6 @@ fn SwapRow(presence: PresenceRow, motion: Signal<PresenceMotion>, text: String) 
     }
 }
 
-/// The colours to pick from, with the name of the picked one beside the legend.
 #[component]
 fn ColorField(
     color: RwSignal<EventColor>,
@@ -363,7 +353,6 @@ fn ColorField(
     };
     let picked_label = Signal::derive(move || label_of_color(color.get(), options));
     let value = Signal::derive(move || color.get().token().to_string());
-    // Built lazily, inside the radio group, so each item sees the group.
     let swatches = move || {
         options
             .iter()
@@ -396,7 +385,6 @@ fn ColorField(
     .into_any()
 }
 
-/// The values the form starts from, read from the event it opens.
 #[derive(Clone)]
 struct FormStart {
     title: String,
@@ -430,7 +418,6 @@ fn form_start_of(event: &CalendarEvent) -> FormStart {
     }
 }
 
-/// The start and end the form describes, or the message that says why it cannot be saved.
 fn times_of(
     start_date: CalendarDate,
     end_date: CalendarDate,
@@ -464,7 +451,6 @@ fn title_or_untitled(title: String) -> String {
     title
 }
 
-/// The form of the dialog, started from the event it was opened for.
 #[component]
 fn EventForm(
     editor: EventEditor,
@@ -657,13 +643,10 @@ fn EventForm(
     .into_any()
 }
 
-/// The dialog that reads and edits the event the editor opened.
 #[component]
 pub fn EventDialog(
     editor: EventEditor,
-    /// Named colours to pick from, such as the calendars of an app.
-    #[prop(default = EVENT_COLORS)]
-    color_options: &'static [EventColorOption],
+    #[prop(default = EVENT_COLORS)] color_options: &'static [EventColorOption],
     #[prop(default = "Colour")] color_legend: &'static str,
 ) -> impl IntoView {
     let handle_open_change = move |open: bool| {

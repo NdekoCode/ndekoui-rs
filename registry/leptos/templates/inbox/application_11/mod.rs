@@ -33,12 +33,8 @@ use self::session::{
 };
 use self::ticket_list::TicketList;
 
-/// The width of the `@4xl` container variant: under it the ticket list
-/// lives in a sheet.
 const LIST_SHEET_BELOW_REM: f64 = 56.0;
 
-/// The width of the `@2xl` container variant: under it the copilot lives in
-/// a sheet.
 const COPILOT_SHEET_BELOW_REM: f64 = 42.0;
 
 const MAIN: &str = "bg-background @2xl:hairline-ring @2xl:ring-border flex min-w-0 flex-1 flex-col overflow-clip @2xl:rounded-xl @2xl:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
@@ -56,8 +52,6 @@ fn is_scripted_open(state: &InboxState) -> bool {
     state.open_id == Some(SCRIPTED_TICKET)
 }
 
-/// The copilot follows one ticket: its work, its draft and its refund show
-/// on that ticket only.
 fn work_of(state: &InboxState) -> Option<CopilotWork> {
     if !is_scripted_open(state) {
         return None;
@@ -84,8 +78,6 @@ fn refund_of(state: &InboxState) -> RefundStatus {
     state.refund
 }
 
-/// The ticket the reply box answers. The box only shows while a ticket is
-/// open, so the first ticket is never more than a placeholder.
 fn open_live_of(state: &InboxState) -> TicketLive {
     let id = state.open_id.unwrap_or_default();
     live_of(&state.live, id)
@@ -98,8 +90,6 @@ fn found_in(root: NodeRef<Div>, selector: &str) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || {
         let Some(target) = found_in(root, selector) else {
@@ -109,8 +99,6 @@ fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     });
 }
 
-/// Focuses the reply field with the caret after its last character, once
-/// the page has drawn the change.
 fn focus_reply_at_end(root: NodeRef<Div>) {
     request_animation_frame(move || {
         let Some(field) = found_in(root, REPLY_FIELD) else {
@@ -126,10 +114,6 @@ fn focus_reply_at_end(root: NodeRef<Div>) {
     });
 }
 
-/// A help desk inbox with a copilot beside the conversation: it reads the
-/// ticket, looks up the customer, finds the articles, drafts a reply a
-/// person inserts, edits or discards, and asks before it refunds. Nothing
-/// calls a network.
 #[component]
 pub fn Application11() -> impl IntoView {
     let config = session();
@@ -186,7 +170,6 @@ pub fn Application11() -> impl IntoView {
     });
 
     let open_ticket = Callback::new(move |id: &'static str| {
-        // Read before the ticket opens: opening one closes the sheet.
         let was_list_shown = is_list_shown.get_untracked();
         act.run(InboxAction::Opened(id));
         if was_list_shown {
@@ -209,8 +192,6 @@ pub fn Application11() -> impl IntoView {
         }
         timeouts.schedule(move || act.run(InboxAction::Delivered(id)), SEND_MS);
     });
-    // Insert leaves the reply ready to send as it is; Edit puts the caret at
-    // its end.
     let insert = Callback::new(move |()| {
         act.run(InboxAction::DraftInserted);
         focus_later(node_ref, "[data-reply-send]");
@@ -228,8 +209,6 @@ pub fn Application11() -> impl IntoView {
         focus_later(node_ref, REPLY_FIELD);
     });
     let type_reply = Callback::new(move |text: String| act.run(InboxAction::ReplyTyped(text)));
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = Callback::new(move |decision: Decision| {
         act.run(InboxAction::RefundDecided(decision));
         focus_later(node_ref, "[data-request]");

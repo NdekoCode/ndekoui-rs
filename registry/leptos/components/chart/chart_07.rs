@@ -31,19 +31,15 @@ use crate::components::ui::skeleton::Skeleton;
 struct MetricDriver {
     id: &'static str,
     name: &'static str,
-    /// How much of the change this driver accounts for, in the unit of the figure. Below zero when
-    /// it pulled the figure down.
     contribution: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Ranked {
     driver: MetricDriver,
-    /// Its part of everything that moved, gains and losses alike, from 0 to 1.
     share: f64,
 }
 
-/// The largest gain and the largest loss, both as positive sizes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Reach {
     gain: f64,
@@ -79,7 +75,6 @@ fn size_of(driver: &MetricDriver) -> f64 {
     driver.contribution.abs()
 }
 
-/// Drivers in the order of how much each one counted, whichever way it pushed.
 fn ranked_of(drivers: &[MetricDriver]) -> Vec<Ranked> {
     let sizes: Vec<f64> = drivers.iter().map(size_of).collect();
     let total = sum_of(&sizes);
@@ -118,7 +113,6 @@ fn totals_of(drivers: &[MetricDriver]) -> (f64, f64) {
     (gains, losses)
 }
 
-/// Where zero sits between the largest loss on the left and the largest gain on the right.
 fn zero_share_of(reach: Reach) -> f64 {
     let span = reach.gain + reach.loss;
     if span == 0.0 {
@@ -145,7 +139,6 @@ fn side_limit_of(driver: &MetricDriver, reach: Reach) -> f64 {
     reach.loss
 }
 
-/// How much of its side a bar leaves empty, as a percentage the fill is slid by.
 fn hidden_percent_of(driver: &MetricDriver, reach: Reach) -> f64 {
     let limit = side_limit_of(driver, reach);
     if limit == 0.0 {
@@ -158,7 +151,6 @@ fn hidden_percent_of(driver: &MetricDriver, reach: Reach) -> f64 {
 
 const SLIDE: &str = "transition-transform duration-300 ease-(--ease-out-strong)";
 
-/// The fill of a gain leaves zero to the right, the fill of a loss to the left.
 fn fill_of(gains: bool, zero: &str, hidden: &str) -> AnyView {
     if gains {
         let slot_style = format!("left:{zero}");
@@ -182,8 +174,6 @@ fn fill_of(gains: bool, zero: &str, hidden: &str) -> AnyView {
     .into_any()
 }
 
-/// A bar that leaves from zero: to the right for a gain, to the left for a loss. The fill slides out
-/// of a slot that clips it, so its rounded end never stretches.
 #[component]
 fn ContributionBar(driver: MetricDriver, reach: Reach) -> impl IntoView {
     let zero_share = zero_share_of(reach);
@@ -218,9 +208,7 @@ fn DriverRow(
     ranked: Ranked,
     reach: Reach,
     #[prop(into)] is_pinned: Signal<bool>,
-    /// Its part of the total is the one lit now, whoever pointed at it.
-    #[prop(into)]
-    is_lit: Signal<bool>,
+    #[prop(into)] is_lit: Signal<bool>,
     on_preview: Callback<Option<&'static str>>,
     on_toggle_pin: Callback<&'static str>,
 ) -> impl IntoView {
@@ -262,7 +250,6 @@ fn dimmed_of(is_dimmed: bool) -> &'static str {
     ""
 }
 
-/// A segment is dimmed while another driver is lit.
 fn is_dimmed_of(active_id: Option<&str>, id: &str) -> bool {
     let Some(active_id) = active_id else {
         return false;
@@ -270,14 +257,12 @@ fn is_dimmed_of(active_id: Option<&str>, id: &str) -> bool {
     active_id != id
 }
 
-/// Gains first, then losses, so the bar reads as what was added and what was taken away.
 fn gains_first(ranked: &[Ranked]) -> Vec<Ranked> {
     let gains = ranked.iter().filter(|entry| is_gain(&entry.driver));
     let losses = ranked.iter().filter(|entry| !is_gain(&entry.driver));
     gains.chain(losses).copied().collect()
 }
 
-/// Everything that moved as one bar, each driver a segment as wide as its share.
 #[component]
 fn TotalBar(
     ranked: Vec<Ranked>,
@@ -426,7 +411,6 @@ fn WhyItMoved(
     .into_any()
 }
 
-/// What a person points at comes first, then what they pinned, then what was lit from outside.
 fn active_id_of(
     preview: Option<&'static str>,
     pinned: Option<&'static str>,
@@ -472,31 +456,18 @@ fn row_of(entry: &Ranked) -> DataRow {
     }
 }
 
-/// A figure, how it changed on the one before, and the drivers that moved it, each one ranked by
-/// how much it counted. A reading of the change arrives word by word on request.
 #[component]
 fn MetricExplainer(
     #[prop(into)] title: String,
     value: f64,
     previous: f64,
-    /// What the figure counts, in the plural: "teams".
-    #[prop(into)]
-    unit: String,
-    /// What the figure is compared with: "last week".
-    #[prop(into)]
-    reference: String,
+    #[prop(into)] unit: String,
+    #[prop(into)] reference: String,
     drivers: Vec<MetricDriver>,
-    /// The reading of the change, as it arrives from the model.
-    #[prop(into)]
-    explanation: Signal<WordStream>,
-    /// Explain, then Regenerate once a reading is there.
+    #[prop(into)] explanation: Signal<WordStream>,
     on_explain: Callback<()>,
-    /// Lights a driver from outside, for a demonstration or a control beside the piece.
-    #[prop(into, optional)]
-    spotlight_id: Signal<Option<&'static str>>,
-    /// Shows the button held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_explain_pressed: Signal<bool>,
+    #[prop(into, optional)] spotlight_id: Signal<Option<&'static str>>,
+    #[prop(into, optional)] is_explain_pressed: Signal<bool>,
 ) -> impl IntoView {
     let preview_id = RwSignal::new(None::<&'static str>);
     let pinned_id = RwSignal::new(None::<&'static str>);
@@ -548,7 +519,6 @@ fn MetricExplainer(
         let is_demonstrating = !has_asked.get();
         spoken_unless(is_demonstrating, &reading).to_string()
     });
-    // A reading is said aloud once a person has asked for one: a demonstration stays silent.
     let explain_by_hand = Callback::new(move |()| {
         has_asked.set(true);
         on_explain.run(());
@@ -679,15 +649,12 @@ fn teams_last_week() -> f64 {
     ACTIVE_TEAMS - moved
 }
 
-/// The round waits for the last word of the second reading, then leaves it time to be read.
 fn read_after_ms() -> u64 {
     let second_reading_words = words_of(READINGS[1]);
     let writing_ms = second_reading_words.len() as u64 * WORD_MS;
     THINK_MS + writing_ms + 2000
 }
 
-/// A weekly figure explained: what moved it, ranked, and a reading of the change that streams in
-/// on request.
 #[component]
 pub fn Chart07() -> impl IntoView {
     let turn = RwSignal::new(0_usize);

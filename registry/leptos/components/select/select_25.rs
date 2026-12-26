@@ -53,12 +53,10 @@ const GROUPS: &[Group] = &[
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn technology_item_label(row: &Technology) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of every group.
 fn groups_item_labels() -> Vec<ItemLabel> {
     let rows = GROUPS.iter().flat_map(|group| group.items.iter());
     rows.map(technology_item_label).collect()
@@ -84,7 +82,6 @@ fn group_of(group: &'static Group) -> impl IntoView + use<> {
     }
 }
 
-/// A select whose options sit under a label per group.
 #[component]
 pub fn Select25() -> impl IntoView {
     let groups = move || {

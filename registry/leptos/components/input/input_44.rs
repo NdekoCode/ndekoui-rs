@@ -22,7 +22,6 @@ fn index_of(index: usize) -> impl IntoView + use<> {
     view! { <OtpFieldInput class=JOINED_SLOT aria_label=aria_label /> }
 }
 
-/// Four code slots joined into one control.
 #[component]
 pub fn Input44() -> impl IntoView {
     let slots = move || {

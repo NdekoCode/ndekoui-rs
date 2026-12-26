@@ -3,11 +3,9 @@ use ndekoui_leptos::motion::{
     CubicBezier, LayoutSlide, Length, PresenceMotion, Target, Transition,
 };
 
-/// How a swapped content crossfades.
 pub const SWAP_TRANSITION: Transition =
     Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-/// motion's transition for a `layout` change when the element names none.
 pub const LAYOUT_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const TRAVEL_SPRING: Transition = Transition::spring(0.3, 0.0);
@@ -131,7 +129,6 @@ const CHIP_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a swap changes: an icon shrinks out of focus, a label only blurs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SwapKind {
     #[default]
@@ -139,7 +136,6 @@ pub enum SwapKind {
     Label,
 }
 
-/// How a swapped content leaves and arrives.
 pub fn swap_variants_of(should_reduce_motion: bool, kind: SwapKind) -> PresenceMotion {
     if should_reduce_motion {
         return FADE;
@@ -150,8 +146,6 @@ pub fn swap_variants_of(should_reduce_motion: bool, kind: SwapKind) -> PresenceM
     ICON_SWAP
 }
 
-/// A row added to or removed from a list: its height opens or collapses,
-/// so the rows after it slide.
 pub fn row_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -166,7 +160,6 @@ pub fn chip_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     CHIP_PRESENCE
 }
 
-/// How an element with `layout` or `layoutId` travels to its new place.
 pub fn travel_of(should_reduce_motion: bool) -> Transition {
     if should_reduce_motion {
         return Transition::Instant;
@@ -174,9 +167,6 @@ pub fn travel_of(should_reduce_motion: bool) -> Transition {
     TRAVEL_SPRING
 }
 
-/// The list as the page last drew it. It follows `source`, and before each
-/// change the children of the slide's element slide to their new places,
-/// as items with `layout`.
 pub fn use_slid_list<T>(
     source: Memo<Vec<T>>,
     slide: LayoutSlide,
@@ -187,8 +177,6 @@ where
     T: Clone + PartialEq + Send + Sync + 'static,
 {
     let drawn = RwSignal::new(source.get_untracked());
-    // Effects run after mount, and never on the server. The children slide
-    // to their new places, measured before the page shows the new ones.
     Effect::new(move |_| {
         let next = source.get();
         let is_drawn = drawn.with_untracked(|items| *items == next);

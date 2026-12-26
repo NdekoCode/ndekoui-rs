@@ -4,7 +4,6 @@ use leptos::web_sys::{Element, FocusEvent, KeyboardEvent, PointerEvent};
 use ndekoui_leptos::motion::register_property;
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// A place in the lens's box, in pixels from its top left corner.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct LensPosition {
     pub x: f64,
@@ -25,7 +24,6 @@ const KEY_STEP: f64 = 12.0;
 
 const LARGE_KEY_STEP: f64 = 48.0;
 
-/// The typed properties the lens moves on, set on its root.
 const LENS_X: &str = "--ndekoui-lens-x";
 const LENS_Y: &str = "--ndekoui-lens-y";
 const LENS_SCALE: &str = "--ndekoui-lens-scale";
@@ -35,7 +33,6 @@ const ROOT_CLASS: &str = "focus-visible:outline-ring relative cursor-zoom-in tou
 
 const RING_CLASS: &str = "hairline-ring ring-card/80 pointer-events-none absolute top-0 left-0 rounded-full shadow-[0_8px_24px_-6px_rgb(0_0_0/0.3)]";
 
-/// The way an arrow key moves the lens.
 fn direction_of(key: &str) -> Option<(f64, f64)> {
     match key {
         "ArrowLeft" => Some((-1.0, 0.0)),
@@ -74,8 +71,6 @@ fn glide_ms_of(is_gliding: bool) -> u32 {
     0
 }
 
-/// The transform of the ring on the server, each part at rest left out as
-/// motion does.
 fn first_ring_transform_of(x: f64, y: f64, scale: f64) -> String {
     let mut parts = Vec::new();
     if x != 0.0 {
@@ -93,8 +88,6 @@ fn first_ring_transform_of(x: f64, y: f64, scale: f64) -> String {
     parts.join(" ")
 }
 
-/// Where the lens is right now along one axis, in the middle of a glide
-/// too.
 fn current_of(root: &Element, property: &str) -> f64 {
     let style = window().get_computed_style(root);
     let Some(style) = style.ok().flatten() else {
@@ -106,26 +99,14 @@ fn current_of(root: &Element, property: &str) -> f64 {
     number.parse().unwrap_or(0.0)
 }
 
-/// A magnifier over its content, under the pointer or moved with the arrow
-/// keys, and hidden with Escape. Under reduced motion it only fades.
 #[component]
 pub fn Lens(
     children: ChildrenFn,
-    /// How many times larger the content shows.
-    #[prop(default = 2.0)]
-    zoom: f64,
-    /// The width of the lens, in pixels.
-    #[prop(default = 160.0)]
-    size: f64,
-    /// Where the lens starts: by default, at the centre.
-    #[prop(optional)]
-    default_position: Option<LensPosition>,
-    /// Keeps the lens shown when nothing points at it.
-    #[prop(optional)]
-    always_visible: bool,
-    /// The accessible name of the magnifier.
-    #[prop(into, default = "Magnifier".to_string())]
-    label: String,
+    #[prop(default = 2.0)] zoom: f64,
+    #[prop(default = 160.0)] size: f64,
+    #[prop(optional)] default_position: Option<LensPosition>,
+    #[prop(optional)] always_visible: bool,
+    #[prop(into, default = "Magnifier".to_string())] label: String,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let root = NodeRef::<Div>::new();
@@ -138,11 +119,9 @@ pub fn Lens(
     let is_gliding = RwSignal::new(false);
     let is_shown = RwSignal::new(always_visible);
     let is_mounted = RwSignal::new(false);
-    // The first values land at once: only later ones move.
     let has_transitions = RwSignal::new(false);
     let is_pointer_inside = StoredValue::new(false);
     let is_keyboard_active = StoredValue::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(root) = root.get() else {
             return;
@@ -237,7 +216,6 @@ pub fn Lens(
             is_shown.set(true);
         }
     };
-    // The server draws the lens at rest: the properties come with the page.
     let root_style = move || {
         if !is_mounted.get() {
             return None;

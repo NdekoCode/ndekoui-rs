@@ -44,7 +44,6 @@ const TIME_HINT: &str = "Try “next fri 3pm” or “in 3 days”";
 
 const DAY_HINT: &str = "Try “next fri”, “in 3 days” or “14 nov”";
 
-/// A day the buttons under the field pick in one press.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum QuickPickId {
     Today,
@@ -72,7 +71,6 @@ const QUICK_PICK_LABELS: [QuickPickLabel; 3] = [
     },
 ];
 
-/// What the line under the field says.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum LineKind {
     Error,
@@ -95,7 +93,6 @@ fn line_tone_of(kind: LineKind) -> &'static str {
     }
 }
 
-/// The Monday after today, a week on when today is a Monday.
 fn next_monday(today: CalendarDate) -> CalendarDate {
     weekday_date_of(today, MONDAY, true)
 }
@@ -118,7 +115,6 @@ fn is_date_blocked(date: Option<CalendarDate>, limits: &DayLimits) -> bool {
     reason.is_some()
 }
 
-/// The days the calendar cannot pick.
 fn disabled_matchers_of(limits: &DayLimits) -> Vec<Matcher> {
     let mut matchers = Vec::new();
     if let Some(min) = limits.min {
@@ -174,7 +170,6 @@ fn invalid_text_of(has_error: bool) -> &'static str {
     "false"
 }
 
-/// From today to 90 days on, Sundays closed; none until today is known.
 fn limits_of(today: Option<CalendarDate>) -> DayLimits {
     let Some(today) = today else {
         return DayLimits::default();
@@ -194,8 +189,6 @@ fn typing() -> TypingOptions {
     }
 }
 
-/// A field that reads a typed date, with a calendar, a line that says what
-/// it reads as and three quick picks.
 #[component]
 fn TypedDateField(
     label: &'static str,
@@ -369,8 +362,6 @@ fn TypedDateField(
     }
 }
 
-/// A due date typed in words, read as it is typed, with a calendar and
-/// quick picks: from today to 90 days on, Sundays closed.
 #[component]
 pub fn CalendarDatePicker29() -> impl IntoView {
     let today = use_today();

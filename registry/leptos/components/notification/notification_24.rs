@@ -197,7 +197,6 @@ fn has_entry_on(entries: &[ActivityEntry], day: DayGroup) -> bool {
     entries.iter().any(|entry| entry.day == day)
 }
 
-/// The days that still have an awake entry, in their order.
 fn days_of(entries: &[ActivityEntry]) -> Vec<DayGroup> {
     let awake = awake_entries_of(entries);
     let with_entries = DAY_ORDER
@@ -271,7 +270,6 @@ fn muted_class_of(is_muted: bool, class: &'static str, muted: &'static str) -> S
     cn(&[class])
 }
 
-/// The snooze choices of one entry's menu.
 fn snooze_items_of(
     entry_id: &'static str,
     on_snooze: Callback<(&'static str, &'static str)>,
@@ -288,8 +286,6 @@ fn snooze_items_of(
     SNOOZE_OPTIONS.into_iter().map(snooze_item).collect_view()
 }
 
-/// One notification: its snooze menu and its mute button, folding away
-/// once it is snoozed.
 #[component]
 fn ActivityRow(
     first: ActivityEntry,
@@ -302,7 +298,6 @@ fn ActivityRow(
     let motion = Signal::derive(move || row_collapse_of(should_reduce_motion.get()));
     let presence = use_row_presence(presence, motion);
     let entry_id = first.id;
-    // The entry as it is now, or as it last was once it leaves.
     let entry = Memo::new(move |previous: Option<&ActivityEntry>| {
         let found = entries.with(|all| entry_by_id(all, entry_id));
         let kept = previous.copied().unwrap_or(first);
@@ -396,7 +391,6 @@ fn ActivityRow(
     }
 }
 
-/// One day of notifications, folding away with its last one.
 #[component]
 fn DaySection(
     day: DayGroup,
@@ -410,7 +404,6 @@ fn DaySection(
     let presence = use_row_presence(presence, motion);
     let heading_id = use_id();
     let labelled_by = heading_id.clone();
-    // The day's awake entries, or the last ones once the day leaves.
     let day_entries = Memo::new(move |previous: Option<&Vec<ActivityEntry>>| {
         let awake = entries.with(|all| awake_entries_of(all));
         let current = entries_of_day(&awake, day);
@@ -468,8 +461,6 @@ fn CaughtUp(snoozed_count: Signal<usize>) -> impl IntoView {
     }
 }
 
-/// An activity feed whose notifications snooze from a menu on their
-/// button, and come back from the header.
 #[component]
 pub fn Notification24() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

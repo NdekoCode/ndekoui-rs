@@ -26,7 +26,6 @@ const VALUE_TRIGGER: &str = "inline-flex h-7 min-w-0 max-w-full -mx-1.5 cursor-p
 
 const ADD_SLOT: &str = "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full hairline-border border-dashed border-foreground/20 text-muted-foreground outline-none transition-colors duration-150 hover:border-foreground/35 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 data-popup-open:border-foreground/35";
 
-/// What a value shows while it is not set.
 #[component]
 fn EmptyValue(text: &'static str) -> impl IntoView {
     view! {
@@ -37,7 +36,6 @@ fn EmptyValue(text: &'static str) -> impl IntoView {
     }
 }
 
-/// A property's icon and name, beside its value.
 #[component]
 fn PropertyRow(icon: AnyView, label: &'static str, children: Children) -> impl IntoView {
     view! {
@@ -65,13 +63,11 @@ fn status_item_of(status: Status) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's statuses, drawn anew each time the menu opens.
 fn status_items() -> impl IntoView {
     let items = STATUSES.into_iter().map(status_item_of);
     items.collect_view()
 }
 
-/// The task's status, picked from a menu.
 #[component]
 fn StatusValue(task: Signal<TaskDetail>, on_patch: Callback<TaskPatch>) -> impl IntoView {
     let status = Signal::derive(move || task.with(|current| current.status));
@@ -115,13 +111,11 @@ fn priority_item_of(priority: Priority) -> impl IntoView + use<> {
     }
 }
 
-/// The menu's priorities, drawn anew each time the menu opens.
 fn priority_items() -> impl IntoView {
     let items = PRIORITIES.into_iter().map(priority_item_of);
     items.collect_view()
 }
 
-/// The task's priority, picked from a menu.
 #[component]
 fn PriorityValue(task: Signal<TaskDetail>, on_patch: Callback<TaskPatch>) -> impl IntoView {
     let priority = Signal::derive(move || task.with(|current| current.priority));
@@ -188,7 +182,6 @@ fn person_item_of(
     }
 }
 
-/// The menu's people, drawn anew each time the menu opens.
 fn person_items(
     assignee_ids: Signal<Vec<&'static str>>,
     on_toggle: Callback<(&'static str, bool)>,
@@ -198,7 +191,6 @@ fn person_items(
     items.collect_view()
 }
 
-/// The people on the task, as chips, with a menu to add or take off people.
 #[component]
 fn PeopleValue(task: Signal<TaskDetail>, on_patch: Callback<TaskPatch>) -> impl IntoView {
     let assignee_ids = Signal::derive(move || task.with(|current| current.assignee_ids.clone()));
@@ -265,7 +257,6 @@ fn label_item_of(
     }
 }
 
-/// The menu's labels, drawn anew each time the menu opens.
 fn label_items(
     label_ids: Signal<Vec<&'static str>>,
     on_toggle: Callback<(&'static str, bool)>,
@@ -275,7 +266,6 @@ fn label_items(
     items.collect_view()
 }
 
-/// The task's labels, as chips, with a menu to add or take off labels.
 #[component]
 fn LabelsValue(task: Signal<TaskDetail>, on_patch: Callback<TaskPatch>) -> impl IntoView {
     let label_ids = Signal::derive(move || task.with(|current| current.label_ids.clone()));
@@ -336,14 +326,12 @@ fn preset_item_of(preset: DatePreset) -> impl IntoView {
     }
 }
 
-/// The menu's dates, drawn anew each time the menu opens.
 fn preset_items() -> impl IntoView {
     let presets = date_presets_of();
     let items = presets.into_iter().map(preset_item_of);
     items.collect_view()
 }
 
-/// The task's due date, picked from a few days ahead, or cleared.
 #[component]
 fn DueValue(task: Signal<TaskDetail>, on_patch: Callback<TaskPatch>) -> impl IntoView {
     let due = Signal::derive(move || task.with(|current| current.due.clone()));
@@ -401,13 +389,11 @@ fn estimate_item_of(minutes: u32) -> impl IntoView {
     }
 }
 
-/// The menu's estimates, drawn anew each time the menu opens.
 fn estimate_items() -> impl IntoView {
     let items = ESTIMATE_PRESETS.into_iter().map(estimate_item_of);
     items.collect_view()
 }
 
-/// The task's estimate, picked from a few durations, or cleared.
 #[component]
 fn EstimateValue(task: Signal<TaskDetail>, on_patch: Callback<TaskPatch>) -> impl IntoView {
     let estimate = Signal::derive(move || task.with(|current| current.estimate_minutes));
@@ -452,7 +438,6 @@ fn EstimateValue(task: Signal<TaskDetail>, on_patch: Callback<TaskPatch>) -> imp
     }
 }
 
-/// The task's properties in one column, each picked in place.
 #[component]
 pub fn PropertyRows(
     #[prop(into)] task: Signal<TaskDetail>,

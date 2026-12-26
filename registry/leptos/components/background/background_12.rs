@@ -28,39 +28,24 @@ const MIN_COUNT: f64 = 3.0;
 
 const MAX_COUNT: f64 = 16.0;
 
-/// Points along one thread: enough for a thread bent around a hand to stay
-/// a smooth curve.
 const SAMPLES: usize = 48;
 
 const LAST_SAMPLE: usize = SAMPLES - 1;
 
-/// A thread starts just outside the box, so its cut end is never seen.
 const OVERHANG_PX: f64 = 2.0;
 
-/// The threads leave each edge over this stretch of its height, so none
-/// starts in a corner.
 const EDGE_FIRST: f64 = 0.06;
 
 const EDGE_SPAN: f64 = 0.88;
 
-/// How far a thread strays from its even place on the edge, as a share of
-/// the gap between two. It stays under half the gap, so the threads keep
-/// their order and never cross on their way in.
 const EDGE_JITTER: f64 = 0.35;
 
-/// Half the height of the bundle where it passes through the target: a
-/// share of the box at rest.
 const WAIST_SHARE: f64 = 0.075;
 
 const TIGHT_WAIST_PX: f64 = 3.0;
 
-/// Drawn tight, the edge end of a thread comes this share of the way
-/// towards the height of the target.
 const EDGE_PULL: f64 = 0.16;
 
-/// How long each end of a thread runs level before it bends, as shares of
-/// the way across. With the most curl the two still add up to less than
-/// the way across, so a thread never bends back.
 const LEAD: f64 = 0.42;
 
 const TIGHT_LEAD: f64 = 0.24;
@@ -69,12 +54,8 @@ const TRAIL: f64 = 0.5;
 
 const TIGHT_TRAIL: f64 = 0.3;
 
-/// Each thread bends a little more or less than its neighbours, up to this
-/// share either way.
 const CURL: f64 = 0.12;
 
-/// The pointer starts drawing the threads tight this far from the target,
-/// and has them tight this near.
 const TIGHTEN_FAR_PX: f64 = 320.0;
 
 const TIGHTEN_NEAR_PX: f64 = 40.0;
@@ -89,20 +70,14 @@ const GONE: f64 = 0.01;
 
 const PART_RADIUS_PX: f64 = 96.0;
 
-/// How far the hand pushes a thread aside at most. Under half the radius,
-/// so two threads never cross.
 const PART_PX: f64 = 22.0;
 
 const THREAD_ALPHA: f64 = 0.24;
 
 const PULSE_MS: f64 = 1300.0;
 
-/// Presses quicker than a light takes to fade do not pile up: past this
-/// many, the oldest goes.
 const MAX_PULSES: usize = 3;
 
-/// A light is a short stretch of thread: its head leads, its tail fades
-/// back towards the target.
 const TAIL: f64 = 0.22;
 
 const TAIL_STEPS: usize = 6;
@@ -113,37 +88,26 @@ const LIGHT_ALPHA: f64 = 0.9;
 
 const LIGHT_WIDTH_PX: f64 = 1.5;
 
-/// A light grows out of the target over the start of its run and fades
-/// over its end.
 const LIGHT_IN: f64 = 0.06;
 
 const LIGHT_OUT: f64 = 0.72;
 
-/// Under reduced motion a press lights every thread at once and lets go:
-/// the colour changes, nothing travels.
 const STILL_PULSE_MS: f64 = 900.0;
 
 const STILL_LIGHT_ALPHA: f64 = 0.5;
 
 const SEED: u32 = 12;
 
-/// The threads, the hand among them, and the lights on their way.
 struct Loom {
     count: usize,
     is_still: bool,
     inks: Inks,
     width: f64,
     height: f64,
-    /// 1 for a thread that comes in from the left edge, -1 for one from the
-    /// right edge.
     side: Vec<f64>,
-    /// Where a thread leaves its edge, from 0 at the top to 1 at the foot.
     edge: Vec<f64>,
-    /// Where a thread passes through the target, from -1 at the top of the
-    /// bundle to 1 at its foot.
     slot: Vec<f64>,
     curl: Vec<f64>,
-    /// Every point of every thread, from its edge end to the target.
     x: Vec<f64>,
     y: Vec<f64>,
     target: Option<HtmlElement>,
@@ -153,11 +117,9 @@ struct Loom {
     has_pointer: bool,
     presence: f64,
     tension: f64,
-    /// When each light was sent, oldest first.
     pulses: Vec<f64>,
 }
 
-/// How the threads lie for the tension of the moment.
 struct Pose {
     waist: f64,
     lead: f64,
@@ -198,8 +160,6 @@ fn curl_of(random: &mut impl FnMut() -> f64) -> f64 {
     1.0 + swing
 }
 
-/// Half the threads come in from the left edge and half from the right,
-/// each at an even place on its edge, strayed a little.
 fn lay_threads(loom: &mut Loom, per_side: usize) {
     let mut random = random_of(SEED);
     let last_rank = per_side - 1;
@@ -245,7 +205,6 @@ fn loom_of(count: f64) -> Loom {
     loom
 }
 
-/// The hand lets go under reduced motion: the threads stand at rest.
 fn fit_loom(loom: &mut Loom, surface: &Surface, is_still: bool) {
     loom.width = surface.width;
     loom.height = surface.height;
@@ -259,8 +218,6 @@ fn fit_loom(loom: &mut Loom, surface: &Surface, is_still: bool) {
     loom.tension = 0.0;
 }
 
-/// The threads gather through the middle of the target, or the middle of
-/// the box without one.
 fn place_knot(loom: &mut Loom, surface: &Surface) {
     let half_width = surface.width / 2.0;
     let half_height = surface.height / 2.0;
@@ -304,8 +261,6 @@ fn eased_of(current: f64, goal: f64, share: f64) -> f64 {
     next
 }
 
-/// The hand fades in and out, and the tension follows how near it is to
-/// the target. It answers whether either is still on its way.
 fn ease_hand(loom: &mut Loom, seconds: f64) -> bool {
     let is_there = u8::from(loom.has_pointer);
     let presence_goal = f64::from(is_there);
@@ -345,7 +300,6 @@ fn edge_x_of(loom: &Loom, side: f64) -> f64 {
     loom.width + OVERHANG_PX
 }
 
-/// A point along a cubic curve, one axis at a time.
 fn cubic_of(start: f64, first: f64, second: f64, end: f64, along: f64) -> f64 {
     let back = 1.0 - along;
     let back_squared = back * back;
@@ -361,8 +315,6 @@ fn cubic_of(start: f64, first: f64, second: f64, end: f64, along: f64) -> f64 {
     from_start + from_first + from_second + from_end
 }
 
-/// A thread runs level from its edge, bends, and runs level again into
-/// its place in the bundle at the target.
 fn shape_thread(loom: &mut Loom, thread: usize, pose: &Pose) {
     let knot = loom.knot;
     let side = loom.side[thread];
@@ -422,7 +374,6 @@ fn push_away(loom: &mut Loom, index: usize, strength: f64) {
     loom.y[index] += push_y;
 }
 
-/// The threads part around the hand, less as they are drawn tight.
 fn part_around(loom: &mut Loom) {
     let is_away = loom.presence < GONE;
     if is_away {
@@ -436,8 +387,6 @@ fn part_around(loom: &mut Loom) {
     }
 }
 
-/// A point between two samples of a thread: `place` counts samples from
-/// its edge end.
 fn point_at(loom: &Loom, base: usize, place: f64) -> Point {
     let lower = place.floor();
     let next = lower + 1.0;
@@ -453,8 +402,6 @@ fn point_at(loom: &Loom, base: usize, place: f64) -> Point {
     Point { x, y }
 }
 
-/// Traces a thread between two shares of its length, from 0 at its edge
-/// end to 1 at the target.
 fn trace_between(pen: &Pen, loom: &Loom, thread: usize, from: f64, to: f64) {
     let last = LAST_SAMPLE as f64;
     let start = from * last;
@@ -467,7 +414,6 @@ fn trace_between(pen: &Pen, loom: &Loom, thread: usize, from: f64, to: f64) {
     let final_point = point_at(loom, base, end);
     let first_whole = start.floor() as usize;
     let first_inside = first_whole + 1;
-    // The samples strictly before `end`.
     let past_inside = end.ceil() as usize;
     pen.move_to(first.x, first.y);
     for sample in first_inside..past_inside {
@@ -513,8 +459,6 @@ fn draw_tail_step(pen: &Pen, loom: &Loom, head: f64, step: usize, strength: f64)
     pen.stroke();
 }
 
-/// A light leaves the target and runs out to the edges along every
-/// thread, its tail fading behind it.
 fn draw_travelling_light(pen: &Pen, loom: &Loom, sent_at: f64, now: f64) {
     let age = now - sent_at;
     let raw = age / PULSE_MS;
@@ -600,8 +544,6 @@ fn send_light(loom: &mut Loom, now: f64) {
     loom.pulses.push(now);
 }
 
-/// The loop runs while the hand moves or a light travels, and rests
-/// otherwise.
 fn step_loom(loom: &mut Loom, surface: &Surface, seconds: f64, now: f64) -> f64 {
     keep_knot_placed(loom, surface);
     let is_hand_moving = ease_hand(loom, seconds);
@@ -617,14 +559,11 @@ fn step_loom(loom: &mut Loom, surface: &Surface, seconds: f64, now: f64) -> f64 
 }
 
 impl Loom {
-    /// The threads gather through `target`, or the middle of the box
-    /// without one. It is measured again before the next drawing.
     fn aim_at(&mut self, target: Option<HtmlElement>) {
         self.target = target;
         self.is_knot_stale = true;
     }
 
-    /// Sends a light out along every thread.
     fn pulse(&mut self) {
         let now = clock_now();
         send_light(self, now);
@@ -662,7 +601,6 @@ impl Scene for Loom {
 
 type SharedLoom = Rc<RefCell<Loom>>;
 
-/// What reaches the threads from outside, as React's imperative handle.
 #[derive(Clone, Copy)]
 struct ThreadsHandle {
     loom: StoredValue<Option<SharedLoom>, LocalStorage>,
@@ -670,8 +608,6 @@ struct ThreadsHandle {
 }
 
 impl ThreadsHandle {
-    /// Sends a light out along every thread. Nothing is sent before the
-    /// threads are on the page.
     fn pulse(&self) {
         let _ = self.loom.try_with_value(pulse_loom);
         self.stage.refresh();
@@ -684,15 +620,12 @@ fn pulse_loom(loom: &Option<SharedLoom>) {
     }
 }
 
-/// A handle for the threads, kept for the life of the component.
 fn use_threads_handle() -> ThreadsHandle {
     let loom = StoredValue::new_local(None);
     let stage = use_stage_handle();
     ThreadsHandle { loom, stage }
 }
 
-/// Aims the threads at the target again each time its box changes.
-/// Dropping it stops watching.
 struct AimWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn Fn()>,
@@ -730,15 +663,10 @@ fn aim_of(
     }
 }
 
-/// Long enough for a light to reach the edges and fade before the
-/// demonstration presses again.
 const BETWEEN_PULSES_MS: f64 = 2600.0;
 
-/// The control the demonstration presses.
 const LIGHT: &str = "light";
 
-/// Threads that gather through one button, which sends a light along
-/// them. The band presses it while nobody else does.
 #[component]
 pub fn Background12() -> impl IntoView {
     let threads = use_threads_handle();
@@ -766,7 +694,6 @@ pub fn Background12() -> impl IntoView {
     }
 }
 
-/// The button the threads gather through. Its element goes to `button`.
 fn light_button(
     button: NodeRef<html::Button>,
     threads: ThreadsHandle,
@@ -780,29 +707,13 @@ fn light_button(
     view.add_any_attr(node_ref(button))
 }
 
-/// Hairline threads that come in from the left and right edges and gather
-/// through one element. They are in place from the start, tighten as the
-/// pointer nears the target and part around the pointer, and a pulse,
-/// through `handle`, sends a light out along every one. One canvas, drawn
-/// only while something moves. It fills its parent, which must be
-/// positioned. Under reduced motion the threads stand still, and a pulse
-/// lights them all at once and fades.
 #[component]
 fn Threads(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. A
-    /// light takes it.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// How many threads come in from each edge.
-    #[prop(default = DEFAULT_COUNT)]
-    count: f64,
-    /// The element the threads gather through.
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(default = DEFAULT_COUNT)] count: f64,
     target: NodeRef<html::Button>,
-    /// The threads tighten as the pointer nears the target, and part
-    /// around the pointer.
-    #[prop(default = true)]
-    interactive: bool,
+    #[prop(default = true)] interactive: bool,
     handle: ThreadsHandle,
 ) -> impl IntoView {
     let loom = Rc::new(RefCell::new(loom_of(count)));
@@ -810,7 +721,6 @@ fn Threads(
     handle.loom.set_value(Some(loom.clone()));
     let stage = handle.stage;
     let watch = StoredValue::new_local(None::<AimWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let shown = target.get();
         let element = shown.map(HtmlElement::from);
@@ -821,7 +731,6 @@ fn Threads(
             return;
         };
         let started = AimWatch::start(&element, aim);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

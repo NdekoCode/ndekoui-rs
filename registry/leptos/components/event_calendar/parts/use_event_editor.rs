@@ -1,6 +1,3 @@
-//! The state behind the event dialog: which event is open, and what saving
-//! and deleting do, each confirmed by a toast. Deleting can be undone from the toast.
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use leptos::prelude::*;
@@ -14,8 +11,6 @@ use super::utils::snap_to_quarter_hour;
 
 static NEXT_EVENT_NUMBER: AtomicU64 = AtomicU64::new(1);
 
-/// The dialog's state: open or not, the event it shows, and a number that
-/// changes on every opening so the form starts from that event.
 #[derive(Clone, Copy)]
 pub struct EventEditor {
     pub list: EventList,

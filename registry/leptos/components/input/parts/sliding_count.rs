@@ -1,6 +1,3 @@
-//! A count that slides up or down as it changes, the way the counters
-//! beside a field move.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{
     CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
@@ -30,7 +27,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The way a count moves from `previous` to `next`: down or up.
 pub fn direction_of(previous: usize, next: usize) -> f64 {
     if next < previous {
         return -1.0;
@@ -38,8 +34,6 @@ pub fn direction_of(previous: usize, next: usize) -> f64 {
     1.0
 }
 
-/// The new count comes in from the side it moved towards, and the old one
-/// leaves on the other, as motion's `custom` looks.
 fn digit_variants_of(direction: f64) -> PresenceMotion {
     let offset = direction * DIGIT_SHIFT_PX;
     let enter = Target {
@@ -75,8 +69,6 @@ fn variants_of(should_reduce_motion: bool, direction: f64) -> PresenceMotion {
     digit_variants_of(direction)
 }
 
-/// The slides of a count, each a `<span>` with `class`. The count of the
-/// first render rests in place.
 #[component]
 pub fn SlidingCount(
     #[prop(into)] count: Signal<usize>,
@@ -93,7 +85,6 @@ pub fn SlidingCount(
     }
 }
 
-/// One count, entering and leaving its place.
 #[component]
 fn CountSlide(
     count: usize,

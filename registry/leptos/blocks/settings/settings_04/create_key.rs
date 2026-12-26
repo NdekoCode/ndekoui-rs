@@ -24,7 +24,6 @@ const ENVIRONMENTS: [Environment; 2] = [Environment::Live, Environment::Test];
 
 const ACCESSES: [Access; 2] = [Access::Full, Access::Read];
 
-/// What the top of the card shows: the form, or the secret made with it.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Slot {
     Form,
@@ -99,7 +98,6 @@ fn slots_of(state: &KeysState) -> Vec<Slot> {
     Vec::new()
 }
 
-/// The secret shown, or the last one while its panel fades away.
 fn kept_secret_of(current: Option<Secret>, last: Option<&Secret>) -> Secret {
     if let Some(secret) = current {
         return secret;
@@ -133,8 +131,6 @@ fn is_pressed(pressed: Signal<Option<&'static str>>, control: &str) -> bool {
     pressed.get() == Some(control)
 }
 
-/// Lets a slot follow its signals while it shows, and holds it still once the next one takes
-/// its place.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -268,7 +264,6 @@ fn KeyForm(
     }
 }
 
-/// Waits on the person until they hide it, so it wears the warning wash while it is there.
 #[component]
 fn SecretPanel(
     secret: Memo<Secret>,
@@ -338,7 +333,6 @@ fn SecretPanel(
     }
 }
 
-/// One slot, entering, at rest or leaving. A leaving slot keeps the look it had.
 #[component]
 fn SlotRow(
     item: Slot,
@@ -349,8 +343,6 @@ fn SlotRow(
     let presence = use_row_presence(presence, Signal::stored(fade_presence()));
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the slot changes, before the content's own effects, so the leaving slot
-    // never draws the next state.
     ImmediateEffect::new_scoped(move || {
         let is_current = slots.with(|slots| slots.contains(&item));
         follow_or_hold(&held_owner, is_current);
@@ -364,8 +356,6 @@ fn SlotRow(
     }
 }
 
-/// The top of the card grows into the form, the form gives way to the secret, then it all folds
-/// away.
 #[component]
 pub fn CreateSlot(
     #[prop(into)] state: Signal<KeysState>,

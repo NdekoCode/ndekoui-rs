@@ -1,8 +1,3 @@
-//! The Team page: each member's card with the task they hold, its status
-//! and estimate, the time tracked today and an activity panel, the
-//! invitations still waiting below them, a search across both, and a
-//! popover that invites someone.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -24,14 +19,12 @@ use super::member_card::{MemberActions, MemberCard};
 use super::member_parts::MEMBER_GRID;
 use super::use_team::TeamState;
 
-/// A row of the list: a member or an invitation still waiting.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Entry {
     Member(Member),
     Invitation(Invitation),
 }
 
-/// A column label above the cards, from xl.
 struct ColumnLabel {
     label: &'static str,
     is_figure: bool,
@@ -140,8 +133,6 @@ fn entry_key_of(entry: &Entry) -> String {
     }
 }
 
-/// The members, then the invitations, whose name or address holds the
-/// query.
 fn visible_entries_of(members: &[Member], invitations: &[Invitation], query: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for member in members {
@@ -194,8 +185,6 @@ fn emails_of(invitations: &[Invitation]) -> Vec<String> {
     emails.collect()
 }
 
-/// The member of the row as they are now, or as they last were once the
-/// row leaves.
 fn current_member_of(members: &[Member], member_id: &str, fallback: Member) -> Member {
     let found = members.iter().find(|member| member.id == member_id);
     let Some(found) = found else {
@@ -204,8 +193,6 @@ fn current_member_of(members: &[Member], member_id: &str, fallback: Member) -> M
     found.clone()
 }
 
-/// The invitation of the row as it is now, or as it last was once the row
-/// leaves.
 fn current_invitation_of(
     invitations: &[Invitation],
     invitation_id: &str,
@@ -220,7 +207,6 @@ fn current_invitation_of(
     found.clone()
 }
 
-/// The labels of the columns, lined up with the cards' dividers.
 #[component]
 fn ColumnLabels() -> impl IntoView {
     let labelled = COLUMN_LABELS.iter().enumerate();
@@ -238,7 +224,6 @@ fn ColumnLabels() -> impl IntoView {
     }
 }
 
-/// A member's card in the list, following the member as they change.
 #[component]
 fn MemberItem(
     first: Member,
@@ -255,7 +240,6 @@ fn MemberItem(
     view! { <MemberCard member=member open_tasks=open_tasks actions=actions /> }
 }
 
-/// An invitation's row in the list, following its sent label.
 #[component]
 fn InvitationItem(
     first: Invitation,
@@ -272,7 +256,6 @@ fn InvitationItem(
     view! { <InvitationRow invitation=invitation on_resend=on_resend on_revoke=on_revoke /> }
 }
 
-/// One row of the list, folding open as it joins and closing as it leaves.
 #[component]
 fn EntryRow(
     first: Entry,
@@ -308,10 +291,6 @@ fn EntryRow(
     }
 }
 
-/// The Team page: each member's card with the task they hold, its status
-/// and estimate, the time tracked today and an activity panel, the
-/// invitations still waiting below them, a search across both, and a
-/// popover that invites someone.
 #[component]
 pub fn TeamPage(team: TeamState) -> impl IntoView {
     let members = team.members;

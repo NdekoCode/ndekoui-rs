@@ -65,7 +65,6 @@ fn toggle_label_of(is_expanded: bool) -> &'static str {
     "Show more"
 }
 
-/// Switches between show more and show less, and turns its chevron.
 #[component]
 pub fn Button49() -> impl IntoView {
     let is_expanded = RwSignal::new(false);
@@ -98,7 +97,6 @@ pub fn Button49() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     label: &'static str,

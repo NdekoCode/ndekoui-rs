@@ -16,8 +16,6 @@ use self::pricing::Pricing;
 use self::site_footer::SiteFooter;
 use self::site_header::SiteHeader;
 
-/// A pricing page: the floating header, one per-seat plan with its total
-/// beside everything it includes, the plan's questions and the footer.
 #[component]
 pub fn Marketing03() -> impl IntoView {
     view! {

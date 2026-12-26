@@ -15,7 +15,6 @@ fn show_task_moved() {
     toast::message("Task moved to Done", options);
 }
 
-/// A toast with a description and an Undo action.
 #[component]
 pub fn Notification21() -> impl IntoView {
     view! {

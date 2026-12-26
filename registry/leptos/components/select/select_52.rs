@@ -52,7 +52,6 @@ const fn list_motion(enter_scale: f64) -> PresenceMotion {
 const LIST_MOTION: PresenceMotion = list_motion(0.96);
 const STILL_LIST_MOTION: PresenceMotion = list_motion(1.0);
 
-/// Where a press on the trigger started, and whether it has slid since.
 #[derive(Clone, Copy)]
 struct Press {
     x: f64,
@@ -78,8 +77,6 @@ fn origin_y_of(index: usize) -> f64 {
     LISTBOX_PADDING_PX + rows_above + row_center
 }
 
-/// The list opens over its trigger with the current row in the trigger's
-/// place.
 fn list_style_of(index: usize) -> String {
     let top = list_top_of(index);
     let origin = origin_y_of(index);
@@ -94,8 +91,6 @@ fn expanded_of(is_open: bool) -> &'static str {
     "false"
 }
 
-/// A select whose list opens over its trigger: press, slide to a row and
-/// let go to pick it, or open it with a tap or the keyboard.
 #[component]
 fn SlideSelect(
     #[prop(into)] label: String,
@@ -234,7 +229,6 @@ fn SlideSelect(
     }
 }
 
-/// A setting of the event.
 #[derive(Clone, Copy, PartialEq)]
 enum SettingId {
     Repeat,
@@ -349,8 +343,6 @@ const NO_HIGHLIGHTS: Highlights = [None, None, None];
 
 const RESTING_VALUES: Values = ["week", "15", "home"];
 
-/// Three settings of a new event, each a select that opens over its
-/// trigger, played on their own until a person takes over.
 #[component]
 pub fn Select52() -> impl IntoView {
     let values = RwSignal::new(RESTING_VALUES);

@@ -8,7 +8,6 @@ const FIRST_PAGE: i32 = 1;
 
 const TOTAL_PAGES: i32 = 10;
 
-/// Ghost pills whose arrow leans towards the page they open.
 #[component]
 pub fn Pagination02() -> impl IntoView {
     let current_page = RwSignal::new(FIRST_PAGE);

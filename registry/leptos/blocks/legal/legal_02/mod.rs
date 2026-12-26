@@ -31,7 +31,6 @@ const CUSTOMIZE: &str = "[data-customize]";
 
 const DIALOG_TITLE: &str = "[data-dialog-title]";
 
-/// Once a choice exists the banner is gone, so the focus goes back to the way to it.
 fn return_focus_of(has_choice: bool) -> &'static str {
     if has_choice {
         return SETTINGS;
@@ -39,7 +38,6 @@ fn return_focus_of(has_choice: bool) -> &'static str {
     CUSTOMIZE
 }
 
-/// Puts the focus, on the next frame, on the element `selector` finds in the block.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || {
         let Some(root) = root.get_untracked() else {
@@ -53,9 +51,6 @@ fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     });
 }
 
-/// A consent banner on a page it never covers: rejecting takes one press, as accepting does,
-/// and Customize opens a dialog with a switch for each kind of cookie. Once a choice is saved,
-/// Cookie settings at the foot of the page leads back to it.
 #[component]
 pub fn Legal02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -77,7 +72,6 @@ pub fn Legal02() -> impl IntoView {
     });
     let can_replay = Signal::derive(move || is_finished.get() && !is_autoplaying.get());
     let guide_label = format!("{SITE_NAME} guide");
-    // Every choice saves a consent, so the focus goes to the way back to it.
     let decide = Callback::new(move |action: ConsentAction| {
         act.run(action);
         focus_later(root, SETTINGS);
@@ -101,7 +95,6 @@ pub fn Legal02() -> impl IntoView {
     let replay = move || {
         view! { <ReplayButton is_shown=can_replay on_replay=restart label="Replay" /> }
     };
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let page = view! {
         <div inert=move || is_dialog_open.get() class="flex min-h-0 flex-1 flex-col">
             <div role="region" aria-label=guide_label tabindex="0" class=GUIDE>

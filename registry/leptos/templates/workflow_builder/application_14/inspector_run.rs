@@ -18,7 +18,6 @@ const SECTION: &str = "flex flex-col gap-1.5";
 
 const SECTION_TITLE: &str = "text-muted-foreground text-xs font-medium";
 
-/// What the panel shows for the step in the last run.
 #[derive(Clone, Copy, PartialEq)]
 enum PanelShape {
     NotRun,
@@ -26,7 +25,6 @@ enum PanelShape {
     Detail,
 }
 
-/// What the Output section shows. A text belongs to its run: a new run streams it again.
 #[derive(Clone, Copy, PartialEq)]
 enum OutputShape {
     Trying,
@@ -56,7 +54,6 @@ fn word_ms_of() -> u32 {
     WORD_MS as u32
 }
 
-/// What the run left for the step, or None when it has not run.
 fn step_run_of<'a>(run: &'a Run, step: &Step) -> Option<&'a StepRun> {
     if !has_run(run) {
         return None;
@@ -74,8 +71,6 @@ fn panel_shape_of(run: &Run, step: &Step) -> PanelShape {
     PanelShape::Detail
 }
 
-/// What the step gave. An agent that writes prose shows its text, word by word while it
-/// streams. Any other step shows its result once it has one.
 fn output_shape_of(
     step: &Step,
     run: &Run,
@@ -138,8 +133,6 @@ fn cost_of(usd: f64) -> Option<AnyView> {
     Some(line.into_any())
 }
 
-/// The state, cost, input and output of a step that ran. `first` is the step's run as it was
-/// when the panel opened; it stays shown for the instant the step is gone and the panel not yet.
 #[component]
 fn RunDetail(
     step: Memo<Step>,
@@ -218,15 +211,11 @@ fn RunDetail(
     }
 }
 
-/// What the step took and gave in the last test run, its state, time and cost. A text that
-/// streams arrives word by word; it starts again for each new run.
 #[component]
 pub fn LastRunPanel(
     #[prop(into)] step: Signal<Step>,
     #[prop(into)] run: Signal<Run>,
-    /// False off screen: a text that streams holds its place.
-    #[prop(into)]
-    is_active: Signal<bool>,
+    #[prop(into)] is_active: Signal<bool>,
 ) -> impl IntoView {
     let step = Memo::new(move |_| step.get());
     let run = Memo::new(move |_| run.get());

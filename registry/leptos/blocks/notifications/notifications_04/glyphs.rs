@@ -13,14 +13,12 @@ const GEM_STROKE: f64 = 2.5;
 
 const CHIP_STROKE: f64 = 2.25;
 
-/// How an issue type or a status shows: its name, its colour and its glyph.
 struct Meta {
     label: &'static str,
     color: &'static str,
     glyph: Icon,
 }
 
-/// How the kind of a notification shows on the sender's face.
 struct KindMeta {
     color: &'static str,
     glyph: Icon,
@@ -100,7 +98,6 @@ fn glyph_of(icon: Icon, stroke_width: f64, class: &'static str) -> AnyView {
     icon(props)
 }
 
-/// A small coloured plate that names an issue type with its glyph.
 #[component]
 pub fn IssueTypeGem(issue_type: IssueType) -> impl IntoView {
     let meta = issue_type_meta_of(issue_type);
@@ -118,14 +115,12 @@ pub fn IssueTypeGem(issue_type: IssueType) -> impl IntoView {
     }
 }
 
-/// A person's face, drawn from their name.
 #[component]
 pub fn PersonAvatar(person: Person, #[prop(optional)] class: &'static str) -> impl IntoView {
     let classes = cn(&["size-7 text-[10px]", class]);
     view! { <Avatar class=classes seed=person.name /> }
 }
 
-/// A sender's face with the kind of the notification on its lower corner.
 #[component]
 pub fn SenderAvatar(person: Person, kind: NotificationKind) -> impl IntoView {
     let meta = kind_meta_of(kind);
@@ -149,7 +144,6 @@ pub fn SenderAvatar(person: Person, kind: NotificationKind) -> impl IntoView {
     }
 }
 
-/// Where a task stands, as a coloured chip with its glyph and its name.
 #[component]
 pub fn StatusChip(status: StatusId) -> impl IntoView {
     let meta = status_meta_of(status);

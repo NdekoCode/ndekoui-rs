@@ -7,7 +7,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 };
 
-/// The menu takes at least the width of the button that opens it.
 #[component]
 pub fn Dropdown02() -> impl IntoView {
     let class = cn(&[&button_variants(

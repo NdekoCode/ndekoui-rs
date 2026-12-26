@@ -20,14 +20,12 @@ fn output_id_of(output: &BranchOutput) -> String {
     output.id.clone()
 }
 
-/// The output as the branch holds it now, or as the row first drew it once it has left.
 fn live_output_of(outputs: &[BranchOutput], kept: &BranchOutput) -> BranchOutput {
     let found = outputs.iter().find(|output| output.id == kept.id);
     let shown = found.unwrap_or(kept);
     shown.clone()
 }
 
-/// The rank a row shows: its place among the outputs, or the one it had once it has left.
 fn rank_of(outputs: &[BranchOutput], id: &str, kept: usize) -> usize {
     let found = outputs.iter().position(|output| output.id == id);
     let Some(index) = found else {
@@ -47,7 +45,6 @@ fn focus_add(add_ref: NodeRef<html::Button>) {
     let _ = button.focus();
 }
 
-/// One output of the branch: its name to edit and the button that removes it.
 #[component]
 fn OutputRow(
     item: BranchOutput,
@@ -100,8 +97,6 @@ fn OutputRow(
     }
 }
 
-/// The outputs of a branch as a list to edit. A branch keeps at least two, so the last two
-/// cannot be removed.
 #[component]
 pub fn BranchFields(
     #[prop(into)] step: Signal<BranchStep>,
@@ -117,8 +112,6 @@ pub fn BranchFields(
     let can_remove = Signal::derive(move || step.with(can_remove_of));
     let outputs = Signal::derive(move || step.with(|step| step.outputs.clone()));
     let rows = use_presence_list(outputs, output_id_of, PresenceMode::Sync);
-    // The button that was pressed leaves with its row, so the focus goes to the one that adds a
-    // row.
     let remove = Callback::new(move |output_id: String| {
         on_remove.run(output_id);
         request_animation_frame(move || focus_add(add_ref));

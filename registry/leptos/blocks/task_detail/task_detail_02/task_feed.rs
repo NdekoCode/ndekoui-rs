@@ -20,12 +20,10 @@ use super::detail_model::{
 use super::motion_parts::height_presence_of;
 use super::task_glyphs::PersonAvatar;
 
-/// How long a new entry takes to open, after which it scrolls into view.
 const ENTER_MS: u64 = 200;
 
 const THREAD: &str = "relative before:absolute before:inset-y-4 before:start-3 before:hairline-l before:border-dashed before:border-foreground/15";
 
-/// A tab of the feed, with its name.
 #[derive(Clone, Copy)]
 struct FilterOption {
     id: FeedFilter,
@@ -72,7 +70,6 @@ fn scroll_behavior_of(should_reduce_motion: bool) -> ScrollBehavior {
     ScrollBehavior::Smooth
 }
 
-/// Scrolls the entry into view, as little as it takes.
 fn reveal(entry: &HtmlDivElement, behavior: ScrollBehavior) {
     let options = ScrollIntoViewOptions::new();
     options.set_block(ScrollLogicalPosition::Nearest);
@@ -84,7 +81,6 @@ fn is_fresh_of(fresh_item_id: &Option<String>, item_id: &str) -> bool {
     fresh_item_id.as_deref() == Some(item_id)
 }
 
-/// A comment: its author's face, name, time and words.
 #[component]
 fn CommentEntry(item: FeedItem) -> impl IntoView {
     let author = person_of(item.author_id);
@@ -105,7 +101,6 @@ fn CommentEntry(item: FeedItem) -> impl IntoView {
     }
 }
 
-/// A change: a small glyph, who made it, what it did and when.
 #[component]
 fn ChangeEntry(item: FeedItem, kind: ChangeKind) -> impl IntoView {
     let author = person_of(item.author_id);
@@ -134,8 +129,6 @@ fn entry_of(item: FeedItem) -> AnyView {
     }
 }
 
-/// One entry of a day, opening as it arrives; a comment just posted
-/// scrolls into view once open.
 #[component]
 fn FeedEntry(
     item: FeedItem,
@@ -147,7 +140,6 @@ fn FeedEntry(
     let presence = use_row_presence(presence, motion);
     let entry_ref = NodeRef::<html::Div>::new();
     let is_fresh = fresh_item_id.with_untracked(|fresh| is_fresh_of(fresh, &item.id));
-    // Effects run after mount, once the entry is in the page.
     Effect::new(move |_| {
         let Some(entry) = entry_ref.get() else {
             return;
@@ -182,8 +174,6 @@ fn items_of_day(groups: &[DayGroup], day: &str) -> Option<Vec<FeedItem>> {
     found.map(|group| group.items.clone())
 }
 
-/// The day's items as the feed has them now, or as they last were while
-/// the day leaves.
 fn kept_items_of(
     found: Option<Vec<FeedItem>>,
     previous: Option<&Vec<FeedItem>>,
@@ -198,8 +188,6 @@ fn kept_items_of(
     first.to_vec()
 }
 
-/// A day of the feed, under its label, with the dashed thread its entries
-/// hang from.
 #[component]
 fn DayGroupBlock(
     first: DayGroup,
@@ -232,8 +220,6 @@ fn DayGroupBlock(
     }
 }
 
-/// The feed under one filter. It is drawn anew when the filter changes, so
-/// its days start at rest, as React's keyed pane.
 #[component]
 fn FeedPane(
     filter: FeedFilter,
@@ -275,8 +261,6 @@ fn filter_tab_of(option: FilterOption, counts: Signal<FeedCounts>) -> impl IntoV
     }
 }
 
-/// The task's activity: comments and changes by day, filtered by a
-/// segmented switch whose counts roll, with what goes under it.
 #[component]
 pub fn TaskFeed(
     #[prop(into)] items: Signal<Vec<FeedItem>>,

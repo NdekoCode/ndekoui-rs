@@ -85,7 +85,6 @@ fn step_ids_of(plan: &[PlanStep]) -> Vec<String> {
     ids.collect()
 }
 
-/// The step with `id` as the run has it now.
 fn step_in(plan: &[PlanStep], id: &str) -> PlanStep {
     let found = plan.iter().find(|step| step.id == id);
     found.cloned().unwrap_or_default()
@@ -95,7 +94,6 @@ fn key_of_call(call: &ToolCall) -> String {
     call.id.clone()
 }
 
-/// The call as the run has it now, or as it was when it left.
 fn current_call_of(calls: &[ToolCall], fallback: &ToolCall) -> ToolCall {
     let found = calls.iter().find(|call| call.id == fallback.id);
     let current = found.unwrap_or(fallback);
@@ -116,7 +114,6 @@ fn step_glyph_of(status: StepStatus) -> AnyView {
     view! { <span class="hairline-ring ring-foreground/25 size-3.5 rounded-full" /> }.into_any()
 }
 
-/// One step of the plan; its glyph swaps as its status moves on.
 #[component]
 fn PlanRow(step_id: String, plan: Signal<Vec<PlanStep>>) -> impl IntoView {
     let step = Memo::new(move |_| plan.with(|plan| step_in(plan, &step_id)));
@@ -139,8 +136,6 @@ fn PlanRow(step_id: String, plan: Signal<Vec<PlanStep>>) -> impl IntoView {
     }
 }
 
-/// A tool call, entering, at rest or leaving. What it found unfolds under
-/// it once it is done; its time sits in a box of its own width.
 #[component]
 fn CallItem(
     fallback: ToolCall,
@@ -184,9 +179,6 @@ fn CallItem(
     }
 }
 
-/// A small run of the agent, playing beside the hero: the plan ticks while
-/// two tools are called and their results unfold, under the ink of a run in
-/// progress. Clicking in it lets the run end; Replay starts it again.
 #[component]
 pub fn LiveRun() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

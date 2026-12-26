@@ -117,7 +117,6 @@ fn account_of(account: &Account) -> impl IntoView + use<> {
     }
 }
 
-/// Accounts with a status and a balance total in the footer.
 #[component]
 pub fn Table01() -> impl IntoView {
     let total_balance = total_balance_of(ACCOUNTS);

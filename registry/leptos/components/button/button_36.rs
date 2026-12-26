@@ -5,7 +5,6 @@ use crate::components::ui::button::{Button, ButtonSize};
 
 const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
 
-/// A primary sign in joined to a QR code button.
 #[component]
 pub fn Button36() -> impl IntoView {
     view! {

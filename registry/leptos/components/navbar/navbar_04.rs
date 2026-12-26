@@ -40,8 +40,6 @@ fn CartCount(count: usize) -> impl IntoView {
     view! { <span class="text-primary-foreground/60 text-xs tabular-nums">{count}</span> }
 }
 
-/// A shop's navbar: links, a search that widens from its button, sign-in
-/// and the cart with its count.
 #[component]
 pub fn Navbar04() -> impl IntoView {
     let (active_label, navigate) = use_active_link("");

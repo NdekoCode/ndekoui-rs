@@ -5,9 +5,6 @@ use super::data::{FIELDS, FieldId, LINE_ITEMS, LineItem, field_of};
 
 const BOX: &str = "hairline-ring focus-visible:ring-ring -mx-1 cursor-pointer rounded-sm px-1 text-start font-medium transition-[background-color,box-shadow] duration-200 outline-none focus-visible:ring-2";
 
-/// What every value on the page shares: the pointed field, how many fields
-/// were read so far (their boxes are marked on the page), and the
-/// pointer's moves.
 #[derive(Clone, Copy)]
 pub struct PointHandlers {
     pub active_id: Signal<Option<FieldId>>,
@@ -31,8 +28,6 @@ fn is_read_of(id: FieldId, shown: usize) -> bool {
     read.any(|field| field.id == id)
 }
 
-/// A value on the page. It lights with its row in the list, whichever of
-/// the two is pointed at.
 #[component]
 fn ValueBox(
     id: FieldId,
@@ -67,13 +62,11 @@ fn ValueBox(
     }
 }
 
-/// The small label under a value on the scanned page.
 #[component]
 fn Caption(text: &'static str) -> impl IntoView {
     view! { <span class="text-muted-foreground">{text}</span> }
 }
 
-/// The order's first page: its number and date, the parties and the lines.
 #[component]
 fn FirstPage(handlers: PointHandlers) -> impl IntoView {
     view! {
@@ -128,7 +121,6 @@ fn line_item_row(item: &'static LineItem) -> impl IntoView {
     }
 }
 
-/// The order's second page: the total, the payment terms and the delivery date.
 #[component]
 fn SecondPage(handlers: PointHandlers) -> impl IntoView {
     let rows = LINE_ITEMS.iter().map(line_item_row).collect_view();
@@ -180,7 +172,6 @@ fn SecondPage(handlers: PointHandlers) -> impl IntoView {
     }
 }
 
-/// The page of the purchase order the viewer shows.
 #[component]
 pub fn DocumentPage(page: Signal<u8>, handlers: PointHandlers) -> impl IntoView {
     view! {

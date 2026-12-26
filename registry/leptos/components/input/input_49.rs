@@ -5,7 +5,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A card expiry date that writes itself as `MM / YY`.
 #[component]
 pub fn Input49() -> impl IntoView {
     let id = use_id();

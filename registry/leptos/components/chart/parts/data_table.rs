@@ -3,13 +3,10 @@ use leptos::prelude::*;
 #[derive(Clone, Debug, PartialEq)]
 pub struct DataRow {
     pub id: String,
-    /// The heading of the row: a day, a category, a step.
     pub label: String,
     pub cells: Vec<String>,
 }
 
-/// No text at all for an empty one: Leptos writes an empty text as a space
-/// on the server, React writes nothing.
 fn text_or_nothing(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -17,14 +14,10 @@ fn text_or_nothing(text: String) -> Option<String> {
     Some(text)
 }
 
-/// The numbers a chart draws, as a table for screen readers. It is taken out of the flow, so the
-/// piece it sits in has to be positioned.
 #[component]
 pub fn DataTable(
     #[prop(into)] caption: Signal<String>,
-    /// The heading of the label column first, then one per cell.
-    #[prop(into)]
-    columns: Signal<Vec<String>>,
+    #[prop(into)] columns: Signal<Vec<String>>,
     #[prop(into)] rows: Signal<Vec<DataRow>>,
 ) -> impl IntoView {
     let headings = move || {

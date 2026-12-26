@@ -13,7 +13,6 @@ const DEFAULT_DISTANCE: f64 = 80.0;
 
 const DEFAULT_MAX_VISIBLE: usize = 5;
 
-/// How long an image stays when `lifetime` is not given, in milliseconds.
 const DEFAULT_LIFETIME: u64 = 900;
 
 const EASE_OUT_STRONG: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
@@ -31,23 +30,18 @@ const ROOT_CLASS: &str = "relative isolate overflow-hidden";
 
 const IMAGE_CLASS: &str = "h-40 w-32 max-w-none -translate-x-1/2 -translate-y-1/2 rounded-lg object-cover shadow-[0_1px_2px_rgb(0_0_0/0.08)]";
 
-/// An image the trail draws.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageTrailImage {
     pub src: String,
 }
 
-/// Where the trail stands.
 #[derive(Default)]
 struct TrailState {
-    /// Where the last image was dropped, until the pointer leaves.
     last: Option<(f64, f64)>,
     spawn_count: usize,
-    /// What retires the image of each slot.
     timers: HashMap<usize, Timer>,
 }
 
-/// Twice the images shown at once: a leaving image keeps its slot.
 fn slot_count_of(max_visible: usize) -> usize {
     max_visible * 2
 }
@@ -61,7 +55,6 @@ fn has_moved_far_enough(last: Option<(f64, f64)>, x: f64, y: f64, distance: f64)
     across.hypot(down) >= distance
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
@@ -73,7 +66,6 @@ fn set_property(object: &JsValue, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// Plays `keyframes`, written as JSON, and holds the last one.
 fn play(slot: &Element, keyframes: &str, duration_ms: f64) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -94,7 +86,6 @@ fn retire(slot: &Element) {
     play(slot, EXIT_KEYFRAMES, EXIT_MS);
 }
 
-/// Cancels what the slot plays: it is hidden again.
 fn settle(slot: &Element) {
     let Some(get_animations) = method_of(slot, "getAnimations") else {
         return;
@@ -137,43 +128,22 @@ fn preload(images: &[ImageTrailImage]) {
     }
 }
 
-/// Images dropped behind the pointer as it crosses the area, each leaving
-/// after a while or once enough others follow. Touch and reduced motion
-/// draw none.
 #[component]
 pub fn ImageTrail(
-    /// The images, in the order the trail draws them.
-    #[prop(into)]
-    images: Signal<Vec<ImageTrailImage>>,
-    /// What the area shows over the trail.
-    #[prop(optional)]
-    children: Option<Children>,
-    /// Classes of the area.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Classes of each image, such as its size.
-    #[prop(into, optional)]
-    image_class: MaybeProp<String>,
-    /// How far the pointer moves between two images, in pixels.
-    #[prop(into, default = Signal::stored(DEFAULT_DISTANCE))]
-    distance: Signal<f64>,
-    /// The most images shown at once.
-    #[prop(into, default = Signal::stored(DEFAULT_MAX_VISIBLE))]
-    max_visible: Signal<usize>,
-    /// How long each image stays, in milliseconds.
-    #[prop(into, default = Signal::stored(DEFAULT_LIFETIME))]
-    lifetime: Signal<u64>,
-    /// Keeps the last images where they landed.
-    #[prop(into, optional)]
-    persist: Signal<bool>,
+    #[prop(into)] images: Signal<Vec<ImageTrailImage>>,
+    #[prop(optional)] children: Option<Children>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] image_class: MaybeProp<String>,
+    #[prop(into, default = Signal::stored(DEFAULT_DISTANCE))] distance: Signal<f64>,
+    #[prop(into, default = Signal::stored(DEFAULT_MAX_VISIBLE))] max_visible: Signal<usize>,
+    #[prop(into, default = Signal::stored(DEFAULT_LIFETIME))] lifetime: Signal<u64>,
+    #[prop(into, optional)] persist: Signal<bool>,
 ) -> impl IntoView {
     let container = NodeRef::<Div>::new();
     let layer = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let state = StoredValue::new(TrailState::default());
     let slot_count = Memo::new(move |_| slot_count_of(max_visible.get()));
-    // Starts the trail afresh each time what it follows changes. Effects
-    // run after mount, and never on the server.
     Effect::new(move |_| {
         distance.track();
         lifetime.track();
@@ -222,7 +192,6 @@ pub fn ImageTrail(
             let image = &images[spawn_index % images.len()];
             image.src.clone()
         });
-        // The slot's last image has nothing left to wait for.
         let waiting = state
             .try_update_value(|state| state.timers.remove(&slot_index))
             .flatten();

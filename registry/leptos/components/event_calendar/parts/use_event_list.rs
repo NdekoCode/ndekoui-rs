@@ -1,11 +1,7 @@
-//! The events kept in local state.
-
 use leptos::prelude::*;
 
 use super::types::CalendarEvent;
 
-/// Events and the three changes the calendar makes to them. `use_event_list`
-/// keeps them in local state; a parent that filters them passes its own.
 #[derive(Clone, Copy)]
 pub struct EventList {
     pub events: Signal<Vec<CalendarEvent>>,
@@ -22,7 +18,6 @@ fn replace_event(events: &mut [CalendarEvent], updated_event: CalendarEvent) {
     }
 }
 
-/// The events `initial_events` builds, kept in local state.
 pub fn use_event_list(initial_events: fn() -> Vec<CalendarEvent>) -> EventList {
     let events = RwSignal::new(initial_events());
     let add = Callback::new(move |event: CalendarEvent| {

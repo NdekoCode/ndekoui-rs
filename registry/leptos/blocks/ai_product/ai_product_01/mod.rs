@@ -67,10 +67,6 @@ fn tab_class_of(is_pressed: bool) -> String {
     ])
 }
 
-/// A workspace's usage page: the credits used in the period against the
-/// limit, split by model, with a notice to upgrade near the limit, the
-/// credits over time and the plan's other limits. The demonstration walks
-/// the three periods.
 #[component]
 pub fn AiProduct01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -132,8 +128,6 @@ pub fn AiProduct01() -> impl IntoView {
             </TabsTab>
         }
     };
-    // Each period draws a new chart, as React keys its bars by period, and
-    // the chart reads once whether its bars rise.
     let chart = move || {
         let current = shown.get();
         let figures = usage.get();

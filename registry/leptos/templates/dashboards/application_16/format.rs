@@ -26,7 +26,6 @@ pub const COMPACT_FORMAT: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// `value` written with `options`, as `Intl.NumberFormat('en-US', options)` writes it.
 pub fn format_with(options: &NumberFormatOptions, value: f64) -> String {
     let format = NumberFormat::new(NumberLocale::EnUs, options);
     let Ok(format) = format else {
@@ -44,7 +43,6 @@ pub fn percent_of(share: f64) -> f64 {
     percent.round()
 }
 
-/// A start at zero has no percentage to grow from: it reads as no change.
 pub fn percent_change_of(current: f64, previous: f64) -> f64 {
     if previous == 0.0 {
         return 0.0;

@@ -46,7 +46,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A segmented column of tabs next to a content card.
 #[component]
 pub fn Tabs17() -> impl IntoView {
     let tabs = move || {

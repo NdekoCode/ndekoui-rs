@@ -13,7 +13,6 @@ const LINK: &str = concat!(
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25",
 );
 
-/// The error notice with a link to the reason.
 #[component]
 pub fn Notification06() -> impl IntoView {
     let is_visible = RwSignal::new(true);

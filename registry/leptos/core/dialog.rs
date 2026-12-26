@@ -15,7 +15,6 @@ use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
-/// How a dialog moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition = Transition::tween(0.2, EASE_OUT);
 
 const TRIGGER: &str = concat!(
@@ -36,16 +35,13 @@ const CLOSE: &str = concat!(
     "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-offset-2 disabled:pointer-events-none",
 );
 
-/// The looks of a dialog as it comes, rests and goes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DialogVariants {
     pub initial: Target,
     pub animate: Target,
-    /// Without one, the dialog goes at once.
     pub exit: Option<Target>,
 }
 
-/// The dialog grows a little as it fades in, and goes at once.
 impl Default for DialogVariants {
     fn default() -> Self {
         Self {
@@ -124,24 +120,13 @@ fn dialog_motion(
     motion
 }
 
-/// Groups the parts of a dialog, and holds whether it is open.
 #[component]
 pub fn Dialog(
-    /// The looks of the dialog as it comes, rests and goes.
-    #[prop(into, optional)]
-    variants: Signal<DialogVariants>,
-    /// How the dialog moves from one look to the next.
-    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))]
-    transition: Signal<Transition>,
-    /// Whether the dialog starts open.
-    #[prop(optional)]
-    default_open: bool,
-    /// Called with whether the dialog is open when it opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// Whether the dialog is open, for a dialog the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
+    #[prop(into, optional)] variants: Signal<DialogVariants>,
+    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))] transition: Signal<Transition>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
     children: Children,
 ) -> impl IntoView {
     let own_open = RwSignal::new(default_open);
@@ -166,7 +151,6 @@ pub fn Dialog(
     view! { <Provider value=context>{children()}</Provider> }
 }
 
-/// The button that opens the dialog.
 #[component]
 pub fn DialogTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -185,8 +169,6 @@ pub fn DialogTrigger(
     }
 }
 
-/// The dialog itself, a native modal `<dialog>` at the end of the page. A
-/// press on its backdrop and Escape close it.
 #[component]
 pub fn DialogContent(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -194,8 +176,6 @@ pub fn DialogContent(
 ) -> impl IntoView {
     let context = expect_context::<DialogContext>();
     let is_shown = RwSignal::new(false);
-    // Shown from an effect, so a dialog that starts open plays its entry.
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| is_shown.set(context.is_open.get()));
     let presence = use_presence(is_shown, context.motion);
     let children = StoredValue::new(children);
@@ -216,7 +196,6 @@ pub fn DialogContent(
     }
 }
 
-/// The native dialog, modal from the moment the page has it until it goes.
 #[component]
 fn Modal(
     class: Signal<String>,
@@ -226,7 +205,6 @@ fn Modal(
 ) -> impl IntoView {
     let context = expect_context::<DialogContext>();
     let dialog = NodeRef::<DialogTag>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(dialog) = dialog.get() else {
             return;
@@ -236,8 +214,6 @@ fn Modal(
         }
         let _ = dialog.show_modal();
     });
-    // Closed before the page loses it, so the focus goes back to where it
-    // was.
     on_cleanup(move || {
         let loaded = dialog.try_get_untracked();
         if let Some(dialog) = loaded.flatten() {
@@ -255,7 +231,6 @@ fn Modal(
             return;
         };
         let own: EventTarget = dialog.into();
-        // The backdrop belongs to the dialog's own element.
         let is_backdrop = event.target() == Some(own);
         if is_backdrop {
             context.set_open(false);
@@ -280,7 +255,6 @@ fn Modal(
     }
 }
 
-/// The title and the description, stacked.
 #[component]
 pub fn DialogHeader(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -294,7 +268,6 @@ pub fn DialogHeader(
     view! { <div class=header_class>{children()}</div> }
 }
 
-/// The dialog's title, which labels it.
 #[component]
 pub fn DialogTitle(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -313,7 +286,6 @@ pub fn DialogTitle(
     }
 }
 
-/// The dialog's description.
 #[component]
 pub fn DialogDescription(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -332,14 +304,11 @@ pub fn DialogDescription(
     }
 }
 
-/// The button in the corner that closes the dialog.
 #[component]
 pub fn DialogClose(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
-    /// What the button shows in place of the cross.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let context = expect_context::<DialogContext>();
     let close_class = move || {

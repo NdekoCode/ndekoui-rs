@@ -54,10 +54,6 @@ fn customer_of<FeatureByPerson: Fn(&str) + Copy + Send + Sync + 'static>(
     }
 }
 
-/// One customer at a time on the featured card over a wall of short sample
-/// quotes with their result chips: pick a quote, or let the block turn every
-/// few seconds, and the quote writes itself in word by word while the
-/// illustrative figure beside it rolls to that customer’s result.
 #[component]
 pub fn Testimonials05() -> impl IntoView {
     let featured_index = RwSignal::new(0);

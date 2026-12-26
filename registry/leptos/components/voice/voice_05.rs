@@ -50,10 +50,6 @@ fn state_words() -> Vec<String> {
     vec!["Idle".to_string(), "Listening".to_string()]
 }
 
-/// A ring of bars whose peak turns round while it is active, faster as the
-/// simulated voice gets louder. It rests while quiet, off screen and in a
-/// hidden tab, and stands on one frame under reduced motion. With a
-/// `label` it is an image for screen readers, else it is decorative.
 #[component]
 fn SoundRing(
     #[prop(into)] is_active: Signal<bool>,
@@ -96,8 +92,6 @@ fn SoundRing(
     }
 }
 
-/// A voice indicator: a ring of bars whose peak turns while it listens,
-/// shown alone, beside its state and inside a listen button.
 #[component]
 pub fn Voice05() -> impl IntoView {
     let is_active = RwSignal::new(true);

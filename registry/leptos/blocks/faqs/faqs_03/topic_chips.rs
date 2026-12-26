@@ -50,7 +50,6 @@ fn topic_item_of(
     }
 }
 
-/// The topics, one pressed at a time, each with the count of questions the search leaves in it.
 #[component]
 pub fn TopicChips(
     #[prop(into)] topic: Signal<&'static str>,

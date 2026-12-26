@@ -14,8 +14,6 @@ fn found_in(root: NodeRef<Div>, selector: &str) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// What takes the focus is often drawn by the very change that asks for it: a step that was just
-/// added, a sheet that opens. It is looked up once the page has been drawn again, inside the template only.
 pub fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || {
         let Some(target) = found_in(root, &selector) else {

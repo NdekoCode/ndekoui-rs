@@ -62,7 +62,6 @@ fn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     COLLAPSE_VARIANTS
 }
 
-/// A centred message and one button, with a dismiss cross.
 #[component]
 pub fn Banner08() -> impl IntoView {
     let is_visible = RwSignal::new(true);

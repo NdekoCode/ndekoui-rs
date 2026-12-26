@@ -12,11 +12,8 @@ use ndekoui_leptos::effect::{Timer, start_interval, start_timeout};
 
 use super::data::{GLANCES, Gaze};
 
-/// How far the eyes travel from the middle, in the units of the drawing:
-/// about three pixels on screen.
 const MAX_SHIFT: f64 = 2.0;
 
-/// A pointer this far from the face makes the eyes look as far as they go.
 const FULL_LOOK_PX: f64 = 220.0;
 
 const GLANCE_EVERY_MS: u64 = 1900;
@@ -35,7 +32,6 @@ const EYES: &str = "[data-eye]";
 
 fn gaze_toward(dx: f64, dy: f64) -> Gaze {
     let distance = dx.hypot(dy);
-    // A length is never below zero: this is the pointer on the centre.
     if distance <= 0.0 {
         return CENTRE;
     }
@@ -48,7 +44,6 @@ fn gaze_toward(dx: f64, dy: f64) -> Gaze {
     Gaze { x, y }
 }
 
-/// Writes the look to the drawing's two custom properties.
 fn look(face: &SvgElement, gaze: Gaze) {
     let shift_x = gaze.x * MAX_SHIFT;
     let shift_y = gaze.y * MAX_SHIFT;
@@ -64,8 +59,6 @@ fn set_value(object: &Object, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// Squeezes one eye shut and open again through the page's animation
-/// engine.
 fn blink(eye: &JsValue) {
     let keyframes = Array::new();
     for scale in BLINK_SCALES {
@@ -99,7 +92,6 @@ fn close_eyes(face: &SvgElement) {
     }
 }
 
-/// What the eyes follow while the face is active.
 struct Gazing {
     face: SvgElement,
     is_following: bool,
@@ -147,7 +139,6 @@ fn pointer_left(gazing: &SharedGazing) {
     look(&state.face, CENTRE);
 }
 
-/// Looks at the next place of the round, unless a pointer leads the eyes.
 fn glance(gazing: &SharedGazing) {
     let mut state = gazing.borrow_mut();
     if state.is_following {
@@ -175,8 +166,6 @@ fn blink_and_wait(gazing: &SharedGazing) {
     blink_sometimes(gazing);
 }
 
-/// The listeners and timers of an active face. Dropping it ends them and
-/// brings the eyes back to the middle.
 struct GazeWatch {
     gazing: SharedGazing,
     on_move: Option<WindowListenerHandle>,
@@ -247,17 +236,11 @@ impl Drop for GazeWatch {
     }
 }
 
-/// Turns the eyes of the drawing toward the pointer while `is_active`
-/// holds. With no pointer they glance about on their own, and they blink
-/// now and then. The look is written to two custom properties of the
-/// drawing, never through a signal, so a moving pointer renders nothing.
 pub fn use_gaze(face: NodeRef<svg::Svg>, is_active: Signal<bool>) {
     let watch = StoredValue::new_local(None::<GazeWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let should_gaze = is_active.get();
         let loaded = face.get();
-        // Setting a new value drops the last watch, which stops it.
         watch.set_value(None);
         if !should_gaze {
             return;

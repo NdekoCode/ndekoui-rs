@@ -25,20 +25,12 @@ fn glyph_of(is_copied: bool) -> AnyView {
     view! { <CopyIcon /> }.into_any()
 }
 
-/// A button that copies a text and says so for a moment, its icon and its
-/// label swapping to "Copied".
 #[component]
 pub fn CopyLabelButton(
     #[prop(into)] text: Signal<String>,
-    /// What the button copies, as an action: "Copy query".
     label: &'static str,
-    /// Shows "Copied" for a demonstration that presses the button, without
-    /// touching the clipboard.
-    #[prop(into, optional)]
-    is_copied: Signal<bool>,
-    /// Shows the button held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_pressed: Signal<bool>,
+    #[prop(into, optional)] is_copied: Signal<bool>,
+    #[prop(into, optional)] is_pressed: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let own_copied = RwSignal::new(false);

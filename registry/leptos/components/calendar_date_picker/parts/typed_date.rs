@@ -1,6 +1,3 @@
-//! Dates read from what a person types: `next fri 3pm`, `in 3 days`,
-//! `14 nov`, `2026-11-14` or `14/11`.
-
 use ndekoui_leptos::date::CalendarDate;
 use ndekoui_leptos::day_picker::label_weekday;
 
@@ -58,7 +55,6 @@ const ORDINAL_SUFFIXES: [&str; 4] = ["st", "nd", "rd", "th"];
 
 const NUMERIC_SEPARATORS: [char; 3] = ['.', '/', '-'];
 
-/// A month or weekday name reads from its first three letters on.
 const SHORTEST_NAME: usize = 3;
 
 const DAYS_PER_WEEK: u32 = 7;
@@ -74,15 +70,10 @@ const NOON: Clock = Clock {
     minutes: 0,
 };
 
-/// A two digit year is one of this century.
 const CENTURY: i32 = 2000;
 
-/// JavaScript's `Date` reads a year under 100 as 1900 on, so such a date
-/// never matches what was typed.
 const FIRST_FULL_YEAR: i32 = 100;
 
-/// The days JavaScript's `Date` reaches from today; a reach beyond it reads
-/// as nothing.
 pub const LONGEST_REACH_DAYS: i64 = 100_000_000;
 
 const DAYS_PER_UNIT_DAY: i64 = 1;
@@ -93,34 +84,26 @@ const DAYS_PER_UNIT_MONTH: i64 = 31;
 
 const DAYS_PER_UNIT_YEAR: i64 = 366;
 
-/// A time of the day.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Clock {
     pub hours: u32,
     pub minutes: u32,
 }
 
-/// A day read from the text, with its time when one was typed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TypedDate {
     pub date: CalendarDate,
     pub clock: Option<Clock>,
 }
 
-/// What reading the text needs.
 #[derive(Clone, Copy)]
 pub struct TypedDateOptions {
     pub today: CalendarDate,
     pub with_time: bool,
-    /// Which of day and month comes first in numbers such as 14/11.
     pub is_day_first: bool,
-    /// Whether a date with no year lands the last time it came round
-    /// rather than the next time it comes round, as React's
-    /// `direction: 'past'`.
     pub looks_back: bool,
 }
 
-/// What the text reads as.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TypedDateReading {
     Empty,
@@ -128,34 +111,28 @@ pub enum TypedDateReading {
     Ready(TypedDate),
 }
 
-/// Where a match starts and ends in the text, in characters.
 #[derive(Clone, Copy)]
 struct Span {
     start: usize,
     end: usize,
 }
 
-/// A time the text holds, and the clock it reads as: none for a time that
-/// cannot be, such as `13pm`.
 struct FoundTime {
     span: Span,
     clock: Option<Clock>,
 }
 
-/// The text without its time, the time, and whether the time is broken.
 struct TimeSplit {
     rest: String,
     clock: Option<Clock>,
     is_broken: bool,
 }
 
-/// A day and a month (1 for January), in no order yet.
 struct DayAndMonth {
     day: u32,
     month: u32,
 }
 
-/// Single spaces between words, none around them.
 fn collapsed(text: &str) -> String {
     let words: Vec<&str> = text.split_whitespace().collect();
     words.join(" ")
@@ -174,7 +151,6 @@ fn is_word_character(character: char) -> bool {
     is_letter_or_digit || is_underscore
 }
 
-/// Whether a word starts at `index`, as `\b` before a word character.
 fn starts_word(characters: &[char], index: usize) -> bool {
     if index == 0 {
         return true;
@@ -183,8 +159,6 @@ fn starts_word(characters: &[char], index: usize) -> bool {
     !is_word_character(before)
 }
 
-/// Whether a word ends right before `index`, as `\b` after a word
-/// character.
 fn ends_word(characters: &[char], index: usize) -> bool {
     let Some(after) = characters.get(index) else {
         return true;
@@ -213,7 +187,6 @@ fn after_spaces(characters: &[char], index: usize) -> usize {
     next
 }
 
-/// Past an `at ` that leads a time, as `(?:at\s+)?`.
 fn after_at(characters: &[char], index: usize) -> usize {
     let has_at = has_text_at(characters, index, "at");
     if !has_at {
@@ -228,7 +201,6 @@ fn after_at(characters: &[char], index: usize) -> usize {
     next
 }
 
-/// Up to `most` digits from `index`, and where they stop.
 fn digits_at(characters: &[char], index: usize, most: usize) -> (String, usize) {
     let mut digits = String::new();
     let mut next = index;
@@ -243,7 +215,6 @@ fn digits_at(characters: &[char], index: usize, most: usize) -> (String, usize) 
     (digits, next)
 }
 
-/// `:30` after an hour, and where it stops.
 fn minutes_at(characters: &[char], index: usize) -> (Option<String>, usize) {
     let has_colon = characters.get(index) == Some(&':');
     if !has_colon {
@@ -258,7 +229,6 @@ fn minutes_at(characters: &[char], index: usize) -> (Option<String>, usize) {
     (Some(minutes), next)
 }
 
-/// Whether `am` or `pm` stands at `index`: true for `pm`.
 fn meridiem_at(characters: &[char], index: usize) -> Option<bool> {
     let is_am = has_text_at(characters, index, "am");
     if is_am {
@@ -309,7 +279,6 @@ fn clock_of(hours_text: &str, minutes_text: &str) -> Option<Clock> {
     Some(Clock { hours, minutes })
 }
 
-/// `3pm`, `at 3:30 pm`, as `\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b`.
 fn meridiem_time_at(characters: &[char], start: usize) -> Option<FoundTime> {
     let is_word_start = starts_word(characters, start);
     if !is_word_start {
@@ -334,7 +303,6 @@ fn meridiem_time_at(characters: &[char], start: usize) -> Option<FoundTime> {
     Some(FoundTime { span, clock })
 }
 
-/// `15:30`, `at 9:05`, as `\b(?:at\s+)?(\d{1,2}):(\d{2})\b`.
 fn clock_time_at(characters: &[char], start: usize) -> Option<FoundTime> {
     let is_word_start = starts_word(characters, start);
     if !is_word_start {
@@ -356,7 +324,6 @@ fn clock_time_at(characters: &[char], start: usize) -> Option<FoundTime> {
     Some(FoundTime { span, clock })
 }
 
-/// `noon`, `at noon`, as `\b(?:at\s+)?noon\b`.
 fn noon_at(characters: &[char], start: usize) -> Option<FoundTime> {
     let is_word_start = starts_word(characters, start);
     if !is_word_start {
@@ -379,7 +346,6 @@ fn noon_at(characters: &[char], start: usize) -> Option<FoundTime> {
     })
 }
 
-/// The first place `find` matches, as `String.match` finds it.
 fn first_match(
     characters: &[char],
     find: fn(&[char], usize) -> Option<FoundTime>,
@@ -431,7 +397,6 @@ fn is_digit_t_digit(characters: &[char], index: usize) -> bool {
     starts_with_digit && has_t && ends_with_digit
 }
 
-/// `14t15` becomes `14 15`, as `/(\d)t(\d)/g` replaces it.
 fn split_digit_t_digit(text: &str) -> String {
     let characters: Vec<char> = text.chars().collect();
     let mut spaced = String::new();
@@ -451,7 +416,6 @@ fn split_digit_t_digit(text: &str) -> String {
     spaced
 }
 
-/// Lower case, commas as spaces, single spaces.
 fn normalized(text: &str) -> String {
     let lower = text.to_lowercase();
     let without_commas = lower.replace(',', " ");
@@ -472,8 +436,6 @@ pub fn has_digits_only(text: &str, length: usize) -> bool {
     is_length && is_digits
 }
 
-/// The date, none when it does not exist (31 April) or when JavaScript
-/// would read its year as 1900 on.
 fn date_of_parts(year: i32, month: u32, day: u32) -> Option<CalendarDate> {
     let is_short_year = (0..FIRST_FULL_YEAR).contains(&year);
     if is_short_year {
@@ -482,8 +444,6 @@ fn date_of_parts(year: i32, month: u32, day: u32) -> Option<CalendarDate> {
     CalendarDate::new(year, month, day)
 }
 
-/// With no year, `14 dec` typed in November means last year when the
-/// field looks back in time.
 fn with_past_year(
     this_years_date: CalendarDate,
     month: u32,
@@ -498,8 +458,6 @@ fn with_past_year(
     date_of_parts(last_year, month, day)
 }
 
-/// With no year, `14 nov` typed in December means next year, unless the
-/// field looks back in time.
 fn with_nearest_year(
     month: u32,
     day: u32,
@@ -519,7 +477,6 @@ fn with_nearest_year(
     date_of_parts(next_year, month, day)
 }
 
-/// The month a word starts (`nov`), from 1 for January.
 pub fn month_number_of(word: &str) -> Option<u32> {
     let length = word.chars().count();
     if length < SHORTEST_NAME {
@@ -530,7 +487,6 @@ pub fn month_number_of(word: &str) -> Option<u32> {
     Some(month_index + 1)
 }
 
-/// The weekday a word starts (`fri`), 0 for Sunday.
 fn weekday_index_of(word: &str) -> Option<u32> {
     let length = word.chars().count();
     if length < SHORTEST_NAME {
@@ -541,7 +497,6 @@ fn weekday_index_of(word: &str) -> Option<u32> {
     Some(weekday)
 }
 
-/// `14` or `14th`.
 fn day_number_of(word: &str) -> Option<u32> {
     for suffix in ORDINAL_SUFFIXES {
         let Some(digits) = word.strip_suffix(suffix) else {
@@ -559,7 +514,6 @@ fn day_number_of(word: &str) -> Option<u32> {
     Some(number_of(word))
 }
 
-/// The next `weekday` from `today`, today itself unless `is_next`.
 pub fn weekday_date_of(today: CalendarDate, weekday: u32, is_next: bool) -> CalendarDate {
     let today_weekday = today.weekday();
     let ahead = weekday + DAYS_PER_WEEK;
@@ -587,8 +541,6 @@ pub fn days_per_unit_of(unit: &str) -> i64 {
     DAYS_PER_UNIT_DAY
 }
 
-/// `in 3 days`, as `^in (\d+) (days?|d|weeks?|w|months?|years?|y)$`:
-/// the amount and the unit.
 fn relative_parts_of(text: &str) -> Option<(&str, &str)> {
     let words: Vec<&str> = text.split(' ').collect();
     let [lead, amount, unit] = words.as_slice() else {
@@ -637,7 +589,6 @@ fn keyword_date_of(text: &str, today: CalendarDate) -> Option<CalendarDate> {
     Some(date)
 }
 
-/// `fri`, `this fri`, `next fri`, `on fri`.
 fn weekday_phrase_date_of(text: &str, today: CalendarDate) -> Option<CalendarDate> {
     let words: Vec<&str> = text.split(' ').collect();
     let (word, leads) = words.split_last()?;
@@ -651,7 +602,6 @@ fn weekday_phrase_date_of(text: &str, today: CalendarDate) -> Option<CalendarDat
     Some(weekday_date_of(today, weekday, is_next))
 }
 
-/// `2026-11-14`, as `^(\d{4})-(\d{1,2})-(\d{1,2})$`.
 fn iso_parts_of(text: &str) -> Option<(i32, u32, u32)> {
     let pieces: Vec<&str> = text.split('-').collect();
     let [year, month, day] = pieces.as_slice() else {
@@ -676,9 +626,6 @@ fn is_numeric_year(text: &str) -> bool {
     is_long || is_short
 }
 
-/// `14/11`, `14.11.26`, as
-/// `^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}|\d{2}))?$`: the two numbers and
-/// the year as typed.
 fn numeric_parts_of(text: &str) -> Option<(u32, u32, Option<&str>)> {
     let pieces: Vec<&str> = text.split(NUMERIC_SEPARATORS).collect();
     let (first, second, year) = match pieces.as_slice() {
@@ -698,8 +645,6 @@ fn numeric_parts_of(text: &str) -> Option<(u32, u32, Option<&str>)> {
     Some((first_number, second_number, year))
 }
 
-/// A month that cannot be one (14/11 read month first) is taken the other
-/// way round.
 fn day_and_month_of(first: u32, second: u32, is_day_first: bool) -> DayAndMonth {
     let mut ordered = DayAndMonth {
         day: second,
@@ -723,7 +668,6 @@ fn day_and_month_of(first: u32, second: u32, is_day_first: bool) -> DayAndMonth 
     ordered
 }
 
-/// The year typed: `26` is 2026; none when it is not a number.
 fn full_year_of(raw_year: &str) -> Option<i32> {
     let year: i32 = raw_year.parse().ok()?;
     let is_short = raw_year.len() == 2;
@@ -746,7 +690,6 @@ fn date_parts_date_of(
     date_of_parts(year, month, day)
 }
 
-/// `14 nov`, `nov 14th`, `14th of nov 2026`.
 fn month_name_date_of(text: &str, options: TypedDateOptions) -> Option<CalendarDate> {
     let words: Vec<&str> = text.split(' ').filter(|word| *word != "of").collect();
     let (first, second, third) = match words.as_slice() {
@@ -790,7 +733,6 @@ fn date_of_text(text: &str, options: TypedDateOptions) -> Option<CalendarDate> {
     month_name_date_of(text, options)
 }
 
-/// Reads `text` as a day, with a time when `with_time` allows one.
 pub fn read_typed_date(text: &str, options: TypedDateOptions) -> TypedDateReading {
     let clean = normalized(text);
     if clean.is_empty() {
@@ -819,18 +761,15 @@ fn month_label_of(date: CalendarDate) -> &'static str {
     MONTH_LABELS[index as usize]
 }
 
-/// `MMM`: `Nov`.
 pub fn short_month_label_of(date: CalendarDate) -> &'static str {
     let index = date.month() - 1;
     SHORT_MONTH_LABELS[index as usize]
 }
 
-/// `HH:mm`: `15:00`.
 fn clock_text_of(clock: Clock) -> String {
     format!("{:02}:{:02}", clock.hours, clock.minutes)
 }
 
-/// The day's text followed by its time, when it has one.
 fn with_clock_text(day: String, clock: Option<Clock>) -> String {
     let Some(clock) = clock else {
         return day;
@@ -839,8 +778,6 @@ fn with_clock_text(day: String, clock: Option<Clock>) -> String {
     format!("{day}, {time}")
 }
 
-/// `EEEE d MMMM`, with the year (`y`) when it is not this year:
-/// `Friday 20 November, 15:00`.
 pub fn describe_typed_date(value: TypedDate, today: CalendarDate) -> String {
     let date = value.date;
     let weekday = label_weekday(date);
@@ -855,7 +792,6 @@ pub fn describe_typed_date(value: TypedDate, today: CalendarDate) -> String {
     with_clock_text(phrase, value.clock)
 }
 
-/// `d MMM y`, as the field writes a date back: `20 Nov 2026, 15:00`.
 pub fn format_typed_date(value: TypedDate) -> String {
     let date = value.date;
     let day = date.day();

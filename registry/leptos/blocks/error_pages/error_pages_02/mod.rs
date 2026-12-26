@@ -50,12 +50,10 @@ const SUPPORT_LINK: &str =
 
 const PANEL: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] flex flex-col gap-1 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// `NUDGE`: motion's `x` keyframes, played once over 0.32 seconds.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"ease-in-out"},{"transform":"translateX(-4px)","easing":"ease-in-out"},{"transform":"translateX(4px)","easing":"ease-in-out"},{"transform":"translateX(-2px)","easing":"ease-in-out"},{"transform":"translateX(0px)"}]"#;
 
 const NUDGE_TIMING: &str = r#"{"duration":320}"#;
 
-/// The buttons of the page, each in its own place of the row.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Action {
     Retry,
@@ -106,7 +104,6 @@ fn code_line_of(state: &ServerState) -> String {
     format!("Error 500 · tried {tries} times")
 }
 
-/// `@starting-style` also plays when the page loads, so the lead fades in only once it replaced another.
 fn lead_entrance_of(has_changed: bool) -> &'static str {
     if has_changed {
         return "transition-opacity duration-200 starting:opacity-0";
@@ -128,7 +125,6 @@ fn actions_of(is_recovered: bool) -> Vec<Action> {
     vec![Action::Retry, Action::Dashboard]
 }
 
-/// Whether the value has changed once since the first render.
 fn use_has_changed(value: Memo<&'static str>) -> Memo<bool> {
     let first_value = value.get_untracked();
     Memo::new(move |had_changed: Option<&bool>| {
@@ -138,7 +134,6 @@ fn use_has_changed(value: Memo<&'static str>) -> Memo<bool> {
     })
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -156,12 +151,10 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// The row of the button a person pressed shakes its head once when a retry fails.
 fn use_nudge_on_failure(failures: Memo<i32>) -> NodeRef<Div> {
     let row = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let seen_failures = StoredValue::new(failures.get_untracked());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let count = failures.get();
         let is_still = should_reduce_motion.get();
@@ -179,7 +172,6 @@ fn use_nudge_on_failure(failures: Memo<i32>) -> NodeRef<Div> {
     row
 }
 
-/// Whether the element `selector` finds in the block holds the focus.
 fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     let Some(root) = root.get_untracked() else {
         return false;
@@ -192,7 +184,6 @@ fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     active == Some(found)
 }
 
-/// Puts the focus on the element `selector` finds in the block.
 fn focus_in(root: NodeRef<Div>, selector: &str) {
     let Some(root) = root.get_untracked() else {
         return;
@@ -277,7 +268,6 @@ fn action_view_of(
     }
 }
 
-/// One button of the row, rising in and out of its place.
 #[component]
 fn ActionSlot(
     action: Action,
@@ -296,9 +286,6 @@ fn ActionSlot(
     }
 }
 
-/// A 500 with Try again, the status of the service and an error ID that copies with a check:
-/// Try again morphs into Retrying while the lights of the failing server run, falls back with a
-/// nudge the first time and turns them green on the second.
 #[component]
 pub fn ErrorPages02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -327,8 +314,6 @@ pub fn ErrorPages02() -> impl IntoView {
     let can_replay = Signal::derive(move || is_finished.get() && !is_autoplaying.get());
     let presence = Signal::derive(move || rise_presence_of(should_reduce_motion.get()));
     use_kept_height(root);
-    // The server answers a retry on its own, whoever pressed. When the page comes back, the
-    // button that held the focus leaves, so the focus goes to Continue.
     Effect::new(move |_| {
         if !is_retrying.get() {
             return;

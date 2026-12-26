@@ -27,7 +27,6 @@ const TEAM_SIZE: usize = 5;
 
 const STACK_LIMIT: usize = 4;
 
-/// motion's transition for a `layout` change when the element names none.
 const STACK_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const OUTSIDE_THE_TEAM: [Person; 3] = [
@@ -67,7 +66,6 @@ const SEARCH_GLYPH: &str =
 
 const NOTE: &str = "text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs sm:mr-auto";
 
-/// The people of the workspace outside the team, then the ones outside it.
 fn directory_people() -> Vec<Person> {
     let in_workspace = PEOPLE[TEAM_SIZE..].iter();
     let everyone = in_workspace.chain(OUTSIDE_THE_TEAM.iter());
@@ -411,8 +409,6 @@ fn AddMembersContent() -> impl IntoView {
     }
 }
 
-/// Adding workspace people to a team: a search, a stack of the people
-/// picked, and the list, whose added people collapse out.
 #[component]
 pub fn Modal08() -> impl IntoView {
     view! {

@@ -75,7 +75,6 @@ struct Invitation {
     line: String,
 }
 
-/// A summary line under the field: how many addresses are in a state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct SummaryLine {
     state: AddressState,
@@ -265,8 +264,6 @@ fn entry_of(email: &str, context: &AddressContext) -> AddressEntry {
     }
 }
 
-/// What sending will do with each address, knowing the team and the
-/// invitations sent.
 fn entries_of(addresses: &[String], invitations: &[Invitation]) -> Vec<AddressEntry> {
     let members = member_emails();
     let pending: Vec<&str> = invitations
@@ -309,8 +306,6 @@ fn refreshed_of(invitation: &Invitation, resent_emails: &[String]) -> Invitation
     resent_of(invitation)
 }
 
-/// The invitations once `sendable` is sent: new ones first, the pending
-/// ones sent again.
 fn invitations_after_send(
     previous: &[Invitation],
     sendable: &[AddressEntry],
@@ -437,8 +432,6 @@ fn StateChip(#[prop(into)] state: Signal<InvitationState>) -> impl IntoView {
 fn RevokeButton(email: String, on_revoke: Callback<()>) -> impl IntoView {
     let is_armed = RwSignal::new(false);
     let armed_id = StoredValue::new(use_id());
-    // Effects run after mount, and never on the server. The armed button
-    // takes the focus, and disarms itself after a while.
     Effect::new(move |_| {
         if !is_armed.get() {
             return;
@@ -537,8 +530,6 @@ fn InvitationRow(
     let presence = use_row_presence(presence, motion);
     let id = StoredValue::new(invitation.id.clone());
     let first = invitation.clone();
-    // A row keeps its first item: read the invitation anew, and keep the
-    // last one once the row leaves.
     let current = Memo::new(move |previous: Option<&Invitation>| {
         let found = id.with_value(|id| invitations.with(|all| invitation_by_id(all, id)));
         let kept = previous.cloned().unwrap_or_else(|| first.clone());
@@ -576,8 +567,6 @@ fn InvitationRow(
     }
 }
 
-/// The rows shown; they open and close as invitations come and go. It
-/// mounts with the list, so the rows there then do not open.
 #[component]
 fn InvitationRows(
     #[prop(into)] shown: Signal<Vec<Invitation>>,
@@ -706,7 +695,6 @@ fn InvitePeople() -> impl IntoView {
     let revoke_invitation = Callback::new(move |invitation_id: String| {
         invitations.update(|previous| previous.retain(|invitation| invitation.id != invitation_id));
     });
-    // Sends what the field held when the user asked, as the click saw it.
     let start_send = move || {
         if is_send_disabled.get_untracked() {
             return;
@@ -735,8 +723,6 @@ fn InvitePeople() -> impl IntoView {
             />
         }
     };
-    // The form draws as one erased view, so the dialog's view type stays
-    // within the compiler's depth limit.
     let invite_form = view! {
         <form on:submit=send autocomplete="off" class="flex flex-col gap-2">
             <div class="flex items-start gap-2">
@@ -795,8 +781,6 @@ fn InvitePeople() -> impl IntoView {
     }
 }
 
-/// Invite many people at once: each address is tinted by what sending does
-/// with it, and the invitations sent wait below, to send again or revoke.
 #[component]
 pub fn Modal01() -> impl IntoView {
     view! {

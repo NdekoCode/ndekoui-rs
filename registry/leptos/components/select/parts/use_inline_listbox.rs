@@ -1,8 +1,3 @@
-//! The state and the keyboard of a list drawn inline: the focus stays on
-//! the trigger, which names the highlighted row with
-//! `aria-activedescendant`. The caller holds the open state and the
-//! highlight, so a demonstration can drive them.
-
 use leptos::ev::KeyboardEvent;
 use leptos::prelude::*;
 use leptos::web_sys::Element;
@@ -11,7 +6,6 @@ use ndekoui_leptos::use_id;
 
 use super::inline_listbox::{ListOption, next_highlight_of, option_id_of};
 
-/// What drives the list.
 #[derive(Clone, Copy)]
 pub struct InlineListboxControl {
     pub options: &'static [ListOption],
@@ -23,7 +17,6 @@ pub struct InlineListboxControl {
     pub on_highlighted_change: Callback<Option<&'static str>>,
 }
 
-/// The list's state, read by its trigger and its rows.
 #[derive(Clone, Copy)]
 pub struct InlineListboxState {
     control: InlineListboxControl,
@@ -55,7 +48,6 @@ impl InlineListboxState {
         self.control.open.get()
     }
 
-    /// The highlighted row: the caller's, else the list's own.
     pub fn active_value(&self) -> Option<&'static str> {
         let highlighted = self.control.highlighted.get();
         highlighted.or_else(|| self.own_highlighted.get())
@@ -139,7 +131,6 @@ impl InlineListboxState {
     }
 }
 
-/// The list's state; a press outside `root` closes it.
 pub fn use_inline_listbox(
     control: InlineListboxControl,
     root: Signal<Option<Element>, LocalStorage>,

@@ -1,9 +1,7 @@
 use super::settings_kit::{ChoiceOption, SettingsValues};
 
-/// One of the sections: `general`, `members` or `danger`.
 pub type SectionId = &'static str;
 
-/// The name of a value the page saves, as React names it.
 pub type WorkspaceField = &'static str;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -11,9 +9,7 @@ pub struct WorkspaceValues {
     pub name: String,
     pub slug: String,
     pub time_zone: &'static str,
-    /// `member`, `viewer` or `guest`.
     pub default_role: &'static str,
-    /// `admins` or `admins-members`.
     pub invite_policy: &'static str,
     pub approve_joins: bool,
     pub allowed_domain: String,
@@ -40,11 +36,8 @@ impl SettingsValues for WorkspaceValues {
     }
 }
 
-/// The address the workspace was created with. Its mark is drawn from it, so renaming keeps
-/// the mark.
 pub const INITIAL_SLUG: &str = "tidewell-studio";
 
-/// The settings as they were last saved, when the page opens.
 pub fn initial_workspace() -> WorkspaceValues {
     WorkspaceValues {
         name: "Tidewell Studio".to_string(),
@@ -75,7 +68,6 @@ pub const WORKSPACE_FACTS: WorkspaceFacts = WorkspaceFacts {
     deletion_date: "19 November 2026",
 };
 
-/// The values a section holds, for the dot on its tab.
 pub fn section_keys_of(section: SectionId) -> &'static [WorkspaceField] {
     match section {
         "general" => &["name", "slug", "timeZone"],
@@ -89,7 +81,6 @@ pub fn section_keys_of(section: SectionId) -> &'static [WorkspaceField] {
     }
 }
 
-/// The section that holds `field`.
 pub fn field_section_of(field: WorkspaceField) -> SectionId {
     match field {
         "name" | "slug" | "timeZone" => "general",
@@ -102,7 +93,6 @@ pub struct RoleOption {
     pub value: &'static str,
     pub label: &'static str,
     pub line: &'static str,
-    /// How many people hold the role today, so the choice reads against real numbers.
     pub holders: u32,
 }
 

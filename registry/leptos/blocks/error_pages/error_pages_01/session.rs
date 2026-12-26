@@ -8,7 +8,6 @@ use super::matching::suggestions_of;
 pub struct SearchState {
     pub query: String,
     pub is_open: bool,
-    /// The suggestion Enter opens. Nothing is highlighted before the arrows are used.
     pub active_index: i32,
 }
 
@@ -39,7 +38,6 @@ pub fn suggestions_in(state: &SearchState) -> Vec<&'static SitePage> {
     suggestions_of(PAGES, &state.query, SUGGESTION_LIMIT)
 }
 
-/// The first arrow lands on the first or the last row, then the highlight wraps around the list.
 fn next_index_of(current: i32, by: i32, count: i32) -> i32 {
     if current == NOTHING_HIGHLIGHTED {
         if by == 1 {
@@ -72,7 +70,6 @@ fn moved(state: &SearchState, by: i32) -> SearchState {
     }
 }
 
-/// Escape closes the list first, and clears the field when the list is already closed.
 fn escaped(state: &SearchState) -> SearchState {
     if state.is_open {
         return SearchState {
@@ -135,8 +132,6 @@ fn arrow(after: f64, by: i32) -> Step {
         .press(press)
 }
 
-/// A person types the words of the link they followed, walks the suggestions with the arrows and
-/// leaves with Escape twice: the round ends on the empty field it started from.
 pub fn script() -> Vec<Step> {
     [
         typing(QUERY, 1400),
@@ -153,7 +148,6 @@ pub fn script() -> Vec<Step> {
     .concat()
 }
 
-/// Under reduced motion the words are in the field and the best page is highlighted.
 pub fn resting() -> SearchState {
     SearchState {
         query: QUERY.to_string(),

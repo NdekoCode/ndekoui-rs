@@ -46,9 +46,6 @@ fn with_claim(mine: &mut Vec<PerkId>, id: PerkId) {
     mine.push(id);
 }
 
-/// A launch offer with three perks, each with a capped number of spots: the
-/// counts climb as other people join, a claim takes a spot and marks the
-/// perk as yours, and a countdown shows when the offer ends.
 #[component]
 pub fn AiProduct04() -> impl IntoView {
     let claimed = RwSignal::new(CLAIMED_AT_LOAD);

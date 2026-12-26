@@ -69,7 +69,6 @@ fn EventDetail(event: ActivityEvent) -> impl IntoView {
     }
 }
 
-/// One line per event; a click opens its detail under it.
 #[component]
 fn CompactRow(event: ActivityEvent, open_id: RwSignal<Option<&'static str>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -119,8 +118,6 @@ fn CompactRow(event: ActivityEvent, open_id: RwSignal<Option<&'static str>>) -> 
     }
 }
 
-/// The latest events of a task in one compact line each, for a side panel;
-/// a line opens to show the change and its exact time.
 #[component]
 pub fn Activity03() -> impl IntoView {
     let open_id = RwSignal::new(None::<&'static str>);

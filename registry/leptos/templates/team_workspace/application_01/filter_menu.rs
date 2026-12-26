@@ -26,7 +26,6 @@ use super::task_model::{
 
 const ACTIVE_COUNT: &str = "bg-primary/10 text-primary-ink -me-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs";
 
-/// What an option draws before its name.
 #[derive(Clone, Copy)]
 enum OptionGlyph {
     Status(StatusId),
@@ -197,7 +196,6 @@ fn property_glyph_of(key: FilterKey) -> AnyView {
     }
 }
 
-/// The dot a label option shows in its color.
 #[component]
 fn LabelDot(color: &'static str) -> impl IntoView {
     let dot_style = format!("background-color:{color}");
@@ -237,7 +235,6 @@ fn option_item_of(
     }
 }
 
-/// A property's options, drawn anew each time its submenu opens.
 fn option_items(
     key: FilterKey,
     options: &[FilterOption],
@@ -274,7 +271,6 @@ fn property_menu_of(
     }
 }
 
-/// The filter submenus, one per property.
 fn property_menus(
     tasks: Signal<Vec<Task>>,
     filters: Signal<Filters>,
@@ -286,8 +282,6 @@ fn property_menus(
     menus.collect_view()
 }
 
-/// The menu that narrows the list by status, priority, people, label
-/// or type, with a count of each value.
 #[component]
 pub fn FilterMenu(
     #[prop(into)] tasks: Signal<Vec<Task>>,

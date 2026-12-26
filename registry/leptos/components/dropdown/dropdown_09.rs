@@ -26,7 +26,6 @@ fn Shortcut(keys: &'static [&'static str]) -> impl IntoView {
     }
 }
 
-/// Icons, shortcuts and submenus holding a radio group and checkboxes.
 #[component]
 pub fn Dropdown09() -> impl IntoView {
     let framework = RwSignal::new("nextjs".to_string());

@@ -53,7 +53,6 @@ fn direction_of(previous: Option<f64>, next: Option<f64>) -> f64 {
     1.0
 }
 
-/// The first keyframe, written as JSON.
 fn entering_frame_of(direction: f64, should_reduce_motion: bool) -> String {
     if should_reduce_motion {
         return r#"{"opacity":0}"#.to_string();
@@ -62,7 +61,6 @@ fn entering_frame_of(direction: f64, should_reduce_motion: bool) -> String {
     format!(r#"{{"opacity":0,"transform":"translateY({offset}px)"}}"#)
 }
 
-/// The last keyframe, written as JSON.
 fn settled_frame_of(should_reduce_motion: bool) -> &'static str {
     if should_reduce_motion {
         return r#"{"opacity":1}"#;
@@ -75,7 +73,6 @@ fn property_of(object: &JsValue, name: &str) -> Option<JsValue> {
     Reflect::get(object, &key).ok()
 }
 
-/// Whether the slide of the last step still plays.
 fn is_running(slide: Option<&JsValue>) -> bool {
     let Some(slide) = slide else {
         return false;
@@ -85,8 +82,6 @@ fn is_running(slide: Option<&JsValue>) -> bool {
     state.as_deref() == Some(RUNNING)
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON: the
-/// animation it plays.
 fn animate(element: &Element, keyframes: &str, options: &str) -> Option<JsValue> {
     let keyframes = JSON::parse(keyframes).ok()?;
     let options = JSON::parse(options).ok()?;
@@ -95,7 +90,6 @@ fn animate(element: &Element, keyframes: &str, options: &str) -> Option<JsValue>
     method.call2(element, &keyframes, &options).ok()
 }
 
-/// The input, and the slide it plays when a step changes its value.
 #[derive(Clone, Copy)]
 struct StepSlide {
     input: NodeRef<html::Input>,
@@ -105,8 +99,6 @@ struct StepSlide {
 }
 
 impl StepSlide {
-    /// The number slides in from above or below when a stepper or an arrow
-    /// key changes it, and not while the last slide still plays.
     fn slide_on_step(self, value: Option<f64>, reason: NumberFieldChangeReason) {
         let previous_value = self.previous_value.get_value();
         self.previous_value.set_value(value);
@@ -141,8 +133,6 @@ fn use_step_slide(initial_value: f64) -> StepSlide {
     }
 }
 
-/// A number field for a storage size in gigabytes, with a stepper on each
-/// side. A step slides the number up or down.
 #[component]
 pub fn Input28() -> impl IntoView {
     let step_slide = use_step_slide(INITIAL_STORAGE);

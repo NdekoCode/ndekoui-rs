@@ -107,7 +107,6 @@ fn account_of(account: &Account) -> impl IntoView + use<> {
     }
 }
 
-/// Hairlines between the columns as well as the rows.
 #[component]
 pub fn Table05() -> impl IntoView {
     let accounts = ACCOUNTS.iter().map(account_of);

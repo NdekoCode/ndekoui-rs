@@ -18,26 +18,17 @@ const ITEM: &str = "relative min-w-0 flex-1 ps-(--row-indent) pb-0.5";
 
 const HIGHLIGHT: &str = "bg-primary/[0.08] pointer-events-none absolute start-(--row-indent) end-0 top-0 bottom-0.5 -z-10 rounded-md";
 
-/// The highlight glides between rows, so the label stops drawing its own
-/// tint on a selected row. A search match keeps its colour.
 const LABEL_WITHOUT_TINT: &str = "[&[data-selected=true]:not([data-search-match=true])_[data-slot=tree-item-label]]:bg-transparent";
 
-/// One hairline per level of nesting, each under the icon of the folder it
-/// belongs to.
 const GUIDES: &str = concat!(
     "bg-no-repeat [background-position:-0.25rem_0] [background-size:var(--row-indent)_100%] ",
     "bg-[repeating-linear-gradient(to_right,transparent_0_calc(var(--tree-indent)_-_var(--hairline)),var(--border)_calc(var(--tree-indent)_-_var(--hairline))_var(--tree-indent))]",
 );
 
-/// The text a moving look holds: the presence writes a transition only
-/// while the row enters or leaves.
 const MOVING: &str = "transition:";
 
-/// How a row travels to its new place when the rows change order.
 const TRAVEL: Transition = Transition::tween(0.25, EASE_IN_OUT_STRONG);
 
-/// A row of the tree as the presence list keeps it: two are the same row
-/// when they share an id.
 #[derive(Clone)]
 struct ListedRow(TreeItemInstance);
 
@@ -47,20 +38,13 @@ impl PartialEq for ListedRow {
     }
 }
 
-/// The tint a selected row draws under its label.
 #[derive(Clone, Copy, PartialEq)]
 enum Tint {
-    /// The row is not selected.
     Missing,
-    /// The only selected row, still in the tree: the highlight glides to
-    /// it from the row selected before.
     Gliding,
-    /// One of several selected rows, or a row on its way out: a plain
-    /// tint, so its removal never waits for the highlight to land.
     Still,
 }
 
-/// How every row of a tree looks and moves.
 #[derive(Clone, Copy)]
 struct RowLook {
     motion: Signal<PresenceMotion>,
@@ -70,7 +54,6 @@ struct RowLook {
     slide: Option<LayoutSlide>,
 }
 
-/// What every row of a tree draws.
 #[derive(Clone, Copy)]
 struct RowParts {
     label: Callback<TreeItemInstance, AnyView>,
@@ -79,7 +62,6 @@ struct RowParts {
     element: Option<Callback<TreeItemInstance, TreeItemElement>>,
 }
 
-/// What a row hands the tree's item inside it.
 #[derive(Clone)]
 struct RowItemParts {
     item: TreeItemInstance,
@@ -98,8 +80,6 @@ fn id_of(row: &ListedRow) -> String {
     row.0.id()
 }
 
-/// The rows the presence list draws. Rows that slide are measured before
-/// the page shows a new order, then slide there.
 fn shown_rows_of(
     items: Signal<Vec<ListedRow>>,
     slide: Option<LayoutSlide>,
@@ -109,7 +89,6 @@ fn shown_rows_of(
         return items;
     };
     let drawn = RwSignal::new(items.get_untracked());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let next = items.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -123,8 +102,6 @@ fn shown_rows_of(
     drawn.into()
 }
 
-/// A row that left the visible tree has no place while it fades out: it
-/// keeps the level it had.
 fn shown_level_of(meta: Option<ItemMeta>, kept_level: StoredValue<usize>) -> usize {
     let Some(meta) = meta else {
         return kept_level.get_value();
@@ -137,8 +114,6 @@ fn frame_style_of(level: usize, look: &str) -> String {
     format!("--row-indent:calc(var(--tree-indent) * {level});{look}")
 }
 
-/// Whether the row's height or opacity is moving, as motion's
-/// `onAnimationStart` and `onAnimationComplete` bracket it.
 fn is_moving(look: &str) -> bool {
     look.contains(MOVING)
 }
@@ -182,16 +157,12 @@ fn tint_mark_of(tint: Tint, group: TravelGroup, glide: Signal<Transition>) -> An
     }
 }
 
-/// The tint of a selected row, followed as the selection changes.
 fn tint_view_of(item: TreeItemInstance, group: TravelGroup, glide: Signal<Transition>) -> AnyView {
     let tint = Memo::new(move |_| tint_of(&item));
     let view = move || tint_mark_of(tint.get(), group, glide);
     view.into_any()
 }
 
-/// The tree's item, with the tint of a selected row before its label in
-/// a tree that selects: one without the selection feature keeps no
-/// selected rows.
 fn row_item_view(parts: RowItemParts, element: TreeItemElement) -> AnyView {
     let RowItemParts {
         item,
@@ -219,7 +190,6 @@ fn row_item_view(parts: RowItemParts, element: TreeItemElement) -> AnyView {
     .into_any()
 }
 
-/// The row's content: its item, between what comes before and after it.
 fn row_content_of(
     leading: Option<AnyView>,
     item_view: AnyView,
@@ -232,8 +202,6 @@ fn row_content_of(
     (leading, item_view, trailing).into_any()
 }
 
-/// The tree's item of a row. A row whose element can change draws it
-/// again each time it does.
 fn item_view_of(
     parts: RowItemParts,
     element: Option<Callback<TreeItemInstance, TreeItemElement>>,
@@ -247,13 +215,6 @@ fn item_view_of(
     view.into_any()
 }
 
-/// The rows of `tree`, each drawn with `label`, `leading` before it and
-/// `trailing` after it. Rows that are there when the tree mounts do not
-/// animate: only the ones a folder opens or closes later arrive and leave
-/// with their height and opacity. In a tree that selects, a highlight
-/// glides to the row selected alone. With `travels`, a row slides to its
-/// new place when the rows change order. `element` picks each row's
-/// element in place of a `<button>`.
 #[component]
 pub fn TreeRows(
     tree: TreeInstance,
@@ -295,16 +256,12 @@ pub fn TreeRows(
     }
 }
 
-/// A highlight that glides to its row from the row selected before, as a
-/// `layoutId` does.
 #[component]
 fn GlidingTint(group: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(group, transition);
     view! { <span node_ref=mark.node() aria-hidden="true" class=HIGHLIGHT></span> }
 }
 
-/// One row: its frame indented by its level, around the tree's item. The
-/// frame clips the row while its height moves or once it has left.
 #[component]
 fn TreeRow(
     item: TreeItemInstance,

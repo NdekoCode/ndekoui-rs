@@ -12,7 +12,6 @@ fn side_tone_of(is_active: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// Off and On on each side, the current one in full ink.
 #[component]
 pub fn Switch09() -> impl IntoView {
     let is_on = RwSignal::new(false);

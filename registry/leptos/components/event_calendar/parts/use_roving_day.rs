@@ -1,7 +1,3 @@
-//! One tab stop for a grid of days: the arrow keys move by day and week,
-//! Home and End go to the ends of the week, Page Up and Page Down move by
-//! month, and focus follows.
-
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -47,7 +43,6 @@ fn is_within_range(day: Moment, first_day: Moment, last_day: Moment) -> bool {
     !is_before_range && !is_after_range
 }
 
-/// Moves focus to the day button of `day`, once the grid shows it.
 fn focus_day(day: Moment) {
     let key = day_key_of(day);
     let selector = format!("[data-day=\"{key}\"]");
@@ -61,7 +56,6 @@ fn focus_day(day: Moment) {
     let _ = target.focus();
 }
 
-/// The day that holds the tab stop of a grid of days.
 #[derive(Clone, Copy)]
 pub struct RovingDay {
     stored_day: RwSignal<Option<Moment>>,
@@ -72,7 +66,6 @@ pub struct RovingDay {
 }
 
 impl RovingDay {
-    /// The day that holds the tab stop: the remembered one while it lies in the grid.
     pub fn active_day(&self) -> Moment {
         let first_day = self.first_day.get();
         let last_day = self.last_day.get();
@@ -97,7 +90,6 @@ impl RovingDay {
         self.stored_day.set(Some(day));
     }
 
-    /// Moves the tab stop with the key pressed on a day button.
     pub fn handle_key_down(&self, key_event: ev::KeyboardEvent) {
         let active_day = self.active_day();
         let key = key_event.key();
@@ -126,7 +118,6 @@ pub fn use_roving_day(
         first_day,
         last_day,
     };
-    // Effects run after the page has drawn the new tab stop.
     Effect::new(move |_| {
         let active_day = roving.active_day();
         if !roving.should_focus.get_value() {

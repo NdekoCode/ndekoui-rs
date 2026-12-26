@@ -18,8 +18,6 @@ use self::usage_meters::UsageMeters;
 
 const CARD_SURFACE: &str = "bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-foreground/[0.03]";
 
-/// What the next invoice adds on top of the plan: everything spent, or the
-/// cap when it is lower.
 fn charged_on_demand_of(cap: SpendCap, spent: f64) -> f64 {
     if !cap.is_capped {
         return spent;
@@ -27,8 +25,6 @@ fn charged_on_demand_of(cap: SpendCap, spent: f64) -> f64 {
     spent.min(cap.amount)
 }
 
-/// A usage and billing page: the next invoice, the meters of the month,
-/// and a spending cap that changes the invoice as it is saved.
 #[component]
 pub fn Billing01() -> impl IntoView {
     let cap = RwSignal::new(INITIAL_CAP);

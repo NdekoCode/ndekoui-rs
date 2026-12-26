@@ -5,7 +5,6 @@ pub enum Environment {
 }
 
 impl Environment {
-    /// The word a key's secret starts with, and the value of its segment.
     pub fn value(self) -> &'static str {
         match self {
             Self::Live => "live",
@@ -28,7 +27,6 @@ pub enum Access {
 }
 
 impl Access {
-    /// The value of the access's segment.
     pub fn value(self) -> &'static str {
         match self {
             Self::Read => "read",
@@ -61,17 +59,13 @@ pub struct ApiKey {
     pub id: String,
     pub name: String,
     pub environment: Environment,
-    /// The last characters of the secret: all a row ever shows of it.
     pub tail: &'static str,
     pub created_on: &'static str,
     pub created_by: &'static str,
     pub last_used: &'static str,
-    /// Days since the last request, once a key has gone quiet long enough to be flagged.
     pub idle_days: Option<u32>,
-    /// Spend this month, in cents.
     pub spend_cents: u32,
     pub access: Access,
-    /// Requests on each of the last 14 days, oldest first.
     pub requests: [u32; 14],
 }
 
@@ -81,13 +75,10 @@ pub const YOU: &str = "Dana Whitfield";
 
 pub const TODAY: &str = "Nov 12, 2026";
 
-/// A key that has not called the API for this long is flagged as idle.
 pub const IDLE_AFTER_DAYS: u32 = 30;
 
 pub const NAME_MAX_LENGTH: u32 = 40;
 
-/// Sample secrets, shown once when a key is made. They open nothing: the word "example" in each
-/// says so to anyone who copies one.
 pub const SAMPLE_SECRETS: [&str; 4] = [
     "example8fM3sQ1vX6nB",
     "example2Hc9Lp5Rz7Ka",

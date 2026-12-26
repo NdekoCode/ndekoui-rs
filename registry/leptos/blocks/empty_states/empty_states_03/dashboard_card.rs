@@ -3,8 +3,6 @@ use ndekoui_leptos::cn;
 
 const CARD: &str = "bg-card hairline-ring ring-border flex flex-col rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A card of the dashboard: its title and a short line beside it, an
-/// optional action at the end of the header, then its content.
 #[component]
 pub fn DashboardCard(
     title: &'static str,

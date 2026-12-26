@@ -36,7 +36,6 @@ fn event_of(event: &Event, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// Three checkboxes in a column for picking notifications.
 #[component]
 pub fn Checkbox09() -> impl IntoView {
     let id = use_id();

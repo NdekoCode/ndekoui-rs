@@ -37,13 +37,8 @@ use self::page_header::{PageHeader, SlimBar, use_condensed_header};
 use self::session::{OpsAction, ScrollTarget, session};
 use self::waterfall::Waterfall;
 
-/// The slim bar covers the top of the page once it has condensed: a panel
-/// brought into view stops below it.
 const SCROLL_MARGIN_PX: f64 = 64.0;
 
-/// One column under 48rem, two from there, three from 64rem. The grid
-/// names the places of the panels, so their order in the page stays the
-/// order a phone reads them in.
 const PANELS: &str = "grid grid-cols-1 gap-4 @3xl:grid-cols-2 @3xl:[grid-template-areas:'monitor_budget'_'graph_graph'_'fleet_fleet'_'waterfall_waterfall'_'board_board'] @5xl:grid-cols-3 @5xl:[grid-template-areas:'monitor_graph_graph'_'budget_waterfall_waterfall'_'fleet_board_board']";
 
 const FLEET_PANEL: &str = "[data-panel=\"fleet\"]";
@@ -91,8 +86,6 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
@@ -111,9 +104,6 @@ fn announcement_of(run: &RunSnapshot) -> String {
     String::new()
 }
 
-/// A run of five agents closing a month of accounts, on one page: what
-/// each does, what it spends, where the plan stands, and the one request
-/// that waits on a person. Nothing calls a network.
 #[component]
 pub fn Application07() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());
@@ -142,7 +132,6 @@ pub fn Application07() -> impl IntoView {
         let line = run.with(announcement_of);
         spoken_unless(is_autoplaying.get(), &line).to_string()
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let target = scroll_target.get();
         let reduce = should_reduce_motion.get();
@@ -154,8 +143,6 @@ pub fn Application07() -> impl IntoView {
         scroll_frame(&frame, top, behavior);
     });
     let take_wheel = move |_: ev::WheelEvent| take_over.run(());
-    // The two buttons leave with the request, so the focus goes to what
-    // replaces them: the line that says what was decided.
     let decide = Callback::new(move |decision: ApprovalDecision| {
         act.run(OpsAction::Decided(decision));
         focus_later(root, "[data-request]");

@@ -24,7 +24,6 @@ const WINDOW: &str =
 
 const PANEL: &str = "bg-card hairline-ring ring-foreground/15 dark:bg-popover pointer-events-auto h-full w-full max-w-sm shadow-[0_10px_28px_-14px_rgb(0_0_0/0.28)]";
 
-/// The ease motion gives a tween that names only its duration.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const FADED: Target = Target {
@@ -37,8 +36,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The panel's content fades in once the frame has grown; it has no exit,
-/// as React's keyed child goes at once.
 const CONTENT_ARRIVAL: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -49,7 +46,6 @@ const CONTENT_ARRIVAL: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Under reduced motion the content is there at once.
 const CONTENT_REST: PresenceMotion = PresenceMotion {
     initial: OPAQUE,
     animate: OPAQUE,
@@ -77,7 +73,6 @@ fn morph_state_of(is_connected: bool, is_connecting: bool) -> MorphState {
     MorphState::Idle
 }
 
-/// The window the colour layer shows through while no tool is open.
 #[component]
 fn WindowFrame(group: TravelGroup) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -86,7 +81,6 @@ fn WindowFrame(group: TravelGroup) -> impl IntoView {
     view! { <div node_ref=travel.node() style=WINDOW_STYLE class=WINDOW></div> }
 }
 
-/// What the panel says about the open tool, with its connect button.
 #[component]
 fn PanelContent(
     presence: PresenceRow,
@@ -158,7 +152,6 @@ fn PanelContent(
     }
 }
 
-/// The panel of the open tool, grown from the window.
 #[component]
 fn PanelFrame(
     group: TravelGroup,
@@ -205,8 +198,6 @@ fn PanelFrame(
     }
 }
 
-/// One frame that is the window while nothing is open and the panel once a
-/// tool is, so the window grows into it.
 #[component]
 pub fn Glass(
     group: TravelGroup,

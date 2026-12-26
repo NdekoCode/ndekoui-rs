@@ -9,7 +9,6 @@ const SIZE_SPRING: Transition = Transition::spring(0.3, 0.0);
 
 const INSTANT: Transition = Transition::Instant;
 
-/// The element `AnimatedSize` draws, as its `as` prop.
 #[allow(dead_code, reason = "an app draws only some of the elements")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AnimatedSizeAs {
@@ -51,26 +50,14 @@ fn span_content_class_of(inner_class: &str) -> String {
     cn(&["block", inner_class])
 }
 
-/// Animates its own size to the size of its content, so a container that
-/// changes content resizes smoothly. Attributes added with `attr:` land on
-/// the container; `aria_hidden` and `role` land on the measured content, as React
-/// spreads its other props there.
 #[component]
 pub fn AnimatedSize(
     #[prop(into, optional)] axis: Signal<SizeAxis>,
-    /// `Span` keeps the markup valid inside a button or a label.
-    #[prop(optional)]
-    r#as: AnimatedSizeAs,
+    #[prop(optional)] r#as: AnimatedSizeAs,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Classes of the measured content, for example its flex layout.
-    #[prop(into, optional)]
-    content_class: MaybeProp<String>,
-    /// `aria-hidden` of the measured content.
-    #[prop(into, optional)]
-    aria_hidden: MaybeProp<String>,
-    /// `role` of the measured content.
-    #[prop(into, optional)]
-    role: MaybeProp<String>,
+    #[prop(into, optional)] content_class: MaybeProp<String>,
+    #[prop(into, optional)] aria_hidden: MaybeProp<String>,
+    #[prop(into, optional)] role: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let content = use_measured_size();

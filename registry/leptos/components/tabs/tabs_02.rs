@@ -48,7 +48,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A soft tint slides to the active tab, with no track behind.
 #[component]
 pub fn Tabs02() -> impl IntoView {
     let tabs = move || {

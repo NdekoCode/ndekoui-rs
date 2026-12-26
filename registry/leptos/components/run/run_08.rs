@@ -28,13 +28,9 @@ use super::parts::context_header::ContextHeader;
 use super::parts::treemap::{TreemapEntry, TreemapRect, squarify};
 use super::parts::use_context_demo::{CompactStatus, filling_session, use_context_session};
 
-/// A tile of the map: an item of a part, the room left, or the share held
-/// for the answer.
 #[derive(Clone, Debug, PartialEq)]
 struct Tile {
     id: String,
-    /// The key the tile keeps across layouts: the summary takes the key of
-    /// the turn it turns into.
     layout_id: String,
     kind: ContextSlot,
     group: &'static str,
@@ -43,7 +39,6 @@ struct Tile {
     rect: TreemapRect,
 }
 
-/// The context the map shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum MapView {
     Before,
@@ -66,7 +61,6 @@ fn view_named(name: &str) -> MapView {
     MapView::After
 }
 
-/// How much of a tile's text fits in it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TileRoom {
     None,
@@ -74,7 +68,6 @@ enum TileRoom {
     Full,
 }
 
-/// The map is laid out on a 4 by 3 field, the shape of its frame.
 const FIELD_WIDTH: f64 = 100.0;
 
 const FIELD_HEIGHT: f64 = 75.0;
@@ -86,8 +79,6 @@ const FIELD: TreemapRect = TreemapRect {
     height: FIELD_HEIGHT,
 };
 
-/// The summary takes the place of the oldest turn, so that turn is the one
-/// that turns into it.
 const SUMMARY_LAYOUT_ID: &str = "turn-1";
 
 const FREE_LABEL: &str = "Free";
@@ -98,8 +89,6 @@ const TRAVEL_MS: f64 = 320.0;
 
 const TRAVEL_EASING: &str = "cubic-bezier(0.77, 0, 0.175, 1)";
 
-/// A tile fades in, and one that leaves stays long enough to be seen on its
-/// way before it is gone.
 const TILE_PRESENCE: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -301,7 +290,6 @@ fn is_turn(kind: ContextSlot) -> bool {
     kind == ContextSlot::Part(ContextPartId::Conversation)
 }
 
-/// Where a tile is drawn from its top left corner: a shift, then a scale.
 #[derive(Clone, Debug, PartialEq)]
 struct Placement {
     shift: String,
@@ -309,15 +297,11 @@ struct Placement {
 }
 
 impl Placement {
-    /// The plate's transform: the shift and the scale.
     fn plate(&self) -> String {
         format!("{} {}", self.shift, self.scale)
     }
 }
 
-/// What draws a tile of rectangle `own` where the rectangle `other` is.
-/// Both rectangles come from the layout, so nothing is measured in the
-/// page.
 fn placement_of(own: TreemapRect, other: TreemapRect) -> Placement {
     let left_gap = other.x - own.x;
     let top_gap = other.y - own.y;
@@ -335,7 +319,6 @@ fn placement_of(own: TreemapRect, other: TreemapRect) -> Placement {
     }
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
@@ -349,9 +332,6 @@ fn transform_frame_of(transform: &str) -> Object {
     frame
 }
 
-/// Plays `from` to `to` on `element` along the travel curve, as
-/// `element.animate([{ transform: from }, { transform: to }], options)`. A
-/// play that lands keeps its last frame.
 fn play_transform(element: &JsValue, from: &str, to: &str, lands: bool) {
     let Some(animate) = method_of(element, "animate") else {
         return;
@@ -378,21 +358,16 @@ fn play_on(node: NodeRef<Span>, from: &str, to: &str, lands: bool) {
     play_transform(&element, from, to, lands);
 }
 
-/// The plate plays the way back to rest from `start`, with its shift and
-/// scale; the label only travels, so its text never stretches.
 fn play_travel(plate: NodeRef<Span>, label: NodeRef<Span>, start: &Placement) {
     play_on(plate, &start.plate(), "none", false);
     play_on(label, &start.shift, "none", false);
 }
 
-/// The plate and the label play from rest to `end`, and stay there.
 fn play_landing(plate: NodeRef<Span>, label: NodeRef<Span>, end: &Placement) {
     play_on(plate, "none", &end.plate(), true);
     play_on(label, "none", &end.shift, true);
 }
 
-/// The tile of the key `layout_id` among `tiles`, or the one it last had
-/// while it leaves.
 fn kept_tile(tiles: &[Tile], layout_id: &str, previous: Option<&Tile>, first: &Tile) -> Tile {
     let current = tiles.iter().find(|tile| tile.layout_id == layout_id);
     if let Some(current) = current {
@@ -408,9 +383,6 @@ fn has_layout_id(tiles: &[Tile], layout_id: &str) -> bool {
     tiles.iter().any(|tile| tile.layout_id == layout_id)
 }
 
-/// A tile on the map: a button sized by its tokens. It sits at its new
-/// rectangle at once, then its plate plays the way there from the old one;
-/// a turn folded away flies into the summary while it fades.
 #[component]
 fn TileItem(
     first: Tile,
@@ -431,8 +403,6 @@ fn TileItem(
     let plate = NodeRef::<Span>::new();
     let label = NodeRef::<Span>::new();
     let previous_rect = StoredValue::new(None::<TreemapRect>);
-    // Effects run after the page has the new layout, and never on the
-    // server.
     Effect::new(move |_| {
         let to = tile.with(|tile| tile.rect);
         let from = previous_rect.get_value();
@@ -571,7 +541,6 @@ fn selected_tile_of(tiles: &[Tile], selected_id: Option<&str>) -> Option<Tile> {
     found.cloned()
 }
 
-/// Selecting the selected tile again clears the selection.
 fn toggled_selection(current: Option<String>, tile_id: String) -> Option<String> {
     if current.as_deref() == Some(tile_id.as_str()) {
         return None;
@@ -583,9 +552,6 @@ fn layout_key_of(tile: &Tile) -> String {
     tile.layout_id.clone()
 }
 
-/// The context as a map of tiles sized by tokens: select one to see what it
-/// holds. Once a compaction landed, Before and After compare the two maps,
-/// and the folded turns fly into the summary.
 #[component]
 fn ContextTreemap(
     budget: Signal<ContextBudget>,
@@ -665,9 +631,6 @@ fn ContextTreemap(
     .into_any()
 }
 
-/// How full a model context is, as a map of tiles sized by tokens: near the
-/// limit, Compact folds the old turns into a summary, and Before and After
-/// compare the two maps.
 #[component]
 pub fn Run08() -> impl IntoView {
     let demo = use_context_session(filling_session());

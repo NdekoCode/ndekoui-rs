@@ -12,8 +12,6 @@ const ANIMATE: &str = "animate";
 
 const CANCEL: &str = "cancel";
 
-/// Keeps the height the frame was last drawn at. Dropping it stops
-/// watching.
 struct HeightWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn Fn()>,
@@ -43,14 +41,12 @@ impl Drop for HeightWatch {
     }
 }
 
-/// The method `name` of `target`, when it has one.
 fn method_of(target: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(target, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Stops a travel that still plays.
 fn cancel_travel(travel: Option<JsValue>) {
     let Some(travel) = travel else {
         return;
@@ -61,8 +57,6 @@ fn cancel_travel(travel: Option<JsValue>) {
     let _ = cancel.call0(&travel);
 }
 
-/// The frame's travel from `from` pixels to the height it has now, or
-/// `None` when the height did not change.
 fn start_travel(frame: &HtmlElement, from: i32) -> Option<JsValue> {
     let to = frame.offset_height();
     if from == to {
@@ -75,18 +69,9 @@ fn start_travel(frame: &HtmlElement, from: i32) -> Option<JsValue> {
     animate.call2(frame, &keyframes, &options).ok()
 }
 
-/// A frame that changes height with a movement only when its key changes:
-/// a fold, another view. Any other change of its content (a row that
-/// arrives, a panel that opens) is followed at once, since that content
-/// already moves by itself and a frame chasing it would animate the same
-/// change twice. The padding leaves room for focus rings and the margin
-/// takes it back.
 #[component]
 pub fn KeyedHeight(
-    /// The frame travels to its new height when this changes, and only
-    /// then.
-    #[prop(into)]
-    change_key: Signal<String>,
+    #[prop(into)] change_key: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
@@ -95,7 +80,6 @@ pub fn KeyedHeight(
     let watch = StoredValue::new_local(None::<HeightWatch>);
     let travel = StoredValue::new_local(None::<JsValue>);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(frame) = frame_ref.get() else {
             return;
@@ -120,8 +104,6 @@ pub fn KeyedHeight(
         let Some(from) = from else {
             return;
         };
-        // Runs once the page shows the new content, before the observer
-        // reads its new height.
         request_animation_frame(move || {
             let Some(frame) = frame_ref.get_untracked() else {
                 return;

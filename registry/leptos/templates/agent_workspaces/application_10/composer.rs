@@ -17,8 +17,6 @@ fn is_send_key(event: &ev::KeyboardEvent) -> bool {
     is_plain_enter && !is_composing
 }
 
-/// Where the person types the question, sending on Enter while the field
-/// can send.
 #[component]
 pub fn Composer(
     #[prop(into)] draft: Signal<String>,

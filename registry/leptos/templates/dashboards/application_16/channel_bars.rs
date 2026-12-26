@@ -18,8 +18,6 @@ const PLOT_STYLE: &str = "height:176px";
 
 const GROUP_SHARE: f64 = 0.72;
 
-/// A bar that is not in the period shrinks to the corner it grows out of when the period gets
-/// longer.
 const COLLAPSED: &str = "inset(100% 100% 0% 0% round 2px 2px 0 0)";
 
 const BAR: &str = "pointer-events-none absolute inset-0 transition-[clip-path,opacity] duration-[500ms,150ms] ease-(--ease-out-strong)";
@@ -33,7 +31,6 @@ fn grid_top_of(step: usize) -> f64 {
     PLOT_HEIGHT - share * PLOT_HEIGHT
 }
 
-/// A `top` as React writes a number: in pixels, and a bare 0.
 fn top_style_of(top: f64) -> String {
     if top == 0.0 {
         return String::from("top:0");
@@ -47,9 +44,6 @@ fn percent_text(share: f64) -> String {
     format!("{percent:.2}%")
 }
 
-/// Every bar is a layer as big as the plot, clipped to its own rectangle: one property says
-/// where it stands and how tall it is, so a bar glides to a new place and a new height in one
-/// movement, with its corner radius intact.
 fn bar_inset_of(
     position: i64,
     channel_index: usize,
@@ -162,7 +156,6 @@ fn grid_line(step: usize) -> impl IntoView {
     }
 }
 
-/// One bar: the clicks of one channel in one month slot.
 fn bar_view(
     data: Signal<&'static PeriodData>,
     scale: Memo<Scale>,
@@ -237,8 +230,6 @@ fn table_row(bar: &BarSlot) -> impl IntoView {
     }
 }
 
-/// The clicks of each channel, month by month, as grouped bars. The plot reads each month
-/// under the pointer or the arrow keys, and a table says the same to a screen reader.
 #[component]
 pub fn ChannelBars(#[prop(into)] data: Signal<&'static PeriodData>) -> impl IntoView {
     let months = Signal::derive(move || data.get().months);

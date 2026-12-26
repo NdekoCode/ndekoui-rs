@@ -27,7 +27,6 @@ fn friend_of(friend: &MutualFriend) -> impl IntoView + use<> {
     view! { <Avatar class="ring-popover size-5 ring-2" seed=seed /> }
 }
 
-/// A name that previews the bio and mutual friends.
 #[component]
 pub fn Tooltip11() -> impl IntoView {
     let mutual_friends = move || {

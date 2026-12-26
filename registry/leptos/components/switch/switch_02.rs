@@ -12,7 +12,6 @@ const SMALL_SWITCH: &str = concat!(
     "active:[&_[data-slot=switch-thumb][data-checked]]:translate-x-1",
 );
 
-/// A smaller track and thumb for dense rows.
 #[component]
 pub fn Switch02() -> impl IntoView {
     let id = use_id();

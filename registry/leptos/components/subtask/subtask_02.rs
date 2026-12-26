@@ -96,8 +96,6 @@ fn EditableRow(
     }
 }
 
-/// Sub-tasks to add and remove: a new title goes in from the dashed line,
-/// and each row opens and closes in place.
 #[component]
 pub fn Subtask02() -> impl IntoView {
     let subtasks = RwSignal::new(first_subtasks(FIRST_COUNT));

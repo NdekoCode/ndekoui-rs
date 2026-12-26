@@ -17,7 +17,6 @@ fn is_send_key(event: &ev::KeyboardEvent) -> bool {
     is_command && is_enter
 }
 
-/// Focuses the field inside `wrapper`, as React's `autoFocus` does on mount.
 fn focus_field(wrapper: &HtmlElement) {
     let Ok(Some(field)) = wrapper.query_selector("textarea") else {
         return;
@@ -38,8 +37,6 @@ fn blur_target(event: &ev::KeyboardEvent) {
     let _ = field.blur();
 }
 
-/// A comment field that grows with its text; Cmd or Ctrl and Enter sends,
-/// Escape leaves.
 #[component]
 pub fn CommentField(
     placeholder: &'static str,

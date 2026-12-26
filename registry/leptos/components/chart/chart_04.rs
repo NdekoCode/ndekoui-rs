@@ -31,7 +31,6 @@ const MAX_LINES: f64 = 4.0;
 
 const FALLBACK_WIDTH: f64 = 360.0;
 
-/// The clips reach past the plot, so the stroke of a line that touches an edge is not cut in half.
 const CLIP_MARGIN: f64 = 8.0;
 
 const CLIP_TOP: f64 = -CLIP_MARGIN;
@@ -56,7 +55,6 @@ const SIGNUPS: [f64; 30] = [
     128.0,
 ];
 
-/// The day the demonstration starts from, and the two it compares from in turn.
 const FIRST_LEVEL: usize = 11;
 
 const DIP_LEVEL: usize = 19;
@@ -98,7 +96,6 @@ fn side_of(difference: f64) -> Side {
     Side::Level
 }
 
-/// A band across the whole plot from one height to another, as the outline of a clip.
 fn band_clip_of(top: f64, bottom: f64) -> String {
     let high = to_fixed(top, 1);
     let low = to_fixed(bottom, 1);
@@ -117,7 +114,6 @@ fn change_words_of(percent: f64) -> String {
     format!("down {size}%")
 }
 
-/// How a position compares with the level, in words: a colour alone would not say it.
 fn comparison_of(difference: f64, baseline_label: &str) -> String {
     let side = side_of(difference);
     if side == Side::Level {
@@ -129,9 +125,7 @@ fn comparison_of(difference: f64, baseline_label: &str) -> String {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Standing {
-    /// The latest value against the level, as a whole percentage.
     percent: f64,
-    /// The positions after the level, and how many of them sit above it.
     since: usize,
     above: usize,
 }
@@ -162,7 +156,6 @@ fn summary_of(standing: &Standing, level_label: &str) -> String {
     )
 }
 
-/// The chart in words. Only what changed rolls when the level moves.
 #[component]
 fn Sentence(
     #[prop(into)] standing: Signal<Standing>,
@@ -206,8 +199,6 @@ fn Sentence(
     }
 }
 
-/// Signups per day against one day picked as the level: what sits above it is drawn in the primary
-/// colour, what falls below in red. A click or Enter on a day makes it the level.
 #[component]
 fn BaselineChart(
     #[prop(into)] baseline_index: Signal<usize>,
@@ -394,8 +385,6 @@ fn BaselineChart(
     .into_any()
 }
 
-/// Signups per day compared with one day: the demonstration walks to a dip and makes it the level,
-/// then to a peak, then back, and the sentence above rolls only the words that change.
 #[component]
 pub fn Chart04() -> impl IntoView {
     let baseline_index = RwSignal::new(FIRST_LEVEL);

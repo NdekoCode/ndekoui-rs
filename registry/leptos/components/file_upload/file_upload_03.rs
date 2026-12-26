@@ -47,7 +47,6 @@ fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// A round dashed slot that takes a dropped or picked image as the avatar.
 #[component]
 pub fn FileUpload03() -> impl IntoView {
     let options = FileUploadOptions {

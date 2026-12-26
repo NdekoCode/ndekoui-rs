@@ -27,8 +27,6 @@ fn current_of(is_fit: bool) -> Option<&'static str> {
     None
 }
 
-/// The lifted marker behind the plan that fits, gliding to the next plan
-/// that fits as a `layoutId` does.
 #[component]
 fn FitMarker(marker: TravelGroup, glide: Signal<Transition>) -> impl IntoView {
     let travel = use_travel(marker, glide);
@@ -84,14 +82,10 @@ fn PlanColumn(
     }
 }
 
-/// The plans side by side, with one lifted marker that glides to the plan
-/// that fits.
 #[component]
 pub fn PlanColumns(
     #[prop(into)] period: Signal<BillingPeriod>,
     #[prop(into)] fit: Signal<&'static Plan>,
-    /// Unique to this block on the page, so two calculators never share a
-    /// marker.
     marker: TravelGroup,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

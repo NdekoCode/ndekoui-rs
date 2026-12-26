@@ -135,7 +135,6 @@ fn option_of(option: &'static ThemeOption) -> impl IntoView + use<> {
     }
 }
 
-/// Picks a theme and swaps the icon of its trigger.
 #[component]
 pub fn Dropdown15() -> impl IntoView {
     let theme: RwSignal<Theme> = RwSignal::new(Theme::System);
@@ -176,7 +175,6 @@ pub fn Dropdown15() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(theme: Theme, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);

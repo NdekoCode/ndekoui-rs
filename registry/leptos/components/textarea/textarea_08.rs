@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field that starts at two lines before it grows.
 #[component]
 pub fn Textarea08() -> impl IntoView {
     let id = use_id();

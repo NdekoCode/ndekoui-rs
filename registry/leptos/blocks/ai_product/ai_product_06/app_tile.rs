@@ -12,7 +12,6 @@ use crate::components::ui::drawn_check::{DrawnCheck, DrawnCheckEntrance, DrawnCh
 
 use super::data::{App, AppId};
 
-/// Where a tile's card hangs from.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Anchor {
     Start,
@@ -73,8 +72,6 @@ const RISE_LIFT: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The cards of the outer tiles hang from the edge of the row, so none
-/// leaves the block.
 fn anchor_class_of(anchor: Anchor) -> &'static str {
     match anchor {
         Anchor::Start => "start-0 origin-top-left",
@@ -121,8 +118,6 @@ fn described_by_of(is_active: bool, card_id: &str) -> Option<String> {
     Some(card_id.to_string())
 }
 
-/// The connect button, or once connected the drawn check: the one swaps
-/// for the other in place.
 fn connect_view_of(
     is_connected: bool,
     app: App,
@@ -157,9 +152,6 @@ fn connect_view_of(
     .into_any()
 }
 
-/// What the card under a tile says: the app, what the agent does with it,
-/// and its connect button. A check already there when the card opens is
-/// simply there, as inside `AnimatePresence initial={false}`.
 #[component]
 fn TileCard(
     app: App,
@@ -167,7 +159,6 @@ fn TileCard(
     pressed: Signal<Option<AppId>>,
     on_connect: Callback<AppId>,
 ) -> impl IntoView {
-    // Effects run after mount, and never on the server.
     let has_rendered = StoredValue::new(false);
     Effect::new(move |_| has_rendered.set_value(true));
     let connect_class = Signal::derive(move || {
@@ -196,8 +187,6 @@ fn TileCard(
     }
 }
 
-/// One app of the shelf: a tile that lifts and opens a card under it when
-/// pointed at, focused or pressed, with a check once the app is connected.
 #[component]
 pub fn AppTile(
     app: App,

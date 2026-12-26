@@ -52,15 +52,12 @@ const LIST_BUTTON: &str = "focus-visible:ring-ring/25 relative flex w-full curso
 const HIGHLIGHT: &str =
     "bg-foreground/[0.05] dark:bg-foreground/[0.07] absolute inset-0 rounded-md";
 
-/// The editor of a template fades in when another template opens, on the
-/// ease a tween takes by default.
 const EDITOR_ARRIVAL: Transition = Transition::tween(0.2, CubicBezier::new(0.42, 0.0, 0.58, 1.0));
 
 #[derive(Clone, Copy, PartialEq)]
 enum FieldKind {
     Text,
     Choice(&'static [&'static str]),
-    /// Words around the field leave the prompt with it while it is empty.
     Optional {
         before: &'static str,
         after: &'static str,
@@ -201,8 +198,6 @@ const TEMPLATES: [PromptTemplate; 5] = [
     },
 ];
 
-/// A blank of the demonstration: a text is typed key by key, a choice is
-/// picked at once.
 struct DemoBlank {
     field_id: &'static str,
     value: &'static str,
@@ -214,8 +209,6 @@ struct DemoFill {
     blanks: [DemoBlank; 3],
 }
 
-/// A round opens one of these templates and fills its blanks, a different
-/// one each time.
 const DEMO_FILLS: [DemoFill; 2] = [
     DemoFill {
         template_id: "triage",
@@ -277,7 +270,6 @@ struct EditorActions {
     use_prompt: Callback<()>,
 }
 
-/// Presses and sends from outside, for a demonstration.
 #[derive(Clone, Copy)]
 struct TemplateEditorHandle {
     actions: StoredValue<Option<EditorActions>>,
@@ -314,7 +306,6 @@ struct TemplatesActions {
     reset: Callback<()>,
 }
 
-/// Runs what the list and the editor do, for a demonstration.
 #[derive(Clone, Copy)]
 struct PromptTemplatesHandle {
     actions: StoredValue<Option<TemplatesActions>>,
@@ -390,8 +381,6 @@ fn filled_count_of(template: &PromptTemplate, values: &TemplateValues) -> usize 
     filled.count()
 }
 
-/// The prompt as it will be sent: values in place, an empty optional field
-/// leaves with its words.
 fn final_prompt_of(template: &PromptTemplate, values: &TemplateValues) -> String {
     let mut pieces = String::new();
     for part in template.parts {
@@ -419,7 +408,6 @@ fn final_prompt_of(template: &PromptTemplate, values: &TemplateValues) -> String
     pieces
 }
 
-/// About four characters a token: an estimate, shown as one.
 fn token_estimate_of(prompt: &str) -> usize {
     let length = prompt.encode_utf16().count();
     length.div_ceil(4)
@@ -533,8 +521,6 @@ fn tokens_of(prompt: &str) -> f64 {
     number_of(tokens)
 }
 
-/// One tab stop for the list: the active template, or the first one when
-/// the active one is filtered out.
 fn tab_stop_of(active_id: &str, matching: &[PromptTemplate]) -> Option<&'static str> {
     let mut shown = matching.iter().filter(|template| template.id == active_id);
     if let Some(active) = shown.next() {
@@ -596,7 +582,6 @@ fn focus_template(list: Option<HtmlUListElement>, id: &'static str) {
     });
 }
 
-/// A blank written in the sentence, as wide as its text.
 #[component]
 fn InlineText(
     field: TemplateField,
@@ -628,7 +613,6 @@ fn InlineText(
     }
 }
 
-/// A choice picked in the sentence.
 #[component]
 fn InlineChoice(
     field: TemplateField,
@@ -663,7 +647,6 @@ fn InlineChoice(
     }
 }
 
-/// The template as a sentence, its blanks and choices written in place.
 #[component]
 fn TemplateSentence(
     template: PromptTemplate,
@@ -699,7 +682,6 @@ fn TemplateSentence(
     view! { <div class="text-[15px] leading-9 text-pretty">{parts}</div> }
 }
 
-/// One piece of the prompt as it will be sent.
 fn preview_part_of(part: &TemplatePart, values: &TemplateValues) -> Option<AnyView> {
     let field = match part {
         TemplatePart::Text(words) => return Some(view! { <span>{*words}</span> }.into_any()),
@@ -728,7 +710,6 @@ fn preview_part_of(part: &TemplatePart, values: &TemplateValues) -> Option<AnyVi
     Some(view! { <span class="text-primary-ink">{value}</span> }.into_any())
 }
 
-/// The prompt as it will be sent, the missing blanks marked.
 #[component]
 fn PreviewText(
     template: PromptTemplate,
@@ -746,8 +727,6 @@ fn PreviewText(
     view! { <p class="text-[13px] leading-6 text-pretty whitespace-pre-wrap">{parts}</p> }
 }
 
-/// A template's sentence, its preview and the button that places it in the
-/// composer once every blank it needs is filled.
 #[component]
 fn TemplateEditor(
     template: PromptTemplate,
@@ -847,15 +826,12 @@ fn TemplateEditor(
     }
 }
 
-/// The highlight under the open template, gliding from the one opened
-/// before.
 #[component]
 fn Highlight(travel: TravelGroup, #[prop(into)] transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() aria-hidden="true" class=HIGHLIGHT></span> }
 }
 
-/// The templates that match the search, the open one highlighted.
 #[component]
 fn TemplateList(active_id: RwSignal<&'static str>, query: RwSignal<String>) -> impl IntoView {
     let list = NodeRef::<Ul>::new();
@@ -960,7 +936,6 @@ fn TemplateList(active_id: RwSignal<&'static str>, query: RwSignal<String>) -> i
     }
 }
 
-/// The open template's editor, fading in when another one opens.
 #[component]
 fn EditorSlot(
     template_id: &'static str,
@@ -991,7 +966,6 @@ fn EditorSlot(
     }
 }
 
-/// A list of prompt templates beside the editor of the open one.
 #[component]
 fn PromptTemplates(handle: PromptTemplatesHandle, on_use: Callback<String>) -> impl IntoView {
     let first_id = TEMPLATES[0].id;
@@ -1072,8 +1046,6 @@ fn steps_of_round(round: usize, templates: PromptTemplatesHandle) -> Vec<Autopla
     steps
 }
 
-/// Prompt templates with blanks written in the sentence itself: each round
-/// opens a template, fills it and places the prompt in the composer.
 #[component]
 pub fn Prompt07() -> impl IntoView {
     let message = RwSignal::new(String::new());

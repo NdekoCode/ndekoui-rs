@@ -11,14 +11,12 @@ use leptos::web_sys::{
 
 const BOTTOM_TOLERANCE_PX: i32 = 2;
 
-/// A month counts as the one being read while it crosses the top 30% of the frame.
 const READING_BAND: &str = "0px 0px -70% 0px";
 
 const MONTH_ATTRIBUTE: &str = "data-month";
 
 const MONTH_SELECTOR: &str = "[data-month]";
 
-/// What the observer calls with the entries it reports.
 type EntriesCallback = Closure<dyn FnMut(Array, IntersectionObserver)>;
 
 fn is_at_bottom(frame: &Element) -> bool {
@@ -44,7 +42,6 @@ fn elements_of(list: &NodeList) -> Vec<Element> {
     elements
 }
 
-/// The first section of the page inside the band becomes the active month.
 fn settle(sections: &[Element], in_band: &HashSet<String>, active_id: RwSignal<Option<String>>) {
     let first = sections.iter().find(|section| {
         let id = month_of(section);
@@ -60,7 +57,6 @@ fn settle(sections: &[Element], in_band: &HashSet<String>, active_id: RwSignal<O
     active_id.try_set(Some(month));
 }
 
-/// Follows the months of the frame and the frame's scroll. Dropping it stops both.
 struct MonthWatch {
     observer: IntersectionObserver,
     frame: Element,
@@ -99,8 +95,6 @@ impl MonthWatch {
         let scrolled = frame.clone();
         let last = sections.last();
         let last_month = last.map(month_of);
-        // At the very end of the list the last month is read, even when it is too short to
-        // reach the band.
         let on_scroll = Closure::<dyn FnMut()>::new(move || {
             let Some(month) = last_month.clone() else {
                 return;
@@ -135,12 +129,8 @@ impl Drop for MonthWatch {
     }
 }
 
-/// The month under the top of the frame, followed as it scrolls. `months_key` changes when the
-/// months on show do, so the sections are watched again.
 pub fn use_month_spy(frame_ref: NodeRef<Div>, months_key: Memo<String>) -> Signal<Option<String>> {
     let active_id = RwSignal::new(None::<String>);
-    // Effects run after mount, and never on the server. The sections are read once the page has
-    // drawn the months on show.
     Effect::new(move |_| {
         months_key.track();
         let Some(frame) = frame_ref.get() else {
@@ -152,8 +142,6 @@ pub fn use_month_spy(frame_ref: NodeRef<Div>, months_key: Memo<String>) -> Signa
             watch.try_set_value(started);
         };
         let handle = request_animation_frame_with_handle(start).ok();
-        // Runs before the effect runs again, and when the block goes away: the watch is
-        // dropped, which stops it.
         on_cleanup(move || {
             if let Some(handle) = handle {
                 handle.cancel();

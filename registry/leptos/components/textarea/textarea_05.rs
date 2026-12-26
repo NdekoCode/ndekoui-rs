@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field whose border and halo take the brand colour on focus.
 #[component]
 pub fn Textarea05() -> impl IntoView {
     let id = use_id();

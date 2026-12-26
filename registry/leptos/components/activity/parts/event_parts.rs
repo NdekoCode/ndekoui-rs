@@ -26,8 +26,6 @@ const REMOVED_VALUE: &str = "inline-flex min-w-0 items-center gap-1 align-middle
 
 const NEW_VALUE: &str = "inline-flex min-w-0 items-center gap-1 align-middle text-foreground";
 
-/// The icon of a kind; a priority draws its bars, the way the property
-/// draws it in a menu.
 fn kind_glyph_of(kind: ActivityKind) -> AnyView {
     match kind {
         ActivityKind::Created => view! { <PlusIcon /> }.into_any(),
@@ -44,8 +42,6 @@ fn kind_glyph_of(kind: ActivityKind) -> AnyView {
     }
 }
 
-/// The kind of an event on a small key cap, the way the property draws it
-/// in a menu.
 #[component]
 pub fn EventGlyph(kind: ActivityKind, #[prop(optional)] class: &'static str) -> impl IntoView {
     let frame = cn(&[GLYPH_FRAME, class]);
@@ -115,7 +111,6 @@ pub fn sentence_of(event: &ActivityEvent) -> &'static str {
     }
 }
 
-/// A value drawn the way its property draws it.
 fn value_node_of(value: ChangeValue) -> AnyView {
     match value {
         ChangeValue::Status(status) => view! {
@@ -149,8 +144,6 @@ fn value_node_of(value: ChangeValue) -> AnyView {
     }
 }
 
-/// The old value muted, an arrow, then the new value drawn the way its
-/// property draws it.
 #[component]
 pub fn ChangeDetail(
     change: ActivityChange,

@@ -62,7 +62,6 @@ fn collapse_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     COLLAPSE_VARIANTS
 }
 
-/// A download button next to a learn more link.
 #[component]
 pub fn Banner07() -> impl IntoView {
     let is_visible = RwSignal::new(true);

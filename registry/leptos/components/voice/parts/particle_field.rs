@@ -8,9 +8,6 @@ use super::voice_state::{StateTable, VoiceState, blend_of, one_hot_of};
 
 pub const PARTICLE_COUNT: usize = 340;
 
-/// Radius of the sphere, as a share of the canvas: the voice pushes
-/// particles out to 1.6 times that, and the pulse of speech adds 7% more,
-/// so the edge of the canvas is never reached.
 const RADIUS_SHARE: f64 = 0.26;
 
 const MIN_DOT: f64 = 0.0036;
@@ -21,8 +18,6 @@ const MIN_SPIN: f64 = 0.6;
 
 const SPIN_RANGE: f64 = 0.8;
 
-/// Each particle falls back on its own spring, so a surge does not return
-/// as one block.
 const MIN_STIFFNESS: f64 = 260.0;
 
 const STIFFNESS_RANGE: f64 = 440.0;
@@ -88,7 +83,6 @@ const STILL_SECONDS: f64 = 0.4;
 
 const STILL_TURN: f64 = 0.5;
 
-/// A point of the sphere and how it moves.
 struct Particle {
     x: f64,
     y: f64,
@@ -124,8 +118,6 @@ fn particle_at(index: usize) -> Particle {
 static PARTICLES: LazyLock<Vec<Particle>> =
     LazyLock::new(|| (0..PARTICLE_COUNT).map(particle_at).collect());
 
-/// Where each particle has turned and been pushed, and where it was last
-/// drawn.
 pub struct ParticleField {
     turns: Vec<f64>,
     pushes: Vec<f64>,
@@ -148,7 +140,6 @@ pub fn create_field() -> ParticleField {
     }
 }
 
-/// The blend of states, the level and the time a frame is drawn at.
 #[derive(Clone, Copy)]
 pub struct FieldFrame {
     pub weights: StateTable,
@@ -163,7 +154,6 @@ pub struct FieldGeometry {
     radius: f64,
 }
 
-/// The colours the dots are drawn in.
 pub struct FieldPalette {
     pub primary: String,
     pub foreground: String,
@@ -185,8 +175,6 @@ pub fn still_frame_of(state: VoiceState) -> FieldFrame {
     }
 }
 
-/// The level a simulated voice reaches `elapsed` milliseconds in: heard
-/// while the sphere listens, spoken while it speaks.
 pub fn level_of(weights: &StateTable, elapsed: f64) -> f64 {
     let heard = speech_level_at(elapsed, LISTEN_SEED);
     let spoken = speech_level_at(elapsed, SPEAK_SEED);
@@ -274,8 +262,6 @@ fn alpha_of_bucket(bucket: usize) -> f64 {
     MIN_ALPHA + share * (MAX_ALPHA - MIN_ALPHA)
 }
 
-/// Every dot of one depth in one path, so a few hundred dots cost a few
-/// fills.
 fn fill_bucket(pen: &Pen, field: &ParticleField, bucket: usize, alpha: f64, color: &str) {
     if alpha < 0.01 {
         return;
@@ -296,8 +282,6 @@ fn fill_bucket(pen: &Pen, field: &ParticleField, bucket: usize, alpha: f64, colo
     pen.fill();
 }
 
-/// Neutral while the sphere listens, in the brand colour while the agent
-/// speaks; nearer dots are stronger.
 pub fn draw_field(
     pen: &Pen,
     geometry: FieldGeometry,

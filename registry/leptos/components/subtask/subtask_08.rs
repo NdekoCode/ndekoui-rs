@@ -93,7 +93,6 @@ const TRAVEL: Transition = Transition::spring(0.35, 0.0);
 
 const INSTANT: Transition = Transition::Instant;
 
-/// motion's own ease for a transition that gives only its length.
 const EASE_IN_OUT: CubicBezier = CubicBezier::new(0.42, 0.0, 0.58, 1.0);
 
 const TYPING_ENTER: Transition = Transition::tween(0.18, EASE_OUT_STRONG);
@@ -259,8 +258,6 @@ fn group_name_of(group: OpenGroup) -> &'static str {
     }
 }
 
-/// The item with `id` ticked by `person_id` as the `order`th tick, or
-/// opened again when it was done.
 fn with_ticked(items: &[LiveItem], id: &str, person_id: &'static str, order: u32) -> Vec<LiveItem> {
     let mut next = items.to_vec();
     for item in &mut next {
@@ -286,7 +283,6 @@ fn done_count_of(items: &[LiveItem]) -> usize {
     done.count()
 }
 
-/// The person typing, as the rows of a list of at most one.
 fn typings_of(typing: Option<Typing>) -> Vec<Typing> {
     typing.into_iter().collect()
 }
@@ -301,7 +297,6 @@ fn is_fresh_id(fresh_id: Option<&str>, id: &str) -> bool {
     fresh_id == Some(id)
 }
 
-/// A fresh item fades in; the others are drawn at once.
 fn arrival_of(is_fresh: bool, transition: Transition) -> PresenceMotion {
     let mut initial = SHOWN;
     if is_fresh {
@@ -354,8 +349,6 @@ fn typing_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     }
 }
 
-/// Follows the item with the row's id, and keeps the last one once it
-/// leaves, as a row keeps its first item.
 fn use_live_item(items: RwSignal<Vec<LiveItem>>, first: LiveItem) -> Memo<LiveItem> {
     let id = first.id.clone();
     Memo::new(move |previous: Option<&LiveItem>| {
@@ -365,7 +358,6 @@ fn use_live_item(items: RwSignal<Vec<LiveItem>>, first: LiveItem) -> Memo<LiveIt
     })
 }
 
-/// What the checklist shares with its rows.
 #[derive(Clone, Copy)]
 struct Checklist {
     items: RwSignal<Vec<LiveItem>>,
@@ -434,8 +426,6 @@ fn RowBody(
     }
 }
 
-/// One item of a group: it travels in from another group, and a fresh one
-/// fades in.
 #[component]
 fn LiveRow(first: LiveItem, checklist: Checklist) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -519,8 +509,6 @@ fn TypingStrip(typing: RwSignal<Option<Typing>>) -> impl IntoView {
     }
 }
 
-/// A shared checklist that others fill while you watch: their items
-/// arrive, ticked items travel to Done, and the groups make room.
 #[component]
 pub fn Subtask08() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -535,7 +523,6 @@ pub fn Subtask08() -> impl IntoView {
     let timeouts = use_timeouts();
     let slide = use_layout_slide();
     let travel = use_travel_group();
-    // The rows measure where they stand before the list changes.
     let change_items = move |change: &dyn Fn(&[LiveItem]) -> Vec<LiveItem>| {
         let reduce = should_reduce_motion.get_untracked();
         let transition = travel_of(reduce);

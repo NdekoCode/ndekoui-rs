@@ -1,6 +1,5 @@
 use crate::components::lib::agent_run::SeriesSlot;
 
-/// The task, laid out like an issue.
 pub struct Issue {
     pub id: &'static str,
     pub title: &'static str,
@@ -17,7 +16,6 @@ pub const ISSUE: Issue = Issue {
     pull_request: "Add CSV export to the invoices table",
 };
 
-/// The agent the task is assigned to.
 pub struct Coder {
     pub name: &'static str,
     pub series: SeriesSlot,
@@ -55,14 +53,12 @@ pub enum Actor {
     Reviewer,
 }
 
-/// An entry of the activity.
 #[derive(PartialEq)]
 pub struct Activity {
     pub id: &'static str,
     pub kind: ActivityKind,
     pub actor: Actor,
     pub text: &'static str,
-    /// A commit hash, shown in mono before the text.
     pub hash: Option<&'static str>,
 }
 
@@ -146,8 +142,6 @@ pub static ACTIVITY: [Activity; 11] = [
     },
 ];
 
-/// The entry of the activity known by `id`: the plan's entry for an id the
-/// list does not hold, which never happens.
 pub fn activity_of(id: &str) -> &'static Activity {
     let found = ACTIVITY.iter().find(|activity| activity.id == id);
     let Some(activity) = found else {
@@ -156,7 +150,6 @@ pub fn activity_of(id: &str) -> &'static Activity {
     activity
 }
 
-/// What the pull request changes.
 pub struct DiffStats {
     pub additions: u32,
     pub deletions: u32,
@@ -177,7 +170,6 @@ pub enum CheckId {
 }
 
 impl CheckId {
-    /// Where the check sits among the task's checks.
     pub const fn slot(self) -> usize {
         match self {
             Self::Lint => 0,
@@ -187,7 +179,6 @@ impl CheckId {
     }
 }
 
-/// A check the pull request runs.
 pub struct CheckInfo {
     pub id: CheckId,
     pub name: &'static str,

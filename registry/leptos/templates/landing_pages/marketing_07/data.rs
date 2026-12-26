@@ -343,8 +343,6 @@ pub const PERKS: &[Perk] = &[
 pub struct Launch {
     pub title: &'static str,
     pub description: &'static str,
-    /// `Date.UTC(2027, 1, 1, 8, 0, 0)`: 1 February 2027 at 08:00 UTC, in
-    /// milliseconds.
     pub at: f64,
     pub units: [&'static str; 4],
     pub launched: &'static str,

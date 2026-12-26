@@ -9,24 +9,18 @@
 # is registry/leptos/ui/alert_dialog.rs, and components/core/word-roll.tsx
 # is registry/leptos/core/word_roll.rs.
 
-# `cn`, which ndekoui-leptos exports.
 [utils]
 crates = ["ndekoui-leptos"]
 files = []
 
-# `use_prefers_reduced_motion`, which ndekoui-leptos exports.
 [use-prefers-reduced-motion]
 crates = ["ndekoui-leptos"]
 files = []
 
-# The icons, which ndekoui-leptos exports as `icons`.
 [icons]
 crates = ["ndekoui-leptos"]
 files = []
 
-# The easings, springs and presences the items share. Its file lands in a
-# project, which may tune them, and the motion math it uses ships in
-# ndekoui-leptos.
 [motion-presets]
 crates = ["ndekoui-leptos"]
 
@@ -261,11 +255,9 @@ crates = ["ndekoui-leptos"]
 [motion-word-rotate]
 crates = ["ndekoui-leptos"]
 
-# The class recipes the parts share, with no crate of its own.
 [recipes]
 crates = []
 
-# Counted nouns and the words of a phrase, with no crate of its own.
 [words]
 crates = []
 
@@ -293,7 +285,6 @@ crates = ["ndekoui-leptos"]
 [kbd]
 crates = ["ndekoui-leptos"]
 
-# Words that arrive one after the other, with no crate of their own.
 [streamed-text]
 crates = []
 
@@ -468,11 +459,9 @@ crates = ["ndekoui-leptos"]
 [copy-button]
 crates = ["ndekoui-leptos"]
 
-# The seeded hash, whose math ships in ndekoui-leptos.
 [seeded]
 crates = ["ndekoui-leptos"]
 
-# The mesh picture, whose math ships in ndekoui-leptos.
 [mesh]
 crates = ["ndekoui-leptos"]
 
@@ -641,7 +630,6 @@ crates = ["ndekoui-leptos"]
 [chat-system-message]
 crates = ["ndekoui-leptos"]
 
-# The agent run, whose model ships in ndekoui-leptos.
 [agent-run]
 crates = ["ndekoui-leptos"]
 
@@ -1305,7 +1293,6 @@ crates = ["ndekoui-leptos"]
 [inline-sheet]
 crates = ["ndekoui-leptos"]
 
-# The speech envelope, whose math ships in ndekoui-leptos.
 [speech-envelope]
 crates = ["ndekoui-leptos"]
 
@@ -2884,8 +2871,6 @@ crates = ["ndekoui-leptos"]
 [run-10]
 crates = ["ndekoui-leptos"]
 
-# ndekoui's eight sample landscapes, plain files kept once in
-# registry/files/ and installed at public/images/scenes/.
 [sample-scenes]
 crates = []
 

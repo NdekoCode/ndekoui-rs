@@ -98,7 +98,6 @@ fn worked_rows_of(entries: &[WorkedTime], worked: u32) -> impl IntoView + use<> 
     rows.collect_view()
 }
 
-/// The time tracked on the task against its estimate, then who tracked it.
 #[component]
 pub fn TimeSummary(#[prop(into)] task: Signal<TaskDetail>) -> impl IntoView {
     let worked = Memo::new(move |_| task.with(worked_minutes_of));

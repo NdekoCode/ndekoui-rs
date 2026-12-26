@@ -152,7 +152,6 @@ fn account_of<ToggleOne: Fn(&str, bool) + Copy + Send + Sync + 'static>(
     }
 }
 
-/// Checkboxes select rows one by one or all at once.
 #[component]
 pub fn Table07() -> impl IntoView {
     let selected_ids: RwSignal<Vec<String>> = RwSignal::new(Vec::new());

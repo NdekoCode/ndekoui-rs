@@ -36,7 +36,6 @@ use crate::components::ui::morph_button::{MorphButton, MorphLabels, MorphState};
 use super::parts::settled_line::SettledLine;
 use super::parts::use_focus_hand_off::use_focus_hand_off;
 
-/// How a field reads its value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FieldKind {
     #[default]
@@ -44,25 +43,18 @@ pub enum FieldKind {
     Amount,
 }
 
-/// One field the agent filled in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StagedField {
     pub id: &'static str,
     pub label: &'static str,
-    /// What the agent filled in.
     pub value: &'static str,
-    /// Where the agent found the value. It shows while the field is being
-    /// edited.
     pub source: &'static str,
     pub kind: FieldKind,
-    /// A unit shown after the value, such as a currency.
     pub suffix: Option<&'static str>,
     pub is_optional: bool,
-    /// The field takes the whole row.
     pub is_wide: bool,
 }
 
-/// The values a person sees, by field id.
 pub type StagedValues = HashMap<&'static str, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,7 +66,6 @@ enum StagedPhase {
     Discarded,
 }
 
-/// The control a demonstration holds down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StagedActionPress {
     Approve,
@@ -88,8 +79,6 @@ struct StagedActions {
     approve: Callback<()>,
 }
 
-/// Approves from outside, for a demonstration or a shortcut of
-/// the page.
 #[derive(Clone, Copy)]
 pub struct StagedActionHandle {
     actions: StoredValue<Option<StagedActions>>,
@@ -198,7 +187,6 @@ fn is_locked_phase(phase: StagedPhase) -> bool {
     is_approving || is_confirmed
 }
 
-/// "None edited", or the count that rolls its digits in place.
 fn edited_words_of(count: usize, count_value: Signal<f64>) -> Vec<WordRollWord> {
     if count == 0 {
         return vec!["None".into(), "edited".into()];
@@ -277,7 +265,6 @@ const SHOWN_RESET: Target = Target {
     ..Target::NONE
 };
 
-/// The Edited chip pops in and out on the spring.
 fn chip_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let pop = spring_of(should_reduce_motion);
     PresenceMotion {
@@ -291,7 +278,6 @@ fn chip_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     }
 }
 
-/// Reset fades in and out on the spring.
 fn reset_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let pop = spring_of(should_reduce_motion);
     PresenceMotion {
@@ -312,8 +298,6 @@ fn invalid_text_of(shows_error: bool) -> &'static str {
     "false"
 }
 
-/// One field: its label, the Edited chip and Reset once it changed, the
-/// value, what is wrong with it, and where the agent found it.
 #[component]
 fn FieldRow(
     field: StagedField,
@@ -385,7 +369,6 @@ fn FieldRow(
         ])
     };
     let invalid_text = move || invalid_text_of(shows_error.get());
-    // React renders no text for an empty error.
     let shown_error = move || {
         let text = error.get();
         let has_text = !text.is_empty();
@@ -472,7 +455,6 @@ fn FieldRow(
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(presence: PresenceRow, children: Children) -> impl IntoView {
     let presence = use_row_presence(presence, fade_presence());
@@ -483,7 +465,6 @@ fn FaceRow(presence: PresenceRow, children: Children) -> impl IntoView {
     }
 }
 
-/// The agent that staged the action.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StagedAgent {
     pub name: &'static str,
@@ -505,28 +486,18 @@ fn edited_count_in(fields: &[StagedField], values: &StagedValues) -> usize {
         .count()
 }
 
-/// An action an agent staged from the conversation: every value it filled
-/// in, where it found each one, and edits marked until a person approves
-/// or discards it.
 #[component]
 fn StagedAction(
     agent: StagedAgent,
-    /// What will run once it is approved: "Create a refund".
     title: &'static str,
     fields: Vec<StagedField>,
     values: Signal<StagedValues>,
     on_value_change: Callback<(&'static str, String)>,
-    /// The line shown once it ran, built from the values that were
-    /// approved.
     describe_result: fn(&StagedValues) -> String,
-    /// Shows the source of this field as if it had focus, for a
-    /// demonstration that points at it.
     pointed_id: Signal<Option<&'static str>>,
-    /// Putting the card back to its first state: change this number.
     reset_token: Signal<u32>,
     handle: StagedActionHandle,
     pressed: Signal<Option<StagedActionPress>>,
-    /// A demonstration is not read aloud.
     is_demonstrating: Signal<bool>,
 ) -> impl IntoView {
     let fields = StoredValue::new(fields);
@@ -852,8 +823,6 @@ fn describe_refund(values: &StagedValues) -> String {
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// The card and its demonstration: the amount is pointed at, lowered to
-/// 36.00, and the refund approved.
 #[component]
 fn StagedDemo(is_resting: bool) -> impl IntoView {
     let values = RwSignal::new(initial_values_of(is_resting));
@@ -911,9 +880,6 @@ fn StagedDemo(is_resting: bool) -> impl IntoView {
     }
 }
 
-/// An action an agent staged from the conversation, each value with where
-/// it came from, edits marked with a way back, and nothing run until a
-/// person approves. Under reduced motion it rests on the edited amount.
 #[component]
 pub fn Review13() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

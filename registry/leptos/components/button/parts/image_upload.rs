@@ -1,6 +1,3 @@
-//! What the image upload buttons share: the row that shows the picked
-//! file's name, and the readings of the picked image.
-
 use ndekoui_leptos::motion::{CubicBezier, Length, PresenceMotion, Target, Transition};
 
 use crate::components::hooks::use_file_upload::FileWithPreview;
@@ -52,7 +49,6 @@ const ROW_FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// How the row with the file's name opens and closes.
 pub fn row_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE_VARIANTS;
@@ -77,8 +73,6 @@ pub fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// The name the row shows: the picked file's, or the last one while the
-/// row closes, as motion keeps a leaving element's last content.
 pub fn kept_name_of(current: Option<String>, previous: Option<&String>) -> String {
     if let Some(current) = current {
         return current;

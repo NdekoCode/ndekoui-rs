@@ -4,7 +4,6 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
-/// One alignment the group offers.
 struct AlignOption {
     value: &'static str,
     label: &'static str,
@@ -46,15 +45,12 @@ fn is_selected_in(selection: &[String], value: &str) -> bool {
     selection.iter().any(|picked| picked == value)
 }
 
-/// A raised indicator that travels to the picked alignment, as a
-/// `layoutId` does.
 #[component]
 fn Indicator(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() class=INDICATOR></span> }
 }
 
-/// Text alignment, the picked option raised on a sliding indicator.
 #[component]
 pub fn Button35() -> impl IntoView {
     let indicator = use_travel_group();
@@ -69,7 +65,6 @@ pub fn Button35() -> impl IntoView {
             selection.set(next_selection);
         }
     };
-    // Drawn inside the group, so each item reads the group's value.
     let items = move || {
         let items = OPTIONS.iter().map(|option| {
             let is_selected = move || selection.with(|picked| is_selected_in(picked, option.value));

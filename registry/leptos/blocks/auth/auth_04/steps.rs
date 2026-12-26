@@ -33,10 +33,8 @@ const ROW: &str = "bg-foreground/[0.03] flex w-full cursor-pointer items-center 
 
 const CREATE_BUTTON: &str = "hairline-border border-foreground/20 text-muted-foreground hover:text-foreground hover:bg-foreground/[0.03] focus-visible:ring-ring/25 flex w-full cursor-pointer items-center gap-3 rounded-lg border-dashed px-2.5 py-2 text-start text-[13px] transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
-/// The dashed row that invites a new workspace.
 const ROW_PART: &str = "row";
 
-/// The name and Create the dashed row opens into.
 const FORM_PART: &str = "form";
 
 fn busy_of(is_busy: bool) -> MorphState {
@@ -86,7 +84,6 @@ fn mark_class_of(is_large: bool) -> &'static str {
     ""
 }
 
-/// The step's mark: its icon on a raised tile.
 #[component]
 fn MarkTile(children: Children) -> impl IntoView {
     view! {
@@ -96,7 +93,6 @@ fn MarkTile(children: Children) -> impl IntoView {
     }
 }
 
-/// A spinner while the provider is waited for, its logo otherwise.
 fn provider_glyph_of(provider: &'static Provider, is_connecting: bool) -> AnyView {
     if is_connecting {
         return view! { <LoaderCircleIcon class="animate-spin" /> }.into_any();
@@ -104,7 +100,6 @@ fn provider_glyph_of(provider: &'static Provider, is_connecting: bool) -> AnyVie
     view! { <BrandLogo brand=provider.brand /> }.into_any()
 }
 
-/// Continue with a provider: its logo and name, or a spinner while the provider is waited for.
 #[component]
 fn ProviderButton(
     provider: &'static Provider,
@@ -140,7 +135,6 @@ fn ProviderButton(
     }
 }
 
-/// The ways in: a provider the person already has, or a code by email.
 #[component]
 pub fn StartStep(
     state: Signal<AuthState>,
@@ -244,7 +238,6 @@ fn slots_view() -> impl IntoView {
     slots.collect_view()
 }
 
-/// The code sent by email, with a way to have a new one sent.
 #[component]
 pub fn CodeStep(
     state: Signal<AuthState>,
@@ -345,7 +338,6 @@ pub fn CodeStep(
     }
 }
 
-/// The dashed row, or the name and Create it opens into, entering and leaving.
 #[component]
 fn CreatePart(
     part: &'static str,
@@ -432,7 +424,6 @@ fn CreatePart(
     .into_any()
 }
 
-/// An empty slot that invites an addition: a dashed row that opens into a name and Create.
 #[component]
 fn CreateRow(
     state: Signal<AuthState>,
@@ -457,7 +448,6 @@ fn CreateRow(
     }
 }
 
-/// The mark of the workspace travels from its row to the middle of the card when it opens.
 #[component]
 fn WorkspaceMark(
     workspace: Workspace,
@@ -476,7 +466,6 @@ fn WorkspaceMark(
     }
 }
 
-/// One workspace to open: its mark, name and member count.
 #[component]
 fn WorkspaceRow(
     workspace: Workspace,
@@ -509,7 +498,6 @@ fn WorkspaceRow(
     }
 }
 
-/// The workspaces the person belongs to, and a way to make one.
 #[component]
 pub fn WorkspaceStep(
     state: Signal<AuthState>,
@@ -566,7 +554,6 @@ pub fn WorkspaceStep(
     }
 }
 
-/// The picked workspace on its way in.
 #[component]
 pub fn OpeningStep(workspace: Workspace, marks: TravelGroup) -> impl IntoView {
     let title = format!("Opening {}", workspace.name);
@@ -588,7 +575,6 @@ pub fn OpeningStep(workspace: Workspace, marks: TravelGroup) -> impl IntoView {
     }
 }
 
-/// The person is in: the workspace, who they are, and the ways out.
 #[component]
 pub fn DoneStep(
     workspace: Workspace,

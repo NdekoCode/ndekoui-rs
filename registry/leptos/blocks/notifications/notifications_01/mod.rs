@@ -120,8 +120,6 @@ fn mark_all_read(items: &mut [InboxItem]) {
     }
 }
 
-/// The items the list draws: the current ones, or the last ones once the
-/// list leaves empty, as React keeps a leaving child's last render.
 fn kept_items_of(current: Vec<InboxItem>, previous: Option<&Vec<InboxItem>>) -> Vec<InboxItem> {
     if !current.is_empty() {
         return current;
@@ -146,9 +144,6 @@ fn inbox_empty() -> impl IntoView {
     }
 }
 
-/// The notifications, each row folding open or closed as it arrives or
-/// is archived; or, once none is left, the empty state. The two fade into
-/// each other in place.
 #[component]
 fn InboxPane(
     has_items: bool,
@@ -194,8 +189,6 @@ fn InboxPane(
     .into_any()
 }
 
-/// The body of the inbox, easing to the height of the list or of the empty
-/// state.
 #[component]
 fn InboxBody(
     items: RwSignal<Vec<InboxItem>>,
@@ -235,10 +228,6 @@ fn task_row_of(task: &'static AssignedTask) -> impl IntoView + use<> {
     }
 }
 
-/// An issue tracker page whose bell opens the inbox: each notification
-/// opens, toggles its read state or is archived, the bell's dot leaves once
-/// all is read, and the list gives way to an empty state once all is
-/// archived.
 #[component]
 pub fn Notifications01() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -261,7 +250,6 @@ pub fn Notifications01() -> impl IntoView {
     });
     let read_all = move |_: leptos::ev::MouseEvent| items.update(|current| mark_all_read(current));
     let trigger_variants = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
-    // The merge drops the size's corner for the variant's, as the React render does.
     let trigger_class = cn(&[&trigger_variants]);
     let tasks = move || {
         let rows = ASSIGNED_TASKS.iter().map(task_row_of);

@@ -23,7 +23,6 @@ fn item_label_of<Value: AsRef<str>>(choice: &Choice<Value>) -> ItemLabel {
     ItemLabel::new(value, choice.label)
 }
 
-/// A select of plain choices, labelled by the line above it.
 #[component]
 pub fn ChoiceSelect<Value>(
     label: &'static str,
@@ -88,7 +87,6 @@ fn model_item_of(model: &'static Model) -> impl IntoView + use<> {
     }
 }
 
-/// A model is named with the mark of its maker, in the field and in its list.
 #[component]
 pub fn ModelSelect(
     #[prop(into)] value: Signal<ModelId>,
@@ -128,7 +126,6 @@ pub fn ModelSelect(
     }
 }
 
-/// A setting that is on or off, with a line that says what it changes.
 #[component]
 pub fn SwitchRow(
     label: &'static str,
@@ -173,7 +170,6 @@ fn person_item_of(person: &'static Person) -> impl IntoView + use<> {
     }
 }
 
-/// The person a step asks before it goes on, named with their role.
 #[component]
 pub fn ApproverSelect(
     #[prop(into)] value: Signal<PersonId>,

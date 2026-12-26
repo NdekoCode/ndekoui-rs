@@ -14,7 +14,6 @@ fn chevron_class_of(is_open: bool) -> String {
     ])
 }
 
-/// A section of the side rail, folded or unfolded from its title.
 #[component]
 pub fn RailSection(title: &'static str, children: ChildrenFn) -> impl IntoView {
     let is_open = RwSignal::new(true);

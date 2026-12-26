@@ -10,7 +10,6 @@ use crate::components::ui::popover::{
 
 use super::nav_links::{NavLinkIcon, NavLinkItem, is_placeholder_href};
 
-/// Closes the mobile menu around a link, shared with the links it holds.
 #[derive(Clone, Copy)]
 struct CloseMenu(Callback<()>);
 
@@ -40,7 +39,6 @@ fn data_active_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// Three bars that fold into a cross while the menu is open.
 #[component]
 fn MenuToggleIcon() -> impl IntoView {
     let top = cn(&[
@@ -70,8 +68,6 @@ fn MenuToggleIcon() -> impl IntoView {
     }
 }
 
-/// The navbar's menu on small screens: a toggle that opens the links in a
-/// popover, which closes once a link is followed.
 #[component]
 pub fn MobileNav(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -103,7 +99,6 @@ pub fn MobileNav(
     }
 }
 
-/// A link of the mobile menu, which closes the menu once followed.
 #[component]
 pub fn MobileNavLink(
     href: &'static str,
@@ -133,7 +128,6 @@ pub fn MobileNavLink(
     }
 }
 
-/// The links of the mobile menu, the active one marked.
 #[component]
 pub fn MobileNavLinks(
     links: &'static [NavLinkItem],
@@ -158,13 +152,11 @@ pub fn MobileNavLinks(
     view! { <ul class="flex flex-col">{items}</ul> }
 }
 
-/// A title over a group of the mobile menu.
 #[component]
 pub fn MobileNavHeading(children: Children) -> impl IntoView {
     view! { <div class=MENU_LABEL>{children()}</div> }
 }
 
-/// A line between groups of the mobile menu.
 #[component]
 pub fn MobileNavSeparator() -> impl IntoView {
     view! { <div role="separator" aria-orientation="horizontal" class=MENU_SEPARATOR></div> }

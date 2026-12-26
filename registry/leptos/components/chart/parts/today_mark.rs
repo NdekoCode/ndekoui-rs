@@ -3,16 +3,10 @@ use leptos::prelude::*;
 use super::format::px_of;
 use super::scale::percent_of;
 
-/// Where what happened ends and what might happen starts: a hairline, its word, and the value both
-/// leave from.
 #[component]
 pub fn TodayMark(
-    /// From 0 at the left edge of the plot to 1 at its right edge.
-    #[prop(into)]
-    ratio: Signal<f64>,
-    /// Pixels from the top of the plot down to the value today.
-    #[prop(into)]
-    top: Signal<f64>,
+    #[prop(into)] ratio: Signal<f64>,
+    #[prop(into)] top: Signal<f64>,
 ) -> impl IntoView {
     let left = move || {
         let left = percent_of(ratio.get());

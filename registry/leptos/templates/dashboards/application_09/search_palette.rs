@@ -48,7 +48,6 @@ fn page_group_of(
     on_open_change: Callback<bool>,
     on_navigate: Callback<PageId>,
 ) -> impl IntoView + use<> {
-    // Built inside the group, so the items see its context.
     let items = move || {
         let items = group.items.iter();
         let item_of = move |item| page_item_of(group, item, on_open_change, on_navigate);
@@ -70,8 +69,6 @@ fn agent_item_of(agent_id: AgentId, go_to_agents: Callback<String>) -> impl Into
     }
 }
 
-/// The search of the top bar: an icon on narrow screens, a field with its
-/// shortcut on wide ones. Both open the palette.
 #[component]
 pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     let field_class = cn(&[CONTROL_RECIPE, SEARCH_FIELD]);
@@ -95,8 +92,6 @@ pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The palette: review the requests while some wait, go to a page, or
-/// find an agent.
 #[component]
 pub fn SearchPalette(
     #[prop(into)] open: Signal<bool>,
@@ -114,7 +109,6 @@ pub fn SearchPalette(
         on_open_change.run(false);
         on_navigate.run(PageId::Agents);
     });
-    // Built inside the list, so the groups see its context.
     let page_groups = move || {
         let page_groups = groups.iter();
         let group_of = |group| page_group_of(group, on_open_change, on_navigate);

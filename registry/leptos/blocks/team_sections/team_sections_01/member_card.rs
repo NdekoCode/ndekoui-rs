@@ -41,8 +41,6 @@ fn social_item_of(name: &'static str, social: &'static Social) -> impl IntoView 
     }
 }
 
-/// One teammate: who they are, where they work from, a bio that opens in
-/// place and where to find them.
 #[component]
 pub fn MemberCard(
     member: &'static Member,

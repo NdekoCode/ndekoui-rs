@@ -22,7 +22,6 @@ use super::agent_parts::CostFigure;
 use super::data::{BRAND_NAME, RUN_ID, RUN_NOTE, RUN_TITLE};
 use super::model::{is_run_live, run_now_of};
 
-/// Every status, in the order the words are listed.
 const STATUS_ORDER: [RunStatus; 6] = [
     RunStatus::Idle,
     RunStatus::Running,
@@ -34,14 +33,12 @@ const STATUS_ORDER: [RunStatus; 6] = [
 
 const CLOCK_MS: u64 = 250;
 
-/// The slim bar takes over once the page has scrolled this far.
 const CONDENSE_AFTER_PX: u32 = 48;
 
 const DOT: &str = "size-1.5 shrink-0 rounded-full transition-colors duration-200";
 
 const SLIM: &str = "bg-card hairline-b border-border absolute inset-x-0 top-0 transition-[translate,opacity] duration-200 ease-(--ease-out-strong)";
 
-/// What the observer calls with the entries it reports.
 type EntriesCallback = Closure<dyn FnMut(Array, IntersectionObserver)>;
 
 fn status_word_of(status: RunStatus) -> &'static str {
@@ -107,8 +104,6 @@ fn tokens_of(run: &RunSnapshot) -> String {
     format_tokens(tokens)
 }
 
-/// The only text that ticks: the time the run has taken, which stops with
-/// the run.
 #[component]
 fn RunElapsed(#[prop(into)] run: Signal<RunSnapshot>) -> impl IntoView {
     let is_live = Signal::derive(move || run.with(is_run_live));
@@ -139,8 +134,6 @@ fn Figure(label: &'static str, children: Children) -> impl IntoView {
     }
 }
 
-/// What the page header becomes once it scrolls away: one line that stays
-/// in view, drawn over the content with no change of layout.
 #[component]
 pub fn SlimBar(
     #[prop(into)] run: Signal<RunSnapshot>,
@@ -173,7 +166,6 @@ pub fn SlimBar(
     }
 }
 
-/// Whether the sentinel has left the scroller, none without an entry.
 fn is_past_of(entries: &Array) -> Option<bool> {
     let first = entries.get(0);
     let entry = first.dyn_into::<IntersectionObserverEntry>().ok()?;
@@ -181,7 +173,6 @@ fn is_past_of(entries: &Array) -> Option<bool> {
     Some(!is_in_view)
 }
 
-/// Follows the sentinel through the scroller. Dropping it stops watching.
 struct CondenseWatch {
     observer: IntersectionObserver,
     _on_entries: EntriesCallback,
@@ -215,14 +206,10 @@ impl Drop for CondenseWatch {
     }
 }
 
-/// Tells when the page has scrolled past the header: a sentinel near its
-/// top leaves the scroller, so nothing listens to scrolling. Hand the
-/// sentinel to `PageHeader`.
 pub fn use_condensed_header(scroller: NodeRef<Div>) -> (NodeRef<Span>, Signal<bool>) {
     let sentinel = NodeRef::<Span>::new();
     let is_condensed = RwSignal::new(false);
     let watch = StoredValue::new_local(None::<CondenseWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(frame) = scroller.get() else {
             return;
@@ -231,7 +218,6 @@ pub fn use_condensed_header(scroller: NodeRef<Div>) -> (NodeRef<Span>, Signal<bo
             return;
         };
         let started = CondenseWatch::start(&frame, &mark, is_condensed);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

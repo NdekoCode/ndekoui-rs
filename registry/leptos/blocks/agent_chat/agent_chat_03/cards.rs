@@ -67,8 +67,6 @@ struct TypedPart {
     is_current: bool,
 }
 
-/// The fields of a card are typed one after the other: each takes its share
-/// of the characters typed so far.
 fn typed_parts_of(card: CardId, count: usize) -> Vec<TypedPart> {
     let mut parts = Vec::new();
     let mut start = 0;
@@ -90,7 +88,6 @@ fn field_label(label: &'static str) -> impl IntoView {
     view! { <span class="text-muted-foreground w-16 shrink-0 text-xs leading-7">{label}</span> }
 }
 
-/// Only this list re-renders while a card writes itself.
 #[component]
 fn TypingFields(card: CardId, #[prop(into)] is_active: Signal<bool>) -> impl IntoView {
     let total = Signal::stored(typed_length_of(card));
@@ -145,7 +142,6 @@ fn settled_field(
     }
 }
 
-/// The fields once written: editable until the rule is live.
 #[component]
 fn SettledFields(
     card: CardId,
@@ -178,15 +174,11 @@ fn card_mark_of(card: CardId) -> AnyView {
     .into_any()
 }
 
-/// A card on the canvas: it writes itself, then rests as a draft its fields
-/// can change, then goes live with the rule.
 #[component]
 pub fn CanvasCard(
     card: CardId,
     #[prop(into)] status: Signal<CardStatus>,
-    /// False while the block is off screen: the typing holds.
-    #[prop(into)]
-    is_active: Signal<bool>,
+    #[prop(into)] is_active: Signal<bool>,
     #[prop(into)] fields: Signal<Fields>,
     #[prop(into)] is_locked: Signal<bool>,
     on_edit: Callback<(FieldId, String)>,

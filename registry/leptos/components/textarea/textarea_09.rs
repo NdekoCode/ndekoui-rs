@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A dimmed field and label that cannot be edited.
 #[component]
 pub fn Textarea09() -> impl IntoView {
     let id = use_id();

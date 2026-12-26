@@ -8,7 +8,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenuTrigger,
 };
 
-/// One option at a time, marked when picked.
 #[component]
 pub fn Dropdown07() -> impl IntoView {
     let framework = RwSignal::new("nextjs".to_string());

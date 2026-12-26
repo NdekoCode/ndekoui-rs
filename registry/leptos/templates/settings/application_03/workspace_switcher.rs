@@ -20,14 +20,11 @@ fn member_count_label_of(count: u32) -> String {
     format!("{count} members")
 }
 
-/// The workspace at the top of the sidebar, opening its menu. The settings know one workspace,
-/// so the list holds it alone and picking it keeps it.
 #[component]
 pub fn WorkspaceSwitcher(
     #[prop(into)] current: Signal<Workspace>,
     on_open_settings: Callback<()>,
 ) -> impl IntoView {
-    // Only the name changes: the id and the member count stay as the workspace was made.
     let id = current.with_untracked(|workspace| workspace.id);
     let member_count = current.with_untracked(|workspace| workspace.member_count);
     let member_count_label = move || member_count_label_of(member_count);

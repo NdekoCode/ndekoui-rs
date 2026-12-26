@@ -136,8 +136,6 @@ fn MatchGlyph(state: MatchState) -> impl IntoView {
     view! { <XIcon class="text-destructive-ink size-4" /> }.into_any()
 }
 
-/// The confirmation stays quiet while it follows the password and shows a cross
-/// or a check once it differs or matches.
 #[component]
 pub fn Input62() -> impl IntoView {
     let password = RwSignal::new("".to_string());
@@ -208,7 +206,6 @@ pub fn Input62() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     state: MatchState,

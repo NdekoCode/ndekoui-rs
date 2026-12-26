@@ -89,7 +89,6 @@ fn tab_id_of(document_id: &str) -> String {
     format!("legal-01-tab-{document_id}")
 }
 
-/// The labels the trigger shows for the documents.
 fn document_labels() -> Vec<ItemLabel> {
     let labels = DOCUMENTS
         .iter()
@@ -204,7 +203,6 @@ fn DocumentBody(legal_document: &'static LegalDocument) -> impl IntoView {
     }
 }
 
-/// One document of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     document_id: &'static str,
@@ -220,7 +218,6 @@ fn SwapRow(
     }
 }
 
-/// A new document starts at its title, so a reader deep in the last one does not land mid-text.
 fn bring_article_into_view(article: NodeRef<Article>) {
     let Some(article) = article.get_untracked() else {
         return;
@@ -234,9 +231,6 @@ fn bring_article_into_view(article: NodeRef<Article>) {
     scroll_window_to(target, "auto");
 }
 
-/// Terms, privacy and cookie policies in one page: a vertical list of documents whose indicator
-/// travels to the open one, each document with a short summary, and an index whose marker follows
-/// the section being read.
 #[component]
 pub fn Legal01() -> impl IntoView {
     let document_id = RwSignal::new(DOCUMENTS[0].id);
@@ -262,7 +256,6 @@ pub fn Legal01() -> impl IntoView {
     let tab_value = Signal::derive(move || document_id.get().to_string());
     let option_value = Signal::derive(move || Some(document_id.get().to_string()));
     let labelled_by = move || tab_id_of(document_id.get());
-    // Select and Tabs build their children again, so the rows come from closures.
     let options = move || {
         let options = DOCUMENTS.iter().map(document_option_of);
         options.collect_view()
@@ -275,7 +268,6 @@ pub fn Legal01() -> impl IntoView {
         let id = document_id.get();
         view! { <SectionIndex document_id=id current_id=current_section_id /> }
     };
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex max-w-2xl flex-col gap-3">
             <p class="text-primary-ink text-xs font-medium">{PAGE.eyebrow}</p>

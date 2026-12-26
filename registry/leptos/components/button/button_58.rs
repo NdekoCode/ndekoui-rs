@@ -9,7 +9,6 @@ use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// Where the hold stands.
 #[derive(Clone, Copy, PartialEq)]
 enum HoldStatus {
     Idle,
@@ -17,7 +16,6 @@ enum HoldStatus {
     Deleted,
 }
 
-/// What the button shows for one state.
 struct HoldLabel {
     icon: Icon,
     label: &'static str,
@@ -113,7 +111,6 @@ fn content_of(is_deleted: bool) -> &'static HoldLabel {
     &HOLD
 }
 
-/// `"true"` while the fill grows or shows, else no attribute.
 fn filled_mark_of(is_filled: bool) -> Option<&'static str> {
     is_filled.then_some("true")
 }
@@ -143,8 +140,6 @@ fn cancel_hold(status: RwSignal<HoldStatus>) {
     status.set(HoldStatus::Idle);
 }
 
-/// The label and its icon, swapped as the state changes, over an
-/// invisible copy of the widest label that keeps the width.
 #[component]
 fn HoldContent(is_deleted: Signal<bool>, variants: Signal<PresenceMotion>) -> impl IntoView {
     let swap = use_swap(is_deleted, |is_deleted: &bool| *is_deleted);
@@ -161,7 +156,6 @@ fn HoldContent(is_deleted: Signal<bool>, variants: Signal<PresenceMotion>) -> im
     }
 }
 
-/// One state's label, entering and leaving its place.
 #[component]
 fn SwapContent(
     is_deleted: bool,
@@ -179,8 +173,6 @@ fn SwapContent(
     }
 }
 
-/// A delete button that runs only after a two second hold, while a red
-/// fill crosses it; letting go early cancels.
 #[component]
 pub fn Button58() -> impl IntoView {
     let status = RwSignal::new(HoldStatus::Idle);

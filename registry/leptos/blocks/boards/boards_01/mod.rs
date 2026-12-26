@@ -114,9 +114,6 @@ fn new_task_of(task_number: u32, title: String) -> Task {
     }
 }
 
-/// A team board: five lanes of task cards that move between lanes and
-/// within one by pointer, touch or keyboard, a card that leans with the
-/// drag, and a composer at the foot of each lane.
 #[component]
 pub fn Boards01() -> impl IntoView {
     let columns = RwSignal::new(first_columns());
@@ -213,8 +210,6 @@ pub fn Boards01() -> impl IntoView {
         moved_lane.set_value(true);
         let next = move_across_lanes(&current, &event, over);
         columns.set(next);
-        // The card has just changed lanes: for one frame, a pointer that hits
-        // nothing keeps it where it went.
         request_animation_frame(move || moved_lane.set_value(false));
     };
 
@@ -276,7 +271,6 @@ pub fn Boards01() -> impl IntoView {
         }
     };
 
-    // Called inside the DndContext's children, so each lane finds the context.
     let lanes = move || {
         let lanes = LANES.iter().map(move |lane| lane_view(lane.id));
         lanes.collect_view()

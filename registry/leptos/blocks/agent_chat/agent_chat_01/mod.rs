@@ -68,8 +68,6 @@ fn announcement_of(phase: Phase) -> &'static str {
     closing_line_of(phase).unwrap_or_default()
 }
 
-/// The text a line shows: its own, or while it leaves, the one it last
-/// showed.
 fn kept_of(current: Option<&'static str>, previous: Option<&String>) -> String {
     if let Some(text) = current {
         return text.to_string();
@@ -77,14 +75,12 @@ fn kept_of(current: Option<&'static str>, previous: Option<&String>) -> String {
     previous.cloned().unwrap_or_default()
 }
 
-/// The title of the approval the run waits on, if any.
 fn approval_title_of(run: &RunSnapshot) -> Option<String> {
     let pending = pending_approvals_of(run);
     let first = pending.first()?;
     Some(first.title.clone())
 }
 
-/// The field sends before the first question and once the run is over.
 fn can_send_in(has_asked: bool, phase: Phase) -> bool {
     let is_finished = is_over(phase);
     let is_running = has_asked && !is_finished;
@@ -109,7 +105,6 @@ fn assistant_tile() -> impl IntoView {
     }
 }
 
-/// Only this text draws again while the answer streams.
 #[component]
 fn StreamedAnswer(phase: Signal<Phase>, is_active: Signal<bool>) -> impl IntoView {
     let words = words_of(ANSWER);
@@ -141,7 +136,6 @@ fn StatusLine(#[prop(into)] word: Signal<String>) -> impl IntoView {
     }
 }
 
-/// The sources read so far, each tile scaling in as it lands.
 #[component]
 fn SourceTiles(#[prop(into)] shown: Signal<usize>) -> impl IntoView {
     let sources = move || shown_sources_of(shown.get());
@@ -176,9 +170,6 @@ fn PersonMessage(text: String) -> impl IntoView {
     }
 }
 
-/// The assistant's turn: what it is doing, the sources it read, the
-/// answer, then how the run ended. Mounted with the question, so the
-/// first status shows at rest.
 #[component]
 fn AssistantTurn(
     #[prop(into)] phase: Signal<Phase>,
@@ -229,11 +220,6 @@ fn AssistantTurn(
     }
 }
 
-/// A conversation beside its run: the assistant reads three sources,
-/// streams its answer and asks before it sends an email, in the place of
-/// the field, while the plan, each tool call and the cost tick in the run
-/// panel, a sheet in a narrow container. Clicking in the block lets the
-/// person answer; Replay plays it again.
 #[component]
 pub fn AgentChat01() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());
@@ -277,7 +263,6 @@ pub fn AgentChat01() -> impl IntoView {
     let is_empty = move || !has_asked.get();
     let question_text = move || question.get_untracked().unwrap_or_default();
     let numbered_follow_ups = move || follow_ups.with(|texts| numbered(texts));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         phase.track();
         sources_shown.track();

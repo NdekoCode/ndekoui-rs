@@ -64,8 +64,6 @@ fn theme_glyph_of(is_dark: bool) -> AnyView {
     view! { <SunIcon /> }.into_any()
 }
 
-/// A dark mode checkbox drawn as an icon button: the sun and the moon swap
-/// in place.
 #[component]
 pub fn Checkbox20() -> impl IntoView {
     let caption_id = use_id();
@@ -97,7 +95,6 @@ pub fn Checkbox20() -> impl IntoView {
     }
 }
 
-/// One theme's icon, entering and leaving its place.
 #[component]
 fn GlyphRow(is_dark: bool, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);

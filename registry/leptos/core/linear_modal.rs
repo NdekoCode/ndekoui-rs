@@ -16,32 +16,23 @@ use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 
-/// One line of a feature's list.
 #[derive(Clone)]
 pub struct LinearModalPoint {
     pub title: String,
     pub description: String,
-    /// Drawn in a tile before the text.
     pub icon: Option<Icon>,
 }
 
-/// A feature: what its card says, and what its dialog adds.
 #[derive(Clone)]
 pub struct LinearModalFeature {
-    /// What names the feature among the others: the card and the dialog
-    /// share it.
     pub id: String,
     pub title: String,
-    /// The line of the card.
     pub summary: String,
-    /// The text of the dialog.
     pub description: String,
     pub image: LinearModalImage,
-    /// The list under the text of the dialog.
     pub points: Vec<LinearModalPoint>,
 }
 
-/// The picture of a feature.
 #[derive(Clone)]
 pub struct LinearModalImage {
     pub src: String,
@@ -74,8 +65,6 @@ const CARD: &str = concat!(
     "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
 );
 
-/// The radius and the shadow go through the style, where the morph finds
-/// them and keeps their size as the frame stretches.
 const CARD_STYLE: &str =
     "border-radius:14px;box-shadow:0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1px rgba(0, 0, 0, 0.03)";
 
@@ -117,7 +106,6 @@ fn title_name(id: &str) -> String {
     format!("{id}-title")
 }
 
-/// A part that only keeps its place beside the ones around it.
 fn beside(side: MorphSide) -> MorphOptions {
     MorphOptions {
         name: None,
@@ -141,7 +129,6 @@ fn content_motion(should_reduce_motion: bool) -> PresenceMotion {
         exit: FADED,
         transition: CONTENT_IN,
         delay: CONTENT_DELAY,
-        // It stays, out of sight, so the dialog keeps its size as it closes.
         exit_transition: CLOSE,
         exit_delay: 0.0,
     };
@@ -155,21 +142,14 @@ fn content_motion(should_reduce_motion: bool) -> PresenceMotion {
     motion
 }
 
-/// Feature cards that each grow into a dialog with the whole story, and
-/// shrink back into their place.
 #[component]
 pub fn LinearModal(
-    /// The features, one card each.
-    #[prop(into)]
-    features: Vec<LinearModalFeature>,
+    #[prop(into)] features: Vec<LinearModalFeature>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The name of the dialog's close button for screen readers.
-    #[prop(into, default = "Close".to_string())]
-    close_label: String,
+    #[prop(into, default = "Close".to_string())] close_label: String,
 ) -> impl IntoView {
     let close_label = StoredValue::new(close_label);
     let is_open = RwSignal::new(false);
-    // Kept while the dialog closes.
     let active = RwSignal::new(None::<LinearModalFeature>);
     let transition = Signal::derive(move || transition_of(is_open.get()));
     let group = use_morph_group(is_open, transition, MorphSwap::Cut);
@@ -214,7 +194,6 @@ pub fn LinearModal(
     }
 }
 
-/// The card of a feature, which turns into its dialog.
 #[component]
 fn FeatureCard(
     feature: LinearModalFeature,
@@ -259,7 +238,6 @@ fn FeatureCard(
     }
 }
 
-/// What the dialog of the open feature shows.
 #[component]
 fn FeatureStory(
     feature: LinearModalFeature,
@@ -274,8 +252,6 @@ fn FeatureStory(
     let image = use_morph(MorphOptions::layer(image_name(&feature.id)));
     let title = use_morph(MorphOptions::layer(title_name(&feature.id)));
     let content = use_morph(beside(MorphSide::Layer));
-    // The dialog's part draws the popup and its title: the morph finds them
-    // around the picture. Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(picture) = picture.get() else {
             return;
@@ -338,7 +314,6 @@ fn FeatureStory(
     }
 }
 
-/// One line of the dialog's list.
 #[component]
 fn PointRow(point: LinearModalPoint) -> impl IntoView {
     let icon_tile = point.icon.map(|draw_icon| {

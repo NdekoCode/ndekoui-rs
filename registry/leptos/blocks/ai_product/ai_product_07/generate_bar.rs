@@ -48,8 +48,6 @@ fn label_key_of(phase: Phase) -> LabelKey {
     LabelKey::Generate
 }
 
-/// The button that generates the options, filling up while they are made,
-/// and the way back to the start once they are there.
 #[component]
 pub fn GenerateBar(
     phase: Signal<Phase>,

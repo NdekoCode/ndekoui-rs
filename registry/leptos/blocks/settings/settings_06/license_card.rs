@@ -115,7 +115,6 @@ fn roll_of(should_reduce_motion: bool, index: usize) -> PresenceMotion {
     }
 }
 
-/// The first and the last groups stay readable, so a hidden key can still be told apart.
 fn shown_group_of(
     group: &'static str,
     index: usize,
@@ -264,13 +263,11 @@ fn copy_icon_of(is_copied: bool) -> AnyView {
     view! { <CopyIcon /> }.into_any()
 }
 
-/// The license as the state holds it now, or as it started.
 fn live_license_of(state: &LicenseState, start: License) -> License {
     let found = state.licenses.iter().find(|license| license.id == start.id);
     found.copied().unwrap_or(start)
 }
 
-/// One drawing of a group, rolling in or out.
 #[component]
 fn RollingText(
     text: &'static str,
@@ -285,7 +282,6 @@ fn RollingText(
     }
 }
 
-/// One group of the key: a new text rolls in from below as the old one rolls out above.
 #[component]
 fn GroupSlot(text: Signal<&'static str>, index: usize) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -301,7 +297,6 @@ fn GroupSlot(text: Signal<&'static str>, index: usize) -> impl IntoView {
     }
 }
 
-/// Each group rolls on its own, a beat after the one before: shown, hidden or made anew.
 #[component]
 fn KeyText(
     groups: Signal<[&'static str; GROUP_COUNT]>,
@@ -328,7 +323,6 @@ fn KeyText(
     }
 }
 
-/// The places in use against the limit, with what is left or what the limit stops.
 #[component]
 fn SeatMeter(license: Memo<License>, is_fresh: Signal<bool>) -> impl IntoView {
     let label = license.get_untracked().meter_label;
@@ -372,7 +366,6 @@ fn SeatMeter(license: Memo<License>, is_fresh: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// Asks before a new key replaces the old one: Escape keeps the key.
 #[component]
 fn RegenerateConfirm(
     license: Memo<License>,
@@ -437,8 +430,6 @@ fn pressed_class_of(pressed: Option<&str>, key: &str) -> String {
     cn(&["text-muted-foreground", pressed_quiet_of(is_pressed)])
 }
 
-/// One license: its product, its key hidden in the middle, the places in use, and a Regenerate
-/// that asks first, in place.
 #[component]
 pub fn LicenseCard(
     start: License,

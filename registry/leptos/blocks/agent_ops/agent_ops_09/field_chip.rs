@@ -23,7 +23,6 @@ pub enum ChipOrigin {
 }
 
 impl ChipOrigin {
-    /// The origin's name in the chip's drag id.
     fn key(self) -> &'static str {
         match self {
             Self::List => "list",
@@ -31,8 +30,6 @@ impl ChipOrigin {
         }
     }
 
-    /// Unplaced fields are plain pills; a field placed in a well wears the
-    /// brand chip of an assigned value.
     fn surface(self) -> &'static str {
         match self {
             Self::List => {
@@ -76,7 +73,6 @@ fn is_target(well: WellId, field: FieldId, current: Option<WellId>) -> bool {
     is_open && is_elsewhere
 }
 
-/// Every well the field can go to, but its own.
 fn targets_of(field: FieldId, current: Option<WellId>) -> Vec<WellId> {
     let targets = WELL_IDS
         .into_iter()
@@ -84,7 +80,6 @@ fn targets_of(field: FieldId, current: Option<WellId>) -> Vec<WellId> {
     targets.collect()
 }
 
-/// The measure of the field, when it sits in Values.
 fn valued_measure_of(wells: &Wells, field: FieldId) -> Option<MeasureId> {
     let found = wells
         .values
@@ -93,7 +88,6 @@ fn valued_measure_of(wells: &Wells, field: FieldId) -> Option<MeasureId> {
     found.map(|value| value.measure)
 }
 
-/// The dimension of the field, when it sits in Filters.
 fn filtered_dimension_of(wells: &Wells, field: FieldId) -> Option<DimensionId> {
     let found = wells
         .filters
@@ -214,9 +208,6 @@ fn remove_item_of(field: FieldId, well: WellId, on_action: Callback<PivotAction>
     }
 }
 
-/// The keyboard path of a chip: every well it can go to, then what its own
-/// well lets it change. The menu draws it anew each time it opens; the
-/// settings it shows follow the wells while it is open.
 fn chip_menu_items(
     field: FieldId,
     wells: Signal<Wells>,
@@ -237,19 +228,12 @@ fn chip_menu_items(
     view! { {moves} {summarise} {keep} {remove} }
 }
 
-/// A field as a chip: dragged by its body, moved through its menu, and
-/// taken out of its well with its cross. It travels from where it stood
-/// when it changes place, as its `layoutId` does.
 #[component]
 pub fn FieldChip(
     field: FieldId,
     origin: ChipOrigin,
-    /// What the chip says: the field in the list, the field with its
-    /// setting in a well.
-    #[prop(into)]
-    label: Signal<String>,
+    #[prop(into)] label: Signal<String>,
     wells: Signal<Wells>,
-    /// The chip's `layoutId`.
     layout_id: String,
     group: TravelGroup,
     #[prop(into, optional)] is_pressed: Signal<bool>,

@@ -1,6 +1,3 @@
-//! The shapes the points of the backdrop gather into, each turning on its
-//! own, and the seeded numbers that place them.
-
 use std::f64::consts::PI;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12,7 +9,6 @@ pub enum ShapeId {
 
 const FULL_TURN: f64 = PI * 2.0;
 
-/// `Math.PI * (3 - Math.sqrt(5))`.
 const GOLDEN_ANGLE: f64 = 2.399_963_229_728_653;
 
 const GOLDEN_SHARE: f64 = 0.618_033_988_7;
@@ -35,8 +31,6 @@ const STREAM_STEP: u32 = 0x6d2b_79f5;
 
 const UINT32_RANGE: f64 = 4_294_967_296.0;
 
-/// The next number of a stream, from 0 to 1. The arithmetic wraps on 32
-/// bits, as JavaScript's `Math.imul` and `>>>` do.
 fn drawn_from(state: &mut u32) -> f64 {
     *state = state.wrapping_add(STREAM_STEP);
     let shifted = *state >> 15;
@@ -54,8 +48,6 @@ fn drawn_from(state: &mut u32) -> f64 {
     f64::from(settled) / UINT32_RANGE
 }
 
-/// The same stream of numbers from 0 to 1 for the same seed, so a shape
-/// never changes between two renders.
 pub fn random_of(seed: u32) -> impl FnMut() -> f64 {
     let mut state = seed;
     move || drawn_from(&mut state)
@@ -66,7 +58,6 @@ fn light_of_depth(depth: f64) -> f64 {
     front.powf(1.6)
 }
 
-/// What a shape keeps to turn its points: their places at rest.
 enum Form {
     Sphere {
         base_x: Vec<f64>,
@@ -89,7 +80,6 @@ enum Form {
     },
 }
 
-/// The points of a shape around its centre, with how lit each one is.
 pub struct Cloud {
     pub x: Vec<f64>,
     pub y: Vec<f64>,
@@ -107,7 +97,6 @@ impl Cloud {
         }
     }
 
-    /// Turns the shape to where it stands `time` seconds in.
     pub fn advance(&mut self, time: f64) {
         let Self { x, y, light, form } = self;
         match form {

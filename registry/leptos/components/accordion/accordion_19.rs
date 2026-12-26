@@ -141,7 +141,6 @@ fn AnswerRow(answer: &'static Answer) -> impl IntoView {
     }
 }
 
-/// Each question opens on follow-up questions that open on their own.
 #[component]
 pub fn Accordion19() -> impl IntoView {
     let questions = move || {

@@ -58,7 +58,6 @@ fn test_labels() -> MorphLabels {
     MorphLabels::new("Test connection", "Testing", "Connected")
 }
 
-/// The look of a quiet control the demonstration presses.
 fn pressed_quiet_of(is_pressed: bool) -> &'static str {
     if is_pressed {
         return "scale-[0.94] bg-foreground/[0.07]";
@@ -126,8 +125,6 @@ fn test_result_of(test: TestStatus, failure: Option<&'static str>) -> Option<Any
     }
 }
 
-/// Drawn inside the block, so the demonstration never opens a layer over
-/// the rest of the page.
 #[component]
 pub fn AddServerDialog(
     #[prop(into)] dialog: Signal<DialogState>,

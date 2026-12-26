@@ -45,8 +45,6 @@ const HINT: &str = "text-muted-foreground flex h-5 items-center gap-1 px-1 text-
 
 const MISSING_HINT: &str = "text-warning-foreground flex h-5 items-center gap-1.5 px-1 text-xs";
 
-/// The shake of a hint that asks for the missing argument, as motion's `x`
-/// keyframes over 0.24 seconds.
 const SHAKE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)"},{"transform":"translateX(-4px)"},{"transform":"translateX(4px)"},{"transform":"translateX(-2px)"},{"transform":"translateX(0px)"}]"#;
 
 const SHAKE_OPTIONS: &str = r#"{"duration":240,"easing":"ease-in-out"}"#;
@@ -69,15 +67,11 @@ enum CommandIcon {
 #[derive(Clone, Copy, PartialEq)]
 struct SlashCommand {
     id: &'static str,
-    /// The word after the slash: `test` for `/test`.
     name: &'static str,
     description: &'static str,
-    /// What follows the command, shown in a muted tone.
     argument: &'static str,
-    /// The command cannot run without it.
     is_argument_required: bool,
     icon: CommandIcon,
-    /// What the demonstration shows once it is sent.
     result: &'static str,
 }
 
@@ -154,7 +148,6 @@ struct ComposerActions {
     send: Callback<()>,
 }
 
-/// Picks and sends from outside, for a demonstration.
 #[derive(Clone, Copy)]
 struct SlashComposerHandle {
     actions: StoredValue<Option<ComposerActions>>,
@@ -194,8 +187,6 @@ fn icon_of(icon: CommandIcon) -> AnyView {
     }
 }
 
-/// What is searched for after the slash, while no command is chosen and
-/// no space is typed.
 fn query_of(command: Option<SlashCommand>, value: &str) -> Option<String> {
     if command.is_some() {
         return None;
@@ -220,8 +211,6 @@ fn is_word_character(character: char) -> bool {
     character.is_ascii_alphanumeric() || character == '_'
 }
 
-/// A command typed in full with a space after it, and what follows the
-/// space.
 fn typed_command_of(value: &str) -> Option<(SlashCommand, String)> {
     let after_slash = value.strip_prefix('/')?;
     let word_end = after_slash.find(|character: char| !is_word_character(character))?;
@@ -353,7 +342,6 @@ fn list_key_of(pressed: Option<DemoPress>) -> Option<ListKey> {
     Some(key)
 }
 
-/// One command of the list, with the typed part of its name marked.
 #[component]
 fn CommandRow(
     command: SlashCommand,
@@ -389,7 +377,6 @@ fn CommandRow(
     }
 }
 
-/// The commands that match, with the keys of the list under them.
 #[component]
 fn CommandList(
     #[prop(into)] matches: Signal<Vec<SlashCommand>>,
@@ -439,7 +426,6 @@ fn CommandList(
     }
 }
 
-/// The chosen command, as a token before the argument.
 #[component]
 fn CommandToken(
     command: SlashCommand,
@@ -457,13 +443,10 @@ fn CommandToken(
     }
 }
 
-/// The hint that asks for the missing argument, shaken each time Send is
-/// pressed without it.
 #[component]
 fn MissingHint(command: SlashCommand) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let line = NodeRef::<P>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = line.get() else {
             return;
@@ -484,7 +467,6 @@ fn MissingHint(command: SlashCommand) -> impl IntoView {
     }
 }
 
-/// The keys of the composer, or what the chosen command still needs.
 #[component]
 fn SlashHint(
     #[prop(into)] command: Signal<Option<SlashCommand>>,
@@ -525,23 +507,15 @@ fn SlashHint(
     }
 }
 
-/// A composer where `/` lists the commands; the one picked becomes a
-/// token, and what follows it is its argument.
 #[component]
 fn SlashComposer(
     value: RwSignal<String>,
     command: RwSignal<Option<SlashCommand>>,
-    /// Shows the list without focus, for a demonstration.
-    #[prop(into)]
-    shows_unfocused: Signal<bool>,
+    #[prop(into)] shows_unfocused: Signal<bool>,
     on_send: Callback<SlashMessage>,
     handle: SlashComposerHandle,
-    /// The key a demonstration is holding down in the list.
-    #[prop(into)]
-    pressed_key: Signal<Option<ListKey>>,
-    /// Shows Send held down, for a demonstration that presses it.
-    #[prop(into)]
-    is_send_pressed: Signal<bool>,
+    #[prop(into)] pressed_key: Signal<Option<ListKey>>,
+    #[prop(into)] is_send_pressed: Signal<bool>,
 ) -> impl IntoView {
     let is_focused = RwSignal::new(false);
     let highlighted_id = RwSignal::new(None::<&'static str>);
@@ -821,7 +795,6 @@ fn SlashComposer(
     }
 }
 
-/// One command sent, with its result.
 #[component]
 fn SentRow(
     entry: SentEntry,
@@ -844,7 +817,6 @@ fn SentRow(
     }
 }
 
-/// The commands sent so far, the last two kept.
 #[component]
 fn SentList(#[prop(into)] entries: Signal<Vec<SentEntry>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -859,8 +831,6 @@ fn SentList(#[prop(into)] entries: Signal<Vec<SentEntry>>) -> impl IntoView {
     }
 }
 
-/// A composer where `/` lists the commands, each picked from the keyboard
-/// and shown as a token before its argument.
 #[component]
 pub fn Prompt13() -> impl IntoView {
     let value = RwSignal::new(START_VALUE.to_string());

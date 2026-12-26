@@ -231,7 +231,6 @@ pub fn MobileMenuPanel(#[prop(into)] on_navigate: Callback<()>) -> impl IntoView
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

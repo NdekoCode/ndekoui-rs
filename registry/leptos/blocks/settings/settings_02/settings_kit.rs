@@ -47,7 +47,6 @@ const BAR: &str = "surface-raised pointer-events-auto flex w-full max-w-md items
 
 const ERROR: &str = "text-destructive-ink overflow-hidden text-xs sm:max-w-64 sm:text-right";
 
-/// The one row of a section panel's presence list.
 const PANEL_KEY: &str = "panel";
 
 const SAVE_DELAY_MS: u64 = 800;
@@ -131,7 +130,6 @@ const PANEL_HIDDEN: Target = Target {
     ..Target::NONE
 };
 
-/// The panel only enters: Base UI drops the panel of the tab left behind at once.
 const PANEL_VARIANTS: PresenceMotion = PresenceMotion {
     initial: PANEL_HIDDEN,
     animate: Target {
@@ -238,7 +236,6 @@ fn thumb_travel_of(should_reduce_motion: bool) -> Transition {
     THUMB_TRAVEL
 }
 
-/// The id a control points to with `aria-describedby`, while its error shows.
 pub fn described_by_of(has_error: bool, error_id: &str) -> Option<String> {
     if has_error {
         return Some(error_id.to_string());
@@ -253,13 +250,10 @@ pub enum SaveStatus {
     Saved,
 }
 
-/// Values a settings page edits: it tells which of them a draft changed.
 pub trait SettingsValues: Clone + Send + Sync + 'static {
-    /// The names of the values that differ between `self`, the saved values, and `draft`.
     fn changed_keys(&self, draft: &Self) -> Vec<&'static str>;
 }
 
-/// An edit made while Saved is still showing starts a new round of changes.
 fn status_after_edit_of(current: SaveStatus) -> SaveStatus {
     if current == SaveStatus::Saved {
         return SaveStatus::Idle;
@@ -267,7 +261,6 @@ fn status_after_edit_of(current: SaveStatus) -> SaveStatus {
     current
 }
 
-/// The saved values and the draft, kept apart, with the state of the save.
 pub struct SettingsDraft<V: SettingsValues> {
     saved: RwSignal<V>,
     draft: RwSignal<V>,
@@ -284,12 +277,10 @@ impl<V: SettingsValues> Clone for SettingsDraft<V> {
 impl<V: SettingsValues> Copy for SettingsDraft<V> {}
 
 impl<V: SettingsValues> SettingsDraft<V> {
-    /// Reads the draft, following it.
     pub fn with_draft<R>(self, read: impl FnOnce(&V) -> R) -> R {
         self.draft.with(read)
     }
 
-    /// The names of the values the draft changed, following both.
     pub fn changed_keys(self) -> Vec<&'static str> {
         let saved = self.saved;
         self.draft
@@ -300,7 +291,6 @@ impl<V: SettingsValues> SettingsDraft<V> {
         self.status.get()
     }
 
-    /// Whether the bar shows: while there are changes, and until the save has settled.
     pub fn is_bar_shown(self) -> bool {
         let changed_keys = self.changed_keys();
         let has_changes = !changed_keys.is_empty();
@@ -345,14 +335,11 @@ fn finish_saving<V: SettingsValues>(
     status.set(SaveStatus::Saved);
 }
 
-/// Keeps the saved values and the draft apart. Saving stands in for a request with a fixed
-/// delay, then holds the Saved state long enough to be read.
 pub fn use_settings_draft<V: SettingsValues>(initial_values: V) -> SettingsDraft<V> {
     let saved = RwSignal::new(initial_values.clone());
     let draft = RwSignal::new(initial_values);
     let pending = RwSignal::new(None::<V>);
     let status = RwSignal::new(SaveStatus::Idle);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_saving = status.get() == SaveStatus::Saving;
         if !is_saving {
@@ -381,7 +368,6 @@ pub fn has_change_in(changed_keys: &[&'static str], section_keys: &[&'static str
     section_keys.iter().any(|key| changed_keys.contains(key))
 }
 
-/// The page: a title, a line under it, the sections, and the bar pinned to the bottom.
 #[component]
 pub fn SettingsPage(
     title: &'static str,
@@ -403,7 +389,6 @@ pub fn SettingsPage(
     }
 }
 
-/// A section of the rail: its tab, and whether it holds unsaved changes.
 #[derive(Clone, Copy)]
 pub struct NavItem {
     pub id: &'static str,
@@ -441,8 +426,6 @@ fn tab_of(item: NavItem) -> impl IntoView + use<> {
     }
 }
 
-/// Sections as tabs: a rail beside the column on wide screens, a row above it on phones. One
-/// highlight travels between them.
 #[component]
 pub fn SectionTabs(
     label: &'static str,
@@ -459,8 +442,6 @@ pub fn SectionTabs(
         }
     };
     let tab_value = Signal::derive(move || value.get().to_string());
-    // Drawn inside the tabs, so each tab reads their context; built once, so the highlight and
-    // the focus stay while the dots change.
     let tabs = move || {
         let tabs = items.iter().map(|item| tab_of(*item));
         tabs.collect_view()
@@ -485,8 +466,6 @@ fn panel_key_of(key: &&'static str) -> &'static str {
     key
 }
 
-/// The panel's one row: entering on mount once the person has switched sections, at rest on the
-/// section shown at first.
 fn panel_list_of(should_enter: bool) -> PresenceList<&'static str, &'static str> {
     let items = Signal::stored(vec![PANEL_KEY]);
     if should_enter {
@@ -509,7 +488,6 @@ fn PanelRow(
     }
 }
 
-/// What the panel draws each time its tab opens it.
 #[component]
 fn PanelBody(
     animates_in: Signal<bool>,
@@ -525,8 +503,6 @@ fn PanelBody(
     }
 }
 
-/// A section's panel. `animates_in` is false on the section shown at first, so nothing moves
-/// on load.
 #[component]
 pub fn SectionPanel(
     value: &'static str,
@@ -596,7 +572,6 @@ fn save_label_of(status: SaveStatus) -> &'static str {
     }
 }
 
-/// The glyph before the label: none while idle.
 fn save_glyphs_of(status: SaveStatus) -> Vec<SaveStatus> {
     if status == SaveStatus::Idle {
         return Vec::new();
@@ -647,7 +622,6 @@ fn LabelRow(
     }
 }
 
-/// The label becomes its next state and the pill resizes to it: Save changes, Saving, Saved.
 #[component]
 fn SaveButton(status: Signal<SaveStatus>, on_save: Callback<()>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -696,14 +670,11 @@ fn bar_message_of(status: SaveStatus, change_count: usize) -> String {
     change_count_label_of(change_count)
 }
 
-/// The count as the number the rolling words follow.
 fn count_value_of(count: usize) -> f64 {
     let small = u32::try_from(count).unwrap_or(u32::MAX);
     f64::from(small)
 }
 
-/// The bar that holds the unsaved changes. `message` replaces the count, for example to say
-/// what blocks the save.
 #[component]
 pub fn UnsavedBar(
     #[prop(into)] is_shown: Signal<bool>,
@@ -752,7 +723,6 @@ pub fn UnsavedBar(
     }
 }
 
-/// One value of a choice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChoiceOption {
     pub value: &'static str,
@@ -781,8 +751,6 @@ fn segment_of(
     }
 }
 
-/// A setting with two to four values as one segmented radio group. The thumb slides to the
-/// picked value.
 #[component]
 fn SegmentedChoice(
     options: &'static [ChoiceOption],
@@ -802,7 +770,6 @@ fn SegmentedChoice(
         }
     };
     let group_value = Signal::derive(move || value.get().to_string());
-    // Drawn inside the group, so each radio reads its context.
     let segments = move || {
         let segments = options
             .iter()
@@ -823,7 +790,6 @@ fn SegmentedChoice(
     }
 }
 
-/// The error shown, or the last one while it folds away.
 fn kept_error_of(current: Option<String>, last: Option<&String>) -> String {
     if let Some(text) = current {
         return text;
@@ -834,7 +800,6 @@ fn kept_error_of(current: Option<String>, last: Option<&String>) -> String {
     kept.clone()
 }
 
-/// A field error that grows in under its control and folds away once the person types again.
 #[component]
 pub fn ErrorPresence(id: String, #[prop(into)] error: Signal<Option<String>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

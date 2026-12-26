@@ -43,7 +43,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A raised plate slides to the active tab on a grey track.
 #[component]
 pub fn Tabs01() -> impl IntoView {
     let tabs = move || {

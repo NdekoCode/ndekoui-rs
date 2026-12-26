@@ -176,7 +176,6 @@ const FIRST_FILTERS: Filters = Filters {
     project: Some("billing"),
 };
 
-/// The id, text and scope of each search kept at first.
 const FIRST_RECENT: [(&str, &str, &str); 4] = [
     ("recent-1", "invoice rounding", "Billing · Mateo"),
     ("recent-2", "onboarding checklist", "In progress"),
@@ -281,7 +280,6 @@ fn matching_of(searches: &[RecentSearch], lowered: &str) -> Vec<RecentSearch> {
     matching.cloned().collect()
 }
 
-/// Puts `kept` first, without an older search of the same text.
 fn keep_first(searches: &mut Vec<RecentSearch>, kept: RecentSearch) {
     searches.retain(|search| search.text != kept.text);
     searches.insert(0, kept);
@@ -435,8 +433,6 @@ fn SuggestionRow(suggestion: &'static Suggestion) -> impl IntoView {
     }
 }
 
-/// The searches kept, rows opening and collapsing, or a line when none is
-/// left.
 #[component]
 fn RecentSection(
     recent: RwSignal<Vec<RecentSearch>>,
@@ -616,8 +612,6 @@ fn RecentSearchesContent() -> impl IntoView {
     }
 }
 
-/// A search with filter pills and the recent searches, kept with Enter and
-/// removed one by one.
 #[component]
 pub fn Modal12() -> impl IntoView {
     view! {

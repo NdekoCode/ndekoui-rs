@@ -27,16 +27,12 @@ struct Scored {
     score: usize,
 }
 
-/// A single letter matches nearly every page, so a word counts from two letters.
 const MIN_WORD_LENGTH: usize = 2;
 
-/// Corrections stay close to what was typed: at most two letters off.
 const MAX_DISTANCE: usize = 2;
 
-/// The words a correction can offer start at four letters.
 const MIN_VOCABULARY_LENGTH: usize = 4;
 
-/// The words of every page, in the order they first appear.
 static VOCABULARY: LazyLock<Vec<String>> = LazyLock::new(vocabulary_of);
 
 fn is_word(piece: &&str) -> bool {
@@ -112,7 +108,6 @@ pub fn marked_parts_of(text: &str, words: &[String]) -> Vec<MarkedPart> {
     parts
 }
 
-/// Every word must be on the page; the words in its title count twice.
 fn score_of(page: &IndexedPage, words: &[String]) -> usize {
     let title = page.title.to_lowercase();
     let excerpt = page.excerpt.to_lowercase();
@@ -133,7 +128,6 @@ fn by_score_then_order(first: &Scored, second: &Scored) -> Ordering {
     first.order.cmp(&second.order)
 }
 
-/// The pages that hold every typed word, the ones that say it in their title first.
 pub fn matches_of(query: &str) -> Vec<&'static IndexedPage> {
     let words = words_of(query);
     if words.is_empty() {
@@ -197,7 +191,6 @@ fn cost_of(is_same: bool) -> usize {
     1
 }
 
-/// How many letters to add, remove or change to turn one word into the other.
 fn distance_between(first: &str, second: &str) -> usize {
     let first: Vec<char> = first.chars().collect();
     let second: Vec<char> = second.chars().collect();
@@ -232,7 +225,6 @@ fn closest_word_of(word: &str) -> String {
     best
 }
 
-/// The query with each word swapped for the closest word the pages use, when one is close enough.
 pub fn correction_of(query: &str) -> Option<String> {
     let words = words_of(query);
     if words.is_empty() {

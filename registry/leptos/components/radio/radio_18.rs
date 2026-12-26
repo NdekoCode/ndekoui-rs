@@ -21,7 +21,6 @@ fn score_of(score: &'static str) -> impl IntoView + use<> {
     }
 }
 
-/// A joined scale from 0 to 5 with its two ends named below.
 #[component]
 pub fn Radio18() -> impl IntoView {
     let caption_id = use_id();

@@ -72,7 +72,6 @@ fn candidates_of(members: &[ProjectMember]) -> Vec<ItemLabel> {
     candidates.collect()
 }
 
-/// The members and the owner.
 fn member_count_of(members: &[ProjectMember]) -> f64 {
     let count = members.len() + 1;
     count as f64
@@ -154,7 +153,6 @@ fn MemberRow(
     .into_any()
 }
 
-/// A member's row, opening as it joins and collapsing as it leaves.
 #[component]
 fn MemberItem(
     member: ProjectMember,
@@ -167,7 +165,6 @@ fn MemberItem(
     let presence = use_row_presence(presence, motion);
     let person_id = member.person_id;
     let first_access = member.access;
-    // A leaving row keeps the access it last had.
     let access = Memo::new(move |previous: Option<&&'static str>| {
         let current = members.with(|list| access_of(list, person_id));
         let kept = current.or(previous.copied());
@@ -323,8 +320,6 @@ fn InviteToProject() -> impl IntoView {
     }
 }
 
-/// Inviting teammates to a project: a search that adds them with an access,
-/// and the members, each with an access to change or a way out.
 #[component]
 pub fn Modal04() -> impl IntoView {
     view! {

@@ -86,7 +86,6 @@ fn glyph_key_of(is_collapsed: &bool) -> bool {
     *is_collapsed
 }
 
-/// The arrow of the toggle, pointing where the sidebar will go.
 #[component]
 fn ToggleGlyph(is_collapsed: bool) -> impl IntoView {
     if is_collapsed {
@@ -95,7 +94,6 @@ fn ToggleGlyph(is_collapsed: bool) -> impl IntoView {
     view! { <ArrowLeftToLineIcon /> }.into_any()
 }
 
-/// One glyph of the toggle: it pops out where it stood while the next one enters.
 #[component]
 fn GlyphRow(
     is_collapsed: bool,
@@ -110,7 +108,6 @@ fn GlyphRow(
     }
 }
 
-/// Collapses the sidebar to a rail of icons, or expands it again; its arrow turns with it.
 #[component]
 fn SidebarToggle(is_collapsed: Signal<bool>, on_toggle: Callback<()>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -138,7 +135,6 @@ fn SidebarToggle(is_collapsed: Signal<bool>, on_toggle: Callback<()>) -> impl In
     }
 }
 
-/// The first faces of the team, then how many more there are.
 #[component]
 fn AvatarStack(people: &'static [Person]) -> impl IntoView {
     let shown_count = people.len().min(STACK_LIMIT);
@@ -159,8 +155,6 @@ fn AvatarStack(people: &'static [Person]) -> impl IntoView {
     }
 }
 
-/// The bar above every page: the way to the sidebar and its toggle, where the page sits, and
-/// the team.
 #[component]
 pub fn TopBar(
     #[prop(into)] page: Signal<&'static NavItem>,

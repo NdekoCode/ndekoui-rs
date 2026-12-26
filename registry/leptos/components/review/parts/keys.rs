@@ -1,5 +1,3 @@
-//! Single-letter shortcuts of the review group, as its `keys`.
-
 use leptos::ev;
 use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys::{EventTarget, HtmlElement, Node};
@@ -28,8 +26,6 @@ fn node_of(target: Option<EventTarget>) -> Option<Node> {
     target.dyn_into::<Node>().ok()
 }
 
-/// Keydown that started inside this element, not in a menu or popover
-/// portalled out of it.
 fn is_own_key(event: &ev::KeyboardEvent) -> bool {
     let Some(target) = node_of(event.target()) else {
         return false;
@@ -40,9 +36,6 @@ fn is_own_key(event: &ev::KeyboardEvent) -> bool {
     current.contains(Some(&target))
 }
 
-/// Single-letter shortcuts act only while focus is inside the piece, never
-/// while a field takes the typing and never with a modifier held, so they
-/// cannot steal a browser or system shortcut.
 pub fn is_shortcut_key(event: &ev::KeyboardEvent) -> bool {
     let is_typing = is_typing_target(event.target());
     let has_modifier = has_modifier_key(event);

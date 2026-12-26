@@ -8,7 +8,6 @@ use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone}
 
 use super::parts::collapse::surface_collapse_of;
 
-/// A one-line notice about a change ahead.
 #[component]
 pub fn Notification04() -> impl IntoView {
     let is_visible = RwSignal::new(true);

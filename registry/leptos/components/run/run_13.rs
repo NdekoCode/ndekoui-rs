@@ -24,7 +24,6 @@ use crate::components::ui::segments::{Segment, Segments};
 
 use super::parts::pricing_page::PricingPage;
 
-/// The width the page is previewed at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PreviewView {
     Desktop,
@@ -54,7 +53,6 @@ fn view_named(name: &str) -> PreviewView {
     PreviewView::Desktop
 }
 
-/// What a line of the console reports: plain news, or a hot update.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ConsoleTone {
     Info,
@@ -77,7 +75,6 @@ struct ConsoleLine {
     text: String,
 }
 
-/// motion's default `easeOut`, which the line's exit takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const PROGRESS_START: Target = Target {
@@ -163,7 +160,6 @@ fn progress_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     PROGRESS_MOTION
 }
 
-/// The thin line that runs across the frame while the page reloads.
 #[component]
 fn ReloadLine(is_reloading: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -181,7 +177,6 @@ fn ReloadLine(is_reloading: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// The last lines of the console, each sliding in as it arrives.
 #[component]
 fn ConsoleLines(lines: Signal<Vec<ConsoleLine>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -199,7 +194,6 @@ fn ConsoleLines(lines: Signal<Vec<ConsoleLine>>) -> impl IntoView {
     }
 }
 
-/// One line of the console, entering, at rest or leaving.
 #[component]
 fn ConsoleRow(
     line: ConsoleLine,
@@ -215,8 +209,6 @@ fn ConsoleRow(
     }
 }
 
-/// The page a coding agent is building: Reload, its address and its width
-/// above the frame, and the console below.
 #[component]
 fn SandboxPreview(
     view: Signal<PreviewView>,
@@ -448,10 +440,6 @@ fn announcement_of(state: &SandboxState) -> String {
     last.text.clone()
 }
 
-/// The page a coding agent is building, beside the chat: Reload runs a thin
-/// progress line across the frame, the frame morphs between Desktop and
-/// Mobile width, and a console drawer opens to the last lines as hot
-/// updates arrive.
 #[component]
 pub fn Run13() -> impl IntoView {
     let timeouts = use_timeouts();

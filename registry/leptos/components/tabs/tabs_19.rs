@@ -59,7 +59,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// Icon rows that tint on hover, marked by a sliding primary line.
 #[component]
 pub fn Tabs19() -> impl IntoView {
     let tabs = move || {

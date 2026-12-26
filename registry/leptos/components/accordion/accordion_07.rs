@@ -56,7 +56,6 @@ fn section_of(section: &Section) -> impl IntoView + use<> {
     }
 }
 
-/// Settings sections with a one-line description under each title.
 #[component]
 pub fn Accordion07() -> impl IntoView {
     let sections = move || {

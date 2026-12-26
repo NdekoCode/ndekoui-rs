@@ -54,8 +54,6 @@ fn question_group_of(group: &'static QuestionGroup) -> impl IntoView + use<> {
     }
 }
 
-/// The title, topic links and a support action on the left, questions grouped
-/// by topic on the right, each answer opening with the panel height transition.
 #[component]
 pub fn Faq() -> impl IntoView {
     let question_groups = QUESTION_GROUPS.iter().map(group_of);

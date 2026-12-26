@@ -2,16 +2,13 @@ use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::{Orientation, cn};
 
-/// A panel of the accordion: its image and its caption.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct ImageAccordionItem {
     pub id: String,
     pub src: String,
-    /// What the image shows, for screen readers.
     pub alt: String,
     pub title: String,
     pub description: Option<String>,
-    /// Where the open panel leads: the panel is then a link.
     pub href: Option<String>,
 }
 
@@ -44,28 +41,14 @@ fn first_id_of(items: &[ImageAccordionItem]) -> String {
     first.map(|item| item.id.clone()).unwrap_or_default()
 }
 
-/// Images side by side, or one above the other, where the one under the
-/// pointer, the focus or a press opens and shows its caption.
 #[component]
 pub fn ImageAccordion(
-    /// The panels.
-    #[prop(into)]
-    items: Signal<Vec<ImageAccordionItem>>,
-    /// The panel open at first, the first one by default.
-    #[prop(into, optional)]
-    default_value: Option<String>,
-    /// The open panel, when the caller holds it.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Called with the id of each panel that opens.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// `Horizontal` lays the panels side by side from the `sm` width up.
-    #[prop(into, optional)]
-    orientation: Signal<Orientation>,
-    /// Classes of the list.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into)] items: Signal<Vec<ImageAccordionItem>>,
+    #[prop(into, optional)] default_value: Option<String>,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
+    #[prop(into, optional)] orientation: Signal<Orientation>,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let first_value =
         default_value.unwrap_or_else(|| items.with_untracked(|items| first_id_of(items)));

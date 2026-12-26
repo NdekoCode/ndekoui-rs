@@ -35,7 +35,6 @@ const CHEVRON: &str =
 
 const BAR: &str = "bg-primary w-full max-w-4 origin-bottom scale-y-100 rounded-t-[3px] transition-[scale] duration-300 ease-(--ease-out-strong) starting:scale-y-0";
 
-/// A day without requests keeps a sliver, so the fourteen days stay countable.
 const LOWEST_BAR_PERCENT: f64 = 6.0;
 
 const BAR_STAGGER_MS: usize = 18;
@@ -113,7 +112,6 @@ fn idle_note_of(key: &ApiKey) -> Option<String> {
     ))
 }
 
-/// Each bar grows from the floor when the row opens, a beat after the one before it.
 fn bar_style_of(count: u32, highest: u32, index: usize) -> String {
     let share = f64::from(count) / f64::from(highest);
     let share_percent = share * 100.0;
@@ -122,7 +120,6 @@ fn bar_style_of(count: u32, highest: u32, index: usize) -> String {
     format!("height:{percent}%;transition-delay:{delay}ms")
 }
 
-/// The key as the list holds it now, or as the row first drew it once it has left the list.
 fn live_key_of(keys: &[ApiKey], id: &str) -> Option<ApiKey> {
     let found = keys.iter().find(|key| key.id == id);
     found.cloned()
@@ -226,8 +223,6 @@ fn KeyDetails(
     }
 }
 
-/// One key in the list: the row that opens it, and its details while it is open. The row reads
-/// the key from the list, so its spend and last use follow the requests made while it shows.
 #[component]
 fn KeyRow(
     item: ApiKey,
@@ -348,8 +343,6 @@ fn KeyRow(
     }
 }
 
-/// A key made here grows in at the top; a revoked one folds away faster than it came.
-/// `demo_holding_id` is the key whose Revoke the demonstration holds, while it plays.
 #[component]
 pub fn KeyList(
     #[prop(into)] keys: Signal<Vec<ApiKey>>,

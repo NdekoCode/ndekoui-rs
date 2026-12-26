@@ -65,7 +65,6 @@ fn block_of(block: &'static BlockKind) -> impl IntoView + use<> {
     }
 }
 
-/// Block types on key cap tiles with a one line description.
 #[component]
 pub fn Dropdown14() -> impl IntoView {
     let block_kinds = move || {

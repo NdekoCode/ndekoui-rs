@@ -12,7 +12,6 @@ fn glyph_of(id: ActionId) -> AnyView {
     }
 }
 
-/// One shortcut: its glyph on a key, its label over its hint.
 fn action_tile(action: &QuickAction) -> impl IntoView {
     view! {
         <li>
@@ -35,8 +34,6 @@ fn action_tile(action: &QuickAction) -> impl IntoView {
     }
 }
 
-/// The shortcuts to start a task, create an agent, connect an app or invite
-/// a teammate.
 #[component]
 pub fn QuickActions() -> impl IntoView {
     view! {

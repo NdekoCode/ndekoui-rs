@@ -7,7 +7,6 @@ use ndekoui_leptos::cropper::CropArea;
 
 const PNG: &str = "image/png";
 
-/// `loadImage`: the image at `url`, once loaded for a canvas to read.
 async fn load_image(url: &str) -> Option<HtmlImageElement> {
     let image = HtmlImageElement::new().ok()?;
     let loading = image.clone();
@@ -23,8 +22,6 @@ async fn load_image(url: &str) -> Option<HtmlImageElement> {
     Some(image)
 }
 
-/// Draws the part `area` of `image` at the top left of the canvas
-/// `context`, as `drawImage` does.
 fn draw_part(context: &JsValue, image: &HtmlImageElement, area: CropArea) -> Option<()> {
     let key = JsValue::from_str("drawImage");
     let found = Reflect::get(context, &key).ok()?;
@@ -44,8 +41,6 @@ fn draw_part(context: &JsValue, image: &HtmlImageElement, area: CropArea) -> Opt
     Some(())
 }
 
-/// `canvas.toBlob(resolve, 'image/png')`: the canvas as a PNG, none when
-/// the canvas cannot be read.
 async fn blob_of(canvas: &HtmlCanvasElement) -> Option<Blob> {
     let mut ask_for_blob = |resolve: Function, _reject: Function| {
         let asked = canvas.to_blob_with_type(&resolve, PNG);
@@ -59,8 +54,6 @@ async fn blob_of(canvas: &HtmlCanvasElement) -> Option<Blob> {
     made.dyn_into::<Blob>().ok()
 }
 
-/// `croppedBlobOf`, as an address: a `blob:` URL of the part `area` of the
-/// image at `url` as a PNG, none when the image cannot be read.
 pub async fn cropped_url_of(url: &str, area: CropArea) -> Option<String> {
     let image = load_image(url).await?;
     let created = document().create_element("canvas").ok()?;
@@ -82,11 +75,8 @@ fn revoke(url: Option<String>) {
     let _ = Url::revoke_object_url(&url);
 }
 
-/// The address of the cropped image, revoked when another replaces it or
-/// the item goes, as React's effect revokes it.
 pub fn use_cropped_url() -> RwSignal<Option<String>> {
     let cropped_url = RwSignal::new(None::<String>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let url = cropped_url.get();
         on_cleanup(move || revoke(url));

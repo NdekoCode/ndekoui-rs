@@ -14,8 +14,6 @@ use super::session::AnswerId;
 
 const WORD_MS: u32 = 38;
 
-/// The question field over the suggested questions, and the answer that
-/// folds open under them, its words inking in one after the other.
 #[component]
 pub fn AskBar(
     #[prop(into)] question: Signal<String>,
@@ -53,8 +51,6 @@ pub fn AskBar(
             </li>
         }
     };
-    // The answer draws again for each new answer, as React keys it by its
-    // id, so its words ink in again.
     let answer = move || {
         let id = answer_id.get()?;
         let text = answer_text_of(id);

@@ -20,7 +20,6 @@ const LARGE_COST: NumberFormatOptions = NumberFormatOptions {
     ..NumberFormatOptions::new()
 };
 
-/// Matches `format_cost`: three decimals under a dollar, two above.
 pub fn cost_format_of(usd: f64) -> NumberFormatOptions {
     if usd < 1.0 {
         return SMALL_COST;
@@ -28,7 +27,6 @@ pub fn cost_format_of(usd: f64) -> NumberFormatOptions {
     LARGE_COST
 }
 
-/// A cost in dollars whose digits roll when it changes.
 #[component]
 pub fn CostFigure(
     #[prop(into)] usd: Signal<f64>,

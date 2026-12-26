@@ -14,7 +14,6 @@ use crate::components::ui::dialog::{
 use crate::components::ui::otp_field::{OtpField, OtpFieldInput};
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};
 
-/// Where the code stands.
 #[derive(Clone, Copy, PartialEq)]
 enum CodeStatus {
     Entry,
@@ -22,7 +21,6 @@ enum CodeStatus {
     Verified,
 }
 
-/// What the dialog shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Step {
     Entry,
@@ -151,7 +149,6 @@ fn focus_by_id(id: &str) {
     let _ = element.focus();
 }
 
-/// What the code entry and the close button read.
 #[derive(Clone, Copy)]
 struct CodeEntry {
     code: RwSignal<String>,
@@ -185,8 +182,6 @@ fn AcmeMark() -> impl IntoView {
     }
 }
 
-/// The mark of a step: the brand while the code is due, a success orb
-/// once it is confirmed.
 #[component]
 fn MarkSwap(step: Step, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -203,7 +198,6 @@ fn MarkSwap(step: Step, presence: PresenceRow, motion: Signal<PresenceMotion>) -
     }
 }
 
-/// The title of a step, entering and leaving its place.
 #[component]
 fn TitleSwap(step: Step, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -214,7 +208,6 @@ fn TitleSwap(step: Step, presence: PresenceRow, motion: Signal<PresenceMotion>) 
     }
 }
 
-/// The description of a step, entering and leaving its place.
 #[component]
 fn DescriptionSwap(
     step: Step,
@@ -229,7 +222,6 @@ fn DescriptionSwap(
     }
 }
 
-/// The body of a step: the code entry, or the close button once confirmed.
 #[component]
 fn BodySwap(step: Step, presence: PresenceRow, entry: CodeEntry) -> impl IntoView {
     let presence = use_row_presence(presence, entry.content_variants);
@@ -256,7 +248,6 @@ fn BodySwap(step: Step, presence: PresenceRow, entry: CodeEntry) -> impl IntoVie
     .into_any()
 }
 
-/// The code's label, its four slots, the error, and the resend link.
 #[component]
 fn CodeFields(entry: CodeEntry) -> impl IntoView {
     let CodeEntry {
@@ -323,8 +314,6 @@ fn CodeFields(entry: CodeEntry) -> impl IntoView {
     }
 }
 
-/// A code check in a dialog: four slots, an error on a wrong code, and a
-/// success orb with a close button once the code matches.
 #[component]
 pub fn Dialog12() -> impl IntoView {
     let otp_id = use_id();

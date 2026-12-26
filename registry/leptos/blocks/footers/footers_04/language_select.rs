@@ -8,12 +8,10 @@ use crate::components::ui::select::{
 
 use super::data::{LANGUAGES, Language};
 
-/// The label the trigger shows for one row's value.
 fn language_item_label(row: &Language) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `LANGUAGES`.
 fn languages_item_labels() -> Vec<ItemLabel> {
     LANGUAGES.iter().map(language_item_label).collect()
 }

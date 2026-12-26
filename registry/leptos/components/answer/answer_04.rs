@@ -57,7 +57,6 @@ const QUESTION_BUBBLE: &str = "bg-foreground/[0.05] dark:bg-foreground/[0.07] ma
 
 const QUESTION: &str = "Which supplier is cheapest for 50 pallets a month?";
 
-/// A site the search found, known by the id of its call.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct ThinkingSite {
     id: &'static str,
@@ -182,7 +181,6 @@ fn button_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     BUTTON_ENTER
 }
 
-/// The call mark a step shows, for every status but skipped.
 fn call_status_of(status: StepStatus) -> CallStatus {
     match status {
         StepStatus::Running => CallStatus::Running,
@@ -449,7 +447,6 @@ fn is_unfinished(step: &PlanStep) -> bool {
     is_upcoming || is_running
 }
 
-/// The mark of a step: a dashed circle once skipped, else its call mark.
 #[component]
 fn StepGlyph(status: Signal<StepStatus>) -> impl IntoView {
     let is_skipped = move || status.get() == StepStatus::Skipped;
@@ -465,7 +462,6 @@ fn StepGlyph(status: Signal<StepStatus>) -> impl IntoView {
     }
 }
 
-/// One source of the search, popping in as it is found.
 #[component]
 fn SiteTile(
     call: ToolCall,
@@ -487,7 +483,6 @@ fn SiteTile(
     }
 }
 
-/// The sources the search has found, and how many.
 #[component]
 fn SearchRow(calls: Signal<Vec<ToolCall>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -512,7 +507,6 @@ fn SearchRow(calls: Signal<Vec<ToolCall>>) -> impl IntoView {
     }
 }
 
-/// The tool a step calls, with how long it has run.
 #[component]
 fn ToolRow(call: Signal<ToolCall>) -> impl IntoView {
     let is_running = Signal::derive(move || call.with(|call| call.status == CallStatus::Running));
@@ -532,8 +526,6 @@ fn ToolRow(call: Signal<ToolCall>) -> impl IntoView {
     }
 }
 
-/// While it streams, the oldest lines fade under a mask so the newest one
-/// stays in view.
 #[component]
 fn ReasoningRow(shown: Signal<usize>, is_streaming: Signal<bool>) -> impl IntoView {
     let frame_class = move || reasoning_frame_of(is_streaming.get());
@@ -553,7 +545,6 @@ fn ReasoningRow(shown: Signal<usize>, is_streaming: Signal<bool>) -> impl IntoVi
     }
 }
 
-/// One step of the thinking, with what it found under it.
 #[component]
 fn ThinkingStepRow(step_id: String, run: Signal<RunSnapshot>) -> impl IntoView {
     let id = StoredValue::new(step_id);
@@ -603,15 +594,11 @@ fn ThinkingStepRow(step_id: String, run: Signal<RunSnapshot>) -> impl IntoView {
     }
 }
 
-/// The thinking of a model: a headline that says how long it thought, and
-/// its steps under a fold that stays open while it thinks.
 #[component]
 fn ThinkingBlock(run: Signal<RunSnapshot>, on_answer_now: Callback<()>) -> impl IntoView {
     let is_thinking = Memo::new(move |_| run.with(is_thinking_status));
     let open_choice = RwSignal::new(None::<bool>);
     let was_thinking = StoredValue::new(is_thinking.get_untracked());
-    // A new phase of the run drops the reader's choice, as the React item
-    // resets it while rendering.
     ImmediateEffect::new_scoped(move || {
         let thinking_now = is_thinking.get();
         let thinking_before = was_thinking.get_value();
@@ -698,9 +685,6 @@ fn ThinkingBlock(run: Signal<RunSnapshot>, on_answer_now: Callback<()>) -> impl 
     }
 }
 
-/// A model that thinks before it answers: it searches, compares and
-/// reasons in a fold that closes once it answers, and can be asked to
-/// answer at once.
 #[component]
 pub fn Answer04() -> impl IntoView {
     let is_cut = RwSignal::new(false);

@@ -1,6 +1,3 @@
-//! A pending invitation inside the table: a dashed avatar slot, its state
-//! chip and its actions in the row menu.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -25,8 +22,6 @@ fn sent_key_of(label: &&'static str) -> &'static str {
     label
 }
 
-/// Someone invited who has not joined: an empty dashed slot with an
-/// envelope and a clock.
 #[component]
 fn PendingAvatar() -> impl IntoView {
     view! {
@@ -43,8 +38,6 @@ fn PendingAvatar() -> impl IntoView {
     }
 }
 
-/// When the invitation is sent again, the sent line becomes the new one in
-/// place.
 #[component]
 fn SentLabel(#[prop(into)] label: Signal<&'static str>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -61,7 +54,6 @@ fn SentLabel(#[prop(into)] label: Signal<&'static str>) -> impl IntoView {
     }
 }
 
-/// The waiting state of an invitation, as a warning chip.
 #[component]
 fn PendingChip() -> impl IntoView {
     view! {
@@ -72,8 +64,6 @@ fn PendingChip() -> impl IntoView {
     }
 }
 
-/// A pending invitation inside the table: a dashed avatar slot, its state
-/// chip and its actions in the row menu.
 #[component]
 pub fn InvitationRow(
     #[prop(into)] invitation: Signal<Invitation>,

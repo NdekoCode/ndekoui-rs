@@ -19,7 +19,6 @@ fn current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The one highlight of the active section. It travels from the old row to the new one.
 #[component]
 fn ActiveIndicator(group: TravelGroup) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -34,7 +33,6 @@ fn ActiveIndicator(group: TravelGroup) -> impl IntoView {
     }
 }
 
-/// One section of the sidebar, highlighted while it is the one on screen.
 #[component]
 fn NavRow(
     item: &'static NavItem,
@@ -97,7 +95,6 @@ fn group_view(
     }
 }
 
-/// The sections of the dashboard under the brand, and the person who reads it at the foot.
 #[component]
 pub fn AppSidebar(
     #[prop(into)] active_id: Signal<SectionId>,

@@ -36,7 +36,6 @@ fn framework_of(framework: &Framework, id: String) -> impl IntoView + use<> {
     }
 }
 
-/// Three checkboxes side by side.
 #[component]
 pub fn Checkbox08() -> impl IntoView {
     let id = use_id();

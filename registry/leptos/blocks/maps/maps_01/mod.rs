@@ -42,7 +42,6 @@ fn globe_label_of(state: &ActivityState) -> String {
     format!("Globe of agent activity, {facing_line}")
 }
 
-/// What the line shows of one hand-off. The leaving line keeps its own.
 #[component]
 fn HandoffEntry(handoff: Handoff) -> impl IntoView {
     let agent = agent_of(handoff.agent_id);
@@ -60,8 +59,6 @@ fn HandoffEntry(handoff: Handoff) -> impl IntoView {
     }
 }
 
-/// The latest hand-off, under the globe, so the arc says what it is. It
-/// stays on one line.
 #[component]
 fn HandoffLine(#[prop(into)] handoff: Signal<Handoff>) -> impl IntoView {
     let line = Signal::derive(move || handoff.with(handoff_line_of));
@@ -77,9 +74,6 @@ fn HandoffLine(#[prop(into)] handoff: Signal<Handoff>) -> impl IntoView {
     }
 }
 
-/// A globe of agent activity by region: a hand-off turns the globe to its
-/// route and draws its arc, picking a region turns the globe to it, and
-/// each region's runs, tokens and spend roll as runs come and go.
 #[component]
 pub fn Maps01() -> impl IntoView {
     let session = use_session::<leptos::html::Div, _, _>(SessionConfig::new(

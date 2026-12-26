@@ -1,8 +1,3 @@
-//! Several addresses at once, each a chip tinted by what sending does to
-//! it, and the role of the batch inside the field. Sending morphs the
-//! button to Sent, then the popover closes and the invitations join the
-//! list.
-
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
@@ -34,8 +29,6 @@ use crate::components::ui::select::{
 use super::data::{Role, role_label_of, role_of, role_value_of};
 use super::member_parts::{SwapSlot, icon_swap_of, label_swap_of, restart, stop};
 
-/// What sending does to an address: a new invitation, nothing for a
-/// pending one or a typo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AddressState {
     New,
@@ -49,7 +42,6 @@ struct AddressEntry {
     state: AddressState,
 }
 
-/// Where a send stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SendState {
     Idle,
@@ -57,7 +49,6 @@ enum SendState {
     Sent,
 }
 
-/// How a chip looks for what sending does with its address.
 #[derive(Clone, Copy)]
 struct ChipLook {
     color: &'static str,
@@ -65,7 +56,6 @@ struct ChipLook {
     hint: &'static str,
 }
 
-/// A role to pick for the people invited, with what it lets them do.
 struct RoleOption {
     value: Role,
     line: &'static str,
@@ -114,10 +104,8 @@ const PRESENCE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const PRESENCE_OUT: Transition = Transition::tween(0.14, EASE_OUT_STRONG);
 
-/// Motion's own transition for an opacity that names none.
 const MOTION_DEFAULT: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
-/// Motion's own transition for a `layout` element that names none.
 const LAYOUT_TRANSITION: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const CHIP_HIDDEN: Target = Target {
@@ -201,7 +189,6 @@ fn chip_look_of(state: AddressState) -> ChipLook {
     }
 }
 
-/// The characters JavaScript's `\s` matches.
 fn is_js_space(character: char) -> bool {
     matches!(
         character,
@@ -222,8 +209,6 @@ fn is_separator(character: char) -> bool {
     is_space || is_punctuation
 }
 
-/// Whether `value` reads as an e-mail address: no spaces, one `@`, and a
-/// dot inside the part after it.
 fn is_email(value: &str) -> bool {
     let has_space = value.chars().any(is_js_space);
     if has_space {
@@ -249,8 +234,6 @@ fn normalize_address(value: &str) -> String {
     trimmed.to_lowercase()
 }
 
-/// The addresses in what was typed or pasted; words around an address,
-/// such as names copied from a mail, are left out.
 fn split_addresses(text: &str) -> Vec<String> {
     let tokens = text.split(is_separator);
     let holds_an_address = text.contains('@');
@@ -461,8 +444,6 @@ fn same_keys(
     drawn_keys.eq(next_keys)
 }
 
-/// The send button becomes its next state: its icon swaps, its label
-/// crossfades and its width follows.
 #[component]
 fn SendButton(
     state: RwSignal<SendState>,
@@ -505,7 +486,6 @@ fn SendButton(
     }
 }
 
-/// The role the people invited get, inside the field.
 #[component]
 fn RoleSelect(role: RwSignal<Role>) -> impl IntoView {
     let items = role_item_labels();
@@ -542,8 +522,6 @@ fn RoleSelect(role: RwSignal<Role>) -> impl IntoView {
     }
 }
 
-/// One address, scaling in and out while the others slide to their new
-/// places.
 #[component]
 fn AddressChip(
     first: AddressEntry,
@@ -557,8 +535,6 @@ fn AddressChip(
     let email = first.email;
     let first_state = first.state;
     let state_email = email.clone();
-    // A row keeps its first item: read the state anew, and keep the last
-    // one once the chip leaves.
     let state = Memo::new(move |previous: Option<&AddressState>| {
         let found = entries.with(|all| state_by_email(all, &state_email));
         let kept = previous.copied().unwrap_or(first_state);
@@ -600,8 +576,6 @@ fn AddressChip(
     }
 }
 
-/// The chips of the field. It comes with the first address, so a chip that
-/// joins an empty field does not animate in.
 #[component]
 fn AddressList(entries: Memo<Vec<AddressEntry>>, on_remove: Callback<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -613,9 +587,6 @@ fn AddressList(entries: Memo<Vec<AddressEntry>>, on_remove: Callback<String>) ->
         PresenceMode::PopLayout,
     );
     let drawn = RwSignal::new_local(list.rows());
-    // Effects run after mount, and never on the server. When a chip comes
-    // in or starts leaving, the chips are measured before the page changes,
-    // then slide to their new places, as elements with `layout`.
     Effect::new(move |_| {
         let next = list.rows();
         let is_same = drawn.with_untracked(|rows| same_keys(rows, &next));
@@ -641,7 +612,6 @@ fn AddressList(entries: Memo<Vec<AddressEntry>>, on_remove: Callback<String>) ->
     }
 }
 
-/// What the typed addresses do once sent, under the field.
 #[component]
 fn SummaryNote(id: String, summary: Memo<Vec<SummaryLine>>) -> impl IntoView {
     let has_summary = move || summary.with(|lines| !lines.is_empty());
@@ -664,10 +634,6 @@ fn SummaryNote(id: String, summary: Memo<Vec<SummaryLine>>) -> impl IntoView {
     }
 }
 
-/// Several addresses at once, each a chip tinted by what sending does to
-/// it, and the role of the batch inside the field. Sending morphs the
-/// button to Sent, then the popover closes and the invitations join the
-/// list.
 #[component]
 pub fn InvitePopover(
     team_name: &'static str,
@@ -708,8 +674,6 @@ pub fn InvitePopover(
         };
         let _ = input.focus();
     };
-    // The address field takes the focus as the popover opens, as
-    // `autoFocus` does, whatever opened it.
     let focus_field = Callback::new(move |_: Option<InteractionType>| {
         let Some(input) = input_ref.get_untracked() else {
             return InitialFocusTarget::FirstTabbable;

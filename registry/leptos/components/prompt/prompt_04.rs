@@ -28,7 +28,6 @@ use crate::components::ui::popover::{
     Align, Popover, PopoverContent, PopoverTitle, PopoverTrigger, Side,
 };
 
-/// How long a model thinks before it answers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Effort {
     Low,
@@ -48,16 +47,12 @@ impl Effort {
     }
 }
 
-/// A model and what one answer costs it, at Low and at Max effort; the
-/// stops between grow geometrically.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EffortModel {
     pub id: &'static str,
     pub name: &'static str,
     pub lab: LabId,
-    /// Seconds per answer at Low and at Max effort.
     pub seconds: (f64, f64),
-    /// Dollars per answer at Low and at Max effort.
     pub cost: (f64, f64),
 }
 
@@ -65,23 +60,16 @@ const EFFORTS: [Effort; 4] = [Effort::Low, Effort::Medium, Effort::High, Effort:
 
 const LAST_INDEX: usize = EFFORTS.len() - 1;
 
-/// Live figures move in twentieths of a stop, so digits roll with the
-/// finger without a render per frame.
 const LIVE_STEPS_PER_STOP: f64 = 20.0;
 
-/// How far a flick carries, in seconds of its release velocity.
 const PROJECTION_S: f64 = 0.16;
 
-/// Past either end the knob follows the finger at this fraction of the
-/// distance.
 const EDGE_RESISTANCE: f64 = 0.18;
 
 const SETTLE: Transition = Transition::Spring(SpringOptions::physical(420.0, 34.0, 1.0));
 
-/// The knob grows while a finger holds it.
 const HELD_SCALE: f64 = 1.15;
 
-/// motion's 0.12 s tween on the knob's `scale`.
 const LIFT_TRANSITION: &str = "scale 120ms cubic-bezier(0, 0, 0.58, 1)";
 
 const KNOB: &str = "bg-card hairline-ring ring-foreground/15 dark:bg-foreground/90 focus-visible:ring-ring focus-visible:ring-offset-background absolute top-1/2 left-0 -mt-2.5 -ml-2.5 size-5 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.18)] outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
@@ -161,8 +149,6 @@ fn percent_of(share: f64) -> String {
     format!("{percent}%")
 }
 
-/// The knob travels by transform: its share of the width of the track,
-/// which is a size container.
 fn knob_offset_of(share: f64) -> String {
     format!("calc({share} * 100cqw)")
 }
@@ -271,8 +257,6 @@ fn stop_align_of(index: usize) -> &'static str {
     "-translate-x-1/2 text-center"
 }
 
-/// The stops between the ends sit at their share of the track; the end
-/// ones are pinned by their classes and have no style.
 fn stop_left_of(index: usize) -> Option<String> {
     let is_first = index == 0;
     let is_last = index == LAST_INDEX;
@@ -290,7 +274,6 @@ fn stop_class_of(index: usize, nearest: usize) -> String {
     cn(&[STOP_LABEL, align, tone])
 }
 
-/// The stop a key moves the knob to, before it is held to the track.
 fn key_target_of(key: &str, index: usize) -> Option<i64> {
     let current = index as i64;
     match key {
@@ -322,7 +305,6 @@ fn held_scale_of(is_held: bool, should_reduce_motion: bool) -> f64 {
     1.0
 }
 
-/// The knob's scale once it has been held at least once, and none before.
 fn lift_of(has_lifted: bool, scale: f64) -> Option<f64> {
     if !has_lifted {
         return None;
@@ -330,9 +312,6 @@ fn lift_of(has_lifted: bool, scale: f64) -> Option<f64> {
     Some(scale)
 }
 
-/// Until the knob is first held it is drawn as motion draws it at rest.
-/// From then on it moves by `translate` and grows by `scale`, so the growth
-/// takes a transition that never slows the drag.
 fn knob_style_of(share: f64, lift: Option<f64>) -> String {
     let offset = knob_offset_of(share);
     let Some(scale) = lift else {
@@ -360,7 +339,6 @@ fn is_edge_key(key: &str) -> bool {
     is_home || is_end
 }
 
-/// The row a key moves the choice to, wrapping at the ends.
 fn move_index_of(key: &str, current: usize, count: usize) -> usize {
     if key == "Home" {
         return 0;
@@ -411,16 +389,11 @@ fn chip_label_of(model: &EffortModel, effort: Effort) -> String {
     format!("{}, {label}", model.name)
 }
 
-/// Where the figures read: the knob's live place while a hand moves it,
-/// else the stop it rests on.
 fn position_of(live: Option<f64>, effort: Effort) -> f64 {
     let resting = index_of(effort) as f64;
     live.unwrap_or(resting)
 }
 
-/// The knob's share of the track, as a motion value: set by the hand, or
-/// moved frame by frame by the settle until a newer glide or a grab stops
-/// it.
 #[derive(Clone, Copy)]
 struct KnobShare {
     value: RwSignal<f64>,
@@ -448,7 +421,6 @@ impl KnobShare {
         self.value.set(next);
     }
 
-    /// In shares per second.
     fn velocity(&self) -> f64 {
         let now = now_ms();
         self.motion.with_value(|motion| motion.velocity(now))
@@ -458,9 +430,6 @@ impl KnobShare {
         self.run.update_value(|run| *run += 1);
     }
 
-    /// Sends the knob to `target` on the settle, starting at `velocity`.
-    /// `landed` runs once it gets there, and never when a newer glide or a
-    /// grab stops it first.
     fn glide_to(&self, target: f64, velocity: f64, landed: Box<dyn FnOnce()>) {
         self.stop();
         let from = self.get_untracked();
@@ -471,8 +440,6 @@ impl KnobShare {
     }
 }
 
-/// Moves the share along the glide on the next frame, and asks for the one
-/// after until the glide is over or another run has begun.
 fn play_frame(
     share: KnobShare,
     glide: Glide,
@@ -496,8 +463,6 @@ fn play_frame(
     });
 }
 
-/// Where the pointer sits on the track, as a share of its width, past the
-/// ends only by the rubber band.
 fn share_at(track: NodeRef<Div>, client_x: f64, fallback: f64) -> f64 {
     let Some(track) = track.get_untracked() else {
         return fallback;
@@ -508,8 +473,6 @@ fn share_at(track: NodeRef<Div>, client_x: f64, fallback: f64) -> f64 {
     rubber_band(raw)
 }
 
-/// Keeps the pointer on the track while it drags, as `setPointerCapture`
-/// does in React.
 fn capture_pointer(event: &PointerEvent) {
     let Some(target) = event.current_target() else {
         return;
@@ -529,7 +492,6 @@ fn focus_knob(knob: NodeRef<Span>) {
     let _ = knob.focus_with_options(&options);
 }
 
-/// The row of a model takes the focus once the page has drawn the choice.
 fn focus_row(group: NodeRef<Div>, id: &'static str) {
     request_animation_frame(move || {
         let Some(group) = group.get_untracked() else {
@@ -546,8 +508,6 @@ fn focus_row(group: NodeRef<Div>, id: &'static str) {
     });
 }
 
-/// Moves the knob from outside, for a demonstration: it glides to a stop,
-/// held the way a finger holds it, and catches there.
 #[derive(Clone, Copy)]
 pub struct EffortHandle {
     glide: StoredValue<Option<Callback<Effort>>>,
@@ -575,10 +535,6 @@ fn attach_handle(handle: Option<EffortHandle>, move_to: Callback<Effort>) {
     handle.glide.set_value(Some(move_to));
 }
 
-/// The effort as a knob on a track with four stops: dragged, with the
-/// settle carrying a flick on, past the ends on a rubber band, moved by the
-/// arrow keys, or picked by the name of a stop. While a hand moves it, the
-/// figures follow its live place.
 #[component]
 fn EffortTrack(
     #[prop(into)] value: Signal<Effort>,
@@ -602,7 +558,6 @@ fn EffortTrack(
     let interaction = StoredValue::new(0_u64);
     let nearest_stop = Memo::new(move |_| nearest_index_of(live_position.get()));
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let latest = share.value.get();
         let is_live = is_interacting.get_value();
@@ -800,15 +755,12 @@ fn EffortTrack(
     .into_any()
 }
 
-/// The highlight under the picked row, gliding from the one picked before.
 #[component]
 fn Highlight(travel: TravelGroup, #[prop(into)] transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() aria-hidden="true" class=HIGHLIGHT></span> }.into_any()
 }
 
-/// The models as radio rows, each with the time and the cost of one answer
-/// at the knob's place.
 #[component]
 fn ModelRows(
     models: &'static [EffortModel],
@@ -896,8 +848,6 @@ fn ModelRows(
     .into_any()
 }
 
-/// A model and how hard it thinks, with the time and the cost of one
-/// answer for each model at the chosen effort.
 #[component]
 pub fn EffortControl(
     models: &'static [EffortModel],
@@ -905,9 +855,7 @@ pub fn EffortControl(
     on_model_change: Callback<&'static str>,
     #[prop(into)] effort: Signal<Effort>,
     on_effort_change: Callback<Effort>,
-    /// Moves the knob from outside, for a demonstration.
-    #[prop(optional)]
-    handle: Option<EffortHandle>,
+    #[prop(optional)] handle: Option<EffortHandle>,
     #[prop(optional)] class: &'static str,
 ) -> impl IntoView {
     let live_position = RwSignal::new(None::<f64>);
@@ -919,8 +867,6 @@ pub fn EffortControl(
         let model = model_in(models, model_id.get());
         value_text_of(&model, effort.get())
     });
-    // The figures roll in twentieths of a stop: a frame that stays in the
-    // same twentieth changes nothing.
     let change_live = Callback::new(move |next: Option<f64>| {
         let is_same = live_position.get_untracked() == next;
         if is_same {
@@ -962,8 +908,6 @@ pub fn EffortControl(
     .into_any()
 }
 
-/// The model and the effort as a chip in a composer, opening the whole
-/// control above it.
 #[component]
 fn EffortChip(
     models: &'static [EffortModel],
@@ -1008,9 +952,6 @@ fn EffortChip(
     .into_any()
 }
 
-/// A model picker with an effort knob: the time and the cost of an answer
-/// roll with the knob, and the same control opens from a chip in a
-/// composer.
 #[component]
 pub fn Prompt04() -> impl IntoView {
     let model_id = RwSignal::new(START_MODEL);

@@ -40,16 +40,12 @@ const INFO_CIRCLE: Circle = Circle {
     alpha: 0.3,
 };
 
-/// The placeholder drawn for one theme of the page, as the theme's classes
-/// name it.
 struct DrawnImage {
     key: String,
     url: Option<String>,
 }
 
 thread_local! {
-    /// The placeholder last drawn, kept while the theme stays, for every
-    /// cropper of the page.
     static DRAWN_IMAGE: RefCell<Option<DrawnImage>> = const { RefCell::new(None) };
 }
 
@@ -58,8 +54,6 @@ fn token_of(styles: &CssStyleDeclaration, name: &str) -> String {
     value.trim().to_string()
 }
 
-/// Calls `method` of `object` with `arguments`, as the crates bind no
-/// canvas drawing, and hands back what it returns.
 fn call(object: &JsValue, method: &str, arguments: &Array) -> Option<JsValue> {
     let key = JsValue::from_str(method);
     let found = Reflect::get(object, &key).ok()?;
@@ -108,8 +102,6 @@ fn fill_circle(context: &JsValue, circle: &Circle, color: &str) {
     let _ = call(context, "fill", &none);
 }
 
-/// Draws the placeholder in the page's card, brand and info colours, as a
-/// PNG data URL.
 fn draw_placeholder_image() -> Option<String> {
     let root = document().document_element()?;
     let computed = window().get_computed_style(&root);
@@ -140,7 +132,6 @@ fn draw_placeholder_image() -> Option<String> {
     canvas.to_data_url_with_type(PNG).ok()
 }
 
-/// The URL drawn for the theme `key`, when the last drawing was for it.
 fn cached_url_of(drawn: Option<&DrawnImage>, key: &str) -> Option<Option<String>> {
     let drawn = drawn?;
     let is_current = drawn.key == key;
@@ -150,8 +141,6 @@ fn cached_url_of(drawn: Option<&DrawnImage>, key: &str) -> Option<Option<String>
     Some(drawn.url.clone())
 }
 
-/// The placeholder for the page's theme, drawn again only when the theme's
-/// classes change.
 fn placeholder_snapshot() -> Option<String> {
     let root = document().document_element()?;
     let key = root.class_name();
@@ -177,7 +166,6 @@ fn follow_snapshot(image: RwSignal<Option<String>>) {
     let _ = image.try_set(url);
 }
 
-/// Watches the theme of the page until it is dropped.
 struct ThemeWatch {
     observer: MutationObserver,
     _on_change: Closure<dyn FnMut()>,
@@ -209,17 +197,11 @@ fn watch_theme(on_change: impl FnMut() + 'static) -> Option<ThemeWatch> {
     Some(watch)
 }
 
-/// The placeholder image the croppers show, drawn in the page's theme: none
-/// on the server and until the page has loaded, then a PNG data URL, drawn
-/// again when the theme changes.
 pub fn use_placeholder_image() -> Signal<Option<String>> {
     let image = RwSignal::new(None::<String>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         follow_snapshot(image);
         let watch = watch_theme(move || follow_snapshot(image));
-        // Owned by this effect, so the watch is dropped, which stops it,
-        // when the cropper goes away.
         StoredValue::new_local(watch);
     });
     image.into()

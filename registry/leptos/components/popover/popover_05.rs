@@ -87,7 +87,6 @@ fn next_label_of(is_last_tip: bool) -> &'static str {
     "Next"
 }
 
-/// Short tips read one after another, then start over.
 #[component]
 pub fn Popover05() -> impl IntoView {
     let tip_index = RwSignal::new(0);
@@ -153,7 +152,6 @@ pub fn Popover05() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     tip_index: usize,
@@ -172,7 +170,6 @@ fn SwapRow(
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow2(
     next_label: &'static str,

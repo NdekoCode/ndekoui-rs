@@ -5,7 +5,6 @@ use ndekoui_leptos::icons::ArrowRightIcon;
 use crate::components::lib::recipes::FOCUS_RING;
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A warning card with a link that leads to the fix.
 #[component]
 pub fn Alert09() -> impl IntoView {
     let class = cn(&[

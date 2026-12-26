@@ -47,8 +47,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Rows that join or leave a list open and close their own height, so what
-/// follows slides; under reduced motion they only fade.
 pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;

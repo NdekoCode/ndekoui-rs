@@ -7,15 +7,12 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// motion's `easeOut`, which a transition without an `ease` takes.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const DEFAULT_TRANSITION: Transition = Transition::tween(0.3, EASE_OUT);
 
 const MILLISECONDS_PER_SECOND: f64 = 1000.0;
 
-/// How an item looks before it enters, while it shows, and once it has
-/// left.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextLoopVariants {
     pub initial: Target,
@@ -23,7 +20,6 @@ pub struct TextLoopVariants {
     pub exit: Target,
 }
 
-/// An item rises from below, and leaves above.
 const RISE: TextLoopVariants = TextLoopVariants {
     initial: Target {
         opacity: Some(0.0),
@@ -42,7 +38,6 @@ const RISE: TextLoopVariants = TextLoopVariants {
     },
 };
 
-/// The look with its opacity still fading while the rest lands at once.
 fn fading_only(look: Target, transition: Transition) -> Target {
     Target {
         opacity_transition: Some(transition),
@@ -50,7 +45,6 @@ fn fading_only(look: Target, transition: Transition) -> Target {
     }
 }
 
-/// How an item enters and leaves. Under reduced motion it only fades.
 fn motion_of(
     variants: TextLoopVariants,
     transition: Transition,
@@ -77,7 +71,6 @@ fn motion_of(
     }
 }
 
-/// What each item reads from the loop.
 #[derive(Clone, Copy)]
 struct LoopParts {
     items: StoredValue<Vec<ViewFn>>,
@@ -87,33 +80,16 @@ struct LoopParts {
     should_reduce_motion: Signal<bool>,
 }
 
-/// Items that take each other's place on a timer: the next one enters while
-/// the last one leaves. Under reduced motion they only fade.
 #[component]
 pub fn TextLoop(
-    /// The items, in the order the loop shows them.
     items: Vec<ViewFn>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// How long each item stays, in seconds.
-    #[prop(default = 2.0)]
-    interval: f64,
-    /// How an item enters and leaves.
-    #[prop(default = DEFAULT_TRANSITION)]
-    transition: Transition,
-    /// How an item looks before it enters, while it shows, and once it has
-    /// left. A leaving item keeps the looks it had while it showed.
-    #[prop(into, default = Signal::stored(RISE))]
-    variants: Signal<TextLoopVariants>,
-    /// Called with the place of each new item.
-    #[prop(into, optional)]
-    on_index_change: Option<Callback<usize>>,
-    /// Whether the loop runs.
-    #[prop(into, default = Signal::stored(true))]
-    trigger: Signal<bool>,
-    /// Whether the last item leaves its place at once, in the flow, or
-    /// before the next one enters.
-    #[prop(default = PresenceMode::PopLayout)]
-    mode: PresenceMode,
+    #[prop(default = 2.0)] interval: f64,
+    #[prop(default = DEFAULT_TRANSITION)] transition: Transition,
+    #[prop(into, default = Signal::stored(RISE))] variants: Signal<TextLoopVariants>,
+    #[prop(into, optional)] on_index_change: Option<Callback<usize>>,
+    #[prop(into, default = Signal::stored(true))] trigger: Signal<bool>,
+    #[prop(default = PresenceMode::PopLayout)] mode: PresenceMode,
 ) -> impl IntoView {
     let count = items.len();
     let current_index = RwSignal::new(0_usize);
@@ -124,7 +100,6 @@ pub fn TextLoop(
         transition,
         should_reduce_motion: use_prefers_reduced_motion(),
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let has_items = count > 0;
         let is_running = trigger.get() && has_items;
@@ -159,7 +134,6 @@ pub fn TextLoop(
     }
 }
 
-/// One item of the loop, entering, at rest or leaving.
 #[component]
 fn LoopItem(index: usize, presence: PresenceRow, parts: LoopParts) -> impl IntoView {
     let motion = Memo::new(move |last: Option<&PresenceMotion>| {

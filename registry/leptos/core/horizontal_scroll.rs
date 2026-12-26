@@ -9,14 +9,12 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
-/// The space left before a card the focus brings into view, in pixels.
 const FOCUS_INSET: f64 = 24.0;
 
 const FRAME_CLASS: &str = "sticky top-0 flex h-svh flex-col justify-center gap-6";
 
 const FRAME_REDUCED_CLASS: &str = "motion-reduce:static motion-reduce:h-auto motion-reduce:py-8";
 
-/// 1 when lines read left to right, and -1 the other way.
 fn direction_sign_of(element: &Element) -> f64 {
     let style = window().get_computed_style(element);
     let Ok(Some(style)) = style else {
@@ -46,7 +44,6 @@ fn viewport_height_of(container: Option<&Element>) -> f64 {
     pixels.unwrap_or_default()
 }
 
-/// Scrolls the container, or the page without one, down by `distance`.
 fn scroll_down_by(container: Option<&Element>, distance: f64) {
     let options = ScrollToOptions::new();
     options.set_top(distance);
@@ -58,28 +55,15 @@ fn scroll_down_by(container: Option<&Element>, distance: f64) {
     window().scroll_by_with_scroll_to_options(&options);
 }
 
-/// A row that stays in view while the page scrolls down, and slides
-/// sideways with it from its first item to its last. Under reduced motion
-/// it is a row to scroll by hand.
 #[component]
 pub fn HorizontalScroll(
     children: Children,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The class of the frame that stays, which takes its height.
-    #[prop(into, optional)]
-    frame_class: MaybeProp<String>,
-    /// The class of the row that slides.
-    #[prop(into, optional)]
-    track_class: MaybeProp<String>,
-    /// The scrolling area to follow, instead of the page.
-    #[prop(optional)]
-    container_ref: Option<NodeRef<Div>>,
-    /// Draws how far the row has gone under it.
-    #[prop(optional)]
-    show_progress: bool,
-    /// The name of the section for screen readers.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
+    #[prop(into, optional)] frame_class: MaybeProp<String>,
+    #[prop(into, optional)] track_class: MaybeProp<String>,
+    #[prop(optional)] container_ref: Option<NodeRef<Div>>,
+    #[prop(optional)] show_progress: bool,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
 ) -> impl IntoView {
     let section = ElementNode::new();
     let viewport = NodeRef::<Div>::new();
@@ -90,7 +74,6 @@ pub fn HorizontalScroll(
     let row_progress = use_scroll(Some(viewport)).x_progress();
     let distance = RwSignal::new(0.0_f64);
     let direction_sign = RwSignal::new(1.0_f64);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = viewport.get() else {
             return;
@@ -128,9 +111,6 @@ pub fn HorizontalScroll(
         let height = distance.get();
         format!("height:{height}px")
     };
-    // The track is clipped, not scrolled, so the browser cannot bring a
-    // focused card into view by itself: the page scrolls by the distance
-    // that moves the card in.
     let reveal_focused_element = move |event: FocusEvent| {
         if should_reduce_motion.get_untracked() {
             return;

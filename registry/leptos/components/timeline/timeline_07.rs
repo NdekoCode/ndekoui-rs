@@ -79,7 +79,6 @@ fn remark_of(remark: &'static Remark, step: u32) -> impl IntoView + use<> {
     }
 }
 
-/// A review thread on a timeline, each remark under its author's portrait.
 #[component]
 pub fn Timeline07() -> impl IntoView {
     let remarks = move || {

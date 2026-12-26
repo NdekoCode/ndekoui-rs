@@ -16,7 +16,6 @@ fn character_word_of(count: usize) -> &'static str {
     "characters"
 }
 
-/// A short code field that counts down the characters left below it.
 #[component]
 pub fn Input35() -> impl IntoView {
     let direction = RwSignal::new(-1.0);

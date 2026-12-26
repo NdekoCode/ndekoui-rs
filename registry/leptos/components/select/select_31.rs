@@ -29,12 +29,10 @@ const REGIONS: [Region; 4] = [
     },
 ];
 
-/// The label the trigger shows for one row's value.
 fn region_item_label(row: &Region) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `REGIONS`.
 fn regions_item_labels() -> Vec<ItemLabel> {
     REGIONS.iter().map(region_item_label).collect()
 }
@@ -45,7 +43,6 @@ fn region_of(region: &'static Region) -> impl IntoView + use<> {
     view! { <SelectItem value=value>{text}</SelectItem> }
 }
 
-/// The picked row ends with the selected mark.
 #[component]
 pub fn Select31() -> impl IntoView {
     let regions = move || {

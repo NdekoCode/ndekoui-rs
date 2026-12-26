@@ -19,7 +19,6 @@ use crate::components::ui::live_region::LiveRegion;
 use super::parts::sample_note::SampleNote;
 use super::parts::use_card_demo::use_card_demo;
 
-/// A city a route starts or ends in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RouteCity {
     id: &'static str,
@@ -28,17 +27,14 @@ struct RouteCity {
     location: GlobeLocation,
 }
 
-/// A route joins two cities and is drawn from whichever of them is picked.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Route {
     from_id: &'static str,
     to_id: &'static str,
 }
 
-/// A point of the sphere of radius one.
 type Vector = (f64, f64, f64);
 
-/// How far the routes of a hub have drawn themselves, from 0 to 1.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Drawing {
     hub_id: &'static str,
@@ -47,31 +43,22 @@ struct Drawing {
 
 const DRAW_MS: f64 = 900.0;
 
-/// The globe turns first: a route starts to draw once its city has come
-/// most of the way to the front.
 const TURN_LEAD_MS: u64 = 520;
 
-/// Under this share an arc is a needle standing on its city: it is drawn
-/// from here on.
 const FIRST_STROKE: f64 = 0.04;
 
-/// Two cities this close, or exactly opposite, have no single path between
-/// them to follow.
 const SAME_PLACE: f64 = 0.0001;
 
 const HUB_MARKER: f64 = 0.075;
 
 const CITY_MARKER: f64 = 0.045;
 
-/// The share of the card on screen that sets the globe up.
 const IN_VIEW_AMOUNT: f64 = 0.3;
 
 const HALF_TURN_DEG: f64 = 180.0;
 
 const ARROW_KEYS: [&str; 4] = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 
-/// Under 18rem a row puts the country under the city, across the width the
-/// route count leaves free.
 const ROW: &str = "flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-[13px] outline-none @max-2xs:grid @max-2xs:grid-cols-[auto_minmax(0,1fr)_auto] @max-2xs:content-center @max-2xs:gap-y-0 transition-[background-color,scale] duration-150 ease-(--ease-out-strong) active:scale-[0.98] hover:bg-foreground/[0.04] focus-visible:ring-ring/25 focus-visible:ring-[3px]";
 
 const PICKED_ROW: &str = "bg-foreground/[0.06] hover:bg-foreground/[0.06]";
@@ -98,8 +85,6 @@ fn vector_of((latitude, longitude): GlobeLocation) -> Vector {
     (x, y, z)
 }
 
-/// Rounding can push a sine or a cosine a hair past 1, where the inverse
-/// functions give no answer.
 fn within_unit(value: f64) -> f64 {
     value.clamp(-1.0, 1.0)
 }
@@ -127,8 +112,6 @@ fn blend(start: f64, end: f64, start_weight: f64, end_weight: f64) -> f64 {
     from_start + from_end
 }
 
-/// The point a share of the way from one city to another, along the
-/// shortest path over the globe.
 fn point_along(from: GlobeLocation, to: GlobeLocation, share: f64) -> GlobeLocation {
     let start = vector_of(from);
     let end = vector_of(to);
@@ -152,7 +135,6 @@ fn point_along(from: GlobeLocation, to: GlobeLocation, share: f64) -> GlobeLocat
     location_of((x, y, z))
 }
 
-/// Fast at the start and slow at the end, the way a line is drawn by hand.
 fn eased_of(progress: f64) -> f64 {
     let left = 1.0 - progress;
     let left_cubed = left.powi(3);
@@ -255,8 +237,6 @@ fn grown(drawing: Drawing, elapsed: f64) -> Drawing {
     }
 }
 
-/// The drawing of the hub in front: a new hub draws its routes again from
-/// the start, as React resets the state while rendering.
 fn current_drawing_of(kept: Drawing, hub_id: &'static str, should_reduce_motion: bool) -> Drawing {
     let is_same_hub = kept.hub_id == hub_id;
     if is_same_hub {
@@ -326,8 +306,6 @@ fn page_time_ms() -> f64 {
 
 type FrameSlot = StoredValue<Option<AnimationFrameRequestHandle>>;
 
-/// Grows the drawing on the page's next frame, by the time since
-/// `last_time`, and asks for the frame after.
 fn request_draw(drawing: RwSignal<Drawing>, frame: FrameSlot, last_time: f64) {
     let requested = request_animation_frame_with_handle(move || draw(drawing, frame, last_time));
     frame.try_set_value(requested.ok());
@@ -346,7 +324,6 @@ fn begin_drawing(drawing: RwSignal<Drawing>, frame: FrameSlot) {
     request_draw(drawing, frame, started_at);
 }
 
-/// Stops waiting for the frame the drawing asked for.
 fn cancel_frame(frame: FrameSlot) {
     let requested = frame.try_update_value(Option::take).flatten();
     let Some(handle) = requested else {
@@ -355,21 +332,13 @@ fn cancel_frame(frame: FrameSlot) {
     handle.cancel();
 }
 
-/// The globe takes its arcs as a prop, so the growing end of a route is
-/// state. This layer holds it alone: while a route draws, nothing but the
-/// globe renders, and once it is drawn nothing runs.
 #[component]
 fn RouteLayer(
     #[prop(into)] hub_id: Signal<&'static str>,
     cities: Vec<RouteCity>,
     #[prop(into)] destinations: Signal<Vec<RouteCity>>,
-    /// False once a person turns the globe by hand: it stays where they
-    /// left it until a city is picked.
-    #[prop(into)]
-    is_held: Signal<bool>,
-    /// Nothing is drawn while the card is off screen or the tab is hidden.
-    #[prop(into)]
-    is_active: Signal<bool>,
+    #[prop(into)] is_held: Signal<bool>,
+    #[prop(into)] is_active: Signal<bool>,
     #[prop(into)] label: Signal<String>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -395,8 +364,6 @@ fn RouteLayer(
         let is_active_now = is_active.get();
         is_drawing_of(is_active_now, is_drawn, is_new_hub)
     });
-    // A new hub starts its routes again: the kept drawing catches up with
-    // the one shown, as React's state set while rendering does.
     Effect::new(move |_| {
         let shown = drawing.get();
         let is_kept = kept.with_untracked(|stored| *stored == shown);
@@ -405,7 +372,6 @@ fn RouteLayer(
         }
         kept.set(shown);
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let should_draw = is_drawing.get();
         kept_hub_id.track();
@@ -439,8 +405,6 @@ fn RouteLayer(
     view! { <Globe markers=markers arcs=arcs focus=focus auto_rotate=false label=label /> }
 }
 
-/// One city of the list: picking it turns the globe to it and draws its
-/// routes.
 fn city_row(
     city: RouteCity,
     route_count: String,
@@ -486,10 +450,6 @@ fn city_row(
     }
 }
 
-/// A card with a globe and the list of its cities: picking a city turns
-/// the globe to it and draws its routes outwards. A person who turns the
-/// globe by hand keeps it where they leave it until a city is picked
-/// again.
 #[component]
 fn RouteGlobe(
     #[prop(into)] title: String,
@@ -497,12 +457,8 @@ fn RouteGlobe(
     routes: Vec<Route>,
     #[prop(into)] selected_id: Signal<&'static str>,
     on_select: Callback<&'static str>,
-    /// Says the routes are made up. Leave it out for real ones.
-    #[prop(into, optional)]
-    note: Option<String>,
-    /// The city a demonstration picks, shown held down.
-    #[prop(into)]
-    pressed_id: Signal<Option<&'static str>>,
+    #[prop(into, optional)] note: Option<String>,
+    #[prop(into)] pressed_id: Signal<Option<&'static str>>,
 ) -> impl IntoView {
     let card_ref = NodeRef::<Div>::new();
     let title_id = StoredValue::new(use_id());
@@ -514,7 +470,6 @@ fn RouteGlobe(
     let released_id = RwSignal::new(None::<&'static str>);
     let cities = StoredValue::new(cities);
     let routes = StoredValue::new(routes);
-    // The globe is set up the first time the card shows.
     Effect::new(move |_| {
         let is_seen = is_in_view.get();
         let has_shown = has_appeared.get_untracked();
@@ -550,14 +505,10 @@ fn RouteGlobe(
         released_id.set(None);
         on_select.run(city_id);
     });
-    // A person who turns the globe by hand keeps it where they leave it,
-    // until a city is picked again.
     let let_go = move || {
         let selected = selected_id.get_untracked();
         released_id.set(Some(selected));
     };
-    // The globe turns on this same key press; letting go only clears its
-    // focus, which leaves that turn going.
     let let_go_on_arrow_turn = move |event: ev::KeyboardEvent| {
         let key = event.key();
         let is_arrow_key = is_arrow(&key);
@@ -720,9 +671,6 @@ fn announcement_of(city_id: &str) -> String {
     format!("{} in front, {count}: {list}", city.name)
 }
 
-/// A globe of freight routes beside its cities: picking a city turns the
-/// globe to it and draws its routes outwards. The demonstration picks
-/// Lagos, Dubai and New York, then comes back to Kinshasa.
 #[component]
 pub fn Card12() -> impl IntoView {
     let selected_id = RwSignal::new(FIRST_CITY_ID);

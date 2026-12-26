@@ -14,14 +14,12 @@ use crate::components::ui::tooltip::{
     TooltipProvider, TooltipTrigger, TriggerRender, use_tooltip_handle,
 };
 
-/// One link of a navbar.
 pub struct NavLinkItem {
     pub label: &'static str,
     pub href: &'static str,
     pub icon: Option<Icon>,
 }
 
-/// How the active link is marked: a filled pill or a line under it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NavIndicator {
     #[default]
@@ -29,8 +27,6 @@ pub enum NavIndicator {
     Underline,
 }
 
-/// What a link shows: its label, its icon before its label, or its icon
-/// alone, named by a tooltip and read aloud from a hidden label.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NavLinkDisplay {
     #[default]
@@ -52,7 +48,6 @@ fn link_shape_of(indicator: NavIndicator) -> &'static str {
     }
 }
 
-/// The square shape of a link that shows its icon alone.
 fn icon_shape_of(display: NavLinkDisplay) -> &'static str {
     if display == NavLinkDisplay::Icon {
         return ICON_ONLY_SHAPE;
@@ -97,19 +92,15 @@ fn slide_transition_of(should_reduce_motion: bool) -> Transition {
     SLIDE_TRANSITION
 }
 
-/// Whether `href` leads nowhere yet, so following it must not scroll.
 pub fn is_placeholder_href(href: &str) -> bool {
     href == "#"
 }
 
-/// The icon of a link, when it has one.
 #[component]
 pub fn NavLinkIcon(icon: Option<Icon>) -> impl IntoView {
     icon.map(|link_icon| link_icon(IconProps::builder().class("size-4").build()))
 }
 
-/// The mark under the active link, which slides to the next active link,
-/// as a `layoutId` does.
 #[component]
 fn ActiveMark(
     travel: TravelGroup,
@@ -120,8 +111,6 @@ fn ActiveMark(
     view! { <span node_ref=mark.node() class=class></span> }
 }
 
-/// One link of the menu, or, when it shows its icon alone, a tooltip
-/// trigger drawn as that link, which hands its label to the shared tooltip.
 #[component]
 fn NavLinksItem(
     link: &'static NavLinkItem,
@@ -152,7 +141,6 @@ fn NavLinksItem(
     let icon = shows_icon.then(|| view! { <NavLinkIcon icon=link.icon /> });
     let hidden_label = is_icon_only.then(|| view! { <span class="sr-only">{link.label}</span> });
     let shown_label = (!is_icon_only).then_some(link.label);
-    // Drawn inside the link, so the mark reads the link's context.
     let content = move || {
         view! {
             {active_mark}
@@ -160,8 +148,6 @@ fn NavLinksItem(
         }
     };
     if is_icon_only {
-        // The trigger is drawn as the menu's own link with the ui link's
-        // look; the trigger hands it its id, attributes and listeners.
         let render = Callback::new(move |trigger: TriggerRender| {
             let TriggerRender {
                 id,
@@ -217,9 +203,6 @@ fn NavLinksItem(
     .into_any()
 }
 
-/// The main links of a navbar, the active one marked by a pill or a line
-/// that slides from link to link. Links that show their icon alone share
-/// one tooltip that glides from link to link with their label.
 #[component]
 pub fn NavLinks(
     links: &'static [NavLinkItem],
@@ -239,7 +222,6 @@ pub fn NavLinks(
         let caller_classes = caller_class.unwrap_or_default();
         cn(&[nav_class_of(indicator), &caller_classes])
     });
-    // Drawn inside the menu, so each link reads the menu's context.
     let items = move || {
         let items = links.iter().map(|link| {
             view! {
@@ -257,7 +239,6 @@ pub fn NavLinks(
         });
         items.collect_view()
     };
-    // Drawn inside the provider, so the tooltip joins its group.
     let link_tooltip = move || {
         is_icon_only.then(|| {
             view! {

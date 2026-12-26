@@ -10,10 +10,8 @@ const PLAY: &str = "play";
 const PAUSE: &str = "pause";
 const CANCEL: &str = "cancel";
 
-/// The animations made for one content of the scene, and that content.
 type Made = Option<(String, Vec<JsValue>)>;
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
@@ -29,9 +27,6 @@ fn call_each(animations: &[JsValue], name: &str) {
     }
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON. `forever`
-/// repeats it without end, as `iterations: Infinity`, which JSON cannot
-/// write. It is `None` when the page refuses them.
 pub fn animate(
     element: &Element,
     keyframes: &str,
@@ -50,7 +45,6 @@ pub fn animate(
     animate.call2(element, &keyframes, &options).ok()
 }
 
-/// The elements under `root` that match `selector`, in page order.
 pub fn elements_in(root: &Element, selector: &str) -> Vec<Element> {
     let Ok(found) = root.query_selector_all(selector) else {
         return Vec::new();
@@ -66,7 +60,6 @@ pub fn elements_in(root: &Element, selector: &str) -> Vec<Element> {
     elements
 }
 
-/// Cancels the animations made for another content than `key`.
 fn drop_other(made: StoredValue<Made, LocalStorage>, key: &str) {
     let is_other = made.with_value(|made| {
         let made_key = made.as_ref().map(|(made_key, _)| made_key.as_str());
@@ -82,11 +75,6 @@ fn drop_other(made: StoredValue<Made, LocalStorage>, key: &str) {
     }
 }
 
-/// The looping animations of a scene, made on its stage the first time it
-/// plays. They pause while the scene does not play and resume where they
-/// stopped, so nothing runs off screen or in a hidden tab. A new
-/// `reset_key` drops them and makes them again, for a scene whose content
-/// changed. Nothing is made on the server, nor before the first play.
 pub fn use_scene_animations<Create>(
     stage: NodeRef<Div>,
     is_playing: Signal<bool>,
@@ -96,7 +84,6 @@ pub fn use_scene_animations<Create>(
     Create: Fn(&Element) -> Vec<JsValue> + 'static,
 {
     let made = StoredValue::new_local(None::<(String, Vec<JsValue>)>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let key = reset_key.get();
         let playing = is_playing.get();

@@ -15,7 +15,6 @@ use crate::components::ui::input::Input;
 use super::data::{DOCS, NAV, NavItem, NavSection};
 use super::matching::{MarkedPart, items_matching, marked_parts_of, words_of};
 
-/// A mark keeps the browser's yellow unless its background is set.
 const MARK: &str = "bg-primary/15 text-foreground rounded-[3px]";
 
 const LINK: &str = "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground block rounded-md px-2 py-1.5 text-[13px] transition-colors duration-100";
@@ -48,7 +47,6 @@ fn part_of(part: MarkedPart) -> AnyView {
     view! { <span>{part.text}</span> }.into_any()
 }
 
-/// The title with each searched word marked.
 #[component]
 fn Marked(text: &'static str, words: Memo<Vec<String>>) -> impl IntoView {
     move || {
@@ -68,7 +66,6 @@ fn shown_sections_of(words: &[String]) -> Vec<&'static NavSection> {
     shown.collect()
 }
 
-/// Whether the keyboard, rather than a pointer, pressed the control of `event`.
 fn is_from_keyboard(event: &MouseEvent) -> bool {
     let Some(target) = event.current_target() else {
         return false;
@@ -131,16 +128,12 @@ fn group_of(
     }
 }
 
-/// The pages of the docs by section, with a search that keeps the pages whose title holds every
-/// typed word.
 #[component]
 pub fn DocsNav(
     #[prop(into)] query: Signal<String>,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     on_search: Callback<String>,
-    /// Called when a page is picked, so a sheet that holds the list can close.
-    #[prop(optional)]
-    on_pick: Option<Callback<()>>,
+    #[prop(optional)] on_pick: Option<Callback<()>>,
 ) -> impl IntoView {
     let input_ref = NodeRef::<InputElement>::new();
     let search_id = use_id();
@@ -173,12 +166,10 @@ pub fn DocsNav(
         event.stop_propagation();
         on_search.run(String::new());
     };
-    // The clear control leaves with the search it cleared, so its field takes the focus back.
     let clear_search = move |_: MouseEvent| {
         on_search.run(String::new());
         focus_field(input_ref);
     };
-    // The empty state leaves with the search too: a keyboard goes back to the field.
     let show_every_page = move |event: MouseEvent| {
         let is_keyboard = is_from_keyboard(&event);
         on_search.run(String::new());

@@ -56,7 +56,6 @@ fn described_by_of(has_hint: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// The meeting whose undo is still open, for the card that offers it.
 fn undoable_of(state: &CalendarState) -> Option<Booking> {
     let undo_id = state.undo_id.as_ref()?;
     let booking = state
@@ -87,7 +86,6 @@ fn found_in(root: NodeRef<Div>, selector: &str) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// Whether the element `selector` finds in the block holds the focus.
 fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     let Some(target) = found_in(root, selector) else {
         return false;
@@ -104,8 +102,6 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
@@ -122,9 +118,6 @@ fn person_toggle(person: &'static Person) -> impl IntoView {
     }
 }
 
-/// Three calendars a plain question searches: the assistant shades the
-/// busy time, offers the three best times with the reason for each, books
-/// one and keeps an undo for five seconds.
 #[component]
 pub fn AiData02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -170,8 +163,6 @@ pub fn AiData02() -> impl IntoView {
     let described_by = Signal::derive(move || described_by_of(has_hint.get(), &described_hint_id));
     let is_invalid = move || has_hint.get().to_string();
     let hint_text = move || ask_hint.get();
-    // The busy time stays shaded for a moment before the times are
-    // offered, as it does in the demonstration.
     let offer_later = move || timeouts.schedule(move || act.run(CalendarAction::Offered), THINK_MS);
     let ask = move |event: ev::SubmitEvent| {
         event.prevent_default();
@@ -185,8 +176,6 @@ pub fn AiData02() -> impl IntoView {
         focus_later(node_ref, ASK_FIELD.to_string());
     });
     let hover = Callback::new(move |rank: Option<usize>| act.run(CalendarAction::Hovered(rank)));
-    // The undo leaves with its button: a focus that sat on it goes back to
-    // the question box.
     let expire_undo = Callback::new(move |id: String| {
         let selector = undo_selector_of(&id);
         let had_focus = has_focus_in(node_ref, &selector);
@@ -195,8 +184,6 @@ pub fn AiData02() -> impl IntoView {
             focus_later(node_ref, ASK_FIELD.to_string());
         }
     });
-    // The time that was pressed is gone once it is booked, so the focus
-    // goes to Undo, the next thing a person may want.
     let book = Callback::new(move |rank: usize| {
         let count = booking_count.get_value() + 1;
         booking_count.set_value(count);
@@ -227,7 +214,6 @@ pub fn AiData02() -> impl IntoView {
         }
     });
     let on_type = Callback::new(move |text: String| act.run(CalendarAction::QuestionTyped(text)));
-    // A press that waits on a timer belongs to the round it was made in.
     let replay = Callback::new(move |()| {
         timeouts.clear_all();
         restart.run(());

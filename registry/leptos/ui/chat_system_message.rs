@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CircleAlertIcon, InfoIcon, TriangleAlertIcon};
@@ -11,7 +10,6 @@ const ICON_FRAME: &str = "flex h-[1lh] shrink-0 items-center self-start [&_svg]:
 
 const BODY: &str = "min-w-0 flex-1";
 
-/// What a system message says: an action to take, an error or a warning.
 #[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SystemMessageVariant {
@@ -22,7 +20,6 @@ pub enum SystemMessageVariant {
 }
 
 impl SystemMessageVariant {
-    /// The value of the message's `data-variant`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Action => "action",
@@ -63,7 +60,6 @@ impl SystemMessageVariant {
     }
 }
 
-/// How the message's button looks: `Solid` draws the primary button.
 #[allow(dead_code, reason = "an app uses only some of the variants")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SystemMessageCtaVariant {
@@ -83,7 +79,6 @@ impl SystemMessageCtaVariant {
     }
 }
 
-/// The button at the end of a message.
 #[derive(Clone)]
 pub struct SystemMessageCta {
     pub label: String,
@@ -116,18 +111,11 @@ fn cta_button_of(cta: SystemMessageCta) -> impl IntoView {
     }
 }
 
-/// A line from the app in a conversation, such as a lost connection or a
-/// reply that failed, with its icon and an optional button. Attributes
-/// added with `attr:` land on the root.
 #[component]
 pub fn SystemMessage(
     #[prop(into, optional)] variant: Signal<SystemMessageVariant>,
-    /// Fills the message instead of outlining it.
-    #[prop(into, optional)]
-    fill: Signal<bool>,
-    /// An icon in place of the variant's own.
-    #[prop(into, optional)]
-    icon: Option<ViewFn>,
+    #[prop(into, optional)] fill: Signal<bool>,
+    #[prop(into, optional)] icon: Option<ViewFn>,
     #[prop(into, optional)] is_icon_hidden: Signal<bool>,
     #[prop(into, optional)] cta: MaybeProp<SystemMessageCta>,
     #[prop(into, optional)] class: MaybeProp<String>,

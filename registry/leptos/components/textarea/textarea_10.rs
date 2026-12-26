@@ -5,7 +5,6 @@ use crate::components::ui::button::{Button, ButtonVariant};
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field with its send button aligned to the start.
 #[component]
 pub fn Textarea10() -> impl IntoView {
     let id = use_id();

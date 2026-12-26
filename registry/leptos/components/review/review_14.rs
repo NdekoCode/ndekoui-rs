@@ -43,7 +43,6 @@ enum SecretPhase {
     Saved,
 }
 
-/// How the typed key stands against the prefix a right key starts with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PrefixStatus {
     Empty,
@@ -52,7 +51,6 @@ pub enum PrefixStatus {
     Wrong,
 }
 
-/// The control a demonstration holds down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SecretRequestPress {
     Save,
@@ -67,8 +65,6 @@ struct SecretActions {
     toggle_reveal: Callback<()>,
 }
 
-/// Saves or reveals from outside, for a demonstration or a
-/// shortcut of the page.
 #[derive(Clone, Copy)]
 pub struct SecretRequestHandle {
     actions: StoredValue<Option<SecretActions>>,
@@ -102,7 +98,6 @@ const SAVING_MS: u64 = 700;
 
 const LAST_CHARACTERS: usize = 4;
 
-/// Shorter keys cannot be saved.
 const MIN_LENGTH: usize = 20;
 
 const NAME: &str = "LEDGER_API_KEY";
@@ -186,14 +181,12 @@ fn masked_end_of(last_four: &str) -> String {
     format!("••••{last_four}")
 }
 
-/// The last characters of the key, all a saved card keeps.
 fn last_four_of(secret: &str) -> String {
     let count = secret.chars().count();
     let skipped = count.saturating_sub(LAST_CHARACTERS);
     secret.chars().skip(skipped).collect()
 }
 
-/// The text of the page's clipboard, or `None` when the browser refuses.
 async fn read_clipboard() -> Option<String> {
     let navigator = window().navigator();
     let key = JsValue::from_str("clipboard");
@@ -204,7 +197,6 @@ async fn read_clipboard() -> Option<String> {
     read.as_string()
 }
 
-/// The check line of a wrong prefix: it shakes as it appears.
 #[component]
 fn WrongPrefix(expected_prefix: &'static str) -> impl IntoView {
     let line = NodeRef::<Span>::new();
@@ -257,8 +249,6 @@ fn check_line_of(status: PrefixStatus, expected_prefix: &'static str) -> AnyView
     }
 }
 
-/// What the card shows: the form, or the saved line with the end of the
-/// key it kept.
 #[derive(Clone, Debug, PartialEq)]
 enum SecretFace {
     Form,
@@ -279,8 +269,6 @@ fn face_of(phase: SecretPhase, last_four: String) -> SecretFace {
     SecretFace::Form
 }
 
-/// The form: what the key is for, where it is saved, the field with its
-/// prefix check, Paste and Save.
 #[component]
 fn SecretForm(
     value: Signal<String>,
@@ -449,7 +437,6 @@ fn SecretForm(
     }
 }
 
-/// The line a saved key leaves: where it went and how it ends.
 fn saved_line_of(
     last_four: String,
     pressed: Signal<Option<SecretRequestPress>>,
@@ -475,7 +462,6 @@ fn saved_line_of(
     .into_any()
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(presence: PresenceRow, children: Children) -> impl IntoView {
     let presence = use_row_presence(presence, fade_presence());
@@ -486,18 +472,13 @@ fn FaceRow(presence: PresenceRow, children: Children) -> impl IntoView {
     }
 }
 
-/// A request for a secret key: the field checks its prefix as it is typed,
-/// the key can be shown or pasted, and Save turns the card into one line
-/// that keeps only the key's last four characters.
 #[component]
 fn SecretRequest(
     value: Signal<String>,
     on_value_change: Callback<String>,
-    /// Putting the card back to its first state: change this number.
     reset_token: Signal<u32>,
     handle: SecretRequestHandle,
     pressed: Signal<Option<SecretRequestPress>>,
-    /// A demonstration is not read aloud.
     is_demonstrating: Signal<bool>,
 ) -> impl IntoView {
     let phase = RwSignal::new(SecretPhase::Editing);
@@ -628,8 +609,6 @@ fn resting_value_of(is_resting: bool) -> String {
     String::new()
 }
 
-/// The card and its demonstration: a wrong start, the right key, a look at
-/// it, and Save.
 #[component]
 fn SecretDemo(is_resting: bool) -> impl IntoView {
     let value = RwSignal::new(resting_value_of(is_resting));
@@ -680,9 +659,6 @@ fn SecretDemo(is_resting: bool) -> impl IntoView {
     }
 }
 
-/// A request for a secret key whose prefix is checked as it is typed, kept
-/// out of the chat and saved to a local file, then shown only by its last
-/// four characters. Under reduced motion the card rests on a typed key.
 #[component]
 pub fn Review14() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

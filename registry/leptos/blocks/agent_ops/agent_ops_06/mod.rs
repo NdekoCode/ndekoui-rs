@@ -27,7 +27,6 @@ const LIST_COLUMN: &str =
 
 const DETAIL_COLUMN: &str = "min-w-0 flex-1 @4xl:block";
 
-/// On a phone one view shows at a time; a wide block always shows both.
 fn list_visibility_of(is_detail_open: bool) -> &'static str {
     if is_detail_open {
         return "hidden";
@@ -68,15 +67,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focus follows a person's action once the next frame has drawn its
-/// target.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// The webhooks page of an agent platform: endpoints with their health, a
-/// failed delivery inspected and retried, a signing secret, and a new
-/// endpoint added.
 #[component]
 pub fn AgentOps06() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

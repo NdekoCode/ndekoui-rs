@@ -50,9 +50,6 @@ use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 use super::parts::focus_later::focus_later;
 use super::parts::relative_time::RelativeTime;
 
-/// What an agent remembers, as a list a person can search, pin, edit and
-/// forget, with an Undo while a forget is still pending. A memory lights
-/// for a moment when a turn uses it.
 #[component]
 pub fn Agent08() -> impl IntoView {
     let variant = RwSignal::new(MemoryVariant::Full);
@@ -154,9 +151,6 @@ const SAVED_ID: &str = "credit-on-invoice";
 
 const SAVED_TEXT: &str = "Brightmoor settles a credit on the next invoice, never as a refund.";
 
-/// A memory lights for a moment when a turn uses it, then the tint leaves:
-/// one transition on its colour, started by the row being drawn again for
-/// that turn. Nothing lights when the list is first shown.
 const USED_FLASH: &str = "bg-primary/0 pointer-events-none absolute inset-x-0 inset-y-0.5 -z-10 rounded-lg transition-colors duration-[1600ms] ease-linear starting:bg-primary/[0.09]";
 
 const SOURCE_TRIGGER: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 -ms-1 flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 text-xs outline-none focus-visible:ring-[3px] [&_svg]:size-3.5 [&_svg]:shrink-0";
@@ -200,7 +194,6 @@ fn source_glyph_of(kind: SourceKind) -> AnyView {
     }
 }
 
-/// Where a memory was learned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct MemorySource {
     id: &'static str,
@@ -208,7 +201,6 @@ struct MemorySource {
     title: &'static str,
 }
 
-/// One thing the agent remembers.
 #[derive(Clone, Debug, PartialEq)]
 struct AgentMemoryItem {
     id: &'static str,
@@ -217,7 +209,6 @@ struct AgentMemoryItem {
     source: MemorySource,
     is_pinned: bool,
     last_used_at: f64,
-    /// The recall of the turn that used it last, for "Why was this used?".
     used_by: Option<ToolCall>,
 }
 
@@ -250,7 +241,6 @@ fn variants() -> Vec<Segment> {
     ]
 }
 
-/// A forget that waits for its Undo window to close.
 #[derive(Clone, Debug, PartialEq)]
 struct PendingForget {
     key: String,
@@ -259,8 +249,6 @@ struct PendingForget {
     label: String,
 }
 
-/// A line of the list: a group heading, a memory, or the Undo a forgotten
-/// memory leaves in its place.
 #[derive(Clone, Debug, PartialEq)]
 enum ListEntry {
     Heading {
@@ -301,7 +289,6 @@ fn entry_in(entries: &[ListEntry], key: &str) -> Option<ListEntry> {
     found.cloned()
 }
 
-/// A piece of a text, marked when it matches the search.
 struct TextPiece {
     text: String,
     is_match: bool,
@@ -321,8 +308,6 @@ fn pieces_of(text: &str, query: &str) -> Vec<TextPiece> {
         return unmarked(text);
     }
     let haystack = text.to_lowercase();
-    // A lower case that changes the length would cut the text at the wrong
-    // places: such a text is shown unmarked.
     if haystack.len() != text.len() {
         return unmarked(text);
     }
@@ -415,8 +400,6 @@ fn is_shown_in(memory: &AgentMemoryItem, scopes: &[MemoryScope], query: &str) ->
     is_in_scope && matches_query(memory, query)
 }
 
-/// The compact list shows the pinned and recent memories whatever the
-/// search; the full list shows the memories of the chosen scopes that match.
 fn shown_of(
     memories: &[AgentMemoryItem],
     scopes: &[MemoryScope],
@@ -468,8 +451,6 @@ fn heading_of(group: MemoryGroup, other_label: &'static str) -> ListEntry {
     }
 }
 
-/// Pinned first under its heading, then the rest; a forgotten row leaves
-/// its Undo line in its place.
 fn entries_of(
     ordered: &[AgentMemoryItem],
     pending: &[PendingForget],
@@ -500,7 +481,6 @@ fn entries_of(
     entries
 }
 
-/// The order of the rows: a row slides to a new place only when it changes.
 fn order_key_of(entries: &[ListEntry]) -> String {
     let keys: Vec<String> = entries.iter().map(ListEntry::key).collect();
     keys.join(" ")
@@ -634,7 +614,6 @@ fn focus_field(wrapper: &HtmlElement) {
     let _ = field.focus();
 }
 
-/// What each row of the list reads and calls.
 #[derive(Clone, Copy)]
 struct ListHandles {
     drawn: RwSignal<Vec<ListEntry>>,
@@ -654,20 +633,14 @@ struct ListHandles {
     on_undo: Callback<String>,
 }
 
-/// The memories of an agent: searched, filtered by scope, grouped with the
-/// pinned ones first. Forgetting holds the memory back behind an Undo for
-/// five seconds before `on_forget` runs.
 #[component]
 fn AgentMemory(
     #[prop(into)] memories: Signal<Vec<AgentMemoryItem>>,
     #[prop(into)] variant: Signal<MemoryVariant>,
     on_edit: Callback<(&'static str, String)>,
     on_pin_change: Callback<(&'static str, bool)>,
-    /// Runs once the Undo window has closed.
     on_forget: Callback<Vec<&'static str>>,
-    /// The memory whose pin a demonstration holds down.
-    #[prop(into)]
-    pressed_pin_id: Signal<Option<&'static str>>,
+    #[prop(into)] pressed_pin_id: Signal<Option<&'static str>>,
 ) -> impl IntoView {
     let query = RwSignal::new(String::new());
     let scopes = RwSignal::new(SCOPES.to_vec());
@@ -703,8 +676,6 @@ fn AgentMemory(
     let empty = use_presence(shows_empty, row_motion);
     let slide = use_layout_slide();
     let drawn = RwSignal::new(entries.get_untracked());
-    // Effects run after mount, and never on the server. The rows are
-    // measured before the page shows the new order, then slide there.
     Effect::new(move |_| {
         let next = entries.get();
         let next_order = order_key_of(&next);
@@ -777,8 +748,6 @@ fn AgentMemory(
         );
         focus_later(root_element(root), selector);
     });
-    // The menu's item asks; the focus then goes to the confirm button
-    // instead of back to the menu's trigger.
     let ask_forget_source = Callback::new(move |memory_id: &'static str| {
         confirming_id.set(Some(memory_id));
         let selector = format!("[data-memory=\"{memory_id}\"] > .overflow-hidden button");
@@ -952,8 +921,6 @@ fn AgentMemory(
     .into_any()
 }
 
-/// One line of the list, entering, at rest or leaving. It follows its entry
-/// while the list holds it, and keeps its last look once it leaves.
 #[component]
 fn EntryRow(
     first: ListEntry,
@@ -998,8 +965,6 @@ fn EntryRow(
     }
 }
 
-/// The turn that used a memory last: its question, and what memory was
-/// searched for.
 #[component]
 fn WhyUsed(call: ToolCall) -> impl IntoView {
     let label = StoredValue::new(call.label.clone());
@@ -1037,8 +1002,6 @@ fn WhyUsed(call: ToolCall) -> impl IntoView {
     }
 }
 
-/// One memory: its text, or the field that edits it, its source and when it
-/// was last used, and its actions. Forgetting its whole source asks first.
 #[component]
 fn MemoryRow(memory: Memo<AgentMemoryItem>, handles: ListHandles) -> impl IntoView {
     let memory_id = memory.with_untracked(|current| current.id);
@@ -1071,7 +1034,6 @@ fn MemoryRow(memory: Memo<AgentMemoryItem>, handles: ListHandles) -> impl IntoVi
     });
     let is_blank = Signal::derive(move || draft.with(|text| text.trim().is_empty()));
     let confirm = use_presence(is_confirming, row_motion);
-    // The field takes the focus as it opens, as React's autoFocus does.
     Effect::new(move |_| {
         let Some(editor) = editor_ref.get() else {
             return;
@@ -1295,7 +1257,6 @@ fn MemoryRow(memory: Memo<AgentMemoryItem>, handles: ListHandles) -> impl IntoVi
     .into_any()
 }
 
-/// The line a forgotten memory leaves for five seconds, with its Undo.
 #[component]
 fn UndoLine(pending: PendingForget, on_undo: Callback<String>) -> impl IntoView {
     let key = pending.key.clone();
@@ -1348,7 +1309,6 @@ const CREDIT_THREAD: MemorySource = MemorySource {
     title: "Credit request, today",
 };
 
-/// When the page loaded: the memories were used hours or days before.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -1503,7 +1463,6 @@ fn recalled(id: &str) -> RunEvent {
 struct MemoryState {
     run: RunSnapshot,
     memories: Vec<AgentMemoryItem>,
-    /// What the agent last did with its memory, for the live region.
     note: String,
 }
 
@@ -1550,8 +1509,6 @@ fn with_change(
     next
 }
 
-/// The agent keeps what it just learned: the memory joins the list, used a
-/// moment ago.
 fn with_saved(state: &MemoryState, now: f64) -> MemoryState {
     let is_known = state.memories.iter().any(|memory| memory.id == SAVED_ID);
     if is_known {
@@ -1602,13 +1559,10 @@ fn apply_at(state: &MemoryState, action: &MemoryAction, now: f64) -> MemoryState
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream it.
 fn reducer(state: &MemoryState, action: &MemoryAction) -> MemoryState {
     apply_at(state, action, now_ms())
 }
 
-/// The memories were used days ago, so the resting state is stamped on the
-/// same clock as they are.
 fn apply_after_loading(
     state: &MemoryState,
     action: &MemoryAction,

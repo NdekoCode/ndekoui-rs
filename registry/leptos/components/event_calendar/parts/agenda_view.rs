@@ -1,5 +1,3 @@
-//! The next thirty days as a list grouped by day.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::CalendarIcon;
@@ -13,7 +11,6 @@ use super::event_list_row::EventListRow;
 use super::types::CalendarEvent;
 use super::utils::{agenda_events_for_day, flag_of};
 
-/// A day of the agenda with its events.
 #[derive(Clone, PartialEq)]
 struct AgendaDay {
     day: Moment,
@@ -115,7 +112,6 @@ fn agenda_group(
     }
 }
 
-/// The days from the current date on, each listing its events.
 #[component]
 pub fn AgendaView(
     #[prop(into)] current_date: Signal<Moment>,

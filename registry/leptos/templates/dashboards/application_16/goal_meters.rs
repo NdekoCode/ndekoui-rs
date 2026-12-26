@@ -11,8 +11,6 @@ use super::period_data::{GoalResult, PeriodData};
 
 const TICK_COUNT: usize = 28;
 
-/// Each tick follows the one before by this long, so a meter fills like a wave and no two
-/// meters move at once alone.
 const TICK_WAVE_MS: usize = 14;
 
 const TICK: &str = "min-w-0 flex-1 rounded-[2px] transition-colors duration-300";
@@ -53,7 +51,6 @@ fn tick_view(result: Signal<GoalResult>, tick: usize) -> impl IntoView {
     view! { <span aria-hidden="true" class=class style=style></span> }
 }
 
-/// A row of ticks that fill up to the share of the target the period reached.
 #[component]
 fn TickMeter(goal: &'static Goal, result: Signal<GoalResult>) -> impl IntoView {
     let spoken = move || spoken_of(goal, result.get());
@@ -115,7 +112,6 @@ fn goal_row(data: Signal<&'static PeriodData>, index: usize, goal: &'static Goal
     }
 }
 
-/// How far the period went toward each of its three targets.
 #[component]
 pub fn GoalMeters(#[prop(into)] data: Signal<&'static PeriodData>) -> impl IntoView {
     let rows = move || {

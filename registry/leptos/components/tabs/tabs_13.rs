@@ -56,7 +56,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// An icon above each label and a primary line under the active tab.
 #[component]
 pub fn Tabs13() -> impl IntoView {
     let tabs = move || {

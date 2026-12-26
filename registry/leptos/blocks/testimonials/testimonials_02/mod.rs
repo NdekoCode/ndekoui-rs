@@ -32,8 +32,6 @@ enum Direction {
     Back,
 }
 
-/// `Auto` turns unless the system asks for reduced motion; a person's Play or Pause decides from
-/// then on.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Rotation {
     Auto,
@@ -98,7 +96,6 @@ fn blurred_at(x: f64) -> Target {
     }
 }
 
-/// The new quote comes from the side it travels from, and the old one leaves on the other.
 fn slide_motion_of(direction: Direction) -> PresenceMotion {
     let sign = sign_of(direction);
     let entering_x = sign * TRAVEL_PX;
@@ -178,7 +175,6 @@ fn does_focus_stay_inside(event: &FocusEvent, section_ref: NodeRef<Section>) -> 
     section.contains(next)
 }
 
-/// One quote of the stage, sliding in and out of its place.
 #[component]
 fn SlideLayer(
     index: usize,
@@ -193,9 +189,6 @@ fn SlideLayer(
     }
 }
 
-/// A carousel of customer quotes that turns on its own while on screen: the bar of the current
-/// quote fills with the time it has left, a hover or the keyboard holds it, and Play or Pause, the
-/// arrows and the dots take over.
 #[component]
 pub fn Testimonials02() -> impl IntoView {
     let active_index = RwSignal::new(0_usize);
@@ -269,7 +262,6 @@ pub fn Testimonials02() -> impl IntoView {
         }
         show_by_person(index, direction_between(current, index));
     };
-    // Play while the keyboard is inside would otherwise wait for the focus to leave.
     let toggle_rotation = move |_: ()| {
         if is_rotating.get_untracked() {
             rotation.set(Rotation::Off);

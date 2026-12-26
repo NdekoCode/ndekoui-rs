@@ -11,7 +11,6 @@ use super::result_cards::ResultCard;
 use super::session::{ANSWER_WORD_MS, Decision, StepRun, StepStatus, Turn, TurnStage};
 use super::thinking_row::ThinkingRow;
 
-/// The operator's tile, beside each of its turns.
 #[component]
 pub fn OperatorTile() -> impl IntoView {
     let color = series_color_of(OPERATOR.series);
@@ -40,8 +39,6 @@ fn has_answer_of(stage: TurnStage) -> bool {
     matches!(stage, TurnStage::Answering | TurnStage::Done)
 }
 
-/// A step of the turn. It reads its run live, so a step that ends stays in
-/// place and shows what it produced.
 fn step_of(first: StepRun, turn: Signal<Turn>) -> impl IntoView {
     let id = first.id;
     let run = Memo::new(move |_| {
@@ -57,8 +54,6 @@ fn step_of(first: StepRun, turn: Signal<Turn>) -> impl IntoView {
     view! { <CallRow run=run is_last=is_last>{result}</CallRow> }
 }
 
-/// A canned turn answers at once, in a quieter tone. The others stream
-/// their answer word by word.
 fn answer_of(
     seed: &'static TurnSeed,
     is_answering: Signal<bool>,
@@ -82,8 +77,6 @@ fn answer_of(
     .into_any()
 }
 
-/// The operator's side of a turn: its thought, the calls it made with what
-/// they produced, its request and its answer.
 #[component]
 pub fn AgentTurn(
     #[prop(into)] turn: Signal<Turn>,

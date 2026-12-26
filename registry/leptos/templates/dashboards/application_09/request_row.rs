@@ -30,8 +30,6 @@ fn is_pressed_control(pressed: Option<&'static str>, control: &str) -> bool {
     pressed.is_some_and(|name| name == control)
 }
 
-/// A request an agent waits on: who asks, what and how risky, how long it
-/// waits, and the two answers.
 #[component]
 pub fn RequestRow(
     request: &'static RequestSeed,

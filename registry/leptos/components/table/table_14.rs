@@ -18,12 +18,10 @@ const HEAD_CLASS: &str = "relative select-none last:[&>div]:hidden";
 const SORT_BUTTON: &str =
     "text-muted-foreground hover:text-foreground -mx-2.5 max-w-[calc(100%+1.25rem)] gap-1.5";
 
-/// The sorted column and its direction. This table always sorts by one.
 type Sorting = (EmployeeColumn, SortDirection);
 
 const INITIAL_SORTING: Sorting = (EmployeeColumn::Name, SortDirection::Ascending);
 
-/// The direction a first click gives: figures start with the largest.
 fn first_sort_of(column: EmployeeColumn) -> SortDirection {
     if is_figure_column(column) {
         return SortDirection::Descending;
@@ -56,7 +54,6 @@ fn ordered_by(order: Ordering, direction: SortDirection) -> Ordering {
     order
 }
 
-/// The employees in the order of `sorting`; equal rows keep their order.
 fn sorted_employees(sorting: Sorting) -> Vec<&'static Employee> {
     let (column, direction) = sorting;
     let mut rows = EMPLOYEES.iter().collect::<Vec<&'static Employee>>();
@@ -86,7 +83,6 @@ fn width_style(size: f64) -> String {
     format!("width:{size}px")
 }
 
-/// Drag a column edge to resize it and click a header to sort.
 #[component]
 pub fn Table14() -> impl IntoView {
     let sorting = RwSignal::new(INITIAL_SORTING);

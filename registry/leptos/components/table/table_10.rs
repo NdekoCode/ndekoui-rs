@@ -193,7 +193,6 @@ fn account_of(account: &Account) -> impl IntoView + use<> {
     }
 }
 
-/// The header stays in place while the rows scroll under it.
 #[component]
 pub fn Table10() -> impl IntoView {
     let total_balance = total_balance_of(ACCOUNTS);

@@ -8,7 +8,6 @@ use crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};
 
 use super::parts::collapse::surface_collapse_of;
 
-/// A title, the reason and the action that resolves it.
 #[component]
 pub fn Notification11() -> impl IntoView {
     let is_visible = RwSignal::new(true);

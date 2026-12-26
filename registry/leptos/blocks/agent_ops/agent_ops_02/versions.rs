@@ -81,8 +81,6 @@ fn candidate_note_of(state: &EvalState, rate: PassRate) -> Change {
     change_of(rate)
 }
 
-/// While the run counts its cases the note stays in place; it swaps when
-/// its sentence changes.
 fn note_key_of(state: &EvalState, note: &Change) -> String {
     if state.phase == RunPhase::Running {
         return "running".to_string();
@@ -117,7 +115,6 @@ fn fill_of(percent: u32) -> String {
     format!("transform:scaleX({share})")
 }
 
-/// The candidate's figure, once a case has landed.
 fn shown_rate_of(landed: usize, rate: PassRate) -> Option<PassRate> {
     if landed == 0 {
         return None;
@@ -210,8 +207,6 @@ fn VersionCard(
     }
 }
 
-/// The version in production and the candidate side by side, each with its
-/// pass rate.
 #[component]
 pub fn Versions(#[prop(into)] state: Signal<EvalState>) -> impl IntoView {
     let is_shipped = Memo::new(move |_| state.get().ship == MorphState::Done);

@@ -50,7 +50,6 @@ const BAR_COUNT: usize = 72;
 
 const TICK_COUNT: usize = 120;
 
-/// One tick in ten is longer, so the slow turn of the fine ring can be read.
 const LONG_TICK_EVERY: usize = 10;
 
 const DISC_SHARE: f64 = 0.235;
@@ -79,8 +78,6 @@ const TICK_ALPHA: f64 = 0.16;
 
 const SPOKEN_ALPHA: f64 = 0.85;
 
-/// How far the bars reach while the agent speaks, as a share of their reach
-/// while it listens.
 const SPOKEN_REACH: f64 = 0.7;
 
 const SWEEP_LIFT: f64 = 0.45;
@@ -89,27 +86,18 @@ const BREATH_HERTZ: f64 = 0.22;
 
 const BREATH_DEPTH: f64 = 0.02;
 
-/// The disc grows by this share at the loudest level: it follows the voice
-/// without swelling.
 const LEVEL_DEPTH: f64 = 0.03;
 
-/// Radians per second: the bars drift one way and the fine ring the other,
-/// twice as fast, about a turn a minute.
 const BAR_DRIFT: f64 = 0.05;
 
 const TICK_DRIFT: f64 = -0.1;
 
-/// Radians per second: a full turn of the thinking arc takes about four
-/// seconds.
 const SWEEP_SPEED: f64 = 1.6;
 
 const SWEEP_WIDTH: f64 = 0.62;
 
-/// Radians: the length of the arc that travels the ring while the agent
-/// thinks.
 const ARC_SPAN: f64 = 0.7;
 
-/// Seconds for the orb to ease most of the way into a new state.
 const STATE_EASE_S: f64 = 0.22;
 
 const ATTACK: f64 = 0.45;
@@ -130,7 +118,6 @@ const MIC_GAIN: f64 = 3.4;
 
 const FFT_SIZE: u32 = 512;
 
-/// How long the demonstration stays in each state.
 const STATE_HOLD_MS: f64 = 2400.0;
 
 const START_STATE: VoiceState = VoiceState::Listening;
@@ -172,7 +159,6 @@ fn segments() -> Vec<Segment> {
         .to_vec()
 }
 
-/// How much of each state the orb shows, as it eases from one to the next.
 #[derive(Clone, Copy, Debug, Default)]
 struct Weights {
     idle: f64,
@@ -267,8 +253,6 @@ fn sweep_angle_of(seconds: f64) -> f64 {
     turned - FRAC_PI_2
 }
 
-/// A slow organic variation around the ring, so the bars never move as one
-/// block.
 fn shape_of(index: usize, seconds: f64) -> f64 {
     let place = index as f64;
     let wobble_phase = place * 0.55 + seconds * 2.1;
@@ -287,8 +271,6 @@ fn angular_distance(first: f64, second: f64) -> f64 {
     wrapped.min(other)
 }
 
-/// How much a bar is lit by the thinking arc as it passes: 1 under it, 0
-/// away from it.
 fn sweep_of(bar_angle: f64, seconds: f64) -> f64 {
     let sweep_angle = sweep_angle_of(seconds);
     let distance = angular_distance(bar_angle, sweep_angle);
@@ -318,8 +300,6 @@ fn tick_length_of(index: usize, geometry: &Geometry) -> f64 {
     geometry.tick_length
 }
 
-/// Where a bar ends: its rest length, plus what the voice and the passing
-/// arc add to it.
 fn bar_end_of(index: usize, angle: f64, frame: &OrbFrame, geometry: &Geometry) -> f64 {
     let weights = frame.weights;
     let shape = shape_of(index, frame.seconds);
@@ -332,7 +312,6 @@ fn bar_end_of(index: usize, angle: f64, frame: &OrbFrame, geometry: &Geometry) -
     geometry.ring_start + length
 }
 
-/// Calls `method` of a JavaScript object, as a page script would.
 fn call_with(target: &JsValue, method: &str, arguments: &Array) -> Result<JsValue, JsValue> {
     let key = JsValue::from_str(method);
     let found = Reflect::get(target, &key)?;
@@ -340,7 +319,6 @@ fn call_with(target: &JsValue, method: &str, arguments: &Array) -> Result<JsValu
     Reflect::apply(&function, target, arguments)
 }
 
-/// The canvas' 2D context, drawn on through its JavaScript methods.
 struct Pen {
     context: JsValue,
 }
@@ -379,7 +357,6 @@ impl Pen {
     }
 }
 
-/// The colours the orb draws with, read from the page's theme.
 struct OrbColors {
     primary: String,
     foreground: String,
@@ -413,7 +390,6 @@ fn colors_of(canvas: &HtmlCanvasElement) -> OrbColors {
     }
 }
 
-/// The fine ring: every tick in one path, turning against the bars.
 fn draw_ticks(pen: &Pen, geometry: &Geometry, seconds: f64, colors: &OrbColors) {
     pen.set_number("globalAlpha", TICK_ALPHA);
     pen.set_text("strokeStyle", &colors.foreground);
@@ -427,8 +403,6 @@ fn draw_ticks(pen: &Pen, geometry: &Geometry, seconds: f64, colors: &OrbColors) 
     pen.call("stroke", &[]);
 }
 
-/// The ring that follows the voice: neutral while it hears, in the brand
-/// colour while the agent speaks.
 fn draw_bars(pen: &Pen, geometry: &Geometry, frame: &OrbFrame, colors: &OrbColors) {
     pen.set_number("lineWidth", BAR_WIDTH);
     pen.call("beginPath", &[]);
@@ -449,8 +423,6 @@ fn draw_bars(pen: &Pen, geometry: &Geometry, frame: &OrbFrame, colors: &OrbColor
     pen.call("stroke", &[]);
 }
 
-/// The bars the thinking arc passes over take its colour, the nearest the
-/// most.
 fn draw_lit_bars(pen: &Pen, geometry: &Geometry, frame: &OrbFrame, colors: &OrbColors) {
     let strength = frame.weights.thinking;
     if strength < FAINTEST {
@@ -472,7 +444,6 @@ fn draw_lit_bars(pen: &Pen, geometry: &Geometry, frame: &OrbFrame, colors: &OrbC
     }
 }
 
-/// While the agent thinks, a short arc travels the fine ring.
 fn draw_thinking_arc(pen: &Pen, geometry: &Geometry, frame: &OrbFrame, colors: &OrbColors) {
     let strength = frame.weights.thinking;
     if strength < FAINTEST {
@@ -544,8 +515,6 @@ fn pixel_ratio() -> f64 {
     1.0
 }
 
-/// Sizes the canvas to the screen's pixels and gives the pen that draws in
-/// CSS pixels on it.
 fn size_canvas(canvas: &HtmlCanvasElement, size: f64) -> Option<Pen> {
     let ratio = pixel_ratio();
     let pixels = (size * ratio).round() as u32;
@@ -573,7 +542,6 @@ enum MicStatus {
     Unsupported,
 }
 
-/// What the microphone feeds the analyser, while it is on.
 struct MicSession {
     stream: JsValue,
     context: JsValue,
@@ -669,8 +637,6 @@ async fn settled(value: JsValue) -> Result<JsValue, JsValue> {
     JsFuture::from(promise).await
 }
 
-/// The microphone level through an analyser. It starts only on an explicit
-/// press, and every track stops on Stop, on a refusal and on unmount.
 #[derive(Clone, Copy)]
 pub struct Microphone {
     status: RwSignal<MicStatus>,
@@ -750,7 +716,6 @@ impl Microphone {
         self.status.set(MicStatus::Off);
     }
 
-    /// The level heard, between 0 and 1, while the microphone is on.
     fn read_level(&self) -> Option<f64> {
         let level = self
             .session
@@ -769,8 +734,6 @@ pub fn use_microphone_level() -> Microphone {
     microphone
 }
 
-/// One run of the orb's frames, from the moment it can be seen; dropping it
-/// cancels the next frame.
 struct OrbLoop {
     canvas: HtmlCanvasElement,
     pen: Pen,
@@ -825,7 +788,6 @@ fn draw_next(shared: &SharedLoop) {
     request_next(shared);
 }
 
-/// The orb's frames while it plays: dropping it stops them.
 struct OrbRun {
     shared: SharedLoop,
 }
@@ -882,15 +844,11 @@ fn draw_still(canvas: &HtmlCanvasElement, state: VoiceState) {
     draw_orb(&pen, &geometry, &frame, &colors);
 }
 
-/// A canvas orb: a disc that breathes, a ring of bars that follows the
-/// voice, and a fine ring of ticks that turns the other way. It moves only
-/// on screen and without reduced motion, else it shows a still frame.
 #[component]
 pub fn VoiceOrb(#[prop(into)] state: Signal<VoiceState>, microphone: Microphone) -> impl IntoView {
     let canvas_ref = NodeRef::<Canvas>::new();
     let is_in_view = use_in_view(canvas_ref, IN_VIEW_SHARE);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let shown = state.get();
         let in_view = is_in_view.get();
@@ -915,8 +873,6 @@ pub fn VoiceOrb(#[prop(into)] state: Signal<VoiceState>, microphone: Microphone)
             return;
         };
         let run = OrbRun::start(canvas, state, microphone);
-        // Owned by this run of the effect, so the frames stop when the
-        // effect runs again or goes away.
         StoredValue::new_local(run);
     });
     view! { <canvas node_ref=canvas_ref aria-hidden="true" style=ORB_STYLE class="block"></canvas> }
@@ -999,9 +955,6 @@ fn problem_view(status: MicStatus) -> Option<AnyView> {
     Some(shown.into_any())
 }
 
-/// A voice orb that shows what an agent is doing (idle, listening, thinking
-/// or speaking), driven by a simulated voice or by the microphone once it
-/// is allowed.
 #[component]
 pub fn Voice01() -> impl IntoView {
     let state = RwSignal::new(START_STATE);

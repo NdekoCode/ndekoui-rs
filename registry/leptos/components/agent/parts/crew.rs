@@ -6,7 +6,6 @@ pub const RUN_TITLE: &str = "Q3 vendor review for Brightmoor Supply";
 
 pub const PAGE_ERROR: &str = "The pricing page refused the reader (403)";
 
-/// An idle agent that works under the planner.
 fn helper_of(id: &str, name: &str, series: SeriesSlot, model: &str) -> RunAgent {
     RunAgent {
         id: id.to_string(),
@@ -18,7 +17,6 @@ fn helper_of(id: &str, name: &str, series: SeriesSlot, model: &str) -> RunAgent 
     }
 }
 
-/// The lead: it splits the work and hands it out.
 pub fn planner() -> RunAgent {
     RunAgent {
         id: "planner".to_string(),
@@ -46,7 +44,6 @@ pub fn coder() -> RunAgent {
     helper_of("coder", "Coder", SeriesSlot::Five, "Claude Opus")
 }
 
-/// The whole crew, the planner first.
 pub fn crew() -> Vec<RunAgent> {
     vec![planner(), researcher(), writer(), reviewer(), coder()]
 }

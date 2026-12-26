@@ -16,7 +16,6 @@ const THUMB: &str = concat!(
 
 const OPTION: &str = "pointer-events-none relative flex h-full w-9 items-center justify-center text-muted-foreground transition-colors duration-200";
 
-/// A wide track whose raised half slides under the chosen icon.
 #[component]
 pub fn Switch12() -> impl IntoView {
     let class = cn(&[OPTION, "group-data-unchecked/switch:text-foreground"]);

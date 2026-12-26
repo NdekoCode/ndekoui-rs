@@ -35,10 +35,7 @@ struct HealthSignal {
     value: f64,
     format: NumberFormatOptions,
     suffix: Option<&'static str>,
-    /// The range this signal should stay in, in words: "95% or more".
     target: &'static str,
-    /// Same count of points in every period, so the line morphs from one to
-    /// the next.
     points: &'static [f64],
     is_out_of_range: bool,
 }
@@ -95,7 +92,6 @@ const SPARK_HEIGHT: f64 = 24.0;
 
 const SPARK_PADDING: f64 = 2.0;
 
-/// How long a sparkline takes to glide to the next period's line.
 const MORPH_MS: f64 = 450.0;
 
 fn gauge_tone_of(score: i32) -> &'static str {
@@ -147,8 +143,6 @@ fn path_command_of(index: usize) -> &'static str {
     "L"
 }
 
-/// Each line is scaled to its own period, so the shape reads even when the
-/// values sit close together: the height of each point, from the top.
 fn spark_heights_of(points: &[f64]) -> Vec<f64> {
     let mut min = f64::INFINITY;
     let mut max = f64::NEG_INFINITY;
@@ -180,7 +174,6 @@ fn spark_path_of(heights: &[f64]) -> String {
     commands.join(" ")
 }
 
-/// The heights `amount` of the way from one line to the other.
 fn mixed_heights_of(from: &[f64], to: &[f64], amount: f64) -> Vec<f64> {
     let mut mixed = Vec::new();
     for (start, end) in from.iter().zip(to) {
@@ -197,8 +190,6 @@ fn spark_tone_of(is_out_of_range: bool) -> &'static str {
     "stroke-muted-foreground"
 }
 
-/// The signals answer a change of period one after the other, this long
-/// apart.
 const WAVE_MS: u64 = 70;
 
 fn wave_delay_of(index: usize, should_reduce_motion: bool) -> u64 {
@@ -220,9 +211,6 @@ fn signal_spoken_of(signal: &HealthSignal) -> String {
     format!("{word}, target {}", signal.target)
 }
 
-/// While it is written the summary already holds its whole text, each word
-/// hidden until its turn: the panel takes its size once and no line pushes
-/// the next one down.
 fn laid_out_words_of(status: SummaryStatus, words: Vec<String>, shown: usize) -> Vec<String> {
     if status == SummaryStatus::Streaming {
         return words;
@@ -494,16 +482,12 @@ const RESEARCHER_MODEL: &str = "Claude Sonnet";
 
 const THINK_MS: u64 = 1100;
 
-/// The summary arrives a few words at a time: one render per group, never
-/// one per word.
 const WORDS_PER_GROUP: usize = 3;
 
 const GROUP_MS: u64 = 150;
 
 const APPLY_MS: u64 = 900;
 
-/// A control that waits on a person is pressed by the demonstration after
-/// this long.
 const ANSWER_AFTER_MS: u64 = 2500;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
@@ -557,8 +541,6 @@ fn announcement_of(summary: SummaryStatus, action: ActionStatus, fallback: &str)
     fallback.to_string()
 }
 
-/// How long a summary takes to write itself, from the click to its last
-/// word.
 fn writing_time_of(word_count: usize) -> u64 {
     let groups = word_count.div_ceil(WORDS_PER_GROUP);
     let stream_time = GROUP_MS * groups as u64;
@@ -576,7 +558,6 @@ enum PressKey {
     Apply,
 }
 
-/// The health score on a half ring, with the change since the last period.
 #[component]
 fn HealthGauge(report: Signal<HealthReport>) -> impl IntoView {
     let dash_offset = move || {
@@ -654,8 +635,6 @@ fn HealthGauge(report: Signal<HealthReport>) -> impl IntoView {
     }
 }
 
-/// One frame of a glide, then the next, until the glide is done or a newer
-/// one took over.
 fn play_glide(
     shown: RwSignal<Vec<f64>>,
     generation: StoredValue<u64>,
@@ -683,8 +662,6 @@ fn play_glide(
     });
 }
 
-/// The heights of a sparkline's points, gliding to each new line as motion
-/// morphs a path's `d`, or put there at once under reduced motion.
 fn use_spark_heights(points: Signal<&'static [f64]>) -> RwSignal<Vec<f64>> {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first = spark_heights_of(points.get_untracked());
@@ -739,8 +716,6 @@ fn Sparkline(signal: Signal<HealthSignal>) -> impl IntoView {
     }
 }
 
-/// A value that follows another one after a delay, so the rows of a list
-/// answer a change as a wave.
 fn use_lagged(value: Signal<HealthSignal>, delay: Signal<u64>) -> RwSignal<HealthSignal> {
     let shown = RwSignal::new(value.get_untracked());
     let timeouts = use_timeouts();
@@ -764,8 +739,6 @@ fn signal_status_of(signal: &HealthSignal) -> AnyView {
     view! { <span class="bg-foreground/15 size-1.5 rounded-full"></span> }.into_any()
 }
 
-/// One signal: its value, its line over the period, and whether it is in
-/// range. The row answers a change of period `index` beats late.
 #[component]
 fn SignalRow(first: HealthSignal, index: usize, report: Signal<HealthReport>) -> impl IntoView {
     let id = first.id;
@@ -845,8 +818,6 @@ fn numbered_words_of(words: Vec<String>) -> Vec<(usize, String)> {
     words.into_iter().enumerate().collect()
 }
 
-/// The summary: a button that asks for it, a pause while it is read, then
-/// its words, which can be stopped and written again.
 #[component]
 fn SummaryPanel(
     summary: Signal<SummaryState>,
@@ -929,8 +900,6 @@ fn SummaryPanel(
     }
 }
 
-/// The change the agent suggests, with its reason and a button that
-/// applies it: the first try fails, the second one goes through.
 #[component]
 fn ActionCard(
     status: Signal<ActionStatus>,
@@ -991,8 +960,6 @@ fn ActionCard(
     }
 }
 
-/// An agent's health over a period: a score, five signals with their
-/// lines, a summary it writes on request, and one change it suggests.
 #[component]
 fn AgentHealth(
     report: Signal<HealthReport>,
@@ -1004,8 +971,6 @@ fn AgentHealth(
     on_stop_summary: Callback<()>,
     action_status: Signal<ActionStatus>,
     on_apply_action: Callback<()>,
-    /// Show Generate summary or Apply held down, for a demonstration that
-    /// presses them.
     is_generate_pressed: Signal<bool>,
     is_apply_pressed: Signal<bool>,
 ) -> impl IntoView {
@@ -1056,8 +1021,6 @@ fn AgentHealth(
     .into_any()
 }
 
-/// Shows the next words of the summary, then schedules the ones after,
-/// until every word is out.
 fn stream_from(shown: usize, word_count: usize, summary: RwSignal<SummaryState>, timers: Timeouts) {
     if shown >= word_count {
         let done = SummaryState {
@@ -1079,9 +1042,6 @@ fn stream_from(shown: usize, word_count: usize, summary: RwSignal<SummaryState>,
     );
 }
 
-/// An agent's health card that plays on its own: the period switches and
-/// back, a summary is written, and the suggested change fails once before
-/// it goes through.
 #[component]
 pub fn Run10() -> impl IntoView {
     let period_id = RwSignal::new(PeriodId::Week);

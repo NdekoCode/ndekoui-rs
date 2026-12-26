@@ -28,7 +28,6 @@ fn step_of(step: usize) -> impl IntoView + use<> {
     }
 }
 
-/// Previous and next buttons move through the steps.
 #[component]
 pub fn Stepper04() -> impl IntoView {
     let current_step = RwSignal::new(2);

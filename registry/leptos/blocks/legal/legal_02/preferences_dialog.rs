@@ -44,7 +44,6 @@ fn panel_of(is_open: bool) -> &'static str {
     "scale-95 opacity-0 duration-150"
 }
 
-/// The control the demonstration presses to switch the category `id`.
 const fn switch_press_of(id: OptionalCategoryId) -> &'static str {
     match id {
         OptionalCategoryId::Preferences => "switch-preferences",
@@ -62,7 +61,6 @@ fn locked_badge() -> impl IntoView {
     }
 }
 
-/// A kind of cookie with what it does, and the switch that allows it.
 #[component]
 fn CategoryRow(
     name: &'static str,
@@ -70,9 +68,7 @@ fn CategoryRow(
     #[prop(into)] is_on: Signal<bool>,
     is_locked: bool,
     #[prop(into)] is_pressed: Signal<bool>,
-    /// A locked category takes no change.
-    #[prop(into, optional)]
-    on_switch: Option<Callback<bool>>,
+    #[prop(into, optional)] on_switch: Option<Callback<bool>>,
 ) -> impl IntoView {
     let name_id = use_id();
     let line_id = use_id();
@@ -127,8 +123,6 @@ fn optional_row_of(
     }
 }
 
-/// Drawn inside the block, so it never covers anything but the page it belongs to. While it is
-/// open the page under it is inert, so the keyboard stays in the dialog until it closes.
 #[component]
 pub fn PreferencesDialog(
     #[prop(into)] is_open: Signal<bool>,

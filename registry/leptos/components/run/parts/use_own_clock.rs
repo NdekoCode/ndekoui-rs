@@ -3,11 +3,6 @@ use ndekoui_leptos::effect::{start_interval, start_timeout};
 use ndekoui_leptos::use_prefers_reduced_motion;
 use ndekoui_leptos::visibility::use_document_visible;
 
-/// The demonstration plays the first round through its script. From the
-/// moment a person takes over, or presses a control under reduced motion,
-/// the piece runs on its own clock instead, so a countdown or a job they
-/// started always reaches its end. `is_handled` is true once a person
-/// pressed one of the controls.
 pub fn use_is_own_clock_on(
     is_in_view: Signal<bool>,
     is_autoplaying: Signal<bool>,
@@ -24,10 +19,7 @@ pub fn use_is_own_clock_on(
     })
 }
 
-/// Calls `on_tick` every `interval_ms` while `is_on`, and holds still
-/// otherwise.
 pub fn use_interval(on_tick: impl Fn() + Clone + 'static, interval_ms: u64, is_on: Signal<bool>) {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if !is_on.get() {
             return;
@@ -38,9 +30,7 @@ pub fn use_interval(on_tick: impl Fn() + Clone + 'static, interval_ms: u64, is_o
     });
 }
 
-/// Calls `on_elapse` once, `delay_ms` after `is_on` turns true.
 pub fn use_timeout(on_elapse: impl Fn() + Clone + 'static, delay_ms: u64, is_on: Signal<bool>) {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if !is_on.get() {
             return;

@@ -100,7 +100,6 @@ pub const OUTER_RING: Ring = Ring {
     is_reversed: true,
 };
 
-/// Every app of both rings, the inner ones first.
 pub fn apps() -> Vec<&'static App> {
     let inner = INNER_RING.apps.iter();
     let both = inner.chain(OUTER_RING.apps.iter());

@@ -85,7 +85,6 @@ fn Stars(rating: i32) -> impl IntoView {
     view! { <span aria-hidden="true" class="inline-flex items-center">{star_positions}</span> }
 }
 
-/// Filter reviews by star rating, each option with its count.
 #[component]
 pub fn Radio06() -> impl IntoView {
     let id = use_id();

@@ -101,7 +101,6 @@ fn results_word_of(count: usize) -> &'static str {
     "results"
 }
 
-/// Below a millisecond the clock of the browser is too coarse to say more.
 fn timing_of(search_ms: f64) -> String {
     if search_ms < 1.0 {
         return "in under 1 ms".to_string();
@@ -167,7 +166,6 @@ fn key_class_of(is_pressed: bool) -> String {
     cn(&[KEY_MOTION, pressed_look])
 }
 
-/// Whether the control was used from the keyboard, which leaves it focus-visible.
 fn is_keyboard_press(event: &ev::MouseEvent) -> bool {
     let target = event.current_target();
     let control = target.and_then(|target| target.dyn_into::<Element>().ok());
@@ -178,7 +176,6 @@ fn is_keyboard_press(event: &ev::MouseEvent) -> bool {
     matched.unwrap_or_default()
 }
 
-/// Opens the result Enter points at: the highlighted one, else the first.
 fn open_active(list_id: &str, active_index: i32) {
     let index = active_index.max(0);
     let option_id = option_id_of(list_id, index);
@@ -206,7 +203,6 @@ fn popular_search_of(
     }
 }
 
-/// Searches people often run, one press away.
 #[component]
 fn PopularSearches(
     on_pick: Callback<(String, bool)>,
@@ -300,8 +296,6 @@ fn correction_line_of(
     }
 }
 
-/// A docs search: results as you type with the words marked, counts per type of page, pages of
-/// results, and a correction when a misspelled word finds nothing.
 #[component]
 pub fn Search01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -386,7 +380,6 @@ pub fn Search01() -> impl IntoView {
         };
         let _ = input.focus();
     };
-    // A pick replaces the part of the page that held the focus: a keyboard goes back to the field.
     let pick_search = Callback::new(move |(value, is_from_keyboard): (String, bool)| {
         act.run(SearchAction::Typed { value });
         return_keyboard_to_field(is_from_keyboard);
@@ -457,7 +450,6 @@ pub fn Search01() -> impl IntoView {
         let line = correction_line_of(correction, pressed, pick_search);
         Some(line)
     };
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex min-h-8 items-center gap-2">
             <a href=SITE.home_href class=home_class>

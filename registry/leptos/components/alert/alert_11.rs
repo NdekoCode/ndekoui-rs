@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A card that lists the password rules still unmet.
 #[component]
 pub fn Alert11() -> impl IntoView {
     view! {

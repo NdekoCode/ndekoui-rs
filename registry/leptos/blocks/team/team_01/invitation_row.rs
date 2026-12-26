@@ -1,6 +1,3 @@
-//! A pending invitation: not a member yet, so its outline and its avatar
-//! slot are dashed.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -20,7 +17,6 @@ use super::member_parts::{
     MEMBER_CARD_HEIGHT, MEMBER_GRID, SwapSlot, icon_swap_of, label_swap_of, restart, stop,
 };
 
-/// Where a resend stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ResendState {
     Idle,
@@ -91,8 +87,6 @@ fn revoke_class_of(is_armed: bool) -> String {
     cn(&[REVOKE])
 }
 
-/// A label that swaps for the next one: the old one leaves where it stood
-/// while the new one comes in.
 #[component]
 fn TextSwap(
     #[prop(into)] text: Signal<String>,
@@ -112,8 +106,6 @@ fn TextSwap(
     }
 }
 
-/// Someone invited who has not joined: an empty dashed slot with an
-/// envelope and a clock.
 #[component]
 fn PendingAvatar() -> impl IntoView {
     view! {
@@ -130,8 +122,6 @@ fn PendingAvatar() -> impl IntoView {
     }
 }
 
-/// Sends the invitation again: the glyph goes from the plane to a spinner
-/// to a check while the label follows, then both come back.
 #[component]
 fn ResendButton(email: String, on_resend: Callback<()>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -188,8 +178,6 @@ fn ResendButton(email: String, on_resend: Callback<()>) -> impl IntoView {
     }
 }
 
-/// Revoking asks once more in place, in the destructive ink, and forgets
-/// the question after a few seconds.
 #[component]
 fn RevokeButton(email: String, on_revoke: Callback<()>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -232,8 +220,6 @@ fn RevokeButton(email: String, on_revoke: Callback<()>) -> impl IntoView {
     }
 }
 
-/// A pending invitation: not a member yet, so its outline and its avatar
-/// slot are dashed.
 #[component]
 pub fn InvitationRow(
     #[prop(into)] invitation: Signal<Invitation>,

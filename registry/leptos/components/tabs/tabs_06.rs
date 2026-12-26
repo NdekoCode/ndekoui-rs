@@ -58,7 +58,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// Tabs joined into one outlined pill, the active segment tinted.
 #[component]
 pub fn Tabs06() -> impl IntoView {
     let tabs = move || {

@@ -62,9 +62,6 @@ fn ResultItem(result: &'static Result, is_rolled: Signal<bool>) -> impl IntoView
     }
 }
 
-/// A dark section with a mission line, three results that count up once with
-/// what each is compared to, and a card set at an angle whose ring closes as
-/// its score rolls.
 #[component]
 pub fn Stats02() -> impl IntoView {
     let has_arrived = RwSignal::new(false);

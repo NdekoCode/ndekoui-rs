@@ -10,31 +10,19 @@ use super::loops::land_transitions;
 use super::pointer::{PointerHandlers, PointerWatch};
 use super::showing::use_showing;
 
-/// A place in a box: from 0 at its left or top edge to 1 at its right or
-/// bottom edge.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Aim {
     pub x: f64,
     pub y: f64,
 }
 
-/// How an aim walks, and how it follows a pointer.
 #[derive(Clone, Copy)]
 pub struct AimOptions {
-    /// The round the aim walks while no pointer leads it. The first one is
-    /// where it rests.
     pub waypoints: &'static [Aim],
-    /// Milliseconds between two waypoints.
     pub step_ms: u64,
-    /// Milliseconds of the glide to a waypoint: `step_ms` for a walk
-    /// without a rest, less for one with rests.
     pub glide_ms: f64,
-    /// Milliseconds for the aim to reach a pointer.
     pub follow_ms: f64,
     pub is_interactive: bool,
-    /// Sends the picture to an aim over some milliseconds, following a
-    /// pointer or not. A CSS transition carries it there, so nothing is
-    /// computed on the way and no frame is asked for.
     pub on_aim: fn(&HtmlElement, Aim, f64, bool),
 }
 
@@ -53,14 +41,9 @@ type SharedWalk = Rc<RefCell<Walk>>;
 
 type StoredWalk = StoredValue<Option<SharedWalk>, LocalStorage>;
 
-/// Walks the aim of `host` from waypoint to waypoint while it shows and
-/// `is_on` holds, and sends it to the pointer while one is over the host,
-/// as `watchAim`. One timer steps the walk. Hidden, the timer is gone and
-/// the glide in flight lands at once where it was going.
 pub fn use_aim(host: NodeRef<Div>, options: AimOptions, is_on: Signal<bool>) {
     let is_showing = use_showing(host);
     let walk: StoredWalk = StoredValue::new_local(None);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let should_walk = is_on.get();
         let showing = is_showing.get();
@@ -80,10 +63,7 @@ pub fn use_aim(host: NodeRef<Div>, options: AimOptions, is_on: Signal<bool>) {
     on_cleanup(move || end_walk(walk));
 }
 
-/// Puts `hue` on the host's `color` as it changes, and leaves the rest of
-/// its inline style to the aim, as React writes only what changed.
 pub fn use_hue_on(host: NodeRef<Div>, hue: Signal<String>) {
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let hue = hue.get();
         let Some(element) = host.get() else {
@@ -216,7 +196,6 @@ fn hide(walk: &SharedWalk) {
     walk.borrow_mut().is_showing = false;
     clear_step(walk);
     let pointer = walk.borrow_mut().pointer.take();
-    // Dropping the watch lets go of a pointer still over the host.
     drop(pointer);
     let state = walk.borrow();
     let latest = state.latest;

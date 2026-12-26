@@ -54,20 +54,16 @@ enum PassageKind {
     Notes,
 }
 
-/// A passage the search found for the question.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct RetrievedPassage {
     id: &'static str,
     kind: PassageKind,
     source: &'static str,
-    /// Where in the source, in a few words: "PDF, clause 4.2".
     meta: &'static str,
     text: &'static str,
-    /// How close the passage is to the question, from 0 to 1.
     score: f64,
 }
 
-/// A sentence of the answer. Without a passage, the sentence marks a gap.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct AnswerSentence {
     id: &'static str,
@@ -75,17 +71,12 @@ struct AnswerSentence {
     passage_id: Option<&'static str>,
 }
 
-/// A word of the answer, with the number of its passage on the last word
-/// of a sentence that rests on one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct AnswerWord {
     text: String,
     mark: Option<usize>,
 }
 
-/// A sentence the answer says while its passage is on, and the gap it
-/// says instead when the passage is left out. Without a gap, the sentence
-/// goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct SentenceSpec {
     id: &'static str,
@@ -94,7 +85,6 @@ struct SentenceSpec {
     gap: Option<AnswerSentence>,
 }
 
-/// Which passages are on, in the order of `PASSAGES`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct PassageState {
     used: [bool; PASSAGE_COUNT],
@@ -344,8 +334,6 @@ fn announcement_of(used: &[bool; PASSAGE_COUNT]) -> String {
     format!("The answer rests on {used_count} of {PASSAGE_COUNT} passages")
 }
 
-/// The space before the word at `index`, as a text only when there is
-/// one: Leptos writes an empty text as a space on the server.
 fn space_before(index: usize) -> Option<&'static str> {
     let space = leading_space_of(index);
     if space.is_empty() {
@@ -354,7 +342,6 @@ fn space_before(index: usize) -> Option<&'static str> {
     Some(space)
 }
 
-/// The number of the passage a sentence rests on, after its last word.
 #[component]
 fn PassageMark(number: usize) -> impl IntoView {
     let spoken = format!(" (passage {number})");
@@ -366,8 +353,6 @@ fn PassageMark(number: usize) -> impl IntoView {
     }
 }
 
-/// One word of the answer, faint until it arrives, with the caret after it
-/// when it is the last one that arrived.
 fn answer_word(
     index: usize,
     word: AnswerWord,
@@ -395,8 +380,6 @@ fn answer_word(
     }
 }
 
-/// The answer's words, arriving one after the other. It mounts again for
-/// each new answer, so its words arrive from the first one every time.
 #[component]
 fn AnswerBody(words: Vec<AnswerWord>, is_active: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -415,8 +398,6 @@ fn AnswerBody(words: Vec<AnswerWord>, is_active: Signal<bool>) -> impl IntoView 
     view! { <p class="text-sm leading-relaxed">{spans}</p> }
 }
 
-/// A passage the search found, its words that match the question marked,
-/// with a switch that leaves it out of the answer.
 #[component]
 fn PassageRow(
     passage: RetrievedPassage,
@@ -481,17 +462,12 @@ fn PassageRow(
     }
 }
 
-/// The question, the passages found for it with a switch each, and the
-/// answer written from the passages that are on. The answer is written
-/// again whenever it changes.
 #[component]
 fn PassageAnswer(
     used: Signal<[bool; PASSAGE_COUNT]>,
     answer: Signal<Vec<AnswerSentence>>,
     on_passage_change: Callback<(&'static str, bool)>,
-    /// False off screen: the answer holds where it is.
     is_active: Signal<bool>,
-    /// The passage whose row a demonstration holds down.
     pressed_passage_id: Signal<Option<&'static str>>,
     class: &'static str,
 ) -> impl IntoView {
@@ -562,9 +538,6 @@ fn PassageAnswer(
     }
 }
 
-/// Retrieval you can steer: each passage found for the question has a
-/// switch, and the answer is written again from the passages left on,
-/// marking the gap a missing passage leaves.
 #[component]
 pub fn Answer07() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);

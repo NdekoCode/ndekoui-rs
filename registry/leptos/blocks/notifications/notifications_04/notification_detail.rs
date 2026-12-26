@@ -81,8 +81,6 @@ fn replies_of(replies: &[Reply], item_id: &str) -> Vec<Reply> {
     of_item.cloned().collect()
 }
 
-/// The selected notification, or the last one shown while the pane goes
-/// away with none selected.
 fn kept_item_of(found: Option<InboxItem>, previous: Option<&InboxItem>) -> InboxItem {
     if let Some(item) = found {
         return item;
@@ -93,7 +91,6 @@ fn kept_item_of(found: Option<InboxItem>, previous: Option<&InboxItem>) -> Inbox
     INBOX[0]
 }
 
-/// One of your replies under the notification, folding open as it arrives.
 #[component]
 fn ReplyRow(reply: Reply, presence: PresenceRow) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -115,8 +112,6 @@ fn ReplyRow(reply: Reply, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// The message of a mention or a comment, your replies under it and a
-/// field to answer; Cmd or Ctrl and Enter sends.
 #[component]
 fn ReplyThread(
     item_id: &'static str,
@@ -187,7 +182,6 @@ fn ReplyThread(
     }
 }
 
-/// The facts of a task assigned to you.
 #[component]
 fn AssignmentFacts(
     due: &'static str,
@@ -214,7 +208,6 @@ fn AssignmentFacts(
     }
 }
 
-/// The status a task left and the one it reached.
 #[component]
 fn StatusChange(from: StatusId, to: StatusId) -> impl IntoView {
     view! {
@@ -257,9 +250,6 @@ fn kind_view_of(
     }
 }
 
-/// What a notification is about: the task, who did what and when, then the
-/// message, the assignment or the status change. It fades in place of the
-/// one shown before.
 #[component]
 fn DetailBody(
     item: InboxItem,
@@ -298,7 +288,6 @@ fn DetailBody(
     }
 }
 
-/// The pane says this when no notification is selected.
 #[component]
 fn NothingSelected() -> impl IntoView {
     view! {
@@ -314,7 +303,6 @@ fn NothingSelected() -> impl IntoView {
     }
 }
 
-/// The selected notification with its actions above it.
 #[component]
 fn DetailPane(
     item: Signal<Option<InboxItem>>,
@@ -406,9 +394,6 @@ fn DetailPane(
     }
 }
 
-/// The selected notification: back to the list on a phone, read and
-/// archive actions, a link to the task, and its body; or a note when none
-/// is selected.
 #[component]
 pub fn NotificationDetail(
     #[prop(into)] item: Signal<Option<InboxItem>>,

@@ -34,7 +34,6 @@ fn stat_of(stat: &Stat) -> impl IntoView + use<> {
     }
 }
 
-/// A deployment link that previews its status and figures.
 #[component]
 pub fn Tooltip08() -> impl IntoView {
     let stats = move || {

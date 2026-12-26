@@ -150,7 +150,6 @@ fn is_panel_band(band: Option<WidthBand>) -> bool {
     is_compact || is_wide
 }
 
-/// What the inspector shows: the open step, else the last one while it leaves.
 fn kept_step_of(current: Option<Step>, last: Option<&Step>, first: &Step) -> Step {
     if let Some(current) = current {
         return current;
@@ -159,7 +158,6 @@ fn kept_step_of(current: Option<Step>, last: Option<&Step>, first: &Step) -> Ste
     kept.clone()
 }
 
-/// The name the undo line shows: the removed step's, else the last one while the line leaves.
 fn kept_name_of(step: Option<Step>, last: Option<&String>) -> String {
     if let Some(step) = step {
         return shown_name_of(&step).to_string();
@@ -201,13 +199,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// After a refusal the focus goes to the field to fill, or to the inspector when a wire is
-/// missing.
 fn focus_problem_later(root: NodeRef<Div>) {
     request_animation_frame(move || {
         let field = found_in(root, "[aria-invalid=\"true\"]");
@@ -253,7 +248,6 @@ fn ProblemStatus(
     }
 }
 
-/// It stays until it is used or dismissed: a timer would take the focus away with it.
 #[component]
 fn UndoLine(
     #[prop(into)] step: Signal<Option<Step>>,
@@ -301,7 +295,6 @@ fn UndoLine(
     }
 }
 
-/// It lies over the canvas without taking its presses, so the zoom control under it still works.
 #[component]
 fn EmptyCanvas(on_restore: Callback<()>) -> impl IntoView {
     view! {
@@ -320,7 +313,6 @@ fn EmptyCanvas(on_restore: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The inspector of the open step, which keeps the last step it showed while it leaves.
 fn shown_inspector_of(
     shown_step: Memo<Option<Step>>,
     graph: Memo<Graph>,
@@ -350,11 +342,6 @@ fn shown_inspector_of(
     Some(inspector)
 }
 
-/// A workflow builder: five steps on a canvas that pans and zooms, wired from the ports of each
-/// step or from its menu, with an inspector for the open step beside the canvas, or as a sheet
-/// over it on a phone. A step moves along the grid, is removed and comes back with Undo, and
-/// publishing is refused while the flow has problems. The demonstration connects the No answer of
-/// the condition, is refused, fills the missing instructions and publishes.
 #[component]
 pub fn Workflows01() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());
@@ -463,8 +450,6 @@ pub fn Workflows01() -> impl IntoView {
             timeouts.schedule(move || act.run(BuilderAction::PublishDone), PUBLISH_MS);
         }
     };
-    // A new round starts on a fresh canvas, so the view a person left does not hide the
-    // demonstration.
     let replay = Callback::new(move |_: ()| {
         restart.run(());
         round.update(|current| *current += 1);
@@ -477,7 +462,6 @@ pub fn Workflows01() -> impl IntoView {
         }
     };
     let canvas_hint_id = hint_id.clone();
-    // Keyed on the round: each one draws the canvas anew.
     let canvas = move || {
         round.track();
         view! {

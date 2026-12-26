@@ -32,8 +32,6 @@ fn has_modifier(event: &ev::KeyboardEvent) -> bool {
     is_command || event.alt_key()
 }
 
-/// Whether `/` should move the focus to the field: a plain `/` typed
-/// outside any field.
 fn is_focus_shortcut(event: &ev::KeyboardEvent) -> bool {
     if event.key() != "/" {
         return false;
@@ -76,7 +74,6 @@ fn clear_or_hint_of(has_value: bool, on_clear: Callback<()>) -> AnyView {
     view! { <Kbd class="me-0.5">"/"</Kbd> }.into_any()
 }
 
-/// The search field; `/` anywhere on the page moves the focus to it.
 #[component]
 pub fn SearchField(
     #[prop(into)] value: Signal<String>,
@@ -87,7 +84,6 @@ pub fn SearchField(
     let input_ref = NodeRef::<html::Input>::new();
     let has_value = Signal::derive(move || value.with(|text| !text.is_empty()));
     let swap_key = Signal::derive(move || has_value.get().to_string());
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let shortcut = window_event_listener(ev::keydown, move |event| {
             if !is_focus_shortcut(&event) {

@@ -27,7 +27,6 @@ fn dot_scale_of(should_reduce_motion: bool) -> f64 {
     0.4
 }
 
-/// The dot pops in from a smaller size, or only fades with reduced motion.
 fn dot_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let scale = dot_scale_of(should_reduce_motion);
     let hidden = Target {
@@ -69,13 +68,10 @@ fn unread_count_of(notifications: &[NotificationEntry]) -> usize {
     unread.count()
 }
 
-/// A row keeps its place by its id, and draws again once it is read.
 fn row_key_of(note: &NotificationEntry) -> (String, bool) {
     (note.id.clone(), note.is_unread)
 }
 
-/// One notification: the agent it is about, what happened and when, and a
-/// dot while it is unread.
 #[component]
 fn NotificationRow(note: NotificationEntry) -> impl IntoView {
     let agent = agent_of(note.agent_id);
@@ -98,8 +94,6 @@ fn NotificationRow(note: NotificationEntry) -> impl IntoView {
     }
 }
 
-/// The bell of the top bar: a dot while something is unread, and the list
-/// of what the agents did and asked, newest first.
 #[component]
 pub fn NotificationMenu(
     #[prop(into)] notifications: Signal<Vec<NotificationEntry>>,

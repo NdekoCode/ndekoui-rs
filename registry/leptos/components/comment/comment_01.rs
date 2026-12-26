@@ -88,7 +88,6 @@ fn ReplyRow(
     }
 }
 
-/// A comment, its replies that fold away, and a field to answer it.
 #[component]
 fn ThreadView(thread: Thread) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -170,7 +169,6 @@ fn ThreadView(thread: Thread) -> impl IntoView {
     }
 }
 
-/// Comment threads whose replies fold away, each with a field to answer it.
 #[component]
 pub fn Comment01() -> impl IntoView {
     let views = move || {

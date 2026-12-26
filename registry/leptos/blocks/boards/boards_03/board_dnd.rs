@@ -17,18 +17,14 @@ struct Choice<'a> {
     cost: f64,
 }
 
-/// Where a card can be dropped: a column, or a cell of the swimlanes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DropTarget {
     pub column: ColumnId,
     pub lane: Option<LaneId>,
 }
 
-/// A move across rows or columns costs this much more than a move along
-/// them.
 const ACROSS_WEIGHT: f64 = 3.0;
 
-/// The dragged card lands this far inside the top of the place it goes to.
 const LANDING_INSET_PX: f64 = 8.0;
 
 const LANE_SEPARATOR: char = '/';
@@ -94,8 +90,6 @@ pub fn target_of(id: Option<&str>) -> Option<DropTarget> {
     })
 }
 
-/// A pointer drops where it is; the keyboard, which has none, drops where
-/// the card overlaps most.
 pub fn board_collision(args: &CollisionArgs) -> Vec<Collision> {
     if args.pointer.is_some() {
         return pointer_within(args);
@@ -154,7 +148,6 @@ fn landing_of(target: &PageBox, dragged: &PageBox) -> Point {
     Point { x, y }
 }
 
-/// Where the picked card starts from: the place it is over, or its own box.
 fn from_rect_of(args: &KeyboardArgs) -> &PageBox {
     let Some(over) = &args.over else {
         return &args.collision_rect;
@@ -162,9 +155,6 @@ fn from_rect_of(args: &KeyboardArgs) -> &PageBox {
     &over.rect
 }
 
-/// The arrows move a picked card from place to place: a column on the
-/// board, a cell of the swimlanes. Each press goes to the nearest place in
-/// that direction.
 pub fn board_keyboard_coordinates(args: &KeyboardArgs) -> Option<Point> {
     let direction = direction_of_key(&args.code)?;
     let from_rect = from_rect_of(args);

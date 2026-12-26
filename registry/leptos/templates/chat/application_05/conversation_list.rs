@@ -14,7 +14,6 @@ use super::data::{Conversation, PRODUCT_NAME, Person};
 use super::presence::reveal_variants_of;
 use super::sidebar_parts::{ActiveRowIndicator, NAV_ROW, aria_current_of};
 
-/// The product's mark: a feather on a gem plate.
 #[component]
 fn QuillstoneMark() -> impl IntoView {
     view! {
@@ -27,8 +26,6 @@ fn QuillstoneMark() -> impl IntoView {
     }
 }
 
-/// One conversation of the list, opening its height as it comes. The
-/// active one draws the highlight.
 #[component]
 fn ConversationRow(
     conversation: Conversation,
@@ -63,8 +60,6 @@ fn ConversationRow(
     }
 }
 
-/// The sidebar of the chat: the product, a button that starts a new chat,
-/// the recent conversations and the account menu.
 #[component]
 pub fn ConversationSidebar(
     #[prop(into)] conversations: Signal<Vec<Conversation>>,

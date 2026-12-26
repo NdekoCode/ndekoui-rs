@@ -12,8 +12,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::input::Input;
 use crate::components::ui::kbd::{Kbd, KbdGroup};
 
-/// Each stroke is a set of keys pressed together; several strokes are
-/// pressed one after the other.
 struct Shortcut {
     label: &'static str,
     strokes: &'static [&'static [&'static str]],
@@ -121,14 +119,12 @@ fn match_count_label(count: usize) -> String {
     format!("{count} shortcuts")
 }
 
-/// The indices of a group's shortcuts that match the query.
 fn matching_shortcuts_of(group: &ShortcutGroup, query: &str) -> Vec<usize> {
     let shortcuts = group.shortcuts.iter().enumerate();
     let matching = shortcuts.filter(|(_, shortcut)| matches_query(shortcut, query));
     matching.map(|(index, _)| index).collect()
 }
 
-/// The indices of the groups with at least one matching shortcut.
 fn visible_groups_of(query: &str) -> Vec<usize> {
     let groups = GROUPS.iter().enumerate();
     let visible = groups.filter(|(_, group)| !matching_shortcuts_of(group, query).is_empty());
@@ -142,8 +138,6 @@ fn match_count_of(query: &str) -> usize {
     counts.sum()
 }
 
-/// The label cut around the first match of the query: before, match,
-/// after.
 fn match_parts_of(
     label: &'static str,
     query: &str,
@@ -160,7 +154,6 @@ fn match_parts_of(
     Some((before, matched, after))
 }
 
-/// A shortcut's label with the first match of the query marked.
 #[component]
 fn HighlightedLabel(label: &'static str, #[prop(into)] query: Signal<String>) -> impl IntoView {
     let content = move || {
@@ -178,7 +171,6 @@ fn HighlightedLabel(label: &'static str, #[prop(into)] query: Signal<String>) ->
     view! { <span>{content}</span> }.into_any()
 }
 
-/// The keys of a shortcut, each stroke after the first preceded by "then".
 #[component]
 fn Strokes(strokes: &'static [&'static [&'static str]]) -> impl IntoView {
     let stroke_views = strokes
@@ -202,7 +194,6 @@ fn Strokes(strokes: &'static [&'static [&'static str]]) -> impl IntoView {
     view! { <span class="flex shrink-0 items-center gap-1.5">{stroke_views}</span> }.into_any()
 }
 
-/// One shortcut row, opening or collapsing as the filter keeps or drops it.
 #[component]
 fn ShortcutRow(
     group_index: usize,
@@ -226,7 +217,6 @@ fn ShortcutRow(
     .into_any()
 }
 
-/// A group of shortcuts with its title, holding only the matching rows.
 #[component]
 fn GroupSection(
     group_index: usize,
@@ -264,8 +254,6 @@ fn GroupSection(
     .into_any()
 }
 
-/// The shortcuts, filtered by what the field holds, each group and row
-/// opening or collapsing as the filter changes.
 #[component]
 fn KeyboardShortcuts() -> impl IntoView {
     let query = RwSignal::new(String::new());
@@ -288,8 +276,6 @@ fn KeyboardShortcuts() -> impl IntoView {
         let trimmed = text.trim();
         format!("No shortcut matches “{trimmed}”")
     };
-    // Each block draws as one erased view, so the panel's view type stays
-    // within the compiler's depth limit.
     let header = view! {
         <div class="flex items-start gap-3">
             <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -354,8 +340,6 @@ fn KeyboardShortcuts() -> impl IntoView {
     }
 }
 
-/// A keyboard shortcuts panel with a filter that highlights the matching
-/// words.
 #[component]
 pub fn Aside07() -> impl IntoView {
     view! {

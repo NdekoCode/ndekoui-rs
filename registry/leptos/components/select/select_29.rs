@@ -33,12 +33,10 @@ const INSET_FIELD: &str = "w-full min-w-0 rounded-md border border-transparent b
 
 const BARE_TRIGGER: &str = "h-7 bg-transparent shadow-none ring-0 focus-visible:border-transparent focus-visible:ring-0 data-popup-open:border-transparent dark:bg-transparent dark:focus-visible:border-transparent";
 
-/// The label the trigger shows for one row's value.
 fn framework_item_label(row: &Framework) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `FRAMEWORKS`.
 fn frameworks_item_labels() -> Vec<ItemLabel> {
     FRAMEWORKS.iter().map(framework_item_label).collect()
 }
@@ -49,7 +47,6 @@ fn framework_of(framework: &'static Framework) -> impl IntoView + use<> {
     view! { <SelectItem value=value>{text}</SelectItem> }
 }
 
-/// The label lives inside the field, above the value.
 #[component]
 pub fn Select29() -> impl IntoView {
     let frameworks = move || {

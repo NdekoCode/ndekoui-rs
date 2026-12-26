@@ -38,8 +38,6 @@ fn hint_at(figures: &[MetricFigure], index: usize) -> String {
     figure.hint.clone()
 }
 
-/// One cell of the band. The figures follow `METRICS`, so a cell keeps its place, and its
-/// number rolls, when the period changes.
 fn tab_of(
     index: usize,
     metric: &'static MetricDefinition,
@@ -60,7 +58,6 @@ fn tab_of(
     }
 }
 
-/// The figures band. Each cell is a tab that picks the figure the chart below draws.
 #[component]
 pub fn MetricStrip(
     #[prop(into)] figures: Signal<Vec<MetricFigure>>,

@@ -23,24 +23,17 @@ pub struct RevenueChannel {
     pub id: &'static str,
     pub name: &'static str,
     pub amount: f64,
-    /// The colour the channel keeps from one month to the next.
     pub series: SeriesSlot,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RevenueMonth {
     pub id: &'static str,
-    /// The full name for sentences, and the short one for the switch:
-    /// "November", "Nov".
     pub name: &'static str,
     pub short_name: &'static str,
     pub days_in_month: usize,
-    /// Revenue to date at the end of each day so far, one value per day,
-    /// each at least the one before.
     pub to_date: Vec<f64>,
     pub goal: f64,
-    /// What the month before had made after the same number of days, and
-    /// its name.
     pub previous_to_date: f64,
     pub previous_name: &'static str,
     pub channels: Vec<RevenueChannel>,
@@ -52,8 +45,6 @@ const CHART_WIDTH: f64 = 100.0;
 
 const CHART_HEIGHT: f64 = 40.0;
 
-/// Room above the highest point, so the line and its end dot are never cut
-/// by the frame.
 const HEADROOM: f64 = 1.14;
 
 const DRAWN: &str =
@@ -64,8 +55,6 @@ const DRAWN_CONTENT: &str =
 
 const FADED_IN: &str = "transition-opacity duration-300 starting:opacity-0";
 
-/// The plot stops short of the right edge, so the dot of a full month is
-/// not cut in half.
 const PLOT: &str = "absolute inset-y-0 start-0 end-1.5";
 
 const HATCH_STRENGTH: f64 = 70.0;
@@ -172,8 +161,6 @@ fn moment_of(month: &RevenueMonth) -> String {
     format!("after {days_so_far} days")
 }
 
-/// The comparison and the moment it is taken at stay apart, so a narrow
-/// card puts the moment on a second line.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Trend {
     is_behind: bool,
@@ -219,8 +206,6 @@ fn sentence_of(trend: &Trend) -> String {
     format!("{} {}", trend.comparison, trend.moment)
 }
 
-/// The filled part of a bar slides in from the left, so its round end
-/// keeps its shape.
 fn fill_shift_of(percent: f64) -> String {
     let filled = percent.min(100.0);
     let hidden = 100.0 - filled;
@@ -240,8 +225,6 @@ fn drawn_class_of(is_redrawn: bool, base: &str, classes: &'static str) -> String
     cn(&[base, drawn])
 }
 
-/// The line of one month, against its goal. False on the first render: the
-/// line is there. True after a change of month: it draws itself.
 #[component]
 fn MonthLine(month: RevenueMonth, label: String, is_redrawn: bool) -> impl IntoView {
     let top = top_of(&month);
@@ -374,8 +357,6 @@ fn ChannelBar(channels: Vec<RevenueChannel>) -> impl IntoView {
     }
 }
 
-/// The channels of a month, faded in after a change of month. The first
-/// render has no class at all, as React leaves it out.
 fn channel_frame_of(is_redrawn: bool, channels: Vec<RevenueChannel>) -> AnyView {
     if is_redrawn {
         return view! {
@@ -406,24 +387,18 @@ fn month_of(months: &[RevenueMonth], month_id: &str) -> Option<RevenueMonth> {
     found.cloned()
 }
 
-/// A month's revenue to date: the total, how it compares with the month
-/// before, its line against the goal and the channels it came from. A
-/// switch picks the month; the line draws itself after a change.
 #[component]
 fn RevenueCard(
     months: Vec<RevenueMonth>,
     #[prop(into)] month_id: Signal<String>,
     #[prop(into)] on_month_change: Callback<String>,
     #[prop(optional)] currency: Option<Currency>,
-    /// Says the figures are made up. Leave it out for real figures.
-    #[prop(into, optional)]
-    note: Option<String>,
+    #[prop(into, optional)] note: Option<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let title_id = use_id();
     let currency = currency.unwrap_or(Currency::Usd);
     let first_month_id = month_id.get_untracked();
-    // Once the month changed, every later month draws itself.
     let is_redrawn = Memo::new(move |previous: Option<&bool>| {
         let has_switched = previous.copied().unwrap_or(false);
         let has_other_month = month_id.with(|current| *current != first_month_id);
@@ -652,10 +627,6 @@ fn announcement_of(month_id: &str) -> String {
     format!("{caption}: {revenue_text}, {sentence}")
 }
 
-/// A revenue card: the month's total rolls to its new figure, the
-/// comparison with the month before rolls its words, and the line draws
-/// itself against the goal. The demonstration walks back through the
-/// months.
 #[component]
 pub fn Card03() -> impl IntoView {
     let month_id = RwSignal::new(CURRENT_MONTH_ID.to_string());

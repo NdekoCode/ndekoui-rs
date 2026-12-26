@@ -112,7 +112,6 @@ fn PrismaMark() -> impl IntoView {
     }
 }
 
-/// Radio cards for database providers, each led by its logo on a key cap.
 #[component]
 pub fn Radio10() -> impl IntoView {
     let id = use_id();

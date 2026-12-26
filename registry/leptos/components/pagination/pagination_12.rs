@@ -46,8 +46,6 @@ fn href_of(page: i64) -> String {
     format!("#/page/{page}")
 }
 
-/// The whole number `text` starts with, as `Number.parseInt(text, 10)`
-/// reads it: `12` for `12abc`, nothing for `abc`.
 fn leading_integer_of(text: &str) -> Option<i64> {
     let trimmed = text.trim_start();
     let unsigned = trimmed.trim_start_matches(['+', '-']);
@@ -57,16 +55,12 @@ fn leading_integer_of(text: &str) -> Option<i64> {
     trimmed[..end].parse().ok()
 }
 
-/// The pill behind the current page, travelling to the next current page
-/// as a `layoutId` does.
 #[component]
 fn CurrentPill(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() class=CURRENT_PILL></span> }
 }
 
-/// Round page links beside a field that jumps to a typed page, the current
-/// page on a pill that slides from page to page.
 #[component]
 pub fn Pagination12() -> impl IntoView {
     let current_pill = use_travel_group();

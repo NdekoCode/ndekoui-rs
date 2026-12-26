@@ -29,13 +29,11 @@ use self::session::{
     change_status_of, initial, pending_count_of, pointer_of, reducer, resting, script,
 };
 
-/// How far below its paragraph's top a pointer rests.
 const POINTER_DROP: f64 = 18.0;
 
 const EMPTY_TABLE: &str =
     "No change yet. Suggestions and comments are listed here as the agents make them.";
 
-/// Each agent with the paragraph it is on.
 type Targets = [(AgentId, Option<ParagraphId>); 2];
 
 fn view_segments() -> Vec<Segment> {
@@ -101,7 +99,6 @@ fn pointers_hidden_of(view: DocView) -> &'static str {
     ""
 }
 
-/// A change or the comment, as the table lists it.
 #[derive(Clone, Copy, PartialEq)]
 struct TableRow {
     key: &'static str,
@@ -150,7 +147,6 @@ fn row_of(rows: &[TableRow], key: &str, fallback: TableRow) -> TableRow {
     *found
 }
 
-/// A change or the comment in the table, with its author and state.
 #[component]
 fn ChangeRow(row: Signal<TableRow>) -> impl IntoView {
     let first = row.get_untracked();
@@ -182,7 +178,6 @@ fn ChangeRow(row: Signal<TableRow>) -> impl IntoView {
     }
 }
 
-/// The changes and the comment as a table, each with where it stands.
 #[component]
 fn ChangeTable(state: Signal<DocState>) -> impl IntoView {
     let rows = Memo::new(move |_| state.with(rows_of));
@@ -225,8 +220,6 @@ fn paragraph_in(page: &Element, target: Option<ParagraphId>) -> Option<Element> 
     found_in(page, &selector)
 }
 
-/// Puts the agent's pointer on its paragraph, at its reach along it. A
-/// pointer whose agent is on no paragraph stays where it was.
 fn place_pointer(page: &Element, bounds: &DomRect, agent: AgentId, target: Option<ParagraphId>) {
     let selector = format!("[data-pointer='{}']", agent.key());
     let pointer = found_in(page, &selector);
@@ -256,8 +249,6 @@ fn place_pointers(page: &Element, targets: &Targets) {
     }
 }
 
-/// Places the pointers again each time the page changes size. Dropping it
-/// stops watching.
 struct PointersWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn Fn()>,
@@ -296,7 +287,6 @@ fn targets_of(state: &DocState) -> Targets {
     ]
 }
 
-/// An agent in the document's header, with what it does now.
 #[component]
 fn AgentLabel(agent_id: AgentId, state: Signal<DocState>) -> impl IntoView {
     let agent = agent_of(agent_id);
@@ -314,9 +304,6 @@ fn AgentLabel(agent_id: AgentId, state: Signal<DocState>) -> impl IntoView {
     }
 }
 
-/// A brief two agents edit at once: each has a named pointer that glides
-/// to the paragraph it works on, a suggestion types itself as a tracked
-/// change, the reviewer comments in the margin, and the table lists it all.
 #[component]
 pub fn AgentReview05() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -342,7 +329,6 @@ pub fn AgentReview05() -> impl IntoView {
     let view_value = Signal::derive(move || doc_view.get().value().to_string());
     let is_doc = move || doc_view.get() == DocView::Doc;
     let targets = Memo::new(move |_| state.with(targets_of));
-    // Effects run after the page has the render, and never on the server.
     Effect::new(move |_| {
         let current = targets.get();
         doc_view.track();
@@ -351,7 +337,6 @@ pub fn AgentReview05() -> impl IntoView {
         };
         let page: Element = page.unchecked_into();
         let started = PointersWatch::start(page, current);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

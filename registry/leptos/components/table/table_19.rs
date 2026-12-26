@@ -67,18 +67,15 @@ fn aria_current_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// The page index of page number `page`, counted from 1.
 fn index_of(page: i64) -> usize {
     let index = page - 1;
     usize::try_from(index).unwrap_or(0)
 }
 
-/// The label the trigger shows for one row's value.
 fn page_size_item_label(row: &PageSize) -> ItemLabel {
     ItemLabel::new(row.value.to_string(), row.label)
 }
 
-/// The labels the trigger shows for the values of `PAGE_SIZES`.
 fn page_sizes_item_labels() -> Vec<ItemLabel> {
     PAGE_SIZES.iter().map(page_size_item_label).collect()
 }
@@ -89,16 +86,12 @@ fn page_size_of(size: &'static PageSize) -> impl IntoView {
     view! { <SelectItem value=value>{text}</SelectItem> }
 }
 
-/// The pill behind the current page, travelling to the next current page
-/// as a `layoutId` does.
 #[component]
 fn CurrentPill(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() class=CURRENT_PILL></span> }
 }
 
-/// Accounts read a page at a time: sortable columns, numbered pages under
-/// a travelling pill, a rolling page count and a rows per page select.
 #[component]
 pub fn Table19() -> impl IntoView {
     let current_pill = use_travel_group();
@@ -136,12 +129,10 @@ pub fn Table19() -> impl IntoView {
     };
     let page_value = Signal::derive(move || current_page.get() as f64);
     let total_value = Signal::derive(move || total_pages.get() as f64);
-    // A new sorting goes back to the first page.
     let sort = move |column: AccountColumn| {
         sorting.update(|current| *current = next_sorting(*current, column));
         page_index.set(0);
     };
-    // A new page size keeps the top row of the page in view.
     let change_page_size = move |value: Option<String>| {
         let Some(value) = value else {
             return;

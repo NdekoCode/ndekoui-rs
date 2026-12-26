@@ -131,7 +131,6 @@ fn todo_line_of(todo: &Todo) -> String {
     format!("- {} ({}, {})", todo.text, todo.owner.name, todo.due)
 }
 
-/// The notes and to-dos as plain text, for the clipboard.
 pub fn summary_text_of(notes: &[Note], todos: &[Todo]) -> String {
     let note_lines = notes.iter().map(note_line_of);
     let todo_lines = todos.iter().map(todo_line_of);

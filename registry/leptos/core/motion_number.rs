@@ -26,7 +26,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// A slot fades in when it appears and out when it leaves.
 const FADE: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -37,7 +36,6 @@ const FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Under reduced motion, a slot shows and goes at once.
 const INSTANT_FADE: PresenceMotion = PresenceMotion {
     transition: Transition::Instant,
     exit_transition: Transition::Instant,
@@ -52,8 +50,6 @@ const DIGIT_CLASS: &str = "relative inline-flex overflow-y-clip";
 
 const STRIP_CLASS: &str = "absolute inset-x-0 top-0 text-center whitespace-pre transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
 
-/// What the number draws: its slots, its prefix and suffix, and their
-/// layout, which changes only when one of them appears or leaves.
 #[derive(Clone, Debug, PartialEq)]
 struct Drawing {
     slots: Vec<NumberSlot>,
@@ -62,7 +58,6 @@ struct Drawing {
     layout: String,
 }
 
-/// What each slot reads from the number.
 #[derive(Clone, Copy)]
 struct NumberParts {
     shown: RwSignal<Drawing>,
@@ -77,7 +72,6 @@ fn formatter_of(locale: Option<NumberLocale>, format: Option<NumberFormatOptions
     formatter.unwrap_or_else(|error| panic!("MotionNumber's format is invalid: {error}"))
 }
 
-/// A prefix or suffix when it holds some text.
 fn drawn_text_of(text: Option<String>) -> Option<String> {
     let is_shown = is_drawn(text.as_deref());
     if !is_shown {
@@ -105,7 +99,6 @@ fn drawing_of(
     }
 }
 
-/// The value as screen readers hear it, prefix and suffix included.
 fn spoken_value_of(
     formatter: &NumberFormat,
     value: f64,
@@ -118,8 +111,6 @@ fn spoken_value_of(
     format!("{prefix}{formatted}{suffix}")
 }
 
-/// The trend once the number has seen `value`, as the component updates
-/// its state while it renders.
 fn next_trend_state(last: Option<&NumberTrendState>, value: f64) -> NumberTrendState {
     let Some(last) = last else {
         return NumberTrendState::first(value);
@@ -133,7 +124,6 @@ fn key_of_slot(slot: &NumberSlot) -> String {
     slot.key.clone()
 }
 
-/// What the slot keyed `key` draws now, if the number still has it.
 fn content_of_key(slots: &[NumberSlot], key: &str) -> Option<NumberSlotContent> {
     let slot = slots.iter().find(|slot| slot.key == key);
     let slot = slot?;
@@ -141,8 +131,6 @@ fn content_of_key(slots: &[NumberSlot], key: &str) -> Option<NumberSlotContent> 
     Some(content)
 }
 
-/// What a slot draws: the number's content for its key, or, once its key
-/// has gone, what it drew last.
 fn next_content(
     last: Option<&NumberSlotContent>,
     current: Option<NumberSlotContent>,
@@ -182,31 +170,13 @@ fn affix_view(text: String) -> impl IntoView {
     view! { <span>{text}</span> }
 }
 
-/// A number whose digits roll to each new value, each on its own wheel, up
-/// when the value grows and down when it falls. Digits that appear or
-/// leave fade, and the others slide to their new places. Screen readers
-/// hear the whole value once, and under reduced motion the digits change
-/// at once.
 #[component]
 pub fn MotionNumber(
-    /// The number to show.
-    #[prop(into)]
-    value: Signal<f64>,
-    /// The locale the number is written for: `NumberLocale::EnUs` when
-    /// left out.
-    #[prop(into, optional)]
-    locale: MaybeProp<NumberLocale>,
-    /// How the number is written, as `Intl.NumberFormat`'s options. Options
-    /// `Intl.NumberFormat` refuses, such as a minimum above the maximum,
-    /// stop the app, as React's `RangeError` does.
-    #[prop(into, optional)]
-    format: MaybeProp<NumberFormatOptions>,
-    /// Text drawn before the number, such as `+`.
-    #[prop(into, optional)]
-    prefix: MaybeProp<String>,
-    /// Text drawn after the number, such as ` seats`.
-    #[prop(into, optional)]
-    suffix: MaybeProp<String>,
+    #[prop(into)] value: Signal<f64>,
+    #[prop(into, optional)] locale: MaybeProp<NumberLocale>,
+    #[prop(into, optional)] format: MaybeProp<NumberFormatOptions>,
+    #[prop(into, optional)] prefix: MaybeProp<String>,
+    #[prop(into, optional)] suffix: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -225,9 +195,6 @@ pub fn MotionNumber(
     });
     let shown = RwSignal::new(drawing.get_untracked());
     let slide = use_layout_slide();
-    // Effects run after mount, and never on the server. The slots slide
-    // only when one of them appears or leaves, measured before the page
-    // shows the new ones.
     Effect::new(move |_| {
         let next = drawing.get();
         let is_shown = shown.with_untracked(|shown| *shown == next);
@@ -277,8 +244,6 @@ pub fn MotionNumber(
     }
 }
 
-/// One place of the number: a digit on its wheel, or a symbol. It fades
-/// in when it appears and out when it leaves.
 #[component]
 fn SlotView(
     slot_key: String,
@@ -321,8 +286,6 @@ fn SlotView(
     .into_any()
 }
 
-/// A digit on its wheel. The hidden glyph gives the slot its size, and the
-/// strip above it shows the digit.
 #[component]
 fn DigitWheel(
     digit: Signal<u8>,

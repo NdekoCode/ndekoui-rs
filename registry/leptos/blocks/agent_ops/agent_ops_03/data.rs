@@ -9,7 +9,6 @@ pub enum ServiceId {
 }
 
 impl ServiceId {
-    /// The id as ndekoui writes it: `models`.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Models => "models",
@@ -26,17 +25,12 @@ const HOURS: usize = 24;
 pub struct Service {
     pub id: ServiceId,
     pub name: &'static str,
-    /// What the response time is measured on.
     pub measure: &'static str,
     pub target_ms: u32,
-    /// The top of the chart for this service.
     pub top_ms: u32,
     pub p50: [u32; HOURS],
     pub p95: [u32; HOURS],
 }
-
-// Response times over the last 24 hours, one value per hour. Illustrative:
-// the values React's `seriesOf` gives each service.
 
 const MODELS: Service = Service {
     id: ServiceId::Models,
@@ -104,8 +98,6 @@ const RUNS: Service = Service {
 
 pub static SERVICES: [Service; 4] = [MODELS, TOOLS, VECTORS, RUNS];
 
-/// The model endpoints while the fault lasts: the last three hours of
-/// both lines lift, p50 by 1.5 and p95 by 2.5.
 pub static MODELS_DURING_FAULT: Service = Service {
     p50: [
         426, 432, 400, 421, 421, 478, 530, 546, 593, 588, 603, 572, 567, 614, 598, 562, 556, 510,
@@ -159,8 +151,6 @@ const fn outage(minutes: u32) -> DayEvent {
     }
 }
 
-/// The days with an incident, by their place in the last 90 days.
-/// Illustrative.
 static EVENTS: [(ServiceId, usize, DayEvent); 7] = [
     (ServiceId::Models, 23, degraded(18)),
     (ServiceId::Models, 61, degraded(41)),
@@ -171,7 +161,6 @@ static EVENTS: [(ServiceId, usize, DayEvent); 7] = [
     (ServiceId::Runs, 55, degraded(12)),
 ];
 
-/// How long the fault of the demo slows the model endpoints today.
 pub const FAULT_MINUTES: u32 = 31;
 
 fn is_event_of(entry: &(ServiceId, usize, DayEvent), service_id: ServiceId, day: usize) -> bool {
@@ -204,8 +193,6 @@ pub fn uptime_of(service_id: ServiceId, extra_minutes: u32) -> f64 {
     share * 100.0
 }
 
-/// Where each month starts in the 90 days that end on 12 Nov 2026, with
-/// the date of that first day and the month as `en-GB` shortens it.
 static MONTH_STARTS: [(usize, usize, &str); 4] = [
     (0, 15, "Aug"),
     (17, 1, "Sept"),
@@ -213,9 +200,6 @@ static MONTH_STARTS: [(usize, usize, &str); 4] = [
     (78, 1, "Nov"),
 ];
 
-/// The date of `day`, as `en-GB` writes a day and a short month: `9 Oct`.
-/// A fixed day ends the 90 days, so the page reads the same on the server
-/// and in the browser.
 pub fn date_label_of(day: usize) -> String {
     let mut starts = MONTH_STARTS.iter().rev();
     let found = starts.find(|(first_day, _, _)| *first_day <= day);
@@ -246,12 +230,10 @@ pub struct IncidentUpdate {
 pub struct Incident {
     pub title: &'static str,
     pub service_id: ServiceId,
-    /// The day it happened, by its place in the last 90 days.
     pub day: usize,
     pub updates: &'static [IncidentUpdate],
 }
 
-/// The incident that unfolds in the demo, oldest update first.
 pub static LIVE_INCIDENT: Incident = Incident {
     title: "Slow replies from Lumen",
     service_id: ServiceId::Models,
@@ -319,14 +301,12 @@ pub static PAST_INCIDENTS: [Incident; 2] = [
 
 pub const DEMO_EMAIL: &str = "mara@calderfreight.example";
 
-/// A day read on the uptime bar of a service.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Reading {
     pub service_id: ServiceId,
     pub day: usize,
 }
 
-/// The day the demonstration reads on an uptime bar.
 pub const DEMO_READING: Reading = Reading {
     service_id: ServiceId::Vectors,
     day: 74,

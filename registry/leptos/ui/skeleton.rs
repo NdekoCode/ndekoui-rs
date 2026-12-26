@@ -3,15 +3,10 @@ use ndekoui_leptos::cn;
 
 const SKELETON: &str = "bg-foreground/[0.06] animate-pulse rounded-md";
 
-/// A light placeholder while content loads, hidden from screen readers.
-/// Its other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn Skeleton(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Whether screen readers skip it. A placeholder that stands for what
-    /// they should hear, as chat-image's for its picture, sets it to false.
-    #[prop(into, default = true.into())]
-    aria_hidden: Signal<bool>,
+    #[prop(into, default = true.into())] aria_hidden: Signal<bool>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let classes = move || {

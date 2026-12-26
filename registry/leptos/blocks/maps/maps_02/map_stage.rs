@@ -21,15 +21,10 @@ use super::projection::{
 };
 use super::session::{FLIGHT_MS, Flight, marker_press_of, pinned_line_of};
 
-/// The first half of a parabola, as an easing: fast away from the chord,
-/// slow at the top.
 const RISE: &str = "cubic-bezier(0.3333, 0.6667, 0.6667, 1)";
 
-/// The second half: slow from the top, fast back onto the chord.
 const FALL: &str = "cubic-bezier(0.3333, 0, 0.6667, 0.3333)";
 
-/// A marker this close to the top of the map opens its bubble below,
-/// inside the map.
 const NEAR_TOP: f64 = 0.35;
 
 const DOT_SCALE_MIN: f64 = 0.75;
@@ -81,7 +76,6 @@ fn clamp(value: f64, min: f64, max: f64) -> f64 {
     at_least.min(max)
 }
 
-/// A busier region draws a larger dot.
 fn dot_style_of(runs: i32) -> String {
     let grown = f64::from(runs) * DOT_SCALE_PER_RUN;
     let raw = DOT_SCALE_MIN + grown;
@@ -110,8 +104,6 @@ fn bubble_place_of(is_near_top: bool) -> &'static str {
     "bottom-full mb-1"
 }
 
-/// The bubble slides from its left edge to its right edge as its marker
-/// crosses the map, so it never leaves it.
 fn bubble_shift_of(share: Share) -> String {
     let percent = share.left * 100.0;
     format!("transform:translateX(-{percent}%)")
@@ -124,14 +116,11 @@ fn runs_now_word_of(count: i32) -> &'static str {
     "runs now"
 }
 
-/// The keyframes of a light, as the JSON arrays `element.animate` takes.
 struct Motion {
     travel: String,
     bend: String,
 }
 
-/// The bend of the route a flight follows, whichever way it travels it, so
-/// the light stays on the drawn line.
 fn route_bend_of(flight: &Flight) -> MapPoint {
     let route = route_between(flight.from, flight.to);
     let mut from_id = flight.from;
@@ -145,9 +134,6 @@ fn route_bend_of(flight: &Flight) -> MapPoint {
     bend_of(from, to)
 }
 
-/// A quadratic curve is the straight line between its ends plus a parabola
-/// away from it. The light travels the line on one element and the
-/// parabola on the one inside it, both on transform.
 fn motion_of(flight: &Flight, scale: f64) -> Motion {
     let from = place_of(flight.from);
     let to = place_of(flight.to);
@@ -171,15 +157,12 @@ fn timing_of() -> String {
     format!(r#"{{"duration":{FLIGHT_MS},"fill":"forwards"}}"#)
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON. It is
-/// `None` when the page refuses it.
 fn animate(element: &Element, keyframes: &str, options: &str) -> Option<JsValue> {
     let keyframes = JSON::parse(keyframes).ok()?;
     let options = JSON::parse(options).ok()?;
@@ -201,9 +184,6 @@ fn play_state_of(animation: &JsValue) -> String {
     state.unwrap_or_default()
 }
 
-/// Pauses the running animations while the map is not active and resumes
-/// the paused ones once it is. A finished light is never paused: playing
-/// it again would send it back to its start.
 fn follow_activity(animations: &[JsValue], is_active: bool) {
     for animation in animations {
         let play_state = play_state_of(animation);
@@ -220,7 +200,6 @@ fn follow_activity(animations: &[JsValue], is_active: bool) {
     }
 }
 
-/// The width of the overlay that holds `element`, in pixels.
 fn overlay_width_of(element: &Element) -> Option<f64> {
     let found = element.closest("[data-map-overlay]");
     let found = found.ok()?;
@@ -256,9 +235,6 @@ fn RouteLayer(#[prop(into)] selected_id: Signal<Option<RegionId>>) -> impl IntoV
     }
 }
 
-/// One light, once: it leaves when its run departs and fades as the run
-/// lands. While `is_active` is false, off screen and in a hidden tab, the
-/// light waits where it is, as the session does.
 #[component]
 fn FlightLight(flight: Flight, #[prop(into)] is_active: Signal<bool>) -> impl IntoView {
     let travel_ref = NodeRef::<Span>::new();
@@ -268,7 +244,6 @@ fn FlightLight(flight: Flight, #[prop(into)] is_active: Signal<bool>) -> impl In
     let agent = agent_of(flight.agent_id);
     let color = series_color_of(agent.series);
     let dot_style = format!("background-color:{color}");
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let travel = travel_ref.get();
         let bend = bend_ref.get();
@@ -329,16 +304,12 @@ fn RegionMarker(
     #[prop(into)] runs: Signal<i32>,
     #[prop(into)] is_pinned: Signal<bool>,
     #[prop(into)] is_pressed: Signal<bool>,
-    /// The flight that landed here last: a ring answers each new one.
-    #[prop(into)]
-    landing_id: Signal<Option<&'static str>>,
+    #[prop(into)] landing_id: Signal<Option<&'static str>>,
     on_toggle: Callback<RegionId>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let share = share_of_region(region.id);
     let is_near_top = share.top < NEAR_TOP;
-    // A new landing draws a new ring, as React's key does; the same one
-    // keeps it.
     let ring_ids = move || {
         let landed = landing_id.get();
         let is_still = should_reduce_motion.get();
@@ -385,19 +356,13 @@ fn RegionMarker(
     }
 }
 
-/// The dotted map with an overlay drawn in its own units: routes as curves,
-/// a light along a route for each run handed off, and a button on each
-/// region. Under reduced motion the routes stay drawn and still, and no
-/// light travels.
 #[component]
 pub fn MapStage(
     #[prop(into)] runs: Signal<[i32; REGION_COUNT]>,
     #[prop(into)] flights: Signal<Vec<Flight>>,
     #[prop(into)] landings: Signal<[Option<&'static str>; REGION_COUNT]>,
     #[prop(into)] selected_id: Signal<Option<RegionId>>,
-    /// The marker a demonstration presses, shown held down.
-    #[prop(into)]
-    pressed: Signal<Option<&'static str>>,
+    #[prop(into)] pressed: Signal<Option<&'static str>>,
     #[prop(into)] is_active: Signal<bool>,
     #[prop(into)] on_toggle: Callback<RegionId>,
     #[prop(into)] on_clear: Callback<()>,

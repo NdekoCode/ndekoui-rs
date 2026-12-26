@@ -28,7 +28,6 @@ const DECISION_BUTTON: &str = "focus-visible:ring-ring/40 inline-flex size-5 cur
 
 const POINTER: &str = "pointer-events-none absolute top-0 left-0 z-10 flex items-start transition-[translate,opacity] duration-700 ease-(--ease-in-out-strong) motion-reduce:transition-none";
 
-/// The key of the comment among the margin's layers.
 const COMMENT_KEY: &str = "comment";
 
 fn gem_style_of(agent: &DocAgent) -> String {
@@ -36,8 +35,6 @@ fn gem_style_of(agent: &DocAgent) -> String {
     format!("--gem:{color}")
 }
 
-/// The inserted words carry the author's colour as a line and a tint; the
-/// text itself stays the text colour.
 fn insert_style_of(agent: &DocAgent) -> String {
     let color = series_color_of(agent.series);
     format!(
@@ -45,7 +42,6 @@ fn insert_style_of(agent: &DocAgent) -> String {
     )
 }
 
-/// An agent's tile, in its series colour.
 #[component]
 pub fn AgentTile(agent: &'static DocAgent) -> impl IntoView {
     let color = series_color_of(agent.series);
@@ -58,7 +54,6 @@ fn typed_of(text: &str, count: usize) -> String {
     typed.collect()
 }
 
-/// Only these words re-render while a suggestion types itself.
 #[component]
 fn TypedInsert(
     text: &'static str,
@@ -88,7 +83,6 @@ fn pressed_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// Whether the demonstration presses the accept of the change `id`.
 fn is_accept_of(pressed: Option<&'static str>, id: ChangeId) -> bool {
     let Some(control) = pressed else {
         return false;
@@ -96,8 +90,6 @@ fn is_accept_of(pressed: Option<&'static str>, id: ChangeId) -> bool {
     control.strip_prefix("accept-") == Some(id.key())
 }
 
-/// What every tracked change shares: where each one stands, the pressed
-/// control, whether the block plays, and the person's decisions.
 #[derive(Clone, Copy)]
 pub struct ChangeHandlers {
     pub state: Signal<DocState>,
@@ -106,7 +98,6 @@ pub struct ChangeHandlers {
     pub on_decide: Callback<(ChangeId, Decision)>,
 }
 
-/// The suggested words, with the buttons that accept or reject them.
 #[component]
 fn PendingInsert(id: ChangeId, handlers: ChangeHandlers) -> impl IntoView {
     let change = change_of(id);
@@ -168,7 +159,6 @@ fn change_view_of(id: ChangeId, status: ChangeStatus, handlers: ChangeHandlers) 
     let change = change_of(id);
     let has_removal = !change.removed.is_empty();
     if is_original_of(status) {
-        // React draws nothing for an empty text, Leptos a space.
         let original = has_removal.then_some(change.removed);
         return view! { <span>{original}</span> }.into_any();
     }
@@ -198,8 +188,6 @@ fn change_view_of(id: ChangeId, status: ChangeStatus, handlers: ChangeHandlers) 
     .into_any()
 }
 
-/// A suggestion in the text: what it strikes out, what it types, and its
-/// decision once made.
 #[component]
 fn TrackedChangeView(id: ChangeId, handlers: ChangeHandlers) -> impl IntoView {
     let status = Memo::new(move |_| handlers.state.with(|state| change_status_of(state, id)));
@@ -214,7 +202,6 @@ fn segment_view(segment: Segment, handlers: ChangeHandlers) -> AnyView {
     }
 }
 
-/// Three dots while the reviewer writes its comment.
 #[component]
 fn TypingDots(name: &'static str) -> impl IntoView {
     view! {
@@ -227,8 +214,6 @@ fn TypingDots(name: &'static str) -> impl IntoView {
     }
 }
 
-/// The reviewer's comment in the margin, folding in as it is written and
-/// out once resolved.
 #[component]
 fn CommentCard(
     status: Signal<CommentStatus>,
@@ -298,7 +283,6 @@ fn latest_of(
     row.item
 }
 
-/// The comment in the margin while it is written or open.
 #[component]
 fn MarginComment(status: Signal<CommentStatus>, on_resolve: Callback<()>) -> impl IntoView {
     let items = Memo::new(move |_| comment_items_of(status.get()));
@@ -312,8 +296,6 @@ fn MarginComment(status: Signal<CommentStatus>, on_resolve: Callback<()>) -> imp
     view! { <For each=move || list.rows() key=|row| row.key children=card /> }
 }
 
-/// A paragraph of the brief, with the reviewer's comment beside the one it
-/// is about.
 #[component]
 pub fn ParagraphRow(
     paragraph: &'static Paragraph,
@@ -353,8 +335,6 @@ fn idle_tone_of(is_idle: bool) -> &'static str {
     "opacity-100"
 }
 
-/// The pointer glides with a transition on its position and fades once
-/// its agent has nothing to do.
 #[component]
 pub fn AgentPointer(agent: &'static DocAgent, pointer: Signal<Pointer>) -> impl IntoView {
     let color = series_color_of(agent.series);
@@ -384,8 +364,6 @@ pub fn AgentPointer(agent: &'static DocAgent, pointer: Signal<Pointer>) -> impl 
     }
 }
 
-/// Where along its paragraph each agent rests, so two pointers on one
-/// paragraph do not cover each other.
 pub fn reach_of(agent: AgentId) -> f64 {
     match agent {
         AgentId::Writer => 0.42,

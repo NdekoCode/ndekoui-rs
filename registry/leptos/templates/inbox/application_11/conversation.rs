@@ -22,8 +22,6 @@ const REPLY_BUBBLE: &str = "bg-card hairline-ring ring-border dark:bg-foreground
 const EVENT_LINE: &str =
     "text-muted-foreground flex items-center justify-center gap-1.5 pb-4 text-center text-xs";
 
-/// What the conversation shows under the customer's message, each entering
-/// and leaving as a row.
 #[derive(Clone, Debug, PartialEq)]
 enum MessageEntry {
     Refund(RefundStatus),
@@ -37,7 +35,6 @@ fn is_refund_settled(refund: RefundStatus) -> bool {
     is_issued || is_denied
 }
 
-/// The rows under the customer's message, each with the key React gives it.
 fn entries_of(live: &TicketLive, refund: RefundStatus) -> Vec<(String, MessageEntry)> {
     let mut entries = Vec::new();
     if is_refund_settled(refund) {
@@ -242,8 +239,6 @@ fn EmptyConversation() -> impl IntoView {
     }
 }
 
-/// The refund belongs to one ticket: on any other, `refund` is `None` and
-/// no line about it shows.
 #[component]
 fn Messages(
     ticket: &'static Ticket,
@@ -276,8 +271,6 @@ fn Messages(
     }
 }
 
-/// Drawn again for each ticket, so opening another one swaps the messages
-/// without replaying their entrance.
 #[component]
 pub fn Conversation(
     #[prop(into)] open_id: Signal<Option<&'static str>>,

@@ -46,7 +46,6 @@ struct RecentInvite {
     status: InviteStatus,
 }
 
-/// An address in the field, and whether a seat of the plan is kept for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct FieldEntry {
     email: String,
@@ -54,8 +53,6 @@ struct FieldEntry {
     has_seat: bool,
 }
 
-/// People in the workspace who are not in the recent list, each holding a
-/// seat.
 const OTHER_MEMBERS: usize = 3;
 
 const SEATS_PER_STEP: usize = 5;
@@ -85,7 +82,6 @@ const SEAT_CELL: &str = "h-2 min-w-0 flex-1 rounded-full border transition-[back
 
 const RECENT_LIST: &str = "bg-card hairline-ring ring-border flex flex-col overflow-hidden rounded-xl py-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// motion's transition for a `layout` change when the element names none.
 const SEAT_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 fn recent_of(email: &str, status: InviteStatus) -> RecentInvite {
@@ -162,8 +158,6 @@ fn chips_of(entries: &[FieldEntry]) -> Vec<FieldChip> {
     chips.collect()
 }
 
-/// Hands the free seats to the new addresses, in the order they were
-/// added.
 fn entries_of(addresses: &[String], recent: &[RecentInvite], free_seats: usize) -> Vec<FieldEntry> {
     let members = member_emails();
     let pending: Vec<&str> = recent.iter().map(|invite| invite.email.as_str()).collect();
@@ -276,7 +270,6 @@ fn seated_emails_of(entries: &[FieldEntry]) -> Vec<String> {
     emails.collect()
 }
 
-/// The recent list once `sent` is sent: the new invitations first.
 fn recent_after_send(previous: &[RecentInvite], sent: &[String]) -> Vec<RecentInvite> {
     let created = sent
         .iter()
@@ -338,8 +331,6 @@ fn SeatCell(
     view! { <span style=move || presence.style() node_ref=presence.node() class=cell_class></span> }
 }
 
-/// The seats of the plan, one cell each; the cells added slide the others
-/// aside. It mounts with the meter, so the cells there then do not open.
 #[component]
 fn SeatCells(
     #[prop(into)] capacity: Signal<usize>,
@@ -465,7 +456,6 @@ fn InviteWithSeats() -> impl IntoView {
     });
     let add_seats =
         Callback::new(move |_: ()| capacity.update(|previous| *previous += SEATS_PER_STEP));
-    // Sends the seated addresses as the click saw them.
     let start_send = move || {
         if !can_send.get_untracked() {
             return;
@@ -481,8 +471,6 @@ fn InviteWithSeats() -> impl IntoView {
         start_send();
     };
     let send_from_shortcut = Callback::new(move |_: ()| start_send());
-    // Each block draws as one erased view, so the dialog's view type stays
-    // within the compiler's depth limit.
     let seat_meter = view! {
         <SeatMeter
             capacity=capacity
@@ -540,8 +528,6 @@ fn InviteWithSeats() -> impl IntoView {
     }
 }
 
-/// Invite people while the plan has seats: each address takes a seat, the
-/// ones past the last seat turn red until seats are added.
 #[component]
 pub fn Modal02() -> impl IntoView {
     view! {

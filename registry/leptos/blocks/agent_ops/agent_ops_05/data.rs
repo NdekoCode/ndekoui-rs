@@ -3,8 +3,6 @@ use ndekoui_leptos::json::{JsonValue, json_text};
 use crate::components::lib::agent_run::SeriesSlot;
 use crate::components::lib::brand_logos::BrandSlug;
 
-// A fictional server: the address answers nothing.
-
 pub const SERVER_TITLE: &str = "Harbor docs";
 
 const SERVER_NAME: &str = "harbor";
@@ -24,7 +22,6 @@ pub enum Transport {
 }
 
 impl Transport {
-    /// The value its switch gives it.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Remote => "remote",
@@ -33,7 +30,6 @@ impl Transport {
     }
 }
 
-/// The transport its switch value names.
 pub fn transport_of(value: &str) -> Transport {
     if value == Transport::Local.value() {
         return Transport::Local;
@@ -48,7 +44,6 @@ pub enum Scope {
 }
 
 impl Scope {
-    /// The value its switch gives it.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Project => "project",
@@ -57,7 +52,6 @@ impl Scope {
     }
 }
 
-/// The scope its switch value names.
 pub fn scope_of(value: &str) -> Scope {
     if value == Scope::Everywhere.value() {
         return Scope::Everywhere;
@@ -76,7 +70,6 @@ pub enum EditorId {
 }
 
 impl EditorId {
-    /// The value its tile gives it.
     pub const fn value(self) -> &'static str {
         match self {
             Self::ClaudeCode => "claude-code",
@@ -93,14 +86,9 @@ impl EditorId {
 pub struct Editor {
     pub id: EditorId,
     pub name: &'static str,
-    /// The mark of the editor when the mark set holds it; its initial on a
-    /// tile otherwise.
     pub brand: Option<BrandSlug>,
     pub initial: &'static str,
-    /// The colour the card takes while it waits for this editor.
     pub series: SeriesSlot,
-    /// Said under the switches when the editor keeps one list of servers
-    /// for every project.
     pub scope_note: Option<&'static str>,
 }
 
@@ -171,12 +159,9 @@ pub enum SnippetLanguage {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Snippet {
-    /// A terminal, the path of a file, or the settings screen the values go
-    /// in.
     pub label: &'static str,
     pub language: SnippetLanguage,
     pub lines: Vec<String>,
-    /// What Copy puts on the clipboard.
     pub copy_text: String,
     pub copy_label: &'static str,
 }
@@ -203,7 +188,6 @@ fn local_command_line() -> String {
     format!("{LOCAL_COMMAND} {args}")
 }
 
-/// The arguments as `JSON.stringify` writes them on one line.
 fn compact_args() -> String {
     let quoted = LOCAL_ARGS.map(|arg| format!("\"{arg}\""));
     let joined = quoted.join(",");
@@ -233,8 +217,6 @@ fn claude_code_snippet(transport: Transport, scope: Scope) -> Snippet {
     snippet_of_lines("Terminal", SnippetLanguage::Bash, vec![line])
 }
 
-/// `{ [list]: { [SERVER.name]: entry } }`: the server under the list an
-/// editor reads.
 fn listed_config_of(list: &str, entry: JsonValue) -> JsonValue {
     let servers = JsonValue::object([(SERVER_NAME, entry)]);
     JsonValue::object([(list, servers)])
@@ -276,7 +258,6 @@ fn vs_code_entry_of(transport: Transport) -> JsonValue {
     JsonValue::object([("type", kind), ("url", url)])
 }
 
-/// `JSON.stringify({ name: SERVER.name, ...entry })`, on one line.
 fn vs_code_compact_config_of(transport: Transport) -> String {
     if transport == Transport::Local {
         let args = compact_args();
@@ -287,8 +268,6 @@ fn vs_code_compact_config_of(transport: Transport) -> String {
     format!("{{\"name\":\"{SERVER_NAME}\",\"type\":\"http\",\"url\":\"{SERVER_URL}\"}}")
 }
 
-/// In a workspace VS Code reads a file; for every workspace its command
-/// line adds the server to the user profile.
 fn vs_code_snippet(transport: Transport, scope: Scope) -> Snippet {
     if scope == Scope::Everywhere {
         let config = vs_code_compact_config_of(transport);
@@ -355,7 +334,6 @@ fn codex_snippet(transport: Transport) -> Snippet {
     snippet_of_lines("~/.codex/config.toml", SnippetLanguage::Toml, lines)
 }
 
-/// The config each editor reads, in the form its own documentation gives.
 pub fn snippet_of(editor_id: EditorId, transport: Transport, scope: Scope) -> Snippet {
     match editor_id {
         EditorId::ClaudeCode => claude_code_snippet(transport, scope),

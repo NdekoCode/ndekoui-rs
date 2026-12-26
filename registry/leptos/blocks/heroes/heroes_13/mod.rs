@@ -22,9 +22,6 @@ use self::hero::Hero;
 use self::point_backdrop::PointBackdrop;
 use self::point_stops::POINT_STOPS;
 
-/// A personal assistant's landing page: a promise, a sample conversation
-/// that plays on its own, and three abilities each shown at work, over a
-/// field of points that gathers into one shape per part of the page.
 #[component]
 pub fn Heroes13() -> impl IntoView {
     view! {

@@ -53,7 +53,6 @@ fn question_of(question: &Question) -> impl IntoView + use<> {
     }
 }
 
-/// Questions stacked as rows of a single card, with a chevron.
 #[component]
 pub fn Accordion15() -> impl IntoView {
     let questions = move || {

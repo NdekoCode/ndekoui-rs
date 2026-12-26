@@ -57,9 +57,6 @@ fn announcement_of(error: Option<&'static str>, status: MorphState) -> &'static 
     ""
 }
 
-/// A waitlist: one email field over the stack of the latest people who
-/// joined and their count. Its demonstration adds people, then types an
-/// address and joins; the first press inside ends it.
 #[component]
 pub fn Heroes10() -> impl IntoView {
     let email = RwSignal::new(String::new());
@@ -69,7 +66,6 @@ pub fn Heroes10() -> impl IntoView {
     let stack = RwSignal::new(initial_stack());
     let input_ref = NodeRef::<html::Input>::new();
     let (pressed, press) = use_press::<&'static str>();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_busy = status.get() == MorphState::Busy;
         if !is_busy {

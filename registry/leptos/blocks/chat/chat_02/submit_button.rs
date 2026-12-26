@@ -30,7 +30,6 @@ impl SubmitPhase {
     }
 }
 
-/// The icon of a phase: a spinner while sending, a check once sent.
 #[component]
 fn PhaseIcon(phase: SubmitPhase) -> impl IntoView {
     match phase {
@@ -40,8 +39,6 @@ fn PhaseIcon(phase: SubmitPhase) -> impl IntoView {
     }
 }
 
-/// Sends the prompt, then says it is sending and that it was sent, its
-/// width following the words.
 #[component]
 pub fn SubmitButton(
     #[prop(into)] phase: Signal<SubmitPhase>,

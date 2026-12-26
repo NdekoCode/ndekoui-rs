@@ -31,7 +31,6 @@ const REQUEST_FACE: &str = "request";
 
 const RESULT_FACE: &str = "result";
 
-/// Where the request to send the reminders stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RequestView {
     None,
@@ -47,8 +46,6 @@ fn is_reminders_done(turn: &Turn) -> bool {
     run.is_some_and(|found| found.status == StepStatus::Done)
 }
 
-/// The request while it waits, then a line that keeps a trace of the
-/// decision.
 pub fn request_view_of(turn: &Turn) -> RequestView {
     if turn.stage == TurnStage::Asking {
         return RequestView::Asking;
@@ -82,8 +79,6 @@ fn recipient_of(person: &'static Person) -> impl IntoView + use<> {
     view! { <Avatar seed=person.name class="ring-card size-5 ring-2" /> }
 }
 
-/// What would be sent and to whom, with Allow and Deny. Enter on the card
-/// allows, Escape anywhere in it denies.
 #[component]
 fn RequestBody(
     #[prop(into)] pressed: Signal<Option<&'static str>>,
@@ -195,15 +190,12 @@ fn result_line_of(request: RequestView) -> String {
     SENT_LINE.to_string()
 }
 
-/// The trace a decision leaves: what is being sent, what was, or that
-/// nothing was.
 #[component]
 fn ResultLine(#[prop(into)] request: Signal<RequestView>) -> impl IntoView {
     let swap_key = Signal::derive(move || {
         let key = request_key_of(request.get());
         key.to_string()
     });
-    // Keyed by view in React: the line comes back and fades in.
     let line = move || {
         let current = request.get();
         view! {
@@ -223,7 +215,6 @@ fn ResultLine(#[prop(into)] request: Signal<RequestView>) -> impl IntoView {
     }
 }
 
-/// One face of the card, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(
     face: &'static str,
@@ -244,8 +235,6 @@ fn FaceRow(
     }
 }
 
-/// The request resizes into one line that says what was sent, or that
-/// nothing was.
 #[component]
 pub fn ApprovalCard(
     #[prop(into)] request: Signal<RequestView>,

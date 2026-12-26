@@ -17,7 +17,6 @@ use super::graph_layouts::{LAYOUT_OPTIONS, LayoutId};
 use super::graph_node::GraphNodeButton;
 use super::roving::roving_target_of;
 
-/// The ids lit together with `id`: a person and their account, or an account and its people.
 fn group_of(id: Option<&'static str>) -> Option<Vec<&'static str>> {
     let id = id?;
     let contact = contact_of(id);
@@ -46,8 +45,6 @@ fn tab_index_of(id: &str, owner: &str) -> i32 {
     -1
 }
 
-/// The node that holds the one tab stop of the graph: the focused one, else the selected one,
-/// else the first.
 fn owner_of(focus_id: Option<&'static str>, selected_id: Option<&'static str>) -> &'static str {
     if let Some(id) = focus_id {
         return id;
@@ -84,7 +81,6 @@ fn focus_node(plane: NodeRef<Div>, id: &str) {
     let _ = element.focus();
 }
 
-/// The key of the caption's swap: the id of the node it describes.
 fn key_of(details: &Option<NodeDetails>) -> String {
     let Some(details) = details else {
         return String::new();
@@ -122,7 +118,6 @@ fn with_engine(
     });
 }
 
-/// What the graph says about the node read or selected, or how to start.
 #[component]
 fn Caption(#[prop(into)] shown_id: Signal<Option<&'static str>>) -> impl IntoView {
     let details = Memo::new(move |_| details_of_shown(shown_id.get()));
@@ -151,8 +146,6 @@ fn Caption(#[prop(into)] shown_id: Signal<Option<&'static str>>) -> impl IntoVie
     }
 }
 
-/// The accounts and the people who work there, drawn as a graph whose layout glides from one
-/// arrangement to the next. Selecting a node lights its group; the arrow keys walk the nodes.
 #[component]
 pub fn AccountGraph(
     #[prop(into)] layout: Signal<LayoutId>,
@@ -182,8 +175,6 @@ pub fn AccountGraph(
         previewed.or_else(|| selected_id.get())
     });
 
-    // Effects run after mount, and never on the server. The engine starts once the canvas and
-    // the plane are drawn, with what the graph shows at that moment.
     Effect::new(move |_| {
         let Some(canvas) = canvas_ref.get() else {
             return;
@@ -197,7 +188,6 @@ pub fn AccountGraph(
             created.set_live(is_live.get_untracked());
             created.set_highlight(selected_id.get_untracked(), preview_id.get_untracked());
         }
-        // Setting the new engine drops the last one, which stops it.
         engine.set_value(created);
     });
     on_cleanup(move || {

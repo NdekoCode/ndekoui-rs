@@ -73,9 +73,6 @@ fn focus_input(input_ref: NodeRef<InputElement>) {
     let _ = input.focus();
 }
 
-/// Reset a password: an email, a link sent to it with a countdown before it
-/// can be sent again, then a new password typed twice whose rules tick as it
-/// is typed.
 #[component]
 pub fn ResetFlow(starts_focused: bool, on_sign_in: Callback<()>) -> impl IntoView {
     let step = RwSignal::new(Step::Request);
@@ -124,7 +121,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: Callback<()>) -> impl IntoVie
     let is_password_ready =
         Signal::derive(move || password_rules.with(|rules| are_rules_met(rules)));
 
-    // The link is sent a moment after Send reset link.
     Effect::new(move |_| {
         if !is_sending.get() {
             return;
@@ -139,7 +135,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: Callback<()>) -> impl IntoVie
         on_cleanup(move || timer.clear());
     });
 
-    // The password changes a moment after Change password.
     Effect::new(move |_| {
         if !is_changing.get() {
             return;
@@ -154,7 +149,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: Callback<()>) -> impl IntoVie
         on_cleanup(move || timer.clear());
     });
 
-    // Link sent again reads for a moment, then the countdown shows.
     Effect::new(move |_| {
         if !is_resent.get() {
             return;
@@ -228,7 +222,6 @@ pub fn ResetFlow(starts_focused: bool, on_sign_in: Callback<()>) -> impl IntoVie
     let sign_in = Callback::new(move |_: ev::MouseEvent| on_sign_in.run(()));
 
     let request_step = move || {
-        // A person who comes back to this step lands in the field.
         Effect::new(move |_| {
             let Some(input) = email_ref.get() else {
                 return;

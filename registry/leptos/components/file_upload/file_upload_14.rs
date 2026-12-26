@@ -22,7 +22,6 @@ use crate::components::ui::slider::Slider;
 
 const PNG: &str = "image/png";
 
-/// `loadImage`: the image at `url`, once loaded for a canvas to read.
 async fn load_image(url: &str) -> Option<HtmlImageElement> {
     let image = HtmlImageElement::new().ok()?;
     let loading = image.clone();
@@ -38,8 +37,6 @@ async fn load_image(url: &str) -> Option<HtmlImageElement> {
     Some(image)
 }
 
-/// Draws the part `area` of `image` at the top left of the canvas
-/// `context`, as `drawImage` does.
 fn draw_part(context: &JsValue, image: &HtmlImageElement, area: CropArea) -> Option<()> {
     let key = JsValue::from_str("drawImage");
     let found = Reflect::get(context, &key).ok()?;
@@ -59,8 +56,6 @@ fn draw_part(context: &JsValue, image: &HtmlImageElement, area: CropArea) -> Opt
     Some(())
 }
 
-/// `canvas.toBlob(resolve, 'image/png')`: the canvas as a PNG, none when
-/// the canvas cannot be read.
 async fn blob_of(canvas: &HtmlCanvasElement) -> Option<Blob> {
     let mut ask_for_blob = |resolve: Function, _reject: Function| {
         let asked = canvas.to_blob_with_type(&resolve, PNG);
@@ -74,8 +69,6 @@ async fn blob_of(canvas: &HtmlCanvasElement) -> Option<Blob> {
     made.dyn_into::<Blob>().ok()
 }
 
-/// `croppedBlobOf`, as an address: a `blob:` URL of the part `area` of the
-/// image at `url` as a PNG, none when the image cannot be read.
 async fn cropped_url_of(url: &str, area: CropArea) -> Option<String> {
     let image = load_image(url).await?;
     let created = document().create_element("canvas").ok()?;
@@ -97,11 +90,8 @@ fn revoke(url: Option<String>) {
     let _ = Url::revoke_object_url(&url);
 }
 
-/// The address of the cropped image, revoked when another replaces it or
-/// the item goes, as React's effect revokes it.
 fn use_cropped_url() -> RwSignal<Option<String>> {
     let cropped_url = RwSignal::new(None::<String>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let url = cropped_url.get();
         on_cleanup(move || revoke(url));
@@ -109,27 +99,20 @@ fn use_cropped_url() -> RwSignal<Option<String>> {
     cropped_url
 }
 
-/// The zoom's spring, over `useSpring`'s own rest thresholds.
 const ZOOM_SPRING: SpringOptions = SpringOptions {
     rest_speed: Some(0.01),
     rest_delta: Some(0.001),
     ..SpringOptions::physical(400.0, 40.0, 1.0)
 };
 
-/// The zoom as motion's `useSpring` moves it, followed as
-/// `useMotionValueEvent(spring, 'change', setZoom)` follows it: `set`
-/// springs there from where it is, at its speed, and `jump` puts it there
-/// at once.
 #[derive(Clone, Copy)]
 struct ZoomSpring {
     value: RwSignal<f64>,
-    /// The spring under way, with the time it began.
     glide: StoredValue<Option<(Spring, f64)>>,
     run: StoredValue<u64>,
 }
 
 impl ZoomSpring {
-    /// The zoom, followed as it moves.
     fn value(&self) -> Signal<f64> {
         self.value.into()
     }
@@ -150,7 +133,6 @@ impl ZoomSpring {
         play_frame(*self, spring, run, started_at);
     }
 
-    /// The speed of the spring under way, in zoom per second.
     fn velocity(&self) -> f64 {
         let glide = self.glide.get_value();
         let Some((spring, started_at)) = glide else {
@@ -166,8 +148,6 @@ impl ZoomSpring {
     }
 }
 
-/// Moves the zoom along the spring on the next frame, and asks for the one
-/// after until the spring is done or another run has begun.
 fn play_frame(zoom: ZoomSpring, spring: Spring, run: u64, started_at: f64) {
     request_animation_frame(move || {
         let current_run = zoom.run.try_get_value();
@@ -186,7 +166,6 @@ fn play_frame(zoom: ZoomSpring, spring: Spring, run: u64, started_at: f64) {
     });
 }
 
-/// `useSpring(initial)` with the zoom's spring.
 fn use_zoom_spring(initial: f64) -> ZoomSpring {
     ZoomSpring {
         value: RwSignal::new(initial),
@@ -235,8 +214,6 @@ fn preview_of(files: &[FileWithPreview]) -> Option<String> {
     image.preview.clone()
 }
 
-/// A round avatar slot: a picked or dropped image opens a dialog to drag
-/// and zoom it under a crop area, and the part kept becomes the avatar.
 #[component]
 pub fn FileUpload14() -> impl IntoView {
     let cropped_url = use_cropped_url();

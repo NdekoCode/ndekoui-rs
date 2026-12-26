@@ -60,8 +60,6 @@ fn copy_icon_of(is_copied: bool) -> AnyView {
     view! { <LinkIcon class="size-3.5" /> }.into_any()
 }
 
-/// Copies the link of the post, its icon and its label swapping while it says so, and shares the
-/// post by email, on LinkedIn or on X.
 #[component]
 pub fn PostActions(
     #[prop(into)] is_link_copied: Signal<bool>,

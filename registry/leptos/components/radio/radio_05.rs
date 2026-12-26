@@ -6,7 +6,6 @@ use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
 use crate::components::ui::radio_group::{RadioGroup, RadioGroupItem};
 
-/// Picking the first option opens a field below it and focuses it.
 #[component]
 pub fn Radio05() -> impl IntoView {
     let delivery = RwSignal::new("home".to_string());

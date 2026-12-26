@@ -163,7 +163,6 @@ fn file_row_of(file: &'static ProjectFile) -> impl IntoView + use<> {
     }
 }
 
-/// What the project is, its milestones, the latest activity and the team.
 #[component]
 pub fn OverviewPanel() -> impl IntoView {
     let list_class = cn(&[SURFACE, LIST]);
@@ -198,7 +197,6 @@ pub fn OverviewPanel() -> impl IntoView {
     }
 }
 
-/// The open tasks first, each with its state, due date and owner.
 #[component]
 pub fn TasksPanel() -> impl IntoView {
     let list_class = cn(&[SURFACE, LIST]);
@@ -217,7 +215,6 @@ pub fn TasksPanel() -> impl IntoView {
     }
 }
 
-/// The project's files, with who changed them last and their size.
 #[component]
 pub fn FilesPanel() -> impl IntoView {
     let list_class = cn(&[SURFACE, LIST]);
@@ -226,7 +223,6 @@ pub fn FilesPanel() -> impl IntoView {
     view! { <ul class=list_class>{rows}</ul> }
 }
 
-/// Everything the team did on the project, latest first.
 #[component]
 pub fn ActivityPanel() -> impl IntoView {
     let list_class = cn(&[SURFACE, LIST]);

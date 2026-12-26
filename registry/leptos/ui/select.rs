@@ -48,52 +48,22 @@ fn caller_classes(class: MaybeProp<String>) -> String {
     caller_class.unwrap_or_default()
 }
 
-/// A control that picks one value from a list. It draws the hidden input
-/// that carries the value in a form.
 #[component]
 pub fn Select(
-    /// The trigger's id; inside a field, the field gives one.
-    #[prop(into, optional)]
-    id: MaybeProp<String>,
-    /// The selected value, for a select the caller controls.
-    #[prop(into, optional)]
-    value: MaybeProp<Option<String>>,
-    /// The value it starts with.
-    #[prop(into, optional)]
-    default_value: Option<String>,
-    /// Runs when the user picks a value.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<Option<String>>>,
-    /// Whether the list is open, for a select the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the list starts open.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs when the list opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// The labels the trigger shows for the values.
-    #[prop(into, optional)]
-    items: Signal<Vec<ItemLabel>>,
-    /// Draws the label the trigger shows for a value, for labels that are
-    /// views.
-    #[prop(into, optional)]
-    label_view: Option<Callback<String, AnyView>>,
-    /// The name of the value in a form.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
+    #[prop(into, optional)] id: MaybeProp<String>,
+    #[prop(into, optional)] value: MaybeProp<Option<String>>,
+    #[prop(into, optional)] default_value: Option<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<Option<String>>>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] items: Signal<Vec<ItemLabel>>,
+    #[prop(into, optional)] label_view: Option<Callback<String, AnyView>>,
+    #[prop(into, optional)] name: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
-    /// Whether the user can browse the list but not change the value.
-    #[prop(optional)]
-    read_only: bool,
-    /// Whether a form needs a value.
-    #[prop(optional)]
-    required: bool,
-    /// Whether the open list locks the page's scroll and catches the
-    /// presses outside it.
-    #[prop(optional, default = true)]
-    modal: bool,
+    #[prop(optional)] read_only: bool,
+    #[prop(optional)] required: bool,
+    #[prop(optional, default = true)] modal: bool,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -118,8 +88,6 @@ pub fn Select(
     }
 }
 
-/// The button that shows the value and opens the list. Its other
-/// attributes reach the `<button>` through `attr:`.
 #[component]
 pub fn SelectTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -139,7 +107,6 @@ pub fn SelectTrigger(
             &caller_classes,
         ])
     });
-    // The trigger draws its content again as its attributes change.
     let children = StoredValue::new(children);
     view! {
         <SelectTriggerPrimitive class=classes disabled=disabled id=id attr:data-slot="select-trigger">
@@ -151,7 +118,6 @@ pub fn SelectTrigger(
     }
 }
 
-/// The text of the value, or `placeholder` while none is picked.
 #[component]
 pub fn SelectValue(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -170,8 +136,6 @@ pub fn SelectValue(
     }
 }
 
-/// The list that opens below the trigger, as wide as the trigger at
-/// least.
 #[component]
 pub fn SelectContent(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -186,7 +150,6 @@ pub fn SelectContent(
         let caller_classes = caller_classes(class);
         cn(&[MENU_POPUP, CONTENT, &caller_classes])
     });
-    // The portal draws its content again each time the list opens.
     let children = StoredValue::new(children);
     view! {
         <SelectPortal>
@@ -205,15 +168,12 @@ pub fn SelectContent(
     }
 }
 
-/// One option of the list, marked while it holds the value.
 #[component]
 pub fn SelectItem(
     #[prop(into)] value: String,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] disabled: Signal<bool>,
-    /// The text typing matches, instead of the item's own text.
-    #[prop(into, optional)]
-    label: Option<String>,
+    #[prop(into, optional)] label: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -236,13 +196,11 @@ pub fn SelectItem(
     }
 }
 
-/// Options that belong together, for assistive technology.
 #[component]
 pub fn SelectGroup(children: Children) -> impl IntoView {
     view! { <SelectGroupPrimitive attr:data-slot="select-group">{children()}</SelectGroupPrimitive> }
 }
 
-/// The heading of a `SelectGroup`, which names it.
 #[component]
 pub fn SelectLabel(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -259,7 +217,6 @@ pub fn SelectLabel(
     }
 }
 
-/// A line between groups of options.
 #[component]
 pub fn SelectSeparator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = Signal::derive(move || {

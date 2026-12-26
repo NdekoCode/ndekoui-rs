@@ -93,7 +93,6 @@ fn swap_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SWAP_VARIANTS
 }
 
-/// The range the slider's values hold: a lone value runs to the maximum.
 fn range_of(values: &[f64]) -> AmountRange {
     let start = values.first().copied();
     let start = start.unwrap_or(AMOUNT_BOUNDS.min);
@@ -152,7 +151,6 @@ fn pressed_text_of(range: AmountRange, draft: AmountRange) -> String {
     is_current.to_string()
 }
 
-/// The spread of the invoices' amounts, the bars inside the range lit.
 #[component]
 fn Histogram(#[prop(into)] bins: Signal<Vec<HistogramBin>>) -> impl IntoView {
     let bars = (0..HISTOGRAM_BIN_COUNT).map(move |index| {
@@ -167,8 +165,6 @@ fn Histogram(#[prop(into)] bins: Signal<Vec<HistogramBin>>) -> impl IntoView {
     }
 }
 
-/// Built from the slider's parts so the thumbs and the fill can glide to a
-/// preset and still follow the pointer without lag.
 #[component]
 fn RangeSlider(
     #[prop(into)] value: Signal<AmountRange>,
@@ -192,7 +188,6 @@ fn RangeSlider(
         let range = range_of(&next);
         on_value_committed.run(range);
     };
-    // Drawn inside the slider, which gives the thumbs their context.
     let thumbs = move || {
         let thumbs = THUMB_LABELS.iter().enumerate().map(move |(index, label)| {
             view! {
@@ -228,7 +223,6 @@ fn RangeSlider(
     }
 }
 
-/// The common ranges, the one the draft matches pressed.
 #[component]
 fn PresetList(
     #[prop(into)] draft: Signal<AmountRange>,
@@ -256,8 +250,6 @@ fn PresetList(
     }
 }
 
-/// Mounted each time the popover opens, so the draft starts from the
-/// applied range.
 #[component]
 fn AmountPanel(
     #[prop(into)] invoices: Signal<Vec<&'static Invoice>>,
@@ -339,7 +331,6 @@ fn AmountPanel(
     }
 }
 
-/// One value of the trigger's label, entering and leaving its place.
 #[component]
 fn LabelRow(label: String, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -350,14 +341,9 @@ fn LabelRow(label: String, presence: PresenceRow, motion: Signal<PresenceMotion>
     }
 }
 
-/// A trigger that names the applied amount range, a panel to pick it over
-/// the invoices' spread, and a button that clears it.
 #[component]
 pub fn AmountFilter(
-    /// The invoices left by the other filters: the histogram draws their
-    /// spread.
-    #[prop(into)]
-    invoices: Signal<Vec<&'static Invoice>>,
+    #[prop(into)] invoices: Signal<Vec<&'static Invoice>>,
     #[prop(into)] value: Signal<AmountRange>,
     #[prop(into)] on_value_change: Callback<AmountRange>,
 ) -> impl IntoView {

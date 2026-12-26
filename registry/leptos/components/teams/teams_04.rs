@@ -57,22 +57,17 @@ fn manager_count_of(members: &[Member]) -> usize {
         .count()
 }
 
-/// The member with `member_id` as the list has them now, or `fallback`
-/// once they have left it.
 fn member_now(members: &[Member], member_id: &str, fallback: Member) -> Member {
     let found = members.iter().find(|member| member.id == member_id);
     found.copied().unwrap_or(fallback)
 }
 
-/// Whether the member is the only manager of the team.
 fn is_last_manager_of(members: &[Member], member: Member) -> bool {
     let is_manager = member.role == Role::Manager;
     let has_one_manager = manager_count_of(members) == 1;
     is_manager && has_one_manager
 }
 
-/// You leave a team from its settings, never by removing yourself from the
-/// list.
 fn removal_of(member: Member, remove: Callback<()>) -> Option<Callback<()>> {
     if member.is_you {
         return None;
@@ -88,7 +83,6 @@ fn invitation_key_of(invitation: &Invitation) -> &'static str {
     invitation.id
 }
 
-/// One member of the list, with the role menu.
 #[component]
 fn MemberRow(
     first: Member,
@@ -98,7 +92,6 @@ fn MemberRow(
 ) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
     let member_id = first.id;
-    // The member as they are now, or as they last were once they leave.
     let member = Memo::new(move |previous: Option<&Member>| {
         let fallback = previous.copied().unwrap_or(first);
         members.with(|list| member_now(list, member_id, fallback))
@@ -141,7 +134,6 @@ fn MemberRow(
     }
 }
 
-/// An invite that has not been taken yet, with a way to revoke it.
 #[component]
 fn InvitationRow(
     invitation: Invitation,
@@ -179,8 +171,6 @@ fn InvitationRow(
     }
 }
 
-/// The members of a team with a role menu on each row, a last manager who
-/// cannot step down, and a pending invite to revoke.
 #[component]
 pub fn Teams04() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

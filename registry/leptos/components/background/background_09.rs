@@ -15,20 +15,13 @@ const MIN_CELL: f64 = 16.0;
 
 const DEFAULT_DURATION_S: f64 = 9.0;
 
-/// The hue is on every fourth line, so the floor repeats every four cells:
-/// the loop runs exactly that far.
 const MAJOR_EVERY: f64 = 4.0;
 
 const HOST_CLASS: &str =
     "pointer-events-none absolute inset-0 overflow-hidden transition-colors duration-500";
 
-/// The eye of the scene: how far it stands from the screen, and how high
-/// in the box. The floor lies flat under it, so its lines run towards that
-/// height, which is the horizon.
 const EYE: &str = "perspective:240px;perspective-origin:50% 38%";
 
-/// The floor lies down from the bottom edge of the box, which is its near
-/// edge. It is short and fades out long before the horizon.
 const FLOOR: &str = "height:460px;transform:rotateX(90deg)";
 
 const MINOR_LINE: &str = "var(--border)";
@@ -49,10 +42,6 @@ fn lines_image() -> String {
     lines.join(", ")
 }
 
-/// The lines hang from the near edge and reach one round of the loop past
-/// the far edge, so the floor stays covered while they run. Both grids
-/// start from the same corner, so every fourth line of the neutral grid is
-/// under a line of the hue.
 fn lines_of(cell: f64) -> String {
     let major = cell * MAJOR_EVERY;
     let major_tile = format!("{major}px {major}px");
@@ -80,8 +69,6 @@ fn run_of(lines: &Element, cell: f64, duration_seconds: f64) -> Option<JsValue> 
     animate(lines, &frames, &options, true)
 }
 
-/// A floor of lines that runs to the horizon behind a band, with a button
-/// that steps the hue.
 #[component]
 pub fn Background09() -> impl IntoView {
     let cycle = use_hue_cycle();
@@ -96,32 +83,18 @@ pub fn Background09() -> impl IntoView {
     }
 }
 
-/// A grid floor that runs towards the viewer and fades into a soft
-/// horizon. The lines are hairlines in the border colour, with the hue on
-/// every fourth one. It is all CSS: one plane laid down in 3D and one
-/// transform that loops, so nothing is repainted while it runs. It fills
-/// its parent, which must be positioned. Under reduced motion the floor
-/// stands still.
 #[component]
 fn PerspectiveGrid(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    /// Every fourth line wears it.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// The side of a cell of the floor, in pixels.
-    #[prop(into, default = Signal::stored(DEFAULT_CELL))]
-    size: Signal<f64>,
-    /// Seconds for the floor to run four cells towards the viewer.
-    #[prop(into, default = Signal::stored(DEFAULT_DURATION_S))]
-    duration: Signal<f64>,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(into, default = Signal::stored(DEFAULT_CELL))] size: Signal<f64>,
+    #[prop(into, default = Signal::stored(DEFAULT_DURATION_S))] duration: Signal<f64>,
 ) -> impl IntoView {
     let host = NodeRef::<Div>::new();
     let lines = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let cell = Signal::derive(move || MIN_CELL.max(size.get()));
     let loops = use_loops(host);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let reduce = should_reduce_motion.get();
         let cell = cell.get();

@@ -7,8 +7,6 @@ use crate::components::ui::sheet::{
     Sheet, SheetClose, SheetContent, SheetDescription, SheetSide, SheetTitle, SheetTrigger,
 };
 
-/// Where an aside's content is drawn: open in the page as a preview, or
-/// inside the real sheet.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AsideHost {
     #[default]
@@ -16,7 +14,6 @@ pub enum AsideHost {
     Sheet,
 }
 
-/// Where the content around the caller is drawn.
 pub fn use_aside_host() -> AsideHost {
     let given = use_context::<AsideHost>();
     given.unwrap_or_default()
@@ -30,19 +27,14 @@ const PREVIEW: &str = "surface-raised flex w-full max-w-sm flex-col overflow-hid
 
 const SHEET: &str = "gap-0 p-0 [--aside-surface:var(--card)]";
 
-/// The background of the surface the aside sits on, for parts that must
-/// cover what scrolls under them.
 pub const ASIDE_SURFACE: &str = "bg-[var(--aside-surface)]";
 
-/// Draws its children where `host` says, for the parts that read it.
 #[component]
 fn AsideHostScope(host: AsideHost, children: Children) -> impl IntoView {
     provide_context(host);
     children()
 }
 
-/// The aside's title: the sheet's title inside the sheet, a heading in
-/// the preview.
 #[component]
 pub fn AsideTitle(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -60,8 +52,6 @@ pub fn AsideTitle(
     view! { <h2 class=classes>{children()}</h2> }.into_any()
 }
 
-/// The aside's description: the sheet's description inside the sheet, a
-/// paragraph in the preview.
 #[component]
 pub fn AsideDescription(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -79,8 +69,6 @@ pub fn AsideDescription(
     view! { <p class=classes>{children()}</p> }.into_any()
 }
 
-/// The close button of the sheet's header. The preview has nothing to
-/// close, so it draws nothing.
 #[component]
 pub fn AsideCloseButton(
     #[prop(into, optional, default = "Close panel".into())] label: String,
@@ -104,15 +92,11 @@ pub fn AsideCloseButton(
     .into_any()
 }
 
-/// Shows an aside open and whole on the page, with a small trigger that
-/// slides the same content in as a real sheet.
 #[component]
 pub fn AsidePreview(
     trigger_label: &'static str,
     #[prop(optional)] side: SheetSide,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The content, drawn twice: open in the page, and inside the sheet the
-    /// trigger opens.
     children: ChildrenFn,
 ) -> impl IntoView {
     let preview_class = move || {

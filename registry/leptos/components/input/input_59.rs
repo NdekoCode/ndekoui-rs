@@ -64,7 +64,6 @@ fn chip_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     CHIP_VARIANTS
 }
 
-/// Whether `tags` holds `candidate`, whatever its case.
 fn has_tag(tags: &[String], candidate: &str) -> bool {
     let normalized = candidate.to_lowercase();
     tags.iter().any(|tag| tag.to_lowercase() == normalized)
@@ -74,14 +73,9 @@ fn initial_tags() -> Vec<String> {
     INITIAL_TAGS.map(String::from).to_vec()
 }
 
-/// Tags typed into a combobox field and drawn as chips before the input.
-/// Enter adds the typed tag unless it is empty or already there, Escape
-/// clears the draft. A chip scales in and out, and the others slide to
-/// close the gap.
 #[component]
 pub fn Input59() -> impl IntoView {
     let input_id = use_id();
-    // The label takes its own copy of the id.
     let label_for = input_id.clone();
     let tags = RwSignal::new(initial_tags());
     let draft = RwSignal::new(String::new());
@@ -137,21 +131,12 @@ pub fn Input59() -> impl IntoView {
     }
 }
 
-/// The chips of the tags, drawn inside `ComboboxChips`. A chip scales in
-/// and out, or fades under reduced motion, and the other chips slide to
-/// their new places.
 #[component]
-fn TagChips(
-    /// The tags, in the order they were added.
-    #[prop(into)]
-    tags: Signal<Vec<String>>,
-) -> impl IntoView {
+fn TagChips(#[prop(into)] tags: Signal<Vec<String>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let chip_motion = Signal::derive(move || chip_variants_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(tags.get_untracked());
-    // Effects run after mount, and never on the server. The chips are
-    // measured before the page shows the new ones, then slide there.
     Effect::new(move |_| {
         let next = tags.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -170,7 +155,6 @@ fn TagChips(
     }
 }
 
-/// One tag's chip with its remove button, entering and leaving its place.
 #[component]
 fn TagChip(
     tag: String,
@@ -180,8 +164,6 @@ fn TagChip(
 ) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
     let node = NodeRef::<leptos::html::Div>::new();
-    // Effects run after mount, and never on the server. The chip's element
-    // moves with its presence and slides with the other chips.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;

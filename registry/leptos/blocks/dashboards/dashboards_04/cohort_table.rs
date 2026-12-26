@@ -39,7 +39,6 @@ fn cell_label_of(cohort: &Cohort, cell: CohortCell) -> String {
     )
 }
 
-/// Puts the focus on the cell of `selection`, once the page has drawn it.
 fn focus_cell(table: NodeRef<Table>, selection: Selection) {
     let Some(table) = table.get_untracked() else {
         return;
@@ -56,14 +55,12 @@ fn focus_cell(table: NodeRef<Table>, selection: Selection) {
     let _ = button.focus();
 }
 
-/// The ring around the selected cell, travelling to the next one as a `layoutId` does.
 #[component]
 fn SelectionRing(marks: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let ring = use_travel(marks, transition);
     view! { <span node_ref=ring.node() aria-hidden="true" class=RING></span> }
 }
 
-/// One week of a cohort: a shaded button, or a dashed slot for a week still to come.
 #[component]
 fn WeekCell(
     cohort: &'static Cohort,
@@ -121,8 +118,6 @@ fn WeekCell(
     .into_any()
 }
 
-/// The retention grid: one row per sign-up week, one cell per week since. The arrow keys move the
-/// selection, staying on weeks that already happened.
 #[component]
 pub fn CohortTable(
     #[prop(into)] mode: Signal<DisplayMode>,

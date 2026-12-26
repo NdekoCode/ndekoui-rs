@@ -22,29 +22,22 @@ const REVEAL_MARGIN: &str = "0px 0px -8% 0px";
 
 const REVEAL: Transition = Transition::tween(0.32, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
 
-/// How much later each column reveals its items than the one before, in
-/// milliseconds.
 const COLUMN_STAGGER_MS: usize = 40;
 
 const CELL_SELECTOR: &str = "[data-masonry-cell]";
 
 const CELL_INDEX: &str = "data-masonry-cell";
 
-/// The places of the items in each column.
 type Columns = Vec<Vec<usize>>;
 
-/// How the grid places its items.
 #[allow(dead_code, reason = "an app uses only some of the layouts")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MasonryGridLayout {
-    /// CSS columns: the items read down each column.
     #[default]
     Columns,
-    /// Each item goes to the shortest column, so the order reads across.
     Balanced,
 }
 
-/// An item of the grid: its key and its view, as a keyed child in React.
 #[derive(Clone)]
 pub struct MasonryGridItem {
     key: String,
@@ -52,8 +45,6 @@ pub struct MasonryGridItem {
 }
 
 impl MasonryGridItem {
-    /// An item known by `key`. Its view runs again when a balanced grid
-    /// moves the item to another column.
     pub fn new<V>(key: impl Into<String>, view: impl Fn() -> V + Send + Sync + 'static) -> Self
     where
         V: IntoView + 'static,
@@ -65,15 +56,12 @@ impl MasonryGridItem {
     }
 }
 
-/// What the cells need of their grid.
 #[derive(Clone, Copy)]
 struct MasonryState {
     items: Signal<Vec<MasonryGridItem>>,
     columns: RwSignal<Option<Columns>>,
     gap: Signal<f64>,
     reveal_on_view: Signal<bool>,
-    /// The items that have come into view: a cell drawn again in another
-    /// column does not enter twice.
     seen_keys: StoredValue<HashSet<String>>,
 }
 
@@ -96,8 +84,6 @@ fn index_of_shortest(totals: &[i32]) -> usize {
     shortest
 }
 
-/// Places each item, in reading order, at the bottom of the shortest
-/// column.
 fn balanced_columns_of(heights: &[i32], column_count: usize) -> Columns {
     let mut columns: Columns = vec![Vec::new(); column_count];
     let mut totals = vec![0; column_count];
@@ -156,7 +142,6 @@ fn measured_heights_of(container: &HtmlElement, count: usize) -> Vec<i32> {
     heights
 }
 
-/// A length the browser computed, such as `12px`.
 fn pixels_of(computed: &str) -> f64 {
     let number = computed.trim_end_matches("px");
     number.parse().unwrap_or(0.0)
@@ -191,35 +176,15 @@ fn cells_in(state: MasonryState, column_index: usize) -> Vec<MasonryGridItem> {
     })
 }
 
-/// Items of any height packed in columns: with CSS columns, or balanced so
-/// the order reads across. With `reveal_on_view`, each item fades and rises
-/// once, when it first comes into view.
 #[component]
 pub fn MasonryGrid(
-    /// The items, each with a key.
-    #[prop(into)]
-    items: Signal<Vec<MasonryGridItem>>,
-    /// Classes of the grid.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// CSS columns read down each column; balanced keeps the order across
-    /// the columns.
-    #[prop(into, optional)]
-    layout: Signal<MasonryGridLayout>,
-    /// The narrowest a column may get, in pixels. It sets how many columns
-    /// fit.
-    #[prop(into, default = Signal::stored(DEFAULT_COLUMN_WIDTH))]
-    column_width: Signal<f64>,
-    /// The most columns, however wide the grid.
-    #[prop(into, default = Signal::stored(DEFAULT_MAX_COLUMNS))]
-    max_columns: Signal<usize>,
-    /// The space between columns and between items, in pixels.
-    #[prop(into, default = Signal::stored(DEFAULT_GAP))]
-    gap: Signal<f64>,
-    /// Each item fades and rises 12px in 320ms, once, when it first comes
-    /// into view.
-    #[prop(into, optional)]
-    reveal_on_view: Signal<bool>,
+    #[prop(into)] items: Signal<Vec<MasonryGridItem>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] layout: Signal<MasonryGridLayout>,
+    #[prop(into, default = Signal::stored(DEFAULT_COLUMN_WIDTH))] column_width: Signal<f64>,
+    #[prop(into, default = Signal::stored(DEFAULT_MAX_COLUMNS))] max_columns: Signal<usize>,
+    #[prop(into, default = Signal::stored(DEFAULT_GAP))] gap: Signal<f64>,
+    #[prop(into, optional)] reveal_on_view: Signal<bool>,
 ) -> impl IntoView {
     let container = NodeRef::<Div>::new();
     let measured = use_measured_size();
@@ -242,7 +207,6 @@ pub fn MasonryGrid(
             max_columns.get_untracked(),
         )
     };
-    // Follows the width of the grid.
     Effect::new(move |_| {
         let has_size = measured.size().is_some();
         let follows_width = is_balanced.get() && has_size;
@@ -281,9 +245,6 @@ pub fn MasonryGrid(
             columns.set(Some(next));
         }
     };
-    // Spreads the items, measures them, then places each in the shortest
-    // column. A microtask lets the page take the change first, and still
-    // comes before it paints.
     Effect::new(move |_| {
         column_count.track();
         columns.track();
@@ -370,10 +331,8 @@ fn BalancedColumns(state: MasonryState) -> impl IntoView {
     }
 }
 
-/// What the observer of a cell calls with the entries it reports.
 type EntriesCallback = Closure<dyn FnMut(Array)>;
 
-/// Watches a cell until it comes into view. Dropping it stops watching.
 struct RevealWatch {
     observer: IntersectionObserver,
     _on_entries: EntriesCallback,
@@ -408,7 +367,6 @@ impl Drop for RevealWatch {
     }
 }
 
-/// The look of a cell that enters: hidden below its place, then in it.
 fn reveal_style_of(is_in_view: bool, column_index: usize) -> String {
     if !is_in_view {
         return ";opacity:0;transform:translateY(12px)".to_string();
@@ -420,8 +378,6 @@ fn reveal_style_of(is_in_view: bool, column_index: usize) -> String {
     format!(";opacity:1;transform:none;transition:{opacity} {delay}ms, {transform} {delay}ms")
 }
 
-/// One item in its column. Whether it is new is read once, when it mounts,
-/// so marking it as seen does not cut its entrance short.
 #[component]
 fn MasonryCell(item: MasonryGridItem, column_index: usize, state: MasonryState) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -435,7 +391,6 @@ fn MasonryCell(item: MasonryGridItem, column_index: usize, state: MasonryState) 
         let wants_reveal = state.reveal_on_view.get() && is_motion_allowed;
         wants_reveal && is_first_entry
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if !should_reveal.get() {
             return;
@@ -451,8 +406,6 @@ fn MasonryCell(item: MasonryGridItem, column_index: usize, state: MasonryState) 
             return;
         };
         let watch = RevealWatch::start(&element, is_in_view);
-        // Owned by this run of the effect, so the watch is dropped, which
-        // stops it, once the cell has shown or goes away.
         StoredValue::new_local(watch);
     });
     let index = move || {

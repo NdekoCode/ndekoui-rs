@@ -14,10 +14,8 @@ const VIEW_WIDTH: f64 = 1000.0;
 
 const PLOT_HEIGHT: f64 = 144.0;
 
-/// `0 0 VIEW_WIDTH PLOT_HEIGHT`.
 const VIEW_BOX: &str = "0 0 1000 144";
 
-/// `{ height: PLOT_HEIGHT }`.
 const PLOT_STYLE: &str = "height:144px";
 
 const TOP_VALUE: f64 = 80.0;
@@ -33,13 +31,11 @@ const LINE: &str =
 
 const DOT: &str = "bg-primary ring-card absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 transition-[top] duration-150 ease-(--ease-out-strong)";
 
-/// `Math.round`, which rounds halves up.
 fn js_round(value: f64) -> f64 {
     let lifted = value + 0.5;
     lifted.floor()
 }
 
-/// What React writes for a number of pixels in a style: `0`, or the number with `px`.
 fn px_of(value: f64) -> String {
     if value == 0.0 {
         return "0".to_string();
@@ -164,7 +160,6 @@ fn week_label(index: usize) -> impl IntoView {
     }
 }
 
-/// The ratio of the pointer across the element the handler sits on.
 fn pointer_ratio_of(event: &ev::PointerEvent) -> Option<f64> {
     let target = event.current_target()?;
     let element = target.dyn_into::<Element>().ok()?;
@@ -173,8 +168,6 @@ fn pointer_ratio_of(event: &ev::PointerEvent) -> Option<f64> {
     Some(offset / rect.width())
 }
 
-/// The new leads of the last twelve weeks as a line. The pointer or the arrow keys read one
-/// week; at rest it reads this week.
 #[component]
 pub fn LeadTrend() -> impl IntoView {
     let title_id = use_id();

@@ -16,7 +16,6 @@ use crate::components::core::word_roll::WordRoll;
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep};
 use crate::components::lib::demonstration::hold;
 
-/// One bin of the histogram: where it starts and ends, and how many readings fell in it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct HistogramBin {
     from: f64,
@@ -30,13 +29,10 @@ const DOT_GAP_PX: f64 = 2.0;
 
 const DOT_PITCH_PX: f64 = DOT_PX + DOT_GAP_PX;
 
-/// Room above the tallest column for the label of the target.
 const PIN_ROOM_PX: f64 = 28.0;
 
-/// Columns change colour one after the other, starting from the one beside the pin.
 const STAGGER_MS: usize = 30;
 
-/// One label of the axis every this many edges: the first step that leaves each label its room, so the values stay round.
 const LABEL_STEPS: [usize; 2] = [4, 8];
 
 const WIDEST_LABEL_STEP: usize = 16;
@@ -111,7 +107,6 @@ fn tallest_of(bins: &[HistogramBin], per_dot: f64) -> usize {
     tallest
 }
 
-/// The value an edge sits on: the start of the bin after it, or the end of the last bin.
 fn edge_value_of(bins: &[HistogramBin], edge: usize) -> f64 {
     if let Some(bin) = bins.get(edge) {
         return bin.from;
@@ -126,7 +121,6 @@ fn count_past(bins: &[HistogramBin], edge: usize) -> f64 {
     sum_of(&counts)
 }
 
-/// How many columns lie between a column and the pin, on whichever side of it the column is.
 fn distance_from_pin(column: usize, edge: usize) -> usize {
     if column >= edge {
         return column - edge;
@@ -142,7 +136,6 @@ fn dot_tone_of(is_past_target: bool) -> &'static str {
     "bg-primary"
 }
 
-/// Only the last label carries the unit, so the axis is not a row of the same two letters.
 fn label_text_of(value: String, unit: &str, is_last: bool) -> String {
     if is_last {
         return format!("{value}{unit}");
@@ -182,8 +175,6 @@ fn standing_of(is_past_target: bool) -> &'static str {
     "Within the target"
 }
 
-/// A column of dots, one per `PER_DOT` readings, that turns red when it lies past the pin. The
-/// further from the pin, the later it changes colour.
 #[component]
 fn DotColumn(
     dot_count: usize,
@@ -201,8 +192,6 @@ fn DotColumn(
     view! { <span class="flex min-w-0 flex-1 flex-col-reverse items-center gap-0.5">{dots}</span> }
 }
 
-/// Requests as dots in columns of their response time, with a pin that sets the target: every
-/// column past it turns red, and the figure above says how many requests are slower.
 #[component]
 fn DotHistogram(
     #[prop(into)] target_edge: Signal<usize>,
@@ -368,8 +357,6 @@ fn DotHistogram(
     .into_any()
 }
 
-/// Response times as a dot histogram with a target you drag: the share of requests slower than the
-/// target rolls to its new value, and the columns past the pin change colour one after another.
 #[component]
 pub fn Chart10() -> impl IntoView {
     let target_edge = RwSignal::new(RESTING_EDGE);

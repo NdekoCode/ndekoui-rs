@@ -42,7 +42,6 @@ fn provider_of(provider: &Provider) -> impl IntoView + use<> {
     }
 }
 
-/// Stacked buttons with the icon at the start and the label centred.
 #[component]
 pub fn Button48() -> impl IntoView {
     let providers = PROVIDERS.iter().map(provider_of);

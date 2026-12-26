@@ -1,10 +1,5 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
-//! A sheet from the bottom or the start, or a centred dialog, drawn inside
-//! its container instead of over the page, as ndekoui's `inline-sheet` draws
-//! it: a backdrop and Escape close it, and a bottom sheet can be pulled down
-//! by its grip.
-
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -14,10 +9,8 @@ use ndekoui_leptos::icons::XIcon;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// How far the sheet has to be dragged down before letting go closes it.
 const CLOSE_AFTER_PX: f64 = 80.0;
 
-/// A grip moved less than this was pressed, not dragged.
 const DRAG_SLACK_PX: f64 = 4.0;
 
 const LAYER: &str = "absolute inset-0 z-20";
@@ -44,20 +37,15 @@ const GRIP_BAR: &str = "bg-foreground/20 group-focus-visible/grip:bg-primary h-1
 const CLOSE_ROW: &str = "flex shrink-0 justify-end";
 const CLOSE_BUTTON: &str = "text-muted-foreground";
 
-/// Where the sheet stands in its container.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum InlineSheetSide {
-    /// Along the bottom edge, the default.
     #[default]
     Bottom,
-    /// Along the start edge.
     Start,
-    /// In the middle, as a dialog.
     Center,
 }
 
 impl InlineSheetSide {
-    /// The backdrop's blur, only behind a centred dialog.
     fn backdrop_blur(self) -> &'static str {
         match self {
             InlineSheetSide::Center => BACKDROP_BLUR_CENTER,
@@ -65,7 +53,6 @@ impl InlineSheetSide {
         }
     }
 
-    /// The panel's place and transition.
     fn place(self) -> &'static str {
         match self {
             InlineSheetSide::Bottom => PLACE_BOTTOM,
@@ -74,7 +61,6 @@ impl InlineSheetSide {
         }
     }
 
-    /// The panel's look while open or shut.
     fn state(self, is_open: bool) -> &'static str {
         if is_open {
             return self.open_look();
@@ -82,7 +68,6 @@ impl InlineSheetSide {
         self.shut_look()
     }
 
-    /// The panel's look while open.
     fn open_look(self) -> &'static str {
         match self {
             InlineSheetSide::Bottom => OPEN_BOTTOM,
@@ -91,7 +76,6 @@ impl InlineSheetSide {
         }
     }
 
-    /// The panel's look while shut.
     fn shut_look(self) -> &'static str {
         match self {
             InlineSheetSide::Bottom => SHUT_BOTTOM,
@@ -101,20 +85,14 @@ impl InlineSheetSide {
     }
 }
 
-/// The control drawn above the content.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum InlineSheetCloser {
-    /// A close button, the default.
     #[default]
     Button,
-    /// A grip that follows the finger and closes the sheet when pulled far
-    /// enough, on a bottom sheet only.
     Grip,
-    /// None, when the content brings its own.
     None,
 }
 
-/// The layer's own classes while open or shut.
 fn layer_of(is_open: bool) -> &'static str {
     if is_open {
         return "";
@@ -122,7 +100,6 @@ fn layer_of(is_open: bool) -> &'static str {
     LAYER_SHUT
 }
 
-/// The backdrop's opacity while open or shut.
 fn backdrop_of(is_open: bool) -> &'static str {
     if is_open {
         return BACKDROP_OPEN;
@@ -130,7 +107,6 @@ fn backdrop_of(is_open: bool) -> &'static str {
     BACKDROP_SHUT
 }
 
-/// The value of `aria-modal`.
 fn aria_modal_of(is_modal: bool) -> &'static str {
     if is_modal {
         return "true";
@@ -138,9 +114,6 @@ fn aria_modal_of(is_modal: bool) -> &'static str {
     "false"
 }
 
-/// A list opened from a field inside is drawn outside the sheet, yet its
-/// keys still reach the sheet: Escape there closes the list and nothing
-/// else.
 fn is_escape_inside(event: &ev::KeyboardEvent) -> bool {
     let is_escape = event.key() == "Escape";
     if !is_escape {
@@ -156,58 +129,25 @@ fn is_escape_inside(event: &ev::KeyboardEvent) -> bool {
     current_node.contains(target_node.as_ref())
 }
 
-/// The panel's inline style while its grip pulls it down.
 fn pull_style(distance: Option<f64>) -> Option<String> {
     let distance = distance?;
     Some(format!("transition: none; translate: 0 {distance}px;"))
 }
 
-/// A sheet or a dialog drawn inside its container, so a demonstration never
-/// opens a layer over the page; it needs a positioned ancestor. Escape
-/// pressed inside it, its backdrop and its close control call `on_close`.
-/// A demonstration may open it too, so the caller makes the page behind
-/// inert while it is open and moves the focus in, and back to the opener,
-/// from a person's own action.
 #[component]
 pub fn InlineSheet(
-    /// Where the sheet stands.
     side: InlineSheetSide,
-    /// Whether the sheet is open.
-    #[prop(into)]
-    is_open: Signal<bool>,
-    /// Runs when Escape, the backdrop or the close control asks to close.
+    #[prop(into)] is_open: Signal<bool>,
     on_close: Callback<()>,
-    /// Names the dialog.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
-    /// The id of a heading inside that names the dialog, in place of `label`.
-    #[prop(into, optional)]
-    labelled_by: MaybeProp<String>,
-    /// The id of a line inside that describes the dialog.
-    #[prop(into, optional)]
-    described_by: MaybeProp<String>,
-    /// Names the backdrop and the close control the sheet draws.
-    #[prop(into)]
-    close_label: String,
-    /// The control drawn above the content.
-    #[prop(optional)]
-    closer: InlineSheetCloser,
-    /// Set as `data-sheet-close` on that control, so the opener can move
-    /// the focus to it.
-    #[prop(into, optional)]
-    name: MaybeProp<String>,
-    /// False when the caller leaves the rest of its container reachable
-    /// while the sheet is open: the dialog then does not tell assistive
-    /// technology that everything else is out of reach.
-    #[prop(optional, default = true)]
-    is_modal: bool,
-    /// Classes of the layer: the container variant from which the sheet is
-    /// gone, a z-index.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Classes of the panel: its surface, padding, height and gap.
-    #[prop(into, optional)]
-    panel_class: MaybeProp<String>,
+    #[prop(into, optional)] label: MaybeProp<String>,
+    #[prop(into, optional)] labelled_by: MaybeProp<String>,
+    #[prop(into, optional)] described_by: MaybeProp<String>,
+    #[prop(into)] close_label: String,
+    #[prop(optional)] closer: InlineSheetCloser,
+    #[prop(into, optional)] name: MaybeProp<String>,
+    #[prop(optional, default = true)] is_modal: bool,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] panel_class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let start_y = StoredValue::new(None::<f64>);

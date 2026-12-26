@@ -29,7 +29,6 @@ fn SupabaseMark() -> impl IntoView {
     }
 }
 
-/// A switch card for an integration, led by its logo on a key cap.
 #[component]
 pub fn Switch17() -> impl IntoView {
     let id = use_id();

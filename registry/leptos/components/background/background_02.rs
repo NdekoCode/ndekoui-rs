@@ -16,15 +16,10 @@ const DEFAULT_PITCH: f64 = 20.0;
 
 const MIN_PITCH: f64 = 10.0;
 
-/// A cube stands half a pitch at most. At that height it reaches the edge
-/// of its own cell and no further, so one cube is wiped and drawn again
-/// without touching a neighbour.
 const MAX_HEIGHT_SHARE: f64 = 0.5;
 
 const REST_HEIGHT_SHARE: f64 = 0.1;
 
-/// How far above its base the cell of a cube starts, as a share of the
-/// pitch.
 const CELL_ABOVE_SHARE: f64 = 0.75;
 
 const POINTER_REACH_PX: f64 = 120.0;
@@ -33,25 +28,20 @@ const STIFFNESS: f64 = 150.0;
 
 const SETTLED_PX: f64 = 0.02;
 
-/// A cube is drawn again once it has moved this far from where it was last
-/// drawn.
 const REDRAW_PX: f64 = 0.08;
 
 const WAVE_SPEED_PX: f64 = 240.0;
 
 const WAVE_WIDTH_PX: f64 = 72.0;
 
-/// Past this many widths from its crest the wave lifts nothing.
 const WAVE_REACH: f64 = 3.0;
 
 const WAVE_MARGIN_PX: f64 = WAVE_WIDTH_PX * WAVE_REACH;
 
-/// The idle wave lifts a cube to this share of what the pointer does.
 const WAVE_SHARE: f64 = 0.55;
 
 const WAVE_PAUSE_MS: f64 = 2200.0;
 
-/// The wave crosses the field at twenty degrees from the horizontal.
 const WAVE_ACROSS: f64 = 0.94;
 
 const WAVE_DOWN: f64 = 0.34;
@@ -62,17 +52,12 @@ const RIGHT_ALPHA: f64 = 0.17;
 
 const TOP_ALPHA: f64 = 0.06;
 
-/// The hue a top wears at full height. Text sits above the field, so it
-/// stays a tint.
 const TOP_HUE_ALPHA: f64 = 0.55;
 
 const MIN_LIFT: f64 = 0.02;
 
-/// Where the cubes stand risen in the still picture, across and down the
-/// box.
 const STILL_AT: Point = Point { x: 0.7, y: 0.42 };
 
-/// The floor of cubes, and where each one stands.
 struct Cubes {
     pitch: f64,
     half: f64,
@@ -86,7 +71,6 @@ struct Cubes {
     count: usize,
     centre_x: Vec<f64>,
     centre_y: Vec<f64>,
-    /// How far along the path of the wave each cube sits.
     along: Vec<f64>,
     rise: Vec<f64>,
     speed: Vec<f64>,
@@ -170,7 +154,6 @@ fn target_of(field: &Cubes, index: usize) -> f64 {
     target.min(field.max_rise)
 }
 
-/// The still picture: the cubes stand as if a pointer rested on them.
 fn pose_still(field: &mut Cubes, surface: &Surface) {
     let x = surface.width * STILL_AT.x;
     let y = surface.height * STILL_AT.y;
@@ -180,9 +163,6 @@ fn pose_still(field: &mut Cubes, surface: &Surface) {
     }
 }
 
-/// Cubes sit on every other crossing of a grid one pitch wide and half a
-/// pitch tall, so their cells tile the box: each cube owns a square of one
-/// pitch that no other cube enters.
 fn lay_cubes(field: &mut Cubes, surface: &Surface, is_still: bool) {
     let pitch = field.pitch;
     let half = field.half;
@@ -276,8 +256,6 @@ fn trace_top(pen: &Pen, field: &Cubes, index: usize) {
 
 type FaceTracer = fn(&Pen, &Cubes, usize);
 
-/// The top takes the hue as the cube rises: the neutral says floor, the
-/// hue says lifted.
 fn tint_top(pen: &Pen, field: &Cubes, index: usize) {
     let lift = field.rise[index] / field.max_rise;
     if lift < MIN_LIFT {
@@ -297,8 +275,6 @@ fn fill_face(pen: &Pen, field: &Cubes, index: usize, alpha: f64, trace: FaceTrac
     pen.fill();
 }
 
-/// One cube, in its own cell: the cell is wiped, then the three faces are
-/// drawn where it now stands.
 fn paint_cube(pen: &Pen, field: &mut Cubes, index: usize) {
     let cell_left = field.centre_x[index] - field.half;
     let cell_above = field.pitch * CELL_ABOVE_SHARE;
@@ -313,8 +289,6 @@ fn paint_cube(pen: &Pen, field: &mut Cubes, index: usize) {
     field.drawn[index] = field.rise[index];
 }
 
-/// The same face of every cube in one fill: cubes never overlap, so one
-/// path holds them all.
 fn fill_faces(pen: &Pen, field: &Cubes, alpha: f64, trace: FaceTracer) {
     pen.set_alpha(alpha);
     pen.begin_path();
@@ -337,8 +311,6 @@ fn draw_cubes(field: &mut Cubes, surface: &Surface) {
     field.drawn.clone_from(&field.rise);
 }
 
-/// A wave crosses the field, then the field rests for a while before the
-/// next one.
 fn advance_wave(field: &mut Cubes, seconds: f64, now: f64) {
     if !field.is_waving {
         let is_due = now >= field.next_wave_at;
@@ -356,8 +328,6 @@ fn advance_wave(field: &mut Cubes, seconds: f64, now: f64) {
     }
 }
 
-/// Moves one cube towards its target on a spring that does not bounce. It
-/// answers whether it still moves.
 fn move_cube(field: &mut Cubes, index: usize, seconds: f64) -> bool {
     let target = target_of(field, index);
     let gap = target - field.rise[index];
@@ -376,8 +346,6 @@ fn move_cube(field: &mut Cubes, index: usize, seconds: f64) -> bool {
     true
 }
 
-/// Only the cubes that moved are drawn again. With nothing moving, the loop
-/// sleeps until the next wave is due.
 fn step_cubes(field: &mut Cubes, surface: &Surface, seconds: f64, now: f64) -> f64 {
     if field.is_still {
         return AT_REST;
@@ -428,8 +396,6 @@ impl Scene for Cubes {
     }
 }
 
-/// A floor of cubes that rises under the pointer, with a button that steps
-/// the hue.
 #[component]
 pub fn Background02() -> impl IntoView {
     let cycle = use_hue_cycle();
@@ -444,25 +410,12 @@ pub fn Background02() -> impl IntoView {
     }
 }
 
-/// A floor of small isometric cubes on one canvas. They rise under the
-/// pointer, each on its own spring, and a slow wave crosses them while
-/// nobody touches them. Only the cubes that move are drawn again, and
-/// nothing is drawn while they rest. It fills its parent, which must be
-/// positioned. Under reduced motion the cubes stand still.
 #[component]
 fn CubeField(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. A
-    /// cube takes it as it rises.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// The distance between two cubes, in pixels.
-    #[prop(default = DEFAULT_PITCH)]
-    size: f64,
-    /// Cubes rise under the pointer. Without it, only the idle wave crosses
-    /// the field.
-    #[prop(default = true)]
-    interactive: bool,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(default = DEFAULT_PITCH)] size: f64,
+    #[prop(default = true)] interactive: bool,
 ) -> impl IntoView {
     let cubes = cubes_of(size);
     let scene: SharedScene = Rc::new(RefCell::new(cubes));

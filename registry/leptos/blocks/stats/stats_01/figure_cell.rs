@@ -27,15 +27,11 @@ fn lit_text(is_lit: bool) -> &'static str {
     "false"
 }
 
-/// A headline figure with what it measures, the comparison behind it on
-/// hover, focus or the demonstration's light, and the proof drawn below.
 #[component]
 pub fn FigureCell(
     figure: Figure,
     #[prop(into)] reading: Signal<Reading>,
-    /// The demonstration shows the comparison as a hover would.
-    #[prop(into)]
-    is_lit: Signal<bool>,
+    #[prop(into)] is_lit: Signal<bool>,
     #[prop(optional)] class: &'static str,
     children: Children,
 ) -> impl IntoView {

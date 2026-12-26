@@ -20,7 +20,6 @@ const KILOBYTE: f64 = 1024.0;
 
 const MEGABYTE: f64 = KILOBYTE * KILOBYTE;
 
-/// `NUDGE`: motion's `x` keyframes, played once over 0.28 seconds.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"ease-in-out"},{"transform":"translateX(-4px)","easing":"ease-in-out"},{"transform":"translateX(4px)","easing":"ease-in-out"},{"transform":"translateX(0px)"}]"#;
 
 const NUDGE_TIMING: &str = r#"{"duration":280}"#;
@@ -41,7 +40,6 @@ fn hint_text_of(hint: Hint) -> &'static str {
     }
 }
 
-/// 48 KB, 1.2 MB.
 fn format_bytes(bytes: f64) -> String {
     if bytes < MEGABYTE {
         let ratio = bytes / KILOBYTE;
@@ -72,7 +70,6 @@ fn attachment_id_of(attachment: &Attachment) -> String {
     attachment.id.clone()
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -90,7 +87,6 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// A picked file, by its name and its size, with a button that removes it.
 #[component]
 fn AttachmentChip(attachment: Attachment, on_remove: Callback<String>) -> impl IntoView {
     let remove_label = format!("Remove {}", attachment.name);
@@ -109,13 +105,10 @@ fn AttachmentChip(attachment: Attachment, on_remove: Callback<String>) -> impl I
     }
 }
 
-/// A refused entry nudges its reason once. Reduced motion keeps it still.
 #[component]
 fn HintLine(id: String, hint: Signal<Hint>, refusals: Signal<u32>) -> impl IntoView {
     let line = NodeRef::<P>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server: the line nudges as
-    // it appears and on each refusal after that.
     Effect::new(move |_| {
         refusals.track();
         if should_reduce_motion.get_untracked() {
@@ -133,8 +126,6 @@ fn HintLine(id: String, hint: Signal<Hint>, refusals: Signal<u32>) -> impl IntoV
     }
 }
 
-/// Nothing is uploaded here: a picked file is only listed, by its name and
-/// its size.
 #[component]
 pub fn PromptBox(
     #[prop(into)] draft: Signal<String>,

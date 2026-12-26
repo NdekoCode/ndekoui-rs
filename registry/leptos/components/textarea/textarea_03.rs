@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A field with a short hint below, read out with the field.
 #[component]
 pub fn Textarea03() -> impl IntoView {
     let id = use_id();

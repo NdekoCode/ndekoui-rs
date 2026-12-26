@@ -49,8 +49,6 @@ fn finish_labels() -> MorphLabels {
     MorphLabels::new("Create workspace", "Creating", "Created")
 }
 
-/// Once the workspace exists every step counts as done: the stepper is told
-/// the step after the last.
 fn active_number_of(state: &WizardState) -> usize {
     let is_created = state.finish == FinishStatus::Created;
     if is_created {
@@ -67,7 +65,6 @@ fn current_step_of(is_current: bool) -> Option<&'static str> {
     None
 }
 
-/// A step opened from the review leads back to it.
 fn next_label_of(is_returning: bool) -> &'static str {
     if is_returning {
         return "Back to review";
@@ -75,8 +72,6 @@ fn next_label_of(is_returning: bool) -> &'static str {
     "Next"
 }
 
-/// The first step is there when the page loads. The ones that follow fade
-/// in.
 fn arrival_of(has_moved: bool) -> &'static str {
     if has_moved {
         return "transition-opacity duration-200 starting:opacity-0";
@@ -117,7 +112,6 @@ fn focus_element(element: Option<web_sys::Element>) {
     }
 }
 
-/// Whether the element `selector` finds in the block holds the focus.
 fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     let Some(found) = element_in(root, selector) else {
         return false;
@@ -126,8 +120,6 @@ fn has_focus_in(root: NodeRef<Div>, selector: &str) -> bool {
     active == Some(found)
 }
 
-/// Puts the focus on the element `selector` finds in the block, on the next
-/// frame, once the page shows it.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || {
         let found = element_in(root, &selector);
@@ -135,7 +127,6 @@ fn focus_later(root: NodeRef<Div>, selector: String) {
     });
 }
 
-/// One step of the stepper, open up to the furthest step reached.
 fn stepper_step(
     index: usize,
     candidate: &'static WizardStep,
@@ -164,8 +155,6 @@ fn stepper_step(
     }
 }
 
-/// The form of one step: its heading, its fields and the buttons that leave
-/// it. A new step brings a new form.
 #[component]
 fn WizardForm(
     step: StepId,
@@ -308,10 +297,6 @@ fn WizardForm(
     .into_any()
 }
 
-/// A wizard that sets up a workspace in four steps: its name and address,
-/// a data source, the people to invite, then a review before anything is
-/// created. Optional steps can be skipped, the stepper goes back to any step
-/// reached, and Edit on the review leads back to it.
 #[component]
 pub fn Onboarding02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -336,9 +321,6 @@ pub fn Onboarding02() -> impl IntoView {
     });
     let can_replay = Signal::derive(move || is_finished.get() && !is_autoplaying.get());
 
-    // Works out where an action leads before it is sent: a step that changes
-    // takes the focus to its heading, an entry that is refused takes it to
-    // the first field at fault.
     let act_and_follow = Callback::new(move |action: WizardAction| {
         let before = state.get_untracked();
         let after = reducer(&before, &action);
@@ -356,8 +338,6 @@ pub fn Onboarding02() -> impl IntoView {
             focus_later(root, format!("[data-field=\"{name}\"]"));
         }
     });
-    // The button leaves with the review once the workspace exists: a focus
-    // that sat on it goes to the message.
     let create = move || {
         let had_focus = has_focus_in(root, "[data-finish]");
         act.run(WizardAction::Created);
@@ -382,14 +362,11 @@ pub fn Onboarding02() -> impl IntoView {
         };
         act_and_follow.run(WizardAction::Jumped(target.id));
     });
-    // The chip takes its button with it, so the focus goes back to the
-    // address box.
     let remove_invite = Callback::new(move |address: String| {
         act.run(WizardAction::InviteRemoved(address));
         focus_later(root, String::from("[data-field=\"invites\"]"));
     });
     let restart_setup = Callback::new(move |_: ()| act_and_follow.run(WizardAction::Restarted));
-    // A workspace on its way belongs to the round it was asked for in.
     let replay = Callback::new(move |_: ()| {
         timeouts.clear_all();
         restart.run(());

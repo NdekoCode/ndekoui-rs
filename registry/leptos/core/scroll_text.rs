@@ -9,20 +9,15 @@ const DEFAULT_OFFSET: ScrollOffset = ["start 0.85", "end 0.5"];
 
 const DIMMED_OPACITY: f64 = 0.18;
 
-/// What lights up as the text is scrolled through.
 #[allow(dead_code, reason = "an app uses only some of the modes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollTextMode {
-    /// One word after the other.
     #[default]
     Word,
-    /// One character after the other.
     Character,
-    /// A highlight drawn behind each word.
     Highlight,
 }
 
-/// The element that holds the text.
 #[allow(dead_code, reason = "an app uses only some of the tags")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollTextTag {
@@ -37,11 +32,9 @@ pub enum ScrollTextTag {
     Span,
 }
 
-/// A word, with the space that follows it.
 struct Word {
     text: String,
     trailing_space: String,
-    /// How many characters come before it.
     first_character: usize,
 }
 
@@ -51,7 +44,6 @@ impl Word {
     }
 }
 
-/// The words of a text, and how many characters they have together.
 fn words_of(text: &str) -> (Vec<Word>, usize) {
     let mut words = Vec::new();
     let mut character_count = 0;
@@ -72,7 +64,6 @@ fn words_of(text: &str) -> (Vec<Word>, usize) {
     (words, character_count)
 }
 
-/// The part of the scroll that lights up one piece out of `total`.
 fn range_of(index: usize, total: usize) -> [f64; 2] {
     let next_index = index + 1;
     let start = index as f64 / total as f64;
@@ -80,7 +71,6 @@ fn range_of(index: usize, total: usize) -> [f64; 2] {
     [start, end]
 }
 
-/// Lights its text up while the scroll goes through `range`.
 #[component]
 fn RevealSpan(
     progress: Signal<f64>,
@@ -99,7 +89,6 @@ fn RevealSpan(
     view! { <span style=style>{text}</span> }
 }
 
-/// Draws a highlight behind its text while the scroll goes through `range`.
 #[component]
 fn HighlightSpan(
     progress: Signal<f64>,
@@ -127,24 +116,13 @@ fn HighlightSpan(
     }
 }
 
-/// A text that lights up word by word, or character by character, as it is
-/// scrolled through. Screen readers get it whole. Under reduced motion it
-/// is drawn lit.
 #[component]
 pub fn ScrollText(
-    /// The text.
-    #[prop(into)]
-    text: String,
+    #[prop(into)] text: String,
     #[prop(optional)] mode: ScrollTextMode,
-    /// The element that holds the text: a paragraph by default.
-    #[prop(optional)]
-    r#as: ScrollTextTag,
-    /// Where in the scrolling area the text starts and ends lighting up.
-    #[prop(default = DEFAULT_OFFSET)]
-    offset: ScrollOffset,
-    /// The scrolling area to follow, instead of the page.
-    #[prop(optional)]
-    container_ref: Option<NodeRef<Div>>,
+    #[prop(optional)] r#as: ScrollTextTag,
+    #[prop(default = DEFAULT_OFFSET)] offset: ScrollOffset,
+    #[prop(optional)] container_ref: Option<NodeRef<Div>>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let node = ElementNode::new();

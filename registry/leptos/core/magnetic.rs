@@ -6,20 +6,15 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 const PULL_SPRING: SpringOptions = SpringOptions::physical(26.7, 4.1, 0.2);
 
-/// Where the pointer must be for the element to feel it.
 #[allow(dead_code, reason = "an app uses only some of the areas")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MagneticActionArea {
-    /// Over the element itself, as React's `self`.
     #[default]
     Itself,
-    /// Over the element's parent.
     Parent,
-    /// Anywhere on the page.
     Global,
 }
 
-/// The transform motion writes for an offset: `none` at rest.
 fn transform_of(x: f64, y: f64) -> String {
     let mut parts = Vec::new();
     if x != 0.0 {
@@ -34,8 +29,6 @@ fn transform_of(x: f64, y: f64) -> String {
     parts.join(" ")
 }
 
-/// How far the element is pulled when the pointer is `distance` away from
-/// its centre: less and less towards the edge of the range.
 fn pull_of(distance: (f64, f64), intensity: f64, range: f64) -> (f64, f64) {
     let (distance_x, distance_y) = distance;
     let absolute = distance_x.hypot(distance_y);
@@ -48,7 +41,6 @@ fn pull_of(distance: (f64, f64), intensity: f64, range: f64) -> (f64, f64) {
     (pull_x, pull_y)
 }
 
-/// How far the pointer is from the centre of `element`.
 fn distance_from(element: &HtmlElement, event: &MouseEvent) -> (f64, f64) {
     let rect = element.get_bounding_client_rect();
     let center_x = rect.left() + rect.width() / 2.0;
@@ -58,23 +50,13 @@ fn distance_from(element: &HtmlElement, event: &MouseEvent) -> (f64, f64) {
     (distance_x, distance_y)
 }
 
-/// An element the pointer pulls towards itself, on a spring, once it comes
-/// within range. Under reduced motion it stays in place.
 #[component]
 pub fn Magnetic(
     children: Children,
-    /// How much of the pointer's distance the element covers.
-    #[prop(default = 0.6)]
-    intensity: f64,
-    /// How far the pull reaches, in pixels from the element's centre.
-    #[prop(default = 100.0)]
-    range: f64,
-    /// Where the pointer must be for the element to feel it.
-    #[prop(optional)]
-    action_area: MagneticActionArea,
-    /// The spring the element moves on.
-    #[prop(default = PULL_SPRING)]
-    spring_options: SpringOptions,
+    #[prop(default = 0.6)] intensity: f64,
+    #[prop(default = 100.0)] range: f64,
+    #[prop(optional)] action_area: MagneticActionArea,
+    #[prop(default = PULL_SPRING)] spring_options: SpringOptions,
 ) -> impl IntoView {
     let element = NodeRef::<Div>::new();
     let is_hovered = StoredValue::new(false);
@@ -87,7 +69,6 @@ pub fn Magnetic(
         x.aim(0.0);
         y.aim(0.0);
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(pulled) = element.get() else {
             return;

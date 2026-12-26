@@ -11,7 +11,6 @@ use crate::components::ui::dialog::{
     DialogHeader, DialogTitle, DialogTrigger,
 };
 
-/// A part of the terms, with an optional list under its text.
 struct TermsSection {
     title: &'static str,
     text: &'static str,
@@ -102,7 +101,6 @@ fn hint_exit_of(should_reduce_motion: bool) -> Target {
     }
 }
 
-/// The hint has no look of its own: it only leaves, to `exit`.
 fn hint_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let exit = hint_exit_of(should_reduce_motion);
     PresenceMotion {
@@ -133,8 +131,6 @@ fn section_of(section: &'static TermsSection) -> impl IntoView + use<> {
     }
 }
 
-/// Terms in a scrolling body: Accept stays off until the reader has
-/// scrolled to the end.
 #[component]
 pub fn Dialog07() -> impl IntoView {
     let has_read_to_end = RwSignal::new(false);

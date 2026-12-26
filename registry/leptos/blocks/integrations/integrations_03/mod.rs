@@ -75,8 +75,6 @@ fn area_of(area: &'static ToolArea) -> impl IntoView + use<> {
     }
 }
 
-/// One card per area of tools with a short line, a tool count, a link and a
-/// cluster of round marks that float gently.
 #[component]
 pub fn Integrations03() -> impl IntoView {
     let areas = AREAS.iter().map(area_of);

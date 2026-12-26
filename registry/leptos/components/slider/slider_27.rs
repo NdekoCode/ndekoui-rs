@@ -71,7 +71,6 @@ fn gain_label_of(gain: f64) -> String {
     format!("{gain} dB")
 }
 
-/// What a thumb announces: its gain with a sign and a unit.
 fn gain_text_of((_formatted_value, gain, _index): (String, f64, usize)) -> String {
     gain_label_of(gain)
 }
@@ -81,8 +80,6 @@ fn first_gain_of(values: &[f64]) -> f64 {
     first.copied().unwrap_or_default()
 }
 
-/// One band of the equalizer: a vertical slider whose thumb shows its gain
-/// while it is dragged or focused, over the band's frequency.
 #[component]
 fn EqualizerBand(band: &'static Band) -> impl IntoView {
     let gain = RwSignal::new(band.initial_gain);
@@ -122,7 +119,6 @@ fn EqualizerBand(band: &'static Band) -> impl IntoView {
     }
 }
 
-/// A five band equalizer of vertical sliders.
 #[component]
 pub fn Slider27() -> impl IntoView {
     let bands = move || {

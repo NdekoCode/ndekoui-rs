@@ -47,7 +47,6 @@ fn item_of(item: &'static Item) -> impl IntoView + use<> {
     }
 }
 
-/// Milestone titles on a vertical line, the first three done.
 #[component]
 pub fn Timeline01() -> impl IntoView {
     let items = move || {

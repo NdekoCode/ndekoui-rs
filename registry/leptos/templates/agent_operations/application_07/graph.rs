@@ -30,7 +30,6 @@ const TOOL_NODE: &str =
 
 const MARK_CORNER: &str = "bg-card absolute -end-1 -bottom-1 rounded-full";
 
-/// The milliseconds between two calls to the same tool that start together.
 const DOT_STAGGER_MS: usize = 120;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,7 +38,6 @@ enum Axis {
     Horizontal,
 }
 
-/// Which way a dot travels: out to the tool, or back with the result.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum DotWay {
     Out,
@@ -82,7 +80,6 @@ fn spine() -> EdgeSpec {
     vertical_edge(place.x, place.y, BUS_Y)
 }
 
-/// The bar the workers hang from, from the leftmost to the rightmost.
 fn bus() -> EdgeSpec {
     let mut ids = workers();
     let first = ids.next().unwrap_or(LEAD);
@@ -154,8 +151,6 @@ fn is_tool_live(run: &RunSnapshot, tool: ToolId) -> bool {
     run.calls.iter().any(|call| is_live_call_of(call, tool))
 }
 
-/// Calls to the same tool that start together leave one after the other,
-/// not on top of each other.
 fn order_of(run: &RunSnapshot, call_id: &str, tool: ToolId) -> usize {
     let same_tool = run.calls.iter().filter(|call| is_of_tool(call, tool));
     let mut ids = same_tool.map(|call| call.id.as_str());
@@ -216,7 +211,6 @@ fn place_style_of(place: NodePlace) -> String {
     format!("left:{}%;top:{}%", place.x, place.y)
 }
 
-/// Dimmed while the run has not started, or while another agent is picked.
 fn is_node_dimmed(focus: Option<&str>, id: &str, status: RunStatus) -> bool {
     let is_other_picked = focus.is_some_and(|focus| focus != id);
     let is_idle_run = status == RunStatus::Idle;
@@ -297,8 +291,6 @@ fn Edge(
     view! { <span aria-hidden="true" style=spec.style class=class></span> }
 }
 
-/// A dot goes out along the edge when a call starts and comes back when it
-/// ends. Both stop under a node, so nothing is left to clean.
 #[component]
 fn CallDots(run: Signal<RunSnapshot>, id: String) -> impl IntoView {
     let status_id = id.clone();
@@ -307,7 +299,6 @@ fn CallDots(run: Signal<RunSnapshot>, id: String) -> impl IntoView {
     let order = run.with_untracked(|run| order_of(run, &id, tool));
     let style = dot_style_of(tool, order);
     let way = Memo::new(move |_| dot_way_of(status.get()));
-    // Each way is its own element in React: turning back mounts a new dot.
     let dot = move || {
         way.get().map(|way| {
             let class = cn(&[DOT, dot_way_class_of(way)]);
@@ -417,9 +408,6 @@ fn tool_node_of(
     .into_any()
 }
 
-/// The agents and the tools they call, placed by shares of the stage, so
-/// nothing is measured and the graph follows the width of its panel. An
-/// edge draws itself when it is first used.
 #[component]
 pub fn Graph(
     #[prop(into)] run: Signal<RunSnapshot>,

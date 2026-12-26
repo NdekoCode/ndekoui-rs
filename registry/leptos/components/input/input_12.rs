@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A domain ending written inside the field after the name.
 #[component]
 pub fn Input12() -> impl IntoView {
     view! {

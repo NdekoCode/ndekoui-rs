@@ -43,7 +43,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A primary line slides under the active tab along a hairline.
 #[component]
 pub fn Tabs04() -> impl IntoView {
     let tabs = move || {

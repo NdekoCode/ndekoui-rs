@@ -3,7 +3,6 @@ use ndekoui_leptos::icons::CheckIcon;
 
 use crate::components::ui::badge::{Badge, BadgeVariant};
 
-/// An outline badge with a success check.
 #[component]
 pub fn Badge07() -> impl IntoView {
     view! {

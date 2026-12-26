@@ -3,7 +3,6 @@ use ndekoui_leptos::icons::ZapIcon;
 
 use crate::components::ui::badge::Badge;
 
-/// A badge with a dimmed icon before its label.
 #[component]
 pub fn Badge03() -> impl IntoView {
     view! {

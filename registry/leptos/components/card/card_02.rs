@@ -26,7 +26,6 @@ use super::parts::sample_note::SampleNote;
 use super::parts::ticket::{TearDirection, TearLine, ticket_mask_of, ticket_outline_filter};
 use super::parts::use_card_demo::use_card_demo;
 
-/// One service a receipt offers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ReceiptService {
     pub id: &'static str,
@@ -35,8 +34,6 @@ pub struct ReceiptService {
     pub price: f64,
 }
 
-/// A receipt is a draft until Start project is pressed, and confirmed once
-/// the start went through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReceiptStatus {
     Draft,
@@ -46,8 +43,6 @@ pub enum ReceiptStatus {
 
 const TEAR: &str = "absolute inset-x-3 top-0";
 
-/// Under 18rem the status goes under the reference, so the client and the
-/// reference keep the whole width.
 const HEAD: &str = "bg-card grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-t-xl px-5 pt-5 pb-4 @2xs:grid-cols-[auto_minmax(0,1fr)_auto]";
 
 const HEAD_TEXT: &str = "col-start-2 truncate @max-2xs:whitespace-normal";
@@ -71,8 +66,6 @@ const CLIENT: &str = "Halden Works";
 
 const START_MS: u64 = 900;
 
-/// Long enough for the start to go through and for the confirmed receipt
-/// to be read.
 const CONFIRMED_HOLD_MS: f64 = 3100.0;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
@@ -152,8 +145,6 @@ fn morph_state_of(status: ReceiptStatus) -> MorphState {
     }
 }
 
-/// Moves the focus to the control after `event`'s own: Start project,
-/// which stays when Edit hides.
 fn focus_next_control(event: &ev::MouseEvent) {
     let Some(target) = event.current_target() else {
         return;
@@ -170,7 +161,6 @@ fn focus_next_control(event: &ev::MouseEvent) {
     let _ = next.focus();
 }
 
-/// One service of the receipt, ticked in or left out.
 #[component]
 fn ServiceLine(
     service: ReceiptService,
@@ -207,7 +197,6 @@ fn ServiceLine(
     }
 }
 
-/// Draft or Confirmed, one badge becoming the other.
 #[component]
 fn StatusBadge(status: Signal<ReceiptStatus>) -> impl IntoView {
     let is_confirmed = move || status.get() == ReceiptStatus::Confirmed;
@@ -227,31 +216,19 @@ fn StatusBadge(status: Signal<ReceiptStatus>) -> impl IntoView {
     }
 }
 
-/// A receipt cut like a ticket: the client, the services to tick, and the
-/// total, with Start project at its foot. Started, the lines lock until
-/// Edit takes it back to a draft.
 #[component]
 fn ServiceReceipt(
     #[prop(into)] client: String,
-    /// What the receipt is for, with its number.
-    #[prop(into)]
-    reference: String,
+    #[prop(into)] reference: String,
     services: Vec<ReceiptService>,
     #[prop(into)] selected_ids: Signal<Vec<&'static str>>,
     on_selected_change: Callback<(&'static str, bool)>,
     #[prop(into)] status: Signal<ReceiptStatus>,
     on_start: Callback<()>,
-    /// Back to a draft, to change the selection after the start.
     on_edit: Callback<()>,
-    /// Says the prices are made up. Leave it out for real prices.
-    #[prop(into, optional)]
-    note: Option<String>,
-    /// The service line a demonstration ticks, shown held down.
-    #[prop(into, optional)]
-    pressed_service_id: Signal<Option<&'static str>>,
-    /// Shows Start project held down.
-    #[prop(into, optional)]
-    is_start_pressed: Signal<bool>,
+    #[prop(into, optional)] note: Option<String>,
+    #[prop(into, optional)] pressed_service_id: Signal<Option<&'static str>>,
+    #[prop(into, optional)] is_start_pressed: Signal<bool>,
 ) -> impl IntoView {
     let title_id = use_id();
     let service_count = services.len();
@@ -411,7 +388,6 @@ fn first_selection() -> Vec<&'static str> {
     vec!["design", "build"]
 }
 
-/// Keeps `service_id` among the ticked services, or leaves it out.
 fn with_service(selected_ids: &mut Vec<&'static str>, service_id: &'static str, is_selected: bool) {
     selected_ids.retain(|selected_id| *selected_id != service_id);
     if is_selected {
@@ -429,9 +405,6 @@ fn announcement_of(status: ReceiptStatus, total: f64, count: usize) -> String {
     summary
 }
 
-/// A service receipt cut like a ticket: tick the services, read the total,
-/// start the project. The demonstration ticks two services, unticks one
-/// and starts the project.
 #[component]
 pub fn Card02() -> impl IntoView {
     let selected_ids = RwSignal::new(first_selection());

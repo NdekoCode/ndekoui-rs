@@ -11,8 +11,6 @@ const CALENDAR_BUTTON: &str = "text-muted-foreground data-hovered:bg-foreground/
 
 const POPOVER: &str = "surface-raised z-50 origin-(--trigger-anchor-point) rounded-xl p-2 outline-none transition-[opacity,scale] duration-150 ease-(--ease-out-strong) data-entering:scale-95 data-entering:opacity-0 data-exiting:scale-95 data-exiting:opacity-0 data-exiting:duration-100";
 
-/// A day, typed in the field or picked in a calendar that opens from the
-/// button inside it.
 #[component]
 pub fn Input41() -> impl IntoView {
     view! {

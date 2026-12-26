@@ -16,17 +16,10 @@ const HOST_CLASS: &str = "[container-type:size] pointer-events-none absolute ins
 
 const QUIET_DOT: &str = "radial-gradient(circle at center, color-mix(in oklab, var(--foreground) 22%, transparent) 1px, transparent 1.5px)";
 
-/// A lit dot is the hue, and a little larger than the quiet dot it covers.
 const LIT_DOT: &str = "radial-gradient(circle at center, currentColor 1.75px, transparent 2.25px)";
 
-/// The light: the lit dots show in full at its heart and not at all at its
-/// edge.
 const LIGHT_MASK: &str = "radial-gradient(closest-side, black, rgb(0 0 0 / 0.85) 30%, rgb(0 0 0 / 0.4) 62%, transparent)";
 
-/// The light is a masked window that a transform carries across the box,
-/// and the lit dots inside it are carried back by the opposite transform,
-/// so they stay on the grid. Both follow two numbers, the place of the
-/// light in hundredths of the box, so moving the light repaints nothing.
 const LIGHT_SHIFT: &str = "calc(var(--spot-x) * 1cqw) calc(var(--spot-y) * 1cqh)";
 
 const DOTS_SHIFT: &str = "calc(var(--spot-x) * -1cqw) calc(var(--spot-y) * -1cqh)";
@@ -37,17 +30,12 @@ const WALK_EASE: &str = "cubic-bezier(0.45, 0, 0.55, 1)";
 
 const FOLLOW_EASE: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// Milliseconds from one waypoint to the next. The glide lasts as long, so
-/// the light never stops.
 const WALK_STEP_MS: u64 = 3200;
 
-/// The glide to a waypoint lasts a whole step.
 const WALK_GLIDE_MS: f64 = 3200.0;
 
 const FOLLOW_MS: f64 = 220.0;
 
-/// The round the light walks while no pointer leads it. The first one is
-/// where it rests.
 const WAYPOINTS: [Aim; 5] = [
     Aim { x: 0.5, y: 0.4 },
     Aim { x: 0.72, y: 0.32 },
@@ -99,8 +87,6 @@ fn lit_dots_of(radius: f64, pitch: f64) -> String {
     )
 }
 
-/// A dot grid where a soft light follows the pointer, with a button that
-/// steps the hue.
 #[component]
 pub fn Background04() -> impl IntoView {
     let cycle = use_hue_cycle();
@@ -115,28 +101,13 @@ pub fn Background04() -> impl IntoView {
     }
 }
 
-/// A quiet grid of dots and a soft light that lifts the dots under it into
-/// the hue. The light follows the pointer, and walks a slow round while no
-/// pointer leads it. It is all CSS: the light moves by a transform, on a
-/// transition, and no frame is computed. It fills its parent, which must
-/// be positioned. Under reduced motion the light rests in place.
 #[component]
 fn DotSpotlight(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    /// The dots under the light wear it.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// The distance between two dots, in pixels.
-    #[prop(default = DEFAULT_PITCH)]
-    size: f64,
-    /// The reach of the light, in pixels.
-    #[prop(default = DEFAULT_RADIUS)]
-    radius: f64,
-    /// The light follows the pointer. Without it, the light only walks its
-    /// round.
-    #[prop(default = true)]
-    interactive: bool,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(default = DEFAULT_PITCH)] size: f64,
+    #[prop(default = DEFAULT_RADIUS)] radius: f64,
+    #[prop(default = true)] interactive: bool,
 ) -> impl IntoView {
     let host = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();

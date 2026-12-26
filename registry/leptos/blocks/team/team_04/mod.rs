@@ -139,7 +139,6 @@ fn activity_of(selected_id: Option<&str>) -> Vec<Activity> {
     picked.copied().collect()
 }
 
-/// A second press on the picked member shows everyone again.
 fn toggled_of(current: Option<&'static str>, member_id: &'static str) -> Option<&'static str> {
     if current == Some(member_id) {
         return None;
@@ -147,7 +146,6 @@ fn toggled_of(current: Option<&'static str>, member_id: &'static str) -> Option<
     Some(member_id)
 }
 
-/// The way back to everyone, present while someone is picked.
 fn clear_items_of(has_selection: bool) -> Vec<&'static str> {
     if has_selection {
         return vec![CLEAR_KEY];
@@ -169,7 +167,6 @@ fn period_item_of(period: &Period) -> impl IntoView {
     }
 }
 
-/// One figure of the week, sliding as the period changes.
 #[component]
 fn Figure(
     label: &'static str,
@@ -186,7 +183,6 @@ fn Figure(
     }
 }
 
-/// The team's name and purpose, its faces and its actions.
 #[component]
 fn TeamHead() -> impl IntoView {
     let rest_count = MEMBERS.len() - FACE_COUNT;
@@ -230,7 +226,6 @@ fn TeamHead() -> impl IntoView {
     }
 }
 
-/// The figures of the week, with the period they count.
 #[component]
 fn Figures(period: RwSignal<Period>) -> impl IntoView {
     let figures = Signal::derive(move || figures_of(period.get()));
@@ -251,7 +246,6 @@ fn Figures(period: RwSignal<Period>) -> impl IntoView {
         };
         period.set(picked);
     });
-    // Built inside the group, so each item finds it.
     let items = move || {
         let items = PERIODS.iter().map(period_item_of);
         items.collect_view()
@@ -279,7 +273,6 @@ fn Figures(period: RwSignal<Period>) -> impl IntoView {
     }
 }
 
-/// The title of the activity, swapping with a blur as the pick changes.
 #[component]
 fn TitleRow(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -294,7 +287,6 @@ fn TitleRow(text: String, presence: PresenceRow, motion: Signal<PresenceMotion>)
     }
 }
 
-/// The way back to everyone's activity, shown while someone is picked.
 #[component]
 fn ClearRow(
     presence: PresenceRow,
@@ -318,7 +310,6 @@ fn ClearRow(
     }
 }
 
-/// The activity of the team, or of the member picked.
 #[component]
 fn ActivityPanel(selected_id: RwSignal<Option<&'static str>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -353,9 +344,6 @@ fn ActivityPanel(selected_id: RwSignal<Option<&'static str>>) -> impl IntoView {
     }
 }
 
-/// A team's page: its figures for the week, its members with the time they
-/// tracked, and what they did lately, for everyone or for the member
-/// picked.
 #[component]
 pub fn Team04() -> impl IntoView {
     let members_title_id = use_id();

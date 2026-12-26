@@ -130,8 +130,6 @@ fn value_of(value: MergeMethod) -> impl IntoView + use<> {
     }
 }
 
-/// A merge button whose menu picks the method, and the label resizes to the
-/// choice.
 #[component]
 pub fn Button40() -> impl IntoView {
     let method: RwSignal<MergeMethod> = RwSignal::new(MergeMethod::Merge);
@@ -182,7 +180,6 @@ pub fn Button40() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     method: MergeMethod,

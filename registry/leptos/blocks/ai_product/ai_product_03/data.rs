@@ -16,7 +16,6 @@ impl LeadStatus {
         }
     }
 
-    /// Where the status sorts: new, then contacted, then qualified.
     pub fn order(self) -> u8 {
         match self {
             Self::New => 0,
@@ -59,14 +58,10 @@ pub struct Lead {
     pub city: &'static str,
     pub status: LeadStatus,
     pub owner: &'static str,
-    /// What the agent finds out. The table shows it once the agent has
-    /// landed it.
     pub email: &'static str,
     pub employees: u32,
 }
 
-/// Invented people at invented companies. The addresses use a reserved
-/// domain.
 pub static LEADS: [Lead; 16] = [
     Lead {
         id: "ilunga",
@@ -230,7 +225,6 @@ pub static LEADS: [Lead; 16] = [
     },
 ];
 
-/// The leads the agent works through, in order.
 pub const PASS_IDS: [&str; 6] = [
     "ilunga",
     "mukendi",
@@ -250,7 +244,6 @@ pub const AGENT: Agent = Agent {
     series: SeriesSlot::Three,
 };
 
-/// The owner with `id`, or the first owner when none has it.
 pub fn owner_of(id: &str) -> &'static Owner {
     let found = OWNERS.iter().find(|candidate| candidate.id == id);
     found.unwrap_or(&OWNERS[0])

@@ -41,7 +41,6 @@ use super::parts::focus_later::focus_later;
 use super::parts::keyed_height::KeyedHeight;
 use super::parts::tool_tile::{ToolTile, ToolTileSize};
 
-/// Where the monitor stands, as a person reads it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum MonitorMode {
     Idle,
@@ -109,14 +108,11 @@ const WAITING_TINT: &str = "background-color:color-mix(in oklab, var(--warning) 
 const FAILED_TINT: &str =
     "background-color:color-mix(in oklab, var(--destructive) 12%, transparent)";
 
-/// A ticking duration keeps its width, so nothing beside it shifts ten
-/// times a second.
 const TICKING_TIME: &str = "inline-block min-w-8";
 
 const MONITOR: &str =
     "bg-card hairline-ring ring-border relative rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The fold toggle, which keeps the focus when a control beside it leaves.
 const TOGGLE_SELECTOR: &str = "[data-monitor-toggle]";
 
 fn monitor_mode_of(status: RunStatus, is_paused: bool) -> MonitorMode {
@@ -155,7 +151,6 @@ fn is_finished_call(call: &ToolCall) -> bool {
     matches!(call.status, CallStatus::Done | CallStatus::Failed)
 }
 
-/// The step the agent is on: the last one still open.
 fn current_call_of(calls: &[ToolCall]) -> Option<ToolCall> {
     let open = calls.iter().rfind(|call| is_open_call(call));
     open.cloned()
@@ -190,22 +185,15 @@ fn lower_first(text: &str) -> String {
     format!("{lowered}{rest}")
 }
 
-/// A step on the strip.
 #[derive(Clone, Debug, PartialEq)]
 struct StripPart {
     key: String,
-    /// Where the part starts on the strip and how much of it is its own,
-    /// both from 0 to 1.
     start: f64,
     share: f64,
     is_open: bool,
-    /// Its colour or its hatch, as inline style.
     look: String,
 }
 
-/// The strip is drawn one step ahead and travels there at a constant
-/// speed, so one transition plays per step and no part is ever laid out
-/// again. `GROW` below lasts exactly as long.
 const GROW_STEP_MS: u32 = 1000;
 
 const MIN_PART_SHARE: f64 = 0.012;
@@ -219,8 +207,6 @@ const PART_FRAME: &str = "absolute inset-0 translate-x-(--part-at) overflow-hidd
 
 const PART_FILL: &str = "absolute inset-0 translate-x-(--fill-at)";
 
-/// Without motion nothing travels, so nothing is drawn ahead of the
-/// present.
 fn lead_of(is_ticking: bool, should_reduce_motion: bool) -> f64 {
     if should_reduce_motion {
         return 0.0;
@@ -263,8 +249,6 @@ fn is_gate_call(call: &ToolCall, approvals: &[ApprovalRequest]) -> bool {
     approvals.iter().any(|approval| approval.id == call.id)
 }
 
-/// A step that waited on a person keeps its hatch after the decision: the
-/// wait stays in the history.
 fn part_look_of(
     call: &ToolCall,
     approvals: &[ApprovalRequest],
@@ -297,9 +281,6 @@ fn last_moment_of(calls: &[ToolCall], reach: f64) -> f64 {
     last.unwrap_or(reach)
 }
 
-/// Where the strip stops: the present while the agent works, the end of its
-/// last step once it rests. A run that ended keeps the times it was given,
-/// which can be far from the clock of the page.
 fn strip_end_of(calls: &[ToolCall], reach: f64, is_ticking: bool) -> f64 {
     if is_ticking {
         return reach;
@@ -307,9 +288,6 @@ fn strip_end_of(calls: &[ToolCall], reach: f64, is_ticking: bool) -> f64 {
     last_moment_of(calls, reach)
 }
 
-/// Every step sits where it happened in time. While the run fits in the
-/// window, a finished part never moves and the open one only grows; a
-/// longer run takes the whole strip and every part gives way.
 fn strip_parts_of(
     calls: &[ToolCall],
     approvals: &[ApprovalRequest],
@@ -344,11 +322,6 @@ fn strip_parts_of(
     parts
 }
 
-/// A part is a window on the strip with its fill behind it: the window ends
-/// where the part ends and the fill starts where it starts, so only what
-/// both cover shows. The places are custom properties read by a class: a
-/// place written inline would win over the starting style a part is born
-/// from.
 fn frame_style_of(part: &StripPart) -> String {
     let end = part.start + part.share;
     let offset = (end - 1.0) * 100.0;
@@ -370,8 +343,6 @@ fn boundary_style_of(part: &StripPart) -> String {
     format!("transform:translateX({along})")
 }
 
-/// A step that is open starts from nothing, so it is seen growing from its
-/// first frame.
 fn frame_birth_of(is_open: bool) -> &'static str {
     if is_open {
         return "starting:translate-x-(--part-born)";
@@ -475,7 +446,6 @@ fn cost_of(agent: &RunAgent) -> f64 {
     agent.cost_usd.unwrap_or(0.0)
 }
 
-/// What the monitor shows below its toggle: the bar or the whole card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Look {
     Bar,
@@ -508,7 +478,6 @@ fn expanded_of(is_folded: bool) -> String {
     is_expanded.to_string()
 }
 
-/// What the agent is on, kept whole so a step that leaves keeps its look.
 #[derive(Clone, Debug, PartialEq)]
 struct StepView {
     key: String,
@@ -529,7 +498,6 @@ fn step_key_of(
     format!("{current_key}-{pending_key}-{}", mode.name())
 }
 
-/// The step that waits on a person, and the request it waits on.
 #[derive(Clone, Debug, PartialEq)]
 struct Ask {
     call: ToolCall,
@@ -553,9 +521,6 @@ fn first_agent_of(run: &RunSnapshot) -> RunAgent {
     first.clone()
 }
 
-/// A coding agent at work, watched as it goes: its step, the request it
-/// waits on, a strip of its steps in time and the ones it finished. Pause,
-/// stop or fold it.
 #[component]
 pub fn Agent07() -> impl IntoView {
     let session = use_session::<Div, _, _>(session_config());
@@ -611,13 +576,9 @@ pub fn Agent07() -> impl IntoView {
     }
 }
 
-/// An agent at work, watched as it goes. The demonstration always passes
-/// every option, so the ones it never sets are left out.
 #[component]
 fn AgentMonitor(
     agent: Signal<RunAgent>,
-    /// The agent's steps in order. An approval that gates a step shares
-    /// its id.
     calls: Signal<Vec<ToolCall>>,
     status: Signal<RunStatus>,
     approvals: Signal<Vec<ApprovalRequest>>,
@@ -626,10 +587,7 @@ fn AgentMonitor(
     on_stop: Callback<()>,
     on_allow: Callback<String>,
     on_deny: Callback<String>,
-    /// How much time the strip spans from the first step. While the run
-    /// fits in it a finished part never moves and the open one only grows.
     window_ms: f64,
-    /// Shows Allow held down, for a demonstration that presses it.
     is_allow_pressed: Signal<bool>,
 ) -> impl IntoView {
     let is_folded = RwSignal::new(false);
@@ -739,8 +697,6 @@ fn AgentMonitor(
     .into_any()
 }
 
-/// The words of the bar after the name: the step and its time, or where
-/// the agent stands.
 fn bar_step_of(current: Option<ToolCall>, mode: MonitorMode, is_ticking: Signal<bool>) -> AnyView {
     let Some(call) = current else {
         let word = lower_first(mode.word());
@@ -761,7 +717,6 @@ fn bar_step_of(current: Option<ToolCall>, mode: MonitorMode, is_ticking: Signal<
     .into_any()
 }
 
-/// The monitor folded into one line.
 #[component]
 fn MonitorBar(
     presence: PresenceRow,
@@ -791,7 +746,6 @@ fn MonitorBar(
     }
 }
 
-/// A control as an icon, named by its tooltip.
 #[component]
 fn IconAction(
     #[prop(into)] label: Signal<String>,
@@ -812,8 +766,6 @@ fn IconAction(
     }
 }
 
-/// The whole monitor: the agent, its step and spend, the request it waits
-/// on, the strip of its steps and the ones it finished.
 #[component]
 fn MonitorCard(
     body_id: String,
@@ -948,7 +900,6 @@ fn MonitorCard(
     .into_any()
 }
 
-/// The line over the step's title: the request, or the tool and its time.
 fn step_line_of(
     agent_name: &str,
     current: &ToolCall,
@@ -971,8 +922,6 @@ fn step_line_of(
     .into_any()
 }
 
-/// What the agent is on: the step that runs, the request that waits, or a
-/// line on where it stands.
 fn step_identity_of(step: StepView) -> AnyView {
     let Some(current) = step.current else {
         let summary = summary_of(step.mode, step.finished_count);
@@ -996,16 +945,12 @@ fn step_identity_of(step: StepView) -> AnyView {
     .into_any()
 }
 
-/// A step, entering, at rest or leaving.
 #[component]
 fn StepRow(step: StepView, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
     view! { <div style=move || presence.style() node_ref=presence.node()>{step_identity_of(step)}</div> }
 }
 
-/// The figure of the monitor: what the agent has spent. It stays in place
-/// while the steps change beside it, so it rolls once each time a step
-/// ends, and a last time when the run does.
 #[component]
 fn MonitorFigure(usd: Signal<f64>, is_ended: Signal<bool>) -> impl IntoView {
     let note = move || cost_note_of(is_ended.get());
@@ -1017,7 +962,6 @@ fn MonitorFigure(usd: Signal<f64>, is_ended: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// The command a step asks to run, with Allow and Deny.
 #[component]
 fn AskRow(
     ask: Ask,
@@ -1074,7 +1018,6 @@ fn AskRow(
     .into_any()
 }
 
-/// The steps the agent finished, the newest first.
 #[component]
 fn FinishedSteps(calls: Signal<Vec<ToolCall>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -1103,7 +1046,6 @@ fn FinishedSteps(calls: Signal<Vec<ToolCall>>) -> impl IntoView {
     }
 }
 
-/// A finished step, entering or leaving.
 #[component]
 fn FinishedStep(
     call: ToolCall,
@@ -1134,7 +1076,6 @@ fn FinishedStep(
     }
 }
 
-/// The steps of the agent along time, each in its colour, a wait hatched.
 #[component]
 fn TimeStrip(
     calls: Signal<Vec<ToolCall>>,
@@ -1179,8 +1120,6 @@ fn TimeStrip(
     }
 }
 
-/// A part of the strip: a window that ends where the step ends, and the
-/// fill behind it that starts where it starts.
 #[component]
 fn StripFrame(
     fallback: StripPart,
@@ -1206,7 +1145,6 @@ fn StripFrame(
     }
 }
 
-/// The line between a part and the one before it.
 #[component]
 fn StripBoundary(
     fallback: StripPart,
@@ -1232,8 +1170,6 @@ const COMMAND: &str = "pnpm test checkout.spec.ts --repeat 20";
 
 const CODER_ID: &str = "coder";
 
-/// The run takes about seventeen seconds with its approval, so every step
-/// fits in a strip that never moves.
 const WINDOW_MS: f64 = 18_000.0;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
@@ -1317,7 +1253,6 @@ fn agent_status(status: AgentState) -> RunEvent {
     agent_updated(patch)
 }
 
-/// What the monitor shows, as the script and the person move it.
 #[derive(Clone, Debug, PartialEq)]
 struct MonitorState {
     run: RunSnapshot,
@@ -1353,8 +1288,6 @@ fn with_events(state: &MonitorState, events: Vec<RunEvent>, now: f64) -> Monitor
     }
 }
 
-/// The time spent paused is not the step's: its start moves forward by as
-/// much when the agent resumes.
 fn with_resume(state: &MonitorState, now: f64) -> MonitorState {
     let resumed = MonitorState {
         is_paused: false,
@@ -1451,7 +1384,6 @@ fn apply_at(state: &MonitorState, action: &MonitorAction, now: f64) -> MonitorSt
     }
 }
 
-/// Times are stamped when an action lands, as a backend would stream it.
 fn reducer(state: &MonitorState, action: &MonitorAction) -> MonitorState {
     apply_at(state, action, now_ms())
 }
@@ -1468,8 +1400,6 @@ fn is_gate_decided(state: &MonitorState) -> bool {
     !is_waiting
 }
 
-/// The agent's steps wait while a person paused it, and for good once the
-/// run is stopped.
 fn is_held(state: &MonitorState) -> bool {
     let is_stopped = state.run.status == RunStatus::Cancelled;
     state.is_paused || is_stopped

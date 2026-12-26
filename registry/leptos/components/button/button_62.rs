@@ -24,8 +24,6 @@ fn locale_text(value: f64, locale: NumberLocale) -> String {
     format.format(value)
 }
 
-/// Only the digits that change roll, in the direction of the change, when the
-/// watch count goes up or down.
 #[component]
 pub fn Button62() -> impl IntoView {
     let is_watching = RwSignal::new(false);

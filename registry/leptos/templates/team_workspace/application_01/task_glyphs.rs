@@ -21,7 +21,6 @@ fn pie_dash_of(share: f64) -> String {
     format!("{filled_text} {circumference_text}")
 }
 
-/// A ring with a pie that fills as the work moves on.
 #[component]
 fn StartedShape(share: f64) -> impl IntoView {
     view! {
@@ -76,7 +75,6 @@ fn glyph_style_of(status: StatusId) -> String {
     format!("color:{color}")
 }
 
-/// The shape and color of a status.
 #[component]
 pub fn StatusGlyph(#[prop(into)] status: Signal<StatusId>) -> impl IntoView {
     view! {
@@ -92,7 +90,6 @@ pub fn StatusGlyph(#[prop(into)] status: Signal<StatusId>) -> impl IntoView {
     }
 }
 
-/// One bar of the priority glyph: where it stands and how tall it is.
 struct PriorityBar {
     x: f64,
     height: f64,
@@ -184,7 +181,6 @@ fn priority_shape_of(priority: PriorityId) -> AnyView {
     view! { <g fill="currentColor">{drawn}</g> }.into_any()
 }
 
-/// The bars of a priority, or the urgent mark.
 #[component]
 pub fn PriorityGlyph(
     #[prop(into)] priority: Signal<PriorityId>,
@@ -211,7 +207,6 @@ fn type_glyph_of(kind: IssueTypeId) -> AnyView {
     }
 }
 
-/// The small colored plate that tells a task's type.
 #[component]
 pub fn IssueTypeGem(kind: IssueTypeId) -> impl IntoView {
     let meta = issue_type_of(kind);
@@ -228,7 +223,6 @@ pub fn IssueTypeGem(kind: IssueTypeId) -> impl IntoView {
     }
 }
 
-/// Tells that someone tracks time on the task right now.
 #[component]
 pub fn LivePill(person_name: &'static str) -> impl IntoView {
     let spoken = format!(", {person_name} is tracking time on it");
@@ -241,7 +235,6 @@ pub fn LivePill(person_name: &'static str) -> impl IntoView {
     }
 }
 
-/// How many of the task's sub-tasks are done.
 #[component]
 pub fn SubTaskCountTag(count: SubTaskCount) -> impl IntoView {
     let fraction = format!("{}/{}", count.done, count.total);
@@ -254,7 +247,6 @@ pub fn SubTaskCountTag(count: SubTaskCount) -> impl IntoView {
     }
 }
 
-/// A person's face.
 #[component]
 pub fn PersonAvatar(person: Person, #[prop(optional)] class: &'static str) -> impl IntoView {
     let classes = cn(&["size-5 text-[9px]", class]);
@@ -269,7 +261,6 @@ fn stacked_avatar_of(person: Person) -> impl IntoView + use<> {
     view! { <PersonAvatar person=person class="ring-background ring-2" /> }
 }
 
-/// Up to three faces, then the count of the others.
 #[component]
 pub fn PeopleStack(people: Vec<Person>) -> impl IntoView {
     let shown_count = people.len().min(MAX_STACKED_PEOPLE);
@@ -297,7 +288,6 @@ fn label_chip_of(label: Label) -> impl IntoView + use<> {
     }
 }
 
-/// Up to two labels, then the count of the others.
 #[component]
 pub fn LabelChips(label_ids: Vec<&'static str>) -> impl IntoView {
     let labels = labels_of(&label_ids);

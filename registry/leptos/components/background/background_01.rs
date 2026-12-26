@@ -15,15 +15,11 @@ const FIELD_SHAPE: &str = "closest-side";
 const HOST_CLASS: &str =
     "pointer-events-none absolute inset-0 overflow-hidden transition-colors duration-500";
 
-/// A soft field: where it rests, how strong its hue is, and the path it
-/// drifts along.
 struct Field {
     left: &'static str,
     top: &'static str,
     width: &'static str,
     strength: f64,
-    /// Milliseconds for one round of the path. The three differ, so the
-    /// fields never drift in step.
     period_ms: f64,
     path: [&'static str; 4],
 }
@@ -78,8 +74,6 @@ fn rest_of(field: &Field) -> String {
     )
 }
 
-/// Each leg eases in and out, so a field turns at a waypoint without a
-/// corner in its path.
 fn leg_to(transform: &str) -> String {
     format!("{{\"transform\":\"{transform}\",\"easing\":\"ease-in-out\"}}")
 }
@@ -112,8 +106,6 @@ fn drifts_of(host: &Element, count: usize) -> Vec<JsValue> {
     drifts
 }
 
-/// Three fields of one hue drifting behind a band, with a button that
-/// steps the hue.
 #[component]
 pub fn Background01() -> impl IntoView {
     let cycle = use_hue_cycle();
@@ -128,25 +120,15 @@ pub fn Background01() -> impl IntoView {
     }
 }
 
-/// Up to three soft fields of one hue that drift behind content. Each is a
-/// radial gradient that fades to nothing, moved by a transform alone: no
-/// filter, and nothing repainted while they drift. It fills its parent,
-/// which must be positioned. Under reduced motion the fields rest in place.
 #[component]
 fn DriftingFields(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    /// The fields wear it at different strengths.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// How many fields drift, from 1 to 3.
-    #[prop(into, default = Signal::stored(3))]
-    count: Signal<usize>,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(into, default = Signal::stored(3))] count: Signal<usize>,
 ) -> impl IntoView {
     let host = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let loops = use_loops(host);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let reduce = should_reduce_motion.get();
         let drifting = count.get();

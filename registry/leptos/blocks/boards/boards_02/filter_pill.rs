@@ -71,8 +71,6 @@ fn hidden_label_of(count: usize) -> &'static str {
     "tasks hidden by filters"
 }
 
-/// Floats over the board while filters hide tasks, so the board itself
-/// never moves.
 #[component]
 pub fn FilterPill(
     #[prop(into)] hidden_count: Signal<usize>,

@@ -40,10 +40,8 @@ use self::search_palette::SearchPalette;
 use self::session::{DashboardAction, Decision, session};
 use self::top_bar::TopBar;
 
-/// The width of the `@3xl` container variant: under it the sidebar lives in a sheet.
 const SIDEBAR_SHEET_BELOW_REM: f64 = 48.0;
 
-/// The room left above the requests when the page jumps to them.
 const REVIEW_MARGIN_PX: f64 = 16.0;
 
 const NEEDS_YOU: &str = "[data-needs-you]";
@@ -97,13 +95,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the page, once the page has drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// Scrolls the page to the requests, a little above them, then moves the focus there without
-/// scrolling again.
 fn review_in(root: NodeRef<Div>, scroller: NodeRef<Div>, should_reduce_motion: bool) {
     let Some(scroller) = scroller.get_untracked() else {
         return;
@@ -126,10 +121,6 @@ fn review_in(root: NodeRef<Div>, scroller: NodeRef<Div>, should_reduce_motion: b
     let _ = target.focus_with_options(&focus_options);
 }
 
-/// An overview of AI agents at work: what they ran today, the requests that wait on a person,
-/// the latest activity and the month's spend, in an app shell with a sidebar, a top bar, a
-/// search palette and notifications. The round plays on its own until a person takes over;
-/// nothing calls a network.
 #[component]
 pub fn Application09() -> impl IntoView {
     let config = session();
@@ -172,8 +163,6 @@ pub fn Application09() -> impl IntoView {
         said.to_string()
     });
 
-    // The answered request leaves, and with it the button that was pressed: the focus goes to
-    // the card that holds the next one.
     let decide = Callback::new(move |(request_id, decision): (RequestId, Decision)| {
         act.run(DashboardAction::Decided(request_id, decision));
         focus_later(node_ref, NEEDS_YOU);
@@ -233,7 +222,6 @@ pub fn Application09() -> impl IntoView {
         let is_shown = is_narrow.get();
         is_shown.then(|| sidebar_of("flex-1"))
     };
-    // Built inside the page's own view, so every card sees the page's context.
     let page_view = move || {
         let current = page_id.get();
         let Some(empty) = empty_page_of(current) else {

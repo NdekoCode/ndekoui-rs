@@ -75,8 +75,6 @@ fn section_of(section: &'static Section, base_id: &str) -> impl IntoView + use<>
     }
 }
 
-/// The sections of the post, each heading carrying the id it has in the page, unique for each copy
-/// of the block.
 #[component]
 pub fn ArticleBody(base_id: String) -> impl IntoView {
     let sections = SECTIONS.iter().map(|section| section_of(section, &base_id));

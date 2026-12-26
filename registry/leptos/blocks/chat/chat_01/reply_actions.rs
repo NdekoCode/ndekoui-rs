@@ -35,8 +35,6 @@ fn copy_glyph_of(is_copied: bool) -> AnyView {
     view! { <CopyIcon class="size-3.5" /> }.into_any()
 }
 
-/// An icon action under a reply, its tooltip and its accessible name
-/// saying what it does.
 #[component]
 fn ActionButton(
     #[prop(into)] tooltip: MaybeProp<String>,
@@ -65,7 +63,6 @@ fn ActionButton(
     }
 }
 
-/// Copy the reply, or say whether it helped.
 #[component]
 pub fn ReplyActions(
     text: Signal<String>,

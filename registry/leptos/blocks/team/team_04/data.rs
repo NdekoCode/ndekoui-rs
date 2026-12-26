@@ -1,6 +1,3 @@
-//! The team, its people, its figures and what they did lately.
-
-/// Where a member stands right now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     Tracking,
@@ -9,7 +6,6 @@ pub enum Presence {
     Offline,
 }
 
-/// What a member may do in the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     Manager,
@@ -17,7 +13,6 @@ pub enum Role {
     Viewer,
 }
 
-/// The kind of an issue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IssueType {
     Task,
@@ -25,14 +20,12 @@ pub enum IssueType {
     Story,
 }
 
-/// The week the figures count.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Period {
     This,
     Last,
 }
 
-/// An issue a member works on or touched.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MemberTask {
     pub key: &'static str,
@@ -40,7 +33,6 @@ pub struct MemberTask {
     pub issue_type: IssueType,
 }
 
-/// The minutes a member tracked in each week.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Minutes {
     pub this: usize,
@@ -58,7 +50,6 @@ pub struct Member {
     pub minutes: Minutes,
 }
 
-/// What a member did to an issue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivityKind {
     Closed,
@@ -77,7 +68,6 @@ pub struct Activity {
     pub age: &'static str,
 }
 
-/// The figures of the team over one week.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TeamFigures {
     pub open_tasks: usize,

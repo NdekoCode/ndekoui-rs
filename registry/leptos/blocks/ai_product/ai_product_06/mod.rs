@@ -28,8 +28,6 @@ fn anchor_of(index: usize) -> Anchor {
     Anchor::Center
 }
 
-/// Under reduced motion nothing walks, so the shelf rests with one card
-/// open.
 fn shown_id_of(active_id: Option<AppId>, should_reduce_motion: bool) -> Option<AppId> {
     let is_idle = active_id.is_none();
     if is_idle && should_reduce_motion {
@@ -70,7 +68,6 @@ fn is_dimmed_of(shown_id: Option<AppId>, app_id: AppId) -> bool {
     has_active && is_other
 }
 
-/// The tile the arrow keys reach from the one that holds focus, if any.
 fn target_tile_of(event: &leptos::ev::KeyboardEvent) -> Option<AppId> {
     let target = event.target()?;
     let element = target.dyn_into::<Element>().ok()?;
@@ -82,9 +79,6 @@ fn target_tile_of(event: &leptos::ev::KeyboardEvent) -> Option<AppId> {
     Some(next.id)
 }
 
-/// Whether focus leaves for an element outside the row. A click on a
-/// button that takes no focus (Safari) leaves no next element: the card
-/// stays for it.
 fn is_focus_leaving(event: &leptos::ev::FocusEvent) -> bool {
     let Some(next) = event.related_target() else {
         return false;
@@ -102,10 +96,6 @@ fn is_focus_leaving(event: &leptos::ev::FocusEvent) -> bool {
     !is_still_inside
 }
 
-/// A shelf of the apps an agent can use: pointing at an app, focusing it or
-/// pressing it lifts its tile and opens a card that says what the agent
-/// does with it, with a button that connects it; arrow keys walk the
-/// shelf.
 #[component]
 pub fn AiProduct06() -> impl IntoView {
     let active_id = RwSignal::new(None::<AppId>);

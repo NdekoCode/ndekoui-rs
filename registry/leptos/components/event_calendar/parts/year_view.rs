@@ -1,5 +1,3 @@
-//! Twelve compact months. Days with events are tinted by how busy they are; today is filled.
-
 use std::collections::HashMap;
 
 use leptos::ev;
@@ -25,7 +23,6 @@ const YEAR_DAY: &str = concat!(
     "data-selected:ring-[1.5px] data-selected:ring-primary-ink",
 );
 
-/// Busier days take a deeper tint of the brand: one event, two, three or more.
 const DENSITY_CLASSES: [&str; 4] = [
     "",
     "bg-primary/[0.09]",
@@ -42,7 +39,6 @@ const LEGEND: [(&str, &str); 4] = [
 
 const MONTHS_PER_YEAR: i32 = 12;
 
-/// 4 January 1970, a Sunday.
 const REFERENCE_SUNDAY_DAYS: i64 = 3;
 
 fn density_class_of(count: usize) -> &'static str {
@@ -81,7 +77,6 @@ fn aria_pressed_of(is_selectable: bool, is_selected: bool) -> Option<&'static st
     Some("false")
 }
 
-/// The weekday initials of a week, from the day it starts on.
 fn weekday_initials() -> impl IntoView {
     let reference_sunday = start_of(CalendarDate::from_days_since_epoch(REFERENCE_SUNDAY_DAYS));
     (0..7)
@@ -96,7 +91,6 @@ fn weekday_initials() -> impl IntoView {
         .collect_view()
 }
 
-/// What a day of the year needs to draw itself.
 #[derive(Clone, Copy)]
 struct YearDayContext {
     roving: RovingDay,
@@ -212,20 +206,13 @@ fn year_legend() -> impl IntoView {
     }
 }
 
-/// Twelve compact months. Days with events are tinted by how busy they are; today is filled.
 #[component]
 pub fn YearView(
     #[prop(into)] current_date: Signal<Moment>,
     #[prop(into)] events: Signal<Vec<CalendarEvent>>,
-    /// Picks a day: the all-in-one calendar opens it in the day view.
-    #[prop(into)]
-    on_day_select: Callback<Moment>,
-    /// Opens a month from its name. Without it the names are plain headings.
-    #[prop(default = None)]
-    on_month_select: Option<Callback<Moment>>,
-    /// The picked day, ringed. Left out when picking a day leaves the year view.
-    #[prop(default = None)]
-    selected_day: Option<Signal<Moment>>,
+    #[prop(into)] on_day_select: Callback<Moment>,
+    #[prop(default = None)] on_month_select: Option<Callback<Moment>>,
+    #[prop(default = None)] selected_day: Option<Signal<Moment>>,
 ) -> impl IntoView {
     let year_start = Memo::new(move |_| {
         let year_start = day_of(current_date.get()).start_of_year();

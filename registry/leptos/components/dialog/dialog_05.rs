@@ -62,7 +62,6 @@ fn item_of(item: &'static FaqItem) -> impl IntoView + use<> {
     }
 }
 
-/// The title stays in place while the questions scroll under it.
 #[component]
 pub fn Dialog05() -> impl IntoView {
     let faq_items = move || {

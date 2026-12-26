@@ -27,7 +27,6 @@ fn is_cite_of(token: &AnswerToken, number: usize) -> bool {
     *token == AnswerToken::Cite(number)
 }
 
-/// A source shows under the answer once its first mark has streamed in.
 fn first_mark_of(tokens: &[AnswerToken], source: &Source) -> usize {
     let found = tokens
         .iter()
@@ -61,8 +60,6 @@ fn ink_of(is_streaming: bool, is_shown: bool) -> &'static str {
     ink.unwrap_or_default()
 }
 
-/// A numbered mark in the answer: pointing at it or focusing it lights
-/// its source, and a press pins the light.
 #[component]
 fn CitationMark(
     source: &'static Source,
@@ -99,7 +96,6 @@ fn CitationMark(
     }
 }
 
-/// A source under the answer, lit with the marks that cite it.
 #[component]
 fn SourceRow(
     source: &'static Source,
@@ -133,8 +129,6 @@ fn SourceRow(
     }
 }
 
-/// The answer, streamed word by word with its numbered marks, and the
-/// sources it cites under it.
 #[component]
 pub fn CitedAnswer(
     #[prop(into)] is_streaming: Signal<bool>,
@@ -199,8 +193,6 @@ pub fn CitedAnswer(
                         let is_last = index + 1 == shown.get();
                         is_running.get() && is_last
                     };
-                    // A word outside a stream has no class at all, as in
-                    // React, where `class` would still write an empty one.
                     view! {
                         {leading_space_of(index)}
                         <span {..custom_attribute("class", ink)}>

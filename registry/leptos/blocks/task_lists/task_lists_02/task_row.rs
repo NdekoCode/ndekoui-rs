@@ -15,14 +15,11 @@ use super::task_grid::{
 };
 use super::task_model::{due_label_of, is_overdue, task_key_of, tracker_of};
 
-/// What a row tells the list when its properties change, by task number.
 #[derive(Clone, Copy)]
 pub struct TaskRowHandlers {
     pub on_status_change: Callback<(u32, StatusId)>,
     pub on_priority_change: Callback<(u32, PriorityId)>,
     pub on_assignees_change: Callback<(u32, Vec<&'static str>)>,
-    /// The task's number, whether it is now selected, and whether the
-    /// change runs from the last task picked (Shift held).
     pub on_select: Callback<(u32, bool, bool)>,
 }
 
@@ -32,8 +29,6 @@ fn task_in(tasks: &[Task], number: u32) -> Option<Task> {
     found.cloned()
 }
 
-/// The row's task as the list has it now, or as it last was once the list
-/// drops it and the row leaves.
 fn use_live_task(tasks: Signal<Vec<Task>>, task: &Task) -> Memo<Task> {
     let first = task.clone();
     Memo::new(move |previous: Option<&Task>| {
@@ -70,7 +65,6 @@ fn row_class_of(is_selected: bool, is_tracked: bool) -> String {
     cn(&[TASK_GRID, ROW_CLASS, selected, tracked])
 }
 
-/// A Shift click on the box would select the page's text up to it.
 fn keep_text_unselected(event: &ev::MouseEvent) {
     if event.shift_key() {
         event.prevent_default();
@@ -85,7 +79,6 @@ fn title_class_of(status: StatusId) -> String {
     cn(&["truncate text-[13px]"])
 }
 
-/// The due date, in red once it has passed.
 #[component]
 fn DueDate(due: &'static str, task: Memo<Task>) -> impl IntoView {
     let tone_class = move || {
@@ -103,8 +96,6 @@ fn DueDate(due: &'static str, task: Memo<Task>) -> impl IntoView {
     }
 }
 
-/// One task: its selection box, priority, key, status, title, labels,
-/// people and due date, each changed in place.
 #[component]
 pub fn TaskRow(
     task: Task,
@@ -133,8 +124,6 @@ pub fn TaskRow(
     let change_assignees = Callback::new(move |picked: Vec<&'static str>| {
         handlers.on_assignees_change.run((number, picked));
     });
-    // The box reports only its new state, so the cell notes whether Shift
-    // was held when the press began.
     let is_range = StoredValue::new(false);
     let note_pointer = move |event: ev::MouseEvent| {
         is_range.set_value(event.shift_key());

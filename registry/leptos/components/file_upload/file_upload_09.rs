@@ -81,7 +81,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a row shows of a file.
 #[derive(Clone, PartialEq)]
 struct FileRow {
     id: String,
@@ -157,7 +156,6 @@ fn is_spreadsheet(media_type: &str, name: &str) -> bool {
     is_excel_type || is_xlsx_type || has_spreadsheet_extension
 }
 
-/// The glyph of a file, from its media type and the extension of its name.
 fn file_icon_of(media_type: &str, name: &str) -> Icon {
     let name = name.to_lowercase();
     if is_document(media_type, &name) {
@@ -194,8 +192,6 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// A zone you click or drop on that takes any file, listed under it with a
-/// glyph for its kind.
 #[component]
 pub fn FileUpload09() -> impl IntoView {
     let options = FileUploadOptions {
@@ -294,8 +290,6 @@ pub fn FileUpload09() -> impl IntoView {
     }
 }
 
-/// One file of the list with the glyph of its kind, opening its height as
-/// it comes and closing it as it goes.
 #[component]
 fn FileItem(
     file: FileRow,

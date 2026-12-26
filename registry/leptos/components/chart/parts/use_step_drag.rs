@@ -9,8 +9,6 @@ use super::format::js_round;
 use super::scale::{clamp, lerp, positions_to};
 use crate::components::hooks::use_timeouts::{Timeouts, use_timeouts};
 
-/// `Columns` share the track equally and the handle sits in the middle of one; `Edges` are the
-/// lines between columns, both ends included.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum Placement {
     #[default]
@@ -24,20 +22,16 @@ struct Sample {
     position: f64,
 }
 
-/// After the hand lets go, the handle travels as far as its speed would carry it in this time.
 const MOMENTUM_MS: f64 = 140.0;
 
-/// A hand that stopped this long before letting go carries nothing.
 const STILL_AFTER_MS: f64 = 90.0;
 
 const FIRST_COAST_MS: f64 = 36.0;
 
-/// Each position of a coast takes this much longer than the one before, so the handle slows to a stop.
 const COAST_SLOWDOWN: f64 = 1.28;
 
 const PAGE_STEP: i64 = 3;
 
-/// How much of the newest reading of the speed is kept: one sample alone is too jumpy.
 const SPEED_SMOOTHING: f64 = 0.6;
 
 fn track_of(event: &PointerEvent) -> Option<Element> {
@@ -72,9 +66,6 @@ fn key_target_of(key: &str, index: i64, last_index: i64) -> Option<i64> {
     }
 }
 
-/// A handle that moves from one position to the next under a hand: it catches on each position,
-/// it keeps going for a moment when it is flicked, and the arrow keys move it one position at a
-/// time. The track, which is the one tab stop, takes each handler.
 #[derive(Clone, Copy)]
 pub struct StepDrag {
     count: Signal<usize>,
@@ -111,7 +102,6 @@ impl StepDrag {
         }
     }
 
-    /// Goes to a position through every one on the way, each a little later than the last.
     pub fn flick_to(&self, target: i64) {
         self.timeouts.clear_all();
         let last_index = self.last_index() as f64;

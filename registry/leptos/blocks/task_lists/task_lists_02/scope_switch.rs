@@ -19,7 +19,6 @@ fn scope_tab_of(option: ScopeOption, counts: Signal<ScopeCounts>) -> impl IntoVi
     }
 }
 
-/// The tabs that show the active, done or all tasks, with their counts.
 #[component]
 pub fn ScopeSwitch(
     #[prop(into)] scope: Signal<Scope>,

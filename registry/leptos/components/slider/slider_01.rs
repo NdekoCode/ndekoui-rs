@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::label::Label;
 use crate::components::ui::slider::Slider;
 
-/// One thumb on a thin track, with a label above.
 #[component]
 pub fn Slider01() -> impl IntoView {
     let default_value = vec![25.0];

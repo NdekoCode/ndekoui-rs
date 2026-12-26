@@ -29,7 +29,6 @@ fn subtask_of(
     }
 }
 
-/// The sub-tasks of the export task, as the demos start.
 pub fn subtasks() -> Vec<Subtask> {
     vec![
         subtask_of(
@@ -133,8 +132,6 @@ fn subtask_in(subtasks: &[Subtask], subtask_id: &str) -> Option<Subtask> {
     found.cloned()
 }
 
-/// A row keeps its first sub-task: this follows the sub-task with the same
-/// id in the list, and keeps the last one once the row leaves it.
 pub fn use_subtask(subtasks: Signal<Vec<Subtask>>, subtask: &Subtask) -> Memo<Subtask> {
     let first = subtask.clone();
     Memo::new(move |previous: Option<&Subtask>| {
@@ -144,13 +141,11 @@ pub fn use_subtask(subtasks: Signal<Vec<Subtask>>, subtask: &Subtask) -> Memo<Su
     })
 }
 
-/// Whether the row's sub-task is done, as `use_subtask` follows it.
 pub fn use_done_state(subtasks: Signal<Vec<Subtask>>, subtask: &Subtask) -> Signal<bool> {
     let current = use_subtask(subtasks, subtask);
     Signal::derive(move || current.with(is_done))
 }
 
-/// The first `count` sub-tasks, as a demo that shows fewer starts.
 pub fn first_subtasks(count: usize) -> Vec<Subtask> {
     let first = subtasks().into_iter().take(count);
     first.collect()

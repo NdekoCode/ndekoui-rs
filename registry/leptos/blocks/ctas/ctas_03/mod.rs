@@ -32,9 +32,6 @@ fn spoken_line_of(state: &CtaState) -> String {
     }
 }
 
-/// A call to action on the brand surface: a work email form that sends a
-/// sign-in link, beside a sample support queue that clears itself while
-/// the visitor reads.
 #[component]
 pub fn Ctas03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -66,7 +63,6 @@ pub fn Ctas03() -> impl IntoView {
         let is_playing = is_autoplaying.get();
         has_finished && !is_playing
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let should_send = is_sending.get();
         if !should_send {

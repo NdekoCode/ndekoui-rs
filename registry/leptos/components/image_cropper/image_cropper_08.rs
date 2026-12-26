@@ -17,15 +17,12 @@ fn first_value_of(values: &[f64]) -> f64 {
     first.copied().unwrap_or_default()
 }
 
-/// `zoomLabelOf`: the zoom with one decimal at most, as `1.5x` or `2x`.
 fn zoom_label_of(zoom: f64) -> String {
     let tenths = (zoom * 10.0).round();
     let shortest = tenths / 10.0;
     format!("{shortest}x")
 }
 
-/// A cropper with a slider under it that springs the zoom to its value,
-/// and a readout of the zoom.
 #[component]
 pub fn ImageCropper08() -> impl IntoView {
     let image = use_placeholder_image();

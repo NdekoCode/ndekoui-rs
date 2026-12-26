@@ -16,7 +16,6 @@ fn place_of(tree: TreeInstance, target: &DragTarget) -> String {
     format!("position {position} in {parent_name}")
 }
 
-/// What screen readers say once `rows` land on `target`.
 pub fn move_notice_of(rows: &[TreeItemInstance], target: &DragTarget) -> String {
     let names = names_of(rows);
     let Some(first_row) = rows.first() else {
@@ -28,8 +27,6 @@ pub fn move_notice_of(rows: &[TreeItemInstance], target: &DragTarget) -> String 
     format!("Moved {names} to {parent_name}")
 }
 
-/// Only a drag from the keyboard is spoken: a drag with the pointer is
-/// already seen by the person doing it.
 pub fn drag_status_of(tree: TreeInstance) -> String {
     let state = tree.state();
     let Some(target) = state.drag_target() else {
@@ -53,7 +50,6 @@ pub fn drag_status_of(tree: TreeInstance) -> String {
     String::new()
 }
 
-/// The drag from the keyboard while there is one, else the last move.
 pub fn spoken_status_of(drag_status: String, move_notice: String) -> String {
     let is_dragging = !drag_status.is_empty();
     if is_dragging {

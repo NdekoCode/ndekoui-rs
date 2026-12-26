@@ -142,7 +142,6 @@ fn step_of(key: &str) -> i64 {
     0
 }
 
-/// The place of the focused row among `rows`, if a row has the focus.
 fn index_of_active(rows: &NodeList, active: &Element) -> Option<u32> {
     for index in 0..rows.length() {
         let Some(row) = rows.item(index) else {
@@ -155,8 +154,6 @@ fn index_of_active(rows: &NodeList, active: &Element) -> Option<u32> {
     None
 }
 
-/// The arrow keys walk the rows; Tab still reaches the buttons inside an
-/// open case.
 fn move_between_rows(event: ev::KeyboardEvent) {
     let key = event.key();
     let step = step_of(&key);
@@ -276,8 +273,6 @@ fn CaseRow(
     }
 }
 
-/// The suite's cases with the production and candidate result of each; a
-/// row opens the case under it on a narrow screen.
 #[component]
 pub fn CaseGrid(
     #[prop(into)] state: Signal<EvalState>,

@@ -31,7 +31,6 @@ fn aria_current_of(is_active: bool) -> Option<&'static str> {
     None
 }
 
-/// The one highlight of the active row. It travels from the old row to the new one.
 #[component]
 fn ActiveRowIndicator(group: TravelGroup) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -46,14 +45,11 @@ fn ActiveRowIndicator(group: TravelGroup) -> impl IntoView {
     }
 }
 
-/// The picture of a team: a gradient drawn from its name, in its colour.
 #[component]
 pub fn EntityTile(entity: &'static Entity) -> impl IntoView {
     view! { <MeshTile seed=entity.name color=entity.color class=TILE_XS /> }
 }
 
-/// A page of the sidebar: its icon, its name and the count of what waits there. The active
-/// row draws the highlight.
 #[component]
 pub fn NavRow(
     item: &'static NavItem,

@@ -20,8 +20,6 @@ fn item_of(item: &'static Question) -> impl IntoView + use<> {
     }
 }
 
-/// The plan's questions in one card, the first one open, and a person to
-/// write to below.
 #[component]
 pub fn Faq() -> impl IntoView {
     let questions = move || {

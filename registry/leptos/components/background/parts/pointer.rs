@@ -1,5 +1,3 @@
-//! Where a pointer falls inside a host, followed from the window.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -14,9 +12,6 @@ use super::math::Point;
 const TOUCH: &str = "touch";
 const POINTER_LEAVE: &str = "pointerleave";
 
-/// Where a point of the window falls inside `host`, in the pixels of its
-/// own box, or `None` when it falls outside. A host that an ancestor
-/// scales still answers in its own pixels.
 pub fn place_in(host: &HtmlElement, client_x: f64, client_y: f64) -> Option<Point> {
     let rect = host.get_bounding_client_rect();
     let width = rect.width();
@@ -41,8 +36,6 @@ pub fn place_in(host: &HtmlElement, client_x: f64, client_y: f64) -> Option<Poin
     Some(Point { x, y })
 }
 
-/// Where the centre of `element` falls inside `host`, or `None` when it
-/// falls outside.
 pub fn centre_in(host: &HtmlElement, element: &Element) -> Option<Point> {
     let rect = element.get_bounding_client_rect();
     let half_width = rect.width() / 2.0;
@@ -52,8 +45,6 @@ pub fn centre_in(host: &HtmlElement, element: &Element) -> Option<Point> {
     place_in(host, centre_x, centre_y)
 }
 
-/// What a pointer watch calls: the place inside the host on a move, and
-/// once when the pointer goes out of it.
 pub struct PointerHandlers {
     pub on_move: Box<dyn Fn(f64, f64)>,
     pub on_leave: Box<dyn Fn()>,
@@ -70,12 +61,6 @@ struct Tracked {
 
 type SharedTracked = Rc<RefCell<Tracked>>;
 
-/// Follows a pointer that can hover, from the window: content laid over a
-/// background takes the pointer events of its own box, so a listener on
-/// the background would go blind under a headline. The place is read once
-/// a frame at most, and only on a frame where the pointer moved. Dropping
-/// the watch, or `stop`, ends it and lets go of a pointer that was still
-/// over the host.
 pub struct PointerWatch {
     tracked: SharedTracked,
     on_move: Option<WindowListenerHandle>,
@@ -83,7 +68,6 @@ pub struct PointerWatch {
 }
 
 impl PointerWatch {
-    /// Starts following the pointer over `host`.
     pub fn start(host: HtmlElement, handlers: PointerHandlers) -> Self {
         let tracked = Tracked {
             host,

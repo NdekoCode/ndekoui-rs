@@ -13,13 +13,11 @@ use crate::components::ui::command::{
 };
 use crate::components::ui::kbd::Kbd;
 
-/// A control's default size, as the recipes' `CONTROL_SIZES.default`.
 const CONTROL_SIZE: &str = "h-8 px-2.5";
 
 const SEARCH_TRIGGER_LOOK: &str =
     "text-muted-foreground inline-flex w-64 cursor-pointer items-center gap-2 text-start";
 
-/// A command of the quick start group.
 struct QuickAction {
     label: &'static str,
     shortcut: &'static str,
@@ -46,7 +44,6 @@ const QUICK_ACTIONS: [QuickAction; 3] = [
 
 const DESTINATIONS: [&str; 3] = ["Go to dashboard", "Go to apps", "Go to connections"];
 
-/// Whether the key is ⌘K or Ctrl+K.
 fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -78,12 +75,9 @@ fn destination_of(destination: &'static str, on_select: Callback<String>) -> imp
     }
 }
 
-/// A search field that opens a command palette, also with ⌘K or Ctrl+K
-/// from anywhere on the page.
 #[component]
 pub fn Dialog21() -> impl IntoView {
     let is_open = RwSignal::new(false);
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let shortcut = window_event_listener(ev::keydown, move |event| {
             if !is_palette_shortcut(&event) {

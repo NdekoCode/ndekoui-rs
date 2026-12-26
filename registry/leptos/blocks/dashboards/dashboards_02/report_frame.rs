@@ -79,7 +79,6 @@ const NOTE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Under reduced motion both the swap and the note only fade, on the fade's own timing.
 const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     initial: Target {
         opacity: Some(0.0),
@@ -120,7 +119,6 @@ fn load_delay_of(is_first_load: bool) -> u64 {
     UPDATE_MS
 }
 
-/// The query asked for, and the one whose result is on screen.
 #[derive(Clone, Copy)]
 pub struct SimulatedLoad<Query: Send + Sync + 'static> {
     pub requested: RwSignal<Query>,
@@ -145,8 +143,6 @@ where
     }
 }
 
-/// Stands in for a request: the first load shows a skeleton, a later change keeps the
-/// previous result on screen until the next one arrives.
 pub fn use_simulated_load<Query>(initial_query: Query) -> SimulatedLoad<Query>
 where
     Query: Clone + PartialEq + Send + Sync + 'static,
@@ -164,14 +160,12 @@ where
     SimulatedLoad { requested, loaded }
 }
 
-/// One choice of the period switch: the tab's value and its label.
 #[derive(Clone)]
 pub struct PeriodOption {
     pub id: &'static str,
     pub label: String,
 }
 
-/// The bar above a report: its title, what it covers, and its actions.
 #[component]
 pub fn ReportToolbar(
     #[prop(into)] title: Signal<String>,
@@ -189,7 +183,6 @@ pub fn ReportToolbar(
     }
 }
 
-/// Says that a newer result is on its way while the previous one stays on screen.
 #[component]
 fn UpdatingNote(#[prop(into)] is_updating: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -211,7 +204,6 @@ fn UpdatingNote(#[prop(into)] is_updating: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// The periods of a report as a segmented switch, with a note while the new period loads.
 #[component]
 pub fn PeriodSwitch(
     label: &'static str,
@@ -270,7 +262,6 @@ fn export_label_of(is_exported: bool) -> &'static str {
     "Export CSV"
 }
 
-/// Exports the report, then says so for a moment: the icon and the label swap together.
 #[component]
 pub fn ExportButton(
     #[prop(into)] disabled: Signal<bool>,
@@ -309,7 +300,6 @@ pub fn ExportButton(
     }
 }
 
-/// The icon of the export button, entering and leaving its place.
 #[component]
 fn GlyphRow(
     glyph: &'static str,
@@ -324,7 +314,6 @@ fn GlyphRow(
     }
 }
 
-/// The label of the export button, entering and leaving its place.
 #[component]
 fn LabelRow(
     label: &'static str,
@@ -339,7 +328,6 @@ fn LabelRow(
     }
 }
 
-/// Spreadsheet apps run a cell that starts with these characters as a formula.
 fn neutralized_cell_of(value: &str) -> String {
     let starts_like_formula = value.starts_with(FORMULA_PREFIXES);
     if starts_like_formula {
@@ -359,7 +347,6 @@ fn csv_line_of(row: &[String]) -> String {
     cells.join(",")
 }
 
-/// `URL.createObjectURL(new Blob([text], { type }))`.
 fn csv_url_of(text: &str) -> Option<String> {
     let part = JsValue::from_str(text);
     let parts = Array::of1(&part);
@@ -369,7 +356,6 @@ fn csv_url_of(text: &str) -> Option<String> {
     Url::create_object_url_with_blob(&file).ok()
 }
 
-/// Builds the file in the browser and hands it to the download bar: nothing leaves the page.
 pub fn download_csv(file_name: &str, rows: &[Vec<String>]) {
     let lines: Vec<String> = rows.iter().map(|row| csv_line_of(row)).collect();
     let text = lines.join("\n");

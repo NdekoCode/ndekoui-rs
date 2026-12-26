@@ -25,8 +25,6 @@ const LINKS: [NavLinkItem; 3] = [
     },
 ];
 
-/// The logo, centred links with icons and a search that widens from its
-/// button.
 #[component]
 pub fn Navbar11() -> impl IntoView {
     let (active_label, navigate) = use_active_link("Home");

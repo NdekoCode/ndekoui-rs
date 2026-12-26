@@ -14,7 +14,6 @@ use crate::components::ui::dropdown_menu::{
 
 use super::data::{MODELS, MODES, ModeId, ModelId, mode_of, model_of};
 
-/// Both controls are drawn as key caps, the material of a key.
 const KEY: &str = "keycap-3d text-foreground h-7 gap-1.5 rounded-md px-2 text-xs";
 
 fn key_class() -> String {
@@ -50,8 +49,6 @@ fn mode_id_of_key(key: &str) -> Option<ModeId> {
     found.map(|mode| mode.id)
 }
 
-/// The menu belongs to a person. The demonstration changes the value, and
-/// the key rolls to its new name.
 #[component]
 pub fn ModelKey(
     #[prop(into)] value: Signal<ModelId>,
@@ -104,7 +101,6 @@ pub fn ModelKey(
     .into_any()
 }
 
-/// How far the agent may go on its own, picked from a menu above its key.
 #[component]
 pub fn ModeKey(
     #[prop(into)] value: Signal<ModeId>,

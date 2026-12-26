@@ -34,11 +34,8 @@ pub enum CommentStatus {
     Resolved,
 }
 
-/// Where an agent is and what it does.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Pointer {
-    /// The paragraph the agent is on, or None while it is idle and its
-    /// pointer fades.
     pub target: Option<ParagraphId>,
     pub action: &'static str,
     pub spend_usd: f64,
@@ -134,7 +131,6 @@ fn is_pending(state: &DocState, id: ChangeId) -> bool {
     change_status_of(state, id) == ChangeStatus::Pending
 }
 
-/// How many suggestions wait for a decision.
 pub fn pending_count_of(state: &DocState) -> usize {
     let pending = CHANGE_ORDER.into_iter().filter(|id| is_pending(state, *id));
     pending.count()
@@ -213,11 +209,8 @@ fn has_nothing_pending(state: &DocState) -> bool {
     pending_count_of(state) == 0
 }
 
-/// One character every tick while a suggestion types itself.
 pub const TYPE_TICK_MS: u32 = 45;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 pub fn script() -> Vec<Step> {
@@ -282,8 +275,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the document rests with one suggestion still to
-/// decide, so the tracked change reads.
 pub fn resting() -> DocState {
     let mut state = initial();
     let mut steps = script();

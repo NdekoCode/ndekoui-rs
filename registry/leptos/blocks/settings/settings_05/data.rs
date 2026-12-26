@@ -8,7 +8,6 @@ pub enum ProviderId {
 }
 
 impl ProviderId {
-    /// The provider's name in data attributes and press keys.
     pub fn value(self) -> &'static str {
         match self {
             Self::Google => "google",
@@ -30,7 +29,6 @@ pub struct Provider {
     pub id: ProviderId,
     pub name: &'static str,
     pub brand: BrandSlug,
-    /// The account the provider signs in, once it is connected.
     pub account: &'static str,
     pub status: LinkStatus,
     pub connected_since: &'static str,
@@ -49,7 +47,6 @@ pub struct SignedInDevice {
     pub id: &'static str,
     pub device: &'static str,
     pub kind: DeviceKind,
-    /// Places are invented, like everyone in the sample.
     pub place: &'static str,
     pub last_active: &'static str,
     pub is_this_device: bool,
@@ -61,10 +58,8 @@ pub const TODAY: &str = "Nov 12, 2026";
 
 pub const CODE_LENGTH: usize = 6;
 
-/// A sample setup key: the word in it says it is one.
 pub const SETUP_KEY: &str = "SAMP LE7K Q4TW DM2X";
 
-/// What an authenticator app takes when the key is pasted.
 pub const SETUP_KEY_TEXT: &str = "SAMPLE7KQ4TWDM2X";
 
 pub const PROVIDERS: [Provider; 3] = [

@@ -38,7 +38,6 @@ const ADD_BUTTON: &str = "text-muted-foreground hover:text-foreground hover:bg-f
 
 const HINT: &str = "text-muted-foreground flex flex-wrap items-center gap-1 px-0.5 text-[11px]";
 
-/// motion's own spring for a scale that names no transition.
 const SCALE_DEFAULT: Transition = Transition::Spring(SpringOptions::physical(550.0, 30.0, 1.0));
 
 const ALERT_IN: PresenceMotion = PresenceMotion {
@@ -122,8 +121,6 @@ fn is_over_of(column: &Column, count: usize) -> bool {
     over > 0
 }
 
-/// On the board the header caps its column; above the lanes it stands
-/// alone.
 fn header_shape_of(view: View) -> &'static str {
     if view == View::Board {
         return "rounded-t-xl";
@@ -145,8 +142,6 @@ fn count_tone_of(is_over: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// The count of a column: a phrase that rolls to Over by when the column
-/// has a limit, a rolling number when it has none.
 fn tally_of(column: &'static Column, count: Signal<usize>) -> AnyView {
     let value = Signal::derive(move || count.get() as f64);
     let has_limit = column.limit.is_some();
@@ -164,8 +159,6 @@ fn tally_of(column: &'static Column, count: Signal<usize>) -> AnyView {
     view! { <WordRoll text=text value=value accessible_text=spoken /> }.into_any()
 }
 
-/// The signature of the board: past its limit, the header tints and its
-/// count rolls to Over by.
 #[component]
 fn ColumnHeader(
     column: &'static Column,
@@ -222,7 +215,6 @@ fn target_tone_of(is_over: bool) -> &'static str {
     ""
 }
 
-/// A column or a cell takes a drop anywhere, even when it is empty.
 #[component]
 fn DropArea(
     id: String,
@@ -242,7 +234,6 @@ fn DropArea(
     }
 }
 
-/// Whether `card` is the card just added, read once as the card mounts.
 fn is_fresh_of(fresh_id: Signal<Option<String>>, card: &Card) -> bool {
     let is_fresh = |fresh: &Option<String>| fresh.as_ref() == Some(&card.id);
     fresh_id.with_untracked(is_fresh)
@@ -273,7 +264,6 @@ fn is_open_of(is_open: &bool) -> bool {
     *is_open
 }
 
-/// The add button, or the field that adds cards: they swap in place.
 #[component]
 fn QuickAddSlot(
     is_open: bool,
@@ -351,8 +341,6 @@ fn QuickAddSlot(
     .into_any()
 }
 
-/// Enter adds the card and keeps the field for the next one; Escape
-/// leaves.
 #[component]
 fn QuickAdd(
     column: &'static Column,
@@ -462,7 +450,6 @@ fn Lane(
     }
 }
 
-/// One lane per person: a card dropped in another lane changes hands.
 #[component]
 pub fn Swimlanes(
     #[prop(into)] cards: Signal<Vec<Card>>,

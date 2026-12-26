@@ -10,7 +10,6 @@ use crate::components::ui::tooltip::{
     TOOLTIP_GLIDE, Tooltip, TooltipHandle, TooltipPayload, TooltipTrigger, use_tooltip_handle,
 };
 
-/// Where a visit came from.
 #[derive(Clone, Copy)]
 enum Source {
     Direct,
@@ -31,7 +30,6 @@ struct Visits {
     referral: u32,
 }
 
-/// One day of the week and its visits by source.
 #[derive(Clone, Copy)]
 struct DayVisits {
     day: &'static str,
@@ -136,7 +134,6 @@ const READOUT_OFFSET: f64 = 6.0;
 
 const TOUCH: &str = "touch";
 
-/// The readout's classes: its surface, the popup transition, none while instant.
 fn readout_class() -> String {
     let parts = [READOUT_SURFACE, POPUP_TRANSITION, READOUT_INSTANT];
     parts.join(" ")
@@ -198,7 +195,6 @@ fn trigger_id_of(chart_id: &str, day: &DayVisits) -> String {
     format!("{chart_id}-{}", day.day)
 }
 
-/// One source's share of a day's bar.
 fn segment_of(day: &DayVisits, total: u32, source: &SourceEntry) -> impl IntoView + use<> {
     let count = count_of(day, source.key);
     let height = percent_of(count, total);
@@ -207,7 +203,6 @@ fn segment_of(day: &DayVisits, total: u32, source: &SourceEntry) -> impl IntoVie
     view! { <span class=class style=style></span> }
 }
 
-/// One source's row in the readout.
 fn source_row_of(day: &DayVisits, source: &SourceEntry) -> impl IntoView + use<> {
     let dot_class = cn(&["size-2 shrink-0 rounded-full", source.color_class]);
     let count = count_of(day, source.key);
@@ -222,7 +217,6 @@ fn source_row_of(day: &DayVisits, source: &SourceEntry) -> impl IntoView + use<>
     }
 }
 
-/// The date and each source's visits, for the day that opened the readout.
 fn readout_body_of(day: Option<DayVisits>) -> Option<AnyView> {
     let day = day?;
     let rows = SOURCES.iter().map(|source| source_row_of(&day, source));
@@ -244,8 +238,6 @@ fn day_bar_of(
     view! { <DayBar day=day trigger_id=trigger_id readout=readout /> }
 }
 
-/// A week's bars of visits by source, each opening the shared readout of
-/// its day, on hover, on focus and on a tap.
 #[component]
 pub fn Tooltip09() -> impl IntoView {
     let chart_id = use_id();
@@ -280,8 +272,6 @@ pub fn Tooltip09() -> impl IntoView {
     }
 }
 
-/// One day's bar: its sources stacked, its height the share of the
-/// busiest day.
 #[component]
 fn DayBar(day: DayVisits, trigger_id: String, readout: TooltipHandle<DayVisits>) -> impl IntoView {
     let pointer_type = StoredValue::new(String::new());
@@ -297,7 +287,6 @@ fn DayBar(day: DayVisits, trigger_id: String, readout: TooltipHandle<DayVisits>)
         pointer_type.set_value(kind);
     };
     let tap_trigger_id = trigger_id.clone();
-    // Base UI tooltips ignore touch, so a tap opens the readout itself.
     let open_on_tap = move |_event: ev::MouseEvent| {
         let is_tap = pointer_type.with_value(|kind| kind.as_str() == TOUCH);
         if !is_tap {

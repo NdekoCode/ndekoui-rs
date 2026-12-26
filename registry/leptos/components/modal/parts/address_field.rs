@@ -22,7 +22,6 @@ pub struct FieldChip {
 
 const COMMIT_KEYS: [&str; 5] = ["Enter", ",", ";", " ", "Tab"];
 
-/// motion's transition for a `layout` change when the element names none.
 const CHIP_SLIDE: Transition = Transition::tween(0.45, CubicBezier::new(0.4, 0.0, 0.1, 1.0));
 
 const FIELD: &str = "flex min-h-9 cursor-text items-start gap-1 p-1";
@@ -82,8 +81,6 @@ fn AddressChip(
     let presence = use_row_presence(presence, motion);
     let email = StoredValue::new(chip.email.clone());
     let first_look = chip.look;
-    // A row keeps its first item: read the look anew, and keep the last one
-    // once the chip leaves.
     let look = Memo::new(move |previous: Option<&AddressLook>| {
         let found = email.with_value(|address| chips.with(|all| look_by_email(all, address)));
         let kept = previous.copied().unwrap_or(first_look);
@@ -111,7 +108,6 @@ fn AddressChip(
     }
 }
 
-/// The chips, as one list that slides when an address comes or goes.
 #[component]
 fn ChipList(
     #[prop(into)] chips: Signal<Vec<FieldChip>>,
@@ -142,22 +138,14 @@ fn ChipList(
     }
 }
 
-/// One field for many addresses, like the To line of a mail: each address
-/// becomes a chip tinted by what sending will do with it, a pasted list
-/// fills it at once, Backspace on an empty line takes the last chip back.
 #[component]
 pub fn AddressField(
     #[prop(into)] label: String,
     #[prop(into)] chips: Signal<Vec<FieldChip>>,
     on_add: Callback<String>,
     on_remove: Callback<String>,
-    /// Enter on an empty line, or Cmd Enter at any time, sends what the
-    /// field holds.
-    #[prop(optional, into)]
-    on_submit_shortcut: Option<Callback<()>>,
-    /// Sits at the right end of the field, such as the role of the batch.
-    #[prop(optional, into)]
-    trailing: Option<ViewFn>,
+    #[prop(optional, into)] on_submit_shortcut: Option<Callback<()>>,
+    #[prop(optional, into)] trailing: Option<ViewFn>,
     #[prop(default = "name@company.com, another@company.com")] placeholder: &'static str,
     #[prop(default = "Add another address")] more_placeholder: &'static str,
     #[prop(optional, into)] described_by: MaybeProp<String>,

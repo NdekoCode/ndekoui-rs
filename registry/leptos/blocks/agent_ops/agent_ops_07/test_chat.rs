@@ -26,7 +26,6 @@ fn words_of(text: &str) -> Vec<String> {
     words.collect()
 }
 
-/// Only this text changes while the reply streams, word by word.
 #[component]
 fn StreamedReply(text: String, #[prop(into)] is_active: Signal<bool>) -> impl IntoView {
     let words = words_of(&text);
@@ -94,17 +93,13 @@ fn TurnRow(
     .into_any()
 }
 
-/// The replies are canned: nothing is sent to a model.
 #[component]
 pub fn TestChat(
     #[prop(into)] agent_name: Signal<String>,
     #[prop(into)] turns: Signal<Vec<ChatTurn>>,
     #[prop(into)] draft: Signal<String>,
     #[prop(into)] is_answering: Signal<bool>,
-    /// False while the block is off screen: the reply stops streaming until
-    /// it is back.
-    #[prop(into)]
-    is_active: Signal<bool>,
+    #[prop(into)] is_active: Signal<bool>,
     #[prop(into)] should_reduce_motion: Signal<bool>,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     on_draft_change: Callback<String>,
@@ -127,7 +122,6 @@ pub fn TestChat(
         cn(&["shrink-0", pressed_solid_of(is_send_pressed)])
     });
     let thinking_line = move || format!("{} is thinking", agent_name.get());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         turn_count.track();
         is_answering.track();

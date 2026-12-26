@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// The field is as wide as its longest option.
 #[component]
 pub fn Select10() -> impl IntoView {
     let id = use_id();

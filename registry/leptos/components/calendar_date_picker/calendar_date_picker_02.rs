@@ -14,8 +14,6 @@ fn three_days_from(today: CalendarDate) -> CalendarRange {
     CalendarRange::between(today, end)
 }
 
-/// A React Aria month to choose a range, from today to three days on at
-/// first.
 #[component]
 pub fn CalendarDatePicker02() -> impl IntoView {
     let today = clock_today();

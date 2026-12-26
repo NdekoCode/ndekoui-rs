@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// A raised notice that asks to accept or decline cookies.
 #[component]
 pub fn Banner01() -> impl IntoView {
     view! {

@@ -6,7 +6,6 @@ use crate::components::ui::collapsible::{Collapsible, CollapsibleContent};
 use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
 
-/// Checking the box opens a field below it and focuses it.
 #[component]
 pub fn Checkbox12() -> impl IntoView {
     let is_checked = RwSignal::new(false);

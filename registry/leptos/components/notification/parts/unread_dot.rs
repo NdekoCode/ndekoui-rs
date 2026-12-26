@@ -41,8 +41,6 @@ fn dot_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     }
 }
 
-/// The primary dot of an unread notification. It shrinks away when the
-/// notification is read.
 #[component]
 pub fn UnreadDot(
     #[prop(into)] is_unread: Signal<bool>,

@@ -14,10 +14,8 @@ pub const MIN_ZOOM: f64 = 0.4;
 
 pub const MAX_ZOOM: f64 = 1.6;
 
-/// Fit never enlarges past full size: a small flow stays readable instead of filling the frame.
 const FIT_MAX_ZOOM: f64 = 1.0;
 
-/// Nor does it shrink a flow until its text cannot be read: what does not fit is reached by panning.
 const FIT_MIN_ZOOM: f64 = 0.75;
 
 const FIT_MARGIN: f64 = 20.0;
@@ -26,14 +24,12 @@ const REVEAL_MARGIN: f64 = 16.0;
 
 const EASED: &str = "transform 220ms cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// A wheel that reports lines, as some mice do, moves this many pixels a line.
 const LINE_PIXELS: f64 = 16.0;
 
 const WHEEL_DOM_DELTA_LINE: u32 = 1;
 
 const WHEEL_ZOOM_RATE: f64 = 0.01;
 
-/// One wheel event never zooms by more than about a quarter.
 const WHEEL_ZOOM_LIMIT: f64 = 24.0;
 
 const NO_BOX: Rect = Rect {
@@ -70,7 +66,6 @@ fn transition_of(is_eased: bool) -> &'static str {
     "none"
 }
 
-/// How far a span has to move to sit between two edges. Its start wins when it is too long to fit.
 fn shift_of(start: f64, end: f64, min: f64, max: f64) -> f64 {
     if start < min {
         return min - start;
@@ -83,8 +78,6 @@ fn shift_of(start: f64, end: f64, min: f64, max: f64) -> f64 {
     0.0
 }
 
-/// Where the content starts along one axis of the frame: centred when it fits, at the margin when it
-/// does not, so the start of the flow is what shows.
 fn start_of(frame_size: f64, content_start: f64, content_size: f64, zoom: f64) -> f64 {
     let scaled = content_size * zoom;
     let room = frame_size - FIT_MARGIN * 2.0;
@@ -94,7 +87,6 @@ fn start_of(frame_size: f64, content_start: f64, content_size: f64, zoom: f64) -
     FIT_MARGIN - content_start * zoom
 }
 
-/// The zoom as a whole percentage.
 pub fn percent_of(zoom: f64) -> i32 {
     let percent = (zoom * 100.0).round();
     percent as i32
@@ -116,7 +108,6 @@ fn point_of(pointers: &[(i32, Point)], pointer_id: i32) -> Option<Point> {
     Some(*point)
 }
 
-/// Sets the point of a pointer, at its place when it is known, as a `Map` keeps its keys in order.
 fn set_point(pointers: &mut Vec<(i32, Point)>, pointer_id: i32, at: Point) {
     let found = pointers.iter_mut().find(|(id, _)| *id == pointer_id);
     if let Some((_, point)) = found {
@@ -133,14 +124,10 @@ fn wheel_unit_of(event: &WheelEvent) -> f64 {
     1.0
 }
 
-/// Ctrl or Cmd with the wheel, which is also how a trackpad reports a pinch.
 fn is_zoom_wheel(event: &WheelEvent) -> bool {
     event.ctrl_key() || event.meta_key()
 }
 
-/// Pan and zoom of a canvas as one transform on one plane element. The transform is written to the
-/// element, never through a signal: a drag or a pinch changes it on every frame. Only the zoom
-/// percentage is a signal, for the text that shows it.
 #[derive(Clone, Copy)]
 pub struct CanvasView {
     frame: NodeRef<Div>,
@@ -148,7 +135,6 @@ pub struct CanvasView {
     viewport: StoredValue<Viewport>,
     content: StoredValue<Rect>,
     pinned: StoredValue<Option<Rect>>,
-    /// True once a person has moved the view: it is no longer refitted when the frame changes size.
     is_manual: StoredValue<bool>,
     has_fitted: StoredValue<bool>,
     pointers: StoredValue<Vec<(i32, Point)>>,
@@ -206,7 +192,6 @@ impl CanvasView {
         }
     }
 
-    /// The point under `anchor` stays under it while the zoom changes.
     fn zoomed_around(self, factor: f64, anchor: Point) -> Viewport {
         let viewport = self.viewport.get_value();
         let zoom = clamp(viewport.zoom * factor, MIN_ZOOM, MAX_ZOOM);
@@ -262,8 +247,6 @@ impl CanvasView {
         self.apply(next, is_eased);
     }
 
-    /// Focus on a node outside the frame makes the browser scroll the frame to it. The scroll is
-    /// taken back and given to the transform, so the plane stays the only thing that moves.
     fn absorb_scroll(self) {
         let Some(frame) = self.frame.get_untracked() else {
             return;
@@ -325,12 +308,10 @@ impl CanvasView {
         self.apply(pinched, false);
     }
 
-    /// The zoom as a whole percentage. Only what reads it draws again when it changes.
     pub fn percent(self) -> i32 {
         self.percent.get()
     }
 
-    /// A point of the screen as a point of the plane.
     pub fn to_plane(self, client: Point) -> Point {
         let local = self.local_of(client);
         let viewport = self.viewport.get_value();
@@ -356,18 +337,15 @@ impl CanvasView {
         self.apply(zoomed, true);
     }
 
-    /// Shows everything again and hands the view back to the canvas, which refits it on its own.
     pub fn fit(self) {
         self.is_manual.set_value(false);
         self.refit(true);
     }
 
-    /// What Fit shows.
     pub fn set_scene(self, bounds: Rect) {
         self.content.set_value(bounds);
     }
 
-    /// Called when the frame or the layout changed: refits a view nobody moved.
     pub fn settle(self) {
         let is_first = !self.has_fitted.get_value();
         let is_manual = self.is_manual.get_value();
@@ -383,7 +361,6 @@ impl CanvasView {
         self.apply(next, !is_first);
     }
 
-    /// The box to keep in view, now and whenever the frame changes size.
     pub fn pin(self, rect: Option<Rect>) {
         self.pinned.set_value(rect);
         if let Some(rect) = rect {
@@ -396,7 +373,6 @@ impl CanvasView {
             .update_value(|pointers| set_point(pointers, pointer_id, at));
     }
 
-    /// One pointer pans. Two pointers pinch: the zoom follows their distance, the pan their middle.
     pub fn drag(self, pointer_id: i32, now: Point) {
         let mut pointers = self.pointers.get_value();
         let Some(last) = point_of(&pointers, pointer_id) else {
@@ -422,7 +398,6 @@ impl CanvasView {
         self.pointers.with_value(|pointers| !pointers.is_empty())
     }
 
-    /// A plain wheel pans. A zoom wheel zooms around the pointer.
     fn take_wheel(self, event: &WheelEvent) {
         let unit = wheel_unit_of(event);
         if !is_zoom_wheel(event) {
@@ -445,7 +420,6 @@ impl CanvasView {
     }
 }
 
-/// The frame's resize observer and its wheel and scroll listeners, which stop when dropped.
 struct FrameWatch {
     frame: HtmlDivElement,
     observer: ResizeObserver,
@@ -459,7 +433,6 @@ impl FrameWatch {
         let own: Element = frame.clone().into();
         let scope = frame.parent_element().unwrap_or(own);
         let mut has_measured = false;
-        // The first fit is left to the canvas, which knows by then what it shows.
         let on_resize = Closure::<dyn FnMut(Array)>::new(move |_entries: Array| {
             let _ = is_measured.try_set(true);
             if has_measured {
@@ -517,7 +490,6 @@ impl Drop for FrameWatch {
     }
 }
 
-/// The frame and the plane of a canvas, with its view.
 pub struct PanZoom {
     pub frame: NodeRef<Div>,
     pub plane: NodeRef<Div>,
@@ -525,10 +497,6 @@ pub struct PanZoom {
     pub is_measured: Signal<bool>,
 }
 
-/// The frame and the plane of a canvas, with its view. Call it in the component that renders them,
-/// before any effect that uses the view. A plain wheel pans only while the focus is inside the
-/// parent of the frame, so a page scrolled past the canvas keeps scrolling. A pinch always zooms the
-/// canvas under it, never the page.
 pub fn use_pan_zoom() -> PanZoom {
     let frame = NodeRef::<Div>::new();
     let plane = NodeRef::<Div>::new();
@@ -550,13 +518,11 @@ pub fn use_pan_zoom() -> PanZoom {
     };
     let is_measured = RwSignal::new(false);
     let watch = StoredValue::new_local(None::<FrameWatch>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = frame.get() else {
             return;
         };
         let started = FrameWatch::start(element, view, is_measured);
-        // Setting the new watch drops the last one, which stops it.
         watch.set_value(started);
     });
     on_cleanup(move || {

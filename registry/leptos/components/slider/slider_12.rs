@@ -21,7 +21,6 @@ fn percent_text(value: f64) -> String {
     format!("{value}%")
 }
 
-/// A range whose two ends are written beside the label.
 #[component]
 pub fn Slider12() -> impl IntoView {
     let readouts = RwSignal::new(INITIAL_DISCOUNTS.map(readout_of).to_vec());

@@ -8,18 +8,14 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// How a popover moves when its caller gives no transition.
 const DEFAULT_TRANSITION: Transition = Transition::spring(0.4, 0.1);
 
-/// What the trigger and the content share as they turn into each other.
 const FRAME: &str = "popover-trigger";
 
 const LABEL: &str = "popover-button";
 
 const CONTENT: &str = "surface-raised absolute overflow-hidden rounded-xl p-2";
 
-/// The looks of the content as it comes, rests and goes, on top of the
-/// morph.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MorphingPopoverVariants {
     pub initial: Target,
@@ -27,7 +23,6 @@ pub struct MorphingPopoverVariants {
     pub exit: Target,
 }
 
-/// No look of its own: the content comes out of the trigger.
 impl Default for MorphingPopoverVariants {
     fn default() -> Self {
         Self {
@@ -56,7 +51,6 @@ impl PopoverContext {
     }
 }
 
-/// The content stays in the page while it turns back into the trigger.
 fn content_motion(
     variants: MorphingPopoverVariants,
     transition: Transition,
@@ -77,25 +71,13 @@ fn content_motion(
     motion
 }
 
-/// Groups a trigger and the content it turns into.
 #[component]
 pub fn MorphingPopover(
-    /// How the trigger turns into the content and back.
-    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))]
-    transition: Signal<Transition>,
-    /// Whether the popover starts open.
-    #[prop(optional)]
-    default_open: bool,
-    /// Whether the popover is open, for a popover the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Called with whether the popover is open when it opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
-    /// The looks of the content as it comes, rests and goes, on top of the
-    /// morph.
-    #[prop(into, optional)]
-    variants: Signal<MorphingPopoverVariants>,
+    #[prop(into, default = Signal::stored(DEFAULT_TRANSITION))] transition: Signal<Transition>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] variants: Signal<MorphingPopoverVariants>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
@@ -132,13 +114,9 @@ pub fn MorphingPopover(
     }
 }
 
-/// The button that turns into the content.
 #[component]
 pub fn MorphingPopoverTrigger(
-    /// Whether the button itself turns into the content, rather than a
-    /// frame around it.
-    #[prop(optional)]
-    as_child: bool,
+    #[prop(optional)] as_child: bool,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
@@ -178,7 +156,6 @@ pub fn MorphingPopoverTrigger(
     .into_any()
 }
 
-/// What the trigger turns into. A press outside and Escape turn it back.
 #[component]
 pub fn MorphingPopoverContent(
     #[prop(into, optional)] class: MaybeProp<String>,

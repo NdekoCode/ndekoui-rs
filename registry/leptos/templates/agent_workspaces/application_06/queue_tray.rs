@@ -16,14 +16,11 @@ fn item_key_of(item: &Outgoing) -> String {
     item.id.to_string()
 }
 
-/// Where a message waits in the queue, from 1.
 fn position_in(queue: &[Outgoing], id: usize) -> Option<usize> {
     let index = queue.iter().position(|item| item.id == id)?;
     Some(index + 1)
 }
 
-/// A message that waits, with its place in the queue. A row that leaves
-/// keeps the place it had.
 #[component]
 fn QueueRow(
     item: Outgoing,
@@ -61,7 +58,6 @@ fn QueueRow(
     }
 }
 
-/// The messages that wait for the agent to be done, each one removable.
 #[component]
 pub fn QueueTray(
     #[prop(into)] queue: Signal<Vec<Outgoing>>,

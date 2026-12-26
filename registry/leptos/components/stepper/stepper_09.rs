@@ -26,7 +26,6 @@ fn item_of(item: usize) -> impl IntoView + use<> {
     }
 }
 
-/// A segmented bar that fills, with the step count under it.
 #[component]
 pub fn Stepper09() -> impl IntoView {
     let step = RwSignal::new(usize::try_from(FIRST_STEP).unwrap_or_default());

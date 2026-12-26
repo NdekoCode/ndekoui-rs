@@ -263,7 +263,6 @@ fn BellRow(
     }
 }
 
-/// One filter of the panel, with its unread count.
 #[component]
 fn FilterTab(item: TabItem, entries: RwSignal<Vec<BellEntry>>) -> impl IntoView {
     let unread = Signal::derive(move || entries.with(|all| unread_in_tab(all, item.tab)));
@@ -281,8 +280,6 @@ fn FilterTab(item: TabItem, entries: RwSignal<Vec<BellEntry>>) -> impl IntoView 
     }
 }
 
-/// The notifications of one filter, fading in and out as the filter
-/// changes. The rows keep their order, only their read state changes.
 #[component]
 fn TabEntries(
     tab: InboxTab,
@@ -305,8 +302,6 @@ fn TabEntries(
     }
 }
 
-/// The content of the bell: one component, drawn inline in the preview and
-/// inside the real popover.
 #[component]
 fn InboxPanel(
     entries: RwSignal<Vec<BellEntry>>,
@@ -366,8 +361,6 @@ fn InboxPanel(
     }
 }
 
-/// A bell whose popover lists the notifications by filter, drawn inline
-/// too.
 #[component]
 pub fn Notification25() -> impl IntoView {
     let entries = RwSignal::new(ENTRIES.to_vec());
@@ -379,7 +372,6 @@ pub fn Notification25() -> impl IntoView {
         entries.update(|current| *current = with_read(current, entry_id));
     });
     let trigger_variants = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);
-    // The merge drops the size's corner for the variant's, as the React render does.
     let trigger_class = cn(&[&trigger_variants]);
     view! {
         <div class="flex w-full max-w-[26rem] flex-col items-end gap-2">

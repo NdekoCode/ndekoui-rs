@@ -35,8 +35,6 @@ const SHADE_FLOOR: f64 = 6.0;
 
 const SHADE_RANGE: f64 = 64.0;
 
-/// Later cohorts keep a little more, and each week wobbles a point or two, so the grid reads like
-/// real data.
 fn drift_of(cohort_index: usize, week: usize) -> f64 {
     let lift = cohort_index as f64 * 0.012;
     let seed = (cohort_index * 7 + week * 13) % 9;
@@ -115,7 +113,6 @@ fn week_averages_of() -> Vec<WeekAverage> {
 
 pub static WEEK_AVERAGES: LazyLock<Vec<WeekAverage>> = LazyLock::new(week_averages_of);
 
-/// A count as `Intl.NumberFormat('en-US')` writes it, such as `1,180`.
 pub fn format_count(value: u32) -> String {
     let options = NumberFormatOptions::new();
     let format = NumberFormat::new(NumberLocale::EnUs, &options);
@@ -139,15 +136,12 @@ pub fn cell_text_of(mode: DisplayMode, rate: f64, customers: u32) -> String {
     format!("{percent}%")
 }
 
-/// One hue, deeper as more of the cohort stays. Capped so the label keeps its contrast in both
-/// themes.
 fn shade_of(rate: f64) -> String {
     let mix = SHADE_FLOOR + rate * SHADE_RANGE;
     let rounded = mix.round() as i32;
     format!("color-mix(in oklab, var(--primary) {rounded}%, transparent)")
 }
 
-/// The shade of `rate` as an inline background.
 pub fn shade_style_of(rate: f64) -> String {
     let shade = shade_of(rate);
     format!("background-color:{shade}")
@@ -179,7 +173,6 @@ fn clamp_cohort(cohort_index: i64) -> usize {
     clamped as usize
 }
 
-/// The cohort and week the key points to, before they are kept on the grid.
 fn raw_target_of(selection: Selection, key: &str) -> Option<(i64, i64)> {
     let cohort_index = selection.cohort_index as i64;
     let week = selection.week as i64;
@@ -194,7 +187,6 @@ fn raw_target_of(selection: Selection, key: &str) -> Option<(i64, i64)> {
     }
 }
 
-/// Moves the selection the way the key points, staying on weeks that already happened.
 pub fn moved_selection(selection: Selection, key: &str) -> Option<Selection> {
     let (raw_cohort, raw_week) = raw_target_of(selection, key)?;
     let cohort_index = clamp_cohort(raw_cohort);

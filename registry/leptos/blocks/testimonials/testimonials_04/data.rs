@@ -32,7 +32,6 @@ pub const SECTION: Section = Section {
     lead: "Stowly reads what sold and what is on the way, and tells you what will run out before it does.",
 };
 
-/// Invented people and companies. The quotes are samples written for this block.
 pub const STORIES: &[Story] = &[
     Story {
         id: "grace",

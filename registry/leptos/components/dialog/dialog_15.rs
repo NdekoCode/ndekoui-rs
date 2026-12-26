@@ -27,7 +27,6 @@ enum SubmitState {
     Sent,
 }
 
-/// One email field of the invite list.
 #[derive(Clone, PartialEq)]
 struct InviteRow {
     id: u32,
@@ -160,7 +159,6 @@ fn sent_label_of(count: usize) -> String {
     format!("{count} invites sent")
 }
 
-/// What the submit button shows in each state.
 fn submit_view_of(state: SubmitState, filled_count: usize) -> SubmitView {
     match state {
         SubmitState::Sending => SubmitView {
@@ -244,7 +242,6 @@ fn set_email(rows: &mut [InviteRow], row_id: u32, email: String) {
     row.email = email;
 }
 
-/// The shared ref for the input of the last row, else a ref of its own.
 fn last_row_ref_of(
     index: usize,
     row_count: usize,
@@ -257,8 +254,6 @@ fn last_row_ref_of(
     NodeRef::new()
 }
 
-/// An invite dialog: email fields that grow by one, a submit button whose
-/// label turns into the count sent, and a link to copy.
 #[component]
 pub fn Dialog15() -> impl IntoView {
     let id = use_id();
@@ -322,9 +317,6 @@ pub fn Dialog15() -> impl IntoView {
             is_copied.set(true);
         });
     };
-    // Effects run after mount, and never on the server. The row that "Add
-    // another" makes hands its input to the ref as it mounts: that input
-    // takes the focus then.
     Effect::new(move |_| {
         let Some(input) = last_input_ref.get() else {
             return;
@@ -437,7 +429,6 @@ pub fn Dialog15() -> impl IntoView {
     }
 }
 
-/// The email fields, each opening its height as it comes.
 #[component]
 fn InviteList(
     rows: RwSignal<Vec<InviteRow>>,
@@ -461,8 +452,6 @@ fn InviteList(
     }
 }
 
-/// One email field, entering its place. Its email and its position come
-/// from the rows, as the list keeps a row drawn while its email changes.
 #[component]
 fn InviteInput(
     row_id: u32,
@@ -501,7 +490,6 @@ fn InviteInput(
     }
 }
 
-/// The copy button's glyph: a copy icon that turns into a check.
 #[component]
 fn CopyGlyph(#[prop(into)] is_copied: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -515,7 +503,6 @@ fn CopyGlyph(#[prop(into)] is_copied: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// One glyph of the swap, entering and leaving its place.
 #[component]
 fn GlyphRow(
     glyph: &'static str,

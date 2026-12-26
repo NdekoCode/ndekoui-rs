@@ -39,16 +39,12 @@ pub enum OpsAction {
 
 type Step = SessionStep<OpsState, OpsAction>;
 
-/// The call that posts the entries, the one the request holds.
 pub const POSTING_CALL: &str = "c7";
 
 const LOOP_AFTER_MS: f64 = 3600.0;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DEMO_DECIDES_AFTER_MS: f64 = 2500.0;
 
-/// When the page loaded: the resting run's clocks are set from it.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -109,9 +105,6 @@ fn skipped_step(run: RunSnapshot, id: &str, now: f64) -> RunSnapshot {
     next
 }
 
-/// Once a person answers, the call and its agent carry on from where they
-/// waited: a patch that went through `reduce_run` would stamp their start
-/// again and lose the time spent waiting.
 fn resumed(run: RunSnapshot) -> RunSnapshot {
     let call = patched_call(run, POSTING_CALL, |call| call.status = CallStatus::Running);
     patched_agent(call, LEAD.value(), |agent| {
@@ -202,7 +195,6 @@ fn events(after: f64, list: Vec<RunEvent>) -> Step {
     SessionStep::new(after, OpsAction::Events(list))
 }
 
-/// A patch without a task keeps the one the agent had.
 fn agent_status(id: AgentId, status: AgentStatus, task: Option<&str>) -> RunEvent {
     let patch = RunAgentPatch {
         status: Some(status),
@@ -279,7 +271,6 @@ fn finish_call(id: &str) -> Vec<RunEvent> {
     ]
 }
 
-/// The last call of a step ends, then the step, then its agent.
 fn wrapped_up(call: &str, step: StepId, agent: AgentId) -> Vec<RunEvent> {
     let mut list = finish_call(call);
     list.push(step_status(step, StepStatus::Done));
@@ -287,7 +278,6 @@ fn wrapped_up(call: &str, step: StepId, agent: AgentId) -> Vec<RunEvent> {
     list
 }
 
-/// A step starts, with its agent and its first call.
 fn started(step: StepId, agent: AgentId, call: &str) -> Vec<RunEvent> {
     vec![
         step_status(step, StepStatus::Running),
@@ -402,8 +392,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// Under reduced motion the run waits on its request: every step before it
-/// is done, the command to post shows.
 fn resting() -> OpsState {
     let start = loaded_at();
     let asked = resting_of(initial(), &opening(), |state, action, since_start| {
@@ -416,7 +404,6 @@ fn resting() -> OpsState {
     }
 }
 
-/// The operations page's session.
 pub fn session() -> SessionConfig<OpsState, OpsAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

@@ -30,7 +30,6 @@ fn step_of(step: usize) -> impl IntoView + use<> {
     }
 }
 
-/// A vertical stepper moved with previous and next buttons.
 #[component]
 pub fn Stepper15() -> impl IntoView {
     let current_step = RwSignal::new(usize::try_from(FIRST_STEP).unwrap_or_default());

@@ -12,9 +12,6 @@ use self::grid_layer::GridLayer;
 
 const SWAP_EVERY_MS: i32 = 1400;
 
-/// A centred hero on a square grid where app tiles fade into its cells and out
-/// again, never two neighbours at once, around a headline that keeps the page
-/// colour.
 #[component]
 pub fn Heroes08() -> impl IntoView {
     let step = RwSignal::new(0);

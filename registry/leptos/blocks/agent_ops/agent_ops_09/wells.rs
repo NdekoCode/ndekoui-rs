@@ -68,23 +68,16 @@ fn hint_of(well: WellId, is_refusing: bool) -> &'static str {
     well_hint_of(well)
 }
 
-/// What every chip shares, as React's `ChipSharedProps`.
 #[derive(Clone, Copy)]
 pub struct ChipShared {
-    /// The committed wells: chips sit where they were dropped, whatever is
-    /// being previewed.
     pub wells: Signal<Wells>,
-    /// Where every field sits: the chips measure themselves again when it
-    /// changes.
     pub placement: Signal<String>,
-    /// The chips' `LayoutGroup`.
     pub group: TravelGroup,
     pub drops: Signal<Drops>,
     pub pressed: Signal<Option<&'static str>>,
     pub on_action: Callback<PivotAction>,
 }
 
-/// The fields of a well, in its order.
 fn fields_in(wells: &Wells, well: WellId) -> Vec<FieldId> {
     match well {
         WellId::Filters => wells
@@ -107,8 +100,6 @@ fn fields_in(wells: &Wells, well: WellId) -> Vec<FieldId> {
     }
 }
 
-/// What a placed chip says: a filter its values, a figure its summary,
-/// a grouping field its name.
 fn chip_label_of(wells: &Wells, field: FieldId) -> String {
     let filter = wells
         .filters
@@ -133,9 +124,6 @@ fn layout_id_of(field: FieldId, drops: &Drops) -> String {
     format!("{}:{drop_count}", field.key())
 }
 
-/// A chip is drawn anew, and travels from where it stood, each time the
-/// fields change place, as motion measures it again on its
-/// `layoutDependency`.
 fn chip_key_of(layout_id: &str, placement: &str) -> String {
     format!("{layout_id} {placement}")
 }
@@ -169,8 +157,6 @@ fn is_taking_in(preview: Option<Preview>, well: WellId) -> bool {
     preview.is_some_and(|current| current.well == well)
 }
 
-/// A well refuses the held field when it is a figure over a grouping well,
-/// or the reverse.
 fn refuses_field(well: WellId, is_over: bool, dragged_field: Option<FieldId>) -> bool {
     if !is_over {
         return false;
@@ -181,7 +167,6 @@ fn refuses_field(well: WellId, is_over: bool, dragged_field: Option<FieldId>) ->
     !can_accept(well, dragged_field)
 }
 
-/// The field held over this well, unless it already sits there.
 fn preview_field_of(preview: Option<Preview>, well: WellId, wells: &Wells) -> Option<FieldId> {
     let preview = preview?;
     if preview.well != well {
@@ -298,8 +283,6 @@ pub fn WellGrid(
     }
 }
 
-/// A field of the list: its chip while no well holds it, else where it
-/// went.
 fn list_entry_of(field: FieldId, well: Option<WellId>, shared: ChipShared) -> AnyView {
     let label = field_of(field).label;
     let Some(well) = well else {
@@ -335,7 +318,6 @@ fn list_entry_of(field: FieldId, well: Option<WellId>, shared: ChipShared) -> An
 }
 
 fn field_item_of(field: FieldId, shared: ChipShared) -> impl IntoView {
-    // Drawn anew when the fields change place, as the chips of the wells.
     let entry = move || {
         shared.placement.track();
         let well = shared.wells.with_untracked(|now| well_of(now, field));

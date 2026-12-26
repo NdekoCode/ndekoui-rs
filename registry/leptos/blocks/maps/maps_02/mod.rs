@@ -52,8 +52,6 @@ fn AgentEntry(agent_id: AgentId) -> impl IntoView {
     }
 }
 
-/// What the marks of the map mean: a light takes the colour of the agent
-/// whose run it carries.
 #[component]
 fn Legend() -> impl IntoView {
     let entries = AGENT_IDS
@@ -84,10 +82,6 @@ fn Legend() -> impl IntoView {
     }
 }
 
-/// A dotted world map of six regions joined by routes: each run handed off
-/// travels its route as a light in the colour of its agent and lands with a
-/// ring while the count rolls, and every region is a button whose bubble
-/// says how many runs it holds now.
 #[component]
 pub fn Maps02() -> impl IntoView {
     let session = use_session::<leptos::html::Div, _, _>(SessionConfig::new(

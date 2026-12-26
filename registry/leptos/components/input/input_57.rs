@@ -8,7 +8,6 @@ const GROUP: &str = "w-full min-w-0 rounded-md border border-transparent bg-card
 
 const NUMBER_INPUT: &str = "placeholder:text-muted-foreground/75 h-full min-w-0 flex-1 bg-transparent px-2.5 tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
-/// Minimum and maximum prices side by side in one outline.
 #[component]
 pub fn Input57() -> impl IntoView {
     let label_id = use_id();

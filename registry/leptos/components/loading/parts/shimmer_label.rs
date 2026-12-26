@@ -1,5 +1,3 @@
-//! The words of a thinking status, with a light that passes over them.
-
 use leptos::html::Span;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -20,8 +18,6 @@ const GLINT_RISE_MS: f64 = 140.0;
 
 const GLINT_FALL_MS: f64 = 260.0;
 
-/// How far the light lifts a letter towards the text colour: a soft
-/// shimmer, short of a flash.
 const GLINT_PEAK: f64 = 0.85;
 
 const PASS_REST_MS: f64 = 900.0;
@@ -128,8 +124,6 @@ fn glint_keyframes_of(period_ms: f64) -> String {
     keyframes_json(&frames)
 }
 
-/// A soft light passes over the letters one after the other: each one
-/// brightens towards the text colour and fades back.
 fn glint_specs_of(text: &str) -> Vec<LoopSpec> {
     let letter_count = letter_count_of(text);
     let period_ms = period_of(letter_count);
@@ -157,8 +151,6 @@ fn tone_of(is_done: bool) -> &'static str {
     "text-muted-foreground"
 }
 
-/// A word never breaks inside itself; each letter carries its own light
-/// over it.
 #[component]
 fn Word(word: String) -> impl IntoView {
     let letters = word.chars().map(|letter| {
@@ -180,8 +172,6 @@ fn Word(word: String) -> impl IntoView {
     view! { <span class="whitespace-nowrap">{letters}</span> }
 }
 
-/// The space before the word at `index`, as a text only when there is one:
-/// Leptos writes an empty text as a space on the server.
 fn space_before(index: usize) -> Option<&'static str> {
     let space = leading_space_of(index);
     if space.is_empty() {
@@ -190,7 +180,6 @@ fn space_before(index: usize) -> Option<&'static str> {
     Some(space)
 }
 
-/// One label's words, with the loops of their light.
 #[component]
 fn ShimmerText(text: String, can_loop: Signal<bool>, is_playing: Signal<bool>) -> impl IntoView {
     let root = NodeRef::<Span>::new();
@@ -211,7 +200,6 @@ fn ShimmerText(text: String, can_loop: Signal<bool>, is_playing: Signal<bool>) -
     }
 }
 
-/// One label, rising in, at rest or leaving.
 #[component]
 fn ShimmerRow(
     text: String,
@@ -228,10 +216,6 @@ fn ShimmerRow(
     }
 }
 
-/// The words of a status, muted while the work runs, with a light that
-/// passes over them letter by letter (opacity only), and in the text colour
-/// once it is done. A new label rises in as the old one leaves. The words
-/// are drawn for the eye: the status that holds them says them once.
 #[component]
 pub fn ShimmerLabel(
     text: Signal<String>,

@@ -21,7 +21,6 @@ fn asking_of(step: &Step, is_waiting: bool) -> Option<ApprovalStep> {
     Some(approval.clone())
 }
 
-/// The step that waits sits above the ones under it, so its card covers them and not the other way round.
 fn layer_of(is_waiting: bool) -> &'static str {
     if is_waiting {
         return "z-10";
@@ -34,14 +33,12 @@ fn is_waiting_of(step_run: Option<&StepRun>) -> bool {
     status == Some(StepStatus::Waiting)
 }
 
-/// The card of a step and what hangs from it take their size from the layout, so the two never disagree.
 fn place_style_of(step_box: &Box) -> String {
     let place = format!("translate:{}px {}px", step_box.x, step_box.y);
     let size = format!("--step-width:{NODE_WIDTH}px;--step-height:{NODE_HEIGHT}px");
     format!("{place};{size}")
 }
 
-/// The points that hang from a step, placed from its corner. A point that moves is drawn again.
 fn shifted_of(inserts: &[InsertPoint], step_box: &Box) -> Vec<InsertPoint> {
     let mut shifted = Vec::new();
     for insert in inserts {
@@ -68,7 +65,6 @@ pub struct StepActions {
     pub on_decide: Callback<Decision>,
 }
 
-/// One plus that adds a step at its point, with the words of the place it adds to.
 pub fn insert_button_of(
     insert: InsertPoint,
     workflow: Signal<Workflow>,
@@ -86,8 +82,6 @@ pub fn insert_button_of(
     view! { <InsertButton x=insert.x y=insert.y placement=placement on_pick=pick /> }
 }
 
-/// One step of the list, with what the keyboard reaches right after it: its card when it waits for
-/// a person, then the points where a step can be added before the next one.
 #[component]
 pub fn FlowStep(
     #[prop(into)] placed: Signal<Placed>,
@@ -95,9 +89,7 @@ pub fn FlowStep(
     #[prop(into)] step_box: Signal<Box>,
     #[prop(into)] inserts: Signal<Vec<InsertPoint>>,
     #[prop(into)] workflow: Signal<Workflow>,
-    /// The mark of this step in the run: a beat that touches another step leaves this one as it is.
-    #[prop(into)]
-    step_run: Signal<Option<StepRun>>,
+    #[prop(into)] step_run: Signal<Option<StepRun>>,
     #[prop(into)] sample: Signal<&'static Sample>,
     #[prop(into)] is_selected: Signal<bool>,
     #[prop(into)] is_arrived: Signal<bool>,

@@ -54,12 +54,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses what `selector` finds in the block once the page has drawn it.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// Where the focus goes after an answer: the controls a person used leave with the question.
 fn follow_of(answer: Answer) -> &'static str {
     if answer == Answer::No {
         return "[data-reason]";
@@ -134,8 +132,6 @@ fn related_row_of(related: &'static RelatedArticle) -> impl IntoView + use<> {
     }
 }
 
-/// A help article with a short feedback question under it: Yes thanks the reader, No asks what was
-/// missing and sends it to the people who write the articles.
 #[component]
 pub fn HelpCenter02() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -173,7 +169,6 @@ pub fn HelpCenter02() -> impl IntoView {
     let related_rows = RELATED.iter().map(related_row_of);
     let related_rows = related_rows.collect_view();
     let reading_line = format!("{} · {} min read", ARTICLE.updated, ARTICLE.minutes);
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let header = view! {
         <header class="flex min-h-8 items-center gap-2">
             <a href=SITE.home_href class=home_class>

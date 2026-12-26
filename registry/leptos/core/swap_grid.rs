@@ -8,24 +8,17 @@ use leptos::web_sys::{Element, HtmlElement};
 use ndekoui_leptos::motion::{BothNodes, LayoutSlide, Transition, use_layout_slide};
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// A tile of the grid.
 #[derive(Clone)]
 pub struct SwapGridItem {
-    /// What the slots name the tile by.
     pub id: String,
-    /// The name screen readers hear.
     pub label: String,
-    /// What the tile shows.
     pub content: ViewFn,
 }
 
-/// The id of the tile in each slot, or `None` for an empty slot.
 pub type SwapGridSlots = Vec<Option<String>>;
 
-/// How a tile settles in its slot.
 const SETTLE: Transition = Transition::spring(0.4, 0.0);
 
-/// How far the pointer moves before a press becomes a drag, in pixels.
 const DRAG_THRESHOLD: f64 = 4.0;
 
 const MAIN_BUTTON: i16 = 0;
@@ -44,26 +37,22 @@ const TILE_SURFACE: &str = "size-full rounded-xl bg-card text-card-foreground ha
 
 const HINT: &str = "Press Enter or Space to pick up an item, the arrow keys to swap it with its neighbour, Enter to drop it and Escape to cancel.";
 
-/// A distance across and down, in pixels.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Offset {
     x: f64,
     y: f64,
 }
 
-/// A pointer pressed on a tile.
 #[derive(Clone)]
 struct DragSession {
     id: String,
     pointer_id: i32,
     start: Offset,
-    /// Where the tile was drawn from its slot when the drag began.
     origin: Offset,
     origin_slot: usize,
     is_active: bool,
 }
 
-/// A tile picked up with the keyboard.
 #[derive(Clone)]
 struct Grab {
     id: String,
@@ -125,7 +114,6 @@ fn slot_of(slots: &[Option<String>], id: &str) -> Option<usize> {
     slots.iter().position(|slot| slot.as_deref() == Some(id))
 }
 
-/// The transform of a tile drawn at `offset` from its slot.
 fn transform_of(offset: Offset) -> String {
     let is_at_rest = offset == Offset::default();
     if is_at_rest {
@@ -159,7 +147,6 @@ fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     found.dyn_into::<Function>().ok()
 }
 
-/// Ends the slide the tile is playing, so the drag can draw it.
 fn cancel_slides(tile: &HtmlElement) {
     let Some(list) = method_of(tile, "getAnimations") else {
         return;
@@ -176,7 +163,6 @@ fn cancel_slides(tile: &HtmlElement) {
     }
 }
 
-/// The grid's state, shared by its tiles.
 #[derive(Clone, Copy)]
 struct Grid {
     root: NodeRef<Div>,
@@ -192,8 +178,6 @@ struct Grid {
     announcement: RwSignal<String>,
     slide: LayoutSlide,
     reduces_motion: Signal<bool>,
-    /// A tile that changes slot leaves the page for a moment: that blur
-    /// keeps it picked up.
     is_moving: StoredValue<bool>,
 }
 
@@ -206,13 +190,11 @@ impl Grid {
         })
     }
 
-    /// The slot of the tile, from 0.
     fn slot_now(self, id: &str) -> usize {
         let slot = self.slots.with_untracked(|slots| slot_of(slots, id));
         slot.unwrap_or_default()
     }
 
-    /// The element of a slot: the slots come first in the grid.
     fn slot_element(self, index: usize) -> Option<Element> {
         let root = self.root.get_untracked()?;
         let place = u32::try_from(index).ok()?;
@@ -232,8 +214,6 @@ impl Grid {
         })
     }
 
-    /// Slides every tile from where the page draws it to where it stands
-    /// after the change that follows.
     fn settle(self) {
         let reduces_motion = self.reduces_motion.get_untracked();
         self.slide.slide_on_change(SETTLE, reduces_motion);
@@ -251,8 +231,6 @@ impl Grid {
         }
     }
 
-    /// Gives the focus back to the element that has it, once the page has
-    /// the new order.
     fn keep_focus(self) {
         let focused = document().active_element();
         self.is_moving.set_value(true);
@@ -309,7 +287,6 @@ impl Grid {
         self.session.set_value(Some(session));
     }
 
-    /// Turns the press into a drag, from where the page draws the tile.
     fn activate_drag(self, session: &mut DragSession, tile: &HtmlElement) {
         session.is_active = true;
         let _ = tile.set_pointer_capture(session.pointer_id);
@@ -467,33 +444,15 @@ fn tile_of(event: &ev::PointerEvent) -> Option<HtmlElement> {
     tile.dyn_into::<HtmlElement>().ok()
 }
 
-/// A grid whose tiles trade places: drag one over another slot, or pick it
-/// up with Enter and move it with the arrow keys. Tiles slide to their new
-/// slots; under reduced motion they change place at once.
 #[component]
 pub fn SwapGrid(
-    /// The tiles.
-    #[prop(into)]
-    items: Signal<Vec<SwapGridItem>>,
-    /// How many columns the grid has.
-    #[prop(default = DEFAULT_COLUMNS)]
-    columns: usize,
-    /// The tile of each slot at first, with `None` for an empty slot. The
-    /// items fill the slots in order when it is not given.
-    #[prop(into, optional)]
-    default_slots: Option<SwapGridSlots>,
-    /// Runs with the new slots after each move.
-    #[prop(into, optional)]
-    on_slots_change: Option<Callback<SwapGridSlots>>,
-    /// Classes for the grid.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Classes for each tile's surface.
-    #[prop(into, optional)]
-    item_class: MaybeProp<String>,
-    /// The name of the grid for screen readers.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
+    #[prop(into)] items: Signal<Vec<SwapGridItem>>,
+    #[prop(default = DEFAULT_COLUMNS)] columns: usize,
+    #[prop(into, optional)] default_slots: Option<SwapGridSlots>,
+    #[prop(into, optional)] on_slots_change: Option<Callback<SwapGridSlots>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] item_class: MaybeProp<String>,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
 ) -> impl IntoView {
     let first_slots = items.with_untracked(|items| initial_slots_of(items, default_slots));
     let slot_count = first_slots.len();
@@ -556,7 +515,6 @@ pub fn SwapGrid(
     }
 }
 
-/// A place of the grid, drawn when it is empty or under a dragged tile.
 #[component]
 fn SwapSlot(grid: Grid, index: usize) -> impl IntoView {
     let is_empty = move || {

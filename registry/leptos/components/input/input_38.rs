@@ -5,7 +5,6 @@ use ndekoui_leptos::icons::ClockIcon;
 use crate::components::ui::datefield_rac::{DateInput, TimeField};
 use crate::components::ui::label::LABEL_RECIPE;
 
-/// A time field with a clock before its segments.
 #[component]
 pub fn Input38() -> impl IntoView {
     view! {

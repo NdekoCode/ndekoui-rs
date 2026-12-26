@@ -11,8 +11,6 @@ use crate::components::ui::company_mark::CompanyMark;
 
 use super::data::{BRAND_NAME, DAYS, Day, PastSession, day_label_of};
 
-/// The ring is drawn inside the row: the row sits in a box that clips while
-/// it arrives.
 const ROW: &str = "hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-7 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-start text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-inset";
 
 fn sessions_of_day(sessions: &[PastSession], day: Day) -> Vec<PastSession> {
@@ -24,7 +22,6 @@ fn session_id_of(session: &PastSession) -> String {
     session.id.clone()
 }
 
-/// One past session, arriving with its height.
 #[component]
 fn SessionRow(
     session: PastSession,
@@ -50,7 +47,6 @@ fn SessionRow(
     }
 }
 
-/// The sessions of one day, a new one arriving at the top.
 #[component]
 fn DaySection(
     day: Day,
@@ -79,8 +75,6 @@ fn DaySection(
     }
 }
 
-/// A past session puts its prompt back in the field, ready to be sent again
-/// or changed first.
 #[component]
 pub fn SessionSidebar(
     #[prop(into)] sessions: Signal<Vec<PastSession>>,

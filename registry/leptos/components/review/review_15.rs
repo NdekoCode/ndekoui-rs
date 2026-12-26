@@ -23,7 +23,6 @@ use crate::components::ui::wash::{Wash, WashShape};
 
 use super::parts::use_focus_hand_off::use_focus_hand_off;
 
-/// Where a check stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GuardrailStatus {
     Waiting,
@@ -34,16 +33,12 @@ pub enum GuardrailStatus {
     Blocked,
 }
 
-/// What a person decided about a flagged check.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GuardrailDecision {
     Allowed,
     Blocked,
 }
 
-/// A part of an excerpt: plain text, or a stretch that gets masked. A
-/// masked `text` is what shows under the bar, so give real data a stand-in
-/// of the same length.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ExcerptPart {
     Text(&'static str),
@@ -59,24 +54,18 @@ pub struct GuardrailExcerpt {
     pub is_masked: bool,
 }
 
-/// One check that runs before the agent acts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GuardrailEntry {
     pub id: &'static str,
     pub title: &'static str,
-    /// What the check looks for, until it has a result.
     pub detail: &'static str,
     pub status: GuardrailStatus,
-    /// What the check found, in a few words, once it is done.
     pub result: Option<&'static str>,
-    /// Why a flagged check needs a person.
     pub reason: Option<&'static str>,
-    /// The words in the content that raised the flag.
     pub quote: Option<&'static str>,
     pub excerpt: Option<GuardrailExcerpt>,
 }
 
-/// The control a demonstration holds down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GuardrailPress {
     Allow,
@@ -142,7 +131,6 @@ fn pending_count_of(checks: &[GuardrailEntry]) -> usize {
         .count()
 }
 
-/// A count of the summary, and the words after it.
 struct Clause {
     key: &'static str,
     count: usize,
@@ -183,7 +171,6 @@ fn clauses_of(checks: &[GuardrailEntry]) -> Vec<Clause> {
     clauses
 }
 
-/// The count a key of the summary shows now.
 fn count_for_key(checks: &[GuardrailEntry], key: &str) -> usize {
     match key {
         "done" => checks.len() - pending_count_of(checks),
@@ -194,7 +181,6 @@ fn count_for_key(checks: &[GuardrailEntry], key: &str) -> usize {
     }
 }
 
-/// A count that keeps its place in the summary while its digits roll.
 fn count_word(
     key: &'static str,
     count: usize,
@@ -344,7 +330,6 @@ fn status_mark_of(status: GuardrailStatus) -> AnyView {
     }
 }
 
-/// A stretch of the excerpt that a bar covers once it is masked.
 #[component]
 fn MaskedSpanView(
     text: &'static str,
@@ -384,8 +369,6 @@ fn MaskedSpanView(
     }
 }
 
-/// The text a check reads, its personal data masked one stretch after the
-/// other.
 #[component]
 fn Excerpt(parts: &'static [ExcerptPart], is_masked: Signal<bool>) -> impl IntoView {
     let mut position = 0;
@@ -409,8 +392,6 @@ fn Excerpt(parts: &'static [ExcerptPart], is_masked: Signal<bool>) -> impl IntoV
     }
 }
 
-/// What a flagged check asks: the reason, the words that raised it, and
-/// Block or Allow once.
 #[component]
 fn FlagPanel(
     id: &'static str,
@@ -465,8 +446,6 @@ fn entry_in(checks: &[GuardrailEntry], id: &str, fallback: GuardrailEntry) -> Gu
     found.copied().unwrap_or(fallback)
 }
 
-/// One check: its mark, title and what it looks for or found, its status
-/// word, its excerpt, and the panel that asks a person once it is flagged.
 #[component]
 fn CheckRow(
     first: GuardrailEntry,
@@ -536,15 +515,11 @@ fn CheckRow(
     }
 }
 
-/// The checks that run before an agent acts: each one's mark and result,
-/// the excerpt they mask, and a flagged one that waits for Block or Allow
-/// once.
 #[component]
 fn GuardrailCheck(
     checks: Signal<Vec<GuardrailEntry>>,
     on_decide: Callback<(&'static str, GuardrailDecision)>,
     pressed: Signal<Option<GuardrailPress>>,
-    /// A demonstration is not read aloud.
     is_demonstrating: Signal<bool>,
 ) -> impl IntoView {
     let needs_you =
@@ -653,7 +628,6 @@ fn start_checks() -> Vec<GuardrailEntry> {
     ]
 }
 
-/// A change a beat of the run makes to one check.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Patch {
     Running,
@@ -779,8 +753,6 @@ fn is_finished_run(checks: &[GuardrailEntry]) -> bool {
     checks.iter().all(|entry| is_finished_status(entry.status))
 }
 
-/// The checks and their demonstration: every other round flags the page
-/// and blocks it, the rounds between pass clean.
 #[component]
 fn GuardrailDemo(is_resting: bool) -> impl IntoView {
     let checks = RwSignal::new(initial_checks_of(is_resting));
@@ -850,10 +822,6 @@ fn GuardrailDemo(is_resting: bool) -> impl IntoView {
     }
 }
 
-/// The checks an agent runs before it acts: personal data masked in place,
-/// hidden instructions caught, a spend limit and a role boundary, and a
-/// flagged one that waits for a person. Under reduced motion it rests on
-/// the flagged round.
 #[component]
 pub fn Review15() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

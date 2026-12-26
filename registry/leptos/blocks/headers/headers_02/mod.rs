@@ -12,8 +12,6 @@ use self::data::{DEFAULT_LINK_ID, NAV_LINKS};
 use self::mobile_sheet::MobileSheet;
 use self::nav_links::NavLinks;
 
-/// A floating pill navbar: a soft highlight glides between its links under
-/// the pointer, and on phones the links move into a sheet from the right.
 #[component]
 pub fn Headers02() -> impl IntoView {
     let current_id = RwSignal::new(DEFAULT_LINK_ID);

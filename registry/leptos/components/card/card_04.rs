@@ -30,7 +30,6 @@ use super::parts::people::{AMARA, INGRID, JONAS, MEI, Person, RAFAEL};
 use super::parts::sample_note::SampleNote;
 use super::parts::use_card_demo::use_card_demo;
 
-/// One reply under a post.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PostReply {
     pub id: &'static str,
@@ -38,22 +37,17 @@ pub struct PostReply {
     pub text: &'static str,
 }
 
-/// One post of the deck.
 #[derive(Clone)]
 pub struct Post {
     pub id: &'static str,
     pub author: Person,
-    /// How long ago it was posted, as the card shows it: "2h".
     pub age: &'static str,
     pub text: &'static str,
-    /// What the inner panel shows: a picture, a chart, any drawing.
     pub visual: fn() -> AnyView,
-    /// Likes from everyone else: the viewer's own like is added on top.
     pub like_count: u32,
     pub replies: Vec<PostReply>,
 }
 
-/// The control a demonstration holds down before it acts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PostDeckPress {
     Like,
@@ -74,8 +68,6 @@ const OUT_TILT_DEG: i32 = -8;
 
 const LEAVE_MS: u64 = 260;
 
-/// A drag turns the card a little as it moves, and past this distance a
-/// release turns the deck.
 const TILT_PER_PX: f64 = 0.04;
 
 const SWIPE_PX: i32 = 72;
@@ -84,8 +76,6 @@ const SHARED_FOR_MS: u64 = 1600;
 
 const PRESS_LEAD: f64 = PRESS_LEAD_MS as f64;
 
-/// Under 20rem a post needs a third line of text, so the cards and the
-/// deck grow by one line there.
 const CARD: &str = "bg-card hairline-ring ring-border absolute inset-x-0 bottom-0 flex h-[18.75rem] origin-top flex-col gap-3 rounded-xl p-4 @max-xs:h-[20rem] shadow-[0_1px_2px_rgb(0_0_0/0.04)] ease-(--ease-out-strong) select-none";
 
 const FRONT: &str = "cursor-grab touch-pan-y data-[dragging=true]:cursor-grabbing data-[dragging=true]:transition-none";
@@ -114,8 +104,6 @@ struct DeckActions {
     toggle_like: Callback<()>,
 }
 
-/// Turns the deck or likes from outside, for a demonstration or a shortcut
-/// of the page.
 #[derive(Clone, Copy)]
 pub struct PostDeckHandle {
     actions: StoredValue<Option<DeckActions>>,
@@ -130,7 +118,6 @@ impl Default for PostDeckHandle {
 }
 
 impl PostDeckHandle {
-    /// The front post leaves to the back.
     pub fn next(&self) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -138,7 +125,6 @@ impl PostDeckHandle {
         actions.show_next.run(());
     }
 
-    /// Likes the front post, or takes the like back.
     pub fn toggle_like(&self) {
         let Some(actions) = self.actions.get_value() else {
             return;
@@ -147,15 +133,12 @@ impl PostDeckHandle {
     }
 }
 
-/// A drag that holds the front card.
 #[derive(Clone, Copy)]
 struct Drag {
     pointer_id: i32,
     start_x: i32,
 }
 
-/// The drag of a finger is added to the place of the card through two
-/// custom properties, so no render runs while it moves.
 fn transform_of(shift_percent: i32, offset_y: i32, scale: f64, tilt: i32) -> String {
     let shift = format!("calc({shift_percent}% + var(--drag-x, 0px))");
     let turn = format!("calc({tilt}deg + var(--drag-tilt, 0deg))");
@@ -169,9 +152,6 @@ fn opacity_of(is_shown: bool) -> u8 {
     0
 }
 
-/// The front card sits lowest and largest; each card behind it shows a
-/// strip above it, and the fourth is hidden. The card on its way out swings
-/// off to the left.
 fn placement_of(depth: usize, is_out: bool, count: usize) -> String {
     if is_out {
         let swung_out = transform_of(OUT_SHIFT_PERCENT, OUT_DROP_PX, 1.0, OUT_TILT_DEG);
@@ -249,13 +229,11 @@ fn announcement_of(posts: &[Post], front: usize) -> String {
     )
 }
 
-/// The card a pointer event reached.
 fn card_of(event: &ev::PointerEvent) -> Option<HtmlElement> {
     let target = event.current_target()?;
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// The drag `event` belongs to, if the card is held by that pointer.
 fn held_by(drag: Option<Drag>, event: &ev::PointerEvent) -> Option<Drag> {
     let held = drag?;
     if held.pointer_id != event.pointer_id() {
@@ -264,7 +242,6 @@ fn held_by(drag: Option<Drag>, event: &ev::PointerEvent) -> Option<Drag> {
     Some(held)
 }
 
-/// Puts the card back where the deck holds it.
 fn let_go(card: &HtmlElement) {
     let _ = card.remove_attribute(DRAGGING);
     let style = card.style();
@@ -272,7 +249,6 @@ fn let_go(card: &HtmlElement) {
     let _ = style.remove_property(DRAG_TILT);
 }
 
-/// The replies of a post, or a line saying there are none.
 #[component]
 fn Replies(replies: Vec<PostReply>) -> impl IntoView {
     if replies.is_empty() {
@@ -303,8 +279,6 @@ fn panel_of(shows_replies: bool, replies: Vec<PostReply>, visual: fn() -> AnyVie
     visual()
 }
 
-/// The inner panel of a card: the replies or the visual, one fading into
-/// the other.
 #[component]
 fn CardPanel(
     shows_replies: bool,
@@ -321,8 +295,6 @@ fn CardPanel(
     }
 }
 
-/// One post of the deck, placed by its depth. The front card follows a
-/// finger sideways, and a long enough drag turns the deck.
 #[component]
 fn PostCard(
     post: Post,
@@ -434,8 +406,6 @@ fn PostCard(
             on_swipe.run(-1);
         }
     };
-    // A drag the browser takes back, to scroll the page for instance,
-    // turns nothing.
     let cancel = move |event: ev::PointerEvent| {
         let held = held_by(drag.get_value(), &event);
         if held.is_none() {
@@ -558,9 +528,6 @@ fn PostCard(
     }
 }
 
-/// A deck of posts: the front one sits lowest and largest, the next two
-/// peek above it. A drag, an arrow key or Next turns the deck; each card
-/// likes, opens its replies, copies its link and bookmarks.
 #[component]
 fn PostDeck(
     posts: Vec<Post>,
@@ -568,22 +535,11 @@ fn PostDeck(
     #[prop(into)] saved_ids: Signal<Vec<String>>,
     on_liked_change: Callback<(String, bool)>,
     on_saved_change: Callback<(String, bool)>,
-    /// The link Share copies. The mark turns into a check once the
-    /// clipboard takes it. Without it, no share control is drawn.
-    #[prop(optional)]
-    link_of: Option<fn(&Post) -> String>,
-    /// Turns the deck or likes from outside.
-    #[prop(optional)]
-    handle: Option<PostDeckHandle>,
-    /// Shows Like or Next held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    pressed: Signal<Option<PostDeckPress>>,
-    /// Keeps the live region quiet while a demonstration turns the deck.
-    #[prop(into, optional)]
-    is_silent: Signal<bool>,
-    /// Says the posts are made up. Leave it out for real posts.
-    #[prop(into, optional)]
-    note: Option<String>,
+    #[prop(optional)] link_of: Option<fn(&Post) -> String>,
+    #[prop(optional)] handle: Option<PostDeckHandle>,
+    #[prop(into, optional)] pressed: Signal<Option<PostDeckPress>>,
+    #[prop(into, optional)] is_silent: Signal<bool>,
+    #[prop(into, optional)] note: Option<String>,
 ) -> impl IntoView {
     let hint_id = use_id();
     let count = posts.len();
@@ -772,7 +728,6 @@ fn PostDeck(
     .into_any()
 }
 
-/// One bar of the sprint goals.
 struct GoalBar {
     height: &'static str,
     is_closed: bool,
@@ -818,7 +773,6 @@ fn bar_tone_of(is_closed: bool) -> &'static str {
     "bg-foreground/15"
 }
 
-/// The goals of a sprint as bars, the closed ones in the brand colour.
 fn goals_visual() -> AnyView {
     let bars = GOAL_BARS
         .iter()
@@ -837,7 +791,6 @@ fn goals_visual() -> AnyView {
     .into_any()
 }
 
-/// A small empty state: a mark, two lines of text and a button.
 fn empty_state_visual() -> AnyView {
     view! {
         <div
@@ -853,7 +806,6 @@ fn empty_state_visual() -> AnyView {
     .into_any()
 }
 
-/// The build time before and after, as two bars.
 fn build_visual() -> AnyView {
     view! {
         <div aria-hidden="true" class="flex w-full max-w-[14rem] flex-col gap-2.5 text-xs tabular-nums">
@@ -872,7 +824,6 @@ fn build_visual() -> AnyView {
     .into_any()
 }
 
-/// Three weeks in a row, each ticked.
 fn streak_visual() -> AnyView {
     let weeks = STREAK_WEEKS
         .iter()
@@ -962,7 +913,6 @@ fn posts() -> Vec<Post> {
     ]
 }
 
-/// Keeps `id` in the list, or takes it out.
 fn with_id(ids: &mut Vec<String>, id: &str, is_included: bool) {
     ids.retain(|candidate| candidate != id);
     if is_included {
@@ -974,8 +924,6 @@ fn link_of(post: &Post) -> String {
     format!("https://example.com/posts/{}", post.id)
 }
 
-/// A deck of team posts to like, reply to and swipe through. The
-/// demonstration likes the front post and turns the deck.
 #[component]
 pub fn Card04() -> impl IntoView {
     let liked_ids = RwSignal::new(Vec::<String>::new());

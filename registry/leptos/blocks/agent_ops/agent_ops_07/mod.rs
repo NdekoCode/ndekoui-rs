@@ -94,16 +94,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// An agent builder: the draft's name, model, instructions, tools and
-/// files, a chat that tests it, and a review that runs sample prompts
-/// before a new version goes live, the first attempt failing so the retry
-/// shows.
 #[component]
 pub fn AgentOps07() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());

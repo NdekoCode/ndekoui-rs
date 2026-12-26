@@ -18,7 +18,6 @@ use crate::components::ui::morph_button::{MorphButton, MorphLabels, MorphState};
 use super::data::SECTION;
 use super::session::FormStatus;
 
-/// `NUDGE`: motion's `x` keyframes, played once over 0.3 seconds.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"ease-in-out"},{"transform":"translateX(-4px)","easing":"ease-in-out"},{"transform":"translateX(4px)","easing":"ease-in-out"},{"transform":"translateX(-2px)","easing":"ease-in-out"},{"transform":"translateX(0px)"}]"#;
 
 const NUDGE_TIMING: &str = r#"{"duration":300}"#;
@@ -42,7 +41,6 @@ fn described_by_of(is_invalid: bool, hint_id: &str) -> Option<String> {
     None
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -60,11 +58,9 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// The field shakes its head once each time an address is refused.
 fn use_nudge_on_refusal(attempts: Signal<u32>) -> NodeRef<Div> {
     let field = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let count = attempts.get();
         let is_still = should_reduce_motion.get();
@@ -80,9 +76,6 @@ fn use_nudge_on_refusal(attempts: Signal<u32>) -> NodeRef<Div> {
     field
 }
 
-/// The work email field and the button that morphs from asking to sent,
-/// with the refusal under them, or the address the link went to and a way
-/// to use another one.
 #[component]
 pub fn EmailForm(
     #[prop(into)] email: Signal<String>,

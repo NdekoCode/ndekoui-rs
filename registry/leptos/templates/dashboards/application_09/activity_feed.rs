@@ -17,8 +17,6 @@ use super::activity_view::{EntryMark, EntryView, view_of_entry};
 use super::data::{AgentId, CURRENT_PERSON, agent_of};
 use super::session::{ActivityEntry, EntryKey};
 
-/// The list keeps its length: a new line arrives at the top and the oldest
-/// one leaves.
 const SHOWN_ENTRIES: usize = 6;
 
 fn shown_of(activity: &[ActivityEntry]) -> Vec<ActivityEntry> {
@@ -30,8 +28,6 @@ fn key_of_entry(entry: &ActivityEntry) -> EntryKey {
     entry.key()
 }
 
-/// The entry a row draws now: the latest while its key is in the list, the
-/// last one while it leaves.
 fn entry_with_key(
     rows: &[PresenceItem<EntryKey, ActivityEntry>],
     key: EntryKey,
@@ -73,7 +69,6 @@ fn who_of(agent_id: Option<AgentId>) -> AnyView {
     view! { <MeshTile seed=agent.name color=color size=MeshTileSize::Lg /> }.into_any()
 }
 
-/// The two lines of an entry, fading out in place as new ones fade in.
 #[component]
 fn EntryLines(lines: EntryView, presence: PresenceRow) -> impl IntoView {
     let presence = use_row_presence(presence, Signal::stored(fade_presence()));
@@ -85,8 +80,6 @@ fn EntryLines(lines: EntryView, presence: PresenceRow) -> impl IntoView {
     }
 }
 
-/// A line of the feed: who did it, what, and a mark that swaps as a run
-/// ends. A run done when the line first shows has its check drawn at once.
 #[component]
 fn ActivityRow(#[prop(into)] entry: Signal<ActivityEntry>) -> impl IntoView {
     let entry_view = Memo::new(move |_| entry.with(view_of_entry));
@@ -95,7 +88,6 @@ fn ActivityRow(#[prop(into)] entry: Signal<ActivityEntry>) -> impl IntoView {
     let line_list = use_presence_list(lines, text_of, PresenceMode::PopLayout);
     let mark = Memo::new(move |_| entry_view.with(|view| view.mark));
     let mark_key = Signal::derive(move || mark.get().value().to_string());
-    // Effects run after mount, and never on the server.
     let has_rendered = StoredValue::new(false);
     Effect::new(move |_| has_rendered.set_value(true));
     let mark_glyph = move || {
@@ -117,7 +109,6 @@ fn ActivityRow(#[prop(into)] entry: Signal<ActivityEntry>) -> impl IntoView {
     }
 }
 
-/// A row of the list, sliding open as it arrives and closed as it leaves.
 #[component]
 fn ActivityItem(
     entry_key: EntryKey,
@@ -141,7 +132,6 @@ fn ActivityItem(
     }
 }
 
-/// What the agents and the person did lately, newest first.
 #[component]
 pub fn ActivityFeed(#[prop(into)] activity: Signal<Vec<ActivityEntry>>) -> impl IntoView {
     let title_id = use_id();

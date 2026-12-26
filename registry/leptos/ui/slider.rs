@@ -19,9 +19,6 @@ const THUMB: &str = "block size-4 shrink-0 rounded-full bg-white shadow-[0_1px_3
 
 const THUMB_VALUE: &str = "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-background tabular-nums origin-bottom scale-95 opacity-0 transition-[opacity,scale] duration-150 ease-(--ease-out-strong) group-data-dragging/thumb:scale-100 group-data-dragging/thumb:opacity-100 group-has-focus-visible/thumb:scale-100 group-has-focus-visible/thumb:opacity-100";
 
-/// A value bubble above the thumb, shown while it is dragged or focused
-/// from the keyboard. Its other attributes reach the `<span>` through
-/// `attr:`.
 #[component]
 pub fn SliderThumbValue(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -40,12 +37,6 @@ pub fn SliderThumbValue(
     }
 }
 
-/// A track with one thumb per value: `vec![40.0]` draws one thumb,
-/// `vec![8.0, 24.0]` a range. `thumb_labels` names each thumb,
-/// `thumb_content` draws inside each thumb (a `SliderThumbValue`, say), and
-/// `get_aria_value_text` writes what each thumb announces from the
-/// formatted value, the value and the index. Its other attributes reach the
-/// root `<div>` through `attr:`.
 #[component]
 pub fn Slider(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -69,9 +60,7 @@ pub fn Slider(
     #[prop(into, optional)] thumb_class: MaybeProp<String>,
     #[prop(into, optional)] thumb_content: Option<Callback<usize, AnyView>>,
     #[prop(into, optional)] get_aria_value_text: Option<Callback<(String, f64, usize), String>>,
-    /// How the thumbs announce their values, as `15 GB`.
-    #[prop(optional)]
-    format: Option<NumberFormatOptions>,
+    #[prop(optional)] format: Option<NumberFormatOptions>,
 ) -> impl IntoView {
     let thumb_count = thumb_count_of(value.get_untracked(), default_value.get_untracked());
     let root_classes = Signal::derive(move || {
@@ -84,7 +73,6 @@ pub fn Slider(
         let caller_classes = caller_class.unwrap_or_default();
         cn(&[THUMB, "group/thumb relative", &caller_classes])
     });
-    // Drawn inside the slider, which gives the thumbs their context.
     let draw_thumb = move |index: usize| {
         let label = thumb_labels.get(index).cloned();
         let content = thumb_content.map(|draw| draw.run(index));
@@ -130,7 +118,6 @@ pub fn Slider(
     }
 }
 
-/// How many thumbs the values draw: one per value, one at least.
 fn thumb_count_of(value: Option<Vec<f64>>, default_value: Option<Vec<f64>>) -> usize {
     let values = value.or(default_value);
     let count = values.map_or(1, |values| values.len());

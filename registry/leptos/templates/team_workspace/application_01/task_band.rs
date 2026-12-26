@@ -6,8 +6,6 @@ use super::motion_parts::Swap;
 use super::task_glyphs::{IssueTypeGem, StatusGlyph};
 use super::task_model::{issue_type_of, key_of, status_of};
 
-/// The strip above the title: the task's type, team, key, creation day and
-/// status.
 #[component]
 pub fn TaskBand(#[prop(into)] task: Signal<Task>) -> impl IntoView {
     let kind = task.with_untracked(|current| current.kind);

@@ -14,7 +14,6 @@ use leptos::web_sys::{
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// How the text is marked.
 #[allow(dead_code, reason = "an app uses only some of the actions")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum HighlighterAction {
@@ -26,7 +25,6 @@ pub enum HighlighterAction {
     Strike,
 }
 
-/// The colour of the mark.
 #[allow(dead_code, reason = "an app uses only some of the tones")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HighlighterTone {
@@ -60,7 +58,6 @@ impl HighlighterAction {
         2
     }
 
-    /// What the seed of the shape takes, so each action has its own.
     fn name(self) -> &'static str {
         match self {
             Self::Highlight => "highlight",
@@ -87,8 +84,6 @@ impl HighlighterAction {
 }
 
 impl HighlighterTone {
-    /// Marker fills behind the text: the fill tokens at a low opacity read
-    /// in both themes.
     fn band_class(self) -> &'static str {
         match self {
             Self::Primary => "text-primary",
@@ -99,8 +94,6 @@ impl HighlighterTone {
         }
     }
 
-    /// Pen lines on the page: the text pair of each status, measured for
-    /// both themes.
     fn line_class(self) -> &'static str {
         match self {
             Self::Primary => "text-primary",
@@ -118,7 +111,6 @@ struct Point {
     y: f64,
 }
 
-/// One line of the text, in the coordinates of the drawing layer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct LineBox {
     x: f64,
@@ -131,9 +123,7 @@ struct LineBox {
 struct Stroke {
     path: String,
     width: f64,
-    /// When the stroke starts, in seconds.
     delay: f64,
-    /// How long it takes, in seconds.
     duration: f64,
 }
 
@@ -142,14 +132,12 @@ struct StrokeShape {
     width: f64,
 }
 
-/// When a line is drawn, in seconds.
 #[derive(Clone, Copy)]
 struct DrawSlot {
     start: f64,
     length: f64,
 }
 
-/// What the strokes of a mark depend on, besides the lines of the text.
 #[derive(Clone, Copy)]
 struct StrokeOptions {
     action: HighlighterAction,
@@ -175,8 +163,6 @@ const DEFAULT_STROKE_WIDTH: f64 = 2.0;
 
 const DEFAULT_DURATION: f64 = 0.8;
 
-/// With two passes, the second starts while the first is still drawing, as
-/// a hand going over it again.
 const FIRST_PASS_SHARE: f64 = 0.7;
 
 const SECOND_PASS_OFFSET: f64 = 0.3;
@@ -197,8 +183,6 @@ const FULL_TURN_AND_OVERLAP: f64 = PI * 2.15;
 
 const LAYER_CLASS: &str = "pointer-events-none absolute top-0 left-0 size-px overflow-visible";
 
-/// The stroke's own length is 1, so an offset of 1 hides it all and an
-/// offset of 0 shows it all.
 const HIDDEN_STROKE: &str = "opacity:0;stroke-dasharray:1 1;stroke-dashoffset:1";
 
 const SHOWN_STROKE: &str = "opacity:1;stroke-dasharray:1 1;stroke-dashoffset:0";
@@ -215,7 +199,6 @@ fn seed_of(text: &str) -> u32 {
     hash
 }
 
-/// A seeded generator, so a mark keeps its shape when the text wraps anew.
 struct Random {
     state: u64,
 }
@@ -229,7 +212,6 @@ impl Random {
         Self { state }
     }
 
-    /// The next number, from 0 to 1.
     fn next(&mut self) -> f64 {
         let product = self.state * MULTIPLIER;
         self.state = product % MODULUS;
@@ -237,7 +219,6 @@ impl Random {
         offset as f64 / LAST_STATE as f64
     }
 
-    /// The next number, from `-amount` to `amount`.
     fn jitter(&mut self, amount: f64) -> f64 {
         let doubled = self.next() * 2.0;
         let centred = doubled - 1.0;
@@ -346,8 +327,6 @@ fn control_before_of(current: Point, next: Point, after: Point) -> Point {
     }
 }
 
-/// A curve through every point: Catmull-Rom written as cubic Bézier
-/// segments.
 fn smooth_path_of(points: &[Point]) -> String {
     let Some(first) = points.first() else {
         return String::new();
@@ -370,8 +349,6 @@ fn smooth_path_of(points: &[Point]) -> String {
     segments.join(" ")
 }
 
-/// A loop that starts at the upper left, goes once around and runs a little
-/// past its start, slightly wider.
 fn circle_path_of(line: LineBox, padding: f64, random: &mut Random) -> String {
     let half_width = line.width / 2.0;
     let half_height = line.height / 2.0;
@@ -437,8 +414,6 @@ fn shape_of(options: &StrokeOptions, line: LineBox, random: &mut Random) -> Stro
     }
 }
 
-/// Wrapped lines are drawn one after the other, each for its share of the
-/// whole length.
 fn slots_of(lines: &[LineBox], duration: f64, delay: f64) -> Vec<DrawSlot> {
     let total_width: f64 = lines.iter().map(|line| line.width).sum();
     let mut slots = Vec::new();
@@ -482,7 +457,6 @@ fn strokes_of(lines: &[LineBox], options: &StrokeOptions) -> Vec<Stroke> {
     strokes
 }
 
-/// The stroke draws itself along its path.
 fn drawing_of(stroke: &Stroke) -> String {
     let delay = stroke.delay;
     let duration = stroke.duration;
@@ -490,7 +464,6 @@ fn drawing_of(stroke: &Stroke) -> String {
     format!("transition:opacity 0.01s linear {delay}s,{line}")
 }
 
-/// Under reduced motion the whole stroke fades in.
 fn fading_in_of(stroke: &Stroke) -> String {
     let delay = stroke.delay;
     let fade = format!("opacity 0.2s cubic-bezier(0.23,1,0.32,1) {delay}s");
@@ -524,14 +497,10 @@ fn layer_class_of(action: HighlighterAction, tone: Option<HighlighterTone>) -> S
     cn(&[LAYER_CLASS, tone.line_class()])
 }
 
-/// Shrinks the window's lower edge, so the mark waits until the text is
-/// well in view.
 const IN_VIEW_MARGIN: &str = "0px 0px -10% 0px";
 
 type EntriesCallback = Closure<dyn FnMut(Array, IntersectionObserver)>;
 
-/// Says once that the text is in view, as motion's `useInView` with `once`,
-/// until it is dropped.
 struct ViewWatch {
     observer: IntersectionObserver,
     _on_entries: EntriesCallback,
@@ -571,8 +540,6 @@ impl Drop for ViewWatch {
     }
 }
 
-/// Measures the lines each time the block around the text changes size,
-/// until it is dropped.
 struct WrapWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn FnMut()>,
@@ -605,8 +572,6 @@ fn is_inline(element: &Element) -> bool {
     display.starts_with("inline")
 }
 
-/// The first block around the text: its size changes whenever the text may
-/// wrap differently.
 fn block_around(element: &Element) -> Option<Element> {
     let mut current = element.parent_element();
     while let Some(ancestor) = current {
@@ -627,8 +592,6 @@ fn line_box_of(fragment: &DomRect, origin: &DomRect) -> LineBox {
     }
 }
 
-/// One box per line the text runs over, in the coordinates of the drawing
-/// layer.
 fn line_boxes_of(root: &Element, layer: &Element) -> Vec<LineBox> {
     let origin = layer.get_bounding_client_rect();
     let fragments = root.get_client_rects();
@@ -646,7 +609,6 @@ fn line_boxes_of(root: &Element, layer: &Element) -> Vec<LineBox> {
     lines
 }
 
-/// Settles once the page's fonts are loaded.
 fn fonts_ready() -> Option<Promise> {
     let fonts = Reflect::get(&document(), &JsValue::from_str("fonts")).ok()?;
     let ready = Reflect::get(&fonts, &JsValue::from_str("ready")).ok()?;
@@ -663,11 +625,8 @@ fn measure_after_fonts(measure: impl Fn() + 'static) {
     });
 }
 
-/// The lines of the text, measured in the page and again whenever it may
-/// wrap differently.
 fn use_line_boxes(root: NodeRef<Span>, layer: NodeRef<Svg>) -> Memo<Vec<LineBox>> {
     let measured = RwSignal::new(Vec::<LineBox>::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(root) = root.get() else {
             return;
@@ -685,8 +644,6 @@ fn use_line_boxes(root: NodeRef<Span>, layer: NodeRef<Svg>) -> Memo<Vec<LineBox>
             measured.try_set(lines);
         };
         let watch = WrapWatch::start(&block, measure.clone());
-        // Owned by this run of the effect, so the watch is dropped, which
-        // stops it, when the effect runs again or goes away.
         StoredValue::new_local(watch);
         measure_after_fonts(measure);
     });
@@ -706,40 +663,16 @@ fn use_seen_once(root: NodeRef<Span>) -> RwSignal<bool> {
     is_in_view
 }
 
-/// Marks a piece of text by hand once it is in view: a marker band, an
-/// underline, a box, a circle or a strike that draws itself, one line of
-/// the text after the other. Under reduced motion the mark fades in.
 #[component]
 pub fn Highlighter(
-    /// How the text is marked.
-    #[prop(into, optional)]
-    action: Signal<HighlighterAction>,
-    /// The colour of the mark: `Warning` for a highlight and `Primary` for
-    /// the other actions when left out.
-    #[prop(into, optional)]
-    tone: MaybeProp<HighlighterTone>,
-    /// The thickness of the pen, in pixels. A highlight follows the height
-    /// of the line instead.
-    #[prop(into, default = Signal::stored(DEFAULT_STROKE_WIDTH))]
-    stroke_width: Signal<f64>,
-    /// The room between the text and the mark, in pixels: 2, or 5 for a box
-    /// and 8 for a circle, when left out.
-    #[prop(into, optional)]
-    padding: MaybeProp<f64>,
-    /// How many times the pen goes over the text, one or two: once for a
-    /// highlight and twice for the other actions when left out.
-    #[prop(into, optional)]
-    passes: MaybeProp<u32>,
-    /// How long the whole mark takes to draw, in seconds.
-    #[prop(into, default = Signal::stored(DEFAULT_DURATION))]
-    duration: Signal<f64>,
-    /// The wait before the mark starts, in seconds.
-    #[prop(into, optional)]
-    delay: Signal<f64>,
-    /// Draws or erases the mark. Left out, the mark draws once the text is
-    /// in view.
-    #[prop(into, optional)]
-    show: MaybeProp<bool>,
+    #[prop(into, optional)] action: Signal<HighlighterAction>,
+    #[prop(into, optional)] tone: MaybeProp<HighlighterTone>,
+    #[prop(into, default = Signal::stored(DEFAULT_STROKE_WIDTH))] stroke_width: Signal<f64>,
+    #[prop(into, optional)] padding: MaybeProp<f64>,
+    #[prop(into, optional)] passes: MaybeProp<u32>,
+    #[prop(into, default = Signal::stored(DEFAULT_DURATION))] duration: Signal<f64>,
+    #[prop(into, optional)] delay: Signal<f64>,
+    #[prop(into, optional)] show: MaybeProp<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
@@ -792,8 +725,6 @@ pub fn Highlighter(
     }
 }
 
-/// One stroke of the pen. It is in the page hidden for a frame first, so
-/// its transition has something to start from.
 #[component]
 fn StrokePath(
     index: usize,
@@ -810,7 +741,6 @@ fn StrokePath(
             });
         });
     });
-    // A stroke leaves the list just before its path leaves the page.
     let last_stroke = Memo::new(move |last: Option<&Option<Stroke>>| {
         let current = strokes.with(|strokes| strokes.get(index).cloned());
         let previous = last.cloned().flatten();

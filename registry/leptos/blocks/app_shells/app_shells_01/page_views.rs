@@ -78,8 +78,6 @@ const ROW_AVATAR: &str = "size-6 text-[10px]";
 
 const LARGE_ROW_AVATAR: &str = "size-7 text-[10px]";
 
-/// Rows that join or leave a list open and close their own height; under reduced motion they
-/// only fade.
 fn row_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return ROW_FADE;
@@ -94,7 +92,6 @@ fn count_label(count: usize, singular: &str, plural: &str) -> String {
     format!("{count} {plural}")
 }
 
-/// A row of a list that opens into its place and closes when it leaves.
 #[component]
 fn AnimatedRow(presence: PresenceRow, children: Children) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -107,7 +104,6 @@ fn AnimatedRow(presence: PresenceRow, children: Children) -> impl IntoView {
     }
 }
 
-/// The title of a page, a count beside it, and its controls on the right.
 #[component]
 fn PageToolbar(
     title: &'static str,
@@ -128,7 +124,6 @@ fn PageToolbar(
     }
 }
 
-/// The scrolling body of a page, its content in a centred column.
 #[component]
 fn PageBody(children: Children) -> impl IntoView {
     view! {
@@ -138,7 +133,6 @@ fn PageBody(children: Children) -> impl IntoView {
     }
 }
 
-/// What a page shows when it has nothing to list.
 #[component]
 fn EmptyState(
     icon: Icon,
@@ -226,8 +220,6 @@ fn status_glyph_of(is_done: bool) -> AnyView {
     view! { <CircleIcon class="text-muted-foreground size-4" /> }.into_any()
 }
 
-/// A task: its status button, number, title, project, due date and, on team lists, its
-/// assignee.
 #[component]
 fn TaskRow(task: Task, show_assignee: bool, on_toggle: Callback<u32>) -> impl IntoView {
     let project = project_of(task.project_id);
@@ -264,7 +256,6 @@ fn TaskRow(task: Task, show_assignee: bool, on_toggle: Callback<u32>) -> impl In
     }
 }
 
-/// The tasks of the scope, each opening into its place and closing when it leaves.
 #[component]
 fn TaskList(
     visible: Memo<Vec<Task>>,
@@ -283,7 +274,6 @@ fn TaskList(
     }
 }
 
-/// A list of tasks with its active and done tabs; the empty tab offers the other one.
 #[component]
 pub fn TaskListPage(
     title: &'static str,
@@ -412,8 +402,6 @@ fn notification_in(notifications: &[Notification], id: &str) -> Option<Notificat
     found.copied()
 }
 
-/// The row's notification as the list has it now, or as it last was once the list drops it
-/// and the row leaves.
 fn use_live_notification(
     visible: Memo<Vec<Notification>>,
     notification: Notification,
@@ -425,7 +413,6 @@ fn use_live_notification(
     })
 }
 
-/// A notification: the unread dot, who did what, on what and when. A click reads it.
 #[component]
 fn NotificationRow(
     notification: Notification,
@@ -461,7 +448,6 @@ fn NotificationRow(
     }
 }
 
-/// The notifications of the scope, each opening into its place and closing when it leaves.
 #[component]
 fn NotificationList(
     visible: Memo<Vec<Notification>>,
@@ -479,7 +465,6 @@ fn NotificationList(
     }
 }
 
-/// The inbox: unread notifications first, a click reads one, and all can be read at once.
 #[component]
 pub fn InboxPage(
     #[prop(into)] notifications: Signal<Vec<Notification>>,
@@ -551,7 +536,6 @@ fn open_count_of(tasks: &[Task], project_id: &str) -> usize {
     open_tasks.count()
 }
 
-/// A project: its open tasks and its lead.
 #[component]
 fn ProjectRow(project: Project, tasks: Signal<Vec<Task>>) -> impl IntoView {
     let lead = person_of(project.lead_id);
@@ -575,7 +559,6 @@ fn ProjectRow(project: Project, tasks: Signal<Vec<Task>>) -> impl IntoView {
     }
 }
 
-/// The projects with their open tasks and their lead; a new one opens at the end.
 #[component]
 pub fn ProjectsPage(
     #[prop(into)] projects: Signal<Vec<Project>>,
@@ -628,7 +611,6 @@ fn member_row_of(person: &'static Person) -> impl IntoView + use<> {
     }
 }
 
-/// The people of the workspace, the viewer marked.
 #[component]
 pub fn MembersPage(people: &'static [Person]) -> impl IntoView {
     let meta = count_label(people.len(), "member", "members");
@@ -642,7 +624,6 @@ pub fn MembersPage(people: &'static [Person]) -> impl IntoView {
     }
 }
 
-/// A page of the team that has nothing to show yet.
 #[component]
 pub fn EmptyPageView(title: &'static str, icon: Icon, page: &'static EmptyPage) -> impl IntoView {
     view! {

@@ -11,7 +11,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use super::motion::SwapKind;
 use super::swap::Swap;
 
-/// Where an action that takes a moment stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActionState {
     Idle,
@@ -19,7 +18,6 @@ pub enum ActionState {
     Done,
 }
 
-/// The label a button shows in each state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActionLabels {
     pub idle: Cow<'static, str>,
@@ -31,7 +29,6 @@ const WORKING_MS: u64 = 800;
 
 const DONE_MS: u64 = 1600;
 
-/// The state as a key, so a swap follows it.
 pub fn key_of(state: ActionState) -> &'static str {
     match state {
         ActionState::Idle => "idle",
@@ -56,8 +53,6 @@ fn clear_timer(timer: StoredValue<Option<TimeoutHandle>>) {
     }
 }
 
-/// The life of an action that takes a moment: working, then done for a
-/// beat, then ready again. The change is committed when the work ends.
 #[derive(Clone, Copy)]
 pub struct TimedAction {
     state: RwSignal<ActionState>,
@@ -69,13 +64,10 @@ impl TimedAction {
         self.state.into()
     }
 
-    /// Whether the action is working or just done.
     pub fn is_busy(&self) -> bool {
         self.state.get() != ActionState::Idle
     }
 
-    /// Starts the action, unless it is already under way: `commit` runs
-    /// once the work ends.
     pub fn run(&self, commit: impl FnOnce() + 'static) {
         let state = self.state;
         let timer = self.timer;
@@ -101,7 +93,6 @@ impl TimedAction {
     }
 }
 
-/// An action that takes a moment, its timers cleared with its owner.
 pub fn use_timed_action() -> TimedAction {
     let state = RwSignal::new(ActionState::Idle);
     let timer = StoredValue::new(None::<TimeoutHandle>);
@@ -120,8 +111,6 @@ fn icon_of(state: ActionState, idle_icon: StoredValue<Option<ViewFn>>) -> AnyVie
     }
 }
 
-/// One button that becomes its next state: its icon swaps, its label
-/// crossfades and its width follows the new label.
 #[component]
 pub fn ActionButton(
     #[prop(into)] state: Signal<ActionState>,

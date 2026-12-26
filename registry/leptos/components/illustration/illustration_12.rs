@@ -28,34 +28,26 @@ use crate::components::ui::toggle::ToggleSize;
 use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
 struct HelloLanguage {
-    /// The language tag, also set on the greeting: `ru`.
     tag: &'static str,
     name: &'static str,
     endonym: &'static str,
     script: &'static str,
     greeting: &'static str,
     is_right_to_left: bool,
-    /// Where its greeting stands on the globe, and where the globe turns
-    /// to when it is picked: latitude, longitude.
     centre: [f64; 2],
 }
 
-/// Another place of the globe, with the greeting written there.
 struct HelloPlace {
     greeting: &'static str,
-    /// Latitude, longitude.
     location: [f64; 2],
 }
 
-/// A run of points on one line of the map, in the units of its grid.
 struct MapRun {
     column: f64,
     line: f64,
     length: u32,
 }
 
-/// A place on a sphere of radius one: towards the east, towards the north
-/// pole, towards longitude zero.
 #[derive(Clone, Copy)]
 struct Vector {
     east: f64,
@@ -63,24 +55,18 @@ struct Vector {
     front: f64,
 }
 
-/// Every point of land as a place on the sphere, kept in single precision
-/// as React keeps it.
 struct Land {
     east: Vec<f32>,
     north: Vec<f32>,
     front: Vec<f32>,
 }
 
-/// A greeting where it is written. `language` is its row in the list, or
-/// none for another place.
 struct Word {
     text: &'static str,
     place: Vector,
     language: Option<usize>,
 }
 
-/// How far the ink of a word reaches from its centre and from its
-/// baseline, at the reference size.
 #[derive(Clone, Copy)]
 struct Ink {
     left: f64,
@@ -97,15 +83,11 @@ struct Bounds {
     bottom: f64,
 }
 
-/// Where a word stands in the frame being drawn.
 #[derive(Clone, Copy)]
 struct WordFrame {
     x: f64,
     y: f64,
-    /// How much it faces the viewer: 0 near the rim and behind, 1 towards
-    /// the middle.
     facing: f64,
-    /// How much it is the picked greeting, from 0 to 1.
     emphasis: f64,
     size: f64,
     bounds: Bounds,
@@ -121,8 +103,6 @@ struct Turn {
     started_at: f64,
 }
 
-/// How the globe is turned, as the sines and cosines a frame needs for
-/// every point.
 struct Facing {
     sin_longitude: f64,
     cos_longitude: f64,
@@ -130,8 +110,6 @@ struct Facing {
     cos_latitude: f64,
 }
 
-/// Where a point of the sphere lands on the picture: across and up from
-/// its centre, and how far it faces the viewer.
 #[derive(Default)]
 struct Seen {
     across: f64,
@@ -139,8 +117,6 @@ struct Seen {
     depth: f64,
 }
 
-/// The picked greeting claims its room first, then the words already
-/// shown, so a word stays put while it can.
 #[derive(Clone, Copy, PartialEq)]
 enum Pass {
     Picked,
@@ -151,7 +127,6 @@ enum Pass {
 const PASSES: [Pass; 3] = [Pass::Picked, Pass::Shown, Pass::New];
 
 struct GlobeState {
-    /// The globe itself, for the frames it asks for.
     me: Weak<RefCell<GlobeState>>,
     canvas: HtmlCanvasElement,
     pen: Option<Pen>,
@@ -163,7 +138,6 @@ struct GlobeState {
     land: Land,
     words: Vec<Word>,
     frames: Vec<WordFrame>,
-    /// How far each word has faded in, from 0 to 1.
     shown: Vec<f32>,
     are_words_settled: bool,
     inks: HashMap<&'static str, Ink>,
@@ -176,8 +150,6 @@ struct GlobeState {
     turn: Option<Turn>,
     lit: usize,
     fading: Option<usize>,
-    /// How much of the light has passed from the language that fades to
-    /// the one that is lit, from 0 to 1.
     glow: f64,
     spin_longitude: f64,
     spin_latitude: f64,
@@ -197,14 +169,10 @@ const LONGITUDE_SPAN: f64 = DOTTED_MAP_BOUNDS.lng_max - DOTTED_MAP_BOUNDS.lng_mi
 
 const LATITUDE_SPAN: f64 = DOTTED_MAP_BOUNDS.lat_max - DOTTED_MAP_BOUNDS.lat_min;
 
-/// The globe stops this short of the canvas edge, so the dots on its rim
-/// are drawn whole.
 const RIM_PX: f64 = 2.0;
 
 const BODY_ALPHA: f64 = 0.04;
 
-/// Dots are sorted into a few steps by how much they face the viewer, and
-/// each step is filled at once.
 const DOT_STEPS: usize = 5;
 
 const DOT_RIM_PX: f64 = 0.7;
@@ -215,7 +183,6 @@ const DOT_RIM_ALPHA: f64 = 0.1;
 
 const DOT_FRONT_ALPHA: f64 = 0.34;
 
-/// More greetings than this at once and the globe reads as a page of text.
 const MAX_WORDS: usize = 8;
 
 const WORD_PX: f64 = 13.0;
@@ -228,8 +195,6 @@ const WORD_PAD_PX: f64 = 3.0;
 
 const WORD_GAP_PX: f64 = 4.0;
 
-/// A word fades in as it turns from the rim towards the viewer, between
-/// these depths.
 const WORD_FADE_FROM: f64 = 0.3;
 
 const WORD_FADE_TO: f64 = 0.6;
@@ -247,7 +212,6 @@ const NO_INK: Ink = Ink {
 
 const TURN_MS: f64 = 950.0;
 
-/// A turn shorter than this, in degrees, is not worth a frame.
 const ALREADY_THERE: f64 = 0.01;
 
 const MAX_LATITUDE: f64 = 70.0;
@@ -256,13 +220,10 @@ const MOMENTUM_DECAY_MS: f64 = 420.0;
 
 const HELD_STILL_MS: f64 = 80.0;
 
-/// Degrees per millisecond under which a spin counts as over.
 const MIN_SPIN: f64 = 0.002;
 
 const MAX_SPIN: f64 = 0.6;
 
-/// A frame that comes late, after a hidden tab, turns the globe no further
-/// than this long would.
 const MAX_STEP_MS: f64 = 50.0;
 
 fn now_of() -> f64 {
@@ -292,7 +253,6 @@ fn dot_alpha_of(step: usize) -> f64 {
     DOT_RIM_ALPHA + (DOT_FRONT_ALPHA - DOT_RIM_ALPHA) * share
 }
 
-/// One `M<column> <line>h<length>` subpath of the map.
 fn map_run_of(subpath: &str) -> Option<MapRun> {
     let (column, rest) = subpath.split_once(' ')?;
     let (line, length) = rest.split_once('h')?;
@@ -329,8 +289,6 @@ fn vector_of(latitude_deg: f64, longitude_deg: f64) -> Vector {
     }
 }
 
-/// The points of the map as places of the sphere, line by line from north
-/// to south.
 fn land_of() -> Land {
     let mut land = Land {
         east: Vec::new(),
@@ -351,8 +309,6 @@ fn land_of() -> Land {
     land
 }
 
-/// The greetings of the list first, each at its centre, then the other
-/// places.
 fn words_of() -> Vec<Word> {
     let mut words = Vec::new();
     for (index, language) in LANGUAGES.iter().enumerate() {
@@ -397,8 +353,6 @@ fn number_of(value: &JsValue, key: &str) -> f64 {
     number.unwrap_or_default()
 }
 
-/// A word is measured once, at the reference size, from its real ink:
-/// scripts reach above and below the line differently.
 fn ink_of(state: &mut GlobeState, text: &'static str) -> Ink {
     let known = state.inks.get(text).copied();
     if let Some(known) = known {
@@ -441,8 +395,6 @@ fn ink(state: &mut GlobeState) {
     state.inks.clear();
 }
 
-/// The dots and the words share this one centre and radius, so the globe
-/// sits in its disk whatever the box.
 fn measure(state: &mut GlobeState) {
     let width = f64::from(state.canvas.client_width());
     let height = f64::from(state.canvas.client_height());
@@ -467,8 +419,6 @@ fn facing_of(state: &GlobeState) -> Facing {
     }
 }
 
-/// Turns a point of the sphere to where the viewer sees it. The result is
-/// written into `seen`, so a frame makes no garbage.
 fn see(facing: &Facing, east: f64, north: f64, front: f64, seen: &mut Seen) {
     let turned_front = east * facing.sin_longitude + front * facing.cos_longitude;
     seen.across = east * facing.cos_longitude - front * facing.sin_longitude;
@@ -571,8 +521,6 @@ fn pass_of(state: &GlobeState, index: usize) -> Pass {
     Pass::New
 }
 
-/// A placed word is in the way of every other one. A word still fading
-/// out is in the way of a newcomer only, so two never cross.
 fn is_in_the_way(state: &GlobeState, other_index: usize, is_newcomer: bool) -> bool {
     let other = &state.frames[other_index];
     let shown = f64::from(state.shown[other_index]);
@@ -611,8 +559,6 @@ fn fits(state: &GlobeState, index: usize, placed_count: usize) -> bool {
     !collides(state, index, is_newcomer)
 }
 
-/// Words claim their room in turn: a word that would cover one already
-/// placed, or leave the disk, is left out.
 fn place_words(state: &mut GlobeState) {
     let mut placed_count = 0;
     for pass in PASSES {
@@ -638,8 +584,6 @@ fn moved_towards(current: f64, target: f64, step: f64) -> f64 {
     lowered.max(target)
 }
 
-/// Words fade in and out over a few frames while the globe plays. Without
-/// motion they are where they belong at once.
 fn fade_words(state: &mut GlobeState, elapsed: f64) -> bool {
     let step = elapsed / WORD_FADE_MS;
     let mut is_settled = true;
@@ -669,7 +613,6 @@ fn step_of_depth(depth: f64) -> usize {
     step.min(DOT_STEPS - 1)
 }
 
-/// A `Path2D`, made through the page as the crates bind no canvas drawing.
 fn path_made() -> Option<JsValue> {
     let global = js_sys::global();
     let key = JsValue::from_str("Path2D");
@@ -699,7 +642,6 @@ fn draw_dots(state: &GlobeState, pen: &Pen, facing: &Facing, seen: &mut Seen) {
     let Some(layers) = made else {
         return;
     };
-    // Every layer shares the methods of `Path2D`: they are looked up once.
     let Some(move_to) = method_of(&layers[0], "moveTo") else {
         return;
     };
@@ -731,8 +673,6 @@ fn draw_dots(state: &GlobeState, pen: &Pen, facing: &Facing, seen: &mut Seen) {
     }
 }
 
-/// Each word sits on a clear patch: the dots under it fade out as the word
-/// fades in.
 fn clear_under_words(state: &GlobeState, pen: &Pen) {
     pen.set_text("globalCompositeOperation", "destination-out");
     pen.set_text("fillStyle", &state.dot_color);
@@ -750,8 +690,6 @@ fn clear_under_words(state: &GlobeState, pen: &Pen) {
     pen.set_text("globalCompositeOperation", "source-over");
 }
 
-/// The body goes under what is drawn, so the patches cleared for the words
-/// keep its tint.
 fn draw_body(state: &GlobeState, pen: &Pen) {
     pen.set_text("globalCompositeOperation", "destination-over");
     pen.set_number("globalAlpha", BODY_ALPHA);
@@ -778,8 +716,6 @@ fn write_word(pen: &Pen, text: &str, x: f64, y: f64, color: &str, alpha: f64) {
     let _ = pen.call_with("fillText", &arguments);
 }
 
-/// The picked greeting passes from the quiet ink to the brand ink on the
-/// same letters, so its colour changes without a jump.
 fn draw_words(state: &mut GlobeState, pen: &Pen) {
     pen.set_text("textAlign", "center");
     pen.set_text("textBaseline", "alphabetic");
@@ -862,7 +798,6 @@ fn stop_spin(state: &mut GlobeState) {
     state.spin_latitude = 0.0;
 }
 
-/// The light is on its new language for good, wherever the globe is.
 fn end_light(state: &mut GlobeState) {
     state.glow = 1.0;
     state.fading = None;
@@ -928,8 +863,6 @@ fn tick_of(me: &Weak<RefCell<GlobeState>>) {
     tick(&mut shared.borrow_mut(), now);
 }
 
-/// Frames are asked for only while the globe turns or coasts, or a word
-/// fades. At rest it is a still picture.
 fn tick(state: &mut GlobeState, now: f64) {
     let since_last = now - state.last_tick;
     let elapsed = since_last.min(MAX_STEP_MS);
@@ -965,8 +898,6 @@ fn sleep(state: &mut GlobeState) {
     }
 }
 
-/// Draws the picture again, and asks for frames while something on it
-/// still has to move.
 fn render_and_follow(state: &mut GlobeState) {
     render(state);
     if !is_at_rest(state) {
@@ -974,8 +905,6 @@ fn render_and_follow(state: &mut GlobeState) {
     }
 }
 
-/// Without motion, a turn that was on its way lands at once and a spin
-/// stops where it is.
 fn settle(state: &mut GlobeState) {
     sleep(state);
     if let Some(turn) = state.turn {
@@ -1149,10 +1078,6 @@ fn globe_state_of(
     }
 }
 
-/// One canvas for the whole globe, with what watches its box and the
-/// theme. It is drawn again only when something changes what it shows: a
-/// turn, a drag, a spin, a word that fades, a new size or a new theme.
-/// Dropping it stops its frames and its watchers.
 struct GlobeRun {
     shared: SharedGlobe,
     resizer: ResizeObserver,
@@ -1211,7 +1136,6 @@ fn language_of(index: usize) -> &'static HelloLanguage {
     &LANGUAGES[index]
 }
 
-/// The row of the language with `tag`, or the first one.
 fn index_of(tag: &str) -> usize {
     let found = LANGUAGES.iter().position(|language| language.tag == tag);
     found.unwrap_or(0)
@@ -1228,8 +1152,6 @@ fn caption_of(language: &HelloLanguage) -> String {
     format!("{}, {} script", language.name, language.script)
 }
 
-/// The greeting of the picked language, rising in once the one before has
-/// left.
 #[component]
 fn Greeting(
     language: usize,
@@ -1260,16 +1182,8 @@ fn language_item_of(language: &'static HelloLanguage) -> impl IntoView {
     }
 }
 
-/// A globe of dotted land with a greeting where each language is written,
-/// the picked one lit and turned to the front. It turns to a language when
-/// it is picked, and turns by hand, coasting when let go.
 #[component]
-fn HelloGlobe(
-    /// The tag of the language that is picked.
-    #[prop(into)]
-    tag: Signal<String>,
-    on_tag_change: Callback<String>,
-) -> impl IntoView {
+fn HelloGlobe(#[prop(into)] tag: Signal<String>, on_tag_change: Callback<String>) -> impl IntoView {
     let play = use_scene_play::<Div>();
     let is_playing = play.is_playing;
     let is_still = play.is_still;
@@ -1277,7 +1191,6 @@ fn HelloGlobe(
     let globe: StoredGlobe = StoredValue::new_local(None);
     let index = Memo::new(move |_| index_of(&tag.get()));
     let start_index = index_of(&tag.get_untracked());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(canvas) = canvas_ref.get() else {
             return;
@@ -1338,7 +1251,6 @@ fn HelloGlobe(
         };
         on_tag_change.run(next);
     });
-    // Drawn inside the group, whose state the items read.
     let items = move || LANGUAGES.iter().map(language_item_of).collect_view();
     view! {
         <div node_ref=play.node_ref class="@container w-full max-w-[36rem]">
@@ -1583,8 +1495,6 @@ fn tour_step_of(tag: RwSignal<String>, stop: &'static str) -> AutoplayStep {
     AutoplayStep::new(TOUR_HOLD_MS, move || tag.set(stop.to_string()))
 }
 
-/// A globe that says hello in the language picked under it, touring a few
-/// languages while nobody takes over.
 #[component]
 pub fn Illustration12() -> impl IntoView {
     let tag = RwSignal::new(START_TAG.to_string());

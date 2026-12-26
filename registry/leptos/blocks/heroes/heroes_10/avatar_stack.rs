@@ -15,8 +15,6 @@ fn slot_style_of(slot: usize) -> String {
     format!("--slot:{slot}")
 }
 
-/// The newest avatar slides in from beside the stack; the first ones are
-/// simply there.
 fn arrival_class_of(is_newest: bool, has_joined: bool) -> &'static str {
     let is_arriving = is_newest && has_joined;
     if is_arriving {
@@ -36,8 +34,6 @@ fn slot_of(members: &[Member], id: u32) -> Option<usize> {
     members.iter().position(|member| member.id == id)
 }
 
-/// One avatar in its slot, which it reads from the stack as newer members
-/// push it along.
 #[component]
 fn SlotAvatar(member: Member, stack: Signal<Stack>, has_joined: Signal<bool>) -> impl IntoView {
     let id = member.id;
@@ -56,9 +52,6 @@ fn SlotAvatar(member: Member, stack: Signal<Stack>, has_joined: Signal<bool>) ->
     view! { <Avatar seed=member.name style=style class=class /> }
 }
 
-/// Avatars overlap in slots. Each one reads its slot from a custom property
-/// and its position follows it with a transition, so a new member shifts
-/// the others along without any layout work.
 #[component]
 pub fn AvatarStack(#[prop(into)] stack: Signal<Stack>, has_joined: Signal<bool>) -> impl IntoView {
     let members = move || stack.with(|current| current.members.clone());

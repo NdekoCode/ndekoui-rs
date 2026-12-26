@@ -4,10 +4,8 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::lib::motion_presets::EASE_OUT_STRONG;
 
-/// How long a shape takes to glide to its new outline, as `{ duration: 0.5 }`.
 const MORPH_MS: f64 = 500.0;
 
-/// A piece of a path: a figure that glides, or the text between two figures.
 #[derive(Clone, Debug, PartialEq)]
 enum Piece {
     Figure(f64),
@@ -22,7 +20,6 @@ fn starts_figure(character: char, next: Option<char>) -> bool {
     is_digit || is_signed || is_point
 }
 
-/// The figures of a path and the text around them, in order.
 fn pieces_of(path: &str) -> Vec<Piece> {
     let characters: Vec<char> = path.chars().collect();
     let mut pieces = Vec::new();
@@ -70,7 +67,6 @@ fn same_shape(from: &[Piece], to: &[Piece]) -> bool {
     })
 }
 
-/// The outline `amount` of the way from one path to the other.
 fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     let mut path = String::new();
     for pair in from.iter().zip(to) {
@@ -87,7 +83,6 @@ fn mixed(from: &[Piece], to: &[Piece], amount: f64) -> String {
     path
 }
 
-/// One frame of a glide, then the next, until the glide is done or a newer one took over.
 fn play_frame(
     shown: RwSignal<String>,
     generation: StoredValue<u64>,
@@ -116,8 +111,6 @@ fn play_frame(
     });
 }
 
-/// Glides the shown outline to `next`, or puts it there at once when the two outlines differ in
-/// structure, as motion does.
 fn glide_to(shown: RwSignal<String>, generation: StoredValue<u64>, next: String) {
     generation.update_value(|count| *count += 1);
     let glide = generation.get_value();
@@ -136,15 +129,12 @@ fn glide_to(shown: RwSignal<String>, generation: StoredValue<u64>, next: String)
     play_frame(shown, generation, glide, started_at, from, to, target);
 }
 
-/// A shape that glides to its new outline when the data changes, as long as both outlines have
-/// the same number of points. Under reduced motion it takes the new outline at once.
 #[component]
 pub fn MorphPath(#[prop(into)] d: Signal<String>, #[prop(into)] class: String) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first = d.get_untracked();
     let shown = RwSignal::new(first);
     let generation = StoredValue::new(0_u64);
-    // Effects run after mount and never on the server: the first outline is drawn as it is.
     Effect::watch(
         move || d.get(),
         move |next, _, _| {

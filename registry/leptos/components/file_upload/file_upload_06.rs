@@ -71,7 +71,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a tile shows of a file.
 #[derive(Clone, PartialEq)]
 struct Tile {
     id: String,
@@ -116,7 +115,6 @@ fn background_of(url: &str) -> String {
     format!("background-image:url({url})")
 }
 
-/// The preview of a file the reader picked; a stored file shows a glyph.
 fn local_preview_of(file: &FileWithPreview) -> Option<String> {
     let UploadedFile::Picked(_) = &file.file else {
         return None;
@@ -140,8 +138,6 @@ fn tiles_of(files: &[FileWithPreview]) -> Vec<Tile> {
     files.iter().map(tile_of).collect()
 }
 
-/// A drop zone that fills with a grid of image tiles, each removable, the
-/// others gliding to close the gap.
 #[component]
 pub fn FileUpload06() -> impl IntoView {
     let options = FileUploadOptions {
@@ -243,16 +239,12 @@ pub fn FileUpload06() -> impl IntoView {
     }
 }
 
-/// The grid of tiles. Its rows start at rest each time it appears, as the
-/// list is made again with the grid.
 #[component]
 fn TileGrid(tiles: Signal<Vec<Tile>>, on_remove: Callback<String>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let tile_motion = Signal::derive(move || tile_variants_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(tiles.get_untracked());
-    // Effects run after mount, and never on the server. The tiles are
-    // measured before the page shows the new grid, then glide there.
     Effect::new(move |_| {
         let next = tiles.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -277,7 +269,6 @@ fn TileGrid(tiles: Signal<Vec<Tile>>, on_remove: Callback<String>) -> impl IntoV
     }
 }
 
-/// One image tile with its remove badge, entering and leaving its place.
 #[component]
 fn TileRow(
     tile: Tile,
@@ -308,7 +299,6 @@ fn TileRow(
     }
 }
 
-/// The picked image, or an image glyph for a stored file.
 #[component]
 fn Thumbnail(tile: Tile) -> impl IntoView {
     let Some(url) = tile.preview else {

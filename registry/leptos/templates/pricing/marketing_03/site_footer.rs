@@ -44,8 +44,6 @@ fn social_link_of(link: &'static SocialLink) -> impl IntoView + use<> {
     }
 }
 
-/// The mark and the copyright, one row of links with the current page's
-/// in the strong ink, and the social links, stacked on phones.
 #[component]
 pub fn SiteFooter() -> impl IntoView {
     let links = FOOTER_LINKS.iter().map(link_of);

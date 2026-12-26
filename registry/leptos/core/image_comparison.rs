@@ -5,10 +5,8 @@ use leptos::prelude::*;
 use ndekoui_leptos::motion::{SpringOptions, SpringValue, use_spring_follow};
 use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
-/// Where the slider starts, in percent of the width.
 const FIRST_POSITION: f64 = 50.0;
 
-/// The slider sticks to the pointer when `spring_options` is not given.
 const DEFAULT_SPRING_OPTIONS: SpringOptions = SpringOptions::timed(0.0, 0.0);
 
 const ROOT_CLASS: &str = "relative overflow-hidden select-none";
@@ -17,7 +15,6 @@ const IMAGE_CLASS: &str = "absolute inset-0 h-full w-full object-cover";
 
 const SLIDER_CLASS: &str = "absolute top-0 bottom-0 w-1 cursor-ew-resize";
 
-/// Where the slider of the comparison is, from 0 to 100.
 #[derive(Clone, Copy)]
 struct ImageComparisonContext {
     position: SpringValue,
@@ -30,21 +27,12 @@ fn hover_cursor_of(enable_hover: bool) -> &'static str {
     ""
 }
 
-/// Two images over each other, split by a slider that follows the pointer:
-/// while it is pressed, or as it hovers with `enable_hover`.
 #[component]
 pub fn ImageComparison(
-    /// The two images and the slider.
     children: Children,
-    /// Classes of the comparison.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the slider follows the pointer without a press.
-    #[prop(into, optional)]
-    enable_hover: Signal<bool>,
-    /// The spring the slider follows the pointer on.
-    #[prop(default = DEFAULT_SPRING_OPTIONS)]
-    spring_options: SpringOptions,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] enable_hover: Signal<bool>,
+    #[prop(default = DEFAULT_SPRING_OPTIONS)] spring_options: SpringOptions,
 ) -> impl IntoView {
     let root = NodeRef::<Div>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -105,12 +93,9 @@ pub fn ImageComparison(
     }
 }
 
-/// The side of the slider an image sits behind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ImageComparisonPosition {
-    /// Clipped from the left edge to the slider.
     Left,
-    /// Clipped from the slider to the right edge.
     Right,
 }
 
@@ -124,19 +109,11 @@ fn clip_path_of(side: ImageComparisonPosition, position: f64) -> String {
     }
 }
 
-/// One image of the comparison, clipped at the slider.
 #[component]
 pub fn ImageComparisonImage(
-    /// Classes of the image.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// What the image shows, for screen readers.
-    #[prop(into)]
-    alt: Signal<String>,
-    /// The address of the image.
-    #[prop(into)]
-    src: Signal<String>,
-    /// The side the image is clipped from.
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into)] alt: Signal<String>,
+    #[prop(into)] src: Signal<String>,
     position: ImageComparisonPosition,
 ) -> impl IntoView {
     let comparison = expect_context::<ImageComparisonContext>();
@@ -155,15 +132,10 @@ pub fn ImageComparisonImage(
     }
 }
 
-/// The bar between the two images, with a handle of your own as children.
 #[component]
 pub fn ImageComparisonSlider(
-    /// Classes of the slider.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The handle.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let comparison = expect_context::<ImageComparisonContext>();
     let slider_class = move || {

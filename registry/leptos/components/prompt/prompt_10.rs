@@ -33,8 +33,6 @@ const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
 const HOUR_MS: i64 = 60 * 60 * 1000;
 
-/// A fixed afternoon, 18 March 2026 at 15:00 UTC, so the groups read the
-/// same in every visit.
 const NOW: i64 = 1_773_846_000_000;
 
 const START_CHAT: &str = "credit-request";
@@ -55,7 +53,6 @@ const RENAME_FIELD: &str = "bg-card hairline-ring ring-ring/40 focus-visible:rin
 const HIGHLIGHT: &str =
     "bg-foreground/[0.06] dark:bg-foreground/[0.08] absolute inset-0 rounded-md";
 
-/// Motion's default ease for a tween given only its duration.
 const EASE_OUT: CubicBezier = CubicBezier::new(0.0, 0.0, 0.58, 1.0);
 
 const POP_ENTER: Transition = Transition::tween(0.15, EASE_OUT);
@@ -75,14 +72,11 @@ enum GroupId {
 struct Conversation {
     id: &'static str,
     title: String,
-    /// The last message, searched along with the title.
     preview: &'static str,
     updated_at: i64,
     is_pinned: bool,
 }
 
-/// Headings and rows in one list, so a pinned row glides to its new group
-/// instead of jumping.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Entry {
     Heading(GroupId),
@@ -106,7 +100,6 @@ struct ListActions {
     search: Callback<String>,
 }
 
-/// Runs what the rows, their menus and the search do, for a demonstration.
 #[derive(Clone, Copy)]
 struct ConversationListHandle {
     actions: StoredValue<Option<ListActions>>,
@@ -129,7 +122,6 @@ impl ConversationListHandle {
     }
 }
 
-/// What every row reads and runs, shared by the list.
 #[derive(Clone, Copy)]
 struct RowContext {
     conversations: RwSignal<Vec<Conversation>>,
@@ -294,8 +286,6 @@ fn is_delete_key(key: &str) -> bool {
     key == "Delete" || key == "Backspace"
 }
 
-/// The row that holds the single tab stop: the focused one if it is still
-/// shown, else the active one, else the first.
 fn tab_stop_of(
     rows: &[&'static str],
     focus_id: Option<&'static str>,
@@ -355,8 +345,6 @@ fn mode_of(id: &str, renaming_id: Option<&str>, confirming_id: Option<&str>) -> 
     RowMode::View
 }
 
-/// A small mark that comes with a change of state: the pin of a row, the
-/// cross of a search.
 fn pop_of(should_reduce_motion: bool) -> PresenceMotion {
     let scale = pop_scale_of(should_reduce_motion);
     PresenceMotion {
@@ -402,8 +390,6 @@ fn is_in_rename_field(target: Option<EventTarget>) -> bool {
     field.is_some()
 }
 
-/// Focuses the control `action` names in the row `id` names, once the page
-/// shows it.
 fn focus_in(list: Option<HtmlUListElement>, id: &str, action: &str) {
     let Some(list) = list else {
         return;
@@ -421,15 +407,12 @@ fn focus_in(list: Option<HtmlUListElement>, id: &str, action: &str) {
     });
 }
 
-/// The highlight under the open chat, gliding from the one opened before.
 #[component]
 fn Highlight(travel: TravelGroup, #[prop(into)] transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
     view! { <span node_ref=mark.node() aria-hidden="true" class=HIGHLIGHT></span> }
 }
 
-/// Mounted for each rename; Enter or leaving saves, Escape keeps the old
-/// title.
 #[component]
 fn RenameField(
     draft: RwSignal<String>,
@@ -438,7 +421,6 @@ fn RenameField(
 ) -> impl IntoView {
     let is_done = StoredValue::new(false);
     let field = NodeRef::<InputElement>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(field) = field.get() else {
             return;
@@ -488,7 +470,6 @@ fn RenameField(
     }
 }
 
-/// Asks before a chat goes; Escape keeps it.
 #[component]
 fn ConfirmDelete(id: &'static str, context: RowContext) -> impl IntoView {
     let title = move || context.conversations.with(|all| title_in(all, id));
@@ -531,7 +512,6 @@ fn ConfirmDelete(id: &'static str, context: RowContext) -> impl IntoView {
     }
 }
 
-/// The chat's title, pin and menu, as the row shows it most of the time.
 #[component]
 fn RowView(id: &'static str, group: GroupId, context: RowContext) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -607,8 +587,6 @@ fn RowView(id: &'static str, group: GroupId, context: RowContext) -> impl IntoVi
     }
 }
 
-/// One chat: its title and menu, its rename field, or the question before
-/// it is deleted.
 #[component]
 fn ConversationRow(id: &'static str, group: GroupId, context: RowContext) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -644,7 +622,6 @@ fn ConversationRow(id: &'static str, group: GroupId, context: RowContext) -> imp
     }
 }
 
-/// A heading or a chat, coming and going with its height.
 #[component]
 fn EntryItem(
     entry: Entry,
@@ -671,17 +648,12 @@ fn EntryItem(
     }
 }
 
-/// A chat history grouped by day, with pinned chats on top, a search that
-/// marks what it finds, and rename, pin and delete on each row.
 #[component]
 fn ConversationList(
     conversations: RwSignal<Vec<Conversation>>,
     active_id: RwSignal<&'static str>,
     handle: ConversationListHandle,
-    /// A demonstration drives the list: nothing takes the focus and nothing
-    /// is read aloud.
-    #[prop(into)]
-    is_demonstrated: Signal<bool>,
+    #[prop(into)] is_demonstrated: Signal<bool>,
 ) -> impl IntoView {
     let query = RwSignal::new(String::new());
     let focus_id = RwSignal::new(None::<&'static str>);
@@ -715,8 +687,6 @@ fn ConversationList(
     });
     let drawn = RwSignal::new(entries.get_untracked());
     let slide = use_layout_slide();
-    // Effects run after mount, and never on the server. The rows are
-    // measured before the page shows the new order, then glide there.
     Effect::new(move |_| {
         let next = entries.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -1082,8 +1052,6 @@ fn typing_of(
     steps.collect()
 }
 
-/// A chat history that opens, pins, renames and searches chats on its own,
-/// grouped by day with pinned chats first.
 #[component]
 pub fn Prompt10() -> impl IntoView {
     let conversations = RwSignal::new(starting_conversations());

@@ -1,8 +1,5 @@
-//! The people of the teams demos, with their presence and their role.
-
 use ndekoui_leptos::icons::{CheckIcon, ClockIcon, Icon, MinusIcon, MoonIcon};
 
-/// Where a member stands right now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     Tracking,
@@ -11,7 +8,6 @@ pub enum Presence {
     Offline,
 }
 
-/// What a member may do in a team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
     Manager,
@@ -30,14 +26,12 @@ pub struct Member {
     pub is_you: bool,
 }
 
-/// How a presence reads and looks.
 pub struct PresenceMeta {
     pub label: &'static str,
     pub color: &'static str,
     pub glyph: Icon,
 }
 
-/// How a role reads and looks.
 pub struct RoleMeta {
     pub label: &'static str,
     pub description: &'static str,
@@ -91,7 +85,6 @@ pub fn role_meta_of(role: Role) -> RoleMeta {
 
 pub const ROLE_ORDER: [Role; 3] = [Role::Manager, Role::Member, Role::Viewer];
 
-/// The value a menu gives the role.
 pub fn role_value_of(role: Role) -> &'static str {
     match role {
         Role::Manager => "manager",
@@ -100,7 +93,6 @@ pub fn role_value_of(role: Role) -> &'static str {
     }
 }
 
-/// The role a menu value names, if it names one.
 pub fn role_of_value(value: &str) -> Option<Role> {
     ROLE_ORDER
         .into_iter()
@@ -164,7 +156,6 @@ pub const MEMBERS: [Member; 6] = [
     },
 ];
 
-/// The member with `member_id`, or the first one.
 pub fn member_by_id(member_id: &str) -> Member {
     let found = MEMBERS.iter().find(|member| member.id == member_id);
     if let Some(member) = found {

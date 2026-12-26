@@ -17,7 +17,6 @@ const DAY_MS: f64 = 24.0 * HOUR_MS;
 
 const TICK_MS: u64 = 1000;
 
-/// When the page loaded: the first time the clock asks.
 fn loaded_at() -> f64 {
     static LOADED_AT: OnceLock<f64> = OnceLock::new();
     *LOADED_AT.get_or_init(now_ms)
@@ -45,8 +44,6 @@ fn clock_text_of(remaining_ms: f64) -> String {
     format!("{days}d {hours_text}:{minutes_text}:{seconds_text}")
 }
 
-/// The time left: the length of the offer until the browser has a clock,
-/// so the page and its first paint agree.
 fn remaining_of(now: f64) -> f64 {
     let has_clock = now > 0.0;
     if !has_clock {
@@ -56,8 +53,6 @@ fn remaining_of(now: f64) -> f64 {
     left.max(0.0)
 }
 
-/// The only part of the block that ticks. Until the browser has a clock the
-/// length of the offer stands in, so the page and its first paint agree.
 #[component]
 pub fn Countdown() -> impl IntoView {
     let now = use_now(TICK_MS, true);

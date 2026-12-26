@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A card with a warning orb for details that need attention.
 #[component]
 pub fn Alert01() -> impl IntoView {
     view! {

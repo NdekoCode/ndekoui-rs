@@ -50,8 +50,6 @@ fn check_row(checks: Signal<Option<Checks>>, info: &'static CheckInfo) -> impl I
     view! { <CheckRow name=info.name check=check /> }
 }
 
-/// The pull request's checks: how many passed, a bar that fills with them,
-/// and a row per check with its status, its run and how long it took.
 #[component]
 pub fn ChecksBox(#[prop(into)] checks: Signal<Option<Checks>>) -> impl IntoView {
     let passed = Memo::new(move |_| checks.with(passed_count_of));

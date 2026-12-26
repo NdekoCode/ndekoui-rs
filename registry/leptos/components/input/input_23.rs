@@ -85,7 +85,6 @@ fn visibility_glyph_icon(key: &str) -> AnyView {
     }
 }
 
-/// An eye button reveals or hides the password and swaps its icon.
 #[component]
 pub fn Input23() -> impl IntoView {
     let is_visible = RwSignal::new(false);
@@ -123,7 +122,6 @@ pub fn Input23() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

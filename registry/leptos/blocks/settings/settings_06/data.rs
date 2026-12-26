@@ -5,7 +5,6 @@ pub enum LicenseId {
 }
 
 impl LicenseId {
-    /// The license's name in data attributes and press keys.
     pub fn value(self) -> &'static str {
         match self {
             Self::Desktop => "desktop",
@@ -20,14 +19,12 @@ pub enum LicenseStatus {
     Expiring,
 }
 
-/// A word for one, and for many.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Words {
     pub one: &'static str,
     pub many: &'static str,
 }
 
-/// How many groups a key has.
 pub const GROUP_COUNT: usize = 5;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -35,14 +32,11 @@ pub struct License {
     pub id: LicenseId,
     pub product: &'static str,
     pub plan: &'static str,
-    /// The key in groups of four, as it is printed and typed.
     pub groups: [&'static str; GROUP_COUNT],
     pub issued_on: &'static str,
-    /// Renews on, or expires on: what happens at the end of the term.
     pub term_line: &'static str,
     pub status: LicenseStatus,
     pub status_label: &'static str,
-    /// What one place in the license is called, and what takes it.
     pub unit: Words,
     pub meter_label: &'static str,
     pub holders: Words,
@@ -52,7 +46,6 @@ pub struct License {
 
 pub const WORKSPACE_NAME: &str = "Tidewell Studio";
 
-/// A share of places in use from which the meter turns to the warning pair.
 pub const NEAR_LIMIT_SHARE: f64 = 0.8;
 
 const NEXT_DESKTOP_KEYS: [[&str; GROUP_COUNT]; 2] = [
@@ -65,8 +58,6 @@ const NEXT_SERVER_KEYS: [[&str; GROUP_COUNT]; 2] = [
     ["TWS", "N6WD", "DEMO", "K3YA", "7GHS"],
 ];
 
-/// Sample keys, each with the word DEMO in it: they unlock nothing. A regenerated key takes the
-/// next one of its product.
 pub fn next_keys_of(id: LicenseId) -> &'static [[&'static str; GROUP_COUNT]] {
     match id {
         LicenseId::Desktop => &NEXT_DESKTOP_KEYS,

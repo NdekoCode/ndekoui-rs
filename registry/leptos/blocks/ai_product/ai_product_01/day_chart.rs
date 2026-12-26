@@ -9,7 +9,6 @@ const RISE_S: f64 = 0.6;
 
 const STAGGER_S: f64 = 0.02;
 
-/// Bars rise only after a change, and never under reduced motion.
 fn grows_of(has_changed: bool, should_reduce_motion: bool) -> bool {
     if should_reduce_motion {
         return false;
@@ -37,15 +36,12 @@ fn tallest_of(values: &[u32]) -> u32 {
     highest.max(1)
 }
 
-/// One bar of the chart, drawn at its height, which rises from nothing
-/// when it mounts after a change.
 #[component]
 fn Bar(share: f64, delay: f64, is_latest: bool, grows: bool) -> impl IntoView {
     let node = NodeRef::<Span>::new();
     let drawn = scale_transform_of("scaleY", share);
     let style = format!("transform:{drawn}");
     let class = cn(&["absolute inset-0 origin-bottom", tone_of(is_latest)]);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;
@@ -61,9 +57,6 @@ fn Bar(share: f64, delay: f64, is_latest: bool, grows: bool) -> impl IntoView {
     }
 }
 
-/// The credits of the period as bars, the latest one solid, with three
-/// labels under them and a table for screen readers. The parent draws a
-/// new chart for each period, as React keys the bars by period.
 #[component]
 pub fn DayChart(
     values: &'static [u32],

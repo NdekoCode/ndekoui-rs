@@ -9,7 +9,6 @@ const CHOICE_CARD: &str = concat!(
     "has-data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_16px_-8px_color-mix(in_oklab,var(--primary)_35%,transparent)] has-data-checked:ring-primary/45",
 );
 
-/// A setting card that you switch as a whole and that takes a primary hairline.
 #[component]
 pub fn Switch15() -> impl IntoView {
     let id = use_id();

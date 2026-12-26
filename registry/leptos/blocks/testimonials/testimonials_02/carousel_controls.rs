@@ -23,7 +23,6 @@ fn rotation_label_of(is_rotating: bool) -> &'static str {
     "Play the quotes"
 }
 
-/// While the quotes turn, the bar of the current one fills from empty; at rest it is full.
 fn fill_style_of(is_rotating: bool) -> &'static str {
     if is_rotating {
         return "transform: scaleX(0)";
@@ -73,8 +72,6 @@ fn dot_of(
     }
 }
 
-/// Play or Pause, the previous and next quote, and a dot per quote whose bar fills with the time
-/// the current one has left.
 #[component]
 pub fn CarouselControls(
     #[prop(into)] active_id: Signal<&'static str>,

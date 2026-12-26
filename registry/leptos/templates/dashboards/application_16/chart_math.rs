@@ -4,12 +4,8 @@ pub struct Point {
     pub y: f64,
 }
 
-/// Paths are drawn in a box this wide and stretched to the plot, so a change of width never
-/// redraws them.
 pub const VIEW_WIDTH: f64 = 1000.0;
 
-/// Every chart draws this many gridlines above zero, so the lines stay put and only their
-/// figures change.
 pub const GRID_STEPS: usize = 4;
 
 const NICE_FACTORS: [f64; 10] = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0];
@@ -33,8 +29,6 @@ fn nice_step_of(rough_step: f64) -> f64 {
     safe_factor * magnitude
 }
 
-/// Four equal steps from zero that hold the largest value, so the plot keeps five lines
-/// whatever the data.
 pub fn nice_scale_of(largest: f64) -> Scale {
     let safe_largest = largest.max(1.0);
     let steps = GRID_STEPS as f64;

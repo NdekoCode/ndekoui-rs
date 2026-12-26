@@ -1,5 +1,3 @@
-//! A member's face with their presence on its corner.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::IconProps;
@@ -10,7 +8,6 @@ use super::people::{Member, presence_meta_of};
 
 const GLYPH_STROKE: f64 = 2.75;
 
-/// The size of a presence avatar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PresenceSize {
     Sm,
@@ -45,8 +42,6 @@ fn sizes_of(size: PresenceSize) -> Sizes {
     }
 }
 
-/// A person's face with their presence as a small glyph on its corner,
-/// read out after the name.
 #[component]
 pub fn PresenceAvatar(
     member: Member,

@@ -73,8 +73,6 @@ fn move_line_of(last_move: Option<LastMove>) -> String {
     format!("{} moved to {label}", last_move.title)
 }
 
-/// The drop glides the card to its new place; reduced motion puts it there
-/// at once.
 fn drop_animation_of(should_reduce_motion: bool) -> Option<DropAnimation> {
     if should_reduce_motion {
         return None;
@@ -95,13 +93,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: String) {
     request_animation_frame(move || focus_in(root, &selector));
 }
 
-/// The copy of the dragged card that follows the pointer.
 fn overlay_of(board: RwSignal<BoardState>, id: &str) -> Option<AnyView> {
     let task = board.with_untracked(|board| task_by_id(board, id).cloned());
     let task = task?;
@@ -114,9 +109,6 @@ fn overlay_of(board: RwSignal<BoardState>, id: &str) -> Option<AnyView> {
     Some(card.into_any())
 }
 
-/// A board of an agent run: tasks wait in Running, Needs review and Done.
-/// A person approves or sends back a task, drags a card to another lane or
-/// moves it from its menu, and an agent reworks a task sent back.
 #[component]
 pub fn AgentOps08() -> impl IntoView {
     let session = use_session::<Div, _, _>(session());
@@ -134,9 +126,6 @@ pub fn AgentOps08() -> impl IntoView {
     let board = RwSignal::new(state.get_untracked());
     let first_placement = board.with_untracked(placement_of);
     let drawn_placement = StoredValue::new(first_placement);
-    // Effects run after mount, and never on the server. When the tasks
-    // change places, the lanes are measured before the page shows it, then
-    // the cards and headers slide there.
     Effect::new(move |_| {
         let next = state.get();
         let next_placement = placement_of(&next);
@@ -165,8 +154,6 @@ pub fn AgentOps08() -> impl IntoView {
         let reduce = should_reduce_motion.get();
         drop_animation_of(reduce)
     });
-    // An agent takes a task that came back to Running, reworks it and asks
-    // again.
     let rework_if_running = move |id: &'static str, lane: LaneId| {
         if lane != LaneId::Running {
             return;

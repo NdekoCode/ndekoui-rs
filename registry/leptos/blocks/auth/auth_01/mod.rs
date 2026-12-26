@@ -45,7 +45,6 @@ fn key_of(step: Step) -> &'static str {
     }
 }
 
-/// A dot that is neither the first nor the last character of the domain.
 fn has_inner_dot(domain: &str) -> bool {
     let characters: Vec<char> = domain.chars().collect();
     let count = characters.len();
@@ -56,7 +55,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains(&'.')
 }
 
-/// Text, an `@`, and a domain with a dot inside, with no space anywhere.
 fn is_email_like(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -108,7 +106,6 @@ fn focus_input(input_ref: NodeRef<InputElement>) {
     let _ = input.focus();
 }
 
-/// Puts the focus in the first slot of the code.
 fn focus_first_slot(form: &HtmlElement) {
     let Ok(Some(slot)) = form.query_selector("input") else {
         return;
@@ -130,8 +127,6 @@ fn slots_view() -> impl IntoView {
     slots.collect_view()
 }
 
-/// Sign in without a password: an email, then the 6-digit code sent to it,
-/// with a countdown before a new code can be sent.
 #[component]
 pub fn Auth01() -> impl IntoView {
     let step = RwSignal::new(Step::Email);
@@ -160,7 +155,6 @@ pub fn Auth01() -> impl IntoView {
         resend_label_of(seconds, was_resent)
     });
 
-    // The code is sent a moment after Send code.
     Effect::new(move |_| {
         if !is_sending.get() {
             return;
@@ -177,7 +171,6 @@ pub fn Auth01() -> impl IntoView {
         on_cleanup(move || timer.clear());
     });
 
-    // The code is checked a moment after it is complete.
     Effect::new(move |_| {
         let Some(checking) = checking_code.get() else {
             return;
@@ -195,7 +188,6 @@ pub fn Auth01() -> impl IntoView {
         on_cleanup(move || timer.clear());
     });
 
-    // New code sent reads for a moment, then the countdown shows.
     Effect::new(move |_| {
         if !is_resent.get() {
             return;
@@ -259,7 +251,6 @@ pub fn Auth01() -> impl IntoView {
     });
 
     let email_step = move || {
-        // A person who comes back to this step lands in the field.
         Effect::new(move |_| {
             let Some(input) = email_ref.get() else {
                 return;
@@ -302,7 +293,6 @@ pub fn Auth01() -> impl IntoView {
     };
 
     let code_step = move || {
-        // The first slot takes the focus when the step opens.
         Effect::new(move |_| {
             let Some(form) = code_form_ref.get() else {
                 return;

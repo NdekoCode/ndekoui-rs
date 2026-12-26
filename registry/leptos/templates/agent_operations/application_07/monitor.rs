@@ -31,7 +31,6 @@ const FILL: &str =
 
 const NO_TASK: &str = "Waiting for its turn";
 
-/// What fills a segment of the time strip.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum FillKind {
     Waiting,
@@ -39,7 +38,6 @@ enum FillKind {
     Fill,
 }
 
-/// The wash only says what is live: a run at rest has none.
 fn wash_hue_of(status: RunStatus) -> Option<&'static str> {
     match status {
         RunStatus::Running => Some("var(--info)"),
@@ -61,7 +59,6 @@ fn is_owned_by(step: &PlanStep, agent: &RunAgent) -> bool {
     owner_id.value() == agent.id
 }
 
-/// The step the agent works on, else its first.
 fn step_of_agent<'a>(run: &'a RunSnapshot, agent: &RunAgent) -> Option<&'a PlanStep> {
     let mut owned = run.plan.iter().filter(|step| is_owned_by(step, agent));
     let first = owned.clone().next();
@@ -145,8 +142,6 @@ fn fill_class_of(kind: FillKind, status: StepStatus) -> String {
     }
 }
 
-/// A running segment fills over the time its step usually takes, in one
-/// transition on the compositor.
 fn fill_style_of(kind: FillKind, expected_ms: f64) -> String {
     match kind {
         FillKind::Waiting => {
@@ -180,8 +175,6 @@ fn Segment(run: Signal<RunSnapshot>, id: String) -> impl IntoView {
         let is_waiting = is_owner_waiting.get() && is_running;
         fill_kind_of(current, is_waiting)
     });
-    // Keyed by the kind in React: a new kind of fill comes in fresh, and a
-    // fill that only changes tone keeps its transition.
     let fill = move || {
         kind.get().map(|kind| {
             let style = fill_style_of(kind, seed.expected_ms);
@@ -232,7 +225,6 @@ fn MonitorBody(run: Signal<RunSnapshot>, agent: Signal<RunAgent>) -> impl IntoVi
     let word = Signal::derive(move || agent_status_word_of(status.get()).to_string());
     let step_text = move || run.with(|run| agent.with(|agent| step_text_of(run, agent)));
     let clock = move || agent_clock_of(status.get(), timespan);
-    // Keyed by the task in React: a new task fades in.
     let task_line = move || {
         let text = task.get();
         view! {
@@ -274,8 +266,6 @@ fn MonitorBody(run: Signal<RunSnapshot>, agent: Signal<RunAgent>) -> impl IntoVi
     }
 }
 
-/// The agent the page follows, what it does now, the steps of the plan in
-/// time, and the request that waits on a person.
 #[component]
 pub fn Monitor(
     #[prop(into)] run: Signal<RunSnapshot>,

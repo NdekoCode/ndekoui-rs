@@ -62,8 +62,6 @@ fn tab_index_of(index: usize, owner: usize) -> i32 {
     -1
 }
 
-/// The day that holds the one tab stop of the strip: the focused one, else the selected one,
-/// else today.
 fn owner_of(focus_index: Option<usize>, day_index: Option<usize>) -> usize {
     if let Some(index) = focus_index {
         return index;
@@ -76,7 +74,6 @@ fn dot_of(event: &'static DayEvent) -> impl IntoView {
     view! { <span class=class></span> }
 }
 
-/// One day of the strip: its weekday, its date and a dot for each of its first events.
 #[component]
 fn DayCell(
     day: &'static StripDay,
@@ -139,8 +136,6 @@ fn agenda_line(event: &'static DayEvent) -> impl IntoView {
     }
 }
 
-/// What the selected day holds, drawn again for each day so it fades in, as React's
-/// `key={dayIndex}` does.
 fn agenda_of(day_index: Option<usize>) -> AnyView {
     let Some(index) = day_index else {
         return view! {
@@ -192,8 +187,6 @@ fn focus_day_in(group: NodeRef<Div>, index: usize) {
     let _ = element.focus();
 }
 
-/// The next fourteen days with a dot per event, and the agenda of the day selected. The arrow
-/// keys walk the days.
 #[component]
 pub fn DayStrip(
     #[prop(into)] day_index: Signal<Option<usize>>,

@@ -47,7 +47,6 @@ fn phase_key_of(phase: ClaimPhase) -> &'static str {
     }
 }
 
-/// The bar's fill, slid left by the share still open.
 fn fill_style_of(claimed: u32, cap: u32) -> String {
     let share = share_of(claimed, cap);
     let open = 1.0 - share;
@@ -56,8 +55,6 @@ fn fill_style_of(claimed: u32, cap: u32) -> String {
     format!("transform:translateX(-{remaining_text}%)")
 }
 
-/// What the card offers for its phase: the claim button, the claimed
-/// mark, or a button that says the spots are gone.
 fn phase_view_of(
     phase: ClaimPhase,
     perk_id: PerkId,
@@ -99,9 +96,6 @@ fn phase_view_of(
     }
 }
 
-/// One perk: its mark, what it gives, how many spots are claimed out of
-/// its cap with a bar that fills, and the claim button that turns into a
-/// claimed mark or a full notice.
 #[component]
 pub fn PerkCard(
     perk: Perk,

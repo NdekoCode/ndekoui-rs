@@ -27,12 +27,9 @@ use crate::components::ui::live_region::LiveRegion;
 struct FunnelStep {
     id: &'static str,
     name: &'static str,
-    /// The share of the step before that reaches this one, in percent. The first step is where
-    /// everyone enters: its rate is not read.
     rate: f64,
 }
 
-/// The rate tried for a step, in percent, by step id. A step that is not listed keeps its real rate.
 type FunnelTrial = HashMap<&'static str, f64>;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -60,22 +57,16 @@ const PLOT_HEIGHT: f64 = 150.0;
 
 const CENTRE: f64 = PLOT_HEIGHT / 2.0;
 
-/// The share of a column, on each of its sides, that the curve to the next column takes.
 const JOIN: f64 = 0.26;
 
-/// How far a rate can be tried below and above the real one, in points.
 const ROOM_BELOW: f64 = 15.0;
 
 const ROOM_ABOVE: f64 = 25.0;
 
-/// A rate within this many points of the real one catches on it, so the way back is easy to find.
 const DETENT: f64 = 1.0;
 
 const PAGE_STEP: f64 = 5.0;
 
-/// A point of rate takes this much of a drag on every edge. The edges of the later steps sit a few
-/// pixels apart across their whole range, so a drag read against the shape would jump several points
-/// a pixel there and the catch at the real rate could not be felt.
 const PX_PER_POINT: f64 = 2.0;
 
 const HANDLE: &str = "group/handle absolute top-0 flex size-7 -translate-1/2 cursor-ns-resize touch-none items-center justify-center rounded-full outline-none";
@@ -95,7 +86,6 @@ fn rate_of(step: &FunnelStep, trial: &FunnelTrial) -> f64 {
     tried.unwrap_or(step.rate)
 }
 
-/// How many of those who enter a step get through it at a rate in percent.
 fn passed_of(entering: f64, rate: f64) -> f64 {
     let share = rate / 100.0;
     entering * share
@@ -130,7 +120,6 @@ fn limits_of(step: &FunnelStep) -> Limits {
     Limits { min, max }
 }
 
-/// A whole rate inside the limits of its step, caught by the real rate when it is close to it.
 fn settled_rate_of(step: &FunnelStep, wanted: f64) -> f64 {
     let limits = limits_of(step);
     let whole = js_round(wanted);
@@ -142,7 +131,6 @@ fn settled_rate_of(step: &FunnelStep, wanted: f64) -> f64 {
     clamp(whole, limits.min, limits.max)
 }
 
-/// The trial with one rate changed. A rate back at its real value leaves the trial.
 fn trial_with(trial: &FunnelTrial, step: &FunnelStep, rate: f64) -> FunnelTrial {
     let mut next = trial.clone();
     if rate == step.rate {
@@ -169,7 +157,6 @@ fn xy(x: f64, y: f64) -> String {
     format!("{left} {top}")
 }
 
-/// A curve from the level of one column to the level of its neighbour, across the line between them.
 fn join_to(boundary: f64, from_y: f64, to_x: f64, to_y: f64) -> String {
     let leaving = xy(boundary, from_y);
     let arriving = xy(boundary, to_y);
@@ -182,7 +169,6 @@ fn line_to(x: f64, y: f64) -> String {
     format!("L{end}")
 }
 
-/// The first and the last column run flat to the edge of the plot: nothing joins them there.
 fn join_of(is_at_edge: bool, join: f64) -> f64 {
     if is_at_edge {
         return 0.0;
@@ -190,9 +176,6 @@ fn join_of(is_at_edge: bool, join: f64) -> f64 {
     join
 }
 
-/// One closed shape through every step: flat across each column, curved between two columns. The
-/// top edge runs left to right and the bottom edge comes back, with the same number of points
-/// whatever the shares, so one funnel can glide into another.
 fn funnel_path_of(shares: &[f64]) -> String {
     let Some(first) = shares.first() else {
         return String::new();
@@ -313,17 +296,12 @@ fn row_of(level: &Level) -> DataRow {
     }
 }
 
-/// The edge of a step as a slider: dragged up it widens the step, which is a better rate.
 #[component]
 fn EdgeHandle(
     #[prop(into)] level: Signal<Level>,
-    /// The share of everyone who entered that reaches this step, and where its column sits.
-    #[prop(into)]
-    share: Signal<f64>,
+    #[prop(into)] share: Signal<f64>,
     column_ratio: f64,
-    /// True while any edge follows a hand: the handles then move with it, with no glide behind.
-    #[prop(into)]
-    is_following: Signal<bool>,
+    #[prop(into)] is_following: Signal<bool>,
     on_rate_change: Callback<(FunnelStep, f64)>,
     on_dragging_change: Callback<bool>,
 ) -> impl IntoView {
@@ -410,7 +388,6 @@ fn EdgeHandle(
     }
 }
 
-/// The gain the tried rates bring, or the real outcome while nothing is tried.
 #[component]
 fn Headline(
     #[prop(into)] gain: Signal<f64>,
@@ -447,23 +424,16 @@ fn Headline(
     }
 }
 
-/// A funnel whose steps are drawn as one shape, the real one behind the one tried. Each edge after
-/// the first is a slider: pulling it up tries a better rate for its step, and the outcome follows.
 #[component]
 fn FlowFunnel(
     title: &'static str,
-    /// A short mark beside the title, such as "Illustrative" over sample data.
     note: &'static str,
-    /// How many enter the first step.
     entrants: f64,
     steps: &'static [FunnelStep],
     #[prop(into)] trial: Signal<FunnelTrial>,
     on_trial_change: Callback<FunnelTrial>,
-    /// What comes out of the last step, in the plural with its period: "customers a month".
     outcome: &'static str,
-    /// Shows Reset held down, for a demonstration that presses it.
-    #[prop(into)]
-    is_reset_pressed: Signal<bool>,
+    #[prop(into)] is_reset_pressed: Signal<bool>,
     class: &'static str,
 ) -> impl IntoView {
     let is_dragging = RwSignal::new(false);
@@ -502,8 +472,6 @@ fn FlowFunnel(
             "{outcome_text} {outcome} from {entrant_text} who enter, {gain_text} against the real rates."
         )
     });
-    // The outcome is said when a person lets go of an edge or moves it with a key, never on every
-    // point of a drag.
     let say = move |next_trial: &FunnelTrial| {
         let next_levels = levels_of(entrants, steps, next_trial);
         let next_outcome = trial_outcome_of(&next_levels);
@@ -661,13 +629,10 @@ enum PressKey {
     Reset,
 }
 
-/// The picture the piece rests on: one edge already pulled, so the gain is on the page.
 fn resting_trial() -> FunnelTrial {
     HashMap::from([("activated", 72.0)])
 }
 
-/// A funnel from visitor to customer whose edges pull: each tries a better rate for one step, and
-/// the customers a month follow, against the real rates drawn behind.
 #[component]
 pub fn Chart13() -> impl IntoView {
     let trial = RwSignal::new(resting_trial());

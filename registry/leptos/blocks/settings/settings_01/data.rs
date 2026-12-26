@@ -1,12 +1,9 @@
 use super::settings_kit::{ChoiceOption, SettingsValues};
 
-/// One of the three sections of the page: `profile`, `contact` or `region`.
 pub type SectionId = &'static str;
 
-/// The name of a profile value, as the page and its errors know it.
 pub type ProfileField = &'static str;
 
-/// The profile the page edits.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProfileValues {
     pub photo: String,
@@ -49,10 +46,8 @@ impl SettingsValues for ProfileValues {
     }
 }
 
-/// The username the profile starts with; the avatar gradient is drawn from it.
 pub const INITIAL_USERNAME: &str = "amara";
 
-/// The profile as it was last saved, when the page opens.
 pub fn initial_profile() -> ProfileValues {
     ProfileValues {
         photo: String::new(),
@@ -86,7 +81,6 @@ const CONTACT_KEYS: &[ProfileField] = &["email", "phone", "showEmail"];
 
 const REGION_KEYS: &[ProfileField] = &["language", "timeZone", "weekStart", "timeFormat"];
 
-/// The values a section holds, so its tab can say it has unsaved changes.
 pub fn section_keys_of(section: SectionId) -> &'static [ProfileField] {
     match section {
         "profile" => PROFILE_KEYS,
@@ -167,7 +161,6 @@ pub const TIME_FORMATS: &[ChoiceOption] = &[
     },
 ];
 
-/// The sample line under the time format, for `format`.
 pub fn time_format_sample_of(format: &str) -> &'static str {
     if format == "12h" {
         return "A meeting at half past two shows as 2:30 PM";

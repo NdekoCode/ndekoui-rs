@@ -26,7 +26,6 @@ const REQUEST_FACE: &str = "request";
 
 const RESULT_FACE: &str = "result";
 
-/// How many people a share reaches, in words.
 pub fn people_of(count: usize) -> String {
     if count == 1 {
         return "1 person".to_string();
@@ -64,8 +63,6 @@ fn receiver_of(person: &'static Person) -> impl IntoView + use<> {
     }
 }
 
-/// Who receives the memo, with Allow and Deny. Enter on the card allows,
-/// Escape anywhere in it denies.
 #[component]
 fn RequestBody(
     #[prop(into)] pressed: Signal<Option<&'static str>>,
@@ -178,14 +175,12 @@ fn result_line_of(stage: Stage) -> &'static str {
     SHARED_LINE
 }
 
-/// The trace a decision leaves: the memo being shared, shared, or kept.
 #[component]
 fn ResultLine(#[prop(into)] stage: Signal<Stage>) -> impl IntoView {
     let swap_key = Signal::derive(move || {
         let key = stage_key_of(stage.get());
         key.to_string()
     });
-    // Keyed by stage in React: the line comes back and fades in.
     let line = move || {
         let current = stage.get();
         view! {
@@ -205,7 +200,6 @@ fn ResultLine(#[prop(into)] stage: Signal<Stage>) -> impl IntoView {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(
     face: &'static str,
@@ -226,8 +220,6 @@ fn FaceRow(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn ShareRequest(
     #[prop(into)] stage: Signal<Stage>,

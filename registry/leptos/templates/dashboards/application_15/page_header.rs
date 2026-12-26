@@ -6,7 +6,6 @@ use crate::components::ui::badge::{Badge, BadgeVariant};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::replay_button::ReplayButton;
 
-/// The bar above the overview: the menu button on a narrow page, the title and the replay.
 #[component]
 pub fn PageHeader(
     #[prop(into)] can_replay: Signal<bool>,

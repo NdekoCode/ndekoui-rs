@@ -12,8 +12,6 @@ use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use super::data::{AGENT, RUNS, RunId, RunSeed, RunStatus};
 use super::session::{Decision, RunLive, Runs};
 
-/// The words a run's status can read, as `Object.values(STATUS_WORD)`: the widest holds the
-/// width. A run never fails here, but its word keeps its place in the list.
 const STATUS_WORDS: [&str; 5] = ["Queued", "Running", "Waiting on you", "Done", "Failed"];
 
 const STATUS_TONE: &str =
@@ -48,7 +46,6 @@ fn word_tone_of(status: RunStatus) -> &'static str {
     }
 }
 
-/// Only a run that is really running breathes.
 fn pulse_of(status: RunStatus) -> &'static str {
     if status == RunStatus::Running {
         return "animate-pulse";
@@ -112,8 +109,6 @@ fn agent_pulse_of(status: AgentStatus) -> &'static str {
     ""
 }
 
-/// One run of the agent: its title and status, its last note, and the two buttons of a run that
-/// waits on the person.
 #[component]
 fn RunRow(
     seed: &'static RunSeed,
@@ -136,7 +131,6 @@ fn RunRow(
         let current = status.get();
         cn(&[STATUS_DOT, dot_tone_of(current), pulse_of(current)])
     };
-    // Drawn again for each note, so a new note fades in, as React's `key={live.note}` does.
     let note_line = move || {
         let is_shown = shows_note.get();
         let text = note.get();
@@ -197,8 +191,6 @@ fn RunRow(
     }
 }
 
-/// The agent's card: its name and state, and its recent runs, one of which waits for the
-/// person's answer.
 #[component]
 pub fn AgentRuns(
     #[prop(into)] runs: Signal<Runs>,

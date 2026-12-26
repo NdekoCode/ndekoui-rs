@@ -15,7 +15,6 @@ const BADGE_STROKE: f64 = 2.25;
 
 const BADGE: &str = "inline-flex size-4 items-center justify-center rounded-full";
 
-/// How an issue type shows: its name, its colour and its glyph.
 struct IssueTypeMeta {
     name: &'static str,
     color: &'static str,
@@ -54,7 +53,6 @@ fn issue_type_meta_of(issue_type: IssueTypeId) -> IssueTypeMeta {
     }
 }
 
-/// A small coloured plate that names an issue type with its glyph.
 #[component]
 pub fn IssueTypeGem(issue_type: IssueTypeId) -> impl IntoView {
     let meta = issue_type_meta_of(issue_type);
@@ -95,7 +93,6 @@ fn badge_material_of(kind: NotificationKind) -> &'static str {
     "keycap-3d text-muted-foreground"
 }
 
-/// A sender's face with the kind of the notification on its lower corner.
 #[component]
 pub fn SenderAvatar(person: Person, kind: NotificationKind) -> impl IntoView {
     let badge_class = cn(&[BADGE, badge_material_of(kind)]);

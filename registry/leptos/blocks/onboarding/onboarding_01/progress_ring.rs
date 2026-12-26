@@ -34,8 +34,6 @@ const fn stroke_width_of(size: ProgressRingSize) -> &'static str {
     }
 }
 
-/// The part of the ring that stays empty. No step yet counts as nothing
-/// done.
 fn empty_length_of(done: usize, total: usize) -> f64 {
     if total == 0 {
         return CIRCUMFERENCE;
@@ -48,7 +46,6 @@ fn empty_length_of(done: usize, total: usize) -> f64 {
     CIRCUMFERENCE * rest
 }
 
-/// With nothing done the stroke is hidden: a round cap would leave a dot.
 fn hidden_class_of(is_empty: bool) -> &'static str {
     if is_empty {
         return "invisible";
@@ -56,16 +53,12 @@ fn hidden_class_of(is_empty: bool) -> &'static str {
     ""
 }
 
-/// A ring that fills as steps are done. The stroke eases to its new length
-/// once per step, which is the only time it is painted again.
 #[component]
 pub fn ProgressRing(
     #[prop(into)] done: Signal<usize>,
     total: usize,
     #[prop(optional)] size: ProgressRingSize,
-    /// What sits in the middle of the ring: a count, or nothing.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let stroke_width = stroke_width_of(size);
     let ring_class = cn(&[RING, size_class_of(size)]);

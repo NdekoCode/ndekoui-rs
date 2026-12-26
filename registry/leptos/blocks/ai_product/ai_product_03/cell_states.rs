@@ -19,7 +19,6 @@ const FADE_MS: f64 = 200.0;
 
 const FADE: &str = r#"[{"opacity":0},{"opacity":1}]"#;
 
-/// motion's `EASE_OUT_STRONG`, as the browser writes it.
 const EASING: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 const BAR: &str = "bg-foreground/[0.07] relative block h-3 overflow-hidden rounded-full";
@@ -33,8 +32,6 @@ fn set_option(options: &Object, name: &str, value: &JsValue) {
     let _ = Reflect::set(options, &key, value);
 }
 
-/// `element.animate(keyframes, options)`, the keyframes written as JSON. It
-/// is `None` where the browser has no animations or refuses them.
 fn animate(element: &Element, keyframes: &str, options: &Object) -> Option<JsValue> {
     let keyframes = JSON::parse(keyframes).ok()?;
     let key = JsValue::from_str("animate");
@@ -54,7 +51,6 @@ fn cancel(animation: &JsValue) {
     let _ = method.call0(animation);
 }
 
-/// The band crosses its bar forever, at an even pace.
 fn sweep(element: &Element) -> Option<JsValue> {
     let options = Object::new();
     let duration = JsValue::from_f64(SWEEP_MS);
@@ -81,14 +77,11 @@ fn sweeps_of(is_active: bool, should_reduce_motion: bool) -> bool {
     is_active
 }
 
-/// A bar where a value is being fetched, crossed by a light band. Off
-/// screen, or under reduced motion, the band stays still.
 #[component]
 pub fn ShimmerBar(#[prop(into)] is_active: Signal<bool>, class: &'static str) -> impl IntoView {
     let band = NodeRef::<Span>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     let running: Running = StoredValue::new_local(None);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let element = band.get();
         let active = is_active.get();
@@ -127,7 +120,6 @@ fn land_ms_of(should_reduce_motion: bool) -> f64 {
     SETTLE_MS
 }
 
-/// The value settles from a little larger and faded, once.
 fn land(element: &Element, should_reduce_motion: bool) {
     let options = Object::new();
     let land_ms = land_ms_of(should_reduce_motion);
@@ -139,14 +131,10 @@ fn land(element: &Element, should_reduce_motion: bool) {
     let _ = animate(element, keyframes, &options);
 }
 
-/// A value the agent found. The one that has just arrived settles in as it
-/// mounts; a value that was there already is simply drawn, as motion reads
-/// `initial` only once.
 #[component]
 pub fn LandedValue(is_landing: bool, children: Children) -> impl IntoView {
     let node = NodeRef::<Span>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;

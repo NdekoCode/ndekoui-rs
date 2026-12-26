@@ -24,11 +24,8 @@ pub struct Estimate {
     pub total: f64,
 }
 
-/// A place on a slider where the plan that fits changes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tick {
-    /// The plan it leads to, counted, so a tick glides when the other
-    /// number moves instead of being born again.
     pub key: String,
     pub value: f64,
     pub plan: &'static Plan,
@@ -43,8 +40,6 @@ pub struct CapNotice {
 
 const MONTHS_PER_YEAR: f64 = 12.0;
 
-/// The seat range ends at its cap, so this plan only answers for a number
-/// no slider can reach.
 const LARGEST_PLAN: &Plan = &PLANS[PLANS.len() - 1];
 
 pub const MONEY_FORMAT: NumberFormatOptions = NumberFormatOptions {
@@ -62,8 +57,6 @@ const RATE_FORMAT: NumberFormatOptions = NumberFormatOptions {
 
 const COUNT_FORMAT: NumberFormatOptions = NumberFormatOptions::new();
 
-/// Monthly comes first, so a phrase that changes with the period rolls up
-/// to yearly and down back.
 pub fn period_order_of(period: BillingPeriod) -> f64 {
     match period {
         BillingPeriod::Monthly => 0.0,
@@ -98,8 +91,6 @@ pub fn seat_price_of(plan: &Plan, period: BillingPeriod) -> f64 {
     plan.monthly_seat_price
 }
 
-/// Extra hours are rounded to whole dollars once, so the lines of an
-/// estimate always add up to its total.
 pub fn estimate_of(plan: &'static Plan, usage: Usage) -> Estimate {
     let seat_price = seat_price_of(plan, usage.period);
     let seat_cost = seat_price * usage.seats;
@@ -137,7 +128,6 @@ fn cheaper_of(current: Option<Estimate>, candidate: Estimate) -> Estimate {
     current
 }
 
-/// The cheapest plan that holds every seat. A tie goes to the smaller plan.
 pub fn fitting_plan_of(usage: Usage) -> &'static Plan {
     let mut best = None;
     for plan in PLANS {
@@ -155,9 +145,6 @@ pub fn fitting_plan_of(usage: Usage) -> &'static Plan {
     best.plan
 }
 
-/// The plan one step down would cost less for these numbers but holds fewer
-/// seats than the team has: the notice offers to stay on it with as many
-/// seats as it holds.
 pub fn cap_notice_of(usage: Usage, fit: &'static Plan) -> Option<CapNotice> {
     let fit_index = PLANS.iter().position(|plan| plan.id == fit.id)?;
     let smaller_index = fit_index.checked_sub(1)?;
@@ -228,8 +215,6 @@ pub fn hour_ticks_of(usage: Usage) -> Vec<Tick> {
     })
 }
 
-/// What yearly billing takes off the seats over twelve months. Extra hours
-/// are billed as they come.
 pub fn yearly_saving_of(plan: &Plan, seats: f64) -> f64 {
     let per_seat = plan.monthly_seat_price - plan.yearly_seat_price;
     let per_month = per_seat * seats;

@@ -134,8 +134,6 @@ fn dot_of(level: Effort, value: Signal<Effort>) -> impl IntoView {
     }
 }
 
-/// How hard the agent thinks, as five dots a ring slides over: dragged,
-/// pressed or moved with the arrow keys.
 #[component]
 pub fn EffortRamp(
     #[prop(into)] value: Signal<Effort>,

@@ -27,8 +27,6 @@ fn link_of(link: &FooterLink) -> impl IntoView + use<> {
     }
 }
 
-/// A last headline with a primary action whose arrow travels on hover, then the
-/// brand, one row of links and a link to the status page.
 #[component]
 pub fn Footers05() -> impl IntoView {
     let links = LINKS.iter().map(link_of);

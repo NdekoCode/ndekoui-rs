@@ -104,7 +104,6 @@ fn ancestor_of(page_id: PageId) -> Option<&'static str> {
     Some(team.name)
 }
 
-/// The signed-in person, kept for the whole app.
 fn current_person() -> &'static Person {
     let found = PEOPLE.iter().find(|person| person.id == CURRENT_USER_ID);
     found.unwrap_or(&PEOPLE[0])
@@ -147,7 +146,6 @@ fn comment_in(tasks: &mut [Task], number: u32, comment: FeedItem) {
     *task = with_comment(task, comment);
 }
 
-/// Puts a new task first and gives back its id.
 fn add_task(
     tasks: RwSignal<Vec<Task>>,
     status: StatusId,
@@ -185,7 +183,6 @@ fn has_task_numbered(tasks: &[Task], number: u32) -> bool {
     all.any(|task| task.number == number)
 }
 
-/// The tasks the inbox points at, in its order, each once.
 fn inbox_sequence_of(items: &[InboxItem], tasks: &[Task]) -> Vec<u32> {
     let mut numbers = Vec::new();
     for item in items {
@@ -218,7 +215,6 @@ fn is_typing_target(target: Option<EventTarget>) -> bool {
     is_field || element.is_content_editable()
 }
 
-/// Whether the key is ⌘K or Ctrl+K.
 fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -227,7 +223,6 @@ fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_k_key && has_modifier
 }
 
-/// Whether the key is a bare C, pressed outside a field.
 fn is_create_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -239,9 +234,6 @@ fn is_create_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_bare_c && !is_typing
 }
 
-/// A team workspace: a sidebar with search, quick create and an account menu, an inbox in the
-/// top bar, my tasks as a grouped list, a board whose lanes set each task's status, the team
-/// page, and a task drawer over every page. ⌘K opens the command palette and C starts a task.
 #[component]
 pub fn Application01() -> impl IntoView {
     let active_page_id = RwSignal::new(PageId::MyTasks);
@@ -280,7 +272,6 @@ pub fn Application01() -> impl IntoView {
         shown_task_id.set(Some(number));
     });
 
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let shortcuts = window_event_listener(ev::keydown, move |event| {
             if is_palette_shortcut(&event) {

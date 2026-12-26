@@ -33,11 +33,6 @@ use self::share::Share;
 use self::site_footer::SiteFooter;
 use self::site_header::SiteHeader;
 
-/// A launch page for a payment card a group shares: a coverflow of group
-/// cards, a goal figure that drops into place, a live feed of who paid
-/// what, perks that fill with the group's spend, a split-flap countdown to
-/// the launch and an invite to share, between a floating navbar and the
-/// footer.
 #[component]
 pub fn Marketing07() -> impl IntoView {
     view! {

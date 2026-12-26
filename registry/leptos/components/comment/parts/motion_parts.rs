@@ -50,8 +50,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// Rows that arrive or leave a list: their height opens and closes so the
-/// rows after them slide.
 pub fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_PRESENCE;
@@ -109,8 +107,6 @@ const COUNT_TRANSITION: Transition = Transition::tween(0.18, EASE_OUT_STRONG);
 
 const COUNT: &str = "relative inline-flex overflow-hidden tabular-nums";
 
-/// The new digits come in from the side of the change, and the old ones
-/// leave on the other. With reduced motion the offset is 0, a fade.
 fn count_variants_of(offset: f64) -> PresenceMotion {
     let enter = Target {
         opacity: Some(0.0),
@@ -157,7 +153,6 @@ fn motion_of(direction: f64, should_reduce_motion: bool) -> PresenceMotion {
     count_variants_of(offset)
 }
 
-/// The figure shown and the way it last moved.
 #[derive(Clone, Copy, PartialEq)]
 struct Shown {
     value: usize,
@@ -182,8 +177,6 @@ fn plain_number(value: usize) -> String {
     value.to_string()
 }
 
-/// Lets a row's content follow its signals while its key is the current
-/// one, and holds it still once the key changes.
 fn follow_or_hold(content: &Owner, is_current: bool) {
     if is_current {
         content.resume();
@@ -192,7 +185,6 @@ fn follow_or_hold(content: &Owner, is_current: bool) {
     content.pause();
 }
 
-/// An icon or a short label that becomes another one in place.
 #[component]
 pub fn Swap(
     #[prop(into)] swap_key: Signal<String>,
@@ -218,7 +210,6 @@ pub fn Swap(
     }
 }
 
-/// One key's content, entering, at rest or leaving.
 #[component]
 fn SwapRow(
     row_key: String,
@@ -230,13 +221,10 @@ fn SwapRow(
     let presence = use_row_presence(presence, motion);
     let content_owner = Owner::new();
     let held_owner = content_owner.clone();
-    // Runs as soon as the key changes, before the content's own effects,
-    // so the leaving content never draws the next key's state.
     ImmediateEffect::new_scoped(move || {
         let is_current = swap_key.with(|current| *current == row_key);
         follow_or_hold(&held_owner, is_current);
     });
-    // The content draws under its own owner, so its effects hold with it.
     let content_view = content_owner.with(|| content());
     let drawn = OwnedView::new_with_owner(content_view, content_owner);
     view! {
@@ -246,9 +234,6 @@ fn SwapRow(
     }
 }
 
-/// A figure the person just changed: the new digits slide in from the side
-/// of the change. `format` writes the value, such as a duration; the digits
-/// still roll on the number.
 #[component]
 pub fn RollingCount(
     #[prop(into)] value: Signal<usize>,
@@ -273,7 +258,6 @@ pub fn RollingCount(
     }
 }
 
-/// One figure, entering, at rest or leaving.
 #[component]
 fn CountRow(
     figure: usize,

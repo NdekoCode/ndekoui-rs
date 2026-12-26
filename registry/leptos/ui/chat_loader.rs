@@ -1,4 +1,3 @@
-// Adapted from prompt-kit (MIT, Copyright (c) 2025 Julien Thibeaut).
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::motion::{EASE_IN_OUT, KeyframeLoop, LoopTiming, LoopValue, use_keyframe_loop};
@@ -6,7 +5,6 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::ui::spinner::Spinner;
 
-/// The size of a loader.
 #[allow(dead_code, reason = "an app uses only some of the sizes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LoaderSize {
@@ -16,7 +14,6 @@ pub enum LoaderSize {
     Lg,
 }
 
-/// The look of a loader.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LoaderVariant {
     #[default]
@@ -29,7 +26,6 @@ pub enum LoaderVariant {
 
 const DEFAULT_LABEL: &str = "Thinking";
 
-/// One breath, in seconds.
 const BREATH_SECONDS: f64 = 1.2;
 const SLOW_BREATH_SECONDS: f64 = 2.0;
 const STAGGER_SECONDS: f64 = 0.16;
@@ -37,9 +33,7 @@ const STAGGER_SECONDS: f64 = 0.16;
 const PARTS: [usize; 3] = [0, 1, 2];
 const BAR_PARTS: [usize; 4] = [0, 1, 2, 3];
 
-/// The look a dot has before it breathes, as motion's `initial` writes it.
 const DOT_INITIAL_STYLE: &str = "opacity:0.3";
-/// The look the text has before it breathes.
 const TEXT_INITIAL_STYLE: &str = "opacity:1";
 
 fn breath(index: usize) -> LoopTiming {
@@ -147,8 +141,6 @@ fn text_plan(should_reduce_motion: bool) -> KeyframeLoop {
     KeyframeLoop::new(&values, timing)
 }
 
-/// The text's inline style: none under reduced motion, where it does not
-/// breathe.
 fn text_style_of(should_reduce_motion: bool) -> Option<&'static str> {
     if should_reduce_motion {
         return None;
@@ -156,7 +148,6 @@ fn text_style_of(should_reduce_motion: bool) -> Option<&'static str> {
     Some(TEXT_INITIAL_STYLE)
 }
 
-/// One hidden part of a loader that loops through `plan`.
 #[component]
 fn LoopedPart(
     class: String,
@@ -167,14 +158,11 @@ fn LoopedPart(
     view! { <span aria-hidden="true" class=class style=style node_ref=looped></span> }
 }
 
-/// The registry's spinner, sized for the loader.
 #[component]
 pub fn SpinnerLoader(
     #[prop(optional)] size: LoaderSize,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
+    #[prop(into, optional)] label: MaybeProp<String>,
 ) -> impl IntoView {
     let label = Signal::derive(move || label_of(label));
     let classes = Signal::derive(move || {
@@ -186,15 +174,11 @@ pub fn SpinnerLoader(
     view! { <Spinner label=label class=classes /> }
 }
 
-/// Three dots that breathe one after another. Opacity only, so it keeps
-/// breathing under reduced motion like a spinner keeps turning.
 #[component]
 pub fn DotsLoader(
     #[prop(optional)] size: LoaderSize,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
+    #[prop(into, optional)] label: MaybeProp<String>,
 ) -> impl IntoView {
     let label = move || label_of(label);
     let classes = move || {
@@ -219,15 +203,11 @@ pub fn DotsLoader(
     }
 }
 
-/// One dot that breathes and swells, or only breathes under reduced
-/// motion.
 #[component]
 pub fn PulseDotLoader(
     #[prop(optional)] size: LoaderSize,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
+    #[prop(into, optional)] label: MaybeProp<String>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let plan = Signal::derive(move || pulse_plan(should_reduce_motion.get()));
@@ -249,15 +229,11 @@ pub fn PulseDotLoader(
     }
 }
 
-/// Four bars that rise one after another, or only breathe under reduced
-/// motion.
 #[component]
 pub fn BarsLoader(
     #[prop(optional)] size: LoaderSize,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// What screen readers hear, `Thinking` by default.
-    #[prop(into, optional)]
-    label: MaybeProp<String>,
+    #[prop(into, optional)] label: MaybeProp<String>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let label = move || label_of(label);
@@ -283,14 +259,11 @@ pub fn BarsLoader(
     }
 }
 
-/// A word that breathes, and holds still under reduced motion.
 #[component]
 pub fn TextLoader(
     #[prop(optional)] size: LoaderSize,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// The word, `Thinking` by default.
-    #[prop(into, optional)]
-    text: MaybeProp<String>,
+    #[prop(into, optional)] text: MaybeProp<String>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let plan = Signal::derive(move || text_plan(should_reduce_motion.get()));
@@ -313,15 +286,11 @@ pub fn TextLoader(
     }
 }
 
-/// A loader in one of its looks: a spinner by default.
 #[component]
 pub fn Loader(
     #[prop(optional)] variant: LoaderVariant,
     #[prop(optional)] size: LoaderSize,
-    /// The visible word of the `Text` variant, and the accessible name of
-    /// the others.
-    #[prop(into, optional)]
-    text: MaybeProp<String>,
+    #[prop(into, optional)] text: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     match variant {

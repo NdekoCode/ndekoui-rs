@@ -1,6 +1,3 @@
-//! A segmented control: options side by side in a tray, one pressed at a
-//! time, with a raised thumb that slides to the pressed one.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -13,17 +10,14 @@ const SEGMENTS: &str = "bg-foreground/[0.05] rounded-lg p-0.5";
 
 const SEGMENT: &str = "h-6 flex-auto rounded-md px-2.5 text-xs";
 
-/// An option of `Segments`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Segment {
     pub value: String,
     pub label: String,
-    /// An option that cannot be picked yet stays in its place, dimmed.
     pub is_disabled: bool,
 }
 
 impl Segment {
-    /// An option that can be picked.
     pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
             value: value.into(),
@@ -33,8 +27,6 @@ impl Segment {
     }
 }
 
-/// The option a change presses: the first of `next_values`, when it is one
-/// of `segments`. Pressing the pressed option again leaves it pressed.
 fn picked_of(segments: &[Segment], next_values: &[String]) -> Option<String> {
     let next_value = next_values.first()?;
     let segment = segments
@@ -43,9 +35,6 @@ fn picked_of(segments: &[Segment], next_values: &[String]) -> Option<String> {
     Some(segment.value.clone())
 }
 
-/// Options side by side, one pressed at a time: `value` is the pressed one,
-/// and `on_value_change` gets the one pressed next. `label` names the group
-/// for screen readers.
 #[component]
 pub fn Segments(
     #[prop(into)] value: Signal<String>,

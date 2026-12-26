@@ -12,14 +12,10 @@ use super::samples::{Sample, SampleId, sample_press_key_of};
 const SAMPLE_BODY: &str =
     "text-[13px] leading-relaxed transition-opacity duration-300 starting:opacity-0";
 
-/// The email a test run sends through the flow, pinned over the top of the canvas while its marks
-/// show.
 #[component]
 pub fn SampleCard(
     #[prop(into)] sample: Signal<Sample>,
-    /// The sample the card offers to run next.
-    #[prop(into)]
-    other: Signal<Sample>,
+    #[prop(into)] other: Signal<Sample>,
     #[prop(into)] is_running: Signal<bool>,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     on_run: Callback<SampleId>,
@@ -36,7 +32,6 @@ pub fn SampleCard(
         let pressed_class = pressed_quiet_of(is_other_pressed);
         cn(&["self-start", pressed_class])
     });
-    // A new sample is a new paragraph: it fades in again.
     let body_view = move || {
         let text = body.get();
         view! { <p class=SAMPLE_BODY>{text}</p> }

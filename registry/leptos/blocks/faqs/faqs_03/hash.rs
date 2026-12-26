@@ -16,7 +16,6 @@ fn question_id_of_hash(hash: &str) -> Option<&'static str> {
     found.map(|question| question.id)
 }
 
-/// The address of the page with the question as its hash.
 pub fn link_of(question_id: &str) -> String {
     let location = window().location();
     let origin = location.origin().unwrap_or_default();
@@ -30,11 +29,8 @@ fn current_hash() -> String {
     location.hash().unwrap_or_default()
 }
 
-/// The question the address links to, followed as its hash changes. None on the server and
-/// while the page is first drawn, as React's server snapshot.
 pub fn use_linked_question() -> Signal<Option<&'static str>> {
     let hash = RwSignal::new(String::new());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         hash.set(current_hash());
         let on_change = window_event_listener_untyped("hashchange", move |_| {

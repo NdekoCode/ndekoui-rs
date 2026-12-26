@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::textarea::Textarea;
 
-/// A labelled field that grows with its text.
 #[component]
 pub fn Textarea01() -> impl IntoView {
     let id = use_id();

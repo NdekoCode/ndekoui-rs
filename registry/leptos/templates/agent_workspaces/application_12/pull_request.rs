@@ -79,8 +79,6 @@ fn stage_key_of(stage: Stage) -> &'static str {
     }
 }
 
-/// The pull request the agent asks to open, with Allow and Deny. Enter on
-/// the card allows, Escape anywhere in it denies.
 #[component]
 fn RequestBody(
     #[prop(into)] pressed: Signal<Option<&'static str>>,
@@ -195,8 +193,6 @@ fn result_line_of(stage: Stage) -> &'static str {
     OPENED_LINE
 }
 
-/// What became of the request. Keyed by stage in React: the line comes
-/// back and fades in.
 #[component]
 fn ResultLine(#[prop(into)] stage: Signal<Stage>) -> impl IntoView {
     let swap_key = Signal::derive(move || {
@@ -216,7 +212,6 @@ fn ResultLine(#[prop(into)] stage: Signal<Stage>) -> impl IntoView {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(
     face: &'static str,
@@ -237,8 +232,6 @@ fn FaceRow(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn PullRequest(
     #[prop(into)] stage: Signal<Stage>,

@@ -1,5 +1,3 @@
-//! The events of one day as a list, with a heading that names the day and counts them.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -13,7 +11,6 @@ use super::event_list_row::EventListRow;
 use super::types::CalendarEvent;
 use super::utils::{agenda_events_for_day, default_start_of, event_count_label_of};
 
-/// An empty day, which offers to plan an event when it can.
 #[component]
 fn EmptyDay(
     #[prop(into)] day: Signal<Moment>,
@@ -39,15 +36,12 @@ fn EmptyDay(
     }
 }
 
-/// The events of one day as a list, with a heading that names the day and counts them.
 #[component]
 pub fn DayEventsPanel(
     #[prop(into)] day: Signal<Moment>,
     #[prop(into)] events: Signal<Vec<CalendarEvent>>,
     #[prop(into)] on_event_select: Callback<CalendarEvent>,
-    /// Offers to plan an event when the day is empty.
-    #[prop(optional)]
-    on_event_create: Option<Callback<Moment>>,
+    #[prop(optional)] on_event_create: Option<Callback<Moment>>,
     #[prop(optional, into)] class: String,
 ) -> impl IntoView {
     let day_events = Memo::new(move |_| {

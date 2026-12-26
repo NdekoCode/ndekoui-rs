@@ -12,7 +12,6 @@ const KIND_PLATE: &str = "gem-plate inline-flex size-7 shrink-0 items-center jus
 
 const EMPTY_TILE: &str = "keycap-3d text-muted-foreground inline-flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:size-4";
 
-/// What a step wears, worked out once so the tile only draws again when it changes.
 #[derive(Clone, Copy, PartialEq)]
 enum Tile {
     Trigger,
@@ -82,8 +81,6 @@ fn tile_view_of(tile: Tile) -> AnyView {
     }
 }
 
-/// What a step wears: a trigger and a condition the plate of their kind, an agent its own picture,
-/// a tool the mark of the app it acts in.
 #[component]
 pub fn StepTile(#[prop(into)] step: Signal<Step>) -> impl IntoView {
     let tile = Memo::new(move |_| step.with(tile_of));

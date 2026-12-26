@@ -30,8 +30,6 @@ const LINKS: [NavLinkItem; 4] = [
     },
 ];
 
-/// A logo, links whose active line slides under them from link to link,
-/// and sign-in buttons.
 #[component]
 pub fn Navbar03() -> impl IntoView {
     let (active_label, navigate) = use_active_link("Home");

@@ -6,8 +6,6 @@ use crate::components::ui::brand_tile::{BrandTile, BrandTileSize};
 
 use super::data::{TOOLS, Tool, ToolId};
 
-/// The grey layer takes presses; the colour layer is the same rows, drawn
-/// through the window.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum DriftLayer {
     Grey,
@@ -38,8 +36,6 @@ const ROWS: [RowSpec; 3] = [
     },
 ];
 
-/// Half of the copies is what one loop travels, so two copies must be wider
-/// than the stage.
 const COPIES: usize = 4;
 
 const TRACK: &str = "flex w-max motion-safe:animate-marquee group-data-[held=true]/reel:[animation-play-state:paused]!";
@@ -135,8 +131,6 @@ fn drift_row_of(
     }
 }
 
-/// The grey layer and the colour layer are the same rows on the same clock,
-/// so they stay in step.
 #[component]
 pub fn DriftRows(
     layer: DriftLayer,

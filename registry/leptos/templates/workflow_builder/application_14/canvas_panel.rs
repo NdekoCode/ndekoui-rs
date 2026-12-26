@@ -21,22 +21,15 @@ use super::use_viewport::Viewport;
 
 const MAIN: &str = "bg-background @3xl/app:hairline-ring @3xl/app:ring-border @container/canvas relative flex min-w-0 flex-1 overflow-hidden @3xl/app:rounded-xl @3xl/app:shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The canvas and what floats over it: the two buttons that open the sheets on a narrow page, the
-/// sample email of a run at the top, the tool bar and the mini map at the bottom. What floats lets
-/// a drag through to the canvas everywhere but on itself.
 #[component]
 pub fn CanvasPanel(
     #[prop(into)] state: Signal<BuilderState>,
-    /// The flow as the canvas shows it: the same value while only the settings of a step change.
-    #[prop(into)]
-    shown_flow: Signal<Workflow>,
+    #[prop(into)] shown_flow: Signal<Workflow>,
     #[prop(into)] layout: Signal<FlowLayout>,
     viewport: Viewport,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     #[prop(into)] echo: Signal<Option<HistoryEcho>>,
-    /// False on a page too narrow for it: the mini map only shows from 1024px of the template.
-    #[prop(into)]
-    has_mini_map: Signal<bool>,
+    #[prop(into)] has_mini_map: Signal<bool>,
     actions: StepActions,
     on_rename: Callback<(String, String)>,
     on_undo: Callback<()>,

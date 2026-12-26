@@ -13,9 +13,6 @@ use self::headline::{Headline, LANDING, delay_of};
 
 const DISPLAY: &str = "text-[2.75rem] leading-[1.04] font-semibold tracking-[-0.03em] text-balance @2xl:text-7xl @5xl:text-8xl @5xl:leading-[1.02]";
 
-/// A hero that is mostly its headline, set large: the words land one after
-/// another, with small icon tiles standing between some of them, and the lead
-/// and two actions follow.
 #[component]
 pub fn Heroes11() -> impl IntoView {
     let last_index = TOKENS.len();

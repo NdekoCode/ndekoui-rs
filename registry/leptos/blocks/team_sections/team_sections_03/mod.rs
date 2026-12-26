@@ -81,8 +81,6 @@ fn variants_of(should_reduce_motion: bool) -> PresenceMotion {
     PROFILE_VARIANTS
 }
 
-/// The next person after each one, so a round ends on the first person and
-/// the loop shows no seam.
 fn index_after(index: usize) -> usize {
     let next = index + 1;
     next % MEMBERS.len()
@@ -108,7 +106,6 @@ fn sizer_of(member: &'static Member) -> impl IntoView {
     }
 }
 
-/// The profile shown, entering as it is picked while the last one leaves.
 #[component]
 fn ProfileSlot(
     index: usize,
@@ -124,8 +121,6 @@ fn ProfileSlot(
     }
 }
 
-/// One person at a time in full, picked from a row of faces. A
-/// demonstration walks round the team until the first press.
 #[component]
 pub fn TeamSections03() -> impl IntoView {
     let active_index = RwSignal::new(0_usize);

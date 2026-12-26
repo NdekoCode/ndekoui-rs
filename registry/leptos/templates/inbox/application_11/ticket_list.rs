@@ -126,7 +126,6 @@ fn is_row_pressed(pressed: Option<&'static str>, id: &str) -> bool {
     pressed == Some(press_key.as_str())
 }
 
-/// The tickets of `group`, in the order of `TICKETS`.
 fn tickets_in(live: &[TicketLive], group: GroupId) -> Vec<&'static Ticket> {
     let kept = TICKETS.iter().filter(|ticket| {
         let status = live_of(live, ticket.id).status;
@@ -170,8 +169,6 @@ pub fn StatusBadge(#[prop(into)] status: Signal<TicketStatus>) -> impl IntoView 
     view! { <Swap swap_key=swap_key>{status_badge_of(status.get_untracked())}</Swap> }
 }
 
-/// A ticket that is solved keeps its layout id, so its row travels from
-/// Open to Solved.
 #[component]
 fn TicketRow(
     ticket: &'static Ticket,
@@ -226,7 +223,6 @@ fn TicketRow(
 #[component]
 fn TicketGroup(
     group: &'static Group,
-    /// Slides the heading and the rows when the tickets change places.
     slide: LayoutSlide,
     travel_group: TravelGroup,
     #[prop(into)] live: Signal<Vec<TicketLive>>,
@@ -273,16 +269,11 @@ fn TicketGroup(
     }
 }
 
-/// The tickets in two groups, Open and Solved. When a ticket is solved,
-/// the rows and headings are measured before the page shows it, then its
-/// row travels to Solved and the others slide to their new places.
 #[component]
 pub fn TicketList(
     #[prop(into)] live: Signal<Vec<TicketLive>>,
     #[prop(into)] open_id: Signal<Option<&'static str>>,
-    /// Which group every ticket sits in.
-    #[prop(into)]
-    placement: Signal<String>,
+    #[prop(into)] placement: Signal<String>,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     on_open: Callback<&'static str>,
 ) -> impl IntoView {
@@ -292,7 +283,6 @@ pub fn TicketList(
     let shown = RwSignal::new(live.get_untracked());
     let first_placement = placement.get_untracked();
     let drawn_placement = StoredValue::new(first_placement);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let next = live.get();
         let next_placement = placement.get();

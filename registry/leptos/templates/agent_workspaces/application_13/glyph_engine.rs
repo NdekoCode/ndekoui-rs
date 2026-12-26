@@ -20,14 +20,10 @@ const DEMO_EASE_S: f64 = 0.38;
 
 const FADE_EASE_S: f64 = 0.25;
 
-/// A frame that comes late, after a hidden tab, moves the lens no further
-/// than this long would.
 const MAX_STEP_S: f64 = 0.05;
 
 const REST_PX: f64 = 0.4;
 
-/// A press on one of these is a press on the interface, not on the empty
-/// field behind it.
 const SOLID: &str = "[data-solid], button, a, input, textarea, select, label";
 
 type Shared = Rc<RefCell<FieldState>>;
@@ -48,8 +44,6 @@ struct FieldState {
     last_tick: f64,
 }
 
-/// How much of the way left is covered in `seconds`: the same glide
-/// whatever the frame rate.
 fn share_of(seconds: f64, ease_seconds: f64) -> f64 {
     let ratio = seconds / ease_seconds;
     let decay = (-ratio).exp();
@@ -92,8 +86,6 @@ impl FieldState {
         self.surface.paint(lens, &self.ripples, now);
     }
 
-    /// The still frame: the lens where it is aimed, no ripple. It is what
-    /// shows at rest and under reduced motion.
     fn settle(&mut self) {
         self.lens = self.target;
         self.ripples.clear();
@@ -119,8 +111,6 @@ impl FieldState {
         self.lens.alpha = towards(self.lens.alpha, self.target.alpha, fade);
     }
 
-    /// Frames are asked for only while something moves. Once the lens has
-    /// arrived and no ripple is left, the loop ends.
     fn tick(&mut self, now: f64) {
         self.frame = None;
         let since_last = now - self.last_tick;
@@ -160,8 +150,6 @@ impl FieldState {
         self.ask_for_frame();
     }
 
-    /// A lens that was away fades in where it is aimed: it does not glide
-    /// in from where it left.
     fn aim_at(&mut self, x: f64, y: f64, ease_seconds: f64) {
         let was_away = self.lens.alpha <= REST_ALPHA;
         self.target = Lens { x, y, alpha: 1.0 };
@@ -172,8 +160,6 @@ impl FieldState {
         }
     }
 
-    /// Without a pointer on the field the lens goes where the
-    /// demonstration holds it, or away.
     fn aim_at_demo(&mut self) {
         let Some(demo) = self.demo else {
             self.target.alpha = 0.0;
@@ -230,15 +216,11 @@ impl FieldState {
         self.start_ripple(place.x, place.y);
     }
 
-    /// A new theme: the glyphs take the new colour and the frame is drawn
-    /// again as it stands.
     fn reink(&mut self) {
         self.surface.ink_glyphs();
         self.draw();
     }
 
-    /// A new size: the field is measured again and drawn where it stands,
-    /// without a glide.
     fn refit(&mut self) {
         self.surface.measure();
         if !self.has_pointer {
@@ -280,7 +262,6 @@ impl FieldState {
     }
 }
 
-/// One passive listener on the host, removed when it is dropped.
 struct HostListener {
     host: Element,
     kind: &'static str,
@@ -317,7 +298,6 @@ fn listen(host: &Element, kind: &'static str, state: &Shared, on_event: Handler)
     }
 }
 
-/// The size of the canvas, watched until it is dropped.
 struct SizeWatch {
     observer: ResizeObserver,
     _on_size: Closure<dyn FnMut()>,
@@ -346,9 +326,6 @@ fn watch_size(canvas: &HtmlCanvasElement, state: &Shared) -> Option<SizeWatch> {
     })
 }
 
-/// One canvas behind the content of its host. The lens follows the pointer
-/// over the host, a press on empty space sends a ripple, and nothing is
-/// drawn while nothing moves. Dropping it stops all of it.
 pub struct GlyphFieldEngine {
     state: Shared,
     _size: Option<SizeWatch>,
@@ -395,7 +372,6 @@ fn field_of(me: &Weak<RefCell<FieldState>>, surface: Surface) -> RefCell<FieldSt
 
 pub fn create_glyph_field(canvas: HtmlCanvasElement, host: Element) -> Option<GlyphFieldEngine> {
     let observed = canvas.clone();
-    // The glyphs are inked before anything can ask for a frame.
     let surface = Surface::of(canvas)?;
     let state: Shared = Rc::new_cyclic(|me| field_of(me, surface));
     let size = watch_size(&observed, &state);

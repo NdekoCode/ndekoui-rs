@@ -3,7 +3,6 @@ use leptos::prelude::*;
 use crate::components::ui::avatar::Avatar;
 use crate::components::ui::badge::Badge;
 
-/// A rounded-corner avatar with an unread count.
 #[component]
 pub fn Avatar10() -> impl IntoView {
     view! {

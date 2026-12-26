@@ -9,7 +9,6 @@ use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// One reveal or hide: the cells morph for `duration_ms`.
 #[derive(Clone, Copy, PartialEq)]
 struct Morph {
     id: u32,
@@ -103,7 +102,6 @@ fn stagger_of(index: usize) -> u64 {
     stagger.min(MAX_STAGGER_MS)
 }
 
-/// The cell's swap, started later the further right the cell sits.
 fn cell_variants_of(index: usize) -> PresenceMotion {
     let delay = stagger_of(index) as f64 / 1000.0;
     PresenceMotion {
@@ -122,7 +120,6 @@ fn next_morph_of(current: Option<Morph>, length: usize) -> Morph {
     }
 }
 
-/// The character at `index`, counted as `Array.from` counts them.
 fn character_at(password: &str, index: usize) -> String {
     let character = password.chars().nth(index);
     character.map(String::from).unwrap_or_default()
@@ -147,8 +144,6 @@ fn cell_content_of(shows_character: bool, character: Signal<String>) -> AnyView 
     view! { <span class="size-[0.35em] rounded-full bg-current"></span> }.into_any()
 }
 
-/// A password field whose show button morphs each dot into its character,
-/// one after the other, and back.
 #[component]
 pub fn Input60() -> impl IntoView {
     let input_id = use_id();
@@ -167,7 +162,6 @@ pub fn Input60() -> impl IntoView {
     let row_style = move || row_style_of(scroll_offset.get());
     let input_type = move || input_type_of(is_visible.get());
     let character_count = move || password.with(|password| password.chars().count());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(current) = morph.get() else {
             return;
@@ -234,7 +228,6 @@ pub fn Input60() -> impl IntoView {
     }
 }
 
-/// The eye or the crossed eye, entering and leaving its place.
 #[component]
 fn GlyphRow(
     is_visible: bool,
@@ -249,8 +242,6 @@ fn GlyphRow(
     }
 }
 
-/// One character's cell over the field: a dot or the character, swapped
-/// after the cells before it.
 #[component]
 fn MaskCell(index: usize, password: RwSignal<String>, is_visible: Signal<bool>) -> impl IntoView {
     let character = Signal::derive(move || password.with(|password| character_at(password, index)));
@@ -270,7 +261,6 @@ fn MaskCell(index: usize, password: RwSignal<String>, is_visible: Signal<bool>) 
     }
 }
 
-/// The dot or the character of a cell, entering and leaving its place.
 #[component]
 fn CellRow(
     shows_character: bool,

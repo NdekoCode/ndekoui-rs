@@ -44,7 +44,6 @@ const FADE_SHOWN: Target = Target {
     ..Target::NONE
 };
 
-/// A release rises in; it has no exit, as releases are only added.
 const PRESENCE_VARIANTS: PresenceMotion = PresenceMotion {
     initial: HIDDEN,
     animate: SHOWN,
@@ -89,7 +88,6 @@ fn visible_releases_of(count: usize) -> Vec<Release> {
     shown.to_vec()
 }
 
-/// Focuses the element with `id`, once the page has drawn it.
 fn focus_by_id(id: &str) {
     let Some(target) = document().get_element_by_id(id) else {
         return;
@@ -100,7 +98,6 @@ fn focus_by_id(id: &str) {
     let _ = target.focus();
 }
 
-/// One release of the list, rising in when "Load more" adds it.
 #[component]
 fn ReleaseRow(
     release: Release,
@@ -115,8 +112,6 @@ fn ReleaseRow(
     }
 }
 
-/// A changelog that lists releases newest first and loads more of them a
-/// page at a time, focusing the first new one.
 #[component]
 pub fn Changelog01() -> impl IntoView {
     let visible_count = RwSignal::new(PAGE_SIZE);
@@ -132,7 +127,6 @@ pub fn Changelog01() -> impl IntoView {
     });
     let count_value = Signal::derive(move || visible_count.get() as f64);
 
-    // Effects run once the page shows the new releases, as React's does.
     Effect::new(move |_| {
         let Some(id) = focus_target_id.get() else {
             return;

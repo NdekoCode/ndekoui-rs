@@ -74,7 +74,6 @@ fn theme_glyph_icon(key: &str) -> AnyView {
     }
 }
 
-/// A toggle that swaps the sun for the moon when dark mode is on.
 #[component]
 pub fn Button26() -> impl IntoView {
     let is_dark = RwSignal::new(false);
@@ -99,7 +98,6 @@ pub fn Button26() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

@@ -25,7 +25,6 @@ use crate::components::ui::replay_button::ReplayButton;
 use super::parts::use_open_state::use_open_state;
 use super::parts::use_own_clock::{use_interval, use_is_own_clock_on, use_timeout};
 
-/// Where a failed step stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum RetryPhase {
     Waiting,
@@ -71,7 +70,6 @@ const CHEVRON: &str = "size-3.5 transition-transform duration-200 ease-(--ease-o
 
 const MAX_ATTEMPTS: u32 = 4;
 
-/// Each failed attempt lengthens the wait before the next one.
 const WAITS_SECONDS: [u32; 3] = [4, 8, 16];
 
 const RECOVERS_ON_ATTEMPT: u32 = 3;
@@ -100,8 +98,6 @@ fn ring_fill_of(phase: RetryPhase) -> &'static str {
     QUIET_RING
 }
 
-/// The ring runs one second ahead of the figure, so it is empty the moment
-/// the next try starts.
 fn ring_share_of(phase: RetryPhase, seconds_left: u32, wait_seconds: u32) -> f64 {
     if phase == RetryPhase::Retrying {
         return SPINNING_SHARE;
@@ -360,8 +356,6 @@ fn is_settled_phase(phase: RetryPhase) -> bool {
     is_recovered || is_stopped
 }
 
-/// A ring that empties toward the next try, spins while one runs and
-/// rests once it is over.
 #[component]
 fn CountdownRing(state: Signal<RetryState>) -> impl IntoView {
     let view_box = format!("0 0 {RING_SIZE} {RING_SIZE}");
@@ -400,8 +394,6 @@ fn CountdownRing(state: Signal<RetryState>) -> impl IntoView {
     }
 }
 
-/// What sits in the ring: the seconds left, a spinning arrow, a check or a
-/// stop sign.
 fn ring_center_of(state: RetryState) -> AnyView {
     match state.phase {
         RetryPhase::Waiting => view! {
@@ -431,8 +423,6 @@ fn phase_words_of(state: RetryState) -> AnyView {
     }
 }
 
-/// A failed step that tries again on its own: a ring counts down to the
-/// next try, Retry now skips the wait and Stop retrying gives up.
 #[component]
 fn RetryCard(
     state: Signal<RetryState>,
@@ -540,8 +530,6 @@ fn RetryCard(
     }
 }
 
-/// A failed step retried with a growing wait: the ring counts down, Retry
-/// now skips the wait and the third try gets through.
 #[component]
 pub fn Run11() -> impl IntoView {
     let session = use_session::<Div, _, _>(session_config());

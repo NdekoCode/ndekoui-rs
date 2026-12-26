@@ -1,14 +1,11 @@
 use crate::components::lib::brand_logos::BrandSlug;
 
-/// A tool of the stack, known by its brand.
 pub type ToolId = BrandSlug;
 
 #[derive(PartialEq)]
 pub struct Tool {
     pub id: ToolId,
-    /// The tool's id as ndekoui writes it, for `data-tool`.
     pub slug: &'static str,
-    /// The demo's press on the tool's pill: `tool-<slug>`.
     pub press: &'static str,
     pub kind: &'static str,
     pub summary: &'static str,
@@ -115,7 +112,6 @@ pub fn tool_of(id: ToolId) -> Option<&'static Tool> {
     TOOLS.iter().find(|tool| tool.id == id)
 }
 
-/// The tool's name, as its brand gives it.
 pub fn name_of(tool: &Tool) -> &'static str {
     let brand = tool.id.brand();
     brand.title

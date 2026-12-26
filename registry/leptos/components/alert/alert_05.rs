@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
 
-/// A card with a success orb that confirms a saved change.
 #[component]
 pub fn Alert05() -> impl IntoView {
     view! {

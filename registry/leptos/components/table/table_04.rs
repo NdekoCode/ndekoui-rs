@@ -119,7 +119,6 @@ fn account_of(account: &Account) -> impl IntoView + use<> {
     }
 }
 
-/// Every other row is tinted instead of lined.
 #[component]
 pub fn Table04() -> impl IntoView {
     let total_balance = total_balance_of(ACCOUNTS);

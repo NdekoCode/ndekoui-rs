@@ -51,11 +51,9 @@ struct TerminalCommand {
     status: TerminalStatus,
     lines: Vec<&'static str>,
     exit_code: Option<i32>,
-    /// Why the command waits for a person before it runs.
     reason: Option<&'static str>,
 }
 
-/// Long output folds to its first lines once the command finishes.
 const FOLD_AFTER_LINES: usize = 8;
 
 const FOLDED_LINES: usize = 6;
@@ -148,7 +146,6 @@ fn command_status_of(command: &TerminalCommand) -> AnyView {
     .into_any()
 }
 
-/// The command a person answers: Enter on the bar runs it, Escape skips it.
 #[component]
 fn ApprovalBar(
     command: Memo<TerminalCommand>,
@@ -226,7 +223,6 @@ fn numbered_of(lines: Vec<&'static str>) -> Vec<(usize, &'static str)> {
     lines.into_iter().enumerate().collect()
 }
 
-/// Lines keep their place: only a new line fades in.
 #[component]
 fn OutputLines(#[prop(into)] lines: Signal<Vec<&'static str>>) -> impl IntoView {
     view! {
@@ -257,9 +253,6 @@ fn command_in_list(commands: &[TerminalCommand], id: &str) -> Option<TerminalCom
     commands.iter().find(|command| command.id == id).cloned()
 }
 
-/// Lines stream straight into the block: nothing resizes it line by line.
-/// Only what a person or the end of the command changes at once is
-/// animated, the lines that fold away and the approval bar.
 #[component]
 fn CommandBlock(
     first: TerminalCommand,
@@ -292,7 +285,6 @@ fn CommandBlock(
     };
     let first_lines =
         Signal::derive(move || command.with(|command| first_lines_of(&command.lines)));
-    // The folded lines stay drawn while their box leaves.
     let later_lines = Memo::new(move |previous: Option<&Vec<&'static str>>| {
         let next = command.with(|command| later_lines_of(&command.lines));
         if !next.is_empty() {
@@ -383,9 +375,6 @@ fn CommandBlock(
     }
 }
 
-/// An agent's terminal: each command with its streamed output, a fold for
-/// long output, an approval bar for a command that waits on a person, and
-/// a way back to the latest output once a person scrolled up.
 #[component]
 fn AgentTerminal(
     commands: Signal<Vec<TerminalCommand>>,
@@ -395,8 +384,6 @@ fn AgentTerminal(
     on_approve: Callback<&'static str>,
     on_skip: Callback<&'static str>,
     on_rerun: Callback<&'static str>,
-    /// Shows Run held down on the command that waits, for a demonstration
-    /// that presses it.
     is_approve_pressed: Signal<bool>,
 ) -> impl IntoView {
     let follow_options = FollowBottomOptions {
@@ -556,8 +543,6 @@ const CODER_NAME: &str = "Coder";
 
 const CODER_SERIES: SeriesSlot = SeriesSlot::Five;
 
-/// Output lands a few lines at a time, the way a process flushes it: one
-/// render and one scroll per batch.
 const LINES_PER_BATCH: usize = 3;
 
 const BATCH_MS: u64 = 300;
@@ -568,14 +553,10 @@ const BATCH_STEP: f64 = BATCH_MS as f64;
 
 const SETTLE_STEP: f64 = SETTLE_MS as f64;
 
-/// A command that waits on a person is run by the demonstration after this
-/// long.
 const APPROVE_AFTER_MS: f64 = 2500.0;
 
 const LOOP_AFTER_MS: f64 = 3000.0;
 
-/// Who prints a command: the script plays its first run, a person's rerun
-/// is played by their own click.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Source {
     Script,
@@ -585,7 +566,6 @@ enum Source {
 #[derive(Clone, Debug, Default, PartialEq)]
 struct ShellState {
     commands: Vec<TerminalCommand>,
-    /// The command the script is playing, if any.
     scripted_id: Option<&'static str>,
 }
 
@@ -664,7 +644,6 @@ fn started(state: &ShellState, id: &'static str) -> ShellState {
     }
 }
 
-/// The running command, when the action comes from whoever is printing it.
 fn printable_in<'a>(state: &'a ShellState, id: &str, by: Source) -> Option<&'a TerminalCommand> {
     let command = command_in(state, id)?;
     let is_running = command.status == TerminalStatus::Running;
@@ -767,7 +746,6 @@ fn skipped(state: &ShellState, id: &str) -> ShellState {
     }
 }
 
-/// A command that needed approval asks again before it runs a second time.
 fn rerun(state: &ShellState, id: &str) -> ShellState {
     let Some(command) = command_in(state, id) else {
         return state.clone();
@@ -798,8 +776,6 @@ fn reducer(state: &ShellState, action: &ShellAction) -> ShellState {
     }
 }
 
-/// How many lines show after each batch: 3, 6, 9 and so on up to all of
-/// them.
 fn batch_ends_of(line_count: usize) -> Vec<usize> {
     let mut ends = Vec::new();
     let mut end = LINES_PER_BATCH;
@@ -900,8 +876,6 @@ fn needs_approval(id: &str) -> bool {
     spec.reason.is_some()
 }
 
-/// An agent's terminal that runs four commands: a failing test run, a diff,
-/// a cache clean that waits for approval, and a passing rerun.
 #[component]
 pub fn Run04() -> impl IntoView {
     let timeouts = use_timeouts();
@@ -946,8 +920,6 @@ pub fn Run04() -> impl IntoView {
         };
         timeouts.schedule(move || act.run(exit), exit_delay);
     };
-    // The script prints the command it asked about. Any other approved
-    // command is printed from here.
     let approve = Callback::new(move |id: &'static str| {
         let is_scripted = state.with_untracked(|state| state.scripted_id == Some(id));
         act.run(ShellAction::Approve(id));

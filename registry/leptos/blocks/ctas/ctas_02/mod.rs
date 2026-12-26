@@ -59,8 +59,6 @@ fn link_of(link: &'static CardLink) -> impl IntoView + use<> {
     }
 }
 
-/// A card with a package manager switch, the matching install command and a
-/// copy button whose icon swaps to a check.
 #[component]
 pub fn Ctas02() -> impl IntoView {
     let manager: RwSignal<PackageManagerId> = RwSignal::new(DEFAULT_MANAGER);

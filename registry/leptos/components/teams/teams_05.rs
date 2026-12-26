@@ -29,7 +29,6 @@ struct Invite {
     email: String,
 }
 
-/// A seat of the team: someone invited, or an empty one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Seat {
     Invited(Invite),
@@ -163,8 +162,6 @@ fn invite_key_of(invite: &Invite) -> String {
     invite.id.clone()
 }
 
-/// An address as `name@example.com` reads: something, an at sign, a
-/// domain with a dot, and no spaces.
 fn is_email(email: &str) -> bool {
     let has_space = email.chars().any(char::is_whitespace);
     if has_space {
@@ -196,8 +193,6 @@ fn error_of(email: &str, invites: &[Invite]) -> Option<&'static str> {
     None
 }
 
-/// A list that slides its rows to their new places: `drawn` follows
-/// `items` once the rows are measured where they stand.
 fn follow_with_slide<T>(
     items: Signal<Vec<T>>,
     slide: LayoutSlide,
@@ -207,7 +202,6 @@ where
     T: Clone + PartialEq + Send + Sync + 'static,
 {
     let drawn = RwSignal::new(items.get_untracked());
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let next = items.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -220,7 +214,6 @@ where
     drawn
 }
 
-/// One seat, entering, at rest or leaving.
 #[component]
 fn SeatRow(seat: Seat, presence: PresenceRow, reduce: Signal<bool>) -> impl IntoView {
     let row_motion = seat.clone();
@@ -254,7 +247,6 @@ fn SeatRow(seat: Seat, presence: PresenceRow, reduce: Signal<bool>) -> impl Into
     }
 }
 
-/// The seats of the team, filled with each address invited.
 #[component]
 fn Seats(#[prop(into)] invites: Signal<Vec<Invite>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -271,7 +263,6 @@ fn Seats(#[prop(into)] invites: Signal<Vec<Invite>>) -> impl IntoView {
     }
 }
 
-/// One pending invite, with a way to cancel it.
 #[component]
 fn ChipRow(
     invite: Invite,
@@ -301,7 +292,6 @@ fn ChipRow(
     }
 }
 
-/// The pending invites as chips.
 #[component]
 fn InviteChips(
     #[prop(into)] invites: Signal<Vec<Invite>>,
@@ -321,8 +311,6 @@ fn InviteChips(
     }
 }
 
-/// A team with dashed seats that fill with each address invited, the
-/// Invite button going through Sending to Sent.
 #[component]
 pub fn Teams05() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -339,7 +327,6 @@ pub fn Teams05() -> impl IntoView {
     let has_invites = Signal::derive(move || invites.with(|list| !list.is_empty()));
     let error_presence = use_presence(has_error, collapse);
     let chips_presence = use_presence(has_invites, collapse);
-    // The last problem stays written while its line closes.
     let shown_error = Memo::new(move |previous: Option<&&'static str>| {
         let fallback = previous.copied().unwrap_or_default();
         error.get().unwrap_or(fallback)
@@ -365,7 +352,6 @@ pub fn Teams05() -> impl IntoView {
         );
         timer.set_value(Some(started));
     };
-    // The label slides to its new place as the glyph beside it changes.
     let move_to = move |next: SendState| {
         let reduce = should_reduce_motion.get_untracked();
         label_slide.slide_on_change(morph_of(reduce), reduce);

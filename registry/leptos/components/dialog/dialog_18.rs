@@ -84,7 +84,6 @@ fn feature_of(feature: &'static str) -> impl IntoView + use<> {
     }
 }
 
-/// Plans as choice cards, with what every paid plan includes.
 #[component]
 pub fn Dialog18() -> impl IntoView {
     let id = use_id();

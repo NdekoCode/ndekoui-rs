@@ -42,9 +42,6 @@ fn is_open_of(open_task_id: Signal<Option<u32>>, number: u32) -> Signal<bool> {
     Signal::derive(move || open_task_id.get() == Some(number))
 }
 
-/// The open group's rows: the draft row, then the tasks. They start at
-/// rest each time the group unfolds, as React's inner `AnimatePresence`
-/// with `initial={false}` mounts anew.
 #[component]
 fn GroupBody(
     status: StatusId,
@@ -75,8 +72,6 @@ fn GroupBody(
     }
 }
 
-/// One status of the list: its band, which folds the group and adds a
-/// task to it, and its rows.
 #[component]
 pub fn TaskGroup(
     status: StatusId,

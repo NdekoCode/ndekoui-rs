@@ -22,8 +22,6 @@ const DEFAULT_MAGNIFICATION: f64 = 1.6;
 
 const DEFAULT_DISTANCE: f64 = 120.0;
 
-/// Below this presence the magnifier starts under the pointer, where it
-/// would otherwise slide from where it last was.
 const RESTING_PRESENCE: f64 = 0.05;
 
 const POINTER_SPRING: SpringOptions = following(520.0, 46.0);
@@ -42,7 +40,6 @@ const TAB: &str = "keycap-3d text-foreground focus-visible:ring-ring focus-visib
 
 const DOT: &str = "bg-foreground size-1 rounded-full opacity-0 transition-opacity duration-150 group-has-[[data-active]]/dock-item:opacity-100";
 
-/// A spring with the rest thresholds motion's `useSpring` gives it.
 const fn following(stiffness: f64, damping: f64) -> SpringOptions {
     let mut options = SpringOptions::physical(stiffness, damping, 1.0);
     options.rest_delta = Some(0.001);
@@ -50,11 +47,6 @@ const fn following(stiffness: f64, damping: f64) -> SpringOptions {
     options
 }
 
-/// A number that follows its target on a spring. A new target steers it
-/// from where it is, at the speed it has. Times are in milliseconds.
-///
-/// Ported from `motion-dom` 14.9.1 (`value/utils/follow.mjs`), MIT License,
-/// Copyright (c) 2024 Motion B.V.
 #[derive(Clone, Copy)]
 struct Follower {
     options: SpringOptions,
@@ -63,7 +55,6 @@ struct Follower {
     run: Option<Run>,
 }
 
-/// The spring that runs, and when it started.
 #[derive(Clone, Copy)]
 struct Run {
     spring: Spring,
@@ -121,7 +112,6 @@ impl Follower {
     }
 }
 
-/// Where the magnifier is, and how much of it is there, from 0 to 1.
 #[derive(Clone, Copy)]
 struct Magnifier {
     pointer: Follower,
@@ -162,14 +152,12 @@ impl Magnifier {
     }
 }
 
-/// Where the dock's items stand at rest, in order, from its left edge.
 #[derive(Clone, Default, PartialEq)]
 struct DockLayout {
     centers: Vec<f64>,
     sizes: Vec<f64>,
 }
 
-/// All an item needs to know its place under the magnifier.
 #[derive(Clone, PartialEq)]
 struct DockMetrics {
     pointer_x: f64,
@@ -179,8 +167,6 @@ struct DockMetrics {
     distance: f64,
 }
 
-/// How strongly the magnifier holds an item that stands `offset` pixels
-/// from the pointer: 1 under it, 0 from `distance` on.
 fn weight_of(offset: f64, distance: f64) -> f64 {
     let ratio = offset.abs() / distance;
     if ratio >= 1.0 {
@@ -191,7 +177,6 @@ fn weight_of(offset: f64, distance: f64) -> f64 {
     f64::midpoint(wave, 1.0)
 }
 
-/// How many pixels the item gains.
 fn growth_of(index: usize, metrics: &DockMetrics) -> f64 {
     let center = metrics.layout.centers.get(index).copied().unwrap_or(0.0);
     let size = metrics.layout.sizes.get(index).copied().unwrap_or(0.0);
@@ -209,8 +194,6 @@ fn scale_of(index: usize, metrics: &DockMetrics) -> f64 {
     1.0 + growth / size
 }
 
-/// Moves each item as if its neighbours had grown in width, so the row
-/// spreads like a dock without animating layout.
 fn shift_of(index: usize, metrics: &DockMetrics) -> f64 {
     let count = metrics.layout.centers.len();
     let growths = (0..count).map(|other| growth_of(other, metrics));
@@ -237,7 +220,6 @@ fn label_style(index: usize, metrics: &DockMetrics) -> String {
     moved_style("translateY", -growth)
 }
 
-/// The tab grows from its foot.
 fn tab_style(index: usize, metrics: &DockMetrics) -> String {
     let scale = scale_of(index, metrics);
     if scale == 1.0 {
@@ -246,19 +228,16 @@ fn tab_style(index: usize, metrics: &DockMetrics) -> String {
     format!("transform:scale({scale});transform-origin:50% 100% 0")
 }
 
-/// What the dock shares with its items.
 #[derive(Clone, Copy)]
 struct DockContext {
     metrics: RwSignal<DockMetrics>,
     magnifier: StoredValue<Magnifier>,
     has_frame: StoredValue<bool>,
-    /// The items, in order, by the number each took when it came.
     items: RwSignal<Vec<usize>>,
     next_item: StoredValue<usize>,
 }
 
 impl DockContext {
-    /// Lists an item for as long as its component lives.
     fn list_item(self) -> usize {
         let number = self.next_item.get_value();
         self.next_item.set_value(number + 1);
@@ -281,8 +260,6 @@ impl DockContext {
         }
     }
 
-    /// Draws one frame, and asks for the next while the springs move. It
-    /// stops there once the dock has gone.
     fn draw(self) {
         let ticked = self.magnifier.try_update_value(|magnifier| {
             magnifier.tick(now_ms());
@@ -300,8 +277,6 @@ impl DockContext {
     }
 }
 
-/// The items' places at rest: neither `offsetLeft` nor `offsetWidth` sees
-/// their transforms.
 fn measure_layout(list: &HtmlElement) -> DockLayout {
     let mut layout = DockLayout::default();
     let Ok(items) = list.query_selector_all("[data-dock-item]") else {
@@ -321,22 +296,12 @@ fn measure_layout(list: &HtmlElement) -> DockLayout {
     layout
 }
 
-/// Tabs drawn as a dock over the picture they change.
 #[component]
 pub fn MagnifiedDoc(
-    /// Classes for the box that holds the stage and the dock.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The value chosen first.
-    #[prop(into)]
-    default_value: String,
-    /// The chosen value, when the caller holds it.
-    #[prop(into, optional)]
-    value: MaybeProp<String>,
-    /// Runs with the new value each time the user chooses an item.
-    #[prop(into, optional)]
-    on_value_change: Option<Callback<String>>,
-    /// A `MagnifiedDocStage` and a `MagnifiedDocDock`.
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into)] default_value: String,
+    #[prop(into, optional)] value: MaybeProp<String>,
+    #[prop(into, optional)] on_value_change: Option<Callback<String>>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -361,23 +326,12 @@ pub fn MagnifiedDoc(
     }
 }
 
-/// The dock. Its items grow under the pointer and push their neighbours
-/// aside, on springs. They keep their size under reduced motion and touch.
 #[component]
 pub fn MagnifiedDocDock(
-    /// Classes for the dock.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// How many times its size the item under the pointer takes.
-    #[prop(default = DEFAULT_MAGNIFICATION)]
-    magnification: f64,
-    /// How far the pointer reaches, in pixels.
-    #[prop(default = DEFAULT_DISTANCE)]
-    distance: f64,
-    /// The name of the dock for screen readers.
-    #[prop(into, optional)]
-    aria_label: MaybeProp<String>,
-    /// The `MagnifiedDocItem`s.
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(default = DEFAULT_MAGNIFICATION)] magnification: f64,
+    #[prop(default = DEFAULT_DISTANCE)] distance: f64,
+    #[prop(into, optional)] aria_label: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let reduces_motion = use_prefers_reduced_motion();
@@ -435,19 +389,11 @@ pub fn MagnifiedDocDock(
     }
 }
 
-/// An item of the dock, which shows the picture of the same `value`.
 #[component]
 pub fn MagnifiedDocItem(
-    /// The value the item chooses.
-    #[prop(into)]
-    value: String,
-    /// The name of the item, shown above it under the pointer or the focus.
-    #[prop(into)]
-    label: String,
-    /// Classes for the item's button.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The icon or the picture of the item.
+    #[prop(into)] value: String,
+    #[prop(into)] label: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let dock = expect_context::<DockContext>();

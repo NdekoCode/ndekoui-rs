@@ -86,8 +86,6 @@ fn expanded_of(is_open: bool) -> &'static str {
     "false"
 }
 
-/// How far left the popup of the list `list_id` moves to stay inside the
-/// page, from where it stands now, `shift` pixels from its own place.
 fn popup_shift_of(list_id: &str, shift: f64) -> f64 {
     let Some(listbox) = document().get_element_by_id(list_id) else {
         return shift;
@@ -108,7 +106,6 @@ fn popup_shift_of(list_id: &str, shift: f64) -> f64 {
     0.0
 }
 
-/// A word of the sentence that opens a list of other words under it.
 #[component]
 fn ChoiceWord(#[prop(into)] label: String, control: InlineListboxControl) -> impl IntoView {
     let options = control.options;
@@ -121,7 +118,6 @@ fn ChoiceWord(#[prop(into)] label: String, control: InlineListboxControl) -> imp
     let motion = Signal::derive(move || popup_motion_of(should_reduce_motion.get()));
     let presence = use_presence(is_open, motion);
     let popup_left = RwSignal::new(0.0_f64);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         is_open.track();
         let is_mounted = presence.is_mounted();
@@ -193,7 +189,6 @@ fn ChoiceWord(#[prop(into)] label: String, control: InlineListboxControl) -> imp
     }
 }
 
-/// Where a dial started.
 #[derive(Clone, Copy)]
 struct Dial {
     start_x: f64,
@@ -223,8 +218,6 @@ fn is_increase_key(key: &str) -> bool {
     key == "ArrowRight" || key == "ArrowUp"
 }
 
-/// A number of the sentence dialed by dragging it sideways, or with the
-/// arrow keys.
 #[component]
 fn ScrubWord(
     #[prop(into)] label: String,
@@ -334,7 +327,6 @@ fn ScrubWord(
     }
 }
 
-/// The backup rule the sentence says.
 #[derive(Clone, Copy, PartialEq)]
 struct Rule {
     frequency: &'static str,
@@ -418,8 +410,6 @@ fn copy_noun_of(copies: i32) -> String {
     noun_of(count_of(copies), "copy", Some("copies"))
 }
 
-/// The numbers stay the same words while they change, so only the digits
-/// roll.
 fn explanation_of(rule: Rule, copies: Signal<f64>, stored: Signal<f64>) -> Vec<WordRollWord> {
     let stored_now = stored_gigabytes_of(rule);
     let unit = noun_of(count_of(rule.copies), rule.frequency, None);
@@ -450,21 +440,18 @@ fn spoken_rule_of(rule: Rule) -> String {
     format!("Back up every {frequency} at {time} and keep {copies} {copy_noun} for {scope}")
 }
 
-/// A word of the sentence that opens a list.
 #[derive(Clone, Copy, PartialEq)]
 enum WordId {
     Frequency,
     Scope,
 }
 
-/// A number of the sentence that dials.
 #[derive(Clone, Copy, PartialEq)]
 enum DialId {
     Hour,
     Copies,
 }
 
-/// The highlighted row of each list.
 #[derive(Clone, Copy, PartialEq)]
 struct Highlights {
     frequency: Option<&'static str>,
@@ -499,8 +486,6 @@ fn word_value_of(rule: Rule, id: WordId) -> &'static str {
     }
 }
 
-/// A backup rule written as a sentence: its words open lists and its
-/// numbers dial sideways, played on their own until a person takes over.
 #[component]
 pub fn Select53() -> impl IntoView {
     let rule = RwSignal::new(RESTING_RULE);

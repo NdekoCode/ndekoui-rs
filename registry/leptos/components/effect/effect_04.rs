@@ -20,7 +20,6 @@ use super::parts::page::{animate, cancel, set_value};
 use super::parts::rounded::hundredths_of;
 use super::parts::use_hover::use_hover;
 
-/// The outline of a pill: two straight edges joined by two half circles.
 #[derive(Clone, Copy)]
 struct Stadium {
     width: f64,
@@ -36,7 +35,6 @@ struct PillPoint {
     y: f64,
 }
 
-/// A place the demonstration runs the light from, in shares of the pill.
 #[derive(Clone, Copy)]
 struct Reach {
     across: f64,
@@ -47,14 +45,10 @@ type StoredLap = StoredValue<Option<JsValue>, LocalStorage>;
 
 type StoredWatch = StoredValue<Option<WindowListenerHandle>, LocalStorage>;
 
-/// The light runs once the pointer comes this close to the pill, and again
-/// only after it went this far away.
 const REACH_PX: f64 = 120.0;
 
 const REARM_PX: f64 = 160.0;
 
-/// The keyframes of a lap stand this far apart along the outline, so the
-/// light rounds the ends of the pill.
 const KEYFRAME_STEP_PX: f64 = 6.0;
 
 const FEWEST_KEYFRAMES: f64 = 24.0;
@@ -67,13 +61,10 @@ const LONGEST_LAP_MS: f64 = 1400.0;
 
 const LAP_MS_PER_PX: f64 = 1.9;
 
-/// The light comes up over the first part of the lap and fades over the
-/// last, so it never starts or stops as a hard spot.
 const FADE_IN_SHARE: f64 = 0.08;
 
 const FADE_OUT_SHARE: f64 = 0.2;
 
-/// The pill listens as soon as any part of it shows.
 const ON_SCREEN_SHARE: f64 = 0.0;
 
 const TOUCH: &str = "touch";
@@ -107,8 +98,6 @@ fn point_on_cap(centre_x: f64, radius: f64, angle: f64) -> PillPoint {
     PillPoint { x, y }
 }
 
-/// The point of the outline this far along it, from the left end of the
-/// top edge, going clockwise.
 fn point_along(stadium: Stadium, distance: f64) -> PillPoint {
     let radius = stadium.radius;
     let straight = stadium.straight;
@@ -137,8 +126,6 @@ fn point_along(stadium: Stadium, distance: f64) -> PillPoint {
     point_on_cap(radius, radius, angle)
 }
 
-/// How far along the outline, from the left end of the top edge, lies the
-/// point nearest to `from`.
 fn distance_nearest(stadium: Stadium, from: PillPoint) -> f64 {
     let width = stadium.width;
     let radius = stadium.radius;
@@ -196,8 +183,6 @@ fn keyframe_at(stadium: Stadium, start: f64, share: f64) -> Object {
     keyframe
 }
 
-/// One lap of the outline as keyframes spaced by length, so the light keeps
-/// one speed on the straight edges and round the ends.
 fn lap_keyframes_of(stadium: Stadium, start: f64) -> Array {
     let step_count = (stadium.perimeter / KEYFRAME_STEP_PX).ceil();
     let steps = step_count.max(FEWEST_KEYFRAMES);
@@ -217,10 +202,6 @@ fn lap_duration_of(stadium: Stadium) -> f64 {
     at_least.min(LONGEST_LAP_MS)
 }
 
-/// A conic sweep would crawl along the long edges of a pill and leap round
-/// its ends; the light is a small soft spot moved along the outline by a
-/// Web Animation on its transform, and a mask keeps only the ring of the
-/// pill, so it shows as the edge lighting up.
 fn run_lap(pill: &HtmlElement, light: &Element, from: PillPoint) -> Option<JsValue> {
     let width = f64::from(pill.offset_width());
     let height = f64::from(pill.offset_height());
@@ -244,7 +225,6 @@ fn cancel_lap(lap: StoredLap) {
     cancel(&running);
 }
 
-/// Stops the lap that runs and starts a new one from `from`.
 fn start_lap(pill: &HtmlElement, light: &Element, from: PillPoint, lap: StoredLap) {
     cancel_lap(lap);
     let started = run_lap(pill, light, from);
@@ -261,8 +241,6 @@ fn gap_to_box(bounds: &DomRect, x: f64, y: f64) -> f64 {
     across.hypot(down)
 }
 
-/// Runs the light once when the pointer comes within reach of the pill, and
-/// again only after it went far away.
 fn watch_reach(pill: HtmlElement, light: Element, lap: StoredLap) -> WindowListenerHandle {
     let is_armed = Rc::new(Cell::new(true));
     window_event_listener(ev::pointermove, move |event: PointerEvent| {
@@ -311,8 +289,6 @@ fn is_keyboard_focus_of(event: &FocusEvent) -> bool {
     matches.unwrap_or(false)
 }
 
-/// Runs the light of an `AnnouncementPill` from outside, for a
-/// demonstration: make one with `new` and hand it to the pill's `handle`.
 #[derive(Clone, Copy)]
 struct AnnouncementPillHandle {
     request: RwSignal<Option<Reach>>,
@@ -324,16 +300,12 @@ impl AnnouncementPillHandle {
         Self { request }
     }
 
-    /// Runs the light once round the pill from the side nearest a point
-    /// given in shares of the pill.
     fn reach(&self, across: f64, down: f64) {
         let asked = Reach { across, down };
         self.request.set(Some(asked));
     }
 }
 
-/// An announcement pill above a headline, whose edge lights up as the
-/// pointer comes near.
 #[component]
 pub fn Effect04() -> impl IntoView {
     let pill = AnnouncementPillHandle::new();
@@ -351,8 +323,6 @@ pub fn Effect04() -> impl IntoView {
         .enabled(Signal::derive(move || !is_hovered.get()));
     let autoplay = use_autoplay::<Div>(steps, options);
     let is_autoplaying = autoplay.is_autoplaying;
-    // A pointer on the piece only pauses the demonstration; once a person
-    // took over, the arrow the demonstration nudged goes back.
     Effect::new(move |_| {
         let autoplaying = is_autoplaying.get();
         let hovered = is_hovered.get();
@@ -384,27 +354,13 @@ pub fn Effect04() -> impl IntoView {
     }
 }
 
-/// The pill above a headline. When the pointer comes within 120px, or the
-/// keyboard reaches it, a light runs once round its edge from the side the
-/// pointer came from, then rests. It listens only while it is on screen and
-/// the tab is shown, and never under reduced motion.
 #[component]
 fn AnnouncementPill(
     #[prop(into)] href: String,
-    /// The news, in a few words.
-    #[prop(into)]
-    text: String,
-    /// What pressing the pill does, said by the tag at its end: "Read the
-    /// post".
-    #[prop(into)]
-    action: String,
-    /// Shows the arrow nudged as it is under the pointer, for a
-    /// demonstration.
-    #[prop(into, optional)]
-    is_nudged: Signal<bool>,
-    /// Runs the light from outside, for a demonstration.
-    #[prop(optional)]
-    handle: Option<AnnouncementPillHandle>,
+    #[prop(into)] text: String,
+    #[prop(into)] action: String,
+    #[prop(into, optional)] is_nudged: Signal<bool>,
+    #[prop(optional)] handle: Option<AnnouncementPillHandle>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let pill = NodeRef::<A>::new();
@@ -421,7 +377,6 @@ fn AnnouncementPill(
         let is_on_screen = in_view && tab_visible;
         is_on_screen && !still
     });
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let listening = is_listening.get();
         stop_watching(watch, lap);

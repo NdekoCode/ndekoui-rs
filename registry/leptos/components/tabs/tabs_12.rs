@@ -62,8 +62,6 @@ fn panel_of(panel: &Panel) -> impl IntoView + use<> {
     }
 }
 
-/// Six tabs with icons, a count and a badge that scroll sideways when space
-/// runs out.
 #[component]
 pub fn Tabs12() -> impl IntoView {
     let panels = move || {

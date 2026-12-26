@@ -63,7 +63,6 @@ fn tag_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     TAG_VARIANTS
 }
 
-/// Whether `tags` holds `candidate`, whatever its case.
 fn has_tag(tags: &[String], candidate: &str) -> bool {
     let normalized = candidate.to_lowercase();
     tags.iter().any(|tag| tag.to_lowercase() == normalized)
@@ -73,8 +72,6 @@ fn initial_tags() -> Vec<String> {
     INITIAL_TAGS.map(String::from).to_vec()
 }
 
-/// Tags typed into a field, each removed by its own button. The other tags
-/// slide to close the gap.
 #[component]
 pub fn Input58() -> impl IntoView {
     let input_ref = NodeRef::<leptos::html::Input>::new();
@@ -84,8 +81,6 @@ pub fn Input58() -> impl IntoView {
     let tag_motion = Signal::derive(move || tag_variants_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(tags.get_untracked());
-    // Effects run after mount, and never on the server. The tags are
-    // measured before the page shows the new list, then slide there.
     Effect::new(move |_| {
         let next = tags.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -152,7 +147,6 @@ pub fn Input58() -> impl IntoView {
     }
 }
 
-/// One tag with its remove button, entering and leaving its place.
 #[component]
 fn TagRow(
     tag: String,

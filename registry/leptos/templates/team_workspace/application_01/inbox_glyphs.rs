@@ -34,7 +34,6 @@ fn badge_material_of(kind: NotificationKind) -> &'static str {
     "keycap-3d text-muted-foreground"
 }
 
-/// A sender's face with the kind of the notification on its lower corner.
 #[component]
 pub fn SenderAvatar(person: Person, kind: NotificationKind) -> impl IntoView {
     let badge_class = cn(&[BADGE, badge_material_of(kind)]);

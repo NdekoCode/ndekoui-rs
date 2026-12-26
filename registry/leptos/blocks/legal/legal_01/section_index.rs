@@ -10,7 +10,6 @@ use super::legal_model::{document_of, section_dom_id_of};
 
 const ROW_HEIGHT_PX: f64 = 28.0;
 
-/// A section becomes current once its heading passes this line, measured from the top of the window.
 const READING_LINE_PX: f64 = 120.0;
 
 const BOTTOM_SLACK_PX: f64 = 4.0;
@@ -59,7 +58,6 @@ fn is_above_reading_line(dom_id: &str) -> bool {
     top <= READING_LINE_PX
 }
 
-/// The last heading above the reading line, or the last section once the page cannot scroll further.
 fn current_section_of(
     document_id: &'static str,
     sections: &'static [LegalSection],
@@ -80,11 +78,9 @@ fn current_section_of(
     current
 }
 
-/// Follows the window scroll once per frame and names the section being read.
 pub fn use_current_section(document_id: Signal<&'static str>) -> Signal<&'static str> {
     let first_sections = document_of(document_id.get_untracked()).sections;
     let current_id = RwSignal::new(first_sections[0].id);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let id = document_id.get();
         let sections = document_of(id).sections;
@@ -116,7 +112,6 @@ pub fn use_current_section(document_id: Signal<&'static str>) -> Signal<&'static
     current_id.into()
 }
 
-/// `element[method](options)`, the options written as JSON.
 fn call_with_options(element: &Element, method: &str, options: &str) {
     let Ok(options) = JSON::parse(options) else {
         return;
@@ -168,7 +163,6 @@ fn SectionLink(
     }
 }
 
-/// The sections of the open document, with a marker that travels to the one being read.
 #[component]
 pub fn SectionIndex(
     document_id: &'static str,

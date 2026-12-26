@@ -91,8 +91,6 @@ pub fn button_variants(variant: ButtonVariant, size: ButtonSize) -> String {
     parts.join(" ")
 }
 
-/// Base UI gives a link drawn as a button `role="button"`: it stays a link
-/// for screen readers, unless the caller gives a role.
 fn role_of(role: Option<String>, href: Option<String>) -> Option<String> {
     if role.is_some() {
         return role;
@@ -103,8 +101,6 @@ fn role_of(role: Option<String>, href: Option<String>) -> Option<String> {
     None
 }
 
-/// A pill button. With `href`, it draws a link that looks like a button,
-/// as `render={<a href />}` does in ndekoui.
 #[component]
 pub fn Button(
     #[prop(into, optional)] variant: Signal<ButtonVariant>,

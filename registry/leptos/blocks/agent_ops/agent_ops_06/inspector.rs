@@ -24,7 +24,6 @@ pub fn code_variant_of(status: DeliveryStatus) -> BadgeVariant {
     }
 }
 
-/// 200, 500, or Sending while the endpoint has not answered.
 pub fn code_word_of(delivery: &Delivery) -> String {
     let Some(code) = delivery.code else {
         return String::from("Sending");
@@ -63,7 +62,6 @@ fn response_body_of(delivery: &Delivery) -> &'static str {
     delivery.response_body
 }
 
-/// What the endpoint answered, and the payload and headers that were sent.
 #[component]
 pub fn Inspector(
     #[prop(into)] delivery: Signal<Delivery>,

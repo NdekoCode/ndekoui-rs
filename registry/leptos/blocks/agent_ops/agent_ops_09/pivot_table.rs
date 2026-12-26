@@ -14,7 +14,6 @@ use super::pivot::{
 };
 use super::session::PivotAction;
 
-/// One hue from pale to full, low to high.
 const HEAT_CLASS: [&str; 4] = [
     "bg-chart-4/45 dark:bg-chart-4/10",
     "bg-chart-3/55 dark:bg-chart-3/15",
@@ -50,7 +49,6 @@ fn count_text_of(value: f64) -> String {
     format.format(value)
 }
 
-/// 12, $4.20, 48k, 1m 34s: each figure in the format of its measure.
 pub fn format_value(spec: &ValueSpec, value: Option<f64>) -> String {
     let Some(value) = value else {
         return String::new();
@@ -102,7 +100,6 @@ fn strong_of(is_strong: bool) -> &'static str {
     ""
 }
 
-/// A leaf row's label is plain; a group row's is its button's.
 fn plain_of(is_group: bool) -> &'static str {
     if is_group {
         return "";
@@ -110,7 +107,6 @@ fn plain_of(is_group: bool) -> &'static str {
     "font-normal"
 }
 
-/// The figure of a cell, in the format of the value its column shows.
 fn figure_text_of(cell: PivotCell, spec: Option<ValueSpec>) -> String {
     let Some(spec) = spec else {
         return String::new();
@@ -118,7 +114,6 @@ fn figure_text_of(cell: PivotCell, spec: Option<ValueSpec>) -> String {
     format_value(&spec, cell.value)
 }
 
-/// `table.values[index % valueCount]`.
 fn cycled_spec_of(values: &[ValueSpec], index: usize) -> Option<ValueSpec> {
     let count = values.len();
     if count == 0 {
@@ -180,8 +175,6 @@ fn FigureCell(
     }
 }
 
-/// The figure cells of one line, kept in place by their index so their
-/// shade eases when the figures change.
 fn figure_cells(
     cells: Signal<Vec<PivotCell>>,
     values: Signal<Vec<ValueSpec>>,
@@ -199,7 +192,6 @@ fn figure_cells(
     }
 }
 
-/// The totals of one line, one per value, after its cells.
 fn total_cells(totals: Signal<Vec<PivotCell>>, values: Signal<Vec<ValueSpec>>) -> impl IntoView {
     let indexes = move || totals.with(|current| indexes_of(current.len()));
     view! {
@@ -213,8 +205,6 @@ fn total_cells(totals: Signal<Vec<PivotCell>>, values: Signal<Vec<ValueSpec>>) -
     }
 }
 
-/// One line of the body, kept while its key stays in the table: a group
-/// row folds its children with its button.
 #[component]
 fn BodyRow(
     first: PivotRow,
@@ -229,8 +219,6 @@ fn BodyRow(
     let press_key = format!("group-{key}");
     let folded_key = key.clone();
     let toggled_key = key.clone();
-    // A row keeps its first line: read it anew, and keep the last one once
-    // the row leaves.
     let row = Memo::new(move |previous: Option<&PivotRow>| {
         let found = table.with(|current| row_by_key(current, &key));
         let kept = previous.cloned().unwrap_or_else(|| first.clone());
@@ -277,7 +265,6 @@ fn BodyRow(
     }
 }
 
-/// The value labels of the table's figures.
 fn value_labels_of(table: &PivotTable) -> Vec<String> {
     table.values.iter().map(value_label_of).collect()
 }
@@ -307,9 +294,6 @@ fn value_cell_of(label: String) -> impl IntoView {
     }
 }
 
-/// The head of the table: the row field, then a column per value of the
-/// column field with its total, and a second line of value labels when a
-/// column holds more than one figure.
 fn head_rows_of(table: &PivotTable) -> impl IntoView + use<> {
     let value_count = table.values.len();
     let has_columns = table.has_columns;
@@ -382,9 +366,7 @@ fn heat_legend() -> impl IntoView {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TableLook {
-    /// No figure in Values.
     NeedsFigure,
-    /// The filters keep no run.
     NoRun,
     Grid,
 }
@@ -475,8 +457,6 @@ fn grid_view(
 const NEEDS_FIGURE_LINE: &str =
     "The table needs a figure. Drop Runs, Cost, Tokens or Duration in Values.";
 
-/// A long table scrolls inside its own frame and its first column stays
-/// in place.
 #[component]
 pub fn PivotTableView(
     table: Signal<PivotTable>,

@@ -34,9 +34,6 @@ fn follow_up_of(text: String) -> impl IntoView {
     }
 }
 
-/// The conversation: the task, the coder's steps, its answer and its
-/// request to open a pull request, then any follow-ups. It follows its last
-/// line while the person has not scrolled away.
 #[component]
 pub fn Thread(
     state: Signal<CodingState>,

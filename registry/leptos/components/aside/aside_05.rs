@@ -103,7 +103,6 @@ fn task_total() -> usize {
     counts.sum()
 }
 
-/// The statuses from done back to backlog.
 fn display_order() -> Vec<StatusId> {
     let mut order = STATUS_ORDER.to_vec();
     order.reverse();
@@ -124,8 +123,6 @@ fn fold_chevron_class_of(is_expanded: bool) -> String {
     cn(&[FOLD_CHEVRON])
 }
 
-/// The members drawn below the first ones: all of them while the list is
-/// expanded, none otherwise.
 fn other_members_of(is_expanded: bool) -> Vec<ProjectMember> {
     if !is_expanded {
         return Vec::new();
@@ -210,7 +207,6 @@ fn MemberRow(member: ProjectMember) -> impl IntoView {
     }
 }
 
-/// A member row that opens or collapses as the list folds.
 #[component]
 fn FoldedMemberRow(
     member: ProjectMember,
@@ -376,7 +372,6 @@ fn ProjectDetails() -> impl IntoView {
     }
 }
 
-/// A project's details: its properties, progress by status and members.
 #[component]
 pub fn Aside05() -> impl IntoView {
     view! {

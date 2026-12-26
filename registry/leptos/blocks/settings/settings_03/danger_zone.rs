@@ -122,9 +122,6 @@ fn is_hold_key(event: &ev::KeyboardEvent) -> bool {
     HOLD_KEYS.contains(&key.as_str())
 }
 
-/// The resting fill and what holding adds to it. Clip-path moves the fill; with reduced motion
-/// the fill fades in over the same two seconds, because the theme drops clip-path transitions
-/// in that mode.
 fn fill_parts_of(should_reduce_motion: bool) -> [&'static str; 2] {
     if should_reduce_motion {
         return [FADE_FILL, FADE_FILL_HOLDING];
@@ -186,8 +183,6 @@ fn LabelRow(
     }
 }
 
-/// A destructive action that asks for intent: the fill crosses the pill while it is pressed and
-/// drains on release.
 #[component]
 fn HoldButton(
     label: &'static str,
@@ -202,7 +197,6 @@ fn HoldButton(
     let fill_class = move || hold_fill_class_of(is_holding.get(), should_reduce_motion.get());
     let shown_label = Signal::derive(move || hold_label_of(is_holding.get(), label));
     let labels = use_swap(shown_label, label_key_of);
-    // The hold completes after two seconds; letting go earlier, or leaving, clears it.
     Effect::new(move |_| {
         if !is_holding.get() {
             return;
@@ -294,8 +288,6 @@ fn SlotRow(
     }
 }
 
-/// The control of a row, swapped as a whole when its state flips. `content` draws the control
-/// for a state, so the leaving one keeps its look.
 #[component]
 fn SwapSlot(
     #[prop(into)] slot_key: Signal<bool>,
@@ -423,7 +415,6 @@ fn delete_control_of(
     .into_any()
 }
 
-/// Destructive rows apply at once: archive asks for a two-second hold, delete asks for the name.
 #[component]
 pub fn DangerZone(#[prop(into)] workspace_name: Signal<String>) -> impl IntoView {
     let is_archived = RwSignal::new(false);

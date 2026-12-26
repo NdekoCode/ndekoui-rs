@@ -25,7 +25,6 @@ fn Shortcut(keys: &'static [&'static str]) -> impl IntoView {
     }
 }
 
-/// Grouped actions with keyboard shortcuts and a submenu.
 #[component]
 pub fn Dropdown08() -> impl IntoView {
     let class = cn(&[&button_variants(

@@ -11,19 +11,12 @@ use crate::components::ui::slider::{Slider, SliderThumbValue};
 use super::data::Range;
 use super::pricing_model::{Tick, format_count};
 
-/// Below this share of the track between two ticks their names would
-/// touch: the marks stay, the names go.
 const MIN_NAME_GAP: f64 = 0.16;
 
-/// Two names written towards each other need the room of both.
 const MIN_FACING_GAP: f64 = 0.34;
 
-/// A tick past this share of the track writes its name on its left, so the
-/// name never leaves the block.
 const NAME_ON_LEFT_FROM: f64 = 0.78;
 
-/// Seats and hours are whole: a typed 12.5 rounds to 13 instead of reaching
-/// the estimate.
 const WHOLE_NUMBERS: NumberFormatOptions = NumberFormatOptions {
     maximum_fraction_digits: Some(0),
     ..NumberFormatOptions::new()
@@ -36,7 +29,6 @@ const ANCHOR: &str =
 
 const NAME: &str = "text-muted-foreground absolute top-2 text-xs whitespace-nowrap";
 
-/// A tick as the row draws it: where it stands and whether its name fits.
 #[derive(Clone, Debug, PartialEq)]
 struct TickMark {
     key: String,
@@ -56,8 +48,6 @@ fn share_of(value: f64, range: Range) -> f64 {
     offset / span
 }
 
-/// The anchor has no width and moves by a share of the row, so it glides
-/// with a transform and never widens the page.
 fn anchor_style_of(share: f64) -> String {
     let percent = share * 100.0;
     format!("transform:translateX({percent}cqw)")
@@ -74,8 +64,6 @@ fn name_side_of(share: f64) -> &'static str {
     "start-1.5"
 }
 
-/// True when two neighbouring ticks have room for both names, wherever each
-/// name is written.
 fn is_clear_between(first: Option<&Tick>, second: Option<&Tick>, range: Range) -> bool {
     let (Some(first), Some(second)) = (first, second) else {
         return true;
@@ -122,8 +110,6 @@ fn marks_of(ticks: &[Tick], range: Range) -> Vec<TickMark> {
     marks
 }
 
-/// The mark a row draws: the latest while its key is on the track, the last
-/// one while it leaves.
 fn shown_mark_of(
     marks: &[TickMark],
     key: &str,
@@ -138,8 +124,6 @@ fn shown_mark_of(
     kept.clone()
 }
 
-/// One tick: its anchor glides along the row, and the mark inside fades in
-/// and out.
 #[component]
 fn TickAnchor(
     mark_key: String,
@@ -174,8 +158,6 @@ fn TickAnchor(
     }
 }
 
-/// Marks under the track where the plan that fits changes, named with the
-/// plan they lead to.
 #[component]
 fn TickRow(ticks: Signal<Vec<Tick>>, range: Range) -> impl IntoView {
     let marks = Signal::derive(move || ticks.with(|ticks| marks_of(ticks, range)));
@@ -198,20 +180,14 @@ fn TickRow(ticks: Signal<Vec<Tick>>, range: Range) -> impl IntoView {
     }
 }
 
-/// One number set three ways: dragged or keyed on the slider, or typed in
-/// the field beside its label.
 #[component]
 pub fn MeterSlider(
-    /// The id of the typed field, so its label names it.
     id: String,
     label: &'static str,
-    /// What the typed number counts, written after the field.
     unit: &'static str,
     range: Range,
     #[prop(into)] value: Signal<f64>,
     #[prop(into)] ticks: Signal<Vec<Tick>>,
-    /// What the thumb says to a screen reader, for example "14 seats, Team
-    /// fits".
     value_text_of: Callback<f64, String>,
     on_value_change: Callback<f64>,
 ) -> impl IntoView {

@@ -47,15 +47,12 @@ use self::session::{
     DocsAction, InstallTab, LOOP_AFTER_MS, TOP, initial, reducer, resting, script,
 };
 
-/// A heading counts as read once it rises above this line of the frame.
 const READ_LINE_PX: f64 = 96.0;
 
-/// Where a heading lands after a jump, just under the read line.
 const LANDING_PX: f64 = 64.0;
 
 const COPIED_FOR_MS: u64 = 1600;
 
-/// The width of the `@3xl` container step, where the sidebar takes the place of the sheet.
 const SIDEBAR_FROM_PX: i32 = 768;
 
 const FIRST_HEADING: &str = HEADINGS[0].id;
@@ -73,7 +70,6 @@ const HEADING: &str = "rounded-sm text-xl font-semibold text-balance";
 
 const HOME_LINK: &str = "flex items-center gap-2 rounded-md text-sm font-semibold";
 
-/// The id a heading carries in the page, unique for each copy of the block.
 fn heading_id_of(base_id: &str, heading_id: &str) -> String {
     format!("{base_id}-{heading_id}")
 }
@@ -111,7 +107,6 @@ fn title_of_heading(heading_id: &str) -> &'static str {
     heading.title
 }
 
-/// Scrolls the frame to the heading of `heading_id`, or to the top, and gives back the heading.
 fn scroll_frame_to(
     frame: &Element,
     heading_id: &str,
@@ -150,7 +145,6 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has drawn the change.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
@@ -167,7 +161,6 @@ fn open_in_new_tab() {
     let _ = window.open_with_url_and_target_and_features(&href, "_blank", "noopener,noreferrer");
 }
 
-/// Closes the sheet once the block is wide enough for the sidebar. Dropping it stops watching.
 struct SheetWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn Fn(Array)>,
@@ -199,7 +192,6 @@ impl Drop for SheetWatch {
     }
 }
 
-/// A section of the page under its heading, which the contents and the demonstration scroll to.
 #[component]
 fn Section(heading_id: &'static str, base_id: String, children: Children) -> impl IntoView {
     let id = heading_id_of(&base_id, heading_id);
@@ -239,9 +231,6 @@ fn next_step_of(step: &'static NavItem) -> impl IntoView {
     }
 }
 
-/// An installation page of product docs: a sidebar to search the pages, a sheet that holds it on
-/// narrow screens, commands for each package manager, a page to copy as text or Markdown, and
-/// contents that follow the heading being read.
 #[component]
 pub fn Docs01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -275,7 +264,6 @@ pub fn Docs01() -> impl IntoView {
     let is_command_copied = Memo::new(move |_| state.with(|state| state.is_command_copied));
     let is_page_copied = Memo::new(move |_| state.with(|state| state.is_page_copied));
     let nav_query = Signal::derive(move || state.with(|state| state.nav_query.clone()));
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let request = read_request.get();
         let heading = read_to.get();
@@ -288,11 +276,9 @@ pub fn Docs01() -> impl IntoView {
         };
         scroll_frame_to(&frame, heading, should_reduce);
     });
-    // Once the docs are wide enough for the sidebar, the sheet has nothing left to hold.
     Effect::new(move |_| {
         let is_open = is_sheet_open.get();
         let found = node_ref.get();
-        // Clearing the watch drops it, which stops it.
         sheet_watch.set_value(None);
         if !is_open {
             return;
@@ -338,7 +324,6 @@ pub fn Docs01() -> impl IntoView {
             active_id.set(read_id);
         }
     };
-    // The rail follows the scroll at most once a frame.
     let follow_reading = move |_: ev::Event| {
         let is_waiting = pending_frame.with_value(Option::is_some);
         if is_waiting {
@@ -352,7 +337,6 @@ pub fn Docs01() -> impl IntoView {
             take_over.run(());
         }
     };
-    // The sheet leaves the focus to whoever opened it: a person who did lands on its search.
     let open_sheet = move |_: ev::MouseEvent| {
         is_sheet_open.set(true);
         focus_later(node_ref, "[data-sheet-nav] input");
@@ -361,7 +345,6 @@ pub fn Docs01() -> impl IntoView {
         is_sheet_open.set(false);
         focus_later(node_ref, "[data-sheet-trigger]");
     });
-    // A jump also hands the focus to the heading, so the keyboard reads on from there.
     let jump_to = Callback::new(move |heading_id: &'static str| {
         let Some(frame) = frame_ref.get_untracked() else {
             return;
@@ -410,7 +393,6 @@ pub fn Docs01() -> impl IntoView {
     let requirements = requirements.collect_view();
     let next_steps = NEXT_STEPS.iter().map(next_step_of);
     let next_steps = next_steps.collect_view();
-    // Parts as `AnyView`, so the page's view type stays shallow enough to compile.
     let top_bar = view! {
         <header
             inert=move || is_sheet_open.get()

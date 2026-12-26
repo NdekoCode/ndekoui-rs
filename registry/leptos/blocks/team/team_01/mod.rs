@@ -28,14 +28,12 @@ use self::invite_popover::InvitePopover;
 use self::member_card::{MemberActions, MemberCard};
 use self::member_parts::MEMBER_GRID;
 
-/// A row of the list: a member or an invitation still waiting.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Entry {
     Member(Member),
     Invitation(Invitation),
 }
 
-/// A column label above the cards, from xl.
 struct ColumnLabel {
     label: &'static str,
     is_figure: bool,
@@ -45,9 +43,6 @@ const PRESENCE_IN: Transition = Transition::tween(0.2, EASE_OUT_STRONG);
 
 const PRESENCE_OUT: Transition = Transition::tween(0.12, EASE_OUT_STRONG);
 
-/// The spring `AnimatedSize` resizes with. It starts from rest, so the fade
-/// leads and the freed space closes after it at the pace the list follows,
-/// instead of snapping shut.
 const SIZE_SPRING: Transition = Transition::spring(0.32, 0.0);
 
 const ITEM_HIDDEN: Target = Target {
@@ -151,8 +146,6 @@ fn key_of(entry: &Entry) -> String {
     }
 }
 
-/// The members, then the invitations, whose name or address holds the
-/// query.
 fn visible_entries_of(members: &[Member], invitations: &[Invitation], query: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for member in members {
@@ -217,8 +210,6 @@ fn task_of_member(members: &[Member], member_id: &str) -> Option<MemberTask> {
     member.task
 }
 
-/// Adds `minutes` to the member's entry for the task they hold, or starts
-/// one.
 fn add_time_to(member: &mut Member, minutes: u32) {
     let Some(task) = member.task else {
         return;
@@ -259,8 +250,6 @@ fn mark_resent(invitations: &mut [Invitation], invitation_id: &str) {
     }
 }
 
-/// The member of the row as they are now, or as they last were once the
-/// row leaves.
 fn current_member_of(members: &[Member], member_id: &str, fallback: Member) -> Member {
     let found = members.iter().find(|member| member.id == member_id);
     let Some(found) = found else {
@@ -269,8 +258,6 @@ fn current_member_of(members: &[Member], member_id: &str, fallback: Member) -> M
     found.clone()
 }
 
-/// The invitation of the row as it is now, or as it last was once the row
-/// leaves.
 fn current_invitation_of(
     invitations: &[Invitation],
     invitation_id: &str,
@@ -285,7 +272,6 @@ fn current_invitation_of(
     found.clone()
 }
 
-/// The labels of the columns, lined up with the cards' dividers.
 #[component]
 fn ColumnLabels() -> impl IntoView {
     let labelled = COLUMN_LABELS.iter().enumerate();
@@ -303,7 +289,6 @@ fn ColumnLabels() -> impl IntoView {
     }
 }
 
-/// A member's card in the list, following the member as they change.
 #[component]
 fn MemberItem(
     first: Member,
@@ -320,7 +305,6 @@ fn MemberItem(
     view! { <MemberCard member=member open_tasks=open_tasks actions=actions /> }
 }
 
-/// An invitation's row in the list, following its sent label.
 #[component]
 fn InvitationItem(
     first: Invitation,
@@ -337,7 +321,6 @@ fn InvitationItem(
     view! { <InvitationRow invitation=invitation on_resend=on_resend on_revoke=on_revoke /> }
 }
 
-/// One row of the list, folding open as it joins and closing as it leaves.
 #[component]
 fn EntryRow(
     first: Entry,
@@ -373,10 +356,6 @@ fn EntryRow(
     }
 }
 
-/// A team's day on one page: each member's card with the task they hold,
-/// its status and estimate, the time tracked today and an activity panel,
-/// the invitations still waiting below them, a search across both, and a
-/// popover that invites several people at once.
 #[component]
 pub fn Team01() -> impl IntoView {
     let members = RwSignal::new(first_members());

@@ -11,7 +11,6 @@ fn round_days() -> Vec<(DayPickerPart, String)> {
     vec![(DayPickerPart::DayButton, "rounded-full".to_string())]
 }
 
-/// A month to pick one day, with round days.
 #[component]
 pub fn CalendarDatePicker08() -> impl IntoView {
     let today = clock_today();

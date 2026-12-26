@@ -4,7 +4,6 @@ use leptos::prelude::*;
 use ndekoui_leptos::motion::use_ancestor_activity;
 use ndekoui_leptos::{cn, js_sin, use_prefers_reduced_motion};
 
-/// The way the letters turn.
 #[allow(dead_code, reason = "an app uses only some of the directions")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Text3DFlipDirection {
@@ -15,7 +14,6 @@ pub enum Text3DFlipDirection {
     Right,
 }
 
-/// The letter that turns first; the others follow from there.
 #[allow(dead_code, reason = "an app uses only some of the orders")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Text3DFlipStaggerFrom {
@@ -24,31 +22,26 @@ pub enum Text3DFlipStaggerFrom {
     Last,
     Center,
     Random,
-    /// The letter at this place, spaces left out.
     Index(usize),
 }
 
-/// How the two faces of a letter turn, and around what.
 struct Turn {
     front: &'static str,
     back: &'static str,
     origin: &'static str,
 }
 
-/// A letter, and its place among the letters of the text.
 #[derive(Clone, Copy)]
 struct Letter {
     character: char,
     index: usize,
 }
 
-/// How long a face takes to turn, and how long it waits, in seconds.
 struct Timing {
     duration: f64,
     delay: f64,
 }
 
-/// How the letters of a text turn.
 #[derive(Clone, Copy)]
 struct Flip {
     direction: Text3DFlipDirection,
@@ -59,16 +52,12 @@ struct Flip {
     should_reduce_motion: Signal<bool>,
 }
 
-/// Which face of a letter.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Face {
     Front,
     Back,
 }
 
-/// Each letter is the front of a small cube: the axis sits half a line (or
-/// half a letter) behind the text, so the face that leaves and the face that
-/// arrives turn together like one block.
 const VERTICAL_ORIGIN: &str = "50% 50% -0.5lh";
 
 const HORIZONTAL_ORIGIN: &str = "50% 50% -0.3em";
@@ -112,7 +101,6 @@ fn turn_of(direction: Text3DFlipDirection) -> Turn {
     }
 }
 
-/// The words of the text, each letter with its place, spaces left out.
 fn words_of(text: &str) -> Vec<Vec<Letter>> {
     let mut words = Vec::new();
     let mut index = 0;
@@ -127,7 +115,6 @@ fn words_of(text: &str) -> Vec<Vec<Letter>> {
     words
 }
 
-/// A fixed shuffle, so the server and the browser agree on the order.
 fn shuffled_rank_of(index: usize, last_index: f64) -> f64 {
     let position = index as f64 + 1.0;
     let angle = position * 12.9898;
@@ -137,7 +124,6 @@ fn shuffled_rank_of(index: usize, last_index: f64) -> f64 {
     fraction * spread
 }
 
-/// How many letters turn before the one at `index`.
 fn rank_of(index: usize, count: usize, from: Text3DFlipStaggerFrom) -> f64 {
     let place = index as f64;
     let last_index = count as f64 - 1.0;
@@ -156,7 +142,6 @@ fn rank_of(index: usize, count: usize, from: Text3DFlipStaggerFrom) -> f64 {
     }
 }
 
-/// The letters turn back faster than they turned.
 fn timing_of(rank: f64, is_flipped: bool, flip: &Flip) -> Timing {
     if is_flipped {
         return Timing {
@@ -171,14 +156,12 @@ fn timing_of(rank: f64, is_flipped: bool, flip: &Flip) -> Timing {
     }
 }
 
-/// `Math.round` of the seconds in milliseconds: a half goes up.
 fn milliseconds_of(seconds: f64) -> f64 {
     let milliseconds = seconds * MILLISECONDS_PER_SECOND;
     let lifted = milliseconds + 0.5;
     lifted.floor()
 }
 
-/// The transform of a face: at rest while it shows, else turned away.
 fn transform_of(face: Face, turn: &Turn, is_flipped: bool) -> &'static str {
     match (face, is_flipped) {
         (Face::Front, true) => turn.front,
@@ -201,7 +184,6 @@ fn turning_style_of(face: Face, letter: Letter, count: usize, flip: &Flip) -> St
     )
 }
 
-/// Under reduced motion, one face fades into the other.
 fn fading_style_of(face: Face, flip: &Flip) -> String {
     let is_back = face == Face::Back;
     let is_shown = flip.is_flipped.get() == is_back;
@@ -223,38 +205,17 @@ fn leading_space_of(word_index: usize) -> Option<&'static str> {
     Some(" ")
 }
 
-/// A text whose letters turn like small cubes when the link or button
-/// around it is hovered, or focused with the keyboard, or when `flipped`
-/// says so. Screen readers hear the text once. Under reduced motion one
-/// face fades into the other.
 #[component]
 pub fn Text3DFlip(
-    /// The text to show.
-    #[prop(into)]
-    text: Signal<String>,
+    #[prop(into)] text: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Classes of the face that shows at rest.
-    #[prop(into, optional)]
-    text_class: MaybeProp<String>,
-    /// Classes of the face that shows once the letters have turned.
-    #[prop(into, optional)]
-    back_class: MaybeProp<String>,
-    /// The way the letters turn.
-    #[prop(optional)]
-    direction: Text3DFlipDirection,
-    /// The letter that turns first.
-    #[prop(optional)]
-    stagger_from: Text3DFlipStaggerFrom,
-    /// How long each letter waits after the one before, in seconds.
-    #[prop(default = 0.03)]
-    stagger: f64,
-    /// How long a letter takes to turn, in seconds.
-    #[prop(default = 0.5)]
-    duration: f64,
-    /// Turns the letters from outside. Left out, the link or button around
-    /// the text turns them.
-    #[prop(into, optional)]
-    flipped: MaybeProp<bool>,
+    #[prop(into, optional)] text_class: MaybeProp<String>,
+    #[prop(into, optional)] back_class: MaybeProp<String>,
+    #[prop(optional)] direction: Text3DFlipDirection,
+    #[prop(optional)] stagger_from: Text3DFlipStaggerFrom,
+    #[prop(default = 0.03)] stagger: f64,
+    #[prop(default = 0.5)] duration: f64,
+    #[prop(into, optional)] flipped: MaybeProp<bool>,
 ) -> impl IntoView {
     let face = NodeRef::<Span>::new();
     let is_listening = Signal::derive(move || flipped.get().is_none());

@@ -30,8 +30,6 @@ const fn key_of(status: PhaseStatus) -> &'static str {
     }
 }
 
-/// A summary that arrives after the first move fades in. Nothing fades when
-/// the page loads.
 fn arrival_of(has_moved: bool) -> &'static str {
     if has_moved {
         return "transition-opacity duration-300 starting:opacity-0";
@@ -61,11 +59,8 @@ fn mark_view_of(status: PhaseStatus, number: usize, starts_at_rest: bool) -> Any
     }
 }
 
-/// The number turns into a check that draws itself when its step is done.
-/// A step done when the page loads shows its check at once.
 #[component]
 fn Marker(status: Signal<PhaseStatus>, number: usize) -> impl IntoView {
-    // Effects run after mount, and never on the server.
     let has_rendered = StoredValue::new(false);
     Effect::new(move |_| has_rendered.set_value(true));
     let swap_key = Signal::derive(move || {
@@ -83,26 +78,15 @@ fn Marker(status: Signal<PhaseStatus>, number: usize) -> impl IntoView {
     }
 }
 
-/// One step of the setup. Done, it folds into a single line that says what
-/// it left behind, with the way back to it; current, it opens under its
-/// heading; upcoming, it waits in the faint ink.
 #[component]
 pub fn PhaseRow(
     phase: &'static Phase,
     number: usize,
     #[prop(into)] status: Signal<PhaseStatus>,
-    /// The mark beside the step. The last step stays open on its result
-    /// and shows its check once its run is over.
-    #[prop(into)]
-    marker: Signal<PhaseStatus>,
-    /// What a step that is done left behind, said in one line.
-    #[prop(into)]
-    summary: Signal<String>,
-    /// True once the session moved between steps at least once.
-    #[prop(into)]
-    has_moved: Signal<bool>,
+    #[prop(into)] marker: Signal<PhaseStatus>,
+    #[prop(into)] summary: Signal<String>,
+    #[prop(into)] has_moved: Signal<bool>,
     on_edit: Callback<PhaseId>,
-    /// What the step asks for, while it is the current one.
     body: ViewFn,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

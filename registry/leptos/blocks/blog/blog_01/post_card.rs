@@ -46,7 +46,6 @@ fn byline_of(post: &'static Post) -> impl IntoView + use<> {
     }
 }
 
-/// A post of the grid: its cover, topic and reading time, title, excerpt and byline, all one link.
 #[component]
 pub fn PostCard(post: &'static Post) -> impl IntoView {
     let link_class = cn(&[LINK, CARD_LINK, FOCUS_RING]);
@@ -67,7 +66,6 @@ pub fn PostCard(post: &'static Post) -> impl IntoView {
     }
 }
 
-/// The newest post, set apart on a washed card with a wider cover.
 #[component]
 pub fn FeaturedPost(post: &'static Post) -> impl IntoView {
     let link_class = cn(&[LINK, FEATURED_LINK, FOCUS_RING]);

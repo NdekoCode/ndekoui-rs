@@ -82,7 +82,6 @@ fn pill_start_of(should_reduce_motion: bool) -> Target {
     PILL_HIDDEN
 }
 
-/// The panel scales in from its corner and leaves faster than it came.
 fn panel_motion_of(should_reduce_motion: bool) -> PresenceMotion {
     let start = panel_start_of(should_reduce_motion);
     PresenceMotion {
@@ -119,8 +118,6 @@ fn spoken_line_of(unread: usize) -> String {
     format!("{unread} notes unread")
 }
 
-/// The count the pill shows: the current one, or the last one while the pill leaves, as React
-/// keeps a leaving child's last render.
 fn kept_count_of(unread: usize, previous: Option<&usize>) -> usize {
     if unread > 0 {
         return unread;
@@ -146,7 +143,6 @@ fn is_inside_of(wrapper: NodeRef<Div>, event: &ev::PointerEvent) -> bool {
     wrapper.contains(Some(&node))
 }
 
-/// Gives the focus back to the trigger, the first element of the wrapper.
 fn focus_trigger(wrapper: NodeRef<Div>) {
     let Some(wrapper) = wrapper.get_untracked() else {
         return;
@@ -169,8 +165,6 @@ fn news_row_of(
     view! { <NewsRow note=note is_unread=is_unread is_pressed=is_pressed on_read=on_read /> }
 }
 
-/// The open list of notes, scaling in from its corner: Mark all read, the notes, and the line
-/// that says when all is read.
 #[component]
 fn NewsPanel(
     presence: Presence,
@@ -235,9 +229,6 @@ fn NewsPanel(
     }
 }
 
-/// A What’s new button in an app header: its pill counts the unread notes and rolls down as
-/// they are read; its panel lists the notes, marks them all read and closes on Escape or a
-/// press outside.
 #[component]
 pub fn Changelog03() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -275,7 +266,6 @@ pub fn Changelog03() -> impl IntoView {
     let pill_motion = Signal::derive(move || pill_motion_of(should_reduce_motion.get()));
     let pill = use_presence(has_unread, pill_motion);
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if !listens_outside.get() {
             return;

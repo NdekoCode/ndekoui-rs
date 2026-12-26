@@ -10,7 +10,6 @@ fn piece_of(index: usize, piece: &'static str) -> AnyView {
     view! { <span>{piece}</span> }.into_any()
 }
 
-/// Words between backticks are code.
 #[component]
 pub fn InlineText(text: &'static str) -> impl IntoView {
     let pieces = text.split('`').enumerate();

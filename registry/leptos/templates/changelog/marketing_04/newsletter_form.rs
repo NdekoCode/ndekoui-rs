@@ -22,7 +22,6 @@ const SUBMIT_DELAY_MS: u64 = 800;
 
 const PANEL_TRANSITION: Transition = Transition::tween(0.2, CubicBezier::new(0.23, 1.0, 0.32, 1.0));
 
-/// The label's `layout` slide. Nothing slides under reduced motion.
 const LABEL_TRANSITION: Transition = Transition::spring(0.3, 0.0);
 
 const SPINNER_KEY: &str = "spinner";
@@ -126,7 +125,6 @@ fn spinner_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     SPINNER_VARIANTS
 }
 
-/// The spinner as the one row of its presence while the form is busy.
 fn spinner_rows_of(is_busy: bool) -> Vec<&'static str> {
     if !is_busy {
         return Vec::new();
@@ -134,7 +132,6 @@ fn spinner_rows_of(is_busy: bool) -> Vec<&'static str> {
     vec![SPINNER_KEY]
 }
 
-/// What the form holds, shared by its two panels.
 #[derive(Clone, Copy)]
 struct NewsletterState {
     email: RwSignal<String>,
@@ -153,7 +150,6 @@ impl NewsletterState {
         }
     }
 
-    /// Takes the new address, and checks it again once a send was tried.
     fn change_email(self, next_email: String) {
         let next_error = email_error_of(&next_email);
         self.email.set(next_email);
@@ -163,8 +159,6 @@ impl NewsletterState {
         }
     }
 
-    /// Checks the address: false when it needs fixing, true when the form
-    /// starts sending.
     fn submit(self) -> bool {
         let next_error = self.email.with_untracked(|email| email_error_of(email));
         self.has_tried_submit.set(true);
@@ -184,7 +178,6 @@ impl NewsletterState {
     }
 }
 
-/// The spinner of the submit button, entering and leaving its place.
 #[component]
 fn SpinnerRow(presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -195,8 +188,6 @@ fn SpinnerRow(presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl Int
     }
 }
 
-/// The confirmation, entering and leaving its place. It reads the address
-/// once: it stays as sent while it leaves after Use another address.
 #[component]
 fn ConfirmationPanel(
     presence: PresenceRow,
@@ -233,9 +224,6 @@ fn ConfirmationPanel(
     }
 }
 
-/// The form, entering and leaving its place. While it sends, and while it
-/// leaves once sent, its field is read-only and its button shows the
-/// spinner.
 #[component]
 fn FormPanel(
     presence: PresenceRow,
@@ -254,8 +242,6 @@ fn FormPanel(
     let email_value = Signal::derive(move || form.email.get());
     let slide = use_layout_slide();
     let drawn_busy = RwSignal::new(is_busy.get_untracked());
-    // Effects run after mount, and never on the server. The label is
-    // measured before the page shows the next state, then slides there.
     Effect::new(move |_| {
         let next = is_busy.get();
         let is_drawn = drawn_busy.get_untracked() == next;
@@ -329,7 +315,6 @@ fn FormPanel(
     .into_any()
 }
 
-/// The form or the confirmation, as `is_subscribed` picks.
 fn panel_of(
     is_subscribed: bool,
     presence: PresenceRow,
@@ -343,9 +328,6 @@ fn panel_of(
     view! { <FormPanel presence=presence motion=motion form=form /> }.into_any()
 }
 
-/// One email field that checks the address when sent, the focus going back
-/// to it to fix it. Once subscribed, it gives way to a confirmation that
-/// can start over.
 #[component]
 pub fn NewsletterForm() -> impl IntoView {
     let form = NewsletterState::new();
@@ -354,7 +336,6 @@ pub fn NewsletterForm() -> impl IntoView {
     let panel_motion = Signal::derive(move || panel_variants_of(should_reduce_motion.get()));
     let is_submitting = Memo::new(move |_| status.get() == Status::Submitting);
     let is_subscribed = Signal::derive(move || status.get() == Status::Subscribed);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if !is_submitting.get() {
             return;

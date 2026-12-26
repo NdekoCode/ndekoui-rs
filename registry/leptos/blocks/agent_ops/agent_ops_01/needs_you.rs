@@ -17,14 +17,10 @@ use super::session::Decision;
 
 const CHECK_PATH: &str = "M5 10.4 8.6 14 15 6.6";
 
-/// `EASE_OUT_STRONG`, as CSS writes it.
 const EASE_OUT_STRONG: &str = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// `SETTLE`: how long the mark takes to settle, in milliseconds.
 const SETTLE_MS: u64 = 300;
 
-/// `DRAW`: how long the check takes to draw, then how long it waits first,
-/// in milliseconds.
 const DRAW_MS: u64 = 500;
 const DRAW_DELAY_MS: u64 = 120;
 
@@ -32,7 +28,6 @@ const CARD: &str = "bg-card hairline-ring ring-border dark:bg-foreground/[0.03] 
 
 const COUNT: &str = "bg-foreground/[0.06] text-muted-foreground inline-flex h-5 min-w-5 items-center justify-center rounded-sm px-1.5 text-xs";
 
-/// Where the calm mark stands in its entrance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
     Waiting,
@@ -40,8 +35,6 @@ enum Phase {
     Done,
 }
 
-/// The mark's look: it settles from a touch larger, or only fades in with
-/// reduced motion.
 fn mark_style_of(phase: Phase, should_reduce_motion: bool) -> String {
     match (phase, should_reduce_motion) {
         (Phase::Waiting, false) => String::from("opacity:0;transform:scale(1.04)"),
@@ -54,8 +47,6 @@ fn mark_style_of(phase: Phase, should_reduce_motion: bool) -> String {
     }
 }
 
-/// The check's dashes, as motion writes `pathLength`: drawn from the start
-/// with reduced motion.
 fn dash_array_of(phase: Phase, should_reduce_motion: bool) -> &'static str {
     let is_waiting = phase == Phase::Waiting;
     let is_undrawn = is_waiting && !should_reduce_motion;
@@ -65,7 +56,6 @@ fn dash_array_of(phase: Phase, should_reduce_motion: bool) -> &'static str {
     "1 1"
 }
 
-/// The transition that draws the check, while it draws.
 fn stroke_style_of(phase: Phase, should_reduce_motion: bool) -> Option<String> {
     let is_moving = phase == Phase::Moving;
     let draws = is_moving && !should_reduce_motion;
@@ -81,14 +71,12 @@ fn key_of_approval(approval_id: &ApprovalId) -> ApprovalId {
     *approval_id
 }
 
-/// A check that settles in and draws itself once nothing waits.
 #[component]
 fn CalmMark() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let mark = NodeRef::<Span>::new();
     let phase = RwSignal::new(Phase::Waiting);
     let timeouts = use_timeouts();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = mark.get() else {
             return;
@@ -97,8 +85,6 @@ fn CalmMark() -> impl IntoView {
         if !is_waiting {
             return;
         }
-        // Reading the element makes the page compute its waiting look, so
-        // its next look moves from it.
         let _ = element.get_bounding_client_rect();
         phase.set(Phase::Moving);
         let moves_ms = DRAW_DELAY_MS + DRAW_MS;
@@ -133,7 +119,6 @@ fn CalmMark() -> impl IntoView {
     }
 }
 
-/// A request that waits on the person, with its two answers.
 #[component]
 fn RequestItem(
     approval_id: ApprovalId,
@@ -194,8 +179,6 @@ fn RequestItem(
     }
 }
 
-/// The requests that wait on the person, oldest first, and a calm line
-/// once none does.
 #[component]
 pub fn NeedsYou(
     #[prop(into)] pending: Signal<Vec<ApprovalId>>,

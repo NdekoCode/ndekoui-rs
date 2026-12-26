@@ -3,7 +3,6 @@ use ndekoui_leptos::icons::ArrowRightIcon;
 
 use crate::components::ui::button::Button;
 
-/// A primary pill whose arrow nudges forward on hover.
 #[component]
 pub fn Button09() -> impl IntoView {
     view! {

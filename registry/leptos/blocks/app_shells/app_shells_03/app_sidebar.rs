@@ -14,7 +14,6 @@ use super::search_palette::SearchTrigger;
 use super::sidebar_parts::{EntityTile, NAV_ROW, NavRow};
 use super::workspace_switcher::WorkspaceSwitcher;
 
-/// How many things wait on the pages that count them.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PageCounts {
     pub inbox: usize,
@@ -22,7 +21,6 @@ pub struct PageCounts {
     pub team_tasks: usize,
 }
 
-/// Which pages the sidebar lists: the app's, or the settings'.
 #[derive(Clone, Copy, PartialEq)]
 pub enum SidebarMode {
     App,
@@ -51,7 +49,6 @@ const FADE_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The settings pages belong to the settings mode; every other page to the app.
 pub fn mode_of(page_id: PageId) -> SidebarMode {
     let is_settings_page = matches!(
         page_id,
@@ -76,12 +73,10 @@ fn nav_label_of(mode: SidebarMode) -> &'static str {
     "Main"
 }
 
-/// Each mode keys its list by its label.
 fn mode_key_of(mode: &SidebarMode) -> &'static str {
     nav_label_of(*mode)
 }
 
-/// Settings come in from the right and the app from the left.
 fn direction_of(mode: SidebarMode) -> f64 {
     if mode == SidebarMode::Settings {
         return 1.0;
@@ -96,8 +91,6 @@ fn groups_of(mode: SidebarMode) -> &'static [NavGroup] {
     NAV_GROUPS
 }
 
-/// The new list slides in from the side of its mode while the old one slides out the other way;
-/// under reduced motion they only fade. Both follow the current mode, as React's `custom` does.
 fn mode_motion_of(should_reduce_motion: bool, mode: SidebarMode) -> PresenceMotion {
     if should_reduce_motion {
         return FADE_MOTION;
@@ -173,8 +166,6 @@ fn nav_row_of(
     }
 }
 
-/// The pages of one mode, with the way back to the app in settings. A leaving list keeps the
-/// highlight of its own last page while it slides out.
 #[component]
 fn ModeNav(
     mode: SidebarMode,
@@ -240,8 +231,6 @@ fn ModeNav(
     .into_any()
 }
 
-/// The sidebar: the workspace, search and quick create, the pages of the app or of its settings,
-/// and the account. Switching modes slides one list out and the other in.
 #[component]
 pub fn AppSidebar(
     #[prop(into)] mode: Signal<SidebarMode>,

@@ -19,7 +19,6 @@ fn extension_of(extension: &'static str) -> impl IntoView + use<> {
     view! { <option value=extension>{extension}</option> }
 }
 
-/// A domain ending picked from a native select after the name.
 #[component]
 pub fn Input18() -> impl IntoView {
     let extensions = move || {

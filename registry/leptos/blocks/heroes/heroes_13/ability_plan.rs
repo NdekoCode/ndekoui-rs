@@ -116,8 +116,6 @@ fn NewEventBlock() -> impl IntoView {
     }
 }
 
-/// A sample day: a new event lands on top of another one, and the one that
-/// can move moves.
 #[component]
 pub fn PlanDemo() -> impl IntoView {
     let stage = RwSignal::new(PlanStage::Calm);

@@ -51,7 +51,6 @@ fn row_of(row: &Step) -> impl IntoView + use<> {
     }
 }
 
-/// Bars with a title under each, clickable to jump to a step.
 #[component]
 pub fn Stepper07() -> impl IntoView {
     let steps = move || {

@@ -11,7 +11,6 @@ use super::data::{
     plan_seed_of,
 };
 
-/// Where the run stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
     Idle,
@@ -30,7 +29,6 @@ pub enum Decision {
     Denied,
 }
 
-/// Where a step of the plan stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StepStatus {
     Upcoming,
@@ -40,7 +38,6 @@ pub enum StepStatus {
     Skipped,
 }
 
-/// Where a tool call of the run stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CallRunStatus {
     Running,
@@ -169,8 +166,6 @@ pub fn is_read_only(state: &ChatState) -> bool {
     !WRITABLE_CHATS.contains(&state.active_id)
 }
 
-/// The answer shows from its first word, and stays when the run was
-/// stopped halfway through it.
 pub fn shows_answer_of(state: &ChatState) -> bool {
     if state.stage == Stage::Stopped {
         return state.stopped_from == Some(Stage::Answering);
@@ -190,7 +185,6 @@ pub enum RequestView {
 }
 
 impl RequestView {
-    /// The view's key, for the swap between the request and its result.
     pub const fn key(self) -> &'static str {
         match self {
             Self::None => "none",
@@ -239,10 +233,6 @@ fn trimmed_question_of(draft: &str) -> Option<String> {
     Some(trimmed.to_string())
 }
 
-/// What Send would post now: the first question of the live chat (a person
-/// who takes over halfway through the demonstration question sends the
-/// whole of it), a follow-up once the run is over, a line in a new chat.
-/// None while the agent works or when there is nothing to send.
 pub fn sendable_text_of(state: &ChatState) -> Option<String> {
     if is_read_only(state) {
         return None;
@@ -661,8 +651,6 @@ fn has_asked(state: &ChatState) -> bool {
     state.question.is_some()
 }
 
-/// Whoever answers the request, or a run that ended before it, leaves the
-/// stage `Asking`.
 fn has_decided(state: &ChatState) -> bool {
     state.stage != Stage::Asking
 }
@@ -671,8 +659,6 @@ pub const WORD_MS: u32 = 55;
 
 pub const ANSWER_WORD_MS: u32 = 45;
 
-/// A stream is given a little longer than its words need, so its last
-/// word lands before the next step.
 const STREAM_MARGIN_MS: f64 = 200.0;
 
 const KEY_MS: u64 = 40;
@@ -729,8 +715,6 @@ fn details_sheet(after: f64, is_open: bool) -> Step {
     SessionStep::new(after, ChatAction::DetailsSheet(is_open)).by(StepBy::Demo)
 }
 
-/// On a narrow page the run details live in a sheet, which the
-/// demonstration opens and closes as a person would.
 fn opening() -> Vec<Step> {
     let pick_model = SessionStep::new(900.0, ChatAction::ModelSet(DEMO_MODEL)).by(StepBy::Demo);
     let send = SessionStep::new(500.0, ChatAction::Sent)
@@ -788,8 +772,6 @@ fn closing() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the run waits on its request: the steps before it
-/// are done and the request to read the rates shows.
 fn resting() -> ChatState {
     let opening = opening();
     let asked = resting_of(initial(), &opening, apply_at);
@@ -800,9 +782,6 @@ fn resting() -> ChatState {
     }
 }
 
-/// The chat's session: the model is picked, the question typed and sent,
-/// the run plans and reads three tools, asks to read the forwarder's rate
-/// sheet, then answers with its sources.
 pub fn session() -> SessionConfig<ChatState, ChatAction> {
     let mut script = opening();
     let closing = closing();

@@ -6,7 +6,6 @@ use super::data::{CONTACT, CONTACT_ANCHOR, CONTACT_DETAILS, ContactDetail};
 
 const DETAIL_LINK: &str = "text-primary-ink focus-visible:ring-ring/25 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]";
 
-/// The value of a detail: a link when it has an address, else its text.
 fn detail_value_of(detail: &ContactDetail) -> AnyView {
     let Some(href) = detail.href else {
         return detail.value.into_any();
@@ -35,8 +34,6 @@ fn detail_of(detail: &'static ContactDetail) -> impl IntoView + use<> {
     }
 }
 
-/// The page's title, the ways to reach the team, and the form that checks
-/// its fields, sends with a spinner and confirms who replies.
 #[component]
 pub fn Contact() -> impl IntoView {
     let details = move || {

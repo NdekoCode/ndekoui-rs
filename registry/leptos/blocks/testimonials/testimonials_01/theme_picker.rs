@@ -68,7 +68,6 @@ fn choice_item_of(choice: Choice, pressed: Signal<Option<ThemeChoice>>) -> impl 
     }
 }
 
-/// The themes a visitor can light in the quotes, one at a time, each with its count.
 #[component]
 pub fn ThemePicker(
     #[prop(into)] value: Signal<ThemeChoice>,
@@ -79,7 +78,6 @@ pub fn ThemePicker(
         let key = choice_key_of(value.get());
         vec![key.to_string()]
     });
-    // Pressing the chosen theme again would leave nothing pressed: the choice stays.
     let change = move |next_values: Vec<String>| {
         let Some(next_value) = next_values.first() else {
             return;

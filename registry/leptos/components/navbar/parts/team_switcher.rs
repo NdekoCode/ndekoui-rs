@@ -22,8 +22,6 @@ fn team_item_of(team: &'static str) -> impl IntoView + use<> {
     }
 }
 
-/// A ghost button with the current team's mark and name, opening the teams
-/// to switch to.
 #[component]
 pub fn TeamSwitcher(teams: &'static [&'static str], default_team: &'static str) -> impl IntoView {
     let selected_team = RwSignal::new(default_team.to_string());

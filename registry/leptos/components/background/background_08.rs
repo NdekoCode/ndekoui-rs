@@ -14,19 +14,14 @@ use super::parts::stage_canvas::StageCanvas;
 use super::parts::surface::{Inks, Pen, Surface, wipe_surface};
 use crate::components::ui::button::Button;
 
-/// One node for this many square pixels: a modest count, whatever the size
-/// of the box.
 const AREA_PER_NODE: f64 = 12000.0;
 
 const MIN_NODES: usize = 10;
 
-/// Every pair of nodes is compared each frame, so the count has a ceiling.
 const MAX_NODES: usize = 140;
 
 const LINK_PX: f64 = 130.0;
 
-/// The ink of a link between two nodes that touch. It falls to nothing at
-/// the reach of a link.
 const LINK_ALPHA: f64 = 0.26;
 
 const NODE_ALPHA: f64 = 0.7;
@@ -43,8 +38,6 @@ const POINTER_REACH_PX: f64 = 190.0;
 
 const POINTER_ALPHA: f64 = 0.5;
 
-/// A node near the pointer is drawn this much closer to it, as if the
-/// pointer tugged at the web.
 const POINTER_PULL_PX: f64 = 7.0;
 
 const POINTER_RADIUS: f64 = 2.4;
@@ -57,7 +50,6 @@ const FULL_TURN: f64 = TAU;
 
 const SEED: u32 = 8;
 
-/// The nodes, where they are drawn, and the pointer that joins them.
 struct Web {
     density: f64,
     is_still: bool,
@@ -69,12 +61,10 @@ struct Web {
     y: Vec<f64>,
     speed_x: Vec<f64>,
     speed_y: Vec<f64>,
-    /// Where each node is drawn: its place, tugged towards the pointer.
     shown_x: Vec<f64>,
     shown_y: Vec<f64>,
     pointer: Point,
     has_pointer: bool,
-    /// How much the pointer is there, from 0 to 1: it fades in and out.
     presence: f64,
     random: Box<dyn FnMut() -> f64>,
 }
@@ -124,8 +114,6 @@ fn place_node(web: &mut Web, index: usize) {
     web.speed_y[index] = heading.sin() * speed;
 }
 
-/// A node already in the box keeps its place, brought inside the new
-/// edges; only the new ones are placed at random.
 fn lay_web(web: &mut Web, surface: &Surface, is_still: bool) {
     web.width = surface.width;
     web.height = surface.height;
@@ -144,7 +132,6 @@ fn lay_web(web: &mut Web, surface: &Surface, is_still: bool) {
     web.count = count;
 }
 
-/// A node that would leave the box turns back from its edge.
 fn drift_along(places: &mut [f64], speeds: &mut [f64], index: usize, extent: f64, seconds: f64) {
     let travel = speeds[index] * seconds;
     let moved = places[index] + travel;
@@ -182,8 +169,6 @@ fn nearness_of(web: &Web, index: usize) -> f64 {
     nearness_at(distance)
 }
 
-/// A node is drawn at its place, tugged towards the pointer the closer it
-/// is, and never past it.
 fn place_shown(web: &mut Web, index: usize) {
     let x = web.x[index];
     let y = web.y[index];
@@ -223,8 +208,6 @@ fn shown_of(web: &Web, index: usize) -> Point {
     Point { x, y }
 }
 
-/// Two nodes link when they come close: the closer they are, the more ink
-/// the link takes.
 fn draw_link_between(pen: &Pen, web: &Web, first: usize, second: usize) {
     let offset_x = web.shown_x[second] - web.shown_x[first];
     let offset_y = web.shown_y[second] - web.shown_y[first];
@@ -255,8 +238,6 @@ fn draw_links(pen: &Pen, web: &Web) {
     }
 }
 
-/// The pointer joins as a node: it links to its neighbours in the hue and
-/// fades in and out.
 fn draw_pointer(pen: &Pen, web: &Web) {
     let is_pointer_gone = web.presence < GONE;
     if is_pointer_gone {
@@ -281,7 +262,6 @@ fn draw_pointer(pen: &Pen, web: &Web) {
     pen.fill();
 }
 
-/// Every node goes in one path, filled once.
 fn draw_nodes(pen: &Pen, web: &Web) {
     pen.set_fill(&web.inks.hue);
     pen.set_alpha(NODE_ALPHA);
@@ -309,7 +289,6 @@ fn draw_web(web: &mut Web, surface: &Surface) {
     draw_nodes(pen, web);
 }
 
-/// The nodes never rest: each frame moves them and draws the whole web.
 fn step_web(web: &mut Web, surface: &Surface, seconds: f64) -> f64 {
     if web.is_still {
         return AT_REST;
@@ -348,7 +327,6 @@ impl Scene for Web {
     }
 }
 
-/// Nodes that link when they come close, with a button that steps the hue.
 #[component]
 pub fn Background08() -> impl IntoView {
     let cycle = use_hue_cycle();
@@ -363,25 +341,12 @@ pub fn Background08() -> impl IntoView {
     }
 }
 
-/// Nodes that drift on one canvas and link with a hairline when two of
-/// them come close: the closer they are, the more ink the link takes. The
-/// pointer joins as a node, links to its neighbours in the hue and tugs
-/// them a little. It fills its parent, which must be positioned. Under
-/// reduced motion the nodes stand still, their links drawn.
 #[component]
 fn NodeField(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. The
-    /// nodes and the pointer's links wear it.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// How many nodes for the size of the box: 1 is the usual count, 2 is
-    /// twice as many.
-    #[prop(default = 1.0)]
-    density: f64,
-    /// The pointer joins the web. Without it, the nodes only drift.
-    #[prop(default = true)]
-    interactive: bool,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(default = 1.0)] density: f64,
+    #[prop(default = true)] interactive: bool,
 ) -> impl IntoView {
     let web = web_of(density);
     let scene: SharedScene = Rc::new(RefCell::new(web));

@@ -17,8 +17,6 @@ const THUMB: &str = concat!(
     "data-checked:translate-x-4.5 data-checked:scale-100 data-checked:bg-white",
 );
 
-/// A small grey thumb that grows and turns white as the track fills, in the
-/// Material 3 manner.
 #[component]
 pub fn Switch07() -> impl IntoView {
     let id = use_id();

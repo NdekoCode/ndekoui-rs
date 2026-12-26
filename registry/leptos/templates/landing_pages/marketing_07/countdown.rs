@@ -25,14 +25,10 @@ const MAX_DAYS: f64 = 99.0;
 
 const TICK_MS: u64 = 1000;
 
-/// The flaps tick while any part of them is on screen.
 const IN_VIEW_AMOUNT: f64 = 0.0;
 
-/// Days, hours, minutes and seconds to the launch.
 type Parts = [u32; 4];
 
-/// The time left, in its units. All zeros until the browser has a clock,
-/// so the page and its first paint agree.
 fn parts_of(now: f64) -> Parts {
     if now == 0.0 {
         return [0; 4];
@@ -57,7 +53,6 @@ fn spoken_of(parts: &Parts) -> String {
     format!("{days} days, {hours} hours and {minutes} minutes to the launch")
 }
 
-/// One unit of the countdown: its two digits over its name.
 #[component]
 fn FlapUnit(value: Signal<u32>, label: &'static str) -> impl IntoView {
     let tens = Signal::derive(move || value.get() / 10);
@@ -73,8 +68,6 @@ fn FlapUnit(value: Signal<u32>, label: &'static str) -> impl IntoView {
     }
 }
 
-/// The split-flap clock to the launch, ticking each second while it is on
-/// screen, and a line once the cards ship.
 #[component]
 fn Flaps() -> impl IntoView {
     let node = NodeRef::<Div>::new();
@@ -102,8 +95,6 @@ fn Flaps() -> impl IntoView {
     }
 }
 
-/// The launch section: when the cards ship, a split-flap countdown to that
-/// moment, and the button to reserve one.
 #[component]
 pub fn Countdown() -> impl IntoView {
     view! {

@@ -50,7 +50,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// Tabs that tint on hover above a sliding primary line.
 #[component]
 pub fn Tabs05() -> impl IntoView {
     let tabs = move || {

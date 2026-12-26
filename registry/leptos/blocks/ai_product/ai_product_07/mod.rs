@@ -38,16 +38,10 @@ fn focus_in(root: NodeRef<Section>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses the element `selector` finds in the block, once the page has
-/// drawn the change.
 fn focus_later(root: NodeRef<Section>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// A new project that starts from a visual direction: the picked tile's art
-/// travels into a brief whose keywords can be edited, then the options are
-/// generated. The demonstration picks a direction, retypes a keyword and
-/// generates.
 #[component]
 pub fn AiProduct07() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -76,8 +70,6 @@ pub fn AiProduct07() -> impl IntoView {
         act.run(DirectionAction::KeywordEdited { index, text });
     });
     let on_generate = Callback::new(move |()| act.run(DirectionAction::GenerateStarted));
-    // The button leaves with the results, so the focus goes back to the
-    // first direction.
     let on_start_over = Callback::new(move |()| {
         act.run(DirectionAction::StartedOver);
         focus_later(node_ref, FIRST_TILE);

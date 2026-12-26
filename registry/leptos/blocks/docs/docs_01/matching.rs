@@ -12,7 +12,6 @@ struct Range {
     end: usize,
 }
 
-/// A single letter matches nearly every page, so a word counts from two letters.
 const MIN_WORD_LENGTH: usize = 2;
 
 fn is_word(piece: &&str) -> bool {
@@ -93,7 +92,6 @@ fn holds_every_word(item: &NavItem, words: &[String]) -> bool {
     words.iter().all(|word| title.contains(word.as_str()))
 }
 
-/// The pages of a section whose title holds every typed word, or all of them without a search.
 pub fn items_matching(items: &'static [NavItem], words: &[String]) -> Vec<&'static NavItem> {
     if words.is_empty() {
         return items.iter().collect();

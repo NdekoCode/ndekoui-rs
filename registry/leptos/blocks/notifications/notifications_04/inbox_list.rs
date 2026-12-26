@@ -46,7 +46,6 @@ const FILTERS: &[FilterOption] = &[
     },
 ];
 
-/// What the list says when a filter leaves it empty.
 struct EmptyCopy {
     title: &'static str,
     text: &'static str,
@@ -94,7 +93,6 @@ fn step_of(key: &str) -> i64 {
     0
 }
 
-/// The place of the focused row among `rows`, or -1 when none has the focus.
 fn index_of_active(rows: &NodeList, active: Option<Element>) -> i64 {
     let Some(active) = active else {
         return -1;
@@ -110,7 +108,6 @@ fn index_of_active(rows: &NodeList, active: Option<Element>) -> i64 {
     -1
 }
 
-/// The row `step` away from `current`, held between the first and the last.
 fn next_index_of(current: i64, step: i64, count: u32) -> u32 {
     let target = current + step;
     let last_index = i64::from(count) - 1;
@@ -119,8 +116,6 @@ fn next_index_of(current: i64, step: i64, count: u32) -> u32 {
     u32::try_from(next).unwrap_or(0)
 }
 
-/// Up and down move between rows, like a mail list; Tab still walks every
-/// control.
 fn move_row_focus(event: ev::KeyboardEvent) {
     let key = event.key();
     let step = step_of(&key);
@@ -179,8 +174,6 @@ fn days_of(items: &[InboxItem]) -> Vec<DayGroup> {
     days
 }
 
-/// The items of `day`, or the ones it last had once it has none, so a day
-/// that leaves keeps its rows while it closes.
 fn kept_day_items_of(
     items: &[InboxItem],
     day: DayGroup,
@@ -201,8 +194,6 @@ fn unread_of(items: &[InboxItem], item_id: &str) -> Option<bool> {
     Some(item.is_unread)
 }
 
-/// The read state of a row, or the last one it had once its notification
-/// has left the list, so a row that closes keeps its look.
 fn kept_unread_of(found: Option<bool>, previous: Option<&bool>) -> bool {
     if let Some(is_unread) = found {
         return is_unread;
@@ -227,7 +218,6 @@ fn empty_filters_of(is_empty: bool, filter: InboxFilter) -> Vec<InboxFilter> {
     vec![filter]
 }
 
-/// Only the Unread tab carries a count, so only it needs a spoken label.
 fn tab_label_of(filter: InboxFilter, unread_count: usize) -> Option<String> {
     if filter != InboxFilter::Unread {
         return None;
@@ -269,8 +259,6 @@ fn filter_tab_of(
     }
 }
 
-/// The tint behind the selected row, travelling to the next one as a
-/// `layoutId` does.
 #[component]
 fn Indicator(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
@@ -283,9 +271,6 @@ fn Indicator(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoVi
     }
 }
 
-/// One notification: the sender, the task and what happened, opening on a
-/// press, with an archive action that shows on hover or focus. It folds
-/// open as it arrives and closed as it is archived.
 #[component]
 fn InboxRow(
     item: InboxItem,
@@ -369,8 +354,6 @@ fn InboxRow(
     }
 }
 
-/// The notifications of one day under its name and count. It folds open as
-/// its first notification arrives and closed as its last one leaves.
 #[component]
 fn DaySection(
     day: DayGroup,
@@ -422,8 +405,6 @@ fn DaySection(
     }
 }
 
-/// What the list says once a filter leaves nothing to show, with a way
-/// back to every notification on a filtered view.
 #[component]
 fn EmptyInbox(
     filter: InboxFilter,
@@ -463,8 +444,6 @@ fn EmptyInbox(
     }
 }
 
-/// The inbox: filter tabs, a way to read everything at once, and the
-/// notifications grouped by day, walked with the arrow keys.
 #[component]
 pub fn InboxList(
     #[prop(into)] items: Signal<Vec<InboxItem>>,
@@ -498,7 +477,6 @@ pub fn InboxList(
     let mark_all_read = move |_: ev::MouseEvent| on_mark_all_read.run(());
     let look = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
     let trigger_class = cn(&[look.as_str(), "text-muted-foreground"]);
-    // Drawn inside the tabs, whose state each tab reads.
     let tabs = move || {
         let tab_views = FILTERS
             .iter()

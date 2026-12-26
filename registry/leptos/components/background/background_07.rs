@@ -24,11 +24,8 @@ const MIN_CELL: f64 = 8.0;
 const HOST_CLASS: &str =
     "pointer-events-none absolute inset-0 overflow-hidden transition-colors duration-500";
 
-/// A line a hairline wide, moved half a hairline so it lands on whole
-/// pixels.
 const LINE_STYLE: &str = "stroke-width:var(--hairline, 1px);transform:translate(calc(var(--hairline, 1px) / 2), calc(var(--hairline, 1px) / 2))";
 
-/// A dashed grid draws this many dashes along the side of a cell.
 const DASHES_PER_CELL: f64 = 5.0;
 
 const DASH_PARTS: f64 = DASHES_PER_CELL * 2.0;
@@ -39,14 +36,12 @@ const LIT_FILL: &str = "color-mix(in oklab, currentColor 16%, transparent)";
 
 const LIT_CELL: &str = "absolute top-px left-px opacity-0 transition-opacity duration-700 ease-(--ease-out-strong) will-change-[opacity]";
 
-/// Where a lit square rests, as a share of the grid's width and height.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Rest {
     x: f64,
     y: f64,
 }
 
-/// Where the four lit cells rest at first, and under reduced motion.
 const RESTS: [Rest; 4] = [
     Rest { x: 0.2, y: 0.32 },
     Rest { x: 0.42, y: 0.7 },
@@ -54,25 +49,20 @@ const RESTS: [Rest; 4] = [
     Rest { x: 0.82, y: 0.62 },
 ];
 
-/// Milliseconds a lit cell takes to fade out before it lands elsewhere.
 const FADE_MS: u64 = 700;
 
-/// Milliseconds a lit cell rests before the next one leaves.
 const REST_MS: u64 = 1100;
 
-/// A new place keeps this share of the box from each edge.
 const EDGE_MARGIN: f64 = 0.06;
 
 const BOTH_MARGINS: f64 = EDGE_MARGIN * 2.0;
 
 const PLACE_ROOM: f64 = 1.0 - BOTH_MARGINS;
 
-/// Draws for a free cell before the last one drawn is taken anyway.
 const PLACE_TRIES: usize = 8;
 
 const RADIANS_PER_DEGREE: f64 = std::f64::consts::PI / 180.0;
 
-/// A cell of the grid.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Place {
     column: f64,
@@ -87,8 +77,6 @@ fn dashes_of(is_dashed: bool, cell: f64) -> Option<String> {
     Some(format!("{dash} {dash}"))
 }
 
-/// The cell of the leaning grid under an aim: the grid is twice as wide as
-/// the box, centred, and leans round the middle of its height.
 fn cell_at(host: &HtmlElement, aim: Rest, cell: f64, skew: f64) -> Place {
     let width = f64::from(host.client_width());
     let height = f64::from(host.client_height());
@@ -136,8 +124,6 @@ fn share_within_margin() -> f64 {
     EDGE_MARGIN + share
 }
 
-/// The lit cells of a grid, where each rests, and whose turn it is to
-/// move.
 struct Trade {
     host: HtmlElement,
     squares: Vec<HtmlElement>,
@@ -169,7 +155,6 @@ fn free_place_of(trade: &Trade) -> Place {
     place
 }
 
-/// Puts each lit cell on its rest, and shows it.
 fn settle(trade: &mut Trade) {
     let skew = trade.skew.get_untracked();
     trade.places.clear();
@@ -187,8 +172,6 @@ fn wait(trade: &SharedTrade, next: fn(&SharedTrade), delay_ms: u64) {
     trade.borrow_mut().timer = Some(timer);
 }
 
-/// The lit cell whose turn it is lands on a free cell; the next one waits
-/// its rest.
 fn land(trade: &SharedTrade) {
     let mut state = trade.borrow_mut();
     let turn = state.turn;
@@ -206,7 +189,6 @@ fn land(trade: &SharedTrade) {
     wait(trade, leave, REST_MS);
 }
 
-/// The lit cell whose turn it is fades out, then lands elsewhere.
 fn leave(trade: &SharedTrade) {
     let state = trade.borrow();
     let square = state.squares.get(state.turn);
@@ -217,8 +199,6 @@ fn leave(trade: &SharedTrade) {
     wait(trade, land, FADE_MS);
 }
 
-/// Stops the trade where it is: every lit cell shows, and the fades in
-/// flight land at once.
 fn stop(trade: &SharedTrade) {
     let timer = trade.borrow_mut().timer.take();
     if let Some(timer) = timer {
@@ -278,8 +258,6 @@ fn label_of(is_leaning: bool) -> &'static str {
     "Tilt the grid"
 }
 
-/// A faded grid that tilts and levels on a press, where four lit cells
-/// trade places.
 #[component]
 pub fn Background07() -> impl IntoView {
     let is_leaning = RwSignal::new(false);
@@ -297,29 +275,14 @@ pub fn Background07() -> impl IntoView {
     }
 }
 
-/// A grid of hairlines, plain or dashed, that can lean, where four lit
-/// cells take turns to fade out and land on another cell. It fills its
-/// parent, which must be positioned. Under reduced motion the lit cells
-/// rest in place.
 #[component]
 fn GridPattern(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`.
-    /// The lit cells wear it.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// The side of a cell, in pixels.
-    #[prop(default = DEFAULT_CELL)]
-    size: f64,
-    /// Dashed lines instead of solid ones.
-    #[prop(optional)]
-    dashed: bool,
-    /// The lean of the grid, in degrees.
-    #[prop(into, optional)]
-    skew: Signal<f64>,
-    /// Fades the grid out towards its edges.
-    #[prop(optional)]
-    fade: bool,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(default = DEFAULT_CELL)] size: f64,
+    #[prop(optional)] dashed: bool,
+    #[prop(into, optional)] skew: Signal<f64>,
+    #[prop(optional)] fade: bool,
 ) -> impl IntoView {
     let pattern_id = use_id();
     let host = NodeRef::<Div>::new();
@@ -329,7 +292,6 @@ fn GridPattern(
     let inner = cell - 1.0;
     let is_showing = use_showing(host);
     let trading: StoredTrade = StoredValue::new_local(None);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let counted = cells.get();
         let reduce = should_reduce_motion.get();

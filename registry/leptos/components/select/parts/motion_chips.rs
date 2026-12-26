@@ -58,7 +58,6 @@ fn chip_variants_of(should_reduce_motion: bool) -> PresenceMotion {
     CHIP_VARIANTS
 }
 
-/// The items of `values` among `items`, in the order they were chosen.
 fn chosen_of(items: &[ItemLabel], values: &[String]) -> Vec<ItemLabel> {
     let mut chosen = Vec::with_capacity(values.len());
     for value in values {
@@ -71,24 +70,16 @@ fn chosen_of(items: &[ItemLabel], values: &[String]) -> Vec<ItemLabel> {
     chosen
 }
 
-/// The chips of the chosen `values`, drawn inside `ComboboxChips`. A chip
-/// scales in and out, or fades under reduced motion, and the other chips
-/// slide to their new places.
 #[component]
 pub fn MotionChips(
-    /// Every item of the combobox, with its label.
     items: Vec<ItemLabel>,
-    /// The chosen values, in the order they were chosen.
-    #[prop(into)]
-    values: Signal<Vec<String>>,
+    #[prop(into)] values: Signal<Vec<String>>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let chip_motion = Signal::derive(move || chip_variants_of(should_reduce_motion.get()));
     let chosen = Memo::new(move |_| values.with(|current| chosen_of(&items, current)));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(chosen.get_untracked());
-    // Effects run after mount, and never on the server. The chips are
-    // measured before the page shows the new ones, then slide there.
     Effect::new(move |_| {
         let next = chosen.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);
@@ -111,8 +102,6 @@ pub fn MotionChips(
     }
 }
 
-/// One chosen item's chip with its remove button, entering and leaving its
-/// place.
 #[component]
 fn MotionChip(
     item: ItemLabel,
@@ -122,8 +111,6 @@ fn MotionChip(
 ) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
     let node = NodeRef::<leptos::html::Div>::new();
-    // Effects run after mount, and never on the server. The chip's element
-    // moves with its presence and slides with the other chips.
     Effect::new(move |_| {
         let Some(element) = node.get() else {
             return;

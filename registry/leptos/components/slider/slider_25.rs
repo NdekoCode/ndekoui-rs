@@ -37,8 +37,6 @@ const MAX_OFFSET: f64 = 10.0;
 
 const DEFAULT_OFFSET: f64 = 0.0;
 
-/// Where an axis starts: its own offset at first, the default once the
-/// position has been reset.
 fn start_offset_of(axis: &Axis, has_been_reset: bool) -> Vec<f64> {
     if has_been_reset {
         return vec![DEFAULT_OFFSET];
@@ -51,7 +49,6 @@ fn first_text_of(values: &[String]) -> String {
     first.cloned().unwrap_or_default()
 }
 
-/// One axis: its name, a slider and a field kept in step.
 #[component]
 fn AxisSlider(name: &'static str, start_offset: Vec<f64>) -> impl IntoView {
     let input_id = use_id();
@@ -103,13 +100,10 @@ fn AxisSlider(name: &'static str, start_offset: Vec<f64>) -> impl IntoView {
     }
 }
 
-/// Three axis sliders, each with its field, and a button that puts them
-/// all back at zero.
 #[component]
 pub fn Slider25() -> impl IntoView {
     let reset_count = RwSignal::new(0);
     let reset_position = move |_: ev::MouseEvent| reset_count.update(|count| *count += 1);
-    // A reset draws the sliders again, as React's key change remounts them.
     let axes = move || {
         let has_been_reset = reset_count.get() > 0;
         let axes = AXES.iter().map(move |axis| {

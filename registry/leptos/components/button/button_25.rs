@@ -80,7 +80,6 @@ fn badge_text_of(unread_count: i32) -> String {
     unread_count.to_string()
 }
 
-/// A bell with an unread count that clears when clicked.
 #[component]
 pub fn Button25() -> impl IntoView {
     let unread_count = RwSignal::new(INITIAL_UNREAD_COUNT);

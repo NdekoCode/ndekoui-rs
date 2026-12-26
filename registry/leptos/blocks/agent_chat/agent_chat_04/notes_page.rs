@@ -30,7 +30,6 @@ const CHECKBOX: &str = "focus-visible:ring-ring/40 mt-0.5 flex size-[18px] shrin
 
 const UNDO: &str = "text-primary-ink focus-visible:ring-ring/25 cursor-pointer rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]";
 
-/// A to-do as the list shows it: the to-do and who ticked it, if anyone.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct TodoItem {
     todo: Todo,
@@ -67,7 +66,6 @@ fn mode_word_of(is_ended: bool) -> &'static str {
     "Live notes"
 }
 
-/// The assistant's mark, or the owner's avatar.
 #[component]
 fn OwnerMark(owner: Owner) -> impl IntoView {
     if owner.is_assistant {
@@ -89,7 +87,6 @@ fn EmptyLine(text: &'static str) -> impl IntoView {
     view! { <p class="text-muted-foreground py-1.5 text-[13px]">{text}</p> }
 }
 
-/// A note written down, opening in when it comes.
 #[component]
 fn NoteRow(note: Note, presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -107,8 +104,6 @@ fn NoteRow(note: Note, presence: PresenceRow, motion: Signal<PresenceMotion>) ->
     }
 }
 
-/// A to-do with its owner and date: ticked by the person, or by the
-/// assistant with a way to undo it.
 #[component]
 fn TodoRow(
     fallback: TodoItem,
@@ -174,9 +169,6 @@ fn TodoRow(
     }
 }
 
-/// The page the assistant writes during the call: notes and to-dos as
-/// they are said, then, once the call has ended, a summary to copy or
-/// share.
 #[component]
 pub fn NotesPage(
     #[prop(into)] notes: Signal<&'static [Note]>,

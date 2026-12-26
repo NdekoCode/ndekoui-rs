@@ -133,8 +133,6 @@ fn empty_border_of(is_target: bool) -> &'static str {
     "border-foreground/20"
 }
 
-/// The card's inline style, as `{ transform: CSS.Translate.toString(transform),
-/// transition }`: none while the card rests.
 fn card_style_of(transform: Option<String>, transition: Option<String>) -> Option<String> {
     let mut parts = Vec::new();
     if let Some(transform) = transform {
@@ -149,7 +147,6 @@ fn card_style_of(transform: Option<String>, transition: Option<String>) -> Optio
     Some(parts.join(";"))
 }
 
-/// `element.scrollIntoView({ block: 'nearest' })`.
 fn scroll_nearest(element: &Element) {
     let options = Object::new();
     let _ = Reflect::set(&options, &"block".into(), &"nearest".into());
@@ -163,7 +160,6 @@ fn scroll_nearest(element: &Element) {
     let _ = scroll.call1(element, &options);
 }
 
-/// The number of cards in a lane, rolling when it changes.
 #[component]
 fn LaneCount(#[prop(into)] value: Signal<usize>) -> impl IntoView {
     let number = Signal::derive(move || value.get() as f64);
@@ -178,7 +174,6 @@ fn LaneCount(#[prop(into)] value: Signal<usize>) -> impl IntoView {
     }
 }
 
-/// The lane's glyph on a tile in the lane's color.
 #[component]
 pub fn LaneTile(lane: LaneId) -> impl IntoView {
     let meta = lane.meta();
@@ -194,16 +189,12 @@ pub fn LaneTile(lane: LaneId) -> impl IntoView {
     }
 }
 
-/// A card that drags within its lane and across lanes, and grows in when
-/// it is new.
 #[component]
 fn SortableTaskCard(task: Task, is_new: bool) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let card_variants = Signal::derive(move || card_variants_of(should_reduce_motion.get()));
     let sort_transition = Signal::derive(move || sort_transition_of(should_reduce_motion.get()));
     let sortable = use_sortable(task.id.clone(), sort_transition);
-    // A new card enters from its hidden look once it is in the page, as
-    // `initial='hidden'`; the others start at rest, as `initial={false}`.
     let is_shown = RwSignal::new(!is_new);
     let presence = use_presence(is_shown, card_variants);
     Effect::new(move |_| is_shown.set(true));
@@ -239,7 +230,6 @@ fn SortableTaskCard(task: Task, is_new: bool) -> impl IntoView {
     }
 }
 
-/// The form at the foot of a lane that creates a task from its title.
 #[component]
 fn LaneComposer(
     lane_label: &'static str,
@@ -249,7 +239,6 @@ fn LaneComposer(
     let title = RwSignal::new(String::new());
     let form = NodeRef::<html::Form>::new();
     let field = NodeRef::<html::Input>::new();
-    // The field takes the focus once it is in the page, as React's `autoFocus`.
     Effect::new(move |_| {
         let Some(input) = field.get() else {
             return;
@@ -307,8 +296,6 @@ fn LaneComposer(
     }
 }
 
-/// A tinted lane whose body scrolls on its own. It takes drops anywhere, even
-/// when empty.
 #[component]
 pub fn BoardLane(
     lane: LaneId,

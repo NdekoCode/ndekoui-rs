@@ -1,12 +1,5 @@
 #![allow(dead_code, reason = "a project uses only some of the parts")]
 
-//! A panel that slides in from an edge of the screen over a dimmed page, as
-//! ndekoui's `sheet` draws Base UI's Dialog. A press outside, Escape and its
-//! close buttons close it.
-//!
-//! The trigger and the close buttons take the button's look as classes, as
-//! React renders them through a `Button`.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -34,22 +27,16 @@ const FOOTER: &str = "mt-auto flex flex-col gap-2";
 const TITLE: &str = "text-lg leading-tight font-semibold";
 const DESCRIPTION: &str = "text-muted-foreground text-[13px]";
 
-/// The edge a sheet slides in from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SheetSide {
-    /// Along the right edge, the default.
     #[default]
     Right,
-    /// Along the left edge.
     Left,
-    /// Down from the top edge.
     Top,
-    /// Up from the bottom edge.
     Bottom,
 }
 
 impl SheetSide {
-    /// The value of `data-side`.
     pub fn as_str(self) -> &'static str {
         match self {
             SheetSide::Right => "right",
@@ -59,7 +46,6 @@ impl SheetSide {
         }
     }
 
-    /// The place and the slide of a sheet on this side.
     fn class(self) -> &'static str {
         match self {
             SheetSide::Right => SIDE_RIGHT,
@@ -70,18 +56,11 @@ impl SheetSide {
     }
 }
 
-/// Groups the parts of a sheet.
 #[component]
 pub fn Sheet(
-    /// Whether the sheet is open, for a sheet the caller controls.
-    #[prop(into, optional)]
-    open: MaybeProp<bool>,
-    /// Whether the sheet starts open.
-    #[prop(optional)]
-    default_open: bool,
-    /// Runs when the sheet opens or closes.
-    #[prop(into, optional)]
-    on_open_change: Option<Callback<bool>>,
+    #[prop(into, optional)] open: MaybeProp<bool>,
+    #[prop(optional)] default_open: bool,
+    #[prop(into, optional)] on_open_change: Option<Callback<bool>>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -91,15 +70,10 @@ pub fn Sheet(
     }
 }
 
-/// The button that opens the sheet.
 #[component]
 pub fn SheetTrigger(
-    /// The trigger's classes, such as a button's look.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the trigger is disabled.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -109,18 +83,11 @@ pub fn SheetTrigger(
     }
 }
 
-/// A button that closes the sheet.
 #[component]
 pub fn SheetClose(
-    /// The button's classes, such as a button's look.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Whether the button is disabled.
-    #[prop(into, optional)]
-    disabled: Signal<bool>,
-    /// Runs on a click, before the sheet closes.
-    #[prop(into, optional)]
-    on_click: Option<Callback<ev::MouseEvent>>,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] disabled: Signal<bool>,
+    #[prop(into, optional)] on_click: Option<Callback<ev::MouseEvent>>,
     children: Children,
 ) -> impl IntoView {
     view! {
@@ -135,22 +102,12 @@ pub fn SheetClose(
     }
 }
 
-/// The sheet, over its backdrop, in a portal, along its side, with a close
-/// button in its corner.
 #[component]
 pub fn SheetContent(
-    /// Classes added to the popup's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The edge the sheet slides in from.
-    #[prop(optional)]
-    side: SheetSide,
-    /// Whether the close button shows in the corner.
-    #[prop(optional, default = true)]
-    show_close_button: bool,
-    /// The close button's name for screen readers.
-    #[prop(into, optional, default = "Close".into())]
-    close_label: String,
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(optional)] side: SheetSide,
+    #[prop(optional, default = true)] show_close_button: bool,
+    #[prop(into, optional, default = "Close".into())] close_label: String,
     children: ChildrenFn,
 ) -> impl IntoView {
     let popup_class = Signal::derive(move || {
@@ -190,12 +147,9 @@ pub fn SheetContent(
     }
 }
 
-/// The title and description, stacked, clear of the close button.
 #[component]
 pub fn SheetHeader(
-    /// Classes added to the header's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = move || {
@@ -210,12 +164,9 @@ pub fn SheetHeader(
     }
 }
 
-/// The buttons, stacked at the bottom of the sheet.
 #[component]
 pub fn SheetFooter(
-    /// Classes added to the footer's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = move || {
@@ -230,12 +181,9 @@ pub fn SheetFooter(
     }
 }
 
-/// The sheet's title, which labels it.
 #[component]
 pub fn SheetTitle(
-    /// Classes added to the title's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {
@@ -250,12 +198,9 @@ pub fn SheetTitle(
     }
 }
 
-/// The sheet's description.
 #[component]
 pub fn SheetDescription(
-    /// Classes added to the description's.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let classes = Signal::derive(move || {

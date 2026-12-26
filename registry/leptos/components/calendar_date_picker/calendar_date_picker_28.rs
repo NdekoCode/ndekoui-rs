@@ -32,20 +32,17 @@ fn trigger_class() -> String {
     cn(&[CONTROL_RECIPE, size, TRIGGER_LOOK])
 }
 
-/// Whether the range has no start yet.
 fn is_empty_of(selection: &DaySelection) -> bool {
     let range = selection.range();
     let from = range.and_then(|range| range.from);
     from.is_none()
 }
 
-/// `LLL`: `Nov`.
 fn short_month_of(date: CalendarDate) -> &'static str {
     let index = date.month() - 1;
     SHORT_MONTH_NAMES[index as usize]
 }
 
-/// A day as date-fns' `LLL dd, y` writes it: `Nov 05, 2026`.
 fn day_label_of(date: CalendarDate) -> String {
     let month = short_month_of(date);
     let day = date.day();
@@ -53,7 +50,6 @@ fn day_label_of(date: CalendarDate) -> String {
     format!("{month} {day:02}, {year}")
 }
 
-/// The range picked: its start alone until it has an end.
 fn range_label_of(selection: &DaySelection) -> String {
     let Some(range) = selection.range() else {
         return EMPTY_LABEL.to_string();
@@ -76,8 +72,6 @@ fn empty_tone_of(is_empty: bool) -> &'static str {
     ""
 }
 
-/// A field that opens a month to pick a range; its label swaps to the
-/// range picked.
 #[component]
 pub fn CalendarDatePicker28() -> impl IntoView {
     let id = use_id();

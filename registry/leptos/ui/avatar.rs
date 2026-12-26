@@ -16,8 +16,6 @@ const AVATAR_IMAGE: &str =
 
 const AVATAR_FALLBACK: &str = "bg-muted flex size-full items-center justify-center";
 
-/// The fill of an avatar: the gradient drawn from its seed, or the muted
-/// surface without one.
 fn fill_of(seed: Option<&str>) -> &'static str {
     if seed.is_none() {
         return "bg-muted";
@@ -25,8 +23,6 @@ fn fill_of(seed: Option<&str>) -> &'static str {
     "mesh-fill"
 }
 
-/// The gradient's properties, then the caller's own style, which can still
-/// override any of them.
 fn style_with_mesh(seed: Option<&str>, style: Option<String>) -> Option<String> {
     let Some(seed) = seed else {
         return style;
@@ -40,20 +36,10 @@ fn style_with_mesh(seed: Option<&str>, style: Option<String>) -> Option<String> 
     Some(merged)
 }
 
-/// A round picture of someone: the image once it has loaded, its fallback
-/// until then. Someone without a picture gets a gradient drawn from `seed`,
-/// the same every time. Its other attributes, such as `role` and
-/// `aria-label`, reach the `<span>` through `attr:`.
 #[component]
 pub fn Avatar(
-    /// A name or an address. Someone without a picture gets a gradient drawn
-    /// from it, the same every time.
-    #[prop(into, optional)]
-    seed: MaybeProp<String>,
-    /// Your own inline style, written after the gradient's properties, so it
-    /// can override any of them.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
+    #[prop(into, optional)] seed: MaybeProp<String>,
+    #[prop(into, optional)] style: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
@@ -70,7 +56,6 @@ pub fn Avatar(
         style_with_mesh(chosen_seed.as_deref(), caller_style)
     };
 
-    // The children run inside the root, which hands them its context.
     view! {
         <AvatarPrimitive class=classes attr:data-slot="avatar" attr:style=root_style>
             {children.map(|children| children())}
@@ -78,8 +63,6 @@ pub fn Avatar(
     }
 }
 
-/// The picture of an avatar, which fades in once it has loaded. Its other
-/// attributes, such as `alt`, reach the `<img>` through `attr:`.
 #[component]
 pub fn AvatarImage(
     #[prop(into, optional)] src: MaybeProp<String>,
@@ -110,9 +93,6 @@ pub fn AvatarImage(
     }
 }
 
-/// What an avatar shows until its picture has loaded, such as initials,
-/// once `delay` milliseconds have passed. Its other attributes reach the
-/// `<span>` through `attr:`.
 #[component]
 pub fn AvatarFallback(
     #[prop(into, optional)] delay: Signal<u32>,

@@ -94,7 +94,6 @@ const MARK_FADE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// How a past run of a scheduled agent ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RunMarkStatus {
     Done,
@@ -132,14 +131,11 @@ impl RunMarkStatus {
     }
 }
 
-/// A run of a scheduled agent, as a mark of its history.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunMark {
     pub id: String,
     pub status: RunMarkStatus,
-    /// When the run happened, in a few words: "Mon 9 Nov".
     pub when: &'static str,
-    /// What to say of the run, in a few words: "Done in 38 s".
     pub note: &'static str,
 }
 
@@ -225,8 +221,6 @@ fn active_of(runs: &[RunMark], active_id: Option<&str>) -> Option<RunMark> {
     active.cloned()
 }
 
-/// The mark of the group a key moves the focus to: the first, the last, or
-/// the one before or after `mark`.
 fn target_mark_of(mark: &Element, key: &str) -> Option<Element> {
     let group = mark.parent_element()?;
     if key == "Home" {
@@ -251,7 +245,6 @@ fn focus_button_in(mark: &Element) {
     let _ = found.focus();
 }
 
-/// Arrow keys, Home and End move the focus along the marks.
 fn move_focus(event: ev::KeyboardEvent) {
     let key = event.key();
     let is_mark_key = MARK_KEYS.contains(&key.as_str());
@@ -279,8 +272,6 @@ fn move_focus(event: ev::KeyboardEvent) {
     focus_button_in(&next);
 }
 
-/// The clock reads 0 until the page is live, so the countdown holds a dash
-/// instead of a wrong time.
 #[component]
 fn NextRunIn(at: f64) -> impl IntoView {
     let now = use_live_now(1000, true);
@@ -295,8 +286,6 @@ fn NextRunIn(at: f64) -> impl IntoView {
     view! { <span class="tabular-nums">{text}</span> }
 }
 
-/// The last runs as marks the keyboard walks, and a line that reads the
-/// pointed or focused one.
 #[component]
 fn RunMarks(#[prop(into)] runs: Signal<Vec<RunMark>>) -> impl IntoView {
     let hovered_id = RwSignal::new(None::<String>);
@@ -306,8 +295,6 @@ fn RunMarks(#[prop(into)] runs: Signal<Vec<RunMark>>) -> impl IntoView {
     let presence = Signal::derive(move || mark_presence_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(runs.get_untracked());
-    // Effects run after mount, and never on the server. The marks are
-    // measured before the page shows the new order, then slide there.
     Effect::new(move |_| {
         let next = runs.get();
         let next_order = order_of(&next);
@@ -366,8 +353,6 @@ fn RunMarks(#[prop(into)] runs: Signal<Vec<RunMark>>) -> impl IntoView {
     }
 }
 
-/// One mark, entering, at rest or leaving. It follows its run while the run
-/// is drawn, and keeps its last look once it leaves.
 #[component]
 fn MarkRow(
     run: RunMark,
@@ -466,7 +451,6 @@ fn has_running_of(runs: &[RunMark]) -> bool {
     runs.iter().any(|run| run.status == RunMarkStatus::Running)
 }
 
-/// What the schedule shows, as the script moves it.
 #[derive(Clone, Debug, PartialEq)]
 struct ScheduleState {
     is_paused: bool,
@@ -610,8 +594,6 @@ fn announcement_of(state: &ScheduleState) -> String {
     String::new()
 }
 
-/// An agent that runs on a schedule, with its last runs as marks: pause it,
-/// resume it or run it now.
 #[component]
 pub fn Agent12() -> impl IntoView {
     let timeouts = use_timeouts();
@@ -674,32 +656,19 @@ pub fn Agent12() -> impl IntoView {
     }
 }
 
-/// A scheduled agent: what it does, when it runs next, its last runs, and
-/// the buttons that pause it or run it now.
 #[component]
 fn ScheduledAgent(
     agent: RunAgent,
     #[prop(into)] task: String,
-    /// The schedule in words: "Every weekday at 9:00".
-    #[prop(into)]
-    schedule: String,
-    /// The same schedule as a cron expression: "0 9 * * 1-5".
-    #[prop(into)]
-    cron: String,
-    /// When the next run starts, in milliseconds.
+    #[prop(into)] schedule: String,
+    #[prop(into)] cron: String,
     next_run_at: f64,
     #[prop(into)] is_paused: Signal<bool>,
-    /// The last runs, oldest first.
-    #[prop(into)]
-    runs: Signal<Vec<RunMark>>,
+    #[prop(into)] runs: Signal<Vec<RunMark>>,
     #[prop(into, optional)] on_paused_change: Option<Callback<bool>>,
     #[prop(into, optional)] on_run_now: Option<Callback<()>>,
-    /// Shows Pause held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_pause_pressed: Signal<bool>,
-    /// Shows Run now held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_run_pressed: Signal<bool>,
+    #[prop(into, optional)] is_pause_pressed: Signal<bool>,
+    #[prop(into, optional)] is_run_pressed: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let pause_label = Signal::derive(move || pause_label_of(is_paused.get()).to_string());

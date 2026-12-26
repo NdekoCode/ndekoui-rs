@@ -64,14 +64,12 @@ const ROW_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// What a row of the table shows of its file.
 #[derive(Clone, Debug, PartialEq)]
 struct FileRow {
     id: String,
     name: String,
     size: u64,
     media_type: String,
-    /// The page's own URL of a picked file, to download it again.
     local_url: Option<String>,
 }
 
@@ -178,7 +176,6 @@ fn file_icon_of(kind: FileKind) -> AnyView {
     }
 }
 
-/// The extension in capitals, or `Unknown` for a name without one.
 fn type_label_of(name: &str) -> String {
     let Some((_, extension)) = name.rsplit_once('.') else {
         return "Unknown".to_string();
@@ -207,7 +204,6 @@ fn rows_of(files: &[FileWithPreview]) -> Vec<FileRow> {
     files.iter().map(row_of).collect()
 }
 
-/// A link that downloads a picked file again; a stored file has none.
 #[component]
 fn DownloadAction(url: Option<String>, name: String) -> impl IntoView {
     let Some(url) = url else {
@@ -229,7 +225,6 @@ fn DownloadAction(url: Option<String>, name: String) -> impl IntoView {
     .into_any()
 }
 
-/// One file of the table, fading in and out.
 #[component]
 fn FileTableRow(
     file: FileRow,
@@ -281,8 +276,6 @@ fn FileTableRow(
     }
 }
 
-/// The table of the files kept, made when it shows, so its first rows do
-/// not enter.
 #[component]
 fn FileTable(
     #[prop(into)] files: Signal<Vec<FileRow>>,
@@ -310,8 +303,6 @@ fn FileTable(
     }
 }
 
-/// A drop zone that gives way to a table of its files, each with its type,
-/// its size and its actions.
 #[component]
 pub fn FileUpload11() -> impl IntoView {
     let options = FileUploadOptions {

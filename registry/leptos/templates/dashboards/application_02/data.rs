@@ -2,7 +2,6 @@ use std::sync::LazyLock;
 
 use ndekoui_leptos::icons::{ChartLineIcon, ClockIcon, GaugeIcon, Icon};
 
-/// A page of the app.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PageId {
     Overview,
@@ -10,7 +9,6 @@ pub enum PageId {
     ProjectHealth,
 }
 
-/// A team, drawn as a tile in its colour.
 pub struct Entity {
     pub name: &'static str,
     pub color: &'static str,
@@ -123,7 +121,6 @@ pub fn person_of(person_id: &str) -> &'static Person {
     found.unwrap_or(&PEOPLE[0])
 }
 
-/// The stretch of time the overview covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PeriodId {
     Days,
@@ -132,7 +129,6 @@ pub enum PeriodId {
 }
 
 impl PeriodId {
-    /// The value of the period's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Days => "days",
@@ -142,7 +138,6 @@ impl PeriodId {
     }
 }
 
-/// The figure the chart draws.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MetricId {
     Tracked,
@@ -152,7 +147,6 @@ pub enum MetricId {
 }
 
 impl MetricId {
-    /// The value of the figure's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Tracked => "tracked",
@@ -178,14 +172,12 @@ pub struct Period {
     pub points: &'static [PeriodPoint],
 }
 
-/// How the points of a period add up to the figure of the band.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Aggregate {
     Sum,
     Average,
 }
 
-/// How the figure is compared with the previous period.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Change {
     Percent,
@@ -435,7 +427,6 @@ pub static METRICS: [MetricDefinition; 4] = [
     },
 ];
 
-/// The values of one figure over one period, and its total over the period before.
 pub fn series_of(period_id: PeriodId, metric_id: MetricId) -> MetricSeries {
     match (period_id, metric_id) {
         (PeriodId::Days, MetricId::Tracked) => MetricSeries {
@@ -514,7 +505,6 @@ pub fn series_of(period_id: PeriodId, metric_id: MetricId) -> MetricSeries {
     }
 }
 
-/// A week the report covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WeekId {
     W43,
@@ -523,7 +513,6 @@ pub enum WeekId {
 }
 
 impl WeekId {
-    /// The value of the week's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::W43 => "w43",
@@ -533,7 +522,6 @@ impl WeekId {
     }
 }
 
-/// A member of the team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MemberId {
     Amara,
@@ -544,7 +532,6 @@ pub enum MemberId {
 }
 
 impl MemberId {
-    /// The value of the member's option, also written in the export's file name.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Amara => "amara",
@@ -556,7 +543,6 @@ impl MemberId {
     }
 }
 
-/// A project the team tracks time on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ProjectId {
     Harbor,
@@ -568,7 +554,6 @@ pub enum ProjectId {
 }
 
 impl ProjectId {
-    /// The project's id, shown when the project has no name.
     pub const fn value(self) -> &'static str {
         match self {
             Self::Harbor => "harbor",
@@ -594,7 +579,6 @@ pub struct Week {
     pub number: u32,
     pub range_label: &'static str,
     pub days: [WeekDay; 7],
-    /// Index of today in `days`, or `None` when the week is over. Days after it are ahead.
     pub today_index: Option<usize>,
 }
 
@@ -616,7 +600,6 @@ pub struct ProjectShare {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MemberWeek {
-    /// Minutes tracked from Monday to Sunday.
     pub days: [u32; 7],
     pub mix: &'static [ProjectShare],
 }
@@ -671,7 +654,6 @@ fn week_day_of(month: &'static str, first_date: u32, index: usize) -> WeekDay {
     }
 }
 
-/// The seven days of a week that stays inside one month.
 fn week_days(month: &'static str, first_date: u32) -> [WeekDay; 7] {
     std::array::from_fn(|index| week_day_of(month, first_date, index))
 }
@@ -771,7 +753,6 @@ pub static PROJECTS: [Project; 6] = [
     },
 ];
 
-/// The minutes and the project mix of one member in one week.
 pub fn member_week_of(member_id: MemberId, week_id: WeekId) -> MemberWeek {
     match (member_id, week_id) {
         (MemberId::Amara, WeekId::W43) => MemberWeek {
@@ -1011,7 +992,6 @@ pub fn member_week_of(member_id: MemberId, week_id: WeekId) -> MemberWeek {
     }
 }
 
-/// A sprint the report covers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SprintId {
     S21,
@@ -1020,7 +1000,6 @@ pub enum SprintId {
 }
 
 impl SprintId {
-    /// The value of the sprint's tab.
     pub const fn value(self) -> &'static str {
         match self {
             Self::S21 => "s21",
@@ -1030,7 +1009,6 @@ impl SprintId {
     }
 }
 
-/// How a workstream is doing, as its lead reports it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Health {
     OnTrack,
@@ -1038,7 +1016,6 @@ pub enum Health {
     OffTrack,
 }
 
-/// How a health reads on screen: its label and the colour of its chip.
 pub struct HealthMeta {
     pub label: &'static str,
     pub color: &'static str,
@@ -1082,7 +1059,6 @@ pub struct Lead {
 pub struct WorkstreamFigures {
     pub workstream_id: &'static str,
     pub done: u32,
-    /// Blocked tasks are counted inside `open`.
     pub open: u32,
     pub blocked: u32,
     pub health: Health,
@@ -1101,7 +1077,6 @@ pub struct Sprint {
     pub range_label: &'static str,
     pub goal: &'static str,
     pub working_days: u32,
-    /// Working days already behind the team. Equal to `working_days` once the sprint is over.
     pub days_elapsed: u32,
     pub workstreams: &'static [WorkstreamFigures],
 }

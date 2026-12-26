@@ -23,7 +23,6 @@ const fn status_word_of(status: TaskStatus) -> &'static str {
     }
 }
 
-/// The key the glyph swaps on.
 const fn status_key_of(status: TaskStatus) -> &'static str {
     match status {
         TaskStatus::Open => "open",
@@ -32,7 +31,6 @@ const fn status_key_of(status: TaskStatus) -> &'static str {
     }
 }
 
-/// How far along a status is, so the word rolls forward as a task moves on.
 const fn status_rank_of(status: TaskStatus) -> f64 {
     match status {
         TaskStatus::Open => 0.0,
@@ -76,8 +74,6 @@ fn status_at(tasks: &[TaskStatus], index: usize) -> TaskStatus {
     found.unwrap_or(TaskStatus::Open)
 }
 
-/// One conversation: its glyph swaps as it is answered, and the word at its
-/// end rolls to the new status.
 #[component]
 fn QueueRow(task: &'static QueueTask, status: Signal<TaskStatus>) -> impl IntoView {
     let word = move || status_word_of(status.get());
@@ -104,8 +100,6 @@ fn QueueRow(task: &'static QueueTask, status: Signal<TaskStatus>) -> impl IntoVi
     }
 }
 
-/// The sample support queue, clearing one conversation after another, with
-/// a running count of the ones done.
 #[component]
 pub fn QueueCard(
     #[prop(into)] tasks: Signal<Vec<TaskStatus>>,

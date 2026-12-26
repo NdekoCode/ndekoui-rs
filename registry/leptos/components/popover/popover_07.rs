@@ -94,7 +94,6 @@ fn copy_label_of(is_copied: bool) -> &'static str {
     "Copy link"
 }
 
-/// Share buttons and a link to copy in one click.
 #[component]
 pub fn Popover07() -> impl IntoView {
     let is_copied = RwSignal::new(false);
@@ -193,7 +192,6 @@ pub fn Popover07() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

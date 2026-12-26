@@ -5,7 +5,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::use_prefers_reduced_motion;
 
-/// The order a sorted column puts its rows in.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SortDirection {
     Ascending,
@@ -81,7 +80,6 @@ fn glyph_icon(key: &str) -> AnyView {
     }
 }
 
-/// The `aria-sort` of a sortable column head.
 pub fn aria_sort_of(direction: Option<SortDirection>) -> &'static str {
     match direction {
         Some(SortDirection::Ascending) => "ascending",
@@ -90,9 +88,6 @@ pub fn aria_sort_of(direction: Option<SortDirection>) -> &'static str {
     }
 }
 
-/// The direction a click on a column head gives: the column's first
-/// direction when it is not sorted, then the other one, then no sort when
-/// `can_remove` allows it.
 pub fn next_sort_of(
     current: Option<SortDirection>,
     first: SortDirection,
@@ -111,7 +106,6 @@ pub fn next_sort_of(
     Some(SortDirection::Descending)
 }
 
-/// The chevrons of a sortable column head, swapped as its direction changes.
 #[component]
 pub fn SortGlyph(#[prop(into)] direction: Signal<Option<SortDirection>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -128,7 +122,6 @@ pub fn SortGlyph(#[prop(into)] direction: Signal<Option<SortDirection>>) -> impl
     }
 }
 
-/// One glyph of the swap, entering and leaving its place.
 #[component]
 fn GlyphRow(
     glyph: &'static str,

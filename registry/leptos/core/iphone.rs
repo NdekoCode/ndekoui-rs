@@ -8,7 +8,6 @@ use ndekoui_leptos::motion::{
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// The colour of the phone's metal.
 #[allow(dead_code, reason = "an app uses only some of the finishes")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IphoneFinish {
@@ -18,8 +17,6 @@ pub enum IphoneFinish {
     White,
 }
 
-/// The colour of the clock, the glyphs and the home indicator. `Auto` follows
-/// the theme; `Light` and `Dark` stay readable over a picture.
 #[allow(dead_code, reason = "an app uses only some of the status bars")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IphoneStatusBar {
@@ -77,7 +74,6 @@ impl IphoneFinish {
     }
 }
 
-/// A rounded rectangle of the phone.
 struct Plate {
     x: f64,
     y: f64,
@@ -86,8 +82,6 @@ struct Plate {
     radius: f64,
 }
 
-// Geometry in points of a 6.3 inch iPhone with a Dynamic Island: a 402 by
-// 874 screen.
 const DEVICE_WIDTH: f64 = 438.0;
 
 const DEVICE_HEIGHT: f64 = 904.0;
@@ -136,10 +130,8 @@ const HOME_INDICATOR_HEIGHT: f64 = 5.0;
 
 const BUTTON_DEPTH: f64 = 4.0;
 
-/// The room on each side of the island.
 const STATUS_ZONE_WIDTH: f64 = (SCREEN.width - ISLAND_WIDTH) / 2.0;
 
-/// The action and volume buttons: how far down each starts, and its height.
 const LEFT_BUTTONS: [(f64, f64); 3] = [(172.0, 36.0), (250.0, 62.0), (326.0, 62.0)];
 
 const LEFT_BUTTON_X: f64 = FRAME.x - BUTTON_DEPTH + 1.0;
@@ -150,10 +142,8 @@ const SIDE_BUTTON_HEIGHT: f64 = 100.0;
 
 const SIDE_BUTTON_X: f64 = FRAME.x + FRAME.width - 1.0;
 
-/// How far down each antenna line crosses the frame.
 const ANTENNA_LINES: [f64; 2] = [96.0, 808.0];
 
-/// The metal on each side of the glass, which the antenna lines cross.
 const RIM_WIDTH: f64 = GLASS.x - FRAME.x;
 
 const GLASS_FILL: &str = "hsl(240 8% 3%)";
@@ -180,8 +170,6 @@ const OPAQUE: Target = Target {
     ..Target::NONE
 };
 
-/// The next picture fades in over the last one, which goes once it is
-/// covered.
 const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -192,14 +180,12 @@ const MEDIA_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: MEDIA_FADE_SECONDS,
 };
 
-/// What fills the screen: a picture, or a video.
 #[derive(Clone, Debug, PartialEq)]
 struct Media {
     src: String,
     is_video: bool,
 }
 
-/// The video when there is one, else the picture.
 fn media_of(image_src: Option<String>, video_src: Option<String>) -> Option<Media> {
     if let Some(src) = video_src {
         return Some(Media {
@@ -222,8 +208,6 @@ fn has_source(media: &Media) -> bool {
     !media.src.is_empty()
 }
 
-/// A text as a text only when it has one: Leptos writes an empty text as a
-/// space on the server.
 fn shown_text_of(text: String) -> Option<String> {
     if text.is_empty() {
         return None;
@@ -231,7 +215,6 @@ fn shown_text_of(text: String) -> Option<String> {
     Some(text)
 }
 
-/// `value` device pixels, scaled with the phone.
 fn unit(value: f64) -> String {
     format!("calc(var(--iphone-unit) * {value})")
 }
@@ -246,7 +229,6 @@ fn root_style_of(caller_style: Option<String>) -> String {
     format!("{own};{caller}")
 }
 
-/// The place, the size and the corners of a plate.
 fn plate_style(plate: &Plate) -> String {
     let left = unit(plate.x);
     let top = unit(plate.y);
@@ -312,7 +294,6 @@ fn glyph_zone_style() -> String {
     format!("width:{width};padding-left:{padding};gap:{gap}")
 }
 
-/// Keeps the content clear of the status bar and the home indicator.
 fn content_style_of(safe_area: bool) -> Option<String> {
     if !safe_area {
         return None;
@@ -328,44 +309,19 @@ fn size_style(width: f64, height: f64) -> String {
     format!("width:{width};height:{height}")
 }
 
-/// An iPhone drawn in CSS and SVG around a picture, a muted looping
-/// video or live content. It scales with its width, up to 438 pixels. Its
-/// other attributes reach the `<figure>` through `attr:`.
 #[component]
 pub fn Iphone(
-    /// A picture that fills the screen. A new one fades in over it.
-    #[prop(into, optional)]
-    image_src: MaybeProp<String>,
-    /// A video that fills the screen instead, muted and looping. Under
-    /// reduced motion it stays paused, with its controls.
-    #[prop(into, optional)]
-    video_src: MaybeProp<String>,
-    /// The text that stands for the picture or the video.
-    #[prop(into, optional)]
-    alt: Signal<String>,
-    /// The colour of the phone's metal.
-    #[prop(into, optional)]
-    finish: Signal<IphoneFinish>,
-    /// The colour of the clock, the glyphs and the home indicator.
-    #[prop(into, optional)]
-    status_bar: Signal<IphoneStatusBar>,
-    /// The clock of the status bar.
-    #[prop(into, default = "9:41".into())]
-    time: Signal<String>,
-    /// Keeps the content clear of the status bar and the home indicator.
-    #[prop(into, default = Signal::stored(true))]
-    safe_area: Signal<bool>,
-    /// What screen readers say of the phone.
-    #[prop(into, default = "Phone screen".into())]
-    label: Signal<String>,
+    #[prop(into, optional)] image_src: MaybeProp<String>,
+    #[prop(into, optional)] video_src: MaybeProp<String>,
+    #[prop(into, optional)] alt: Signal<String>,
+    #[prop(into, optional)] finish: Signal<IphoneFinish>,
+    #[prop(into, optional)] status_bar: Signal<IphoneStatusBar>,
+    #[prop(into, default = "9:41".into())] time: Signal<String>,
+    #[prop(into, default = Signal::stored(true))] safe_area: Signal<bool>,
+    #[prop(into, default = "Phone screen".into())] label: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Your own inline style, written after the phone's.
-    #[prop(into, optional)]
-    style: MaybeProp<String>,
-    /// Live content, over the picture when there is one. It scrolls inside
-    /// the screen.
-    #[prop(optional)]
-    children: Option<Children>,
+    #[prop(into, optional)] style: MaybeProp<String>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let media = Memo::new(move |_| media_of(image_src.get(), video_src.get()));
     let has_media = Memo::new(move |_| media.with(|media| media.as_ref().is_some_and(has_source)));
@@ -412,8 +368,6 @@ pub fn Iphone(
     }
 }
 
-/// The metal, the side buttons, the antenna lines and the glass, as one
-/// drawing.
 #[component]
 fn Hardware(finish: Signal<IphoneFinish>) -> impl IntoView {
     let id = use_id();
@@ -533,7 +487,6 @@ fn Hardware(finish: Signal<IphoneFinish>) -> impl IntoView {
     }
 }
 
-/// One button on the side of the frame.
 #[component]
 fn SideButton(
     x: f64,
@@ -671,8 +624,6 @@ fn HomeIndicator(tone_class: Signal<&'static str>) -> impl IntoView {
     }
 }
 
-/// The picture or the video of the screen, and the one it replaces while
-/// it fades in.
 #[component]
 fn ScreenMedia(media: Memo<Option<Media>>, alt: Signal<String>) -> impl IntoView {
     let items = Signal::derive(move || {
@@ -710,8 +661,6 @@ fn media_view(media: Media, alt: Signal<String>) -> AnyView {
     .into_any()
 }
 
-/// A muted looping video that plays by itself, or stays paused with its
-/// controls under reduced motion.
 #[component]
 fn ScreenVideo(src: String, alt: Signal<String>) -> impl IntoView {
     let video = NodeRef::<Video>::new();
@@ -723,7 +672,6 @@ fn ScreenVideo(src: String, alt: Signal<String>) -> impl IntoView {
         let is_hidden = is_decorative && !shows_controls;
         is_hidden.then_some("true")
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = video.get() else {
             return;
@@ -732,14 +680,10 @@ fn ScreenVideo(src: String, alt: Signal<String>) -> impl IntoView {
             let _ = element.pause();
             return;
         }
-        // A browser plays by itself only a video whose property is muted,
-        // which the attribute does not set after the page has loaded.
         element.set_muted(true);
         let Ok(playback) = element.play() else {
             return;
         };
-        // A browser may refuse to play: the video then stays on its first
-        // frame.
         spawn_local(async move {
             let _ = JsFuture::from(playback).await;
         });

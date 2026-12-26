@@ -4,29 +4,23 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 const SPRING: SpringOptions = SpringOptions::physical(280.0, 18.0, 0.3);
 
-/// How a digit slides to its new place when the number gains or loses one.
 const SLIDE: Transition = Transition::Spring(SPRING);
 
 const DIGIT_CLASS: &str =
     "relative inline-block w-[1ch] overflow-x-visible overflow-y-clip leading-none tabular-nums";
 
-/// Until the page has mounted, the digits wait out of sight, as ndekoui's
-/// do until they know their height.
 const WAITING_CLASS: &str = "invisible absolute";
 
 const FIGURE_CLASS: &str = "absolute inset-0 flex items-center justify-center";
 
 const FIGURES: [u8; 10] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-/// A digit of the number: its key keeps its wheel from one value to the
-/// next.
 #[derive(Clone, Debug, PartialEq)]
 struct Place {
     key: String,
     digit: u8,
 }
 
-/// The digits before and after the point, and the sign.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Places {
     is_negative: bool,
@@ -43,9 +37,6 @@ fn digits_of(text: &str) -> Vec<u8> {
     digits
 }
 
-/// The digits of the number as JavaScript prints it: a digit before the
-/// point is known by its place from the right, one after it by its place
-/// from the point.
 fn places_of(value: f64, pads_start: bool) -> Places {
     let written = value.abs().to_string();
     let (integer_text, decimal_text) = written.split_once('.').unwrap_or((&written, ""));
@@ -75,13 +66,11 @@ fn key_of(place: &Place) -> String {
     place.key.clone()
 }
 
-/// The digit at the key now, if the number still has it.
 fn digit_at(places: &[Place], key: &str) -> Option<u8> {
     let place = places.iter().find(|place| place.key == key);
     place.map(|place| place.digit)
 }
 
-/// What decides where each digit stands: the sign and the digits' keys.
 fn layout_of(places: &Places) -> String {
     let mut keys = Vec::new();
     if places.is_negative {
@@ -96,9 +85,6 @@ fn layout_of(places: &Places) -> String {
     keys.join(" ")
 }
 
-/// How far a figure stands from the middle of the wheel, in percent of its
-/// height. The wheel has no end: a figure comes back on the other side once
-/// it is more than half a turn away.
 fn offset_of(figure: u8, turned: f64) -> f64 {
     let distance = 10.0 + f64::from(figure) - turned % 10.0;
     let offset = distance % 10.0;
@@ -115,27 +101,16 @@ fn figure_class_of(has_mounted: bool) -> &'static str {
     WAITING_CLASS
 }
 
-/// A number whose digits turn to each new value, each on a wheel of its own
-/// with a spring. When it gains or loses a digit, the others slide to their
-/// new places. Under reduced motion the digits change at once.
 #[component]
 pub fn SlidingNumber(
-    /// The number to show.
-    #[prop(into)]
-    value: Signal<f64>,
-    /// Writes a number under 10 with a zero before it.
-    #[prop(optional)]
-    pad_start: bool,
-    /// What separates the decimals.
-    #[prop(into, default = ".".to_string())]
-    decimal_separator: String,
+    #[prop(into)] value: Signal<f64>,
+    #[prop(optional)] pad_start: bool,
+    #[prop(into, default = ".".to_string())] decimal_separator: String,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let first_places = places_of(value.get_untracked(), pad_start);
     let places = RwSignal::new(first_places);
     let slide = use_layout_slide();
-    // Effects run after mount, and never on the server. The digits are
-    // measured before the page shows the new number.
     Effect::new(move |_| {
         let next = places_of(value.get(), pad_start);
         let last_layout = places.with_untracked(layout_of);
@@ -166,7 +141,6 @@ pub fn SlidingNumber(
     }
 }
 
-/// The digits on one side of the point.
 #[component]
 fn Digits(places: Signal<Vec<Place>>) -> impl IntoView {
     view! {
@@ -176,7 +150,6 @@ fn Digits(places: Signal<Vec<Place>>) -> impl IntoView {
     }
 }
 
-/// One digit on its wheel. The hidden zero gives it its size.
 #[component]
 fn Digit(place: Place, places: Signal<Vec<Place>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -187,7 +160,6 @@ fn Digit(place: Place, places: Signal<Vec<Place>>) -> impl IntoView {
     });
     let turned = use_spring_value(digit.into(), SPRING, should_reduce_motion);
     let has_mounted = RwSignal::new(false);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| has_mounted.set(true));
     let mut figures = Vec::new();
     for figure in FIGURES {

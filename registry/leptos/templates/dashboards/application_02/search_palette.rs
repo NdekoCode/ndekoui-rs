@@ -47,7 +47,6 @@ fn page_group_of(
     on_open_change: Callback<bool>,
     on_navigate: Callback<PageId>,
 ) -> impl IntoView + use<> {
-    // Built inside the group, so the items see its context.
     let items = move || {
         let items = group
             .items
@@ -58,7 +57,6 @@ fn page_group_of(
     view! { <CommandGroup heading=heading_of(group)>{items}</CommandGroup> }
 }
 
-/// The search field of the sidebar; it opens the command palette.
 #[component]
 pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     let classes = cn(&[CONTROL_RECIPE, SEARCH_TRIGGER]);
@@ -72,7 +70,6 @@ pub fn SearchTrigger(on_open: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The command palette: every report of the sidebar under its group.
 #[component]
 pub fn CommandPalette(
     #[prop(into)] open: Signal<bool>,
@@ -80,7 +77,6 @@ pub fn CommandPalette(
     groups: &'static [NavGroup],
     on_navigate: Callback<PageId>,
 ) -> impl IntoView {
-    // Built inside the list, so the groups see its context.
     let page_groups = move || {
         let groups = groups
             .iter()

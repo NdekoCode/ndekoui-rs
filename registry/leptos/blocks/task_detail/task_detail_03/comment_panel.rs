@@ -13,7 +13,6 @@ fn comment_key_of(comment: &TaskComment) -> String {
     comment.id.clone()
 }
 
-/// A comment: its author's face, name, time and words.
 #[component]
 fn CommentRow(
     comment: TaskComment,
@@ -48,7 +47,6 @@ fn CommentRow(
     }
 }
 
-/// The task's comments, each new one opening in place.
 #[component]
 pub fn CommentPanel(#[prop(into)] comments: Signal<Vec<TaskComment>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();

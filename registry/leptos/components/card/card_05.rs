@@ -26,7 +26,6 @@ use super::parts::keys::{is_keyboard_arrival, is_on_control, side_step_of};
 use super::parts::people::{AMARA, JONAS, MEI, RAFAEL};
 use super::parts::sample_note::SampleNote;
 
-/// One quote of the story.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StoryQuote {
     pub id: &'static str,
@@ -48,10 +47,8 @@ const SIDE_HINT: &str = "text-muted-foreground pointer-events-none absolute inse
 
 const ROOT: &str = "group/story bg-card hairline-ring ring-border relative flex w-full cursor-pointer flex-col gap-4 rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The share of the card on screen that runs the story.
 const IN_VIEW_AMOUNT: f64 = 0.3;
 
-/// A fill the browser plays on the bar. It stops when the segment goes.
 struct Fill {
     animation: JsValue,
     _on_finish: Closure<dyn Fn()>,
@@ -63,7 +60,6 @@ impl Drop for Fill {
     }
 }
 
-/// Calls a method that takes nothing. An engine without it does nothing.
 fn call_method(target: &JsValue, name: &str) {
     let key = JsValue::from_str(name);
     let found = Reflect::get(target, &key);
@@ -81,8 +77,6 @@ fn fill_options_of(duration_ms: f64) -> Result<JsValue, JsValue> {
     JSON::parse(&options)
 }
 
-/// Starts the fill paused, as the browser's own animation of the bar. It
-/// is `None` when the engine has no animations.
 fn start_fill(bar: &Element, duration_ms: f64, on_done: Callback<()>) -> Option<Fill> {
     let keyframes = JSON::parse(FILL_KEYFRAMES).ok()?;
     let options = fill_options_of(duration_ms).ok()?;
@@ -110,14 +104,10 @@ fn follow_running(fill: &Option<Fill>, is_running: bool) {
     call_method(&fill.animation, "pause");
 }
 
-/// The segment of the quote on screen. The browser fills it by itself, so
-/// the clock of the story costs no render: it is paused and resumed where
-/// it stopped, and it says when it is full.
 #[component]
 fn ActiveFill(duration_ms: f64, is_running: Signal<bool>, on_done: Callback<()>) -> impl IntoView {
     let bar_ref = NodeRef::<Span>::new();
     let fill = StoredValue::new_local(None::<Fill>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let running = is_running.get();
         let has_fill = fill.with_value(Option::is_some);
@@ -133,14 +123,10 @@ fn ActiveFill(duration_ms: f64, is_running: Signal<bool>, on_done: Callback<()>)
     view! { <span node_ref=bar_ref style=EMPTY class=FILL></span> }
 }
 
-/// One segment of the story's bar: full for a quote already read, filling
-/// for the quote on screen.
 #[component]
 fn StorySegment(
     position: usize,
     active_position: Signal<usize>,
-    /// Nothing fills by itself: the segment of the quote on screen is drawn
-    /// full.
     is_still: Signal<bool>,
     duration_ms: f64,
     is_running: Signal<bool>,
@@ -169,7 +155,6 @@ fn StorySegment(
     }
 }
 
-/// The quote on screen, rising in as the one before leaves.
 #[component]
 fn QuoteFigure(
     quote: StoryQuote,
@@ -233,18 +218,11 @@ fn quote_key_of(quote: &StoryQuote) -> &'static str {
     quote.id
 }
 
-/// Quotes that follow one another like stories: a bar fills under each
-/// one, a click on a side or an arrow key steps, and Space pauses. The
-/// story runs only while the card is on screen.
 #[component]
 fn StoryQuotes(
     quotes: Vec<StoryQuote>,
-    /// How long each quote stays before the next one, in milliseconds.
-    #[prop(default = DEFAULT_DURATION_MS)]
-    duration_ms: f64,
-    /// Says the quotes are made up. Leave it out for real ones.
-    #[prop(into, optional)]
-    note: Option<String>,
+    #[prop(default = DEFAULT_DURATION_MS)] duration_ms: f64,
+    #[prop(into, optional)] note: Option<String>,
     #[prop(into, default = "Quotes".to_string())] label: String,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
@@ -281,8 +259,6 @@ fn StoryQuotes(
         let next_index = wrap_index(stepped, count);
         index.set(next_index as isize);
     });
-    // A person who steps is reading at their own pace: the story holds
-    // until they play it again.
     let step = move |direction: isize| {
         let current = active_index.get_untracked() as isize;
         let stepped = current + direction;
@@ -294,9 +270,6 @@ fn StoryQuotes(
         let spoken = spoken_quote_of(&next_quote, next_position, count);
         announcement.set(spoken);
     };
-    // Nothing changes under a keyboard that has just arrived: the story
-    // holds, and Space plays it. Focus that moves inside the card changes
-    // nothing.
     let hold_on_keyboard_focus = move |event: ev::FocusEvent| {
         if is_keyboard_arrival(&event) {
             is_paused.set(true);
@@ -473,7 +446,6 @@ fn quotes() -> Vec<StoryQuote> {
     ]
 }
 
-/// Customer quotes that play like stories, one bar segment per quote.
 #[component]
 pub fn Card05() -> impl IntoView {
     let box_ref = NodeRef::<Div>::new();

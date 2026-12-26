@@ -71,7 +71,6 @@ fn position_of(results: &[&'static IndexedPage], page: &IndexedPage) -> Option<i
     i32::try_from(index).ok()
 }
 
-/// A leaving row keeps the place it had, as motion keeps the last render of a row it plays out.
 fn kept_index_of(found: Option<i32>, last: Option<i32>) -> i32 {
     if let Some(index) = found {
         return index;
@@ -116,7 +115,6 @@ fn trail_of(trail: &'static [&'static str]) -> impl IntoView + use<> {
     }
 }
 
-/// The highlight behind the active result, travelling to the next one as a `layoutId` does.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
@@ -183,7 +181,6 @@ fn ResultRow(
     }
 }
 
-/// The input keeps the focus; the arrows walk a highlight through these rows.
 #[component]
 pub fn ResultList(
     list_id: StoredValue<String>,
@@ -197,8 +194,6 @@ pub fn ResultList(
     let travel_transition = Signal::derive(move || spring_of(should_reduce_motion.get()));
     let slide = use_layout_slide();
     let drawn = RwSignal::new(results.get_untracked());
-    // Effects run after mount, and never on the server. The rows are measured before the page
-    // shows the new results, then slide there.
     Effect::new(move |_| {
         let next = results.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);

@@ -9,7 +9,6 @@ use crate::components::ui::popover::{
     Align, Popover, PopoverContent, PopoverTitle, PopoverTrigger,
 };
 
-/// One notification of the menu.
 struct Notification {
     id: u32,
     user: &'static str,
@@ -145,20 +144,16 @@ fn id_of(notification: &Notification) -> u32 {
     notification.id
 }
 
-/// The ids of the notifications unread at first.
 fn initial_unread_ids() -> Vec<u32> {
     let unread = INITIAL_NOTIFICATIONS.iter().filter(is_initially_unread);
     let ids = unread.map(id_of);
     ids.collect()
 }
 
-/// Forgets that the notification `id` is unread.
 fn mark_read(unread_ids: &mut Vec<u32>, id: u32) {
     unread_ids.retain(|unread| *unread != id);
 }
 
-/// A dot that pops in while `is_shown` holds and pops away once read. A
-/// dot without a `label` is hidden from screen readers.
 #[component]
 fn UnreadPop(
     #[prop(into)] is_shown: Signal<bool>,
@@ -183,8 +178,6 @@ fn UnreadPop(
     }
 }
 
-/// A bell whose dot shows unread notifications, opening the list of them;
-/// a notification is read once pressed.
 #[component]
 pub fn NotificationMenu() -> impl IntoView {
     let unread_ids = RwSignal::new(initial_unread_ids());

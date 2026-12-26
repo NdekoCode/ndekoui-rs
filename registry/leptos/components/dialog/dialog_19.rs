@@ -61,7 +61,6 @@ fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// The cover band, with buttons to pick and remove its image.
 #[component]
 fn CoverImage() -> impl IntoView {
     let options = FileUploadOptions {
@@ -131,7 +130,6 @@ fn CoverImage() -> impl IntoView {
     }
 }
 
-/// The round profile picture, with a button over it to pick a new one.
 #[component]
 fn ProfilePicture() -> impl IntoView {
     let options = FileUploadOptions {
@@ -170,7 +168,6 @@ fn ProfilePicture() -> impl IntoView {
     }
 }
 
-/// The profile's fields: names, username, website and biography.
 #[component]
 fn ProfileForm(id: String, limit: CharacterLimit) -> impl IntoView {
     let first_name_id = format!("{id}-first-name");
@@ -262,8 +259,6 @@ fn ProfileForm(id: String, limit: CharacterLimit) -> impl IntoView {
     }
 }
 
-/// A profile editor: cover and picture uploads over the profile's fields,
-/// with a counter on the biography.
 #[component]
 pub fn Dialog19() -> impl IntoView {
     let id = StoredValue::new(use_id());

@@ -57,15 +57,11 @@ fn page_link_of(
     }
 }
 
-/// The pages of the docs by category, with a search over every page and section that takes their
-/// place while words are typed.
 #[component]
 pub fn DocsNav(
     search_id: String,
     #[prop(into)] query: Signal<String>,
-    /// The page on screen, none while the docs home is.
-    #[prop(into)]
-    page_id: Signal<Option<PageId>>,
+    #[prop(into)] page_id: Signal<Option<PageId>>,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
     on_search: Callback<String>,
     on_enter: Callback<()>,

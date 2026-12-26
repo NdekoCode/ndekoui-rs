@@ -1,6 +1,3 @@
-//! The canvas of a background: its 2D context sized for the screen, and
-//! the colours it reads from its own computed style.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -12,22 +9,18 @@ use leptos::web_sys::{
     HtmlCanvasElement, MediaQueryList, MutationObserver, MutationObserverInit, ResizeObserver,
 };
 
-/// A backing store above two device pixels a point costs four times the
-/// fill for a picture nobody sees sharper.
 const MAX_PIXEL_RATIO: f64 = 2.0;
 
 const DARK_SCHEME: &str = "(prefers-color-scheme: dark)";
 
 const TRANSPARENT: &str = "transparent";
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Calls `function` on `object` with numbers.
 fn call_with(function: &Function, object: &JsValue, values: &[f64]) {
     let arguments = Array::new();
     for value in values {
@@ -42,8 +35,6 @@ fn set_property(object: &JsValue, name: &str, value: &JsValue) {
     let _ = Reflect::set(object, &key, value);
 }
 
-/// A canvas's 2D context, reached through its methods by name, as the
-/// crates bind no canvas drawing.
 pub struct Pen {
     context: JsValue,
     set_transform: Function,
@@ -107,7 +98,6 @@ impl Pen {
         set_property(&self.context, "lineJoin", &value);
     }
 
-    /// Draws in points: one unit is `ratio` device pixels.
     fn scale_to(&self, ratio: f64) {
         let values = [ratio, 0.0, 0.0, ratio, 0.0, 0.0];
         call_with(&self.set_transform, &self.context, &values);
@@ -156,24 +146,17 @@ impl Pen {
 pub struct Surface {
     pub canvas: HtmlCanvasElement,
     pub pen: Pen,
-    /// The box of the canvas in CSS pixels: one unit drawn is one of them,
-    /// whatever the screen.
     pub width: f64,
     pub height: f64,
     pub pixel_ratio: f64,
 }
 
-/// The colours a background draws with.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Inks {
-    /// The hue of the background, resolved by the browser for the current
-    /// theme.
     pub hue: String,
-    /// The neutral of lines: the foreground of the theme.
     pub line: String,
 }
 
-/// No colour yet: nothing drawn shows until the canvas is read.
 impl Default for Inks {
     fn default() -> Self {
         Self {
@@ -207,8 +190,6 @@ fn pixel_ratio_of() -> f64 {
     known_ratio.min(MAX_PIXEL_RATIO)
 }
 
-/// Sizes the backing store to the box of the canvas and to the screen. It
-/// also wipes the canvas.
 pub fn fit_surface(surface: &mut Surface) {
     let pixel_ratio = pixel_ratio_of();
     let width = f64::from(surface.canvas.client_width());
@@ -242,10 +223,6 @@ pub fn wipe_surface(surface: &Surface) {
         .clear_rect(0.0, 0.0, surface.width, surface.height);
 }
 
-/// A canvas cannot take a colour from a class, so it reads its colours from
-/// its own computed style, where the browser has already resolved the
-/// tokens for the current theme. The hue rides on `color` and the neutral
-/// of lines on `text-decoration-color`, which paints nothing on a canvas.
 pub fn inks_of(canvas: &HtmlCanvasElement) -> Inks {
     let style = window().get_computed_style(canvas).ok().flatten();
     let Some(style) = style else {
@@ -279,8 +256,6 @@ fn theme_watch() -> MutationObserverInit {
 
 type SharedQuery = Rc<RefCell<Option<MediaQueryList>>>;
 
-/// The query names one density: once the screen has left it, a new query
-/// watches the next one, with the same handler.
 fn density_changed(density: &SharedQuery, on_resize: &dyn Fn()) {
     let query = density_query_of();
     let fresh = query_of(&query);
@@ -296,8 +271,6 @@ fn density_changed(density: &SharedQuery, on_resize: &dyn Fn()) {
     on_resize();
 }
 
-/// Watches the box of a canvas, the density of the screen and the theme of
-/// the page until it is dropped.
 pub struct SurfaceWatch {
     size: ResizeObserver,
     theme: MutationObserver,
@@ -323,9 +296,6 @@ impl Drop for SurfaceWatch {
     }
 }
 
-/// Calls `on_resize` when the box of the canvas or the density of the
-/// screen changes, and `on_theme` when the page may have changed theme: a
-/// class or an attribute on the root or the body, or the system setting.
 pub fn watch_surface(
     canvas: &HtmlCanvasElement,
     on_resize: Rc<dyn Fn()>,

@@ -1,9 +1,5 @@
-//! Line diffs of two texts, as the review group's `diff`: the longest
-//! common run of lines decides what stays, the rest is removed or added.
-
 use std::collections::HashMap;
 
-/// What happened to a line between the two versions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LineKind {
     Same,
@@ -11,7 +7,6 @@ pub enum LineKind {
     Removed,
 }
 
-/// One line of a diff, with its number in each version that holds it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DiffLine {
     pub key: String,
@@ -21,21 +16,18 @@ pub struct DiffLine {
     pub new_number: Option<usize>,
 }
 
-/// A run of words in a changed line, marked when the other version lacks it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WordPiece {
     pub text: String,
     pub is_changed: bool,
 }
 
-/// The words of a changed line in each version.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WordDiff {
     pub before: Vec<WordPiece>,
     pub after: Vec<WordPiece>,
 }
 
-/// Whether a block shows its lines or folds them behind a count.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BlockKind {
     Hunk,
@@ -49,7 +41,6 @@ pub struct DiffBlock {
     pub lines: Vec<DiffLine>,
 }
 
-/// How many lines a diff adds and removes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChangeCounts {
     pub additions: usize,
@@ -69,7 +60,6 @@ fn empty_table(rows: usize, columns: usize) -> Vec<Vec<usize>> {
     vec![row; rows + 1]
 }
 
-/// Lengths of the longest common runs from each pair of positions to the end.
 fn common_lengths<T: PartialEq>(before: &[T], after: &[T]) -> Vec<Vec<usize>> {
     let mut table = empty_table(before.len(), after.len());
     for (row, old) in before.iter().enumerate().rev() {
@@ -166,7 +156,6 @@ pub fn line_diff_of(before: &[&str], after: &[&str]) -> Vec<DiffLine> {
     lines
 }
 
-/// The runs of spaces and of other characters of a text, in order.
 fn tokens_of(text: &str) -> Vec<&str> {
     let mut tokens = Vec::new();
     let mut start = 0;
@@ -231,7 +220,6 @@ pub fn word_diff_of(before: &str, after: &str) -> WordDiff {
     }
 }
 
-/// Pairs the removed and added lines of one change by position, both ways.
 fn settle(
     partners: &mut HashMap<String, DiffLine>,
     removed: &mut Vec<DiffLine>,
@@ -245,8 +233,6 @@ fn settle(
     }
 }
 
-/// Pairs each removed line with the added line in the same position of its
-/// change, both ways.
 pub fn partners_of(lines: &[DiffLine]) -> HashMap<String, DiffLine> {
     let mut partners = HashMap::new();
     let mut removed = Vec::new();
@@ -285,7 +271,6 @@ fn near_change_of(lines: &[DiffLine], context: usize) -> Vec<bool> {
     is_near
 }
 
-/// Adds a run to the hunk before it, or starts a hunk.
 fn append_hunk(blocks: &mut Vec<DiffBlock>, key: String, lines: Vec<DiffLine>) {
     let previous = blocks.last_mut();
     let previous_hunk = previous.filter(|block| block.kind == BlockKind::Hunk);
@@ -324,9 +309,6 @@ fn close_run(
     });
 }
 
-/// Changed lines with `context` lines around them become hunks; the
-/// unchanged runs between them fold, unless they are shorter than
-/// `min_fold`, which would hide less than the button that replaces them.
 pub fn blocks_of(lines: &[DiffLine], context: usize, min_fold: usize) -> Vec<DiffBlock> {
     let is_near = near_change_of(lines, context);
     let mut blocks = Vec::new();
@@ -355,8 +337,6 @@ fn count_of_kind(lines: &[DiffLine], kinds: &[LineKind]) -> usize {
         .count()
 }
 
-/// "@@ -12,4 +12,6 @@": where the hunk starts in each version and how many
-/// lines it covers there.
 pub fn hunk_header_of(lines: &[DiffLine]) -> String {
     let old_numbers = lines.iter().map(|line| line.old_number);
     let new_numbers = lines.iter().map(|line| line.new_number);

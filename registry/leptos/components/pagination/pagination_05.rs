@@ -19,7 +19,6 @@ fn href_of(page: i32) -> String {
     format!("#/page/{page}")
 }
 
-/// The page count on the left, Previous and Next on the right.
 #[component]
 pub fn Pagination05() -> impl IntoView {
     let page = RwSignal::new(FIRST_PAGE);

@@ -42,8 +42,6 @@ fn social_link_of(link: &SocialLink) -> impl IntoView + use<> {
     }
 }
 
-/// The mark and the copyright, one row of links and the social links, centred
-/// and stacked on phones.
 #[component]
 pub fn Footers02() -> impl IntoView {
     let links = LINKS.iter().map(link_of);

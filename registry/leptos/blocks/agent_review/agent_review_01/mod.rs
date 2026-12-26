@@ -26,7 +26,6 @@ use self::session::{
 };
 use self::timeline::{CoderTile, Timeline};
 
-/// Every word the status chip can show, so its width holds.
 const STATUS_LABELS: [&str; 4] = ["Planned", "In progress", "In review", "Merged"];
 
 fn status_word_of(status: IssueStatus) -> &'static str {
@@ -93,9 +92,6 @@ fn PropertyRow(label: &'static str, children: Children) -> impl IntoView {
     }
 }
 
-/// A task laid out like an issue: the status chip rolls from Planned to
-/// Merged while the activity grows, one approval starts the work, a failed
-/// check is re-run and Merge becomes Merging, then Merged.
 #[component]
 pub fn AgentReview01() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);

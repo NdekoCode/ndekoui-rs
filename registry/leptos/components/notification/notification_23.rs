@@ -150,8 +150,6 @@ fn faded_of(is_unread: bool) -> &'static str {
     "opacity-70"
 }
 
-/// One notification: opening it reads it, and its action marks it read or
-/// unread again.
 #[component]
 fn InboxRow(
     entry: InboxEntry,
@@ -221,7 +219,6 @@ fn InboxRow(
     }
 }
 
-/// An inbox whose unread count slides as notifications are read.
 #[component]
 pub fn Notification23() -> impl IntoView {
     let title_id = use_id();
@@ -264,7 +261,6 @@ pub fn Notification23() -> impl IntoView {
                 </Button>
             </header>
             <ul aria-label="Notifications" class="px-1.5 pb-1.5">
-                // The rows never change order, only their read state.
                 <For each=move || ENTRIES key=|entry| entry.id let:entry>
                     <InboxRow entry=entry entries=entries on_open=open on_toggle_read=toggle_read />
                 </For>

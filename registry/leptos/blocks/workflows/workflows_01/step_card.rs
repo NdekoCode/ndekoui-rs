@@ -19,8 +19,6 @@ use super::layout::{Point, StepPlace};
 use super::session::BuilderAction;
 use super::step_tile::StepTile;
 
-/// What a held wire makes of a step: where it leaves, a step it may land on, the one it is over,
-/// or one it cannot reach.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Aim {
     Idle,
@@ -82,7 +80,6 @@ fn lifted_layer_of(is_lifted: bool) -> &'static str {
     ""
 }
 
-/// Stripe · Account created: what the step is set to, in one line.
 fn detail_of(step: &Step) -> String {
     let mut parts = Vec::new();
     for spec in fields_of(step.kind) {
@@ -120,7 +117,6 @@ fn problems_word_of(problems: &[Problem]) -> String {
     format!("{} problems: {}.", lines.len(), lines.join(", "))
 }
 
-/// The step said in full, since its place and its wires are only drawn.
 fn spoken_of(step: &Step, lines: &[OutputLine], problems: &[Problem]) -> String {
     let leads: Vec<String> = lines.iter().map(lead_word_of).collect();
     let kind = kind_word_of(step.kind);
@@ -160,7 +156,6 @@ fn output_dot_of(is_held: bool, is_wired: bool) -> &'static str {
     DOT_FREE
 }
 
-/// A port sits on the edge of its card, in a square large enough for a finger.
 fn port_style_of(port: Point, place: &StepPlace) -> String {
     let x = port.x - place.rect.x - 12.0;
     let y = port.y - place.rect.y - 12.0;
@@ -215,7 +210,6 @@ fn target_name_of(targets: &[Step], id: &'static str) -> String {
     shown_name_of(target).to_string()
 }
 
-/// One way out of the step in its menu: the steps it may lead to, or nothing.
 #[component]
 fn MenuSection(
     output: OutputId,
@@ -259,7 +253,6 @@ fn MenuSection(
     }
 }
 
-/// Connecting without dragging: every way out of the step, with the steps it may lead to.
 #[component]
 fn StepMenu(
     step: Signal<Step>,
@@ -313,18 +306,12 @@ fn StepMenu(
     }
 }
 
-/// One step of the flow on the canvas: its card, which opens it in the inspector, its menu and
-/// its ports. `is_open` says the inspector shows it, `is_lifted` that a pointer is moving it along
-/// the grid, and `held_output` the output a wire is held out of, by a pointer or by the
-/// demonstration.
 #[component]
 pub fn StepCard(
     #[prop(into)] step: Signal<Step>,
     #[prop(into)] place: Signal<StepPlace>,
     graph: Signal<Graph>,
-    /// The problems of this step alone.
-    #[prop(into)]
-    problems: Signal<Vec<Problem>>,
+    #[prop(into)] problems: Signal<Vec<Problem>>,
     #[prop(into)] aim: Signal<Aim>,
     #[prop(into)] is_selected: Signal<bool>,
     #[prop(into)] is_open: Signal<bool>,

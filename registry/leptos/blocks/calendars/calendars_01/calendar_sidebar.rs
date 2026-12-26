@@ -1,5 +1,3 @@
-//! New event, a month that moves the main calendar, and the calendars that filter it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::date::CalendarDate;
 use ndekoui_leptos::icons::PlusIcon;
@@ -27,7 +25,6 @@ fn exit_transition_of(should_reduce_motion: bool) -> Transition {
     FADE_OUT
 }
 
-/// "Show all" fades in and out; with reduced motion it leaves at once.
 fn show_all_fade_of(should_reduce_motion: bool) -> PresenceMotion {
     PresenceMotion {
         initial: Target {
@@ -49,7 +46,6 @@ fn show_all_fade_of(should_reduce_motion: bool) -> PresenceMotion {
     }
 }
 
-/// The checkbox takes the colour of its calendar instead of the brand fill.
 fn calendar_tint_of(color: EventColor) -> String {
     format!("--primary:var(--{})", color.token())
 }
@@ -58,7 +54,6 @@ fn is_calendar_shown(hidden_colors: &[EventColor], color: EventColor) -> bool {
     !hidden_colors.contains(&color)
 }
 
-/// One calendar: a checkbox in its colour and its name.
 #[component]
 fn CalendarRow(
     calendar: &'static EventColorOption,
@@ -80,7 +75,6 @@ fn CalendarRow(
     }
 }
 
-/// The calendars that filter the events, and "Show all" while one is hidden.
 #[component]
 fn CalendarList(
     calendars: &'static [EventColorOption],
@@ -93,7 +87,6 @@ fn CalendarList(
     let has_hidden = Signal::derive(move || hidden_colors.with(|hidden| !hidden.is_empty()));
     let fade = Signal::derive(move || show_all_fade_of(should_reduce_motion.get()));
     let show_all = use_presence(has_hidden, fade);
-    // Built lazily, inside the list, so each row sees its parents.
     let rows = move || {
         calendars
             .iter()
@@ -129,7 +122,6 @@ fn CalendarList(
     }
 }
 
-/// New event, a month that moves the main calendar, and the calendars that filter it.
 #[component]
 pub fn CalendarSidebar(
     #[prop(into)] events: Signal<Vec<CalendarEvent>>,

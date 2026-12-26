@@ -28,7 +28,6 @@ pub enum RowStatus {
     Waiting,
 }
 
-/// A session in the list.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SessionRow {
     pub id: &'static str,
@@ -52,8 +51,6 @@ fn live_status_of(state: &WorkspaceState) -> Option<RowStatus> {
     }
 }
 
-/// The session the person works in sits first of its day: a new one, then
-/// the one that holds the run, then the older ones.
 pub fn rows_of(state: &WorkspaceState) -> Vec<SessionRow> {
     let mut rows = Vec::new();
     if let Some(first) = state.new_lines.first() {
@@ -99,8 +96,6 @@ fn matches_query(title: &str, query: &str) -> bool {
     lowered.contains(&needle)
 }
 
-/// The title cut around the first match: before, the match, after. None
-/// when nothing matches.
 fn split_on_match<'a>(title: &'a str, query: &str) -> Option<(&'a str, &'a str, &'a str)> {
     let needle = needle_of(query);
     if needle.is_empty() {
@@ -183,8 +178,6 @@ fn live_row_in(rows: &[SessionRow], id: &str) -> Option<SessionRow> {
     found.cloned()
 }
 
-/// A session of the list. It reads its row live, so a status that changes
-/// shows without the row coming back.
 #[component]
 fn SessionButton(
     first: SessionRow,
@@ -228,7 +221,6 @@ fn SessionButton(
     }
 }
 
-/// The sessions of one day, hidden while the search leaves none of them.
 #[component]
 fn DaySection(
     day: Day,
@@ -271,8 +263,6 @@ fn DaySection(
     }
 }
 
-/// The first Escape empties the field. A second one is left to the sheet,
-/// which closes.
 #[component]
 fn SearchField(value: Signal<String>, on_change: Callback<String>) -> impl IntoView {
     let has_query = move || value.with(|text| !text.is_empty());
@@ -315,7 +305,6 @@ fn SearchField(value: Signal<String>, on_change: Callback<String>) -> impl IntoV
     }
 }
 
-/// The brand, New session, the search and the sessions grouped by day.
 #[component]
 pub fn SessionsSidebar(
     #[prop(into)] rows: Signal<Vec<SessionRow>>,

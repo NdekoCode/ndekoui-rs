@@ -34,8 +34,6 @@ const FADE_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The items the list draws: the current ones, or the last ones once the
-/// list leaves empty, as React keeps a leaving child's last render.
 fn kept_items_of(current: Vec<InboxItem>, previous: Option<&Vec<InboxItem>>) -> Vec<InboxItem> {
     if !current.is_empty() {
         return current;
@@ -60,9 +58,6 @@ fn inbox_empty() -> impl IntoView {
     }
 }
 
-/// The notifications, each row folding open or closed as it arrives or
-/// is archived; or, once none is left, the empty state. The two fade into
-/// each other in place.
 #[component]
 fn InboxPane(
     has_items: bool,
@@ -110,8 +105,6 @@ fn InboxPane(
     .into_any()
 }
 
-/// The notifications of the inbox, easing to the height of the list or of
-/// the empty state that takes its place once all is archived.
 #[component]
 pub fn InboxList(
     #[prop(into)] items: Signal<Vec<InboxItem>>,

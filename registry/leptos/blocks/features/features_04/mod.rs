@@ -42,9 +42,6 @@ fn spoken_line_of(state: &RunState) -> String {
     "".to_string()
 }
 
-/// Five tiles of one agent run, each the working control: a prompt with a
-/// status tray, a plan that ticks, an approval that waits for you, a context
-/// ring that fills and a cost that rolls.
 #[component]
 pub fn Features04() -> impl IntoView {
     let session = use_session::<leptos::html::Div, _, _>(SessionConfig::new(

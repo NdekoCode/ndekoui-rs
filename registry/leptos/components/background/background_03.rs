@@ -14,8 +14,6 @@ use super::parts::surface::{Inks, Pen, Surface, wipe_surface};
 use crate::components::hooks::use_autoplay::{AutoplayOptions, AutoplayStep, use_autoplay};
 use crate::components::ui::segments::{Segment, Segments};
 
-/// How the light moves: a glow that follows the pointer, a light that
-/// rises from the bottom edge, or noise that flows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum DitherMode {
     Pointer,
@@ -27,29 +25,20 @@ const DEFAULT_CELL: f64 = 6.0;
 
 const MIN_CELL: f64 = 4.0;
 
-/// The 4 by 4 ordered dither: the rank at which each cell of a tile lights
-/// up as the light grows.
 const BAYER: [f64; 16] = [
     0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0,
 ];
 
 const BAYER_SIDE: usize = 4;
 
-/// A dot takes a third of its cell, and never less than two pixels.
 const DOT_SHARE: f64 = 3.0;
 
 const MIN_DOT: f64 = 2.0;
 
-/// Dots are small and stay a tint: text sits above them and must stay easy
-/// to read.
 const DOT_ALPHA: f64 = 0.6;
 
-/// The light never fills every cell: a few dots stay dark even at its
-/// heart, so it keeps a grain.
 const PEAK: f64 = 0.92;
 
-/// Seconds for a cell to follow the light most of the way: a change of
-/// mode fades instead of cutting.
 const CELL_EASE_S: f64 = 0.2;
 
 const SETTLED: f64 = 0.004;
@@ -62,8 +51,6 @@ const LIGHT_EASE_S: f64 = 0.3;
 
 const LIGHT_HOME_PX: f64 = 0.5;
 
-/// Without a pointer the light walks a slow loop, so the piece shows what
-/// it does by itself.
 const WALK_ACROSS: f64 = 0.3;
 
 const WALK_DOWN: f64 = 0.22;
@@ -74,7 +61,6 @@ const WALK_DOWN_SPEED: f64 = 0.47;
 
 const WALK_DOWN_PHASE: f64 = 1.3;
 
-/// The share of the height the horizon light fills once it has risen.
 const HORIZON_SHARE: f64 = 0.52;
 
 const HORIZON_RISE_S: f64 = 0.9;
@@ -83,8 +69,6 @@ const HORIZON_BREATH: f64 = 0.04;
 
 const HORIZON_BREATH_SPEED: f64 = 0.5;
 
-/// The share of the height over which the light grows from nothing to its
-/// peak, below the horizon.
 const HORIZON_SPAN_SHARE: f64 = 0.44;
 
 const SWELL_PX: f64 = 12.0;
@@ -95,14 +79,10 @@ const SWELL_SPEED: f64 = 0.6;
 
 #[derive(Clone, Copy)]
 struct Wave {
-    /// Radians a pixel: how tight the wave is.
     wave: f64,
-    /// Radians a second: how fast it travels, and which way.
     speed: f64,
 }
 
-/// Four travelling waves add up to the noise: across, down and along both
-/// diagonals.
 const NOISE_ACROSS: Wave = Wave {
     wave: 0.021,
     speed: 0.42,
@@ -125,12 +105,10 @@ const NOISE_RISING: Wave = Wave {
 
 const NOISE_GAIN: f64 = 0.21;
 
-/// Where the light rests in the still picture, across and down the box.
 const STILL_AT: Point = Point { x: 0.5, y: 0.42 };
 
 const STILL_CLOCK: f64 = 2.4;
 
-/// The light and the dots that draw it.
 struct Dither {
     cell: f64,
     dot: f64,
@@ -142,11 +120,8 @@ struct Dither {
     rows: usize,
     width: f64,
     height: f64,
-    /// The light each cell should show, and the light it shows now on its
-    /// way there.
     target: Vec<f64>,
     shown: Vec<f64>,
-    /// What is on the canvas: true where a dot is drawn.
     lit: Vec<bool>,
     clock: f64,
     light: Point,
@@ -202,14 +177,12 @@ fn dither_of(size: f64) -> Dither {
     }
 }
 
-/// The middle of a cell, counted in cells from the edge of the box.
 fn centre_of(cell: f64, cells: usize) -> f64 {
     let start = cells as f64 * cell;
     let half = cell / 2.0;
     start + half
 }
 
-/// A share of the box that swings around its middle as the clock runs.
 fn swing_of(clock: f64, speed: f64, phase: f64, reach: f64) -> f64 {
     let turned = clock * speed;
     let turn = turned + phase;
@@ -249,7 +222,6 @@ fn glow_of(squared: f64) -> f64 {
     soft * PEAK
 }
 
-/// A light around one point, falling off to nothing at its reach.
 fn aim_pointer(field: &mut Dither) {
     let mut index = 0;
     for row in 0..field.rows {
@@ -267,8 +239,6 @@ fn aim_pointer(field: &mut Dither) {
     }
 }
 
-/// Where the horizon stands now, in pixels from the top: it rises once,
-/// then breathes.
 fn horizon_of(field: &Dither) -> f64 {
     let breath_turn = field.clock * HORIZON_BREATH_SPEED;
     let swing = breath_turn.sin();
@@ -279,8 +249,6 @@ fn horizon_of(field: &Dither) -> f64 {
     field.height * empty
 }
 
-/// A light that rises from the bottom edge. Its upper edge swells along
-/// the width.
 fn aim_horizon(field: &mut Dither) {
     let level = horizon_of(field);
     let span = field.height * HORIZON_SPAN_SHARE;
@@ -305,8 +273,6 @@ fn aim_horizon(field: &mut Dither) {
     }
 }
 
-/// One wave, worked out once for every row, column or diagonal it
-/// crosses.
 fn fill_band(band: &mut [f64], clock: f64, cell: f64, first_cell: f64, wave: Wave) {
     let drift = clock * wave.speed;
     let turn_per_cell = cell * wave.wave;
@@ -318,9 +284,6 @@ fn fill_band(band: &mut [f64], clock: f64, cell: f64, first_cell: f64, wave: Wav
     }
 }
 
-/// Four waves that travel across, down and along both diagonals. Each
-/// depends on one number a cell, so a cell only adds four numbers that
-/// were worked out once a row, a column or a diagonal.
 fn aim_noise(field: &mut Dither) {
     let clock = field.clock;
     let cell = field.cell;
@@ -370,8 +333,6 @@ fn dot_on(pen: &Pen, field: &Dither, column: usize, row: usize) {
     pen.fill_rect(x, y, field.dot, field.dot);
 }
 
-/// The whole cell is wiped, not the dot alone: on a screen of uneven
-/// density a dot leaves a rim.
 fn dot_off(pen: &Pen, field: &Dither, column: usize, row: usize) {
     let x = column as f64 * field.cell;
     let y = row as f64 * field.cell;
@@ -386,9 +347,6 @@ fn is_lit_at(field: &Dither, index: usize, column: usize, row: usize) -> bool {
     field.shown[index] > threshold_of(rank)
 }
 
-/// Every cell eases towards its light, and only a dot that crosses its
-/// threshold is drawn or wiped. It answers whether any cell is still on its
-/// way.
 fn ease_cells(field: &mut Dither, surface: &Surface, share: f64) -> bool {
     let pen = &surface.pen;
     let mut is_easing = false;
@@ -438,8 +396,6 @@ fn draw_dots(field: &mut Dither, surface: &Surface) {
     }
 }
 
-/// The still picture of the current mode: the light at rest, every cell
-/// already where it is going.
 fn pose_still(field: &mut Dither) {
     field.clock = STILL_CLOCK;
     field.horizon_rise = 1.0;
@@ -474,8 +430,6 @@ fn lay_cells(field: &mut Dither, surface: &Surface, is_still: bool) {
     field.shown.clone_from(&field.target);
 }
 
-/// The light eases after its goal. It answers whether it is still on its
-/// way.
 fn move_light(field: &mut Dither, seconds: f64) -> bool {
     let goal = goal_of(field);
     let share = share_of(seconds, LIGHT_EASE_S);
@@ -487,8 +441,6 @@ fn move_light(field: &mut Dither, seconds: f64) -> bool {
     distance > LIGHT_HOME_PX
 }
 
-/// The horizon and the noise never rest. The pointer light rests once it
-/// has reached a pointer that stays still.
 fn step_dots(field: &mut Dither, surface: &Surface, seconds: f64) -> f64 {
     if field.is_still {
         return AT_REST;
@@ -584,12 +536,8 @@ fn segments() -> Vec<Segment> {
     Vec::from(segments)
 }
 
-/// Long enough to see a mode move before the demonstration shows the next
-/// one.
 const MODE_HOLD_MS: f64 = 5200.0;
 
-/// One light drawn in dots, with the three ways it moves to pick from. The
-/// band shows each in turn while nobody picks one.
 #[component]
 pub fn Background03() -> impl IntoView {
     let mode = RwSignal::new(DitherMode::Pointer);
@@ -619,33 +567,17 @@ pub fn Background03() -> impl IntoView {
     }
 }
 
-/// A soft light drawn as crisp dots: a 4 by 4 ordered dither of a light
-/// field, on one canvas. Each frame only draws or wipes the dots that cross
-/// their threshold. It fills its parent, which must be positioned. Under
-/// reduced motion the light stands still.
 #[component]
 fn DitherLight(
     #[prop(into, optional)] class: MaybeProp<String>,
-    /// Any colour token, such as `var(--primary)` or `var(--series-2)`. The
-    /// dots wear it.
-    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))]
-    hue: Signal<String>,
-    /// A glow that follows the pointer, a light that rises from the bottom
-    /// edge, or noise that flows.
-    #[prop(into, default = Signal::stored(DitherMode::Pointer))]
-    mode: Signal<DitherMode>,
-    /// The side of a dither cell, in pixels.
-    #[prop(default = DEFAULT_CELL)]
-    size: f64,
-    /// In `Pointer` mode the glow follows the pointer. Without it, the glow
-    /// walks by itself.
-    #[prop(default = true)]
-    interactive: bool,
+    #[prop(into, default = Signal::stored(DEFAULT_HUE.to_string()))] hue: Signal<String>,
+    #[prop(into, default = Signal::stored(DitherMode::Pointer))] mode: Signal<DitherMode>,
+    #[prop(default = DEFAULT_CELL)] size: f64,
+    #[prop(default = true)] interactive: bool,
 ) -> impl IntoView {
     let dither = Rc::new(RefCell::new(dither_of(size)));
     let scene: SharedScene = dither.clone();
     let stage = use_stage_handle();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let shown = mode.get();
         dither.borrow_mut().set_mode(shown);

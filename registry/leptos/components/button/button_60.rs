@@ -147,8 +147,6 @@ fn shown_text(text: &'static str) -> Option<&'static str> {
     Some(text)
 }
 
-/// The label and icon morph from publish to publishing to published, and the
-/// width follows.
 #[component]
 pub fn Button60() -> impl IntoView {
     let status: RwSignal<PublishStatus> = RwSignal::new(PublishStatus::Idle);
@@ -216,7 +214,6 @@ pub fn Button60() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     status: PublishStatus,
@@ -232,7 +229,6 @@ fn SwapRow(
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow2(
     status: PublishStatus,

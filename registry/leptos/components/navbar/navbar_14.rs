@@ -35,8 +35,6 @@ const LINKS: [NavLinkItem; 4] = [
     },
 ];
 
-/// A team switcher, centred icon links named by a gliding tooltip, then a
-/// post button, notifications and the account.
 #[component]
 pub fn Navbar14() -> impl IntoView {
     let (active_label, navigate) = use_active_link("");

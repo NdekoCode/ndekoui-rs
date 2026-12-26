@@ -87,7 +87,6 @@ fn text_when(is_shown: bool, text: &'static str) -> Option<&'static str> {
     None
 }
 
-/// The search icon turns into a spinner while results load.
 #[component]
 pub fn Input27() -> impl IntoView {
     let query = RwSignal::new("".to_string());
@@ -140,7 +139,6 @@ pub fn Input27() -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

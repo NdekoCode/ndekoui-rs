@@ -38,8 +38,6 @@ const RELEASE: [Milestone; 4] = [
 
 const DONE_COUNT: u32 = 3;
 
-/// From 448px of its own width the piece gives the dates a column: each
-/// row moves over and its date hangs to the left of the rail.
 const ROW_BESIDE_ITS_DATE: &str = "@md:group-data-[orientation=vertical]/timeline:ms-36";
 
 const DATE_IN_THE_COLUMN: &str =
@@ -75,8 +73,6 @@ fn milestone_of(milestone: &'static Milestone, step: u32) -> impl IntoView + use
     }
 }
 
-/// A release plan whose dates hang in a column beside the rail once the
-/// piece is wide enough, three milestones done.
 #[component]
 pub fn Timeline02() -> impl IntoView {
     let milestones = move || {

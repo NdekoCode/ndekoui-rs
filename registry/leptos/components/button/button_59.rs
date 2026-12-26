@@ -10,14 +10,12 @@ use ndekoui_leptos::{cn, use_prefers_reduced_motion};
 
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// Where the fill grows from, as CSS lengths.
 #[derive(Clone, PartialEq)]
 struct FillOrigin {
     x: String,
     y: String,
 }
 
-/// What the button shows for one state.
 struct FollowLabel {
     icon: Icon,
     label: &'static str,
@@ -88,7 +86,6 @@ const FOLLOW: FollowLabel = FollowLabel {
     label: "Follow",
 };
 
-/// The middle of the button, where a key press grows the fill from.
 fn centre() -> FillOrigin {
     FillOrigin {
         x: "50%".to_string(),
@@ -136,8 +133,6 @@ fn fill_style_of(is_following: bool, origin: &FillOrigin, should_reduce_motion: 
     format!("clip-path:circle({radius} at {} {})", origin.x, origin.y)
 }
 
-/// Where the press landed inside the button, or its middle for a key
-/// press, which reports no click count.
 fn press_origin_of(event: &ev::MouseEvent) -> FillOrigin {
     let is_keyboard_click = event.detail() == 0;
     if is_keyboard_click {
@@ -157,8 +152,6 @@ fn press_origin_of(event: &ev::MouseEvent) -> FillOrigin {
     }
 }
 
-/// The label and its icon, swapped with a blur as the state changes, over
-/// an invisible copy of the widest label that keeps the width.
 #[component]
 fn FollowContent(is_following: Signal<bool>, variants: Signal<PresenceMotion>) -> impl IntoView {
     let swap = use_swap(is_following, |is_following: &bool| *is_following);
@@ -175,7 +168,6 @@ fn FollowContent(is_following: Signal<bool>, variants: Signal<PresenceMotion>) -
     }
 }
 
-/// One state's label, entering and leaving its place.
 #[component]
 fn SwapContent(
     is_following: bool,
@@ -193,7 +185,6 @@ fn SwapContent(
     }
 }
 
-/// A follow button whose fill grows from the point of the press.
 #[component]
 pub fn Button59() -> impl IntoView {
     let is_following = RwSignal::new(false);

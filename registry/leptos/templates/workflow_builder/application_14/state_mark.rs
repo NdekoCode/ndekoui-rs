@@ -11,14 +11,11 @@ use super::run::{StepRun, StepStatus};
 
 const TURNING_GLYPH: &str = "text-primary-ink size-4";
 
-/// Where the mark starts, as motion writes `rotate: 0` before it plays.
 const TURN_START: &str = "transform:none";
 
-/// One turn in 0.8s along `EASE_IN_OUT_STRONG`.
 const ONE_TURN: &str =
     "transform:rotate(360deg);transition:transform 0.8s cubic-bezier(0.77, 0, 0.175, 1)";
 
-/// `STATUS_WORD[status]`.
 fn status_word_of(status: StepStatus) -> &'static str {
     match status {
         StepStatus::Running => "running",
@@ -31,7 +28,6 @@ fn status_word_of(status: StepStatus) -> &'static str {
     }
 }
 
-/// The status as ndekoui writes it, the key the glyph swaps on.
 fn status_key_of(status: Option<StepStatus>) -> &'static str {
     let Some(status) = status else {
         return "";
@@ -54,14 +50,10 @@ fn turn_style_of(is_turned: bool) -> &'static str {
     TURN_START
 }
 
-/// The mark turns once when a step starts, then holds still: nothing keeps spinning while a step
-/// only waits to end.
 #[component]
 fn TurningMark() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_turned = RwSignal::new(false);
-    // Effects run after mount, and never on the server. The second frame lets the page draw the
-    // start before the turn.
     Effect::new(move |_| {
         request_animation_frame(move || {
             request_animation_frame(move || is_turned.set(true));
@@ -105,7 +97,6 @@ fn glyph_view_of(status: Option<StepStatus>) -> AnyView {
     }
 }
 
-/// A step that is done shows how long it took, one that was left out says so.
 fn caption_of(step_run: &StepRun) -> Option<String> {
     if step_run.status == StepStatus::Skipped {
         return Some("Skipped".to_string());
@@ -137,7 +128,6 @@ fn caption_view_of(caption: Option<String>) -> Option<AnyView> {
     Some(view.into_any())
 }
 
-/// Drawn for the eye only: the button of the step says the same state in words.
 #[component]
 pub fn StateMark(#[prop(into)] step_run: Signal<Option<StepRun>>) -> impl IntoView {
     let has_run = Memo::new(move |_| step_run.with(Option::is_some));
@@ -168,7 +158,6 @@ fn timed_word_of(word: &str, ms: f64) -> String {
     format!("{word} in {duration}")
 }
 
-/// The state of a step in words, for its button and the inspector.
 pub fn state_words_of<'a>(step_run: impl Into<Option<&'a StepRun>>) -> String {
     let Some(step_run) = step_run.into() else {
         return "not run yet".to_string();

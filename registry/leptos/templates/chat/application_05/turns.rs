@@ -19,7 +19,6 @@ fn is_settled_of(status: ReplyStatus) -> bool {
     is_done || is_stopped
 }
 
-/// What the reader asked, on the right, with the files they attached.
 #[component]
 pub fn UserMessage(turn: UserTurn) -> impl IntoView {
     let UserTurn {
@@ -41,8 +40,6 @@ pub fn UserMessage(turn: UserTurn) -> impl IntoView {
     }
 }
 
-/// The reply: thinking, then its words streaming in, then the settled text
-/// with its actions, and a note when it was stopped.
 #[component]
 pub fn AssistantMessage(
     #[prop(into)] turn: Signal<AssistantTurn>,

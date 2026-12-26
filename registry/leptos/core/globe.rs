@@ -1,8 +1,3 @@
-//! A globe of dots that a person turns, drawn with WebGL as the `cobe`
-//! library draws ndekoui's: the same shaders, dot map and buffers, reached
-//! by name since the crates bind no WebGL. cobe is MIT licensed, Copyright
-//! (c) 2021 Shu Ding.
-
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
@@ -27,15 +22,12 @@ use ndekoui_leptos::globe::{
 };
 use ndekoui_leptos::{cn, use_id, use_prefers_reduced_motion};
 
-/// Latitude, then longitude, in degrees.
 pub type GlobeLocation = (f64, f64);
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GlobeMarker {
     pub location: GlobeLocation,
-    /// `None` takes the globe's `marker_size`.
     pub size: Option<f64>,
-    /// Read to screen readers in the globe's hint.
     pub label: Option<String>,
 }
 
@@ -47,10 +39,8 @@ pub struct GlobeArc {
 
 const DEFAULT_MARKER_SIZE: f64 = 0.05;
 
-/// Seconds of one turn by itself.
 const DEFAULT_TURN_DURATION: f64 = 40.0;
 
-/// Degrees the globe leans towards the viewer when it mounts.
 const DEFAULT_TILT: f64 = 15.0;
 
 const ROOT_CLASS: &str = "relative aspect-square w-full max-w-[600px]";
@@ -59,10 +49,8 @@ const HOST_CLASS: &str = "focus-visible:outline-ring size-full cursor-grab touch
 
 const REVEAL_TRANSITION: &str = "opacity 600ms cubic-bezier(0.23, 1, 0.32, 1)";
 
-/// The attributes of the root element a change of theme rewrites.
 const THEME_ATTRIBUTES: [&str; 3] = ["class", "style", "data-theme"];
 
-/// cobe's names for the uniforms and attributes of its three programs.
 const SPHERE_UNIFORMS: [&str; 10] = ["t", "s", "k", "x", "v", "F", "w", "n", "y", "z"];
 
 const SPHERE_ATTRIBUTES: [&str; 1] = ["a"];
@@ -75,7 +63,6 @@ const ARC_UNIFORMS: [&str; 7] = ["y", "z", "g", "h", "x", "M", "A"];
 
 const ARC_ATTRIBUTES: [&str; 7] = ["k", "l", "m", "v", "w", "N", "O"];
 
-/// An attribute fed once a vertex, and one fed once an instance.
 const PER_VERTEX: f64 = 0.0;
 
 const PER_INSTANCE: f64 = 1.0;
@@ -84,15 +71,12 @@ fn number(value: f64) -> JsValue {
     JsValue::from_f64(value)
 }
 
-/// The method `name` of `object`, when it has one.
 fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
     found.dyn_into::<Function>().ok()
 }
 
-/// Calls the method `name` of `object`: `undefined` when it has none, or
-/// when it throws.
 fn call(object: &JsValue, name: &str, arguments: &[JsValue]) -> JsValue {
     let Some(method) = method_of(object, name) else {
         return JsValue::UNDEFINED;
@@ -124,7 +108,6 @@ fn rgb_value(color: Rgb) -> JsValue {
     channels.into()
 }
 
-/// What cobe asks of the context: see-through, without depth or stencil.
 fn context_options() -> JsValue {
     let options = Object::new();
     set_property(&options, "alpha", &JsValue::TRUE);
@@ -135,7 +118,6 @@ fn context_options() -> JsValue {
     options.into()
 }
 
-/// A WebGL 2 context, or a WebGL 1 one, and which.
 fn context_of(canvas: &HtmlCanvasElement) -> Option<(JsValue, bool)> {
     let options = context_options();
     let webgl2 = canvas.get_context_with_context_options("webgl2", &options);
@@ -155,13 +137,10 @@ fn angle_of(context: &JsValue, is_webgl2: bool) -> JsValue {
     call(context, "getExtension", &[name])
 }
 
-/// A WebGL context, reached through its methods and constants by name, as
-/// the crates bind no WebGL.
 #[derive(Clone)]
 struct Gl {
     context: JsValue,
     is_webgl2: bool,
-    /// `ANGLE_instanced_arrays`, which draws instances on WebGL 1.
     angle: JsValue,
 }
 
@@ -193,9 +172,6 @@ impl Gl {
         call(&self.angle, "vertexAttribDivisorANGLE", &arguments);
     }
 
-    /// Feeds the attribute at `location` from the bound buffer: `size`
-    /// floats, `offset` bytes into each `stride`. One the program lacks is
-    /// left alone.
     fn feed(&self, location: f64, size: f64, stride: f64, offset: f64, divisor: f64) {
         if location < 0.0 {
             return;
@@ -215,8 +191,6 @@ impl Gl {
         self.set_divisor(location, divisor);
     }
 
-    /// Draws `count` instances of `vertices` vertices, one by one where
-    /// nothing draws instances.
     fn draw_instances(&self, mode: &str, vertices: i32, count: usize) {
         let mode = self.constant(mode);
         let first = number(0.0);
@@ -265,7 +239,6 @@ impl Gl {
     }
 }
 
-/// Compiles one shader: `None`, deleted, when it does not compile.
 fn shader_of(gl: &Gl, kind: &str, source: &str) -> Option<JsValue> {
     let kind = gl.constant(kind);
     let shader = gl.call("createShader", &[kind]);
@@ -285,7 +258,6 @@ fn shader_of(gl: &Gl, kind: &str, source: &str) -> Option<JsValue> {
     None
 }
 
-/// Links a program: `None`, deleted, when it does not link.
 fn program_of(gl: &Gl, vertex: &str, fragment: &str) -> Option<JsValue> {
     let vertex_shader = shader_of(gl, "VERTEX_SHADER", vertex)?;
     let fragment_shader = shader_of(gl, "FRAGMENT_SHADER", fragment)?;
@@ -305,8 +277,6 @@ fn program_of(gl: &Gl, vertex: &str, fragment: &str) -> Option<JsValue> {
     Some(program)
 }
 
-/// A program, and where its uniforms and attributes are. An attribute the
-/// program lacks sits at -1.
 struct Pass<const UNIFORMS: usize, const ATTRIBUTES: usize> {
     program: JsValue,
     uniforms: [JsValue; UNIFORMS],
@@ -357,7 +327,6 @@ fn buffer_of(gl: &Gl, floats: &[f32]) -> JsValue {
     buffer
 }
 
-/// The dot map is read texel by texel, never blended between them.
 fn set_nearest(gl: &Gl) {
     let target = gl.constant("TEXTURE_2D");
     let nearest = gl.constant("NEAREST");
@@ -370,8 +339,6 @@ fn set_nearest(gl: &Gl) {
     gl.call("texParameteri", &[target, mag_filter, nearest]);
 }
 
-/// A texture of one black texel, until the dot map loads: a sea with no
-/// land.
 fn texture_of(gl: &Gl) -> JsValue {
     let texture = gl.call("createTexture", &[]);
     let target = gl.constant("TEXTURE_2D");
@@ -416,7 +383,6 @@ fn put_dot_map(gl: &Gl, texture: &JsValue, image: &JsValue) {
     gl.bind_texture(texture);
 }
 
-/// The dot map, put on the texture once it has loaded.
 struct DotMap {
     image: HtmlImageElement,
     _on_load: Closure<dyn FnMut()>,
@@ -451,8 +417,6 @@ fn size_canvas(canvas: &HtmlCanvasElement, side: f64, pixel_ratio: f64) {
     canvas.set_height(whole_pixels);
 }
 
-/// cobe's renderer, cut to what the globe asks of it: its markers and arcs
-/// take the globe's colours, and it has no offset or scale of its own.
 struct Renderer {
     gl: Gl,
     canvas: HtmlCanvasElement,
@@ -472,8 +436,6 @@ struct Renderer {
 }
 
 impl Renderer {
-    /// `None` when the canvas has no WebGL, or the sphere does not compile:
-    /// the globe then turns and draws nothing, as cobe does.
     fn new(
         canvas: HtmlCanvasElement,
         side: f64,
@@ -671,8 +633,6 @@ impl Drop for Renderer {
     }
 }
 
-/// The page's clock in milliseconds, as `performance.now()` reads it: the
-/// clock of animation frames.
 fn clock_now() -> f64 {
     let performance = window().performance();
     performance.map(|clock| clock.now()).unwrap_or_default()
@@ -692,7 +652,6 @@ fn side_of(host: &HtmlElement) -> f64 {
     width.max(1.0)
 }
 
-/// A 1 by 1 canvas that turns any CSS colour into its RGB bytes.
 fn color_probe() -> Option<JsValue> {
     let element = document().create_element("canvas").ok()?;
     let canvas: HtmlCanvasElement = element.unchecked_into();
@@ -710,7 +669,6 @@ fn channel_of(bytes: &[u8], index: usize) -> f64 {
     f64::from(byte) / 255.0
 }
 
-/// A colour the probe cannot read stays black.
 fn rgb_of_color(color: &str, probe: &JsValue) -> Rgb {
     let corner = [number(0.0), number(0.0), number(1.0), number(1.0)];
     call(probe, "clearRect", &corner);
@@ -735,8 +693,6 @@ fn token_rgb_of(styles: &CssStyleDeclaration, token: &str, probe: &JsValue) -> R
     rgb_of_color(color, probe)
 }
 
-/// cobe takes colours as RGB from 0 to 1, so the theme's tokens are read
-/// and turned on every change of theme.
 fn theme_colors_of(host: &HtmlElement) -> Option<GlobeColors> {
     let probe = color_probe()?;
     let styles = window().get_computed_style(host).ok().flatten()?;
@@ -748,7 +704,6 @@ fn theme_colors_of(host: &HtmlElement) -> Option<GlobeColors> {
     Some(colors)
 }
 
-/// What the props hand the globe.
 struct Settings {
     markers: Vec<GlobeMarker>,
     arcs: Vec<GlobeArc>,
@@ -758,7 +713,6 @@ struct Settings {
     reduced_motion: bool,
 }
 
-/// A marker as the renderer takes it: where, and how big.
 fn marker_entry_of(marker: &GlobeMarker, marker_size: f64) -> (GlobeLocation, f64) {
     let size = marker.size.unwrap_or(marker_size);
     (marker.location, size)
@@ -768,7 +722,6 @@ fn arc_entry_of(arc: &GlobeArc) -> (GlobeLocation, GlobeLocation) {
     (arc.from, arc.to)
 }
 
-/// How the globe turns between frames.
 struct Turning {
     motion: GlobeMotion,
     frame: Option<AnimationFrameRequestHandle>,
@@ -777,8 +730,6 @@ struct Turning {
     is_visible: bool,
 }
 
-/// React's controller: it turns the globe and draws it, and asks for frames
-/// only while it moves and shows.
 struct Controller {
     host: HtmlElement,
     canvas: HtmlCanvasElement,
@@ -986,8 +937,6 @@ fn hold(controller: &Rc<Controller>, is_held: bool) {
 
 type EntriesCallback = Closure<dyn FnMut(Array)>;
 
-/// One globe on its host, and the observers that follow its host. Dropping
-/// it ends everything it runs and takes its canvas away.
 struct GlobeWatch {
     controller: Rc<Controller>,
     visibility: IntersectionObserver,
@@ -1035,8 +984,6 @@ fn theme_watch_options() -> MutationObserverInit {
     options
 }
 
-/// Puts a globe in `host`, tilted by `tilt` radians, and follows the host's
-/// visibility, size and theme.
 fn mount_globe(host: HtmlElement, tilt: f64) -> Option<GlobeWatch> {
     let canvas = canvas_of(&host)?;
     let side = side_of(&host);
@@ -1102,7 +1049,6 @@ fn mount_globe(host: HtmlElement, tilt: f64) -> Option<GlobeWatch> {
 
 type StoredWatch = StoredValue<Option<GlobeWatch>, LocalStorage>;
 
-/// Runs `act` on the globe, once it is mounted.
 fn with_controller(watch: StoredWatch, act: impl FnOnce(&Rc<Controller>)) {
     let _ = watch.try_with_value(|mounted| {
         if let Some(mounted) = mounted {
@@ -1119,24 +1065,14 @@ fn labels_of(markers: &[GlobeMarker]) -> Vec<String> {
         .collect()
 }
 
-/// A globe of dots a person turns with the pointer or the arrow keys. It
-/// turns to `focus` and holds it there, draws `markers` and `arcs` in the
-/// theme's primary colour, and turns by itself when nothing holds it and
-/// `auto_rotate` lets it. Under reduced motion it jumps where it turns. The
-/// canvas is put in on the page, so the server draws its frame and its
-/// hint: what to do with it, and the labels of its markers.
 #[component]
 pub fn Globe(
     #[prop(into, optional)] markers: Signal<Vec<GlobeMarker>>,
     #[prop(into, optional)] arcs: Signal<Vec<GlobeArc>>,
     #[prop(into, optional)] focus: Signal<Option<GlobeLocation>>,
     #[prop(into, default = Signal::stored(true))] auto_rotate: Signal<bool>,
-    /// Seconds of one turn by itself.
-    #[prop(into, default = Signal::stored(DEFAULT_TURN_DURATION))]
-    turn_duration: Signal<f64>,
-    /// Degrees the globe leans towards the viewer, read once, when it mounts.
-    #[prop(default = DEFAULT_TILT)]
-    tilt: f64,
+    #[prop(into, default = Signal::stored(DEFAULT_TURN_DURATION))] turn_duration: Signal<f64>,
+    #[prop(default = DEFAULT_TILT)] tilt: f64,
     #[prop(into, default = Signal::stored(DEFAULT_MARKER_SIZE))] marker_size: Signal<f64>,
     #[prop(into, default = "Globe".into())] label: Signal<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -1154,9 +1090,6 @@ pub fn Globe(
         turn_duration: turn_duration.get_untracked(),
         reduced_motion: prefers_reduced_motion.get_untracked(),
     };
-    // Effects run after mount, and never on the server. The globe takes
-    // its settings and its focus as it mounts, whatever order the effects
-    // below run in.
     Effect::new(move |_| {
         let Some(loaded) = host.get() else {
             return;
@@ -1180,7 +1113,6 @@ pub fn Globe(
         };
         with_controller(watch, |controller| configure(controller, &settings));
     });
-    // As React's effect, the globe turns only when the place changes.
     Effect::new(move |previous: Option<Option<GlobeLocation>>| {
         let location = focus.get();
         let is_same = previous == Some(location);

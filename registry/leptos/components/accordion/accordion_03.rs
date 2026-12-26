@@ -45,7 +45,6 @@ fn question_of(question: &Question) -> impl IntoView + use<> {
     }
 }
 
-/// The chevron sits before the question and the answer lines up with the text.
 #[component]
 pub fn Accordion03() -> impl IntoView {
     let questions = move || {

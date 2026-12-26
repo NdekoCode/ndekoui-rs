@@ -1,6 +1,3 @@
-//! The keys of a list of options, each pressed down as a demonstration
-//! uses it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -27,16 +24,10 @@ fn pressed_of(is_pressed: bool) -> &'static str {
     ""
 }
 
-/// The keys that move, pick, jump and close, with the one a demonstration
-/// holds down shown pressed.
 #[component]
 pub fn ListKeys(
-    /// The key a demonstration is holding down.
-    #[prop(into)]
-    pressed: Signal<Option<ListKey>>,
-    /// Adds Tab, for a list that has groups to jump between.
-    #[prop(into, optional)]
-    has_groups: Signal<bool>,
+    #[prop(into)] pressed: Signal<Option<ListKey>>,
+    #[prop(into, optional)] has_groups: Signal<bool>,
     #[prop(default = "picks")] enter_label: &'static str,
     #[prop(optional)] class: &'static str,
 ) -> impl IntoView {

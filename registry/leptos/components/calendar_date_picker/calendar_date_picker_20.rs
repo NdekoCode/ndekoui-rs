@@ -10,7 +10,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A day the presets reach from today.
 struct Preset {
     label: &'static str,
     date_from: fn(CalendarDate) -> CalendarDate,
@@ -59,7 +58,6 @@ const PRESETS: [Preset; 5] = [
     },
 ];
 
-/// The day a single selection holds.
 fn day_of(selection: &DaySelection) -> Option<CalendarDate> {
     match selection {
         DaySelection::Single(day) => *day,
@@ -67,7 +65,6 @@ fn day_of(selection: &DaySelection) -> Option<CalendarDate> {
     }
 }
 
-/// A month to pick a past day, with presets that jump to a day before.
 #[component]
 pub fn CalendarDatePicker20() -> impl IntoView {
     let today = clock_today();

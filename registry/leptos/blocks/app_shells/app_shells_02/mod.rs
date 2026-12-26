@@ -159,7 +159,6 @@ fn is_typing_target(target: Option<EventTarget>) -> bool {
     is_field || element.is_content_editable()
 }
 
-/// Whether the key is ⌘K or Ctrl+K.
 fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -168,7 +167,6 @@ fn is_palette_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_k_key && has_modifier
 }
 
-/// Whether the key is a bare C, pressed outside a field.
 fn is_create_shortcut(event: &ev::KeyboardEvent) -> bool {
     let key = event.key();
     let lower_key = key.to_lowercase();
@@ -180,9 +178,6 @@ fn is_create_shortcut(event: &ev::KeyboardEvent) -> bool {
     is_bare_c && !is_typing
 }
 
-/// A workspace app whose sidebar collapses to a rail of icons, each naming itself in a
-/// tooltip, and every page in one rounded panel beside it. ⌘K opens the command palette and C
-/// makes a task.
 #[component]
 pub fn AppShells02() -> impl IntoView {
     let active_page_id = RwSignal::new(PageId::MyTasks);
@@ -222,7 +217,6 @@ pub fn AppShells02() -> impl IntoView {
         active_page_id.set(PageId::MyTasks);
     });
 
-    // Effects never run on the server, which has no window to listen on.
     Effect::new(move |_| {
         let shortcuts = window_event_listener(ev::keydown, move |event| {
             if is_palette_shortcut(&event) {
@@ -283,8 +277,6 @@ pub fn AppShells02() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let slide = use_layout_slide();
     let drawn_collapsed = RwSignal::new(is_sidebar_collapsed.get_untracked());
-    // Effects run after mount, and never on the server. The sidebar's controls are measured
-    // before the page shows the rail flipped, then slide to their new places.
     Effect::new(move |_| {
         let next = is_sidebar_collapsed.get();
         let is_drawn = drawn_collapsed.get_untracked() == next;

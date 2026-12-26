@@ -7,7 +7,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 };
 
-/// Each action leads with a muted icon.
 #[component]
 pub fn Dropdown03() -> impl IntoView {
     let class = cn(&[&button_variants(

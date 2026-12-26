@@ -11,8 +11,6 @@ const FORMULA_PREFIXES: [char; 4] = ['=', '+', '-', '@'];
 
 const CSV_TYPE: &str = "text/csv;charset=utf-8";
 
-/// Spreadsheet apps run a cell that starts with these characters as a
-/// formula.
 fn neutralized_cell_of(value: &str) -> String {
     let starts_like_formula = value.starts_with(FORMULA_PREFIXES);
     if starts_like_formula {
@@ -32,8 +30,6 @@ fn csv_line_of(row: &[String]) -> String {
     cells.join(",")
 }
 
-/// Figures leave as plain numbers, three decimals at most, so a
-/// spreadsheet can add them up.
 fn plain_of(cell: &PivotCell) -> String {
     let Some(value) = cell.value else {
         return String::new();
@@ -82,13 +78,11 @@ fn line_of(
     line
 }
 
-/// A sub-row is indented under its group, as it is on screen.
 fn label_of(label: &str, depth: usize) -> String {
     let indent = "  ".repeat(depth);
     format!("{indent}{label}")
 }
 
-/// The table as it is on screen: folded groups stay folded in the file.
 pub fn csv_rows_of(table: &PivotTable) -> Vec<Vec<String>> {
     let mut rows = vec![header_of(table)];
     for row in &table.rows {
@@ -106,7 +100,6 @@ pub fn csv_rows_of(table: &PivotTable) -> Vec<Vec<String>> {
     rows
 }
 
-/// `URL.createObjectURL(new Blob([text], { type }))`.
 fn csv_url_of(text: &str) -> Option<String> {
     let part = JsValue::from_str(text);
     let parts = Array::of1(&part);
@@ -116,8 +109,6 @@ fn csv_url_of(text: &str) -> Option<String> {
     Url::create_object_url_with_blob(&file).ok()
 }
 
-/// Builds the file in the browser and hands it to the download bar:
-/// nothing leaves the page.
 pub fn download_csv(file_name: &str, rows: &[Vec<String>]) {
     let lines: Vec<String> = rows.iter().map(|row| csv_line_of(row)).collect();
     let text = lines.join("\n");

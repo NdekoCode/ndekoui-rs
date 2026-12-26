@@ -38,7 +38,6 @@ fn ring_offset_of(done: usize, total: usize) -> String {
     number_text(offset)
 }
 
-/// A ring that fills as the child issues get done.
 #[component]
 fn ProgressRing(
     #[prop(into)] done: Signal<usize>,
@@ -108,8 +107,6 @@ fn child_in(items: &[ChildIssue], number: u32) -> Option<ChildIssue> {
     found.cloned()
 }
 
-/// The child as the list has it now, or as it last was while its row
-/// leaves.
 fn kept_child_of(
     found: Option<ChildIssue>,
     previous: Option<&ChildIssue>,
@@ -142,7 +139,6 @@ fn toggled_children(items: &[ChildIssue], number: u32) -> Vec<ChildIssue> {
     next
 }
 
-/// One child issue, whose glyph marks it done or reopens it.
 #[component]
 fn ChildRow(
     first: ChildIssue,
@@ -189,8 +185,6 @@ fn ChildRow(
     }
 }
 
-/// The list of child issues. It starts at rest each time it appears, as
-/// React's `AnimatePresence initial={false}` mounted with it.
 #[component]
 fn ChildList(items: Signal<Vec<ChildIssue>>, on_toggle: Callback<u32>) -> impl IntoView {
     let rows = use_presence_list(items, child_number_of, PresenceMode::Sync);
@@ -203,8 +197,6 @@ fn ChildList(items: Signal<Vec<ChildIssue>>, on_toggle: Callback<u32>) -> impl I
     }
 }
 
-/// The task's child issues, with their progress, a toggle on each and a
-/// row to add one.
 #[component]
 pub fn ChildIssues(
     #[prop(into)] items: Signal<Vec<ChildIssue>>,
@@ -220,7 +212,6 @@ pub fn ChildIssues(
     let done_value = Signal::derive(move || done_count.get() as f64);
     let total_value = Signal::derive(move || total.get() as f64);
     let spoken_count = move || spoken_count_of(done_count.get(), total.get());
-    // Effects run after mount, once the field is in the page.
     Effect::new(move |_| {
         let Some(input) = input_ref.get() else {
             return;

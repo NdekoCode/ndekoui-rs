@@ -14,7 +14,6 @@ const THUMB: &str = concat!(
 
 const STATE_TEXT: &str = "pointer-events-none flex h-full w-9 items-center justify-center text-[11px] font-medium uppercase transition-opacity duration-200";
 
-/// A wide rounded square switch that reads On or Off on the free half.
 #[component]
 pub fn Switch14() -> impl IntoView {
     let class = cn(&[

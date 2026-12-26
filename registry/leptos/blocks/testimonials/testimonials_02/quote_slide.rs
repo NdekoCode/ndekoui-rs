@@ -19,8 +19,6 @@ fn part_view_of(part: &'static QuotePart) -> AnyView {
     }
 }
 
-/// The person sits at the foot of the tallest slide, so their line stays put from one quote to the
-/// next.
 #[component]
 pub fn QuoteSlide(slide: &'static Slide) -> impl IntoView {
     let person = &slide.person;

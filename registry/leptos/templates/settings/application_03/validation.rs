@@ -2,7 +2,6 @@ use std::collections::BTreeMap;
 
 use super::data::{ProfileField, ProfileSectionId, ProfileValues};
 
-/// The errors shown under the fields, by field.
 pub type ProfileErrors = BTreeMap<ProfileField, String>;
 
 const USERNAME_MIN_LENGTH: usize = 3;
@@ -15,7 +14,6 @@ const FIELD_ORDER: [ProfileField; 7] = [
     "photo", "name", "username", "title", "bio", "email", "phone",
 ];
 
-/// The section a field sits in, so saving can open it.
 pub fn field_section_of(field: ProfileField) -> ProfileSectionId {
     match field {
         "email" | "phone" | "showEmail" => "contact",
@@ -31,7 +29,6 @@ fn is_username_character(character: char) -> bool {
     is_lowercase || is_digit || is_hyphen
 }
 
-/// `^[a-z0-9-]{3,24}$`.
 fn username_matches(username: &str) -> bool {
     let length = username.chars().count();
     let is_long_enough = length >= USERNAME_MIN_LENGTH;
@@ -46,7 +43,6 @@ fn is_address_character(character: char) -> bool {
     !is_space && !is_at
 }
 
-/// A dot with at least one character on each side.
 fn has_inner_dot(domain: &str) -> bool {
     let characters: Vec<char> = domain.chars().collect();
     let count = characters.len();
@@ -60,7 +56,6 @@ fn has_inner_dot(domain: &str) -> bool {
     false
 }
 
-/// `^[^\s@]+@[^\s@]+\.[^\s@]+$`.
 fn email_matches(email: &str) -> bool {
     let Some((local, domain)) = email.split_once('@') else {
         return false;
@@ -78,7 +73,6 @@ fn is_phone_character(character: char) -> bool {
     is_digit || is_space || is_punctuation
 }
 
-/// `^\+?[\d\s().-]+$`.
 fn has_phone_characters(phone: &str) -> bool {
     let rest = phone.strip_prefix('+').unwrap_or(phone);
     let has_body = !rest.is_empty();
@@ -148,7 +142,6 @@ pub fn error_count_of(errors: &ProfileErrors) -> usize {
     errors.len()
 }
 
-/// The errors without the one of `field`, or nothing when it had none, so nothing changes.
 pub fn without_error(errors: &ProfileErrors, field: ProfileField) -> Option<ProfileErrors> {
     let has_error = errors.contains_key(field);
     if !has_error {

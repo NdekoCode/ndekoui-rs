@@ -21,16 +21,12 @@ const SHELL: &str = "bg-card hairline-ring ring-foreground/12 has-[textarea:focu
 
 const FIELD: &str = "placeholder:text-muted-foreground/75 field-sizing-content max-h-[9lh] min-h-[2lh] resize-none bg-transparent px-1.5 py-1 text-base leading-normal outline-none md:text-[13px]";
 
-/// The gap under the draft sits inside what resizes, so an empty draft area
-/// takes no room at all.
 const TRACE: &str = "text-muted-foreground mb-2 flex min-h-7 items-center gap-1.5 px-1 text-xs transition-opacity duration-300 starting:opacity-0";
 
-/// `NUDGE`: motion's `x` keyframes, played once over 0.28 seconds.
 const NUDGE_KEYFRAMES: &str = r#"[{"transform":"translateX(0px)","easing":"ease-in-out"},{"transform":"translateX(-4px)","easing":"ease-in-out"},{"transform":"translateX(4px)","easing":"ease-in-out"},{"transform":"translateX(0px)"}]"#;
 
 const NUDGE_TIMING: &str = r#"{"duration":280}"#;
 
-/// What the draft area shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum DraftArea {
     Card,
@@ -74,7 +70,6 @@ fn placeholder_of(draft: DraftStatus) -> &'static str {
     "Write a reply"
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -92,11 +87,9 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// A refused send nudges its reason once. Reduced motion keeps it still.
 fn use_nudge_on_refusal(empty_sends: Signal<u32>, shows_hint: Signal<bool>) -> NodeRef<P> {
     let hint = NodeRef::<P>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let count = empty_sends.get();
         let is_shown = shows_hint.get_untracked();
@@ -116,8 +109,6 @@ fn use_nudge_on_refusal(empty_sends: Signal<u32>, shows_hint: Signal<bool>) -> N
     hint
 }
 
-/// The draft card while it streams and waits, then a line that keeps a
-/// trace of what happened to it.
 #[component]
 fn DraftAreaView(
     area: Memo<DraftArea>,
@@ -171,8 +162,6 @@ fn DraftAreaView(
     }
 }
 
-/// The draft arrives in the box a person answers from, above the field it
-/// will be inserted into.
 #[component]
 pub fn ReplyComposer(
     #[prop(into)] live: Signal<TicketLive>,

@@ -107,7 +107,6 @@ pub const MANAGERS: &[ManagerOption] = &[
     },
 ];
 
-/// The words that run a package without installing it, for each package manager.
 pub fn runner_of(manager: Manager) -> &'static str {
     match manager {
         Manager::Pnpm => "pnpm dlx",
@@ -117,7 +116,6 @@ pub fn runner_of(manager: Manager) -> &'static str {
     }
 }
 
-/// The words that add a package to the project, for each package manager.
 pub fn adder_of(manager: Manager) -> &'static str {
     match manager {
         Manager::Pnpm => "pnpm add",

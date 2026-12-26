@@ -24,7 +24,6 @@ pub struct FolderFile {
     pub id: &'static str,
     pub name: &'static str,
     pub kind: FolderFileKind,
-    /// The size as it reads: "48 KB".
     pub size: &'static str,
 }
 
@@ -38,8 +37,6 @@ const BACK: &str = "absolute inset-x-0 top-3 bottom-0 rounded-lg rounded-ss-none
 
 const SHEET: &str = "bg-card hairline-ring ring-border absolute inset-x-6 bottom-3 flex h-[4.5rem] origin-bottom flex-col gap-1.5 rounded-md p-2.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-transform duration-300 ease-(--ease-out-strong)";
 
-/// Each sheet rests tucked in the folder and has its own place in the fan.
-/// The middle one is drawn last, on top.
 const SHEET_POSES: [&str; 3] = [
     "-translate-x-1.5 -translate-y-2 -rotate-3 group-data-[fanned=true]/folder:-translate-x-10 group-data-[fanned=true]/folder:-translate-y-9 group-data-[fanned=true]/folder:-rotate-12",
     "translate-x-1.5 -translate-y-2 rotate-3 delay-[80ms] group-data-[fanned=true]/folder:translate-x-10 group-data-[fanned=true]/folder:-translate-y-9 group-data-[fanned=true]/folder:rotate-12",
@@ -113,22 +110,14 @@ fn FileList(files: Vec<FolderFile>) -> impl IntoView {
     view! { <ul class="bg-foreground/[0.03] flex flex-col rounded-lg p-1">{rows}</ul> }.into_any()
 }
 
-/// A folder whose sheets fan out when a person looks closer, and whose
-/// list of files folds open under it when it is pressed.
 #[component]
 fn FolderCard(
     #[prop(into)] name: String,
     files: Vec<FolderFile>,
-    /// Whether the list of files shows under the folder.
-    #[prop(into)]
-    is_open: Signal<bool>,
+    #[prop(into)] is_open: Signal<bool>,
     #[prop(into)] on_open_change: Callback<bool>,
-    /// Fans the files out with no pointer on the folder, for a demonstration.
-    #[prop(into, optional)]
-    is_fanned: Signal<bool>,
-    /// Shows the folder held down, for a demonstration that presses it.
-    #[prop(into, optional)]
-    is_pressed: Signal<bool>,
+    #[prop(into, optional)] is_fanned: Signal<bool>,
+    #[prop(into, optional)] is_pressed: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let list_id = use_id();
@@ -229,9 +218,6 @@ fn announcement_of(is_open: bool) -> String {
     format!("{FOLDER_NAME} closed")
 }
 
-/// A folder card: a look closer fans its sheets out, a press folds the
-/// list of its files open under it. The demonstration presses it shut,
-/// fans it and opens it again.
 #[component]
 pub fn Card08() -> impl IntoView {
     let is_open = RwSignal::new(true);
@@ -243,8 +229,6 @@ pub fn Card08() -> impl IntoView {
         is_open.set(true);
         is_fanned.set(false);
     };
-    // Only a person's press is said: a pointer resting on the folder pauses
-    // the demonstration, and that pause must stay silent.
     let open_from_folder = Callback::new(move |next_is_open: bool| {
         is_open.set(next_is_open);
         let message = announcement_of(next_is_open);
@@ -264,8 +248,6 @@ pub fn Card08() -> impl IntoView {
         .on_reset(start_over)
         .enabled(is_enabled);
     let demo = use_card_demo(steps, options);
-    // A pointer on the piece only pauses the demonstration: its fan holds
-    // then, and lets go once a person took over.
     let holds_demo_pose = move || demo.is_autoplaying.get() || hover.is_hovered();
     let is_demo_fanned = Signal::derive(move || is_fanned.get() && holds_demo_pose());
     let is_pressed = Signal::derive(move || pressed.get().is_some());

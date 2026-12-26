@@ -14,7 +14,6 @@ fn three_days_from(today: CalendarDate) -> DaySelection {
     DaySelection::Range(Some(range))
 }
 
-/// A month to pick a range, from today to three days on at first.
 #[component]
 pub fn CalendarDatePicker05() -> impl IntoView {
     let today = clock_today();

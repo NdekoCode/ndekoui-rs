@@ -45,8 +45,6 @@ fn is_listed_in(arrived: usize, id: WaitingId) -> bool {
     rows.iter().any(|row| row.id == id)
 }
 
-/// A row that is leaving keeps what it showed last, as React's leaving
-/// element keeps its last props.
 fn kept_done_of(found: bool, is_listed: bool, previous: Option<&bool>) -> bool {
     if is_listed {
         return found;
@@ -57,8 +55,6 @@ fn kept_done_of(found: bool, is_listed: bool, previous: Option<&bool>) -> bool {
     *kept
 }
 
-/// One agent waiting for the person: who, for how long and what it asks,
-/// with the action that answers it, swapped for a drawn check once done.
 #[component]
 fn WaitingRow(
     waiting: Waiting,
@@ -138,8 +134,6 @@ fn WaitingRow(
     }
 }
 
-/// The agents that stopped to ask for the person, in the order they
-/// arrived, with how many still wait.
 #[component]
 pub fn NeedsYou(
     #[prop(into)] arrived: Signal<usize>,

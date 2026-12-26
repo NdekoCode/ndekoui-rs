@@ -7,8 +7,6 @@ use super::data::{
 };
 use super::geo::{is_near_centre_of, region_view_of, route_view_of};
 
-/// What one run carries while it lives in a region: thousands of tokens a
-/// minute and cents an hour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RunRate {
     pub tokens: i32,
@@ -23,8 +21,6 @@ pub struct Handoff {
     pub to: RegionId,
 }
 
-/// What the globe turns to: the region picked last, or the route of the
-/// hand-off that just happened.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Facing {
     Region { id: RegionId },
@@ -34,15 +30,11 @@ pub enum Facing {
 #[derive(Clone, PartialEq)]
 pub struct ActivityState {
     pub selected_id: RegionId,
-    /// The load of each region, in the order of `REGIONS`.
     pub loads: [RegionLoad; REGION_COUNT],
     pub last_handoff: Handoff,
-    /// The hand-off whose arc still has to draw itself. `None` while the arc
-    /// on the globe is whole.
     pub drawing_id: Option<u32>,
     pub facing: Facing,
     pub next_id: u32,
-    /// The last change, said to screen readers.
     pub notice: String,
 }
 
@@ -69,8 +61,6 @@ pub enum ActivityAction {
 
 type Step = SessionStep<ActivityState, ActivityAction>;
 
-/// The hand-off a round ends on: a new round starts where the last one
-/// stopped, so the loop never shows.
 const LAST_HANDOFF: Handoff = Handoff {
     id: 1,
     agent_id: AgentId::Coder,
@@ -100,8 +90,6 @@ fn slug_of(id: RegionId) -> &'static str {
     region.slug
 }
 
-/// A route reads the same both ways, so a hand-off back along it needs no
-/// turn.
 fn route_key_of(from: RegionId, to: RegionId) -> String {
     let mut ends = [slug_of(from), slug_of(to)];
     ends.sort_unstable();
@@ -143,9 +131,6 @@ fn is_in_both_views(region: &Region, target: GlobeLocation, previous: GlobeLocat
     is_ahead && was_in_view
 }
 
-/// The regions whose marker the globe may draw while it turns from one
-/// view to the next: close to the centre of both, so on the front of the
-/// sphere and inside the disk the whole way.
 pub fn regions_in_view_of(target: GlobeLocation, previous: GlobeLocation) -> Vec<Region> {
     REGIONS
         .iter()
@@ -154,7 +139,6 @@ pub fn regions_in_view_of(target: GlobeLocation, previous: GlobeLocation) -> Vec
         .collect()
 }
 
-/// US East in front, or: the route from Europe to India in front.
 pub fn facing_line_of(facing: &Facing) -> String {
     match *facing {
         Facing::Region { id } => {
@@ -169,7 +153,6 @@ pub fn facing_line_of(facing: &Facing) -> String {
     }
 }
 
-/// Moves a figure one way or the other, never under zero.
 fn shifted(value: i32, amount: i32, sign: i32) -> i32 {
     let change = amount * sign;
     let next = value + change;
@@ -212,8 +195,6 @@ fn faces_region(facing: &Facing, id: RegionId) -> bool {
     facing_id == id
 }
 
-/// Picking a region turns the globe to it, also when it is already picked
-/// and a hand-off turned the globe away.
 fn selected(state: &ActivityState, id: RegionId) -> ActivityState {
     let is_picked = state.selected_id == id;
     let is_in_front = faces_region(&state.facing, id);
@@ -230,8 +211,6 @@ fn selected(state: &ActivityState, id: RegionId) -> ActivityState {
     }
 }
 
-/// A run leaves one region for another: the globe turns to show both, and
-/// the arc draws itself.
 fn handed_off(
     state: &ActivityState,
     agent_id: AgentId,
@@ -316,7 +295,6 @@ fn hands_off(after: f64, agent_id: AgentId, from: RegionId, to: RegionId, rate: 
     SessionStep::new(after, action)
 }
 
-/// The demonstration picks a region from the list.
 fn picks(after: f64, id: RegionId) -> Step {
     let press = region_press_of(id);
     SessionStep::new(after, ActivityAction::Selected { id })
@@ -324,10 +302,6 @@ fn picks(after: f64, id: RegionId) -> Step {
         .press(press)
 }
 
-/// Two hand-offs and one pick: the globe turns three times a round and
-/// rests in between. Every run that starts also ends and every hand-off is
-/// answered, so each region is back to its first figures when the round
-/// ends, facing the same route.
 pub fn script() -> Vec<Step> {
     vec![
         starts(1800.0, RegionId::UsEast, SHORT_RUN),
@@ -356,8 +330,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the globe rests on the route from US East to
-/// Europe, its arc drawn, as a round begins and ends.
 pub fn resting() -> ActivityState {
     initial()
 }

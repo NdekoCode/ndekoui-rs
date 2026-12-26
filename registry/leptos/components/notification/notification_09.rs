@@ -8,7 +8,6 @@ use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone}
 
 use super::parts::collapse::surface_collapse_of;
 
-/// A success notice with an Undo button.
 #[component]
 pub fn Notification09() -> impl IntoView {
     let is_visible = RwSignal::new(true);

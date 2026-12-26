@@ -47,8 +47,6 @@ fn nav_row_of(
     }
 }
 
-/// The sidebar: the workspace, search, the reports by group, and the account. It hides only
-/// where it can be shown again.
 #[component]
 pub fn AppSidebar(
     workspaces: &'static [Workspace],

@@ -63,7 +63,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
 
 const RULE: &str = "flex items-center gap-2 transition-colors duration-150";
 
-/// One rule of the password, met or not.
 #[derive(Clone, PartialEq)]
 pub struct PasswordRule {
     pub id: &'static str,
@@ -83,8 +82,6 @@ fn is_telling_word(word: &str) -> bool {
     length >= PERSONAL_WORD_MIN_LENGTH
 }
 
-/// Words that would make the password easy to guess: parts of the name and
-/// of the email.
 pub fn personal_words_of(name: &str, email: &str) -> Vec<String> {
     let lowered_name = name.to_lowercase();
     let lowered_email = email.to_lowercase();
@@ -144,7 +141,6 @@ fn met_count_label_of(rules: &[PasswordRule]) -> String {
     format!("{met_count} of {rule_count} password rules met")
 }
 
-/// Whether the rule named `id` is met.
 fn is_met_of(rules: &[PasswordRule], id: &str) -> bool {
     let rule = rules.iter().find(|rule| rule.id == id);
     rule.is_some_and(|rule| rule.is_met)
@@ -195,7 +191,6 @@ fn reveal_glyph_of(is_revealed: bool) -> AnyView {
     view! { <EyeIcon /> }.into_any()
 }
 
-/// One value of a swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     class: &'static str,
@@ -211,7 +206,6 @@ fn SwapRow(
     }
 }
 
-/// The rule's mark: a circle, swapped for a check once the rule is met.
 #[component]
 fn RuleMark(is_met: Signal<bool>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -232,7 +226,6 @@ fn RuleMark(is_met: Signal<bool>) -> impl IntoView {
     }
 }
 
-/// One rule, its mark and its ink following the password.
 #[component]
 fn RuleRow(id: &'static str, label: String, rules: Signal<Vec<PasswordRule>>) -> impl IntoView {
     let is_met = Signal::derive(move || rules.with(|rules| is_met_of(rules, id)));
@@ -245,8 +238,6 @@ fn RuleRow(id: &'static str, label: String, rules: Signal<Vec<PasswordRule>>) ->
     }
 }
 
-/// Rules tick one by one as the password meets them. Rendered inside the
-/// password `Field`.
 #[component]
 pub fn PasswordRules(#[prop(into)] rules: Signal<Vec<PasswordRule>>) -> impl IntoView {
     let met_count_label = move || rules.with(|rules| met_count_label_of(rules));
@@ -264,8 +255,6 @@ pub fn PasswordRules(#[prop(into)] rules: Signal<Vec<PasswordRule>>) -> impl Int
     }
 }
 
-/// The reveal button swaps its eye; the value never leaves the field's
-/// state. With `auto_focus` the field takes the focus when it opens.
 #[component]
 pub fn PasswordField(
     label: &'static str,

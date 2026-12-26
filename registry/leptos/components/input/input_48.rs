@@ -8,7 +8,6 @@ use crate::components::ui::input::Input;
 
 const CARD_ICON: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 start-0 flex w-8 items-center justify-center peer-disabled:opacity-50";
 
-/// A card number that formats itself as you type.
 #[component]
 pub fn Input48() -> impl IntoView {
     let id = use_id();

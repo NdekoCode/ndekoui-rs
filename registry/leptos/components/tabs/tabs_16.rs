@@ -39,8 +39,6 @@ fn panel_of(panel: &Panel) -> impl IntoView + use<> {
     }
 }
 
-/// A column of icon tabs next to a content card; their names show in one
-/// tooltip that glides beside them.
 #[component]
 pub fn Tabs16() -> impl IntoView {
     let tab_hint = use_tooltip_handle::<&'static str>();

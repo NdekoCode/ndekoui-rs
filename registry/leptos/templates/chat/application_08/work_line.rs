@@ -91,8 +91,6 @@ fn status_in(plan: &[PlanRun], id: StepId) -> StepStatus {
     status.unwrap_or(StepStatus::Upcoming)
 }
 
-/// One segment of the run's bar, which keeps its element as its step moves
-/// on, so its colour fades from one status to the next.
 #[component]
 fn Segment(id: StepId, plan: Signal<Vec<PlanRun>>) -> impl IntoView {
     let status = Signal::derive(move || plan.with(|plan| status_in(plan, id)));
@@ -107,17 +105,13 @@ fn Segment(id: StepId, plan: Signal<Vec<PlanRun>>) -> impl IntoView {
     }
 }
 
-/// The run in one line under the thought: the step it is on, how long it
-/// has worked, and a bar with one segment per step.
 #[component]
 pub fn WorkLine(
     #[prop(into)] plan: Signal<Vec<PlanRun>>,
     #[prop(into)] stage: Signal<Stage>,
     #[prop(into)] started_at: Signal<Option<f64>>,
     #[prop(into)] ended_at: Signal<Option<f64>>,
-    /// False while the details are already on screen.
-    #[prop(into)]
-    can_show_details: Signal<bool>,
+    #[prop(into)] can_show_details: Signal<bool>,
     on_show_details: Callback<()>,
 ) -> impl IntoView {
     let span = Signal::derive(move || Timespan {

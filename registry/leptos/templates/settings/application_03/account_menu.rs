@@ -16,7 +16,6 @@ use super::sidebar_parts::PersonAvatar;
 
 const TRIGGER: &str = "flex h-9 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left outline-none transition-colors duration-150 hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-/// Who is signed in, then the account's pages and the way out.
 #[component]
 fn AccountMenuItems(
     person: &'static Person,
@@ -61,8 +60,6 @@ fn AccountMenuItems(
     }
 }
 
-/// The signed-in person at the foot of the sidebar, opening their account menu. The name, the
-/// title and the photo follow the profile as last saved.
 #[component]
 pub fn AccountMenu(
     person: &'static Person,

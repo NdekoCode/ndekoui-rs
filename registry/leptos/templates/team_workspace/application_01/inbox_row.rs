@@ -66,8 +66,6 @@ const ACTION_BUTTON: &str = "inline-flex size-6 cursor-pointer items-center just
 
 const TITLE: &str = "truncate text-[13px] font-medium";
 
-/// The action a row's button hands to the row's tooltip, whose label
-/// follows the row's read state.
 #[derive(Clone, Copy, PartialEq)]
 enum RowAction {
     ReadToggle,
@@ -129,8 +127,6 @@ fn is_unread_in(items: &[InboxItem], item_id: &str) -> Option<bool> {
     found.map(|item| item.is_unread)
 }
 
-/// The row's read state, kept at its last value once the row has left the
-/// list, as React keeps a leaving row's last props.
 fn kept_unread_of(found: Option<bool>, previous: Option<&bool>) -> bool {
     if let Some(found) = found {
         return found;
@@ -148,9 +144,6 @@ fn read_glyph_of(is_unread: bool) -> AnyView {
     view! { <MailIcon class="size-3.5" /> }.into_any()
 }
 
-/// One notification: the sender, the task and what happened, opening on a
-/// press, with read and archive actions that show on hover or focus. It
-/// folds open as it arrives and closed as it is archived.
 #[component]
 pub fn InboxRow(
     item: InboxItem,

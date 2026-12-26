@@ -54,18 +54,14 @@ const SEPARATOR_FILL: &str = concat!(
     "group-data-[orientation=vertical]/stepper:after:scale-y-0 group-data-[orientation=vertical]/stepper:group-data-[state=completed]/step:after:scale-y-100",
 );
 
-/// Which way the steps run.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StepperOrientation {
-    /// Side by side, the default.
     #[default]
     Horizontal,
-    /// One under the other.
     Vertical,
 }
 
 impl StepperOrientation {
-    /// The value of `data-orientation`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Horizontal => "horizontal",
@@ -74,19 +70,14 @@ impl StepperOrientation {
     }
 }
 
-/// Where a step stands against the active one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StepState {
-    /// The active step.
     Active,
-    /// A step before the active one, or one marked completed.
     Completed,
-    /// A step after the active one.
     Inactive,
 }
 
 impl StepState {
-    /// The value of `data-state`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Active => "active",
@@ -107,7 +98,6 @@ fn state_of_step(step: usize, active_step: usize, completed: bool) -> StepState 
     StepState::Inactive
 }
 
-/// The value of `data-loading`: there while the active step loads.
 fn loading_mark(is_loading: bool) -> Option<&'static str> {
     if is_loading {
         return Some("true");
@@ -115,12 +105,9 @@ fn loading_mark(is_loading: bool) -> Option<&'static str> {
     None
 }
 
-/// The stepper around a part, which `use_stepper` reads.
 #[derive(Clone, Copy)]
 pub struct StepperContext {
-    /// The active step.
     pub active_step: Signal<usize>,
-    /// Which way the steps run.
     pub orientation: Signal<StepperOrientation>,
     held_step: RwSignal<usize>,
     value: MaybeProp<usize>,
@@ -128,8 +115,6 @@ pub struct StepperContext {
 }
 
 impl StepperContext {
-    /// Makes `step` the active one: the stepper keeps it unless the caller
-    /// holds the value, and tells `on_value_change`.
     pub fn set_active_step(self, step: usize) {
         let held_by_caller = self.value.get_untracked();
         let is_controlled = held_by_caller.is_some();
@@ -142,33 +127,22 @@ impl StepperContext {
     }
 }
 
-/// The stepper around the caller. Panics outside a `Stepper`.
 pub fn use_stepper() -> StepperContext {
     use_context::<StepperContext>().expect("use_stepper must be used within a Stepper")
 }
 
-/// The step around a part, which `use_step_item` reads.
 #[derive(Clone, Copy)]
 pub struct StepItemContext {
-    /// The step's number.
     pub step: usize,
-    /// Where the step stands against the active one.
     pub state: Signal<StepState>,
-    /// Whether the step's trigger ignores the user.
     pub is_disabled: Signal<bool>,
-    /// Whether the step is active and loading.
     pub is_loading: Signal<bool>,
 }
 
-/// The step around the caller. Panics outside a `StepperItem`.
 pub fn use_step_item() -> StepItemContext {
     use_context::<StepItemContext>().expect("use_step_item must be used within a StepperItem")
 }
 
-/// Numbered steps, each before or after the active one: onboarding, a
-/// checkout. `value` holds the active step for the caller, and
-/// `default_value` gives the first one. Other attributes reach the `<div>`
-/// through `attr:`.
 #[component]
 pub fn Stepper(
     #[prop(optional)] default_value: usize,
@@ -208,9 +182,6 @@ pub fn Stepper(
     }
 }
 
-/// One step. It is completed when it comes before the active step, or
-/// when `completed` says so, and `loading` shows a spinner while it is
-/// active. Other attributes reach the `<div>` through `attr:`.
 #[component]
 pub fn StepperItem(
     step: usize,
@@ -264,8 +235,6 @@ pub fn StepperItem(
     }
 }
 
-/// The button that makes its step the active one. Other attributes reach
-/// the `<button>` through `attr:`.
 #[component]
 pub fn StepperTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -294,8 +263,6 @@ pub fn StepperTrigger(
     }
 }
 
-/// The step's number, which turns into a check once the step is completed,
-/// with a spinner over it while the step loads.
 fn step_marks(item: StepItemContext) -> impl IntoView {
     let is_loading = item.is_loading;
 
@@ -308,8 +275,6 @@ fn step_marks(item: StepItemContext) -> impl IntoView {
     }
 }
 
-/// The disc that shows the step's number or check, or `children` in their
-/// place. Other attributes reach the `<span>` through `attr:`.
 #[component]
 pub fn StepperIndicator(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -338,7 +303,6 @@ pub fn StepperIndicator(
     }
 }
 
-/// The step's title, an `<h3>`. Other attributes reach it through `attr:`.
 #[component]
 pub fn StepperTitle(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -357,8 +321,6 @@ pub fn StepperTitle(
     }
 }
 
-/// A line under the step's title. Other attributes reach the `<p>` through
-/// `attr:`.
 #[component]
 pub fn StepperDescription(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -377,9 +339,6 @@ pub fn StepperDescription(
     }
 }
 
-/// The line between a step and the next, which fills in the primary colour
-/// once the step is completed. Other attributes reach the `<div>` through
-/// `attr:`.
 #[component]
 pub fn StepperSeparator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = move || {

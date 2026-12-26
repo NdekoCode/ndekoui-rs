@@ -44,7 +44,6 @@ fn id_of(files: &[FileWithPreview]) -> Option<String> {
     Some(id)
 }
 
-/// A drop zone with a select button that shows the image inside it.
 #[component]
 pub fn FileUpload05() -> impl IntoView {
     let options = FileUploadOptions {

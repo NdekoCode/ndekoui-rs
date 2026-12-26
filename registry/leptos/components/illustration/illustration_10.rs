@@ -41,8 +41,6 @@ struct Weights {
     speaking: f64,
 }
 
-/// Where the eyes look, from -1 to 1 on both axes: left to right, up to
-/// down.
 #[derive(Clone, Copy, Debug, Default)]
 struct Look {
     x: f64,
@@ -58,7 +56,6 @@ struct Palette {
 struct FaceFrame {
     weights: Weights,
     look: Look,
-    /// How open the eyes are: 1 open, 0 shut.
     lid: f64,
     level: f64,
     seconds: f64,
@@ -70,7 +67,6 @@ struct TrailDot {
     radius: f64,
 }
 
-/// Every measure of the face is a share of the side of its canvas.
 const HEAD_WIDTH: f64 = 0.62;
 
 const HEAD_HEIGHT: f64 = 0.58;
@@ -89,7 +85,6 @@ const LOOK_REACH_X: f64 = 0.045;
 
 const LOOK_REACH_Y: f64 = 0.035;
 
-/// The eyes never shut to nothing: a blink leaves a line.
 const SHUT_EYE: f64 = 0.1;
 
 const WIDER_WHEN_HEARD: f64 = 0.22;
@@ -112,8 +107,6 @@ const BREATH_HERTZ: f64 = 0.25;
 
 const BREATH_RISE: f64 = 0.008;
 
-/// The thought that leaves the head while it thinks: three dots, each a
-/// little further and a little larger.
 const TRAIL: [TrailDot; 3] = [
     TrailDot {
         x: 0.3,
@@ -140,15 +133,12 @@ const THINKING_LOOK: Look = Look { x: 0.8, y: -0.85 };
 
 const CENTRED_LOOK: Look = Look { x: 0.0, y: 0.0 };
 
-/// A pointer this far from the face turns the eyes all the way.
 const POINTER_REACH_PX: f64 = 240.0;
 
 const STATE_EASE_S: f64 = 0.22;
 
 const LOOK_EASE_S: f64 = 0.12;
 
-/// A frame that comes late, after a hidden tab, moves the face no further
-/// than this long would.
 const MAX_STEP_S: f64 = 0.05;
 
 const ATTACK: f64 = 0.45;
@@ -163,7 +153,6 @@ const BLINK_MAX_GAP_MS: f64 = 5200.0;
 
 const VOICE_SEED: f64 = 1.6;
 
-/// The side of the canvas, in pixels.
 const FACE_SIZE: f64 = 176.0;
 
 const FACE_STYLE: &str = "width:176px;height:176px";
@@ -209,8 +198,6 @@ fn trace_box(pen: &Pen, left: f64, top: f64, width: f64, height: f64, radius: f6
     pen.call("closePath", &[]);
 }
 
-/// A pill centred on a point: its ends are as round as its short side
-/// allows.
 fn fill_pill(pen: &Pen, centre_x: f64, centre_y: f64, width: f64, height: f64) {
     let short_side = width.min(height);
     let left = centre_x - width / 2.0;
@@ -267,7 +254,6 @@ fn draw_mouth(pen: &Pen, size: f64, frame: &FaceFrame, feature: &str) {
     pen.set_number("globalAlpha", 1.0);
 }
 
-/// The dots light one after the other, from the head outwards.
 fn draw_trail(pen: &Pen, size: f64, frame: &FaceFrame, ink: &str) {
     let shown = frame.weights.thinking;
     if shown < 0.01 {
@@ -314,8 +300,6 @@ fn still_look_of(state: FaceState) -> Look {
     CENTRED_LOOK
 }
 
-/// The frame a face rests on while it does not play: its state at full
-/// strength, eyes open, a voice half way.
 fn still_frame_of(state: FaceState) -> FaceFrame {
     FaceFrame {
         weights: one_hot_of(state),
@@ -326,8 +310,6 @@ fn still_frame_of(state: FaceState) -> FaceFrame {
     }
 }
 
-/// How much of the way left is covered in `seconds`: the same glide
-/// whatever the frame rate.
 fn share_of(seconds: f64, ease_seconds: f64) -> f64 {
     let decay = (-seconds / ease_seconds).exp();
     1.0 - decay
@@ -345,7 +327,6 @@ fn ease_weights(weights: &mut Weights, target: &Weights, share: f64) {
     weights.speaking = towards(weights.speaking, target.speaking, share);
 }
 
-/// A level rises fast and falls slowly, the way a voice is heard.
 fn follow_of(current: f64, target: f64) -> f64 {
     let gap = target - current;
     if gap > 0.0 {
@@ -354,8 +335,6 @@ fn follow_of(current: f64, target: f64) -> f64 {
     current + gap * RELEASE
 }
 
-/// A blink shuts the eyes and opens them again in a straight line each
-/// way.
 fn lid_at(since_blink_ms: f64) -> f64 {
     let is_before = since_blink_ms < 0.0;
     let is_after = since_blink_ms >= BLINK_MS;
@@ -386,7 +365,6 @@ fn draw_still(canvas: &HtmlCanvasElement, state: FaceState) {
     draw_face(&pen, FACE_SIZE, &frame, &palette);
 }
 
-/// Turns the eyes towards the pointer, wherever it is on the page.
 fn follow_pointer(canvas: &HtmlCanvasElement, pointer: &Cell<Look>, event: &PointerEvent) {
     let rect = canvas.get_bounding_client_rect();
     let centre_x = rect.left() + rect.width() / 2.0;
@@ -399,8 +377,6 @@ fn follow_pointer(canvas: &HtmlCanvasElement, pointer: &Cell<Look>, event: &Poin
     });
 }
 
-/// The face while it plays: drawn each frame from the state it eases
-/// towards, the pointer, its blinks and the simulated voice.
 struct FaceRun {
     pen: Pen,
     state: Signal<FaceState>,
@@ -463,17 +439,12 @@ fn cancel_frame(request: FrameRequest) {
     pending.cancel();
 }
 
-/// An agent face whose eyes follow the pointer and blink, then take on its
-/// state: wide while it listens, up past a trail of dots while it thinks,
-/// over a moving mouth while it speaks. It moves only while someone can
-/// see it, and rests on a still frame otherwise.
 #[component]
 fn AgentFace(#[prop(into)] state: Signal<FaceState>) -> impl IntoView {
     let play = use_scene_play::<Canvas>();
     let canvas_ref = play.node_ref;
     let is_playing = play.is_playing;
     let request = StoredValue::new(None::<AnimationFrameRequestHandle>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let current = state.get();
         let playing = is_playing.get();
@@ -487,7 +458,6 @@ fn AgentFace(#[prop(into)] state: Signal<FaceState>) -> impl IntoView {
         let redraw = move || draw_still(&surface, current);
         draw_still(&canvas, current);
         let watch = watch_theme(redraw);
-        // Owned by this run of the effect, so the watch stops with it.
         StoredValue::new_local(watch);
     });
     Effect::new(move |_| {
@@ -538,7 +508,6 @@ fn AgentFace(#[prop(into)] state: Signal<FaceState>) -> impl IntoView {
             cancel_frame(request);
             listener.remove();
         });
-        // Owned by this run of the effect, so the watch stops with it.
         StoredValue::new_local(watch);
     });
     view! {
@@ -583,9 +552,6 @@ const STATE_HOLD_MS: f64 = 2600.0;
 
 const START_STATE: FaceState = FaceState::Listening;
 
-/// An agent face that shows what an agent is doing (idle, listening,
-/// thinking or speaking), its state rolling under it, with a control to
-/// pick the state. It plays each state in turn while nobody takes over.
 #[component]
 pub fn Illustration10() -> impl IntoView {
     let state = RwSignal::new(START_STATE);

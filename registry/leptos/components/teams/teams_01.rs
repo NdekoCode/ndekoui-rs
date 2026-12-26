@@ -86,8 +86,6 @@ fn glyph_of(state: JoinState) -> AnyView {
     }
 }
 
-/// A team with its member stack, open tasks and time this week, where Join
-/// turns into Joined and your face joins the stack.
 #[component]
 pub fn Teams01() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -105,7 +103,6 @@ pub fn Teams01() -> impl IntoView {
             running.clear();
         }
     });
-    // The label slides to its new place as the glyph beside it changes.
     let move_to = move |next: JoinState| {
         let morph = morph_of(should_reduce_motion.get_untracked());
         slide.slide_on_change(morph, should_reduce_motion.get_untracked());

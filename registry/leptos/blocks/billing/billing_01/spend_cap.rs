@@ -74,8 +74,6 @@ const FADE_PRESENCE: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The editor fades in when it opens and goes at once when it closes: it
-/// sits outside any `AnimatePresence`.
 const EDITOR_PRESENCE: PresenceMotion = PresenceMotion {
     initial: FADED,
     animate: OPAQUE,
@@ -91,10 +89,8 @@ const SPEND_FILL: &str =
 
 const MARKER: &str = "bg-foreground absolute top-0 left-0 h-3.5 w-0.5 -translate-x-1/2 rounded-full transition-opacity duration-150";
 
-/// Change cap: the first button of the card's header.
 const CHANGE_BUTTON: &str = ":scope > div:first-child button";
 
-/// The first control of the editor, as React's `editorRef` finds it.
 const EDITOR_CONTROL: &str = ":scope > [data-slot=\"animated-size\"] :is(button, input)";
 
 fn height_presence_of(should_reduce_motion: bool) -> PresenceMotion {
@@ -137,7 +133,6 @@ fn shown_cap_of(is_editing: bool, draft: SpendCap, cap: SpendCap) -> SpendCap {
     cap
 }
 
-/// Puts the focus on the element `selector` finds in the card.
 fn focus_in(root: NodeRef<Div>, selector: &str) {
     let Some(root) = root.get_untracked() else {
         return;
@@ -149,14 +144,10 @@ fn focus_in(root: NodeRef<Div>, selector: &str) {
     }
 }
 
-/// Focuses the element `selector` finds in the card on the next frame,
-/// once the page shows it.
 fn focus_after_frame(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_in(root, selector));
 }
 
-/// Spending so far against the whole range of caps, with a marker where
-/// the cap sits.
 #[component]
 fn SpendBar(spent: f64, #[prop(into)] cap: Signal<SpendCap>) -> impl IntoView {
     let spent_share = share_of_cap_range(spent);
@@ -186,7 +177,6 @@ fn SpendBar(spent: f64, #[prop(into)] cap: Signal<SpendCap>) -> impl IntoView {
     }
 }
 
-/// The switch, the slider and the buttons that change the cap.
 #[component]
 fn CapEditor(
     draft: RwSignal<SpendCap>,
@@ -266,8 +256,6 @@ fn no_cap_word() -> WordRollWord {
     })
 }
 
-/// The amount keeps its slot while it changes, so a new cap rolls its
-/// digits and only a switch rolls the words.
 fn cap_words_of(cap: SpendCap, amount: Signal<f64>) -> Vec<WordRollWord> {
     if !cap.is_capped {
         return vec![no_cap_word()];
@@ -293,8 +281,6 @@ fn CapFigure(#[prop(into)] cap: Signal<SpendCap>) -> impl IntoView {
     view! { <WordRoll words=words /> }
 }
 
-/// What is spent on demand against the cap, with a button that opens an
-/// editor to change the cap: a switch, a slider and a save that confirms.
 #[component]
 pub fn SpendCapCard(
     #[prop(into)] cap: Signal<SpendCap>,
@@ -314,8 +300,6 @@ pub fn SpendCapCard(
     let change_presence = use_presence(is_change_shown, FADE_PRESENCE);
     let reached_presence = use_presence(is_reached, height_presence);
     let editor_presence = use_presence(is_editing, EDITOR_PRESENCE);
-    // Effects run after mount, and never on the server. A change of the
-    // draft while it saves starts the wait again, as React's effect does.
     Effect::new(move |_| {
         let current = status.get();
         let current_draft = draft.get();

@@ -2,7 +2,6 @@ pub const WORKSPACE_NAME: &str = "Tidewell Studio";
 
 pub const CODE_LENGTH: usize = 6;
 
-/// The preview sends no email, so it says which code it accepts.
 pub const PREVIEW_CODE: &str = "428913";
 
 pub const PREVIEW_CODE_LABEL: &str = "428 913";

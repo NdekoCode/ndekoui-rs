@@ -1,8 +1,3 @@
-//! Invites people the way the invite dialog does: every address becomes a
-//! chip tinted by what sending does to it, a summary says what is skipped
-//! or sent again, and sending morphs the button before the Invited tab
-//! shows the rows.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::effect::Timer;
@@ -27,15 +22,12 @@ use super::invitation_list::{
     InvitationList, SwapSlot, icon_swap_of, label_swap_of, restart, stop,
 };
 
-/// The tab the sheet shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InviteTab {
     Invite,
     Invited,
 }
 
-/// What sending does to an address: a new invitation, the e-mail again for
-/// a pending one, nothing for a member or a typo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum AddressState {
     New,
@@ -50,7 +42,6 @@ struct AddressEntry {
     state: AddressState,
 }
 
-/// Where a send stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum SendState {
     Idle,
@@ -144,7 +135,6 @@ fn role_of(value: &str) -> Option<Role> {
     Some(option.value)
 }
 
-/// The characters JavaScript's `\s` matches.
 fn is_js_space(character: char) -> bool {
     matches!(
         character,
@@ -165,8 +155,6 @@ fn is_separator(character: char) -> bool {
     is_space || is_punctuation
 }
 
-/// Whether `value` reads as an e-mail address: no spaces, one `@`, and a
-/// dot inside the part after it.
 fn is_email(value: &str) -> bool {
     let has_space = value.chars().any(is_js_space);
     if has_space {
@@ -192,8 +180,6 @@ fn normalize_address(value: &str) -> String {
     trimmed.to_lowercase()
 }
 
-/// The addresses in what was typed or pasted; words around an address,
-/// such as names copied from a mail, are left out.
 fn split_addresses(text: &str) -> Vec<String> {
     let tokens = text.split(is_separator);
     let holds_an_address = text.contains('@');
@@ -291,7 +277,6 @@ fn all_emails_of(entries: &[AddressEntry]) -> Vec<String> {
     emails
 }
 
-/// The invitations whose address is sent again.
 fn resent_ids_of(invitations: &[Invitation], resent_emails: &[String]) -> Vec<String> {
     let mut ids = Vec::new();
     for invitation in invitations {
@@ -373,8 +358,6 @@ fn send_glyph_of(state: SendState) -> AnyView {
     }
 }
 
-/// The send button becomes its next state: its icon swaps, its label
-/// crossfades and its width follows.
 #[component]
 fn SendButton(
     #[prop(into)] state: Signal<SendState>,
@@ -413,15 +396,12 @@ fn SendButton(
     }
 }
 
-/// The tint behind the picked role, travelling to the next pick as a
-/// `layoutId` does.
 #[component]
 fn RoleTint(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let tint = use_travel(travel, transition);
     view! { <span node_ref=tint.node() aria-hidden="true" class=ROLE_TINT></span> }
 }
 
-/// The role the people invited get, the tint travelling to the pick.
 #[component]
 fn RoleChoice(role: RwSignal<Role>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -454,7 +434,6 @@ fn RoleChoice(role: RwSignal<Role>) -> impl IntoView {
             </label>
         }
     };
-    // Built inside the group, so each item finds it.
     let options = move || {
         let options = ROLE_OPTIONS.iter().map(option_of);
         options.collect_view()
@@ -469,7 +448,6 @@ fn RoleChoice(role: RwSignal<Role>) -> impl IntoView {
     }
 }
 
-/// What the typed addresses will do once sent, under the field.
 #[component]
 fn SummaryNote(id: String, summary: Memo<Vec<SummaryLine>>) -> impl IntoView {
     let has_summary = move || summary.with(|lines| !lines.is_empty());
@@ -492,7 +470,6 @@ fn SummaryNote(id: String, summary: Memo<Vec<SummaryLine>>) -> impl IntoView {
     }
 }
 
-/// The invitations already sent, or a way back to the Invite tab.
 #[component]
 fn InvitedPanel(
     invitations: Signal<Vec<Invitation>>,
@@ -526,10 +503,6 @@ fn InvitedPanel(
     }
 }
 
-/// Invites people the way the invite dialog does: every address becomes a
-/// chip tinted by what sending does to it, a summary says what is skipped
-/// or sent again, and sending morphs the button before the Invited tab
-/// shows the rows.
 #[component]
 pub fn InviteSheet(
     #[prop(into)] open: Signal<bool>,

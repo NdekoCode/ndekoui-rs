@@ -34,8 +34,6 @@ fn run_word_of(mark: RunMark) -> Option<&'static str> {
     }
 }
 
-/// While the second run streams, the tab still says what the first one
-/// found.
 fn run_mark_of(test_run: TestRun) -> RunMark {
     if test_run == TestRun::Passed {
         return RunMark::Passing;
@@ -58,7 +56,6 @@ fn tab_of(value: &str) -> Option<PanelTab> {
     }
 }
 
-/// The diff, the tests and the preview of the page, one tab each.
 #[component]
 pub fn WorkPanel(
     #[prop(into)] tab: Signal<PanelTab>,

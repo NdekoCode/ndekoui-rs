@@ -89,8 +89,6 @@ fn framework_name(framework: &'static Framework) -> impl IntoView + use<> {
     }
 }
 
-/// The name the trigger shows for a value, with its mark, or the value
-/// itself when no row holds it.
 fn draw_framework_label(value: String) -> AnyView {
     let found = FRAMEWORKS.iter().find(|framework| framework.value == value);
     let Some(framework) = found else {
@@ -109,7 +107,6 @@ fn framework_of(framework: &'static Framework) -> impl IntoView + use<> {
     }
 }
 
-/// Frameworks with their marks, Next.js picked by default.
 #[component]
 pub fn Select35() -> impl IntoView {
     let frameworks = move || {

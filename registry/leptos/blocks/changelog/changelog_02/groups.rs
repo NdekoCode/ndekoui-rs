@@ -22,7 +22,6 @@ const MONTH_NAMES: [&str; 12] = [
     "December",
 ];
 
-/// `MMM` writes the first three letters of the month's name.
 const SHORT_NAME_LENGTH: usize = 3;
 
 const MONTH_ID_LENGTH: usize = 7;
@@ -34,13 +33,11 @@ fn month_name_of(month: &str) -> &'static str {
     name.copied().unwrap_or_default()
 }
 
-/// The month of an ISO date: `2026-10` for `2026-10-27`.
 pub fn month_id_of(date: &'static str) -> &'static str {
     let month_id = date.get(..MONTH_ID_LENGTH);
     month_id.unwrap_or(date)
 }
 
-/// A month as `MMMM yyyy` writes it: `October 2026`.
 fn month_label_of(month_id: &str) -> String {
     let mut parts = month_id.split('-');
     let year = parts.next().unwrap_or_default();
@@ -49,7 +46,6 @@ fn month_label_of(month_id: &str) -> String {
     format!("{name} {year}")
 }
 
-/// An ISO date as `d MMM` writes it: `27 Oct`.
 pub fn day_label_of(date: &str) -> String {
     let mut parts = date.split('-');
     let month = parts.nth(1).unwrap_or_default();
@@ -67,7 +63,6 @@ fn matches(entry: &Entry, filter: TypeFilter) -> bool {
     }
 }
 
-/// Entries in the order of the list, grouped by month, the months that hold none left out.
 pub fn groups_of(filter: TypeFilter) -> Vec<MonthGroup> {
     let mut groups: Vec<MonthGroup> = Vec::new();
     for entry in ENTRIES {

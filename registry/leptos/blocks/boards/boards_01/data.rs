@@ -1,6 +1,3 @@
-//! The lanes, tasks, people, types, priorities and labels the board starts
-//! from.
-
 use std::collections::HashMap;
 
 use ndekoui_leptos::icons::{
@@ -8,7 +5,6 @@ use ndekoui_leptos::icons::{
     EclipseIcon, EyeIcon, Icon, ZapIcon,
 };
 
-/// A lane of the board, in the order of `LANES`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LaneId {
     Backlog,
@@ -19,7 +15,6 @@ pub enum LaneId {
 }
 
 impl LaneId {
-    /// The id React gives the lane, which is also its droppable id.
     pub fn value(self) -> &'static str {
         match self {
             Self::Backlog => "backlog",
@@ -35,7 +30,6 @@ impl LaneId {
     }
 }
 
-/// A type of issue, in the order of `ISSUE_TYPES`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IssueType {
     Task,
@@ -44,7 +38,6 @@ pub enum IssueType {
     Epic,
 }
 
-/// A priority, in the order of `PRIORITIES`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Priority {
     Urgent,
@@ -72,7 +65,6 @@ impl Size {
     }
 }
 
-/// A label, in the order of `LABELS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LabelId {
     Design,
@@ -102,7 +94,6 @@ pub struct Task {
     pub is_tracked: bool,
 }
 
-/// The task ids of each lane, in the order of `LANES`.
 pub type Columns = [Vec<String>; 5];
 
 pub struct Meta {
@@ -156,7 +147,6 @@ pub const LANES: &[LaneMeta] = &[
     },
 ];
 
-/// Indexed by `IssueType`.
 pub const ISSUE_TYPES: &[GlyphMeta] = &[
     GlyphMeta {
         label: "Task",
@@ -180,7 +170,6 @@ pub const ISSUE_TYPES: &[GlyphMeta] = &[
     },
 ];
 
-/// Indexed by `Priority`.
 pub const PRIORITIES: &[Meta] = &[
     Meta {
         label: "Urgent",
@@ -200,7 +189,6 @@ pub const PRIORITIES: &[Meta] = &[
     },
 ];
 
-/// Indexed by `LabelId`.
 pub const LABELS: &[Meta] = &[
     Meta {
         label: "Design",
@@ -255,7 +243,6 @@ pub const TEAM_NAME: &str = "Product";
 
 pub const TASK_PREFIX: &str = "LAT";
 
-/// A task as the board first holds it.
 struct TaskSeed {
     id: &'static str,
     number: &'static str,
@@ -502,13 +489,11 @@ fn owned_ids(ids: &[&str]) -> Vec<String> {
     owned.collect()
 }
 
-/// The tasks the board starts with, by id.
 pub fn first_tasks() -> HashMap<String, Task> {
     let entries = TASK_LIST.iter().map(entry_of);
     entries.collect()
 }
 
-/// The task ids each lane starts with.
 pub fn first_columns() -> Columns {
     COLUMNS.map(owned_ids)
 }

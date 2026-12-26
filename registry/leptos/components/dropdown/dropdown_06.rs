@@ -7,7 +7,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger,
 };
 
-/// Options that toggle on and off while the menu stays open.
 #[component]
 pub fn Dropdown06() -> impl IntoView {
     let has_nextjs = RwSignal::new(false);

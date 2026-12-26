@@ -2,7 +2,6 @@ use leptos::prelude::*;
 
 use crate::components::ui::button::{Button, ButtonVariant};
 
-/// An outline pill with a count on a key cap.
 #[component]
 pub fn Button15() -> impl IntoView {
     view! {

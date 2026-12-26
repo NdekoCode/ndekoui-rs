@@ -46,8 +46,6 @@ fn bar_style_of(color: &str, share: f64) -> String {
     format!("background-color: {color}; transform: scaleX({share})")
 }
 
-/// The ring eases to its new length once per run, which is the only time
-/// it is painted again.
 #[component]
 fn UsageRing(#[prop(into)] share: Signal<f64>) -> impl IntoView {
     let percent = Signal::derive(move || percent_of(share.get()));
@@ -83,7 +81,6 @@ fn UsageRing(#[prop(into)] share: Signal<f64>) -> impl IntoView {
     }
 }
 
-/// One agent's spend this month, with its part of the budget as a bar.
 #[component]
 fn AgentSpend(agent_id: AgentId, #[prop(into)] amount: Signal<f64>) -> impl IntoView {
     let agent = agent_of(agent_id);
@@ -109,8 +106,6 @@ fn AgentSpend(agent_id: AgentId, #[prop(into)] amount: Signal<f64>) -> impl Into
     }
 }
 
-/// What the month cost so far against the budget, and the part of each
-/// agent.
 #[component]
 pub fn UsageCard(#[prop(into)] spend: Signal<[f64; AGENT_COUNT]>) -> impl IntoView {
     let title_id = use_id();

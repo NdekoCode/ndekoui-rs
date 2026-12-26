@@ -4,7 +4,6 @@ use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
 use crate::components::ui::kbd::Kbd;
 
-/// A search field that shows its keyboard shortcut on a key cap.
 #[component]
 pub fn Input25() -> impl IntoView {
     view! {

@@ -83,22 +83,18 @@ const SERVICES: &[Service] = &[
 
 const COUNT_CLASS: &str = "keycap-3d text-muted-foreground ms-auto inline-flex h-5 shrink-0 items-center rounded-[5px] px-1.5 text-[11px] font-medium tabular-nums";
 
-/// The label the trigger shows for one row's value.
 fn service_item_label(row: &Service) -> ItemLabel {
     ItemLabel::new(row.value, row.label)
 }
 
-/// The labels the trigger shows for the values of `SERVICES`.
 fn services_item_labels() -> Vec<ItemLabel> {
     SERVICES.iter().map(service_item_label).collect()
 }
 
-/// The row that holds `value`.
 fn service_of(value: &str) -> Option<&'static Service> {
     SERVICES.iter().find(|service| service.value == value)
 }
 
-/// `count` with its thousands grouped, as `Intl.NumberFormat('en-US')`.
 fn count_text(count: i32) -> String {
     let value = f64::from(count);
     let options = NumberFormatOptions::new();
@@ -124,7 +120,6 @@ fn service_name(service: &'static Service) -> impl IntoView + use<> {
     }
 }
 
-/// The chosen service's name, or the prompt while none is chosen.
 fn selected_service_of(values: Vec<String>) -> AnyView {
     let first = values.first();
     let found = first.and_then(|value| service_of(value));
@@ -150,8 +145,6 @@ fn draw_service(item: ItemLabel) -> AnyView {
     .into_any()
 }
 
-/// A searchable select whose options show an icon and a count, and
-/// whose trigger shows the chosen option's icon.
 #[component]
 pub fn Select45() -> impl IntoView {
     let items = services_item_labels();

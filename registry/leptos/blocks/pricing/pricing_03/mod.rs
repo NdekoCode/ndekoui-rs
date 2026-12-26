@@ -33,16 +33,12 @@ const MONTHLY: &str = "monthly";
 
 const YEARLY: &str = "yearly";
 
-/// The control the demonstration presses.
 const FIX: &str = "fix";
 
-/// Where the demonstration takes the two numbers: past the cap of Starter,
-/// then past the hours it includes.
 const DEMO_SEATS: f64 = 14.0;
 
 const DEMO_HOURS_PER_PERSON: f64 = 30.0;
 
-/// The pause between two notches of a slider the demonstration drags.
 const DRAG_STEP_MS: u64 = 110;
 
 const LOOP_AFTER_MS: f64 = 3200.0;
@@ -71,8 +67,6 @@ fn period_of_value(value: &str) -> Option<BillingPeriod> {
     }
 }
 
-/// A drag of the demonstration, one notch after the other, through the same
-/// handler a hand uses.
 fn drag_steps(from: f64, to: f64, write: Callback<f64>, start_after: u64) -> Vec<AutoplayStep> {
     let distance = to - from;
     let direction = distance.signum();
@@ -92,8 +86,6 @@ fn drag_steps(from: f64, to: f64, write: Callback<f64>, start_after: u64) -> Vec
     steps
 }
 
-/// The amount keeps its place while its digits roll; only a change of
-/// period rolls the words around it.
 fn saving_words_of(period: BillingPeriod, saving: Signal<f64>) -> Vec<WordRollWord> {
     let amount_value = saving.get();
     let text = format_money(amount_value);
@@ -118,9 +110,6 @@ fn announcement_of(fit: &Plan, notice: Option<CapNotice>) -> String {
     format!("{fit_name} fits. {notice_name} holds up to {seats} seats.")
 }
 
-/// A per-seat pricing section with metered hours: two sliders set how many
-/// people record and how long, the plan that fits lifts under the numbers,
-/// and the estimate adds up the month line by line.
 #[component]
 pub fn Pricing03() -> impl IntoView {
     let seats = RwSignal::new(START.seats);

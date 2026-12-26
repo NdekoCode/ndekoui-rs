@@ -1,7 +1,3 @@
-//! The loops of a thinking mark: endless animations the browser plays on
-//! transform and opacity only, made when the mark starts running, paused
-//! whenever nobody sees it, and landed at rest when it stops.
-
 #![allow(dead_code, reason = "each mark uses only some of the keyframe fields")]
 
 use leptos::wasm_bindgen::{JsCast, JsValue};
@@ -19,8 +15,6 @@ const CANCEL: &str = "cancel";
 const ANIMATE: &str = "animate";
 const IDLE: &str = "idle";
 
-/// One keyframe of a loop: the properties it gives, its place in the loop
-/// and the easing towards the next one.
 #[derive(Clone, Debug, Default)]
 pub struct Frame<'a> {
     pub transform: Option<String>,
@@ -29,15 +23,11 @@ pub struct Frame<'a> {
     pub easing: Option<&'a str>,
 }
 
-/// One endless animation: the element `selector` finds at `index` under the
-/// mark, the keyframes it plays as JSON, and its timing.
 #[derive(Clone, Debug)]
 pub struct LoopSpec {
     pub selector: &'static str,
     pub index: usize,
     pub keyframes: String,
-    /// The keyframes played instead when the page refuses `keyframes`, such
-    /// as an easing it cannot read.
     pub fallback: Option<String>,
     pub duration_ms: f64,
     pub delay_ms: f64,
@@ -63,14 +53,12 @@ fn frame_json(frame: &Frame<'_>) -> String {
     format!("{{{body}}}")
 }
 
-/// The keyframes as the JSON array `element.animate` takes.
 pub fn keyframes_json(frames: &[Frame<'_>]) -> String {
     let objects: Vec<String> = frames.iter().map(frame_json).collect();
     let body = objects.join(",");
     format!("[{body}]")
 }
 
-/// The method `name` of `object`, when it has one.
 pub fn method_of(object: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let found = Reflect::get(object, &key).ok()?;
@@ -95,8 +83,6 @@ fn call_each(objects: &[JsValue], name: &str) {
     }
 }
 
-/// A cancelled animation is left alone: playing or even pausing it would
-/// bring it back and hold its element in a pose its mark has already left.
 fn is_cancelled(animation: &JsValue) -> bool {
     let key = JsValue::from_str("playState");
     let state = Reflect::get(animation, &key).ok();
@@ -122,7 +108,6 @@ pub fn hold_or_play(animations: &[JsValue], is_playing: bool) {
     }
 }
 
-/// The element `spec` names under `root`.
 fn element_of(root: &Element, spec: &LoopSpec) -> Option<Element> {
     let query = method_of(root, "querySelectorAll")?;
     let selector = JsValue::from_str(spec.selector);
@@ -132,16 +117,12 @@ fn element_of(root: &Element, spec: &LoopSpec) -> Option<Element> {
     element.dyn_into::<Element>().ok()
 }
 
-/// `element.animate(keyframes, options)`, the keyframes written as JSON.
-/// It is `None` when the page refuses them.
 pub fn play_keyframes(element: &Element, keyframes: &str, options: &Object) -> Option<JsValue> {
     let keyframes = JSON::parse(keyframes).ok()?;
     let animate = method_of(element, ANIMATE)?;
     animate.call2(element, &keyframes, options).ok()
 }
 
-/// Plays `keyframes` forever with the timing of `spec`. It is `None` when
-/// the page refuses them.
 fn animate_forever(element: &Element, keyframes: &str, spec: &LoopSpec) -> Option<JsValue> {
     let options = Object::new();
     let duration = JsValue::from_f64(spec.duration_ms);
@@ -158,9 +139,6 @@ fn animate_fallback(element: &Element, spec: &LoopSpec) -> Option<JsValue> {
     animate_forever(element, fallback, spec)
 }
 
-/// Each loop runs in the browser's own animation engine on transform and
-/// opacity only, so the compositor plays it and the page does no work per
-/// frame. The loops start playing.
 pub fn start_loops(root: &Element, specs: &[LoopSpec]) -> Vec<JsValue> {
     let mut started = Vec::new();
     for spec in specs {
@@ -198,8 +176,6 @@ fn pose_of(element: &Element) -> Option<Object> {
     Some(pose)
 }
 
-/// From the pose its loop left it in, an element glides back to its own
-/// resting style, then lets go.
 fn land(animation: &JsValue) {
     let Some(target) = target_of(animation) else {
         call(animation, CANCEL);

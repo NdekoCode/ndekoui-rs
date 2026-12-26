@@ -124,7 +124,6 @@ fn events_in(days: &[ActivityDay], key: &str) -> Option<Vec<ActivityEvent>> {
     Some(day.events.clone())
 }
 
-/// A day on its way out keeps the events it showed last.
 fn held_events_of(
     previous: Option<&Vec<ActivityEvent>>,
     found: Option<Vec<ActivityEvent>>,
@@ -207,8 +206,6 @@ fn DayGroup(
     }
 }
 
-/// A task's activity grouped by day, newest first, with chips that hide or
-/// show each kind of event; the rows open and close as the filters change.
 #[component]
 pub fn Activity02() -> impl IntoView {
     let active = RwSignal::new(ALL_FILTERS.to_vec());

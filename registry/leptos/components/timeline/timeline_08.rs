@@ -72,7 +72,6 @@ fn item_of(item: &'static Item) -> impl IntoView + use<> {
     }
 }
 
-/// Milestones on both sides of a centred line.
 #[component]
 pub fn Timeline08() -> impl IntoView {
     let items = move || {

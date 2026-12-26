@@ -39,8 +39,6 @@ fn footer_of(flow: Flow) -> &'static str {
     }
 }
 
-/// Sign in, create an account and reset a password on one page: each flow
-/// links to the others and the card swaps from one to the next.
 #[component]
 pub fn Application04() -> impl IntoView {
     let flow = RwSignal::new(Flow::SignIn);
@@ -48,7 +46,6 @@ pub fn Application04() -> impl IntoView {
     let flow_key = Signal::derive(move || key_of(flow.get()));
     let footer = Signal::derive(move || footer_of(flow.get()));
 
-    // The next flow opens focused, so it reads that the person moved.
     let open = move |next_flow: Flow| {
         has_moved.set(true);
         flow.set(next_flow);

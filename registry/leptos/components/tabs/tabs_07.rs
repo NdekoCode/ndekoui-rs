@@ -51,7 +51,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// The active tab opens onto the content below its baseline.
 #[component]
 pub fn Tabs07() -> impl IntoView {
     let tabs = move || {

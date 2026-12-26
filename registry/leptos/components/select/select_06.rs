@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// An invalid field with the message that says how to fix it.
 #[component]
 pub fn Select06() -> impl IntoView {
     let id = use_id();

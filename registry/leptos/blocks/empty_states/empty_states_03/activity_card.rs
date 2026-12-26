@@ -31,7 +31,6 @@ fn meta_of(state: LoadState) -> &'static str {
     }
 }
 
-/// The key React gives the state's slot.
 fn state_key_of(state: &LoadState) -> &'static str {
     match state {
         LoadState::Failed => "failed",
@@ -120,8 +119,6 @@ fn state_view_of(state: LoadState, on_load: Callback<()>) -> AnyView {
     }
 }
 
-/// The card's content for one state, fading in as it takes the slot and
-/// out as it leaves it.
 #[component]
 fn StateSlot(
     state: LoadState,
@@ -137,13 +134,10 @@ fn StateSlot(
     }
 }
 
-/// The recent activity, which failed to load: the card says so in place
-/// and offers a retry, while the other cards stay usable.
 #[component]
 pub fn ActivityCard(#[prop(optional)] class: &'static str) -> impl IntoView {
     let state = RwSignal::new(LoadState::Failed);
     let is_loaded = Memo::new(move |_| state.get() == LoadState::Loaded);
-    // The load finishes after a while, unless the card goes away first.
     Effect::new(move |_| {
         if state.get() != LoadState::Loading {
             return;

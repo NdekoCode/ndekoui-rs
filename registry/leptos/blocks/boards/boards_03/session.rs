@@ -4,7 +4,6 @@ use super::data::{
     COLUMNS, Card, Column, ColumnId, LaneId, PEOPLE, Person, PersonId, first_cards, new_card,
 };
 
-/// How the cards are arranged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum View {
     Board,
@@ -12,7 +11,6 @@ pub enum View {
 }
 
 impl View {
-    /// The view's value, as its segment writes it.
     pub fn value(self) -> &'static str {
         match self {
             Self::Board => "board",
@@ -21,7 +19,6 @@ impl View {
     }
 }
 
-/// The view a segment's value names.
 pub fn view_of(value: &str) -> View {
     if value == View::Lanes.value() {
         return View::Lanes;
@@ -31,26 +28,20 @@ pub fn view_of(value: &str) -> View {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BoardState {
-    /// In the order they show in their column: a card that moves goes to the
-    /// end, or to the place it is given.
     pub cards: Vec<Card>,
     pub view: View,
     pub composer_column: Option<ColumnId>,
     pub composer_text: String,
-    /// The card just added: it fades in once, in the view it was added in.
     pub fresh_id: Option<String>,
     next_number: u32,
     pub spoken: String,
 }
 
-/// A card that goes to another column, or to another lane.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Move {
     pub id: String,
     pub column: ColumnId,
-    /// The lane it was dropped in; left out, the card keeps its person.
     pub lane: Option<LaneId>,
-    /// Its place among the cards of the column; left out, it goes last.
     pub index: Option<usize>,
     pub is_drop: bool,
 }
@@ -107,8 +98,6 @@ pub fn person_of(id: Option<PersonId>) -> Option<&'static Person> {
     PEOPLE.iter().find(|person| person.id == id)
 }
 
-/// The name of a lane: its person's, or Unassigned for the cards nobody
-/// holds.
 pub fn lane_name_of(lane: LaneId) -> &'static str {
     let Some(person) = person_of(lane) else {
         return UNASSIGNED;
@@ -137,8 +126,6 @@ pub fn cards_in_cell(cards: &[Card], column: ColumnId, lane: LaneId) -> Vec<Card
     in_cell.cloned().collect()
 }
 
-/// One lane per person, and one for the cards nobody holds, only while
-/// there are some.
 pub fn lanes_of(cards: &[Card]) -> Vec<LaneId> {
     let people = PEOPLE.iter().map(|person| Some(person.id));
     let mut lanes: Vec<LaneId> = people.collect();
@@ -156,8 +143,6 @@ pub fn over_by_of(column: &Column, count: usize) -> usize {
     count.saturating_sub(limit)
 }
 
-/// Where every card sits and how the board is arranged: cards measure
-/// themselves again only when it changes.
 pub fn placement_of(state: &BoardState) -> String {
     let places = state.cards.iter().map(place_of);
     let mut places: Vec<String> = places.collect();
@@ -177,8 +162,6 @@ fn over_by_in(cards: &[Card], id: ColumnId) -> usize {
     over_by_of(column, count)
 }
 
-/// What a move changes about the limits, said once: over a limit, or back
-/// within it.
 fn limit_note_of(before: &[Card], after: &[Card], from: Option<ColumnId>, to: ColumnId) -> String {
     let to_before = over_by_in(before, to);
     let to_after = over_by_in(after, to);
@@ -200,8 +183,6 @@ fn limit_note_of(before: &[Card], after: &[Card], from: Option<ColumnId>, to: Co
     String::new()
 }
 
-/// Where the card goes among the others: before the card that holds its
-/// place in the column, or `None` for after the last one.
 fn place_among(others: &[Card], column: ColumnId, index: Option<usize>) -> Option<usize> {
     let index = index?;
     let in_column = cards_in(others, column);
@@ -211,8 +192,6 @@ fn place_among(others: &[Card], column: ColumnId, index: Option<usize>) -> Optio
         .position(|candidate| candidate.id == holder.id)
 }
 
-/// Puts the card before the card that holds its place in the column, or
-/// after the last one.
 fn placed_among(mut others: Vec<Card>, card: Card, index: Option<usize>) -> Vec<Card> {
     let at = place_among(&others, card.column, index);
     let Some(at) = at else {
@@ -347,9 +326,6 @@ fn over_the_limit() -> BoardAction {
     BoardAction::Moved(change)
 }
 
-/// A card goes into In progress, one more than its limit, and the header
-/// answers; it comes back to the top of Todo, then the cards gather by
-/// person and spread back onto one board.
 fn script() -> Vec<Step> {
     let back_to_top = Move {
         id: "tw-131".to_string(),
@@ -366,8 +342,6 @@ fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion In progress rests over its limit, its header
-/// saying so.
 fn resting() -> BoardState {
     let first = initial();
     let over = reducer(&first, &over_the_limit());
@@ -377,7 +351,6 @@ fn resting() -> BoardState {
     }
 }
 
-/// The board's session.
 pub fn session() -> SessionConfig<BoardState, BoardAction> {
     SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS)
 }

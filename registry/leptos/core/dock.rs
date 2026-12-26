@@ -17,7 +17,6 @@ const DEFAULT_DISTANCE: f64 = 150.0;
 const DEFAULT_PANEL_HEIGHT: f64 = 64.0;
 const DEFAULT_ITEM_SIZE: f64 = 40.0;
 
-/// The room above the largest icon, in pixels.
 const HEADROOM: f64 = 4.0;
 
 const TOUCH: &str = "touch";
@@ -48,7 +47,6 @@ const LABEL_RAISED: Target = Target {
     ..Target::NONE
 };
 
-/// The spring that carries the sizes after the pointer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DockSpring {
     pub mass: f64,
@@ -72,19 +70,15 @@ impl DockSpring {
     }
 }
 
-/// What the dock shares with its items.
 #[derive(Clone, Copy)]
 struct DockContext {
-    /// Where the pointer is across the page: infinite when it is away.
     pointer: RwSignal<f64>,
     spring: DockSpring,
-    /// The width of the item under the pointer.
     peak_width: f64,
     distance: f64,
     item_size: f64,
 }
 
-/// What an item shares with its label and its icon.
 #[derive(Clone, Copy)]
 struct DockItemContext {
     width: Signal<f64>,
@@ -98,15 +92,12 @@ fn peak_width_of(disable_magnification: bool, magnification: f64, item_size: f64
     magnification
 }
 
-/// The height the dock grows to, so the largest icon fits.
 fn max_height_of(magnification: f64) -> f64 {
     let half = magnification / 2.0;
     let needed = magnification + half + HEADROOM;
     needed.max(DOCK_HEIGHT)
 }
 
-/// The width of an item whose middle stands `offset` pixels from the
-/// pointer: the peak under it, the resting size from `distance` on.
 fn width_of(offset: f64, dock: &DockContext) -> f64 {
     let away = offset.abs();
     let is_out_of_reach = away >= dock.distance;
@@ -119,7 +110,6 @@ fn width_of(offset: f64, dock: &DockContext) -> f64 {
     dock.item_size + grown
 }
 
-/// How far the pointer stands from the middle of the item.
 fn offset_from(pointer: f64, rect: Option<DomRect>) -> f64 {
     let Some(rect) = rect else {
         return pointer;
@@ -156,32 +146,15 @@ fn label_motion_of(reduces_motion: bool) -> PresenceMotion {
     }
 }
 
-/// A row of items that grow as the pointer comes near, on springs. Under
-/// reduced motion the sizes follow the pointer at once.
 #[component]
 pub fn Dock(
-    /// Classes for the panel.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// How far the pointer reaches, in pixels.
-    #[prop(default = DEFAULT_DISTANCE)]
-    distance: f64,
-    /// The height of the panel, in pixels.
-    #[prop(default = DEFAULT_PANEL_HEIGHT)]
-    panel_height: f64,
-    /// The width of the item under the pointer, in pixels.
-    #[prop(default = DEFAULT_MAGNIFICATION)]
-    magnification: f64,
-    /// The width of an item at rest, in pixels.
-    #[prop(default = DEFAULT_ITEM_SIZE)]
-    item_size: f64,
-    /// Keeps every item at its resting size.
-    #[prop(optional)]
-    disable_magnification: bool,
-    /// The spring that carries the sizes.
-    #[prop(optional)]
-    spring: DockSpring,
-    /// The `DockItem`s and `DockSeparator`s.
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(default = DEFAULT_DISTANCE)] distance: f64,
+    #[prop(default = DEFAULT_PANEL_HEIGHT)] panel_height: f64,
+    #[prop(default = DEFAULT_MAGNIFICATION)] magnification: f64,
+    #[prop(default = DEFAULT_ITEM_SIZE)] item_size: f64,
+    #[prop(optional)] disable_magnification: bool,
+    #[prop(optional)] spring: DockSpring,
     children: Children,
 ) -> impl IntoView {
     let context = DockContext {
@@ -228,20 +201,11 @@ pub fn Dock(
     }
 }
 
-/// An item of a `Dock`: a link with `href`, a button otherwise. It holds a
-/// `DockLabel` and a `DockIcon`.
 #[component]
 pub fn DockItem(
-    /// Classes for the item.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// Where the item leads. It is then a link.
-    #[prop(into, optional)]
-    href: Option<String>,
-    /// Runs when the item is clicked, or pressed with Enter or Space.
-    #[prop(into, optional)]
-    on_click: Option<Callback<()>>,
-    /// The item's label and icon.
+    #[prop(into, optional)] class: MaybeProp<String>,
+    #[prop(into, optional)] href: Option<String>,
+    #[prop(into, optional)] on_click: Option<Callback<()>>,
     children: Children,
 ) -> impl IntoView {
     let dock = expect_context::<DockContext>();
@@ -331,13 +295,9 @@ pub fn DockItem(
     .into_any()
 }
 
-/// The name of an item, shown above it under the pointer or the focus.
 #[component]
 pub fn DockLabel(
-    /// Classes for the label.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The name of the item.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let item = expect_context::<DockItemContext>();
@@ -364,13 +324,8 @@ pub fn DockLabel(
     }
 }
 
-/// A line between two groups of items.
 #[component]
-pub fn DockSeparator(
-    /// Classes for the line.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-) -> impl IntoView {
+pub fn DockSeparator(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {
     let classes = move || {
         let caller_class = class.get().unwrap_or_default();
         cn(&[SEPARATOR, &caller_class])
@@ -378,13 +333,9 @@ pub fn DockSeparator(
     view! { <div role="separator" aria-orientation="vertical" class=classes></div> }
 }
 
-/// The picture of an item, half as wide as the item.
 #[component]
 pub fn DockIcon(
-    /// Classes for the picture's box.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
-    /// The picture.
+    #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
 ) -> impl IntoView {
     let item = expect_context::<DockItemContext>();

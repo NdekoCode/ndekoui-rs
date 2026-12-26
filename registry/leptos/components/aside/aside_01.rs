@@ -260,7 +260,6 @@ fn StatusMenu(status: RwSignal<StatusId>) -> impl IntoView {
     .into_any()
 }
 
-/// An assignee's chip, scaling in and out as they join or leave.
 #[component]
 fn AssigneeChip(
     person: Person,
@@ -278,8 +277,6 @@ fn AssigneeChip(
     }
 }
 
-/// The assignees' row: their chips slide as one joins or leaves, followed
-/// by a menu to add or remove them.
 #[component]
 fn AssigneesRow(assignee_ids: RwSignal<Vec<&'static str>>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -398,7 +395,6 @@ fn CommentRow(comment: Comment) -> impl IntoView {
     })
 }
 
-/// A comment's row, opening as it joins the list.
 #[component]
 fn CommentItem(
     comment: Comment,
@@ -615,8 +611,6 @@ fn TaskDetails() -> impl IntoView {
     }
 }
 
-/// A task's details: properties, sub-issues and comments, with a comment
-/// field held at the bottom.
 #[component]
 pub fn Aside01() -> impl IntoView {
     view! {

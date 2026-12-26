@@ -66,7 +66,6 @@ fn word_tone_of(status: RunStatus) -> &'static str {
     }
 }
 
-/// Only a run that is really running breathes.
 fn pulse_of(status: RunStatus) -> &'static str {
     if status == RunStatus::Running {
         return "animate-pulse";
@@ -81,8 +80,6 @@ fn timespan_of(run: &Run) -> Timespan {
     }
 }
 
-/// A run that waits shows its request and its two answers. Any other run
-/// shows the trace it kept, if it has one.
 fn trace_of(run: &Run) -> Option<String> {
     if run.status == RunStatus::Waiting {
         return None;
@@ -99,8 +96,6 @@ fn run_id_of(run: &Run) -> String {
     run.id.clone()
 }
 
-/// A run on the start screen has been going for minutes: its clock ticks
-/// once a second, and only this text draws again.
 #[component]
 fn RunningClock(run: Signal<Run>) -> impl IntoView {
     let now = use_now(SECOND_MS, true);
@@ -112,8 +107,6 @@ fn RunningClock(run: Signal<Run>) -> impl IntoView {
     view! { <span class="w-14 tabular-nums">{elapsed}</span> }
 }
 
-/// How long a run has taken: nothing while it is queued, a ticking clock
-/// while it runs, its whole length once it has ended.
 #[component]
 fn RunClock(run: Signal<Run>) -> impl IntoView {
     let status = Memo::new(move |_| run.with(|run| run.status));
@@ -133,15 +126,12 @@ fn RunClock(run: Signal<Run>) -> impl IntoView {
     view! { {clock} }
 }
 
-/// One run: its agent, its title and cost, its status and clock, the
-/// request it waits on with its two answers, or the trace it kept.
 #[component]
 fn RunRow(
     run: Signal<Run>,
     #[prop(into)] is_allow_pressed: Signal<bool>,
     on_decide: Callback<(String, Decision)>,
 ) -> impl IntoView {
-    // A run keeps its agent.
     let agent = run.with_untracked(|run| agent_of(run.agent_id));
     let status = Memo::new(move |_| run.with(|run| run.status));
     let cost = Memo::new(move |_| run.with(|run| run.cost_usd));
@@ -241,8 +231,6 @@ fn RunRow(
     }
 }
 
-/// One run, arriving at the top with its height or leaving at the bottom.
-/// It follows the live list while its id is in it.
 #[component]
 fn RunItem(
     item: Run,
@@ -266,8 +254,6 @@ fn RunItem(
     }
 }
 
-/// A new run arrives at the top with its height and the oldest one leaves,
-/// so the list keeps its length.
 #[component]
 pub fn RecentRuns(
     #[prop(into)] runs: Signal<Vec<Run>>,

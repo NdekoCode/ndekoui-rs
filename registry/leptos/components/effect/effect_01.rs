@@ -15,12 +15,8 @@ const DEFAULT_GAP_PX: f64 = 10.0;
 
 const STAGGER_MS: usize = 35;
 
-/// Every card turns around the same point: under the middle of the stack,
-/// a little less than one card height below it.
 const PIVOT: &str = "50% 190%";
 
-/// At rest the cards behind the front one lean a little to either side,
-/// so the stack reads as a pile of cards.
 const REST_LEAN_DEG: f64 = 2.0;
 
 const TOUCH: &str = "touch";
@@ -58,8 +54,6 @@ fn rest_angle_of(index: usize) -> f64 {
     sign * REST_LEAN_DEG * fading
 }
 
-/// The front card ends at the right end of the fan, each card behind it one
-/// step to its left.
 fn fan_place_of(index: usize, count: usize, spread: f64, gap: f64) -> FanPlace {
     let has_one_card_at_most = count < 2;
     if has_one_card_at_most {
@@ -78,8 +72,6 @@ fn fan_place_of(index: usize, count: usize, spread: f64, gap: f64) -> FanPlace {
     }
 }
 
-/// The front card leads on the way out and the back card on the way in, so
-/// the cards never cross.
 fn delay_of(index: usize, count: usize, is_fanned_out: bool) -> usize {
     if is_fanned_out {
         return index * STAGGER_MS;
@@ -132,8 +124,6 @@ fn stays_inside_of(event: &FocusEvent) -> bool {
     host.contains(next_node)
 }
 
-/// A stack of four wallpapers that fans out on its own, then under the
-/// pointer, the keyboard focus or a tap.
 #[component]
 pub fn Effect01() -> impl IntoView {
     let is_fanned = RwSignal::new(false);
@@ -149,8 +139,6 @@ pub fn Effect01() -> impl IntoView {
         .enabled(Signal::derive(move || !is_hovered.get()));
     let autoplay = use_autoplay::<Div>(steps, options);
     let is_autoplaying = autoplay.is_autoplaying;
-    // A pointer on the piece only pauses the demonstration, so its fan
-    // holds; once a person took over, the fan it left closes.
     Effect::new(move |_| {
         let autoplaying = is_autoplaying.get();
         let hovered = is_hovered.get();
@@ -177,28 +165,13 @@ pub fn Effect01() -> impl IntoView {
     }
 }
 
-/// A stack of cards that fans out under the pointer or the keyboard focus
-/// and closes again when they leave. A finger cannot hover, so a tap opens
-/// the fan and the next tap closes it. Fanned, the outer cards stand past
-/// the sides of the stack: with the default spread, leave about two thirds
-/// of a card of room on each side.
 #[component]
 fn FanStack(
-    /// The cards, the front one first.
     cards: Vec<AnyView>,
-    /// What the stack holds, read out when the keyboard reaches it: "Four
-    /// wallpapers".
-    #[prop(into)]
-    label: String,
-    /// The angle between the two outermost cards once fanned out, in degrees.
-    #[prop(default = DEFAULT_SPREAD_DEG)]
-    spread: f64,
-    /// The distance between two neighbouring cards once fanned out, in pixels.
-    #[prop(default = DEFAULT_GAP_PX)]
-    gap: f64,
-    /// Fans the cards out with no pointer on them, for a demonstration.
-    #[prop(into, optional)]
-    is_fanned: Signal<bool>,
+    #[prop(into)] label: String,
+    #[prop(default = DEFAULT_SPREAD_DEG)] spread: f64,
+    #[prop(default = DEFAULT_GAP_PX)] gap: f64,
+    #[prop(into, optional)] is_fanned: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let count = cards.len();
@@ -304,7 +277,6 @@ const WALLPAPERS: [Wallpaper; 4] = [
     },
 ];
 
-/// One wallpaper: its picture over its name and what it shows.
 #[component]
 fn WallpaperCard(wallpaper: Wallpaper) -> impl IntoView {
     let picture = format!("background-image:url({})", wallpaper.picture);

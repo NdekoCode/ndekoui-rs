@@ -3,14 +3,12 @@ use leptos::prelude::*;
 const ARRIVING_WORD: &str =
     "transition-opacity duration-300 ease-(--ease-out-strong) starting:opacity-0";
 
-/// The indices of the words that have arrived.
 fn visible_indices(words: Signal<Vec<String>>, shown: Signal<usize>) -> Vec<usize> {
     let length = words.with(Vec::len);
     let count = shown.get().min(length);
     (0..count).collect()
 }
 
-/// A word as a text, with none for an empty word, which Leptos would write as a space on the server.
 fn text_of(word: String) -> Option<String> {
     if word.is_empty() {
         return None;
@@ -18,16 +16,11 @@ fn text_of(word: String) -> Option<String> {
     Some(word)
 }
 
-/// Each word fades in as it mounts, so a streamed line settles word by word with no script per frame.
 #[component]
 pub fn StreamedWords(
     #[prop(into)] words: Signal<Vec<String>>,
-    /// How many of the words have arrived.
-    #[prop(into)]
-    shown: Signal<usize>,
-    /// Draws a caret after the last word while more are coming.
-    #[prop(into, optional)]
-    is_streaming: Signal<bool>,
+    #[prop(into)] shown: Signal<usize>,
+    #[prop(into, optional)] is_streaming: Signal<bool>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let visible = move || visible_indices(words, shown);
@@ -53,7 +46,6 @@ pub fn StreamedWords(
             {caret}
         }
     };
-    // No class attribute without a class: React writes none.
     move || {
         let Some(own_class) = class.get() else {
             return view! { <span>{arrived}</span> }.into_any();

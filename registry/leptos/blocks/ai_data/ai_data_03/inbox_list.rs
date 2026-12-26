@@ -35,8 +35,6 @@ fn current_of(is_selected: bool) -> Option<&'static str> {
     None
 }
 
-/// A handled row steps back where it stands. It never leaves its place in
-/// the list.
 fn dim_of(is_handled: bool) -> &'static str {
     if is_handled {
         return "opacity-55";
@@ -44,8 +42,6 @@ fn dim_of(is_handled: bool) -> &'static str {
     "opacity-100"
 }
 
-/// Only what is urgent wears a colour: the other topics are told apart by
-/// their name.
 fn topic_dot_of(topic: TopicId) -> &'static str {
     if topic == TopicId::Urgent {
         return "bg-destructive";
@@ -77,8 +73,6 @@ fn is_row_pressed(pressed: Option<&'static str>, id: &str) -> bool {
     pressed == Some(press_key.as_str())
 }
 
-/// Each row reads only what it shows, so a key typed in the draft of one
-/// conversation draws nothing in the list.
 #[component]
 fn ConversationRow(
     conversation: &'static Conversation,
@@ -129,7 +123,6 @@ fn ConversationRow(
     }
 }
 
-/// One topic: its name and count, then its conversations.
 fn topic_section(
     topic: &'static Topic,
     live: Signal<LiveById>,
@@ -181,7 +174,6 @@ fn arrow_step_of(key: &str) -> Option<i32> {
     None
 }
 
-/// The place of the focused row among `rows`, when a row has the focus.
 fn index_of_active(rows: &NodeList, active: Option<Element>) -> Option<u32> {
     let active = active?;
     for index in 0..rows.length() {
@@ -195,8 +187,6 @@ fn index_of_active(rows: &NodeList, active: Option<Element>) -> Option<u32> {
     None
 }
 
-/// Up and Down walk the rows across the topics, as one list. Past the
-/// first or the last row the key is left to the page.
 fn move_between_rows(event: ev::KeyboardEvent) {
     let key = event.key();
     let Some(step) = arrow_step_of(&key) else {
@@ -228,8 +218,6 @@ fn move_between_rows(event: ev::KeyboardEvent) {
     let _ = row.focus();
 }
 
-/// The conversations under their topic, each row with why it was sorted
-/// there and a check once it is handled.
 #[component]
 pub fn InboxList(
     #[prop(into)] live: Signal<LiveById>,

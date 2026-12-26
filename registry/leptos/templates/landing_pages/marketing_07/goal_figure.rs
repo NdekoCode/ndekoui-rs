@@ -17,13 +17,10 @@ use super::data::GOAL;
 use super::pop_shape::{PopShape, ShapeKind};
 use super::reveal::Reveal;
 
-/// The figure drops once this share of it is on screen.
 const SEEN_AMOUNT: f64 = 0.6;
 
-/// How long after the drop starts the figure counts up to the goal.
 const LANDING_MS: u64 = 150;
 
-/// How long after the drop starts the confetti bursts from the figure.
 const BURST_MS: u64 = 700;
 
 const CONFETTI_COLORS: &[&str] = &[
@@ -36,7 +33,6 @@ const CONFETTI_COLORS: &[&str] = &[
 
 const DROP: Transition = Transition::tween(0.55, EASE_OUT_STRONG);
 
-/// Under reduced motion the figure only fades in.
 const FADE: Transition = Transition::tween(0.2, EASE_IN_OUT);
 
 fn hidden_look_of(fades: bool) -> &'static str {
@@ -70,7 +66,6 @@ fn look_of(has_dropped: bool, fades: bool) -> String {
     dropped_look_of()
 }
 
-/// Throws the burst from the figure's centre, once it is on the page.
 fn burst_from(figure: NodeRef<P>) {
     let Some(element) = figure.get_untracked() else {
         return;
@@ -87,8 +82,6 @@ fn burst_from(figure: NodeRef<P>) {
     confetti(options);
 }
 
-/// The goal figure, falling from above into place once the section is on
-/// screen. Each replay draws a new one, which falls again.
 #[component]
 fn Figure(
     #[prop(into)] is_in_view: Signal<bool>,
@@ -97,7 +90,6 @@ fn Figure(
 ) -> impl IntoView {
     let has_dropped = RwSignal::new(false);
     let should_reduce_motion = use_prefers_reduced_motion();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let is_seen = is_in_view.get();
         if !is_seen {
@@ -106,8 +98,6 @@ fn Figure(
         let Some(element) = node.get() else {
             return;
         };
-        // Reading the size draws the figure at its start first, so the drop
-        // has a start to move from.
         let _ = element.offset_height();
         has_dropped.set(true);
     });
@@ -119,14 +109,11 @@ fn Figure(
     }
 }
 
-/// A group goal reached: the pot's figure drops in and counts up the first
-/// time it is on screen, and a button drops it again.
 #[component]
 pub fn GoalFigure() -> impl IntoView {
     let watch = NodeRef::<Div>::new();
     let figure_node = NodeRef::<P>::new();
     let in_view = use_in_view(watch, SEEN_AMOUNT);
-    // The drop plays once: the section counts as seen for good.
     let is_in_view = Memo::new(move |was: Option<&bool>| {
         let had_seen = was.copied().unwrap_or_default();
         had_seen || in_view.get()
@@ -134,7 +121,6 @@ pub fn GoalFigure() -> impl IntoView {
     let value = RwSignal::new(0.0);
     let round = RwSignal::new(0_u32);
     let has_landed = Signal::derive(move || value.get() > 0.0);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         round.track();
         let is_seen = is_in_view.get();
@@ -150,7 +136,6 @@ pub fn GoalFigure() -> impl IntoView {
         value.set(0.0);
         round.update(|count| *count += 1);
     };
-    // A new figure each round, so it falls again.
     let figure = move || {
         round.track();
         view! { <Figure is_in_view=is_in_view value=value node=figure_node /> }

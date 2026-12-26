@@ -162,7 +162,6 @@ fn SampleRow(
     }
 }
 
-/// The sample line under the time format swaps with the format it describes.
 #[component]
 fn TimeSample(format: Signal<&'static str>) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -191,7 +190,6 @@ fn nav_item_of(section: &Section, settings: SettingsDraft<ProfileValues>) -> Nav
     }
 }
 
-/// Edits one value and drops the error it showed.
 fn change_field(
     settings: SettingsDraft<ProfileValues>,
     shown_errors: RwSignal<ProfileErrors>,
@@ -226,9 +224,6 @@ fn shown_error_of(
     Signal::derive(move || shown_errors.with(|errors| errors.get(field).cloned()))
 }
 
-/// A profile page in three sections: the public profile, how teammates reach you, and language
-/// and region. Edits wait in a draft; a bar counts them and saves or discards them together,
-/// and saving with an invalid field opens its section and focuses it.
 #[component]
 pub fn Settings01() -> impl IntoView {
     let settings = use_settings_draft(initial_profile());
@@ -364,8 +359,6 @@ pub fn Settings01() -> impl IntoView {
             />
         }
     };
-    // Built lazily, inside the tabs, so each panel reads their context; as `AnyView`, so the
-    // page's view type stays shallow enough to compile.
     let profile_panel = move || {
         view! {
             <SectionPanel value="profile" animates_in=animates_in>

@@ -91,7 +91,6 @@ const OPEN_AT_START: [&str; 2] = ["projects", "storefront"];
 
 const SELECTED_AT_START: &str = "storefront-tests";
 
-/// Opens the folder `Enter` lands on.
 const OPEN_FOLDER_KEY: &str = "Enter";
 
 const PLAIN_FOLDER: &str = "text-muted-foreground size-4";
@@ -128,8 +127,6 @@ fn open_focused_folder(tree: TreeInstance) {
     toggle_folder(&focused_row);
 }
 
-/// A click only selects here, as in a file manager: opening a folder takes
-/// a double click, Enter or the arrow keys.
 fn select_row(row: TreeItemInstance, modifiers: Modifiers) {
     apply_click_to_selection(&row, modifiers);
     row.set_focused();
@@ -199,8 +196,6 @@ fn folder_row(item: TreeItemInstance) -> AnyView {
     .into_any()
 }
 
-/// A click selects a folder and a double click or Enter opens it, while
-/// the highlight glides to the selected row.
 #[component]
 pub fn Tree09() -> impl IntoView {
     let mut config = branch_config(&WORKSPACE, &OPEN_AT_START);

@@ -25,10 +25,8 @@ fn tone_class_of(tone: EdgeTone) -> &'static str {
     }
 }
 
-/// The stroke shows from its first point to its last, once: the path is one dash that slides into place.
 const DRAWN: &str = "[stroke-dasharray:1] [stroke-dashoffset:0] transition-[stroke-dashoffset] ease-linear starting:[stroke-dashoffset:1]";
 
-/// An edge whose route changed comes back in place with a fade, while the steps travel to their new places.
 const REDRAWN: &str = "transition-opacity delay-150 duration-300 starting:opacity-0";
 
 fn label_tone_of(tone: EdgeTone) -> &'static str {
@@ -47,7 +45,6 @@ fn is_stopped(status: Option<StepStatus>) -> bool {
     is_skipped || is_denied
 }
 
-/// An edge is left out when the run never came to it: its step was skipped, or its branch took another output.
 fn is_left_out(run: &Run, edge: &FlowEdge) -> bool {
     let from_status = run.steps.get(&edge.from_id).map(|step_run| step_run.status);
     if is_stopped(from_status) {
@@ -82,7 +79,6 @@ fn entrance_of(is_new: bool, is_redrawn: bool) -> String {
     String::new()
 }
 
-/// Only the run fills an edge. An edge an edit draws again while it is taken shows its colour with the redraw.
 fn fill_entrance_of(is_fill_inherited: bool) -> &'static str {
     if is_fill_inherited {
         return REDRAWN;
@@ -90,7 +86,6 @@ fn fill_entrance_of(is_fill_inherited: bool) -> &'static str {
     DRAWN
 }
 
-/// Drawn again only when its own tone or route changes: a beat of the run touches one or two edges.
 #[component]
 fn EdgePath(
     edge: FlowEdge,
@@ -99,7 +94,6 @@ fn EdgePath(
     #[prop(into)] is_redrawn: Signal<bool>,
 ) -> impl IntoView {
     let is_taken = Signal::derive(move || tone.get() == EdgeTone::Taken);
-    // Taken when it was first drawn, until the run lets go of it.
     let is_fill_inherited = Memo::new(move |previous: Option<&bool>| {
         let is_taken_now = is_taken.get();
         let was_inherited = previous.copied().unwrap_or(is_taken_now);
@@ -129,7 +123,6 @@ fn EdgePath(
     }
 }
 
-/// An output whose name was erased still has to read as an output.
 fn shown_label_of(label: &str) -> String {
     if label.trim().is_empty() {
         return "Unnamed".to_string();
@@ -137,7 +130,6 @@ fn shown_label_of(label: &str) -> String {
     label.to_string()
 }
 
-/// The label hangs from a point without size, so centring it never widens the plane.
 #[component]
 fn EdgeLabel(
     #[prop(into)] label: Signal<String>,
@@ -165,7 +157,6 @@ fn EdgeLabel(
     }
 }
 
-/// The share of the way reached at each corner of an edge, so the dot keeps one speed along all of it.
 fn shares_of(points: &[Point]) -> Vec<f64> {
     let total = length_of(points);
     let mut shares = vec![0.0];
@@ -187,7 +178,6 @@ fn place_of(point: Point) -> String {
     format!("translateX({}px) translateY({}px)", point.x, point.y)
 }
 
-/// The route as `element.animate` keyframes: one corner each, at the share of the way it sits.
 fn glide_keyframes_of(points: &[Point]) -> String {
     let shares = shares_of(points);
     let mut frames = Vec::new();
@@ -206,7 +196,6 @@ fn fade_keyframes() -> String {
     format!("[{}]", frames.join(","))
 }
 
-/// `element.animate(keyframes, options)`, both written as JSON.
 fn animate(element: &Element, keyframes: &str, options: &str) {
     let Ok(keyframes) = JSON::parse(keyframes) else {
         return;
@@ -224,8 +213,6 @@ fn animate(element: &Element, keyframes: &str, options: &str) {
     let _ = method.call2(element, &keyframes, &options);
 }
 
-/// One dot goes along the edge the run just took, once. It moves with a transform and leaves no loop
-/// behind. It keeps the route of that moment: an edit that moves the edge later does not send it again.
 #[component]
 fn TravelDot(edge: FlowEdge) -> impl IntoView {
     let dot = NodeRef::<Span>::new();
@@ -233,7 +220,6 @@ fn TravelDot(edge: FlowEdge) -> impl IntoView {
     let first = points[0];
     let start_style = format!("transform:{};opacity:0", place_of(first));
     let glide = glide_keyframes_of(&points);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(element) = dot.get() else {
             return;
@@ -284,7 +270,6 @@ fn last_taken_of(layout: &FlowLayout, run: &Run) -> Option<FlowEdge> {
     edge_in(layout, last_id)
 }
 
-/// The edges of the outputs that carry a label, by id.
 fn labelled_ids_of(layout: &FlowLayout, labels: &BTreeMap<String, String>) -> Vec<String> {
     let labelled = layout.edges.iter().filter(|edge| {
         let has_label = labels.contains_key(&edge.id);
@@ -293,20 +278,13 @@ fn labelled_ids_of(layout: &FlowLayout, labels: &BTreeMap<String, String>) -> Ve
     labelled.map(|edge| edge.id.clone()).collect()
 }
 
-/// The edges of the flow under its steps, the labels of the outputs of a branch, and the dot a run sends along each edge it takes.
 #[component]
 pub fn EdgeLayer(
     #[prop(into)] layout: Signal<FlowLayout>,
     #[prop(into)] run: Signal<Run>,
-    /// The text on the edge of each output of a branch, by the id of that edge.
-    #[prop(into)]
-    labels: Signal<BTreeMap<String, String>>,
-    /// The step that was just added: the edges that touch it draw themselves.
-    #[prop(into)]
-    arrived_id: Signal<Option<String>>,
-    /// True once the flow was edited. Before that, edges are simply there: nothing plays when the page loads.
-    #[prop(into)]
-    has_edits: Signal<bool>,
+    #[prop(into)] labels: Signal<BTreeMap<String, String>>,
+    #[prop(into)] arrived_id: Signal<Option<String>>,
+    #[prop(into)] has_edits: Signal<bool>,
 ) -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
     let width = move || layout.with(|layout| layout.width);
@@ -344,7 +322,6 @@ pub fn EdgeLayer(
     };
     let last_taken =
         Memo::new(move |_| run.with(|run| layout.with(|layout| last_taken_of(layout, run))));
-    // Keyed on the run and the count of edges it took: each new edge sends one dot.
     let dots = move || {
         let is_still = should_reduce_motion.get();
         let edge = last_taken.get();

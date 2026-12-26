@@ -60,7 +60,6 @@ fn suggestion_of(suggestion: &'static str, on_pick: Callback<String>) -> impl In
     }
 }
 
-/// Searches to start from, a press away.
 #[component]
 fn Suggestions(on_pick: Callback<String>) -> impl IntoView {
     let buttons = SUGGESTIONS
@@ -75,8 +74,6 @@ fn Suggestions(on_pick: Callback<String>) -> impl IntoView {
     }
 }
 
-/// The query the results show: the typed one while it searches, else the last one that did, so
-/// leaving results fade out as they were, as React keeps a leaving child's last props.
 fn kept_query_of(typed: String, previous: Option<&String>) -> String {
     let words = words_of(&typed);
     let is_searching = !words.is_empty();
@@ -110,7 +107,6 @@ fn swapped_of(
     view! { <Suggestions on_pick=on_search /> }.into_any()
 }
 
-/// The suggestions, or the results once a word is typed: one fades out before the other fades in.
 #[component]
 fn SearchSwap(
     is_searching: bool,
@@ -129,8 +125,6 @@ fn SearchSwap(
     }
 }
 
-/// The docs home: a search over every page, searches to start from, and a card for each part of
-/// the docs.
 #[component]
 pub fn HomePage(
     search_id: String,

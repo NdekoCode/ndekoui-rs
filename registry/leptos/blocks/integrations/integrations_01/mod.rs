@@ -83,7 +83,6 @@ type ConnectStates = HashMap<&'static str, ConnectState>;
 
 type Attempts = HashMap<&'static str, u32>;
 
-/// What the empty state shows, kept as it was while it leaves.
 #[derive(Clone, PartialEq)]
 struct EmptyLook {
     view: &'static str,
@@ -119,7 +118,6 @@ fn attempts_of(attempts: &Attempts, id: &str) -> u32 {
     *count
 }
 
-/// The view whose id is `value`, as React's `isViewId` guard.
 fn view_id_of(value: &str) -> Option<&'static str> {
     let found = VIEWS.iter().find(|view| view.id == value);
     let view = found?;
@@ -201,8 +199,6 @@ fn search_hint_of(view: &str) -> String {
     format!("Only {label} tools are searched here, clear the search or open All")
 }
 
-/// The state a card shows: the current one while the card is listed, the
-/// last one while it leaves, as React's leaving child keeps its props.
 fn kept_state_of(
     current: ConnectState,
     is_listed: bool,
@@ -284,8 +280,6 @@ fn no_match_of(trimmed: &str, view: &str, on_clear_search: Callback<()>) -> impl
     }
 }
 
-/// What the list shows when no tool is left: a way back to every tool, or
-/// a way out of the search.
 #[component]
 fn EmptyView(
     look: Memo<EmptyLook>,
@@ -305,7 +299,6 @@ fn EmptyView(
     }
 }
 
-/// One tab of the views, the Connected one with its count.
 fn view_tab_of(option: &'static View, connected_count: Memo<usize>) -> impl IntoView + use<> {
     let is_connected_tab = option.id == "connected";
     let count_value = Signal::derive(move || connected_count.get() as f64);
@@ -324,8 +317,6 @@ fn view_tab_of(option: &'static View, connected_count: Memo<usize>) -> impl Into
     }
 }
 
-/// One card of the list, scaling in and out as the view and the search
-/// change it.
 #[component]
 fn CardRow(
     integration: &'static Integration,
@@ -357,9 +348,6 @@ fn CardRow(
     }
 }
 
-/// An integrations page: views by category with a live count of the
-/// connected tools, a search, and a card per tool that connects, fails
-/// once for a tool that needs an owner's approval, and disconnects.
 #[component]
 pub fn Integrations01() -> impl IntoView {
     let states = RwSignal::new(initial_states_of());
@@ -424,8 +412,6 @@ pub fn Integrations01() -> impl IntoView {
 
     let slide = use_layout_slide();
     let drawn = RwSignal::new(visible.get_untracked());
-    // Effects run after mount, and never on the server. The cards are
-    // measured before the page shows the new list, then slide there.
     Effect::new(move |_| {
         let next = visible.get();
         let is_drawn = drawn.with_untracked(|shown| *shown == next);

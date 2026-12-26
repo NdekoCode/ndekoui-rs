@@ -4,8 +4,6 @@ use ndekoui_leptos::use_id;
 
 pub const SURFACE: &str = "bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-foreground/[0.03]";
 
-/// A settings page that follows its own width: one column, the title above, the sections under
-/// it. `aside` sits beside the title: the Replay of the demonstration.
 #[component]
 pub fn SettingsFrame(
     node_ref: NodeRef<Div>,
@@ -30,7 +28,6 @@ pub fn SettingsFrame(
     }
 }
 
-/// One titled part of the page: its line under the title, then its content.
 #[component]
 pub fn SettingsSection(
     title: &'static str,

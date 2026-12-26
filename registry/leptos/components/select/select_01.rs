@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::select_native::SelectNative;
 
-/// A browser select on the field recipe, with a label.
 #[component]
 pub fn Select01() -> impl IntoView {
     let id = use_id();

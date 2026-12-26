@@ -50,7 +50,6 @@ fn tab_of_2(tab: &Tab) -> impl IntoView + use<> {
     }
 }
 
-/// A primary pill slides under the active tab.
 #[component]
 pub fn Tabs03() -> impl IntoView {
     let tabs = move || {

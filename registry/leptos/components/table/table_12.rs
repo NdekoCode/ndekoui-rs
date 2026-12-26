@@ -156,7 +156,6 @@ fn account_of<ToggleOne: Fn(&str, bool) + Copy + Send + Sync + 'static>(
     }
 }
 
-/// A data table with row selection and a balance total.
 #[component]
 pub fn Table12() -> impl IntoView {
     let selected_ids: RwSignal<Vec<String>> = RwSignal::new(Vec::new());

@@ -29,9 +29,6 @@ const LINKS: [NavLinkItem; 3] = [
     },
 ];
 
-/// The logo and a search that widens from its button, centred icon links
-/// named by a gliding tooltip, then messages, notifications and the
-/// account.
 #[component]
 pub fn Navbar09() -> impl IntoView {
     let (active_label, navigate) = use_active_link("");

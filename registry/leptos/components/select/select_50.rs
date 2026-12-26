@@ -55,7 +55,6 @@ fn mark_class_of(is_selected: Signal<bool>) -> Signal<String> {
     })
 }
 
-/// A list box that keeps any number of frameworks selected.
 #[component]
 pub fn Select50() -> impl IntoView {
     let label_id = use_id();

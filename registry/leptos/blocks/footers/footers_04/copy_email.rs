@@ -155,7 +155,6 @@ pub fn CopyEmail(email: &'static str) -> impl IntoView {
     }
 }
 
-/// One value of the swap, entering and leaving its place.
 #[component]
 fn SwapRow(
     glyph: &'static str,

@@ -1,6 +1,3 @@
-//! A figure that slides up or down as its value changes, the way the
-//! sliders' readouts move, and follows a drag in place.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{
     CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
@@ -31,8 +28,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-/// The value a figure shows, the key of its slide and the way the last
-/// slide went.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Readout {
     pub value: f64,
@@ -40,7 +35,6 @@ pub struct Readout {
     pub direction: f64,
 }
 
-/// A figure at rest on `value`.
 pub fn readout_of(value: f64) -> Readout {
     Readout {
         value,
@@ -56,8 +50,6 @@ fn direction_of(previous: f64, next: f64) -> f64 {
     1.0
 }
 
-/// The figure once it shows `value`: a new slide the way the value moved,
-/// or the same slide when the change should not slide or changed nothing.
 pub fn readout_after(current: Readout, value: f64, should_slide: bool) -> Readout {
     let has_changed = value != current.value;
     let is_sliding = should_slide && has_changed;
@@ -73,18 +65,15 @@ pub fn readout_after(current: Readout, value: f64, should_slide: bool) -> Readou
     }
 }
 
-/// The value a figure shows.
 pub fn value_of_readout(readout: &Readout) -> f64 {
     readout.value
 }
 
-/// The figure of the thumb at `index`, at rest on zero when it has none.
 pub fn readout_at(readouts: &[Readout], index: usize) -> Readout {
     let found = readouts.get(index);
     found.copied().unwrap_or_else(|| readout_of(0.0))
 }
 
-/// The figures of every thumb once they show `values`.
 pub fn readouts_after(current: &[Readout], values: &[f64], should_slide: bool) -> Vec<Readout> {
     let mut next = Vec::with_capacity(values.len());
     for (index, value) in values.iter().enumerate() {
@@ -94,13 +83,10 @@ pub fn readouts_after(current: &[Readout], values: &[f64], should_slide: bool) -
     next
 }
 
-/// Whether a change slides the figure: every change but a drag's.
 pub fn slides_on(reason: SliderChangeReason) -> bool {
     reason != SliderChangeReason::Drag
 }
 
-/// The new figure comes in from the side the value moved towards, and
-/// the old one leaves on the other, as motion's `custom` looks.
 fn digit_variants_of(direction: f64) -> PresenceMotion {
     let offset = direction * DIGIT_SHIFT_PX;
     let enter = Target {
@@ -136,8 +122,6 @@ fn variants_of(should_reduce_motion: bool, direction: f64) -> PresenceMotion {
     digit_variants_of(direction)
 }
 
-/// The slides of a figure, each a `<span>` with `class` that writes its
-/// value with `text`.
 #[component]
 pub fn SlidingFigure(
     #[prop(into)] readout: Signal<Readout>,
@@ -164,8 +148,6 @@ pub fn SlidingFigure(
     }
 }
 
-/// One slide of the figure: it follows the value while its slide is the
-/// current one, and keeps its last figure while it leaves.
 #[component]
 fn FigureSlide(
     readout: Readout,

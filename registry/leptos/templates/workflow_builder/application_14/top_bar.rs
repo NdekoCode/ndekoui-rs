@@ -25,7 +25,6 @@ use super::session::{SaveState, SaveStatus};
 
 const MINUTE_MS: f64 = 60_000.0;
 
-/// How often the line "Saved 3 min ago" looks at the time.
 const SAVED_TICK_MS: u64 = 15_000;
 
 const PUBLISH_WORDS: [&str; 2] = ["Draft", "Live"];
@@ -72,7 +71,6 @@ fn save_kind_of(save: SaveState, has_unsaved_changes: bool) -> SaveKind {
     SaveKind::Saved
 }
 
-/// The save the sample data starts from has no time of its own: it reads as two minutes old.
 fn saved_line_of(at: Option<f64>, now: f64) -> String {
     let Some(at) = at else {
         return "Saved 2 min ago".to_string();
@@ -101,7 +99,6 @@ fn is_counting_of(kind: SaveKind, at: Option<f64>) -> bool {
     is_saved && has_time
 }
 
-/// Only this line reads the clock, and only once a save of this session has a time to count from.
 #[component]
 fn SaveMark(
     #[prop(into)] save: Signal<SaveState>,
@@ -156,8 +153,6 @@ fn publish_labels() -> Vec<String> {
     Vec::from(words)
 }
 
-/// A button that is a switch: it reads Draft, a press makes it read Live, and the tool bar confirms
-/// it in words.
 #[component]
 fn PublishSwitch(
     #[prop(into)] is_live: Signal<bool>,
@@ -201,8 +196,6 @@ fn can_save_of(save: SaveState, has_unsaved_changes: bool) -> bool {
     has_unsaved_changes && !is_saving
 }
 
-/// Under 640px of its own width, Save and Publish go into one menu and the counts move to a line
-/// of their own.
 #[component]
 pub fn TopBar(
     #[prop(into)] workflow: Signal<Workflow>,

@@ -46,8 +46,6 @@ fn key_of(step: AuthStep) -> &'static str {
     }
 }
 
-/// A step that leaves stays in the page while it fades, ahead of the one that arrives: the last
-/// match is the one on screen.
 fn focus_last_in(root: NodeRef<Div>, selector: &str) {
     let Some(root) = root.get_untracked() else {
         return;
@@ -69,12 +67,10 @@ fn focus_last_in(root: NodeRef<Div>, selector: &str) {
     let _ = target.focus();
 }
 
-/// Focuses what `selector` finds in the block once the page has drawn it.
 fn focus_later(root: NodeRef<Div>, selector: &'static str) {
     request_animation_frame(move || focus_last_in(root, selector));
 }
 
-/// Where a checked code sends the focus: the title of the next step, or the first slot again.
 fn checked_target_of(is_in: bool) -> &'static str {
     if is_in {
         return HEADING;
@@ -82,7 +78,6 @@ fn checked_target_of(is_in: bool) -> &'static str {
     FIRST_SLOT
 }
 
-/// Where the focus goes once the new workspace form opens or closes.
 fn toggled_target_of(was_open: bool) -> &'static str {
     if was_open {
         return CREATE_WORKSPACE;
@@ -128,8 +123,6 @@ fn done_view_of(
     .into_any()
 }
 
-/// Sign in without a password: a provider the person already has, or a code by email, then the
-/// workspace to open, or a new one.
 #[component]
 pub fn Auth04() -> impl IntoView {
     let config = SessionConfig::new(reducer, initial(), resting(), script(), LOOP_AFTER_MS);
@@ -157,7 +150,6 @@ pub fn Auth04() -> impl IntoView {
     });
     let after_of = move |action: AuthAction| state.with_untracked(|state| reducer(state, &action));
 
-    // A person who moves to a new step lands on its title.
     let act_and_land = move |action: AuthAction| {
         act.run(action);
         focus_later(root, HEADING);
@@ -180,7 +172,6 @@ pub fn Auth04() -> impl IntoView {
         timeouts.schedule(returned, PROVIDER_MS);
     });
 
-    // The code is read only while it is checked, so the outcome is known when it is sent.
     let submit_code = Callback::new(move |()| {
         let after = after_of(AuthAction::CodeSubmitted);
         act.run(AuthAction::CodeSubmitted);
@@ -240,7 +231,6 @@ pub fn Auth04() -> impl IntoView {
 
     let switch_workspace = Callback::new(move |()| act_and_land(AuthAction::SwitchPressed));
 
-    // A step on its way belongs to the round it was asked for in.
     let replay = Callback::new(move |()| {
         timeouts.clear_all();
         restart.run(());

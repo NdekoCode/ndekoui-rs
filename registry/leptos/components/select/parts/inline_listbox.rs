@@ -1,6 +1,3 @@
-//! A list of options drawn inline next to its trigger, which keeps the
-//! focus and names the highlighted row.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use leptos::web_sys::{HtmlDivElement, Node};
@@ -9,15 +6,12 @@ use ndekoui_leptos::cn;
 use crate::components::lib::recipes::MENU_ITEM;
 use crate::components::ui::selected_mark::SelectedMark;
 
-/// One row of the list.
 #[derive(Clone, Copy, PartialEq)]
 pub struct ListOption {
     pub value: &'static str,
     pub label: &'static str,
 }
 
-/// A row is `h-8` and the list is `p-1`: a list that opens around its
-/// trigger lines the rows up with these.
 pub const OPTION_HEIGHT_PX: f64 = 32.0;
 
 pub const LISTBOX_PADDING_PX: f64 = 4.0;
@@ -72,7 +66,6 @@ fn index_above(current: Option<usize>) -> usize {
     current.saturating_sub(1)
 }
 
-/// The row a key moves the highlight to, if the key moves it.
 pub fn next_highlight_of(
     options: &[ListOption],
     current: Option<&str>,
@@ -90,8 +83,6 @@ pub fn next_highlight_of(
     Some(options[index].value)
 }
 
-/// With the pointer captured by the trigger, the row under it has to be
-/// found by position.
 pub fn option_value_at(
     listbox: Option<HtmlDivElement>,
     options: &[ListOption],
@@ -112,8 +103,6 @@ pub fn option_value_at(
     found.map(|candidate| candidate.value)
 }
 
-/// The list: each row says whether it is the value, and the highlighted
-/// row carries `data-highlighted`.
 #[component]
 pub fn InlineListbox(
     #[prop(into)] id: String,

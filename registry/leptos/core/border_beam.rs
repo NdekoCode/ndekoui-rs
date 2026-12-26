@@ -9,7 +9,6 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 const MS_PER_SECOND: f64 = 1000.0;
 
-/// The box the beam goes round, and the radius of its corners.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Frame {
     width: f64,
@@ -17,7 +16,6 @@ struct Frame {
     radius: f64,
 }
 
-/// One layer of the tail: its share of the beam's length, and its opacity.
 struct TailLayer {
     share: f64,
     opacity: f64,
@@ -46,12 +44,10 @@ const TAIL_LAYERS: [TailLayer; 5] = [
     },
 ];
 
-/// The beam stops once it has faded out.
 const PAUSE_AFTER_FADE_MS: u64 = 200;
 
 const BEAM_CLASS: &str = "text-primary pointer-events-none absolute inset-0 size-full overflow-visible transition-opacity duration-300 ease-(--ease-out-strong) data-[active=false]:duration-150";
 
-/// The radius of the element's top left corner, 0 when it has none.
 fn radius_of(element: Option<Element>) -> f64 {
     let Some(element) = element else {
         return 0.0;
@@ -62,7 +58,6 @@ fn radius_of(element: Option<Element>) -> f64 {
     };
     let corner = style.get_property_value("border-top-left-radius");
     let corner = corner.unwrap_or_default();
-    // An elliptic corner gives two lengths, and a share of the box a `%`.
     let first = corner.split_whitespace().next().unwrap_or_default();
     let number = first.trim_end_matches(|letter: char| !letter.is_ascii_digit());
     number.parse().unwrap_or(0.0)
@@ -89,9 +84,6 @@ fn perimeter_of(frame: &Frame) -> f64 {
     straight_width * 2.0 + straight_height * 2.0 + corners
 }
 
-/// The dashes that draw a layer. Every layer of the tail shares the head, so
-/// the stacked opacities fade towards the tail. The head leads the travel:
-/// at the end of the pattern going forward, at its start in reverse.
 fn dash_of(share: f64, beam_length: f64, period: f64, reverse: bool) -> String {
     let layer_length = beam_length * share;
     if reverse {
@@ -114,40 +106,17 @@ fn opacity_of(is_active: bool) -> u8 {
     u8::from(is_active)
 }
 
-/// A beam of light that goes round the border of the box around it, which
-/// must be positioned, with a tail that fades. It fades out and stops when
-/// it is not active, stops off screen, and stays still under reduced
-/// motion.
 #[component]
 pub fn BorderBeam(
-    /// One turn, in seconds.
-    #[prop(default = 6.0)]
-    duration: f64,
-    /// The beam's length, as a share of the border.
-    #[prop(default = 0.3)]
-    length: f64,
-    /// The beam's width, in pixels.
-    #[prop(default = 1.5)]
-    width: f64,
-    /// How many beams share the border, evenly spread.
-    #[prop(default = 1)]
-    count: u32,
-    /// Where the beam starts, as a share of the border.
-    #[prop(optional)]
-    offset: f64,
-    /// Sends the beam the other way round.
-    #[prop(optional)]
-    reverse: bool,
-    /// Whether the beam shows and travels.
-    #[prop(into, default = Signal::stored(true))]
-    active: Signal<bool>,
-    /// The radius of the corners, in pixels: by default, the one of the box
-    /// around the beam.
-    #[prop(optional)]
-    radius: Option<f64>,
-    /// Classes for the beam: `text-*` sets its colour.
-    #[prop(into, optional)]
-    class: MaybeProp<String>,
+    #[prop(default = 6.0)] duration: f64,
+    #[prop(default = 0.3)] length: f64,
+    #[prop(default = 1.5)] width: f64,
+    #[prop(default = 1)] count: u32,
+    #[prop(optional)] offset: f64,
+    #[prop(optional)] reverse: bool,
+    #[prop(into, default = Signal::stored(true))] active: Signal<bool>,
+    #[prop(optional)] radius: Option<f64>,
+    #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let svg = NodeRef::<Svg>::new();
     let track = NodeRef::<G>::new();
@@ -155,13 +124,11 @@ pub fn BorderBeam(
     let is_on_screen = RwSignal::new(false);
     let prefers_reduced_motion = use_prefers_reduced_motion();
     let playing = StoredValue::new_local(None::<PlayedKeyframes>);
-    // Rises each time the beam starts again.
     let starts = RwSignal::new(0_u32);
     let perimeter = Memo::new(move |_| perimeter_of(&frame.get()));
     let beam_count = f64::from(count.max(1));
     let has_size = Memo::new(move |_| perimeter.get() > 0.0);
     let start_offset = move || 0.0 - offset * perimeter.get();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let Some(svg) = svg.get() else {
             return;
@@ -176,7 +143,6 @@ pub fn BorderBeam(
         let start = start_offset();
         let is_still = prefers_reduced_motion.get();
         let stopped = playing.try_update_value(Option::take).flatten();
-        // The new round goes on from where the last one was.
         let resume_time = match &stopped {
             Some(stopped) => stopped.time(),
             None => previous_time.unwrap_or_default(),

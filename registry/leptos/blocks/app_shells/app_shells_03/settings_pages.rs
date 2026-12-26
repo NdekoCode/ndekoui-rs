@@ -28,7 +28,6 @@ use super::settings_kit::{
 };
 use super::sidebar_parts::PersonAvatar;
 
-/// Everything the settings pages edit.
 pub struct SettingsState {
     pub full_name: String,
     pub email: String,
@@ -46,7 +45,6 @@ pub struct SettingsState {
     pub team_name: String,
     pub team_key: String,
     pub visibility: &'static str,
-    /// Each person's role value, by person id.
     pub roles: BTreeMap<&'static str, &'static str>,
     pub statuses: Vec<PropertyValue>,
     pub labels: Vec<PropertyValue>,
@@ -150,7 +148,6 @@ fn validate_name(draft: &str) -> Option<&'static str> {
     None
 }
 
-/// Whether a dot sits inside the domain, with a character on each side of it.
 fn has_inner_dot(domain: &str) -> bool {
     let mut characters = domain.chars();
     characters.next();
@@ -159,7 +156,6 @@ fn has_inner_dot(domain: &str) -> bool {
     inner.contains('.')
 }
 
-/// Whether the draft reads as `name@company.com`: no space, one `@`, and a dot in the domain.
 fn is_email(draft: &str) -> bool {
     let has_space = draft.chars().any(char::is_whitespace);
     if has_space {
@@ -182,7 +178,6 @@ fn validate_email(draft: &str) -> Option<&'static str> {
     None
 }
 
-/// Whether the draft is two to five capital letters.
 fn is_team_key(draft: &str) -> bool {
     let length = draft.chars().count();
     let has_length = (2..=5).contains(&length);
@@ -199,7 +194,6 @@ fn validate_team_key(draft: &str) -> Option<&'static str> {
     None
 }
 
-/// One value of the settings, followed.
 fn field_of<T: Send + Sync + 'static>(
     settings: RwSignal<SettingsState>,
     read: fn(&SettingsState) -> T,
@@ -207,7 +201,6 @@ fn field_of<T: Send + Sync + 'static>(
     Signal::derive(move || settings.with(read))
 }
 
-/// The profile: the name, title and e-mail, the time zone, and the account's deletion.
 #[component]
 fn ProfilePage(settings: RwSignal<SettingsState>) -> impl IntoView {
     let full_name = field_of(settings, |state| state.full_name.clone());
@@ -280,7 +273,6 @@ fn ProfilePage(settings: RwSignal<SettingsState>) -> impl IntoView {
     }
 }
 
-/// The person's own choices: the start of the week and how time tracking behaves.
 #[component]
 fn PreferencesPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     let week_start = field_of(settings, |state| state.week_start);
@@ -334,7 +326,6 @@ fn PreferencesPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     }
 }
 
-/// What reaches the person by e-mail and in the inbox.
 #[component]
 fn NotificationsPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     let email_line = Signal::derive(move || {
@@ -401,7 +392,6 @@ fn NotificationsPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     }
 }
 
-/// The team's name, key and visibility, and its deletion.
 #[component]
 fn TeamGeneralPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     let team_name = field_of(settings, |state| state.team_name.clone());
@@ -478,7 +468,6 @@ fn role_line_of(is_current_user: bool, title: &'static str) -> &'static str {
     title
 }
 
-/// The role value of a person, as the select shows it.
 fn role_of(state: &SettingsState, person_id: &str) -> Option<String> {
     let role = state.roles.get(person_id)?;
     Some(role.to_string())
@@ -511,7 +500,6 @@ fn member_row_of(
             </Badge>
         }
     });
-    // The list draws its items again each time it opens.
     let items = move || {
         let items = ROLE_OPTIONS.iter().map(select_item_of);
         items.collect_view()
@@ -541,7 +529,6 @@ fn member_row_of(
     }
 }
 
-/// The members of the team, each with the role they hold.
 #[component]
 fn TeamMembersPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     let section_title = format!("{} members", PEOPLE.len());
@@ -563,7 +550,6 @@ fn is_status(kind: &str) -> bool {
     kind == STATUS_KIND
 }
 
-/// The picture of a value: a tile in its colour for a status, the label itself as a chip.
 fn value_tile_of(value: &PropertyValue, kind: &'static str) -> AnyView {
     let color = value.color;
     if is_status(kind) {
@@ -580,7 +566,6 @@ fn value_tile_of(value: &PropertyValue, kind: &'static str) -> AnyView {
     chip.into_any()
 }
 
-/// A status writes its name beside its tile; a label already shows it in its chip.
 fn value_name_of(value: &PropertyValue, kind: &'static str) -> AnyView {
     if is_status(kind) {
         let name = value.name.to_string();
@@ -592,7 +577,6 @@ fn value_name_of(value: &PropertyValue, kind: &'static str) -> AnyView {
     view! { <span class="flex-1"></span> }.into_any()
 }
 
-/// A row of a property list, opening into its place and closing when it leaves.
 #[component]
 fn ValueRow(
     value: PropertyValue,
@@ -624,7 +608,6 @@ fn is_taken(values: &[PropertyValue], lower_name: &str) -> bool {
     names.any(|name| name == lower_name)
 }
 
-/// What keeps a name from being added: empty, or already taken in any case.
 fn add_problem_of(kind: &str, name: &str, values: &[PropertyValue]) -> Option<String> {
     if name.is_empty() {
         return Some(format!("Enter the name of the {kind}."));
@@ -636,7 +619,6 @@ fn add_problem_of(kind: &str, name: &str, values: &[PropertyValue]) -> Option<St
     None
 }
 
-/// The values of a property, then a form that adds one at the end of the list.
 #[component]
 fn PropertyList(
     kind: &'static str,
@@ -660,7 +642,6 @@ fn PropertyList(
     let field_label = StoredValue::new(format!("Name of the new {kind}"));
     let add_label = StoredValue::new(format!("Add {kind}"));
     let field = NodeRef::<html::Input>::new();
-    // The field takes the focus once the form is in the page, as React's `autoFocus`.
     Effect::new(move |_| {
         let Some(input) = field.get() else {
             return;
@@ -743,7 +724,6 @@ fn PropertyList(
     }
 }
 
-/// A new value at the end of the list, its colour taken in turn and its id from its name.
 fn new_value_of(name: String, values: &[PropertyValue]) -> PropertyValue {
     let count = values.len();
     let color_index = count % NEW_VALUE_COLORS.len();
@@ -764,7 +744,6 @@ fn add_value_to(values: &mut Vec<PropertyValue>, name: String) {
     values.push(added);
 }
 
-/// The statuses of the board, with a way to add one.
 #[component]
 fn StatusesPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     let statuses = field_of(settings, |state| state.statuses.clone());
@@ -781,7 +760,6 @@ fn StatusesPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     }
 }
 
-/// The labels of the tasks, with a way to add one.
 #[component]
 fn LabelsPage(settings: RwSignal<SettingsState>) -> impl IntoView {
     let labels = field_of(settings, |state| state.labels.clone());
@@ -810,8 +788,6 @@ fn page_of(page_id: PageId, settings: RwSignal<SettingsState>) -> AnyView {
     }
 }
 
-/// The settings page `page_id` names. It follows the page only, so a saved value keeps the
-/// page and the state of its rows.
 #[component]
 pub fn SettingsView(
     #[prop(into)] page_id: Signal<PageId>,

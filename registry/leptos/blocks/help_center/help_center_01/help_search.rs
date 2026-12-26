@@ -88,7 +88,6 @@ fn active_id_of(list_id: &str, active_index: i32, is_listed: bool) -> Option<Str
     Some(option_id)
 }
 
-/// The title of the topic an article sits in.
 pub fn category_title_of(article: &Article) -> &'static str {
     let category = CATEGORIES
         .iter()
@@ -118,7 +117,6 @@ fn key_class_of(is_pressed: bool) -> String {
     cn(&[KEY_MOTION, pressed_look])
 }
 
-/// Whether `target` sits inside the search.
 fn is_inside_of(wrapper: NodeRef<Div>, target: Option<EventTarget>) -> bool {
     let Some(wrapper) = wrapper.get_untracked() else {
         return false;
@@ -130,7 +128,6 @@ fn is_inside_of(wrapper: NodeRef<Div>, target: Option<EventTarget>) -> bool {
     wrapper.contains(Some(&node))
 }
 
-/// Opens the suggestion Enter points at: the highlighted one, else the first.
 fn open_active(list_id: &str, active_index: i32) {
     let index = active_index.max(0);
     let option_id = option_id_of(list_id, index);
@@ -158,7 +155,6 @@ fn MarkedTitle(title: &'static str, words: Memo<Vec<String>>) -> impl IntoView {
     view! { <span class="min-w-0 truncate">{parts}</span> }
 }
 
-/// The highlight behind the active suggestion, travelling to the next one as a `layoutId` does.
 #[component]
 fn Highlight(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let mark = use_travel(travel, transition);
@@ -208,22 +204,15 @@ fn SuggestionRow(
     }
 }
 
-/// The search of the help center: suggestions as you type, the typed words marked, the arrows
-/// walking them, Enter opening one and a link to every result.
 #[component]
 pub fn HelpSearch(
     #[prop(into)] query: Signal<String>,
     #[prop(into)] is_open: Signal<bool>,
     #[prop(into)] active_index: Signal<i32>,
     #[prop(into)] suggestions: Signal<Vec<&'static Article>>,
-    /// All the articles that match, of which the first few are suggested.
-    #[prop(into)]
-    match_count: Signal<usize>,
+    #[prop(into)] match_count: Signal<usize>,
     #[prop(into)] pressed: Signal<Option<&'static str>>,
-    /// While the demonstration plays, the suggestions show without the focus and a click
-    /// elsewhere leaves them be.
-    #[prop(into)]
-    is_demonstrating: Signal<bool>,
+    #[prop(into)] is_demonstrating: Signal<bool>,
     #[prop(into)] on_type: Callback<String>,
     #[prop(into)] on_focus: Callback<()>,
     #[prop(into)] on_move: Callback<i32>,
@@ -256,10 +245,8 @@ pub fn HelpSearch(
         let count = match_count.get();
         query.with(|query| all_results_line_of(count, query))
     };
-    // Kept apart, so the list's children stay `Fn`.
     let all_results_look = cn(&[ALL_RESULTS, FOCUS_RING]);
     let all_results_class = StoredValue::new(all_results_look);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if !listens_outside.get() {
             return;
@@ -297,7 +284,6 @@ pub fn HelpSearch(
             list_id.with_value(|list_id| open_active(list_id, index));
         }
     };
-    // The focus may move to the link to every result, which keeps the suggestions open.
     let close_when_leaving = move |event: ev::FocusEvent| {
         let stays_inside = is_inside_of(wrapper, event.related_target());
         if !stays_inside {

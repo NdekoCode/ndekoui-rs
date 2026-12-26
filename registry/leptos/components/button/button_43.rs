@@ -6,7 +6,6 @@ use crate::components::ui::button::{Button, ButtonVariant};
 
 const BASE_LIKES: i32 = 86;
 
-/// An outline like button with its count behind a divider.
 #[component]
 pub fn Button43() -> impl IntoView {
     let is_liked = RwSignal::new(false);

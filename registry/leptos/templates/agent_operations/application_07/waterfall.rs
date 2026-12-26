@@ -19,13 +19,10 @@ const THIRD_MS: f64 = WINDOW_MS / 3.0;
 
 const TICKS: [f64; 3] = [0.0, THIRD_MS, THIRD_MS * 2.0];
 
-/// A call too short to see still shows: its bar is never thinner than this
-/// share of the window.
 const MIN_SHARE: f64 = 0.012;
 
 const CLOCK_MS: u64 = 250;
 
-/// How strong the hatch of a call that waits on a person is.
 const WAIT_HATCH: f64 = 70.0;
 
 const LABEL_WIDTH: &str = "w-36 @2xl:w-44";
@@ -54,7 +51,6 @@ fn start_of(run: &RunSnapshot) -> f64 {
     run.started_at.unwrap_or(0.0)
 }
 
-/// Where a bar starts, as a share of the window.
 fn start_share_of(run: &RunSnapshot, at: f64) -> f64 {
     let since = at - start_of(run);
     let since_start = since.max(0.0);
@@ -62,7 +58,6 @@ fn start_share_of(run: &RunSnapshot, at: f64) -> f64 {
     share.min(1.0)
 }
 
-/// How much of the room left to its right a bar fills.
 fn ratio_of(start_share: f64, length_ms: f64) -> f64 {
     let max_share = 1.0 - start_share;
     if max_share <= 0.0 {
@@ -116,7 +111,6 @@ fn bar_class_of(status: CallStatus) -> String {
     CALL_BAR.to_string()
 }
 
-/// One bar from the first call of an agent to the end of its last.
 fn span_bar_style_of(run: &RunSnapshot, calls: &[&ToolCall], run_now: f64, color: &str) -> String {
     let starts = calls
         .iter()
@@ -218,8 +212,6 @@ fn call_clock_of(status: CallStatus, timespan: Signal<Timespan>) -> AnyView {
     view! { <span class="w-10"></span> }.into_any()
 }
 
-/// The only leaf that ticks: a bar of a live call grows with the clock, and
-/// a finished one holds its width.
 #[component]
 fn CallBar(call: Memo<ToolCall>, run: Signal<RunSnapshot>, color: &'static str) -> impl IntoView {
     let is_live = Memo::new(move |_| call.with(is_live_call));
@@ -352,8 +344,6 @@ fn agent_rows_of(
     view! { <AgentRows run=run focus_agent_id=focus_agent_id id=id /> }.into_any()
 }
 
-/// Every call on one time axis, grouped by agent, with a playhead at the
-/// time the run has reached.
 #[component]
 pub fn Waterfall(
     #[prop(into)] run: Signal<RunSnapshot>,

@@ -1,5 +1,3 @@
-//! Moving through a list of options with the keyboard.
-
 #![allow(dead_code, reason = "each item uses only some of the helpers")]
 
 use leptos::web_sys::HtmlElement;
@@ -11,8 +9,6 @@ fn first_index_for(step: isize, count: usize) -> usize {
     count - 1
 }
 
-/// The row after a step through a list that wraps round, or the first one
-/// when nothing is active.
 pub fn wrapped_index_of(current: Option<usize>, step: isize, count: usize) -> Option<usize> {
     if count == 0 {
         return None;
@@ -27,7 +23,6 @@ pub fn wrapped_index_of(current: Option<usize>, step: isize, count: usize) -> Op
     Some(wrapped as usize)
 }
 
-/// The highlighted row if it is still listed, otherwise the first one.
 pub fn active_id_of(ids: &[String], highlighted: Option<&str>) -> Option<String> {
     let still_listed = ids.iter().any(|id| Some(id.as_str()) == highlighted);
     if still_listed {
@@ -36,8 +31,6 @@ pub fn active_id_of(ids: &[String], highlighted: Option<&str>) -> Option<String>
     ids.first().cloned()
 }
 
-/// Scrolls the list itself, never the page: `list` must be positioned so
-/// `offsetTop` is measured from it.
 pub fn keep_row_in_view(list: &HtmlElement, row: &HtmlElement) {
     let row_top = row.offset_top();
     let row_bottom = row_top + row.offset_height();

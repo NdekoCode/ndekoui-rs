@@ -19,8 +19,6 @@ pub enum MeasureId {
     Duration,
 }
 
-/// A field of the runs: a dimension to group or filter by, or a measure
-/// the cells add up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FieldId {
     Dimension(DimensionId),
@@ -28,7 +26,6 @@ pub enum FieldId {
 }
 
 impl FieldId {
-    /// The field's name in ids, keys and the demonstration's presses.
     pub fn key(self) -> &'static str {
         match self {
             Self::Dimension(DimensionId::Agent) => "agent",
@@ -112,7 +109,6 @@ pub fn field_of(id: FieldId) -> &'static Field {
     field.unwrap_or(&FIELDS[0])
 }
 
-/// The values of each dimension, in the order the table lists them.
 pub fn dimension_values_of(dimension: DimensionId) -> &'static [&'static str] {
     match dimension {
         DimensionId::Agent => &["Planner", "Researcher", "Writer", "Reviewer", "Coder"],
@@ -123,7 +119,6 @@ pub fn dimension_values_of(dimension: DimensionId) -> &'static [&'static str] {
     }
 }
 
-/// The marks of the model makers and of the tools, shown beside their name.
 pub fn value_brand_of(value: &str) -> Option<BrandSlug> {
     match value {
         "Claude Sonnet" => Some(BrandSlug::Claude),
@@ -137,7 +132,6 @@ pub fn value_brand_of(value: &str) -> Option<BrandSlug> {
     }
 }
 
-/// One run of last week.
 pub struct RunRecord {
     agent: &'static str,
     model: &'static str,
@@ -175,7 +169,6 @@ struct AgentProfile {
     agent: &'static str,
     models: &'static [&'static str],
     tools: &'static [&'static str],
-    /// Runs on a working day.
     runs_per_day: f64,
     cost_usd: f64,
     tokens: f64,
@@ -230,14 +223,10 @@ const PROFILES: [AgentProfile; 5] = [
     },
 ];
 
-/// Fewer runs at the weekend.
 const DAY_LOAD: [f64; 7] = [1.0, 1.0, 1.0, 1.0, 1.0, 0.4, 0.3];
 
-/// One run in this many fails.
 const FAILURE_EVERY: usize = 9;
 
-/// A fixed seed, so the page reads the same on the server and in the
-/// browser.
 const SEED: u32 = 20_261_112;
 
 const MODULUS: f64 = 4_294_967_296.0;
@@ -246,8 +235,6 @@ const MULTIPLIER: u32 = 1_664_525;
 
 const INCREMENT: u32 = 1_013_904_223;
 
-/// Numbers between 0 and 1 drawn from the seed, as React's `createRandom`:
-/// its sum modulo 2^32 is the wrapping sum of a `u32`.
 struct Random {
     state: u32,
 }
@@ -267,7 +254,6 @@ fn pick(values: &[&'static str], roll: f64) -> &'static str {
     picked.copied().unwrap_or_default()
 }
 
-/// Between 0.6 and 1.4 times the usual figure.
 fn swing_of(roll: f64) -> f64 {
     0.6 + roll * 0.8
 }
@@ -279,7 +265,6 @@ fn status_of(run_number: usize) -> &'static str {
     "Done"
 }
 
-/// `Number(value.toFixed(3))`: the figure kept to three decimals.
 pub fn thousandths_of(value: f64) -> f64 {
     let fixed = format!("{value:.3}");
     let parsed = fixed.parse();
@@ -326,5 +311,4 @@ fn records_of() -> Vec<RunRecord> {
     records
 }
 
-/// One record per run of last week. Invented and illustrative.
 pub static RECORDS: LazyLock<Vec<RunRecord>> = LazyLock::new(records_of);

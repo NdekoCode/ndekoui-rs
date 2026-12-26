@@ -7,7 +7,6 @@ use super::format::js_number;
 
 const GLIDE: &str = "transition-transform duration-200 ease-(--ease-out-strong)";
 
-/// A mark on the crosshair travels with the reading, and appears in place when the reading opens.
 const MARK_GLIDE: &str = "group-data-gliding/readout:transition-transform group-data-gliding/readout:duration-200 group-data-gliding/readout:ease-(--ease-out-strong)";
 
 const BUBBLE: &str = "surface-raised flex max-w-[min(14rem,100cqw)] origin-bottom flex-col gap-1 rounded-lg px-2.5 py-1.5 text-xs";
@@ -42,25 +41,14 @@ fn gliding_attribute_of(is_gliding: bool) -> Option<&'static str> {
     None
 }
 
-/// The one readout of a plot: a crosshair, the marks on it and a bubble. Every position is a share
-/// of the plot's width, so nothing is measured. The bubble slides from its left edge to its right
-/// edge as it crosses the plot, and stays mounted to fade out where it was.
 #[component]
 pub fn Readout(
-    /// From 0 at the left edge of the plot to 1 at its right edge.
-    #[prop(into)]
-    ratio: Signal<f64>,
-    /// Pixels from the top of the plot down to the point the bubble sits on.
-    #[prop(into)]
-    top: Signal<f64>,
+    #[prop(into)] ratio: Signal<f64>,
+    #[prop(into)] top: Signal<f64>,
     #[prop(into)] is_visible: Signal<bool>,
-    /// True while the reading moves to another position: the bubble travels.
-    #[prop(into)]
-    is_gliding: Signal<bool>,
+    #[prop(into)] is_gliding: Signal<bool>,
     #[prop(default = true)] has_crosshair: bool,
-    /// What is drawn on the crosshair itself, such as the dot of each series.
-    #[prop(into, optional)]
-    marks: Option<ViewFn>,
+    #[prop(into, optional)] marks: Option<ViewFn>,
     children: Children,
 ) -> impl IntoView {
     let glide = move || glide_of(is_gliding.get());
@@ -123,8 +111,6 @@ pub fn ReadoutTitle(children: Children) -> impl IntoView {
     view! { <span class="text-muted-foreground">{children()}</span> }
 }
 
-/// One figure of the readout, with the colour of its series drawn as a short stroke. Text never
-/// wears it.
 #[component]
 pub fn ReadoutRow(
     #[prop(into)] value: Signal<String>,
@@ -150,7 +136,6 @@ pub fn ReadoutRow(
     }
 }
 
-/// The mark of one series where the crosshair meets it, ringed in the colour of the surface.
 #[component]
 pub fn ReadoutDot(
     #[prop(into)] top: Signal<f64>,

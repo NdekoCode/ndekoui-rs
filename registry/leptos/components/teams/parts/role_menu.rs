@@ -1,5 +1,3 @@
-//! The role of a member as a menu.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{ChevronDownIcon, UserMinusIcon};
 use ndekoui_leptos::position::Align;
@@ -13,7 +11,6 @@ use crate::components::ui::dropdown_menu::{
 use super::morph_label::MorphLabel;
 use super::people::{ROLE_ORDER, Role, role_meta_of, role_of_value, role_value_of};
 
-/// How the trigger shows the role.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RoleTrigger {
     #[default]
@@ -45,9 +42,6 @@ fn is_locked_option(option: Role, is_last_manager: bool) -> bool {
     is_last_manager && leaves_manager_role
 }
 
-/// The role of a member as a menu: the trigger shows it, the rows explain
-/// each one. The only manager of a team cannot step down, and `on_remove`
-/// adds Remove from team at the end.
 #[component]
 pub fn RoleMenu(
     #[prop(into)] role: Signal<Role>,

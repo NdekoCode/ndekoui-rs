@@ -62,7 +62,6 @@ fn approval_view_of(run: &RunSnapshot) -> ApprovalView {
     ApprovalView::Posting
 }
 
-/// The request that waits, else the one the run already answered.
 fn shown_approval_of(run: &RunSnapshot) -> ApprovalRequest {
     let pending = pending_approvals_of(run);
     if let Some(first) = pending.first() {
@@ -106,8 +105,6 @@ fn risk_variant_of(risk: RiskLevel) -> BadgeVariant {
     }
 }
 
-/// The request: what it does, its risk, the exact command, and Allow or
-/// Deny. Enter on the card allows, Escape anywhere in it denies.
 #[component]
 fn RequestBody(
     #[prop(into)] approval: Signal<ApprovalRequest>,
@@ -215,7 +212,6 @@ fn result_line_of(view: ApprovalView) -> &'static str {
 fn ResultLine(#[prop(into)] view: Signal<ApprovalView>) -> impl IntoView {
     let view = Memo::new(move |_| view.get());
     let swap_key = Signal::derive(move || view_name_of(view.get()).to_string());
-    // Keyed by the view in React: the line comes back and fades in.
     let line = move || {
         let current = view.get();
         view! {
@@ -235,7 +231,6 @@ fn ResultLine(#[prop(into)] view: Signal<ApprovalView>) -> impl IntoView {
     }
 }
 
-/// One face of the request, fading in or out as the other takes its place.
 #[component]
 fn FaceRow(
     face: &'static str,
@@ -257,8 +252,6 @@ fn FaceRow(
     }
 }
 
-/// The request resizes into one line that keeps a trace of what the person
-/// decided.
 #[component]
 pub fn ApprovalBlock(
     #[prop(into)] run: Signal<RunSnapshot>,

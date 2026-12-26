@@ -82,7 +82,6 @@ fn person_tab_of(
     }
 }
 
-/// A tab per customer, with a bar under each that is full for the stories already shown.
 #[component]
 pub fn PersonTabs(
     #[prop(into)] active_id: Signal<&'static str>,

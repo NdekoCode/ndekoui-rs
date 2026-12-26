@@ -59,9 +59,6 @@ fn toast_icons() -> ToastIcons {
     }
 }
 
-/// The page's toasts, at its bottom right, in the page's light or dark
-/// theme: show them with `ndekoui_leptos::toast`, such as
-/// `toast::success("Changes saved", ToastOptions::new())`.
 #[component]
 pub fn Toaster() -> impl IntoView {
     let theme = use_page_theme();
@@ -99,7 +96,6 @@ fn theme_of(is_dark: bool) -> ToasterTheme {
     ToasterTheme::Light
 }
 
-/// Watches the page's `dark` class.
 struct ThemeObserver {
     observer: MutationObserver,
     _callback: Closure<dyn FnMut()>,
@@ -111,12 +107,9 @@ impl Drop for ThemeObserver {
     }
 }
 
-/// The page's theme, as the `dark` class on `<html>` gives it: light until
-/// the page has loaded, then following the class as the theme changes.
 fn use_page_theme() -> Signal<ToasterTheme> {
     let is_dark = RwSignal::new(false);
     let observer = StoredValue::new_local(None::<ThemeObserver>);
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         is_dark.set(is_page_dark());
         let callback = Closure::<dyn FnMut()>::new(move || is_dark.set(is_page_dark()));

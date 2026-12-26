@@ -7,14 +7,11 @@ const TOGGLE: &str = "hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-7 
 
 const TOGGLE_MOTION: &str = "transition-[color,background-color,scale] duration-150 ease-(--ease-out-strong) focus-visible:ring-[3px] active:scale-[0.97]";
 
-/// One series in the legend.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LegendEntry {
     pub id: String,
     pub label: String,
-    /// The colour of the mark. The label keeps a text colour.
     pub color: String,
-    /// A series taken off the plot keeps its place and its colour, faded.
     pub is_off: bool,
 }
 
@@ -39,7 +36,6 @@ fn is_off_in(entries: &[LegendEntry], id: &str) -> bool {
         .is_some_and(|entry| entry.is_off)
 }
 
-/// The coloured mark of a series.
 #[component]
 fn LegendKey(color: String, #[prop(into)] is_off: Signal<bool>) -> impl IntoView {
     let classes = move || {
@@ -53,18 +49,12 @@ fn LegendKey(color: String, #[prop(into)] is_off: Signal<bool>) -> impl IntoView
     }
 }
 
-/// The series of a chart by name and colour. With `on_toggle` each entry is a button that takes its
-/// series off the plot and puts it back.
 #[component]
 pub fn Legend(
     #[prop(into)] entries: Signal<Vec<LegendEntry>>,
-    /// What the list names, for screen readers.
-    #[prop(into)]
-    label: String,
+    #[prop(into)] label: String,
     #[prop(into, optional)] on_toggle: Option<Callback<String>>,
-    /// The entry a demonstration is pressing.
-    #[prop(into, optional)]
-    pressed_id: Signal<Option<String>>,
+    #[prop(into, optional)] pressed_id: Signal<Option<String>>,
     #[prop(into, optional)] class: Option<String>,
 ) -> impl IntoView {
     let classes = cn(&[

@@ -1,12 +1,7 @@
-//! The values of the contact form and the checks they pass before it sends.
-
-/// The fewest characters a message takes, once trimmed.
 pub const MESSAGE_MIN_LENGTH: u32 = 20;
 
-/// The most characters a message takes.
 pub const MESSAGE_MAX_LENGTH: u32 = 1000;
 
-/// A field of the form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ContactField {
     Name,
@@ -16,8 +11,6 @@ pub enum ContactField {
     Message,
 }
 
-/// The fields in the order the form reads them, which picks the first one
-/// to fix.
 const FIELD_ORDER: [ContactField; 5] = [
     ContactField::Name,
     ContactField::Email,
@@ -26,7 +19,6 @@ const FIELD_ORDER: [ContactField; 5] = [
     ContactField::Message,
 ];
 
-/// What the person typed and picked. The default is the empty form.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContactValues {
     pub name: String,
@@ -37,7 +29,6 @@ pub struct ContactValues {
 }
 
 impl ContactValues {
-    /// The values with `field` set to `value`.
     pub fn with_value(&self, field: ContactField, value: String) -> Self {
         let mut next = self.clone();
         match field {
@@ -51,8 +42,6 @@ impl ContactValues {
     }
 }
 
-/// The message of each field that fails its check. The company is
-/// optional, so it never fails.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContactErrors {
     pub name: Option<String>,
@@ -73,7 +62,6 @@ impl ContactErrors {
     }
 }
 
-/// The length of `text` as the browser counts it, in UTF-16 units.
 pub fn utf16_length(text: &str) -> u32 {
     let count = text.encode_utf16().count();
     u32::try_from(count).unwrap_or(u32::MAX)
@@ -91,16 +79,12 @@ fn is_inner_dot(index: usize, letter: char, last: usize) -> bool {
     is_dot && has_before && has_after
 }
 
-/// Whether `domain` has a dot with something on each side of it.
 fn has_inner_dot(domain: &str) -> bool {
     let last = domain.len().saturating_sub(1);
     let mut letters = domain.char_indices();
     letters.any(|(index, letter)| is_inner_dot(index, letter, last))
 }
 
-/// Whether `text` reads as an address: no space, one `@` with something
-/// before it, and a dot inside what follows, as React's
-/// `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`.
 fn is_email_shaped(text: &str) -> bool {
     let has_space = text.chars().any(char::is_whitespace);
     if has_space {
@@ -159,7 +143,6 @@ fn message_error_of(value: &str) -> Option<String> {
     None
 }
 
-/// What fails in `values`.
 pub fn errors_of(values: &ContactValues) -> ContactErrors {
     let name = name_error_of(&values.name);
     let email = email_error_of(&values.email);
@@ -173,13 +156,11 @@ pub fn errors_of(values: &ContactValues) -> ContactErrors {
     }
 }
 
-/// The first field to fix, if any.
 pub fn first_invalid_field_of(errors: &ContactErrors) -> Option<ContactField> {
     let mut fields = FIELD_ORDER.into_iter();
     fields.find(|field| errors.has(*field))
 }
 
-/// The first word of the name.
 pub fn first_name_of(name: &str) -> &str {
     let trimmed = name.trim();
     let mut words = trimmed.split(' ');

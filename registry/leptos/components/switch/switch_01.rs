@@ -4,7 +4,6 @@ use ndekoui_leptos::use_id;
 use crate::components::ui::label::Label;
 use crate::components::ui::switch::Switch;
 
-/// A switch named for screen readers only.
 #[component]
 pub fn Switch01() -> impl IntoView {
     let id = use_id();

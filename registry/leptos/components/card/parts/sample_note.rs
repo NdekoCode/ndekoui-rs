@@ -1,10 +1,6 @@
-//! The word that says the figures or the words of a demo are made up.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
-/// The word that says the figures or the words of a demo are made up:
-/// "Illustrative", "Sample quote".
 #[component]
 pub fn SampleNote(
     #[prop(into)] text: String,

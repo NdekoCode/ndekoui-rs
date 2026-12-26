@@ -60,7 +60,6 @@ fn item_of(item: &'static FaqItem) -> impl IntoView + use<> {
     }
 }
 
-/// A long FAQ that scrolls with the native scrollbar.
 #[component]
 pub fn Dialog03() -> impl IntoView {
     let faq_items = move || {

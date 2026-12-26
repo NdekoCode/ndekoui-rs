@@ -13,18 +13,14 @@ use super::accounts::{
 };
 use super::sort_glyph::{SortGlyph, aria_sort_of};
 
-/// The card around the accounts table.
 pub const CARD: &str = "bg-card hairline-ring ring-border overflow-hidden rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The width of the selection column.
 pub const SELECT_WIDTH: &str = "width:28px";
 
 const HEAD: &str = "h-11";
 
 const SORT_BUTTON: &str = "text-muted-foreground hover:text-foreground -mx-2.5 gap-1.5";
 
-/// The figures put their chevrons before the label, on the side they line
-/// up on.
 const FIGURE_SORT_BUTTON: &str = "flex-row-reverse";
 
 fn sort_button_class_of(column: AccountColumn) -> String {
@@ -39,7 +35,6 @@ fn width_style_of(column: AccountColumn) -> String {
     format!("width:{width}px")
 }
 
-/// The classes of a column's head.
 pub fn head_class_of(align: &str) -> String {
     cn(&[HEAD, align])
 }
@@ -55,7 +50,6 @@ fn balance_of(account: &Account) -> String {
     currency(balance)
 }
 
-/// What a row shows in `column`'s cell.
 pub fn field_of(account: &'static Account, column: AccountColumn) -> AnyView {
     match column {
         AccountColumn::Name => view! { <span class="font-medium">{account.name}</span> }.into_any(),
@@ -68,8 +62,6 @@ pub fn field_of(account: &'static Account, column: AccountColumn) -> AnyView {
     }
 }
 
-/// The head of a sortable column: a button that sorts the rows by it, with
-/// chevrons that show the direction.
 #[component]
 pub fn AccountHead(
     column: AccountColumn,
@@ -95,8 +87,6 @@ pub fn AccountHead(
     }
 }
 
-/// The head of the selection column: a checkbox that selects or clears
-/// every row of the page, mixed while only some of them are selected.
 #[component]
 pub fn SelectHead(
     selected: RwSignal<Vec<&'static str>>,
@@ -157,8 +147,6 @@ fn account_row(account: &'static Account, selected: RwSignal<Vec<&'static str>>)
     }
 }
 
-/// The accounts table of the paginated tables: sortable heads, a
-/// selection column and the rows of the page.
 #[component]
 pub fn AccountsTable(
     #[prop(into)] sorting: Signal<Sorting>,

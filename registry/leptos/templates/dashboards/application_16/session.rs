@@ -41,8 +41,6 @@ fn flipped_of(direction: SortDirection) -> SortDirection {
     SortDirection::Asc
 }
 
-/// Pressing the column a table is sorted by turns it round; any other column starts with its
-/// own natural order.
 fn direction_after(state: &MarketingState, key: SortKey) -> SortDirection {
     if key == state.sort_key {
         return flipped_of(state.sort_direction);
@@ -98,7 +96,6 @@ pub fn reducer(state: &MarketingState, action: &MarketingAction) -> MarketingSta
 
 const PERIOD_GAP_MS: f64 = 3400.0;
 
-/// The control the demonstration presses to find its campaign.
 const DEMO_CAMPAIGN_PRESS: &str = "campaign-creator-takeover";
 
 fn period_step(after: f64, period: PeriodId) -> Step {
@@ -129,8 +126,6 @@ pub fn script() -> Vec<Step> {
     ]
 }
 
-/// Under reduced motion the page rests on six months, sorted by leads, with one campaign found
-/// in the table.
 pub fn resting() -> MarketingState {
     let mut state = initial();
     for step in script() {

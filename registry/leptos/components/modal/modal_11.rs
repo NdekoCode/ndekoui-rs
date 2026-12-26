@@ -136,7 +136,6 @@ fn pending_of(email: &&'static str) -> SearchResult {
     }
 }
 
-/// The members, the people invited, then the guests.
 fn everyone() -> Vec<SearchResult> {
     let members = PEOPLE
         .iter()
@@ -177,7 +176,6 @@ fn plain_part(text: &str) -> TextPart {
     }
 }
 
-/// `text` cut around the first place it holds `query`, whatever the case.
 fn parts_of(text: &str, query: &str) -> Vec<TextPart> {
     let lowered = text.to_lowercase();
     let found = lowered.find(query);
@@ -207,7 +205,6 @@ fn has_kind(results: &[SearchResult], kind: ResultKind) -> bool {
     kinds.any(|result_kind| result_kind == kind)
 }
 
-/// The kinds that have results, in their order.
 fn groups_of(results: &[SearchResult]) -> Vec<ResultKind> {
     let kinds = GROUP_ORDER.into_iter();
     let shown = kinds.filter(|kind| has_kind(results, *kind));
@@ -228,7 +225,6 @@ fn result_by_id(results: &[SearchResult], id: Option<&str>) -> Option<SearchResu
     found.copied()
 }
 
-/// The active result, or the first one while none is.
 fn shown_active_of(results: &[SearchResult], active_id: Option<&str>) -> Option<SearchResult> {
     let active = result_by_id(results, active_id);
     let first = results.first().copied();
@@ -254,8 +250,6 @@ fn index_of(results: &[SearchResult], id: Option<&str>) -> i64 {
     position.map_or(-1, |index| index as i64)
 }
 
-/// `element.scrollIntoView({ block: 'nearest' })` on the element `id`
-/// names.
 fn scroll_nearest(id: &str) {
     let Some(element) = document().get_element_by_id(id) else {
         return;
@@ -277,7 +271,6 @@ fn part_view_of(part: TextPart) -> AnyView {
         return view! { <mark class="bg-primary/15 text-foreground rounded-[3px]">{part.text}</mark> }
             .into_any();
     }
-    // An empty text would be written as a space.
     if part.text.is_empty() {
         return view! { <span></span> }.into_any();
     }
@@ -375,7 +368,6 @@ fn MentionToken(presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl I
     }
 }
 
-/// Everything a group of results needs from the search.
 #[derive(Clone, Copy)]
 struct GroupContext {
     base_id: StoredValue<String>,
@@ -618,8 +610,6 @@ fn SearchPeopleContent() -> impl IntoView {
     }
 }
 
-/// A mention search: results grouped by kind with the typed text marked, a
-/// highlight that travels with the arrow keys, and the pick named below.
 #[component]
 pub fn Modal11() -> impl IntoView {
     view! {

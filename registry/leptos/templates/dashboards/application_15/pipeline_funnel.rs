@@ -16,16 +16,12 @@ const MIN_SHARE: f64 = 0.12;
 
 const NECK: f64 = 0.86;
 
-/// `0 0 VIEW_WIDTH FUNNEL_HEIGHT`, the funnel being a row of `ROW_HEIGHT` per stage.
 const VIEW_BOX: &str = "0 0 1000 200";
 
-/// `{ height: FUNNEL_HEIGHT }`.
 const FUNNEL_STYLE: &str = "height:200px";
 
 const SHARE: &str = "text-muted-foreground hidden w-9 text-end text-xs tabular-nums @md/page:block";
 
-/// The first four stages are the primary colour, fading as the funnel narrows. The last one is a
-/// won deal.
 const ROW_FILL: [&str; 5] = [
     "fill-primary/90",
     "fill-primary/75",
@@ -56,8 +52,6 @@ fn bottom_share_of(index: usize, shares: &[f64]) -> f64 {
     *next
 }
 
-/// A row runs from the width of its stage to the width of the next one, so the rows join into one
-/// funnel.
 fn row_path_of(index: usize, shares: &[f64]) -> String {
     let half = VIEW_WIDTH / 2.0;
     let top_half = shares[index] * half;
@@ -132,8 +126,6 @@ fn stage_shape(index: usize, counts: Signal<[u32; 5]>) -> impl IntoView {
     view! { <MorphPath d=path class=ROW_FILL[index] /> }
 }
 
-/// The deals that reached each stage, and the share that moved on from the stage before, drawn
-/// as one funnel whose rows glide to their new widths.
 #[component]
 pub fn PipelineFunnel(#[prop(into)] counts: Signal<[u32; 5]>) -> impl IntoView {
     let title_id = use_id();

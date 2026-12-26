@@ -21,8 +21,6 @@ fn copy_icon_of(is_copied: bool) -> AnyView {
     view! { <CopyIcon class="size-3.5" /> }.into_any()
 }
 
-/// Copies the page as text, its icon swapping while it says so; its menu copies it as Markdown
-/// or opens it in a new tab.
 #[component]
 pub fn CopyPage(
     #[prop(into)] is_copied: Signal<bool>,

@@ -16,8 +16,6 @@ fn focus_field(input_ref: NodeRef<InputElement>) {
     let _ = input.focus();
 }
 
-/// A search field with a cross that clears it: Enter opens the first result, Escape clears the
-/// search.
 #[component]
 pub fn SearchField(
     id: String,
@@ -45,7 +43,6 @@ pub fn SearchField(
             on_change.run(String::new());
         }
     };
-    // The cross leaves with the search it cleared, so its field takes the focus back.
     let clear = move |_: MouseEvent| {
         on_change.run(String::new());
         focus_field(input_ref);

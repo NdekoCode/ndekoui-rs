@@ -15,22 +15,18 @@ use ndekoui_leptos::navigation_menu::{
 };
 pub use ndekoui_leptos::navigation_menu::{OpenChangeReason, Orientation};
 
-/// The variables the positioner, the popup and the contents morph with.
 const MORPH_STYLE: &str = "--duration: 0.25s; --easing: var(--ease-out-strong);";
 
 const POSITIONER: &str = "z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-(--duration) ease-(--easing) before:absolute before:content-[''] data-instant:transition-none data-[side=bottom]:before:inset-x-0 data-[side=bottom]:before:-top-2.5 data-[side=bottom]:before:h-2.5";
 
 const POPUP: &str = "surface-raised relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden rounded-xl transition-[opacity,scale,width,height] duration-(--duration) ease-(--easing) outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-95 data-starting-style:opacity-0";
 
-/// The look of a top-level trigger, for a link drawn like one.
 pub const NAVIGATION_MENU_TRIGGER_STYLE: &str = "inline-flex h-8 items-center justify-center gap-1 rounded-md px-3 text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 data-popup-open:bg-foreground/5 data-popup-open:text-foreground";
 
 const CONTENT: &str = "w-[calc(100vw-2.5rem)] p-2 sm:w-max sm:min-w-80 transition-[opacity,translate] duration-(--duration) ease-(--easing) data-starting-style:opacity-0 data-ending-style:opacity-0 data-starting-style:data-[activation-direction=left]:-translate-x-1/2 data-starting-style:data-[activation-direction=right]:translate-x-1/2 data-ending-style:data-[activation-direction=left]:translate-x-1/2 data-ending-style:data-[activation-direction=right]:-translate-x-1/2";
 
-/// The look of a link, for a link another part draws.
 pub const LINK: &str = "hover:bg-foreground/[0.04] focus-visible:ring-ring/25 data-active:bg-primary/[0.06] flex flex-col gap-1 rounded-lg p-2.5 text-[13px] transition-colors outline-none focus-visible:ring-[3px]";
 
-/// The popup keeps the side under its trigger.
 const SIDE_KEPT: CollisionAvoidance = CollisionAvoidance {
     side: SideAvoidance::None,
     align: AlignAvoidance::Flip,
@@ -52,8 +48,6 @@ fn classes_with(base: &str, class: MaybeProp<String>) -> String {
     cn(&[base, &caller_classes])
 }
 
-/// A menu of links whose items open panels in one shared popup.
-/// Attributes added with `attr:`, such as `aria-label`, land on its `<nav>`.
 #[component]
 pub fn NavigationMenu(
     #[prop(optional, into)] value: Option<Signal<Option<String>>>,
@@ -91,7 +85,6 @@ pub fn NavigationMenu(
     }
 }
 
-/// The row of items.
 #[component]
 pub fn NavigationMenuList(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -105,7 +98,6 @@ pub fn NavigationMenuList(
     }
 }
 
-/// One item: a trigger with its content, or a link.
 #[component]
 pub fn NavigationMenuItem(
     #[prop(into, optional)] value: Option<String>,
@@ -124,7 +116,6 @@ pub fn NavigationMenuItem(
     }
 }
 
-/// The button that opens its item's content, with its turning chevron.
 #[component]
 pub fn NavigationMenuTrigger(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -146,7 +137,6 @@ pub fn NavigationMenuTrigger(
     }
 }
 
-/// The panel of an item, shown in the popup while the item is open.
 #[component]
 pub fn NavigationMenuContent(
     #[prop(into, optional)] class: MaybeProp<String>,
@@ -160,7 +150,6 @@ pub fn NavigationMenuContent(
     }
 }
 
-/// A link of the menu. `href` and other attributes go on it with `attr:`.
 #[component]
 pub fn NavigationMenuLink(
     #[prop(into, optional)] active: Signal<bool>,

@@ -11,7 +11,6 @@ use crate::components::ui::scroll_area::ScrollArea;
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A time of the day and whether it can still be booked.
 struct TimeSlot {
     time: &'static str,
     is_available: bool,
@@ -99,7 +98,6 @@ fn slot_variant_of(is_picked: bool) -> ButtonVariant {
     ButtonVariant::Outline
 }
 
-/// The day a single selection holds.
 fn day_of(selection: &DaySelection) -> Option<CalendarDate> {
     match selection {
         DaySelection::Single(day) => *day,
@@ -107,15 +105,12 @@ fn day_of(selection: &DaySelection) -> Option<CalendarDate> {
     }
 }
 
-/// `Sunday, 13`, as date-fns formats `EEEE, d`.
 fn day_heading(date: CalendarDate) -> String {
     let weekday = label_weekday(date);
     let day = date.day();
     format!("{weekday}, {day}")
 }
 
-/// A month to pick a day from today on, beside the times that day can be
-/// booked.
 #[component]
 pub fn CalendarDatePicker19() -> impl IntoView {
     let today = clock_today();

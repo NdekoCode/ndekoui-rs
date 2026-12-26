@@ -1,8 +1,3 @@
-//! The emoji of the picker, the search over them, and the hexagonal spiral
-//! that places them in the field.
-
-/// An emoji of the field: its character, its name and the words that find
-/// it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EmojiItem {
     pub glyph: &'static str,
@@ -10,15 +5,12 @@ pub struct EmojiItem {
     pub keywords: &'static str,
 }
 
-/// A point of the field, in pixels from its centre.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Cell {
     pub x: f64,
     pub y: f64,
 }
 
-/// The emoji whose name or keywords hold the query, all of them for an
-/// empty one.
 pub fn matching_emoji(query: &str) -> Vec<EmojiItem> {
     let trimmed = query.trim();
     let needle = trimmed.to_lowercase();
@@ -33,7 +25,6 @@ pub fn matching_emoji(query: &str) -> Vec<EmojiItem> {
     matching.collect()
 }
 
-/// A hexagon of the grid, in axial coordinates.
 #[derive(Clone, Copy)]
 struct Axial {
     q: i32,
@@ -49,7 +40,6 @@ const SIDES: [Axial; 6] = [
     Axial { q: 0, r: 1 },
 ];
 
-/// The hexagons `radius` steps from the centre, walked round the ring.
 fn ring_of(radius: i32) -> Vec<Axial> {
     let mut cells = Vec::new();
     let mut q = -radius;
@@ -74,7 +64,6 @@ fn pixel_of(cell: Axial, spacing: f64) -> Cell {
     }
 }
 
-/// `count` places spiralling out from the centre, `spacing` pixels apart.
 pub fn hex_spiral_of(count: usize, spacing: f64) -> Vec<Cell> {
     let mut axials = vec![Axial { q: 0, r: 0 }];
     let mut radius = 1;
@@ -88,13 +77,11 @@ pub fn hex_spiral_of(count: usize, spacing: f64) -> Vec<Cell> {
     cells.collect()
 }
 
-/// How far the farthest place lies from the centre.
 pub fn reach_of(cells: &[Cell]) -> f64 {
     let reaches = cells.iter().map(|cell| cell.x.hypot(cell.y));
     reaches.fold(0.0, f64::max)
 }
 
-/// The place nearest `from` in the direction given, if one lies that way.
 pub fn neighbor_index_of(
     cells: &[Cell],
     from: usize,

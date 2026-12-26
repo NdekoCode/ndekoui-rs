@@ -9,7 +9,6 @@ use crate::components::lib::run_session::resting_of;
 
 use super::data::{PROMPT, SEND_APPROVAL_ID, plan, send_approval};
 
-/// Where the conversation stands, in the order it moves through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Phase {
     Idle,
@@ -50,11 +49,8 @@ type Step = SessionStep<ChatState, ChatAction>;
 
 const LOOP_AFTER_MS: f64 = 3600.0;
 
-/// The typing shows this many characters at a time.
 const CHUNK: usize = 3;
 
-/// A request that waits on a person is answered by the demonstration after
-/// this long.
 const DECIDE_AFTER_MS: f64 = 2500.0;
 
 fn initial() -> ChatState {
@@ -74,7 +70,6 @@ fn initial() -> ChatState {
     }
 }
 
-/// Whether the run has ended, the email sent or refused.
 pub fn is_over(phase: Phase) -> bool {
     let is_done = phase == Phase::Done;
     let is_stopped = phase == Phase::Stopped;
@@ -89,8 +84,6 @@ fn question_of(draft: &str) -> String {
     trimmed.to_string()
 }
 
-/// The first send asks the question; once the run is over, a send adds a
-/// follow-up.
 fn sent(state: &ChatState) -> ChatState {
     let is_first = state.question.is_none();
     if is_first {
@@ -298,7 +291,6 @@ fn delay_of_chunk(index: usize) -> f64 {
     70.0
 }
 
-/// The demonstration types the prompt a few characters at a time.
 fn typing_steps() -> Vec<Step> {
     let mut steps = Vec::new();
     let last = PROMPT.len() + CHUNK;
@@ -320,8 +312,6 @@ fn has_decided(state: &ChatState) -> bool {
     state.decision.is_some()
 }
 
-/// Typed and sent, the question runs three tool calls, streams the answer,
-/// then asks to send the email and sends it once allowed.
 fn script() -> Vec<Step> {
     let send = SessionStep::new(500.0, ChatAction::Sent)
         .by(StepBy::Person)
@@ -394,8 +384,6 @@ fn script() -> Vec<Step> {
     steps
 }
 
-/// The conversation's session. Under reduced motion it rests with the
-/// email sent.
 pub fn session() -> SessionConfig<ChatState, ChatAction> {
     let script = script();
     let resting = resting_of(initial(), &script, apply_at);

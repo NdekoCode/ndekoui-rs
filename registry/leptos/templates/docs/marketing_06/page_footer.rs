@@ -15,7 +15,6 @@ const PREVIOUS: &str =
 
 const NEXT: &str = "group hover:bg-foreground/[0.02] flex flex-col gap-1 p-4 transition-colors duration-100 @lg:col-start-2 @lg:items-end @lg:text-end";
 
-/// The page `offset` places away from `page_id` in the order of the docs, if there is one.
 fn neighbour_of(page_id: PageId, offset: isize) -> Option<PageId> {
     let index = PAGES.iter().position(|page| page.id == page_id)?;
     let neighbour = index.checked_add_signed(offset)?;
@@ -81,7 +80,6 @@ fn next_of(
     }
 }
 
-/// The pages before and after this one in the order of the docs.
 #[component]
 pub fn PageFooter(
     page_id: PageId,

@@ -8,8 +8,6 @@ use crate::components::ui::wash::Wash;
 
 use self::data::BAND;
 
-/// One lifted band with a title, a short line and a single primary action,
-/// stacked on phones.
 #[component]
 pub fn Ctas01() -> impl IntoView {
     view! {

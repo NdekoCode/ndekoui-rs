@@ -19,14 +19,10 @@ use super::settings_frame::SURFACE;
 
 const SPINNER: &str = "spinner";
 
-/// motion's own transition for a scale, which the spinner takes as it pops in and out. Its
-/// opacity keeps motion's own tween, as each look says.
 const SCALE_SPRING: Transition = Transition::Spring(SpringOptions::physical(550.0, 30.0, 1.0));
 
-/// motion's own curve for an opacity.
 const OPACITY_EASE: CubicBezier = CubicBezier::new(0.25, 0.1, 0.35, 1.0);
 
-/// motion's own transition for an opacity.
 const OPACITY_TWEEN: Transition = Transition::tween(0.3, OPACITY_EASE);
 
 const SPINNER_HIDDEN: Target = Target {
@@ -117,7 +113,6 @@ fn press_key_of(provider: &Provider) -> String {
     format!("connect-{id}")
 }
 
-/// The provider as the state holds it now, or as it started.
 fn live_provider_of(state: &SecurityState, start: Provider) -> Provider {
     let found = state
         .providers
@@ -126,7 +121,6 @@ fn live_provider_of(state: &SecurityState, start: Provider) -> Provider {
     found.copied().unwrap_or(start)
 }
 
-/// The spinner beside the label while the provider is waited for.
 #[component]
 fn Spinner(presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
@@ -137,8 +131,6 @@ fn Spinner(presence: PresenceRow, motion: Signal<PresenceMotion>) -> impl IntoVi
     }
 }
 
-/// One button for the whole life of the link, so the focus stays on it from Connect to
-/// Connecting to Disconnect and back.
 #[component]
 fn ProviderAction(
     provider: Memo<Provider>,
@@ -182,7 +174,6 @@ fn ProviderAction(
     }
 }
 
-/// The last way in asks before it goes: Escape keeps it.
 #[component]
 fn LastWayConfirm(
     id: ProviderId,
@@ -243,7 +234,6 @@ fn LastWayConfirm(
     }
 }
 
-/// One provider: its logo, its link, its one button, and the confirm the last way in asks for.
 #[component]
 fn ProviderRow(
     start: Provider,
@@ -284,8 +274,6 @@ fn ProviderRow(
     }
 }
 
-/// The accounts that can sign the person in. Disconnecting the last one asks first, under its
-/// row.
 #[component]
 pub fn SignInWays(
     state: Signal<SecurityState>,

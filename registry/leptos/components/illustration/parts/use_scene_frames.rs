@@ -1,7 +1,6 @@
 use leptos::prelude::*;
 use ndekoui_leptos::effect::start_timeout;
 
-/// One state of a scene and how long it holds before the next.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SceneFrame<State> {
     pub state: State,
@@ -13,8 +12,6 @@ fn next_index_of(index: usize, count: usize) -> usize {
     next % count
 }
 
-/// Steps through `frames` in a loop while `is_playing`, each one held for
-/// its own time. Under reduced motion the scene rests on the first frame.
 pub fn use_scene_frames<State>(
     frames: Vec<SceneFrame<State>>,
     is_playing: Signal<bool>,
@@ -30,7 +27,6 @@ where
         let current = index.get();
         current % frame_count
     };
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         let shown = shown_index();
         if !is_playing.get() {

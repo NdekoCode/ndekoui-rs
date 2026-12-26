@@ -65,8 +65,6 @@ fn social_item_of(name: &'static str, social: &'static Social) -> impl IntoView 
     }
 }
 
-/// One teammate as a row that opens in place onto their bio, where they
-/// work from and where to find them.
 #[component]
 pub fn MemberRow(
     member: &'static Member,

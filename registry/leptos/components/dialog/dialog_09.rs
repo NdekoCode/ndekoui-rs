@@ -50,7 +50,6 @@ fn AcmeMark() -> impl IntoView {
     }
 }
 
-/// What the submit button shows in each state.
 fn submit_view_of(state: SubmitState) -> SubmitView {
     match state {
         SubmitState::Sending => SubmitView {
@@ -71,7 +70,6 @@ fn submit_view_of(state: SubmitState) -> SubmitView {
     }
 }
 
-/// An email field whose button turns into Subscribed.
 #[component]
 pub fn Dialog09() -> impl IntoView {
     let submit_state: RwSignal<SubmitState> = RwSignal::new(SubmitState::Idle);

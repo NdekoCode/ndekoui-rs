@@ -36,17 +36,13 @@ fn handle_of(event: &ev::PointerEvent) -> Option<HtmlElement> {
     target.dyn_into::<HtmlElement>().ok()
 }
 
-/// The width of the conversation as the container's `--split`.
 pub fn split_value_of(split: f64) -> String {
     format!("{split}%")
 }
 
-/// While it is dragged the width is written to the container; the split
-/// hears about it once, on release.
 #[component]
 pub fn ResizeHandle(
     #[prop(into)] split: Signal<f64>,
-    /// The element whose `--split` the handle drives.
     container: NodeRef<Div>,
     on_split_change: Callback<f64>,
 ) -> impl IntoView {

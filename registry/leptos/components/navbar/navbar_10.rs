@@ -7,7 +7,6 @@ use super::parts::logo::LogoLink;
 use super::parts::search_field::SearchField;
 use super::parts::theme_toggle::ThemeToggle;
 
-/// The voice search button at the end of the search field.
 fn voice_search_button() -> impl IntoView {
     view! {
         <Button
@@ -21,8 +20,6 @@ fn voice_search_button() -> impl IntoView {
     }
 }
 
-/// A logo, a centred search with voice input, community and start links,
-/// and a theme toggle.
 #[component]
 pub fn Navbar10() -> impl IntoView {
     view! {
