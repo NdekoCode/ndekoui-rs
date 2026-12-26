@@ -65,9 +65,10 @@ fn fill_of(kind: CellKind) -> Option<&'static str> {
 
 fn cell_style_of(kind: CellKind) -> String {
     let Some(fill) = fill_of(kind) else {
-        return reserve_style();
+        let look = reserve_style();
+        return format!("{look};opacity:1");
     };
-    format!("background-color:{fill}")
+    format!("background-color:{fill};opacity:1")
 }
 
 fn dimmed_cell_style_of(kind: CellKind) -> String {
