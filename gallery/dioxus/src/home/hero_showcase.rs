@@ -6,47 +6,13 @@ use crate::components::blocks::boards_01::card_parts::{
     CARD_SURFACE as TASK_CARD_SURFACE, TRACKED_CARD, TaskCardBody,
 };
 use crate::components::blocks::boards_01::data::first_tasks;
+use crate::site::palette::{PagePalette, use_page_palette};
+use crate::themes::model::palette::Palette;
+use crate::themes::model::presets::{Preset, preset_of};
 
-struct Swatch {
-    name: &'static str,
-    tones: Option<Tones>,
-    dot: &'static str,
-}
-
-struct Tones {
-    primary: &'static str,
-    ink_light: &'static str,
-    ink_dark: &'static str,
-}
-
-const SWATCHES: [Swatch; 3] = [
-    Swatch {
-        name: "Default",
-        tones: None,
-        dot: "var(--primary)",
-    },
-    Swatch {
-        name: "Rose",
-        tones: Some(Tones {
-            primary: "hsl(347 77% 56%)",
-            ink_light: "hsl(345 83% 47%)",
-            ink_dark: "hsl(351 95% 71%)",
-        }),
-        dot: "hsl(347 77% 56%)",
-    },
-    Swatch {
-        name: "Emerald",
-        tones: Some(Tones {
-            primary: "hsl(160 84% 36%)",
-            ink_light: "hsl(161 94% 30%)",
-            ink_dark: "hsl(156 72% 67%)",
-        }),
-        dot: "hsl(160 84% 36%)",
-    },
+const SHOWN_PRESETS: [&str; 8] = [
+    "rust", "indigo", "ocean", "lagoon", "forest", "rose", "plum", "graphite",
 ];
-
-const INK_BY_THEME: &str =
-    "[--primary-ink:var(--swatch-ink-light)] dark:[--primary-ink:var(--swatch-ink-dark)]";
 
 struct Piece {
     name: &'static str,
@@ -124,25 +90,7 @@ const STILL_PIECE: &str = "[&>div>div]:hidden";
 
 const STAGE: &str = "bg-foreground/[0.025] relative overflow-clip rounded-3xl p-3 h-[36rem] md:h-[52rem] [mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]";
 
-const DOT: &str = "focus-visible:ring-ring/40 ring-offset-background size-5 rounded-full ring-offset-2 transition-[box-shadow,scale] duration-150 outline-none focus-visible:ring-[3px] active:scale-90";
-
-fn theme_style_of(swatch: &Swatch) -> Option<String> {
-    let tones = swatch.tones.as_ref()?;
-    let primary = tones.primary;
-    let ink_light = tones.ink_light;
-    let ink_dark = tones.ink_dark;
-    Some(format!(
-        "--primary:{primary};--ring:{primary};--chart-1:{primary};--chart-2:color-mix(in oklab, {primary} 72%, white);--chart-3:color-mix(in oklab, {primary} 48%, white);--swatch-ink-light:{ink_light};--swatch-ink-dark:{ink_dark}"
-    ))
-}
-
-fn stage_class_of(swatch: &Swatch) -> String {
-    let mut ink = "";
-    if swatch.tones.is_some() {
-        ink = INK_BY_THEME;
-    }
-    cn(&[STAGE, ink])
-}
+const DOT: &str = "bg-primary focus-visible:ring-ring/40 ring-offset-background size-5 rounded-full ring-offset-2 transition-[box-shadow,scale] duration-150 outline-none focus-visible:ring-[3px] active:scale-90";
 
 fn dot_class_of(is_active: bool) -> String {
     let mut ring = "";
@@ -152,31 +100,34 @@ fn dot_class_of(is_active: bool) -> String {
     cn(&[DOT, ring])
 }
 
-fn dot_view_of(index: usize, swatch: &'static Swatch, mut active: Signal<usize>) -> Element {
-    let is_active = active() == index;
-    let dot = swatch.dot;
+fn dot_view_of(preset: &'static Preset, page_palette: PagePalette) -> Element {
+    let palette = Palette::Preset(preset);
+    let is_active = page_palette.current() == palette;
     rsx! {
         button {
             r#type: "button",
             role: "radio",
             aria_checked: "{is_active}",
-            aria_label: swatch.name,
-            onclick: move |_| active.set(index),
-            style: "background-color:{dot}",
+            aria_label: preset.title,
+            title: preset.title,
+            "data-theme": preset.name,
+            onclick: move |_| page_palette.choose(palette),
             class: dot_class_of(is_active),
         }
     }
 }
 
 #[component]
-fn SwatchPicker(active: Signal<usize>) -> Element {
+fn SwatchPicker() -> Element {
+    let page_palette = use_page_palette();
+    let presets = SHOWN_PRESETS.iter().filter_map(|name| preset_of(name));
     rsx! {
         div {
             role: "radiogroup",
-            aria_label: "Primary colour of the components below",
-            class: "flex items-center gap-2",
-            for (index , swatch) in SWATCHES.iter().enumerate() {
-                {dot_view_of(index, swatch, active)}
+            aria_label: "Colour of the site",
+            class: "flex items-center gap-2.5",
+            for preset in presets {
+                {dot_view_of(preset, page_palette)}
             }
         }
     }
@@ -258,17 +209,15 @@ fn ShowcaseColumns() -> Element {
 
 #[component]
 pub fn HeroShowcase() -> Element {
-    let active = use_signal(|| 0_usize);
-    let swatch = &SWATCHES[active()];
     rsx! {
         div { class: "flex flex-col gap-4 text-left",
             div { class: "flex flex-wrap items-center justify-between gap-4 px-1",
                 p { class: "text-muted-foreground text-sm",
-                    "Live components from the catalogue. Try them, or change their colour."
+                    "Live components from the catalogue. Try them, or change the colour of the whole site."
                 }
-                SwatchPicker { active }
+                SwatchPicker {}
             }
-            div { style: theme_style_of(swatch), class: stage_class_of(swatch),
+            div { class: STAGE,
                 div {
                     aria_hidden: "true",
                     class: "pointer-events-none absolute inset-x-0 bottom-0 z-10 h-40 [mask-image:linear-gradient(to_bottom,transparent,black_75%)] backdrop-blur-[3px]",
