@@ -86,8 +86,7 @@ pub static PRESETS: [Preset; 9] = [
 ];
 
 pub fn default_preset() -> &'static Preset {
-    let ember = preset_of("ember");
-    ember.unwrap_or(&PRESETS[0])
+    &PRESETS[0]
 }
 
 pub fn preset_of(name: &str) -> Option<&'static Preset> {
