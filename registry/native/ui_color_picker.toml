@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "color-picker"
+title = "Color picker"
+description = "An area, hue and opacity sliders, hex, RGB and HSL fields and swatches, with its own color conversions."
