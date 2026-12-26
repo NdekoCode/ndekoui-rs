@@ -1,0 +1,27 @@
+kind = "components"
+slug = "rating"
+name = "Rating"
+
+[[items]]
+name = "rating-01"
+title = "Review of a stay"
+description = "One mark per part of the stay and the average that comes out."
+width = "compact"
+
+[[items]]
+name = "rating-02"
+title = "Delivery rating"
+description = "A low mark asks for a reason, a high one offers a word of thanks."
+width = "compact"
+
+[[items]]
+name = "rating-03"
+title = "Reading shelf"
+description = "Books with half marks and a filter on the best ones."
+width = "wide"
+
+[[items]]
+name = "rating-04"
+title = "Skill review"
+description = "Your own mark next to the one of your lead, with the gaps shown."
+width = "wide"
