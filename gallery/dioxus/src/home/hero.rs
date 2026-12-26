@@ -4,6 +4,7 @@ use ndekoui_dioxus::icons::{ArrowRightIcon, TerminalIcon};
 
 use super::pause_offscreen::PauseOffscreen;
 use super::section_heading::DISPLAY_TITLE;
+use super::tile_field::TileField;
 use crate::components::core::globe::Globe;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 use crate::components::ui::button::{Button, ButtonSize};
@@ -56,6 +57,15 @@ fn Settle(
     let classes = cn(&[entrance.class(), class]);
     rsx! {
         div { style: "animation-delay:{delay}ms", class: classes, {children} }
+    }
+}
+
+#[component]
+pub fn HeroBackdrop() -> Element {
+    rsx! {
+        PauseOffscreen { class: "pointer-events-none absolute inset-x-0 top-0 -z-10 h-[64rem] mask-b-from-60%",
+            TileField { class: "top-24" }
+        }
     }
 }
 

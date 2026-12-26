@@ -28,7 +28,7 @@ use self::closing_band::ClosingBand;
 use self::editor_grid::EditorGrid;
 use self::editor_marquee::EditorMarquee;
 use self::faq::HomeFaq;
-use self::hero::HomeHero;
+use self::hero::{HeroBackdrop, HomeHero};
 use self::hero_showcase::HeroShowcase;
 use self::pause_offscreen::PauseOffscreen;
 use self::primitives_showcase::PrimitivesShowcase;
@@ -93,6 +93,7 @@ pub fn HomePage() -> Element {
     rsx! {
         document::Title { "{PAGE_TITLE}" }
         div { class: "relative isolate",
+            HeroBackdrop {}
             AnnouncementBar {}
             SiteHeader { is_wide: true }
             main { class: PAGE_RHYTHM,
