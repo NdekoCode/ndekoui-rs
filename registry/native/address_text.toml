@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "address-text"
+title = "Address text"
+description = "A long address shortened in the middle, with a copy button and the full text on focus."
