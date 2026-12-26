@@ -1,0 +1,28 @@
+:root {
+  --primary: hsl(18 100% 40%);
+  --primary-foreground: hsl(0 0% 100%);
+  --primary-ink: hsl(18 100% 35%);
+  --ring: hsl(18 100% 40%);
+  --sidebar-primary: hsl(240 6% 10%);
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-ring: hsl(18 100% 40%);
+  --chart-1: hsl(18 100% 40%);
+  --chart-2: hsl(20 96% 55%);
+  --chart-3: hsl(24 96% 69%);
+  --chart-4: hsl(28 96% 83%);
+  --chart-5: hsl(240 5% 65%);
+  --series-1: hsl(18 100% 45%);
+  --series-2: #6366f1;
+}
+
+.dark {
+  --primary: hsl(18 100% 40%);
+  --primary-foreground: hsl(0 0% 100%);
+  --primary-ink: hsl(20 95% 62%);
+  --ring: hsl(0 0% 40%);
+  --sidebar-primary: hsl(18 100% 40%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-ring: hsl(0 0% 40%);
+  --series-1: hsl(18 92% 52%);
+  --series-2: #7177f4;
+}

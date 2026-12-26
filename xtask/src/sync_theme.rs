@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
+use crate::rust_theme::{
+    RUST_STYLESHEET_NAME, rust_stylesheet, with_rust_colours, with_upstream_colours,
+};
 use crate::upstream::Upstream;
 use crate::workspace::{self, is_unchanged};
 
@@ -104,9 +107,12 @@ fn theme_files(upstream: &Upstream) -> Result<Files, String> {
     let stylesheet_bytes = upstream.read(STYLESHEET)?;
     let upstream_stylesheet = String::from_utf8(stylesheet_bytes)
         .map_err(|error| format!("ndekoui's {STYLESHEET} is not text: {error}"))?;
-    let stylesheet = without_comments(&upstream_stylesheet)?;
+    let upstream_colours = without_comments(&upstream_stylesheet)?;
+    let stylesheet = with_rust_colours(&upstream_colours)?;
     let base_name = stylesheet_name(BASE_THEME);
     files.insert(base_name, stylesheet.into_bytes());
+    let rust_name = RUST_STYLESHEET_NAME.to_string();
+    files.insert(rust_name, rust_stylesheet().into());
 
     let registry_bytes = upstream.read(REGISTRY)?;
     let registry: Value = serde_json::from_slice(&registry_bytes)
@@ -124,7 +130,8 @@ fn theme_files(upstream: &Upstream) -> Result<Files, String> {
             continue;
         }
         let name = text_field(item, "name")?;
-        let css = render_preset(name, item)?;
+        let preset = render_preset(name, item)?;
+        let css = with_upstream_colours(&preset, &upstream_colours)?;
         let file_name = stylesheet_name(name);
         files.insert(file_name, css.into_bytes());
     }

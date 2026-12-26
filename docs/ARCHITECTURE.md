@@ -83,7 +83,8 @@ The crates are dependencies of the projects that install items, the way Base UI 
 `registry/theme/` is written by `cargo xtask sync-theme` from ndekoui, at the commit in `parity.json`, and never edited by hand.
 
 - `ndeko.css` is ndekoui's `registry/ndeko/styles/ndeko.css`, its indigo aside: the light and dark tokens, the easings and keyframes, the hairlines, the materials and the reduced-motion switch. ndekoui builds its own `theme` registry item from that file.
-- Each colour preset (`theme-indigo` and the eight others) becomes `<name>.css`, with the light and dark variables of ndekoui's `registry.json`, in the same order.
+- The default accent is Rust's orange. `xtask/src/theme-rust.css` lists the tokens it recolours, for light and dark: the task writes them over ndekoui's indigo in `ndeko.css`, and copies the list as `theme-rust.css` for the themes page. White on the primary and the ink on the page keep at least 4.5:1.
+- Each colour preset (`theme-indigo` and the eight others) becomes `<name>.css`, with the light and dark variables of ndekoui's `registry.json`, in the same order, then ndekoui's value of each token the Rust accent changes and the preset leaves out.
 - `cargo xtask sync-theme --check` writes nothing, and fails when a file differs from ndekoui or ndekoui no longer has it.
 
 A project imports the theme after Tailwind, then one preset at most, and makes `dark:` follow the `.dark` class, as ndekoui's site does:
