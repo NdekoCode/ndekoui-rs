@@ -25,7 +25,7 @@ pub fn DocsLayout(page: &'static DocsPage) -> impl IntoView {
     Effect::new(move |_| scroll_to_named_target());
     view! {
         <SiteHeader />
-        <div class="px-6 lg:px-8">
+        <div class="overflow-x-clip px-6 lg:px-8">
             <div class="mx-auto md:max-w-7xl">
                 <div class="mx-auto flex w-full flex-col items-start md:flex-row md:space-x-12">
                     <NavigationDesktop slug=page.slug />
