@@ -1,0 +1,27 @@
+kind = "components"
+slug = "tags-input"
+name = "Tags input"
+
+[[items]]
+name = "tags-input-01"
+title = "Invite people"
+description = "A list of addresses checked one by one, with the seats left on the plan."
+width = "wide"
+
+[[items]]
+name = "tags-input-02"
+title = "Cook with what you have"
+description = "Name the ingredients and the dishes sort themselves by what is missing."
+width = "wide"
+
+[[items]]
+name = "tags-input-03"
+title = "Words to watch"
+description = "Choose the words that ring, and see which past notices would have."
+width = "wide"
+
+[[items]]
+name = "tags-input-04"
+title = "Story details"
+description = "Topics and writers of a story, with a preview and a list of what is missing."
+width = "wide"
