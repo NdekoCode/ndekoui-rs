@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "waveform"
+title = "Waveform"
+description = "Bars drawn from samples, filled as the sound plays, to press or drag to seek."
