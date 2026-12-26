@@ -1,0 +1,27 @@
+kind = "components"
+slug = "menubar"
+name = "Menubar"
+
+[[items]]
+name = "menubar-01"
+title = "Text page editor"
+description = "File, Edit and Format menus that change the page, with undo and redo."
+width = "wide"
+
+[[items]]
+name = "menubar-02"
+title = "Shape editor"
+description = "Arrange, colour and turn the selected shape from the menus."
+width = "wide"
+
+[[items]]
+name = "menubar-03"
+title = "Tool loans table"
+description = "Choose the columns, the order and the rows shown from the View menu."
+width = "wide"
+
+[[items]]
+name = "menubar-04"
+title = "Music player"
+description = "Playback, queue and speed in a small bar above the song."
+width = "compact"
