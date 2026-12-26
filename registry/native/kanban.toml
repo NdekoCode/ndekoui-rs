@@ -1,0 +1,51 @@
+kind = "components"
+slug = "kanban"
+name = "Kanban"
+
+[[items]]
+name = "kanban-01"
+title = "Repair board"
+description = "Cards dragged between three columns, with a way to undo the last move."
+width = "full"
+
+[[items]]
+name = "kanban-02"
+title = "Lanes per cook"
+description = "Rows for people and columns for stages, so a move also hands the work over."
+width = "full"
+
+[[items]]
+name = "kanban-03"
+title = "Limits per column"
+description = "A full column refuses the card and says why, and its limit can change."
+width = "full"
+
+[[items]]
+name = "kanban-04"
+title = "Cards with a checklist"
+description = "Open a card for its steps and its note, then send it to Done."
+width = "full"
+
+[[items]]
+name = "kanban-05"
+title = "Folded columns"
+description = "Quiet columns fold into a strip and open when a card comes over them."
+width = "full"
+
+[[items]]
+name = "kanban-06"
+title = "Add in place"
+description = "Write a new card at the bottom of any column, one after the other."
+width = "full"
+
+[[items]]
+name = "kanban-07"
+title = "Move several at once"
+description = "Tick cards, then drag one of them or send them all with a button."
+width = "full"
+
+[[items]]
+name = "kanban-08"
+title = "Filter by person and label"
+description = "Narrow the board to some people or subjects without losing the order."
+width = "full"
