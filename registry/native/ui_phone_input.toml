@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "phone-input"
+title = "Phone input"
+description = "A phone field with a searchable country picker that groups the digits while they are typed."
