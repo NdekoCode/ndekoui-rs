@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "tags-input"
+title = "Tags input"
+description = "A field that turns typed text into tags, with suggestions, a limit and its own checks."
