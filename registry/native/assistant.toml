@@ -1,0 +1,75 @@
+kind = "components"
+slug = "assistant"
+name = "Assistant"
+
+[[items]]
+name = "assistant-01"
+title = "Assistant that folds away"
+description = "A panel over the page that folds into a button and counts the replies you missed."
+width = "wide"
+
+[[items]]
+name = "assistant-02"
+title = "Suggestions for the page"
+description = "Questions that change with the page you are on, each with its answer."
+width = "compact"
+
+[[items]]
+name = "assistant-03"
+title = "Meeting notes"
+description = "Record a meeting, then read the decisions and actions next to what was said."
+width = "wide"
+
+[[items]]
+name = "assistant-04"
+title = "Email draft"
+description = "A reply rewritten by tone and length that keeps your own changes, with time to take it back."
+width = "wide"
+
+[[items]]
+name = "assistant-05"
+title = "Form from a sentence"
+description = "One sentence fills the form, and each field waits for you to confirm it."
+width = "wide"
+
+[[items]]
+name = "assistant-06"
+title = "Ask the table"
+description = "A question becomes filters you can see, remove one by one or undo."
+width = "wide"
+
+[[items]]
+name = "assistant-07"
+title = "Find a time"
+description = "Free moments worked out from the day, shown in the calendar before you book."
+width = "wide"
+
+[[items]]
+name = "assistant-08"
+title = "What it remembers"
+description = "The facts kept about you, to edit, forget, bring back or pause."
+width = "wide"
+
+[[items]]
+name = "assistant-09"
+title = "Ask a document"
+description = "Answers that name their page and open it on the right line."
+width = "wide"
+
+[[items]]
+name = "assistant-10"
+title = "Homes in the chat"
+description = "Cards to save or visit inside a conversation, narrowed by short replies."
+width = "wide"
+
+[[items]]
+name = "assistant-11"
+title = "Permission in the chat"
+description = "The assistant asks before it reads or sends, once or for the whole chat."
+width = "wide"
+
+[[items]]
+name = "assistant-12"
+title = "Hand over to a person"
+description = "A queue, a summary the person reads first, and a way back to the assistant."
+width = "compact"
