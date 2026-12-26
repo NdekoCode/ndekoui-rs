@@ -557,7 +557,7 @@ fn key_selection() -> Option<(usize, usize)> {
 }
 
 #[cfg(target_arch = "wasm32")]
-mod page {
+pub(crate) mod page {
     use js_sys::wasm_bindgen::{JsCast, JsValue};
     use js_sys::{Function, Reflect};
 
@@ -594,7 +594,7 @@ mod page {
         selection_in(&focused)
     }
 
-    pub(super) fn pasted_of(event: &web_sys::Event) -> Option<String> {
+    pub(crate) fn pasted_of(event: &web_sys::Event) -> Option<String> {
         let Some(data) = property_of(event.as_ref(), "clipboardData") else {
             return Some(String::new());
         };

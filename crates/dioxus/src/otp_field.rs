@@ -671,6 +671,19 @@ pub fn OtpFieldInput(
         let selects = context.commit_text(index, typed, OtpReason::Typed);
         show_code_again(selects);
     };
+    let paste = move |event: ClipboardEvent| {
+        let settings = context.settings();
+        let ignores = settings.disabled || settings.read_only;
+        if ignores {
+            return;
+        }
+        let Some(pasted) = pasted_text_of(&event) else {
+            return;
+        };
+        event.prevent_default();
+        let selects = context.commit_text(index, pasted, OtpReason::Pasted);
+        show_code_again(selects);
+    };
     let key = move |event: KeyboardEvent| {
         let settings = context.settings();
         let is_composing = composing.peek().is_some();
@@ -752,9 +765,21 @@ pub fn OtpFieldInput(
             oncompositionend: composition_end,
             oninput: input,
             onkeydown: key,
+            onpaste: paste,
             ..attributes,
         }
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn pasted_text_of(event: &ClipboardEvent) -> Option<String> {
+    let page_event = event.downcast::<web_sys::Event>()?;
+    crate::number_field::page::pasted_of(page_event)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn pasted_text_of(_event: &ClipboardEvent) -> Option<String> {
+    None
 }
 
 fn use_field_join(field: Option<FieldContext>, context: OtpContext, hidden_id: String) {
