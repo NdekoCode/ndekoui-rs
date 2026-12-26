@@ -162,8 +162,8 @@ fn fill_style_of(kind: FillKind, expected_ms: f64) -> String {
             let hatch = hatch_of("var(--warning)", HATCH_STRENGTH);
             format!("background-image:{hatch}")
         }
-        FillKind::Skipped => String::new(),
-        FillKind::Fill => format!("transition-duration:{expected_ms}ms"),
+        FillKind::Skipped => "background-image:none".to_string(),
+        FillKind::Fill => format!("background-image:none;transition-duration:{expected_ms}ms"),
     }
 }
 
