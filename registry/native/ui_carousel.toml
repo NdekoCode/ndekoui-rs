@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "carousel"
+title = "Carousel"
+description = "Slides that snap, moved by drag, arrows, dots or the keyboard."
