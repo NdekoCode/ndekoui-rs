@@ -19,10 +19,6 @@ impl PagePalette {
         self.shown.get()
     }
 
-    pub fn current_untracked(self) -> Palette {
-        self.shown.get_untracked()
-    }
-
     pub fn choose(self, palette: Palette) {
         store_palette(palette);
         self.shown.set(palette);
