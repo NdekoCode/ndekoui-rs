@@ -1,0 +1,27 @@
+kind = "components"
+slug = "cascader"
+name = "Cascader"
+
+[[items]]
+name = "cascader-01"
+title = "Columns in a popover"
+description = "A place chosen level by level, one column opening the next, with the full path in the field."
+width = "compact"
+
+[[items]]
+name = "cascader-02"
+title = "Search by path"
+description = "Typing finds a place at any level and shows the whole path that leads to it."
+width = "compact"
+
+[[items]]
+name = "cascader-03"
+title = "Several at once"
+description = "Whole regions or single towns ticked together, with the choice kept as removable tags."
+width = "wide"
+
+[[items]]
+name = "cascader-04"
+title = "One panel that loads"
+description = "A narrow panel that goes one level deeper at a time, with loading and a retry."
+width = "compact"
