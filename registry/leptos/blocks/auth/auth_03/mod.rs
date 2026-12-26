@@ -334,6 +334,7 @@ pub fn Auth03() -> impl IntoView {
                         variant=ButtonVariant::Ghost
                         size=ButtonSize::Sm
                         disabled=is_resend_waiting
+                        focusable_when_disabled=true
                         on_click=resend_link
                         class="text-muted-foreground self-center sm:self-auto"
                     >
