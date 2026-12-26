@@ -1,8 +1,3 @@
-//! The signed percent change of ndekoui's Motion Number page, as
-//! `app/docs/motion-number/motion-number-change.tsx` draws it: a team count
-//! and its change, both rolling as the period changes, the change tinted by
-//! its sign.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::number_format::{NumberFormatOptions, NumberStyle, SignDisplay};
@@ -10,18 +5,14 @@ use ndekoui_dioxus::number_format::{NumberFormatOptions, NumberStyle, SignDispla
 use crate::components::core::motion_number::MotionNumber;
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
 
-/// The periods, in the order the tabs show them.
 const PERIODS: [&str; 3] = ["7d", "30d", "90d"];
 
-/// The figures of one period: its tab's label, the active teams and their
-/// change.
 struct PeriodFigures {
     label: &'static str,
     teams: u32,
     change: f64,
 }
 
-/// The figures of each period, in the order of `PERIODS`.
 const FIGURES: [PeriodFigures; 3] = [
     PeriodFigures {
         label: "7 days",
@@ -40,9 +31,6 @@ const FIGURES: [PeriodFigures; 3] = [
     },
 ];
 
-/// A percent with one decimal and its sign, as `{ style: 'percent',
-/// signDisplay: 'exceptZero', minimumFractionDigits: 1,
-/// maximumFractionDigits: 1 }`.
 const CHANGE_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Percent,
     sign_display: SignDisplay::ExceptZero,

@@ -1,7 +1,3 @@
-//! The components of the `badge` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/badge/badge_01.rs"]
 pub mod badge_01;
 #[path = "../../../../../registry/leptos/components/badge/badge_02.rs"]
@@ -35,8 +31,6 @@ pub mod badge_15;
 #[path = "../../../../../registry/leptos/components/badge/badge_16.rs"]
 pub mod badge_16;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/badge/parts"]
 pub mod parts {

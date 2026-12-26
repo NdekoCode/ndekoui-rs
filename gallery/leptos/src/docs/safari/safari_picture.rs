@@ -1,6 +1,3 @@
-//! The picture of ndekoui's Safari page, as
-//! `app/docs/safari/safari-picture.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::safari::Safari;

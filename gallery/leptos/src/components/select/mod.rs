@@ -1,7 +1,3 @@
-//! The components of the `select` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/select/select_01.rs"]
 pub mod select_01;
 #[path = "../../../../../registry/leptos/components/select/select_02.rs"]
@@ -109,8 +105,6 @@ pub mod select_52;
 #[path = "../../../../../registry/leptos/components/select/select_53.rs"]
 pub mod select_53;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/select/parts"]
 pub mod parts {

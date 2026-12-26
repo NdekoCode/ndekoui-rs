@@ -1,7 +1,3 @@
-//! The components of the `dialog` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_01.rs"]
 pub mod dialog_01;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_02.rs"]
@@ -45,8 +41,6 @@ pub mod dialog_20;
 #[path = "../../../../../registry/dioxus/components/dialog/dialog_21.rs"]
 pub mod dialog_21;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/dialog/parts"]
 pub mod parts {

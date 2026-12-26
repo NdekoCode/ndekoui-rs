@@ -1,9 +1,5 @@
-//! Colours as the theme writes them, and the contrast between two of them, as
-//! `lib/theme-colours.ts` measures it.
-
 use std::collections::BTreeMap;
 
-/// The colours of a theme for one mode. A token is named without its dashes.
 pub type Tokens = BTreeMap<&'static str, Hsl>;
 
 pub const AA_TEXT: f64 = 4.5;
@@ -20,7 +16,6 @@ pub enum ThemeMode {
     Dark,
 }
 
-/// A colour in whole numbers, so what is measured is what is written.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Hsl {
     pub hue: f64,
@@ -45,7 +40,6 @@ fn percent_of(value: f64) -> f64 {
     rounded.clamp(0.0, 100.0)
 }
 
-/// A colour rounded the way `hsl()` writes it.
 pub fn hsl(hue: f64, saturation: f64, lightness: f64) -> Hsl {
     let rounded_hue = hue.round();
     Hsl {
@@ -56,7 +50,6 @@ pub fn hsl(hue: f64, saturation: f64, lightness: f64) -> Hsl {
 }
 
 impl Hsl {
-    /// The value of a token as the theme writes it.
     pub fn css(self) -> String {
         let Self {
             hue,
@@ -66,7 +59,6 @@ impl Hsl {
         format!("hsl({hue} {saturation}% {lightness}%)")
     }
 
-    /// Reads what `css` writes.
     pub fn parse(text: &str) -> Option<Self> {
         let inside = text.strip_prefix("hsl(")?;
         let inside = inside.strip_suffix(')')?;
@@ -94,8 +86,6 @@ fn channel_of(offset: f64, hue: f64, saturation: f64, lightness: f64) -> f64 {
     lightness - spread * height
 }
 
-/// The 8-bit colour a browser paints, which is what a contrast checker
-/// measures.
 fn rgb_of(color: Hsl) -> Rgb {
     let saturation = color.saturation / 100.0;
     let lightness = color.lightness / 100.0;
@@ -137,14 +127,11 @@ pub fn contrast_of(first: Hsl, second: Hsl) -> f64 {
     (lighter + 0.05) / (darker + 0.05)
 }
 
-/// Two colours that have to stay apart, and by how much.
 pub struct ContrastPair {
     pub label: &'static str,
     foreground: &'static str,
     background: &'static str,
     required: f64,
-    /// Whether the table of contrasts has a row for it. The others only
-    /// count in its last line.
     pub is_core: bool,
 }
 
@@ -239,7 +226,6 @@ pub static CONTRAST_PAIRS: [ContrastPair; 13] = [
     ),
 ];
 
-/// What a pair measures in one mode of a theme.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ContrastCheck {
     pub label: &'static str,
@@ -249,7 +235,6 @@ pub struct ContrastCheck {
     pub passes: bool,
 }
 
-/// `tokens` holds every token the pairs name.
 pub fn checks_of(tokens: &Tokens, mode: ThemeMode) -> Vec<ContrastCheck> {
     let measure = |pair: &ContrastPair| {
         let foreground = tokens[pair.foreground];
@@ -266,7 +251,6 @@ pub fn checks_of(tokens: &Tokens, mode: ThemeMode) -> Vec<ContrastCheck> {
     CONTRAST_PAIRS.iter().map(measure).collect()
 }
 
-/// Cut, never rounded up: a ratio of 4.496 must not read as 4.50.
 pub fn ratio_text(ratio: f64) -> String {
     let hundredths = (ratio * 100.0).floor();
     let cut = hundredths / 100.0;

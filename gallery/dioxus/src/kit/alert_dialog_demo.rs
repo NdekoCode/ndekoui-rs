@@ -1,6 +1,3 @@
-//! The alert dialog's demo, as `AlertDialogDemo` in
-//! `app/kit/_demos/overlays-demos.tsx` draws it in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::TrashIcon;
 
@@ -10,7 +7,6 @@ use crate::components::ui::alert_dialog::{
 };
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 
-/// A project that asks before it is deleted.
 #[component]
 pub fn AlertDialogDemo() -> Element {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Default);
@@ -34,7 +30,6 @@ pub fn AlertDialogDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its page.
 pub fn render() -> Element {
     rsx! {
         AlertDialogDemo {}

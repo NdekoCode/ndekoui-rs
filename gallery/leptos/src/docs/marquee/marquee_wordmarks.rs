@@ -1,6 +1,3 @@
-//! The wordmarks of ndekoui's Marquee page, as
-//! `app/docs/marquee/marquee-wordmarks.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::marquee::Marquee;

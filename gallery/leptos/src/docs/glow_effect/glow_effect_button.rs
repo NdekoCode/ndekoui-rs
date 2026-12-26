@@ -1,6 +1,3 @@
-//! The glowing button of ndekoui's Glow Effect page, as
-//! `app/docs/glow-effect/glow-effect-button.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::ArrowRightIcon;
 

@@ -1,6 +1,3 @@
-//! The checklist of ndekoui's Confetti page, as
-//! `app/docs/confetti/confetti-checklist.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::use_id;
 
@@ -22,7 +19,6 @@ fn remaining_label_of(remaining: usize) -> String {
     }
 }
 
-/// `done` with the step in it or out of it.
 fn done_after(done: &[&'static str], step: &'static str, is_checked: bool) -> Vec<&'static str> {
     let others = done.iter().copied().filter(|item| *item != step);
     let mut next: Vec<&'static str> = others.collect();
@@ -32,7 +28,6 @@ fn done_after(done: &[&'static str], step: &'static str, is_checked: bool) -> Ve
     next
 }
 
-/// Throws a burst from the list that holds the first step's checkbox.
 fn celebrate(first_step_id: &str) {
     let origin = format!("ul:has([id=\"{first_step_id}\"])");
     confetti(ConfettiOptions {

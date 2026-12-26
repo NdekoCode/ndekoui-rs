@@ -1,5 +1,3 @@
-//! `app/docs/spinning-text/spinning-text-custom-transition.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{CubicBezier, Transition};
 

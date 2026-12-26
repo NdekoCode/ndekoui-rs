@@ -1,11 +1,7 @@
-//! The demo of the scroll area, as `ScrollAreaDemo` in
-//! `app/kit/_demos/layout-demos.tsx` draws it in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::scroll_area::ScrollArea;
 
-/// A member of the demo's team: a name, then a role.
 const MEMBERS: [(&str, &str); 12] = [
     ("Lena Fischer", "Admin"),
     ("Omar Haddad", "Member"),

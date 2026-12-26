@@ -1,8 +1,3 @@
-//! The switch between the light and dark themes, as
-//! `app/_site/theme-toggle.tsx` draws it: light opens in a circle from the
-//! button, dark closes back into it, and the new icon turns a quarter turn as
-//! it grows.
-
 use leptos::either::Either;
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
@@ -14,11 +9,8 @@ use super::theme::{Theme, choose_theme, use_theme};
 use super::theme_transition::{TransitionOrigin, centre_of_viewport, origin_of, transition_theme};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// The new icon turns in, or only fades in with reduced motion. The old icon
-/// leaves at once.
 const ICON_TURNING: &str = "flex animate-icon-turn motion-reduce:animate-icon-fade";
 
-/// The icon the page starts with does not move.
 const ICON_STILL: &str = "flex";
 
 fn icon_class_of(may_turn: bool) -> &'static str {
@@ -28,7 +20,6 @@ fn icon_class_of(may_turn: bool) -> &'static str {
     ICON_STILL
 }
 
-/// The button that was pressed, whatever part of it the pointer hit.
 fn button_of(event: &MouseEvent) -> Option<Element> {
     let target = event.target()?;
     let element = target.dyn_into::<Element>().ok()?;
@@ -59,8 +50,6 @@ pub fn ThemeToggle() -> impl IntoView {
         let apply = move || choose_theme(page_theme, next_theme);
         transition_theme(next_theme, apply, origin);
     };
-    // Each theme has an icon of its own, so a switch puts a new icon in
-    // place of the old one, and the new one plays its entrance.
     let icon = move || {
         let theme = page_theme.get();
         let may_turn = has_mounted.get_value();

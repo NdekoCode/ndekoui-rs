@@ -1,14 +1,9 @@
-//! The first example of ndekoui's Spotlight page, as
-//! `app/docs/spotlight/spotlight-basic.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::SpringOptions;
 
 use crate::components::core::spotlight::Spotlight;
 use crate::site::logo::NdekoUiLogo;
 
-/// ndekoui asks for 0.1, which `useSpring` reads as milliseconds and raises
-/// to its shortest spring, ten of them.
 const QUICK_SPRING: SpringOptions = SpringOptions::timed(0.01, 0.3);
 
 #[component]

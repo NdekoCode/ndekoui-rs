@@ -1,7 +1,3 @@
-//! The moodboard of ndekoui's Swap Grid page, as
-//! `app/docs/swap-grid/swap-grid-moodboard.tsx` draws it: the picture of the
-//! first slot is the cover.
-
 use dioxus::prelude::*;
 
 use crate::components::core::swap_grid::{SwapGrid, SwapGridItem, SwapGridSlots};

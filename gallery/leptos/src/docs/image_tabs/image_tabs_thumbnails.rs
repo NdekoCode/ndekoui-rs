@@ -1,6 +1,3 @@
-//! The photo strip of ndekoui's Image Tabs page, as
-//! `app/docs/image-tabs/image-tabs-thumbnails.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::Orientation;
 

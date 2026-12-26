@@ -1,6 +1,3 @@
-//! The hover card demo, as `app/kit/_demos/overlays-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
@@ -8,7 +5,6 @@ use crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTr
 
 const PERSON: &str = "Lena Fischer";
 
-/// A teammate's name whose card shows who they are.
 #[component]
 pub fn HoverCardDemo() -> Element {
     rsx! {
@@ -37,7 +33,6 @@ pub fn HoverCardDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         HoverCardDemo {}

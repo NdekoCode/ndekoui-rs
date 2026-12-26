@@ -1,6 +1,3 @@
-//! The two-way sync of ndekoui's Animated Beam page, as
-//! `app/docs/animated-beam/animated-beam-sync.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{ServerIcon, SmartphoneIcon};
 

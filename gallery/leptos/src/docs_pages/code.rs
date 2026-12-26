@@ -1,8 +1,3 @@
-//! The code of the documentation, always on the dark card that
-//! `components/website/code-preview.tsx` draws, with a button that copies
-//! it. The colours are those of the chat code block's highlighter, in its
-//! dark theme.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::highlight::highlighted_html;
@@ -16,7 +11,6 @@ const RUST: &str = "rust";
 
 const CODE_FRAME: &str = "inline-block overflow-x-auto p-4 text-[13px] leading-relaxed [&_.shiki]:text-(--shiki-dark) [&_.shiki_span]:text-(--shiki-dark) [&_pre]:!bg-transparent";
 
-/// The command that adds an item to a project.
 const ADD_COMMAND: &str = "cargo ndekoui add";
 
 #[component]
@@ -41,8 +35,6 @@ pub fn CodePreview(
     }
 }
 
-/// A piece of code between two paragraphs, as
-/// `components/website/code-block.tsx` draws it.
 #[component]
 pub fn CodeBlock(
     code: &'static str,
@@ -63,7 +55,6 @@ fn files_view(files: Vec<CodeFile>) -> AnyView {
     files.collect_view().into_any()
 }
 
-/// A Rust file of the documentation, in Leptos or in Dioxus.
 #[component]
 pub fn FileCode(file: &'static str) -> impl IntoView {
     view! {
@@ -77,10 +68,6 @@ pub fn FileCode(file: &'static str) -> impl IntoView {
     }
 }
 
-/// The command that adds a component, on the card of
-/// `components/website/installation-cli.tsx`. ndekoui's card has a tab for
-/// each command that installs the item: here there is one command, so no
-/// tab.
 #[component]
 pub fn InstallationCli(item: &'static str) -> impl IntoView {
     let command = format!("{ADD_COMMAND} {item}");

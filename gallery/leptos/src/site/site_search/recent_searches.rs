@@ -1,8 +1,3 @@
-//! The last searches, kept in the browser as
-//! `app/_site/site-search/recent-searches.ts` keeps them: a JSON list under
-//! one key. Storage can be blocked (private windows, strict settings): the
-//! search then has no history.
-
 use js_sys::{Array, JSON};
 use leptos::prelude::window;
 use wasm_bindgen::{JsCast, JsValue};
@@ -14,7 +9,6 @@ fn storage() -> Option<Storage> {
     window().local_storage().ok().flatten()
 }
 
-/// The stored list, when it is one and holds only texts.
 fn stored_searches() -> Option<Vec<String>> {
     let stored = storage()?.get_item(RECENT_SEARCHES_KEY).ok().flatten()?;
     let parsed = JSON::parse(&stored).ok()?;

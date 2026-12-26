@@ -1,6 +1,3 @@
-//! The ndekoui mark: the folded N on a tile, as
-//! `components/website/icons/ndekoui-logo.tsx` draws it, in Rust's oranges.
-
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use dioxus::prelude::*;
@@ -61,7 +58,6 @@ const PANEL_TINT: &str = "#FFE0D1";
 const EDGE_DARK: &str = "#FFB08A";
 const EDGE_LIGHT: &str = "#FFF1EA";
 
-/// Counts the drawn marks.
 static NEXT_MARK_NUMBER: AtomicUsize = AtomicUsize::new(0);
 
 fn fill_of(tone: MarkTone, left_edge_id: &str, right_edge_id: &str) -> String {
@@ -73,7 +69,6 @@ fn fill_of(tone: MarkTone, left_edge_id: &str, right_edge_id: &str) -> String {
     }
 }
 
-/// The names of one drawn mark's gradients.
 #[derive(Clone)]
 struct MarkIds {
     tile: String,
@@ -81,7 +76,6 @@ struct MarkIds {
     right_edge: String,
 }
 
-/// Gives each drawn mark gradient names of its own, as `useId` does.
 fn next_mark_ids() -> MarkIds {
     let mark_number = NEXT_MARK_NUMBER.fetch_add(1, Ordering::Relaxed);
     let base_id = format!("ndekoui-mark-{mark_number}");
@@ -95,14 +89,8 @@ fn next_mark_ids() -> MarkIds {
     }
 }
 
-/// The mark beside the library's name. The name is written next to it, so
-/// the drawing is hidden from screen readers.
 #[component]
-pub fn NdekoUiLogo(
-    /// Classes for the `<svg>`, such as `size-7`.
-    #[props(default)]
-    class: &'static str,
-) -> Element {
+pub fn NdekoUiLogo(#[props(default)] class: &'static str) -> Element {
     let ids = use_hook(next_mark_ids);
     let tile_fill = format!("url(#{})", ids.tile);
     let svg_class = cn(&["shrink-0", class]);

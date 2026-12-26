@@ -1,6 +1,3 @@
-//! The slider that slows under the pointer of ndekoui's Infinite slider page, as
-//! `app/docs/infinite-slider/infinite-slider-hover-speed.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::HeadphonesIcon;

@@ -1,6 +1,3 @@
-//! The column of release notes of ndekoui's Marquee page, as
-//! `app/docs/marquee/marquee-vertical.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::marquee::{Marquee, MarqueeDirection};

@@ -1,11 +1,7 @@
-//! The demo of `chat-source`, as `app/kit/_demos/chat-demos.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::chat_source::{Source, SourceContent, SourceTrigger};
 
-/// An answer that cites two pages: one by number, one by name.
 #[component]
 pub fn SourceDemo() -> Element {
     rsx! {
@@ -33,7 +29,6 @@ pub fn SourceDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> Element {
     rsx! {
         SourceDemo {}

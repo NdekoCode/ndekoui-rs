@@ -1,7 +1,3 @@
-//! The wall of pictures of ndekoui's In View page, as
-//! `app/docs/in-view/in-view-images-grid.tsx` draws it: the tiles come into
-//! view one after the other.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{
     CompassIcon, FeatherIcon, Icon, IconProps, ImageIcon, MoonIcon, SunIcon,
@@ -11,10 +7,8 @@ use ndekoui_dioxus::{cn, use_prefers_reduced_motion};
 
 use crate::components::core::in_view::{InView, InViewState};
 
-/// How long each tile waits after the one before it, in seconds.
 const STAGGER: f64 = 0.09;
 
-/// The colours of a tile and of its icon.
 struct Tone {
     tile: &'static str,
     gem: &'static str,
@@ -145,7 +139,6 @@ fn tile_reveal_of(delay: f64, should_reduce_motion: bool) -> Reveal {
     }
 }
 
-/// The tile of one shot, which moves with the `InView` around it.
 #[component]
 fn ShotTile(index: usize) -> Element {
     let shot = &SHOTS[index];

@@ -1,6 +1,3 @@
-//! The checklist of ndekoui's Confetti page, as
-//! `app/docs/confetti/confetti-checklist.tsx` draws it.
-
 use leptos::html::Ul;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
@@ -25,7 +22,6 @@ fn remaining_label_of(remaining: usize) -> String {
     }
 }
 
-/// `done` with the step in it or out of it.
 fn done_after(done: &[&'static str], step: &'static str, is_checked: bool) -> Vec<&'static str> {
     let others = done.iter().copied().filter(|item| *item != step);
     let mut next: Vec<&'static str> = others.collect();

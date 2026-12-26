@@ -1,5 +1,3 @@
-//! `app/docs/spinning-text/spinning-text-custom-variants.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{Look, Transition};
 

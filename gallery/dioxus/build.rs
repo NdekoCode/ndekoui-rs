@@ -1,7 +1,3 @@
-//! Writes the name, title and description of each item of the Dioxus
-//! registry, read from the index that `cargo xtask build-registry` writes, so
-//! the gallery shows the registry's own words and never retypes them.
-
 use std::env;
 use std::fmt::Write as _;
 use std::fs;
@@ -9,7 +5,6 @@ use std::path::Path;
 
 const INDEX: &str = "../../dist/r/rs/dioxus/index.json";
 const OUTPUT: &str = "registry_items.rs";
-/// What the index calls a primitive.
 const PRIMITIVE_TYPE: &str = "registry:ui";
 
 fn main() {

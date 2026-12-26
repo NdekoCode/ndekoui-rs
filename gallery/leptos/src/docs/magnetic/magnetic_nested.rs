@@ -1,7 +1,3 @@
-//! The nested pull of ndekoui's Magnetic page, as
-//! `app/docs/magnetic/magnetic-nested.tsx` draws it: the label moves
-//! further than its button.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::SpringOptions;
 

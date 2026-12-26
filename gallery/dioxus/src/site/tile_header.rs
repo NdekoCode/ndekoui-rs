@@ -1,26 +1,17 @@
-//! The header of a catalogue tile, as `app/_site/tile-header.tsx` draws it:
-//! the item's title, its name in mono under it, at the end of that line the
-//! icon that opens the item on a page of its own, and at the end of the
-//! header the button that opens its code and its install command.
-
 use dioxus::prelude::*;
 
 use super::code_dialog::CodeDialog;
 use super::full_page_button::FullPageButton;
 
-/// The heading level of a tile's title.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum TitleTag {
     #[default]
     H2,
-    /// For a tile under a section that has its own `h2`.
     H3,
 }
 
 const TITLE: &str = "truncate text-[13px] font-medium";
 
-/// Sits on the line of the item name, where there is room, and leaves that
-/// line as tall as it was.
 const FULL_PAGE_BUTTON: &str = "text-muted-foreground -my-1 size-6";
 
 fn heading_of(title: &'static str, title_as: TitleTag) -> Element {
@@ -42,16 +33,10 @@ fn full_page_button_of(href: String, title: &'static str) -> Element {
 
 #[component]
 pub fn TileHeader(
-    /// The item's title, such as `Button`.
     title: &'static str,
-    /// The item's name, such as `button`.
     name: &'static str,
-    /// The heading level of the title.
-    #[props(default)]
-    title_as: TitleTag,
-    /// Where the item opens alone on a page of its own, in a new tab.
-    #[props(into)]
-    full_page_href: Option<String>,
+    #[props(default)] title_as: TitleTag,
+    #[props(into)] full_page_href: Option<String>,
 ) -> Element {
     let heading = heading_of(title, title_as);
     let full_page_button = full_page_href.map(|href| full_page_button_of(href, title));

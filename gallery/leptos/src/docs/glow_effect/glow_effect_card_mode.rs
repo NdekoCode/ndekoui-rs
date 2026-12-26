@@ -1,7 +1,3 @@
-//! The publish card of ndekoui's Glow Effect page, as
-//! `app/docs/glow-effect/glow-effect-card-mode.tsx` draws it: the card
-//! glows while it publishes.
-
 use leptos::prelude::*;
 
 use crate::components::core::glow_effect::{GlowEffect, GlowEffectBlur, GlowEffectMode};
@@ -23,8 +19,6 @@ fn label_of(is_visible: bool) -> String {
 pub fn GlowEffectCardMode() -> impl IntoView {
     let is_visible = RwSignal::new(false);
     let is_mounted = RwSignal::new(false);
-    // As motion does, the server draws the glow without an opacity, and it
-    // fades out once the page has it.
     Effect::new(move |_| {
         request_animation_frame(move || {
             let _ = is_mounted.try_set(true);

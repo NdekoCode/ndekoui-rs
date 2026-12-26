@@ -1,6 +1,3 @@
-//! The invoice of ndekoui's Lens page, as
-//! `app/docs/lens/lens-fine-print.tsx` draws it: the lens stays on it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::lens::{Lens, LensPosition};

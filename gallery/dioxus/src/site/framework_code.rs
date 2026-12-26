@@ -1,7 +1,3 @@
-//! The code of an item or of a docs file, in Leptos or in Dioxus. It comes
-//! from the site when it is first shown, as ndekoui's `code-dialog.tsx`
-//! loads it: a skeleton stands in for it, and a failure offers to try again.
-
 use dioxus::prelude::*;
 
 use super::code_files::{CodeFile, CodeSource};
@@ -19,8 +15,6 @@ const SKELETON_LINES: [&str; 6] = [
     "h-3 bg-white/10 w-2/5",
 ];
 
-/// Returns the text at the address it receives, or `null` when the site does
-/// not give it.
 const READ_TEXT: &str = r#"
 const address = await dioxus.recv();
 try {
@@ -74,7 +68,6 @@ fn CodeError(on_retry: EventHandler<()>) -> Element {
     }
 }
 
-/// The code in one framework: its skeleton, its files, or its error.
 #[component]
 fn LoadedCode(
     source: CodeSource,
@@ -94,19 +87,14 @@ fn LoadedCode(
     }
 }
 
-/// The tabs that choose a framework, over the code in it.
 #[component]
 pub fn FrameworkCode(
     source: CodeSource,
-    /// Draws the files on their surface.
     draw: Callback<Vec<CodeFile>, Element>,
-    /// The surface the code sits on.
     surface: &'static str,
 ) -> Element {
     let mut chosen = use_signal(|| DRAWN_WITH);
     let mut attempt = use_signal(|| 0_u32);
-    // A choice or a new try keys the code, so it starts over and no late
-    // answer lands in its place.
     let showings = [(chosen(), attempt())];
     rsx! {
         div { class: "flex min-w-0 flex-col gap-2",

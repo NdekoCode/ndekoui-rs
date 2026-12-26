@@ -1,7 +1,3 @@
-//! The changelog of ndekoui's Timeline Animation page, as
-//! `app/docs/timeline-animation/timeline-animation-changelog.tsx` draws it:
-//! what shipped, entry by entry, with who shipped it.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 

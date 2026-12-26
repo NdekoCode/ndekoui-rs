@@ -1,5 +1,3 @@
-//! Questions whose answers grow out of the left edge on a spring.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ChevronRightIcon;
 use ndekoui_dioxus::motion::{SpringOptions, Target, Transition};
@@ -23,7 +21,6 @@ const VARIANTS: AccordionVariants = AccordionVariants {
     },
 };
 
-/// One item: what names it, its trigger and its text.
 struct Item {
     value: &'static str,
     title: &'static str,

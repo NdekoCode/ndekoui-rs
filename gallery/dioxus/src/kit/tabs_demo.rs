@@ -1,13 +1,9 @@
-//! The tabs' demo, as `app/kit/_demos/navigation-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsPanel, TabsTab};
 
 const TAB_PANEL: &str = "text-muted-foreground text-[13px]";
 
-/// Two tab lists side by side: tabs on a hairline, and tabs in a tray.
 #[component]
 pub fn TabsDemo() -> Element {
     rsx! {
@@ -36,7 +32,6 @@ pub fn TabsDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         TabsDemo {}

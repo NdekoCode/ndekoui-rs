@@ -1,7 +1,3 @@
-//! The line that turns around of ndekoui's Scroll Text Marquee page, as
-//! `app/docs/scroll-text-marquee/scroll-text-marquee-bidirectional.tsx`
-//! draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::scroll_text_marquee::ScrollTextMarquee;

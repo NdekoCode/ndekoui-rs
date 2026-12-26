@@ -1,7 +1,3 @@
-//! The AI kit, as `app/_home/ai-kit/ai-kit-section.tsx` and `ai-pieces.tsx`
-//! draw it: six AI components as they install, in the tiles of the
-//! catalogue, playing their demos in turn, and the kit's categories.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::BotIcon;
@@ -17,8 +13,6 @@ use crate::kit::page::count_label_of;
 use crate::site::preview_stage::PreviewStage;
 use crate::site::tile_header::{TileHeader, TitleTag};
 
-/// The categories of the AI family, in the order of
-/// `app/components/_catalog/families.ts`.
 const AI_CATEGORIES: [&str; 6] = ["prompt", "answer", "agent", "run", "review", "voice"];
 
 const CATEGORY_PILL: &str = "bg-card hairline-ring ring-border text-foreground hover:bg-foreground/[0.03] focus-visible:ring-ring/25 inline-flex h-8 items-center gap-2 rounded-full px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors focus-visible:ring-[3px]";
@@ -27,8 +21,6 @@ const TILE: &str = "bg-foreground/[0.025] flex min-w-0 scroll-mt-20 flex-col rou
 
 const STAGE: &str = "bg-card hairline-ring ring-border min-h-48 flex-1 rounded-[calc(var(--radius-2xl)-0.375rem)] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The pieces that play a demonstration take turns, in reading order; the
-/// grounded answer waits for a person.
 const TURN_ORDER: &[&str] = &[
     "prompt-02",
     "review-02",
@@ -41,8 +33,6 @@ const TURN_MS: u64 = 9000;
 
 struct Piece {
     name: &'static str,
-    /// The last tile of a column takes what is left, so the three columns
-    /// end on the same line.
     placement: &'static str,
 }
 
@@ -51,10 +41,6 @@ struct Column {
     pieces: [Piece; 2],
 }
 
-/// Each column pairs a short piece with a tall one, so the columns come out
-/// close in height. A phone shows the first piece of the second column after
-/// the first column, a tablet or a laptop the first two columns, a wide
-/// screen all three.
 const COLUMNS: [Column; 3] = [
     Column {
         visibility: "",
@@ -103,7 +89,6 @@ struct AiCategory {
     count: usize,
 }
 
-/// A category of the kit and how many components the gallery has in it.
 fn ai_category_of(slug: &'static str) -> Option<AiCategory> {
     let pages = COMPONENT_PAGES.iter();
     let mut in_category = pages.filter(|page| page.category == slug);
@@ -116,8 +101,6 @@ fn ai_category_of(slug: &'static str) -> Option<AiCategory> {
     })
 }
 
-/// The room around a component on its stage, as `STAGE_CLASSES` of
-/// `component-tile.tsx` gives it.
 fn stage_padding_of(width: PreviewWidth) -> &'static str {
     match width {
         PreviewWidth::Compact => "px-4 py-10",

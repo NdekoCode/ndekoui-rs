@@ -1,6 +1,3 @@
-//! The headline of ndekoui's Word rotate page, as
-//! `app/docs/word-rotate/word-rotate-headline.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::word_rotate::WordRotate;

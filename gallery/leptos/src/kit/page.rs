@@ -1,11 +1,3 @@
-//! The catalogue of primitives, as `app/kit/page.tsx` lays it out: the count,
-//! the title and a line about them, then each group in its section.
-//!
-//! ndekoui's page also holds a switch between the light and the dark theme,
-//! built on the segmented tabs, and its line ends by inviting people to use
-//! it. Here the site's bar switches the theme, and the line stops before
-//! that.
-
 use leptos::prelude::*;
 
 use super::kit_group::KitGroupSection;
@@ -16,7 +8,6 @@ use crate::site::scroll::scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Primitives - ndekoui";
 
-/// "1 primitive" or "3 primitives", as ndekoui's `countLabel` words a count.
 pub fn count_label_of(count: usize, singular: &str, plural: &str) -> String {
     if count == 1 {
         return format!("1 {singular}");

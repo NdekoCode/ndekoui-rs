@@ -1,7 +1,3 @@
-//! One component playing through its states, as
-//! `app/_home/states/state-tile.tsx` draws it. It plays while half of it is
-//! on screen; picking a state holds it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};
@@ -16,7 +12,6 @@ use crate::components::ui::segments::{Segment, Segments};
 
 const IN_VIEW_SHARE: f64 = 0.5;
 
-/// How long a state holds. The line under the tile fills in the same time.
 const HOLD_MS: u64 = 2600;
 
 const HOLD_LINE: &str = "bg-primary h-px origin-left transition-transform duration-[2600ms] ease-linear starting:scale-x-0";
@@ -47,11 +42,8 @@ pub fn StateTile<State: Copy + PartialEq + 'static>(
     href: &'static str,
     states: States<State>,
     #[props(default)] class: &'static str,
-    /// Draws the component from its state and from when that state began,
-    /// for live clocks.
     picture: Callback<(State, f64), Element>,
 ) -> Element {
-    // The page script finds the tile by its id.
     let tile_id = format!("state-tile-{name}");
     let is_in_view = use_in_view(format!("#{tile_id}"), IN_VIEW_SHARE);
     let should_reduce_motion = use_prefers_reduced_motion();
@@ -86,7 +78,6 @@ pub fn StateTile<State: Copy + PartialEq + 'static>(
     let (state, label) = states[index()];
     let can_autoplay = !should_reduce_motion();
     let is_free = !is_pinned();
-    // A new key at each state, so the line starts again from nothing.
     let held_index = is_playing().then_some(index());
     let hold_line = held_index.into_iter().map(|index| {
         rsx! {

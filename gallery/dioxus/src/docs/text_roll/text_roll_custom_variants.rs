@@ -1,5 +1,3 @@
-//! `app/docs/text-roll/text-roll-custom-variants.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::Look;
 

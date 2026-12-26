@@ -1,6 +1,3 @@
-//! The task lists of ndekoui's Carousel page, as
-//! `app/docs/carousel/carousel-basic.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{

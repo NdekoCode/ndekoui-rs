@@ -1,6 +1,3 @@
-//! The tooltip demo, as `app/kit/_demos/overlays-live.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{ArchiveIcon, LinkIcon, PinIcon};
@@ -11,7 +8,6 @@ use crate::components::ui::tooltip::{
     use_tooltip_handle,
 };
 
-/// One action of the toolbar, whose label the shared tooltip shows.
 fn action_trigger(
     action_hint: TooltipHandle<&'static str>,
     label: &'static str,
@@ -32,8 +28,6 @@ fn action_trigger(
     }
 }
 
-/// Three icon buttons sharing one tooltip, which glides from one to the
-/// next with its label.
 #[component]
 pub fn TooltipDemo() -> impl IntoView {
     let action_hint = use_tooltip_handle::<&'static str>();
@@ -50,7 +44,6 @@ pub fn TooltipDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <TooltipDemo /> }.into_any()
 }

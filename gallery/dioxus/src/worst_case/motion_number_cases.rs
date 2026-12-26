@@ -1,7 +1,3 @@
-//! Motion Number with worst-case values: from zero to thirteen digits and
-//! below zero, euros from nothing to millions, compact notation up to
-//! billions, and a long prefix and suffix.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::number_format::{
     Currency, Notation, NumberFormatOptions, NumberLocale, NumberStyle,

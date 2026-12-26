@@ -1,6 +1,3 @@
-//! The hover card demo, as `app/kit/_demos/overlays-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
@@ -8,7 +5,6 @@ use crate::components::ui::hover_card::{HoverCard, HoverCardContent, HoverCardTr
 
 const PERSON: &str = "Lena Fischer";
 
-/// A teammate's name whose card shows who they are.
 #[component]
 pub fn HoverCardDemo() -> impl IntoView {
     view! {
@@ -38,7 +34,6 @@ pub fn HoverCardDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <HoverCardDemo /> }.into_any()
 }

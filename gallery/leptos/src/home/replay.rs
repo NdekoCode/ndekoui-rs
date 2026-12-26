@@ -1,8 +1,3 @@
-//! A session in Claude Code played like a video, as
-//! `app/_home/replay/project-replay.tsx` draws it: the prompt, the ndekoui
-//! tools, the install command, and the project changing beside it until the
-//! component is on the page.
-
 mod chapter_bar;
 mod clock;
 mod project_pane;
@@ -22,8 +17,6 @@ use self::session_pane::SessionPane;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// From this chapter on, a phone shows the project instead of the
-/// conversation.
 const PROJECT_CHAPTER_INDEX: usize = 3;
 
 fn toggle_label_of(is_playing: bool) -> &'static str {
@@ -51,7 +44,6 @@ fn PlayToggle(clock: ReplayClock) -> impl IntoView {
     }
 }
 
-/// A phone has room for one pane at a time.
 fn pane_class_of(is_shown_on_phone: bool) -> String {
     let mut visibility = "";
     if !is_shown_on_phone {
@@ -67,8 +59,6 @@ pub fn ProjectReplay() -> impl IntoView {
     let elapsed = clock.elapsed;
     let active_index = Memo::new(move |_| chapter_index_at(elapsed.get()));
     let is_project_chapter = move || active_index.get() >= PROJECT_CHAPTER_INDEX;
-    // A still replay shows where a chapter ends; a playing one starts it from
-    // its beginning.
     let seek_to_chapter = Callback::new(move |index: usize| {
         let chapter = &CHAPTERS[index];
         if clock.is_still.get_untracked() {

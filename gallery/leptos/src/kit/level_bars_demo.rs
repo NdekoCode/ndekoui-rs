@@ -1,12 +1,8 @@
-//! The level bars' demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::level_bars::LevelBars;
 
-/// `listenLabelOf`: what the button says.
 fn listen_label_of(is_listening: bool) -> &'static str {
     if is_listening {
         return "Stop";
@@ -14,7 +10,6 @@ fn listen_label_of(is_listening: bool) -> &'static str {
     "Speak"
 }
 
-/// Bars that follow a simulated voice while the button listens.
 #[component]
 pub fn LevelBarsDemo() -> impl IntoView {
     let is_listening = RwSignal::new(false);
@@ -38,7 +33,6 @@ pub fn LevelBarsDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <LevelBarsDemo /> }.into_any()
 }

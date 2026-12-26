@@ -1,6 +1,3 @@
-//! A trail card whose panel opens over its picture, which grows and blurs
-//! behind it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::CompassIcon;
 use ndekoui_leptos::motion::{SpringOptions, Target, Transition};

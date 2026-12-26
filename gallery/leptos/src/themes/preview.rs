@@ -1,7 +1,3 @@
-//! Live components on a surface that wears a theme, as `theme-preview.tsx`
-//! draws them. They are drawn once: a new scope changes the custom
-//! properties above them, and nothing is mounted again.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -11,10 +7,7 @@ use crate::site::theme_switch::ThemeSwitch;
 
 #[component]
 pub fn ThemePreview(
-    /// The `data-theme` scope that recolours the surface. Nothing else on
-    /// the page changes colour.
-    #[prop(into)]
-    scope: Signal<&'static str>,
+    #[prop(into)] scope: Signal<&'static str>,
     #[prop(into)] name: Signal<&'static str>,
     class: &'static str,
 ) -> impl IntoView {

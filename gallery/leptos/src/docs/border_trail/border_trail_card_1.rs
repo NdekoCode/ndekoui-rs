@@ -1,6 +1,3 @@
-//! The loading card of ndekoui's Border Trail page, as
-//! `app/docs/border-trail/border-trail-card-1.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 

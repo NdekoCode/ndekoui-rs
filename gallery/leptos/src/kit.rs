@@ -1,9 +1,3 @@
-//! The primitives of the catalogue in their groups, each with the demo that
-//! shows it and the room its preview takes, as `app/kit/kit-groups.ts` and
-//! `app/kit/kit-catalog.ts` list them in ndekoui, and the addresses of their
-//! pages, as `app/kit/kit-paths.ts` gives them. A group shows on the
-//! catalogue page once the registry has one of its primitives.
-
 mod accordion_demo;
 mod actions_demos;
 mod alert_dialog_demo;
@@ -100,10 +94,8 @@ use self::forms_demos::{InputDemo, TextareaDemo};
 use self::layout_demos::{CardDemo, SeparatorDemo};
 use self::layout_live::AnimatedSizeDemo;
 
-/// Where a primitive's own page lives, as `kitFullPagePathOf` gives it.
 pub const KIT_VIEW_PREFIX: &str = "/view/kit/";
 
-/// How much room a primitive's preview takes.
 #[derive(Clone, Copy)]
 pub enum PreviewWidth {
     Compact,
@@ -111,31 +103,19 @@ pub enum PreviewWidth {
     Full,
 }
 
-/// One primitive of the catalogue.
 pub struct KitUnit {
-    /// The registry item it shows.
     pub name: &'static str,
-    /// The room its preview takes.
     pub width: PreviewWidth,
-    /// Draws its demo.
     pub demo: fn() -> AnyView,
 }
 
-/// A group of primitives, with a section of its own on the catalogue page.
 pub struct KitGroup {
-    /// Names the section, such as `actions`.
     pub id: &'static str,
-    /// The section's heading.
     pub title: &'static str,
-    /// The line under the heading.
     pub description: &'static str,
-    /// Its primitives, in catalogue order.
     pub units: &'static [KitUnit],
 }
 
-/// Every primitive of ndekoui's catalogue, in catalogue order. Each field
-/// keeps a line of its own, so units changed on separate branches merge
-/// cleanly.
 #[rustfmt::skip]
 pub const KIT_GROUPS: &[KitGroup] = &[
     KitGroup {
@@ -678,7 +658,6 @@ fn animated_size_demo() -> AnyView {
     view! { <AnimatedSizeDemo /> }.into_any()
 }
 
-/// The primitive called `name`, when the catalogue has a demo for it.
 pub fn kit_unit_of(name: &str) -> Option<&'static KitUnit> {
     for group in KIT_GROUPS {
         let unit = group.units.iter().find(|unit| unit.name == name);
@@ -689,13 +668,10 @@ pub fn kit_unit_of(name: &str) -> Option<&'static KitUnit> {
     None
 }
 
-/// The address of a primitive's own page, as `kitFullPagePathOf` gives it.
 pub fn kit_full_page_path_of(name: &str) -> String {
     format!("{KIT_VIEW_PREFIX}{name}")
 }
 
-/// Where the link back from a primitive's page points: its tile in the
-/// catalogue, as `kitAnchorPathOf` gives it.
 pub fn kit_anchor_path_of(name: &str) -> String {
     format!("/kit#{name}")
 }

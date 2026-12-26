@@ -1,9 +1,3 @@
-//! Lets the pieces of a section play one at a time instead of all at once,
-//! as `app/_home/ai-kit/turns.tsx` does: demonstrations running together
-//! cost the main thread far more than one, and draw the eye everywhere at
-//! once. The piece under the pointer or the keyboard keeps playing for as
-//! long as it is held.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::autoplay::AutoplayGateContext;
 use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};
@@ -20,9 +14,6 @@ const REGION_SELECTOR: &str = "#home-turns";
 
 const REGION_ID: &str = "home-turns";
 
-/// Finds the piece that plays after the one that ends its turn. A tile
-/// hidden at this width (a phone shows fewer) has no box, so its turn is
-/// skipped. The turn's own element draws no box: its parent does.
 const FIND_NEXT: &str = r#"
 const [order, current] = await dioxus.recv();
 const isShown = (name) => {
@@ -81,8 +72,6 @@ async fn pass_on(order: &'static [&'static str], mut active: Signal<&'static str
 
 #[component]
 pub fn TurnTaking(
-    /// The pieces that play a demonstration, in the order they take their
-    /// turn.
     order: &'static [&'static str],
     turn_ms: u64,
     class: &'static str,
@@ -101,7 +90,6 @@ pub fn TurnTaking(
         can_rotate && !is_held
     });
     use_cleanup_effect(move || {
-        // Read so each new turn starts its own time.
         let _ = active();
         if !is_rotating() {
             return;
@@ -117,17 +105,12 @@ pub fn TurnTaking(
     }
 }
 
-/// Opens the gates of one piece while it is its turn: its demonstration
-/// steps, its clocks, and its CSS loops, which hold where they are the rest
-/// of the time.
 #[component]
 pub fn Turn(name: &'static str, children: Element) -> Element {
     let turns = use_context::<Turns>();
     let is_its_turn = use_memo(move || turns.is_turn_of(name));
     use_context_provider(|| AutoplayGateContext(is_its_turn.into()));
     use_context_provider(|| ClockGateContext(is_its_turn.into()));
-    // Focus moving inside the piece leaves and comes back in the same task,
-    // so the piece stays held.
     rsx! {
         div {
             "data-turn": name,

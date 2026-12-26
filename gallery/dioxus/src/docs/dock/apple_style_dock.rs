@@ -1,6 +1,3 @@
-//! The round dock of ndekoui's Dock page, as
-//! `app/docs/dock/apple-style-dock.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{
     BoxIcon, ChartLineIcon, ComponentIcon, EclipseIcon, FileTextIcon, HomeIcon, Icon, IconProps,

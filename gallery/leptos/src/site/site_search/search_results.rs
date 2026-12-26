@@ -1,6 +1,3 @@
-//! What the palette lists under its tabs, as
-//! `app/_site/site-search/search-results.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     ArrowRightIcon, BlocksIcon, BookOpenIcon, BoxIcon, ComponentIcon, HistoryIcon, Icon, IconProps,
@@ -35,20 +32,13 @@ pub fn tab_icon_of(tab: SearchTab) -> Icon {
     }
 }
 
-/// A row of the palette: an icon on its tile, a title, and what goes with
-/// it.
 #[component]
 fn PaletteRow(
-    /// What tells the row apart in the menu.
     value: String,
     glyph: Icon,
     #[prop(into)] title: String,
-    /// The text at the end of the title's line.
-    #[prop(into, optional)]
-    meta: String,
-    /// The line under the title.
-    #[prop(optional)]
-    description: &'static str,
+    #[prop(into, optional)] meta: String,
+    #[prop(optional)] description: &'static str,
     #[prop(into)] on_select: Callback<String>,
 ) -> impl IntoView {
     let has_meta = !meta.is_empty();
@@ -96,7 +86,6 @@ fn ResultRow(record: &'static SearchRecord, on_open: Callback<String>) -> impl I
     }
 }
 
-/// The row that leads from All to the rest of a kind.
 #[component]
 fn SeeAllRow(kind: SearchKind, total: usize, on_show_tab: Callback<SearchTab>) -> impl IntoView {
     let count = kind_count_of(kind, total);
@@ -201,8 +190,6 @@ pub fn StartView(
     }
 }
 
-/// What a kind's tab shows before anything is typed: its pages, or its
-/// items when its groups have no page.
 #[component]
 pub fn BrowseView(kind: SearchKind, on_open: Callback<String>) -> impl IntoView {
     let pages = browse_pages_of(kind);
@@ -241,7 +228,6 @@ pub fn BrowseView(kind: SearchKind, on_open: Callback<String>) -> impl IntoView 
 pub fn EmptyView(
     query: String,
     tab: SearchTab,
-    /// How many entries match in every kind.
     total_matches: usize,
     on_show_tab: Callback<SearchTab>,
     on_clear: Callback<()>,

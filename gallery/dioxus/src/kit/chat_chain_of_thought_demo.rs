@@ -1,6 +1,3 @@
-//! The demo of `chat-chain-of-thought`, as `app/kit/_demos/chat-demos.tsx`
-//! draws it in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{FileTextIcon, PencilIcon, SearchIcon};
 
@@ -9,7 +6,6 @@ use crate::components::ui::chat_chain_of_thought::{
     ChainOfThoughtTrigger,
 };
 
-/// Three steps of reading the docs, the first one open.
 #[component]
 pub fn ChainOfThoughtDemo() -> Element {
     rsx! {
@@ -52,7 +48,6 @@ pub fn ChainOfThoughtDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> Element {
     rsx! {
         ChainOfThoughtDemo {}

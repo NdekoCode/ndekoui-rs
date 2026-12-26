@@ -1,13 +1,3 @@
-//! A block or a template in a frame that resizes, under its toolbar, as
-//! `app/blocks/_shared/bundle-frame.tsx` draws it. The frame loads the
-//! gallery again at the item's own address, once it comes near the screen,
-//! so the item's breakpoints answer to the width of the frame.
-//!
-//! The toolbar sits between the title and the frame: the viewport switch
-//! rests on the top edge of the frame it resizes, the frame keeps its height
-//! so nothing under the pointer moves, and the tools stay in view with the
-//! title when a link lands on the item.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::button::Button as ButtonPrimitive;
 use ndekoui_dioxus::icons::{MaximizeIcon, RefreshCwIcon};
@@ -34,15 +24,12 @@ fn tool_class() -> String {
     cn(&[&look, TOOL_BUTTON])
 }
 
-/// Loads again the page of the frame whose id it receives.
 const RELOAD_FRAME: &str = r#"
 const frameId = await dioxus.recv();
 const frame = document.getElementById(frameId);
 frame?.contentWindow?.location.reload();
 "#;
 
-/// Each press turns the icon once more; a quick second press carries the
-/// turn on instead of restarting it.
 #[component]
 fn ReloadButton(
     title: &'static str,
@@ -68,7 +55,6 @@ fn ReloadButton(
     }
 }
 
-/// The link a hint trigger draws, looking like the button beside it.
 fn full_page_link_of(href: String, title: &'static str, trigger: TriggerRender) -> Element {
     let TriggerRender {
         id,
@@ -83,8 +69,6 @@ fn full_page_link_of(href: String, title: &'static str, trigger: TriggerRender) 
             id,
             attributes,
             aria_label: "Open {title} full page in a new tab",
-            // The link's own attributes reach it through the button's list
-            // of attributes.
             "target": "_blank",
             "rel": "noreferrer",
             {children}
@@ -111,15 +95,11 @@ fn FullPageLink(href: String, title: &'static str, hint: TooltipHandle<PreviewHi
 
 #[component]
 pub fn BundleFrame(
-    /// The address of the item alone, which the frame loads.
     src: String,
-    /// The address of the item's full page.
     full_page_href: String,
     title: &'static str,
     description: &'static str,
-    /// The name `cargo ndekoui add` takes.
     item_name: &'static str,
-    /// The height of the frame in pixels.
     height: u32,
 ) -> Element {
     let viewport = use_signal(Viewport::default);

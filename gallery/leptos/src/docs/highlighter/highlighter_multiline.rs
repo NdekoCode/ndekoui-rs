@@ -1,6 +1,3 @@
-//! The mark over several lines of ndekoui's Highlighter page, as
-//! `app/docs/highlighter/highlighter-multiline.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::highlighter::{Highlighter, HighlighterTone};

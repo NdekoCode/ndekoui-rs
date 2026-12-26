@@ -1,5 +1,3 @@
-//! What the preview shows, as `preview-parts.tsx` draws it, its chart aside.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::use_id;
 

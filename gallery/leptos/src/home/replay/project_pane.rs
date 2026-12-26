@@ -1,6 +1,3 @@
-//! The project beside the conversation: its files as the CLI writes them,
-//! then the page itself (`app/_home/replay/project-pane.tsx`).
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::highlight::highlighted_html;
@@ -17,12 +14,10 @@ const PANE_IN: &str = "animate-line-in motion-reduce:animate-none";
 
 const CODE_SURFACE: &str = "h-full overflow-hidden px-4 py-3 font-mono text-[12.5px] leading-5 [&_.line]:inline-block [&_.line]:w-full [&_pre]:!bg-transparent [mask-image:linear-gradient(to_bottom,black_75%,transparent)]";
 
-/// The lines the edit adds, tinted from the edge of the pane to the other.
 const ADDED_LINES: &str = "[&_.line.is-added]:bg-success/12 [&_.line.is-added]:-mx-4 [&_.line.is-added]:px-4 [&_.line.is-added]:shadow-[inset_2px_0_0_var(--success)]";
 
 const CODE_LANGUAGE: &str = "rust";
 
-/// How the highlighter opens each line.
 const LINE_OPEN: &str = "<span class=\"line\">";
 
 const ADDED_LINE_OPEN: &str = "<span class=\"line is-added\">";
@@ -164,12 +159,9 @@ fn DashboardPreview(has_stack: bool) -> impl IntoView {
     }
 }
 
-/// `code` as the site colours it, with the lines the edit adds marked.
-/// `added_lines` are line numbers, from 1.
 fn code_html_of(code: &str, added_lines: &[usize]) -> String {
     let html = highlighted_html(code, CODE_LANGUAGE);
     let mut marked = String::new();
-    // What comes before the first line is the opening of the block.
     for (number, part) in html.split(LINE_OPEN).enumerate() {
         let is_added = added_lines.contains(&number);
         if is_added {
@@ -196,8 +188,6 @@ fn CodeSurface(
     view! { <div aria-hidden="true" class=classes inner_html=html></div> }
 }
 
-/// The imports of the installed file and its first type, read from the
-/// registry's own copy.
 fn installed_file_head() -> String {
     let lines = INSTALLED_FILE.lines().take(INSTALLED_HEAD_LINES);
     let lines: Vec<&str> = lines.collect();
@@ -222,8 +212,6 @@ fn view_body_of(view: ProjectView) -> AnyView {
 pub fn ProjectPane(elapsed: Signal<f64>) -> impl IntoView {
     let view = Memo::new(move |_| view_at(elapsed.get()));
     let selected_path = Signal::derive(move || selected_path_of(view.get()));
-    // The body is drawn again only when the view changes, so the live stack
-    // keeps its own state from one frame to the next.
     let body = move || view_body_of(view.get());
     view! {
         <div class="bg-foreground/[0.03] flex h-full min-h-0">

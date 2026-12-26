@@ -1,6 +1,3 @@
-//! The post with pictures of ndekoui's Post card page, as
-//! `app/docs/post-card/post-card-media.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::post_card::{PostAuthor, PostCard, PostCounts, PostMedia};

@@ -1,6 +1,3 @@
-//! A short trail of small tiles,
-//! as `app/docs/image-trail/image-trail-small.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::image_trail::{ImageTrail, ImageTrailImage};

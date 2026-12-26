@@ -1,6 +1,3 @@
-//! The stepper's demo, as `app/kit/_demos/navigation-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::stepper::{
@@ -43,7 +40,6 @@ fn has_next_step(step: usize) -> bool {
     step < LAST_STEP
 }
 
-/// Four onboarding steps, the second one active.
 #[component]
 pub fn StepperDemo() -> Element {
     rsx! {

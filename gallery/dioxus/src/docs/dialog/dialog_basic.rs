@@ -1,5 +1,3 @@
-//! A waitlist form in a dialog.
-
 use dioxus::prelude::*;
 
 use crate::components::core::dialog::{

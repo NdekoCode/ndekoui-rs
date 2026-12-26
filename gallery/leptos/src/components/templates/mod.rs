@@ -1,7 +1,3 @@
-//! The templates the translator ported, each read from its folder in the
-//! registry, so the gallery shows the very code that `cargo ndekoui add` copies
-//! into a project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/templates/team_workspace/application_01/mod.rs"]
 pub mod application_01;
 #[path = "../../../../../registry/leptos/templates/dashboards/application_02/mod.rs"]

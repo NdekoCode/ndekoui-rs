@@ -1,6 +1,3 @@
-//! The wallpapers of ndekoui's Magnified doc page, as
-//! `app/docs/magnified-doc/magnified-doc-wallpapers.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::image_tabs::ImageTabsTransition;

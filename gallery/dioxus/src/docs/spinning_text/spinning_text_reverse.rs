@@ -1,5 +1,3 @@
-//! `app/docs/spinning-text/spinning-text-reverse.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::UsersIcon;
 

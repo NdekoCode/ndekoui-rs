@@ -1,9 +1,3 @@
-//! Drag with momentum under hard gestures: held in place and pulled past
-//! it, thrown past a threshold, picked up by a grip and put back, kept
-//! inside a box, thrown with nothing to stop it, and pressed on a field.
-//! The values are those of ndekoui's blocks that drag: prompt-11's deck,
-//! answer-05's swipe and agent-04's next station.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::GripVerticalIcon;
 use ndekoui_dioxus::motion::{
@@ -40,8 +34,6 @@ fn side_of(offset: f64, speed: f64) -> f64 {
     sign_of(speed)
 }
 
-/// The tilt of a card `x` pixels from where it rests, as prompt-11's
-/// `useTransform` gives it.
 fn tilt_of(x: f64) -> String {
     let share = x / EXIT_PX;
     let clamped = share.clamp(-1.0, 1.0);
@@ -97,8 +89,6 @@ fn ThrownCard() -> Element {
         let target = Point { x, y: 0.0 };
         card.animate_to(target, SPRING);
     });
-    // Dioxus names no `rotate` style, and a `transform` applies after the
-    // drag's `translate`, as motion's transform does.
     let offset = card.offset();
     let tilt = tilt_of(offset.x);
 
@@ -127,8 +117,6 @@ fn PickedByItsGrip() -> Element {
         listens: false,
         ..DragOptions::new(Some(DragDirection::Both))
     });
-    // A mouse takes the card anywhere; a finger only by its grip, which
-    // keeps the press for itself.
     let pick_up = move |event: PointerEvent| {
         let pointer_type = event.pointer_type();
         let is_mouse = pointer_type == MOUSE;

@@ -1,26 +1,17 @@
-//! The header of a catalogue tile, as `app/_site/tile-header.tsx` draws it:
-//! the item's title, its name in mono under it, at the end of that line the
-//! icon that opens the item on a page of its own, and at the end of the
-//! header the button that opens its code and its install command.
-
 use leptos::prelude::*;
 
 use crate::site::code_dialog::CodeDialog;
 use crate::site::full_page_button::FullPageButton;
 
-/// The heading level of a tile's title.
 #[derive(Clone, Copy, Default)]
 pub enum TitleTag {
     #[default]
     H2,
-    /// For a tile under a section that has its own `h2`.
     H3,
 }
 
 const TITLE: &str = "truncate text-[13px] font-medium";
 
-/// Sits on the line of the item name, where there is room, and leaves that
-/// line as tall as it was.
 const FULL_PAGE_BUTTON: &str = "text-muted-foreground -my-1 size-6";
 
 fn heading_of(title: &'static str, title_as: TitleTag) -> AnyView {
@@ -32,16 +23,10 @@ fn heading_of(title: &'static str, title_as: TitleTag) -> AnyView {
 
 #[component]
 pub fn TileHeader(
-    /// The item's title, such as `Button`.
     title: &'static str,
-    /// The item's name, such as `button`.
     name: &'static str,
-    /// The heading level of the title.
-    #[prop(optional)]
-    title_as: TitleTag,
-    /// Where the item opens alone on a page of its own, in a new tab.
-    #[prop(optional, into)]
-    full_page_href: Option<String>,
+    #[prop(optional)] title_as: TitleTag,
+    #[prop(optional, into)] full_page_href: Option<String>,
 ) -> impl IntoView {
     let heading = heading_of(title, title_as);
     let full_page_button = full_page_href.map(|href| {

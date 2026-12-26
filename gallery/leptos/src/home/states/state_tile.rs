@@ -1,7 +1,3 @@
-//! One component playing through its states, as
-//! `app/_home/states/state-tile.tsx` draws it. It plays while half of it is
-//! on screen; picking a state holds it.
-
 use std::time::Duration;
 
 use leptos::html::Article;
@@ -18,7 +14,6 @@ use crate::components::ui::segments::{Segment, Segments};
 
 const IN_VIEW_SHARE: f64 = 0.5;
 
-/// How long a state holds. The line under the tile fills in the same time.
 const HOLD_MS: u64 = 2600;
 
 const HOLD_LINE: &str = "bg-primary h-px origin-left transition-transform duration-[2600ms] ease-linear starting:scale-x-0";
@@ -49,8 +44,6 @@ pub fn StateTile<State, Picture, PictureView>(
     href: &'static str,
     states: States<State>,
     #[prop(optional)] class: &'static str,
-    /// Draws the component from its state and from when that state began,
-    /// for live clocks.
     picture: Picture,
 ) -> impl IntoView
 where
@@ -104,7 +97,6 @@ where
         let is_free = !is_pinned.get();
         is_free.to_string()
     };
-    // A new key at each state, so the line starts again from nothing.
     let held_index = move || {
         let is_playing = is_playing.get();
         is_playing.then(|| index.get())

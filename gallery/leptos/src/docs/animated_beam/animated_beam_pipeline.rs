@@ -1,7 +1,3 @@
-//! The pipeline of ndekoui's Animated Beam page, as
-//! `app/docs/animated-beam/animated-beam-pipeline.tsx` draws it: the light
-//! goes from step to step.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{BellIcon, CpuIcon, DatabaseIcon, UploadIcon};

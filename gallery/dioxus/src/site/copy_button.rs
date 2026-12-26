@@ -1,6 +1,3 @@
-//! A button that copies a text and says so, as `app/_site/copy-button.tsx`
-//! draws it: for a moment, the copy icon gives way to a check.
-
 use dioxus::core::Task;
 use dioxus::prelude::*;
 use ndekoui_dioxus::clipboard::write_text;
@@ -12,8 +9,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const COPIED_MS: u64 = 1600;
 
-/// The two icons share one place. The one that leaves shrinks and blurs as
-/// the other grows in; with reduced motion they only fade.
 const ICON: &str = "col-start-1 row-start-1 flex transition-[opacity,scale,filter] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-opacity";
 
 const ICON_HIDDEN: &str = "opacity-0 motion-safe:scale-60 motion-safe:blur-[2px]";
@@ -36,13 +31,7 @@ fn announcement_of(has_copied: bool) -> &'static str {
 }
 
 #[component]
-pub fn CopyButton(
-    /// The text the button copies.
-    value: String,
-    /// What the button is called for screen readers.
-    #[props(into)]
-    label: String,
-) -> Element {
+pub fn CopyButton(value: String, #[props(into)] label: String) -> Element {
     let mut has_copied = use_signal(|| false);
     let mut resetting = use_hook(|| CopyValue::new(None::<Task>));
     let copy = move |_| {

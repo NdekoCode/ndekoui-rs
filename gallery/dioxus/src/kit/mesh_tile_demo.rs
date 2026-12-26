@@ -1,11 +1,7 @@
-//! The mesh tile demo, as `app/kit/_demos/data-display-demos.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 
-/// An agent of the demo, with the series colour that already stands for it.
 struct AgentTile {
     name: &'static str,
     color: &'static str,
@@ -28,8 +24,6 @@ const AGENT_TILES: [AgentTile; 3] = [
 
 const TEAM_TILES: [&str; 4] = ["Growth", "Platform", "Support", "Billing"];
 
-/// Three agents in their colours, then four teams in hues drawn from their
-/// names.
 #[component]
 pub fn MeshTileDemo() -> Element {
     rsx! {
@@ -51,7 +45,6 @@ pub fn MeshTileDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         MeshTileDemo {}

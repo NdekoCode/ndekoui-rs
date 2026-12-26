@@ -1,7 +1,3 @@
-//! The status label of ndekoui's Word Roll page, as
-//! `app/docs/word-roll/word-roll-status.tsx` draws it: the step of an order,
-//! moved back and forth with two buttons.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};
@@ -9,7 +5,6 @@ use ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};
 use crate::components::core::word_roll::WordRoll;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// One step of an order, with the colour of its dot.
 struct OrderStep {
     label: &'static str,
     tone: &'static str,
@@ -40,7 +35,6 @@ const STEPS: [OrderStep; 5] = [
 
 const LAST_STEP: usize = STEPS.len() - 1;
 
-/// The step the example opens on.
 const OPENING_STEP: usize = 1;
 
 const DOT: &str = "size-1.5 shrink-0 rounded-full transition-colors duration-200";
@@ -54,8 +48,6 @@ fn next_step_of(step: usize) -> usize {
     next.min(LAST_STEP)
 }
 
-/// The value the roll follows, so its words roll down when the order goes
-/// back a step.
 fn value_of(step: usize) -> f64 {
     step as f64
 }

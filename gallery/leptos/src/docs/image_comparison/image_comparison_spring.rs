@@ -1,6 +1,3 @@
-//! A report in the dark and the light theme, split by a slider that follows the pointer on a spring,
-//! as `app/docs/image-comparison/image-comparison-spring.tsx` draws it.
-
 use std::sync::LazyLock;
 
 use leptos::prelude::*;
@@ -10,7 +7,6 @@ use crate::components::core::image_comparison::{
     ImageComparison, ImageComparisonImage, ImageComparisonPosition, ImageComparisonSlider,
 };
 
-/// The colours the report is drawn in.
 struct Palette {
     background: &'static str,
     card: &'static str,
@@ -43,7 +39,6 @@ const DARK_TOKENS: Palette = Palette {
 
 const NAV_ITEMS: [&str; 4] = ["Inbox", "Boards", "Reports", "Members"];
 
-/// Each figure of the report: its label and its value.
 const STATS: [(&str, &str); 3] = [
     ("Tasks done", "132"),
     ("Hours logged", "318"),
@@ -54,7 +49,6 @@ const BAR_HEIGHTS: [usize; 7] = [180, 240, 150, 280, 220, 300, 200];
 
 const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/// The characters `encodeURIComponent` keeps, with letters and digits.
 const KEPT_MARKS: &[u8] = b"-_.!~*'()";
 
 fn draw_nav(palette: &Palette) -> String {
@@ -125,7 +119,6 @@ fn draw_chart(palette: &Palette) -> String {
     chart
 }
 
-/// `encodeURIComponent`, which also runs on the server.
 fn encoded(text: &str) -> String {
     let mut encoded = String::new();
     for byte in text.bytes() {

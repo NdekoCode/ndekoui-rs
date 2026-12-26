@@ -1,6 +1,3 @@
-//! The tooltip demo, as `app/kit/_demos/overlays-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ArchiveIcon, LinkIcon, PinIcon};
@@ -11,7 +8,6 @@ use crate::components::ui::tooltip::{
     TooltipStore, TooltipTrigger, use_tooltip_handle,
 };
 
-/// One action of the toolbar, whose label the shared tooltip shows.
 fn action_trigger(
     action_hint: TooltipHandle<&'static str>,
     label: &'static str,
@@ -31,8 +27,6 @@ fn action_trigger(
     }
 }
 
-/// Three icon buttons sharing one tooltip, which glides from one to the
-/// next with its label.
 #[component]
 pub fn TooltipDemo() -> Element {
     let action_hint = use_tooltip_handle::<&'static str>();
@@ -49,7 +43,6 @@ pub fn TooltipDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         TooltipDemo {}

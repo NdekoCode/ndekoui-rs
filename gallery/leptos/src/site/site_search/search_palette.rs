@@ -1,7 +1,3 @@
-//! The search palette, as `app/_site/site-search/search-palette.tsx` draws
-//! it: a field, a tab per kind of result, the list, and the keys that move
-//! through it.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -42,7 +38,6 @@ fn key_press_of(event: &KeyboardEvent) -> KeyPress {
     }
 }
 
-/// Moves the focus to the field of the row at `row`.
 fn focus_field(row: NodeRef<Div>) {
     let Some(row) = row.get_untracked() else {
         return;
@@ -109,7 +104,6 @@ fn SearchTabs(
     let tab_button_of = move |tab: SearchTab| {
         let draw_icon = tab_icon_of(tab);
         let icon = draw_icon(IconProps::builder().build());
-        // A click on a tab keeps the caret in the field, so typing carries on.
         view! {
             <TabsTab value=tab.as_str() on:mousedown=move |event| event.prevent_default()>
                 {icon}
@@ -168,8 +162,6 @@ fn KeyboardHints() -> impl IntoView {
     }
 }
 
-/// In the page only while the palette is open, so the query and the tab
-/// start fresh each time.
 #[component]
 fn PaletteBody(is_open: RwSignal<bool>) -> impl IntoView {
     let query = RwSignal::new(String::new());
@@ -267,12 +259,9 @@ fn PaletteBody(is_open: RwSignal<bool>) -> impl IntoView {
     }
 }
 
-/// Opens instantly: it is reached from the keyboard many times a day, so it
-/// carries no entrance motion.
 #[component]
 pub fn SearchPalette(is_open: RwSignal<bool>) -> impl IntoView {
     let change_open = Callback::new(move |next_open| is_open.set(next_open));
-    // The field is the palette's first tabbable element.
     let initial_focus = Callback::new(|_| InitialFocusTarget::FirstTabbable);
     view! {
         <Dialog open=is_open on_open_change=change_open>

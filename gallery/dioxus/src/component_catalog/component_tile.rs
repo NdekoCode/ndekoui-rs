@@ -1,8 +1,3 @@
-//! A component's tile on its category's page, as
-//! `app/components/_catalog/component-tile.tsx` draws it: a primitive's tile
-//! (`kit/kit_item.rs`) with a little less room at full width. The demo is
-//! drawn once the tile comes near the window.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -12,7 +7,6 @@ use crate::kit::kit_item::{STAGE, TRAY, width_class_of};
 use crate::site::lazy_preview::LazyPreview;
 use crate::site::tile_header::TileHeader;
 
-/// The room around a component on its stage, as `STAGE_CLASSES` gives it.
 fn stage_padding_of(width: PreviewWidth) -> &'static str {
     match width {
         PreviewWidth::Compact => "px-4 py-10",

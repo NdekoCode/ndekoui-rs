@@ -1,5 +1,3 @@
-//! `app/docs/sliding-number/sliding-basic.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};
 

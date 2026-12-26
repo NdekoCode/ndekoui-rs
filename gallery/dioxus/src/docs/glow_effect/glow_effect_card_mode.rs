@@ -1,7 +1,3 @@
-//! The publish card of ndekoui's Glow Effect page, as
-//! `app/docs/glow-effect/glow-effect-card-mode.tsx` draws it: the card
-//! glows while it publishes.
-
 use dioxus::prelude::*;
 
 use crate::components::core::glow_effect::{GlowEffect, GlowEffectBlur, GlowEffectMode};
@@ -23,8 +19,6 @@ fn label_of(is_visible: bool) -> String {
 pub fn GlowEffectCardMode() -> Element {
     let mut is_visible = use_signal(|| false);
     let mut is_mounted = use_signal(|| false);
-    // As motion does, the server draws the glow without an opacity, and it
-    // fades out once the page has it.
     let mut glow_style = None;
     if is_mounted() {
         let opacity = u8::from(is_visible());

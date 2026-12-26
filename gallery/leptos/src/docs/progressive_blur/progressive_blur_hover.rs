@@ -1,7 +1,3 @@
-//! The harbour of ndekoui's Progressive Blur page, as
-//! `app/docs/progressive-blur/progressive-blur-hover.tsx` draws it: the blur
-//! and the caption show under the pointer.
-
 use leptos::prelude::*;
 
 use crate::components::core::progressive_blur::ProgressiveBlur;
@@ -21,8 +17,6 @@ fn reveal_style_of(is_hover: bool) -> &'static str {
 pub fn ProgressiveBlurHover() -> impl IntoView {
     let is_hover = RwSignal::new(false);
     let is_mounted = RwSignal::new(false);
-    // As motion does, the server draws the blur and the caption shown, and
-    // they fade out once the page has them.
     Effect::new(move |_| {
         request_animation_frame(move || {
             let _ = is_mounted.try_set(true);

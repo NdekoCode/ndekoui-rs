@@ -1,12 +1,3 @@
-//! The home page, as `app/page.tsx` lays it out in ndekoui: the hero and its
-//! showcase, a statement, the AI kit, components playing through their
-//! states, the primitives to try, a replay of an install, the editors, the
-//! questions and a closing band, then the site's footer.
-//!
-//! The page draws its own header and footer instead of taking the site's
-//! frame, so its bands run across the window. The links to the repository
-//! wait for it to be published.
-
 mod ai_kit;
 mod announcement_bar;
 mod closing_band;
@@ -57,8 +48,6 @@ use crate::site::site_header::SiteHeader;
 
 const PAGE_TITLE: &str = "ndekoui - Animated UI component library for Leptos and Dioxus";
 
-/// One rhythm for the whole page: the same space between sections, the same
-/// space under a heading.
 const PAGE_RHYTHM: &str = "flex flex-col gap-24 lg:gap-32";
 
 const SECTION: &str = "mx-auto w-full max-w-7xl px-4 md:px-8";
@@ -80,8 +69,6 @@ fn bundle_count_of(kind: &str) -> usize {
     bundles.count()
 }
 
-/// How the page gives the component count: numbered variants inside
-/// families, as `componentCountPhraseOf` words it.
 fn component_phrase() -> String {
     let variants = count_label_of(
         COMPONENT_PAGES.len(),

@@ -1,13 +1,3 @@
-//! A block or a template in a frame that resizes, under its toolbar, as
-//! `app/blocks/_shared/bundle-frame.tsx` draws it. The frame loads the
-//! gallery again at the item's own address, once it comes near the screen,
-//! so the item's breakpoints answer to the width of the frame.
-//!
-//! The toolbar sits between the title and the frame: the viewport switch
-//! rests on the top edge of the frame it resizes, the frame keeps its height
-//! so nothing under the pointer moves, and the tools stay in view with the
-//! title when a link lands on the item.
-
 use leptos::attr::loading;
 use leptos::ev;
 use leptos::html::{Div, Iframe};
@@ -37,8 +27,6 @@ fn tool_class() -> String {
     cn(&[&look, TOOL_BUTTON])
 }
 
-/// Each press turns the icon once more; a quick second press carries the
-/// turn on instead of restarting it.
 #[component]
 fn ReloadButton(
     title: &'static str,
@@ -69,7 +57,6 @@ fn ReloadButton(
     }
 }
 
-/// The link a hint trigger draws, looking like the button beside it.
 fn full_page_link_of(href: String, title: &'static str, trigger: TriggerRender) -> AnyView {
     let TriggerRender {
         id,
@@ -136,15 +123,11 @@ fn reload_frame(preview: NodeRef<Iframe>) {
 
 #[component]
 pub fn BundleFrame(
-    /// The address of the item alone, which the frame loads.
     src: String,
-    /// The address of the item's full page.
     full_page_href: String,
     title: &'static str,
     description: &'static str,
-    /// The name `cargo ndekoui add` takes.
     item_name: &'static str,
-    /// The height of the frame in pixels.
     height: u32,
 ) -> impl IntoView {
     let viewport = RwSignal::new(Viewport::default());

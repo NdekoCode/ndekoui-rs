@@ -1,6 +1,3 @@
-//! The projects of a portfolio, each with its image, as
-//! `app/docs/image-reveal/image-reveal-portfolio.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::image_reveal::{ImageReveal, ImageRevealItem};

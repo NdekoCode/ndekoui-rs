@@ -1,6 +1,3 @@
-//! The tips of ndekoui's Word rotate page, as
-//! `app/docs/word-rotate/word-rotate-tips.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::LightbulbIcon;
 

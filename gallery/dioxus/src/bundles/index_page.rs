@@ -1,7 +1,3 @@
-//! The blocks page and the templates page, as `BundleIndexPage` in
-//! `app/blocks/_shared/bundle-pages.tsx` lays them out: the count, the title
-//! and a line about them, then a tile per group.
-
 use dioxus::prelude::*;
 
 use super::BundleKind;
@@ -10,7 +6,6 @@ use crate::kit::page::count_label_of;
 use crate::site::bundle_tiles::{BundleTile, BundleTileGrid};
 use crate::site::framework_switch::FrameworkSupport;
 
-/// The tile of `group`, previewed with its first item.
 fn tile_of(kind: BundleKind, group: &'static BundleGroup) -> Option<BundleTile> {
     let copy = kind.copy();
     let entries = entries_of(group);

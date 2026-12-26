@@ -1,7 +1,3 @@
-//! The drawing that stands for a category on the catalogue's first page, as
-//! `app/components/_catalog/category-thumbnail.tsx` draws it: a small, still
-//! picture of the kind of component, made of the theme's own surfaces.
-
 use std::ops::RangeInclusive;
 
 use dioxus::prelude::*;
@@ -507,7 +503,6 @@ fn tree_thumb() -> Element {
     }
 }
 
-/// The width of each step's line, with the border of its dot.
 const TIMELINE_STEPS: [(&str, &str); 3] = [
     ("w-20", "border-primary"),
     ("w-16", "border-primary"),
@@ -1063,7 +1058,6 @@ fn loading_thumb() -> Element {
     }
 }
 
-/// The picture of each category, by its slug.
 fn thumbnail_of(slug: &str) -> Option<fn() -> Element> {
     let thumbnail = match slug {
         "accordion" => accordion_thumb,

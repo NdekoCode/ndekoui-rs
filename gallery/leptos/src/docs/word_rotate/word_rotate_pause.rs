@@ -1,6 +1,3 @@
-//! The pause control of ndekoui's Word rotate page, as
-//! `app/docs/word-rotate/word-rotate-pause.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{PauseIcon, PlayIcon};
 use ndekoui_leptos::motion::{
@@ -67,7 +64,6 @@ fn key_of_paused(is_paused: &bool) -> bool {
     *is_paused
 }
 
-/// The play icon while the names hold, else the pause icon.
 #[component]
 fn ControlIcon(
     presence: PresenceRow,

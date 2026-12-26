@@ -1,8 +1,3 @@
-//! Eight primitives to press, slide and open, as
-//! `app/_home/primitives-showcase.tsx` draws them. ndekoui's save button
-//! morphs with code of its own; the morph button of the registry plays the
-//! same swap.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::UserIcon;
 
@@ -248,7 +243,6 @@ fn DigestRadios() -> Element {
     }
 }
 
-/// One primitive on its stage, with what moves in it.
 #[component]
 fn Cell(name: &'static str, motion: &'static str, children: Element) -> Element {
     rsx! {

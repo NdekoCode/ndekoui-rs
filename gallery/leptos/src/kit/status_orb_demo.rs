@@ -1,6 +1,3 @@
-//! The status orb demo, as `app/kit/_demos/feedback-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
@@ -23,7 +20,6 @@ fn small_orb_of(tone: &StatusOrbTone) -> impl IntoView {
     view! { <StatusOrb tone=tone size=StatusOrbSize::Sm /> }
 }
 
-/// Five tones at both sizes.
 #[component]
 pub fn StatusOrbDemo() -> impl IntoView {
     let orbs = TONES.iter().map(orb_of);
@@ -39,7 +35,6 @@ pub fn StatusOrbDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <StatusOrbDemo /> }.into_any()
 }

@@ -1,7 +1,3 @@
-//! The search palette, as `app/_site/site-search/search-palette.tsx` draws
-//! it: a field, a tab per kind of result, the list, and the keys that move
-//! through it.
-
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -28,7 +24,6 @@ use crate::components::ui::dialog::{
 use crate::components::ui::kbd::{Kbd, KbdGroup};
 use crate::components::ui::tabs::{Tabs, TabsList, TabsTab};
 
-/// Brings the chosen tab of the palette into view.
 const SHOW_ACTIVE_TAB: &str = r#"
 const list = document.querySelector('[aria-label="Kinds of results"]');
 const activeTab = list?.querySelector("[data-active]");
@@ -81,7 +76,6 @@ fn SearchInputRow(field: Field, query: Signal<String>) -> Element {
 
 #[component]
 fn SearchTabButton(tab: SearchTab, count: usize) -> Element {
-    // A click on a tab keeps the caret in the field, so typing carries on.
     let keep_field_focus =
         dioxus_elements::events::onmousedown(|event: MouseEvent| event.prevent_default());
     rsx! {
@@ -166,8 +160,6 @@ fn KeyboardHints() -> Element {
     }
 }
 
-/// In the page only while the palette is open, so the query and the tab
-/// start fresh each time.
 #[component]
 fn PaletteBody(
     recent_searches: Signal<Vec<String>>,
@@ -261,17 +253,13 @@ fn PaletteBody(
     }
 }
 
-/// Opens instantly: it is reached from the keyboard many times a day, so it
-/// carries no entrance motion.
 #[component]
 pub fn SearchPalette(
     open: bool,
     on_open_change: EventHandler<bool>,
     recent_searches: Signal<Vec<String>>,
-    /// Runs with the query and the address of the chosen page.
     on_open_href: EventHandler<(String, String)>,
 ) -> Element {
-    // The field is the palette's first tabbable element.
     let initial_focus =
         use_callback(|_: Option<InteractionType>| InitialFocusTarget::FirstTabbable);
     rsx! {

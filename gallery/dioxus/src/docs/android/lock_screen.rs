@@ -1,6 +1,3 @@
-//! The lock screen of the Android examples, as
-//! `app/docs/android/lock-screen.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -22,8 +19,6 @@ impl LockScreenTone {
 const SCREEN: &str =
     "flex flex-col items-center gap-[3cqw] pt-[8cqw] transition-colors duration-200 select-none";
 
-/// Sized in container units so the clock scales with the phone, which is a
-/// size container.
 #[component]
 pub fn AndroidLockScreen(tone: LockScreenTone) -> Element {
     let classes = cn(&[SCREEN, tone.class()]);

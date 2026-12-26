@@ -1,5 +1,3 @@
-//! A dialog that comes up from below, out of a blur.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{Target, Transition};
 

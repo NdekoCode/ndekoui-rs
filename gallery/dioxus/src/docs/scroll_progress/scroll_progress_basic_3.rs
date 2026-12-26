@@ -1,7 +1,3 @@
-//! The thin gradient bar of ndekoui's Scroll Progress page, as
-//! `app/docs/scroll-progress/scroll-progress-basic-3.tsx` draws it: a
-//! springy line over an article that fades out at its top.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{SpringOptions, use_scroll_container};
 

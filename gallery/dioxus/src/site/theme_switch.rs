@@ -1,8 +1,3 @@
-//! The light and dark themes as two tabs, as `app/kit/theme-switch.tsx`
-//! draws them. The change plays in a circle from the tab that was picked.
-//! Until the page's theme is known, the switch keeps its room empty, as
-//! ndekoui's does until it runs in the browser.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{MoonIcon, SunIcon};
 use ndekoui_dioxus::use_id;
@@ -10,7 +5,6 @@ use ndekoui_dioxus::use_id;
 use super::theme::{Theme, TransitionOrigin, use_page_theme};
 use crate::components::ui::tabs::{Tabs, TabsList, TabsListVariant, TabsTab};
 
-/// Sends the centre of the element whose id it receives, or `null`.
 const READ_CENTRE: &str = r#"
 const id = await dioxus.recv();
 const element = document.getElementById(id);
@@ -31,7 +25,6 @@ fn theme_named(name: &str) -> Theme {
     Theme::Light
 }
 
-/// The centre of the tab, where the circle starts.
 async fn origin_of_tab(tab_id: String) -> Option<TransitionOrigin> {
     let mut reading = document::eval(READ_CENTRE);
     reading.send(tab_id).ok()?;

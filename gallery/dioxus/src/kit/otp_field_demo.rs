@@ -1,6 +1,3 @@
-//! The OTP field's demo, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::field::{Field, FieldDescription, FieldLabel};
@@ -9,7 +6,6 @@ use crate::components::ui::otp_field::{OtpField, OtpFieldInput, OtpFieldSeparato
 const CODE_LENGTH: usize = 4;
 const HALF_CODE_LENGTH: usize = CODE_LENGTH / 2;
 
-/// The name of a slot: the field's label names the first, so it has none.
 fn code_slot_label_of(index: usize) -> Option<String> {
     if index == 0 {
         return None;
@@ -18,7 +14,6 @@ fn code_slot_label_of(index: usize) -> Option<String> {
     Some(format!("Character {position} of {CODE_LENGTH}"))
 }
 
-/// A four-character verification code under its label.
 #[component]
 pub fn OtpFieldDemo() -> Element {
     rsx! {
@@ -37,7 +32,6 @@ pub fn OtpFieldDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         OtpFieldDemo {}

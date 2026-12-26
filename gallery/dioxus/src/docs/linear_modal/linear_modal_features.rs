@@ -1,5 +1,3 @@
-//! Four features of an issue tracker, each opening into its details.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{
     BellIcon, CalendarCheckIcon, ChartLineIcon, FilterIcon, GitMergeIcon, HistoryIcon, Icon,

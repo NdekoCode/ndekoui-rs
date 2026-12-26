@@ -1,6 +1,3 @@
-//! The scaled gallery of ndekoui's Animated Group page, as
-//! `app/docs/animated-group/animated-group-preset.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{CompassIcon, FeatherIcon, Icon, IconProps, MoonIcon, SunIcon};

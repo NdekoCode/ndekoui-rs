@@ -1,6 +1,3 @@
-//! A trail whose last six pictures stay where they landed,
-//! as `app/docs/image-trail/image-trail-stack.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::image_trail::{ImageTrail, ImageTrailImage};

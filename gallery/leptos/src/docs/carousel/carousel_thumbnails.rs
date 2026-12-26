@@ -1,7 +1,3 @@
-//! The photo gallery of ndekoui's Carousel page, as
-//! `app/docs/carousel/carousel-thumbnails.tsx` draws it: a strip of
-//! thumbnails under the slides.
-
 use leptos::prelude::*;
 
 use crate::components::core::carousel::{

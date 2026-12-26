@@ -1,12 +1,8 @@
-//! The demo of `chat-steps`, as `app/kit/_demos/chat-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::SearchIcon;
 
 use crate::components::ui::chat_steps::{Steps, StepsContent, StepsItem, StepsTrigger};
 
-/// The three sources the assistant searched, open.
 #[component]
 pub fn StepsDemo() -> impl IntoView {
     view! {
@@ -21,7 +17,6 @@ pub fn StepsDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> AnyView {
     view! { <StepsDemo /> }.into_any()
 }

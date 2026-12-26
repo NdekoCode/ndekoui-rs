@@ -1,6 +1,3 @@
-//! The kinds of results and the tabs of the search, as
-//! `app/_site/site-search/search-kinds.ts` words them.
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchKind {
     Primitive,
@@ -57,7 +54,6 @@ impl SearchKind {
     }
 }
 
-/// A tab of the search: every kind, or one of them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SearchTab {
     All,
@@ -88,7 +84,6 @@ impl SearchTab {
         }
     }
 
-    /// Whether the tab shows the results of `kind`.
     pub fn holds(self, kind: SearchKind) -> bool {
         match self {
             Self::All => true,

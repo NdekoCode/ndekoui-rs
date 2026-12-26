@@ -1,7 +1,3 @@
-//! The page of a group of blocks or templates, as `BundleGroupPage` in
-//! `app/blocks/_shared/bundle-pages.tsx` lays it out: the count, which links
-//! back to every group, the group's name, then each item in its frame.
-
 use leptos::prelude::*;
 
 use super::BundleKind;
@@ -13,10 +9,8 @@ use crate::kit::page::count_label_of;
 use crate::site::framework_switch::FrameworkSupport;
 use crate::site::scroll::scroll_to_named_target;
 
-/// The height of a frame whose item sets none.
 const DEFAULT_HEIGHT: u32 = 560;
 
-/// One item in its frame, as `app/blocks/_shared/bundle-card.tsx` draws it.
 fn card_of(entry: &'static BundlePage) -> impl IntoView {
     let details = details_of(entry);
     let description = details.map(|details| details.description);

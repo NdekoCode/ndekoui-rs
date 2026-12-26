@@ -1,7 +1,3 @@
-//! The colour themes, as `app/themes/page.tsx` lays them out: the presets to
-//! pick, a preview that wears them, their contrasts and stylesheet, and a
-//! generator that writes a theme from a hue.
-
 mod contrast_table;
 mod css_lines;
 mod details;
@@ -26,8 +22,6 @@ use crate::site::scroll::use_scroll_to_named_target;
 
 const PAGE_TITLE: &str = "Themes for Leptos, Dioxus and Tailwind CSS - ndekoui";
 
-/// The code surface scrolls inside a fixed height, so a long stylesheet
-/// never pushes the page far down.
 const SHORT_CODE: &str = "[&_.overflow-auto]:max-h-80";
 
 fn scope_rules_of(preset: &Preset) -> String {

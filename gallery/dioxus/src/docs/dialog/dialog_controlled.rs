@@ -1,5 +1,3 @@
-//! A dialog the page opens itself.
-
 use dioxus::prelude::*;
 
 use crate::components::core::dialog::{

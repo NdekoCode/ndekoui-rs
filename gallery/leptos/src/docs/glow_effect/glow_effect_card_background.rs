@@ -1,6 +1,3 @@
-//! The card of ndekoui's Glow Effect page, as
-//! `app/docs/glow-effect/glow-effect-card-background.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::glow_effect::{GlowEffect, GlowEffectBlur, GlowEffectMode};

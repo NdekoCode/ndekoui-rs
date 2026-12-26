@@ -1,6 +1,3 @@
-//! The two columns of ndekoui's Infinite slider page, as
-//! `app/docs/infinite-slider/infinite-slider-vertical.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::HeadphonesIcon;
@@ -118,7 +115,6 @@ const SECOND_COLUMN: [Playlist; 6] = [
     },
 ];
 
-/// The second column starts on another colour than the first.
 const SECOND_COLUMN_TONE: usize = 2;
 
 fn column_view(playlists: &'static [Playlist], first_tone: usize) -> impl IntoView {

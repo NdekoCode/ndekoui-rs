@@ -1,7 +1,3 @@
-//! The components of the `accordion` category, read from the registry itself,
-//! so the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/accordion/accordion_01.rs"]
 pub mod accordion_01;
 #[path = "../../../../../registry/dioxus/components/accordion/accordion_02.rs"]

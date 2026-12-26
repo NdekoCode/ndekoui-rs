@@ -1,15 +1,8 @@
-//! The page, a card and the colours a theme is judged by: the fill with its
-//! text, and brand text, as `theme-miniature.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
 #[component]
-pub fn ThemeMiniature(
-    /// The `data-theme` scope whose colours it wears.
-    scope: &'static str,
-    #[props(default)] class: &'static str,
-) -> Element {
+pub fn ThemeMiniature(scope: &'static str, #[props(default)] class: &'static str) -> Element {
     let classes = cn(&["bg-background flex h-14 items-end rounded-lg p-1.5", class]);
     rsx! {
         span { "aria-hidden": "true", "data-theme": scope, class: "{classes}",

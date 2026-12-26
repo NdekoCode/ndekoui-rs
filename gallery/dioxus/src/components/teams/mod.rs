@@ -1,7 +1,3 @@
-//! The components of the `teams` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/teams/teams_01.rs"]
 pub mod teams_01;
 #[path = "../../../../../registry/dioxus/components/teams/teams_02.rs"]
@@ -21,8 +17,6 @@ pub mod teams_08;
 #[path = "../../../../../registry/dioxus/components/teams/teams_09.rs"]
 pub mod teams_09;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/teams/parts"]
 pub mod parts {

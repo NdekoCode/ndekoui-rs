@@ -1,6 +1,3 @@
-//! The libs the items share, read from the registry itself, at the place
-//! where `cargo ndekoui add` writes them in a project.
-
 #[path = "../../../../../registry/leptos/lib/agent_run.rs"]
 pub mod agent_run;
 #[path = "../../../../../registry/leptos/lib/brand_logos.rs"]

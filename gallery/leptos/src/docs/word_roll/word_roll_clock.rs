@@ -1,7 +1,3 @@
-//! The city clock of ndekoui's Word Roll page, as
-//! `app/docs/word-roll/word-roll-clock.tsx` draws it: the hours of a remote
-//! team, one office at a time.
-
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -13,7 +9,6 @@ use wasm_bindgen::closure::Closure;
 
 use crate::components::core::word_roll::WordRoll;
 
-/// An office of the team, with its offset from UTC.
 struct Office {
     city: &'static str,
     utc_offset_minutes: i64,
@@ -34,19 +29,16 @@ const OFFICES: [Office; 3] = [
     },
 ];
 
-/// How long each office shows.
 const ROTATE: Duration = Duration::from_millis(4000);
 const MINUTE: Duration = Duration::from_millis(60_000);
 const MINUTE_MS: f64 = 60_000.0;
 const MINUTES_PER_HOUR: i64 = 60;
 const MINUTES_PER_DAY: i64 = 1440;
-/// The widest time, which every label holds so the clock keeps its width.
 const WIDEST_TIME: &str = "00:00";
 const VISIBILITY_CHANGE: &str = "visibilitychange";
 
 const CARD: &str = "bg-card hairline-ring ring-border flex w-full max-w-sm items-baseline gap-1.5 rounded-xl px-4 py-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// Every office's line at its widest time, as `CLOCK_LABELS` holds them.
 fn clock_labels() -> Vec<String> {
     let mut labels = Vec::new();
     for office in &OFFICES {
@@ -56,7 +48,6 @@ fn clock_labels() -> Vec<String> {
     labels
 }
 
-/// The minutes since the epoch, as `currentMinute` reads them.
 fn current_minute() -> i64 {
     let now = js_sys::Date::now();
     let elapsed_minutes = now / MINUTE_MS;
@@ -64,7 +55,6 @@ fn current_minute() -> i64 {
     whole_minutes as i64
 }
 
-/// How long until the next minute starts.
 fn until_next_minute() -> Duration {
     let now = js_sys::Date::now();
     let into_minute = now % MINUTE_MS;
@@ -76,8 +66,6 @@ fn two_digits(value: i64) -> String {
     format!("{value:02}")
 }
 
-/// The time at `office` during `minute`, as `timeAt` writes it, such as
-/// `09:05`.
 fn time_at(minute: i64, office: &Office) -> String {
     let utc_minute_of_day = minute % MINUTES_PER_DAY;
     let shifted = utc_minute_of_day + office.utc_offset_minutes;
@@ -95,8 +83,6 @@ fn next_office_of(index: usize) -> usize {
     next % OFFICES.len()
 }
 
-/// What a screen reader hears, as `spokenClockOf` writes it: every office's
-/// time at once.
 fn spoken_clock_of(minute: i64) -> String {
     let mut times = Vec::new();
     for office in &OFFICES {
@@ -108,7 +94,6 @@ fn spoken_clock_of(minute: i64) -> String {
     format!("Team hours: {list}")
 }
 
-/// The line the clock rolls: the office shown and its time.
 fn clock_text_of(minute: i64, office_index: usize) -> String {
     let office = &OFFICES[office_index];
     let time = time_at(minute, office);
@@ -122,9 +107,6 @@ fn clear_interval(interval: Option<IntervalHandle>) {
     interval.clear();
 }
 
-/// Reads the minute again when the next one starts, then every minute, and
-/// each time the tab comes back, as `subscribeToMinutes` does: timers are
-/// throttled in a hidden tab. Stops when dropped.
 struct MinuteWatch {
     timeout: Option<TimeoutHandle>,
     interval: Rc<Cell<Option<IntervalHandle>>>,
@@ -166,9 +148,6 @@ impl Drop for MinuteWatch {
     }
 }
 
-/// The room the clock takes until the page knows the time, as
-/// `ClockPlaceholder` holds it: every office's line at its widest time,
-/// stacked and invisible.
 #[component]
 fn ClockPlaceholder() -> impl IntoView {
     let mut spans = Vec::new();
@@ -186,7 +165,6 @@ fn ClockPlaceholder() -> impl IntoView {
 #[component]
 pub fn WordRollClock() -> impl IntoView {
     let should_reduce_motion = use_prefers_reduced_motion();
-    // As the server render of `useSyncExternalStore`, unknown until mount.
     let minute = RwSignal::new(None::<i64>);
     let office_index = RwSignal::new(0_usize);
 
@@ -198,7 +176,6 @@ pub fn WordRollClock() -> impl IntoView {
         }
     };
 
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         read_minute();
         let watch = MinuteWatch::new(read_minute);

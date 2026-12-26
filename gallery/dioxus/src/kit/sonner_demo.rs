@@ -1,7 +1,3 @@
-//! The demo of the toaster, as `ToasterDemo` in
-//! `app/kit/_demos/feedback-live.tsx` draws it in ndekoui. The page's
-//! `Toaster` shows the toasts.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::time::wait_ms;
 use ndekoui_dioxus::toast::{self, PromiseToasts, ToastAction, ToastOptions};
@@ -10,7 +6,6 @@ use crate::components::ui::button::{Button, ButtonVariant};
 
 const EXPORT_DURATION_MS: u64 = 1600;
 
-/// Resolves once `duration_ms` milliseconds have passed.
 async fn wait_for(duration_ms: u64) -> Result<(), ()> {
     wait_ms(duration_ms).await;
     Ok(())
@@ -64,7 +59,6 @@ pub fn ToasterDemo() -> Element {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> Element {
     rsx! {
         ToasterDemo {}

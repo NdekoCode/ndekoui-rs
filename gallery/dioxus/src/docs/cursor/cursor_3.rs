@@ -1,6 +1,3 @@
-//! The preview of ndekoui's Cursor page, as `app/docs/cursor/cursor-3.tsx`
-//! draws it: a card opens under the pointer over a line of text.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CompassIcon;
 use ndekoui_dioxus::motion::{Length, SpringOptions, Target, Transition};

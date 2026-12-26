@@ -1,6 +1,3 @@
-//! Draws the blocks of a docs page with the elements and classes that
-//! ndekoui's `mdx-components.tsx` gives them.
-
 use dioxus::prelude::*;
 
 use super::code::{CodeBlock, FileCode, InstallationCli};
@@ -9,17 +6,13 @@ use super::example::ExamplePreview;
 use super::of_this_gallery;
 use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 
-/// The tab that holds the command.
 pub const CLI: &str = "cli";
 
-/// The tab that holds the steps by hand.
 pub const MANUAL: &str = "manual";
 
-/// What the blocks of one page share.
 #[derive(Clone, Copy, PartialEq)]
 pub struct PageContext {
     pub slug: &'static str,
-    /// The open tab of the page's installation.
     pub install_tab: Signal<String>,
 }
 

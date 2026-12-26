@@ -1,6 +1,3 @@
-//! The board of a trip: photos, people, a plan and its costs, balanced over
-//! three columns, as `app/docs/masonry-grid/masonry-grid-mixed.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{CheckIcon, SunIcon};

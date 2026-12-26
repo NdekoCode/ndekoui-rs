@@ -1,6 +1,3 @@
-//! What opens the search from the bar, as
-//! `app/_site/site-search/search-trigger.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::SearchIcon;

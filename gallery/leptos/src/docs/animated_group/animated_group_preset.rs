@@ -1,6 +1,3 @@
-//! The scaled gallery of ndekoui's Animated Group page, as
-//! `app/docs/animated-group/animated-group-preset.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CompassIcon, FeatherIcon, Icon, IconProps, MoonIcon, SunIcon};

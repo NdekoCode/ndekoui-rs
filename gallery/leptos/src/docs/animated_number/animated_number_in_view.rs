@@ -1,5 +1,3 @@
-//! `app/docs/animated-number/animated-number-in-view.tsx` of ndekoui.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::motion::SpringOptions;

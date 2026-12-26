@@ -1,6 +1,3 @@
-//! The steps of one client, as `app/mcp/_components/client-guide.tsx` draws
-//! them, with the client's own documentation linked at the top.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::ArrowUpRightIcon;
 
@@ -21,7 +18,6 @@ fn inline_part_of((is_code, part): (bool, &'static str)) -> AnyView {
     part.into_any()
 }
 
-/// The values to type into a client that asks for them in a form.
 #[component]
 fn ServerFields() -> impl IntoView {
     view! {

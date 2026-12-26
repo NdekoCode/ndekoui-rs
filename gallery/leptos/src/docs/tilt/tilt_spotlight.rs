@@ -1,6 +1,3 @@
-//! The poster of ndekoui's Tilt page, as `app/docs/tilt/tilt-spotlight.tsx`
-//! draws it: a light follows the pointer over the leaning card.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::SpringOptions;
 

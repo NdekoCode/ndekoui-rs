@@ -1,5 +1,3 @@
-//! `app/docs/sliding-number/sliding-slider.tsx` of ndekoui.
-
 use crate::components::core::sliding_number::SlidingNumber;
 use dioxus::prelude::*;
 

@@ -1,16 +1,11 @@
-//! The React Aria calendars' demo, as `app/kit/_demos/forms-live.tsx` draws
-//! it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::aria_calendar::{CalendarDate, CalendarRange};
 use ndekoui_leptos::date::use_today;
 
 use crate::components::ui::calendar_rac::{Calendar, RangeCalendar};
 
-/// The days the range spans after today.
 const RANGE_LENGTH_DAYS: i64 = 4;
 
-/// Today, and a range from today to four days later.
 #[component]
 fn AriaCalendarPair(today: CalendarDate) -> impl IntoView {
     let date = RwSignal::new(Some(today));
@@ -30,8 +25,6 @@ fn AriaCalendarPair(today: CalendarDate) -> impl IntoView {
     }
 }
 
-/// Two calendars, drawn once mounted: dates, locales and time zones differ
-/// between the prerendered page and the visitor.
 #[component]
 pub fn CalendarRacDemo() -> impl IntoView {
     let today = use_today();
@@ -41,7 +34,6 @@ pub fn CalendarRacDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <CalendarRacDemo /> }.into_any()
 }

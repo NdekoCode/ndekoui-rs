@@ -1,14 +1,8 @@
-//! A generated theme as a stylesheet, as `lib/theme-css.ts` writes it.
-
 use super::colours::Tokens;
 use super::generator::{GeneratedTheme, GeneratorChoice};
 
-/// The scope of the theme the generator draws. The presets are scoped by
-/// their own names.
 pub const CUSTOM_SCOPE: &str = "custom";
 
-/// The order of `ndeko.css`, so a theme reads like the stylesheet it
-/// overrides.
 const TOKEN_ORDER: [&str; 31] = [
     "background",
     "foreground",
@@ -58,8 +52,6 @@ fn declarations_of(tokens: &Tokens) -> String {
     declarations
 }
 
-/// The default theme gives `.dark` no chart colours, so a dark chart colour
-/// equal to the light one is left to inherit.
 fn without_inherited_charts(dark: &Tokens, light: &Tokens) -> Tokens {
     let mut kept = dark.clone();
     kept.retain(|name, color| {
@@ -71,7 +63,6 @@ fn without_inherited_charts(dark: &Tokens, light: &Tokens) -> Tokens {
     kept
 }
 
-/// The stylesheet of a generated theme, to paste after ndekoui's.
 pub fn stylesheet_of(theme: &GeneratedTheme, choice: GeneratorChoice) -> String {
     let radius = choice.radius;
     let light = declarations_of(&theme.light);
@@ -80,9 +71,6 @@ pub fn stylesheet_of(theme: &GeneratedTheme, choice: GeneratorChoice) -> String 
     format!(":root {{\n  --radius: {radius};\n{light}}}\n\n.dark {{\n{dark}}}\n")
 }
 
-/// A stylesheet whose two rules only reach what sits under
-/// `data-theme="<scope>"`, in light and in dark. Picking another scope
-/// recolours the same elements in place.
 pub fn scoped(stylesheet: &str, scope: &str) -> String {
     let light_selector = format!("[data-theme='{scope}'] {{");
     let dark_selector = format!(".dark [data-theme='{scope}'] {{");

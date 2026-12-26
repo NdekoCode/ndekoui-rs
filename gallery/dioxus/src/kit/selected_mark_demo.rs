@@ -1,13 +1,9 @@
-//! The selected mark demo, as `app/kit/_demos/data-display-live.tsx` draws
-//! it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::selected_mark::SelectedMark;
 
 const APPEARANCE_ROW: &str = "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-md px-2 text-start text-[13px] outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-/// The looks a reader can pick for the page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Appearance {
     Light,
@@ -15,7 +11,6 @@ enum Appearance {
     System,
 }
 
-/// One look and the words of its row.
 #[derive(Clone, Copy)]
 struct AppearanceOption {
     value: Appearance,
@@ -37,7 +32,6 @@ const APPEARANCES: [AppearanceOption; 3] = [
     },
 ];
 
-/// The value of `aria-pressed`: the chosen row is pressed.
 fn pressed_of(is_selected: bool) -> &'static str {
     if is_selected {
         return "true";
@@ -45,7 +39,6 @@ fn pressed_of(is_selected: bool) -> &'static str {
     "false"
 }
 
-/// One row of the group: a look, marked once chosen.
 #[component]
 fn AppearanceRow(label: &'static str, is_selected: bool, onchoose: EventHandler) -> Element {
     let pressed = pressed_of(is_selected);
@@ -64,7 +57,6 @@ fn AppearanceRow(label: &'static str, is_selected: bool, onchoose: EventHandler)
     }
 }
 
-/// A group of looks to pick from, the chosen one marked.
 #[component]
 pub fn SelectedMarkDemo() -> Element {
     let mut appearance = use_signal(|| Appearance::System);
@@ -87,7 +79,6 @@ pub fn SelectedMarkDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         SelectedMarkDemo {}

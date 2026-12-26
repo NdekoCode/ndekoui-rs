@@ -1,7 +1,3 @@
-//! The reading bar of ndekoui's Scroll Progress page, as
-//! `app/docs/scroll-progress/scroll-progress-basic-1.tsx` draws it: a bar at
-//! the top of an article that fades out at its bottom.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 

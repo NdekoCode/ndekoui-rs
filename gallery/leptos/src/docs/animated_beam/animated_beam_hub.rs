@@ -1,6 +1,3 @@
-//! The hub of ndekoui's Animated Beam page, as
-//! `app/docs/animated-beam/animated-beam-hub.tsx` draws it.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{CalendarIcon, DatabaseIcon, LayersIcon, MailIcon, UserIcon};

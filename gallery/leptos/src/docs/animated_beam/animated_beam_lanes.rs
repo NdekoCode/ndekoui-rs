@@ -1,6 +1,3 @@
-//! The two lanes of ndekoui's Animated Beam page, as
-//! `app/docs/animated-beam/animated-beam-lanes.tsx` draws them.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{MonitorIcon, ServerIcon};

@@ -1,7 +1,3 @@
-//! What follows the setup: the tools the server gives, why to connect it,
-//! requests to copy and the questions people ask, as the components of
-//! `app/mcp/_components` draw them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{Icon, IconProps, LockIcon, NetworkIcon};
 

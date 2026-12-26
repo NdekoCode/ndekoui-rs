@@ -1,6 +1,3 @@
-//! The demos of the data display group, as
-//! `app/kit/_demos/data-display-demos.tsx` draws them in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::badge::{Badge, BadgeVariant};
@@ -91,7 +88,6 @@ const SHORTCUTS: [Shortcut; 3] = [
     },
 ];
 
-/// Each of the seven variants, on a status it suits.
 #[component]
 pub fn BadgeDemo() -> Element {
     rsx! {
@@ -103,7 +99,6 @@ pub fn BadgeDemo() -> Element {
     }
 }
 
-/// Five labels, each in the colour of a theme token.
 #[component]
 pub fn ChipDemo() -> Element {
     rsx! {
@@ -115,7 +110,6 @@ pub fn ChipDemo() -> Element {
     }
 }
 
-/// Three shortcuts, each with its keys.
 #[component]
 pub fn KbdDemo() -> Element {
     rsx! {

@@ -1,6 +1,3 @@
-//! The sheet's demo, as `app/kit/_demos/overlays-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::FilterIcon;
 
@@ -11,7 +8,6 @@ use crate::components::ui::sheet::{
     Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger,
 };
 
-/// A filter, and whether it starts on.
 struct Filter {
     label: &'static str,
     is_checked: bool,
@@ -32,7 +28,6 @@ const FILTERS: [Filter; 3] = [
     },
 ];
 
-/// Filters in a sheet from the right edge.
 #[component]
 pub fn SheetDemo() -> Element {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Default);
@@ -63,7 +58,6 @@ pub fn SheetDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         SheetDemo {}

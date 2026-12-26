@@ -1,6 +1,3 @@
-//! The progress bar's demo, as `app/kit/_demos/feedback-live.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::time::wait_ms;
 
@@ -31,8 +28,6 @@ fn upload_action_of(is_uploading: bool) -> &'static str {
     "Upload again"
 }
 
-/// Moves the upload one step every tick until it is complete, as the
-/// React demo's interval does while the upload runs.
 async fn tick_upload(mut value: Signal<f64>) {
     loop {
         wait_ms(UPLOAD_TICK_MS).await;
@@ -46,8 +41,6 @@ async fn tick_upload(mut value: Signal<f64>) {
     }
 }
 
-/// A file upload that fills its bar in steps, and an export of unknown
-/// length below it.
 #[component]
 pub fn ProgressDemo() -> Element {
     let mut value = use_signal(|| UPLOAD_COMPLETE);

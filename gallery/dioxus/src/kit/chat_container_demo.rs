@@ -1,6 +1,3 @@
-//! The demo of chat-container, as `app/kit/_demos/chat-live.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::PlusIcon;
 
@@ -29,7 +26,6 @@ const NEW_TEXTS: [&str; 4] = [
     "Launch plan is attached to the project",
 ];
 
-/// The two people write in turn: every second line is the reader's.
 fn is_reader_line(index: usize) -> bool {
     index % 2 == 1
 }
@@ -63,8 +59,6 @@ fn line_alignment_of(is_mine: bool) -> &'static str {
     "justify-start"
 }
 
-/// A short thread that follows its newest message, and a button that adds
-/// one.
 #[component]
 pub fn ChatContainerDemo() -> Element {
     let mut lines = use_signal(seed_lines);
@@ -94,7 +88,6 @@ pub fn ChatContainerDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         ChatContainerDemo {}

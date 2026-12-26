@@ -1,6 +1,3 @@
-//! The round dock of ndekoui's Dock page, as
-//! `app/docs/dock/apple-style-dock.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     BoxIcon, ChartLineIcon, ComponentIcon, EclipseIcon, FileTextIcon, HomeIcon, Icon, IconProps,

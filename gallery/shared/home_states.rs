@@ -1,7 +1,3 @@
-//! What each tile of the home page's States section shows in each of its
-//! states, as `app/_home/states/state-showcase.tsx` lists it. Both galleries
-//! include this file.
-
 use super::JsonValue;
 use crate::components::lib::agent_run::{
     AgentStatus, ApprovalRequest, ApprovalScope, ApprovalStatus, CallStatus, PlanStep, RiskLevel,
@@ -22,7 +18,6 @@ use crate::components::run::parts::context::{
 use crate::components::ui::morph_button::{MorphLabels, MorphState};
 use crate::components::voice::voice_01::VoiceState;
 
-/// The states a tile plays, in order, with the name of each.
 pub type States<State> = &'static [(State, &'static str)];
 
 pub const CALL_STATES: States<CallStatus> = &[

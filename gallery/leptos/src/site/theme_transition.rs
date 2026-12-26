@@ -1,13 +1,3 @@
-//! The theme change as a circle centred on the control that asked for it, as
-//! `lib/theme-transition.ts` plays it in ndekoui. Towards light, the new page
-//! opens from that point to the farthest corner; towards dark, the old light
-//! page closes back into it. The circle is written in percentages, because
-//! Chrome offsets a pixel circle on screens with a fractional scale, and its
-//! starting point is set in CSS, so Firefox never paints the new theme first.
-//!
-//! The view transition API is reached through `js_sys::Reflect`, because
-//! `web-sys` only offers it behind its unstable APIs.
-
 use std::f64::consts::SQRT_2;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -29,23 +19,19 @@ const THEME_EASING: &str = "cubic-bezier(0.4, 0, 0.2, 1)";
 
 const REDUCED_MOTION_QUERY: &str = "(prefers-reduced-motion: reduce)";
 
-/// Counts the switches, so only the latest one clears the state it set.
 static GENERATION: AtomicU32 = AtomicU32::new(0);
 
-/// Where the circle starts, in pixels from the top left of the window.
 #[derive(Clone, Copy)]
 pub struct TransitionOrigin {
     x: f64,
     y: f64,
 }
 
-/// The first and last circles of the animation.
 struct Circles {
     point: String,
     full: String,
 }
 
-/// The centre of `element`, where the circle starts.
 pub fn origin_of(element: &Element) -> TransitionOrigin {
     let bounds = element.get_bounding_client_rect();
     let half_width = bounds.width() / 2.0;
@@ -55,7 +41,6 @@ pub fn origin_of(element: &Element) -> TransitionOrigin {
     TransitionOrigin { x, y }
 }
 
-/// The middle of the window, where the circle starts when no control asked.
 pub fn centre_of_viewport() -> TransitionOrigin {
     let (width, height) = viewport_size();
     let x = width / 2.0;
@@ -87,7 +72,6 @@ fn circles_from(origin: TransitionOrigin) -> Circles {
     let farthest_x = origin.x.max(distance_to_right);
     let farthest_y = origin.y.max(distance_to_bottom);
     let radius = farthest_x.hypot(farthest_y);
-    // A percentage radius is measured against hypot(width, height) / sqrt(2).
     let diagonal = width.hypot(height);
     let reference = diagonal / SQRT_2;
     let radius_percent = radius / reference * 100.0;
@@ -101,8 +85,6 @@ fn prefers_reduced_motion() -> bool {
     query.is_some_and(|query| query.matches())
 }
 
-/// `document.startViewTransition`, when the browser has it and the visitor
-/// accepts motion.
 fn view_transition_starter(document: &Document) -> Option<Function> {
     let start = method_of(document, "startViewTransition")?;
     if prefers_reduced_motion() {
@@ -136,8 +118,6 @@ fn clear_transition_state(root: &Element, id: u32) {
     let _ = style.remove_property("--vt-duration");
 }
 
-/// Grows the new page from the point towards light, or shrinks the old one
-/// into it towards dark.
 fn animate_circle(root: &Element, circles: &Circles, opens_towards_light: bool) -> Option<JsValue> {
     let mut first = &circles.full;
     let mut last = &circles.point;
@@ -154,9 +134,6 @@ fn animate_circle(root: &Element, circles: &Circles, opens_towards_light: bool) 
     set_field(&keyframes, "clipPath", &clip_path)?;
     let duration = JsValue::from_f64(THEME_DURATION_MS);
     let easing = JsValue::from_str(THEME_EASING);
-    // `fill: forwards` holds the last circle until the snapshots go away. The
-    // animation is then cancelled, or it would apply to the snapshots of the
-    // next switch.
     let fill = JsValue::from_str("forwards");
     let pseudo_element = JsValue::from_str(pseudo_element);
     let options = Object::new();
@@ -175,8 +152,6 @@ fn cancel(animation: &JsValue) {
     let _ = cancel.call0(animation);
 }
 
-/// Switches to `theme` around `origin`, or at once when the browser cannot
-/// animate it. `apply` puts the theme on the page synchronously.
 pub fn transition_theme(theme: Theme, apply: impl FnOnce() + 'static, origin: TransitionOrigin) {
     let document = document();
     let starter = view_transition_starter(&document);

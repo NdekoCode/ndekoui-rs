@@ -1,13 +1,3 @@
-//! The Code button of an item and the dialog it opens, as
-//! `app/_site/code-dialog.tsx` draws them: the item's title and description,
-//! the command that adds it, then its Rust files, each with a button that
-//! copies it.
-//!
-//! The files are shown in Leptos or in Dioxus (`framework_code.rs`). Beside
-//! its Code button, ndekoui offers to open the item in an app builder such
-//! as v0. Those install React items with the shadcn CLI, so the menu is left
-//! out.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CodeIcon;
 
@@ -76,8 +66,6 @@ fn files_view(files: Vec<CodeFile>) -> Element {
     }
 }
 
-/// What the dialog holds, drawn once it opens. An item the registry's index
-/// does not list yet has no description.
 #[component]
 fn CodeDialogBody(title: &'static str, item_name: &'static str) -> Element {
     let item = registry_item_of(item_name);
@@ -107,14 +95,8 @@ fn CodeDialogBody(title: &'static str, item_name: &'static str) -> Element {
     }
 }
 
-/// Shows an item's install command and its code.
 #[component]
-pub fn CodeDialog(
-    /// The item's title, such as `Button`.
-    title: &'static str,
-    /// The item's name, such as `button`.
-    item_name: &'static str,
-) -> Element {
+pub fn CodeDialog(title: &'static str, item_name: &'static str) -> Element {
     let trigger_label = format!("Code of {title}");
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Sm);
     rsx! {

@@ -1,6 +1,3 @@
-//! The morph button's demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::hooks::use_timeouts::use_timeouts;
@@ -14,8 +11,6 @@ fn save_labels() -> MorphLabels {
     MorphLabels::new("Publish version", "Publishing", "Published")
 }
 
-/// A publish button that works for a moment, says it is done, then waits
-/// again.
 #[component]
 pub fn MorphButtonDemo() -> Element {
     let mut state = use_signal(|| MorphState::Idle);
@@ -32,7 +27,6 @@ pub fn MorphButtonDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         MorphButtonDemo {}

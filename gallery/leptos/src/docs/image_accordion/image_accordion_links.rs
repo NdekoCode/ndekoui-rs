@@ -1,6 +1,3 @@
-//! Stories whose open panel is a link, as
-//! `app/docs/image-accordion/image-accordion-links.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::image_accordion::{ImageAccordion, ImageAccordionItem};

@@ -1,6 +1,3 @@
-//! The loading card of ndekoui's Border Trail page, as
-//! `app/docs/border-trail/border-trail-card-1.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 

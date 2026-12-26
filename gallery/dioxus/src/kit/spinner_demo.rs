@@ -1,11 +1,7 @@
-//! The spinner demo, as `app/kit/_demos/feedback-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::spinner::Spinner;
 
-/// A spinner alone, then one beside the words it stands for.
 #[component]
 pub fn SpinnerDemo() -> Element {
     rsx! {
@@ -19,7 +15,6 @@ pub fn SpinnerDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         SpinnerDemo {}

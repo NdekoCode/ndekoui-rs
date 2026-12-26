@@ -1,5 +1,3 @@
-//! `app/docs/spinning-text/spinning-text-custom-transition.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{CubicBezier, Transition};
 

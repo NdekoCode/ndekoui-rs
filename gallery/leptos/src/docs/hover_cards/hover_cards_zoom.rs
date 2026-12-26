@@ -1,5 +1,3 @@
-//! Two articles whose pictures grow a little under the pointer.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::ClockIcon;
 

@@ -1,19 +1,3 @@
-//! The Dioxus gallery of ndekoui-rs. The home page is at `/`. The catalogue at
-//! `/kit` lists the primitives of the registry in their groups, and each has a
-//! page of its own at `/view/kit/<name>`, as on ndekoui's site. So does each
-//! example of a docs page whose motion item is ported, at
-//! `/view/docs/<slug>/<example>`, each component the translator ported, at
-//! `/view/components/<category>/<name>`, and each block and template it
-//! ported, alone, at `/view/<kind>/<group>/<name>` and full page at
-//! `/view/<kind>/<group>/<name>/present`. `/components` lists the categories
-//! of components in their families, and `/components/<category>` shows every
-//! component of one. The blocks and the templates are listed at `/blocks` and
-//! `/templates`, and each of their groups under it. The colour themes and
-//! their generator are at `/themes`, and the setup of the MCP server at
-//! `/mcp/connect`.
-//! With the `worst-case` feature, the motion items also show worst-case data
-//! at `/view/worst-case/<item>`.
-
 mod bundle_pages;
 mod bundles;
 mod component_catalog;
@@ -32,7 +16,6 @@ mod themes;
 mod worst_case;
 
 use dioxus::prelude::*;
-// Completes the browser APIs dioxus-web asks for (see `Cargo.toml`).
 use web_sys as _;
 
 use crate::bundle_pages::{bundle_page_at, bundle_view_page, presented_bundle_at};
@@ -61,21 +44,16 @@ use crate::themes::model::share::THEMES_PATH;
 
 const HOME_PATH: &str = "/";
 
-/// The address of the catalogue, which the links back from a primitive's
-/// page point to, as on ndekoui's site.
 const CATALOGUE_PATH: &str = "/kit";
 
-/// What the link back from a primitive's page is called.
 const KIT_BACK_LABEL: &str = "Primitives";
 
-/// The frame of every page, as ndekoui's `BareShell` draws it.
 const BARE_SHELL: &str = "font-[system-ui,-apple-system,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,sans-serif] bg-background text-foreground min-h-screen antialiased";
 
 fn main() {
     dioxus::launch(App);
 }
 
-/// The path of an address, without its query or its fragment.
 fn path_of(route: &str) -> &str {
     let end = route.find(['?', '#']);
     let Some(end) = end else {
@@ -84,8 +62,6 @@ fn path_of(route: &str) -> &str {
     &route[..end]
 }
 
-/// The registry item that `path` names and the demo that shows it, when
-/// both exist.
 fn kit_item_at(path: &str) -> Option<(&'static RegistryItem, &'static KitUnit)> {
     let name = path.strip_prefix(KIT_VIEW_PREFIX)?;
     let item = registry_item_of(name)?;
@@ -93,8 +69,6 @@ fn kit_item_at(path: &str) -> Option<(&'static RegistryItem, &'static KitUnit)> 
     Some((item, unit))
 }
 
-/// The docs example that `path` names and the registry item of the motion
-/// item it shows, when both exist.
 fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExample)> {
     let entry = docs_example_at(path)?;
     let item_name = motion_item_name_of(entry.slug);
@@ -102,11 +76,6 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
     Some((item, entry))
 }
 
-/// The page `path` asks for: the home page, the catalogue in the site's
-/// frame, as `app/kit/layout.tsx` frames it, a primitive's own page, the page
-/// of a docs example, a page of the documentation, a page of the component catalogue, a component's own
-/// page, a listing of blocks or templates, a block's or a template's pages, or
-/// the page that says it does not exist.
 fn page_at(path: &str) -> Element {
     if path == HOME_PATH {
         return rsx! {
@@ -176,10 +145,6 @@ fn page_at(path: &str) -> Element {
     }
 }
 
-/// The page the address asks for, in the frame every page shares, whose
-/// tooltips follow one another as in ndekoui's `BareShell`. The address is
-/// read from Dioxus's history, which leaves out the folder the gallery is
-/// served from, if any.
 #[component]
 fn App() -> Element {
     use_theme_provider();
@@ -198,8 +163,6 @@ fn App() -> Element {
     }
 }
 
-/// One primitive alone on its page, as `app/view/kit/[name]/page.tsx` shows
-/// it.
 fn kit_view_page(item: &'static RegistryItem, unit: &'static KitUnit) -> Element {
     let page_title = format!("{} - ndekoui", item.title);
     let back_href = kit_anchor_path_of(item.name);
@@ -217,8 +180,6 @@ fn kit_view_page(item: &'static RegistryItem, unit: &'static KitUnit) -> Element
     }
 }
 
-/// One example of a docs page alone on its page, as
-/// `app/view/docs/[slug]/[example]/page.tsx` shows it.
 fn docs_view_page(item: &'static RegistryItem, entry: &'static DocsExample) -> Element {
     let page_title = format!("{} - {} - ndekoui", entry.title, entry.page_title);
     let back_href = docs_anchor_path_of(entry.slug, entry.anchor);

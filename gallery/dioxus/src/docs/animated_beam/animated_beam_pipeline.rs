@@ -1,7 +1,3 @@
-//! The pipeline of ndekoui's Animated Beam page, as
-//! `app/docs/animated-beam/animated-beam-pipeline.tsx` draws it: the light
-//! goes from step to step.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{BellIcon, CpuIcon, DatabaseIcon, UploadIcon};
 

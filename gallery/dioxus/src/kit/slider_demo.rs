@@ -1,11 +1,7 @@
-//! The slider's demo, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::slider::Slider;
 
-/// A volume slider and a range of hour estimates.
 #[component]
 pub fn SliderDemo() -> Element {
     let volume_labels = vec!["Volume".to_string()];
@@ -33,7 +29,6 @@ pub fn SliderDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         SliderDemo {}

@@ -1,6 +1,3 @@
-//! The popover demo, as `app/kit/_demos/overlays-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ShareIcon;
@@ -14,8 +11,6 @@ use crate::site::copy_button::CopyButton;
 
 const SHARE_LINK: &str = "https://atlas.example.com/p/website-redesign";
 
-/// A share button whose popover holds the project's link and a button that
-/// copies it.
 #[component]
 pub fn PopoverDemo() -> Element {
     let variant_classes = button_variants(ButtonVariant::Outline, ButtonSize::Default);
@@ -44,7 +39,6 @@ pub fn PopoverDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         PopoverDemo {}

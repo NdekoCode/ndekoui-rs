@@ -1,11 +1,7 @@
-//! The demo of `chat-source`, as `app/kit/_demos/chat-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::chat_source::{Source, SourceContent, SourceTrigger};
 
-/// An answer that cites two pages: one by number, one by name.
 #[component]
 pub fn SourceDemo() -> impl IntoView {
     view! {
@@ -28,7 +24,6 @@ pub fn SourceDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> AnyView {
     view! { <SourceDemo /> }.into_any()
 }

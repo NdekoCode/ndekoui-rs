@@ -1,7 +1,3 @@
-//! The two rows of pictures of ndekoui's Scroll Velocity page, as
-//! `app/docs/scroll-velocity/scroll-velocity-scenes.tsx` draws them: they
-//! run opposite ways, without leaning.
-
 use leptos::prelude::*;
 
 use crate::components::core::scroll_velocity::{

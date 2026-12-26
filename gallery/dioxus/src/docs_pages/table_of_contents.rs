@@ -1,7 +1,3 @@
-//! The headings of the page being read, as
-//! `components/website/table-of-contents.tsx` lists them. ndekoui reads them
-//! from the page; here they come from the page's data.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 

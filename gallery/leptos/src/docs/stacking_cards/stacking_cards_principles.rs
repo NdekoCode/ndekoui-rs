@@ -1,7 +1,3 @@
-//! The design review of ndekoui's Stacking Cards page, as
-//! `app/docs/stacking-cards/stacking-cards-principles.tsx` draws it: four
-//! habits, one card over the other.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{FileTextIcon, Icon, IconProps, PencilIcon, SearchIcon, UsersIcon};

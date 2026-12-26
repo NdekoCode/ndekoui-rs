@@ -1,6 +1,3 @@
-//! The hovered tabs of ndekoui's Animated Background page, as
-//! `app/docs/animated-background/animated-tabs-hover.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::Transition;
 

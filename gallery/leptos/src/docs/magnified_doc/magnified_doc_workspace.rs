@@ -1,6 +1,3 @@
-//! The workspace of ndekoui's Magnified doc page, as
-//! `app/docs/magnified-doc/magnified-doc-workspace.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{CalendarIcon, FileTextIcon, HeadphonesIcon, ImageIcon, InboxIcon};
 
@@ -70,7 +67,6 @@ fn agenda_view((time, title): (&'static str, &'static str)) -> impl IntoView {
     }
 }
 
-/// The track that plays.
 #[component]
 fn NowPlaying() -> impl IntoView {
     view! {
@@ -91,7 +87,6 @@ fn NowPlaying() -> impl IntoView {
     }
 }
 
-/// The dock of the workspace's apps.
 #[component]
 fn AppDock() -> impl IntoView {
     view! {

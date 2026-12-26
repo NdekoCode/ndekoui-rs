@@ -1,6 +1,3 @@
-//! The rooms of ndekoui's Carousel page, one above the other, as
-//! `app/docs/carousel/carousel-vertical.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::Orientation;
 

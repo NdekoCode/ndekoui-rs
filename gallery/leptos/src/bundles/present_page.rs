@@ -1,11 +1,3 @@
-//! A block or a template full page, as
-//! `app/view/_present/presentation-view.tsx` draws it: a slim bar, then the
-//! item in a frame of its bare view, so its breakpoints and its full-height
-//! layouts answer to the space it is given rather than to the whole window.
-//!
-//! ndekoui's bar ends with a menu that opens the item in an AI app builder.
-//! Those builders install React items, so the menu has no counterpart here.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -19,7 +11,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::tooltip::{Side, use_tooltip_handle};
 use crate::site::framework_switch::FrameworkSwitch;
 
-/// The room around the frame.
 fn stage_padding_of(layout: PresentationLayout) -> &'static str {
     match layout {
         PresentationLayout::Contained => "p-4 sm:p-8 lg:p-12",
@@ -32,9 +23,6 @@ const FRAME: &str = "bg-background hairline-ring ring-border flex flex-col overf
 
 const RAISED_FRAME: &str = "rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A full-width frame keeps square corners against the window edges; once a
-/// marketing section is narrowed to a tablet or a phone it stands on the
-/// stage like an application block.
 fn frame_shape_of(layout: PresentationLayout, viewport: Viewport) -> String {
     if layout == PresentationLayout::Contained {
         return cn(&["max-w-[80rem]", RAISED_FRAME]);
@@ -52,7 +40,6 @@ fn frame_class_of(layout: PresentationLayout, viewport: Viewport) -> String {
     cn(&[FRAME, &shape, viewport.width_class()])
 }
 
-/// The name of the item's group, which the link back shows.
 fn group_name_of(page: &BundlePage) -> &'static str {
     let group = group_of(page.kind, page.group);
     group.map_or(page.group, |group| group.name)

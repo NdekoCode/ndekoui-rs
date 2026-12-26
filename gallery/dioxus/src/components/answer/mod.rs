@@ -1,7 +1,3 @@
-//! The components of the `answer` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/answer/answer_01.rs"]
 pub mod answer_01;
 #[path = "../../../../../registry/dioxus/components/answer/answer_02.rs"]
@@ -19,8 +15,6 @@ pub mod answer_07;
 #[path = "../../../../../registry/dioxus/components/answer/answer_08.rs"]
 pub mod answer_08;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/answer/parts"]
 pub mod parts {

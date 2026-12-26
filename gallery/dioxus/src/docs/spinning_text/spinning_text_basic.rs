@@ -1,5 +1,3 @@
-//! `app/docs/spinning-text/spinning-text-basic.tsx` of ndekoui.
-
 use crate::components::core::spinning_text::SpinningText;
 use dioxus::prelude::*;
 

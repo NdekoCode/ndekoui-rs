@@ -1,6 +1,3 @@
-//! The week of ndekoui's Carousel page, three days at a time, as
-//! `app/docs/carousel/carousel-custom-sizes.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::carousel::{

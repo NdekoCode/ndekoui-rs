@@ -1,7 +1,3 @@
-//! The menu bar of ndekoui's Scroll Progress page, as
-//! `app/docs/scroll-progress/scroll-progress-basic-2.tsx` draws it: the bar
-//! fills behind the links of an article.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 

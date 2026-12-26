@@ -1,6 +1,3 @@
-//! The light and dark themes as two tabs, as `app/kit/theme-switch.tsx`
-//! draws them. The change plays in a circle from the tab that was picked.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{MoonIcon, SunIcon};
 use ndekoui_leptos::use_id;
@@ -16,7 +13,6 @@ fn theme_named(name: &str) -> Theme {
     Theme::Light
 }
 
-/// The centre of the tab, where the circle starts.
 fn origin_of_tab(tab_id: &str) -> TransitionOrigin {
     let tab = document().get_element_by_id(tab_id);
     match tab {

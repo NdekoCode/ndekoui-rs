@@ -1,13 +1,9 @@
-//! The accordion's demo, as `app/kit/_demos/data-display-demos.tsx` draws
-//! it in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::accordion::{
     Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 };
 
-/// A question of the demo, with the value its item opens under.
 struct Question {
     value: &'static str,
     question: &'static str,
@@ -41,7 +37,6 @@ fn question_item(entry: &'static Question) -> impl IntoView {
     }
 }
 
-/// Three questions, the first one open.
 #[component]
 pub fn AccordionDemo() -> impl IntoView {
     let first_open = vec!["plan".to_owned()];

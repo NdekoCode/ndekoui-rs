@@ -1,6 +1,3 @@
-//! The demos of the layout group, as `app/kit/_demos/layout-demos.tsx`
-//! draws them in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::Orientation;
 
@@ -13,7 +10,6 @@ use crate::components::ui::separator::Separator;
 
 const SETTINGS_SECTIONS: [&str; 3] = ["Members", "Billing", "Security"];
 
-/// A project card with its status, a line about it and a way in.
 #[component]
 pub fn CardDemo() -> Element {
     rsx! {
@@ -35,7 +31,6 @@ pub fn CardDemo() -> Element {
     }
 }
 
-/// A workspace name above a line, then the settings sections, each apart.
 #[component]
 pub fn SeparatorDemo() -> Element {
     rsx! {

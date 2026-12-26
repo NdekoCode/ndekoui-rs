@@ -1,7 +1,3 @@
-//! The five steps of ndekoui's Horizontal Scroll page, as
-//! `app/docs/horizontal-scroll/horizontal-scroll-progress.tsx` draws them,
-//! with a bar that shows how far the row has gone.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{

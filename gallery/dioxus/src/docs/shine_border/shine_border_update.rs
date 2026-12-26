@@ -1,6 +1,3 @@
-//! The update notice of ndekoui's Shine Border page, as
-//! `app/docs/shine-border/shine-border-update.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::RocketIcon;
 

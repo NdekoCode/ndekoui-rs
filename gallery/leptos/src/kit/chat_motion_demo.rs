@@ -1,6 +1,3 @@
-//! The live demo of `chat-motion`, as `app/kit/_demos/chat-live.tsx` draws
-//! it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{CheckIcon, PlusIcon};
 use ndekoui_leptos::use_id;
@@ -29,8 +26,6 @@ fn fold_label_of(is_open: bool) -> &'static str {
     "Show the sources"
 }
 
-/// A follow button whose label swaps, and a list of sources that folds
-/// open under its toggle.
 #[component]
 pub fn ChatMotionDemo() -> impl IntoView {
     let fold_id = use_id();
@@ -95,7 +90,6 @@ pub fn ChatMotionDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> AnyView {
     view! { <ChatMotionDemo /> }.into_any()
 }

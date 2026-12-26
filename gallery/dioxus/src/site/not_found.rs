@@ -1,6 +1,3 @@
-//! The page for an address the gallery does not know, as `app/not-found.tsx`
-//! draws it in the site's frame.
-
 use dioxus::prelude::*;
 
 use super::site_shell::SiteShell;

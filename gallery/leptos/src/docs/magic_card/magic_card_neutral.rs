@@ -1,6 +1,3 @@
-//! The neutral card of ndekoui's Magic Card page, as
-//! `app/docs/magic-card/magic-card-neutral.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::ShieldCheckIcon;
 

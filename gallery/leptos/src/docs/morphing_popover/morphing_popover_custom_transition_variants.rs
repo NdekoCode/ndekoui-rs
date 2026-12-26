@@ -1,5 +1,3 @@
-//! A button that grows into a small form out of a blur.
-
 use leptos::html::Input as InputTag;
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{CubicBezier, MorphOptions, Target, Transition, use_morph};
@@ -11,7 +9,6 @@ use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
 
-/// The label turns into the heading.
 const LABEL: &str = "morphing-popover-custom-transition-variants-label";
 
 const EASE_OUT_STRONG: CubicBezier = CubicBezier::new(0.23, 1.0, 0.32, 1.0);
@@ -67,7 +64,6 @@ fn Dimensions() -> impl IntoView {
         ..MorphOptions::layer(LABEL)
     });
     let width = NodeRef::<InputTag>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if let Some(width) = width.get() {
             let _ = width.focus();

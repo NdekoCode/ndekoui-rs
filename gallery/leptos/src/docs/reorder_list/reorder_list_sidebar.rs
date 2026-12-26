@@ -1,6 +1,3 @@
-//! The sidebar order of ndekoui's Reorder List page, as
-//! `app/docs/reorder-list/reorder-list-sidebar.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{CalendarIcon, ChartLineIcon, Icon, IconProps, InboxIcon, LayersIcon};
 

@@ -1,6 +1,3 @@
-//! The demo of chat-response-stream, as `app/kit/_demos/chat-live.tsx`
-//! draws it in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::RefreshCwIcon;
 
@@ -14,12 +11,9 @@ const STREAM_MODES: [StreamMode; 2] = [StreamMode::Typewriter, StreamMode::Fade]
 const STACKED_STREAM_TEXT: &str =
     "text-foreground min-h-16 text-sm leading-relaxed col-start-1 row-start-1";
 
-/// An invisible copy of the whole reply holds its final height, so the pane
-/// never grows while it streams.
 const RESERVED_STREAM_TEXT: &str =
     "text-foreground min-h-16 text-sm leading-relaxed col-start-1 row-start-1 invisible";
 
-/// The mode as ndekoui names it.
 fn mode_name_of(mode: StreamMode) -> &'static str {
     match mode {
         StreamMode::Typewriter => "typewriter",
@@ -27,13 +21,10 @@ fn mode_name_of(mode: StreamMode) -> &'static str {
     }
 }
 
-/// One mode: the whole reply until the first run, then the reply streamed
-/// from the start on each run.
 #[component]
 fn StreamPane(mode: StreamMode, run_count: u32) -> Element {
     let has_streamed = run_count > 0;
     let mode_name = mode_name_of(mode);
-    // A run keys its stream, so each run mounts a new one.
     let runs = has_streamed.then_some(run_count);
 
     rsx! {
@@ -58,7 +49,6 @@ fn StreamPane(mode: StreamMode, run_count: u32) -> Element {
     }
 }
 
-/// Both modes side by side, streamed again from the start by the button.
 #[component]
 pub fn ResponseStreamDemo() -> Element {
     let mut run_count = use_signal(|| 0_u32);
@@ -82,7 +72,6 @@ pub fn ResponseStreamDemo() -> Element {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> Element {
     rsx! {
         ResponseStreamDemo {}

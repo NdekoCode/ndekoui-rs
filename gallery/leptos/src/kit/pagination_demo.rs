@@ -1,6 +1,3 @@
-//! The pagination's demo, as `app/kit/_demos/navigation-live.tsx` draws it
-//! in ndekoui.
-
 use leptos::ev;
 use leptos::prelude::*;
 
@@ -15,7 +12,6 @@ const INITIAL_PAGE: i64 = 4;
 const TOTAL_PAGES: i64 = 12;
 const PAGES_TO_DISPLAY: i64 = 5;
 
-/// `page`, kept between the first and the last page.
 fn clamp_page(page: i64) -> i64 {
     let at_least_first = page.max(FIRST_PAGE);
     at_least_first.min(TOTAL_PAGES)
@@ -25,7 +21,6 @@ fn href_of(page: i64) -> String {
     format!("#/page/{page}")
 }
 
-/// Twelve pages, five shown at once around the current one.
 #[component]
 pub fn PaginationDemo() -> impl IntoView {
     let current_page = RwSignal::new(INITIAL_PAGE);

@@ -1,6 +1,3 @@
-//! Each item is read from the registry itself, so the gallery shows the very
-//! code that `cargo ndekoui add` copies into a project.
-
 #[path = "../../../../../registry/leptos/ui/accordion.rs"]
 pub mod accordion;
 #[path = "../../../../../registry/leptos/ui/alert_dialog.rs"]
@@ -149,7 +146,6 @@ pub mod settle;
 pub mod sheet;
 #[path = "../../../../../registry/leptos/ui/skeleton.rs"]
 pub mod skeleton;
-// SliderThumbValue waits for the slider components that draw it.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/ui/slider.rs"]
 pub mod slider;
@@ -181,7 +177,6 @@ pub mod toggle_group;
 pub mod tooltip;
 #[path = "../../../../../registry/leptos/ui/tree.rs"]
 pub mod tree;
-// WashShape::Cover waits for the blocks that pour a wash over a surface.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/ui/wash.rs"]
 pub mod wash;

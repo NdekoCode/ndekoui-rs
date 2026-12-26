@@ -1,6 +1,3 @@
-//! The glowing button of ndekoui's Glow Effect page, as
-//! `app/docs/glow-effect/glow-effect-button.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ArrowRightIcon;
 

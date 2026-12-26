@@ -1,7 +1,3 @@
-//! The two rows of phrases of ndekoui's Scroll Velocity page, as
-//! `app/docs/scroll-velocity/scroll-velocity-text.tsx` draws them: they run
-//! opposite ways and lean with the speed.
-
 use leptos::prelude::*;
 
 use crate::components::core::scroll_velocity::{

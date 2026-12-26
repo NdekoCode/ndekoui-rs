@@ -1,13 +1,3 @@
-//! The bar at the top of the site's pages, as `app/_site/site-header.tsx`
-//! draws it: the mark and the library's name, the switch between Leptos and
-//! Dioxus, the site's sections, then the search, the menu that lists the
-//! sections on a phone and the theme switch.
-//! The bar stays at the top, and once the page scrolls it takes a tint, a
-//! blur and a hairline under it.
-//!
-//! ndekoui's bar ends with a link to star the repository. The repository of
-//! ndekoui-rs is not published yet, so the bar has no such link.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -28,7 +18,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
 };
 
-/// How far the page scrolls before the bar takes its tint.
 const SCROLLED_AFTER_PX: f64 = 8.0;
 
 const BAR: &str =
@@ -69,7 +58,6 @@ fn travel_transition_of(prefers_reduced_motion: bool) -> Transition {
     HIGHLIGHT_TRAVEL
 }
 
-/// The sections in a menu, on a phone.
 #[component]
 fn SectionMenu(path: StoredValue<String>) -> impl IntoView {
     let button = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
@@ -94,8 +82,6 @@ fn SectionMenu(path: StoredValue<String>) -> impl IntoView {
     }
 }
 
-/// The pill behind the section under the pointer, which slides from section
-/// to section.
 #[component]
 fn SectionHighlight(travel: TravelGroup, transition: Signal<Transition>) -> impl IntoView {
     let highlight = use_travel(travel, transition);
@@ -108,12 +94,9 @@ fn SectionHighlight(travel: TravelGroup, transition: Signal<Transition>) -> impl
     }
 }
 
-/// The sections in the bar.
 #[component]
 fn SectionNavigation(path: StoredValue<String>) -> impl IntoView {
     let hovered = RwSignal::new(None::<&'static str>);
-    // The pill slides only while the pointer stays among the sections. Each
-    // visit has a part of its own, so its first pill shows in its place.
     let visit = RwSignal::new(0_u32);
     let travel = use_travel_group();
     let prefers_reduced_motion = use_prefers_reduced_motion();
@@ -160,12 +143,7 @@ fn SectionNavigation(path: StoredValue<String>) -> impl IntoView {
 }
 
 #[component]
-pub fn SiteHeader(
-    /// The home page runs wider than the catalogue, and its header lines up
-    /// with it.
-    #[prop(optional)]
-    is_wide: bool,
-) -> impl IntoView {
+pub fn SiteHeader(#[prop(optional)] is_wide: bool) -> impl IntoView {
     let is_scrolled = RwSignal::new(false);
 
     Effect::new(move |_| {

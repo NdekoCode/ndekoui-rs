@@ -1,8 +1,3 @@
-//! The search of the site, as `app/_site/site-search` draws it: a field in
-//! the bar, or its icon on a narrow screen, that opens a palette over the
-//! page. ⌘K or Ctrl+K opens and closes it from anywhere, and `/` opens it
-//! while nothing is being typed.
-
 mod recent_searches;
 #[path = "../../../shared/site_search/search_copy.rs"]
 mod search_copy;

@@ -1,6 +1,3 @@
-//! The two-way sync of ndekoui's Animated Beam page, as
-//! `app/docs/animated-beam/animated-beam-sync.tsx` draws it.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{ServerIcon, SmartphoneIcon};

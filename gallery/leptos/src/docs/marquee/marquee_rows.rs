@@ -1,6 +1,3 @@
-//! The two rows of topics of ndekoui's Marquee page, as
-//! `app/docs/marquee/marquee-rows.tsx` draws them: they run opposite ways.
-
 use leptos::prelude::*;
 
 use crate::components::core::marquee::Marquee;

@@ -1,7 +1,3 @@
-//! The components of the `card` category, read from the registry itself, so the
-//! gallery shows the very code that `cargo ndekoui add` copies into a project.
-//! The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/card/card_01.rs"]
 pub mod card_01;
 #[path = "../../../../../registry/leptos/components/card/card_02.rs"]
@@ -31,8 +27,6 @@ pub mod card_13;
 #[path = "../../../../../registry/leptos/components/card/card_14.rs"]
 pub mod card_14;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/card/parts"]
 pub mod parts {

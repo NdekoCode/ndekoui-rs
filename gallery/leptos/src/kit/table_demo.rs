@@ -1,6 +1,3 @@
-//! The demo of the table, as `TableDemo` in
-//! `app/kit/_demos/data-display-demos.tsx` draws it in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::badge::{Badge, BadgeVariant};
@@ -8,7 +5,6 @@ use crate::components::ui::table::{
     Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow,
 };
 
-/// A task of the sprint.
 struct Task {
     title: &'static str,
     assignee: &'static str,

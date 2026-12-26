@@ -1,6 +1,3 @@
-//! A button that grows into a note, its label turning into the note's
-//! placeholder.
-
 use leptos::ev;
 use leptos::html::Textarea;
 use leptos::prelude::*;
@@ -12,7 +9,6 @@ use crate::components::core::morphing_popover::{
 };
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};
 
-/// The trigger's label turns into the placeholder.
 const LABEL: &str = "popover-label";
 
 const TRANSITION: Transition = Transition::spring(0.3, 0.05);
@@ -57,7 +53,6 @@ fn TriggerLabel() -> impl IntoView {
 fn NoteForm(note: RwSignal<String>, is_open: RwSignal<bool>) -> impl IntoView {
     let placeholder = use_morph(MorphOptions::layer(LABEL));
     let field = NodeRef::<Textarea>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if let Some(field) = field.get() {
             let _ = field.focus();

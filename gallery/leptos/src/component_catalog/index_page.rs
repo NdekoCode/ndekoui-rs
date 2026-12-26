@@ -1,7 +1,3 @@
-//! The first page of the component catalogue, as `app/components/page.tsx`
-//! lays it out: the counts, the title and a line about the components, then
-//! each family with a card for each of its categories.
-
 use leptos::prelude::*;
 
 use super::catalog::{
@@ -17,8 +13,6 @@ const PAGE_TITLE: &str = "Leptos and Dioxus components for Tailwind CSS - ndekou
 
 const CARD: &str = "group bg-card hairline-ring ring-border hover:bg-foreground/[0.015] focus-visible:ring-ring/25 flex flex-col gap-3 rounded-xl p-2 pb-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,box-shadow] outline-none focus-visible:ring-[3px]";
 
-/// How many components the catalogue has, in how many families of variants,
-/// as `componentCountPhraseOf` words it.
 fn component_phrase() -> String {
     let variants = count_label_of(component_count(), "component variant", "component variants");
     let family_count = categories().len();

@@ -1,6 +1,3 @@
-//! The rooms of ndekoui's Carousel page, one above the other, as
-//! `app/docs/carousel/carousel-vertical.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::Orientation;
 

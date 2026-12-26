@@ -1,7 +1,3 @@
-//! The paragraph of ndekoui's In View page, as
-//! `app/docs/in-view/in-view-basic.tsx` draws it: a text that rises out of a
-//! blur as it comes into view.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{CubicBezier, InViewOptions, Target, Transition};
 

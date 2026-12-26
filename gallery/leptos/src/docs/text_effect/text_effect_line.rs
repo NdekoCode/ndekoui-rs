@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-line.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::Look;
 

@@ -1,6 +1,3 @@
-//! The page for an address the gallery does not know, as `app/not-found.tsx`
-//! draws it in the site's frame.
-
 use leptos::prelude::*;
 
 use crate::components::ui::button::{Button, ButtonVariant};

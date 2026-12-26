@@ -1,16 +1,11 @@
-//! The avatar demo, as `app/kit/_demos/data-display-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::avatar::Avatar;
 
-/// The team of the demo, its lead first.
 const TEAM: [&str; 4] = ["Lena Fischer", "Omar Haddad", "Priya Nair", "Tomás Ortega"];
 
 const LEAD: &str = TEAM[0];
 
-/// Three sizes of avatar, then the team overlapping in a stack.
 #[component]
 pub fn AvatarDemo() -> Element {
     rsx! {
@@ -40,7 +35,6 @@ pub fn AvatarDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         AvatarDemo {}

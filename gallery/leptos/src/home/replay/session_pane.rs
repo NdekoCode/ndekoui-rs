@@ -1,6 +1,3 @@
-//! The conversation, kept to its newest lines: the older ones leave by the
-//! top, as in a terminal (`app/_home/replay/session-pane.tsx`).
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -8,8 +5,6 @@ use super::script::{CHARACTER_MS, OutputTone, PROMPT_AT, PROMPT_TEXT, SESSION, S
 
 const LINE_IN: &str = "animate-line-in motion-reduce:animate-none";
 
-/// The caret stays a moment after the last letter, as when someone reads
-/// what they typed.
 const CARET_LINGER_MS: f64 = 500.0;
 
 fn tone_class_of(tone: OutputTone) -> &'static str {
@@ -43,8 +38,6 @@ fn call_dot_class_of(is_done: bool) -> String {
     ])
 }
 
-/// The prompt box is there from the first frame, empty, waiting for the
-/// first letter.
 #[component]
 fn PromptLine(elapsed: Signal<f64>) -> impl IntoView {
     let typed = Memo::new(move |_| typed_at(elapsed.get()));
@@ -126,7 +119,6 @@ fn session_row_of(line: &'static SessionLine, elapsed: Signal<f64>) -> AnyView {
     }
 }
 
-/// How many lines have started: the script lists them in order.
 fn shown_count_at(elapsed: f64) -> usize {
     let shown = SESSION.iter().filter(|line| elapsed >= line.at());
     shown.count()

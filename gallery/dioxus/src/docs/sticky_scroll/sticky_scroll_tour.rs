@@ -1,7 +1,3 @@
-//! The product tour of ndekoui's Sticky Scroll page, as
-//! `app/docs/sticky-scroll/sticky-scroll-tour.tsx` draws it: four steps next
-//! to a panel that shows the picture of the one being read.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::use_scroll_container;
 

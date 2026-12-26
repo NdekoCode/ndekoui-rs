@@ -1,6 +1,3 @@
-//! The marks of the clients, as `app/mcp/_components/client-marks.tsx`
-//! draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::CodeIcon;

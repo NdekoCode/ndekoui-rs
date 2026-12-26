@@ -1,7 +1,3 @@
-//! The presets, the preview and the generator, as `themes-workbench.tsx`
-//! lays them out. They share one preview: it follows whichever of the two
-//! was touched last.
-
 use dioxus::prelude::*;
 
 use super::details::ThemeDetails;
@@ -22,7 +18,6 @@ const CUSTOM_NAME: &str = "custom theme";
 
 const READ_ORIGIN: &str = "dioxus.send(window.location.origin);";
 
-/// Where the gallery is served from, once a script has read it.
 fn use_origin() -> String {
     let mut origin = use_signal(String::new);
     use_future(move || async move {
@@ -60,7 +55,6 @@ pub fn ThemesWorkbench() -> Element {
     if shows_custom() {
         scope = CUSTOM_SCOPE;
         preview_name = CUSTOM_NAME;
-        // No swatch is picked while the generator draws the preview.
         picked_name = "";
     }
 

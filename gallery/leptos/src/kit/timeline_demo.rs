@@ -1,6 +1,3 @@
-//! The timeline's demo, as `app/kit/_demos/data-display-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::timeline::{
@@ -8,7 +5,6 @@ use crate::components::ui::timeline::{
     TimelineSeparator, TimelineTitle,
 };
 
-/// One event of the demo's timeline.
 struct Milestone {
     step: u32,
     date: &'static str,
@@ -16,7 +12,6 @@ struct Milestone {
     description: &'static str,
 }
 
-/// `MILESTONES`.
 static MILESTONES: [Milestone; 4] = [
     Milestone {
         step: 1,
@@ -44,7 +39,6 @@ static MILESTONES: [Milestone; 4] = [
     },
 ];
 
-/// One event, done once the timeline reaches its step.
 fn milestone_view(milestone: &'static Milestone) -> impl IntoView {
     view! {
         <TimelineItem step=milestone.step>
@@ -59,8 +53,6 @@ fn milestone_view(milestone: &'static Milestone) -> impl IntoView {
     }
 }
 
-/// A project's four milestones, the second one reached. The events are
-/// drawn inside the timeline, which they read.
 #[component]
 pub fn TimelineDemo() -> impl IntoView {
     view! {
@@ -70,7 +62,6 @@ pub fn TimelineDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <TimelineDemo /> }.into_any()
 }

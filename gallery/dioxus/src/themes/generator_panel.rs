@@ -1,6 +1,3 @@
-//! The generator: a hue, a neutral family and a radius, and the theme they
-//! make, as `theme-generator-panel.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use super::SHORT_CODE;

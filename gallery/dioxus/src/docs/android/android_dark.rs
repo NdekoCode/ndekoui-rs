@@ -1,7 +1,3 @@
-//! The dark phone of ndekoui's Android page, as
-//! `app/docs/android/android-dark.tsx` draws it: the agenda in the dark
-//! theme, in a white phone.
-
 use dioxus::prelude::*;
 
 use crate::components::core::android::{Android, AndroidFinish};

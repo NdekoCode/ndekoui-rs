@@ -1,13 +1,9 @@
-//! The copy button's demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::copy_button::CopyButton;
 
 const INSTALL_COMMAND: &str = "npx shadcn@latest add https://ui.ndekocode.dev/r/run-01.json";
 
-/// An install command, with the button that copies it.
 #[component]
 pub fn CopyButtonDemo() -> Element {
     rsx! {
@@ -20,7 +16,6 @@ pub fn CopyButtonDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         CopyButtonDemo {}

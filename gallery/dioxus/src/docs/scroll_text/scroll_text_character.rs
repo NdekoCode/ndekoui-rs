@@ -1,7 +1,3 @@
-//! The title of ndekoui's Scroll Text page, as
-//! `app/docs/scroll-text/scroll-text-character.tsx` draws it: it lights up
-//! one character after the other.
-
 use dioxus::prelude::*;
 
 use crate::components::core::scroll_text::{ScrollText, ScrollTextMode, ScrollTextTag};

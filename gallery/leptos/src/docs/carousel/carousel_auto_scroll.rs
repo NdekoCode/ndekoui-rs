@@ -1,6 +1,3 @@
-//! The scenes that scroll on their own of ndekoui's Carousel page, as
-//! `app/docs/carousel/carousel-auto-scroll.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::infinite_slider::InfiniteSlider;

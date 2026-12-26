@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-exit.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::effect::start_interval;
 use ndekoui_leptos::motion::Look;

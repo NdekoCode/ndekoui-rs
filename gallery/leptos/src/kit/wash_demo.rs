@@ -1,11 +1,8 @@
-//! The wash demo, as `app/kit/_demos/wash-demo.tsx` draws it in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::switch::Switch;
 use crate::components::ui::wash::{Wash, WashShape};
 
-/// The words after the agent's name.
 fn run_word_of(is_running: bool) -> &'static str {
     if is_running {
         return "is running";
@@ -13,8 +10,6 @@ fn run_word_of(is_running: bool) -> &'static str {
     "is idle"
 }
 
-/// The featured card of a pricing table, then a bar whose wash follows a
-/// switch.
 #[component]
 pub fn WashDemo() -> impl IntoView {
     let is_running = RwSignal::new(true);
@@ -48,7 +43,6 @@ pub fn WashDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <WashDemo /> }.into_any()
 }

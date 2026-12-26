@@ -1,5 +1,3 @@
-//! A dialog the page opens itself.
-
 use leptos::prelude::*;
 
 use crate::components::core::dialog::{

@@ -1,6 +1,3 @@
-//! The change log of ndekoui's Progressive Blur page, as
-//! `app/docs/progressive-blur/progressive-blur-scroll.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::progressive_blur::{ProgressiveBlur, ProgressiveBlurDirection};

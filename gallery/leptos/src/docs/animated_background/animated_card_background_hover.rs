@@ -1,7 +1,3 @@
-//! The hovered cards of ndekoui's Animated Background page, as
-//! `app/docs/animated-background/animated-card-background-hover.tsx` draws
-//! them: one background follows the pointer from card to card.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::Transition;
 

@@ -1,7 +1,3 @@
-//! The market day of ndekoui's Sticky Scroll page, as
-//! `app/docs/sticky-scroll/sticky-scroll-sections.tsx` draws it: three
-//! sections, each one covered by the next.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::motion::use_scroll_container;

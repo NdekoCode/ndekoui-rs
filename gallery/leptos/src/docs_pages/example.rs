@@ -1,8 +1,3 @@
-//! An example of a docs page, as `components/website/component-code-preview.tsx`
-//! draws it: the example on its stage or its Rust file, one tab each, with
-//! the button that opens it alone. The menu that opens it in an AI app
-//! builder has no counterpart, since those builders make React projects.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -19,7 +14,6 @@ const CODE: &str = "code";
 
 const STAGE: &str = "group @container/tile-header flex min-h-[350px] w-full items-center justify-center rounded-xl p-4 sm:p-6";
 
-/// The example on its stage. Replaying it draws it anew.
 #[component]
 fn ExampleStage(example: &'static Example, entry: &'static DocsExample) -> impl IntoView {
     let replay_count = RwSignal::new(0);
@@ -43,7 +37,6 @@ fn ExampleStage(example: &'static Example, entry: &'static DocsExample) -> impl 
     }
 }
 
-/// The example, or nothing while the gallery does not have it.
 #[component]
 pub fn ExamplePreview(slug: &'static str, example: &'static Example) -> impl IntoView {
     let path = example_path_of(slug, example);

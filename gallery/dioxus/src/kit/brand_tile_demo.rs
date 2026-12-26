@@ -1,11 +1,8 @@
-//! The brand tile demo, as `app/kit/_demos/ai-live.tsx` draws it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::lib::brand_logos::BrandSlug;
 use crate::components::ui::brand_tile::{BrandTile, BrandTileSize};
 
-/// A model of the demo, on the mark of its product.
 struct ModelBrand {
     brand: BrandSlug,
     name: &'static str,
@@ -34,7 +31,6 @@ const MODEL_BRANDS: [ModelBrand; 5] = [
     },
 ];
 
-/// A payment brand of the demo, named by its slug, as ndekoui names it.
 struct PaymentBrand {
     brand: BrandSlug,
     title: &'static str,
@@ -59,7 +55,6 @@ const PAYMENT_BRANDS: [PaymentBrand; 4] = [
     },
 ];
 
-/// Five models beside their names, then four payment brands on their own.
 #[component]
 pub fn BrandTileDemo() -> Element {
     rsx! {
@@ -86,7 +81,6 @@ pub fn BrandTileDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         BrandTileDemo {}

@@ -1,6 +1,3 @@
-//! The tips of ndekoui's Word rotate page, as
-//! `app/docs/word-rotate/word-rotate-tips.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::LightbulbIcon;
 

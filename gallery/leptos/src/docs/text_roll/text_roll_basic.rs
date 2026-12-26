@@ -1,5 +1,3 @@
-//! `app/docs/text-roll/text-roll-basic.tsx` of ndekoui.
-
 use crate::components::core::text_roll::TextRoll;
 use leptos::prelude::*;
 

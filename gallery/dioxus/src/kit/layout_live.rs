@@ -1,6 +1,3 @@
-//! The live demos of the layout group, as `app/kit/_demos/layout-live.tsx`
-//! draws them in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::animated_size::AnimatedSize;
@@ -28,8 +25,6 @@ fn toggle_label_of(is_expanded: bool) -> &'static str {
     "Read the full summary"
 }
 
-/// A summary that grows to its full text and back, with the box around it
-/// following its height.
 #[component]
 pub fn AnimatedSizeDemo() -> Element {
     let mut is_expanded = use_signal(|| false);

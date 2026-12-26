@@ -1,5 +1,3 @@
-//! A walk whose card tilts toward the pointer.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::CompassIcon;
 

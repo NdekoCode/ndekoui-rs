@@ -1,10 +1,5 @@
-//! How the full page frames an item, as
-//! `app/blocks/_shared/presentation-layout.ts` decides it.
-
 use crate::bundle_pages::BundlePage;
 
-/// Application blocks sit centred on their own surface, marketing sections
-/// keep the full width with room above and below, templates fill the window.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PresentationLayout {
     Contained,

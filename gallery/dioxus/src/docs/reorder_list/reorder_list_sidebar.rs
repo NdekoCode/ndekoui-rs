@@ -1,6 +1,3 @@
-//! The sidebar order of ndekoui's Reorder List page, as
-//! `app/docs/reorder-list/reorder-list-sidebar.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CalendarIcon, ChartLineIcon, Icon, IconProps, InboxIcon, LayersIcon};
 

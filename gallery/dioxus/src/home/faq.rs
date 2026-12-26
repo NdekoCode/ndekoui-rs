@@ -1,6 +1,3 @@
-//! The questions people ask first, as `app/_home/home-faq.tsx` draws them.
-//! ndekoui's last group, on contributing, waits for a public repository.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::accordion::{
     Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger,

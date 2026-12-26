@@ -1,6 +1,3 @@
-//! The frame of a docs page, as `app/docs/layout.tsx` draws it: the site's
-//! bar, then the navigation, the page and its table of contents.
-
 use leptos::prelude::*;
 
 use super::blocks::{CLI, MANUAL, PageContext, blocks_view};

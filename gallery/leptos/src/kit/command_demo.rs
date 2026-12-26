@@ -1,6 +1,3 @@
-//! The command menu's demo, as `app/kit/_demos/overlays-live.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     CommandIcon, FolderIcon, InboxIcon, PlusIcon, SettingsIcon, UserRoundPlusIcon,
@@ -12,13 +9,8 @@ use crate::components::ui::command::{
     CommandSeparator, CommandShortcut,
 };
 
-/// The demo's commands, which `on_run` runs.
 #[component]
-fn CommandEntries(
-    /// Runs when a command is chosen.
-    #[prop(into, optional)]
-    on_run: Option<Callback<String>>,
-) -> impl IntoView {
+fn CommandEntries(#[prop(into, optional)] on_run: Option<Callback<String>>) -> impl IntoView {
     view! {
         <CommandList>
             <CommandEmpty>"No command matches your search."</CommandEmpty>
@@ -53,7 +45,6 @@ fn CommandEntries(
     }
 }
 
-/// A command menu in the page, and the same commands in a palette.
 #[component]
 pub fn CommandDemo() -> impl IntoView {
     let is_palette_open = RwSignal::new(false);
@@ -78,7 +69,6 @@ pub fn CommandDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <CommandDemo /> }.into_any()
 }

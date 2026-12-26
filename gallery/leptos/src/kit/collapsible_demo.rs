@@ -1,6 +1,3 @@
-//! The collapsible's demo, as `app/kit/_demos/layout-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{ChevronsUpDownIcon, FileTextIcon};
@@ -20,7 +17,6 @@ fn attachment(file: &'static str) -> impl IntoView {
     }
 }
 
-/// A count of attached files whose list opens and closes.
 #[component]
 pub fn CollapsibleDemo() -> impl IntoView {
     let attachment_count = count_of(ATTACHMENTS.len(), "file attached", Some("files attached"));

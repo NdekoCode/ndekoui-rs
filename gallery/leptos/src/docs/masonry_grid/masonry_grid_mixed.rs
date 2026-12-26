@@ -1,6 +1,3 @@
-//! The board of a trip: photos, people, a plan and its costs, balanced over
-//! three columns, as `app/docs/masonry-grid/masonry-grid-mixed.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CheckIcon, SunIcon};

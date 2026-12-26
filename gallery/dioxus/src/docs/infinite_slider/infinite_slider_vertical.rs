@@ -1,6 +1,3 @@
-//! The two columns of ndekoui's Infinite slider page, as
-//! `app/docs/infinite-slider/infinite-slider-vertical.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::HeadphonesIcon;
@@ -116,7 +113,6 @@ const SECOND_COLUMN: [Playlist; 6] = [
     },
 ];
 
-/// The second column starts on another colour than the first.
 const SECOND_COLUMN_TONE: usize = 2;
 
 #[component]

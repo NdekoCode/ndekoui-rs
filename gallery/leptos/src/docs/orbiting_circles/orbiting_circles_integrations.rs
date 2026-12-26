@@ -1,6 +1,3 @@
-//! The integrations of ndekoui's Orbiting Circles page, as
-//! `app/docs/orbiting-circles/orbiting-circles-integrations.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     CalendarIcon, CloudIcon, CodeIcon, DatabaseIcon, FileTextIcon, Icon, IconProps, LayersIcon,

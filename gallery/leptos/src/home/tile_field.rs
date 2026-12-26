@@ -1,6 +1,3 @@
-//! Scattered tiles on both sides of a hero, a few of them lighting up in
-//! turn, as `app/_home/tile-field.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -14,11 +11,8 @@ const GLOWING_BELOW: f64 = 0.14;
 
 const GLOW_CYCLE_SECONDS: f64 = 7.0;
 
-/// What a tile's glow adds to its side's seed, so it is drawn apart from
-/// the tile's presence.
 const GLOW_SEED: u32 = 11;
 
-/// How many values the hash can take.
 const HASH_RANGE: f64 = 4_294_967_296.0;
 
 #[derive(Clone, Copy)]
@@ -46,12 +40,9 @@ impl Side {
 struct Tile {
     row: u32,
     column: u32,
-    /// When the tile's glow starts, for a tile that glows.
     glow_delay: Option<f64>,
 }
 
-/// Integer hash in [0, 1): ndekoui's, with the wrapping products of
-/// `Math.imul`, so the tiles fall in the same places.
 fn hash_of(first: u32, second: u32, third: u32) -> f64 {
     let mut hash = (first + 1).wrapping_mul(374_761_393);
     hash ^= (second + 1).wrapping_mul(668_265_263);

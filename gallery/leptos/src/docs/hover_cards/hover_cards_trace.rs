@@ -1,5 +1,3 @@
-//! Two guides that a line outlines under the pointer.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::BookOpenIcon;
 

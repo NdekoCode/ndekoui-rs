@@ -1,8 +1,3 @@
-//! The words of the search palette and what it shows, as
-//! `app/_site/site-search/search-palette.tsx` and `search-results.tsx` write
-//! them. The index is part of the gallery's code, so the palette never waits
-//! for it and has neither of ndekoui's loading and error views.
-
 use super::search_kinds::{SearchKind, SearchTab};
 use super::search_sections::ResultSection;
 use crate::kit::page::count_label_of;
@@ -15,13 +10,8 @@ pub const SEARCH_LABEL: &str = "Search the library";
 
 pub const KEY_SHORTCUTS: &str = "Meta+K Control+K /";
 
-/// ndekoui's `Command` with the palette's own classes. The registry's
-/// `Command` takes neither `should_filter`, `loops` nor `vim_bindings`, so
-/// the palette draws the part under it.
 pub const COMMAND_CLASS: &str = "text-popover-foreground flex size-full flex-col overflow-hidden min-h-0 rounded-none bg-transparent";
 
-/// Anchored near the top, so a list that grows or shrinks never moves the
-/// field people type in.
 pub const PALETTE_CLASS: &str = "top-3 max-h-[calc(100dvh-1.5rem)] max-w-[44rem] translate-y-0 overflow-hidden p-0 sm:top-[12dvh] sm:max-h-[76dvh]";
 
 pub const LIST_CLASS: &str =
@@ -40,7 +30,6 @@ pub const QUIET_ROW_CLASS: &str = "h-auto min-h-9 gap-3 py-1 text-muted-foregrou
 
 pub const TILE_CLASS: &str = "keycap-3d text-muted-foreground inline-flex size-7 shrink-0 items-center justify-center rounded-md";
 
-/// What the palette shows under its tabs.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PaletteView {
     Start,
@@ -62,7 +51,6 @@ pub fn view_of(has_query: bool, tab: SearchTab, visible_count: usize) -> Palette
     PaletteView::Results
 }
 
-/// What screen readers hear as the results change.
 pub fn status_text_of(view: PaletteView, count: usize) -> String {
     match view {
         PaletteView::Results => count_label_of(count, "result", "results"),
@@ -71,13 +59,11 @@ pub fn status_text_of(view: PaletteView, count: usize) -> String {
     }
 }
 
-/// A page the palette offers before anything is typed.
 #[derive(PartialEq)]
 pub struct StartingPoint {
     pub title: &'static str,
     pub description: &'static str,
     pub href: &'static str,
-    /// The kind whose icon it shows; the installation page has its own.
     pub kind: Option<SearchKind>,
 }
 
@@ -130,13 +116,10 @@ pub fn more_note_of(section: &ResultSection) -> String {
     format!("The {shown} best of {total}. Add a word to narrow them")
 }
 
-/// What the palette says when nothing in the tab matches.
 #[derive(Clone, PartialEq)]
 pub struct EmptyMessage {
     pub title: String,
     pub hint: &'static str,
-    /// The row that leads to the other kinds' results, when they have some;
-    /// else a row clears the search.
     pub show_all_label: Option<String>,
 }
 
@@ -161,12 +144,10 @@ pub fn empty_message_of(query: &str, tab: SearchTab, total_matches: usize) -> Em
     }
 }
 
-/// The key the browser keeps the recent searches under, as ndekoui does.
 pub const RECENT_SEARCHES_KEY: &str = "ndeko-ui:recent-searches";
 
 pub const MAX_RECENT_SEARCHES: usize = 5;
 
-/// The recent searches once `query` is one of them, the latest first.
 pub fn recent_with(query: &str, recent_searches: &[String]) -> Vec<String> {
     let trimmed = query.trim();
     if trimmed.is_empty() {

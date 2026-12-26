@@ -1,5 +1,3 @@
-//! The filters of an issue board in a drawer on the right.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::FilterIcon;
 
@@ -48,7 +46,6 @@ fn issues_label(count: u32) -> String {
     format!("Show {count} issues")
 }
 
-/// The issues of the chosen statuses.
 fn total_of(selected: &[&str]) -> u32 {
     let shown = STATUSES
         .iter()

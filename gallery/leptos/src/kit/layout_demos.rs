@@ -1,6 +1,3 @@
-//! The demos of the layout group, as `app/kit/_demos/layout-demos.tsx`
-//! draws them in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::Orientation;
 
@@ -26,7 +23,6 @@ fn section_of((index, section): (usize, &&'static str)) -> impl IntoView + use<>
     }
 }
 
-/// A project card with its status, a line about it and a way in.
 #[component]
 pub fn CardDemo() -> impl IntoView {
     view! {
@@ -50,7 +46,6 @@ pub fn CardDemo() -> impl IntoView {
     }
 }
 
-/// A workspace name above a line, then the settings sections, each apart.
 #[component]
 pub fn SeparatorDemo() -> impl IntoView {
     let sections = SETTINGS_SECTIONS.iter().enumerate().map(section_of);

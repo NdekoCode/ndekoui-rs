@@ -1,7 +1,3 @@
-//! The build card of ndekoui's Border Trail page, as
-//! `app/docs/border-trail/border-trail-card-2.tsx` draws it: three laps of
-//! the light once the checks run.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::effect::start_timeout;
@@ -10,7 +6,6 @@ use ndekoui_leptos::motion::CubicBezier;
 use crate::components::core::border_trail::{BorderTrail, BorderTrailTransition};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// The trail goes once it has faded out.
 const FADE_MS: u64 = 300;
 
 const CHECK_LAPS: BorderTrailTransition = BorderTrailTransition {

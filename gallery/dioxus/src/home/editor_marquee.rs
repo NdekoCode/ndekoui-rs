@@ -1,9 +1,3 @@
-//! One giant line that runs with the scroll, as `app/_home/editor-marquee.tsx`
-//! and `components/core/scroll-text-marquee.tsx` draw it: what an editor does
-//! with the library, and the editors that do it. Scrolling speeds the line
-//! up, and scrolling back turns it round. A page script moves the line, so
-//! its frames ask nothing of Rust.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -12,11 +6,6 @@ use crate::site::page_events::use_page_events;
 
 const MARQUEE_ID: &str = "home-editor-marquee";
 
-/// Runs the line inside the element whose id it receives, until it receives
-/// `null`. The line runs at 48px per second, four times faster for each
-/// 1000px per second of scroll, whose speed a spring follows. It holds off
-/// screen and with reduced motion. A tab put in the background stops the
-/// frames, and on its return the line resumes: no step is longer than 40ms.
 const RUN_LINE: &str = r#"
 const speed = 48;
 const boostPer1000Px = 4;
@@ -115,14 +104,8 @@ const COPIES: usize = 3;
 
 const TILE: &str = "relative mx-[0.12em] inline-flex size-[0.8em] items-center justify-center rounded-[0.22em] bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--tile)_82%,white),var(--tile))] align-[-0.08em] shadow-[inset_0_1px_0_rgb(255_255_255/0.25),inset_0_0_0_1px_rgb(255_255_255/0.08),0_0.08em_0.2em_rgb(0_0_0/0.35)]";
 
-/// An editor's mark on a tile in its own colour, set in the line of text
-/// like an app icon among letters.
 #[component]
-fn EditorTile(
-    mark: BrandSlug,
-    /// How the tile sits in the line: a small turn and a nudge up or down.
-    pose: &'static str,
-) -> Element {
+fn EditorTile(mark: BrandSlug, pose: &'static str) -> Element {
     let tile = mark.brand().hex;
     let classes = cn(&[TILE, pose]);
     rsx! {
@@ -157,7 +140,6 @@ fn Line() -> Element {
 #[component]
 pub fn EditorMarquee() -> Element {
     let run = use_page_events(RUN_LINE, |(): ()| {});
-    // Effects run once the line is on the page.
     use_effect(move || {
         let _ = run.send(MARQUEE_ID);
     });

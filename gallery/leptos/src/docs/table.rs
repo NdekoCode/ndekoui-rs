@@ -1,6 +1,3 @@
-//! The examples whose motion item is ported, in ndekoui's order.
-//! Written by tools/translate/motion.py: run it again, never edit it.
-
 #[path = "accordion/accordion_basic.rs"]
 mod accordion_basic;
 #[path = "accordion/accordion_icons.rs"]
@@ -651,7 +648,6 @@ use self::word_rotate_pause::WordRotatePause;
 use self::word_rotate_tips::WordRotateTips;
 use super::DocsExample;
 
-/// The examples whose motion item is ported, in ndekoui's order.
 pub const DOCS_EXAMPLES: &[DocsExample] = &[
     DocsExample {
         slug: "accordion",

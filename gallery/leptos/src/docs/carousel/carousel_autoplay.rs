@@ -1,7 +1,3 @@
-//! The slideshow of ndekoui's Carousel page, as
-//! `app/docs/carousel/carousel-autoplay.tsx` draws it: it advances on its
-//! own, with a toggle, a travelling dot and the time left.
-
 use leptos::prelude::*;
 
 use crate::components::core::carousel::{

@@ -1,5 +1,3 @@
-//! Two projects whose due dates rise over their pictures.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::CalendarIcon;
 

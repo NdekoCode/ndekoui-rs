@@ -1,5 +1,3 @@
-//! Release notes that open under their title.
-
 use leptos::prelude::*;
 
 use crate::components::core::disclosure::{Disclosure, DisclosureContent, DisclosureTrigger};

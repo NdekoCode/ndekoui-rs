@@ -1,6 +1,3 @@
-//! The project beside the conversation: its files as the CLI writes them,
-//! then the page itself (`app/_home/replay/project-pane.tsx`).
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::highlight::highlighted_html;
@@ -17,12 +14,10 @@ const PANE_IN: &str = "animate-line-in motion-reduce:animate-none";
 
 const CODE_SURFACE: &str = "h-full overflow-hidden px-4 py-3 font-mono text-[12.5px] leading-5 [&_.line]:inline-block [&_.line]:w-full [&_pre]:!bg-transparent [mask-image:linear-gradient(to_bottom,black_75%,transparent)]";
 
-/// The lines the edit adds, tinted from the edge of the pane to the other.
 const ADDED_LINES: &str = "[&_.line.is-added]:bg-success/12 [&_.line.is-added]:-mx-4 [&_.line.is-added]:px-4 [&_.line.is-added]:shadow-[inset_2px_0_0_var(--success)]";
 
 const CODE_LANGUAGE: &str = "rust";
 
-/// How the highlighter opens each line.
 const LINE_OPEN: &str = "<span class=\"line\">";
 
 const ADDED_LINE_OPEN: &str = "<span class=\"line is-added\">";
@@ -161,12 +156,9 @@ fn DashboardPreview(has_stack: bool) -> Element {
     }
 }
 
-/// `code` as the site colours it, with the lines the edit adds marked.
-/// `added_lines` are line numbers, from 1.
 fn code_html_of(code: &str, added_lines: &[usize]) -> String {
     let html = highlighted_html(code, CODE_LANGUAGE);
     let mut marked = String::new();
-    // What comes before the first line is the opening of the block.
     for (number, part) in html.split(LINE_OPEN).enumerate() {
         let is_added = added_lines.contains(&number);
         if is_added {
@@ -195,8 +187,6 @@ fn CodeSurface(
     }
 }
 
-/// The imports of the installed file and its first type, read from the
-/// registry's own copy.
 fn installed_file_head() -> String {
     let lines = INSTALLED_FILE.lines().take(INSTALLED_HEAD_LINES);
     let lines: Vec<&str> = lines.collect();
@@ -225,8 +215,6 @@ fn view_body_of(view: ProjectView) -> Element {
 
 #[component]
 pub fn ProjectPane(elapsed: Memo<f64>) -> Element {
-    // The pane is drawn again only when the view changes, so the live stack
-    // keeps its own state from one frame to the next.
     let view = use_memo(move || view_at(elapsed()));
     let selected_path = selected_path_of(view());
     let tab_label = tab_label_of(view());
@@ -237,8 +225,6 @@ pub fn ProjectPane(elapsed: Memo<f64>) -> Element {
                 p { class: "text-muted-foreground flex h-9 shrink-0 items-center truncate px-4 font-mono text-[11.5px]",
                     "{tab_label}"
                 }
-                // A list of one, so each view gets an element of its own and
-                // plays its entrance.
                 for view in [view()] {
                     div { key: "{view:?}", class: "min-h-0 flex-1", {view_body_of(view)} }
                 }

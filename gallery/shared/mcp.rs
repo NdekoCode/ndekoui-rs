@@ -1,52 +1,35 @@
-//! What the page on the MCP server says, as `app/mcp` words it for
-//! ndekoui's hosted server. This server runs on the reader's machine, started
-//! by the editor, so the steps, the tools and the answers are its own. Both
-//! galleries include this file.
-//!
-//! Left out: the apps that only reach a server over the network (Claude,
-//! ChatGPT, v0 and Lovable) and the route through shadcn's own server.
-
 use crate::components::lib::brand_logos::BrandSlug;
 
 pub const MCP_PAGE_PATH: &str = "/mcp/connect";
 
-/// The part of the page a link to one client opens on.
 pub const SETUP_SECTION_ID: &str = "setup";
 
 pub const SERVER_NAME: &str = "ndeko-ui-rs";
 
 pub const SERVER_COMMAND: &str = "cargo ndekoui mcp";
 
-/// The parameter of the address that names a client.
 const CLIENT_PARAMETER: &str = "client=";
 
-/// The mark of a client.
 #[derive(Clone, Copy, PartialEq)]
 pub enum ClientMark {
-    /// One the registry has.
     Brand(BrandSlug),
-    /// One it does not have: its path, the box around it and its colour.
     Path {
         path: &'static str,
         view_box: &'static str,
         class: &'static str,
     },
-    /// The app has no mark here: a neutral icon.
     Neutral,
 }
 
-/// Code to paste, with the file or the place it belongs to.
 pub struct Snippet {
     pub label: &'static str,
     pub language: &'static str,
     pub code: &'static str,
 }
 
-/// The text may hold `inline code` between backticks.
 pub struct SetupStep {
     pub text: &'static str,
     pub snippet: Option<Snippet>,
-    /// Shows the name, the transport and the command to type into a form.
     pub shows_fields: bool,
 }
 
@@ -54,14 +37,12 @@ pub struct Client {
     pub id: &'static str,
     pub name: &'static str,
     pub mark: ClientMark,
-    /// Shown as an "Add to" button at the top of the page.
     pub is_featured: bool,
     pub steps: &'static [SetupStep],
     pub note: Option<&'static str>,
     pub source: Option<Source>,
 }
 
-/// The client's own documentation.
 pub struct Source {
     pub label: &'static str,
     pub url: &'static str,
@@ -69,9 +50,6 @@ pub struct Source {
 
 const SQUARE_VIEW_BOX: &str = "0 0 24 24";
 
-// Simple Icons 16.33.0 (CC0 1.0) for the first three, the Kiro ghost cut from
-// its LobeHub app icon (LobeHub Icons 1.102.0, MIT). The names and marks stay
-// the trademarks of their owners.
 const GEMINI_PATH: &str = "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81";
 
 const OPENCODE_PATH: &str = "M22 24H2V0h20zM17 4.8H7v14.4h10z";
@@ -140,7 +118,6 @@ const OPENCODE_JSON: &str = r#"{
 
 const TERMINAL: &str = "Terminal";
 
-/// For the clients whose servers may start outside the project.
 const FOLDER_NOTE: &str = "The server reads the framework from the Cargo.toml of the folder it starts in. When the app starts it somewhere else, add --manifest-path and the path of your Cargo.toml to the arguments.";
 
 const fn command(text: &'static str, code: &'static str) -> SetupStep {
@@ -409,8 +386,6 @@ pub const CLIENTS: &[Client] = &[
 
 pub const OTHER_CLIENT_ID: &str = "other";
 
-/// The client that the parameters of the address name, as in
-/// `?client=cursor`, when it is one of the list.
 pub fn requested_client_id(query: &str) -> Option<&'static str> {
     let parameters = query.trim_start_matches('?').split('&');
     let mut asked = parameters.filter_map(|parameter| parameter.strip_prefix(CLIENT_PARAMETER));
@@ -419,7 +394,6 @@ pub fn requested_client_id(query: &str) -> Option<&'static str> {
     listed.find(|id| *id == asked)
 }
 
-/// The address of the page, which opens on the steps of one client.
 pub fn client_path_of(client_id: &str) -> String {
     format!("{MCP_PAGE_PATH}?{CLIENT_PARAMETER}{client_id}")
 }
@@ -428,7 +402,6 @@ pub fn client_tab_id_of(client_id: &str) -> String {
     format!("mcp-client-{client_id}")
 }
 
-/// The parts of a sentence, and whether each stood between backticks.
 pub fn inline_parts_of(text: &'static str) -> Vec<(bool, &'static str)> {
     let mut parts = Vec::new();
     for (index, part) in text.split('`').enumerate() {
@@ -490,7 +463,6 @@ pub const TOOLS: [Tool; 7] = [
     },
 ];
 
-/// A request the server ships ready to use.
 pub struct Prompt {
     pub name: &'static str,
     pub title: &'static str,

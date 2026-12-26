@@ -1,7 +1,3 @@
-//! The components of the `popover` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/popover/popover_01.rs"]
 pub mod popover_01;
 #[path = "../../../../../registry/leptos/components/popover/popover_02.rs"]
@@ -23,8 +19,6 @@ pub mod popover_09;
 #[path = "../../../../../registry/leptos/components/popover/popover_10.rs"]
 pub mod popover_10;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/popover/parts"]
 pub mod parts {

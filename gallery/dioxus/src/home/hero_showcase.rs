@@ -1,8 +1,3 @@
-//! Catalogue items laid out on one stage, as they install, with a colour
-//! picker that re-themes all of them at once, as
-//! `app/_home/hero-showcase.tsx` draws them. All of them answer clicks,
-//! except the notification stack, shown still.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -14,8 +9,6 @@ use crate::components::blocks::boards_01::data::first_tasks;
 
 struct Swatch {
     name: &'static str,
-    /// Left out for the theme's own colour, so the default look is exactly
-    /// the theme.
     tones: Option<Tones>,
     dot: &'static str,
 }
@@ -52,18 +45,12 @@ const SWATCHES: [Swatch; 3] = [
     },
 ];
 
-/// The ink pair follows the theme of the page: the darker shade on light,
-/// the lighter one on dark.
 const INK_BY_THEME: &str =
     "[--primary-ink:var(--swatch-ink-light)] dark:[--primary-ink:var(--swatch-ink-dark)]";
 
 struct Piece {
     name: &'static str,
-    /// It draws its own card, so it sits on the stage without a second ring
-    /// around it.
     has_own_surface: bool,
-    /// Shown as a still picture: the notification stack opens on hover and
-    /// focus, and on the stage it would grow under the fade.
     is_still: bool,
 }
 
@@ -92,19 +79,14 @@ const fn still_piece(name: &'static str) -> Piece {
 }
 
 struct Column {
-    /// A column that would sit below the stage is not drawn, so keyboard
-    /// focus never lands out of sight.
     visibility: &'static str,
     groups: &'static [&'static [Piece]],
 }
 
-/// The task card of the `boards-01` block, which is no component.
 const TASK_CARD: &str = "boards-01-card";
 
 const SHOWN_TASK: &str = "task-142";
 
-/// Pieces that read without a click, one list per column. The columns all
-/// run a little past the bottom of the stage and fade out on the same line.
 const COLUMNS: [Column; 3] = [
     Column {
         visibility: "flex",
@@ -138,11 +120,8 @@ const COLUMNS: [Column; 3] = [
 const CARD_SURFACE: &str =
     "bg-card hairline-ring ring-border p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// A still piece keeps its picture and drops the row of buttons under it.
 const STILL_PIECE: &str = "[&>div>div]:hidden";
 
-/// The stage is shorter than its columns, so all of them run past the same
-/// line, and it fades and blurs out into the page at its bottom edge.
 const STAGE: &str = "bg-foreground/[0.025] relative overflow-clip rounded-3xl p-3 h-[36rem] md:h-[52rem] [mask-image:linear-gradient(to_bottom,black_62%,transparent_98%)]";
 
 const DOT: &str = "focus-visible:ring-ring/40 ring-offset-background size-5 rounded-full ring-offset-2 transition-[box-shadow,scale] duration-150 outline-none focus-visible:ring-[3px] active:scale-90";
@@ -203,8 +182,6 @@ fn SwatchPicker(active: Signal<usize>) -> Element {
     }
 }
 
-/// Dioxus writes `inert="false"` for `false`, which the browser reads as
-/// inert too, so a piece that answers clicks has no attribute at all.
 fn inert_of(is_inert: bool) -> Option<bool> {
     if is_inert {
         return Some(true);
@@ -270,8 +247,6 @@ fn column_view_of(column: &'static Column) -> Element {
     }
 }
 
-/// The columns, apart from the stage, so a change of colour does not draw
-/// the pieces again.
 #[component]
 fn ShowcaseColumns() -> Element {
     rsx! {

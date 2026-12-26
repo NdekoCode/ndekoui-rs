@@ -1,6 +1,3 @@
-//! The guides of ndekoui's Shine Border page, as
-//! `app/docs/shine-border/shine-border-hover.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{ArrowUpRightIcon, BookOpenIcon, CodeIcon, Icon, IconProps};
 

@@ -1,7 +1,3 @@
-//! The three cards of ndekoui's In View page, as
-//! `app/docs/in-view/in-view-basic-multiple.tsx` draws them: each one comes
-//! into view in its own way.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{CubicBezier, InViewOptions, Target, Transition};
 

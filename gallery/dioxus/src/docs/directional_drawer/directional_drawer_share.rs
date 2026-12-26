@@ -1,5 +1,3 @@
-//! Ways to share a page, in a drawer that comes up from the bottom.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{Icon, IconProps, LinkIcon, MailIcon, MessageCircleIcon, Share2Icon};
 

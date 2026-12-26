@@ -1,7 +1,3 @@
-//! The components of the `voice` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/voice/voice_01.rs"]
 pub mod voice_01;
 #[path = "../../../../../registry/dioxus/components/voice/voice_02.rs"]
@@ -13,8 +9,6 @@ pub mod voice_04;
 #[path = "../../../../../registry/dioxus/components/voice/voice_05.rs"]
 pub mod voice_05;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/voice/parts"]
 pub mod parts {

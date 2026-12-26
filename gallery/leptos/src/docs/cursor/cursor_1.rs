@@ -1,6 +1,3 @@
-//! The poster of ndekoui's Cursor page, as `app/docs/cursor/cursor-1.tsx`
-//! draws it: the cursor opens into a label over the poster.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{ImageIcon, PlusIcon};
@@ -37,7 +34,6 @@ const CURSOR_VARIANTS: CursorVariants = CursorVariants {
     exit: SHRUNK,
 };
 
-/// motion's own spring for a scale, which the label takes.
 const LABEL_SPRING: Transition = Transition::Spring(SpringOptions {
     stiffness: Some(550.0),
     damping: Some(30.0),
@@ -45,7 +41,6 @@ const LABEL_SPRING: Transition = Transition::Spring(SpringOptions {
     ..SpringOptions::NONE
 });
 
-/// motion's own easing for an opacity.
 const LABEL_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
 fn label_look_of(opacity: f64, scale: f64, reduces_motion: bool) -> Target {
@@ -94,7 +89,6 @@ fn is_point_inside(rect: &DomRect, x: f64, y: f64) -> bool {
     is_within_x && is_within_y
 }
 
-/// The label of the pill, which comes and goes with the poster.
 #[component]
 fn PillLabel(is_shown: RwSignal<bool>, reduces_motion: Signal<bool>) -> impl IntoView {
     let motion = Signal::derive(move || label_motion_of(reduces_motion.get()));

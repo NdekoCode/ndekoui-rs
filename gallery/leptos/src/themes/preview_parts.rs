@@ -1,5 +1,3 @@
-//! What the preview shows, as `preview-parts.tsx` draws it, its chart aside.
-
 use leptos::prelude::*;
 use ndekoui_leptos::use_id;
 

@@ -1,6 +1,3 @@
-//! The two beams of ndekoui's Border Beam page, as
-//! `app/docs/border-beam/border-beam-pair.tsx` draws them.
-
 use dioxus::prelude::*;
 
 use crate::components::core::border_beam::BorderBeam;

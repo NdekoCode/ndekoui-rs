@@ -1,5 +1,3 @@
-//! A dialog over a light, blurred backdrop.
-
 use leptos::prelude::*;
 
 use crate::components::core::dialog::{

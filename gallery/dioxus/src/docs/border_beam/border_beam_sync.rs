@@ -1,7 +1,3 @@
-//! The sync card of ndekoui's Border Beam page, as
-//! `app/docs/border-beam/border-beam-sync.tsx` draws it: the beam stops
-//! with the sync.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::RefreshCwIcon;
 

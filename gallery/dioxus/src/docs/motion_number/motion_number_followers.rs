@@ -1,7 +1,3 @@
-//! The followers of ndekoui's Motion Number page, as
-//! `app/docs/motion-number/motion-number-followers.tsx` draws them: a compact
-//! count that grows as the button follows someone.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::number_format::{Notation, NumberFormatOptions};
 

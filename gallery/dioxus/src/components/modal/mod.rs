@@ -1,7 +1,3 @@
-//! The components of the `modal` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/modal/modal_01.rs"]
 pub mod modal_01;
 #[path = "../../../../../registry/dioxus/components/modal/modal_02.rs"]
@@ -31,8 +27,6 @@ pub mod modal_13;
 #[path = "../../../../../registry/dioxus/components/modal/modal_14.rs"]
 pub mod modal_14;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/modal/parts"]
 pub mod parts {

@@ -1,5 +1,3 @@
-//! An accordion whose chevrons turn as its items open.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ChevronUpIcon;
 use ndekoui_dioxus::motion::{CubicBezier, Transition};
@@ -12,7 +10,6 @@ const EASE_IN_OUT_STRONG: CubicBezier = CubicBezier::new(0.77, 0.0, 0.175, 1.0);
 
 const TRANSITION: Transition = Transition::tween(0.2, EASE_IN_OUT_STRONG);
 
-/// One item: what names it, its trigger and its text.
 struct Item {
     value: &'static str,
     title: &'static str,

@@ -1,6 +1,3 @@
-//! The timeline's demo, as `app/kit/_demos/data-display-demos.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::timeline::{
@@ -8,7 +5,6 @@ use crate::components::ui::timeline::{
     TimelineSeparator, TimelineTitle,
 };
 
-/// One event of the demo's timeline.
 struct Milestone {
     step: u32,
     date: &'static str,
@@ -16,7 +12,6 @@ struct Milestone {
     description: &'static str,
 }
 
-/// `MILESTONES`.
 const MILESTONES: [Milestone; 4] = [
     Milestone {
         step: 1,
@@ -44,7 +39,6 @@ const MILESTONES: [Milestone; 4] = [
     },
 ];
 
-/// A project's four milestones, the second one reached.
 #[component]
 pub fn TimelineDemo() -> Element {
     rsx! {
@@ -64,7 +58,6 @@ pub fn TimelineDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         TimelineDemo {}

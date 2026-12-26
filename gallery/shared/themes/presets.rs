@@ -1,10 +1,6 @@
-//! The colour presets of the registry, in ndekoui's order. Their colours are
-//! read from the very stylesheets that `cargo ndekoui add` copies.
-
 use super::colours::{ContrastCheck, Hsl, Tokens};
 use super::generator::theme_checks_of;
 
-/// What ends the comment at the top of a preset's stylesheet.
 const HEADER_END: &str = "*/\n\n";
 
 const DARK_BLOCK: &str = "\n.dark {\n";
@@ -13,7 +9,6 @@ pub struct Preset {
     pub name: &'static str,
     pub title: &'static str,
     pub description: &'static str,
-    /// The name of its item, which the install command takes.
     pub item_name: &'static str,
     file: &'static str,
 }
@@ -24,8 +19,6 @@ impl PartialEq for Preset {
     }
 }
 
-/// ndekoui's page says indigo is its default theme. Here the default is
-/// Rust's orange, so indigo is a preset like the others.
 pub static PRESETS: [Preset; 9] = [
     Preset {
         name: "indigo",
@@ -92,7 +85,6 @@ pub static PRESETS: [Preset; 9] = [
     },
 ];
 
-/// The preset the page opens on: the one closest to the default theme.
 pub fn default_preset() -> &'static Preset {
     let ember = preset_of("ember");
     ember.unwrap_or(&PRESETS[0])
@@ -102,7 +94,6 @@ pub fn preset_of(name: &str) -> Option<&'static Preset> {
     PRESETS.iter().find(|preset| preset.name == name)
 }
 
-/// The colours a block declares.
 fn tokens_in(block: &'static str) -> Tokens {
     let mut tokens = Tokens::new();
     for line in block.lines() {
@@ -122,7 +113,6 @@ fn tokens_in(block: &'static str) -> Tokens {
 }
 
 impl Preset {
-    /// The stylesheet without the comment at its top.
     pub fn stylesheet(&self) -> &'static str {
         let parts = self.file.split_once(HEADER_END);
         parts.map_or(self.file, |(_, stylesheet)| stylesheet)

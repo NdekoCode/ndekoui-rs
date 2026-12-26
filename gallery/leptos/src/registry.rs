@@ -1,19 +1,11 @@
-//! The items of the Leptos registry, with what its index says of each.
-//! `build.rs` writes the list from `dist/r/rs/leptos/index.json`.
-
-/// One item of the registry.
 pub struct RegistryItem {
-    /// The name `cargo ndekoui add` takes, such as `button`.
     pub name: &'static str,
-    /// The title the gallery shows, such as `Button`.
     pub title: &'static str,
-    /// The line that says what it is.
     pub description: &'static str,
 }
 
 include!(concat!(env!("OUT_DIR"), "/registry_items.rs"));
 
-/// The registry item called `name`, when there is one.
 pub fn registry_item_of(name: &str) -> Option<&'static RegistryItem> {
     REGISTRY_ITEMS.iter().find(|item| item.name == name)
 }

@@ -1,6 +1,3 @@
-//! The configuration files of ndekoui's Code tree viewer page, as
-//! `app/docs/code-tree-viewer/code-tree-viewer-config.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::code_tree_viewer::{CodeTreeFile, CodeTreeViewer};

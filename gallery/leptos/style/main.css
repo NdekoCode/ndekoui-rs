@@ -1,20 +1,15 @@
 @import "tailwindcss";
 @import "../../../registry/theme/ndeko.css";
 
-/* The items live in the registry, outside the gallery's folder. */
 @source "../../../registry/leptos";
 
-/* The words and classes both galleries share. */
 @source "../../shared";
-/* The pages of the documentation, which both galleries include. */
 @source "../../docs";
 
-/* The `prose` styles of the documentation. */
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
-/* The number before each step of a docs page. */
 @utility step {
   counter-increment: step;
 
@@ -25,7 +20,6 @@
   }
 }
 
-/* The fonts and base styles of ndekoui's site. */
 @theme {
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
@@ -34,12 +28,9 @@
     ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Mono",
     "Liberation Mono", monospace;
 
-  /* The theme switch's new icon turns in, or only fades in with reduced
-     motion (site/theme_toggle.rs). */
   --animate-icon-turn: icon-turn 450ms cubic-bezier(0.2, 0, 0, 1) both;
   --animate-icon-fade: icon-fade 450ms cubic-bezier(0.2, 0, 0, 1) both;
 
-  /* The home page (home.rs and its parts). */
   --animate-tile-glow: tile-glow 7s ease-in-out infinite;
   --animate-settle: settle 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
   --animate-settle-plain: settle-plain 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -70,7 +61,6 @@
     }
   }
 
-  /* The home hero on load: each line sharpens and rises into place, once. */
   @keyframes settle {
     from {
       opacity: 0;
@@ -79,7 +69,6 @@
     }
   }
 
-  /* The same entrance without the blur, for the product window. */
   @keyframes settle-plain {
     from {
       opacity: 0;
@@ -87,7 +76,6 @@
     }
   }
 
-  /* The home title: the same entrance without the fade, so it counts as shown on the first frame. */
   @keyframes sharpen {
     from {
       translate: 0 12px;
@@ -95,7 +83,6 @@
     }
   }
 
-  /* A line of the home replay as it is printed: short, it must keep up with the session. */
   @keyframes line-in {
     from {
       opacity: 0;
@@ -104,16 +91,10 @@
   }
 }
 
-/* Site only: the first line of a two-tone heading, an ink pulled towards the brand. */
 @utility text-tint {
   color: color-mix(in oklab, var(--primary-ink) 62%, var(--foreground));
 }
 
-/*
-  Site only, home page: a block that sharpens and rises into place the first time it enters the
-  screen (home/reveal.rs sets data-inview). A transition, so it retargets if interrupted.
-  Reduced motion keeps the fade and drops the movement and the blur.
-*/
 @utility reveal {
   opacity: 0;
   translate: 0 12px;
@@ -137,7 +118,6 @@
   }
 }
 
-/* The same entrance without the blur, for large blocks (device frames, grids of live previews) where a blur would cost frames. */
 @utility reveal-plain {
   opacity: 0;
   translate: 0 16px;
@@ -188,17 +168,12 @@
   }
 }
 
-/* A region off screen holds its looping animations: with observers on the
-   page, every frame of a running loop costs a frame of main-thread work,
-   seen or not (site/offscreen_pause.rs). */
 [data-offscreen] *,
 [data-offscreen] *::before,
 [data-offscreen] *::after {
   animation-play-state: paused !important;
 }
 
-/* A still preview shows where every animation ends: an entrance lands at
-   once and a loop does not run (site/scaled_frame.rs). */
 [data-still] *,
 [data-still] *::before,
 [data-still] *::after {
@@ -207,11 +182,6 @@
   animation-iteration-count: 1 !important;
 }
 
-/* Theme change (site/theme_transition.rs): no crossfade, a circle animated
-   from script. The overlay lets the pointer through, so the page stays
-   clickable while it plays. Towards light the new page starts as a point,
-   set here so no frame of the new theme shows first in Firefox. Towards dark
-   the old light page sits on top and closes. */
 ::view-transition {
   pointer-events: none;
 }

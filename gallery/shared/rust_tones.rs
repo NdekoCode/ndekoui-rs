@@ -1,19 +1,10 @@
-//! The greys a Rust file is drawn in, as the `noir` theme of ndekoui's site
-//! gives them to its code (`lib/custom-theme.ts`): names stand out, and what
-//! surrounds them steps back. Both galleries read this file.
-
-/// How much a run of code stands out.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Tone {
-    /// Names: functions, types, fields and variables.
     Name,
-    /// Keywords, strings, numbers, lifetimes and punctuation.
     Quiet,
-    /// Comments.
     Comment,
 }
 
-/// Neighbouring characters drawn in one tone.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Run<'a> {
     pub text: &'a str,
@@ -33,13 +24,11 @@ fn is_word_part(character: char) -> bool {
     is_alphanumeric || is_underscore
 }
 
-/// How long the word that starts `text` is, 0 when it starts with none.
 fn word_length_of(text: &str) -> usize {
     let end = text.find(|character| !is_word_part(character));
     end.unwrap_or(text.len())
 }
 
-/// Where the first `mark` of `text` ends, or the end of the text.
 fn end_after(text: &str, mark: &str) -> usize {
     let Some(start) = text.find(mark) else {
         return text.len();
@@ -47,7 +36,6 @@ fn end_after(text: &str, mark: &str) -> usize {
     start + mark.len()
 }
 
-/// How long the quoted text that starts `text` is, with both its quotes.
 fn quoted_length_of(text: &str, quote: char) -> usize {
     let mut is_escaped = false;
     for (index, character) in text.char_indices().skip(1) {
@@ -66,8 +54,6 @@ fn quoted_length_of(text: &str, quote: char) -> usize {
     text.len()
 }
 
-/// How long the raw string that starts `text` is, such as `r#"a"#`, when it
-/// starts with one.
 fn raw_string_length_of(text: &str) -> Option<usize> {
     let after_prefix = text.strip_prefix('r')?;
     let after_hashes = after_prefix.trim_start_matches('#');
@@ -80,8 +66,6 @@ fn raw_string_length_of(text: &str) -> Option<usize> {
     Some(body_start + body_length)
 }
 
-/// How long the character or the lifetime that starts `text` is, such as
-/// `'a'` or `'static`.
 fn apostrophe_length_of(text: &str) -> usize {
     let mut characters = text.chars().skip(1);
     let first = characters.next();
@@ -106,7 +90,6 @@ fn word_tone_of(word: &str) -> Tone {
     Tone::Name
 }
 
-/// The length and the tone of the piece that starts `text`.
 fn piece_of(text: &str) -> (usize, Tone) {
     if text.starts_with("//") {
         let length = text.find('\n').unwrap_or(text.len());
@@ -133,8 +116,6 @@ fn piece_of(text: &str) -> (usize, Tone) {
     (sign_length, Tone::Quiet)
 }
 
-/// The runs of a Rust file, in order. Neighbours of one tone are one run,
-/// and a space goes with the run before it.
 pub fn runs_of(source: &str) -> Vec<Run<'_>> {
     let mut runs = Vec::new();
     let mut run_start = 0;

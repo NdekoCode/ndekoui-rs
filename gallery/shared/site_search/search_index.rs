@@ -1,9 +1,3 @@
-//! What the search finds, as `app/_site/site-search/build-search-index.ts`
-//! lists it, built from the gallery's own tables: the primitives of the
-//! catalogue the registry has, and the pages of components, blocks,
-//! templates and motion items. The descriptions come from the registry's
-//! index: an item the index does not hold yet has none.
-
 use super::search_kinds::SearchKind;
 use crate::bundle_pages::BUNDLE_PAGES;
 use crate::component_pages::COMPONENT_PAGES;
@@ -20,12 +14,9 @@ pub struct SearchEntry {
     pub group: String,
     pub description: &'static str,
     pub href: String,
-    /// None when the group has no page of its own, like the motion docs
-    /// groups.
     pub group_href: Option<String>,
 }
 
-/// A page that explains how to use the library.
 struct GuidePage {
     name: &'static str,
     title: &'static str,
@@ -50,7 +41,6 @@ const GUIDE_PAGES: [GuidePage; 2] = [
     },
 ];
 
-/// A description without its final stop.
 fn caption_of(sentence: &'static str) -> &'static str {
     let trimmed = sentence.trim();
     let caption = trimmed.strip_suffix('.');
@@ -126,7 +116,6 @@ fn add_motion(entries: &mut Vec<SearchEntry>) {
             group_href: None,
         });
     }
-    // The guides stand first in the docs navigation, listed above.
     let groups = shown_groups();
     let motion_groups = groups
         .into_iter()

@@ -1,7 +1,3 @@
-//! The two lines of ndekoui's Scroll Text Marquee page, as
-//! `app/docs/scroll-text-marquee/scroll-text-marquee-unidirectional.tsx`
-//! draws them: one runs left, the other right.
-
 use leptos::prelude::*;
 
 use crate::components::core::scroll_text_marquee::{ScrollTextMarquee, ScrollTextMarqueeDirection};

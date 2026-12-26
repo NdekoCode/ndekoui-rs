@@ -1,5 +1,3 @@
-//! A button that grows into a small form.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{MorphOptions, use_morph};
 
@@ -10,7 +8,6 @@ use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
 
-/// The label turns into the heading.
 const LABEL: &str = "morphing-popover-basic-label";
 
 #[component]

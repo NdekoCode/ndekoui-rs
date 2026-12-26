@@ -1,6 +1,3 @@
-//! The button that plays an animated example again from its first frame, as
-//! `app/_site/replay-button.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::RefreshCwIcon;

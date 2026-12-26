@@ -1,6 +1,3 @@
-//! The highlighted sentence of ndekoui's Scroll Text page, as
-//! `app/docs/scroll-text/scroll-text-highlight.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::scroll_text::{ScrollText, ScrollTextMode, ScrollTextTag};

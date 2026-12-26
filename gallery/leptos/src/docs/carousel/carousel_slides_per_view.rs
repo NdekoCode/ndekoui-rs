@@ -1,6 +1,3 @@
-//! The cabins of ndekoui's Carousel page, two and a half in view, as
-//! `app/docs/carousel/carousel-slides-per-view.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::carousel::{

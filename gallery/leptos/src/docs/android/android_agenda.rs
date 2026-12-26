@@ -1,7 +1,3 @@
-//! The agenda of ndekoui's Android page, as
-//! `app/docs/android/android-agenda.tsx` draws it: a phone that shows a
-//! week, day by day.
-
 #[path = "agenda_screen.rs"]
 pub mod agenda_screen;
 

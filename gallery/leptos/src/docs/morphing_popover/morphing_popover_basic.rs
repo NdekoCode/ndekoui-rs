@@ -1,5 +1,3 @@
-//! A button that grows into a small form.
-
 use leptos::html::Input as InputTag;
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{MorphOptions, use_morph};
@@ -11,7 +9,6 @@ use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
 
-/// The label turns into the heading.
 const LABEL: &str = "morphing-popover-basic-label";
 
 #[component]
@@ -47,7 +44,6 @@ fn Dimensions() -> impl IntoView {
         ..MorphOptions::layer(LABEL)
     });
     let width = NodeRef::<InputTag>::new();
-    // Effects run after mount, and never on the server.
     Effect::new(move |_| {
         if let Some(width) = width.get() {
             let _ = width.focus();

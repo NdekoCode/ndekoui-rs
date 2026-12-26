@@ -1,7 +1,3 @@
-//! The team of ndekoui's Orbiting Circles page, as
-//! `app/docs/orbiting-circles/orbiting-circles-team.tsx` draws it: a button
-//! holds the members where they are.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{PauseIcon, PlayIcon, UsersIcon};
 

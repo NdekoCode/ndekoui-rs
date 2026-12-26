@@ -1,5 +1,3 @@
-//! Two release notes, each opening into its full text.
-
 use leptos::prelude::*;
 
 use crate::components::core::linear_modal::{LinearModal, LinearModalFeature, LinearModalImage};

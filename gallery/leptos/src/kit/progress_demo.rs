@@ -1,6 +1,3 @@
-//! The progress bar's demo, as `app/kit/_demos/feedback-live.tsx` draws it
-//! in ndekoui.
-
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -39,8 +36,6 @@ fn stop_ticking(timer: Option<IntervalHandle>) {
     running.clear();
 }
 
-/// A file upload that fills its bar in steps, and an export of unknown
-/// length below it.
 #[component]
 pub fn ProgressDemo() -> impl IntoView {
     let value = RwSignal::new(UPLOAD_COMPLETE);

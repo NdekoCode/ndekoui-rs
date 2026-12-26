@@ -1,8 +1,3 @@
-//! The preview's chart, as `PreviewChart` in `preview-parts.tsx` draws it
-//! with the `AreaChart` of chart-03. The registry's chart-03 keeps its
-//! `AreaChart` to itself, bound to its own figures, so this one is put
-//! together from the same chart parts.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -30,8 +25,6 @@ const PLOT_HEIGHT: f64 = 160.0;
 
 const MAX_LINES: f64 = 4.0;
 
-/// The curve is drawn through this many points, so two ranges of different
-/// lengths glide into each other.
 const MORPH_POINTS: usize = 60;
 
 const FALLBACK_WIDTH: f64 = 360.0;
@@ -41,7 +34,6 @@ struct Range {
     title: &'static str,
     labels: &'static [&'static str],
     values: &'static [f64],
-    /// What one position is, for screen readers.
     noun: &'static str,
 }
 

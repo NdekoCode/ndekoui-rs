@@ -1,7 +1,3 @@
-//! The selected work of ndekoui's Stacking Cards page, as
-//! `app/docs/stacking-cards/stacking-cards-projects.tsx` draws it: four
-//! projects of a studio, one card over the other.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::use_scroll_container;
 

@@ -1,12 +1,9 @@
-//! Four help topics in an accordion with a hairline between them.
-
 use leptos::prelude::*;
 
 use crate::components::core::accordion::{
     Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 };
 
-/// One item: what names it, its trigger and its text.
 struct Item {
     value: &'static str,
     title: &'static str,

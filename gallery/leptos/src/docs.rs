@@ -1,38 +1,21 @@
-//! The examples of ndekoui's docs pages that have a page of their own, at
-//! `/view/docs/<slug>/<example>`, with the titles and anchors that
-//! `app/docs/_generated/index.ts` gives them, and the addresses of
-//! `app/docs/docs-paths.ts`. An example joins the list once the motion item
-//! it shows is ported.
-
 mod table;
 
 use leptos::prelude::*;
 
 use self::table::DOCS_EXAMPLES;
 
-/// Where the page of a docs example lives, as `docsFullPagePathOf` gives it.
 const DOCS_VIEW_PREFIX: &str = "/view/docs/";
 
-/// What separates the docs page from the example in that address.
 const PATH_SEPARATOR: char = '/';
 
-/// What the registry name of a motion item starts with, as
-/// `motionItemNameOf` adds it.
 const MOTION_ITEM_PREFIX: &str = "motion-";
 
-/// One example of a docs page.
 pub struct DocsExample {
-    /// The docs page it belongs to, such as `word-roll`.
     pub slug: &'static str,
-    /// Its file in that page's folder, without the extension.
     pub example: &'static str,
-    /// The title its own page shows.
     pub title: &'static str,
-    /// The title of its docs page, which the link back shows.
     pub page_title: &'static str,
-    /// The id of the heading above it on its docs page.
     pub anchor: &'static str,
-    /// Draws the example.
     pub demo: fn() -> AnyView,
 }
 
@@ -42,7 +25,6 @@ fn is_example(entry: &DocsExample, slug: &str, example: &str) -> bool {
     is_same_slug && is_same_example
 }
 
-/// The example that `path` names, as `docsExampleOf` finds it.
 pub fn docs_example_at(path: &str) -> Option<&'static DocsExample> {
     let rest = path.strip_prefix(DOCS_VIEW_PREFIX)?;
     let (slug, example) = rest.split_once(PATH_SEPARATOR)?;
@@ -50,8 +32,6 @@ pub fn docs_example_at(path: &str) -> Option<&'static DocsExample> {
     entries.find(|entry| is_example(entry, slug, example))
 }
 
-/// The registry name of the motion item a docs page shows, as
-/// `motionItemNameOf` gives it: `word-roll` is `motion-word-roll`.
 pub fn motion_item_name_of(slug: &str) -> String {
     let has_prefix = slug.starts_with(MOTION_ITEM_PREFIX);
     if has_prefix {
@@ -60,8 +40,6 @@ pub fn motion_item_name_of(slug: &str) -> String {
     format!("{MOTION_ITEM_PREFIX}{slug}")
 }
 
-/// Where the link back from an example's page points: the example on its
-/// docs page, as `docsAnchorPathOf` gives it.
 pub fn docs_anchor_path_of(slug: &str, anchor: &str) -> String {
     if anchor.is_empty() {
         return format!("/docs/{slug}");

@@ -1,6 +1,3 @@
-//! The time of the replay, as `app/_home/replay/use-replay-clock.ts` keeps
-//! it. It runs while the stage is on screen and loops at the end.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 use ndekoui_leptos::use_prefers_reduced_motion;
@@ -9,8 +6,6 @@ use ndekoui_leptos::visibility::use_in_view;
 use super::script::TOTAL_MS;
 use crate::home::frames::use_frames;
 
-/// A tab put in the background stops the frames; on its return the replay
-/// resumes, it does not jump.
 const LONGEST_FRAME_MS: f64 = 100.0;
 
 const IN_VIEW_SHARE: f64 = 0.35;
@@ -19,8 +14,6 @@ const IN_VIEW_SHARE: f64 = 0.35;
 pub struct ReplayClock {
     pub elapsed: Signal<f64>,
     pub is_playing: Signal<bool>,
-    /// With reduced motion the replay never runs: each chapter shows its
-    /// last frame.
     pub is_still: Signal<bool>,
     playing_elapsed: RwSignal<f64>,
     still_elapsed: RwSignal<f64>,

@@ -1,7 +1,3 @@
-//! The task app of the iPhone examples, as
-//! `app/docs/iphone/task-screen.tsx` draws it: a day of tasks to check off,
-//! with their progress.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -63,7 +59,6 @@ fn meta_of(task: &Task) -> String {
     format!("{project} · {due}")
 }
 
-/// `count` as a number. A day never has more than 65 535 tasks.
 fn number_of(count: usize) -> f64 {
     let short = u16::try_from(count).unwrap_or(u16::MAX);
     f64::from(short)
@@ -82,7 +77,6 @@ fn title_class_of(is_done: bool) -> String {
     TITLE.to_string()
 }
 
-/// `current` with the task in it or out of it.
 fn done_after(current: &[&'static str], task_id: &'static str, is_done: bool) -> Vec<&'static str> {
     let others = current.iter().copied().filter(|id| *id != task_id);
     let mut next: Vec<&'static str> = others.collect();

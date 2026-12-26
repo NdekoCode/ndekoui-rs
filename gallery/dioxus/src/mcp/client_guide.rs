@@ -1,6 +1,3 @@
-//! The steps of one client, as `app/mcp/_components/client-guide.tsx` draws
-//! them, with the client's own documentation linked at the top.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ArrowUpRightIcon;
 
@@ -20,7 +17,6 @@ fn inline_part_of((is_code, part): (bool, &'static str)) -> Element {
     rsx! { "{part}" }
 }
 
-/// The values to type into a client that asks for them in a form.
 #[component]
 fn ServerFields() -> Element {
     rsx! {

@@ -1,18 +1,9 @@
-//! The component catalogue as data: its categories, read from the table of
-//! component pages, the families `app/components/_catalog/families.ts` puts
-//! them in, and the line `category-intros.ts` gives each. Both galleries read
-//! this file, each over its own table.
-
 use crate::component_pages::{COMPONENT_PAGES, ComponentPage};
 
-/// A category of the catalogue, with its components.
 #[derive(Clone, Copy)]
 pub struct Category {
-    /// Its name in addresses, such as `file-upload`.
     pub slug: &'static str,
-    /// The name it shows, such as `File upload`.
     pub name: &'static str,
-    /// Its components, in catalogue order.
     pub pages: &'static [ComponentPage],
 }
 
@@ -28,7 +19,6 @@ struct CatalogFamily {
     slugs: &'static [&'static str],
 }
 
-/// A family with the categories the gallery has, at least one.
 #[derive(Clone, PartialEq)]
 pub struct PublishedFamily {
     pub name: &'static str,
@@ -124,20 +114,16 @@ fn category_of(pages: &'static [ComponentPage]) -> Category {
     }
 }
 
-/// Every category, in catalogue order. The table keeps the components of a
-/// category together.
 pub fn categories() -> Vec<Category> {
     let groups = COMPONENT_PAGES.chunk_by(is_same_category);
     groups.map(category_of).collect()
 }
 
-/// The category called `slug`, when the gallery has it.
 pub fn category_named(slug: &str) -> Option<Category> {
     let mut categories = categories().into_iter();
     categories.find(|category| category.slug == slug)
 }
 
-/// The families with a category the gallery has, in catalogue order.
 pub fn published_families() -> Vec<PublishedFamily> {
     let mut families = Vec::new();
     for family in FAMILIES {
@@ -155,18 +141,15 @@ pub fn published_families() -> Vec<PublishedFamily> {
     families
 }
 
-/// The id of a family's section, such as `data-display`.
 pub fn family_anchor_of(name: &str) -> String {
     let lowered = name.to_lowercase();
     lowered.replace(' ', "-")
 }
 
-/// How many components the catalogue has.
 pub fn component_count() -> usize {
     COMPONENT_PAGES.len()
 }
 
-/// The line under a category's name.
 pub fn category_intro_of(slug: &str) -> &'static str {
     match slug {
         "prompt" => {

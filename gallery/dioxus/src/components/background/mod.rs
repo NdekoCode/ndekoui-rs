@@ -1,7 +1,3 @@
-//! The components of the `background` category, read from the registry itself,
-//! so the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/background/background_01.rs"]
 pub mod background_01;
 #[path = "../../../../../registry/dioxus/components/background/background_02.rs"]
@@ -27,8 +23,6 @@ pub mod background_11;
 #[path = "../../../../../registry/dioxus/components/background/background_12.rs"]
 pub mod background_12;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/background/parts"]
 pub mod parts {

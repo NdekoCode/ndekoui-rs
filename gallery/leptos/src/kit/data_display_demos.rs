@@ -1,6 +1,3 @@
-//! The demos of the data display group, as
-//! `app/kit/_demos/data-display-demos.tsx` draws them in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::badge::{Badge, BadgeVariant};
@@ -122,7 +119,6 @@ fn shortcut_row_of(shortcut: &Shortcut) -> impl IntoView + use<> {
     }
 }
 
-/// Each of the seven variants, on a status it suits.
 #[component]
 pub fn BadgeDemo() -> impl IntoView {
     let badges = BADGES.iter().map(badge_of);
@@ -130,7 +126,6 @@ pub fn BadgeDemo() -> impl IntoView {
     view! { <div class="flex max-w-64 flex-wrap items-center justify-center gap-2">{badges}</div> }
 }
 
-/// Five labels, each in the colour of a theme token.
 #[component]
 pub fn ChipDemo() -> impl IntoView {
     let chips = LABELS.iter().map(chip_of);
@@ -138,7 +133,6 @@ pub fn ChipDemo() -> impl IntoView {
     view! { <div class="flex flex-wrap items-center justify-center gap-2">{chips}</div> }
 }
 
-/// Three shortcuts, each with its keys.
 #[component]
 pub fn KbdDemo() -> impl IntoView {
     let rows = SHORTCUTS.iter().map(shortcut_row_of);

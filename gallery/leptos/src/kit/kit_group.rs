@@ -1,14 +1,9 @@
-//! A group's section on the catalogue page, as `app/kit/kit-group.tsx` draws
-//! it: its heading and its line, then a tile for each primitive the registry
-//! has, in a row of six columns.
-
 use leptos::prelude::*;
 
 use super::kit_item::KitItem;
 use super::{KitGroup, KitUnit};
 use crate::registry::registry_item_of;
 
-/// The tile of `unit`, when the registry has its item.
 fn tile_of(unit: &'static KitUnit) -> Option<impl IntoView> {
     let item = registry_item_of(unit.name)?;
     let tile = view! { <KitItem item unit /> };

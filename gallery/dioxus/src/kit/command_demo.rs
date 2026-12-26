@@ -1,6 +1,3 @@
-//! The command menu's demo, as `app/kit/_demos/overlays-live.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{
     CommandIcon, FolderIcon, InboxIcon, PlusIcon, SettingsIcon, UserRoundPlusIcon,
@@ -12,12 +9,8 @@ use crate::components::ui::command::{
     CommandSeparator, CommandShortcut,
 };
 
-/// The demo's commands, which `on_run` runs.
 #[component]
-fn CommandEntries(
-    /// Runs when a command is chosen.
-    on_run: Option<EventHandler<String>>,
-) -> Element {
+fn CommandEntries(on_run: Option<EventHandler<String>>) -> Element {
     rsx! {
         CommandList {
             CommandEmpty { "No command matches your search." }
@@ -52,7 +45,6 @@ fn CommandEntries(
     }
 }
 
-/// A command menu in the page, and the same commands in a palette.
 #[component]
 pub fn CommandDemo() -> Element {
     let mut is_palette_open = use_signal(|| false);
@@ -79,7 +71,6 @@ pub fn CommandDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         CommandDemo {}

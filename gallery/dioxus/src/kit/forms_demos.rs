@@ -1,6 +1,3 @@
-//! The demos of the forms group, as `app/kit/_demos/forms-demos.tsx` draws
-//! them in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::lib::recipes::ControlSize;
@@ -13,8 +10,6 @@ const PROJECT_DESCRIPTION: &str = concat!(
     "The hero shows a live demo instead of a screenshot.",
 );
 
-/// An email field, a small search field, a large field with a value, and a
-/// disabled one.
 #[component]
 pub fn InputDemo() -> Element {
     rsx! {
@@ -44,7 +39,6 @@ pub fn InputDemo() -> Element {
     }
 }
 
-/// A project description of two lines, in a field that fits them.
 #[component]
 pub fn TextareaDemo() -> Element {
     rsx! {

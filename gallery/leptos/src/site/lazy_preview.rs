@@ -1,8 +1,3 @@
-//! A stage that draws its item only once it comes near the window, then
-//! keeps it. A page of the catalogue holds every item of a group, and a
-//! gallery is one program, so what stands far below costs nothing until it
-//! is about to show. Until then a bare box holds the stage's place.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 
@@ -10,12 +5,7 @@ use super::near_screen::use_near_screen;
 use super::preview_stage::PreviewStage;
 
 #[component]
-pub fn LazyPreview(
-    /// The stage's classes, which the box that waits for it wears too.
-    #[prop(into)]
-    class: String,
-    children: ChildrenFn,
-) -> impl IntoView {
+pub fn LazyPreview(#[prop(into)] class: String, children: ChildrenFn) -> impl IntoView {
     let region = NodeRef::<Div>::new();
     let is_near = use_near_screen(region);
     let class = StoredValue::new(class);

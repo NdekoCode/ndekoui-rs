@@ -1,7 +1,3 @@
-//! The blocks the translator ported, each read from its folder in the registry,
-//! so the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/blocks/agent_chat/agent_chat_01/mod.rs"]
 pub mod agent_chat_01;
 #[path = "../../../../../registry/dioxus/blocks/agent_chat/agent_chat_02/mod.rs"]

@@ -1,6 +1,3 @@
-//! The two lanes of ndekoui's Animated Beam page, as
-//! `app/docs/animated-beam/animated-beam-lanes.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{MonitorIcon, ServerIcon};
 

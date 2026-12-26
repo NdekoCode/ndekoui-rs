@@ -1,6 +1,3 @@
-//! The demo of chat-prompt-suggestion, as `app/kit/_demos/chat-demos.tsx`
-//! draws it in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::chat_prompt_suggestion::PromptSuggestion;
@@ -14,7 +11,6 @@ const SEARCH_SUGGESTIONS: [&str; 2] = [
 
 const SEARCH_TERM: &str = "release";
 
-/// Pills to start from, then rows that mark the typed text.
 #[component]
 pub fn PromptSuggestionDemo() -> impl IntoView {
     let pills = SUGGESTIONS.iter();
@@ -34,7 +30,6 @@ pub fn PromptSuggestionDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> AnyView {
     view! { <PromptSuggestionDemo /> }.into_any()
 }

@@ -1,6 +1,3 @@
-//! The last call to action, as `app/_home/closing-band.tsx` draws it,
-//! without its link to a repository.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ArrowRightIcon, ArrowUpRightIcon, StarIcon};
@@ -11,8 +8,6 @@ use super::tile_field::TileField;
 use crate::components::ui::button::{Button, ButtonSize};
 use crate::mcp::content::MCP_PAGE_PATH;
 
-/// The same grain wash as the hero, poured from the bottom centre of the
-/// band.
 const BAND_WASH: &str = "grain-wash pointer-events-none absolute inset-0 -z-10 [--wash-a:50%_100%] [--wash-b:50%_100%] [--wash-fade:to_top] [--wash-strength:0.5]";
 
 #[component]

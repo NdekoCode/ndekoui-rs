@@ -1,6 +1,3 @@
-//! The chapters of the replay, as under a video: each fills while it plays
-//! and jumps there on a click (`app/_home/replay/chapter-bar.tsx`).
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 

@@ -1,13 +1,9 @@
-//! The call status's demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::lib::agent_run::CallStatus;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::call_status::{CallStatusMark, call_status_word_of};
 
-/// `STATUSES`: a call's statuses, in the order the demo steps through.
 const STATUSES: [CallStatus; 5] = [
     CallStatus::Queued,
     CallStatus::Running,
@@ -16,7 +12,6 @@ const STATUSES: [CallStatus; 5] = [
     CallStatus::Failed,
 ];
 
-/// The status after `status`, from the first again after the last.
 fn next_status_of(status: CallStatus) -> CallStatus {
     let found = STATUSES.iter().position(|candidate| *candidate == status);
     let index = found.unwrap_or_default();
@@ -25,7 +20,6 @@ fn next_status_of(status: CallStatus) -> CallStatus {
     STATUSES[wrapped]
 }
 
-/// A call's mark and word, and a button that moves it to its next status.
 #[component]
 pub fn CallStatusDemo() -> Element {
     let mut status = use_signal(|| CallStatus::Queued);
@@ -52,7 +46,6 @@ pub fn CallStatusDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         CallStatusDemo {}

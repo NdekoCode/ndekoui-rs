@@ -1,6 +1,3 @@
-//! The dialog's demo, as `app/kit/_demos/overlays-live.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::UserRoundPlusIcon;
 
@@ -16,7 +13,6 @@ use crate::components::ui::label::Label;
 use crate::components::ui::switch::Switch;
 use crate::components::ui::textarea::Textarea;
 
-/// An invitation to a workspace, with an optional personal note.
 #[component]
 pub fn DialogDemo() -> impl IntoView {
     let has_note = RwSignal::new(false);
@@ -65,7 +61,6 @@ pub fn DialogDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <DialogDemo /> }.into_any()
 }

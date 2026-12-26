@@ -1,5 +1,3 @@
-//! Ways to share a page, in a drawer that comes up from the bottom.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{Icon, IconProps, LinkIcon, MailIcon, MessageCircleIcon, Share2Icon};
 

@@ -1,6 +1,3 @@
-//! The trip planner of ndekoui's Image Tabs page, as
-//! `app/docs/image-tabs/image-tabs-features.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::image_tabs::{

@@ -1,6 +1,3 @@
-//! The spaced week of ndekoui's Carousel page, as
-//! `app/docs/carousel/carousel-spacing.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::carousel::{

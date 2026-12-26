@@ -1,5 +1,3 @@
-//! The parts of ndekoui's site that frame the gallery's pages.
-
 pub mod bundle_tiles;
 #[path = "../../shared/catalogue.rs"]
 pub mod catalogue;

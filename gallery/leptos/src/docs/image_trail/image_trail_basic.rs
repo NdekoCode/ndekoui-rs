@@ -1,6 +1,3 @@
-//! A trail of eight scenes over the cover of a journal,
-//! as `app/docs/image-trail/image-trail-basic.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::image_trail::{ImageTrail, ImageTrailImage};

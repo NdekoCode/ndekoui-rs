@@ -1,6 +1,3 @@
-//! The button that plays an animated example again from its first frame, as
-//! `app/_site/replay-button.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::RefreshCwIcon;

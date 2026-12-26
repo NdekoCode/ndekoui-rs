@@ -1,6 +1,3 @@
-//! The workspace of ndekoui's Magnified doc page, as
-//! `app/docs/magnified-doc/magnified-doc-workspace.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CalendarIcon, FileTextIcon, HeadphonesIcon, ImageIcon, InboxIcon};
 
@@ -46,7 +43,6 @@ const PANEL_TITLE: &str = "text-foreground text-sm font-medium";
 
 const PACKING_NOTES: &str = "Two warm layers for the ridge, the evenings drop to 9 degrees. The last ferry leaves at 20:10, so dinner stays near the harbour. Bring the long lens for the dunes.";
 
-/// The track that plays.
 #[component]
 fn NowPlaying() -> Element {
     rsx! {
@@ -65,7 +61,6 @@ fn NowPlaying() -> Element {
     }
 }
 
-/// The dock of the workspace's apps.
 #[component]
 fn AppDock() -> Element {
     rsx! {
@@ -79,7 +74,6 @@ fn AppDock() -> Element {
     }
 }
 
-/// The messages of the inbox.
 #[component]
 fn Inbox() -> Element {
     rsx! {

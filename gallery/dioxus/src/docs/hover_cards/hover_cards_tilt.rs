@@ -1,5 +1,3 @@
-//! A walk whose card tilts toward the pointer.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CompassIcon;
 

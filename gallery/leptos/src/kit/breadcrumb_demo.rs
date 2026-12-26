@@ -1,6 +1,3 @@
-//! The breadcrumb's demo, as `app/kit/_demos/navigation-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::breadcrumb::{
@@ -8,7 +5,6 @@ use crate::components::ui::breadcrumb::{
     BreadcrumbSeparator,
 };
 
-/// A short trail, then a long one whose middle levels fold into an ellipsis.
 #[component]
 pub fn BreadcrumbDemo() -> impl IntoView {
     view! {

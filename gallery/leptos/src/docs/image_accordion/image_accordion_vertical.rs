@@ -1,6 +1,3 @@
-//! The rooms of a house, one above the other, as
-//! `app/docs/image-accordion/image-accordion-vertical.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::Orientation;
 

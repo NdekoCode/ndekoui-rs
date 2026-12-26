@@ -1,5 +1,3 @@
-//! One drawer that opens from the side the reader picks.
-
 use dioxus::prelude::*;
 
 use crate::components::core::directional_drawer::{

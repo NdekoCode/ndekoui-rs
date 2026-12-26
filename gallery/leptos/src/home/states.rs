@@ -1,7 +1,3 @@
-//! Components playing through their states, as `app/_home/states/` draws
-//! them: the parts the registry's own items install, each held in one state
-//! after the other.
-
 #[path = "../../../shared/home_states.rs"]
 mod data;
 mod state_tile;
@@ -39,7 +35,6 @@ const TRAY_CARD: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-fore
 const EFFORT_CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/// The pictures are inert, so nothing ever calls what they ask for.
 fn ignore<Asked: 'static>() -> Callback<Asked> {
     Callback::new(|_| {})
 }
@@ -70,7 +65,6 @@ fn approval_picture(state: Signal<ApprovalPhase>, entered_at: Signal<f64>) -> im
     }
 }
 
-/// The microphone stays off, so a simulated voice moves the orb.
 fn voice_picture(state: Signal<VoiceState>, _entered_at: Signal<f64>) -> impl IntoView {
     let microphone = use_microphone_level();
     view! {

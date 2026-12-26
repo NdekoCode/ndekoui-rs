@@ -1,11 +1,7 @@
-//! The spinner demo, as `app/kit/_demos/feedback-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::spinner::Spinner;
 
-/// A spinner alone, then one beside the words it stands for.
 #[component]
 pub fn SpinnerDemo() -> impl IntoView {
     view! {
@@ -19,7 +15,6 @@ pub fn SpinnerDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <SpinnerDemo /> }.into_any()
 }

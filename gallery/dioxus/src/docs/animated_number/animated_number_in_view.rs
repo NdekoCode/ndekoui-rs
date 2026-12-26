@@ -1,5 +1,3 @@
-//! `app/docs/animated-number/animated-number-in-view.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::SpringOptions;
 

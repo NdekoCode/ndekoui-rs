@@ -1,16 +1,11 @@
-//! The calendar's demo, as `app/kit/_demos/forms-live.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::date::{CalendarDate, use_today};
 use ndekoui_leptos::day_picker::{DateRange, DayPickerMode, DaySelection};
 
 use crate::components::ui::calendar::Calendar;
 
-/// The days the range spans after today.
 const RANGE_LENGTH_DAYS: i64 = 4;
 
-/// Today, and a range from today to four days later.
 #[component]
 fn DayPickerPair(today: CalendarDate) -> impl IntoView {
     let day = RwSignal::new(DaySelection::Single(Some(today)));
@@ -36,8 +31,6 @@ fn DayPickerPair(today: CalendarDate) -> impl IntoView {
     }
 }
 
-/// Two calendars, drawn once mounted: dates, locales and time zones differ
-/// between the prerendered page and the visitor.
 #[component]
 pub fn CalendarDemo() -> impl IntoView {
     let today = use_today();
@@ -47,7 +40,6 @@ pub fn CalendarDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <CalendarDemo /> }.into_any()
 }

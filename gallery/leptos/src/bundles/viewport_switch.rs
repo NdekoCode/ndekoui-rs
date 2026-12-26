@@ -1,6 +1,3 @@
-//! The switch that resizes a preview, and the tooltip its toolbar shares, as
-//! `app/blocks/_shared/viewport-switch.tsx` draws them.
-
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -13,7 +10,6 @@ use crate::components::ui::tooltip::{
     TooltipTrigger, TriggerRender,
 };
 
-/// The width a preview takes.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Viewport {
     #[default]
@@ -22,8 +18,6 @@ pub enum Viewport {
     Phone,
 }
 
-/// Every control of a preview toolbar shares one tooltip that glides between
-/// them.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum PreviewHint {
     Viewport(Viewport),
@@ -36,7 +30,6 @@ const VIEWPORTS: [Viewport; 3] = [Viewport::Desktop, Viewport::Tablet, Viewport:
 const ICON_TAB: &str = "group-data-[variant=segmented]/tabs-list:px-2";
 
 impl Viewport {
-    /// The value of the viewport's tab.
     fn value(self) -> &'static str {
         match self {
             Self::Desktop => "desktop",
@@ -61,8 +54,6 @@ impl Viewport {
         }
     }
 
-    /// What the viewport aims for; the current one shows the measured width
-    /// of the frame instead.
     fn target(self) -> &'static str {
         match self {
             Self::Desktop => "Full width",
@@ -71,7 +62,6 @@ impl Viewport {
         }
     }
 
-    /// The width of the frame.
     pub fn width_class(self) -> &'static str {
         match self {
             Self::Desktop => "w-full",
@@ -86,7 +76,6 @@ fn viewport_of(value: &str) -> Option<Viewport> {
     viewports.find(|viewport| viewport.value() == value)
 }
 
-/// The tab a hint trigger draws: the trigger's id becomes the tab's.
 fn tab_of(viewport: Viewport, trigger: TriggerRender) -> AnyView {
     let TriggerRender {
         id,
@@ -117,7 +106,6 @@ fn tab_of(viewport: Viewport, trigger: TriggerRender) -> AnyView {
     .into_any()
 }
 
-/// A viewport's tab, which hands its name to the toolbar's tooltip.
 #[component]
 fn ViewportTab(viewport: Viewport, hint: TooltipHandle<PreviewHint>) -> impl IntoView {
     let render = Callback::new(move |trigger: TriggerRender| tab_of(viewport, trigger));
@@ -139,7 +127,6 @@ fn ViewportTab(viewport: Viewport, hint: TooltipHandle<PreviewHint>) -> impl Int
 pub fn ViewportSwitch(
     viewport: RwSignal<Viewport>,
     hint: TooltipHandle<PreviewHint>,
-    /// What the switch is called for screen readers.
     label: String,
     class: &'static str,
 ) -> impl IntoView {
@@ -171,7 +158,6 @@ fn hint_label_of(hint: PreviewHint) -> &'static str {
     }
 }
 
-/// What follows the hint's label. `frame_width` is 0 until it is measured.
 fn hint_detail_of(hint: PreviewHint, current: Viewport, frame_width: f64) -> Option<String> {
     let viewport = match hint {
         PreviewHint::Viewport(viewport) => viewport,
@@ -187,8 +173,6 @@ fn hint_detail_of(hint: PreviewHint, current: Viewport, frame_width: f64) -> Opt
     Some(viewport.target().to_string())
 }
 
-/// The width of the current viewport is the live width of the frame, so it
-/// follows the frame while it resizes.
 #[component]
 pub fn PreviewHintTooltip(
     hint: TooltipHandle<PreviewHint>,

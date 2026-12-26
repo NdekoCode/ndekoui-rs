@@ -1,5 +1,3 @@
-//! Two projects whose due dates rise over their pictures.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CalendarIcon;
 

@@ -1,7 +1,3 @@
-//! The nested areas of ndekoui's Smooth Scroll page, as
-//! `app/docs/smooth-scroll/smooth-scroll-nested.tsx` draws them: a list and
-//! a box that keep their own wheel inside a smoothed one.
-
 use dioxus::prelude::*;
 
 use crate::components::core::smooth_scroll::SmoothScroll;

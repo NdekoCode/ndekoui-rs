@@ -1,6 +1,3 @@
-//! The templates of ndekoui's Spotlight Cards page, as
-//! `app/docs/spotlight-cards/spotlight-cards-templates.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     BellIcon, CalendarCheckIcon, GitPullRequestIcon, Icon, IconProps, InboxIcon, RocketIcon,

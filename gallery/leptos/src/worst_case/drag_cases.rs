@@ -1,9 +1,3 @@
-//! Drag with momentum under hard gestures: held in place and pulled past
-//! it, thrown past a threshold, picked up by a grip and put back, kept
-//! inside a box, thrown with nothing to stop it, and pressed on a field.
-//! The values are those of ndekoui's blocks that drag: prompt-11's deck,
-//! answer-05's swipe and agent-04's next station.
-
 use leptos::ev::PointerEvent;
 use leptos::prelude::*;
 use ndekoui_leptos::icons::GripVerticalIcon;
@@ -44,8 +38,6 @@ fn side_of(offset: f64, speed: f64) -> f64 {
     sign_of(speed)
 }
 
-/// The tilt of a card `x` pixels from where it rests, as prompt-11's
-/// `useTransform` gives it.
 fn tilt_of(x: f64) -> String {
     let share = x / EXIT_PX;
     let clamped = share.clamp(-1.0, 1.0);

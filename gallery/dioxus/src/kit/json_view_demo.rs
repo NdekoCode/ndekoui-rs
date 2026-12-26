@@ -1,12 +1,8 @@
-//! The JSON view's demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::json::JsonValue;
 
 use crate::components::ui::json_view::JsonView;
 
-/// A tool's result: `SAMPLE_RESULT`.
 fn sample_result() -> JsonValue {
     JsonValue::object([
         ("vendor", JsonValue::from("Brightmoor Supply")),
@@ -17,7 +13,6 @@ fn sample_result() -> JsonValue {
     ])
 }
 
-/// A tool's result as JSON.
 #[component]
 pub fn JsonViewDemo() -> Element {
     rsx! {
@@ -25,7 +20,6 @@ pub fn JsonViewDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         JsonViewDemo {}

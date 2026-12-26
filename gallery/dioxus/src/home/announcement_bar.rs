@@ -1,7 +1,3 @@
-//! One line of news at the top of the home page, as
-//! `app/_home/announcement-bar.tsx` draws it: above the header, across the
-//! window.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ArrowRightIcon;
 

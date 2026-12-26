@@ -1,7 +1,3 @@
-//! The three presets of ndekoui's Scroll Animation page, as
-//! `app/docs/scroll-animation/scroll-animation-presets.tsx` draws them: a
-//! text, a card and a picture that arrive one at a time.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::use_scroll_container;
 

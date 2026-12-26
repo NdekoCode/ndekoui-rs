@@ -1,6 +1,3 @@
-//! The music queue of ndekoui's Reorder List page, as
-//! `app/docs/reorder-list/reorder-list-queue.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::reorder_list::ReorderList;

@@ -1,5 +1,3 @@
-//! A book's row that grows into its long description.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{SpringOptions, Transition};
 
@@ -12,7 +10,6 @@ use crate::components::ui::scroll_area::ScrollArea;
 const COVER_ALT: &str =
     "Cover of The Quiet Mile: a round sun above two title bars, in flat shapes.";
 
-/// The cover, as an encoded SVG.
 const COVER_IMAGE: &str = "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20300'%3E%3Crect%20width%3D'200'%20height%3D'300'%20fill%3D'hsl(239%2084%25%2067%25)'%20fill-opacity%3D'0.14'%2F%3E%3Ccircle%20cx%3D'100'%20cy%3D'118'%20r%3D'42'%20fill%3D'hsl(239%2084%25%2067%25)'%2F%3E%3Crect%20x%3D'40'%20y%3D'206'%20width%3D'120'%20height%3D'12'%20rx%3D'6'%20fill%3D'hsl(239%2084%25%2067%25)'%20fill-opacity%3D'0.8'%2F%3E%3Crect%20x%3D'60'%20y%3D'230'%20width%3D'80'%20height%3D'8'%20rx%3D'4'%20fill%3D'hsl(239%2084%25%2067%25)'%20fill-opacity%3D'0.5'%2F%3E%3C%2Fsvg%3E";
 
 const TRANSITION: Transition = Transition::Spring(SpringOptions::physical(200.0, 24.0, 1.0));

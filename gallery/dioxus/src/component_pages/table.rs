@@ -1,9 +1,3 @@
-//! The page of each component the translator ported, in the order of
-//! ndekoui's catalogue, with the title and the category name that
-//! `app/components/_generated/catalog.ts` gives it, and the room that
-//! `app/components/_catalog/preview-widths.ts` gives its preview. The
-//! translator's `pages.mjs` writes this file: never edit it by hand.
-
 use dioxus::prelude::*;
 
 use super::ComponentPage;
@@ -851,8 +845,6 @@ use crate::components::voice::voice_04::Voice04;
 use crate::components::voice::voice_05::Voice05;
 use crate::kit::PreviewWidth;
 
-/// Every ported component's page, in catalogue order. Each field keeps a
-/// line of its own.
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
     ComponentPage {

@@ -1,6 +1,3 @@
-//! The preview of ndekoui's Cursor page, as `app/docs/cursor/cursor-3.tsx`
-//! draws it: a card opens under the pointer over a line of text.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::CompassIcon;
 use ndekoui_leptos::motion::{Length, SpringOptions, Target, Transition};

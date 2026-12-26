@@ -1,16 +1,3 @@
-//! Holds a region's looping animations while it is off screen, as
-//! `app/_site/use-offscreen-pause.ts` does. With an observer on the page, the
-//! browser runs a frame of main-thread work for every frame of a running
-//! animation, on screen or not. So a region off screen holds its loops: the
-//! CSS ones through `data-offscreen` (see `style/main.css`), the scripted
-//! ones by pausing them here.
-//!
-//! The region counts as on screen from 100px above the window to 100px below
-//! it, as ndekoui's `useInView(ref, { margin: '100px 0px' })` sets it, and as
-//! off screen until the observer first reports, as there too. The Web
-//! Animations API is reached through `js_sys::Reflect`, because web-sys
-//! keeps it behind its unstable APIs.
-
 use js_sys::{Array, Object};
 use leptos::html::Div;
 use leptos::prelude::*;
@@ -22,15 +9,12 @@ use super::reflect::{field_of, method_of, set_field};
 
 const VIEW_MARGIN: &str = "100px 0px";
 
-/// An intersection observer that stops watching when it is dropped.
 pub struct ViewWatch {
     observer: IntersectionObserver,
     _on_entries: Closure<dyn FnMut(Array)>,
 }
 
 impl ViewWatch {
-    /// Watches `element` until it is `margin` away from the window, and tells
-    /// `on_change` whether it is on screen, at first and at each change.
     pub fn new(
         element: &Element,
         margin: &str,
@@ -62,7 +46,6 @@ impl Drop for ViewWatch {
     }
 }
 
-/// Whether the latest entry of a report shows the region on screen.
 fn latest_intersection_of(entries: &Array) -> Option<bool> {
     let last_index = entries.length().checked_sub(1)?;
     let entry = entries.get(last_index);
@@ -70,7 +53,6 @@ fn latest_intersection_of(entries: &Array) -> Option<bool> {
     Some(entry.is_intersecting())
 }
 
-/// Whether `animation` is a `CSSAnimation`: the stylesheet holds those.
 fn is_css_animation(animation: &JsValue) -> bool {
     let window = window();
     let Some(constructor) = field_of(&window, "CSSAnimation") else {
@@ -83,7 +65,6 @@ fn is_css_animation(animation: &JsValue) -> bool {
     prototype.is_prototype_of(animation)
 }
 
-/// `animation.effect.getComputedTiming().iterations`, when it has an effect.
 fn iterations_of(animation: &JsValue) -> Option<f64> {
     let effect = field_of(animation, "effect")?;
     let computed_timing = method_of(&effect, "getComputedTiming")?;
@@ -97,7 +78,6 @@ fn play_state_of(animation: &JsValue) -> Option<String> {
     play_state.as_string()
 }
 
-/// An endless animation started from script, running now.
 fn is_scripted_loop(animation: &JsValue) -> bool {
     if is_css_animation(animation) {
         return false;
@@ -109,7 +89,6 @@ fn is_scripted_loop(animation: &JsValue) -> bool {
     is_endless && is_running
 }
 
-/// The scripted loops running in `element` and in what it holds.
 fn scripted_loops_of(element: &Element) -> Option<Vec<JsValue>> {
     let get_animations = method_of(element, "getAnimations")?;
     let options = Object::new();
@@ -127,8 +106,6 @@ fn call_method(target: &JsValue, name: &str) {
     let _ = method.call0(target);
 }
 
-/// Plays again the loops held off screen that nothing else paused or ended
-/// since.
 fn resume_held(held: StoredValue<Vec<JsValue>, LocalStorage>) {
     let animations = held.try_update_value(std::mem::take);
     let animations = animations.unwrap_or_default();
@@ -141,8 +118,6 @@ fn resume_held(held: StoredValue<Vec<JsValue>, LocalStorage>) {
     }
 }
 
-/// Watches whether `region` is on screen, holds its scripted loops while it
-/// is not, and tells whether it is.
 pub fn use_offscreen_pause(region: NodeRef<Div>) -> RwSignal<bool> {
     let is_in_view = RwSignal::new(false);
 
@@ -154,8 +129,6 @@ pub fn use_offscreen_pause(region: NodeRef<Div>) -> RwSignal<bool> {
         let Some(watch) = ViewWatch::new(&element, VIEW_MARGIN, report) else {
             return;
         };
-        // Kept until this effect runs again or goes away: the watch is then
-        // dropped, which stops it.
         let _ = StoredValue::new_local(watch);
     });
 
@@ -180,8 +153,6 @@ pub fn use_offscreen_pause(region: NodeRef<Div>) -> RwSignal<bool> {
     is_in_view
 }
 
-/// The attribute the stylesheet reads: present while the region is off
-/// screen.
 pub fn offscreen_attribute_of(is_in_view: bool) -> Option<&'static str> {
     if is_in_view {
         return None;

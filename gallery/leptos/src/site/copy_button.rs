@@ -1,6 +1,3 @@
-//! A button that copies a text and says so, as `app/_site/copy-button.tsx`
-//! draws it: for a moment, the copy icon gives way to a check.
-
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -13,8 +10,6 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const COPIED_DURATION: Duration = Duration::from_millis(1600);
 
-/// The two icons share one place. The one that leaves shrinks and blurs as
-/// the other grows in; with reduced motion they only fade.
 const ICON: &str = "col-start-1 row-start-1 flex transition-[opacity,scale,filter] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-opacity";
 
 const ICON_HIDDEN: &str = "opacity-0 motion-safe:scale-60 motion-safe:blur-[2px]";
@@ -46,12 +41,8 @@ fn clear_timer(reset_timer: StoredValue<Option<TimeoutHandle>>) {
 
 #[component]
 pub fn CopyButton(
-    /// The text the button copies.
-    #[prop(into)]
-    value: Signal<String>,
-    /// What the button is called for screen readers.
-    #[prop(into)]
-    label: Signal<String>,
+    #[prop(into)] value: Signal<String>,
+    #[prop(into)] label: Signal<String>,
 ) -> impl IntoView {
     let has_copied = RwSignal::new(false);
     let reset_timer = StoredValue::new(None::<TimeoutHandle>);

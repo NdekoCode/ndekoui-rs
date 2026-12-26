@@ -1,8 +1,3 @@
-//! One giant line that runs with the scroll, as `app/_home/editor-marquee.tsx`
-//! and `components/core/scroll-text-marquee.tsx` draw it: what an editor does
-//! with the library, and the editors that do it. Scrolling speeds the line
-//! up, and scrolling back turns it round.
-
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -12,33 +7,25 @@ use ndekoui_leptos::visibility::use_in_view;
 use super::frames::use_frames;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 
-/// How far the line runs at rest, in pixels per second.
 const SPEED: f64 = 48.0;
 
-/// At 1000px of scroll per second, the text runs this many times faster
-/// than at rest.
 const BOOST_PER_1000_PX: f64 = 4.0;
 
 const SPRING_STIFFNESS: f64 = 400.0;
 
 const SPRING_DAMPING: f64 = 50.0;
 
-/// The longest step of the line, in seconds: a tab put in the background
-/// stops the frames, and on its return the line resumes, it does not jump.
 const LONGEST_STEP: f64 = 0.04;
 
-/// The spring moves in small steps, so a slow frame never upsets it.
 const SPRING_STEPS: u32 = 5;
 
 const COPIES: usize = 3;
 
 const TILE: &str = "relative mx-[0.12em] inline-flex size-[0.8em] items-center justify-center rounded-[0.22em] bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--tile)_82%,white),var(--tile))] align-[-0.08em] shadow-[inset_0_1px_0_rgb(255_255_255/0.25),inset_0_0_0_1px_rgb(255_255_255/0.08),0_0.08em_0.2em_rgb(0_0_0/0.35)]";
 
-/// The line's place, and the page's scroll speed as a spring follows it.
 #[derive(Clone, Copy)]
 struct Run {
     offset: f64,
-    /// -1 towards the left, 1 towards the right.
     direction: f64,
     scroll_y: f64,
     velocity: f64,
@@ -78,7 +65,6 @@ impl Run {
     }
 }
 
-/// The line starts again each time one copy has gone by.
 fn transform_of(offset: f64, copy_width: f64) -> String {
     if copy_width <= 0.0 {
         return "translateX(0px)".to_string();
@@ -92,14 +78,8 @@ fn scroll_y() -> f64 {
     window().scroll_y().unwrap_or_default()
 }
 
-/// An editor's mark on a tile in its own colour, set in the line of text
-/// like an app icon among letters.
 #[component]
-fn EditorTile(
-    mark: BrandSlug,
-    /// How the tile sits in the line: a small turn and a nudge up or down.
-    pose: &'static str,
-) -> impl IntoView {
+fn EditorTile(mark: BrandSlug, pose: &'static str) -> impl IntoView {
     let style = format!("--tile:{}", mark.brand().hex);
     let classes = cn(&[TILE, pose]);
     view! {

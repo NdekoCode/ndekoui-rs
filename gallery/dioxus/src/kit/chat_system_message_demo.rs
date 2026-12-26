@@ -1,13 +1,9 @@
-//! The demo of `chat-system-message`, as `app/kit/_demos/chat-demos.tsx`
-//! draws it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::chat_system_message::{
     SystemMessage, SystemMessageCta, SystemMessageCtaVariant, SystemMessageVariant,
 };
 
-/// A lost connection with its button, a warning and a failed reply.
 #[component]
 pub fn SystemMessageDemo() -> Element {
     let reconnect = SystemMessageCta {
@@ -37,7 +33,6 @@ pub fn SystemMessageDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> Element {
     rsx! {
         SystemMessageDemo {}

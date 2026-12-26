@@ -1,6 +1,3 @@
-//! The edits that show and hide of ndekoui's Highlighter page, as
-//! `app/docs/highlighter/highlighter-toggle.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::highlighter::{Highlighter, HighlighterAction, HighlighterTone};

@@ -1,7 +1,3 @@
-//! The components of the `checkbox` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_01.rs"]
 pub mod checkbox_01;
 #[path = "../../../../../registry/leptos/components/checkbox/checkbox_02.rs"]

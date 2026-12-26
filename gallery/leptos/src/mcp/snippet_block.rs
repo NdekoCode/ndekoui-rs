@@ -1,6 +1,3 @@
-//! Code to paste, as `app/mcp/_components/snippet-block.tsx` draws it: the
-//! docs code surface, with the file or place the snippet belongs to above it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::highlight::highlighted_html;
 

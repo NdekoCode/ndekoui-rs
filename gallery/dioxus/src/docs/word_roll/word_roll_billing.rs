@@ -1,7 +1,3 @@
-//! The billing period switch of ndekoui's Word Roll page, as
-//! `app/docs/word-roll/word-roll-billing.tsx` draws it: a plan whose monthly
-//! figure and billing note roll as the period changes.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::number_format::{Currency, NumberFormatOptions, NumberStyle};
 
@@ -13,11 +9,8 @@ const MONTHLY: &str = "monthly";
 
 const YEARLY: &str = "yearly";
 
-/// The billing periods, in the order the note follows.
 const BILLINGS: [&str; 2] = [MONTHLY, YEARLY];
 
-/// What the plan costs each month over a billing period, and how it is
-/// billed.
 struct BillingPlan {
     monthly_figure: u32,
     note: &'static str,
@@ -33,8 +26,6 @@ const YEARLY_PLAN: BillingPlan = BillingPlan {
     note: "Billed $144 once a year",
 };
 
-/// Whole dollars, as `{ style: 'currency', currency: 'USD',
-/// maximumFractionDigits: 0 }`.
 const PRICE_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     maximum_fraction_digits: Some(0),
@@ -52,7 +43,6 @@ fn plan_of(billing: &str) -> &'static BillingPlan {
     &MONTHLY_PLAN
 }
 
-/// The billing period's place in `BILLINGS`, as `indexOf` gives it.
 fn billing_order_of(billing: &str) -> f64 {
     let mut order = 0.0;
     for known in BILLINGS {

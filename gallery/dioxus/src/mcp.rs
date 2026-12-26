@@ -1,7 +1,3 @@
-//! The page that connects an editor to the MCP server, as
-//! `app/mcp/connect/page.tsx` lays it out: the clients to pick, the steps of
-//! the chosen one, the tools the server gives, examples and questions.
-
 mod client_choice;
 mod client_guide;
 mod client_mark;
@@ -27,7 +23,6 @@ use crate::site::copy_field::CopyField;
 
 const PAGE_TITLE: &str = "MCP server for Leptos and Dioxus components - ndekoui";
 
-/// The buttons that pick a client and bring its steps into view.
 #[component]
 fn HeroActions(chosen: Signal<&'static str>) -> Element {
     let featured = CLIENTS.iter().filter(|client| client.is_featured);
@@ -98,8 +93,6 @@ fn client_panel_of(client: &'static Client) -> Element {
     }
 }
 
-/// The client list on one side and the steps of the chosen client on the
-/// other; the steps resize in place.
 #[component]
 fn SetupTabs(chosen: Signal<&'static str>) -> Element {
     let mut chosen = chosen;

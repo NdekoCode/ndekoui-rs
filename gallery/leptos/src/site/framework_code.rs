@@ -1,7 +1,3 @@
-//! The code of an item or of a docs file, in Leptos or in Dioxus. It comes
-//! from the site when it is first shown, as ndekoui's `code-dialog.tsx`
-//! loads it: a skeleton stands in for it, and a failure offers to try again.
-
 use leptos::either::EitherOf3;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
@@ -23,7 +19,6 @@ const SKELETON_LINES: [&str; 6] = [
     "h-3 bg-white/10 w-2/5",
 ];
 
-/// The text at `address`, or `None` when the site does not give it.
 async fn text_at(address: &str) -> Option<String> {
     let answer = JsFuture::from(window().fetch_with_str(address)).await;
     let answer = answer.ok()?;
@@ -68,7 +63,6 @@ fn CodeError(on_retry: Callback<()>) -> impl IntoView {
     }
 }
 
-/// The code in one framework: its skeleton, its files, or its error.
 #[component]
 fn LoadedCode(
     source: CodeSource,
@@ -84,20 +78,16 @@ fn LoadedCode(
     }
 }
 
-/// The tabs that choose a framework, over the code in it.
 #[component]
 pub fn FrameworkCode(
     source: CodeSource,
-    /// Draws the files on their surface.
     draw: fn(Vec<CodeFile>) -> AnyView,
-    /// The surface the code sits on.
     surface: &'static str,
 ) -> impl IntoView {
     let chosen = RwSignal::new(DRAWN_WITH);
     let attempt = RwSignal::new(0_u32);
     let retry = Callback::new(move |()| attempt.update(|count| *count += 1));
     let choose = move |framework: Framework| chosen.set(framework);
-    // A choice or a new try starts over, so no late answer lands in its place.
     let code = move || {
         attempt.track();
         let framework = chosen.get();

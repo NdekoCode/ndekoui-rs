@@ -1,31 +1,20 @@
-//! Where the site finds the Rust code it shows, in either framework, and how
-//! it reads the answer. `cargo xtask build-site` puts the files at these
-//! addresses. Both galleries read this file.
-
 use serde_json::Value;
 
 use super::frameworks::Framework;
 
-/// What a code panel shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CodeSource {
-    /// The files of the registry item of this name, such as `button-01`.
     Item(&'static str),
-    /// One file of the documentation, such as `core/accordion.rs`.
     Docs(&'static str),
 }
 
-/// One Rust file of an item.
 #[derive(Clone, PartialEq, Eq)]
 pub struct CodeFile {
-    /// Where a project gets it, such as `src/components/ui/button.rs`.
     pub label: String,
-    /// What it holds.
     pub source: String,
 }
 
 impl CodeSource {
-    /// The address of the code, on the site itself.
     pub fn address(self, framework: Framework) -> String {
         let folder = framework.slug();
         match self {
@@ -34,8 +23,6 @@ impl CodeSource {
         }
     }
 
-    /// The Rust files in the answer of that address, or `None` when the
-    /// answer is something else.
     pub fn files_in(self, answer: String) -> Option<Vec<CodeFile>> {
         match self {
             Self::Item(_) => item_files_in(&answer),
@@ -61,8 +48,6 @@ fn item_files_in(answer: &str) -> Option<Vec<CodeFile>> {
     Some(files.collect())
 }
 
-/// Some hosts answer a missing address with the site's own page, which is
-/// not Rust.
 fn docs_file_in(file: &str, answer: String) -> Option<Vec<CodeFile>> {
     let is_page = answer.trim_start().starts_with("<!");
     if is_page {

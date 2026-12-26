@@ -1,5 +1,3 @@
-//! `app/docs/text-roll/text-roll-custom-transition-delay.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{CubicBezier, Look, Transition};
 

@@ -1,5 +1,3 @@
-//! A dialog that rises in and sinks away.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{Target, Transition};
 

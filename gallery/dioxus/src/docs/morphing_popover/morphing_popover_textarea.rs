@@ -1,6 +1,3 @@
-//! A button that grows into a note, its label turning into the note's
-//! placeholder.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ArrowLeftIcon;
 use ndekoui_dioxus::motion::{MorphOptions, Transition, use_morph};
@@ -10,7 +7,6 @@ use crate::components::core::morphing_popover::{
 };
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};
 
-/// The trigger's label turns into the placeholder.
 const LABEL: &str = "popover-label";
 
 const TRANSITION: Transition = Transition::spring(0.3, 0.05);

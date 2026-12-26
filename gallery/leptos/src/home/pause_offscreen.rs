@@ -1,6 +1,3 @@
-//! A region of a page whose looping animations hold still while it is off
-//! screen, as `app/_site/pause-offscreen.tsx` draws it.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 

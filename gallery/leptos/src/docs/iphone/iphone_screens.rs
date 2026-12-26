@@ -1,7 +1,3 @@
-//! The wallpapers of ndekoui's iPhone page, as
-//! `app/docs/iphone/iphone-screens.tsx` draws them: a lock screen whose
-//! picture fades into the next one.
-
 #[path = "lock_screen.rs"]
 pub mod lock_screen;
 

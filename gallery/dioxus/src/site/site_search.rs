@@ -1,8 +1,3 @@
-//! The search of the site, as `app/_site/site-search` draws it: a field in
-//! the bar, or its icon on a narrow screen, that opens a palette over the
-//! page. ⌘K or Ctrl+K opens and closes it from anywhere, and `/` opens it
-//! while nothing is being typed.
-
 mod recent_searches;
 #[path = "../../../shared/site_search/search_copy.rs"]
 mod search_copy;
@@ -29,9 +24,6 @@ use self::search_palette::SearchPalette;
 use self::search_trigger::{SearchField, SearchIconButton};
 use super::page_events::use_page_events;
 
-/// Sends `toggle` on ⌘K or Ctrl+K, and `open` on `/` while nothing is being
-/// typed, and keeps the browser from acting on them, until it receives
-/// `null`.
 const SHORTCUT_WATCH: &str = r#"
 const fields = "input, textarea, select";
 function isTypingTarget(target) {
@@ -84,8 +76,6 @@ enum Shortcut {
 pub fn SiteSearch() -> Element {
     let mut is_open = use_signal(|| false);
     let mut recent_searches = use_signal(Vec::new);
-    // Read before the palette opens, so the recent searches come first in
-    // its list from the start.
     use_future(move || async move {
         let stored = read_recent_searches().await;
         recent_searches.set(stored);
@@ -95,8 +85,6 @@ pub fn SiteSearch() -> Element {
         Shortcut::Open => is_open.set(true),
     });
     let open_search = move |()| is_open.set(true);
-    // The palette leaves the page as it closes, so the search, which stays,
-    // opens the page.
     let open_href = move |(query, href): (String, String)| {
         let kept = recent_with(&query, &recent_searches.peek());
         recent_searches.set(kept.clone());

@@ -1,6 +1,3 @@
-//! The live region's demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
@@ -12,7 +9,6 @@ const ANNOUNCEMENTS: [&str; 3] = [
     "Two requests wait for you",
 ];
 
-/// The announcement after `current`, from the first again after the last.
 fn next_index_of(current: Option<usize>) -> usize {
     let Some(current) = current else {
         return 0;
@@ -28,8 +24,6 @@ fn message_of(index: Option<usize>) -> String {
     ANNOUNCEMENTS[index].to_string()
 }
 
-/// A button that announces the next change, and the line screen readers
-/// hear, shown for sighted readers too.
 #[component]
 pub fn LiveRegionDemo() -> Element {
     let mut index = use_signal(|| None::<usize>);
@@ -58,7 +52,6 @@ pub fn LiveRegionDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         LiveRegionDemo {}

@@ -1,7 +1,3 @@
-//! The menu bar of ndekoui's Scroll Progress page, as
-//! `app/docs/scroll-progress/scroll-progress-basic-2.tsx` draws it: the bar
-//! fills behind the links of an article.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::use_scroll_container;
 

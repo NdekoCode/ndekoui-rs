@@ -1,7 +1,3 @@
-//! The paragraph of ndekoui's Scroll Text page, as
-//! `app/docs/scroll-text/scroll-text-word.tsx` draws it: it lights up one
-//! word after the other.
-
 use leptos::prelude::*;
 
 use crate::components::core::scroll_text::ScrollText;

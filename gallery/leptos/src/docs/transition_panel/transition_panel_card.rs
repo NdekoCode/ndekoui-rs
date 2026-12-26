@@ -1,6 +1,3 @@
-//! Four features in a card, sliding by the way the reader goes while the
-//! card follows their height.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{
     CubicBezier, Length, MeasuredSize, SpringOptions, Target, Transition, use_measured_size,
@@ -41,7 +38,6 @@ const FEATURES: [Feature; 4] = [
 
 const LAST_INDEX: usize = FEATURES.len() - 1;
 
-/// The way the reader goes through the features.
 #[derive(Clone, Copy, PartialEq)]
 enum Direction {
     Forward,

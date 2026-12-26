@@ -1,6 +1,3 @@
-//! The home screen of ndekoui's Swap Grid page, as
-//! `app/docs/swap-grid/swap-grid-shortcuts.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{
     CalendarIcon, FileTextIcon, Icon, IconProps, InboxIcon, SearchIcon, SettingsIcon, UsersIcon,

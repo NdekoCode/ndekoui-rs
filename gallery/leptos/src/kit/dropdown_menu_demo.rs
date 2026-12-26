@@ -1,6 +1,3 @@
-//! The dropdown menu's demo, as `DropdownMenuDemo` in
-//! `app/kit/_demos/actions-demos.tsx` draws it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{CopyIcon, EllipsisIcon, LinkIcon, PencilIcon, TrashIcon};
 
@@ -12,8 +9,6 @@ use crate::components::ui::dropdown_menu::{
     DropdownMenuSubTrigger, DropdownMenuTrigger,
 };
 
-/// A project's actions behind an icon button: plain items, a submenu, a
-/// setting, a choice of order and a destructive action.
 #[component]
 pub fn DropdownMenuDemo() -> impl IntoView {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Icon);
@@ -65,7 +60,6 @@ pub fn DropdownMenuDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo on its tile and its page.
 pub fn render() -> AnyView {
     view! { <DropdownMenuDemo /> }.into_any()
 }

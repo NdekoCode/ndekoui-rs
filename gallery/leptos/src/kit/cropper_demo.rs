@@ -1,6 +1,3 @@
-//! The demo of cropper, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
@@ -20,7 +17,6 @@ pub fn CropperDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> AnyView {
     view! { <CropperDemo /> }.into_any()
 }

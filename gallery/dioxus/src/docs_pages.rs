@@ -1,9 +1,3 @@
-//! The documentation, at `/docs`, `/docs/installation` and `/docs/<slug>`,
-//! as ndekoui's `app/docs` draws it. The pages are data that
-//! tools/docs/convert.mjs writes from ndekoui's, for both galleries. A page
-//! joins the navigation once its component and one of its examples are in
-//! the gallery.
-
 mod blocks;
 mod code;
 #[path = "../../docs/content.rs"]
@@ -21,7 +15,6 @@ pub use self::layout::DocsLayout;
 
 use self::content::ByFlavour;
 
-/// The side of a page's data that is about Dioxus.
 fn of_this_gallery<T: Copy>(sides: &ByFlavour<T>) -> T {
     sides.dioxus
 }

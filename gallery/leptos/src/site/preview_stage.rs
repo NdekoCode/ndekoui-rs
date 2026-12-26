@@ -1,12 +1,3 @@
-//! The stage an item stands on, as `app/_site/preview-stage.tsx` sets it:
-//! the item is centred on first paint, then its top edge is anchored, so an
-//! item that grows or shrinks extends downwards instead of re-centring, and
-//! nothing above the change moves. The anchor is only recomputed when the
-//! stage changes width, because the layout of the whole row changes with it.
-//!
-//! Off screen, the stage holds the loops of its item
-//! (`site/offscreen_pause.rs`) and stops its live clocks.
-
 use std::time::Duration;
 
 use leptos::html::Div;
@@ -24,7 +15,6 @@ const STAGE: &str = "relative flex min-w-0 flex-col overflow-x-auto";
 
 const CONTENT: &str = "flex w-full justify-center-safe";
 
-/// A resize observer that stops watching when it is dropped.
 struct ResizeWatch {
     observer: ResizeObserver,
     _on_resize: Closure<dyn FnMut()>,
@@ -53,8 +43,6 @@ impl Drop for ResizeWatch {
     }
 }
 
-/// Keeps `watch` until the effect that made it runs again or goes away. The
-/// watch is then dropped, which stops it.
 fn keep_for_effect(watch: ResizeWatch) -> StoredValue<ResizeWatch, LocalStorage> {
     StoredValue::new_local(watch)
 }
@@ -73,7 +61,6 @@ fn padding_top_of(element: &HtmlElement) -> f64 {
     pixels.parse().unwrap_or(0.0)
 }
 
-/// How far below the stage's padding the centred content sits.
 fn top_offset_of(stage: &HtmlElement, content: &HtmlElement) -> f64 {
     let padding_top = padding_top_of(stage);
     let content_top = f64::from(content.offset_top());
@@ -93,8 +80,6 @@ fn margin_top_of(top_offset: Option<f64>) -> Option<String> {
     Some(format!("{offset}px"))
 }
 
-/// Anchors the content where it sits while centred. It runs a frame after
-/// the stage centres it again, once the page shows the centred layout.
 fn anchor(stage_ref: NodeRef<Div>, content_ref: NodeRef<Div>, top_offset: RwSignal<Option<f64>>) {
     let is_anchored = top_offset.get_untracked().is_some();
     if is_anchored {
@@ -113,14 +98,8 @@ fn anchor(stage_ref: NodeRef<Div>, content_ref: NodeRef<Div>, top_offset: RwSign
 #[component]
 pub fn PreviewStage(
     #[prop(optional, into)] class: String,
-    /// A stage whose height follows the window centres again when the window
-    /// changes its height.
-    #[prop(optional)]
-    recentres_on_height: bool,
-    /// For this long after it appears, the stage centres its content again
-    /// each time the content changes size.
-    #[prop(optional)]
-    settle_ms: u64,
+    #[prop(optional)] recentres_on_height: bool,
+    #[prop(optional)] settle_ms: u64,
     children: Children,
 ) -> impl IntoView {
     let stage_ref = NodeRef::<Div>::new();

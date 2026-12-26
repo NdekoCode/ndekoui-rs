@@ -1,8 +1,3 @@
-//! The page of one category, as `app/components/[category]/page.tsx` lays it
-//! out: the rail of categories, the category's name and line, then a tile
-//! for each of its components. An address such as
-//! `/components/button#button-01` lands on that component's tile.
-
 use dioxus::prelude::*;
 
 use super::catalog::{Category, categories, category_intro_of};
@@ -14,11 +9,8 @@ use crate::kit::page::count_label_of;
 use crate::site::framework_switch::FrameworkSupport;
 use crate::site::scroll::use_scroll_to_named_target;
 
-/// Where someone asks for a component that is missing.
 const SUGGEST_URL: &str = "https://github.com/ndekocode/ndekoui/issues/new";
 
-/// A link of the row of categories that a narrow screen shows in place of
-/// the rail.
 const CATEGORY_LINK: &str = "inline-flex h-7 shrink-0 items-center rounded-full px-3 text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-[current=page]:bg-foreground aria-[current=page]:font-medium aria-[current=page]:text-background";
 
 #[component]

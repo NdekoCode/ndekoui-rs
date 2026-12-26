@@ -1,6 +1,3 @@
-//! What the keys and the platform mean to the search, as
-//! `app/_site/site-search/search-shortcuts.ts` reads them.
-
 use super::search_kinds::{SEARCH_TABS, SearchTab};
 
 const APPLE_DEVICES: [&str; 4] = ["mac", "iphone", "ipad", "ipod"];
@@ -9,7 +6,6 @@ const DIGIT_CODE_PREFIX: &str = "Digit";
 
 const TAB_KEY: &str = "Tab";
 
-/// The shortcut that opens the search, as the visitor's keyboard writes it.
 pub fn shortcut_label_of(user_agent: &str) -> &'static str {
     let user_agent = user_agent.to_lowercase();
     let is_apple_device = APPLE_DEVICES
@@ -21,10 +17,8 @@ pub fn shortcut_label_of(user_agent: &str) -> &'static str {
     "Ctrl K"
 }
 
-/// A key pressed in the open search.
 pub struct KeyPress {
     pub key: String,
-    /// The physical key, such as `Digit1`.
     pub code: String,
     pub shift: bool,
     pub alt: bool,
@@ -57,8 +51,6 @@ fn numbered_tab_of(press: &KeyPress) -> Option<SearchTab> {
     SEARCH_TABS.get(index).copied()
 }
 
-/// The tab a key leads to: Tab and Shift+Tab go through the tabs, and Ctrl
-/// with a number jumps to one.
 pub fn tab_from_key(press: &KeyPress, current: SearchTab) -> Option<SearchTab> {
     let has_command = press.ctrl || press.meta;
     let has_modifier = press.alt || has_command;

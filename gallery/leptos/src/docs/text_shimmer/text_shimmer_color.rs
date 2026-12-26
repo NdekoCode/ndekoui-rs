@@ -1,5 +1,3 @@
-//! `app/docs/text-shimmer/text-shimmer-color.tsx` of ndekoui.
-
 use crate::components::core::text_shimmer::TextShimmer;
 use leptos::prelude::*;
 

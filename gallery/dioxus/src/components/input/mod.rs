@@ -1,7 +1,3 @@
-//! The components of the `input` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/input/input_01.rs"]
 pub mod input_01;
 #[path = "../../../../../registry/dioxus/components/input/input_02.rs"]
@@ -135,8 +131,6 @@ pub mod input_65;
 #[path = "../../../../../registry/dioxus/components/input/input_66.rs"]
 pub mod input_66;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/input/parts"]
 pub mod parts {

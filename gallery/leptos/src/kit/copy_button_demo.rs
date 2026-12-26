@@ -1,13 +1,9 @@
-//! The copy button's demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::copy_button::CopyButton;
 
 const INSTALL_COMMAND: &str = "npx shadcn@latest add https://ui.ndekocode.dev/r/run-01.json";
 
-/// An install command, with the button that copies it.
 #[component]
 pub fn CopyButtonDemo() -> impl IntoView {
     view! {
@@ -20,7 +16,6 @@ pub fn CopyButtonDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <CopyButtonDemo /> }.into_any()
 }

@@ -1,6 +1,3 @@
-//! The first picture of ndekoui's Safari page, a window between two phones, as
-//! `app/docs/safari/devices-hero.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::blocks::dashboards_01::Dashboards01;

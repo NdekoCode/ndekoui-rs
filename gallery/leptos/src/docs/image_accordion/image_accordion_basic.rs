@@ -1,6 +1,3 @@
-//! The stops of a trip, side by side, as
-//! `app/docs/image-accordion/image-accordion-basic.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::image_accordion::{ImageAccordion, ImageAccordionItem};

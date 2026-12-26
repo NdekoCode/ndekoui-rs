@@ -1,11 +1,8 @@
-//! The wash demo, as `app/kit/_demos/wash-demo.tsx` draws it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::switch::Switch;
 use crate::components::ui::wash::{Wash, WashShape};
 
-/// The words after the agent's name.
 fn run_word_of(is_running: bool) -> &'static str {
     if is_running {
         return "is running";
@@ -13,8 +10,6 @@ fn run_word_of(is_running: bool) -> &'static str {
     "is idle"
 }
 
-/// The featured card of a pricing table, then a bar whose wash follows a
-/// switch.
 #[component]
 pub fn WashDemo() -> Element {
     let mut is_running = use_signal(|| true);
@@ -48,7 +43,6 @@ pub fn WashDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         WashDemo {}

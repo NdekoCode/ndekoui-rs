@@ -1,6 +1,3 @@
-//! ndekoui's core components, read from the registry itself, so the gallery
-//! shows the very code that `cargo ndekoui add` copies into a project.
-
 #[path = "../../../../../registry/dioxus/core/accordion.rs"]
 pub mod accordion;
 #[path = "../../../../../registry/dioxus/core/android.rs"]

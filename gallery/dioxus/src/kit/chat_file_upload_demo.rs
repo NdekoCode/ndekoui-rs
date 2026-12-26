@@ -1,6 +1,3 @@
-//! The demo of chat-file-upload, as `app/kit/_demos/chat-live.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::file_drop::FileData;
 use ndekoui_dioxus::icons::{FileIcon, PaperclipIcon, UploadCloudIcon};
@@ -12,7 +9,6 @@ const BYTES_PER_KILOBYTE: f64 = 1024.0;
 
 const BYTES_PER_MEGABYTE: f64 = BYTES_PER_KILOBYTE * 1024.0;
 
-/// A file the demo lists once it is added.
 #[derive(Clone, PartialEq)]
 struct AttachedFile {
     id: String,
@@ -20,8 +16,6 @@ struct AttachedFile {
     size: f64,
 }
 
-/// The size of a file in KB, or in MB with one decimal from 1 MB, rounded
-/// half up as JavaScript's `toFixed` rounds it.
 fn size_label_of(bytes: f64) -> String {
     let is_large = bytes >= BYTES_PER_MEGABYTE;
     if is_large {
@@ -44,8 +38,6 @@ fn attached_file_of(file: &FileData, position: usize) -> AttachedFile {
     }
 }
 
-/// A trigger for the file picker, the files added so far, and the layer a
-/// drag of files shows over the page.
 #[component]
 pub fn FileUploadDemo() -> Element {
     let mut files = use_signal(Vec::<AttachedFile>::new);
@@ -97,7 +89,6 @@ pub fn FileUploadDemo() -> Element {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> Element {
     rsx! {
         FileUploadDemo {}

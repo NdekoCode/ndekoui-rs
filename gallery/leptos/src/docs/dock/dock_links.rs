@@ -1,6 +1,3 @@
-//! The dock of links of ndekoui's Dock page, as
-//! `app/docs/dock/dock-links.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     CalendarIcon, FolderIcon, HomeIcon, Icon, IconProps, InboxIcon, SearchIcon, SettingsIcon,

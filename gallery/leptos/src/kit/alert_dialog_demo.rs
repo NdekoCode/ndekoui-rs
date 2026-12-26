@@ -1,6 +1,3 @@
-//! The alert dialog's demo, as `app/kit/_demos/overlays-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::TrashIcon;
 
@@ -10,7 +7,6 @@ use crate::components::ui::alert_dialog::{
 };
 use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
 
-/// A project that asks before it is deleted.
 #[component]
 pub fn AlertDialogDemo() -> impl IntoView {
     let trigger_class = button_variants(ButtonVariant::Outline, ButtonSize::Default);
@@ -38,7 +34,6 @@ pub fn AlertDialogDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <AlertDialogDemo /> }.into_any()
 }

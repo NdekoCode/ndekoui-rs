@@ -1,7 +1,3 @@
-//! The components of the `tooltip` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/tooltip/tooltip_01.rs"]
 pub mod tooltip_01;
 #[path = "../../../../../registry/dioxus/components/tooltip/tooltip_02.rs"]

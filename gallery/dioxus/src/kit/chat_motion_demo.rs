@@ -1,6 +1,3 @@
-//! The live demo of `chat-motion`, as `app/kit/_demos/chat-live.tsx` draws
-//! it in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CheckIcon, PlusIcon};
 use ndekoui_dioxus::use_id;
@@ -29,8 +26,6 @@ fn fold_label_of(is_open: bool) -> &'static str {
     "Show the sources"
 }
 
-/// A follow button whose label swaps, and a list of sources that folds
-/// open under its toggle.
 #[component]
 pub fn ChatMotionDemo() -> Element {
     let fold_id = use_id();
@@ -89,7 +84,6 @@ pub fn ChatMotionDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> Element {
     rsx! {
         ChatMotionDemo {}

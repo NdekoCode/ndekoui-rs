@@ -1,5 +1,3 @@
-//! Two guides that a line outlines under the pointer.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::BookOpenIcon;
 

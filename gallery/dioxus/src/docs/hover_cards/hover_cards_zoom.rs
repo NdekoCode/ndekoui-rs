@@ -1,5 +1,3 @@
-//! Two articles whose pictures grow a little under the pointer.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ClockIcon;
 

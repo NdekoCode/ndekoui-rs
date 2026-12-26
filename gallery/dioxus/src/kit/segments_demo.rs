@@ -1,10 +1,7 @@
-//! The segments' demo, as `app/kit/_demos/ai-live.tsx` draws it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::segments::{Segment, Segments};
 
-/// `VIEWS`: the ways to show a list.
 fn views() -> Vec<Segment> {
     vec![
         Segment::new("list", "List"),
@@ -13,7 +10,6 @@ fn views() -> Vec<Segment> {
     ]
 }
 
-/// A view switch: list, bars or change.
 #[component]
 pub fn SegmentsDemo() -> Element {
     let mut view = use_signal(|| "list".to_string());
@@ -30,7 +26,6 @@ pub fn SegmentsDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         SegmentsDemo {}

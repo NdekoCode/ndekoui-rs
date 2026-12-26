@@ -1,7 +1,3 @@
-//! The price with a plan switch of ndekoui's Motion Number page, as
-//! `app/docs/motion-number/motion-number-price.tsx` draws it: a plan price
-//! that rolls between a monthly and a yearly figure.
-
 use leptos::prelude::*;
 use ndekoui_leptos::number_format::{Currency, NumberFormatOptions, NumberStyle};
 
@@ -12,7 +8,6 @@ const MONTHLY: &str = "monthly";
 
 const YEARLY: &str = "yearly";
 
-/// What the plan costs over a billing period, and a line about it.
 struct BillingPlan {
     price: u32,
     period: &'static str,
@@ -31,8 +26,6 @@ const YEARLY_PLAN: BillingPlan = BillingPlan {
     note: "Two months free compared with monthly billing",
 };
 
-/// Whole dollars, as `{ style: 'currency', currency: 'USD',
-/// maximumFractionDigits: 0 }`.
 const PRICE_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     maximum_fraction_digits: Some(0),

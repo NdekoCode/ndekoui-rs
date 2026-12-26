@@ -1,5 +1,3 @@
-//! `app/docs/animated-number/animated-number-basic.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::StarIcon;
 use ndekoui_leptos::motion::SpringOptions;

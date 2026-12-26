@@ -1,6 +1,3 @@
-//! The segmented control of ndekoui's Animated Background page, as
-//! `app/docs/animated-background/segmented-control.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{CubicBezier, Transition};
 

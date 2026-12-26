@@ -1,7 +1,3 @@
-//! Live components on a surface that wears a theme, as `theme-preview.tsx`
-//! draws them. Its props are plain names, so a slider step that does not
-//! change them leaves the components alone.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
@@ -10,13 +6,7 @@ use super::preview_parts::{PreviewButtons, PreviewComposer, PreviewSide, Preview
 use crate::site::theme_switch::ThemeSwitch;
 
 #[component]
-pub fn ThemePreview(
-    /// The `data-theme` scope that recolours the surface. Nothing else on
-    /// the page changes colour.
-    scope: &'static str,
-    name: &'static str,
-    class: &'static str,
-) -> Element {
+pub fn ThemePreview(scope: &'static str, name: &'static str, class: &'static str) -> Element {
     let classes = cn(&[
         "bg-foreground/[0.025] flex flex-col rounded-2xl p-1.5",
         class,

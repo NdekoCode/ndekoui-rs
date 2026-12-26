@@ -1,5 +1,3 @@
-//! `app/docs/text-shimmer-wave/text-shimmer-wave-color.tsx` of ndekoui.
-
 use crate::components::core::text_shimmer_wave::TextShimmerWave;
 use dioxus::prelude::*;
 

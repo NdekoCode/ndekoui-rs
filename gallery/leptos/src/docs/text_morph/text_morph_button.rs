@@ -1,5 +1,3 @@
-//! `app/docs/text-morph/text-morph-button.tsx` of ndekoui.
-
 use crate::components::core::text_morph::TextMorph;
 use crate::components::ui::button::{Button, ButtonSize};
 use leptos::prelude::*;

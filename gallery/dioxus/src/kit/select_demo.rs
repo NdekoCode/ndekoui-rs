@@ -1,6 +1,3 @@
-//! The select's demo, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::field::{Field, FieldLabel};
@@ -8,7 +5,6 @@ use crate::components::ui::select::{
     ItemLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 };
 
-/// The priorities the demo offers, as label and value.
 const PRIORITIES: [(&str, &str); 4] = [
     ("Urgent", "urgent"),
     ("High", "high"),
@@ -16,7 +12,6 @@ const PRIORITIES: [(&str, &str); 4] = [
     ("Low", "low"),
 ];
 
-/// The labels the trigger shows for the priorities.
 fn priority_labels() -> Vec<ItemLabel> {
     PRIORITIES
         .iter()
@@ -24,7 +19,6 @@ fn priority_labels() -> Vec<ItemLabel> {
         .collect()
 }
 
-/// A labelled select of priorities, Medium picked.
 #[component]
 pub fn SelectDemo() -> Element {
     rsx! {
@@ -44,7 +38,6 @@ pub fn SelectDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         SelectDemo {}

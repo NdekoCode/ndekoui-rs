@@ -1,6 +1,3 @@
-//! The five actions of ndekoui's Highlighter page, as
-//! `app/docs/highlighter/highlighter-actions.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::highlighter::{Highlighter, HighlighterAction, HighlighterTone};
@@ -10,7 +7,6 @@ struct Sample {
     name: &'static str,
     tone: HighlighterTone,
     text: &'static str,
-    /// Each sample starts a little after the one above it, in seconds.
     delay: f64,
 }
 

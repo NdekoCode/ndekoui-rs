@@ -1,7 +1,3 @@
-//! One paragraph about the library, lit word by word as it scrolls through
-//! the screen, as `app/_home/statement.tsx` draws it. A page script lights
-//! the words, so scrolling asks nothing of Rust.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{CodeIcon, CommandIcon};
 
@@ -9,10 +5,6 @@ use crate::site::page_events::use_page_events;
 
 const STATEMENT_ID: &str = "home-statement";
 
-/// Lights the words of the paragraph whose id it receives, until it receives
-/// `null`. The first word lights as the paragraph's top reaches 85% of the
-/// window, and the last one as its bottom reaches 60%. With reduced motion
-/// every word stays lit.
 const LIGHT_WORDS: &str = r#"
 const startsAt = 0.85;
 const endsAt = 0.6;
@@ -116,7 +108,6 @@ fn token_view_of(token: Token) -> Element {
 #[component]
 pub fn Statement(component_phrase: String, blocks: String, templates: String) -> Element {
     let light = use_page_events(LIGHT_WORDS, |(): ()| {});
-    // Effects run once the paragraph is on the page.
     use_effect(move || {
         let _ = light.send(STATEMENT_ID);
     });

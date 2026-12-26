@@ -1,6 +1,3 @@
-//! Animated Size with worst-case content: from nothing to many lines, a word
-//! too long for its box, and a label that grows its button past the screen.
-
 use leptos::prelude::*;
 
 use super::{WorstCase, WorstCasePage, next_step_of};

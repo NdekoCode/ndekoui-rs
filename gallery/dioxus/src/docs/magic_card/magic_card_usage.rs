@@ -1,6 +1,3 @@
-//! The usage cards of ndekoui's Magic Card page, as
-//! `app/docs/magic-card/magic-card-usage.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{DatabaseIcon, Icon, IconProps, UsersIcon};
 

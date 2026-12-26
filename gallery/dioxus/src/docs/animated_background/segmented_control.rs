@@ -1,6 +1,3 @@
-//! The segmented control of ndekoui's Animated Background page, as
-//! `app/docs/animated-background/segmented-control.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{CubicBezier, Transition};
 

@@ -1,6 +1,3 @@
-//! The falling wordmarks of ndekoui's Animated Group page, as
-//! `app/docs/animated-group/animated-group-custom-variants-2.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::Transition;
 
@@ -11,7 +8,6 @@ use crate::components::core::animated_group::{
 struct Wordmark {
     name: &'static str,
     mark: &'static str,
-    /// Whether the mark is drawn twice, side by side.
     is_doubled: bool,
 }
 

@@ -1,7 +1,3 @@
-//! The components of the `prompt` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/prompt/prompt_01.rs"]
 pub mod prompt_01;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_02.rs"]
@@ -29,8 +25,6 @@ pub mod prompt_12;
 #[path = "../../../../../registry/leptos/components/prompt/prompt_13.rs"]
 pub mod prompt_13;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/prompt/parts"]
 pub mod parts {

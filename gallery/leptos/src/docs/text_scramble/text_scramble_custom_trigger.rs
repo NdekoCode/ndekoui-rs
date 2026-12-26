@@ -1,5 +1,3 @@
-//! `app/docs/text-scramble/text-scramble-custom-trigger.tsx` of ndekoui.
-
 use crate::components::core::text_scramble::{TextScramble, TextScrambleAs};
 use leptos::prelude::*;
 

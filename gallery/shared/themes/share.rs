@@ -1,6 +1,3 @@
-//! A link that carries a choice of the generator, as `theme-share.ts` writes
-//! and reads it.
-
 use super::generator::{GeneratorChoice, RADII};
 use super::neutrals::NeutralFamily;
 
@@ -19,8 +16,6 @@ fn param_of<'a>(search: &'a str, name: &str) -> Option<&'a str> {
     })
 }
 
-/// The choice of a link's query. A link only carries one when its three
-/// parts are valid. Anything else is ignored.
 pub fn choice_from_search(search: &str) -> Option<GeneratorChoice> {
     let hue: u16 = param_of(search, "hue")?.parse().ok()?;
     if hue > MAX_HUE {

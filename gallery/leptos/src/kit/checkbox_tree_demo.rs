@@ -1,6 +1,3 @@
-//! The checkbox tree's demo, as `app/kit/_demos/forms-live.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::use_id;
 
@@ -10,7 +7,6 @@ use crate::components::ui::checkbox_tree::{
 };
 use crate::components::ui::label::Label;
 
-/// The notification settings the demo lists.
 fn notifications() -> CheckboxTreeNode {
     let comments = CheckboxTreeNode::parent(
         "comments",
@@ -31,8 +27,6 @@ fn notifications() -> CheckboxTreeNode {
     )
 }
 
-/// Notification settings in a tree: ticking a parent ticks its branch, and a
-/// parent shows a dash while only some of its branch is ticked.
 #[component]
 pub fn CheckboxTreeDemo() -> impl IntoView {
     let id = use_id();
@@ -63,7 +57,6 @@ pub fn CheckboxTreeDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <CheckboxTreeDemo /> }.into_any()
 }

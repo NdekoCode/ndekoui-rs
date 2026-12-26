@@ -1,13 +1,9 @@
-//! The label's demo, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::checkbox::Checkbox;
 use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
 
-/// A label above the field it points at, and one around a checkbox.
 #[component]
 pub fn LabelDemo() -> impl IntoView {
     view! {
@@ -24,7 +20,6 @@ pub fn LabelDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <LabelDemo /> }.into_any()
 }

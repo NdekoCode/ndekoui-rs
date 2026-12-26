@@ -1,6 +1,3 @@
-//! The marked paragraph of ndekoui's Highlighter page, as
-//! `app/docs/highlighter/highlighter-paragraph.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::highlighter::{Highlighter, HighlighterAction};

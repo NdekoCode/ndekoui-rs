@@ -1,7 +1,3 @@
-//! The components of the `slider` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/slider/slider_01.rs"]
 pub mod slider_01;
 #[path = "../../../../../registry/leptos/components/slider/slider_02.rs"]
@@ -57,8 +53,6 @@ pub mod slider_26;
 #[path = "../../../../../registry/leptos/components/slider/slider_27.rs"]
 pub mod slider_27;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/slider/parts"]
 pub mod parts {

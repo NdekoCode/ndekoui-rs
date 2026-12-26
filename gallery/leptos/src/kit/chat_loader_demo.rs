@@ -1,11 +1,7 @@
-//! The demo of `chat-loader`, as `app/kit/_demos/chat-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::chat_loader::{Loader, LoaderVariant};
 
-/// Each look of the loader, with what screen readers hear.
 #[component]
 pub fn LoaderDemo() -> impl IntoView {
     view! {
@@ -21,7 +17,6 @@ pub fn LoaderDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> AnyView {
     view! { <LoaderDemo /> }.into_any()
 }

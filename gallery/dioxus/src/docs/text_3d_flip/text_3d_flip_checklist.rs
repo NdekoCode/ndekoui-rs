@@ -1,12 +1,9 @@
-//! `app/docs/text-3d-flip/text-3d-flip-checklist.tsx` of ndekoui.
-
 use crate::components::core::text_3d_flip::{
     Text3DFlip, Text3DFlipDirection, Text3DFlipStaggerFrom,
 };
 use crate::components::ui::checkbox::Checkbox;
 use dioxus::prelude::*;
 
-/// Each task's id and label.
 const TASKS: [(&str, &str); 3] = [
     ("brief", "Draft the launch brief"),
     ("pricing", "Review the pricing copy"),

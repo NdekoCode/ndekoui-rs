@@ -1,6 +1,3 @@
-//! The demo of chat-container, as `app/kit/_demos/chat-live.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::PlusIcon;
 
@@ -29,7 +26,6 @@ const NEW_TEXTS: [&str; 4] = [
     "Launch plan is attached to the project",
 ];
 
-/// The two people write in turn: every second line is the reader's.
 fn is_reader_line(index: usize) -> bool {
     index % 2 == 1
 }
@@ -71,8 +67,6 @@ fn line_row(line: ChatLine) -> impl IntoView {
     }
 }
 
-/// A short thread that follows its newest message, and a button that adds
-/// one.
 #[component]
 pub fn ChatContainerDemo() -> impl IntoView {
     let lines = RwSignal::new(seed_lines());
@@ -98,7 +92,6 @@ pub fn ChatContainerDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> AnyView {
     view! { <ChatContainerDemo /> }.into_any()
 }

@@ -1,6 +1,3 @@
-//! The client whose steps the page shows, as
-//! `app/mcp/_components/client-choice.tsx` picks it.
-
 use std::time::Duration;
 
 use leptos::prelude::*;
@@ -12,8 +9,6 @@ use web_sys::{
 
 use super::content::{SETUP_SECTION_ID, client_tab_id_of, requested_client_id};
 
-/// Leaves the browser time to place the page on arrival, which would undo
-/// the scroll to the steps.
 const ARRIVAL_DELAY: Duration = Duration::from_millis(300);
 
 fn scroll_behaviour_of(reduces_motion: bool) -> ScrollBehavior {
@@ -46,15 +41,12 @@ fn focus_tab_of(client_id: &str) {
     let _ = tab.focus_with_options(&options);
 }
 
-/// Selects a client and brings its steps into view.
 pub fn show_client(chosen: RwSignal<String>, client_id: &str, reduces_motion: bool) {
     chosen.set(client_id.to_string());
     scroll_to_steps(reduces_motion);
     focus_tab_of(client_id);
 }
 
-/// Shows the client the address names, as in `?client=cursor`, once the page
-/// has arrived.
 pub fn show_requested_client(chosen: RwSignal<String>) {
     let reduces_motion = use_prefers_reduced_motion();
     let search = window().location().search().unwrap_or_default();

@@ -1,6 +1,3 @@
-//! The install session of ndekoui's Terminal page, as
-//! `app/docs/terminal/terminal-install.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::terminal::{Terminal, TerminalLine, TerminalTone};

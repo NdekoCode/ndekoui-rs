@@ -1,11 +1,3 @@
-//! The foot of the home page, as `app/_site/site-footer.tsx` draws it: the
-//! library in a line, columns of links, the licence, the author, and the
-//! name set very large and faint.
-//!
-//! ndekoui's footer also leads to its repository, from a button beside the
-//! name and from a "Project" column. The repository of ndekoui-rs is not
-//! published yet, so both are left out and the grid has four columns.
-
 use leptos::prelude::*;
 use ndekoui_leptos::date::use_today;
 use ndekoui_leptos::icons::{
@@ -45,20 +37,14 @@ const AUTHOR_PROFILES: [ProfileLink; 3] = [
 
 const FOOTER_LINK: &str = "rounded-sm text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
-/// The negative margin gives each icon a 24px target without making the line
-/// taller than its text.
 const PROFILE_LINK: &str = "-m-1 flex rounded-sm p-1 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
-/// Where each mark sits around the wordmark: its place, its size and its
-/// turn.
 const WORDMARK_TILES: [&str; 3] = [
     "absolute drop-shadow-[0_8px_14px_rgb(0_0_0/0.5)] left-[1%] top-[-6%] size-[clamp(2.5rem,6.5vw,5rem)] -rotate-12",
     "absolute drop-shadow-[0_8px_14px_rgb(0_0_0/0.5)] right-[2%] top-[-14%] size-[clamp(2.25rem,5.5vw,4.25rem)] rotate-12",
     "absolute drop-shadow-[0_8px_14px_rgb(0_0_0/0.5)] left-[52%] top-[-10%] size-[clamp(1.75rem,3.5vw,2.75rem)] rotate-6",
 ];
 
-/// The name set very large and faint at the foot of the page, with a few
-/// marks placed around it.
 #[component]
 fn Wordmark() -> impl IntoView {
     let tile_of = |class: &'static str| view! { <NdekoUiLogo class /> };

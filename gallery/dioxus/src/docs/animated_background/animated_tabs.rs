@@ -1,6 +1,3 @@
-//! The icon tabs of ndekoui's Animated Background page, as
-//! `app/docs/animated-background/animated-tabs.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{HomeIcon, Icon, IconProps, PhoneIcon, SettingsIcon, UserIcon};
 use ndekoui_dioxus::motion::Transition;

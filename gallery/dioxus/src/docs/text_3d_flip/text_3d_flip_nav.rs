@@ -1,5 +1,3 @@
-//! `app/docs/text-3d-flip/text-3d-flip-nav.tsx` of ndekoui.
-
 use crate::components::core::text_3d_flip::Text3DFlip;
 use crate::components::ui::button::{Button, ButtonVariant};
 use dioxus::prelude::*;

@@ -1,13 +1,8 @@
-//! The demos of the actions group, as `app/kit/_demos/actions-demos.tsx`
-//! draws them in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{ArrowRightIcon, PlusIcon, SearchIcon, SettingsIcon, TrashIcon};
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// Every variant on the first row, every size on the second, and a disabled
-/// button last.
 #[component]
 pub fn ButtonDemo() -> Element {
     rsx! {

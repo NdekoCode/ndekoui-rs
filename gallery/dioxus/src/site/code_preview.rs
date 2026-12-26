@@ -1,18 +1,9 @@
-//! A dark surface that holds code, with the button that copies it, as
-//! `components/website/code-preview.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use super::copy_button::CopyButton;
 
 #[component]
-pub fn CodePreview(
-    /// The text the button copies.
-    #[props(into)]
-    code: String,
-    /// The code, drawn.
-    children: Element,
-) -> Element {
+pub fn CodePreview(#[props(into)] code: String, children: Element) -> Element {
     rsx! {
         div { class: "dark bg-card text-card-foreground hairline-ring ring-border relative rounded-xl",
             div { class: "absolute top-2 right-2 z-10",

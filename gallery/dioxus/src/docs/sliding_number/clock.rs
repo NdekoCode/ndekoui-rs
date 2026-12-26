@@ -1,5 +1,3 @@
-//! `app/docs/sliding-number/clock.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::effect::{on_cleanup, start_interval, use_cleanup_effect};
 use ndekoui_dioxus::time::{local_offset_ms, now_ms};
@@ -12,7 +10,6 @@ const SECONDS_PER_HOUR: f64 = 3600.0;
 
 const SECONDS_PER_DAY: f64 = 86_400.0;
 
-/// The whole seconds since midnight, on the local clock.
 fn second_of_day() -> f64 {
     let now = now_ms();
     let local = now + local_offset_ms(now);

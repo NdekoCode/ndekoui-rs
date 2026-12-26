@@ -1,7 +1,3 @@
-//! The slider of ndekoui's Progressive Blur page, as
-//! `app/docs/progressive-blur/progressive-blur-slider.tsx` draws it: figures
-//! blur as they reach the sides.
-
 use leptos::prelude::*;
 
 use crate::components::core::infinite_slider::InfiniteSlider;

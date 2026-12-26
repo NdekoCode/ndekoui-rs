@@ -1,6 +1,3 @@
-//! The phone of tasks of ndekoui's iPhone page, as
-//! `app/docs/iphone/iphone-tasks.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::iphone::Iphone;

@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-line.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::Look;
 

@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-per-char.tsx` of ndekoui.
-
 use crate::components::core::text_effect::{TextEffect, TextEffectPer, TextEffectPreset};
 use dioxus::prelude::*;
 

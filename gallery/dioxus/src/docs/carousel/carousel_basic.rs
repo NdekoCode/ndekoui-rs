@@ -1,6 +1,3 @@
-//! The task lists of ndekoui's Carousel page, as
-//! `app/docs/carousel/carousel-basic.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{

@@ -1,5 +1,3 @@
-//! Three topics behind tabs, each panel dropping in as the last one leaves.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{CubicBezier, Target, Transition};
 

@@ -1,7 +1,3 @@
-//! Components playing through their states, as `app/_home/states/` draws
-//! them: the parts the registry's own items install, each held in one state
-//! after the other.
-
 #[path = "../../../shared/home_states.rs"]
 mod data;
 mod state_tile;
@@ -42,10 +38,6 @@ const TRAY_CARD: &str = "bg-card hairline-ring ring-foreground/12 dark:ring-fore
 const EFFORT_CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-// The pictures are inert, so nothing ever calls what they ask for: their
-// handlers do nothing.
-
-/// The microphone stays off, so a simulated voice moves the orb.
 #[component]
 fn VoicePicture(state: VoiceState) -> Element {
     let status = use_signal(|| MicStatus::Off);

@@ -1,6 +1,3 @@
-//! The demo of `chat-chain-of-thought`, as `app/kit/_demos/chat-demos.tsx`
-//! draws it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{FileTextIcon, PencilIcon, SearchIcon};
 
@@ -9,7 +6,6 @@ use crate::components::ui::chat_chain_of_thought::{
     ChainOfThoughtTrigger,
 };
 
-/// Three steps of reading the docs, the first one open.
 #[component]
 pub fn ChainOfThoughtDemo() -> impl IntoView {
     view! {
@@ -45,7 +41,6 @@ pub fn ChainOfThoughtDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> AnyView {
     view! { <ChainOfThoughtDemo /> }.into_any()
 }

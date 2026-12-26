@@ -1,6 +1,3 @@
-//! The morph button's demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::hooks::use_timeouts::use_timeouts;
@@ -14,8 +11,6 @@ fn save_labels() -> MorphLabels {
     MorphLabels::new("Publish version", "Publishing", "Published")
 }
 
-/// A publish button that works for a moment, says it is done, then waits
-/// again.
 #[component]
 pub fn MorphButtonDemo() -> impl IntoView {
     let state = RwSignal::new(MorphState::Idle);
@@ -30,7 +25,6 @@ pub fn MorphButtonDemo() -> impl IntoView {
     view! { <MorphButton state=state labels=save_labels() on_click=publish /> }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <MorphButtonDemo /> }.into_any()
 }

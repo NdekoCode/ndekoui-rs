@@ -1,11 +1,7 @@
-//! The mesh tile demo, as `app/kit/_demos/data-display-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 
-/// An agent of the demo, with the series colour that already stands for it.
 struct AgentTile {
     name: &'static str,
     color: &'static str,
@@ -28,7 +24,6 @@ const AGENT_TILES: [AgentTile; 3] = [
 
 const TEAM_TILES: [&str; 4] = ["Growth", "Platform", "Support", "Billing"];
 
-/// One agent and its name, its tile in the agent's colour.
 fn agent_row_of(agent: &AgentTile) -> impl IntoView {
     view! {
         <li class="flex items-center gap-2">
@@ -38,14 +33,11 @@ fn agent_row_of(agent: &AgentTile) -> impl IntoView {
     }
 }
 
-/// One team's tile, its hue drawn from its name.
 fn team_tile_of(team: &&'static str) -> impl IntoView {
     let team = *team;
     view! { <MeshTile seed=team size=MeshTileSize::Lg /> }
 }
 
-/// Three agents in their colours, then four teams in hues drawn from their
-/// names.
 #[component]
 pub fn MeshTileDemo() -> impl IntoView {
     let agents = AGENT_TILES.iter().map(agent_row_of);
@@ -61,7 +53,6 @@ pub fn MeshTileDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <MeshTileDemo /> }.into_any()
 }

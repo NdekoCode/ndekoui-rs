@@ -1,6 +1,3 @@
-//! The demo of `chat-tool`, as `app/kit/_demos/chat-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::json::JsonValue;
 
@@ -53,7 +50,6 @@ fn fetch_call() -> ToolPart {
     }
 }
 
-/// A call that answered and stands open, one that runs and one that failed.
 #[component]
 pub fn ToolDemo() -> Element {
     rsx! {
@@ -65,7 +61,6 @@ pub fn ToolDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> Element {
     rsx! {
         ToolDemo {}

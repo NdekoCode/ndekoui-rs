@@ -1,5 +1,3 @@
-//! Three topics behind tabs, each panel dropping in as the last one leaves.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{CubicBezier, Target, Transition};
 

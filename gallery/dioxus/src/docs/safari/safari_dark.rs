@@ -1,6 +1,3 @@
-//! The dark window of ndekoui's Safari page, as
-//! `app/docs/safari/safari-dark.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::safari::Safari;

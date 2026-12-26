@@ -1,6 +1,3 @@
-//! The wordmarks of ndekoui's Infinite slider page, as
-//! `app/docs/infinite-slider/infinite-slider-basic.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::infinite_slider::InfiniteSlider;

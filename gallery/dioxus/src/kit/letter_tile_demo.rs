@@ -1,11 +1,7 @@
-//! The letter tile demo, as `app/kit/_demos/ai-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::letter_tile::LetterTile;
 
-/// A lettered choice of the demo.
 #[derive(Clone, Copy)]
 struct Choice {
     letter: &'static str,
@@ -27,7 +23,6 @@ const CHOICES: [Choice; 3] = [
     },
 ];
 
-/// Three lettered choices.
 #[component]
 pub fn LetterTileDemo() -> Element {
     rsx! {
@@ -42,7 +37,6 @@ pub fn LetterTileDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         LetterTileDemo {}

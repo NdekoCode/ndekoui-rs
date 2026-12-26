@@ -1,6 +1,3 @@
-//! The coloured light of ndekoui's Spotlight page, as
-//! `app/docs/spotlight/spotlight-custom-color.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::spotlight::Spotlight;

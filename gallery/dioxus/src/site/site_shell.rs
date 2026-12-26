@@ -1,9 +1,3 @@
-//! The frame of the site's pages, as `SiteShell` in `app/_site/site-shell.tsx`
-//! draws it: the site's bar above a centred column. The font, the colours and
-//! the full height come from the frame every page of the gallery shares
-//! (`BARE_SHELL` in `main.rs`), as ndekoui's two shells share them, with the
-//! tooltips' provider and the page's `Toaster`.
-
 use dioxus::prelude::*;
 
 use super::site_header::SiteHeader;

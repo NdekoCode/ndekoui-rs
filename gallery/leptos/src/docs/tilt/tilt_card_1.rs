@@ -1,6 +1,3 @@
-//! The film card of ndekoui's Tilt page, as `app/docs/tilt/tilt-card-1.tsx`
-//! draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::FilmIcon;
 

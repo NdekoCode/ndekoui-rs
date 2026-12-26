@@ -1,12 +1,8 @@
-//! The checkbox's demo, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::checkbox::Checkbox;
 use crate::components::ui::label::Label;
 
-/// Three labelled checkboxes: ticked, clear, and ticked but disabled.
 #[component]
 pub fn CheckboxDemo() -> Element {
     rsx! {
@@ -27,7 +23,6 @@ pub fn CheckboxDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         CheckboxDemo {}

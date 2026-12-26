@@ -1,6 +1,3 @@
-//! The update notice of ndekoui's Shine Border page, as
-//! `app/docs/shine-border/shine-border-update.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::RocketIcon;
 

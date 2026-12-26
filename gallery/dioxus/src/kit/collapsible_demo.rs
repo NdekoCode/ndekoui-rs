@@ -1,6 +1,3 @@
-//! The collapsible's demo, as `app/kit/_demos/layout-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{ChevronsUpDownIcon, FileTextIcon};
@@ -11,7 +8,6 @@ use crate::components::ui::collapsible::{Collapsible, CollapsibleContent, Collap
 
 const ATTACHMENTS: [&str; 3] = ["pricing-copy.docx", "hero-sketch.png", "launch-plan.pdf"];
 
-/// A count of attached files whose list opens and closes.
 #[component]
 pub fn CollapsibleDemo() -> Element {
     let attachment_count = count_of(ATTACHMENTS.len(), "file attached", Some("files attached"));

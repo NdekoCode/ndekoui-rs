@@ -1,7 +1,3 @@
-//! Turns a hue, a neutral family and a radius into a theme, as
-//! `lib/theme-generator.ts` does: a lightness moves only as far as a pair
-//! needs to pass WCAG AA.
-
 use super::colours::{
     AA_NON_TEXT, AA_TEXT, ContrastCheck, Hsl, ThemeMode, Tokens, WHITE, checks_of, contrast_of, hsl,
 };
@@ -9,18 +5,13 @@ use super::neutrals::{NeutralFamily, neutral_tokens_of, resolved_tokens_of};
 
 pub const RADII: [&str; 4] = ["0rem", "0.375rem", "0.625rem", "1rem"];
 
-/// What a visitor sets in the generator.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GeneratorChoice {
-    /// From 0 to 359 degrees.
     pub hue: u16,
     pub neutral: NeutralFamily,
-    /// One of `RADII`.
     pub radius: &'static str,
 }
 
-/// The generator opens on the hue of Rust's own orange, where ndekoui's
-/// opens on a violet.
 pub const DEFAULT_CHOICE: GeneratorChoice = GeneratorChoice {
     hue: 17,
     neutral: NeutralFamily::Zinc,
@@ -31,26 +22,18 @@ pub const DEFAULT_CHOICE: GeneratorChoice = GeneratorChoice {
 pub struct GeneratedTheme {
     pub light: Tokens,
     pub dark: Tokens,
-    /// One plain line for each lightness that had to move to keep a pair
-    /// readable.
     pub notes: Vec<&'static str>,
     pub checks: Vec<ContrastCheck>,
 }
 
-/// A little over the line, so a browser that rounds a channel the other way
-/// still passes.
 const MARGIN: f64 = 0.05;
 const TEXT_TARGET: f64 = AA_TEXT + MARGIN;
 const NON_TEXT_TARGET: f64 = AA_NON_TEXT + MARGIN;
 
-/// The switch thumb is white on the fill in every theme, and has to stay
-/// visible on it.
 const THUMB_TARGET: f64 = 3.2;
 
 const FILL_SATURATION: f64 = 82.0;
 const FILL_FIRST_LIGHTNESS: f64 = 54.0;
-/// Below this lightness a fill under white text reads as mud, so the fill
-/// keeps its light and takes dark text.
 const WHITE_TEXT_MIN_LIGHTNESS: f64 = 40.0;
 const DARK_TEXT_SATURATION: f64 = 40.0;
 const DARK_TEXT_LIGHTNESS: f64 = 9.0;
@@ -87,8 +70,6 @@ struct Fill {
     note: Option<&'static str>,
 }
 
-/// The first colour from `color` that keeps `target` on every surface, its
-/// lightness moving by `step` up to `limit`.
 fn moved_until_readable(color: Hsl, surfaces: &[Hsl], target: f64, step: f64, limit: f64) -> Hsl {
     let mut moved = color;
     while moved.lightness != limit {
@@ -130,7 +111,6 @@ fn fill_of(hue: f64) -> Fill {
     }
 }
 
-/// The ramp of the charts: from `base` towards white, then a neutral.
 fn chart_tokens_of(base: Hsl, neutral_hue: f64) -> Tokens {
     let gap = CHART_CEILING - base.lightness;
     let mut tokens = Tokens::new();
@@ -228,7 +208,6 @@ pub fn generate_theme(choice: GeneratorChoice) -> GeneratedTheme {
     }
 }
 
-/// Every pair of a theme, measured in light and in dark.
 pub fn theme_checks_of(light: &Tokens, dark: &Tokens) -> Vec<ContrastCheck> {
     let resolved_light = resolved_tokens_of(light, ThemeMode::Light);
     let resolved_dark = resolved_tokens_of(dark, ThemeMode::Dark);

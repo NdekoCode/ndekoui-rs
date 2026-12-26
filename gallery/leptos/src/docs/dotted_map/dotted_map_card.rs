@@ -1,6 +1,3 @@
-//! The card of ndekoui's Dotted map page, as
-//! `app/docs/dotted-map/dotted-map-card.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::dotted_map::{DottedMap, DottedMapMarker};

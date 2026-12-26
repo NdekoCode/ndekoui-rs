@@ -1,5 +1,3 @@
-//! `app/docs/sliding-number/sliding-basic.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::effect::start_timeout;
 

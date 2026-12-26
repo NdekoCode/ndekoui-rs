@@ -1,6 +1,3 @@
-//! The named cursor of ndekoui's Cursor page, as
-//! `app/docs/cursor/cursor-2.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::FeatherIcon;
 use ndekoui_leptos::motion::{CubicBezier, Target, Transition};

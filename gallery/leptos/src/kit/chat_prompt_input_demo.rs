@@ -1,6 +1,3 @@
-//! The demo of chat-prompt-input, as `app/kit/_demos/chat-live.tsx` draws
-//! it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::PaperclipIcon;
@@ -13,14 +10,11 @@ use crate::components::ui::chat_prompt_input::{
 
 const REPLY_DELAY_MS: u64 = 2000;
 
-/// The look of the demo's attach button.
 fn attach_class() -> String {
     let variant_classes = button_variants(ButtonVariant::Ghost, ButtonSize::Icon);
     cn(&[&variant_classes, "text-muted-foreground"])
 }
 
-/// A composer whose Send turns into Stop while a pretend reply loads for
-/// two seconds.
 #[component]
 pub fn PromptInputDemo() -> impl IntoView {
     let draft = RwSignal::new(String::new());
@@ -66,7 +60,6 @@ pub fn PromptInputDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> AnyView {
     view! { <PromptInputDemo /> }.into_any()
 }

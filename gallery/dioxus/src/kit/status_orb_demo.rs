@@ -1,6 +1,3 @@
-//! The status orb demo, as `app/kit/_demos/feedback-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};
@@ -13,7 +10,6 @@ const TONES: [StatusOrbTone; 5] = [
     StatusOrbTone::Loading,
 ];
 
-/// Five tones at both sizes.
 #[component]
 pub fn StatusOrbDemo() -> Element {
     rsx! {
@@ -32,7 +28,6 @@ pub fn StatusOrbDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         StatusOrbDemo {}

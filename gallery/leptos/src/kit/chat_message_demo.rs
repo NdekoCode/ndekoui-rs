@@ -1,6 +1,3 @@
-//! The demo of chat-message, as `app/kit/_demos/chat-demos.tsx` draws it
-//! in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CopyIcon, FeatherIcon, ThumbsUpIcon};
@@ -17,13 +14,11 @@ const QUESTION: &str = "Can you sum up what changed in the 2.4 release?";
 
 const ANSWER: &str = "Three things changed: **cursor pagination** on `/documents`, a higher rate limit for workspace tokens, and a new endpoint to delete comments.";
 
-/// The look of the demo's icon actions.
 fn action_class() -> String {
     let variant_classes = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
     cn(&[&variant_classes, "text-muted-foreground"])
 }
 
-/// A reader's question and the assistant's answer, with its actions.
 #[component]
 pub fn MessageDemo() -> impl IntoView {
     view! {
@@ -52,7 +47,6 @@ pub fn MessageDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> AnyView {
     view! { <MessageDemo /> }.into_any()
 }

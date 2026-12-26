@@ -1,7 +1,3 @@
-//! The agenda app of the Android examples, as
-//! `app/docs/android/agenda-screen.tsx` draws it: a week of days to pick,
-//! with the events of the chosen one.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::chip::Chip;
@@ -149,7 +145,6 @@ const DAYS: [Day; 7] = [
     },
 ];
 
-/// The place of Thursday in `DAYS`: the day the agenda opens on.
 const TODAY: usize = 3;
 
 fn index_of_day(id: &str) -> Option<usize> {

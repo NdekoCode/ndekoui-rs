@@ -1,6 +1,3 @@
-//! The time of the replay, as `app/_home/replay/use-replay-clock.ts` keeps
-//! it. It runs while the stage is on screen and loops at the end.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::effect::{on_cleanup, use_cleanup_effect};
 use ndekoui_dioxus::time::Frames;
@@ -9,13 +6,10 @@ use ndekoui_dioxus::use_prefers_reduced_motion;
 use super::script::TOTAL_MS;
 use crate::components::answer::parts::in_view::use_in_view;
 
-/// The id the stage takes, by which the page finds it.
 pub const STAGE_ID: &str = "home-replay-stage";
 
 const STAGE_SELECTOR: &str = "#home-replay-stage";
 
-/// A tab put in the background stops the frames; on its return the replay
-/// resumes, it does not jump.
 const LONGEST_FRAME_MS: f64 = 100.0;
 
 const IN_VIEW_SHARE: f64 = 0.35;
@@ -24,8 +18,6 @@ const IN_VIEW_SHARE: f64 = 0.35;
 pub struct ReplayClock {
     pub elapsed: Memo<f64>,
     pub is_playing: Memo<bool>,
-    /// With reduced motion the replay never runs: each chapter shows its
-    /// last frame.
     pub is_still: ReadSignal<bool>,
     playing_elapsed: Signal<f64>,
     still_elapsed: Signal<f64>,

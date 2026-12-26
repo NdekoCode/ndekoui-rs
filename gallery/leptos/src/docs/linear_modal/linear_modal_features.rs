@@ -1,5 +1,3 @@
-//! Four features of an issue tracker, each opening into its details.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     BellIcon, CalendarCheckIcon, ChartLineIcon, FilterIcon, GitMergeIcon, HistoryIcon, Icon,

@@ -1,5 +1,3 @@
-//! The presets as swatches to pick, as `theme-gallery.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::radio_group::{Radio as RadioPrimitive, RadioGroup as RadioGroupPrimitive};
 
@@ -19,8 +17,6 @@ fn swatch_of(preset: &'static Preset) -> impl IntoView {
 
 #[component]
 pub fn PresetGallery(
-    /// The swatch that is picked, or an empty name for none. With `None`,
-    /// the radio group would keep the last one it picked.
     picked_name: Signal<String>,
     #[prop(into)] on_pick: Callback<&'static Preset>,
 ) -> impl IntoView {
@@ -30,7 +26,6 @@ pub fn PresetGallery(
         };
         on_pick.run(preset);
     };
-    // Drawn inside the group, where each swatch finds it.
     let swatches = || PRESETS.iter().map(swatch_of).collect_view();
     view! {
         <RadioGroupPrimitive

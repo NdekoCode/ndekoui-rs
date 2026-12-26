@@ -1,5 +1,3 @@
-//! `app/docs/text-morph/text-morph-input.tsx` of ndekoui.
-
 use crate::components::core::text_morph::TextMorph;
 use crate::components::lib::recipes::ControlSize;
 use crate::components::ui::input::Input;

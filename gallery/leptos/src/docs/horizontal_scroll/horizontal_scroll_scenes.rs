@@ -1,7 +1,3 @@
-//! The coast path of ndekoui's Horizontal Scroll page, as
-//! `app/docs/horizontal-scroll/horizontal-scroll-scenes.tsx` draws it: eight
-//! stops that slide by as the area scrolls down.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 

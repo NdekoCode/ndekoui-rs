@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-custom-delay.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::Look;
 

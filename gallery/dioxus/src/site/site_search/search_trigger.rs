@@ -1,6 +1,3 @@
-//! What opens the search from the bar, as
-//! `app/_site/site-search/search-trigger.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::SearchIcon;
@@ -15,7 +12,6 @@ const READ_USER_AGENT: &str = "return navigator.userAgent;";
 
 #[component]
 pub fn SearchField(on_open: EventHandler<()>) -> Element {
-    // None until the page answers, as ndekoui waits to know the platform.
     let mut shortcut_label = use_signal(|| None::<&'static str>);
     use_future(move || async move {
         let script = document::eval(READ_USER_AGENT);

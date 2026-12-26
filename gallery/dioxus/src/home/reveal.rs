@@ -1,16 +1,8 @@
-//! Sharpens and rises a block into place the first time it scrolls into
-//! view, as `app/_home/reveal.tsx` does (`reveal` in `tailwind.css`). One
-//! page script watches every block of the page: it writes `data-inview` on
-//! the element itself, which Dioxus never writes again.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
 use crate::site::page_events::use_page_events;
 
-/// Watches the blocks once the page has drawn them, until it receives
-/// `null`. A block counts as entered once it is a little inside the screen,
-/// not at its very edge.
 const REVEAL_WATCH: &str = r#"
 await dioxus.recv();
 const show = (entries, observer) => {
@@ -33,10 +25,8 @@ await dioxus.recv();
 observer.disconnect();
 "#;
 
-/// Watches the page's blocks for as long as the calling page lives.
 pub fn use_reveal_watch() {
     let watch = use_page_events(REVEAL_WATCH, |(): ()| {});
-    // Effects run once the blocks are on the page.
     use_effect(move || {
         let _ = watch.send(true);
     });
@@ -51,13 +41,8 @@ fn reveal_class_of(is_large: bool) -> &'static str {
 
 #[component]
 pub fn Reveal(
-    /// Milliseconds after the block enters the screen, for a short stagger
-    /// between neighbours.
-    #[props(default)]
-    delay: usize,
-    /// Large blocks skip the blur and only fade and rise.
-    #[props(default)]
-    is_large: bool,
+    #[props(default)] delay: usize,
+    #[props(default)] is_large: bool,
     #[props(default)] class: &'static str,
     children: Element,
 ) -> Element {

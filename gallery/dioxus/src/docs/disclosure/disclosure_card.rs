@@ -1,6 +1,3 @@
-//! A trail card whose panel opens over its picture, which grows and blurs
-//! behind it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::CompassIcon;
 use ndekoui_dioxus::motion::{SpringOptions, Target, Transition};

@@ -1,6 +1,3 @@
-//! Cabins in small rows, each with its image, as
-//! `app/docs/image-reveal/image-reveal-compact.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::image_reveal::{ImageReveal, ImageRevealItem};

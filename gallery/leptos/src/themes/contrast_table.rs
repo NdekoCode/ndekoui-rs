@@ -1,6 +1,3 @@
-//! The contrasts of a theme, light beside dark, as `contrast-table.tsx`
-//! draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{CheckIcon, CircleAlertIcon};
 

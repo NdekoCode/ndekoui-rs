@@ -1,5 +1,3 @@
-//! `app/docs/text-roll/text-roll-custom-transition-delay.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{CubicBezier, Look, Transition};
 

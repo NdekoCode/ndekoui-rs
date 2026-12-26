@@ -1,6 +1,3 @@
-//! The finishes of ndekoui's iPhone page, as
-//! `app/docs/iphone/iphone-finishes.tsx` draws them, side by side.
-
 use leptos::prelude::*;
 
 use crate::components::core::iphone::{Iphone, IphoneFinish, IphoneStatusBar};

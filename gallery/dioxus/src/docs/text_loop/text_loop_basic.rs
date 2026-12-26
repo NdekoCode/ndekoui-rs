@@ -1,5 +1,3 @@
-//! `app/docs/text-loop/text-loop-basic.tsx` of ndekoui.
-
 use crate::components::core::text_loop::TextLoop;
 use dioxus::prelude::*;
 

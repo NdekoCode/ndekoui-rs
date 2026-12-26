@@ -1,7 +1,3 @@
-//! The counter of ndekoui's Motion Number page, as
-//! `app/docs/motion-number/motion-number-counter.tsx` draws it: a seat count
-//! changed with two buttons.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{MinusIcon, PlusIcon};
 
@@ -12,7 +8,6 @@ const MIN_SEATS: u32 = 1;
 
 const MAX_SEATS: u32 = 120;
 
-/// The count the example opens on.
 const OPENING_SEATS: u32 = 9;
 
 fn seats_label_of(seats: u32) -> String {

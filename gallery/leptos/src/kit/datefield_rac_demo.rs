@@ -1,6 +1,3 @@
-//! The React Aria date and time fields' demo, as
-//! `app/kit/_demos/forms-live.tsx` draws it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::aria_date_field::Label as AriaLabel;
 use ndekoui_leptos::date::use_today;
@@ -8,7 +5,6 @@ use ndekoui_leptos::date::use_today;
 use crate::components::ui::datefield_rac::{DateField, DateInput, TimeField};
 use crate::components::ui::label::LABEL_RECIPE;
 
-/// A date field and a time field, each with its label.
 #[component]
 fn DateFields() -> impl IntoView {
     view! {
@@ -25,8 +21,6 @@ fn DateFields() -> impl IntoView {
     }
 }
 
-/// The fields, drawn once mounted: dates, locales and time zones differ
-/// between the prerendered page and the visitor.
 #[component]
 pub fn DateFieldDemo() -> impl IntoView {
     let today = use_today();
@@ -36,7 +30,6 @@ pub fn DateFieldDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <DateFieldDemo /> }.into_any()
 }

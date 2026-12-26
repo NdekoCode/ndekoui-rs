@@ -1,6 +1,3 @@
-//! The usage cards of ndekoui's Magic Card page, as
-//! `app/docs/magic-card/magic-card-usage.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{DatabaseIcon, Icon, IconProps, UsersIcon};
 

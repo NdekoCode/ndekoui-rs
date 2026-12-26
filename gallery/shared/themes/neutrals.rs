@@ -1,7 +1,3 @@
-//! The neutral surfaces and texts of a theme, as `lib/theme-neutrals.ts`
-//! derives them. The two families that only presets use, graphite and sand,
-//! come with the presets' own stylesheets.
-
 use super::colours::{Hsl, ThemeMode, Tokens, WHITE, hsl};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,8 +43,6 @@ impl NeutralFamily {
         }
     }
 
-    /// How much of the hue the neutrals carry, against the zinc of the
-    /// default theme.
     fn tint(self, mode: ThemeMode) -> f64 {
         match (self, mode) {
             (Self::Zinc, _) => 1.0,
@@ -60,7 +54,6 @@ impl NeutralFamily {
     }
 }
 
-/// A token, its saturation in the zinc family and its lightness.
 type NeutralRow = (&'static str, f64, f64);
 
 const LIGHT_ROWS: [NeutralRow; 17] = [
@@ -107,7 +100,6 @@ const LIGHT_WHITES: [&str; 2] = ["card", "popover"];
 
 const DARK_WHITES: [&str; 2] = ["accent-foreground", "sidebar-accent-foreground"];
 
-/// Every neutral surface and text colour of a theme.
 pub fn neutral_tokens_of(family: NeutralFamily, mode: ThemeMode) -> Tokens {
     let (rows, whites) = match mode {
         ThemeMode::Light => (LIGHT_ROWS, LIGHT_WHITES),
@@ -126,8 +118,6 @@ pub fn neutral_tokens_of(family: NeutralFamily, mode: ThemeMode) -> Tokens {
     tokens
 }
 
-/// The status texts of the default theme. They never change with a theme:
-/// they are only measured on its surfaces.
 fn status_tokens_of(mode: ThemeMode) -> [(&'static str, Hsl); 4] {
     match mode {
         ThemeMode::Light => [
@@ -145,8 +135,6 @@ fn status_tokens_of(mode: ThemeMode) -> [(&'static str, Hsl); 4] {
     }
 }
 
-/// `tokens` over what a theme leaves to the default one: its neutrals, its
-/// status texts, and the white of a switch's thumb.
 pub fn resolved_tokens_of(tokens: &Tokens, mode: ThemeMode) -> Tokens {
     let mut resolved = neutral_tokens_of(NeutralFamily::Zinc, mode);
     resolved.extend(status_tokens_of(mode));

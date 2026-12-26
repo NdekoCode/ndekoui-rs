@@ -1,6 +1,3 @@
-//! The reply box of ndekoui's Border Trail page, as
-//! `app/docs/border-trail/border-trail-textarea.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::border_trail::BorderTrail;

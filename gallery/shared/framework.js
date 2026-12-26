@@ -1,7 +1,3 @@
-// The site has one address and two builds, one per framework, with the same
-// pages. This script picks the build that draws the page: the framework that
-// `?framework=` names, or the one the visitor chose, or Leptos.
-// `cargo xtask build-site` puts it in the site's page.
 {
   const STORAGE_KEY = "framework";
   const builds = {
@@ -21,12 +17,9 @@
     try {
       window.localStorage.setItem(STORAGE_KEY, framework);
     } catch (error) {
-      // The choice then lasts for this page only.
     }
   };
 
-  // The address loses its `framework`, so a later choice is not undone by a
-  // reload.
   const takeAsked = () => {
     const address = new URL(window.location.href);
     const asked = address.searchParams.get(STORAGE_KEY);

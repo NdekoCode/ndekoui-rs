@@ -1,11 +1,7 @@
-//! The demos of the feedback group, as `app/kit/_demos/feedback-demos.tsx`
-//! draws them in ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::skeleton::Skeleton;
 
-/// A person's row and a block of text, while they load.
 #[component]
 pub fn SkeletonDemo() -> impl IntoView {
     view! {

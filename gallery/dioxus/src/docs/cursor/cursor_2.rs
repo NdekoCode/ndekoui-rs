@@ -1,6 +1,3 @@
-//! The named cursor of ndekoui's Cursor page, as
-//! `app/docs/cursor/cursor-2.tsx` draws it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::FeatherIcon;
 use ndekoui_dioxus::motion::{CubicBezier, Target, Transition};

@@ -1,12 +1,8 @@
-//! The toggle's demo, as `ToggleDemo` in `app/kit/_demos/actions-demos.tsx`
-//! draws it in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{EyeIcon, PinIcon, StarIcon};
 
 use crate::components::ui::toggle::{Toggle, ToggleVariant};
 
-/// A pressed pin, an outlined favourite, and a toggle with a label.
 #[component]
 pub fn ToggleDemo() -> Element {
     rsx! {
@@ -25,7 +21,6 @@ pub fn ToggleDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its page.
 pub fn render() -> Element {
     rsx! {
         ToggleDemo {}

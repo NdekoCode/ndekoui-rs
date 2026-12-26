@@ -1,6 +1,3 @@
-//! The list of the documentation's pages, as `app/docs/layout.tsx` draws
-//! it: a column beside the page, or a select above it on a phone.
-
 use leptos::html::Li;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
@@ -26,7 +23,6 @@ fn link_class_of(is_active: bool) -> String {
     LINK.to_string()
 }
 
-/// Scrolls the column just enough to show the page's own link.
 fn show_active_link(active_link: NodeRef<Li>) {
     let Some(link) = active_link.get() else {
         return;
@@ -73,10 +69,7 @@ fn group_view(group: &'static NavGroup, slug: &str, active_link: NodeRef<Li>) ->
 }
 
 #[component]
-pub fn NavigationDesktop(
-    /// The page being read.
-    slug: &'static str,
-) -> impl IntoView {
+pub fn NavigationDesktop(slug: &'static str) -> impl IntoView {
     let active_link = NodeRef::<Li>::new();
     Effect::new(move |_| show_active_link(active_link));
     let groups = shown_groups().into_iter();
@@ -112,10 +105,7 @@ fn option_group_view(group: &'static NavGroup, slug: &str) -> impl IntoView {
 }
 
 #[component]
-pub fn NavigationMobile(
-    /// The page being read.
-    slug: &'static str,
-) -> impl IntoView {
+pub fn NavigationMobile(slug: &'static str) -> impl IntoView {
     let open_page = move |event| {
         let href = event_target_value(&event);
         let _ = window().location().set_href(&href);

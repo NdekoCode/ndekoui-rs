@@ -1,12 +1,8 @@
-//! The demo of `chat-steps`, as `app/kit/_demos/chat-demos.tsx` draws it
-//! in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::SearchIcon;
 
 use crate::components::ui::chat_steps::{Steps, StepsContent, StepsItem, StepsTrigger};
 
-/// The three sources the assistant searched, open.
 #[component]
 pub fn StepsDemo() -> Element {
     rsx! {
@@ -26,7 +22,6 @@ pub fn StepsDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> Element {
     rsx! {
         StepsDemo {}

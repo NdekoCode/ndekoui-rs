@@ -1,9 +1,3 @@
-//! The switch between the light and dark themes, as
-//! `app/_site/theme-toggle.tsx` draws it: light opens in a circle from the
-//! button, dark closes back into it, and the new icon turns a quarter turn
-//! as it grows. Until the page's theme is known, the toggle keeps its room
-//! empty, as ndekoui's does until it runs in the browser.
-
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -12,11 +6,8 @@ use ndekoui_dioxus::icons::{MoonIcon, SunIcon};
 use super::theme::{Theme, TransitionOrigin, use_page_theme};
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
-/// The new icon turns in, or only fades in with reduced motion. The old icon
-/// leaves at once.
 const ICON_TURNING: &str = "flex animate-icon-turn motion-reduce:animate-icon-fade";
 
-/// The first icon the toggle shows does not move.
 const ICON_STILL: &str = "flex";
 
 fn icon_class_of(may_turn: bool) -> &'static str {
@@ -26,7 +17,6 @@ fn icon_class_of(may_turn: bool) -> &'static str {
     ICON_STILL
 }
 
-/// The centre of the button, where the circle starts.
 async fn centre_of(button: Option<Rc<MountedData>>) -> Option<TransitionOrigin> {
     let button = button?;
     let bounds = button.get_client_rect().await;
@@ -42,8 +32,6 @@ async fn centre_of(button: Option<Rc<MountedData>>) -> Option<TransitionOrigin> 
 pub fn ThemeToggle() -> Element {
     let page_theme = use_page_theme();
     let mut button = use_hook(|| CopyValue::new(None::<Rc<MountedData>>));
-    // Whether an icon was shown before. Writing it draws nothing again, so
-    // the first icon keeps its class and never turns.
     let mut has_shown_icon = use_hook(|| CopyValue::new(false));
     use_effect(move || {
         let is_known = page_theme.current().is_some();
@@ -76,9 +64,6 @@ pub fn ThemeToggle() -> Element {
             SunIcon {}
         },
     };
-    // Each theme's icon has a key of its own, so a switch puts a new icon in
-    // place of the old one, and the new one plays its entrance. Without the
-    // key, Dioxus would keep the old element and the icon would turn once.
     let icon_key = theme.as_str();
     rsx! {
         Button {

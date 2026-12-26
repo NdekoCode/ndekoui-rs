@@ -1,7 +1,3 @@
-//! The components of the `image_cropper` category, read from the registry
-//! itself, so the gallery shows the very code that `cargo ndekoui add` copies
-//! into a project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/leptos/components/image_cropper/image_cropper_01.rs"]
 pub mod image_cropper_01;
 #[path = "../../../../../registry/leptos/components/image_cropper/image_cropper_02.rs"]
@@ -25,8 +21,6 @@ pub mod image_cropper_10;
 #[path = "../../../../../registry/leptos/components/image_cropper/image_cropper_11.rs"]
 pub mod image_cropper_11;
 
-/// The parts the components of the category share. Some serve
-/// components not ported yet, which would read the rest.
 #[allow(dead_code)]
 #[path = "../../../../../registry/leptos/components/image_cropper/parts"]
 pub mod parts {

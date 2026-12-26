@@ -1,6 +1,3 @@
-//! The live page of ndekoui's Safari page, a dashboard in a window, as
-//! `app/docs/safari/safari-block.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::blocks::dashboards_01::Dashboards01;

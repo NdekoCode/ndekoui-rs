@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-speed.tsx` of ndekoui.
-
 use crate::components::core::text_effect::{TextEffect, TextEffectPreset};
 use leptos::prelude::*;
 

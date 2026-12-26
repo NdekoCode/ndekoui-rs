@@ -1,7 +1,3 @@
-//! The seasons of ndekoui's Image Tabs page, as
-//! `app/docs/image-tabs/image-tabs-seasons.tsx` draws them: each picture is
-//! uncovered from the side of its tab.
-
 use leptos::prelude::*;
 
 use crate::components::core::image_tabs::{

@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-variants.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{Look, SpringOptions, Transition};
 use ndekoui_dioxus::seeded::hash_of;
@@ -17,10 +15,8 @@ const TEXT_COLOR_TOKENS: [&str; 5] = [
 
 const SPRING: Transition = Transition::Spring(SpringOptions::physical(200.0, 12.0, 1.0));
 
-/// The five words of the text and the four spaces between them.
 const SEGMENT_COUNT: usize = 9;
 
-/// A number from 0 to 1 that changes with each visit.
 fn random_share(name: &str) -> f64 {
     let now = now_ms();
     let seed = format!("{name}-{now}");
@@ -28,7 +24,6 @@ fn random_share(name: &str) -> f64 {
     f64::from(hash) / f64::from(u32::MAX)
 }
 
-/// A number up to `reach` away from 0, on either side.
 fn random_offset(name: &str, reach: f64) -> f64 {
     let share = random_share(name);
     let width = reach * 2.0;

@@ -1,5 +1,3 @@
-//! A dialog that rises in and sinks away.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{Target, Transition};
 

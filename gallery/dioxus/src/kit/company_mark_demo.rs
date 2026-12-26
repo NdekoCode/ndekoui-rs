@@ -1,14 +1,9 @@
-//! The company mark demo, as `app/kit/_demos/data-display-demos.tsx` draws
-//! it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 
-/// Companies shown beside their names.
 const NAMED_COMPANIES: [&str; 3] = ["Tidewell", "Brightmoor Supply", "Mossline"];
 
-/// Companies shown on their own, named for screen readers.
 const OTHER_COMPANIES: [&str; 5] = [
     "Harbor",
     "Calder Freight",
@@ -17,7 +12,6 @@ const OTHER_COMPANIES: [&str; 5] = [
     "Oatfield",
 ];
 
-/// Three companies beside their names, then five on their own.
 #[component]
 pub fn CompanyMarkDemo() -> Element {
     rsx! {
@@ -44,7 +38,6 @@ pub fn CompanyMarkDemo() -> Element {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> Element {
     rsx! {
         CompanyMarkDemo {}

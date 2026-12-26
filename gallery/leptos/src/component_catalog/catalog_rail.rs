@@ -1,13 +1,8 @@
-//! The list of every category beside the page of one, as
-//! `app/components/_catalog/catalog-rail.tsx` draws it on a wide screen: the
-//! families, and in each its categories with their counts.
-
 use leptos::prelude::*;
 
 use super::catalog::{Category, PublishedFamily, published_families};
 use super::{aria_current_of, category_path_of};
 
-/// The classes of a category's link.
 const RAIL_LINK: &str = "flex h-7 items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-[current=page]:bg-foreground/5 aria-[current=page]:font-medium aria-[current=page]:text-foreground";
 
 fn link_of(category: Category, current_slug: &str) -> impl IntoView + use<> {

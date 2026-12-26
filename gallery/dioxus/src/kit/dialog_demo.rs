@@ -1,6 +1,3 @@
-//! The dialog's demo, as `DialogDemo` in `app/kit/_demos/overlays-live.tsx`
-//! draws it in ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::UserRoundPlusIcon;
 
@@ -16,7 +13,6 @@ use crate::components::ui::label::Label;
 use crate::components::ui::switch::Switch;
 use crate::components::ui::textarea::Textarea;
 
-/// An invitation to a workspace, with an optional personal note.
 #[component]
 pub fn DialogDemo() -> Element {
     let mut has_note = use_signal(|| false);
@@ -63,7 +59,6 @@ pub fn DialogDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         DialogDemo {}

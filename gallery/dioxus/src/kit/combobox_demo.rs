@@ -1,6 +1,3 @@
-//! The combobox's demo, as `app/kit/_demos/forms-live.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::SearchIcon;
 
@@ -11,7 +8,6 @@ use crate::components::ui::combobox::{
 };
 use crate::components::ui::field::{Field, FieldLabel};
 
-/// The projects the first combobox offers, as value and label.
 const PROJECTS: [(&str, &str); 6] = [
     ("website", "Website redesign"),
     ("mobile", "Mobile app"),
@@ -21,7 +17,6 @@ const PROJECTS: [(&str, &str); 6] = [
     ("onboarding", "Onboarding flow"),
 ];
 
-/// The labels the second combobox offers, as value and label.
 const LABELS: [(&str, &str); 6] = [
     ("design", "Design"),
     ("bug", "Bug"),
@@ -31,7 +26,6 @@ const LABELS: [(&str, &str); 6] = [
     ("accessibility", "Accessibility"),
 ];
 
-/// The labels chosen at first: Design and Docs.
 const INITIAL_LABELS: [&str; 2] = ["design", "docs"];
 
 const SEARCH_ROW: &str = "hairline-b border-border flex h-10 shrink-0 items-center gap-2 px-3";
@@ -49,7 +43,6 @@ fn label_of(value: &str) -> String {
     label.unwrap_or(value).to_string()
 }
 
-/// The input's placeholder: none once a label is chosen.
 fn labels_placeholder_of(chosen: &[String]) -> &'static str {
     if chosen.is_empty() {
         return "Add labels";
@@ -83,8 +76,6 @@ fn draw_chip(value: &str) -> Element {
     }
 }
 
-/// A combobox that picks one project from a search in its popup, and one
-/// that picks several labels drawn as chips.
 #[component]
 pub fn ComboboxDemo() -> Element {
     let initial: Vec<String> = INITIAL_LABELS.iter().map(ToString::to_string).collect();
@@ -138,7 +129,6 @@ pub fn ComboboxDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         ComboboxDemo {}

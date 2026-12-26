@@ -1,7 +1,3 @@
-//! The wallpapers of ndekoui's Android page, as
-//! `app/docs/android/android-screens.tsx` draws them: a lock screen whose
-//! picture fades into the next one.
-
 #[path = "lock_screen.rs"]
 pub mod lock_screen;
 

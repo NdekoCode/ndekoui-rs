@@ -1,12 +1,8 @@
-//! The field's demo, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::field::{ErrorMatch, Field, FieldDescription, FieldError, FieldLabel};
 use crate::components::ui::input::Input;
 
-/// A field with a description, and one marked invalid with its error.
 #[component]
 pub fn FieldDemo() -> impl IntoView {
     view! {
@@ -27,7 +23,6 @@ pub fn FieldDemo() -> impl IntoView {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> AnyView {
     view! { <FieldDemo /> }.into_any()
 }

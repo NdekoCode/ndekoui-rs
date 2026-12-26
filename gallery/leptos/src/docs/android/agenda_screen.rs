@@ -1,7 +1,3 @@
-//! The agenda app of the Android examples, as
-//! `app/docs/android/agenda-screen.tsx` draws it: a week of days to pick,
-//! with the events of the chosen one.
-
 use leptos::prelude::*;
 
 use crate::components::ui::chip::Chip;
@@ -148,7 +144,6 @@ const DAYS: [Day; 7] = [
     },
 ];
 
-/// The place of Thursday in `DAYS`: the day the agenda opens on.
 const TODAY: usize = 3;
 
 fn index_of_day(id: &str) -> Option<usize> {
@@ -202,7 +197,6 @@ fn NothingPlanned() -> impl IntoView {
     }
 }
 
-/// The events of a day, or a note when it has none.
 fn events_view(day: &'static Day) -> AnyView {
     if day.events.is_empty() {
         return view! { <NothingPlanned /> }.into_any();

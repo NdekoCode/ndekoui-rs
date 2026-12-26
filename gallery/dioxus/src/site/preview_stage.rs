@@ -1,16 +1,3 @@
-//! The stage an item stands on, as `app/_site/preview-stage.tsx` sets it:
-//! the item is centred on first paint, then its top edge is anchored, so an
-//! item that grows or shrinks extends downwards instead of re-centring, and
-//! nothing above the change moves. The anchor is only recomputed when the
-//! stage changes width, because the layout of the whole row changes with it.
-//!
-//! The stage and its content report their sizes through `onresize`, and a
-//! short `document::eval` measures the anchor, so the stage works the same
-//! where Dioxus runs Rust outside the webview.
-//!
-//! Off screen, the stage holds the loops of its item
-//! (`site/offscreen_pause.rs`) and stops its live clocks.
-
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use dioxus::core::Task;
@@ -27,10 +14,6 @@ const STAGE: &str = "relative flex min-w-0 flex-col overflow-x-auto";
 
 const CONTENT: &str = "flex w-full justify-center-safe";
 
-/// Measures how far below its stage's padding the content with the id it
-/// receives sits. It waits a frame after the stage centres the content, so
-/// the page shows the centred layout, and sends `null` when the content is
-/// gone.
 const MEASURE_TOP_OFFSET: &str = r#"
 const contentId = await dioxus.recv();
 await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -45,7 +28,6 @@ if (content !== null) {
 dioxus.send(offset);
 "#;
 
-/// Counts the stages drawn, so the content of each has an id of its own.
 static NEXT_STAGE_NUMBER: AtomicUsize = AtomicUsize::new(0);
 
 fn next_content_id() -> String {
@@ -65,8 +47,6 @@ fn margin_top_of(top_offset: Option<f64>) -> Option<String> {
     Some(format!("{offset}px"))
 }
 
-/// Whether the stage's new size calls for centring the content again. The
-/// first size it reports is where it starts.
 fn should_recentre(
     previous: Option<PixelsSize>,
     size: PixelsSize,
@@ -81,8 +61,6 @@ fn should_recentre(
     has_width_changed || should_follow_height
 }
 
-/// How far below the stage's padding the centred content sits, or `None`
-/// when the content is gone.
 async fn measure_top_offset(content_id: String) -> Option<f64> {
     let mut measure = document::eval(MEASURE_TOP_OFFSET);
     measure.send(content_id).ok()?;
@@ -93,14 +71,8 @@ async fn measure_top_offset(content_id: String) -> Option<f64> {
 #[component]
 pub fn PreviewStage(
     #[props(into)] class: String,
-    /// A stage whose height follows the window centres again when the window
-    /// changes its height.
-    #[props(default)]
-    recentres_on_height: bool,
-    /// For this long after it appears, the stage centres its content again
-    /// each time the content changes size.
-    #[props(default)]
-    settle_ms: u64,
+    #[props(default)] recentres_on_height: bool,
+    #[props(default)] settle_ms: u64,
     children: Element,
 ) -> Element {
     let content_id = use_hook(next_content_id);
@@ -122,8 +94,6 @@ pub fn PreviewStage(
         Some(spawn(settle))
     });
 
-    // Anchors the content where it sits while centred. Only the latest
-    // measure counts.
     let measured_id = content_id.clone();
     use_effect(move || {
         let is_anchored = top_offset.read().is_some();

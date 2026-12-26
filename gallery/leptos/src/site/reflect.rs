@@ -1,12 +1,6 @@
-//! Reaches the browser APIs that web-sys keeps behind its unstable APIs, such
-//! as view transitions and the Web Animations API, through `js_sys::Reflect`.
-//! The gallery then builds without the unstable flag and without an extern
-//! block of its own.
-
 use js_sys::{Function, Object, Promise, Reflect};
 use wasm_bindgen::{JsCast, JsValue};
 
-/// What `target` holds under `name`, when it holds something.
 pub fn field_of(target: &JsValue, name: &str) -> Option<JsValue> {
     let key = JsValue::from_str(name);
     let value = Reflect::get(target, &key).ok()?;
@@ -19,7 +13,6 @@ pub fn field_of(target: &JsValue, name: &str) -> Option<JsValue> {
     Some(value)
 }
 
-/// A method of `target`, when the browser has it.
 pub fn method_of(target: &JsValue, name: &str) -> Option<Function> {
     let key = JsValue::from_str(name);
     let value = Reflect::get(target, &key).ok()?;

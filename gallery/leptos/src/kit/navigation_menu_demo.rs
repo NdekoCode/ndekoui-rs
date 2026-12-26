@@ -1,6 +1,3 @@
-//! The navigation menu demo, as `app/kit/_demos/navigation-live.tsx` draws
-//! it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
@@ -9,7 +6,6 @@ use crate::components::ui::navigation_menu::{
     NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger,
 };
 
-/// A link of the product panel.
 struct ProductLink {
     href: &'static str,
     label: &'static str,
@@ -34,7 +30,6 @@ const PRODUCT_LINKS: [ProductLink; 3] = [
     },
 ];
 
-/// A link of the resources panel: its address and its label.
 const RESOURCE_LINKS: [(&str, &str); 3] = [
     ("#nav-guides", "Guides"),
     ("#nav-changelog", "Changelog"),
@@ -48,7 +43,6 @@ fn top_link() -> String {
     ])
 }
 
-/// A product menu with two panels and a plain link.
 #[component]
 pub fn NavigationMenuDemo() -> impl IntoView {
     view! {
@@ -109,7 +103,6 @@ pub fn NavigationMenuDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <NavigationMenuDemo /> }.into_any()
 }

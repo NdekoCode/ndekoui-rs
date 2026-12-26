@@ -1,6 +1,3 @@
-//! The settings of ndekoui's Spotlight Cards page, as
-//! `app/docs/spotlight-cards/spotlight-cards-settings.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ChevronRightIcon;
 

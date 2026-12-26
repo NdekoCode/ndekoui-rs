@@ -1,12 +1,8 @@
-//! The results and the pages each tab of the search shows, as
-//! `app/_site/site-search/search-sections.ts` groups them.
-
 use std::cmp::Reverse;
 
 use super::search_kinds::{SEARCH_KINDS, SearchKind, SearchTab};
 use super::search_score::{RankedRecord, SEARCH_RECORDS, SearchRecord};
 
-/// The best matches of one kind.
 #[derive(Clone, PartialEq)]
 pub struct ResultSection {
     pub kind: SearchKind,
@@ -14,7 +10,6 @@ pub struct ResultSection {
     pub total: usize,
 }
 
-/// A page that lists items of one kind.
 #[derive(Clone, PartialEq)]
 pub struct BrowsePage {
     pub name: &'static str,
@@ -22,21 +17,16 @@ pub struct BrowsePage {
     pub count: usize,
 }
 
-/// The items of a group that has no page of its own.
 #[derive(Clone, PartialEq)]
 pub struct BrowseSection {
     pub name: &'static str,
     pub records: Vec<&'static SearchRecord>,
 }
 
-/// Enough to show the best of each kind side by side; the kind's tab holds
-/// the rest.
 const ALL_TAB_LIMIT: usize = 4;
 
-/// Past this many rows a longer query finds faster than scrolling.
 const KIND_TAB_LIMIT: usize = 50;
 
-/// The section of `kind`, when something in it matches.
 fn section_of(kind: SearchKind, ranked: &[RankedRecord], limit: usize) -> Option<ResultSection> {
     let of_kind = ranked.iter().filter(|item| item.record.entry.kind == kind);
     let mut items: Vec<RankedRecord> = of_kind.copied().collect();
@@ -53,8 +43,6 @@ fn best_score_of(section: &ResultSection) -> u32 {
     first.map(|item| item.score).unwrap_or_default()
 }
 
-/// In All, the kind holding the best match comes first; a tie keeps the
-/// order of the tabs.
 pub fn sections_for_tab(ranked: &[RankedRecord], tab: SearchTab) -> Vec<ResultSection> {
     if let SearchTab::Kind(kind) = tab {
         let section = section_of(kind, ranked, KIND_TAB_LIMIT);
@@ -69,8 +57,6 @@ pub fn sections_for_tab(ranked: &[RankedRecord], tab: SearchTab) -> Vec<ResultSe
     sections
 }
 
-/// How many entries `tab` holds: those that match, or all of them while
-/// nothing is typed.
 pub fn tab_count_of(tab: SearchTab, ranked: &[RankedRecord], has_query: bool) -> usize {
     if has_query {
         let matches = ranked

@@ -6,9 +6,6 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>ndekoui</title>
     <script>
-      // The theme ndekoui's site starts with: the choice stored on an earlier
-      // visit, or else the system's setting. It runs before the page shows,
-      // so the page never flashes the other theme.
       {
         const root = document.documentElement;
         let stored = null;
@@ -33,11 +30,6 @@
       }
     </script>
     <script>
-      // A tile of the site is one of many live pages on the same screen, and
-      // one loop in any of them makes the browser run a frame for all of
-      // them. A page opened with `?still` answers every reduced-motion
-      // question with yes before the gallery starts, so it shows the state it
-      // keeps for people who asked for less motion.
       {
         const isStill = /[?&]still(?:[=&]|$)/.test(window.location.search);
         if (isStill) {

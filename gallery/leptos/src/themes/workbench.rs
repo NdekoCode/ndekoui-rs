@@ -1,7 +1,3 @@
-//! The presets, the preview and the generator, as `themes-workbench.tsx`
-//! lays them out. They share one preview: it follows whichever of the two
-//! was touched last.
-
 use leptos::prelude::*;
 
 use super::details::ThemeDetails;
@@ -51,7 +47,6 @@ pub fn ThemesWorkbench() -> impl IntoView {
         }
         picked.get().item_name
     });
-    // No swatch is picked while the generator draws the preview.
     let picked_swatch = Signal::derive(move || {
         if shows_custom.get() {
             return String::new();

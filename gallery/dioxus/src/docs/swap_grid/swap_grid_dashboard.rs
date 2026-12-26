@@ -1,6 +1,3 @@
-//! The dashboard widgets of ndekoui's Swap Grid page, as
-//! `app/docs/swap-grid/swap-grid-dashboard.tsx` draws them.
-
 use dioxus::prelude::*;
 
 use crate::components::core::swap_grid::{SwapGrid, SwapGridItem};

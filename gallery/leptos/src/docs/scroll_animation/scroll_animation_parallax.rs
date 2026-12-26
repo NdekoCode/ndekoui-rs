@@ -1,7 +1,3 @@
-//! The night ferry of ndekoui's Scroll Animation page, as
-//! `app/docs/scroll-animation/scroll-animation-parallax.tsx` draws it: a
-//! picture that slides in its frame between the paragraphs of an article.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 

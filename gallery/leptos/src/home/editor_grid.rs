@@ -1,10 +1,3 @@
-//! One cell per editor `cargo ndekoui mcp init` sets up, each with its app
-//! tile and the command that connects it, and the server's own command for
-//! the rest, as `app/_home/editor-grid.tsx` lays them out. ndekoui's cells
-//! link to its hosted server's install links; this server runs on the
-//! reader's machine, so a command takes their place, and the name of the
-//! editor leads to its steps.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::CodeIcon;
 
@@ -14,14 +7,11 @@ use crate::site::copy_button::CopyButton;
 
 const SETUP_COMMAND: &str = "cargo ndekoui mcp init --client";
 
-/// The tile of an editor the registry has no mark for.
 const NEUTRAL_TILE: &str = "#27272a";
 
 struct Client {
     name: &'static str,
-    /// What `--client` takes.
     id: &'static str,
-    /// Its tab on the page of the MCP server.
     guide_id: &'static str,
     mark: Option<BrandSlug>,
 }

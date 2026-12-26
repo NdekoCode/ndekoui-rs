@@ -1,6 +1,3 @@
-//! The chosen city of ndekoui's Globe page, as
-//! `app/docs/globe/globe-focus.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::globe::{Globe, GlobeLocation, GlobeMarker};
@@ -22,7 +19,6 @@ fn marker_of((name, location): (&str, GlobeLocation)) -> GlobeMarker {
     }
 }
 
-/// Where the chosen city is, or nothing while none is chosen.
 fn location_of(chosen: &[String]) -> Option<GlobeLocation> {
     let chosen_name = chosen.first()?;
     let city = CITIES.iter().find(|(name, _)| name == chosen_name);

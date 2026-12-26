@@ -1,9 +1,3 @@
-//! Lets the pieces of a section play one at a time instead of all at once,
-//! as `app/_home/ai-kit/turns.tsx` does: demonstrations running together
-//! cost the main thread far more than one, and draw the eye everywhere at
-//! once. The piece under the pointer or the keyboard keeps playing for as
-//! long as it is held.
-
 use std::time::Duration;
 
 use leptos::context::Provider;
@@ -44,8 +38,6 @@ impl Turns {
     }
 }
 
-/// A tile hidden at this width (a phone shows fewer) has no box, so its turn
-/// is skipped. The turn's own element draws no box: its parent does.
 fn is_shown(name: &str) -> bool {
     let selector = format!("[data-turn=\"{name}\"]");
     let turn = document().query_selector(&selector).ok().flatten();
@@ -71,8 +63,6 @@ fn next_shown_of(order: &[&'static str], current: &'static str) -> &'static str 
 
 #[component]
 pub fn TurnTaking(
-    /// The pieces that play a demonstration, in the order they take their
-    /// turn.
     order: &'static [&'static str],
     turn_ms: u64,
     class: &'static str,
@@ -115,17 +105,12 @@ pub fn TurnTaking(
     }
 }
 
-/// Opens the gates of one piece while it is its turn: its demonstration
-/// steps, its clocks, and its CSS loops, which hold where they are the rest
-/// of the time.
 #[component]
 pub fn Turn(name: &'static str, children: Children) -> impl IntoView {
     let turns = expect_context::<Turns>();
     let is_its_turn = Memo::new(move |_| turns.is_turn_of(name));
     let gate = Signal::from(is_its_turn);
     let offscreen = move || offscreen_attribute_of(is_its_turn.get());
-    // Focus moving inside the piece leaves and comes back in the same task,
-    // so the piece stays held.
     view! {
         <Provider value=AutoplayGateContext(gate)>
             <Provider value=ClockGateContext(gate)>

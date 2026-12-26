@@ -1,14 +1,3 @@
-//! The bar at the top of the site's pages, as `app/_site/site-header.tsx`
-//! draws it: the mark and the library's name, the switch between Leptos and
-//! Dioxus, the site's sections, then the search, the menu that lists the
-//! sections on a phone and the theme switch.
-//! The bar stays at the top, and once the page scrolls it takes a tint, a
-//! blur and a hairline under it. A short script follows the scroll
-//! (`site/page_events.rs`).
-//!
-//! ndekoui's bar ends with a link to star the repository. The repository of
-//! ndekoui-rs is not published yet, so the bar has no such link.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::MenuIcon;
@@ -41,8 +30,6 @@ const SECTION: &str = "text-muted-foreground aria-[current=page]:text-foreground
 
 const HIGHLIGHT_TRAVEL: Transition = Transition::spring(0.3, 0.0);
 
-/// Sends whether the page has scrolled more than 8px, at first and then each
-/// time that changes, until it receives `null`.
 const SCROLL_WATCH: &str = r#"
 const scrolledAfterPx = 8;
 const hasLeftTop = () => window.scrollY > scrolledAfterPx;
@@ -82,7 +69,6 @@ fn travel_transition_of(prefers_reduced_motion: bool) -> Transition {
     HIGHLIGHT_TRAVEL
 }
 
-/// The sections in a menu, on a phone.
 #[component]
 fn SectionMenu(path: String) -> Element {
     let button = button_variants(ButtonVariant::Ghost, ButtonSize::IconSm);
@@ -105,8 +91,6 @@ fn SectionMenu(path: String) -> Element {
     }
 }
 
-/// The pill behind the section under the pointer, which slides from section
-/// to section.
 #[component]
 fn SectionHighlight(travel: TravelGroup, transition: Transition) -> Element {
     let highlight = use_travel(travel, transition);
@@ -120,12 +104,9 @@ fn SectionHighlight(travel: TravelGroup, transition: Transition) -> Element {
     }
 }
 
-/// The sections in the bar.
 #[component]
 fn SectionNavigation(path: String) -> Element {
     let mut hovered = use_signal(|| None::<&'static str>);
-    // The pill slides only while the pointer stays among the sections. Each
-    // visit has a part of its own, so its first pill shows in its place.
     let mut visit = use_signal(|| 0_u32);
     let travel = use_travel_group();
     let prefers_reduced_motion = use_prefers_reduced_motion();
@@ -160,12 +141,7 @@ fn SectionNavigation(path: String) -> Element {
 }
 
 #[component]
-pub fn SiteHeader(
-    /// The home page runs wider than the catalogue, and its header lines up
-    /// with it.
-    #[props(default)]
-    is_wide: bool,
-) -> Element {
+pub fn SiteHeader(#[props(default)] is_wide: bool) -> Element {
     let mut is_scrolled = use_signal(|| false);
     let follow_scroll = move |has_scrolled: bool| is_scrolled.set(has_scrolled);
     use_page_events(SCROLL_WATCH, follow_scroll);

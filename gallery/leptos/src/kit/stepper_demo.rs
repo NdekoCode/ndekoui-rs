@@ -1,6 +1,3 @@
-//! The stepper's demo, as `app/kit/_demos/navigation-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 
 use crate::components::ui::stepper::{
@@ -61,7 +58,6 @@ fn onboarding_step(entry: OnboardingStep) -> impl IntoView {
     }
 }
 
-/// Four onboarding steps, the second one active.
 #[component]
 pub fn StepperDemo() -> impl IntoView {
     view! {

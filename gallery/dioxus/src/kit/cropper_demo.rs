@@ -1,6 +1,3 @@
-//! The demo of cropper, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::cropper::{Cropper, CropperCropArea, CropperDescription, CropperImage};
@@ -20,7 +17,6 @@ pub fn CropperDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         CropperDemo {}

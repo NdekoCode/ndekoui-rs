@@ -1,12 +1,3 @@
-//! The catalogue of components, as `app/components` lays it out in ndekoui:
-//! `/components` lists the categories in their families, and
-//! `/components/<category>` shows every component of one. Both sit in the
-//! site's frame.
-//!
-//! ndekoui changes page without loading it again, so it brings the new
-//! category back to its top. Here each link loads its page, which starts
-//! there.
-
 #[path = "../../shared/catalog.rs"]
 mod catalog;
 mod catalog_rail;
@@ -30,12 +21,10 @@ fn category_path_of(slug: &str) -> String {
     format!("{CATEGORY_PREFIX}{slug}")
 }
 
-/// The value of `aria-current` on a link to a category.
 fn aria_current_of(is_current: bool) -> Option<&'static str> {
     is_current.then_some("page")
 }
 
-/// The page of the catalogue that `path` names, when there is one.
 pub fn component_catalog_page_at(path: &str) -> Option<Element> {
     if path == COMPONENTS_PATH {
         return Some(rsx! {

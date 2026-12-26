@@ -1,6 +1,3 @@
-//! The integrations of ndekoui's Orbiting Circles page, as
-//! `app/docs/orbiting-circles/orbiting-circles-integrations.tsx` draws them.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{
     CalendarIcon, CloudIcon, CodeIcon, DatabaseIcon, FileTextIcon, Icon, IconProps, LayersIcon,

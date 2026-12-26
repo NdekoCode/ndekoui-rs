@@ -1,7 +1,3 @@
-//! The team of ndekoui's Orbiting Circles page, as
-//! `app/docs/orbiting-circles/orbiting-circles-team.tsx` draws it: a button
-//! holds the members where they are.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{PauseIcon, PlayIcon, UsersIcon};
 

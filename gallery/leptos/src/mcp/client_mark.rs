@@ -1,6 +1,3 @@
-//! The marks of the clients, as `app/mcp/_components/client-marks.tsx`
-//! draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::CodeIcon;

@@ -1,6 +1,3 @@
-//! The ndekoui mark: the folded N on a tile, as
-//! `components/website/icons/ndekoui-logo.tsx` draws it, in Rust's oranges.
-
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use leptos::prelude::*;
@@ -61,7 +58,6 @@ const PANEL_TINT: &str = "#FFE0D1";
 const EDGE_DARK: &str = "#FFB08A";
 const EDGE_LIGHT: &str = "#FFF1EA";
 
-/// Gives each drawn mark gradient names of its own, as `useId` does.
 static NEXT_MARK_NUMBER: AtomicUsize = AtomicUsize::new(0);
 
 fn fill_of(tone: MarkTone, left_edge_id: &str, right_edge_id: &str) -> String {
@@ -73,14 +69,8 @@ fn fill_of(tone: MarkTone, left_edge_id: &str, right_edge_id: &str) -> String {
     }
 }
 
-/// The mark beside the library's name. The name is written next to it, so
-/// the drawing is hidden from screen readers.
 #[component]
-pub fn NdekoUiLogo(
-    /// Classes for the `<svg>`, such as `size-7`.
-    #[prop(optional)]
-    class: &'static str,
-) -> impl IntoView {
+pub fn NdekoUiLogo(#[prop(optional)] class: &'static str) -> impl IntoView {
     let mark_number = NEXT_MARK_NUMBER.fetch_add(1, Ordering::Relaxed);
     let base_id = format!("ndekoui-mark-{mark_number}");
     let tile_id = format!("{base_id}-tile");

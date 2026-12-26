@@ -1,5 +1,3 @@
-//! `app/docs/text-scramble/text-scramble-basic.tsx` of ndekoui.
-
 use crate::components::core::text_scramble::TextScramble;
 use dioxus::prelude::*;
 

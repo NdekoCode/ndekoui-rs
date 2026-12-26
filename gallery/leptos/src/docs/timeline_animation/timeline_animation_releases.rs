@@ -1,7 +1,3 @@
-//! The release history of ndekoui's Timeline Animation page, as
-//! `app/docs/timeline-animation/timeline-animation-releases.tsx` draws it:
-//! two years of versions, the newest one in colour.
-
 use leptos::html::Div;
 use leptos::prelude::*;
 

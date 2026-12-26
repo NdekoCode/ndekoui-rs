@@ -1,6 +1,3 @@
-//! The list of the documentation's pages, as `app/docs/layout.tsx` draws
-//! it: a column beside the page, or a select above it on a phone.
-
 use dioxus::html::{ScrollLogicalPosition, ScrollToOptions};
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
@@ -18,7 +15,6 @@ const NEW_MARK: &str = "bg-success/10 text-success-foreground ml-2 rounded-sm px
 
 const UPDATED_MARK: &str = "bg-warning/10 text-warning-foreground ml-2 rounded-sm px-1.5 text-[11px] font-medium whitespace-nowrap";
 
-/// Opens the page whose address it receives.
 const OPEN_PAGE: &str = r"
 const href = await dioxus.recv();
 window.location.assign(href);
@@ -31,7 +27,6 @@ fn link_class_of(is_active: bool) -> String {
     LINK.to_string()
 }
 
-/// Scrolls the column just enough to show the page's own link.
 async fn show_active_link(link: Event<MountedData>) {
     let options = ScrollToOptions {
         behavior: ScrollBehavior::Instant,
@@ -87,10 +82,7 @@ fn group_view(group: &'static NavGroup, slug: &str) -> Element {
 }
 
 #[component]
-pub fn NavigationDesktop(
-    /// The page being read.
-    slug: &'static str,
-) -> Element {
+pub fn NavigationDesktop(slug: &'static str) -> Element {
     let groups = shown_groups().into_iter();
     let groups = groups.map(|group| group_view(group, slug));
     rsx! {
@@ -130,10 +122,7 @@ fn open_page(event: Event<FormData>) {
 }
 
 #[component]
-pub fn NavigationMobile(
-    /// The page being read.
-    slug: &'static str,
-) -> Element {
+pub fn NavigationMobile(slug: &'static str) -> Element {
     let groups = shown_groups().into_iter();
     let groups = groups.map(|group| option_group_view(group, slug));
     rsx! {

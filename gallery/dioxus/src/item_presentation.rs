@@ -1,8 +1,3 @@
-//! One item alone on a page, as `app/view/_present/item-presentation.tsx`
-//! sets it: centred in the window between the mark and the name of the
-//! library above it and its install command below, so a recording of the tab
-//! carries the brand.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ArrowLeftIcon;
@@ -19,12 +14,8 @@ const STAGE: &str = "bg-card hairline-ring ring-border min-h-0 flex-1 rounded-2x
 
 const BAR: &str = "flex h-14 shrink-0 items-center gap-3 px-3 sm:px-6";
 
-/// Long enough for an item to settle after it appears, short enough that a
-/// demo growing later keeps its top edge.
 const SETTLE_MS: u64 = 1500;
 
-/// The same room as the catalogue tile gives the kind of item, a little
-/// wider for a page of its own.
 fn content_width_of(width: PreviewWidth) -> &'static str {
     match width {
         PreviewWidth::Compact => "max-w-sm",
@@ -35,16 +26,10 @@ fn content_width_of(width: PreviewWidth) -> &'static str {
 
 #[component]
 pub fn ItemPresentation(
-    /// The item's title, such as `Button`.
     title: &'static str,
-    /// The item's name, such as `button`.
     item_name: &'static str,
-    /// What the link back to the catalogue is called, such as the category
-    /// of the item.
     back_label: &'static str,
-    /// Where the link back to the catalogue points.
     back_href: String,
-    /// The room the item's preview takes.
     width: PreviewWidth,
     children: Element,
 ) -> Element {

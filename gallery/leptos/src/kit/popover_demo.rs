@@ -1,6 +1,3 @@
-//! The popover demo, as `app/kit/_demos/overlays-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ShareIcon;
@@ -14,8 +11,6 @@ use crate::site::copy_button::CopyButton;
 
 const SHARE_LINK: &str = "https://atlas.example.com/p/website-redesign";
 
-/// A share button whose popover holds the project's link and a button that
-/// copies it.
 #[component]
 pub fn PopoverDemo() -> impl IntoView {
     let variant_classes = button_variants(ButtonVariant::Outline, ButtonSize::Default);
@@ -44,7 +39,6 @@ pub fn PopoverDemo() -> impl IntoView {
     }
 }
 
-/// The demo, as the catalogue draws it.
 pub fn render() -> AnyView {
     view! { <PopoverDemo /> }.into_any()
 }

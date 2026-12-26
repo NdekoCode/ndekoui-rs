@@ -1,6 +1,3 @@
-//! The icon tabs of ndekoui's Animated Background page, as
-//! `app/docs/animated-background/animated-tabs.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{HomeIcon, Icon, IconProps, PhoneIcon, SettingsIcon, UserIcon};
 use ndekoui_leptos::motion::Transition;

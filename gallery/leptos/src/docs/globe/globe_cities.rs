@@ -1,6 +1,3 @@
-//! The cities and routes of ndekoui's Globe page, as
-//! `app/docs/globe/globe-cities.tsx` draws it.
-
 use leptos::prelude::*;
 
 use crate::components::core::globe::{Globe, GlobeArc, GlobeLocation, GlobeMarker};

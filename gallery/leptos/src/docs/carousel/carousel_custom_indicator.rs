@@ -1,7 +1,3 @@
-//! The setup steps of ndekoui's Carousel page, as
-//! `app/docs/carousel/carousel-custom-indicator.tsx` draws them: numbered
-//! buttons outside the carousel hold its position.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 

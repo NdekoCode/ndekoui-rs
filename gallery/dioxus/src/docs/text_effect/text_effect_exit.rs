@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-exit.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::effect::{on_cleanup, start_interval, use_cleanup_effect};
 use ndekoui_dioxus::motion::Look;

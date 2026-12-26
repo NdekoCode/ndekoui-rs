@@ -1,6 +1,3 @@
-//! How well each entry matches a query, as
-//! `app/_site/site-search/search-score.ts` scores it.
-
 use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -14,7 +11,6 @@ struct FieldScores {
     substring: u32,
 }
 
-// The weakest title match still outranks the strongest description match.
 const TITLE_SCORES: FieldScores = FieldScores {
     prefix: 100,
     word_start: 80,
@@ -45,11 +41,8 @@ const EXACT_TITLE_BONUS: u32 = 60;
 
 const TITLE_PHRASE_BONUS: u32 = 30;
 
-/// A single letter inside a word matches almost everything, so it only
-/// counts at a word start.
 const SHORTEST_INNER_TOKEN: usize = 2;
 
-/// An entry with its texts ready to compare.
 pub struct SearchRecord {
     pub id: String,
     pub entry: SearchEntry,
@@ -59,7 +52,6 @@ pub struct SearchRecord {
     description: String,
 }
 
-/// Two records are the same when they show the same item.
 impl PartialEq for SearchRecord {
     fn eq(&self, other: &Self) -> bool {
         self.id == other.id
@@ -72,7 +64,6 @@ pub struct RankedRecord {
     pub score: u32,
 }
 
-/// Everything the search finds, prepared the first time it opens.
 pub static SEARCH_RECORDS: LazyLock<Vec<SearchRecord>> = LazyLock::new(|| {
     let entries = build_search_index();
     prepare_records(entries)
@@ -88,8 +79,6 @@ fn kind_terms_of(kind: SearchKind) -> &'static str {
     }
 }
 
-/// The letter under a Latin accent. ndekoui decomposes the text instead,
-/// which the standard library cannot do.
 fn plain_letter_of(letter: char) -> char {
     match letter {
         'à'..='å' => 'a',
@@ -108,7 +97,6 @@ fn is_combining_mark(letter: char) -> bool {
     ('\u{300}'..='\u{36f}').contains(&letter)
 }
 
-/// The words of `value`, in lower case and without accents, one space apart.
 fn normalize_search_text(value: &str) -> String {
     let lowered = value.to_lowercase();
     let mut spaced = String::new();
@@ -196,8 +184,6 @@ fn phrase_bonus_of(record: &SearchRecord, query: &str) -> u32 {
     0
 }
 
-/// The record's score against the normalized query: 0 when one of its words
-/// matches nothing.
 fn score_of(record: &SearchRecord, query: &str) -> u32 {
     let mut total = 0;
     for token in query.split(' ') {
@@ -211,7 +197,6 @@ fn score_of(record: &SearchRecord, query: &str) -> u32 {
     total + bonus
 }
 
-/// Best first, and the shorter title first when two match as well.
 fn compare_ranked(first: &RankedRecord, second: &RankedRecord) -> Ordering {
     let by_score = second.score.cmp(&first.score);
     let first_length = first.record.entry.title.chars().count();

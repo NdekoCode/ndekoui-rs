@@ -1,6 +1,3 @@
-//! The priorities of ndekoui's Reorder List page, as
-//! `app/docs/reorder-list/reorder-list-priorities.tsx` draws them.
-
 use leptos::prelude::*;
 
 use crate::components::core::reorder_list::ReorderList;

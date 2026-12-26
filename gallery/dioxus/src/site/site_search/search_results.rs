@@ -1,10 +1,3 @@
-//! What the palette lists under its tabs, as
-//! `app/_site/site-search/search-results.tsx` draws it.
-//!
-//! The command menu moves through its rows in the order they were drawn, so
-//! each list that can change its order is keyed by the query: a new query
-//! draws its rows again.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{
     ArrowRightIcon, BlocksIcon, BookOpenIcon, BoxIcon, ComponentIcon, HistoryIcon, Icon, IconProps,
@@ -37,16 +30,12 @@ fn tab_icon_of(tab: SearchTab) -> Icon {
     }
 }
 
-/// The icon of a tab, at the size its tab gives it.
 pub fn tab_icon(tab: SearchTab) -> Element {
     let draw_icon = tab_icon_of(tab);
     draw_icon(IconProps::default())
 }
 
-/// A row of the palette: an icon on its tile, a title, and what goes with
-/// it.
 fn palette_row(
-    // What tells the row apart in the menu.
     value: String,
     glyph: Icon,
     text: RowText,
@@ -74,13 +63,10 @@ fn palette_row(
     }
 }
 
-/// The texts of a row.
 #[derive(Default)]
 struct RowText {
     title: String,
-    /// The text at the end of the title's line.
     meta: String,
-    /// The line under the title.
     description: &'static str,
 }
 
@@ -96,7 +82,6 @@ fn ResultRow(record: &'static SearchRecord, on_open: EventHandler<String>) -> El
     palette_row(record.id.clone(), kind_icon_of(entry.kind), text, open)
 }
 
-/// The row that leads from All to the rest of a kind.
 #[component]
 fn SeeAllRow(kind: SearchKind, total: usize, on_show_tab: EventHandler<SearchTab>) -> Element {
     let count = kind_count_of(kind, total);
@@ -231,8 +216,6 @@ fn BrowsePageRow(
     palette_row(value, kind_icon_of(kind), text, open)
 }
 
-/// What a kind's tab shows before anything is typed: its pages, or its
-/// items when its groups have no page.
 #[component]
 pub fn BrowseView(kind: SearchKind, on_open: EventHandler<String>) -> Element {
     let pages = browse_pages_of(kind);
@@ -287,7 +270,6 @@ fn ActionRow(
 pub fn EmptyView(
     query: String,
     tab: SearchTab,
-    /// How many entries match in every kind.
     total_matches: usize,
     on_show_tab: EventHandler<SearchTab>,
     on_clear: EventHandler<()>,

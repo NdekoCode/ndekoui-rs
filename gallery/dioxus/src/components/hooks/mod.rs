@@ -1,6 +1,3 @@
-//! The hooks the items share, read from the registry itself, at the place
-//! where `cargo ndekoui add` writes them in a project.
-
 #[path = "../../../../../registry/dioxus/hooks/use_agent_run.rs"]
 pub mod use_agent_run;
 #[path = "../../../../../registry/dioxus/hooks/use_autoplay.rs"]

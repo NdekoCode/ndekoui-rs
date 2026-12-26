@@ -1,6 +1,3 @@
-//! The first screen of the home page, as `app/_home/home-hero.tsx` draws
-//! it, without its link to a repository.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{ArrowRightIcon, TerminalIcon};
@@ -13,14 +10,10 @@ use crate::components::ui::button::{Button, ButtonSize};
 use crate::site::framework_switch::FrameworkMark;
 use crate::site::frameworks::Framework;
 
-/// One grain wash of the primary colour poured from the top centre of the
-/// hero.
 const HERO_WASH: &str = "grain-wash absolute inset-x-0 top-0 h-[40rem] [--wash-a:50%_0%] [--wash-b:50%_0%] [--wash-strength:0.5]";
 
 const SETTLE_STEP_MS: usize = 70;
 
-/// Editors and assistants that start a local MCP server, among those the
-/// registry has a mark for.
 const CLIENTS: [BrandSlug; 6] = [
     BrandSlug::ClaudeCode,
     BrandSlug::Codex,
@@ -30,15 +23,11 @@ const CLIENTS: [BrandSlug; 6] = [
     BrandSlug::Zed,
 ];
 
-/// How a line of the hero enters.
 #[derive(Clone, Copy, Default)]
 enum Entrance {
     #[default]
     Settle,
-    /// A large surface fades and rises without the blur.
     Large,
-    /// The title, the largest text of the page, sharpens and rises without
-    /// fading in: a browser counts a line still at opacity 0 as not shown.
     ShownAtOnce,
 }
 
@@ -52,8 +41,6 @@ impl Entrance {
     }
 }
 
-/// One line of the hero: it sharpens and rises into place on load, a beat
-/// after the line above it.
 #[component]
 fn Settle(
     step: usize,
@@ -71,7 +58,6 @@ fn Settle(
     }
 }
 
-/// Behind the header and the hero: the brand glow and the tiles.
 #[component]
 pub fn HeroBackdrop() -> impl IntoView {
     view! {
@@ -120,7 +106,6 @@ fn WorksWith() -> impl IntoView {
     }
 }
 
-/// The first screen. Its children are the product view, which settles last.
 #[component]
 pub fn HomeHero(component_phrase: String, children: Children) -> impl IntoView {
     let title_class = cn(&[DISPLAY_TITLE, "max-w-4xl"]);

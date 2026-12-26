@@ -1,6 +1,3 @@
-//! One paragraph about the library, lit word by word as it scrolls through
-//! the screen, as `app/_home/statement.tsx` draws it.
-
 use leptos::ev;
 use leptos::html::P;
 use leptos::prelude::*;
@@ -8,8 +5,6 @@ use ndekoui_leptos::icons::{CodeIcon, CommandIcon};
 use ndekoui_leptos::use_prefers_reduced_motion;
 use web_sys::Element;
 
-/// The first word lights as the paragraph's top reaches this share of the
-/// window, and the last one as its bottom reaches the other.
 const STARTS_AT: f64 = 0.85;
 
 const ENDS_AT: f64 = 0.6;
@@ -59,7 +54,6 @@ fn window_height() -> f64 {
     height.unwrap_or_default()
 }
 
-/// How far the paragraph has scrolled between its two marks, from 0 to 1.
 fn progress_of(paragraph: &Element) -> f64 {
     let bounds = paragraph.get_bounding_client_rect();
     let height = window_height();
@@ -71,7 +65,6 @@ fn progress_of(paragraph: &Element) -> f64 {
     progress.clamp(0.0, 1.0)
 }
 
-/// Each word lights over its own share of the way.
 fn opacity_of(progress: f64, index: usize, total: usize) -> f64 {
     let position = progress * total as f64;
     let lit = position - index as f64;

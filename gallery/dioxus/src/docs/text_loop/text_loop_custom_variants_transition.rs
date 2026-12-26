@@ -1,5 +1,3 @@
-//! `app/docs/text-loop/text-loop-custom-variants-transition.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::motion::{SpringOptions, Target, Transition};
 
@@ -7,7 +5,6 @@ use crate::components::core::text_loop::{TextLoop, TextLoopVariants};
 
 const SPRING: Transition = Transition::Spring(SpringOptions::physical(900.0, 80.0, 10.0));
 
-/// An item turns in from below and away above.
 const TURN: TextLoopVariants = TextLoopVariants {
     initial: Target {
         opacity: Some(0.0),

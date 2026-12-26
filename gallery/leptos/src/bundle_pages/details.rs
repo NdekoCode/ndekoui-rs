@@ -1,11 +1,5 @@
-//! What ndekoui's `app/blocks/_generated/index.ts` and
-//! `app/templates/_generated/index.ts` say of each group and each entry,
-//! ported or not, for the pages that list them. The translator's
-//! `pages.mjs` writes this file: never edit it by hand.
-
 use super::{BundleDetails, BundleGroup};
 
-/// Every group, in the order of the indexes.
 #[rustfmt::skip]
 pub const BUNDLE_GROUPS: &[BundleGroup] = &[
     BundleGroup {
@@ -300,7 +294,6 @@ pub const BUNDLE_GROUPS: &[BundleGroup] = &[
     },
 ];
 
-/// Every entry, in the order of the indexes.
 #[rustfmt::skip]
 pub const BUNDLE_DETAILS: &[BundleDetails] = &[
     BundleDetails {

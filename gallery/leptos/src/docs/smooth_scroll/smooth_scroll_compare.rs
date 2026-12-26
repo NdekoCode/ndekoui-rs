@@ -1,7 +1,3 @@
-//! The article of ndekoui's Smooth Scroll page, as
-//! `app/docs/smooth-scroll/smooth-scroll-compare.tsx` draws it: a switch
-//! turns the smoothing off, to feel the difference.
-
 use leptos::prelude::*;
 use ndekoui_leptos::use_id;
 

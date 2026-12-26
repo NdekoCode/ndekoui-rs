@@ -1,5 +1,3 @@
-//! A dialog that comes up from below, out of a blur.
-
 use leptos::prelude::*;
 use ndekoui_leptos::motion::{Target, Transition};
 

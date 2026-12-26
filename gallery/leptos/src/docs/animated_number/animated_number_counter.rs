@@ -1,5 +1,3 @@
-//! `app/docs/animated-number/animated-number-counter.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{MinusIcon, PlusIcon};
 use ndekoui_leptos::motion::SpringOptions;

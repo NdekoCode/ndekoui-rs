@@ -1,6 +1,3 @@
-//! The rising gallery of ndekoui's Animated Group page, as
-//! `app/docs/animated-group/animated-group-custom-variants.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CompassIcon, FeatherIcon, Icon, IconProps, MoonIcon, SunIcon};
@@ -10,7 +7,6 @@ use crate::components::core::animated_group::{
     AnimatedGroup, AnimatedGroupLook, AnimatedGroupVariant, AnimatedGroupVariants,
 };
 
-/// The group keeps its own fade, which these variants repeat.
 const RISE: AnimatedGroupVariants = AnimatedGroupVariants {
     container: None,
     item: Some(AnimatedGroupVariant {

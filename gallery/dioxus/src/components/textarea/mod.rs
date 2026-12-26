@@ -1,7 +1,3 @@
-//! The components of the `textarea` category, read from the registry itself, so
-//! the gallery shows the very code that `cargo ndekoui add` copies into a
-//! project. The translator's `pages.mjs` writes this file.
-
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_01.rs"]
 pub mod textarea_01;
 #[path = "../../../../../registry/dioxus/components/textarea/textarea_02.rs"]

@@ -1,5 +1,3 @@
-//! `app/docs/spinning-text/spinning-text-reverse.tsx` of ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::UsersIcon;
 

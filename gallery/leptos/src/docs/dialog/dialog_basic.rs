@@ -1,5 +1,3 @@
-//! A waitlist form in a dialog.
-
 use leptos::prelude::*;
 
 use crate::components::core::dialog::{

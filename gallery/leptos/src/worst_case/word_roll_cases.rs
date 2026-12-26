@@ -1,7 +1,3 @@
-//! Word Roll with worst-case labels: from nothing to a long sentence, a word
-//! with no space to break at, a script other than Latin, and a list of
-//! labels whose widest sets the width.
-
 use leptos::prelude::*;
 
 use super::{WorstCase, WorstCasePage, next_step_of};
@@ -21,8 +17,6 @@ const ROUTES: [&str; 2] = [
     "Sent to the warehouse in Lubumbashi by the night courier",
 ];
 
-/// The value the roll follows, so its words roll down when the list goes
-/// back to its start.
 fn value_of(step: usize) -> f64 {
     step as f64
 }

@@ -1,6 +1,3 @@
-//! The landscape of ndekoui's Lens page, as `app/docs/lens/lens-image.tsx`
-//! draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::lens::Lens;

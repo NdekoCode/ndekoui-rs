@@ -1,6 +1,3 @@
-//! The home screen of ndekoui's Swap Grid page, as
-//! `app/docs/swap-grid/swap-grid-shortcuts.tsx` draws it.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{
     CalendarIcon, FileTextIcon, Icon, IconProps, InboxIcon, SearchIcon, SettingsIcon, UsersIcon,

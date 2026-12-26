@@ -1,13 +1,8 @@
-//! The toggle group's demo, as `ToggleGroupDemo` in
-//! `app/kit/_demos/actions-demos.tsx` draws it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::toggle::ToggleVariant;
 use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
-/// A layout switch whose tint travels to the pressed item, and a set of
-/// outlined filters that hold several values.
 #[component]
 pub fn ToggleGroupDemo() -> Element {
     let layouts = vec!["list".to_string()];
@@ -32,7 +27,6 @@ pub fn ToggleGroupDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its page.
 pub fn render() -> Element {
     rsx! {
         ToggleGroupDemo {}

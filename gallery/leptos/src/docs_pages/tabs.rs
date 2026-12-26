@@ -1,7 +1,3 @@
-//! The tabs of the documentation, as `components/website/tabs.tsx` draws
-//! them on the headless tabs: a row on a hairline, with a bar that slides
-//! under the chosen tab. The bar takes the timing of the primitives' tabs.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::tabs::{
@@ -19,7 +15,6 @@ const TAB: &str = "ring-offset-background focus-visible:ring-ring group text-mut
 
 const PANEL: &str = "focus-visible:ring-ring ring-offset-background relative mt-3 rounded-xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden";
 
-/// The row of tabs. The arrow keys choose the tab they reach.
 #[component]
 pub fn TabsList(children: Children) -> impl IntoView {
     view! {
@@ -30,7 +25,6 @@ pub fn TabsList(children: Children) -> impl IntoView {
     }
 }
 
-/// A tab that shows the panel of the same `value`.
 #[component]
 pub fn TabsTrigger(value: &'static str, children: Children) -> impl IntoView {
     view! {
@@ -40,7 +34,6 @@ pub fn TabsTrigger(value: &'static str, children: Children) -> impl IntoView {
     }
 }
 
-/// The panel a tab of the same `value` shows.
 #[component]
 pub fn TabsContent(
     value: &'static str,

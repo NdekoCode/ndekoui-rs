@@ -1,6 +1,3 @@
-//! Each item is read from the registry itself, so the gallery shows the very
-//! code that `cargo ndekoui add` copies into a project.
-
 #[path = "../../../../../registry/dioxus/ui/accordion.rs"]
 pub mod accordion;
 #[path = "../../../../../registry/dioxus/ui/alert_dialog.rs"]
@@ -119,6 +116,8 @@ pub mod mesh_tile;
 pub mod morph_button;
 #[path = "../../../../../registry/dioxus/ui/navigation_menu.rs"]
 pub mod navigation_menu;
+#[path = "../../../../../registry/dioxus/ui/otp_field.rs"]
+pub mod otp_field;
 #[path = "../../../../../registry/dioxus/ui/pagination.rs"]
 pub mod pagination;
 #[path = "../../../../../registry/dioxus/ui/popover.rs"]
@@ -129,9 +128,6 @@ pub mod progress;
 pub mod radio_group;
 #[path = "../../../../../registry/dioxus/ui/replay_button.rs"]
 pub mod replay_button;
-// SliderThumbValue waits for the slider components that draw it.
-#[path = "../../../../../registry/dioxus/ui/otp_field.rs"]
-pub mod otp_field;
 #[path = "../../../../../registry/dioxus/ui/scroll_area.rs"]
 pub mod scroll_area;
 #[path = "../../../../../registry/dioxus/ui/segments.rs"]
@@ -181,7 +177,6 @@ pub mod toggle_group;
 pub mod tooltip;
 #[path = "../../../../../registry/dioxus/ui/tree.rs"]
 pub mod tree;
-// WashShape::Cover waits for the blocks that pour a wash over a surface.
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/ui/wash.rs"]
 pub mod wash;

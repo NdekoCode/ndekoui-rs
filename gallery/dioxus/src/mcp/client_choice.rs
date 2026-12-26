@@ -1,18 +1,11 @@
-//! The client whose steps the page shows, as
-//! `app/mcp/_components/client-choice.tsx` picks it.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::time::wait_ms;
 
 use super::content::{SETUP_SECTION_ID, client_tab_id_of, requested_client_id};
 use crate::site::query_of;
 
-/// Leaves the browser time to place the page on arrival, which would undo
-/// the scroll to the steps.
 const ARRIVAL_DELAY_MS: u64 = 300;
 
-/// Brings the section whose id it receives into view, then gives the focus
-/// to the tab whose id it receives.
 const SHOW_STEPS: &str = r#"
 const [sectionId, tabId] = await dioxus.recv();
 const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,15 +26,12 @@ async fn show_steps(client_id: &'static str) {
     let _ = show.await;
 }
 
-/// Selects a client and brings its steps into view.
 pub fn show_client(chosen: Signal<&'static str>, client_id: &'static str) {
     let mut chosen = chosen;
     chosen.set(client_id);
     spawn(show_steps(client_id));
 }
 
-/// Shows the client the address names, as in `?client=cursor`, once the page
-/// has arrived.
 pub fn use_requested_client(chosen: Signal<&'static str>) {
     use_future(move || async move {
         let route = history().current_route();

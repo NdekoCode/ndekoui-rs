@@ -1,5 +1,3 @@
-//! `app/docs/text-scramble/text-scramble-hover.tsx` of ndekoui.
-
 use crate::components::core::text_scramble::{TextScramble, TextScrambleAs};
 use crate::components::ui::button::{Button, ButtonVariant};
 use leptos::prelude::*;

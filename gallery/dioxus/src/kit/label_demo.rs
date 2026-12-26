@@ -1,13 +1,9 @@
-//! The label's demo, as `app/kit/_demos/forms-demos.tsx` draws it in
-//! ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::checkbox::Checkbox;
 use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
 
-/// A label above the field it points at, and one around a checkbox.
 #[component]
 pub fn LabelDemo() -> Element {
     rsx! {
@@ -24,7 +20,6 @@ pub fn LabelDemo() -> Element {
     }
 }
 
-/// The demo, for its tile on the kit page.
 pub fn render() -> Element {
     rsx! {
         LabelDemo {}

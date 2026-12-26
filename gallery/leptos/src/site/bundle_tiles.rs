@@ -1,22 +1,13 @@
-//! The tiles of the blocks and templates pages, as
-//! `app/_site/bundle-tiles.tsx` draws them: a group's first item, shrunk,
-//! above the group's name and its count.
-
 use leptos::prelude::*;
 
 use super::scaled_frame::ScaledFrame;
 
 const TILE: &str = "flex flex-col gap-3 rounded-xl bg-card p-2 pb-3 hairline-ring ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors hover:bg-foreground/[0.015] focus-visible:ring-[3px] focus-visible:ring-ring/25";
 
-/// One group on its tile.
 pub struct BundleTile {
-    /// Where the tile leads: the group's page.
     pub href: String,
-    /// The page the tile shows.
     pub preview_src: String,
-    /// The group's name.
     pub name: &'static str,
-    /// How many items it holds, such as `4 blocks`.
     pub count: String,
 }
 

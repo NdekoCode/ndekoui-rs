@@ -1,7 +1,3 @@
-//! The seat stepper of ndekoui's Word Roll page, as
-//! `app/docs/word-roll/word-roll-seats.tsx` draws it: a monthly price whose
-//! figure and seat label both roll as seats are added or removed.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{MinusIcon, PlusIcon};
 use ndekoui_dioxus::number_format::{Currency, NumberFormatOptions, NumberStyle};
@@ -16,11 +12,8 @@ const MIN_SEATS: u32 = 1;
 
 const MAX_SEATS: u32 = 40;
 
-/// The count the example opens on.
 const OPENING_SEATS: u32 = 3;
 
-/// Whole dollars, as `{ style: 'currency', currency: 'USD',
-/// maximumFractionDigits: 0 }`.
 const PRICE_FORMAT: NumberFormatOptions = NumberFormatOptions {
     style: NumberStyle::Currency(Currency::Usd),
     maximum_fraction_digits: Some(0),

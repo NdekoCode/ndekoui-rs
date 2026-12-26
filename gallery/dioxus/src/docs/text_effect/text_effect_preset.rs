@@ -1,5 +1,3 @@
-//! `app/docs/text-effect/text-effect-preset.tsx` of ndekoui.
-
 use crate::components::core::text_effect::{
     TextEffect, TextEffectAs, TextEffectPer, TextEffectPreset,
 };

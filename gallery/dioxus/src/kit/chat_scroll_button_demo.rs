@@ -1,6 +1,3 @@
-//! The demo of `chat-scroll-button`, as `app/kit/_demos/chat-demos.tsx`
-//! draws it in ndekoui.
-
 use dioxus::prelude::*;
 
 use crate::components::ui::chat_container::{ChatContainerContent, ChatContainerRoot};
@@ -21,7 +18,6 @@ const HISTORY: [&str; 10] = [
 
 const LINE: &str = "bg-foreground/[0.05] dark:bg-foreground/[0.07] w-fit max-w-[85%] rounded-xl px-3 py-1.5 text-[13px]";
 
-/// A short history that scrolls, with the button over its bottom edge.
 #[component]
 pub fn ScrollButtonDemo() -> Element {
     rsx! {
@@ -38,7 +34,6 @@ pub fn ScrollButtonDemo() -> Element {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> Element {
     rsx! {
         ScrollButtonDemo {}

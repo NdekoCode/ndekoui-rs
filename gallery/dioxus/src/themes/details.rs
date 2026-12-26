@@ -1,6 +1,3 @@
-//! The preset that is picked: its install command, its contrasts and its
-//! stylesheet, as `theme-details.tsx` shows them.
-
 use dioxus::prelude::*;
 
 use super::SHORT_CODE;

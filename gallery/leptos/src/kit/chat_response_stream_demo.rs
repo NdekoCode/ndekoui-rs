@@ -1,6 +1,3 @@
-//! The demo of chat-response-stream, as `app/kit/_demos/chat-live.tsx`
-//! draws it in ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::RefreshCwIcon;
 
@@ -16,12 +13,9 @@ const STREAM_MODES: [StreamMode; 2] = [StreamMode::Typewriter, StreamMode::Fade]
 const STACKED_STREAM_TEXT: &str =
     "text-foreground min-h-16 text-sm leading-relaxed col-start-1 row-start-1";
 
-/// An invisible copy of the whole reply holds its final height, so the pane
-/// never grows while it streams.
 const RESERVED_STREAM_TEXT: &str =
     "text-foreground min-h-16 text-sm leading-relaxed col-start-1 row-start-1 invisible";
 
-/// The mode as ndekoui names it.
 fn mode_name_of(mode: StreamMode) -> &'static str {
     match mode {
         StreamMode::Typewriter => "typewriter",
@@ -29,12 +23,9 @@ fn mode_name_of(mode: StreamMode) -> &'static str {
     }
 }
 
-/// One mode: the whole reply until the first run, then the reply streamed
-/// from the start on each run.
 #[component]
 fn StreamPane(mode: StreamMode, #[prop(into)] run_count: Signal<u32>) -> impl IntoView {
     let has_streamed = move || run_count.get() > 0;
-    // Reading the run mounts a new stream on each run.
     let stream = move || {
         run_count.track();
         view! {
@@ -65,7 +56,6 @@ fn StreamPane(mode: StreamMode, #[prop(into)] run_count: Signal<u32>) -> impl In
     }
 }
 
-/// Both modes side by side, streamed again from the start by the button.
 #[component]
 pub fn ResponseStreamDemo() -> impl IntoView {
     let run_count = RwSignal::new(0_u32);
@@ -85,7 +75,6 @@ pub fn ResponseStreamDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo in the catalogue.
 pub fn render() -> AnyView {
     view! { <ResponseStreamDemo /> }.into_any()
 }

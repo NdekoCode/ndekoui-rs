@@ -1,5 +1,3 @@
-//! The parts of ndekoui's site that frame the gallery's pages.
-
 pub mod bundle_tiles;
 #[path = "../../shared/catalogue.rs"]
 pub mod catalogue;
@@ -38,7 +36,6 @@ pub mod theme_switch;
 pub mod theme_toggle;
 pub mod tile_header;
 
-/// The query of a route, such as `hue=17` in `/themes?hue=17#generator`.
 pub fn query_of(route: &str) -> &str {
     let without_fragment = route.split('#').next().unwrap_or_default();
     let parts = without_fragment.split_once('?');

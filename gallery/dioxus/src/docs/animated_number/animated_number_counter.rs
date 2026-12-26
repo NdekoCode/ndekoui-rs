@@ -1,5 +1,3 @@
-//! `app/docs/animated-number/animated-number-counter.tsx` of ndekoui.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{MinusIcon, PlusIcon};
 use ndekoui_dioxus::motion::SpringOptions;

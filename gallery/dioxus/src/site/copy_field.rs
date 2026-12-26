@@ -1,6 +1,3 @@
-//! A value to paste somewhere else, on one line, with the button that copies
-//! it, as `app/mcp/_components/copy-field.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use super::copy_button::CopyButton;

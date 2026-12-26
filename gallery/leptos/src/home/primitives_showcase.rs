@@ -1,8 +1,3 @@
-//! Eight primitives to press, slide and open, as
-//! `app/_home/primitives-showcase.tsx` draws them. ndekoui's save button
-//! morphs with code of its own; the morph button of the registry plays the
-//! same swap.
-
 use leptos::prelude::*;
 use ndekoui_leptos::icons::UserIcon;
 
@@ -251,7 +246,6 @@ fn DigestRadios() -> impl IntoView {
     }
 }
 
-/// One primitive on its stage, with what moves in it.
 #[component]
 fn Cell(name: &'static str, motion: &'static str, children: Children) -> impl IntoView {
     view! {

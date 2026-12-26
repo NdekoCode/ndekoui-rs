@@ -1,8 +1,3 @@
-//! The replay of a session in Claude Code, on a timeline in milliseconds.
-//! The tool names are those the `cargo ndekoui mcp` server gives, and the
-//! output is what `cargo ndekoui add` prints in a project that has its theme,
-//! cut down to its files and its totals.
-
 pub struct Chapter {
     pub title: &'static str,
     pub detail: &'static str,
@@ -48,7 +43,6 @@ pub enum OutputTone {
     Success,
 }
 
-/// A line of the session after the prompt.
 pub enum SessionLine {
     Call {
         at: f64,
@@ -78,7 +72,6 @@ impl SessionLine {
     }
 }
 
-/// The first line under a call.
 const fn first_output(at: f64, tone: OutputTone, text: &'static str) -> SessionLine {
     SessionLine::Output {
         at,
@@ -103,7 +96,6 @@ pub const PROMPT_TEXT: &str = "Add a stack of notifications to the dashboard pag
 
 pub const CHARACTER_MS: f64 = 34.0;
 
-/// What the session prints after the prompt, in order.
 pub static SESSION: [SessionLine; 18] = [
     SessionLine::Reply {
         at: 3400.0,
@@ -183,7 +175,6 @@ pub static SESSION: [SessionLine; 18] = [
     },
 ];
 
-/// What the session does to a file of the project, and when.
 #[derive(Clone, Copy)]
 pub enum Change {
     None,
@@ -199,7 +190,6 @@ pub struct TreeEntry {
 }
 
 impl TreeEntry {
-    /// The last part of its path.
     pub fn name(&self) -> &'static str {
         let last_part = self.path.rsplit('/').next();
         last_part.unwrap_or(self.path)
@@ -224,7 +214,6 @@ const fn file(path: &'static str, depth: u32, change: Change) -> TreeEntry {
     }
 }
 
-/// The files of the project, as the starter lays them out.
 pub static TREE: [TreeEntry; 16] = [
     folder("src", 0, Change::None),
     folder("src/components", 1, Change::AddedAt(12650.0)),
@@ -261,7 +250,6 @@ pub enum ProjectView {
     PreviewAfter,
 }
 
-/// What the right pane shows, in order, from the moment it starts.
 const PROJECT_VIEWS: [(ProjectView, f64); 5] = [
     (ProjectView::PreviewBefore, 0.0),
     (ProjectView::InstalledFile, 12950.0),
@@ -276,11 +264,9 @@ pub const PAGE_FILE_PATH: &str = "src/dashboard.rs";
 
 pub const PREVIEW_ADDRESS: &str = "localhost:8080/dashboard";
 
-/// The file as the CLI writes it.
 pub const INSTALLED_FILE: &str =
     include_str!("../../../../../registry/dioxus/components/notification/notification_28.rs");
 
-/// Its imports and its first type.
 pub const INSTALLED_HEAD_LINES: usize = 17;
 
 pub const PAGE_BEFORE: &str = r#"use dioxus::prelude::*;
@@ -308,7 +294,6 @@ pub fn DashboardPage() -> Element {
     }
 }"#;
 
-/// Line numbers, from 1, of the lines the edit adds to the page.
 pub const PAGE_ADDED_LINES: &[usize] = &[2, 3, 10];
 
 pub fn chapter_index_at(elapsed: f64) -> usize {

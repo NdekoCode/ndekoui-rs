@@ -1,6 +1,3 @@
-//! Photos of every shape packed in three columns, as
-//! `app/docs/masonry-grid/masonry-grid-images.tsx` draws them.
-
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 

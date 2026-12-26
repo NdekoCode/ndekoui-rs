@@ -1,6 +1,3 @@
-//! The demo of `chat-tool`, as `app/kit/_demos/chat-demos.tsx` draws it in
-//! ndekoui.
-
 use leptos::prelude::*;
 use ndekoui_leptos::json::JsonValue;
 
@@ -53,7 +50,6 @@ fn fetch_call() -> ToolPart {
     }
 }
 
-/// A call that answered and stands open, one that runs and one that failed.
 #[component]
 pub fn ToolDemo() -> impl IntoView {
     view! {
@@ -65,7 +61,6 @@ pub fn ToolDemo() -> impl IntoView {
     }
 }
 
-/// Draws the demo on its tile and its full page.
 pub fn render() -> AnyView {
     view! { <ToolDemo /> }.into_any()
 }

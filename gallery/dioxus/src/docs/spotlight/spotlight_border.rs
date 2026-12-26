@@ -1,6 +1,3 @@
-//! The lit border of ndekoui's Spotlight page, as
-//! `app/docs/spotlight/spotlight-border.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::spotlight::Spotlight;

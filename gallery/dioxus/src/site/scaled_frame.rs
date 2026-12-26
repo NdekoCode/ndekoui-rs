@@ -1,9 +1,3 @@
-//! A page drawn at desktop width, at rest, and shrunk to the width of its
-//! tile, as `app/_site/scaled-frame.tsx` draws it. The frame loads the
-//! gallery again at the page's address, so it waits until its tile comes
-//! near the screen, and goes once the tile is far: each frame holds a whole
-//! gallery in memory, and a list has more than a hundred tiles.
-
 use dioxus::prelude::*;
 use ndekoui_dioxus::use_id;
 
@@ -14,9 +8,6 @@ const FRAME_WIDTH: f64 = 1280.0;
 
 const FRAME_HEIGHT: f64 = 800.0;
 
-/// Tells each time the element whose id it receives comes within 600px of
-/// the window or leaves that reach. It stops watching once it receives
-/// `null`, and ends at once when the page has no such element.
 const NEAR_SCREEN_WATCH: &str = r#"
 const nearMargin = "600px 0px";
 const boxId = await dioxus.recv();
@@ -33,8 +24,6 @@ if (box !== null) {
 }
 "#;
 
-/// The address of a bare view that rests on its best picture instead of
-/// playing. The script in `index.html` reads it.
 fn still_src_of(src: &str) -> String {
     format!("{src}?still")
 }
@@ -45,18 +34,12 @@ fn frame_style_of(width: f64) -> String {
 }
 
 #[component]
-pub fn ScaledFrame(
-    /// The address of the page.
-    src: String,
-    /// What the frame is called.
-    title: String,
-) -> Element {
+pub fn ScaledFrame(src: String, title: String) -> Element {
     let box_id = use_id();
     let frame_box = use_container_width(0.0);
     let mut is_near_screen = use_signal(|| false);
     let follow_screen = move |is_near: bool| is_near_screen.set(is_near);
     let watch = use_page_events(NEAR_SCREEN_WATCH, follow_screen);
-    // Effects run once the box is on the page, where the script finds it.
     let watched_id = box_id.clone();
     use_effect(move || {
         let _ = watch.send(watched_id.clone());

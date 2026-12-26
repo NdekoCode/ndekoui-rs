@@ -1,6 +1,3 @@
-//! The demo of the tree, as `TreeDemo` in
-//! `app/kit/_demos/data-display-live.tsx` draws it in ndekoui.
-
 use std::rc::Rc;
 
 use leptos::prelude::*;
@@ -8,7 +5,6 @@ use ndekoui_leptos::tree::{TreeConfig, TreeDataLoader, TreeState};
 
 use crate::components::ui::tree::{Tree, TreeItem, TreeItemLabel, use_tree};
 
-/// A file or a folder of the demo.
 struct FileNode {
     name: &'static str,
     children: &'static [&'static str],
@@ -94,7 +90,6 @@ const FILES: [(&str, FileNode); 11] = [
     ),
 ];
 
-/// What an id the demo does not have reads as.
 const MISSING: FileNode = FileNode {
     name: "",
     children: &[],

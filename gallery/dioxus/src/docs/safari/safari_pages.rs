@@ -1,6 +1,3 @@
-//! The pages of ndekoui's Safari page, one picture each, as
-//! `app/docs/safari/safari-pages.tsx` draws it.
-
 use dioxus::prelude::*;
 
 use crate::components::core::safari::Safari;
