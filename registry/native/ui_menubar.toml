@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "menubar"
+title = "Menubar"
+description = "A row of menus that open on press, follow the pointer and move with the left and right arrow keys."
