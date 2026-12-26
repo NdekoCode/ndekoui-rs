@@ -3,7 +3,6 @@ mod build_site;
 mod hugeicons;
 mod literal;
 mod npm;
-mod rust_colours;
 mod sync_icons;
 mod sync_merge;
 mod sync_theme;

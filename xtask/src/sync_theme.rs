@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
-use crate::rust_colours::with_rust_oranges;
 use crate::upstream::Upstream;
 use crate::workspace::{self, is_unchanged};
 
@@ -105,8 +104,7 @@ fn theme_files(upstream: &Upstream) -> Result<Files, String> {
     let stylesheet_bytes = upstream.read(STYLESHEET)?;
     let upstream_stylesheet = String::from_utf8(stylesheet_bytes)
         .map_err(|error| format!("ndekoui's {STYLESHEET} is not text: {error}"))?;
-    let rust_stylesheet = with_rust_oranges(&upstream_stylesheet)?;
-    let stylesheet = without_comments(&rust_stylesheet)?;
+    let stylesheet = without_comments(&upstream_stylesheet)?;
     let base_name = stylesheet_name(BASE_THEME);
     files.insert(base_name, stylesheet.into_bytes());
 

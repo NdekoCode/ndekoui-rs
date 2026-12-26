@@ -8,7 +8,7 @@
   --card-foreground: hsl(240 6% 10%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(240 6% 10%);
-  --primary: rgb(204 58 0);
+  --primary: hsl(239 84% 67%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(240 5% 95%);
   --secondary-foreground: hsl(240 6% 10%);
@@ -20,9 +20,9 @@
   --destructive-foreground: hsl(0 0% 100%);
   --border: hsl(240 3% 89%);
   --input: hsl(240 3% 89%);
-  --ring: rgb(204 58 0);
+  --ring: hsl(239 84% 67%);
 
-  --primary-ink: rgb(165 43 0);
+  --primary-ink: hsl(243 75% 59%);
   --destructive-ink: hsl(0 74% 42%);
   --success: hsl(161 100% 37%);
   --success-foreground: hsl(163 100% 24%);
@@ -38,15 +38,15 @@
   --sidebar-accent: hsl(240 3% 88%);
   --sidebar-accent-foreground: hsl(240 6% 10%);
   --sidebar-border: hsl(240 3% 89%);
-  --sidebar-ring: rgb(204 58 0);
+  --sidebar-ring: hsl(239 84% 67%);
 
-  --chart-1: rgb(204 58 0);
-  --chart-2: rgb(247 76 0);
-  --chart-3: rgb(244 150 0);
-  --chart-4: hsl(37 100% 80%);
+  --chart-1: hsl(239 84% 67%);
+  --chart-2: hsl(234 89% 74%);
+  --chart-3: hsl(230 94% 82%);
+  --chart-4: hsl(228 96% 89%);
   --chart-5: hsl(240 5% 65%);
 
-  --series-1: rgb(165 43 0);
+  --series-1: #6366f1;
   --series-2: #eb6834;
   --series-3: #9333ea;
   --series-4: #65a30d;
@@ -60,7 +60,7 @@
   --card-foreground: hsl(240 5% 90%);
   --popover: hsl(240 5% 11%);
   --popover-foreground: hsl(240 5% 90%);
-  --primary: rgb(204 58 0);
+  --primary: hsl(239 84% 67%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(240 4% 13%);
   --secondary-foreground: hsl(240 5% 90%);
@@ -74,7 +74,7 @@
   --input: hsl(240 4% 18%);
   --ring: hsl(0 0% 40%);
 
-  --primary-ink: rgb(247 76 0);
+  --primary-ink: hsl(234 89% 74%);
   --destructive-ink: hsl(0 91% 71%);
   --success: hsl(161 100% 37%);
   --success-foreground: hsl(158 76% 64%);
@@ -85,15 +85,15 @@
 
   --sidebar: hsl(240 6% 4%);
   --sidebar-foreground: hsl(240 5% 90%);
-  --sidebar-primary: rgb(204 58 0);
+  --sidebar-primary: hsl(239 84% 67%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
   --sidebar-accent: hsl(240 4% 14%);
   --sidebar-accent-foreground: hsl(0 0% 100%);
   --sidebar-border: hsl(240 4% 16%);
   --sidebar-ring: hsl(0 0% 40%);
 
-  --series-1: rgb(204 58 0);
-  --series-2: rgb(244 150 0);
+  --series-1: #7177f4;
+  --series-2: #e8692f;
   --series-3: #9a5cf0;
   --series-4: #6aa616;
   --series-5: #e0438a;
