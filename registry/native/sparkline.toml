@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "sparkline"
+title = "Sparkline"
+description = "A small line or area drawn from numbers, with a tone for up and down and the change written next to it."
