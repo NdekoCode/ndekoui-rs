@@ -60,6 +60,7 @@ const FAMILIES: &[CatalogFamily] = &[
         name: "Create",
         description: "Writing, drawing, signing, choosing colours and making avatars.",
         slugs: &[
+            "emoji-picker",
             "notes",
             "editor",
             "color-picker",
@@ -70,7 +71,14 @@ const FAMILIES: &[CatalogFamily] = &[
     CatalogFamily {
         name: "Planning and layout",
         description: "Boards, schedules, and things a person moves and resizes.",
-        slugs: &["kanban", "gantt", "sortable", "resizable"],
+        slugs: &[
+            "data-grid",
+            "query-builder",
+            "kanban",
+            "gantt",
+            "sortable",
+            "resizable",
+        ],
     },
     CatalogFamily {
         name: "Actions",
@@ -94,6 +102,8 @@ const FAMILIES: &[CatalogFamily] = &[
             "number-field",
             "phone-input",
             "time-picker",
+            "cascader",
+            "questionnaire",
             "tags-input",
             "rating",
         ],
@@ -115,6 +125,9 @@ const FAMILIES: &[CatalogFamily] = &[
         name: "Navigation",
         description: "Moving between pages, sections and steps.",
         slugs: &[
+            "command-palette",
+            "dock",
+            "scrollspy",
             "navbar",
             "breadcrumb",
             "pagination",
@@ -146,12 +159,19 @@ const FAMILIES: &[CatalogFamily] = &[
     CatalogFamily {
         name: "Collaboration",
         description: "The work around a task: its sub-tasks, comments, activity and team.",
-        slugs: &["subtask", "comment", "activity", "teams"],
+        slugs: &[
+            "trace",
+            "diff-viewer",
+            "subtask",
+            "comment",
+            "activity",
+            "teams",
+        ],
     },
     CatalogFamily {
         name: "Feedback",
         description: "Messages about what just happened.",
-        slugs: &["alert", "banner", "notification", "loading"],
+        slugs: &["alert", "banner", "notification", "loading", "tour"],
     },
     CatalogFamily {
         name: "Motion and effects",

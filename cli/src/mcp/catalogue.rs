@@ -53,6 +53,7 @@ pub const FAMILIES: &[Family] = &[
     Family {
         name: "Create",
         slugs: &[
+            "emoji-picker",
             "notes",
             "editor",
             "color-picker",
@@ -62,7 +63,14 @@ pub const FAMILIES: &[Family] = &[
     },
     Family {
         name: "Planning and layout",
-        slugs: &["kanban", "gantt", "sortable", "resizable"],
+        slugs: &[
+            "data-grid",
+            "query-builder",
+            "kanban",
+            "gantt",
+            "sortable",
+            "resizable",
+        ],
     },
     Family {
         name: "Actions",
@@ -84,6 +92,8 @@ pub const FAMILIES: &[Family] = &[
             "number-field",
             "phone-input",
             "time-picker",
+            "cascader",
+            "questionnaire",
             "tags-input",
             "rating",
         ],
@@ -103,6 +113,9 @@ pub const FAMILIES: &[Family] = &[
     Family {
         name: "Navigation",
         slugs: &[
+            "command-palette",
+            "dock",
+            "scrollspy",
             "navbar",
             "breadcrumb",
             "pagination",
@@ -131,11 +144,18 @@ pub const FAMILIES: &[Family] = &[
     },
     Family {
         name: "Collaboration",
-        slugs: &["subtask", "comment", "activity", "teams"],
+        slugs: &[
+            "trace",
+            "diff-viewer",
+            "subtask",
+            "comment",
+            "activity",
+            "teams",
+        ],
     },
     Family {
         name: "Feedback",
-        slugs: &["alert", "banner", "notification", "loading"],
+        slugs: &["alert", "banner", "notification", "loading", "tour"],
     },
     Family {
         name: "Motion and effects",
