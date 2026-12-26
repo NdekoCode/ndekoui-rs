@@ -211,7 +211,9 @@ impl OtpContext {
     fn slot_blurred(self, event: &ev::FocusEvent) {
         let next = event.related_target();
         let next_node = next.and_then(|target| target.dyn_into::<Node>().ok());
-        let root = self.root.get_untracked();
+        let Some(root) = self.root.try_get_untracked() else {
+            return;
+        };
         let stays = root.is_some_and(|root| {
             let root_node: &Node = root.as_ref();
             root_node.contains(next_node.as_ref())

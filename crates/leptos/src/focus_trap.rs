@@ -217,7 +217,7 @@ impl FocusTrap {
     }
 
     fn before_guard_focused(&self, event: &FocusEvent) {
-        let Some(popup) = self.options.popup.get_untracked() else {
+        let Some(popup) = self.options.popup.try_get_untracked().flatten() else {
             return;
         };
         if self.options.modal {
@@ -235,12 +235,16 @@ impl FocusTrap {
         self.change(|state| state.prevents_return = false);
         let from_outside = is_outside_event(event, &node);
         if from_outside {
-            let trigger = self.options.trigger.get_untracked();
+            let trigger = self.options.trigger.try_get_untracked().flatten();
             let next = tabbable_beside_focus(TabDirection::Forward, trigger.as_ref());
             focus_element(next);
             return;
         }
-        let previous = self.options.previous_focusable.get_untracked();
+        let previous = self
+            .options
+            .previous_focusable
+            .try_get_untracked()
+            .flatten();
         let guard = link.before_outside.get_untracked().map(Element::from);
         let target = previous.or(guard);
         let target = target.and_then(|target| target.dyn_into::<HtmlElement>().ok());
@@ -248,7 +252,7 @@ impl FocusTrap {
     }
 
     fn after_guard_focused(&self, event: &FocusEvent) {
-        let Some(popup) = self.options.popup.get_untracked() else {
+        let Some(popup) = self.options.popup.try_get_untracked().flatten() else {
             return;
         };
         if self.options.modal {
@@ -268,12 +272,12 @@ impl FocusTrap {
         }
         let from_outside = is_outside_event(event, &node);
         if from_outside {
-            let trigger = self.options.trigger.get_untracked();
+            let trigger = self.options.trigger.try_get_untracked().flatten();
             let previous = tabbable_beside_focus(TabDirection::Backward, trigger.as_ref());
             focus_element(previous);
             return;
         }
-        let next = self.options.next_focusable.get_untracked();
+        let next = self.options.next_focusable.try_get_untracked().flatten();
         let guard = link.after_outside.get_untracked().map(Element::from);
         let target = next.or(guard);
         let target = target.and_then(|target| target.dyn_into::<HtmlElement>().ok());
@@ -703,12 +707,12 @@ impl FocusTrap {
         let Some(target) = target else {
             return false;
         };
-        let popup = self.options.popup.get_untracked();
+        let popup = self.options.popup.try_get_untracked().flatten();
         let in_popup = contains_element(popup.as_ref(), Some(target));
         if in_popup {
             return true;
         }
-        let trigger = self.options.trigger.get_untracked();
+        let trigger = self.options.trigger.try_get_untracked().flatten();
         let on_trigger = contains_element(trigger.as_ref(), Some(target));
         if on_trigger {
             return true;
@@ -768,7 +772,7 @@ impl FocusTrap {
         let related = related_element(event);
         let target = event.target();
         let target = target.and_then(|target| target.dyn_into::<Element>().ok());
-        let popup = self.options.popup.get_untracked();
+        let popup = self.options.popup.try_get_untracked().flatten();
         let was_in_popup = contains_element(popup.as_ref(), target.as_ref());
         let went_nowhere = related.is_none();
         let remembers_target = self.options.modal && went_nowhere && was_in_popup;
@@ -801,7 +805,7 @@ impl FocusTrap {
             self.change(|state| state.inside_tree = false);
             return;
         }
-        let trigger = self.options.trigger.get_untracked();
+        let trigger = self.options.trigger.try_get_untracked().flatten();
         let untrapped = self.is_untrapped_combobox(trigger.as_ref());
         let closes = untrapped || !self.options.modal;
         if !closes {
@@ -833,12 +837,12 @@ impl FocusTrap {
         let Some(related) = related else {
             return false;
         };
-        let trigger = self.options.trigger.get_untracked();
+        let trigger = self.options.trigger.try_get_untracked().flatten();
         let on_trigger = contains_element(trigger.as_ref(), Some(related));
         if on_trigger {
             return true;
         }
-        let popup = self.options.popup.get_untracked();
+        let popup = self.options.popup.try_get_untracked().flatten();
         let in_popup = contains_element(popup.as_ref(), Some(related));
         if in_popup {
             return true;
@@ -878,9 +882,13 @@ impl FocusTrap {
             let outside = outside_guards_of(popup);
             guards.extend(outside);
         }
-        let previous = self.options.previous_focusable.get_untracked();
+        let previous = self
+            .options
+            .previous_focusable
+            .try_get_untracked()
+            .flatten();
         guards.extend(previous);
-        let next = self.options.next_focusable.get_untracked();
+        let next = self.options.next_focusable.try_get_untracked().flatten();
         guards.extend(next);
         contains_same(&guards, related)
     }
@@ -900,7 +908,8 @@ impl FocusTrap {
         if !is_on_body {
             return false;
         }
-        let Some(popup) = self.options.popup.get_untracked() else {
+        let popup = self.options.popup.try_get_untracked().flatten();
+        let Some(popup) = popup else {
             return false;
         };
         let popup_element = popup.dyn_ref::<HtmlElement>().cloned();

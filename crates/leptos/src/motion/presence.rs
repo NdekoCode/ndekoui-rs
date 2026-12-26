@@ -247,7 +247,9 @@ impl Presence {
     fn settle(self) {
         mark_change();
         self.waiting.set_value(None);
-        let current = self.state.get_untracked();
+        let Some(current) = self.state.try_get_untracked() else {
+            return;
+        };
         let settled = current.settled();
         let next = self.kept(settled);
         self.change_state(next);

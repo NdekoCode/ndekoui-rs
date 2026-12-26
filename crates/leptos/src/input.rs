@@ -40,10 +40,12 @@ fn follow_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
 
 fn restore_refused_value(node: NodeRef<html::Input>, value: MaybeProp<String>) {
     request_animation_frame(move || {
-        let Some(held) = value.get_untracked() else {
+        let held = value.try_get_untracked().flatten();
+        let Some(held) = held else {
             return;
         };
-        let Some(input) = node.get_untracked() else {
+        let input = node.try_get_untracked().flatten();
+        let Some(input) = input else {
             return;
         };
         let shown = input.value();

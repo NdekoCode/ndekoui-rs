@@ -47,23 +47,28 @@ pub struct TransitionPresence {
 }
 
 impl TransitionPresence {
+    fn shown_state(&self) -> TransitionState {
+        let closed = TransitionState::with_options(false, TransitionOptions::default());
+        self.state.try_get().unwrap_or(closed)
+    }
+
     pub fn is_mounted(&self) -> bool {
-        let state = self.state.get();
+        let state = self.shown_state();
         state.is_mounted()
     }
 
     pub fn status(&self) -> Option<TransitionStatus> {
-        let state = self.state.get();
+        let state = self.shown_state();
         state.status()
     }
 
     pub fn starting_style(&self) -> Option<&'static str> {
-        let state = self.state.get();
+        let state = self.shown_state();
         state.starting_style()
     }
 
     pub fn ending_style(&self) -> Option<&'static str> {
-        let state = self.state.get();
+        let state = self.shown_state();
         state.ending_style()
     }
 
@@ -86,7 +91,9 @@ impl TransitionPresence {
     }
 
     fn follow(self, is_open: bool) {
-        let current = self.state.get_untracked();
+        let Some(current) = self.state.try_get_untracked() else {
+            return;
+        };
         let next = current.toggled(is_open);
         self.settle(next, is_open);
     }
@@ -106,7 +113,9 @@ impl TransitionPresence {
     }
 
     fn settle(self, next: TransitionState, is_open: bool) {
-        let current = self.state.get_untracked();
+        let Some(current) = self.state.try_get_untracked() else {
+            return;
+        };
         let has_changed = next != current;
         if has_changed {
             self.state.set(next);
@@ -127,7 +136,9 @@ impl TransitionPresence {
         if !is_running {
             return;
         }
-        let current = self.state.get_untracked();
+        let Some(current) = self.state.try_get_untracked() else {
+            return;
+        };
         let next = current.frame_drawn(is_open);
         self.settle(next, is_open);
     }
@@ -152,7 +163,9 @@ pub fn use_transition_status_then(
     let options = TransitionOptions::default();
     let transition = use_transition_status_with(is_open, options);
     use_open_change_complete(transition, is_open, Signal::stored(true), move || {
-        let open = is_open.get_untracked();
+        let Some(open) = is_open.try_get_untracked() else {
+            return;
+        };
         if !open {
             transition.finish_exit();
         }

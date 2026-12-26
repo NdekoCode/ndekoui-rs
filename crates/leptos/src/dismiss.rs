@@ -156,7 +156,8 @@ impl Dismissal {
     }
 
     fn is_open(self) -> bool {
-        self.options.open.get_untracked()
+        let open = self.options.open.try_get_untracked();
+        open.unwrap_or_default()
     }
 
     fn events(self) -> OutsidePressEvents {

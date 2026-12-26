@@ -232,7 +232,7 @@ fn follow_popover(context: PopoverContext) -> PopoverFocus {
     let initial_focus = FocusOnOpen::Chosen(choose_focus);
     let return_focus = Signal::derive(move || {
         let final_focus = context.final_focus.get_value();
-        final_focus.get()
+        final_focus.try_get().unwrap_or(true)
     });
     let on_focus_out = Callback::new(move |event: ev::FocusEvent| {
         let event: &Event = event.as_ref();
