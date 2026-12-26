@@ -59,6 +59,8 @@ SOFTWARE.
 
 [Simple Icons](https://github.com/simple-icons/simple-icons): the other brand marks (`registry/<flavour>/lib/brand_logos.rs`) and the Leptos mark of the site.
 
+[Ferris the crab](https://rustacean.net), drawn by Karen Rustad Tölva, is also dedicated to the public domain under CC0 1.0: the figure of the site's home page (`gallery/shared/ferris.svg`).
+
 ## fdlibm
 
 The sine and cosine of `crates/core/src/js.rs` port V8's `src/base/ieee754.cc`, itself from fdlibm:

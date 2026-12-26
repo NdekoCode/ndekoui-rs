@@ -4,13 +4,12 @@ use ndekoui_leptos::icons::{ArrowRightIcon, TerminalIcon};
 
 use super::pause_offscreen::PauseOffscreen;
 use super::section_heading::DISPLAY_TITLE;
-use super::tile_field::TileField;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 use crate::components::ui::button::{Button, ButtonSize};
 use crate::site::framework_switch::FrameworkMark;
 use crate::site::frameworks::Framework;
 
-const HERO_WASH: &str = "grain-wash absolute inset-x-0 top-0 h-[40rem] [--wash-a:50%_0%] [--wash-b:50%_0%] [--wash-strength:0.5]";
+const FERRIS: &str = include_str!("../../../shared/ferris.svg");
 
 const SETTLE_STEP_MS: usize = 70;
 
@@ -59,11 +58,16 @@ fn Settle(
 }
 
 #[component]
-pub fn HeroBackdrop() -> impl IntoView {
+fn HeroScene() -> impl IntoView {
     view! {
-        <PauseOffscreen class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[64rem] mask-b-from-60%">
-            <div aria-hidden="true" class=HERO_WASH></div>
-            <TileField class="top-24" />
+        <PauseOffscreen class="hero-scene">
+            <div aria-hidden="true">
+                <div class="hero-scene-glow"></div>
+                <div class="hero-scene-ground">
+                    <div class="hero-scene-planet"></div>
+                </div>
+                <div class="hero-scene-crab" inner_html=FERRIS></div>
+            </div>
         </PauseOffscreen>
     }
 }
@@ -112,8 +116,9 @@ pub fn HomeHero(component_phrase: String, children: Children) -> impl IntoView {
     view! {
         <section
             aria-labelledby="home-title"
-            class="flex flex-col items-center px-4 pt-10 text-center sm:pt-14"
+            class="flex flex-col items-center px-4 pt-4 text-center"
         >
+            <HeroScene />
             <div class="flex flex-col items-center gap-5">
                 <Settle step=0>
                     <p class="bg-card/80 text-primary-ink hairline-ring ring-border rounded-full px-3 py-1 text-xs font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] backdrop-blur-sm">
@@ -137,7 +142,7 @@ pub fn HomeHero(component_phrase: String, children: Children) -> impl IntoView {
                 </Settle>
             </div>
             <Settle step=4 class="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Button size=ButtonSize::Lg class="rounded-full px-5" href="/components">
+                <Button size=ButtonSize::Lg class="px-5" href="/components">
                     "Browse components"
                     <ArrowRightIcon />
                 </Button>
