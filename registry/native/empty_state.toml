@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "empty-state"
+title = "Empty state"
+description = "An icon, a title, a sentence and the actions that lead out of an empty screen."
