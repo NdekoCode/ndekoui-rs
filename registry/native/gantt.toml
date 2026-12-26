@@ -1,0 +1,27 @@
+kind = "components"
+slug = "gantt"
+name = "Gantt"
+
+[[items]]
+name = "gantt-01"
+title = "Days, weeks or months"
+description = "The same plan at three scales, with today marked on it."
+width = "full"
+
+[[items]]
+name = "gantt-02"
+title = "Steps that depend"
+description = "Arrows between the steps, and a push that keeps them in order."
+width = "full"
+
+[[items]]
+name = "gantt-03"
+title = "Move and stretch"
+description = "Drag the bars, see who is booked twice and undo any change."
+width = "full"
+
+[[items]]
+name = "gantt-04"
+title = "Progress and milestones"
+description = "Update the progress of a bar and see which milestones are at risk."
+width = "full"
