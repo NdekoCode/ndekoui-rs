@@ -1,0 +1,51 @@
+kind = "components"
+slug = "data-grid"
+name = "Data grid"
+
+[[items]]
+name = "data-grid-01"
+title = "Sort and resize"
+description = "Orders sorted by several columns at once, with edges to drag and a way back to the first layout."
+width = "full"
+
+[[items]]
+name = "data-grid-02"
+title = "Pinned column"
+description = "Depot load week by week, with the first column always in view and any week pinned beside it."
+width = "full"
+
+[[items]]
+name = "data-grid-03"
+title = "Selection and bulk actions"
+description = "Rows picked one by one or as a range, then changed together from a bar that can undo."
+width = "full"
+
+[[items]]
+name = "data-grid-04"
+title = "Inline cell editing"
+description = "A stock sheet edited in place, with arrow keys between cells and a message when a value is wrong."
+width = "full"
+
+[[items]]
+name = "data-grid-05"
+title = "Groups with totals"
+description = "Orders folded by status, region or owner, each group with its sum and its share of the total."
+width = "full"
+
+[[items]]
+name = "data-grid-06"
+title = "Columns shown and ordered"
+description = "Three saved views and a side panel to hide, show and reorder the columns."
+width = "full"
+
+[[items]]
+name = "data-grid-07"
+title = "Filters as chips"
+description = "Each filter reads as a short sentence you can flip, change or remove."
+width = "full"
+
+[[items]]
+name = "data-grid-08"
+title = "Long list by window"
+description = "Ten thousand rows of which only the ones in view are drawn, with a field to jump to any row."
+width = "full"
