@@ -1,0 +1,51 @@
+kind = "components"
+slug = "workspace-switcher"
+name = "Workspace switcher"
+
+[[items]]
+name = "workspace-switcher-01"
+title = "Simple list"
+description = "A few workspaces, one press each, with the open one marked."
+width = "compact"
+
+[[items]]
+name = "workspace-switcher-02"
+title = "Search among many"
+description = "Type a few letters to find a workspace in a long list."
+width = "compact"
+
+[[items]]
+name = "workspace-switcher-03"
+title = "Organisations and projects"
+description = "Two panes, the organisation on the left and its projects on the right."
+width = "compact"
+
+[[items]]
+name = "workspace-switcher-04"
+title = "Environment with guard"
+description = "Preview and staging open at once, production asks you to type its name."
+width = "compact"
+
+[[items]]
+name = "workspace-switcher-05"
+title = "Create in place"
+description = "Name a new workspace inside the same panel, with the name checked."
+width = "compact"
+
+[[items]]
+name = "workspace-switcher-06"
+title = "Pending invitations"
+description = "Join or decline an invitation without leaving the list."
+width = "compact"
+
+[[items]]
+name = "workspace-switcher-07"
+title = "Recent, then all"
+description = "The last three workspaces first, and one press to go back."
+width = "compact"
+
+[[items]]
+name = "workspace-switcher-08"
+title = "Breadcrumb of menus"
+description = "Organisation, project and branch in one line, each part a menu."
+width = "wide"
