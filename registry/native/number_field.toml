@@ -1,0 +1,27 @@
+kind = "components"
+slug = "number-field"
+name = "Number field"
+
+[[items]]
+name = "number-field-01"
+title = "Quote lines"
+description = "Quantities and prices with a total that updates as you type."
+width = "wide"
+
+[[items]]
+name = "number-field-02"
+title = "Recipe scaler"
+description = "Change the number of guests and every amount follows."
+width = "compact"
+
+[[items]]
+name = "number-field-03"
+title = "Loan calculator"
+description = "Amount, rate and years, with the cost drawn below."
+width = "wide"
+
+[[items]]
+name = "number-field-04"
+title = "Stock transfer"
+description = "Move items between two stores without going below zero."
+width = "compact"
