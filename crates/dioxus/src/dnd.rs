@@ -519,9 +519,13 @@ impl Sortable {
     }
 
     pub fn transform(&self) -> Option<String> {
-        let translate = self.look.with(|look| look.transform)?;
-        let css = css_translate(translate);
-        Some(css)
+        let translate = self.look.with(|look| look.transform);
+        if let Some(translate) = translate {
+            return Some(css_translate(translate));
+        }
+        // NOTE: Dioxus keeps a property the next style leaves out, so a row with a transition says it has no transform.
+        let has_style = self.look.with(|look| look.transition.is_some());
+        has_style.then(|| "none".to_string())
     }
 
     pub fn transition(&self) -> Option<String> {
