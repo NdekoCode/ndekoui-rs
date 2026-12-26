@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "signature-pad"
+title = "Signature pad"
+description = "A field to sign with a pointer, drawn as smooth SVG paths, with undo, clear and an empty state."
