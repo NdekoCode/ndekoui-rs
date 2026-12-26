@@ -70,6 +70,24 @@ def problems_of(groups):
             if leptos != dioxus:
                 missing = sorted(set(leptos) ^ set(dioxus))
                 problems.append(f'{name} differs between flavours: {missing}')
+    return problems + unlisted_of(groups)
+
+
+def unlisted_of(groups):
+    """The categories a list of the site or of the MCP server forgets."""
+    lists = {
+        'gallery/shared/catalog.rs': '"{slug}"',
+        'cli/src/mcp/catalogue.rs': '"{slug}"',
+        'gallery/leptos/src/component_catalog/category_thumbnail.rs': '"{slug}" =>',
+        'gallery/dioxus/src/component_catalog/category_thumbnail.rs': '"{slug}" =>',
+    }
+    slugs = {group['slug'] for group in groups if group['kind'] == 'components'}
+    problems = []
+    for path, pattern in lists.items():
+        text = (REPO / path).read_text()
+        for slug in sorted(slugs):
+            if pattern.format(slug=slug) not in text:
+                problems.append(f'{path} does not list {slug}')
     return problems
 
 
