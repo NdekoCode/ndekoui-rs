@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "avatar-art"
+title = "Avatar art"
+description = "Generated avatars in pure SVG, the same for the same seed, in six styles from faces to pixels."
