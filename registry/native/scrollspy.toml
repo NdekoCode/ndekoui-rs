@@ -1,0 +1,27 @@
+kind = "components"
+slug = "scrollspy"
+name = "Scrollspy"
+
+[[items]]
+name = "scrollspy-01"
+title = "Table of contents"
+description = "A guide with its headings on the side, the current one marked as you read."
+width = "wide"
+
+[[items]]
+name = "scrollspy-02"
+title = "Reading progress"
+description = "An article with a bar, the minutes left and a ring that leads back to the top."
+width = "wide"
+
+[[items]]
+name = "scrollspy-03"
+title = "Section dots"
+description = "Full sections that settle one by one, with named dots to jump between them."
+width = "wide"
+
+[[items]]
+name = "scrollspy-04"
+title = "Docs side list"
+description = "A long reference whose side list can be filtered and becomes a menu on a phone."
+width = "full"
