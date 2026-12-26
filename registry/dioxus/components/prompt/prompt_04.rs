@@ -325,7 +325,7 @@ fn knob_style_of(share: f64, lift: Option<f64>) -> String {
     let Some(scale) = lift else {
         return format!("transform:translateX({offset})");
     };
-    format!("translate:{offset};scale:{scale};transition:{LIFT_TRANSITION}")
+    format!("transform:none;translate:{offset};scale:{scale};transition:{LIFT_TRANSITION}")
 }
 
 fn fill_style_of(share: f64) -> String {
