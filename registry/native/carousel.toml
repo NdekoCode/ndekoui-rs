@@ -1,0 +1,27 @@
+kind = "components"
+slug = "carousel"
+name = "Carousel"
+
+[[items]]
+name = "carousel-01"
+title = "Photos of a stay"
+description = "Five photos with captions, on a card that counts the nights."
+width = "compact"
+
+[[items]]
+name = "carousel-02"
+title = "Steps with timers"
+description = "A recipe in steps, with a timer on the ones that need it."
+width = "compact"
+
+[[items]]
+name = "carousel-03"
+title = "Days of the week"
+description = "Several days in view, and the details of the one you pick."
+width = "wide"
+
+[[items]]
+name = "carousel-04"
+title = "Three questions"
+description = "A survey that moves on with each answer and ends with a summary."
+width = "compact"
