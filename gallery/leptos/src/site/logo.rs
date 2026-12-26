@@ -51,12 +51,12 @@ const MARK_PATHS: [MarkPath; 8] = [
     },
 ];
 
-const TILE_TOP: &str = "#F74C00";
-const TILE_BOTTOM: &str = "#CC3A00";
+const TILE_TOP: &str = "#7173F5";
+const TILE_BOTTOM: &str = "#4F46E5";
 const PANEL_LIGHT: &str = "#FFFFFF";
-const PANEL_TINT: &str = "#FFE0D1";
-const EDGE_DARK: &str = "#FFB08A";
-const EDGE_LIGHT: &str = "#FFF1EA";
+const PANEL_TINT: &str = "#E0E7FF";
+const EDGE_DARK: &str = "#A5B4FC";
+const EDGE_LIGHT: &str = "#EEF2FF";
 
 static NEXT_MARK_NUMBER: AtomicUsize = AtomicUsize::new(0);
 
