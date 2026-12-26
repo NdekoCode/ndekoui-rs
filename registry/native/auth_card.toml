@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "auth-card"
+title = "Auth card"
+description = "The card of a sign in screen, with its mark, its title, its submit button and the messages under a field."
