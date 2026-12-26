@@ -1,0 +1,27 @@
+kind = "components"
+slug = "sortable"
+name = "Sortable"
+
+[[items]]
+name = "sortable-01"
+title = "Song queue"
+description = "Reorder what plays next and undo the last move."
+width = "compact"
+
+[[items]]
+name = "sortable-02"
+title = "Bakery dashboard"
+description = "Tiles in a grid that you arrange, hide and bring back."
+width = "wide"
+
+[[items]]
+name = "sortable-03"
+title = "On-call order"
+description = "Who is called first at night, with a save step before it applies."
+width = "compact"
+
+[[items]]
+name = "sortable-04"
+title = "Delivery round"
+description = "The order of the stops redraws the route on the map."
+width = "wide"
