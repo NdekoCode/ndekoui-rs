@@ -1,0 +1,75 @@
+kind = "components"
+slug = "audio-player"
+name = "Audio player"
+
+[[items]]
+name = "audio-player-01"
+title = "Compact player card"
+description = "A small card with the cover, a seek bar, ten second jumps, mute and the time left."
+width = "compact"
+
+[[items]]
+name = "audio-player-02"
+title = "Waveform track"
+description = "A track drawn as a waveform to press or drag, with repeat, speed and volume."
+width = "wide"
+
+[[items]]
+name = "audio-player-03"
+title = "Album with track list"
+description = "An album cover beside its tracks, where the playing row is marked and the next one starts by itself."
+width = "wide"
+
+[[items]]
+name = "audio-player-04"
+title = "Docked mini player"
+description = "A bar at the bottom of a list that opens into the full player and closes with Escape."
+width = "compact"
+
+[[items]]
+name = "audio-player-05"
+title = "Podcast with chapters"
+description = "An episode whose seek bar is split by chapter, with a chapter list and the time left at the chosen speed."
+width = "compact"
+
+[[items]]
+name = "audio-player-06"
+title = "Reorderable queue"
+description = "A queue whose tracks move by drag or keyboard, can be removed, cleared and restored."
+width = "compact"
+
+[[items]]
+name = "audio-player-07"
+title = "Synced lyrics"
+description = "Lyrics that follow the song line by line, where pressing a line plays from there."
+width = "compact"
+
+[[items]]
+name = "audio-player-08"
+title = "Voice message bubbles"
+description = "Two voice messages in a chat with waveforms, speed and a transcript, where only one plays at a time."
+width = "compact"
+
+[[items]]
+name = "audio-player-09"
+title = "Mix comparison"
+description = "Two mixes of the same song that share one playhead, with a switch between them and matched loudness."
+width = "wide"
+
+[[items]]
+name = "audio-player-10"
+title = "Voice recorder"
+description = "A recorder with a level meter, pause and a one minute limit, then playback before saving or deleting."
+width = "compact"
+
+[[items]]
+name = "audio-player-11"
+title = "Sleep timer"
+description = "A player that fades out and pauses after a chosen time or at the end of the track."
+width = "compact"
+
+[[items]]
+name = "audio-player-12"
+title = "Equaliser with presets"
+description = "Six frequency sliders with presets, a way to switch the equaliser off and your own setting."
+width = "compact"
