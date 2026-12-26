@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "sidebar"
+title = "Sidebar"
+description = "A side navigation that folds to icons or slides away, and becomes a sheet on a small screen."
