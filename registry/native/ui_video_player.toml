@@ -1,0 +1,8 @@
+kind = "ui"
+slug = "ui"
+name = "Primitives"
+
+[[items]]
+name = "video-player"
+title = "Video player"
+description = "A video stage with captions, controls that step aside, full screen and picture in picture."
