@@ -181,13 +181,13 @@ fn pinning_style_of(pinning: &Pinning, column: EmployeeColumn, sizes: &Sizes) ->
     match side_of(pinning, column) {
         Some(PinSide::Left) => {
             let left = offset_from_left(&pinning.left, column, sizes);
-            format!("position:sticky;left:{left}px;width:{width}px;z-index:1")
+            format!("position:sticky;left:{left}px;right:auto;width:{width}px;z-index:1")
         }
         Some(PinSide::Right) => {
             let right = offset_from_right(&pinning.right, column, sizes);
-            format!("position:sticky;right:{right}px;width:{width}px;z-index:1")
+            format!("position:sticky;left:auto;right:{right}px;width:{width}px;z-index:1")
         }
-        None => format!("position:relative;width:{width}px;z-index:0"),
+        None => format!("position:relative;left:auto;right:auto;width:{width}px;z-index:0"),
     }
 }
 
