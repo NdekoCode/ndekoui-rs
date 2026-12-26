@@ -31,12 +31,17 @@ pub fn choice_from_search(search: &str) -> Option<GeneratorChoice> {
     })
 }
 
-pub fn share_url_of(origin: &str, choice: GeneratorChoice) -> String {
+pub fn search_of(choice: GeneratorChoice) -> String {
     let GeneratorChoice {
         hue,
         neutral,
         radius,
     } = choice;
     let neutral = neutral.id();
-    format!("{origin}{THEMES_PATH}?hue={hue}&neutral={neutral}&radius={radius}#{GENERATOR_ANCHOR}")
+    format!("?hue={hue}&neutral={neutral}&radius={radius}")
+}
+
+pub fn share_url_of(origin: &str, choice: GeneratorChoice) -> String {
+    let search = search_of(choice);
+    format!("{origin}{THEMES_PATH}{search}#{GENERATOR_ANCHOR}")
 }

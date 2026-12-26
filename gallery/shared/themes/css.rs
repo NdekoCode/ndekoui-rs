@@ -73,7 +73,9 @@ pub fn stylesheet_of(theme: &GeneratedTheme, choice: GeneratorChoice) -> String 
 
 pub fn scoped(stylesheet: &str, scope: &str) -> String {
     let light_selector = format!("[data-theme='{scope}'] {{");
-    let dark_selector = format!(".dark [data-theme='{scope}'] {{");
+    let dark_page = format!(".dark[data-theme='{scope}']");
+    let dark_part = format!(".dark [data-theme='{scope}']");
+    let dark_selector = format!("{dark_page}, {dark_part} {{");
     let light_scoped = stylesheet.replace(":root {", &light_selector);
     light_scoped.replace("\n.dark {", &format!("\n{dark_selector}"))
 }
