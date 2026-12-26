@@ -1,0 +1,135 @@
+kind = "components"
+slug = "trading"
+name = "Trading"
+
+[[items]]
+name = "trading-01"
+title = "Live watchlist"
+description = "A list of symbols that ticks, with today drawn in small, a filter, a pause and rows you can remove."
+width = "compact"
+
+[[items]]
+name = "trading-02"
+title = "Candle chart with indicators"
+description = "A candle chart that changes interval and adds moving averages or volume from a menu."
+width = "full"
+
+[[items]]
+name = "trading-03"
+title = "Live order book"
+description = "An order book that groups prices, marks your own orders and shows which side presses harder."
+width = "compact"
+
+[[items]]
+name = "trading-04"
+title = "Order ticket"
+description = "A ticket for market, limit and stop orders that works out cost, fee and what your cash covers."
+width = "compact"
+
+[[items]]
+name = "trading-05"
+title = "Hold to place"
+description = "An order check whose price expires, with a button to hold until its bar is full."
+width = "compact"
+
+[[items]]
+name = "trading-06"
+title = "Positions table"
+description = "Open positions with live profit, columns to sort, totals and a question before one is closed."
+width = "full"
+
+[[items]]
+name = "trading-07"
+title = "Open orders"
+description = "Orders that wait, with the part already filled, an edit in place and a cancel you can undo."
+width = "compact"
+
+[[items]]
+name = "trading-08"
+title = "Trade tape"
+description = "Trades as they print, with a bar for their size, a filter for large ones and a pause."
+width = "compact"
+
+[[items]]
+name = "trading-09"
+title = "Depth chart"
+description = "The order book added up on each side, with the cost of taking every share up to a price."
+width = "wide"
+
+[[items]]
+name = "trading-10"
+title = "Market movers"
+description = "Gainers, losers and the most traded, with rows that slide to their new rank."
+width = "compact"
+
+[[items]]
+name = "trading-11"
+title = "Ticker tape"
+description = "A strip of prices that scrolls, waits while you point at it and stops with a button."
+width = "full"
+
+[[items]]
+name = "trading-12"
+title = "Price alert"
+description = "An alert set by typing a price or sliding a distance, with a list to switch off or delete."
+width = "compact"
+
+[[items]]
+name = "trading-13"
+title = "Symbol search"
+description = "A search by symbol, company or sector that keeps recent picks and adds to a watchlist."
+width = "compact"
+
+[[items]]
+name = "trading-14"
+title = "Rebalance an allocation"
+description = "Targets on sliders, and the exact trades that bring the portfolio back to them."
+width = "wide"
+
+[[items]]
+name = "trading-15"
+title = "Performance against an index"
+description = "Two lines from the same start, with the gap between them read at any date."
+width = "wide"
+
+[[items]]
+name = "trading-16"
+title = "Position size calculator"
+description = "The number of shares to buy from the entry, the stop and the part of the account at risk."
+width = "wide"
+
+[[items]]
+name = "trading-17"
+title = "Economic calendar"
+description = "Releases by day and impact, with what was expected, what came out and a reminder."
+width = "wide"
+
+[[items]]
+name = "trading-18"
+title = "Options chain"
+description = "Calls and puts around their strike, with the break-even price of the contract you pick."
+width = "wide"
+
+[[items]]
+name = "trading-19"
+title = "Sector heat map"
+description = "Sectors sized by worth and tinted by change, each one opening onto its companies."
+width = "full"
+
+[[items]]
+name = "trading-20"
+title = "News by symbol"
+description = "Stories tied to a symbol, with the price move since, a saved list and new ones on request."
+width = "compact"
+
+[[items]]
+name = "trading-21"
+title = "Stop and target by drag"
+description = "Two lines to drag on the chart, with the loss, the gain and their ratio as you move."
+width = "full"
+
+[[items]]
+name = "trading-22"
+title = "Margin meter"
+description = "An account summary that shows how far prices can fall before a margin call."
+width = "compact"
