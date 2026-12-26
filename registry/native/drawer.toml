@@ -1,0 +1,27 @@
+kind = "components"
+slug = "drawer"
+name = "Drawer"
+
+[[items]]
+name = "drawer-01"
+title = "Cafe order"
+description = "Review the drinks, change the amounts and pay without leaving the menu."
+width = "compact"
+
+[[items]]
+name = "drawer-02"
+title = "Bike docks on a map"
+description = "A sheet with three heights: the nearest dock, the list, then everything."
+width = "compact"
+
+[[items]]
+name = "drawer-03"
+title = "Stay filters"
+description = "Price, rooms and extras as a draft, applied only when you say so."
+width = "compact"
+
+[[items]]
+name = "drawer-04"
+title = "Parcel problem"
+description = "A report in short steps, with a way back and a confirmation."
+width = "compact"
