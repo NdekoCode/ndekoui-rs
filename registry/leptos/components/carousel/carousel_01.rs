@@ -16,7 +16,7 @@ const ROOMS: [(&str, &str); 5] = [
     ("Living room, facing the lake", "attic living"),
     ("Kitchen with the old stove", "attic kitchen"),
     ("Bedroom under the roof", "attic bedroom"),
-    ("Bathroom, copper tub", "attic bath"),
+    ("Bathroom, round mirror", "attic bath"),
     ("Terrace, evening sun", "attic terrace"),
 ];
 
