@@ -1,0 +1,202 @@
+/* The AI each sample agent runs on, and a drawn logo for each sample company. */
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Planner"],
+  [data-seed="Analyst"]
+) {
+  background-image: url("/images/agents/gemini.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Writer"],
+  [data-seed="Operator"],
+  [data-seed="Write the reply"]
+) {
+  background-image: url("/images/agents/openai.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Scout"]
+) {
+  background-image: url("/images/agents/perplexity.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Reconciler"]
+) {
+  background-image: url("/images/agents/mistral.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Router"]
+) {
+  background-image: url("/images/agents/openrouter.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Researcher"],
+  [data-seed="Coder"],
+  [data-seed="Reviewer"],
+  [data-seed="Coordinator"],
+  [data-seed="Collector"],
+  [data-seed="Matcher"],
+  [data-seed="Page reader"],
+  [data-seed="Price reader"],
+  [data-seed="Feed reader"],
+  [data-seed="Rate reader"],
+  [data-seed="Test runner"],
+  [data-seed="Log reader"],
+  [data-seed="Log scanner"],
+  [data-seed="Clause finder"],
+  [data-seed="page-assistant"],
+  [data-seed="order-assistant"],
+  [data-seed="enrich"],
+  [data-seed="Read and classify"]
+) {
+  background-image: url("/images/agents/claude.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Allotment Office"]
+) {
+  background-image: url("/images/companies/allotment-office.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Harbor Row Hotel"]
+) {
+  background-image: url("/images/companies/harbor-row-hotel.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Lumen Studio"]
+) {
+  background-image: url("/images/companies/lumen-studio.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Mill Bridge Tea Room"]
+) {
+  background-image: url("/images/companies/mill-bridge-tea-room.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Pinecrest School"]
+) {
+  background-image: url("/images/companies/pinecrest-school.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Station Kiosk"]
+) {
+  background-image: url("/images/companies/station-kiosk.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Studio rent"]
+) {
+  background-image: url("/images/companies/studio-rent.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Savings vault"]
+) {
+  background-image: url("/images/companies/savings-vault.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Atlas Redesign"],
+  [data-seed="Atlas redesign"]
+) {
+  background-image: url("/images/companies/atlas-redesign.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Field App"]
+) {
+  background-image: url("/images/companies/field-app.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Design guild"]
+) {
+  background-image: url("/images/companies/design-guild.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Growth"]
+) {
+  background-image: url("/images/companies/growth.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Research"]
+) {
+  background-image: url("/images/companies/research.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Product"]
+) {
+  background-image: url("/images/companies/product.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Product team"]
+) {
+  background-image: url("/images/companies/product-team.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Platform"]
+) {
+  background-image: url("/images/companies/platform.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Murmura"]
+) {
+  background-image: url("/images/companies/murmura.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Mobile timer"]
+) {
+  background-image: url("/images/companies/mobile-timer.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Billing API"]
+) {
+  background-image: url("/images/companies/billing-api.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Mossline Web"]
+) {
+  background-image: url("/images/companies/mossline-web.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Marrowgate"]
+) {
+  background-image: url("/images/companies/marrowgate.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Palisade Key"]
+) {
+  background-image: url("/images/companies/palisade-key.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Kestrel Vault"]
+) {
+  background-image: url("/images/companies/kestrel-vault.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Lakeline Stays"]
+) {
+  background-image: url("/images/companies/lakeline-stays.svg");
+}

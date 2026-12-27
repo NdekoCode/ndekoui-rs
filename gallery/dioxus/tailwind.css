@@ -4,6 +4,7 @@
 @import "../shared/people.css";
 @import "../shared/albums.css";
 @import "../shared/samples.css";
+@import "../shared/marks.css";
 
 @source "../../registry/dioxus";
 
