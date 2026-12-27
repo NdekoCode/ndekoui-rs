@@ -10,6 +10,7 @@ ndekoui-rs is written in Rust for this repository. These parts translate, adapt 
 | [Origin UI](https://github.com/origin-space/originui) | Copyright (c) 2025 Origin UI | compositions (`registry/<flavour>/components`), from its MIT versions up to commit `921a9b2e` |
 | [prompt-kit](https://github.com/ibelick/prompt-kit) | Copyright (c) 2025 Julien Thibeaut | chat primitives (`registry/<flavour>/ui/chat_*`) |
 | [Hugeicons](https://github.com/hugeicons/hugeicons) | Copyright (c) 2025 Hugeicons | icon drawings (`crates/<flavour>/src/icons/generated.rs`) |
+| [Tailark Blocks](https://github.com/tailark/blocks) | Copyright (c) 2025 Irung | the bar of `navbar-21` (`registry/<flavour>/components/navbar/parts/mega_header.rs`), from commit `81396981` |
 | [LobeHub Icons](https://github.com/lobehub/lobe-icons) | Copyright (c) LobeHub | some brand marks (`registry/<flavour>/lib/brand_logos.rs`) |
 | [Motion](https://github.com/motiondivision/motion) | Copyright (c) 2024 Motion B.V. | motion math (`crates/core/src/motion`) |
 | [Base UI](https://github.com/mui/base-ui) | Copyright (c) 2019 Material-UI SAS | behaviour of the headless parts (`crates`) |
