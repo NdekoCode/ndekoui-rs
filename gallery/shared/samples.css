@@ -192,12 +192,6 @@
 }
 
 :is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
-  [data-seed="salt-flat"]
-) {
-  background-image: url("/images/samples/salt.jpg");
-}
-
-:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
   [data-seed="kiln"]
 ) {
   background-image: url("/images/samples/kiln.jpg");
@@ -207,4 +201,23 @@
   [data-seed="slip"]
 ) {
   background-image: url("/images/samples/slip.jpg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Paper Lanterns"]
+) {
+  background-image: url("/images/albums/paper-lanterns.jpg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Second Window"]
+) {
+  background-image: url("/images/samples/loft.jpg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="salt-flat"],
+  [data-seed="Cobalt Morning"]
+) {
+  background-image: url("/images/samples/salt.jpg");
 }
