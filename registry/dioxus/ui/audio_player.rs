@@ -62,6 +62,12 @@ const secondsToMs = (seconds) => {
   }
   return 0;
 };
+const positionOf = (media) => {
+  if (media.readyState > 0) {
+    return secondsToMs(media.currentTime);
+  }
+  return -1;
+};
 const bufferedOf = (media) => {
   const count = media.buffered.length;
   if (count === 0) {
@@ -105,7 +111,7 @@ const report = (event) => {
   const isPlaying = !media.paused && !media.ended;
   dioxus.send([
     [
-      secondsToMs(media.currentTime),
+      positionOf(media),
       secondsToMs(media.duration),
       secondsToMs(bufferedOf(media)),
       media.volume * 100,
@@ -536,9 +542,12 @@ impl MediaPlayer {
             source.set(None);
             return;
         }
+        let has_opened = at >= 0.0;
+        if has_opened {
+            write_if_changed(self.position, at);
+        }
         let has_length = length > 0.0;
         if has_length {
-            write_if_changed(self.position, at);
             write_if_changed(self.duration, length);
         }
         write_if_changed(self.buffered, loaded);

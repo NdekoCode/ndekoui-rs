@@ -316,7 +316,7 @@ impl MediaPlayer {
         self.source.with_untracked(Option::is_some)
     }
 
-    fn media(self) -> Option<HtmlMediaElement> {
+    pub fn media(self) -> Option<HtmlMediaElement> {
         let root = self.root.try_get_value().flatten()?;
         let found = root
             .query_selector("audio, video:not([data-scene])")
@@ -584,9 +584,12 @@ impl MediaPlayer {
             self.source.set(None);
             return;
         }
+        let has_opened = media.ready_state() > 0;
+        if has_opened {
+            write_if_changed(self.position, seconds_to_ms(media.current_time()));
+        }
         let has_length = media.duration().is_finite();
         if has_length {
-            write_if_changed(self.position, seconds_to_ms(media.current_time()));
             write_if_changed(self.duration, seconds_to_ms(media.duration()));
         }
         write_if_changed(self.buffered, seconds_to_ms(loaded));
