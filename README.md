@@ -16,7 +16,7 @@ The first command runs once per machine. The other two run in your Leptos or Dio
 
 ## Status
 
-Every item of ndekoui at commit `02233b0` is written in both flavours: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. The registry holds 1,638 items for Leptos and as many for Dioxus.
+Every item of ndekoui at commit `02233b0` is written in both flavours: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. The timer ring came from ndekoui later. The registry holds 1,639 items for Leptos and as many for Dioxus.
 
 Version 0.1.0 is the first release. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
