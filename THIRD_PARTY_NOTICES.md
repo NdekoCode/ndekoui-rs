@@ -67,7 +67,7 @@ The clips of `gallery/dioxus/public/videos`, the portraits of `gallery/dioxus/pu
 
 The other scenes and covers come from [Wikimedia Commons](https://commons.wikimedia.org): scenes 04 and 06 and the cover "Salt road" by Z3lvs, the cover "Low tide" by an unnamed author and the cover "Glasshouse Hours" by Nagarjunan A under CC0 1.0, scene 07 and the cover "Paper lanterns" by the National Park Service in the public domain.
 
-In `gallery/dioxus/public/images/samples`, eight photographs come from [StockSnap](https://stocksnap.io) under CC0 1.0: `attic` by Breather, `bath` by Matt Bango, `bedroom` by Mary Whitney, `kitchen` by Jordan Sanchez, `living` by Joshua Ness, `loft` by Jay Mantri, `studio` by Dan Gold and `terrace` by Tarren Bailey.
+In `gallery/dioxus/public/images/samples`, eight photographs come from [StockSnap](https://stocksnap.io) under CC0 1.0: `attic` by Breather, `bath` by Authentic Stock, `bedroom` by Mary Whitney, `kitchen` by Jordan Sanchez, `living` by Joshua Ness, `loft` by Jay Mantri, `studio` by Dan Gold and `terrace` by Tarren Bailey.
 
 The others come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license), not under the MIT License of this project: `barn` by Philipp Reiner, `boat` by Wes Carr, `cabin` by Alexander Shustov, `desk` by Craig Garner, `farmhouse` by Chris Adams, `ferry` by Fré Sonneveld, `fog` by Michal Kubicek, `hands` by Alejandro Escamilla, `hut` by Matteo Minelli, `lantern` by Matthew Skinner, `machines` by Florian Klauer, `marigold` by Rick Waalders, `orchard` by Rula Sibai, `rain` by Riley Briggs, `river` by Paul Jarvis, `road` by Alex Talmon, `snow` by Sylwia Bartyzel and `train` by Tiago Gerken. They illustrate the site only: no installed item contains them.
 
