@@ -10,7 +10,7 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/NdekoCode/ndekoui-rs"
-homepage = "https://ui.ndekocode.dev"
+homepage = "https://rs.ndekocode.dev"
 publish = false
 
 [workspace.dependencies]

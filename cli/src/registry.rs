@@ -13,7 +13,7 @@ use ureq::http::Uri;
 
 use crate::flavour::Flavour;
 
-pub const PUBLIC_ADDRESS: &str = "https://ui.ndekocode.dev/r/rs/";
+pub const PUBLIC_ADDRESS: &str = "https://rs.ndekocode.dev/r/rs/";
 const SECURE_SCHEME: &str = "https://";
 const PLAIN_SCHEME: &str = "http://";
 const RESERVED_NAME: &str = "index";

@@ -82,7 +82,7 @@ impl Server {
 
     #[tool(
         title = "Get item",
-        description = "Get one ndekoui item by name: the full source of its files, its crate dependencies, the registry items it pulls in, the cargo ndekoui command that installs it and its page on ui.ndekocode.dev. Large templates return the source of their first files and list the rest; pass file with a path from that list to read one file.",
+        description = "Get one ndekoui item by name: the full source of its files, its crate dependencies, the registry items it pulls in, the cargo ndekoui command that installs it and its page on rs.ndekocode.dev. Large templates return the source of their first files and list the rest; pass file with a path from that list to read one file.",
         annotations(
             title = "Get item",
             read_only_hint = true,
