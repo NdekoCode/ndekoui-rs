@@ -12,9 +12,8 @@ pub const STAGE: &str = "bg-card hairline-ring ring-border min-h-48 flex-1 round
 
 pub fn width_class_of(width: PreviewWidth) -> &'static str {
     match width {
-        PreviewWidth::Compact => "sm:col-span-3 xl:col-span-2",
-        PreviewWidth::Wide => "sm:col-span-6 xl:col-span-3",
-        PreviewWidth::Full => "sm:col-span-6",
+        PreviewWidth::Compact => "sm:col-span-6 xl:col-span-3",
+        PreviewWidth::Wide | PreviewWidth::Full => "sm:col-span-6",
     }
 }
 
