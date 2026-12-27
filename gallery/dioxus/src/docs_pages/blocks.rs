@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use super::code::{CodeBlock, FileCode, InstallationCli};
+use super::code::{CodeBlock, CommandTabs, FileCode, InstallationCli};
 use super::content::{Block, Inline, is_link_ready, is_section_shown};
 use super::example::ExamplePreview;
 use super::of_this_gallery;
@@ -14,6 +14,7 @@ pub const MANUAL: &str = "manual";
 pub struct PageContext {
     pub slug: &'static str,
     pub install_tab: Signal<String>,
+    pub runner: Signal<String>,
 }
 
 fn link_view(href: &'static str, children: &'static [Inline]) -> Element {
@@ -153,8 +154,13 @@ fn block_view(context: PageContext, block: &'static Block) -> Element {
             CodeBlock { code: *code, language: *language, class: *class }
         },
         Block::Source { file } => source_view(file),
+        Block::Command { line } => rsx! {
+            div { class: "my-5",
+                CommandTabs { line: *line, runner: context.runner }
+            }
+        },
         Block::Install { item } => rsx! {
-            InstallationCli { item: *item }
+            InstallationCli { item: *item, runner: context.runner }
         },
         Block::InstallTabs { cli, manual } => rsx! {
             InstallTabs { context, cli: *cli, manual: *manual }

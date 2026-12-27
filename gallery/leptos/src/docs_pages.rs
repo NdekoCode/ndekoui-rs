@@ -7,6 +7,8 @@ mod layout;
 mod navigation;
 #[path = "../../docs/pages.rs"]
 mod pages;
+#[path = "../../docs/runners.rs"]
+mod runners;
 mod table_of_contents;
 mod tabs;
 

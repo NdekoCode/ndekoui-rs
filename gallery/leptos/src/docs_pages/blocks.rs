@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::code::{CodeBlock, FileCode, InstallationCli};
+use super::code::{CodeBlock, CommandTabs, FileCode, InstallationCli};
 use super::content::{Block, Inline, is_link_ready, is_section_shown};
 use super::example::ExamplePreview;
 use super::of_this_gallery;
@@ -14,6 +14,7 @@ pub const MANUAL: &str = "manual";
 pub struct PageContext {
     pub slug: &'static str,
     pub install_tab: RwSignal<String>,
+    pub runner: RwSignal<String>,
 }
 
 fn link_view(href: &'static str, children: &'static [Inline]) -> AnyView {
@@ -125,7 +126,15 @@ fn block_view(context: PageContext, block: &'static Block) -> AnyView {
             class,
         } => view! { <CodeBlock code=code language=language class=class /> }.into_any(),
         Block::Source { file } => source_view(file),
-        Block::Install { item } => view! { <InstallationCli item=item /> }.into_any(),
+        Block::Command { line } => view! {
+            <div class="my-5">
+                <CommandTabs line=*line runner=context.runner />
+            </div>
+        }
+        .into_any(),
+        Block::Install { item } => {
+            view! { <InstallationCli item=item runner=context.runner /> }.into_any()
+        }
         Block::InstallTabs { cli, manual } => install_tabs_view(context, cli, manual),
         Block::Steps(blocks) => view! {
             <div class="steps mb-12 ml-4 border-l pl-8 [counter-reset:step]">

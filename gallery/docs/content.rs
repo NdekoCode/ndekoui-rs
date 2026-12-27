@@ -63,6 +63,9 @@ pub enum Block {
     Source {
         file: &'static str,
     },
+    Command {
+        line: &'static str,
+    },
     Install {
         item: &'static str,
     },
@@ -246,6 +249,7 @@ fn collect_headings(
             | Block::Table { .. }
             | Block::Code { .. }
             | Block::Source { .. }
+            | Block::Command { .. }
             | Block::Install { .. }
             | Block::Preview(_) => {}
         }

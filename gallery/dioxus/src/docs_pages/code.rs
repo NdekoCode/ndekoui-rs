@@ -1,17 +1,22 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 use ndekoui_dioxus::highlight::highlighted_html;
+use web_sys::Storage;
 
+use super::runners::{RUNNERS, STORAGE_KEY, runner_id_of};
+use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
 use crate::site::framework_code::FrameworkCode;
 use crate::site::frameworks::INSTALL_NOTE;
 
+const COMMAND_CARD: &str = "not-prose bg-card hairline-ring ring-border overflow-hidden rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+
 const RUST: &str = "rust";
 
 const CODE_FRAME: &str = "inline-block overflow-x-auto p-4 text-[13px] leading-relaxed [&_.shiki]:text-(--shiki-dark) [&_.shiki_span]:text-(--shiki-dark) [&_pre]:!bg-transparent";
 
-const ADD_COMMAND: &str = "cargo ndekoui add";
+const ADD_COMMAND: &str = "ndekoui add";
 
 #[component]
 pub fn CodePreview(
@@ -70,18 +75,77 @@ pub fn FileCode(file: &'static str) -> Element {
     }
 }
 
+fn storage() -> Option<Storage> {
+    let window = web_sys::window()?;
+    window.local_storage().ok().flatten()
+}
+
+fn stored_runner() -> Option<String> {
+    let storage = storage()?;
+    storage.get_item(STORAGE_KEY).ok().flatten()
+}
+
+fn store_runner(id: &str) {
+    let Some(storage) = storage() else {
+        return;
+    };
+    let _ = storage.set_item(STORAGE_KEY, id);
+}
+
+pub fn first_runner() -> String {
+    let stored = stored_runner();
+    runner_id_of(stored)
+}
+
 #[component]
-pub fn InstallationCli(item: &'static str) -> Element {
-    let command = format!("{ADD_COMMAND} {item}");
+fn CommandLine(line: String) -> Element {
     rsx! {
-        div { class: "not-prose bg-card hairline-ring ring-border overflow-hidden rounded-xl p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
-            div { class: "bg-foreground/[0.04] flex items-center gap-2 rounded-lg py-1 ps-3 pe-1",
-                code { class: "text-muted-foreground min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap",
-                    "{command}"
-                }
-                CopyButton { value: command, label: "Copy install command" }
+        div { class: "bg-foreground/[0.04] flex items-center gap-2 rounded-lg py-1 ps-3 pe-1",
+            code { class: "text-muted-foreground min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap",
+                "{line}"
             }
-            p { class: "text-muted-foreground px-1 pt-2 text-xs text-pretty", {INSTALL_NOTE} }
+            CopyButton { value: line, label: "Copy command" }
         }
+    }
+}
+
+#[component]
+pub fn CommandTabs(
+    #[props(into)] line: String,
+    mut runner: Signal<String>,
+    #[props(default)] note: &'static str,
+) -> Element {
+    let choose = move |id: String| {
+        store_runner(&id);
+        runner.set(id);
+    };
+    let has_note = !note.is_empty();
+    rsx! {
+        Tabs { value: runner(), on_value_change: choose, class: COMMAND_CARD,
+            TabsList { class: "px-1",
+                for choice in RUNNERS {
+                    TabsTrigger { key: "{choice.id}", value: choice.id, class: "px-3", "{choice.id}" }
+                }
+            }
+            for choice in RUNNERS {
+                TabsContent {
+                    key: "{choice.id}",
+                    value: choice.id,
+                    class: "mt-0 rounded-none p-3",
+                    CommandLine { line: choice.line(&line) }
+                }
+            }
+            if has_note {
+                p { class: "text-muted-foreground px-4 pb-3 text-xs text-pretty", {note} }
+            }
+        }
+    }
+}
+
+#[component]
+pub fn InstallationCli(item: &'static str, runner: Signal<String>) -> Element {
+    let line = format!("{ADD_COMMAND} {item}");
+    rsx! {
+        CommandTabs { line, runner, note: INSTALL_NOTE }
     }
 }
