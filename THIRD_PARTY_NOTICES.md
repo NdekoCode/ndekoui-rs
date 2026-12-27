@@ -61,11 +61,11 @@ SOFTWARE.
 
 [Ferris the crab](https://rustacean.net), drawn by Karen Rustad Tölva, is also dedicated to the public domain under CC0 1.0: the figure of the site's home page (`gallery/shared/ferris.svg`).
 
-The recordings of `gallery/dioxus/public/audio` are dedicated to the public domain under CC0 1.0 and were shortened: "Drops", "Parallel Universe" and "Road In The Forest" by Andrewkn, "Piano Minimalist" by nome_diva, "frozen fjords only guitar" by mareproduction and "Real Chill Beat" by Seth_Makes_Sounds, all from [Freesound](https://freesound.org).
+The recordings of `gallery/dioxus/public/audio` are dedicated to the public domain under CC0 1.0 and were shortened: "Drops", "Parallel Universe" and "Road In The Forest" by Andrewkn, "Piano Minimalist" by nome_diva, "frozen fjords only guitar" by mareproduction and "Real Chill Beat" by Seth_Makes_Sounds, all from [Freesound](https://freesound.org). So are the two voice messages, "Woman Leaving a Phone Message" by Sample_Me and "a girl describing love tiredly" by buggly. The chapter of "Three Men in a Boat" by Jerome K. Jerome is read by Nick Bulka for [LibriVox](https://librivox.org), in the public domain.
 
-The clips of `gallery/dioxus/public/videos`, the portraits of `gallery/dioxus/public/images/people`, the scenes 01, 02, 03, 05 and 08 of `gallery/dioxus/public/images/scenes` and the album covers "Harbour Lights Out", "Orchard Radio" and "Static Bloom" come from [Mixkit](https://mixkit.co) under its [Stock Video Free License](https://mixkit.co/license/), not under the MIT License of this project. They illustrate the site only: no installed item contains them. The names and roles shown beside the portraits are invented.
+The clips of `gallery/dioxus/public/videos`, the portraits of `gallery/dioxus/public/images/people`, the scenes 01, 02, 03, 05 and 08 of `gallery/dioxus/public/images/scenes` and the album covers "Harbour Lights Out", "Orchard Radio", "Static Bloom", "Harbour light", "Seven chimneys" and "Orchard in March" come from [Mixkit](https://mixkit.co) under its [Stock Video Free License](https://mixkit.co/license/), not under the MIT License of this project. They illustrate the site only: no installed item contains them. The names and roles shown beside the portraits are invented.
 
-The other photographs come from [Wikimedia Commons](https://commons.wikimedia.org): scenes 04 and 06 by Z3lvs and the cover "Glasshouse Hours" by Nagarjunan A under CC0 1.0, scene 07 by the National Park Service in the public domain.
+The other photographs come from [Wikimedia Commons](https://commons.wikimedia.org): scenes 04 and 06 and the cover "Salt road" by Z3lvs, the cover "Low tide" by an unnamed author and the cover "Glasshouse Hours" by Nagarjunan A under CC0 1.0, scene 07 and the cover "Paper lanterns" by the National Park Service in the public domain.
 
 ## fdlibm
 
