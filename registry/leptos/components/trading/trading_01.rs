@@ -13,7 +13,7 @@ use crate::components::ui::sparkline::{Sparkline, TrendText, figure_of};
 
 const SPARK_POINTS: usize = 32;
 
-const ROW: &str = "group/row hover:bg-foreground/[0.03] relative grid h-14 grid-cols-[minmax(0,1fr)_4.5rem_5.5rem_1.75rem] items-center gap-3 rounded-md px-2 transition-colors duration-150";
+const ROW: &str = "group/row hover:bg-foreground/[0.03] relative grid h-14 grid-cols-[minmax(0,1fr)_5.5rem_1.75rem] @xs:grid-cols-[minmax(0,1fr)_4.5rem_5.5rem_1.75rem] items-center gap-3 rounded-md px-2 transition-colors duration-150";
 
 const REMOVE: &str = "text-muted-foreground opacity-100 transition-opacity duration-150 sm:opacity-0 sm:group-focus-within/row:opacity-100 sm:group-hover/row:opacity-100";
 
@@ -98,6 +98,7 @@ fn WatchRow(
                 values=day_values_of(listing, SPARK_POINTS)
                 label=format!("{symbol} today")
                 is_area=true
+                class="hidden @xs:block"
             />
             <span class="flex flex-col items-end gap-0.5 text-[13px] tabular-nums">
                 <span class=price_class>{move || figure_of(price.get(), 2)}</span>
@@ -192,7 +193,7 @@ pub fn Trading01() -> impl IntoView {
                 />
             </div>
             <Show when=has_rows fallback=empty>
-                <ul class="flex flex-col px-2 pb-2">
+                <ul class="@container flex flex-col px-2 pb-2">
                     <For each=move || rows.get() key=|symbol| *symbol let:symbol>
                         <WatchRow
                             listing=board.with_untracked(|live| live.quote(symbol).listing)

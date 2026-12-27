@@ -12,7 +12,7 @@ use crate::components::ui::sparkline::{Sparkline, TrendText, figure_of};
 
 const SPARK_POINTS: usize = 32;
 
-const ROW: &str = "group/row hover:bg-foreground/[0.03] relative grid h-14 grid-cols-[minmax(0,1fr)_4.5rem_5.5rem_1.75rem] items-center gap-3 rounded-md px-2 transition-colors duration-150";
+const ROW: &str = "group/row hover:bg-foreground/[0.03] relative grid h-14 grid-cols-[minmax(0,1fr)_5.5rem_1.75rem] @xs:grid-cols-[minmax(0,1fr)_4.5rem_5.5rem_1.75rem] items-center gap-3 rounded-md px-2 transition-colors duration-150";
 
 const REMOVE: &str = "text-muted-foreground opacity-100 transition-opacity duration-150 sm:opacity-0 sm:group-focus-within/row:opacity-100 sm:group-hover/row:opacity-100";
 
@@ -92,7 +92,7 @@ fn WatchRow(
     rsx! {
         li { class: ROW,
             SymbolCell { symbol, name: listing.name }
-            Sparkline { values, label: "{symbol} today", is_area: true }
+            Sparkline { values, label: "{symbol} today", is_area: true, class: "hidden @xs:block" }
             span { class: "flex flex-col items-end gap-0.5 text-[13px] tabular-nums",
                 span { class: cn(&["px-1 font-medium", flash]), {figure_of(price, 2)} }
                 TrendText { value: change, class: "px-1 text-xs" }
@@ -173,7 +173,7 @@ pub fn Trading01() -> Element {
                     }
                 }
             } else {
-                ul { class: "flex flex-col px-2 pb-2",
+                ul { class: "@container flex flex-col px-2 pb-2",
                     for symbol in rows {
                         WatchRow {
                             key: "{symbol}",
