@@ -59771,7 +59771,7 @@
           "path": "registry/leptos/components/audio_player/parts/recorder.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/recorder.rs",
-          "sha256": "6c8d94fcda3647a6bffe7331c3bac6e5141a228c9b6fe131a45ecf6e4de64485"
+          "sha256": "7b24924cef2f1ae2eb40aa9b1549d453057b52dcfe49a3275ced1efd2e672d8c"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
@@ -59873,7 +59873,7 @@
           "path": "registry/leptos/components/audio_player/parts/equaliser.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/equaliser.rs",
-          "sha256": "7db105376648e0cfcd6a89e64d7eb2fe15cd038f2da7ade2e0fff906f2c9c631"
+          "sha256": "bc45a1e59605779f63999b585d8b49752410e164644e282bc9a33c2edc87fd7d"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
