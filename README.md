@@ -21,7 +21,7 @@ Every item of ndekoui at commit `02233b0` is written in both flavours: 842 compo
 The current version is 0.2.0. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
 - `ndekoui init` sets a Leptos or Dioxus project up, `add` copies an item with everything it needs, and `list` shows the items.
-- `ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it.
+- `ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it. The same tools are online at `https://rs.ndekocode.dev/mcp`, for an editor that connects to an address.
 - The Dioxus items are also laid out for `dx components add`, in `dist/dx`.
 - One site shows everything in both frameworks: the home page, the lists, the full pages, the themes and the documentation. A switch in its bar draws every page with Leptos or with Dioxus, and each code window shows both. `cargo xtask build-site` puts it together.
 - The commands are the same for both frameworks. `ndekoui` reads the project's `Cargo.toml` and takes the version that fits.

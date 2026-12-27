@@ -47,7 +47,7 @@ const LLMS_START: &str = "# ndekoui-rs
 - Install the command once per machine: `cargo install ndekoui`. With Node.js, put `npx` in front of a command instead: `npx ndekoui add button`.
 - Set a Leptos or Dioxus project up: `ndekoui init`
 - Add an item: `ndekoui add button`. The command reads `Cargo.toml` and takes the version for the framework of the project.
-- Connect an assistant through MCP: `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up, so that it searches the items, reads them and gets their install command.
+- Connect an assistant through MCP: `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up, so that it searches the items, reads them and gets their install command. The same server is online at https://rs.ndekocode.dev/mcp, with `?framework=leptos` or `?framework=dioxus` at the end, for an assistant that connects to an address.
 
 ## When to use it
 

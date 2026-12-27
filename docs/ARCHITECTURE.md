@@ -256,6 +256,16 @@ Today `ndekoui mcp` serves the seven tools and the two prompts of the hosted ser
 - The other servers and settings stay, in their order. A JSON file keeps its indent and line endings. toml_edit keeps the rest of a TOML file, comments included, and the new table lands beside the other servers. An entry that differs is kept unless `--overwrite` is given, and `--dry-run` writes nothing. A file that cannot take the entry (not JSON or TOML, not an object, an inline `mcp_servers`) is refused with the entry to add by hand, and the file passes the link checks of `add`.
 - What differs from the hosted server: `list_categories` and `get_design_guidelines` are not served, and the server is shaped so they can join without a change elsewhere. The hosted `list_items` also matches a component by its family (`forms`, `data-display`), which is site data the registry does not carry, so here `category` takes a category only. A motion item sits in its registry category and has no `previewUrl`, since the registry does not name the site's motion docs pages.
 
+### The online server
+
+`https://rs.ndekocode.dev/mcp` serves the same tools and prompts from the Worker of the site (`host/mcp`), over streamable HTTP with the official TypeScript SDK, which speaks both the protocols that open with `initialize` and 2026-07-28.
+
+- `tools/mcp/collect.mjs` runs `ndekoui mcp` on `dist/r/rs` and writes what the Worker says to `host/mcp/answers.json`, which is not committed: the tools, the prompts, the guidelines, the theme, the categories and one line per item. The Worker reads the files of an item from the site.
+- The Worker writes again only what depends on the arguments: the search, the pages of a list, an item and the install command. `tools/mcp/compare.mjs` asks both servers some 1,600 questions and fails when an answer differs. The Site workflow runs it before each deployment.
+- The Worker has no project to read, so a call names its `framework`, or the address does with `?framework=`. The instructions and the argument say so in place of the local wording.
+- A body over 64 KB is refused, any origin may call, and a person who opens the address lands on `/mcp/connect`.
+- Each call counts in the free plan's 100,000 Worker calls a day, shared with the recordings and the clips.
+
 ## One site
 
 - ui.ndekocode.dev stays the only home, and its look does not change.
