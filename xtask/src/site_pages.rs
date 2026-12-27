@@ -31,6 +31,9 @@ const HEADERS: &str = "/*
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000
 
+/images/*
+  Cache-Control: public, max-age=86400
+
 ";
 
 const TITLE_END: &str = " - ndekoui";
