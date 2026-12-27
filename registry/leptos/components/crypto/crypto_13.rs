@@ -139,6 +139,8 @@ fn piece_tile(
                 <span
                     aria-hidden="true"
                     class=cn(&[ART, "rounded-lg"])
+                    data-slot="mesh-tile"
+                    data-seed=piece.id
                     style=art_style_of(piece)
                 ></span>
                 <span class="flex min-w-0 flex-col">
@@ -173,6 +175,8 @@ fn piece_details(piece: &'static Piece) -> impl IntoView {
         <span
             aria-hidden="true"
             class=cn(&[ART, "mt-6 rounded-lg"])
+            data-slot="mesh-tile"
+            data-seed=piece.id
             style=art_style_of(piece)
         ></span>
         <DialogHeader>
