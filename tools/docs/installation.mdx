@@ -2,9 +2,13 @@
 
 ndekoui is a registry of Rust source files. `cargo ndekoui` copies an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.
 
-Nothing is ready to install yet. The command reads the public registry, which serves nothing until the site publishes it, and the crates the items use come through git once the repository is published. Until then, `--registry` takes a folder on disk: `dist/r/rs` in a copy of the ndekoui-rs repository.
-
 <Steps>
+
+<Step>Install the command</Step>
+
+Once per machine. Cargo builds it from the repository.
+
+<CodeBlock code={`cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui`} lang='bash' className='h-[52px]' />
 
 <Step>Set the project up</Step>
 

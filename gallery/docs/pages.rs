@@ -10458,16 +10458,20 @@ pub static PAGES: &[DocsPage] = &[
                     " copies an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.",
                 ),
             ]),
-            Block::Paragraph(&[
-                Inline::Text(
-                    "Nothing is ready to install yet. The command reads the public registry, which serves nothing until the site publishes it, and the crates the items use come through git once the repository is published. Until then, ",
-                ),
-                Inline::Code("--registry"),
-                Inline::Text(" takes a folder on disk: "),
-                Inline::Code("dist/r/rs"),
-                Inline::Text(" in a copy of the ndekoui-rs repository."),
-            ]),
             Block::Steps(&[
+                Block::Step {
+                    id: "install-the-command",
+                    label: "Install the command",
+                    children: &[Inline::Text("Install the command")],
+                },
+                Block::Paragraph(&[Inline::Text(
+                    "Once per machine. Cargo builds it from the repository.",
+                )]),
+                Block::Code {
+                    code: "cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui",
+                    language: "bash",
+                    class: "h-[52px]",
+                },
                 Block::Step {
                     id: "set-the-project-up",
                     label: "Set the project up",
