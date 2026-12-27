@@ -135,6 +135,17 @@ const ORCHARD: [Layer; 4] = [
 ];
 
 impl Cover {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Horizon => "horizon",
+            Self::Dunes => "dunes",
+            Self::Rings => "rings",
+            Self::Harbour => "harbour",
+            Self::Columns => "columns",
+            Self::Orchard => "orchard",
+        }
+    }
+
     fn layers(self) -> &'static [Layer] {
         match self {
             Self::Horizon => &HORIZON,
@@ -159,7 +170,12 @@ pub fn CoverArt(
     let layer = |layer: &'static Layer| view! { <path d=layer.d style=layer.fill></path> };
     let layers = move || cover.get().layers().iter().map(layer).collect_view();
     view! {
-        <span class=classes aria-hidden="true">
+        <span
+            class=classes
+            aria-hidden="true"
+            data-slot="cover-art"
+            data-seed=move || cover.get().name()
+        >
             <svg class="size-full" viewBox="0 0 100 100">
                 {layers}
             </svg>

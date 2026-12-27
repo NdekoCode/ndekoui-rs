@@ -1,4 +1,5 @@
-/* Photos of the albums in the music app. Every other tile keeps its gradient. */
+/* Photos of the albums in the music app and of the songs in the audio players.
+   A project that installs an item keeps the gradients and the drawings. */
 [data-slot="mesh-tile"][data-seed] {
   background-position: center;
   background-size: cover;
@@ -18,4 +19,37 @@
 
 [data-slot="mesh-tile"][data-seed="Static Bloom"] {
   background-image: url("/images/albums/static-bloom.jpg");
+}
+
+[data-slot="cover-art"][data-seed] {
+  background-position: center;
+  background-size: cover;
+}
+
+[data-slot="cover-art"][data-seed] > svg {
+  opacity: 0;
+}
+
+[data-slot="cover-art"][data-seed="horizon"] {
+  background-image: url("/images/albums/low-tide.jpg");
+}
+
+[data-slot="cover-art"][data-seed="rings"] {
+  background-image: url("/images/albums/paper-lanterns.jpg");
+}
+
+[data-slot="cover-art"][data-seed="dunes"] {
+  background-image: url("/images/albums/salt-road.jpg");
+}
+
+[data-slot="cover-art"][data-seed="harbour"] {
+  background-image: url("/images/albums/harbour-light.jpg");
+}
+
+[data-slot="cover-art"][data-seed="columns"] {
+  background-image: url("/images/albums/seven-chimneys.jpg");
+}
+
+[data-slot="cover-art"][data-seed="orchard"] {
+  background-image: url("/images/albums/orchard-in-march.jpg");
 }
