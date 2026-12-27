@@ -14,6 +14,9 @@ import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'tools/translate'))
+from parts import with_parts, without_parts  # noqa: E402
+
 FLAVOURS = ('leptos', 'dioxus')
 WIDTHS = {'compact': 'Compact', 'wide': 'Wide', 'full': 'Full'}
 BUNDLES = ('blocks', 'templates')
@@ -225,7 +228,7 @@ def without_items(text, names, struct):
         text = re.sub(rf'    {struct} \{{\n(?:        (?!name:).*\n)*        name: "{name}",\n(?:        .*\n)*?    \}},\n', '', text)
         text = re.sub(rf'^use crate::components::\w+::{module}::\w+;\n', '', text, flags=re.M)
         text = re.sub(rf'^use crate::components::(?:blocks|templates)::{module}::\w+;\n', '', text, flags=re.M)
-        text = re.sub(rf'\nfn {module}\(\) -> \w+ \{{\n(?:    .*\n)*\}}\n', '', text)
+        text = re.sub(rf'\nfn {module}_view\(\) -> \w+ \{{\n(?:    .*\n)*\}}\n', '', text)
     return text
 
 
@@ -244,8 +247,8 @@ def demo_of(flavour, name):
     component = component_of(name)
     module = module_of(name)
     if flavour == 'leptos':
-        return f'\nfn {module}() -> AnyView {{\n    view! {{ <{component} /> }}.into_any()\n}}\n'
-    return f'\nfn {module}() -> Element {{\n    rsx! {{ {component} {{}} }}\n}}\n'
+        return f'\nfn {module}_view() -> AnyView {{\n    view! {{ <{component} /> }}.into_any()\n}}\n'
+    return f'\nfn {module}_view() -> Element {{\n    rsx! {{ {component} {{}} }}\n}}\n'
 
 
 def with_import(text, line):
@@ -256,7 +259,8 @@ def with_import(text, line):
 def write_component_table(items, names):
     for flavour in FLAVOURS:
         path = REPO / 'gallery' / flavour / 'src/component_pages/table.rs'
-        text = without_items(path.read_text(), names, 'ComponentPage')
+        table = without_parts(path.read_text(), flavour)
+        text = without_items(table, names, 'ComponentPage')
         for item in items:
             group = item['group']
             name = item['name']
@@ -276,14 +280,15 @@ def write_component_table(items, names):
             text = with_row(text, row, [f'category: "{group["slug"]}",'], 'ComponentPage')
             text = with_import(text, f'use crate::components::{category}::{module}::{component_of(name)};\n')
             text = text.rstrip('\n') + '\n' + demo_of(flavour, name)
-        write(path, text)
+        write(path, with_parts(text, flavour, 'ComponentPage'))
 
 
 def write_bundle_tables(items, names, groups):
     for flavour in FLAVOURS:
         folder = REPO / 'gallery' / flavour / 'src/bundle_pages'
         path = folder / 'table.rs'
-        text = without_items(path.read_text(), names, 'BundlePage')
+        table = without_parts(path.read_text(), flavour)
+        text = without_items(table, names, 'BundlePage')
         details_path = folder / 'details.rs'
         details = without_items(details_path.read_text(), names, 'BundleDetails')
         for item in items:
@@ -317,7 +322,7 @@ def write_bundle_tables(items, names, groups):
             head = f'kind: "{group["kind"]}",\n        slug: "{group["slug"]}",'
             if head not in details:
                 details = with_row(details, row, [f'kind: "{group["kind"]}",'], 'BundleGroup')
-        write(path, text)
+        write(path, with_parts(text, flavour, 'BundlePage'))
         write(details_path, details)
 
 
