@@ -7048,6 +7048,26 @@ pub static PAGES: &[DocsPage] = &[
                             )],
                         ],
                         &[
+                            &[Inline::Text("scale")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Size of the globe inside its square.")],
+                        ],
+                        &[
+                            &[Inline::Text("offset")],
+                            &[Inline::Text("(f64, f64)")],
+                            &[Inline::Text("(0.0, 0.0)")],
+                            &[Inline::Text(
+                                "Moves the globe across and down, as shares of its square.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("dots")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16000.0")],
+                            &[Inline::Text("Number of dots the land is drawn with.")],
+                        ],
+                        &[
                             &[Inline::Text("marker_size")],
                             &[Inline::Text("Signal<f64>")],
                             &[Inline::Text("0.05")],
@@ -7127,6 +7147,26 @@ pub static PAGES: &[DocsPage] = &[
                             &[Inline::Text(
                                 "The starting tilt in degrees, positive to show more of the northern hemisphere.",
                             )],
+                        ],
+                        &[
+                            &[Inline::Text("scale")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("1.0")],
+                            &[Inline::Text("Size of the globe inside its square.")],
+                        ],
+                        &[
+                            &[Inline::Text("offset")],
+                            &[Inline::Text("(f64, f64)")],
+                            &[Inline::Text("(0.0, 0.0)")],
+                            &[Inline::Text(
+                                "Moves the globe across and down, as shares of its square.",
+                            )],
+                        ],
+                        &[
+                            &[Inline::Text("dots")],
+                            &[Inline::Text("f64")],
+                            &[Inline::Text("16000.0")],
+                            &[Inline::Text("Number of dots the land is drawn with.")],
                         ],
                         &[
                             &[Inline::Text("marker_size")],
