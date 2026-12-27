@@ -107,6 +107,10 @@ impl Studio {
         }
         self.future.clear();
         self.typing = false;
+        self.leave_hidden_tab();
+    }
+
+    fn leave_hidden_tab(&mut self) {
         let is_tab_shown = self.tabs().contains(&self.tab);
         if !is_tab_shown {
             self.tab = Tab::Style;
@@ -236,7 +240,9 @@ impl Studio {
 
     fn step(&mut self, art: ArtOptions) -> ArtOptions {
         self.typing = false;
-        std::mem::replace(&mut self.art, art)
+        let left = std::mem::replace(&mut self.art, art);
+        self.leave_hidden_tab();
+        left
     }
 
     pub fn undo(&mut self) {
