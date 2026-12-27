@@ -398,6 +398,22 @@ pub fn UserShieldIcon(props: IconProps) -> AnyView {
     draw(props, user_shield01_glyph)
 }
 
+pub fn OfficeBuildingIcon(props: IconProps) -> AnyView {
+    draw(props, building02_glyph)
+}
+
+pub fn MessageIcon(props: IconProps) -> AnyView {
+    draw(props, message01_glyph)
+}
+
+pub fn UserCheckIcon(props: IconProps) -> AnyView {
+    draw(props, user_check01_glyph)
+}
+
+pub fn UserMultipleIcon(props: IconProps) -> AnyView {
+    draw(props, user_multiple_glyph)
+}
+
 fn airplay_glyph(width: Signal<String>) -> impl IntoView {
     view! {
         <path
@@ -2871,6 +2887,116 @@ fn user_shield01_glyph(width: Signal<String>) -> impl IntoView {
         />
         <path
             d="M21 17.4697V16.24C21 15.668 20.5482 15.2123 20.0057 15.1055C19.4321 14.9926 18.9467 14.8018 18.5972 14.6341C18.2246 14.4553 17.7754 14.4553 17.4028 14.6341C17.0533 14.8018 16.5679 14.9926 15.9943 15.1055C15.4518 15.2123 15 15.668 15 16.24V17.4697C15 20.0501 16.986 21.1308 17.7262 21.444C17.9026 21.5187 18.0974 21.5187 18.2738 21.444C19.014 21.1308 21 20.0501 21 17.4697Z"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+    }
+}
+
+fn building02_glyph(width: Signal<String>) -> impl IntoView {
+    view! {
+        <path
+            d="M15 2H9C5.69067 2 5 2.69067 5 6V22H19V6C19 2.69067 18.3093 2 15 2Z"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M3 22H21"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M15 22V19C15 17.3453 14.6547 17 13 17H11C9.34533 17 9 17.3453 9 19V22"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M13.5 6H10.5M13.5 9.5H10.5M13.5 13H10.5"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width=width
+        />
+    }
+}
+
+fn message01_glyph(width: Signal<String>) -> impl IntoView {
+    view! {
+        <path
+            d="M21.9598 12.9919C21.6856 17.2342 18.3536 20.6134 14.1706 20.8915C13.4574 20.9389 12.7285 21.001 12 21.001C10.4054 21.001 8.95127 20.8637 7.44544 20.2902C7.44544 20.2902 5.56108 21.7589 3.69962 21.4587C3.31009 21.3959 3.11532 21.3644 3.00091 21.1343C2.8865 20.9042 3.00788 20.6756 3.25063 20.2185C3.65964 19.4483 3.92248 18.6737 3.80076 17.8306C3.73703 17.3892 3.50433 16.9974 3.27644 16.6136L3.26529 16.5948C2.62637 15.5188 2.12462 14.2975 2.04024 12.9919C1.98659 12.1617 1.98659 11.3019 2.04024 10.4717C2.31441 6.22935 5.64639 2.85011 9.8294 2.57205C11.2536 2.47738 12.7435 2.47719 14.1706 2.57205C18.3536 2.85011 21.6856 6.22935 21.9598 10.4717C22.0134 11.3019 22.0134 12.1617 21.9598 12.9919Z"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M8.75 14.501H15.25M8.75 9.50098H12.25"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+    }
+}
+
+fn user_check01_glyph(width: Signal<String>) -> impl IntoView {
+    view! {
+        <path
+            d="M3 21.0001C3.28417 17.3057 6.3 14.2192 10.0008 14.0378C10.3134 14.0225 10.6446 14.0096 11 13.9999L11.995 14.0662C13.0751 14.1382 14.0925 14.4366 15 14.9146"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <circle
+            cx="11"
+            cy="6.99988"
+            r="4"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M14 19.3332C14 19.3332 14.875 19.3332 15.75 20.9999C15.75 20.9999 18.5294 16.8332 21 15.9999"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+    }
+}
+
+fn user_multiple_glyph(width: Signal<String>) -> impl IntoView {
+    view! {
+        <path
+            d="M16 21C15.7668 18.0685 13.3422 15.7477 10.3085 15.5521L9.49999 15.5C9.21121 15.5076 8.94209 15.5178 8.68816 15.5298C5.68124 15.6723 3.23089 18.0974 3 21"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M12.75 9.75C12.75 11.5449 11.2949 13 9.5 13C7.70508 13 6.25 11.5449 6.25 9.75C6.25 7.95507 7.70508 6.5 9.5 6.5C11.2949 6.5 12.75 7.95507 12.75 9.75Z"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M21 17.501C20.7709 14.6314 18.4541 12.2748 15.5 11.9961"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width=width
+        />
+        <path
+            d="M15.9877 9C16.8965 8.42434 17.5001 7.40788 17.5001 6.25C17.5001 4.45507 16.0496 3 14.2602 3C13.3811 3 12.5838 3.35121 12.0001 3.92139"
             stroke="currentColor"
             stroke-linecap="round"
             stroke-linejoin="round"
