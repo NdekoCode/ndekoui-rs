@@ -41,6 +41,7 @@ Leptos 0.8.23 (no default features) and Dioxus 0.7.10 (the `lib` feature) were c
 - `dx`, `trunk`, `cargo-leptos` and `cargo-tauri` are installed once per machine, at the versions above. `dx`, `trunk` and `cargo-tauri` have prebuilt releases on GitHub. `cargo-leptos` 0.3.12 has none, so it installs with `cargo install --locked cargo-leptos --version 0.3.12`.
 - `tailwindcss` 4.3.4 and `wasm-bindgen` 0.2.130 must match the project: Tailwind matches ndekoui's lock, and the `wasm-bindgen` command matches the `wasm-bindgen` crate in `Cargo.lock`. Both sit in one folder that the builds put first on `PATH`. When `Cargo.lock` moves to another wasm-bindgen, the command moves with it.
 - `dx` runs with `NO_DOWNLOADS=1`, so it uses the tools on `PATH` instead of downloading its own.
+- `.github/workflows/site.yml` builds the site on each pull request, and also puts it online on each push to main. It runs the scripts of `tools/deploy`, with the tools at the versions above and `wasm-split-cli` 0.2.5, from the crate `wasm_split_cli_support`. It needs two secrets of the repository: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Layout
 
