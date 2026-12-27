@@ -3,9 +3,9 @@ use ndekoui_dioxus::toast::{self, ToastOptions};
 
 use crate::components::auth_card::ErrorPresence;
 use crate::components::button::{Button, ButtonVariant};
+use crate::components::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
-use crate::components::mesh_tile::{MeshTile, MeshTileSize};
 
 use super::CARD;
 use super::model::Organization;
@@ -27,7 +27,7 @@ pub fn IdentityForm(organization: Signal<Organization>) -> Element {
     rsx! {
         form { novalidate: true, onsubmit: save, class: "{CARD} flex flex-col gap-5 p-5",
             div { class: "flex items-center gap-3",
-                MeshTile { seed: "harbor-weavers", size: MeshTileSize::Lg }
+                CompanyMark { seed: "Harbor Weavers", size: CompanyMarkSize::Lg }
                 div { class: "min-w-0",
                     h2 { class: "text-sm font-medium", "Identity" }
                     p { class: "text-muted-foreground truncate text-xs", "Owned by {organization.read().owner}" }

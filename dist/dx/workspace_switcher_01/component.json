@@ -8,6 +8,11 @@
       "rev": "v0.1.0"
     },
     {
+      "name": "company_mark",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
       "name": "dropdown_menu",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"

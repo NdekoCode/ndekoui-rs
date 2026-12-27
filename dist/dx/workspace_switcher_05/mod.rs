@@ -7,9 +7,9 @@ use ndekoui_dioxus::toast::{self, ToastOptions};
 use crate::components::animated_size::{AnimatedSize, SizeAxis};
 use crate::components::auth_card::{ErrorPresence, SubmitButton};
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
+use crate::components::company_mark::CompanyMark;
 use crate::components::field::{Field, FieldLabel};
 use crate::components::input::Input;
-use crate::components::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::popover::{OpenChangeReason, Popover, PopoverContent, PopoverTrigger};
 use crate::components::workspace_switcher_05::parts::workspace::{
     SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace, count_text,
@@ -159,7 +159,7 @@ pub fn WorkspaceSwitcher05() -> Element {
                                                 is_open.set(false);
                                             }
                                         },
-                                        MeshTile { seed: name.clone(), size: MeshTileSize::Sm, class: "size-5 rounded-sm" }
+                                        CompanyMark { seed: name.clone(), class: "size-5 rounded-sm" }
                                         span { class: "min-w-0 flex-1 truncate", "{name}" }
                                         if chosen() == name {
                                             CheckIcon {}

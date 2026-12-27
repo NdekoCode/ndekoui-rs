@@ -18,12 +18,12 @@
       "rev": "v0.1.0"
     },
     {
-      "name": "live_region",
+      "name": "company_mark",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
     },
     {
-      "name": "mesh_tile",
+      "name": "live_region",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
     },

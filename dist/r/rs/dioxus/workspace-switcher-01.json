@@ -13,6 +13,7 @@
   ],
   "registryDependencies": [
     "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
     "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json"
@@ -29,8 +30,8 @@
       "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
       "type": "registry:component",
       "target": "src/components/workspace_switcher/parts/workspace.rs",
-      "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::mesh_tile::MeshTile;\n\npub const SWITCH_TRIGGER: &str = \"bg-card hairline-ring ring-border hover:bg-foreground/[0.02] data-popup-open:bg-foreground/[0.03] focus-visible:ring-ring flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2\";\n\npub const SWITCH_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn count_text(count: u32, one: &str, many: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {one}\");\n    }\n    format!(\"{count} {many}\")\n}\n\n#[component]\npub fn WorkspaceFace(#[props(into)] name: String, #[props(into)] hint: String) -> Element {\n    rsx! {\n        MeshTile { seed: name.clone(), class: \"size-7 rounded-md\" }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+      "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::company_mark::CompanyMark;\n\npub const SWITCH_TRIGGER: &str = \"bg-card hairline-ring ring-border hover:bg-foreground/[0.02] data-popup-open:bg-foreground/[0.03] focus-visible:ring-ring flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2\";\n\npub const SWITCH_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn count_text(count: u32, one: &str, many: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {one}\");\n    }\n    format!(\"{count} {many}\")\n}\n\n#[component]\npub fn WorkspaceFace(#[props(into)] name: String, #[props(into)] hint: String) -> Element {\n    rsx! {\n        CompanyMark { seed: name.clone(), class: \"size-7 rounded-md\" }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

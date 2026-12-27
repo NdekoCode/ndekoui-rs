@@ -367,7 +367,7 @@
           "path": "registry/dioxus/lib/brand_logos.rs",
           "type": "registry:lib",
           "target": "src/components/lib/brand_logos.rs",
-          "sha256": "8c5d223c21389476a596221e4c5e1c24bc2a10c2bf92cdb519c79c832f47ae03"
+          "sha256": "9337eb307ee4009cc2c9f56663cb58f008d4cc22f76a380e5239d2950d32a066"
         }
       ],
       "categories": [
@@ -881,7 +881,7 @@
           "path": "registry/dioxus/ui/avatar.rs",
           "type": "registry:ui",
           "target": "src/components/ui/avatar.rs",
-          "sha256": "63be833fcadd176942edb80f0c493770f1b35fe970016fa5faae7fd4da4920bf"
+          "sha256": "88a31c5b094f666a2b549855e04ea30ea68d18120fa33a5a1b95fe40068b4025"
         }
       ],
       "categories": [
@@ -910,7 +910,7 @@
           "path": "registry/dioxus/ui/mesh_tile.rs",
           "type": "registry:ui",
           "target": "src/components/ui/mesh_tile.rs",
-          "sha256": "2fc24ad724b0722a7cdedd0ddea9bbeafec74a953597a627eadb478278239702"
+          "sha256": "036e86be0eb455a71669a9a5755a78980ed975d80f2b44e0c91c11285395cc94"
         }
       ],
       "categories": [
@@ -48347,7 +48347,7 @@
           "path": "registry/dioxus/blocks/integrations/integrations_01/data.rs",
           "type": "registry:component",
           "target": "src/components/blocks/integrations_01/data.rs",
-          "sha256": "3cac45440d11e90b3eac847d60a7ba96eff59c00eef85db3bbe07ad8a486f06a"
+          "sha256": "d3e2289b830c200a2d9585e45412c47822aee2c0c1a445af3ff8d49fc0d204f2"
         }
       ],
       "categories": [
@@ -56745,10 +56745,10 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/empty-state.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/sidebar.json"
       ],
       "files": [
@@ -56786,7 +56786,7 @@
           "path": "registry/dioxus/blocks/app_shells/app_shells_08/top_bar.rs",
           "type": "registry:component",
           "target": "src/components/blocks/app_shells_08/top_bar.rs",
-          "sha256": "2a694e4c692a12c66ac08432363ba32ff66dd7e907da2e931eb748c68fbafb50"
+          "sha256": "39d83daac56eb8dd2f22a0baf06d036ec82bf1f718a05abd51674faa11d6817a"
         }
       ],
       "categories": [
@@ -56894,13 +56894,13 @@
           "path": "registry/dioxus/templates/apps/app_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_01/mod.rs",
-          "sha256": "415d534546a6cad9147d8188290e3e4ceb3de37e28bfc5ecc31d4d4971a94408"
+          "sha256": "50d140f3a78ae81d7a8c220ce9153bbcf6841ef4c5a9c4bed11c40f36be27b52"
         },
         {
           "path": "registry/dioxus/templates/apps/app_01/model.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_01/model.rs",
-          "sha256": "086761b24a58ced5405e308f978dd81ce168fe8ad7cbaf92e87b7eae5c1ffc84"
+          "sha256": "b258f22f952ee8acff746ef7141d206044feef4e04ff6a4693d834bc9a2eddbd"
         },
         {
           "path": "registry/dioxus/templates/apps/app_01/nav_rail.rs",
@@ -56931,6 +56931,12 @@
           "type": "registry:component",
           "target": "src/components/templates/app_01/side_panel.rs",
           "sha256": "8944dc4bc6cb2ac5f9319cb5fdb48e2005fc959197bf4fc2502b772e7037f1cc"
+        },
+        {
+          "path": "registry/dioxus/templates/apps/app_01/sound.rs",
+          "type": "registry:component",
+          "target": "src/components/templates/app_01/sound.rs",
+          "sha256": "dd402a53e97aa6174c69467aaf0f415b7ae0c1ed2b2a55f0d8523c8368b8784f"
         },
         {
           "path": "registry/dioxus/templates/apps/app_01/store.rs",
@@ -59385,7 +59391,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59428,7 +59434,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59484,7 +59490,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59541,7 +59547,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59584,7 +59590,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59633,7 +59639,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59662,7 +59668,7 @@
           "path": "registry/dioxus/components/audio_player/audio_player_07.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_07.rs",
-          "sha256": "fa8a0b0a9f9e5c93a2ee8bd0e2131398b9e4f4089f825a78762e0309255ee4b9"
+          "sha256": "5b0ad0285afcc3163a6f93e6c16ffe6b8ccb8913475551bfcbccfc67e198ab8c"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
@@ -59674,7 +59680,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59739,7 +59745,7 @@
           "path": "registry/dioxus/components/audio_player/audio_player_09.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_09.rs",
-          "sha256": "df13be0bfb7c7155a342f683685408308b06f50135c38538930bb96e6708cb51"
+          "sha256": "3f15a363a2de6537a380d4d891879bddc796e2d76f57d2d4f51d7e3f2dde05d4"
         },
         {
           "path": "registry/dioxus/components/audio_player/parts/cover_art.rs",
@@ -59751,7 +59757,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59798,7 +59804,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59843,7 +59849,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -59888,7 +59894,7 @@
           "path": "registry/dioxus/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "ef5373c6dfb7236ceffdf5a9280b462e944c2b078a1269b138fda7ae2d957214"
+          "sha256": "61c9b06349d09ca68fee7a1fe5aa402c3e2ca82f2f4a2be22236356c61cd9ca6"
         }
       ],
       "categories": [
@@ -70230,11 +70236,11 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json"
       ],
       "files": [
         {
@@ -70253,7 +70259,7 @@
           "path": "registry/dioxus/blocks/settings/settings_09/identity.rs",
           "type": "registry:component",
           "target": "src/components/blocks/settings_09/identity.rs",
-          "sha256": "20233681de44f04d944961daef7cc2518d5091a22971e52af25bc1d931de7f34"
+          "sha256": "799d3f845f8261da3d6c5a8a37717a8c21121cb1e030c0cb31a2268f9d9972f7"
         },
         {
           "path": "registry/dioxus/blocks/settings/settings_09/mod.rs",
@@ -70503,8 +70509,8 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/sidebar.json"
       ],
       "files": [
@@ -70512,7 +70518,7 @@
           "path": "registry/dioxus/components/sidebar/sidebar_01.rs",
           "type": "registry:component",
           "target": "src/components/sidebar/sidebar_01.rs",
-          "sha256": "9b1d28c9726adc6d73f46d8d93d1143618a0fdf44bb5c13dd154d176f8bcc7ba"
+          "sha256": "590a7840ba11bd680410343b65ba729473e1888dfe7856409cdebea417588c30"
         },
         {
           "path": "registry/dioxus/components/sidebar/parts/demo.rs",
@@ -70633,9 +70639,9 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/sidebar.json"
       ],
       "files": [
@@ -70643,7 +70649,7 @@
           "path": "registry/dioxus/components/sidebar/sidebar_04.rs",
           "type": "registry:component",
           "target": "src/components/sidebar/sidebar_04.rs",
-          "sha256": "4daed587765e8a985e22fdb04e793868506a7c2c0127b14ce7d63c953e6a1ff8"
+          "sha256": "b622ca2ce72696e22d5041e89c4b76675564f42d7b8dec97549c8f68517f7079"
         },
         {
           "path": "registry/dioxus/components/sidebar/parts/demo.rs",
@@ -73629,7 +73635,7 @@
           "path": "registry/dioxus/ui/audio_player.rs",
           "type": "registry:ui",
           "target": "src/components/ui/audio_player.rs",
-          "sha256": "f76b5e90bc59c01babeec2173bb061bf408068f4576a8fe57830f4e4e2cfd0d7"
+          "sha256": "a8fc78bc6fd56966382199bb74702fa75fa2c96a1cd062a36cfa4104631c0e36"
         }
       ],
       "categories": [
@@ -74494,7 +74500,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74540,7 +74546,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74588,7 +74594,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74622,7 +74628,7 @@
           "path": "registry/dioxus/components/video_player/video_player_04.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_04.rs",
-          "sha256": "e7250a1aa4c2cdbf54d5b36ae2095e7f5f5066a901b517c12e5f9dd13de5e26d"
+          "sha256": "d699502d3e205bc2779b44ef59571d4d79dab4e58b0b3eebda47d57c64cb02b4"
         },
         {
           "path": "registry/dioxus/components/video_player/parts/control_row.rs",
@@ -74634,7 +74640,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74682,7 +74688,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74717,7 +74723,7 @@
           "path": "registry/dioxus/components/video_player/video_player_06.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_06.rs",
-          "sha256": "18782b4ea034299840e932413344628c3970a7682d5112a51dfc37dd96009767"
+          "sha256": "f85474d1ebcfa5e0c0034cf56706be2892b1063b14414feac63a35e9fc598118"
         },
         {
           "path": "registry/dioxus/components/video_player/parts/control_row.rs",
@@ -74729,7 +74735,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74776,7 +74782,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74821,7 +74827,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74855,13 +74861,13 @@
           "path": "registry/dioxus/components/video_player/video_player_09.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_09.rs",
-          "sha256": "3a74ddab1300c64acf880a898f269a850e15af278dab2e32b125f41f757cdb98"
+          "sha256": "5ddc5c894999dda1fc0e1cd02c793b0d172a64e5805552769ac0ff0a127645e3"
         },
         {
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74909,7 +74915,7 @@
           "path": "registry/dioxus/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "0a3162475337c0267537acf3b98c7255519317b0cd4ffc94cd1e5f80a7c6d085"
+          "sha256": "6d71ca21739d3fc97fe40e7c724a082ef848a6fe95eae2b7cf0654d2adbcd742"
         }
       ],
       "categories": [
@@ -74960,6 +74966,7 @@
       ],
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json"
@@ -74975,7 +74982,7 @@
           "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab"
+          "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523"
         }
       ],
       "categories": [
@@ -74998,8 +75005,8 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/command.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/popover.json"
       ],
       "files": [
@@ -75007,13 +75014,13 @@
           "path": "registry/dioxus/components/workspace_switcher/workspace_switcher_02.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_02.rs",
-          "sha256": "5497183ff7e6c31e60882d7a9989f2d079546501a8ee97967799f1239f468535"
+          "sha256": "94bff09edf879836505fcbb3d864f0f97dfdb97c8bdba1ec8abaf784f0d42344"
         },
         {
           "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab"
+          "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523"
         }
       ],
       "categories": [
@@ -75035,8 +75042,8 @@
       ],
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/popover.json"
       ],
       "files": [
@@ -75044,13 +75051,13 @@
           "path": "registry/dioxus/components/workspace_switcher/workspace_switcher_03.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_03.rs",
-          "sha256": "e92792b9b538e830bdadef6fb5671dbb5b56e05add8f03bebabc865de4f5d429"
+          "sha256": "4b670f45fa0bd4dfd6219c3449062dd7b064d666d4aaa98d9faa8e39bb6c370a"
         },
         {
           "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab"
+          "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523"
         }
       ],
       "categories": [
@@ -75074,9 +75081,9 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/input.json"
       ],
       "files": [
         {
@@ -75089,7 +75096,7 @@
           "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab"
+          "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523"
         }
       ],
       "categories": [
@@ -75114,9 +75121,9 @@
         "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/popover.json"
       ],
       "files": [
@@ -75124,13 +75131,13 @@
           "path": "registry/dioxus/components/workspace_switcher/workspace_switcher_05.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_05.rs",
-          "sha256": "d6a2990382cf25cd4d6b9eae1847f8bb6e7429345f3704ef6205b058da041320"
+          "sha256": "61bd3db4bca7cab9f5583da26e953335dd3b4475fc703549ec59cc27a25a6fae"
         },
         {
           "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab"
+          "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523"
         }
       ],
       "categories": [
@@ -75153,8 +75160,8 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/popover.json"
       ],
       "files": [
@@ -75162,13 +75169,13 @@
           "path": "registry/dioxus/components/workspace_switcher/workspace_switcher_06.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_06.rs",
-          "sha256": "0b31b58c1ae04da2ffd0baaeefd33f56e665f1c5b3373a9d22a16f37f8706483"
+          "sha256": "714d21675d83c0dcf3e916bce1463d8e3c5631c2f27682bdb2be56196cdc9eea"
         },
         {
           "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab"
+          "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523"
         }
       ],
       "categories": [
@@ -75191,22 +75198,22 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json"
       ],
       "files": [
         {
           "path": "registry/dioxus/components/workspace_switcher/workspace_switcher_07.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_07.rs",
-          "sha256": "735b7c904245ab12c1129714becd60546588342ad04133b7a06e061725a7b8f3"
+          "sha256": "9a86bc09edb0e98d1fff7c2eac6094eba8496f173c76a747852a476fe97edc49"
         },
         {
           "path": "registry/dioxus/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "0b0b643b5d59cf9362b1afc4cb23e7214c3b34b1f7da21973bdf55a116c9c3ab"
+          "sha256": "2c4e7a17de8d39d0294eee83e5937a57dd29403525ce1a375413ce80c4629523"
         }
       ],
       "categories": [
@@ -75228,16 +75235,16 @@
       ],
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json"
       ],
       "files": [
         {
           "path": "registry/dioxus/components/workspace_switcher/workspace_switcher_08.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_08.rs",
-          "sha256": "9d154224475356fae6c587d0f66f771d85c38f349c9cec6e5b3832b82ff36514"
+          "sha256": "db2e3efb16cd21fc643a1ccb35e4c9ba3be9f2b931e73d0d0eb5398139bdd9cf"
         }
       ],
       "categories": [

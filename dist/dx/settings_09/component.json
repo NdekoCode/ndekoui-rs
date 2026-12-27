@@ -28,6 +28,11 @@
       "rev": "v0.1.0"
     },
     {
+      "name": "company_mark",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
       "name": "dialog",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
@@ -44,11 +49,6 @@
     },
     {
       "name": "live_region",
-      "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.1.0"
-    },
-    {
-      "name": "mesh_tile",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
     }

@@ -367,7 +367,7 @@
           "path": "registry/leptos/lib/brand_logos.rs",
           "type": "registry:lib",
           "target": "src/components/lib/brand_logos.rs",
-          "sha256": "e98d72d788f629c87d8fafc3f79f05670d50b83b249171a921e1e86d3914fdb0"
+          "sha256": "f8f7f70f7975f5f6a458c14b05a1a7ce50f03883b8ca3d62f7ef9ff9ec32f4ba"
         }
       ],
       "categories": [
@@ -881,7 +881,7 @@
           "path": "registry/leptos/ui/avatar.rs",
           "type": "registry:ui",
           "target": "src/components/ui/avatar.rs",
-          "sha256": "e0a636286e50300f9d319941cb2b20ff48cecba137a64fb4acbb9698766e4b93"
+          "sha256": "cd6766828afd6d4faf082d0ba2f6b51ab3ca5a887b51622bf1d455c79df5ac54"
         }
       ],
       "categories": [
@@ -910,7 +910,7 @@
           "path": "registry/leptos/ui/mesh_tile.rs",
           "type": "registry:ui",
           "target": "src/components/ui/mesh_tile.rs",
-          "sha256": "1bdc318abede8944af94624859b0b29290a7792db0c7de1d80865b227dfdd4de"
+          "sha256": "452fe5d965bc8853f2810f58052f0c008037801d83ce43661a01764cdc19128a"
         }
       ],
       "categories": [
@@ -48321,7 +48321,7 @@
           "path": "registry/leptos/blocks/integrations/integrations_01/data.rs",
           "type": "registry:component",
           "target": "src/components/blocks/integrations_01/data.rs",
-          "sha256": "3cac45440d11e90b3eac847d60a7ba96eff59c00eef85db3bbe07ad8a486f06a"
+          "sha256": "d3e2289b830c200a2d9585e45412c47822aee2c0c1a445af3ff8d49fc0d204f2"
         }
       ],
       "categories": [
@@ -56713,10 +56713,10 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
         "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
         "https://ui.ndekocode.dev/r/rs/leptos/empty-state.json",
         "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/leptos/sidebar.json"
       ],
       "files": [
@@ -56754,7 +56754,7 @@
           "path": "registry/leptos/blocks/app_shells/app_shells_08/top_bar.rs",
           "type": "registry:component",
           "target": "src/components/blocks/app_shells_08/top_bar.rs",
-          "sha256": "b06a9af50a5b28102901f2e9526a73f5f46f0c9e9ba6b56e32fab2e5b5948f29"
+          "sha256": "f9d63f1402c31b854a88229fd030998da909d6ac460ac60ec94caad03d1fe88f"
         }
       ],
       "categories": [
@@ -56862,13 +56862,13 @@
           "path": "registry/leptos/templates/apps/app_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_01/mod.rs",
-          "sha256": "90184aa7b0e3e0f6a9afa24a262cfa95d2265886a5130840cf33894ec439b662"
+          "sha256": "cc22e978e9579a6910f074fce67e6d68f1f09baeafa88d3e8fb9c1c417a67f22"
         },
         {
           "path": "registry/leptos/templates/apps/app_01/model.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_01/model.rs",
-          "sha256": "086761b24a58ced5405e308f978dd81ce168fe8ad7cbaf92e87b7eae5c1ffc84"
+          "sha256": "b258f22f952ee8acff746ef7141d206044feef4e04ff6a4693d834bc9a2eddbd"
         },
         {
           "path": "registry/leptos/templates/apps/app_01/nav_rail.rs",
@@ -56899,6 +56899,12 @@
           "type": "registry:component",
           "target": "src/components/templates/app_01/side_panel.rs",
           "sha256": "5f93145920682bd3d6287762b1c3327d81a99fc8909ec5d80764537e49ae9c19"
+        },
+        {
+          "path": "registry/leptos/templates/apps/app_01/sound.rs",
+          "type": "registry:component",
+          "target": "src/components/templates/app_01/sound.rs",
+          "sha256": "4428d23fe86e3a20a21ce0ce2f4204aed6087aed0b3baf77efca0ef17b88d8f5"
         },
         {
           "path": "registry/leptos/templates/apps/app_01/store.rs",
@@ -59353,7 +59359,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59396,7 +59402,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59452,7 +59458,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59509,7 +59515,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59552,7 +59558,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59601,7 +59607,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59630,7 +59636,7 @@
           "path": "registry/leptos/components/audio_player/audio_player_07.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_07.rs",
-          "sha256": "5be9fe952196240aea75a68e9181ef1ebfc2b8e136345fd458380f25b2f625f2"
+          "sha256": "5bc1a48593ee46378a7b604f98b8c0f66139cf894b441b28e1c473d237ff9559"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
@@ -59642,7 +59648,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59707,7 +59713,7 @@
           "path": "registry/leptos/components/audio_player/audio_player_09.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/audio_player_09.rs",
-          "sha256": "b126c299827490e4296cf1ad0b0cb8b709e07d770d5d3e14663c86dbbba8a5b6"
+          "sha256": "df83f10afeec7a88910758a5b767eb7b70774cd53f24ca6a3a642e126df3b85c"
         },
         {
           "path": "registry/leptos/components/audio_player/parts/cover_art.rs",
@@ -59719,7 +59725,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59766,7 +59772,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59811,7 +59817,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -59856,7 +59862,7 @@
           "path": "registry/leptos/components/audio_player/parts/tracks.rs",
           "type": "registry:component",
           "target": "src/components/audio_player/parts/tracks.rs",
-          "sha256": "acf560b902cd7f9d659e9cd64bb25fa6cc1fb174e08c11bc429b2e11b6e5df8b"
+          "sha256": "60dafa921d457b31d8956e29d0b34f42faba70437a47775df7ed5f3152a9e3ca"
         }
       ],
       "categories": [
@@ -70198,11 +70204,11 @@
         "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
         "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
         "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/dialog.json",
         "https://ui.ndekocode.dev/r/rs/leptos/field.json",
         "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/live-region.json"
       ],
       "files": [
         {
@@ -70221,7 +70227,7 @@
           "path": "registry/leptos/blocks/settings/settings_09/identity.rs",
           "type": "registry:component",
           "target": "src/components/blocks/settings_09/identity.rs",
-          "sha256": "2ba429b273dfc7f7dfa74459be6733837e4f0b5fb6ab1ee21ca4c89be38c82e4"
+          "sha256": "fe6be3928ed7f94bc5c8647bfbddebb4d89a22142fab6912cfca7484658951e2"
         },
         {
           "path": "registry/leptos/blocks/settings/settings_09/mod.rs",
@@ -70471,8 +70477,8 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
         "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/leptos/sidebar.json"
       ],
       "files": [
@@ -70480,7 +70486,7 @@
           "path": "registry/leptos/components/sidebar/sidebar_01.rs",
           "type": "registry:component",
           "target": "src/components/sidebar/sidebar_01.rs",
-          "sha256": "075f61ee51aaffe4d940199f277732190673ff5c81790b41c5a5a4a649f2202e"
+          "sha256": "79ced0237b953505c95053ff2e582427f335d158a4802358d9ba0ec5d91f26a7"
         },
         {
           "path": "registry/leptos/components/sidebar/parts/demo.rs",
@@ -70601,9 +70607,9 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
         "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/leptos/sidebar.json"
       ],
       "files": [
@@ -70611,7 +70617,7 @@
           "path": "registry/leptos/components/sidebar/sidebar_04.rs",
           "type": "registry:component",
           "target": "src/components/sidebar/sidebar_04.rs",
-          "sha256": "5ee27bbb82fe1811669de685626ecfd85413733980dee67391d8cd4dddf84ab7"
+          "sha256": "b60c578b49b37f6686bd089fe003125b45a1f48f29a3a5f5ed09f19d2ce85b5e"
         },
         {
           "path": "registry/leptos/components/sidebar/parts/demo.rs",
@@ -73597,7 +73603,7 @@
           "path": "registry/leptos/ui/audio_player.rs",
           "type": "registry:ui",
           "target": "src/components/ui/audio_player.rs",
-          "sha256": "200300151d4da63225cec00f4112b404fe4de4d8854636a2d9ecea190ca7d628"
+          "sha256": "a60ca063da014a917cdc6f5c547a946cf5381e256a23823bbb8bd358890f49b3"
         }
       ],
       "categories": [
@@ -74462,7 +74468,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74508,7 +74514,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74556,7 +74562,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74590,7 +74596,7 @@
           "path": "registry/leptos/components/video_player/video_player_04.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_04.rs",
-          "sha256": "62ed51f622054da67d12c5a6306a61d243840f81bb31fe6dea6698b9f4d2d3cd"
+          "sha256": "451a94953ca45f12084e4e64a4998601418898a83f47de8ae611b05ba92a55fa"
         },
         {
           "path": "registry/leptos/components/video_player/parts/control_row.rs",
@@ -74602,7 +74608,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74650,7 +74656,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74685,7 +74691,7 @@
           "path": "registry/leptos/components/video_player/video_player_06.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_06.rs",
-          "sha256": "ea1173b04e97ce3d72a10dd9a25f4eae37fe0d089651669c30c59dc759f9f680"
+          "sha256": "70850a55e050809f8eb75b1c1b077392945fbfc368aac440a6bd26690e2e6ada"
         },
         {
           "path": "registry/leptos/components/video_player/parts/control_row.rs",
@@ -74697,7 +74703,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74744,7 +74750,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74789,7 +74795,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74823,13 +74829,13 @@
           "path": "registry/leptos/components/video_player/video_player_09.rs",
           "type": "registry:component",
           "target": "src/components/video_player/video_player_09.rs",
-          "sha256": "ed6d946c81eff9c864788faed424a79b209215bd3e5647271f19e4a8ec3e1b96"
+          "sha256": "9dbc0e686d4e906673c44771bcf8a36644959c5351d02679b1ae2c7020e9690d"
         },
         {
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74877,7 +74883,7 @@
           "path": "registry/leptos/components/video_player/parts/scene.rs",
           "type": "registry:component",
           "target": "src/components/video_player/parts/scene.rs",
-          "sha256": "040362d072efabae7cd737fb5f5a0d0a008a55b547c5f420bfee73f01242dec6"
+          "sha256": "a454fb4af167f7e13c2b0dff0517e60f73d007b3213aeb011ee90b82ca38f11b"
         }
       ],
       "categories": [
@@ -74928,6 +74934,7 @@
       ],
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
         "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
         "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
@@ -74943,7 +74950,7 @@
           "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4"
+          "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0"
         }
       ],
       "categories": [
@@ -74966,8 +74973,8 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/command.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/leptos/popover.json"
       ],
       "files": [
@@ -74975,13 +74982,13 @@
           "path": "registry/leptos/components/workspace_switcher/workspace_switcher_02.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_02.rs",
-          "sha256": "d63a2604c5725bdd64f7ed7151b7c3275749cb839737d6a69d45f874102d561c"
+          "sha256": "6998296b352c75c0ae00d7564e5d70534c1c89b66f440f5278a25162032f7f2b"
         },
         {
           "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4"
+          "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0"
         }
       ],
       "categories": [
@@ -75003,8 +75010,8 @@
       ],
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/leptos/popover.json"
       ],
       "files": [
@@ -75012,13 +75019,13 @@
           "path": "registry/leptos/components/workspace_switcher/workspace_switcher_03.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_03.rs",
-          "sha256": "28ee37a2993dfa4518d5c4ecff8d0e1a174839d659b7a83609f454701831de91"
+          "sha256": "5b1a0399022401094549b98e514640f665e04422f6b3ff91888eafbb39b7441d"
         },
         {
           "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4"
+          "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0"
         }
       ],
       "categories": [
@@ -75042,9 +75049,9 @@
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/alert-dialog.json",
         "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/input.json"
       ],
       "files": [
         {
@@ -75057,7 +75064,7 @@
           "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4"
+          "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0"
         }
       ],
       "categories": [
@@ -75082,9 +75089,9 @@
         "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
         "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
         "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/field.json",
         "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/leptos/popover.json"
       ],
       "files": [
@@ -75092,13 +75099,13 @@
           "path": "registry/leptos/components/workspace_switcher/workspace_switcher_05.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_05.rs",
-          "sha256": "f17d295c39dff102eaf9bd157b8db4e820419a8a1d1a2bd6e0e0e582759d1d7f"
+          "sha256": "e1a052670df0db93db2a6d35ce840ca19dd90d8ff73f3dbcb180aa78cfb8776a"
         },
         {
           "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4"
+          "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0"
         }
       ],
       "categories": [
@@ -75121,8 +75128,8 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json",
         "https://ui.ndekocode.dev/r/rs/leptos/popover.json"
       ],
       "files": [
@@ -75130,13 +75137,13 @@
           "path": "registry/leptos/components/workspace_switcher/workspace_switcher_06.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_06.rs",
-          "sha256": "55ad105b8063b44413b4c2fb7b80737122e786e2d102daeeac0f29340b18314c"
+          "sha256": "7c04c4f69d45c8ff6c4ffa69161d9342242c9880cde9b673bec3648b479e0bce"
         },
         {
           "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4"
+          "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0"
         }
       ],
       "categories": [
@@ -75159,22 +75166,22 @@
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
         "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/live-region.json"
       ],
       "files": [
         {
           "path": "registry/leptos/components/workspace_switcher/workspace_switcher_07.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_07.rs",
-          "sha256": "49fd023d74dbdb8f5b2264bd07bae5d510f9adeffb138305d3345b2b27dd62c8"
+          "sha256": "badcf4ab7d0cd944ae153a2a3af47f276dd8525cad9a75ba02e9bfa8bd7fd093"
         },
         {
           "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/parts/workspace.rs",
-          "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4"
+          "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0"
         }
       ],
       "categories": [
@@ -75196,16 +75203,16 @@
       ],
       "registryDependencies": [
         "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
         "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-        "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+        "https://ui.ndekocode.dev/r/rs/leptos/live-region.json"
       ],
       "files": [
         {
           "path": "registry/leptos/components/workspace_switcher/workspace_switcher_08.rs",
           "type": "registry:component",
           "target": "src/components/workspace_switcher/workspace_switcher_08.rs",
-          "sha256": "6b41abaaefa20fc45930ee8ba0302a82a2ecbef55469707c7079d73748f8f6e9"
+          "sha256": "7339751003744df03f9a7fe684e879ef2ad1aafd6a613fc6fe902cefc09218be"
         }
       ],
       "categories": [

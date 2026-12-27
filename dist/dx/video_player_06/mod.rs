@@ -43,7 +43,7 @@ const LESSONS: [Lesson; LESSON_COUNT] = [
     Lesson {
         title: "Entering a harbour at night",
         duration: 47_000.0,
-        scene: SceneKind::City,
+        scene: SceneKind::Harbour,
     },
     Lesson {
         title: "Plan your own crossing",

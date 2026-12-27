@@ -44,6 +44,12 @@ pub fn MeshTile(
     let classes = cn(&[MESH_TILE, size.class(), &caller_classes]);
 
     rsx! {
-        span { "aria-hidden": "true", style, class: classes }
+        span {
+            "aria-hidden": "true",
+            "data-slot": "mesh-tile",
+            "data-seed": seed,
+            style,
+            class: classes,
+        }
     }
 }

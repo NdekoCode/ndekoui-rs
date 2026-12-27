@@ -2,12 +2,12 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{ChevronsUpDownIcon, UndoIcon};
 
 use crate::components::button::{Button, ButtonVariant};
+use crate::components::company_mark::CompanyMark;
 use crate::components::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuGroupLabel, DropdownMenuItem,
     DropdownMenuSeparator, DropdownMenuTrigger,
 };
 use crate::components::live_region::LiveRegion;
-use crate::components::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::workspace_switcher_07::parts::workspace::{
     SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace,
 };
@@ -113,7 +113,7 @@ pub fn WorkspaceSwitcher07() -> Element {
                         DropdownMenuGroupLabel { "Recent" }
                         for (index, name) in recent().into_iter().enumerate() {
                             DropdownMenuItem { key: "recent-{name}", onclick: move |_| open_workspace(name),
-                                MeshTile { seed: name, size: MeshTileSize::Sm, class: "size-5 rounded-sm" }
+                                CompanyMark { seed: name, class: "size-5 rounded-sm" }
                                 span { class: "min-w-0 flex-1 truncate", "{name}" }
                                 span { class: KEY, "{time_of(index, name)}" }
                             }
@@ -124,7 +124,7 @@ pub fn WorkspaceSwitcher07() -> Element {
                         DropdownMenuGroupLabel { "All the others" }
                         for name in rest {
                             DropdownMenuItem { key: "rest-{name}", onclick: move |_| open_workspace(name),
-                                MeshTile { seed: name, size: MeshTileSize::Sm, class: "size-5 rounded-sm" }
+                                CompanyMark { seed: name, class: "size-5 rounded-sm" }
                                 span { class: "min-w-0 flex-1 truncate", "{name}" }
                             }
                         }

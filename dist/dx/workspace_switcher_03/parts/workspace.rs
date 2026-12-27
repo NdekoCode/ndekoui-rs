@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-use crate::components::mesh_tile::MeshTile;
+use crate::components::company_mark::CompanyMark;
 
 pub const SWITCH_TRIGGER: &str = "bg-card hairline-ring ring-border hover:bg-foreground/[0.02] data-popup-open:bg-foreground/[0.03] focus-visible:ring-ring flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2";
 
@@ -16,7 +16,7 @@ pub fn count_text(count: u32, one: &str, many: &str) -> String {
 #[component]
 pub fn WorkspaceFace(#[props(into)] name: String, #[props(into)] hint: String) -> Element {
     rsx! {
-        MeshTile { seed: name.clone(), class: "size-7 rounded-md" }
+        CompanyMark { seed: name.clone(), class: "size-7 rounded-md" }
         span { class: "flex min-w-0 flex-1 flex-col",
             span { class: "truncate text-[13px] font-medium", "{name}" }
             span { class: "text-muted-foreground truncate text-xs", "{hint}" }

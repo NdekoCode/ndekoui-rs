@@ -15,9 +15,9 @@
     "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
     "https://ui.ndekocode.dev/r/rs/leptos/alert-dialog.json",
     "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
     "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json"
   ],
   "files": [
     {
@@ -31,8 +31,8 @@
       "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
       "type": "registry:component",
       "target": "src/components/workspace_switcher/parts/workspace.rs",
-      "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::mesh_tile::MeshTile;\n\npub const SWITCH_TRIGGER: &str = \"bg-card hairline-ring ring-border hover:bg-foreground/[0.02] data-popup-open:bg-foreground/[0.03] focus-visible:ring-ring flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2\";\n\npub const SWITCH_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn count_text(count: u32, one: &str, many: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {one}\");\n    }\n    format!(\"{count} {many}\")\n}\n\n#[component]\npub fn WorkspaceFace(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n) -> impl IntoView {\n    view! {\n        <MeshTile seed=name class=\"size-7 rounded-md\" />\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
+      "sha256": "487c96f5332202bbfcb853fc98ef15d71cbd6d5b2c28480e16b42194ab158ad0",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::company_mark::CompanyMark;\n\npub const SWITCH_TRIGGER: &str = \"bg-card hairline-ring ring-border hover:bg-foreground/[0.02] data-popup-open:bg-foreground/[0.03] focus-visible:ring-ring flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2\";\n\npub const SWITCH_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn count_text(count: u32, one: &str, many: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {one}\");\n    }\n    format!(\"{count} {many}\")\n}\n\n#[component]\npub fn WorkspaceFace(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n) -> impl IntoView {\n    view! {\n        <CompanyMark seed=name class=\"size-7 rounded-md\" />\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
     }
   ],
   "categories": [

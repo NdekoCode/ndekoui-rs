@@ -11,6 +11,8 @@ const TRACK: Track = TRACKS[3];
 
 const DURATION: f64 = 48_000.0;
 
+const SOUND: &str = "/audio/harbour-light-short.m4a";
+
 const ROOT: &str = "w-full max-w-md overflow-hidden";
 
 const LINES: [(f64, &str); 11] = [
@@ -63,7 +65,7 @@ fn is_out_of_reach(index: usize, current: usize) -> bool {
 
 #[component]
 pub fn AudioPlayer07() -> Element {
-    let player = use_media_player(MediaOptions::simulated(DURATION));
+    let player = use_media_player(MediaOptions::source(SOUND).or_silent(DURATION));
     let current = line_index_at(player.position());
     let sing_from = move |start: f64| {
         player.seek(start);

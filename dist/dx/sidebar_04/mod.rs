@@ -5,12 +5,12 @@ use ndekoui_dioxus::toast::{self, ToastOptions};
 
 use crate::components::sidebar_04::parts::demo::{DemoFrame, PageButton, PageView, PersonFace};
 use crate::components::sidebar_04::parts::pages::{page_of, pages_of};
+use crate::components::company_mark::CompanyMark;
 use crate::components::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,
     DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 };
 use crate::components::live_region::LiveRegion;
-use crate::components::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::sidebar::{
     Sidebar, SidebarBreakpoint, SidebarCollapsible, SidebarContent, SidebarFooter, SidebarGroup,
     SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButtonSize, SidebarProvider,
@@ -68,7 +68,7 @@ fn WorkspaceMenu(chosen: Signal<String>, on_choose: EventHandler<String>) -> Ele
     rsx! {
         DropdownMenu {
             DropdownMenuTrigger { class: trigger_class,
-                MeshTile { seed: workspace.name, class: TILE }
+                CompanyMark { seed: workspace.name, class: TILE }
                 span { class: TWO_LINES,
                     span { class: LINE, "{workspace.name}" }
                     span { class: HINT, "{workspace.plan}" }
@@ -80,7 +80,7 @@ fn WorkspaceMenu(chosen: Signal<String>, on_choose: EventHandler<String>) -> Ele
                 DropdownMenuRadioGroup { value: chosen(), on_value_change: move |name: String| on_choose.call(name),
                     for option in WORKSPACES.iter() {
                         DropdownMenuRadioItem { key: "{option.name}", value: option.name, close_on_click: true,
-                            MeshTile { seed: option.name, size: MeshTileSize::Sm, class: "size-5 rounded-sm" }
+                            CompanyMark { seed: option.name, class: "size-5 rounded-sm" }
                             span { class: "min-w-0 flex-1 truncate", "{option.name}" }
                         }
                     }

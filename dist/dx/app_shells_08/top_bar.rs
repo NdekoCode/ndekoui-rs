@@ -3,11 +3,11 @@ use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::ChevronsUpDownIcon;
 
 use crate::components::avatar::Avatar;
+use crate::components::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem,
     DropdownMenuTrigger,
 };
-use crate::components::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::sidebar::SidebarTrigger;
 
 use super::data::WORKSPACES;
@@ -38,7 +38,7 @@ fn Switcher(shell: Signal<Shell>) -> Element {
     rsx! {
         DropdownMenu {
             DropdownMenuTrigger { class: SWITCHER, aria_label: "Workspace: {workspace.name}",
-                MeshTile { seed: workspace.id, size: MeshTileSize::Sm }
+                CompanyMark { seed: workspace.id, size: CompanyMarkSize::Sm }
                 span { class: "min-w-0 truncate text-[13px] font-semibold", "{workspace.name}" }
                 ChevronsUpDownIcon { class: "text-muted-foreground size-3.5 shrink-0" }
             }
@@ -52,7 +52,7 @@ fn Switcher(shell: Signal<Shell>) -> Element {
                             value: choice.id,
                             close_on_click: true,
                             class: "h-auto py-2",
-                            MeshTile { seed: choice.id, size: MeshTileSize::Sm }
+                            CompanyMark { seed: choice.id, size: CompanyMarkSize::Sm }
                             span { class: "flex min-w-0 flex-col",
                                 span { class: "truncate font-medium", "{choice.name}" }
                                 span { class: "text-muted-foreground text-xs", "{choice.plan}" }

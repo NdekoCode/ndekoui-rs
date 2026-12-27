@@ -17,6 +17,8 @@ const SEED: f64 = 11.0;
 
 const ROUGH_LEVEL: f64 = 0.55;
 
+const QUIETER: f64 = 69.0;
+
 const ROOT: &str = "w-full max-w-xl p-4";
 
 const MIX: &str =
@@ -47,6 +49,13 @@ impl Mix {
         }
     }
 
+    fn sound(self) -> &'static str {
+        match self {
+            Self::Before => "/audio/paper-lanterns-before.m4a",
+            Self::After => "/audio/paper-lanterns-after.m4a",
+        }
+    }
+
     fn from_id(id: &str) -> Self {
         if id == "after" {
             return Self::After;
@@ -56,6 +65,18 @@ impl Mix {
 }
 
 const MIXES: [Mix; 2] = [Mix::Before, Mix::After];
+
+fn options_of(mix: Mix) -> MediaOptions {
+    MediaOptions::source(mix.sound()).or_silent(DURATION)
+}
+
+fn volume_of(mix: Mix, is_matched: bool) -> f64 {
+    let is_quieter = mix == Mix::Before && !is_matched;
+    if is_quieter {
+        return QUIETER;
+    }
+    100.0
+}
 
 fn segments() -> Vec<Segment> {
     MIXES
@@ -87,15 +108,30 @@ fn level_words_of(is_matched: bool) -> &'static str {
     if is_matched {
         return "Both mixes play at the same loudness";
     }
-    "After plays 3.2 dB louder. Illustrative"
+    "After plays 3.2 dB louder"
 }
 
 #[component]
 pub fn AudioPlayer09() -> Element {
-    let player = use_media_player(MediaOptions::simulated(DURATION));
+    let player = use_media_player(options_of(Mix::Before));
     let switch_id = use_id();
     let mut heard = use_signal(|| Mix::Before);
     let mut is_matched = use_signal(|| true);
+    let mut choose = move |mix: Mix| {
+        let was_playing = *player.is_playing.peek();
+        let position = *player.position.peek();
+        let is_matched = *is_matched.peek();
+        heard.set(mix);
+        if !was_playing {
+            player.pause();
+        }
+        player.load(options_of(mix).starting_at(position));
+        player.set_volume(volume_of(mix, is_matched));
+    };
+    let match_loudness = move |next: bool| {
+        is_matched.set(next);
+        player.set_volume(volume_of(*heard.peek(), next));
+    };
     rsx! {
         div { class: cn(&[CARD, ROOT]),
             AudioPlayer { player, label: "Compare two mixes of Paper lanterns", class: "rounded-lg",
@@ -109,7 +145,7 @@ pub fn AudioPlayer09() -> Element {
                         Segments {
                             value: heard().id(),
                             segments: segments(),
-                            on_value_change: move |id: String| heard.set(Mix::from_id(&id)),
+                            on_value_change: move |id: String| choose(Mix::from_id(&id)),
                             label: "Mix you hear",
                         }
                     }
@@ -139,7 +175,7 @@ pub fn AudioPlayer09() -> Element {
                 Switch {
                     id: switch_id.clone(),
                     checked: is_matched(),
-                    on_checked_change: move |next| is_matched.set(next),
+                    on_checked_change: match_loudness,
                 }
             }
         }

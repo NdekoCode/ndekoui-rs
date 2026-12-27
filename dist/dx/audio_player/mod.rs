@@ -54,7 +54,8 @@ const EVENTS = [
   "enterpictureinpicture", "leavepictureinpicture", "fullscreenchange",
 ];
 let wantsPlay = false;
-const mediaOf = () => root.querySelector("audio, video");
+let startAt = 0;
+const mediaOf = () => root.querySelector("audio, video:not([data-scene])");
 const secondsToMs = (seconds) => {
   if (Number.isFinite(seconds)) {
     return seconds * 1000;
@@ -72,10 +73,25 @@ const ignore = () => {};
 const start = (media) => {
   media?.play().catch(ignore);
 };
+const PLAYED = "[data-slot=media-frame] audio, [data-slot=media-frame] video:not([data-scene])";
+const pauseOthers = (own) => {
+  for (const media of document.querySelectorAll(PLAYED)) {
+    if (media !== own) {
+      media.pause();
+    }
+  }
+};
 const report = (event) => {
   const media = mediaOf();
   if (event.type === "loadstart" && wantsPlay) {
     start(media);
+  }
+  if (event.type === "loadedmetadata" && startAt > 0) {
+    media.currentTime = startAt / 1000;
+    startAt = 0;
+  }
+  if (event.type === "play") {
+    pauseOthers(media);
   }
   const isFullscreen = document.fullscreenElement === root;
   if (!media) {
@@ -105,6 +121,9 @@ const COMMANDS = {
   pause: (media) => {
     wantsPlay = false;
     media?.pause();
+  },
+  start: (_media, value) => {
+    startAt = value;
   },
   seek: (media, value) => {
     if (media) {
@@ -173,6 +192,7 @@ pub struct MediaOptions {
     pub src: Option<String>,
     pub duration: f64,
     pub position: f64,
+    pub can_be_silent: bool,
 }
 
 impl MediaOptions {
@@ -187,6 +207,14 @@ impl MediaOptions {
         Self {
             src: Some(src.into()),
             ..Self::default()
+        }
+    }
+
+    pub fn or_silent(self, duration: f64) -> Self {
+        Self {
+            duration,
+            can_be_silent: true,
+            ..self
         }
     }
 
@@ -239,6 +267,7 @@ pub struct MediaPlayer {
     pub is_fullscreen: Signal<bool>,
     pub is_in_picture: Signal<bool>,
     bridge: Signal<Option<Eval>>,
+    can_be_silent: Signal<bool>,
 }
 
 impl MediaPlayer {
@@ -260,6 +289,7 @@ impl MediaPlayer {
             is_fullscreen: Signal::new(false),
             is_in_picture: Signal::new(false),
             bridge: Signal::new(None),
+            can_be_silent: Signal::new(options.can_be_silent),
         }
     }
 
@@ -412,6 +442,9 @@ impl MediaPlayer {
         let mut buffered = self.buffered;
         let mut has_ended = self.has_ended;
         let mut has_failed = self.has_failed;
+        let mut can_be_silent = self.can_be_silent;
+        can_be_silent.set(options.can_be_silent);
+        self.tell("start", options.position);
         source.set(options.src);
         position.set(options.position);
         duration.set(options.duration);
@@ -494,8 +527,19 @@ impl MediaPlayer {
         if !has_media {
             return;
         }
-        write_if_changed(self.position, at);
-        write_if_changed(self.duration, length);
+        let goes_silent = failed && *self.can_be_silent.peek();
+        if goes_silent {
+            let mut source = self.source;
+            write_if_changed(self.is_playing, plays);
+            write_if_changed(self.is_waiting, false);
+            source.set(None);
+            return;
+        }
+        let has_length = length > 0.0;
+        if has_length {
+            write_if_changed(self.position, at);
+            write_if_changed(self.duration, length);
+        }
         write_if_changed(self.buffered, loaded);
         write_if_changed(self.volume, loudness);
         write_if_changed(self.speed, rate);
@@ -572,6 +616,7 @@ pub fn MediaFrame(
         let mut bridge = player.bridge;
         bridge.set(Some(opened));
         own_bridge.set(Some(opened));
+        player.tell("start", *player.position.peek());
         spawn(listen(player, opened));
     };
     let press_key = move |event: KeyboardEvent| {

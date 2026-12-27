@@ -46,6 +46,10 @@ pub const CATEGORIES: &[Category] = &[
         id: "developer",
         label: "Developer",
     },
+    Category {
+        id: "automation",
+        label: "AI and automation",
+    },
 ];
 
 pub const VIEWS: &[View] = &[
@@ -72,6 +76,10 @@ pub const VIEWS: &[View] = &[
     View {
         id: "developer",
         label: "Developer",
+    },
+    View {
+        id: "automation",
+        label: "AI and automation",
     },
 ];
 
@@ -160,6 +168,48 @@ pub const INTEGRATIONS: &[Integration] = &[
         brand: BrandSlug::Sentry,
         category: "developer",
         description: "Opens a task for a new error, with a link to the first event.",
+        needs_approval: false,
+    },
+    Integration {
+        id: "n8n",
+        brand: BrandSlug::N8n,
+        category: "automation",
+        description: "Starts an n8n workflow when a task moves to a new column.",
+        needs_approval: false,
+    },
+    Integration {
+        id: "crewai",
+        brand: BrandSlug::CrewAi,
+        category: "automation",
+        description: "Hands a task to a CrewAI crew and brings its report back as a comment.",
+        needs_approval: false,
+    },
+    Integration {
+        id: "langgraph",
+        brand: BrandSlug::LangGraph,
+        category: "automation",
+        description: "Shows each step of a LangGraph run on the task that started it.",
+        needs_approval: false,
+    },
+    Integration {
+        id: "temporal",
+        brand: BrandSlug::Temporal,
+        category: "automation",
+        description: "Follows long jobs in Temporal and flags the ones that stop.",
+        needs_approval: false,
+    },
+    Integration {
+        id: "apache-airflow",
+        brand: BrandSlug::ApacheAirflow,
+        category: "automation",
+        description: "Lists the Airflow runs a project depends on, with the last result.",
+        needs_approval: false,
+    },
+    Integration {
+        id: "claude",
+        brand: BrandSlug::Claude,
+        category: "automation",
+        description: "Lets Claude read a task and draft the first answer for you to edit.",
         needs_approval: false,
     },
 ];

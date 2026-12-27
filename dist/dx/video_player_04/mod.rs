@@ -27,7 +27,7 @@ struct Clip {
 
 const CLIPS: [Clip; 3] = [
     Clip {
-        title: "Last tram to the harbour",
+        title: "Late drive through town",
         maker: "Field Notes",
         duration: 134_000.0,
         scene: SceneKind::City,
