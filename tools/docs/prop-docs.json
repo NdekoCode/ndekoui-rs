@@ -40,6 +40,11 @@
       "dioxus": "Runs when the item is clicked, or pressed with Enter or Space."
     }
   },
+  "globe": {
+    "Globe.scale": "Size of the globe inside its square.",
+    "Globe.offset": "Moves the globe across and down, as shares of its square.",
+    "Globe.dots": "Number of dots the land is drawn with."
+  },
   "hover-cards": {
     "HoverEffectCard.href": "Where the card leads."
   },
