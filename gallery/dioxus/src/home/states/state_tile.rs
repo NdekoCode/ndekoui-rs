@@ -9,12 +9,13 @@ use super::data::States;
 use crate::components::answer::parts::in_view::use_in_view;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::segments::{Segment, Segments};
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 const IN_VIEW_SHARE: f64 = 0.5;
 
 const HOLD_MS: u64 = 2600;
 
-const HOLD_LINE: &str = "bg-primary h-px origin-left transition-transform duration-[2600ms] ease-linear starting:scale-x-0";
+const HOLD_SECONDS: f64 = HOLD_MS as f64 / 1000.0;
 
 const TILE: &str = "bg-foreground/[0.025] flex min-w-0 flex-col gap-3 rounded-2xl p-3";
 
@@ -79,11 +80,6 @@ pub fn StateTile<State: Copy + PartialEq + 'static>(
     let can_autoplay = !should_reduce_motion();
     let is_free = !is_pinned();
     let held_index = is_playing().then_some(index());
-    let hold_line = held_index.into_iter().map(|index| {
-        rsx! {
-            div { key: "{index}", class: HOLD_LINE }
-        }
-    });
     rsx! {
         article { id: tile_id, class: cn(&[TILE, class]),
             header { class: "flex items-baseline justify-between gap-3 px-1",
@@ -115,18 +111,29 @@ pub fn StateTile<State: Copy + PartialEq + 'static>(
                         aria_label: play_label_of(is_playing()),
                         aria_pressed: "{is_free}",
                         onclick: move |_| is_pinned.toggle(),
+                        class: "rounded-full",
+                        for held in held_index {
+                            TimerRing {
+                                key: "{held}",
+                                size: TimerRingSize::Around,
+                                share: 1.0,
+                                from: 0.0,
+                                seconds: HOLD_SECONDS,
+                                class: "text-primary",
+                            }
+                        }
                         if is_playing() {
-                            PauseIcon {}
+                            PauseIcon { class: "size-3" }
                         } else {
-                            PlayIcon {}
+                            TimerRing {
+                                size: TimerRingSize::Around,
+                                share: 0.0,
+                                class: "text-primary",
+                            }
+                            PlayIcon { class: "size-3" }
                         }
                     }
                 }
-            }
-            div {
-                aria_hidden: "true",
-                class: "bg-foreground/[0.06] h-px overflow-hidden",
-                {hold_line}
             }
         }
     }
