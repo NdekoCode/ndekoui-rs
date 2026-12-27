@@ -13,16 +13,19 @@ const DURATION: f64 = 1_864_000.0;
 
 const START: f64 = 412_000.0;
 
+const SOUND: &str = "/audio/three-men-in-a-boat.m4a";
+
 const BACK: f64 = -10_000.0;
 
 const ROOT: &str = "w-full max-w-md p-4";
 
-const CHAPTERS: [(f64, &str); 5] = [
-    (0.0, "Why the ferry was late"),
-    (268_000.0, "Counting boats by hand"),
-    (731_000.0, "The timetable nobody read"),
-    (1_190_000.0, "A letter from the harbour"),
-    (1_602_000.0, "Your questions"),
+const CHAPTERS: [(f64, &str); 6] = [
+    (0.0, "Household duties"),
+    (324_000.0, "The old river hand"),
+    (521_800.0, "Rafts and first boats"),
+    (959_400.0, "The old boatman"),
+    (1_126_700.0, "Punting"),
+    (1_514_200.0, "Sailing with Hector"),
 ];
 
 const ROW: &str = "focus-visible:ring-ring/25 hover:bg-foreground/[0.04] flex w-full items-center gap-3 rounded-lg px-2 py-2 text-start text-[13px] transition-colors duration-150 outline-none focus-visible:ring-[3px]";
@@ -51,7 +54,9 @@ fn time_left_of(position: f64, duration: f64, speed: f64) -> String {
 
 #[component]
 pub fn AudioPlayer05() -> impl IntoView {
-    let options = MediaOptions::simulated(DURATION).starting_at(START);
+    let options = MediaOptions::source(SOUND)
+        .or_silent(DURATION)
+        .starting_at(START);
     let player = use_media_player(options);
     let chapters = StoredValue::new(chapters());
     let current = Memo::new(move |_| {
@@ -87,14 +92,14 @@ pub fn AudioPlayer05() -> impl IntoView {
         .map(row)
         .collect_view();
     view! {
-        <AudioPlayer player=player label="Slow crossings, episode 12" class=cn(&[CARD, ROOT])>
+        <AudioPlayer player=player label="Three Men in a Boat, chapter 15" class=cn(&[CARD, ROOT])>
             <MediaControls class="flex flex-col gap-4">
                 <div class="flex items-center gap-3">
-                    <CoverArt cover=Cover::Dunes class="size-16" />
+                    <CoverArt cover=Cover::Harbour class="size-16" />
                     <div class="min-w-0">
-                        <h3 class="truncate text-sm font-medium">"Counting boats by hand"</h3>
+                        <h3 class="truncate text-sm font-medium">"Work, rafts and punts"</h3>
                         <p class="text-muted-foreground truncate text-xs">
-                            "Slow crossings, episode 12"
+                            "Three Men in a Boat, chapter 15"
                         </p>
                         <p class="text-muted-foreground mt-1 text-xs tabular-nums">{time_left}</p>
                     </div>
