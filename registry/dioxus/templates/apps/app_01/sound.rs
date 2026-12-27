@@ -75,7 +75,6 @@ fn tell(follower: Signal<Option<Eval>>, command: &'static str, value: f64) {
     }
 }
 
-/// Plays the song under the clock of the page, which goes on without the file.
 #[component]
 pub fn Sound(store: Store) -> Element {
     let mark = use_id();

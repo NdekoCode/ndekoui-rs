@@ -292,7 +292,6 @@ const FASTEST: f64 = 4.0;
 
 const REST_AFTER: Duration = Duration::from_millis(400);
 
-// The clips are shorter than the films they stand for, so they start over.
 fn footage_time_of(time: f64, length: f64) -> f64 {
     let seconds = time / 1000.0;
     seconds % length

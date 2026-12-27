@@ -49,7 +49,6 @@ pub struct Player {
     pub queue: Vec<QueueEntry>,
     pub current: u32,
     pub elapsed: f64,
-    /// Changes each time the song jumps to another place.
     pub jumps: u32,
     pub is_playing: bool,
     pub volume: f64,

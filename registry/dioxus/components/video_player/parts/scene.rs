@@ -283,7 +283,6 @@ fn layers_of(kind: SceneKind, time: f64) -> Vec<Layer> {
     }
 }
 
-// The clips are shorter than the films they stand for, so they start over.
 const FOLLOW: &str = r#"
 const video = document.querySelector(`[data-scene="__MARK__"]`);
 if (!video) {

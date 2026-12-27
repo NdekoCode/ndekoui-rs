@@ -46,7 +46,6 @@ fn follow(audio: &HtmlAudioElement, is_playing: bool) {
     let _ = audio.pause();
 }
 
-/// Plays the song under the clock of the page, which goes on without the file.
 #[component]
 pub fn Sound(store: Store) -> impl IntoView {
     let audio_ref = NodeRef::<Audio>::new();

@@ -210,7 +210,6 @@ impl MediaOptions {
         }
     }
 
-    /// Counts the time in silence when the file cannot be played.
     pub fn or_silent(self, duration: f64) -> Self {
         Self {
             duration,

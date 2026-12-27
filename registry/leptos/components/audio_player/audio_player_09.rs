@@ -17,7 +17,6 @@ const SEED: f64 = 11.0;
 
 const ROUGH_LEVEL: f64 = 0.55;
 
-// 3.2 dB under full volume.
 const QUIETER: f64 = 69.0;
 
 const ROOT: &str = "w-full max-w-xl p-4";

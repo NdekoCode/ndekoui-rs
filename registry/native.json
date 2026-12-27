@@ -786,6 +786,10 @@
           "type": "registry:component"
         },
         {
+          "path": "templates/apps/app_01/sound.rs",
+          "type": "registry:component"
+        },
+        {
           "path": "templates/apps/app_01/store.rs",
           "type": "registry:component"
         },
