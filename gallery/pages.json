@@ -2078,6 +2078,7 @@
   {"path":"/view/kit/tabs","title":"Tabs - ndekoui"},
   {"path":"/view/kit/textarea","title":"Textarea - ndekoui"},
   {"path":"/view/kit/timeline","title":"Timeline - ndekoui"},
+  {"path":"/view/kit/timer-ring","title":"Timer Ring - ndekoui"},
   {"path":"/view/kit/toggle","title":"Toggle - ndekoui"},
   {"path":"/view/kit/toggle-group","title":"Toggle Group - ndekoui"},
   {"path":"/view/kit/tooltip","title":"Tooltip - ndekoui"},
