@@ -66,7 +66,7 @@ fn McpHero(chosen: RwSignal<String>) -> impl IntoView {
                     <p class="text-muted-foreground text-xs">
                         "Have it start this command as a local server, with no sign-in."
                     </p>
-                    <div class="max-w-sm">
+                    <div class="mt-2 max-w-sm">
                         <CopyField value=SERVER_ADDRESS label="Copy the server address" />
                     </div>
                     <p class="text-muted-foreground text-xs">

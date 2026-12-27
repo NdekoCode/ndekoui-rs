@@ -67,7 +67,7 @@ fn McpHero(chosen: Signal<&'static str>) -> Element {
                     p { class: "text-muted-foreground text-xs",
                         "Have it start this command as a local server, with no sign-in."
                     }
-                    div { class: "max-w-sm",
+                    div { class: "mt-2 max-w-sm",
                         CopyField { value: SERVER_ADDRESS, label: "Copy the server address" }
                     }
                     p { class: "text-muted-foreground text-xs",
