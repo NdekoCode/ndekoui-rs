@@ -46,12 +46,14 @@ pub fn DataTable(
             .collect_view()
     };
     view! {
-        <table class="sr-only">
-            <caption>{caption}</caption>
-            <thead>
-                <tr>{headings}</tr>
-            </thead>
-            <tbody>{body}</tbody>
-        </table>
+        <div class="sr-only">
+            <table>
+                <caption>{caption}</caption>
+                <thead>
+                    <tr>{headings}</tr>
+                </thead>
+                <tbody>{body}</tbody>
+            </table>
+        </div>
     }
 }
