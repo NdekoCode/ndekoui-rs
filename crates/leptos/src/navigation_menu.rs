@@ -1483,6 +1483,7 @@ pub fn NavigationMenuPositioner(
     #[prop(into, optional)] align_offset: Signal<f64>,
     #[prop(default = Sides::all(DEFAULT_COLLISION_PADDING))] collision_padding: Sides,
     #[prop(optional)] collision_avoidance: Option<CollisionAvoidance>,
+    #[prop(optional)] anchor: Option<Signal<Option<Element>, LocalStorage>>,
     #[prop(into, optional)] style: MaybeProp<String>,
     #[prop(into, optional)] class: MaybeProp<String>,
     children: Children,
@@ -1505,8 +1506,10 @@ pub fn NavigationMenuPositioner(
     let is_resizing = StoredValue::new(false);
     let resize_run = StoredValue::new(0_u64);
     Effect::new(move |_| {
-        let anchor = context.anchor.get();
-        anchored.set_anchor(anchor);
+        let chosen = anchor.and_then(|anchor| anchor.get());
+        let trigger = context.anchor.get();
+        let element = chosen.or(trigger);
+        anchored.set_anchor(element);
     });
     Effect::new(move |_| {
         let element = anchored.positioner();

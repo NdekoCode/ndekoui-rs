@@ -1117,6 +1117,7 @@ pub fn NavigationMenuPositioner(
     #[props(default)] align_offset: f64,
     #[props(default = Sides::all(DEFAULT_COLLISION_PADDING))] collision_padding: Sides,
     collision_avoidance: Option<CollisionAvoidance>,
+    anchor: Option<Anchor>,
     #[props(into)] style: Option<String>,
     #[props(into)] class: Option<String>,
     children: Element,
@@ -1135,7 +1136,8 @@ pub fn NavigationMenuPositioner(
         adaptive_origin: true,
         ..PositionerOptions::default()
     };
-    let anchor = store.anchor();
+    let trigger_anchor = store.anchor();
+    let anchor = anchor.or(trigger_anchor);
     let anchored = use_anchor_position(options, anchor);
     use_context_provider(|| PositionerContext { anchored });
     let dom_id = positioner_dom_id(store.mark);
