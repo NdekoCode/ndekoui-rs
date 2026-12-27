@@ -1,8 +1,16 @@
 {
   const STORAGE_KEY = "framework";
   const builds = {
-    leptos: { style: "/leptos/LEPTOS_VERSION/main.css", program: "/leptos/LEPTOS_VERSION/gallery-leptos.js" },
-    dioxus: { style: "/dioxus/DIOXUS_VERSION/tailwind.css", program: "/dioxus/DIOXUS_VERSION/gallery-dioxus.js" },
+    leptos: {
+      style: "/leptos/LEPTOS_VERSION/main.css",
+      program: "/leptos/LEPTOS_VERSION/gallery-leptos.js",
+      binary: "/leptos/LEPTOS_VERSION/gallery-leptos_bg.wasm",
+    },
+    dioxus: {
+      style: "/dioxus/DIOXUS_VERSION/tailwind.css",
+      program: "/dioxus/DIOXUS_VERSION/gallery-dioxus.js",
+      binary: "/dioxus/DIOXUS_VERSION/gallery-dioxus_bg.wasm",
+    },
   };
 
   const readStored = () => {
@@ -43,13 +51,16 @@
       document.head.append(link);
     });
 
+  const chosen = takeAsked() ?? readStored();
+  const build = builds[chosen] ?? builds.leptos;
+  const styled = loadStyle(build.style);
+  const loadedProgram = import(build.program);
+  const binary = fetch(build.binary);
+
   const start = async () => {
-    const chosen = takeAsked() ?? readStored();
-    const build = builds[chosen] ?? builds.leptos;
-    const styled = loadStyle(build.style);
-    const program = await import(build.program);
+    const program = await loadedProgram;
     await styled;
-    await program.default();
+    await program.default({ module_or_path: binary });
   };
 
   document.addEventListener("DOMContentLoaded", start);
