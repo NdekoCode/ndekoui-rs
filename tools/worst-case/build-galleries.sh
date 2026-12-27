@@ -10,8 +10,8 @@ set -u
 OUT=$1
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
-SPLIT=/Users/ndekocode/Documents/Labs/Business/ndekoui-rs/port/scripts/split-program.sh
-WRITE_INDEX=/Users/ndekocode/Documents/Labs/Business/ndekoui-rs/port/tools/lanes/pytools/write_index.py
+: "${SPLIT:?set SPLIT to the script that cuts a built gallery into parts}"
+: "${WRITE_INDEX:?set WRITE_INDEX to the script that writes the Dioxus index.html}"
 : "${CARGO_TARGET_DIR:?set CARGO_TARGET_DIR to your build folder}"
 export CARGO_INCREMENTAL=0
 export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="-Clink-args=--emit-relocs"

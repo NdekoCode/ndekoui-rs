@@ -25,7 +25,9 @@ import fs from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { chromium, webkit } from '/Users/ndekocode/.cache/ndekoui-rs-tools/node/node_modules/playwright-core/index.mjs';
+
+const PLAYWRIGHT = path.join(process.env.HOME, '.cache/ndekoui-rs-tools/node/node_modules/playwright-core/index.mjs');
+const { chromium, webkit } = await import(PLAYWRIGHT);
 
 const ENGINES = { chromium, webkit };
 const FLAVOURS = ['react', 'leptos', 'dioxus'];
