@@ -5,7 +5,7 @@ where
     Value: Clone + PartialEq + Send + Sync + 'static,
 {
     Memo::new(move |_| {
-        key.track();
+        let _ = key.get();
         value.get_untracked()
     })
 }

@@ -120,7 +120,7 @@ pub fn UsageBar(
     };
     let limit_value = Signal::derive(move || f64::from(limit.get()));
     let layers = move || {
-        period_id.track();
+        let _ = period_id.get();
         let changed = has_changed.get_untracked();
         let reduced = should_reduce_motion.get_untracked();
         let grows = grows_of(changed, reduced);

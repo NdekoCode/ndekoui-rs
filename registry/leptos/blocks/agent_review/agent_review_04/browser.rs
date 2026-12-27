@@ -317,7 +317,7 @@ pub fn BrowserFrame(
     let page = Memo::new(move |_| frame.with(|frame| frame.page));
     Effect::new(move |_| {
         let target = target.get();
-        frame_id.track();
+        let _ = frame_id.get();
         let Some(viewport) = viewport_ref.get() else {
             return;
         };

@@ -132,7 +132,7 @@ impl Drop for MonthWatch {
 pub fn use_month_spy(frame_ref: NodeRef<Div>, months_key: Memo<String>) -> Signal<Option<String>> {
     let active_id = RwSignal::new(None::<String>);
     Effect::new(move |_| {
-        months_key.track();
+        let _ = months_key.get();
         let Some(frame) = frame_ref.get() else {
             return;
         };

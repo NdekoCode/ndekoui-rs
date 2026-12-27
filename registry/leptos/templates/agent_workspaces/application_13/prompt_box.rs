@@ -110,7 +110,7 @@ fn HintLine(id: String, hint: Signal<Hint>, refusals: Signal<u32>) -> impl IntoV
     let line = NodeRef::<P>::new();
     let should_reduce_motion = use_prefers_reduced_motion();
     Effect::new(move |_| {
-        refusals.track();
+        let _ = refusals.get();
         if should_reduce_motion.get_untracked() {
             return;
         }

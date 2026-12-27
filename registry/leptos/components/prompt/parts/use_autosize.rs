@@ -66,7 +66,7 @@ where
     E::Output: JsCast + Clone + 'static,
 {
     Effect::new(move |_| {
-        value.track();
+        let _ = value.get();
         let Some(host) = host.get() else {
             return;
         };

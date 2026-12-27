@@ -541,7 +541,7 @@ fn MatchMark(text: String, order: usize, plate: Plate) -> impl IntoView {
         if !is_active.get() {
             return None;
         }
-        plate.key.track();
+        let _ = plate.key.get();
         let drawn = view! { <FindPlate group=plate.group transition=plate.transition /> };
         Some(drawn)
     };
@@ -819,7 +819,7 @@ fn LitFind(
         transition,
     };
     Effect::new(move |_| {
-        plate_key.track();
+        let _ = plate_key.get();
         let behavior = scroll_behavior_of(is_still.get());
         if !is_searching.get() {
             return;

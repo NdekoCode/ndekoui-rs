@@ -485,7 +485,7 @@ fn PassageAnswer(
     };
     let answer_key = Memo::new(move |_| answer.with(|sentences| answer_key_of(sentences)));
     let body = move || {
-        answer_key.track();
+        let _ = answer_key.get();
         let words = answer.with_untracked(|sentences| answer_words_of(sentences));
         view! { <AnswerBody words=words is_active=is_active /> }
     };

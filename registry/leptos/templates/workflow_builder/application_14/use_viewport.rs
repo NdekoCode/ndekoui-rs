@@ -384,7 +384,7 @@ pub fn use_viewport(
     let home_key =
         Memo::new(move |_| layout.with(|layout| (layout.width, layout.height, layout.trunk_x)));
     Effect::new(move |_| {
-        home_key.track();
+        let _ = home_key.get();
         viewport.should_reduce_motion.track();
         let size = viewport.frame_size.get_value();
         let is_measured = size.width > 0.0;

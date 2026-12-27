@@ -139,7 +139,7 @@ fn DraftCard(
     let save = move |_: ev::MouseEvent| on_save.run(());
     let cancel = move |_: ev::MouseEvent| on_cancel.run(());
     let paragraph = move || {
-        rewrites.track();
+        let _ = rewrites.get();
         view! {
             <p class="text-[13px] leading-relaxed whitespace-pre-line">
                 <StreamedInk text=draft is_streaming=is_streaming word_ms=WORD_MS />

@@ -41,7 +41,7 @@ fn attempts_memo(state: Signal<WizardState>) -> Memo<u32> {
 fn RefusedError(message: Memo<Option<String>>, attempts: Memo<u32>) -> impl IntoView {
     let text = move || message.get().unwrap_or_default();
     move || {
-        attempts.track();
+        let _ = attempts.get();
         let is_shown = message.with(Option::is_some);
         is_shown.then(|| view! { <FieldError matching=ErrorMatch::Always>{text}</FieldError> })
     }
@@ -189,7 +189,7 @@ pub fn SourceStep(
         choices
     };
     let lone_error = move || {
-        attempts.track();
+        let _ = attempts.get();
         let message = source_error.get()?;
         let id = error_id.get_value();
         Some(view! { <p id=id class=LONE_ERROR>{message}</p> })

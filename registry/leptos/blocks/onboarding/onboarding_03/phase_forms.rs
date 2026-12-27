@@ -62,7 +62,7 @@ fn attempts_memo(state: Signal<WorkspaceState>) -> Memo<u32> {
 fn RefusedHint(message: Memo<Option<String>>, attempts: Memo<u32>) -> impl IntoView {
     let text = move || message.get().unwrap_or_default();
     move || {
-        attempts.track();
+        let _ = attempts.get();
         let is_shown = message.with(Option::is_some);
         is_shown.then(|| view! { <FieldError matching=ErrorMatch::Always>{text}</FieldError> })
     }
@@ -197,7 +197,7 @@ pub fn ToolsStep(
         items
     };
     let lone_hint = move || {
-        attempts.track();
+        let _ = attempts.get();
         let message = tools_hint.get()?;
         let id = hint_id.get_value();
         Some(view! { <p id=id class=LONE_HINT>{message}</p> })

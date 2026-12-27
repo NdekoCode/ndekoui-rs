@@ -289,7 +289,7 @@ pub fn TaskDrawer(
     let previous = Callback::new(move |()| step(-1));
     let next = Callback::new(move |()| step(1));
     move || {
-        has_task.track();
+        let _ = has_task.get();
         let first = task.get_untracked();
         first.map(|first| {
             view! {

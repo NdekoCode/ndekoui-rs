@@ -202,7 +202,7 @@ pub fn use_text_stream(options: TextStreamOptions) -> TextStream {
     };
 
     Effect::new(move |_| {
-        run.track();
+        let _ = run.get();
         if !is_whole_text.get() {
             return;
         }
@@ -222,7 +222,7 @@ pub fn use_text_stream(options: TextStreamOptions) -> TextStream {
     });
 
     Effect::new(move |_| {
-        run.track();
+        let _ = run.get();
         if !should_notify.get() {
             return;
         }

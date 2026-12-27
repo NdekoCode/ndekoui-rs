@@ -849,7 +849,7 @@ fn AgentLanes(
         })
     };
     let track = move || {
-        track_key.track();
+        let _ = track_key.get();
         let shown = orientation.get_untracked();
         view! {
             <Track

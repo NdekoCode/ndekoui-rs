@@ -171,7 +171,7 @@ pub fn AgentReview03() -> impl IntoView {
     let layout = Memo::new(move |_| state.with(|state| (state.page, state.tab, state.shown)));
     Effect::new(move |_| {
         let active = active_id.get();
-        layout.track();
+        let _ = layout.get();
         let Some(wrapper) = wrapper_ref.get() else {
             return;
         };

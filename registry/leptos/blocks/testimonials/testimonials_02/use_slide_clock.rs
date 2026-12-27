@@ -110,7 +110,7 @@ pub fn use_slide_clock(
     let playing = StoredValue::new_local(None::<SlideFill>);
     Effect::new(move |_| {
         let element = fill.get();
-        slide_key.track();
+        let _ = slide_key.get();
         let is_rotating = is_rotating.get();
         playing.set_value(None);
         let Some(element) = element else {

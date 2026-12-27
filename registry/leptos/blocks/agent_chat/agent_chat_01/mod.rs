@@ -265,8 +265,8 @@ pub fn AgentChat01() -> impl IntoView {
     let numbered_follow_ups = move || follow_ups.with(|texts| numbered(texts));
     Effect::new(move |_| {
         phase.track();
-        sources_shown.track();
-        follow_count.track();
+        let _ = sources_shown.get();
+        let _ = follow_count.get();
         let Some(list) = list_ref.get() else {
             return;
         };

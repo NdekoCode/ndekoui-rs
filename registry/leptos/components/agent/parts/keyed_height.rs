@@ -89,7 +89,7 @@ pub fn KeyedHeight(
         watch.set_value(started);
     });
     Effect::new(move |previous: Option<()>| {
-        change_key.track();
+        let _ = change_key.get();
         let reduce = should_reduce_motion.get();
         let is_first = previous.is_none();
         if is_first {

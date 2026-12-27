@@ -164,7 +164,7 @@ pub fn TooltipContent(
     let positioner_class = positioner_class_of(glide);
     let arrow_class = arrow_class_of(glide);
     let arrow = move || {
-        side.track();
+        let _ = side.get();
         let arrow_class = arrow_class.clone();
         view! {
             <TooltipArrow class=arrow_class>

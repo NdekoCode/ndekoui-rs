@@ -1441,7 +1441,7 @@ fn AskFilter(
 
     let latest_follow = StoredValue::new(0u64);
     Effect::new(move |_| {
-        thread_keys.track();
+        let _ = thread_keys.get();
         reading.track();
         let Some(root) = container.get() else {
             return;

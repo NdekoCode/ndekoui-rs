@@ -80,7 +80,7 @@ pub fn Rating02() -> impl IntoView {
         score.set(next);
     };
     let reasons = move || {
-        is_low.track();
+        let _ = is_low.get();
         let options = reasons_of(score.get_untracked())
             .into_iter()
             .map(move |reason| {

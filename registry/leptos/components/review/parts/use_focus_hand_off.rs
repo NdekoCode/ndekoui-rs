@@ -36,7 +36,7 @@ pub fn use_focus_hand_off(phase: Signal<String>) -> FocusHandOff {
     let root = NodeRef::<Div>::new();
     let is_pending = StoredValue::new(false);
     Effect::new(move |_| {
-        phase.track();
+        let _ = phase.get();
         let was_inside = is_pending.get_value();
         if !was_inside {
             return;
