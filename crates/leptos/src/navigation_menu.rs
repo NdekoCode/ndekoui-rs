@@ -151,10 +151,13 @@ struct Sizing {
 
 pub type ValueChange = Callback<(Option<String>, OpenChangeReason)>;
 
+pub type ValueCheck = Callback<(Option<String>, OpenChangeReason), bool>;
+
 #[derive(Clone, Copy)]
 pub struct NavigationMenuContext {
     value: Signal<Option<String>>,
     internal_value: RwSignal<Option<String>>,
+    accepts_change: StoredValue<Option<ValueCheck>>,
     on_value_change: StoredValue<Option<ValueChange>>,
     transition: TransitionPresence,
     root: ElementSignal,
@@ -193,11 +196,18 @@ impl NavigationMenuContext {
 
     pub fn set_value(&self, next: Option<String>, reason: OpenChangeReason) {
         let current = self.value.get_untracked();
+        let has_changed = next != current;
+        let accepts_change = self.accepts_change.get_value();
+        if has_changed && let Some(accepts_change) = accepts_change {
+            let is_accepted = accepts_change.run((next.clone(), reason));
+            if !is_accepted {
+                return;
+            }
+        }
         let is_closing = next.is_none();
         if is_closing {
             self.close_reason.set_value(Some(reason));
         }
-        let has_changed = next != current;
         let on_value_change = self.on_value_change.get_value();
         if has_changed && let Some(on_value_change) = on_value_change {
             on_value_change.run((next.clone(), reason));
@@ -480,6 +490,7 @@ fn use_item() -> ItemContext {
 pub fn NavigationMenuRoot(
     #[prop(optional, into)] value: Option<Signal<Option<String>>>,
     #[prop(optional, into)] default_value: Option<String>,
+    #[prop(optional, into)] accepts_change: Option<ValueCheck>,
     #[prop(optional, into)] on_value_change: Option<ValueChange>,
     #[prop(default = DEFAULT_DELAY)] delay: u32,
     #[prop(default = DEFAULT_CLOSE_DELAY)] close_delay: u32,
@@ -499,6 +510,7 @@ pub fn NavigationMenuRoot(
     let context = NavigationMenuContext {
         value,
         internal_value,
+        accepts_change: StoredValue::new(accepts_change),
         on_value_change: StoredValue::new(on_value_change),
         transition,
         root: RwSignal::new_local(None),
