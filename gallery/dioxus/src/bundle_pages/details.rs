@@ -223,6 +223,21 @@ pub const BUNDLE_GROUPS: &[BundleGroup] = &[
         name: "Workflows",
     },
     BundleGroup {
+        kind: "blocks",
+        slug: "ai-studio",
+        name: "AI studio",
+    },
+    BundleGroup {
+        kind: "blocks",
+        slug: "crypto",
+        name: "Crypto",
+    },
+    BundleGroup {
+        kind: "blocks",
+        slug: "trading",
+        name: "Trading",
+    },
+    BundleGroup {
         kind: "templates",
         slug: "agent-operations",
         name: "Agent operations",
@@ -291,6 +306,16 @@ pub const BUNDLE_GROUPS: &[BundleGroup] = &[
         kind: "templates",
         slug: "workflow-builder",
         name: "Workflow builder",
+    },
+    BundleGroup {
+        kind: "templates",
+        slug: "apps",
+        name: "Apps",
+    },
+    BundleGroup {
+        kind: "templates",
+        slug: "auth-flows",
+        name: "Auth flows",
     },
 ];
 
@@ -1150,5 +1175,300 @@ pub const BUNDLE_DETAILS: &[BundleDetails] = &[
         name: "application-14",
         description: "An Alderbank workflow builder: an email triage flow on a canvas that pans and zooms, a palette that adds a step where you point, an inspector that sets up each kind of step, and undo and redo that walk every edit. A test run travels down the flow step by step: the branch it takes fills with the primary colour while the others dim, a carrier call fails once then passes on its second try, the reply streams in the inspector and a refund waits for Allow or Deny on its step. Plug your backend into onRun, onSave, onPublish, onApprove, onDeny and onChange.",
         preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "ai-studio-block-01",
+        description: "Saved prompts, an editor, the settings and every run you can go back to.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "ai-studio-block-02",
+        description: "Cases passed run after run, what each change fixed or broke, and the failures to read.",
+        preview_height: Some(1080),
+    },
+    BundleDetails {
+        name: "ai-studio-block-03",
+        description: "Describe a picture, draw four, keep the good ones and vary the best.",
+        preview_height: Some(980),
+    },
+    BundleDetails {
+        name: "ai-studio-block-04",
+        description: "Sources to add, read again and switch off, beside a question that tests them.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-shells-04",
+        description: "An icon rail picks the area and a second panel lists its views, with questions that move from one view to the next.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-shells-05",
+        description: "A page set inside the sidebar tone, with a breadcrumb, back and forward, pinned pages and a command search.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-shells-06",
+        description: "Screens and layers on the left, a live preview in the middle and an inspector on the right that edits the selected layer.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-shells-07",
+        description: "A sidebar floats over a city map that pans and zooms, with a filter, a selected place and a bike to hold.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-shells-08",
+        description: "A top bar with a workspace switcher and page tabs that become a bottom bar on a phone.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-shells-09",
+        description: "A guide with its pages in sections, a filter, reading progress, an outline of the page and links to its neighbors.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-01",
+        description: "Playlists, albums, a queue you can reorder and lyrics that follow a simulated playback clock.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-02",
+        description: "Folders, tags and a block editor, with search and a trash that gives notes back.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-03",
+        description: "Record with a live level, read the transcript by speaker, then share the summary and tick off the actions.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-04",
+        description: "Channels, direct messages, threads, reactions and voice messages, with search across every room.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-05",
+        description: "Drag on a week or a day to plan an event, move it, resize it, and read the same days as an agenda on a phone.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-06",
+        description: "Draw shapes on a page, line them up with guides, stack them as layers and undo any step.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-07",
+        description: "Folders in a grid or a list, a preview, simulated uploads and a way to rename, move and restore files.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-08",
+        description: "A watchlist, a candle chart, an order book, a ticket and positions that move together on simulated prices.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-09",
+        description: "Send, receive and swap fictional tokens, with a review before each transfer and an activity list that keeps up.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-10",
+        description: "Chats and files grouped by project, answers that stream in, and a page beside them that keeps every version.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-11",
+        description: "Describe a picture, choose its style and shape, then open the results to vary, save or delete them.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-12",
+        description: "Accounts, a monthly budget, sorted transactions, subscriptions and savings goals that add up.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-13",
+        description: "Vehicles moving on a site map, with their battery, missions to hand out and alerts to clear.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-14",
+        description: "Orders followed from picking to delivery, products with live stock and a page for each customer.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-15",
+        description: "A floor plan that shows who is in which room, with a knock at the door, a call to join and a status of your own.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-16",
+        description: "Pick each part of a drawn avatar, let it surprise you, undo any step, keep the good ones and download the file.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "app-17",
+        description: "Balance, payouts and disputes in one place, with the history of each payment and refunds checked against the balance.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-18",
+        description: "Lessons with a player, notes that keep their moment in the video and a short quiz that marks a lesson as done.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "app-19",
+        description: "Several tasks that work step by step, stop to ask before they act for you and leave files and a result behind.",
+        preview_height: Some(880),
+    },
+    BundleDetails {
+        name: "app-20",
+        description: "Daily check-ins with streaks, a short entry about the day, 14 day trends and goals you can adjust.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "auth-05",
+        description: "A sign in form on one side and a tilted board from the product on the other, drawn in code.",
+        preview_height: Some(820),
+    },
+    BundleDetails {
+        name: "auth-06",
+        description: "A sign up form whose side panel draws the workspace as its name, team and colour are typed.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "auth-07",
+        description: "A centred card that asks for the email, then shows the right next step, with a footer that changes with it.",
+        preview_height: Some(760),
+    },
+    BundleDetails {
+        name: "auth-08",
+        description: "Three role cards lead to a form made for the role that was picked.",
+        preview_height: Some(820),
+    },
+    BundleDetails {
+        name: "auth-09",
+        description: "Account, profile, topics and a review, with progress and a profile card that fills in along the way.",
+        preview_height: Some(880),
+    },
+    BundleDetails {
+        name: "auth-10",
+        description: "Ask for a link, open the drawn email, choose a new password and finish, with every step marked.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "auth-11",
+        description: "Logo, name, web address, size and colour, with a check that says if the address is free.",
+        preview_height: Some(940),
+    },
+    BundleDetails {
+        name: "auth-12",
+        description: "Join a waitlist, see your place in the line and invite friends to move up.",
+        preview_height: Some(800),
+    },
+    BundleDetails {
+        name: "auth-13",
+        description: "A work email finds the company sign in page, or explains why it cannot.",
+        preview_height: Some(760),
+    },
+    BundleDetails {
+        name: "auth-14",
+        description: "A security page with a dialog that shows a QR code, checks a code and hands over recovery codes.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "auth-15",
+        description: "Welcome, account and code screens on three phones, which become one phone on a small screen.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "auth-16",
+        description: "A television shows a code and a phone page approves it, with expiry and refusal.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "auth-flow-01",
+        description: "Sign in, sign up, email check, two-factor code and password reset beside a scene that follows each step.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "auth-flow-02",
+        description: "A compact card that starts with a passkey, keeps a password as the other way and ends on a list of passkeys.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "auth-flow-03",
+        description: "Create or join an organisation, invite people, pick a plan and watch the workspace get ready.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "auth-flow-04",
+        description: "Nine settings pages that share one state, from profile and sessions to single sign-on, API keys and an audit log.",
+        preview_height: Some(960),
+    },
+    BundleDetails {
+        name: "crypto-block-01",
+        description: "A wallet page with its balance, its tokens, its recent activity and a dialog to receive.",
+        preview_height: Some(1080),
+    },
+    BundleDetails {
+        name: "crypto-block-02",
+        description: "A swap form beside the pools it uses and the answers to the questions people ask first.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "crypto-block-03",
+        description: "One transaction with its confirmations, both parties, its fee and its raw data.",
+        preview_height: Some(1180),
+    },
+    BundleDetails {
+        name: "settings-08",
+        description: "A profile form with a drawn picture to compose and a card that shows what the team sees.",
+        preview_height: Some(860),
+    },
+    BundleDetails {
+        name: "settings-09",
+        description: "Name and address, domains that join by themselves, a transfer of ownership and a deletion that asks for the name.",
+        preview_height: Some(960),
+    },
+    BundleDetails {
+        name: "settings-10",
+        description: "Members with their roles, a search, invitations to send again or withdraw, and an owner who cannot be the last to leave.",
+        preview_height: Some(900),
+    },
+    BundleDetails {
+        name: "settings-11",
+        description: "Every event crossed with every channel, with whole columns to switch, ready made choices and a pause.",
+        preview_height: Some(960),
+    },
+    BundleDetails {
+        name: "settings-12",
+        description: "A plan and its seats with the amount due today worked out, a refused card to try again and the invoices.",
+        preview_height: Some(960),
+    },
+    BundleDetails {
+        name: "settings-13",
+        description: "Connected accounts with their rights and an access to renew, and services to add after a consent step.",
+        preview_height: Some(960),
+    },
+    BundleDetails {
+        name: "trading-block-01",
+        description: "A desk with a watchlist, a chart, an order area and positions, each one resizable, where orders fill as prices move.",
+        preview_height: Some(980),
+    },
+    BundleDetails {
+        name: "trading-block-02",
+        description: "A portfolio with its performance, what moved it today, holdings by sector and a margin meter.",
+        preview_height: Some(1120),
+    },
+    BundleDetails {
+        name: "trading-block-03",
+        description: "A page for one company with its chart, key figures, your position and a ticket to trade it.",
+        preview_height: Some(1240),
+    },
+    BundleDetails {
+        name: "trading-block-04",
+        description: "An order placed on a phone in four screens, from the list to a button you hold.",
+        preview_height: Some(760),
     },
 ];

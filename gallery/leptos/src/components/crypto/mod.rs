@@ -1,0 +1,63 @@
+#[path = "../../../../../registry/leptos/components/crypto/crypto_01.rs"]
+pub mod crypto_01;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_02.rs"]
+pub mod crypto_02;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_03.rs"]
+pub mod crypto_03;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_04.rs"]
+pub mod crypto_04;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_05.rs"]
+pub mod crypto_05;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_06.rs"]
+pub mod crypto_06;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_07.rs"]
+pub mod crypto_07;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_08.rs"]
+pub mod crypto_08;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_09.rs"]
+pub mod crypto_09;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_10.rs"]
+pub mod crypto_10;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_11.rs"]
+pub mod crypto_11;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_12.rs"]
+pub mod crypto_12;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_13.rs"]
+pub mod crypto_13;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_14.rs"]
+pub mod crypto_14;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_15.rs"]
+pub mod crypto_15;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_16.rs"]
+pub mod crypto_16;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_17.rs"]
+pub mod crypto_17;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_18.rs"]
+pub mod crypto_18;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_19.rs"]
+pub mod crypto_19;
+#[path = "../../../../../registry/leptos/components/crypto/crypto_20.rs"]
+pub mod crypto_20;
+
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/crypto/parts"]
+pub mod parts {
+    #[path = "activity.rs"]
+    pub mod activity;
+    #[path = "chart.rs"]
+    pub mod chart;
+    #[path = "confirm.rs"]
+    pub mod confirm;
+    #[path = "contacts.rs"]
+    pub mod contacts;
+    #[path = "panel.rs"]
+    pub mod panel;
+    #[path = "swap_card.rs"]
+    pub mod swap_card;
+    #[path = "swap_quote.rs"]
+    pub mod swap_quote;
+    #[path = "token_field.rs"]
+    pub mod token_field;
+    #[path = "wallet.rs"]
+    pub mod wallet;
+}

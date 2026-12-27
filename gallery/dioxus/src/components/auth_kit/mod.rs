@@ -1,0 +1,131 @@
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_01.rs"]
+pub mod auth_kit_01;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_02.rs"]
+pub mod auth_kit_02;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_03.rs"]
+pub mod auth_kit_03;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_04.rs"]
+pub mod auth_kit_04;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_05.rs"]
+pub mod auth_kit_05;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_06.rs"]
+pub mod auth_kit_06;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_07.rs"]
+pub mod auth_kit_07;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_08.rs"]
+pub mod auth_kit_08;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_09.rs"]
+pub mod auth_kit_09;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_10.rs"]
+pub mod auth_kit_10;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_11.rs"]
+pub mod auth_kit_11;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_12.rs"]
+pub mod auth_kit_12;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_13.rs"]
+pub mod auth_kit_13;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_14.rs"]
+pub mod auth_kit_14;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_15.rs"]
+pub mod auth_kit_15;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_16.rs"]
+pub mod auth_kit_16;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_17.rs"]
+pub mod auth_kit_17;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_18.rs"]
+pub mod auth_kit_18;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_19.rs"]
+pub mod auth_kit_19;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_20.rs"]
+pub mod auth_kit_20;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_21.rs"]
+pub mod auth_kit_21;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_22.rs"]
+pub mod auth_kit_22;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_23.rs"]
+pub mod auth_kit_23;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_24.rs"]
+pub mod auth_kit_24;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_25.rs"]
+pub mod auth_kit_25;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_26.rs"]
+pub mod auth_kit_26;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_27.rs"]
+pub mod auth_kit_27;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_28.rs"]
+pub mod auth_kit_28;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_29.rs"]
+pub mod auth_kit_29;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_30.rs"]
+pub mod auth_kit_30;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_31.rs"]
+pub mod auth_kit_31;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_32.rs"]
+pub mod auth_kit_32;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_33.rs"]
+pub mod auth_kit_33;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_34.rs"]
+pub mod auth_kit_34;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_35.rs"]
+pub mod auth_kit_35;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_36.rs"]
+pub mod auth_kit_36;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_37.rs"]
+pub mod auth_kit_37;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_38.rs"]
+pub mod auth_kit_38;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_39.rs"]
+pub mod auth_kit_39;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_40.rs"]
+pub mod auth_kit_40;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_41.rs"]
+pub mod auth_kit_41;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_42.rs"]
+pub mod auth_kit_42;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_43.rs"]
+pub mod auth_kit_43;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_44.rs"]
+pub mod auth_kit_44;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_45.rs"]
+pub mod auth_kit_45;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_46.rs"]
+pub mod auth_kit_46;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_47.rs"]
+pub mod auth_kit_47;
+#[path = "../../../../../registry/dioxus/components/auth_kit/auth_kit_48.rs"]
+pub mod auth_kit_48;
+
+#[allow(dead_code)]
+#[path = "../../../../../registry/dioxus/components/auth_kit/parts"]
+pub mod parts {
+    #[path = "account_chip.rs"]
+    pub mod account_chip;
+    #[path = "account_kit.rs"]
+    pub mod account_kit;
+    #[path = "account_picture.rs"]
+    pub mod account_picture;
+    #[path = "code_check.rs"]
+    pub mod code_check;
+    #[path = "code_field.rs"]
+    pub mod code_field;
+    #[path = "code_sheet.rs"]
+    pub mod code_sheet;
+    #[path = "done_step.rs"]
+    pub mod done_step;
+    #[path = "email.rs"]
+    pub mod email;
+    #[path = "email_field.rs"]
+    pub mod email_field;
+    #[path = "password_field.rs"]
+    pub mod password_field;
+    #[path = "password_rules.rs"]
+    pub mod password_rules;
+    #[path = "preview_note.rs"]
+    pub mod preview_note;
+    #[path = "resend_action.rs"]
+    pub mod resend_action;
+    #[path = "step_action.rs"]
+    pub mod step_action;
+    #[path = "timing.rs"]
+    pub mod timing;
+}

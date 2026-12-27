@@ -3629,3 +3629,1269 @@ crates = ["ndekoui-leptos"]
 
 [marketing-07]
 crates = ["ndekoui-leptos"]
+
+[address-text]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-01]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-02]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-03]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-04]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-05]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-06]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-07]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-08]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-09]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-10]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-11]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-12]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-13]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-14]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-15]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-16]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-17]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-18]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-block-01]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-block-02]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-block-03]
+crates = ["ndekoui-leptos"]
+
+[ai-studio-block-04]
+crates = ["ndekoui-leptos"]
+
+[amount-input]
+crates = ["ndekoui-leptos"]
+
+[app-shells-04]
+crates = ["ndekoui-leptos"]
+
+[app-shells-05]
+crates = ["ndekoui-leptos"]
+
+[app-shells-06]
+crates = ["ndekoui-leptos"]
+
+[app-shells-07]
+crates = ["ndekoui-leptos"]
+
+[app-shells-08]
+crates = ["ndekoui-leptos"]
+
+[app-shells-09]
+crates = ["ndekoui-leptos"]
+
+[app-01]
+crates = ["ndekoui-leptos"]
+
+[app-02]
+crates = ["ndekoui-leptos"]
+
+[app-03]
+crates = ["ndekoui-leptos"]
+
+[app-04]
+crates = ["ndekoui-leptos"]
+
+[app-05]
+crates = ["ndekoui-leptos"]
+
+[app-06]
+crates = ["ndekoui-leptos"]
+
+[app-07]
+crates = ["ndekoui-leptos"]
+
+[app-08]
+crates = ["ndekoui-leptos"]
+
+[app-09]
+crates = ["ndekoui-leptos"]
+
+[app-10]
+crates = ["ndekoui-leptos"]
+
+[app-11]
+crates = ["ndekoui-leptos"]
+
+[app-12]
+crates = ["ndekoui-leptos"]
+
+[app-13]
+crates = ["ndekoui-leptos"]
+
+[app-14]
+crates = ["ndekoui-leptos"]
+
+[app-15]
+crates = ["ndekoui-leptos"]
+
+[app-16]
+crates = ["ndekoui-leptos"]
+
+[app-17]
+crates = ["ndekoui-leptos"]
+
+[app-18]
+crates = ["ndekoui-leptos"]
+
+[app-19]
+crates = ["ndekoui-leptos"]
+
+[app-20]
+crates = ["ndekoui-leptos"]
+
+[assistant-01]
+crates = ["ndekoui-leptos"]
+
+[assistant-02]
+crates = ["ndekoui-leptos"]
+
+[assistant-03]
+crates = ["ndekoui-leptos"]
+
+[assistant-04]
+crates = ["ndekoui-leptos"]
+
+[assistant-05]
+crates = ["ndekoui-leptos"]
+
+[assistant-06]
+crates = ["ndekoui-leptos"]
+
+[assistant-07]
+crates = ["ndekoui-leptos"]
+
+[assistant-08]
+crates = ["ndekoui-leptos"]
+
+[assistant-09]
+crates = ["ndekoui-leptos"]
+
+[assistant-10]
+crates = ["ndekoui-leptos"]
+
+[assistant-11]
+crates = ["ndekoui-leptos"]
+
+[assistant-12]
+crates = ["ndekoui-leptos"]
+
+[audio-player-01]
+crates = ["ndekoui-leptos"]
+
+[audio-player-02]
+crates = ["ndekoui-leptos"]
+
+[audio-player-03]
+crates = ["ndekoui-leptos"]
+
+[audio-player-04]
+crates = ["ndekoui-leptos"]
+
+[audio-player-05]
+crates = ["ndekoui-leptos"]
+
+[audio-player-06]
+crates = ["ndekoui-leptos"]
+
+[audio-player-07]
+crates = ["ndekoui-leptos"]
+
+[audio-player-08]
+crates = ["ndekoui-leptos"]
+
+[audio-player-09]
+crates = ["ndekoui-leptos"]
+
+[audio-player-10]
+crates = ["ndekoui-leptos"]
+
+[audio-player-11]
+crates = ["ndekoui-leptos"]
+
+[audio-player-12]
+crates = ["ndekoui-leptos"]
+
+[auth-05]
+crates = ["ndekoui-leptos"]
+
+[auth-06]
+crates = ["ndekoui-leptos"]
+
+[auth-07]
+crates = ["ndekoui-leptos"]
+
+[auth-08]
+crates = ["ndekoui-leptos"]
+
+[auth-09]
+crates = ["ndekoui-leptos"]
+
+[auth-10]
+crates = ["ndekoui-leptos"]
+
+[auth-11]
+crates = ["ndekoui-leptos"]
+
+[auth-12]
+crates = ["ndekoui-leptos"]
+
+[auth-13]
+crates = ["ndekoui-leptos"]
+
+[auth-14]
+crates = ["ndekoui-leptos"]
+
+[auth-15]
+crates = ["ndekoui-leptos"]
+
+[auth-16]
+crates = ["ndekoui-leptos"]
+
+[auth-card]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-01]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-02]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-03]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-04]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-05]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-06]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-07]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-08]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-09]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-10]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-11]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-12]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-13]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-14]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-15]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-16]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-17]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-18]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-19]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-20]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-21]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-22]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-23]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-24]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-25]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-26]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-27]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-28]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-29]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-30]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-31]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-32]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-33]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-34]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-35]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-36]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-37]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-38]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-39]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-40]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-41]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-42]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-43]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-44]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-45]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-46]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-47]
+crates = ["ndekoui-leptos"]
+
+[auth-kit-48]
+crates = ["ndekoui-leptos"]
+
+[auth-flow-01]
+crates = ["ndekoui-leptos"]
+
+[auth-flow-02]
+crates = ["ndekoui-leptos"]
+
+[auth-flow-03]
+crates = ["ndekoui-leptos"]
+
+[auth-flow-04]
+crates = ["ndekoui-leptos"]
+
+[avatar-art]
+crates = ["ndekoui-leptos"]
+
+[avatar-generator-01]
+crates = ["ndekoui-leptos"]
+
+[avatar-generator-02]
+crates = ["ndekoui-leptos"]
+
+[avatar-generator-03]
+crates = ["ndekoui-leptos"]
+
+[avatar-generator-04]
+crates = ["ndekoui-leptos"]
+
+[avatar-generator-05]
+crates = ["ndekoui-leptos"]
+
+[avatar-generator-06]
+crates = ["ndekoui-leptos"]
+
+[candle-chart]
+crates = ["ndekoui-leptos"]
+
+[carousel-01]
+crates = ["ndekoui-leptos"]
+
+[carousel-02]
+crates = ["ndekoui-leptos"]
+
+[carousel-03]
+crates = ["ndekoui-leptos"]
+
+[carousel-04]
+crates = []
+
+[cascader-01]
+crates = ["ndekoui-leptos"]
+
+[cascader-02]
+crates = ["ndekoui-leptos"]
+
+[cascader-03]
+crates = ["ndekoui-leptos"]
+
+[cascader-04]
+crates = ["ndekoui-leptos"]
+
+[color-picker-01]
+crates = ["ndekoui-leptos"]
+
+[color-picker-02]
+crates = ["ndekoui-leptos"]
+
+[color-picker-03]
+crates = ["ndekoui-leptos"]
+
+[color-picker-04]
+crates = ["ndekoui-leptos"]
+
+[color-picker-05]
+crates = ["ndekoui-leptos"]
+
+[color-picker-06]
+crates = ["ndekoui-leptos"]
+
+[color-picker-07]
+crates = ["ndekoui-leptos"]
+
+[color-picker-08]
+crates = ["ndekoui-leptos"]
+
+[command-palette-01]
+crates = ["ndekoui-leptos"]
+
+[command-palette-02]
+crates = ["ndekoui-leptos"]
+
+[command-palette-03]
+crates = ["ndekoui-leptos"]
+
+[command-palette-04]
+crates = ["ndekoui-leptos"]
+
+[command-palette-05]
+crates = ["ndekoui-leptos"]
+
+[command-palette-06]
+crates = ["ndekoui-leptos"]
+
+[context-menu-01]
+crates = ["ndekoui-leptos"]
+
+[context-menu-02]
+crates = ["ndekoui-leptos"]
+
+[context-menu-03]
+crates = ["ndekoui-leptos"]
+
+[context-menu-04]
+crates = ["ndekoui-leptos"]
+
+[crypto-01]
+crates = ["ndekoui-leptos"]
+
+[crypto-02]
+crates = ["ndekoui-leptos"]
+
+[crypto-03]
+crates = ["ndekoui-leptos"]
+
+[crypto-04]
+crates = ["ndekoui-leptos"]
+
+[crypto-05]
+crates = ["ndekoui-leptos"]
+
+[crypto-06]
+crates = ["ndekoui-leptos"]
+
+[crypto-07]
+crates = ["ndekoui-leptos"]
+
+[crypto-08]
+crates = ["ndekoui-leptos"]
+
+[crypto-09]
+crates = ["ndekoui-leptos"]
+
+[crypto-10]
+crates = ["ndekoui-leptos"]
+
+[crypto-11]
+crates = ["ndekoui-leptos"]
+
+[crypto-12]
+crates = ["ndekoui-leptos"]
+
+[crypto-13]
+crates = ["ndekoui-leptos"]
+
+[crypto-14]
+crates = ["ndekoui-leptos"]
+
+[crypto-15]
+crates = ["ndekoui-leptos"]
+
+[crypto-16]
+crates = ["ndekoui-leptos"]
+
+[crypto-17]
+crates = ["ndekoui-leptos"]
+
+[crypto-18]
+crates = ["ndekoui-leptos"]
+
+[crypto-19]
+crates = ["ndekoui-leptos"]
+
+[crypto-20]
+crates = ["ndekoui-leptos"]
+
+[crypto-block-01]
+crates = ["ndekoui-leptos"]
+
+[crypto-block-02]
+crates = ["ndekoui-leptos"]
+
+[crypto-block-03]
+crates = ["ndekoui-leptos"]
+
+[data-grid-01]
+crates = ["ndekoui-leptos"]
+
+[data-grid-02]
+crates = ["ndekoui-leptos"]
+
+[data-grid-03]
+crates = ["ndekoui-leptos"]
+
+[data-grid-04]
+crates = ["ndekoui-leptos"]
+
+[data-grid-05]
+crates = ["ndekoui-leptos"]
+
+[data-grid-06]
+crates = ["ndekoui-leptos"]
+
+[data-grid-07]
+crates = ["ndekoui-leptos"]
+
+[data-grid-08]
+crates = ["ndekoui-leptos"]
+
+[diff-viewer-01]
+crates = ["ndekoui-leptos"]
+
+[diff-viewer-02]
+crates = ["ndekoui-leptos"]
+
+[diff-viewer-03]
+crates = ["ndekoui-leptos"]
+
+[diff-viewer-04]
+crates = ["ndekoui-leptos"]
+
+[dock-01]
+crates = ["ndekoui-leptos"]
+
+[dock-02]
+crates = ["ndekoui-leptos"]
+
+[dock-03]
+crates = ["ndekoui-leptos"]
+
+[dock-04]
+crates = ["ndekoui-leptos"]
+
+[drawer-01]
+crates = ["ndekoui-leptos"]
+
+[drawer-02]
+crates = ["ndekoui-leptos"]
+
+[drawer-03]
+crates = ["ndekoui-leptos"]
+
+[drawer-04]
+crates = ["ndekoui-leptos"]
+
+[editor-01]
+crates = ["ndekoui-leptos"]
+
+[editor-02]
+crates = ["ndekoui-leptos"]
+
+[editor-03]
+crates = ["ndekoui-leptos"]
+
+[editor-04]
+crates = ["ndekoui-leptos"]
+
+[editor-05]
+crates = ["ndekoui-leptos"]
+
+[editor-06]
+crates = ["ndekoui-leptos"]
+
+[editor-07]
+crates = ["ndekoui-leptos"]
+
+[editor-08]
+crates = ["ndekoui-leptos"]
+
+[emoji-picker-01]
+crates = ["ndekoui-leptos"]
+
+[emoji-picker-02]
+crates = ["ndekoui-leptos"]
+
+[emoji-picker-03]
+crates = ["ndekoui-leptos"]
+
+[emoji-picker-04]
+crates = ["ndekoui-leptos"]
+
+[empty-state]
+crates = ["ndekoui-leptos"]
+
+[gantt-01]
+crates = ["ndekoui-leptos"]
+
+[gantt-02]
+crates = ["ndekoui-leptos"]
+
+[gantt-03]
+crates = ["ndekoui-leptos"]
+
+[gantt-04]
+crates = ["ndekoui-leptos"]
+
+[kanban-01]
+crates = ["ndekoui-leptos"]
+
+[kanban-02]
+crates = ["ndekoui-leptos"]
+
+[kanban-03]
+crates = ["ndekoui-leptos"]
+
+[kanban-04]
+crates = ["ndekoui-leptos"]
+
+[kanban-05]
+crates = ["ndekoui-leptos"]
+
+[kanban-06]
+crates = ["ndekoui-leptos"]
+
+[kanban-07]
+crates = ["ndekoui-leptos"]
+
+[kanban-08]
+crates = ["ndekoui-leptos"]
+
+[media-scrubber]
+crates = ["ndekoui-leptos"]
+
+[menubar-01]
+crates = []
+
+[menubar-02]
+crates = ["ndekoui-leptos"]
+
+[menubar-03]
+crates = ["ndekoui-leptos"]
+
+[menubar-04]
+crates = ["ndekoui-leptos"]
+
+[notes-01]
+crates = ["ndekoui-leptos"]
+
+[notes-02]
+crates = ["ndekoui-leptos"]
+
+[notes-03]
+crates = ["ndekoui-leptos"]
+
+[notes-04]
+crates = ["ndekoui-leptos"]
+
+[notes-05]
+crates = ["ndekoui-leptos"]
+
+[notes-06]
+crates = ["ndekoui-leptos"]
+
+[notes-07]
+crates = ["ndekoui-leptos"]
+
+[notes-08]
+crates = ["ndekoui-leptos"]
+
+[notes-09]
+crates = ["ndekoui-leptos"]
+
+[notes-10]
+crates = ["ndekoui-leptos"]
+
+[number-field-01]
+crates = ["ndekoui-leptos"]
+
+[number-field-02]
+crates = []
+
+[number-field-03]
+crates = []
+
+[number-field-04]
+crates = ["ndekoui-leptos"]
+
+[order-book]
+crates = ["ndekoui-leptos"]
+
+[page-moves]
+crates = []
+
+[payment-01]
+crates = ["ndekoui-leptos"]
+
+[payment-02]
+crates = ["ndekoui-leptos"]
+
+[payment-03]
+crates = ["ndekoui-leptos"]
+
+[payment-04]
+crates = ["ndekoui-leptos"]
+
+[payment-05]
+crates = ["ndekoui-leptos"]
+
+[payment-06]
+crates = ["ndekoui-leptos"]
+
+[payment-07]
+crates = ["ndekoui-leptos"]
+
+[payment-08]
+crates = ["ndekoui-leptos"]
+
+[payment-09]
+crates = ["ndekoui-leptos"]
+
+[payment-10]
+crates = ["ndekoui-leptos"]
+
+[phone-input-01]
+crates = ["ndekoui-leptos"]
+
+[phone-input-02]
+crates = ["ndekoui-leptos"]
+
+[phone-input-03]
+crates = ["ndekoui-leptos"]
+
+[phone-input-04]
+crates = ["ndekoui-leptos"]
+
+[qr-code]
+crates = ["ndekoui-leptos"]
+
+[query-builder-01]
+crates = ["ndekoui-leptos"]
+
+[query-builder-02]
+crates = ["ndekoui-leptos"]
+
+[query-builder-03]
+crates = []
+
+[query-builder-04]
+crates = ["ndekoui-leptos"]
+
+[questionnaire-01]
+crates = ["ndekoui-leptos"]
+
+[questionnaire-02]
+crates = ["ndekoui-leptos"]
+
+[questionnaire-03]
+crates = ["ndekoui-leptos"]
+
+[questionnaire-04]
+crates = ["ndekoui-leptos"]
+
+[questionnaire-05]
+crates = ["ndekoui-leptos"]
+
+[questionnaire-06]
+crates = ["ndekoui-leptos"]
+
+[rating-01]
+crates = []
+
+[rating-02]
+crates = ["ndekoui-leptos"]
+
+[rating-03]
+crates = ["ndekoui-leptos"]
+
+[rating-04]
+crates = []
+
+[resizable-01]
+crates = ["ndekoui-leptos"]
+
+[resizable-02]
+crates = ["ndekoui-leptos"]
+
+[resizable-03]
+crates = ["ndekoui-leptos"]
+
+[resizable-04]
+crates = []
+
+[scrollspy-01]
+crates = ["ndekoui-leptos"]
+
+[scrollspy-02]
+crates = ["ndekoui-leptos"]
+
+[scrollspy-03]
+crates = ["ndekoui-leptos"]
+
+[scrollspy-04]
+crates = ["ndekoui-leptos"]
+
+[settings-08]
+crates = ["ndekoui-leptos"]
+
+[settings-09]
+crates = ["ndekoui-leptos"]
+
+[settings-10]
+crates = ["ndekoui-leptos"]
+
+[settings-11]
+crates = ["ndekoui-leptos"]
+
+[settings-12]
+crates = ["ndekoui-leptos"]
+
+[settings-13]
+crates = ["ndekoui-leptos"]
+
+[sidebar-01]
+crates = ["ndekoui-leptos"]
+
+[sidebar-02]
+crates = ["ndekoui-leptos"]
+
+[sidebar-03]
+crates = ["ndekoui-leptos"]
+
+[sidebar-04]
+crates = ["ndekoui-leptos"]
+
+[sidebar-05]
+crates = ["ndekoui-leptos"]
+
+[sidebar-06]
+crates = ["ndekoui-leptos"]
+
+[sidebar-07]
+crates = ["ndekoui-leptos"]
+
+[sidebar-08]
+crates = ["ndekoui-leptos"]
+
+[sidebar-09]
+crates = ["ndekoui-leptos"]
+
+[sidebar-10]
+crates = ["ndekoui-leptos"]
+
+[sidebar-11]
+crates = ["ndekoui-leptos"]
+
+[sidebar-12]
+crates = ["ndekoui-leptos"]
+
+[sidebar-13]
+crates = ["ndekoui-leptos"]
+
+[sidebar-14]
+crates = ["ndekoui-leptos"]
+
+[sidebar-15]
+crates = ["ndekoui-leptos"]
+
+[sidebar-16]
+crates = ["ndekoui-leptos"]
+
+[sidebar]
+crates = ["ndekoui-leptos"]
+
+[signature-01]
+crates = ["ndekoui-leptos"]
+
+[signature-02]
+crates = ["ndekoui-leptos"]
+
+[signature-03]
+crates = ["ndekoui-leptos"]
+
+[signature-04]
+crates = ["ndekoui-leptos"]
+
+[signature-pad]
+crates = ["ndekoui-leptos"]
+
+[sortable-01]
+crates = ["ndekoui-leptos"]
+
+[sortable-02]
+crates = []
+
+[sortable-03]
+crates = ["ndekoui-leptos"]
+
+[sortable-04]
+crates = ["ndekoui-leptos"]
+
+[sparkline]
+crates = ["ndekoui-leptos"]
+
+[tags-input-01]
+crates = ["ndekoui-leptos"]
+
+[tags-input-02]
+crates = ["ndekoui-leptos"]
+
+[tags-input-03]
+crates = ["ndekoui-leptos"]
+
+[tags-input-04]
+crates = ["ndekoui-leptos"]
+
+[time-picker-01]
+crates = []
+
+[time-picker-02]
+crates = ["ndekoui-leptos"]
+
+[time-picker-03]
+crates = ["ndekoui-leptos"]
+
+[time-picker-04]
+crates = ["ndekoui-leptos"]
+
+[token-mark]
+crates = ["ndekoui-leptos"]
+
+[tour-01]
+crates = ["ndekoui-leptos"]
+
+[tour-02]
+crates = ["ndekoui-leptos"]
+
+[tour-03]
+crates = ["ndekoui-leptos"]
+
+[tour-04]
+crates = ["ndekoui-leptos"]
+
+[trace-01]
+crates = ["ndekoui-leptos"]
+
+[trace-02]
+crates = ["ndekoui-leptos"]
+
+[trace-03]
+crates = ["ndekoui-leptos"]
+
+[trace-04]
+crates = ["ndekoui-leptos"]
+
+[trace-05]
+crates = ["ndekoui-leptos"]
+
+[trace-06]
+crates = ["ndekoui-leptos"]
+
+[trading-01]
+crates = ["ndekoui-leptos"]
+
+[trading-02]
+crates = ["ndekoui-leptos"]
+
+[trading-03]
+crates = ["ndekoui-leptos"]
+
+[trading-04]
+crates = ["ndekoui-leptos"]
+
+[trading-05]
+crates = ["ndekoui-leptos"]
+
+[trading-06]
+crates = ["ndekoui-leptos"]
+
+[trading-07]
+crates = ["ndekoui-leptos"]
+
+[trading-08]
+crates = ["ndekoui-leptos"]
+
+[trading-09]
+crates = ["ndekoui-leptos"]
+
+[trading-10]
+crates = ["ndekoui-leptos"]
+
+[trading-11]
+crates = ["ndekoui-leptos"]
+
+[trading-12]
+crates = ["ndekoui-leptos"]
+
+[trading-13]
+crates = ["ndekoui-leptos"]
+
+[trading-14]
+crates = ["ndekoui-leptos"]
+
+[trading-15]
+crates = ["ndekoui-leptos"]
+
+[trading-16]
+crates = ["ndekoui-leptos"]
+
+[trading-17]
+crates = ["ndekoui-leptos"]
+
+[trading-18]
+crates = ["ndekoui-leptos"]
+
+[trading-19]
+crates = ["ndekoui-leptos"]
+
+[trading-20]
+crates = ["ndekoui-leptos"]
+
+[trading-21]
+crates = ["ndekoui-leptos"]
+
+[trading-22]
+crates = ["ndekoui-leptos"]
+
+[trading-block-01]
+crates = ["ndekoui-leptos"]
+
+[trading-block-02]
+crates = ["ndekoui-leptos"]
+
+[trading-block-03]
+crates = ["ndekoui-leptos"]
+
+[trading-block-04]
+crates = ["ndekoui-leptos"]
+
+[audio-player]
+crates = ["ndekoui-leptos"]
+
+[carousel]
+crates = ["ndekoui-leptos"]
+
+[color-picker]
+crates = ["ndekoui-leptos"]
+
+[context-menu]
+crates = ["ndekoui-leptos"]
+
+[drawer]
+crates = ["ndekoui-leptos"]
+
+[menubar]
+crates = ["ndekoui-leptos"]
+
+[number-field]
+crates = ["ndekoui-leptos"]
+
+[phone-input]
+crates = ["ndekoui-leptos"]
+
+[rating]
+crates = ["ndekoui-leptos"]
+
+[resizable]
+crates = ["ndekoui-leptos"]
+
+[sortable]
+crates = ["ndekoui-leptos"]
+
+[tags-input]
+crates = ["ndekoui-leptos"]
+
+[time-picker]
+crates = ["ndekoui-leptos"]
+
+[video-player]
+crates = ["ndekoui-leptos"]
+
+[user-menu-01]
+crates = ["ndekoui-leptos"]
+
+[user-menu-02]
+crates = ["ndekoui-leptos"]
+
+[user-menu-03]
+crates = ["ndekoui-leptos"]
+
+[user-menu-04]
+crates = ["ndekoui-leptos"]
+
+[user-menu-05]
+crates = ["ndekoui-leptos"]
+
+[user-menu-06]
+crates = ["ndekoui-leptos"]
+
+[user-menu-07]
+crates = ["ndekoui-leptos"]
+
+[user-menu-08]
+crates = ["ndekoui-leptos"]
+
+[user-menu-09]
+crates = ["ndekoui-leptos"]
+
+[user-menu-10]
+crates = ["ndekoui-leptos"]
+
+[user-menu-11]
+crates = ["ndekoui-leptos"]
+
+[user-menu-12]
+crates = ["ndekoui-leptos"]
+
+[video-player-01]
+crates = ["ndekoui-leptos"]
+
+[video-player-02]
+crates = ["ndekoui-leptos"]
+
+[video-player-03]
+crates = ["ndekoui-leptos"]
+
+[video-player-04]
+crates = ["ndekoui-leptos"]
+
+[video-player-05]
+crates = ["ndekoui-leptos"]
+
+[video-player-06]
+crates = ["ndekoui-leptos"]
+
+[video-player-07]
+crates = ["ndekoui-leptos"]
+
+[video-player-08]
+crates = ["ndekoui-leptos"]
+
+[video-player-09]
+crates = ["ndekoui-leptos"]
+
+[video-player-10]
+crates = ["ndekoui-leptos"]
+
+[waveform]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-01]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-02]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-03]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-04]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-05]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-06]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-07]
+crates = ["ndekoui-leptos"]
+
+[workspace-switcher-08]
+crates = ["ndekoui-leptos"]

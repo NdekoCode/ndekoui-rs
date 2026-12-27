@@ -3629,3 +3629,1269 @@ crates = ["ndekoui-dioxus"]
 
 [marketing-07]
 crates = ["ndekoui-dioxus"]
+
+[address-text]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-01]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-02]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-03]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-04]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-05]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-06]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-07]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-08]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-09]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-10]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-11]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-12]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-13]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-14]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-15]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-16]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-17]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-18]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-block-01]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-block-02]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-block-03]
+crates = ["ndekoui-dioxus"]
+
+[ai-studio-block-04]
+crates = ["ndekoui-dioxus"]
+
+[amount-input]
+crates = ["ndekoui-dioxus"]
+
+[app-shells-04]
+crates = ["ndekoui-dioxus"]
+
+[app-shells-05]
+crates = ["ndekoui-dioxus"]
+
+[app-shells-06]
+crates = ["ndekoui-dioxus"]
+
+[app-shells-07]
+crates = ["ndekoui-dioxus"]
+
+[app-shells-08]
+crates = ["ndekoui-dioxus"]
+
+[app-shells-09]
+crates = ["ndekoui-dioxus"]
+
+[app-01]
+crates = ["ndekoui-dioxus"]
+
+[app-02]
+crates = ["ndekoui-dioxus"]
+
+[app-03]
+crates = ["ndekoui-dioxus"]
+
+[app-04]
+crates = ["ndekoui-dioxus"]
+
+[app-05]
+crates = ["ndekoui-dioxus"]
+
+[app-06]
+crates = ["ndekoui-dioxus"]
+
+[app-07]
+crates = ["ndekoui-dioxus"]
+
+[app-08]
+crates = ["ndekoui-dioxus"]
+
+[app-09]
+crates = ["ndekoui-dioxus"]
+
+[app-10]
+crates = ["ndekoui-dioxus"]
+
+[app-11]
+crates = ["ndekoui-dioxus"]
+
+[app-12]
+crates = ["ndekoui-dioxus"]
+
+[app-13]
+crates = ["ndekoui-dioxus"]
+
+[app-14]
+crates = ["ndekoui-dioxus"]
+
+[app-15]
+crates = ["ndekoui-dioxus"]
+
+[app-16]
+crates = ["ndekoui-dioxus"]
+
+[app-17]
+crates = ["ndekoui-dioxus"]
+
+[app-18]
+crates = ["ndekoui-dioxus"]
+
+[app-19]
+crates = ["ndekoui-dioxus"]
+
+[app-20]
+crates = ["ndekoui-dioxus"]
+
+[assistant-01]
+crates = ["ndekoui-dioxus"]
+
+[assistant-02]
+crates = ["ndekoui-dioxus"]
+
+[assistant-03]
+crates = ["ndekoui-dioxus"]
+
+[assistant-04]
+crates = ["ndekoui-dioxus"]
+
+[assistant-05]
+crates = ["ndekoui-dioxus"]
+
+[assistant-06]
+crates = ["ndekoui-dioxus"]
+
+[assistant-07]
+crates = ["ndekoui-dioxus"]
+
+[assistant-08]
+crates = ["ndekoui-dioxus"]
+
+[assistant-09]
+crates = ["ndekoui-dioxus"]
+
+[assistant-10]
+crates = ["ndekoui-dioxus"]
+
+[assistant-11]
+crates = ["ndekoui-dioxus"]
+
+[assistant-12]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-01]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-02]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-03]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-04]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-05]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-06]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-07]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-08]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-09]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-10]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-11]
+crates = ["ndekoui-dioxus"]
+
+[audio-player-12]
+crates = ["ndekoui-dioxus"]
+
+[auth-05]
+crates = ["ndekoui-dioxus"]
+
+[auth-06]
+crates = ["ndekoui-dioxus"]
+
+[auth-07]
+crates = ["ndekoui-dioxus"]
+
+[auth-08]
+crates = ["ndekoui-dioxus"]
+
+[auth-09]
+crates = ["ndekoui-dioxus"]
+
+[auth-10]
+crates = ["ndekoui-dioxus"]
+
+[auth-11]
+crates = ["ndekoui-dioxus"]
+
+[auth-12]
+crates = ["ndekoui-dioxus"]
+
+[auth-13]
+crates = ["ndekoui-dioxus"]
+
+[auth-14]
+crates = ["ndekoui-dioxus"]
+
+[auth-15]
+crates = ["ndekoui-dioxus"]
+
+[auth-16]
+crates = ["ndekoui-dioxus"]
+
+[auth-card]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-01]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-02]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-03]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-04]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-05]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-06]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-07]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-08]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-09]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-10]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-11]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-12]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-13]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-14]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-15]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-16]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-17]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-18]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-19]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-20]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-21]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-22]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-23]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-24]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-25]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-26]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-27]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-28]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-29]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-30]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-31]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-32]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-33]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-34]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-35]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-36]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-37]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-38]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-39]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-40]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-41]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-42]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-43]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-44]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-45]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-46]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-47]
+crates = ["ndekoui-dioxus"]
+
+[auth-kit-48]
+crates = ["ndekoui-dioxus"]
+
+[auth-flow-01]
+crates = ["ndekoui-dioxus"]
+
+[auth-flow-02]
+crates = ["ndekoui-dioxus"]
+
+[auth-flow-03]
+crates = ["ndekoui-dioxus"]
+
+[auth-flow-04]
+crates = ["ndekoui-dioxus"]
+
+[avatar-art]
+crates = ["ndekoui-dioxus"]
+
+[avatar-generator-01]
+crates = ["ndekoui-dioxus"]
+
+[avatar-generator-02]
+crates = ["ndekoui-dioxus"]
+
+[avatar-generator-03]
+crates = ["ndekoui-dioxus"]
+
+[avatar-generator-04]
+crates = ["ndekoui-dioxus"]
+
+[avatar-generator-05]
+crates = ["ndekoui-dioxus"]
+
+[avatar-generator-06]
+crates = ["ndekoui-dioxus"]
+
+[candle-chart]
+crates = ["ndekoui-dioxus"]
+
+[carousel-01]
+crates = ["ndekoui-dioxus"]
+
+[carousel-02]
+crates = ["ndekoui-dioxus"]
+
+[carousel-03]
+crates = ["ndekoui-dioxus"]
+
+[carousel-04]
+crates = []
+
+[cascader-01]
+crates = ["ndekoui-dioxus"]
+
+[cascader-02]
+crates = ["ndekoui-dioxus"]
+
+[cascader-03]
+crates = ["ndekoui-dioxus"]
+
+[cascader-04]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-01]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-02]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-03]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-04]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-05]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-06]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-07]
+crates = ["ndekoui-dioxus"]
+
+[color-picker-08]
+crates = ["ndekoui-dioxus"]
+
+[command-palette-01]
+crates = ["ndekoui-dioxus"]
+
+[command-palette-02]
+crates = ["ndekoui-dioxus"]
+
+[command-palette-03]
+crates = ["ndekoui-dioxus"]
+
+[command-palette-04]
+crates = ["ndekoui-dioxus"]
+
+[command-palette-05]
+crates = ["ndekoui-dioxus"]
+
+[command-palette-06]
+crates = ["ndekoui-dioxus"]
+
+[context-menu-01]
+crates = ["ndekoui-dioxus"]
+
+[context-menu-02]
+crates = ["ndekoui-dioxus"]
+
+[context-menu-03]
+crates = ["ndekoui-dioxus"]
+
+[context-menu-04]
+crates = ["ndekoui-dioxus"]
+
+[crypto-01]
+crates = ["ndekoui-dioxus"]
+
+[crypto-02]
+crates = ["ndekoui-dioxus"]
+
+[crypto-03]
+crates = ["ndekoui-dioxus"]
+
+[crypto-04]
+crates = ["ndekoui-dioxus"]
+
+[crypto-05]
+crates = ["ndekoui-dioxus"]
+
+[crypto-06]
+crates = ["ndekoui-dioxus"]
+
+[crypto-07]
+crates = ["ndekoui-dioxus"]
+
+[crypto-08]
+crates = ["ndekoui-dioxus"]
+
+[crypto-09]
+crates = ["ndekoui-dioxus"]
+
+[crypto-10]
+crates = ["ndekoui-dioxus"]
+
+[crypto-11]
+crates = ["ndekoui-dioxus"]
+
+[crypto-12]
+crates = ["ndekoui-dioxus"]
+
+[crypto-13]
+crates = ["ndekoui-dioxus"]
+
+[crypto-14]
+crates = ["ndekoui-dioxus"]
+
+[crypto-15]
+crates = ["ndekoui-dioxus"]
+
+[crypto-16]
+crates = ["ndekoui-dioxus"]
+
+[crypto-17]
+crates = ["ndekoui-dioxus"]
+
+[crypto-18]
+crates = ["ndekoui-dioxus"]
+
+[crypto-19]
+crates = ["ndekoui-dioxus"]
+
+[crypto-20]
+crates = ["ndekoui-dioxus"]
+
+[crypto-block-01]
+crates = ["ndekoui-dioxus"]
+
+[crypto-block-02]
+crates = ["ndekoui-dioxus"]
+
+[crypto-block-03]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-01]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-02]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-03]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-04]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-05]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-06]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-07]
+crates = ["ndekoui-dioxus"]
+
+[data-grid-08]
+crates = ["ndekoui-dioxus"]
+
+[diff-viewer-01]
+crates = ["ndekoui-dioxus"]
+
+[diff-viewer-02]
+crates = ["ndekoui-dioxus"]
+
+[diff-viewer-03]
+crates = ["ndekoui-dioxus"]
+
+[diff-viewer-04]
+crates = ["ndekoui-dioxus"]
+
+[dock-01]
+crates = ["ndekoui-dioxus"]
+
+[dock-02]
+crates = ["ndekoui-dioxus"]
+
+[dock-03]
+crates = ["ndekoui-dioxus"]
+
+[dock-04]
+crates = ["ndekoui-dioxus"]
+
+[drawer-01]
+crates = ["ndekoui-dioxus"]
+
+[drawer-02]
+crates = ["ndekoui-dioxus"]
+
+[drawer-03]
+crates = ["ndekoui-dioxus"]
+
+[drawer-04]
+crates = ["ndekoui-dioxus"]
+
+[editor-01]
+crates = ["ndekoui-dioxus"]
+
+[editor-02]
+crates = ["ndekoui-dioxus"]
+
+[editor-03]
+crates = ["ndekoui-dioxus"]
+
+[editor-04]
+crates = ["ndekoui-dioxus"]
+
+[editor-05]
+crates = ["ndekoui-dioxus"]
+
+[editor-06]
+crates = ["ndekoui-dioxus"]
+
+[editor-07]
+crates = ["ndekoui-dioxus"]
+
+[editor-08]
+crates = ["ndekoui-dioxus"]
+
+[emoji-picker-01]
+crates = ["ndekoui-dioxus"]
+
+[emoji-picker-02]
+crates = ["ndekoui-dioxus"]
+
+[emoji-picker-03]
+crates = ["ndekoui-dioxus"]
+
+[emoji-picker-04]
+crates = ["ndekoui-dioxus"]
+
+[empty-state]
+crates = ["ndekoui-dioxus"]
+
+[gantt-01]
+crates = ["ndekoui-dioxus"]
+
+[gantt-02]
+crates = ["ndekoui-dioxus"]
+
+[gantt-03]
+crates = ["ndekoui-dioxus"]
+
+[gantt-04]
+crates = ["ndekoui-dioxus"]
+
+[kanban-01]
+crates = ["ndekoui-dioxus"]
+
+[kanban-02]
+crates = ["ndekoui-dioxus"]
+
+[kanban-03]
+crates = ["ndekoui-dioxus"]
+
+[kanban-04]
+crates = ["ndekoui-dioxus"]
+
+[kanban-05]
+crates = ["ndekoui-dioxus"]
+
+[kanban-06]
+crates = ["ndekoui-dioxus"]
+
+[kanban-07]
+crates = ["ndekoui-dioxus"]
+
+[kanban-08]
+crates = ["ndekoui-dioxus"]
+
+[media-scrubber]
+crates = ["ndekoui-dioxus"]
+
+[menubar-01]
+crates = []
+
+[menubar-02]
+crates = ["ndekoui-dioxus"]
+
+[menubar-03]
+crates = ["ndekoui-dioxus"]
+
+[menubar-04]
+crates = ["ndekoui-dioxus"]
+
+[notes-01]
+crates = ["ndekoui-dioxus"]
+
+[notes-02]
+crates = ["ndekoui-dioxus"]
+
+[notes-03]
+crates = ["ndekoui-dioxus"]
+
+[notes-04]
+crates = ["ndekoui-dioxus"]
+
+[notes-05]
+crates = ["ndekoui-dioxus"]
+
+[notes-06]
+crates = ["ndekoui-dioxus"]
+
+[notes-07]
+crates = ["ndekoui-dioxus"]
+
+[notes-08]
+crates = ["ndekoui-dioxus"]
+
+[notes-09]
+crates = ["ndekoui-dioxus"]
+
+[notes-10]
+crates = ["ndekoui-dioxus"]
+
+[number-field-01]
+crates = ["ndekoui-dioxus"]
+
+[number-field-02]
+crates = []
+
+[number-field-03]
+crates = []
+
+[number-field-04]
+crates = ["ndekoui-dioxus"]
+
+[order-book]
+crates = ["ndekoui-dioxus"]
+
+[page-moves]
+crates = []
+
+[payment-01]
+crates = ["ndekoui-dioxus"]
+
+[payment-02]
+crates = ["ndekoui-dioxus"]
+
+[payment-03]
+crates = ["ndekoui-dioxus"]
+
+[payment-04]
+crates = ["ndekoui-dioxus"]
+
+[payment-05]
+crates = ["ndekoui-dioxus"]
+
+[payment-06]
+crates = ["ndekoui-dioxus"]
+
+[payment-07]
+crates = ["ndekoui-dioxus"]
+
+[payment-08]
+crates = ["ndekoui-dioxus"]
+
+[payment-09]
+crates = ["ndekoui-dioxus"]
+
+[payment-10]
+crates = ["ndekoui-dioxus"]
+
+[phone-input-01]
+crates = ["ndekoui-dioxus"]
+
+[phone-input-02]
+crates = ["ndekoui-dioxus"]
+
+[phone-input-03]
+crates = ["ndekoui-dioxus"]
+
+[phone-input-04]
+crates = ["ndekoui-dioxus"]
+
+[qr-code]
+crates = ["ndekoui-dioxus"]
+
+[query-builder-01]
+crates = ["ndekoui-dioxus"]
+
+[query-builder-02]
+crates = ["ndekoui-dioxus"]
+
+[query-builder-03]
+crates = []
+
+[query-builder-04]
+crates = ["ndekoui-dioxus"]
+
+[questionnaire-01]
+crates = ["ndekoui-dioxus"]
+
+[questionnaire-02]
+crates = ["ndekoui-dioxus"]
+
+[questionnaire-03]
+crates = ["ndekoui-dioxus"]
+
+[questionnaire-04]
+crates = ["ndekoui-dioxus"]
+
+[questionnaire-05]
+crates = ["ndekoui-dioxus"]
+
+[questionnaire-06]
+crates = ["ndekoui-dioxus"]
+
+[rating-01]
+crates = []
+
+[rating-02]
+crates = ["ndekoui-dioxus"]
+
+[rating-03]
+crates = ["ndekoui-dioxus"]
+
+[rating-04]
+crates = []
+
+[resizable-01]
+crates = ["ndekoui-dioxus"]
+
+[resizable-02]
+crates = ["ndekoui-dioxus"]
+
+[resizable-03]
+crates = ["ndekoui-dioxus"]
+
+[resizable-04]
+crates = []
+
+[scrollspy-01]
+crates = ["ndekoui-dioxus"]
+
+[scrollspy-02]
+crates = ["ndekoui-dioxus"]
+
+[scrollspy-03]
+crates = ["ndekoui-dioxus"]
+
+[scrollspy-04]
+crates = ["ndekoui-dioxus"]
+
+[settings-08]
+crates = ["ndekoui-dioxus"]
+
+[settings-09]
+crates = ["ndekoui-dioxus"]
+
+[settings-10]
+crates = ["ndekoui-dioxus"]
+
+[settings-11]
+crates = ["ndekoui-dioxus"]
+
+[settings-12]
+crates = ["ndekoui-dioxus"]
+
+[settings-13]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-01]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-02]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-03]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-04]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-05]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-06]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-07]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-08]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-09]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-10]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-11]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-12]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-13]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-14]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-15]
+crates = ["ndekoui-dioxus"]
+
+[sidebar-16]
+crates = ["ndekoui-dioxus"]
+
+[sidebar]
+crates = ["ndekoui-dioxus"]
+
+[signature-01]
+crates = ["ndekoui-dioxus"]
+
+[signature-02]
+crates = ["ndekoui-dioxus"]
+
+[signature-03]
+crates = ["ndekoui-dioxus"]
+
+[signature-04]
+crates = ["ndekoui-dioxus"]
+
+[signature-pad]
+crates = ["ndekoui-dioxus"]
+
+[sortable-01]
+crates = ["ndekoui-dioxus"]
+
+[sortable-02]
+crates = []
+
+[sortable-03]
+crates = ["ndekoui-dioxus"]
+
+[sortable-04]
+crates = ["ndekoui-dioxus"]
+
+[sparkline]
+crates = ["ndekoui-dioxus"]
+
+[tags-input-01]
+crates = ["ndekoui-dioxus"]
+
+[tags-input-02]
+crates = ["ndekoui-dioxus"]
+
+[tags-input-03]
+crates = ["ndekoui-dioxus"]
+
+[tags-input-04]
+crates = ["ndekoui-dioxus"]
+
+[time-picker-01]
+crates = []
+
+[time-picker-02]
+crates = ["ndekoui-dioxus"]
+
+[time-picker-03]
+crates = ["ndekoui-dioxus"]
+
+[time-picker-04]
+crates = ["ndekoui-dioxus"]
+
+[token-mark]
+crates = ["ndekoui-dioxus"]
+
+[tour-01]
+crates = ["ndekoui-dioxus"]
+
+[tour-02]
+crates = ["ndekoui-dioxus"]
+
+[tour-03]
+crates = ["ndekoui-dioxus"]
+
+[tour-04]
+crates = ["ndekoui-dioxus"]
+
+[trace-01]
+crates = ["ndekoui-dioxus"]
+
+[trace-02]
+crates = ["ndekoui-dioxus"]
+
+[trace-03]
+crates = ["ndekoui-dioxus"]
+
+[trace-04]
+crates = ["ndekoui-dioxus"]
+
+[trace-05]
+crates = ["ndekoui-dioxus"]
+
+[trace-06]
+crates = ["ndekoui-dioxus"]
+
+[trading-01]
+crates = ["ndekoui-dioxus"]
+
+[trading-02]
+crates = ["ndekoui-dioxus"]
+
+[trading-03]
+crates = ["ndekoui-dioxus"]
+
+[trading-04]
+crates = ["ndekoui-dioxus"]
+
+[trading-05]
+crates = ["ndekoui-dioxus"]
+
+[trading-06]
+crates = ["ndekoui-dioxus"]
+
+[trading-07]
+crates = ["ndekoui-dioxus"]
+
+[trading-08]
+crates = ["ndekoui-dioxus"]
+
+[trading-09]
+crates = ["ndekoui-dioxus"]
+
+[trading-10]
+crates = ["ndekoui-dioxus"]
+
+[trading-11]
+crates = ["ndekoui-dioxus"]
+
+[trading-12]
+crates = ["ndekoui-dioxus"]
+
+[trading-13]
+crates = ["ndekoui-dioxus"]
+
+[trading-14]
+crates = ["ndekoui-dioxus"]
+
+[trading-15]
+crates = ["ndekoui-dioxus"]
+
+[trading-16]
+crates = ["ndekoui-dioxus"]
+
+[trading-17]
+crates = ["ndekoui-dioxus"]
+
+[trading-18]
+crates = ["ndekoui-dioxus"]
+
+[trading-19]
+crates = ["ndekoui-dioxus"]
+
+[trading-20]
+crates = ["ndekoui-dioxus"]
+
+[trading-21]
+crates = ["ndekoui-dioxus"]
+
+[trading-22]
+crates = ["ndekoui-dioxus"]
+
+[trading-block-01]
+crates = ["ndekoui-dioxus"]
+
+[trading-block-02]
+crates = ["ndekoui-dioxus"]
+
+[trading-block-03]
+crates = ["ndekoui-dioxus"]
+
+[trading-block-04]
+crates = ["ndekoui-dioxus"]
+
+[audio-player]
+crates = ["ndekoui-dioxus"]
+
+[carousel]
+crates = ["ndekoui-dioxus"]
+
+[color-picker]
+crates = ["ndekoui-dioxus"]
+
+[context-menu]
+crates = ["ndekoui-dioxus"]
+
+[drawer]
+crates = ["ndekoui-dioxus"]
+
+[menubar]
+crates = ["ndekoui-dioxus"]
+
+[number-field]
+crates = ["ndekoui-dioxus"]
+
+[phone-input]
+crates = ["ndekoui-dioxus"]
+
+[rating]
+crates = ["ndekoui-dioxus"]
+
+[resizable]
+crates = ["ndekoui-dioxus"]
+
+[sortable]
+crates = ["ndekoui-dioxus"]
+
+[tags-input]
+crates = ["ndekoui-dioxus"]
+
+[time-picker]
+crates = ["ndekoui-dioxus"]
+
+[video-player]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-01]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-02]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-03]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-04]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-05]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-06]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-07]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-08]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-09]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-10]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-11]
+crates = ["ndekoui-dioxus"]
+
+[user-menu-12]
+crates = ["ndekoui-dioxus"]
+
+[video-player-01]
+crates = ["ndekoui-dioxus"]
+
+[video-player-02]
+crates = ["ndekoui-dioxus"]
+
+[video-player-03]
+crates = ["ndekoui-dioxus"]
+
+[video-player-04]
+crates = ["ndekoui-dioxus"]
+
+[video-player-05]
+crates = ["ndekoui-dioxus"]
+
+[video-player-06]
+crates = ["ndekoui-dioxus"]
+
+[video-player-07]
+crates = ["ndekoui-dioxus"]
+
+[video-player-08]
+crates = ["ndekoui-dioxus"]
+
+[video-player-09]
+crates = ["ndekoui-dioxus"]
+
+[video-player-10]
+crates = ["ndekoui-dioxus"]
+
+[waveform]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-01]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-02]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-03]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-04]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-05]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-06]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-07]
+crates = ["ndekoui-dioxus"]
+
+[workspace-switcher-08]
+crates = ["ndekoui-dioxus"]

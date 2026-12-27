@@ -41,6 +41,24 @@ use crate::components::agent::agent_10::Agent10;
 use crate::components::agent::agent_11::Agent11;
 use crate::components::agent::agent_12::Agent12;
 use crate::components::agent::agent_13::Agent13;
+use crate::components::ai_studio::ai_studio_01::AiStudio01;
+use crate::components::ai_studio::ai_studio_02::AiStudio02;
+use crate::components::ai_studio::ai_studio_03::AiStudio03;
+use crate::components::ai_studio::ai_studio_04::AiStudio04;
+use crate::components::ai_studio::ai_studio_05::AiStudio05;
+use crate::components::ai_studio::ai_studio_06::AiStudio06;
+use crate::components::ai_studio::ai_studio_07::AiStudio07;
+use crate::components::ai_studio::ai_studio_08::AiStudio08;
+use crate::components::ai_studio::ai_studio_09::AiStudio09;
+use crate::components::ai_studio::ai_studio_10::AiStudio10;
+use crate::components::ai_studio::ai_studio_11::AiStudio11;
+use crate::components::ai_studio::ai_studio_12::AiStudio12;
+use crate::components::ai_studio::ai_studio_13::AiStudio13;
+use crate::components::ai_studio::ai_studio_14::AiStudio14;
+use crate::components::ai_studio::ai_studio_15::AiStudio15;
+use crate::components::ai_studio::ai_studio_16::AiStudio16;
+use crate::components::ai_studio::ai_studio_17::AiStudio17;
+use crate::components::ai_studio::ai_studio_18::AiStudio18;
 use crate::components::alert::alert_01::Alert01;
 use crate::components::alert::alert_02::Alert02;
 use crate::components::alert::alert_03::Alert03;
@@ -68,6 +86,78 @@ use crate::components::aside::aside_04::Aside04;
 use crate::components::aside::aside_05::Aside05;
 use crate::components::aside::aside_06::Aside06;
 use crate::components::aside::aside_07::Aside07;
+use crate::components::assistant::assistant_01::Assistant01;
+use crate::components::assistant::assistant_02::Assistant02;
+use crate::components::assistant::assistant_03::Assistant03;
+use crate::components::assistant::assistant_04::Assistant04;
+use crate::components::assistant::assistant_05::Assistant05;
+use crate::components::assistant::assistant_06::Assistant06;
+use crate::components::assistant::assistant_07::Assistant07;
+use crate::components::assistant::assistant_08::Assistant08;
+use crate::components::assistant::assistant_09::Assistant09;
+use crate::components::assistant::assistant_10::Assistant10;
+use crate::components::assistant::assistant_11::Assistant11;
+use crate::components::assistant::assistant_12::Assistant12;
+use crate::components::audio_player::audio_player_01::AudioPlayer01;
+use crate::components::audio_player::audio_player_02::AudioPlayer02;
+use crate::components::audio_player::audio_player_03::AudioPlayer03;
+use crate::components::audio_player::audio_player_04::AudioPlayer04;
+use crate::components::audio_player::audio_player_05::AudioPlayer05;
+use crate::components::audio_player::audio_player_06::AudioPlayer06;
+use crate::components::audio_player::audio_player_07::AudioPlayer07;
+use crate::components::audio_player::audio_player_08::AudioPlayer08;
+use crate::components::audio_player::audio_player_09::AudioPlayer09;
+use crate::components::audio_player::audio_player_10::AudioPlayer10;
+use crate::components::audio_player::audio_player_11::AudioPlayer11;
+use crate::components::audio_player::audio_player_12::AudioPlayer12;
+use crate::components::auth_kit::auth_kit_01::AuthKit01;
+use crate::components::auth_kit::auth_kit_02::AuthKit02;
+use crate::components::auth_kit::auth_kit_03::AuthKit03;
+use crate::components::auth_kit::auth_kit_04::AuthKit04;
+use crate::components::auth_kit::auth_kit_05::AuthKit05;
+use crate::components::auth_kit::auth_kit_06::AuthKit06;
+use crate::components::auth_kit::auth_kit_07::AuthKit07;
+use crate::components::auth_kit::auth_kit_08::AuthKit08;
+use crate::components::auth_kit::auth_kit_09::AuthKit09;
+use crate::components::auth_kit::auth_kit_10::AuthKit10;
+use crate::components::auth_kit::auth_kit_11::AuthKit11;
+use crate::components::auth_kit::auth_kit_12::AuthKit12;
+use crate::components::auth_kit::auth_kit_13::AuthKit13;
+use crate::components::auth_kit::auth_kit_14::AuthKit14;
+use crate::components::auth_kit::auth_kit_15::AuthKit15;
+use crate::components::auth_kit::auth_kit_16::AuthKit16;
+use crate::components::auth_kit::auth_kit_17::AuthKit17;
+use crate::components::auth_kit::auth_kit_18::AuthKit18;
+use crate::components::auth_kit::auth_kit_19::AuthKit19;
+use crate::components::auth_kit::auth_kit_20::AuthKit20;
+use crate::components::auth_kit::auth_kit_21::AuthKit21;
+use crate::components::auth_kit::auth_kit_22::AuthKit22;
+use crate::components::auth_kit::auth_kit_23::AuthKit23;
+use crate::components::auth_kit::auth_kit_24::AuthKit24;
+use crate::components::auth_kit::auth_kit_25::AuthKit25;
+use crate::components::auth_kit::auth_kit_26::AuthKit26;
+use crate::components::auth_kit::auth_kit_27::AuthKit27;
+use crate::components::auth_kit::auth_kit_28::AuthKit28;
+use crate::components::auth_kit::auth_kit_29::AuthKit29;
+use crate::components::auth_kit::auth_kit_30::AuthKit30;
+use crate::components::auth_kit::auth_kit_31::AuthKit31;
+use crate::components::auth_kit::auth_kit_32::AuthKit32;
+use crate::components::auth_kit::auth_kit_33::AuthKit33;
+use crate::components::auth_kit::auth_kit_34::AuthKit34;
+use crate::components::auth_kit::auth_kit_35::AuthKit35;
+use crate::components::auth_kit::auth_kit_36::AuthKit36;
+use crate::components::auth_kit::auth_kit_37::AuthKit37;
+use crate::components::auth_kit::auth_kit_38::AuthKit38;
+use crate::components::auth_kit::auth_kit_39::AuthKit39;
+use crate::components::auth_kit::auth_kit_40::AuthKit40;
+use crate::components::auth_kit::auth_kit_41::AuthKit41;
+use crate::components::auth_kit::auth_kit_42::AuthKit42;
+use crate::components::auth_kit::auth_kit_43::AuthKit43;
+use crate::components::auth_kit::auth_kit_44::AuthKit44;
+use crate::components::auth_kit::auth_kit_45::AuthKit45;
+use crate::components::auth_kit::auth_kit_46::AuthKit46;
+use crate::components::auth_kit::auth_kit_47::AuthKit47;
+use crate::components::auth_kit::auth_kit_48::AuthKit48;
 use crate::components::avatar::avatar_01::Avatar01;
 use crate::components::avatar::avatar_02::Avatar02;
 use crate::components::avatar::avatar_03::Avatar03;
@@ -91,6 +181,12 @@ use crate::components::avatar::avatar_20::Avatar20;
 use crate::components::avatar::avatar_21::Avatar21;
 use crate::components::avatar::avatar_22::Avatar22;
 use crate::components::avatar::avatar_23::Avatar23;
+use crate::components::avatar_generator::avatar_generator_01::AvatarGenerator01;
+use crate::components::avatar_generator::avatar_generator_02::AvatarGenerator02;
+use crate::components::avatar_generator::avatar_generator_03::AvatarGenerator03;
+use crate::components::avatar_generator::avatar_generator_04::AvatarGenerator04;
+use crate::components::avatar_generator::avatar_generator_05::AvatarGenerator05;
+use crate::components::avatar_generator::avatar_generator_06::AvatarGenerator06;
 use crate::components::background::background_01::Background01;
 use crate::components::background::background_02::Background02;
 use crate::components::background::background_03::Background03;
@@ -249,6 +345,14 @@ use crate::components::card::card_11::Card11;
 use crate::components::card::card_12::Card12;
 use crate::components::card::card_13::Card13;
 use crate::components::card::card_14::Card14;
+use crate::components::carousel::carousel_01::Carousel01;
+use crate::components::carousel::carousel_02::Carousel02;
+use crate::components::carousel::carousel_03::Carousel03;
+use crate::components::carousel::carousel_04::Carousel04;
+use crate::components::cascader::cascader_01::Cascader01;
+use crate::components::cascader::cascader_02::Cascader02;
+use crate::components::cascader::cascader_03::Cascader03;
+use crate::components::cascader::cascader_04::Cascader04;
 use crate::components::chart::chart_01::Chart01;
 use crate::components::chart::chart_02::Chart02;
 use crate::components::chart::chart_03::Chart03;
@@ -285,6 +389,20 @@ use crate::components::checkbox::checkbox_17::Checkbox17;
 use crate::components::checkbox::checkbox_18::Checkbox18;
 use crate::components::checkbox::checkbox_19::Checkbox19;
 use crate::components::checkbox::checkbox_20::Checkbox20;
+use crate::components::color_picker::color_picker_01::ColorPicker01;
+use crate::components::color_picker::color_picker_02::ColorPicker02;
+use crate::components::color_picker::color_picker_03::ColorPicker03;
+use crate::components::color_picker::color_picker_04::ColorPicker04;
+use crate::components::color_picker::color_picker_05::ColorPicker05;
+use crate::components::color_picker::color_picker_06::ColorPicker06;
+use crate::components::color_picker::color_picker_07::ColorPicker07;
+use crate::components::color_picker::color_picker_08::ColorPicker08;
+use crate::components::command_palette::command_palette_01::CommandPalette01;
+use crate::components::command_palette::command_palette_02::CommandPalette02;
+use crate::components::command_palette::command_palette_03::CommandPalette03;
+use crate::components::command_palette::command_palette_04::CommandPalette04;
+use crate::components::command_palette::command_palette_05::CommandPalette05;
+use crate::components::command_palette::command_palette_06::CommandPalette06;
 use crate::components::comment::comment_01::Comment01;
 use crate::components::comment::comment_02::Comment02;
 use crate::components::comment::comment_03::Comment03;
@@ -293,6 +411,38 @@ use crate::components::comment::comment_05::Comment05;
 use crate::components::comment::comment_06::Comment06;
 use crate::components::comment::comment_07::Comment07;
 use crate::components::comment::comment_08::Comment08;
+use crate::components::context_menu::context_menu_01::ContextMenu01;
+use crate::components::context_menu::context_menu_02::ContextMenu02;
+use crate::components::context_menu::context_menu_03::ContextMenu03;
+use crate::components::context_menu::context_menu_04::ContextMenu04;
+use crate::components::crypto::crypto_01::Crypto01;
+use crate::components::crypto::crypto_02::Crypto02;
+use crate::components::crypto::crypto_03::Crypto03;
+use crate::components::crypto::crypto_04::Crypto04;
+use crate::components::crypto::crypto_05::Crypto05;
+use crate::components::crypto::crypto_06::Crypto06;
+use crate::components::crypto::crypto_07::Crypto07;
+use crate::components::crypto::crypto_08::Crypto08;
+use crate::components::crypto::crypto_09::Crypto09;
+use crate::components::crypto::crypto_10::Crypto10;
+use crate::components::crypto::crypto_11::Crypto11;
+use crate::components::crypto::crypto_12::Crypto12;
+use crate::components::crypto::crypto_13::Crypto13;
+use crate::components::crypto::crypto_14::Crypto14;
+use crate::components::crypto::crypto_15::Crypto15;
+use crate::components::crypto::crypto_16::Crypto16;
+use crate::components::crypto::crypto_17::Crypto17;
+use crate::components::crypto::crypto_18::Crypto18;
+use crate::components::crypto::crypto_19::Crypto19;
+use crate::components::crypto::crypto_20::Crypto20;
+use crate::components::data_grid::data_grid_01::DataGrid01;
+use crate::components::data_grid::data_grid_02::DataGrid02;
+use crate::components::data_grid::data_grid_03::DataGrid03;
+use crate::components::data_grid::data_grid_04::DataGrid04;
+use crate::components::data_grid::data_grid_05::DataGrid05;
+use crate::components::data_grid::data_grid_06::DataGrid06;
+use crate::components::data_grid::data_grid_07::DataGrid07;
+use crate::components::data_grid::data_grid_08::DataGrid08;
 use crate::components::dialog::dialog_01::Dialog01;
 use crate::components::dialog::dialog_02::Dialog02;
 use crate::components::dialog::dialog_03::Dialog03;
@@ -314,6 +464,18 @@ use crate::components::dialog::dialog_18::Dialog18;
 use crate::components::dialog::dialog_19::Dialog19;
 use crate::components::dialog::dialog_20::Dialog20;
 use crate::components::dialog::dialog_21::Dialog21;
+use crate::components::diff_viewer::diff_viewer_01::DiffViewer01;
+use crate::components::diff_viewer::diff_viewer_02::DiffViewer02;
+use crate::components::diff_viewer::diff_viewer_03::DiffViewer03;
+use crate::components::diff_viewer::diff_viewer_04::DiffViewer04;
+use crate::components::dock::dock_01::Dock01;
+use crate::components::dock::dock_02::Dock02;
+use crate::components::dock::dock_03::Dock03;
+use crate::components::dock::dock_04::Dock04;
+use crate::components::drawer::drawer_01::Drawer01;
+use crate::components::drawer::drawer_02::Drawer02;
+use crate::components::drawer::drawer_03::Drawer03;
+use crate::components::drawer::drawer_04::Drawer04;
 use crate::components::dropdown::dropdown_01::Dropdown01;
 use crate::components::dropdown::dropdown_02::Dropdown02;
 use crate::components::dropdown::dropdown_03::Dropdown03;
@@ -329,11 +491,23 @@ use crate::components::dropdown::dropdown_12::Dropdown12;
 use crate::components::dropdown::dropdown_13::Dropdown13;
 use crate::components::dropdown::dropdown_14::Dropdown14;
 use crate::components::dropdown::dropdown_15::Dropdown15;
+use crate::components::editor::editor_01::Editor01;
+use crate::components::editor::editor_02::Editor02;
+use crate::components::editor::editor_03::Editor03;
+use crate::components::editor::editor_04::Editor04;
+use crate::components::editor::editor_05::Editor05;
+use crate::components::editor::editor_06::Editor06;
+use crate::components::editor::editor_07::Editor07;
+use crate::components::editor::editor_08::Editor08;
 use crate::components::effect::effect_01::Effect01;
 use crate::components::effect::effect_02::Effect02;
 use crate::components::effect::effect_03::Effect03;
 use crate::components::effect::effect_04::Effect04;
 use crate::components::effect::effect_05::Effect05;
+use crate::components::emoji_picker::emoji_picker_01::EmojiPicker01;
+use crate::components::emoji_picker::emoji_picker_02::EmojiPicker02;
+use crate::components::emoji_picker::emoji_picker_03::EmojiPicker03;
+use crate::components::emoji_picker::emoji_picker_04::EmojiPicker04;
 use crate::components::event_calendar::event_calendar_01::EventCalendar01;
 use crate::components::event_calendar::event_calendar_02::EventCalendar02;
 use crate::components::event_calendar::event_calendar_03::EventCalendar03;
@@ -356,6 +530,10 @@ use crate::components::file_upload::file_upload_12::FileUpload12;
 use crate::components::file_upload::file_upload_13::FileUpload13;
 use crate::components::file_upload::file_upload_14::FileUpload14;
 use crate::components::file_upload::file_upload_15::FileUpload15;
+use crate::components::gantt::gantt_01::Gantt01;
+use crate::components::gantt::gantt_02::Gantt02;
+use crate::components::gantt::gantt_03::Gantt03;
+use crate::components::gantt::gantt_04::Gantt04;
 use crate::components::illustration::illustration_01::Illustration01;
 use crate::components::illustration::illustration_02::Illustration02;
 use crate::components::illustration::illustration_03::Illustration03;
@@ -445,6 +623,14 @@ use crate::components::input::input_63::Input63;
 use crate::components::input::input_64::Input64;
 use crate::components::input::input_65::Input65;
 use crate::components::input::input_66::Input66;
+use crate::components::kanban::kanban_01::Kanban01;
+use crate::components::kanban::kanban_02::Kanban02;
+use crate::components::kanban::kanban_03::Kanban03;
+use crate::components::kanban::kanban_04::Kanban04;
+use crate::components::kanban::kanban_05::Kanban05;
+use crate::components::kanban::kanban_06::Kanban06;
+use crate::components::kanban::kanban_07::Kanban07;
+use crate::components::kanban::kanban_08::Kanban08;
 use crate::components::loading::loading_01::Loading01;
 use crate::components::loading::loading_02::Loading02;
 use crate::components::loading::loading_03::Loading03;
@@ -452,6 +638,10 @@ use crate::components::loading::loading_04::Loading04;
 use crate::components::loading::loading_05::Loading05;
 use crate::components::loading::loading_06::Loading06;
 use crate::components::loading::loading_07::Loading07;
+use crate::components::menubar::menubar_01::Menubar01;
+use crate::components::menubar::menubar_02::Menubar02;
+use crate::components::menubar::menubar_03::Menubar03;
+use crate::components::menubar::menubar_04::Menubar04;
 use crate::components::modal::modal_01::Modal01;
 use crate::components::modal::modal_02::Modal02;
 use crate::components::modal::modal_03::Modal03;
@@ -486,6 +676,16 @@ use crate::components::navbar::navbar_17::Navbar17;
 use crate::components::navbar::navbar_18::Navbar18;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::navbar::navbar_20::Navbar20;
+use crate::components::notes::notes_01::Notes01;
+use crate::components::notes::notes_02::Notes02;
+use crate::components::notes::notes_03::Notes03;
+use crate::components::notes::notes_04::Notes04;
+use crate::components::notes::notes_05::Notes05;
+use crate::components::notes::notes_06::Notes06;
+use crate::components::notes::notes_07::Notes07;
+use crate::components::notes::notes_08::Notes08;
+use crate::components::notes::notes_09::Notes09;
+use crate::components::notes::notes_10::Notes10;
 use crate::components::notification::notification_01::Notification01;
 use crate::components::notification::notification_02::Notification02;
 use crate::components::notification::notification_03::Notification03;
@@ -516,6 +716,10 @@ use crate::components::notification::notification_27::Notification27;
 use crate::components::notification::notification_28::Notification28;
 use crate::components::notification::notification_29::Notification29;
 use crate::components::notification::notification_30::Notification30;
+use crate::components::number_field::number_field_01::NumberField01;
+use crate::components::number_field::number_field_02::NumberField02;
+use crate::components::number_field::number_field_03::NumberField03;
+use crate::components::number_field::number_field_04::NumberField04;
 use crate::components::pagination::pagination_01::Pagination01;
 use crate::components::pagination::pagination_02::Pagination02;
 use crate::components::pagination::pagination_03::Pagination03;
@@ -528,6 +732,20 @@ use crate::components::pagination::pagination_09::Pagination09;
 use crate::components::pagination::pagination_10::Pagination10;
 use crate::components::pagination::pagination_11::Pagination11;
 use crate::components::pagination::pagination_12::Pagination12;
+use crate::components::payment::payment_01::Payment01;
+use crate::components::payment::payment_02::Payment02;
+use crate::components::payment::payment_03::Payment03;
+use crate::components::payment::payment_04::Payment04;
+use crate::components::payment::payment_05::Payment05;
+use crate::components::payment::payment_06::Payment06;
+use crate::components::payment::payment_07::Payment07;
+use crate::components::payment::payment_08::Payment08;
+use crate::components::payment::payment_09::Payment09;
+use crate::components::payment::payment_10::Payment10;
+use crate::components::phone_input::phone_input_01::PhoneInput01;
+use crate::components::phone_input::phone_input_02::PhoneInput02;
+use crate::components::phone_input::phone_input_03::PhoneInput03;
+use crate::components::phone_input::phone_input_04::PhoneInput04;
 use crate::components::popover::popover_01::Popover01;
 use crate::components::popover::popover_02::Popover02;
 use crate::components::popover::popover_03::Popover03;
@@ -551,6 +769,16 @@ use crate::components::prompt::prompt_10::Prompt10;
 use crate::components::prompt::prompt_11::Prompt11;
 use crate::components::prompt::prompt_12::Prompt12;
 use crate::components::prompt::prompt_13::Prompt13;
+use crate::components::query_builder::query_builder_01::QueryBuilder01;
+use crate::components::query_builder::query_builder_02::QueryBuilder02;
+use crate::components::query_builder::query_builder_03::QueryBuilder03;
+use crate::components::query_builder::query_builder_04::QueryBuilder04;
+use crate::components::questionnaire::questionnaire_01::Questionnaire01;
+use crate::components::questionnaire::questionnaire_02::Questionnaire02;
+use crate::components::questionnaire::questionnaire_03::Questionnaire03;
+use crate::components::questionnaire::questionnaire_04::Questionnaire04;
+use crate::components::questionnaire::questionnaire_05::Questionnaire05;
+use crate::components::questionnaire::questionnaire_06::Questionnaire06;
 use crate::components::radio::radio_01::Radio01;
 use crate::components::radio::radio_02::Radio02;
 use crate::components::radio::radio_03::Radio03;
@@ -571,6 +799,14 @@ use crate::components::radio::radio_17::Radio17;
 use crate::components::radio::radio_18::Radio18;
 use crate::components::radio::radio_19::Radio19;
 use crate::components::radio::radio_20::Radio20;
+use crate::components::rating::rating_01::Rating01;
+use crate::components::rating::rating_02::Rating02;
+use crate::components::rating::rating_03::Rating03;
+use crate::components::rating::rating_04::Rating04;
+use crate::components::resizable::resizable_01::Resizable01;
+use crate::components::resizable::resizable_02::Resizable02;
+use crate::components::resizable::resizable_03::Resizable03;
+use crate::components::resizable::resizable_04::Resizable04;
 use crate::components::review::review_01::Review01;
 use crate::components::review::review_02::Review02;
 use crate::components::review::review_03::Review03;
@@ -602,6 +838,10 @@ use crate::components::run::run_11::Run11;
 use crate::components::run::run_12::Run12;
 use crate::components::run::run_13::Run13;
 use crate::components::run::run_14::Run14;
+use crate::components::scrollspy::scrollspy_01::Scrollspy01;
+use crate::components::scrollspy::scrollspy_02::Scrollspy02;
+use crate::components::scrollspy::scrollspy_03::Scrollspy03;
+use crate::components::scrollspy::scrollspy_04::Scrollspy04;
 use crate::components::select::select_01::Select01;
 use crate::components::select::select_02::Select02;
 use crate::components::select::select_03::Select03;
@@ -655,6 +895,26 @@ use crate::components::select::select_50::Select50;
 use crate::components::select::select_51::Select51;
 use crate::components::select::select_52::Select52;
 use crate::components::select::select_53::Select53;
+use crate::components::sidebar::sidebar_01::Sidebar01;
+use crate::components::sidebar::sidebar_02::Sidebar02;
+use crate::components::sidebar::sidebar_03::Sidebar03;
+use crate::components::sidebar::sidebar_04::Sidebar04;
+use crate::components::sidebar::sidebar_05::Sidebar05;
+use crate::components::sidebar::sidebar_06::Sidebar06;
+use crate::components::sidebar::sidebar_07::Sidebar07;
+use crate::components::sidebar::sidebar_08::Sidebar08;
+use crate::components::sidebar::sidebar_09::Sidebar09;
+use crate::components::sidebar::sidebar_10::Sidebar10;
+use crate::components::sidebar::sidebar_11::Sidebar11;
+use crate::components::sidebar::sidebar_12::Sidebar12;
+use crate::components::sidebar::sidebar_13::Sidebar13;
+use crate::components::sidebar::sidebar_14::Sidebar14;
+use crate::components::sidebar::sidebar_15::Sidebar15;
+use crate::components::sidebar::sidebar_16::Sidebar16;
+use crate::components::signature::signature_01::Signature01;
+use crate::components::signature::signature_02::Signature02;
+use crate::components::signature::signature_03::Signature03;
+use crate::components::signature::signature_04::Signature04;
 use crate::components::slider::slider_01::Slider01;
 use crate::components::slider::slider_02::Slider02;
 use crate::components::slider::slider_03::Slider03;
@@ -682,6 +942,10 @@ use crate::components::slider::slider_24::Slider24;
 use crate::components::slider::slider_25::Slider25;
 use crate::components::slider::slider_26::Slider26;
 use crate::components::slider::slider_27::Slider27;
+use crate::components::sortable::sortable_01::Sortable01;
+use crate::components::sortable::sortable_02::Sortable02;
+use crate::components::sortable::sortable_03::Sortable03;
+use crate::components::sortable::sortable_04::Sortable04;
 use crate::components::stepper::stepper_01::Stepper01;
 use crate::components::stepper::stepper_02::Stepper02;
 use crate::components::stepper::stepper_03::Stepper03;
@@ -764,6 +1028,10 @@ use crate::components::tabs::tabs_17::Tabs17;
 use crate::components::tabs::tabs_18::Tabs18;
 use crate::components::tabs::tabs_19::Tabs19;
 use crate::components::tabs::tabs_20::Tabs20;
+use crate::components::tags_input::tags_input_01::TagsInput01;
+use crate::components::tags_input::tags_input_02::TagsInput02;
+use crate::components::tags_input::tags_input_03::TagsInput03;
+use crate::components::tags_input::tags_input_04::TagsInput04;
 use crate::components::teams::teams_01::Teams01;
 use crate::components::teams::teams_02::Teams02;
 use crate::components::teams::teams_03::Teams03;
@@ -799,6 +1067,10 @@ use crate::components::textarea::textarea_17::Textarea17;
 use crate::components::textarea::textarea_18::Textarea18;
 use crate::components::textarea::textarea_19::Textarea19;
 use crate::components::textarea::textarea_20::Textarea20;
+use crate::components::time_picker::time_picker_01::TimePicker01;
+use crate::components::time_picker::time_picker_02::TimePicker02;
+use crate::components::time_picker::time_picker_03::TimePicker03;
+use crate::components::time_picker::time_picker_04::TimePicker04;
 use crate::components::timeline::timeline_01::Timeline01;
 use crate::components::timeline::timeline_02::Timeline02;
 use crate::components::timeline::timeline_03::Timeline03;
@@ -823,6 +1095,38 @@ use crate::components::tooltip::tooltip_09::Tooltip09;
 use crate::components::tooltip::tooltip_10::Tooltip10;
 use crate::components::tooltip::tooltip_11::Tooltip11;
 use crate::components::tooltip::tooltip_12::Tooltip12;
+use crate::components::tour::tour_01::Tour01;
+use crate::components::tour::tour_02::Tour02;
+use crate::components::tour::tour_03::Tour03;
+use crate::components::tour::tour_04::Tour04;
+use crate::components::trace::trace_01::Trace01;
+use crate::components::trace::trace_02::Trace02;
+use crate::components::trace::trace_03::Trace03;
+use crate::components::trace::trace_04::Trace04;
+use crate::components::trace::trace_05::Trace05;
+use crate::components::trace::trace_06::Trace06;
+use crate::components::trading::trading_01::Trading01;
+use crate::components::trading::trading_02::Trading02;
+use crate::components::trading::trading_03::Trading03;
+use crate::components::trading::trading_04::Trading04;
+use crate::components::trading::trading_05::Trading05;
+use crate::components::trading::trading_06::Trading06;
+use crate::components::trading::trading_07::Trading07;
+use crate::components::trading::trading_08::Trading08;
+use crate::components::trading::trading_09::Trading09;
+use crate::components::trading::trading_10::Trading10;
+use crate::components::trading::trading_11::Trading11;
+use crate::components::trading::trading_12::Trading12;
+use crate::components::trading::trading_13::Trading13;
+use crate::components::trading::trading_14::Trading14;
+use crate::components::trading::trading_15::Trading15;
+use crate::components::trading::trading_16::Trading16;
+use crate::components::trading::trading_17::Trading17;
+use crate::components::trading::trading_18::Trading18;
+use crate::components::trading::trading_19::Trading19;
+use crate::components::trading::trading_20::Trading20;
+use crate::components::trading::trading_21::Trading21;
+use crate::components::trading::trading_22::Trading22;
 use crate::components::tree::tree_01::Tree01;
 use crate::components::tree::tree_02::Tree02;
 use crate::components::tree::tree_03::Tree03;
@@ -838,11 +1142,41 @@ use crate::components::tree::tree_12::Tree12;
 use crate::components::tree::tree_13::Tree13;
 use crate::components::tree::tree_14::Tree14;
 use crate::components::tree::tree_15::Tree15;
+use crate::components::user_menu::user_menu_01::UserMenu01;
+use crate::components::user_menu::user_menu_02::UserMenu02;
+use crate::components::user_menu::user_menu_03::UserMenu03;
+use crate::components::user_menu::user_menu_04::UserMenu04;
+use crate::components::user_menu::user_menu_05::UserMenu05;
+use crate::components::user_menu::user_menu_06::UserMenu06;
+use crate::components::user_menu::user_menu_07::UserMenu07;
+use crate::components::user_menu::user_menu_08::UserMenu08;
+use crate::components::user_menu::user_menu_09::UserMenu09;
+use crate::components::user_menu::user_menu_10::UserMenu10;
+use crate::components::user_menu::user_menu_11::UserMenu11;
+use crate::components::user_menu::user_menu_12::UserMenu12;
+use crate::components::video_player::video_player_01::VideoPlayer01;
+use crate::components::video_player::video_player_02::VideoPlayer02;
+use crate::components::video_player::video_player_03::VideoPlayer03;
+use crate::components::video_player::video_player_04::VideoPlayer04;
+use crate::components::video_player::video_player_05::VideoPlayer05;
+use crate::components::video_player::video_player_06::VideoPlayer06;
+use crate::components::video_player::video_player_07::VideoPlayer07;
+use crate::components::video_player::video_player_08::VideoPlayer08;
+use crate::components::video_player::video_player_09::VideoPlayer09;
+use crate::components::video_player::video_player_10::VideoPlayer10;
 use crate::components::voice::voice_01::Voice01;
 use crate::components::voice::voice_02::Voice02;
 use crate::components::voice::voice_03::Voice03;
 use crate::components::voice::voice_04::Voice04;
 use crate::components::voice::voice_05::Voice05;
+use crate::components::workspace_switcher::workspace_switcher_01::WorkspaceSwitcher01;
+use crate::components::workspace_switcher::workspace_switcher_02::WorkspaceSwitcher02;
+use crate::components::workspace_switcher::workspace_switcher_03::WorkspaceSwitcher03;
+use crate::components::workspace_switcher::workspace_switcher_04::WorkspaceSwitcher04;
+use crate::components::workspace_switcher::workspace_switcher_05::WorkspaceSwitcher05;
+use crate::components::workspace_switcher::workspace_switcher_06::WorkspaceSwitcher06;
+use crate::components::workspace_switcher::workspace_switcher_07::WorkspaceSwitcher07;
+use crate::components::workspace_switcher::workspace_switcher_08::WorkspaceSwitcher08;
 use crate::kit::PreviewWidth;
 
 #[rustfmt::skip]
@@ -7583,6 +7917,2678 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         width: PreviewWidth::Wide,
         demo: voice_05,
     },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-01",
+        title: "Prompt playground",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_01,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-02",
+        title: "Compare models",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_02,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-03",
+        title: "Prompt versions",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_03,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-04",
+        title: "Label the examples",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_04,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-05",
+        title: "Evaluation run",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_05,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-06",
+        title: "Fine-tune job",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_06,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-07",
+        title: "Picture variations",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_07,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-08",
+        title: "Repaint a picture",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_08,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-09",
+        title: "Read a text aloud",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_09,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-10",
+        title: "Correct the speakers",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_10,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-11",
+        title: "Retrieval inspector",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_11,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-12",
+        title: "Token counter",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_12,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-13",
+        title: "System prompt builder",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_13,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-14",
+        title: "Guardrails with a test",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_14,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-15",
+        title: "Usage and budget",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_15,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-16",
+        title: "Model router",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_16,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-17",
+        title: "Shape of the reply",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_17,
+    },
+    ComponentPage {
+        category: "ai-studio",
+        category_name: "AI studio",
+        name: "ai-studio-18",
+        title: "Live log",
+        width: PreviewWidth::Wide,
+        demo: ai_studio_18,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-01",
+        title: "Assistant that folds away",
+        width: PreviewWidth::Wide,
+        demo: assistant_01,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-02",
+        title: "Suggestions for the page",
+        width: PreviewWidth::Compact,
+        demo: assistant_02,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-03",
+        title: "Meeting notes",
+        width: PreviewWidth::Wide,
+        demo: assistant_03,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-04",
+        title: "Email draft",
+        width: PreviewWidth::Wide,
+        demo: assistant_04,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-05",
+        title: "Form from a sentence",
+        width: PreviewWidth::Wide,
+        demo: assistant_05,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-06",
+        title: "Ask the table",
+        width: PreviewWidth::Wide,
+        demo: assistant_06,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-07",
+        title: "Find a time",
+        width: PreviewWidth::Wide,
+        demo: assistant_07,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-08",
+        title: "What it remembers",
+        width: PreviewWidth::Wide,
+        demo: assistant_08,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-09",
+        title: "Ask a document",
+        width: PreviewWidth::Wide,
+        demo: assistant_09,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-10",
+        title: "Homes in the chat",
+        width: PreviewWidth::Wide,
+        demo: assistant_10,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-11",
+        title: "Permission in the chat",
+        width: PreviewWidth::Wide,
+        demo: assistant_11,
+    },
+    ComponentPage {
+        category: "assistant",
+        category_name: "Assistant",
+        name: "assistant-12",
+        title: "Hand over to a person",
+        width: PreviewWidth::Compact,
+        demo: assistant_12,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-01",
+        title: "Compact player card",
+        width: PreviewWidth::Compact,
+        demo: audio_player_01,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-02",
+        title: "Waveform track",
+        width: PreviewWidth::Wide,
+        demo: audio_player_02,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-03",
+        title: "Album with track list",
+        width: PreviewWidth::Wide,
+        demo: audio_player_03,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-04",
+        title: "Docked mini player",
+        width: PreviewWidth::Compact,
+        demo: audio_player_04,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-05",
+        title: "Podcast with chapters",
+        width: PreviewWidth::Compact,
+        demo: audio_player_05,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-06",
+        title: "Reorderable queue",
+        width: PreviewWidth::Compact,
+        demo: audio_player_06,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-07",
+        title: "Synced lyrics",
+        width: PreviewWidth::Compact,
+        demo: audio_player_07,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-08",
+        title: "Voice message bubbles",
+        width: PreviewWidth::Compact,
+        demo: audio_player_08,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-09",
+        title: "Mix comparison",
+        width: PreviewWidth::Wide,
+        demo: audio_player_09,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-10",
+        title: "Voice recorder",
+        width: PreviewWidth::Compact,
+        demo: audio_player_10,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-11",
+        title: "Sleep timer",
+        width: PreviewWidth::Compact,
+        demo: audio_player_11,
+    },
+    ComponentPage {
+        category: "audio-player",
+        category_name: "Audio player",
+        name: "audio-player-12",
+        title: "Equaliser with presets",
+        width: PreviewWidth::Compact,
+        demo: audio_player_12,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-01",
+        title: "Sign in",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_01,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-02",
+        title: "Password for a known email",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_02,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-03",
+        title: "Sign up with password rules",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_03,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-04",
+        title: "Email code",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_04,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-05",
+        title: "Magic link",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_05,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-06",
+        title: "Passkey creation",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_06,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-07",
+        title: "One tap prompt",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_07,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-08",
+        title: "Account chooser",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_08,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-09",
+        title: "Single sign-on by domain",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_09,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-10",
+        title: "Single sign-on required",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_10,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-11",
+        title: "Forgot password",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_11,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-12",
+        title: "New password",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_12,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-13",
+        title: "Two-factor set-up",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_13,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-14",
+        title: "Backup codes",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_14,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-15",
+        title: "Two-factor challenge",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_15,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-16",
+        title: "Phone sign in",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_16,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-17",
+        title: "Connect a device",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_17,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-18",
+        title: "App permissions",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_18,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-19",
+        title: "Waitlist",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_19,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-20",
+        title: "Session expired",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_20,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-21",
+        title: "Account locked",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_21,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-22",
+        title: "Confirm it is you",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_22,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-23",
+        title: "Wallet sign in",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_23,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-24",
+        title: "Hold to verify",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_24,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-25",
+        title: "Create an organisation",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_25,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-26",
+        title: "Choose an organisation",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_26,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-27",
+        title: "Accept an invitation",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_27,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-28",
+        title: "Invite by email list",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_28,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-29",
+        title: "Members table",
+        width: PreviewWidth::Full,
+        demo: auth_kit_29,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-30",
+        title: "Roles and permissions",
+        width: PreviewWidth::Full,
+        demo: auth_kit_30,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-31",
+        title: "User profile panel",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_31,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-32",
+        title: "Passkeys manager",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_32,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-33",
+        title: "Active devices",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_33,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-34",
+        title: "Change password",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_34,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-35",
+        title: "Delete account",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_35,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-36",
+        title: "Connected accounts",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_36,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-37",
+        title: "Domain verification",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_37,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-38",
+        title: "Single sign-on set-up",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_38,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-39",
+        title: "Directory sync",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_39,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-40",
+        title: "API keys",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_40,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-41",
+        title: "Audit log",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_41,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-42",
+        title: "Impersonation banner",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_42,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-43",
+        title: "Two-factor policy",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_43,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-44",
+        title: "Verify email banner",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_44,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-45",
+        title: "Complete your profile",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_45,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-46",
+        title: "Request workspace access",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_46,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-47",
+        title: "Security overview",
+        width: PreviewWidth::Wide,
+        demo: auth_kit_47,
+    },
+    ComponentPage {
+        category: "auth-kit",
+        category_name: "Auth kit",
+        name: "auth-kit-48",
+        title: "New sign in notice",
+        width: PreviewWidth::Compact,
+        demo: auth_kit_48,
+    },
+    ComponentPage {
+        category: "avatar-generator",
+        category_name: "Avatar generator",
+        name: "avatar-generator-01",
+        title: "Style and seed",
+        width: PreviewWidth::Compact,
+        demo: avatar_generator_01,
+    },
+    ComponentPage {
+        category: "avatar-generator",
+        category_name: "Avatar generator",
+        name: "avatar-generator-02",
+        title: "Face builder",
+        width: PreviewWidth::Wide,
+        demo: avatar_generator_02,
+    },
+    ComponentPage {
+        category: "avatar-generator",
+        category_name: "Avatar generator",
+        name: "avatar-generator-03",
+        title: "Team set from names",
+        width: PreviewWidth::Full,
+        demo: avatar_generator_03,
+    },
+    ComponentPage {
+        category: "avatar-generator",
+        category_name: "Avatar generator",
+        name: "avatar-generator-04",
+        title: "Palette choice",
+        width: PreviewWidth::Wide,
+        demo: avatar_generator_04,
+    },
+    ComponentPage {
+        category: "avatar-generator",
+        category_name: "Avatar generator",
+        name: "avatar-generator-05",
+        title: "Export as SVG",
+        width: PreviewWidth::Compact,
+        demo: avatar_generator_05,
+    },
+    ComponentPage {
+        category: "avatar-generator",
+        category_name: "Avatar generator",
+        name: "avatar-generator-06",
+        title: "Avatar in a profile form",
+        width: PreviewWidth::Compact,
+        demo: avatar_generator_06,
+    },
+    ComponentPage {
+        category: "carousel",
+        category_name: "Carousel",
+        name: "carousel-01",
+        title: "Photos of a stay",
+        width: PreviewWidth::Compact,
+        demo: carousel_01,
+    },
+    ComponentPage {
+        category: "carousel",
+        category_name: "Carousel",
+        name: "carousel-02",
+        title: "Steps with timers",
+        width: PreviewWidth::Compact,
+        demo: carousel_02,
+    },
+    ComponentPage {
+        category: "carousel",
+        category_name: "Carousel",
+        name: "carousel-03",
+        title: "Days of the week",
+        width: PreviewWidth::Wide,
+        demo: carousel_03,
+    },
+    ComponentPage {
+        category: "carousel",
+        category_name: "Carousel",
+        name: "carousel-04",
+        title: "Three questions",
+        width: PreviewWidth::Compact,
+        demo: carousel_04,
+    },
+    ComponentPage {
+        category: "cascader",
+        category_name: "Cascader",
+        name: "cascader-01",
+        title: "Columns in a popover",
+        width: PreviewWidth::Compact,
+        demo: cascader_01,
+    },
+    ComponentPage {
+        category: "cascader",
+        category_name: "Cascader",
+        name: "cascader-02",
+        title: "Search by path",
+        width: PreviewWidth::Compact,
+        demo: cascader_02,
+    },
+    ComponentPage {
+        category: "cascader",
+        category_name: "Cascader",
+        name: "cascader-03",
+        title: "Several at once",
+        width: PreviewWidth::Wide,
+        demo: cascader_03,
+    },
+    ComponentPage {
+        category: "cascader",
+        category_name: "Cascader",
+        name: "cascader-04",
+        title: "One panel that loads",
+        width: PreviewWidth::Compact,
+        demo: cascader_04,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-01",
+        title: "Color field",
+        width: PreviewWidth::Compact,
+        demo: color_picker_01,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-02",
+        title: "Swatches by family",
+        width: PreviewWidth::Compact,
+        demo: color_picker_02,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-03",
+        title: "Full panel",
+        width: PreviewWidth::Compact,
+        demo: color_picker_03,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-04",
+        title: "Gradient builder",
+        width: PreviewWidth::Wide,
+        demo: color_picker_04,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-05",
+        title: "Palette from one color",
+        width: PreviewWidth::Full,
+        demo: color_picker_05,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-06",
+        title: "Theme tokens",
+        width: PreviewWidth::Wide,
+        demo: color_picker_06,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-07",
+        title: "Recent and kept colors",
+        width: PreviewWidth::Wide,
+        demo: color_picker_07,
+    },
+    ComponentPage {
+        category: "color-picker",
+        category_name: "Color picker",
+        name: "color-picker-08",
+        title: "Contrast checker",
+        width: PreviewWidth::Compact,
+        demo: color_picker_08,
+    },
+    ComponentPage {
+        category: "command-palette",
+        category_name: "Command palette",
+        name: "command-palette-01",
+        title: "Actions with shortcuts",
+        width: PreviewWidth::Compact,
+        demo: command_palette_01,
+    },
+    ComponentPage {
+        category: "command-palette",
+        category_name: "Command palette",
+        name: "command-palette-02",
+        title: "Nested pages",
+        width: PreviewWidth::Compact,
+        demo: command_palette_02,
+    },
+    ComponentPage {
+        category: "command-palette",
+        category_name: "Command palette",
+        name: "command-palette-03",
+        title: "Recent and pinned",
+        width: PreviewWidth::Wide,
+        demo: command_palette_03,
+    },
+    ComponentPage {
+        category: "command-palette",
+        category_name: "Command palette",
+        name: "command-palette-04",
+        title: "Results with a preview",
+        width: PreviewWidth::Wide,
+        demo: command_palette_04,
+    },
+    ComponentPage {
+        category: "command-palette",
+        category_name: "Command palette",
+        name: "command-palette-05",
+        title: "Search or ask",
+        width: PreviewWidth::Wide,
+        demo: command_palette_05,
+    },
+    ComponentPage {
+        category: "command-palette",
+        category_name: "Command palette",
+        name: "command-palette-06",
+        title: "Inside a page",
+        width: PreviewWidth::Wide,
+        demo: command_palette_06,
+    },
+    ComponentPage {
+        category: "context-menu",
+        category_name: "Context menu",
+        name: "context-menu-01",
+        title: "Files of a project",
+        width: PreviewWidth::Compact,
+        demo: context_menu_01,
+    },
+    ComponentPage {
+        category: "context-menu",
+        category_name: "Context menu",
+        name: "context-menu-02",
+        title: "Floor plan view",
+        width: PreviewWidth::Wide,
+        demo: context_menu_02,
+    },
+    ComponentPage {
+        category: "context-menu",
+        category_name: "Context menu",
+        name: "context-menu-03",
+        title: "Chat messages",
+        width: PreviewWidth::Compact,
+        demo: context_menu_03,
+    },
+    ComponentPage {
+        category: "context-menu",
+        category_name: "Context menu",
+        name: "context-menu-04",
+        title: "Shift planner",
+        width: PreviewWidth::Compact,
+        demo: context_menu_04,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-01",
+        title: "Connect a wallet",
+        width: PreviewWidth::Compact,
+        demo: crypto_01,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-02",
+        title: "Balance card",
+        width: PreviewWidth::Compact,
+        demo: crypto_02,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-03",
+        title: "Token list",
+        width: PreviewWidth::Compact,
+        demo: crypto_03,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-04",
+        title: "Send in steps",
+        width: PreviewWidth::Compact,
+        demo: crypto_04,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-05",
+        title: "Receive tokens",
+        width: PreviewWidth::Compact,
+        demo: crypto_05,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-06",
+        title: "Token swap",
+        width: PreviewWidth::Compact,
+        demo: crypto_06,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-07",
+        title: "Transaction review",
+        width: PreviewWidth::Compact,
+        demo: crypto_07,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-08",
+        title: "Transaction tracker",
+        width: PreviewWidth::Compact,
+        demo: crypto_08,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-09",
+        title: "Activity by day",
+        width: PreviewWidth::Compact,
+        demo: crypto_09,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-10",
+        title: "Network switcher",
+        width: PreviewWidth::Compact,
+        demo: crypto_10,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-11",
+        title: "Network bridge",
+        width: PreviewWidth::Compact,
+        demo: crypto_11,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-12",
+        title: "Staking form",
+        width: PreviewWidth::Compact,
+        demo: crypto_12,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-13",
+        title: "Collectibles gallery",
+        width: PreviewWidth::Wide,
+        demo: crypto_13,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-14",
+        title: "Recovery phrase",
+        width: PreviewWidth::Compact,
+        demo: crypto_14,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-15",
+        title: "App permissions",
+        width: PreviewWidth::Compact,
+        demo: crypto_15,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-16",
+        title: "Network fees",
+        width: PreviewWidth::Compact,
+        demo: crypto_16,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-17",
+        title: "Shared approval",
+        width: PreviewWidth::Compact,
+        demo: crypto_17,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-18",
+        title: "Address book",
+        width: PreviewWidth::Compact,
+        demo: crypto_18,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-19",
+        title: "Portfolio by network",
+        width: PreviewWidth::Compact,
+        demo: crypto_19,
+    },
+    ComponentPage {
+        category: "crypto",
+        category_name: "Crypto",
+        name: "crypto-20",
+        title: "Risky signature",
+        width: PreviewWidth::Compact,
+        demo: crypto_20,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-01",
+        title: "Sort and resize",
+        width: PreviewWidth::Full,
+        demo: data_grid_01,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-02",
+        title: "Pinned column",
+        width: PreviewWidth::Full,
+        demo: data_grid_02,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-03",
+        title: "Selection and bulk actions",
+        width: PreviewWidth::Full,
+        demo: data_grid_03,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-04",
+        title: "Inline cell editing",
+        width: PreviewWidth::Full,
+        demo: data_grid_04,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-05",
+        title: "Groups with totals",
+        width: PreviewWidth::Full,
+        demo: data_grid_05,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-06",
+        title: "Columns shown and ordered",
+        width: PreviewWidth::Full,
+        demo: data_grid_06,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-07",
+        title: "Filters as chips",
+        width: PreviewWidth::Full,
+        demo: data_grid_07,
+    },
+    ComponentPage {
+        category: "data-grid",
+        category_name: "Data grid",
+        name: "data-grid-08",
+        title: "Long list by window",
+        width: PreviewWidth::Full,
+        demo: data_grid_08,
+    },
+    ComponentPage {
+        category: "diff-viewer",
+        category_name: "Diff viewer",
+        name: "diff-viewer-01",
+        title: "Side by side",
+        width: PreviewWidth::Full,
+        demo: diff_viewer_01,
+    },
+    ComponentPage {
+        category: "diff-viewer",
+        category_name: "Diff viewer",
+        name: "diff-viewer-02",
+        title: "One column",
+        width: PreviewWidth::Wide,
+        demo: diff_viewer_02,
+    },
+    ComponentPage {
+        category: "diff-viewer",
+        category_name: "Diff viewer",
+        name: "diff-viewer-03",
+        title: "Word by word",
+        width: PreviewWidth::Wide,
+        demo: diff_viewer_03,
+    },
+    ComponentPage {
+        category: "diff-viewer",
+        category_name: "Diff viewer",
+        name: "diff-viewer-04",
+        title: "Files with comments",
+        width: PreviewWidth::Full,
+        demo: diff_viewer_04,
+    },
+    ComponentPage {
+        category: "dock",
+        category_name: "Dock",
+        name: "dock-01",
+        title: "Magnifying dock",
+        width: PreviewWidth::Wide,
+        demo: dock_01,
+    },
+    ComponentPage {
+        category: "dock",
+        category_name: "Dock",
+        name: "dock-02",
+        title: "Tool dock on a board",
+        width: PreviewWidth::Wide,
+        demo: dock_02,
+    },
+    ComponentPage {
+        category: "dock",
+        category_name: "Dock",
+        name: "dock-03",
+        title: "Tab dock for phones",
+        width: PreviewWidth::Compact,
+        demo: dock_03,
+    },
+    ComponentPage {
+        category: "dock",
+        category_name: "Dock",
+        name: "dock-04",
+        title: "Activity dock",
+        width: PreviewWidth::Compact,
+        demo: dock_04,
+    },
+    ComponentPage {
+        category: "drawer",
+        category_name: "Drawer",
+        name: "drawer-01",
+        title: "Cafe order",
+        width: PreviewWidth::Compact,
+        demo: drawer_01,
+    },
+    ComponentPage {
+        category: "drawer",
+        category_name: "Drawer",
+        name: "drawer-02",
+        title: "Bike docks on a map",
+        width: PreviewWidth::Compact,
+        demo: drawer_02,
+    },
+    ComponentPage {
+        category: "drawer",
+        category_name: "Drawer",
+        name: "drawer-03",
+        title: "Stay filters",
+        width: PreviewWidth::Compact,
+        demo: drawer_03,
+    },
+    ComponentPage {
+        category: "drawer",
+        category_name: "Drawer",
+        name: "drawer-04",
+        title: "Parcel problem",
+        width: PreviewWidth::Compact,
+        demo: drawer_04,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-01",
+        title: "Floating toolbar",
+        width: PreviewWidth::Wide,
+        demo: editor_01,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-02",
+        title: "Slash menu",
+        width: PreviewWidth::Wide,
+        demo: editor_02,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-03",
+        title: "Markdown and preview",
+        width: PreviewWidth::Full,
+        demo: editor_03,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-04",
+        title: "Code editor",
+        width: PreviewWidth::Full,
+        demo: editor_04,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-05",
+        title: "Comments beside the text",
+        width: PreviewWidth::Full,
+        demo: editor_05,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-06",
+        title: "Suggested changes",
+        width: PreviewWidth::Wide,
+        demo: editor_06,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-07",
+        title: "Mentions and links",
+        width: PreviewWidth::Wide,
+        demo: editor_07,
+    },
+    ComponentPage {
+        category: "editor",
+        category_name: "Editor",
+        name: "editor-08",
+        title: "Outline and reading time",
+        width: PreviewWidth::Full,
+        demo: editor_08,
+    },
+    ComponentPage {
+        category: "emoji-picker",
+        category_name: "Emoji picker",
+        name: "emoji-picker-01",
+        title: "Picker beside a message",
+        width: PreviewWidth::Compact,
+        demo: emoji_picker_01,
+    },
+    ComponentPage {
+        category: "emoji-picker",
+        category_name: "Emoji picker",
+        name: "emoji-picker-02",
+        title: "Reaction bar",
+        width: PreviewWidth::Compact,
+        demo: emoji_picker_02,
+    },
+    ComponentPage {
+        category: "emoji-picker",
+        category_name: "Emoji picker",
+        name: "emoji-picker-03",
+        title: "Reactions on messages",
+        width: PreviewWidth::Wide,
+        demo: emoji_picker_03,
+    },
+    ComponentPage {
+        category: "emoji-picker",
+        category_name: "Emoji picker",
+        name: "emoji-picker-04",
+        title: "Page icon",
+        width: PreviewWidth::Wide,
+        demo: emoji_picker_04,
+    },
+    ComponentPage {
+        category: "gantt",
+        category_name: "Gantt",
+        name: "gantt-01",
+        title: "Days, weeks or months",
+        width: PreviewWidth::Full,
+        demo: gantt_01,
+    },
+    ComponentPage {
+        category: "gantt",
+        category_name: "Gantt",
+        name: "gantt-02",
+        title: "Steps that depend",
+        width: PreviewWidth::Full,
+        demo: gantt_02,
+    },
+    ComponentPage {
+        category: "gantt",
+        category_name: "Gantt",
+        name: "gantt-03",
+        title: "Move and stretch",
+        width: PreviewWidth::Full,
+        demo: gantt_03,
+    },
+    ComponentPage {
+        category: "gantt",
+        category_name: "Gantt",
+        name: "gantt-04",
+        title: "Progress and milestones",
+        width: PreviewWidth::Full,
+        demo: gantt_04,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-01",
+        title: "Repair board",
+        width: PreviewWidth::Full,
+        demo: kanban_01,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-02",
+        title: "Lanes per cook",
+        width: PreviewWidth::Full,
+        demo: kanban_02,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-03",
+        title: "Limits per column",
+        width: PreviewWidth::Full,
+        demo: kanban_03,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-04",
+        title: "Cards with a checklist",
+        width: PreviewWidth::Full,
+        demo: kanban_04,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-05",
+        title: "Folded columns",
+        width: PreviewWidth::Full,
+        demo: kanban_05,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-06",
+        title: "Add in place",
+        width: PreviewWidth::Full,
+        demo: kanban_06,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-07",
+        title: "Move several at once",
+        width: PreviewWidth::Full,
+        demo: kanban_07,
+    },
+    ComponentPage {
+        category: "kanban",
+        category_name: "Kanban",
+        name: "kanban-08",
+        title: "Filter by person and label",
+        width: PreviewWidth::Full,
+        demo: kanban_08,
+    },
+    ComponentPage {
+        category: "menubar",
+        category_name: "Menubar",
+        name: "menubar-01",
+        title: "Text page editor",
+        width: PreviewWidth::Wide,
+        demo: menubar_01,
+    },
+    ComponentPage {
+        category: "menubar",
+        category_name: "Menubar",
+        name: "menubar-02",
+        title: "Shape editor",
+        width: PreviewWidth::Wide,
+        demo: menubar_02,
+    },
+    ComponentPage {
+        category: "menubar",
+        category_name: "Menubar",
+        name: "menubar-03",
+        title: "Tool loans table",
+        width: PreviewWidth::Wide,
+        demo: menubar_03,
+    },
+    ComponentPage {
+        category: "menubar",
+        category_name: "Menubar",
+        name: "menubar-04",
+        title: "Music player",
+        width: PreviewWidth::Compact,
+        demo: menubar_04,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-01",
+        title: "List with search and preview",
+        width: PreviewWidth::Full,
+        demo: notes_01,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-02",
+        title: "Sticky notes board",
+        width: PreviewWidth::Full,
+        demo: notes_02,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-03",
+        title: "Note editor",
+        width: PreviewWidth::Wide,
+        demo: notes_03,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-04",
+        title: "Checklist note",
+        width: PreviewWidth::Compact,
+        demo: notes_04,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-05",
+        title: "Tags and filters",
+        width: PreviewWidth::Full,
+        demo: notes_05,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-06",
+        title: "Quick capture",
+        width: PreviewWidth::Compact,
+        demo: notes_06,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-07",
+        title: "Pinned grid",
+        width: PreviewWidth::Full,
+        demo: notes_07,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-08",
+        title: "Version history",
+        width: PreviewWidth::Full,
+        demo: notes_08,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-09",
+        title: "Linked notes",
+        width: PreviewWidth::Wide,
+        demo: notes_09,
+    },
+    ComponentPage {
+        category: "notes",
+        category_name: "Notes",
+        name: "notes-10",
+        title: "Share with roles",
+        width: PreviewWidth::Compact,
+        demo: notes_10,
+    },
+    ComponentPage {
+        category: "number-field",
+        category_name: "Number field",
+        name: "number-field-01",
+        title: "Quote lines",
+        width: PreviewWidth::Wide,
+        demo: number_field_01,
+    },
+    ComponentPage {
+        category: "number-field",
+        category_name: "Number field",
+        name: "number-field-02",
+        title: "Recipe scaler",
+        width: PreviewWidth::Compact,
+        demo: number_field_02,
+    },
+    ComponentPage {
+        category: "number-field",
+        category_name: "Number field",
+        name: "number-field-03",
+        title: "Loan calculator",
+        width: PreviewWidth::Wide,
+        demo: number_field_03,
+    },
+    ComponentPage {
+        category: "number-field",
+        category_name: "Number field",
+        name: "number-field-04",
+        title: "Stock transfer",
+        width: PreviewWidth::Compact,
+        demo: number_field_04,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-01",
+        title: "Card with preview",
+        width: PreviewWidth::Compact,
+        demo: payment_01,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-02",
+        title: "Card checks",
+        width: PreviewWidth::Compact,
+        demo: payment_02,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-03",
+        title: "Saved methods",
+        width: PreviewWidth::Wide,
+        demo: payment_03,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-04",
+        title: "Split payment",
+        width: PreviewWidth::Compact,
+        demo: payment_04,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-05",
+        title: "Payment sheet",
+        width: PreviewWidth::Compact,
+        demo: payment_05,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-06",
+        title: "Invoice payment",
+        width: PreviewWidth::Compact,
+        demo: payment_06,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-07",
+        title: "Order refund",
+        width: PreviewWidth::Compact,
+        demo: payment_07,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-08",
+        title: "Payout schedule",
+        width: PreviewWidth::Compact,
+        demo: payment_08,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-09",
+        title: "Plan change",
+        width: PreviewWidth::Compact,
+        demo: payment_09,
+    },
+    ComponentPage {
+        category: "payment",
+        category_name: "Payment",
+        name: "payment-10",
+        title: "Payment link",
+        width: PreviewWidth::Compact,
+        demo: payment_10,
+    },
+    ComponentPage {
+        category: "phone-input",
+        category_name: "Phone input",
+        name: "phone-input-01",
+        title: "Confirm a number",
+        width: PreviewWidth::Compact,
+        demo: phone_input_01,
+    },
+    ComponentPage {
+        category: "phone-input",
+        category_name: "Phone input",
+        name: "phone-input-02",
+        title: "Emergency contacts",
+        width: PreviewWidth::Compact,
+        demo: phone_input_02,
+    },
+    ComponentPage {
+        category: "phone-input",
+        category_name: "Phone input",
+        name: "phone-input-03",
+        title: "Text reminders",
+        width: PreviewWidth::Wide,
+        demo: phone_input_03,
+    },
+    ComponentPage {
+        category: "phone-input",
+        category_name: "Phone input",
+        name: "phone-input-04",
+        title: "Call me back",
+        width: PreviewWidth::Compact,
+        demo: phone_input_04,
+    },
+    ComponentPage {
+        category: "query-builder",
+        category_name: "Query builder",
+        name: "query-builder-01",
+        title: "Nested rules",
+        width: PreviewWidth::Wide,
+        demo: query_builder_01,
+    },
+    ComponentPage {
+        category: "query-builder",
+        category_name: "Query builder",
+        name: "query-builder-02",
+        title: "Saved filters",
+        width: PreviewWidth::Wide,
+        demo: query_builder_02,
+    },
+    ComponentPage {
+        category: "query-builder",
+        category_name: "Query builder",
+        name: "query-builder-03",
+        title: "Filter as a sentence",
+        width: PreviewWidth::Wide,
+        demo: query_builder_03,
+    },
+    ComponentPage {
+        category: "query-builder",
+        category_name: "Query builder",
+        name: "query-builder-04",
+        title: "Segment with a count",
+        width: PreviewWidth::Full,
+        demo: query_builder_04,
+    },
+    ComponentPage {
+        category: "questionnaire",
+        category_name: "Questionnaire",
+        name: "questionnaire-01",
+        title: "One question at a time",
+        width: PreviewWidth::Compact,
+        demo: questionnaire_01,
+    },
+    ComponentPage {
+        category: "questionnaire",
+        category_name: "Questionnaire",
+        name: "questionnaire-02",
+        title: "Scale with reasons",
+        width: PreviewWidth::Wide,
+        demo: questionnaire_02,
+    },
+    ComponentPage {
+        category: "questionnaire",
+        category_name: "Questionnaire",
+        name: "questionnaire-03",
+        title: "Agreement matrix",
+        width: PreviewWidth::Wide,
+        demo: questionnaire_03,
+    },
+    ComponentPage {
+        category: "questionnaire",
+        category_name: "Questionnaire",
+        name: "questionnaire-04",
+        title: "Ranking by drag",
+        width: PreviewWidth::Compact,
+        demo: questionnaire_04,
+    },
+    ComponentPage {
+        category: "questionnaire",
+        category_name: "Questionnaire",
+        name: "questionnaire-05",
+        title: "Branching finder",
+        width: PreviewWidth::Wide,
+        demo: questionnaire_05,
+    },
+    ComponentPage {
+        category: "questionnaire",
+        category_name: "Questionnaire",
+        name: "questionnaire-06",
+        title: "Review of the answers",
+        width: PreviewWidth::Compact,
+        demo: questionnaire_06,
+    },
+    ComponentPage {
+        category: "rating",
+        category_name: "Rating",
+        name: "rating-01",
+        title: "Review of a stay",
+        width: PreviewWidth::Compact,
+        demo: rating_01,
+    },
+    ComponentPage {
+        category: "rating",
+        category_name: "Rating",
+        name: "rating-02",
+        title: "Delivery rating",
+        width: PreviewWidth::Compact,
+        demo: rating_02,
+    },
+    ComponentPage {
+        category: "rating",
+        category_name: "Rating",
+        name: "rating-03",
+        title: "Reading shelf",
+        width: PreviewWidth::Wide,
+        demo: rating_03,
+    },
+    ComponentPage {
+        category: "rating",
+        category_name: "Rating",
+        name: "rating-04",
+        title: "Skill review",
+        width: PreviewWidth::Wide,
+        demo: rating_04,
+    },
+    ComponentPage {
+        category: "resizable",
+        category_name: "Resizable",
+        name: "resizable-01",
+        title: "Mail in three panes",
+        width: PreviewWidth::Wide,
+        demo: resizable_01,
+    },
+    ComponentPage {
+        category: "resizable",
+        category_name: "Resizable",
+        name: "resizable-02",
+        title: "Code editor",
+        width: PreviewWidth::Wide,
+        demo: resizable_02,
+    },
+    ComponentPage {
+        category: "resizable",
+        category_name: "Resizable",
+        name: "resizable-03",
+        title: "Translation desk",
+        width: PreviewWidth::Wide,
+        demo: resizable_03,
+    },
+    ComponentPage {
+        category: "resizable",
+        category_name: "Resizable",
+        name: "resizable-04",
+        title: "Festival budget",
+        width: PreviewWidth::Wide,
+        demo: resizable_04,
+    },
+    ComponentPage {
+        category: "scrollspy",
+        category_name: "Scrollspy",
+        name: "scrollspy-01",
+        title: "Table of contents",
+        width: PreviewWidth::Wide,
+        demo: scrollspy_01,
+    },
+    ComponentPage {
+        category: "scrollspy",
+        category_name: "Scrollspy",
+        name: "scrollspy-02",
+        title: "Reading progress",
+        width: PreviewWidth::Wide,
+        demo: scrollspy_02,
+    },
+    ComponentPage {
+        category: "scrollspy",
+        category_name: "Scrollspy",
+        name: "scrollspy-03",
+        title: "Section dots",
+        width: PreviewWidth::Wide,
+        demo: scrollspy_03,
+    },
+    ComponentPage {
+        category: "scrollspy",
+        category_name: "Scrollspy",
+        name: "scrollspy-04",
+        title: "Docs side list",
+        width: PreviewWidth::Full,
+        demo: scrollspy_04,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-01",
+        title: "Grouped navigation",
+        width: PreviewWidth::Wide,
+        demo: sidebar_01,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-02",
+        title: "Folds to icons",
+        width: PreviewWidth::Wide,
+        demo: sidebar_02,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-03",
+        title: "Sections that open",
+        width: PreviewWidth::Wide,
+        demo: sidebar_03,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-04",
+        title: "Workspace and account",
+        width: PreviewWidth::Wide,
+        demo: sidebar_04,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-05",
+        title: "Rail and panel",
+        width: PreviewWidth::Wide,
+        demo: sidebar_05,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-06",
+        title: "File tree",
+        width: PreviewWidth::Wide,
+        demo: sidebar_06,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-07",
+        title: "Floating with search",
+        width: PreviewWidth::Wide,
+        demo: sidebar_07,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-08",
+        title: "Inset with page header",
+        width: PreviewWidth::Wide,
+        demo: sidebar_08,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-09",
+        title: "Chat history",
+        width: PreviewWidth::Wide,
+        demo: sidebar_09,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-10",
+        title: "Ordered favourites",
+        width: PreviewWidth::Wide,
+        demo: sidebar_10,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-11",
+        title: "Trial and usage",
+        width: PreviewWidth::Wide,
+        demo: sidebar_11,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-12",
+        title: "Settings navigation",
+        width: PreviewWidth::Wide,
+        demo: sidebar_12,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-13",
+        title: "Documentation tree",
+        width: PreviewWidth::Wide,
+        demo: sidebar_13,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-14",
+        title: "Details on the right",
+        width: PreviewWidth::Wide,
+        demo: sidebar_14,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-15",
+        title: "Team channels",
+        width: PreviewWidth::Wide,
+        demo: sidebar_15,
+    },
+    ComponentPage {
+        category: "sidebar",
+        category_name: "Sidebar",
+        name: "sidebar-16",
+        title: "Resizable by its edge",
+        width: PreviewWidth::Wide,
+        demo: sidebar_16,
+    },
+    ComponentPage {
+        category: "signature",
+        category_name: "Signature",
+        name: "signature-01",
+        title: "Draw a signature",
+        width: PreviewWidth::Compact,
+        demo: signature_01,
+    },
+    ComponentPage {
+        category: "signature",
+        category_name: "Signature",
+        name: "signature-02",
+        title: "Type or draw",
+        width: PreviewWidth::Compact,
+        demo: signature_02,
+    },
+    ComponentPage {
+        category: "signature",
+        category_name: "Signature",
+        name: "signature-03",
+        title: "Sign a document",
+        width: PreviewWidth::Wide,
+        demo: signature_03,
+    },
+    ComponentPage {
+        category: "signature",
+        category_name: "Signature",
+        name: "signature-04",
+        title: "Initials in several places",
+        width: PreviewWidth::Wide,
+        demo: signature_04,
+    },
+    ComponentPage {
+        category: "sortable",
+        category_name: "Sortable",
+        name: "sortable-01",
+        title: "Song queue",
+        width: PreviewWidth::Compact,
+        demo: sortable_01,
+    },
+    ComponentPage {
+        category: "sortable",
+        category_name: "Sortable",
+        name: "sortable-02",
+        title: "Bakery dashboard",
+        width: PreviewWidth::Wide,
+        demo: sortable_02,
+    },
+    ComponentPage {
+        category: "sortable",
+        category_name: "Sortable",
+        name: "sortable-03",
+        title: "On-call order",
+        width: PreviewWidth::Compact,
+        demo: sortable_03,
+    },
+    ComponentPage {
+        category: "sortable",
+        category_name: "Sortable",
+        name: "sortable-04",
+        title: "Delivery round",
+        width: PreviewWidth::Wide,
+        demo: sortable_04,
+    },
+    ComponentPage {
+        category: "tags-input",
+        category_name: "Tags input",
+        name: "tags-input-01",
+        title: "Invite people",
+        width: PreviewWidth::Wide,
+        demo: tags_input_01,
+    },
+    ComponentPage {
+        category: "tags-input",
+        category_name: "Tags input",
+        name: "tags-input-02",
+        title: "Cook with what you have",
+        width: PreviewWidth::Wide,
+        demo: tags_input_02,
+    },
+    ComponentPage {
+        category: "tags-input",
+        category_name: "Tags input",
+        name: "tags-input-03",
+        title: "Words to watch",
+        width: PreviewWidth::Wide,
+        demo: tags_input_03,
+    },
+    ComponentPage {
+        category: "tags-input",
+        category_name: "Tags input",
+        name: "tags-input-04",
+        title: "Story details",
+        width: PreviewWidth::Wide,
+        demo: tags_input_04,
+    },
+    ComponentPage {
+        category: "time-picker",
+        category_name: "Time picker",
+        name: "time-picker-01",
+        title: "Opening hours",
+        width: PreviewWidth::Wide,
+        demo: time_picker_01,
+    },
+    ComponentPage {
+        category: "time-picker",
+        category_name: "Time picker",
+        name: "time-picker-02",
+        title: "Hall booking",
+        width: PreviewWidth::Wide,
+        demo: time_picker_02,
+    },
+    ComponentPage {
+        category: "time-picker",
+        category_name: "Time picker",
+        name: "time-picker-03",
+        title: "Medicine reminders",
+        width: PreviewWidth::Compact,
+        demo: time_picker_03,
+    },
+    ComponentPage {
+        category: "time-picker",
+        category_name: "Time picker",
+        name: "time-picker-04",
+        title: "Meeting across time zones",
+        width: PreviewWidth::Wide,
+        demo: time_picker_04,
+    },
+    ComponentPage {
+        category: "tour",
+        category_name: "Product tour",
+        name: "tour-01",
+        title: "Spotlight tour",
+        width: PreviewWidth::Wide,
+        demo: tour_01,
+    },
+    ComponentPage {
+        category: "tour",
+        category_name: "Product tour",
+        name: "tour-02",
+        title: "Getting started checklist",
+        width: PreviewWidth::Compact,
+        demo: tour_02,
+    },
+    ComponentPage {
+        category: "tour",
+        category_name: "Product tour",
+        name: "tour-03",
+        title: "Hint dots",
+        width: PreviewWidth::Compact,
+        demo: tour_03,
+    },
+    ComponentPage {
+        category: "tour",
+        category_name: "Product tour",
+        name: "tour-04",
+        title: "What is new",
+        width: PreviewWidth::Compact,
+        demo: tour_04,
+    },
+    ComponentPage {
+        category: "trace",
+        category_name: "Trace",
+        name: "trace-01",
+        title: "Waterfall of spans",
+        width: PreviewWidth::Full,
+        demo: trace_01,
+    },
+    ComponentPage {
+        category: "trace",
+        category_name: "Trace",
+        name: "trace-02",
+        title: "Agent run",
+        width: PreviewWidth::Full,
+        demo: trace_02,
+    },
+    ComponentPage {
+        category: "trace",
+        category_name: "Trace",
+        name: "trace-03",
+        title: "Live log",
+        width: PreviewWidth::Full,
+        demo: trace_03,
+    },
+    ComponentPage {
+        category: "trace",
+        category_name: "Trace",
+        name: "trace-04",
+        title: "Status by day",
+        width: PreviewWidth::Wide,
+        demo: trace_04,
+    },
+    ComponentPage {
+        category: "trace",
+        category_name: "Trace",
+        name: "trace-05",
+        title: "Incident timeline",
+        width: PreviewWidth::Wide,
+        demo: trace_05,
+    },
+    ComponentPage {
+        category: "trace",
+        category_name: "Trace",
+        name: "trace-06",
+        title: "Two runs compared",
+        width: PreviewWidth::Wide,
+        demo: trace_06,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-01",
+        title: "Live watchlist",
+        width: PreviewWidth::Compact,
+        demo: trading_01,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-02",
+        title: "Candle chart with indicators",
+        width: PreviewWidth::Full,
+        demo: trading_02,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-03",
+        title: "Live order book",
+        width: PreviewWidth::Compact,
+        demo: trading_03,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-04",
+        title: "Order ticket",
+        width: PreviewWidth::Compact,
+        demo: trading_04,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-05",
+        title: "Hold to place",
+        width: PreviewWidth::Compact,
+        demo: trading_05,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-06",
+        title: "Positions table",
+        width: PreviewWidth::Full,
+        demo: trading_06,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-07",
+        title: "Open orders",
+        width: PreviewWidth::Compact,
+        demo: trading_07,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-08",
+        title: "Trade tape",
+        width: PreviewWidth::Compact,
+        demo: trading_08,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-09",
+        title: "Depth chart",
+        width: PreviewWidth::Wide,
+        demo: trading_09,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-10",
+        title: "Market movers",
+        width: PreviewWidth::Compact,
+        demo: trading_10,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-11",
+        title: "Ticker tape",
+        width: PreviewWidth::Full,
+        demo: trading_11,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-12",
+        title: "Price alert",
+        width: PreviewWidth::Compact,
+        demo: trading_12,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-13",
+        title: "Symbol search",
+        width: PreviewWidth::Compact,
+        demo: trading_13,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-14",
+        title: "Rebalance an allocation",
+        width: PreviewWidth::Wide,
+        demo: trading_14,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-15",
+        title: "Performance against an index",
+        width: PreviewWidth::Wide,
+        demo: trading_15,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-16",
+        title: "Position size calculator",
+        width: PreviewWidth::Wide,
+        demo: trading_16,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-17",
+        title: "Economic calendar",
+        width: PreviewWidth::Wide,
+        demo: trading_17,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-18",
+        title: "Options chain",
+        width: PreviewWidth::Wide,
+        demo: trading_18,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-19",
+        title: "Sector heat map",
+        width: PreviewWidth::Full,
+        demo: trading_19,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-20",
+        title: "News by symbol",
+        width: PreviewWidth::Compact,
+        demo: trading_20,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-21",
+        title: "Stop and target by drag",
+        width: PreviewWidth::Full,
+        demo: trading_21,
+    },
+    ComponentPage {
+        category: "trading",
+        category_name: "Trading",
+        name: "trading-22",
+        title: "Margin meter",
+        width: PreviewWidth::Compact,
+        demo: trading_22,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-01",
+        title: "Name and plan",
+        width: PreviewWidth::Compact,
+        demo: user_menu_01,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-02",
+        title: "Status with expiry",
+        width: PreviewWidth::Compact,
+        demo: user_menu_02,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-03",
+        title: "Theme in the menu",
+        width: PreviewWidth::Compact,
+        demo: user_menu_03,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-04",
+        title: "Several accounts",
+        width: PreviewWidth::Compact,
+        demo: user_menu_04,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-05",
+        title: "Avatar only",
+        width: PreviewWidth::Compact,
+        demo: user_menu_05,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-06",
+        title: "Opens to the side",
+        width: PreviewWidth::Compact,
+        demo: user_menu_06,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-07",
+        title: "Usage and upgrade",
+        width: PreviewWidth::Compact,
+        demo: user_menu_07,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-08",
+        title: "Organisation and role",
+        width: PreviewWidth::Compact,
+        demo: user_menu_08,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-09",
+        title: "Keyboard shortcuts",
+        width: PreviewWidth::Compact,
+        demo: user_menu_09,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-10",
+        title: "Sign out confirmation",
+        width: PreviewWidth::Compact,
+        demo: user_menu_10,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-11",
+        title: "Mobile sheet",
+        width: PreviewWidth::Compact,
+        demo: user_menu_11,
+    },
+    ComponentPage {
+        category: "user-menu",
+        category_name: "User menu",
+        name: "user-menu-12",
+        title: "Presence and focus",
+        width: PreviewWidth::Compact,
+        demo: user_menu_12,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-01",
+        title: "Full video controls",
+        width: PreviewWidth::Wide,
+        demo: video_player_01,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-02",
+        title: "Chapters with preview",
+        width: PreviewWidth::Wide,
+        demo: video_player_02,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-03",
+        title: "Caption settings",
+        width: PreviewWidth::Wide,
+        demo: video_player_03,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-04",
+        title: "Theatre and corner view",
+        width: PreviewWidth::Full,
+        demo: video_player_04,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-05",
+        title: "Video message with reactions",
+        width: PreviewWidth::Compact,
+        demo: video_player_05,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-06",
+        title: "Course lesson",
+        width: PreviewWidth::Full,
+        demo: video_player_06,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-07",
+        title: "Clip trimmer",
+        width: PreviewWidth::Wide,
+        demo: video_player_07,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-08",
+        title: "Cut comparison",
+        width: PreviewWidth::Wide,
+        demo: video_player_08,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-09",
+        title: "Live broadcast",
+        width: PreviewWidth::Wide,
+        demo: video_player_09,
+    },
+    ComponentPage {
+        category: "video-player",
+        category_name: "Video player",
+        name: "video-player-10",
+        title: "Timed comments",
+        width: PreviewWidth::Full,
+        demo: video_player_10,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-01",
+        title: "Simple list",
+        width: PreviewWidth::Compact,
+        demo: workspace_switcher_01,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-02",
+        title: "Search among many",
+        width: PreviewWidth::Compact,
+        demo: workspace_switcher_02,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-03",
+        title: "Organisations and projects",
+        width: PreviewWidth::Compact,
+        demo: workspace_switcher_03,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-04",
+        title: "Environment with guard",
+        width: PreviewWidth::Compact,
+        demo: workspace_switcher_04,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-05",
+        title: "Create in place",
+        width: PreviewWidth::Compact,
+        demo: workspace_switcher_05,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-06",
+        title: "Pending invitations",
+        width: PreviewWidth::Compact,
+        demo: workspace_switcher_06,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-07",
+        title: "Recent, then all",
+        width: PreviewWidth::Compact,
+        demo: workspace_switcher_07,
+    },
+    ComponentPage {
+        category: "workspace-switcher",
+        category_name: "Workspace switcher",
+        name: "workspace-switcher-08",
+        title: "Breadcrumb of menus",
+        width: PreviewWidth::Wide,
+        demo: workspace_switcher_08,
+    },
 ];
 
 fn accordion_01() -> Element {
@@ -12635,4 +15641,1340 @@ fn voice_05() -> Element {
     rsx! {
         Voice05 {}
     }
+}
+
+fn ai_studio_01() -> Element {
+    rsx! { AiStudio01 {} }
+}
+
+fn ai_studio_02() -> Element {
+    rsx! { AiStudio02 {} }
+}
+
+fn ai_studio_03() -> Element {
+    rsx! { AiStudio03 {} }
+}
+
+fn ai_studio_04() -> Element {
+    rsx! { AiStudio04 {} }
+}
+
+fn ai_studio_05() -> Element {
+    rsx! { AiStudio05 {} }
+}
+
+fn ai_studio_06() -> Element {
+    rsx! { AiStudio06 {} }
+}
+
+fn ai_studio_07() -> Element {
+    rsx! { AiStudio07 {} }
+}
+
+fn ai_studio_08() -> Element {
+    rsx! { AiStudio08 {} }
+}
+
+fn ai_studio_09() -> Element {
+    rsx! { AiStudio09 {} }
+}
+
+fn ai_studio_10() -> Element {
+    rsx! { AiStudio10 {} }
+}
+
+fn ai_studio_11() -> Element {
+    rsx! { AiStudio11 {} }
+}
+
+fn ai_studio_12() -> Element {
+    rsx! { AiStudio12 {} }
+}
+
+fn ai_studio_13() -> Element {
+    rsx! { AiStudio13 {} }
+}
+
+fn ai_studio_14() -> Element {
+    rsx! { AiStudio14 {} }
+}
+
+fn ai_studio_15() -> Element {
+    rsx! { AiStudio15 {} }
+}
+
+fn ai_studio_16() -> Element {
+    rsx! { AiStudio16 {} }
+}
+
+fn ai_studio_17() -> Element {
+    rsx! { AiStudio17 {} }
+}
+
+fn ai_studio_18() -> Element {
+    rsx! { AiStudio18 {} }
+}
+
+fn assistant_01() -> Element {
+    rsx! { Assistant01 {} }
+}
+
+fn assistant_02() -> Element {
+    rsx! { Assistant02 {} }
+}
+
+fn assistant_03() -> Element {
+    rsx! { Assistant03 {} }
+}
+
+fn assistant_04() -> Element {
+    rsx! { Assistant04 {} }
+}
+
+fn assistant_05() -> Element {
+    rsx! { Assistant05 {} }
+}
+
+fn assistant_06() -> Element {
+    rsx! { Assistant06 {} }
+}
+
+fn assistant_07() -> Element {
+    rsx! { Assistant07 {} }
+}
+
+fn assistant_08() -> Element {
+    rsx! { Assistant08 {} }
+}
+
+fn assistant_09() -> Element {
+    rsx! { Assistant09 {} }
+}
+
+fn assistant_10() -> Element {
+    rsx! { Assistant10 {} }
+}
+
+fn assistant_11() -> Element {
+    rsx! { Assistant11 {} }
+}
+
+fn assistant_12() -> Element {
+    rsx! { Assistant12 {} }
+}
+
+fn audio_player_01() -> Element {
+    rsx! { AudioPlayer01 {} }
+}
+
+fn audio_player_02() -> Element {
+    rsx! { AudioPlayer02 {} }
+}
+
+fn audio_player_03() -> Element {
+    rsx! { AudioPlayer03 {} }
+}
+
+fn audio_player_04() -> Element {
+    rsx! { AudioPlayer04 {} }
+}
+
+fn audio_player_05() -> Element {
+    rsx! { AudioPlayer05 {} }
+}
+
+fn audio_player_06() -> Element {
+    rsx! { AudioPlayer06 {} }
+}
+
+fn audio_player_07() -> Element {
+    rsx! { AudioPlayer07 {} }
+}
+
+fn audio_player_08() -> Element {
+    rsx! { AudioPlayer08 {} }
+}
+
+fn audio_player_09() -> Element {
+    rsx! { AudioPlayer09 {} }
+}
+
+fn audio_player_10() -> Element {
+    rsx! { AudioPlayer10 {} }
+}
+
+fn audio_player_11() -> Element {
+    rsx! { AudioPlayer11 {} }
+}
+
+fn audio_player_12() -> Element {
+    rsx! { AudioPlayer12 {} }
+}
+
+fn auth_kit_01() -> Element {
+    rsx! { AuthKit01 {} }
+}
+
+fn auth_kit_02() -> Element {
+    rsx! { AuthKit02 {} }
+}
+
+fn auth_kit_03() -> Element {
+    rsx! { AuthKit03 {} }
+}
+
+fn auth_kit_04() -> Element {
+    rsx! { AuthKit04 {} }
+}
+
+fn auth_kit_05() -> Element {
+    rsx! { AuthKit05 {} }
+}
+
+fn auth_kit_06() -> Element {
+    rsx! { AuthKit06 {} }
+}
+
+fn auth_kit_07() -> Element {
+    rsx! { AuthKit07 {} }
+}
+
+fn auth_kit_08() -> Element {
+    rsx! { AuthKit08 {} }
+}
+
+fn auth_kit_09() -> Element {
+    rsx! { AuthKit09 {} }
+}
+
+fn auth_kit_10() -> Element {
+    rsx! { AuthKit10 {} }
+}
+
+fn auth_kit_11() -> Element {
+    rsx! { AuthKit11 {} }
+}
+
+fn auth_kit_12() -> Element {
+    rsx! { AuthKit12 {} }
+}
+
+fn auth_kit_13() -> Element {
+    rsx! { AuthKit13 {} }
+}
+
+fn auth_kit_14() -> Element {
+    rsx! { AuthKit14 {} }
+}
+
+fn auth_kit_15() -> Element {
+    rsx! { AuthKit15 {} }
+}
+
+fn auth_kit_16() -> Element {
+    rsx! { AuthKit16 {} }
+}
+
+fn auth_kit_17() -> Element {
+    rsx! { AuthKit17 {} }
+}
+
+fn auth_kit_18() -> Element {
+    rsx! { AuthKit18 {} }
+}
+
+fn auth_kit_19() -> Element {
+    rsx! { AuthKit19 {} }
+}
+
+fn auth_kit_20() -> Element {
+    rsx! { AuthKit20 {} }
+}
+
+fn auth_kit_21() -> Element {
+    rsx! { AuthKit21 {} }
+}
+
+fn auth_kit_22() -> Element {
+    rsx! { AuthKit22 {} }
+}
+
+fn auth_kit_23() -> Element {
+    rsx! { AuthKit23 {} }
+}
+
+fn auth_kit_24() -> Element {
+    rsx! { AuthKit24 {} }
+}
+
+fn auth_kit_25() -> Element {
+    rsx! { AuthKit25 {} }
+}
+
+fn auth_kit_26() -> Element {
+    rsx! { AuthKit26 {} }
+}
+
+fn auth_kit_27() -> Element {
+    rsx! { AuthKit27 {} }
+}
+
+fn auth_kit_28() -> Element {
+    rsx! { AuthKit28 {} }
+}
+
+fn auth_kit_29() -> Element {
+    rsx! { AuthKit29 {} }
+}
+
+fn auth_kit_30() -> Element {
+    rsx! { AuthKit30 {} }
+}
+
+fn auth_kit_31() -> Element {
+    rsx! { AuthKit31 {} }
+}
+
+fn auth_kit_32() -> Element {
+    rsx! { AuthKit32 {} }
+}
+
+fn auth_kit_33() -> Element {
+    rsx! { AuthKit33 {} }
+}
+
+fn auth_kit_34() -> Element {
+    rsx! { AuthKit34 {} }
+}
+
+fn auth_kit_35() -> Element {
+    rsx! { AuthKit35 {} }
+}
+
+fn auth_kit_36() -> Element {
+    rsx! { AuthKit36 {} }
+}
+
+fn auth_kit_37() -> Element {
+    rsx! { AuthKit37 {} }
+}
+
+fn auth_kit_38() -> Element {
+    rsx! { AuthKit38 {} }
+}
+
+fn auth_kit_39() -> Element {
+    rsx! { AuthKit39 {} }
+}
+
+fn auth_kit_40() -> Element {
+    rsx! { AuthKit40 {} }
+}
+
+fn auth_kit_41() -> Element {
+    rsx! { AuthKit41 {} }
+}
+
+fn auth_kit_42() -> Element {
+    rsx! { AuthKit42 {} }
+}
+
+fn auth_kit_43() -> Element {
+    rsx! { AuthKit43 {} }
+}
+
+fn auth_kit_44() -> Element {
+    rsx! { AuthKit44 {} }
+}
+
+fn auth_kit_45() -> Element {
+    rsx! { AuthKit45 {} }
+}
+
+fn auth_kit_46() -> Element {
+    rsx! { AuthKit46 {} }
+}
+
+fn auth_kit_47() -> Element {
+    rsx! { AuthKit47 {} }
+}
+
+fn auth_kit_48() -> Element {
+    rsx! { AuthKit48 {} }
+}
+
+fn avatar_generator_01() -> Element {
+    rsx! { AvatarGenerator01 {} }
+}
+
+fn avatar_generator_02() -> Element {
+    rsx! { AvatarGenerator02 {} }
+}
+
+fn avatar_generator_03() -> Element {
+    rsx! { AvatarGenerator03 {} }
+}
+
+fn avatar_generator_04() -> Element {
+    rsx! { AvatarGenerator04 {} }
+}
+
+fn avatar_generator_05() -> Element {
+    rsx! { AvatarGenerator05 {} }
+}
+
+fn avatar_generator_06() -> Element {
+    rsx! { AvatarGenerator06 {} }
+}
+
+fn carousel_01() -> Element {
+    rsx! { Carousel01 {} }
+}
+
+fn carousel_02() -> Element {
+    rsx! { Carousel02 {} }
+}
+
+fn carousel_03() -> Element {
+    rsx! { Carousel03 {} }
+}
+
+fn carousel_04() -> Element {
+    rsx! { Carousel04 {} }
+}
+
+fn cascader_01() -> Element {
+    rsx! { Cascader01 {} }
+}
+
+fn cascader_02() -> Element {
+    rsx! { Cascader02 {} }
+}
+
+fn cascader_03() -> Element {
+    rsx! { Cascader03 {} }
+}
+
+fn cascader_04() -> Element {
+    rsx! { Cascader04 {} }
+}
+
+fn color_picker_01() -> Element {
+    rsx! { ColorPicker01 {} }
+}
+
+fn color_picker_02() -> Element {
+    rsx! { ColorPicker02 {} }
+}
+
+fn color_picker_03() -> Element {
+    rsx! { ColorPicker03 {} }
+}
+
+fn color_picker_04() -> Element {
+    rsx! { ColorPicker04 {} }
+}
+
+fn color_picker_05() -> Element {
+    rsx! { ColorPicker05 {} }
+}
+
+fn color_picker_06() -> Element {
+    rsx! { ColorPicker06 {} }
+}
+
+fn color_picker_07() -> Element {
+    rsx! { ColorPicker07 {} }
+}
+
+fn color_picker_08() -> Element {
+    rsx! { ColorPicker08 {} }
+}
+
+fn command_palette_01() -> Element {
+    rsx! { CommandPalette01 {} }
+}
+
+fn command_palette_02() -> Element {
+    rsx! { CommandPalette02 {} }
+}
+
+fn command_palette_03() -> Element {
+    rsx! { CommandPalette03 {} }
+}
+
+fn command_palette_04() -> Element {
+    rsx! { CommandPalette04 {} }
+}
+
+fn command_palette_05() -> Element {
+    rsx! { CommandPalette05 {} }
+}
+
+fn command_palette_06() -> Element {
+    rsx! { CommandPalette06 {} }
+}
+
+fn context_menu_01() -> Element {
+    rsx! { ContextMenu01 {} }
+}
+
+fn context_menu_02() -> Element {
+    rsx! { ContextMenu02 {} }
+}
+
+fn context_menu_03() -> Element {
+    rsx! { ContextMenu03 {} }
+}
+
+fn context_menu_04() -> Element {
+    rsx! { ContextMenu04 {} }
+}
+
+fn crypto_01() -> Element {
+    rsx! { Crypto01 {} }
+}
+
+fn crypto_02() -> Element {
+    rsx! { Crypto02 {} }
+}
+
+fn crypto_03() -> Element {
+    rsx! { Crypto03 {} }
+}
+
+fn crypto_04() -> Element {
+    rsx! { Crypto04 {} }
+}
+
+fn crypto_05() -> Element {
+    rsx! { Crypto05 {} }
+}
+
+fn crypto_06() -> Element {
+    rsx! { Crypto06 {} }
+}
+
+fn crypto_07() -> Element {
+    rsx! { Crypto07 {} }
+}
+
+fn crypto_08() -> Element {
+    rsx! { Crypto08 {} }
+}
+
+fn crypto_09() -> Element {
+    rsx! { Crypto09 {} }
+}
+
+fn crypto_10() -> Element {
+    rsx! { Crypto10 {} }
+}
+
+fn crypto_11() -> Element {
+    rsx! { Crypto11 {} }
+}
+
+fn crypto_12() -> Element {
+    rsx! { Crypto12 {} }
+}
+
+fn crypto_13() -> Element {
+    rsx! { Crypto13 {} }
+}
+
+fn crypto_14() -> Element {
+    rsx! { Crypto14 {} }
+}
+
+fn crypto_15() -> Element {
+    rsx! { Crypto15 {} }
+}
+
+fn crypto_16() -> Element {
+    rsx! { Crypto16 {} }
+}
+
+fn crypto_17() -> Element {
+    rsx! { Crypto17 {} }
+}
+
+fn crypto_18() -> Element {
+    rsx! { Crypto18 {} }
+}
+
+fn crypto_19() -> Element {
+    rsx! { Crypto19 {} }
+}
+
+fn crypto_20() -> Element {
+    rsx! { Crypto20 {} }
+}
+
+fn data_grid_01() -> Element {
+    rsx! { DataGrid01 {} }
+}
+
+fn data_grid_02() -> Element {
+    rsx! { DataGrid02 {} }
+}
+
+fn data_grid_03() -> Element {
+    rsx! { DataGrid03 {} }
+}
+
+fn data_grid_04() -> Element {
+    rsx! { DataGrid04 {} }
+}
+
+fn data_grid_05() -> Element {
+    rsx! { DataGrid05 {} }
+}
+
+fn data_grid_06() -> Element {
+    rsx! { DataGrid06 {} }
+}
+
+fn data_grid_07() -> Element {
+    rsx! { DataGrid07 {} }
+}
+
+fn data_grid_08() -> Element {
+    rsx! { DataGrid08 {} }
+}
+
+fn diff_viewer_01() -> Element {
+    rsx! { DiffViewer01 {} }
+}
+
+fn diff_viewer_02() -> Element {
+    rsx! { DiffViewer02 {} }
+}
+
+fn diff_viewer_03() -> Element {
+    rsx! { DiffViewer03 {} }
+}
+
+fn diff_viewer_04() -> Element {
+    rsx! { DiffViewer04 {} }
+}
+
+fn dock_01() -> Element {
+    rsx! { Dock01 {} }
+}
+
+fn dock_02() -> Element {
+    rsx! { Dock02 {} }
+}
+
+fn dock_03() -> Element {
+    rsx! { Dock03 {} }
+}
+
+fn dock_04() -> Element {
+    rsx! { Dock04 {} }
+}
+
+fn drawer_01() -> Element {
+    rsx! { Drawer01 {} }
+}
+
+fn drawer_02() -> Element {
+    rsx! { Drawer02 {} }
+}
+
+fn drawer_03() -> Element {
+    rsx! { Drawer03 {} }
+}
+
+fn drawer_04() -> Element {
+    rsx! { Drawer04 {} }
+}
+
+fn editor_01() -> Element {
+    rsx! { Editor01 {} }
+}
+
+fn editor_02() -> Element {
+    rsx! { Editor02 {} }
+}
+
+fn editor_03() -> Element {
+    rsx! { Editor03 {} }
+}
+
+fn editor_04() -> Element {
+    rsx! { Editor04 {} }
+}
+
+fn editor_05() -> Element {
+    rsx! { Editor05 {} }
+}
+
+fn editor_06() -> Element {
+    rsx! { Editor06 {} }
+}
+
+fn editor_07() -> Element {
+    rsx! { Editor07 {} }
+}
+
+fn editor_08() -> Element {
+    rsx! { Editor08 {} }
+}
+
+fn emoji_picker_01() -> Element {
+    rsx! { EmojiPicker01 {} }
+}
+
+fn emoji_picker_02() -> Element {
+    rsx! { EmojiPicker02 {} }
+}
+
+fn emoji_picker_03() -> Element {
+    rsx! { EmojiPicker03 {} }
+}
+
+fn emoji_picker_04() -> Element {
+    rsx! { EmojiPicker04 {} }
+}
+
+fn gantt_01() -> Element {
+    rsx! { Gantt01 {} }
+}
+
+fn gantt_02() -> Element {
+    rsx! { Gantt02 {} }
+}
+
+fn gantt_03() -> Element {
+    rsx! { Gantt03 {} }
+}
+
+fn gantt_04() -> Element {
+    rsx! { Gantt04 {} }
+}
+
+fn kanban_01() -> Element {
+    rsx! { Kanban01 {} }
+}
+
+fn kanban_02() -> Element {
+    rsx! { Kanban02 {} }
+}
+
+fn kanban_03() -> Element {
+    rsx! { Kanban03 {} }
+}
+
+fn kanban_04() -> Element {
+    rsx! { Kanban04 {} }
+}
+
+fn kanban_05() -> Element {
+    rsx! { Kanban05 {} }
+}
+
+fn kanban_06() -> Element {
+    rsx! { Kanban06 {} }
+}
+
+fn kanban_07() -> Element {
+    rsx! { Kanban07 {} }
+}
+
+fn kanban_08() -> Element {
+    rsx! { Kanban08 {} }
+}
+
+fn menubar_01() -> Element {
+    rsx! { Menubar01 {} }
+}
+
+fn menubar_02() -> Element {
+    rsx! { Menubar02 {} }
+}
+
+fn menubar_03() -> Element {
+    rsx! { Menubar03 {} }
+}
+
+fn menubar_04() -> Element {
+    rsx! { Menubar04 {} }
+}
+
+fn notes_01() -> Element {
+    rsx! { Notes01 {} }
+}
+
+fn notes_02() -> Element {
+    rsx! { Notes02 {} }
+}
+
+fn notes_03() -> Element {
+    rsx! { Notes03 {} }
+}
+
+fn notes_04() -> Element {
+    rsx! { Notes04 {} }
+}
+
+fn notes_05() -> Element {
+    rsx! { Notes05 {} }
+}
+
+fn notes_06() -> Element {
+    rsx! { Notes06 {} }
+}
+
+fn notes_07() -> Element {
+    rsx! { Notes07 {} }
+}
+
+fn notes_08() -> Element {
+    rsx! { Notes08 {} }
+}
+
+fn notes_09() -> Element {
+    rsx! { Notes09 {} }
+}
+
+fn notes_10() -> Element {
+    rsx! { Notes10 {} }
+}
+
+fn number_field_01() -> Element {
+    rsx! { NumberField01 {} }
+}
+
+fn number_field_02() -> Element {
+    rsx! { NumberField02 {} }
+}
+
+fn number_field_03() -> Element {
+    rsx! { NumberField03 {} }
+}
+
+fn number_field_04() -> Element {
+    rsx! { NumberField04 {} }
+}
+
+fn payment_01() -> Element {
+    rsx! { Payment01 {} }
+}
+
+fn payment_02() -> Element {
+    rsx! { Payment02 {} }
+}
+
+fn payment_03() -> Element {
+    rsx! { Payment03 {} }
+}
+
+fn payment_04() -> Element {
+    rsx! { Payment04 {} }
+}
+
+fn payment_05() -> Element {
+    rsx! { Payment05 {} }
+}
+
+fn payment_06() -> Element {
+    rsx! { Payment06 {} }
+}
+
+fn payment_07() -> Element {
+    rsx! { Payment07 {} }
+}
+
+fn payment_08() -> Element {
+    rsx! { Payment08 {} }
+}
+
+fn payment_09() -> Element {
+    rsx! { Payment09 {} }
+}
+
+fn payment_10() -> Element {
+    rsx! { Payment10 {} }
+}
+
+fn phone_input_01() -> Element {
+    rsx! { PhoneInput01 {} }
+}
+
+fn phone_input_02() -> Element {
+    rsx! { PhoneInput02 {} }
+}
+
+fn phone_input_03() -> Element {
+    rsx! { PhoneInput03 {} }
+}
+
+fn phone_input_04() -> Element {
+    rsx! { PhoneInput04 {} }
+}
+
+fn query_builder_01() -> Element {
+    rsx! { QueryBuilder01 {} }
+}
+
+fn query_builder_02() -> Element {
+    rsx! { QueryBuilder02 {} }
+}
+
+fn query_builder_03() -> Element {
+    rsx! { QueryBuilder03 {} }
+}
+
+fn query_builder_04() -> Element {
+    rsx! { QueryBuilder04 {} }
+}
+
+fn questionnaire_01() -> Element {
+    rsx! { Questionnaire01 {} }
+}
+
+fn questionnaire_02() -> Element {
+    rsx! { Questionnaire02 {} }
+}
+
+fn questionnaire_03() -> Element {
+    rsx! { Questionnaire03 {} }
+}
+
+fn questionnaire_04() -> Element {
+    rsx! { Questionnaire04 {} }
+}
+
+fn questionnaire_05() -> Element {
+    rsx! { Questionnaire05 {} }
+}
+
+fn questionnaire_06() -> Element {
+    rsx! { Questionnaire06 {} }
+}
+
+fn rating_01() -> Element {
+    rsx! { Rating01 {} }
+}
+
+fn rating_02() -> Element {
+    rsx! { Rating02 {} }
+}
+
+fn rating_03() -> Element {
+    rsx! { Rating03 {} }
+}
+
+fn rating_04() -> Element {
+    rsx! { Rating04 {} }
+}
+
+fn resizable_01() -> Element {
+    rsx! { Resizable01 {} }
+}
+
+fn resizable_02() -> Element {
+    rsx! { Resizable02 {} }
+}
+
+fn resizable_03() -> Element {
+    rsx! { Resizable03 {} }
+}
+
+fn resizable_04() -> Element {
+    rsx! { Resizable04 {} }
+}
+
+fn scrollspy_01() -> Element {
+    rsx! { Scrollspy01 {} }
+}
+
+fn scrollspy_02() -> Element {
+    rsx! { Scrollspy02 {} }
+}
+
+fn scrollspy_03() -> Element {
+    rsx! { Scrollspy03 {} }
+}
+
+fn scrollspy_04() -> Element {
+    rsx! { Scrollspy04 {} }
+}
+
+fn sidebar_01() -> Element {
+    rsx! { Sidebar01 {} }
+}
+
+fn sidebar_02() -> Element {
+    rsx! { Sidebar02 {} }
+}
+
+fn sidebar_03() -> Element {
+    rsx! { Sidebar03 {} }
+}
+
+fn sidebar_04() -> Element {
+    rsx! { Sidebar04 {} }
+}
+
+fn sidebar_05() -> Element {
+    rsx! { Sidebar05 {} }
+}
+
+fn sidebar_06() -> Element {
+    rsx! { Sidebar06 {} }
+}
+
+fn sidebar_07() -> Element {
+    rsx! { Sidebar07 {} }
+}
+
+fn sidebar_08() -> Element {
+    rsx! { Sidebar08 {} }
+}
+
+fn sidebar_09() -> Element {
+    rsx! { Sidebar09 {} }
+}
+
+fn sidebar_10() -> Element {
+    rsx! { Sidebar10 {} }
+}
+
+fn sidebar_11() -> Element {
+    rsx! { Sidebar11 {} }
+}
+
+fn sidebar_12() -> Element {
+    rsx! { Sidebar12 {} }
+}
+
+fn sidebar_13() -> Element {
+    rsx! { Sidebar13 {} }
+}
+
+fn sidebar_14() -> Element {
+    rsx! { Sidebar14 {} }
+}
+
+fn sidebar_15() -> Element {
+    rsx! { Sidebar15 {} }
+}
+
+fn sidebar_16() -> Element {
+    rsx! { Sidebar16 {} }
+}
+
+fn signature_01() -> Element {
+    rsx! { Signature01 {} }
+}
+
+fn signature_02() -> Element {
+    rsx! { Signature02 {} }
+}
+
+fn signature_03() -> Element {
+    rsx! { Signature03 {} }
+}
+
+fn signature_04() -> Element {
+    rsx! { Signature04 {} }
+}
+
+fn sortable_01() -> Element {
+    rsx! { Sortable01 {} }
+}
+
+fn sortable_02() -> Element {
+    rsx! { Sortable02 {} }
+}
+
+fn sortable_03() -> Element {
+    rsx! { Sortable03 {} }
+}
+
+fn sortable_04() -> Element {
+    rsx! { Sortable04 {} }
+}
+
+fn tags_input_01() -> Element {
+    rsx! { TagsInput01 {} }
+}
+
+fn tags_input_02() -> Element {
+    rsx! { TagsInput02 {} }
+}
+
+fn tags_input_03() -> Element {
+    rsx! { TagsInput03 {} }
+}
+
+fn tags_input_04() -> Element {
+    rsx! { TagsInput04 {} }
+}
+
+fn time_picker_01() -> Element {
+    rsx! { TimePicker01 {} }
+}
+
+fn time_picker_02() -> Element {
+    rsx! { TimePicker02 {} }
+}
+
+fn time_picker_03() -> Element {
+    rsx! { TimePicker03 {} }
+}
+
+fn time_picker_04() -> Element {
+    rsx! { TimePicker04 {} }
+}
+
+fn tour_01() -> Element {
+    rsx! { Tour01 {} }
+}
+
+fn tour_02() -> Element {
+    rsx! { Tour02 {} }
+}
+
+fn tour_03() -> Element {
+    rsx! { Tour03 {} }
+}
+
+fn tour_04() -> Element {
+    rsx! { Tour04 {} }
+}
+
+fn trace_01() -> Element {
+    rsx! { Trace01 {} }
+}
+
+fn trace_02() -> Element {
+    rsx! { Trace02 {} }
+}
+
+fn trace_03() -> Element {
+    rsx! { Trace03 {} }
+}
+
+fn trace_04() -> Element {
+    rsx! { Trace04 {} }
+}
+
+fn trace_05() -> Element {
+    rsx! { Trace05 {} }
+}
+
+fn trace_06() -> Element {
+    rsx! { Trace06 {} }
+}
+
+fn trading_01() -> Element {
+    rsx! { Trading01 {} }
+}
+
+fn trading_02() -> Element {
+    rsx! { Trading02 {} }
+}
+
+fn trading_03() -> Element {
+    rsx! { Trading03 {} }
+}
+
+fn trading_04() -> Element {
+    rsx! { Trading04 {} }
+}
+
+fn trading_05() -> Element {
+    rsx! { Trading05 {} }
+}
+
+fn trading_06() -> Element {
+    rsx! { Trading06 {} }
+}
+
+fn trading_07() -> Element {
+    rsx! { Trading07 {} }
+}
+
+fn trading_08() -> Element {
+    rsx! { Trading08 {} }
+}
+
+fn trading_09() -> Element {
+    rsx! { Trading09 {} }
+}
+
+fn trading_10() -> Element {
+    rsx! { Trading10 {} }
+}
+
+fn trading_11() -> Element {
+    rsx! { Trading11 {} }
+}
+
+fn trading_12() -> Element {
+    rsx! { Trading12 {} }
+}
+
+fn trading_13() -> Element {
+    rsx! { Trading13 {} }
+}
+
+fn trading_14() -> Element {
+    rsx! { Trading14 {} }
+}
+
+fn trading_15() -> Element {
+    rsx! { Trading15 {} }
+}
+
+fn trading_16() -> Element {
+    rsx! { Trading16 {} }
+}
+
+fn trading_17() -> Element {
+    rsx! { Trading17 {} }
+}
+
+fn trading_18() -> Element {
+    rsx! { Trading18 {} }
+}
+
+fn trading_19() -> Element {
+    rsx! { Trading19 {} }
+}
+
+fn trading_20() -> Element {
+    rsx! { Trading20 {} }
+}
+
+fn trading_21() -> Element {
+    rsx! { Trading21 {} }
+}
+
+fn trading_22() -> Element {
+    rsx! { Trading22 {} }
+}
+
+fn user_menu_01() -> Element {
+    rsx! { UserMenu01 {} }
+}
+
+fn user_menu_02() -> Element {
+    rsx! { UserMenu02 {} }
+}
+
+fn user_menu_03() -> Element {
+    rsx! { UserMenu03 {} }
+}
+
+fn user_menu_04() -> Element {
+    rsx! { UserMenu04 {} }
+}
+
+fn user_menu_05() -> Element {
+    rsx! { UserMenu05 {} }
+}
+
+fn user_menu_06() -> Element {
+    rsx! { UserMenu06 {} }
+}
+
+fn user_menu_07() -> Element {
+    rsx! { UserMenu07 {} }
+}
+
+fn user_menu_08() -> Element {
+    rsx! { UserMenu08 {} }
+}
+
+fn user_menu_09() -> Element {
+    rsx! { UserMenu09 {} }
+}
+
+fn user_menu_10() -> Element {
+    rsx! { UserMenu10 {} }
+}
+
+fn user_menu_11() -> Element {
+    rsx! { UserMenu11 {} }
+}
+
+fn user_menu_12() -> Element {
+    rsx! { UserMenu12 {} }
+}
+
+fn video_player_01() -> Element {
+    rsx! { VideoPlayer01 {} }
+}
+
+fn video_player_02() -> Element {
+    rsx! { VideoPlayer02 {} }
+}
+
+fn video_player_03() -> Element {
+    rsx! { VideoPlayer03 {} }
+}
+
+fn video_player_04() -> Element {
+    rsx! { VideoPlayer04 {} }
+}
+
+fn video_player_05() -> Element {
+    rsx! { VideoPlayer05 {} }
+}
+
+fn video_player_06() -> Element {
+    rsx! { VideoPlayer06 {} }
+}
+
+fn video_player_07() -> Element {
+    rsx! { VideoPlayer07 {} }
+}
+
+fn video_player_08() -> Element {
+    rsx! { VideoPlayer08 {} }
+}
+
+fn video_player_09() -> Element {
+    rsx! { VideoPlayer09 {} }
+}
+
+fn video_player_10() -> Element {
+    rsx! { VideoPlayer10 {} }
+}
+
+fn workspace_switcher_01() -> Element {
+    rsx! { WorkspaceSwitcher01 {} }
+}
+
+fn workspace_switcher_02() -> Element {
+    rsx! { WorkspaceSwitcher02 {} }
+}
+
+fn workspace_switcher_03() -> Element {
+    rsx! { WorkspaceSwitcher03 {} }
+}
+
+fn workspace_switcher_04() -> Element {
+    rsx! { WorkspaceSwitcher04 {} }
+}
+
+fn workspace_switcher_05() -> Element {
+    rsx! { WorkspaceSwitcher05 {} }
+}
+
+fn workspace_switcher_06() -> Element {
+    rsx! { WorkspaceSwitcher06 {} }
+}
+
+fn workspace_switcher_07() -> Element {
+    rsx! { WorkspaceSwitcher07 {} }
+}
+
+fn workspace_switcher_08() -> Element {
+    rsx! { WorkspaceSwitcher08 {} }
 }

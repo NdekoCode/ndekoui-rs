@@ -1,0 +1,61 @@
+#[path = "../../../../../registry/leptos/components/trading/trading_01.rs"]
+pub mod trading_01;
+#[path = "../../../../../registry/leptos/components/trading/trading_02.rs"]
+pub mod trading_02;
+#[path = "../../../../../registry/leptos/components/trading/trading_03.rs"]
+pub mod trading_03;
+#[path = "../../../../../registry/leptos/components/trading/trading_04.rs"]
+pub mod trading_04;
+#[path = "../../../../../registry/leptos/components/trading/trading_05.rs"]
+pub mod trading_05;
+#[path = "../../../../../registry/leptos/components/trading/trading_06.rs"]
+pub mod trading_06;
+#[path = "../../../../../registry/leptos/components/trading/trading_07.rs"]
+pub mod trading_07;
+#[path = "../../../../../registry/leptos/components/trading/trading_08.rs"]
+pub mod trading_08;
+#[path = "../../../../../registry/leptos/components/trading/trading_09.rs"]
+pub mod trading_09;
+#[path = "../../../../../registry/leptos/components/trading/trading_10.rs"]
+pub mod trading_10;
+#[path = "../../../../../registry/leptos/components/trading/trading_11.rs"]
+pub mod trading_11;
+#[path = "../../../../../registry/leptos/components/trading/trading_12.rs"]
+pub mod trading_12;
+#[path = "../../../../../registry/leptos/components/trading/trading_13.rs"]
+pub mod trading_13;
+#[path = "../../../../../registry/leptos/components/trading/trading_14.rs"]
+pub mod trading_14;
+#[path = "../../../../../registry/leptos/components/trading/trading_15.rs"]
+pub mod trading_15;
+#[path = "../../../../../registry/leptos/components/trading/trading_16.rs"]
+pub mod trading_16;
+#[path = "../../../../../registry/leptos/components/trading/trading_17.rs"]
+pub mod trading_17;
+#[path = "../../../../../registry/leptos/components/trading/trading_18.rs"]
+pub mod trading_18;
+#[path = "../../../../../registry/leptos/components/trading/trading_19.rs"]
+pub mod trading_19;
+#[path = "../../../../../registry/leptos/components/trading/trading_20.rs"]
+pub mod trading_20;
+#[path = "../../../../../registry/leptos/components/trading/trading_21.rs"]
+pub mod trading_21;
+#[path = "../../../../../registry/leptos/components/trading/trading_22.rs"]
+pub mod trading_22;
+
+#[allow(dead_code)]
+#[path = "../../../../../registry/leptos/components/trading/parts"]
+pub mod parts {
+    #[path = "hold_button.rs"]
+    pub mod hold_button;
+    #[path = "live.rs"]
+    pub mod live;
+    #[path = "market.rs"]
+    pub mod market;
+    #[path = "panel.rs"]
+    pub mod panel;
+    #[path = "plot.rs"]
+    pub mod plot;
+    #[path = "ticket.rs"]
+    pub mod ticket;
+}

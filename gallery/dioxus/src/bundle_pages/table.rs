@@ -29,13 +29,35 @@ use crate::components::blocks::ai_product_04::AiProduct04;
 use crate::components::blocks::ai_product_05::AiProduct05;
 use crate::components::blocks::ai_product_06::AiProduct06;
 use crate::components::blocks::ai_product_07::AiProduct07;
+use crate::components::blocks::ai_studio_block_01::AiStudioBlock01;
+use crate::components::blocks::ai_studio_block_02::AiStudioBlock02;
+use crate::components::blocks::ai_studio_block_03::AiStudioBlock03;
+use crate::components::blocks::ai_studio_block_04::AiStudioBlock04;
 use crate::components::blocks::app_shells_01::AppShells01;
 use crate::components::blocks::app_shells_02::AppShells02;
 use crate::components::blocks::app_shells_03::AppShells03;
+use crate::components::blocks::app_shells_04::AppShells04;
+use crate::components::blocks::app_shells_05::AppShells05;
+use crate::components::blocks::app_shells_06::AppShells06;
+use crate::components::blocks::app_shells_07::AppShells07;
+use crate::components::blocks::app_shells_08::AppShells08;
+use crate::components::blocks::app_shells_09::AppShells09;
 use crate::components::blocks::auth_01::Auth01;
 use crate::components::blocks::auth_02::Auth02;
 use crate::components::blocks::auth_03::Auth03;
 use crate::components::blocks::auth_04::Auth04;
+use crate::components::blocks::auth_05::Auth05;
+use crate::components::blocks::auth_06::Auth06;
+use crate::components::blocks::auth_07::Auth07;
+use crate::components::blocks::auth_08::Auth08;
+use crate::components::blocks::auth_09::Auth09;
+use crate::components::blocks::auth_10::Auth10;
+use crate::components::blocks::auth_11::Auth11;
+use crate::components::blocks::auth_12::Auth12;
+use crate::components::blocks::auth_13::Auth13;
+use crate::components::blocks::auth_14::Auth14;
+use crate::components::blocks::auth_15::Auth15;
+use crate::components::blocks::auth_16::Auth16;
 use crate::components::blocks::automations_01::Automations01;
 use crate::components::blocks::billing_01::Billing01;
 use crate::components::blocks::blog_01::Blog01;
@@ -51,6 +73,9 @@ use crate::components::blocks::chat_01::Chat01;
 use crate::components::blocks::chat_02::Chat02;
 use crate::components::blocks::chat_03::Chat03;
 use crate::components::blocks::contact_01::Contact01;
+use crate::components::blocks::crypto_block_01::CryptoBlock01;
+use crate::components::blocks::crypto_block_02::CryptoBlock02;
+use crate::components::blocks::crypto_block_03::CryptoBlock03;
 use crate::components::blocks::ctas_01::Ctas01;
 use crate::components::blocks::ctas_02::Ctas02;
 use crate::components::blocks::ctas_03::Ctas03;
@@ -129,6 +154,12 @@ use crate::components::blocks::settings_04::Settings04;
 use crate::components::blocks::settings_05::Settings05;
 use crate::components::blocks::settings_06::Settings06;
 use crate::components::blocks::settings_07::Settings07;
+use crate::components::blocks::settings_08::Settings08;
+use crate::components::blocks::settings_09::Settings09;
+use crate::components::blocks::settings_10::Settings10;
+use crate::components::blocks::settings_11::Settings11;
+use crate::components::blocks::settings_12::Settings12;
+use crate::components::blocks::settings_13::Settings13;
 use crate::components::blocks::stats_01::Stats01;
 use crate::components::blocks::stats_02::Stats02;
 use crate::components::blocks::task_detail_01::TaskDetail01;
@@ -149,8 +180,32 @@ use crate::components::blocks::testimonials_02::Testimonials02;
 use crate::components::blocks::testimonials_03::Testimonials03;
 use crate::components::blocks::testimonials_04::Testimonials04;
 use crate::components::blocks::testimonials_05::Testimonials05;
+use crate::components::blocks::trading_block_01::TradingBlock01;
+use crate::components::blocks::trading_block_02::TradingBlock02;
+use crate::components::blocks::trading_block_03::TradingBlock03;
+use crate::components::blocks::trading_block_04::TradingBlock04;
 use crate::components::blocks::workflows_01::Workflows01;
 use crate::components::blocks::workflows_02::Workflows02;
+use crate::components::templates::app_01::App01;
+use crate::components::templates::app_02::App02;
+use crate::components::templates::app_03::App03;
+use crate::components::templates::app_04::App04;
+use crate::components::templates::app_05::App05;
+use crate::components::templates::app_06::App06;
+use crate::components::templates::app_07::App07;
+use crate::components::templates::app_08::App08;
+use crate::components::templates::app_09::App09;
+use crate::components::templates::app_10::App10;
+use crate::components::templates::app_11::App11;
+use crate::components::templates::app_12::App12;
+use crate::components::templates::app_13::App13;
+use crate::components::templates::app_14::App14;
+use crate::components::templates::app_15::App15;
+use crate::components::templates::app_16::App16;
+use crate::components::templates::app_17::App17;
+use crate::components::templates::app_18::App18;
+use crate::components::templates::app_19::App19;
+use crate::components::templates::app_20::App20;
 use crate::components::templates::application_01::Application01;
 use crate::components::templates::application_02::Application02;
 use crate::components::templates::application_03::Application03;
@@ -167,6 +222,10 @@ use crate::components::templates::application_13::Application13;
 use crate::components::templates::application_14::Application14;
 use crate::components::templates::application_15::Application15;
 use crate::components::templates::application_16::Application16;
+use crate::components::templates::auth_flow_01::AuthFlow01;
+use crate::components::templates::auth_flow_02::AuthFlow02;
+use crate::components::templates::auth_flow_03::AuthFlow03;
+use crate::components::templates::auth_flow_04::AuthFlow04;
 use crate::components::templates::marketing_03::Marketing03;
 use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
@@ -394,6 +453,48 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-04",
+        title: "Rail with a second panel",
+        demo: app_shells_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-05",
+        title: "Inset page with command search",
+        demo: app_shells_05,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-06",
+        title: "Two sidebars with an inspector",
+        demo: app_shells_06,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-07",
+        title: "Floating sidebar over a map",
+        demo: app_shells_07,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-08",
+        title: "Top bar and workspace switcher",
+        demo: app_shells_08,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "app-shells",
+        name: "app-shells-09",
+        title: "Guide with sections",
+        demo: app_shells_09,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "auth",
         name: "auth-01",
         title: "Sign in with a one-time code",
@@ -419,6 +520,90 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "auth-04",
         title: "Sign in and pick a workspace",
         demo: auth_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-05",
+        title: "Sign in beside a preview",
+        demo: auth_05,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-06",
+        title: "Sign up with live workspace",
+        demo: auth_06,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-07",
+        title: "Email first card",
+        demo: auth_07,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-08",
+        title: "Role choice sign up",
+        demo: auth_08,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-09",
+        title: "Four-step sign up",
+        demo: auth_09,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-10",
+        title: "Password reset journey",
+        demo: auth_10,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-11",
+        title: "Organisation details",
+        demo: auth_11,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-12",
+        title: "Waitlist page",
+        demo: auth_12,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-13",
+        title: "Single sign-on by domain",
+        demo: auth_13,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-14",
+        title: "Two-step sign-in setup",
+        demo: auth_14,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-15",
+        title: "Sign in on three phones",
+        demo: auth_15,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "auth",
+        name: "auth-16",
+        title: "Television sign in",
+        demo: auth_16,
     },
     BundlePage {
         kind: "blocks",
@@ -1073,6 +1258,48 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
     BundlePage {
         kind: "blocks",
+        group: "settings",
+        name: "settings-08",
+        title: "Profile and picture",
+        demo: settings_08,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "settings",
+        name: "settings-09",
+        title: "Organization and danger zone",
+        demo: settings_09,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "settings",
+        name: "settings-10",
+        title: "Members and invitations",
+        demo: settings_10,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "settings",
+        name: "settings-11",
+        title: "Notifications matrix",
+        demo: settings_11,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "settings",
+        name: "settings-12",
+        title: "Plan, seats and invoices",
+        demo: settings_12,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "settings",
+        name: "settings-13",
+        title: "Integrations and connected accounts",
+        demo: settings_13,
+    },
+    BundlePage {
+        kind: "blocks",
         group: "stats",
         name: "stats-01",
         title: "Figures band",
@@ -1371,6 +1598,251 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
         name: "application-14",
         title: "Workflow builder",
         demo: application_14,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-studio",
+        name: "ai-studio-block-01",
+        title: "Playground page",
+        demo: ai_studio_block_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-studio",
+        name: "ai-studio-block-02",
+        title: "Evaluation dashboard",
+        demo: ai_studio_block_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-studio",
+        name: "ai-studio-block-03",
+        title: "Image studio",
+        demo: ai_studio_block_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "ai-studio",
+        name: "ai-studio-block-04",
+        title: "Knowledge base manager",
+        demo: ai_studio_block_04,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-01",
+        title: "Music player",
+        demo: app_01,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-02",
+        title: "Notes and checklists",
+        demo: app_02,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-03",
+        title: "Meeting recorder",
+        demo: app_03,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-04",
+        title: "Team chat",
+        demo: app_04,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-05",
+        title: "Calendar and agenda",
+        demo: app_05,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-06",
+        title: "Design studio",
+        demo: app_06,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-07",
+        title: "File manager",
+        demo: app_07,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-08",
+        title: "Trading terminal",
+        demo: app_08,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-09",
+        title: "Crypto wallet",
+        demo: app_09,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-10",
+        title: "Project chat with canvas",
+        demo: app_10,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-11",
+        title: "Image studio",
+        demo: app_11,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-12",
+        title: "Personal finance",
+        demo: app_12,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-13",
+        title: "Fleet operations",
+        demo: app_13,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-14",
+        title: "Shop admin",
+        demo: app_14,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-15",
+        title: "Virtual office",
+        demo: app_15,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-16",
+        title: "Avatar studio",
+        demo: app_16,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-17",
+        title: "Payments console",
+        demo: app_17,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-18",
+        title: "Video course",
+        demo: app_18,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-19",
+        title: "Assistant task desk",
+        demo: app_19,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "apps",
+        name: "app-20",
+        title: "Habit journal",
+        demo: app_20,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "auth-flows",
+        name: "auth-flow-01",
+        title: "Complete split sign in",
+        demo: auth_flow_01,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "auth-flows",
+        name: "auth-flow-02",
+        title: "Passkey first card",
+        demo: auth_flow_02,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "auth-flows",
+        name: "auth-flow-03",
+        title: "Organisation onboarding",
+        demo: auth_flow_03,
+    },
+    BundlePage {
+        kind: "templates",
+        group: "auth-flows",
+        name: "auth-flow-04",
+        title: "Account and organisation settings",
+        demo: auth_flow_04,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "crypto",
+        name: "crypto-block-01",
+        title: "Wallet home",
+        demo: crypto_block_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "crypto",
+        name: "crypto-block-02",
+        title: "Swap page",
+        demo: crypto_block_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "crypto",
+        name: "crypto-block-03",
+        title: "Transaction detail",
+        demo: crypto_block_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "trading",
+        name: "trading-block-01",
+        title: "Trading desk",
+        demo: trading_block_01,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "trading",
+        name: "trading-block-02",
+        title: "Portfolio overview",
+        demo: trading_block_02,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "trading",
+        name: "trading-block-03",
+        title: "Symbol page",
+        demo: trading_block_03,
+    },
+    BundlePage {
+        kind: "blocks",
+        group: "trading",
+        name: "trading-block-04",
+        title: "Mobile order flow",
+        demo: trading_block_04,
     },
 ];
 
@@ -2398,4 +2870,240 @@ fn application_14() -> Element {
     rsx! {
         Application14 {}
     }
+}
+
+fn ai_studio_block_01() -> Element {
+    rsx! { AiStudioBlock01 {} }
+}
+
+fn ai_studio_block_02() -> Element {
+    rsx! { AiStudioBlock02 {} }
+}
+
+fn ai_studio_block_03() -> Element {
+    rsx! { AiStudioBlock03 {} }
+}
+
+fn ai_studio_block_04() -> Element {
+    rsx! { AiStudioBlock04 {} }
+}
+
+fn app_shells_04() -> Element {
+    rsx! { AppShells04 {} }
+}
+
+fn app_shells_05() -> Element {
+    rsx! { AppShells05 {} }
+}
+
+fn app_shells_06() -> Element {
+    rsx! { AppShells06 {} }
+}
+
+fn app_shells_07() -> Element {
+    rsx! { AppShells07 {} }
+}
+
+fn app_shells_08() -> Element {
+    rsx! { AppShells08 {} }
+}
+
+fn app_shells_09() -> Element {
+    rsx! { AppShells09 {} }
+}
+
+fn app_01() -> Element {
+    rsx! { App01 {} }
+}
+
+fn app_02() -> Element {
+    rsx! { App02 {} }
+}
+
+fn app_03() -> Element {
+    rsx! { App03 {} }
+}
+
+fn app_04() -> Element {
+    rsx! { App04 {} }
+}
+
+fn app_05() -> Element {
+    rsx! { App05 {} }
+}
+
+fn app_06() -> Element {
+    rsx! { App06 {} }
+}
+
+fn app_07() -> Element {
+    rsx! { App07 {} }
+}
+
+fn app_08() -> Element {
+    rsx! { App08 {} }
+}
+
+fn app_09() -> Element {
+    rsx! { App09 {} }
+}
+
+fn app_10() -> Element {
+    rsx! { App10 {} }
+}
+
+fn app_11() -> Element {
+    rsx! { App11 {} }
+}
+
+fn app_12() -> Element {
+    rsx! { App12 {} }
+}
+
+fn app_13() -> Element {
+    rsx! { App13 {} }
+}
+
+fn app_14() -> Element {
+    rsx! { App14 {} }
+}
+
+fn app_15() -> Element {
+    rsx! { App15 {} }
+}
+
+fn app_16() -> Element {
+    rsx! { App16 {} }
+}
+
+fn app_17() -> Element {
+    rsx! { App17 {} }
+}
+
+fn app_18() -> Element {
+    rsx! { App18 {} }
+}
+
+fn app_19() -> Element {
+    rsx! { App19 {} }
+}
+
+fn app_20() -> Element {
+    rsx! { App20 {} }
+}
+
+fn auth_05() -> Element {
+    rsx! { Auth05 {} }
+}
+
+fn auth_06() -> Element {
+    rsx! { Auth06 {} }
+}
+
+fn auth_07() -> Element {
+    rsx! { Auth07 {} }
+}
+
+fn auth_08() -> Element {
+    rsx! { Auth08 {} }
+}
+
+fn auth_09() -> Element {
+    rsx! { Auth09 {} }
+}
+
+fn auth_10() -> Element {
+    rsx! { Auth10 {} }
+}
+
+fn auth_11() -> Element {
+    rsx! { Auth11 {} }
+}
+
+fn auth_12() -> Element {
+    rsx! { Auth12 {} }
+}
+
+fn auth_13() -> Element {
+    rsx! { Auth13 {} }
+}
+
+fn auth_14() -> Element {
+    rsx! { Auth14 {} }
+}
+
+fn auth_15() -> Element {
+    rsx! { Auth15 {} }
+}
+
+fn auth_16() -> Element {
+    rsx! { Auth16 {} }
+}
+
+fn auth_flow_01() -> Element {
+    rsx! { AuthFlow01 {} }
+}
+
+fn auth_flow_02() -> Element {
+    rsx! { AuthFlow02 {} }
+}
+
+fn auth_flow_03() -> Element {
+    rsx! { AuthFlow03 {} }
+}
+
+fn auth_flow_04() -> Element {
+    rsx! { AuthFlow04 {} }
+}
+
+fn crypto_block_01() -> Element {
+    rsx! { CryptoBlock01 {} }
+}
+
+fn crypto_block_02() -> Element {
+    rsx! { CryptoBlock02 {} }
+}
+
+fn crypto_block_03() -> Element {
+    rsx! { CryptoBlock03 {} }
+}
+
+fn settings_08() -> Element {
+    rsx! { Settings08 {} }
+}
+
+fn settings_09() -> Element {
+    rsx! { Settings09 {} }
+}
+
+fn settings_10() -> Element {
+    rsx! { Settings10 {} }
+}
+
+fn settings_11() -> Element {
+    rsx! { Settings11 {} }
+}
+
+fn settings_12() -> Element {
+    rsx! { Settings12 {} }
+}
+
+fn settings_13() -> Element {
+    rsx! { Settings13 {} }
+}
+
+fn trading_block_01() -> Element {
+    rsx! { TradingBlock01 {} }
+}
+
+fn trading_block_02() -> Element {
+    rsx! { TradingBlock02 {} }
+}
+
+fn trading_block_03() -> Element {
+    rsx! { TradingBlock03 {} }
+}
+
+fn trading_block_04() -> Element {
+    rsx! { TradingBlock04 {} }
 }
