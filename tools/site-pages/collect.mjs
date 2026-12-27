@@ -1,6 +1,7 @@
 // Writes gallery/pages.json: the address, the title and the description of each
 // page of the site, read from the site itself, which a local server shows.
 // `cargo xtask build-site` turns each entry into a page of its own.
+// The site must be fresh from build-site, before prerender.mjs fills its pages.
 // Usage: node collect.mjs <local site> (PLAYWRIGHT_FROM names a folder that has playwright-core)
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
