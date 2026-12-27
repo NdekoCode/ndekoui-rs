@@ -3,11 +3,11 @@ use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ChevronsUpDownIcon;
 
 use crate::components::ui::avatar::Avatar;
+use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem,
     DropdownMenuTrigger,
 };
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::ui::sidebar::SidebarTrigger;
 
 use super::data::WORKSPACES;
@@ -43,7 +43,7 @@ fn Switcher(shell: RwSignal<Shell>) -> impl IntoView {
             .map(|choice| {
                 view! {
                     <DropdownMenuRadioItem value=choice.id close_on_click=true class="h-auto py-2">
-                        <MeshTile seed=choice.id size=MeshTileSize::Sm />
+                        <CompanyMark seed=choice.id size=CompanyMarkSize::Sm />
                         <span class="flex min-w-0 flex-col">
                             <span class="truncate font-medium">{choice.name}</span>
                             <span class="text-muted-foreground text-xs">{choice.plan}</span>
@@ -56,7 +56,7 @@ fn Switcher(shell: RwSignal<Shell>) -> impl IntoView {
     view! {
         <DropdownMenu>
             <DropdownMenuTrigger class=SWITCHER attr:aria-label=label>
-                <MeshTile seed=id size=MeshTileSize::Sm />
+                <CompanyMark seed=id size=CompanyMarkSize::Sm />
                 <span class="min-w-0 truncate text-[13px] font-semibold">
                     {move || workspace.get().name}
                 </span>

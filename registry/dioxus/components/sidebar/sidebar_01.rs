@@ -4,8 +4,8 @@ use ndekoui_dioxus::icons::PlusIcon;
 use crate::components::sidebar::parts::demo::{BrandRow, DemoFrame, PageBar, PageButton, PageView};
 use crate::components::sidebar::parts::pages::{page_of, pages_of};
 use crate::components::ui::button::{Button, ButtonVariant};
+use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::ui::sidebar::{
     Sidebar, SidebarBreakpoint, SidebarContent, SidebarGroup, SidebarGroupAction,
     SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton,
@@ -83,7 +83,7 @@ fn ProjectButton(name: String, active: Signal<String>) -> Element {
                 is_active,
                 tooltip: name.clone(),
                 onclick: move |_| active.set(id.clone()),
-                MeshTile { seed: name.clone(), size: MeshTileSize::Sm, class: "size-4 rounded-[4px]" }
+                CompanyMark { seed: name.clone(), class: "size-4 rounded-[4px]" }
                 span { class: "min-w-0 flex-1 truncate", "{name}" }
             }
         }
@@ -96,7 +96,7 @@ fn ProjectPane(name: String, on_remove: EventHandler<String>) -> Element {
     rsx! {
         PageBar { title: name.clone() }
         div { class: EMPTY,
-            MeshTile { seed: name.clone(), size: MeshTileSize::Lg }
+            CompanyMark { seed: name.clone(), size: CompanyMarkSize::Lg }
             div { class: "flex flex-col gap-1",
                 p { class: "text-sm font-medium", "Nothing in {name} yet" }
                 p { class: "text-muted-foreground text-[13px]", "Tasks and files you add will show up here." }

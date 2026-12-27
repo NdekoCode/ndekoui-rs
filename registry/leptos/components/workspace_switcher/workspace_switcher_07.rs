@@ -3,12 +3,12 @@ use leptos::prelude::*;
 use ndekoui_leptos::icons::{ChevronsUpDownIcon, UndoIcon};
 
 use crate::components::ui::button::{Button, ButtonVariant};
+use crate::components::ui::company_mark::CompanyMark;
 use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuGroupLabel, DropdownMenuItem,
     DropdownMenuSeparator, DropdownMenuTrigger,
 };
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::workspace_switcher::parts::workspace::{
     SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace,
 };
@@ -114,7 +114,7 @@ pub fn WorkspaceSwitcher07() -> impl IntoView {
         let rows = names.map(move |(index, name)| {
             view! {
                 <DropdownMenuItem on_click=move |_: ev::MouseEvent| open_workspace(name)>
-                    <MeshTile seed=name size=MeshTileSize::Sm class="size-5 rounded-sm" />
+                    <CompanyMark seed=name class="size-5 rounded-sm" />
                     <span class="min-w-0 flex-1 truncate">{name}</span>
                     <span class=KEY>{time_of(index, name)}</span>
                 </DropdownMenuItem>
@@ -127,7 +127,7 @@ pub fn WorkspaceSwitcher07() -> impl IntoView {
         let rows = names.map(move |name| {
             view! {
                 <DropdownMenuItem on_click=move |_: ev::MouseEvent| open_workspace(name)>
-                    <MeshTile seed=name size=MeshTileSize::Sm class="size-5 rounded-sm" />
+                    <CompanyMark seed=name class="size-5 rounded-sm" />
                     <span class="min-w-0 flex-1 truncate">{name}</span>
                 </DropdownMenuItem>
             }

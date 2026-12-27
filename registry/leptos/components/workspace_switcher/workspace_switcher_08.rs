@@ -1,12 +1,12 @@
 use leptos::prelude::*;
 use ndekoui_leptos::icons::{ChevronsUpDownIcon, GitBranchIcon};
 
+use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup,
     DropdownMenuRadioItem, DropdownMenuTrigger,
 };
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 
 struct Project {
     name: &'static str,
@@ -174,7 +174,7 @@ pub fn WorkspaceSwitcher08() -> impl IntoView {
     view! {
         <nav aria-label="Where you are" class=BAR>
             <Crumb label="Organisation" value=team options=teams on_choose=choose_team>
-                <MeshTile seed=team size=MeshTileSize::Sm class="size-4.5 rounded-[5px]" />
+                <CompanyMark seed=team size=CompanyMarkSize::Sm class="size-4.5 rounded-[5px]" />
             </Crumb>
             <span aria-hidden="true" class=SLASH>
                 "/"

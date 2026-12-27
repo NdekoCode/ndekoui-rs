@@ -3,8 +3,8 @@ use ndekoui_dioxus::cn;
 use ndekoui_dioxus::icons::{CheckIcon, ChevronRightIcon, ChevronsUpDownIcon};
 use ndekoui_dioxus::position::Align;
 
+use crate::components::ui::company_mark::CompanyMark;
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::ui::popover::{OpenChangeReason, Popover, PopoverContent, PopoverTrigger};
 use crate::components::workspace_switcher::parts::workspace::{
     SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace, count_text,
@@ -93,7 +93,7 @@ pub fn WorkspaceSwitcher03() -> Element {
                                     aria_pressed: (shown() == option.name).to_string(),
                                     class: ROW,
                                     onclick: move |_| shown.set(option.name),
-                                    MeshTile { seed: option.name, size: MeshTileSize::Sm, class: "size-4 rounded-[4px]" }
+                                    CompanyMark { seed: option.name, class: "size-4 rounded-[4px]" }
                                     span { class: "min-w-0 flex-1 truncate", "{option.name}" }
                                     ChevronRightIcon {}
                                 }

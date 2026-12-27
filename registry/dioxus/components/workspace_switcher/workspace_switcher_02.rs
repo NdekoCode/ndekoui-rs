@@ -5,8 +5,8 @@ use ndekoui_dioxus::position::Align;
 use crate::components::ui::command::{
     Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
 };
+use crate::components::ui::company_mark::CompanyMark;
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::ui::popover::{OpenChangeReason, Popover, PopoverContent, PopoverTrigger};
 use crate::components::workspace_switcher::parts::workspace::{
     SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace,
@@ -78,7 +78,7 @@ pub fn WorkspaceSwitcher02() -> Element {
                                             chosen.set(name.to_string());
                                             is_open.set(false);
                                         },
-                                        MeshTile { seed: name, size: MeshTileSize::Sm, class: "size-5 rounded-sm" }
+                                        CompanyMark { seed: name, class: "size-5 rounded-sm" }
                                         span { class: "min-w-0 flex-1 truncate", "{name}" }
                                         if chosen() == name {
                                             CheckIcon { class: "size-4" }

@@ -1,12 +1,12 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::{ChevronsUpDownIcon, GitBranchIcon};
 
+use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup,
     DropdownMenuRadioItem, DropdownMenuTrigger,
 };
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 
 struct Project {
     name: &'static str,
@@ -146,7 +146,7 @@ pub fn WorkspaceSwitcher08() -> Element {
                 value: current.team,
                 options: team_names(),
                 on_choose: move |name: String| place.set(place_in(&name, "", "")),
-                MeshTile { seed: current.team, size: MeshTileSize::Sm, class: "size-4.5 rounded-[5px]" }
+                CompanyMark { seed: current.team, size: CompanyMarkSize::Sm, class: "size-4.5 rounded-[5px]" }
             }
             span { aria_hidden: "true", class: SLASH, "/" }
             Crumb {

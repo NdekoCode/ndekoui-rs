@@ -5,8 +5,8 @@ use ndekoui_leptos::icons::PlusIcon;
 use crate::components::sidebar::parts::demo::{BrandRow, DemoFrame, PageBar, PageButton, PageView};
 use crate::components::sidebar::parts::pages::{page_of, pages_of};
 use crate::components::ui::button::{Button, ButtonVariant};
+use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::ui::sidebar::{
     Sidebar, SidebarBreakpoint, SidebarContent, SidebarGroup, SidebarGroupAction,
     SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton,
@@ -81,9 +81,9 @@ fn ProjectButton(name: String, active: RwSignal<String>) -> impl IntoView {
     view! {
         <SidebarMenuItem>
             <SidebarMenuButton is_active=is_active tooltip=name.clone() on_click=open>
-                <MeshTile
+                <CompanyMark
                     seed=name.clone()
-                    size=MeshTileSize::Sm
+                    size=CompanyMarkSize::Sm
                     class="size-4 rounded-[4px]"
                 />
                 <span class="min-w-0 flex-1 truncate">{name}</span>
@@ -100,7 +100,7 @@ fn ProjectPane(name: String, on_remove: Callback<String>) -> impl IntoView {
     view! {
         <PageBar title=name.clone() />
         <div class=EMPTY>
-            <MeshTile seed=name size=MeshTileSize::Lg />
+            <CompanyMark seed=name size=CompanyMarkSize::Lg />
             <div class="flex flex-col gap-1">
                 <p class="text-sm font-medium">{heading}</p>
                 <p class="text-muted-foreground text-[13px]">

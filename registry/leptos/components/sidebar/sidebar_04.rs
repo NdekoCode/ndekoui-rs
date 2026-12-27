@@ -6,12 +6,12 @@ use ndekoui_leptos::toast::{self, ToastOptions};
 
 use crate::components::sidebar::parts::demo::{DemoFrame, PageButton, PageView, PersonFace};
 use crate::components::sidebar::parts::pages::{page_of, pages_of};
+use crate::components::ui::company_mark::CompanyMark;
 use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,
     DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 };
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::ui::sidebar::{
     Sidebar, SidebarBreakpoint, SidebarCollapsible, SidebarContent, SidebarFooter, SidebarGroup,
     SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButtonSize, SidebarProvider,
@@ -71,7 +71,7 @@ fn WorkspaceMenu(chosen: RwSignal<String>, on_choose: Callback<String>) -> impl 
         let options = WORKSPACES.iter().map(|option| {
             view! {
                 <DropdownMenuRadioItem value=option.name close_on_click=true>
-                    <MeshTile seed=option.name size=MeshTileSize::Sm class="size-5 rounded-sm" />
+                    <CompanyMark seed=option.name class="size-5 rounded-sm" />
                     <span class="min-w-0 flex-1 truncate">{option.name}</span>
                 </DropdownMenuRadioItem>
             }
@@ -87,7 +87,7 @@ fn WorkspaceMenu(chosen: RwSignal<String>, on_choose: Callback<String>) -> impl 
     view! {
         <DropdownMenu>
             <DropdownMenuTrigger class=trigger_class>
-                <MeshTile seed=seed class=TILE />
+                <CompanyMark seed=seed class=TILE />
                 <span class=TWO_LINES>
                     <span class=LINE>{move || workspace.get().name}</span>
                     <span class=HINT>{move || workspace.get().plan}</span>

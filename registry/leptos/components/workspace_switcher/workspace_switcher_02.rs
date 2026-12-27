@@ -5,8 +5,8 @@ use ndekoui_leptos::position::Align;
 use crate::components::ui::command::{
     Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
 };
+use crate::components::ui::company_mark::CompanyMark;
 use crate::components::ui::live_region::LiveRegion;
-use crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};
 use crate::components::ui::popover::{OpenChangeReason, Popover, PopoverContent, PopoverTrigger};
 use crate::components::workspace_switcher::parts::workspace::{
     SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace,
@@ -66,7 +66,7 @@ fn WorkspaceOption(
     let plan_text = move || view! { <span class="text-muted-foreground text-xs">{plan}</span> };
     view! {
         <CommandItem value=name on_select=choose>
-            <MeshTile seed=name size=MeshTileSize::Sm class="size-5 rounded-sm" />
+            <CompanyMark seed=name class="size-5 rounded-sm" />
             <span class="min-w-0 flex-1 truncate">{name}</span>
             <Show when=is_chosen fallback=plan_text>
                 <CheckIcon class="size-4" />
