@@ -200,7 +200,7 @@ Today `cli/` holds `init`, `add`, `list` and `mcp` (see "MCP"). They read the pu
 - A module's file is `src/components.rs` when the project has it, and `src/components/mod.rs` otherwise, created when missing. A project with both is refused, as Rust refuses it.
 - A new line joins the file's first run of `mod` lines that no attribute sits on, in alphabetical order when the run keeps it. Without such a run it goes before the first `use` line, or else after the file's opening doc comments and attributes. The file keeps its line endings.
 - `add` refuses a folder or file name that cannot name a module (`my-file.rs`, a keyword), a target that is the crate root, a module the file writes inline (`mod components { ... }`), an item that writes a module file itself, other than the `mod.rs` of its own folder, which must declare each of the item's files, and a project with neither `src/lib.rs` nor `src/main.rs`.
-- Until this repository is published with the tag, Cargo cannot fetch that entry, and a `[patch]` does not stand in for it, since Cargo still reads the git source it patches. To try an item before then, point the entry at a local copy: `ndekoui-leptos = { path = "<ndekoui-rs>/crates/leptos" }`.
+- To try an item against a change that has no tag yet, point the entry at a local copy: `ndekoui-leptos = { path = "<ndekoui-rs>/crates/leptos" }`. A `[patch]` does not stand in for a missing tag, since Cargo still reads the git source it patches.
 - From this repository: `cargo run -p cargo-ndekoui -- init --registry dist/r/rs --manifest-path <project>/Cargo.toml`, then `add theme-ocean` or `add button` with the same options. With its binary on `PATH`, for example after `cargo install --path cli`, Cargo runs it as `cargo ndekoui`.
 
 ## Registry
