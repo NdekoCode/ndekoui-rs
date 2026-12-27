@@ -17,6 +17,8 @@ const MEMBERS: [Member; 4] = [
     Member { name: "Ama Mensah" },
 ];
 
+const VISIBLE: i32 = 4;
+
 fn member_of(member: &Member) -> impl IntoView + use<> {
     let seed = member.name;
     let aria_label = member.name;
@@ -32,7 +34,27 @@ fn member_of(member: &Member) -> impl IntoView + use<> {
 
 #[component]
 pub fn Avatar13() -> impl IntoView {
+    let hidden = MEMBERS.len() as i32 - VISIBLE;
     let members = MEMBERS.iter().map(member_of);
     let members = members.collect_view();
-    view! { <div class="flex -space-x-[0.525rem]">{members}</div> }
+    let shows_avatar = hidden > 0;
+    let avatar = shows_avatar.then(|| {
+        let aria_label = format!("{hidden} more members");
+        view! {
+            <Avatar
+                class="ring-card h-7 w-auto min-w-7 px-1 text-xs ring-2"
+                attr:role="img"
+                attr:aria-label=aria_label
+            >
+                "+"
+                {hidden}
+            </Avatar>
+        }
+    });
+    view! {
+        <div class="flex -space-x-[0.525rem] [&>*:nth-child(n+5):not(:last-child)]:hidden">
+            {members}
+            {avatar}
+        </div>
+    }
 }
