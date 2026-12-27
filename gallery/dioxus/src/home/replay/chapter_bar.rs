@@ -1,9 +1,11 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
 
+use crate::components::ui::timer_ring::TimerRing;
+
 use super::script::{CHAPTERS, chapter_progress_of};
 
-const TITLE: &str = "flex items-baseline gap-2 text-sm font-medium transition-colors duration-150";
+const TITLE: &str = "flex items-center gap-2 text-sm font-medium transition-colors duration-150";
 
 fn title_class_of(is_active: bool) -> String {
     let mut tone = "";
@@ -43,15 +45,10 @@ fn ChapterButton(
                 r#type: "button",
                 aria_current: current_of(is_active),
                 onclick: move |_| on_seek.call(index),
-                class: "group focus-visible:ring-ring/50 flex w-full flex-col gap-3 rounded-md text-left outline-none focus-visible:ring-[3px]",
-                span { class: "bg-foreground/10 block h-0.5 w-full overflow-hidden rounded-full",
-                    span {
-                        style: "transform:scaleX({progress})",
-                        class: "bg-primary block h-full origin-left rounded-full",
-                    }
-                }
+                class: "group focus-visible:ring-ring/50 flex w-full rounded-md text-left outline-none focus-visible:ring-[3px]",
                 span { class: "flex flex-col gap-1",
                     span { class: title_class_of(is_active),
+                        TimerRing { share: progress(), class: "text-primary" }
                         span { class: "text-muted-foreground font-mono text-xs tabular-nums",
                             "{number}"
                         }

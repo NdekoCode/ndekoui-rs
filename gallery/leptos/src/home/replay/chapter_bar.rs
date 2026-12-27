@@ -1,9 +1,11 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
 
+use crate::components::ui::timer_ring::TimerRing;
+
 use super::script::{CHAPTERS, Chapter, chapter_progress_of};
 
-const TITLE: &str = "flex items-baseline gap-2 text-sm font-medium transition-colors duration-150";
+const TITLE: &str = "flex items-center gap-2 text-sm font-medium transition-colors duration-150";
 
 fn title_class_of(is_active: bool) -> String {
     let mut tone = "";
@@ -35,23 +37,17 @@ fn ChapterButton(
 ) -> impl IntoView {
     let is_active = move || active_index.get() == index;
     let progress = Memo::new(move |_| chapter_progress_of(chapter, elapsed.get()));
-    let fill = move || format!("scaleX({})", progress.get());
     view! {
         <li>
             <button
                 type="button"
                 aria-current=move || current_of(is_active())
                 on:click=move |_| on_seek.run(index)
-                class="group focus-visible:ring-ring/50 flex w-full flex-col gap-3 rounded-md text-left outline-none focus-visible:ring-[3px]"
+                class="group focus-visible:ring-ring/50 flex w-full rounded-md text-left outline-none focus-visible:ring-[3px]"
             >
-                <span class="bg-foreground/10 block h-0.5 w-full overflow-hidden rounded-full">
-                    <span
-                        style:transform=fill
-                        class="bg-primary block h-full origin-left rounded-full"
-                    ></span>
-                </span>
                 <span class="flex flex-col gap-1">
                     <span class=move || title_class_of(is_active())>
+                        <TimerRing share=progress class="text-primary" />
                         <span class="text-muted-foreground font-mono text-xs tabular-nums">
                             {number_of(index)}
                         </span>
