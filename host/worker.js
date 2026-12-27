@@ -1,3 +1,6 @@
+import { answerMcp } from './mcp/server.js';
+
+const MCP_ADDRESS = '/mcp';
 const ASKED_PART = /^bytes=(\d+)-(\d*)$/;
 
 // Safari plays a recording only when the host can send a part of it, which
@@ -23,9 +26,21 @@ async function partOf(file, asked) {
   return new Response(bytes.slice(first, last + 1), { status: 206, headers });
 }
 
+async function siteJson(env, address) {
+  const file = await env.ASSETS.fetch(address);
+  if (!file.ok) {
+    throw new Error(`${address.pathname} answered ${file.status}`);
+  }
+  return file.json();
+}
+
 export default {
   async fetch(request, env) {
-    const file = await env.ASSETS.fetch(new URL(request.url));
+    const url = new URL(request.url);
+    if (url.pathname === MCP_ADDRESS) {
+      return answerMcp(request, (path) => siteJson(env, new URL(path, url)));
+    }
+    const file = await env.ASSETS.fetch(url);
     if (!file.ok) {
       return file;
     }

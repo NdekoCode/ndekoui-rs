@@ -1,6 +1,6 @@
 {
   // The site is files, which Cloudflare serves for free without a limit. Only
-  // the recordings and the clips go through worker.js.
+  // the recordings, the clips and the MCP server go through worker.js.
   "name": "ndekoui-rs",
   "compatibility_date": "2026-12-01",
   "main": "worker.js",
@@ -9,6 +9,6 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/videos/*", "/audio/*"]
+    "run_worker_first": ["/videos/*", "/audio/*", "/mcp"]
   }
 }
