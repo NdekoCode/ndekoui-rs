@@ -1,4 +1,5 @@
 use super::parts::cover_art::CoverArt;
+use super::parts::equaliser::use_equaliser;
 use super::parts::tracks::{CARD, TRACKS, Track, TrackLabel, options_of};
 use crate::components::ui::audio_player::{
     AudioPlayer, MediaControls, PlayButton, use_media_player,
@@ -30,6 +31,8 @@ const BANDS: [(&str, &str); BAND_COUNT] = [
     ("8k", "8 kilohertz"),
     ("16k", "16 kilohertz"),
 ];
+
+const FREQUENCIES: [f64; BAND_COUNT] = [60.0, 250.0, 1_000.0, 4_000.0, 8_000.0, 16_000.0];
 
 const PRESETS: [(&str, Gains); 4] = [
     ("Flat", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
@@ -75,6 +78,13 @@ fn status_of(is_on: bool, gains: Gains) -> &'static str {
     "Preset"
 }
 
+fn heard_gains_of(is_on: bool, gains: Gains) -> Vec<f64> {
+    if is_on {
+        return gains.to_vec();
+    }
+    vec![0.0; BAND_COUNT]
+}
+
 fn board_tone_of(is_on: bool) -> &'static str {
     if is_on {
         return "opacity-100";
@@ -97,6 +107,8 @@ pub fn AudioPlayer12() -> impl IntoView {
     let switch_id = use_id();
     let gains = RwSignal::new(gains_of("Warm"));
     let is_on = RwSignal::new(true);
+    let heard_gains = Signal::derive(move || heard_gains_of(is_on.get(), gains.get()));
+    use_equaliser(player, &FREQUENCIES, heard_gains);
     let is_off = Signal::derive(move || !is_on.get());
     let preset = Signal::derive(move || preset_name_of(gains.get()).to_string());
     let band = move |(index, (short, spoken)): (usize, (&'static str, &'static str))| {

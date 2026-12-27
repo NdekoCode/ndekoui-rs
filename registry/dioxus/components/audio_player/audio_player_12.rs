@@ -1,4 +1,5 @@
 use super::parts::cover_art::CoverArt;
+use super::parts::equaliser::use_equaliser;
 use super::parts::tracks::{CARD, TRACKS, Track, TrackLabel, options_of};
 use crate::components::ui::audio_player::{
     AudioPlayer, MediaControls, PlayButton, use_media_player,
@@ -30,6 +31,8 @@ const BANDS: [(&str, &str); BAND_COUNT] = [
     ("8k", "8 kilohertz"),
     ("16k", "16 kilohertz"),
 ];
+
+const FREQUENCIES: [f64; BAND_COUNT] = [60.0, 250.0, 1_000.0, 4_000.0, 8_000.0, 16_000.0];
 
 const PRESETS: [(&str, Gains); 4] = [
     ("Flat", [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
@@ -75,6 +78,13 @@ fn status_of(is_on: bool, gains: Gains) -> &'static str {
     "Preset"
 }
 
+fn heard_gains_of(is_on: bool, gains: Gains) -> Vec<f64> {
+    if is_on {
+        return gains.to_vec();
+    }
+    vec![0.0; BAND_COUNT]
+}
+
 fn board_tone_of(is_on: bool) -> &'static str {
     if is_on {
         return "opacity-100";
@@ -97,8 +107,10 @@ pub fn AudioPlayer12() -> Element {
     let switch_id = use_id();
     let mut gains = use_signal(|| gains_of("Warm"));
     let mut is_on = use_signal(|| true);
+    let heard_gains = use_memo(move || heard_gains_of(is_on(), gains()));
+    let mark = use_equaliser(player, &FREQUENCIES, heard_gains);
     rsx! {
-        div { class: cn(&[CARD, ROOT]),
+        div { class: cn(&[CARD, ROOT]), "data-equaliser": mark,
             AudioPlayer { player, label: "Orchard in March by Ines Okafor", class: "rounded-lg",
                 MediaControls { class: "flex items-center gap-3",
                     CoverArt { cover: TRACK.cover, class: "size-12" }

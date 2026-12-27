@@ -28,6 +28,8 @@ pub mod audio_player_12;
 pub mod parts {
     #[path = "cover_art.rs"]
     pub mod cover_art;
+    #[path = "equaliser.rs"]
+    pub mod equaliser;
     #[path = "playlist.rs"]
     pub mod playlist;
     #[path = "recorder.rs"]
