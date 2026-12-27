@@ -1,0 +1,39 @@
+kind = "templates"
+slug = "apps"
+name = "Apps"
+
+[[items]]
+name = "app-15"
+title = "Virtual office"
+description = "A floor plan that shows who is in which room, with a knock at the door, a call to join and a status of your own."
+preview_height = 900
+
+[[items]]
+name = "app-16"
+title = "Avatar studio"
+description = "Pick each part of a drawn avatar, let it surprise you, undo any step, keep the good ones and download the file."
+preview_height = 860
+
+[[items]]
+name = "app-17"
+title = "Payments console"
+description = "Balance, payouts and disputes in one place, with the history of each payment and refunds checked against the balance."
+preview_height = 900
+
+[[items]]
+name = "app-18"
+title = "Video course"
+description = "Lessons with a player, notes that keep their moment in the video and a short quiz that marks a lesson as done."
+preview_height = 900
+
+[[items]]
+name = "app-19"
+title = "Assistant task desk"
+description = "Several tasks that work step by step, stop to ask before they act for you and leave files and a result behind."
+preview_height = 880
+
+[[items]]
+name = "app-20"
+title = "Habit journal"
+description = "Daily check-ins with streaks, a short entry about the day, 14 day trends and goals you can adjust."
+preview_height = 900

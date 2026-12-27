@@ -1,0 +1,45 @@
+kind = "templates"
+slug = "apps"
+name = "Apps"
+
+[[items]]
+name = "app-08"
+title = "Trading terminal"
+description = "A watchlist, a candle chart, an order book, a ticket and positions that move together on simulated prices."
+preview_height = 900
+
+[[items]]
+name = "app-09"
+title = "Crypto wallet"
+description = "Send, receive and swap fictional tokens, with a review before each transfer and an activity list that keeps up."
+preview_height = 860
+
+[[items]]
+name = "app-10"
+title = "Project chat with canvas"
+description = "Chats and files grouped by project, answers that stream in, and a page beside them that keeps every version."
+preview_height = 860
+
+[[items]]
+name = "app-11"
+title = "Image studio"
+description = "Describe a picture, choose its style and shape, then open the results to vary, save or delete them."
+preview_height = 900
+
+[[items]]
+name = "app-12"
+title = "Personal finance"
+description = "Accounts, a monthly budget, sorted transactions, subscriptions and savings goals that add up."
+preview_height = 900
+
+[[items]]
+name = "app-13"
+title = "Fleet operations"
+description = "Vehicles moving on a site map, with their battery, missions to hand out and alerts to clear."
+preview_height = 860
+
+[[items]]
+name = "app-14"
+title = "Shop admin"
+description = "Orders followed from picking to delivery, products with live stock and a page for each customer."
+preview_height = 900

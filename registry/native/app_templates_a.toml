@@ -1,0 +1,45 @@
+kind = "templates"
+slug = "apps"
+name = "Apps"
+
+[[items]]
+name = "app-01"
+title = "Music player"
+description = "Playlists, albums, a queue you can reorder and lyrics that follow a simulated playback clock."
+preview_height = 900
+
+[[items]]
+name = "app-02"
+title = "Notes and checklists"
+description = "Folders, tags and a block editor, with search and a trash that gives notes back."
+preview_height = 900
+
+[[items]]
+name = "app-03"
+title = "Meeting recorder"
+description = "Record with a live level, read the transcript by speaker, then share the summary and tick off the actions."
+preview_height = 900
+
+[[items]]
+name = "app-04"
+title = "Team chat"
+description = "Channels, direct messages, threads, reactions and voice messages, with search across every room."
+preview_height = 900
+
+[[items]]
+name = "app-05"
+title = "Calendar and agenda"
+description = "Drag on a week or a day to plan an event, move it, resize it, and read the same days as an agenda on a phone."
+preview_height = 900
+
+[[items]]
+name = "app-06"
+title = "Design studio"
+description = "Draw shapes on a page, line them up with guides, stack them as layers and undo any step."
+preview_height = 900
+
+[[items]]
+name = "app-07"
+title = "File manager"
+description = "Folders in a grid or a list, a preview, simulated uploads and a way to rename, move and restore files."
+preview_height = 900

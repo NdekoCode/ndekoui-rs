@@ -1,0 +1,27 @@
+kind = "templates"
+slug = "auth-flows"
+name = "Auth flows"
+
+[[items]]
+name = "auth-flow-01"
+title = "Complete split sign in"
+description = "Sign in, sign up, email check, two-factor code and password reset beside a scene that follows each step."
+preview_height = 900
+
+[[items]]
+name = "auth-flow-02"
+title = "Passkey first card"
+description = "A compact card that starts with a passkey, keeps a password as the other way and ends on a list of passkeys."
+preview_height = 860
+
+[[items]]
+name = "auth-flow-03"
+title = "Organisation onboarding"
+description = "Create or join an organisation, invite people, pick a plan and watch the workspace get ready."
+preview_height = 900
+
+[[items]]
+name = "auth-flow-04"
+title = "Account and organisation settings"
+description = "Nine settings pages that share one state, from profile and sessions to single sign-on, API keys and an audit log."
+preview_height = 960
