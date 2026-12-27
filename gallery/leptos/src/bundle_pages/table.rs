@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use wasm_split_helpers::{SplitLoaderError, wasm_split};
 
 use super::BundlePage;
 use crate::components::blocks::agent_chat_01::AgentChat01;
@@ -231,6 +232,7 @@ use crate::components::templates::marketing_04::Marketing04;
 use crate::components::templates::marketing_05::Marketing05;
 use crate::components::templates::marketing_06::Marketing06;
 use crate::components::templates::marketing_07::Marketing07;
+use crate::lazy_demo::{Demo, lazy_demo};
 
 #[rustfmt::skip]
 pub const BUNDLE_PAGES: &[BundlePage] = &[
@@ -1846,922 +1848,2576 @@ pub const BUNDLE_PAGES: &[BundlePage] = &[
     },
 ];
 
-fn agent_chat_01() -> AnyView {
+fn agent_chat_01_view() -> AnyView {
     view! { <AgentChat01 /> }.into_any()
 }
 
-fn agent_chat_02() -> AnyView {
+fn agent_chat_02_view() -> AnyView {
     view! { <AgentChat02 /> }.into_any()
 }
 
-fn agent_chat_03() -> AnyView {
+fn agent_chat_03_view() -> AnyView {
     view! { <AgentChat03 /> }.into_any()
 }
 
-fn agent_chat_04() -> AnyView {
+fn agent_chat_04_view() -> AnyView {
     view! { <AgentChat04 /> }.into_any()
 }
 
-fn agent_ops_01() -> AnyView {
+fn agent_ops_01_view() -> AnyView {
     view! { <AgentOps01 /> }.into_any()
 }
 
-fn agent_ops_02() -> AnyView {
+fn agent_ops_02_view() -> AnyView {
     view! { <AgentOps02 /> }.into_any()
 }
 
-fn agent_ops_03() -> AnyView {
+fn agent_ops_03_view() -> AnyView {
     view! { <AgentOps03 /> }.into_any()
 }
 
-fn agent_ops_04() -> AnyView {
+fn agent_ops_04_view() -> AnyView {
     view! { <AgentOps04 /> }.into_any()
 }
 
-fn agent_ops_05() -> AnyView {
+fn agent_ops_05_view() -> AnyView {
     view! { <AgentOps05 /> }.into_any()
 }
 
-fn agent_ops_06() -> AnyView {
+fn agent_ops_06_view() -> AnyView {
     view! { <AgentOps06 /> }.into_any()
 }
 
-fn agent_ops_07() -> AnyView {
+fn agent_ops_07_view() -> AnyView {
     view! { <AgentOps07 /> }.into_any()
 }
 
-fn agent_ops_08() -> AnyView {
+fn agent_ops_08_view() -> AnyView {
     view! { <AgentOps08 /> }.into_any()
 }
 
-fn agent_ops_09() -> AnyView {
+fn agent_ops_09_view() -> AnyView {
     view! { <AgentOps09 /> }.into_any()
 }
 
-fn agent_review_01() -> AnyView {
+fn agent_review_01_view() -> AnyView {
     view! { <AgentReview01 /> }.into_any()
 }
 
-fn agent_review_02() -> AnyView {
+fn agent_review_02_view() -> AnyView {
     view! { <AgentReview02 /> }.into_any()
 }
 
-fn agent_review_03() -> AnyView {
+fn agent_review_03_view() -> AnyView {
     view! { <AgentReview03 /> }.into_any()
 }
 
-fn agent_review_04() -> AnyView {
+fn agent_review_04_view() -> AnyView {
     view! { <AgentReview04 /> }.into_any()
 }
 
-fn agent_review_05() -> AnyView {
+fn agent_review_05_view() -> AnyView {
     view! { <AgentReview05 /> }.into_any()
 }
 
-fn ai_data_01() -> AnyView {
+fn ai_data_01_view() -> AnyView {
     view! { <AiData01 /> }.into_any()
 }
 
-fn ai_data_02() -> AnyView {
+fn ai_data_02_view() -> AnyView {
     view! { <AiData02 /> }.into_any()
 }
 
-fn ai_data_03() -> AnyView {
+fn ai_data_03_view() -> AnyView {
     view! { <AiData03 /> }.into_any()
 }
 
-fn ai_product_01() -> AnyView {
+fn ai_product_01_view() -> AnyView {
     view! { <AiProduct01 /> }.into_any()
 }
 
-fn ai_product_02() -> AnyView {
+fn ai_product_02_view() -> AnyView {
     view! { <AiProduct02 /> }.into_any()
 }
 
-fn ai_product_03() -> AnyView {
+fn ai_product_03_view() -> AnyView {
     view! { <AiProduct03 /> }.into_any()
 }
 
-fn ai_product_04() -> AnyView {
+fn ai_product_04_view() -> AnyView {
     view! { <AiProduct04 /> }.into_any()
 }
 
-fn ai_product_05() -> AnyView {
+fn ai_product_05_view() -> AnyView {
     view! { <AiProduct05 /> }.into_any()
 }
 
-fn ai_product_06() -> AnyView {
+fn ai_product_06_view() -> AnyView {
     view! { <AiProduct06 /> }.into_any()
 }
 
-fn ai_product_07() -> AnyView {
+fn ai_product_07_view() -> AnyView {
     view! { <AiProduct07 /> }.into_any()
 }
 
-fn app_shells_01() -> AnyView {
+fn app_shells_01_view() -> AnyView {
     view! { <AppShells01 /> }.into_any()
 }
 
-fn app_shells_02() -> AnyView {
+fn app_shells_02_view() -> AnyView {
     view! { <AppShells02 /> }.into_any()
 }
 
-fn app_shells_03() -> AnyView {
+fn app_shells_03_view() -> AnyView {
     view! { <AppShells03 /> }.into_any()
 }
 
-fn auth_01() -> AnyView {
+fn auth_01_view() -> AnyView {
     view! { <Auth01 /> }.into_any()
 }
 
-fn auth_02() -> AnyView {
+fn auth_02_view() -> AnyView {
     view! { <Auth02 /> }.into_any()
 }
 
-fn auth_03() -> AnyView {
+fn auth_03_view() -> AnyView {
     view! { <Auth03 /> }.into_any()
 }
 
-fn auth_04() -> AnyView {
+fn auth_04_view() -> AnyView {
     view! { <Auth04 /> }.into_any()
 }
 
-fn automations_01() -> AnyView {
+fn automations_01_view() -> AnyView {
     view! { <Automations01 /> }.into_any()
 }
 
-fn billing_01() -> AnyView {
+fn billing_01_view() -> AnyView {
     view! { <Billing01 /> }.into_any()
 }
 
-fn blog_01() -> AnyView {
+fn blog_01_view() -> AnyView {
     view! { <Blog01 /> }.into_any()
 }
 
-fn blog_02() -> AnyView {
+fn blog_02_view() -> AnyView {
     view! { <Blog02 /> }.into_any()
 }
 
-fn boards_01() -> AnyView {
+fn boards_01_view() -> AnyView {
     view! { <Boards01 /> }.into_any()
 }
 
-fn boards_02() -> AnyView {
+fn boards_02_view() -> AnyView {
     view! { <Boards02 /> }.into_any()
 }
 
-fn boards_03() -> AnyView {
+fn boards_03_view() -> AnyView {
     view! { <Boards03 /> }.into_any()
 }
 
-fn calendars_01() -> AnyView {
+fn calendars_01_view() -> AnyView {
     view! { <Calendars01 /> }.into_any()
 }
 
-fn changelog_01() -> AnyView {
+fn changelog_01_view() -> AnyView {
     view! { <Changelog01 /> }.into_any()
 }
 
-fn changelog_02() -> AnyView {
+fn changelog_02_view() -> AnyView {
     view! { <Changelog02 /> }.into_any()
 }
 
-fn changelog_03() -> AnyView {
+fn changelog_03_view() -> AnyView {
     view! { <Changelog03 /> }.into_any()
 }
 
-fn chat_01() -> AnyView {
+fn chat_01_view() -> AnyView {
     view! { <Chat01 /> }.into_any()
 }
 
-fn chat_02() -> AnyView {
+fn chat_02_view() -> AnyView {
     view! { <Chat02 /> }.into_any()
 }
 
-fn chat_03() -> AnyView {
+fn chat_03_view() -> AnyView {
     view! { <Chat03 /> }.into_any()
 }
 
-fn contact_01() -> AnyView {
+fn contact_01_view() -> AnyView {
     view! { <Contact01 /> }.into_any()
 }
 
-fn ctas_01() -> AnyView {
+fn ctas_01_view() -> AnyView {
     view! { <Ctas01 /> }.into_any()
 }
 
-fn ctas_02() -> AnyView {
+fn ctas_02_view() -> AnyView {
     view! { <Ctas02 /> }.into_any()
 }
 
-fn ctas_03() -> AnyView {
+fn ctas_03_view() -> AnyView {
     view! { <Ctas03 /> }.into_any()
 }
 
-fn dashboards_01() -> AnyView {
+fn dashboards_01_view() -> AnyView {
     view! { <Dashboards01 /> }.into_any()
 }
 
-fn dashboards_02() -> AnyView {
+fn dashboards_02_view() -> AnyView {
     view! { <Dashboards02 /> }.into_any()
 }
 
-fn dashboards_03() -> AnyView {
+fn dashboards_03_view() -> AnyView {
     view! { <Dashboards03 /> }.into_any()
 }
 
-fn dashboards_04() -> AnyView {
+fn dashboards_04_view() -> AnyView {
     view! { <Dashboards04 /> }.into_any()
 }
 
-fn docs_01() -> AnyView {
+fn docs_01_view() -> AnyView {
     view! { <Docs01 /> }.into_any()
 }
 
-fn empty_states_01() -> AnyView {
+fn empty_states_01_view() -> AnyView {
     view! { <EmptyStates01 /> }.into_any()
 }
 
-fn empty_states_02() -> AnyView {
+fn empty_states_02_view() -> AnyView {
     view! { <EmptyStates02 /> }.into_any()
 }
 
-fn empty_states_03() -> AnyView {
+fn empty_states_03_view() -> AnyView {
     view! { <EmptyStates03 /> }.into_any()
 }
 
-fn empty_states_04() -> AnyView {
+fn empty_states_04_view() -> AnyView {
     view! { <EmptyStates04 /> }.into_any()
 }
 
-fn error_pages_01() -> AnyView {
+fn error_pages_01_view() -> AnyView {
     view! { <ErrorPages01 /> }.into_any()
 }
 
-fn error_pages_02() -> AnyView {
+fn error_pages_02_view() -> AnyView {
     view! { <ErrorPages02 /> }.into_any()
 }
 
-fn error_pages_03() -> AnyView {
+fn error_pages_03_view() -> AnyView {
     view! { <ErrorPages03 /> }.into_any()
 }
 
-fn faqs_01() -> AnyView {
+fn faqs_01_view() -> AnyView {
     view! { <Faqs01 /> }.into_any()
 }
 
-fn faqs_02() -> AnyView {
+fn faqs_02_view() -> AnyView {
     view! { <Faqs02 /> }.into_any()
 }
 
-fn faqs_03() -> AnyView {
+fn faqs_03_view() -> AnyView {
     view! { <Faqs03 /> }.into_any()
 }
 
-fn features_01() -> AnyView {
+fn features_01_view() -> AnyView {
     view! { <Features01 /> }.into_any()
 }
 
-fn features_02() -> AnyView {
+fn features_02_view() -> AnyView {
     view! { <Features02 /> }.into_any()
 }
 
-fn features_03() -> AnyView {
+fn features_03_view() -> AnyView {
     view! { <Features03 /> }.into_any()
 }
 
-fn features_04() -> AnyView {
+fn features_04_view() -> AnyView {
     view! { <Features04 /> }.into_any()
 }
 
-fn features_05() -> AnyView {
+fn features_05_view() -> AnyView {
     view! { <Features05 /> }.into_any()
 }
 
-fn filters_01() -> AnyView {
+fn filters_01_view() -> AnyView {
     view! { <Filters01 /> }.into_any()
 }
 
-fn footers_01() -> AnyView {
+fn footers_01_view() -> AnyView {
     view! { <Footers01 /> }.into_any()
 }
 
-fn footers_02() -> AnyView {
+fn footers_02_view() -> AnyView {
     view! { <Footers02 /> }.into_any()
 }
 
-fn footers_03() -> AnyView {
+fn footers_03_view() -> AnyView {
     view! { <Footers03 /> }.into_any()
 }
 
-fn footers_04() -> AnyView {
+fn footers_04_view() -> AnyView {
     view! { <Footers04 /> }.into_any()
 }
 
-fn footers_05() -> AnyView {
+fn footers_05_view() -> AnyView {
     view! { <Footers05 /> }.into_any()
 }
 
-fn headers_01() -> AnyView {
+fn headers_01_view() -> AnyView {
     view! { <Headers01 /> }.into_any()
 }
 
-fn headers_02() -> AnyView {
+fn headers_02_view() -> AnyView {
     view! { <Headers02 /> }.into_any()
 }
 
-fn help_center_01() -> AnyView {
+fn help_center_01_view() -> AnyView {
     view! { <HelpCenter01 /> }.into_any()
 }
 
-fn help_center_02() -> AnyView {
+fn help_center_02_view() -> AnyView {
     view! { <HelpCenter02 /> }.into_any()
 }
 
-fn heroes_01() -> AnyView {
+fn heroes_01_view() -> AnyView {
     view! { <Heroes01 /> }.into_any()
 }
 
-fn heroes_02() -> AnyView {
+fn heroes_02_view() -> AnyView {
     view! { <Heroes02 /> }.into_any()
 }
 
-fn heroes_03() -> AnyView {
+fn heroes_03_view() -> AnyView {
     view! { <Heroes03 /> }.into_any()
 }
 
-fn heroes_04() -> AnyView {
+fn heroes_04_view() -> AnyView {
     view! { <Heroes04 /> }.into_any()
 }
 
-fn heroes_05() -> AnyView {
+fn heroes_05_view() -> AnyView {
     view! { <Heroes05 /> }.into_any()
 }
 
-fn heroes_06() -> AnyView {
+fn heroes_06_view() -> AnyView {
     view! { <Heroes06 /> }.into_any()
 }
 
-fn heroes_07() -> AnyView {
+fn heroes_07_view() -> AnyView {
     view! { <Heroes07 /> }.into_any()
 }
 
-fn heroes_08() -> AnyView {
+fn heroes_08_view() -> AnyView {
     view! { <Heroes08 /> }.into_any()
 }
 
-fn heroes_09() -> AnyView {
+fn heroes_09_view() -> AnyView {
     view! { <Heroes09 /> }.into_any()
 }
 
-fn heroes_10() -> AnyView {
+fn heroes_10_view() -> AnyView {
     view! { <Heroes10 /> }.into_any()
 }
 
-fn heroes_11() -> AnyView {
+fn heroes_11_view() -> AnyView {
     view! { <Heroes11 /> }.into_any()
 }
 
-fn heroes_12() -> AnyView {
+fn heroes_12_view() -> AnyView {
     view! { <Heroes12 /> }.into_any()
 }
 
-fn heroes_13() -> AnyView {
+fn heroes_13_view() -> AnyView {
     view! { <Heroes13 /> }.into_any()
 }
 
-fn integrations_01() -> AnyView {
+fn integrations_01_view() -> AnyView {
     view! { <Integrations01 /> }.into_any()
 }
 
-fn integrations_02() -> AnyView {
+fn integrations_02_view() -> AnyView {
     view! { <Integrations02 /> }.into_any()
 }
 
-fn integrations_03() -> AnyView {
+fn integrations_03_view() -> AnyView {
     view! { <Integrations03 /> }.into_any()
 }
 
-fn integrations_04() -> AnyView {
+fn integrations_04_view() -> AnyView {
     view! { <Integrations04 /> }.into_any()
 }
 
-fn legal_01() -> AnyView {
+fn legal_01_view() -> AnyView {
     view! { <Legal01 /> }.into_any()
 }
 
-fn legal_02() -> AnyView {
+fn legal_02_view() -> AnyView {
     view! { <Legal02 /> }.into_any()
 }
 
-fn logo_clouds_01() -> AnyView {
+fn logo_clouds_01_view() -> AnyView {
     view! { <LogoClouds01 /> }.into_any()
 }
 
-fn logo_clouds_02() -> AnyView {
+fn logo_clouds_02_view() -> AnyView {
     view! { <LogoClouds02 /> }.into_any()
 }
 
-fn maps_01() -> AnyView {
+fn maps_01_view() -> AnyView {
     view! { <Maps01 /> }.into_any()
 }
 
-fn maps_02() -> AnyView {
+fn maps_02_view() -> AnyView {
     view! { <Maps02 /> }.into_any()
 }
 
-fn notifications_01() -> AnyView {
+fn notifications_01_view() -> AnyView {
     view! { <Notifications01 /> }.into_any()
 }
 
-fn notifications_02() -> AnyView {
+fn notifications_02_view() -> AnyView {
     view! { <Notifications02 /> }.into_any()
 }
 
-fn notifications_03() -> AnyView {
+fn notifications_03_view() -> AnyView {
     view! { <Notifications03 /> }.into_any()
 }
 
-fn notifications_04() -> AnyView {
+fn notifications_04_view() -> AnyView {
     view! { <Notifications04 /> }.into_any()
 }
 
-fn onboarding_01() -> AnyView {
+fn onboarding_01_view() -> AnyView {
     view! { <Onboarding01 /> }.into_any()
 }
 
-fn onboarding_02() -> AnyView {
+fn onboarding_02_view() -> AnyView {
     view! { <Onboarding02 /> }.into_any()
 }
 
-fn onboarding_03() -> AnyView {
+fn onboarding_03_view() -> AnyView {
     view! { <Onboarding03 /> }.into_any()
 }
 
-fn page_headers_01() -> AnyView {
+fn page_headers_01_view() -> AnyView {
     view! { <PageHeaders01 /> }.into_any()
 }
 
-fn pricing_01() -> AnyView {
+fn pricing_01_view() -> AnyView {
     view! { <Pricing01 /> }.into_any()
 }
 
-fn pricing_02() -> AnyView {
+fn pricing_02_view() -> AnyView {
     view! { <Pricing02 /> }.into_any()
 }
 
-fn pricing_03() -> AnyView {
+fn pricing_03_view() -> AnyView {
     view! { <Pricing03 /> }.into_any()
 }
 
-fn pricing_04() -> AnyView {
+fn pricing_04_view() -> AnyView {
     view! { <Pricing04 /> }.into_any()
 }
 
-fn pricing_05() -> AnyView {
+fn pricing_05_view() -> AnyView {
     view! { <Pricing05 /> }.into_any()
 }
 
-fn pricing_06() -> AnyView {
+fn pricing_06_view() -> AnyView {
     view! { <Pricing06 /> }.into_any()
 }
 
-fn search_01() -> AnyView {
+fn search_01_view() -> AnyView {
     view! { <Search01 /> }.into_any()
 }
 
-fn settings_01() -> AnyView {
+fn settings_01_view() -> AnyView {
     view! { <Settings01 /> }.into_any()
 }
 
-fn settings_02() -> AnyView {
+fn settings_02_view() -> AnyView {
     view! { <Settings02 /> }.into_any()
 }
 
-fn settings_03() -> AnyView {
+fn settings_03_view() -> AnyView {
     view! { <Settings03 /> }.into_any()
 }
 
-fn settings_04() -> AnyView {
+fn settings_04_view() -> AnyView {
     view! { <Settings04 /> }.into_any()
 }
 
-fn settings_05() -> AnyView {
+fn settings_05_view() -> AnyView {
     view! { <Settings05 /> }.into_any()
 }
 
-fn settings_06() -> AnyView {
+fn settings_06_view() -> AnyView {
     view! { <Settings06 /> }.into_any()
 }
 
-fn settings_07() -> AnyView {
+fn settings_07_view() -> AnyView {
     view! { <Settings07 /> }.into_any()
 }
 
-fn stats_01() -> AnyView {
+fn stats_01_view() -> AnyView {
     view! { <Stats01 /> }.into_any()
 }
 
-fn stats_02() -> AnyView {
+fn stats_02_view() -> AnyView {
     view! { <Stats02 /> }.into_any()
 }
 
-fn task_detail_01() -> AnyView {
+fn task_detail_01_view() -> AnyView {
     view! { <TaskDetail01 /> }.into_any()
 }
 
-fn task_detail_02() -> AnyView {
+fn task_detail_02_view() -> AnyView {
     view! { <TaskDetail02 /> }.into_any()
 }
 
-fn task_detail_03() -> AnyView {
+fn task_detail_03_view() -> AnyView {
     view! { <TaskDetail03 /> }.into_any()
 }
 
-fn task_detail_04() -> AnyView {
+fn task_detail_04_view() -> AnyView {
     view! { <TaskDetail04 /> }.into_any()
 }
 
-fn task_lists_01() -> AnyView {
+fn task_lists_01_view() -> AnyView {
     view! { <TaskLists01 /> }.into_any()
 }
 
-fn task_lists_02() -> AnyView {
+fn task_lists_02_view() -> AnyView {
     view! { <TaskLists02 /> }.into_any()
 }
 
-fn team_01() -> AnyView {
+fn team_01_view() -> AnyView {
     view! { <Team01 /> }.into_any()
 }
 
-fn team_02() -> AnyView {
+fn team_02_view() -> AnyView {
     view! { <Team02 /> }.into_any()
 }
 
-fn team_03() -> AnyView {
+fn team_03_view() -> AnyView {
     view! { <Team03 /> }.into_any()
 }
 
-fn team_04() -> AnyView {
+fn team_04_view() -> AnyView {
     view! { <Team04 /> }.into_any()
 }
 
-fn team_sections_01() -> AnyView {
+fn team_sections_01_view() -> AnyView {
     view! { <TeamSections01 /> }.into_any()
 }
 
-fn team_sections_02() -> AnyView {
+fn team_sections_02_view() -> AnyView {
     view! { <TeamSections02 /> }.into_any()
 }
 
-fn team_sections_03() -> AnyView {
+fn team_sections_03_view() -> AnyView {
     view! { <TeamSections03 /> }.into_any()
 }
 
-fn testimonials_01() -> AnyView {
+fn testimonials_01_view() -> AnyView {
     view! { <Testimonials01 /> }.into_any()
 }
 
-fn testimonials_02() -> AnyView {
+fn testimonials_02_view() -> AnyView {
     view! { <Testimonials02 /> }.into_any()
 }
 
-fn testimonials_03() -> AnyView {
+fn testimonials_03_view() -> AnyView {
     view! { <Testimonials03 /> }.into_any()
 }
 
-fn testimonials_04() -> AnyView {
+fn testimonials_04_view() -> AnyView {
     view! { <Testimonials04 /> }.into_any()
 }
 
-fn testimonials_05() -> AnyView {
+fn testimonials_05_view() -> AnyView {
     view! { <Testimonials05 /> }.into_any()
 }
 
-fn workflows_01() -> AnyView {
+fn workflows_01_view() -> AnyView {
     view! { <Workflows01 /> }.into_any()
 }
 
-fn workflows_02() -> AnyView {
+fn workflows_02_view() -> AnyView {
     view! { <Workflows02 /> }.into_any()
 }
 
-fn application_07() -> AnyView {
+fn application_07_view() -> AnyView {
     view! { <Application07 /> }.into_any()
 }
 
-fn application_06() -> AnyView {
+fn application_06_view() -> AnyView {
     view! { <Application06 /> }.into_any()
 }
 
-fn application_10() -> AnyView {
+fn application_10_view() -> AnyView {
     view! { <Application10 /> }.into_any()
 }
 
-fn application_12() -> AnyView {
+fn application_12_view() -> AnyView {
     view! { <Application12 /> }.into_any()
 }
 
-fn application_13() -> AnyView {
+fn application_13_view() -> AnyView {
     view! { <Application13 /> }.into_any()
 }
 
-fn application_04() -> AnyView {
+fn application_04_view() -> AnyView {
     view! { <Application04 /> }.into_any()
 }
 
-fn marketing_04() -> AnyView {
+fn marketing_04_view() -> AnyView {
     view! { <Marketing04 /> }.into_any()
 }
 
-fn application_05() -> AnyView {
+fn application_05_view() -> AnyView {
     view! { <Application05 /> }.into_any()
 }
 
-fn application_08() -> AnyView {
+fn application_08_view() -> AnyView {
     view! { <Application08 /> }.into_any()
 }
 
-fn marketing_05() -> AnyView {
+fn marketing_05_view() -> AnyView {
     view! { <Marketing05 /> }.into_any()
 }
 
-fn application_09() -> AnyView {
+fn application_09_view() -> AnyView {
     view! { <Application09 /> }.into_any()
 }
 
-fn application_15() -> AnyView {
+fn application_15_view() -> AnyView {
     view! { <Application15 /> }.into_any()
 }
 
-fn application_16() -> AnyView {
+fn application_16_view() -> AnyView {
     view! { <Application16 /> }.into_any()
 }
 
-fn application_02() -> AnyView {
+fn application_02_view() -> AnyView {
     view! { <Application02 /> }.into_any()
 }
 
-fn marketing_06() -> AnyView {
+fn marketing_06_view() -> AnyView {
     view! { <Marketing06 /> }.into_any()
 }
 
-fn application_11() -> AnyView {
+fn application_11_view() -> AnyView {
     view! { <Application11 /> }.into_any()
 }
 
-fn marketing_07() -> AnyView {
+fn marketing_07_view() -> AnyView {
     view! { <Marketing07 /> }.into_any()
 }
 
-fn marketing_03() -> AnyView {
+fn marketing_03_view() -> AnyView {
     view! { <Marketing03 /> }.into_any()
 }
 
-fn application_03() -> AnyView {
+fn application_03_view() -> AnyView {
     view! { <Application03 /> }.into_any()
 }
 
-fn application_01() -> AnyView {
+fn application_01_view() -> AnyView {
     view! { <Application01 /> }.into_any()
 }
 
-fn application_14() -> AnyView {
+fn application_14_view() -> AnyView {
     view! { <Application14 /> }.into_any()
 }
 
-fn ai_studio_block_01() -> AnyView {
+fn ai_studio_block_01_view() -> AnyView {
     view! { <AiStudioBlock01 /> }.into_any()
 }
 
-fn ai_studio_block_02() -> AnyView {
+fn ai_studio_block_02_view() -> AnyView {
     view! { <AiStudioBlock02 /> }.into_any()
 }
 
-fn ai_studio_block_03() -> AnyView {
+fn ai_studio_block_03_view() -> AnyView {
     view! { <AiStudioBlock03 /> }.into_any()
 }
 
-fn ai_studio_block_04() -> AnyView {
+fn ai_studio_block_04_view() -> AnyView {
     view! { <AiStudioBlock04 /> }.into_any()
 }
 
-fn app_shells_04() -> AnyView {
+fn app_shells_04_view() -> AnyView {
     view! { <AppShells04 /> }.into_any()
 }
 
-fn app_shells_05() -> AnyView {
+fn app_shells_05_view() -> AnyView {
     view! { <AppShells05 /> }.into_any()
 }
 
-fn app_shells_06() -> AnyView {
+fn app_shells_06_view() -> AnyView {
     view! { <AppShells06 /> }.into_any()
 }
 
-fn app_shells_07() -> AnyView {
+fn app_shells_07_view() -> AnyView {
     view! { <AppShells07 /> }.into_any()
 }
 
-fn app_shells_08() -> AnyView {
+fn app_shells_08_view() -> AnyView {
     view! { <AppShells08 /> }.into_any()
 }
 
-fn app_shells_09() -> AnyView {
+fn app_shells_09_view() -> AnyView {
     view! { <AppShells09 /> }.into_any()
 }
 
-fn app_01() -> AnyView {
+fn app_01_view() -> AnyView {
     view! { <App01 /> }.into_any()
 }
 
-fn app_02() -> AnyView {
+fn app_02_view() -> AnyView {
     view! { <App02 /> }.into_any()
 }
 
-fn app_03() -> AnyView {
+fn app_03_view() -> AnyView {
     view! { <App03 /> }.into_any()
 }
 
-fn app_04() -> AnyView {
+fn app_04_view() -> AnyView {
     view! { <App04 /> }.into_any()
 }
 
-fn app_05() -> AnyView {
+fn app_05_view() -> AnyView {
     view! { <App05 /> }.into_any()
 }
 
-fn app_06() -> AnyView {
+fn app_06_view() -> AnyView {
     view! { <App06 /> }.into_any()
 }
 
-fn app_07() -> AnyView {
+fn app_07_view() -> AnyView {
     view! { <App07 /> }.into_any()
 }
 
-fn app_08() -> AnyView {
+fn app_08_view() -> AnyView {
     view! { <App08 /> }.into_any()
 }
 
-fn app_09() -> AnyView {
+fn app_09_view() -> AnyView {
     view! { <App09 /> }.into_any()
 }
 
-fn app_10() -> AnyView {
+fn app_10_view() -> AnyView {
     view! { <App10 /> }.into_any()
 }
 
-fn app_11() -> AnyView {
+fn app_11_view() -> AnyView {
     view! { <App11 /> }.into_any()
 }
 
-fn app_12() -> AnyView {
+fn app_12_view() -> AnyView {
     view! { <App12 /> }.into_any()
 }
 
-fn app_13() -> AnyView {
+fn app_13_view() -> AnyView {
     view! { <App13 /> }.into_any()
 }
 
-fn app_14() -> AnyView {
+fn app_14_view() -> AnyView {
     view! { <App14 /> }.into_any()
 }
 
-fn app_15() -> AnyView {
+fn app_15_view() -> AnyView {
     view! { <App15 /> }.into_any()
 }
 
-fn app_16() -> AnyView {
+fn app_16_view() -> AnyView {
     view! { <App16 /> }.into_any()
 }
 
-fn app_17() -> AnyView {
+fn app_17_view() -> AnyView {
     view! { <App17 /> }.into_any()
 }
 
-fn app_18() -> AnyView {
+fn app_18_view() -> AnyView {
     view! { <App18 /> }.into_any()
 }
 
-fn app_19() -> AnyView {
+fn app_19_view() -> AnyView {
     view! { <App19 /> }.into_any()
 }
 
-fn app_20() -> AnyView {
+fn app_20_view() -> AnyView {
     view! { <App20 /> }.into_any()
 }
 
-fn auth_05() -> AnyView {
+fn auth_05_view() -> AnyView {
     view! { <Auth05 /> }.into_any()
 }
 
-fn auth_06() -> AnyView {
+fn auth_06_view() -> AnyView {
     view! { <Auth06 /> }.into_any()
 }
 
-fn auth_07() -> AnyView {
+fn auth_07_view() -> AnyView {
     view! { <Auth07 /> }.into_any()
 }
 
-fn auth_08() -> AnyView {
+fn auth_08_view() -> AnyView {
     view! { <Auth08 /> }.into_any()
 }
 
-fn auth_09() -> AnyView {
+fn auth_09_view() -> AnyView {
     view! { <Auth09 /> }.into_any()
 }
 
-fn auth_10() -> AnyView {
+fn auth_10_view() -> AnyView {
     view! { <Auth10 /> }.into_any()
 }
 
-fn auth_11() -> AnyView {
+fn auth_11_view() -> AnyView {
     view! { <Auth11 /> }.into_any()
 }
 
-fn auth_12() -> AnyView {
+fn auth_12_view() -> AnyView {
     view! { <Auth12 /> }.into_any()
 }
 
-fn auth_13() -> AnyView {
+fn auth_13_view() -> AnyView {
     view! { <Auth13 /> }.into_any()
 }
 
-fn auth_14() -> AnyView {
+fn auth_14_view() -> AnyView {
     view! { <Auth14 /> }.into_any()
 }
 
-fn auth_15() -> AnyView {
+fn auth_15_view() -> AnyView {
     view! { <Auth15 /> }.into_any()
 }
 
-fn auth_16() -> AnyView {
+fn auth_16_view() -> AnyView {
     view! { <Auth16 /> }.into_any()
 }
 
-fn auth_flow_01() -> AnyView {
+fn auth_flow_01_view() -> AnyView {
     view! { <AuthFlow01 /> }.into_any()
 }
 
-fn auth_flow_02() -> AnyView {
+fn auth_flow_02_view() -> AnyView {
     view! { <AuthFlow02 /> }.into_any()
 }
 
-fn auth_flow_03() -> AnyView {
+fn auth_flow_03_view() -> AnyView {
     view! { <AuthFlow03 /> }.into_any()
 }
 
-fn auth_flow_04() -> AnyView {
+fn auth_flow_04_view() -> AnyView {
     view! { <AuthFlow04 /> }.into_any()
 }
 
-fn crypto_block_01() -> AnyView {
+fn crypto_block_01_view() -> AnyView {
     view! { <CryptoBlock01 /> }.into_any()
 }
 
-fn crypto_block_02() -> AnyView {
+fn crypto_block_02_view() -> AnyView {
     view! { <CryptoBlock02 /> }.into_any()
 }
 
-fn crypto_block_03() -> AnyView {
+fn crypto_block_03_view() -> AnyView {
     view! { <CryptoBlock03 /> }.into_any()
 }
 
-fn settings_08() -> AnyView {
+fn settings_08_view() -> AnyView {
     view! { <Settings08 /> }.into_any()
 }
 
-fn settings_09() -> AnyView {
+fn settings_09_view() -> AnyView {
     view! { <Settings09 /> }.into_any()
 }
 
-fn settings_10() -> AnyView {
+fn settings_10_view() -> AnyView {
     view! { <Settings10 /> }.into_any()
 }
 
-fn settings_11() -> AnyView {
+fn settings_11_view() -> AnyView {
     view! { <Settings11 /> }.into_any()
 }
 
-fn settings_12() -> AnyView {
+fn settings_12_view() -> AnyView {
     view! { <Settings12 /> }.into_any()
 }
 
-fn settings_13() -> AnyView {
+fn settings_13_view() -> AnyView {
     view! { <Settings13 /> }.into_any()
 }
 
-fn trading_block_01() -> AnyView {
+fn trading_block_01_view() -> AnyView {
     view! { <TradingBlock01 /> }.into_any()
 }
 
-fn trading_block_02() -> AnyView {
+fn trading_block_02_view() -> AnyView {
     view! { <TradingBlock02 /> }.into_any()
 }
 
-fn trading_block_03() -> AnyView {
+fn trading_block_03_view() -> AnyView {
     view! { <TradingBlock03 /> }.into_any()
 }
 
-fn trading_block_04() -> AnyView {
+fn trading_block_04_view() -> AnyView {
     view! { <TradingBlock04 /> }.into_any()
+}
+
+fn agent_chat_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_chat_part("agent-chat-01")))
+}
+
+fn agent_chat_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_chat_part("agent-chat-02")))
+}
+
+fn agent_chat_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_chat_part("agent-chat-03")))
+}
+
+fn agent_chat_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_chat_part("agent-chat-04")))
+}
+
+#[wasm_split(blocks_agent_chat, fallible)]
+fn blocks_agent_chat_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "agent-chat-01" => agent_chat_01_view,
+        "agent-chat-02" => agent_chat_02_view,
+        "agent-chat-03" => agent_chat_03_view,
+        "agent-chat-04" => agent_chat_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn agent_ops_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-01")))
+}
+
+fn agent_ops_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-02")))
+}
+
+fn agent_ops_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-03")))
+}
+
+fn agent_ops_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-04")))
+}
+
+fn agent_ops_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-05")))
+}
+
+fn agent_ops_06() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-06")))
+}
+
+fn agent_ops_07() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-07")))
+}
+
+fn agent_ops_08() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-08")))
+}
+
+fn agent_ops_09() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_ops_part("agent-ops-09")))
+}
+
+#[wasm_split(blocks_agent_ops, fallible)]
+fn blocks_agent_ops_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "agent-ops-01" => agent_ops_01_view,
+        "agent-ops-02" => agent_ops_02_view,
+        "agent-ops-03" => agent_ops_03_view,
+        "agent-ops-04" => agent_ops_04_view,
+        "agent-ops-05" => agent_ops_05_view,
+        "agent-ops-06" => agent_ops_06_view,
+        "agent-ops-07" => agent_ops_07_view,
+        "agent-ops-08" => agent_ops_08_view,
+        "agent-ops-09" => agent_ops_09_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn agent_review_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_review_part("agent-review-01")))
+}
+
+fn agent_review_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_review_part("agent-review-02")))
+}
+
+fn agent_review_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_review_part("agent-review-03")))
+}
+
+fn agent_review_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_review_part("agent-review-04")))
+}
+
+fn agent_review_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_agent_review_part("agent-review-05")))
+}
+
+#[wasm_split(blocks_agent_review, fallible)]
+fn blocks_agent_review_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "agent-review-01" => agent_review_01_view,
+        "agent-review-02" => agent_review_02_view,
+        "agent-review-03" => agent_review_03_view,
+        "agent-review-04" => agent_review_04_view,
+        "agent-review-05" => agent_review_05_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn ai_data_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_data_part("ai-data-01")))
+}
+
+fn ai_data_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_data_part("ai-data-02")))
+}
+
+fn ai_data_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_data_part("ai-data-03")))
+}
+
+#[wasm_split(blocks_ai_data, fallible)]
+fn blocks_ai_data_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "ai-data-01" => ai_data_01_view,
+        "ai-data-02" => ai_data_02_view,
+        "ai-data-03" => ai_data_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn ai_product_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_product_part("ai-product-01")))
+}
+
+fn ai_product_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_product_part("ai-product-02")))
+}
+
+fn ai_product_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_product_part("ai-product-03")))
+}
+
+fn ai_product_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_product_part("ai-product-04")))
+}
+
+fn ai_product_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_product_part("ai-product-05")))
+}
+
+fn ai_product_06() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_product_part("ai-product-06")))
+}
+
+fn ai_product_07() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_product_part("ai-product-07")))
+}
+
+#[wasm_split(blocks_ai_product, fallible)]
+fn blocks_ai_product_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "ai-product-01" => ai_product_01_view,
+        "ai-product-02" => ai_product_02_view,
+        "ai-product-03" => ai_product_03_view,
+        "ai-product-04" => ai_product_04_view,
+        "ai-product-05" => ai_product_05_view,
+        "ai-product-06" => ai_product_06_view,
+        "ai-product-07" => ai_product_07_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn app_shells_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-01")))
+}
+
+fn app_shells_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-02")))
+}
+
+fn app_shells_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-03")))
+}
+
+fn app_shells_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-04")))
+}
+
+fn app_shells_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-05")))
+}
+
+fn app_shells_06() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-06")))
+}
+
+fn app_shells_07() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-07")))
+}
+
+fn app_shells_08() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-08")))
+}
+
+fn app_shells_09() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_app_shells_part("app-shells-09")))
+}
+
+#[wasm_split(blocks_app_shells, fallible)]
+fn blocks_app_shells_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "app-shells-01" => app_shells_01_view,
+        "app-shells-02" => app_shells_02_view,
+        "app-shells-03" => app_shells_03_view,
+        "app-shells-04" => app_shells_04_view,
+        "app-shells-05" => app_shells_05_view,
+        "app-shells-06" => app_shells_06_view,
+        "app-shells-07" => app_shells_07_view,
+        "app-shells-08" => app_shells_08_view,
+        "app-shells-09" => app_shells_09_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn auth_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-01")))
+}
+
+fn auth_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-02")))
+}
+
+fn auth_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-03")))
+}
+
+fn auth_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-04")))
+}
+
+fn auth_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-05")))
+}
+
+fn auth_06() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-06")))
+}
+
+fn auth_07() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-07")))
+}
+
+fn auth_08() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-08")))
+}
+
+fn auth_09() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-09")))
+}
+
+fn auth_10() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-10")))
+}
+
+fn auth_11() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-11")))
+}
+
+fn auth_12() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-12")))
+}
+
+fn auth_13() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-13")))
+}
+
+fn auth_14() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-14")))
+}
+
+fn auth_15() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-15")))
+}
+
+fn auth_16() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_auth_part("auth-16")))
+}
+
+#[wasm_split(blocks_auth, fallible)]
+fn blocks_auth_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "auth-01" => auth_01_view,
+        "auth-02" => auth_02_view,
+        "auth-03" => auth_03_view,
+        "auth-04" => auth_04_view,
+        "auth-05" => auth_05_view,
+        "auth-06" => auth_06_view,
+        "auth-07" => auth_07_view,
+        "auth-08" => auth_08_view,
+        "auth-09" => auth_09_view,
+        "auth-10" => auth_10_view,
+        "auth-11" => auth_11_view,
+        "auth-12" => auth_12_view,
+        "auth-13" => auth_13_view,
+        "auth-14" => auth_14_view,
+        "auth-15" => auth_15_view,
+        "auth-16" => auth_16_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn automations_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_automations_part("automations-01")))
+}
+
+#[wasm_split(blocks_automations, fallible)]
+fn blocks_automations_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "automations-01" => automations_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn billing_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_billing_part("billing-01")))
+}
+
+#[wasm_split(blocks_billing, fallible)]
+fn blocks_billing_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "billing-01" => billing_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn blog_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_blog_part("blog-01")))
+}
+
+fn blog_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_blog_part("blog-02")))
+}
+
+#[wasm_split(blocks_blog, fallible)]
+fn blocks_blog_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "blog-01" => blog_01_view,
+        "blog-02" => blog_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn boards_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_boards_part("boards-01")))
+}
+
+fn boards_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_boards_part("boards-02")))
+}
+
+fn boards_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_boards_part("boards-03")))
+}
+
+#[wasm_split(blocks_boards, fallible)]
+fn blocks_boards_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "boards-01" => boards_01_view,
+        "boards-02" => boards_02_view,
+        "boards-03" => boards_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn calendars_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_calendars_part("calendars-01")))
+}
+
+#[wasm_split(blocks_calendars, fallible)]
+fn blocks_calendars_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "calendars-01" => calendars_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn changelog_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_changelog_part("changelog-01")))
+}
+
+fn changelog_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_changelog_part("changelog-02")))
+}
+
+fn changelog_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_changelog_part("changelog-03")))
+}
+
+#[wasm_split(blocks_changelog, fallible)]
+fn blocks_changelog_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "changelog-01" => changelog_01_view,
+        "changelog-02" => changelog_02_view,
+        "changelog-03" => changelog_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn chat_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_chat_part("chat-01")))
+}
+
+fn chat_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_chat_part("chat-02")))
+}
+
+fn chat_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_chat_part("chat-03")))
+}
+
+#[wasm_split(blocks_chat, fallible)]
+fn blocks_chat_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "chat-01" => chat_01_view,
+        "chat-02" => chat_02_view,
+        "chat-03" => chat_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn contact_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_contact_part("contact-01")))
+}
+
+#[wasm_split(blocks_contact, fallible)]
+fn blocks_contact_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "contact-01" => contact_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn ctas_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ctas_part("ctas-01")))
+}
+
+fn ctas_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ctas_part("ctas-02")))
+}
+
+fn ctas_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ctas_part("ctas-03")))
+}
+
+#[wasm_split(blocks_ctas, fallible)]
+fn blocks_ctas_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "ctas-01" => ctas_01_view,
+        "ctas-02" => ctas_02_view,
+        "ctas-03" => ctas_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn dashboards_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_dashboards_part("dashboards-01")))
+}
+
+fn dashboards_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_dashboards_part("dashboards-02")))
+}
+
+fn dashboards_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_dashboards_part("dashboards-03")))
+}
+
+fn dashboards_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_dashboards_part("dashboards-04")))
+}
+
+#[wasm_split(blocks_dashboards, fallible)]
+fn blocks_dashboards_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "dashboards-01" => dashboards_01_view,
+        "dashboards-02" => dashboards_02_view,
+        "dashboards-03" => dashboards_03_view,
+        "dashboards-04" => dashboards_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn docs_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_docs_part("docs-01")))
+}
+
+#[wasm_split(blocks_docs, fallible)]
+fn blocks_docs_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "docs-01" => docs_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn empty_states_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_empty_states_part("empty-states-01")))
+}
+
+fn empty_states_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_empty_states_part("empty-states-02")))
+}
+
+fn empty_states_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_empty_states_part("empty-states-03")))
+}
+
+fn empty_states_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_empty_states_part("empty-states-04")))
+}
+
+#[wasm_split(blocks_empty_states, fallible)]
+fn blocks_empty_states_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "empty-states-01" => empty_states_01_view,
+        "empty-states-02" => empty_states_02_view,
+        "empty-states-03" => empty_states_03_view,
+        "empty-states-04" => empty_states_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn error_pages_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_error_pages_part("error-pages-01")))
+}
+
+fn error_pages_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_error_pages_part("error-pages-02")))
+}
+
+fn error_pages_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_error_pages_part("error-pages-03")))
+}
+
+#[wasm_split(blocks_error_pages, fallible)]
+fn blocks_error_pages_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "error-pages-01" => error_pages_01_view,
+        "error-pages-02" => error_pages_02_view,
+        "error-pages-03" => error_pages_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn faqs_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_faqs_part("faqs-01")))
+}
+
+fn faqs_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_faqs_part("faqs-02")))
+}
+
+fn faqs_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_faqs_part("faqs-03")))
+}
+
+#[wasm_split(blocks_faqs, fallible)]
+fn blocks_faqs_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "faqs-01" => faqs_01_view,
+        "faqs-02" => faqs_02_view,
+        "faqs-03" => faqs_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn features_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_features_part("features-01")))
+}
+
+fn features_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_features_part("features-02")))
+}
+
+fn features_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_features_part("features-03")))
+}
+
+fn features_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_features_part("features-04")))
+}
+
+fn features_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_features_part("features-05")))
+}
+
+#[wasm_split(blocks_features, fallible)]
+fn blocks_features_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "features-01" => features_01_view,
+        "features-02" => features_02_view,
+        "features-03" => features_03_view,
+        "features-04" => features_04_view,
+        "features-05" => features_05_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn filters_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_filters_part("filters-01")))
+}
+
+#[wasm_split(blocks_filters, fallible)]
+fn blocks_filters_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "filters-01" => filters_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn footers_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_footers_part("footers-01")))
+}
+
+fn footers_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_footers_part("footers-02")))
+}
+
+fn footers_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_footers_part("footers-03")))
+}
+
+fn footers_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_footers_part("footers-04")))
+}
+
+fn footers_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_footers_part("footers-05")))
+}
+
+#[wasm_split(blocks_footers, fallible)]
+fn blocks_footers_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "footers-01" => footers_01_view,
+        "footers-02" => footers_02_view,
+        "footers-03" => footers_03_view,
+        "footers-04" => footers_04_view,
+        "footers-05" => footers_05_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn headers_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_headers_part("headers-01")))
+}
+
+fn headers_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_headers_part("headers-02")))
+}
+
+#[wasm_split(blocks_headers, fallible)]
+fn blocks_headers_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "headers-01" => headers_01_view,
+        "headers-02" => headers_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn help_center_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_help_center_part("help-center-01")))
+}
+
+fn help_center_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_help_center_part("help-center-02")))
+}
+
+#[wasm_split(blocks_help_center, fallible)]
+fn blocks_help_center_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "help-center-01" => help_center_01_view,
+        "help-center-02" => help_center_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn heroes_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-01")))
+}
+
+fn heroes_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-02")))
+}
+
+fn heroes_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-03")))
+}
+
+fn heroes_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-04")))
+}
+
+fn heroes_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-05")))
+}
+
+fn heroes_06() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-06")))
+}
+
+fn heroes_07() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-07")))
+}
+
+fn heroes_08() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-08")))
+}
+
+fn heroes_09() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-09")))
+}
+
+fn heroes_10() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-10")))
+}
+
+fn heroes_11() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-11")))
+}
+
+fn heroes_12() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-12")))
+}
+
+fn heroes_13() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_heroes_part("heroes-13")))
+}
+
+#[wasm_split(blocks_heroes, fallible)]
+fn blocks_heroes_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "heroes-01" => heroes_01_view,
+        "heroes-02" => heroes_02_view,
+        "heroes-03" => heroes_03_view,
+        "heroes-04" => heroes_04_view,
+        "heroes-05" => heroes_05_view,
+        "heroes-06" => heroes_06_view,
+        "heroes-07" => heroes_07_view,
+        "heroes-08" => heroes_08_view,
+        "heroes-09" => heroes_09_view,
+        "heroes-10" => heroes_10_view,
+        "heroes-11" => heroes_11_view,
+        "heroes-12" => heroes_12_view,
+        "heroes-13" => heroes_13_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn integrations_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_integrations_part("integrations-01")))
+}
+
+fn integrations_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_integrations_part("integrations-02")))
+}
+
+fn integrations_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_integrations_part("integrations-03")))
+}
+
+fn integrations_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_integrations_part("integrations-04")))
+}
+
+#[wasm_split(blocks_integrations, fallible)]
+fn blocks_integrations_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "integrations-01" => integrations_01_view,
+        "integrations-02" => integrations_02_view,
+        "integrations-03" => integrations_03_view,
+        "integrations-04" => integrations_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn legal_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_legal_part("legal-01")))
+}
+
+fn legal_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_legal_part("legal-02")))
+}
+
+#[wasm_split(blocks_legal, fallible)]
+fn blocks_legal_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "legal-01" => legal_01_view,
+        "legal-02" => legal_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn logo_clouds_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_logo_clouds_part("logo-clouds-01")))
+}
+
+fn logo_clouds_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_logo_clouds_part("logo-clouds-02")))
+}
+
+#[wasm_split(blocks_logo_clouds, fallible)]
+fn blocks_logo_clouds_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "logo-clouds-01" => logo_clouds_01_view,
+        "logo-clouds-02" => logo_clouds_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn maps_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_maps_part("maps-01")))
+}
+
+fn maps_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_maps_part("maps-02")))
+}
+
+#[wasm_split(blocks_maps, fallible)]
+fn blocks_maps_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "maps-01" => maps_01_view,
+        "maps-02" => maps_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn notifications_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_notifications_part("notifications-01")))
+}
+
+fn notifications_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_notifications_part("notifications-02")))
+}
+
+fn notifications_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_notifications_part("notifications-03")))
+}
+
+fn notifications_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_notifications_part("notifications-04")))
+}
+
+#[wasm_split(blocks_notifications, fallible)]
+fn blocks_notifications_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "notifications-01" => notifications_01_view,
+        "notifications-02" => notifications_02_view,
+        "notifications-03" => notifications_03_view,
+        "notifications-04" => notifications_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn onboarding_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_onboarding_part("onboarding-01")))
+}
+
+fn onboarding_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_onboarding_part("onboarding-02")))
+}
+
+fn onboarding_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_onboarding_part("onboarding-03")))
+}
+
+#[wasm_split(blocks_onboarding, fallible)]
+fn blocks_onboarding_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "onboarding-01" => onboarding_01_view,
+        "onboarding-02" => onboarding_02_view,
+        "onboarding-03" => onboarding_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn page_headers_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_page_headers_part("page-headers-01")))
+}
+
+#[wasm_split(blocks_page_headers, fallible)]
+fn blocks_page_headers_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "page-headers-01" => page_headers_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn pricing_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_pricing_part("pricing-01")))
+}
+
+fn pricing_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_pricing_part("pricing-02")))
+}
+
+fn pricing_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_pricing_part("pricing-03")))
+}
+
+fn pricing_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_pricing_part("pricing-04")))
+}
+
+fn pricing_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_pricing_part("pricing-05")))
+}
+
+fn pricing_06() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_pricing_part("pricing-06")))
+}
+
+#[wasm_split(blocks_pricing, fallible)]
+fn blocks_pricing_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "pricing-01" => pricing_01_view,
+        "pricing-02" => pricing_02_view,
+        "pricing-03" => pricing_03_view,
+        "pricing-04" => pricing_04_view,
+        "pricing-05" => pricing_05_view,
+        "pricing-06" => pricing_06_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn search_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_search_part("search-01")))
+}
+
+#[wasm_split(blocks_search, fallible)]
+fn blocks_search_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "search-01" => search_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn settings_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-01")))
+}
+
+fn settings_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-02")))
+}
+
+fn settings_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-03")))
+}
+
+fn settings_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-04")))
+}
+
+fn settings_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-05")))
+}
+
+fn settings_06() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-06")))
+}
+
+fn settings_07() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-07")))
+}
+
+fn settings_08() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-08")))
+}
+
+fn settings_09() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-09")))
+}
+
+fn settings_10() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-10")))
+}
+
+fn settings_11() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-11")))
+}
+
+fn settings_12() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-12")))
+}
+
+fn settings_13() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_settings_part("settings-13")))
+}
+
+#[wasm_split(blocks_settings, fallible)]
+fn blocks_settings_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "settings-01" => settings_01_view,
+        "settings-02" => settings_02_view,
+        "settings-03" => settings_03_view,
+        "settings-04" => settings_04_view,
+        "settings-05" => settings_05_view,
+        "settings-06" => settings_06_view,
+        "settings-07" => settings_07_view,
+        "settings-08" => settings_08_view,
+        "settings-09" => settings_09_view,
+        "settings-10" => settings_10_view,
+        "settings-11" => settings_11_view,
+        "settings-12" => settings_12_view,
+        "settings-13" => settings_13_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn stats_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_stats_part("stats-01")))
+}
+
+fn stats_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_stats_part("stats-02")))
+}
+
+#[wasm_split(blocks_stats, fallible)]
+fn blocks_stats_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "stats-01" => stats_01_view,
+        "stats-02" => stats_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn task_detail_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_task_detail_part("task-detail-01")))
+}
+
+fn task_detail_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_task_detail_part("task-detail-02")))
+}
+
+fn task_detail_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_task_detail_part("task-detail-03")))
+}
+
+fn task_detail_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_task_detail_part("task-detail-04")))
+}
+
+#[wasm_split(blocks_task_detail, fallible)]
+fn blocks_task_detail_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "task-detail-01" => task_detail_01_view,
+        "task-detail-02" => task_detail_02_view,
+        "task-detail-03" => task_detail_03_view,
+        "task-detail-04" => task_detail_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn task_lists_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_task_lists_part("task-lists-01")))
+}
+
+fn task_lists_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_task_lists_part("task-lists-02")))
+}
+
+#[wasm_split(blocks_task_lists, fallible)]
+fn blocks_task_lists_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "task-lists-01" => task_lists_01_view,
+        "task-lists-02" => task_lists_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn team_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_team_part("team-01")))
+}
+
+fn team_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_team_part("team-02")))
+}
+
+fn team_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_team_part("team-03")))
+}
+
+fn team_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_team_part("team-04")))
+}
+
+#[wasm_split(blocks_team, fallible)]
+fn blocks_team_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "team-01" => team_01_view,
+        "team-02" => team_02_view,
+        "team-03" => team_03_view,
+        "team-04" => team_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn team_sections_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_team_sections_part("team-sections-01")))
+}
+
+fn team_sections_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_team_sections_part("team-sections-02")))
+}
+
+fn team_sections_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_team_sections_part("team-sections-03")))
+}
+
+#[wasm_split(blocks_team_sections, fallible)]
+fn blocks_team_sections_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "team-sections-01" => team_sections_01_view,
+        "team-sections-02" => team_sections_02_view,
+        "team-sections-03" => team_sections_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn testimonials_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_testimonials_part("testimonials-01")))
+}
+
+fn testimonials_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_testimonials_part("testimonials-02")))
+}
+
+fn testimonials_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_testimonials_part("testimonials-03")))
+}
+
+fn testimonials_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_testimonials_part("testimonials-04")))
+}
+
+fn testimonials_05() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_testimonials_part("testimonials-05")))
+}
+
+#[wasm_split(blocks_testimonials, fallible)]
+fn blocks_testimonials_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "testimonials-01" => testimonials_01_view,
+        "testimonials-02" => testimonials_02_view,
+        "testimonials-03" => testimonials_03_view,
+        "testimonials-04" => testimonials_04_view,
+        "testimonials-05" => testimonials_05_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn workflows_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_workflows_part("workflows-01")))
+}
+
+fn workflows_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_workflows_part("workflows-02")))
+}
+
+#[wasm_split(blocks_workflows, fallible)]
+fn blocks_workflows_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "workflows-01" => workflows_01_view,
+        "workflows-02" => workflows_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_07() -> AnyView {
+    lazy_demo(|| Box::pin(templates_agent_operations_part("application-07")))
+}
+
+#[wasm_split(templates_agent_operations, fallible)]
+fn templates_agent_operations_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-07" => application_07_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_06() -> AnyView {
+    lazy_demo(|| Box::pin(templates_agent_workspaces_part("application-06")))
+}
+
+fn application_10() -> AnyView {
+    lazy_demo(|| Box::pin(templates_agent_workspaces_part("application-10")))
+}
+
+fn application_12() -> AnyView {
+    lazy_demo(|| Box::pin(templates_agent_workspaces_part("application-12")))
+}
+
+fn application_13() -> AnyView {
+    lazy_demo(|| Box::pin(templates_agent_workspaces_part("application-13")))
+}
+
+#[wasm_split(templates_agent_workspaces, fallible)]
+fn templates_agent_workspaces_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-06" => application_06_view,
+        "application-10" => application_10_view,
+        "application-12" => application_12_view,
+        "application-13" => application_13_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_04() -> AnyView {
+    lazy_demo(|| Box::pin(templates_auth_part("application-04")))
+}
+
+#[wasm_split(templates_auth, fallible)]
+fn templates_auth_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-04" => application_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn marketing_04() -> AnyView {
+    lazy_demo(|| Box::pin(templates_changelog_part("marketing-04")))
+}
+
+#[wasm_split(templates_changelog, fallible)]
+fn templates_changelog_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "marketing-04" => marketing_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_05() -> AnyView {
+    lazy_demo(|| Box::pin(templates_chat_part("application-05")))
+}
+
+fn application_08() -> AnyView {
+    lazy_demo(|| Box::pin(templates_chat_part("application-08")))
+}
+
+#[wasm_split(templates_chat, fallible)]
+fn templates_chat_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-05" => application_05_view,
+        "application-08" => application_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn marketing_05() -> AnyView {
+    lazy_demo(|| Box::pin(templates_contact_part("marketing-05")))
+}
+
+#[wasm_split(templates_contact, fallible)]
+fn templates_contact_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "marketing-05" => marketing_05_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_09() -> AnyView {
+    lazy_demo(|| Box::pin(templates_dashboards_part("application-09")))
+}
+
+fn application_15() -> AnyView {
+    lazy_demo(|| Box::pin(templates_dashboards_part("application-15")))
+}
+
+fn application_16() -> AnyView {
+    lazy_demo(|| Box::pin(templates_dashboards_part("application-16")))
+}
+
+fn application_02() -> AnyView {
+    lazy_demo(|| Box::pin(templates_dashboards_part("application-02")))
+}
+
+#[wasm_split(templates_dashboards, fallible)]
+fn templates_dashboards_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-09" => application_09_view,
+        "application-15" => application_15_view,
+        "application-16" => application_16_view,
+        "application-02" => application_02_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn marketing_06() -> AnyView {
+    lazy_demo(|| Box::pin(templates_docs_part("marketing-06")))
+}
+
+#[wasm_split(templates_docs, fallible)]
+fn templates_docs_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "marketing-06" => marketing_06_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_11() -> AnyView {
+    lazy_demo(|| Box::pin(templates_inbox_part("application-11")))
+}
+
+#[wasm_split(templates_inbox, fallible)]
+fn templates_inbox_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-11" => application_11_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn marketing_07() -> AnyView {
+    lazy_demo(|| Box::pin(templates_landing_pages_part("marketing-07")))
+}
+
+#[wasm_split(templates_landing_pages, fallible)]
+fn templates_landing_pages_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "marketing-07" => marketing_07_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn marketing_03() -> AnyView {
+    lazy_demo(|| Box::pin(templates_pricing_part("marketing-03")))
+}
+
+#[wasm_split(templates_pricing, fallible)]
+fn templates_pricing_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "marketing-03" => marketing_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_03() -> AnyView {
+    lazy_demo(|| Box::pin(templates_settings_part("application-03")))
+}
+
+#[wasm_split(templates_settings, fallible)]
+fn templates_settings_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-03" => application_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_01() -> AnyView {
+    lazy_demo(|| Box::pin(templates_team_workspace_part("application-01")))
+}
+
+#[wasm_split(templates_team_workspace, fallible)]
+fn templates_team_workspace_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-01" => application_01_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn application_14() -> AnyView {
+    lazy_demo(|| Box::pin(templates_workflow_builder_part("application-14")))
+}
+
+#[wasm_split(templates_workflow_builder, fallible)]
+fn templates_workflow_builder_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "application-14" => application_14_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn ai_studio_block_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_studio_part("ai-studio-block-01")))
+}
+
+fn ai_studio_block_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_studio_part("ai-studio-block-02")))
+}
+
+fn ai_studio_block_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_studio_part("ai-studio-block-03")))
+}
+
+fn ai_studio_block_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_ai_studio_part("ai-studio-block-04")))
+}
+
+#[wasm_split(blocks_ai_studio, fallible)]
+fn blocks_ai_studio_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "ai-studio-block-01" => ai_studio_block_01_view,
+        "ai-studio-block-02" => ai_studio_block_02_view,
+        "ai-studio-block-03" => ai_studio_block_03_view,
+        "ai-studio-block-04" => ai_studio_block_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn app_01() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-01")))
+}
+
+fn app_02() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-02")))
+}
+
+fn app_03() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-03")))
+}
+
+fn app_04() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-04")))
+}
+
+fn app_05() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-05")))
+}
+
+fn app_06() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-06")))
+}
+
+fn app_07() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-07")))
+}
+
+fn app_08() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-08")))
+}
+
+fn app_09() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-09")))
+}
+
+fn app_10() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-10")))
+}
+
+fn app_11() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-11")))
+}
+
+fn app_12() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-12")))
+}
+
+fn app_13() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-13")))
+}
+
+fn app_14() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-14")))
+}
+
+fn app_15() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-15")))
+}
+
+fn app_16() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-16")))
+}
+
+fn app_17() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-17")))
+}
+
+fn app_18() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-18")))
+}
+
+fn app_19() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-19")))
+}
+
+fn app_20() -> AnyView {
+    lazy_demo(|| Box::pin(templates_apps_part("app-20")))
+}
+
+#[wasm_split(templates_apps, fallible)]
+fn templates_apps_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "app-01" => app_01_view,
+        "app-02" => app_02_view,
+        "app-03" => app_03_view,
+        "app-04" => app_04_view,
+        "app-05" => app_05_view,
+        "app-06" => app_06_view,
+        "app-07" => app_07_view,
+        "app-08" => app_08_view,
+        "app-09" => app_09_view,
+        "app-10" => app_10_view,
+        "app-11" => app_11_view,
+        "app-12" => app_12_view,
+        "app-13" => app_13_view,
+        "app-14" => app_14_view,
+        "app-15" => app_15_view,
+        "app-16" => app_16_view,
+        "app-17" => app_17_view,
+        "app-18" => app_18_view,
+        "app-19" => app_19_view,
+        "app-20" => app_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn auth_flow_01() -> AnyView {
+    lazy_demo(|| Box::pin(templates_auth_flows_part("auth-flow-01")))
+}
+
+fn auth_flow_02() -> AnyView {
+    lazy_demo(|| Box::pin(templates_auth_flows_part("auth-flow-02")))
+}
+
+fn auth_flow_03() -> AnyView {
+    lazy_demo(|| Box::pin(templates_auth_flows_part("auth-flow-03")))
+}
+
+fn auth_flow_04() -> AnyView {
+    lazy_demo(|| Box::pin(templates_auth_flows_part("auth-flow-04")))
+}
+
+#[wasm_split(templates_auth_flows, fallible)]
+fn templates_auth_flows_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "auth-flow-01" => auth_flow_01_view,
+        "auth-flow-02" => auth_flow_02_view,
+        "auth-flow-03" => auth_flow_03_view,
+        "auth-flow-04" => auth_flow_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn crypto_block_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_crypto_part("crypto-block-01")))
+}
+
+fn crypto_block_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_crypto_part("crypto-block-02")))
+}
+
+fn crypto_block_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_crypto_part("crypto-block-03")))
+}
+
+#[wasm_split(blocks_crypto, fallible)]
+fn blocks_crypto_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "crypto-block-01" => crypto_block_01_view,
+        "crypto-block-02" => crypto_block_02_view,
+        "crypto-block-03" => crypto_block_03_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn trading_block_01() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_trading_part("trading-block-01")))
+}
+
+fn trading_block_02() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_trading_part("trading-block-02")))
+}
+
+fn trading_block_03() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_trading_part("trading-block-03")))
+}
+
+fn trading_block_04() -> AnyView {
+    lazy_demo(|| Box::pin(blocks_trading_part("trading-block-04")))
+}
+
+#[wasm_split(blocks_trading, fallible)]
+fn blocks_trading_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "trading-block-01" => trading_block_01_view,
+        "trading-block-02" => trading_block_02_view,
+        "trading-block-03" => trading_block_03_view,
+        "trading-block-04" => trading_block_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
 }

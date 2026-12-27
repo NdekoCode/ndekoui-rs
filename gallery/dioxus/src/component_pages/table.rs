@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use wasm_split_helpers::{SplitLoaderError, wasm_split};
 
 use super::ComponentPage;
 use crate::components::accordion::accordion_01::Accordion01;
@@ -1178,6 +1179,7 @@ use crate::components::workspace_switcher::workspace_switcher_06::WorkspaceSwitc
 use crate::components::workspace_switcher::workspace_switcher_07::WorkspaceSwitcher07;
 use crate::components::workspace_switcher::workspace_switcher_08::WorkspaceSwitcher08;
 use crate::kit::PreviewWidth;
+use crate::lazy_demo::{Demo, lazy_demo};
 
 #[rustfmt::skip]
 pub const COMPONENT_PAGES: &[ComponentPage] = &[
@@ -10591,6390 +10593,12982 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
     },
 ];
 
-fn accordion_01() -> Element {
+fn accordion_01_view() -> Element {
     rsx! {
         Accordion01 {}
     }
 }
 
-fn accordion_02() -> Element {
+fn accordion_02_view() -> Element {
     rsx! {
         Accordion02 {}
     }
 }
 
-fn accordion_03() -> Element {
+fn accordion_03_view() -> Element {
     rsx! {
         Accordion03 {}
     }
 }
 
-fn accordion_04() -> Element {
+fn accordion_04_view() -> Element {
     rsx! {
         Accordion04 {}
     }
 }
 
-fn accordion_05() -> Element {
+fn accordion_05_view() -> Element {
     rsx! {
         Accordion05 {}
     }
 }
 
-fn accordion_06() -> Element {
+fn accordion_06_view() -> Element {
     rsx! {
         Accordion06 {}
     }
 }
 
-fn accordion_07() -> Element {
+fn accordion_07_view() -> Element {
     rsx! {
         Accordion07 {}
     }
 }
 
-fn accordion_08() -> Element {
+fn accordion_08_view() -> Element {
     rsx! {
         Accordion08 {}
     }
 }
 
-fn accordion_09() -> Element {
+fn accordion_09_view() -> Element {
     rsx! {
         Accordion09 {}
     }
 }
 
-fn accordion_10() -> Element {
+fn accordion_10_view() -> Element {
     rsx! {
         Accordion10 {}
     }
 }
 
-fn accordion_11() -> Element {
+fn accordion_11_view() -> Element {
     rsx! {
         Accordion11 {}
     }
 }
 
-fn accordion_12() -> Element {
+fn accordion_12_view() -> Element {
     rsx! {
         Accordion12 {}
     }
 }
 
-fn accordion_13() -> Element {
+fn accordion_13_view() -> Element {
     rsx! {
         Accordion13 {}
     }
 }
 
-fn accordion_14() -> Element {
+fn accordion_14_view() -> Element {
     rsx! {
         Accordion14 {}
     }
 }
 
-fn accordion_15() -> Element {
+fn accordion_15_view() -> Element {
     rsx! {
         Accordion15 {}
     }
 }
 
-fn accordion_16() -> Element {
+fn accordion_16_view() -> Element {
     rsx! {
         Accordion16 {}
     }
 }
 
-fn accordion_17() -> Element {
+fn accordion_17_view() -> Element {
     rsx! {
         Accordion17 {}
     }
 }
 
-fn accordion_18() -> Element {
+fn accordion_18_view() -> Element {
     rsx! {
         Accordion18 {}
     }
 }
 
-fn accordion_19() -> Element {
+fn accordion_19_view() -> Element {
     rsx! {
         Accordion19 {}
     }
 }
 
-fn accordion_20() -> Element {
+fn accordion_20_view() -> Element {
     rsx! {
         Accordion20 {}
     }
 }
 
-fn activity_01() -> Element {
+fn activity_01_view() -> Element {
     rsx! {
         Activity01 {}
     }
 }
 
-fn activity_02() -> Element {
+fn activity_02_view() -> Element {
     rsx! {
         Activity02 {}
     }
 }
 
-fn activity_03() -> Element {
+fn activity_03_view() -> Element {
     rsx! {
         Activity03 {}
     }
 }
 
-fn activity_04() -> Element {
+fn activity_04_view() -> Element {
     rsx! {
         Activity04 {}
     }
 }
 
-fn activity_05() -> Element {
+fn activity_05_view() -> Element {
     rsx! {
         Activity05 {}
     }
 }
 
-fn activity_06() -> Element {
+fn activity_06_view() -> Element {
     rsx! {
         Activity06 {}
     }
 }
 
-fn activity_07() -> Element {
+fn activity_07_view() -> Element {
     rsx! {
         Activity07 {}
     }
 }
 
-fn agent_01() -> Element {
+fn agent_01_view() -> Element {
     rsx! {
         Agent01 {}
     }
 }
 
-fn agent_02() -> Element {
+fn agent_02_view() -> Element {
     rsx! {
         Agent02 {}
     }
 }
 
-fn agent_03() -> Element {
+fn agent_03_view() -> Element {
     rsx! {
         Agent03 {}
     }
 }
 
-fn agent_04() -> Element {
+fn agent_04_view() -> Element {
     rsx! {
         Agent04 {}
     }
 }
 
-fn agent_05() -> Element {
+fn agent_05_view() -> Element {
     rsx! {
         Agent05 {}
     }
 }
 
-fn agent_06() -> Element {
+fn agent_06_view() -> Element {
     rsx! {
         Agent06 {}
     }
 }
 
-fn agent_07() -> Element {
+fn agent_07_view() -> Element {
     rsx! {
         Agent07 {}
     }
 }
 
-fn agent_08() -> Element {
+fn agent_08_view() -> Element {
     rsx! {
         Agent08 {}
     }
 }
 
-fn agent_09() -> Element {
+fn agent_09_view() -> Element {
     rsx! {
         Agent09 {}
     }
 }
 
-fn agent_10() -> Element {
+fn agent_10_view() -> Element {
     rsx! {
         Agent10 {}
     }
 }
 
-fn agent_11() -> Element {
+fn agent_11_view() -> Element {
     rsx! {
         Agent11 {}
     }
 }
 
-fn agent_12() -> Element {
+fn agent_12_view() -> Element {
     rsx! {
         Agent12 {}
     }
 }
 
-fn agent_13() -> Element {
+fn agent_13_view() -> Element {
     rsx! {
         Agent13 {}
     }
 }
 
-fn alert_01() -> Element {
+fn alert_01_view() -> Element {
     rsx! {
         Alert01 {}
     }
 }
 
-fn alert_02() -> Element {
+fn alert_02_view() -> Element {
     rsx! {
         Alert02 {}
     }
 }
 
-fn alert_03() -> Element {
+fn alert_03_view() -> Element {
     rsx! {
         Alert03 {}
     }
 }
 
-fn alert_04() -> Element {
+fn alert_04_view() -> Element {
     rsx! {
         Alert04 {}
     }
 }
 
-fn alert_05() -> Element {
+fn alert_05_view() -> Element {
     rsx! {
         Alert05 {}
     }
 }
 
-fn alert_06() -> Element {
+fn alert_06_view() -> Element {
     rsx! {
         Alert06 {}
     }
 }
 
-fn alert_07() -> Element {
+fn alert_07_view() -> Element {
     rsx! {
         Alert07 {}
     }
 }
 
-fn alert_08() -> Element {
+fn alert_08_view() -> Element {
     rsx! {
         Alert08 {}
     }
 }
 
-fn alert_09() -> Element {
+fn alert_09_view() -> Element {
     rsx! {
         Alert09 {}
     }
 }
 
-fn alert_10() -> Element {
+fn alert_10_view() -> Element {
     rsx! {
         Alert10 {}
     }
 }
 
-fn alert_11() -> Element {
+fn alert_11_view() -> Element {
     rsx! {
         Alert11 {}
     }
 }
 
-fn alert_12() -> Element {
+fn alert_12_view() -> Element {
     rsx! {
         Alert12 {}
     }
 }
 
-fn answer_01() -> Element {
+fn answer_01_view() -> Element {
     rsx! {
         Answer01 {}
     }
 }
 
-fn answer_02() -> Element {
+fn answer_02_view() -> Element {
     rsx! {
         Answer02 {}
     }
 }
 
-fn answer_03() -> Element {
+fn answer_03_view() -> Element {
     rsx! {
         Answer03 {}
     }
 }
 
-fn answer_04() -> Element {
+fn answer_04_view() -> Element {
     rsx! {
         Answer04 {}
     }
 }
 
-fn answer_05() -> Element {
+fn answer_05_view() -> Element {
     rsx! {
         Answer05 {}
     }
 }
 
-fn answer_06() -> Element {
+fn answer_06_view() -> Element {
     rsx! {
         Answer06 {}
     }
 }
 
-fn answer_07() -> Element {
+fn answer_07_view() -> Element {
     rsx! {
         Answer07 {}
     }
 }
 
-fn answer_08() -> Element {
+fn answer_08_view() -> Element {
     rsx! {
         Answer08 {}
     }
 }
 
-fn aside_01() -> Element {
+fn aside_01_view() -> Element {
     rsx! {
         Aside01 {}
     }
 }
 
-fn aside_02() -> Element {
+fn aside_02_view() -> Element {
     rsx! {
         Aside02 {}
     }
 }
 
-fn aside_03() -> Element {
+fn aside_03_view() -> Element {
     rsx! {
         Aside03 {}
     }
 }
 
-fn aside_04() -> Element {
+fn aside_04_view() -> Element {
     rsx! {
         Aside04 {}
     }
 }
 
-fn aside_05() -> Element {
+fn aside_05_view() -> Element {
     rsx! {
         Aside05 {}
     }
 }
 
-fn aside_06() -> Element {
+fn aside_06_view() -> Element {
     rsx! {
         Aside06 {}
     }
 }
 
-fn aside_07() -> Element {
+fn aside_07_view() -> Element {
     rsx! {
         Aside07 {}
     }
 }
 
-fn avatar_01() -> Element {
+fn avatar_01_view() -> Element {
     rsx! {
         Avatar01 {}
     }
 }
 
-fn avatar_02() -> Element {
+fn avatar_02_view() -> Element {
     rsx! {
         Avatar02 {}
     }
 }
 
-fn avatar_03() -> Element {
+fn avatar_03_view() -> Element {
     rsx! {
         Avatar03 {}
     }
 }
 
-fn avatar_04() -> Element {
+fn avatar_04_view() -> Element {
     rsx! {
         Avatar04 {}
     }
 }
 
-fn avatar_05() -> Element {
+fn avatar_05_view() -> Element {
     rsx! {
         Avatar05 {}
     }
 }
 
-fn avatar_06() -> Element {
+fn avatar_06_view() -> Element {
     rsx! {
         Avatar06 {}
     }
 }
 
-fn avatar_07() -> Element {
+fn avatar_07_view() -> Element {
     rsx! {
         Avatar07 {}
     }
 }
 
-fn avatar_08() -> Element {
+fn avatar_08_view() -> Element {
     rsx! {
         Avatar08 {}
     }
 }
 
-fn avatar_09() -> Element {
+fn avatar_09_view() -> Element {
     rsx! {
         Avatar09 {}
     }
 }
 
-fn avatar_10() -> Element {
+fn avatar_10_view() -> Element {
     rsx! {
         Avatar10 {}
     }
 }
 
-fn avatar_11() -> Element {
+fn avatar_11_view() -> Element {
     rsx! {
         Avatar11 {}
     }
 }
 
-fn avatar_12() -> Element {
+fn avatar_12_view() -> Element {
     rsx! {
         Avatar12 {}
     }
 }
 
-fn avatar_13() -> Element {
+fn avatar_13_view() -> Element {
     rsx! {
         Avatar13 {}
     }
 }
 
-fn avatar_14() -> Element {
+fn avatar_14_view() -> Element {
     rsx! {
         Avatar14 {}
     }
 }
 
-fn avatar_15() -> Element {
+fn avatar_15_view() -> Element {
     rsx! {
         Avatar15 {}
     }
 }
 
-fn avatar_16() -> Element {
+fn avatar_16_view() -> Element {
     rsx! {
         Avatar16 {}
     }
 }
 
-fn avatar_17() -> Element {
+fn avatar_17_view() -> Element {
     rsx! {
         Avatar17 {}
     }
 }
 
-fn avatar_18() -> Element {
+fn avatar_18_view() -> Element {
     rsx! {
         Avatar18 {}
     }
 }
 
-fn avatar_19() -> Element {
+fn avatar_19_view() -> Element {
     rsx! {
         Avatar19 {}
     }
 }
 
-fn avatar_20() -> Element {
+fn avatar_20_view() -> Element {
     rsx! {
         Avatar20 {}
     }
 }
 
-fn avatar_21() -> Element {
+fn avatar_21_view() -> Element {
     rsx! {
         Avatar21 {}
     }
 }
 
-fn avatar_22() -> Element {
+fn avatar_22_view() -> Element {
     rsx! {
         Avatar22 {}
     }
 }
 
-fn avatar_23() -> Element {
+fn avatar_23_view() -> Element {
     rsx! {
         Avatar23 {}
     }
 }
 
-fn background_01() -> Element {
+fn background_01_view() -> Element {
     rsx! {
         Background01 {}
     }
 }
 
-fn background_02() -> Element {
+fn background_02_view() -> Element {
     rsx! {
         Background02 {}
     }
 }
 
-fn background_03() -> Element {
+fn background_03_view() -> Element {
     rsx! {
         Background03 {}
     }
 }
 
-fn background_04() -> Element {
+fn background_04_view() -> Element {
     rsx! {
         Background04 {}
     }
 }
 
-fn background_05() -> Element {
+fn background_05_view() -> Element {
     rsx! {
         Background05 {}
     }
 }
 
-fn background_06() -> Element {
+fn background_06_view() -> Element {
     rsx! {
         Background06 {}
     }
 }
 
-fn background_07() -> Element {
+fn background_07_view() -> Element {
     rsx! {
         Background07 {}
     }
 }
 
-fn background_08() -> Element {
+fn background_08_view() -> Element {
     rsx! {
         Background08 {}
     }
 }
 
-fn background_09() -> Element {
+fn background_09_view() -> Element {
     rsx! {
         Background09 {}
     }
 }
 
-fn background_10() -> Element {
+fn background_10_view() -> Element {
     rsx! {
         Background10 {}
     }
 }
 
-fn background_11() -> Element {
+fn background_11_view() -> Element {
     rsx! {
         Background11 {}
     }
 }
 
-fn background_12() -> Element {
+fn background_12_view() -> Element {
     rsx! {
         Background12 {}
     }
 }
 
-fn badge_01() -> Element {
+fn badge_01_view() -> Element {
     rsx! {
         Badge01 {}
     }
 }
 
-fn badge_02() -> Element {
+fn badge_02_view() -> Element {
     rsx! {
         Badge02 {}
     }
 }
 
-fn badge_03() -> Element {
+fn badge_03_view() -> Element {
     rsx! {
         Badge03 {}
     }
 }
 
-fn badge_04() -> Element {
+fn badge_04_view() -> Element {
     rsx! {
         Badge04 {}
     }
 }
 
-fn badge_05() -> Element {
+fn badge_05_view() -> Element {
     rsx! {
         Badge05 {}
     }
 }
 
-fn badge_06() -> Element {
+fn badge_06_view() -> Element {
     rsx! {
         Badge06 {}
     }
 }
 
-fn badge_07() -> Element {
+fn badge_07_view() -> Element {
     rsx! {
         Badge07 {}
     }
 }
 
-fn badge_08() -> Element {
+fn badge_08_view() -> Element {
     rsx! {
         Badge08 {}
     }
 }
 
-fn badge_09() -> Element {
+fn badge_09_view() -> Element {
     rsx! {
         Badge09 {}
     }
 }
 
-fn badge_10() -> Element {
+fn badge_10_view() -> Element {
     rsx! {
         Badge10 {}
     }
 }
 
-fn badge_11() -> Element {
+fn badge_11_view() -> Element {
     rsx! {
         Badge11 {}
     }
 }
 
-fn badge_12() -> Element {
+fn badge_12_view() -> Element {
     rsx! {
         Badge12 {}
     }
 }
 
-fn badge_13() -> Element {
+fn badge_13_view() -> Element {
     rsx! {
         Badge13 {}
     }
 }
 
-fn badge_14() -> Element {
+fn badge_14_view() -> Element {
     rsx! {
         Badge14 {}
     }
 }
 
-fn badge_15() -> Element {
+fn badge_15_view() -> Element {
     rsx! {
         Badge15 {}
     }
 }
 
-fn badge_16() -> Element {
+fn badge_16_view() -> Element {
     rsx! {
         Badge16 {}
     }
 }
 
-fn banner_01() -> Element {
+fn banner_01_view() -> Element {
     rsx! {
         Banner01 {}
     }
 }
 
-fn banner_02() -> Element {
+fn banner_02_view() -> Element {
     rsx! {
         Banner02 {}
     }
 }
 
-fn banner_03() -> Element {
+fn banner_03_view() -> Element {
     rsx! {
         Banner03 {}
     }
 }
 
-fn banner_04() -> Element {
+fn banner_04_view() -> Element {
     rsx! {
         Banner04 {}
     }
 }
 
-fn banner_05() -> Element {
+fn banner_05_view() -> Element {
     rsx! {
         Banner05 {}
     }
 }
 
-fn banner_06() -> Element {
+fn banner_06_view() -> Element {
     rsx! {
         Banner06 {}
     }
 }
 
-fn banner_07() -> Element {
+fn banner_07_view() -> Element {
     rsx! {
         Banner07 {}
     }
 }
 
-fn banner_08() -> Element {
+fn banner_08_view() -> Element {
     rsx! {
         Banner08 {}
     }
 }
 
-fn banner_09() -> Element {
+fn banner_09_view() -> Element {
     rsx! {
         Banner09 {}
     }
 }
 
-fn banner_10() -> Element {
+fn banner_10_view() -> Element {
     rsx! {
         Banner10 {}
     }
 }
 
-fn banner_11() -> Element {
+fn banner_11_view() -> Element {
     rsx! {
         Banner11 {}
     }
 }
 
-fn banner_12() -> Element {
+fn banner_12_view() -> Element {
     rsx! {
         Banner12 {}
     }
 }
 
-fn breadcrumb_01() -> Element {
+fn breadcrumb_01_view() -> Element {
     rsx! {
         Breadcrumb01 {}
     }
 }
 
-fn breadcrumb_02() -> Element {
+fn breadcrumb_02_view() -> Element {
     rsx! {
         Breadcrumb02 {}
     }
 }
 
-fn breadcrumb_03() -> Element {
+fn breadcrumb_03_view() -> Element {
     rsx! {
         Breadcrumb03 {}
     }
 }
 
-fn breadcrumb_04() -> Element {
+fn breadcrumb_04_view() -> Element {
     rsx! {
         Breadcrumb04 {}
     }
 }
 
-fn breadcrumb_05() -> Element {
+fn breadcrumb_05_view() -> Element {
     rsx! {
         Breadcrumb05 {}
     }
 }
 
-fn breadcrumb_06() -> Element {
+fn breadcrumb_06_view() -> Element {
     rsx! {
         Breadcrumb06 {}
     }
 }
 
-fn breadcrumb_07() -> Element {
+fn breadcrumb_07_view() -> Element {
     rsx! {
         Breadcrumb07 {}
     }
 }
 
-fn breadcrumb_08() -> Element {
+fn breadcrumb_08_view() -> Element {
     rsx! {
         Breadcrumb08 {}
     }
 }
 
-fn button_01() -> Element {
+fn button_01_view() -> Element {
     rsx! {
         Button01 {}
     }
 }
 
-fn button_02() -> Element {
+fn button_02_view() -> Element {
     rsx! {
         Button02 {}
     }
 }
 
-fn button_03() -> Element {
+fn button_03_view() -> Element {
     rsx! {
         Button03 {}
     }
 }
 
-fn button_04() -> Element {
+fn button_04_view() -> Element {
     rsx! {
         Button04 {}
     }
 }
 
-fn button_05() -> Element {
+fn button_05_view() -> Element {
     rsx! {
         Button05 {}
     }
 }
 
-fn button_06() -> Element {
+fn button_06_view() -> Element {
     rsx! {
         Button06 {}
     }
 }
 
-fn button_07() -> Element {
+fn button_07_view() -> Element {
     rsx! {
         Button07 {}
     }
 }
 
-fn button_08() -> Element {
+fn button_08_view() -> Element {
     rsx! {
         Button08 {}
     }
 }
 
-fn button_09() -> Element {
+fn button_09_view() -> Element {
     rsx! {
         Button09 {}
     }
 }
 
-fn button_10() -> Element {
+fn button_10_view() -> Element {
     rsx! {
         Button10 {}
     }
 }
 
-fn button_11() -> Element {
+fn button_11_view() -> Element {
     rsx! {
         Button11 {}
     }
 }
 
-fn button_12() -> Element {
+fn button_12_view() -> Element {
     rsx! {
         Button12 {}
     }
 }
 
-fn button_13() -> Element {
+fn button_13_view() -> Element {
     rsx! {
         Button13 {}
     }
 }
 
-fn button_14() -> Element {
+fn button_14_view() -> Element {
     rsx! {
         Button14 {}
     }
 }
 
-fn button_15() -> Element {
+fn button_15_view() -> Element {
     rsx! {
         Button15 {}
     }
 }
 
-fn button_16() -> Element {
+fn button_16_view() -> Element {
     rsx! {
         Button16 {}
     }
 }
 
-fn button_17() -> Element {
+fn button_17_view() -> Element {
     rsx! {
         Button17 {}
     }
 }
 
-fn button_18() -> Element {
+fn button_18_view() -> Element {
     rsx! {
         Button18 {}
     }
 }
 
-fn button_19() -> Element {
+fn button_19_view() -> Element {
     rsx! {
         Button19 {}
     }
 }
 
-fn button_20() -> Element {
+fn button_20_view() -> Element {
     rsx! {
         Button20 {}
     }
 }
 
-fn button_21() -> Element {
+fn button_21_view() -> Element {
     rsx! {
         Button21 {}
     }
 }
 
-fn button_22() -> Element {
+fn button_22_view() -> Element {
     rsx! {
         Button22 {}
     }
 }
 
-fn button_23() -> Element {
+fn button_23_view() -> Element {
     rsx! {
         Button23 {}
     }
 }
 
-fn button_24() -> Element {
+fn button_24_view() -> Element {
     rsx! {
         Button24 {}
     }
 }
 
-fn button_25() -> Element {
+fn button_25_view() -> Element {
     rsx! {
         Button25 {}
     }
 }
 
-fn button_26() -> Element {
+fn button_26_view() -> Element {
     rsx! {
         Button26 {}
     }
 }
 
-fn button_27() -> Element {
+fn button_27_view() -> Element {
     rsx! {
         Button27 {}
     }
 }
 
-fn button_28() -> Element {
+fn button_28_view() -> Element {
     rsx! {
         Button28 {}
     }
 }
 
-fn button_29() -> Element {
+fn button_29_view() -> Element {
     rsx! {
         Button29 {}
     }
 }
 
-fn button_30() -> Element {
+fn button_30_view() -> Element {
     rsx! {
         Button30 {}
     }
 }
 
-fn button_31() -> Element {
+fn button_31_view() -> Element {
     rsx! {
         Button31 {}
     }
 }
 
-fn button_32() -> Element {
+fn button_32_view() -> Element {
     rsx! {
         Button32 {}
     }
 }
 
-fn button_33() -> Element {
+fn button_33_view() -> Element {
     rsx! {
         Button33 {}
     }
 }
 
-fn button_34() -> Element {
+fn button_34_view() -> Element {
     rsx! {
         Button34 {}
     }
 }
 
-fn button_35() -> Element {
+fn button_35_view() -> Element {
     rsx! {
         Button35 {}
     }
 }
 
-fn button_36() -> Element {
+fn button_36_view() -> Element {
     rsx! {
         Button36 {}
     }
 }
 
-fn button_37() -> Element {
+fn button_37_view() -> Element {
     rsx! {
         Button37 {}
     }
 }
 
-fn button_38() -> Element {
+fn button_38_view() -> Element {
     rsx! {
         Button38 {}
     }
 }
 
-fn button_39() -> Element {
+fn button_39_view() -> Element {
     rsx! {
         Button39 {}
     }
 }
 
-fn button_40() -> Element {
+fn button_40_view() -> Element {
     rsx! {
         Button40 {}
     }
 }
 
-fn button_41() -> Element {
+fn button_41_view() -> Element {
     rsx! {
         Button41 {}
     }
 }
 
-fn button_42() -> Element {
+fn button_42_view() -> Element {
     rsx! {
         Button42 {}
     }
 }
 
-fn button_43() -> Element {
+fn button_43_view() -> Element {
     rsx! {
         Button43 {}
     }
 }
 
-fn button_44() -> Element {
+fn button_44_view() -> Element {
     rsx! {
         Button44 {}
     }
 }
 
-fn button_45() -> Element {
+fn button_45_view() -> Element {
     rsx! {
         Button45 {}
     }
 }
 
-fn button_46() -> Element {
+fn button_46_view() -> Element {
     rsx! {
         Button46 {}
     }
 }
 
-fn button_47() -> Element {
+fn button_47_view() -> Element {
     rsx! {
         Button47 {}
     }
 }
 
-fn button_48() -> Element {
+fn button_48_view() -> Element {
     rsx! {
         Button48 {}
     }
 }
 
-fn button_49() -> Element {
+fn button_49_view() -> Element {
     rsx! {
         Button49 {}
     }
 }
 
-fn button_50() -> Element {
+fn button_50_view() -> Element {
     rsx! {
         Button50 {}
     }
 }
 
-fn button_51() -> Element {
+fn button_51_view() -> Element {
     rsx! {
         Button51 {}
     }
 }
 
-fn button_52() -> Element {
+fn button_52_view() -> Element {
     rsx! {
         Button52 {}
     }
 }
 
-fn button_53() -> Element {
+fn button_53_view() -> Element {
     rsx! {
         Button53 {}
     }
 }
 
-fn button_54() -> Element {
+fn button_54_view() -> Element {
     rsx! {
         Button54 {}
     }
 }
 
-fn button_55() -> Element {
+fn button_55_view() -> Element {
     rsx! {
         Button55 {}
     }
 }
 
-fn button_56() -> Element {
+fn button_56_view() -> Element {
     rsx! {
         Button56 {}
     }
 }
 
-fn button_57() -> Element {
+fn button_57_view() -> Element {
     rsx! {
         Button57 {}
     }
 }
 
-fn button_58() -> Element {
+fn button_58_view() -> Element {
     rsx! {
         Button58 {}
     }
 }
 
-fn button_59() -> Element {
+fn button_59_view() -> Element {
     rsx! {
         Button59 {}
     }
 }
 
-fn button_60() -> Element {
+fn button_60_view() -> Element {
     rsx! {
         Button60 {}
     }
 }
 
-fn button_61() -> Element {
+fn button_61_view() -> Element {
     rsx! {
         Button61 {}
     }
 }
 
-fn button_62() -> Element {
+fn button_62_view() -> Element {
     rsx! {
         Button62 {}
     }
 }
 
-fn button_63() -> Element {
+fn button_63_view() -> Element {
     rsx! {
         Button63 {}
     }
 }
 
-fn button_64() -> Element {
+fn button_64_view() -> Element {
     rsx! {
         Button64 {}
     }
 }
 
-fn button_65() -> Element {
+fn button_65_view() -> Element {
     rsx! {
         Button65 {}
     }
 }
 
-fn button_66() -> Element {
+fn button_66_view() -> Element {
     rsx! {
         Button66 {}
     }
 }
 
-fn calendar_date_picker_01() -> Element {
+fn calendar_date_picker_01_view() -> Element {
     rsx! {
         CalendarDatePicker01 {}
     }
 }
 
-fn calendar_date_picker_02() -> Element {
+fn calendar_date_picker_02_view() -> Element {
     rsx! {
         CalendarDatePicker02 {}
     }
 }
 
-fn calendar_date_picker_03() -> Element {
+fn calendar_date_picker_03_view() -> Element {
     rsx! {
         CalendarDatePicker03 {}
     }
 }
 
-fn calendar_date_picker_04() -> Element {
+fn calendar_date_picker_04_view() -> Element {
     rsx! {
         CalendarDatePicker04 {}
     }
 }
 
-fn calendar_date_picker_05() -> Element {
+fn calendar_date_picker_05_view() -> Element {
     rsx! {
         CalendarDatePicker05 {}
     }
 }
 
-fn calendar_date_picker_06() -> Element {
+fn calendar_date_picker_06_view() -> Element {
     rsx! {
         CalendarDatePicker06 {}
     }
 }
 
-fn calendar_date_picker_07() -> Element {
+fn calendar_date_picker_07_view() -> Element {
     rsx! {
         CalendarDatePicker07 {}
     }
 }
 
-fn calendar_date_picker_08() -> Element {
+fn calendar_date_picker_08_view() -> Element {
     rsx! {
         CalendarDatePicker08 {}
     }
 }
 
-fn calendar_date_picker_09() -> Element {
+fn calendar_date_picker_09_view() -> Element {
     rsx! {
         CalendarDatePicker09 {}
     }
 }
 
-fn calendar_date_picker_10() -> Element {
+fn calendar_date_picker_10_view() -> Element {
     rsx! {
         CalendarDatePicker10 {}
     }
 }
 
-fn calendar_date_picker_11() -> Element {
+fn calendar_date_picker_11_view() -> Element {
     rsx! {
         CalendarDatePicker11 {}
     }
 }
 
-fn calendar_date_picker_12() -> Element {
+fn calendar_date_picker_12_view() -> Element {
     rsx! {
         CalendarDatePicker12 {}
     }
 }
 
-fn calendar_date_picker_13() -> Element {
+fn calendar_date_picker_13_view() -> Element {
     rsx! {
         CalendarDatePicker13 {}
     }
 }
 
-fn calendar_date_picker_14() -> Element {
+fn calendar_date_picker_14_view() -> Element {
     rsx! {
         CalendarDatePicker14 {}
     }
 }
 
-fn calendar_date_picker_15() -> Element {
+fn calendar_date_picker_15_view() -> Element {
     rsx! {
         CalendarDatePicker15 {}
     }
 }
 
-fn calendar_date_picker_16() -> Element {
+fn calendar_date_picker_16_view() -> Element {
     rsx! {
         CalendarDatePicker16 {}
     }
 }
 
-fn calendar_date_picker_17() -> Element {
+fn calendar_date_picker_17_view() -> Element {
     rsx! {
         CalendarDatePicker17 {}
     }
 }
 
-fn calendar_date_picker_18() -> Element {
+fn calendar_date_picker_18_view() -> Element {
     rsx! {
         CalendarDatePicker18 {}
     }
 }
 
-fn calendar_date_picker_19() -> Element {
+fn calendar_date_picker_19_view() -> Element {
     rsx! {
         CalendarDatePicker19 {}
     }
 }
 
-fn calendar_date_picker_20() -> Element {
+fn calendar_date_picker_20_view() -> Element {
     rsx! {
         CalendarDatePicker20 {}
     }
 }
 
-fn calendar_date_picker_21() -> Element {
+fn calendar_date_picker_21_view() -> Element {
     rsx! {
         CalendarDatePicker21 {}
     }
 }
 
-fn calendar_date_picker_22() -> Element {
+fn calendar_date_picker_22_view() -> Element {
     rsx! {
         CalendarDatePicker22 {}
     }
 }
 
-fn calendar_date_picker_23() -> Element {
+fn calendar_date_picker_23_view() -> Element {
     rsx! {
         CalendarDatePicker23 {}
     }
 }
 
-fn calendar_date_picker_24() -> Element {
+fn calendar_date_picker_24_view() -> Element {
     rsx! {
         CalendarDatePicker24 {}
     }
 }
 
-fn calendar_date_picker_25() -> Element {
+fn calendar_date_picker_25_view() -> Element {
     rsx! {
         CalendarDatePicker25 {}
     }
 }
 
-fn calendar_date_picker_26() -> Element {
+fn calendar_date_picker_26_view() -> Element {
     rsx! {
         CalendarDatePicker26 {}
     }
 }
 
-fn calendar_date_picker_27() -> Element {
+fn calendar_date_picker_27_view() -> Element {
     rsx! {
         CalendarDatePicker27 {}
     }
 }
 
-fn calendar_date_picker_28() -> Element {
+fn calendar_date_picker_28_view() -> Element {
     rsx! {
         CalendarDatePicker28 {}
     }
 }
 
-fn calendar_date_picker_29() -> Element {
+fn calendar_date_picker_29_view() -> Element {
     rsx! {
         CalendarDatePicker29 {}
     }
 }
 
-fn calendar_date_picker_30() -> Element {
+fn calendar_date_picker_30_view() -> Element {
     rsx! {
         CalendarDatePicker30 {}
     }
 }
 
-fn card_01() -> Element {
+fn card_01_view() -> Element {
     rsx! {
         Card01 {}
     }
 }
 
-fn card_02() -> Element {
+fn card_02_view() -> Element {
     rsx! {
         Card02 {}
     }
 }
 
-fn card_03() -> Element {
+fn card_03_view() -> Element {
     rsx! {
         Card03 {}
     }
 }
 
-fn card_04() -> Element {
+fn card_04_view() -> Element {
     rsx! {
         Card04 {}
     }
 }
 
-fn card_05() -> Element {
+fn card_05_view() -> Element {
     rsx! {
         Card05 {}
     }
 }
 
-fn card_06() -> Element {
+fn card_06_view() -> Element {
     rsx! {
         Card06 {}
     }
 }
 
-fn card_07() -> Element {
+fn card_07_view() -> Element {
     rsx! {
         Card07 {}
     }
 }
 
-fn card_08() -> Element {
+fn card_08_view() -> Element {
     rsx! {
         Card08 {}
     }
 }
 
-fn card_09() -> Element {
+fn card_09_view() -> Element {
     rsx! {
         Card09 {}
     }
 }
 
-fn card_10() -> Element {
+fn card_10_view() -> Element {
     rsx! {
         Card10 {}
     }
 }
 
-fn card_11() -> Element {
+fn card_11_view() -> Element {
     rsx! {
         Card11 {}
     }
 }
 
-fn card_12() -> Element {
+fn card_12_view() -> Element {
     rsx! {
         Card12 {}
     }
 }
 
-fn card_13() -> Element {
+fn card_13_view() -> Element {
     rsx! {
         Card13 {}
     }
 }
 
-fn card_14() -> Element {
+fn card_14_view() -> Element {
     rsx! {
         Card14 {}
     }
 }
 
-fn chart_01() -> Element {
+fn chart_01_view() -> Element {
     rsx! {
         Chart01 {}
     }
 }
 
-fn chart_02() -> Element {
+fn chart_02_view() -> Element {
     rsx! {
         Chart02 {}
     }
 }
 
-fn chart_03() -> Element {
+fn chart_03_view() -> Element {
     rsx! {
         Chart03 {}
     }
 }
 
-fn chart_04() -> Element {
+fn chart_04_view() -> Element {
     rsx! {
         Chart04 {}
     }
 }
 
-fn chart_05() -> Element {
+fn chart_05_view() -> Element {
     rsx! {
         Chart05 {}
     }
 }
 
-fn chart_06() -> Element {
+fn chart_06_view() -> Element {
     rsx! {
         Chart06 {}
     }
 }
 
-fn chart_07() -> Element {
+fn chart_07_view() -> Element {
     rsx! {
         Chart07 {}
     }
 }
 
-fn chart_08() -> Element {
+fn chart_08_view() -> Element {
     rsx! {
         Chart08 {}
     }
 }
 
-fn chart_09() -> Element {
+fn chart_09_view() -> Element {
     rsx! {
         Chart09 {}
     }
 }
 
-fn chart_10() -> Element {
+fn chart_10_view() -> Element {
     rsx! {
         Chart10 {}
     }
 }
 
-fn chart_11() -> Element {
+fn chart_11_view() -> Element {
     rsx! {
         Chart11 {}
     }
 }
 
-fn chart_12() -> Element {
+fn chart_12_view() -> Element {
     rsx! {
         Chart12 {}
     }
 }
 
-fn chart_13() -> Element {
+fn chart_13_view() -> Element {
     rsx! {
         Chart13 {}
     }
 }
 
-fn chart_14() -> Element {
+fn chart_14_view() -> Element {
     rsx! {
         Chart14 {}
     }
 }
 
-fn chart_15() -> Element {
+fn chart_15_view() -> Element {
     rsx! {
         Chart15 {}
     }
 }
 
-fn chart_16() -> Element {
+fn chart_16_view() -> Element {
     rsx! {
         Chart16 {}
     }
 }
 
-fn checkbox_01() -> Element {
+fn checkbox_01_view() -> Element {
     rsx! {
         Checkbox01 {}
     }
 }
 
-fn checkbox_02() -> Element {
+fn checkbox_02_view() -> Element {
     rsx! {
         Checkbox02 {}
     }
 }
 
-fn checkbox_03() -> Element {
+fn checkbox_03_view() -> Element {
     rsx! {
         Checkbox03 {}
     }
 }
 
-fn checkbox_04() -> Element {
+fn checkbox_04_view() -> Element {
     rsx! {
         Checkbox04 {}
     }
 }
 
-fn checkbox_05() -> Element {
+fn checkbox_05_view() -> Element {
     rsx! {
         Checkbox05 {}
     }
 }
 
-fn checkbox_06() -> Element {
+fn checkbox_06_view() -> Element {
     rsx! {
         Checkbox06 {}
     }
 }
 
-fn checkbox_07() -> Element {
+fn checkbox_07_view() -> Element {
     rsx! {
         Checkbox07 {}
     }
 }
 
-fn checkbox_08() -> Element {
+fn checkbox_08_view() -> Element {
     rsx! {
         Checkbox08 {}
     }
 }
 
-fn checkbox_09() -> Element {
+fn checkbox_09_view() -> Element {
     rsx! {
         Checkbox09 {}
     }
 }
 
-fn checkbox_10() -> Element {
+fn checkbox_10_view() -> Element {
     rsx! {
         Checkbox10 {}
     }
 }
 
-fn checkbox_11() -> Element {
+fn checkbox_11_view() -> Element {
     rsx! {
         Checkbox11 {}
     }
 }
 
-fn checkbox_12() -> Element {
+fn checkbox_12_view() -> Element {
     rsx! {
         Checkbox12 {}
     }
 }
 
-fn checkbox_13() -> Element {
+fn checkbox_13_view() -> Element {
     rsx! {
         Checkbox13 {}
     }
 }
 
-fn checkbox_14() -> Element {
+fn checkbox_14_view() -> Element {
     rsx! {
         Checkbox14 {}
     }
 }
 
-fn checkbox_15() -> Element {
+fn checkbox_15_view() -> Element {
     rsx! {
         Checkbox15 {}
     }
 }
 
-fn checkbox_16() -> Element {
+fn checkbox_16_view() -> Element {
     rsx! {
         Checkbox16 {}
     }
 }
 
-fn checkbox_17() -> Element {
+fn checkbox_17_view() -> Element {
     rsx! {
         Checkbox17 {}
     }
 }
 
-fn checkbox_18() -> Element {
+fn checkbox_18_view() -> Element {
     rsx! {
         Checkbox18 {}
     }
 }
 
-fn checkbox_19() -> Element {
+fn checkbox_19_view() -> Element {
     rsx! {
         Checkbox19 {}
     }
 }
 
-fn checkbox_20() -> Element {
+fn checkbox_20_view() -> Element {
     rsx! {
         Checkbox20 {}
     }
 }
 
-fn comment_01() -> Element {
+fn comment_01_view() -> Element {
     rsx! {
         Comment01 {}
     }
 }
 
-fn comment_02() -> Element {
+fn comment_02_view() -> Element {
     rsx! {
         Comment02 {}
     }
 }
 
-fn comment_03() -> Element {
+fn comment_03_view() -> Element {
     rsx! {
         Comment03 {}
     }
 }
 
-fn comment_04() -> Element {
+fn comment_04_view() -> Element {
     rsx! {
         Comment04 {}
     }
 }
 
-fn comment_05() -> Element {
+fn comment_05_view() -> Element {
     rsx! {
         Comment05 {}
     }
 }
 
-fn comment_06() -> Element {
+fn comment_06_view() -> Element {
     rsx! {
         Comment06 {}
     }
 }
 
-fn comment_07() -> Element {
+fn comment_07_view() -> Element {
     rsx! {
         Comment07 {}
     }
 }
 
-fn comment_08() -> Element {
+fn comment_08_view() -> Element {
     rsx! {
         Comment08 {}
     }
 }
 
-fn dialog_01() -> Element {
+fn dialog_01_view() -> Element {
     rsx! {
         Dialog01 {}
     }
 }
 
-fn dialog_02() -> Element {
+fn dialog_02_view() -> Element {
     rsx! {
         Dialog02 {}
     }
 }
 
-fn dialog_03() -> Element {
+fn dialog_03_view() -> Element {
     rsx! {
         Dialog03 {}
     }
 }
 
-fn dialog_04() -> Element {
+fn dialog_04_view() -> Element {
     rsx! {
         Dialog04 {}
     }
 }
 
-fn dialog_05() -> Element {
+fn dialog_05_view() -> Element {
     rsx! {
         Dialog05 {}
     }
 }
 
-fn dialog_06() -> Element {
+fn dialog_06_view() -> Element {
     rsx! {
         Dialog06 {}
     }
 }
 
-fn dialog_07() -> Element {
+fn dialog_07_view() -> Element {
     rsx! {
         Dialog07 {}
     }
 }
 
-fn dialog_08() -> Element {
+fn dialog_08_view() -> Element {
     rsx! {
         Dialog08 {}
     }
 }
 
-fn dialog_09() -> Element {
+fn dialog_09_view() -> Element {
     rsx! {
         Dialog09 {}
     }
 }
 
-fn dialog_10() -> Element {
+fn dialog_10_view() -> Element {
     rsx! {
         Dialog10 {}
     }
 }
 
-fn dialog_11() -> Element {
+fn dialog_11_view() -> Element {
     rsx! {
         Dialog11 {}
     }
 }
 
-fn dialog_12() -> Element {
+fn dialog_12_view() -> Element {
     rsx! {
         Dialog12 {}
     }
 }
 
-fn dialog_13() -> Element {
+fn dialog_13_view() -> Element {
     rsx! {
         Dialog13 {}
     }
 }
 
-fn dialog_14() -> Element {
+fn dialog_14_view() -> Element {
     rsx! {
         Dialog14 {}
     }
 }
 
-fn dialog_15() -> Element {
+fn dialog_15_view() -> Element {
     rsx! {
         Dialog15 {}
     }
 }
 
-fn dialog_16() -> Element {
+fn dialog_16_view() -> Element {
     rsx! {
         Dialog16 {}
     }
 }
 
-fn dialog_17() -> Element {
+fn dialog_17_view() -> Element {
     rsx! {
         Dialog17 {}
     }
 }
 
-fn dialog_18() -> Element {
+fn dialog_18_view() -> Element {
     rsx! {
         Dialog18 {}
     }
 }
 
-fn dialog_19() -> Element {
+fn dialog_19_view() -> Element {
     rsx! {
         Dialog19 {}
     }
 }
 
-fn dialog_20() -> Element {
+fn dialog_20_view() -> Element {
     rsx! {
         Dialog20 {}
     }
 }
 
-fn dialog_21() -> Element {
+fn dialog_21_view() -> Element {
     rsx! {
         Dialog21 {}
     }
 }
 
-fn dropdown_01() -> Element {
+fn dropdown_01_view() -> Element {
     rsx! {
         Dropdown01 {}
     }
 }
 
-fn dropdown_02() -> Element {
+fn dropdown_02_view() -> Element {
     rsx! {
         Dropdown02 {}
     }
 }
 
-fn dropdown_03() -> Element {
+fn dropdown_03_view() -> Element {
     rsx! {
         Dropdown03 {}
     }
 }
 
-fn dropdown_04() -> Element {
+fn dropdown_04_view() -> Element {
     rsx! {
         Dropdown04 {}
     }
 }
 
-fn dropdown_05() -> Element {
+fn dropdown_05_view() -> Element {
     rsx! {
         Dropdown05 {}
     }
 }
 
-fn dropdown_06() -> Element {
+fn dropdown_06_view() -> Element {
     rsx! {
         Dropdown06 {}
     }
 }
 
-fn dropdown_07() -> Element {
+fn dropdown_07_view() -> Element {
     rsx! {
         Dropdown07 {}
     }
 }
 
-fn dropdown_08() -> Element {
+fn dropdown_08_view() -> Element {
     rsx! {
         Dropdown08 {}
     }
 }
 
-fn dropdown_09() -> Element {
+fn dropdown_09_view() -> Element {
     rsx! {
         Dropdown09 {}
     }
 }
 
-fn dropdown_10() -> Element {
+fn dropdown_10_view() -> Element {
     rsx! {
         Dropdown10 {}
     }
 }
 
-fn dropdown_11() -> Element {
+fn dropdown_11_view() -> Element {
     rsx! {
         Dropdown11 {}
     }
 }
 
-fn dropdown_12() -> Element {
+fn dropdown_12_view() -> Element {
     rsx! {
         Dropdown12 {}
     }
 }
 
-fn dropdown_13() -> Element {
+fn dropdown_13_view() -> Element {
     rsx! {
         Dropdown13 {}
     }
 }
 
-fn dropdown_14() -> Element {
+fn dropdown_14_view() -> Element {
     rsx! {
         Dropdown14 {}
     }
 }
 
-fn dropdown_15() -> Element {
+fn dropdown_15_view() -> Element {
     rsx! {
         Dropdown15 {}
     }
 }
 
-fn effect_01() -> Element {
+fn effect_01_view() -> Element {
     rsx! {
         Effect01 {}
     }
 }
 
-fn effect_02() -> Element {
+fn effect_02_view() -> Element {
     rsx! {
         Effect02 {}
     }
 }
 
-fn effect_03() -> Element {
+fn effect_03_view() -> Element {
     rsx! {
         Effect03 {}
     }
 }
 
-fn effect_04() -> Element {
+fn effect_04_view() -> Element {
     rsx! {
         Effect04 {}
     }
 }
 
-fn effect_05() -> Element {
+fn effect_05_view() -> Element {
     rsx! {
         Effect05 {}
     }
 }
 
-fn event_calendar_01() -> Element {
+fn event_calendar_01_view() -> Element {
     rsx! {
         EventCalendar01 {}
     }
 }
 
-fn event_calendar_02() -> Element {
+fn event_calendar_02_view() -> Element {
     rsx! {
         EventCalendar02 {}
     }
 }
 
-fn event_calendar_03() -> Element {
+fn event_calendar_03_view() -> Element {
     rsx! {
         EventCalendar03 {}
     }
 }
 
-fn event_calendar_04() -> Element {
+fn event_calendar_04_view() -> Element {
     rsx! {
         EventCalendar04 {}
     }
 }
 
-fn event_calendar_05() -> Element {
+fn event_calendar_05_view() -> Element {
     rsx! {
         EventCalendar05 {}
     }
 }
 
-fn event_calendar_06() -> Element {
+fn event_calendar_06_view() -> Element {
     rsx! {
         EventCalendar06 {}
     }
 }
 
-fn event_calendar_07() -> Element {
+fn event_calendar_07_view() -> Element {
     rsx! {
         EventCalendar07 {}
     }
 }
 
-fn file_upload_01() -> Element {
+fn file_upload_01_view() -> Element {
     rsx! {
         FileUpload01 {}
     }
 }
 
-fn file_upload_02() -> Element {
+fn file_upload_02_view() -> Element {
     rsx! {
         FileUpload02 {}
     }
 }
 
-fn file_upload_03() -> Element {
+fn file_upload_03_view() -> Element {
     rsx! {
         FileUpload03 {}
     }
 }
 
-fn file_upload_04() -> Element {
+fn file_upload_04_view() -> Element {
     rsx! {
         FileUpload04 {}
     }
 }
 
-fn file_upload_05() -> Element {
+fn file_upload_05_view() -> Element {
     rsx! {
         FileUpload05 {}
     }
 }
 
-fn file_upload_06() -> Element {
+fn file_upload_06_view() -> Element {
     rsx! {
         FileUpload06 {}
     }
 }
 
-fn file_upload_07() -> Element {
+fn file_upload_07_view() -> Element {
     rsx! {
         FileUpload07 {}
     }
 }
 
-fn file_upload_08() -> Element {
+fn file_upload_08_view() -> Element {
     rsx! {
         FileUpload08 {}
     }
 }
 
-fn file_upload_09() -> Element {
+fn file_upload_09_view() -> Element {
     rsx! {
         FileUpload09 {}
     }
 }
 
-fn file_upload_10() -> Element {
+fn file_upload_10_view() -> Element {
     rsx! {
         FileUpload10 {}
     }
 }
 
-fn file_upload_11() -> Element {
+fn file_upload_11_view() -> Element {
     rsx! {
         FileUpload11 {}
     }
 }
 
-fn file_upload_12() -> Element {
+fn file_upload_12_view() -> Element {
     rsx! {
         FileUpload12 {}
     }
 }
 
-fn file_upload_13() -> Element {
+fn file_upload_13_view() -> Element {
     rsx! {
         FileUpload13 {}
     }
 }
 
-fn file_upload_14() -> Element {
+fn file_upload_14_view() -> Element {
     rsx! {
         FileUpload14 {}
     }
 }
 
-fn file_upload_15() -> Element {
+fn file_upload_15_view() -> Element {
     rsx! {
         FileUpload15 {}
     }
 }
 
-fn illustration_01() -> Element {
+fn illustration_01_view() -> Element {
     rsx! {
         Illustration01 {}
     }
 }
 
-fn illustration_02() -> Element {
+fn illustration_02_view() -> Element {
     rsx! {
         Illustration02 {}
     }
 }
 
-fn illustration_03() -> Element {
+fn illustration_03_view() -> Element {
     rsx! {
         Illustration03 {}
     }
 }
 
-fn illustration_04() -> Element {
+fn illustration_04_view() -> Element {
     rsx! {
         Illustration04 {}
     }
 }
 
-fn illustration_05() -> Element {
+fn illustration_05_view() -> Element {
     rsx! {
         Illustration05 {}
     }
 }
 
-fn illustration_06() -> Element {
+fn illustration_06_view() -> Element {
     rsx! {
         Illustration06 {}
     }
 }
 
-fn illustration_07() -> Element {
+fn illustration_07_view() -> Element {
     rsx! {
         Illustration07 {}
     }
 }
 
-fn illustration_08() -> Element {
+fn illustration_08_view() -> Element {
     rsx! {
         Illustration08 {}
     }
 }
 
-fn illustration_09() -> Element {
+fn illustration_09_view() -> Element {
     rsx! {
         Illustration09 {}
     }
 }
 
-fn illustration_10() -> Element {
+fn illustration_10_view() -> Element {
     rsx! {
         Illustration10 {}
     }
 }
 
-fn illustration_11() -> Element {
+fn illustration_11_view() -> Element {
     rsx! {
         Illustration11 {}
     }
 }
 
-fn illustration_12() -> Element {
+fn illustration_12_view() -> Element {
     rsx! {
         Illustration12 {}
     }
 }
 
-fn image_cropper_01() -> Element {
+fn image_cropper_01_view() -> Element {
     rsx! {
         ImageCropper01 {}
     }
 }
 
-fn image_cropper_02() -> Element {
+fn image_cropper_02_view() -> Element {
     rsx! {
         ImageCropper02 {}
     }
 }
 
-fn image_cropper_03() -> Element {
+fn image_cropper_03_view() -> Element {
     rsx! {
         ImageCropper03 {}
     }
 }
 
-fn image_cropper_04() -> Element {
+fn image_cropper_04_view() -> Element {
     rsx! {
         ImageCropper04 {}
     }
 }
 
-fn image_cropper_05() -> Element {
+fn image_cropper_05_view() -> Element {
     rsx! {
         ImageCropper05 {}
     }
 }
 
-fn image_cropper_06() -> Element {
+fn image_cropper_06_view() -> Element {
     rsx! {
         ImageCropper06 {}
     }
 }
 
-fn image_cropper_07() -> Element {
+fn image_cropper_07_view() -> Element {
     rsx! {
         ImageCropper07 {}
     }
 }
 
-fn image_cropper_08() -> Element {
+fn image_cropper_08_view() -> Element {
     rsx! {
         ImageCropper08 {}
     }
 }
 
-fn image_cropper_09() -> Element {
+fn image_cropper_09_view() -> Element {
     rsx! {
         ImageCropper09 {}
     }
 }
 
-fn image_cropper_10() -> Element {
+fn image_cropper_10_view() -> Element {
     rsx! {
         ImageCropper10 {}
     }
 }
 
-fn image_cropper_11() -> Element {
+fn image_cropper_11_view() -> Element {
     rsx! {
         ImageCropper11 {}
     }
 }
 
-fn input_01() -> Element {
+fn input_01_view() -> Element {
     rsx! {
         Input01 {}
     }
 }
 
-fn input_02() -> Element {
+fn input_02_view() -> Element {
     rsx! {
         Input02 {}
     }
 }
 
-fn input_03() -> Element {
+fn input_03_view() -> Element {
     rsx! {
         Input03 {}
     }
 }
 
-fn input_04() -> Element {
+fn input_04_view() -> Element {
     rsx! {
         Input04 {}
     }
 }
 
-fn input_05() -> Element {
+fn input_05_view() -> Element {
     rsx! {
         Input05 {}
     }
 }
 
-fn input_06() -> Element {
+fn input_06_view() -> Element {
     rsx! {
         Input06 {}
     }
 }
 
-fn input_07() -> Element {
+fn input_07_view() -> Element {
     rsx! {
         Input07 {}
     }
 }
 
-fn input_08() -> Element {
+fn input_08_view() -> Element {
     rsx! {
         Input08 {}
     }
 }
 
-fn input_09() -> Element {
+fn input_09_view() -> Element {
     rsx! {
         Input09 {}
     }
 }
 
-fn input_10() -> Element {
+fn input_10_view() -> Element {
     rsx! {
         Input10 {}
     }
 }
 
-fn input_11() -> Element {
+fn input_11_view() -> Element {
     rsx! {
         Input11 {}
     }
 }
 
-fn input_12() -> Element {
+fn input_12_view() -> Element {
     rsx! {
         Input12 {}
     }
 }
 
-fn input_13() -> Element {
+fn input_13_view() -> Element {
     rsx! {
         Input13 {}
     }
 }
 
-fn input_14() -> Element {
+fn input_14_view() -> Element {
     rsx! {
         Input14 {}
     }
 }
 
-fn input_15() -> Element {
+fn input_15_view() -> Element {
     rsx! {
         Input15 {}
     }
 }
 
-fn input_16() -> Element {
+fn input_16_view() -> Element {
     rsx! {
         Input16 {}
     }
 }
 
-fn input_17() -> Element {
+fn input_17_view() -> Element {
     rsx! {
         Input17 {}
     }
 }
 
-fn input_18() -> Element {
+fn input_18_view() -> Element {
     rsx! {
         Input18 {}
     }
 }
 
-fn input_19() -> Element {
+fn input_19_view() -> Element {
     rsx! {
         Input19 {}
     }
 }
 
-fn input_20() -> Element {
+fn input_20_view() -> Element {
     rsx! {
         Input20 {}
     }
 }
 
-fn input_21() -> Element {
+fn input_21_view() -> Element {
     rsx! {
         Input21 {}
     }
 }
 
-fn input_22() -> Element {
+fn input_22_view() -> Element {
     rsx! {
         Input22 {}
     }
 }
 
-fn input_23() -> Element {
+fn input_23_view() -> Element {
     rsx! {
         Input23 {}
     }
 }
 
-fn input_24() -> Element {
+fn input_24_view() -> Element {
     rsx! {
         Input24 {}
     }
 }
 
-fn input_25() -> Element {
+fn input_25_view() -> Element {
     rsx! {
         Input25 {}
     }
 }
 
-fn input_26() -> Element {
+fn input_26_view() -> Element {
     rsx! {
         Input26 {}
     }
 }
 
-fn input_27() -> Element {
+fn input_27_view() -> Element {
     rsx! {
         Input27 {}
     }
 }
 
-fn input_28() -> Element {
+fn input_28_view() -> Element {
     rsx! {
         Input28 {}
     }
 }
 
-fn input_29() -> Element {
+fn input_29_view() -> Element {
     rsx! {
         Input29 {}
     }
 }
 
-fn input_30() -> Element {
+fn input_30_view() -> Element {
     rsx! {
         Input30 {}
     }
 }
 
-fn input_31() -> Element {
+fn input_31_view() -> Element {
     rsx! {
         Input31 {}
     }
 }
 
-fn input_32() -> Element {
+fn input_32_view() -> Element {
     rsx! {
         Input32 {}
     }
 }
 
-fn input_33() -> Element {
+fn input_33_view() -> Element {
     rsx! {
         Input33 {}
     }
 }
 
-fn input_34() -> Element {
+fn input_34_view() -> Element {
     rsx! {
         Input34 {}
     }
 }
 
-fn input_35() -> Element {
+fn input_35_view() -> Element {
     rsx! {
         Input35 {}
     }
 }
 
-fn input_36() -> Element {
+fn input_36_view() -> Element {
     rsx! {
         Input36 {}
     }
 }
 
-fn input_37() -> Element {
+fn input_37_view() -> Element {
     rsx! {
         Input37 {}
     }
 }
 
-fn input_38() -> Element {
+fn input_38_view() -> Element {
     rsx! {
         Input38 {}
     }
 }
 
-fn input_39() -> Element {
+fn input_39_view() -> Element {
     rsx! {
         Input39 {}
     }
 }
 
-fn input_40() -> Element {
+fn input_40_view() -> Element {
     rsx! {
         Input40 {}
     }
 }
 
-fn input_41() -> Element {
+fn input_41_view() -> Element {
     rsx! {
         Input41 {}
     }
 }
 
-fn input_42() -> Element {
+fn input_42_view() -> Element {
     rsx! {
         Input42 {}
     }
 }
 
-fn input_43() -> Element {
+fn input_43_view() -> Element {
     rsx! {
         Input43 {}
     }
 }
 
-fn input_44() -> Element {
+fn input_44_view() -> Element {
     rsx! {
         Input44 {}
     }
 }
 
-fn input_45() -> Element {
+fn input_45_view() -> Element {
     rsx! {
         Input45 {}
     }
 }
 
-fn input_46() -> Element {
+fn input_46_view() -> Element {
     rsx! {
         Input46 {}
     }
 }
 
-fn input_47() -> Element {
+fn input_47_view() -> Element {
     rsx! {
         Input47 {}
     }
 }
 
-fn input_48() -> Element {
+fn input_48_view() -> Element {
     rsx! {
         Input48 {}
     }
 }
 
-fn input_49() -> Element {
+fn input_49_view() -> Element {
     rsx! {
         Input49 {}
     }
 }
 
-fn input_50() -> Element {
+fn input_50_view() -> Element {
     rsx! {
         Input50 {}
     }
 }
 
-fn input_51() -> Element {
+fn input_51_view() -> Element {
     rsx! {
         Input51 {}
     }
 }
 
-fn input_52() -> Element {
+fn input_52_view() -> Element {
     rsx! {
         Input52 {}
     }
 }
 
-fn input_53() -> Element {
+fn input_53_view() -> Element {
     rsx! {
         Input53 {}
     }
 }
 
-fn input_54() -> Element {
+fn input_54_view() -> Element {
     rsx! {
         Input54 {}
     }
 }
 
-fn input_55() -> Element {
+fn input_55_view() -> Element {
     rsx! {
         Input55 {}
     }
 }
 
-fn input_56() -> Element {
+fn input_56_view() -> Element {
     rsx! {
         Input56 {}
     }
 }
 
-fn input_57() -> Element {
+fn input_57_view() -> Element {
     rsx! {
         Input57 {}
     }
 }
 
-fn input_58() -> Element {
+fn input_58_view() -> Element {
     rsx! {
         Input58 {}
     }
 }
 
-fn input_59() -> Element {
+fn input_59_view() -> Element {
     rsx! {
         Input59 {}
     }
 }
 
-fn input_60() -> Element {
+fn input_60_view() -> Element {
     rsx! {
         Input60 {}
     }
 }
 
-fn input_61() -> Element {
+fn input_61_view() -> Element {
     rsx! {
         Input61 {}
     }
 }
 
-fn input_62() -> Element {
+fn input_62_view() -> Element {
     rsx! {
         Input62 {}
     }
 }
 
-fn input_63() -> Element {
+fn input_63_view() -> Element {
     rsx! {
         Input63 {}
     }
 }
 
-fn input_64() -> Element {
+fn input_64_view() -> Element {
     rsx! {
         Input64 {}
     }
 }
 
-fn input_65() -> Element {
+fn input_65_view() -> Element {
     rsx! {
         Input65 {}
     }
 }
 
-fn input_66() -> Element {
+fn input_66_view() -> Element {
     rsx! {
         Input66 {}
     }
 }
 
-fn loading_01() -> Element {
+fn loading_01_view() -> Element {
     rsx! {
         Loading01 {}
     }
 }
 
-fn loading_02() -> Element {
+fn loading_02_view() -> Element {
     rsx! {
         Loading02 {}
     }
 }
 
-fn loading_03() -> Element {
+fn loading_03_view() -> Element {
     rsx! {
         Loading03 {}
     }
 }
 
-fn loading_04() -> Element {
+fn loading_04_view() -> Element {
     rsx! {
         Loading04 {}
     }
 }
 
-fn loading_05() -> Element {
+fn loading_05_view() -> Element {
     rsx! {
         Loading05 {}
     }
 }
 
-fn loading_06() -> Element {
+fn loading_06_view() -> Element {
     rsx! {
         Loading06 {}
     }
 }
 
-fn loading_07() -> Element {
+fn loading_07_view() -> Element {
     rsx! {
         Loading07 {}
     }
 }
 
-fn modal_01() -> Element {
+fn modal_01_view() -> Element {
     rsx! {
         Modal01 {}
     }
 }
 
-fn modal_02() -> Element {
+fn modal_02_view() -> Element {
     rsx! {
         Modal02 {}
     }
 }
 
-fn modal_03() -> Element {
+fn modal_03_view() -> Element {
     rsx! {
         Modal03 {}
     }
 }
 
-fn modal_04() -> Element {
+fn modal_04_view() -> Element {
     rsx! {
         Modal04 {}
     }
 }
 
-fn modal_05() -> Element {
+fn modal_05_view() -> Element {
     rsx! {
         Modal05 {}
     }
 }
 
-fn modal_06() -> Element {
+fn modal_06_view() -> Element {
     rsx! {
         Modal06 {}
     }
 }
 
-fn modal_07() -> Element {
+fn modal_07_view() -> Element {
     rsx! {
         Modal07 {}
     }
 }
 
-fn modal_08() -> Element {
+fn modal_08_view() -> Element {
     rsx! {
         Modal08 {}
     }
 }
 
-fn modal_09() -> Element {
+fn modal_09_view() -> Element {
     rsx! {
         Modal09 {}
     }
 }
 
-fn modal_10() -> Element {
+fn modal_10_view() -> Element {
     rsx! {
         Modal10 {}
     }
 }
 
-fn modal_11() -> Element {
+fn modal_11_view() -> Element {
     rsx! {
         Modal11 {}
     }
 }
 
-fn modal_12() -> Element {
+fn modal_12_view() -> Element {
     rsx! {
         Modal12 {}
     }
 }
 
-fn modal_13() -> Element {
+fn modal_13_view() -> Element {
     rsx! {
         Modal13 {}
     }
 }
 
-fn modal_14() -> Element {
+fn modal_14_view() -> Element {
     rsx! {
         Modal14 {}
     }
 }
 
-fn navbar_01() -> Element {
+fn navbar_01_view() -> Element {
     rsx! {
         Navbar01 {}
     }
 }
 
-fn navbar_02() -> Element {
+fn navbar_02_view() -> Element {
     rsx! {
         Navbar02 {}
     }
 }
 
-fn navbar_03() -> Element {
+fn navbar_03_view() -> Element {
     rsx! {
         Navbar03 {}
     }
 }
 
-fn navbar_04() -> Element {
+fn navbar_04_view() -> Element {
     rsx! {
         Navbar04 {}
     }
 }
 
-fn navbar_05() -> Element {
+fn navbar_05_view() -> Element {
     rsx! {
         Navbar05 {}
     }
 }
 
-fn navbar_06() -> Element {
+fn navbar_06_view() -> Element {
     rsx! {
         Navbar06 {}
     }
 }
 
-fn navbar_07() -> Element {
+fn navbar_07_view() -> Element {
     rsx! {
         Navbar07 {}
     }
 }
 
-fn navbar_08() -> Element {
+fn navbar_08_view() -> Element {
     rsx! {
         Navbar08 {}
     }
 }
 
-fn navbar_09() -> Element {
+fn navbar_09_view() -> Element {
     rsx! {
         Navbar09 {}
     }
 }
 
-fn navbar_10() -> Element {
+fn navbar_10_view() -> Element {
     rsx! {
         Navbar10 {}
     }
 }
 
-fn navbar_11() -> Element {
+fn navbar_11_view() -> Element {
     rsx! {
         Navbar11 {}
     }
 }
 
-fn navbar_12() -> Element {
+fn navbar_12_view() -> Element {
     rsx! {
         Navbar12 {}
     }
 }
 
-fn navbar_13() -> Element {
+fn navbar_13_view() -> Element {
     rsx! {
         Navbar13 {}
     }
 }
 
-fn navbar_14() -> Element {
+fn navbar_14_view() -> Element {
     rsx! {
         Navbar14 {}
     }
 }
 
-fn navbar_15() -> Element {
+fn navbar_15_view() -> Element {
     rsx! {
         Navbar15 {}
     }
 }
 
-fn navbar_16() -> Element {
+fn navbar_16_view() -> Element {
     rsx! {
         Navbar16 {}
     }
 }
 
-fn navbar_17() -> Element {
+fn navbar_17_view() -> Element {
     rsx! {
         Navbar17 {}
     }
 }
 
-fn navbar_18() -> Element {
+fn navbar_18_view() -> Element {
     rsx! {
         Navbar18 {}
     }
 }
 
-fn navbar_19() -> Element {
+fn navbar_19_view() -> Element {
     rsx! {
         Navbar19 {}
     }
 }
 
-fn navbar_20() -> Element {
+fn navbar_20_view() -> Element {
     rsx! {
         Navbar20 {}
     }
 }
 
-fn notification_01() -> Element {
+fn notification_01_view() -> Element {
     rsx! {
         Notification01 {}
     }
 }
 
-fn notification_02() -> Element {
+fn notification_02_view() -> Element {
     rsx! {
         Notification02 {}
     }
 }
 
-fn notification_03() -> Element {
+fn notification_03_view() -> Element {
     rsx! {
         Notification03 {}
     }
 }
 
-fn notification_04() -> Element {
+fn notification_04_view() -> Element {
     rsx! {
         Notification04 {}
     }
 }
 
-fn notification_05() -> Element {
+fn notification_05_view() -> Element {
     rsx! {
         Notification05 {}
     }
 }
 
-fn notification_06() -> Element {
+fn notification_06_view() -> Element {
     rsx! {
         Notification06 {}
     }
 }
 
-fn notification_07() -> Element {
+fn notification_07_view() -> Element {
     rsx! {
         Notification07 {}
     }
 }
 
-fn notification_08() -> Element {
+fn notification_08_view() -> Element {
     rsx! {
         Notification08 {}
     }
 }
 
-fn notification_09() -> Element {
+fn notification_09_view() -> Element {
     rsx! {
         Notification09 {}
     }
 }
 
-fn notification_10() -> Element {
+fn notification_10_view() -> Element {
     rsx! {
         Notification10 {}
     }
 }
 
-fn notification_11() -> Element {
+fn notification_11_view() -> Element {
     rsx! {
         Notification11 {}
     }
 }
 
-fn notification_12() -> Element {
+fn notification_12_view() -> Element {
     rsx! {
         Notification12 {}
     }
 }
 
-fn notification_13() -> Element {
+fn notification_13_view() -> Element {
     rsx! {
         Notification13 {}
     }
 }
 
-fn notification_14() -> Element {
+fn notification_14_view() -> Element {
     rsx! {
         Notification14 {}
     }
 }
 
-fn notification_15() -> Element {
+fn notification_15_view() -> Element {
     rsx! {
         Notification15 {}
     }
 }
 
-fn notification_16() -> Element {
+fn notification_16_view() -> Element {
     rsx! {
         Notification16 {}
     }
 }
 
-fn notification_17() -> Element {
+fn notification_17_view() -> Element {
     rsx! {
         Notification17 {}
     }
 }
 
-fn notification_18() -> Element {
+fn notification_18_view() -> Element {
     rsx! {
         Notification18 {}
     }
 }
 
-fn notification_19() -> Element {
+fn notification_19_view() -> Element {
     rsx! {
         Notification19 {}
     }
 }
 
-fn notification_20() -> Element {
+fn notification_20_view() -> Element {
     rsx! {
         Notification20 {}
     }
 }
 
-fn notification_21() -> Element {
+fn notification_21_view() -> Element {
     rsx! {
         Notification21 {}
     }
 }
 
-fn notification_22() -> Element {
+fn notification_22_view() -> Element {
     rsx! {
         Notification22 {}
     }
 }
 
-fn notification_23() -> Element {
+fn notification_23_view() -> Element {
     rsx! {
         Notification23 {}
     }
 }
 
-fn notification_24() -> Element {
+fn notification_24_view() -> Element {
     rsx! {
         Notification24 {}
     }
 }
 
-fn notification_25() -> Element {
+fn notification_25_view() -> Element {
     rsx! {
         Notification25 {}
     }
 }
 
-fn notification_26() -> Element {
+fn notification_26_view() -> Element {
     rsx! {
         Notification26 {}
     }
 }
 
-fn notification_27() -> Element {
+fn notification_27_view() -> Element {
     rsx! {
         Notification27 {}
     }
 }
 
-fn notification_28() -> Element {
+fn notification_28_view() -> Element {
     rsx! {
         Notification28 {}
     }
 }
 
-fn notification_29() -> Element {
+fn notification_29_view() -> Element {
     rsx! {
         Notification29 {}
     }
 }
 
-fn notification_30() -> Element {
+fn notification_30_view() -> Element {
     rsx! {
         Notification30 {}
     }
 }
 
-fn pagination_01() -> Element {
+fn pagination_01_view() -> Element {
     rsx! {
         Pagination01 {}
     }
 }
 
-fn pagination_02() -> Element {
+fn pagination_02_view() -> Element {
     rsx! {
         Pagination02 {}
     }
 }
 
-fn pagination_03() -> Element {
+fn pagination_03_view() -> Element {
     rsx! {
         Pagination03 {}
     }
 }
 
-fn pagination_04() -> Element {
+fn pagination_04_view() -> Element {
     rsx! {
         Pagination04 {}
     }
 }
 
-fn pagination_05() -> Element {
+fn pagination_05_view() -> Element {
     rsx! {
         Pagination05 {}
     }
 }
 
-fn pagination_06() -> Element {
+fn pagination_06_view() -> Element {
     rsx! {
         Pagination06 {}
     }
 }
 
-fn pagination_07() -> Element {
+fn pagination_07_view() -> Element {
     rsx! {
         Pagination07 {}
     }
 }
 
-fn pagination_08() -> Element {
+fn pagination_08_view() -> Element {
     rsx! {
         Pagination08 {}
     }
 }
 
-fn pagination_09() -> Element {
+fn pagination_09_view() -> Element {
     rsx! {
         Pagination09 {}
     }
 }
 
-fn pagination_10() -> Element {
+fn pagination_10_view() -> Element {
     rsx! {
         Pagination10 {}
     }
 }
 
-fn pagination_11() -> Element {
+fn pagination_11_view() -> Element {
     rsx! {
         Pagination11 {}
     }
 }
 
-fn pagination_12() -> Element {
+fn pagination_12_view() -> Element {
     rsx! {
         Pagination12 {}
     }
 }
 
-fn popover_01() -> Element {
+fn popover_01_view() -> Element {
     rsx! {
         Popover01 {}
     }
 }
 
-fn popover_02() -> Element {
+fn popover_02_view() -> Element {
     rsx! {
         Popover02 {}
     }
 }
 
-fn popover_03() -> Element {
+fn popover_03_view() -> Element {
     rsx! {
         Popover03 {}
     }
 }
 
-fn popover_04() -> Element {
+fn popover_04_view() -> Element {
     rsx! {
         Popover04 {}
     }
 }
 
-fn popover_05() -> Element {
+fn popover_05_view() -> Element {
     rsx! {
         Popover05 {}
     }
 }
 
-fn popover_06() -> Element {
+fn popover_06_view() -> Element {
     rsx! {
         Popover06 {}
     }
 }
 
-fn popover_07() -> Element {
+fn popover_07_view() -> Element {
     rsx! {
         Popover07 {}
     }
 }
 
-fn popover_08() -> Element {
+fn popover_08_view() -> Element {
     rsx! {
         Popover08 {}
     }
 }
 
-fn popover_09() -> Element {
+fn popover_09_view() -> Element {
     rsx! {
         Popover09 {}
     }
 }
 
-fn popover_10() -> Element {
+fn popover_10_view() -> Element {
     rsx! {
         Popover10 {}
     }
 }
 
-fn prompt_01() -> Element {
+fn prompt_01_view() -> Element {
     rsx! {
         Prompt01 {}
     }
 }
 
-fn prompt_02() -> Element {
+fn prompt_02_view() -> Element {
     rsx! {
         Prompt02 {}
     }
 }
 
-fn prompt_03() -> Element {
+fn prompt_03_view() -> Element {
     rsx! {
         Prompt03 {}
     }
 }
 
-fn prompt_04() -> Element {
+fn prompt_04_view() -> Element {
     rsx! {
         Prompt04 {}
     }
 }
 
-fn prompt_05() -> Element {
+fn prompt_05_view() -> Element {
     rsx! {
         Prompt05 {}
     }
 }
 
-fn prompt_06() -> Element {
+fn prompt_06_view() -> Element {
     rsx! {
         Prompt06 {}
     }
 }
 
-fn prompt_07() -> Element {
+fn prompt_07_view() -> Element {
     rsx! {
         Prompt07 {}
     }
 }
 
-fn prompt_08() -> Element {
+fn prompt_08_view() -> Element {
     rsx! {
         Prompt08 {}
     }
 }
 
-fn prompt_09() -> Element {
+fn prompt_09_view() -> Element {
     rsx! {
         Prompt09 {}
     }
 }
 
-fn prompt_10() -> Element {
+fn prompt_10_view() -> Element {
     rsx! {
         Prompt10 {}
     }
 }
 
-fn prompt_11() -> Element {
+fn prompt_11_view() -> Element {
     rsx! {
         Prompt11 {}
     }
 }
 
-fn prompt_12() -> Element {
+fn prompt_12_view() -> Element {
     rsx! {
         Prompt12 {}
     }
 }
 
-fn prompt_13() -> Element {
+fn prompt_13_view() -> Element {
     rsx! {
         Prompt13 {}
     }
 }
 
-fn radio_01() -> Element {
+fn radio_01_view() -> Element {
     rsx! {
         Radio01 {}
     }
 }
 
-fn radio_02() -> Element {
+fn radio_02_view() -> Element {
     rsx! {
         Radio02 {}
     }
 }
 
-fn radio_03() -> Element {
+fn radio_03_view() -> Element {
     rsx! {
         Radio03 {}
     }
 }
 
-fn radio_04() -> Element {
+fn radio_04_view() -> Element {
     rsx! {
         Radio04 {}
     }
 }
 
-fn radio_05() -> Element {
+fn radio_05_view() -> Element {
     rsx! {
         Radio05 {}
     }
 }
 
-fn radio_06() -> Element {
+fn radio_06_view() -> Element {
     rsx! {
         Radio06 {}
     }
 }
 
-fn radio_07() -> Element {
+fn radio_07_view() -> Element {
     rsx! {
         Radio07 {}
     }
 }
 
-fn radio_08() -> Element {
+fn radio_08_view() -> Element {
     rsx! {
         Radio08 {}
     }
 }
 
-fn radio_09() -> Element {
+fn radio_09_view() -> Element {
     rsx! {
         Radio09 {}
     }
 }
 
-fn radio_10() -> Element {
+fn radio_10_view() -> Element {
     rsx! {
         Radio10 {}
     }
 }
 
-fn radio_11() -> Element {
+fn radio_11_view() -> Element {
     rsx! {
         Radio11 {}
     }
 }
 
-fn radio_12() -> Element {
+fn radio_12_view() -> Element {
     rsx! {
         Radio12 {}
     }
 }
 
-fn radio_13() -> Element {
+fn radio_13_view() -> Element {
     rsx! {
         Radio13 {}
     }
 }
 
-fn radio_14() -> Element {
+fn radio_14_view() -> Element {
     rsx! {
         Radio14 {}
     }
 }
 
-fn radio_15() -> Element {
+fn radio_15_view() -> Element {
     rsx! {
         Radio15 {}
     }
 }
 
-fn radio_16() -> Element {
+fn radio_16_view() -> Element {
     rsx! {
         Radio16 {}
     }
 }
 
-fn radio_17() -> Element {
+fn radio_17_view() -> Element {
     rsx! {
         Radio17 {}
     }
 }
 
-fn radio_18() -> Element {
+fn radio_18_view() -> Element {
     rsx! {
         Radio18 {}
     }
 }
 
-fn radio_19() -> Element {
+fn radio_19_view() -> Element {
     rsx! {
         Radio19 {}
     }
 }
 
-fn radio_20() -> Element {
+fn radio_20_view() -> Element {
     rsx! {
         Radio20 {}
     }
 }
 
-fn review_01() -> Element {
+fn review_01_view() -> Element {
     rsx! {
         Review01 {}
     }
 }
 
-fn review_02() -> Element {
+fn review_02_view() -> Element {
     rsx! {
         Review02 {}
     }
 }
 
-fn review_03() -> Element {
+fn review_03_view() -> Element {
     rsx! {
         Review03 {}
     }
 }
 
-fn review_04() -> Element {
+fn review_04_view() -> Element {
     rsx! {
         Review04 {}
     }
 }
 
-fn review_05() -> Element {
+fn review_05_view() -> Element {
     rsx! {
         Review05 {}
     }
 }
 
-fn review_06() -> Element {
+fn review_06_view() -> Element {
     rsx! {
         Review06 {}
     }
 }
 
-fn review_07() -> Element {
+fn review_07_view() -> Element {
     rsx! {
         Review07 {}
     }
 }
 
-fn review_08() -> Element {
+fn review_08_view() -> Element {
     rsx! {
         Review08 {}
     }
 }
 
-fn review_09() -> Element {
+fn review_09_view() -> Element {
     rsx! {
         Review09 {}
     }
 }
 
-fn review_10() -> Element {
+fn review_10_view() -> Element {
     rsx! {
         Review10 {}
     }
 }
 
-fn review_11() -> Element {
+fn review_11_view() -> Element {
     rsx! {
         Review11 {}
     }
 }
 
-fn review_12() -> Element {
+fn review_12_view() -> Element {
     rsx! {
         Review12 {}
     }
 }
 
-fn review_13() -> Element {
+fn review_13_view() -> Element {
     rsx! {
         Review13 {}
     }
 }
 
-fn review_14() -> Element {
+fn review_14_view() -> Element {
     rsx! {
         Review14 {}
     }
 }
 
-fn review_15() -> Element {
+fn review_15_view() -> Element {
     rsx! {
         Review15 {}
     }
 }
 
-fn review_16() -> Element {
+fn review_16_view() -> Element {
     rsx! {
         Review16 {}
     }
 }
 
-fn review_17() -> Element {
+fn review_17_view() -> Element {
     rsx! {
         Review17 {}
     }
 }
 
-fn run_01() -> Element {
+fn run_01_view() -> Element {
     rsx! {
         Run01 {}
     }
 }
 
-fn run_03() -> Element {
+fn run_03_view() -> Element {
     rsx! {
         Run03 {}
     }
 }
 
-fn run_02() -> Element {
+fn run_02_view() -> Element {
     rsx! {
         Run02 {}
     }
 }
 
-fn run_05() -> Element {
+fn run_05_view() -> Element {
     rsx! {
         Run05 {}
     }
 }
 
-fn run_06() -> Element {
+fn run_06_view() -> Element {
     rsx! {
         Run06 {}
     }
 }
 
-fn run_04() -> Element {
+fn run_04_view() -> Element {
     rsx! {
         Run04 {}
     }
 }
 
-fn run_07() -> Element {
+fn run_07_view() -> Element {
     rsx! {
         Run07 {}
     }
 }
 
-fn run_08() -> Element {
+fn run_08_view() -> Element {
     rsx! {
         Run08 {}
     }
 }
 
-fn run_09() -> Element {
+fn run_09_view() -> Element {
     rsx! {
         Run09 {}
     }
 }
 
-fn run_10() -> Element {
+fn run_10_view() -> Element {
     rsx! {
         Run10 {}
     }
 }
 
-fn run_11() -> Element {
+fn run_11_view() -> Element {
     rsx! {
         Run11 {}
     }
 }
 
-fn run_12() -> Element {
+fn run_12_view() -> Element {
     rsx! {
         Run12 {}
     }
 }
 
-fn run_13() -> Element {
+fn run_13_view() -> Element {
     rsx! {
         Run13 {}
     }
 }
 
-fn run_14() -> Element {
+fn run_14_view() -> Element {
     rsx! {
         Run14 {}
     }
 }
 
-fn select_01() -> Element {
+fn select_01_view() -> Element {
     rsx! {
         Select01 {}
     }
 }
 
-fn select_02() -> Element {
+fn select_02_view() -> Element {
     rsx! {
         Select02 {}
     }
 }
 
-fn select_03() -> Element {
+fn select_03_view() -> Element {
     rsx! {
         Select03 {}
     }
 }
 
-fn select_04() -> Element {
+fn select_04_view() -> Element {
     rsx! {
         Select04 {}
     }
 }
 
-fn select_05() -> Element {
+fn select_05_view() -> Element {
     rsx! {
         Select05 {}
     }
 }
 
-fn select_06() -> Element {
+fn select_06_view() -> Element {
     rsx! {
         Select06 {}
     }
 }
 
-fn select_07() -> Element {
+fn select_07_view() -> Element {
     rsx! {
         Select07 {}
     }
 }
 
-fn select_08() -> Element {
+fn select_08_view() -> Element {
     rsx! {
         Select08 {}
     }
 }
 
-fn select_09() -> Element {
+fn select_09_view() -> Element {
     rsx! {
         Select09 {}
     }
 }
 
-fn select_10() -> Element {
+fn select_10_view() -> Element {
     rsx! {
         Select10 {}
     }
 }
 
-fn select_11() -> Element {
+fn select_11_view() -> Element {
     rsx! {
         Select11 {}
     }
 }
 
-fn select_12() -> Element {
+fn select_12_view() -> Element {
     rsx! {
         Select12 {}
     }
 }
 
-fn select_13() -> Element {
+fn select_13_view() -> Element {
     rsx! {
         Select13 {}
     }
 }
 
-fn select_14() -> Element {
+fn select_14_view() -> Element {
     rsx! {
         Select14 {}
     }
 }
 
-fn select_15() -> Element {
+fn select_15_view() -> Element {
     rsx! {
         Select15 {}
     }
 }
 
-fn select_16() -> Element {
+fn select_16_view() -> Element {
     rsx! {
         Select16 {}
     }
 }
 
-fn select_17() -> Element {
+fn select_17_view() -> Element {
     rsx! {
         Select17 {}
     }
 }
 
-fn select_18() -> Element {
+fn select_18_view() -> Element {
     rsx! {
         Select18 {}
     }
 }
 
-fn select_19() -> Element {
+fn select_19_view() -> Element {
     rsx! {
         Select19 {}
     }
 }
 
-fn select_20() -> Element {
+fn select_20_view() -> Element {
     rsx! {
         Select20 {}
     }
 }
 
-fn select_21() -> Element {
+fn select_21_view() -> Element {
     rsx! {
         Select21 {}
     }
 }
 
-fn select_22() -> Element {
+fn select_22_view() -> Element {
     rsx! {
         Select22 {}
     }
 }
 
-fn select_23() -> Element {
+fn select_23_view() -> Element {
     rsx! {
         Select23 {}
     }
 }
 
-fn select_24() -> Element {
+fn select_24_view() -> Element {
     rsx! {
         Select24 {}
     }
 }
 
-fn select_25() -> Element {
+fn select_25_view() -> Element {
     rsx! {
         Select25 {}
     }
 }
 
-fn select_26() -> Element {
+fn select_26_view() -> Element {
     rsx! {
         Select26 {}
     }
 }
 
-fn select_27() -> Element {
+fn select_27_view() -> Element {
     rsx! {
         Select27 {}
     }
 }
 
-fn select_28() -> Element {
+fn select_28_view() -> Element {
     rsx! {
         Select28 {}
     }
 }
 
-fn select_29() -> Element {
+fn select_29_view() -> Element {
     rsx! {
         Select29 {}
     }
 }
 
-fn select_30() -> Element {
+fn select_30_view() -> Element {
     rsx! {
         Select30 {}
     }
 }
 
-fn select_31() -> Element {
+fn select_31_view() -> Element {
     rsx! {
         Select31 {}
     }
 }
 
-fn select_32() -> Element {
+fn select_32_view() -> Element {
     rsx! {
         Select32 {}
     }
 }
 
-fn select_33() -> Element {
+fn select_33_view() -> Element {
     rsx! {
         Select33 {}
     }
 }
 
-fn select_34() -> Element {
+fn select_34_view() -> Element {
     rsx! {
         Select34 {}
     }
 }
 
-fn select_35() -> Element {
+fn select_35_view() -> Element {
     rsx! {
         Select35 {}
     }
 }
 
-fn select_36() -> Element {
+fn select_36_view() -> Element {
     rsx! {
         Select36 {}
     }
 }
 
-fn select_37() -> Element {
+fn select_37_view() -> Element {
     rsx! {
         Select37 {}
     }
 }
 
-fn select_38() -> Element {
+fn select_38_view() -> Element {
     rsx! {
         Select38 {}
     }
 }
 
-fn select_39() -> Element {
+fn select_39_view() -> Element {
     rsx! {
         Select39 {}
     }
 }
 
-fn select_40() -> Element {
+fn select_40_view() -> Element {
     rsx! {
         Select40 {}
     }
 }
 
-fn select_41() -> Element {
+fn select_41_view() -> Element {
     rsx! {
         Select41 {}
     }
 }
 
-fn select_42() -> Element {
+fn select_42_view() -> Element {
     rsx! {
         Select42 {}
     }
 }
 
-fn select_43() -> Element {
+fn select_43_view() -> Element {
     rsx! {
         Select43 {}
     }
 }
 
-fn select_44() -> Element {
+fn select_44_view() -> Element {
     rsx! {
         Select44 {}
     }
 }
 
-fn select_45() -> Element {
+fn select_45_view() -> Element {
     rsx! {
         Select45 {}
     }
 }
 
-fn select_46() -> Element {
+fn select_46_view() -> Element {
     rsx! {
         Select46 {}
     }
 }
 
-fn select_47() -> Element {
+fn select_47_view() -> Element {
     rsx! {
         Select47 {}
     }
 }
 
-fn select_48() -> Element {
+fn select_48_view() -> Element {
     rsx! {
         Select48 {}
     }
 }
 
-fn select_49() -> Element {
+fn select_49_view() -> Element {
     rsx! {
         Select49 {}
     }
 }
 
-fn select_50() -> Element {
+fn select_50_view() -> Element {
     rsx! {
         Select50 {}
     }
 }
 
-fn select_51() -> Element {
+fn select_51_view() -> Element {
     rsx! {
         Select51 {}
     }
 }
 
-fn select_52() -> Element {
+fn select_52_view() -> Element {
     rsx! {
         Select52 {}
     }
 }
 
-fn select_53() -> Element {
+fn select_53_view() -> Element {
     rsx! {
         Select53 {}
     }
 }
 
-fn slider_01() -> Element {
+fn slider_01_view() -> Element {
     rsx! {
         Slider01 {}
     }
 }
 
-fn slider_02() -> Element {
+fn slider_02_view() -> Element {
     rsx! {
         Slider02 {}
     }
 }
 
-fn slider_03() -> Element {
+fn slider_03_view() -> Element {
     rsx! {
         Slider03 {}
     }
 }
 
-fn slider_04() -> Element {
+fn slider_04_view() -> Element {
     rsx! {
         Slider04 {}
     }
 }
 
-fn slider_05() -> Element {
+fn slider_05_view() -> Element {
     rsx! {
         Slider05 {}
     }
 }
 
-fn slider_06() -> Element {
+fn slider_06_view() -> Element {
     rsx! {
         Slider06 {}
     }
 }
 
-fn slider_07() -> Element {
+fn slider_07_view() -> Element {
     rsx! {
         Slider07 {}
     }
 }
 
-fn slider_08() -> Element {
+fn slider_08_view() -> Element {
     rsx! {
         Slider08 {}
     }
 }
 
-fn slider_09() -> Element {
+fn slider_09_view() -> Element {
     rsx! {
         Slider09 {}
     }
 }
 
-fn slider_10() -> Element {
+fn slider_10_view() -> Element {
     rsx! {
         Slider10 {}
     }
 }
 
-fn slider_11() -> Element {
+fn slider_11_view() -> Element {
     rsx! {
         Slider11 {}
     }
 }
 
-fn slider_12() -> Element {
+fn slider_12_view() -> Element {
     rsx! {
         Slider12 {}
     }
 }
 
-fn slider_13() -> Element {
+fn slider_13_view() -> Element {
     rsx! {
         Slider13 {}
     }
 }
 
-fn slider_14() -> Element {
+fn slider_14_view() -> Element {
     rsx! {
         Slider14 {}
     }
 }
 
-fn slider_15() -> Element {
+fn slider_15_view() -> Element {
     rsx! {
         Slider15 {}
     }
 }
 
-fn slider_16() -> Element {
+fn slider_16_view() -> Element {
     rsx! {
         Slider16 {}
     }
 }
 
-fn slider_17() -> Element {
+fn slider_17_view() -> Element {
     rsx! {
         Slider17 {}
     }
 }
 
-fn slider_18() -> Element {
+fn slider_18_view() -> Element {
     rsx! {
         Slider18 {}
     }
 }
 
-fn slider_19() -> Element {
+fn slider_19_view() -> Element {
     rsx! {
         Slider19 {}
     }
 }
 
-fn slider_20() -> Element {
+fn slider_20_view() -> Element {
     rsx! {
         Slider20 {}
     }
 }
 
-fn slider_21() -> Element {
+fn slider_21_view() -> Element {
     rsx! {
         Slider21 {}
     }
 }
 
-fn slider_22() -> Element {
+fn slider_22_view() -> Element {
     rsx! {
         Slider22 {}
     }
 }
 
-fn slider_23() -> Element {
+fn slider_23_view() -> Element {
     rsx! {
         Slider23 {}
     }
 }
 
-fn slider_24() -> Element {
+fn slider_24_view() -> Element {
     rsx! {
         Slider24 {}
     }
 }
 
-fn slider_25() -> Element {
+fn slider_25_view() -> Element {
     rsx! {
         Slider25 {}
     }
 }
 
-fn slider_26() -> Element {
+fn slider_26_view() -> Element {
     rsx! {
         Slider26 {}
     }
 }
 
-fn slider_27() -> Element {
+fn slider_27_view() -> Element {
     rsx! {
         Slider27 {}
     }
 }
 
-fn stepper_01() -> Element {
+fn stepper_01_view() -> Element {
     rsx! {
         Stepper01 {}
     }
 }
 
-fn stepper_02() -> Element {
+fn stepper_02_view() -> Element {
     rsx! {
         Stepper02 {}
     }
 }
 
-fn stepper_03() -> Element {
+fn stepper_03_view() -> Element {
     rsx! {
         Stepper03 {}
     }
 }
 
-fn stepper_04() -> Element {
+fn stepper_04_view() -> Element {
     rsx! {
         Stepper04 {}
     }
 }
 
-fn stepper_05() -> Element {
+fn stepper_05_view() -> Element {
     rsx! {
         Stepper05 {}
     }
 }
 
-fn stepper_06() -> Element {
+fn stepper_06_view() -> Element {
     rsx! {
         Stepper06 {}
     }
 }
 
-fn stepper_07() -> Element {
+fn stepper_07_view() -> Element {
     rsx! {
         Stepper07 {}
     }
 }
 
-fn stepper_08() -> Element {
+fn stepper_08_view() -> Element {
     rsx! {
         Stepper08 {}
     }
 }
 
-fn stepper_09() -> Element {
+fn stepper_09_view() -> Element {
     rsx! {
         Stepper09 {}
     }
 }
 
-fn stepper_10() -> Element {
+fn stepper_10_view() -> Element {
     rsx! {
         Stepper10 {}
     }
 }
 
-fn stepper_11() -> Element {
+fn stepper_11_view() -> Element {
     rsx! {
         Stepper11 {}
     }
 }
 
-fn stepper_12() -> Element {
+fn stepper_12_view() -> Element {
     rsx! {
         Stepper12 {}
     }
 }
 
-fn stepper_13() -> Element {
+fn stepper_13_view() -> Element {
     rsx! {
         Stepper13 {}
     }
 }
 
-fn stepper_14() -> Element {
+fn stepper_14_view() -> Element {
     rsx! {
         Stepper14 {}
     }
 }
 
-fn stepper_15() -> Element {
+fn stepper_15_view() -> Element {
     rsx! {
         Stepper15 {}
     }
 }
 
-fn stepper_16() -> Element {
+fn stepper_16_view() -> Element {
     rsx! {
         Stepper16 {}
     }
 }
 
-fn stepper_17() -> Element {
+fn stepper_17_view() -> Element {
     rsx! {
         Stepper17 {}
     }
 }
 
-fn subtask_01() -> Element {
+fn subtask_01_view() -> Element {
     rsx! {
         Subtask01 {}
     }
 }
 
-fn subtask_02() -> Element {
+fn subtask_02_view() -> Element {
     rsx! {
         Subtask02 {}
     }
 }
 
-fn subtask_03() -> Element {
+fn subtask_03_view() -> Element {
     rsx! {
         Subtask03 {}
     }
 }
 
-fn subtask_04() -> Element {
+fn subtask_04_view() -> Element {
     rsx! {
         Subtask04 {}
     }
 }
 
-fn subtask_05() -> Element {
+fn subtask_05_view() -> Element {
     rsx! {
         Subtask05 {}
     }
 }
 
-fn subtask_06() -> Element {
+fn subtask_06_view() -> Element {
     rsx! {
         Subtask06 {}
     }
 }
 
-fn subtask_07() -> Element {
+fn subtask_07_view() -> Element {
     rsx! {
         Subtask07 {}
     }
 }
 
-fn subtask_08() -> Element {
+fn subtask_08_view() -> Element {
     rsx! {
         Subtask08 {}
     }
 }
 
-fn switch_01() -> Element {
+fn switch_01_view() -> Element {
     rsx! {
         Switch01 {}
     }
 }
 
-fn switch_02() -> Element {
+fn switch_02_view() -> Element {
     rsx! {
         Switch02 {}
     }
 }
 
-fn switch_03() -> Element {
+fn switch_03_view() -> Element {
     rsx! {
         Switch03 {}
     }
 }
 
-fn switch_04() -> Element {
+fn switch_04_view() -> Element {
     rsx! {
         Switch04 {}
     }
 }
 
-fn switch_05() -> Element {
+fn switch_05_view() -> Element {
     rsx! {
         Switch05 {}
     }
 }
 
-fn switch_06() -> Element {
+fn switch_06_view() -> Element {
     rsx! {
         Switch06 {}
     }
 }
 
-fn switch_07() -> Element {
+fn switch_07_view() -> Element {
     rsx! {
         Switch07 {}
     }
 }
 
-fn switch_08() -> Element {
+fn switch_08_view() -> Element {
     rsx! {
         Switch08 {}
     }
 }
 
-fn switch_09() -> Element {
+fn switch_09_view() -> Element {
     rsx! {
         Switch09 {}
     }
 }
 
-fn switch_10() -> Element {
+fn switch_10_view() -> Element {
     rsx! {
         Switch10 {}
     }
 }
 
-fn switch_11() -> Element {
+fn switch_11_view() -> Element {
     rsx! {
         Switch11 {}
     }
 }
 
-fn switch_12() -> Element {
+fn switch_12_view() -> Element {
     rsx! {
         Switch12 {}
     }
 }
 
-fn switch_13() -> Element {
+fn switch_13_view() -> Element {
     rsx! {
         Switch13 {}
     }
 }
 
-fn switch_14() -> Element {
+fn switch_14_view() -> Element {
     rsx! {
         Switch14 {}
     }
 }
 
-fn switch_15() -> Element {
+fn switch_15_view() -> Element {
     rsx! {
         Switch15 {}
     }
 }
 
-fn switch_16() -> Element {
+fn switch_16_view() -> Element {
     rsx! {
         Switch16 {}
     }
 }
 
-fn switch_17() -> Element {
+fn switch_17_view() -> Element {
     rsx! {
         Switch17 {}
     }
 }
 
-fn table_01() -> Element {
+fn table_01_view() -> Element {
     rsx! {
         Table01 {}
     }
 }
 
-fn table_02() -> Element {
+fn table_02_view() -> Element {
     rsx! {
         Table02 {}
     }
 }
 
-fn table_03() -> Element {
+fn table_03_view() -> Element {
     rsx! {
         Table03 {}
     }
 }
 
-fn table_04() -> Element {
+fn table_04_view() -> Element {
     rsx! {
         Table04 {}
     }
 }
 
-fn table_05() -> Element {
+fn table_05_view() -> Element {
     rsx! {
         Table05 {}
     }
 }
 
-fn table_06() -> Element {
+fn table_06_view() -> Element {
     rsx! {
         Table06 {}
     }
 }
 
-fn table_07() -> Element {
+fn table_07_view() -> Element {
     rsx! {
         Table07 {}
     }
 }
 
-fn table_08() -> Element {
+fn table_08_view() -> Element {
     rsx! {
         Table08 {}
     }
 }
 
-fn table_09() -> Element {
+fn table_09_view() -> Element {
     rsx! {
         Table09 {}
     }
 }
 
-fn table_10() -> Element {
+fn table_10_view() -> Element {
     rsx! {
         Table10 {}
     }
 }
 
-fn table_11() -> Element {
+fn table_11_view() -> Element {
     rsx! {
         Table11 {}
     }
 }
 
-fn table_12() -> Element {
+fn table_12_view() -> Element {
     rsx! {
         Table12 {}
     }
 }
 
-fn table_13() -> Element {
+fn table_13_view() -> Element {
     rsx! {
         Table13 {}
     }
 }
 
-fn table_14() -> Element {
+fn table_14_view() -> Element {
     rsx! {
         Table14 {}
     }
 }
 
-fn table_15() -> Element {
+fn table_15_view() -> Element {
     rsx! {
         Table15 {}
     }
 }
 
-fn table_16() -> Element {
+fn table_16_view() -> Element {
     rsx! {
         Table16 {}
     }
 }
 
-fn table_17() -> Element {
+fn table_17_view() -> Element {
     rsx! {
         Table17 {}
     }
 }
 
-fn table_18() -> Element {
+fn table_18_view() -> Element {
     rsx! {
         Table18 {}
     }
 }
 
-fn table_19() -> Element {
+fn table_19_view() -> Element {
     rsx! {
         Table19 {}
     }
 }
 
-fn table_20() -> Element {
+fn table_20_view() -> Element {
     rsx! {
         Table20 {}
     }
 }
 
-fn tabs_01() -> Element {
+fn tabs_01_view() -> Element {
     rsx! {
         Tabs01 {}
     }
 }
 
-fn tabs_02() -> Element {
+fn tabs_02_view() -> Element {
     rsx! {
         Tabs02 {}
     }
 }
 
-fn tabs_03() -> Element {
+fn tabs_03_view() -> Element {
     rsx! {
         Tabs03 {}
     }
 }
 
-fn tabs_04() -> Element {
+fn tabs_04_view() -> Element {
     rsx! {
         Tabs04 {}
     }
 }
 
-fn tabs_05() -> Element {
+fn tabs_05_view() -> Element {
     rsx! {
         Tabs05 {}
     }
 }
 
-fn tabs_06() -> Element {
+fn tabs_06_view() -> Element {
     rsx! {
         Tabs06 {}
     }
 }
 
-fn tabs_07() -> Element {
+fn tabs_07_view() -> Element {
     rsx! {
         Tabs07 {}
     }
 }
 
-fn tabs_08() -> Element {
+fn tabs_08_view() -> Element {
     rsx! {
         Tabs08 {}
     }
 }
 
-fn tabs_09() -> Element {
+fn tabs_09_view() -> Element {
     rsx! {
         Tabs09 {}
     }
 }
 
-fn tabs_10() -> Element {
+fn tabs_10_view() -> Element {
     rsx! {
         Tabs10 {}
     }
 }
 
-fn tabs_11() -> Element {
+fn tabs_11_view() -> Element {
     rsx! {
         Tabs11 {}
     }
 }
 
-fn tabs_12() -> Element {
+fn tabs_12_view() -> Element {
     rsx! {
         Tabs12 {}
     }
 }
 
-fn tabs_13() -> Element {
+fn tabs_13_view() -> Element {
     rsx! {
         Tabs13 {}
     }
 }
 
-fn tabs_14() -> Element {
+fn tabs_14_view() -> Element {
     rsx! {
         Tabs14 {}
     }
 }
 
-fn tabs_15() -> Element {
+fn tabs_15_view() -> Element {
     rsx! {
         Tabs15 {}
     }
 }
 
-fn tabs_16() -> Element {
+fn tabs_16_view() -> Element {
     rsx! {
         Tabs16 {}
     }
 }
 
-fn tabs_17() -> Element {
+fn tabs_17_view() -> Element {
     rsx! {
         Tabs17 {}
     }
 }
 
-fn tabs_18() -> Element {
+fn tabs_18_view() -> Element {
     rsx! {
         Tabs18 {}
     }
 }
 
-fn tabs_19() -> Element {
+fn tabs_19_view() -> Element {
     rsx! {
         Tabs19 {}
     }
 }
 
-fn tabs_20() -> Element {
+fn tabs_20_view() -> Element {
     rsx! {
         Tabs20 {}
     }
 }
 
-fn teams_01() -> Element {
+fn teams_01_view() -> Element {
     rsx! {
         Teams01 {}
     }
 }
 
-fn teams_02() -> Element {
+fn teams_02_view() -> Element {
     rsx! {
         Teams02 {}
     }
 }
 
-fn teams_03() -> Element {
+fn teams_03_view() -> Element {
     rsx! {
         Teams03 {}
     }
 }
 
-fn teams_04() -> Element {
+fn teams_04_view() -> Element {
     rsx! {
         Teams04 {}
     }
 }
 
-fn teams_05() -> Element {
+fn teams_05_view() -> Element {
     rsx! {
         Teams05 {}
     }
 }
 
-fn teams_06() -> Element {
+fn teams_06_view() -> Element {
     rsx! {
         Teams06 {}
     }
 }
 
-fn teams_07() -> Element {
+fn teams_07_view() -> Element {
     rsx! {
         Teams07 {}
     }
 }
 
-fn teams_08() -> Element {
+fn teams_08_view() -> Element {
     rsx! {
         Teams08 {}
     }
 }
 
-fn teams_09() -> Element {
+fn teams_09_view() -> Element {
     rsx! {
         Teams09 {}
     }
 }
 
-fn text_effect_01() -> Element {
+fn text_effect_01_view() -> Element {
     rsx! {
         TextEffect01 {}
     }
 }
 
-fn text_effect_02() -> Element {
+fn text_effect_02_view() -> Element {
     rsx! {
         TextEffect02 {}
     }
 }
 
-fn text_effect_03() -> Element {
+fn text_effect_03_view() -> Element {
     rsx! {
         TextEffect03 {}
     }
 }
 
-fn text_effect_04() -> Element {
+fn text_effect_04_view() -> Element {
     rsx! {
         TextEffect04 {}
     }
 }
 
-fn text_effect_05() -> Element {
+fn text_effect_05_view() -> Element {
     rsx! {
         TextEffect05 {}
     }
 }
 
-fn text_effect_06() -> Element {
+fn text_effect_06_view() -> Element {
     rsx! {
         TextEffect06 {}
     }
 }
 
-fn textarea_01() -> Element {
+fn textarea_01_view() -> Element {
     rsx! {
         Textarea01 {}
     }
 }
 
-fn textarea_02() -> Element {
+fn textarea_02_view() -> Element {
     rsx! {
         Textarea02 {}
     }
 }
 
-fn textarea_03() -> Element {
+fn textarea_03_view() -> Element {
     rsx! {
         Textarea03 {}
     }
 }
 
-fn textarea_04() -> Element {
+fn textarea_04_view() -> Element {
     rsx! {
         Textarea04 {}
     }
 }
 
-fn textarea_05() -> Element {
+fn textarea_05_view() -> Element {
     rsx! {
         Textarea05 {}
     }
 }
 
-fn textarea_06() -> Element {
+fn textarea_06_view() -> Element {
     rsx! {
         Textarea06 {}
     }
 }
 
-fn textarea_07() -> Element {
+fn textarea_07_view() -> Element {
     rsx! {
         Textarea07 {}
     }
 }
 
-fn textarea_08() -> Element {
+fn textarea_08_view() -> Element {
     rsx! {
         Textarea08 {}
     }
 }
 
-fn textarea_09() -> Element {
+fn textarea_09_view() -> Element {
     rsx! {
         Textarea09 {}
     }
 }
 
-fn textarea_10() -> Element {
+fn textarea_10_view() -> Element {
     rsx! {
         Textarea10 {}
     }
 }
 
-fn textarea_11() -> Element {
+fn textarea_11_view() -> Element {
     rsx! {
         Textarea11 {}
     }
 }
 
-fn textarea_12() -> Element {
+fn textarea_12_view() -> Element {
     rsx! {
         Textarea12 {}
     }
 }
 
-fn textarea_13() -> Element {
+fn textarea_13_view() -> Element {
     rsx! {
         Textarea13 {}
     }
 }
 
-fn textarea_14() -> Element {
+fn textarea_14_view() -> Element {
     rsx! {
         Textarea14 {}
     }
 }
 
-fn textarea_15() -> Element {
+fn textarea_15_view() -> Element {
     rsx! {
         Textarea15 {}
     }
 }
 
-fn textarea_16() -> Element {
+fn textarea_16_view() -> Element {
     rsx! {
         Textarea16 {}
     }
 }
 
-fn textarea_17() -> Element {
+fn textarea_17_view() -> Element {
     rsx! {
         Textarea17 {}
     }
 }
 
-fn textarea_18() -> Element {
+fn textarea_18_view() -> Element {
     rsx! {
         Textarea18 {}
     }
 }
 
-fn textarea_19() -> Element {
+fn textarea_19_view() -> Element {
     rsx! {
         Textarea19 {}
     }
 }
 
-fn textarea_20() -> Element {
+fn textarea_20_view() -> Element {
     rsx! {
         Textarea20 {}
     }
 }
 
-fn timeline_01() -> Element {
+fn timeline_01_view() -> Element {
     rsx! {
         Timeline01 {}
     }
 }
 
-fn timeline_02() -> Element {
+fn timeline_02_view() -> Element {
     rsx! {
         Timeline02 {}
     }
 }
 
-fn timeline_03() -> Element {
+fn timeline_03_view() -> Element {
     rsx! {
         Timeline03 {}
     }
 }
 
-fn timeline_04() -> Element {
+fn timeline_04_view() -> Element {
     rsx! {
         Timeline04 {}
     }
 }
 
-fn timeline_05() -> Element {
+fn timeline_05_view() -> Element {
     rsx! {
         Timeline05 {}
     }
 }
 
-fn timeline_06() -> Element {
+fn timeline_06_view() -> Element {
     rsx! {
         Timeline06 {}
     }
 }
 
-fn timeline_07() -> Element {
+fn timeline_07_view() -> Element {
     rsx! {
         Timeline07 {}
     }
 }
 
-fn timeline_08() -> Element {
+fn timeline_08_view() -> Element {
     rsx! {
         Timeline08 {}
     }
 }
 
-fn timeline_09() -> Element {
+fn timeline_09_view() -> Element {
     rsx! {
         Timeline09 {}
     }
 }
 
-fn timeline_10() -> Element {
+fn timeline_10_view() -> Element {
     rsx! {
         Timeline10 {}
     }
 }
 
-fn timeline_11() -> Element {
+fn timeline_11_view() -> Element {
     rsx! {
         Timeline11 {}
     }
 }
 
-fn timeline_12() -> Element {
+fn timeline_12_view() -> Element {
     rsx! {
         Timeline12 {}
     }
 }
 
-fn tooltip_01() -> Element {
+fn tooltip_01_view() -> Element {
     rsx! {
         Tooltip01 {}
     }
 }
 
-fn tooltip_02() -> Element {
+fn tooltip_02_view() -> Element {
     rsx! {
         Tooltip02 {}
     }
 }
 
-fn tooltip_03() -> Element {
+fn tooltip_03_view() -> Element {
     rsx! {
         Tooltip03 {}
     }
 }
 
-fn tooltip_04() -> Element {
+fn tooltip_04_view() -> Element {
     rsx! {
         Tooltip04 {}
     }
 }
 
-fn tooltip_05() -> Element {
+fn tooltip_05_view() -> Element {
     rsx! {
         Tooltip05 {}
     }
 }
 
-fn tooltip_06() -> Element {
+fn tooltip_06_view() -> Element {
     rsx! {
         Tooltip06 {}
     }
 }
 
-fn tooltip_07() -> Element {
+fn tooltip_07_view() -> Element {
     rsx! {
         Tooltip07 {}
     }
 }
 
-fn tooltip_08() -> Element {
+fn tooltip_08_view() -> Element {
     rsx! {
         Tooltip08 {}
     }
 }
 
-fn tooltip_09() -> Element {
+fn tooltip_09_view() -> Element {
     rsx! {
         Tooltip09 {}
     }
 }
 
-fn tooltip_10() -> Element {
+fn tooltip_10_view() -> Element {
     rsx! {
         Tooltip10 {}
     }
 }
 
-fn tooltip_11() -> Element {
+fn tooltip_11_view() -> Element {
     rsx! {
         Tooltip11 {}
     }
 }
 
-fn tooltip_12() -> Element {
+fn tooltip_12_view() -> Element {
     rsx! {
         Tooltip12 {}
     }
 }
 
-fn tree_01() -> Element {
+fn tree_01_view() -> Element {
     rsx! {
         Tree01 {}
     }
 }
 
-fn tree_02() -> Element {
+fn tree_02_view() -> Element {
     rsx! {
         Tree02 {}
     }
 }
 
-fn tree_03() -> Element {
+fn tree_03_view() -> Element {
     rsx! {
         Tree03 {}
     }
 }
 
-fn tree_04() -> Element {
+fn tree_04_view() -> Element {
     rsx! {
         Tree04 {}
     }
 }
 
-fn tree_05() -> Element {
+fn tree_05_view() -> Element {
     rsx! {
         Tree05 {}
     }
 }
 
-fn tree_06() -> Element {
+fn tree_06_view() -> Element {
     rsx! {
         Tree06 {}
     }
 }
 
-fn tree_07() -> Element {
+fn tree_07_view() -> Element {
     rsx! {
         Tree07 {}
     }
 }
 
-fn tree_08() -> Element {
+fn tree_08_view() -> Element {
     rsx! {
         Tree08 {}
     }
 }
 
-fn tree_09() -> Element {
+fn tree_09_view() -> Element {
     rsx! {
         Tree09 {}
     }
 }
 
-fn tree_10() -> Element {
+fn tree_10_view() -> Element {
     rsx! {
         Tree10 {}
     }
 }
 
-fn tree_11() -> Element {
+fn tree_11_view() -> Element {
     rsx! {
         Tree11 {}
     }
 }
 
-fn tree_12() -> Element {
+fn tree_12_view() -> Element {
     rsx! {
         Tree12 {}
     }
 }
 
-fn tree_13() -> Element {
+fn tree_13_view() -> Element {
     rsx! {
         Tree13 {}
     }
 }
 
-fn tree_14() -> Element {
+fn tree_14_view() -> Element {
     rsx! {
         Tree14 {}
     }
 }
 
-fn tree_15() -> Element {
+fn tree_15_view() -> Element {
     rsx! {
         Tree15 {}
     }
 }
 
-fn voice_01() -> Element {
+fn voice_01_view() -> Element {
     rsx! {
         Voice01 {}
     }
 }
 
-fn voice_02() -> Element {
+fn voice_02_view() -> Element {
     rsx! {
         Voice02 {}
     }
 }
 
-fn voice_03() -> Element {
+fn voice_03_view() -> Element {
     rsx! {
         Voice03 {}
     }
 }
 
-fn voice_04() -> Element {
+fn voice_04_view() -> Element {
     rsx! {
         Voice04 {}
     }
 }
 
-fn voice_05() -> Element {
+fn voice_05_view() -> Element {
     rsx! {
         Voice05 {}
     }
 }
 
-fn ai_studio_01() -> Element {
+fn ai_studio_01_view() -> Element {
     rsx! { AiStudio01 {} }
 }
 
-fn ai_studio_02() -> Element {
+fn ai_studio_02_view() -> Element {
     rsx! { AiStudio02 {} }
 }
 
-fn ai_studio_03() -> Element {
+fn ai_studio_03_view() -> Element {
     rsx! { AiStudio03 {} }
 }
 
-fn ai_studio_04() -> Element {
+fn ai_studio_04_view() -> Element {
     rsx! { AiStudio04 {} }
 }
 
-fn ai_studio_05() -> Element {
+fn ai_studio_05_view() -> Element {
     rsx! { AiStudio05 {} }
 }
 
-fn ai_studio_06() -> Element {
+fn ai_studio_06_view() -> Element {
     rsx! { AiStudio06 {} }
 }
 
-fn ai_studio_07() -> Element {
+fn ai_studio_07_view() -> Element {
     rsx! { AiStudio07 {} }
 }
 
-fn ai_studio_08() -> Element {
+fn ai_studio_08_view() -> Element {
     rsx! { AiStudio08 {} }
 }
 
-fn ai_studio_09() -> Element {
+fn ai_studio_09_view() -> Element {
     rsx! { AiStudio09 {} }
 }
 
-fn ai_studio_10() -> Element {
+fn ai_studio_10_view() -> Element {
     rsx! { AiStudio10 {} }
 }
 
-fn ai_studio_11() -> Element {
+fn ai_studio_11_view() -> Element {
     rsx! { AiStudio11 {} }
 }
 
-fn ai_studio_12() -> Element {
+fn ai_studio_12_view() -> Element {
     rsx! { AiStudio12 {} }
 }
 
-fn ai_studio_13() -> Element {
+fn ai_studio_13_view() -> Element {
     rsx! { AiStudio13 {} }
 }
 
-fn ai_studio_14() -> Element {
+fn ai_studio_14_view() -> Element {
     rsx! { AiStudio14 {} }
 }
 
-fn ai_studio_15() -> Element {
+fn ai_studio_15_view() -> Element {
     rsx! { AiStudio15 {} }
 }
 
-fn ai_studio_16() -> Element {
+fn ai_studio_16_view() -> Element {
     rsx! { AiStudio16 {} }
 }
 
-fn ai_studio_17() -> Element {
+fn ai_studio_17_view() -> Element {
     rsx! { AiStudio17 {} }
 }
 
-fn ai_studio_18() -> Element {
+fn ai_studio_18_view() -> Element {
     rsx! { AiStudio18 {} }
 }
 
-fn assistant_01() -> Element {
+fn assistant_01_view() -> Element {
     rsx! { Assistant01 {} }
 }
 
-fn assistant_02() -> Element {
+fn assistant_02_view() -> Element {
     rsx! { Assistant02 {} }
 }
 
-fn assistant_03() -> Element {
+fn assistant_03_view() -> Element {
     rsx! { Assistant03 {} }
 }
 
-fn assistant_04() -> Element {
+fn assistant_04_view() -> Element {
     rsx! { Assistant04 {} }
 }
 
-fn assistant_05() -> Element {
+fn assistant_05_view() -> Element {
     rsx! { Assistant05 {} }
 }
 
-fn assistant_06() -> Element {
+fn assistant_06_view() -> Element {
     rsx! { Assistant06 {} }
 }
 
-fn assistant_07() -> Element {
+fn assistant_07_view() -> Element {
     rsx! { Assistant07 {} }
 }
 
-fn assistant_08() -> Element {
+fn assistant_08_view() -> Element {
     rsx! { Assistant08 {} }
 }
 
-fn assistant_09() -> Element {
+fn assistant_09_view() -> Element {
     rsx! { Assistant09 {} }
 }
 
-fn assistant_10() -> Element {
+fn assistant_10_view() -> Element {
     rsx! { Assistant10 {} }
 }
 
-fn assistant_11() -> Element {
+fn assistant_11_view() -> Element {
     rsx! { Assistant11 {} }
 }
 
-fn assistant_12() -> Element {
+fn assistant_12_view() -> Element {
     rsx! { Assistant12 {} }
 }
 
-fn audio_player_01() -> Element {
+fn audio_player_01_view() -> Element {
     rsx! { AudioPlayer01 {} }
 }
 
-fn audio_player_02() -> Element {
+fn audio_player_02_view() -> Element {
     rsx! { AudioPlayer02 {} }
 }
 
-fn audio_player_03() -> Element {
+fn audio_player_03_view() -> Element {
     rsx! { AudioPlayer03 {} }
 }
 
-fn audio_player_04() -> Element {
+fn audio_player_04_view() -> Element {
     rsx! { AudioPlayer04 {} }
 }
 
-fn audio_player_05() -> Element {
+fn audio_player_05_view() -> Element {
     rsx! { AudioPlayer05 {} }
 }
 
-fn audio_player_06() -> Element {
+fn audio_player_06_view() -> Element {
     rsx! { AudioPlayer06 {} }
 }
 
-fn audio_player_07() -> Element {
+fn audio_player_07_view() -> Element {
     rsx! { AudioPlayer07 {} }
 }
 
-fn audio_player_08() -> Element {
+fn audio_player_08_view() -> Element {
     rsx! { AudioPlayer08 {} }
 }
 
-fn audio_player_09() -> Element {
+fn audio_player_09_view() -> Element {
     rsx! { AudioPlayer09 {} }
 }
 
-fn audio_player_10() -> Element {
+fn audio_player_10_view() -> Element {
     rsx! { AudioPlayer10 {} }
 }
 
-fn audio_player_11() -> Element {
+fn audio_player_11_view() -> Element {
     rsx! { AudioPlayer11 {} }
 }
 
-fn audio_player_12() -> Element {
+fn audio_player_12_view() -> Element {
     rsx! { AudioPlayer12 {} }
 }
 
-fn auth_kit_01() -> Element {
+fn auth_kit_01_view() -> Element {
     rsx! { AuthKit01 {} }
 }
 
-fn auth_kit_02() -> Element {
+fn auth_kit_02_view() -> Element {
     rsx! { AuthKit02 {} }
 }
 
-fn auth_kit_03() -> Element {
+fn auth_kit_03_view() -> Element {
     rsx! { AuthKit03 {} }
 }
 
-fn auth_kit_04() -> Element {
+fn auth_kit_04_view() -> Element {
     rsx! { AuthKit04 {} }
 }
 
-fn auth_kit_05() -> Element {
+fn auth_kit_05_view() -> Element {
     rsx! { AuthKit05 {} }
 }
 
-fn auth_kit_06() -> Element {
+fn auth_kit_06_view() -> Element {
     rsx! { AuthKit06 {} }
 }
 
-fn auth_kit_07() -> Element {
+fn auth_kit_07_view() -> Element {
     rsx! { AuthKit07 {} }
 }
 
-fn auth_kit_08() -> Element {
+fn auth_kit_08_view() -> Element {
     rsx! { AuthKit08 {} }
 }
 
-fn auth_kit_09() -> Element {
+fn auth_kit_09_view() -> Element {
     rsx! { AuthKit09 {} }
 }
 
-fn auth_kit_10() -> Element {
+fn auth_kit_10_view() -> Element {
     rsx! { AuthKit10 {} }
 }
 
-fn auth_kit_11() -> Element {
+fn auth_kit_11_view() -> Element {
     rsx! { AuthKit11 {} }
 }
 
-fn auth_kit_12() -> Element {
+fn auth_kit_12_view() -> Element {
     rsx! { AuthKit12 {} }
 }
 
-fn auth_kit_13() -> Element {
+fn auth_kit_13_view() -> Element {
     rsx! { AuthKit13 {} }
 }
 
-fn auth_kit_14() -> Element {
+fn auth_kit_14_view() -> Element {
     rsx! { AuthKit14 {} }
 }
 
-fn auth_kit_15() -> Element {
+fn auth_kit_15_view() -> Element {
     rsx! { AuthKit15 {} }
 }
 
-fn auth_kit_16() -> Element {
+fn auth_kit_16_view() -> Element {
     rsx! { AuthKit16 {} }
 }
 
-fn auth_kit_17() -> Element {
+fn auth_kit_17_view() -> Element {
     rsx! { AuthKit17 {} }
 }
 
-fn auth_kit_18() -> Element {
+fn auth_kit_18_view() -> Element {
     rsx! { AuthKit18 {} }
 }
 
-fn auth_kit_19() -> Element {
+fn auth_kit_19_view() -> Element {
     rsx! { AuthKit19 {} }
 }
 
-fn auth_kit_20() -> Element {
+fn auth_kit_20_view() -> Element {
     rsx! { AuthKit20 {} }
 }
 
-fn auth_kit_21() -> Element {
+fn auth_kit_21_view() -> Element {
     rsx! { AuthKit21 {} }
 }
 
-fn auth_kit_22() -> Element {
+fn auth_kit_22_view() -> Element {
     rsx! { AuthKit22 {} }
 }
 
-fn auth_kit_23() -> Element {
+fn auth_kit_23_view() -> Element {
     rsx! { AuthKit23 {} }
 }
 
-fn auth_kit_24() -> Element {
+fn auth_kit_24_view() -> Element {
     rsx! { AuthKit24 {} }
 }
 
-fn auth_kit_25() -> Element {
+fn auth_kit_25_view() -> Element {
     rsx! { AuthKit25 {} }
 }
 
-fn auth_kit_26() -> Element {
+fn auth_kit_26_view() -> Element {
     rsx! { AuthKit26 {} }
 }
 
-fn auth_kit_27() -> Element {
+fn auth_kit_27_view() -> Element {
     rsx! { AuthKit27 {} }
 }
 
-fn auth_kit_28() -> Element {
+fn auth_kit_28_view() -> Element {
     rsx! { AuthKit28 {} }
 }
 
-fn auth_kit_29() -> Element {
+fn auth_kit_29_view() -> Element {
     rsx! { AuthKit29 {} }
 }
 
-fn auth_kit_30() -> Element {
+fn auth_kit_30_view() -> Element {
     rsx! { AuthKit30 {} }
 }
 
-fn auth_kit_31() -> Element {
+fn auth_kit_31_view() -> Element {
     rsx! { AuthKit31 {} }
 }
 
-fn auth_kit_32() -> Element {
+fn auth_kit_32_view() -> Element {
     rsx! { AuthKit32 {} }
 }
 
-fn auth_kit_33() -> Element {
+fn auth_kit_33_view() -> Element {
     rsx! { AuthKit33 {} }
 }
 
-fn auth_kit_34() -> Element {
+fn auth_kit_34_view() -> Element {
     rsx! { AuthKit34 {} }
 }
 
-fn auth_kit_35() -> Element {
+fn auth_kit_35_view() -> Element {
     rsx! { AuthKit35 {} }
 }
 
-fn auth_kit_36() -> Element {
+fn auth_kit_36_view() -> Element {
     rsx! { AuthKit36 {} }
 }
 
-fn auth_kit_37() -> Element {
+fn auth_kit_37_view() -> Element {
     rsx! { AuthKit37 {} }
 }
 
-fn auth_kit_38() -> Element {
+fn auth_kit_38_view() -> Element {
     rsx! { AuthKit38 {} }
 }
 
-fn auth_kit_39() -> Element {
+fn auth_kit_39_view() -> Element {
     rsx! { AuthKit39 {} }
 }
 
-fn auth_kit_40() -> Element {
+fn auth_kit_40_view() -> Element {
     rsx! { AuthKit40 {} }
 }
 
-fn auth_kit_41() -> Element {
+fn auth_kit_41_view() -> Element {
     rsx! { AuthKit41 {} }
 }
 
-fn auth_kit_42() -> Element {
+fn auth_kit_42_view() -> Element {
     rsx! { AuthKit42 {} }
 }
 
-fn auth_kit_43() -> Element {
+fn auth_kit_43_view() -> Element {
     rsx! { AuthKit43 {} }
 }
 
-fn auth_kit_44() -> Element {
+fn auth_kit_44_view() -> Element {
     rsx! { AuthKit44 {} }
 }
 
-fn auth_kit_45() -> Element {
+fn auth_kit_45_view() -> Element {
     rsx! { AuthKit45 {} }
 }
 
-fn auth_kit_46() -> Element {
+fn auth_kit_46_view() -> Element {
     rsx! { AuthKit46 {} }
 }
 
-fn auth_kit_47() -> Element {
+fn auth_kit_47_view() -> Element {
     rsx! { AuthKit47 {} }
 }
 
-fn auth_kit_48() -> Element {
+fn auth_kit_48_view() -> Element {
     rsx! { AuthKit48 {} }
 }
 
-fn avatar_generator_01() -> Element {
+fn avatar_generator_01_view() -> Element {
     rsx! { AvatarGenerator01 {} }
 }
 
-fn avatar_generator_02() -> Element {
+fn avatar_generator_02_view() -> Element {
     rsx! { AvatarGenerator02 {} }
 }
 
-fn avatar_generator_03() -> Element {
+fn avatar_generator_03_view() -> Element {
     rsx! { AvatarGenerator03 {} }
 }
 
-fn avatar_generator_04() -> Element {
+fn avatar_generator_04_view() -> Element {
     rsx! { AvatarGenerator04 {} }
 }
 
-fn avatar_generator_05() -> Element {
+fn avatar_generator_05_view() -> Element {
     rsx! { AvatarGenerator05 {} }
 }
 
-fn avatar_generator_06() -> Element {
+fn avatar_generator_06_view() -> Element {
     rsx! { AvatarGenerator06 {} }
 }
 
-fn carousel_01() -> Element {
+fn carousel_01_view() -> Element {
     rsx! { Carousel01 {} }
 }
 
-fn carousel_02() -> Element {
+fn carousel_02_view() -> Element {
     rsx! { Carousel02 {} }
 }
 
-fn carousel_03() -> Element {
+fn carousel_03_view() -> Element {
     rsx! { Carousel03 {} }
 }
 
-fn carousel_04() -> Element {
+fn carousel_04_view() -> Element {
     rsx! { Carousel04 {} }
 }
 
-fn cascader_01() -> Element {
+fn cascader_01_view() -> Element {
     rsx! { Cascader01 {} }
 }
 
-fn cascader_02() -> Element {
+fn cascader_02_view() -> Element {
     rsx! { Cascader02 {} }
 }
 
-fn cascader_03() -> Element {
+fn cascader_03_view() -> Element {
     rsx! { Cascader03 {} }
 }
 
-fn cascader_04() -> Element {
+fn cascader_04_view() -> Element {
     rsx! { Cascader04 {} }
 }
 
-fn color_picker_01() -> Element {
+fn color_picker_01_view() -> Element {
     rsx! { ColorPicker01 {} }
 }
 
-fn color_picker_02() -> Element {
+fn color_picker_02_view() -> Element {
     rsx! { ColorPicker02 {} }
 }
 
-fn color_picker_03() -> Element {
+fn color_picker_03_view() -> Element {
     rsx! { ColorPicker03 {} }
 }
 
-fn color_picker_04() -> Element {
+fn color_picker_04_view() -> Element {
     rsx! { ColorPicker04 {} }
 }
 
-fn color_picker_05() -> Element {
+fn color_picker_05_view() -> Element {
     rsx! { ColorPicker05 {} }
 }
 
-fn color_picker_06() -> Element {
+fn color_picker_06_view() -> Element {
     rsx! { ColorPicker06 {} }
 }
 
-fn color_picker_07() -> Element {
+fn color_picker_07_view() -> Element {
     rsx! { ColorPicker07 {} }
 }
 
-fn color_picker_08() -> Element {
+fn color_picker_08_view() -> Element {
     rsx! { ColorPicker08 {} }
 }
 
-fn command_palette_01() -> Element {
+fn command_palette_01_view() -> Element {
     rsx! { CommandPalette01 {} }
 }
 
-fn command_palette_02() -> Element {
+fn command_palette_02_view() -> Element {
     rsx! { CommandPalette02 {} }
 }
 
-fn command_palette_03() -> Element {
+fn command_palette_03_view() -> Element {
     rsx! { CommandPalette03 {} }
 }
 
-fn command_palette_04() -> Element {
+fn command_palette_04_view() -> Element {
     rsx! { CommandPalette04 {} }
 }
 
-fn command_palette_05() -> Element {
+fn command_palette_05_view() -> Element {
     rsx! { CommandPalette05 {} }
 }
 
-fn command_palette_06() -> Element {
+fn command_palette_06_view() -> Element {
     rsx! { CommandPalette06 {} }
 }
 
-fn context_menu_01() -> Element {
+fn context_menu_01_view() -> Element {
     rsx! { ContextMenu01 {} }
 }
 
-fn context_menu_02() -> Element {
+fn context_menu_02_view() -> Element {
     rsx! { ContextMenu02 {} }
 }
 
-fn context_menu_03() -> Element {
+fn context_menu_03_view() -> Element {
     rsx! { ContextMenu03 {} }
 }
 
-fn context_menu_04() -> Element {
+fn context_menu_04_view() -> Element {
     rsx! { ContextMenu04 {} }
 }
 
-fn crypto_01() -> Element {
+fn crypto_01_view() -> Element {
     rsx! { Crypto01 {} }
 }
 
-fn crypto_02() -> Element {
+fn crypto_02_view() -> Element {
     rsx! { Crypto02 {} }
 }
 
-fn crypto_03() -> Element {
+fn crypto_03_view() -> Element {
     rsx! { Crypto03 {} }
 }
 
-fn crypto_04() -> Element {
+fn crypto_04_view() -> Element {
     rsx! { Crypto04 {} }
 }
 
-fn crypto_05() -> Element {
+fn crypto_05_view() -> Element {
     rsx! { Crypto05 {} }
 }
 
-fn crypto_06() -> Element {
+fn crypto_06_view() -> Element {
     rsx! { Crypto06 {} }
 }
 
-fn crypto_07() -> Element {
+fn crypto_07_view() -> Element {
     rsx! { Crypto07 {} }
 }
 
-fn crypto_08() -> Element {
+fn crypto_08_view() -> Element {
     rsx! { Crypto08 {} }
 }
 
-fn crypto_09() -> Element {
+fn crypto_09_view() -> Element {
     rsx! { Crypto09 {} }
 }
 
-fn crypto_10() -> Element {
+fn crypto_10_view() -> Element {
     rsx! { Crypto10 {} }
 }
 
-fn crypto_11() -> Element {
+fn crypto_11_view() -> Element {
     rsx! { Crypto11 {} }
 }
 
-fn crypto_12() -> Element {
+fn crypto_12_view() -> Element {
     rsx! { Crypto12 {} }
 }
 
-fn crypto_13() -> Element {
+fn crypto_13_view() -> Element {
     rsx! { Crypto13 {} }
 }
 
-fn crypto_14() -> Element {
+fn crypto_14_view() -> Element {
     rsx! { Crypto14 {} }
 }
 
-fn crypto_15() -> Element {
+fn crypto_15_view() -> Element {
     rsx! { Crypto15 {} }
 }
 
-fn crypto_16() -> Element {
+fn crypto_16_view() -> Element {
     rsx! { Crypto16 {} }
 }
 
-fn crypto_17() -> Element {
+fn crypto_17_view() -> Element {
     rsx! { Crypto17 {} }
 }
 
-fn crypto_18() -> Element {
+fn crypto_18_view() -> Element {
     rsx! { Crypto18 {} }
 }
 
-fn crypto_19() -> Element {
+fn crypto_19_view() -> Element {
     rsx! { Crypto19 {} }
 }
 
-fn crypto_20() -> Element {
+fn crypto_20_view() -> Element {
     rsx! { Crypto20 {} }
 }
 
-fn data_grid_01() -> Element {
+fn data_grid_01_view() -> Element {
     rsx! { DataGrid01 {} }
 }
 
-fn data_grid_02() -> Element {
+fn data_grid_02_view() -> Element {
     rsx! { DataGrid02 {} }
 }
 
-fn data_grid_03() -> Element {
+fn data_grid_03_view() -> Element {
     rsx! { DataGrid03 {} }
 }
 
-fn data_grid_04() -> Element {
+fn data_grid_04_view() -> Element {
     rsx! { DataGrid04 {} }
 }
 
-fn data_grid_05() -> Element {
+fn data_grid_05_view() -> Element {
     rsx! { DataGrid05 {} }
 }
 
-fn data_grid_06() -> Element {
+fn data_grid_06_view() -> Element {
     rsx! { DataGrid06 {} }
 }
 
-fn data_grid_07() -> Element {
+fn data_grid_07_view() -> Element {
     rsx! { DataGrid07 {} }
 }
 
-fn data_grid_08() -> Element {
+fn data_grid_08_view() -> Element {
     rsx! { DataGrid08 {} }
 }
 
-fn diff_viewer_01() -> Element {
+fn diff_viewer_01_view() -> Element {
     rsx! { DiffViewer01 {} }
 }
 
-fn diff_viewer_02() -> Element {
+fn diff_viewer_02_view() -> Element {
     rsx! { DiffViewer02 {} }
 }
 
-fn diff_viewer_03() -> Element {
+fn diff_viewer_03_view() -> Element {
     rsx! { DiffViewer03 {} }
 }
 
-fn diff_viewer_04() -> Element {
+fn diff_viewer_04_view() -> Element {
     rsx! { DiffViewer04 {} }
 }
 
-fn dock_01() -> Element {
+fn dock_01_view() -> Element {
     rsx! { Dock01 {} }
 }
 
-fn dock_02() -> Element {
+fn dock_02_view() -> Element {
     rsx! { Dock02 {} }
 }
 
-fn dock_03() -> Element {
+fn dock_03_view() -> Element {
     rsx! { Dock03 {} }
 }
 
-fn dock_04() -> Element {
+fn dock_04_view() -> Element {
     rsx! { Dock04 {} }
 }
 
-fn drawer_01() -> Element {
+fn drawer_01_view() -> Element {
     rsx! { Drawer01 {} }
 }
 
-fn drawer_02() -> Element {
+fn drawer_02_view() -> Element {
     rsx! { Drawer02 {} }
 }
 
-fn drawer_03() -> Element {
+fn drawer_03_view() -> Element {
     rsx! { Drawer03 {} }
 }
 
-fn drawer_04() -> Element {
+fn drawer_04_view() -> Element {
     rsx! { Drawer04 {} }
 }
 
-fn editor_01() -> Element {
+fn editor_01_view() -> Element {
     rsx! { Editor01 {} }
 }
 
-fn editor_02() -> Element {
+fn editor_02_view() -> Element {
     rsx! { Editor02 {} }
 }
 
-fn editor_03() -> Element {
+fn editor_03_view() -> Element {
     rsx! { Editor03 {} }
 }
 
-fn editor_04() -> Element {
+fn editor_04_view() -> Element {
     rsx! { Editor04 {} }
 }
 
-fn editor_05() -> Element {
+fn editor_05_view() -> Element {
     rsx! { Editor05 {} }
 }
 
-fn editor_06() -> Element {
+fn editor_06_view() -> Element {
     rsx! { Editor06 {} }
 }
 
-fn editor_07() -> Element {
+fn editor_07_view() -> Element {
     rsx! { Editor07 {} }
 }
 
-fn editor_08() -> Element {
+fn editor_08_view() -> Element {
     rsx! { Editor08 {} }
 }
 
-fn emoji_picker_01() -> Element {
+fn emoji_picker_01_view() -> Element {
     rsx! { EmojiPicker01 {} }
 }
 
-fn emoji_picker_02() -> Element {
+fn emoji_picker_02_view() -> Element {
     rsx! { EmojiPicker02 {} }
 }
 
-fn emoji_picker_03() -> Element {
+fn emoji_picker_03_view() -> Element {
     rsx! { EmojiPicker03 {} }
 }
 
-fn emoji_picker_04() -> Element {
+fn emoji_picker_04_view() -> Element {
     rsx! { EmojiPicker04 {} }
 }
 
-fn gantt_01() -> Element {
+fn gantt_01_view() -> Element {
     rsx! { Gantt01 {} }
 }
 
-fn gantt_02() -> Element {
+fn gantt_02_view() -> Element {
     rsx! { Gantt02 {} }
 }
 
-fn gantt_03() -> Element {
+fn gantt_03_view() -> Element {
     rsx! { Gantt03 {} }
 }
 
-fn gantt_04() -> Element {
+fn gantt_04_view() -> Element {
     rsx! { Gantt04 {} }
 }
 
-fn kanban_01() -> Element {
+fn kanban_01_view() -> Element {
     rsx! { Kanban01 {} }
 }
 
-fn kanban_02() -> Element {
+fn kanban_02_view() -> Element {
     rsx! { Kanban02 {} }
 }
 
-fn kanban_03() -> Element {
+fn kanban_03_view() -> Element {
     rsx! { Kanban03 {} }
 }
 
-fn kanban_04() -> Element {
+fn kanban_04_view() -> Element {
     rsx! { Kanban04 {} }
 }
 
-fn kanban_05() -> Element {
+fn kanban_05_view() -> Element {
     rsx! { Kanban05 {} }
 }
 
-fn kanban_06() -> Element {
+fn kanban_06_view() -> Element {
     rsx! { Kanban06 {} }
 }
 
-fn kanban_07() -> Element {
+fn kanban_07_view() -> Element {
     rsx! { Kanban07 {} }
 }
 
-fn kanban_08() -> Element {
+fn kanban_08_view() -> Element {
     rsx! { Kanban08 {} }
 }
 
-fn menubar_01() -> Element {
+fn menubar_01_view() -> Element {
     rsx! { Menubar01 {} }
 }
 
-fn menubar_02() -> Element {
+fn menubar_02_view() -> Element {
     rsx! { Menubar02 {} }
 }
 
-fn menubar_03() -> Element {
+fn menubar_03_view() -> Element {
     rsx! { Menubar03 {} }
 }
 
-fn menubar_04() -> Element {
+fn menubar_04_view() -> Element {
     rsx! { Menubar04 {} }
 }
 
-fn notes_01() -> Element {
+fn notes_01_view() -> Element {
     rsx! { Notes01 {} }
 }
 
-fn notes_02() -> Element {
+fn notes_02_view() -> Element {
     rsx! { Notes02 {} }
 }
 
-fn notes_03() -> Element {
+fn notes_03_view() -> Element {
     rsx! { Notes03 {} }
 }
 
-fn notes_04() -> Element {
+fn notes_04_view() -> Element {
     rsx! { Notes04 {} }
 }
 
-fn notes_05() -> Element {
+fn notes_05_view() -> Element {
     rsx! { Notes05 {} }
 }
 
-fn notes_06() -> Element {
+fn notes_06_view() -> Element {
     rsx! { Notes06 {} }
 }
 
-fn notes_07() -> Element {
+fn notes_07_view() -> Element {
     rsx! { Notes07 {} }
 }
 
-fn notes_08() -> Element {
+fn notes_08_view() -> Element {
     rsx! { Notes08 {} }
 }
 
-fn notes_09() -> Element {
+fn notes_09_view() -> Element {
     rsx! { Notes09 {} }
 }
 
-fn notes_10() -> Element {
+fn notes_10_view() -> Element {
     rsx! { Notes10 {} }
 }
 
-fn number_field_01() -> Element {
+fn number_field_01_view() -> Element {
     rsx! { NumberField01 {} }
 }
 
-fn number_field_02() -> Element {
+fn number_field_02_view() -> Element {
     rsx! { NumberField02 {} }
 }
 
-fn number_field_03() -> Element {
+fn number_field_03_view() -> Element {
     rsx! { NumberField03 {} }
 }
 
-fn number_field_04() -> Element {
+fn number_field_04_view() -> Element {
     rsx! { NumberField04 {} }
 }
 
-fn payment_01() -> Element {
+fn payment_01_view() -> Element {
     rsx! { Payment01 {} }
 }
 
-fn payment_02() -> Element {
+fn payment_02_view() -> Element {
     rsx! { Payment02 {} }
 }
 
-fn payment_03() -> Element {
+fn payment_03_view() -> Element {
     rsx! { Payment03 {} }
 }
 
-fn payment_04() -> Element {
+fn payment_04_view() -> Element {
     rsx! { Payment04 {} }
 }
 
-fn payment_05() -> Element {
+fn payment_05_view() -> Element {
     rsx! { Payment05 {} }
 }
 
-fn payment_06() -> Element {
+fn payment_06_view() -> Element {
     rsx! { Payment06 {} }
 }
 
-fn payment_07() -> Element {
+fn payment_07_view() -> Element {
     rsx! { Payment07 {} }
 }
 
-fn payment_08() -> Element {
+fn payment_08_view() -> Element {
     rsx! { Payment08 {} }
 }
 
-fn payment_09() -> Element {
+fn payment_09_view() -> Element {
     rsx! { Payment09 {} }
 }
 
-fn payment_10() -> Element {
+fn payment_10_view() -> Element {
     rsx! { Payment10 {} }
 }
 
-fn phone_input_01() -> Element {
+fn phone_input_01_view() -> Element {
     rsx! { PhoneInput01 {} }
 }
 
-fn phone_input_02() -> Element {
+fn phone_input_02_view() -> Element {
     rsx! { PhoneInput02 {} }
 }
 
-fn phone_input_03() -> Element {
+fn phone_input_03_view() -> Element {
     rsx! { PhoneInput03 {} }
 }
 
-fn phone_input_04() -> Element {
+fn phone_input_04_view() -> Element {
     rsx! { PhoneInput04 {} }
 }
 
-fn query_builder_01() -> Element {
+fn query_builder_01_view() -> Element {
     rsx! { QueryBuilder01 {} }
 }
 
-fn query_builder_02() -> Element {
+fn query_builder_02_view() -> Element {
     rsx! { QueryBuilder02 {} }
 }
 
-fn query_builder_03() -> Element {
+fn query_builder_03_view() -> Element {
     rsx! { QueryBuilder03 {} }
 }
 
-fn query_builder_04() -> Element {
+fn query_builder_04_view() -> Element {
     rsx! { QueryBuilder04 {} }
 }
 
-fn questionnaire_01() -> Element {
+fn questionnaire_01_view() -> Element {
     rsx! { Questionnaire01 {} }
 }
 
-fn questionnaire_02() -> Element {
+fn questionnaire_02_view() -> Element {
     rsx! { Questionnaire02 {} }
 }
 
-fn questionnaire_03() -> Element {
+fn questionnaire_03_view() -> Element {
     rsx! { Questionnaire03 {} }
 }
 
-fn questionnaire_04() -> Element {
+fn questionnaire_04_view() -> Element {
     rsx! { Questionnaire04 {} }
 }
 
-fn questionnaire_05() -> Element {
+fn questionnaire_05_view() -> Element {
     rsx! { Questionnaire05 {} }
 }
 
-fn questionnaire_06() -> Element {
+fn questionnaire_06_view() -> Element {
     rsx! { Questionnaire06 {} }
 }
 
-fn rating_01() -> Element {
+fn rating_01_view() -> Element {
     rsx! { Rating01 {} }
 }
 
-fn rating_02() -> Element {
+fn rating_02_view() -> Element {
     rsx! { Rating02 {} }
 }
 
-fn rating_03() -> Element {
+fn rating_03_view() -> Element {
     rsx! { Rating03 {} }
 }
 
-fn rating_04() -> Element {
+fn rating_04_view() -> Element {
     rsx! { Rating04 {} }
 }
 
-fn resizable_01() -> Element {
+fn resizable_01_view() -> Element {
     rsx! { Resizable01 {} }
 }
 
-fn resizable_02() -> Element {
+fn resizable_02_view() -> Element {
     rsx! { Resizable02 {} }
 }
 
-fn resizable_03() -> Element {
+fn resizable_03_view() -> Element {
     rsx! { Resizable03 {} }
 }
 
-fn resizable_04() -> Element {
+fn resizable_04_view() -> Element {
     rsx! { Resizable04 {} }
 }
 
-fn scrollspy_01() -> Element {
+fn scrollspy_01_view() -> Element {
     rsx! { Scrollspy01 {} }
 }
 
-fn scrollspy_02() -> Element {
+fn scrollspy_02_view() -> Element {
     rsx! { Scrollspy02 {} }
 }
 
-fn scrollspy_03() -> Element {
+fn scrollspy_03_view() -> Element {
     rsx! { Scrollspy03 {} }
 }
 
-fn scrollspy_04() -> Element {
+fn scrollspy_04_view() -> Element {
     rsx! { Scrollspy04 {} }
 }
 
-fn sidebar_01() -> Element {
+fn sidebar_01_view() -> Element {
     rsx! { Sidebar01 {} }
 }
 
-fn sidebar_02() -> Element {
+fn sidebar_02_view() -> Element {
     rsx! { Sidebar02 {} }
 }
 
-fn sidebar_03() -> Element {
+fn sidebar_03_view() -> Element {
     rsx! { Sidebar03 {} }
 }
 
-fn sidebar_04() -> Element {
+fn sidebar_04_view() -> Element {
     rsx! { Sidebar04 {} }
 }
 
-fn sidebar_05() -> Element {
+fn sidebar_05_view() -> Element {
     rsx! { Sidebar05 {} }
 }
 
-fn sidebar_06() -> Element {
+fn sidebar_06_view() -> Element {
     rsx! { Sidebar06 {} }
 }
 
-fn sidebar_07() -> Element {
+fn sidebar_07_view() -> Element {
     rsx! { Sidebar07 {} }
 }
 
-fn sidebar_08() -> Element {
+fn sidebar_08_view() -> Element {
     rsx! { Sidebar08 {} }
 }
 
-fn sidebar_09() -> Element {
+fn sidebar_09_view() -> Element {
     rsx! { Sidebar09 {} }
 }
 
-fn sidebar_10() -> Element {
+fn sidebar_10_view() -> Element {
     rsx! { Sidebar10 {} }
 }
 
-fn sidebar_11() -> Element {
+fn sidebar_11_view() -> Element {
     rsx! { Sidebar11 {} }
 }
 
-fn sidebar_12() -> Element {
+fn sidebar_12_view() -> Element {
     rsx! { Sidebar12 {} }
 }
 
-fn sidebar_13() -> Element {
+fn sidebar_13_view() -> Element {
     rsx! { Sidebar13 {} }
 }
 
-fn sidebar_14() -> Element {
+fn sidebar_14_view() -> Element {
     rsx! { Sidebar14 {} }
 }
 
-fn sidebar_15() -> Element {
+fn sidebar_15_view() -> Element {
     rsx! { Sidebar15 {} }
 }
 
-fn sidebar_16() -> Element {
+fn sidebar_16_view() -> Element {
     rsx! { Sidebar16 {} }
 }
 
-fn signature_01() -> Element {
+fn signature_01_view() -> Element {
     rsx! { Signature01 {} }
 }
 
-fn signature_02() -> Element {
+fn signature_02_view() -> Element {
     rsx! { Signature02 {} }
 }
 
-fn signature_03() -> Element {
+fn signature_03_view() -> Element {
     rsx! { Signature03 {} }
 }
 
-fn signature_04() -> Element {
+fn signature_04_view() -> Element {
     rsx! { Signature04 {} }
 }
 
-fn sortable_01() -> Element {
+fn sortable_01_view() -> Element {
     rsx! { Sortable01 {} }
 }
 
-fn sortable_02() -> Element {
+fn sortable_02_view() -> Element {
     rsx! { Sortable02 {} }
 }
 
-fn sortable_03() -> Element {
+fn sortable_03_view() -> Element {
     rsx! { Sortable03 {} }
 }
 
-fn sortable_04() -> Element {
+fn sortable_04_view() -> Element {
     rsx! { Sortable04 {} }
 }
 
-fn tags_input_01() -> Element {
+fn tags_input_01_view() -> Element {
     rsx! { TagsInput01 {} }
 }
 
-fn tags_input_02() -> Element {
+fn tags_input_02_view() -> Element {
     rsx! { TagsInput02 {} }
 }
 
-fn tags_input_03() -> Element {
+fn tags_input_03_view() -> Element {
     rsx! { TagsInput03 {} }
 }
 
-fn tags_input_04() -> Element {
+fn tags_input_04_view() -> Element {
     rsx! { TagsInput04 {} }
 }
 
-fn time_picker_01() -> Element {
+fn time_picker_01_view() -> Element {
     rsx! { TimePicker01 {} }
 }
 
-fn time_picker_02() -> Element {
+fn time_picker_02_view() -> Element {
     rsx! { TimePicker02 {} }
 }
 
-fn time_picker_03() -> Element {
+fn time_picker_03_view() -> Element {
     rsx! { TimePicker03 {} }
 }
 
-fn time_picker_04() -> Element {
+fn time_picker_04_view() -> Element {
     rsx! { TimePicker04 {} }
 }
 
-fn tour_01() -> Element {
+fn tour_01_view() -> Element {
     rsx! { Tour01 {} }
 }
 
-fn tour_02() -> Element {
+fn tour_02_view() -> Element {
     rsx! { Tour02 {} }
 }
 
-fn tour_03() -> Element {
+fn tour_03_view() -> Element {
     rsx! { Tour03 {} }
 }
 
-fn tour_04() -> Element {
+fn tour_04_view() -> Element {
     rsx! { Tour04 {} }
 }
 
-fn trace_01() -> Element {
+fn trace_01_view() -> Element {
     rsx! { Trace01 {} }
 }
 
-fn trace_02() -> Element {
+fn trace_02_view() -> Element {
     rsx! { Trace02 {} }
 }
 
-fn trace_03() -> Element {
+fn trace_03_view() -> Element {
     rsx! { Trace03 {} }
 }
 
-fn trace_04() -> Element {
+fn trace_04_view() -> Element {
     rsx! { Trace04 {} }
 }
 
-fn trace_05() -> Element {
+fn trace_05_view() -> Element {
     rsx! { Trace05 {} }
 }
 
-fn trace_06() -> Element {
+fn trace_06_view() -> Element {
     rsx! { Trace06 {} }
 }
 
-fn trading_01() -> Element {
+fn trading_01_view() -> Element {
     rsx! { Trading01 {} }
 }
 
-fn trading_02() -> Element {
+fn trading_02_view() -> Element {
     rsx! { Trading02 {} }
 }
 
-fn trading_03() -> Element {
+fn trading_03_view() -> Element {
     rsx! { Trading03 {} }
 }
 
-fn trading_04() -> Element {
+fn trading_04_view() -> Element {
     rsx! { Trading04 {} }
 }
 
-fn trading_05() -> Element {
+fn trading_05_view() -> Element {
     rsx! { Trading05 {} }
 }
 
-fn trading_06() -> Element {
+fn trading_06_view() -> Element {
     rsx! { Trading06 {} }
 }
 
-fn trading_07() -> Element {
+fn trading_07_view() -> Element {
     rsx! { Trading07 {} }
 }
 
-fn trading_08() -> Element {
+fn trading_08_view() -> Element {
     rsx! { Trading08 {} }
 }
 
-fn trading_09() -> Element {
+fn trading_09_view() -> Element {
     rsx! { Trading09 {} }
 }
 
-fn trading_10() -> Element {
+fn trading_10_view() -> Element {
     rsx! { Trading10 {} }
 }
 
-fn trading_11() -> Element {
+fn trading_11_view() -> Element {
     rsx! { Trading11 {} }
 }
 
-fn trading_12() -> Element {
+fn trading_12_view() -> Element {
     rsx! { Trading12 {} }
 }
 
-fn trading_13() -> Element {
+fn trading_13_view() -> Element {
     rsx! { Trading13 {} }
 }
 
-fn trading_14() -> Element {
+fn trading_14_view() -> Element {
     rsx! { Trading14 {} }
 }
 
-fn trading_15() -> Element {
+fn trading_15_view() -> Element {
     rsx! { Trading15 {} }
 }
 
-fn trading_16() -> Element {
+fn trading_16_view() -> Element {
     rsx! { Trading16 {} }
 }
 
-fn trading_17() -> Element {
+fn trading_17_view() -> Element {
     rsx! { Trading17 {} }
 }
 
-fn trading_18() -> Element {
+fn trading_18_view() -> Element {
     rsx! { Trading18 {} }
 }
 
-fn trading_19() -> Element {
+fn trading_19_view() -> Element {
     rsx! { Trading19 {} }
 }
 
-fn trading_20() -> Element {
+fn trading_20_view() -> Element {
     rsx! { Trading20 {} }
 }
 
-fn trading_21() -> Element {
+fn trading_21_view() -> Element {
     rsx! { Trading21 {} }
 }
 
-fn trading_22() -> Element {
+fn trading_22_view() -> Element {
     rsx! { Trading22 {} }
 }
 
-fn user_menu_01() -> Element {
+fn user_menu_01_view() -> Element {
     rsx! { UserMenu01 {} }
 }
 
-fn user_menu_02() -> Element {
+fn user_menu_02_view() -> Element {
     rsx! { UserMenu02 {} }
 }
 
-fn user_menu_03() -> Element {
+fn user_menu_03_view() -> Element {
     rsx! { UserMenu03 {} }
 }
 
-fn user_menu_04() -> Element {
+fn user_menu_04_view() -> Element {
     rsx! { UserMenu04 {} }
 }
 
-fn user_menu_05() -> Element {
+fn user_menu_05_view() -> Element {
     rsx! { UserMenu05 {} }
 }
 
-fn user_menu_06() -> Element {
+fn user_menu_06_view() -> Element {
     rsx! { UserMenu06 {} }
 }
 
-fn user_menu_07() -> Element {
+fn user_menu_07_view() -> Element {
     rsx! { UserMenu07 {} }
 }
 
-fn user_menu_08() -> Element {
+fn user_menu_08_view() -> Element {
     rsx! { UserMenu08 {} }
 }
 
-fn user_menu_09() -> Element {
+fn user_menu_09_view() -> Element {
     rsx! { UserMenu09 {} }
 }
 
-fn user_menu_10() -> Element {
+fn user_menu_10_view() -> Element {
     rsx! { UserMenu10 {} }
 }
 
-fn user_menu_11() -> Element {
+fn user_menu_11_view() -> Element {
     rsx! { UserMenu11 {} }
 }
 
-fn user_menu_12() -> Element {
+fn user_menu_12_view() -> Element {
     rsx! { UserMenu12 {} }
 }
 
-fn video_player_01() -> Element {
+fn video_player_01_view() -> Element {
     rsx! { VideoPlayer01 {} }
 }
 
-fn video_player_02() -> Element {
+fn video_player_02_view() -> Element {
     rsx! { VideoPlayer02 {} }
 }
 
-fn video_player_03() -> Element {
+fn video_player_03_view() -> Element {
     rsx! { VideoPlayer03 {} }
 }
 
-fn video_player_04() -> Element {
+fn video_player_04_view() -> Element {
     rsx! { VideoPlayer04 {} }
 }
 
-fn video_player_05() -> Element {
+fn video_player_05_view() -> Element {
     rsx! { VideoPlayer05 {} }
 }
 
-fn video_player_06() -> Element {
+fn video_player_06_view() -> Element {
     rsx! { VideoPlayer06 {} }
 }
 
-fn video_player_07() -> Element {
+fn video_player_07_view() -> Element {
     rsx! { VideoPlayer07 {} }
 }
 
-fn video_player_08() -> Element {
+fn video_player_08_view() -> Element {
     rsx! { VideoPlayer08 {} }
 }
 
-fn video_player_09() -> Element {
+fn video_player_09_view() -> Element {
     rsx! { VideoPlayer09 {} }
 }
 
-fn video_player_10() -> Element {
+fn video_player_10_view() -> Element {
     rsx! { VideoPlayer10 {} }
 }
 
-fn workspace_switcher_01() -> Element {
+fn workspace_switcher_01_view() -> Element {
     rsx! { WorkspaceSwitcher01 {} }
 }
 
-fn workspace_switcher_02() -> Element {
+fn workspace_switcher_02_view() -> Element {
     rsx! { WorkspaceSwitcher02 {} }
 }
 
-fn workspace_switcher_03() -> Element {
+fn workspace_switcher_03_view() -> Element {
     rsx! { WorkspaceSwitcher03 {} }
 }
 
-fn workspace_switcher_04() -> Element {
+fn workspace_switcher_04_view() -> Element {
     rsx! { WorkspaceSwitcher04 {} }
 }
 
-fn workspace_switcher_05() -> Element {
+fn workspace_switcher_05_view() -> Element {
     rsx! { WorkspaceSwitcher05 {} }
 }
 
-fn workspace_switcher_06() -> Element {
+fn workspace_switcher_06_view() -> Element {
     rsx! { WorkspaceSwitcher06 {} }
 }
 
-fn workspace_switcher_07() -> Element {
+fn workspace_switcher_07_view() -> Element {
     rsx! { WorkspaceSwitcher07 {} }
 }
 
-fn workspace_switcher_08() -> Element {
+fn workspace_switcher_08_view() -> Element {
     rsx! { WorkspaceSwitcher08 {} }
+}
+
+fn accordion_01() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-01")))
+}
+
+fn accordion_02() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-02")))
+}
+
+fn accordion_03() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-03")))
+}
+
+fn accordion_04() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-04")))
+}
+
+fn accordion_05() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-05")))
+}
+
+fn accordion_06() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-06")))
+}
+
+fn accordion_07() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-07")))
+}
+
+fn accordion_08() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-08")))
+}
+
+fn accordion_09() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-09")))
+}
+
+fn accordion_10() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-10")))
+}
+
+fn accordion_11() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-11")))
+}
+
+fn accordion_12() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-12")))
+}
+
+fn accordion_13() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-13")))
+}
+
+fn accordion_14() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-14")))
+}
+
+fn accordion_15() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-15")))
+}
+
+fn accordion_16() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-16")))
+}
+
+fn accordion_17() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-17")))
+}
+
+fn accordion_18() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-18")))
+}
+
+fn accordion_19() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-19")))
+}
+
+fn accordion_20() -> Element {
+    lazy_demo(|| Box::pin(accordion_part("accordion-20")))
+}
+
+#[wasm_split(accordion, fallible)]
+fn accordion_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "accordion-01" => accordion_01_view,
+        "accordion-02" => accordion_02_view,
+        "accordion-03" => accordion_03_view,
+        "accordion-04" => accordion_04_view,
+        "accordion-05" => accordion_05_view,
+        "accordion-06" => accordion_06_view,
+        "accordion-07" => accordion_07_view,
+        "accordion-08" => accordion_08_view,
+        "accordion-09" => accordion_09_view,
+        "accordion-10" => accordion_10_view,
+        "accordion-11" => accordion_11_view,
+        "accordion-12" => accordion_12_view,
+        "accordion-13" => accordion_13_view,
+        "accordion-14" => accordion_14_view,
+        "accordion-15" => accordion_15_view,
+        "accordion-16" => accordion_16_view,
+        "accordion-17" => accordion_17_view,
+        "accordion-18" => accordion_18_view,
+        "accordion-19" => accordion_19_view,
+        "accordion-20" => accordion_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn activity_01() -> Element {
+    lazy_demo(|| Box::pin(activity_part("activity-01")))
+}
+
+fn activity_02() -> Element {
+    lazy_demo(|| Box::pin(activity_part("activity-02")))
+}
+
+fn activity_03() -> Element {
+    lazy_demo(|| Box::pin(activity_part("activity-03")))
+}
+
+fn activity_04() -> Element {
+    lazy_demo(|| Box::pin(activity_part("activity-04")))
+}
+
+fn activity_05() -> Element {
+    lazy_demo(|| Box::pin(activity_part("activity-05")))
+}
+
+fn activity_06() -> Element {
+    lazy_demo(|| Box::pin(activity_part("activity-06")))
+}
+
+fn activity_07() -> Element {
+    lazy_demo(|| Box::pin(activity_part("activity-07")))
+}
+
+#[wasm_split(activity, fallible)]
+fn activity_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "activity-01" => activity_01_view,
+        "activity-02" => activity_02_view,
+        "activity-03" => activity_03_view,
+        "activity-04" => activity_04_view,
+        "activity-05" => activity_05_view,
+        "activity-06" => activity_06_view,
+        "activity-07" => activity_07_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn agent_01() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-01")))
+}
+
+fn agent_02() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-02")))
+}
+
+fn agent_03() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-03")))
+}
+
+fn agent_04() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-04")))
+}
+
+fn agent_05() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-05")))
+}
+
+fn agent_06() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-06")))
+}
+
+fn agent_07() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-07")))
+}
+
+fn agent_08() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-08")))
+}
+
+fn agent_09() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-09")))
+}
+
+fn agent_10() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-10")))
+}
+
+fn agent_11() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-11")))
+}
+
+fn agent_12() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-12")))
+}
+
+fn agent_13() -> Element {
+    lazy_demo(|| Box::pin(agent_part("agent-13")))
+}
+
+#[wasm_split(agent, fallible)]
+fn agent_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "agent-01" => agent_01_view,
+        "agent-02" => agent_02_view,
+        "agent-03" => agent_03_view,
+        "agent-04" => agent_04_view,
+        "agent-05" => agent_05_view,
+        "agent-06" => agent_06_view,
+        "agent-07" => agent_07_view,
+        "agent-08" => agent_08_view,
+        "agent-09" => agent_09_view,
+        "agent-10" => agent_10_view,
+        "agent-11" => agent_11_view,
+        "agent-12" => agent_12_view,
+        "agent-13" => agent_13_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn alert_01() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-01")))
+}
+
+fn alert_02() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-02")))
+}
+
+fn alert_03() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-03")))
+}
+
+fn alert_04() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-04")))
+}
+
+fn alert_05() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-05")))
+}
+
+fn alert_06() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-06")))
+}
+
+fn alert_07() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-07")))
+}
+
+fn alert_08() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-08")))
+}
+
+fn alert_09() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-09")))
+}
+
+fn alert_10() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-10")))
+}
+
+fn alert_11() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-11")))
+}
+
+fn alert_12() -> Element {
+    lazy_demo(|| Box::pin(alert_part("alert-12")))
+}
+
+#[wasm_split(alert, fallible)]
+fn alert_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "alert-01" => alert_01_view,
+        "alert-02" => alert_02_view,
+        "alert-03" => alert_03_view,
+        "alert-04" => alert_04_view,
+        "alert-05" => alert_05_view,
+        "alert-06" => alert_06_view,
+        "alert-07" => alert_07_view,
+        "alert-08" => alert_08_view,
+        "alert-09" => alert_09_view,
+        "alert-10" => alert_10_view,
+        "alert-11" => alert_11_view,
+        "alert-12" => alert_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn answer_01() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-01")))
+}
+
+fn answer_02() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-02")))
+}
+
+fn answer_03() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-03")))
+}
+
+fn answer_04() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-04")))
+}
+
+fn answer_05() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-05")))
+}
+
+fn answer_06() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-06")))
+}
+
+fn answer_07() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-07")))
+}
+
+fn answer_08() -> Element {
+    lazy_demo(|| Box::pin(answer_part("answer-08")))
+}
+
+#[wasm_split(answer, fallible)]
+fn answer_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "answer-01" => answer_01_view,
+        "answer-02" => answer_02_view,
+        "answer-03" => answer_03_view,
+        "answer-04" => answer_04_view,
+        "answer-05" => answer_05_view,
+        "answer-06" => answer_06_view,
+        "answer-07" => answer_07_view,
+        "answer-08" => answer_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn aside_01() -> Element {
+    lazy_demo(|| Box::pin(aside_part("aside-01")))
+}
+
+fn aside_02() -> Element {
+    lazy_demo(|| Box::pin(aside_part("aside-02")))
+}
+
+fn aside_03() -> Element {
+    lazy_demo(|| Box::pin(aside_part("aside-03")))
+}
+
+fn aside_04() -> Element {
+    lazy_demo(|| Box::pin(aside_part("aside-04")))
+}
+
+fn aside_05() -> Element {
+    lazy_demo(|| Box::pin(aside_part("aside-05")))
+}
+
+fn aside_06() -> Element {
+    lazy_demo(|| Box::pin(aside_part("aside-06")))
+}
+
+fn aside_07() -> Element {
+    lazy_demo(|| Box::pin(aside_part("aside-07")))
+}
+
+#[wasm_split(aside, fallible)]
+fn aside_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "aside-01" => aside_01_view,
+        "aside-02" => aside_02_view,
+        "aside-03" => aside_03_view,
+        "aside-04" => aside_04_view,
+        "aside-05" => aside_05_view,
+        "aside-06" => aside_06_view,
+        "aside-07" => aside_07_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn avatar_01() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-01")))
+}
+
+fn avatar_02() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-02")))
+}
+
+fn avatar_03() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-03")))
+}
+
+fn avatar_04() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-04")))
+}
+
+fn avatar_05() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-05")))
+}
+
+fn avatar_06() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-06")))
+}
+
+fn avatar_07() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-07")))
+}
+
+fn avatar_08() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-08")))
+}
+
+fn avatar_09() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-09")))
+}
+
+fn avatar_10() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-10")))
+}
+
+fn avatar_11() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-11")))
+}
+
+fn avatar_12() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-12")))
+}
+
+fn avatar_13() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-13")))
+}
+
+fn avatar_14() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-14")))
+}
+
+fn avatar_15() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-15")))
+}
+
+fn avatar_16() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-16")))
+}
+
+fn avatar_17() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-17")))
+}
+
+fn avatar_18() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-18")))
+}
+
+fn avatar_19() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-19")))
+}
+
+fn avatar_20() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-20")))
+}
+
+fn avatar_21() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-21")))
+}
+
+fn avatar_22() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-22")))
+}
+
+fn avatar_23() -> Element {
+    lazy_demo(|| Box::pin(avatar_part("avatar-23")))
+}
+
+#[wasm_split(avatar, fallible)]
+fn avatar_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "avatar-01" => avatar_01_view,
+        "avatar-02" => avatar_02_view,
+        "avatar-03" => avatar_03_view,
+        "avatar-04" => avatar_04_view,
+        "avatar-05" => avatar_05_view,
+        "avatar-06" => avatar_06_view,
+        "avatar-07" => avatar_07_view,
+        "avatar-08" => avatar_08_view,
+        "avatar-09" => avatar_09_view,
+        "avatar-10" => avatar_10_view,
+        "avatar-11" => avatar_11_view,
+        "avatar-12" => avatar_12_view,
+        "avatar-13" => avatar_13_view,
+        "avatar-14" => avatar_14_view,
+        "avatar-15" => avatar_15_view,
+        "avatar-16" => avatar_16_view,
+        "avatar-17" => avatar_17_view,
+        "avatar-18" => avatar_18_view,
+        "avatar-19" => avatar_19_view,
+        "avatar-20" => avatar_20_view,
+        "avatar-21" => avatar_21_view,
+        "avatar-22" => avatar_22_view,
+        "avatar-23" => avatar_23_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn background_01() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-01")))
+}
+
+fn background_02() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-02")))
+}
+
+fn background_03() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-03")))
+}
+
+fn background_04() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-04")))
+}
+
+fn background_05() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-05")))
+}
+
+fn background_06() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-06")))
+}
+
+fn background_07() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-07")))
+}
+
+fn background_08() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-08")))
+}
+
+fn background_09() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-09")))
+}
+
+fn background_10() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-10")))
+}
+
+fn background_11() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-11")))
+}
+
+fn background_12() -> Element {
+    lazy_demo(|| Box::pin(background_part("background-12")))
+}
+
+#[wasm_split(background, fallible)]
+fn background_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "background-01" => background_01_view,
+        "background-02" => background_02_view,
+        "background-03" => background_03_view,
+        "background-04" => background_04_view,
+        "background-05" => background_05_view,
+        "background-06" => background_06_view,
+        "background-07" => background_07_view,
+        "background-08" => background_08_view,
+        "background-09" => background_09_view,
+        "background-10" => background_10_view,
+        "background-11" => background_11_view,
+        "background-12" => background_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn badge_01() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-01")))
+}
+
+fn badge_02() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-02")))
+}
+
+fn badge_03() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-03")))
+}
+
+fn badge_04() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-04")))
+}
+
+fn badge_05() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-05")))
+}
+
+fn badge_06() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-06")))
+}
+
+fn badge_07() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-07")))
+}
+
+fn badge_08() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-08")))
+}
+
+fn badge_09() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-09")))
+}
+
+fn badge_10() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-10")))
+}
+
+fn badge_11() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-11")))
+}
+
+fn badge_12() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-12")))
+}
+
+fn badge_13() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-13")))
+}
+
+fn badge_14() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-14")))
+}
+
+fn badge_15() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-15")))
+}
+
+fn badge_16() -> Element {
+    lazy_demo(|| Box::pin(badge_part("badge-16")))
+}
+
+#[wasm_split(badge, fallible)]
+fn badge_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "badge-01" => badge_01_view,
+        "badge-02" => badge_02_view,
+        "badge-03" => badge_03_view,
+        "badge-04" => badge_04_view,
+        "badge-05" => badge_05_view,
+        "badge-06" => badge_06_view,
+        "badge-07" => badge_07_view,
+        "badge-08" => badge_08_view,
+        "badge-09" => badge_09_view,
+        "badge-10" => badge_10_view,
+        "badge-11" => badge_11_view,
+        "badge-12" => badge_12_view,
+        "badge-13" => badge_13_view,
+        "badge-14" => badge_14_view,
+        "badge-15" => badge_15_view,
+        "badge-16" => badge_16_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn banner_01() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-01")))
+}
+
+fn banner_02() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-02")))
+}
+
+fn banner_03() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-03")))
+}
+
+fn banner_04() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-04")))
+}
+
+fn banner_05() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-05")))
+}
+
+fn banner_06() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-06")))
+}
+
+fn banner_07() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-07")))
+}
+
+fn banner_08() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-08")))
+}
+
+fn banner_09() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-09")))
+}
+
+fn banner_10() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-10")))
+}
+
+fn banner_11() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-11")))
+}
+
+fn banner_12() -> Element {
+    lazy_demo(|| Box::pin(banner_part("banner-12")))
+}
+
+#[wasm_split(banner, fallible)]
+fn banner_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "banner-01" => banner_01_view,
+        "banner-02" => banner_02_view,
+        "banner-03" => banner_03_view,
+        "banner-04" => banner_04_view,
+        "banner-05" => banner_05_view,
+        "banner-06" => banner_06_view,
+        "banner-07" => banner_07_view,
+        "banner-08" => banner_08_view,
+        "banner-09" => banner_09_view,
+        "banner-10" => banner_10_view,
+        "banner-11" => banner_11_view,
+        "banner-12" => banner_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn breadcrumb_01() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-01")))
+}
+
+fn breadcrumb_02() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-02")))
+}
+
+fn breadcrumb_03() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-03")))
+}
+
+fn breadcrumb_04() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-04")))
+}
+
+fn breadcrumb_05() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-05")))
+}
+
+fn breadcrumb_06() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-06")))
+}
+
+fn breadcrumb_07() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-07")))
+}
+
+fn breadcrumb_08() -> Element {
+    lazy_demo(|| Box::pin(breadcrumb_part("breadcrumb-08")))
+}
+
+#[wasm_split(breadcrumb, fallible)]
+fn breadcrumb_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "breadcrumb-01" => breadcrumb_01_view,
+        "breadcrumb-02" => breadcrumb_02_view,
+        "breadcrumb-03" => breadcrumb_03_view,
+        "breadcrumb-04" => breadcrumb_04_view,
+        "breadcrumb-05" => breadcrumb_05_view,
+        "breadcrumb-06" => breadcrumb_06_view,
+        "breadcrumb-07" => breadcrumb_07_view,
+        "breadcrumb-08" => breadcrumb_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn button_01() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-01")))
+}
+
+fn button_02() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-02")))
+}
+
+fn button_03() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-03")))
+}
+
+fn button_04() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-04")))
+}
+
+fn button_05() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-05")))
+}
+
+fn button_06() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-06")))
+}
+
+fn button_07() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-07")))
+}
+
+fn button_08() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-08")))
+}
+
+fn button_09() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-09")))
+}
+
+fn button_10() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-10")))
+}
+
+fn button_11() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-11")))
+}
+
+fn button_12() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-12")))
+}
+
+fn button_13() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-13")))
+}
+
+fn button_14() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-14")))
+}
+
+fn button_15() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-15")))
+}
+
+fn button_16() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-16")))
+}
+
+fn button_17() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-17")))
+}
+
+fn button_18() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-18")))
+}
+
+fn button_19() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-19")))
+}
+
+fn button_20() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-20")))
+}
+
+fn button_21() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-21")))
+}
+
+fn button_22() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-22")))
+}
+
+fn button_23() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-23")))
+}
+
+fn button_24() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-24")))
+}
+
+fn button_25() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-25")))
+}
+
+fn button_26() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-26")))
+}
+
+fn button_27() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-27")))
+}
+
+fn button_28() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-28")))
+}
+
+fn button_29() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-29")))
+}
+
+fn button_30() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-30")))
+}
+
+fn button_31() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-31")))
+}
+
+fn button_32() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-32")))
+}
+
+fn button_33() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-33")))
+}
+
+fn button_34() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-34")))
+}
+
+fn button_35() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-35")))
+}
+
+fn button_36() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-36")))
+}
+
+fn button_37() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-37")))
+}
+
+fn button_38() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-38")))
+}
+
+fn button_39() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-39")))
+}
+
+fn button_40() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-40")))
+}
+
+fn button_41() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-41")))
+}
+
+fn button_42() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-42")))
+}
+
+fn button_43() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-43")))
+}
+
+fn button_44() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-44")))
+}
+
+fn button_45() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-45")))
+}
+
+fn button_46() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-46")))
+}
+
+fn button_47() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-47")))
+}
+
+fn button_48() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-48")))
+}
+
+fn button_49() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-49")))
+}
+
+fn button_50() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-50")))
+}
+
+fn button_51() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-51")))
+}
+
+fn button_52() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-52")))
+}
+
+fn button_53() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-53")))
+}
+
+fn button_54() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-54")))
+}
+
+fn button_55() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-55")))
+}
+
+fn button_56() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-56")))
+}
+
+fn button_57() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-57")))
+}
+
+fn button_58() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-58")))
+}
+
+fn button_59() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-59")))
+}
+
+fn button_60() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-60")))
+}
+
+fn button_61() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-61")))
+}
+
+fn button_62() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-62")))
+}
+
+fn button_63() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-63")))
+}
+
+fn button_64() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-64")))
+}
+
+fn button_65() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-65")))
+}
+
+fn button_66() -> Element {
+    lazy_demo(|| Box::pin(button_part("button-66")))
+}
+
+#[wasm_split(button, fallible)]
+fn button_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "button-01" => button_01_view,
+        "button-02" => button_02_view,
+        "button-03" => button_03_view,
+        "button-04" => button_04_view,
+        "button-05" => button_05_view,
+        "button-06" => button_06_view,
+        "button-07" => button_07_view,
+        "button-08" => button_08_view,
+        "button-09" => button_09_view,
+        "button-10" => button_10_view,
+        "button-11" => button_11_view,
+        "button-12" => button_12_view,
+        "button-13" => button_13_view,
+        "button-14" => button_14_view,
+        "button-15" => button_15_view,
+        "button-16" => button_16_view,
+        "button-17" => button_17_view,
+        "button-18" => button_18_view,
+        "button-19" => button_19_view,
+        "button-20" => button_20_view,
+        "button-21" => button_21_view,
+        "button-22" => button_22_view,
+        "button-23" => button_23_view,
+        "button-24" => button_24_view,
+        "button-25" => button_25_view,
+        "button-26" => button_26_view,
+        "button-27" => button_27_view,
+        "button-28" => button_28_view,
+        "button-29" => button_29_view,
+        "button-30" => button_30_view,
+        "button-31" => button_31_view,
+        "button-32" => button_32_view,
+        "button-33" => button_33_view,
+        "button-34" => button_34_view,
+        "button-35" => button_35_view,
+        "button-36" => button_36_view,
+        "button-37" => button_37_view,
+        "button-38" => button_38_view,
+        "button-39" => button_39_view,
+        "button-40" => button_40_view,
+        "button-41" => button_41_view,
+        "button-42" => button_42_view,
+        "button-43" => button_43_view,
+        "button-44" => button_44_view,
+        "button-45" => button_45_view,
+        "button-46" => button_46_view,
+        "button-47" => button_47_view,
+        "button-48" => button_48_view,
+        "button-49" => button_49_view,
+        "button-50" => button_50_view,
+        "button-51" => button_51_view,
+        "button-52" => button_52_view,
+        "button-53" => button_53_view,
+        "button-54" => button_54_view,
+        "button-55" => button_55_view,
+        "button-56" => button_56_view,
+        "button-57" => button_57_view,
+        "button-58" => button_58_view,
+        "button-59" => button_59_view,
+        "button-60" => button_60_view,
+        "button-61" => button_61_view,
+        "button-62" => button_62_view,
+        "button-63" => button_63_view,
+        "button-64" => button_64_view,
+        "button-65" => button_65_view,
+        "button-66" => button_66_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn calendar_date_picker_01() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-01")))
+}
+
+fn calendar_date_picker_02() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-02")))
+}
+
+fn calendar_date_picker_03() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-03")))
+}
+
+fn calendar_date_picker_04() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-04")))
+}
+
+fn calendar_date_picker_05() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-05")))
+}
+
+fn calendar_date_picker_06() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-06")))
+}
+
+fn calendar_date_picker_07() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-07")))
+}
+
+fn calendar_date_picker_08() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-08")))
+}
+
+fn calendar_date_picker_09() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-09")))
+}
+
+fn calendar_date_picker_10() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-10")))
+}
+
+fn calendar_date_picker_11() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-11")))
+}
+
+fn calendar_date_picker_12() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-12")))
+}
+
+fn calendar_date_picker_13() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-13")))
+}
+
+fn calendar_date_picker_14() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-14")))
+}
+
+fn calendar_date_picker_15() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-15")))
+}
+
+fn calendar_date_picker_16() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-16")))
+}
+
+fn calendar_date_picker_17() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-17")))
+}
+
+fn calendar_date_picker_18() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-18")))
+}
+
+fn calendar_date_picker_19() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-19")))
+}
+
+fn calendar_date_picker_20() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-20")))
+}
+
+fn calendar_date_picker_21() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-21")))
+}
+
+fn calendar_date_picker_22() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-22")))
+}
+
+fn calendar_date_picker_23() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-23")))
+}
+
+fn calendar_date_picker_24() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-24")))
+}
+
+fn calendar_date_picker_25() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-25")))
+}
+
+fn calendar_date_picker_26() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-26")))
+}
+
+fn calendar_date_picker_27() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-27")))
+}
+
+fn calendar_date_picker_28() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-28")))
+}
+
+fn calendar_date_picker_29() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-29")))
+}
+
+fn calendar_date_picker_30() -> Element {
+    lazy_demo(|| Box::pin(calendar_date_picker_part("calendar-date-picker-30")))
+}
+
+#[wasm_split(calendar_date_picker, fallible)]
+fn calendar_date_picker_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "calendar-date-picker-01" => calendar_date_picker_01_view,
+        "calendar-date-picker-02" => calendar_date_picker_02_view,
+        "calendar-date-picker-03" => calendar_date_picker_03_view,
+        "calendar-date-picker-04" => calendar_date_picker_04_view,
+        "calendar-date-picker-05" => calendar_date_picker_05_view,
+        "calendar-date-picker-06" => calendar_date_picker_06_view,
+        "calendar-date-picker-07" => calendar_date_picker_07_view,
+        "calendar-date-picker-08" => calendar_date_picker_08_view,
+        "calendar-date-picker-09" => calendar_date_picker_09_view,
+        "calendar-date-picker-10" => calendar_date_picker_10_view,
+        "calendar-date-picker-11" => calendar_date_picker_11_view,
+        "calendar-date-picker-12" => calendar_date_picker_12_view,
+        "calendar-date-picker-13" => calendar_date_picker_13_view,
+        "calendar-date-picker-14" => calendar_date_picker_14_view,
+        "calendar-date-picker-15" => calendar_date_picker_15_view,
+        "calendar-date-picker-16" => calendar_date_picker_16_view,
+        "calendar-date-picker-17" => calendar_date_picker_17_view,
+        "calendar-date-picker-18" => calendar_date_picker_18_view,
+        "calendar-date-picker-19" => calendar_date_picker_19_view,
+        "calendar-date-picker-20" => calendar_date_picker_20_view,
+        "calendar-date-picker-21" => calendar_date_picker_21_view,
+        "calendar-date-picker-22" => calendar_date_picker_22_view,
+        "calendar-date-picker-23" => calendar_date_picker_23_view,
+        "calendar-date-picker-24" => calendar_date_picker_24_view,
+        "calendar-date-picker-25" => calendar_date_picker_25_view,
+        "calendar-date-picker-26" => calendar_date_picker_26_view,
+        "calendar-date-picker-27" => calendar_date_picker_27_view,
+        "calendar-date-picker-28" => calendar_date_picker_28_view,
+        "calendar-date-picker-29" => calendar_date_picker_29_view,
+        "calendar-date-picker-30" => calendar_date_picker_30_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn card_01() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-01")))
+}
+
+fn card_02() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-02")))
+}
+
+fn card_03() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-03")))
+}
+
+fn card_04() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-04")))
+}
+
+fn card_05() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-05")))
+}
+
+fn card_06() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-06")))
+}
+
+fn card_07() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-07")))
+}
+
+fn card_08() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-08")))
+}
+
+fn card_09() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-09")))
+}
+
+fn card_10() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-10")))
+}
+
+fn card_11() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-11")))
+}
+
+fn card_12() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-12")))
+}
+
+fn card_13() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-13")))
+}
+
+fn card_14() -> Element {
+    lazy_demo(|| Box::pin(card_part("card-14")))
+}
+
+#[wasm_split(card, fallible)]
+fn card_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "card-01" => card_01_view,
+        "card-02" => card_02_view,
+        "card-03" => card_03_view,
+        "card-04" => card_04_view,
+        "card-05" => card_05_view,
+        "card-06" => card_06_view,
+        "card-07" => card_07_view,
+        "card-08" => card_08_view,
+        "card-09" => card_09_view,
+        "card-10" => card_10_view,
+        "card-11" => card_11_view,
+        "card-12" => card_12_view,
+        "card-13" => card_13_view,
+        "card-14" => card_14_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn chart_01() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-01")))
+}
+
+fn chart_02() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-02")))
+}
+
+fn chart_03() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-03")))
+}
+
+fn chart_04() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-04")))
+}
+
+fn chart_05() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-05")))
+}
+
+fn chart_06() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-06")))
+}
+
+fn chart_07() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-07")))
+}
+
+fn chart_08() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-08")))
+}
+
+fn chart_09() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-09")))
+}
+
+fn chart_10() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-10")))
+}
+
+fn chart_11() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-11")))
+}
+
+fn chart_12() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-12")))
+}
+
+fn chart_13() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-13")))
+}
+
+fn chart_14() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-14")))
+}
+
+fn chart_15() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-15")))
+}
+
+fn chart_16() -> Element {
+    lazy_demo(|| Box::pin(chart_part("chart-16")))
+}
+
+#[wasm_split(chart, fallible)]
+fn chart_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "chart-01" => chart_01_view,
+        "chart-02" => chart_02_view,
+        "chart-03" => chart_03_view,
+        "chart-04" => chart_04_view,
+        "chart-05" => chart_05_view,
+        "chart-06" => chart_06_view,
+        "chart-07" => chart_07_view,
+        "chart-08" => chart_08_view,
+        "chart-09" => chart_09_view,
+        "chart-10" => chart_10_view,
+        "chart-11" => chart_11_view,
+        "chart-12" => chart_12_view,
+        "chart-13" => chart_13_view,
+        "chart-14" => chart_14_view,
+        "chart-15" => chart_15_view,
+        "chart-16" => chart_16_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn checkbox_01() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-01")))
+}
+
+fn checkbox_02() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-02")))
+}
+
+fn checkbox_03() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-03")))
+}
+
+fn checkbox_04() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-04")))
+}
+
+fn checkbox_05() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-05")))
+}
+
+fn checkbox_06() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-06")))
+}
+
+fn checkbox_07() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-07")))
+}
+
+fn checkbox_08() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-08")))
+}
+
+fn checkbox_09() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-09")))
+}
+
+fn checkbox_10() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-10")))
+}
+
+fn checkbox_11() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-11")))
+}
+
+fn checkbox_12() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-12")))
+}
+
+fn checkbox_13() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-13")))
+}
+
+fn checkbox_14() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-14")))
+}
+
+fn checkbox_15() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-15")))
+}
+
+fn checkbox_16() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-16")))
+}
+
+fn checkbox_17() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-17")))
+}
+
+fn checkbox_18() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-18")))
+}
+
+fn checkbox_19() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-19")))
+}
+
+fn checkbox_20() -> Element {
+    lazy_demo(|| Box::pin(checkbox_part("checkbox-20")))
+}
+
+#[wasm_split(checkbox, fallible)]
+fn checkbox_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "checkbox-01" => checkbox_01_view,
+        "checkbox-02" => checkbox_02_view,
+        "checkbox-03" => checkbox_03_view,
+        "checkbox-04" => checkbox_04_view,
+        "checkbox-05" => checkbox_05_view,
+        "checkbox-06" => checkbox_06_view,
+        "checkbox-07" => checkbox_07_view,
+        "checkbox-08" => checkbox_08_view,
+        "checkbox-09" => checkbox_09_view,
+        "checkbox-10" => checkbox_10_view,
+        "checkbox-11" => checkbox_11_view,
+        "checkbox-12" => checkbox_12_view,
+        "checkbox-13" => checkbox_13_view,
+        "checkbox-14" => checkbox_14_view,
+        "checkbox-15" => checkbox_15_view,
+        "checkbox-16" => checkbox_16_view,
+        "checkbox-17" => checkbox_17_view,
+        "checkbox-18" => checkbox_18_view,
+        "checkbox-19" => checkbox_19_view,
+        "checkbox-20" => checkbox_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn comment_01() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-01")))
+}
+
+fn comment_02() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-02")))
+}
+
+fn comment_03() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-03")))
+}
+
+fn comment_04() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-04")))
+}
+
+fn comment_05() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-05")))
+}
+
+fn comment_06() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-06")))
+}
+
+fn comment_07() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-07")))
+}
+
+fn comment_08() -> Element {
+    lazy_demo(|| Box::pin(comment_part("comment-08")))
+}
+
+#[wasm_split(comment, fallible)]
+fn comment_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "comment-01" => comment_01_view,
+        "comment-02" => comment_02_view,
+        "comment-03" => comment_03_view,
+        "comment-04" => comment_04_view,
+        "comment-05" => comment_05_view,
+        "comment-06" => comment_06_view,
+        "comment-07" => comment_07_view,
+        "comment-08" => comment_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn dialog_01() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-01")))
+}
+
+fn dialog_02() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-02")))
+}
+
+fn dialog_03() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-03")))
+}
+
+fn dialog_04() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-04")))
+}
+
+fn dialog_05() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-05")))
+}
+
+fn dialog_06() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-06")))
+}
+
+fn dialog_07() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-07")))
+}
+
+fn dialog_08() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-08")))
+}
+
+fn dialog_09() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-09")))
+}
+
+fn dialog_10() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-10")))
+}
+
+fn dialog_11() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-11")))
+}
+
+fn dialog_12() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-12")))
+}
+
+fn dialog_13() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-13")))
+}
+
+fn dialog_14() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-14")))
+}
+
+fn dialog_15() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-15")))
+}
+
+fn dialog_16() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-16")))
+}
+
+fn dialog_17() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-17")))
+}
+
+fn dialog_18() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-18")))
+}
+
+fn dialog_19() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-19")))
+}
+
+fn dialog_20() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-20")))
+}
+
+fn dialog_21() -> Element {
+    lazy_demo(|| Box::pin(dialog_part("dialog-21")))
+}
+
+#[wasm_split(dialog, fallible)]
+fn dialog_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "dialog-01" => dialog_01_view,
+        "dialog-02" => dialog_02_view,
+        "dialog-03" => dialog_03_view,
+        "dialog-04" => dialog_04_view,
+        "dialog-05" => dialog_05_view,
+        "dialog-06" => dialog_06_view,
+        "dialog-07" => dialog_07_view,
+        "dialog-08" => dialog_08_view,
+        "dialog-09" => dialog_09_view,
+        "dialog-10" => dialog_10_view,
+        "dialog-11" => dialog_11_view,
+        "dialog-12" => dialog_12_view,
+        "dialog-13" => dialog_13_view,
+        "dialog-14" => dialog_14_view,
+        "dialog-15" => dialog_15_view,
+        "dialog-16" => dialog_16_view,
+        "dialog-17" => dialog_17_view,
+        "dialog-18" => dialog_18_view,
+        "dialog-19" => dialog_19_view,
+        "dialog-20" => dialog_20_view,
+        "dialog-21" => dialog_21_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn dropdown_01() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-01")))
+}
+
+fn dropdown_02() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-02")))
+}
+
+fn dropdown_03() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-03")))
+}
+
+fn dropdown_04() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-04")))
+}
+
+fn dropdown_05() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-05")))
+}
+
+fn dropdown_06() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-06")))
+}
+
+fn dropdown_07() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-07")))
+}
+
+fn dropdown_08() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-08")))
+}
+
+fn dropdown_09() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-09")))
+}
+
+fn dropdown_10() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-10")))
+}
+
+fn dropdown_11() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-11")))
+}
+
+fn dropdown_12() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-12")))
+}
+
+fn dropdown_13() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-13")))
+}
+
+fn dropdown_14() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-14")))
+}
+
+fn dropdown_15() -> Element {
+    lazy_demo(|| Box::pin(dropdown_part("dropdown-15")))
+}
+
+#[wasm_split(dropdown, fallible)]
+fn dropdown_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "dropdown-01" => dropdown_01_view,
+        "dropdown-02" => dropdown_02_view,
+        "dropdown-03" => dropdown_03_view,
+        "dropdown-04" => dropdown_04_view,
+        "dropdown-05" => dropdown_05_view,
+        "dropdown-06" => dropdown_06_view,
+        "dropdown-07" => dropdown_07_view,
+        "dropdown-08" => dropdown_08_view,
+        "dropdown-09" => dropdown_09_view,
+        "dropdown-10" => dropdown_10_view,
+        "dropdown-11" => dropdown_11_view,
+        "dropdown-12" => dropdown_12_view,
+        "dropdown-13" => dropdown_13_view,
+        "dropdown-14" => dropdown_14_view,
+        "dropdown-15" => dropdown_15_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn effect_01() -> Element {
+    lazy_demo(|| Box::pin(effect_part("effect-01")))
+}
+
+fn effect_02() -> Element {
+    lazy_demo(|| Box::pin(effect_part("effect-02")))
+}
+
+fn effect_03() -> Element {
+    lazy_demo(|| Box::pin(effect_part("effect-03")))
+}
+
+fn effect_04() -> Element {
+    lazy_demo(|| Box::pin(effect_part("effect-04")))
+}
+
+fn effect_05() -> Element {
+    lazy_demo(|| Box::pin(effect_part("effect-05")))
+}
+
+#[wasm_split(effect, fallible)]
+fn effect_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "effect-01" => effect_01_view,
+        "effect-02" => effect_02_view,
+        "effect-03" => effect_03_view,
+        "effect-04" => effect_04_view,
+        "effect-05" => effect_05_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn event_calendar_01() -> Element {
+    lazy_demo(|| Box::pin(event_calendar_part("event-calendar-01")))
+}
+
+fn event_calendar_02() -> Element {
+    lazy_demo(|| Box::pin(event_calendar_part("event-calendar-02")))
+}
+
+fn event_calendar_03() -> Element {
+    lazy_demo(|| Box::pin(event_calendar_part("event-calendar-03")))
+}
+
+fn event_calendar_04() -> Element {
+    lazy_demo(|| Box::pin(event_calendar_part("event-calendar-04")))
+}
+
+fn event_calendar_05() -> Element {
+    lazy_demo(|| Box::pin(event_calendar_part("event-calendar-05")))
+}
+
+fn event_calendar_06() -> Element {
+    lazy_demo(|| Box::pin(event_calendar_part("event-calendar-06")))
+}
+
+fn event_calendar_07() -> Element {
+    lazy_demo(|| Box::pin(event_calendar_part("event-calendar-07")))
+}
+
+#[wasm_split(event_calendar, fallible)]
+fn event_calendar_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "event-calendar-01" => event_calendar_01_view,
+        "event-calendar-02" => event_calendar_02_view,
+        "event-calendar-03" => event_calendar_03_view,
+        "event-calendar-04" => event_calendar_04_view,
+        "event-calendar-05" => event_calendar_05_view,
+        "event-calendar-06" => event_calendar_06_view,
+        "event-calendar-07" => event_calendar_07_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn file_upload_01() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-01")))
+}
+
+fn file_upload_02() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-02")))
+}
+
+fn file_upload_03() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-03")))
+}
+
+fn file_upload_04() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-04")))
+}
+
+fn file_upload_05() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-05")))
+}
+
+fn file_upload_06() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-06")))
+}
+
+fn file_upload_07() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-07")))
+}
+
+fn file_upload_08() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-08")))
+}
+
+fn file_upload_09() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-09")))
+}
+
+fn file_upload_10() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-10")))
+}
+
+fn file_upload_11() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-11")))
+}
+
+fn file_upload_12() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-12")))
+}
+
+fn file_upload_13() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-13")))
+}
+
+fn file_upload_14() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-14")))
+}
+
+fn file_upload_15() -> Element {
+    lazy_demo(|| Box::pin(file_upload_part("file-upload-15")))
+}
+
+#[wasm_split(file_upload, fallible)]
+fn file_upload_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "file-upload-01" => file_upload_01_view,
+        "file-upload-02" => file_upload_02_view,
+        "file-upload-03" => file_upload_03_view,
+        "file-upload-04" => file_upload_04_view,
+        "file-upload-05" => file_upload_05_view,
+        "file-upload-06" => file_upload_06_view,
+        "file-upload-07" => file_upload_07_view,
+        "file-upload-08" => file_upload_08_view,
+        "file-upload-09" => file_upload_09_view,
+        "file-upload-10" => file_upload_10_view,
+        "file-upload-11" => file_upload_11_view,
+        "file-upload-12" => file_upload_12_view,
+        "file-upload-13" => file_upload_13_view,
+        "file-upload-14" => file_upload_14_view,
+        "file-upload-15" => file_upload_15_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn illustration_01() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-01")))
+}
+
+fn illustration_02() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-02")))
+}
+
+fn illustration_03() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-03")))
+}
+
+fn illustration_04() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-04")))
+}
+
+fn illustration_05() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-05")))
+}
+
+fn illustration_06() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-06")))
+}
+
+fn illustration_07() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-07")))
+}
+
+fn illustration_08() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-08")))
+}
+
+fn illustration_09() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-09")))
+}
+
+fn illustration_10() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-10")))
+}
+
+fn illustration_11() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-11")))
+}
+
+fn illustration_12() -> Element {
+    lazy_demo(|| Box::pin(illustration_part("illustration-12")))
+}
+
+#[wasm_split(illustration, fallible)]
+fn illustration_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "illustration-01" => illustration_01_view,
+        "illustration-02" => illustration_02_view,
+        "illustration-03" => illustration_03_view,
+        "illustration-04" => illustration_04_view,
+        "illustration-05" => illustration_05_view,
+        "illustration-06" => illustration_06_view,
+        "illustration-07" => illustration_07_view,
+        "illustration-08" => illustration_08_view,
+        "illustration-09" => illustration_09_view,
+        "illustration-10" => illustration_10_view,
+        "illustration-11" => illustration_11_view,
+        "illustration-12" => illustration_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn image_cropper_01() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-01")))
+}
+
+fn image_cropper_02() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-02")))
+}
+
+fn image_cropper_03() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-03")))
+}
+
+fn image_cropper_04() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-04")))
+}
+
+fn image_cropper_05() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-05")))
+}
+
+fn image_cropper_06() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-06")))
+}
+
+fn image_cropper_07() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-07")))
+}
+
+fn image_cropper_08() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-08")))
+}
+
+fn image_cropper_09() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-09")))
+}
+
+fn image_cropper_10() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-10")))
+}
+
+fn image_cropper_11() -> Element {
+    lazy_demo(|| Box::pin(image_cropper_part("image-cropper-11")))
+}
+
+#[wasm_split(image_cropper, fallible)]
+fn image_cropper_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "image-cropper-01" => image_cropper_01_view,
+        "image-cropper-02" => image_cropper_02_view,
+        "image-cropper-03" => image_cropper_03_view,
+        "image-cropper-04" => image_cropper_04_view,
+        "image-cropper-05" => image_cropper_05_view,
+        "image-cropper-06" => image_cropper_06_view,
+        "image-cropper-07" => image_cropper_07_view,
+        "image-cropper-08" => image_cropper_08_view,
+        "image-cropper-09" => image_cropper_09_view,
+        "image-cropper-10" => image_cropper_10_view,
+        "image-cropper-11" => image_cropper_11_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn input_01() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-01")))
+}
+
+fn input_02() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-02")))
+}
+
+fn input_03() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-03")))
+}
+
+fn input_04() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-04")))
+}
+
+fn input_05() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-05")))
+}
+
+fn input_06() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-06")))
+}
+
+fn input_07() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-07")))
+}
+
+fn input_08() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-08")))
+}
+
+fn input_09() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-09")))
+}
+
+fn input_10() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-10")))
+}
+
+fn input_11() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-11")))
+}
+
+fn input_12() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-12")))
+}
+
+fn input_13() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-13")))
+}
+
+fn input_14() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-14")))
+}
+
+fn input_15() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-15")))
+}
+
+fn input_16() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-16")))
+}
+
+fn input_17() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-17")))
+}
+
+fn input_18() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-18")))
+}
+
+fn input_19() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-19")))
+}
+
+fn input_20() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-20")))
+}
+
+fn input_21() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-21")))
+}
+
+fn input_22() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-22")))
+}
+
+fn input_23() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-23")))
+}
+
+fn input_24() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-24")))
+}
+
+fn input_25() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-25")))
+}
+
+fn input_26() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-26")))
+}
+
+fn input_27() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-27")))
+}
+
+fn input_28() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-28")))
+}
+
+fn input_29() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-29")))
+}
+
+fn input_30() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-30")))
+}
+
+fn input_31() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-31")))
+}
+
+fn input_32() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-32")))
+}
+
+fn input_33() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-33")))
+}
+
+fn input_34() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-34")))
+}
+
+fn input_35() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-35")))
+}
+
+fn input_36() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-36")))
+}
+
+fn input_37() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-37")))
+}
+
+fn input_38() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-38")))
+}
+
+fn input_39() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-39")))
+}
+
+fn input_40() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-40")))
+}
+
+fn input_41() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-41")))
+}
+
+fn input_42() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-42")))
+}
+
+fn input_43() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-43")))
+}
+
+fn input_44() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-44")))
+}
+
+fn input_45() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-45")))
+}
+
+fn input_46() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-46")))
+}
+
+fn input_47() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-47")))
+}
+
+fn input_48() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-48")))
+}
+
+fn input_49() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-49")))
+}
+
+fn input_50() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-50")))
+}
+
+fn input_51() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-51")))
+}
+
+fn input_52() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-52")))
+}
+
+fn input_53() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-53")))
+}
+
+fn input_54() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-54")))
+}
+
+fn input_55() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-55")))
+}
+
+fn input_56() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-56")))
+}
+
+fn input_57() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-57")))
+}
+
+fn input_58() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-58")))
+}
+
+fn input_59() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-59")))
+}
+
+fn input_60() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-60")))
+}
+
+fn input_61() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-61")))
+}
+
+fn input_62() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-62")))
+}
+
+fn input_63() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-63")))
+}
+
+fn input_64() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-64")))
+}
+
+fn input_65() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-65")))
+}
+
+fn input_66() -> Element {
+    lazy_demo(|| Box::pin(input_part("input-66")))
+}
+
+#[wasm_split(input, fallible)]
+fn input_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "input-01" => input_01_view,
+        "input-02" => input_02_view,
+        "input-03" => input_03_view,
+        "input-04" => input_04_view,
+        "input-05" => input_05_view,
+        "input-06" => input_06_view,
+        "input-07" => input_07_view,
+        "input-08" => input_08_view,
+        "input-09" => input_09_view,
+        "input-10" => input_10_view,
+        "input-11" => input_11_view,
+        "input-12" => input_12_view,
+        "input-13" => input_13_view,
+        "input-14" => input_14_view,
+        "input-15" => input_15_view,
+        "input-16" => input_16_view,
+        "input-17" => input_17_view,
+        "input-18" => input_18_view,
+        "input-19" => input_19_view,
+        "input-20" => input_20_view,
+        "input-21" => input_21_view,
+        "input-22" => input_22_view,
+        "input-23" => input_23_view,
+        "input-24" => input_24_view,
+        "input-25" => input_25_view,
+        "input-26" => input_26_view,
+        "input-27" => input_27_view,
+        "input-28" => input_28_view,
+        "input-29" => input_29_view,
+        "input-30" => input_30_view,
+        "input-31" => input_31_view,
+        "input-32" => input_32_view,
+        "input-33" => input_33_view,
+        "input-34" => input_34_view,
+        "input-35" => input_35_view,
+        "input-36" => input_36_view,
+        "input-37" => input_37_view,
+        "input-38" => input_38_view,
+        "input-39" => input_39_view,
+        "input-40" => input_40_view,
+        "input-41" => input_41_view,
+        "input-42" => input_42_view,
+        "input-43" => input_43_view,
+        "input-44" => input_44_view,
+        "input-45" => input_45_view,
+        "input-46" => input_46_view,
+        "input-47" => input_47_view,
+        "input-48" => input_48_view,
+        "input-49" => input_49_view,
+        "input-50" => input_50_view,
+        "input-51" => input_51_view,
+        "input-52" => input_52_view,
+        "input-53" => input_53_view,
+        "input-54" => input_54_view,
+        "input-55" => input_55_view,
+        "input-56" => input_56_view,
+        "input-57" => input_57_view,
+        "input-58" => input_58_view,
+        "input-59" => input_59_view,
+        "input-60" => input_60_view,
+        "input-61" => input_61_view,
+        "input-62" => input_62_view,
+        "input-63" => input_63_view,
+        "input-64" => input_64_view,
+        "input-65" => input_65_view,
+        "input-66" => input_66_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn loading_01() -> Element {
+    lazy_demo(|| Box::pin(loading_part("loading-01")))
+}
+
+fn loading_02() -> Element {
+    lazy_demo(|| Box::pin(loading_part("loading-02")))
+}
+
+fn loading_03() -> Element {
+    lazy_demo(|| Box::pin(loading_part("loading-03")))
+}
+
+fn loading_04() -> Element {
+    lazy_demo(|| Box::pin(loading_part("loading-04")))
+}
+
+fn loading_05() -> Element {
+    lazy_demo(|| Box::pin(loading_part("loading-05")))
+}
+
+fn loading_06() -> Element {
+    lazy_demo(|| Box::pin(loading_part("loading-06")))
+}
+
+fn loading_07() -> Element {
+    lazy_demo(|| Box::pin(loading_part("loading-07")))
+}
+
+#[wasm_split(loading, fallible)]
+fn loading_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "loading-01" => loading_01_view,
+        "loading-02" => loading_02_view,
+        "loading-03" => loading_03_view,
+        "loading-04" => loading_04_view,
+        "loading-05" => loading_05_view,
+        "loading-06" => loading_06_view,
+        "loading-07" => loading_07_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn modal_01() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-01")))
+}
+
+fn modal_02() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-02")))
+}
+
+fn modal_03() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-03")))
+}
+
+fn modal_04() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-04")))
+}
+
+fn modal_05() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-05")))
+}
+
+fn modal_06() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-06")))
+}
+
+fn modal_07() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-07")))
+}
+
+fn modal_08() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-08")))
+}
+
+fn modal_09() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-09")))
+}
+
+fn modal_10() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-10")))
+}
+
+fn modal_11() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-11")))
+}
+
+fn modal_12() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-12")))
+}
+
+fn modal_13() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-13")))
+}
+
+fn modal_14() -> Element {
+    lazy_demo(|| Box::pin(modal_part("modal-14")))
+}
+
+#[wasm_split(modal, fallible)]
+fn modal_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "modal-01" => modal_01_view,
+        "modal-02" => modal_02_view,
+        "modal-03" => modal_03_view,
+        "modal-04" => modal_04_view,
+        "modal-05" => modal_05_view,
+        "modal-06" => modal_06_view,
+        "modal-07" => modal_07_view,
+        "modal-08" => modal_08_view,
+        "modal-09" => modal_09_view,
+        "modal-10" => modal_10_view,
+        "modal-11" => modal_11_view,
+        "modal-12" => modal_12_view,
+        "modal-13" => modal_13_view,
+        "modal-14" => modal_14_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn navbar_01() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-01")))
+}
+
+fn navbar_02() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-02")))
+}
+
+fn navbar_03() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-03")))
+}
+
+fn navbar_04() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-04")))
+}
+
+fn navbar_05() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-05")))
+}
+
+fn navbar_06() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-06")))
+}
+
+fn navbar_07() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-07")))
+}
+
+fn navbar_08() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-08")))
+}
+
+fn navbar_09() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-09")))
+}
+
+fn navbar_10() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-10")))
+}
+
+fn navbar_11() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-11")))
+}
+
+fn navbar_12() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-12")))
+}
+
+fn navbar_13() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-13")))
+}
+
+fn navbar_14() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-14")))
+}
+
+fn navbar_15() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-15")))
+}
+
+fn navbar_16() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-16")))
+}
+
+fn navbar_17() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-17")))
+}
+
+fn navbar_18() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-18")))
+}
+
+fn navbar_19() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-19")))
+}
+
+fn navbar_20() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-20")))
+}
+
+#[wasm_split(navbar, fallible)]
+fn navbar_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "navbar-01" => navbar_01_view,
+        "navbar-02" => navbar_02_view,
+        "navbar-03" => navbar_03_view,
+        "navbar-04" => navbar_04_view,
+        "navbar-05" => navbar_05_view,
+        "navbar-06" => navbar_06_view,
+        "navbar-07" => navbar_07_view,
+        "navbar-08" => navbar_08_view,
+        "navbar-09" => navbar_09_view,
+        "navbar-10" => navbar_10_view,
+        "navbar-11" => navbar_11_view,
+        "navbar-12" => navbar_12_view,
+        "navbar-13" => navbar_13_view,
+        "navbar-14" => navbar_14_view,
+        "navbar-15" => navbar_15_view,
+        "navbar-16" => navbar_16_view,
+        "navbar-17" => navbar_17_view,
+        "navbar-18" => navbar_18_view,
+        "navbar-19" => navbar_19_view,
+        "navbar-20" => navbar_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn notification_01() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-01")))
+}
+
+fn notification_02() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-02")))
+}
+
+fn notification_03() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-03")))
+}
+
+fn notification_04() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-04")))
+}
+
+fn notification_05() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-05")))
+}
+
+fn notification_06() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-06")))
+}
+
+fn notification_07() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-07")))
+}
+
+fn notification_08() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-08")))
+}
+
+fn notification_09() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-09")))
+}
+
+fn notification_10() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-10")))
+}
+
+fn notification_11() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-11")))
+}
+
+fn notification_12() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-12")))
+}
+
+fn notification_13() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-13")))
+}
+
+fn notification_14() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-14")))
+}
+
+fn notification_15() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-15")))
+}
+
+fn notification_16() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-16")))
+}
+
+fn notification_17() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-17")))
+}
+
+fn notification_18() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-18")))
+}
+
+fn notification_19() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-19")))
+}
+
+fn notification_20() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-20")))
+}
+
+fn notification_21() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-21")))
+}
+
+fn notification_22() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-22")))
+}
+
+fn notification_23() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-23")))
+}
+
+fn notification_24() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-24")))
+}
+
+fn notification_25() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-25")))
+}
+
+fn notification_26() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-26")))
+}
+
+fn notification_27() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-27")))
+}
+
+fn notification_28() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-28")))
+}
+
+fn notification_29() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-29")))
+}
+
+fn notification_30() -> Element {
+    lazy_demo(|| Box::pin(notification_part("notification-30")))
+}
+
+#[wasm_split(notification, fallible)]
+fn notification_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "notification-01" => notification_01_view,
+        "notification-02" => notification_02_view,
+        "notification-03" => notification_03_view,
+        "notification-04" => notification_04_view,
+        "notification-05" => notification_05_view,
+        "notification-06" => notification_06_view,
+        "notification-07" => notification_07_view,
+        "notification-08" => notification_08_view,
+        "notification-09" => notification_09_view,
+        "notification-10" => notification_10_view,
+        "notification-11" => notification_11_view,
+        "notification-12" => notification_12_view,
+        "notification-13" => notification_13_view,
+        "notification-14" => notification_14_view,
+        "notification-15" => notification_15_view,
+        "notification-16" => notification_16_view,
+        "notification-17" => notification_17_view,
+        "notification-18" => notification_18_view,
+        "notification-19" => notification_19_view,
+        "notification-20" => notification_20_view,
+        "notification-21" => notification_21_view,
+        "notification-22" => notification_22_view,
+        "notification-23" => notification_23_view,
+        "notification-24" => notification_24_view,
+        "notification-25" => notification_25_view,
+        "notification-26" => notification_26_view,
+        "notification-27" => notification_27_view,
+        "notification-28" => notification_28_view,
+        "notification-29" => notification_29_view,
+        "notification-30" => notification_30_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn pagination_01() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-01")))
+}
+
+fn pagination_02() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-02")))
+}
+
+fn pagination_03() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-03")))
+}
+
+fn pagination_04() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-04")))
+}
+
+fn pagination_05() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-05")))
+}
+
+fn pagination_06() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-06")))
+}
+
+fn pagination_07() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-07")))
+}
+
+fn pagination_08() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-08")))
+}
+
+fn pagination_09() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-09")))
+}
+
+fn pagination_10() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-10")))
+}
+
+fn pagination_11() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-11")))
+}
+
+fn pagination_12() -> Element {
+    lazy_demo(|| Box::pin(pagination_part("pagination-12")))
+}
+
+#[wasm_split(pagination, fallible)]
+fn pagination_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "pagination-01" => pagination_01_view,
+        "pagination-02" => pagination_02_view,
+        "pagination-03" => pagination_03_view,
+        "pagination-04" => pagination_04_view,
+        "pagination-05" => pagination_05_view,
+        "pagination-06" => pagination_06_view,
+        "pagination-07" => pagination_07_view,
+        "pagination-08" => pagination_08_view,
+        "pagination-09" => pagination_09_view,
+        "pagination-10" => pagination_10_view,
+        "pagination-11" => pagination_11_view,
+        "pagination-12" => pagination_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn popover_01() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-01")))
+}
+
+fn popover_02() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-02")))
+}
+
+fn popover_03() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-03")))
+}
+
+fn popover_04() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-04")))
+}
+
+fn popover_05() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-05")))
+}
+
+fn popover_06() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-06")))
+}
+
+fn popover_07() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-07")))
+}
+
+fn popover_08() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-08")))
+}
+
+fn popover_09() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-09")))
+}
+
+fn popover_10() -> Element {
+    lazy_demo(|| Box::pin(popover_part("popover-10")))
+}
+
+#[wasm_split(popover, fallible)]
+fn popover_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "popover-01" => popover_01_view,
+        "popover-02" => popover_02_view,
+        "popover-03" => popover_03_view,
+        "popover-04" => popover_04_view,
+        "popover-05" => popover_05_view,
+        "popover-06" => popover_06_view,
+        "popover-07" => popover_07_view,
+        "popover-08" => popover_08_view,
+        "popover-09" => popover_09_view,
+        "popover-10" => popover_10_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn prompt_01() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-01")))
+}
+
+fn prompt_02() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-02")))
+}
+
+fn prompt_03() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-03")))
+}
+
+fn prompt_04() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-04")))
+}
+
+fn prompt_05() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-05")))
+}
+
+fn prompt_06() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-06")))
+}
+
+fn prompt_07() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-07")))
+}
+
+fn prompt_08() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-08")))
+}
+
+fn prompt_09() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-09")))
+}
+
+fn prompt_10() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-10")))
+}
+
+fn prompt_11() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-11")))
+}
+
+fn prompt_12() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-12")))
+}
+
+fn prompt_13() -> Element {
+    lazy_demo(|| Box::pin(prompt_part("prompt-13")))
+}
+
+#[wasm_split(prompt, fallible)]
+fn prompt_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "prompt-01" => prompt_01_view,
+        "prompt-02" => prompt_02_view,
+        "prompt-03" => prompt_03_view,
+        "prompt-04" => prompt_04_view,
+        "prompt-05" => prompt_05_view,
+        "prompt-06" => prompt_06_view,
+        "prompt-07" => prompt_07_view,
+        "prompt-08" => prompt_08_view,
+        "prompt-09" => prompt_09_view,
+        "prompt-10" => prompt_10_view,
+        "prompt-11" => prompt_11_view,
+        "prompt-12" => prompt_12_view,
+        "prompt-13" => prompt_13_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn radio_01() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-01")))
+}
+
+fn radio_02() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-02")))
+}
+
+fn radio_03() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-03")))
+}
+
+fn radio_04() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-04")))
+}
+
+fn radio_05() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-05")))
+}
+
+fn radio_06() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-06")))
+}
+
+fn radio_07() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-07")))
+}
+
+fn radio_08() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-08")))
+}
+
+fn radio_09() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-09")))
+}
+
+fn radio_10() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-10")))
+}
+
+fn radio_11() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-11")))
+}
+
+fn radio_12() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-12")))
+}
+
+fn radio_13() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-13")))
+}
+
+fn radio_14() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-14")))
+}
+
+fn radio_15() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-15")))
+}
+
+fn radio_16() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-16")))
+}
+
+fn radio_17() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-17")))
+}
+
+fn radio_18() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-18")))
+}
+
+fn radio_19() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-19")))
+}
+
+fn radio_20() -> Element {
+    lazy_demo(|| Box::pin(radio_part("radio-20")))
+}
+
+#[wasm_split(radio, fallible)]
+fn radio_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "radio-01" => radio_01_view,
+        "radio-02" => radio_02_view,
+        "radio-03" => radio_03_view,
+        "radio-04" => radio_04_view,
+        "radio-05" => radio_05_view,
+        "radio-06" => radio_06_view,
+        "radio-07" => radio_07_view,
+        "radio-08" => radio_08_view,
+        "radio-09" => radio_09_view,
+        "radio-10" => radio_10_view,
+        "radio-11" => radio_11_view,
+        "radio-12" => radio_12_view,
+        "radio-13" => radio_13_view,
+        "radio-14" => radio_14_view,
+        "radio-15" => radio_15_view,
+        "radio-16" => radio_16_view,
+        "radio-17" => radio_17_view,
+        "radio-18" => radio_18_view,
+        "radio-19" => radio_19_view,
+        "radio-20" => radio_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn review_01() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-01")))
+}
+
+fn review_02() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-02")))
+}
+
+fn review_03() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-03")))
+}
+
+fn review_04() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-04")))
+}
+
+fn review_05() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-05")))
+}
+
+fn review_06() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-06")))
+}
+
+fn review_07() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-07")))
+}
+
+fn review_08() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-08")))
+}
+
+fn review_09() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-09")))
+}
+
+fn review_10() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-10")))
+}
+
+fn review_11() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-11")))
+}
+
+fn review_12() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-12")))
+}
+
+fn review_13() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-13")))
+}
+
+fn review_14() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-14")))
+}
+
+fn review_15() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-15")))
+}
+
+fn review_16() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-16")))
+}
+
+fn review_17() -> Element {
+    lazy_demo(|| Box::pin(review_part("review-17")))
+}
+
+#[wasm_split(review, fallible)]
+fn review_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "review-01" => review_01_view,
+        "review-02" => review_02_view,
+        "review-03" => review_03_view,
+        "review-04" => review_04_view,
+        "review-05" => review_05_view,
+        "review-06" => review_06_view,
+        "review-07" => review_07_view,
+        "review-08" => review_08_view,
+        "review-09" => review_09_view,
+        "review-10" => review_10_view,
+        "review-11" => review_11_view,
+        "review-12" => review_12_view,
+        "review-13" => review_13_view,
+        "review-14" => review_14_view,
+        "review-15" => review_15_view,
+        "review-16" => review_16_view,
+        "review-17" => review_17_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn run_01() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-01")))
+}
+
+fn run_03() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-03")))
+}
+
+fn run_02() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-02")))
+}
+
+fn run_05() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-05")))
+}
+
+fn run_06() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-06")))
+}
+
+fn run_04() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-04")))
+}
+
+fn run_07() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-07")))
+}
+
+fn run_08() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-08")))
+}
+
+fn run_09() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-09")))
+}
+
+fn run_10() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-10")))
+}
+
+fn run_11() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-11")))
+}
+
+fn run_12() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-12")))
+}
+
+fn run_13() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-13")))
+}
+
+fn run_14() -> Element {
+    lazy_demo(|| Box::pin(run_part("run-14")))
+}
+
+#[wasm_split(run, fallible)]
+fn run_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "run-01" => run_01_view,
+        "run-03" => run_03_view,
+        "run-02" => run_02_view,
+        "run-05" => run_05_view,
+        "run-06" => run_06_view,
+        "run-04" => run_04_view,
+        "run-07" => run_07_view,
+        "run-08" => run_08_view,
+        "run-09" => run_09_view,
+        "run-10" => run_10_view,
+        "run-11" => run_11_view,
+        "run-12" => run_12_view,
+        "run-13" => run_13_view,
+        "run-14" => run_14_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn select_01() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-01")))
+}
+
+fn select_02() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-02")))
+}
+
+fn select_03() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-03")))
+}
+
+fn select_04() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-04")))
+}
+
+fn select_05() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-05")))
+}
+
+fn select_06() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-06")))
+}
+
+fn select_07() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-07")))
+}
+
+fn select_08() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-08")))
+}
+
+fn select_09() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-09")))
+}
+
+fn select_10() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-10")))
+}
+
+fn select_11() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-11")))
+}
+
+fn select_12() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-12")))
+}
+
+fn select_13() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-13")))
+}
+
+fn select_14() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-14")))
+}
+
+fn select_15() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-15")))
+}
+
+fn select_16() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-16")))
+}
+
+fn select_17() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-17")))
+}
+
+fn select_18() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-18")))
+}
+
+fn select_19() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-19")))
+}
+
+fn select_20() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-20")))
+}
+
+fn select_21() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-21")))
+}
+
+fn select_22() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-22")))
+}
+
+fn select_23() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-23")))
+}
+
+fn select_24() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-24")))
+}
+
+fn select_25() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-25")))
+}
+
+fn select_26() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-26")))
+}
+
+fn select_27() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-27")))
+}
+
+fn select_28() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-28")))
+}
+
+fn select_29() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-29")))
+}
+
+fn select_30() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-30")))
+}
+
+fn select_31() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-31")))
+}
+
+fn select_32() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-32")))
+}
+
+fn select_33() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-33")))
+}
+
+fn select_34() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-34")))
+}
+
+fn select_35() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-35")))
+}
+
+fn select_36() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-36")))
+}
+
+fn select_37() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-37")))
+}
+
+fn select_38() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-38")))
+}
+
+fn select_39() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-39")))
+}
+
+fn select_40() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-40")))
+}
+
+fn select_41() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-41")))
+}
+
+fn select_42() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-42")))
+}
+
+fn select_43() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-43")))
+}
+
+fn select_44() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-44")))
+}
+
+fn select_45() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-45")))
+}
+
+fn select_46() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-46")))
+}
+
+fn select_47() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-47")))
+}
+
+fn select_48() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-48")))
+}
+
+fn select_49() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-49")))
+}
+
+fn select_50() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-50")))
+}
+
+fn select_51() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-51")))
+}
+
+fn select_52() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-52")))
+}
+
+fn select_53() -> Element {
+    lazy_demo(|| Box::pin(select_part("select-53")))
+}
+
+#[wasm_split(select, fallible)]
+fn select_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "select-01" => select_01_view,
+        "select-02" => select_02_view,
+        "select-03" => select_03_view,
+        "select-04" => select_04_view,
+        "select-05" => select_05_view,
+        "select-06" => select_06_view,
+        "select-07" => select_07_view,
+        "select-08" => select_08_view,
+        "select-09" => select_09_view,
+        "select-10" => select_10_view,
+        "select-11" => select_11_view,
+        "select-12" => select_12_view,
+        "select-13" => select_13_view,
+        "select-14" => select_14_view,
+        "select-15" => select_15_view,
+        "select-16" => select_16_view,
+        "select-17" => select_17_view,
+        "select-18" => select_18_view,
+        "select-19" => select_19_view,
+        "select-20" => select_20_view,
+        "select-21" => select_21_view,
+        "select-22" => select_22_view,
+        "select-23" => select_23_view,
+        "select-24" => select_24_view,
+        "select-25" => select_25_view,
+        "select-26" => select_26_view,
+        "select-27" => select_27_view,
+        "select-28" => select_28_view,
+        "select-29" => select_29_view,
+        "select-30" => select_30_view,
+        "select-31" => select_31_view,
+        "select-32" => select_32_view,
+        "select-33" => select_33_view,
+        "select-34" => select_34_view,
+        "select-35" => select_35_view,
+        "select-36" => select_36_view,
+        "select-37" => select_37_view,
+        "select-38" => select_38_view,
+        "select-39" => select_39_view,
+        "select-40" => select_40_view,
+        "select-41" => select_41_view,
+        "select-42" => select_42_view,
+        "select-43" => select_43_view,
+        "select-44" => select_44_view,
+        "select-45" => select_45_view,
+        "select-46" => select_46_view,
+        "select-47" => select_47_view,
+        "select-48" => select_48_view,
+        "select-49" => select_49_view,
+        "select-50" => select_50_view,
+        "select-51" => select_51_view,
+        "select-52" => select_52_view,
+        "select-53" => select_53_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn slider_01() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-01")))
+}
+
+fn slider_02() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-02")))
+}
+
+fn slider_03() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-03")))
+}
+
+fn slider_04() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-04")))
+}
+
+fn slider_05() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-05")))
+}
+
+fn slider_06() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-06")))
+}
+
+fn slider_07() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-07")))
+}
+
+fn slider_08() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-08")))
+}
+
+fn slider_09() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-09")))
+}
+
+fn slider_10() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-10")))
+}
+
+fn slider_11() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-11")))
+}
+
+fn slider_12() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-12")))
+}
+
+fn slider_13() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-13")))
+}
+
+fn slider_14() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-14")))
+}
+
+fn slider_15() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-15")))
+}
+
+fn slider_16() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-16")))
+}
+
+fn slider_17() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-17")))
+}
+
+fn slider_18() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-18")))
+}
+
+fn slider_19() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-19")))
+}
+
+fn slider_20() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-20")))
+}
+
+fn slider_21() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-21")))
+}
+
+fn slider_22() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-22")))
+}
+
+fn slider_23() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-23")))
+}
+
+fn slider_24() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-24")))
+}
+
+fn slider_25() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-25")))
+}
+
+fn slider_26() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-26")))
+}
+
+fn slider_27() -> Element {
+    lazy_demo(|| Box::pin(slider_part("slider-27")))
+}
+
+#[wasm_split(slider, fallible)]
+fn slider_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "slider-01" => slider_01_view,
+        "slider-02" => slider_02_view,
+        "slider-03" => slider_03_view,
+        "slider-04" => slider_04_view,
+        "slider-05" => slider_05_view,
+        "slider-06" => slider_06_view,
+        "slider-07" => slider_07_view,
+        "slider-08" => slider_08_view,
+        "slider-09" => slider_09_view,
+        "slider-10" => slider_10_view,
+        "slider-11" => slider_11_view,
+        "slider-12" => slider_12_view,
+        "slider-13" => slider_13_view,
+        "slider-14" => slider_14_view,
+        "slider-15" => slider_15_view,
+        "slider-16" => slider_16_view,
+        "slider-17" => slider_17_view,
+        "slider-18" => slider_18_view,
+        "slider-19" => slider_19_view,
+        "slider-20" => slider_20_view,
+        "slider-21" => slider_21_view,
+        "slider-22" => slider_22_view,
+        "slider-23" => slider_23_view,
+        "slider-24" => slider_24_view,
+        "slider-25" => slider_25_view,
+        "slider-26" => slider_26_view,
+        "slider-27" => slider_27_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn stepper_01() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-01")))
+}
+
+fn stepper_02() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-02")))
+}
+
+fn stepper_03() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-03")))
+}
+
+fn stepper_04() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-04")))
+}
+
+fn stepper_05() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-05")))
+}
+
+fn stepper_06() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-06")))
+}
+
+fn stepper_07() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-07")))
+}
+
+fn stepper_08() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-08")))
+}
+
+fn stepper_09() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-09")))
+}
+
+fn stepper_10() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-10")))
+}
+
+fn stepper_11() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-11")))
+}
+
+fn stepper_12() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-12")))
+}
+
+fn stepper_13() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-13")))
+}
+
+fn stepper_14() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-14")))
+}
+
+fn stepper_15() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-15")))
+}
+
+fn stepper_16() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-16")))
+}
+
+fn stepper_17() -> Element {
+    lazy_demo(|| Box::pin(stepper_part("stepper-17")))
+}
+
+#[wasm_split(stepper, fallible)]
+fn stepper_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "stepper-01" => stepper_01_view,
+        "stepper-02" => stepper_02_view,
+        "stepper-03" => stepper_03_view,
+        "stepper-04" => stepper_04_view,
+        "stepper-05" => stepper_05_view,
+        "stepper-06" => stepper_06_view,
+        "stepper-07" => stepper_07_view,
+        "stepper-08" => stepper_08_view,
+        "stepper-09" => stepper_09_view,
+        "stepper-10" => stepper_10_view,
+        "stepper-11" => stepper_11_view,
+        "stepper-12" => stepper_12_view,
+        "stepper-13" => stepper_13_view,
+        "stepper-14" => stepper_14_view,
+        "stepper-15" => stepper_15_view,
+        "stepper-16" => stepper_16_view,
+        "stepper-17" => stepper_17_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn subtask_01() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-01")))
+}
+
+fn subtask_02() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-02")))
+}
+
+fn subtask_03() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-03")))
+}
+
+fn subtask_04() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-04")))
+}
+
+fn subtask_05() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-05")))
+}
+
+fn subtask_06() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-06")))
+}
+
+fn subtask_07() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-07")))
+}
+
+fn subtask_08() -> Element {
+    lazy_demo(|| Box::pin(subtask_part("subtask-08")))
+}
+
+#[wasm_split(subtask, fallible)]
+fn subtask_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "subtask-01" => subtask_01_view,
+        "subtask-02" => subtask_02_view,
+        "subtask-03" => subtask_03_view,
+        "subtask-04" => subtask_04_view,
+        "subtask-05" => subtask_05_view,
+        "subtask-06" => subtask_06_view,
+        "subtask-07" => subtask_07_view,
+        "subtask-08" => subtask_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn switch_01() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-01")))
+}
+
+fn switch_02() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-02")))
+}
+
+fn switch_03() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-03")))
+}
+
+fn switch_04() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-04")))
+}
+
+fn switch_05() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-05")))
+}
+
+fn switch_06() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-06")))
+}
+
+fn switch_07() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-07")))
+}
+
+fn switch_08() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-08")))
+}
+
+fn switch_09() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-09")))
+}
+
+fn switch_10() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-10")))
+}
+
+fn switch_11() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-11")))
+}
+
+fn switch_12() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-12")))
+}
+
+fn switch_13() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-13")))
+}
+
+fn switch_14() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-14")))
+}
+
+fn switch_15() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-15")))
+}
+
+fn switch_16() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-16")))
+}
+
+fn switch_17() -> Element {
+    lazy_demo(|| Box::pin(switch_part("switch-17")))
+}
+
+#[wasm_split(switch, fallible)]
+fn switch_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "switch-01" => switch_01_view,
+        "switch-02" => switch_02_view,
+        "switch-03" => switch_03_view,
+        "switch-04" => switch_04_view,
+        "switch-05" => switch_05_view,
+        "switch-06" => switch_06_view,
+        "switch-07" => switch_07_view,
+        "switch-08" => switch_08_view,
+        "switch-09" => switch_09_view,
+        "switch-10" => switch_10_view,
+        "switch-11" => switch_11_view,
+        "switch-12" => switch_12_view,
+        "switch-13" => switch_13_view,
+        "switch-14" => switch_14_view,
+        "switch-15" => switch_15_view,
+        "switch-16" => switch_16_view,
+        "switch-17" => switch_17_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn table_01() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-01")))
+}
+
+fn table_02() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-02")))
+}
+
+fn table_03() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-03")))
+}
+
+fn table_04() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-04")))
+}
+
+fn table_05() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-05")))
+}
+
+fn table_06() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-06")))
+}
+
+fn table_07() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-07")))
+}
+
+fn table_08() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-08")))
+}
+
+fn table_09() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-09")))
+}
+
+fn table_10() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-10")))
+}
+
+fn table_11() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-11")))
+}
+
+fn table_12() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-12")))
+}
+
+fn table_13() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-13")))
+}
+
+fn table_14() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-14")))
+}
+
+fn table_15() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-15")))
+}
+
+fn table_16() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-16")))
+}
+
+fn table_17() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-17")))
+}
+
+fn table_18() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-18")))
+}
+
+fn table_19() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-19")))
+}
+
+fn table_20() -> Element {
+    lazy_demo(|| Box::pin(table_part("table-20")))
+}
+
+#[wasm_split(table, fallible)]
+fn table_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "table-01" => table_01_view,
+        "table-02" => table_02_view,
+        "table-03" => table_03_view,
+        "table-04" => table_04_view,
+        "table-05" => table_05_view,
+        "table-06" => table_06_view,
+        "table-07" => table_07_view,
+        "table-08" => table_08_view,
+        "table-09" => table_09_view,
+        "table-10" => table_10_view,
+        "table-11" => table_11_view,
+        "table-12" => table_12_view,
+        "table-13" => table_13_view,
+        "table-14" => table_14_view,
+        "table-15" => table_15_view,
+        "table-16" => table_16_view,
+        "table-17" => table_17_view,
+        "table-18" => table_18_view,
+        "table-19" => table_19_view,
+        "table-20" => table_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn tabs_01() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-01")))
+}
+
+fn tabs_02() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-02")))
+}
+
+fn tabs_03() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-03")))
+}
+
+fn tabs_04() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-04")))
+}
+
+fn tabs_05() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-05")))
+}
+
+fn tabs_06() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-06")))
+}
+
+fn tabs_07() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-07")))
+}
+
+fn tabs_08() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-08")))
+}
+
+fn tabs_09() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-09")))
+}
+
+fn tabs_10() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-10")))
+}
+
+fn tabs_11() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-11")))
+}
+
+fn tabs_12() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-12")))
+}
+
+fn tabs_13() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-13")))
+}
+
+fn tabs_14() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-14")))
+}
+
+fn tabs_15() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-15")))
+}
+
+fn tabs_16() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-16")))
+}
+
+fn tabs_17() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-17")))
+}
+
+fn tabs_18() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-18")))
+}
+
+fn tabs_19() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-19")))
+}
+
+fn tabs_20() -> Element {
+    lazy_demo(|| Box::pin(tabs_part("tabs-20")))
+}
+
+#[wasm_split(tabs, fallible)]
+fn tabs_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "tabs-01" => tabs_01_view,
+        "tabs-02" => tabs_02_view,
+        "tabs-03" => tabs_03_view,
+        "tabs-04" => tabs_04_view,
+        "tabs-05" => tabs_05_view,
+        "tabs-06" => tabs_06_view,
+        "tabs-07" => tabs_07_view,
+        "tabs-08" => tabs_08_view,
+        "tabs-09" => tabs_09_view,
+        "tabs-10" => tabs_10_view,
+        "tabs-11" => tabs_11_view,
+        "tabs-12" => tabs_12_view,
+        "tabs-13" => tabs_13_view,
+        "tabs-14" => tabs_14_view,
+        "tabs-15" => tabs_15_view,
+        "tabs-16" => tabs_16_view,
+        "tabs-17" => tabs_17_view,
+        "tabs-18" => tabs_18_view,
+        "tabs-19" => tabs_19_view,
+        "tabs-20" => tabs_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn teams_01() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-01")))
+}
+
+fn teams_02() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-02")))
+}
+
+fn teams_03() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-03")))
+}
+
+fn teams_04() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-04")))
+}
+
+fn teams_05() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-05")))
+}
+
+fn teams_06() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-06")))
+}
+
+fn teams_07() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-07")))
+}
+
+fn teams_08() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-08")))
+}
+
+fn teams_09() -> Element {
+    lazy_demo(|| Box::pin(teams_part("teams-09")))
+}
+
+#[wasm_split(teams, fallible)]
+fn teams_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "teams-01" => teams_01_view,
+        "teams-02" => teams_02_view,
+        "teams-03" => teams_03_view,
+        "teams-04" => teams_04_view,
+        "teams-05" => teams_05_view,
+        "teams-06" => teams_06_view,
+        "teams-07" => teams_07_view,
+        "teams-08" => teams_08_view,
+        "teams-09" => teams_09_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_effect_01() -> Element {
+    lazy_demo(|| Box::pin(text_effect_part("text-effect-01")))
+}
+
+fn text_effect_02() -> Element {
+    lazy_demo(|| Box::pin(text_effect_part("text-effect-02")))
+}
+
+fn text_effect_03() -> Element {
+    lazy_demo(|| Box::pin(text_effect_part("text-effect-03")))
+}
+
+fn text_effect_04() -> Element {
+    lazy_demo(|| Box::pin(text_effect_part("text-effect-04")))
+}
+
+fn text_effect_05() -> Element {
+    lazy_demo(|| Box::pin(text_effect_part("text-effect-05")))
+}
+
+fn text_effect_06() -> Element {
+    lazy_demo(|| Box::pin(text_effect_part("text-effect-06")))
+}
+
+#[wasm_split(text_effect, fallible)]
+fn text_effect_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-effect-01" => text_effect_01_view,
+        "text-effect-02" => text_effect_02_view,
+        "text-effect-03" => text_effect_03_view,
+        "text-effect-04" => text_effect_04_view,
+        "text-effect-05" => text_effect_05_view,
+        "text-effect-06" => text_effect_06_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn textarea_01() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-01")))
+}
+
+fn textarea_02() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-02")))
+}
+
+fn textarea_03() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-03")))
+}
+
+fn textarea_04() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-04")))
+}
+
+fn textarea_05() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-05")))
+}
+
+fn textarea_06() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-06")))
+}
+
+fn textarea_07() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-07")))
+}
+
+fn textarea_08() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-08")))
+}
+
+fn textarea_09() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-09")))
+}
+
+fn textarea_10() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-10")))
+}
+
+fn textarea_11() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-11")))
+}
+
+fn textarea_12() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-12")))
+}
+
+fn textarea_13() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-13")))
+}
+
+fn textarea_14() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-14")))
+}
+
+fn textarea_15() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-15")))
+}
+
+fn textarea_16() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-16")))
+}
+
+fn textarea_17() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-17")))
+}
+
+fn textarea_18() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-18")))
+}
+
+fn textarea_19() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-19")))
+}
+
+fn textarea_20() -> Element {
+    lazy_demo(|| Box::pin(textarea_part("textarea-20")))
+}
+
+#[wasm_split(textarea, fallible)]
+fn textarea_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "textarea-01" => textarea_01_view,
+        "textarea-02" => textarea_02_view,
+        "textarea-03" => textarea_03_view,
+        "textarea-04" => textarea_04_view,
+        "textarea-05" => textarea_05_view,
+        "textarea-06" => textarea_06_view,
+        "textarea-07" => textarea_07_view,
+        "textarea-08" => textarea_08_view,
+        "textarea-09" => textarea_09_view,
+        "textarea-10" => textarea_10_view,
+        "textarea-11" => textarea_11_view,
+        "textarea-12" => textarea_12_view,
+        "textarea-13" => textarea_13_view,
+        "textarea-14" => textarea_14_view,
+        "textarea-15" => textarea_15_view,
+        "textarea-16" => textarea_16_view,
+        "textarea-17" => textarea_17_view,
+        "textarea-18" => textarea_18_view,
+        "textarea-19" => textarea_19_view,
+        "textarea-20" => textarea_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn timeline_01() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-01")))
+}
+
+fn timeline_02() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-02")))
+}
+
+fn timeline_03() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-03")))
+}
+
+fn timeline_04() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-04")))
+}
+
+fn timeline_05() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-05")))
+}
+
+fn timeline_06() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-06")))
+}
+
+fn timeline_07() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-07")))
+}
+
+fn timeline_08() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-08")))
+}
+
+fn timeline_09() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-09")))
+}
+
+fn timeline_10() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-10")))
+}
+
+fn timeline_11() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-11")))
+}
+
+fn timeline_12() -> Element {
+    lazy_demo(|| Box::pin(timeline_part("timeline-12")))
+}
+
+#[wasm_split(timeline, fallible)]
+fn timeline_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "timeline-01" => timeline_01_view,
+        "timeline-02" => timeline_02_view,
+        "timeline-03" => timeline_03_view,
+        "timeline-04" => timeline_04_view,
+        "timeline-05" => timeline_05_view,
+        "timeline-06" => timeline_06_view,
+        "timeline-07" => timeline_07_view,
+        "timeline-08" => timeline_08_view,
+        "timeline-09" => timeline_09_view,
+        "timeline-10" => timeline_10_view,
+        "timeline-11" => timeline_11_view,
+        "timeline-12" => timeline_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn tooltip_01() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-01")))
+}
+
+fn tooltip_02() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-02")))
+}
+
+fn tooltip_03() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-03")))
+}
+
+fn tooltip_04() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-04")))
+}
+
+fn tooltip_05() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-05")))
+}
+
+fn tooltip_06() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-06")))
+}
+
+fn tooltip_07() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-07")))
+}
+
+fn tooltip_08() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-08")))
+}
+
+fn tooltip_09() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-09")))
+}
+
+fn tooltip_10() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-10")))
+}
+
+fn tooltip_11() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-11")))
+}
+
+fn tooltip_12() -> Element {
+    lazy_demo(|| Box::pin(tooltip_part("tooltip-12")))
+}
+
+#[wasm_split(tooltip, fallible)]
+fn tooltip_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "tooltip-01" => tooltip_01_view,
+        "tooltip-02" => tooltip_02_view,
+        "tooltip-03" => tooltip_03_view,
+        "tooltip-04" => tooltip_04_view,
+        "tooltip-05" => tooltip_05_view,
+        "tooltip-06" => tooltip_06_view,
+        "tooltip-07" => tooltip_07_view,
+        "tooltip-08" => tooltip_08_view,
+        "tooltip-09" => tooltip_09_view,
+        "tooltip-10" => tooltip_10_view,
+        "tooltip-11" => tooltip_11_view,
+        "tooltip-12" => tooltip_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn tree_01() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-01")))
+}
+
+fn tree_02() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-02")))
+}
+
+fn tree_03() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-03")))
+}
+
+fn tree_04() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-04")))
+}
+
+fn tree_05() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-05")))
+}
+
+fn tree_06() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-06")))
+}
+
+fn tree_07() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-07")))
+}
+
+fn tree_08() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-08")))
+}
+
+fn tree_09() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-09")))
+}
+
+fn tree_10() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-10")))
+}
+
+fn tree_11() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-11")))
+}
+
+fn tree_12() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-12")))
+}
+
+fn tree_13() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-13")))
+}
+
+fn tree_14() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-14")))
+}
+
+fn tree_15() -> Element {
+    lazy_demo(|| Box::pin(tree_part("tree-15")))
+}
+
+#[wasm_split(tree, fallible)]
+fn tree_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "tree-01" => tree_01_view,
+        "tree-02" => tree_02_view,
+        "tree-03" => tree_03_view,
+        "tree-04" => tree_04_view,
+        "tree-05" => tree_05_view,
+        "tree-06" => tree_06_view,
+        "tree-07" => tree_07_view,
+        "tree-08" => tree_08_view,
+        "tree-09" => tree_09_view,
+        "tree-10" => tree_10_view,
+        "tree-11" => tree_11_view,
+        "tree-12" => tree_12_view,
+        "tree-13" => tree_13_view,
+        "tree-14" => tree_14_view,
+        "tree-15" => tree_15_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn voice_01() -> Element {
+    lazy_demo(|| Box::pin(voice_part("voice-01")))
+}
+
+fn voice_02() -> Element {
+    lazy_demo(|| Box::pin(voice_part("voice-02")))
+}
+
+fn voice_03() -> Element {
+    lazy_demo(|| Box::pin(voice_part("voice-03")))
+}
+
+fn voice_04() -> Element {
+    lazy_demo(|| Box::pin(voice_part("voice-04")))
+}
+
+fn voice_05() -> Element {
+    lazy_demo(|| Box::pin(voice_part("voice-05")))
+}
+
+#[wasm_split(voice, fallible)]
+fn voice_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "voice-01" => voice_01_view,
+        "voice-02" => voice_02_view,
+        "voice-03" => voice_03_view,
+        "voice-04" => voice_04_view,
+        "voice-05" => voice_05_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn ai_studio_01() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-01")))
+}
+
+fn ai_studio_02() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-02")))
+}
+
+fn ai_studio_03() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-03")))
+}
+
+fn ai_studio_04() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-04")))
+}
+
+fn ai_studio_05() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-05")))
+}
+
+fn ai_studio_06() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-06")))
+}
+
+fn ai_studio_07() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-07")))
+}
+
+fn ai_studio_08() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-08")))
+}
+
+fn ai_studio_09() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-09")))
+}
+
+fn ai_studio_10() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-10")))
+}
+
+fn ai_studio_11() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-11")))
+}
+
+fn ai_studio_12() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-12")))
+}
+
+fn ai_studio_13() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-13")))
+}
+
+fn ai_studio_14() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-14")))
+}
+
+fn ai_studio_15() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-15")))
+}
+
+fn ai_studio_16() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-16")))
+}
+
+fn ai_studio_17() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-17")))
+}
+
+fn ai_studio_18() -> Element {
+    lazy_demo(|| Box::pin(ai_studio_part("ai-studio-18")))
+}
+
+#[wasm_split(ai_studio, fallible)]
+fn ai_studio_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "ai-studio-01" => ai_studio_01_view,
+        "ai-studio-02" => ai_studio_02_view,
+        "ai-studio-03" => ai_studio_03_view,
+        "ai-studio-04" => ai_studio_04_view,
+        "ai-studio-05" => ai_studio_05_view,
+        "ai-studio-06" => ai_studio_06_view,
+        "ai-studio-07" => ai_studio_07_view,
+        "ai-studio-08" => ai_studio_08_view,
+        "ai-studio-09" => ai_studio_09_view,
+        "ai-studio-10" => ai_studio_10_view,
+        "ai-studio-11" => ai_studio_11_view,
+        "ai-studio-12" => ai_studio_12_view,
+        "ai-studio-13" => ai_studio_13_view,
+        "ai-studio-14" => ai_studio_14_view,
+        "ai-studio-15" => ai_studio_15_view,
+        "ai-studio-16" => ai_studio_16_view,
+        "ai-studio-17" => ai_studio_17_view,
+        "ai-studio-18" => ai_studio_18_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn assistant_01() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-01")))
+}
+
+fn assistant_02() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-02")))
+}
+
+fn assistant_03() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-03")))
+}
+
+fn assistant_04() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-04")))
+}
+
+fn assistant_05() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-05")))
+}
+
+fn assistant_06() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-06")))
+}
+
+fn assistant_07() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-07")))
+}
+
+fn assistant_08() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-08")))
+}
+
+fn assistant_09() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-09")))
+}
+
+fn assistant_10() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-10")))
+}
+
+fn assistant_11() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-11")))
+}
+
+fn assistant_12() -> Element {
+    lazy_demo(|| Box::pin(assistant_part("assistant-12")))
+}
+
+#[wasm_split(assistant, fallible)]
+fn assistant_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "assistant-01" => assistant_01_view,
+        "assistant-02" => assistant_02_view,
+        "assistant-03" => assistant_03_view,
+        "assistant-04" => assistant_04_view,
+        "assistant-05" => assistant_05_view,
+        "assistant-06" => assistant_06_view,
+        "assistant-07" => assistant_07_view,
+        "assistant-08" => assistant_08_view,
+        "assistant-09" => assistant_09_view,
+        "assistant-10" => assistant_10_view,
+        "assistant-11" => assistant_11_view,
+        "assistant-12" => assistant_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn audio_player_01() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-01")))
+}
+
+fn audio_player_02() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-02")))
+}
+
+fn audio_player_03() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-03")))
+}
+
+fn audio_player_04() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-04")))
+}
+
+fn audio_player_05() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-05")))
+}
+
+fn audio_player_06() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-06")))
+}
+
+fn audio_player_07() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-07")))
+}
+
+fn audio_player_08() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-08")))
+}
+
+fn audio_player_09() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-09")))
+}
+
+fn audio_player_10() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-10")))
+}
+
+fn audio_player_11() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-11")))
+}
+
+fn audio_player_12() -> Element {
+    lazy_demo(|| Box::pin(audio_player_part("audio-player-12")))
+}
+
+#[wasm_split(audio_player, fallible)]
+fn audio_player_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "audio-player-01" => audio_player_01_view,
+        "audio-player-02" => audio_player_02_view,
+        "audio-player-03" => audio_player_03_view,
+        "audio-player-04" => audio_player_04_view,
+        "audio-player-05" => audio_player_05_view,
+        "audio-player-06" => audio_player_06_view,
+        "audio-player-07" => audio_player_07_view,
+        "audio-player-08" => audio_player_08_view,
+        "audio-player-09" => audio_player_09_view,
+        "audio-player-10" => audio_player_10_view,
+        "audio-player-11" => audio_player_11_view,
+        "audio-player-12" => audio_player_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn auth_kit_01() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-01")))
+}
+
+fn auth_kit_02() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-02")))
+}
+
+fn auth_kit_03() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-03")))
+}
+
+fn auth_kit_04() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-04")))
+}
+
+fn auth_kit_05() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-05")))
+}
+
+fn auth_kit_06() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-06")))
+}
+
+fn auth_kit_07() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-07")))
+}
+
+fn auth_kit_08() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-08")))
+}
+
+fn auth_kit_09() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-09")))
+}
+
+fn auth_kit_10() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-10")))
+}
+
+fn auth_kit_11() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-11")))
+}
+
+fn auth_kit_12() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-12")))
+}
+
+fn auth_kit_13() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-13")))
+}
+
+fn auth_kit_14() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-14")))
+}
+
+fn auth_kit_15() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-15")))
+}
+
+fn auth_kit_16() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-16")))
+}
+
+fn auth_kit_17() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-17")))
+}
+
+fn auth_kit_18() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-18")))
+}
+
+fn auth_kit_19() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-19")))
+}
+
+fn auth_kit_20() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-20")))
+}
+
+fn auth_kit_21() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-21")))
+}
+
+fn auth_kit_22() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-22")))
+}
+
+fn auth_kit_23() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-23")))
+}
+
+fn auth_kit_24() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-24")))
+}
+
+fn auth_kit_25() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-25")))
+}
+
+fn auth_kit_26() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-26")))
+}
+
+fn auth_kit_27() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-27")))
+}
+
+fn auth_kit_28() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-28")))
+}
+
+fn auth_kit_29() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-29")))
+}
+
+fn auth_kit_30() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-30")))
+}
+
+fn auth_kit_31() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-31")))
+}
+
+fn auth_kit_32() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-32")))
+}
+
+fn auth_kit_33() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-33")))
+}
+
+fn auth_kit_34() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-34")))
+}
+
+fn auth_kit_35() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-35")))
+}
+
+fn auth_kit_36() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-36")))
+}
+
+fn auth_kit_37() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-37")))
+}
+
+fn auth_kit_38() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-38")))
+}
+
+fn auth_kit_39() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-39")))
+}
+
+fn auth_kit_40() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-40")))
+}
+
+fn auth_kit_41() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-41")))
+}
+
+fn auth_kit_42() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-42")))
+}
+
+fn auth_kit_43() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-43")))
+}
+
+fn auth_kit_44() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-44")))
+}
+
+fn auth_kit_45() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-45")))
+}
+
+fn auth_kit_46() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-46")))
+}
+
+fn auth_kit_47() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-47")))
+}
+
+fn auth_kit_48() -> Element {
+    lazy_demo(|| Box::pin(auth_kit_part("auth-kit-48")))
+}
+
+#[wasm_split(auth_kit, fallible)]
+fn auth_kit_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "auth-kit-01" => auth_kit_01_view,
+        "auth-kit-02" => auth_kit_02_view,
+        "auth-kit-03" => auth_kit_03_view,
+        "auth-kit-04" => auth_kit_04_view,
+        "auth-kit-05" => auth_kit_05_view,
+        "auth-kit-06" => auth_kit_06_view,
+        "auth-kit-07" => auth_kit_07_view,
+        "auth-kit-08" => auth_kit_08_view,
+        "auth-kit-09" => auth_kit_09_view,
+        "auth-kit-10" => auth_kit_10_view,
+        "auth-kit-11" => auth_kit_11_view,
+        "auth-kit-12" => auth_kit_12_view,
+        "auth-kit-13" => auth_kit_13_view,
+        "auth-kit-14" => auth_kit_14_view,
+        "auth-kit-15" => auth_kit_15_view,
+        "auth-kit-16" => auth_kit_16_view,
+        "auth-kit-17" => auth_kit_17_view,
+        "auth-kit-18" => auth_kit_18_view,
+        "auth-kit-19" => auth_kit_19_view,
+        "auth-kit-20" => auth_kit_20_view,
+        "auth-kit-21" => auth_kit_21_view,
+        "auth-kit-22" => auth_kit_22_view,
+        "auth-kit-23" => auth_kit_23_view,
+        "auth-kit-24" => auth_kit_24_view,
+        "auth-kit-25" => auth_kit_25_view,
+        "auth-kit-26" => auth_kit_26_view,
+        "auth-kit-27" => auth_kit_27_view,
+        "auth-kit-28" => auth_kit_28_view,
+        "auth-kit-29" => auth_kit_29_view,
+        "auth-kit-30" => auth_kit_30_view,
+        "auth-kit-31" => auth_kit_31_view,
+        "auth-kit-32" => auth_kit_32_view,
+        "auth-kit-33" => auth_kit_33_view,
+        "auth-kit-34" => auth_kit_34_view,
+        "auth-kit-35" => auth_kit_35_view,
+        "auth-kit-36" => auth_kit_36_view,
+        "auth-kit-37" => auth_kit_37_view,
+        "auth-kit-38" => auth_kit_38_view,
+        "auth-kit-39" => auth_kit_39_view,
+        "auth-kit-40" => auth_kit_40_view,
+        "auth-kit-41" => auth_kit_41_view,
+        "auth-kit-42" => auth_kit_42_view,
+        "auth-kit-43" => auth_kit_43_view,
+        "auth-kit-44" => auth_kit_44_view,
+        "auth-kit-45" => auth_kit_45_view,
+        "auth-kit-46" => auth_kit_46_view,
+        "auth-kit-47" => auth_kit_47_view,
+        "auth-kit-48" => auth_kit_48_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn avatar_generator_01() -> Element {
+    lazy_demo(|| Box::pin(avatar_generator_part("avatar-generator-01")))
+}
+
+fn avatar_generator_02() -> Element {
+    lazy_demo(|| Box::pin(avatar_generator_part("avatar-generator-02")))
+}
+
+fn avatar_generator_03() -> Element {
+    lazy_demo(|| Box::pin(avatar_generator_part("avatar-generator-03")))
+}
+
+fn avatar_generator_04() -> Element {
+    lazy_demo(|| Box::pin(avatar_generator_part("avatar-generator-04")))
+}
+
+fn avatar_generator_05() -> Element {
+    lazy_demo(|| Box::pin(avatar_generator_part("avatar-generator-05")))
+}
+
+fn avatar_generator_06() -> Element {
+    lazy_demo(|| Box::pin(avatar_generator_part("avatar-generator-06")))
+}
+
+#[wasm_split(avatar_generator, fallible)]
+fn avatar_generator_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "avatar-generator-01" => avatar_generator_01_view,
+        "avatar-generator-02" => avatar_generator_02_view,
+        "avatar-generator-03" => avatar_generator_03_view,
+        "avatar-generator-04" => avatar_generator_04_view,
+        "avatar-generator-05" => avatar_generator_05_view,
+        "avatar-generator-06" => avatar_generator_06_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn carousel_01() -> Element {
+    lazy_demo(|| Box::pin(carousel_part("carousel-01")))
+}
+
+fn carousel_02() -> Element {
+    lazy_demo(|| Box::pin(carousel_part("carousel-02")))
+}
+
+fn carousel_03() -> Element {
+    lazy_demo(|| Box::pin(carousel_part("carousel-03")))
+}
+
+fn carousel_04() -> Element {
+    lazy_demo(|| Box::pin(carousel_part("carousel-04")))
+}
+
+#[wasm_split(carousel, fallible)]
+fn carousel_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "carousel-01" => carousel_01_view,
+        "carousel-02" => carousel_02_view,
+        "carousel-03" => carousel_03_view,
+        "carousel-04" => carousel_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn cascader_01() -> Element {
+    lazy_demo(|| Box::pin(cascader_part("cascader-01")))
+}
+
+fn cascader_02() -> Element {
+    lazy_demo(|| Box::pin(cascader_part("cascader-02")))
+}
+
+fn cascader_03() -> Element {
+    lazy_demo(|| Box::pin(cascader_part("cascader-03")))
+}
+
+fn cascader_04() -> Element {
+    lazy_demo(|| Box::pin(cascader_part("cascader-04")))
+}
+
+#[wasm_split(cascader, fallible)]
+fn cascader_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "cascader-01" => cascader_01_view,
+        "cascader-02" => cascader_02_view,
+        "cascader-03" => cascader_03_view,
+        "cascader-04" => cascader_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn color_picker_01() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-01")))
+}
+
+fn color_picker_02() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-02")))
+}
+
+fn color_picker_03() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-03")))
+}
+
+fn color_picker_04() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-04")))
+}
+
+fn color_picker_05() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-05")))
+}
+
+fn color_picker_06() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-06")))
+}
+
+fn color_picker_07() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-07")))
+}
+
+fn color_picker_08() -> Element {
+    lazy_demo(|| Box::pin(color_picker_part("color-picker-08")))
+}
+
+#[wasm_split(color_picker, fallible)]
+fn color_picker_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "color-picker-01" => color_picker_01_view,
+        "color-picker-02" => color_picker_02_view,
+        "color-picker-03" => color_picker_03_view,
+        "color-picker-04" => color_picker_04_view,
+        "color-picker-05" => color_picker_05_view,
+        "color-picker-06" => color_picker_06_view,
+        "color-picker-07" => color_picker_07_view,
+        "color-picker-08" => color_picker_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn command_palette_01() -> Element {
+    lazy_demo(|| Box::pin(command_palette_part("command-palette-01")))
+}
+
+fn command_palette_02() -> Element {
+    lazy_demo(|| Box::pin(command_palette_part("command-palette-02")))
+}
+
+fn command_palette_03() -> Element {
+    lazy_demo(|| Box::pin(command_palette_part("command-palette-03")))
+}
+
+fn command_palette_04() -> Element {
+    lazy_demo(|| Box::pin(command_palette_part("command-palette-04")))
+}
+
+fn command_palette_05() -> Element {
+    lazy_demo(|| Box::pin(command_palette_part("command-palette-05")))
+}
+
+fn command_palette_06() -> Element {
+    lazy_demo(|| Box::pin(command_palette_part("command-palette-06")))
+}
+
+#[wasm_split(command_palette, fallible)]
+fn command_palette_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "command-palette-01" => command_palette_01_view,
+        "command-palette-02" => command_palette_02_view,
+        "command-palette-03" => command_palette_03_view,
+        "command-palette-04" => command_palette_04_view,
+        "command-palette-05" => command_palette_05_view,
+        "command-palette-06" => command_palette_06_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn context_menu_01() -> Element {
+    lazy_demo(|| Box::pin(context_menu_part("context-menu-01")))
+}
+
+fn context_menu_02() -> Element {
+    lazy_demo(|| Box::pin(context_menu_part("context-menu-02")))
+}
+
+fn context_menu_03() -> Element {
+    lazy_demo(|| Box::pin(context_menu_part("context-menu-03")))
+}
+
+fn context_menu_04() -> Element {
+    lazy_demo(|| Box::pin(context_menu_part("context-menu-04")))
+}
+
+#[wasm_split(context_menu, fallible)]
+fn context_menu_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "context-menu-01" => context_menu_01_view,
+        "context-menu-02" => context_menu_02_view,
+        "context-menu-03" => context_menu_03_view,
+        "context-menu-04" => context_menu_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn crypto_01() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-01")))
+}
+
+fn crypto_02() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-02")))
+}
+
+fn crypto_03() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-03")))
+}
+
+fn crypto_04() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-04")))
+}
+
+fn crypto_05() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-05")))
+}
+
+fn crypto_06() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-06")))
+}
+
+fn crypto_07() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-07")))
+}
+
+fn crypto_08() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-08")))
+}
+
+fn crypto_09() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-09")))
+}
+
+fn crypto_10() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-10")))
+}
+
+fn crypto_11() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-11")))
+}
+
+fn crypto_12() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-12")))
+}
+
+fn crypto_13() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-13")))
+}
+
+fn crypto_14() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-14")))
+}
+
+fn crypto_15() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-15")))
+}
+
+fn crypto_16() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-16")))
+}
+
+fn crypto_17() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-17")))
+}
+
+fn crypto_18() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-18")))
+}
+
+fn crypto_19() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-19")))
+}
+
+fn crypto_20() -> Element {
+    lazy_demo(|| Box::pin(crypto_part("crypto-20")))
+}
+
+#[wasm_split(crypto, fallible)]
+fn crypto_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "crypto-01" => crypto_01_view,
+        "crypto-02" => crypto_02_view,
+        "crypto-03" => crypto_03_view,
+        "crypto-04" => crypto_04_view,
+        "crypto-05" => crypto_05_view,
+        "crypto-06" => crypto_06_view,
+        "crypto-07" => crypto_07_view,
+        "crypto-08" => crypto_08_view,
+        "crypto-09" => crypto_09_view,
+        "crypto-10" => crypto_10_view,
+        "crypto-11" => crypto_11_view,
+        "crypto-12" => crypto_12_view,
+        "crypto-13" => crypto_13_view,
+        "crypto-14" => crypto_14_view,
+        "crypto-15" => crypto_15_view,
+        "crypto-16" => crypto_16_view,
+        "crypto-17" => crypto_17_view,
+        "crypto-18" => crypto_18_view,
+        "crypto-19" => crypto_19_view,
+        "crypto-20" => crypto_20_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn data_grid_01() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-01")))
+}
+
+fn data_grid_02() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-02")))
+}
+
+fn data_grid_03() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-03")))
+}
+
+fn data_grid_04() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-04")))
+}
+
+fn data_grid_05() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-05")))
+}
+
+fn data_grid_06() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-06")))
+}
+
+fn data_grid_07() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-07")))
+}
+
+fn data_grid_08() -> Element {
+    lazy_demo(|| Box::pin(data_grid_part("data-grid-08")))
+}
+
+#[wasm_split(data_grid, fallible)]
+fn data_grid_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "data-grid-01" => data_grid_01_view,
+        "data-grid-02" => data_grid_02_view,
+        "data-grid-03" => data_grid_03_view,
+        "data-grid-04" => data_grid_04_view,
+        "data-grid-05" => data_grid_05_view,
+        "data-grid-06" => data_grid_06_view,
+        "data-grid-07" => data_grid_07_view,
+        "data-grid-08" => data_grid_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn diff_viewer_01() -> Element {
+    lazy_demo(|| Box::pin(diff_viewer_part("diff-viewer-01")))
+}
+
+fn diff_viewer_02() -> Element {
+    lazy_demo(|| Box::pin(diff_viewer_part("diff-viewer-02")))
+}
+
+fn diff_viewer_03() -> Element {
+    lazy_demo(|| Box::pin(diff_viewer_part("diff-viewer-03")))
+}
+
+fn diff_viewer_04() -> Element {
+    lazy_demo(|| Box::pin(diff_viewer_part("diff-viewer-04")))
+}
+
+#[wasm_split(diff_viewer, fallible)]
+fn diff_viewer_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "diff-viewer-01" => diff_viewer_01_view,
+        "diff-viewer-02" => diff_viewer_02_view,
+        "diff-viewer-03" => diff_viewer_03_view,
+        "diff-viewer-04" => diff_viewer_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn dock_01() -> Element {
+    lazy_demo(|| Box::pin(dock_part("dock-01")))
+}
+
+fn dock_02() -> Element {
+    lazy_demo(|| Box::pin(dock_part("dock-02")))
+}
+
+fn dock_03() -> Element {
+    lazy_demo(|| Box::pin(dock_part("dock-03")))
+}
+
+fn dock_04() -> Element {
+    lazy_demo(|| Box::pin(dock_part("dock-04")))
+}
+
+#[wasm_split(dock, fallible)]
+fn dock_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "dock-01" => dock_01_view,
+        "dock-02" => dock_02_view,
+        "dock-03" => dock_03_view,
+        "dock-04" => dock_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn drawer_01() -> Element {
+    lazy_demo(|| Box::pin(drawer_part("drawer-01")))
+}
+
+fn drawer_02() -> Element {
+    lazy_demo(|| Box::pin(drawer_part("drawer-02")))
+}
+
+fn drawer_03() -> Element {
+    lazy_demo(|| Box::pin(drawer_part("drawer-03")))
+}
+
+fn drawer_04() -> Element {
+    lazy_demo(|| Box::pin(drawer_part("drawer-04")))
+}
+
+#[wasm_split(drawer, fallible)]
+fn drawer_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "drawer-01" => drawer_01_view,
+        "drawer-02" => drawer_02_view,
+        "drawer-03" => drawer_03_view,
+        "drawer-04" => drawer_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn editor_01() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-01")))
+}
+
+fn editor_02() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-02")))
+}
+
+fn editor_03() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-03")))
+}
+
+fn editor_04() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-04")))
+}
+
+fn editor_05() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-05")))
+}
+
+fn editor_06() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-06")))
+}
+
+fn editor_07() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-07")))
+}
+
+fn editor_08() -> Element {
+    lazy_demo(|| Box::pin(editor_part("editor-08")))
+}
+
+#[wasm_split(editor, fallible)]
+fn editor_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "editor-01" => editor_01_view,
+        "editor-02" => editor_02_view,
+        "editor-03" => editor_03_view,
+        "editor-04" => editor_04_view,
+        "editor-05" => editor_05_view,
+        "editor-06" => editor_06_view,
+        "editor-07" => editor_07_view,
+        "editor-08" => editor_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn emoji_picker_01() -> Element {
+    lazy_demo(|| Box::pin(emoji_picker_part("emoji-picker-01")))
+}
+
+fn emoji_picker_02() -> Element {
+    lazy_demo(|| Box::pin(emoji_picker_part("emoji-picker-02")))
+}
+
+fn emoji_picker_03() -> Element {
+    lazy_demo(|| Box::pin(emoji_picker_part("emoji-picker-03")))
+}
+
+fn emoji_picker_04() -> Element {
+    lazy_demo(|| Box::pin(emoji_picker_part("emoji-picker-04")))
+}
+
+#[wasm_split(emoji_picker, fallible)]
+fn emoji_picker_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "emoji-picker-01" => emoji_picker_01_view,
+        "emoji-picker-02" => emoji_picker_02_view,
+        "emoji-picker-03" => emoji_picker_03_view,
+        "emoji-picker-04" => emoji_picker_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn gantt_01() -> Element {
+    lazy_demo(|| Box::pin(gantt_part("gantt-01")))
+}
+
+fn gantt_02() -> Element {
+    lazy_demo(|| Box::pin(gantt_part("gantt-02")))
+}
+
+fn gantt_03() -> Element {
+    lazy_demo(|| Box::pin(gantt_part("gantt-03")))
+}
+
+fn gantt_04() -> Element {
+    lazy_demo(|| Box::pin(gantt_part("gantt-04")))
+}
+
+#[wasm_split(gantt, fallible)]
+fn gantt_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "gantt-01" => gantt_01_view,
+        "gantt-02" => gantt_02_view,
+        "gantt-03" => gantt_03_view,
+        "gantt-04" => gantt_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn kanban_01() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-01")))
+}
+
+fn kanban_02() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-02")))
+}
+
+fn kanban_03() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-03")))
+}
+
+fn kanban_04() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-04")))
+}
+
+fn kanban_05() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-05")))
+}
+
+fn kanban_06() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-06")))
+}
+
+fn kanban_07() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-07")))
+}
+
+fn kanban_08() -> Element {
+    lazy_demo(|| Box::pin(kanban_part("kanban-08")))
+}
+
+#[wasm_split(kanban, fallible)]
+fn kanban_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "kanban-01" => kanban_01_view,
+        "kanban-02" => kanban_02_view,
+        "kanban-03" => kanban_03_view,
+        "kanban-04" => kanban_04_view,
+        "kanban-05" => kanban_05_view,
+        "kanban-06" => kanban_06_view,
+        "kanban-07" => kanban_07_view,
+        "kanban-08" => kanban_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn menubar_01() -> Element {
+    lazy_demo(|| Box::pin(menubar_part("menubar-01")))
+}
+
+fn menubar_02() -> Element {
+    lazy_demo(|| Box::pin(menubar_part("menubar-02")))
+}
+
+fn menubar_03() -> Element {
+    lazy_demo(|| Box::pin(menubar_part("menubar-03")))
+}
+
+fn menubar_04() -> Element {
+    lazy_demo(|| Box::pin(menubar_part("menubar-04")))
+}
+
+#[wasm_split(menubar, fallible)]
+fn menubar_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "menubar-01" => menubar_01_view,
+        "menubar-02" => menubar_02_view,
+        "menubar-03" => menubar_03_view,
+        "menubar-04" => menubar_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn notes_01() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-01")))
+}
+
+fn notes_02() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-02")))
+}
+
+fn notes_03() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-03")))
+}
+
+fn notes_04() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-04")))
+}
+
+fn notes_05() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-05")))
+}
+
+fn notes_06() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-06")))
+}
+
+fn notes_07() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-07")))
+}
+
+fn notes_08() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-08")))
+}
+
+fn notes_09() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-09")))
+}
+
+fn notes_10() -> Element {
+    lazy_demo(|| Box::pin(notes_part("notes-10")))
+}
+
+#[wasm_split(notes, fallible)]
+fn notes_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "notes-01" => notes_01_view,
+        "notes-02" => notes_02_view,
+        "notes-03" => notes_03_view,
+        "notes-04" => notes_04_view,
+        "notes-05" => notes_05_view,
+        "notes-06" => notes_06_view,
+        "notes-07" => notes_07_view,
+        "notes-08" => notes_08_view,
+        "notes-09" => notes_09_view,
+        "notes-10" => notes_10_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn number_field_01() -> Element {
+    lazy_demo(|| Box::pin(number_field_part("number-field-01")))
+}
+
+fn number_field_02() -> Element {
+    lazy_demo(|| Box::pin(number_field_part("number-field-02")))
+}
+
+fn number_field_03() -> Element {
+    lazy_demo(|| Box::pin(number_field_part("number-field-03")))
+}
+
+fn number_field_04() -> Element {
+    lazy_demo(|| Box::pin(number_field_part("number-field-04")))
+}
+
+#[wasm_split(number_field, fallible)]
+fn number_field_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "number-field-01" => number_field_01_view,
+        "number-field-02" => number_field_02_view,
+        "number-field-03" => number_field_03_view,
+        "number-field-04" => number_field_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn payment_01() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-01")))
+}
+
+fn payment_02() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-02")))
+}
+
+fn payment_03() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-03")))
+}
+
+fn payment_04() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-04")))
+}
+
+fn payment_05() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-05")))
+}
+
+fn payment_06() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-06")))
+}
+
+fn payment_07() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-07")))
+}
+
+fn payment_08() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-08")))
+}
+
+fn payment_09() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-09")))
+}
+
+fn payment_10() -> Element {
+    lazy_demo(|| Box::pin(payment_part("payment-10")))
+}
+
+#[wasm_split(payment, fallible)]
+fn payment_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "payment-01" => payment_01_view,
+        "payment-02" => payment_02_view,
+        "payment-03" => payment_03_view,
+        "payment-04" => payment_04_view,
+        "payment-05" => payment_05_view,
+        "payment-06" => payment_06_view,
+        "payment-07" => payment_07_view,
+        "payment-08" => payment_08_view,
+        "payment-09" => payment_09_view,
+        "payment-10" => payment_10_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn phone_input_01() -> Element {
+    lazy_demo(|| Box::pin(phone_input_part("phone-input-01")))
+}
+
+fn phone_input_02() -> Element {
+    lazy_demo(|| Box::pin(phone_input_part("phone-input-02")))
+}
+
+fn phone_input_03() -> Element {
+    lazy_demo(|| Box::pin(phone_input_part("phone-input-03")))
+}
+
+fn phone_input_04() -> Element {
+    lazy_demo(|| Box::pin(phone_input_part("phone-input-04")))
+}
+
+#[wasm_split(phone_input, fallible)]
+fn phone_input_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "phone-input-01" => phone_input_01_view,
+        "phone-input-02" => phone_input_02_view,
+        "phone-input-03" => phone_input_03_view,
+        "phone-input-04" => phone_input_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn query_builder_01() -> Element {
+    lazy_demo(|| Box::pin(query_builder_part("query-builder-01")))
+}
+
+fn query_builder_02() -> Element {
+    lazy_demo(|| Box::pin(query_builder_part("query-builder-02")))
+}
+
+fn query_builder_03() -> Element {
+    lazy_demo(|| Box::pin(query_builder_part("query-builder-03")))
+}
+
+fn query_builder_04() -> Element {
+    lazy_demo(|| Box::pin(query_builder_part("query-builder-04")))
+}
+
+#[wasm_split(query_builder, fallible)]
+fn query_builder_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "query-builder-01" => query_builder_01_view,
+        "query-builder-02" => query_builder_02_view,
+        "query-builder-03" => query_builder_03_view,
+        "query-builder-04" => query_builder_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn questionnaire_01() -> Element {
+    lazy_demo(|| Box::pin(questionnaire_part("questionnaire-01")))
+}
+
+fn questionnaire_02() -> Element {
+    lazy_demo(|| Box::pin(questionnaire_part("questionnaire-02")))
+}
+
+fn questionnaire_03() -> Element {
+    lazy_demo(|| Box::pin(questionnaire_part("questionnaire-03")))
+}
+
+fn questionnaire_04() -> Element {
+    lazy_demo(|| Box::pin(questionnaire_part("questionnaire-04")))
+}
+
+fn questionnaire_05() -> Element {
+    lazy_demo(|| Box::pin(questionnaire_part("questionnaire-05")))
+}
+
+fn questionnaire_06() -> Element {
+    lazy_demo(|| Box::pin(questionnaire_part("questionnaire-06")))
+}
+
+#[wasm_split(questionnaire, fallible)]
+fn questionnaire_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "questionnaire-01" => questionnaire_01_view,
+        "questionnaire-02" => questionnaire_02_view,
+        "questionnaire-03" => questionnaire_03_view,
+        "questionnaire-04" => questionnaire_04_view,
+        "questionnaire-05" => questionnaire_05_view,
+        "questionnaire-06" => questionnaire_06_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn rating_01() -> Element {
+    lazy_demo(|| Box::pin(rating_part("rating-01")))
+}
+
+fn rating_02() -> Element {
+    lazy_demo(|| Box::pin(rating_part("rating-02")))
+}
+
+fn rating_03() -> Element {
+    lazy_demo(|| Box::pin(rating_part("rating-03")))
+}
+
+fn rating_04() -> Element {
+    lazy_demo(|| Box::pin(rating_part("rating-04")))
+}
+
+#[wasm_split(rating, fallible)]
+fn rating_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "rating-01" => rating_01_view,
+        "rating-02" => rating_02_view,
+        "rating-03" => rating_03_view,
+        "rating-04" => rating_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn resizable_01() -> Element {
+    lazy_demo(|| Box::pin(resizable_part("resizable-01")))
+}
+
+fn resizable_02() -> Element {
+    lazy_demo(|| Box::pin(resizable_part("resizable-02")))
+}
+
+fn resizable_03() -> Element {
+    lazy_demo(|| Box::pin(resizable_part("resizable-03")))
+}
+
+fn resizable_04() -> Element {
+    lazy_demo(|| Box::pin(resizable_part("resizable-04")))
+}
+
+#[wasm_split(resizable, fallible)]
+fn resizable_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "resizable-01" => resizable_01_view,
+        "resizable-02" => resizable_02_view,
+        "resizable-03" => resizable_03_view,
+        "resizable-04" => resizable_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn scrollspy_01() -> Element {
+    lazy_demo(|| Box::pin(scrollspy_part("scrollspy-01")))
+}
+
+fn scrollspy_02() -> Element {
+    lazy_demo(|| Box::pin(scrollspy_part("scrollspy-02")))
+}
+
+fn scrollspy_03() -> Element {
+    lazy_demo(|| Box::pin(scrollspy_part("scrollspy-03")))
+}
+
+fn scrollspy_04() -> Element {
+    lazy_demo(|| Box::pin(scrollspy_part("scrollspy-04")))
+}
+
+#[wasm_split(scrollspy, fallible)]
+fn scrollspy_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "scrollspy-01" => scrollspy_01_view,
+        "scrollspy-02" => scrollspy_02_view,
+        "scrollspy-03" => scrollspy_03_view,
+        "scrollspy-04" => scrollspy_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn sidebar_01() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-01")))
+}
+
+fn sidebar_02() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-02")))
+}
+
+fn sidebar_03() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-03")))
+}
+
+fn sidebar_04() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-04")))
+}
+
+fn sidebar_05() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-05")))
+}
+
+fn sidebar_06() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-06")))
+}
+
+fn sidebar_07() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-07")))
+}
+
+fn sidebar_08() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-08")))
+}
+
+fn sidebar_09() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-09")))
+}
+
+fn sidebar_10() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-10")))
+}
+
+fn sidebar_11() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-11")))
+}
+
+fn sidebar_12() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-12")))
+}
+
+fn sidebar_13() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-13")))
+}
+
+fn sidebar_14() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-14")))
+}
+
+fn sidebar_15() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-15")))
+}
+
+fn sidebar_16() -> Element {
+    lazy_demo(|| Box::pin(sidebar_part("sidebar-16")))
+}
+
+#[wasm_split(sidebar, fallible)]
+fn sidebar_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "sidebar-01" => sidebar_01_view,
+        "sidebar-02" => sidebar_02_view,
+        "sidebar-03" => sidebar_03_view,
+        "sidebar-04" => sidebar_04_view,
+        "sidebar-05" => sidebar_05_view,
+        "sidebar-06" => sidebar_06_view,
+        "sidebar-07" => sidebar_07_view,
+        "sidebar-08" => sidebar_08_view,
+        "sidebar-09" => sidebar_09_view,
+        "sidebar-10" => sidebar_10_view,
+        "sidebar-11" => sidebar_11_view,
+        "sidebar-12" => sidebar_12_view,
+        "sidebar-13" => sidebar_13_view,
+        "sidebar-14" => sidebar_14_view,
+        "sidebar-15" => sidebar_15_view,
+        "sidebar-16" => sidebar_16_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn signature_01() -> Element {
+    lazy_demo(|| Box::pin(signature_part("signature-01")))
+}
+
+fn signature_02() -> Element {
+    lazy_demo(|| Box::pin(signature_part("signature-02")))
+}
+
+fn signature_03() -> Element {
+    lazy_demo(|| Box::pin(signature_part("signature-03")))
+}
+
+fn signature_04() -> Element {
+    lazy_demo(|| Box::pin(signature_part("signature-04")))
+}
+
+#[wasm_split(signature, fallible)]
+fn signature_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "signature-01" => signature_01_view,
+        "signature-02" => signature_02_view,
+        "signature-03" => signature_03_view,
+        "signature-04" => signature_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn sortable_01() -> Element {
+    lazy_demo(|| Box::pin(sortable_part("sortable-01")))
+}
+
+fn sortable_02() -> Element {
+    lazy_demo(|| Box::pin(sortable_part("sortable-02")))
+}
+
+fn sortable_03() -> Element {
+    lazy_demo(|| Box::pin(sortable_part("sortable-03")))
+}
+
+fn sortable_04() -> Element {
+    lazy_demo(|| Box::pin(sortable_part("sortable-04")))
+}
+
+#[wasm_split(sortable, fallible)]
+fn sortable_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "sortable-01" => sortable_01_view,
+        "sortable-02" => sortable_02_view,
+        "sortable-03" => sortable_03_view,
+        "sortable-04" => sortable_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn tags_input_01() -> Element {
+    lazy_demo(|| Box::pin(tags_input_part("tags-input-01")))
+}
+
+fn tags_input_02() -> Element {
+    lazy_demo(|| Box::pin(tags_input_part("tags-input-02")))
+}
+
+fn tags_input_03() -> Element {
+    lazy_demo(|| Box::pin(tags_input_part("tags-input-03")))
+}
+
+fn tags_input_04() -> Element {
+    lazy_demo(|| Box::pin(tags_input_part("tags-input-04")))
+}
+
+#[wasm_split(tags_input, fallible)]
+fn tags_input_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "tags-input-01" => tags_input_01_view,
+        "tags-input-02" => tags_input_02_view,
+        "tags-input-03" => tags_input_03_view,
+        "tags-input-04" => tags_input_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn time_picker_01() -> Element {
+    lazy_demo(|| Box::pin(time_picker_part("time-picker-01")))
+}
+
+fn time_picker_02() -> Element {
+    lazy_demo(|| Box::pin(time_picker_part("time-picker-02")))
+}
+
+fn time_picker_03() -> Element {
+    lazy_demo(|| Box::pin(time_picker_part("time-picker-03")))
+}
+
+fn time_picker_04() -> Element {
+    lazy_demo(|| Box::pin(time_picker_part("time-picker-04")))
+}
+
+#[wasm_split(time_picker, fallible)]
+fn time_picker_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "time-picker-01" => time_picker_01_view,
+        "time-picker-02" => time_picker_02_view,
+        "time-picker-03" => time_picker_03_view,
+        "time-picker-04" => time_picker_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn tour_01() -> Element {
+    lazy_demo(|| Box::pin(tour_part("tour-01")))
+}
+
+fn tour_02() -> Element {
+    lazy_demo(|| Box::pin(tour_part("tour-02")))
+}
+
+fn tour_03() -> Element {
+    lazy_demo(|| Box::pin(tour_part("tour-03")))
+}
+
+fn tour_04() -> Element {
+    lazy_demo(|| Box::pin(tour_part("tour-04")))
+}
+
+#[wasm_split(tour, fallible)]
+fn tour_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "tour-01" => tour_01_view,
+        "tour-02" => tour_02_view,
+        "tour-03" => tour_03_view,
+        "tour-04" => tour_04_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn trace_01() -> Element {
+    lazy_demo(|| Box::pin(trace_part("trace-01")))
+}
+
+fn trace_02() -> Element {
+    lazy_demo(|| Box::pin(trace_part("trace-02")))
+}
+
+fn trace_03() -> Element {
+    lazy_demo(|| Box::pin(trace_part("trace-03")))
+}
+
+fn trace_04() -> Element {
+    lazy_demo(|| Box::pin(trace_part("trace-04")))
+}
+
+fn trace_05() -> Element {
+    lazy_demo(|| Box::pin(trace_part("trace-05")))
+}
+
+fn trace_06() -> Element {
+    lazy_demo(|| Box::pin(trace_part("trace-06")))
+}
+
+#[wasm_split(trace, fallible)]
+fn trace_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "trace-01" => trace_01_view,
+        "trace-02" => trace_02_view,
+        "trace-03" => trace_03_view,
+        "trace-04" => trace_04_view,
+        "trace-05" => trace_05_view,
+        "trace-06" => trace_06_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn trading_01() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-01")))
+}
+
+fn trading_02() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-02")))
+}
+
+fn trading_03() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-03")))
+}
+
+fn trading_04() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-04")))
+}
+
+fn trading_05() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-05")))
+}
+
+fn trading_06() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-06")))
+}
+
+fn trading_07() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-07")))
+}
+
+fn trading_08() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-08")))
+}
+
+fn trading_09() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-09")))
+}
+
+fn trading_10() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-10")))
+}
+
+fn trading_11() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-11")))
+}
+
+fn trading_12() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-12")))
+}
+
+fn trading_13() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-13")))
+}
+
+fn trading_14() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-14")))
+}
+
+fn trading_15() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-15")))
+}
+
+fn trading_16() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-16")))
+}
+
+fn trading_17() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-17")))
+}
+
+fn trading_18() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-18")))
+}
+
+fn trading_19() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-19")))
+}
+
+fn trading_20() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-20")))
+}
+
+fn trading_21() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-21")))
+}
+
+fn trading_22() -> Element {
+    lazy_demo(|| Box::pin(trading_part("trading-22")))
+}
+
+#[wasm_split(trading, fallible)]
+fn trading_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "trading-01" => trading_01_view,
+        "trading-02" => trading_02_view,
+        "trading-03" => trading_03_view,
+        "trading-04" => trading_04_view,
+        "trading-05" => trading_05_view,
+        "trading-06" => trading_06_view,
+        "trading-07" => trading_07_view,
+        "trading-08" => trading_08_view,
+        "trading-09" => trading_09_view,
+        "trading-10" => trading_10_view,
+        "trading-11" => trading_11_view,
+        "trading-12" => trading_12_view,
+        "trading-13" => trading_13_view,
+        "trading-14" => trading_14_view,
+        "trading-15" => trading_15_view,
+        "trading-16" => trading_16_view,
+        "trading-17" => trading_17_view,
+        "trading-18" => trading_18_view,
+        "trading-19" => trading_19_view,
+        "trading-20" => trading_20_view,
+        "trading-21" => trading_21_view,
+        "trading-22" => trading_22_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn user_menu_01() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-01")))
+}
+
+fn user_menu_02() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-02")))
+}
+
+fn user_menu_03() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-03")))
+}
+
+fn user_menu_04() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-04")))
+}
+
+fn user_menu_05() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-05")))
+}
+
+fn user_menu_06() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-06")))
+}
+
+fn user_menu_07() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-07")))
+}
+
+fn user_menu_08() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-08")))
+}
+
+fn user_menu_09() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-09")))
+}
+
+fn user_menu_10() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-10")))
+}
+
+fn user_menu_11() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-11")))
+}
+
+fn user_menu_12() -> Element {
+    lazy_demo(|| Box::pin(user_menu_part("user-menu-12")))
+}
+
+#[wasm_split(user_menu, fallible)]
+fn user_menu_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "user-menu-01" => user_menu_01_view,
+        "user-menu-02" => user_menu_02_view,
+        "user-menu-03" => user_menu_03_view,
+        "user-menu-04" => user_menu_04_view,
+        "user-menu-05" => user_menu_05_view,
+        "user-menu-06" => user_menu_06_view,
+        "user-menu-07" => user_menu_07_view,
+        "user-menu-08" => user_menu_08_view,
+        "user-menu-09" => user_menu_09_view,
+        "user-menu-10" => user_menu_10_view,
+        "user-menu-11" => user_menu_11_view,
+        "user-menu-12" => user_menu_12_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn video_player_01() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-01")))
+}
+
+fn video_player_02() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-02")))
+}
+
+fn video_player_03() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-03")))
+}
+
+fn video_player_04() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-04")))
+}
+
+fn video_player_05() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-05")))
+}
+
+fn video_player_06() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-06")))
+}
+
+fn video_player_07() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-07")))
+}
+
+fn video_player_08() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-08")))
+}
+
+fn video_player_09() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-09")))
+}
+
+fn video_player_10() -> Element {
+    lazy_demo(|| Box::pin(video_player_part("video-player-10")))
+}
+
+#[wasm_split(video_player, fallible)]
+fn video_player_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "video-player-01" => video_player_01_view,
+        "video-player-02" => video_player_02_view,
+        "video-player-03" => video_player_03_view,
+        "video-player-04" => video_player_04_view,
+        "video-player-05" => video_player_05_view,
+        "video-player-06" => video_player_06_view,
+        "video-player-07" => video_player_07_view,
+        "video-player-08" => video_player_08_view,
+        "video-player-09" => video_player_09_view,
+        "video-player-10" => video_player_10_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn workspace_switcher_01() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-01")))
+}
+
+fn workspace_switcher_02() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-02")))
+}
+
+fn workspace_switcher_03() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-03")))
+}
+
+fn workspace_switcher_04() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-04")))
+}
+
+fn workspace_switcher_05() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-05")))
+}
+
+fn workspace_switcher_06() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-06")))
+}
+
+fn workspace_switcher_07() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-07")))
+}
+
+fn workspace_switcher_08() -> Element {
+    lazy_demo(|| Box::pin(workspace_switcher_part("workspace-switcher-08")))
+}
+
+#[wasm_split(workspace_switcher, fallible)]
+fn workspace_switcher_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "workspace-switcher-01" => workspace_switcher_01_view,
+        "workspace-switcher-02" => workspace_switcher_02_view,
+        "workspace-switcher-03" => workspace_switcher_03_view,
+        "workspace-switcher-04" => workspace_switcher_04_view,
+        "workspace-switcher-05" => workspace_switcher_05_view,
+        "workspace-switcher-06" => workspace_switcher_06_view,
+        "workspace-switcher-07" => workspace_switcher_07_view,
+        "workspace-switcher-08" => workspace_switcher_08_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
 }
