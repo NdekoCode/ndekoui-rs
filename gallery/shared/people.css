@@ -1,0 +1,98 @@
+/* Photos of the people named in the examples. Anyone else keeps the gradient
+   drawn from their name, and so does a project that installs an item. */
+[data-slot="avatar"][data-seed] {
+  background-position: center;
+  background-size: cover;
+}
+
+[data-slot="avatar"][data-seed="Amani Kasongo"] {
+  background-image: url("/images/people/amani-kasongo.jpg");
+}
+
+[data-slot="avatar"][data-seed="Amara Okafor"] {
+  background-image: url("/images/people/amara-okafor.jpg");
+}
+
+[data-slot="avatar"][data-seed="Anna Novak"] {
+  background-image: url("/images/people/anna-novak.jpg");
+}
+
+[data-slot="avatar"][data-seed="Hana Kobayashi"] {
+  background-image: url("/images/people/hana-kobayashi.jpg");
+}
+
+[data-slot="avatar"][data-seed="Ilan Brook"] {
+  background-image: url("/images/people/ilan-brook.jpg");
+}
+
+[data-slot="avatar"][data-seed="Ines Valcourt"] {
+  background-image: url("/images/people/ines-valcourt.jpg");
+}
+
+[data-slot="avatar"][data-seed="Ines Varga"] {
+  background-image: url("/images/people/ines-varga.jpg");
+}
+
+[data-slot="avatar"][data-seed="Jonas Weber"] {
+  background-image: url("/images/people/jonas-weber.jpg");
+}
+
+[data-slot="avatar"][data-seed="Jordan Hayes"] {
+  background-image: url("/images/people/jordan-hayes.jpg");
+}
+
+[data-slot="avatar"][data-seed="Keith Kennedy"] {
+  background-image: url("/images/people/keith-kennedy.jpg");
+}
+
+[data-slot="avatar"][data-seed="Kelly King"] {
+  background-image: url("/images/people/kelly-king.jpg");
+}
+
+[data-slot="avatar"][data-seed="Kenji Watanabe"] {
+  background-image: url("/images/people/kenji-watanabe.jpg");
+}
+
+[data-slot="avatar"][data-seed="Kofi Asante"] {
+  background-image: url("/images/people/kofi-asante.jpg");
+}
+
+[data-slot="avatar"][data-seed="Lina Haddad"] {
+  background-image: url("/images/people/lina-haddad.jpg");
+}
+
+[data-slot="avatar"][data-seed="Lucas Moreau"] {
+  background-image: url("/images/people/lucas-moreau.jpg");
+}
+
+[data-slot="avatar"][data-seed="Mateo Silva"] {
+  background-image: url("/images/people/mateo-silva.jpg");
+}
+
+[data-slot="avatar"][data-seed="Mei Lin"] {
+  background-image: url("/images/people/mei-lin.jpg");
+}
+
+[data-slot="avatar"][data-seed="Mira Holm"] {
+  background-image: url("/images/people/mira-holm.jpg");
+}
+
+[data-slot="avatar"][data-seed="Naomi Adler"] {
+  background-image: url("/images/people/naomi-adler.jpg");
+}
+
+[data-slot="avatar"][data-seed="Noor Haddad"] {
+  background-image: url("/images/people/noor-haddad.jpg");
+}
+
+[data-slot="avatar"][data-seed="Priya Raman"] {
+  background-image: url("/images/people/priya-raman.jpg");
+}
+
+[data-slot="avatar"][data-seed="Priya Sandhill"] {
+  background-image: url("/images/people/priya-sandhill.jpg");
+}
+
+[data-slot="avatar"][data-seed="Sana Iqbal"] {
+  background-image: url("/images/people/sana-iqbal.jpg");
+}

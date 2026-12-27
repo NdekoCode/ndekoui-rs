@@ -1,0 +1,21 @@
+/* Photos of the albums in the music app. Every other tile keeps its gradient. */
+[data-slot="mesh-tile"][data-seed] {
+  background-position: center;
+  background-size: cover;
+}
+
+[data-slot="mesh-tile"][data-seed="Harbour Lights Out"] {
+  background-image: url("/images/albums/harbour-lights-out.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Orchard Radio"] {
+  background-image: url("/images/albums/orchard-radio.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Glasshouse Hours"] {
+  background-image: url("/images/albums/glasshouse-hours.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Static Bloom"] {
+  background-image: url("/images/albums/static-bloom.jpg");
+}

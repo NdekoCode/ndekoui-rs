@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "../../registry/theme/ndeko.css";
 @import "../shared/hero_scene.css";
+@import "../shared/people.css";
+@import "../shared/albums.css";
 
 @source "../../registry/dioxus";
 
