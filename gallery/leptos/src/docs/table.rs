@@ -430,6 +430,7 @@ mod word_rotate_pause;
 mod word_rotate_tips;
 
 use leptos::prelude::*;
+use wasm_split_helpers::{SplitLoaderError, wasm_split};
 
 use self::accordion_basic::AccordionBasic;
 use self::accordion_icons::AccordionIcons;
@@ -647,6 +648,7 @@ use self::word_rotate_headline::WordRotateHeadline;
 use self::word_rotate_pause::WordRotatePause;
 use self::word_rotate_tips::WordRotateTips;
 use super::DocsExample;
+use crate::lazy_demo::{Demo, lazy_demo};
 
 pub const DOCS_EXAMPLES: &[DocsExample] = &[
     DocsExample {
@@ -2371,862 +2373,2559 @@ pub const DOCS_EXAMPLES: &[DocsExample] = &[
     },
 ];
 
-fn accordion_basic_demo() -> AnyView {
+fn accordion_basic_demo_view() -> AnyView {
     view! { <AccordionBasic /> }.into_any()
 }
 
-fn accordion_icons_demo() -> AnyView {
+fn accordion_icons_demo_view() -> AnyView {
     view! { <AccordionIcons /> }.into_any()
 }
 
-fn accordion_variant_demo() -> AnyView {
+fn accordion_variant_demo_view() -> AnyView {
     view! { <AccordionVariant /> }.into_any()
 }
 
-fn android_agenda_demo() -> AnyView {
+fn android_agenda_demo_view() -> AnyView {
     view! { <AndroidAgenda /> }.into_any()
 }
 
-fn android_dark_demo() -> AnyView {
+fn android_dark_demo_view() -> AnyView {
     view! { <AndroidDark /> }.into_any()
 }
 
-fn android_screens_demo() -> AnyView {
+fn android_screens_demo_view() -> AnyView {
     view! { <AndroidScreens /> }.into_any()
 }
 
-fn animated_tabs_demo() -> AnyView {
+fn animated_tabs_demo_view() -> AnyView {
     view! { <AnimatedTabs /> }.into_any()
 }
 
-fn animated_tabs_hover_demo() -> AnyView {
+fn animated_tabs_hover_demo_view() -> AnyView {
     view! { <AnimatedTabsHover /> }.into_any()
 }
 
-fn animated_card_background_hover_demo() -> AnyView {
+fn animated_card_background_hover_demo_view() -> AnyView {
     view! { <AnimatedCardBackgroundHover /> }.into_any()
 }
 
-fn segmented_control_demo() -> AnyView {
+fn segmented_control_demo_view() -> AnyView {
     view! { <SegmentedControl /> }.into_any()
 }
 
-fn animated_beam_hub_demo() -> AnyView {
+fn animated_beam_hub_demo_view() -> AnyView {
     view! { <AnimatedBeamHub /> }.into_any()
 }
 
-fn animated_beam_pipeline_demo() -> AnyView {
+fn animated_beam_pipeline_demo_view() -> AnyView {
     view! { <AnimatedBeamPipeline /> }.into_any()
 }
 
-fn animated_beam_sync_demo() -> AnyView {
+fn animated_beam_sync_demo_view() -> AnyView {
     view! { <AnimatedBeamSync /> }.into_any()
 }
 
-fn animated_beam_lanes_demo() -> AnyView {
+fn animated_beam_lanes_demo_view() -> AnyView {
     view! { <AnimatedBeamLanes /> }.into_any()
 }
 
-fn animated_group_preset_demo() -> AnyView {
+fn animated_group_preset_demo_view() -> AnyView {
     view! { <AnimatedGroupPreset /> }.into_any()
 }
 
-fn animated_group_custom_variants_demo() -> AnyView {
+fn animated_group_custom_variants_demo_view() -> AnyView {
     view! { <AnimatedGroupCustomVariants /> }.into_any()
 }
 
-fn animated_group_custom_variants_2_demo() -> AnyView {
+fn animated_group_custom_variants_2_demo_view() -> AnyView {
     view! { <AnimatedGroupCustomVariants2 /> }.into_any()
 }
 
-fn animated_number_basic_demo() -> AnyView {
+fn animated_number_basic_demo_view() -> AnyView {
     view! { <AnimatedNumberBasic /> }.into_any()
 }
 
-fn animated_number_counter_demo() -> AnyView {
+fn animated_number_counter_demo_view() -> AnyView {
     view! { <AnimatedNumberCounter /> }.into_any()
 }
 
-fn animated_number_in_view_demo() -> AnyView {
+fn animated_number_in_view_demo_view() -> AnyView {
     view! { <AnimatedNumberInView /> }.into_any()
 }
 
-fn border_beam_sync_demo() -> AnyView {
+fn border_beam_sync_demo_view() -> AnyView {
     view! { <BorderBeamSync /> }.into_any()
 }
 
-fn border_beam_pair_demo() -> AnyView {
+fn border_beam_pair_demo_view() -> AnyView {
     view! { <BorderBeamPair /> }.into_any()
 }
 
-fn border_trail_card_1_demo() -> AnyView {
+fn border_trail_card_1_demo_view() -> AnyView {
     view! { <BorderTrailCard1 /> }.into_any()
 }
 
-fn border_trail_card_2_demo() -> AnyView {
+fn border_trail_card_2_demo_view() -> AnyView {
     view! { <BorderTrailCard2 /> }.into_any()
 }
 
-fn border_trail_textarea_demo() -> AnyView {
+fn border_trail_textarea_demo_view() -> AnyView {
     view! { <BorderTrailTextarea /> }.into_any()
 }
 
-fn carousel_basic_demo() -> AnyView {
+fn carousel_basic_demo_view() -> AnyView {
     view! { <CarouselBasic /> }.into_any()
 }
 
-fn carousel_custom_sizes_demo() -> AnyView {
+fn carousel_custom_sizes_demo_view() -> AnyView {
     view! { <CarouselCustomSizes /> }.into_any()
 }
 
-fn carousel_spacing_demo() -> AnyView {
+fn carousel_spacing_demo_view() -> AnyView {
     view! { <CarouselSpacing /> }.into_any()
 }
 
-fn carousel_custom_indicator_demo() -> AnyView {
+fn carousel_custom_indicator_demo_view() -> AnyView {
     view! { <CarouselCustomIndicator /> }.into_any()
 }
 
-fn carousel_autoplay_demo() -> AnyView {
+fn carousel_autoplay_demo_view() -> AnyView {
     view! { <CarouselAutoplay /> }.into_any()
 }
 
-fn carousel_thumbnails_demo() -> AnyView {
+fn carousel_thumbnails_demo_view() -> AnyView {
     view! { <CarouselThumbnailsExample /> }.into_any()
 }
 
-fn carousel_slides_per_view_demo() -> AnyView {
+fn carousel_slides_per_view_demo_view() -> AnyView {
     view! { <CarouselSlidesPerView /> }.into_any()
 }
 
-fn carousel_vertical_demo() -> AnyView {
+fn carousel_vertical_demo_view() -> AnyView {
     view! { <CarouselVertical /> }.into_any()
 }
 
-fn carousel_auto_scroll_demo() -> AnyView {
+fn carousel_auto_scroll_demo_view() -> AnyView {
     view! { <CarouselAutoScroll /> }.into_any()
 }
 
-fn code_tree_viewer_project_demo() -> AnyView {
+fn code_tree_viewer_project_demo_view() -> AnyView {
     view! { <CodeTreeViewerProject /> }.into_any()
 }
 
-fn code_tree_viewer_config_demo() -> AnyView {
+fn code_tree_viewer_config_demo_view() -> AnyView {
     view! { <CodeTreeViewerConfig /> }.into_any()
 }
 
-fn confetti_button_example_demo() -> AnyView {
+fn confetti_button_example_demo_view() -> AnyView {
     view! { <ConfettiButtonExample /> }.into_any()
 }
 
-fn confetti_checklist_demo() -> AnyView {
+fn confetti_checklist_demo_view() -> AnyView {
     view! { <ConfettiChecklist /> }.into_any()
 }
 
-fn cursor_1_demo() -> AnyView {
+fn cursor_1_demo_view() -> AnyView {
     view! { <Cursor1 /> }.into_any()
 }
 
-fn cursor_2_demo() -> AnyView {
+fn cursor_2_demo_view() -> AnyView {
     view! { <Cursor2 /> }.into_any()
 }
 
-fn cursor_3_demo() -> AnyView {
+fn cursor_3_demo_view() -> AnyView {
     view! { <Cursor3 /> }.into_any()
 }
 
-fn dialog_basic_demo() -> AnyView {
+fn dialog_basic_demo_view() -> AnyView {
     view! { <DialogBasic /> }.into_any()
 }
 
-fn dialog_controlled_demo() -> AnyView {
+fn dialog_controlled_demo_view() -> AnyView {
     view! { <DialogControlled /> }.into_any()
 }
 
-fn dialog_custom_variants_transtion_demo() -> AnyView {
+fn dialog_custom_variants_transtion_demo_view() -> AnyView {
     view! { <DialogCustomVariantsTransition /> }.into_any()
 }
 
-fn dialog_custom_exit_demo() -> AnyView {
+fn dialog_custom_exit_demo_view() -> AnyView {
     view! { <DialogCustomExit /> }.into_any()
 }
 
-fn dialog_custom_backdrop_demo() -> AnyView {
+fn dialog_custom_backdrop_demo_view() -> AnyView {
     view! { <DialogCustomBackdrop /> }.into_any()
 }
 
-fn directional_drawer_sides_demo() -> AnyView {
+fn directional_drawer_sides_demo_view() -> AnyView {
     view! { <DirectionalDrawerSides /> }.into_any()
 }
 
-fn directional_drawer_share_demo() -> AnyView {
+fn directional_drawer_share_demo_view() -> AnyView {
     view! { <DirectionalDrawerShare /> }.into_any()
 }
 
-fn directional_drawer_filters_demo() -> AnyView {
+fn directional_drawer_filters_demo_view() -> AnyView {
     view! { <DirectionalDrawerFilters /> }.into_any()
 }
 
-fn disclosure_basic_demo() -> AnyView {
+fn disclosure_basic_demo_view() -> AnyView {
     view! { <DisclosureBasic /> }.into_any()
 }
 
-fn disclosure_card_demo() -> AnyView {
+fn disclosure_card_demo_view() -> AnyView {
     view! { <DisclosureCard /> }.into_any()
 }
 
-fn apple_style_dock_demo() -> AnyView {
+fn apple_style_dock_demo_view() -> AnyView {
     view! { <AppleStyleDock /> }.into_any()
 }
 
-fn dock_links_demo() -> AnyView {
+fn dock_links_demo_view() -> AnyView {
     view! { <DockLinks /> }.into_any()
 }
 
-fn dotted_map_offices_demo() -> AnyView {
+fn dotted_map_offices_demo_view() -> AnyView {
     view! { <DottedMapOffices /> }.into_any()
 }
 
-fn dotted_map_card_demo() -> AnyView {
+fn dotted_map_card_demo_view() -> AnyView {
     view! { <DottedMapCard /> }.into_any()
 }
 
-fn globe_cities_demo() -> AnyView {
+fn globe_cities_demo_view() -> AnyView {
     view! { <GlobeCities /> }.into_any()
 }
 
-fn globe_focus_demo() -> AnyView {
+fn globe_focus_demo_view() -> AnyView {
     view! { <GlobeFocus /> }.into_any()
 }
 
-fn glow_effect_card_background_demo() -> AnyView {
+fn glow_effect_card_background_demo_view() -> AnyView {
     view! { <GlowEffectCardBackground /> }.into_any()
 }
 
-fn glow_effect_button_demo() -> AnyView {
+fn glow_effect_button_demo_view() -> AnyView {
     view! { <GlowEffectButton /> }.into_any()
 }
 
-fn glow_effect_card_mode_demo() -> AnyView {
+fn glow_effect_card_mode_demo_view() -> AnyView {
     view! { <GlowEffectCardMode /> }.into_any()
 }
 
-fn highlighter_paragraph_demo() -> AnyView {
+fn highlighter_paragraph_demo_view() -> AnyView {
     view! { <HighlighterParagraph /> }.into_any()
 }
 
-fn highlighter_actions_demo() -> AnyView {
+fn highlighter_actions_demo_view() -> AnyView {
     view! { <HighlighterActions /> }.into_any()
 }
 
-fn highlighter_toggle_demo() -> AnyView {
+fn highlighter_toggle_demo_view() -> AnyView {
     view! { <HighlighterToggle /> }.into_any()
 }
 
-fn highlighter_multiline_demo() -> AnyView {
+fn highlighter_multiline_demo_view() -> AnyView {
     view! { <HighlighterMultiline /> }.into_any()
 }
 
-fn horizontal_scroll_scenes_demo() -> AnyView {
+fn horizontal_scroll_scenes_demo_view() -> AnyView {
     view! { <HorizontalScrollScenes /> }.into_any()
 }
 
-fn horizontal_scroll_progress_demo() -> AnyView {
+fn horizontal_scroll_progress_demo_view() -> AnyView {
     view! { <HorizontalScrollProgress /> }.into_any()
 }
 
-fn hover_cards_zoom_demo() -> AnyView {
+fn hover_cards_zoom_demo_view() -> AnyView {
     view! { <HoverCardsZoom /> }.into_any()
 }
 
-fn hover_cards_rise_demo() -> AnyView {
+fn hover_cards_rise_demo_view() -> AnyView {
     view! { <HoverCardsRise /> }.into_any()
 }
 
-fn hover_cards_tilt_demo() -> AnyView {
+fn hover_cards_tilt_demo_view() -> AnyView {
     view! { <HoverCardsTilt /> }.into_any()
 }
 
-fn hover_cards_trace_demo() -> AnyView {
+fn hover_cards_trace_demo_view() -> AnyView {
     view! { <HoverCardsTrace /> }.into_any()
 }
 
-fn image_accordion_basic_demo() -> AnyView {
+fn image_accordion_basic_demo_view() -> AnyView {
     view! { <ImageAccordionBasic /> }.into_any()
 }
 
-fn image_accordion_links_demo() -> AnyView {
+fn image_accordion_links_demo_view() -> AnyView {
     view! { <ImageAccordionLinks /> }.into_any()
 }
 
-fn image_accordion_vertical_demo() -> AnyView {
+fn image_accordion_vertical_demo_view() -> AnyView {
     view! { <ImageAccordionVertical /> }.into_any()
 }
 
-fn image_comparison_basic_demo() -> AnyView {
+fn image_comparison_basic_demo_view() -> AnyView {
     view! { <ImageComparisonBasic /> }.into_any()
 }
 
-fn image_comparison_hover_demo() -> AnyView {
+fn image_comparison_hover_demo_view() -> AnyView {
     view! { <ImageComparisonHover /> }.into_any()
 }
 
-fn image_comparison_spring_demo() -> AnyView {
+fn image_comparison_spring_demo_view() -> AnyView {
     view! { <ImageComparisonSpring /> }.into_any()
 }
 
-fn image_comparison_custom_slider_demo() -> AnyView {
+fn image_comparison_custom_slider_demo_view() -> AnyView {
     view! { <ImageComparisonCustomSlider /> }.into_any()
 }
 
-fn image_reveal_portfolio_demo() -> AnyView {
+fn image_reveal_portfolio_demo_view() -> AnyView {
     view! { <ImageRevealPortfolio /> }.into_any()
 }
 
-fn image_reveal_compact_demo() -> AnyView {
+fn image_reveal_compact_demo_view() -> AnyView {
     view! { <ImageRevealCompact /> }.into_any()
 }
 
-fn image_tabs_features_demo() -> AnyView {
+fn image_tabs_features_demo_view() -> AnyView {
     view! { <ImageTabsFeatures /> }.into_any()
 }
 
-fn image_tabs_thumbnails_demo() -> AnyView {
+fn image_tabs_thumbnails_demo_view() -> AnyView {
     view! { <ImageTabsThumbnails /> }.into_any()
 }
 
-fn image_tabs_seasons_demo() -> AnyView {
+fn image_tabs_seasons_demo_view() -> AnyView {
     view! { <ImageTabsSeasons /> }.into_any()
 }
 
-fn image_trail_basic_demo() -> AnyView {
+fn image_trail_basic_demo_view() -> AnyView {
     view! { <ImageTrailBasic /> }.into_any()
 }
 
-fn image_trail_stack_demo() -> AnyView {
+fn image_trail_stack_demo_view() -> AnyView {
     view! { <ImageTrailStack /> }.into_any()
 }
 
-fn image_trail_small_demo() -> AnyView {
+fn image_trail_small_demo_view() -> AnyView {
     view! { <ImageTrailSmall /> }.into_any()
 }
 
-fn in_view_basic_demo() -> AnyView {
+fn in_view_basic_demo_view() -> AnyView {
     view! { <InViewBasic /> }.into_any()
 }
 
-fn in_view_basic_multiple_demo() -> AnyView {
+fn in_view_basic_multiple_demo_view() -> AnyView {
     view! { <InViewBasicMultiple /> }.into_any()
 }
 
-fn in_view_images_grid_demo() -> AnyView {
+fn in_view_images_grid_demo_view() -> AnyView {
     view! { <InViewImagesGrid /> }.into_any()
 }
 
-fn infinite_slider_basic_demo() -> AnyView {
+fn infinite_slider_basic_demo_view() -> AnyView {
     view! { <InfiniteSliderBasic /> }.into_any()
 }
 
-fn infinite_slider_hover_speed_demo() -> AnyView {
+fn infinite_slider_hover_speed_demo_view() -> AnyView {
     view! { <InfiniteSliderHoverSpeed /> }.into_any()
 }
 
-fn infinite_slider_vertical_demo() -> AnyView {
+fn infinite_slider_vertical_demo_view() -> AnyView {
     view! { <InfiniteSliderVertical /> }.into_any()
 }
 
-fn iphone_tasks_demo() -> AnyView {
+fn iphone_tasks_demo_view() -> AnyView {
     view! { <IphoneTasks /> }.into_any()
 }
 
-fn iphone_screens_demo() -> AnyView {
+fn iphone_screens_demo_view() -> AnyView {
     view! { <IphoneScreens /> }.into_any()
 }
 
-fn iphone_finishes_demo() -> AnyView {
+fn iphone_finishes_demo_view() -> AnyView {
     view! { <IphoneFinishes /> }.into_any()
 }
 
-fn lens_image_demo() -> AnyView {
+fn lens_image_demo_view() -> AnyView {
     view! { <LensImage /> }.into_any()
 }
 
-fn lens_fine_print_demo() -> AnyView {
+fn lens_fine_print_demo_view() -> AnyView {
     view! { <LensFinePrint /> }.into_any()
 }
 
-fn linear_modal_features_demo() -> AnyView {
+fn linear_modal_features_demo_view() -> AnyView {
     view! { <LinearModalFeatures /> }.into_any()
 }
 
-fn linear_modal_release_notes_demo() -> AnyView {
+fn linear_modal_release_notes_demo_view() -> AnyView {
     view! { <LinearModalReleaseNotes /> }.into_any()
 }
 
-fn magic_card_usage_demo() -> AnyView {
+fn magic_card_usage_demo_view() -> AnyView {
     view! { <MagicCardUsage /> }.into_any()
 }
 
-fn magic_card_neutral_demo() -> AnyView {
+fn magic_card_neutral_demo_view() -> AnyView {
     view! { <MagicCardNeutral /> }.into_any()
 }
 
-fn magnetic_basic_demo() -> AnyView {
+fn magnetic_basic_demo_view() -> AnyView {
     view! { <MagneticBasic /> }.into_any()
 }
 
-fn magnetic_nested_demo() -> AnyView {
+fn magnetic_nested_demo_view() -> AnyView {
     view! { <MagneticNested /> }.into_any()
 }
 
-fn magnified_doc_workspace_demo() -> AnyView {
+fn magnified_doc_workspace_demo_view() -> AnyView {
     view! { <MagnifiedDocWorkspace /> }.into_any()
 }
 
-fn magnified_doc_wallpapers_demo() -> AnyView {
+fn magnified_doc_wallpapers_demo_view() -> AnyView {
     view! { <MagnifiedDocWallpapers /> }.into_any()
 }
 
-fn marquee_wordmarks_demo() -> AnyView {
+fn marquee_wordmarks_demo_view() -> AnyView {
     view! { <MarqueeWordmarks /> }.into_any()
 }
 
-fn marquee_rows_demo() -> AnyView {
+fn marquee_rows_demo_view() -> AnyView {
     view! { <MarqueeRows /> }.into_any()
 }
 
-fn marquee_vertical_demo() -> AnyView {
+fn marquee_vertical_demo_view() -> AnyView {
     view! { <MarqueeVertical /> }.into_any()
 }
 
-fn masonry_grid_images_demo() -> AnyView {
+fn masonry_grid_images_demo_view() -> AnyView {
     view! { <MasonryGridImages /> }.into_any()
 }
 
-fn masonry_grid_mixed_demo() -> AnyView {
+fn masonry_grid_mixed_demo_view() -> AnyView {
     view! { <MasonryGridMixed /> }.into_any()
 }
 
-fn morphing_dialog_basic_1_demo() -> AnyView {
+fn morphing_dialog_basic_1_demo_view() -> AnyView {
     view! { <MorphingDialogBasicOne /> }.into_any()
 }
 
-fn morphing_dialog_basic_2_demo() -> AnyView {
+fn morphing_dialog_basic_2_demo_view() -> AnyView {
     view! { <MorphingDialogBasicTwo /> }.into_any()
 }
 
-fn morphing_dialog_image_demo() -> AnyView {
+fn morphing_dialog_image_demo_view() -> AnyView {
     view! { <MorphingDialogBasicImage /> }.into_any()
 }
 
-fn morphing_popover_basic_demo() -> AnyView {
+fn morphing_popover_basic_demo_view() -> AnyView {
     view! { <MorphingPopoverBasic /> }.into_any()
 }
 
-fn morphing_popover_custom_transition_variants_demo() -> AnyView {
+fn morphing_popover_custom_transition_variants_demo_view() -> AnyView {
     view! { <MorphingPopoverCustomTransitionVariants /> }.into_any()
 }
 
-fn morphing_popover_textarea_demo() -> AnyView {
+fn morphing_popover_textarea_demo_view() -> AnyView {
     view! { <MorphingPopoverTextarea /> }.into_any()
 }
 
-fn motion_number_price_demo() -> AnyView {
+fn motion_number_price_demo_view() -> AnyView {
     view! { <MotionNumberPrice /> }.into_any()
 }
 
-fn motion_number_counter_demo() -> AnyView {
+fn motion_number_counter_demo_view() -> AnyView {
     view! { <MotionNumberCounter /> }.into_any()
 }
 
-fn motion_number_followers_demo() -> AnyView {
+fn motion_number_followers_demo_view() -> AnyView {
     view! { <MotionNumberFollowers /> }.into_any()
 }
 
-fn motion_number_change_demo() -> AnyView {
+fn motion_number_change_demo_view() -> AnyView {
     view! { <MotionNumberChange /> }.into_any()
 }
 
-fn orbiting_circles_integrations_demo() -> AnyView {
+fn orbiting_circles_integrations_demo_view() -> AnyView {
     view! { <OrbitingCirclesIntegrations /> }.into_any()
 }
 
-fn orbiting_circles_team_demo() -> AnyView {
+fn orbiting_circles_team_demo_view() -> AnyView {
     view! { <OrbitingCirclesTeam /> }.into_any()
 }
 
-fn post_card_text_demo() -> AnyView {
+fn post_card_text_demo_view() -> AnyView {
     view! { <PostCardText /> }.into_any()
 }
 
-fn post_card_media_demo() -> AnyView {
+fn post_card_media_demo_view() -> AnyView {
     view! { <PostCardMedia /> }.into_any()
 }
 
-fn progressive_blur_basic_demo() -> AnyView {
+fn progressive_blur_basic_demo_view() -> AnyView {
     view! { <ProgressiveBlurBasic /> }.into_any()
 }
 
-fn progressive_blur_hover_demo() -> AnyView {
+fn progressive_blur_hover_demo_view() -> AnyView {
     view! { <ProgressiveBlurHover /> }.into_any()
 }
 
-fn progressive_blur_slider_demo() -> AnyView {
+fn progressive_blur_slider_demo_view() -> AnyView {
     view! { <ProgressiveBlurSlider /> }.into_any()
 }
 
-fn progressive_blur_scroll_demo() -> AnyView {
+fn progressive_blur_scroll_demo_view() -> AnyView {
     view! { <ProgressiveBlurScroll /> }.into_any()
 }
 
-fn reorder_list_priorities_demo() -> AnyView {
+fn reorder_list_priorities_demo_view() -> AnyView {
     view! { <ReorderListPriorities /> }.into_any()
 }
 
-fn reorder_list_queue_demo() -> AnyView {
+fn reorder_list_queue_demo_view() -> AnyView {
     view! { <ReorderListQueue /> }.into_any()
 }
 
-fn reorder_list_sidebar_demo() -> AnyView {
+fn reorder_list_sidebar_demo_view() -> AnyView {
     view! { <ReorderListSidebar /> }.into_any()
 }
 
-fn safari_picture_demo() -> AnyView {
+fn safari_picture_demo_view() -> AnyView {
     view! { <SafariPicture /> }.into_any()
 }
 
-fn safari_block_demo() -> AnyView {
+fn safari_block_demo_view() -> AnyView {
     view! { <SafariBlock /> }.into_any()
 }
 
-fn safari_pages_demo() -> AnyView {
+fn safari_pages_demo_view() -> AnyView {
     view! { <SafariPages /> }.into_any()
 }
 
-fn safari_dark_demo() -> AnyView {
+fn safari_dark_demo_view() -> AnyView {
     view! { <SafariDark /> }.into_any()
 }
 
-fn devices_hero_demo() -> AnyView {
+fn devices_hero_demo_view() -> AnyView {
     view! { <DevicesHero /> }.into_any()
 }
 
-fn scroll_animation_presets_demo() -> AnyView {
+fn scroll_animation_presets_demo_view() -> AnyView {
     view! { <ScrollAnimationPresets /> }.into_any()
 }
 
-fn scroll_animation_parallax_demo() -> AnyView {
+fn scroll_animation_parallax_demo_view() -> AnyView {
     view! { <ScrollAnimationParallax /> }.into_any()
 }
 
-fn scroll_progress_basic_1_demo() -> AnyView {
+fn scroll_progress_basic_1_demo_view() -> AnyView {
     view! { <ScrollProgressBasic1 /> }.into_any()
 }
 
-fn scroll_progress_basic_2_demo() -> AnyView {
+fn scroll_progress_basic_2_demo_view() -> AnyView {
     view! { <ScrollProgressBasic2 /> }.into_any()
 }
 
-fn scroll_progress_basic_3_demo() -> AnyView {
+fn scroll_progress_basic_3_demo_view() -> AnyView {
     view! { <ScrollProgressBasic3 /> }.into_any()
 }
 
-fn scroll_text_word_demo() -> AnyView {
+fn scroll_text_word_demo_view() -> AnyView {
     view! { <ScrollTextWord /> }.into_any()
 }
 
-fn scroll_text_character_demo() -> AnyView {
+fn scroll_text_character_demo_view() -> AnyView {
     view! { <ScrollTextCharacter /> }.into_any()
 }
 
-fn scroll_text_highlight_demo() -> AnyView {
+fn scroll_text_highlight_demo_view() -> AnyView {
     view! { <ScrollTextHighlight /> }.into_any()
 }
 
-fn scroll_text_marquee_unidirectional_demo() -> AnyView {
+fn scroll_text_marquee_unidirectional_demo_view() -> AnyView {
     view! { <ScrollTextMarqueeUnidirectional /> }.into_any()
 }
 
-fn scroll_text_marquee_bidirectional_demo() -> AnyView {
+fn scroll_text_marquee_bidirectional_demo_view() -> AnyView {
     view! { <ScrollTextMarqueeBidirectional /> }.into_any()
 }
 
-fn scroll_velocity_text_demo() -> AnyView {
+fn scroll_velocity_text_demo_view() -> AnyView {
     view! { <ScrollVelocityText /> }.into_any()
 }
 
-fn scroll_velocity_scenes_demo() -> AnyView {
+fn scroll_velocity_scenes_demo_view() -> AnyView {
     view! { <ScrollVelocityScenes /> }.into_any()
 }
 
-fn shine_border_update_demo() -> AnyView {
+fn shine_border_update_demo_view() -> AnyView {
     view! { <ShineBorderUpdate /> }.into_any()
 }
 
-fn shine_border_hover_demo() -> AnyView {
+fn shine_border_hover_demo_view() -> AnyView {
     view! { <ShineBorderHover /> }.into_any()
 }
 
-fn clock_demo() -> AnyView {
+fn clock_demo_view() -> AnyView {
     view! { <Clock /> }.into_any()
 }
 
-fn sliding_slider_demo() -> AnyView {
+fn sliding_slider_demo_view() -> AnyView {
     view! { <SlidingNumberWithSlider /> }.into_any()
 }
 
-fn sliding_basic_demo() -> AnyView {
+fn sliding_basic_demo_view() -> AnyView {
     view! { <SlidingNumberBasic /> }.into_any()
 }
 
-fn smooth_scroll_compare_demo() -> AnyView {
+fn smooth_scroll_compare_demo_view() -> AnyView {
     view! { <SmoothScrollCompare /> }.into_any()
 }
 
-fn smooth_scroll_nested_demo() -> AnyView {
+fn smooth_scroll_nested_demo_view() -> AnyView {
     view! { <SmoothScrollNested /> }.into_any()
 }
 
-fn spinning_text_basic_demo() -> AnyView {
+fn spinning_text_basic_demo_view() -> AnyView {
     view! { <SpinningTextBasic /> }.into_any()
 }
 
-fn spinning_text_reverse_demo() -> AnyView {
+fn spinning_text_reverse_demo_view() -> AnyView {
     view! { <SpinningTextReverse /> }.into_any()
 }
 
-fn spinning_text_custom_transition_demo() -> AnyView {
+fn spinning_text_custom_transition_demo_view() -> AnyView {
     view! { <SpinningTextCustomTransition /> }.into_any()
 }
 
-fn spinning_text_custom_variants_demo() -> AnyView {
+fn spinning_text_custom_variants_demo_view() -> AnyView {
     view! { <SpinningTextCustomVariants /> }.into_any()
 }
 
-fn spotlight_basic_demo() -> AnyView {
+fn spotlight_basic_demo_view() -> AnyView {
     view! { <SpotlightBasic /> }.into_any()
 }
 
-fn spotlight_custom_color_demo() -> AnyView {
+fn spotlight_custom_color_demo_view() -> AnyView {
     view! { <SpotlightCustomColor /> }.into_any()
 }
 
-fn spotlight_border_demo() -> AnyView {
+fn spotlight_border_demo_view() -> AnyView {
     view! { <SpotlightBorder /> }.into_any()
 }
 
-fn spotlight_cards_templates_demo() -> AnyView {
+fn spotlight_cards_templates_demo_view() -> AnyView {
     view! { <SpotlightCardsTemplates /> }.into_any()
 }
 
-fn spotlight_cards_settings_demo() -> AnyView {
+fn spotlight_cards_settings_demo_view() -> AnyView {
     view! { <SpotlightCardsSettings /> }.into_any()
 }
 
-fn stacking_cards_projects_demo() -> AnyView {
+fn stacking_cards_projects_demo_view() -> AnyView {
     view! { <StackingCardsProjects /> }.into_any()
 }
 
-fn stacking_cards_principles_demo() -> AnyView {
+fn stacking_cards_principles_demo_view() -> AnyView {
     view! { <StackingCardsPrinciples /> }.into_any()
 }
 
-fn sticky_scroll_tour_demo() -> AnyView {
+fn sticky_scroll_tour_demo_view() -> AnyView {
     view! { <StickyScrollTour /> }.into_any()
 }
 
-fn sticky_scroll_sections_demo() -> AnyView {
+fn sticky_scroll_sections_demo_view() -> AnyView {
     view! { <StickyScrollSections /> }.into_any()
 }
 
-fn swap_grid_dashboard_demo() -> AnyView {
+fn swap_grid_dashboard_demo_view() -> AnyView {
     view! { <SwapGridDashboard /> }.into_any()
 }
 
-fn swap_grid_shortcuts_demo() -> AnyView {
+fn swap_grid_shortcuts_demo_view() -> AnyView {
     view! { <SwapGridShortcuts /> }.into_any()
 }
 
-fn swap_grid_moodboard_demo() -> AnyView {
+fn swap_grid_moodboard_demo_view() -> AnyView {
     view! { <SwapGridMoodboard /> }.into_any()
 }
 
-fn terminal_install_demo() -> AnyView {
+fn terminal_install_demo_view() -> AnyView {
     view! { <TerminalInstall /> }.into_any()
 }
 
-fn terminal_deploy_demo() -> AnyView {
+fn terminal_deploy_demo_view() -> AnyView {
     view! { <TerminalDeploy /> }.into_any()
 }
 
-fn text_3d_flip_nav_demo() -> AnyView {
+fn text_3d_flip_nav_demo_view() -> AnyView {
     view! { <Text3DFlipNav /> }.into_any()
 }
 
-fn text_3d_flip_button_demo() -> AnyView {
+fn text_3d_flip_button_demo_view() -> AnyView {
     view! { <Text3DFlipButton /> }.into_any()
 }
 
-fn text_3d_flip_checklist_demo() -> AnyView {
+fn text_3d_flip_checklist_demo_view() -> AnyView {
     view! { <Text3DFlipChecklist /> }.into_any()
 }
 
-fn text_effect_per_char_demo() -> AnyView {
+fn text_effect_per_char_demo_view() -> AnyView {
     view! { <TextEffectPerChar /> }.into_any()
 }
 
-fn text_effect_per_word_demo() -> AnyView {
+fn text_effect_per_word_demo_view() -> AnyView {
     view! { <TextEffectPerWord /> }.into_any()
 }
 
-fn text_effect_preset_demo() -> AnyView {
+fn text_effect_preset_demo_view() -> AnyView {
     view! { <TextEffectWithPreset /> }.into_any()
 }
 
-fn text_effect_variants_demo() -> AnyView {
+fn text_effect_variants_demo_view() -> AnyView {
     view! { <TextEffectWithCustomVariants /> }.into_any()
 }
 
-fn text_effect_custom_delay_demo() -> AnyView {
+fn text_effect_custom_delay_demo_view() -> AnyView {
     view! { <TextEffectWithCustomDelay /> }.into_any()
 }
 
-fn text_effect_line_demo() -> AnyView {
+fn text_effect_line_demo_view() -> AnyView {
     view! { <TextEffectPerLine /> }.into_any()
 }
 
-fn text_effect_exit_demo() -> AnyView {
+fn text_effect_exit_demo_view() -> AnyView {
     view! { <TextEffectWithExit /> }.into_any()
 }
 
-fn text_effect_speed_demo() -> AnyView {
+fn text_effect_speed_demo_view() -> AnyView {
     view! { <TextEffectSpeed /> }.into_any()
 }
 
-fn text_loop_basic_demo() -> AnyView {
+fn text_loop_basic_demo_view() -> AnyView {
     view! { <TextLoopBasic /> }.into_any()
 }
 
-fn text_loop_custom_variants_transition_demo() -> AnyView {
+fn text_loop_custom_variants_transition_demo_view() -> AnyView {
     view! { <TextLoopCustomVariantsTransition /> }.into_any()
 }
 
-fn text_loop_on_index_demo() -> AnyView {
+fn text_loop_on_index_demo_view() -> AnyView {
     view! { <TextLoopOnIndexChange /> }.into_any()
 }
 
-fn text_morph_button_demo() -> AnyView {
+fn text_morph_button_demo_view() -> AnyView {
     view! { <TextMorphButton /> }.into_any()
 }
 
-fn text_morph_input_demo() -> AnyView {
+fn text_morph_input_demo_view() -> AnyView {
     view! { <TextMorphInput /> }.into_any()
 }
 
-fn text_roll_basic_demo() -> AnyView {
+fn text_roll_basic_demo_view() -> AnyView {
     view! { <TextRollBasic /> }.into_any()
 }
 
-fn text_roll_custom_variants_demo() -> AnyView {
+fn text_roll_custom_variants_demo_view() -> AnyView {
     view! { <TextRollCustomVariants /> }.into_any()
 }
 
-fn text_roll_custom_transition_delay_demo() -> AnyView {
+fn text_roll_custom_transition_delay_demo_view() -> AnyView {
     view! { <TextRollCustomTransitionDelay /> }.into_any()
 }
 
-fn text_scramble_basic_demo() -> AnyView {
+fn text_scramble_basic_demo_view() -> AnyView {
     view! { <TextScrambleBasic /> }.into_any()
 }
 
-fn text_scramble_custom_trigger_demo() -> AnyView {
+fn text_scramble_custom_trigger_demo_view() -> AnyView {
     view! { <TextScrambleCustomTrigger /> }.into_any()
 }
 
-fn text_scramble_hover_demo() -> AnyView {
+fn text_scramble_hover_demo_view() -> AnyView {
     view! { <TextScrambleHover /> }.into_any()
 }
 
-fn text_scramble_in_view_demo() -> AnyView {
+fn text_scramble_in_view_demo_view() -> AnyView {
     view! { <TextScrambleInView /> }.into_any()
 }
 
-fn text_scramble_custom_char_duration_demo() -> AnyView {
+fn text_scramble_custom_char_duration_demo_view() -> AnyView {
     view! { <TextScrambleCustomCharacterDuration /> }.into_any()
 }
 
-fn text_shimmer_basic_demo() -> AnyView {
+fn text_shimmer_basic_demo_view() -> AnyView {
     view! { <TextShimmerBasic /> }.into_any()
 }
 
-fn text_shimmer_color_demo() -> AnyView {
+fn text_shimmer_color_demo_view() -> AnyView {
     view! { <TextShimmerColor /> }.into_any()
 }
 
-fn text_shimmer_wave_basic_demo() -> AnyView {
+fn text_shimmer_wave_basic_demo_view() -> AnyView {
     view! { <TextShimmerWaveBasic /> }.into_any()
 }
 
-fn text_shimmer_wave_color_demo() -> AnyView {
+fn text_shimmer_wave_color_demo_view() -> AnyView {
     view! { <TextShimmerWaveColor /> }.into_any()
 }
 
-fn tilt_card_1_demo() -> AnyView {
+fn tilt_card_1_demo_view() -> AnyView {
     view! { <TiltCard1 /> }.into_any()
 }
 
-fn tilt_spotlight_demo() -> AnyView {
+fn tilt_spotlight_demo_view() -> AnyView {
     view! { <TiltSpotlight /> }.into_any()
 }
 
-fn timeline_animation_releases_demo() -> AnyView {
+fn timeline_animation_releases_demo_view() -> AnyView {
     view! { <TimelineAnimationReleases /> }.into_any()
 }
 
-fn timeline_animation_changelog_demo() -> AnyView {
+fn timeline_animation_changelog_demo_view() -> AnyView {
     view! { <TimelineAnimationChangelog /> }.into_any()
 }
 
-fn toolbar_dynamic_demo() -> AnyView {
+fn toolbar_dynamic_demo_view() -> AnyView {
     view! { <ToolbarDynamic /> }.into_any()
 }
 
-fn toolbar_expandable_demo() -> AnyView {
+fn toolbar_expandable_demo_view() -> AnyView {
     view! { <ToolbarExpandable /> }.into_any()
 }
 
-fn transition_panel_tabs_demo() -> AnyView {
+fn transition_panel_tabs_demo_view() -> AnyView {
     view! { <TabsTransitionPanel /> }.into_any()
 }
 
-fn transition_panel_card_demo() -> AnyView {
+fn transition_panel_card_demo_view() -> AnyView {
     view! { <TransitionPanelCard /> }.into_any()
 }
 
-fn word_roll_billing_demo() -> AnyView {
+fn word_roll_billing_demo_view() -> AnyView {
     view! { <WordRollBilling /> }.into_any()
 }
 
-fn word_roll_seats_demo() -> AnyView {
+fn word_roll_seats_demo_view() -> AnyView {
     view! { <WordRollSeats /> }.into_any()
 }
 
-fn word_roll_clock_demo() -> AnyView {
+fn word_roll_clock_demo_view() -> AnyView {
     view! { <WordRollClock /> }.into_any()
 }
 
-fn word_roll_status_demo() -> AnyView {
+fn word_roll_status_demo_view() -> AnyView {
     view! { <WordRollStatus /> }.into_any()
 }
 
-fn word_rotate_headline_demo() -> AnyView {
+fn word_rotate_headline_demo_view() -> AnyView {
     view! { <WordRotateHeadline /> }.into_any()
 }
 
-fn word_rotate_tips_demo() -> AnyView {
+fn word_rotate_tips_demo_view() -> AnyView {
     view! { <WordRotateTips /> }.into_any()
 }
 
-fn word_rotate_pause_demo() -> AnyView {
+fn word_rotate_pause_demo_view() -> AnyView {
     view! { <WordRotatePause /> }.into_any()
+}
+
+fn accordion_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_accordion_part("accordion-basic")))
+}
+
+fn accordion_icons_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_accordion_part("accordion-icons")))
+}
+
+fn accordion_variant_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_accordion_part("accordion-variant")))
+}
+
+#[wasm_split(docs_accordion, fallible)]
+fn docs_accordion_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "accordion-basic" => accordion_basic_demo_view,
+        "accordion-icons" => accordion_icons_demo_view,
+        "accordion-variant" => accordion_variant_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn android_agenda_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_android_part("android-agenda")))
+}
+
+fn android_dark_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_android_part("android-dark")))
+}
+
+fn android_screens_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_android_part("android-screens")))
+}
+
+#[wasm_split(docs_android, fallible)]
+fn docs_android_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "android-agenda" => android_agenda_demo_view,
+        "android-dark" => android_dark_demo_view,
+        "android-screens" => android_screens_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn animated_tabs_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_background_part("animated-tabs")))
+}
+
+fn animated_tabs_hover_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_background_part("animated-tabs-hover")))
+}
+
+fn animated_card_background_hover_demo() -> AnyView {
+    lazy_demo(|| {
+        Box::pin(docs_animated_background_part(
+            "animated-card-background-hover",
+        ))
+    })
+}
+
+fn segmented_control_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_background_part("segmented-control")))
+}
+
+#[wasm_split(docs_animated_background, fallible)]
+fn docs_animated_background_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "animated-tabs" => animated_tabs_demo_view,
+        "animated-tabs-hover" => animated_tabs_hover_demo_view,
+        "animated-card-background-hover" => animated_card_background_hover_demo_view,
+        "segmented-control" => segmented_control_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn animated_beam_hub_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_beam_part("animated-beam-hub")))
+}
+
+fn animated_beam_pipeline_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_beam_part("animated-beam-pipeline")))
+}
+
+fn animated_beam_sync_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_beam_part("animated-beam-sync")))
+}
+
+fn animated_beam_lanes_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_beam_part("animated-beam-lanes")))
+}
+
+#[wasm_split(docs_animated_beam, fallible)]
+fn docs_animated_beam_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "animated-beam-hub" => animated_beam_hub_demo_view,
+        "animated-beam-pipeline" => animated_beam_pipeline_demo_view,
+        "animated-beam-sync" => animated_beam_sync_demo_view,
+        "animated-beam-lanes" => animated_beam_lanes_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn animated_group_preset_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_group_part("animated-group-preset")))
+}
+
+fn animated_group_custom_variants_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_group_part("animated-group-custom-variants")))
+}
+
+fn animated_group_custom_variants_2_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_group_part("animated-group-custom-variants-2")))
+}
+
+#[wasm_split(docs_animated_group, fallible)]
+fn docs_animated_group_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "animated-group-preset" => animated_group_preset_demo_view,
+        "animated-group-custom-variants" => animated_group_custom_variants_demo_view,
+        "animated-group-custom-variants-2" => animated_group_custom_variants_2_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn animated_number_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_number_part("animated-number-basic")))
+}
+
+fn animated_number_counter_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_number_part("animated-number-counter")))
+}
+
+fn animated_number_in_view_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_animated_number_part("animated-number-in-view")))
+}
+
+#[wasm_split(docs_animated_number, fallible)]
+fn docs_animated_number_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "animated-number-basic" => animated_number_basic_demo_view,
+        "animated-number-counter" => animated_number_counter_demo_view,
+        "animated-number-in-view" => animated_number_in_view_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn border_beam_sync_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_border_beam_part("border-beam-sync")))
+}
+
+fn border_beam_pair_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_border_beam_part("border-beam-pair")))
+}
+
+#[wasm_split(docs_border_beam, fallible)]
+fn docs_border_beam_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "border-beam-sync" => border_beam_sync_demo_view,
+        "border-beam-pair" => border_beam_pair_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn border_trail_card_1_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_border_trail_part("border-trail-card-1")))
+}
+
+fn border_trail_card_2_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_border_trail_part("border-trail-card-2")))
+}
+
+fn border_trail_textarea_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_border_trail_part("border-trail-textarea")))
+}
+
+#[wasm_split(docs_border_trail, fallible)]
+fn docs_border_trail_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "border-trail-card-1" => border_trail_card_1_demo_view,
+        "border-trail-card-2" => border_trail_card_2_demo_view,
+        "border-trail-textarea" => border_trail_textarea_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn carousel_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-basic")))
+}
+
+fn carousel_custom_sizes_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-custom-sizes")))
+}
+
+fn carousel_spacing_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-spacing")))
+}
+
+fn carousel_custom_indicator_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-custom-indicator")))
+}
+
+fn carousel_autoplay_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-autoplay")))
+}
+
+fn carousel_thumbnails_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-thumbnails")))
+}
+
+fn carousel_slides_per_view_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-slides-per-view")))
+}
+
+fn carousel_vertical_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-vertical")))
+}
+
+fn carousel_auto_scroll_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_carousel_part("carousel-auto-scroll")))
+}
+
+#[wasm_split(docs_carousel, fallible)]
+fn docs_carousel_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "carousel-basic" => carousel_basic_demo_view,
+        "carousel-custom-sizes" => carousel_custom_sizes_demo_view,
+        "carousel-spacing" => carousel_spacing_demo_view,
+        "carousel-custom-indicator" => carousel_custom_indicator_demo_view,
+        "carousel-autoplay" => carousel_autoplay_demo_view,
+        "carousel-thumbnails" => carousel_thumbnails_demo_view,
+        "carousel-slides-per-view" => carousel_slides_per_view_demo_view,
+        "carousel-vertical" => carousel_vertical_demo_view,
+        "carousel-auto-scroll" => carousel_auto_scroll_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn code_tree_viewer_project_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_code_tree_viewer_part("code-tree-viewer-project")))
+}
+
+fn code_tree_viewer_config_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_code_tree_viewer_part("code-tree-viewer-config")))
+}
+
+#[wasm_split(docs_code_tree_viewer, fallible)]
+fn docs_code_tree_viewer_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "code-tree-viewer-project" => code_tree_viewer_project_demo_view,
+        "code-tree-viewer-config" => code_tree_viewer_config_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn confetti_button_example_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_confetti_part("confetti-button-example")))
+}
+
+fn confetti_checklist_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_confetti_part("confetti-checklist")))
+}
+
+#[wasm_split(docs_confetti, fallible)]
+fn docs_confetti_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "confetti-button-example" => confetti_button_example_demo_view,
+        "confetti-checklist" => confetti_checklist_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn cursor_1_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_cursor_part("cursor-1")))
+}
+
+fn cursor_2_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_cursor_part("cursor-2")))
+}
+
+fn cursor_3_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_cursor_part("cursor-3")))
+}
+
+#[wasm_split(docs_cursor, fallible)]
+fn docs_cursor_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "cursor-1" => cursor_1_demo_view,
+        "cursor-2" => cursor_2_demo_view,
+        "cursor-3" => cursor_3_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn dialog_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dialog_part("dialog-basic")))
+}
+
+fn dialog_controlled_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dialog_part("dialog-controlled")))
+}
+
+fn dialog_custom_variants_transtion_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dialog_part("dialog-custom-variants-transtion")))
+}
+
+fn dialog_custom_exit_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dialog_part("dialog-custom-exit")))
+}
+
+fn dialog_custom_backdrop_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dialog_part("dialog-custom-backdrop")))
+}
+
+#[wasm_split(docs_dialog, fallible)]
+fn docs_dialog_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "dialog-basic" => dialog_basic_demo_view,
+        "dialog-controlled" => dialog_controlled_demo_view,
+        "dialog-custom-variants-transtion" => dialog_custom_variants_transtion_demo_view,
+        "dialog-custom-exit" => dialog_custom_exit_demo_view,
+        "dialog-custom-backdrop" => dialog_custom_backdrop_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn directional_drawer_sides_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_directional_drawer_part("directional-drawer-sides")))
+}
+
+fn directional_drawer_share_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_directional_drawer_part("directional-drawer-share")))
+}
+
+fn directional_drawer_filters_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_directional_drawer_part("directional-drawer-filters")))
+}
+
+#[wasm_split(docs_directional_drawer, fallible)]
+fn docs_directional_drawer_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "directional-drawer-sides" => directional_drawer_sides_demo_view,
+        "directional-drawer-share" => directional_drawer_share_demo_view,
+        "directional-drawer-filters" => directional_drawer_filters_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn disclosure_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_disclosure_part("disclosure-basic")))
+}
+
+fn disclosure_card_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_disclosure_part("disclosure-card")))
+}
+
+#[wasm_split(docs_disclosure, fallible)]
+fn docs_disclosure_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "disclosure-basic" => disclosure_basic_demo_view,
+        "disclosure-card" => disclosure_card_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn apple_style_dock_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dock_part("apple-style-dock")))
+}
+
+fn dock_links_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dock_part("dock-links")))
+}
+
+#[wasm_split(docs_dock, fallible)]
+fn docs_dock_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "apple-style-dock" => apple_style_dock_demo_view,
+        "dock-links" => dock_links_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn dotted_map_offices_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dotted_map_part("dotted-map-offices")))
+}
+
+fn dotted_map_card_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_dotted_map_part("dotted-map-card")))
+}
+
+#[wasm_split(docs_dotted_map, fallible)]
+fn docs_dotted_map_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "dotted-map-offices" => dotted_map_offices_demo_view,
+        "dotted-map-card" => dotted_map_card_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn globe_cities_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_globe_part("globe-cities")))
+}
+
+fn globe_focus_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_globe_part("globe-focus")))
+}
+
+#[wasm_split(docs_globe, fallible)]
+fn docs_globe_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "globe-cities" => globe_cities_demo_view,
+        "globe-focus" => globe_focus_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn glow_effect_card_background_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_glow_effect_part("glow-effect-card-background")))
+}
+
+fn glow_effect_button_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_glow_effect_part("glow-effect-button")))
+}
+
+fn glow_effect_card_mode_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_glow_effect_part("glow-effect-card-mode")))
+}
+
+#[wasm_split(docs_glow_effect, fallible)]
+fn docs_glow_effect_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "glow-effect-card-background" => glow_effect_card_background_demo_view,
+        "glow-effect-button" => glow_effect_button_demo_view,
+        "glow-effect-card-mode" => glow_effect_card_mode_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn highlighter_paragraph_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_highlighter_part("highlighter-paragraph")))
+}
+
+fn highlighter_actions_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_highlighter_part("highlighter-actions")))
+}
+
+fn highlighter_toggle_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_highlighter_part("highlighter-toggle")))
+}
+
+fn highlighter_multiline_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_highlighter_part("highlighter-multiline")))
+}
+
+#[wasm_split(docs_highlighter, fallible)]
+fn docs_highlighter_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "highlighter-paragraph" => highlighter_paragraph_demo_view,
+        "highlighter-actions" => highlighter_actions_demo_view,
+        "highlighter-toggle" => highlighter_toggle_demo_view,
+        "highlighter-multiline" => highlighter_multiline_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn horizontal_scroll_scenes_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_horizontal_scroll_part("horizontal-scroll-scenes")))
+}
+
+fn horizontal_scroll_progress_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_horizontal_scroll_part("horizontal-scroll-progress")))
+}
+
+#[wasm_split(docs_horizontal_scroll, fallible)]
+fn docs_horizontal_scroll_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "horizontal-scroll-scenes" => horizontal_scroll_scenes_demo_view,
+        "horizontal-scroll-progress" => horizontal_scroll_progress_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn hover_cards_zoom_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_hover_cards_part("hover-cards-zoom")))
+}
+
+fn hover_cards_rise_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_hover_cards_part("hover-cards-rise")))
+}
+
+fn hover_cards_tilt_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_hover_cards_part("hover-cards-tilt")))
+}
+
+fn hover_cards_trace_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_hover_cards_part("hover-cards-trace")))
+}
+
+#[wasm_split(docs_hover_cards, fallible)]
+fn docs_hover_cards_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "hover-cards-zoom" => hover_cards_zoom_demo_view,
+        "hover-cards-rise" => hover_cards_rise_demo_view,
+        "hover-cards-tilt" => hover_cards_tilt_demo_view,
+        "hover-cards-trace" => hover_cards_trace_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn image_accordion_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_accordion_part("image-accordion-basic")))
+}
+
+fn image_accordion_links_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_accordion_part("image-accordion-links")))
+}
+
+fn image_accordion_vertical_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_accordion_part("image-accordion-vertical")))
+}
+
+#[wasm_split(docs_image_accordion, fallible)]
+fn docs_image_accordion_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "image-accordion-basic" => image_accordion_basic_demo_view,
+        "image-accordion-links" => image_accordion_links_demo_view,
+        "image-accordion-vertical" => image_accordion_vertical_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn image_comparison_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_comparison_part("image-comparison-basic")))
+}
+
+fn image_comparison_hover_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_comparison_part("image-comparison-hover")))
+}
+
+fn image_comparison_spring_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_comparison_part("image-comparison-spring")))
+}
+
+fn image_comparison_custom_slider_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_comparison_part("image-comparison-custom-slider")))
+}
+
+#[wasm_split(docs_image_comparison, fallible)]
+fn docs_image_comparison_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "image-comparison-basic" => image_comparison_basic_demo_view,
+        "image-comparison-hover" => image_comparison_hover_demo_view,
+        "image-comparison-spring" => image_comparison_spring_demo_view,
+        "image-comparison-custom-slider" => image_comparison_custom_slider_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn image_reveal_portfolio_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_reveal_part("image-reveal-portfolio")))
+}
+
+fn image_reveal_compact_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_reveal_part("image-reveal-compact")))
+}
+
+#[wasm_split(docs_image_reveal, fallible)]
+fn docs_image_reveal_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "image-reveal-portfolio" => image_reveal_portfolio_demo_view,
+        "image-reveal-compact" => image_reveal_compact_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn image_tabs_features_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_tabs_part("image-tabs-features")))
+}
+
+fn image_tabs_thumbnails_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_tabs_part("image-tabs-thumbnails")))
+}
+
+fn image_tabs_seasons_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_tabs_part("image-tabs-seasons")))
+}
+
+#[wasm_split(docs_image_tabs, fallible)]
+fn docs_image_tabs_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "image-tabs-features" => image_tabs_features_demo_view,
+        "image-tabs-thumbnails" => image_tabs_thumbnails_demo_view,
+        "image-tabs-seasons" => image_tabs_seasons_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn image_trail_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_trail_part("image-trail-basic")))
+}
+
+fn image_trail_stack_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_trail_part("image-trail-stack")))
+}
+
+fn image_trail_small_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_image_trail_part("image-trail-small")))
+}
+
+#[wasm_split(docs_image_trail, fallible)]
+fn docs_image_trail_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "image-trail-basic" => image_trail_basic_demo_view,
+        "image-trail-stack" => image_trail_stack_demo_view,
+        "image-trail-small" => image_trail_small_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn in_view_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_in_view_part("in-view-basic")))
+}
+
+fn in_view_basic_multiple_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_in_view_part("in-view-basic-multiple")))
+}
+
+fn in_view_images_grid_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_in_view_part("in-view-images-grid")))
+}
+
+#[wasm_split(docs_in_view, fallible)]
+fn docs_in_view_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "in-view-basic" => in_view_basic_demo_view,
+        "in-view-basic-multiple" => in_view_basic_multiple_demo_view,
+        "in-view-images-grid" => in_view_images_grid_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn infinite_slider_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_infinite_slider_part("infinite-slider-basic")))
+}
+
+fn infinite_slider_hover_speed_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_infinite_slider_part("infinite-slider-hover-speed")))
+}
+
+fn infinite_slider_vertical_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_infinite_slider_part("infinite-slider-vertical")))
+}
+
+#[wasm_split(docs_infinite_slider, fallible)]
+fn docs_infinite_slider_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "infinite-slider-basic" => infinite_slider_basic_demo_view,
+        "infinite-slider-hover-speed" => infinite_slider_hover_speed_demo_view,
+        "infinite-slider-vertical" => infinite_slider_vertical_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn iphone_tasks_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_iphone_part("iphone-tasks")))
+}
+
+fn iphone_screens_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_iphone_part("iphone-screens")))
+}
+
+fn iphone_finishes_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_iphone_part("iphone-finishes")))
+}
+
+#[wasm_split(docs_iphone, fallible)]
+fn docs_iphone_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "iphone-tasks" => iphone_tasks_demo_view,
+        "iphone-screens" => iphone_screens_demo_view,
+        "iphone-finishes" => iphone_finishes_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn lens_image_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_lens_part("lens-image")))
+}
+
+fn lens_fine_print_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_lens_part("lens-fine-print")))
+}
+
+#[wasm_split(docs_lens, fallible)]
+fn docs_lens_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "lens-image" => lens_image_demo_view,
+        "lens-fine-print" => lens_fine_print_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn linear_modal_features_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_linear_modal_part("linear-modal-features")))
+}
+
+fn linear_modal_release_notes_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_linear_modal_part("linear-modal-release-notes")))
+}
+
+#[wasm_split(docs_linear_modal, fallible)]
+fn docs_linear_modal_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "linear-modal-features" => linear_modal_features_demo_view,
+        "linear-modal-release-notes" => linear_modal_release_notes_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn magic_card_usage_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_magic_card_part("magic-card-usage")))
+}
+
+fn magic_card_neutral_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_magic_card_part("magic-card-neutral")))
+}
+
+#[wasm_split(docs_magic_card, fallible)]
+fn docs_magic_card_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "magic-card-usage" => magic_card_usage_demo_view,
+        "magic-card-neutral" => magic_card_neutral_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn magnetic_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_magnetic_part("magnetic-basic")))
+}
+
+fn magnetic_nested_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_magnetic_part("magnetic-nested")))
+}
+
+#[wasm_split(docs_magnetic, fallible)]
+fn docs_magnetic_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "magnetic-basic" => magnetic_basic_demo_view,
+        "magnetic-nested" => magnetic_nested_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn magnified_doc_workspace_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_magnified_doc_part("magnified-doc-workspace")))
+}
+
+fn magnified_doc_wallpapers_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_magnified_doc_part("magnified-doc-wallpapers")))
+}
+
+#[wasm_split(docs_magnified_doc, fallible)]
+fn docs_magnified_doc_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "magnified-doc-workspace" => magnified_doc_workspace_demo_view,
+        "magnified-doc-wallpapers" => magnified_doc_wallpapers_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn marquee_wordmarks_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_marquee_part("marquee-wordmarks")))
+}
+
+fn marquee_rows_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_marquee_part("marquee-rows")))
+}
+
+fn marquee_vertical_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_marquee_part("marquee-vertical")))
+}
+
+#[wasm_split(docs_marquee, fallible)]
+fn docs_marquee_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "marquee-wordmarks" => marquee_wordmarks_demo_view,
+        "marquee-rows" => marquee_rows_demo_view,
+        "marquee-vertical" => marquee_vertical_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn masonry_grid_images_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_masonry_grid_part("masonry-grid-images")))
+}
+
+fn masonry_grid_mixed_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_masonry_grid_part("masonry-grid-mixed")))
+}
+
+#[wasm_split(docs_masonry_grid, fallible)]
+fn docs_masonry_grid_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "masonry-grid-images" => masonry_grid_images_demo_view,
+        "masonry-grid-mixed" => masonry_grid_mixed_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn morphing_dialog_basic_1_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_morphing_dialog_part("morphing-dialog-basic-1")))
+}
+
+fn morphing_dialog_basic_2_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_morphing_dialog_part("morphing-dialog-basic-2")))
+}
+
+fn morphing_dialog_image_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_morphing_dialog_part("morphing-dialog-image")))
+}
+
+#[wasm_split(docs_morphing_dialog, fallible)]
+fn docs_morphing_dialog_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "morphing-dialog-basic-1" => morphing_dialog_basic_1_demo_view,
+        "morphing-dialog-basic-2" => morphing_dialog_basic_2_demo_view,
+        "morphing-dialog-image" => morphing_dialog_image_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn morphing_popover_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_morphing_popover_part("morphing-popover-basic")))
+}
+
+fn morphing_popover_custom_transition_variants_demo() -> AnyView {
+    lazy_demo(|| {
+        Box::pin(docs_morphing_popover_part(
+            "morphing-popover-custom-transition-variants",
+        ))
+    })
+}
+
+fn morphing_popover_textarea_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_morphing_popover_part("morphing-popover-textarea")))
+}
+
+#[wasm_split(docs_morphing_popover, fallible)]
+fn docs_morphing_popover_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "morphing-popover-basic" => morphing_popover_basic_demo_view,
+        "morphing-popover-custom-transition-variants" => {
+            morphing_popover_custom_transition_variants_demo_view
+        }
+        "morphing-popover-textarea" => morphing_popover_textarea_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn motion_number_price_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_motion_number_part("motion-number-price")))
+}
+
+fn motion_number_counter_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_motion_number_part("motion-number-counter")))
+}
+
+fn motion_number_followers_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_motion_number_part("motion-number-followers")))
+}
+
+fn motion_number_change_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_motion_number_part("motion-number-change")))
+}
+
+#[wasm_split(docs_motion_number, fallible)]
+fn docs_motion_number_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "motion-number-price" => motion_number_price_demo_view,
+        "motion-number-counter" => motion_number_counter_demo_view,
+        "motion-number-followers" => motion_number_followers_demo_view,
+        "motion-number-change" => motion_number_change_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn orbiting_circles_integrations_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_orbiting_circles_part("orbiting-circles-integrations")))
+}
+
+fn orbiting_circles_team_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_orbiting_circles_part("orbiting-circles-team")))
+}
+
+#[wasm_split(docs_orbiting_circles, fallible)]
+fn docs_orbiting_circles_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "orbiting-circles-integrations" => orbiting_circles_integrations_demo_view,
+        "orbiting-circles-team" => orbiting_circles_team_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn post_card_text_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_post_card_part("post-card-text")))
+}
+
+fn post_card_media_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_post_card_part("post-card-media")))
+}
+
+#[wasm_split(docs_post_card, fallible)]
+fn docs_post_card_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "post-card-text" => post_card_text_demo_view,
+        "post-card-media" => post_card_media_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn progressive_blur_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_progressive_blur_part("progressive-blur-basic")))
+}
+
+fn progressive_blur_hover_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_progressive_blur_part("progressive-blur-hover")))
+}
+
+fn progressive_blur_slider_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_progressive_blur_part("progressive-blur-slider")))
+}
+
+fn progressive_blur_scroll_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_progressive_blur_part("progressive-blur-scroll")))
+}
+
+#[wasm_split(docs_progressive_blur, fallible)]
+fn docs_progressive_blur_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "progressive-blur-basic" => progressive_blur_basic_demo_view,
+        "progressive-blur-hover" => progressive_blur_hover_demo_view,
+        "progressive-blur-slider" => progressive_blur_slider_demo_view,
+        "progressive-blur-scroll" => progressive_blur_scroll_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn reorder_list_priorities_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_reorder_list_part("reorder-list-priorities")))
+}
+
+fn reorder_list_queue_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_reorder_list_part("reorder-list-queue")))
+}
+
+fn reorder_list_sidebar_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_reorder_list_part("reorder-list-sidebar")))
+}
+
+#[wasm_split(docs_reorder_list, fallible)]
+fn docs_reorder_list_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "reorder-list-priorities" => reorder_list_priorities_demo_view,
+        "reorder-list-queue" => reorder_list_queue_demo_view,
+        "reorder-list-sidebar" => reorder_list_sidebar_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn safari_picture_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_safari_part("safari-picture")))
+}
+
+fn safari_block_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_safari_part("safari-block")))
+}
+
+fn safari_pages_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_safari_part("safari-pages")))
+}
+
+fn safari_dark_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_safari_part("safari-dark")))
+}
+
+fn devices_hero_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_safari_part("devices-hero")))
+}
+
+#[wasm_split(docs_safari, fallible)]
+fn docs_safari_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "safari-picture" => safari_picture_demo_view,
+        "safari-block" => safari_block_demo_view,
+        "safari-pages" => safari_pages_demo_view,
+        "safari-dark" => safari_dark_demo_view,
+        "devices-hero" => devices_hero_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn scroll_animation_presets_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_animation_part("scroll-animation-presets")))
+}
+
+fn scroll_animation_parallax_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_animation_part("scroll-animation-parallax")))
+}
+
+#[wasm_split(docs_scroll_animation, fallible)]
+fn docs_scroll_animation_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "scroll-animation-presets" => scroll_animation_presets_demo_view,
+        "scroll-animation-parallax" => scroll_animation_parallax_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn scroll_progress_basic_1_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_progress_part("scroll-progress-basic-1")))
+}
+
+fn scroll_progress_basic_2_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_progress_part("scroll-progress-basic-2")))
+}
+
+fn scroll_progress_basic_3_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_progress_part("scroll-progress-basic-3")))
+}
+
+#[wasm_split(docs_scroll_progress, fallible)]
+fn docs_scroll_progress_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "scroll-progress-basic-1" => scroll_progress_basic_1_demo_view,
+        "scroll-progress-basic-2" => scroll_progress_basic_2_demo_view,
+        "scroll-progress-basic-3" => scroll_progress_basic_3_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn scroll_text_word_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_text_part("scroll-text-word")))
+}
+
+fn scroll_text_character_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_text_part("scroll-text-character")))
+}
+
+fn scroll_text_highlight_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_text_part("scroll-text-highlight")))
+}
+
+#[wasm_split(docs_scroll_text, fallible)]
+fn docs_scroll_text_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "scroll-text-word" => scroll_text_word_demo_view,
+        "scroll-text-character" => scroll_text_character_demo_view,
+        "scroll-text-highlight" => scroll_text_highlight_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn scroll_text_marquee_unidirectional_demo() -> AnyView {
+    lazy_demo(|| {
+        Box::pin(docs_scroll_text_marquee_part(
+            "scroll-text-marquee-unidirectional",
+        ))
+    })
+}
+
+fn scroll_text_marquee_bidirectional_demo() -> AnyView {
+    lazy_demo(|| {
+        Box::pin(docs_scroll_text_marquee_part(
+            "scroll-text-marquee-bidirectional",
+        ))
+    })
+}
+
+#[wasm_split(docs_scroll_text_marquee, fallible)]
+fn docs_scroll_text_marquee_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "scroll-text-marquee-unidirectional" => scroll_text_marquee_unidirectional_demo_view,
+        "scroll-text-marquee-bidirectional" => scroll_text_marquee_bidirectional_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn scroll_velocity_text_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_velocity_part("scroll-velocity-text")))
+}
+
+fn scroll_velocity_scenes_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_scroll_velocity_part("scroll-velocity-scenes")))
+}
+
+#[wasm_split(docs_scroll_velocity, fallible)]
+fn docs_scroll_velocity_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "scroll-velocity-text" => scroll_velocity_text_demo_view,
+        "scroll-velocity-scenes" => scroll_velocity_scenes_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn shine_border_update_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_shine_border_part("shine-border-update")))
+}
+
+fn shine_border_hover_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_shine_border_part("shine-border-hover")))
+}
+
+#[wasm_split(docs_shine_border, fallible)]
+fn docs_shine_border_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "shine-border-update" => shine_border_update_demo_view,
+        "shine-border-hover" => shine_border_hover_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn clock_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_sliding_number_part("clock")))
+}
+
+fn sliding_slider_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_sliding_number_part("sliding-slider")))
+}
+
+fn sliding_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_sliding_number_part("sliding-basic")))
+}
+
+#[wasm_split(docs_sliding_number, fallible)]
+fn docs_sliding_number_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "clock" => clock_demo_view,
+        "sliding-slider" => sliding_slider_demo_view,
+        "sliding-basic" => sliding_basic_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn smooth_scroll_compare_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_smooth_scroll_part("smooth-scroll-compare")))
+}
+
+fn smooth_scroll_nested_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_smooth_scroll_part("smooth-scroll-nested")))
+}
+
+#[wasm_split(docs_smooth_scroll, fallible)]
+fn docs_smooth_scroll_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "smooth-scroll-compare" => smooth_scroll_compare_demo_view,
+        "smooth-scroll-nested" => smooth_scroll_nested_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn spinning_text_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spinning_text_part("spinning-text-basic")))
+}
+
+fn spinning_text_reverse_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spinning_text_part("spinning-text-reverse")))
+}
+
+fn spinning_text_custom_transition_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spinning_text_part("spinning-text-custom-transition")))
+}
+
+fn spinning_text_custom_variants_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spinning_text_part("spinning-text-custom-variants")))
+}
+
+#[wasm_split(docs_spinning_text, fallible)]
+fn docs_spinning_text_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "spinning-text-basic" => spinning_text_basic_demo_view,
+        "spinning-text-reverse" => spinning_text_reverse_demo_view,
+        "spinning-text-custom-transition" => spinning_text_custom_transition_demo_view,
+        "spinning-text-custom-variants" => spinning_text_custom_variants_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn spotlight_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spotlight_part("spotlight-basic")))
+}
+
+fn spotlight_custom_color_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spotlight_part("spotlight-custom-color")))
+}
+
+fn spotlight_border_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spotlight_part("spotlight-border")))
+}
+
+#[wasm_split(docs_spotlight, fallible)]
+fn docs_spotlight_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "spotlight-basic" => spotlight_basic_demo_view,
+        "spotlight-custom-color" => spotlight_custom_color_demo_view,
+        "spotlight-border" => spotlight_border_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn spotlight_cards_templates_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spotlight_cards_part("spotlight-cards-templates")))
+}
+
+fn spotlight_cards_settings_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_spotlight_cards_part("spotlight-cards-settings")))
+}
+
+#[wasm_split(docs_spotlight_cards, fallible)]
+fn docs_spotlight_cards_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "spotlight-cards-templates" => spotlight_cards_templates_demo_view,
+        "spotlight-cards-settings" => spotlight_cards_settings_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn stacking_cards_projects_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_stacking_cards_part("stacking-cards-projects")))
+}
+
+fn stacking_cards_principles_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_stacking_cards_part("stacking-cards-principles")))
+}
+
+#[wasm_split(docs_stacking_cards, fallible)]
+fn docs_stacking_cards_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "stacking-cards-projects" => stacking_cards_projects_demo_view,
+        "stacking-cards-principles" => stacking_cards_principles_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn sticky_scroll_tour_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_sticky_scroll_part("sticky-scroll-tour")))
+}
+
+fn sticky_scroll_sections_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_sticky_scroll_part("sticky-scroll-sections")))
+}
+
+#[wasm_split(docs_sticky_scroll, fallible)]
+fn docs_sticky_scroll_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "sticky-scroll-tour" => sticky_scroll_tour_demo_view,
+        "sticky-scroll-sections" => sticky_scroll_sections_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn swap_grid_dashboard_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_swap_grid_part("swap-grid-dashboard")))
+}
+
+fn swap_grid_shortcuts_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_swap_grid_part("swap-grid-shortcuts")))
+}
+
+fn swap_grid_moodboard_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_swap_grid_part("swap-grid-moodboard")))
+}
+
+#[wasm_split(docs_swap_grid, fallible)]
+fn docs_swap_grid_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "swap-grid-dashboard" => swap_grid_dashboard_demo_view,
+        "swap-grid-shortcuts" => swap_grid_shortcuts_demo_view,
+        "swap-grid-moodboard" => swap_grid_moodboard_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn terminal_install_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_terminal_part("terminal-install")))
+}
+
+fn terminal_deploy_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_terminal_part("terminal-deploy")))
+}
+
+#[wasm_split(docs_terminal, fallible)]
+fn docs_terminal_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "terminal-install" => terminal_install_demo_view,
+        "terminal-deploy" => terminal_deploy_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_3d_flip_nav_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_3d_flip_part("text-3d-flip-nav")))
+}
+
+fn text_3d_flip_button_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_3d_flip_part("text-3d-flip-button")))
+}
+
+fn text_3d_flip_checklist_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_3d_flip_part("text-3d-flip-checklist")))
+}
+
+#[wasm_split(docs_text_3d_flip, fallible)]
+fn docs_text_3d_flip_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-3d-flip-nav" => text_3d_flip_nav_demo_view,
+        "text-3d-flip-button" => text_3d_flip_button_demo_view,
+        "text-3d-flip-checklist" => text_3d_flip_checklist_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_effect_per_char_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-per-char")))
+}
+
+fn text_effect_per_word_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-per-word")))
+}
+
+fn text_effect_preset_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-preset")))
+}
+
+fn text_effect_variants_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-variants")))
+}
+
+fn text_effect_custom_delay_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-custom-delay")))
+}
+
+fn text_effect_line_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-line")))
+}
+
+fn text_effect_exit_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-exit")))
+}
+
+fn text_effect_speed_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_effect_part("text-effect-speed")))
+}
+
+#[wasm_split(docs_text_effect, fallible)]
+fn docs_text_effect_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-effect-per-char" => text_effect_per_char_demo_view,
+        "text-effect-per-word" => text_effect_per_word_demo_view,
+        "text-effect-preset" => text_effect_preset_demo_view,
+        "text-effect-variants" => text_effect_variants_demo_view,
+        "text-effect-custom-delay" => text_effect_custom_delay_demo_view,
+        "text-effect-line" => text_effect_line_demo_view,
+        "text-effect-exit" => text_effect_exit_demo_view,
+        "text-effect-speed" => text_effect_speed_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_loop_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_loop_part("text-loop-basic")))
+}
+
+fn text_loop_custom_variants_transition_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_loop_part("text-loop-custom-variants-transition")))
+}
+
+fn text_loop_on_index_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_loop_part("text-loop-on-index")))
+}
+
+#[wasm_split(docs_text_loop, fallible)]
+fn docs_text_loop_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-loop-basic" => text_loop_basic_demo_view,
+        "text-loop-custom-variants-transition" => text_loop_custom_variants_transition_demo_view,
+        "text-loop-on-index" => text_loop_on_index_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_morph_button_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_morph_part("text-morph-button")))
+}
+
+fn text_morph_input_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_morph_part("text-morph-input")))
+}
+
+#[wasm_split(docs_text_morph, fallible)]
+fn docs_text_morph_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-morph-button" => text_morph_button_demo_view,
+        "text-morph-input" => text_morph_input_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_roll_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_roll_part("text-roll-basic")))
+}
+
+fn text_roll_custom_variants_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_roll_part("text-roll-custom-variants")))
+}
+
+fn text_roll_custom_transition_delay_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_roll_part("text-roll-custom-transition-delay")))
+}
+
+#[wasm_split(docs_text_roll, fallible)]
+fn docs_text_roll_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-roll-basic" => text_roll_basic_demo_view,
+        "text-roll-custom-variants" => text_roll_custom_variants_demo_view,
+        "text-roll-custom-transition-delay" => text_roll_custom_transition_delay_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_scramble_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_scramble_part("text-scramble-basic")))
+}
+
+fn text_scramble_custom_trigger_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_scramble_part("text-scramble-custom-trigger")))
+}
+
+fn text_scramble_hover_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_scramble_part("text-scramble-hover")))
+}
+
+fn text_scramble_in_view_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_scramble_part("text-scramble-in-view")))
+}
+
+fn text_scramble_custom_char_duration_demo() -> AnyView {
+    lazy_demo(|| {
+        Box::pin(docs_text_scramble_part(
+            "text-scramble-custom-char-duration",
+        ))
+    })
+}
+
+#[wasm_split(docs_text_scramble, fallible)]
+fn docs_text_scramble_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-scramble-basic" => text_scramble_basic_demo_view,
+        "text-scramble-custom-trigger" => text_scramble_custom_trigger_demo_view,
+        "text-scramble-hover" => text_scramble_hover_demo_view,
+        "text-scramble-in-view" => text_scramble_in_view_demo_view,
+        "text-scramble-custom-char-duration" => text_scramble_custom_char_duration_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_shimmer_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_shimmer_part("text-shimmer-basic")))
+}
+
+fn text_shimmer_color_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_shimmer_part("text-shimmer-color")))
+}
+
+#[wasm_split(docs_text_shimmer, fallible)]
+fn docs_text_shimmer_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-shimmer-basic" => text_shimmer_basic_demo_view,
+        "text-shimmer-color" => text_shimmer_color_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn text_shimmer_wave_basic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_shimmer_wave_part("text-shimmer-wave-basic")))
+}
+
+fn text_shimmer_wave_color_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_text_shimmer_wave_part("text-shimmer-wave-color")))
+}
+
+#[wasm_split(docs_text_shimmer_wave, fallible)]
+fn docs_text_shimmer_wave_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "text-shimmer-wave-basic" => text_shimmer_wave_basic_demo_view,
+        "text-shimmer-wave-color" => text_shimmer_wave_color_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn tilt_card_1_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_tilt_part("tilt-card-1")))
+}
+
+fn tilt_spotlight_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_tilt_part("tilt-spotlight")))
+}
+
+#[wasm_split(docs_tilt, fallible)]
+fn docs_tilt_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "tilt-card-1" => tilt_card_1_demo_view,
+        "tilt-spotlight" => tilt_spotlight_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn timeline_animation_releases_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_timeline_animation_part("timeline-animation-releases")))
+}
+
+fn timeline_animation_changelog_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_timeline_animation_part("timeline-animation-changelog")))
+}
+
+#[wasm_split(docs_timeline_animation, fallible)]
+fn docs_timeline_animation_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "timeline-animation-releases" => timeline_animation_releases_demo_view,
+        "timeline-animation-changelog" => timeline_animation_changelog_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn toolbar_dynamic_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_toolbar_dynamic_part("toolbar-dynamic")))
+}
+
+#[wasm_split(docs_toolbar_dynamic, fallible)]
+fn docs_toolbar_dynamic_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "toolbar-dynamic" => toolbar_dynamic_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn toolbar_expandable_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_toolbar_expandable_part("toolbar-expandable")))
+}
+
+#[wasm_split(docs_toolbar_expandable, fallible)]
+fn docs_toolbar_expandable_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "toolbar-expandable" => toolbar_expandable_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn transition_panel_tabs_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_transition_panel_part("transition-panel-tabs")))
+}
+
+fn transition_panel_card_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_transition_panel_part("transition-panel-card")))
+}
+
+#[wasm_split(docs_transition_panel, fallible)]
+fn docs_transition_panel_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "transition-panel-tabs" => transition_panel_tabs_demo_view,
+        "transition-panel-card" => transition_panel_card_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn word_roll_billing_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_word_roll_part("word-roll-billing")))
+}
+
+fn word_roll_seats_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_word_roll_part("word-roll-seats")))
+}
+
+fn word_roll_clock_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_word_roll_part("word-roll-clock")))
+}
+
+fn word_roll_status_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_word_roll_part("word-roll-status")))
+}
+
+#[wasm_split(docs_word_roll, fallible)]
+fn docs_word_roll_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "word-roll-billing" => word_roll_billing_demo_view,
+        "word-roll-seats" => word_roll_seats_demo_view,
+        "word-roll-clock" => word_roll_clock_demo_view,
+        "word-roll-status" => word_roll_status_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
+}
+
+fn word_rotate_headline_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_word_rotate_part("word-rotate-headline")))
+}
+
+fn word_rotate_tips_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_word_rotate_part("word-rotate-tips")))
+}
+
+fn word_rotate_pause_demo() -> AnyView {
+    lazy_demo(|| Box::pin(docs_word_rotate_part("word-rotate-pause")))
+}
+
+#[wasm_split(docs_word_rotate, fallible)]
+fn docs_word_rotate_part(name: &str) -> Result<Demo, SplitLoaderError> {
+    let demo: Demo = match name {
+        "word-rotate-headline" => word_rotate_headline_demo_view,
+        "word-rotate-tips" => word_rotate_tips_demo_view,
+        "word-rotate-pause" => word_rotate_pause_demo_view,
+        _ => unreachable!("the table names each item of its part"),
+    };
+    Ok(demo)
 }
