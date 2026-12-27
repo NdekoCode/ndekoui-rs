@@ -13,6 +13,10 @@ pub fn LazyPreview(class: String, children: Element) -> Element {
         };
     }
     rsx! {
-        div { id: "{near_screen.region_id}", class: "{class}" }
+        div {
+            id: "{near_screen.region_id}",
+            class: "{class}",
+            "data-part-waiting": true,
+        }
     }
 }
