@@ -8,6 +8,7 @@ mod docs_pages;
 mod home;
 mod item_presentation;
 mod kit;
+mod lazy_demo;
 mod mcp;
 mod registry;
 mod site;
@@ -16,6 +17,7 @@ mod themes;
 mod worst_case;
 
 use leptos::prelude::*;
+use wasm_split_helpers::{SplitLoaderError, wasm_split};
 
 use crate::bundle_pages::{BundleViewPage, bundle_page_at, presented_bundle_at};
 use crate::bundles::group_page::BundleGroupPage;
@@ -32,6 +34,7 @@ use crate::home::HomePage;
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
 use crate::kit::{KIT_VIEW_PREFIX, KitUnit, PreviewWidth, kit_anchor_path_of, kit_unit_of};
+use crate::lazy_demo::{Demo, lazy_demo};
 use crate::mcp::McpPage;
 use crate::mcp::content::MCP_PAGE_PATH;
 use crate::registry::{RegistryItem, registry_item_of};
@@ -69,9 +72,62 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
     Some((item, entry))
 }
 
+fn current_path() -> String {
+    let location = window().location();
+    location.pathname().unwrap_or_default()
+}
+
+fn home_view() -> AnyView {
+    view! { <HomePage /> }.into_any()
+}
+
+#[wasm_split(page_home, fallible)]
+fn home_part() -> Result<Demo, SplitLoaderError> {
+    Ok(home_view)
+}
+
+fn themes_view() -> AnyView {
+    view! {
+        <SiteShell>
+            <ThemesPage />
+        </SiteShell>
+    }
+    .into_any()
+}
+
+#[wasm_split(page_themes, fallible)]
+fn themes_part() -> Result<Demo, SplitLoaderError> {
+    Ok(themes_view)
+}
+
+fn mcp_view() -> AnyView {
+    view! {
+        <SiteShell>
+            <McpPage />
+        </SiteShell>
+    }
+    .into_any()
+}
+
+#[wasm_split(page_mcp, fallible)]
+fn mcp_part() -> Result<Demo, SplitLoaderError> {
+    Ok(mcp_view)
+}
+
+fn docs_view() -> AnyView {
+    let path = current_path();
+    let page = docs_page_at(&path).expect("page_at found this address in the docs");
+    view! { <DocsLayout page /> }.into_any()
+}
+
+#[wasm_split(page_docs, fallible)]
+fn docs_part() -> Result<Demo, SplitLoaderError> {
+    Ok(docs_view)
+}
+
 fn page_at(path: &str) -> AnyView {
     if path == HOME_PATH {
-        return view! { <HomePage /> }.into_any();
+        return lazy_demo(|| Box::pin(home_part()));
     }
     if path == CATALOGUE_PATH {
         return view! {
@@ -82,20 +138,10 @@ fn page_at(path: &str) -> AnyView {
         .into_any();
     }
     if path == THEMES_PATH {
-        return view! {
-            <SiteShell>
-                <ThemesPage />
-            </SiteShell>
-        }
-        .into_any();
+        return lazy_demo(|| Box::pin(themes_part()));
     }
     if path == MCP_PAGE_PATH {
-        return view! {
-            <SiteShell>
-                <McpPage />
-            </SiteShell>
-        }
-        .into_any();
+        return lazy_demo(|| Box::pin(mcp_part()));
     }
     if let Some((item, unit)) = kit_item_at(path) {
         return view! { <KitViewPage item unit /> }.into_any();
@@ -106,8 +152,8 @@ fn page_at(path: &str) -> AnyView {
     if let Some(page) = component_catalog_page_at(path) {
         return page;
     }
-    if let Some(page) = docs_page_at(path) {
-        return view! { <DocsLayout page /> }.into_any();
+    if docs_page_at(path).is_some() {
+        return lazy_demo(|| Box::pin(docs_part()));
     }
     if let Some(page) = component_page_at(path) {
         return view! { <ComponentViewPage page /> }.into_any();
@@ -145,8 +191,7 @@ fn page_at(path: &str) -> AnyView {
 fn App() -> impl IntoView {
     provide_theme();
     provide_palette();
-    let location = window().location();
-    let path = location.pathname().unwrap_or_default();
+    let path = current_path();
     let page = page_at(&path);
     view! {
         <PaletteRules />

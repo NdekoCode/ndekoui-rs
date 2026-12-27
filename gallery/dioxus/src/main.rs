@@ -8,6 +8,7 @@ mod docs_pages;
 mod home;
 mod item_presentation;
 mod kit;
+mod lazy_demo;
 mod mcp;
 mod registry;
 mod site;
@@ -16,6 +17,7 @@ mod themes;
 mod worst_case;
 
 use dioxus::prelude::*;
+use wasm_split_helpers::{SplitLoaderError, wasm_split};
 use web_sys as _;
 
 use crate::bundle_pages::{bundle_page_at, bundle_view_page, presented_bundle_at};
@@ -33,6 +35,7 @@ use crate::home::HomePage;
 use crate::item_presentation::ItemPresentation;
 use crate::kit::page::KitPage;
 use crate::kit::{KIT_VIEW_PREFIX, KitUnit, PreviewWidth, kit_anchor_path_of, kit_unit_of};
+use crate::lazy_demo::{Demo, lazy_demo};
 use crate::mcp::McpPage;
 use crate::mcp::content::MCP_PAGE_PATH;
 use crate::registry::{RegistryItem, registry_item_of};
@@ -77,11 +80,56 @@ fn docs_item_at(path: &str) -> Option<(&'static RegistryItem, &'static DocsExamp
     Some((item, entry))
 }
 
+fn home_view() -> Element {
+    rsx! {
+        HomePage {}
+    }
+}
+
+#[wasm_split(page_home, fallible)]
+fn home_part() -> Result<Demo, SplitLoaderError> {
+    Ok(home_view)
+}
+
+fn themes_view() -> Element {
+    rsx! {
+        SiteShell { ThemesPage {} }
+    }
+}
+
+#[wasm_split(page_themes, fallible)]
+fn themes_part() -> Result<Demo, SplitLoaderError> {
+    Ok(themes_view)
+}
+
+fn mcp_view() -> Element {
+    rsx! {
+        SiteShell { McpPage {} }
+    }
+}
+
+#[wasm_split(page_mcp, fallible)]
+fn mcp_part() -> Result<Demo, SplitLoaderError> {
+    Ok(mcp_view)
+}
+
+fn docs_view() -> Element {
+    let route = history().current_route();
+    let path = path_of(&route);
+    let page = docs_page_at(path).expect("page_at found this address in the docs");
+    rsx! {
+        DocsLayout { page }
+    }
+}
+
+#[wasm_split(page_docs, fallible)]
+fn docs_part() -> Result<Demo, SplitLoaderError> {
+    Ok(docs_view)
+}
+
 fn page_at(path: &str) -> Element {
     if path == HOME_PATH {
-        return rsx! {
-            HomePage {}
-        };
+        return lazy_demo(|| Box::pin(home_part()));
     }
     if path == CATALOGUE_PATH {
         return rsx! {
@@ -89,14 +137,10 @@ fn page_at(path: &str) -> Element {
         };
     }
     if path == THEMES_PATH {
-        return rsx! {
-            SiteShell { ThemesPage {} }
-        };
+        return lazy_demo(|| Box::pin(themes_part()));
     }
     if path == MCP_PAGE_PATH {
-        return rsx! {
-            SiteShell { McpPage {} }
-        };
+        return lazy_demo(|| Box::pin(mcp_part()));
     }
     if let Some((item, unit)) = kit_item_at(path) {
         return kit_view_page(item, unit);
@@ -107,10 +151,8 @@ fn page_at(path: &str) -> Element {
     if let Some(page) = component_catalog_page_at(path) {
         return page;
     }
-    if let Some(page) = docs_page_at(path) {
-        return rsx! {
-            DocsLayout { page }
-        };
+    if docs_page_at(path).is_some() {
+        return lazy_demo(|| Box::pin(docs_part()));
     }
     if let Some(page) = component_page_at(path) {
         return component_view_page(page);
