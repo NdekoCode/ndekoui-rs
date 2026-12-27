@@ -16,7 +16,7 @@ pub mod install_command;
 pub mod lazy_preview;
 pub mod logo;
 #[path = "../../shared/navigation.rs"]
-mod navigation;
+pub mod navigation;
 pub mod near_screen;
 pub mod not_found;
 pub mod offscreen_pause;

@@ -2,6 +2,10 @@ use std::cmp::Reverse;
 
 use super::catalogue::{BLOCKS, CatalogueGroup, bundle_groups_of, component_categories};
 
+pub const REPOSITORY_URL: &str = "https://github.com/NdekoCode/ndekoui-rs";
+
+pub const SPONSOR_URL: &str = "https://github.com/sponsors/NdekoCode";
+
 #[derive(PartialEq)]
 pub struct SectionLink {
     pub href: &'static str,

@@ -1,12 +1,13 @@
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-use ndekoui_leptos::icons::{ArrowRightIcon, ArrowUpRightIcon, StarIcon};
+use ndekoui_leptos::icons::{ArrowRightIcon, ArrowUpRightIcon, GithubIcon, StarIcon};
 
 use super::reveal::Reveal;
 use super::section_heading::{Eyebrow, SECTION_LEAD, SECTION_TITLE, STAGGER_MS};
 use super::tile_field::TileField;
-use crate::components::ui::button::{Button, ButtonSize};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::mcp::content::MCP_PAGE_PATH;
+use crate::site::navigation::REPOSITORY_URL;
 
 const BAND_WASH: &str = "grain-wash pointer-events-none absolute inset-0 -z-10 [--wash-a:50%_100%] [--wash-b:50%_100%] [--wash-fade:to_top] [--wash-strength:0.5]";
 
@@ -32,11 +33,20 @@ pub fn ClosingBand() -> impl IntoView {
                 </Reveal>
                 <Reveal delay=STAGGER_MS * 2>
                     <p class=lead_class>
-                        "Browse the components, blocks and templates, or connect your editor and ask it for the next one."
+                        "Star the repository to follow new components, blocks and templates as they land, or connect your editor and ask it for the next one."
                     </p>
                 </Reveal>
                 <div class="flex flex-wrap items-center justify-center gap-3">
-                    <Button size=ButtonSize::Lg class="rounded-full px-5" href="/components">
+                    <Button size=ButtonSize::Lg class="rounded-full px-5" href=REPOSITORY_URL>
+                        <GithubIcon />
+                        "Star on GitHub"
+                    </Button>
+                    <Button
+                        variant=ButtonVariant::Outline
+                        size=ButtonSize::Lg
+                        class="rounded-full px-5"
+                        href="/components"
+                    >
                         "Browse components"
                         <ArrowRightIcon />
                     </Button>

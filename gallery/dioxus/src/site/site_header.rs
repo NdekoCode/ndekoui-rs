@@ -1,18 +1,18 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-use ndekoui_dioxus::icons::MenuIcon;
+use ndekoui_dioxus::icons::{GithubIcon, MenuIcon, StarIcon};
 use ndekoui_dioxus::menu::MenuLinkItem;
 use ndekoui_dioxus::motion::{Transition, TravelGroup, use_travel, use_travel_group};
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use super::framework_switch::FrameworkSwitch;
 use super::logo::NdekoUiLogo;
-use super::navigation::{NAVIGATION, aria_current_of};
+use super::navigation::{NAVIGATION, REPOSITORY_URL, aria_current_of};
 use super::page_events::use_page_events;
 use super::site_search::SiteSearch;
 use super::theme_toggle::ThemeToggle;
 use crate::components::lib::recipes::MENU_ITEM;
-use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::dropdown_menu::{
     Align, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
 };
@@ -141,6 +141,22 @@ fn SectionNavigation(path: String) -> Element {
 }
 
 #[component]
+fn GithubStarLink() -> Element {
+    rsx! {
+        Button {
+            variant: ButtonVariant::Outline,
+            size: ButtonSize::Sm,
+            class: "hidden rounded-full xl:inline-flex",
+            href: REPOSITORY_URL,
+            "aria-label": "Star ndekoui-rs on GitHub",
+            GithubIcon {}
+            "Star"
+            StarIcon { class: "text-muted-foreground" }
+        }
+    }
+}
+
+#[component]
 pub fn SiteHeader(#[props(default)] is_wide: bool) -> Element {
     let mut is_scrolled = use_signal(|| false);
     let follow_scroll = move |has_scrolled: bool| is_scrolled.set(has_scrolled);
@@ -166,6 +182,7 @@ pub fn SiteHeader(#[props(default)] is_wide: bool) -> Element {
                     SiteSearch {}
                     SectionMenu { path }
                     ThemeToggle {}
+                    GithubStarLink {}
                 }
             }
         }
