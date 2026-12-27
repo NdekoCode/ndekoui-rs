@@ -83,7 +83,7 @@ pub fn VideoPlayer09() -> Element {
     rsx! {
         VideoPlayer { player, label: "Harbour camera, live", class: "max-w-3xl",
             VideoStage { player,
-                Scene { kind: SceneKind::City, time: player.position() }
+                Scene { kind: SceneKind::Harbour, time: player.position() }
             }
             div { class: STATUS,
                 Badge { variant: status_variant_of(is_live), {status_words_of(is_live)} }

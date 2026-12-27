@@ -85,7 +85,7 @@ pub fn VideoPlayer09() -> impl IntoView {
     view! {
         <VideoPlayer player=player label="Harbour camera, live" class="max-w-3xl">
             <VideoStage player=player>
-                <Scene kind=SceneKind::City time=player.position />
+                <Scene kind=SceneKind::Harbour time=player.position />
             </VideoStage>
             <div class=STATUS>
                 <Badge variant=variant>{move || status_words_of(is_live.get())}</Badge>

@@ -1,8 +1,12 @@
 use crate::components::lib::speech_envelope::speech_level_at;
+use crate::components::ui::audio_player::TICK_MS;
+use dioxus::document::Eval;
 use dioxus::prelude::*;
-use ndekoui_dioxus::cn;
+use ndekoui_dioxus::{cn, use_id};
 
 const FRAME: &str = "block size-full";
+
+const FOOTAGE: &str = "object-cover";
 
 const PART: &str = "transition-transform duration-100 ease-linear motion-reduce:transition-none";
 
@@ -15,7 +19,21 @@ pub enum SceneKind {
     City,
     Balloon,
     Lesson,
+    Harbour,
     Person,
+}
+
+impl SceneKind {
+    fn footage(self) -> &'static str {
+        match self {
+            Self::Coast => "/videos/coast.mp4",
+            Self::City => "/videos/city.mp4",
+            Self::Balloon => "/videos/balloon.mp4",
+            Self::Lesson => "/videos/lesson.mp4",
+            Self::Harbour => "/videos/harbour.mp4",
+            Self::Person => "/videos/person.mp4",
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -258,24 +276,122 @@ fn layers_of(kind: SceneKind, time: f64) -> Vec<Layer> {
     let seconds = time / 1000.0;
     match kind {
         SceneKind::Coast => coast_layers(seconds),
-        SceneKind::City => city_layers(seconds),
+        SceneKind::City | SceneKind::Harbour => city_layers(seconds),
         SceneKind::Balloon => balloon_layers(seconds),
         SceneKind::Lesson => lesson_layers(seconds),
         SceneKind::Person => person_layers(seconds),
     }
 }
 
+// The clips are shorter than the films they stand for, so they start over.
+const FOLLOW: &str = r#"
+const video = document.querySelector(`[data-scene="__MARK__"]`);
+if (!video) {
+  return;
+}
+const FURTHEST_DRIFT = 0.4;
+const FASTEST = 4;
+const REST_AFTER = 400;
+const ignore = () => {};
+let earlier = null;
+let time = 0;
+let timer = 0;
+const place = (speed) => {
+  const length = video.duration;
+  if (!Number.isFinite(length)) {
+    return;
+  }
+  const target = (time / 1000) % length;
+  if (speed === null) {
+    video.pause();
+    video.currentTime = target;
+    return;
+  }
+  const gap = Math.abs(video.currentTime - target);
+  const drift = Math.min(gap, length - gap);
+  if (drift > FURTHEST_DRIFT) {
+    video.currentTime = target;
+  }
+  video.playbackRate = speed;
+  if (video.paused) {
+    video.play().catch(ignore);
+  }
+};
+const speedAt = (next) => {
+  if (earlier === null) {
+    return null;
+  }
+  const speed = (next - earlier) / __TICK__;
+  const isMoving = speed > 0;
+  const isSteady = speed <= FASTEST;
+  if (isMoving && isSteady) {
+    return speed;
+  }
+  return null;
+};
+const placeAgain = () => place(null);
+video.muted = true;
+video.addEventListener("loadedmetadata", placeAgain);
+for (;;) {
+  const next = await dioxus.recv();
+  if (next === null) {
+    break;
+  }
+  const speed = speedAt(next);
+  earlier = next;
+  time = next;
+  place(speed);
+  clearTimeout(timer);
+  if (speed !== null) {
+    timer = setTimeout(() => video.pause(), REST_AFTER);
+  }
+}
+clearTimeout(timer);
+video.removeEventListener("loadedmetadata", placeAgain);
+"#;
+
 #[component]
 pub fn Scene(kind: SceneKind, time: f64, #[props(into)] class: Option<String>) -> Element {
+    let mark = use_id();
+    let mut follower = use_signal(|| None::<Eval>);
+    let mut has_failed = use_signal(|| false);
+    use_effect(use_reactive!(|time| {
+        if let Some(follower) = *follower.read() {
+            let _ = follower.send(time);
+        }
+    }));
+    use_drop(move || {
+        if let Some(follower) = *follower.peek() {
+            let _ = follower.send(None::<f64>);
+        }
+    });
+    let script = FOLLOW
+        .replace("__MARK__", &mark)
+        .replace("__TICK__", &TICK_MS.to_string());
     let extra = class.unwrap_or_default();
     rsx! {
-        svg {
-            class: cn(&[FRAME, &extra]),
-            view_box: "0 0 320 180",
-            preserve_aspect_ratio: "xMidYMid slice",
-            "aria-hidden": "true",
-            for (index , layer) in layers_of(kind, time).into_iter().enumerate() {
-                path { key: "{index}", class: PART, d: layer.d, style: layer.style() }
+        if has_failed() {
+            svg {
+                class: cn(&[FRAME, &extra]),
+                view_box: "0 0 320 180",
+                preserve_aspect_ratio: "xMidYMid slice",
+                "aria-hidden": "true",
+                for (index , layer) in layers_of(kind, time).into_iter().enumerate() {
+                    path { key: "{index}", class: PART, d: layer.d, style: layer.style() }
+                }
+            }
+        } else {
+            video {
+                "data-scene": mark,
+                src: kind.footage(),
+                muted: true,
+                r#loop: true,
+                playsinline: true,
+                preload: "auto",
+                "aria-hidden": "true",
+                class: cn(&[FRAME, FOOTAGE, &extra]),
+                onmounted: move |_| follower.set(Some(document::eval(&script))),
+                onerror: move |_| has_failed.set(true),
             }
         }
     }

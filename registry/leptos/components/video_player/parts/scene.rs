@@ -1,8 +1,15 @@
+use std::time::Duration;
+
 use crate::components::lib::speech_envelope::speech_level_at;
+use crate::components::ui::audio_player::TICK_MS;
+use leptos::html::Video;
 use leptos::prelude::*;
+use leptos::web_sys::HtmlVideoElement;
 use ndekoui_leptos::cn;
 
 const FRAME: &str = "block size-full";
+
+const FOOTAGE: &str = "object-cover";
 
 const PART: &str = "transition-transform duration-100 ease-linear motion-reduce:transition-none";
 
@@ -15,7 +22,21 @@ pub enum SceneKind {
     City,
     Balloon,
     Lesson,
+    Harbour,
     Person,
+}
+
+impl SceneKind {
+    fn footage(self) -> &'static str {
+        match self {
+            Self::Coast => "/videos/coast.mp4",
+            Self::City => "/videos/city.mp4",
+            Self::Balloon => "/videos/balloon.mp4",
+            Self::Lesson => "/videos/lesson.mp4",
+            Self::Harbour => "/videos/harbour.mp4",
+            Self::Person => "/videos/person.mp4",
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -258,10 +279,57 @@ fn layers_of(kind: SceneKind, time: f64) -> Vec<Layer> {
     let seconds = time / 1000.0;
     match kind {
         SceneKind::Coast => coast_layers(seconds),
-        SceneKind::City => city_layers(seconds),
+        SceneKind::City | SceneKind::Harbour => city_layers(seconds),
         SceneKind::Balloon => balloon_layers(seconds),
         SceneKind::Lesson => lesson_layers(seconds),
         SceneKind::Person => person_layers(seconds),
+    }
+}
+
+const FURTHEST_DRIFT: f64 = 0.4;
+
+const FASTEST: f64 = 4.0;
+
+const REST_AFTER: Duration = Duration::from_millis(400);
+
+// The clips are shorter than the films they stand for, so they start over.
+fn footage_time_of(time: f64, length: f64) -> f64 {
+    let seconds = time / 1000.0;
+    seconds % length
+}
+
+fn drift_between(first: f64, second: f64, length: f64) -> f64 {
+    let gap = (first - second).abs();
+    gap.min(length - gap)
+}
+
+fn speed_between(earlier: Option<f64>, time: f64) -> Option<f64> {
+    let step = time - earlier?;
+    let speed = step / TICK_MS as f64;
+    let is_moving = speed > 0.0;
+    let is_steady = speed <= FASTEST;
+    let is_playing = is_moving && is_steady;
+    is_playing.then_some(speed)
+}
+
+fn follow(video: &HtmlVideoElement, time: f64, speed: Option<f64>) {
+    let length = video.duration();
+    if !length.is_finite() {
+        return;
+    }
+    let target = footage_time_of(time, length);
+    let drift = drift_between(video.current_time(), target, length);
+    let Some(speed) = speed else {
+        let _ = video.pause();
+        video.set_current_time(target);
+        return;
+    };
+    if drift > FURTHEST_DRIFT {
+        video.set_current_time(target);
+    }
+    video.set_playback_rate(speed);
+    if video.paused() {
+        let _ = video.play();
     }
 }
 
@@ -271,23 +339,77 @@ pub fn Scene(
     #[prop(into)] time: Signal<f64>,
     #[prop(into, optional)] class: MaybeProp<String>,
 ) -> impl IntoView {
-    let classes = move || {
+    let video_ref = NodeRef::<Video>::new();
+    let has_failed = RwSignal::new(false);
+    let rest_timer = StoredValue::new(None::<TimeoutHandle>);
+    let stop_timer = move || {
+        let timer = rest_timer.try_update_value(Option::take).flatten();
+        if let Some(timer) = timer {
+            timer.clear();
+        }
+    };
+    let rest = move || {
+        if let Some(video) = video_ref.try_get_untracked().flatten() {
+            let _ = video.pause();
+        }
+    };
+    let place = move || {
+        if let Some(video) = video_ref.get_untracked() {
+            follow(&video, time.get_untracked(), None);
+        }
+    };
+    Effect::new(move |earlier: Option<f64>| {
+        let time = time.get();
+        let Some(video) = video_ref.get() else {
+            return time;
+        };
+        let speed = speed_between(earlier, time);
+        follow(&video, time, speed);
+        stop_timer();
+        if speed.is_some() {
+            let timer = set_timeout_with_handle(rest, REST_AFTER).ok();
+            rest_timer.set_value(timer);
+        }
+        time
+    });
+    on_cleanup(stop_timer);
+
+    let classes = move |own: &str| {
         let extra = class.get().unwrap_or_default();
-        cn(&[FRAME, &extra])
+        cn(&[FRAME, own, &extra])
     };
     let layer = |layer: Layer| view! { <path class=PART d=layer.d style=layer.style()></path> };
     let layers = move || {
         let layers = layers_of(kind.get(), time.get());
         layers.into_iter().map(layer).collect_view()
     };
+    let drawing = move || {
+        view! {
+            <svg
+                class=move || classes("")
+                viewBox="0 0 320 180"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+            >
+                {layers}
+            </svg>
+        }
+    };
     view! {
-        <svg
-            class=classes
-            viewBox="0 0 320 180"
-            preserveAspectRatio="xMidYMid slice"
-            aria-hidden="true"
-        >
-            {layers}
-        </svg>
+        <Show when=move || !has_failed.get() fallback=drawing>
+            <video
+                node_ref=video_ref
+                data-scene=""
+                src=move || kind.get().footage()
+                prop:muted=true
+                loop=true
+                playsinline=true
+                preload="auto"
+                aria-hidden="true"
+                class=move || classes(FOOTAGE)
+                on:loadedmetadata=move |_| place()
+                on:error=move |_| has_failed.set(true)
+            ></video>
+        </Show>
     }
 }
