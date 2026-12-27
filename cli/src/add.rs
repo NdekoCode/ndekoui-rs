@@ -121,7 +121,7 @@ pub fn check_supported(item: &Item) -> Result<(), String> {
         let is_placed = is_theme || is_rust || is_plain;
         if !is_placed {
             return Err(format!(
-                "`{}` has the {} file `{}`, and this version of cargo ndekoui places theme files, plain files at their target, and Rust files under src/, only",
+                "`{}` has the {} file `{}`, and this version of ndekoui places theme files, plain files at their target, and Rust files under src/, only",
                 item.name, file.file_type, file.target
             ));
         }

@@ -166,7 +166,7 @@ fn needs(flavour: Flavour, items: &[Item]) -> Result<Vec<Need>, String> {
 fn crate_need(item: &str, value: &JsonValue) -> Result<CrateNeed, String> {
     let copy = value.clone();
     serde_json::from_value(copy).map_err(|error| {
-        format!("`{item}` names a crate it needs in a way cargo ndekoui cannot read: {error}")
+        format!("`{item}` names a crate it needs in a way ndekoui cannot read: {error}")
     })
 }
 
@@ -175,7 +175,7 @@ fn check_need(flavour: Flavour, item: &str, need: &CrateNeed) -> Result<(), Stri
     let is_own = need.name == own;
     if !is_own {
         return Err(format!(
-            "`{item}` needs the crate {}, and this version of cargo ndekoui adds {own} only to a {} project",
+            "`{item}` needs the crate {}, and this version of ndekoui adds {own} only to a {} project",
             need.name,
             flavour.title()
         ));

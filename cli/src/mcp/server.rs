@@ -23,7 +23,7 @@ use super::theme::{self, ThemeArguments};
 pub const NAME: &str = "ndeko-ui-rs";
 const TITLE: &str = "ndekoui for Rust";
 const INSTRUCTIONS: &str = concat!(
-    "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with cargo ndekoui.\n",
+    "ndekoui for Rust brings ndekoui, an open-source component library on Tailwind CSS 4, to Leptos and Dioxus. Its pieces share one theme and install with the ndekoui command.\n",
     "Find pieces with search_items, or browse with list_categories and list_items. Before writing UI around them, read get_design_guidelines once. Read one with get_item, then install with the command from get_install_command. Each tool reads the framework of the project the server runs in, unless the call names one.\n",
     "The server is read-only: it returns data and commands, and never changes a project.",
 );
@@ -82,7 +82,7 @@ impl Server {
 
     #[tool(
         title = "Get item",
-        description = "Get one ndekoui item by name: the full source of its files, its crate dependencies, the registry items it pulls in, the cargo ndekoui command that installs it and its page on rs.ndekocode.dev. Large templates return the source of their first files and list the rest; pass file with a path from that list to read one file.",
+        description = "Get one ndekoui item by name: the full source of its files, its crate dependencies, the registry items it pulls in, the ndekoui command that installs it and its page on rs.ndekocode.dev. Large templates return the source of their first files and list the rest; pass file with a path from that list to read one file.",
         annotations(
             title = "Get item",
             read_only_hint = true,
@@ -102,7 +102,7 @@ impl Server {
 
     #[tool(
         title = "Get install command",
-        description = "Build the cargo ndekoui command that installs one or more ndekoui items into the project, with the theme and the other items they need. Run it inside the project.",
+        description = "Build the ndekoui command that installs one or more ndekoui items into the project, with the theme and the other items they need. Run it inside the project.",
         annotations(
             title = "Get install command",
             read_only_hint = true,

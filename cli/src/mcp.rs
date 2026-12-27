@@ -21,6 +21,7 @@ use serde::Serialize;
 use tokio::runtime::Builder;
 
 use crate::flavour::Flavour;
+use crate::launcher;
 use crate::project::Project;
 use crate::registry::Registry;
 use crate::{ProjectOptions, RegistryOptions};
@@ -102,7 +103,8 @@ impl Sources {
     }
 
     fn add_command(&self, flavour: Flavour, names: &[&str]) -> String {
-        let mut command = String::from("cargo ndekoui add");
+        let mut command = launcher::command_line();
+        command.push_str(" add");
         for name in names {
             let word = shell_word(name);
             command.push(' ');

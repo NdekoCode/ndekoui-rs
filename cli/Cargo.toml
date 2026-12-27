@@ -1,5 +1,5 @@
 [package]
-name = "cargo-ndekoui"
+name = "ndekoui"
 description = "Copies ndekoui items into a Leptos or Dioxus project."
 version.workspace = true
 edition.workspace = true

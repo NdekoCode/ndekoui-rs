@@ -1,6 +1,7 @@
 use toml_edit::{Array, DocumentMut, Item, Table, TableLike, value};
 
-use super::{Action, COMMAND, Setting};
+use super::{Action, Setting};
+use crate::launcher;
 use crate::mcp::server::NAME;
 use crate::tailwind::newline_of;
 
@@ -81,7 +82,7 @@ fn is_same_entry(current: &Item, words: &[String]) -> bool {
 fn has_command(table: &dyn TableLike) -> bool {
     let item = table.get("command");
     let command = item.and_then(Item::as_str);
-    command == Some(COMMAND)
+    command == Some(launcher::command())
 }
 
 fn has_arguments(table: &dyn TableLike, words: &[String]) -> bool {
@@ -105,7 +106,7 @@ fn entry_of(words: &[String]) -> Table {
         arguments.push(word.as_str());
     }
     let mut entry = Table::new();
-    entry.insert("command", value(COMMAND));
+    entry.insert("command", value(launcher::command()));
     entry.insert("args", value(arguments));
     entry
 }

@@ -318,21 +318,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591"
 
 [[package]]
-name = "cargo-ndekoui"
-version = "0.1.0"
-dependencies = [
- "clap",
- "rmcp",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tokio",
- "toml_edit",
- "unicode-normalization",
- "ureq",
-]
-
-[[package]]
 name = "cc"
 version = "1.11.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1596,7 +1581,7 @@ dependencies = [
 
 [[package]]
 name = "gallery-dioxus"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "ndekoui-dioxus",
@@ -1608,7 +1593,7 @@ dependencies = [
 
 [[package]]
 name = "gallery-leptos"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",
@@ -2540,12 +2525,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
+name = "ndekoui"
+version = "0.2.0"
+dependencies = [
+ "clap",
+ "rmcp",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tokio",
+ "toml_edit",
+ "unicode-normalization",
+ "ureq",
+]
+
+[[package]]
 name = "ndekoui-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "ndekoui-dioxus"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "dioxus",
@@ -2557,7 +2557,7 @@ dependencies = [
 
 [[package]]
 name = "ndekoui-leptos"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "js-sys",
@@ -4726,7 +4726,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "flate2",

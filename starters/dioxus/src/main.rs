@@ -33,7 +33,7 @@ fn App() -> Element {
             }
             p { class: "text-muted-foreground text-[13px] text-pretty",
                 "Add one with "
-                code { class: "text-foreground font-mono", "cargo ndekoui add button" }
+                code { class: "text-foreground font-mono", "ndekoui add button" }
             }
         }
     }

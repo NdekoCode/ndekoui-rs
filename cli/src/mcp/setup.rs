@@ -13,13 +13,13 @@ use super::server::NAME;
 use super::shell_word;
 use crate::flavour::Flavour;
 use crate::install;
+use crate::launcher;
 use crate::project::{MANIFEST, Project};
 use crate::registry::Registry;
 use crate::tailwind::newline_of;
 use crate::{ProjectOptions, RegistryOptions};
 
-const COMMAND: &str = "cargo";
-const SUBCOMMAND: [&str; 2] = ["ndekoui", "mcp"];
+const SUBCOMMAND: &str = "mcp";
 const JSON_SERVERS: &str = "mcpServers";
 const STDIO: &str = "stdio";
 const DEFAULT_INDENT: &str = "  ";
@@ -122,9 +122,10 @@ pub fn run(arguments: &SetupArgs) -> Result<(), String> {
 
 fn server_arguments(arguments: &SetupArgs, project: &Project, registry: &Registry) -> Vec<String> {
     let mut words = Vec::new();
-    for word in SUBCOMMAND {
+    for word in launcher::leading_words() {
         words.push(word.to_string());
     }
+    words.push(SUBCOMMAND.to_string());
     let is_cursor = arguments.client == Client::Cursor;
     if is_cursor {
         let manifest = format!("{CURSOR_FOLDER}/{MANIFEST}");
@@ -155,7 +156,7 @@ fn manifest_gives(options: &ProjectOptions, flavour: Flavour) -> bool {
 }
 
 fn command_line(words: &[String]) -> String {
-    let mut line = String::from(COMMAND);
+    let mut line = String::from(launcher::command());
     for word in words {
         let shown = shell_word(word);
         line.push(' ');
@@ -245,7 +246,7 @@ fn json_entry(words: &[String]) -> Value {
     }
     let mut entry = Map::new();
     entry.insert(String::from("type"), Value::from(STDIO));
-    entry.insert(String::from("command"), Value::from(COMMAND));
+    entry.insert(String::from("command"), Value::from(launcher::command()));
     entry.insert(String::from("args"), Value::Array(arguments));
     Value::Object(entry)
 }

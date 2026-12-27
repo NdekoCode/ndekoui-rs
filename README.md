@@ -7,9 +7,9 @@ Items install the shadcn way. A command copies the source of an item into your p
 ## Install
 
 ```bash
-cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui
-cargo ndekoui init
-cargo ndekoui add button
+cargo install ndekoui
+ndekoui init
+ndekoui add button
 ```
 
 The first command runs once per machine. The other two run in your Leptos or Dioxus project, which needs Tailwind CSS 4.
@@ -20,11 +20,11 @@ Every item of ndekoui at commit `02233b0` is written in both flavours: 842 compo
 
 Version 0.1.0 is the first release. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
-- `cargo ndekoui init` sets a Leptos or Dioxus project up, `add` copies an item with everything it needs, and `list` shows the items.
-- `cargo ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `cargo ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it.
+- `ndekoui init` sets a Leptos or Dioxus project up, `add` copies an item with everything it needs, and `list` shows the items.
+- `ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it.
 - The Dioxus items are also laid out for `dx components add`, in `dist/dx`.
 - One site shows everything in both frameworks: the home page, the lists, the full pages, the themes and the documentation. A switch in its bar draws every page with Leptos or with Dioxus, and each code window shows both. `cargo xtask build-site` puts it together.
-- The commands are the same for both frameworks. `cargo ndekoui` reads the project's `Cargo.toml` and takes the version that fits.
+- The commands are the same for both frameworks. `ndekoui` reads the project's `Cargo.toml` and takes the version that fits.
 - Four starters are in `starters`: Leptos in the browser, on a server and in a Tauri app, and Dioxus.
 
 `parity.json` tracks each item against its React original, check by check.
