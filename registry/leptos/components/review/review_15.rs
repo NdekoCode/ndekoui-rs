@@ -186,11 +186,11 @@ fn count_word(
     count: usize,
     checks: Signal<Vec<GuardrailEntry>>,
 ) -> WordRollWord {
-    let value = Signal::derive(move || {
-        let current = checks.with(|all| count_for_key(all, key));
-        current as f64
-    });
     WordRollWord::node(key, count.to_string(), move || {
+        let value = Signal::derive(move || {
+            let current = checks.with(|all| count_for_key(all, key));
+            current as f64
+        });
         view! { <MotionNumber value=value /> }
     })
 }

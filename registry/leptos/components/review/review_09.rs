@@ -1007,8 +1007,8 @@ fn record_of(run: &RunSnapshot, edits: &HashMap<&'static str, String>) -> JsonVa
 
 fn progress_words_of(read: Memo<usize>, total: usize) -> Vec<WordRollWord> {
     let count = read.get();
-    let value = Signal::derive(move || read.get() as f64);
     let count_word = WordRollWord::node("read", count.to_string(), move || {
+        let value = Signal::derive(move || read.get() as f64);
         view! { <MotionNumber value=value /> }
     });
     if count == total {

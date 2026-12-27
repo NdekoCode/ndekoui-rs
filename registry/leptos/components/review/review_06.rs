@@ -230,8 +230,8 @@ fn is_all_open_of(shown: &[ChangedFile], open_paths: &[&str]) -> bool {
 
 fn shown_words_of(shown: Memo<usize>, total: usize) -> Vec<WordRollWord> {
     let count = shown.get();
-    let value = Signal::derive(move || shown.get() as f64);
     let count_word = WordRollWord::node("shown", count.to_string(), move || {
+        let value = Signal::derive(move || shown.get() as f64);
         view! { <MotionNumber value=value /> }
     });
     let noun = noun_of(total, "file", None);

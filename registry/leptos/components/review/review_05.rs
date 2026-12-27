@@ -936,8 +936,8 @@ fn hunk_count_of(before: &str, after: &str) -> usize {
 
 fn decided_words_of(decided: Memo<usize>, total: usize) -> Vec<WordRollWord> {
     let count = decided.get();
-    let value = Signal::derive(move || decided.get() as f64);
     let count_word = WordRollWord::node("decided", count.to_string(), move || {
+        let value = Signal::derive(move || decided.get() as f64);
         view! { <MotionNumber value=value /> }
     });
     vec![

@@ -145,11 +145,13 @@ fn count_word_of(agents: Signal<Vec<RunAgent>>, part: &SummaryPart) -> WordRollW
     let status = part.status;
     let key = format!("{}-count", status.name());
     let text = part.count.to_string();
-    let value = Signal::derive(move || {
-        let count = agents.with(|all| count_with_status(all, status));
-        count as f64
-    });
-    WordRollWord::node(key, text, move || view! { <MotionNumber value=value /> })
+    WordRollWord::node(key, text, move || {
+        let value = Signal::derive(move || {
+            let count = agents.with(|all| count_with_status(all, status));
+            count as f64
+        });
+        view! { <MotionNumber value=value /> }
+    })
 }
 
 fn summary_words_of(agents: Signal<Vec<RunAgent>>) -> Vec<WordRollWord> {

@@ -637,8 +637,8 @@ fn visible_lines_of(entry: &StreamedHunk) -> Vec<HunkLine> {
 
 fn reviewed_words_of(reviewed: Memo<usize>, total: usize) -> Vec<WordRollWord> {
     let count = reviewed.get();
-    let value = Signal::derive(move || reviewed.get() as f64);
     let count_word = WordRollWord::node("reviewed", count.to_string(), move || {
+        let value = Signal::derive(move || reviewed.get() as f64);
         view! { <MotionNumber value=value /> }
     });
     vec![

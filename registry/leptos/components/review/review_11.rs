@@ -218,8 +218,8 @@ fn left_words_of(left: Memo<usize>, total: usize) -> Vec<WordRollWord> {
     if count == 0 {
         return vec!["All".into(), total.to_string().into(), "settled".into()];
     }
-    let value = Signal::derive(move || left.get() as f64);
     let count_word = WordRollWord::node("left", count.to_string(), move || {
+        let value = Signal::derive(move || left.get() as f64);
         view! { <MotionNumber value=value /> }
     });
     vec![
