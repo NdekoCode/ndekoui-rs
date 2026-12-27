@@ -172,6 +172,6 @@ const MODELS: [SceneModel; 5] = [CLAUDE, CHATGPT, GEMINI, MISTRAL, DEEPSEEK];
 #[component]
 pub fn Illustration01() -> Element {
     rsx! {
-        ModelOrbit { agent_name: "Planner", models: &MODELS }
+        ModelOrbit { agent_name: "Router", models: &MODELS }
     }
 }

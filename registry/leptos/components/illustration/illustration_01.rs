@@ -184,5 +184,5 @@ const MODELS: [SceneModel; 5] = [CLAUDE, CHATGPT, GEMINI, MISTRAL, DEEPSEEK];
 
 #[component]
 pub fn Illustration01() -> impl IntoView {
-    view! { <ModelOrbit agent_name="Planner" models=&MODELS /> }
+    view! { <ModelOrbit agent_name="Router" models=&MODELS /> }
 }
