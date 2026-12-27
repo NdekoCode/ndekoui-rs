@@ -30,8 +30,8 @@ pub struct Model {
 }
 
 pub const MODEL: Model = Model {
-    name: "Claude Haiku",
-    brand: BrandSlug::Claude,
+    name: "GPT mini",
+    brand: BrandSlug::OpenAi,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

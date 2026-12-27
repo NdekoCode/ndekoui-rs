@@ -95,7 +95,7 @@ pub fn agents() -> Vec<RunAgent> {
             "Writer",
             SeriesSlot::Three,
             "Drafts the note",
-            "Claude Sonnet",
+            "GPT mini",
         ),
         worker_of(
             AgentId::Reviewer,
