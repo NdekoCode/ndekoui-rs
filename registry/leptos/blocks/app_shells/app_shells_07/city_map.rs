@@ -81,6 +81,10 @@ pub fn CityMap(city: RwSignal<City>) -> impl IntoView {
     };
     let release = move |_: ev::PointerEvent| city.update(City::release);
     let press = move |event: ev::KeyboardEvent| {
+        let is_browser_zoom = event.ctrl_key() || event.meta_key();
+        if is_browser_zoom {
+            return;
+        }
         let key = event.key();
         let is_used = city.try_update(|city| city.press_key(&key));
         if is_used == Some(true) {
