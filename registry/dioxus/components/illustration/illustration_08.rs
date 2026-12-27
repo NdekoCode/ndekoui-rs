@@ -15,6 +15,7 @@ use crate::components::lib::motion_presets::rise_presence_of;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::chat_motion::Swap;
 use crate::components::ui::live_region::LiveRegion;
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Chapter {
@@ -208,10 +209,6 @@ const DOCUMENTS: [&str; 3] = ["refunds.md", "billing.md", "plans.md"];
 
 const TOPICS: [&str; 3] = ["Refunds", "Invoices", "Plans"];
 
-const EMPTY_BAR: &str = "transform:scaleX(0)";
-
-const FILL: &str = "bg-primary absolute inset-0 origin-left rounded-full";
-
 const CHUNK_HOME: &str =
     "bg-foreground/[0.06] absolute h-[1.7cqw] w-[16cqw] -translate-y-1/2 rounded-full";
 
@@ -221,7 +218,7 @@ const WALK_LINE: &str = "bg-primary absolute -mt-px h-0.5 origin-left rounded-fu
 
 const RESULT_ROW: &str = "flex -translate-x-1.5 items-center gap-1.5 text-[10px] leading-4 opacity-0 transition-[opacity,translate] duration-300 ease-(--ease-out-strong) data-[shown=true]:translate-x-0 data-[shown=true]:opacity-100";
 
-const STEP_BUTTON: &str = "group/step text-muted-foreground hover:text-foreground data-[current=true]:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background flex w-full cursor-pointer flex-col gap-1.5 rounded-md py-1 text-start text-[11px] leading-4 font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+const STEP_BUTTON: &str = "text-muted-foreground hover:text-foreground data-[current=true]:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background flex w-full cursor-pointer rounded-md py-1 text-start text-[11px] leading-4 font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
 const SELECTOR_SLOT: &str = "__SELECTOR__";
 
@@ -279,12 +276,12 @@ walk.cancel();
 "#;
 
 const START_FILL: &str = r#"
-const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
-if (!bar?.animate) {
+const arc = document.getElementById("__MARK__");
+if (!arc?.animate) {
   return;
 }
-const fill = bar.animate(
-  [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+const fill = arc.animate(
+  [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
   { duration: __DURATION__, easing: "linear", fill: "forwards" }
 );
 fill.pause();
@@ -292,14 +289,14 @@ if (__RUNNING__) {
   fill.play();
 }
 fill.onfinish = () => dioxus.send(true);
-bar.__ndekouiFill = fill;
+arc.__ndekouiFill = fill;
 await dioxus.recv();
 fill.cancel();
 "#;
 
 const TURN_FILL: &str = r#"
-const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
-bar?.__ndekouiFill?.__ORDER__();
+const arc = document.getElementById("__MARK__");
+arc?.__ndekouiFill?.__ORDER__();
 "#;
 
 fn seat_place_of(topic: usize, seat: usize) -> Place {
@@ -505,13 +502,6 @@ fn step_label_of(chapter: &Chapter, index: usize) -> String {
     format!("{}, chapter {position} of {count}", chapter.label)
 }
 
-fn rounds_of(is_timing: bool, round: u32) -> Vec<u32> {
-    if is_timing {
-        return vec![round];
-    }
-    Vec::new()
-}
-
 fn hold_stage(selector: &str, should_hold: bool) {
     let held = should_hold.to_string();
     let script = HOLD_STAGE.replace(SELECTOR_SLOT, selector);
@@ -588,23 +578,12 @@ async fn follow_fill(mark: String, duration_ms: f64, is_running: bool, on_done: 
     }
 }
 
-fn mark_once_mounted(mark: &str, is_mounted: bool) -> Option<String> {
-    if !is_mounted {
-        return None;
-    }
-    Some(mark.to_string())
-}
-
 #[component]
-fn ChapterFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> Element {
+fn ChapterRing(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> Element {
     let mark = use_id();
-    let mut is_mounted = use_signal(|| false);
+    let arc_id = mark.clone();
     let mut has_started = use_hook(|| CopyValue::new(false));
-    let fill_mark = mark_once_mounted(&mark, is_mounted());
     use_effect(use_reactive!(|is_running| {
-        if !is_mounted() {
-            return;
-        }
         if has_started.cloned() {
             turn_fill(&mark, is_running);
             return;
@@ -614,35 +593,21 @@ fn ChapterFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) ->
         spawn(follow_fill(started, duration_ms, is_running, on_done));
     }));
     rsx! {
-        span {
-            style: EMPTY_BAR,
-            class: FILL,
-            "data-ndekoui-fill": fill_mark,
-            onmounted: move |_| is_mounted.set(true),
+        TimerRing {
+            size: TimerRingSize::Around,
+            share: 0.0,
+            arc_id,
+            class: "text-primary",
         }
     }
 }
 
 #[component]
-fn ChapterStep(
-    index: usize,
-    chapter: usize,
-    round: u32,
-    is_still: bool,
-    is_running: bool,
-    on_jump: EventHandler<usize>,
-    on_done: EventHandler<()>,
-) -> Element {
+fn ChapterStep(index: usize, chapter: usize, on_jump: EventHandler<usize>) -> Element {
     let item = chapter_of(index);
     let is_current = index == chapter;
-    let is_past = index < chapter;
-    let is_held_full = is_current && is_still;
-    let is_full = is_past || is_held_full;
-    let is_timing = is_current && !is_still;
-    let fill_rounds = rounds_of(is_timing, round);
     let label = step_label_of(&item, index);
     let name = item.label;
-    let duration_ms = item.duration_ms;
     rsx! {
         li { class: "min-w-0",
             button {
@@ -653,19 +618,6 @@ fn ChapterStep(
                 onclick: move |_| on_jump.call(index),
                 class: STEP_BUTTON,
                 span { class: "truncate", "{name}" }
-                span { class: "bg-foreground/10 group-hover/step:bg-foreground/15 relative block h-0.5 overflow-hidden rounded-full transition-colors duration-150",
-                    if is_full {
-                        span { class: "bg-primary absolute inset-0 rounded-full" }
-                    }
-                    for kept in fill_rounds {
-                        ChapterFill {
-                            key: "{kept}",
-                            duration_ms,
-                            is_running,
-                            on_done,
-                        }
-                    }
-                }
             }
         }
     }
@@ -878,7 +830,8 @@ fn VectorSearch() -> Element {
     let caption_list = use_presence_list(&[current], |index: &usize| *index, PresenceMode::Wait);
     let caption_rows = caption_list.rows();
     let presence_motion = rise_presence_of(is_still);
-    let caption = chapter_of(current).caption;
+    let shown = chapter_of(current);
+    let caption = shown.caption;
     let is_demonstrating = !has_taken_over();
     let announcement = spoken_unless(is_demonstrating, caption).to_string();
     let chunks = chunks_of();
@@ -975,13 +928,21 @@ fn VectorSearch() -> Element {
                         size: ButtonSize::IconSm,
                         aria_label: play_label,
                         onclick: move |_| toggle_pause(),
-                        class: "shrink-0",
+                        class: "rounded-full",
+                        for (chapter, round) in [(current, walk_round)] {
+                            ChapterRing {
+                                key: "{chapter}-{round}",
+                                duration_ms: shown.duration_ms,
+                                is_running,
+                                on_done: advance,
+                            }
+                        }
                         Swap { swap_key: play_label,
                             if paused {
-                                PlayIcon {}
+                                PlayIcon { class: "size-3" }
                             }
                             if !paused {
-                                PauseIcon {}
+                                PauseIcon { class: "size-3" }
                             }
                         }
                     }
@@ -992,11 +953,7 @@ fn VectorSearch() -> Element {
                             key: "{index}",
                             index,
                             chapter: current,
-                            round: walk_round,
-                            is_still,
-                            is_running,
                             on_jump: jump_to,
-                            on_done: advance,
                         }
                     }
                 }

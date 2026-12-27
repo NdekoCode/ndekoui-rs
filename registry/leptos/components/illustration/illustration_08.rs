@@ -1,6 +1,7 @@
 use leptos::ev;
 use leptos::html::{Div, Span};
 use leptos::prelude::*;
+use leptos::svg::Circle;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::Element;
@@ -20,6 +21,7 @@ use crate::components::lib::motion_presets::rise_presence_of;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::chat_motion::Swap;
 use crate::components::ui::live_region::LiveRegion;
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Chapter {
@@ -213,9 +215,7 @@ const DOCUMENTS: [&str; 3] = ["refunds.md", "billing.md", "plans.md"];
 
 const TOPICS: [&str; 3] = ["Refunds", "Invoices", "Plans"];
 
-const EMPTY_BAR: &str = "transform:scaleX(0)";
-
-const FILL_KEYFRAMES: &str = r#"[{"transform":"scaleX(0)"},{"transform":"scaleX(1)"}]"#;
+const FILL_KEYFRAMES: &str = r#"[{"strokeDashoffset":1},{"strokeDashoffset":0}]"#;
 
 const PLAY: &str = "play";
 
@@ -236,7 +236,7 @@ const WALK_LINE: &str = "bg-primary absolute -mt-px h-0.5 origin-left rounded-fu
 
 const RESULT_ROW: &str = "flex -translate-x-1.5 items-center gap-1.5 text-[10px] leading-4 opacity-0 transition-[opacity,translate] duration-300 ease-(--ease-out-strong) data-[shown=true]:translate-x-0 data-[shown=true]:opacity-100";
 
-const STEP_BUTTON: &str = "group/step text-muted-foreground hover:text-foreground data-[current=true]:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background flex w-full cursor-pointer flex-col gap-1.5 rounded-md py-1 text-start text-[11px] leading-4 font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+const STEP_BUTTON: &str = "text-muted-foreground hover:text-foreground data-[current=true]:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background flex w-full cursor-pointer rounded-md py-1 text-start text-[11px] leading-4 font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
 fn seat_place_of(topic: usize, seat: usize) -> Place {
     let centre = TOPIC_CENTRES[topic];
@@ -449,13 +449,6 @@ fn step_label_of(chapter: &Chapter, index: usize) -> String {
     format!("{}, chapter {position} of {count}", chapter.label)
 }
 
-fn rounds_of(is_timing: bool, round: u32) -> Vec<u32> {
-    if is_timing {
-        return vec![round];
-    }
-    Vec::new()
-}
-
 fn call_method(target: &JsValue, name: &str) {
     let key = JsValue::from_str(name);
     let found = Reflect::get(target, &key);
@@ -536,9 +529,9 @@ impl Drop for Fill {
     }
 }
 
-fn start_fill(bar: &Element, duration_ms: f64, on_done: Callback<()>) -> Option<Fill> {
+fn start_fill(arc: &Element, duration_ms: f64, on_done: Callback<()>) -> Option<Fill> {
     let options = fill_options_of(duration_ms);
-    let animation = animate(bar, FILL_KEYFRAMES, &options, false)?;
+    let animation = animate(arc, FILL_KEYFRAMES, &options, false)?;
     call_method(&animation, PAUSE);
     let on_finish = Closure::<dyn Fn()>::new(move || on_done.run(()));
     let finish_key = JsValue::from_str("onfinish");
@@ -561,63 +554,38 @@ fn follow_running(fill: &Option<Fill>, is_running: bool) {
 }
 
 #[component]
-fn ChapterFill(duration_ms: f64, is_running: Signal<bool>, on_done: Callback<()>) -> impl IntoView {
-    let bar_ref = NodeRef::<Span>::new();
+fn ChapterRing(duration_ms: f64, is_running: Signal<bool>, on_done: Callback<()>) -> impl IntoView {
+    let arc_ref = NodeRef::<Circle>::new();
     let fill = StoredValue::new_local(None::<Fill>);
     Effect::new(move |_| {
         let running = is_running.get();
         let has_fill = fill.with_value(Option::is_some);
         if !has_fill {
-            let Some(bar) = bar_ref.get() else {
+            let Some(arc) = arc_ref.get() else {
                 return;
             };
-            let started = start_fill(&bar, duration_ms, on_done);
+            let started = start_fill(&arc, duration_ms, on_done);
             fill.set_value(started);
         }
         fill.with_value(|kept| follow_running(kept, running));
     });
     view! {
-        <span
-            node_ref=bar_ref
-            style=EMPTY_BAR
-            class="bg-primary absolute inset-0 origin-left rounded-full"
-        ></span>
+        <TimerRing
+            size=TimerRingSize::Around
+            share=0.0
+            arc_ref=arc_ref
+            class="text-primary"
+        />
     }
 }
 
 #[component]
-fn ChapterStep(
-    index: usize,
-    chapter: RwSignal<usize>,
-    round: RwSignal<u32>,
-    is_still: Signal<bool>,
-    is_running: Signal<bool>,
-    on_jump: Callback<usize>,
-    on_done: Callback<()>,
-) -> impl IntoView {
+fn ChapterStep(index: usize, chapter: RwSignal<usize>, on_jump: Callback<usize>) -> impl IntoView {
     let item = chapter_of(index);
     let is_current = Memo::new(move |_| chapter.get() == index);
-    let is_full = move || {
-        let current = is_current.get();
-        let is_past = index < chapter.get();
-        let still = is_still.get();
-        let is_held_full = current && still;
-        is_past || is_held_full
-    };
-    let fill_rounds = move || {
-        let current = is_current.get();
-        let still = is_still.get();
-        let is_timing = current && !still;
-        rounds_of(is_timing, round.get())
-    };
     let current_text = move || is_current.get().to_string();
     let aria_current = move || current_step_of(is_current.get());
     let label = step_label_of(&item, index);
-    let duration_ms = item.duration_ms;
-    let full_bar = move || {
-        let full = is_full();
-        full.then(|| view! { <span class="bg-primary absolute inset-0 rounded-full"></span> })
-    };
     let jump = move |_: ev::MouseEvent| on_jump.run(index);
     view! {
         <li class="min-w-0">
@@ -630,22 +598,6 @@ fn ChapterStep(
                 class=STEP_BUTTON
             >
                 <span class="truncate">{item.label}</span>
-                <span class="bg-foreground/10 group-hover/step:bg-foreground/15 relative block h-0.5 overflow-hidden rounded-full transition-colors duration-150">
-                    {full_bar}
-                    <For
-                        each=fill_rounds
-                        key=|kept| *kept
-                        children=move |_| {
-                            view! {
-                                <ChapterFill
-                                    duration_ms=duration_ms
-                                    is_running=is_running
-                                    on_done=on_done
-                                />
-                            }
-                        }
-                    />
-                </span>
             </button>
         </li>
     }
@@ -922,11 +874,7 @@ fn VectorSearch() -> impl IntoView {
                 <ChapterStep
                     index=index
                     chapter=chapter
-                    round=round
-                    is_still=is_still
-                    is_running=is_running
                     on_jump=jump_to
-                    on_done=advance
                 />
             }
         })
@@ -942,11 +890,24 @@ fn VectorSearch() -> impl IntoView {
                     size=ButtonSize::IconSm
                     attr:aria-label=move || play_label.get()
                     on_click=move |_: ev::MouseEvent| toggle_pause()
-                    class="shrink-0"
+                    class="rounded-full"
                 >
+                    <For
+                        each=move || [(chapter.get(), round.get())]
+                        key=|turn| *turn
+                        children=move |(index, _)| {
+                            view! {
+                                <ChapterRing
+                                    duration_ms=chapter_of(index).duration_ms
+                                    is_running=is_running
+                                    on_done=advance
+                                />
+                            }
+                        }
+                    />
                     <Swap swap_key=play_label>
-                        {move || is_paused.get().then(|| view! { <PlayIcon /> })}
-                        {move || (!is_paused.get()).then(|| view! { <PauseIcon /> })}
+                        {move || is_paused.get().then(|| view! { <PlayIcon class="size-3" /> })}
+                        {move || (!is_paused.get()).then(|| view! { <PauseIcon class="size-3" /> })}
                     </Swap>
                 </Button>
             }
