@@ -36,6 +36,10 @@ Version 0.1.0 is the first release. The site and the registry are at [rs.ndekoco
 
 How the project is built, and why, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How an item is ported from React is in [docs/PORTING-GUIDE.md](docs/PORTING-GUIDE.md).
 
+## Media of the site
+
+The Mixkit clips, portraits, scenes and covers that the site shows are not in this repository, since their licence does not cover handing the files out. A site built from here works without them and leaves their places empty. No item you install needs them.
+
 ## Licence
 
 MIT, like ndekoui: see [LICENSE](LICENSE). It draws on other open-source projects, which [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) names.
