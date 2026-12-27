@@ -221,6 +221,8 @@ pub mod textarea;
 pub mod time_picker;
 #[path = "../../../../../registry/leptos/ui/timeline.rs"]
 pub mod timeline;
+#[path = "../../../../../registry/leptos/ui/timer_ring.rs"]
+pub mod timer_ring;
 #[path = "../../../../../registry/leptos/ui/toggle.rs"]
 pub mod toggle;
 #[path = "../../../../../registry/leptos/ui/toggle_group.rs"]

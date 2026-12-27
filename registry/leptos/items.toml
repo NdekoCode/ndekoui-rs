@@ -1263,6 +1263,9 @@ crates = []
 [replay-button]
 crates = ["ndekoui-leptos"]
 
+[timer-ring]
+crates = ["ndekoui-leptos"]
+
 [live-duration]
 crates = ["ndekoui-leptos"]
 
