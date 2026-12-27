@@ -38,7 +38,7 @@ The Rust blocks of this guide pass `cargo fmt --check` and `cargo clippy -D warn
 
 - Keep every export of the React file, under its Rust name.
 - Helpers and headless parts come from the flavour crate: `ndekoui_leptos` or `ndekoui_dioxus`, never `ndekoui_core` directly.
-- Another item comes from its installed path, such as `crate::components::ui::button`, `crate::components::lib::motion_presets` or `crate::components::core::word_roll`. `cargo ndekoui add` rewrites these paths when a project keeps its components elsewhere.
+- Another item comes from its installed path, such as `crate::components::ui::button`, `crate::components::lib::motion_presets` or `crate::components::core::word_roll`. `ndekoui add` rewrites these paths when a project keeps its components elsewhere.
 - Keep the demo content of the React demo.
 
 Comments:
