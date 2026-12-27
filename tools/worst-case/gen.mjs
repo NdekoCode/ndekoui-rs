@@ -26,7 +26,6 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../..');
-const DEFAULT_NDEKOUI = '/Users/ndekocode/Documents/Labs/Business/ndekoui';
 const DEFAULT_TRANSLATE = path.join(REPO, 'tools/translate/run.mjs');
 const FLAVOURS = ['leptos', 'dioxus'];
 const REACT_OUT = path.join(HERE, 'src/generated');
@@ -543,7 +542,10 @@ function rustIndex(flavour, pages) {
 
 function main() {
   const options = parseArguments(process.argv.slice(2));
-  options.ndekoui ??= DEFAULT_NDEKOUI;
+  options.ndekoui ??= process.env.NDEKOUI;
+  if (!options.ndekoui) {
+    throw new Error('Pass --ndekoui, or set NDEKOUI, to a checkout of ndekoui.');
+  }
   options.translate ??= DEFAULT_TRANSLATE;
   const parity = JSON.parse(fs.readFileSync(path.join(REPO, 'parity.json'), 'utf8'));
   options.commit ??= parity.upstream.commit;

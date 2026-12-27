@@ -4,11 +4,21 @@ The Rust edition of [ndekoui](https://ui.ndekocode.dev): the same components, bl
 
 Items install the shadcn way. A command copies the source of an item into your project, and AI editors reach the same catalogue through MCP.
 
+## Install
+
+```bash
+cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui
+cargo ndekoui init
+cargo ndekoui add button
+```
+
+The first command runs once per machine. The other two run in your Leptos or Dioxus project, which needs Tailwind CSS 4.
+
 ## Status
 
 Every item of ndekoui at commit `02233b0` is written in both flavours: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. The registry holds 1,638 items for Leptos and as many for Dioxus.
 
-Nothing is published yet. The public address serves no registry, and the crates the items need come from this repository through git, at the tag of their version, so an item installs for real once the repository is published with that tag. Until then, `cargo ndekoui` reads the registry from a folder on disk.
+Version 0.1.0 is the first release. The site and the registry are at [rs.ndekocode.dev](https://rs.ndekocode.dev). The crates the items need come from this repository through git, at the tag of their version.
 
 - `cargo ndekoui init` sets a Leptos or Dioxus project up, `add` copies an item with everything it needs, and `list` shows the items.
 - `cargo ndekoui mcp` lets AI editors search the items, read one and get the command that installs it. `cargo ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up to start it.
@@ -25,6 +35,10 @@ Nothing is published yet. The public address serves no registry, and the crates 
 - **Dioxus** for its own web, desktop and mobile apps.
 
 How the project is built, and why, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). How an item is ported from React is in [docs/PORTING-GUIDE.md](docs/PORTING-GUIDE.md).
+
+## Media of the site
+
+The Mixkit clips, portraits, scenes and covers that the site shows are not in this repository, since their licence does not cover handing the files out. A site built from here works without them and leaves their places empty. No item you install needs them.
 
 ## Licence
 

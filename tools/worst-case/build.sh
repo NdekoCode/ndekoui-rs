@@ -9,7 +9,7 @@ set -u
 COMMIT=$1
 OUT=$2
 HERE=$(cd "$(dirname "$0")" && pwd)
-NDEKOUI=/Users/ndekocode/Documents/Labs/Business/ndekoui
+: "${NDEKOUI:?set NDEKOUI to a checkout of ndekoui}"
 TOOLS=$HOME/.cache/ndekoui-rs-tools/bin
 EXPORT=$(mktemp -d "${TMPDIR:-/tmp}/ndekoui-worst-case.XXXXXX")
 git -C "$NDEKOUI" archive "$COMMIT" app/globals.css components hooks lib registry tsconfig.json | tar -x -C "$EXPORT" || exit 1
