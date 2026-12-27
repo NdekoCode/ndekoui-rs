@@ -209,12 +209,16 @@ function registryFile(repo, flavour, category, name) {
   return path.join(repo, 'registry', flavour, 'components', folder, fileName);
 }
 
-function componentOf(file) {
+function componentOf(file, name) {
   const text = fs.readFileSync(file, 'utf8');
   const matches = [...text.matchAll(/^pub fn ([A-Z][A-Za-z0-9]*)\(/gm)];
   const names = matches.map((match) => match[1]);
+  const named = folderComponentOf(name);
+  if (names.includes(named)) {
+    return named;
+  }
   if (names.length !== 1) {
-    throw new Error(`${file} should export one component`);
+    throw new Error(`${file} should export one component, or ${named}`);
   }
   return names[0];
 }
@@ -225,7 +229,7 @@ function portedComponent(repo, category, name) {
   if (!exists) {
     return null;
   }
-  const [leptosName, dioxusName] = files.map(componentOf);
+  const [leptosName, dioxusName] = files.map((file) => componentOf(file, name));
   if (leptosName !== dioxusName) {
     throw new Error(`${name} is ${leptosName} in Leptos and ${dioxusName} in Dioxus`);
   }
