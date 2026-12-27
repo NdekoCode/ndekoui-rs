@@ -58181,7 +58181,7 @@
           "path": "registry/dioxus/templates/apps/app_13/mod.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_13/mod.rs",
-          "sha256": "e7a1984345ad0281ceadb30d1226ce6b2189cd34571c97b6aff49d75ba5bd8ae"
+          "sha256": "e00c55be44908c6fc33ab453a6e3ac9c0d035931788de5355525802e360a12af"
         },
         {
           "path": "registry/dioxus/templates/apps/app_13/model.rs",

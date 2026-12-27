@@ -1169,7 +1169,7 @@
           "path": "registry/leptos/ui/tooltip.rs",
           "type": "registry:ui",
           "target": "src/components/ui/tooltip.rs",
-          "sha256": "cb3b1b321d0c23189fb35bccd925b43742ed1f32819e4f2039158964b2f4f75e"
+          "sha256": "fc939b6eb8b00fddf2ec3d094ffb6b6b9cc26bf6315105805821af5699e446f1"
         }
       ],
       "categories": [
@@ -2572,7 +2572,7 @@
           "path": "registry/leptos/ui/chat_response_stream.rs",
           "type": "registry:ui",
           "target": "src/components/ui/chat_response_stream.rs",
-          "sha256": "804ff2729ce4c8e97de19e1a17566b178e8e515045d3b3a5d0ef32bd3b774ff3"
+          "sha256": "83e57a32d3b7b216ec514db4ad35c426169d1fea4cae5c2f3f5a54fc33fb4f88"
         }
       ],
       "categories": [
@@ -6895,7 +6895,7 @@
           "path": "registry/leptos/components/agent/parts/keyed_height.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/keyed_height.rs",
-          "sha256": "c21fbb1cfb5c65024929d3b350e2e0f8acd47becd4c5f60d2ad13e4babab7a75"
+          "sha256": "3fb9a2854dff074324947811f91c8d89d491e403ed7f5ebfc30b3c233f3d1177"
         },
         {
           "path": "registry/leptos/components/agent/parts/relative_time.rs",
@@ -6949,7 +6949,7 @@
           "path": "registry/leptos/components/agent/agent_02.rs",
           "type": "registry:component",
           "target": "src/components/agent/agent_02.rs",
-          "sha256": "ea1849c778362f097914807b414ded42a9900c8331db5cb7725381edfe2e3a32"
+          "sha256": "13142c7997c161b42b57ae08bdf9cab30859f2b84f8928d1dc5634e29e429e93"
         },
         {
           "path": "registry/leptos/components/agent/parts/agent_status.rs",
@@ -7312,7 +7312,7 @@
           "path": "registry/leptos/components/agent/parts/keyed_height.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/keyed_height.rs",
-          "sha256": "c21fbb1cfb5c65024929d3b350e2e0f8acd47becd4c5f60d2ad13e4babab7a75"
+          "sha256": "3fb9a2854dff074324947811f91c8d89d491e403ed7f5ebfc30b3c233f3d1177"
         },
         {
           "path": "registry/leptos/components/agent/parts/use_agent_announcement.rs",
@@ -7409,7 +7409,7 @@
           "path": "registry/leptos/components/agent/parts/keyed_height.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/keyed_height.rs",
-          "sha256": "c21fbb1cfb5c65024929d3b350e2e0f8acd47becd4c5f60d2ad13e4babab7a75"
+          "sha256": "3fb9a2854dff074324947811f91c8d89d491e403ed7f5ebfc30b3c233f3d1177"
         },
         {
           "path": "registry/leptos/components/agent/parts/tool_tile.rs",
@@ -8514,7 +8514,7 @@
           "path": "registry/leptos/components/answer/answer_07.rs",
           "type": "registry:component",
           "target": "src/components/answer/answer_07.rs",
-          "sha256": "7e69b1bb8a9978a26dc136685f6a69d220829c3808942770c5094cec430769f8"
+          "sha256": "adcd7dc3718152b9dea1d891d694c776f3e80911e90f058a9783ff2db5c4efb6"
         },
         {
           "path": "registry/leptos/components/answer/parts/lab_tile.rs",
@@ -30136,7 +30136,7 @@
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -30212,7 +30212,7 @@
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -30390,7 +30390,7 @@
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -30437,7 +30437,7 @@
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -30531,13 +30531,13 @@
           "path": "registry/leptos/components/prompt/prompt_08.rs",
           "type": "registry:component",
           "target": "src/components/prompt/prompt_08.rs",
-          "sha256": "0a8a3650d4eaa86ba95454afefe91f5a695a139229843fc5f08da2f24ae242f3"
+          "sha256": "03a0fe21e03aef33fd001e4795e6e289734d1fc91a12483b39b73165fb0745a5"
         },
         {
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -30589,7 +30589,7 @@
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -30681,7 +30681,7 @@
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -30753,7 +30753,7 @@
           "path": "registry/leptos/components/prompt/parts/use_autosize.rs",
           "type": "registry:component",
           "target": "src/components/prompt/parts/use_autosize.rs",
-          "sha256": "b8e03c866c3a8ff78e1c03c60a1a200a413efa8c6ad2f07e85c208d5d29c5d2e"
+          "sha256": "592f4b59d612550ddf32574ba69bb5f51a07954732beb556533798d6b25ce31e"
         }
       ],
       "categories": [
@@ -32048,7 +32048,7 @@
           "path": "registry/leptos/components/review/parts/use_focus_hand_off.rs",
           "type": "registry:component",
           "target": "src/components/review/parts/use_focus_hand_off.rs",
-          "sha256": "2b042c4a8996a3ff5568cabb7dee3c46afa11b75e312dbb63ab00a417f22a90a"
+          "sha256": "63ac5ce60dde87e6b126af97f4b4c9dcdd087394a0498fd79e0db8675910a2a6"
         },
         {
           "path": "registry/leptos/components/review/parts/shake.rs",
@@ -32114,7 +32114,7 @@
           "path": "registry/leptos/components/review/parts/use_focus_hand_off.rs",
           "type": "registry:component",
           "target": "src/components/review/parts/use_focus_hand_off.rs",
-          "sha256": "2b042c4a8996a3ff5568cabb7dee3c46afa11b75e312dbb63ab00a417f22a90a"
+          "sha256": "63ac5ce60dde87e6b126af97f4b4c9dcdd087394a0498fd79e0db8675910a2a6"
         }
       ],
       "categories": [
@@ -32170,7 +32170,7 @@
           "path": "registry/leptos/components/review/parts/use_focus_hand_off.rs",
           "type": "registry:component",
           "target": "src/components/review/parts/use_focus_hand_off.rs",
-          "sha256": "2b042c4a8996a3ff5568cabb7dee3c46afa11b75e312dbb63ab00a417f22a90a"
+          "sha256": "63ac5ce60dde87e6b126af97f4b4c9dcdd087394a0498fd79e0db8675910a2a6"
         },
         {
           "path": "registry/leptos/components/review/parts/shake.rs",
@@ -32225,7 +32225,7 @@
           "path": "registry/leptos/components/review/parts/use_focus_hand_off.rs",
           "type": "registry:component",
           "target": "src/components/review/parts/use_focus_hand_off.rs",
-          "sha256": "2b042c4a8996a3ff5568cabb7dee3c46afa11b75e312dbb63ab00a417f22a90a"
+          "sha256": "63ac5ce60dde87e6b126af97f4b4c9dcdd087394a0498fd79e0db8675910a2a6"
         }
       ],
       "categories": [
@@ -32279,7 +32279,7 @@
           "path": "registry/leptos/components/review/parts/use_focus_hand_off.rs",
           "type": "registry:component",
           "target": "src/components/review/parts/use_focus_hand_off.rs",
-          "sha256": "2b042c4a8996a3ff5568cabb7dee3c46afa11b75e312dbb63ab00a417f22a90a"
+          "sha256": "63ac5ce60dde87e6b126af97f4b4c9dcdd087394a0498fd79e0db8675910a2a6"
         }
       ],
       "categories": [
@@ -32351,7 +32351,7 @@
           "path": "registry/leptos/components/review/parts/use_focus_hand_off.rs",
           "type": "registry:component",
           "target": "src/components/review/parts/use_focus_hand_off.rs",
-          "sha256": "2b042c4a8996a3ff5568cabb7dee3c46afa11b75e312dbb63ab00a417f22a90a"
+          "sha256": "63ac5ce60dde87e6b126af97f4b4c9dcdd087394a0498fd79e0db8675910a2a6"
         }
       ],
       "categories": [
@@ -39030,7 +39030,7 @@
           "path": "registry/leptos/components/text_effect/text_effect_03.rs",
           "type": "registry:component",
           "target": "src/components/text_effect/text_effect_03.rs",
-          "sha256": "516ef49dd9832040b5aa6861ae163e7c0838a7dd740d69acf7cad40a4ff721ae"
+          "sha256": "f43a2c6707919b261479a7112349a1cbcfd3ef51e7057a281e877a624844d7ad"
         },
         {
           "path": "registry/leptos/components/text_effect/parts/use_hover.rs",
@@ -41716,7 +41716,7 @@
           "path": "registry/leptos/blocks/agent_chat/agent_chat_01/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_chat_01/mod.rs",
-          "sha256": "ca608e629df5cd22c44c57c235022a78e5d79c07a0e518d300de494e9eee03ec"
+          "sha256": "18b92505e4dbe38d3afb625fccd6c12248f65d82ac168f14165800ff9e46ed88"
         },
         {
           "path": "registry/leptos/blocks/agent_chat/agent_chat_01/composer.rs",
@@ -42859,7 +42859,7 @@
           "path": "registry/leptos/blocks/agent_review/agent_review_03/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_review_03/mod.rs",
-          "sha256": "c89d8f87ddc698e57b5e099abc3e0c59c237cfee2fdb30205508d0f98390ea6a"
+          "sha256": "87b6921bf6f71825a0284f326a6d2b533efc00208e4c4e44fde9aef324f46565"
         },
         {
           "path": "registry/leptos/blocks/agent_review/agent_review_03/document.rs",
@@ -42936,7 +42936,7 @@
           "path": "registry/leptos/blocks/agent_review/agent_review_04/browser.rs",
           "type": "registry:component",
           "target": "src/components/blocks/agent_review_04/browser.rs",
-          "sha256": "37c762ade1fdeb5bcce906cf5fb3c266bcca0b3b345080520b1cf72c6e36f02b"
+          "sha256": "1ec84d30c8535c8eb63321c0225610531143c1cd5bcddb56743461b6fee358a2"
         },
         {
           "path": "registry/leptos/blocks/agent_review/agent_review_04/session.rs",
@@ -43257,7 +43257,7 @@
           "path": "registry/leptos/blocks/ai_data/ai_data_03/reading_pane.rs",
           "type": "registry:component",
           "target": "src/components/blocks/ai_data_03/reading_pane.rs",
-          "sha256": "5bb268cddf35a8b1df4e4bfd84bf99347c8a2ee815fca2db6b1499d2fb640872"
+          "sha256": "f960e9388d47f5d9bbf934d138e42fca781c41f810ae77dc0d5db29a21ebd172"
         },
         {
           "path": "registry/leptos/blocks/ai_data/ai_data_03/session.rs",
@@ -43321,7 +43321,7 @@
           "path": "registry/leptos/blocks/ai_product/ai_product_01/usage_bar.rs",
           "type": "registry:component",
           "target": "src/components/blocks/ai_product_01/usage_bar.rs",
-          "sha256": "3d45b148547923d12cb490f0ab8b06970b21b9cc0f0a4e56d8af756501146327"
+          "sha256": "11e4680a07ce0d90b5b9dd5bf81c2977b1543f2f43d0e3abc32babe5e583d229"
         },
         {
           "path": "registry/leptos/blocks/ai_product/ai_product_01/day_chart.rs",
@@ -45165,7 +45165,7 @@
           "path": "registry/leptos/blocks/changelog/changelog_02/use_month_spy.rs",
           "type": "registry:component",
           "target": "src/components/blocks/changelog_02/use_month_spy.rs",
-          "sha256": "b54294df1184fb9c585ff3d566cfc8542fea00f5724651e8be6370c4955d5c6c"
+          "sha256": "a3b1d19b3aca18c6f32bd98834ee0005c444b42bf87167e66819add8a7798581"
         },
         {
           "path": "registry/leptos/blocks/changelog/changelog_02/groups.rs",
@@ -49171,7 +49171,7 @@
           "path": "registry/leptos/blocks/onboarding/onboarding_02/wizard_steps.rs",
           "type": "registry:component",
           "target": "src/components/blocks/onboarding_02/wizard_steps.rs",
-          "sha256": "b43f87edbf5fba092241e9ff4458aa10533e03127e3d157d05d7990597aefb81"
+          "sha256": "9c79f7eab2ef51ad931102685e44ffba1d33ec0c59bf0d6f3d63df078502c674"
         },
         {
           "path": "registry/leptos/blocks/onboarding/onboarding_02/review_step.rs",
@@ -49270,7 +49270,7 @@
           "path": "registry/leptos/blocks/onboarding/onboarding_03/phase_forms.rs",
           "type": "registry:component",
           "target": "src/components/blocks/onboarding_03/phase_forms.rs",
-          "sha256": "d9fbd1b8cba0425deaa411bb0649d76239e7416e981e6b959027d3e5c0d12e65"
+          "sha256": "9fd5b94b403a5f288bf247fc3a55635a59bb63aaa60b909cc8921720d9569bcd"
         },
         {
           "path": "registry/leptos/blocks/onboarding/onboarding_03/first_run.rs",
@@ -51700,7 +51700,7 @@
           "path": "registry/leptos/blocks/testimonials/testimonials_02/use_slide_clock.rs",
           "type": "registry:component",
           "target": "src/components/blocks/testimonials_02/use_slide_clock.rs",
-          "sha256": "d39ce4a9b4bc9972e660408922736b85fd8d7aa10bd3f0a771a86d50179d59c4"
+          "sha256": "bc190a9aa7e1f77d57ccb10c29f1b22e4cabac26a22088c7366ee31bf83d502d"
         },
         {
           "path": "registry/leptos/blocks/testimonials/testimonials_02/data.rs",
@@ -52716,7 +52716,7 @@
           "path": "registry/leptos/templates/agent_workspaces/application_13/prompt_box.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_13/prompt_box.rs",
-          "sha256": "c84a207eeb28b8be87a40194bdef2c6200938a1c014205bdbd2312ad1a96e093"
+          "sha256": "ea84f349e0d7015fdebe231a95cdf80d47b3106a13709666185fd7d39f0825ba"
         },
         {
           "path": "registry/leptos/templates/agent_workspaces/application_13/prompt_keys.rs",
@@ -54885,7 +54885,7 @@
           "path": "registry/leptos/templates/team_workspace/application_01/task_drawer.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/task_drawer.rs",
-          "sha256": "7ed7288da58014f34b01e9688d6bf43c0a06fd232bf15e9c87476fe0baa6df88"
+          "sha256": "202433f3a76c4afdcd61fe994fc9b593d4bb9631f00632446ada54f8a4c820e8"
         },
         {
           "path": "registry/leptos/templates/team_workspace/application_01/drawer_bar.rs",
@@ -55188,7 +55188,7 @@
           "path": "registry/leptos/templates/workflow_builder/application_14/use_viewport.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_14/use_viewport.rs",
-          "sha256": "9a430d8ef3800eaa24db900f305423ddd37f52e5470c5cb7f6aac093c272a4e2"
+          "sha256": "d3476e29b6dd76d7c5d6c231be8addaa11470be52c1288d7186ba5884a56a495"
         },
         {
           "path": "registry/leptos/templates/workflow_builder/application_14/viewport.rs",
@@ -55314,7 +55314,7 @@
           "path": "registry/leptos/templates/workflow_builder/application_14/use_kept.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_14/use_kept.rs",
-          "sha256": "4f0a38fa5216785887ab35de896165ad7b447b1461aab251db492e8dff14a8af"
+          "sha256": "294facd9f836ca6f90b960ea4ed13ddea7ee30214dc6864ce53d6ea85df18cd4"
         },
         {
           "path": "registry/leptos/templates/workflow_builder/application_14/use_builder_handlers.rs",
@@ -58149,7 +58149,7 @@
           "path": "registry/leptos/templates/apps/app_13/mod.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_13/mod.rs",
-          "sha256": "41286b1faec010e165223b82004825bb7909fee350173ca01f7eae9a4acb6c49"
+          "sha256": "bdd270d7ffc38a9e9882fee3a46a0375ea2952f119cad879b45a0a764d783a60"
         },
         {
           "path": "registry/leptos/templates/apps/app_13/model.rs",
@@ -69797,7 +69797,7 @@
           "path": "registry/leptos/components/rating/rating_02.rs",
           "type": "registry:component",
           "target": "src/components/rating/rating_02.rs",
-          "sha256": "1eacab5701eec9abf5d8dd8bf831b3a131cfcd468945032e091e264345168cd3"
+          "sha256": "f58ae07bd9d7feb03e484d3ff533f6a87ae05ee96ed3224392ef4a301e13ad50"
         }
       ],
       "categories": [

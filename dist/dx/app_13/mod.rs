@@ -86,13 +86,13 @@ fn TopBar(fleet: Signal<Fleet>) -> Element {
             CompanyMark { seed: SITE_NAME, class: "size-6 rounded-md" }
             h1 { class: "text-sm font-semibold", "{SITE_NAME}" }
             p { class: "text-muted-foreground truncate text-xs tabular-nums", "{moving} of {total} moving" }
-            Badge { variant: BadgeVariant::Secondary, class: "ms-auto hidden @xl:inline-flex", "Simulated site" }
+            Badge { variant: BadgeVariant::Secondary, class: "ms-auto", "Simulated site" }
             Button {
                 variant: ButtonVariant::Ghost,
                 size: ButtonSize::IconSm,
                 aria_label: run_label_of(is_running),
                 onclick: move |_| fleet.write().toggle_running(),
-                class: "ms-auto @xl:ms-0",
+                class: "shrink-0",
                 if is_running {
                     PauseIcon {}
                 } else {
