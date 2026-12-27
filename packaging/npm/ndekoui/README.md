@@ -16,6 +16,6 @@ In a Rust project:
 - `list` shows the items.
 - `mcp init --client claude` connects Claude Code to the catalogue. Cursor, VS Code and Codex work too.
 
-In a React project, `init` and `add <item>` run shadcn's CLI, which installs the item from the React edition at [ui.ndekocode.dev](https://ui.ndekocode.dev).
+In a React project, `init`, `add <item>` and `list` run shadcn's CLI on the React edition at [ui.ndekocode.dev](https://ui.ndekocode.dev), and `mcp init` connects your editor to its MCP server.
 
 Builds exist for macOS and Linux (arm64 and x64) and for Windows (x64). The source is on [GitHub](https://github.com/NdekoCode/ndekoui-rs), under the MIT licence.

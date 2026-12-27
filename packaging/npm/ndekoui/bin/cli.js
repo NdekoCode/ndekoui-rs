@@ -2,7 +2,7 @@
 // Starts ndekoui for the project it runs in. A Rust project gets the ndekoui
 // program, which npm installed for this machine: the package lists one package
 // per platform in optionalDependencies, and npm keeps the one that fits. A
-// React project gets shadcn's CLI, with the item of ndekoui's React edition.
+// React project gets shadcn's CLI on ndekoui's React edition, and its MCP server.
 'use strict';
 
 const { spawnSync } = require('node:child_process');
@@ -12,7 +12,8 @@ const path = require('node:path');
 const MOTION_NAMES = require('./motion-names.json');
 
 const PLATFORMS = ['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64'];
-const REACT_COMMANDS = ['add', 'init'];
+const SHADCN_COMMANDS = ['add', 'init', 'list'];
+const REACT_MCP = 'https://ui.ndekocode.dev/mcp';
 const REACT_NAMESPACE = '@ndeko';
 const REACT_THEME = 'theme';
 const ITEM_NAME = /^[a-z0-9-]+$/;
@@ -40,19 +41,19 @@ function usesReact(manifest) {
 // The nearest folder that says what it is, from the given one up. A
 // package.json without React is often a tool of a Rust project, so the search
 // goes on past it.
-function isReactProject(folder) {
+function reactFolderOf(folder) {
   const isRust = fs.existsSync(path.join(folder, 'Cargo.toml'));
   if (isRust) {
-    return false;
+    return undefined;
   }
   if (usesReact(path.join(folder, 'package.json'))) {
-    return true;
+    return folder;
   }
   const parent = path.dirname(folder);
   if (parent === folder) {
-    return false;
+    return undefined;
   }
-  return isReactProject(parent);
+  return reactFolderOf(parent);
 }
 
 // The docs of the React edition give its motion components without their
@@ -64,19 +65,27 @@ function reactItemOf(name) {
   return `${REACT_NAMESPACE}/${name}`;
 }
 
-function reactArguments([command, ...words]) {
+function checkWords(words) {
+  const unknown = words.find((word) => !ITEM_NAME.test(word) && !OPTION.test(word));
+  if (unknown !== undefined) {
+    fail(`\`${unknown}\` is neither an item name nor an option.`);
+  }
+}
+
+function shadcnArguments([command, ...words]) {
   const options = words.filter((word) => word.startsWith('-'));
   let names = words.filter((word) => !word.startsWith('-'));
   if (command === 'init') {
     names = [REACT_THEME, ...names];
   }
+  if (command === 'list') {
+    checkWords(words);
+    return ['--yes', 'shadcn@latest', 'list', REACT_NAMESPACE, ...words];
+  }
   if (names.length === 0) {
     fail('name the item to add, such as `ndekoui add button`.');
   }
-  const unknown = names.find((name) => !ITEM_NAME.test(name)) ?? options.find((option) => !OPTION.test(option));
-  if (unknown !== undefined) {
-    fail(`\`${unknown}\` is neither an item name nor an option.`);
-  }
+  checkWords([...names, ...options]);
   const items = names.map(reactItemOf);
   return ['--yes', 'shadcn@latest', 'add', ...items, ...options];
 }
@@ -119,25 +128,37 @@ function run(program, args, options) {
   process.exit(result.status ?? 1);
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  const [command] = args;
-  const asksForHelp = args.includes('--help') || args.includes('-h');
-  const isForReact = REACT_COMMANDS.includes(command) && !asksForHelp && isReactProject(process.cwd());
-  if (isForReact) {
-    // npx is a .cmd file on Windows, which only a shell starts. Every word was
-    // checked, so none can hold a character the shell reads.
-    const shell = process.platform === 'win32';
-    run('npx', reactArguments(args), { shell });
-    return;
-  }
+function runProgram(args) {
   const program = programPath();
   makeExecutable(program);
   run(program, args, { env: { ...process.env, NDEKOUI_FROM_NPM: '1' } });
 }
 
-module.exports = { isReactProject, reactArguments };
+function runForReact(args, folder) {
+  const [command, action] = args;
+  if (SHADCN_COMMANDS.includes(command)) {
+    // npx is a .cmd file on Windows, which only a shell starts. Every word was
+    // checked, so none can hold a character the shell reads.
+    const shell = process.platform === 'win32';
+    run('npx', shadcnArguments(args), { shell });
+    return;
+  }
+  const isSetup = command === 'mcp' && action === 'init';
+  if (isSetup) {
+    runProgram([...args, '--react', folder]);
+    return;
+  }
+  if (command === 'mcp') {
+    fail(`the React edition has its MCP server online, at ${REACT_MCP}. \`ndekoui mcp init --client claude\` connects an editor to it.`);
+  }
+  runProgram(args);
+}
 
-if (require.main === module) {
-  main();
+const args = process.argv.slice(2);
+const asksForHelp = args.includes('--help') || args.includes('-h');
+const reactFolder = reactFolderOf(process.cwd());
+if (reactFolder !== undefined && !asksForHelp) {
+  runForReact(args, reactFolder);
+} else {
+  runProgram(args);
 }
