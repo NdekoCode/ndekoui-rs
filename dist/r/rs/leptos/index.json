@@ -36346,6 +36346,88 @@
       ]
     },
     {
+      "name": "navbar-21",
+      "type": "registry:component",
+      "title": "Navbar with picture panels",
+      "description": "Three menus open wide panels of picture cards; the bar draws in and turns to glass as the page scrolls, and folds into a drawer on a phone.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://rs.ndekocode.dev/r/rs/leptos/avatar.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/brand-logos.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/sample-scenes.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/components/navbar/navbar_21.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/navbar_21.rs",
+          "sha256": "38322490a5361fab8eeeb5fb59e005d9d6abc98363bf8dd9ee8ec423c16a5830"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/logo.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/logo.rs",
+          "sha256": "c374041bc938c5d3d28d03855f456e705a688e0a9dd655f03ddce33b22716b9d"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/mega_drawer.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_drawer.rs",
+          "sha256": "f0d5b20e8d3e595bc8b9a0d0fb0ea706a23e680cedbb380ad3506b98b685eedf"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/mega_header.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_header.rs",
+          "sha256": "1051a26f1cf623867cac2f0b8d7288e05f4d1930bc09fa93332a7d905fd02f44"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/mega_inks.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_inks.rs",
+          "sha256": "0c7236956d45e1a70745b7cf739d4e494e6b6263b7552b0318ff962cc02e04e3"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/mega_menu.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_menu.rs",
+          "sha256": "1285e7ff1f3013ab9d6a9f0b6b59a8a37b22890c32d64abbbcdf808175318023"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/mega_model.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_model.rs",
+          "sha256": "7a0b67ee8e2982a8a3e617f9c7a0141803f50a68d05fa9147b3c08d04d382ddb"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/mega_panel.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_panel.rs",
+          "sha256": "21e3ff91889aaa0e792841cbb503dcf9f076c608ee9beb0a43366d391a153cd7"
+        },
+        {
+          "path": "registry/leptos/components/navbar/parts/mega_pictures.rs",
+          "type": "registry:component",
+          "target": "src/components/navbar/parts/mega_pictures.rs",
+          "sha256": "e68b18c1f58c9e320661104efa91e3f2fe3844d444eea7a1cb0ee70ea0dbb8ac"
+        }
+      ],
+      "categories": [
+        "components",
+        "navbar"
+      ]
+    },
+    {
       "name": "subtask-07",
       "type": "registry:component",
       "title": "Convert a note line",

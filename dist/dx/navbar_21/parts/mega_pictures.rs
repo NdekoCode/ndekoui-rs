@@ -1,0 +1,295 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::cn;
+use ndekoui_dioxus::icons::{
+    ArrowRightIcon, ArrowUpIcon, BadgeCheckIcon, MessageIcon, OfficeBuildingIcon,
+};
+
+use crate::components::brand_logos::{BrandLogo, BrandSlug};
+use crate::components::avatar::Avatar;
+
+use super::mega_inks::{NIGHT, SHEET};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PillTone {
+    Neutral,
+    Open,
+    Progress,
+    Done,
+}
+
+impl PillTone {
+    fn class(self) -> &'static str {
+        match self {
+            Self::Neutral => "bg-foreground/5 text-muted-foreground dark:bg-foreground/12",
+            Self::Open => {
+                "bg-[oklch(0.45_0.115_78)]/14 text-[oklch(0.45_0.115_78)] dark:bg-[oklch(0.86_0.13_86)]/14 dark:text-[oklch(0.86_0.13_86)]"
+            }
+            Self::Progress => {
+                "bg-[oklch(0.5_0.12_75)]/15 text-[oklch(0.5_0.12_75)] dark:bg-[oklch(0.8_0.13_80)]/15 dark:text-[oklch(0.8_0.13_80)]"
+            }
+            Self::Done => {
+                "bg-[oklch(0.47_0.13_155)]/12 text-[oklch(0.47_0.13_155)] dark:bg-[oklch(0.7_0.14_155)]/12 dark:text-[oklch(0.7_0.14_155)]"
+            }
+        }
+    }
+}
+
+const PILL: &str =
+    "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] font-medium";
+
+const SHEET_TOP: &str = "rounded-t-xl";
+
+const VOTERS: [&str; 4] = ["Lena Fischer", "Marco Silva", "Aiko Tanaka", "Sam Okoro"];
+
+struct PlanItem {
+    name: &'static str,
+    status: &'static str,
+    tone: PillTone,
+}
+
+const PLAN: [PlanItem; 3] = [
+    PlanItem {
+        name: "Night theme",
+        status: "Shipped",
+        tone: PillTone::Done,
+    },
+    PlanItem {
+        name: "Guest access",
+        status: "In progress",
+        tone: PillTone::Progress,
+    },
+    PlanItem {
+        name: "Print view",
+        status: "Planned",
+        tone: PillTone::Neutral,
+    },
+];
+
+const BUBBLE: &str =
+    "absolute flex aspect-square items-center justify-center rounded-full font-semibold";
+
+struct Bubble {
+    label: &'static str,
+    class: &'static str,
+}
+
+const BUBBLES: [Bubble; 3] = [
+    Bubble {
+        label: "Speed",
+        class: "top-10 -left-7 w-40 bg-[oklch(0.55_0.2_20)] text-lg text-white",
+    },
+    Bubble {
+        label: "Invoices",
+        class: "top-0 right-0 w-22 bg-white/85 text-sm text-[oklch(0.28_0.08_10)]",
+    },
+    Bubble {
+        label: "Search",
+        class: "top-28 -right-2 w-18 bg-white/60 text-[13px] text-[oklch(0.28_0.08_10)] dark:bg-white/75",
+    },
+];
+
+const TOOLS: [BrandSlug; 6] = [
+    BrandSlug::Figma,
+    BrandSlug::GitHub,
+    BrandSlug::Discord,
+    BrandSlug::Linear,
+    BrandSlug::Jira,
+    BrandSlug::Notion,
+];
+
+const CHIP: &str = "mb-4 flex items-center gap-2 rounded-lg px-3 py-2 text-[13px]/5 font-medium";
+
+const PICTURE_HEIGHT: &str = "h-38";
+
+struct CodeField {
+    name: &'static str,
+    value: &'static str,
+    end: &'static str,
+}
+
+const CODE_FIELDS: [CodeField; 3] = [
+    CodeField {
+        name: "\"name\": ",
+        value: "\"Atlas\"",
+        end: ",",
+    },
+    CodeField {
+        name: "\"owner\": ",
+        value: "\"Lena\"",
+        end: ",",
+    },
+    CodeField {
+        name: "\"state\": ",
+        value: "\"active\"",
+        end: "",
+    },
+];
+
+#[component]
+fn Pill(tone: PillTone, children: Element) -> Element {
+    let pill_class = cn(&[PILL, tone.class()]);
+    rsx! {
+        span { class: pill_class, {children} }
+    }
+}
+
+pub fn request_picture() -> Element {
+    let sheet_class = cn(&[SHEET, SHEET_TOP, "p-3 pb-4"]);
+    rsx! {
+        div { class: sheet_class,
+            div { class: "flex gap-2.5",
+                span { class: "bg-primary/10 hairline-ring ring-primary/25 flex size-9 shrink-0 items-center justify-center rounded-md",
+                    ArrowUpIcon { stroke_width: 1.5, class: "text-primary size-5" }
+                }
+                div { class: "min-w-0",
+                    p { class: "text-[13px]/4 font-medium", "Export to a table" }
+                    span { class: "mt-2 flex -space-x-1.5",
+                        for voter in VOTERS {
+                            Avatar {
+                                key: "{voter}",
+                                seed: voter,
+                                class: "ring-card size-6 ring-2",
+                            }
+                        }
+                    }
+                }
+            }
+            p { class: "bg-primary/10 text-primary-ink mt-3 rounded-md p-2 text-xs font-medium",
+                "Added this morning"
+            }
+        }
+    }
+}
+
+pub fn plan_picture() -> Element {
+    let sheet_class = cn(&[SHEET, SHEET_TOP, "px-3 py-1.5"]);
+    rsx! {
+        ul { class: sheet_class,
+            for item in PLAN {
+                li {
+                    key: "{item.name}",
+                    class: "flex items-center justify-between gap-2 py-1.5 text-[13px]/5 font-medium",
+                    "{item.name}"
+                    Pill { tone: item.tone, "{item.status}" }
+                }
+            }
+        }
+    }
+}
+
+pub fn bubble_picture() -> Element {
+    rsx! {
+        div { class: "relative h-52",
+            for bubble in BUBBLES {
+                span { key: "{bubble.label}", class: cn(&[BUBBLE, bubble.class]), "{bubble.label}" }
+            }
+        }
+    }
+}
+
+pub fn tools_picture() -> Element {
+    rsx! {
+        div { class: "-mb-5 grid grid-cols-3 gap-2",
+            for (index , tool) in TOOLS.into_iter().enumerate() {
+                span {
+                    key: "{index}",
+                    class: "flex h-16 items-center justify-center rounded-lg bg-white",
+                    BrandLogo { brand: tool, class: "size-7 dark:text-(--brand)" }
+                }
+            }
+        }
+    }
+}
+
+pub fn team_chip() -> Element {
+    let chip_class = cn(&[SHEET, CHIP]);
+    rsx! {
+        div { class: chip_class,
+            OfficeBuildingIcon { stroke_width: 1.5, class: "text-muted-foreground size-4" }
+            "A travel agency"
+            BadgeCheckIcon { stroke_width: 1.5, class: "text-primary-ink ml-auto size-4" }
+        }
+    }
+}
+
+pub fn topic_chip() -> Element {
+    let chip_class = cn(&[SHEET, CHIP]);
+    rsx! {
+        div { class: chip_class,
+            ArrowUpIcon { stroke_width: 1.5, class: "text-primary size-4" }
+            "Keyboard shortcuts"
+        }
+    }
+}
+
+pub fn status_chip() -> Element {
+    let chip_class = cn(&[SHEET, CHIP]);
+    rsx! {
+        div { class: chip_class,
+            Pill { tone: PillTone::Open, "Draft" }
+            ArrowRightIcon { stroke_width: 1.5, class: "text-muted-foreground size-3.5" }
+            Pill { tone: PillTone::Done, "Published" }
+        }
+    }
+}
+
+pub fn widget_picture() -> Element {
+    let sheet_class = cn(&[SHEET, SHEET_TOP, PICTURE_HEIGHT, "p-3"]);
+    rsx! {
+        div { class: sheet_class,
+            div { class: "flex gap-1",
+                span { class: "bg-foreground/15 size-2 rounded-full" }
+                span { class: "bg-foreground/15 size-2 rounded-full" }
+                span { class: "bg-foreground/15 size-2 rounded-full" }
+            }
+            div { class: "mt-5 flex items-end justify-end gap-2",
+                p { class: "bg-foreground/6 rounded-lg px-3 py-2 text-[13px]/5 font-medium",
+                    "Need a hand?"
+                }
+                span { class: "bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-xl",
+                    MessageIcon { stroke_width: 1.5, class: "size-5" }
+                }
+            }
+        }
+    }
+}
+
+pub fn code_picture() -> Element {
+    let code_class = cn(&[
+        NIGHT,
+        PICTURE_HEIGHT,
+        "rounded-t-xl p-3 font-mono text-xs/5",
+    ]);
+    rsx! {
+        div { class: code_class,
+            p {
+                span { class: "text-[oklch(0.8_0.15_150)]", "GET" }
+                " /v1/projects"
+            }
+            p { class: "mt-2 text-(--ink-muted)", "{{" }
+            for field in CODE_FIELDS {
+                p { key: "{field.name}", class: "pl-3 text-(--ink-muted)",
+                    "{field.name}"
+                    span { class: "text-[oklch(0.84_0.14_78)]", "{field.value}" }
+                    "{field.end}"
+                }
+            }
+        }
+    }
+}
+
+pub fn assistant_picture() -> Element {
+    let picture_class = cn(&[PICTURE_HEIGHT, "text-[13px]/5"]);
+    let answer_class = cn(&[SHEET, "mt-2.5 flex gap-2.5 rounded-xl p-3 font-medium"]);
+    rsx! {
+        div { class: picture_class,
+            p { class: "bg-foreground/8 ml-auto w-fit rounded-xl px-3 py-2",
+                "What is due this week?"
+            }
+            p { class: answer_class,
+                BrandLogo { brand: BrandSlug::Claude, class: "mt-0.5 size-4" }
+                "Two tasks. The first one is due on Tuesday."
+            }
+        }
+    }
+}
