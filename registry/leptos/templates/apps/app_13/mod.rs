@@ -95,7 +95,7 @@ fn TopBar(fleet: RwSignal<Fleet>) -> impl IntoView {
             <p class="text-muted-foreground truncate text-xs tabular-nums">
                 {move || moving.get()} " of " {move || total.get()} " moving"
             </p>
-            <Badge variant=BadgeVariant::Secondary class="ms-auto hidden @xl:inline-flex">
+            <Badge variant=BadgeVariant::Secondary class="ms-auto">
                 "Simulated site"
             </Badge>
             <Button
@@ -103,7 +103,7 @@ fn TopBar(fleet: RwSignal<Fleet>) -> impl IntoView {
                 size=ButtonSize::IconSm
                 attr:aria-label=run_label
                 on_click=move |_| fleet.update(Fleet::toggle_running)
-                class="ms-auto @xl:ms-0"
+                class="shrink-0"
             >
                 {glyph}
             </Button>
