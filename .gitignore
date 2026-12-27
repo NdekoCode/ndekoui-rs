@@ -16,3 +16,5 @@ node_modules
 /tools/worst-case/src/generated/
 __pycache__/
 .wrangler/
+# What tools/mcp/collect.mjs writes for the online MCP server.
+/host/mcp/answers.json

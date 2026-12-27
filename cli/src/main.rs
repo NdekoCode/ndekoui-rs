@@ -3,6 +3,7 @@ mod crates;
 mod flavour;
 mod init;
 mod install;
+mod launcher;
 mod list;
 mod mcp;
 mod modules;
@@ -11,8 +12,6 @@ mod registry;
 mod report;
 mod tailwind;
 
-use std::env;
-use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -20,10 +19,8 @@ use clap::{Args, Parser, Subcommand};
 
 use crate::flavour::Flavour;
 
-const SUBCOMMAND: &str = "ndekoui";
-
 #[derive(Parser)]
-#[command(name = "cargo ndekoui", bin_name = "cargo ndekoui", version, about)]
+#[command(name = "ndekoui", version, about)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -67,8 +64,7 @@ pub struct ProjectOptions {
 }
 
 fn main() -> ExitCode {
-    let arguments = command_line();
-    let cli = Cli::parse_from(arguments);
+    let cli = Cli::parse();
     let outcome = match cli.command {
         Command::Add(options) => add::run(&options),
         Command::Init(options) => init::run(&options),
@@ -80,17 +76,6 @@ fn main() -> ExitCode {
     };
     eprintln!("error: {message}");
     ExitCode::FAILURE
-}
-
-fn command_line() -> Vec<OsString> {
-    let mut arguments: Vec<OsString> = env::args_os().collect();
-    let called_by_cargo = arguments
-        .get(1)
-        .is_some_and(|argument| argument == SUBCOMMAND);
-    if called_by_cargo {
-        arguments.remove(1);
-    }
-    arguments
 }
 
 pub fn counted(count: usize, one: &str, many: &str) -> String {

@@ -43,7 +43,7 @@ const GROUPS: [QuestionGroup; 2] = [
             Question {
                 id: "install",
                 question: "How do I install a component?",
-                answer: "Install the command once with cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui. In your project, run cargo ndekoui init, then cargo ndekoui add with the name of the component. The theme and the pieces it uses come with it.",
+                answer: "Install the command once with cargo install ndekoui, or put npx in front of it and install nothing. In your project, run ndekoui init, then ndekoui add with the name of the component. The theme and the pieces it uses come with it.",
             },
             Question {
                 id: "frameworks",

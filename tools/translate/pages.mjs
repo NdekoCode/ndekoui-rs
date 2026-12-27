@@ -300,7 +300,7 @@ function partsModuleLines(flavour, categoryModule, partModules) {
 function categoryModuleText(flavour, categoryModule, pages, partModules) {
   const doc = [
     `The components of the \`${categoryModule}\` category, read from the registry`,
-    'itself, so the gallery shows the very code that `cargo ndekoui add` copies',
+    'itself, so the gallery shows the very code that `ndekoui add` copies',
     'into a project. The translator\'s `pages.mjs` writes this file.',
   ];
   const docText = doc.join(' ');
@@ -519,7 +519,7 @@ function withParts(flavour, struct, table) {
 function bundleModuleText(flavour, kind, pages) {
   const doc = [
     `The ${kind} the translator ported, each read from its folder in the`,
-    'registry, so the gallery shows the very code that `cargo ndekoui add`',
+    'registry, so the gallery shows the very code that `ndekoui add`',
     'copies into a project. The translator\'s `pages.mjs` writes this file.',
   ];
   const docText = doc.join(' ');

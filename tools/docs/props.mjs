@@ -131,8 +131,8 @@ function optionsOf(attributes) {
   return options;
 }
 
-function sourceOf(flavour, file) {
-  const source = path.join(REPO, 'registry', flavour, 'core', file);
+function sourceOf(...place) {
+  const source = path.join(REPO, ...place);
   if (!fs.existsSync(source)) {
     return null;
   }
@@ -141,15 +141,17 @@ function sourceOf(flavour, file) {
 
 export class RustFile {
   static open(flavour, file) {
-    const text = sourceOf(flavour, file);
+    const text = sourceOf('registry', flavour, 'core', file);
     if (text === null) {
       return null;
     }
-    return new RustFile(text);
+    const coreText = sourceOf('crates', 'core', 'src', file) ?? '';
+    return new RustFile(text, coreText);
   }
 
-  constructor(text) {
+  constructor(text, coreText) {
     this.text = text;
+    this.coreText = coreText;
   }
 
   has(word) {
@@ -183,7 +185,8 @@ export class RustFile {
       if (!isConstant) {
         continue;
       }
-      const declaration = new RegExp(`const ${value}: [^=]+=\\s*([^;]+);`).exec(this.text);
+      const constant = new RegExp(`const ${value}: [^=]+=\\s*([^;]+);`);
+      const declaration = constant.exec(this.text) ?? constant.exec(this.coreText);
       if (declaration !== null) {
         value = declaration[1].replace(/\s+/g, ' ').trim();
         isReduced = true;
@@ -205,6 +208,9 @@ export class RustFile {
     }
     if (inner === 'f64' || inner === 'f32') {
       return '0.0';
+    }
+    if (inner === '(f64, f64)') {
+      return '(0.0, 0.0)';
     }
     const declaration = new RegExp(`enum ${inner} \\{([^}]*)\\}`).exec(this.text);
     const variant = /#\[default\]\s*(\w+)/.exec(declaration?.[1] ?? '');

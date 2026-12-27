@@ -1,6 +1,7 @@
 use dioxus::prelude::*;
 
 use super::blocks::{CLI, MANUAL, PageContext, blocks_view};
+use super::code::first_runner;
 use super::content::{DocsPage, headings_of};
 use super::navigation::{NavigationDesktop, NavigationMobile};
 use super::table_of_contents::TableOfContents;
@@ -14,6 +15,7 @@ const PAGE: &str = "prose prose-zinc dark:prose-invert prose-h1:scroll-m-20 pros
 pub fn DocsLayout(page: &'static DocsPage) -> Element {
     use_scroll_to_named_target();
     let install_tab = use_signal(|| CLI.to_string());
+    let runner = use_signal(first_runner);
     let headings = use_memo(move || {
         let shows_manual = *install_tab.read() == MANUAL;
         headings_of(page, shows_manual)
@@ -21,6 +23,7 @@ pub fn DocsLayout(page: &'static DocsPage) -> Element {
     let context = PageContext {
         slug: page.slug,
         install_tab,
+        runner,
     };
     rsx! {
         document::Title { "{page.title}" }

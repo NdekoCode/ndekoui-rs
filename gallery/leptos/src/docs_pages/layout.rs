@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 
 use super::blocks::{CLI, MANUAL, PageContext, blocks_view};
+use super::code::first_runner;
 use super::content::{DocsPage, headings_of};
 use super::navigation::{NavigationDesktop, NavigationMobile};
 use super::table_of_contents::TableOfContents;
@@ -17,6 +18,7 @@ pub fn DocsLayout(page: &'static DocsPage) -> impl IntoView {
     let context = PageContext {
         slug: page.slug,
         install_tab,
+        runner: RwSignal::new(first_runner()),
     };
     let headings = Memo::new(move |_| {
         let shows_manual = install_tab.with(|tab| tab == MANUAL);

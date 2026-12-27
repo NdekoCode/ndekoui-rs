@@ -19,7 +19,7 @@ const PLAIN_SCHEME: &str = "http://";
 const RESERVED_NAME: &str = "index";
 const INDEX: &str = "index.json";
 const TIMEOUT: Duration = Duration::from_secs(30);
-const USER_AGENT: &str = concat!("cargo-ndekoui/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("ndekoui/", env!("CARGO_PKG_VERSION"));
 
 pub struct Registry {
     source: Source,
@@ -217,7 +217,7 @@ impl Registry {
         let place = self.place(&relative);
         let Some(text) = self.read(&relative)? else {
             return Err(format!(
-                "The {} registry has no item named `{name}`: {place} is missing. `cargo ndekoui list` shows the names.",
+                "The {} registry has no item named `{name}`: {place} is missing. `ndekoui list` shows the names.",
                 flavour.title()
             ));
         };

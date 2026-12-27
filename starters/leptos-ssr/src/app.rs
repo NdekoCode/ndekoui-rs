@@ -45,7 +45,7 @@ pub fn App() -> impl IntoView {
             </h1>
             <p class="text-muted-foreground text-[13px] text-pretty">
                 "Add one with "
-                <code class="text-foreground font-mono">"cargo ndekoui add button"</code>
+                <code class="text-foreground font-mono">"ndekoui add button"</code>
             </p>
         </main>
     }

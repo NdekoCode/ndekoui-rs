@@ -1,6 +1,6 @@
 # Writing UI with ndekoui
 
-Install pieces with `cargo ndekoui add` and compose them; do not restyle them. Every piece depends on the `theme` item, which ships the tokens and utilities named below.
+Install pieces with `ndekoui add` and compose them; do not restyle them. Every piece depends on the `theme` item, which ships the tokens and utilities named below.
 
 ## Surfaces and lines (sections 3 and 4)
 - A surface is drawn with a hairline ring and a soft shadow, never a full opaque border: a card is `bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]`. A real border is only a separator.

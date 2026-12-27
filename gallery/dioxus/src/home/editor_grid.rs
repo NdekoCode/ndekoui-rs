@@ -5,7 +5,7 @@ use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
 use crate::mcp::content::{OTHER_CLIENT_ID, SERVER_COMMAND, client_path_of};
 use crate::site::copy_button::CopyButton;
 
-const SETUP_COMMAND: &str = "cargo ndekoui mcp init --client";
+const SETUP_COMMAND: &str = "ndekoui mcp init --client";
 
 const NEUTRAL_TILE: &str = "#27272a";
 

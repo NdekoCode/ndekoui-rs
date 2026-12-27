@@ -72,6 +72,8 @@ function block(node) {
       return `Block::Code { code: ${text(node.code)}, language: ${text(node.language)}, class: ${text(node.className)} }`;
     case 'source':
       return `Block::Source { file: ${text(node.file)} }`;
+    case 'command':
+      return `Block::Command { line: ${text(node.line)} }`;
     case 'install':
       return `Block::Install { item: ${text(node.item)} }`;
     case 'tabs':

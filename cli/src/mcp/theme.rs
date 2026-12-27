@@ -53,7 +53,7 @@ const HAIRLINE_SIDE_MEANING: &str =
 const RULES: [&str; 3] = [
     "Colours are full values mapped through @theme inline, so bg-primary, text-primary-ink and color-mix(in oklab, var(--primary) ...) all work.",
     "--primary is a fill (the one primary action, checked controls, indicators); brand text uses text-primary-ink, which passes AA on both themes.",
-    "Every primitive, component, block, template and motion piece lists theme as a registry dependency, so cargo ndekoui installs it with the first one.",
+    "Every primitive, component, block, template and motion piece lists theme as a registry dependency, so ndekoui installs it with the first one.",
 ];
 
 #[derive(Deserialize, JsonSchema)]

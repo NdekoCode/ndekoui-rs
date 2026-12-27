@@ -18,6 +18,18 @@ pub static NAVIGATION: &[NavGroup] = &[
                 is_new: false,
                 is_updated: false,
             },
+            NavItem {
+                name: "Theming",
+                slug: "theming",
+                is_new: true,
+                is_updated: false,
+            },
+            NavItem {
+                name: "CLI",
+                slug: "cli",
+                is_new: true,
+                is_updated: false,
+            },
         ],
     },
     NavGroup {
@@ -592,6 +604,591 @@ pub static PAGES: &[DocsPage] = &[
             Block::Paragraph(&[Inline::Text(
                 "ndekoui is open-source. Contributions are welcome to expand and improve the collection.",
             )]),
+        ],
+    },
+    DocsPage {
+        slug: "theming",
+        title: "Theming - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "theming",
+                label: "Theming",
+                children: &[Inline::Text("Theming")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Every item takes its colours, corners and curves from CSS variables. Change a variable once and all the items follow, in light and dark.",
+            )]),
+            Block::Paragraph(&[
+                Inline::Code("ndekoui init"),
+                Inline::Text(" writes them to "),
+                Inline::Code("ndeko.css"),
+                Inline::Text(
+                    ", beside your Tailwind input. Keep your own values in the input itself, after the import, so a later version of the theme does not touch them.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "pick-a-preset",
+                label: "Pick a preset",
+                children: &[Inline::Text("Pick a preset")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Ten palettes are ready. Rust orange is the one "),
+                Inline::Code("init"),
+                Inline::Text(" writes, and each of the others is an item to add. Try them on the "),
+                Inline::Link {
+                    href: "/themes",
+                    children: &[Inline::Text("themes page")],
+                },
+                Inline::Text("."),
+            ]),
+            Block::Command {
+                line: "ndekoui add theme-ocean",
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "The command adds the preset's import after the theme's. The others are ",
+                ),
+                Inline::Code("theme-ember"),
+                Inline::Text(", "),
+                Inline::Code("theme-forest"),
+                Inline::Text(", "),
+                Inline::Code("theme-graphite"),
+                Inline::Text(", "),
+                Inline::Code("theme-indigo"),
+                Inline::Text(", "),
+                Inline::Code("theme-lagoon"),
+                Inline::Text(", "),
+                Inline::Code("theme-plum"),
+                Inline::Text(", "),
+                Inline::Code("theme-rose"),
+                Inline::Text(" and "),
+                Inline::Code("theme-sand"),
+                Inline::Text(
+                    ". When two presets set the same colour, the last import wins, so remove the import of the one you no longer use.",
+                ),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "how-the-tokens-pair",
+                label: "How the tokens pair",
+                children: &[Inline::Text("How the tokens pair")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("A token names a surface, and its "),
+                Inline::Code("-foreground"),
+                Inline::Text(
+                    " twin names what is written on it. Use them together and the text stays readable in both modes.",
+                ),
+            ]),
+            Block::Code {
+                code: "<div class=\"bg-primary text-primary-foreground\">\"Saved\"</div>",
+                language: "rust",
+                class: "h-[52px]",
+            },
+            Block::Heading {
+                level: 2,
+                id: "tokens",
+                label: "Tokens",
+                children: &[Inline::Text("Tokens")],
+            },
+            Block::Table {
+                titles: &["Token", "What it colours"],
+                rows: &[
+                    &[
+                        &[
+                            Inline::Code("background"),
+                            Inline::Text(", "),
+                            Inline::Code("foreground"),
+                        ],
+                        &[Inline::Text("The page and its text")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("card"),
+                            Inline::Text(", "),
+                            Inline::Code("card-foreground"),
+                        ],
+                        &[Inline::Text("Cards and panels")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("popover"),
+                            Inline::Text(", "),
+                            Inline::Code("popover-foreground"),
+                        ],
+                        &[Inline::Text("Menus, popovers and tooltips")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("primary"),
+                            Inline::Text(", "),
+                            Inline::Code("primary-foreground"),
+                        ],
+                        &[Inline::Text("The main action and the selected state")],
+                    ],
+                    &[
+                        &[Inline::Code("primary-ink")],
+                        &[Inline::Text("The main colour when it is text on the page")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("secondary"),
+                            Inline::Text(", "),
+                            Inline::Code("secondary-foreground"),
+                        ],
+                        &[Inline::Text("Quieter buttons")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("muted"),
+                            Inline::Text(", "),
+                            Inline::Code("muted-foreground"),
+                        ],
+                        &[Inline::Text("Soft fills and secondary text")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("accent"),
+                            Inline::Text(", "),
+                            Inline::Code("accent-foreground"),
+                        ],
+                        &[Inline::Text("What the pointer or the keyboard is on")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("destructive"),
+                            Inline::Text(", "),
+                            Inline::Code("destructive-foreground"),
+                        ],
+                        &[Inline::Text("Actions that delete")],
+                    ],
+                    &[
+                        &[Inline::Code("destructive-ink")],
+                        &[Inline::Text("An error written on the page")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("success"),
+                            Inline::Text(", "),
+                            Inline::Code("warning"),
+                            Inline::Text(", "),
+                            Inline::Code("info"),
+                        ],
+                        &[
+                            Inline::Text("States, each with its "),
+                            Inline::Code("-foreground"),
+                        ],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("border"),
+                            Inline::Text(", "),
+                            Inline::Code("input"),
+                            Inline::Text(", "),
+                            Inline::Code("ring"),
+                        ],
+                        &[Inline::Text("Lines, field borders and the focus ring")],
+                    ],
+                    &[
+                        &[Inline::Code("sidebar"), Inline::Text(" and its variants")],
+                        &[Inline::Text("The sidebar and its items")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("chart-1"),
+                            Inline::Text(" to "),
+                            Inline::Code("chart-5"),
+                        ],
+                        &[Inline::Text("Steps of one colour in a chart")],
+                    ],
+                    &[
+                        &[
+                            Inline::Code("series-1"),
+                            Inline::Text(" to "),
+                            Inline::Code("series-5"),
+                        ],
+                        &[Inline::Text("Lines that must be told apart in a chart")],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "change-a-colour",
+                label: "Change a colour",
+                children: &[Inline::Text("Change a colour")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Set the variable in your Tailwind input, once for light and once for dark:",
+            )]),
+            Block::Code {
+                code: ":root {\n--primary: hsl(262 80% 50%);\n}\n\n.dark {\n--primary: hsl(262 80% 60%);\n}",
+                language: "css",
+                class: "",
+            },
+            Block::Heading {
+                level: 2,
+                id: "corners",
+                label: "Corners",
+                children: &[Inline::Text("Corners")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("--radius"),
+                Inline::Text(" sets the corners, and Tailwind's "),
+                Inline::Code("rounded"),
+                Inline::Text(" classes follow it."),
+            ]),
+            Block::Table {
+                titles: &["Class", "Size"],
+                rows: &[
+                    &[
+                        &[Inline::Code("rounded-sm")],
+                        &[Inline::Code("--radius"), Inline::Text(" less 4px")],
+                    ],
+                    &[
+                        &[Inline::Code("rounded-md")],
+                        &[Inline::Code("--radius"), Inline::Text(" less 2px")],
+                    ],
+                    &[&[Inline::Code("rounded-lg")], &[Inline::Code("--radius")]],
+                    &[
+                        &[Inline::Code("rounded-xl")],
+                        &[Inline::Code("--radius"), Inline::Text(" plus 4px")],
+                    ],
+                    &[
+                        &[Inline::Code("rounded-2xl")],
+                        &[Inline::Code("--radius"), Inline::Text(" plus 8px")],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "add-a-token",
+                label: "Add a token",
+                children: &[Inline::Text("Add a token")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Give it a value for each mode, then name it for Tailwind:",
+            )]),
+            Block::Code {
+                code: ":root {\n--highlight: hsl(48 96% 80%);\n}\n\n.dark {\n--highlight: hsl(48 60% 30%);\n}\n\n@theme inline {\n--color-highlight: var(--highlight);\n}",
+                language: "css",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Code("bg-highlight"),
+                Inline::Text(" and "),
+                Inline::Code("text-highlight"),
+                Inline::Text(" then work in your views."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "dark-mode",
+                label: "Dark mode",
+                children: &[Inline::Text("Dark mode")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The dark values apply under the "),
+                Inline::Code("dark"),
+                Inline::Text(" class, which you put on the "),
+                Inline::Code("html"),
+                Inline::Text(" element. "),
+                Inline::Code("ndekoui init"),
+                Inline::Text(" adds the line that ties Tailwind's "),
+                Inline::Code("dark:"),
+                Inline::Text(" variant to that class, unless your input already has one."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "update-the-theme",
+                label: "Update the theme",
+                children: &[Inline::Text("Update the theme")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Run "),
+                Inline::Code("ndekoui init"),
+                Inline::Text(" again. When you have edited "),
+                Inline::Code("ndeko.css"),
+                Inline::Text(", the command keeps your file and says so. "),
+                Inline::Code("--overwrite"),
+                Inline::Text(" replaces it."),
+            ]),
+        ],
+    },
+    DocsPage {
+        slug: "cli",
+        title: "CLI - ndekoui",
+        is_ported: ByFlavour {
+            leptos: true,
+            dioxus: true,
+        },
+        blocks: &[
+            Block::Heading {
+                level: 1,
+                id: "cli",
+                label: "CLI",
+                children: &[Inline::Text("CLI")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Code("ndekoui"),
+                Inline::Text(
+                    " command sets a project up, adds items to it and connects AI editors. It is the same for Leptos and Dioxus. ",
+                ),
+                Inline::Link {
+                    href: "/docs/installation",
+                    children: &[Inline::Text("Installation")],
+                },
+                Inline::Text(" shows how to get it."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "init",
+                label: "init",
+                children: &[Inline::Text("init")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Lays the theme down beside the project's Tailwind input, and adds the import.",
+            )]),
+            Block::Command {
+                line: "ndekoui init",
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--overwrite")],
+                        &[Inline::Text(
+                            "Replaces the theme when it differs from the registry, even if you changed it",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text(
+                            "Shows what would be written, and writes nothing",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--tailwind-input <PATH>")],
+                        &[Inline::Text(
+                            "Names the Tailwind input, from the project folder",
+                        )],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "add",
+                label: "add",
+                children: &[Inline::Text("add")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Copies one or more items, with the items they need, the "),
+                Inline::Code("mod"),
+                Inline::Text(" lines and the crates."),
+            ]),
+            Block::Command {
+                line: "ndekoui add button dialog",
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--overwrite")],
+                        &[Inline::Text(
+                            "Replaces the files that differ from the registry, even the ones you changed",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text(
+                            "Shows what would be written, and writes nothing",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--tailwind-input <PATH>")],
+                        &[Inline::Text(
+                            "Names the Tailwind input, from the project folder",
+                        )],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Before it writes, it checks that every file stays inside the project and matches the checksum the registry gives. Each file is then marked:",
+            )]),
+            Block::List(&[
+                &[
+                    Inline::Code("create"),
+                    Inline::Text(": the project does not have it yet."),
+                ],
+                &[
+                    Inline::Code("same"),
+                    Inline::Text(": the project has it already, unchanged."),
+                ],
+                &[
+                    Inline::Code("keep"),
+                    Inline::Text(": yours is different, so it stays."),
+                ],
+                &[
+                    Inline::Code("replace"),
+                    Inline::Text(": yours is different, and you passed "),
+                    Inline::Code("--overwrite"),
+                    Inline::Text("."),
+                ],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "list",
+                label: "list",
+                children: &[Inline::Text("list")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Lists the items of your framework, with their titles.",
+            )]),
+            Block::Command {
+                line: "ndekoui list",
+            },
+            Block::Paragraph(&[Inline::Text("Outside a project, name the framework:")]),
+            Block::Command {
+                line: "ndekoui list --flavour leptos",
+            },
+            Block::Heading {
+                level: 2,
+                id: "mcp",
+                label: "mcp",
+                children: &[Inline::Text("mcp")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Serves the registry to an AI editor over MCP. The editor starts it, so you do not run it yourself.",
+            )]),
+            Block::Command {
+                line: "ndekoui mcp",
+            },
+            Block::Heading {
+                level: 3,
+                id: "mcp-init",
+                label: "mcp init",
+                children: &[Inline::Text("mcp init")],
+            },
+            Block::Paragraph(&[Inline::Text(
+                "Writes the setting an editor reads to start the server in this project.",
+            )]),
+            Block::Command {
+                line: "ndekoui mcp init --client claude",
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--client <CLIENT>")],
+                        &[
+                            Inline::Text("The editor to set up: "),
+                            Inline::Code("claude"),
+                            Inline::Text(", "),
+                            Inline::Code("cursor"),
+                            Inline::Text(", "),
+                            Inline::Code("vscode"),
+                            Inline::Text(" or "),
+                            Inline::Code("codex"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--overwrite")],
+                        &[Inline::Text(
+                            "Replaces the server's entry when it differs, even if you changed it",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--dry-run")],
+                        &[Inline::Text(
+                            "Shows what would be written, and writes nothing",
+                        )],
+                    ],
+                ],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "/mcp/connect",
+                    children: &[Inline::Text("MCP page")],
+                },
+                Inline::Text(" shows the setting for other editors."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "options-of-every-command",
+                label: "Options of every command",
+                children: &[Inline::Text("Options of every command")],
+            },
+            Block::Table {
+                titles: &["Option", "What it does"],
+                rows: &[
+                    &[
+                        &[Inline::Code("--registry <ADDRESS or PATH>")],
+                        &[Inline::Text(
+                            "Reads another registry: an https address, or a folder on this machine",
+                        )],
+                    ],
+                    &[
+                        &[Inline::Code("--manifest-path <PATH>")],
+                        &[
+                            Inline::Text("Names the project's "),
+                            Inline::Code("Cargo.toml"),
+                            Inline::Text(", when it is not the nearest one"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--flavour <FLAVOUR>")],
+                        &[
+                            Inline::Code("leptos"),
+                            Inline::Text(" or "),
+                            Inline::Code("dioxus"),
+                            Inline::Text(", when "),
+                            Inline::Code("Cargo.toml"),
+                            Inline::Text(" names neither or both"),
+                        ],
+                    ],
+                    &[
+                        &[Inline::Code("--help")],
+                        &[Inline::Text("Lists the options of a command")],
+                    ],
+                ],
+            },
+            Block::Heading {
+                level: 2,
+                id: "in-a-react-project",
+                label: "In a React project",
+                children: &[Inline::Text("In a React project")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Through npm, the same command works in a React project. It takes the nearest project from the current folder up: a ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(" means Rust, a "),
+                Inline::Code("package.json"),
+                Inline::Text(" with React means React."),
+            ]),
+            Block::List(&[
+                &[
+                    Inline::Code("npx ndekoui init"),
+                    Inline::Text(", "),
+                    Inline::Code("add"),
+                    Inline::Text(" and "),
+                    Inline::Code("list"),
+                    Inline::Text(" run shadcn's CLI on the React edition of ndekoui."),
+                ],
+                &[
+                    Inline::Code("npx ndekoui mcp init"),
+                    Inline::Text(
+                        " connects the editor to the MCP server of the React edition, which is online.",
+                    ),
+                ],
+            ]),
         ],
     },
     DocsPage {
@@ -10435,50 +11032,39 @@ pub static PAGES: &[DocsPage] = &[
                 label: "Installation",
                 children: &[Inline::Text("Installation")],
             },
-            Block::Paragraph(&[
-                Inline::Text("ndekoui is a registry of Rust source files. "),
-                Inline::Code("cargo ndekoui"),
-                Inline::Text(
-                    " copies an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.",
-                ),
-            ]),
+            Block::Paragraph(&[Inline::Text(
+                "ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.",
+            )]),
             Block::Steps(&[
                 Block::Step {
-                    id: "install-the-command",
-                    label: "Install the command",
-                    children: &[Inline::Text("Install the command")],
+                    id: "get-the-command",
+                    label: "Get the command",
+                    children: &[Inline::Text("Get the command")],
                 },
-                Block::Paragraph(&[Inline::Text(
-                    "Once per machine. Cargo builds it from the repository.",
-                )]),
+                Block::Paragraph(&[Inline::Text("With Cargo, once per machine:")]),
                 Block::Code {
-                    code: "cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui",
+                    code: "cargo install ndekoui",
                     language: "bash",
                     class: "h-[52px]",
                 },
+                Block::Paragraph(&[Inline::Text(
+                    "With Node.js, there is nothing to install: pick npx, pnpm, yarn or bun below, and it fetches the command when you run it. The npm package brings a program that is already built, so it starts without compiling.",
+                )]),
                 Block::Step {
                     id: "set-the-project-up",
                     label: "Set the project up",
                     children: &[Inline::Text("Set the project up")],
                 },
                 Block::Paragraph(&[Inline::Text(
-                    "Once per project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.",
+                    "Run it in the folder of your project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.",
                 )]),
-                Block::Code {
-                    code: "cargo ndekoui init",
-                    language: "bash",
-                    class: "h-[52px]",
+                Block::Command {
+                    line: "ndekoui init",
                 },
                 Block::Paragraph(&[
-                    Inline::Text("The command reads your "),
+                    Inline::Text("It tells Leptos from Dioxus by your "),
                     Inline::Code("Cargo.toml"),
-                    Inline::Text(
-                        " to tell Leptos from Dioxus, and finds the Tailwind input that your build tool names. If it cannot, ",
-                    ),
-                    Inline::Code("--flavour"),
-                    Inline::Text(" and "),
-                    Inline::Code("--tailwind-input"),
-                    Inline::Text(" say so."),
+                    Inline::Text("."),
                 ]),
                 Block::Step {
                     id: "add-a-component",
@@ -10489,7 +11075,7 @@ pub static PAGES: &[DocsPage] = &[
                     item: "motion-word-roll",
                 },
                 Block::Paragraph(&[
-                    Inline::Text("The command above adds the Word Roll component to "),
+                    Inline::Text("This adds the Word Roll component to "),
                     Inline::Code("src/components/core"),
                     Inline::Text(", with the items it uses. It also writes the "),
                     Inline::Code("mod"),
@@ -10508,22 +11094,125 @@ pub static PAGES: &[DocsPage] = &[
                     Inline::Code("--dry-run"),
                     Inline::Text(" to see what would be written first."),
                 ]),
-                Block::Paragraph(&[Inline::Text(
-                    "You can also copy the code by hand from the component's page.",
-                )]),
-                Block::Step {
-                    id: "see-what-there-is",
-                    label: "See what there is",
-                    children: &[Inline::Text("See what there is")],
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "connect-tailwind",
+                label: "Connect Tailwind",
+                children: &[Inline::Text("Connect Tailwind")],
+            },
+            Block::Paragraph(&[
+                Inline::Code("ndekoui init"),
+                Inline::Text(
+                    " looks for the Tailwind input your build tool names, and creates the file when it is missing. Each tool names it in its own place. If your project uses Tailwind CSS 4 already, there is nothing to do here.",
+                ),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-with-trunk",
+                label: "Leptos with Trunk",
+                children: &[Inline::Text("Leptos with Trunk")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Add the stylesheet to the "),
+                Inline::Code("head"),
+                Inline::Text(" of "),
+                Inline::Code("index.html"),
+                Inline::Text(":"),
+            ]),
+            Block::Code {
+                code: "<link data-trunk rel=\"tailwind-css\" href=\"style/main.css\" />",
+                language: "html",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-csr",
+                    children: &[Inline::Text("leptos-csr starter")],
                 },
-                Block::Paragraph(&[Inline::Text(
-                    "It lists the items of your framework, with their titles.",
-                )]),
-                Block::Code {
-                    code: "cargo ndekoui list",
-                    language: "bash",
-                    class: "h-[52px]",
+                Inline::Text(" is a whole project set up this way."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-with-cargo-leptos",
+                label: "Leptos with cargo-leptos",
+                children: &[Inline::Text("Leptos with cargo-leptos")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("Name the input in "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(":"),
+            ]),
+            Block::Code {
+                code: "[package.metadata.leptos]\ntailwind-input-file = \"style/main.css\"",
+                language: "toml",
+                class: "",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-ssr",
+                    children: &[Inline::Text("leptos-ssr starter")],
                 },
+                Inline::Text(" renders on the server with Axum."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "leptos-in-tauri",
+                label: "Leptos in Tauri",
+                children: &[Inline::Text("Leptos in Tauri")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("The page of a Tauri app is built by Trunk, so the line goes in its "),
+                Inline::Code("index.html"),
+                Inline::Text(" too. The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri",
+                    children: &[Inline::Text("leptos-tauri starter")],
+                },
+                Inline::Text(" opens it in a desktop window."),
+            ]),
+            Block::Heading {
+                level: 3,
+                id: "dioxus",
+                label: "Dioxus",
+                children: &[Inline::Text("Dioxus")],
+            },
+            Block::Paragraph(&[
+                Inline::Text("dx runs Tailwind when "),
+                Inline::Code("tailwind.css"),
+                Inline::Text(" sits beside "),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(", and "),
+                Inline::Code("ndekoui init"),
+                Inline::Text(" creates it there. Load the stylesheet dx writes in your app:"),
+            ]),
+            Block::Code {
+                code: "document::Stylesheet { href: asset!(\"/assets/tailwind.css\") }",
+                language: "rust",
+                class: "h-[52px]",
+            },
+            Block::Paragraph(&[
+                Inline::Text("The "),
+                Inline::Link {
+                    href: "https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus",
+                    children: &[Inline::Text("dioxus starter")],
+                },
+                Inline::Text(" builds for the web, desktop and mobile."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "copy-by-hand",
+                label: "Copy by hand",
+                children: &[Inline::Text("Copy by hand")],
+            },
+            Block::Paragraph(&[
+                Inline::Text(
+                    "Each item also shows its source on its own page. Copy the files to the paths they name, declare their modules, and add the crate they use to ",
+                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text("."),
             ]),
             Block::Heading {
                 level: 2,
@@ -10541,15 +11230,13 @@ pub static PAGES: &[DocsPage] = &[
                 children: &[Inline::Text("In an AI editor")],
             },
             Block::Paragraph(&[
-                Inline::Code("cargo ndekoui mcp"),
+                Inline::Code("ndekoui mcp"),
                 Inline::Text(
                     " serves the registry over MCP. An editor searches the items, reads one and gets the command that installs it. It never changes your project itself.",
                 ),
             ]),
-            Block::Code {
-                code: "cargo ndekoui mcp init --client claude",
-                language: "bash",
-                class: "h-[52px]",
+            Block::Command {
+                line: "ndekoui mcp init --client claude",
             },
             Block::Paragraph(&[
                 Inline::Text(
@@ -10563,6 +11250,28 @@ pub static PAGES: &[DocsPage] = &[
                 Inline::Text(" and "),
                 Inline::Code("codex"),
                 Inline::Text("."),
+            ]),
+            Block::Heading {
+                level: 2,
+                id: "next",
+                label: "Next",
+                children: &[Inline::Text("Next")],
+            },
+            Block::List(&[
+                &[
+                    Inline::Link {
+                        href: "/docs/theming",
+                        children: &[Inline::Text("Theming")],
+                    },
+                    Inline::Text(": the tokens, the presets and your own colours."),
+                ],
+                &[
+                    Inline::Link {
+                        href: "/docs/cli",
+                        children: &[Inline::Text("CLI")],
+                    },
+                    Inline::Text(": every command and its options."),
+                ],
             ]),
         ],
     },

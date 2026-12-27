@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { NDEKOUI, REPO } from '../translate/paths.mjs';
 import { attributesOf, constantsOf, parseInline, parseMdx, textOf } from './mdx.mjs';
-import { EVERY_PAGE, METHOD_SOURCES, OVERRIDES, OWN_PAGES, TABLE_SOURCES } from './overrides.mjs';
+import { EVERY_PAGE, METHOD_SOURCES, OVERRIDES, OWN_PAGES, OWN_PAGES_GROUP, TABLE_SOURCES } from './overrides.mjs';
 import { RustFile, innerTypeOf } from './props.mjs';
 import { byFlavour, rustOf } from './rust.mjs';
 
@@ -271,7 +271,19 @@ class PageConverter {
     return this.file.propsOf(subject) ?? this.file.fieldsOf(subject) ?? this.file.variantFieldsOf(subject) ?? [];
   }
 
+  plainTableOf(node) {
+    const [header, ...rows] = node.children;
+    return [{
+      kind: 'table',
+      titles: header.children.map((cell) => textOf(cell).trim()),
+      rows: rows.map((row) => row.children.map((cell) => this.inlinesOf(cell.children))),
+    }];
+  }
+
   tableOf(node) {
+    if (OWN_PAGES[this.slug] !== undefined) {
+      return this.plainTableOf(node);
+    }
     const { titles, descriptions } = this.descriptionsOf(node);
     if (this.file === null) {
       for (const cell of descriptions.values()) {
@@ -369,6 +381,8 @@ class PageConverter {
         return this.previewOf(attributes);
       case 'CodeBlock':
         return this.codeBlockOf(attributes);
+      case 'Command':
+        return { kind: 'command', line: attributes.line };
       case 'InstallationCli':
         return { kind: 'install', item: motionItemOf(attributes.value) };
       case 'Steps':
@@ -495,14 +509,21 @@ function metadataTitleOf(text, slug) {
   return match[1];
 }
 
-async function convertPage(slug) {
+function sourceOf(slug) {
+  const ownPage = OWN_PAGES[slug];
+  if (ownPage?.title !== undefined) {
+    return { title: ownPage.title, source: fs.readFileSync(path.join(HERE, ownPage.file), 'utf8') };
+  }
   const original = fs.readFileSync(path.join(DOCS, slug, 'page.mdx'), 'utf8');
   const title = metadataTitleOf(original, slug);
-  let source = original;
-  const ownPage = OWN_PAGES[slug];
-  if (ownPage !== undefined) {
-    source = fs.readFileSync(path.join(HERE, ownPage), 'utf8');
+  if (ownPage === undefined) {
+    return { title, source: original };
   }
+  return { title, source: fs.readFileSync(path.join(HERE, ownPage.file), 'utf8') };
+}
+
+async function convertPage(slug) {
+  const { title, source } = sourceOf(slug);
   const isComponentPage = source.includes('<ComponentCodePreview');
   const sides = {};
   const notes = [];
@@ -532,12 +553,24 @@ function leftoversOf(value) {
   return Object.values(value).flatMap(leftoversOf);
 }
 
+function addedPages() {
+  return Object.entries(OWN_PAGES).filter(([, page]) => page.title !== undefined);
+}
+
+function addedItemsOf(groupName) {
+  if (groupName !== OWN_PAGES_GROUP) {
+    return [];
+  }
+  return addedPages().map(([slug, page]) => ({ name: page.title, slug, isNew: true, isUpdated: false }));
+}
+
 function pageSlugs() {
   const entries = fs.readdirSync(DOCS, { withFileTypes: true });
   const folders = entries.filter((entry) => entry.isDirectory());
   const names = folders.map((entry) => entry.name).sort();
   const pages = names.filter((name) => fs.existsSync(path.join(DOCS, name, 'page.mdx')));
-  return ['', ...pages];
+  const added = addedPages().map(([slug]) => slug);
+  return ['', ...added, ...pages];
 }
 
 function slugOf(href) {
@@ -549,12 +582,15 @@ async function navigation() {
   const { NAVIGATION } = await import(pathToFileURL(file).href);
   return NAVIGATION.map((group) => ({
     name: group.name,
-    items: group.children.map((item) => ({
-      name: item.name,
-      slug: slugOf(item.href),
-      isNew: item.isNew === true,
-      isUpdated: item.isUpdated === true,
-    })),
+    items: [
+      ...group.children.map((item) => ({
+        name: item.name,
+        slug: slugOf(item.href),
+        isNew: item.isNew === true,
+        isUpdated: item.isUpdated === true,
+      })),
+      ...addedItemsOf(group.name),
+    ],
   }));
 }
 

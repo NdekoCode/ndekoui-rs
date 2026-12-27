@@ -16,9 +16,10 @@ const TAB: &str = "ring-offset-background focus-visible:ring-ring group text-mut
 const PANEL: &str = "focus-visible:ring-ring ring-offset-background relative mt-3 rounded-xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden";
 
 #[component]
-pub fn TabsList(children: Element) -> Element {
+pub fn TabsList(#[props(default)] class: &'static str, children: Element) -> Element {
+    let classes = cn(&[LIST, class]);
     rsx! {
-        TabsListPrimitive { activate_on_focus: true, class: LIST,
+        TabsListPrimitive { activate_on_focus: true, class: classes,
             {children}
             TabsIndicatorPrimitive { class: INDICATOR }
         }
@@ -26,9 +27,14 @@ pub fn TabsList(children: Element) -> Element {
 }
 
 #[component]
-pub fn TabsTrigger(value: &'static str, children: Element) -> Element {
+pub fn TabsTrigger(
+    value: &'static str,
+    #[props(default)] class: &'static str,
+    children: Element,
+) -> Element {
+    let classes = cn(&[TAB, class]);
     rsx! {
-        TabsTabPrimitive { value, class: TAB, {children} }
+        TabsTabPrimitive { value, class: classes, {children} }
     }
 }
 

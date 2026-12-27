@@ -5,17 +5,17 @@
     {
       "name": "theme",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.1.0"
+      "rev": "v0.2.0"
     },
     {
       "name": "button",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.1.0"
+      "rev": "v0.2.0"
     },
     {
       "name": "resizable",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
-      "rev": "v0.1.0"
+      "rev": "v0.2.0"
     }
   ],
   "exclude": [

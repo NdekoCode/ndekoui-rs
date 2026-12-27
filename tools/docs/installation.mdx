@@ -1,40 +1,71 @@
 # Installation
 
-ndekoui is a registry of Rust source files. `cargo ndekoui` copies an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.
+ndekoui copies the Rust source of an item into your project, with the pieces it uses, and the files become your own code. It works with Leptos and Dioxus, and with Tailwind CSS 4.
 
 <Steps>
 
-<Step>Install the command</Step>
+<Step>Get the command</Step>
 
-Once per machine. Cargo builds it from the repository.
+With Cargo, once per machine:
 
-<CodeBlock code={`cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui`} lang='bash' className='h-[52px]' />
+<CodeBlock code={`cargo install ndekoui`} lang='bash' className='h-[52px]' />
+
+With Node.js, there is nothing to install: pick npx, pnpm, yarn or bun below, and it fetches the command when you run it. The npm package brings a program that is already built, so it starts without compiling.
 
 <Step>Set the project up</Step>
 
-Once per project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.
+Run it in the folder of your project. It lays the theme beside your Tailwind input and adds the import: tokens for light and dark, the hairline utilities, the 3D materials and the reduced-motion switch.
 
-<CodeBlock code={`cargo ndekoui init`} lang='bash' className='h-[52px]' />
+<Command line='ndekoui init' />
 
-The command reads your `Cargo.toml` to tell Leptos from Dioxus, and finds the Tailwind input that your build tool names. If it cannot, `--flavour` and `--tailwind-input` say so.
+It tells Leptos from Dioxus by your `Cargo.toml`.
 
 <Step>Add a component</Step>
 
 <InstallationCli value='word-roll' />
 
-The command above adds the Word Roll component to `src/components/core`, with the items it uses. It also writes the `mod` lines that declare the files, and the crates they need in `Cargo.toml`. The icons come from those crates, so there is no icon package to install by hand.
+This adds the Word Roll component to `src/components/core`, with the items it uses. It also writes the `mod` lines that declare the files, and the crates they need in `Cargo.toml`. The icons come from those crates, so there is no icon package to install by hand.
 
 A file you have edited stays as it is, and the command says so. Add `--overwrite` to replace it, or `--dry-run` to see what would be written first.
 
-You can also copy the code by hand from the component's page.
-
-<Step>See what there is</Step>
-
-It lists the items of your framework, with their titles.
-
-<CodeBlock code={`cargo ndekoui list`} lang='bash' className='h-[52px]' />
-
 </Steps>
+
+## Connect Tailwind
+
+`ndekoui init` looks for the Tailwind input your build tool names, and creates the file when it is missing. Each tool names it in its own place. If your project uses Tailwind CSS 4 already, there is nothing to do here.
+
+### Leptos with Trunk
+
+Add the stylesheet to the `head` of `index.html`:
+
+<CodeBlock code={`<link data-trunk rel="tailwind-css" href="style/main.css" />`} lang='html' className='h-[52px]' />
+
+The [leptos-csr starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-csr) is a whole project set up this way.
+
+### Leptos with cargo-leptos
+
+Name the input in `Cargo.toml`:
+
+<CodeBlock code={`[package.metadata.leptos]
+tailwind-input-file = "style/main.css"`} lang='toml' />
+
+The [leptos-ssr starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-ssr) renders on the server with Axum.
+
+### Leptos in Tauri
+
+The page of a Tauri app is built by Trunk, so the line goes in its `index.html` too. The [leptos-tauri starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/leptos-tauri) opens it in a desktop window.
+
+### Dioxus
+
+dx runs Tailwind when `tailwind.css` sits beside `Cargo.toml`, and `ndekoui init` creates it there. Load the stylesheet dx writes in your app:
+
+<CodeBlock code={`document::Stylesheet { href: asset!("/assets/tailwind.css") }`} lang='rust' className='h-[52px]' />
+
+The [dioxus starter](https://github.com/NdekoCode/ndekoui-rs/tree/main/starters/dioxus) builds for the web, desktop and mobile.
+
+## Copy by hand
+
+Each item also shows its source on its own page. Copy the files to the paths they name, declare their modules, and add the crate they use to `Cargo.toml`.
 
 ## Reduced motion
 
@@ -42,12 +73,13 @@ The theme drops movement when the system asks for reduced motion, and every ndek
 
 ## In an AI editor
 
-`cargo ndekoui mcp` serves the registry over MCP. An editor searches the items, reads one and gets the command that installs it. It never changes your project itself.
+`ndekoui mcp` serves the registry over MCP. An editor searches the items, reads one and gets the command that installs it. It never changes your project itself.
 
-<CodeBlock
-  code={`cargo ndekoui mcp init --client claude`}
-  lang='bash'
-  className='h-[52px]'
-/>
+<Command line='ndekoui mcp init --client claude' />
 
 This writes the setting that starts the server, beside the project's other servers. `--client` also takes `cursor`, `vscode` and `codex`.
+
+## Next
+
+- [Theming](/docs/theming): the tokens, the presets and your own colours.
+- [CLI](/docs/cli): every command and its options.

@@ -72,7 +72,7 @@ fn check_theme(item: &Item) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "`{}` is a {} item, and init installs theme items only. `cargo ndekoui add {}` adds it.",
+        "`{}` is a {} item, and init installs theme items only. `ndekoui add {}` adds it.",
         item.name, item.item_type, item.name
     ))
 }

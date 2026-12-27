@@ -2,16 +2,20 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::highlight::highlighted_html;
 
+use super::runners::{RUNNERS, STORAGE_KEY, runner_id_of};
+use super::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};
 use crate::site::code_files::{CodeFile, CodeSource};
 use crate::site::copy_button::CopyButton;
 use crate::site::framework_code::FrameworkCode;
 use crate::site::frameworks::INSTALL_NOTE;
 
+const COMMAND_CARD: &str = "not-prose bg-card hairline-ring ring-border overflow-hidden rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+
 const RUST: &str = "rust";
 
 const CODE_FRAME: &str = "inline-block overflow-x-auto p-4 text-[13px] leading-relaxed [&_.shiki]:text-(--shiki-dark) [&_.shiki_span]:text-(--shiki-dark) [&_pre]:!bg-transparent";
 
-const ADD_COMMAND: &str = "cargo ndekoui add";
+const ADD_COMMAND: &str = "ndekoui add";
 
 #[component]
 pub fn CodePreview(
@@ -68,18 +72,77 @@ pub fn FileCode(file: &'static str) -> impl IntoView {
     }
 }
 
-#[component]
-pub fn InstallationCli(item: &'static str) -> impl IntoView {
-    let command = format!("{ADD_COMMAND} {item}");
+fn stored_runner() -> Option<String> {
+    let storage = window().local_storage().ok().flatten()?;
+    storage.get_item(STORAGE_KEY).ok().flatten()
+}
+
+fn store_runner(id: &str) {
+    let storage = window().local_storage().ok().flatten();
+    let Some(storage) = storage else {
+        return;
+    };
+    let _ = storage.set_item(STORAGE_KEY, id);
+}
+
+pub fn first_runner() -> String {
+    let stored = stored_runner();
+    runner_id_of(stored)
+}
+
+fn command_line_view(line: String) -> impl IntoView {
     view! {
-        <div class="not-prose bg-card hairline-ring ring-border overflow-hidden rounded-xl p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
-            <div class="bg-foreground/[0.04] flex items-center gap-2 rounded-lg py-1 ps-3 pe-1">
-                <code class="text-muted-foreground min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap">
-                    {command.clone()}
-                </code>
-                <CopyButton value=command label="Copy install command" />
-            </div>
-            <p class="text-muted-foreground px-1 pt-2 text-xs text-pretty">{INSTALL_NOTE}</p>
+        <div class="bg-foreground/[0.04] flex items-center gap-2 rounded-lg py-1 ps-3 pe-1">
+            <code class="text-muted-foreground min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap">
+                {line.clone()}
+            </code>
+            <CopyButton value=line label="Copy command" />
         </div>
     }
+}
+
+#[component]
+pub fn CommandTabs(
+    #[prop(into)] line: String,
+    runner: RwSignal<String>,
+    #[prop(optional)] note: &'static str,
+) -> impl IntoView {
+    let choose = move |id: String| {
+        store_runner(&id);
+        runner.set(id);
+    };
+    let triggers = RUNNERS.iter().map(|runner| {
+        view! {
+            <TabsTrigger value=runner.id class="px-3">
+                {runner.id}
+            </TabsTrigger>
+        }
+    });
+    let panels = RUNNERS.iter().map(move |runner| {
+        let line = runner.line(&line);
+        view! {
+            <TabsContent value=runner.id class="mt-0 rounded-none p-3">
+                {command_line_view(line.clone())}
+            </TabsContent>
+        }
+    });
+    let has_note = !note.is_empty();
+    view! {
+        <Tabs value=runner on_value_change=choose class=COMMAND_CARD>
+            <TabsList class="px-1">{triggers.collect_view()}</TabsList>
+            {panels.collect_view()}
+            {has_note
+                .then(|| {
+                    view! {
+                        <p class="text-muted-foreground px-4 pb-3 text-xs text-pretty">{note}</p>
+                    }
+                })}
+        </Tabs>
+    }
+}
+
+#[component]
+pub fn InstallationCli(item: &'static str, runner: RwSignal<String>) -> impl IntoView {
+    let line = format!("{ADD_COMMAND} {item}");
+    view! { <CommandTabs line runner note=INSTALL_NOTE /> }
 }

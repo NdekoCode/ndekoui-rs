@@ -137,7 +137,7 @@ pub fn HomePage() -> impl IntoView {
                         eyebrow="From prompt to page"
                         lead="Ask in your editor"
                         title="and it lands in your project"
-                        description="A replay of the whole path in Claude Code: the ndekoui server finds the component, cargo ndekoui installs it, and it shows up on the page. The tools, the command and the files it writes are the real ones."
+                        description="A replay of the whole path in Claude Code: the ndekoui server finds the component, the ndekoui command installs it, and it shows up on the page. The tools, the command and the files it writes are the real ones."
                     />
                     <Reveal is_large=true>
                         <PauseOffscreen>

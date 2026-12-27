@@ -1,32 +1,34 @@
 use toml_edit::{Array, DocumentMut, Item, Table, TableLike, value};
 
-use super::{Action, COMMAND, Setting};
-use crate::mcp::server::NAME;
+use super::{Access, Action, Server, Setting};
+use crate::launcher;
 use crate::tailwind::newline_of;
 
 const SERVERS: &str = "mcp_servers";
 
 pub fn toml_setting(
     current: Option<&str>,
-    words: &[String],
+    server: &Server,
     overwrite: bool,
     target: &str,
 ) -> Result<Setting, String> {
-    let by_hand = by_hand_hint(words);
+    let name = server.name;
+    let access = &server.access;
+    let by_hand = by_hand_hint(server);
     let text = current.unwrap_or_default();
     let mut document: DocumentMut = text
         .parse()
         .map_err(|error| format!("Cannot read {target} as TOML:\n{error}{by_hand}"))?;
     let servers = servers_of(&mut document, target, &by_hand)?;
-    let current_entry = servers.get(NAME);
-    let mut action = action_for(current_entry, words, overwrite);
+    let current_entry = servers.get(name);
+    let mut action = action_for(current_entry, access, overwrite);
     let is_new_file = current.is_none();
     if is_new_file {
         action = Action::Create;
     }
     if action.writes() {
-        let entry = entry_of(words);
-        servers.insert(NAME, Item::Table(entry));
+        let entry = entry_of(access);
+        servers.insert(name, Item::Table(entry));
     }
     let rendered = document.to_string();
     let newline = newline_of(text);
@@ -53,11 +55,11 @@ fn implicit_table() -> Item {
     Item::Table(table)
 }
 
-fn action_for(current: Option<&Item>, words: &[String], overwrite: bool) -> Action {
+fn action_for(current: Option<&Item>, access: &Access, overwrite: bool) -> Action {
     let Some(current) = current else {
         return Action::Add;
     };
-    let is_same = is_same_entry(current, words);
+    let is_same = is_same_entry(current, access);
     if is_same {
         return Action::Same;
     }
@@ -67,11 +69,18 @@ fn action_for(current: Option<&Item>, words: &[String], overwrite: bool) -> Acti
     Action::Keep
 }
 
-fn is_same_entry(current: &Item, words: &[String]) -> bool {
+fn is_same_entry(current: &Item, access: &Access) -> bool {
     let Some(table) = current.as_table_like() else {
         return false;
     };
     let key_count = table.len();
+    let words = match access {
+        Access::Program(words) => words,
+        Access::Address(address) => {
+            let url = table.get("url").and_then(Item::as_str);
+            return key_count == 1 && url == Some(*address);
+        }
+    };
     let has_two_keys = key_count == 2;
     let is_command = has_command(table);
     let is_arguments = has_arguments(table, words);
@@ -81,7 +90,7 @@ fn is_same_entry(current: &Item, words: &[String]) -> bool {
 fn has_command(table: &dyn TableLike) -> bool {
     let item = table.get("command");
     let command = item.and_then(Item::as_str);
-    command == Some(COMMAND)
+    command == Some(launcher::command())
 }
 
 fn has_arguments(table: &dyn TableLike, words: &[String]) -> bool {
@@ -99,23 +108,30 @@ fn has_arguments(table: &dyn TableLike, words: &[String]) -> bool {
     texts == words
 }
 
-fn entry_of(words: &[String]) -> Table {
+fn entry_of(access: &Access) -> Table {
+    let mut entry = Table::new();
+    let words = match access {
+        Access::Program(words) => words,
+        Access::Address(address) => {
+            entry.insert("url", value(*address));
+            return entry;
+        }
+    };
     let mut arguments = Array::new();
     for word in words {
         arguments.push(word.as_str());
     }
-    let mut entry = Table::new();
-    entry.insert("command", value(COMMAND));
+    entry.insert("command", value(launcher::command()));
     entry.insert("args", value(arguments));
     entry
 }
 
-fn by_hand_hint(words: &[String]) -> String {
+fn by_hand_hint(server: &Server) -> String {
     let mut document = DocumentMut::new();
     let mut servers = Table::new();
     servers.set_implicit(true);
-    let entry = entry_of(words);
-    servers.insert(NAME, Item::Table(entry));
+    let entry = entry_of(&server.access);
+    servers.insert(server.name, Item::Table(entry));
     document.insert(SERVERS, Item::Table(servers));
     let rendered = document.to_string();
     let lines = rendered.trim_end();

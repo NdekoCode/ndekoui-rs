@@ -10,7 +10,7 @@ const BUILD_PAGE_STEPS: &str = "\
 1. Call get_design_guidelines once and follow its rules for everything you write around the installed pieces.
 2. Call list_categories, then search_items for each section the page needs. Prefer a block or a template over assembling components by hand.
 3. Read each candidate with get_item, to pick the one that fits.
-4. Install everything in one command from get_install_command. If the project does not have the theme yet, run cargo ndekoui init first.
+4. Install everything in one command from get_install_command. If the project does not have the theme yet, run ndekoui init first.
 5. Compose the page from the installed files. Replace the sample data with this project's data, keep the installed files as they are, and keep loading, empty and error states.
 6. List what you installed and what you wrote yourself.";
 

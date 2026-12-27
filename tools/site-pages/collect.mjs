@@ -1,6 +1,7 @@
 // Writes gallery/pages.json: the address, the title and the description of each
 // page of the site, read from the site itself, which a local server shows.
 // `cargo xtask build-site` turns each entry into a page of its own.
+// The site must be fresh from build-site, before prerender.mjs fills its pages.
 // Usage: node collect.mjs <local site> (PLAYWRIGHT_FROM names a folder that has playwright-core)
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -12,6 +13,8 @@ const { chromium } = require('playwright-core');
 const OUT = path.join(import.meta.dirname, '../../gallery/pages.json');
 const PAGES_AT_ONCE = 6;
 const READY_WITHIN_MS = 10_000;
+const SETTLE_MS = 60;
+const LISTED_SETTLE_MS = 800;
 const MEDIA = /\.(mp4|m4a|jpg|webp|png)$/;
 const FILE = /\.\w{2,5}$/;
 const FULL_PAGE = '/view/';
@@ -79,7 +82,11 @@ async function visit(tab, address) {
   } catch {
     throw new Error(`${address} never showed its page`);
   }
-  await tab.waitForTimeout(60);
+  // The parts of a listed page start to load a moment after its title is set.
+  const isListed = !address.startsWith(FULL_PAGE);
+  const settleMs = isListed ? LISTED_SETTLE_MS : SETTLE_MS;
+  await tab.waitForTimeout(settleMs);
+  await tab.waitForFunction(isReady, null, { timeout: READY_WITHIN_MS });
   const { title, text, hrefs } = await tab.evaluate(readPage);
   pages.set(address, { title, text });
   hrefs.forEach(follow);

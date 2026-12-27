@@ -20,6 +20,7 @@ env:
   WASM_BINDGEN_SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
   WASM_SPLIT_VERSION: 0.2.5
   WRANGLER_VERSION: 4.177.0
+  PLAYWRIGHT_VERSION: 1.57.0
 
 jobs:
   gallery:
@@ -90,6 +91,22 @@ jobs:
         run: |
           cargo xtask build-site --leptos "$RUNNER_TEMP/built/leptos" --dioxus "$RUNNER_TEMP/built/dioxus" --out "$RUNNER_TEMP/site"
           tools/deploy/fetch-media.sh "$RUNNER_TEMP/site"
+          npm install --silent --prefix "$RUNNER_TEMP/browser" "playwright-core@$PLAYWRIGHT_VERSION"
+          PLAYWRIGHT_FROM="$RUNNER_TEMP/browser/" BROWSER_CHANNEL=chrome node tools/site-pages/prerender.mjs "$RUNNER_TEMP/site"
+
+      - name: Prepare the online MCP server
+        run: |
+          npm ci --silent --prefix host
+          cargo build --locked -p ndekoui
+          node tools/mcp/collect.mjs target/debug/ndekoui
+
+      - name: Compare it with the MCP server of the command
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npx --yes "wrangler@$WRANGLER_VERSION" dev --config host/wrangler.jsonc --assets "$RUNNER_TEMP/site" --ip 127.0.0.1 --port 8790 >"$RUNNER_TEMP/worker.log" 2>&1 &
+          curl --silent --show-error --output /dev/null --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8790/mcp
+          node tools/mcp/compare.mjs target/debug/ndekoui http://127.0.0.1:8790/mcp || { cat "$RUNNER_TEMP/worker.log"; exit 1; }
 
       - name: Put the site online
         if: github.event_name == 'push'
