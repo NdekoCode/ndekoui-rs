@@ -137,6 +137,27 @@ def write_parity(items):
     write(path, ''.join(kept[:start] + rows + kept[start:]))
 
 
+def names_crate(item, flavour):
+    """Whether the item or a part it imports names the crate of its flavour."""
+    root = REPO / 'registry' / flavour
+    parts = folder_of(item['group'], flavour) / 'parts'
+    waiting = [root / path for path in files_of(item, flavour)]
+    read = set()
+    while waiting:
+        path = waiting.pop()
+        if path in read or not path.is_file():
+            continue
+        read.add(path)
+        text = path.read_text()
+        if f'ndekoui_{flavour}' in text:
+            return True
+        names = re.findall(r'\bparts::(\w+)', text)
+        if path.parent == parts:
+            names += re.findall(r'\bsuper::(\w+)', text)
+        waiting += [parts / f'{name}.rs' for name in names]
+    return False
+
+
 def write_manifests(items):
     for flavour in FLAVOURS:
         path = REPO / 'registry' / flavour / 'items.toml'
@@ -152,7 +173,8 @@ def write_manifests(items):
                 continue
             kept.append(block.rstrip('\n'))
         for item in items:
-            kept.append(f'[{item["name"]}]\ncrates = ["ndekoui-{flavour}"]')
+            crates = f'"ndekoui-{flavour}"' if names_crate(item, flavour) else ''
+            kept.append(f'[{item["name"]}]\ncrates = [{crates}]')
         write(path, '\n\n'.join(kept) + '\n')
 
 
