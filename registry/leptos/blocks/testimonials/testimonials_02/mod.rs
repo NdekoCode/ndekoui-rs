@@ -330,7 +330,7 @@ pub fn Testimonials02() -> impl IntoView {
                             role="tabpanel"
                             aria-roledescription="slide"
                             aria-labelledby=active_tab_id
-                            class="grid *:col-start-1 *:row-start-1"
+                            class="grid grid-cols-1 *:col-start-1 *:row-start-1"
                         >
                             {sizers}
                             <For each=move || layers.rows() key=|row| row.key let:row>

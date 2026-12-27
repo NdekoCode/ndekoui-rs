@@ -354,7 +354,7 @@ pub fn Testimonials02() -> Element {
                             role: "tabpanel",
                             "aria-roledescription": "slide",
                             aria_labelledby: "{active_tab_id}",
-                            class: "grid *:col-start-1 *:row-start-1",
+                            class: "grid grid-cols-1 *:col-start-1 *:row-start-1",
                             for slide in SLIDES.iter() {
                                 div {
                                     key: "{slide.id}",
