@@ -17,10 +17,13 @@ const MEMBERS: [Member; 4] = [
     Member { name: "Ama Mensah" },
 ];
 
+const VISIBLE: i32 = 4;
+
 #[component]
 pub fn Avatar11() -> Element {
+    let hidden = MEMBERS.len() as i32 - VISIBLE;
     rsx! {
-        div { class: "flex -space-x-1.5",
+        div { class: "flex -space-x-1.5 [&>*:nth-child(n+5):not(:last-child)]:hidden",
             for member in MEMBERS.iter() {
                 Avatar {
                     key: "{member.name}",
@@ -28,6 +31,15 @@ pub fn Avatar11() -> Element {
                     seed: "{member.name}",
                     role: "img",
                     aria_label: "{member.name}",
+                }
+            }
+            if hidden > 0 {
+                Avatar {
+                    class: "ring-card h-5 w-auto min-w-5 px-1 text-[10px] ring-1",
+                    role: "img",
+                    aria_label: "{hidden} more members",
+                    "+"
+                    "{hidden}"
                 }
             }
         }

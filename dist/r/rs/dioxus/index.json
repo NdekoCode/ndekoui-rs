@@ -4757,7 +4757,7 @@
           "path": "registry/dioxus/core/motion_number.rs",
           "type": "registry:component",
           "target": "src/components/core/motion_number.rs",
-          "sha256": "41ee9b23203f072ba1bed1d6113697e402348e2fda200ede8b1b56762d647770"
+          "sha256": "49ca4d9751aa7f1b3ec3fb255da0ee94a6f42bbfc87e891bfdd3659371c6287f"
         }
       ],
       "categories": [
@@ -9272,7 +9272,7 @@
           "path": "registry/dioxus/components/avatar/avatar_09.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_09.rs",
-          "sha256": "793a0a4083d9f45bc36af60abefdec962c040ed60ce8a47caddb10d7c7f52962"
+          "sha256": "7be772b6c94d3d0a534394373137aa7b54449fb49b6e943df1f5b54a0165d2d3"
         }
       ],
       "categories": [
@@ -9296,7 +9296,7 @@
           "path": "registry/dioxus/components/avatar/avatar_10.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_10.rs",
-          "sha256": "2755917c6ac92a78e20567723b5236d1b6644ebf0ced12f46d5c2985d6e4a8f2"
+          "sha256": "589cc9b3c7bcc8f73b5caeb0a3d3a98e4ab2041a8172ee5984ad00b5cd99d0bf"
         }
       ],
       "categories": [
@@ -9319,7 +9319,7 @@
           "path": "registry/dioxus/components/avatar/avatar_11.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_11.rs",
-          "sha256": "48eaff8e7f3560d968572ea4f580c5001b935700a4d412494e0b4fdd641752c7"
+          "sha256": "d64be8679cf2341a0772311990fe75658c9d121745a9f9a62a4b49436a3d38c1"
         }
       ],
       "categories": [
@@ -9342,7 +9342,7 @@
           "path": "registry/dioxus/components/avatar/avatar_12.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_12.rs",
-          "sha256": "6e82f09129be4e67a1b4052f37f718a2673d2aa4307bf4a0758621956afe376a"
+          "sha256": "73e190b705a74eb7c58af8f9ffd908c09595c57f90fe5c510cc3f9b6fc625417"
         }
       ],
       "categories": [
@@ -9365,7 +9365,7 @@
           "path": "registry/dioxus/components/avatar/avatar_13.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_13.rs",
-          "sha256": "573e7924626b26a79cb39342104a9c43773af2d61bf7af52fb8bbf335e1d8e6d"
+          "sha256": "aa70e236e1b839668eebf4147eb522e8a04d51e82b207122949727a755b8b53c"
         }
       ],
       "categories": [
@@ -9388,7 +9388,7 @@
           "path": "registry/dioxus/components/avatar/avatar_14.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_14.rs",
-          "sha256": "770bb645d4427068ec7aa222a8ea05e7e4bd1f8969488fcb853f285799504480"
+          "sha256": "e46bc6c115046ddfde2266c6ec48f01d681c78e52b9af73124a8ab08b96457dd"
         }
       ],
       "categories": [
@@ -9411,7 +9411,7 @@
           "path": "registry/dioxus/components/avatar/avatar_15.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_15.rs",
-          "sha256": "2e89f3d842e653312fd1cbb47f8a463b0eb6053344f54ef998896e6dec7d2b09"
+          "sha256": "5ab326f4be9a398ee6d07f021ba04e8f36a78a6d1b49ae05606e0bd87743faa9"
         }
       ],
       "categories": [
@@ -9434,7 +9434,7 @@
           "path": "registry/dioxus/components/avatar/avatar_16.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_16.rs",
-          "sha256": "7c10d46424c2c4ec07112a2a6953adf029a656ed0be707e638952904e55f5b4b"
+          "sha256": "c69b689c1feaa95a96be89f69492e71d7bc9a256e9f1f7406a403da97a997e8d"
         }
       ],
       "categories": [
@@ -9457,7 +9457,7 @@
           "path": "registry/dioxus/components/avatar/avatar_17.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_17.rs",
-          "sha256": "9ad721f7d356171b05a1cfe67e85990d0ead7eaf9455a8c13e915570364ef5d2"
+          "sha256": "305996750d6bd5e7c4389a15c0a92e409b15ae4146d09cf8cf014d0fc8cb97ef"
         }
       ],
       "categories": [
@@ -9480,7 +9480,7 @@
           "path": "registry/dioxus/components/avatar/avatar_18.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_18.rs",
-          "sha256": "abb6664739545be80235c4538d7699d990ec772f001ebac91548ed3b28e7ddfc"
+          "sha256": "7011f7cf33b3bb322cc23b08a2ce878ca30f1e26bd6b9bfbd87777ff5d76f1c6"
         }
       ],
       "categories": [
@@ -9503,7 +9503,7 @@
           "path": "registry/dioxus/components/avatar/avatar_19.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_19.rs",
-          "sha256": "13ff961219fb694a2c7a2905bc77003a068425f30a2d78ecf3d4251a9e6fef16"
+          "sha256": "c2defc4055131309a0072654cfd199999a51eae35f1a53a84277eaccaf0d85a8"
         }
       ],
       "categories": [
@@ -9527,7 +9527,7 @@
           "path": "registry/dioxus/components/avatar/avatar_20.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_20.rs",
-          "sha256": "b00317b86fadc21f23bdf19deada1eadc2e8cb612e1817eb75d73ea58b88264d"
+          "sha256": "adfbbef7802a58a6f0941997e92a1c8d37e72635e4c2bd85049d17dbe862ed3b"
         }
       ],
       "categories": [
@@ -9551,7 +9551,7 @@
           "path": "registry/dioxus/components/avatar/avatar_21.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_21.rs",
-          "sha256": "d3e74a43cf5cc524634373661df4ca33b58711e2032c077dce75bd0aaca24747"
+          "sha256": "499738508f046d05576a96dc2ab0081f61cc1abbc24059b8071526b5e79c7b1b"
         }
       ],
       "categories": [
@@ -9575,7 +9575,7 @@
           "path": "registry/dioxus/components/avatar/avatar_22.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_22.rs",
-          "sha256": "8a125363a715f74fa67d473e74f13f69980051b1b18a3098fb08023834bb984c"
+          "sha256": "d0afc568cb0312b19d54be0447114b8e75bfdeeebe6975197a3232b8d5868e1a"
         }
       ],
       "categories": [
@@ -9598,7 +9598,7 @@
           "path": "registry/dioxus/components/avatar/avatar_23.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_23.rs",
-          "sha256": "382f4177e5a8383d20569a30fe6cc7f663cfcab56c8cf4daaefd14a8954670ef"
+          "sha256": "f172a072c3751658aa4e983d11236e3a9367933d79520bf1d49182fee8bf3324"
         }
       ],
       "categories": [
@@ -12013,7 +12013,7 @@
           "path": "registry/dioxus/components/button/button_12.rs",
           "type": "registry:component",
           "target": "src/components/button/button_12.rs",
-          "sha256": "3dfeb1d76df05d8675507e49585833e23c06aa413fba1d3d28d9d90912a835e9"
+          "sha256": "2bd9c4e27e0ea3754b5d253ec3c37b8545e3ba23faeb4cafc1121f7c282c46eb"
         }
       ],
       "categories": [
@@ -13378,7 +13378,7 @@
           "path": "registry/dioxus/components/button/button_57.rs",
           "type": "registry:component",
           "target": "src/components/button/button_57.rs",
-          "sha256": "a6c7f71363a411fff08b9d8399d468952a51881f9ba685904ad3e8e48b92ebc1"
+          "sha256": "1039e89d9684ebbd9e47ca5f0482cd791a20dc13f6c998b142f3876110a134ca"
         }
       ],
       "categories": [

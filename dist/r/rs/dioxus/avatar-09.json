@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/avatar/avatar_09.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_09.rs",
-      "sha256": "793a0a4083d9f45bc36af60abefdec962c040ed60ce8a47caddb10d7c7f52962",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Avatar09() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n            Badge { class: \"bg-primary text-primary-foreground ring-card absolute -top-1.5 left-full min-w-5 -translate-x-3.5 px-1 tabular-nums ring-2\",\n                \"6\"\n                span { class: \"sr-only\", \" unread messages\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "7be772b6c94d3d0a534394373137aa7b54449fb49b6e943df1f5b54a0165d2d3",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Avatar09() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar { seed: \"Kelly King\", role: \"img\", aria_label: \"Kelly King\" }\n            Badge { class: \"bg-primary text-primary-foreground ring-card absolute start-full -top-1.5 -ms-3.5 min-w-5 px-1 tabular-nums ring-2\",\n                \"6\"\n                span { class: \"sr-only\", \" unread messages\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

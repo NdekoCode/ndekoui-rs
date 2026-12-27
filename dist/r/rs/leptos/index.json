@@ -4751,7 +4751,7 @@
           "path": "registry/leptos/core/motion_number.rs",
           "type": "registry:component",
           "target": "src/components/core/motion_number.rs",
-          "sha256": "30b03fe907dc740385686d90afda0143cde1cddaeaad2fb6858a85cb89a9a83d"
+          "sha256": "172a0146ffbe287aa7b0af591ae7b7d5f01cc319689b6bc3f7df7f269c9ecf63"
         }
       ],
       "categories": [
@@ -9266,7 +9266,7 @@
           "path": "registry/leptos/components/avatar/avatar_09.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_09.rs",
-          "sha256": "c27148b0b9c393e6cdc8294fabcacbf22fc71721d57277c244d368cf31bc5781"
+          "sha256": "76cb770df4c63c3a87d19f4127a80c4a5a74f8eddb3743a859321a3e100ab4d4"
         }
       ],
       "categories": [
@@ -9290,7 +9290,7 @@
           "path": "registry/leptos/components/avatar/avatar_10.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_10.rs",
-          "sha256": "7217adfa2d45db1ad52a1d457afb5f94e84b2b5298f6f6ec6ab46731d24c8b96"
+          "sha256": "a5c63802251d64886896dbf5af3e044f9e786a7dbd786563d42b3d490d5daa64"
         }
       ],
       "categories": [
@@ -9313,7 +9313,7 @@
           "path": "registry/leptos/components/avatar/avatar_11.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_11.rs",
-          "sha256": "51c44de4a14d4485cd1a22a8f87197de740ba2bb517f53ee0a414bbe115181b3"
+          "sha256": "68dbcc25dce15d6e88aefa5d6c6a96c39ca1e5c2ad122583b6f83c3b1bba171e"
         }
       ],
       "categories": [
@@ -9336,7 +9336,7 @@
           "path": "registry/leptos/components/avatar/avatar_12.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_12.rs",
-          "sha256": "6844599ebc09f35dc6758fa72ebf8a47a6b0040b6db2b180a054160ffd39ef6f"
+          "sha256": "72132b7f1d7975371dbf919de75a726d09a3f8274fe27fa62a6dfef1dfc386b5"
         }
       ],
       "categories": [
@@ -9359,7 +9359,7 @@
           "path": "registry/leptos/components/avatar/avatar_13.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_13.rs",
-          "sha256": "b84bf0ac3accc8960106de4bc6133fb5e3af8b618457e75c4c3819170edf36e9"
+          "sha256": "87e0fb9d5cdbbbed87890a8c9b88011d54510ff95b8975bed03b58475db95cef"
         }
       ],
       "categories": [
@@ -9382,7 +9382,7 @@
           "path": "registry/leptos/components/avatar/avatar_14.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_14.rs",
-          "sha256": "0044155d26cd556a55eb5178e7cd7a49ca02cb4144e8b95ac35452594ef4ba65"
+          "sha256": "cc09aeb3928826c5a45ffbd91b4d472d7706edaa3a46a85d0d0d2f6e9f96e828"
         }
       ],
       "categories": [
@@ -9405,7 +9405,7 @@
           "path": "registry/leptos/components/avatar/avatar_15.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_15.rs",
-          "sha256": "afd82d74bc65335ccf11b77f208c89afdd868c6c3d7b7e7a3f0a4034588f1fbb"
+          "sha256": "92bcf691be32f50eb7eedfded2f70893296b0e207fa54219d2b8b035ac920281"
         }
       ],
       "categories": [
@@ -9428,7 +9428,7 @@
           "path": "registry/leptos/components/avatar/avatar_16.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_16.rs",
-          "sha256": "6093c1d3e914c9228ccc0ff03ff709c5cd744b91123aad7c85db7f5c9f41e4ab"
+          "sha256": "10a78275dd92cf1cf9ba237e8b608f5e7705f8253462723e87c80070f811a41e"
         }
       ],
       "categories": [
@@ -9451,7 +9451,7 @@
           "path": "registry/leptos/components/avatar/avatar_17.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_17.rs",
-          "sha256": "b6440b49e1507189207e38608a8e160b70ac96b0993734fb3b5de5f0cb143825"
+          "sha256": "7fa00d2abcd653df8adc423ef739b28b0310f3532ea07984dbb9282cf8cbac28"
         }
       ],
       "categories": [
@@ -9474,7 +9474,7 @@
           "path": "registry/leptos/components/avatar/avatar_18.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_18.rs",
-          "sha256": "77d0ac9d7d324aff30ff2e5ddc8b9416e814a95f7b3387e61c350108eae167d6"
+          "sha256": "48ee5879c651e31256ee87b251d6d93ceb1b95f855eb8bf9f390b476ac0dbf71"
         }
       ],
       "categories": [
@@ -9497,7 +9497,7 @@
           "path": "registry/leptos/components/avatar/avatar_19.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_19.rs",
-          "sha256": "a04bb8ed513dbf4409ddb4820e714cf0c9ccde3cc08a763b448dc984924387fd"
+          "sha256": "186c968f6d1d9f16e73fb6188ec1e4b998af48f460d134462232e490195e378f"
         }
       ],
       "categories": [
@@ -9521,7 +9521,7 @@
           "path": "registry/leptos/components/avatar/avatar_20.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_20.rs",
-          "sha256": "a111ad61df71736448ba28c699bd9b228d0350ff0211ba19a343a13d02397963"
+          "sha256": "6b4c0e4f3d0d38ecd03b62299eb630caf0cf2e54d3d422c097f47a8ac98d41c5"
         }
       ],
       "categories": [
@@ -9545,7 +9545,7 @@
           "path": "registry/leptos/components/avatar/avatar_21.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_21.rs",
-          "sha256": "d32ed29e1d3c5adb3c35d234aea0badfbeefa7155211bd2b502c8526bbcad7c7"
+          "sha256": "6f18e245d0b7a8ebc335733db0d7bc9f9fcaada7217eaefba3e67b0ef564332d"
         }
       ],
       "categories": [
@@ -9569,7 +9569,7 @@
           "path": "registry/leptos/components/avatar/avatar_22.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_22.rs",
-          "sha256": "c8300818ab339771facf2f3151ade42c41b362062cc73f043aa0ecb0be61d300"
+          "sha256": "11de63d0a5c13f2fcf14395d8e010c2c9a3b6165629773d8f9e590659753798f"
         }
       ],
       "categories": [
@@ -9592,7 +9592,7 @@
           "path": "registry/leptos/components/avatar/avatar_23.rs",
           "type": "registry:component",
           "target": "src/components/avatar/avatar_23.rs",
-          "sha256": "3c1e2b59dc1e0fa93b216f491a77d2a495d06163eaac56e1b6cf8719bcee0882"
+          "sha256": "c543adfa934fe6105d3e7f34911d0c99912a701d193a85677ced407bfe7969d5"
         }
       ],
       "categories": [
@@ -11977,7 +11977,7 @@
           "path": "registry/leptos/components/button/button_12.rs",
           "type": "registry:component",
           "target": "src/components/button/button_12.rs",
-          "sha256": "aeb2b368a53b7b7196c25ebe981a99d02d41685537495c16461c73293e0fcc47"
+          "sha256": "05826bfcf7eaeb8a10bd7fa8bc5fdf50b39fe05154e0389355d5b1daf5887224"
         }
       ],
       "categories": [
@@ -13342,7 +13342,7 @@
           "path": "registry/leptos/components/button/button_57.rs",
           "type": "registry:component",
           "target": "src/components/button/button_57.rs",
-          "sha256": "2b09823bab691d4ff48589b1aa43ec36b18c61292cc9bcb93ecf5d4caf5adf99"
+          "sha256": "12ac64a6ede34bd467aaeefa2f8e2d0dcb197c7e328126b5e88ad574ca65b18b"
         }
       ],
       "categories": [

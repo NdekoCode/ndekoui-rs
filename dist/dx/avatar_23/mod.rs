@@ -17,11 +17,14 @@ const MEMBERS: [Member; 4] = [
     Member { name: "Ama Mensah" },
 ];
 
+const NAMED: i32 = 2;
+
 #[component]
 pub fn Avatar23() -> Element {
+    let others = MEMBERS.len() as i32 - NAMED;
     rsx! {
         div { class: "bg-card hairline-ring ring-border flex items-center rounded-full p-1 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
-            div { class: "flex -space-x-1.5",
+            div { class: "flex -space-x-1.5 [&>*:nth-child(n+5)]:hidden",
                 for member in MEMBERS.iter() {
                     Avatar {
                         key: "{member.name}",
@@ -34,7 +37,10 @@ pub fn Avatar23() -> Element {
             }
             p { class: "text-muted-foreground px-2 text-xs",
                 span { class: "text-foreground font-medium", "Jordan, Anna" }
-                " and 2 others joined this week"
+                " and"
+                {" "}
+                "{others}"
+                " others joined this week"
             }
         }
     }

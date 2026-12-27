@@ -14,8 +14,8 @@
       "path": "registry/leptos/components/button/button_12.rs",
       "type": "registry:component",
       "target": "src/components/button/button_12.rs",
-      "sha256": "aeb2b368a53b7b7196c25ebe981a99d02d41685537495c16461c73293e0fcc47",
-      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button12() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex items-center gap-2\">\n            <Button variant=ButtonVariant::Ghost>\"Cancel\"</Button>\n            <Button>\"Save\"</Button>\n        </div>\n    }\n}\n"
+      "sha256": "05826bfcf7eaeb8a10bd7fa8bc5fdf50b39fe05154e0389355d5b1daf5887224",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button12() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex flex-wrap items-center gap-2\">\n            <Button variant=ButtonVariant::Ghost>\"Cancel\"</Button>\n            <Button>\"Save\"</Button>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

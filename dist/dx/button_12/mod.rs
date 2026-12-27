@@ -5,7 +5,7 @@ use crate::components::button::{Button, ButtonVariant};
 #[component]
 pub fn Button12() -> Element {
     rsx! {
-        div { class: "inline-flex items-center gap-2",
+        div { class: "inline-flex flex-wrap items-center gap-2",
             Button { variant: ButtonVariant::Ghost, "Cancel" }
             Button { "Save" }
         }

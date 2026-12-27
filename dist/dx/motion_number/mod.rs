@@ -115,6 +115,7 @@ pub fn MotionNumber(
             span { class: "sr-only", "{spoken_value}" }
             span {
                 "aria-hidden": "true",
+                dir: "ltr",
                 class: SLOTS_CLASS,
                 "data-ndekoui-slide": slide.mark(),
                 onmounted: move |event| slide.on_mounted(event),

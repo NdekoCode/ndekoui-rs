@@ -14,8 +14,8 @@
       "path": "registry/dioxus/components/button/button_12.rs",
       "type": "registry:component",
       "target": "src/components/button/button_12.rs",
-      "sha256": "3dfeb1d76df05d8675507e49585833e23c06aa413fba1d3d28d9d90912a835e9",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button12() -> Element {\n    rsx! {\n        div { class: \"inline-flex items-center gap-2\",\n            Button { variant: ButtonVariant::Ghost, \"Cancel\" }\n            Button { \"Save\" }\n        }\n    }\n}\n"
+      "sha256": "2bd9c4e27e0ea3754b5d253ec3c37b8545e3ba23faeb4cafc1121f7c282c46eb",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonVariant};\n\n#[component]\npub fn Button12() -> Element {\n    rsx! {\n        div { class: \"inline-flex flex-wrap items-center gap-2\",\n            Button { variant: ButtonVariant::Ghost, \"Cancel\" }\n            Button { \"Save\" }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

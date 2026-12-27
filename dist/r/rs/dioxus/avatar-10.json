@@ -15,8 +15,8 @@
       "path": "registry/dioxus/components/avatar/avatar_10.rs",
       "type": "registry:component",
       "target": "src/components/avatar/avatar_10.rs",
-      "sha256": "2755917c6ac92a78e20567723b5236d1b6644ebf0ced12f46d5c2985d6e4a8f2",
-      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Avatar10() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar {\n                class: \"rounded-md\",\n                seed: \"Kelly King\",\n                role: \"img\",\n                aria_label: \"Kelly King\",\n            }\n            Badge { class: \"bg-primary text-primary-foreground ring-card absolute -top-2 left-full min-w-5 -translate-x-3 px-1 tabular-nums ring-2\",\n                \"6\"\n                span { class: \"sr-only\", \" unread messages\" }\n            }\n        }\n    }\n}\n"
+      "sha256": "589cc9b3c7bcc8f73b5caeb0a3d3a98e4ab2041a8172ee5984ad00b5cd99d0bf",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::Badge;\n\n#[component]\npub fn Avatar10() -> Element {\n    rsx! {\n        div { class: \"relative inline-flex\",\n            Avatar {\n                class: \"rounded-md\",\n                seed: \"Kelly King\",\n                role: \"img\",\n                aria_label: \"Kelly King\",\n            }\n            Badge { class: \"bg-primary text-primary-foreground ring-card absolute start-full -top-2 -ms-3 min-w-5 px-1 tabular-nums ring-2\",\n                \"6\"\n                span { class: \"sr-only\", \" unread messages\" }\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [
