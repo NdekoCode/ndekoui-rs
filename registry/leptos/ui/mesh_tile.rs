@@ -51,5 +51,13 @@ pub fn MeshTile(
         cn(&[MESH_TILE, chosen_size.class(), &caller_classes])
     };
 
-    view! { <span aria-hidden="true" style=style class=classes></span> }
+    view! {
+        <span
+            aria-hidden="true"
+            data-slot="mesh-tile"
+            data-seed=move || seed.get()
+            style=style
+            class=classes
+        ></span>
+    }
 }

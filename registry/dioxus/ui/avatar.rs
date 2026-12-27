@@ -80,6 +80,7 @@ pub fn Avatar(
             style: root_style,
             attributes: others,
             "data-slot": "avatar",
+            "data-seed": seed,
             {children}
         }
     }

@@ -57,7 +57,12 @@ pub fn Avatar(
     };
 
     view! {
-        <AvatarPrimitive class=classes attr:data-slot="avatar" attr:style=root_style>
+        <AvatarPrimitive
+            class=classes
+            attr:data-slot="avatar"
+            attr:data-seed=move || seed.get()
+            attr:style=root_style
+        >
             {children.map(|children| children())}
         </AvatarPrimitive>
     }
