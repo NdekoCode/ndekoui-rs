@@ -5,12 +5,14 @@ pub mod picture;
 use dioxus::prelude::*;
 use ndekoui_dioxus::icons::ClockIcon;
 use ndekoui_dioxus::toast::{self, ToastOptions};
+use ndekoui_dioxus::use_id;
 
 use crate::components::ui::auth_card::ErrorPresence;
 use crate::components::ui::avatar_art::AvatarArt;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
+use crate::components::ui::label::Label;
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::textarea::Textarea;
 
@@ -33,6 +35,8 @@ fn Details(editor: Signal<Editor>) -> Element {
     let name_error = editor.read().name_error.clone();
     let bio_error = editor.read().bio_error.clone();
     let length = draft.bio_length();
+    let has_bio_error = bio_error.is_some();
+    let bio_id = use_id();
     rsx! {
         section { class: "flex flex-col gap-4",
             div { class: "grid gap-4 @lg:grid-cols-2",
@@ -54,14 +58,15 @@ fn Details(editor: Signal<Editor>) -> Element {
                     }
                 }
             }
-            Field { invalid: bio_error.is_some(), class: "gap-0",
+            Field { invalid: has_bio_error, class: "gap-0",
                 div { class: "mb-1.5 flex items-baseline justify-between gap-2",
-                    FieldLabel { "About you" }
+                    Label { r#for: "{bio_id}", "About you" }
                     span { class: "text-muted-foreground text-xs tabular-nums", "{length} of {BIO_LIMIT}" }
                 }
                 Textarea {
                     value: draft.bio,
-                    aria_label: "About you",
+                    id: "{bio_id}",
+                    aria_invalid: "{has_bio_error}",
                     rows: "3",
                     on_value_change: move |text: String| editor.write().change_bio(text),
                 }

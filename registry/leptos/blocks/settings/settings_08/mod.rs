@@ -7,12 +7,14 @@ use leptos::prelude::*;
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::ClockIcon;
 use ndekoui_leptos::toast::{self, ToastOptions};
+use ndekoui_leptos::use_id;
 
 use crate::components::ui::auth_card::ErrorPresence;
 use crate::components::ui::avatar_art::AvatarArt;
 use crate::components::ui::button::{Button, ButtonVariant};
 use crate::components::ui::field::{Field, FieldLabel};
 use crate::components::ui::input::Input;
+use crate::components::ui::label::Label;
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::textarea::Textarea;
 
@@ -39,6 +41,9 @@ fn Details(editor: RwSignal<Editor>) -> impl IntoView {
     let has_name_error = Signal::derive(move || name_error.get().is_some());
     let bio_error = Signal::derive(move || editor.with(|editor| editor.bio_error.clone()));
     let has_bio_error = Signal::derive(move || bio_error.get().is_some());
+    let bio_id = use_id();
+    let bio_label_for = bio_id.clone();
+    let bio_invalid = move || has_bio_error.get().to_string();
     let length = move || editor.with(|editor| editor.draft.bio_length());
     let change_zone = Callback::new(move |id: String| {
         editor.update(|editor| editor.draft.zone = id);
@@ -70,14 +75,15 @@ fn Details(editor: RwSignal<Editor>) -> impl IntoView {
             </div>
             <Field invalid=has_bio_error class="gap-0">
                 <div class="mb-1.5 flex items-baseline justify-between gap-2">
-                    <FieldLabel>"About you"</FieldLabel>
+                    <Label attr:r#for=bio_label_for>"About you"</Label>
                     <span class="text-muted-foreground text-xs tabular-nums">
                         {length} " of " {BIO_LIMIT}
                     </span>
                 </div>
                 <Textarea
                     value=bio
-                    attr:aria-label="About you"
+                    attr:id=bio_id
+                    attr:aria-invalid=bio_invalid
                     attr:rows="3"
                     on_value_change=move |text: String| {
                         editor.update(|editor| editor.change_bio(text));
