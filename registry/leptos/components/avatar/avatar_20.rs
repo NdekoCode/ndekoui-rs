@@ -7,7 +7,7 @@ struct Member {
     name: &'static str,
 }
 
-const MEMBERS: [Member; 4] = [
+const MEMBERS: [Member; 7] = [
     Member {
         name: "Jordan Hayes",
     },
@@ -16,7 +16,16 @@ const MEMBERS: [Member; 4] = [
         name: "Lina Haddad",
     },
     Member { name: "Ama Mensah" },
+    Member {
+        name: "Tomás Rivera",
+    },
+    Member { name: "Mei Lin" },
+    Member {
+        name: "Kofi Boateng",
+    },
 ];
+
+const VISIBLE: i32 = 4;
 
 fn member_of(member: &Member) -> impl IntoView + use<> {
     let seed = member.name;
@@ -33,19 +42,28 @@ fn member_of(member: &Member) -> impl IntoView + use<> {
 
 #[component]
 pub fn Avatar20() -> impl IntoView {
+    let hidden = MEMBERS.len() as i32 - VISIBLE;
     let members = MEMBERS.iter().map(member_of);
     let members = members.collect_view();
-    view! {
-        <div class="flex -space-x-3">
-            {members}
+    let shows_button = hidden > 0;
+    let button = shows_button.then(|| {
+        let aria_label = format!("Show {hidden} more members");
+        view! {
             <Button
                 variant=ButtonVariant::Secondary
                 size=ButtonSize::IconLg
                 class="bg-muted text-muted-foreground hover:bg-muted hover:text-foreground ring-card size-10 text-xs ring-2"
-                attr:aria-label="Show 3 more members"
+                attr:aria-label=aria_label
             >
-                "+3"
+                "+"
+                {hidden}
             </Button>
+        }
+    });
+    view! {
+        <div class="flex -space-x-3 [&>*:nth-child(n+5):not(:last-child)]:hidden">
+            {members}
+            {button}
         </div>
     }
 }
