@@ -71,6 +71,9 @@ const EVENTS: [&str; 16] = [
     "leavepictureinpicture",
 ];
 
+const PLAYED_MEDIA: &str =
+    "[data-slot=media-frame] audio, [data-slot=media-frame] video:not([data-scene])";
+
 const FULLSCREEN_CHANGE: &str = "fullscreenchange";
 
 fn field_of(target: &JsValue, name: &str) -> Option<JsValue> {
@@ -168,6 +171,7 @@ pub struct MediaOptions {
     pub src: Option<String>,
     pub duration: f64,
     pub position: f64,
+    pub can_be_silent: bool,
 }
 
 impl MediaOptions {
@@ -182,6 +186,15 @@ impl MediaOptions {
         Self {
             src: Some(src.into()),
             ..Self::default()
+        }
+    }
+
+    /// Counts the time in silence when the file cannot be played.
+    pub fn or_silent(self, duration: f64) -> Self {
+        Self {
+            duration,
+            can_be_silent: true,
+            ..self
         }
     }
 
@@ -234,6 +247,8 @@ pub struct MediaPlayer {
     pub is_fullscreen: RwSignal<bool>,
     pub is_in_picture: RwSignal<bool>,
     wants_play: StoredValue<bool>,
+    can_be_silent: StoredValue<bool>,
+    start: StoredValue<f64>,
     root: StoredValue<Option<Element>, LocalStorage>,
 }
 
@@ -256,6 +271,8 @@ impl MediaPlayer {
             is_fullscreen: RwSignal::new(false),
             is_in_picture: RwSignal::new(false),
             wants_play: StoredValue::new(false),
+            can_be_silent: StoredValue::new(options.can_be_silent),
+            start: StoredValue::new(options.position),
             root: StoredValue::new_local(None),
         }
     }
@@ -302,7 +319,9 @@ impl MediaPlayer {
 
     fn media(self) -> Option<HtmlMediaElement> {
         let root = self.root.try_get_value().flatten()?;
-        let found = root.query_selector("audio, video").ok()??;
+        let found = root
+            .query_selector("audio, video:not([data-scene])")
+            .ok()??;
         found.dyn_into::<HtmlMediaElement>().ok()
     }
 
@@ -429,6 +448,8 @@ impl MediaPlayer {
     }
 
     pub fn load(self, options: MediaOptions) {
+        self.can_be_silent.set_value(options.can_be_silent);
+        self.start.set_value(options.position);
         self.source.set(options.src);
         self.position.set(options.position);
         self.duration.set(options.duration);
@@ -503,7 +524,31 @@ impl MediaPlayer {
         if should_start {
             self.start_media();
         }
+        if kind == "loadedmetadata" {
+            self.go_to_start();
+        }
+        if kind == "play" {
+            self.pause_others();
+        }
         self.read_media();
+    }
+
+    fn pause_others(self) {
+        let own = self.media();
+        let Ok(found) = document().query_selector_all(PLAYED_MEDIA) else {
+            return;
+        };
+        for index in 0..found.length() {
+            let media = found.get(index);
+            let media = media.and_then(|node| node.dyn_into::<HtmlMediaElement>().ok());
+            let is_own = media == own;
+            if is_own {
+                continue;
+            }
+            if let Some(media) = media {
+                let _ = media.pause();
+            }
+        }
     }
 
     fn read_fullscreen(self) {
@@ -511,6 +556,17 @@ impl MediaPlayer {
         let shown = document().fullscreen_element();
         let fills_screen = shown.is_some() && shown == root;
         write_if_changed(self.is_fullscreen, fills_screen);
+    }
+
+    fn go_to_start(self) {
+        let start = self.start.get_value();
+        if start <= 0.0 {
+            return;
+        }
+        if let Some(media) = self.media() {
+            media.set_current_time(start / 1000.0);
+        }
+        self.start.set_value(0.0);
     }
 
     fn read_media(self) {
@@ -522,8 +578,18 @@ impl MediaPlayer {
         let is_loaded = media.ready_state() >= LOADED_ENOUGH;
         let loaded = buffered_seconds_of(&media).unwrap_or_default();
         let has_failed = field_of(&media, "error").is_some();
-        write_if_changed(self.position, seconds_to_ms(media.current_time()));
-        write_if_changed(self.duration, seconds_to_ms(media.duration()));
+        let goes_silent = has_failed && self.can_be_silent.get_value();
+        if goes_silent {
+            self.is_playing.set(is_running);
+            self.is_waiting.set(false);
+            self.source.set(None);
+            return;
+        }
+        let has_length = media.duration().is_finite();
+        if has_length {
+            write_if_changed(self.position, seconds_to_ms(media.current_time()));
+            write_if_changed(self.duration, seconds_to_ms(media.duration()));
+        }
         write_if_changed(self.buffered, seconds_to_ms(loaded));
         write_if_changed(self.volume, media.volume() * FULL_VOLUME);
         write_if_changed(self.speed, media.playback_rate());
