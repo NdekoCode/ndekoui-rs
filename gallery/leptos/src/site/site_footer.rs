@@ -1,11 +1,12 @@
 use leptos::prelude::*;
 use ndekoui_leptos::date::use_today;
 use ndekoui_leptos::icons::{
-    ArrowUpRightIcon, GithubIcon, Icon, IconProps, LinkedinBrandIcon, TwitterXIcon,
+    ArrowUpRightIcon, GithubIcon, HeartIcon, Icon, IconProps, LinkedinBrandIcon, TwitterXIcon,
 };
 
 use super::logo::NdekoUiLogo;
-use super::navigation::{FooterColumn, FooterLink, footer_columns};
+use super::navigation::{FooterColumn, FooterLink, REPOSITORY_URL, SPONSOR_URL, footer_columns};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const AUTHOR_NAME: &str = "Arick Bulakali";
 
@@ -121,6 +122,20 @@ pub fn SiteFooter() -> impl IntoView {
                         <p class="text-muted-foreground text-[13px] text-pretty">
                             "Open-source components for Leptos and Dioxus that animate every change of state, installed with cargo ndekoui."
                         </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <Button variant=ButtonVariant::Outline href=SPONSOR_URL>
+                            <HeartIcon />
+                            "Sponsor"
+                        </Button>
+                        <Button
+                            variant=ButtonVariant::Outline
+                            size=ButtonSize::Icon
+                            href=REPOSITORY_URL
+                            attr:aria-label="ndekoui-rs on GitHub"
+                        >
+                            <GithubIcon />
+                        </Button>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">

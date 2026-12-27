@@ -1,11 +1,12 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::date::use_today;
 use ndekoui_dioxus::icons::{
-    ArrowUpRightIcon, GithubIcon, Icon, IconProps, LinkedinBrandIcon, TwitterXIcon,
+    ArrowUpRightIcon, GithubIcon, HeartIcon, Icon, IconProps, LinkedinBrandIcon, TwitterXIcon,
 };
 
 use super::logo::NdekoUiLogo;
-use super::navigation::footer_columns;
+use super::navigation::{REPOSITORY_URL, SPONSOR_URL, footer_columns};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 
 const AUTHOR_NAME: &str = "Arick Bulakali";
 
@@ -105,6 +106,19 @@ pub fn SiteFooter() -> Element {
                         }
                         p { class: "text-muted-foreground text-[13px] text-pretty",
                             "Open-source components for Leptos and Dioxus that animate every change of state, installed with cargo ndekoui."
+                        }
+                    }
+                    div { class: "flex items-center gap-2",
+                        Button { variant: ButtonVariant::Outline, href: SPONSOR_URL,
+                            HeartIcon {}
+                            "Sponsor"
+                        }
+                        Button {
+                            variant: ButtonVariant::Outline,
+                            size: ButtonSize::Icon,
+                            href: REPOSITORY_URL,
+                            "aria-label": "ndekoui-rs on GitHub",
+                            GithubIcon {}
                         }
                     }
                 }
