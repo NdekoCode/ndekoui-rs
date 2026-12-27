@@ -6883,7 +6883,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/demo.rs",
@@ -6973,7 +6973,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/demo.rs",
@@ -7045,7 +7045,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/tool_tile.rs",
@@ -7110,7 +7110,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         }
       ],
       "categories": [
@@ -7195,7 +7195,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/demo.rs",
@@ -7300,7 +7300,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/demo.rs",
@@ -7397,7 +7397,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/demo.rs",
@@ -7544,7 +7544,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/relative_time.rs",
@@ -7611,7 +7611,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/use_agent_announcement.rs",
@@ -7672,7 +7672,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         },
         {
           "path": "registry/dioxus/components/agent/parts/use_open_state.rs",
@@ -7735,7 +7735,7 @@
           "path": "registry/dioxus/components/agent/parts/crew.rs",
           "type": "registry:component",
           "target": "src/components/agent/parts/crew.rs",
-          "sha256": "3b3adca7cdf8ac2450e6e79a84f7ed466dc5ff9f7e2c0ac96530a29c3bec2a4c"
+          "sha256": "76c9dafe05c6a4e857855944ca4eb74d9cb54de0ab63b80931f695b5c46408e1"
         }
       ],
       "categories": [
@@ -22390,7 +22390,7 @@
           "path": "registry/dioxus/components/illustration/illustration_01.rs",
           "type": "registry:component",
           "target": "src/components/illustration/illustration_01.rs",
-          "sha256": "59d983dd1fc9ea3cf6b1cd174f6cdb436caec158fe76c6bc85af607708932e22"
+          "sha256": "18e01ed4591b719c5289a6b2a20ddec866fcbb93c3850ce4fb644f8dfb940ebe"
         },
         {
           "path": "registry/dioxus/components/illustration/parts/geometry.rs",
@@ -52231,7 +52231,7 @@
           "path": "registry/dioxus/templates/agent_operations/application_07/data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_07/data.rs",
-          "sha256": "b8a45eebd5aa5b5217512a731f2ceae589dd3ad621a78eb45d116ef9724490f9"
+          "sha256": "f4d90768e655662d90f42bab071364b42beb0e02356efa6884c022dec9a7e8cd"
         },
         {
           "path": "registry/dioxus/templates/agent_operations/application_07/fleet.rs",
@@ -54302,7 +54302,7 @@
           "path": "registry/dioxus/templates/inbox/application_11/data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_11/data.rs",
-          "sha256": "0c646b8b86b5a0bf1cea1cb81ba06ff7727ac1b58c5f9018df26f04326beef1e"
+          "sha256": "6a9821f634a51bca49fd2544a8d9f610c4104f76da16eec0c1890cdd9c92ccce"
         }
       ],
       "categories": [
@@ -55448,7 +55448,7 @@
           "path": "registry/dioxus/templates/workflow_builder/application_14/data.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_14/data.rs",
-          "sha256": "c04bbe3286ea4b9df9b4170660b68dfaa0f6af62f5592a624f5c8dbdd2797fe5"
+          "sha256": "0a4c6fd1429ca84fa6fae44c53f7d3465e752a4b587494741c481f9ac6bedacf"
         }
       ],
       "categories": [
@@ -63961,7 +63961,7 @@
           "path": "registry/dioxus/components/carousel/carousel_01.rs",
           "type": "registry:component",
           "target": "src/components/carousel/carousel_01.rs",
-          "sha256": "4631b54c00a7b519849670a91a026d06d1b89e337e9ea50265514ad023d4cb06"
+          "sha256": "ece2af015c059d0b75bfeb23c923be8957cf6dd7d72db9112a9d13a54f9c55a0"
         }
       ],
       "categories": [
@@ -65515,7 +65515,7 @@
           "path": "registry/dioxus/components/crypto/crypto_13.rs",
           "type": "registry:component",
           "target": "src/components/crypto/crypto_13.rs",
-          "sha256": "386706eb3aa737921880e0ad9ef5d05ba36f7404bd603bad124560b17a3aae4e"
+          "sha256": "a75b9d5780a935ebe4dee681c95f1f6c6b2ebe96c15c5a3cbf8820cfed0b44f7"
         },
         {
           "path": "registry/dioxus/components/crypto/parts/panel.rs",
@@ -67933,7 +67933,7 @@
           "path": "registry/dioxus/components/kanban/kanban_07.rs",
           "type": "registry:component",
           "target": "src/components/kanban/kanban_07.rs",
-          "sha256": "5f0bfb870364d77c540c7796c65b639cb911513c7cd78033bb0b47af380ff762"
+          "sha256": "5942252862f86df5fa42ce8532252c4053f96fe825c493a041b024b5a24f4d4f"
         },
         {
           "path": "registry/dioxus/components/kanban/parts/board.rs",
@@ -68946,7 +68946,7 @@
           "path": "registry/dioxus/components/payment/payment_05.rs",
           "type": "registry:component",
           "target": "src/components/payment/payment_05.rs",
-          "sha256": "bf4cfaf50ab260a811c3545fbbd862fa9bc5ce305f222cd9fe4861ec375f54a6"
+          "sha256": "6112ef48b520dc77ec42cf7f6b973d1e255dd669a979487d4464204540ce93ea"
         },
         {
           "path": "registry/dioxus/components/payment/parts/money.rs",

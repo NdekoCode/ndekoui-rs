@@ -22,23 +22,23 @@ struct Parcel {
 const PARCELS: [Parcel; 8] = [
     Parcel {
         id: "return-1",
-        item: "Wool blanket, sage",
+        item: "Pocket watch",
         reason: "Colour is darker than shown",
     },
     Parcel {
         id: "return-2",
-        item: "Desk lamp",
-        reason: "Arrived with a bent arm",
+        item: "Typewriter",
+        reason: "Arrived with a bent key",
     },
     Parcel {
         id: "return-3",
-        item: "Linen shirt, M",
-        reason: "Too small",
+        item: "Printed scarf",
+        reason: "Too short",
     },
     Parcel {
         id: "return-4",
-        item: "Two mugs",
-        reason: "One is chipped",
+        item: "Enamel mug",
+        reason: "The rim is chipped",
     },
     Parcel {
         id: "return-5",
@@ -47,7 +47,7 @@ const PARCELS: [Parcel; 8] = [
     },
     Parcel {
         id: "return-6",
-        item: "Bread knife",
+        item: "E-reader",
         reason: "Ordered twice",
     },
     Parcel {
@@ -57,7 +57,7 @@ const PARCELS: [Parcel; 8] = [
     },
     Parcel {
         id: "return-8",
-        item: "Canvas bag",
+        item: "Canvas backpack",
         reason: "Changed their mind",
     },
 ];

@@ -69,8 +69,10 @@ fn seats_words_of(seats: i64) -> String {
     count_of(count, "seat", None)
 }
 
+const TOUR: &str = "harbor kayak tour";
+
 fn art_style() -> String {
-    mesh_of("harbor kayak tour").css()
+    mesh_of(TOUR).css()
 }
 
 #[component]
@@ -96,7 +98,7 @@ pub fn Payment05() -> Element {
 
     rsx! {
         div { class: cn(&[SURFACE, FRAME]),
-            span { "aria-hidden": "true", class: ART, style: art_style() }
+            span { "aria-hidden": "true", "data-slot": "mesh-tile", "data-seed": TOUR, class: ART, style: art_style() }
             div { class: "flex flex-1 flex-col gap-4 p-5",
                 div { class: "flex flex-col gap-1",
                     h3 { class: "text-base font-medium text-balance", "Kayak tour of the old harbor" }

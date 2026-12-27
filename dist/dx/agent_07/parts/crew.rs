@@ -23,7 +23,7 @@ pub fn planner() -> RunAgent {
         name: "Planner".to_string(),
         series: SeriesSlot::One,
         role: Some("Lead".to_string()),
-        model: Some("Claude Opus".to_string()),
+        model: Some("Gemini Pro".to_string()),
         ..RunAgent::default()
     }
 }
@@ -33,7 +33,7 @@ pub fn researcher() -> RunAgent {
 }
 
 pub fn writer() -> RunAgent {
-    helper_of("writer", "Writer", SeriesSlot::Three, "Claude Haiku")
+    helper_of("writer", "Writer", SeriesSlot::Three, "GPT mini")
 }
 
 pub fn reviewer() -> RunAgent {

@@ -220,7 +220,7 @@ fn classify_setup() -> AgentSetup {
 fn write_setup() -> AgentSetup {
     AgentSetup {
         instructions: "Write a short, warm reply that answers the question with what the branch found. Sign as the Alderbank team.".to_string(),
-        model_id: ModelId::ClaudeSonnet,
+        model_id: ModelId::GptMini,
         creativity: Creativity::Balanced,
         streams: true,
         remembers: true,

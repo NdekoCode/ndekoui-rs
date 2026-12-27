@@ -135,7 +135,7 @@ fn PieceTile(
                 r#type: "button",
                 class: TILE,
                 onclick: move |_| on_open.call(piece.id),
-                span { "aria-hidden": "true", class: cn(&[ART, "rounded-lg"]), style: art_style_of(piece) }
+                span { "aria-hidden": "true", class: cn(&[ART, "rounded-lg"]), "data-slot": "mesh-tile", "data-seed": piece.id, style: art_style_of(piece) }
                 span { class: "flex min-w-0 flex-col",
                     span { class: "truncate text-[13px] font-medium", "{piece.name}" }
                     span { class: "text-muted-foreground truncate text-xs", "{piece.collection}" }
@@ -157,7 +157,7 @@ fn PieceTile(
 fn PieceDetails(piece: &'static Piece) -> Element {
     let network = network_of(piece.network);
     rsx! {
-        span { "aria-hidden": "true", class: cn(&[ART, "mt-6 rounded-lg"]), style: art_style_of(piece) }
+        span { "aria-hidden": "true", class: cn(&[ART, "mt-6 rounded-lg"]), "data-slot": "mesh-tile", "data-seed": piece.id, style: art_style_of(piece) }
         DialogHeader {
             DialogTitle { "{piece.name}" }
             DialogDescription { "{piece.collection}, edition {piece.edition}" }
