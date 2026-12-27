@@ -1,0 +1,112 @@
+/* Photos of the rooms, places and songs named in the examples.
+   A project that installs an item keeps the gradients. */
+[data-slot="mesh-tile"][data-seed="attic living"] {
+  background-image: url("/images/samples/living.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="attic kitchen"],
+[data-slot="mesh-tile"][data-seed="Sunday kitchen"] {
+  background-image: url("/images/samples/kitchen.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="attic bedroom"],
+[data-slot="mesh-tile"][data-seed="Nine Small Rooms"] {
+  background-image: url("/images/samples/bedroom.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="attic bath"] {
+  background-image: url("/images/samples/bath.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="attic terrace"] {
+  background-image: url("/images/samples/terrace.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Copper Attic"] {
+  background-image: url("/images/samples/attic.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Fern Studio"] {
+  background-image: url("/images/samples/studio.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Garden Loft"] {
+  background-image: url("/images/samples/loft.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Pine Ridge Cabin"],
+[data-slot="mesh-tile"][data-seed="file-31"] {
+  background-image: url("/images/samples/cabin.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Lake Hut"] {
+  background-image: url("/images/samples/hut.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Orchard House"],
+[data-slot="mesh-tile"][data-seed="file-11"] {
+  background-image: url("/images/samples/barn.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="The Boat Shed"],
+[data-slot="mesh-tile"][data-seed="The Weir Keeper"] {
+  background-image: url("/images/samples/boat.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Stone Farm"] {
+  background-image: url("/images/samples/farmhouse.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="A Field of Lamps"] {
+  background-image: url("/images/samples/lantern.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="The Ferry Year"],
+[data-slot="mesh-tile"][data-seed="Slow Ferry Home"] {
+  background-image: url("/images/samples/ferry.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Winter Ledger"] {
+  background-image: url("/images/samples/snow.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Small Machines"] {
+  background-image: url("/images/samples/machines.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Marigold Street"] {
+  background-image: url("/images/samples/marigold.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Salt on the Window"],
+[data-slot="mesh-tile"][data-seed="Rain on the skylight"] {
+  background-image: url("/images/samples/rain.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Last Train to Vellin"] {
+  background-image: url("/images/samples/train.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="river walk"] {
+  background-image: url("/images/samples/river.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="file-30"] {
+  background-image: url("/images/samples/orchard.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="file-33"] {
+  background-image: url("/images/samples/hands.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="file-34"] {
+  background-image: url("/images/samples/fog.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Desk, no talking"] {
+  background-image: url("/images/samples/desk.jpg");
+}
+
+[data-slot="mesh-tile"][data-seed="Long drive north"] {
+  background-image: url("/images/samples/road.jpg");
+}

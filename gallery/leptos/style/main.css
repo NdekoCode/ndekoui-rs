@@ -3,6 +3,7 @@
 @import "../../shared/hero_scene.css";
 @import "../../shared/people.css";
 @import "../../shared/albums.css";
+@import "../../shared/samples.css";
 
 @source "../../../registry/leptos";
 
