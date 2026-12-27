@@ -11,7 +11,9 @@ use leptos::prelude::*;
 use self::client_choice::{show_client, show_requested_client};
 use self::client_guide::ClientGuide;
 use self::client_mark::client_mark_of;
-use self::content::{CLIENTS, Client, SERVER_COMMAND, SETUP_SECTION_ID, client_tab_id_of};
+use self::content::{
+    CLIENTS, Client, SERVER_ADDRESS, SERVER_COMMAND, SETUP_SECTION_ID, client_tab_id_of,
+};
 use self::reference::{ExamplesSection, McpFaq, ToolsSection, ValuePoints};
 use crate::components::ui::animated_size::AnimatedSize;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
@@ -63,6 +65,12 @@ fn McpHero(chosen: RwSignal<String>) -> impl IntoView {
                     </div>
                     <p class="text-muted-foreground text-xs">
                         "Have it start this command as a local server, with no sign-in."
+                    </p>
+                    <div class="max-w-sm">
+                        <CopyField value=SERVER_ADDRESS label="Copy the server address" />
+                    </div>
+                    <p class="text-muted-foreground text-xs">
+                        "Or connect it to this address, with nothing to install."
                     </p>
                 </div>
             </div>

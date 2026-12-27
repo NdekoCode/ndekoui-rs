@@ -8,6 +8,8 @@ pub const SERVER_NAME: &str = "ndeko-ui-rs";
 
 pub const SERVER_COMMAND: &str = "ndekoui mcp";
 
+pub const SERVER_ADDRESS: &str = "https://rs.ndekocode.dev/mcp";
+
 const CLIENT_PARAMETER: &str = "client=";
 
 #[derive(Clone, Copy, PartialEq)]
@@ -111,6 +113,15 @@ const OPENCODE_JSON: &str = r#"{
       "type": "local",
       "command": ["ndekoui", "mcp"],
       "enabled": true
+    }
+  }
+}"#;
+
+const ADDRESS_JSON: &str = r#"{
+  "mcpServers": {
+    "ndeko-ui-rs": {
+      "type": "http",
+      "url": "https://rs.ndekocode.dev/mcp?framework=leptos"
     }
   }
 }"#;
@@ -377,6 +388,12 @@ pub const CLIENTS: &[Client] = &[
                 "json",
                 SERVERS_JSON,
             ),
+            setting(
+                "A client that connects to an address needs no install. End it with the framework of your project, `leptos` or `dioxus`.",
+                "Online server",
+                "json",
+                ADDRESS_JSON,
+            ),
         ],
         note: Some(FOLDER_NOTE),
         source: None,
@@ -498,7 +515,7 @@ pub struct Question {
     pub answer: &'static str,
 }
 
-pub const QUESTIONS: [Question; 6] = [
+pub const QUESTIONS: [Question; 7] = [
     Question {
         id: "changes",
         question: "Can the server change my project?",
@@ -507,12 +524,17 @@ pub const QUESTIONS: [Question; 6] = [
     Question {
         id: "account",
         question: "Do I need an account or an API key?",
-        answer: "No. The server runs on your machine and asks for no sign-in.",
+        answer: "No. Neither the server on your machine nor the online one asks for a sign-in.",
+    },
+    Question {
+        id: "online",
+        question: "Should I run it on my machine or use the online server?",
+        answer: "Both give the same answers from the same registry. On your machine, the server reads the framework of your project by itself. The online one needs nothing installed, which suits an app that only takes an address.",
     },
     Question {
         id: "framework",
         question: "How does it know whether I use Leptos or Dioxus?",
-        answer: "It reads the Cargo.toml of the project it starts in. Every tool that reads the registry also takes the framework, so your agent can ask for the other one.",
+        answer: "On your machine, it reads the Cargo.toml of the project it starts in. Online, it reads the end of its address, ?framework=leptos or ?framework=dioxus. Every tool that reads the registry also takes the framework, so your agent can ask for the other one.",
     },
     Question {
         id: "fresh",
