@@ -44,6 +44,7 @@ use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::popover::{Popover, PopoverContent, PopoverTitle, PopoverTrigger};
 use crate::components::ui::segments::{Segment, Segments};
 use crate::components::ui::textarea::Textarea;
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 use crate::components::ui::toggle::{ToggleSize, ToggleVariant};
 use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
@@ -137,6 +138,8 @@ pub fn Agent08() -> impl IntoView {
 
 const UNDO_MS: u64 = 5000;
 
+const UNDO_SECONDS: f64 = UNDO_MS as f64 / 1000.0;
+
 const HOUR_MS: f64 = 60.0 * 60.0 * 1000.0;
 
 const DAY_MS: f64 = 24.0 * HOUR_MS;
@@ -154,8 +157,6 @@ const SAVED_TEXT: &str = "Brightmoor settles a credit on the next invoice, never
 const USED_FLASH: &str = "bg-primary/0 pointer-events-none absolute inset-x-0 inset-y-0.5 -z-10 rounded-lg transition-colors duration-[1600ms] ease-linear starting:bg-primary/[0.09]";
 
 const SOURCE_TRIGGER: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/25 -ms-1 flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 text-xs outline-none focus-visible:ring-[3px] [&_svg]:size-3.5 [&_svg]:shrink-0";
-
-const UNDO_BAR: &str = "bg-foreground/25 absolute inset-x-2 bottom-1 h-px origin-left scale-x-0 transition-transform duration-[5000ms] ease-linear starting:scale-x-100";
 
 const SECTION_CLASS: &str = "bg-card hairline-ring ring-border @container flex flex-col gap-3 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
@@ -1269,11 +1270,19 @@ fn UndoLine(pending: PendingForget, on_undo: Callback<String>) -> impl IntoView 
                 size=ButtonSize::Sm
                 on_click=move |_: MouseEvent| on_undo.run(key.clone())
                 attr:data-undo=pending.key
-                class="relative shrink-0 overflow-hidden"
+                class="shrink-0"
             >
-                <RotateCcwIcon />
+                <span class="relative grid size-5 place-items-center">
+                    <TimerRing
+                        size=TimerRingSize::Around
+                        share=0.0
+                        from=1.0
+                        seconds=UNDO_SECONDS
+                        class="text-muted-foreground"
+                    />
+                    <RotateCcwIcon class="size-2.5" />
+                </span>
                 "Undo"
-                <span aria-hidden="true" class=UNDO_BAR></span>
             </Button>
         </div>
     }
