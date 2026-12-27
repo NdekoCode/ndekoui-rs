@@ -16,7 +16,11 @@ const CONTENT: &str = "flex w-full justify-center-safe";
 
 const MEASURE_TOP_OFFSET: &str = r#"
 const contentId = await dioxus.recv();
-await new Promise((resolve) => requestAnimationFrame(resolve));
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+await nextFrame();
+while (document.getElementById(contentId)?.querySelector("[data-part-loading]")) {
+  await nextFrame();
+}
 const content = document.getElementById(contentId);
 let offset = null;
 if (content !== null) {

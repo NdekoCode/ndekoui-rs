@@ -91,6 +91,11 @@ fn anchor(stage_ref: NodeRef<Div>, content_ref: NodeRef<Div>, top_offset: RwSign
     let Some(content) = content_ref.get_untracked() else {
         return;
     };
+    let loading_part = content.query_selector("[data-part-loading]").ok().flatten();
+    if loading_part.is_some() {
+        request_animation_frame(move || anchor(stage_ref, content_ref, top_offset));
+        return;
+    }
     let offset = top_offset_of(&stage, &content);
     top_offset.set(Some(offset));
 }
