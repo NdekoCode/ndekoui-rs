@@ -13,6 +13,7 @@ pub struct Track {
     pub id: &'static str,
     pub title: &'static str,
     pub artist: &'static str,
+    pub src: &'static str,
     pub duration: f64,
     pub cover: Cover,
 }
@@ -22,27 +23,31 @@ pub const TRACKS: [Track; 6] = [
         id: "low-tide",
         title: "Low tide",
         artist: "Marlow Quay",
-        duration: 214_000.0,
+        src: "/audio/low-tide.m4a",
+        duration: 212_000.0,
         cover: Cover::Horizon,
     },
     Track {
         id: "paper-lanterns",
         title: "Paper lanterns",
         artist: "Ines Okafor",
-        duration: 187_000.0,
+        src: "/audio/paper-lanterns.m4a",
+        duration: 179_000.0,
         cover: Cover::Rings,
     },
     Track {
         id: "salt-road",
         title: "Salt road",
         artist: "The Quiet Sums",
-        duration: 251_000.0,
+        src: "/audio/salt-road.m4a",
+        duration: 246_000.0,
         cover: Cover::Dunes,
     },
     Track {
         id: "harbour-light",
         title: "Harbour light",
         artist: "Marlow Quay",
+        src: "/audio/harbour-light.m4a",
         duration: 198_000.0,
         cover: Cover::Harbour,
     },
@@ -50,20 +55,22 @@ pub const TRACKS: [Track; 6] = [
         id: "seven-chimneys",
         title: "Seven chimneys",
         artist: "Tomas Verrill",
-        duration: 226_000.0,
+        src: "/audio/seven-chimneys.m4a",
+        duration: 170_000.0,
         cover: Cover::Columns,
     },
     Track {
         id: "orchard-in-march",
         title: "Orchard in March",
         artist: "Ines Okafor",
+        src: "/audio/orchard-in-march.m4a",
         duration: 172_000.0,
         cover: Cover::Orchard,
     },
 ];
 
 pub fn options_of(track: Track) -> MediaOptions {
-    MediaOptions::simulated(track.duration)
+    MediaOptions::source(track.src).or_silent(track.duration)
 }
 
 #[component]
