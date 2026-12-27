@@ -911,7 +911,7 @@ fn UsageByModel(
     view! {
         <section
             aria-labelledby=labelled_by
-            class="bg-card hairline-ring ring-border flex flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
+            class="bg-card hairline-ring ring-border flex flex-col gap-4 overflow-x-clip rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
         >
             <header class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">

@@ -839,7 +839,7 @@ fn UsageByModel(
     rsx! {
         section {
             "aria-labelledby": "{title_id}",
-            class: "bg-card hairline-ring ring-border flex flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
+            class: "bg-card hairline-ring ring-border flex flex-col gap-4 overflow-x-clip rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
             header { class: "flex flex-wrap items-center justify-between gap-2",
                 div { class: "flex items-center gap-2",
                     h3 { id: "{title_id}", class: "text-sm font-medium", "Usage" }
