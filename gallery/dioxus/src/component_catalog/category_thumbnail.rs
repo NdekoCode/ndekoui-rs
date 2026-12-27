@@ -1058,8 +1058,1165 @@ fn loading_thumb() -> Element {
     }
 }
 
+fn ai_studio_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-36 flex-col gap-2",
+            div { class: "grid grid-cols-2 gap-1.5",
+                div { class: cn(&[RAISED, "flex flex-col gap-1.5 p-2"]),
+                    div { class: "flex items-center gap-1",
+                        SeriesDot { series: 1 }
+                        StrongLine { class: "w-8" }
+                    }
+                    Line { class: "w-12" }
+                    Line { class: "w-9" }
+                }
+                div { class: cn(&[RAISED, "flex flex-col gap-1.5 p-2"]),
+                    div { class: "flex items-center gap-1",
+                        SeriesDot { series: 3 }
+                        StrongLine { class: "w-8" }
+                    }
+                    Line { class: "w-10" }
+                    Line { class: "w-12" }
+                }
+            }
+            div { class: "relative flex h-4 items-center",
+                span { class: "bg-foreground/10 block h-1 w-full rounded-full" }
+                span { class: "bg-primary absolute left-0 block h-1 w-20 rounded-full" }
+                span { class: "bg-card hairline-ring ring-foreground/20 absolute left-[4.6rem] block size-3.5 rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.14)]" }
+            }
+        }
+    }
+}
+
+fn assistant_thumb() -> Element {
+    rsx! {
+        div { class: "relative h-24 w-40",
+            div { class: "flex flex-col gap-2 pt-1",
+                StrongLine { class: "w-16" }
+                Line { class: "w-24" }
+                Line { class: "w-20" }
+                Line { class: "w-24" }
+            }
+            div { class: cn(&[RAISED, "absolute right-0 bottom-0 flex w-24 flex-col gap-2 p-2"]),
+                div { class: "flex items-center gap-1.5",
+                    Orb { color: "var(--series-1)" }
+                    StrongLine { class: "w-10" }
+                }
+                span { class: "bg-primary/15 ms-auto block h-3 w-12 rounded-md rounded-br-xs" }
+                Line { class: "w-16" }
+            }
+        }
+    }
+}
+
+fn audio_player_thumb() -> Element {
+    rsx! {
+        div { class: "surface-raised flex w-36 flex-col gap-2 rounded-lg p-2",
+            div { class: "flex items-center gap-2",
+                MeshTile { seed: "low-tide", class: "size-7 rounded-md" }
+                div { class: "flex flex-1 flex-col gap-1.5",
+                    StrongLine { class: "w-12" }
+                    Line { class: "w-8" }
+                }
+                span { class: "bg-primary block size-5 rounded-full" }
+            }
+            div { class: "flex h-5 items-center justify-between",
+                span { class: "bg-primary block w-1 rounded-full h-2" }
+                span { class: "bg-primary block w-1 rounded-full h-4" }
+                span { class: "bg-primary block w-1 rounded-full h-3" }
+                span { class: "bg-primary block w-1 rounded-full h-5" }
+                span { class: "bg-primary block w-1 rounded-full h-3" }
+                span { class: "bg-foreground/20 block w-1 rounded-full h-4" }
+                span { class: "bg-foreground/20 block w-1 rounded-full h-2" }
+                span { class: "bg-foreground/20 block w-1 rounded-full h-5" }
+                span { class: "bg-foreground/20 block w-1 rounded-full h-3" }
+                span { class: "bg-foreground/20 block w-1 rounded-full h-2" }
+            }
+        }
+    }
+}
+
+fn auth_kit_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-36 flex-col items-center gap-2 rounded-xl p-3"]),
+            span { class: "keycap-3d block size-5 rounded-md" }
+            StrongLine { class: "w-16" }
+            div { class: "flex w-full justify-between",
+                for index in 0..6 {
+                    span {
+                        key: "{index}",
+                        class: "bg-card hairline-ring ring-foreground/15 block h-5 w-4 rounded-[4px]",
+                    }
+                }
+            }
+            span { class: cn(&[PRIMARY_PILL, "h-4 w-full rounded-md"]) }
+        }
+    }
+}
+
+fn avatar_generator_thumb() -> Element {
+    rsx! {
+        div { class: "flex items-center gap-2",
+            Avatar { seed: "Mira Solberg", class: "size-8" }
+            Avatar { seed: "Wen Zhao", class: "size-11" }
+            Avatar { seed: "Noor Haddad", class: "size-8" }
+        }
+    }
+}
+
+fn carousel_thumb() -> Element {
+    rsx! {
+        div {
+            class: "flex w-40 flex-col items-center gap-2",
+            span {
+                class: "flex w-full items-center justify-center gap-1.5",
+                span {
+                    class: "bg-foreground/[0.06] block h-12 w-6 rounded-md",
+                }
+                span {
+                    class: "bg-card hairline-ring ring-border flex h-16 w-20 items-end rounded-lg p-2",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-10 rounded-full",
+                    }
+                }
+                span {
+                    class: "bg-foreground/[0.06] block h-12 w-6 rounded-md",
+                }
+            }
+            span {
+                class: "flex gap-1",
+                span {
+                    class: "bg-foreground/20 block size-1.5 rounded-full",
+                }
+                span {
+                    class: "bg-foreground block size-1.5 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/20 block size-1.5 rounded-full",
+                }
+            }
+        }
+    }
+}
+
+fn cascader_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-40 overflow-hidden"]),
+            div { class: "hairline-r border-border flex flex-1 flex-col gap-1.5 p-1.5",
+                Line { class: "ml-1 w-7" }
+                div {
+                    class: "bg-foreground/[0.07] flex h-4 items-center justify-between rounded-xs px-1",
+                    StrongLine { class: "w-6" }
+                    ChevronRightIcon { class: "size-2.5" }
+                }
+                Line { class: "ml-1 w-5" }
+                Line { class: "ml-1 w-8" }
+            }
+            div { class: "flex flex-1 flex-col gap-1.5 p-1.5",
+                Line { class: "ml-1 w-8" }
+                Line { class: "ml-1 w-6" }
+                div { class: "bg-primary/12 flex h-4 items-center justify-between rounded-xs px-1",
+                    StrongLine { class: "w-7" }
+                    CheckIcon { class: "text-primary-ink size-2.5" }
+                }
+                Line { class: "ml-1 w-7" }
+            }
+        }
+    }
+}
+
+fn color_picker_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-28 flex-col gap-2 p-2"]),
+            div { class: "relative h-10 rounded-md bg-linear-to-r from-card to-primary",
+                span { class: "absolute top-2 right-3 block size-2.5 rounded-full border-2 border-white shadow-sm" }
+            }
+            div { class: "flex gap-1.5",
+                SeriesDot { series: 1 }
+                SeriesDot { series: 2 }
+                SeriesDot { series: 3 }
+                SeriesDot { series: 4 }
+                SeriesDot { series: 5 }
+            }
+        }
+    }
+}
+
+fn command_palette_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-40 flex-col gap-1.5 p-2"]),
+            div { class: "hairline-b border-border flex h-5 items-center gap-1.5 pb-1.5",
+                SearchIcon { class: "text-muted-foreground size-3" }
+                StrongLine { class: "w-12" }
+            }
+            div { class: "bg-primary/12 flex h-5 items-center gap-2 rounded-md px-1.5",
+                span { class: "bg-primary/60 block size-2.5 rounded-xs" }
+                StrongLine { class: "w-14" }
+            }
+            div { class: "flex h-4 items-center gap-2 px-1.5",
+                span { class: "bg-foreground/15 block size-2.5 rounded-xs" }
+                Line { class: "w-10" }
+            }
+            div { class: "flex h-4 items-center gap-2 px-1.5",
+                span { class: "bg-foreground/15 block size-2.5 rounded-xs" }
+                Line { class: "w-16" }
+            }
+        }
+    }
+}
+
+fn context_menu_thumb() -> Element {
+    rsx! {
+        div {
+            class: "relative h-24 w-36",
+            span {
+                class: "bg-card hairline-ring ring-border absolute start-0 top-0 flex h-20 w-28 flex-col gap-2 rounded-lg p-2.5",
+                span {
+                    class: "bg-foreground/25 block h-1.5 w-12 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-20 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-16 rounded-full",
+                }
+            }
+            span {
+                class: "surface-raised absolute end-0 bottom-0 flex w-20 flex-col gap-1 rounded-lg p-1.5",
+                span {
+                    class: "bg-foreground/[0.06] flex h-4 items-center rounded-sm px-1",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-10 rounded-full",
+                    }
+                }
+                span {
+                    class: "flex h-4 items-center px-1",
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-12 rounded-full",
+                    }
+                }
+                span {
+                    class: "flex h-4 items-center px-1",
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-8 rounded-full",
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn crypto_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-36 flex-col gap-2.5 rounded-xl p-3"]),
+            div { class: "flex items-center justify-between",
+                StrongLine { class: "h-2.5 w-14" }
+                Line { class: "w-6" }
+            }
+            svg { "viewBox": "0 0 120 28", "aria-hidden": "true", class: "text-primary h-7 w-full",
+                path {
+                    "d": "M2 24 20 18 38 21 58 11 78 14 98 6 118 3",
+                    "fill": "none",
+                    "stroke": "currentColor",
+                    "stroke-width": "2",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                }
+            }
+            div { class: "flex items-center gap-2",
+                SeriesDot { series: 1 }
+                Line { class: "w-12" }
+                StrongLine { class: "ms-auto w-6" }
+            }
+            div { class: "flex items-center gap-2",
+                SeriesDot { series: 2 }
+                Line { class: "w-9" }
+                StrongLine { class: "ms-auto w-8" }
+            }
+        }
+    }
+}
+
+fn data_grid_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-40 flex-col overflow-hidden"]),
+            div {
+                class: "bg-foreground/[0.03] hairline-b border-border flex h-5 items-center gap-3 px-2",
+                StrongLine { class: "w-10" }
+                StrongLine { class: "w-6" }
+                StrongLine { class: "ms-auto w-7" }
+            }
+            div { class: "hairline-b border-border flex h-5 items-center gap-3 px-2",
+                Line { class: "w-12" }
+                Line { class: "w-6" }
+                Line { class: "ms-auto w-5" }
+            }
+            div { class: "bg-primary/10 hairline-b border-border flex h-5 items-center gap-3 px-2",
+                Line { class: "w-9" }
+                Line { class: "w-7" }
+                span { class: "ring-primary bg-card ms-auto block h-3 w-8 rounded-xs ring-2" }
+            }
+            div { class: "flex h-5 items-center gap-3 px-2",
+                Line { class: "w-11" }
+                Line { class: "w-5" }
+                Line { class: "ms-auto w-6" }
+            }
+        }
+    }
+}
+
+fn diff_viewer_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "grid w-40 grid-cols-2 overflow-hidden"]),
+            div { class: "hairline-r border-border flex flex-col",
+                div { class: "flex h-5 items-center px-2", Line { class: "w-10" } }
+                div { class: "bg-destructive/12 flex h-5 items-center px-2",
+                    StrongLine { class: "w-12" }
+                }
+                div { class: "flex h-5 items-center px-2", Line { class: "w-8" } }
+                div { class: "flex h-5 items-center px-2", Line { class: "w-11" } }
+            }
+            div { class: "flex flex-col",
+                div { class: "flex h-5 items-center px-2", Line { class: "w-10" } }
+                div { class: "bg-success/15 flex h-5 items-center px-2",
+                    StrongLine { class: "w-14" }
+                }
+                div { class: "bg-success/15 flex h-5 items-center px-2",
+                    StrongLine { class: "w-9" }
+                }
+                div { class: "flex h-5 items-center px-2", Line { class: "w-11" } }
+            }
+        }
+    }
+}
+
+fn dock_thumb() -> Element {
+    rsx! {
+        div { class: "flex h-24 w-40 flex-col items-center justify-end",
+            div { class: cn(&[RAISED, "flex items-end gap-1.5 rounded-xl p-1.5"]),
+                span { class: "bg-foreground/10 block size-5 rounded-md" }
+                span { class: "bg-chart-2/40 block size-6 rounded-md" }
+                span { class: "bg-primary block size-9 rounded-lg" }
+                span { class: "bg-chart-3/40 block size-6 rounded-md" }
+                span { class: "bg-foreground/10 block size-5 rounded-md" }
+            }
+        }
+    }
+}
+
+fn drawer_thumb() -> Element {
+    rsx! {
+        div {
+            class: "bg-foreground/[0.06] relative flex h-28 w-24 items-end overflow-hidden rounded-xl p-1",
+            span {
+                class: "bg-card hairline-ring ring-border flex w-full flex-col items-center gap-2 rounded-lg p-2",
+                span {
+                    class: "bg-foreground/20 block h-1 w-6 rounded-full",
+                }
+                span {
+                    class: "flex w-full flex-col gap-1.5",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-10 rounded-full",
+                    }
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-14 rounded-full",
+                    }
+                }
+                span {
+                    class: "bg-primary block h-4 w-full rounded-md",
+                }
+            }
+        }
+    }
+}
+
+fn editor_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-36 flex-col items-start gap-1.5",
+            div { class: cn(&[RAISED, "flex items-center gap-1.5 px-1.5 py-1"]),
+                span { class: "bg-foreground/40 block h-2.5 w-1 rounded-full" }
+                span { class: "bg-foreground/25 block h-2.5 w-0.5 rotate-12 rounded-full" }
+                span { class: "bg-primary block size-2.5 rounded-[3px]" }
+            }
+            StrongLine { class: "w-20" }
+            div { class: "flex items-center gap-1",
+                Line { class: "w-8" }
+                span { class: "bg-primary/25 block h-2.5 w-14 rounded-[2px]" }
+                Line { class: "w-6" }
+            }
+            Line { class: "w-28" }
+            Line { class: "w-16" }
+        }
+    }
+}
+
+fn emoji_picker_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-32 flex-col gap-2 p-2"]),
+            div { class: "bg-foreground/[0.05] flex h-5 items-center gap-1 rounded-md px-1.5",
+                SearchIcon { class: "text-muted-foreground size-3" }
+                Line { class: "w-10" }
+            }
+            div { class: "grid grid-cols-5 justify-items-center gap-1.5",
+                Orb { color: "var(--series-1)" }
+                Orb { color: "var(--series-2)" }
+                Orb { color: "var(--series-3)" }
+                Orb { color: "var(--series-4)" }
+                Orb { color: "var(--series-5)" }
+                Orb { color: "var(--series-3)" }
+                Orb { color: "var(--series-5)" }
+                Orb { color: "var(--series-1)" }
+                Orb { color: "var(--series-4)" }
+                Orb { color: "var(--series-2)" }
+            }
+        }
+    }
+}
+
+fn gantt_thumb() -> Element {
+    rsx! {
+        div {
+            class: "bg-card hairline-ring ring-border relative flex h-24 w-40 flex-col justify-center gap-2 overflow-hidden rounded-lg px-2",
+            span {
+                class: "bg-primary absolute inset-y-0 start-20 block w-px",
+            }
+            span {
+                style: "background:color-mix(in oklab, var(--series-4) 45%, var(--card))",
+                class: "relative block h-3 w-14 rounded-sm",
+            }
+            span {
+                style: "background:color-mix(in oklab, var(--series-1) 45%, var(--card))",
+                class: "relative block h-3 ms-8 w-16 rounded-sm",
+            }
+            span {
+                style: "background:color-mix(in oklab, var(--series-2) 45%, var(--card))",
+                class: "relative block h-3 ms-18 w-12 rounded-sm",
+            }
+            span {
+                style: "background:var(--series-2)",
+                class: "relative ms-30 block size-2.5 rotate-45 rounded-[2px]",
+            }
+        }
+    }
+}
+
+fn kanban_thumb() -> Element {
+    rsx! {
+        div {
+            class: "flex h-24 w-40 items-stretch gap-1.5",
+            span {
+                class: "bg-foreground/[0.04] flex flex-1 flex-col gap-1 rounded-md p-1",
+                span {
+                    class: "flex items-center gap-1 px-0.5",
+                    span {
+                        style: "background:var(--series-3)",
+                        class: "block size-1.5 shrink-0 rounded-full",
+                    }
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-5 rounded-full",
+                    }
+                }
+                span {
+                    class: "bg-card hairline-ring ring-border flex flex-col gap-1 rounded-md p-1.5",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-6 rounded-full",
+                    }
+                }
+                span {
+                    class: "bg-card hairline-ring ring-border flex flex-col gap-1 rounded-md p-1.5",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-5 rounded-full",
+                    }
+                }
+            }
+            span {
+                class: "bg-primary/10 relative flex flex-1 flex-col gap-1 rounded-md p-1",
+                span {
+                    class: "flex items-center gap-1 px-0.5",
+                    span {
+                        style: "background:var(--series-1)",
+                        class: "block size-1.5 shrink-0 rounded-full",
+                    }
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-5 rounded-full",
+                    }
+                }
+                span {
+                    class: "bg-card hairline-ring ring-border flex flex-col gap-1 rounded-md p-1.5",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-6 rounded-full",
+                    }
+                }
+                span {
+                    class: "surface-raised flex w-11 -rotate-3 rounded-md p-1.5",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-7 rounded-full",
+                    }
+                }
+            }
+            span {
+                class: "bg-foreground/[0.04] flex flex-1 flex-col gap-1 rounded-md p-1",
+                span {
+                    class: "flex items-center gap-1 px-0.5",
+                    span {
+                        style: "background:var(--series-2)",
+                        class: "block size-1.5 shrink-0 rounded-full",
+                    }
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-5 rounded-full",
+                    }
+                }
+                span {
+                    class: "bg-card hairline-ring ring-border flex flex-col gap-1 rounded-md p-1.5",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-5 rounded-full",
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn menubar_thumb() -> Element {
+    rsx! {
+        div {
+            class: "flex w-36 flex-col gap-1.5",
+            span {
+                class: "bg-card hairline-ring ring-border flex h-7 items-center gap-1 rounded-lg px-1.5",
+                span {
+                    class: "bg-foreground/[0.08] flex h-4 items-center rounded-sm px-1.5",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-5 rounded-full",
+                    }
+                }
+                span {
+                    class: "flex px-1.5",
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-5 rounded-full",
+                    }
+                }
+                span {
+                    class: "flex px-1.5",
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-5 rounded-full",
+                    }
+                }
+            }
+            span {
+                class: "surface-raised flex w-20 flex-col gap-2 rounded-lg p-2",
+                span {
+                    class: "flex justify-between",
+                    span {
+                        class: "bg-foreground/25 block h-1.5 w-8 rounded-full",
+                    }
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-3 rounded-full",
+                    }
+                }
+                span {
+                    class: "flex justify-between",
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-10 rounded-full",
+                    }
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-3 rounded-full",
+                    }
+                }
+                span {
+                    class: "flex justify-between",
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-7 rounded-full",
+                    }
+                    span {
+                        class: "bg-foreground/10 block h-1.5 w-3 rounded-full",
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn notes_thumb() -> Element {
+    rsx! {
+        div { class: "flex items-start gap-2",
+            div { class: cn(&[RAISED, "flex h-16 w-16 flex-col gap-1.5 p-2 -rotate-3"]),
+                StrongLine { class: "w-8" }
+                Line { class: "w-10" }
+                Line { class: "w-7" }
+            }
+            div { class: cn(&[RAISED, "mt-2 flex h-16 w-16 flex-col gap-1.5 p-2 rotate-2"]),
+                StrongLine { class: "w-6" }
+                div { class: "flex items-center gap-1",
+                    MiniCheck { checked: true }
+                    Line { class: "w-6" }
+                }
+                div { class: "flex items-center gap-1",
+                    MiniCheck { checked: false }
+                    Line { class: "w-7" }
+                }
+            }
+        }
+    }
+}
+
+fn number_field_thumb() -> Element {
+    rsx! {
+        div {
+            class: "bg-card hairline-ring ring-border flex h-9 w-32 items-center rounded-lg",
+            span {
+                class: "hairline-r border-border flex h-full w-8 items-center justify-center",
+                span {
+                    class: "bg-foreground/50 block h-px w-2.5",
+                }
+            }
+            span {
+                class: "flex-1 text-center text-sm font-medium tabular-nums",
+                "24"
+            }
+            span {
+                class: "hairline-l border-border relative flex h-full w-8 items-center justify-center",
+                span {
+                    class: "bg-foreground/50 absolute block h-px w-2.5",
+                }
+                span {
+                    class: "bg-foreground/50 absolute block h-2.5 w-px",
+                }
+            }
+        }
+    }
+}
+
+fn payment_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-36 flex-col gap-2",
+            div { class: "bg-primary flex h-18 flex-col justify-between rounded-lg p-2.5",
+                span { class: "block h-3 w-4 rounded-[3px] bg-white/30" }
+                div { class: "flex gap-1.5",
+                    span { class: "block h-1.5 w-5 rounded-full bg-white/50" }
+                    span { class: "block h-1.5 w-5 rounded-full bg-white/50" }
+                    span { class: "block h-1.5 w-5 rounded-full bg-white/50" }
+                    span { class: "block h-1.5 w-5 rounded-full bg-white/80" }
+                }
+            }
+            div { class: "grid grid-cols-2 gap-2",
+                div { class: FIELD,
+                    Line { class: "w-8" }
+                }
+                div { class: FIELD,
+                    Line { class: "w-5" }
+                }
+            }
+        }
+    }
+}
+
+fn phone_input_thumb() -> Element {
+    rsx! {
+        div {
+            class: "bg-card hairline-ring ring-border flex h-9 w-36 items-center gap-2 rounded-lg px-2.5",
+            span {
+                class: "bg-foreground/[0.06] text-muted-foreground rounded-sm px-1 text-xs tabular-nums",
+                "+33"
+            }
+            span {
+                class: "text-xs font-medium tabular-nums",
+                "6 12 34"
+            }
+            span {
+                class: "bg-primary block h-3.5 w-px",
+            }
+        }
+    }
+}
+
+fn query_builder_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-40 flex-col gap-1.5",
+            div { class: "flex items-center gap-1.5",
+                span {
+                    class: "bg-primary/12 text-primary-ink flex h-4 items-center rounded-full px-1.5",
+                    StrongLine { class: "w-4" }
+                }
+                Line { class: "w-14" }
+            }
+            div { class: "border-border ml-2 flex flex-col gap-1.5 border-l pl-2.5",
+                div { class: cn(&[RAISED, "flex h-5 items-center gap-1.5 rounded-md px-1.5"]),
+                    StrongLine { class: "w-7" }
+                    Line { class: "w-4" }
+                    StrongLine { class: "w-9" }
+                }
+                div { class: cn(&[RAISED, "flex h-5 items-center gap-1.5 rounded-md px-1.5"]),
+                    StrongLine { class: "w-9" }
+                    Line { class: "w-4" }
+                    StrongLine { class: "w-5" }
+                }
+            }
+        }
+    }
+}
+
+fn questionnaire_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-36 flex-col gap-2 p-3"]),
+            div { class: "bg-foreground/10 h-1 w-full overflow-hidden rounded-full",
+                span { class: "bg-primary block h-full w-3/5 rounded-full" }
+            }
+            StrongLine { class: "w-20" }
+            div {
+                class: "bg-primary/12 ring-primary flex h-5 items-center gap-1.5 rounded-md px-1.5 ring-1",
+                MiniCheck { checked: true }
+                StrongLine { class: "w-12" }
+            }
+            div {
+                class: "hairline-ring ring-border flex h-5 items-center gap-1.5 rounded-md px-1.5",
+                MiniCheck { checked: false }
+                Line { class: "w-14" }
+            }
+        }
+    }
+}
+
+fn rating_thumb() -> Element {
+    rsx! {
+        div {
+            class: "bg-card hairline-ring ring-border flex flex-col items-center gap-2.5 rounded-xl px-4 py-3",
+            span {
+                class: "flex gap-1",
+                svg {
+                    "viewBox": "0 0 16 16",
+                    "fill": "currentColor",
+                    class: "size-5 text-primary",
+                    path { "d": "M8 1.6l2 4.2 4.6.6-3.4 3.1.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.4 6 5.8z" }
+                }
+                svg {
+                    "viewBox": "0 0 16 16",
+                    "fill": "currentColor",
+                    class: "size-5 text-primary",
+                    path { "d": "M8 1.6l2 4.2 4.6.6-3.4 3.1.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.4 6 5.8z" }
+                }
+                svg {
+                    "viewBox": "0 0 16 16",
+                    "fill": "currentColor",
+                    class: "size-5 text-primary",
+                    path { "d": "M8 1.6l2 4.2 4.6.6-3.4 3.1.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.4 6 5.8z" }
+                }
+                svg {
+                    "viewBox": "0 0 16 16",
+                    "fill": "currentColor",
+                    class: "size-5 text-primary",
+                    path { "d": "M8 1.6l2 4.2 4.6.6-3.4 3.1.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.4 6 5.8z" }
+                }
+                svg {
+                    "viewBox": "0 0 16 16",
+                    "fill": "currentColor",
+                    class: "size-5 text-foreground/15",
+                    path { "d": "M8 1.6l2 4.2 4.6.6-3.4 3.1.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.4 6 5.8z" }
+                }
+            }
+            span {
+                class: "bg-foreground/10 block h-1.5 w-16 rounded-full",
+            }
+        }
+    }
+}
+
+fn resizable_thumb() -> Element {
+    rsx! {
+        div {
+            class: "bg-card hairline-ring ring-border flex h-24 w-36 overflow-hidden rounded-lg",
+            span {
+                class: "flex w-12 flex-col gap-1.5 p-2",
+                span {
+                    class: "bg-foreground/25 block h-1.5 w-6 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-8 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-5 rounded-full",
+                }
+            }
+            span {
+                class: "bg-primary relative flex w-px items-center justify-center",
+                span {
+                    class: "bg-card hairline-ring ring-primary absolute block h-5 w-1.5 rounded-full",
+                }
+            }
+            span {
+                class: "bg-foreground/[0.03] flex flex-1 flex-col gap-1.5 p-2",
+                span {
+                    class: "bg-foreground/25 block h-1.5 w-12 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-16 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-14 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-9 rounded-full",
+                }
+            }
+        }
+    }
+}
+
+fn scrollspy_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-40 gap-4",
+            div { class: "border-border flex flex-col gap-2.5 border-l pl-2.5",
+                Line { class: "w-8" }
+                span { class: "bg-primary -ml-3 block h-2 w-0.5 rounded-full" }
+                Line { class: "w-9" }
+                Line { class: "w-6" }
+            }
+            div { class: "flex flex-1 flex-col gap-2",
+                StrongLine { class: "w-14" }
+                Line { class: "w-full" }
+                Line { class: "w-16" }
+                StrongLine { class: "mt-1 w-10" }
+                Line { class: "w-full" }
+                Line { class: "w-12" }
+            }
+        }
+    }
+}
+
+fn sidebar_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex h-24 w-40 overflow-hidden"]),
+            div { class: "bg-foreground/[0.04] flex w-14 flex-col gap-1.5 p-2",
+                span { class: "chip-3d mb-1 block size-3.5 rounded-[4px] [--chip:var(--primary)]" }
+                span { class: "bg-foreground/[0.08] -mx-1 flex h-3.5 items-center rounded-[4px] px-1",
+                    StrongLine { class: "w-7" }
+                }
+                Line { class: "w-8" }
+                Line { class: "w-6" }
+                span { class: "mt-auto flex items-center gap-1",
+                    span { class: "bg-foreground/15 block size-3 rounded-full" }
+                    Line { class: "w-5" }
+                }
+            }
+            div { class: "flex flex-1 flex-col gap-2 p-2.5",
+                StrongLine { class: "w-10" }
+                Line { class: "w-full" }
+                Line { class: "w-14" }
+                Line { class: "w-16" }
+            }
+        }
+    }
+}
+
+fn signature_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-32 flex-col gap-2",
+            svg { "viewBox": "0 0 120 40", fill: "none", class: "text-foreground/70 border-foreground/15 w-full border-b",
+                path { d: "M6 30C14 6 24 2 22 18S10 36 18 30 34 12 38 16 32 32 42 26 54 14 56 20 58 32 70 24 84 16 114 22", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }
+            }
+            div { class: "flex items-center justify-between",
+                Line { class: "w-14" }
+                span { class: cn(&[PRIMARY_PILL, "w-10"]) }
+            }
+        }
+    }
+}
+
+fn sortable_thumb() -> Element {
+    rsx! {
+        div {
+            class: "flex w-32 flex-col gap-1.5",
+            span {
+                class: "bg-card hairline-ring ring-border flex h-7 items-center gap-2 rounded-md px-2",
+                span {
+                    style: "background:var(--series-1)",
+                    class: "block size-2 shrink-0 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-14 rounded-full",
+                }
+            }
+            span {
+                class: "surface-raised flex h-7 translate-x-2 -rotate-2 items-center gap-2 rounded-md px-2",
+                span {
+                    style: "background:var(--series-2)",
+                    class: "block size-2 shrink-0 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/25 block h-1.5 w-16 rounded-full",
+                }
+            }
+            span {
+                class: "bg-card hairline-ring ring-border flex h-7 items-center gap-2 rounded-md px-2",
+                span {
+                    style: "background:var(--series-4)",
+                    class: "block size-2 shrink-0 rounded-full",
+                }
+                span {
+                    class: "bg-foreground/10 block h-1.5 w-12 rounded-full",
+                }
+            }
+        }
+    }
+}
+
+fn tags_input_thumb() -> Element {
+    rsx! {
+        div {
+            class: "bg-card hairline-ring ring-border flex w-36 flex-wrap items-center gap-1 rounded-lg p-2",
+            span {
+                class: "bg-foreground/[0.06] flex h-5 items-center rounded-sm px-1.5",
+                span {
+                    class: "bg-foreground/25 block h-1.5 w-8 rounded-full",
+                }
+            }
+            span {
+                class: "bg-foreground/[0.06] flex h-5 items-center rounded-sm px-1.5",
+                span {
+                    class: "bg-foreground/25 block h-1.5 w-5 rounded-full",
+                }
+            }
+            span {
+                class: "bg-foreground/[0.06] flex h-5 items-center rounded-sm px-1.5",
+                span {
+                    class: "bg-foreground/25 block h-1.5 w-10 rounded-full",
+                }
+            }
+            span {
+                class: "bg-primary block h-3.5 w-px",
+            }
+        }
+    }
+}
+
+fn time_picker_thumb() -> Element {
+    rsx! {
+        div {
+            class: "surface-raised relative flex h-24 w-24 items-center justify-center gap-3 rounded-xl text-xs tabular-nums",
+            span {
+                class: "bg-foreground/[0.06] absolute inset-x-1.5 block h-6 rounded-md",
+            }
+            span {
+                class: "relative flex flex-col items-center gap-2",
+                span {
+                    class: "text-muted-foreground/60",
+                    "08"
+                }
+                span {
+                    class: "font-medium",
+                    "09"
+                }
+                span {
+                    class: "text-muted-foreground/60",
+                    "10"
+                }
+            }
+            span {
+                class: "relative flex flex-col items-center gap-2",
+                span {
+                    class: "text-muted-foreground/60",
+                    "15"
+                }
+                span {
+                    class: "font-medium",
+                    "30"
+                }
+                span {
+                    class: "text-muted-foreground/60",
+                    "45"
+                }
+            }
+        }
+    }
+}
+
+fn tour_thumb() -> Element {
+    rsx! {
+        div { class: "relative h-24 w-40",
+            div { class: cn(&[RAISED, "absolute inset-x-0 top-0 flex h-16 gap-2 p-2 opacity-60"]),
+                Line { class: "w-8" }
+                Line { class: "w-12" }
+            }
+            span {
+                class: "bg-card ring-primary absolute top-1.5 right-2 flex h-5 w-10 items-center justify-center rounded-md ring-2",
+                StrongLine { class: "w-6" }
+            }
+            div { class: cn(&[RAISED, "absolute right-2 bottom-0 flex w-24 flex-col gap-1.5 p-2"]),
+                StrongLine { class: "w-12" }
+                Line { class: "w-full" }
+                div { class: "flex items-center justify-between",
+                    div { class: "flex gap-0.5",
+                        span { class: "bg-primary block size-1 rounded-full" }
+                        span { class: "bg-foreground/20 block size-1 rounded-full" }
+                        span { class: "bg-foreground/20 block size-1 rounded-full" }
+                    }
+                    span { class: "bg-primary block h-2.5 w-6 rounded-xs" }
+                }
+            }
+        }
+    }
+}
+
+fn trace_thumb() -> Element {
+    rsx! {
+        div { class: "flex w-40 flex-col gap-2",
+            div { class: "flex items-center gap-2",
+                Line { class: "w-8" }
+                span { class: "block h-2.5 w-28 rounded-xs", style: series_fill(1) }
+            }
+            div { class: "flex items-center gap-2",
+                Line { class: "w-8" }
+                span { class: "ml-1 block h-2.5 w-10 rounded-xs", style: series_fill(2) }
+            }
+            div { class: "flex items-center gap-2",
+                Line { class: "w-8" }
+                span { class: "ml-9 block h-2.5 w-14 rounded-xs", style: series_fill(3) }
+            }
+            div { class: "flex items-center gap-2",
+                Line { class: "w-8" }
+                span { class: "ml-23 block h-2.5 w-5 rounded-xs", style: series_fill(4) }
+            }
+        }
+    }
+}
+
+const TRADING_CANDLES: [&str; 7] = [
+    "border-success bg-card block w-2 rounded-[2px] border-[1.5px] h-5 mb-3",
+    "bg-destructive block w-2 rounded-[2px] h-7 mb-2",
+    "border-success bg-card block w-2 rounded-[2px] border-[1.5px] h-4 mb-5",
+    "border-success bg-card block w-2 rounded-[2px] border-[1.5px] h-8 mb-4",
+    "bg-destructive block w-2 rounded-[2px] h-5 mb-7",
+    "border-success bg-card block w-2 rounded-[2px] border-[1.5px] h-9 mb-6",
+    "border-success bg-card block w-2 rounded-[2px] border-[1.5px] h-6 mb-9",
+];
+
+fn trading_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "relative flex w-36 flex-col gap-2 rounded-xl p-3"]),
+            div { class: "flex items-center justify-between",
+                StrongLine { class: "w-10" }
+                span { class: "bg-success/15 block h-3 w-7 rounded-[4px]" }
+            }
+            div { class: "relative flex h-16 items-end justify-between",
+                for candle in TRADING_CANDLES {
+                    span { key: "{candle}", class: candle }
+                }
+                span { class: "border-primary/60 absolute inset-x-0 top-4 border-t border-dashed" }
+            }
+        }
+    }
+}
+
+fn user_menu_thumb() -> Element {
+    rsx! {
+        div { class: "flex flex-col items-start gap-1.5",
+            div { class: cn(&[RAISED, "flex w-36 items-center gap-2 p-1.5"]),
+                Avatar { seed: "Naomi Adler", class: "size-5" }
+                span { class: "flex flex-1 flex-col gap-1",
+                    StrongLine { class: "w-12" }
+                    Line { class: "w-8" }
+                }
+                ChevronsUpDownIcon { class: "text-muted-foreground size-3" }
+            }
+            div { class: cn(&[RAISED, "flex w-36 flex-col gap-1 p-1"]),
+                div { class: "bg-foreground/5 flex h-4 items-center justify-between rounded-[4px] px-1.5",
+                    Line { class: "w-12" }
+                    span { class: "bg-success block size-1.5 rounded-full" }
+                }
+                div { class: "flex h-4 items-center px-1.5",
+                    Line { class: "w-16" }
+                }
+                div { class: "flex h-4 items-center px-1.5",
+                    Line { class: "w-9" }
+                }
+            }
+        }
+    }
+}
+
+fn video_player_thumb() -> Element {
+    rsx! {
+        div { class: "surface-raised flex w-36 flex-col gap-2 rounded-lg p-1.5",
+            div { class: "relative h-16 overflow-hidden rounded-md",
+                MeshTile { seed: "first-ferry", class: "size-full rounded-md" }
+                span { class: "bg-card absolute top-1/2 left-1/2 block size-6 -translate-x-1/2 -translate-y-1/2 rounded-full" }
+            }
+            div { class: "flex h-1 gap-0.5",
+                span { class: "bg-primary block w-10 rounded-full" }
+                span { class: "bg-foreground/15 block flex-1 rounded-full" }
+                span { class: "bg-foreground/15 block w-6 rounded-full" }
+            }
+            div { class: "flex items-center justify-between",
+                StrongLine { class: "w-12" }
+                Line { class: "w-6" }
+            }
+        }
+    }
+}
+
+fn workspace_switcher_thumb() -> Element {
+    rsx! {
+        div { class: cn(&[RAISED, "flex w-36 flex-col gap-1 p-1"]),
+            div { class: "bg-foreground/5 flex h-6 items-center gap-2 rounded-[5px] px-1.5",
+                MeshTile { seed: "Halden", class: "size-4 rounded-[4px]" }
+                StrongLine { class: "w-12" }
+                span { class: "text-foreground ms-auto [&_svg]:size-3",
+                    CheckIcon {}
+                }
+            }
+            div { class: "flex h-6 items-center gap-2 px-1.5",
+                MeshTile { seed: "Harbor Freight Co", class: "size-4 rounded-[4px]" }
+                Line { class: "w-16" }
+            }
+            div { class: "flex h-6 items-center gap-2 px-1.5",
+                MeshTile { seed: "Side projects", class: "size-4 rounded-[4px]" }
+                Line { class: "w-10" }
+            }
+        }
+    }
+}
+
 fn thumbnail_of(slug: &str) -> Option<fn() -> Element> {
     let thumbnail = match slug {
+        "ai-studio" => ai_studio_thumb,
+        "assistant" => assistant_thumb,
+        "audio-player" => audio_player_thumb,
+        "auth-kit" => auth_kit_thumb,
+        "avatar-generator" => avatar_generator_thumb,
+        "carousel" => carousel_thumb,
+        "cascader" => cascader_thumb,
+        "color-picker" => color_picker_thumb,
+        "command-palette" => command_palette_thumb,
+        "context-menu" => context_menu_thumb,
+        "crypto" => crypto_thumb,
+        "data-grid" => data_grid_thumb,
+        "diff-viewer" => diff_viewer_thumb,
+        "dock" => dock_thumb,
+        "drawer" => drawer_thumb,
+        "editor" => editor_thumb,
+        "emoji-picker" => emoji_picker_thumb,
+        "gantt" => gantt_thumb,
+        "kanban" => kanban_thumb,
+        "menubar" => menubar_thumb,
+        "notes" => notes_thumb,
+        "number-field" => number_field_thumb,
+        "payment" => payment_thumb,
+        "phone-input" => phone_input_thumb,
+        "query-builder" => query_builder_thumb,
+        "questionnaire" => questionnaire_thumb,
+        "rating" => rating_thumb,
+        "resizable" => resizable_thumb,
+        "scrollspy" => scrollspy_thumb,
+        "sidebar" => sidebar_thumb,
+        "signature" => signature_thumb,
+        "sortable" => sortable_thumb,
+        "tags-input" => tags_input_thumb,
+        "time-picker" => time_picker_thumb,
+        "tour" => tour_thumb,
+        "trace" => trace_thumb,
+        "trading" => trading_thumb,
+        "user-menu" => user_menu_thumb,
+        "video-player" => video_player_thumb,
+        "workspace-switcher" => workspace_switcher_thumb,
         "accordion" => accordion_thumb,
         "activity" => activity_thumb,
         "agent" => agent_thumb,
