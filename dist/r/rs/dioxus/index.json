@@ -73635,7 +73635,7 @@
           "path": "registry/dioxus/ui/audio_player.rs",
           "type": "registry:ui",
           "target": "src/components/ui/audio_player.rs",
-          "sha256": "a8fc78bc6fd56966382199bb74702fa75fa2c96a1cd062a36cfa4104631c0e36"
+          "sha256": "8d5291f2072d234952d5b8c3efa06aeaa98eef853c4e83b3a76d2666eb1cc6a7"
         }
       ],
       "categories": [
