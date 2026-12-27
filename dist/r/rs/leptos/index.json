@@ -71704,7 +71704,7 @@
           "path": "registry/leptos/components/time_picker/time_picker_02.rs",
           "type": "registry:component",
           "target": "src/components/time_picker/time_picker_02.rs",
-          "sha256": "6d73c685e6926418670031d3a4391426c8460a1c1b620842d153ae86fbff2dcd"
+          "sha256": "25fd5bf132660773fc7d4e64aa24bc2818cc4e87af01878a9917842c9f5a7f06"
         }
       ],
       "categories": [
@@ -72834,7 +72834,7 @@
           "path": "registry/leptos/components/trading/trading_13.rs",
           "type": "registry:component",
           "target": "src/components/trading/trading_13.rs",
-          "sha256": "9745ccb987afd8cbb57d42c3d5397c3312e11dbcfa5a5eeb492356fd2c45783f"
+          "sha256": "d7de9be3307ac921f3d158de0036cf3b6824513fe715133ec6f3288e3f9f0971"
         },
         {
           "path": "registry/leptos/components/trading/parts/market.rs",

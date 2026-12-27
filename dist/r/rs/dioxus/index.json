@@ -71736,7 +71736,7 @@
           "path": "registry/dioxus/components/time_picker/time_picker_02.rs",
           "type": "registry:component",
           "target": "src/components/time_picker/time_picker_02.rs",
-          "sha256": "016949d22779fe7a490baf7379272b2cb73d9a67f0ebfff1c49d944d0cde78d0"
+          "sha256": "c4462a8c76edc1bb86575544da93b2f228545211e3b765748e00bb293375c82b"
         }
       ],
       "categories": [
@@ -72866,7 +72866,7 @@
           "path": "registry/dioxus/components/trading/trading_13.rs",
           "type": "registry:component",
           "target": "src/components/trading/trading_13.rs",
-          "sha256": "dc93bae5b9351183386f2836197a9e2f19fb0414b4124f3a31fd081ba8dd9929"
+          "sha256": "11709ed3c845d57fa6b7b5c7ff26ef8bfd642cdc3b60879a2f45991726de61ec"
         },
         {
           "path": "registry/dioxus/components/trading/parts/market.rs",
