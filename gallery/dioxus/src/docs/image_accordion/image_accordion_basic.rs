@@ -14,7 +14,7 @@ const STOPS: [Stop; 5] = [
     Stop {
         id: "harbour",
         src: "/images/scenes/scene-01.svg",
-        alt: "A bright sun over the bay",
+        alt: "The bay in daylight",
         title: "The harbour",
         description: "Day 1, ferry at 08:30",
     },

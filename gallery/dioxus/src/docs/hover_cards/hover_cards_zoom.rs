@@ -17,14 +17,14 @@ const ARTICLES: [Article; 2] = [
         description: "How the Fernhill team keeps goals in one living page",
         reading_time: "6 min read",
         image_src: "/images/scenes/scene-02.svg",
-        image_alt: "Flat illustration of teal hills under an orange sun",
+        image_alt: "Green hills in daylight",
     },
     Article {
         title: "What we learned shipping weekly for a year",
         description: "Small releases, fewer surprises and a calmer on-call",
         reading_time: "9 min read",
         image_src: "/images/scenes/scene-06.svg",
-        image_alt: "Flat illustration of olive hills under a yellow sun",
+        image_alt: "Low dunes at dusk",
     },
 ];
 

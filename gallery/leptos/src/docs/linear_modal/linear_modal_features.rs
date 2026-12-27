@@ -25,7 +25,7 @@ fn features() -> Vec<LinearModalFeature> {
             description: "A cycle collects the work your team commits to for the next two weeks. What is not finished rolls into the next one, so nothing is lost and the board starts clean.".to_string(),
             image: LinearModalImage {
                 src: "/images/scenes/scene-01.svg".to_string(),
-                alt: "Flat illustration of indigo hills under a yellow sun".to_string(),
+                alt: "Hills beside a wide bay".to_string(),
             },
             points: vec![
                 point_of("Automatic roll-over", "Unfinished issues move to the next cycle at midnight", HistoryIcon),
@@ -39,7 +39,7 @@ fn features() -> Vec<LinearModalFeature> {
             description: "Bug reports, requests from support and ideas from the team land in one queue. Someone on rotation accepts, merges or declines each one before it reaches a cycle.".to_string(),
             image: LinearModalImage {
                 src: "/images/scenes/scene-03.svg".to_string(),
-                alt: "Flat illustration of warm hills under a coral sun".to_string(),
+                alt: "A high ridge under a clear sky".to_string(),
             },
             points: vec![
                 point_of("Shared queue", "Reports from every channel arrive in the same list", InboxIcon),
@@ -54,7 +54,7 @@ fn features() -> Vec<LinearModalFeature> {
             description: "Line up projects by quarter and see which ones share people. Dragging a project changes its dates everywhere it appears.".to_string(),
             image: LinearModalImage {
                 src: "/images/scenes/scene-05.svg".to_string(),
-                alt: "Flat illustration of pink hills under a soft sun".to_string(),
+                alt: "Layered hills in the evening".to_string(),
             },
             points: vec![
                 point_of("Shared people", "Spot two projects that count on the same designer", UsersIcon),
@@ -68,7 +68,7 @@ fn features() -> Vec<LinearModalFeature> {
             description: "Ask how long bugs stay open or how much of each cycle goes to unplanned work. Every chart can be filtered and saved to a team page.".to_string(),
             image: LinearModalImage {
                 src: "/images/scenes/scene-08.svg".to_string(),
-                alt: "Flat illustration of blue hills under a yellow sun".to_string(),
+                alt: "Blue hills above the water".to_string(),
             },
             points: vec![
                 point_of("Cycle time", "From started to done, by team and by label", ChartLineIcon),

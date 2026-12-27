@@ -15,7 +15,7 @@ const SLIDES: [Slide; 4] = [
     Slide {
         title: "Day 1, the harbour",
         src: "/images/scenes/scene-01.svg",
-        alt: "A bright sun over the bay",
+        alt: "The bay in daylight",
     },
     Slide {
         title: "Day 2, meadow road",

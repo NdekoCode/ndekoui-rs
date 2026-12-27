@@ -7,7 +7,7 @@ use crate::components::core::hover_cards::{HoverEffect, HoverEffectCard, HoverEf
 pub fn HoverCardsTilt() -> Element {
     let image = HoverEffectCardImage {
         src: "/images/scenes/scene-07.svg".to_string(),
-        alt: "Flat illustration of dark hills under the moon at night".to_string(),
+        alt: "A full moon over a dark ridge".to_string(),
     };
     let meta = rsx! {
         CompassIcon { class: "size-3.5" }

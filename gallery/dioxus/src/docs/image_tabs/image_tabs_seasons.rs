@@ -26,7 +26,7 @@ const SEASONS: [Season; 4] = [
         title: "Summer",
         meta: "June to August, all 22 trails open",
         src: "/images/scenes/scene-01.svg",
-        alt: "A bright sun over the bay",
+        alt: "The bay in daylight",
     },
     Season {
         value: "autumn",

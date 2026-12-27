@@ -19,7 +19,7 @@ const PROJECTS: [Project; 2] = [
         open_tasks: 14,
         due: "Due 18 Nov",
         image_src: "/images/scenes/scene-01.svg",
-        image_alt: "Flat illustration of indigo hills under a yellow sun",
+        image_alt: "Hills beside a wide bay",
     },
     Project {
         title: "Billing migration",
@@ -27,7 +27,7 @@ const PROJECTS: [Project; 2] = [
         open_tasks: 1,
         due: "Due 2 Dec",
         image_src: "/images/scenes/scene-07.svg",
-        image_alt: "Flat illustration of dark hills under the moon at night",
+        image_alt: "A full moon over a dark ridge",
     },
 ];
 

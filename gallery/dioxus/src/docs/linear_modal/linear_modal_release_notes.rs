@@ -11,7 +11,7 @@ fn releases() -> Vec<LinearModalFeature> {
             description: "Issues you write on a train or a plane are kept on your device and sent when the connection comes back. A small mark on the issue shows it is still waiting.".to_string(),
             image: LinearModalImage {
                 src: "/images/scenes/scene-07.svg".to_string(),
-                alt: "Flat illustration of dark hills under the moon at night".to_string(),
+                alt: "A full moon over a dark ridge".to_string(),
             },
             points: Vec::new(),
         },
@@ -22,7 +22,7 @@ fn releases() -> Vec<LinearModalFeature> {
             description: "Search now starts with the issues you opened last and narrows as you type, even in the largest workspaces.".to_string(),
             image: LinearModalImage {
                 src: "/images/scenes/scene-04.svg".to_string(),
-                alt: "Flat illustration of grey blue hills under a pale sun".to_string(),
+                alt: "A pale valley between hills".to_string(),
             },
             points: Vec::new(),
         },

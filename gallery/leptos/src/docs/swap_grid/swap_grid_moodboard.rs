@@ -14,25 +14,25 @@ const SCENES: [Scene; 4] = [
         id: "dawn",
         name: "Dawn",
         src: "/images/scenes/scene-03.svg",
-        alt: "Flat illustration of warm hills under a coral sun",
+        alt: "A high ridge under a clear sky",
     },
     Scene {
         id: "meadow",
         name: "Meadow",
         src: "/images/scenes/scene-06.svg",
-        alt: "Flat illustration of olive hills under a yellow sun",
+        alt: "Low dunes at dusk",
     },
     Scene {
         id: "mist",
         name: "Mist",
         src: "/images/scenes/scene-04.svg",
-        alt: "Flat illustration of grey blue hills under a pale sun",
+        alt: "A pale valley between hills",
     },
     Scene {
         id: "night",
         name: "Night",
         src: "/images/scenes/scene-07.svg",
-        alt: "Flat illustration of dark hills under the moon at night",
+        alt: "A full moon over a dark ridge",
     },
 ];
 
