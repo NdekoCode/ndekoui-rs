@@ -31507,7 +31507,7 @@
           "path": "registry/leptos/components/review/review_01.rs",
           "type": "registry:component",
           "target": "src/components/review/review_01.rs",
-          "sha256": "c42e86c855ad44eebf4422a68416afe6112b9cf96a11a2c2faa525373b17e97b"
+          "sha256": "162a0f9b1f5341399300422e30b2acf58dea763fc08b288186652a7b4ce3e010"
         }
       ],
       "categories": [
@@ -51298,13 +51298,13 @@
           "path": "registry/leptos/blocks/team/team_01/member_card.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/member_card.rs",
-          "sha256": "6f47e02733181ec61a7de3bf854809888f3734d2c3ec57eda6bec0d6a7c9ee1b"
+          "sha256": "5fdbe411c3f8a6b7b45bbcf70d4805d5aed17e067341bed16737192afebd7331"
         },
         {
           "path": "registry/leptos/blocks/team/team_01/member_parts.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/member_parts.rs",
-          "sha256": "10c017851a2ca7f9942fac3e902225213b2f22389501fa69beb94bb25eeb198f"
+          "sha256": "7d7b066446039874aecb843ea18f154486fbfb76fc37b9517503f4a9486bd390"
         },
         {
           "path": "registry/leptos/blocks/team/team_01/estimate_field.rs",
@@ -51316,7 +51316,7 @@
           "path": "registry/leptos/blocks/team/team_01/invitation_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/invitation_row.rs",
-          "sha256": "f7a2f69922e3eb1f496ac3096d4b17ef3213d5d865af0fdec40608931d0cd358"
+          "sha256": "12b553896397a6f415981e7bf3b9617863fdea6829ff5889c5f4f0aedaedb509"
         },
         {
           "path": "registry/leptos/blocks/team/team_01/invite_popover.rs",
@@ -55167,13 +55167,13 @@
           "path": "registry/leptos/templates/team_workspace/application_01/member_card.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/member_card.rs",
-          "sha256": "e2f012efb9b4db3f1c80bd1c7206053f066410f2e2cf37cafa38b42dda6542b6"
+          "sha256": "d17261f4b7fba93c524c235166b25b99599522a52deac732dbbb9c536533f3b3"
         },
         {
           "path": "registry/leptos/templates/team_workspace/application_01/member_parts.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/member_parts.rs",
-          "sha256": "dccdd52c5f5770659172919a558e05a5ef401d5957ece655906f812c3c2abdfd"
+          "sha256": "c599b578b32bda8c496be54d4c0e2e9443873d830a114bee4d0fcba620e27663"
         },
         {
           "path": "registry/leptos/templates/team_workspace/application_01/estimate_field.rs",
@@ -55185,7 +55185,7 @@
           "path": "registry/leptos/templates/team_workspace/application_01/invitation_row.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/invitation_row.rs",
-          "sha256": "dd62b481cf494edf6bcad2bb8c1789ba3b4bb05858017c499318ab60002ffaa0"
+          "sha256": "284a6ba6b4e5c609aa76e12dd48f7b5d1540b376b5c8aa11d69ad306551e8e44"
         },
         {
           "path": "registry/leptos/templates/team_workspace/application_01/invite_popover.rs",

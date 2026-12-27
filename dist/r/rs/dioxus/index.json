@@ -51324,13 +51324,13 @@
           "path": "registry/dioxus/blocks/team/team_01/member_card.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/member_card.rs",
-          "sha256": "9fffcdae0b3db684ff9d525d05cbde5c8f27015b4218c25cd3add00c656bb248"
+          "sha256": "b9a442a640057431aac9e70b076922777e1e34b5d2202d6c46ac5a43e1939c80"
         },
         {
           "path": "registry/dioxus/blocks/team/team_01/member_parts.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/member_parts.rs",
-          "sha256": "570c3679a7db686f36679155fc9c1f52b7e672294fe5add1b30de8f0cd9753f0"
+          "sha256": "11decd2e1951119ef638ccfa3b940e7d79a8dbb4e34eb85e7a8165835349fd45"
         },
         {
           "path": "registry/dioxus/blocks/team/team_01/estimate_field.rs",
@@ -51342,7 +51342,7 @@
           "path": "registry/dioxus/blocks/team/team_01/invitation_row.rs",
           "type": "registry:component",
           "target": "src/components/blocks/team_01/invitation_row.rs",
-          "sha256": "8d84d3a1ffc3bd3e8e9e821b23faae39c332c4d9a33cd1845ac6c7e12dd08033"
+          "sha256": "d77424ea62c3734a00e4cc25379d06d3c1901cd342bf7a0557636573471e4141"
         },
         {
           "path": "registry/dioxus/blocks/team/team_01/invite_popover.rs",
@@ -55199,13 +55199,13 @@
           "path": "registry/dioxus/templates/team_workspace/application_01/member_card.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/member_card.rs",
-          "sha256": "7f995f3dee37b6ea07b63a8f93b774bc50c35a1e99706ef54b593acb0ac7eb8e"
+          "sha256": "411336edf84301ec628c082520864b4d79ac8ffb44ba925f5eacf2766322d380"
         },
         {
           "path": "registry/dioxus/templates/team_workspace/application_01/member_parts.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/member_parts.rs",
-          "sha256": "19db94b74ff9e5c5cc1e30ae6d384f343382a0b2d823db2d5118462da840634c"
+          "sha256": "f6af1a096aa0261eed3266d2e3d29fc49ce3eb9908ab143ea5198bc1604f9dd0"
         },
         {
           "path": "registry/dioxus/templates/team_workspace/application_01/estimate_field.rs",
@@ -55217,7 +55217,7 @@
           "path": "registry/dioxus/templates/team_workspace/application_01/invitation_row.rs",
           "type": "registry:component",
           "target": "src/components/templates/application_01/invitation_row.rs",
-          "sha256": "703117caa95dbc7193b4e93fa2ff283c36de1378d4d6601dd545465806740e68"
+          "sha256": "0ad766a2c77f4b798e32c54a696e5cd40d93aa5e803d5b493817b18e652e9fc9"
         },
         {
           "path": "registry/dioxus/templates/team_workspace/application_01/invite_popover.rs",
