@@ -99,6 +99,7 @@ type Rows = serde_json::Map<String, Value>;
 pub(super) struct Inputs<'a> {
     pub(super) workspace: &'a Path,
     pub(super) parity: &'a Value,
+    pub(super) commit: &'a str,
     pub(super) crates: &'a WorkspaceCrates,
 }
 
@@ -352,7 +353,9 @@ fn item(
 ) -> Result<Item, String> {
     let name = &listing.name;
     let row = row(rows, name, flavour)?;
-    let (rank, entry) = upstream_entry(registry, row.commit, name)?;
+    let followed_rank = rank_at(registry, inputs.commit, name)?;
+    let (own_rank, entry) = upstream_entry(registry, row.commit, name)?;
+    let rank = followed_rank.unwrap_or(own_rank);
     let is_native = row.commit == NATIVE;
     let position = if is_native { NATIVE_START + rank } else { rank };
     let info = item_info(entry, position)?;
@@ -365,6 +368,16 @@ fn item(
         files,
         crates,
     })
+}
+
+fn rank_at(
+    registry: &mut UpstreamRegistry,
+    commit: &str,
+    name: &str,
+) -> Result<Option<usize>, String> {
+    let entries = registry.entries(commit)?;
+    let rank = entries.iter().position(|entry| entry["name"] == name);
+    Ok(rank)
 }
 
 fn upstream_entry<'a>(
