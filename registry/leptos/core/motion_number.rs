@@ -233,7 +233,7 @@ pub fn MotionNumber(
     view! {
         <span class=root_class>
             <span class="sr-only">{spoken_value}</span>
-            <span aria-hidden="true" class=SLOTS_CLASS node_ref=slide.node()>
+            <span aria-hidden="true" dir="ltr" class=SLOTS_CLASS node_ref=slide.node()>
                 {move || shown_prefix.get().map(affix_view)}
                 <For each=move || list.rows() key=|row| row.key.clone() let:row>
                     <SlotView slot_key=row.key item=row.item presence=row.presence parts=parts />
