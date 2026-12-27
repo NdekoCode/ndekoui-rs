@@ -172,7 +172,7 @@ ndekoui draws its icons from the free set of Hugeicons, behind Lucide-style name
 
 ## Installing: `ndekoui`
 
-The command is `ndekoui`, from the crate and the npm package of the same name. The npm package (`packaging/npm`) carries the program already built for each platform. In a React project its `init` and `add` run shadcn's CLI on the React edition instead.
+The command is `ndekoui`, from the crate and the npm package of the same name. The npm package (`packaging/npm`) carries the program already built for each platform. In a React project its `init`, `add` and `list` run shadcn's CLI on the React edition instead, and `mcp init` writes the address of that edition's MCP server.
 
 The planned subcommands are `init`, `add`, `list`, `search`, `view`, `diff`, `update` and `mcp`.
 

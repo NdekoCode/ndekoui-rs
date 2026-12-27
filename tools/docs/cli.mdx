@@ -74,4 +74,7 @@ The [MCP page](/mcp/connect) shows the setting for other editors.
 
 ## In a React project
 
-Through npm, the same command works in a React project. When the nearest project is a React one, `npx ndekoui add` hands the item to shadcn's CLI, which installs it from the React edition of ndekoui.
+Through npm, the same command works in a React project. It takes the nearest project from the current folder up: a `Cargo.toml` means Rust, a `package.json` with React means React.
+
+- `npx ndekoui init`, `add` and `list` run shadcn's CLI on the React edition of ndekoui.
+- `npx ndekoui mcp init` connects the editor to the MCP server of the React edition, which is online.

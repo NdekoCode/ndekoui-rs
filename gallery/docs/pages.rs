@@ -1166,12 +1166,28 @@ pub static PAGES: &[DocsPage] = &[
             },
             Block::Paragraph(&[
                 Inline::Text(
-                    "Through npm, the same command works in a React project. When the nearest project is a React one, ",
+                    "Through npm, the same command works in a React project. It takes the nearest project from the current folder up: a ",
                 ),
-                Inline::Code("npx ndekoui add"),
-                Inline::Text(
-                    " hands the item to shadcn's CLI, which installs it from the React edition of ndekoui.",
-                ),
+                Inline::Code("Cargo.toml"),
+                Inline::Text(" means Rust, a "),
+                Inline::Code("package.json"),
+                Inline::Text(" with React means React."),
+            ]),
+            Block::List(&[
+                &[
+                    Inline::Code("npx ndekoui init"),
+                    Inline::Text(", "),
+                    Inline::Code("add"),
+                    Inline::Text(" and "),
+                    Inline::Code("list"),
+                    Inline::Text(" run shadcn's CLI on the React edition of ndekoui."),
+                ],
+                &[
+                    Inline::Code("npx ndekoui mcp init"),
+                    Inline::Text(
+                        " connects the editor to the MCP server of the React edition, which is online.",
+                    ),
+                ],
             ]),
         ],
     },
