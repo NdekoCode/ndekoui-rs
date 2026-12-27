@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::build_registry::sha256_hex;
 use crate::workspace;
 
 const USAGE: &str = "Usage: cargo xtask build-site --leptos <built gallery> --dioxus <built gallery> --out <new folder>";
@@ -12,6 +13,9 @@ const ICON: &str = "gallery/dioxus/icon.svg";
 const PUBLIC_FILES: &str = "gallery/dioxus/public";
 const REGISTRY: &str = "dist/r";
 const FRAMEWORKS: [&str; 2] = ["leptos", "dioxus"];
+const LEPTOS_VERSION: &str = "LEPTOS_VERSION";
+const DIOXUS_VERSION: &str = "DIOXUS_VERSION";
+const VERSION_LENGTH: usize = 12;
 
 #[derive(Default)]
 struct Options {
@@ -46,14 +50,23 @@ fn create_folder(folder: &Path) -> Result<(), String> {
         .map_err(|error| format!("Cannot create {}: {error}", folder.display()))
 }
 
-fn copy_folder(from: &Path, to: &Path) -> Result<(), String> {
-    create_folder(to)?;
-    let unreadable = |error| format!("Cannot read {}: {error}", from.display());
-    let entries = fs::read_dir(from).map_err(unreadable)?;
+fn paths_in(folder: &Path) -> Result<Vec<PathBuf>, String> {
+    let unreadable = |error| format!("Cannot read {}: {error}", folder.display());
+    let entries = fs::read_dir(folder).map_err(unreadable)?;
+    let mut paths = Vec::new();
     for entry in entries {
         let entry = entry.map_err(unreadable)?;
-        let source = entry.path();
-        let target = to.join(entry.file_name());
+        paths.push(entry.path());
+    }
+    paths.sort();
+    Ok(paths)
+}
+
+fn copy_folder(from: &Path, to: &Path) -> Result<(), String> {
+    create_folder(to)?;
+    for source in paths_in(from)? {
+        let name = source.file_name().unwrap_or_default();
+        let target = to.join(name);
         if source.is_dir() {
             copy_folder(&source, &target)?;
         } else {
@@ -63,7 +76,34 @@ fn copy_folder(from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn site_page(root: &Path) -> Result<String, String> {
+fn fingerprint_of(folder: &Path) -> Result<String, String> {
+    let mut lines = String::new();
+    for path in paths_in(folder)? {
+        let fingerprint = if path.is_dir() {
+            fingerprint_of(&path)?
+        } else {
+            let bytes = fs::read(&path)
+                .map_err(|error| format!("Cannot read {}: {error}", path.display()))?;
+            sha256_hex(&bytes)
+        };
+        let name = path.file_name().unwrap_or_default();
+        let line = format!("{} {fingerprint}\n", name.display());
+        lines.push_str(&line);
+    }
+    Ok(sha256_hex(lines.as_bytes()))
+}
+
+// NOTE: The names of the files never change, and a program only works with the
+// parts cut from it. A folder named after everything it holds keeps a browser
+// from mixing two builds, and lets it keep the files for good.
+fn copy_build(build: &Path, folder: &Path) -> Result<String, String> {
+    let mut version = fingerprint_of(build)?;
+    version.truncate(VERSION_LENGTH);
+    copy_folder(build, &folder.join(&version))?;
+    Ok(version)
+}
+
+fn site_page(root: &Path, leptos_version: &str, dioxus_version: &str) -> Result<String, String> {
     let read = |path: &str| {
         fs::read_to_string(root.join(path)).map_err(|error| format!("Cannot read {path}: {error}"))
     };
@@ -73,6 +113,12 @@ fn site_page(root: &Path) -> Result<String, String> {
     if !has_style {
         return Err(format!("{PAGE} no longer has its stylesheet's line"));
     }
+    let has_versions = loader.contains(LEPTOS_VERSION) && loader.contains(DIOXUS_VERSION);
+    if !has_versions {
+        return Err(format!("{LOADER} no longer names each build's version"));
+    }
+    let loader = loader.replace(LEPTOS_VERSION, leptos_version);
+    let loader = loader.replace(DIOXUS_VERSION, dioxus_version);
     let script = format!("    <script>\n{loader}    </script>\n");
     Ok(page.replace(PAGE_STYLE, &script))
 }
@@ -87,8 +133,8 @@ pub fn run(arguments: &[String]) -> Result<(), String> {
     }
     let root = workspace::root()?;
     create_folder(&out)?;
-    copy_folder(&leptos, &out.join("leptos"))?;
-    copy_folder(&dioxus, &out.join("dioxus"))?;
+    let leptos_version = copy_build(&leptos, &out.join("leptos"))?;
+    let dioxus_version = copy_build(&dioxus, &out.join("dioxus"))?;
     copy_folder(&root.join(PUBLIC_FILES), &out)?;
     copy_file(&root.join(ICON), &out.join("icon.svg"))?;
     copy_folder(&root.join(REGISTRY), &out.join("r"))?;
@@ -99,7 +145,7 @@ pub fn run(arguments: &[String]) -> Result<(), String> {
         copy_folder(&examples, &code.join("docs"))?;
         copy_folder(&core, &code.join("core"))?;
     }
-    let page = site_page(&root)?;
+    let page = site_page(&root, &leptos_version, &dioxus_version)?;
     fs::write(out.join("index.html"), page)
         .map_err(|error| format!("Cannot write the site's page: {error}"))?;
     println!("The site is in {}", out.display());

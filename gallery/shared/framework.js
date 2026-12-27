@@ -1,8 +1,8 @@
 {
   const STORAGE_KEY = "framework";
   const builds = {
-    leptos: { style: "/leptos/main.css", program: "/leptos/gallery-leptos.js" },
-    dioxus: { style: "/dioxus/tailwind.css", program: "/dioxus/gallery-dioxus.js" },
+    leptos: { style: "/leptos/LEPTOS_VERSION/main.css", program: "/leptos/LEPTOS_VERSION/gallery-leptos.js" },
+    dioxus: { style: "/dioxus/DIOXUS_VERSION/tailwind.css", program: "/dioxus/DIOXUS_VERSION/gallery-dioxus.js" },
   };
 
   const readStored = () => {

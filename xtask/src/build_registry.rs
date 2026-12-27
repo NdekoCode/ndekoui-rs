@@ -462,7 +462,7 @@ fn theme_file(info: &ItemInfo, source: &SourceFile, flavour: Flavour) -> ItemFil
     }
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
+pub fn sha256_hex(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     let mut pairs = Vec::new();
     for byte in digest.iter() {
