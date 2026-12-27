@@ -230,6 +230,13 @@ impl NavigationMenuContext {
         hover.closed(by_hover);
     }
 
+    fn forget_press(&self) {
+        let hover = self.hover.try_get_value().flatten();
+        if let Some(hover) = hover {
+            hover.forget_press();
+        }
+    }
+
     fn is_mounted(&self) -> bool {
         self.transition.is_mounted()
     }
@@ -1048,6 +1055,10 @@ impl TriggerActions {
         if !is_click && is_open {
             context.opened_with.set_value(None);
         }
+        let is_mouse = kind == OpenEvent::MouseEnter;
+        if is_mouse && is_open {
+            context.forget_press();
+        }
         let is_touch = context.pointer_type.get_value() == TOUCH;
         if is_touch && !is_click {
             return;
@@ -1061,6 +1072,10 @@ impl TriggerActions {
             _ => OpenChangeReason::TriggerPress,
         };
         let item = self.item();
+        let is_active = self.is_active();
+        if is_click && is_active {
+            return;
+        }
         context.set_value(Some(item), reason);
     }
 

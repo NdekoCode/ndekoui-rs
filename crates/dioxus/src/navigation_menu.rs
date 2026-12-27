@@ -215,6 +215,13 @@ impl NavigationMenuStore {
         hover.closed(by_hover);
     }
 
+    fn forget_press(&self) {
+        let hover = self.hover.try_peek().ok().and_then(|held| *held);
+        if let Some(hover) = hover {
+            hover.forget_press();
+        }
+    }
+
     fn is_active(&self, item: &str) -> bool {
         let value = self.value.read();
         value.as_deref() == Some(item)
@@ -899,6 +906,10 @@ impl TriggerActions {
         if !is_click && is_open {
             set_copy(store.opened_with, None);
         }
+        let is_mouse = kind == OpenEvent::MouseEnter;
+        if is_mouse && is_open {
+            store.forget_press();
+        }
         let is_touch = *store.pointer_type.read() == TOUCH;
         if is_touch && !is_click {
             return;
@@ -912,6 +923,10 @@ impl TriggerActions {
             _ => OpenChangeReason::TriggerPress,
         };
         let item = self.item();
+        let is_active = store.is_active_now(&item);
+        if is_click && is_active {
+            return;
+        }
         store.set_value(Some(item), reason);
     }
 

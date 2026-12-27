@@ -175,6 +175,12 @@ impl Hover {
         }
     }
 
+    pub fn forget_press(&self) {
+        if let Ok(mut state) = self.state.try_write_unchecked() {
+            state.intent.forget_press();
+        }
+    }
+
     pub fn closed(&self, by_hover: bool) {
         let Ok(mut state) = self.state.try_write_unchecked() else {
             return;
