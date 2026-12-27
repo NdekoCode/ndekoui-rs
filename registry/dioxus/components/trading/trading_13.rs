@@ -156,7 +156,7 @@ pub fn Trading13() -> Element {
             div { class: PREVIEW,
                 div { class: "min-w-0 flex-1",
                     p { class: "truncate text-[13px] font-medium", "{shown.name}" }
-                    p { class: "text-muted-foreground flex items-center gap-2 text-xs",
+                    p { class: "text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs",
                         "{shown.sector}"
                         Badge { variant: BadgeVariant::Outline, {SIMULATED} }
                     }

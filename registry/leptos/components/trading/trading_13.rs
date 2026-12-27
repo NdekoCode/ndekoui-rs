@@ -167,7 +167,7 @@ pub fn Trading13() -> impl IntoView {
                     <p class="truncate text-[13px] font-medium">
                         {move || listing_of(picked.get()).name}
                     </p>
-                    <p class="text-muted-foreground flex items-center gap-2 text-xs">
+                    <p class="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                         {move || listing_of(picked.get()).sector}
                         <Badge variant=BadgeVariant::Outline>{SIMULATED}</Badge>
                     </p>
