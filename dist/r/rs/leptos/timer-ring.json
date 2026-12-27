@@ -1,0 +1,31 @@
+{
+  "name": "timer-ring",
+  "type": "registry:ui",
+  "title": "Timer Ring",
+  "description": "A small ring that fills or empties over a set time, inline or around a button.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/timer_ring.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/timer_ring.rs",
+      "sha256": "7e1ce42f1bd84a4493b4034186f5c735ae30b5330228ca59cc64d53e0f0872f6",
+      "content": "use leptos::prelude::*;\nuse leptos::svg::Circle;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::progress::number_text;\n\nconst VIEW_BOX: &str = \"0 0 36 36\";\n\nconst CENTRE: f64 = 18.0;\n\nconst RING: &str = \"pointer-events-none shrink-0 -rotate-90\";\n\nconst ARC: &str = \"stroke-current transition-[stroke-dashoffset] ease-linear [stroke-dashoffset:var(--ring-gap)] starting:[stroke-dashoffset:var(--ring-gap-from,var(--ring-gap))]\";\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum TimerRingSize {\n    #[default]\n    Inline,\n    Around,\n}\n\nimpl TimerRingSize {\n    fn class(self) -> &'static str {\n        match self {\n            Self::Inline => \"size-3.5\",\n            Self::Around => \"absolute inset-0 size-full\",\n        }\n    }\n\n    fn stroke_width(self) -> f64 {\n        match self {\n            Self::Inline => 5.0,\n            Self::Around => 2.5,\n        }\n    }\n}\n\nfn gap_of(share: f64) -> String {\n    let bounded = share.clamp(0.0, 1.0);\n    let gap = 1.0 - bounded;\n    number_text(gap)\n}\n\nfn arc_style_of(share: f64, seconds: f64, from: Option<f64>) -> String {\n    let gap = gap_of(share);\n    let style = format!(\"--ring-gap:{gap};transition-duration:{seconds}s\");\n    let Some(from) = from else {\n        return style;\n    };\n    let gap_from = gap_of(from);\n    format!(\"{style};--ring-gap-from:{gap_from}\")\n}\n\n#[component]\npub fn TimerRing(\n    #[prop(into)] share: Signal<f64>,\n    #[prop(optional)] from: Option<f64>,\n    #[prop(optional)] seconds: f64,\n    #[prop(optional)] size: TimerRingSize,\n    #[prop(optional)] arc_ref: NodeRef<Circle>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let stroke_width = size.stroke_width();\n    let radius = CENTRE - stroke_width / 2.0;\n    let ring_class = move || {\n        let caller_class = class.get().unwrap_or_default();\n        cn(&[RING, size.class(), &caller_class])\n    };\n    let arc_style = move || arc_style_of(share.get(), seconds, from);\n\n    view! {\n        <svg\n            aria-hidden=\"true\"\n            viewBox=VIEW_BOX\n            fill=\"none\"\n            stroke-width=stroke_width\n            class=ring_class\n        >\n            <circle cx=CENTRE cy=CENTRE r=radius class=\"stroke-current opacity-20\" />\n            <circle\n                node_ref=arc_ref\n                cx=CENTRE\n                cy=CENTRE\n                r=radius\n                pathLength=\"1\"\n                stroke-dasharray=\"1\"\n                style=arc_style\n                class=ARC\n            />\n        </svg>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives",
+    "ai"
+  ]
+}

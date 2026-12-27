@@ -33,6 +33,7 @@ use crate::components::ui::live_duration::ClockGate;
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::morph_button::{MorphButton, MorphLabels, MorphState};
 use crate::components::ui::textarea::Textarea;
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ApprovalPreview {
@@ -89,8 +90,6 @@ const APPROVED_LOOK: &str = "bg-success/15 text-success-foreground shadow-none r
 const TYPING_FIELDS: &str = "input, textarea, [contenteditable=\"true\"]";
 
 const EMPTY: &str = "hairline-border border-foreground/20 flex flex-col items-center gap-3 rounded-xl border-dashed px-4 py-8 text-center";
-
-const UNDO_LINE: &str = "bg-foreground/25 absolute inset-x-2 bottom-1 h-px origin-left scale-x-0 transition-transform duration-[5000ms] ease-linear starting:scale-x-100";
 
 const PEEK_FADE: Transition = Transition::tween(0.3, CubicBezier::new(0.25, 0.1, 0.35, 1.0));
 
@@ -153,12 +152,13 @@ fn is_typing_target(event: &ev::KeyboardEvent) -> bool {
     element.matches(TYPING_FIELDS).unwrap_or_default()
 }
 
-fn waiting_words_of(count: usize) -> Vec<WordRollWord> {
+fn waiting_words_of(waiting_count: Memo<usize>) -> Vec<WordRollWord> {
+    let count = waiting_count.get();
     if count == 0 {
         return vec!["Nothing".into(), "waiting".into()];
     }
-    let value = count as f64;
     let count_word = WordRollWord::node("count", count.to_string(), move || {
+        let value = Signal::derive(move || waiting_count.get() as f64);
         view! { <MotionNumber value=value /> }
     });
     vec![count_word, "waiting".into()]
@@ -374,11 +374,18 @@ fn TraceRow(entry: Signal<ApprovalEntry>, on_undo: Callback<String>) -> impl Int
                         size=ButtonSize::Sm
                         on_click=undo
                         attr:aria-label=undo_label.get_value()
-                        class="relative overflow-hidden"
                     >
-                        <RotateCcwIcon />
+                        <span class="relative grid size-5 place-items-center">
+                            <TimerRing
+                                size=TimerRingSize::Around
+                                share=0.0
+                                from=1.0
+                                seconds=UNDO_SECONDS
+                                class="text-muted-foreground"
+                            />
+                            <RotateCcwIcon class="size-2.5" />
+                        </span>
                         "Undo"
-                        <span aria-hidden="true" class=UNDO_LINE></span>
                     </Button>
                 </span>
             </Show>
@@ -664,7 +671,7 @@ pub fn ApprovalPrompt(
     let front = Memo::new(move |_| waiting.with(|all| all.first().cloned()));
     let peeks = Memo::new(move |_| peeks_of(waiting_count.get()));
     let peek_room = Memo::new(move |_| peeks.with(Vec::len) * PEEK_PX);
-    let words = Signal::derive(move || waiting_words_of(waiting_count.get()));
+    let words = Signal::derive(move || waiting_words_of(waiting_count));
     let room_style = move || format!("padding-bottom:{}", px_of(peek_room.get()));
     let trace_rows = use_presence_list(
         traces,
@@ -751,6 +758,8 @@ const APPROVING_MS: u64 = 700;
 const CONFIRMED_MS: u64 = 500;
 
 const UNDO_MS: u64 = 5000;
+
+const UNDO_SECONDS: f64 = UNDO_MS as f64 / 1000.0;
 
 const DECIDE_AFTER_MS: f64 = 2500.0;
 

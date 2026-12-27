@@ -677,6 +677,7 @@ use crate::components::navbar::navbar_17::Navbar17;
 use crate::components::navbar::navbar_18::Navbar18;
 use crate::components::navbar::navbar_19::Navbar19;
 use crate::components::navbar::navbar_20::Navbar20;
+use crate::components::navbar::navbar_21::Navbar21;
 use crate::components::notes::notes_01::Notes01;
 use crate::components::notes::notes_02::Notes02;
 use crate::components::notes::notes_03::Notes03;
@@ -5062,6 +5063,14 @@ pub const COMPONENT_PAGES: &[ComponentPage] = &[
         title: "Server navbar",
         width: PreviewWidth::Full,
         demo: navbar_20,
+    },
+    ComponentPage {
+        category: "navbar",
+        category_name: "Navbar",
+        name: "navbar-21",
+        title: "Navbar with picture panels",
+        width: PreviewWidth::Full,
+        demo: navbar_21,
     },
     ComponentPage {
         category: "notification",
@@ -13503,6 +13512,12 @@ fn navbar_20_view() -> Element {
     }
 }
 
+fn navbar_21_view() -> Element {
+    rsx! {
+        Navbar21 {}
+    }
+}
+
 fn notification_01_view() -> Element {
     rsx! {
         Notification01 {}
@@ -19602,6 +19617,10 @@ fn navbar_20() -> Element {
     lazy_demo(|| Box::pin(navbar_part("navbar-20")))
 }
 
+fn navbar_21() -> Element {
+    lazy_demo(|| Box::pin(navbar_part("navbar-21")))
+}
+
 #[wasm_split(navbar, fallible)]
 fn navbar_part(name: &str) -> Result<Demo, SplitLoaderError> {
     let demo: Demo = match name {
@@ -19625,6 +19644,7 @@ fn navbar_part(name: &str) -> Result<Demo, SplitLoaderError> {
         "navbar-18" => navbar_18_view,
         "navbar-19" => navbar_19_view,
         "navbar-20" => navbar_20_view,
+        "navbar-21" => navbar_21_view,
         _ => unreachable!("the table names each item of its part"),
     };
     Ok(demo)

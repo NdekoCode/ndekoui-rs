@@ -33,6 +33,33 @@ const HEADERS: &str = "/*
 
 ";
 
+const TITLE_END: &str = " - ndekoui";
+
+const LLMS_START: &str = "# ndekoui-rs
+
+> ndekoui-rs is an open-source UI library for Rust under the MIT licence: components, blocks, templates and primitives for Leptos and for Dioxus, styled with Tailwind CSS 4. Every item animates its changes of state, and its source is copied into the project with everything it needs.
+
+## Install
+
+- Install the command once per machine: `cargo install --git https://github.com/NdekoCode/ndekoui-rs cargo-ndekoui`
+- Set a Leptos or Dioxus project up: `cargo ndekoui init`
+- Add an item: `cargo ndekoui add button`. The command reads `Cargo.toml` and takes the version for the framework of the project.
+- Connect an assistant through MCP: `cargo ndekoui mcp init` sets Claude Code, Cursor, VS Code or Codex up, so that it searches the items, reads them and gets their install command.
+
+## When to use it
+
+- A Leptos app in the browser, on a server or in Tauri 2.
+- A Dioxus app for the web, the desktop or mobile.
+- Not for a React app: the React edition is at https://ui.ndekocode.dev.
+";
+
+const LLMS_SECTIONS: [(&str, &[&str]); 4] = [
+    ("Docs", &["/docs", "/mcp", "/kit", "/themes"]),
+    ("Components", &["/components"]),
+    ("Blocks", &["/blocks"]),
+    ("Templates", &["/templates"]),
+];
+
 #[derive(Deserialize)]
 struct SitePage {
     path: String,
@@ -107,6 +134,31 @@ fn sitemap_of(pages: &[SitePage]) -> String {
     map
 }
 
+fn is_under(path: &str, folder: &str) -> bool {
+    let rest = path.strip_prefix(folder);
+    rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+}
+
+fn llms_of(pages: &[SitePage]) -> String {
+    let mut text = LLMS_START.to_string();
+    for (heading, folders) in LLMS_SECTIONS {
+        text.push_str(&format!("\n## {heading}\n\n"));
+        for page in pages {
+            let is_in_section = folders.iter().any(|folder| is_under(&page.path, folder));
+            if !is_in_section {
+                continue;
+            }
+            let Some(description) = &page.description else {
+                continue;
+            };
+            let title = page.title.trim_end_matches(TITLE_END);
+            let address = format!("{SITE_URL}{}", page.path);
+            text.push_str(&format!("- [{title}]({address}): {description}\n"));
+        }
+    }
+    text
+}
+
 fn headers_of(version_folders: &[String]) -> String {
     let mut headers = HEADERS.to_string();
     for folder in version_folders {
@@ -140,6 +192,7 @@ pub fn write_all(
     let not_found = template.replace(PLAIN_TITLE, &not_found);
     write_file(&out.join("404.html"), &not_found)?;
     write_file(&out.join("sitemap.xml"), &sitemap_of(&pages))?;
+    write_file(&out.join("llms.txt"), &llms_of(&pages))?;
     let robots = format!("{ROBOTS}Sitemap: {SITE_URL}/sitemap.xml\n");
     write_file(&out.join("robots.txt"), &robots)?;
     write_file(&out.join("_headers"), &headers_of(version_folders))

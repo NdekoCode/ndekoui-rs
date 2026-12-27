@@ -1,7 +1,7 @@
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::effect::start_timeout;
-use ndekoui_leptos::icons::{TimerIcon, TriangleAlertIcon};
+use ndekoui_leptos::icons::TriangleAlertIcon;
 
 use super::parts::hold_button::HoldButton;
 use super::parts::market::listing_of;
@@ -15,6 +15,7 @@ use crate::components::ui::drawn_check::{DrawnCheck, DrawnCheckTone};
 use crate::components::ui::live_region::LiveRegion;
 use crate::components::ui::sparkline::{figure_of, money_of};
 use crate::components::ui::spinner::Spinner;
+use crate::components::ui::timer_ring::TimerRing;
 
 const SYMBOL: &str = "LMRA";
 
@@ -29,11 +30,6 @@ const SHELL: &str =
 
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
-
-const CLOCK_TRACK: &str =
-    "bg-foreground/[0.06] relative block h-1 w-full overflow-hidden rounded-full";
-
-const CLOCK_FILL: &str = "bg-foreground/30 absolute inset-0 origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stage {
@@ -83,9 +79,8 @@ fn seconds_words_of(seconds: u32) -> String {
     format!("{seconds} seconds")
 }
 
-fn clock_style_of(seconds: u32) -> String {
-    let share = f64::from(seconds) / f64::from(QUOTE_SECONDS);
-    format!("transform:scaleX({share:.3})")
+fn held_share_of(seconds: u32) -> f64 {
+    f64::from(seconds) / f64::from(QUOTE_SECONDS)
 }
 
 fn order_facts(order: RwSignal<Order>) -> impl IntoView {
@@ -144,20 +139,16 @@ pub fn Trading05() -> impl IntoView {
     };
     let send = move |()| stage.set(Stage::Sending);
     let words = move || order.with(Order::words);
+    let held_share = Signal::derive(move || held_share_of(seconds.get()));
     let content = move || {
         match stage.get_untracked() {
         Stage::Review => view! {
             {order_facts(order)}
-            <div class="flex flex-col gap-1.5">
-                <p class="text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums">
-                    <TimerIcon class="size-3.5" />
-                    "Price held for "
-                    {move || seconds_words_of(seconds.get())}
-                </p>
-                <span aria-hidden="true" class=CLOCK_TRACK>
-                    <span class=CLOCK_FILL style=move || clock_style_of(seconds.get())></span>
-                </span>
-            </div>
+            <p class="text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums">
+                <TimerRing share=held_share seconds=1.0 />
+                "Price held for "
+                {move || seconds_words_of(seconds.get())}
+            </p>
             <HoldButton label="Hold to place the order" on_complete=send />
         }
         .into_any(),

@@ -6,17 +6,12 @@ use ndekoui_dioxus::toast::{self, ToastId, ToastOptions};
 
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::status_orb::{StatusOrb, StatusOrbTone};
+use crate::components::timer_ring::{TimerRing, TimerRingSize};
 
 const TOAST_DURATION_MS: f64 = 5000.0;
 const TICK_MS: u64 = 100;
 
-const BAR: &str =
-    "bg-success h-full origin-left rounded-full transition-transform duration-100 ease-linear";
-
-fn bar_style_of(remaining_ms: f64) -> String {
-    let remaining_share = remaining_ms / TOAST_DURATION_MS;
-    format!("transform:scaleX({remaining_share})")
-}
+const TICK_SECONDS: f64 = TICK_MS as f64 / 1000.0;
 
 async fn count_down(mut remaining_ms: Signal<f64>, toast_id: ToastId) {
     let started_at = now_ms();
@@ -63,7 +58,7 @@ fn TimedToast(toast_id: ToastId) -> Element {
     let mut is_focus_within = use_signal(|| false);
     let is_paused = is_hovered() || is_focus_within();
     let remaining_ms = use_remaining_time(is_paused, toast_id.clone());
-    let bar_style = bar_style_of(remaining_ms);
+    let remaining_share = remaining_ms / TOAST_DURATION_MS;
     let undo_id = toast_id.clone();
     let undo = move |_| {
         toast::dismiss(undo_id.clone());
@@ -89,19 +84,20 @@ fn TimedToast(toast_id: ToastId) -> Element {
                 div {
                     Button { size: ButtonSize::Sm, onclick: undo, "Undo changes" }
                 }
-                div {
-                    aria_hidden: "true",
-                    class: "bg-foreground/10 h-1 overflow-hidden rounded-full",
-                    div { style: bar_style, class: BAR }
-                }
             }
             Button {
                 variant: ButtonVariant::Ghost,
                 size: ButtonSize::IconSm,
                 aria_label: "Dismiss notification",
-                class: "text-muted-foreground -me-1.5 -mt-1.5",
+                class: "text-muted-foreground -me-1.5 -mt-1.5 rounded-full",
                 onclick: close,
-                XIcon {}
+                TimerRing {
+                    size: TimerRingSize::Around,
+                    share: remaining_share,
+                    seconds: TICK_SECONDS,
+                    class: "text-success",
+                }
+                XIcon { class: "size-3.5" }
             }
         }
     }

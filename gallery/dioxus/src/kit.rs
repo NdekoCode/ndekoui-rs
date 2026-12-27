@@ -79,6 +79,7 @@ mod switch_demo;
 mod table_demo;
 mod tabs_demo;
 mod timeline_demo;
+mod timer_ring_demo;
 mod toggle_demo;
 mod toggle_group_demo;
 mod tooltip_demo;
@@ -602,6 +603,11 @@ pub const KIT_GROUPS: &[KitGroup] = &[
                 name: "replay-button",
                 width: PreviewWidth::Compact,
                 demo: kit_replay_button,
+            },
+            KitUnit {
+                name: "timer-ring",
+                width: PreviewWidth::Compact,
+                demo: kit_timer_ring,
             },
             KitUnit {
                 name: "level-bars",
@@ -1446,6 +1452,15 @@ fn kit_replay_button() -> Element {
 #[wasm_split(kit_replay_button, fallible)]
 fn kit_replay_button_part() -> Result<Demo, SplitLoaderError> {
     Ok(replay_button_demo::render)
+}
+
+fn kit_timer_ring() -> Element {
+    lazy_demo(|| Box::pin(kit_timer_ring_part()))
+}
+
+#[wasm_split(kit_timer_ring, fallible)]
+fn kit_timer_ring_part() -> Result<Demo, SplitLoaderError> {
+    Ok(timer_ring_demo::render)
 }
 
 fn kit_level_bars() -> Element {

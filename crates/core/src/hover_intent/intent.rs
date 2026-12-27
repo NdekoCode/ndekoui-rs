@@ -364,6 +364,10 @@ impl HoverIntent {
         }
     }
 
+    pub fn forget_press(&mut self) {
+        self.opened_with = None;
+    }
+
     pub fn closed(&mut self, by_hover: bool) -> Vec<HoverAction> {
         let mut actions = Vec::new();
         self.hover_close_active = by_hover;

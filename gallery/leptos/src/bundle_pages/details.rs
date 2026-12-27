@@ -1043,7 +1043,7 @@ pub const BUNDLE_DETAILS: &[BundleDetails] = &[
     },
     BundleDetails {
         name: "testimonials-02",
-        description: "One sample quote at a time: the bar under the current quote fills while it waits and the next one slides in from the side it comes from, held under the pointer, by keyboard focus and off screen, with Pause, arrows and keyed dots.",
+        description: "One sample quote at a time: the ring around Pause fills while the quote waits and the next one slides in from the side it comes from, held under the pointer, by keyboard focus and off screen, with Pause, arrows and keyed dots.",
         preview_height: Some(760),
     },
     BundleDetails {

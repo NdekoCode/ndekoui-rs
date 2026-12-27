@@ -56,6 +56,8 @@ const CHEVRON: &str =
 const FIGURE_CELL: &str =
     "xl:hairline-l border-border flex flex-col justify-center gap-1 px-4 py-3 xl:items-center";
 
+const TOTAL_CELL: &str = "xl:hairline-l border-border flex flex-col justify-center gap-1 px-4 py-3 max-[30rem]:col-span-full max-[30rem]:flex-row max-[30rem]:items-center max-[30rem]:justify-between max-[30rem]:pt-0 xl:items-center";
+
 const ACTIVITY_ROW: &str = "grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_8rem_4.5rem_2.5rem]";
 
 const ACTIVITY_BAR: &str =
@@ -557,7 +559,7 @@ fn NameCell(member: Signal<Member>) -> impl IntoView {
         }
     });
     view! {
-        <div class="col-span-3 flex min-w-0 items-center gap-3 py-3 pr-12 pl-4 xl:col-span-1 xl:pr-4">
+        <div class="col-span-full flex min-w-0 items-center gap-3 py-3 pr-12 pl-4 xl:col-span-1 xl:pr-4">
             <PresenceAvatar name=first.name presence=first.presence />
             <div class="flex min-w-0 flex-col gap-0.5">
                 <p class="flex min-w-0 items-center gap-2 text-[13px] font-medium">
@@ -590,7 +592,7 @@ fn TotalCell(
     let chevron_class = Signal::derive(move || chevron_class_of(is_open.get()));
     let toggle_activity = move |_| is_open.update(|open| *open = !*open);
     view! {
-        <div class=FIGURE_CELL>
+        <div class=TOTAL_CELL>
             <span class=FIGURE_LABEL>"Total today"</span>
             <button
                 type="button"
@@ -658,7 +660,7 @@ pub fn MemberCard(
     view! {
         <div class=card_class>
             <NameCell member=member />
-            <div class="xl:hairline-l border-border col-span-3 flex min-w-0 items-center px-4 pb-3 xl:col-span-1 xl:py-3">
+            <div class="xl:hairline-l border-border col-span-full flex min-w-0 items-center px-4 pb-3 xl:col-span-1 xl:py-3">
                 <TaskCell member=member open_tasks=open_tasks actions=actions />
             </div>
             <div class=FIGURE_CELL>

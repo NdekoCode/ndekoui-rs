@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::components::core::carousel::{
     Carousel, CarouselAutoplayToggle, CarouselContent, CarouselIndicator, CarouselIndicatorVariant,
-    CarouselItem, CarouselProgress, CarouselProgressType,
+    CarouselItem,
 };
 
 struct Slide {
@@ -62,7 +62,6 @@ pub fn CarouselAutoplay() -> Element {
                         variant: CarouselIndicatorVariant::Travel,
                         class: "static w-auto",
                     }
-                    CarouselProgress { r#type: CarouselProgressType::Autoplay, class: "ml-auto w-20" }
                 }
             }
         }

@@ -3,13 +3,13 @@ use leptos::prelude::*;
 use ndekoui_leptos::effect::start_timeout;
 use ndekoui_leptos::icons::{CheckIcon, TrashIcon};
 use ndekoui_leptos::motion::{
-    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_presence, use_row_presence,
-    use_swap,
+    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
 };
 use ndekoui_leptos::use_prefers_reduced_motion;
 
 use crate::components::ui::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::ui::button::{Button, ButtonVariant};
+use crate::components::ui::timer_ring::TimerRing;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum RemoveStatus {
@@ -24,13 +24,7 @@ const REMOVED_RESET_MS: u64 = 2000;
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-const CONFIRM_WINDOW_SECONDS: f64 = 3.0;
-
-const COUNTDOWN_TRANSITION: Transition =
-    Transition::tween(CONFIRM_WINDOW_SECONDS, CubicBezier::new(0.0, 0.0, 1.0, 1.0));
-
-const COUNTDOWN: &str =
-    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white/45";
+const CONFIRM_SECONDS: f64 = CONFIRM_WINDOW_MS as f64 / 1000.0;
 
 const IDLE_TRASH: &str = "opacity-60 transition-opacity duration-150";
 
@@ -94,22 +88,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     transition: SWAP_TRANSITION,
     delay: 0.0,
     exit_transition: SWAP_TRANSITION,
-    exit_delay: 0.0,
-};
-
-const COUNTDOWN_VARIANTS: PresenceMotion = PresenceMotion {
-    initial: Target {
-        css: &[("transform", "scaleX(1)")],
-        ..Target::NONE
-    },
-    animate: Target {
-        css: &[("transform", "scaleX(0)")],
-        ..Target::NONE
-    },
-    exit: Target::NONE,
-    transition: COUNTDOWN_TRANSITION,
-    delay: 0.0,
-    exit_transition: Transition::Instant,
     exit_delay: 0.0,
 };
 
@@ -181,14 +159,9 @@ pub fn Button64() -> impl IntoView {
     let confirming = Memo::new(move |_| status.get() == RemoveStatus::Confirming);
     let removed = Memo::new(move |_| status.get() == RemoveStatus::Removed);
     let is_removed = Signal::from(removed);
-    let shows_countdown = Signal::derive(move || {
-        let is_confirming = confirming.get();
-        is_confirming && !should_reduce_motion.get()
-    });
     let current_status = Signal::from(status);
     let icon_swap = use_swap(is_removed, |is_removed: &bool| *is_removed);
     let label_swap = use_swap(current_status, |status: &RemoveStatus| *status);
-    let countdown = use_presence(shows_countdown, COUNTDOWN_VARIANTS);
     Effect::new(move |_| {
         if !confirming.get() {
             return;
@@ -237,17 +210,14 @@ pub fn Button64() -> impl IntoView {
             </span>
             <AnimatedSize axis=SizeAxis::Width r#as=AnimatedSizeAs::Span content_class="relative flex">
                 <For each=move || label_swap.rows() key=|row| row.key let:row>
-                    <SwapLabel status=row.item presence=row.presence motion=label_variants />
+                    <SwapLabel
+                        status=row.item
+                        should_reduce_motion=should_reduce_motion
+                        presence=row.presence
+                        motion=label_variants
+                    />
                 </For>
             </AnimatedSize>
-            <Show when=move || countdown.is_mounted()>
-                <span
-                    aria-hidden="true"
-                    class=COUNTDOWN
-                    style=move || countdown.style()
-                    node_ref=countdown.node()
-                ></span>
-            </Show>
         </Button>
         <span class="sr-only" role="status">
             {announcement}
@@ -283,12 +253,24 @@ fn SwapIcon(
 #[component]
 fn SwapLabel(
     status: RemoveStatus,
+    should_reduce_motion: Signal<bool>,
     presence: PresenceRow,
     motion: Signal<PresenceMotion>,
 ) -> impl IntoView {
     let presence = use_row_presence(presence, motion);
     let label = label_of(status);
+    let is_confirming = status == RemoveStatus::Confirming;
+    let shows_countdown = move || is_confirming && !should_reduce_motion.get();
     view! {
-        <span class="flex" style=move || presence.style() node_ref=presence.node()>{label}</span>
+        <span
+            class="flex items-center gap-2"
+            style=move || presence.style()
+            node_ref=presence.node()
+        >
+            {label}
+            <Show when=shows_countdown>
+                <TimerRing share=0.0 from=1.0 seconds=CONFIRM_SECONDS />
+            </Show>
+        </span>
     }
 }

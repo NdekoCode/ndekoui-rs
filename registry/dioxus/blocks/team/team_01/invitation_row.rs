@@ -243,14 +243,14 @@ pub fn InvitationRow(
     let email = invitation.email;
     rsx! {
         div { class: row_class,
-            div { class: "col-span-3 flex min-w-0 items-center gap-3 px-4 py-3 xl:col-span-1",
+            div { class: "col-span-full flex min-w-0 items-center gap-3 px-4 py-3 xl:col-span-1",
                 PendingAvatar {}
                 div { class: "flex min-w-0 flex-col gap-0.5",
                     p { class: "truncate text-[13px] font-medium", "{email}" }
                     p { class: "text-muted-foreground truncate text-xs", "{role_line}" }
                 }
             }
-            div { class: "xl:hairline-l border-foreground/20 col-span-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-dashed px-4 pb-3 xl:col-span-5 xl:py-3",
+            div { class: "xl:hairline-l border-foreground/20 col-span-full flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-dashed px-4 pb-3 xl:col-span-5 xl:py-3",
                 Chip { color: "var(--warning)",
                     ClockIcon { stroke_width: 2.25 }
                     "Pending"

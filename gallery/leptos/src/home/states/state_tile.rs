@@ -11,12 +11,13 @@ use ndekoui_leptos::visibility::use_in_view;
 use super::data::States;
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::segments::{Segment, Segments};
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 const IN_VIEW_SHARE: f64 = 0.5;
 
 const HOLD_MS: u64 = 2600;
 
-const HOLD_LINE: &str = "bg-primary h-px origin-left transition-transform duration-[2600ms] ease-linear starting:scale-x-0";
+const HOLD_SECONDS: f64 = HOLD_MS as f64 / 1000.0;
 
 const TILE: &str = "bg-foreground/[0.025] flex min-w-0 flex-col gap-3 rounded-2xl p-3";
 
@@ -133,19 +134,40 @@ where
                         attr:aria-label=play_label
                         attr:aria-pressed=is_pressed
                         on_click=toggle_play
+                        class="rounded-full"
                     >
-                        <Show when=move || is_playing.get() fallback=|| view! { <PlayIcon /> }>
-                            <PauseIcon />
+                        <For
+                            each=held_index
+                            key=|index| *index
+                            children=|_| {
+                                view! {
+                                    <TimerRing
+                                        size=TimerRingSize::Around
+                                        share=1.0
+                                        from=0.0
+                                        seconds=HOLD_SECONDS
+                                        class="text-primary"
+                                    />
+                                }
+                            }
+                        />
+                        <Show
+                            when=move || is_playing.get()
+                            fallback=|| {
+                                view! {
+                                    <TimerRing
+                                        size=TimerRingSize::Around
+                                        share=0.0
+                                        class="text-primary"
+                                    />
+                                    <PlayIcon class="size-3" />
+                                }
+                            }
+                        >
+                            <PauseIcon class="size-3" />
                         </Show>
                     </Button>
                 </Show>
-            </div>
-            <div aria-hidden="true" class="bg-foreground/[0.06] h-px overflow-hidden">
-                <For
-                    each=held_index
-                    key=|index| *index
-                    children=|_| view! { <div class=HOLD_LINE></div> }
-                />
             </div>
         </article>
     }

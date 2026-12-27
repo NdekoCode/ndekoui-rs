@@ -29,7 +29,7 @@ pub fn ScrollAreaDemo() -> impl IntoView {
 
     view! {
         <ScrollArea class="hairline-ring ring-border h-48 w-full max-w-xs rounded-lg">
-            <ul class="flex flex-col p-2 text-[13px]">{rows.to_vec()}</ul>
+            <ul class="flex flex-col p-2 text-[13px]">{Vec::from(rows)}</ul>
         </ScrollArea>
     }
 }

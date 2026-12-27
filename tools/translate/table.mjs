@@ -148,6 +148,7 @@ const MORPH_STATES = { idle: 'Idle', busy: 'Busy', done: 'Done' };
 const CALL_STATUSES = { queued: 'Queued', running: 'Running', waiting: 'Waiting', done: 'Done', failed: 'Failed' };
 
 const MESH_TILE_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
+const TIMER_RING_SIZES = { inline: 'Inline', around: 'Around' };
 const COMPANY_MARK_SIZES = { sm: 'Sm', md: 'Md', lg: 'Lg' };
 
 const BRAND_SLUGS = {
@@ -1399,6 +1400,26 @@ export const MODULES = {
         },
         children: false,
       },
+    },
+  },
+  '@/registry/ndeko/ui/timer-ring': {
+    item: 'timer-ring',
+    path: 'ui::timer_ring',
+    enums: [['TimerRingSize', { name: 'TimerRingSize', variants: TIMER_RING_SIZES }]],
+    exports: {
+      TimerRing: {
+        kind: 'component',
+        rust: 'TimerRing',
+        props: {
+          share: { kind: 'number', rust: 'share', number: 'f64', required: true },
+          from: { kind: 'number', rust: 'from', number: 'f64' },
+          seconds: { kind: 'number', rust: 'seconds', number: 'f64' },
+          size: { kind: 'enum', rust: 'size', enum: 'TimerRingSize', enumPath: 'ui::timer_ring', values: TIMER_RING_SIZES },
+          className: CLASS,
+        },
+        children: false,
+      },
+      TimerRingSize: { kind: 'enum-type', rust: 'TimerRingSize' },
     },
   },
   '@/registry/ndeko/ui/otp-field': {

@@ -3061,9 +3061,9 @@ pub static PAGES: &[DocsPage] = &[
                             " milliseconds and returns to the first after the last. It pauses while the pointer is over the carousel, while a keyboard user is inside it, while a slide is dragged and while the tab is hidden. ",
                         ),
                         Inline::Code("CarouselAutoplayToggle"),
-                        Inline::Text(" gives a lasting pause, and "),
-                        Inline::Code("CarouselProgress type=CarouselProgressType::Autoplay"),
-                        Inline::Text(" shows the time left. With "),
+                        Inline::Text(
+                            " gives a lasting pause, and the ring around it fills over the time of each slide. With ",
+                        ),
                         Inline::Code("loop"),
                         Inline::Text(
                             ", the arrows and the arrow keys wrap around too. The dots use ",
@@ -3079,9 +3079,9 @@ pub static PAGES: &[DocsPage] = &[
                             " milliseconds and returns to the first after the last. It pauses while the pointer is over the carousel, while a keyboard user is inside it, while a slide is dragged and while the tab is hidden. ",
                         ),
                         Inline::Code("CarouselAutoplayToggle"),
-                        Inline::Text(" gives a lasting pause, and "),
-                        Inline::Code("CarouselProgress type: CarouselProgressType::Autoplay"),
-                        Inline::Text(" shows the time left. With "),
+                        Inline::Text(
+                            " gives a lasting pause, and the ring around it fills over the time of each slide. With ",
+                        ),
                         Inline::Code("loop"),
                         Inline::Text(
                             ", the arrows and the arrow keys wrap around too. The dots use ",
@@ -3588,14 +3588,6 @@ pub static PAGES: &[DocsPage] = &[
                             &[],
                             &[Inline::Text("Optional CSS class for the bar.")],
                         ],
-                        &[
-                            &[Inline::Text("type")],
-                            &[Inline::Text("CarouselProgressType")],
-                            &[Inline::Text("CarouselProgressType::Position")],
-                            &[Inline::Text(
-                                "The position among the slides, or the time left on this slide.",
-                            )],
-                        ],
                     ],
                 }],
                 dioxus: &[Block::Table {
@@ -3612,14 +3604,6 @@ pub static PAGES: &[DocsPage] = &[
                             &[Inline::Text("Option<String>")],
                             &[],
                             &[Inline::Text("Optional CSS class for the bar.")],
-                        ],
-                        &[
-                            &[Inline::Text("type")],
-                            &[Inline::Text("CarouselProgressType")],
-                            &[Inline::Text("CarouselProgressType::Position")],
-                            &[Inline::Text(
-                                "The position among the slides, or the time left on this slide.",
-                            )],
                         ],
                     ],
                 }],

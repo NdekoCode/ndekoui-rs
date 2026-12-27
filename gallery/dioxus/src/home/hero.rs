@@ -1,15 +1,16 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::cn;
-use ndekoui_dioxus::icons::{ArrowRightIcon, TerminalIcon};
+use ndekoui_dioxus::icons::{ArrowRightIcon, GithubIcon, TerminalIcon};
 
 use super::pause_offscreen::PauseOffscreen;
 use super::section_heading::DISPLAY_TITLE;
 use super::tile_field::TileField;
 use crate::components::core::globe::Globe;
 use crate::components::lib::brand_logos::{BrandLogo, BrandSlug};
-use crate::components::ui::button::{Button, ButtonSize};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::site::framework_switch::FrameworkMark;
 use crate::site::frameworks::Framework;
+use crate::site::navigation::REPOSITORY_URL;
 
 const FERRIS: &str = include_str!("../../../shared/ferris.svg");
 
@@ -179,6 +180,14 @@ pub fn HomeHero(component_phrase: String, children: Element) -> Element {
                 Button { size: ButtonSize::Lg, class: "px-5", href: "/components",
                     "Browse components"
                     ArrowRightIcon {}
+                }
+                Button {
+                    variant: ButtonVariant::Outline,
+                    size: ButtonSize::Lg,
+                    class: "px-5",
+                    href: REPOSITORY_URL,
+                    GithubIcon {}
+                    "Star on GitHub"
                 }
             }
             Settle { step: 5, entrance: Entrance::Large, class: "mt-12 w-full max-w-7xl sm:mt-14 md:px-4",

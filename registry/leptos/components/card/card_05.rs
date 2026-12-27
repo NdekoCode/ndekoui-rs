@@ -1,6 +1,7 @@
 use leptos::ev;
-use leptos::html::{Div, Span};
+use leptos::html::Div;
 use leptos::prelude::*;
+use leptos::svg::Circle;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::Element;
@@ -20,6 +21,7 @@ use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::chat_motion::Swap;
 use crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::ui::live_region::LiveRegion;
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 use super::parts::deck::wrap_index;
 use super::parts::keys::{is_keyboard_arrival, is_on_control, side_step_of};
@@ -37,11 +39,9 @@ pub struct StoryQuote {
 
 const DEFAULT_DURATION_MS: f64 = 6000.0;
 
-const FILL_KEYFRAMES: &str = r#"[{"transform":"scaleX(0)"},{"transform":"scaleX(1)"}]"#;
+const FILL_KEYFRAMES: &str = r#"[{"strokeDashoffset":1},{"strokeDashoffset":0}]"#;
 
-const EMPTY: &str = "transform:scaleX(0)";
-
-const FILL: &str = "bg-foreground block h-full origin-left rounded-full";
+const DOT: &str = "bg-foreground/15 data-[current=true]:bg-foreground size-1.5 rounded-full transition-colors duration-150";
 
 const SIDE_HINT: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 flex items-center opacity-0 transition-opacity duration-150 group-hover/story:opacity-100 group-focus-visible/story:opacity-100";
 
@@ -77,12 +77,12 @@ fn fill_options_of(duration_ms: f64) -> Result<JsValue, JsValue> {
     JSON::parse(&options)
 }
 
-fn start_fill(bar: &Element, duration_ms: f64, on_done: Callback<()>) -> Option<Fill> {
+fn start_fill(arc: &Element, duration_ms: f64, on_done: Callback<()>) -> Option<Fill> {
     let keyframes = JSON::parse(FILL_KEYFRAMES).ok()?;
     let options = fill_options_of(duration_ms).ok()?;
-    let animate = Reflect::get(bar, &JsValue::from_str("animate")).ok()?;
+    let animate = Reflect::get(arc, &JsValue::from_str("animate")).ok()?;
     let animate = animate.dyn_into::<Function>().ok()?;
-    let animation = animate.call2(bar, &keyframes, &options).ok()?;
+    let animation = animate.call2(arc, &keyframes, &options).ok()?;
     call_method(&animation, "pause");
     let on_finish = Closure::<dyn Fn()>::new(move || on_done.run(()));
     let finish_key = JsValue::from_str("onfinish");
@@ -105,53 +105,28 @@ fn follow_running(fill: &Option<Fill>, is_running: bool) {
 }
 
 #[component]
-fn ActiveFill(duration_ms: f64, is_running: Signal<bool>, on_done: Callback<()>) -> impl IntoView {
-    let bar_ref = NodeRef::<Span>::new();
+fn StoryRing(duration_ms: f64, is_running: Signal<bool>, on_done: Callback<()>) -> impl IntoView {
+    let arc_ref = NodeRef::<Circle>::new();
     let fill = StoredValue::new_local(None::<Fill>);
     Effect::new(move |_| {
         let running = is_running.get();
         let has_fill = fill.with_value(Option::is_some);
         if !has_fill {
-            let Some(bar) = bar_ref.get() else {
+            let Some(arc) = arc_ref.get() else {
                 return;
             };
-            let started = start_fill(&bar, duration_ms, on_done);
+            let started = start_fill(&arc, duration_ms, on_done);
             fill.set_value(started);
         }
         fill.with_value(|kept| follow_running(kept, running));
     });
-    view! { <span node_ref=bar_ref style=EMPTY class=FILL></span> }
-}
-
-#[component]
-fn StorySegment(
-    position: usize,
-    active_position: Signal<usize>,
-    is_still: Signal<bool>,
-    duration_ms: f64,
-    is_running: Signal<bool>,
-    on_done: Callback<()>,
-) -> impl IntoView {
-    let is_full = move || {
-        let active = active_position.get();
-        let is_active = position == active;
-        let is_past = position < active;
-        let is_held_full = is_active && is_still.get();
-        is_past || is_held_full
-    };
-    let is_filling = move || {
-        let is_active = position == active_position.get();
-        is_active && !is_still.get()
-    };
     view! {
-        <span class="bg-foreground/10 block h-1 flex-1 overflow-hidden rounded-full">
-            <Show when=is_full>
-                <span class=FILL></span>
-            </Show>
-            <Show when=is_filling>
-                <ActiveFill duration_ms=duration_ms is_running=is_running on_done=on_done />
-            </Show>
-        </span>
+        <TimerRing
+            size=TimerRingSize::Around
+            share=0.0
+            arc_ref=arc_ref
+            class="text-foreground"
+        />
     }
 }
 
@@ -327,18 +302,11 @@ fn StoryQuotes(
         let caller_classes = caller_class.unwrap_or_default();
         cn(&[ROOT, FOCUS_RING, &caller_classes])
     };
-    let segments = (0..count)
+    let dots = (0..count)
         .map(|position| {
-            view! {
-                <StorySegment
-                    position=position
-                    active_position=active_index
-                    is_still=should_reduce_motion
-                    duration_ms=duration_ms
-                    is_running=is_running
-                    on_done=advance
-                />
-            }
+            let is_current = move || position == active_index.get();
+            let current_text = move || is_current().to_string();
+            view! { <span data-current=current_text class=DOT></span> }
         })
         .collect_view();
     let start_hint = cn(&[SIDE_HINT, "start-0.5"]);
@@ -371,14 +339,27 @@ fn StoryQuotes(
                         size=ButtonSize::IconSm
                         attr:aria-label=pause_label
                         on_click=pause_click
-                        class="text-muted-foreground -me-1.5"
+                        class="text-muted-foreground -me-1.5 rounded-full"
                     >
+                        <For
+                            each=move || [quote.get().id]
+                            key=|id| *id
+                            children=move |_| {
+                                view! {
+                                    <StoryRing
+                                        duration_ms=duration_ms
+                                        is_running=is_running
+                                        on_done=advance
+                                    />
+                                }
+                            }
+                        />
                         <Swap swap_key=swap_key>
                             <Show when=move || is_paused.get()>
-                                <PlayIcon />
+                                <PlayIcon class="size-3" />
                             </Show>
                             <Show when=move || !is_paused.get()>
-                                <PauseIcon />
+                                <PauseIcon class="size-3" />
                             </Show>
                         </Swap>
                     </Button>
@@ -389,8 +370,8 @@ fn StoryQuotes(
                     <QuoteFigure quote=row.item presence=row.presence motion=rise />
                 </For>
             </div>
-            <div aria-hidden="true" class="flex gap-1">
-                {segments}
+            <div aria-hidden="true" class="flex gap-1.5">
+                {dots}
             </div>
             <span aria-hidden="true" class=start_hint>
                 <ChevronLeftIcon class="size-4" />

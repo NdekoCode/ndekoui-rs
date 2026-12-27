@@ -1,10 +1,10 @@
-use leptos::html::Span;
 use leptos::prelude::*;
+use leptos::svg::Circle;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::wasm_bindgen::{JsCast, JsValue};
 use leptos::web_sys::js_sys::{Array, Function, Object, Reflect};
 
-const FILL: [&str; 2] = ["scaleX(0)", "scaleX(1)"];
+const FILL: [&str; 2] = ["1", "0"];
 
 const PAUSED: &str = "paused";
 
@@ -41,10 +41,10 @@ fn set_field(target: &Object, name: &str, value: &JsValue) {
 
 fn keyframes() -> Array {
     let keyframes = Array::new();
-    for transform in FILL {
+    for offset in FILL {
         let keyframe = Object::new();
-        let value = JsValue::from_str(transform);
-        set_field(&keyframe, "transform", &value);
+        let value = JsValue::from_str(offset);
+        set_field(&keyframe, "strokeDashoffset", &value);
         keyframes.push(&keyframe);
     }
     keyframes
@@ -100,7 +100,7 @@ fn follow_running(fill: &SlideFill, is_running: bool) {
 }
 
 pub fn use_slide_clock(
-    fill: NodeRef<Span>,
+    fill: NodeRef<Circle>,
     slide_key: Signal<&'static str>,
     is_rotating: Signal<bool>,
     is_running: Signal<bool>,

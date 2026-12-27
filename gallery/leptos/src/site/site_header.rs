@@ -1,7 +1,7 @@
 use leptos::ev;
 use leptos::prelude::*;
 use ndekoui_leptos::cn;
-use ndekoui_leptos::icons::MenuIcon;
+use ndekoui_leptos::icons::{GithubIcon, MenuIcon, StarIcon};
 use ndekoui_leptos::menu::MenuLinkItem;
 use ndekoui_leptos::motion::{Transition, TravelGroup, use_travel, use_travel_group};
 use ndekoui_leptos::position::Align;
@@ -9,11 +9,11 @@ use ndekoui_leptos::use_prefers_reduced_motion;
 
 use super::framework_switch::FrameworkSwitch;
 use super::logo::NdekoUiLogo;
-use super::navigation::{NAVIGATION, SectionLink, aria_current_of};
+use super::navigation::{NAVIGATION, REPOSITORY_URL, SectionLink, aria_current_of};
 use super::site_search::SiteSearch;
 use super::theme_toggle::ThemeToggle;
 use crate::components::lib::recipes::MENU_ITEM;
-use crate::components::ui::button::{ButtonSize, ButtonVariant, button_variants};
+use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_variants};
 use crate::components::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
 };
@@ -143,6 +143,23 @@ fn SectionNavigation(path: StoredValue<String>) -> impl IntoView {
 }
 
 #[component]
+fn GithubStarLink() -> impl IntoView {
+    view! {
+        <Button
+            variant=ButtonVariant::Outline
+            size=ButtonSize::Sm
+            class="hidden rounded-full xl:inline-flex"
+            href=REPOSITORY_URL
+            attr:aria-label="Star ndekoui-rs on GitHub"
+        >
+            <GithubIcon />
+            "Star"
+            <StarIcon class="text-muted-foreground" />
+        </Button>
+    }
+}
+
+#[component]
 pub fn SiteHeader(#[prop(optional)] is_wide: bool) -> impl IntoView {
     let is_scrolled = RwSignal::new(false);
 
@@ -177,6 +194,7 @@ pub fn SiteHeader(#[prop(optional)] is_wide: bool) -> impl IntoView {
                     <SiteSearch />
                     <SectionMenu path />
                     <ThemeToggle />
+                    <GithubStarLink />
                 </div>
             </div>
         </header>

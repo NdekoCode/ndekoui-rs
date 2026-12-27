@@ -184,6 +184,9 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let theme_commit = parity["theme"]["commit"]
         .as_str()
         .ok_or("parity.json has no theme.commit")?;
+    let followed_commit = parity["upstream"]["commit"]
+        .as_str()
+        .ok_or("parity.json has no upstream.commit")?;
     let mut ndekoui = UpstreamRegistry::new(settings.workspace.clone(), settings.ndekoui);
     let infos = theme_infos(&mut ndekoui, theme_commit)?;
     let sources = theme_sources(&settings.workspace, &infos)?;
@@ -191,6 +194,7 @@ pub fn run(options: &[String]) -> Result<(), String> {
     let inputs = code_items::Inputs {
         workspace: &settings.workspace,
         parity: &parity,
+        commit: followed_commit,
         crates: &crates,
     };
     let mut flavours = Vec::new();

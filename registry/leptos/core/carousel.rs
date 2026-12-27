@@ -21,6 +21,8 @@ use ndekoui_leptos::time::now_ms;
 use ndekoui_leptos::visibility::use_document_visible;
 use ndekoui_leptos::{Orientation, cn, use_prefers_reduced_motion};
 
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
+
 const DEFAULT_AUTOPLAY_DELAY: f64 = 5000.0;
 
 const ROOT_CLASS: &str = "group/hover relative";
@@ -575,14 +577,6 @@ fn TravellingDot() -> impl IntoView {
     view! { <span node_ref=dot.node() class="bg-foreground absolute inset-0 rounded-full"></span> }
 }
 
-#[allow(dead_code, reason = "an app uses only some of the types")]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum CarouselProgressType {
-    #[default]
-    Position,
-    Autoplay,
-}
-
 const PROGRESS_TRACK: &str = "bg-foreground/10 relative h-1 w-full overflow-hidden rounded-full";
 
 const PROGRESS_BAR: &str = "bg-foreground absolute inset-0 rounded-full";
@@ -597,58 +591,11 @@ fn position_shift_of(index: usize, last_index: usize) -> f64 {
     missing * 100.0
 }
 
-fn progress_transform_of(progress: f64) -> String {
-    let is_full = progress == 1.0;
-    if is_full {
-        return "none".to_string();
-    }
-    let missing = progress - 1.0;
-    let shift = missing * 100.0;
-    format!("translateX({shift}%)")
-}
-
 #[component]
 pub fn CarouselProgress(
     #[prop(into, optional)] class: MaybeProp<String>,
     #[prop(into, optional)] class_bar: MaybeProp<String>,
-    #[prop(optional)] r#type: CarouselProgressType,
 ) -> impl IntoView {
-    let carousel = use_carousel();
-    let is_autoplay_type = r#type == CarouselProgressType::Autoplay;
-    if is_autoplay_type {
-        let bar = move || {
-            let is_available = carousel.autoplay.get();
-            is_available.then(|| view! { <AutoplayProgress class=class class_bar=class_bar /> })
-        };
-        return bar.into_any();
-    }
-    view! { <PositionProgress class=class class_bar=class_bar /> }.into_any()
-}
-
-#[component]
-fn AutoplayProgress(class: MaybeProp<String>, class_bar: MaybeProp<String>) -> impl IntoView {
-    let carousel = use_carousel();
-    let track_class = move || {
-        let caller_class = class.get().unwrap_or_default();
-        cn(&[PROGRESS_TRACK, &caller_class])
-    };
-    let bar_class = move || {
-        let caller_class = class_bar.get().unwrap_or_default();
-        cn(&[PROGRESS_BAR, &caller_class])
-    };
-
-    view! {
-        <div aria-hidden="true" class=track_class>
-            <div
-                style:transform=move || progress_transform_of(carousel.autoplay_progress())
-                class=bar_class
-            ></div>
-        </div>
-    }
-}
-
-#[component]
-fn PositionProgress(class: MaybeProp<String>, class_bar: MaybeProp<String>) -> impl IntoView {
     let carousel = use_carousel();
     let track_class = move || {
         let caller_class = class.get().unwrap_or_default();
@@ -703,7 +650,7 @@ const SWAP_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-const AUTOPLAY_TOGGLE: &str = "bg-card hairline-ring ring-border text-foreground focus-visible:ring-ring focus-visible:ring-offset-background grid size-8 place-items-center rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-transform duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]";
+const AUTOPLAY_TOGGLE: &str = "bg-card hairline-ring ring-border text-foreground focus-visible:ring-ring focus-visible:ring-offset-background relative grid size-8 place-items-center rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-transform duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]";
 
 fn autoplay_label_of(is_paused: bool) -> &'static str {
     if is_paused {
@@ -714,9 +661,9 @@ fn autoplay_label_of(is_paused: bool) -> &'static str {
 
 fn autoplay_icon_of(is_paused: bool) -> AnyView {
     if is_paused {
-        return view! { <PlayIcon class="size-4" /> }.into_any();
+        return view! { <PlayIcon class="size-3.5" /> }.into_any();
     }
-    view! { <PauseIcon class="size-4" /> }.into_any()
+    view! { <PauseIcon class="size-3.5" /> }.into_any()
 }
 
 #[component]
@@ -732,6 +679,7 @@ pub fn CarouselAutoplayToggle(#[prop(into, optional)] class: MaybeProp<String>) 
 fn AutoplayButton(class: MaybeProp<String>) -> impl IntoView {
     let carousel = use_carousel();
     let is_paused = carousel.is_autoplay_paused;
+    let progress = Signal::derive(move || carousel.autoplay_progress());
     let swap = use_swap(is_paused, |is_paused: &bool| *is_paused);
     let button_class = move || {
         let caller_class = class.get().unwrap_or_default();
@@ -745,6 +693,7 @@ fn AutoplayButton(class: MaybeProp<String>) -> impl IntoView {
             on:click=move |_| is_paused.update(|is_paused| *is_paused = !*is_paused)
             class=button_class
         >
+            <TimerRing size=TimerRingSize::Around share=progress />
             <For each=move || swap.rows() key=|row| row.key let:row>
                 <AutoplayIcon is_paused=row.item presence=row.presence />
             </For>

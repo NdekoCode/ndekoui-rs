@@ -20,7 +20,7 @@ use crate::components::dropdown_menu::{
 
 use super::data::{IssueType, Member, Presence, STATUS_ORDER, StatusId};
 
-pub const MEMBER_GRID: &str = "grid grid-cols-3 xl:grid-cols-[minmax(13rem,1fr)_minmax(15rem,1.7fr)_7.5rem_7.5rem_8.5rem_3rem]";
+pub const MEMBER_GRID: &str = "grid grid-cols-2 min-[30rem]:grid-cols-3 xl:grid-cols-[minmax(13rem,1fr)_minmax(15rem,1.7fr)_7.5rem_7.5rem_8.5rem_3rem]";
 
 pub const MEMBER_CARD_HEIGHT: &str = "xl:min-h-[84px]";
 

@@ -5,11 +5,14 @@ use ndekoui_dioxus::icons::{CircleCheckIcon, LoaderIcon, UndoIcon};
 use crate::components::demonstration::pressed_solid_of;
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::letter_tile::LetterTile;
+use crate::components::timer_ring::{TimerRing, TimerRingSize};
 
 use super::ask::{guest_names_of, request_line_of};
 use super::data::{EXAMPLES, day_of, time_range_of};
 use super::find::{Slot, Suggestion};
-use super::session::{Booking, Search, SearchStatus, calendars_word_of, slot_line_of};
+use super::session::{Booking, Search, SearchStatus, UNDO_MS, calendars_word_of, slot_line_of};
+
+const UNDO_SECONDS: f64 = UNDO_MS as f64 / 1000.0;
 
 const ARRIVAL_DELAY: [&str; 3] = ["delay-0", "delay-[0ms,75ms]", "delay-[0ms,150ms]"];
 
@@ -117,7 +120,7 @@ fn Booked(booking: Booking, on_undo: EventHandler<()>) -> Element {
     let guests = guest_names_of(&booking.attendees);
     let label = slot_label_of(&booking.slot);
     rsx! {
-        div { class: "bg-success/10 relative flex flex-col gap-2.5 overflow-hidden rounded-lg p-3 transition-opacity duration-200 starting:opacity-0",
+        div { class: "bg-success/10 flex flex-col gap-2.5 rounded-lg p-3 transition-opacity duration-200 starting:opacity-0",
             div { class: "flex items-start gap-2",
                 CircleCheckIcon { class: "text-success-foreground mt-0.5 size-4 shrink-0" }
                 div { class: "flex min-w-0 flex-col",
@@ -132,14 +135,19 @@ fn Booked(booking: Booking, on_undo: EventHandler<()>) -> Element {
                     size: ButtonSize::Sm,
                     "data-undo": booking.id,
                     onclick: move |_| on_undo.call(()),
-                    UndoIcon {}
+                    span { class: "relative grid size-5 place-items-center",
+                        TimerRing {
+                            size: TimerRingSize::Around,
+                            share: 0.0,
+                            from: 1.0,
+                            seconds: UNDO_SECONDS,
+                            class: "text-success-foreground motion-reduce:hidden",
+                        }
+                        UndoIcon { class: "size-2.5" }
+                    }
                     "Undo"
                 }
                 span { class: "text-xs", "for 5 seconds" }
-            }
-            span {
-                aria_hidden: "true",
-                class: "bg-success/60 absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 transition-transform duration-[5000ms] ease-linear motion-reduce:hidden starting:scale-x-100",
             }
         }
     }

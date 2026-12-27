@@ -38,6 +38,8 @@ pub mod navbar_18;
 pub mod navbar_19;
 #[path = "../../../../../registry/dioxus/components/navbar/navbar_20.rs"]
 pub mod navbar_20;
+#[path = "../../../../../registry/dioxus/components/navbar/navbar_21.rs"]
+pub mod navbar_21;
 
 #[allow(dead_code)]
 #[path = "../../../../../registry/dioxus/components/navbar/parts"]
@@ -56,6 +58,20 @@ pub mod parts {
     pub mod info_menu;
     #[path = "logo.rs"]
     pub mod logo;
+    #[path = "mega_drawer.rs"]
+    pub mod mega_drawer;
+    #[path = "mega_header.rs"]
+    pub mod mega_header;
+    #[path = "mega_inks.rs"]
+    pub mod mega_inks;
+    #[path = "mega_menu.rs"]
+    pub mod mega_menu;
+    #[path = "mega_model.rs"]
+    pub mod mega_model;
+    #[path = "mega_panel.rs"]
+    pub mod mega_panel;
+    #[path = "mega_pictures.rs"]
+    pub mod mega_pictures;
     #[path = "mobile_nav.rs"]
     pub mod mobile_nav;
     #[path = "morphing_label.rs"]

@@ -221,6 +221,8 @@ pub mod textarea;
 pub mod time_picker;
 #[path = "../../../../../registry/dioxus/ui/timeline.rs"]
 pub mod timeline;
+#[path = "../../../../../registry/dioxus/ui/timer_ring.rs"]
+pub mod timer_ring;
 #[path = "../../../../../registry/dioxus/ui/toggle.rs"]
 pub mod toggle;
 #[path = "../../../../../registry/dioxus/ui/toggle_group.rs"]
