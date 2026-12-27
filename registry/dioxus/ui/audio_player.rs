@@ -86,7 +86,8 @@ const report = (event) => {
   if (event.type === "loadstart" && wantsPlay) {
     start(media);
   }
-  if (event.type === "loadedmetadata" && startAt > 0) {
+  const hasLoaded = media !== null && event.type === "loadedmetadata";
+  if (hasLoaded && startAt > 0) {
     media.currentTime = startAt / 1000;
     startAt = 0;
   }
