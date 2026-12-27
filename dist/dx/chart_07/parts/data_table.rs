@@ -14,21 +14,23 @@ pub fn DataTable(
     rows: Vec<DataRow>,
 ) -> Element {
     rsx! {
-        table { class: "sr-only",
-            caption { "{caption}" }
-            thead {
-                tr {
-                    for column in columns {
-                        th { key: "{column}", scope: "col", "{column}" }
+        div { class: "sr-only",
+            table {
+                caption { "{caption}" }
+                thead {
+                    tr {
+                        for column in columns {
+                            th { key: "{column}", scope: "col", "{column}" }
+                        }
                     }
                 }
-            }
-            tbody {
-                for row in rows {
-                    tr { key: "{row.id}",
-                        th { scope: "row", "{row.label}" }
-                        for (index, cell) in row.cells.iter().enumerate() {
-                            td { key: "{index}", "{cell}" }
+                tbody {
+                    for row in rows {
+                        tr { key: "{row.id}",
+                            th { scope: "row", "{row.label}" }
+                            for (index, cell) in row.cells.iter().enumerate() {
+                                td { key: "{index}", "{cell}" }
+                            }
                         }
                     }
                 }

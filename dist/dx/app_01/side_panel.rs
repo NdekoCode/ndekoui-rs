@@ -19,7 +19,15 @@ const FOLLOW: &str = r#"
 const behavior = await dioxus.recv();
 requestAnimationFrame(() => {
   for (const line of document.querySelectorAll('[data-lyric="current"]')) {
-    line.scrollIntoView({ block: "center", behavior });
+    const list = line.closest(".overflow-y-auto");
+    if (!list) {
+      continue;
+    }
+    const text = line.getBoundingClientRect();
+    const frame = list.getBoundingClientRect();
+    const middle = text.top + text.height / 2;
+    const center = frame.top + frame.height / 2;
+    list.scrollBy({ top: middle - center, behavior });
   }
 });
 "#;

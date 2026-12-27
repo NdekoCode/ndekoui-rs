@@ -15969,7 +15969,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16109,7 +16109,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16229,7 +16229,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16344,7 +16344,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16466,7 +16466,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16587,7 +16587,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16668,7 +16668,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16761,7 +16761,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/format.rs",
@@ -16845,7 +16845,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -16953,7 +16953,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -17063,7 +17063,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/format.rs",
@@ -17292,7 +17292,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/demo.rs",
@@ -17402,7 +17402,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/format.rs",
@@ -17507,7 +17507,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/format.rs",
@@ -17651,7 +17651,7 @@
           "path": "registry/dioxus/components/chart/parts/data_table.rs",
           "type": "registry:component",
           "target": "src/components/chart/parts/data_table.rs",
-          "sha256": "6a7a2fcdeceb644680aeaa1018886c3b00d079b0f493ccbb0204b5857c67e482"
+          "sha256": "93a2394cb91c2d48b4fc2b09064402c2441b1d837fa405324b811f7fb31dd93e"
         },
         {
           "path": "registry/dioxus/components/chart/parts/format.rs",
@@ -32934,7 +32934,7 @@
           "path": "registry/dioxus/components/run/run_09.rs",
           "type": "registry:component",
           "target": "src/components/run/run_09.rs",
-          "sha256": "63b26a8b585f15707bf4e355304e77f352a637815d39c248669fb43a8ad7af86"
+          "sha256": "4e6c18a324aae091c4373e9c83339cfdeed5287755baddc20d60ee1213fa1a47"
         }
       ],
       "categories": [
@@ -56930,7 +56930,7 @@
           "path": "registry/dioxus/templates/apps/app_01/side_panel.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_01/side_panel.rs",
-          "sha256": "b68c9685c02f494e9ac1632fc67c6baff429794150e9bf6cfeecd447bfb67860"
+          "sha256": "8944dc4bc6cb2ac5f9319cb5fdb48e2005fc959197bf4fc2502b772e7037f1cc"
         },
         {
           "path": "registry/dioxus/templates/apps/app_01/store.rs",
@@ -57077,7 +57077,7 @@
           "path": "registry/dioxus/templates/apps/app_03/dom.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_03/dom.rs",
-          "sha256": "1fe0302c2dfa1700abd1b482a426ea1934e98a8239cc37fca85eb3acf19ace8b"
+          "sha256": "238e427ed2f620a2db69ecb5fe2f452883281ad91f61514eebf5e16a0083d123"
         },
         {
           "path": "registry/dioxus/templates/apps/app_03/insights.rs",
@@ -57180,7 +57180,7 @@
           "path": "registry/dioxus/templates/apps/app_04/dom.rs",
           "type": "registry:component",
           "target": "src/components/templates/app_04/dom.rs",
-          "sha256": "1fe0302c2dfa1700abd1b482a426ea1934e98a8239cc37fca85eb3acf19ace8b"
+          "sha256": "6f9a84de30be05bbeaa7cedefde389e2ac7775aabf9afcf2ff12d47f88b76fb3"
         },
         {
           "path": "registry/dioxus/templates/apps/app_04/message_row.rs",
@@ -72212,7 +72212,7 @@
           "path": "registry/dioxus/components/trading/trading_01.rs",
           "type": "registry:component",
           "target": "src/components/trading/trading_01.rs",
-          "sha256": "f52dba12d72a71ebce63065763c1c6a87af24c0d6ab1a423a223ef60a5bb8c46"
+          "sha256": "1f87818cdf471195801a993f6462ed124f0111db3a8c8c16cfba4a592411c050"
         },
         {
           "path": "registry/dioxus/components/trading/parts/live.rs",
