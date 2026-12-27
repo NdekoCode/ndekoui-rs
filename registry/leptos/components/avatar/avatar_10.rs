@@ -14,7 +14,7 @@ pub fn Avatar10() -> impl IntoView {
                 attr:aria-label="Kelly King"
             />
             <Badge
-                class="bg-primary text-primary-foreground ring-card absolute -top-2 left-full min-w-5 -translate-x-3 px-1 tabular-nums ring-2"
+                class="bg-primary text-primary-foreground ring-card absolute start-full -top-2 -ms-3 min-w-5 px-1 tabular-nums ring-2"
             >
                 "6"
                 <span class="sr-only">" unread messages"</span>
