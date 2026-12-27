@@ -1602,6 +1602,7 @@ dependencies = [
  "ndekoui-dioxus",
  "serde",
  "serde_json",
+ "wasm_split_helpers",
  "web-sys",
 ]
 
@@ -1616,6 +1617,7 @@ dependencies = [
  "serde_json",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "wasm_split_helpers",
  "web-sys",
 ]
 

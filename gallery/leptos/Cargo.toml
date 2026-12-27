@@ -17,6 +17,7 @@ ndekoui-leptos.workspace = true
 serde_json.workspace = true
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
+wasm_split_helpers.workspace = true
 web-sys = { workspace = true, features = [
   "Clipboard",
   "CssStyleDeclaration",

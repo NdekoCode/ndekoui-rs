@@ -36,6 +36,9 @@ toml_edit = "0.25"
 unicode-normalization = "0.1"
 ureq = "3.5"
 wasm-bindgen-futures = "0.4"
+# The build cuts the galleries with wasm-split-cli 0.2.5, which reads what this
+# very version writes.
+wasm_split_helpers = "=0.2.3"
 web-sys = "0.3"
 
 [workspace.lints.rust]
