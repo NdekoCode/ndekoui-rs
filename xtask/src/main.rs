@@ -4,6 +4,7 @@ mod hugeicons;
 mod literal;
 mod npm;
 mod rust_theme;
+mod site_pages;
 mod sync_icons;
 mod sync_merge;
 mod sync_theme;

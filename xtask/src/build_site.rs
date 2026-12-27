@@ -2,6 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::build_registry::sha256_hex;
+use crate::site_pages;
 use crate::workspace;
 
 const USAGE: &str = "Usage: cargo xtask build-site --leptos <built gallery> --dioxus <built gallery> --out <new folder>";
@@ -10,6 +11,7 @@ const PAGE: &str = "gallery/dioxus/index.html";
 const PAGE_STYLE: &str = "    <link rel=\"stylesheet\" href=\"/tailwind.css\" />\n";
 const LOADER: &str = "gallery/shared/framework.js";
 const ICON: &str = "gallery/dioxus/icon.svg";
+const SHARE_IMAGE: &str = "gallery/shared/share.jpg";
 const PUBLIC_FILES: &str = "gallery/dioxus/public";
 const REGISTRY: &str = "dist/r";
 const FRAMEWORKS: [&str; 2] = ["leptos", "dioxus"];
@@ -137,6 +139,7 @@ pub fn run(arguments: &[String]) -> Result<(), String> {
     let dioxus_version = copy_build(&dioxus, &out.join("dioxus"))?;
     copy_folder(&root.join(PUBLIC_FILES), &out)?;
     copy_file(&root.join(ICON), &out.join("icon.svg"))?;
+    copy_file(&root.join(SHARE_IMAGE), &out.join("share.jpg"))?;
     copy_folder(&root.join(REGISTRY), &out.join("r"))?;
     for framework in FRAMEWORKS {
         let code = out.join("code").join(framework);
@@ -146,8 +149,11 @@ pub fn run(arguments: &[String]) -> Result<(), String> {
         copy_folder(&core, &code.join("core"))?;
     }
     let page = site_page(&root, &leptos_version, &dioxus_version)?;
-    fs::write(out.join("index.html"), page)
-        .map_err(|error| format!("Cannot write the site's page: {error}"))?;
+    let version_folders = [
+        format!("/leptos/{leptos_version}"),
+        format!("/dioxus/{dioxus_version}"),
+    ];
+    site_pages::write_all(&root, &out, &page, &version_folders)?;
     println!("The site is in {}", out.display());
     Ok(())
 }
