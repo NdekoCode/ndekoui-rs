@@ -2,12 +2,12 @@ mod codex;
 
 use std::fs;
 use std::io::ErrorKind;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use clap::{Args, ValueEnum};
 use serde::Serialize;
 use serde_json::ser::PrettyFormatter;
-use serde_json::{Map, Serializer, Value};
+use serde_json::{Map, Serializer, Value, json};
 
 use super::server::NAME;
 use super::shell_word;
@@ -22,6 +22,9 @@ use crate::{ProjectOptions, RegistryOptions};
 const SUBCOMMAND: &str = "mcp";
 const JSON_SERVERS: &str = "mcpServers";
 const STDIO: &str = "stdio";
+const HTTP: &str = "http";
+const REACT_NAME: &str = "ndeko-ui";
+const REACT_ADDRESS: &str = "https://ui.ndekocode.dev/mcp";
 const DEFAULT_INDENT: &str = "  ";
 const CURSOR_FOLDER: &str = "${workspaceFolder}";
 
@@ -38,6 +41,10 @@ pub struct SetupArgs {
     /// Show what would be written, and write nothing
     #[arg(long)]
     dry_run: bool,
+
+    // NOTE: packaging/npm/ndekoui/bin/cli.js passes it, with the folder of a React project.
+    #[arg(long, hide = true, value_name = "PATH")]
+    react: Option<PathBuf>,
 
     #[command(flatten)]
     registry: RegistryOptions,
@@ -72,52 +79,80 @@ struct Setting {
     content: String,
 }
 
+struct Server {
+    name: &'static str,
+    access: Access,
+}
+
+enum Access {
+    /// The words after the command that starts the program.
+    Program(Vec<String>),
+    Address(&'static str),
+}
+
 pub fn run(arguments: &SetupArgs) -> Result<(), String> {
-    let project = Project::open(&arguments.project)?;
-    let registry = Registry::open(&arguments.registry.registry)?;
+    let (root, server) = server_for(arguments)?;
     let client = arguments.client;
-    let words = server_arguments(arguments, &project, &registry);
     let target = client.target();
-    install::check_inside(&project.root, target)?;
-    let path = project.root.join(target);
+    install::check_inside(&root, target)?;
+    let path = root.join(target);
     let current = read_setting(&path, target)?;
     let overwrite = arguments.overwrite;
     let setting = match client {
         Client::Claude | Client::Cursor | Client::Vscode => {
-            json_setting(current.as_deref(), &words, overwrite, target)?
+            json_setting(current.as_deref(), &server, overwrite, target)?
         }
-        Client::Codex => codex::toml_setting(current.as_deref(), &words, overwrite, target)?,
+        Client::Codex => codex::toml_setting(current.as_deref(), &server, overwrite, target)?,
     };
-    let command_line = command_line(&words);
+    let access = server.access.sentence();
+    let name = server.name;
 
     let title = client.title();
-    let place = project.root.display();
+    let place = root.display();
     if arguments.dry_run {
         println!("Plan for {title} in {place}, nothing written (--dry-run):");
     } else {
         println!("Setting {title} up in {place}:");
     }
     let label = setting.action.label();
-    println!("  {label:<7}  {target}  {NAME}");
+    println!("  {label:<7}  {target}  {name}");
     let is_kept = setting.action == Action::Keep;
     if is_kept {
         println!(
-            "keep: {target} already starts {NAME} another way, which may be your change. Pass --overwrite to start it with `{command_line}`."
+            "keep: {target} already sets {name} another way, which may be your change. With --overwrite, {title} {access}."
         );
         return Ok(());
     }
     if arguments.dry_run {
-        println!("{title} would start the server with `{command_line}`.");
+        println!("With it, {title} {access}.");
         return Ok(());
     }
     if setting.action.writes() {
         write_setting(&path, &setting.content, target)?;
-        println!("{target} written: {title} starts the server with `{command_line}`.");
+        println!("{target} written: {title} {access}.");
     } else {
-        println!("{target} already starts the server with `{command_line}`: nothing to write.");
+        println!("{target} is up to date: {title} {access}.");
     }
     println!("{}", client.note());
     Ok(())
+}
+
+fn server_for(arguments: &SetupArgs) -> Result<(PathBuf, Server), String> {
+    if let Some(folder) = &arguments.react {
+        let server = Server {
+            name: REACT_NAME,
+            access: Access::Address(REACT_ADDRESS),
+        };
+        return Ok((folder.clone(), server));
+    }
+    let project = Project::open(&arguments.project)?;
+    let registry = Registry::open(&arguments.registry.registry)?;
+    let words = server_arguments(arguments, &project, &registry);
+    let server = Server {
+        name: NAME,
+        access: Access::Program(words),
+    };
+    Ok((project.root, server))
 }
 
 fn server_arguments(arguments: &SetupArgs, project: &Project, registry: &Registry) -> Vec<String> {
@@ -183,14 +218,15 @@ fn write_setting(path: &Path, content: &str, target: &str) -> Result<(), String>
 
 fn json_setting(
     current: Option<&str>,
-    words: &[String],
+    server: &Server,
     overwrite: bool,
     target: &str,
 ) -> Result<Setting, String> {
-    let server_entry = json_entry(words);
+    let name = server.name;
+    let server_entry = json_entry(&server.access);
     let Some(text) = current else {
         let mut servers = Map::new();
-        servers.insert(NAME.to_string(), server_entry);
+        servers.insert(name.to_string(), server_entry);
         let mut root = Map::new();
         root.insert(JSON_SERVERS.to_string(), Value::Object(servers));
         let document = Value::Object(root);
@@ -198,7 +234,7 @@ fn json_setting(
         let action = Action::Create;
         return Ok(Setting { action, content });
     };
-    let by_hand = by_hand_hint(&server_entry);
+    let by_hand = by_hand_hint(name, &server_entry);
     let mut document = parse_json(text, target, &by_hand)?;
     let Some(root) = document.as_object_mut() else {
         return Err(format!("{target} does not hold a JSON object. {by_hand}"));
@@ -209,10 +245,10 @@ fn json_setting(
             "\"{JSON_SERVERS}\" in {target} is not a JSON object. {by_hand}"
         ));
     };
-    let current_entry = servers.get(NAME);
+    let current_entry = servers.get(name);
     let action = action_for(current_entry, &server_entry, overwrite);
     if action.writes() {
-        servers.insert(NAME.to_string(), server_entry);
+        servers.insert(name.to_string(), server_entry);
     }
     let indent = indent_of(text);
     let newline = newline_of(text);
@@ -229,16 +265,20 @@ fn parse_json(text: &str, target: &str, by_hand: &str) -> Result<Value, String> 
         .map_err(|error| format!("Cannot read {target} as JSON: {error}. {by_hand}"))
 }
 
-fn by_hand_hint(server_entry: &Value) -> String {
+fn by_hand_hint(name: &str, server_entry: &Value) -> String {
     let compact = server_entry.to_string();
-    format!("Fix it, or add this server under \"{JSON_SERVERS}\" yourself: \"{NAME}\": {compact}")
+    format!("Fix it, or add this server under \"{JSON_SERVERS}\" yourself: \"{name}\": {compact}")
 }
 
 fn empty_object() -> Value {
     Value::Object(Map::new())
 }
 
-fn json_entry(words: &[String]) -> Value {
+fn json_entry(access: &Access) -> Value {
+    let words = match access {
+        Access::Program(words) => words,
+        Access::Address(address) => return json!({ "type": HTTP, "url": address }),
+    };
     let mut arguments = Vec::new();
     for word in words {
         let argument = Value::String(word.clone());
@@ -293,6 +333,18 @@ fn indent_of(text: &str) -> String {
         }
     }
     DEFAULT_INDENT.to_string()
+}
+
+impl Access {
+    fn sentence(&self) -> String {
+        match self {
+            Self::Program(words) => {
+                let line = command_line(words);
+                format!("starts the server with `{line}`")
+            }
+            Self::Address(address) => format!("connects to {address}"),
+        }
+    }
 }
 
 impl Client {
