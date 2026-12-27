@@ -1,0 +1,99 @@
+name: Site
+
+# A pull request builds the site. A push to main also puts it online.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TAILWIND_VERSION: 4.3.4
+  TAILWIND_SHA256: 149a8ece5b855587a9c10de6da9dcbcfad0e47c4ed5dca219f721b3eae39d817
+  WASM_BINDGEN_VERSION: 0.2.130
+  WASM_BINDGEN_SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
+  WASM_SPLIT_VERSION: 0.2.5
+  WRANGLER_VERSION: 4.177.0
+
+jobs:
+  gallery:
+    name: Build ${{ matrix.framework }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        framework: [leptos, dioxus]
+    steps:
+      - uses: actions/checkout@v7
+
+      # Compiling the Leptos gallery takes about 20 GB, more than the machine has.
+      - name: Add swap
+        run: |
+          sudo fallocate -l 20G /swapfile-build
+          sudo chmod 600 /swapfile-build
+          sudo mkswap /swapfile-build
+          sudo swapon /swapfile-build
+          free -h
+          df -h /
+
+      - uses: actions/cache@v6
+        id: tools
+        with:
+          path: ~/build-tools
+          key: build-tools-${{ env.TAILWIND_VERSION }}-${{ env.WASM_BINDGEN_VERSION }}-${{ env.WASM_SPLIT_VERSION }}
+
+      - name: Install the build tools
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/build-tools/bin
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 4 --output tailwindcss "https://github.com/tailwindlabs/tailwindcss/releases/download/v$TAILWIND_VERSION/tailwindcss-linux-x64"
+          echo "$TAILWIND_SHA256  tailwindcss" | sha256sum --check
+          install -m 755 tailwindcss ~/build-tools/bin/tailwindcss
+          BINDGEN=wasm-bindgen-$WASM_BINDGEN_VERSION-x86_64-unknown-linux-musl
+          curl --fail --silent --show-error --location --retry 4 --output bindgen.tar.gz "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$WASM_BINDGEN_VERSION/$BINDGEN.tar.gz"
+          echo "$WASM_BINDGEN_SHA256  bindgen.tar.gz" | sha256sum --check
+          tar -xzf bindgen.tar.gz
+          install -m 755 "$BINDGEN/wasm-bindgen" ~/build-tools/bin/wasm-bindgen
+          cargo install wasm_split_cli_support --version "$WASM_SPLIT_VERSION" --features build-binary --locked --root ~/build-tools
+
+      - name: Build
+        run: |
+          export PATH=~/build-tools/bin:$PATH
+          tools/deploy/build-gallery.sh ${{ matrix.framework }} "$RUNNER_TEMP/gallery"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.framework }}
+          path: ${{ runner.temp }}/gallery
+          retention-days: 1
+
+  site:
+    name: Assemble
+    needs: gallery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/built
+
+      - name: Put the site together
+        run: |
+          cargo xtask build-site --leptos "$RUNNER_TEMP/built/leptos" --dioxus "$RUNNER_TEMP/built/dioxus" --out "$RUNNER_TEMP/site"
+          tools/deploy/fetch-media.sh "$RUNNER_TEMP/site"
+
+      - name: Put the site online
+        if: github.event_name == 'push'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --config host/wrangler.jsonc --assets "$RUNNER_TEMP/site"
