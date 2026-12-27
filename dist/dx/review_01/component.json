@@ -73,6 +73,11 @@
       "rev": "v0.1.0"
     },
     {
+      "name": "timer_ring",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
       "name": "use_agent_run",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"

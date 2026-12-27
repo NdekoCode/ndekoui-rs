@@ -255,6 +255,7 @@ pub fn Testimonials02() -> Element {
     let index = active_index();
     let active_slide = &SLIDES[index];
     let panel_id = format!("{id_base}-panel");
+    let arc_id = format!("{id_base}-arc");
     let active_tab_id = tab_id_of(&id_base, active_slide.id);
     let motion = motion_of(should_reduce_motion(), direction());
     let layers = use_presence_list(&[index], |index: &usize| *index, PresenceMode::Sync);
@@ -279,7 +280,8 @@ pub fn Testimonials02() -> Element {
         show(next, Direction::Forward);
     });
     use_slide_clock(
-        active_tab_id.clone(),
+        arc_id.clone(),
+        active_slide.id,
         is_rotating,
         is_clock_running,
         SLIDE_MS,
@@ -352,7 +354,7 @@ pub fn Testimonials02() -> Element {
                             role: "tabpanel",
                             "aria-roledescription": "slide",
                             aria_labelledby: "{active_tab_id}",
-                            class: "grid *:col-start-1 *:row-start-1",
+                            class: "grid grid-cols-1 *:col-start-1 *:row-start-1",
                             for slide in SLIDES.iter() {
                                 div {
                                     key: "{slide.id}",
@@ -375,6 +377,7 @@ pub fn Testimonials02() -> Element {
                         CarouselControls {
                             active_id: active_slide.id,
                             is_rotating,
+                            arc_id,
                             tab_id_base: id_base.clone(),
                             panel_id: panel_id.clone(),
                             on_pick: pick,

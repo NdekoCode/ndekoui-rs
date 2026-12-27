@@ -2,13 +2,13 @@ use dioxus::prelude::*;
 use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};
 use ndekoui_dioxus::icons::{CheckIcon, TrashIcon};
 use ndekoui_dioxus::motion::{
-    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_presence, use_row_presence,
-    use_swap,
+    CubicBezier, PresenceMotion, PresenceRow, Target, Transition, use_row_presence, use_swap,
 };
 use ndekoui_dioxus::use_prefers_reduced_motion;
 
 use crate::components::animated_size::{AnimatedSize, AnimatedSizeAs, SizeAxis};
 use crate::components::button::{Button, ButtonVariant};
+use crate::components::timer_ring::TimerRing;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum RemoveStatus {
@@ -23,13 +23,7 @@ const REMOVED_RESET_MS: u64 = 2000;
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 
-const CONFIRM_WINDOW_SECONDS: f64 = 3.0;
-
-const COUNTDOWN_TRANSITION: Transition =
-    Transition::tween(CONFIRM_WINDOW_SECONDS, CubicBezier::new(0.0, 0.0, 1.0, 1.0));
-
-const COUNTDOWN: &str =
-    "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white/45";
+const CONFIRM_SECONDS: f64 = CONFIRM_WINDOW_MS as f64 / 1000.0;
 
 const IDLE_TRASH: &str = "opacity-60 transition-opacity duration-150";
 
@@ -93,22 +87,6 @@ const FADE_VARIANTS: PresenceMotion = PresenceMotion {
     transition: SWAP_TRANSITION,
     delay: 0.0,
     exit_transition: SWAP_TRANSITION,
-    exit_delay: 0.0,
-};
-
-const COUNTDOWN_VARIANTS: PresenceMotion = PresenceMotion {
-    initial: Target {
-        css: &[("transform", "scaleX(1)")],
-        ..Target::NONE
-    },
-    animate: Target {
-        css: &[("transform", "scaleX(0)")],
-        ..Target::NONE
-    },
-    exit: Target::NONE,
-    transition: COUNTDOWN_TRANSITION,
-    delay: 0.0,
-    exit_transition: Transition::Instant,
     exit_delay: 0.0,
 };
 
@@ -178,14 +156,11 @@ pub fn Button64() -> Element {
     let icon_variants = icon_variants_of(should_reduce_motion());
     let label_variants = label_variants_of(should_reduce_motion());
     let current_status = status();
-    let is_confirming = current_status == RemoveStatus::Confirming;
     let is_removed = current_status == RemoveStatus::Removed;
-    let shows_countdown = is_confirming && !should_reduce_motion();
     let icon_swap = use_swap(&is_removed, |is_removed: &bool| *is_removed);
     let icon_rows = icon_swap.rows();
     let label_swap = use_swap(&current_status, |status: &RemoveStatus| *status);
     let label_rows = label_swap.rows();
-    let countdown = use_presence(shows_countdown, COUNTDOWN_VARIANTS);
     use_cleanup_effect(move || {
         let is_confirming = status() == RemoveStatus::Confirming;
         if !is_confirming {
@@ -243,18 +218,10 @@ pub fn Button64() -> Element {
                     SwapLabel {
                         key: "{row.key:?}",
                         status: row.item,
+                        should_reduce_motion: should_reduce_motion(),
                         presence: row.presence,
                         motion: label_variants,
                     }
-                }
-            }
-            if countdown.is_mounted() {
-                span {
-                    "aria-hidden": "true",
-                    class: COUNTDOWN,
-                    style: countdown.style(),
-                    "data-ndekoui-presence": countdown.mark(),
-                    onmounted: move |event| countdown.on_mounted(event),
                 }
             }
         }
@@ -288,17 +255,27 @@ fn SwapIcon(
 }
 
 #[component]
-fn SwapLabel(status: RemoveStatus, presence: PresenceRow, motion: PresenceMotion) -> Element {
+fn SwapLabel(
+    status: RemoveStatus,
+    should_reduce_motion: bool,
+    presence: PresenceRow,
+    motion: PresenceMotion,
+) -> Element {
     let presence = use_row_presence(presence, motion);
     let label = label_of(status);
+    let is_confirming = status == RemoveStatus::Confirming;
+    let shows_countdown = is_confirming && !should_reduce_motion;
     rsx! {
         span {
-            class: "flex",
+            class: "flex items-center gap-2",
             style: presence.style(),
             "data-ndekoui-pop": presence.pop_id(),
             "data-ndekoui-presence": presence.mark(),
             onmounted: move |event| presence.on_mounted(event),
             "{label}"
+            if shows_countdown {
+                TimerRing { share: 0.0, from: 1.0, seconds: CONFIRM_SECONDS }
+            }
         }
     }
 }

@@ -1,6 +1,6 @@
 {
   "name": "illustration_08",
-  "description": "Retrieval told in five chapters on a step bar that fills as it plays, where chunks fly into topic clusters and a question walks the links to its nearest chunks before the ranked sources slide in.",
+  "description": "Retrieval told in five chapters with a ring around Pause that fills as each one plays, where chunks fly into topic clusters and a question walks the links to its nearest chunks before the ranked sources slide in.",
   "componentDependencies": [
     {
       "name": "agent_run",
@@ -34,6 +34,11 @@
     },
     {
       "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "timer_ring",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
     },

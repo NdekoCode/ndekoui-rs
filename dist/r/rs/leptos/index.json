@@ -3043,6 +3043,35 @@
       ]
     },
     {
+      "name": "timer-ring",
+      "type": "registry:ui",
+      "title": "Timer Ring",
+      "description": "A small ring that fills or empties over a set time, inline or around a button.",
+      "dependencies": [
+        {
+          "name": "ndekoui-leptos",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/leptos/ui/timer_ring.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/timer_ring.rs",
+          "sha256": "7e1ce42f1bd84a4493b4034186f5c735ae30b5330228ca59cc64d53e0f0872f6"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "settle",
       "type": "registry:ui",
       "title": "Settle",
@@ -3440,6 +3469,7 @@
       "registryDependencies": [
         "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
       ],
@@ -3448,7 +3478,7 @@
           "path": "registry/leptos/core/carousel.rs",
           "type": "registry:component",
           "target": "src/components/core/carousel.rs",
-          "sha256": "f1e9e3c4f05523303f9071e7c2a476bc08b437bdac453c4380d6cf6972b60b63"
+          "sha256": "33f409391c52f738bfe971f30d52bf5b849d5c741c40bf951211c6d537f0d8f2"
         }
       ],
       "categories": [
@@ -7453,6 +7483,7 @@
         "https://rs.ndekocode.dev/r/rs/leptos/segments.json",
         "https://rs.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/toggle-group.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-kept-height.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
@@ -7466,7 +7497,7 @@
           "path": "registry/leptos/components/agent/agent_08.rs",
           "type": "registry:component",
           "target": "src/components/agent/agent_08.rs",
-          "sha256": "e4f7eedd50084c497d89d75c9fbe86b2133b96162155d3a5a63f00884e66bcb6"
+          "sha256": "c17c2e21d9a930133b1246088a75400fc8ef26f9d2d7fe8cf5a59191ff3e66da"
         },
         {
           "path": "registry/leptos/components/agent/parts/focus_later.rs",
@@ -13557,6 +13588,7 @@
         "https://rs.ndekocode.dev/r/rs/leptos/button.json",
         "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
       ],
       "files": [
@@ -13564,7 +13596,7 @@
           "path": "registry/leptos/components/button/button_64.rs",
           "type": "registry:component",
           "target": "src/components/button/button_64.rs",
-          "sha256": "679d39227c1d8fd2545030b49daf596c23bda1bfd8ed944ffc9684ddd5095f02"
+          "sha256": "c1fedc900f039dd171bba3208cc60b86a827e6489ed4a2e6e133dab9fb9f40d8"
         }
       ],
       "categories": [
@@ -15313,7 +15345,7 @@
       "name": "card-05",
       "type": "registry:component",
       "title": "Story quote",
-      "description": "A quote card that plays like a story, where the segments along the bottom fill one after another before the next quote fades in, a tap on either side steps and Space pauses.",
+      "description": "A quote card that plays like a story, where a ring around Pause fills before the next quote fades in, a tap on either side steps and Space pauses.",
       "dependencies": [
         {
           "name": "ndekoui-leptos",
@@ -15331,6 +15363,7 @@
         "https://rs.ndekocode.dev/r/rs/leptos/motion-presets.json",
         "https://rs.ndekocode.dev/r/rs/leptos/recipes.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-kept-height.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
@@ -15342,7 +15375,7 @@
           "path": "registry/leptos/components/card/card_05.rs",
           "type": "registry:component",
           "target": "src/components/card/card_05.rs",
-          "sha256": "2ec0a3207bad6211a8f4360bf976350284f407b69a483ce70aaa42a987bbb6ea"
+          "sha256": "54b0e95c90e47288fefd2e0bb50499d0e67e29f88b22262e32e9205dc8824a6c"
         },
         {
           "path": "registry/leptos/components/card/parts/deck.rs",
@@ -22705,7 +22738,7 @@
       "name": "illustration-08",
       "type": "registry:component",
       "title": "Vector search",
-      "description": "Retrieval told in five chapters on a step bar that fills as it plays, where chunks fly into topic clusters and a question walks the links to its nearest chunks before the ranked sources slide in.",
+      "description": "Retrieval told in five chapters with a ring around Pause that fills as each one plays, where chunks fly into topic clusters and a question walks the links to its nearest chunks before the ranked sources slide in.",
       "dependencies": [
         {
           "name": "ndekoui-leptos",
@@ -22722,6 +22755,7 @@
         "https://rs.ndekocode.dev/r/rs/leptos/live-region.json",
         "https://rs.ndekocode.dev/r/rs/leptos/motion-presets.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
@@ -22731,7 +22765,7 @@
           "path": "registry/leptos/components/illustration/illustration_08.rs",
           "type": "registry:component",
           "target": "src/components/illustration/illustration_08.rs",
-          "sha256": "cc2157fa06b46dfd3013f6267876de422cf8b012eb1cd65ae579add4ae7e18fa"
+          "sha256": "545bfc54d98ef488034881bd304f0cf96bd1677e48af2dbc532a2dd0e70bffbb"
         },
         {
           "path": "registry/leptos/components/illustration/parts/delay.rs",
@@ -28863,14 +28897,15 @@
         "https://rs.ndekocode.dev/r/rs/leptos/button.json",
         "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
         "https://rs.ndekocode.dev/r/rs/leptos/status-orb.json",
-        "https://rs.ndekocode.dev/r/rs/leptos/theme.json"
+        "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json"
       ],
       "files": [
         {
           "path": "registry/leptos/components/notification/notification_20.rs",
           "type": "registry:component",
           "target": "src/components/notification/notification_20.rs",
-          "sha256": "074446f1dbc550688b3898725c6eb0bbe33943dc31375b3bf4a5b53e300b74b8"
+          "sha256": "140f43bd708abbe23b94e07e74a0c008c1a8c91d59ccdd3dfbec97fedbcdf322"
         }
       ],
       "categories": [
@@ -31459,6 +31494,7 @@
         "https://rs.ndekocode.dev/r/rs/leptos/motion-word-roll.json",
         "https://rs.ndekocode.dev/r/rs/leptos/textarea.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-autoplay.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-kept-height.json",
@@ -31471,7 +31507,7 @@
           "path": "registry/leptos/components/review/review_01.rs",
           "type": "registry:component",
           "target": "src/components/review/review_01.rs",
-          "sha256": "f7855038a1f9ba1ad7ee0c4fa0469d7defb9f0527dfd4ada7276e552ee87d476"
+          "sha256": "c42e86c855ad44eebf4422a68416afe6112b9cf96a11a2c2faa525373b17e97b"
         }
       ],
       "categories": [
@@ -43141,6 +43177,7 @@
         "https://rs.ndekocode.dev/r/rs/leptos/replay-button.json",
         "https://rs.ndekocode.dev/r/rs/leptos/segments.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/toggle-group.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-session.json",
@@ -43164,7 +43201,7 @@
           "path": "registry/leptos/blocks/ai_data/ai_data_02/suggestion_panel.rs",
           "type": "registry:component",
           "target": "src/components/blocks/ai_data_02/suggestion_panel.rs",
-          "sha256": "b9a0d5108f53fda8336123504469e52d05c99d11ba5d742451b5d97b57e20ef4"
+          "sha256": "e6f609666ebf25c032a535480b8f925d1ea7be55628fc8f145eaee2474b39603"
         },
         {
           "path": "registry/leptos/blocks/ai_data/ai_data_02/ask.rs",
@@ -51654,7 +51691,7 @@
       "name": "testimonials-02",
       "type": "registry:block",
       "title": "Quote carousel",
-      "description": "One sample quote at a time: the bar under the current quote fills while it waits and the next one slides in from the side it comes from, held under the pointer, by keyboard focus and off screen, with Pause, arrows and keyed dots.",
+      "description": "One sample quote at a time: the ring around Pause fills while the quote waits and the next one slides in from the side it comes from, held under the pointer, by keyboard focus and off screen, with Pause, arrows and keyed dots.",
       "dependencies": [
         {
           "name": "ndekoui-leptos",
@@ -51674,6 +51711,7 @@
         "https://rs.ndekocode.dev/r/rs/leptos/live-region.json",
         "https://rs.ndekocode.dev/r/rs/leptos/motion-presets.json",
         "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
       ],
@@ -51682,13 +51720,13 @@
           "path": "registry/leptos/blocks/testimonials/testimonials_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/testimonials_02/mod.rs",
-          "sha256": "110518c92cffbf2d629db73526a509947b0f6eb3d4a96d7bf296e8d2d2f7494e"
+          "sha256": "17f33335984798ed4f5d810fa4f7c6a98e3e9994b7bbdd33312ac9bb7cf5f1a9"
         },
         {
           "path": "registry/leptos/blocks/testimonials/testimonials_02/carousel_controls.rs",
           "type": "registry:component",
           "target": "src/components/blocks/testimonials_02/carousel_controls.rs",
-          "sha256": "2a0e6fe0e99f076eaf8258f5f5a7d7cd397c23f2c098b62a1363138bfdeb420b"
+          "sha256": "4b9a19030a358c83e28f44c64abe72e3032582ca49daa3e57a6a1f1d612a8122"
         },
         {
           "path": "registry/leptos/blocks/testimonials/testimonials_02/quote_slide.rs",
@@ -51700,7 +51738,7 @@
           "path": "registry/leptos/blocks/testimonials/testimonials_02/use_slide_clock.rs",
           "type": "registry:component",
           "target": "src/components/blocks/testimonials_02/use_slide_clock.rs",
-          "sha256": "bc190a9aa7e1f77d57ccb10c29f1b22e4cabac26a22088c7366ee31bf83d502d"
+          "sha256": "c76fa4427dcc28d642b53e119a3506fecbee8498f34a7efc6fbeb2d158e53e90"
         },
         {
           "path": "registry/leptos/blocks/testimonials/testimonials_02/data.rs",
@@ -72425,14 +72463,15 @@
         "https://rs.ndekocode.dev/r/rs/leptos/order-book.json",
         "https://rs.ndekocode.dev/r/rs/leptos/segments.json",
         "https://rs.ndekocode.dev/r/rs/leptos/sparkline.json",
-        "https://rs.ndekocode.dev/r/rs/leptos/spinner.json"
+        "https://rs.ndekocode.dev/r/rs/leptos/spinner.json",
+        "https://rs.ndekocode.dev/r/rs/leptos/timer-ring.json"
       ],
       "files": [
         {
           "path": "registry/leptos/components/trading/trading_05.rs",
           "type": "registry:component",
           "target": "src/components/trading/trading_05.rs",
-          "sha256": "57c4941e5a222362d363b6dbe7429bead64f2f3c6fb3f6a592d60e12a8640887"
+          "sha256": "d4db88248c29c26592443c965dca3394996e2dc90c6e84566776266f22a0dab9"
         },
         {
           "path": "registry/leptos/components/trading/parts/hold_button.rs",

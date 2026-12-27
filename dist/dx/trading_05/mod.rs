@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};
-use ndekoui_dioxus::icons::{TimerIcon, TriangleAlertIcon};
+use ndekoui_dioxus::icons::TriangleAlertIcon;
 
 use self::parts::hold_button::HoldButton;
 use self::parts::market::listing_of;
@@ -14,6 +14,7 @@ use crate::components::drawn_check::{DrawnCheck, DrawnCheckTone};
 use crate::components::live_region::LiveRegion;
 use crate::components::sparkline::{figure_of, money_of};
 use crate::components::spinner::Spinner;
+use crate::components::timer_ring::TimerRing;
 
 const SYMBOL: &str = "LMRA";
 
@@ -28,11 +29,6 @@ const SHELL: &str =
 
 const CARD: &str =
     "bg-card hairline-ring ring-border rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
-
-const CLOCK_TRACK: &str =
-    "bg-foreground/[0.06] relative block h-1 w-full overflow-hidden rounded-full";
-
-const CLOCK_FILL: &str = "bg-foreground/30 absolute inset-0 origin-left rounded-full transition-transform duration-1000 ease-linear motion-reduce:transition-none";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stage {
@@ -82,9 +78,8 @@ fn seconds_words_of(seconds: u32) -> String {
     format!("{seconds} seconds")
 }
 
-fn clock_style_of(seconds: u32) -> String {
-    let share = f64::from(seconds) / f64::from(QUOTE_SECONDS);
-    format!("transform:scaleX({share:.3})")
+fn held_share_of(seconds: u32) -> f64 {
+    f64::from(seconds) / f64::from(QUOTE_SECONDS)
 }
 
 #[component]
@@ -146,14 +141,9 @@ pub fn Trading05() -> Element {
     let content = match shown_stage {
         Stage::Review => rsx! {
             OrderFacts { order: current }
-            div { class: "flex flex-col gap-1.5",
-                p { class: "text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums",
-                    TimerIcon { class: "size-3.5" }
-                    "Price held for {seconds_words_of(seconds())}"
-                }
-                span { "aria-hidden": "true", class: CLOCK_TRACK,
-                    span { class: CLOCK_FILL, style: clock_style_of(seconds()) }
-                }
+            p { class: "text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums",
+                TimerRing { share: held_share_of(seconds()), seconds: 1.0 }
+                "Price held for {seconds_words_of(seconds())}"
             }
             HoldButton {
                 label: "Hold to place the order",

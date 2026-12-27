@@ -3043,6 +3043,35 @@
       ]
     },
     {
+      "name": "timer-ring",
+      "type": "registry:ui",
+      "title": "Timer Ring",
+      "description": "A small ring that fills or empties over a set time, inline or around a button.",
+      "dependencies": [
+        {
+          "name": "ndekoui-dioxus",
+          "version": "0.1.0",
+          "features": []
+        }
+      ],
+      "registryDependencies": [
+        "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/utils.json"
+      ],
+      "files": [
+        {
+          "path": "registry/dioxus/ui/timer_ring.rs",
+          "type": "registry:ui",
+          "target": "src/components/ui/timer_ring.rs",
+          "sha256": "5a75fe761fcc0db67042f7a24aefc1c5e4c8537ad7fd8ad4bad9a22ac2db1e3a"
+        }
+      ],
+      "categories": [
+        "primitives",
+        "ai"
+      ]
+    },
+    {
       "name": "settle",
       "type": "registry:ui",
       "title": "Settle",
@@ -3446,6 +3475,7 @@
       "registryDependencies": [
         "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/utils.json"
       ],
@@ -3454,7 +3484,7 @@
           "path": "registry/dioxus/core/carousel.rs",
           "type": "registry:component",
           "target": "src/components/core/carousel.rs",
-          "sha256": "9cf02bcca76f56f85693bb3ea6df3cef5e4fd43c75ee0a2adfa4d0c6ac0b98b0"
+          "sha256": "0c9965e7b6cb761318da7082f8fa32c7443c47ecb40df418f511b1f3780e2836"
         }
       ],
       "categories": [
@@ -7459,6 +7489,7 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/segments.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/toggle-group.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
@@ -7472,7 +7503,7 @@
           "path": "registry/dioxus/components/agent/agent_08.rs",
           "type": "registry:component",
           "target": "src/components/agent/agent_08.rs",
-          "sha256": "84822067dbd718fd7eb4349b676b8e395a2a67df752bb8909258611fb8c12907"
+          "sha256": "9e2ee27c07b135bdfe8019b06c551d54eabcb10b350d788fa959ab8c3bcab46f"
         },
         {
           "path": "registry/dioxus/components/agent/parts/focus_later.rs",
@@ -13593,6 +13624,7 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
       ],
       "files": [
@@ -13600,7 +13632,7 @@
           "path": "registry/dioxus/components/button/button_64.rs",
           "type": "registry:component",
           "target": "src/components/button/button_64.rs",
-          "sha256": "70a6350ce722455ff859120f5a913e025220fbb7eb58cf96727a5be73a7fba55"
+          "sha256": "ac123c75f52d138732e16820bdf863272deb30e46d33e9659121cb5eb037cd5c"
         }
       ],
       "categories": [
@@ -15349,7 +15381,7 @@
       "name": "card-05",
       "type": "registry:component",
       "title": "Story quote",
-      "description": "A quote card that plays like a story, where the segments along the bottom fill one after another before the next quote fades in, a tap on either side steps and Space pauses.",
+      "description": "A quote card that plays like a story, where a ring around Pause fills before the next quote fades in, a tap on either side steps and Space pauses.",
       "dependencies": [
         {
           "name": "ndekoui-dioxus",
@@ -15367,6 +15399,7 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/motion-presets.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/recipes.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
@@ -15378,7 +15411,7 @@
           "path": "registry/dioxus/components/card/card_05.rs",
           "type": "registry:component",
           "target": "src/components/card/card_05.rs",
-          "sha256": "5fa2d5d69816ea0381c1c22ba4941a9245e7258f945c8f01cabe41f24dcac701"
+          "sha256": "ff86453dfd54dbf9c25e90f87f221d4fd0ca0a28fb1f13df2acebf35dd1e9c69"
         },
         {
           "path": "registry/dioxus/components/card/parts/deck.rs",
@@ -22759,7 +22792,7 @@
       "name": "illustration-08",
       "type": "registry:component",
       "title": "Vector search",
-      "description": "Retrieval told in five chapters on a step bar that fills as it plays, where chunks fly into topic clusters and a question walks the links to its nearest chunks before the ranked sources slide in.",
+      "description": "Retrieval told in five chapters with a ring around Pause that fills as each one plays, where chunks fly into topic clusters and a question walks the links to its nearest chunks before the ranked sources slide in.",
       "dependencies": [
         {
           "name": "ndekoui-dioxus",
@@ -22776,6 +22809,7 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/motion-presets.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/utils.json"
@@ -22785,7 +22819,7 @@
           "path": "registry/dioxus/components/illustration/illustration_08.rs",
           "type": "registry:component",
           "target": "src/components/illustration/illustration_08.rs",
-          "sha256": "a0d36005961d529c4d04bd02adad07f6a7d87f332f3c36fb8273e622c6c159e1"
+          "sha256": "35fc6845a6c98734c3567471450b8dbd905ca9f6775b1cb4d7ce8872d670f90f"
         },
         {
           "path": "registry/dioxus/components/illustration/parts/delay.rs",
@@ -28887,14 +28921,15 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/status-orb.json",
-        "https://rs.ndekocode.dev/r/rs/dioxus/theme.json"
+        "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json"
       ],
       "files": [
         {
           "path": "registry/dioxus/components/notification/notification_20.rs",
           "type": "registry:component",
           "target": "src/components/notification/notification_20.rs",
-          "sha256": "79e6e402ae607cac592842e2044533bbb3ea6dc57a800d492df4336ad8fd5e28"
+          "sha256": "ed86fdf24efa65b87a8e8244486bfee6e95ee0cf4c7993c0d9c07a218ed9effe"
         }
       ],
       "categories": [
@@ -31483,6 +31518,7 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/motion-word-roll.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/textarea.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-autoplay.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
@@ -31495,7 +31531,7 @@
           "path": "registry/dioxus/components/review/review_01.rs",
           "type": "registry:component",
           "target": "src/components/review/review_01.rs",
-          "sha256": "eb1085c074e317df7b373f1f6c09faff7a0f0c219dd1158208f642410a1586de"
+          "sha256": "d08ee46f3d74a45ae401bb472adb350d794111cab9cb29119560a8902f8727e2"
         }
       ],
       "categories": [
@@ -43167,6 +43203,7 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/replay-button.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/segments.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/toggle-group.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-session.json",
@@ -43190,7 +43227,7 @@
           "path": "registry/dioxus/blocks/ai_data/ai_data_02/suggestion_panel.rs",
           "type": "registry:component",
           "target": "src/components/blocks/ai_data_02/suggestion_panel.rs",
-          "sha256": "87e811e57618f64b560e5d1c07bc9052a8873e68016efeb4ce39ef6620189aca"
+          "sha256": "8096a32eeddc29611a83decacc772097f2ee57f3ce796748ea182aef081b2f07"
         },
         {
           "path": "registry/dioxus/blocks/ai_data/ai_data_02/ask.rs",
@@ -51680,7 +51717,7 @@
       "name": "testimonials-02",
       "type": "registry:block",
       "title": "Quote carousel",
-      "description": "One sample quote at a time: the bar under the current quote fills while it waits and the next one slides in from the side it comes from, held under the pointer, by keyboard focus and off screen, with Pause, arrows and keyed dots.",
+      "description": "One sample quote at a time: the ring around Pause fills while the quote waits and the next one slides in from the side it comes from, held under the pointer, by keyboard focus and off screen, with Pause, arrows and keyed dots.",
       "dependencies": [
         {
           "name": "ndekoui-dioxus",
@@ -51700,6 +51737,7 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/motion-presets.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
       ],
@@ -51708,13 +51746,13 @@
           "path": "registry/dioxus/blocks/testimonials/testimonials_02/mod.rs",
           "type": "registry:component",
           "target": "src/components/blocks/testimonials_02/mod.rs",
-          "sha256": "0fbbde5c12539ed630b41e2cf8fa33c1e791d11b5c2a20245caa5f740a0433f5"
+          "sha256": "0a1a1aa7cfdb4249ab5825aa2db87cb9ddf6140fecae5c22109227432984dcbc"
         },
         {
           "path": "registry/dioxus/blocks/testimonials/testimonials_02/carousel_controls.rs",
           "type": "registry:component",
           "target": "src/components/blocks/testimonials_02/carousel_controls.rs",
-          "sha256": "128ccb45b34957b260ce296e935ac8e9e818eac5a665c565fb2d5bb808a3ec85"
+          "sha256": "1eeda9a4de0d24314800dbabeccc4f386bf8b7f9831e55a299ac34604754c1d7"
         },
         {
           "path": "registry/dioxus/blocks/testimonials/testimonials_02/quote_slide.rs",
@@ -51726,7 +51764,7 @@
           "path": "registry/dioxus/blocks/testimonials/testimonials_02/use_slide_clock.rs",
           "type": "registry:component",
           "target": "src/components/blocks/testimonials_02/use_slide_clock.rs",
-          "sha256": "0cacf6eb1efd7c7a0a21b1f5937be343f73609622fb276e7473e7bac073e4979"
+          "sha256": "af1cd2c14034c05d1307c4ea44ee9dff271789cb7bc3ea9f856a5240dc24c537"
         },
         {
           "path": "registry/dioxus/blocks/testimonials/testimonials_02/data.rs",
@@ -72445,14 +72483,15 @@
         "https://rs.ndekocode.dev/r/rs/dioxus/order-book.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/segments.json",
         "https://rs.ndekocode.dev/r/rs/dioxus/sparkline.json",
-        "https://rs.ndekocode.dev/r/rs/dioxus/spinner.json"
+        "https://rs.ndekocode.dev/r/rs/dioxus/spinner.json",
+        "https://rs.ndekocode.dev/r/rs/dioxus/timer-ring.json"
       ],
       "files": [
         {
           "path": "registry/dioxus/components/trading/trading_05.rs",
           "type": "registry:component",
           "target": "src/components/trading/trading_05.rs",
-          "sha256": "76f5de076a1bb3be525439915e21a0a4d4a2a042d07b19a63dfb20f70ae3cfd2"
+          "sha256": "0244859664fddf6c984f598b071f5216127ceea7936bd3816b7eea71651e2541"
         },
         {
           "path": "registry/dioxus/components/trading/parts/hold_button.rs",

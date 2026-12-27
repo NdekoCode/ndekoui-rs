@@ -1,6 +1,6 @@
 {
   "name": "card_05",
-  "description": "A quote card that plays like a story, where the segments along the bottom fill one after another before the next quote fades in, a tap on either side steps and Space pauses.",
+  "description": "A quote card that plays like a story, where a ring around Pause fills before the next quote fades in, a tap on either side steps and Space pauses.",
   "componentDependencies": [
     {
       "name": "avatar",
@@ -39,6 +39,11 @@
     },
     {
       "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "timer_ring",
       "git": "https://github.com/NdekoCode/ndekoui-rs",
       "rev": "v0.1.0"
     },

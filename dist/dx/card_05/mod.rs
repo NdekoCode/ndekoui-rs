@@ -17,6 +17,7 @@ use crate::components::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::chat_motion::Swap;
 use crate::components::company_mark::{CompanyMark, CompanyMarkSize};
 use crate::components::live_region::LiveRegion;
+use crate::components::timer_ring::{TimerRing, TimerRingSize};
 
 use self::parts::deck::wrap_index;
 use self::parts::keys::{side_step_of, use_in_view, use_keyboard_arrival};
@@ -34,9 +35,7 @@ pub struct StoryQuote {
 
 const DEFAULT_DURATION_MS: f64 = 6000.0;
 
-const EMPTY: &str = "transform:scaleX(0)";
-
-const FILL: &str = "bg-foreground block h-full origin-left rounded-full";
+const DOT: &str = "bg-foreground/15 data-[current=true]:bg-foreground size-1.5 rounded-full transition-colors duration-150";
 
 const SIDE_HINT: &str = "text-muted-foreground pointer-events-none absolute inset-y-0 flex items-center opacity-0 transition-opacity duration-150 group-hover/story:opacity-100 group-focus-visible/story:opacity-100";
 
@@ -53,12 +52,12 @@ const RUNNING_SLOT: &str = "__RUNNING__";
 const ORDER_SLOT: &str = "__ORDER__";
 
 const START_FILL: &str = r#"
-const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
-if (!bar?.animate) {
+const arc = document.getElementById("__MARK__");
+if (!arc?.animate) {
   return;
 }
-const fill = bar.animate(
-  [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+const fill = arc.animate(
+  [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
   { duration: __DURATION__, easing: "linear", fill: "forwards" }
 );
 fill.pause();
@@ -66,14 +65,14 @@ if (__RUNNING__) {
   fill.play();
 }
 fill.onfinish = () => dioxus.send(true);
-bar.__ndekouiFill = fill;
+arc.__ndekouiFill = fill;
 await dioxus.recv();
 fill.cancel();
 "#;
 
 const TURN_FILL: &str = r#"
-const bar = document.querySelector(`[data-ndekoui-fill="__MARK__"]`);
-bar?.__ndekouiFill?.__ORDER__();
+const arc = document.getElementById("__MARK__");
+arc?.__ndekouiFill?.__ORDER__();
 "#;
 
 struct FillWatch {
@@ -117,23 +116,12 @@ fn turn_fill(mark: &str, is_running: bool) {
     let _ = document::eval(&script);
 }
 
-fn mark_once_mounted(mark: &str, is_mounted: bool) -> Option<String> {
-    if !is_mounted {
-        return None;
-    }
-    Some(mark.to_string())
-}
-
 #[component]
-fn ActiveFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> Element {
+fn StoryRing(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> Element {
     let mark = use_id();
-    let mut is_mounted = use_signal(|| false);
+    let arc_id = mark.clone();
     let mut has_started = use_hook(|| CopyValue::new(false));
-    let fill_mark = mark_once_mounted(&mark, is_mounted());
     use_effect(use_reactive!(|is_running| {
-        if !is_mounted() {
-            return;
-        }
         if has_started.cloned() {
             turn_fill(&mark, is_running);
             return;
@@ -143,37 +131,11 @@ fn ActiveFill(duration_ms: f64, is_running: bool, on_done: EventHandler<()>) -> 
         spawn(follow_fill(started, duration_ms, is_running, on_done));
     }));
     rsx! {
-        span {
-            style: EMPTY,
-            class: FILL,
-            "data-ndekoui-fill": fill_mark,
-            onmounted: move |_| is_mounted.set(true),
-        }
-    }
-}
-
-#[component]
-fn StorySegment(
-    position: usize,
-    active_position: usize,
-    is_still: bool,
-    duration_ms: f64,
-    is_running: bool,
-    on_done: EventHandler<()>,
-) -> Element {
-    let is_active = position == active_position;
-    let is_past = position < active_position;
-    let is_held_full = is_active && is_still;
-    let is_full = is_past || is_held_full;
-    let is_filling = is_active && !is_still;
-    rsx! {
-        span { class: "bg-foreground/10 block h-1 flex-1 overflow-hidden rounded-full",
-            if is_full {
-                span { class: FILL }
-            }
-            if is_filling {
-                ActiveFill { duration_ms, is_running, on_done }
-            }
+        TimerRing {
+            size: TimerRingSize::Around,
+            share: 0.0,
+            arc_id,
+            class: "text-foreground",
         }
     }
 }
@@ -386,13 +348,21 @@ fn StoryQuotes(
                             toggle_pause.call(());
                         },
                         onkeydown: keep_space,
-                        class: "text-muted-foreground -me-1.5",
+                        class: "text-muted-foreground -me-1.5 rounded-full",
+                        for id in [quote.id] {
+                            StoryRing {
+                                key: "{id}",
+                                duration_ms,
+                                is_running,
+                                on_done: advance,
+                            }
+                        }
                         Swap { swap_key,
                             if paused {
-                                PlayIcon {}
+                                PlayIcon { class: "size-3" }
                             }
                             if !paused {
-                                PauseIcon {}
+                                PauseIcon { class: "size-3" }
                             }
                         }
                     }
@@ -408,16 +378,12 @@ fn StoryQuotes(
                     }
                 }
             }
-            div { "aria-hidden": "true", class: "flex gap-1",
+            div { "aria-hidden": "true", class: "flex gap-1.5",
                 for (position, candidate) in quotes.iter().enumerate() {
-                    StorySegment {
+                    span {
                         key: "{candidate.id}",
-                        position,
-                        active_position: active_index,
-                        is_still: reduces_motion,
-                        duration_ms,
-                        is_running,
-                        on_done: advance,
+                        "data-current": "{position == active_index}",
+                        class: DOT,
                     }
                 }
             }

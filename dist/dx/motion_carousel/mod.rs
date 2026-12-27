@@ -12,6 +12,8 @@ use ndekoui_dioxus::time::Frames;
 use ndekoui_dioxus::visibility::use_document_visible;
 use ndekoui_dioxus::{Orientation, cn, use_prefers_reduced_motion};
 
+use crate::components::timer_ring::{TimerRing, TimerRingSize};
+
 const DEFAULT_AUTOPLAY_DELAY: f64 = 5000.0;
 
 const ROOT_CLASS: &str = "group/hover relative";
@@ -508,14 +510,6 @@ fn TravellingDot() -> Element {
     }
 }
 
-#[allow(dead_code, reason = "an app uses only some of the types")]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum CarouselProgressType {
-    #[default]
-    Position,
-    Autoplay,
-}
-
 const PROGRESS_TRACK: &str = "bg-foreground/10 relative h-1 w-full overflow-hidden rounded-full";
 
 const PROGRESS_BAR: &str = "bg-foreground absolute inset-0 rounded-full";
@@ -530,56 +524,11 @@ fn position_shift_of(index: usize, last_index: usize) -> f64 {
     missing * 100.0
 }
 
-fn progress_transform_of(progress: f64) -> String {
-    let is_full = progress == 1.0;
-    if is_full {
-        return "none".to_string();
-    }
-    let missing = progress - 1.0;
-    let shift = missing * 100.0;
-    format!("translateX({shift}%)")
-}
-
 #[component]
 pub fn CarouselProgress(
     #[props(into)] class: Option<String>,
     #[props(into)] class_bar: Option<String>,
-    #[props(default)] r#type: CarouselProgressType,
 ) -> Element {
-    let carousel = use_carousel();
-    if r#type == CarouselProgressType::Position {
-        return rsx! {
-            PositionProgress { class, class_bar }
-        };
-    }
-    let is_available = carousel.settings().autoplay;
-    rsx! {
-        if is_available {
-            AutoplayProgress { class, class_bar }
-        }
-    }
-}
-
-#[component]
-fn AutoplayProgress(class: Option<String>, class_bar: Option<String>) -> Element {
-    let carousel = use_carousel();
-    let caller_class = class.unwrap_or_default();
-    let track_class = cn(&[PROGRESS_TRACK, &caller_class]);
-    let caller_bar_class = class_bar.unwrap_or_default();
-    let bar_class = cn(&[PROGRESS_BAR, &caller_bar_class]);
-
-    rsx! {
-        div { aria_hidden: "true", class: track_class,
-            div {
-                transform: progress_transform_of(carousel.autoplay_progress()),
-                class: bar_class,
-            }
-        }
-    }
-}
-
-#[component]
-fn PositionProgress(class: Option<String>, class_bar: Option<String>) -> Element {
     let carousel = use_carousel();
     let index = carousel.index();
     let last_index = carousel.last_index();
@@ -628,7 +577,7 @@ const SWAP_MOTION: PresenceMotion = PresenceMotion {
     exit_delay: 0.0,
 };
 
-const AUTOPLAY_TOGGLE: &str = "bg-card hairline-ring ring-border text-foreground focus-visible:ring-ring focus-visible:ring-offset-background grid size-8 place-items-center rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-transform duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]";
+const AUTOPLAY_TOGGLE: &str = "bg-card hairline-ring ring-border text-foreground focus-visible:ring-ring focus-visible:ring-offset-background relative grid size-8 place-items-center rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-transform duration-150 ease-(--ease-out-strong) outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]";
 
 fn autoplay_label_of(is_paused: bool) -> &'static str {
     if is_paused {
@@ -640,11 +589,11 @@ fn autoplay_label_of(is_paused: bool) -> &'static str {
 fn autoplay_icon_of(is_paused: bool) -> Element {
     if is_paused {
         return rsx! {
-            PlayIcon { class: "size-4" }
+            PlayIcon { class: "size-3.5" }
         };
     }
     rsx! {
-        PauseIcon { class: "size-4" }
+        PauseIcon { class: "size-3.5" }
     }
 }
 
@@ -675,6 +624,7 @@ fn AutoplayButton(class: Option<String>) -> Element {
             aria_label: autoplay_label_of(is_paused),
             onclick: move |_| is_autoplay_paused.toggle(),
             class: button_class,
+            AutoplayRing {}
             for row in swap.rows() {
                 AutoplayIcon {
                     key: "{row.key}",
@@ -683,6 +633,15 @@ fn AutoplayButton(class: Option<String>) -> Element {
                 }
             }
         }
+    }
+}
+
+#[component]
+fn AutoplayRing() -> Element {
+    let carousel = use_carousel();
+
+    rsx! {
+        TimerRing { size: TimerRingSize::Around, share: carousel.autoplay_progress() }
     }
 }
 
