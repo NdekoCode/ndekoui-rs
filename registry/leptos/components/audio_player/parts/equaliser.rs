@@ -2,6 +2,7 @@ use super::web_audio::{call, construct, field_of, set_field};
 use crate::components::ui::audio_player::MediaPlayer;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsValue;
+use std::slice::from_ref;
 
 const SMOOTHING_S: f64 = 0.03;
 
@@ -47,9 +48,9 @@ fn preamp_of(gains: &[f64]) -> f64 {
 impl Board {
     fn build(media: &JsValue, frequencies: &[f64]) -> Result<Self, JsValue> {
         let context = construct("AudioContext", &[])?;
-        let source = call(&context, "createMediaElementSource", &[media.clone()])?;
+        let source = call(&context, "createMediaElementSource", from_ref(media))?;
         let preamp = call(&context, "createGain", &[])?;
-        call(&source, "connect", &[preamp.clone()])?;
+        call(&source, "connect", from_ref(&preamp))?;
         let mut previous = preamp.clone();
         let mut filters = Vec::new();
         for (index, frequency) in frequencies.iter().enumerate() {
@@ -58,7 +59,7 @@ impl Board {
             set_field(&filter, "type", &JsValue::from_str(kind))?;
             set_param(&filter, "frequency", *frequency)?;
             set_param(&filter, "Q", BAND_WIDTH)?;
-            call(&previous, "connect", &[filter.clone()])?;
+            call(&previous, "connect", from_ref(&filter))?;
             previous = filter.clone();
             filters.push(filter);
         }

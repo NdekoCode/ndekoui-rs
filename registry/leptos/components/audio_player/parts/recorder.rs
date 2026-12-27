@@ -4,6 +4,7 @@ use leptos::task::spawn_local;
 use leptos::wasm_bindgen::JsValue;
 use leptos::wasm_bindgen::closure::Closure;
 use leptos::web_sys::js_sys::{Array, Object, Uint8Array};
+use std::slice::from_ref;
 
 const SAMPLE_COUNT: u32 = 512;
 
@@ -116,12 +117,12 @@ impl Recorder {
     }
 
     fn open(self, stream: &JsValue) -> Result<Session, JsValue> {
-        let recorder = construct("MediaRecorder", &[stream.clone()])?;
+        let recorder = construct("MediaRecorder", from_ref(stream))?;
         let context = construct("AudioContext", &[])?;
-        let source = call(&context, "createMediaStreamSource", &[stream.clone()])?;
+        let source = call(&context, "createMediaStreamSource", from_ref(stream))?;
         let analyser = call(&context, "createAnalyser", &[])?;
         set_field(&analyser, "fftSize", &JsValue::from(SAMPLE_COUNT))?;
-        call(&source, "connect", &[analyser.clone()])?;
+        call(&source, "connect", from_ref(&analyser))?;
         let hear = Closure::<dyn FnMut(JsValue)>::new(move |event: JsValue| {
             let address = address_of(&event).ok();
             self.release();
