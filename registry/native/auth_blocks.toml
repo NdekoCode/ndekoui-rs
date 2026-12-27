@@ -1,0 +1,75 @@
+kind = "blocks"
+slug = "auth"
+name = "Auth"
+
+[[items]]
+name = "auth-05"
+title = "Sign in beside a preview"
+description = "A sign in form on one side and a tilted board from the product on the other, drawn in code."
+preview_height = 820
+
+[[items]]
+name = "auth-06"
+title = "Sign up with live workspace"
+description = "A sign up form whose side panel draws the workspace as its name, team and colour are typed."
+preview_height = 860
+
+[[items]]
+name = "auth-07"
+title = "Email first card"
+description = "A centred card that asks for the email, then shows the right next step, with a footer that changes with it."
+preview_height = 760
+
+[[items]]
+name = "auth-08"
+title = "Role choice sign up"
+description = "Three role cards lead to a form made for the role that was picked."
+preview_height = 820
+
+[[items]]
+name = "auth-09"
+title = "Four-step sign up"
+description = "Account, profile, topics and a review, with progress and a profile card that fills in along the way."
+preview_height = 880
+
+[[items]]
+name = "auth-10"
+title = "Password reset journey"
+description = "Ask for a link, open the drawn email, choose a new password and finish, with every step marked."
+preview_height = 860
+
+[[items]]
+name = "auth-11"
+title = "Organisation details"
+description = "Logo, name, web address, size and colour, with a check that says if the address is free."
+preview_height = 940
+
+[[items]]
+name = "auth-12"
+title = "Waitlist page"
+description = "Join a waitlist, see your place in the line and invite friends to move up."
+preview_height = 800
+
+[[items]]
+name = "auth-13"
+title = "Single sign-on by domain"
+description = "A work email finds the company sign in page, or explains why it cannot."
+preview_height = 760
+
+[[items]]
+name = "auth-14"
+title = "Two-step sign-in setup"
+description = "A security page with a dialog that shows a QR code, checks a code and hands over recovery codes."
+preview_height = 860
+
+[[items]]
+name = "auth-15"
+title = "Sign in on three phones"
+description = "Welcome, account and code screens on three phones, which become one phone on a small screen."
+preview_height = 900
+
+[[items]]
+name = "auth-16"
+title = "Television sign in"
+description = "A television shows a code and a phone page approves it, with expiry and refusal."
+preview_height = 860

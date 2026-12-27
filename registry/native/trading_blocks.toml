@@ -1,0 +1,27 @@
+kind = "blocks"
+slug = "trading"
+name = "Trading"
+
+[[items]]
+name = "trading-block-01"
+title = "Trading desk"
+description = "A desk with a watchlist, a chart, an order area and positions, each one resizable, where orders fill as prices move."
+preview_height = 980
+
+[[items]]
+name = "trading-block-02"
+title = "Portfolio overview"
+description = "A portfolio with its performance, what moved it today, holdings by sector and a margin meter."
+preview_height = 1120
+
+[[items]]
+name = "trading-block-03"
+title = "Symbol page"
+description = "A page for one company with its chart, key figures, your position and a ticket to trade it."
+preview_height = 1240
+
+[[items]]
+name = "trading-block-04"
+title = "Mobile order flow"
+description = "An order placed on a phone in four screens, from the list to a button you hold."
+preview_height = 760

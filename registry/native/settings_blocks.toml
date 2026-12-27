@@ -1,0 +1,39 @@
+kind = "blocks"
+slug = "settings"
+name = "Settings"
+
+[[items]]
+name = "settings-08"
+title = "Profile and picture"
+description = "A profile form with a drawn picture to compose and a card that shows what the team sees."
+preview_height = 860
+
+[[items]]
+name = "settings-09"
+title = "Organization and danger zone"
+description = "Name and address, domains that join by themselves, a transfer of ownership and a deletion that asks for the name."
+preview_height = 960
+
+[[items]]
+name = "settings-10"
+title = "Members and invitations"
+description = "Members with their roles, a search, invitations to send again or withdraw, and an owner who cannot be the last to leave."
+preview_height = 900
+
+[[items]]
+name = "settings-11"
+title = "Notifications matrix"
+description = "Every event crossed with every channel, with whole columns to switch, ready made choices and a pause."
+preview_height = 960
+
+[[items]]
+name = "settings-12"
+title = "Plan, seats and invoices"
+description = "A plan and its seats with the amount due today worked out, a refused card to try again and the invoices."
+preview_height = 960
+
+[[items]]
+name = "settings-13"
+title = "Integrations and connected accounts"
+description = "Connected accounts with their rights and an access to renew, and services to add after a consent step."
+preview_height = 960
