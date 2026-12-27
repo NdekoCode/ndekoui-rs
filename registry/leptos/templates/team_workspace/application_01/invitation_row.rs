@@ -57,7 +57,7 @@ pub fn InvitationRow(
     let row_class = cn(&[MEMBER_GRID, MEMBER_CARD_HEIGHT, ROW_OUTLINE]);
     view! {
         <div class=row_class>
-            <div class="col-span-3 flex min-w-0 items-center gap-3 px-4 py-3 xl:col-span-1">
+            <div class="col-span-full flex min-w-0 items-center gap-3 px-4 py-3 xl:col-span-1">
                 <span class="keycap-3d text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full">
                     <MailIcon class="size-4" />
                 </span>
@@ -66,7 +66,7 @@ pub fn InvitationRow(
                     <p class="text-muted-foreground truncate text-xs">{role_line}</p>
                 </div>
             </div>
-            <div class="xl:hairline-l border-foreground/20 col-span-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-dashed px-4 pb-3 xl:col-span-5 xl:py-3">
+            <div class="xl:hairline-l border-foreground/20 col-span-full flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-dashed px-4 pb-3 xl:col-span-5 xl:py-3">
                 <span class="text-muted-foreground relative inline-flex text-xs">
                     <For each=move || sent_lines.rows() key=|row| row.key let:row>
                         <SentLine sent_label=row.item presence=row.presence motion=variants />
