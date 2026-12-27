@@ -6,7 +6,7 @@ Items install the shadcn way. A command copies the source of an item into your p
 
 ## Status
 
-Every item of ndekoui at commit `02233b0` is written in both flavours: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. The registry holds 1,216 items for Leptos and as many for Dioxus.
+Every item of ndekoui at commit `02233b0` is written in both flavours: 842 components, 150 blocks and 21 templates, with the primitives and the 67 animated components they stand on. On top of them come 422 items written for this library first: 334 components, 35 blocks, 24 templates and 29 primitives. The registry holds 1,638 items for Leptos and as many for Dioxus.
 
 Nothing is published yet. The public address serves no registry, and the crates the items need come from this repository through git, at the tag of their version, so an item installs for real once the repository is published with that tag. Until then, `cargo ndekoui` reads the registry from a folder on disk.
 
