@@ -1,0 +1,77 @@
+{
+  "name": "crypto_block_01",
+  "description": "A wallet page with its balance, its tokens, its recent activity and a dialog to receive.",
+  "componentDependencies": [
+    {
+      "name": "theme",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "address_text",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "animated_size",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "badge",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "button",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "chat_motion",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "dialog",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "input",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "morph_button",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "qr_code",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "status_orb",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    },
+    {
+      "name": "token_mark",
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "cargoDependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "default_features": true,
+      "git": "https://github.com/NdekoCode/ndekoui-rs",
+      "rev": "v0.1.0"
+    }
+  ],
+  "exclude": [
+    "component.json"
+  ]
+}

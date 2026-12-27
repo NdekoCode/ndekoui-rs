@@ -40,7 +40,7 @@ pub fn CondensedBar(
     let is_away = !is_shown;
     let hidden = hidden_of(is_shown);
     rsx! {
-        div { inert: is_away, "aria-hidden": hidden, class: bar_class,
+        div { inert: is_away.then_some(true), "aria-hidden": hidden, class: bar_class,
             div { class: "mx-auto flex h-12 max-w-5xl items-center gap-3 px-4 @2xl:px-8",
                 p { class: "min-w-0 truncate text-sm font-semibold", "{title}" }
                 Chip { color: status_color, "{status_label}" }

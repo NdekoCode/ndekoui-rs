@@ -29,6 +29,8 @@ const DEFAULT_TURN_DURATION: f64 = 40.0;
 
 const DEFAULT_TILT: f64 = 15.0;
 
+const DEFAULT_DOTS: f64 = 16000.0;
+
 const ROOT_CLASS: &str = "relative aspect-square w-full max-w-[600px]";
 
 const HOST_CLASS: &str = "focus-visible:outline-ring size-full cursor-grab touch-pan-y rounded-full [contain:layout_paint_size] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing";
@@ -68,12 +70,13 @@ const NUDGE_TURN = 0.35;
 const NUDGE_TILT = 0.15;
 const FULL_TURN = Math.PI * 2;
 const THREE_QUARTER_TURN = (Math.PI * 3) / 2;
-const MAP_SAMPLES = 16000;
+const MAP_SAMPLES = __DOTS__;
 const MAP_BRIGHTNESS = 0.65;
 const MAP_BASE_BRIGHTNESS = 0;
 const DIFFUSE = 1.2;
 const OPACITY = 1;
-const SCALE = 1;
+const SCALE = __SCALE__;
+const OFFSET = __OFFSET__;
 const ARC_WIDTH = 0.6;
 const ARC_HEIGHT = 0.25;
 const MARKER_ELEVATION = 0;
@@ -259,6 +262,12 @@ function arcFloatsOf(arcs) {
   });
   return floats;
 }
+function offsetOf(canvas) {
+  const [acrossShare, downShare] = OFFSET;
+  const across = (2 * acrossShare * canvas.width) / SCALE;
+  const down = (2 * downShare * canvas.height) / SCALE;
+  return [across, down];
+}
 function createRenderer(canvas, side, pixelRatio, firstColors) {
   const context = contextOf(canvas);
   if (!context) {
@@ -350,7 +359,7 @@ function createRenderer(canvas, side, pixelRatio, firstColors) {
     gl.uniform2f(angles, phi, theta);
     gl.uniform1f(samples, MAP_SAMPLES);
     gl.uniform1f(scale, SCALE);
-    gl.uniform2f(offset, 0, 0);
+    gl.uniform2f(offset, ...offsetOf(canvas));
     gl.uniform3fv(base, colors.base);
     gl.uniform3fv(glow, colors.glow);
     gl.uniform4f(lighting, MAP_BRIGHTNESS, DIFFUSE, colors.dark, OPACITY);
@@ -380,7 +389,7 @@ function createRenderer(canvas, side, pixelRatio, firstColors) {
     gl.uniform1f(thetaAt, theta);
     gl.uniform2f(size, canvas.width, canvas.height);
     gl.uniform1f(scale, SCALE);
-    gl.uniform2f(offset, 0, 0);
+    gl.uniform2f(offset, ...offsetOf(canvas));
     gl.uniform3fv(color, colors.arc);
     gl.uniform1f(elevation, MARKER_ELEVATION);
     drawInstances(gl.TRIANGLE_STRIP, ARC_VERTICES, arcCount);
@@ -403,7 +412,7 @@ function createRenderer(canvas, side, pixelRatio, firstColors) {
     gl.uniform1f(thetaAt, theta);
     gl.uniform2f(size, canvas.width, canvas.height);
     gl.uniform1f(scale, SCALE);
-    gl.uniform2f(offset, 0, 0);
+    gl.uniform2f(offset, ...offsetOf(canvas));
     gl.uniform3fv(color, colors.marker);
     gl.uniform1f(elevation, MARKER_ELEVATION);
     drawInstances(gl.TRIANGLES, 6, markerCount);
@@ -790,12 +799,25 @@ fn literal_of(text: &str) -> String {
     format!("{text:?}")
 }
 
-fn script_of(number: u64, tilt: f64) -> String {
+#[derive(Clone, Copy)]
+struct View {
+    tilt: f64,
+    scale: f64,
+    offset: (f64, f64),
+    dots: f64,
+}
+
+fn script_of(number: u64, view: View) -> String {
     let mark = number.to_string();
-    let starting_tilt = radians_of(tilt);
+    let starting_tilt = radians_of(view.tilt);
     let starting_tilt = starting_tilt.to_string();
     let source = GLOBE_JS.replace("__MARK__", &mark);
     let source = source.replace("__TILT__", &starting_tilt);
+    let (across, down) = view.offset;
+    let offset = format!("[{across}, {down}]");
+    let source = source.replace("__OFFSET__", &offset);
+    let source = source.replace("__SCALE__", &view.scale.to_string());
+    let source = source.replace("__DOTS__", &view.dots.to_string());
     let source = source.replace("__SPHERE_VERTEX__", &literal_of(SPHERE_VERTEX));
     let source = source.replace("__SPHERE_FRAGMENT__", &literal_of(SPHERE_FRAGMENT));
     let source = source.replace("__MARKER_VERTEX__", &literal_of(MARKER_VERTEX));
@@ -880,6 +902,9 @@ pub fn Globe(
     #[props(default = true)] auto_rotate: bool,
     #[props(default = DEFAULT_TURN_DURATION)] turn_duration: f64,
     #[props(default = DEFAULT_TILT)] tilt: f64,
+    #[props(default = 1.0)] scale: f64,
+    #[props(default)] offset: (f64, f64),
+    #[props(default = DEFAULT_DOTS)] dots: f64,
     #[props(default = DEFAULT_MARKER_SIZE)] marker_size: f64,
     #[props(into, default = "Globe".to_string())] label: String,
     #[props(into)] class: Option<String>,
@@ -895,7 +920,13 @@ pub fn Globe(
     let has_script = script.peek().is_some();
     let starts = has_mounted && !has_script;
     if starts {
-        let source = script_of(number, tilt);
+        let view = View {
+            tilt,
+            scale,
+            offset,
+            dots,
+        };
+        let source = script_of(number, view);
         let started = document::eval(&source);
         script.set(Some(started));
         told.set(Told::default());

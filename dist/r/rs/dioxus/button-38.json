@@ -21,8 +21,8 @@
       "path": "registry/dioxus/components/button/button_38.rs",
       "type": "registry:component",
       "target": "src/components/button/button_38.rs",
-      "sha256": "ad4ab2a73eca547b6f2f7e7dd3152255aa09748ba1ded277d7120d6917a144bb",
-      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{ChevronDownIcon, PinIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n#[component]\npub fn Button38() -> Element {\n    rsx! {\n        div { class: \"inline-flex -space-x-px\",\n            Button {\n                size: ButtonSize::Icon,\n                aria_label: \"Options\",\n                class: SEGMENT,\n                ChevronDownIcon {\n                }\n            }\n            Button { class: SEGMENT,\n                PinIcon { class: \"-ms-1 opacity-60\" }\n                \"Pinned\"\n            }\n        }\n    }\n}\n"
+      "sha256": "838bab347ac23466ff70e28f6da6943d64ba78cdc6d683a1e51e9da7032f86d5",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{ChevronDownIcon, PinIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10\";\n\n#[component]\npub fn Button38() -> Element {\n    rsx! {\n        div { class: \"inline-flex -space-x-px\",\n            Button {\n                size: ButtonSize::Icon,\n                aria_label: \"Options\",\n                class: SEGMENT,\n                ChevronDownIcon {\n                }\n            }\n            Button { class: SEGMENT,\n                PinIcon { class: \"-ms-1 opacity-60\" }\n                \"Pinned\"\n            }\n        }\n    }\n}\n"
     }
   ],
   "categories": [

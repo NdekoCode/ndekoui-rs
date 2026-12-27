@@ -469,7 +469,7 @@ fn DeckCard(
     let prompt_id = prompt.id;
     rsx! {
         div {
-            inert: !is_front,
+            inert: (!is_front).then_some(true),
             draggable: draggable_of(is_front),
             z_index: z_index_of(rank),
             opacity: opacity_of(pose),

@@ -1,0 +1,33 @@
+{
+  "name": "carousel-01",
+  "type": "registry:component",
+  "title": "Photos of a stay",
+  "description": "Five photos with captions, on a card that counts the nights.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/carousel.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/carousel/carousel_01.rs",
+      "type": "registry:component",
+      "target": "src/components/carousel/carousel_01.rs",
+      "sha256": "4631b54c00a7b519849670a91a026d06d1b89e337e9ea50265514ad023d4cb06",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::HeartIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::carousel::{\n    Carousel, CarouselArrows, CarouselContent, CarouselCount, CarouselDots, CarouselItem,\n};\nuse crate::components::ui::mesh_tile::MeshTile;\n\nconst CARD: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-sm overflow-hidden rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst CAPTION: &str = \"bg-card/90 absolute start-2 bottom-2 max-w-[calc(100%-1rem)] truncate rounded-md px-2 py-1 text-xs font-medium\";\n\nconst ROOMS: [(&str, &str); 5] = [\n    (\"Living room, facing the lake\", \"attic living\"),\n    (\"Kitchen with the old stove\", \"attic kitchen\"),\n    (\"Bedroom under the roof\", \"attic bedroom\"),\n    (\"Bathroom, copper tub\", \"attic bath\"),\n    (\"Terrace, evening sun\", \"attic terrace\"),\n];\n\nconst NIGHTLY: u32 = 95;\n\nfn save_label_of(is_saved: bool) -> &'static str {\n    if is_saved {\n        return \"Remove from saved stays\";\n    }\n    \"Save this stay\"\n}\n\nfn heart_class_of(is_saved: bool) -> &'static str {\n    if is_saved {\n        return \"fill-current text-destructive-ink scale-110 transition-[scale] duration-150\";\n    }\n    \"transition-[scale] duration-150\"\n}\n\nfn nights_text_of(nights: u32) -> String {\n    let total = nights * NIGHTLY;\n    match nights {\n        1 => format!(\"1 night, ${total}\"),\n        _ => format!(\"{nights} nights, ${total}\"),\n    }\n}\n\n#[component]\npub fn Carousel01() -> Element {\n    let mut is_saved = use_signal(|| false);\n    let mut nights = use_signal(|| 2_u32);\n    rsx! {\n        article { aria_label: \"Copper Attic\", class: CARD,\n            Carousel { aria_label: \"Photos of Copper Attic\", class: \"rounded-lg\",\n                CarouselContent {\n                    for (caption , seed) in ROOMS {\n                        CarouselItem { key: \"{seed}\", class: \"relative\",\n                            MeshTile { seed, class: \"aspect-[4/3] h-auto w-full rounded-lg\" }\n                            p { class: CAPTION, \"{caption}\" }\n                        }\n                    }\n                }\n                div { class: \"flex h-10 items-center justify-between gap-2 px-1.5 pt-1.5\",\n                    CarouselDots {}\n                    div { class: \"flex items-center gap-2\",\n                        CarouselCount { class: \"text-muted-foreground text-xs tabular-nums\" }\n                        CarouselArrows {}\n                    }\n                }\n            }\n            div { class: \"flex flex-col gap-3 p-2.5\",\n                div { class: \"flex items-start justify-between gap-3\",\n                    div { class: \"min-w-0\",\n                        h3 { class: \"truncate text-sm font-medium\", \"Copper Attic\" }\n                        p { class: \"text-muted-foreground text-xs\", \"Vellin Lake, sleeps 3\" }\n                    }\n                    Button {\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::Icon,\n                        aria_pressed: \"{is_saved()}\",\n                        aria_label: save_label_of(is_saved()),\n                        onclick: move |_| is_saved.toggle(),\n                        HeartIcon { class: heart_class_of(is_saved()) }\n                    }\n                }\n                div { class: \"flex items-center justify-between gap-2\",\n                    p { \"aria-live\": \"polite\", class: \"text-[13px] font-medium tabular-nums\", \"{nights_text_of(nights())}\" }\n                    div { class: \"flex gap-1\",\n                        Button {\n                            variant: ButtonVariant::Outline,\n                            disabled: nights() == 1,\n                            onclick: move |_| nights -= 1,\n                            \"One night less\"\n                        }\n                        Button {\n                            variant: ButtonVariant::Outline,\n                            disabled: nights() == 14,\n                            onclick: move |_| nights += 1,\n                            \"One more\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "carousel"
+  ]
+}

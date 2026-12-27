@@ -1,0 +1,54 @@
+{
+  "name": "auth-kit-06",
+  "type": "registry:component",
+  "title": "Passkey creation",
+  "description": "Explains a passkey, waits for the device, then shows the created key or what stopped it.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/auth_kit/auth_kit_06.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_06.rs",
+      "sha256": "9c994d86b98895babbd1dbc9f57f83d3af023df57f55e6ca93319d5d50c2bf81",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{FingerprintIcon, Icon, IconProps, LockIcon, MonitorSmartphoneIcon};\n\nuse crate::components::auth_kit::parts::done_step::DoneStep;\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::auth_kit::parts::timing::use_after;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, AuthMark, StepSwap};\nuse crate::components::ui::button::{Button, ButtonSize};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst DEVICE_MS: u64 = 3200;\n\nconst FACT_TILE: &str = \"bg-foreground/[0.05] text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md [&>svg]:size-4\";\n\nconst RING: &str =\n    \"border-primary/40 absolute inset-0 animate-ping rounded-full border motion-reduce:hidden\";\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Step {\n    Intro,\n    Waiting,\n    Created,\n    Failed,\n}\n\nstruct Fact {\n    icon: Icon,\n    title: &'static str,\n    detail: &'static str,\n}\n\nconst FACTS: [Fact; 3] = [\n    Fact {\n        icon: FingerprintIcon,\n        title: \"Unlock like your phone\",\n        detail: \"Your face, your fingerprint or the screen lock.\",\n    },\n    Fact {\n        icon: LockIcon,\n        title: \"Nothing to type or leak\",\n        detail: \"The key stays on your device. We keep only its public half.\",\n    },\n    Fact {\n        icon: MonitorSmartphoneIcon,\n        title: \"Follows your devices\",\n        detail: \"Your password manager can carry it to the next one.\",\n    },\n];\n\nfn key_of(step: Step) -> &'static str {\n    match step {\n        Step::Intro => \"intro\",\n        Step::Waiting => \"waiting\",\n        Step::Created => \"created\",\n        Step::Failed => \"failed\",\n    }\n}\n\n#[component]\nfn FactRow(index: usize) -> impl IntoView {\n    let fact = &FACTS[index];\n    let glyph = (fact.icon)(IconProps::builder().build());\n    view! {\n        <li class=\"flex items-start gap-3\">\n            <span aria-hidden=\"true\" class=FACT_TILE>\n                {glyph}\n            </span>\n            <span class=\"flex min-w-0 flex-col\">\n                <span class=\"text-[13px] font-medium\">{fact.title}</span>\n                <span class=\"text-muted-foreground text-xs text-pretty\">{fact.detail}</span>\n            </span>\n        </li>\n    }\n}\n\n#[component]\npub fn AuthKit06() -> impl IntoView {\n    let step = RwSignal::new(Step::Intro);\n    use_after(\n        move || step.get() == Step::Waiting,\n        DEVICE_MS,\n        move || step.set(Step::Created),\n    );\n    let ask_device = move |_: ev::MouseEvent| step.set(Step::Waiting);\n    let cancel = move |_: ()| step.set(Step::Failed);\n    let go_back = move |_: ()| step.set(Step::Intro);\n\n    let intro_step = move || {\n        let facts = (0..FACTS.len()).map(|index| view! { <FactRow index=index /> });\n        view! {\n            <AuthHead\n                mark=|| view! { <AuthMark><FingerprintIcon /></AuthMark> }\n                title=\"Sign in without a password\"\n            >\n                \"A passkey replaces it on this device.\"\n            </AuthHead>\n            <ul class=\"flex flex-col gap-4\">{facts.collect_view()}</ul>\n            <Button r#type=\"button\" size=ButtonSize::Lg class=\"w-full\" on_click=ask_device>\n                \"Create a passkey\"\n            </Button>\n        }\n        .into_any()\n    };\n    let waiting_step = move || {\n        let mark = || {\n            view! {\n                <span class=\"relative flex size-14 items-center justify-center\">\n                    <span aria-hidden=\"true\" class=RING></span>\n                    <FingerprintIcon class=\"text-primary-ink size-8\" />\n                </span>\n            }\n        };\n        view! {\n            <div role=\"status\">\n                <AuthHead mark=mark title=\"Waiting for your device\">\n                    \"Follow the prompt from your browser, then unlock as usual.\"\n                </AuthHead>\n            </div>\n            <StepAction on_action=cancel>\"Cancel\"</StepAction>\n        }\n        .into_any()\n    };\n    let created_step = move || {\n        view! {\n            <DoneStep\n                title=\"Passkey created\"\n                action=\"Create another passkey\"\n                on_action=go_back\n            >\n                \"Next time, choose your account and unlock this device.\"\n            </DoneStep>\n        }\n        .into_any()\n    };\n    let failed_step = move || {\n        view! {\n            <div role=\"alert\">\n                <AuthHead\n                    mark=|| view! { <StatusOrb tone=StatusOrbTone::Error /> }\n                    title=\"No passkey was created\"\n                >\n                    \"The prompt was closed before it finished. Nothing changed on your account.\"\n                </AuthHead>\n            </div>\n            <div class=\"flex flex-col gap-2\">\n                <Button r#type=\"button\" size=ButtonSize::Lg class=\"w-full\" on_click=ask_device>\n                    \"Try again\"\n                </Button>\n                <StepAction is_quiet=true on_action=go_back>\n                    \"Not now\"\n                </StepAction>\n            </div>\n        }\n        .into_any()\n    };\n    let shown_step = move || match step.get() {\n        Step::Intro => intro_step(),\n        Step::Waiting => waiting_step(),\n        Step::Created => created_step(),\n        Step::Failed => failed_step(),\n    };\n    let step_key = Signal::derive(move || key_of(step.get()));\n\n    view! {\n        <AuthCard>\n            <StepSwap step_key=step_key>{shown_step}</StepSwap>\n        </AuthCard>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/done_step.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/done_step.rs",
+      "sha256": "127f0afcc6e9e25048f7ffabfc5b7c88e1bf7ff0936620a994151e28e217e475",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::auth_card::AuthHead;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n#[component]\npub fn DoneStep(\n    #[prop(into)] title: Signal<String>,\n    #[prop(into)] action: Signal<String>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <div role=\"status\">\n            <AuthHead mark=|| view! { <StatusOrb tone=StatusOrbTone::Success /> } title=title>\n                {children()}\n            </AuthHead>\n        </div>\n        <Button\n            r#type=\"button\"\n            variant=ButtonVariant::Outline\n            size=ButtonSize::Lg\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {move || action.get()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/step_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/step_action.rs",
+      "sha256": "16e9ebd53b65fe687bb3b5271e9ed2d64fb284a0009b4a3c6dae7ba40630cfa5",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn variant_of(is_quiet: bool) -> ButtonVariant {\n    if is_quiet {\n        return ButtonVariant::Ghost;\n    }\n    ButtonVariant::Outline\n}\n\n#[component]\npub fn StepAction(\n    #[prop(optional)] is_quiet: bool,\n    #[prop(into, optional)] disabled: Signal<bool>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <Button\n            r#type=\"button\"\n            variant=variant_of(is_quiet)\n            size=ButtonSize::Lg\n            disabled=disabled\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {children()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "21a6fb08251fe0c87b93e214f5f6e43b421ec59d9447761e696d7d70eb10df56",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl Fn() + Copy + 'static,\n) {\n    Effect::new(move |_| {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

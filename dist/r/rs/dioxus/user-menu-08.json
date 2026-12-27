@@ -1,0 +1,41 @@
+{
+  "name": "user-menu-08",
+  "type": "registry:component",
+  "title": "Organisation and role",
+  "description": "Pick the organisation to work in, and the role decides what is allowed.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_08.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_08.rs",
+      "sha256": "5f20b50af346ba353dd2f7e9a187b60b69ea3ee3481642c2d7137722a412b16b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{ChevronsUpDownIcon, CreditCardIcon, UserRoundPlusIcon, UsersIcon};\n\nuse crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,\n    DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::ui::live_region::LiveRegion;\nuse crate::components::user_menu::parts::face::{\n    FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage, notice,\n};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Role {\n    Owner,\n    Editor,\n    Viewer,\n}\n\nimpl Role {\n    fn label(self) -> &'static str {\n        match self {\n            Self::Owner => \"Owner\",\n            Self::Editor => \"Editor\",\n            Self::Viewer => \"Viewer\",\n        }\n    }\n\n    fn can_invite(self) -> bool {\n        self != Self::Viewer\n    }\n\n    fn can_pay(self) -> bool {\n        self == Self::Owner\n    }\n}\n\nstruct Organisation {\n    name: &'static str,\n    role: Role,\n}\n\nstatic ORGANISATIONS: [Organisation; 3] = [\n    Organisation {\n        name: \"Halden\",\n        role: Role::Owner,\n    },\n    Organisation {\n        name: \"Harbor Freight Co\",\n        role: Role::Editor,\n    },\n    Organisation {\n        name: \"Kestrel Studio\",\n        role: Role::Viewer,\n    },\n];\n\nconst REASON: &str = \"text-muted-foreground ml-auto text-xs\";\n\nfn organisation_of(name: &str) -> &'static Organisation {\n    let found = ORGANISATIONS\n        .iter()\n        .find(|organisation| organisation.name == name);\n    found.unwrap_or(&ORGANISATIONS[0])\n}\n\nfn hint_of(organisation: &Organisation) -> String {\n    let role = organisation.role.label();\n    format!(\"{role} at {}\", organisation.name)\n}\n\n#[component]\npub fn UserMenu08() -> Element {\n    let mut chosen = use_signal(|| ORGANISATIONS[0].name.to_string());\n    let organisation = organisation_of(&chosen());\n    let role = organisation.role;\n    let can_invite = role.can_invite();\n    let can_pay = role.can_pay();\n    rsx! {\n        FaceStage {\n            DropdownMenu {\n                DropdownMenuTrigger { class: FACE_TRIGGER,\n                    Face { name: \"Naomi Adler\", hint: hint_of(organisation) }\n                    ChevronsUpDownIcon { class: FACE_CHEVRON }\n                }\n                DropdownMenuContent { class: \"w-68\",\n                    DropdownMenuLabel { \"Work as\" }\n                    DropdownMenuRadioGroup { value: chosen(), on_value_change: move |next: String| chosen.set(next),\n                        for option in ORGANISATIONS.iter() {\n                            DropdownMenuRadioItem { key: \"{option.name}\", value: option.name,\n                                CompanyMark { seed: option.name, size: CompanyMarkSize::Sm }\n                                span { class: \"min-w-0 flex-1 truncate\", \"{option.name}\" }\n                                span { class: \"text-muted-foreground text-xs\", \"{option.role.label()}\" }\n                            }\n                        }\n                    }\n                    DropdownMenuSeparator {}\n                    DropdownMenuItem { onclick: notice(\"The list of members would open here\"),\n                        UsersIcon {}\n                        \"Members\"\n                    }\n                    DropdownMenuItem {\n                        disabled: !can_invite,\n                        onclick: notice(\"The invitation form would open here\"),\n                        UserRoundPlusIcon {}\n                        \"Invite\"\n                        if !can_invite {\n                            span { class: REASON, \"Editors only\" }\n                        }\n                    }\n                    DropdownMenuItem {\n                        disabled: !can_pay,\n                        onclick: notice(\"Billing would open here\"),\n                        CreditCardIcon {}\n                        \"Billing\"\n                        if !can_pay {\n                            span { class: REASON, \"Owner only\" }\n                        }\n                    }\n                }\n            }\n            LiveRegion { message: hint_of(organisation) }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "workspace-switcher-07",
+  "type": "registry:component",
+  "title": "Recent, then all",
+  "description": "The last three workspaces first, and one press to go back.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/workspace_switcher/workspace_switcher_07.rs",
+      "type": "registry:component",
+      "target": "src/components/workspace_switcher/workspace_switcher_07.rs",
+      "sha256": "49fd023d74dbdb8f5b2264bd07bae5d510f9adeffb138305d3345b2b27dd62c8",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{ChevronsUpDownIcon, UndoIcon};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuGroupLabel, DropdownMenuItem,\n    DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::ui::live_region::LiveRegion;\nuse crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};\nuse crate::components::workspace_switcher::parts::workspace::{\n    SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace,\n};\n\nstruct Workspace {\n    name: &'static str,\n    seen: &'static str,\n}\n\nstatic WORKSPACES: [Workspace; 9] = [\n    Workspace {\n        name: \"Alder Bakery\",\n        seen: \"In March\",\n    },\n    Workspace {\n        name: \"Elmhurst Clinic\",\n        seen: \"Last month\",\n    },\n    Workspace {\n        name: \"Halden\",\n        seen: \"Just now\",\n    },\n    Workspace {\n        name: \"Harbor Freight Co\",\n        seen: \"20 min ago\",\n    },\n    Workspace {\n        name: \"Juniper Garden Care\",\n        seen: \"Last week\",\n    },\n    Workspace {\n        name: \"Kestrel Studio\",\n        seen: \"Yesterday\",\n    },\n    Workspace {\n        name: \"Larkspur Hotel\",\n        seen: \"In June\",\n    },\n    Workspace {\n        name: \"Lumen Books\",\n        seen: \"Never opened\",\n    },\n    Workspace {\n        name: \"Pine and Oak\",\n        seen: \"On Monday\",\n    },\n];\n\nconst FIRST_RECENT: [&str; 3] = [\"Halden\", \"Harbor Freight Co\", \"Kestrel Studio\"];\n\nconst RECENT_COUNT: usize = 3;\n\nfn seen_of(name: &str) -> &'static str {\n    let found = WORKSPACES.iter().find(|workspace| workspace.name == name);\n    match found {\n        Some(workspace) => workspace.seen,\n        None => WORKSPACES[0].seen,\n    }\n}\n\nfn moved_to_front(recent: &[&'static str], name: &'static str) -> Vec<&'static str> {\n    let mut next = vec![name];\n    let others = recent.iter().copied().filter(|other| *other != name);\n    next.extend(others);\n    next.truncate(RECENT_COUNT);\n    next\n}\n\nfn rest_of(recent: &[&'static str]) -> Vec<&'static str> {\n    let names = WORKSPACES.iter().map(|workspace| workspace.name);\n    let rest = names.filter(|name| !recent.contains(name));\n    rest.collect()\n}\n\nfn time_of(index: usize, name: &str) -> &'static str {\n    if index == 0 {\n        return \"Open now\";\n    }\n    seen_of(name)\n}\n\nconst KEY: &str = \"text-muted-foreground ml-auto text-xs\";\n\n#[component]\npub fn WorkspaceSwitcher07() -> impl IntoView {\n    let recent = RwSignal::new(FIRST_RECENT.to_vec());\n    let current = Signal::derive(move || {\n        let first = recent.with(|recent| recent.first().copied());\n        let name = first.unwrap_or(FIRST_RECENT[0]);\n        name.to_string()\n    });\n    let previous = Signal::derive(move || {\n        let second = recent.with(|recent| recent.get(1).copied());\n        second.unwrap_or(FIRST_RECENT[0])\n    });\n    let message = Signal::derive(move || format!(\"{} is open\", current.get()));\n    let open_workspace = move |name: &'static str| {\n        let next = recent.with_untracked(|recent| moved_to_front(recent, name));\n        recent.set(next);\n    };\n    let recent_rows = move || {\n        let names = recent.get().into_iter().enumerate();\n        let rows = names.map(move |(index, name)| {\n            view! {\n                <DropdownMenuItem on_click=move |_: ev::MouseEvent| open_workspace(name)>\n                    <MeshTile seed=name size=MeshTileSize::Sm class=\"size-5 rounded-sm\" />\n                    <span class=\"min-w-0 flex-1 truncate\">{name}</span>\n                    <span class=KEY>{time_of(index, name)}</span>\n                </DropdownMenuItem>\n            }\n        });\n        rows.collect_view()\n    };\n    let other_rows = move || {\n        let names = recent.with(|recent| rest_of(recent)).into_iter();\n        let rows = names.map(move |name| {\n            view! {\n                <DropdownMenuItem on_click=move |_: ev::MouseEvent| open_workspace(name)>\n                    <MeshTile seed=name size=MeshTileSize::Sm class=\"size-5 rounded-sm\" />\n                    <span class=\"min-w-0 flex-1 truncate\">{name}</span>\n                </DropdownMenuItem>\n            }\n        });\n        rows.collect_view()\n    };\n    view! {\n        <div class=\"flex w-full max-w-72 flex-col gap-2\">\n            <DropdownMenu>\n                <DropdownMenuTrigger class=SWITCH_TRIGGER>\n                    <WorkspaceFace name=current hint=\"Open now\" />\n                    <ChevronsUpDownIcon class=SWITCH_CHEVRON />\n                </DropdownMenuTrigger>\n                <DropdownMenuContent class=\"max-h-80 w-72 overflow-y-auto\">\n                    <DropdownMenuGroup>\n                        <DropdownMenuGroupLabel>\"Recent\"</DropdownMenuGroupLabel>\n                        {recent_rows}\n                    </DropdownMenuGroup>\n                    <DropdownMenuSeparator />\n                    <DropdownMenuGroup>\n                        <DropdownMenuGroupLabel>\"All the others\"</DropdownMenuGroupLabel>\n                        {other_rows}\n                    </DropdownMenuGroup>\n                </DropdownMenuContent>\n            </DropdownMenu>\n            <Button\n                variant=ButtonVariant::Ghost\n                class=\"text-muted-foreground self-start\"\n                on_click=move |_: ev::MouseEvent| open_workspace(previous.get_untracked())\n            >\n                <UndoIcon />\n                \"Back to \"\n                {move || previous.get()}\n            </Button>\n            <LiveRegion message=message />\n        </div>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
+      "type": "registry:component",
+      "target": "src/components/workspace_switcher/parts/workspace.rs",
+      "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::mesh_tile::MeshTile;\n\npub const SWITCH_TRIGGER: &str = \"bg-card hairline-ring ring-border hover:bg-foreground/[0.02] data-popup-open:bg-foreground/[0.03] focus-visible:ring-ring flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2\";\n\npub const SWITCH_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn count_text(count: u32, one: &str, many: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {one}\");\n    }\n    format!(\"{count} {many}\")\n}\n\n#[component]\npub fn WorkspaceFace(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n) -> impl IntoView {\n    view! {\n        <MeshTile seed=name class=\"size-7 rounded-md\" />\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "workspace-switcher"
+  ]
+}

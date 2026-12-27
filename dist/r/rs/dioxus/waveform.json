@@ -1,0 +1,31 @@
+{
+  "name": "waveform",
+  "type": "registry:ui",
+  "title": "Waveform",
+  "description": "Bars drawn from samples, filled as the sound plays, to press or drag to seek.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/speech-envelope.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/media-scrubber.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/waveform.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/waveform.rs",
+      "sha256": "a77fc40a57e45445af94ffda7eb3cdf6020d5851638048fe3d4e0861471e3bc9",
+      "content": "#![allow(dead_code, reason = \"a player uses only some of the parts\")]\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nuse crate::components::lib::speech_envelope::noise_at;\nuse crate::components::ui::media_scrubber::{\n    presence_mark_of, seek_target_of, share_of, spoken_position_of, use_scrub,\n};\n\nconst FLOOR: f64 = 0.12;\n\nconst PHRASE_BARS: f64 = 7.0;\n\nconst WAVE: &str = \"group/waveform text-primary focus-visible:ring-ring/25 flex h-10 w-full cursor-pointer touch-none items-center justify-between gap-px rounded-md outline-none select-none focus-visible:ring-[3px] sm:gap-0.5\";\n\nconst BAR: &str = \"max-w-1 min-w-px flex-1 rounded-full bg-current transition-opacity duration-150 motion-reduce:transition-none\";\n\nconst PLAYED_BAR: &str = \"opacity-100\";\n\nconst HOVERED_BAR: &str = \"opacity-50\";\n\nconst WAITING_BAR: &str = \"opacity-25\";\n\npub fn sketched_samples(count: usize, seed: f64) -> Vec<f64> {\n    (0..count).map(|index| sample_at(index, seed)).collect()\n}\n\nfn sample_at(index: usize, seed: f64) -> f64 {\n    let position = index as f64;\n    let phrase_index = (position / PHRASE_BARS).floor();\n    let phrase = noise_at(phrase_index, seed + 1.0);\n    let grain = noise_at(position, seed);\n    let shape = 0.35 + phrase * 0.65;\n    let level = (0.3 + grain * 0.7) * shape;\n    level.max(FLOOR)\n}\n\nfn bar_style_of(sample: f64) -> String {\n    let level = sample.clamp(FLOOR, 1.0);\n    let percent = level * 100.0;\n    format!(\"height:{percent}%\")\n}\n\nfn bars_until(share: f64, count: usize) -> usize {\n    let reached = share * count as f64;\n    reached.round() as usize\n}\n\nfn bar_tone_of(index: usize, played: usize, hovered: usize) -> &'static str {\n    if index < played {\n        return PLAYED_BAR;\n    }\n    if index < hovered {\n        return HOVERED_BAR;\n    }\n    WAITING_BAR\n}\n\n#[component]\npub fn Waveform(\n    samples: Vec<f64>,\n    position: f64,\n    duration: f64,\n    on_seek: EventHandler<f64>,\n    #[props(into, default = \"Seek\".to_string())] label: String,\n    #[props(into)] class: Option<String>,\n) -> Element {\n    let seek_to_share = use_callback(move |share: f64| on_seek.call(share * duration));\n    let scrub = use_scrub(seek_to_share);\n    let press_key = move |event: KeyboardEvent| {\n        let key = event.key().to_string();\n        let Some(target) = seek_target_of(&key, position, duration) else {\n            return;\n        };\n        event.prevent_default();\n        event.stop_propagation();\n        on_seek.call(target);\n    };\n    let count = samples.len();\n    let played = bars_until(share_of(position, duration), count);\n    let hovered_share = scrub.hovered_share().unwrap_or_default();\n    let hovered = bars_until(hovered_share, count);\n    let extra = class.unwrap_or_default();\n    let classes = cn(&[WAVE, &extra]);\n    let is_dragging = scrub.is_dragging();\n    rsx! {\n        div {\n            \"data-slot\": \"waveform\",\n            \"data-dragging\": presence_mark_of(is_dragging),\n            role: \"slider\",\n            tabindex: \"0\",\n            \"aria-label\": label,\n            \"aria-valuemin\": \"0\",\n            \"aria-valuemax\": \"{duration.round()}\",\n            \"aria-valuenow\": \"{position.round()}\",\n            \"aria-valuetext\": spoken_position_of(position, duration),\n            class: classes,\n            onmounted: move |event| scrub.mount(event),\n            onpointerenter: move |event| scrub.enter(event),\n            onpointerdown: move |event| scrub.press(event),\n            onpointermove: move |event| scrub.follow(event),\n            onpointerup: move |event| scrub.release(event),\n            onpointercancel: move |event| scrub.release(event),\n            onpointerleave: move |event| scrub.leave(event),\n            onkeydown: press_key,\n            for (index , sample) in samples.into_iter().enumerate() {\n                span {\n                    key: \"{index}\",\n                    class: cn(&[BAR, bar_tone_of(index, played, hovered)]),\n                    style: bar_style_of(sample),\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

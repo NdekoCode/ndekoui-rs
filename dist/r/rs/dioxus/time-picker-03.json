@@ -1,0 +1,33 @@
+{
+  "name": "time-picker-03",
+  "type": "registry:component",
+  "title": "Medicine reminders",
+  "description": "Several times a day, sorted, with the next one ahead.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/empty-state.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/time-picker.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/time_picker/time_picker_03.rs",
+      "type": "registry:component",
+      "target": "src/components/time_picker/time_picker_03.rs",
+      "sha256": "80958a5936900fd9cabda6799ff68de7be8eee0e777d1c825c719207b39132cb",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{AlarmClockIcon, PlusIcon, XIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::empty_state::EmptyState;\nuse crate::components::ui::time_picker::{HourCycle, TimePicker, time_text_of};\n\nconst CARD: &str = \"bg-card hairline-ring ring-border flex w-full min-w-0 max-w-md flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst DOT: &str = \"bg-primary absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,scale] duration-200 ease-(--ease-out-strong) starting:scale-0 motion-reduce:transition-none\";\n\nconst NOW: u16 = 13 * 60 + 20;\n\nconst DAY: u16 = 24 * 60;\n\nconst FIRST_DOSES: [u16; 3] = [8 * 60, 14 * 60, 21 * 60 + 30];\n\nconst MOST: usize = 6;\n\nconst CLOSE_GAP: u16 = 180;\n\n#[derive(Clone, Copy, Debug, PartialEq)]\nstruct Dose {\n    id: u32,\n    time: Option<u16>,\n}\n\nfn first_doses() -> Vec<Dose> {\n    let doses = FIRST_DOSES.into_iter().zip(1..);\n    let doses = doses.map(|(time, id)| Dose {\n        id,\n        time: Some(time),\n    });\n    doses.collect()\n}\n\nfn with_one_more(doses: &[Dose]) -> Vec<Dose> {\n    let highest = doses.iter().map(|dose| dose.id).max();\n    let mut next = doses.to_vec();\n    next.push(Dose {\n        id: highest.unwrap_or_default() + 1,\n        time: None,\n    });\n    next\n}\n\nfn times_of(doses: &[Dose]) -> Vec<u16> {\n    let mut times: Vec<u16> = doses.iter().filter_map(|dose| dose.time).collect();\n    times.sort_unstable();\n    times\n}\n\nfn next_text_of(doses: &[Dose]) -> String {\n    let times = times_of(doses);\n    let Some(first) = times.first().copied() else {\n        return \"No reminder is set.\".to_string();\n    };\n    let today = times.iter().find(|time| **time > NOW).copied();\n    let Some(next) = today else {\n        return format!(\n            \"Next one tomorrow at {}.\",\n            time_text_of(first, HourCycle::Twelve)\n        );\n    };\n    let wait = next - NOW;\n    format!(\"Next one in {} h {}.\", wait / 60, wait % 60)\n}\n\nfn warning_of(doses: &[Dose], dose: Dose) -> Option<String> {\n    let time = dose.time?;\n    let others = doses.iter().filter(|other| other.id != dose.id);\n    let mut times = others.filter_map(|other| other.time);\n    let near = times.find(|other| other.abs_diff(time) < CLOSE_GAP)?;\n    let other = time_text_of(near, HourCycle::Twelve);\n    Some(format!(\"Less than 3 hours from {other}\"))\n}\n\nfn place_of(time: u16) -> String {\n    let share = f64::from(time) / f64::from(DAY) * 100.0;\n    format!(\"left:{share:.2}%\")\n}\n\n#[component]\npub fn TimePicker03() -> Element {\n    let mut doses = use_signal(first_doses);\n    let next_text = next_text_of(&doses.read());\n    let is_full = doses.read().len() >= MOST;\n    let is_empty = doses.read().is_empty();\n    let mut set_time = move |id: u32, time: Option<u16>| {\n        let mut listed = doses.write();\n        let found = listed.iter_mut().find(|dose| dose.id == id);\n        if let Some(dose) = found {\n            dose.time = time;\n        }\n    };\n    let add = move |_: MouseEvent| {\n        let next = with_one_more(&doses.read());\n        doses.set(next);\n    };\n    rsx! {\n        section { aria_label: \"Medicine reminders\", class: CARD,\n            div {\n                h3 { class: \"text-sm font-medium\", \"Eye drops, left eye\" }\n                p { \"aria-live\": \"polite\", class: \"text-muted-foreground text-xs tabular-nums\", \"It is {time_text_of(NOW, HourCycle::Twelve)}. {next_text}\" }\n            }\n            div { \"aria-hidden\": \"true\", class: \"bg-foreground/[0.06] relative mx-1 h-1 rounded-full\",\n                span { class: \"bg-foreground/50 absolute -inset-y-1.5 w-px\", style: place_of(NOW) }\n                for dose in doses.cloned() {\n                    if let Some(time) = dose.time {\n                        span { key: \"{dose.id}\", class: DOT, style: place_of(time) }\n                    }\n                }\n            }\n            if is_empty {\n                EmptyState {\n                    title: \"No reminder left\",\n                    description: \"Add a time and the phone rings then.\",\n                    icon: rsx! {\n                        AlarmClockIcon {}\n                    },\n                }\n            }\n            ul { class: \"flex flex-col gap-3\",\n                for dose in doses.cloned() {\n                    li { key: \"{dose.id}\", class: \"flex items-end gap-2 transition-opacity duration-200 starting:opacity-0\",\n                        TimePicker {\n                            class: \"min-w-0 flex-1\",\n                            label: \"Reminder\",\n                            value: dose.time,\n                            hour_cycle: HourCycle::Twelve,\n                            description: warning_of(&doses.read(), dose),\n                            on_value_change: move |next: Option<u16>| set_time(dose.id, next),\n                        }\n                        Button {\n                            variant: ButtonVariant::Ghost,\n                            size: ButtonSize::Icon,\n                            class: \"mt-6 shrink-0 self-start\",\n                            aria_label: \"Remove this reminder\",\n                            onclick: move |_| doses.write().retain(|listed| listed.id != dose.id),\n                            XIcon {}\n                        }\n                    }\n                }\n            }\n            Button { variant: ButtonVariant::Outline, disabled: is_full, onclick: add,\n                PlusIcon {}\n                \"Add a reminder\"\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "time-picker"
+  ]
+}

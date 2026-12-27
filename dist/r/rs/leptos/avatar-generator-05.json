@@ -1,0 +1,42 @@
+{
+  "name": "avatar-generator-05",
+  "type": "registry:component",
+  "title": "Export as SVG",
+  "description": "The size and the shape of the file, its code to copy and its download.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar-art.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/copy-button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/segments.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/slider.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar_generator/avatar_generator_05.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar_generator/avatar_generator_05.rs",
+      "sha256": "0e7cde9396b4cf006d01cd41e7e4a1498e8dd57c156e3fd5655f4076ca15a914",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::DownloadIcon;\n\nuse crate::components::ui::avatar_art::{\n    ArtOptions, ArtShape, ArtStyle, AvatarArt, avatar_data_url, avatar_svg,\n};\nuse crate::components::ui::button::Button;\nuse crate::components::ui::copy_button::CopyButton;\nuse crate::components::ui::segments::{Segment, Segments};\nuse crate::components::ui::slider::Slider;\n\nuse super::parts::art_option::CARD;\n\nconst SEED: &str = \"Wen Zhao\";\n\nconst FILE_NAME: &str = \"avatar-wen-zhao.svg\";\n\nconst SIZES: [u32; 5] = [32, 64, 128, 256, 512];\n\nconst CHECKER: &str = \"bg-[conic-gradient(var(--checker)_25%,transparent_0_50%,var(--checker)_0_75%,transparent_0)] [--checker:color-mix(in_oklab,var(--foreground)_5%,transparent)] bg-size-[1rem_1rem]\";\n\nfn art_of(shape: ArtShape) -> ArtOptions {\n    ArtOptions::new(SEED, ArtStyle::Face)\n        .with_palette(3)\n        .with_shape(shape)\n}\n\nfn shape_named(id: &str) -> ArtShape {\n    match id {\n        \"rounded\" => ArtShape::Rounded,\n        \"square\" => ArtShape::Square,\n        _ => ArtShape::Circle,\n    }\n}\n\nfn shape_segments() -> Vec<Segment> {\n    vec![\n        Segment::new(\"circle\", \"Circle\"),\n        Segment::new(\"rounded\", \"Rounded\"),\n        Segment::new(\"square\", \"Square\"),\n    ]\n}\n\nfn size_at(step: usize) -> u32 {\n    SIZES[step.min(SIZES.len() - 1)]\n}\n\nfn step_of(values: &[f64]) -> usize {\n    let first = values.first().copied().unwrap_or_default();\n    first.round() as usize\n}\n\nfn preview_style_of(size: u32) -> String {\n    let shown = size.min(192);\n    format!(\"width:{shown}px;height:{shown}px\")\n}\n\nfn weight_of(svg: &str) -> String {\n    let kilobytes = svg.len() as f64 / 1000.0;\n    format!(\"{kilobytes:.1} kB\")\n}\n\n#[component]\npub fn AvatarGenerator05() -> impl IntoView {\n    let step = RwSignal::new(2_usize);\n    let shape_id = RwSignal::new(\"circle\".to_string());\n    let size = Signal::derive(move || size_at(step.get()));\n    let options = Signal::derive(move || shape_id.with(|id| art_of(shape_named(id))));\n    let svg = Signal::derive(move || options.with(|options| avatar_svg(options, size.get())));\n    let address =\n        Signal::derive(move || options.with(|options| avatar_data_url(options, size.get())));\n    let steps = Signal::derive(move || vec![step.get() as f64]);\n    let most = (SIZES.len() - 1) as f64;\n    view! {\n        <section\n            aria-label=\"Export the avatar\"\n            class=cn(&[CARD, \"flex w-full max-w-md flex-col gap-4 p-4\"])\n        >\n            <div class=cn(\n                &[\"relative flex h-56 items-center justify-center rounded-lg max-sm:h-64\", CHECKER],\n            )>\n                <div\n                    class=\"flex\"\n                    style=move || preview_style_of(size.get())\n                >\n                    <AvatarArt\n                        options=options\n                        label=format!(\"Avatar of {SEED}\")\n                        class=\"size-full\"\n                    />\n                </div>\n                <Show when={move || size.get() > 192}>\n                    <span class=\"text-muted-foreground absolute right-2.5 bottom-2 text-xs\">\n                        \"Shown smaller\"\n                    </span>\n                </Show>\n            </div>\n            <div class=\"flex flex-col gap-3\">\n                <div class=\"flex items-center justify-between text-[13px]\">\n                    <span>\"Size\"</span>\n                    <span class=\"tabular-nums\">\n                        {move || size.get()} \" by \" {move || size.get()} \" px\"\n                    </span>\n                </div>\n                <Slider\n                    value=steps\n                    max=most\n                    large_step=1.0\n                    thumb_labels=vec![\"Size\".to_string()]\n                    on_value_change={move |values: Vec<f64>| step.set(step_of(&values))}\n                />\n                <Segments\n                    label=\"Shape\"\n                    value=shape_id\n                    segments=shape_segments()\n                    on_value_change=move |id: String| shape_id.set(id)\n                />\n            </div>\n            <div class=\"bg-foreground/[0.03] flex items-start gap-2 rounded-lg p-2.5\">\n                <code class=\"text-muted-foreground line-clamp-3 min-w-0 flex-1 font-mono text-xs break-all\">\n                    {move || svg.get()}\n                </code>\n                <CopyButton text=svg label=\"Copy the SVG\" />\n            </div>\n            <div class=\"flex items-center justify-between gap-3\">\n                <span class=\"text-muted-foreground text-xs tabular-nums\">\n                    \"SVG, \" {move || svg.with(|svg| weight_of(svg))}\n                </span>\n                <Button href=address attr:download=FILE_NAME>\n                    <DownloadIcon />\n                    \"Download SVG\"\n                </Button>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/avatar_generator/parts/art_option.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar_generator/parts/art_option.rs",
+      "sha256": "206f16772379fa51b09977b3f72a0069ee7b3d8cb7de5fa81eaae07c99eda820",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::ui::avatar_art::{ArtOptions, AvatarArt};\n\npub const CARD: &str =\n    \"bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const ENTER: &str = \"transition-[opacity,scale] duration-200 ease-(--ease-out-strong) starting:scale-95 starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100\";\n\nconst OPTION: &str = \"group focus-visible:ring-ring/30 flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-1.5 text-xs outline-none transition-[background-color,scale] duration-150 hover:bg-foreground/[0.04] focus-visible:ring-[3px] active:scale-[0.97] aria-pressed:bg-primary/10 aria-pressed:text-primary-ink motion-reduce:active:scale-100\";\n\n#[component]\npub fn ArtOption(\n    #[prop(into)] options: Signal<ArtOptions>,\n    #[prop(into)] label: String,\n    #[prop(into)] is_selected: Signal<bool>,\n    #[prop(into)] on_pick: Callback<()>,\n    #[prop(default = true)] shows_label: bool,\n    #[prop(into, optional)] class: Option<String>,\n) -> impl IntoView {\n    let caller_classes = class.unwrap_or_default();\n    let shown_label = shows_label.then(|| label.clone());\n    let label_view =\n        shown_label.map(|label| view! { <span class=\"max-w-full truncate\">{label}</span> });\n    view! {\n        <button\n            type=\"button\"\n            aria-pressed=move || is_selected.get().to_string()\n            aria-label=label\n            class=OPTION\n            on:click=move |_| on_pick.run(())\n        >\n            <AvatarArt options=options class=cn(&[\"size-12\", &caller_classes]) />\n            {label_view}\n        </button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar-generator"
+  ]
+}

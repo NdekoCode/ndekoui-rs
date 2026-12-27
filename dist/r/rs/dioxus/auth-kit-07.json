@@ -1,0 +1,50 @@
+{
+  "name": "auth-kit-07",
+  "type": "registry:component",
+  "title": "One tap prompt",
+  "description": "A saved account offered in the corner of the page, without leaving it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/skeleton.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/auth_kit/auth_kit_07.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_07.rs",
+      "sha256": "ddbf68904c685774157271f8cf3812961544164b7b0fadc6ec6661b096c165b9",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{BoxIcon, XIcon};\n\nuse crate::components::auth_kit::parts::account_chip::AccountChip;\nuse crate::components::auth_kit::parts::timing::use_after;\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::auth_card::{StepSwap, SubmitButton};\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::skeleton::Skeleton;\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nconst WORK_MS: u64 = 1200;\n\nconst LEAVE_MS: u64 = 1800;\n\nconst EMAIL: &str = \"imani.keza@fernhollow.example\";\n\nconst STAGE: &str = \"bg-background hairline-ring ring-border relative flex h-[28rem] w-full min-w-0 max-w-4xl flex-col overflow-hidden rounded-xl\";\n\nconst PROMPT: &str = \"bg-popover hairline-ring ring-border absolute inset-x-3 bottom-3 rounded-xl p-4 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.2)] transition-[opacity,translate] duration-200 ease-(--ease-out-strong) motion-reduce:transition-opacity sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-auto sm:w-80\";\n\nconst PROMPT_SHUT: &str =\n    \"pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0 sm:-translate-y-2\";\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum PromptState {\n    Offered,\n    Working,\n    SignedIn,\n    Closed,\n}\n\nfn is_open(state: PromptState, is_settled: bool) -> bool {\n    match state {\n        PromptState::Offered | PromptState::Working => true,\n        PromptState::SignedIn => !is_settled,\n        PromptState::Closed => false,\n    }\n}\n\nfn prompt_class_of(is_shown: bool) -> String {\n    if is_shown {\n        return PROMPT.to_string();\n    }\n    cn(&[PROMPT, PROMPT_SHUT])\n}\n\nfn key_of(state: PromptState) -> &'static str {\n    match state {\n        PromptState::SignedIn => \"signed-in\",\n        _ => \"offer\",\n    }\n}\n\n#[component]\nfn PageLines() -> Element {\n    rsx! {\n        div { \"aria-hidden\": \"true\", class: \"flex flex-1 flex-col gap-3 p-4 sm:p-6\",\n            Skeleton { class: \"h-6 w-2/5 animate-none\" }\n            Skeleton { class: \"h-3 w-3/5 animate-none\" }\n            Skeleton { class: \"h-3 w-1/2 animate-none\" }\n            Skeleton { class: \"mt-3 h-40 w-full animate-none rounded-lg\" }\n        }\n    }\n}\n\n#[component]\npub fn AuthKit07() -> Element {\n    let mut state = use_signal(|| PromptState::Offered);\n    let mut is_settled = use_signal(|| false);\n    let current = state();\n    let is_signed_in = current == PromptState::SignedIn;\n    let is_working = current == PromptState::Working;\n    let is_shown = is_open(current, is_settled());\n    let is_hidden = !is_shown;\n\n    use_after(\n        move || state() == PromptState::Working,\n        WORK_MS,\n        move || state.set(PromptState::SignedIn),\n    );\n    use_after(\n        move || state() == PromptState::SignedIn,\n        LEAVE_MS,\n        move || is_settled.set(true),\n    );\n\n    let submit = move |event: FormEvent| {\n        event.prevent_default();\n        state.set(PromptState::Working);\n    };\n    let offer = move |_: MouseEvent| {\n        is_settled.set(false);\n        state.set(PromptState::Offered);\n    };\n    let close = move |_: MouseEvent| {\n        let is_welcoming = *state.peek() == PromptState::SignedIn;\n        if is_welcoming {\n            is_settled.set(true);\n            return;\n        }\n        state.set(PromptState::Closed);\n    };\n\n    let shown_step = match is_signed_in {\n        true => rsx! {\n            div { role: \"status\", class: \"flex items-center gap-3 py-1\",\n                StatusOrb { tone: StatusOrbTone::Success, size: StatusOrbSize::Sm }\n                p { class: \"text-[13px] font-medium\", \"Welcome back, Imani\" }\n            }\n        },\n        false => rsx! {\n            form { onsubmit: submit, class: \"flex flex-col gap-3\",\n                AccountChip { name: \"Imani Keza\", email: EMAIL }\n                SubmitButton {\n                    label: \"Continue as Imani\",\n                    working_label: \"Signing in\",\n                    is_working,\n                }\n                p { class: \"text-muted-foreground text-xs text-pretty\",\n                    \"Halden receives your name, email and picture.\"\n                }\n            }\n        },\n    };\n\n    rsx! {\n        div { class: STAGE,\n            header { class: \"border-border flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4\",\n                span { class: \"flex items-center gap-2 text-sm font-semibold\",\n                    BoxIcon { class: \"size-4\" }\n                    \"Halden\"\n                }\n                if is_signed_in {\n                    Button {\n                        r#type: \"button\",\n                        variant: ButtonVariant::Ghost,\n                        class: \"gap-2 px-2\",\n                        onclick: offer,\n                        Avatar { seed: EMAIL, class: \"size-6\" }\n                        \"Sign out\"\n                    }\n                } else {\n                    Button {\n                        r#type: \"button\",\n                        variant: ButtonVariant::Outline,\n                        disabled: is_shown,\n                        onclick: offer,\n                        \"Sign in\"\n                    }\n                }\n            }\n            PageLines {}\n            section {\n                \"aria-label\": \"Quick sign in\",\n                \"inert\": is_hidden.then_some(true),\n                class: prompt_class_of(is_shown),\n                div { class: \"mb-3 flex items-center justify-between gap-3\",\n                    h2 { class: \"text-[13px] font-medium\", \"Use your saved account\" }\n                    Button {\n                        r#type: \"button\",\n                        variant: ButtonVariant::Ghost,\n                        size: ButtonSize::IconSm,\n                        aria_label: \"Close quick sign in\",\n                        onclick: close,\n                        XIcon {}\n                    }\n                }\n                AnimatedSize { content_class: \"relative\",\n                    StepSwap { step_key: key_of(current), {shown_step} }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/account_chip.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/account_chip.rs",
+      "sha256": "f4ccbd0655e1c6fa178e1c14bb937c650d8b0ee9b8b0da403674ad3dd770344f",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nconst CHIP: &str = \"bg-foreground/[0.03] flex items-center gap-3 rounded-lg py-2 pr-2 pl-3\";\n\n#[component]\npub fn AccountChip(\n    #[props(into)] name: String,\n    #[props(into)] email: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        div { class: CHIP,\n            Avatar { seed: email.clone() }\n            span { class: \"flex min-w-0 flex-1 flex-col\",\n                span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n                span { class: \"text-muted-foreground truncate text-xs\", \"{email}\" }\n            }\n            {children}\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "f1e020e379562e5c52fa6e4b6c20eadbb1064a49cf8f69084cdf6381c552fe8b",
+      "content": "use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl FnMut() + Copy + 'static,\n) {\n    use_cleanup_effect(move || {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

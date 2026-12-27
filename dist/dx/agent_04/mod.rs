@@ -302,6 +302,10 @@ fn card_style_of(scale: Option<&str>, settle: Option<&str>) -> Option<String> {
         parts.push(format!("transform:{scale}"));
     }
     if let Some(settle) = settle {
+        let is_flat = scale.is_none();
+        if is_flat {
+            parts.push("transform:none".to_string());
+        }
         parts.push(format!("transition:{settle}"));
     }
     if parts.is_empty() {

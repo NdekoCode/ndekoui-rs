@@ -1,0 +1,72 @@
+{
+  "name": "auth-kit-13",
+  "type": "registry:component",
+  "title": "Two-factor set-up",
+  "description": "A real QR code, the same key to type by hand, and a code to prove it works.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/copy-button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/otp-field.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/qr-code.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/auth_kit/auth_kit_13.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_13.rs",
+      "sha256": "dd5195b8a5f15fa2682a0bdb78e663ee5ad1296d6ed60817ee57ad71b1e1a1b0",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::auth_kit::parts::code_check::{CodeCheckField, use_code_check};\nuse crate::components::auth_kit::parts::done_step::DoneStep;\nuse crate::components::auth_kit::parts::preview_note::PreviewNote;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, StepSwap, SubmitButton};\nuse crate::components::ui::copy_button::CopyButton;\nuse crate::components::ui::qr_code::QrCode;\n\nconst PREVIEW_CODE: &str = \"135790\";\n\nconst SETUP_KEY: &str = \"K7QXM2VD5TRB4HWC\";\n\nconst SETUP_KEY_LABEL: &str = \"K7QX M2VD 5TRB 4HWC\";\n\nconst SETUP_URI: &str =\n    \"otpauth://totp/Halden:zola.mbeki@halden.example?secret=K7QXM2VD5TRB4HWC&issuer=Halden\";\n\nconst STEP_NUMBER: &str = \"bg-foreground/[0.06] flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-medium tabular-nums\";\n\nfn key_of(is_done: bool) -> &'static str {\n    if is_done {\n        return \"done\";\n    }\n    \"set-up\"\n}\n\n#[component]\nfn SetupStep(number: usize, #[props(into)] title: String, children: Element) -> Element {\n    rsx! {\n        li { class: \"flex gap-3\",\n            span { \"aria-hidden\": \"true\", class: STEP_NUMBER, \"{number}\" }\n            div { class: \"flex min-w-0 flex-1 flex-col gap-3 pt-0.5\",\n                h3 { class: \"text-[13px] font-medium text-pretty\", \"{title}\" }\n                {children}\n            }\n        }\n    }\n}\n\n#[component]\npub fn AuthKit13() -> Element {\n    let mut is_done = use_signal(|| false);\n    let check = use_code_check(PREVIEW_CODE, move || is_done.set(true));\n    let submit = move |event: FormEvent| {\n        event.prevent_default();\n        check.submit();\n    };\n    let start_over = move |_: ()| {\n        check.reset();\n        is_done.set(false);\n    };\n\n    let shown_step = match is_done() {\n        true => rsx! {\n            DoneStep {\n                title: \"Two-factor sign in is on\",\n                action: \"Set up again\",\n                on_action: start_over,\n                \"From now on we ask for a code from your app after your password.\"\n            }\n        },\n        false => rsx! {\n            AuthHead {\n                title: \"Add an authenticator app\",\n                \"It shows a new code every thirty seconds, even offline.\"\n            }\n            form {\n                novalidate: true,\n                onsubmit: submit,\n                class: \"flex flex-col gap-6\",\n                ol { class: \"flex flex-col gap-6\",\n                    SetupStep { number: 1, title: \"Scan this code with your authenticator app\",\n                        div { class: \"flex flex-col gap-4 sm:flex-row sm:items-center\",\n                            QrCode {\n                                value: SETUP_URI,\n                                label: \"QR code that adds Halden to your authenticator app\",\n                                class: \"hairline-ring ring-border size-44 self-center\",\n                            }\n                            div { class: \"flex min-w-0 flex-1 flex-col gap-2\",\n                                p { class: \"text-muted-foreground text-xs text-pretty\",\n                                    \"No camera at hand? Type this key in the app instead.\"\n                                }\n                                div { class: \"bg-foreground/[0.04] flex items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3\",\n                                    code { class: \"min-w-0 flex-1 font-mono text-xs break-words\", \"{SETUP_KEY_LABEL}\" }\n                                    CopyButton { text: SETUP_KEY, label: \"Copy the setup key\" }\n                                }\n                            }\n                        }\n                    }\n                    SetupStep { number: 2, title: \"Type the code the app shows now\",\n                        div { class: \"max-w-80\",\n                            CodeCheckField { check, label: \"Six digit code\" }\n                        }\n                    }\n                }\n                SubmitButton {\n                    label: \"Turn on two-factor sign in\",\n                    working_label: \"Checking the code\",\n                    is_working: check.is_checking(),\n                }\n            }\n            PreviewNote { text: \"The setup key is made up. The code this preview accepts is\", secret: PREVIEW_CODE }\n        },\n    };\n\n    rsx! {\n        AuthCard { class: \"max-w-lg\",\n            StepSwap { step_key: key_of(is_done()), {shown_step} }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/code_check.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/code_check.rs",
+      "sha256": "3f00639d81fa08afc0b473d2cb0daebed2c730f691312efcc6a610214bf8f37c",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::auth_kit::parts::code_field::{CODE_LENGTH, CodeField};\nuse crate::components::auth_kit::parts::timing::use_after;\n\nconst CHECK_MS: u64 = 900;\n\nconst MISMATCH: &str = \"That code does not match. Check it and try again\";\n\n#[derive(Clone, Copy, PartialEq)]\npub struct CodeCheck {\n    code: Signal<String>,\n    error: Signal<Option<String>>,\n    checking: Signal<Option<String>>,\n}\n\nimpl CodeCheck {\n    pub fn is_checking(self) -> bool {\n        self.checking.read().is_some()\n    }\n\n    pub fn change(mut self, text: String) {\n        self.code.set(text);\n        self.error.set(None);\n    }\n\n    pub fn complete(mut self, text: String) {\n        self.checking.set(Some(text));\n    }\n\n    pub fn submit(mut self) {\n        if self.checking.peek().is_some() {\n            return;\n        }\n        let typed = self.code.peek().clone();\n        let is_complete = typed.len() == CODE_LENGTH;\n        if !is_complete {\n            let problem = format!(\"Enter the {CODE_LENGTH} digits\");\n            self.error.set(Some(problem));\n            return;\n        }\n        self.checking.set(Some(typed));\n    }\n\n    pub fn reset(mut self) {\n        self.code.set(String::new());\n        self.error.set(None);\n        self.checking.set(None);\n    }\n}\n\npub fn use_code_check(\n    expected: &'static str,\n    mut on_right: impl FnMut() + Copy + 'static,\n) -> CodeCheck {\n    let code = use_signal(String::new);\n    let mut error = use_signal(|| None::<String>);\n    let mut checking = use_signal(|| None::<String>);\n    let finish = move || {\n        let typed = checking.peek().clone();\n        checking.set(None);\n        let is_right = typed.as_deref() == Some(expected);\n        if is_right {\n            on_right();\n            return;\n        }\n        error.set(Some(MISMATCH.to_string()));\n    };\n    use_after(move || checking.read().is_some(), CHECK_MS, finish);\n    CodeCheck {\n        code,\n        error,\n        checking,\n    }\n}\n\n#[component]\npub fn CodeCheckField(\n    check: CodeCheck,\n    #[props(into)] label: String,\n    #[props(default)] auto_focus: bool,\n) -> Element {\n    rsx! {\n        CodeField {\n            label,\n            value: check.code.cloned(),\n            error: check.error.cloned(),\n            read_only: check.is_checking(),\n            auto_focus,\n            on_value_change: move |text: String| check.change(text),\n            on_value_complete: move |text: String| check.complete(text),\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/code_field.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/code_field.rs",
+      "sha256": "9ff9830f78de6dd931ad312e564156553c194c6b144daeffab480f61bf91305b",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::auth_card::ErrorPresence;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::otp_field::{OtpField, OtpFieldInput, OtpFieldSeparator};\n\npub const CODE_LENGTH: usize = 6;\n\nconst SEPARATOR_AFTER: usize = 2;\n\nconst FOCUS_FIRST_SLOT: &str = \"document.getElementById(__ID__)?.querySelector('input')?.focus()\";\n\nfn slot_label_of(index: usize) -> String {\n    let position = index + 1;\n    format!(\"Digit {position} of {CODE_LENGTH}\")\n}\n\nfn focus_first_slot(field_id: &str) {\n    let id = format!(\"{field_id:?}\");\n    let script = FOCUS_FIRST_SLOT.replace(\"__ID__\", &id);\n    document::eval(&script);\n}\n\n#[component]\npub fn CodeField(\n    #[props(into)] label: String,\n    value: String,\n    error: Option<String>,\n    #[props(default)] read_only: bool,\n    #[props(default)] auto_focus: bool,\n    on_value_change: EventHandler<String>,\n    on_value_complete: EventHandler<String>,\n) -> Element {\n    let field_id = use_id();\n    let focused_id = field_id.clone();\n    let has_error = error.is_some();\n    let focus_field = move |_: MountedEvent| {\n        if auto_focus {\n            focus_first_slot(&focused_id);\n        }\n    };\n    rsx! {\n        div { id: \"{field_id}\", onmounted: focus_field,\n            Field { invalid: has_error, class: \"gap-0\",\n                FieldLabel { class: \"mb-1.5\", \"{label}\" }\n                OtpField {\n                    length: CODE_LENGTH,\n                    value,\n                    autocomplete: \"one-time-code\",\n                    read_only,\n                    on_value_change: move |text: String| on_value_change.call(text),\n                    on_value_complete: move |text: String| on_value_complete.call(text),\n                    class: \"justify-between gap-1.5 sm:gap-2\",\n                    for index in 0..CODE_LENGTH {\n                        OtpFieldInput {\n                            key: \"{index}\",\n                            aria_label: slot_label_of(index),\n                            class: \"size-9 sm:size-11\",\n                        }\n                        if index == SEPARATOR_AFTER {\n                            OtpFieldSeparator {}\n                        }\n                    }\n                }\n                ErrorPresence { error }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/done_step.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/done_step.rs",
+      "sha256": "84744684d3bdba93961f2bd899034aa71c71053a5793dc2a7c53452332b5b196",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::auth_card::AuthHead;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n#[component]\npub fn DoneStep(\n    #[props(into)] title: String,\n    #[props(into)] action: String,\n    on_action: EventHandler<()>,\n    children: Element,\n) -> Element {\n    rsx! {\n        div { role: \"status\",\n            AuthHead {\n                mark: rsx! {\n                    StatusOrb { tone: StatusOrbTone::Success }\n                },\n                title,\n                {children}\n            }\n        }\n        Button {\n            r#type: \"button\",\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Lg,\n            class: \"w-full\",\n            onclick: move |_| on_action.call(()),\n            \"{action}\"\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/preview_note.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/preview_note.rs",
+      "sha256": "33b1f897fd6e4afd41310ebff11da3d8433c71af4e70e5c081375c0894d6be2f",
+      "content": "use dioxus::prelude::*;\n\nconst NOTE: &str =\n    \"bg-foreground/[0.03] text-muted-foreground rounded-lg px-3 py-2 text-xs text-pretty\";\n\n#[component]\npub fn PreviewNote(#[props(into)] text: String, #[props(into)] secret: Option<String>) -> Element {\n    rsx! {\n        p { class: NOTE,\n            \"{text}\"\n            if let Some(secret) = secret {\n                \" \"\n                span { class: \"text-foreground font-medium whitespace-nowrap tabular-nums\", \"{secret}\" }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "f1e020e379562e5c52fa6e4b6c20eadbb1064a49cf8f69084cdf6381c552fe8b",
+      "content": "use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl FnMut() + Copy + 'static,\n) {\n    use_cleanup_effect(move || {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

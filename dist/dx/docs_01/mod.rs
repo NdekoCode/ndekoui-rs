@@ -429,7 +429,7 @@ pub fn Docs01() -> Element {
             onmounted: move |event| session.on_mounted(event),
             class: "bg-background text-foreground @container relative flex h-dvh min-h-[36rem] w-full flex-col overflow-hidden",
             header {
-                inert: is_open,
+                inert: is_open.then_some(true),
                 class: "hairline-b border-border flex h-14 shrink-0 items-center gap-3 px-4 @2xl:px-6",
                 Button {
                     r#type: "button",
@@ -454,7 +454,7 @@ pub fn Docs01() -> Element {
                     label: "Replay",
                 }
             }
-            div { inert: is_open, class: "flex min-h-0 flex-1",
+            div { inert: is_open.then_some(true), class: "flex min-h-0 flex-1",
                 aside { class: "hairline-r border-border hidden w-64 shrink-0 overflow-y-auto p-4 @3xl:block",
                     DocsNav {
                         query: state.nav_query.clone(),

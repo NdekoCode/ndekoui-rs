@@ -1,0 +1,48 @@
+{
+  "name": "auth-kit-05",
+  "type": "registry:component",
+  "title": "Magic link",
+  "description": "The page waits for the emailed link, notices when it opens and says when it has expired.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/auth_kit/auth_kit_05.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_05.rs",
+      "sha256": "e7d2d4574a0a2817d35048d711be871f28ef01638c27d4e61ecf68bfc7b65181",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{ClockIcon, MailIcon, MailOpenIcon};\n\nuse crate::components::auth_kit::parts::done_step::DoneStep;\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, StepSwap, clock_of, use_countdown};\nuse crate::components::ui::button::{Button, ButtonSize};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst LINK_SECONDS: u32 = 90;\n\nconst EMAIL: &str = \"amara.diallo@halden.example\";\n\nconst MESSAGE: &str = \"bg-foreground/[0.03] hover:bg-foreground/[0.06] flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors duration-150\";\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum LinkState {\n    Waiting,\n    Opened,\n    Expired,\n}\n\nfn key_of(state: LinkState) -> &'static str {\n    match state {\n        LinkState::Waiting => \"waiting\",\n        LinkState::Opened => \"opened\",\n        LinkState::Expired => \"expired\",\n    }\n}\n\n#[component]\npub fn AuthKit05() -> Element {\n    let mut state = use_signal(|| LinkState::Waiting);\n    let mut has_started = use_signal(|| false);\n    let mut seconds = use_countdown();\n\n    use_effect(move || {\n        seconds.set(LINK_SECONDS);\n        has_started.set(true);\n    });\n    use_effect(move || {\n        let is_waiting = state() == LinkState::Waiting;\n        let is_over = seconds() == 0;\n        let has_run_out = is_over && *has_started.peek();\n        if is_waiting && has_run_out {\n            state.set(LinkState::Expired);\n        }\n    });\n\n    let send_link = move |_: ()| {\n        seconds.set(LINK_SECONDS);\n        state.set(LinkState::Waiting);\n    };\n    let open_link = move |_: MouseEvent| state.set(LinkState::Opened);\n    let expire = move |_: ()| state.set(LinkState::Expired);\n\n    let current = state();\n    let clock = clock_of(seconds());\n    let shown_step = match current {\n        LinkState::Waiting => rsx! {\n            AuthHead {\n                mark: rsx! {\n                    StatusOrb {\n                        tone: StatusOrbTone::Info,\n                        glyph: rsx! {\n                            MailIcon {}\n                        },\n                    }\n                },\n                title: \"Open the link we sent\",\n                \"It went to \"\n                span { class: \"text-foreground [overflow-wrap:anywhere]\", \"{EMAIL}\" }\n                \". Keep this page open, it signs you in by itself.\"\n            }\n            div { class: \"flex flex-col gap-2\",\n                button {\n                    r#type: \"button\",\n                    class: cn(&[MESSAGE, FOCUS_RING]),\n                    onclick: open_link,\n                    span { \"aria-hidden\": \"true\", class: \"bg-primary size-2 shrink-0 rounded-full\" }\n                    span { class: \"flex min-w-0 flex-1 flex-col\",\n                        span { class: \"truncate text-[13px] font-medium\", \"Sign in to Halden\" }\n                        span { class: \"text-muted-foreground truncate text-xs\",\n                            \"Preview inbox, open this message\"\n                        }\n                    }\n                    MailOpenIcon { class: \"text-muted-foreground size-4 shrink-0\" }\n                }\n                p { class: \"text-muted-foreground flex items-center justify-center gap-1.5 pt-1 text-xs\",\n                    ClockIcon { class: \"size-3.5\" }\n                    span {\n                        \"The link works for \"\n                        span { class: \"text-foreground tabular-nums\", \"{clock}\" }\n                    }\n                }\n            }\n            StepAction { is_quiet: true, on_action: expire, \"See the expired link\" }\n        },\n        LinkState::Opened => rsx! {\n            DoneStep {\n                title: \"Link opened, you are in\",\n                action: \"Send another link\",\n                on_action: send_link,\n                \"This page noticed it. The link cannot be used twice.\"\n            }\n        },\n        LinkState::Expired => rsx! {\n            div { role: \"status\",\n                AuthHead {\n                    mark: rsx! {\n                        StatusOrb { tone: StatusOrbTone::Warning }\n                    },\n                    title: \"That link has expired\",\n                    \"Links stop working after a short while, so an old email cannot open your account.\"\n                }\n            }\n            Button {\n                r#type: \"button\",\n                size: ButtonSize::Lg,\n                class: \"w-full\",\n                onclick: move |_| {\n                    seconds.set(LINK_SECONDS);\n                    state.set(LinkState::Waiting);\n                },\n                \"Send a new link\"\n            }\n        },\n    };\n\n    rsx! {\n        AuthCard {\n            StepSwap { step_key: key_of(current), {shown_step} }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/done_step.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/done_step.rs",
+      "sha256": "84744684d3bdba93961f2bd899034aa71c71053a5793dc2a7c53452332b5b196",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::auth_card::AuthHead;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n#[component]\npub fn DoneStep(\n    #[props(into)] title: String,\n    #[props(into)] action: String,\n    on_action: EventHandler<()>,\n    children: Element,\n) -> Element {\n    rsx! {\n        div { role: \"status\",\n            AuthHead {\n                mark: rsx! {\n                    StatusOrb { tone: StatusOrbTone::Success }\n                },\n                title,\n                {children}\n            }\n        }\n        Button {\n            r#type: \"button\",\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Lg,\n            class: \"w-full\",\n            onclick: move |_| on_action.call(()),\n            \"{action}\"\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/step_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/step_action.rs",
+      "sha256": "aa7d2b4506d1cf2173c5aaf97d4b1c82b47fa63912a6faf9a5854beb3f9af6c4",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn variant_of(is_quiet: bool) -> ButtonVariant {\n    if is_quiet {\n        return ButtonVariant::Ghost;\n    }\n    ButtonVariant::Outline\n}\n\n#[component]\npub fn StepAction(\n    #[props(default)] is_quiet: bool,\n    #[props(default)] disabled: bool,\n    on_action: EventHandler<()>,\n    children: Element,\n) -> Element {\n    rsx! {\n        Button {\n            r#type: \"button\",\n            variant: variant_of(is_quiet),\n            size: ButtonSize::Lg,\n            disabled,\n            class: \"w-full\",\n            onclick: move |_| on_action.call(()),\n            {children}\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "carousel",
+  "type": "registry:ui",
+  "title": "Carousel",
+  "description": "Slides that snap, moved by drag, arrows, dots or the keyboard.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/motion-carousel.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/carousel.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/carousel.rs",
+      "sha256": "95f062d37191cc18e1c89acc4f45ea03b3910627f7d03a804f0bc11a416a44fe",
+      "content": "#![allow(\n    dead_code,\n    unused_imports,\n    reason = \"a project uses only some of the parts\"\n)]\n\nuse leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{ChevronLeftIcon, ChevronRightIcon};\n\npub use crate::components::core::carousel::{\n    Carousel, CarouselAutoplayToggle, CarouselContent, CarouselItem, CarouselProgress,\n    CarouselThumbnail, CarouselThumbnails, use_carousel,\n};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst DOT: &str = \"group/dot focus-visible:ring-ring/25 flex h-6 cursor-pointer items-center px-1 outline-none focus-visible:rounded-sm focus-visible:ring-[3px]\";\n\nconst DOT_MARK: &str = \"block size-1.5 rounded-full transition-[scale,background-color] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none\";\n\nconst DOT_ON: &str = \"bg-foreground scale-125\";\n\nconst DOT_OFF: &str = \"bg-foreground/20 group-hover/dot:bg-foreground/40\";\n\nfn dot_tone_of(is_active: bool) -> &'static str {\n    if is_active {\n        return DOT_ON;\n    }\n    DOT_OFF\n}\n\nfn positions_of(items_count: usize, last_index: usize) -> usize {\n    if items_count == 0 {\n        return 0;\n    }\n    last_index + 1\n}\n\n#[component]\npub fn CarouselArrows(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {\n    let carousel = use_carousel();\n    let classes = move || {\n        let caller_classes = class.get().unwrap_or_default();\n        cn(&[\"flex items-center gap-1\", &caller_classes])\n    };\n    let is_first = Signal::derive(move || !carousel.can_go_previous());\n    let is_last = Signal::derive(move || !carousel.can_go_next());\n    view! {\n        <div class=classes>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::IconSm\n                attr:aria-label=\"Previous slide\"\n                disabled=is_first\n                focusable_when_disabled=true\n                on_click=move |_: ev::MouseEvent| carousel.previous()\n            >\n                <ChevronLeftIcon />\n            </Button>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::IconSm\n                attr:aria-label=\"Next slide\"\n                disabled=is_last\n                focusable_when_disabled=true\n                on_click=move |_: ev::MouseEvent| carousel.next()\n            >\n                <ChevronRightIcon />\n            </Button>\n        </div>\n    }\n}\n\n#[component]\npub fn CarouselDots(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {\n    let carousel = use_carousel();\n    let positions = move || positions_of(carousel.items_count(), carousel.last_index());\n    let classes = move || {\n        let caller_classes = class.get().unwrap_or_default();\n        cn(&[\"flex items-center\", &caller_classes])\n    };\n    let dot = move |position: usize| {\n        let is_active = move || carousel.index() == position;\n        let label = format!(\"Go to slide {}\", position + 1);\n        view! {\n            <button\n                type=\"button\"\n                aria-label=label\n                aria-current=move || is_active().to_string()\n                class=DOT\n                on:click=move |_| carousel.set_index(position)\n            >\n                <span class=move || cn(&[DOT_MARK, dot_tone_of(is_active())])></span>\n            </button>\n        }\n    };\n    view! {\n        <div class=classes>\n            <For each=move || 0..positions() key=|position| *position children=dot />\n        </div>\n    }\n}\n\n#[component]\npub fn CarouselCount(#[prop(into, optional)] class: MaybeProp<String>) -> impl IntoView {\n    let carousel = use_carousel();\n    let text = move || {\n        let positions = positions_of(carousel.items_count(), carousel.last_index());\n        let shown = carousel.index() + 1;\n        format!(\"{shown} of {positions}\")\n    };\n    let classes = move || {\n        let caller_classes = class.get().unwrap_or_default();\n        cn(&[\n            \"text-muted-foreground text-xs tabular-nums\",\n            &caller_classes,\n        ])\n    };\n    view! {\n        <p aria-live=\"polite\" class=classes>\n            {text}\n        </p>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

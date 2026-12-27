@@ -1,0 +1,35 @@
+{
+  "name": "rating-03",
+  "type": "registry:component",
+  "title": "Reading shelf",
+  "description": "Books with half marks and a filter on the best ones.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/words.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/empty-state.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/rating.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/rating/rating_03.rs",
+      "type": "registry:component",
+      "target": "src/components/rating/rating_03.rs",
+      "sha256": "2a32bc8d14148dc0b682e69043466a7cf9e5e26a696623698ea1b9d664cdb134",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::BookOpenIcon;\n\nuse crate::components::lib::words::count_of;\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::empty_state::EmptyState;\nuse crate::components::ui::mesh_tile::MeshTile;\nuse crate::components::ui::rating::{Rating, RatingSize, RatingStep, rating_text_of};\n\nconst FRAME: &str = \"bg-background hairline-ring ring-border flex w-full min-w-0 max-w-lg flex-col gap-1 rounded-2xl p-1\";\n\nconst SHELF: &str = \"bg-card hairline-ring ring-border flex min-h-72 flex-col rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\n#[derive(Clone, Debug, PartialEq)]\nstruct Book {\n    title: &'static str,\n    author: &'static str,\n    mine: f64,\n}\n\nfn book_of(title: &'static str, author: &'static str, mine: f64) -> Book {\n    Book {\n        title,\n        author,\n        mine,\n    }\n}\n\nfn first_books() -> Vec<Book> {\n    vec![\n        book_of(\"The Weir Keeper\", \"Odile Brannt\", 4.5),\n        book_of(\"A Field of Lamps\", \"Tomas Rehn\", 3.0),\n        book_of(\"Winter Ledger\", \"Nadia Cole\", 5.0),\n        book_of(\"Small Machines\", \"Ivo Sandler\", 0.0),\n        book_of(\"The Ferry Year\", \"Lena Quist\", 2.5),\n    ]\n}\n\nfn ranked(books: &[Book], least: f64) -> Vec<Book> {\n    let kept = books.iter().filter(|book| book.mine >= least);\n    let mut shown: Vec<Book> = kept.cloned().collect();\n    shown.sort_by(|first, second| second.mine.total_cmp(&first.mine));\n    shown\n}\n\nfn filter_text_of(least: f64, count: usize) -> String {\n    let books = count_of(count, \"book\", None);\n    if least == 0.0 {\n        return format!(\"{books}, any rating\");\n    }\n    let stars = rating_text_of(least, 5);\n    format!(\"{books} at {stars} or more\")\n}\n\nfn with_mine(books: &mut [Book], title: &str, mine: f64) {\n    let found = books.iter_mut().find(|book| book.title == title);\n    if let Some(book) = found {\n        book.mine = mine;\n    }\n}\n\n#[component]\npub fn Rating03() -> Element {\n    let mut books = use_signal(first_books);\n    let mut least = use_signal(|| 0.0_f64);\n    let shown = ranked(&books.read(), least());\n    let is_empty = shown.is_empty();\n    let filter_text = filter_text_of(least(), shown.len());\n    rsx! {\n        section { aria_label: \"Reading shelf\", class: FRAME,\n            div { class: \"flex flex-wrap items-center justify-between gap-2 px-3 py-2\",\n                p { \"aria-live\": \"polite\", class: \"text-[13px] tabular-nums\", \"{filter_text}\" }\n                div { class: \"flex items-center gap-2\",\n                    span { class: \"text-muted-foreground text-xs\", \"At least\" }\n                    Rating {\n                        label: \"Lowest rating shown\",\n                        size: RatingSize::Sm,\n                        value: least(),\n                        on_value_change: move |next: f64| least.set(next),\n                    }\n                }\n            }\n            div { class: SHELF,\n                if is_empty {\n                    EmptyState {\n                        title: \"No book is rated that high\",\n                        description: \"Lower the filter, or rate a book again.\",\n                        icon: rsx! {\n                            BookOpenIcon {}\n                        },\n                        Button { variant: ButtonVariant::Outline, onclick: move |_| least.set(0.0),\n                            \"Show every book\"\n                        }\n                    }\n                }\n                ul {\n                    for book in shown {\n                        li { key: \"{book.title}\", class: \"flex items-center gap-3 rounded-lg p-2 transition-opacity duration-150 starting:opacity-0\",\n                            MeshTile { seed: book.title, class: \"h-12 w-9 shrink-0 rounded-sm\" }\n                            div { class: \"min-w-0 flex-1\",\n                                p { class: \"truncate text-[13px] font-medium\", \"{book.title}\" }\n                                p { class: \"text-muted-foreground truncate text-xs\", \"{book.author}\" }\n                            }\n                            div { class: \"flex flex-col items-end gap-0.5\",\n                                Rating {\n                                    label: \"Your rating of {book.title}\",\n                                    step: RatingStep::Half,\n                                    size: RatingSize::Sm,\n                                    value: book.mine,\n                                    on_value_change: move |next: f64| with_mine(&mut books.write(), book.title, next),\n                                }\n                                span { class: \"text-muted-foreground text-xs tabular-nums\", \"{rating_text_of(book.mine, 5)}\" }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "rating"
+  ]
+}

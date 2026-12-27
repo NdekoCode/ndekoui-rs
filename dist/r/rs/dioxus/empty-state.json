@@ -1,0 +1,29 @@
+{
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "An icon, a title, a sentence and the actions that lead out of an empty screen.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/empty_state.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/empty_state.rs",
+      "sha256": "cd7cb2e2e79c4052ddea0865a773090b07691fb24933895f5249819a0b83525d",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\n\nconst SHELL: &str = \"flex w-full flex-col items-center justify-center gap-4 px-6 py-10 text-center\";\n\nconst ICON_TILE: &str = \"bg-foreground/[0.05] text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl [&_svg:not([class*='size-'])]:size-5\";\n\nconst ACTIONS: &str = \"flex flex-wrap items-center justify-center gap-2\";\n\n#[component]\npub fn EmptyState(\n    #[props(into)] title: String,\n    #[props(into)] description: Option<String>,\n    icon: Option<Element>,\n    #[props(into)] class: Option<String>,\n    children: Option<Element>,\n) -> Element {\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[SHELL, &caller_classes]);\n    rsx! {\n        div { \"data-slot\": \"empty-state\", class: classes,\n            if let Some(icon) = icon {\n                span { \"aria-hidden\": \"true\", class: ICON_TILE, {icon} }\n            }\n            div { class: \"flex max-w-xs flex-col gap-1\",\n                p { class: \"text-sm font-medium text-balance\", \"{title}\" }\n                if let Some(description) = description {\n                    p { class: \"text-muted-foreground text-[13px] text-pretty\", \"{description}\" }\n                }\n            }\n            if let Some(children) = children {\n                div { class: ACTIONS, {children} }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

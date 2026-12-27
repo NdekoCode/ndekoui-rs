@@ -1,0 +1,35 @@
+{
+  "name": "tags-input-02",
+  "type": "registry:component",
+  "title": "Cook with what you have",
+  "description": "Name the ingredients and the dishes sort themselves by what is missing.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/words.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/empty-state.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/tags-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/tags_input/tags_input_02.rs",
+      "type": "registry:component",
+      "target": "src/components/tags_input/tags_input_02.rs",
+      "sha256": "57f54a093f7250423e8d4b46b011d331e12aaaa18b4b52b57394ce0f4ffc328a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::RestaurantIcon;\n\nuse crate::components::lib::words::count_of;\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::empty_state::EmptyState;\nuse crate::components::ui::tags_input::TagsInput;\n\nconst FRAME: &str = \"bg-background hairline-ring ring-border flex w-full min-w-0 max-w-lg flex-col gap-1 rounded-2xl p-1\";\n\nconst LIST: &str =\n    \"bg-card hairline-ring ring-border min-h-72 rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\n#[derive(Clone, Copy, Debug, PartialEq)]\nstruct Dish {\n    name: &'static str,\n    minutes: u32,\n    needs: &'static [&'static str],\n}\n\nconst DISHES: [Dish; 6] = [\n    Dish {\n        name: \"Tomato and white bean stew\",\n        minutes: 35,\n        needs: &[\"tomato\", \"white beans\", \"onion\", \"garlic\"],\n    },\n    Dish {\n        name: \"Leek omelette\",\n        minutes: 15,\n        needs: &[\"eggs\", \"leek\", \"butter\"],\n    },\n    Dish {\n        name: \"Lemon rice with peas\",\n        minutes: 25,\n        needs: &[\"rice\", \"lemon\", \"peas\", \"onion\"],\n    },\n    Dish {\n        name: \"Garlic mushrooms on toast\",\n        minutes: 12,\n        needs: &[\"mushrooms\", \"garlic\", \"bread\", \"butter\"],\n    },\n    Dish {\n        name: \"Chickpea salad\",\n        minutes: 10,\n        needs: &[\"chickpeas\", \"lemon\", \"tomato\", \"onion\"],\n    },\n    Dish {\n        name: \"Onion tart\",\n        minutes: 55,\n        needs: &[\"onion\", \"eggs\", \"flour\", \"butter\"],\n    },\n];\n\nconst FIRST_HAVE: [&str; 3] = [\"Onion\", \"Garlic\", \"Tomato\"];\n\nfn first_have() -> Vec<String> {\n    let have = FIRST_HAVE.map(str::to_string);\n    have.to_vec()\n}\n\nfn pantry() -> Vec<String> {\n    let mut names: Vec<String> = Vec::new();\n    for need in DISHES.iter().flat_map(|dish| dish.needs) {\n        let name = need.to_string();\n        if !names.contains(&name) {\n            names.push(name);\n        }\n    }\n    names\n}\n\nfn has(have: &[String], need: &str) -> bool {\n    have.iter().any(|name| name.eq_ignore_ascii_case(need))\n}\n\nfn missing_of(dish: Dish, have: &[String]) -> Vec<&'static str> {\n    let missing = dish.needs.iter().filter(|need| !has(have, need));\n    missing.copied().collect()\n}\n\nfn matches_of(have: &[String]) -> Vec<Dish> {\n    let mut dishes = DISHES.to_vec();\n    dishes.retain(|dish| missing_of(*dish, have).len() < dish.needs.len());\n    dishes.sort_by_key(|dish| missing_of(*dish, have).len());\n    dishes\n}\n\nfn buy_text_of(missing: &[&str]) -> String {\n    if missing.is_empty() {\n        return \"You have everything\".to_string();\n    }\n    format!(\"Buy {}\", missing.join(\", \"))\n}\n\nfn tone_of(missing: &[&str]) -> BadgeVariant {\n    if missing.is_empty() {\n        return BadgeVariant::Success;\n    }\n    BadgeVariant::Secondary\n}\n\nfn missing_label_of(missing: &[&str]) -> String {\n    match missing.len() {\n        0 => \"Ready\".to_string(),\n        count => format!(\"{count} missing\"),\n    }\n}\n\n#[component]\npub fn TagsInput02() -> Element {\n    let mut have = use_signal(first_have);\n    let dishes = matches_of(&have.read());\n    let is_empty = dishes.is_empty();\n    let found = count_of(dishes.len(), \"dish\", Some(\"dishes\"));\n    rsx! {\n        section { aria_label: \"Cook with what you have\", class: FRAME,\n            div { class: \"p-3\",\n                TagsInput {\n                    label: \"What is in the kitchen\",\n                    placeholder: \"Add an ingredient\",\n                    value: have(),\n                    suggestions: pantry(),\n                    on_value_change: move |next: Vec<String>| have.set(next),\n                }\n            }\n            div { class: LIST,\n                p { \"aria-live\": \"polite\", class: \"text-muted-foreground px-2 py-1 text-xs tabular-nums\", \"{found} you can start\" }\n                if is_empty {\n                    EmptyState {\n                        title: \"No dish uses these\",\n                        description: \"Try onion, eggs or lemon.\",\n                        icon: rsx! {\n                            RestaurantIcon {}\n                        },\n                        Button { variant: ButtonVariant::Outline, onclick: move |_| have.set(first_have()),\n                            \"Start from the basics\"\n                        }\n                    }\n                }\n                ul {\n                    for dish in dishes {\n                        li {\n                            key: \"{dish.name}\",\n                            class: \"flex items-center gap-3 px-2 py-2 transition-opacity duration-200 starting:opacity-0\",\n                            div { class: \"min-w-0 flex-1\",\n                                p { class: \"truncate text-[13px] font-medium\", \"{dish.name}\" }\n                                p { class: \"text-muted-foreground truncate text-xs\", \"{buy_text_of(&missing_of(dish, &have.read()))}\" }\n                            }\n                            span { class: \"text-muted-foreground shrink-0 text-xs tabular-nums\", \"{dish.minutes} min\" }\n                            Badge { variant: tone_of(&missing_of(dish, &have.read())),\n                                \"{missing_label_of(&missing_of(dish, &have.read()))}\"\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tags-input"
+  ]
+}

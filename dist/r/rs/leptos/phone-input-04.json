@@ -1,0 +1,33 @@
+{
+  "name": "phone-input-04",
+  "type": "registry:component",
+  "title": "Call me back",
+  "description": "Leave a number and follow the call through its stages.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/phone-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/phone_input/phone_input_04.rs",
+      "type": "registry:component",
+      "target": "src/components/phone_input/phone_input_04.rs",
+      "sha256": "7bb9141a4f25a0370b335c193a95ae1cb8281892b6c633cc496d4a54c39ee357",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::effect::start_timeout;\nuse ndekoui_leptos::icons::{PhoneIcon, PhoneOffIcon};\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::phone_input::{PhoneInput, PhoneNumber};\n\nconst CARD: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-sm rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst STAGE: &str =\n    \"relative flex h-8 items-center gap-3 text-[13px] transition-opacity duration-200\";\n\nconst DOT: &str = \"size-2 rounded-full transition-[background-color,scale] duration-200\";\n\nconst STAGE_MS: u64 = 1500;\n\nconst STAGES: [&str; 3] = [\n    \"Your phone rings first\",\n    \"Then the workshop rings\",\n    \"You are both on the line\",\n];\n\nfn stage_tone_of(index: usize, reached: usize) -> &'static str {\n    if index <= reached {\n        return \"opacity-100\";\n    }\n    \"opacity-45\"\n}\n\nfn dot_tone_of(index: usize, reached: usize) -> &'static str {\n    if index < reached {\n        return \"bg-success\";\n    }\n    if index == reached {\n        return \"bg-primary scale-125\";\n    }\n    \"bg-foreground/20\"\n}\n\nfn title_of(stage: Option<usize>) -> &'static str {\n    match stage {\n        None => \"Talk to the workshop now\",\n        Some(stage) if stage + 1 < STAGES.len() => \"Placing the call\",\n        Some(_) => \"Connected to the workshop\",\n    }\n}\n\n#[component]\npub fn PhoneInput04() -> impl IntoView {\n    let phone = RwSignal::new(PhoneNumber::new(\"DE\", \"\"));\n    let stage = RwSignal::new(None::<usize>);\n    Effect::new(move |_| {\n        let Some(current) = stage.get() else {\n            return;\n        };\n        let is_last = current + 1 == STAGES.len();\n        if is_last {\n            return;\n        }\n        let timer = start_timeout(move || stage.set(Some(current + 1)), STAGE_MS);\n        on_cleanup(move || timer.clear());\n    });\n    let call = move |event: ev::SubmitEvent| {\n        event.prevent_default();\n        if phone.with_untracked(PhoneNumber::is_complete) {\n            stage.set(Some(0));\n        }\n    };\n    let is_blocked = Signal::derive(move || !phone.with(PhoneNumber::is_complete));\n    let is_calling = Memo::new(move |_| stage.with(Option::is_some));\n    let reached = move || stage.get().unwrap_or_default();\n    let calling = move || {\n        let stages = STAGES.into_iter().enumerate().map(move |(index, text)| {\n            view! {\n                <li class=move || cn(&[STAGE, stage_tone_of(index, reached())])>\n                    <span\n                        aria-hidden=\"true\"\n                        class=move || cn(&[DOT, dot_tone_of(index, reached())])\n                    ></span>\n                    {text}\n                </li>\n            }\n        });\n        view! {\n            <div class=\"flex flex-col gap-3 pt-3 transition-opacity duration-200 starting:opacity-0\">\n                <ol>{stages.collect_view()}</ol>\n                <p class=\"text-muted-foreground text-xs tabular-nums\">\n                    {move || format!(\"Calling {}\", phone.with(PhoneNumber::international))}\n                </p>\n                <Button\n                    variant=ButtonVariant::Destructive\n                    on_click=move |_: ev::MouseEvent| stage.set(None)\n                >\n                    <PhoneOffIcon />\n                    \"Hang up\"\n                </Button>\n            </div>\n        }\n        .into_any()\n    };\n    let form = move || {\n        view! {\n            <form\n                class=\"flex flex-col gap-4 pt-1 transition-opacity duration-200 starting:opacity-0\"\n                on:submit=call\n            >\n                <p class=\"text-muted-foreground text-xs\">\n                    \"We call you, so the call is free for you.\"\n                </p>\n                <PhoneInput\n                    label=\"Your number\"\n                    value=phone\n                    on_value_change=move |next: PhoneNumber| phone.set(next)\n                />\n                <Button r#type=\"submit\" disabled=is_blocked>\n                    <PhoneIcon />\n                    \"Call me now\"\n                </Button>\n            </form>\n        }\n        .into_any()\n    };\n    let content = move || {\n        if is_calling.get() {\n            return calling();\n        }\n        form()\n    };\n    view! {\n        <section aria-label=\"Call the workshop\" class=CARD>\n            <h3 aria-live=\"polite\" class=\"text-sm font-medium\">\n                {move || title_of(stage.get())}\n            </h3>\n            <AnimatedSize>{content}</AnimatedSize>\n        </section>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "phone-input"
+  ]
+}

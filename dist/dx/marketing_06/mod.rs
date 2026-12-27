@@ -373,7 +373,7 @@ pub fn Marketing06() -> Element {
                 narrow.on_mounted(event);
             },
             class: "bg-background text-foreground @container relative flex h-dvh min-h-[36rem] w-full flex-col overflow-hidden",
-            div { inert: is_sheet_shown, class: "flex min-h-0 flex-1 flex-col",
+            div { inert: is_sheet_shown.then_some(true), class: "flex min-h-0 flex-1 flex-col",
                 DocsHeader {
                     is_home,
                     pressed,

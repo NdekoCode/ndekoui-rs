@@ -1,0 +1,31 @@
+{
+  "name": "carousel",
+  "type": "registry:ui",
+  "title": "Carousel",
+  "description": "Slides that snap, moved by drag, arrows, dots or the keyboard.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/motion-carousel.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/carousel.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/carousel.rs",
+      "sha256": "a07b401cd6f676de5fba63492ef64804a893e8eb42ca9ab33c244d7bb25e91bb",
+      "content": "#![allow(\n    dead_code,\n    unused_imports,\n    reason = \"a project uses only some of the parts\"\n)]\n\nuse dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{ChevronLeftIcon, ChevronRightIcon};\n\npub use crate::components::core::carousel::{\n    Carousel, CarouselAutoplayToggle, CarouselContent, CarouselItem, CarouselProgress,\n    CarouselThumbnail, CarouselThumbnails, use_carousel,\n};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst DOT: &str = \"group/dot focus-visible:ring-ring/25 flex h-6 cursor-pointer items-center px-1 outline-none focus-visible:rounded-sm focus-visible:ring-[3px]\";\n\nconst DOT_MARK: &str = \"block size-1.5 rounded-full transition-[scale,background-color] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none\";\n\nconst DOT_ON: &str = \"bg-foreground scale-125\";\n\nconst DOT_OFF: &str = \"bg-foreground/20 group-hover/dot:bg-foreground/40\";\n\nfn dot_tone_of(is_active: bool) -> &'static str {\n    if is_active {\n        return DOT_ON;\n    }\n    DOT_OFF\n}\n\nfn positions_of(items_count: usize, last_index: usize) -> usize {\n    if items_count == 0 {\n        return 0;\n    }\n    last_index + 1\n}\n\n#[component]\npub fn CarouselArrows(#[props(into)] class: Option<String>) -> Element {\n    let carousel = use_carousel();\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[\"flex items-center gap-1\", &caller_classes]);\n    rsx! {\n        div { class: classes,\n            Button {\n                variant: ButtonVariant::Outline,\n                size: ButtonSize::IconSm,\n                aria_label: \"Previous slide\",\n                disabled: !carousel.can_go_previous(),\n                focusable_when_disabled: true,\n                onclick: move |_| carousel.previous(),\n                ChevronLeftIcon {}\n            }\n            Button {\n                variant: ButtonVariant::Outline,\n                size: ButtonSize::IconSm,\n                aria_label: \"Next slide\",\n                disabled: !carousel.can_go_next(),\n                focusable_when_disabled: true,\n                onclick: move |_| carousel.next(),\n                ChevronRightIcon {}\n            }\n        }\n    }\n}\n\n#[component]\npub fn CarouselDots(#[props(into)] class: Option<String>) -> Element {\n    let carousel = use_carousel();\n    let positions = positions_of(carousel.items_count(), carousel.last_index());\n    let active = carousel.index();\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[\"flex items-center\", &caller_classes]);\n    rsx! {\n        div { class: classes,\n            for position in 0..positions {\n                button {\n                    key: \"{position}\",\n                    r#type: \"button\",\n                    aria_label: \"Go to slide {position + 1}\",\n                    aria_current: \"{position == active}\",\n                    class: DOT,\n                    onclick: move |_| carousel.set_index(position),\n                    span { class: cn(&[DOT_MARK, dot_tone_of(position == active)]) }\n                }\n            }\n        }\n    }\n}\n\n#[component]\npub fn CarouselCount(#[props(into)] class: Option<String>) -> Element {\n    let carousel = use_carousel();\n    let positions = positions_of(carousel.items_count(), carousel.last_index());\n    let shown = carousel.index() + 1;\n    let caller_classes = class.unwrap_or_default();\n    let classes = cn(&[\n        \"text-muted-foreground text-xs tabular-nums\",\n        &caller_classes,\n    ]);\n    rsx! {\n        p { \"aria-live\": \"polite\", class: classes, \"{shown} of {positions}\" }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

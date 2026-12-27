@@ -318,13 +318,13 @@ pub fn Teams07() -> Element {
     };
     rsx! {
         div { class: "relative h-[17rem] w-full max-w-[18rem] [perspective:1000px]",
-            div { style: front_style, inert: flipped, class: FACE,
+            div { style: front_style, inert: flipped.then_some(true), class: FACE,
                 FrontFace {
                     on_flip: flip,
                     on_button_mounted: move |event: MountedEvent| front_button.set(Some(event.data())),
                 }
             }
-            div { style: back_style, inert: !flipped, class: FACE,
+            div { style: back_style, inert: (!flipped).then_some(true), class: FACE,
                 BackFace {
                     on_flip: flip,
                     on_button_mounted: move |event: MountedEvent| back_button.set(Some(event.data())),

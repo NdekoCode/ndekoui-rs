@@ -1,0 +1,39 @@
+{
+  "name": "color-picker-01",
+  "type": "registry:component",
+  "title": "Color field",
+  "description": "A form field that shows the color and opens the full picker.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/color-picker.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/color_picker/color_picker_01.rs",
+      "type": "registry:component",
+      "target": "src/components/color_picker/color_picker_01.rs",
+      "sha256": "d77e5d455b01f0ad4d07d073cfadfe3d84535f48bf61776cac5e882c587825c1",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ChevronDownIcon;\n\nuse crate::components::ui::color_picker::{Color, ColorPicker};\nuse crate::components::ui::popover::{Popover, PopoverContent, PopoverTrigger};\n\nuse super::parts::surface::{CHIP, fill_style_of, owned};\n\nconst SWATCHES: [&str; 7] = [\n    \"#4F46E5\", \"#0E7490\", \"#15803D\", \"#B45309\", \"#BE123C\", \"#7E22CE\", \"#475569\",\n];\n\nconst FIELD: &str = \"bg-card hairline-ring ring-foreground/12 hover:bg-foreground/[0.02] focus-visible:ring-ring/30 flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-sm shadow-[0_1px_2px_rgb(0_0_0/0.05)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-[3px]\";\n\nfn first_color() -> Color {\n    Color::from_rgb(79, 70, 229)\n}\n\n#[component]\npub fn ColorPicker01() -> Element {\n    let mut color = use_signal(first_color);\n    rsx! {\n        div { class: \"flex w-full max-w-xs flex-col gap-1.5\",\n            span { id: \"label-color\", class: \"text-[13px] font-medium\", \"Label color\" }\n            Popover {\n                PopoverTrigger { class: FIELD, aria_labelledby: \"label-color label-color-value\",\n                    span { class: cn(&[CHIP, \"size-5\"]), style: fill_style_of(color()) }\n                    span { id: \"label-color-value\", class: \"flex-1 truncate tabular-nums\", {color().hex()} }\n                    ChevronDownIcon { class: \"text-muted-foreground size-4\" }\n                }\n                PopoverContent { class: \"w-72 p-3\",\n                    ColorPicker {\n                        value: color(),\n                        on_value_change: move |next| color.set(next),\n                        swatches: owned(&SWATCHES),\n                        show_alpha: false,\n                    }\n                }\n            }\n            p { class: \"text-muted-foreground text-xs\", \"Used on the calendar and in the sidebar.\" }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/color_picker/parts/surface.rs",
+      "type": "registry:component",
+      "target": "src/components/color_picker/parts/surface.rs",
+      "sha256": "771f8fe8ca88c4b67c3cfbf84fbfed5ff47208533af4dcc075de1b628aedc0ec",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\nuse crate::components::ui::color_picker::Color;\n\npub const CARD: &str =\n    \"bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const ENTER: &str = \"transition-[opacity,scale] duration-200 ease-(--ease-out-strong) starting:scale-95 starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100\";\n\npub const CHIP: &str = \"hairline-ring ring-foreground/15 shrink-0 rounded-md\";\n\npub fn fill_style_of(color: Color) -> String {\n    let css = color.css();\n    format!(\"background:{css}\")\n}\n\npub fn color_of(text: &str) -> Color {\n    Color::parse(text).unwrap_or(Color::new(0.0, 0.0, 0.0))\n}\n\npub fn ratio_text_of(ratio: f64) -> String {\n    let floored = (ratio * 100.0).floor() / 100.0;\n    format!(\"{floored:.2} to 1\")\n}\n\npub fn grade_of(ratio: f64) -> &'static str {\n    if ratio >= 7.0 {\n        return \"AAA\";\n    }\n    if ratio >= 4.5 {\n        return \"AA\";\n    }\n    if ratio >= 3.0 {\n        return \"Large text only\";\n    }\n    \"Too low\"\n}\n\npub fn owned(texts: &[&str]) -> Vec<String> {\n    texts.iter().map(|text| text.to_string()).collect()\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "color-picker"
+  ]
+}

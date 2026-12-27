@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_42.rs",
       "type": "registry:component",
       "target": "src/components/button/button_42.rs",
-      "sha256": "350bbc5e55ae05876cf93d8fbd99291a39cca702bb161535cf137347be68dd8b",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button42() -> impl IntoView {\n    view! {\n        <Button class=\"pe-11\">\n            \"Next\"\n            <span\n                class=\"bg-primary-foreground/15 pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-full\"\n            >\n                <ChevronRightIcon class=\"opacity-60\" />\n            </span>\n        </Button>\n    }\n}\n"
+      "sha256": "912c63942db094ae841d7887d94ebb938eb229e3dbe2c0fafc1e0285d5b92c07",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::ChevronRightIcon;\n\nuse crate::components::ui::button::Button;\n\n#[component]\npub fn Button42() -> impl IntoView {\n    view! {\n        <Button class=\"pe-11\">\n            \"Next\"\n            <span\n                class=\"bg-primary-foreground/15 pointer-events-none absolute inset-y-0 end-0 flex w-8 items-center justify-center rounded-e-md\"\n            >\n                <ChevronRightIcon class=\"opacity-60\" />\n            </span>\n        </Button>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -1,0 +1,40 @@
+{
+  "name": "workspace-switcher-01",
+  "type": "registry:component",
+  "title": "Simple list",
+  "description": "A few workspaces, one press each, with the open one marked.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/workspace_switcher/workspace_switcher_01.rs",
+      "type": "registry:component",
+      "target": "src/components/workspace_switcher/workspace_switcher_01.rs",
+      "sha256": "ef5cb0b19d0759be38a9cdf094c5305fca3a690f13264eefb251897f212f085d",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{ChevronsUpDownIcon, SettingsIcon};\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,\n    DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::ui::live_region::LiveRegion;\nuse crate::components::ui::mesh_tile::{MeshTile, MeshTileSize};\nuse crate::components::workspace_switcher::parts::workspace::{\n    SWITCH_CHEVRON, SWITCH_TRIGGER, WorkspaceFace, count_text,\n};\n\nstruct Workspace {\n    name: &'static str,\n    members: u32,\n}\n\nstatic WORKSPACES: [Workspace; 3] = [\n    Workspace {\n        name: \"Halden\",\n        members: 18,\n    },\n    Workspace {\n        name: \"Harbor Freight Co\",\n        members: 6,\n    },\n    Workspace {\n        name: \"Side projects\",\n        members: 1,\n    },\n];\n\nfn hint_of(name: &str) -> String {\n    let found = WORKSPACES.iter().find(|workspace| workspace.name == name);\n    let workspace = found.unwrap_or(&WORKSPACES[0]);\n    count_text(workspace.members, \"member\", \"members\")\n}\n\n#[component]\npub fn WorkspaceSwitcher01() -> impl IntoView {\n    let chosen = RwSignal::new(WORKSPACES[0].name.to_string());\n    let hint = Signal::derive(move || hint_of(&chosen.get()));\n    let message = Signal::derive(move || format!(\"{} is open\", chosen.get()));\n    let open_settings = move |_: ev::MouseEvent| {\n        toast::message(\n            \"The workspace settings would open here\",\n            ToastOptions::new(),\n        );\n    };\n    let options = || {\n        let options = WORKSPACES.iter().map(|option| {\n            view! {\n                <DropdownMenuRadioItem value=option.name close_on_click=true>\n                    <MeshTile\n                        seed=option.name\n                        size=MeshTileSize::Sm\n                        class=\"size-5 rounded-sm\"\n                    />\n                    <span class=\"min-w-0 flex-1 truncate\">{option.name}</span>\n                </DropdownMenuRadioItem>\n            }\n        });\n        options.collect_view()\n    };\n    view! {\n        <div class=\"w-full max-w-64\">\n            <DropdownMenu>\n                <DropdownMenuTrigger class=SWITCH_TRIGGER>\n                    <WorkspaceFace name=chosen hint=hint />\n                    <ChevronsUpDownIcon class=SWITCH_CHEVRON />\n                </DropdownMenuTrigger>\n                <DropdownMenuContent class=\"w-64\">\n                    <DropdownMenuLabel>\"Workspaces\"</DropdownMenuLabel>\n                    <DropdownMenuRadioGroup\n                        value=chosen\n                        on_value_change=move |next: String| chosen.set(next)\n                    >\n                        {options()}\n                    </DropdownMenuRadioGroup>\n                    <DropdownMenuSeparator />\n                    <DropdownMenuItem on_click=open_settings>\n                        <SettingsIcon />\n                        \"Workspace settings\"\n                    </DropdownMenuItem>\n                </DropdownMenuContent>\n            </DropdownMenu>\n            <LiveRegion message=message />\n        </div>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/workspace_switcher/parts/workspace.rs",
+      "type": "registry:component",
+      "target": "src/components/workspace_switcher/parts/workspace.rs",
+      "sha256": "dc60a50239bbb8a2f9c85cf891992972179ea6d687643845ccd53bf12c5810f4",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::mesh_tile::MeshTile;\n\npub const SWITCH_TRIGGER: &str = \"bg-card hairline-ring ring-border hover:bg-foreground/[0.02] data-popup-open:bg-foreground/[0.03] focus-visible:ring-ring flex h-12 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2\";\n\npub const SWITCH_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn count_text(count: u32, one: &str, many: &str) -> String {\n    if count == 1 {\n        return format!(\"1 {one}\");\n    }\n    format!(\"{count} {many}\")\n}\n\n#[component]\npub fn WorkspaceFace(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n) -> impl IntoView {\n    view! {\n        <MeshTile seed=name class=\"size-7 rounded-md\" />\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "workspace-switcher"
+  ]
+}

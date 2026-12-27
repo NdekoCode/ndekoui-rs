@@ -3,7 +3,7 @@ use ndekoui_dioxus::icons::{EllipsisIcon, FilesIcon, FilmIcon};
 
 use crate::components::button::{Button, ButtonSize, ButtonVariant};
 
-const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
+const SEGMENT: &str = "rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10";
 
 #[component]
 pub fn Button33() -> Element {

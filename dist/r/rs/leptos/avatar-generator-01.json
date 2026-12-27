@@ -1,0 +1,40 @@
+{
+  "name": "avatar-generator-01",
+  "type": "registry:component",
+  "title": "Style and seed",
+  "description": "Any words draw an avatar in six styles, with a shuffle and the way back to the last ones.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar-art.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/avatar_generator/avatar_generator_01.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar_generator/avatar_generator_01.rs",
+      "sha256": "21c6bdd9d0f2c540b4a719d17a0c1db80ab6434e4aa44f8112acd8fc1cb62dfe",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::ShuffleIcon;\n\nuse crate::components::ui::avatar_art::{ArtOptions, ArtStyle, AvatarArt};\nuse crate::components::ui::button::Button;\nuse crate::components::ui::input::Input;\n\nuse super::parts::art_option::{ArtOption, CARD, ENTER};\n\nconst FIRST_WORDS: [&str; 9] = [\n    \"quiet\", \"amber\", \"north\", \"early\", \"velvet\", \"salt\", \"paper\", \"tidal\", \"clever\",\n];\n\nconst LAST_WORDS: [&str; 8] = [\n    \"otter\", \"lantern\", \"maple\", \"harbour\", \"comet\", \"thistle\", \"sparrow\", \"pebble\",\n];\n\nconst MOST_RECENT: usize = 6;\n\nconst FALLBACK_SEED: &str = \"nobody\";\n\nfn seed_of(number: usize) -> String {\n    let first = FIRST_WORDS[number % FIRST_WORDS.len()];\n    let last = LAST_WORDS[number * 3 % LAST_WORDS.len()];\n    format!(\"{first} {last}\")\n}\n\nfn art_of(seed: &str, style: ArtStyle) -> ArtOptions {\n    let typed = seed.trim();\n    let shown = match typed.is_empty() {\n        true => FALLBACK_SEED,\n        false => typed,\n    };\n    ArtOptions::new(shown, style)\n}\n\nfn remember(recent: &mut Vec<String>, seed: String) {\n    let is_blank = seed.trim().is_empty();\n    if is_blank {\n        return;\n    }\n    recent.retain(|kept| *kept != seed);\n    recent.insert(0, seed);\n    recent.truncate(MOST_RECENT);\n}\n\n#[component]\npub fn AvatarGenerator01() -> impl IntoView {\n    let number = RwSignal::new(0_usize);\n    let seed = RwSignal::new(seed_of(0));\n    let style = RwSignal::new(ArtStyle::Critter);\n    let recent = RwSignal::new(Vec::<String>::new());\n    let shuffle = move |_: ev::MouseEvent| {\n        let next = number.get_untracked() + 1;\n        let past = seed.get_untracked();\n        recent.update(|recent| remember(recent, past));\n        number.set(next);\n        seed.set(seed_of(next));\n    };\n    let preview = move || {\n        let shown = seed.get();\n        let options = art_of(&shown, style.get());\n        view! {\n            <div class=ENTER>\n                <AvatarArt\n                    options=Signal::stored(options)\n                    label=format!(\"Avatar of {shown}\")\n                    class=\"size-28\"\n                />\n            </div>\n        }\n    };\n    let choice_view = move |choice: ArtStyle| {\n        let options = Signal::derive(move || seed.with(|seed| art_of(seed, choice)));\n        let is_selected = Signal::derive(move || style.get() == choice);\n        view! {\n            <ArtOption\n                options=options\n                label=choice.label()\n                is_selected=is_selected\n                on_pick=move |_: ()| style.set(choice)\n            />\n        }\n    };\n    let choices = ArtStyle::ALL.into_iter().map(choice_view).collect_view();\n    let past_view = move |past: String| {\n        let art_seed = past.clone();\n        let options = Signal::derive(move || art_of(&art_seed, style.get()));\n        let label = format!(\"Go back to {past}\");\n        view! {\n            <button\n                type=\"button\"\n                class=\"focus-visible:ring-ring/40 cursor-pointer rounded-full outline-none transition-[scale] duration-150 active:scale-95 focus-visible:ring-[3px]\"\n                aria-label=label\n                on:click=move |_| seed.set(past.clone())\n            >\n                <AvatarArt options=options class=\"size-8\" />\n            </button>\n        }\n    };\n    let hint = move || match recent.with(Vec::is_empty) {\n        true => \"The same words always draw the same avatar.\",\n        false => \"Before\",\n    };\n    view! {\n        <section\n            aria-label=\"Avatar generator\"\n            class=cn(&[CARD, \"flex w-full max-w-sm flex-col gap-5 p-5\"])\n        >\n            <div class=\"bg-foreground/[0.03] flex items-center justify-center rounded-lg py-8\">\n                {preview}\n            </div>\n            <div class=\"flex gap-2\">\n                <Input\n                    class=\"min-w-0 flex-1\"\n                    attr:aria-label=\"Seed\"\n                    attr:placeholder=\"Type a name or any words\"\n                    value=seed\n                    on_value_change=move |next: String| seed.set(next)\n                />\n                <Button on_click=shuffle>\n                    <ShuffleIcon />\n                    \"Shuffle\"\n                </Button>\n            </div>\n            <div role=\"group\" aria-label=\"Style\" class=\"grid grid-cols-3 gap-1\">\n                {choices}\n            </div>\n            <div class=\"flex min-h-10 items-center gap-2\">\n                <span class=\"text-muted-foreground text-xs\">{hint}</span>\n                <For each=move || recent.get() key=|past| past.clone() children=past_view />\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/avatar_generator/parts/art_option.rs",
+      "type": "registry:component",
+      "target": "src/components/avatar_generator/parts/art_option.rs",
+      "sha256": "206f16772379fa51b09977b3f72a0069ee7b3d8cb7de5fa81eaae07c99eda820",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::ui::avatar_art::{ArtOptions, AvatarArt};\n\npub const CARD: &str =\n    \"bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const ENTER: &str = \"transition-[opacity,scale] duration-200 ease-(--ease-out-strong) starting:scale-95 starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100\";\n\nconst OPTION: &str = \"group focus-visible:ring-ring/30 flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-1.5 text-xs outline-none transition-[background-color,scale] duration-150 hover:bg-foreground/[0.04] focus-visible:ring-[3px] active:scale-[0.97] aria-pressed:bg-primary/10 aria-pressed:text-primary-ink motion-reduce:active:scale-100\";\n\n#[component]\npub fn ArtOption(\n    #[prop(into)] options: Signal<ArtOptions>,\n    #[prop(into)] label: String,\n    #[prop(into)] is_selected: Signal<bool>,\n    #[prop(into)] on_pick: Callback<()>,\n    #[prop(default = true)] shows_label: bool,\n    #[prop(into, optional)] class: Option<String>,\n) -> impl IntoView {\n    let caller_classes = class.unwrap_or_default();\n    let shown_label = shows_label.then(|| label.clone());\n    let label_view =\n        shown_label.map(|label| view! { <span class=\"max-w-full truncate\">{label}</span> });\n    view! {\n        <button\n            type=\"button\"\n            aria-pressed=move || is_selected.get().to_string()\n            aria-label=label\n            class=OPTION\n            on:click=move |_| on_pick.run(())\n        >\n            <AvatarArt options=options class=cn(&[\"size-12\", &caller_classes]) />\n            {label_view}\n        </button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "avatar-generator"
+  ]
+}

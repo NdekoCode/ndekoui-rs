@@ -1,0 +1,66 @@
+{
+  "name": "auth-kit-10",
+  "type": "registry:component",
+  "title": "Single sign-on required",
+  "description": "Says who turned the other ways off, opens the one that is left and lets people ask for an exception.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/textarea.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/auth_kit/auth_kit_10.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_10.rs",
+      "sha256": "b583b3c4f8db2cd481f23edbf5b6dd843c37ecefacc5f63bad78c60c535244c5",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{LockIcon, ShieldCheckIcon};\nuse ndekoui_leptos::use_id;\n\nuse crate::components::auth_kit::parts::account_chip::AccountChip;\nuse crate::components::auth_kit::parts::done_step::DoneStep;\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::auth_kit::parts::timing::use_after;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, StepSwap, SubmitButton};\nuse crate::components::ui::button::{Button, ButtonSize};\nuse crate::components::ui::company_mark::{CompanyMark, CompanyMarkSize};\nuse crate::components::ui::field::Field;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;\n\nconst REDIRECT_MS: u64 = 1600;\n\nconst ORGANIZATION: &str = \"Fernhollow\";\n\nconst EMAIL: &str = \"joel.banza@fernhollow.example\";\n\nconst METHODS: [Method; 3] = [\n    Method {\n        name: \"Fernhollow single sign-on\",\n        is_allowed: true,\n    },\n    Method {\n        name: \"Password\",\n        is_allowed: false,\n    },\n    Method {\n        name: \"Email code\",\n        is_allowed: false,\n    },\n];\n\nstruct Method {\n    name: &'static str,\n    is_allowed: bool,\n}\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Step {\n    Notice,\n    Redirecting,\n    Asking,\n    Asked,\n    Done,\n}\n\nfn key_of(step: Step) -> &'static str {\n    match step {\n        Step::Notice | Step::Redirecting => \"notice\",\n        Step::Asking => \"asking\",\n        Step::Asked => \"asked\",\n        Step::Done => \"done\",\n    }\n}\n\nfn state_of(is_allowed: bool) -> &'static str {\n    if is_allowed {\n        return \"Required\";\n    }\n    \"Turned off\"\n}\n\nfn name_class_of(is_allowed: bool) -> &'static str {\n    if is_allowed {\n        return \"min-w-0 flex-1 truncate font-medium\";\n    }\n    \"text-muted-foreground min-w-0 flex-1 truncate\"\n}\n\nfn method_glyph_of(is_allowed: bool) -> AnyView {\n    if is_allowed {\n        return view! { <ShieldCheckIcon class=\"text-success-foreground size-4 shrink-0\" /> }\n            .into_any();\n    }\n    view! { <LockIcon class=\"text-muted-foreground size-4 shrink-0\" /> }.into_any()\n}\n\n#[component]\nfn MethodRow(index: usize) -> impl IntoView {\n    let method = &METHODS[index];\n    view! {\n        <li class=\"flex items-center gap-3 px-3 py-2.5\">\n            {method_glyph_of(method.is_allowed)}\n            <span class=name_class_of(method.is_allowed)>{method.name}</span>\n            <span class=\"text-muted-foreground shrink-0 text-xs\">\n                {state_of(method.is_allowed)}\n            </span>\n        </li>\n    }\n}\n\n#[component]\npub fn AuthKit10() -> impl IntoView {\n    let reason_id = StoredValue::new(use_id());\n    let step = RwSignal::new(Step::Notice);\n    let reason = RwSignal::new(String::new());\n    use_after(\n        move || step.get() == Step::Redirecting,\n        REDIRECT_MS,\n        move || step.set(Step::Done),\n    );\n    let submit = move |event: ev::SubmitEvent| {\n        event.prevent_default();\n        step.set(Step::Redirecting);\n    };\n    let go_back = move |_: ()| step.set(Step::Notice);\n    let ask = move |_: ()| {\n        reason.set(String::new());\n        step.set(Step::Asking);\n    };\n    let send = move |_: ev::MouseEvent| step.set(Step::Asked);\n\n    let is_redirecting = Memo::new(move |_| step.get() == Step::Redirecting);\n    let has_no_reason = Memo::new(move |_| reason.with(|reason| reason.trim().is_empty()));\n    let notice_step = move || {\n        let methods = (0..METHODS.len()).map(|index| view! { <MethodRow index=index /> });\n        view! {\n            <AuthHead\n                mark=|| view! { <CompanyMark seed=ORGANIZATION size=CompanyMarkSize::Lg /> }\n                title=format!(\"{ORGANIZATION} asks for single sign-on\")\n            >\n                \"An administrator chose how people sign in. Your password still exists, it no longer opens this workspace.\"\n            </AuthHead>\n            <AccountChip name=\"Joel Banza\" email=EMAIL />\n            <ul\n                aria-label=\"Ways to sign in\"\n                class=\"hairline-ring ring-border divide-border divide-y rounded-lg text-[13px]\"\n            >\n                {methods.collect_view()}\n            </ul>\n            <form on:submit=submit>\n                <SubmitButton\n                    label=format!(\"Continue with {ORGANIZATION}\")\n                    working_label=format!(\"Opening {ORGANIZATION}\")\n                    is_working=is_redirecting\n                />\n            </form>\n            <StepAction is_quiet=true disabled=is_redirecting on_action=ask>\n                \"Ask for an exception\"\n            </StepAction>\n        }\n        .into_any()\n    };\n    let asking_step = move || {\n        view! {\n            <AuthHead title=\"Ask for an exception\">\n                \"Your administrators see this message with your name and email.\"\n            </AuthHead>\n            <Field class=\"gap-0\">\n                <Label attr:r#for=reason_id.get_value() class=\"mb-1.5\">\n                    \"Why single sign-on does not work for you\"\n                </Label>\n                <Textarea\n                    attr:id=reason_id.get_value()\n                    value=reason\n                    on_value_change=move |text: String| reason.set(text)\n                    attr:placeholder=\"I am a contractor without a staff account\"\n                    class=\"min-h-24\"\n                />\n            </Field>\n            <div class=\"flex flex-col gap-2\">\n                <Button\n                    r#type=\"button\"\n                    size=ButtonSize::Lg\n                    class=\"w-full\"\n                    disabled=has_no_reason\n                    on_click=send\n                >\n                    \"Send to administrators\"\n                </Button>\n                <StepAction is_quiet=true on_action=go_back>\n                    \"Back\"\n                </StepAction>\n            </div>\n        }\n        .into_any()\n    };\n    let asked_step = move || {\n        view! {\n            <DoneStep title=\"Request sent\" action=\"Back to sign in\" on_action=go_back>\n                \"You get an email at \"\n                <span class=\"text-foreground [overflow-wrap:anywhere]\">{EMAIL}</span>\n                \" when an administrator answers.\"\n            </DoneStep>\n        }\n        .into_any()\n    };\n    let done_step = move || {\n        view! {\n            <DoneStep\n                title=format!(\"Welcome to {ORGANIZATION}\")\n                action=\"Sign out\"\n                on_action=go_back\n            >\n                \"Signed in through your staff account.\"\n            </DoneStep>\n        }\n        .into_any()\n    };\n    let step_key = Memo::new(move |_| key_of(step.get()));\n    let shown_step = move || match step_key.get() {\n        \"asking\" => asking_step(),\n        \"asked\" => asked_step(),\n        \"done\" => done_step(),\n        _ => notice_step(),\n    };\n\n    view! {\n        <AuthCard>\n            <StepSwap step_key=step_key>{shown_step}</StepSwap>\n        </AuthCard>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/account_chip.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/account_chip.rs",
+      "sha256": "cf83d46647991290871bc197a1272edd4a38564b911d8ec70f31867c473f0fec",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nconst CHIP: &str = \"bg-foreground/[0.03] flex items-center gap-3 rounded-lg py-2 pr-2 pl-3\";\n\n#[component]\npub fn AccountChip(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] email: Signal<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    view! {\n        <div class=CHIP>\n            <Avatar seed=email />\n            <span class=\"flex min-w-0 flex-1 flex-col\">\n                <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n                <span class=\"text-muted-foreground truncate text-xs\">{move || email.get()}</span>\n            </span>\n            {children.map(|children| children())}\n        </div>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/done_step.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/done_step.rs",
+      "sha256": "127f0afcc6e9e25048f7ffabfc5b7c88e1bf7ff0936620a994151e28e217e475",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::auth_card::AuthHead;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n#[component]\npub fn DoneStep(\n    #[prop(into)] title: Signal<String>,\n    #[prop(into)] action: Signal<String>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <div role=\"status\">\n            <AuthHead mark=|| view! { <StatusOrb tone=StatusOrbTone::Success /> } title=title>\n                {children()}\n            </AuthHead>\n        </div>\n        <Button\n            r#type=\"button\"\n            variant=ButtonVariant::Outline\n            size=ButtonSize::Lg\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {move || action.get()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/step_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/step_action.rs",
+      "sha256": "16e9ebd53b65fe687bb3b5271e9ed2d64fb284a0009b4a3c6dae7ba40630cfa5",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn variant_of(is_quiet: bool) -> ButtonVariant {\n    if is_quiet {\n        return ButtonVariant::Ghost;\n    }\n    ButtonVariant::Outline\n}\n\n#[component]\npub fn StepAction(\n    #[prop(optional)] is_quiet: bool,\n    #[prop(into, optional)] disabled: Signal<bool>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <Button\n            r#type=\"button\"\n            variant=variant_of(is_quiet)\n            size=ButtonSize::Lg\n            disabled=disabled\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {children()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "21a6fb08251fe0c87b93e214f5f6e43b421ec59d9447761e696d7d70eb10df56",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl Fn() + Copy + 'static,\n) {\n    Effect::new(move |_| {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

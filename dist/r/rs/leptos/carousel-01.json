@@ -1,0 +1,33 @@
+{
+  "name": "carousel-01",
+  "type": "registry:component",
+  "title": "Photos of a stay",
+  "description": "Five photos with captions, on a card that counts the nights.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/carousel.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/mesh-tile.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/carousel/carousel_01.rs",
+      "type": "registry:component",
+      "target": "src/components/carousel/carousel_01.rs",
+      "sha256": "462260973c2814202a03e46d83571660fa7871c4a4a172b617b29c4fd8fb8891",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::HeartIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::carousel::{\n    Carousel, CarouselArrows, CarouselContent, CarouselCount, CarouselDots, CarouselItem,\n};\nuse crate::components::ui::mesh_tile::MeshTile;\n\nconst CARD: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-sm overflow-hidden rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst CAPTION: &str = \"bg-card/90 absolute start-2 bottom-2 max-w-[calc(100%-1rem)] truncate rounded-md px-2 py-1 text-xs font-medium\";\n\nconst ROOMS: [(&str, &str); 5] = [\n    (\"Living room, facing the lake\", \"attic living\"),\n    (\"Kitchen with the old stove\", \"attic kitchen\"),\n    (\"Bedroom under the roof\", \"attic bedroom\"),\n    (\"Bathroom, copper tub\", \"attic bath\"),\n    (\"Terrace, evening sun\", \"attic terrace\"),\n];\n\nconst NIGHTLY: u32 = 95;\n\nfn save_label_of(is_saved: bool) -> &'static str {\n    if is_saved {\n        return \"Remove from saved stays\";\n    }\n    \"Save this stay\"\n}\n\nfn heart_class_of(is_saved: bool) -> &'static str {\n    if is_saved {\n        return \"fill-current text-destructive-ink scale-110 transition-[scale] duration-150\";\n    }\n    \"transition-[scale] duration-150\"\n}\n\nfn nights_text_of(nights: u32) -> String {\n    let total = nights * NIGHTLY;\n    match nights {\n        1 => format!(\"1 night, ${total}\"),\n        _ => format!(\"{nights} nights, ${total}\"),\n    }\n}\n\n#[component]\npub fn Carousel01() -> impl IntoView {\n    let is_saved = RwSignal::new(false);\n    let nights = RwSignal::new(2_u32);\n    let photos = move || {\n        let photos = ROOMS.into_iter().map(|(caption, seed)| {\n            view! {\n                <CarouselItem class=\"relative\">\n                    <MeshTile seed=seed class=\"aspect-[4/3] h-auto w-full rounded-lg\" />\n                    <p class=CAPTION>{caption}</p>\n                </CarouselItem>\n            }\n        });\n        photos.collect_view()\n    };\n    view! {\n        <article aria-label=\"Copper Attic\" class=CARD>\n            <Carousel aria_label=\"Photos of Copper Attic\" class=\"rounded-lg\">\n                <CarouselContent>{photos()}</CarouselContent>\n                <div class=\"flex h-10 items-center justify-between gap-2 px-1.5 pt-1.5\">\n                    <CarouselDots />\n                    <div class=\"flex items-center gap-2\">\n                        <CarouselCount class=\"text-muted-foreground text-xs tabular-nums\" />\n                        <CarouselArrows />\n                    </div>\n                </div>\n            </Carousel>\n            <div class=\"flex flex-col gap-3 p-2.5\">\n                <div class=\"flex items-start justify-between gap-3\">\n                    <div class=\"min-w-0\">\n                        <h3 class=\"truncate text-sm font-medium\">\"Copper Attic\"</h3>\n                        <p class=\"text-muted-foreground text-xs\">\"Vellin Lake, sleeps 3\"</p>\n                    </div>\n                    <Button\n                        variant=ButtonVariant::Ghost\n                        size=ButtonSize::Icon\n                        attr:aria-pressed=move || is_saved.get().to_string()\n                        attr:aria-label=move || save_label_of(is_saved.get())\n                        on_click=move |_: ev::MouseEvent| is_saved.update(|saved| *saved = !*saved)\n                    >\n                        <HeartIcon class=Signal::derive(move || {\n                            heart_class_of(is_saved.get()).to_string()\n                        }) />\n                    </Button>\n                </div>\n                <div class=\"flex items-center justify-between gap-2\">\n                    <p aria-live=\"polite\" class=\"text-[13px] font-medium tabular-nums\">\n                        {move || nights_text_of(nights.get())}\n                    </p>\n                    <div class=\"flex gap-1\">\n                        <Button\n                            variant=ButtonVariant::Outline\n                            disabled=Signal::derive(move || nights.get() == 1)\n                            on_click=move |_: ev::MouseEvent| nights.update(|nights| *nights -= 1)\n                        >\n                            \"One night less\"\n                        </Button>\n                        <Button\n                            variant=ButtonVariant::Outline\n                            disabled=Signal::derive(move || nights.get() == 14)\n                            on_click=move |_: ev::MouseEvent| nights.update(|nights| *nights += 1)\n                        >\n                            \"One more\"\n                        </Button>\n                    </div>\n                </div>\n            </div>\n        </article>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "carousel"
+  ]
+}

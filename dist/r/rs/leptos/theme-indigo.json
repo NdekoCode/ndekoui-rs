@@ -13,8 +13,8 @@
       "path": "registry/theme/theme-indigo.css",
       "type": "registry:theme",
       "target": "style/theme-indigo.css",
-      "sha256": "cd99cada3ee396168848325e0a99d5d0bdea8ea1f76cb224df0f6a8bf66cc484",
-      "content": ":root {\n  --primary: hsl(239 84% 67%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(243 75% 59%);\n  --ring: hsl(239 84% 67%);\n  --sidebar-primary: hsl(240 6% 10%);\n  --sidebar-primary-foreground: hsl(0 0% 98%);\n  --sidebar-ring: hsl(239 84% 67%);\n  --chart-1: hsl(239 84% 67%);\n  --chart-2: hsl(234 89% 74%);\n  --chart-3: hsl(230 94% 82%);\n  --chart-4: hsl(228 96% 89%);\n  --chart-5: hsl(240 5% 65%);\n}\n\n.dark {\n  --primary: hsl(239 84% 67%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(234 89% 74%);\n  --ring: hsl(0 0% 40%);\n  --sidebar-primary: hsl(239 84% 67%);\n  --sidebar-primary-foreground: hsl(0 0% 100%);\n  --sidebar-ring: hsl(0 0% 40%);\n}\n"
+      "sha256": "b67b4bc53d5e6ef3596a4dbcaae3d5c291c314b794fa13a0dd2af7dc1be5ffcf",
+      "content": ":root {\n  --primary: hsl(239 84% 67%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(243 75% 59%);\n  --ring: hsl(239 84% 67%);\n  --sidebar-primary: hsl(240 6% 10%);\n  --sidebar-primary-foreground: hsl(0 0% 98%);\n  --sidebar-ring: hsl(239 84% 67%);\n  --chart-1: hsl(239 84% 67%);\n  --chart-2: hsl(234 89% 74%);\n  --chart-3: hsl(230 94% 82%);\n  --chart-4: hsl(228 96% 89%);\n  --chart-5: hsl(240 5% 65%);\n  --series-1: #6366f1;\n  --series-2: #eb6834;\n}\n\n.dark {\n  --primary: hsl(239 84% 67%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(234 89% 74%);\n  --ring: hsl(0 0% 40%);\n  --sidebar-primary: hsl(239 84% 67%);\n  --sidebar-primary-foreground: hsl(0 0% 100%);\n  --sidebar-ring: hsl(0 0% 40%);\n  --series-1: #7177f4;\n  --series-2: #e8692f;\n}\n"
     }
   ],
   "categories": [

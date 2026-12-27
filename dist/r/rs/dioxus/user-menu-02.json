@@ -1,0 +1,40 @@
+{
+  "name": "user-menu-02",
+  "type": "registry:component",
+  "title": "Status with expiry",
+  "description": "Say you are busy and choose when the status clears itself.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_02.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_02.rs",
+      "sha256": "3e895918d857da679f0985c34ed9255cb6d51625633ed3eb573b3e049e4117f6",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::{ChevronsUpDownIcon, TimerIcon, XIcon};\n\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,\n    DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent,\n    DropdownMenuSubTrigger, DropdownMenuTrigger,\n};\nuse crate::components::ui::live_region::LiveRegion;\nuse crate::components::user_menu::parts::face::{FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage};\n\nstruct Status {\n    id: &'static str,\n    label: &'static str,\n    dot: &'static str,\n}\n\nstatic STATUSES: [Status; 4] = [\n    Status {\n        id: \"available\",\n        label: \"Available\",\n        dot: \"bg-success\",\n    },\n    Status {\n        id: \"meeting\",\n        label: \"In a meeting\",\n        dot: \"bg-warning\",\n    },\n    Status {\n        id: \"focus\",\n        label: \"Focusing\",\n        dot: \"bg-info\",\n    },\n    Status {\n        id: \"away\",\n        label: \"Away\",\n        dot: \"bg-muted-foreground/60\",\n    },\n];\n\nstruct Expiry {\n    id: &'static str,\n    label: &'static str,\n    until: &'static str,\n}\n\nstatic EXPIRIES: [Expiry; 4] = [\n    Expiry {\n        id: \"half-hour\",\n        label: \"In 30 minutes\",\n        until: \"for 30 minutes\",\n    },\n    Expiry {\n        id: \"hour\",\n        label: \"In 1 hour\",\n        until: \"for 1 hour\",\n    },\n    Expiry {\n        id: \"today\",\n        label: \"At the end of the day\",\n        until: \"until tonight\",\n    },\n    Expiry {\n        id: \"never\",\n        label: \"Never\",\n        until: \"\",\n    },\n];\n\nconst DOT: &str = \"size-2 shrink-0 rounded-full\";\n\nconst FACE_DOT: &str = \"ring-card absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 transition-colors duration-150\";\n\nfn status_of(id: &str) -> &'static Status {\n    let found = STATUSES.iter().find(|status| status.id == id);\n    found.unwrap_or(&STATUSES[0])\n}\n\nfn expiry_of(id: &str) -> &'static Expiry {\n    let found = EXPIRIES.iter().find(|expiry| expiry.id == id);\n    found.unwrap_or(&EXPIRIES[3])\n}\n\nfn hint_of(status_id: &str, expiry_id: &str) -> String {\n    let status = status_of(status_id);\n    let expiry = expiry_of(expiry_id);\n    let has_end = !expiry.until.is_empty();\n    let is_default = status.id == STATUSES[0].id;\n    let shows_end = has_end && !is_default;\n    if !shows_end {\n        return status.label.to_string();\n    }\n    format!(\"{} {}\", status.label, expiry.until)\n}\n\n#[component]\npub fn UserMenu02() -> Element {\n    let mut status = use_signal(|| \"meeting\".to_string());\n    let mut expiry = use_signal(|| \"hour\".to_string());\n    let hint = hint_of(&status(), &expiry());\n    let is_default = status() == STATUSES[0].id;\n    let face_dot = cn(&[FACE_DOT, status_of(&status()).dot]);\n    rsx! {\n        FaceStage {\n            DropdownMenu {\n                DropdownMenuTrigger { class: FACE_TRIGGER,\n                    Face { name: \"Ilan Brook\", hint: hint.clone(),\n                        span { class: face_dot }\n                    }\n                    ChevronsUpDownIcon { class: FACE_CHEVRON }\n                }\n                DropdownMenuContent { class: \"w-61\",\n                    DropdownMenuLabel { \"Status\" }\n                    DropdownMenuRadioGroup { value: status(), on_value_change: move |next: String| status.set(next),\n                        for option in STATUSES.iter() {\n                            DropdownMenuRadioItem { key: \"{option.id}\", value: option.id,\n                                span { class: cn(&[DOT, option.dot]) }\n                                \"{option.label}\"\n                            }\n                        }\n                    }\n                    DropdownMenuSeparator {}\n                    DropdownMenuSub {\n                        DropdownMenuSubTrigger { disabled: is_default,\n                            TimerIcon {}\n                            \"Clear it\"\n                        }\n                        DropdownMenuSubContent { class: \"w-48\",\n                            DropdownMenuRadioGroup { value: expiry(), on_value_change: move |next: String| expiry.set(next),\n                                for option in EXPIRIES.iter() {\n                                    DropdownMenuRadioItem { key: \"{option.id}\", value: option.id, \"{option.label}\" }\n                                }\n                            }\n                        }\n                    }\n                    DropdownMenuItem {\n                        disabled: is_default,\n                        onclick: move |_| status.set(STATUSES[0].id.to_string()),\n                        XIcon {}\n                        \"Clear now\"\n                    }\n                }\n            }\n            LiveRegion { message: hint }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

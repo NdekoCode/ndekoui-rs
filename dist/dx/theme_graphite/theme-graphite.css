@@ -30,6 +30,8 @@
   --chart-3: hsl(0 0% 54%);
   --chart-4: hsl(0 0% 72%);
   --chart-5: hsl(0 0% 86%);
+  --series-1: #6366f1;
+  --series-2: #eb6834;
 }
 
 .dark {
@@ -64,4 +66,6 @@
   --chart-3: hsl(0 0% 56%);
   --chart-4: hsl(0 0% 40%);
   --chart-5: hsl(0 0% 26%);
+  --series-1: #7177f4;
+  --series-2: #e8692f;
 }

@@ -1,0 +1,30 @@
+{
+  "name": "address-text",
+  "type": "registry:ui",
+  "title": "Address text",
+  "description": "A long address shortened in the middle, with a copy button and the full text on focus.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/copy-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/address_text.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/address_text.rs",
+      "sha256": "1514f633c2cdb09dc9897cd67197cdcd552441a660ce46cac5d51cf1ea56a3bf",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::ui::copy_button::CopyButton;\n\nconst ADDRESS: &str = \"inline-flex max-w-full min-w-0 items-center gap-1\";\n\nconst VALUE: &str = \"group/value focus-visible:ring-ring/25 min-w-0 rounded-sm px-1 font-mono text-[13px] break-all outline-none focus-visible:ring-[3px]\";\n\nconst SHORT: &str = \"whitespace-nowrap group-focus/value:hidden\";\n\nconst FULL: &str = \"hidden group-focus/value:inline\";\n\nconst HEAD: usize = 8;\n\nconst TAIL: usize = 6;\n\npub fn short_address_of(address: &str) -> String {\n    let characters: Vec<char> = address.chars().collect();\n    let count = characters.len();\n    let shortest = HEAD + TAIL + 1;\n    if count <= shortest {\n        return address.to_string();\n    }\n    let tail_start = count - TAIL;\n    let head: String = characters[..HEAD].iter().collect();\n    let tail: String = characters[tail_start..].iter().collect();\n    format!(\"{head}…{tail}\")\n}\n\n#[component]\npub fn AddressText(\n    #[prop(into)] value: Signal<String>,\n    #[prop(into, default = \"Copy address\".into())] copy_label: Signal<String>,\n    #[prop(default = true)] is_copyable: bool,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_classes = class.get().unwrap_or_default();\n        cn(&[ADDRESS, &caller_classes])\n    };\n    let short = move || short_address_of(&value.get());\n    let full = move || value.get();\n    let copy_button = is_copyable.then(|| view! { <CopyButton text=value label=copy_label /> });\n    view! {\n        <span data-slot=\"address-text\" class=classes>\n            <span tabindex=\"0\" class=VALUE>\n                <span class=\"sr-only\">{full}</span>\n                <span aria-hidden=\"true\" class=SHORT>\n                    {short}\n                </span>\n                <span aria-hidden=\"true\" class=FULL>\n                    {full}\n                </span>\n            </span>\n            {copy_button}\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

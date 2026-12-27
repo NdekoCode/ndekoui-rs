@@ -1,0 +1,54 @@
+{
+  "name": "auth-kit-06",
+  "type": "registry:component",
+  "title": "Passkey creation",
+  "description": "Explains a passkey, waits for the device, then shows the created key or what stopped it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/auth_kit/auth_kit_06.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_06.rs",
+      "sha256": "b0b7be478a33f10ca77a3a4c6c0c98971824d02e15d9f3452556b5c332819a81",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{FingerprintIcon, Icon, IconProps, LockIcon, MonitorSmartphoneIcon};\n\nuse crate::components::auth_kit::parts::done_step::DoneStep;\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::auth_kit::parts::timing::use_after;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, AuthMark, StepSwap};\nuse crate::components::ui::button::{Button, ButtonSize};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst DEVICE_MS: u64 = 3200;\n\nconst FACT_TILE: &str = \"bg-foreground/[0.05] text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md [&>svg]:size-4\";\n\nconst RING: &str =\n    \"border-primary/40 absolute inset-0 animate-ping rounded-full border motion-reduce:hidden\";\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Step {\n    Intro,\n    Waiting,\n    Created,\n    Failed,\n}\n\nstruct Fact {\n    icon: Icon,\n    title: &'static str,\n    detail: &'static str,\n}\n\nconst FACTS: [Fact; 3] = [\n    Fact {\n        icon: FingerprintIcon,\n        title: \"Unlock like your phone\",\n        detail: \"Your face, your fingerprint or the screen lock.\",\n    },\n    Fact {\n        icon: LockIcon,\n        title: \"Nothing to type or leak\",\n        detail: \"The key stays on your device. We keep only its public half.\",\n    },\n    Fact {\n        icon: MonitorSmartphoneIcon,\n        title: \"Follows your devices\",\n        detail: \"Your password manager can carry it to the next one.\",\n    },\n];\n\nfn key_of(step: Step) -> &'static str {\n    match step {\n        Step::Intro => \"intro\",\n        Step::Waiting => \"waiting\",\n        Step::Created => \"created\",\n        Step::Failed => \"failed\",\n    }\n}\n\n#[component]\nfn FactRow(index: usize) -> Element {\n    let fact = &FACTS[index];\n    let glyph = (fact.icon)(IconProps::default());\n    rsx! {\n        li { class: \"flex items-start gap-3\",\n            span { \"aria-hidden\": \"true\", class: FACT_TILE, {glyph} }\n            span { class: \"flex min-w-0 flex-col\",\n                span { class: \"text-[13px] font-medium\", \"{fact.title}\" }\n                span { class: \"text-muted-foreground text-xs text-pretty\", \"{fact.detail}\" }\n            }\n        }\n    }\n}\n\n#[component]\npub fn AuthKit06() -> Element {\n    let mut step = use_signal(|| Step::Intro);\n    use_after(\n        move || step() == Step::Waiting,\n        DEVICE_MS,\n        move || step.set(Step::Created),\n    );\n    let ask_device = move |_: MouseEvent| step.set(Step::Waiting);\n    let cancel = move |_: ()| step.set(Step::Failed);\n    let go_back = move |_: ()| step.set(Step::Intro);\n\n    let current = step();\n    let shown_step = match current {\n        Step::Intro => rsx! {\n            AuthHead {\n                mark: rsx! {\n                    AuthMark {\n                        FingerprintIcon {}\n                    }\n                },\n                title: \"Sign in without a password\",\n                \"A passkey replaces it on this device.\"\n            }\n            ul { class: \"flex flex-col gap-4\",\n                for index in 0..FACTS.len() {\n                    FactRow { key: \"{index}\", index }\n                }\n            }\n            Button {\n                r#type: \"button\",\n                size: ButtonSize::Lg,\n                class: \"w-full\",\n                onclick: ask_device,\n                \"Create a passkey\"\n            }\n        },\n        Step::Waiting => rsx! {\n            div { role: \"status\",\n                AuthHead {\n                    mark: rsx! {\n                        span { class: \"relative flex size-14 items-center justify-center\",\n                            span { \"aria-hidden\": \"true\", class: RING }\n                            FingerprintIcon { class: \"text-primary-ink size-8\" }\n                        }\n                    },\n                    title: \"Waiting for your device\",\n                    \"Follow the prompt from your browser, then unlock as usual.\"\n                }\n            }\n            StepAction { on_action: cancel, \"Cancel\" }\n        },\n        Step::Created => rsx! {\n            DoneStep {\n                title: \"Passkey created\",\n                action: \"Create another passkey\",\n                on_action: go_back,\n                \"Next time, choose your account and unlock this device.\"\n            }\n        },\n        Step::Failed => rsx! {\n            div { role: \"alert\",\n                AuthHead {\n                    mark: rsx! {\n                        StatusOrb { tone: StatusOrbTone::Error }\n                    },\n                    title: \"No passkey was created\",\n                    \"The prompt was closed before it finished. Nothing changed on your account.\"\n                }\n            }\n            div { class: \"flex flex-col gap-2\",\n                Button {\n                    r#type: \"button\",\n                    size: ButtonSize::Lg,\n                    class: \"w-full\",\n                    onclick: ask_device,\n                    \"Try again\"\n                }\n                StepAction { is_quiet: true, on_action: go_back, \"Not now\" }\n            }\n        },\n    };\n\n    rsx! {\n        AuthCard {\n            StepSwap { step_key: key_of(current), {shown_step} }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/done_step.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/done_step.rs",
+      "sha256": "84744684d3bdba93961f2bd899034aa71c71053a5793dc2a7c53452332b5b196",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::auth_card::AuthHead;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n#[component]\npub fn DoneStep(\n    #[props(into)] title: String,\n    #[props(into)] action: String,\n    on_action: EventHandler<()>,\n    children: Element,\n) -> Element {\n    rsx! {\n        div { role: \"status\",\n            AuthHead {\n                mark: rsx! {\n                    StatusOrb { tone: StatusOrbTone::Success }\n                },\n                title,\n                {children}\n            }\n        }\n        Button {\n            r#type: \"button\",\n            variant: ButtonVariant::Outline,\n            size: ButtonSize::Lg,\n            class: \"w-full\",\n            onclick: move |_| on_action.call(()),\n            \"{action}\"\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/step_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/step_action.rs",
+      "sha256": "aa7d2b4506d1cf2173c5aaf97d4b1c82b47fa63912a6faf9a5854beb3f9af6c4",
+      "content": "use dioxus::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn variant_of(is_quiet: bool) -> ButtonVariant {\n    if is_quiet {\n        return ButtonVariant::Ghost;\n    }\n    ButtonVariant::Outline\n}\n\n#[component]\npub fn StepAction(\n    #[props(default)] is_quiet: bool,\n    #[props(default)] disabled: bool,\n    on_action: EventHandler<()>,\n    children: Element,\n) -> Element {\n    rsx! {\n        Button {\n            r#type: \"button\",\n            variant: variant_of(is_quiet),\n            size: ButtonSize::Lg,\n            disabled,\n            class: \"w-full\",\n            onclick: move |_| on_action.call(()),\n            {children}\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "f1e020e379562e5c52fa6e4b6c20eadbb1064a49cf8f69084cdf6381c552fe8b",
+      "content": "use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl FnMut() + Copy + 'static,\n) {\n    use_cleanup_effect(move || {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "user-menu-12",
+  "type": "registry:component",
+  "title": "Presence and focus",
+  "description": "Choose how others see you and start a timed focus.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/segments.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_12.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_12.rs",
+      "sha256": "2dcd19ac06ccd5ce342a296f41935f559f8f03f6e0027edfb987b433a6d601ef",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::icons::ChevronsUpDownIcon;\nuse ndekoui_dioxus::position::Align;\n\nuse crate::components::ui::auth_card::{clock_of, use_countdown};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::popover::{Popover, PopoverContent, PopoverTrigger};\nuse crate::components::ui::segments::{Segment, Segments};\nuse crate::components::ui::switch::Switch;\nuse crate::components::user_menu::parts::face::{FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Presence {\n    Online,\n    Away,\n    Hidden,\n}\n\nimpl Presence {\n    fn parse(value: &str) -> Self {\n        match value {\n            \"away\" => Self::Away,\n            \"hidden\" => Self::Hidden,\n            _ => Self::Online,\n        }\n    }\n\n    fn value(self) -> &'static str {\n        match self {\n            Self::Online => \"online\",\n            Self::Away => \"away\",\n            Self::Hidden => \"hidden\",\n        }\n    }\n\n    fn label(self) -> &'static str {\n        match self {\n            Self::Online => \"Online\",\n            Self::Away => \"Away\",\n            Self::Hidden => \"Shown as offline\",\n        }\n    }\n\n    fn dot(self) -> &'static str {\n        match self {\n            Self::Online => \"bg-success\",\n            Self::Away => \"bg-warning\",\n            Self::Hidden => \"bg-muted-foreground/60\",\n        }\n    }\n}\n\nfn presence_segments() -> Vec<Segment> {\n    vec![\n        Segment::new(\"online\", \"Online\"),\n        Segment::new(\"away\", \"Away\"),\n        Segment::new(\"hidden\", \"Hidden\"),\n    ]\n}\n\nfn length_segments() -> Vec<Segment> {\n    vec![\n        Segment::new(\"25\", \"25 min\"),\n        Segment::new(\"50\", \"50 min\"),\n        Segment::new(\"90\", \"90 min\"),\n    ]\n}\n\nfn seconds_of(length: &str) -> u32 {\n    let minutes: u32 = length.parse().unwrap_or(25);\n    minutes * 60\n}\n\nfn hint_of(presence: Presence, seconds_left: u32) -> String {\n    if seconds_left > 0 {\n        let clock = clock_of(seconds_left);\n        return format!(\"Focusing, {clock} left\");\n    }\n    presence.label().to_string()\n}\n\nfn dot_of(presence: Presence, is_focusing: bool) -> &'static str {\n    if is_focusing {\n        return \"bg-info\";\n    }\n    presence.dot()\n}\n\nconst FACE_DOT: &str = \"ring-card absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 transition-colors duration-150\";\n\nconst SECTION: &str = \"flex flex-col gap-2\";\n\nconst HEADING: &str = \"text-muted-foreground text-xs font-medium\";\n\n#[component]\npub fn UserMenu12() -> Element {\n    let mut presence = use_signal(|| Presence::Online);\n    let mut length = use_signal(|| \"25\".to_string());\n    let mut is_muted = use_signal(|| true);\n    let mut seconds_left = use_countdown();\n    let is_focusing = seconds_left() > 0;\n    let hint = hint_of(presence(), seconds_left());\n    let face_dot = cn(&[FACE_DOT, dot_of(presence(), is_focusing)]);\n    rsx! {\n        FaceStage {\n            Popover {\n                PopoverTrigger { class: FACE_TRIGGER,\n                    Face { name: \"Tove Amsel\", hint,\n                        span { class: face_dot }\n                    }\n                    ChevronsUpDownIcon { class: FACE_CHEVRON }\n                }\n                PopoverContent { align: Align::Start, class: \"flex w-72 flex-col gap-4 p-3\",\n                    div { class: SECTION,\n                        p { class: HEADING, \"Presence\" }\n                        Segments {\n                            label: \"Presence\",\n                            value: presence().value(),\n                            segments: presence_segments(),\n                            class: \"w-full\",\n                            item_class: \"flex-1\",\n                            on_value_change: move |value: String| presence.set(Presence::parse(&value)),\n                        }\n                    }\n                    div { class: SECTION,\n                        p { class: HEADING, \"Focus\" }\n                        if is_focusing {\n                            div { class: \"bg-info/10 flex items-center justify-between gap-3 rounded-lg p-3\",\n                                span { class: \"text-info-foreground text-lg font-semibold tabular-nums\", \"{clock_of(seconds_left())}\" }\n                                Button {\n                                    variant: ButtonVariant::Outline,\n                                    onclick: move |_| seconds_left.set(0),\n                                    \"End focus\"\n                                }\n                            }\n                        } else {\n                            Segments {\n                                label: \"Length of the focus\",\n                                value: length(),\n                                segments: length_segments(),\n                                class: \"w-full\",\n                                item_class: \"flex-1\",\n                                on_value_change: move |value: String| length.set(value),\n                            }\n                            Button {\n                                class: \"w-full\",\n                                onclick: move |_| seconds_left.set(seconds_of(&length())),\n                                \"Start focus\"\n                            }\n                        }\n                    }\n                    label { class: \"flex items-center justify-between gap-3 text-[13px]\",\n                        \"Hold notifications while I focus\"\n                        Switch { checked: is_muted(), on_checked_change: move |next: bool| is_muted.set(next) }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

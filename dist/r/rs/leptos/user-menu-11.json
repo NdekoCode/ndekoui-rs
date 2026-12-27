@@ -1,0 +1,32 @@
+{
+  "name": "user-menu-11",
+  "type": "registry:component",
+  "title": "Mobile sheet",
+  "description": "On a phone the avatar opens a sheet with large rows.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/inline-sheet.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/user_menu/user_menu_11.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_11.rs",
+      "sha256": "f82612b18b2b51e7d6bcedcd007343d734ff38e0b96048c491d335a74fdaf863",
+      "content": "use leptos::ev;\nuse leptos::html::Div;\nuse leptos::prelude::*;\nuse leptos::wasm_bindgen::JsCast;\nuse leptos::web_sys::HtmlElement;\nuse ndekoui_leptos::icons::{BellIcon, CreditCardIcon, Icon, IconProps, LogOutIcon, UserIcon};\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::inline_sheet::{InlineSheet, InlineSheetCloser, InlineSheetSide};\n\nstruct Row {\n    label: &'static str,\n    icon: Icon,\n    done: &'static str,\n}\n\nstatic ROWS: [Row; 4] = [\n    Row {\n        label: \"Profile\",\n        icon: UserIcon,\n        done: \"Your profile would open here\",\n    },\n    Row {\n        label: \"Notifications\",\n        icon: BellIcon,\n        done: \"Your notifications would open here\",\n    },\n    Row {\n        label: \"Billing\",\n        icon: CreditCardIcon,\n        done: \"Billing would open here\",\n    },\n    Row {\n        label: \"Sign out\",\n        icon: LogOutIcon,\n        done: \"You would be signed out here\",\n    },\n];\n\nconst PHONE: &str = \"bg-background hairline-ring ring-border relative flex h-[30rem] w-full min-w-0 max-w-xs flex-col overflow-hidden rounded-2xl\";\n\nconst AVATAR_BUTTON: &str = \"focus-visible:ring-ring/25 relative flex rounded-full outline-none transition-[box-shadow,scale] duration-150 ease-(--ease-out-strong) after:absolute after:-inset-1.5 focus-visible:ring-[3px] active:scale-[0.97] motion-reduce:active:scale-100\";\n\nconst SHEET_ROW: &str = \"active:bg-foreground/5 hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] [&_svg]:text-muted-foreground [&_svg]:size-4.5\";\n\nconst PARCEL: &str = \"bg-card hairline-ring ring-border flex items-center justify-between gap-3 rounded-xl px-3.5 py-3\";\n\nconst PARCELS: [(&str, &str); 3] = [\n    (\"Harbor Freight Co\", \"Out for delivery\"),\n    (\"Pine and Oak\", \"Delivered at 9:12\"),\n    (\"Kestrel Studio\", \"Waiting for pickup\"),\n];\n\nconst SHEET_NAME: &str = \"user-menu-11\";\n\nconst CLOSER: &str = \"[data-sheet-close=\\\"user-menu-11\\\"]\";\n\nconst OPENER: &str = \"[data-user-opener]\";\n\nfn focus_in(phone: NodeRef<Div>, selector: &'static str) {\n    let Some(phone) = phone.get_untracked() else {\n        return;\n    };\n    let Ok(Some(element)) = phone.query_selector(selector) else {\n        return;\n    };\n    let Ok(target) = element.dyn_into::<HtmlElement>() else {\n        return;\n    };\n    let _ = target.focus();\n}\n\nfn focus_later(phone: NodeRef<Div>, selector: &'static str) {\n    request_animation_frame(move || focus_in(phone, selector));\n}\n\n#[component]\npub fn UserMenu11() -> impl IntoView {\n    let phone = NodeRef::<Div>::new();\n    let is_open = RwSignal::new(false);\n    let open = move |_: ev::MouseEvent| {\n        is_open.set(true);\n        focus_later(phone, CLOSER);\n    };\n    let close = Callback::new(move |()| {\n        is_open.set(false);\n        focus_later(phone, OPENER);\n    });\n    let parcels = PARCELS.into_iter().map(|(name, state)| {\n        view! {\n            <li class=PARCEL>\n                <span class=\"truncate text-[13px] font-medium\">{name}</span>\n                <span class=\"text-muted-foreground shrink-0 text-xs\">{state}</span>\n            </li>\n        }\n    });\n    let rows = ROWS.iter().map(move |row| {\n        let press = move |_: ev::MouseEvent| {\n            toast::message(row.done, ToastOptions::new());\n            close.run(());\n        };\n        view! {\n            <button type=\"button\" class=SHEET_ROW on:click=press>\n                {(row.icon)(IconProps::builder().build())}\n                {row.label}\n            </button>\n        }\n    });\n    view! {\n        <div node_ref=phone class=PHONE>\n            <div inert=move || is_open.get() class=\"flex flex-1 flex-col gap-3 p-4\">\n                <div class=\"flex items-center justify-between gap-3\">\n                    <h2 class=\"text-lg font-semibold\">\"Parcels\"</h2>\n                    <button\n                        type=\"button\"\n                        data-user-opener=\"\"\n                        class=AVATAR_BUTTON\n                        aria-label=\"Account of Ilan Brook\"\n                        aria-haspopup=\"dialog\"\n                        aria-expanded=move || is_open.get().to_string()\n                        on:click=open\n                    >\n                        <Avatar seed=\"Ilan Brook\" class=\"size-8\" />\n                    </button>\n                </div>\n                <ul class=\"flex flex-col gap-2\">{parcels.collect_view()}</ul>\n            </div>\n            <InlineSheet\n                side=InlineSheetSide::Bottom\n                is_open=is_open\n                on_close=close\n                label=\"Your account\"\n                close_label=\"Close your account\"\n                closer=InlineSheetCloser::Grip\n                name=SHEET_NAME\n                panel_class=\"px-2 pb-2\"\n            >\n                <div class=\"flex items-center gap-3 px-3 pb-3\">\n                    <Avatar seed=\"Ilan Brook\" class=\"size-10\" />\n                    <div class=\"min-w-0\">\n                        <p class=\"truncate text-sm font-medium\">\"Ilan Brook\"</p>\n                        <p class=\"text-muted-foreground truncate text-xs\">\"ilan@halden.example\"</p>\n                    </div>\n                </div>\n                {rows.collect_view()}\n            </InlineSheet>\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

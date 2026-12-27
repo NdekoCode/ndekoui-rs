@@ -1,0 +1,39 @@
+{
+  "name": "user-menu-01",
+  "type": "registry:component",
+  "title": "Name and plan",
+  "description": "An account button with the name and the plan, and the usual menu behind it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_01.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_01.rs",
+      "sha256": "7f17e14b2450bab05c4aa22eb3e0e68b7ab6815757d6b9ad885712bc96e58cbc",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{\n    ChevronsUpDownIcon, LifeBuoyIcon, LogOutIcon, SettingsIcon, UserIcon, UserRoundPlusIcon,\n};\n\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,\n    DropdownMenuTrigger,\n};\nuse crate::components::user_menu::parts::face::{\n    FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage, notice,\n};\n\n#[component]\npub fn UserMenu01() -> Element {\n    rsx! {\n        FaceStage {\n            DropdownMenu {\n                DropdownMenuTrigger { class: FACE_TRIGGER,\n                    Face { name: \"Naomi Adler\", hint: \"Business plan\" }\n                    ChevronsUpDownIcon { class: FACE_CHEVRON }\n                }\n                DropdownMenuContent { class: \"w-61\",\n                    DropdownMenuLabel { class: \"truncate\", \"naomi@halden.example\" }\n                    DropdownMenuItem { onclick: notice(\"Your profile would open here\"),\n                        UserIcon {}\n                        \"Profile\"\n                    }\n                    DropdownMenuItem { onclick: notice(\"The preferences would open here\"),\n                        SettingsIcon {}\n                        \"Preferences\"\n                    }\n                    DropdownMenuItem { onclick: notice(\"The invitation form would open here\"),\n                        UserRoundPlusIcon {}\n                        \"Invite a colleague\"\n                    }\n                    DropdownMenuSeparator {}\n                    DropdownMenuItem { onclick: notice(\"The help center would open here\"),\n                        LifeBuoyIcon {}\n                        \"Help center\"\n                    }\n                    DropdownMenuItem { onclick: notice(\"You would be signed out here\"),\n                        LogOutIcon {}\n                        \"Sign out\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

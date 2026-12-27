@@ -1,0 +1,40 @@
+{
+  "name": "user-menu-06",
+  "type": "registry:component",
+  "title": "Opens to the side",
+  "description": "The account row of a sidebar footer, whose menu opens beside it.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/use-is-narrow.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_06.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_06.rs",
+      "sha256": "044f47852d3ea1afbc591b1ffd6de615b51d6560c8ec9f3ca9945ab82a4d910e",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{\n    ChartBarIcon, CreditCardIcon, EllipsisIcon, Icon, IconProps, InboxIcon, LogOutIcon,\n    PackageIcon, SlidersIcon, UserIcon, UsersIcon,\n};\nuse ndekoui_dioxus::position::{Align, Side};\n\nuse crate::components::hooks::use_is_narrow::use_is_narrow;\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::user_menu::parts::face::{FACE_CHEVRON, FACE_TRIGGER, Face, notice};\n\nstruct Row {\n    label: &'static str,\n    icon: Icon,\n}\n\nstatic ROWS: [Row; 4] = [\n    Row {\n        label: \"Inbox\",\n        icon: InboxIcon,\n    },\n    Row {\n        label: \"Orders\",\n        icon: PackageIcon,\n    },\n    Row {\n        label: \"Customers\",\n        icon: UsersIcon,\n    },\n    Row {\n        label: \"Reports\",\n        icon: ChartBarIcon,\n    },\n];\n\nconst PANEL: &str = \"bg-sidebar hairline-ring ring-border flex h-96 w-full min-w-0 max-w-60 flex-col rounded-xl p-2\";\n\nconst NAV_ROW: &str = \"hover:bg-foreground/5 focus-visible:ring-ring/25 aria-[current=page]:bg-foreground/[0.07] flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-[3px] [&_svg]:text-muted-foreground [&_svg]:size-4\";\n\nfn aria_current_of(is_current: bool) -> Option<&'static str> {\n    if is_current {\n        return Some(\"page\");\n    }\n    None\n}\n\nconst ROOM_REM: f64 = 43.0;\n\nfn menu_side_of(is_narrow: bool) -> Side {\n    if is_narrow {\n        return Side::Top;\n    }\n    Side::Right\n}\n\n#[component]\npub fn UserMenu06() -> Element {\n    let mut current = use_signal(|| ROWS[1].label);\n    let room = use_is_narrow(ROOM_REM);\n    let side = menu_side_of(room.is_narrow());\n    rsx! {\n        div {\n            \"data-ndekoui-narrow\": room.mark(),\n            onmounted: move |event| room.on_mounted(event),\n            class: \"flex w-full justify-center\",\n            div { class: PANEL,\n                nav { aria_label: \"Halden\", class: \"flex flex-1 flex-col gap-px\",\n                    for row in ROWS.iter() {\n                        button {\n                            key: \"{row.label}\",\n                            r#type: \"button\",\n                            class: NAV_ROW,\n                            aria_current: aria_current_of(current() == row.label),\n                            onclick: move |_| current.set(row.label),\n                            {(row.icon)(IconProps::default())}\n                            \"{row.label}\"\n                        }\n                    }\n                }\n                DropdownMenu {\n                    DropdownMenuTrigger { class: FACE_TRIGGER,\n                        Face { name: \"Ilan Brook\", hint: \"ilan@halden.example\" }\n                        EllipsisIcon { class: FACE_CHEVRON }\n                    }\n                    DropdownMenuContent { side, align: Align::End, side_offset: 14.0, class: \"w-52\",\n                        DropdownMenuItem { onclick: notice(\"Your profile would open here\"),\n                            UserIcon {}\n                            \"Profile\"\n                        }\n                        DropdownMenuItem { onclick: notice(\"Billing would open here\"),\n                            CreditCardIcon {}\n                            \"Billing\"\n                        }\n                        DropdownMenuItem { onclick: notice(\"The preferences would open here\"),\n                            SlidersIcon {}\n                            \"Preferences\"\n                        }\n                        DropdownMenuSeparator {}\n                        DropdownMenuItem { onclick: notice(\"You would be signed out here\"),\n                            LogOutIcon {}\n                            \"Sign out\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

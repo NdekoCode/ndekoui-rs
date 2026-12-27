@@ -1,0 +1,40 @@
+{
+  "name": "user-menu-04",
+  "type": "registry:component",
+  "title": "Several accounts",
+  "description": "Move between accounts on one computer and see what waits in each.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_04.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_04.rs",
+      "sha256": "b8bd8037b099488c33019b6da51a2d98ce9c09ae4f6005ff946119a3ea80cc8a",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};\nuse ndekoui_dioxus::icons::{ChevronsUpDownIcon, LoaderCircleIcon, LogOutIcon, PlusIcon};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,\n    DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::ui::live_region::LiveRegion;\nuse crate::components::user_menu::parts::face::{\n    FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage, notice,\n};\n\nstruct Account {\n    mail: &'static str,\n    name: &'static str,\n    place: &'static str,\n    waiting: u32,\n}\n\nstatic ACCOUNTS: [Account; 3] = [\n    Account {\n        mail: \"naomi@halden.example\",\n        name: \"Naomi Adler\",\n        place: \"Halden\",\n        waiting: 0,\n    },\n    Account {\n        mail: \"orders@harbor.example\",\n        name: \"Harbor Orders\",\n        place: \"Harbor Freight Co\",\n        waiting: 7,\n    },\n    Account {\n        mail: \"naomi@post.example\",\n        name: \"Naomi A.\",\n        place: \"Personal\",\n        waiting: 1,\n    },\n];\n\nconst SWITCH_MS: u64 = 700;\n\nconst WAITING: &str = \"bg-primary/10 text-primary-ink rounded-full px-1.5 text-[11px] leading-5 font-medium tabular-nums\";\n\nfn account_of(mail: &str) -> &'static Account {\n    let found = ACCOUNTS.iter().find(|account| account.mail == mail);\n    found.unwrap_or(&ACCOUNTS[0])\n}\n\nfn hint_of(account: &Account, is_switching: bool) -> &'static str {\n    if is_switching {\n        return \"Switching account\";\n    }\n    account.place\n}\n\n#[component]\nfn AccountOption(account: &'static str, is_current: bool) -> Element {\n    let account = account_of(account);\n    let has_waiting = account.waiting > 0 && !is_current;\n    rsx! {\n        DropdownMenuRadioItem { value: account.mail, close_on_click: true, class: \"h-11\",\n            Avatar { seed: account.name, class: \"size-7\" }\n            span { class: \"flex min-w-0 flex-1 flex-col\",\n                span { class: \"truncate font-medium\", \"{account.name}\" }\n                span { class: \"text-muted-foreground truncate text-xs\", \"{account.mail}\" }\n            }\n            if has_waiting {\n                span { class: WAITING,\n                    \"{account.waiting}\"\n                    span { class: \"sr-only\", \" waiting\" }\n                }\n            }\n        }\n    }\n}\n\n#[component]\npub fn UserMenu04() -> Element {\n    let mut current = use_signal(|| ACCOUNTS[0].mail.to_string());\n    let mut is_switching = use_signal(|| false);\n    use_cleanup_effect(move || {\n        if !is_switching() {\n            return;\n        }\n        let timer = start_timeout(move || is_switching.set(false), SWITCH_MS);\n        on_cleanup(move || timer.clear());\n    });\n    let account = account_of(&current());\n    let choose = move |mail: String| {\n        current.set(mail);\n        is_switching.set(true);\n    };\n    rsx! {\n        FaceStage {\n            DropdownMenu {\n                DropdownMenuTrigger { class: FACE_TRIGGER, disabled: is_switching(),\n                    Face { name: account.name, hint: hint_of(account, is_switching()) }\n                    if is_switching() {\n                        LoaderCircleIcon { class: \"text-muted-foreground size-3.5 shrink-0 animate-spin\" }\n                    } else {\n                        ChevronsUpDownIcon { class: FACE_CHEVRON }\n                    }\n                }\n                DropdownMenuContent { class: \"w-72\",\n                    DropdownMenuLabel { \"Accounts on this computer\" }\n                    DropdownMenuRadioGroup { value: current(), on_value_change: choose,\n                        for option in ACCOUNTS.iter() {\n                            AccountOption {\n                                key: \"{option.mail}\",\n                                account: option.mail,\n                                is_current: option.mail == account.mail,\n                            }\n                        }\n                    }\n                    DropdownMenuSeparator {}\n                    DropdownMenuItem { onclick: notice(\"The sign in screen would open here\"),\n                        PlusIcon {}\n                        \"Add an account\"\n                    }\n                    DropdownMenuItem { onclick: notice(\"Every account would be signed out here\"),\n                        LogOutIcon {}\n                        \"Sign out of all accounts\"\n                    }\n                }\n            }\n            LiveRegion { message: \"Signed in as {account.name}\" }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

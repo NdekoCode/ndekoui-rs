@@ -1,0 +1,219 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::icons::SmileIcon;
+
+use crate::components::avatar::Avatar;
+use crate::components::popover::{
+    Align, OpenChangeReason, Popover, PopoverContent, PopoverTrigger, Side,
+};
+
+use self::parts::emojis::{name_of, without_tone};
+use self::parts::picker::PickerMemory;
+use self::parts::picker::{EmojiPicker, use_picker_memory};
+
+const YOU: &str = "You";
+
+const CARD: &str = "bg-card hairline-ring ring-border flex w-full min-w-0 max-w-lg flex-col gap-1 rounded-xl p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+
+const MESSAGE: &str = "group/message hover:bg-foreground/[0.025] relative flex gap-3 rounded-lg p-2 transition-colors duration-150";
+
+const TOOLS: &str = "text-muted-foreground hover:text-foreground surface-raised focus-visible:ring-ring/40 absolute -top-2 right-2 flex size-7 cursor-pointer items-center justify-center rounded-full opacity-0 outline-none transition-opacity duration-150 group-focus-within/message:opacity-100 group-hover/message:opacity-100 focus-visible:ring-[3px] data-popup-open:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-4";
+
+const CHIP: &str = "bg-foreground/[0.05] hover:bg-foreground/[0.08] focus-visible:ring-ring/40 aria-pressed:bg-primary/12 aria-pressed:text-primary-ink flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs tabular-nums outline-none transition-[background-color,color,opacity,scale] duration-200 ease-(--ease-out-strong) focus-visible:ring-[3px] active:scale-95 starting:scale-80 starting:opacity-0 motion-reduce:transition-colors";
+
+const WHO: &str = "text-muted-foreground hover:text-foreground focus-visible:ring-ring/40 h-7 cursor-pointer rounded-md px-1.5 text-xs outline-none transition-colors duration-150 focus-visible:ring-[3px]";
+
+#[derive(Clone, Debug, PartialEq)]
+struct Reaction {
+    glyph: String,
+    people: Vec<&'static str>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Message {
+    author: &'static str,
+    time: &'static str,
+    text: &'static str,
+    reactions: Vec<Reaction>,
+}
+
+fn reaction(glyph: &str, people: &[&'static str]) -> Reaction {
+    Reaction {
+        glyph: glyph.to_string(),
+        people: people.to_vec(),
+    }
+}
+
+fn first_messages() -> Vec<Message> {
+    vec![
+        Message {
+            author: "Ines Varga",
+            time: "09:12",
+            text: "The new crates fit the van in one row. We can load twelve orders instead of eight.",
+            reactions: vec![
+                reaction("🎉", &["Milo Brandt", "Suri Okafor", "Tove Lindahl"]),
+                reaction("👀", &["Suri Okafor"]),
+            ],
+        },
+        Message {
+            author: "Milo Brandt",
+            time: "09:15",
+            text: "I will take the first run to the coast on Thursday.",
+            reactions: vec![reaction("👍", &["Ines Varga"])],
+        },
+        Message {
+            author: "Suri Okafor",
+            time: "09:21",
+            text: "Can someone check the straps before then?",
+            reactions: Vec::new(),
+        },
+    ]
+}
+
+fn toggle_person(message: &mut Message, glyph: &str) {
+    let base = without_tone(glyph);
+    let mut known = message.reactions.iter_mut();
+    let found = known.find(|reaction| without_tone(&reaction.glyph) == base);
+    let Some(found) = found else {
+        message.reactions.push(reaction(glyph, &[YOU]));
+        return;
+    };
+    if found.people.contains(&YOU) {
+        found.people.retain(|person| *person != YOU);
+    } else {
+        found.people.push(YOU);
+    }
+    message
+        .reactions
+        .retain(|reaction| !reaction.people.is_empty());
+}
+
+fn is_yours(reaction: &Reaction) -> bool {
+    reaction.people.contains(&YOU)
+}
+
+fn chip_label_of(reaction: &Reaction) -> String {
+    let name = name_of(&reaction.glyph);
+    let people = reaction.people.join(", ");
+    format!("{name}: {people}")
+}
+
+fn people_in(message: &Message) -> Vec<(&'static str, String)> {
+    let mut people: Vec<(&'static str, String)> = Vec::new();
+    for reaction in &message.reactions {
+        for person in &reaction.people {
+            let known = people.iter_mut().find(|(name, _)| name == person);
+            match known {
+                Some((_, glyphs)) => glyphs.push_str(&reaction.glyph),
+                None => people.push((*person, reaction.glyph.clone())),
+            }
+        }
+    }
+    people
+}
+
+#[component]
+fn AddReaction(
+    memory: PickerMemory,
+    author: &'static str,
+    on_pick: EventHandler<String>,
+) -> Element {
+    let mut is_open = use_signal(|| false);
+    rsx! {
+        Popover {
+            open: is_open(),
+            on_open_change: move |(open, _): (bool, OpenChangeReason)| is_open.set(open),
+            PopoverTrigger { class: TOOLS, aria_label: "React to {author}", SmileIcon {} }
+            PopoverContent { side: Side::Top, align: Align::End, class: "w-auto max-w-none overflow-hidden p-0",
+                EmojiPicker {
+                    memory,
+                    on_pick: move |glyph: String| {
+                        is_open.set(false);
+                        on_pick.call(glyph);
+                    },
+                }
+            }
+        }
+    }
+}
+
+fn who_view(message: &Message) -> Element {
+    let people = people_in(message);
+    rsx! {
+        Popover {
+            PopoverTrigger { class: WHO, "Who reacted" }
+            PopoverContent { side: Side::Top, align: Align::Start, class: "w-56 p-2",
+                ul { aria_label: "People who reacted", class: "flex flex-col",
+                    for (name, glyphs) in people {
+                        li { key: "{name}", class: "flex h-8 items-center gap-2 px-1 text-[13px]",
+                            Avatar { seed: name, class: "size-5" }
+                            span { class: "min-w-0 flex-1 truncate", "{name}" }
+                            span { class: "text-base leading-none", "{glyphs}" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn message_view(
+    index: usize,
+    message: &Message,
+    memory: PickerMemory,
+    mut messages: Signal<Vec<Message>>,
+) -> Element {
+    let has_reactions = !message.reactions.is_empty();
+    rsx! {
+        li { key: "{index}", class: MESSAGE,
+            Avatar { seed: message.author, class: "mt-0.5 size-8 shrink-0" }
+            div { class: "flex min-w-0 flex-1 flex-col gap-1.5",
+                p { class: "flex items-baseline gap-2",
+                    span { class: "truncate text-[13px] font-medium", "{message.author}" }
+                    span { class: "text-muted-foreground text-xs tabular-nums", "{message.time}" }
+                }
+                p { class: "text-[13px] text-pretty", "{message.text}" }
+                if has_reactions {
+                    div { class: "flex flex-wrap items-center gap-1",
+                        for reaction in message.reactions.clone() {
+                            button {
+                                key: "{reaction.glyph}",
+                                r#type: "button",
+                                aria_pressed: "{is_yours(&reaction)}",
+                                aria_label: chip_label_of(&reaction),
+                                title: chip_label_of(&reaction),
+                                class: CHIP,
+                                onclick: {
+                                    let glyph = reaction.glyph.clone();
+                                    move |_| toggle_person(&mut messages.write()[index], &glyph)
+                                },
+                                span { class: "text-base leading-none", "{reaction.glyph}" }
+                                {reaction.people.len().to_string()}
+                            }
+                        }
+                        {who_view(message)}
+                    }
+                }
+            }
+            AddReaction {
+                memory,
+                author: message.author,
+                on_pick: move |glyph: String| toggle_person(&mut messages.write()[index], &glyph),
+            }
+        }
+    }
+}
+
+#[component]
+pub fn EmojiPicker03() -> Element {
+    let memory = use_picker_memory();
+    let messages = use_signal(first_messages);
+    let drawn = messages();
+    rsx! {
+        ul { aria_label: "Messages", class: CARD,
+            {drawn.iter().enumerate().map(|(index, message)| message_view(index, message, memory, messages))}
+        }
+    }
+}
+
+/// The parts this component shares with others of its category.
+pub mod parts;

@@ -1,0 +1,32 @@
+{
+  "name": "number-field-04",
+  "type": "registry:component",
+  "title": "Stock transfer",
+  "description": "Move items between two stores without going below zero.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/number-field.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/number_field/number_field_04.rs",
+      "type": "registry:component",
+      "target": "src/components/number_field/number_field_04.rs",
+      "sha256": "8841e8bd3d366c6bdddabdd74f365af375abab93a4e1469275bf9bf3c871e1cf",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::ArrowRightIcon;\nuse ndekoui_leptos::toast::{self, ToastAction, ToastOptions};\n\nuse crate::components::ui::button::Button;\nuse crate::components::ui::number_field::NumberField;\n\nconst CARD: &str = \"bg-card hairline-ring ring-border flex w-full min-w-0 max-w-md flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst SIDE: &str = \"bg-foreground/[0.03] min-w-0 flex-1 rounded-lg p-3\";\n\nconst FILL: &str = \"bg-primary block h-full w-full origin-left rounded-full transition-transform duration-200 ease-(--ease-out-strong) motion-reduce:transition-none\";\n\nconst FIRST_STOCK: Stock = Stock {\n    depot: 140,\n    shop: 22,\n};\n\nconst SHOP_LIMIT: u32 = 80;\n\nconst PACK: u32 = 6;\n\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\nstruct Stock {\n    depot: u32,\n    shop: u32,\n}\n\nimpl Stock {\n    fn after(self, count: u32) -> Self {\n        Self {\n            depot: self.depot.saturating_sub(count),\n            shop: self.shop + count,\n        }\n    }\n}\n\nfn problem_of(stock: Stock, count: u32) -> Option<String> {\n    let room = SHOP_LIMIT.saturating_sub(stock.shop);\n    if count > stock.depot {\n        return Some(format!(\"The depot only has {} jars.\", stock.depot));\n    }\n    if count > room {\n        return Some(format!(\"The shop shelf has room for {room} more.\"));\n    }\n    None\n}\n\nfn packs_text_of(count: u32) -> String {\n    let packs = count / PACK;\n    match packs {\n        0 => \"Sent in packs of 6.\".to_string(),\n        1 => \"1 pack of 6.\".to_string(),\n        _ => format!(\"{packs} packs of 6.\"),\n    }\n}\n\nfn next_stock_of(stock: Stock, count: u32) -> Stock {\n    let is_impossible = problem_of(stock, count).is_some();\n    if is_impossible {\n        return stock;\n    }\n    stock.after(count)\n}\n\nfn jars_text_of(count: u32) -> String {\n    format!(\"{count} jars\")\n}\n\nfn fill_style_of(count: u32, limit: u32) -> String {\n    let share = f64::from(count) / f64::from(limit);\n    let share = share.min(1.0);\n    format!(\"transform:scaleX({share})\")\n}\n\n#[component]\nfn StockSide(\n    name: &'static str,\n    #[prop(into)] now: Signal<u32>,\n    #[prop(into)] next: Signal<u32>,\n    limit: u32,\n) -> impl IntoView {\n    view! {\n        <div class=SIDE>\n            <p class=\"text-muted-foreground truncate text-xs\">{name}</p>\n            <p class=\"text-lg font-semibold tabular-nums\">{move || next.get()}</p>\n            <div class=\"bg-foreground/[0.08] my-1.5 h-1 overflow-hidden rounded-full\">\n                <span class=FILL style=move || fill_style_of(next.get(), limit)></span>\n            </div>\n            <p class=\"text-muted-foreground text-xs tabular-nums\">\n                {move || format!(\"Now {} of {limit}\", now.get())}\n            </p>\n        </div>\n    }\n}\n\n#[component]\npub fn NumberField04() -> impl IntoView {\n    let stock = RwSignal::new(FIRST_STOCK);\n    let wanted = RwSignal::new(Some(24.0_f64));\n    let count = Memo::new(move |_| wanted.get().unwrap_or_default() as u32);\n    let problem = Memo::new(move |_| problem_of(stock.get(), count.get()));\n    let is_blocked = Signal::derive(move || {\n        let has_problem = problem.with(Option::is_some);\n        has_problem || count.get() == 0\n    });\n    let next = move || next_stock_of(stock.get(), count.get());\n    let send = move |_: ev::MouseEvent| {\n        let before = stock.get_untracked();\n        let moved = count.get_untracked();\n        stock.set(before.after(moved));\n        wanted.set(Some(0.0));\n        let undo = ToastAction::new(\"Bring them back\", move |_| stock.set(before));\n        let options = ToastOptions::new().action(undo);\n        toast::success(\n            format!(\"{} on the way to the shop\", jars_text_of(moved)),\n            options,\n        );\n    };\n    view! {\n        <section aria-label=\"Move stock\" class=CARD>\n            <h3 class=\"text-sm font-medium\">\"Move plum jam to the shop\"</h3>\n            <div class=\"flex items-center gap-2\">\n                <StockSide\n                    name=\"Depot\"\n                    now=Signal::derive(move || stock.get().depot)\n                    next=Signal::derive(move || next().depot)\n                    limit=FIRST_STOCK.depot\n                />\n                <ArrowRightIcon class=\"text-muted-foreground size-4 shrink-0\" />\n                <StockSide\n                    name=\"Shop on Quay 2\"\n                    now=Signal::derive(move || stock.get().shop)\n                    next=Signal::derive(move || next().shop)\n                    limit=SHOP_LIMIT\n                />\n            </div>\n            <NumberField\n                label=\"Jars to move\"\n                description=MaybeProp::derive(move || Some(packs_text_of(count.get())))\n                error=MaybeProp::derive(move || problem.get())\n                value=MaybeProp::derive(move || Some(wanted.get().unwrap_or_default()))\n                min=0.0\n                step=f64::from(PACK)\n                on_value_change={move |next: Option<f64>| wanted.set(next)}\n            />\n            <Button disabled=is_blocked on_click=send>\n                {move || format!(\"Move {}\", jars_text_of(count.get()))}\n            </Button>\n        </section>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "number-field"
+  ]
+}

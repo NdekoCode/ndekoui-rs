@@ -1,0 +1,32 @@
+{
+  "name": "number-field-04",
+  "type": "registry:component",
+  "title": "Stock transfer",
+  "description": "Move items between two stores without going below zero.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/number-field.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/number_field/number_field_04.rs",
+      "type": "registry:component",
+      "target": "src/components/number_field/number_field_04.rs",
+      "sha256": "09a36c649382757da41a0a77e9789fcce8b4a74f57d09e751b305d8c8b04d520",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::ArrowRightIcon;\nuse ndekoui_dioxus::toast::{self, ToastAction, ToastOptions};\n\nuse crate::components::ui::button::Button;\nuse crate::components::ui::number_field::NumberField;\n\nconst CARD: &str = \"bg-card hairline-ring ring-border flex w-full min-w-0 max-w-md flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst SIDE: &str = \"bg-foreground/[0.03] min-w-0 flex-1 rounded-lg p-3\";\n\nconst FILL: &str = \"bg-primary block h-full w-full origin-left rounded-full transition-transform duration-200 ease-(--ease-out-strong) motion-reduce:transition-none\";\n\nconst FIRST_STOCK: Stock = Stock {\n    depot: 140,\n    shop: 22,\n};\n\nconst SHOP_LIMIT: u32 = 80;\n\nconst PACK: u32 = 6;\n\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\nstruct Stock {\n    depot: u32,\n    shop: u32,\n}\n\nimpl Stock {\n    fn after(self, count: u32) -> Self {\n        Self {\n            depot: self.depot.saturating_sub(count),\n            shop: self.shop + count,\n        }\n    }\n}\n\nfn problem_of(stock: Stock, count: u32) -> Option<String> {\n    let room = SHOP_LIMIT.saturating_sub(stock.shop);\n    if count > stock.depot {\n        return Some(format!(\"The depot only has {} jars.\", stock.depot));\n    }\n    if count > room {\n        return Some(format!(\"The shop shelf has room for {room} more.\"));\n    }\n    None\n}\n\nfn packs_text_of(count: u32) -> String {\n    let packs = count / PACK;\n    match packs {\n        0 => \"Sent in packs of 6.\".to_string(),\n        1 => \"1 pack of 6.\".to_string(),\n        _ => format!(\"{packs} packs of 6.\"),\n    }\n}\n\nfn next_stock_of(stock: Stock, count: u32) -> Stock {\n    let is_impossible = problem_of(stock, count).is_some();\n    if is_impossible {\n        return stock;\n    }\n    stock.after(count)\n}\n\nfn jars_text_of(count: u32) -> String {\n    format!(\"{count} jars\")\n}\n\nfn fill_style_of(count: u32, limit: u32) -> String {\n    let share = f64::from(count) / f64::from(limit);\n    let share = share.min(1.0);\n    format!(\"transform:scaleX({share})\")\n}\n\n#[component]\nfn StockSide(name: &'static str, now: u32, next: u32, limit: u32) -> Element {\n    rsx! {\n        div { class: SIDE,\n            p { class: \"text-muted-foreground truncate text-xs\", \"{name}\" }\n            p { class: \"text-lg font-semibold tabular-nums\", \"{next}\" }\n            div { class: \"bg-foreground/[0.08] my-1.5 h-1 overflow-hidden rounded-full\",\n                span { class: FILL, style: fill_style_of(next, limit) }\n            }\n            p { class: \"text-muted-foreground text-xs tabular-nums\", \"Now {now} of {limit}\" }\n        }\n    }\n}\n\n#[component]\npub fn NumberField04() -> Element {\n    let mut stock = use_signal(|| FIRST_STOCK);\n    let mut wanted = use_signal(|| Some(24.0_f64));\n    let count = wanted().unwrap_or_default() as u32;\n    let problem = problem_of(stock(), count);\n    let is_blocked = problem.is_some() || count == 0;\n    let next = next_stock_of(stock(), count);\n    let send = move |_: MouseEvent| {\n        let before = stock();\n        stock.set(before.after(count));\n        wanted.set(Some(0.0));\n        let undo = ToastAction::new(\"Bring them back\", move |_| {\n            let mut stock = stock;\n            stock.set(before);\n        });\n        let options = ToastOptions::new().action(undo);\n        toast::success(\n            format!(\"{} on the way to the shop\", jars_text_of(count)),\n            options,\n        );\n    };\n    rsx! {\n        section { aria_label: \"Move stock\", class: CARD,\n            h3 { class: \"text-sm font-medium\", \"Move plum jam to the shop\" }\n            div { class: \"flex items-center gap-2\",\n                StockSide { name: \"Depot\", now: stock().depot, next: next.depot, limit: FIRST_STOCK.depot }\n                ArrowRightIcon { class: \"text-muted-foreground size-4 shrink-0\" }\n                StockSide { name: \"Shop on Quay 2\", now: stock().shop, next: next.shop, limit: SHOP_LIMIT }\n            }\n            NumberField {\n                label: \"Jars to move\",\n                description: packs_text_of(count),\n                error: problem,\n                value: wanted().unwrap_or_default(),\n                min: 0.0,\n                step: f64::from(PACK),\n                on_value_change: move |next: Option<f64>| wanted.set(next),\n            }\n            Button { disabled: is_blocked, onclick: send, \"Move {jars_text_of(count)}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "number-field"
+  ]
+}

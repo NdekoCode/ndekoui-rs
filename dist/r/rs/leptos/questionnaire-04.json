@@ -1,0 +1,39 @@
+{
+  "name": "questionnaire-04",
+  "type": "registry:component",
+  "title": "Ranking by drag",
+  "description": "Things put in order of preference, by dragging or from the keyboard.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/sortable.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/questionnaire/questionnaire_04.rs",
+      "type": "registry:component",
+      "target": "src/components/questionnaire/questionnaire_04.rs",
+      "sha256": "e62f5bd46e8c8c3756780bece0392a16fd179aa44c85cf7958043a7daca7d243",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::CheckIcon;\n\nuse crate::components::ui::button::Button;\nuse crate::components::ui::sortable::Sortable;\n\nuse super::parts::looks::CARD;\n\nconst WISHES: [&str; 5] = [\n    \"Open on Mondays\",\n    \"Smaller loaves\",\n    \"A coffee counter\",\n    \"Order from your phone\",\n    \"Bread for the dog\",\n];\n\nconst KEPT: usize = 3;\n\nconst PLACES: [&str; 5] = [\"First\", \"Second\", \"Third\", \"\", \"\"];\n\nfn first_wishes() -> Vec<&'static str> {\n    WISHES.to_vec()\n}\n\nfn place_in(wishes: &[&'static str], wish: &str) -> usize {\n    let mut places = wishes.iter();\n    let found = places.position(|kept| *kept == wish);\n    found.unwrap_or_default()\n}\n\nfn place_class_of(place: usize) -> &'static str {\n    if place < KEPT {\n        return \"bg-primary text-primary-foreground\";\n    }\n    \"bg-foreground/[0.06] text-muted-foreground\"\n}\n\nfn text_class_of(place: usize) -> &'static str {\n    if place < KEPT {\n        return \"font-medium\";\n    }\n    \"text-muted-foreground\"\n}\n\nfn number_of(place: usize) -> String {\n    (place + 1).to_string()\n}\n\nfn summary_of(wishes: &[&'static str]) -> String {\n    let top = &wishes[..KEPT];\n    format!(\"Your top three: {}.\", top.join(\", \"))\n}\n\nconst NUMBER: &str = \"flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors duration-200\";\n\nfn wish_row(wish: &'static str, wishes: RwSignal<Vec<&'static str>>) -> AnyView {\n    view! {\n        <div class=\"flex h-11 min-w-0 flex-1 items-center gap-3 pe-3\">\n            <span class=move || cn(&[NUMBER, place_class_of(place_in(&wishes.read(), wish))])>\n                {move || number_of(place_in(&wishes.read(), wish))}\n            </span>\n            <span\n                class=move || cn(&[\"min-w-0 flex-1 truncate text-[13px]\", text_class_of(place_in(&wishes.read(), wish))])\n            >\n                {wish}\n            </span>\n            <span class=\"text-muted-foreground text-xs\">\n                {move || PLACES[place_in(&wishes.read(), wish)]}\n            </span>\n        </div>\n    }.into_any()\n}\n\n#[component]\npub fn Questionnaire04() -> impl IntoView {\n    let wishes = RwSignal::new(first_wishes());\n    let is_sent = RwSignal::new(false);\n    let reorder = move |next: Vec<&'static str>| {\n        wishes.set(next);\n        is_sent.set(false);\n    };\n    view! {\n        <section aria-label=\"Put the wishes in order\" class=cn(&[CARD, \"max-w-md gap-4 p-5\"])>\n            <div class=\"flex flex-col gap-1\">\n                <h3 class=\"text-base font-semibold text-balance\">\"What should we do first?\"</h3>\n                <p class=\"text-muted-foreground text-[13px] text-pretty\">\n                    \"Drag the lines, or focus a handle and use the arrow keys. Only the first three count.\"\n                </p>\n            </div>\n            <Sortable\n                items=wishes\n                aria_label=\"Wishes in order\"\n                has_handle=true\n                on_reorder={ move |next: Vec<&'static str>| reorder(next) }\n                get_key=move |wish: &'static str| wish.to_string()\n                get_label=move |wish: &'static str| wish.to_string()\n                render_item=move |wish: &'static str| wish_row(wish, wishes)\n            />\n            <div class=\"flex items-center gap-2\">\n                <p role=\"status\" class=\"text-muted-foreground min-w-0 flex-1 text-xs text-pretty\">\n                    {move || summary_of(&wishes.read())}\n                </p>\n                <Show\n                    when=move || *is_sent.read()\n                    fallback=move || {\n                        view! {\n                            <Button on_click=move |_: ev::MouseEvent| is_sent.set(true)>\n                                \"Send my order\"\n                            </Button>\n                        }\n                    }\n                >\n                    <p class=\"text-success-foreground flex h-9 items-center gap-1.5 text-[13px]\">\n                        <CheckIcon class=\"size-4\" />\n                        \"Sent\"\n                    </p>\n                </Show>\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/questionnaire/parts/looks.rs",
+      "type": "registry:component",
+      "target": "src/components/questionnaire/parts/looks.rs",
+      "sha256": "f72d84ab203cfdd3973e4884b4662fe4718677da1fb1c8af8725dd8deb80ee6c",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\npub const CARD: &str = \"bg-card hairline-ring ring-border flex w-full flex-col overflow-hidden rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const CHOICE: &str = \"bg-card hairline-ring ring-border hover:bg-foreground/[0.03] focus-visible:ring-ring/50 aria-checked:bg-primary/8 aria-checked:ring-primary/60 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-[3px]\";\n\npub const STEP: &str = \"flex flex-col gap-4 transition-[opacity,translate] duration-200 ease-(--ease-out-strong) starting:translate-x-4 starting:opacity-0 motion-reduce:transition-opacity\";\n\npub const BAR: &str = \"bg-foreground/[0.07] block h-1 w-full overflow-hidden rounded-full\";\n\npub const BAR_FILL: &str = \"bg-primary block h-full origin-left rounded-full transition-transform duration-300 ease-(--ease-out-strong) motion-reduce:transition-none\";\n\npub fn bar_style_of(done: usize, total: usize) -> String {\n    let share = done as f64 / total.max(1) as f64;\n    format!(\"transform:scaleX({share:.3})\")\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "questionnaire"
+  ]
+}

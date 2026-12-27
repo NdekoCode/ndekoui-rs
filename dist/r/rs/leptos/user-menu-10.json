@@ -1,0 +1,41 @@
+{
+  "name": "user-menu-10",
+  "type": "registry:component",
+  "title": "Sign out confirmation",
+  "description": "Signing out asks first when drafts are waiting on this computer.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/alert-dialog.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/user_menu/user_menu_10.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_10.rs",
+      "sha256": "12925a862eefee8af4ecc17ebff0804e528466e208eb10d5626817627df8d7d3",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{\n    ChevronsUpDownIcon, FileTextIcon, LogInIcon, LogOutIcon, SettingsIcon,\n};\n\nuse crate::components::ui::alert_dialog::{\n    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,\n    AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,\n};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,\n    DropdownMenuShortcut, DropdownMenuTrigger,\n};\nuse crate::components::user_menu::parts::face::{\n    FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage, notice,\n};\n\nconst DRAFTS: u32 = 2;\n\nconst SIGNED_OUT: &str = \"flex flex-col items-center gap-3 px-3 py-5 text-center transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none\";\n\nfn drafts_text(count: u32) -> String {\n    if count == 1 {\n        return \"1 draft is not sent yet. It stays on this computer until you come back.\"\n            .to_string();\n    }\n    format!(\"{count} drafts are not sent yet. They stay on this computer until you come back.\")\n}\n\n#[component]\npub fn UserMenu10() -> impl IntoView {\n    let is_asking = RwSignal::new(false);\n    let is_signed_in = RwSignal::new(true);\n    let ask = move |_: ev::MouseEvent| is_asking.set(true);\n    let sign_in = move |_: ev::MouseEvent| is_signed_in.set(true);\n    let sign_out = move |_: ev::MouseEvent| {\n        is_asking.set(false);\n        is_signed_in.set(false);\n    };\n    let signed_out = move || {\n        view! {\n            <div class=SIGNED_OUT>\n                <p class=\"text-[13px] font-medium\">\"You are signed out\"</p>\n                <Button variant=ButtonVariant::Outline on_click=sign_in>\n                    <LogInIcon />\n                    \"Sign back in\"\n                </Button>\n            </div>\n        }\n    };\n    view! {\n        <FaceStage>\n            <Show when=move || is_signed_in.get() fallback=signed_out>\n                <DropdownMenu>\n                    <DropdownMenuTrigger class=FACE_TRIGGER>\n                        <Face name=\"Rosa Lind\" hint=\"2 drafts waiting\" />\n                        <ChevronsUpDownIcon class=FACE_CHEVRON />\n                    </DropdownMenuTrigger>\n                    <DropdownMenuContent class=\"w-61\">\n                        <DropdownMenuItem on_click=notice(\"Your drafts would open here\")>\n                            <FileTextIcon />\n                            \"Drafts\"\n                            <DropdownMenuShortcut>{DRAFTS}</DropdownMenuShortcut>\n                        </DropdownMenuItem>\n                        <DropdownMenuItem on_click=notice(\"The preferences would open here\")>\n                            <SettingsIcon />\n                            \"Preferences\"\n                        </DropdownMenuItem>\n                        <DropdownMenuSeparator />\n                        <DropdownMenuItem on_click=ask>\n                            <LogOutIcon />\n                            \"Sign out\"\n                        </DropdownMenuItem>\n                    </DropdownMenuContent>\n                </DropdownMenu>\n            </Show>\n            <AlertDialog\n                open=is_asking\n                on_open_change=move |next: bool| is_asking.set(next)\n            >\n                <AlertDialogContent>\n                    <AlertDialogHeader>\n                        <AlertDialogTitle>\"Sign out of Halden\"</AlertDialogTitle>\n                        <AlertDialogDescription>{drafts_text(DRAFTS)}</AlertDialogDescription>\n                    </AlertDialogHeader>\n                    <AlertDialogFooter>\n                        <AlertDialogCancel>\"Stay signed in\"</AlertDialogCancel>\n                        <AlertDialogAction on_click=sign_out>\"Sign out\"</AlertDialogAction>\n                    </AlertDialogFooter>\n                </AlertDialogContent>\n            </AlertDialog>\n        </FaceStage>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "e828d4b54da224d54a9fbe4f50dc42b1c99845f2904ec03195264fdb43e20014",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl Fn(ev::MouseEvent) + Copy + Send + Sync + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Children) -> impl IntoView {\n    view! { <div class=STAGE>{children()}</div> }\n}\n\n#[component]\npub fn Face(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let mark = children.map(|children| children());\n    view! {\n        <span class=\"relative flex shrink-0\">\n            <Avatar class=\"size-7\" seed=name />\n            {mark}\n        </span>\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

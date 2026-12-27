@@ -1,0 +1,151 @@
+use dioxus::prelude::*;
+use ndekoui_dioxus::icons::{
+    Icon, IconProps, LeafIcon, MapPinIcon, PackageIcon, SunIcon, TruckIcon,
+};
+use ndekoui_dioxus::{cn, use_id};
+
+use crate::components::page_moves::scroll_to_start;
+
+use self::parts::reading::{Reading, follow, section_id_of};
+
+struct Scene {
+    name: &'static str,
+    title: &'static str,
+    text: &'static str,
+    wash: &'static str,
+    icon: Icon,
+}
+
+const SCENES: [Scene; 5] = [
+    Scene {
+        name: "Morning",
+        title: "Up before the gulls",
+        text: "The first oven is lit at four. By six there is bread on every shelf.",
+        wash: "bg-chart-1/10",
+        icon: SunIcon,
+    },
+    Scene {
+        name: "Bread",
+        title: "Six loaves, no more",
+        text: "We bake a short list and bake it every day, so each one gets our full attention.",
+        wash: "bg-chart-2/10",
+        icon: PackageIcon,
+    },
+    Scene {
+        name: "Grain",
+        title: "From eleven kilometres away",
+        text: "One mill, two farmers, and a field you can see from the shop door on a clear day.",
+        wash: "bg-chart-3/10",
+        icon: LeafIcon,
+    },
+    Scene {
+        name: "Delivery",
+        title: "At your door by eight",
+        text: "The van does the coast road first, then the hill. Order before nine in the evening.",
+        wash: "bg-chart-4/10",
+        icon: TruckIcon,
+    },
+    Scene {
+        name: "Visit",
+        title: "Come and taste",
+        text: "Harbor Row 14, every day but Monday. The end piece of the rye is free.",
+        wash: "bg-primary/10",
+        icon: MapPinIcon,
+    },
+];
+
+const FRAME: &str = "hairline-ring ring-border relative h-[26rem] w-full min-w-0 max-w-4xl overflow-hidden rounded-xl";
+
+const SCROLLER: &str = "focus-visible:inset-ring-ring/40 h-full snap-y snap-mandatory overflow-y-auto overscroll-contain outline-none focus-visible:inset-ring-2";
+
+const SCENE: &str =
+    "flex h-[26rem] snap-start flex-col justify-end gap-3 p-6 pr-16 sm:p-10 sm:pr-40";
+
+const DOT_BUTTON: &str = "group/dot focus-visible:ring-ring/40 flex h-7 cursor-pointer items-center justify-end gap-2.5 rounded-full px-2 outline-none focus-visible:ring-[3px]";
+
+const DOT: &str = "bg-foreground/25 group-hover/dot:bg-foreground/50 group-aria-[current=true]/dot:bg-primary block size-2 rounded-full transition-[background-color,scale] duration-200 ease-(--ease-out-strong) group-aria-[current=true]/dot:scale-150 motion-reduce:transition-colors";
+
+const DOT_NAME: &str = "translate-x-1 text-xs font-medium opacity-0 transition-[opacity,translate] duration-150 group-hover/dot:translate-x-0 group-hover/dot:opacity-100 group-focus-visible/dot:translate-x-0 group-focus-visible/dot:opacity-100 group-aria-[current=true]/dot:translate-x-0 group-aria-[current=true]/dot:opacity-100 max-sm:hidden";
+
+fn current_of(is_current: bool) -> Option<&'static str> {
+    is_current.then_some("true")
+}
+
+fn neighbour_of(index: usize, key: &str) -> Option<usize> {
+    let last = SCENES.len() - 1;
+    match key {
+        "ArrowUp" => Some(index.saturating_sub(1)),
+        "ArrowDown" => Some((index + 1).min(last)),
+        "Home" => Some(0),
+        "End" => Some(last),
+        _ => None,
+    }
+}
+
+#[component]
+pub fn Scrollspy03() -> Element {
+    let reading = use_signal(Reading::default);
+    let id = use_id();
+    let base = use_signal(|| id);
+    let go_to = move |index: usize| {
+        let base = base.peek();
+        scroll_to_start(&base, &section_id_of(&base, index), 0.0);
+    };
+    let press_key = move |event: KeyboardEvent| {
+        let index = reading.peek().index;
+        if let Some(next) = neighbour_of(index, &event.key().to_string()) {
+            event.prevent_default();
+            go_to(next);
+        }
+    };
+    rsx! {
+        div { class: FRAME, onkeydown: press_key,
+            div {
+                id: base.peek().clone(),
+                tabindex: "0",
+                role: "region",
+                aria_label: "About the bakery",
+                class: SCROLLER,
+                onscroll: move |_| follow(&base.peek(), reading),
+                for index in 0..SCENES.len() {
+                    section {
+                        key: "{index}",
+                        id: section_id_of(&base.peek(), index),
+                        aria_label: SCENES[index].name,
+                        class: cn(&[SCENE, SCENES[index].wash]),
+                        span {
+                            "data-section": "",
+                            class: "chip-3d mb-auto flex size-12 items-center justify-center rounded-xl [&_svg]:size-6",
+                            {(SCENES[index].icon)(IconProps::default())}
+                        }
+                        h3 { class: "text-3xl font-semibold text-balance sm:text-4xl",
+                            {SCENES[index].title}
+                        }
+                        p { class: "text-muted-foreground max-w-md text-sm text-pretty",
+                            {SCENES[index].text}
+                        }
+                    }
+                }
+            }
+            nav {
+                aria_label: "Sections",
+                class: "absolute inset-y-0 right-2 flex flex-col items-stretch justify-center gap-0.5 sm:right-4",
+                for index in 0..SCENES.len() {
+                    button {
+                        key: "{index}",
+                        r#type: "button",
+                        aria_label: SCENES[index].name,
+                        aria_current: current_of(reading.read().index == index),
+                        class: DOT_BUTTON,
+                        onclick: move |_| go_to(index),
+                        span { aria_hidden: "true", class: DOT_NAME, {SCENES[index].name} }
+                        span { aria_hidden: "true", class: DOT }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The parts this component shares with others of its category.
+pub mod parts;

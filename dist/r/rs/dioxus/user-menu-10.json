@@ -1,0 +1,41 @@
+{
+  "name": "user-menu-10",
+  "type": "registry:component",
+  "title": "Sign out confirmation",
+  "description": "Signing out asks first when drafts are waiting on this computer.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_10.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_10.rs",
+      "sha256": "57a5219c9b607b645d9e1e3c996a6dbc20a40832d5bdacf9142f7adf11d952d2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{\n    ChevronsUpDownIcon, FileTextIcon, LogInIcon, LogOutIcon, SettingsIcon,\n};\n\nuse crate::components::ui::alert_dialog::{\n    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,\n    AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,\n};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,\n    DropdownMenuShortcut, DropdownMenuTrigger,\n};\nuse crate::components::user_menu::parts::face::{\n    FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage, notice,\n};\n\nconst DRAFTS: u32 = 2;\n\nconst SIGNED_OUT: &str = \"flex flex-col items-center gap-3 px-3 py-5 text-center transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none\";\n\nfn drafts_text(count: u32) -> String {\n    if count == 1 {\n        return \"1 draft is not sent yet. It stays on this computer until you come back.\"\n            .to_string();\n    }\n    format!(\"{count} drafts are not sent yet. They stay on this computer until you come back.\")\n}\n\n#[component]\npub fn UserMenu10() -> Element {\n    let mut is_asking = use_signal(|| false);\n    let mut is_signed_in = use_signal(|| true);\n    rsx! {\n        FaceStage {\n            if is_signed_in() {\n                DropdownMenu {\n                    DropdownMenuTrigger { class: FACE_TRIGGER,\n                        Face { name: \"Rosa Lind\", hint: \"2 drafts waiting\" }\n                        ChevronsUpDownIcon { class: FACE_CHEVRON }\n                    }\n                    DropdownMenuContent { class: \"w-61\",\n                        DropdownMenuItem { onclick: notice(\"Your drafts would open here\"),\n                            FileTextIcon {}\n                            \"Drafts\"\n                            DropdownMenuShortcut { \"{DRAFTS}\" }\n                        }\n                        DropdownMenuItem { onclick: notice(\"The preferences would open here\"),\n                            SettingsIcon {}\n                            \"Preferences\"\n                        }\n                        DropdownMenuSeparator {}\n                        DropdownMenuItem { onclick: move |_| is_asking.set(true),\n                            LogOutIcon {}\n                            \"Sign out\"\n                        }\n                    }\n                }\n            } else {\n                div { class: SIGNED_OUT,\n                    p { class: \"text-[13px] font-medium\", \"You are signed out\" }\n                    Button { variant: ButtonVariant::Outline, onclick: move |_| is_signed_in.set(true),\n                        LogInIcon {}\n                        \"Sign back in\"\n                    }\n                }\n            }\n            AlertDialog { open: is_asking(), on_open_change: move |next: bool| is_asking.set(next),\n                AlertDialogContent {\n                    AlertDialogHeader {\n                        AlertDialogTitle { \"Sign out of Halden\" }\n                        AlertDialogDescription { \"{drafts_text(DRAFTS)}\" }\n                    }\n                    AlertDialogFooter {\n                        AlertDialogCancel { \"Stay signed in\" }\n                        AlertDialogAction {\n                            onclick: move |_| {\n                                is_asking.set(false);\n                                is_signed_in.set(false);\n                            },\n                            \"Sign out\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

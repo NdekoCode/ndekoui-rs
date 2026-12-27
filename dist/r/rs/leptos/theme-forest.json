@@ -13,8 +13,8 @@
       "path": "registry/theme/theme-forest.css",
       "type": "registry:theme",
       "target": "style/theme-forest.css",
-      "sha256": "da3caa08c84363de6b972d64dcc1dc4434347166b1bba39e521ea164010009bd",
-      "content": ":root {\n  --primary: hsl(146 64% 29%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(146 70% 24%);\n  --ring: hsl(146 64% 29%);\n  --sidebar-primary: hsl(240 6% 10%);\n  --sidebar-primary-foreground: hsl(0 0% 98%);\n  --sidebar-ring: hsl(146 64% 29%);\n  --chart-1: hsl(146 64% 29%);\n  --chart-2: hsl(146 64% 42%);\n  --chart-3: hsl(146 64% 57%);\n  --chart-4: hsl(146 64% 72%);\n  --chart-5: hsl(240 5% 65%);\n}\n\n.dark {\n  --primary: hsl(146 64% 29%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(146 60% 56%);\n  --ring: hsl(146 6% 42%);\n  --sidebar-primary: hsl(146 64% 29%);\n  --sidebar-primary-foreground: hsl(0 0% 100%);\n  --sidebar-ring: hsl(146 6% 42%);\n  --chart-1: hsl(146 64% 60%);\n  --chart-2: hsl(146 64% 67%);\n  --chart-3: hsl(146 64% 75%);\n  --chart-4: hsl(146 64% 83%);\n}\n"
+      "sha256": "7601ad2f11fcafe3388417428b4144be4faba0e1c639c5f76b6bbef7e33722be",
+      "content": ":root {\n  --primary: hsl(146 64% 29%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(146 70% 24%);\n  --ring: hsl(146 64% 29%);\n  --sidebar-primary: hsl(240 6% 10%);\n  --sidebar-primary-foreground: hsl(0 0% 98%);\n  --sidebar-ring: hsl(146 64% 29%);\n  --chart-1: hsl(146 64% 29%);\n  --chart-2: hsl(146 64% 42%);\n  --chart-3: hsl(146 64% 57%);\n  --chart-4: hsl(146 64% 72%);\n  --chart-5: hsl(240 5% 65%);\n  --series-1: #6366f1;\n  --series-2: #eb6834;\n}\n\n.dark {\n  --primary: hsl(146 64% 29%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(146 60% 56%);\n  --ring: hsl(146 6% 42%);\n  --sidebar-primary: hsl(146 64% 29%);\n  --sidebar-primary-foreground: hsl(0 0% 100%);\n  --sidebar-ring: hsl(146 6% 42%);\n  --chart-1: hsl(146 64% 60%);\n  --chart-2: hsl(146 64% 67%);\n  --chart-3: hsl(146 64% 75%);\n  --chart-4: hsl(146 64% 83%);\n  --series-1: #7177f4;\n  --series-2: #e8692f;\n}\n"
     }
   ],
   "categories": [

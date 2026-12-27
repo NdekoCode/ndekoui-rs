@@ -1,0 +1,32 @@
+{
+  "name": "carousel-03",
+  "type": "registry:component",
+  "title": "Days of the week",
+  "description": "Several days in view, and the details of the one you pick.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/carousel.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/carousel/carousel_03.rs",
+      "type": "registry:component",
+      "target": "src/components/carousel/carousel_03.rs",
+      "sha256": "e0287ea5d15dbc20d4e1fb88280bf3a872e54dcdfd1cce8c2f08ce816e1cebca",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::carousel::{Carousel, CarouselArrows, CarouselContent, CarouselItem};\n\nconst CARD: &str =\n    \"bg-background hairline-ring ring-border w-full min-w-0 max-w-2xl rounded-2xl p-4\";\n\nconst DAY: &str = \"bg-card hairline-ring ring-border focus-visible:ring-ring flex w-full cursor-pointer flex-col items-start gap-2 rounded-xl p-3 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,scale] duration-150 outline-none active:scale-[0.98] focus-visible:ring-2\";\n\nconst DAY_ON: &str = \"bg-primary/[0.08] ring-primary/50\";\n\nconst PEEK: f64 = 2.4;\n\n#[derive(Clone, Copy, Debug, PartialEq)]\nstruct Outing {\n    day: &'static str,\n    title: &'static str,\n    detail: &'static str,\n    places: u32,\n}\n\nconst OUTINGS: [Outing; 7] = [\n    Outing {\n        day: \"Mon 4\",\n        title: \"Dawn bird walk\",\n        detail: \"Meet at the weir at 5:40. Two hours, flat ground, bring binoculars if you have some.\",\n        places: 6,\n    },\n    Outing {\n        day: \"Tue 5\",\n        title: \"Bread from the wood oven\",\n        detail: \"Shape a loaf at 14:00, take it home warm at 17:00.\",\n        places: 2,\n    },\n    Outing {\n        day: \"Wed 6\",\n        title: \"Rowing for beginners\",\n        detail: \"Life jackets are there. You will get wet up to the knees.\",\n        places: 0,\n    },\n    Outing {\n        day: \"Thu 7\",\n        title: \"Map reading\",\n        detail: \"Three hours in the hills with a paper map and no phone.\",\n        places: 9,\n    },\n    Outing {\n        day: \"Fri 8\",\n        title: \"Moth evening\",\n        detail: \"A lamp, a white sheet and a biologist. Starts at 21:30.\",\n        places: 14,\n    },\n    Outing {\n        day: \"Sat 9\",\n        title: \"Long ridge hike\",\n        detail: \"Eighteen kilometres, 700 metres up. Good shoes only.\",\n        places: 1,\n    },\n    Outing {\n        day: \"Sun 10\",\n        title: \"Quiet morning swim\",\n        detail: \"The lake is at 17 degrees. Soup afterwards.\",\n        places: 5,\n    },\n];\n\nfn places_text_of(places: u32) -> String {\n    match places {\n        0 => \"Full\".to_string(),\n        1 => \"1 place left\".to_string(),\n        _ => format!(\"{places} places left\"),\n    }\n}\n\nfn places_tone_of(places: u32) -> BadgeVariant {\n    match places {\n        0 => BadgeVariant::Secondary,\n        1 | 2 => BadgeVariant::Warning,\n        _ => BadgeVariant::Success,\n    }\n}\n\nfn tone_of(is_picked: bool) -> &'static str {\n    if is_picked {\n        return DAY_ON;\n    }\n    \"\"\n}\n\n#[component]\npub fn Carousel03() -> impl IntoView {\n    let picked = RwSignal::new(0_usize);\n    let outing = move || OUTINGS[picked.get()];\n    let days = move || {\n        let days = OUTINGS.into_iter().enumerate().map(move |(index, outing)| {\n            let is_picked = move || picked.get() == index;\n            view! {\n                <CarouselItem class=\"p-1\">\n                    <button\n                        type=\"button\"\n                        aria-pressed=move || is_picked().to_string()\n                        class=move || cn(&[DAY, tone_of(is_picked())])\n                        on:click=move |_| picked.set(index)\n                    >\n                        <span class=\"text-muted-foreground text-xs tabular-nums\">\n                            {outing.day}\n                        </span>\n                        <span class=\"line-clamp-2 min-h-10 text-[13px] leading-5 font-medium\">\n                            {outing.title}\n                        </span>\n                        <Badge variant=places_tone_of(\n                            outing.places,\n                        )>{places_text_of(outing.places)}</Badge>\n                    </button>\n                </CarouselItem>\n            }\n        });\n        days.collect_view()\n    };\n    view! {\n        <section aria-label=\"Outings of the week\" class=CARD>\n            <Carousel aria_label=\"Days\" slides_per_view=PEEK class=\"rounded-xl\">\n                <div class=\"flex items-center justify-between gap-3 pb-3\">\n                    <h3 class=\"text-sm font-medium\">\"This week at the lodge\"</h3>\n                    <CarouselArrows />\n                </div>\n                <CarouselContent>{days()}</CarouselContent>\n            </Carousel>\n            <div aria-live=\"polite\" class=\"px-1 pt-3\">\n                <p class=\"text-[13px] font-medium\">\n                    {move || format!(\"{}, {}\", outing().day, outing().title)}\n                </p>\n                <p class=\"text-muted-foreground min-h-10 text-[13px] text-pretty\">\n                    {move || outing().detail}\n                </p>\n            </div>\n        </section>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "carousel"
+  ]
+}

@@ -46,7 +46,7 @@ fn merge_option_of(merge_method: MergeMethod) -> &'static MergeOption {
     }
 }
 
-const SEGMENT: &str = "rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10";
+const SEGMENT: &str = "rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10";
 
 const SWAP_TRANSITION: Transition = Transition::tween(0.15, CubicBezier::new(0.2, 0.0, 0.0, 1.0));
 

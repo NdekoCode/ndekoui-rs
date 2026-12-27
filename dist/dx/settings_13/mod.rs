@@ -1,0 +1,148 @@
+pub mod accounts;
+pub mod dialogs;
+pub mod model;
+
+use dioxus::prelude::*;
+use ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};
+use ndekoui_dioxus::icons::{PlugIcon, SearchIcon};
+
+use crate::components::brand_tile::BrandTile;
+use crate::components::button::{Button, ButtonSize, ButtonVariant};
+use crate::components::empty_state::EmptyState;
+use crate::components::input::Input;
+use crate::components::live_region::LiveRegion;
+use crate::components::segments::{Segment, Segments};
+
+use self::accounts::AccountRow;
+use self::dialogs::{ConsentDialog, DisconnectDialog};
+use self::model::{ALL, Hub, KINDS, Service};
+
+const CARD: &str =
+    "bg-card hairline-ring ring-border rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
+
+const CONNECT_MS: u64 = 1_000;
+
+fn kind_segments() -> Vec<Segment> {
+    let kinds = KINDS.into_iter();
+    let mut segments: Vec<Segment> = kinds
+        .map(|kind| Segment::new(kind.label(), kind.label()))
+        .collect();
+    segments.insert(0, Segment::new(ALL, ALL));
+    segments
+}
+
+#[component]
+fn OfferRow(service: &'static Service, hub: Signal<Hub>) -> Element {
+    let mut hub = hub;
+    rsx! {
+        li { class: "bg-foreground/[0.03] flex items-center gap-3 rounded-lg p-3",
+            BrandTile { brand: service.brand }
+            div { class: "min-w-0 flex-1",
+                p { class: "truncate text-[13px] font-medium", "{service.name}" }
+                p { class: "text-muted-foreground text-xs text-pretty", "{service.hint}" }
+            }
+            Button {
+                variant: ButtonVariant::Outline,
+                size: ButtonSize::Sm,
+                aria_label: "Connect {service.name}",
+                onclick: move |_| hub.write().ask(service.name),
+                "Connect"
+            }
+        }
+    }
+}
+
+#[component]
+fn Offers(hub: Signal<Hub>) -> Element {
+    let mut hub = hub;
+    let offered = hub.read().offered();
+    let query = hub.read().query.clone();
+    let kind = hub.read().kind.clone();
+    rsx! {
+        section { class: "{CARD} flex flex-col gap-4",
+            h2 { class: "text-sm font-medium", "Add a service" }
+            div { class: "flex flex-col gap-2 @xl:flex-row",
+                div { class: "relative min-w-0 flex-1",
+                    SearchIcon { class: "text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" }
+                    Input {
+                        r#type: "search",
+                        aria_label: "Search a service",
+                        placeholder: "Search a service",
+                        value: query,
+                        on_value_change: move |text: String| hub.write().query = text,
+                        class: "pl-8",
+                    }
+                }
+                Segments {
+                    label: "Kind of service",
+                    value: kind,
+                    segments: kind_segments(),
+                    on_value_change: move |label: String| hub.write().kind = label,
+                }
+            }
+            if offered.is_empty() {
+                EmptyState {
+                    title: "Nothing left to add here",
+                    description: "Every service that matches is connected, or the name is different.",
+                    Button {
+                        variant: ButtonVariant::Outline,
+                        onclick: move |_| hub.write().clear(),
+                        "Show every service"
+                    }
+                }
+            } else {
+                ul { class: "grid gap-2 @2xl:grid-cols-2",
+                    for service in offered {
+                        OfferRow { key: "{service.name}", service, hub }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+pub fn Settings13() -> Element {
+    let mut hub = use_signal(Hub::new);
+    let is_working = use_memo(move || hub.read().working.is_some());
+    use_cleanup_effect(move || {
+        if !is_working() {
+            return;
+        }
+        let timer = start_timeout(move || hub.write().finish(), CONNECT_MS);
+        on_cleanup(move || timer.clear());
+    });
+    let accounts = hub.read().accounts();
+    let message = hub.read().spoken.clone();
+    rsx! {
+        div { class: "bg-background text-foreground @container min-h-dvh w-full px-4 py-8",
+            div { class: "mx-auto flex max-w-3xl flex-col gap-5",
+                header {
+                    h1 { class: "text-xl font-semibold", "Integrations" }
+                    p { class: "text-muted-foreground text-[13px]", "The services Loom talks to, and what each one may do." }
+                }
+                section { class: CARD,
+                    h2 { class: "text-sm font-medium", "Connected accounts" }
+                    if accounts.is_empty() {
+                        EmptyState {
+                            icon: rsx! {
+                                PlugIcon {}
+                            },
+                            title: "Nothing is connected",
+                            description: "Pick a service below to start.",
+                        }
+                    }
+                    ul { class: "mt-1 flex flex-col",
+                        for account in accounts {
+                            AccountRow { key: "{account.name}", account, hub }
+                        }
+                    }
+                }
+                Offers { hub }
+            }
+            ConsentDialog { hub }
+            DisconnectDialog { hub }
+            LiveRegion { message }
+        }
+    }
+}

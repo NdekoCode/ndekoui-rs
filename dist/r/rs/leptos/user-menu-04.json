@@ -1,0 +1,40 @@
+{
+  "name": "user-menu-04",
+  "type": "registry:component",
+  "title": "Several accounts",
+  "description": "Move between accounts on one computer and see what waits in each.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/live-region.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/user_menu/user_menu_04.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_04.rs",
+      "sha256": "0d62dee0d6f1852fc5315b99828794ff36a793e41530b22fa0e63197feca96dc",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\nuse ndekoui_leptos::icons::{ChevronsUpDownIcon, LoaderCircleIcon, LogOutIcon, PlusIcon};\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,\n    DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::ui::live_region::LiveRegion;\nuse crate::components::user_menu::parts::face::{\n    FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage, notice,\n};\n\nstruct Account {\n    mail: &'static str,\n    name: &'static str,\n    place: &'static str,\n    waiting: u32,\n}\n\nstatic ACCOUNTS: [Account; 3] = [\n    Account {\n        mail: \"naomi@halden.example\",\n        name: \"Naomi Adler\",\n        place: \"Halden\",\n        waiting: 0,\n    },\n    Account {\n        mail: \"orders@harbor.example\",\n        name: \"Harbor Orders\",\n        place: \"Harbor Freight Co\",\n        waiting: 7,\n    },\n    Account {\n        mail: \"naomi@post.example\",\n        name: \"Naomi A.\",\n        place: \"Personal\",\n        waiting: 1,\n    },\n];\n\nconst SWITCH_MS: u64 = 700;\n\nconst WAITING: &str = \"bg-primary/10 text-primary-ink rounded-full px-1.5 text-[11px] leading-5 font-medium tabular-nums\";\n\nfn account_of(mail: &str) -> &'static Account {\n    let found = ACCOUNTS.iter().find(|account| account.mail == mail);\n    found.unwrap_or(&ACCOUNTS[0])\n}\n\nfn hint_of(account: &Account, is_switching: bool) -> &'static str {\n    if is_switching {\n        return \"Switching account\";\n    }\n    account.place\n}\n\n#[component]\nfn AccountOption(account: &'static Account, current: RwSignal<String>) -> impl IntoView {\n    let has_waiting = move || {\n        let is_current = current.get() == account.mail;\n        account.waiting > 0 && !is_current\n    };\n    view! {\n        <DropdownMenuRadioItem value=account.mail close_on_click=true class=\"h-11\">\n            <Avatar seed=account.name class=\"size-7\" />\n            <span class=\"flex min-w-0 flex-1 flex-col\">\n                <span class=\"truncate font-medium\">{account.name}</span>\n                <span class=\"text-muted-foreground truncate text-xs\">{account.mail}</span>\n            </span>\n            <Show when=has_waiting>\n                <span class=WAITING>\n                    {account.waiting} <span class=\"sr-only\">\" waiting\"</span>\n                </span>\n            </Show>\n        </DropdownMenuRadioItem>\n    }\n}\n\n#[component]\npub fn UserMenu04() -> impl IntoView {\n    let current = RwSignal::new(ACCOUNTS[0].mail.to_string());\n    let is_switching = RwSignal::new(false);\n    Effect::new(move |_| {\n        if !is_switching.get() {\n            return;\n        }\n        let timer = start_timeout(move || is_switching.set(false), SWITCH_MS);\n        on_cleanup(move || timer.clear());\n    });\n    let account = Signal::derive(move || account_of(&current.get()));\n    let name = Signal::derive(move || account.get().name.to_string());\n    let hint = Signal::derive(move || hint_of(account.get(), is_switching.get()).to_string());\n    let choose = move |mail: String| {\n        current.set(mail);\n        is_switching.set(true);\n    };\n    let options = move || {\n        let options = ACCOUNTS\n            .iter()\n            .map(move |option| view! { <AccountOption account=option current=current /> });\n        options.collect_view()\n    };\n    view! {\n        <FaceStage>\n            <DropdownMenu>\n                <DropdownMenuTrigger class=FACE_TRIGGER disabled=is_switching>\n                    <Face name=name hint=hint />\n                    <Show\n                        when=move || is_switching.get()\n                        fallback=|| view! { <ChevronsUpDownIcon class=FACE_CHEVRON /> }\n                    >\n                        <LoaderCircleIcon class=\"text-muted-foreground size-3.5 shrink-0 animate-spin\" />\n                    </Show>\n                </DropdownMenuTrigger>\n                <DropdownMenuContent class=\"w-72\">\n                    <DropdownMenuLabel>\"Accounts on this computer\"</DropdownMenuLabel>\n                    <DropdownMenuRadioGroup value=current on_value_change=choose>\n                        {options()}\n                    </DropdownMenuRadioGroup>\n                    <DropdownMenuSeparator />\n                    <DropdownMenuItem on_click=notice(\"The sign in screen would open here\")>\n                        <PlusIcon />\n                        \"Add an account\"\n                    </DropdownMenuItem>\n                    <DropdownMenuItem on_click=notice(\"Every account would be signed out here\")>\n                        <LogOutIcon />\n                        \"Sign out of all accounts\"\n                    </DropdownMenuItem>\n                </DropdownMenuContent>\n            </DropdownMenu>\n            <LiveRegion message=Signal::derive(move || format!(\"Signed in as {}\", name.get())) />\n        </FaceStage>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "e828d4b54da224d54a9fbe4f50dc42b1c99845f2904ec03195264fdb43e20014",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl Fn(ev::MouseEvent) + Copy + Send + Sync + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Children) -> impl IntoView {\n    view! { <div class=STAGE>{children()}</div> }\n}\n\n#[component]\npub fn Face(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let mark = children.map(|children| children());\n    view! {\n        <span class=\"relative flex shrink-0\">\n            <Avatar class=\"size-7\" seed=name />\n            {mark}\n        </span>\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "color-picker-02",
+  "type": "registry:component",
+  "title": "Swatches by family",
+  "description": "Twenty four colors in four families, walked with the arrow keys.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/color_picker/color_picker_02.rs",
+      "type": "registry:component",
+      "target": "src/components/color_picker/color_picker_02.rs",
+      "sha256": "01c9301055519b2cbbb84d47ff45c6007981fc0dbf6a4abb9261327f984211cb",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::FolderIcon;\n\nuse crate::components::ui::color_picker::{Color, ColorSwatches};\n\nuse super::parts::surface::{CARD, color_of, owned};\n\nstruct Family {\n    name: &'static str,\n    colors: [&'static str; 6],\n}\n\nstatic FAMILIES: [Family; 4] = [\n    Family {\n        name: \"Calm\",\n        colors: [\n            \"#0F766E\", \"#0E7490\", \"#0369A1\", \"#4338CA\", \"#64748B\", \"#57534E\",\n        ],\n    },\n    Family {\n        name: \"Warm\",\n        colors: [\n            \"#B91C1C\", \"#C2410C\", \"#B45309\", \"#A16207\", \"#9F1239\", \"#7C2D12\",\n        ],\n    },\n    Family {\n        name: \"Bright\",\n        colors: [\n            \"#EF4444\", \"#F59E0B\", \"#22C55E\", \"#06B6D4\", \"#6366F1\", \"#EC4899\",\n        ],\n    },\n    Family {\n        name: \"Soft\",\n        colors: [\n            \"#FCA5A5\", \"#FCD34D\", \"#86EFAC\", \"#67E8F9\", \"#A5B4FC\", \"#F9A8D4\",\n        ],\n    },\n];\n\nfn family_of(color: Color) -> &'static str {\n    let hex = color.hex();\n    let found = FAMILIES.iter().find(|family| {\n        let mut colors = family.colors.iter();\n        colors.any(|text| text.eq_ignore_ascii_case(&hex))\n    });\n    found.map_or(\"Custom\", |family| family.name)\n}\n\nfn folder_style_of(color: Color) -> String {\n    let hex = color.hex();\n    format!(\"color:{hex};background:color-mix(in oklab,{hex} 14%,transparent)\")\n}\n\nfn step_of(key: &str) -> Option<isize> {\n    match key {\n        \"ArrowRight\" => Some(1),\n        \"ArrowLeft\" => Some(-1),\n        \"ArrowDown\" => Some(6),\n        \"ArrowUp\" => Some(-6),\n        _ => None,\n    }\n}\n\nfn moved(color: Color, step: isize) -> Color {\n    let texts: Vec<&str> = FAMILIES.iter().flat_map(|family| family.colors).collect();\n    let hex = color.hex();\n    let index = texts\n        .iter()\n        .position(|text| text.eq_ignore_ascii_case(&hex));\n    let count = texts.len() as isize;\n    let next = (index.unwrap_or(0) as isize + step).rem_euclid(count);\n    color_of(texts[next as usize])\n}\n\n#[component]\npub fn ColorPicker02() -> impl IntoView {\n    let color = RwSignal::new(color_of(FAMILIES[0].colors[1]));\n    let press_key = move |event: ev::KeyboardEvent| {\n        let Some(step) = step_of(&event.key()) else {\n            return;\n        };\n        event.prevent_default();\n        color.set(moved(color.get_untracked(), step));\n    };\n    let family_view = move |family: &'static Family| {\n        view! {\n            <div class=\"flex items-center gap-3\">\n                <span class=\"text-muted-foreground w-12 text-xs\">{family.name}</span>\n                <ColorSwatches\n                    label=family.name\n                    colors=Signal::stored(owned(&family.colors))\n                    value=color\n                    on_pick=move |next: Color| color.set(next)\n                />\n            </div>\n        }\n    };\n    let families = FAMILIES.iter().map(family_view).collect_view();\n    view! {\n        <section\n            aria-label=\"Folder color\"\n            class=cn(&[CARD, \"flex w-full max-w-xs flex-col gap-4 p-4\"])\n        >\n            <div class=\"flex items-center gap-3\">\n                <span\n                    class=\"flex size-10 items-center justify-center rounded-lg transition-colors duration-150\"\n                    style=move || folder_style_of(color.get())\n                >\n                    <FolderIcon class=\"size-5\" />\n                </span>\n                <div class=\"flex min-w-0 flex-col\">\n                    <span class=\"truncate text-sm font-medium\">\"Invoices 2026\"</span>\n                    <span role=\"status\" class=\"text-muted-foreground text-xs tabular-nums\">\n                        {move || family_of(color.get())} \", \" {move || color.get().hex()}\n                    </span>\n                </div>\n            </div>\n            <div class=\"flex flex-col gap-3\" on:keydown=press_key>\n                {families}\n            </div>\n            <p class=\"text-muted-foreground text-xs\">\"Arrow keys move through the colors.\"</p>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/color_picker/parts/surface.rs",
+      "type": "registry:component",
+      "target": "src/components/color_picker/parts/surface.rs",
+      "sha256": "771f8fe8ca88c4b67c3cfbf84fbfed5ff47208533af4dcc075de1b628aedc0ec",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\nuse crate::components::ui::color_picker::Color;\n\npub const CARD: &str =\n    \"bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const ENTER: &str = \"transition-[opacity,scale] duration-200 ease-(--ease-out-strong) starting:scale-95 starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100\";\n\npub const CHIP: &str = \"hairline-ring ring-foreground/15 shrink-0 rounded-md\";\n\npub fn fill_style_of(color: Color) -> String {\n    let css = color.css();\n    format!(\"background:{css}\")\n}\n\npub fn color_of(text: &str) -> Color {\n    Color::parse(text).unwrap_or(Color::new(0.0, 0.0, 0.0))\n}\n\npub fn ratio_text_of(ratio: f64) -> String {\n    let floored = (ratio * 100.0).floor() / 100.0;\n    format!(\"{floored:.2} to 1\")\n}\n\npub fn grade_of(ratio: f64) -> &'static str {\n    if ratio >= 7.0 {\n        return \"AAA\";\n    }\n    if ratio >= 4.5 {\n        return \"AA\";\n    }\n    if ratio >= 3.0 {\n        return \"Large text only\";\n    }\n    \"Too low\"\n}\n\npub fn owned(texts: &[&str]) -> Vec<String> {\n    texts.iter().map(|text| text.to_string()).collect()\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "color-picker"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "auth-kit-09",
+  "type": "registry:component",
+  "title": "Single sign-on by domain",
+  "description": "The work email finds the organization, and the button takes its name.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/selected-mark.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/auth_kit/auth_kit_09.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_09.rs",
+      "sha256": "f2da0f8671a22b4fdfb3c52eaae8450fe86268c8f68c12c2a0498b04e6e127f6",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::Building2Icon;\n\nuse crate::components::auth_kit::parts::done_step::DoneStep;\nuse crate::components::auth_kit::parts::email::email_problem_of;\nuse crate::components::auth_kit::parts::email_field::EmailField;\nuse crate::components::auth_kit::parts::preview_note::PreviewNote;\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::auth_kit::parts::timing::use_after;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, AuthMark, StepSwap, SubmitButton};\nuse crate::components::ui::chat_motion::Fold;\nuse crate::components::ui::company_mark::CompanyMark;\nuse crate::components::ui::selected_mark::SelectedMark;\n\nconst REDIRECT_MS: u64 = 1600;\n\nconst UNKNOWN: &str = \"No organization has set up single sign-on for this domain\";\n\n#[derive(Debug, PartialEq, Eq)]\nstruct Organization {\n    name: &'static str,\n    domain: &'static str,\n    provider: &'static str,\n}\n\nconst ORGANIZATIONS: [Organization; 2] = [\n    Organization {\n        name: \"Fernhollow\",\n        domain: \"fernhollow.example\",\n        provider: \"Fernhollow staff portal\",\n    },\n    Organization {\n        name: \"Tarn and Ash\",\n        domain: \"tarnandash.example\",\n        provider: \"Studio directory\",\n    },\n];\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Step {\n    Email,\n    Redirecting,\n    Done,\n}\n\nfn key_of(step: Step) -> &'static str {\n    match step {\n        Step::Email | Step::Redirecting => \"email\",\n        Step::Done => \"done\",\n    }\n}\n\nfn organization_index_of(email: &str) -> Option<usize> {\n    let trimmed = email.trim();\n    let (_, domain) = trimmed.split_once('@')?;\n    let lowered = domain.to_lowercase();\n    ORGANIZATIONS\n        .iter()\n        .position(|organization| organization.domain == lowered)\n}\n\nfn name_of(index: Option<usize>) -> &'static str {\n    let organization = index.and_then(|index| ORGANIZATIONS.get(index));\n    organization.map_or(\"your organization\", |organization| organization.name)\n}\n\nfn provider_of(index: Option<usize>) -> &'static str {\n    let organization = index.and_then(|index| ORGANIZATIONS.get(index));\n    organization.map_or(\"its sign in page\", |organization| organization.provider)\n}\n\nfn action_label_of(index: Option<usize>) -> String {\n    if index.is_none() {\n        return \"Continue\".to_string();\n    }\n    let name = name_of(index);\n    format!(\"Continue with {name}\")\n}\n\nfn sso_problem_of(email: &str) -> Option<String> {\n    let problem = email_problem_of(email);\n    if problem.is_some() {\n        return problem;\n    }\n    let is_unknown = organization_index_of(email).is_none();\n    is_unknown.then(|| UNKNOWN.to_string())\n}\n\n#[component]\npub fn AuthKit09() -> impl IntoView {\n    let step = RwSignal::new(Step::Email);\n    let email = RwSignal::new(String::new());\n    let error = RwSignal::new(None::<String>);\n    let last_found = RwSignal::new(None::<usize>);\n    let found = Memo::new(move |_| email.with(|email| organization_index_of(email)));\n    let is_found = Signal::derive(move || found.get().is_some());\n    let is_redirecting = Memo::new(move |_| step.get() == Step::Redirecting);\n\n    use_after(\n        move || step.get() == Step::Redirecting,\n        REDIRECT_MS,\n        move || step.set(Step::Done),\n    );\n    let change_email = move |text: String| {\n        let next_found = organization_index_of(&text);\n        if next_found.is_some() {\n            last_found.set(next_found);\n        }\n        email.set(text);\n        error.set(None);\n    };\n    let submit = move |event: ev::SubmitEvent| {\n        event.prevent_default();\n        if step.get_untracked() == Step::Redirecting {\n            return;\n        }\n        let problem = email.with_untracked(|email| sso_problem_of(email));\n        let is_ready = problem.is_none();\n        error.set(problem);\n        if is_ready {\n            step.set(Step::Redirecting);\n        }\n    };\n    let start_over = move |_: ()| {\n        email.set(String::new());\n        step.set(Step::Email);\n    };\n\n    let shown_name = Signal::derive(move || name_of(last_found.get()).to_string());\n    let shown_provider = Signal::derive(move || provider_of(last_found.get()));\n    let done_title = Signal::derive(move || format!(\"Signed in through {}\", shown_name.get()));\n    let action_label = Signal::derive(move || action_label_of(found.get()));\n    let working_label = Signal::derive(move || format!(\"Opening {}\", shown_provider.get()));\n    let done_step = move || {\n        view! {\n            <DoneStep title=done_title action=\"Try another address\" on_action=start_over>\n                \"Your access follows your work account. When it closes, so does this one.\"\n            </DoneStep>\n        }\n        .into_any()\n    };\n    let email_step = move || {\n        view! {\n            <AuthHead\n                mark=|| view! { <AuthMark><Building2Icon /></AuthMark> }\n                title=\"Single sign-on\"\n            >\n                \"Your work email tells us which organization to ask.\"\n            </AuthHead>\n            <form novalidate=true on:submit=submit class=\"flex flex-col\">\n                <EmailField\n                    label=\"Work email\"\n                    value=email\n                    error=error\n                    read_only=is_redirecting\n                    on_value_change=change_email\n                />\n                <Fold open=is_found>\n                    <div role=\"status\" class=\"pt-3\">\n                        <div class=\"bg-foreground/[0.03] flex items-center gap-3 rounded-lg p-3\">\n                            <CompanyMark seed=shown_name />\n                            <span class=\"flex min-w-0 flex-1 flex-col\">\n                                <span class=\"truncate text-[13px] font-medium\">\n                                    {move || shown_name.get()}\n                                </span>\n                                <span class=\"text-muted-foreground truncate text-xs\">\n                                    \"Signs in with \"\n                                    {move || shown_provider.get()}\n                                </span>\n                            </span>\n                            <SelectedMark label=\"Organization found\" />\n                        </div>\n                    </div>\n                </Fold>\n                <SubmitButton\n                    label=action_label\n                    working_label=working_label\n                    is_working=is_redirecting\n                    class=\"mt-4\"\n                />\n            </form>\n            <Show when=move || is_redirecting.get()>\n                <StepAction is_quiet=true on_action=move |_: ()| step.set(Step::Email)>\n                    \"Cancel\"\n                </StepAction>\n            </Show>\n            <PreviewNote text=\"Domains this preview knows: fernhollow.example and tarnandash.example\" />\n        }\n        .into_any()\n    };\n    let is_done = Memo::new(move |_| step.get() == Step::Done);\n    let shown_step = move || match is_done.get() {\n        true => done_step(),\n        false => email_step(),\n    };\n    let step_key = Signal::derive(move || key_of(step.get()));\n\n    view! {\n        <AuthCard>\n            <StepSwap step_key=step_key>{shown_step}</StepSwap>\n        </AuthCard>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/done_step.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/done_step.rs",
+      "sha256": "127f0afcc6e9e25048f7ffabfc5b7c88e1bf7ff0936620a994151e28e217e475",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::auth_card::AuthHead;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n#[component]\npub fn DoneStep(\n    #[prop(into)] title: Signal<String>,\n    #[prop(into)] action: Signal<String>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <div role=\"status\">\n            <AuthHead mark=|| view! { <StatusOrb tone=StatusOrbTone::Success /> } title=title>\n                {children()}\n            </AuthHead>\n        </div>\n        <Button\n            r#type=\"button\"\n            variant=ButtonVariant::Outline\n            size=ButtonSize::Lg\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {move || action.get()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/email.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/email.rs",
+      "sha256": "4eb0db5e40b0b365d0f7f9694ee7ee0772aa171d19143e812802ae30f4e77719",
+      "content": "fn has_inner_dot(domain: &str) -> bool {\n    let Some((name, ending)) = domain.rsplit_once('.') else {\n        return false;\n    };\n    let has_name = !name.is_empty();\n    let has_ending = !ending.is_empty();\n    has_name && has_ending\n}\n\nfn is_email_like(text: &str) -> bool {\n    let has_space = text.chars().any(char::is_whitespace);\n    if has_space {\n        return false;\n    }\n    let Some((local, domain)) = text.split_once('@') else {\n        return false;\n    };\n    let has_no_local = local.is_empty();\n    let has_second_at = domain.contains('@');\n    if has_no_local || has_second_at {\n        return false;\n    }\n    has_inner_dot(domain)\n}\n\npub fn email_problem_of(email: &str) -> Option<String> {\n    let trimmed = email.trim();\n    if trimmed.is_empty() {\n        return Some(\"Enter your email\".to_string());\n    }\n    let is_valid = is_email_like(trimmed);\n    if !is_valid {\n        return Some(\"Enter an email like name@company.com\".to_string());\n    }\n    None\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/email_field.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/email_field.rs",
+      "sha256": "2b00264db4dcbd6b565af95081f87dea7b804cc9eef2b250a8087686040f7344",
+      "content": "use leptos::html::Input as InputElement;\nuse leptos::prelude::*;\n\nuse crate::components::ui::auth_card::ErrorPresence;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nfn focus_on_mount(input_ref: NodeRef<InputElement>) {\n    Effect::new(move |_| {\n        let Some(input) = input_ref.get() else {\n            return;\n        };\n        let _ = input.focus();\n    });\n}\n\n#[component]\npub fn EmailField(\n    #[prop(into)] label: String,\n    #[prop(into)] value: Signal<String>,\n    #[prop(into)] error: Signal<Option<String>>,\n    #[prop(into, optional)] read_only: Signal<bool>,\n    #[prop(optional)] auto_focus: bool,\n    #[prop(into)] on_value_change: Callback<String>,\n) -> impl IntoView {\n    let input_ref = NodeRef::<InputElement>::new();\n    let has_error = Signal::derive(move || error.with(Option::is_some));\n    if auto_focus {\n        focus_on_mount(input_ref);\n    }\n    view! {\n        <Field invalid=has_error class=\"gap-0\">\n            <FieldLabel class=\"mb-1.5\">{label}</FieldLabel>\n            <Input\n                node_ref=input_ref\n                attr:r#type=\"email\"\n                attr:inputmode=\"email\"\n                attr:autocomplete=\"email\"\n                attr:placeholder=\"name@company.com\"\n                attr:readonly=move || read_only.get()\n                value=value\n                on_value_change=on_value_change\n            />\n            <ErrorPresence error=error />\n        </Field>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/preview_note.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/preview_note.rs",
+      "sha256": "84201080bef16489f22e0e9b55030011559881c489b3b7c24e1b5b9f36f5f282",
+      "content": "use leptos::prelude::*;\n\nconst NOTE: &str =\n    \"bg-foreground/[0.03] text-muted-foreground rounded-lg px-3 py-2 text-xs text-pretty\";\n\n#[component]\npub fn PreviewNote(\n    #[prop(into)] text: Signal<String>,\n    #[prop(into, optional)] secret: MaybeProp<String>,\n) -> impl IntoView {\n    let secret_view = move || {\n        let secret = secret.get()?;\n        let shown = view! {\n            \" \"\n            <span class=\"text-foreground font-medium whitespace-nowrap tabular-nums\">{secret}</span>\n        };\n        Some(shown)\n    };\n    view! {\n        <p class=NOTE>\n            {move || text.get()}\n            {secret_view}\n        </p>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/step_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/step_action.rs",
+      "sha256": "16e9ebd53b65fe687bb3b5271e9ed2d64fb284a0009b4a3c6dae7ba40630cfa5",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn variant_of(is_quiet: bool) -> ButtonVariant {\n    if is_quiet {\n        return ButtonVariant::Ghost;\n    }\n    ButtonVariant::Outline\n}\n\n#[component]\npub fn StepAction(\n    #[prop(optional)] is_quiet: bool,\n    #[prop(into, optional)] disabled: Signal<bool>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <Button\n            r#type=\"button\"\n            variant=variant_of(is_quiet)\n            size=ButtonSize::Lg\n            disabled=disabled\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {children()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "21a6fb08251fe0c87b93e214f5f6e43b421ec59d9447761e696d7d70eb10df56",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl Fn() + Copy + 'static,\n) {\n    Effect::new(move |_| {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

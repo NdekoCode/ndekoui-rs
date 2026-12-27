@@ -1,0 +1,70 @@
+{
+  "name": "auth-kit-11",
+  "type": "registry:component",
+  "title": "Forgot password",
+  "description": "Sends a reset link and gives the same answer for every address.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/auth_kit/auth_kit_11.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_11.rs",
+      "sha256": "ddddbc54cd7ebbfcec3a1e3653d8856f40b49118d1c5e6456a7f7efc8bb0a51c",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{KeyIcon, MailIcon};\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::auth_kit::parts::email::email_problem_of;\nuse crate::components::auth_kit::parts::email_field::EmailField;\nuse crate::components::auth_kit::parts::resend_action::ResendAction;\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::auth_kit::parts::timing::use_after;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, AuthMark, StepSwap, SubmitButton};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst WORK_MS: u64 = 1000;\n\nconst CHECKS: [&str; 3] = [\n    \"Look in the spam folder\",\n    \"Try the address on your last invoice\",\n    \"Ask your administrator if you use single sign-on\",\n];\n\nfn key_of(is_sent: bool) -> &'static str {\n    if is_sent {\n        return \"sent\";\n    }\n    \"form\"\n}\n\n#[component]\npub fn AuthKit11() -> impl IntoView {\n    let is_sent = RwSignal::new(false);\n    let is_sending = RwSignal::new(false);\n    let has_moved = RwSignal::new(false);\n    let email = RwSignal::new(String::new());\n    let error = RwSignal::new(None::<String>);\n    let finish = move || {\n        is_sending.set(false);\n        is_sent.set(true);\n    };\n    use_after(move || is_sending.get(), WORK_MS, finish);\n\n    let change_email = move |text: String| {\n        email.set(text);\n        error.set(None);\n    };\n    let submit = move |event: ev::SubmitEvent| {\n        event.prevent_default();\n        if is_sending.get_untracked() {\n            return;\n        }\n        let problem = email.with_untracked(|email| email_problem_of(email));\n        let is_ready = problem.is_none();\n        error.set(problem);\n        is_sending.set(is_ready);\n    };\n    let resend = move |_: ()| {\n        toast::success(\"Another email would be on its way\", ToastOptions::new());\n    };\n    let change_address = move |_: ()| {\n        has_moved.set(true);\n        is_sent.set(false);\n    };\n    let leave = move |_: ()| {\n        toast::message(\"The sign in screen would open here\", ToastOptions::new());\n    };\n\n    let sent_step = move || {\n        let checks = CHECKS.into_iter().map(|check| view! { <li>{check}</li> });\n        view! {\n            <div role=\"status\">\n                <AuthHead\n                    mark=|| {\n                        view! {\n                            <StatusOrb tone=StatusOrbTone::Info glyph=|| view! { <MailIcon /> } />\n                        }\n                    }\n                    title=\"Check your inbox\"\n                >\n                    \"If an account uses \"\n                    <span class=\"text-foreground [overflow-wrap:anywhere]\">{move || email.get()}</span>\n                    \", a reset link is on its way. We say the same thing for every address, so nobody can test who has an account.\"\n                </AuthHead>\n            </div>\n            <div class=\"bg-foreground/[0.03] rounded-lg p-4 text-[13px]\">\n                <h3 class=\"font-medium\">\"Nothing after a few minutes\"</h3>\n                <ul class=\"text-muted-foreground mt-2 flex list-disc flex-col gap-1 ps-4\">\n                    {checks.collect_view()}\n                </ul>\n            </div>\n            <div class=\"flex flex-col gap-2\">\n                <ResendAction label=\"Send it again\" on_resend=resend />\n                <StepAction is_quiet=true on_action=change_address>\n                    \"Use another email\"\n                </StepAction>\n            </div>\n        }\n        .into_any()\n    };\n    let form_step = move || {\n        view! {\n            <AuthHead\n                mark=|| view! { <AuthMark><KeyIcon /></AuthMark> }\n                title=\"Forgot your password\"\n            >\n                \"Tell us your email and we send a link to choose a new one.\"\n            </AuthHead>\n            <form novalidate=true on:submit=submit class=\"flex flex-col gap-4\">\n                <EmailField\n                    label=\"Email\"\n                    value=email\n                    error=error\n                    read_only=is_sending\n                    auto_focus=has_moved.get_untracked()\n                    on_value_change=change_email\n                />\n                <SubmitButton\n                    label=\"Send reset link\"\n                    working_label=\"Sending link\"\n                    is_working=is_sending\n                />\n                <StepAction is_quiet=true on_action=leave>\n                    \"Back to sign in\"\n                </StepAction>\n            </form>\n        }\n        .into_any()\n    };\n    let shown_step = move || match is_sent.get() {\n        true => sent_step(),\n        false => form_step(),\n    };\n    let step_key = Signal::derive(move || key_of(is_sent.get()));\n\n    view! {\n        <AuthCard>\n            <StepSwap step_key=step_key>{shown_step}</StepSwap>\n        </AuthCard>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/email.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/email.rs",
+      "sha256": "4eb0db5e40b0b365d0f7f9694ee7ee0772aa171d19143e812802ae30f4e77719",
+      "content": "fn has_inner_dot(domain: &str) -> bool {\n    let Some((name, ending)) = domain.rsplit_once('.') else {\n        return false;\n    };\n    let has_name = !name.is_empty();\n    let has_ending = !ending.is_empty();\n    has_name && has_ending\n}\n\nfn is_email_like(text: &str) -> bool {\n    let has_space = text.chars().any(char::is_whitespace);\n    if has_space {\n        return false;\n    }\n    let Some((local, domain)) = text.split_once('@') else {\n        return false;\n    };\n    let has_no_local = local.is_empty();\n    let has_second_at = domain.contains('@');\n    if has_no_local || has_second_at {\n        return false;\n    }\n    has_inner_dot(domain)\n}\n\npub fn email_problem_of(email: &str) -> Option<String> {\n    let trimmed = email.trim();\n    if trimmed.is_empty() {\n        return Some(\"Enter your email\".to_string());\n    }\n    let is_valid = is_email_like(trimmed);\n    if !is_valid {\n        return Some(\"Enter an email like name@company.com\".to_string());\n    }\n    None\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/email_field.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/email_field.rs",
+      "sha256": "2b00264db4dcbd6b565af95081f87dea7b804cc9eef2b250a8087686040f7344",
+      "content": "use leptos::html::Input as InputElement;\nuse leptos::prelude::*;\n\nuse crate::components::ui::auth_card::ErrorPresence;\nuse crate::components::ui::field::{Field, FieldLabel};\nuse crate::components::ui::input::Input;\n\nfn focus_on_mount(input_ref: NodeRef<InputElement>) {\n    Effect::new(move |_| {\n        let Some(input) = input_ref.get() else {\n            return;\n        };\n        let _ = input.focus();\n    });\n}\n\n#[component]\npub fn EmailField(\n    #[prop(into)] label: String,\n    #[prop(into)] value: Signal<String>,\n    #[prop(into)] error: Signal<Option<String>>,\n    #[prop(into, optional)] read_only: Signal<bool>,\n    #[prop(optional)] auto_focus: bool,\n    #[prop(into)] on_value_change: Callback<String>,\n) -> impl IntoView {\n    let input_ref = NodeRef::<InputElement>::new();\n    let has_error = Signal::derive(move || error.with(Option::is_some));\n    if auto_focus {\n        focus_on_mount(input_ref);\n    }\n    view! {\n        <Field invalid=has_error class=\"gap-0\">\n            <FieldLabel class=\"mb-1.5\">{label}</FieldLabel>\n            <Input\n                node_ref=input_ref\n                attr:r#type=\"email\"\n                attr:inputmode=\"email\"\n                attr:autocomplete=\"email\"\n                attr:placeholder=\"name@company.com\"\n                attr:readonly=move || read_only.get()\n                value=value\n                on_value_change=on_value_change\n            />\n            <ErrorPresence error=error />\n        </Field>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/resend_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/resend_action.rs",
+      "sha256": "e63d7c3aacd340d5dcbdbd2ad21f73117e5416d63ed637c6b8961eaf38c95556",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::ui::auth_card::{clock_of, use_countdown};\n\nconst WAIT_SECONDS: u32 = 30;\n\nfn resend_label_of(label: &str, seconds: u32) -> String {\n    if seconds == 0 {\n        return label.to_string();\n    }\n    let clock = clock_of(seconds);\n    format!(\"{label} in {clock}\")\n}\n\n#[component]\npub fn ResendAction(\n    #[prop(into)] label: String,\n    #[prop(into)] on_resend: Callback<()>,\n) -> impl IntoView {\n    let seconds = use_countdown();\n    Effect::new(move |_| seconds.set(WAIT_SECONDS));\n    let is_waiting = Signal::derive(move || seconds.get() > 0);\n    let shown_label = move || resend_label_of(&label, seconds.get());\n    let resend = move |_: ()| {\n        seconds.set(WAIT_SECONDS);\n        on_resend.run(());\n    };\n    view! {\n        <StepAction disabled=is_waiting on_action=resend>\n            <span class=\"tabular-nums\">{shown_label}</span>\n        </StepAction>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/step_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/step_action.rs",
+      "sha256": "16e9ebd53b65fe687bb3b5271e9ed2d64fb284a0009b4a3c6dae7ba40630cfa5",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn variant_of(is_quiet: bool) -> ButtonVariant {\n    if is_quiet {\n        return ButtonVariant::Ghost;\n    }\n    ButtonVariant::Outline\n}\n\n#[component]\npub fn StepAction(\n    #[prop(optional)] is_quiet: bool,\n    #[prop(into, optional)] disabled: Signal<bool>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <Button\n            r#type=\"button\"\n            variant=variant_of(is_quiet)\n            size=ButtonSize::Lg\n            disabled=disabled\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {children()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "21a6fb08251fe0c87b93e214f5f6e43b421ec59d9447761e696d7d70eb10df56",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl Fn() + Copy + 'static,\n) {\n    Effect::new(move |_| {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

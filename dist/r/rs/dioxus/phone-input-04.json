@@ -1,0 +1,33 @@
+{
+  "name": "phone-input-04",
+  "type": "registry:component",
+  "title": "Call me back",
+  "description": "Leave a number and follow the call through its stages.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/phone-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/phone_input/phone_input_04.rs",
+      "type": "registry:component",
+      "target": "src/components/phone_input/phone_input_04.rs",
+      "sha256": "0878617de957c3640efab750579a3bff38217997804ff1e3a6e965f244cd94ab",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::cn;\nuse ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};\nuse ndekoui_dioxus::icons::{PhoneIcon, PhoneOffIcon};\n\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::phone_input::{PhoneInput, PhoneNumber};\n\nconst CARD: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-sm rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst STAGE: &str =\n    \"relative flex h-8 items-center gap-3 text-[13px] transition-opacity duration-200\";\n\nconst DOT: &str = \"size-2 rounded-full transition-[background-color,scale] duration-200\";\n\nconst STAGE_MS: u64 = 1500;\n\nconst STAGES: [&str; 3] = [\n    \"Your phone rings first\",\n    \"Then the workshop rings\",\n    \"You are both on the line\",\n];\n\nfn stage_tone_of(index: usize, reached: usize) -> &'static str {\n    if index <= reached {\n        return \"opacity-100\";\n    }\n    \"opacity-45\"\n}\n\nfn dot_tone_of(index: usize, reached: usize) -> &'static str {\n    if index < reached {\n        return \"bg-success\";\n    }\n    if index == reached {\n        return \"bg-primary scale-125\";\n    }\n    \"bg-foreground/20\"\n}\n\nfn title_of(stage: Option<usize>) -> &'static str {\n    match stage {\n        None => \"Talk to the workshop now\",\n        Some(stage) if stage + 1 < STAGES.len() => \"Placing the call\",\n        Some(_) => \"Connected to the workshop\",\n    }\n}\n\n#[component]\npub fn PhoneInput04() -> Element {\n    let mut phone = use_signal(|| PhoneNumber::new(\"DE\", \"\"));\n    let mut stage = use_signal(|| None::<usize>);\n    use_cleanup_effect(move || {\n        let Some(current) = stage() else {\n            return;\n        };\n        let is_last = current + 1 == STAGES.len();\n        if is_last {\n            return;\n        }\n        let timer = start_timeout(move || stage.set(Some(current + 1)), STAGE_MS);\n        on_cleanup(move || timer.clear());\n    });\n    let call = move |event: FormEvent| {\n        event.prevent_default();\n        if phone.read().is_complete() {\n            stage.set(Some(0));\n        }\n    };\n    let number = phone.read().international();\n    rsx! {\n        section { aria_label: \"Call the workshop\", class: CARD,\n            h3 { \"aria-live\": \"polite\", class: \"text-sm font-medium\", \"{title_of(stage())}\" }\n            AnimatedSize {\n                if let Some(reached) = stage() {\n                    div { class: \"flex flex-col gap-3 pt-3 transition-opacity duration-200 starting:opacity-0\",\n                        ol {\n                            for (index , text) in STAGES.into_iter().enumerate() {\n                                li { key: \"{text}\", class: cn(&[STAGE, stage_tone_of(index, reached)]),\n                                    span { \"aria-hidden\": \"true\", class: cn(&[DOT, dot_tone_of(index, reached)]) }\n                                    \"{text}\"\n                                }\n                            }\n                        }\n                        p { class: \"text-muted-foreground text-xs tabular-nums\", \"Calling {number}\" }\n                        Button { variant: ButtonVariant::Destructive, onclick: move |_| stage.set(None),\n                            PhoneOffIcon {}\n                            \"Hang up\"\n                        }\n                    }\n                } else {\n                    form { class: \"flex flex-col gap-4 pt-1 transition-opacity duration-200 starting:opacity-0\", onsubmit: call,\n                        p { class: \"text-muted-foreground text-xs\", \"We call you, so the call is free for you.\" }\n                        PhoneInput {\n                            label: \"Your number\",\n                            value: phone(),\n                            on_value_change: move |next: PhoneNumber| phone.set(next),\n                        }\n                        Button { r#type: \"submit\", disabled: !phone.read().is_complete(),\n                            PhoneIcon {}\n                            \"Call me now\"\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "phone-input"
+  ]
+}

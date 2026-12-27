@@ -13,8 +13,8 @@
       "path": "registry/theme/theme-ocean.css",
       "type": "registry:theme",
       "target": "theme-ocean.css",
-      "sha256": "45093eb92ef5ea0c0575a2553073c2ee17f7b51d57cd0511644f97f11e16c1ef",
-      "content": ":root {\n  --primary: hsl(211 92% 45%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(211 90% 38%);\n  --ring: hsl(211 92% 45%);\n  --sidebar-primary: hsl(240 6% 10%);\n  --sidebar-primary-foreground: hsl(0 0% 98%);\n  --sidebar-ring: hsl(211 92% 45%);\n  --chart-1: hsl(211 92% 45%);\n  --chart-2: hsl(211 92% 55%);\n  --chart-3: hsl(211 92% 66%);\n  --chart-4: hsl(211 92% 78%);\n  --chart-5: hsl(240 5% 65%);\n}\n\n.dark {\n  --primary: hsl(211 92% 45%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(211 95% 68%);\n  --ring: hsl(211 6% 42%);\n  --sidebar-primary: hsl(211 92% 45%);\n  --sidebar-primary-foreground: hsl(0 0% 100%);\n  --sidebar-ring: hsl(211 6% 42%);\n  --chart-1: hsl(211 92% 60%);\n  --chart-2: hsl(211 92% 67%);\n  --chart-3: hsl(211 92% 75%);\n  --chart-4: hsl(211 92% 83%);\n}\n"
+      "sha256": "68a5086d6b60b0bc70289e2c90b2e61a92a256dd45a2e8dd32ecb80919fd7b63",
+      "content": ":root {\n  --primary: hsl(211 92% 45%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(211 90% 38%);\n  --ring: hsl(211 92% 45%);\n  --sidebar-primary: hsl(240 6% 10%);\n  --sidebar-primary-foreground: hsl(0 0% 98%);\n  --sidebar-ring: hsl(211 92% 45%);\n  --chart-1: hsl(211 92% 45%);\n  --chart-2: hsl(211 92% 55%);\n  --chart-3: hsl(211 92% 66%);\n  --chart-4: hsl(211 92% 78%);\n  --chart-5: hsl(240 5% 65%);\n  --series-1: #6366f1;\n  --series-2: #eb6834;\n}\n\n.dark {\n  --primary: hsl(211 92% 45%);\n  --primary-foreground: hsl(0 0% 100%);\n  --primary-ink: hsl(211 95% 68%);\n  --ring: hsl(211 6% 42%);\n  --sidebar-primary: hsl(211 92% 45%);\n  --sidebar-primary-foreground: hsl(0 0% 100%);\n  --sidebar-ring: hsl(211 6% 42%);\n  --chart-1: hsl(211 92% 60%);\n  --chart-2: hsl(211 92% 67%);\n  --chart-3: hsl(211 92% 75%);\n  --chart-4: hsl(211 92% 83%);\n  --series-1: #7177f4;\n  --series-2: #e8692f;\n}\n"
     }
   ],
   "categories": [

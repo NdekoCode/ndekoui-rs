@@ -76,8 +76,8 @@ impl ButtonSize {
     pub fn class(self) -> &'static str {
         match self {
             Self::Sm => "h-7 px-2.5 text-xs",
-            Self::Default => "h-8 px-3.5 text-[13px]",
-            Self::Lg => "h-9 px-4 text-[13px]",
+            Self::Default => "rounded-md h-8 px-3.5 text-[13px]",
+            Self::Lg => "rounded-md h-9 px-4 text-[13px]",
             Self::IconSm => "size-7",
             Self::Icon => "size-8",
             Self::IconLg => "size-9",

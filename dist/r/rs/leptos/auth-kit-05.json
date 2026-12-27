@@ -1,0 +1,48 @@
+{
+  "name": "auth-kit-05",
+  "type": "registry:component",
+  "title": "Magic link",
+  "description": "The page waits for the emailed link, notices when it opens and says when it has expired.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/auth_kit/auth_kit_05.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_05.rs",
+      "sha256": "7a4682de5394a3d4582358e9c4d4474414632ab0cb53d418c9b316dae100fef3",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{ClockIcon, MailIcon, MailOpenIcon};\n\nuse crate::components::auth_kit::parts::done_step::DoneStep;\nuse crate::components::auth_kit::parts::step_action::StepAction;\nuse crate::components::lib::recipes::FOCUS_RING;\nuse crate::components::ui::auth_card::{AuthCard, AuthHead, StepSwap, clock_of, use_countdown};\nuse crate::components::ui::button::{Button, ButtonSize};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\nconst LINK_SECONDS: u32 = 90;\n\nconst EMAIL: &str = \"amara.diallo@halden.example\";\n\nconst MESSAGE: &str = \"bg-foreground/[0.03] hover:bg-foreground/[0.06] flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors duration-150\";\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum LinkState {\n    Waiting,\n    Opened,\n    Expired,\n}\n\nfn key_of(state: LinkState) -> &'static str {\n    match state {\n        LinkState::Waiting => \"waiting\",\n        LinkState::Opened => \"opened\",\n        LinkState::Expired => \"expired\",\n    }\n}\n\n#[component]\npub fn AuthKit05() -> impl IntoView {\n    let state = RwSignal::new(LinkState::Waiting);\n    let has_started = RwSignal::new(false);\n    let seconds = use_countdown();\n\n    Effect::new(move |_| {\n        seconds.set(LINK_SECONDS);\n        has_started.set(true);\n    });\n    Effect::new(move |_| {\n        let is_waiting = state.get() == LinkState::Waiting;\n        let is_over = seconds.get() == 0;\n        let has_run_out = is_over && has_started.get_untracked();\n        if is_waiting && has_run_out {\n            state.set(LinkState::Expired);\n        }\n    });\n\n    let send_link = move |_: ()| {\n        seconds.set(LINK_SECONDS);\n        state.set(LinkState::Waiting);\n    };\n    let expire = move |_: ()| state.set(LinkState::Expired);\n\n    let waiting_step = move || {\n        view! {\n            <AuthHead\n                mark=|| {\n                    view! {\n                        <StatusOrb tone=StatusOrbTone::Info glyph=|| view! { <MailIcon /> } />\n                    }\n                }\n                title=\"Open the link we sent\"\n            >\n                \"It went to \"\n                <span class=\"text-foreground [overflow-wrap:anywhere]\">{EMAIL}</span>\n                \". Keep this page open, it signs you in by itself.\"\n            </AuthHead>\n            <div class=\"flex flex-col gap-2\">\n                <button\n                    type=\"button\"\n                    class=cn(&[MESSAGE, FOCUS_RING])\n                    on:click=move |_| state.set(LinkState::Opened)\n                >\n                    <span aria-hidden=\"true\" class=\"bg-primary size-2 shrink-0 rounded-full\"></span>\n                    <span class=\"flex min-w-0 flex-1 flex-col\">\n                        <span class=\"truncate text-[13px] font-medium\">\"Sign in to Halden\"</span>\n                        <span class=\"text-muted-foreground truncate text-xs\">\n                            \"Preview inbox, open this message\"\n                        </span>\n                    </span>\n                    <MailOpenIcon class=\"text-muted-foreground size-4 shrink-0\" />\n                </button>\n                <p class=\"text-muted-foreground flex items-center justify-center gap-1.5 pt-1 text-xs\">\n                    <ClockIcon class=\"size-3.5\" />\n                    <span>\n                        \"The link works for \"\n                        <span class=\"text-foreground tabular-nums\">\n                            {move || clock_of(seconds.get())}\n                        </span>\n                    </span>\n                </p>\n            </div>\n            <StepAction is_quiet=true on_action=expire>\n                \"See the expired link\"\n            </StepAction>\n        }\n        .into_any()\n    };\n    let opened_step = move || {\n        view! {\n            <DoneStep\n                title=\"Link opened, you are in\"\n                action=\"Send another link\"\n                on_action=send_link\n            >\n                \"This page noticed it. The link cannot be used twice.\"\n            </DoneStep>\n        }\n        .into_any()\n    };\n    let expired_step = move || {\n        view! {\n            <div role=\"status\">\n                <AuthHead\n                    mark=|| view! { <StatusOrb tone=StatusOrbTone::Warning /> }\n                    title=\"That link has expired\"\n                >\n                    \"Links stop working after a short while, so an old email cannot open your account.\"\n                </AuthHead>\n            </div>\n            <Button\n                r#type=\"button\"\n                size=ButtonSize::Lg\n                class=\"w-full\"\n                on_click=move |_: ev::MouseEvent| send_link(())\n            >\n                \"Send a new link\"\n            </Button>\n        }\n        .into_any()\n    };\n    let shown_step = move || match state.get() {\n        LinkState::Waiting => waiting_step(),\n        LinkState::Opened => opened_step(),\n        LinkState::Expired => expired_step(),\n    };\n    let step_key = Signal::derive(move || key_of(state.get()));\n\n    view! {\n        <AuthCard>\n            <StepSwap step_key=step_key>{shown_step}</StepSwap>\n        </AuthCard>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/done_step.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/done_step.rs",
+      "sha256": "127f0afcc6e9e25048f7ffabfc5b7c88e1bf7ff0936620a994151e28e217e475",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::auth_card::AuthHead;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbTone};\n\n#[component]\npub fn DoneStep(\n    #[prop(into)] title: Signal<String>,\n    #[prop(into)] action: Signal<String>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <div role=\"status\">\n            <AuthHead mark=|| view! { <StatusOrb tone=StatusOrbTone::Success /> } title=title>\n                {children()}\n            </AuthHead>\n        </div>\n        <Button\n            r#type=\"button\"\n            variant=ButtonVariant::Outline\n            size=ButtonSize::Lg\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {move || action.get()}\n        </Button>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/step_action.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/step_action.rs",
+      "sha256": "16e9ebd53b65fe687bb3b5271e9ed2d64fb284a0009b4a3c6dae7ba40630cfa5",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nfn variant_of(is_quiet: bool) -> ButtonVariant {\n    if is_quiet {\n        return ButtonVariant::Ghost;\n    }\n    ButtonVariant::Outline\n}\n\n#[component]\npub fn StepAction(\n    #[prop(optional)] is_quiet: bool,\n    #[prop(into, optional)] disabled: Signal<bool>,\n    #[prop(into)] on_action: Callback<()>,\n    children: Children,\n) -> impl IntoView {\n    view! {\n        <Button\n            r#type=\"button\"\n            variant=variant_of(is_quiet)\n            size=ButtonSize::Lg\n            disabled=disabled\n            class=\"w-full\"\n            on_click=move |_: ev::MouseEvent| on_action.run(())\n        >\n            {children()}\n        </Button>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

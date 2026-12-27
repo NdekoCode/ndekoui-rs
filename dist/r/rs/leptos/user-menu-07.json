@@ -1,0 +1,42 @@
+{
+  "name": "user-menu-07",
+  "type": "registry:component",
+  "title": "Usage and upgrade",
+  "description": "What the plan has used this month, with the upgrade next to it.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/popover.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/progress.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/user_menu/user_menu_07.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_07.rs",
+      "sha256": "c9097ca492520f43350d9cffbcbbffdcc6c5563b91de2b01433a057211b0254c",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{ChevronsUpDownIcon, LogOutIcon, ReceiptIcon};\nuse ndekoui_leptos::position::Align;\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::popover::{\n    Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger,\n};\nuse crate::components::ui::progress::{Progress, ProgressLabel};\nuse crate::components::user_menu::parts::face::{\n    FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage, notice,\n};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum Plan {\n    Starter,\n    Team,\n}\n\nimpl Plan {\n    fn label(self) -> &'static str {\n        match self {\n            Self::Starter => \"Starter plan\",\n            Self::Team => \"Team plan\",\n        }\n    }\n\n    fn meters(self) -> [Meter; 2] {\n        match self {\n            Self::Starter => [\n                Meter {\n                    label: \"Parcels\",\n                    used: 92,\n                    limit: 100,\n                },\n                Meter {\n                    label: \"Seats\",\n                    used: 2,\n                    limit: 3,\n                },\n            ],\n            Self::Team => [\n                Meter {\n                    label: \"Parcels\",\n                    used: 92,\n                    limit: 1000,\n                },\n                Meter {\n                    label: \"Seats\",\n                    used: 2,\n                    limit: 20,\n                },\n            ],\n        }\n    }\n}\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nstruct Meter {\n    label: &'static str,\n    used: u32,\n    limit: u32,\n}\n\nconst CARD: &str = \"bg-foreground/[0.03] flex flex-col gap-3 rounded-lg p-3\";\n\nconst ROW: &str = \"hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] outline-none transition-colors duration-150 focus-visible:ring-[3px] [&_svg]:text-muted-foreground [&_svg]:size-4\";\n\nfn advice_of(plan: Plan) -> &'static str {\n    match plan {\n        Plan::Starter => \"8 parcels left this month. Illustrative numbers.\",\n        Plan::Team => \"Plenty of room this month. Illustrative numbers.\",\n    }\n}\n\n#[component]\nfn MeterRow(meter: Meter) -> impl IntoView {\n    let usage = format!(\"{} of {}\", meter.used, meter.limit);\n    view! {\n        <Progress value=f64::from(meter.used) max=f64::from(meter.limit)>\n            <div class=\"flex w-full items-center justify-between gap-2\">\n                <ProgressLabel class=\"text-xs\">{meter.label}</ProgressLabel>\n                <span class=\"text-muted-foreground text-xs tabular-nums\">{usage}</span>\n            </div>\n        </Progress>\n    }\n}\n\n#[component]\npub fn UserMenu07() -> impl IntoView {\n    let plan = RwSignal::new(Plan::Starter);\n    let is_starter = Memo::new(move |_| plan.get() == Plan::Starter);\n    let hint = Signal::derive(move || plan.get().label().to_string());\n    let upgrade = move |_: ev::MouseEvent| {\n        plan.set(Plan::Team);\n        toast::success(\"You are now on the Team plan\", ToastOptions::new());\n    };\n    let downgrade = move |_: ev::MouseEvent| plan.set(Plan::Starter);\n    let meters = move || {\n        let meters = plan.get().meters().into_iter();\n        let rows = meters.map(|meter| view! { <MeterRow meter=meter /> });\n        rows.collect_view()\n    };\n    let way_back = move || {\n        view! {\n            <Button variant=ButtonVariant::Outline class=\"w-full\" on_click=downgrade>\n                \"Go back to Starter\"\n            </Button>\n        }\n    };\n    view! {\n        <FaceStage>\n            <Popover>\n                <PopoverTrigger class=FACE_TRIGGER>\n                    <Face name=\"Tove Amsel\" hint=hint />\n                    <ChevronsUpDownIcon class=FACE_CHEVRON />\n                </PopoverTrigger>\n                <PopoverContent align=Align::Start class=\"flex w-68 flex-col gap-1 p-1.5\">\n                    <div class=CARD>\n                        <div class=\"flex items-center justify-between gap-2\">\n                            <PopoverTitle class=\"text-[13px] font-medium\">\"Usage\"</PopoverTitle>\n                            <Badge variant=BadgeVariant::Secondary>{move || hint.get()}</Badge>\n                        </div>\n                        {meters}\n                        <PopoverDescription class=\"text-xs\">\n                            {move || advice_of(plan.get())}\n                        </PopoverDescription>\n                        <Show when=move || is_starter.get() fallback=way_back>\n                            <Button class=\"w-full\" on_click=upgrade>\n                                \"Upgrade to Team\"\n                            </Button>\n                        </Show>\n                    </div>\n                    <button\n                        type=\"button\"\n                        class=ROW\n                        on:click=notice(\"Your invoices would open here\")\n                    >\n                        <ReceiptIcon />\n                        \"Invoices\"\n                    </button>\n                    <button type=\"button\" class=ROW on:click=notice(\"You would be signed out here\")>\n                        <LogOutIcon />\n                        \"Sign out\"\n                    </button>\n                </PopoverContent>\n            </Popover>\n        </FaceStage>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "e828d4b54da224d54a9fbe4f50dc42b1c99845f2904ec03195264fdb43e20014",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl Fn(ev::MouseEvent) + Copy + Send + Sync + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Children) -> impl IntoView {\n    view! { <div class=STAGE>{children()}</div> }\n}\n\n#[component]\npub fn Face(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let mark = children.map(|children| children());\n    view! {\n        <span class=\"relative flex shrink-0\">\n            <Avatar class=\"size-7\" seed=name />\n            {mark}\n        </span>\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

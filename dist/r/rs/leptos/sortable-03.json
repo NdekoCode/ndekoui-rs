@@ -1,0 +1,34 @@
+{
+  "name": "sortable-03",
+  "type": "registry:component",
+  "title": "On-call order",
+  "description": "Who is called first at night, with a save step before it applies.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/sortable.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/sortable/sortable_03.rs",
+      "type": "registry:component",
+      "target": "src/components/sortable/sortable_03.rs",
+      "sha256": "d27843faf8030cd6f1b5d467323547823cdd44021f9ec7d71edbc196aca7feb2",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::sortable::Sortable;\n\nconst CARD: &str = \"bg-card hairline-ring ring-border flex w-full min-w-0 max-w-md flex-col gap-4 rounded-xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst ITEM: &str = \"bg-background shadow-none\";\n\nconst SAVE_MS: u64 = 900;\n\nconst COVERED: usize = 2;\n\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\nenum SaveState {\n    Idle,\n    Saving,\n    Saved,\n}\n\n#[derive(Clone, Copy, Debug, PartialEq)]\nstruct Responder {\n    name: &'static str,\n    detail: &'static str,\n}\n\nconst RESPONDERS: [Responder; 4] = [\n    Responder {\n        name: \"Halima Doru\",\n        detail: \"Answers within 5 minutes\",\n    },\n    Responder {\n        name: \"Bram Ostrow\",\n        detail: \"Answers within 15 minutes\",\n    },\n    Responder {\n        name: \"Yuna Castell\",\n        detail: \"Off on Thursday\",\n    },\n    Responder {\n        name: \"Pieter Lomax\",\n        detail: \"Manager, last resort\",\n    },\n];\n\nfn rank_of(order: &[Responder], name: &str) -> usize {\n    let place = order.iter().position(|responder| responder.name == name);\n    place.unwrap_or_default()\n}\n\nfn role_of(rank: usize) -> &'static str {\n    match rank {\n        0 => \"Called first\",\n        1 => \"After 10 min\",\n        2 => \"After 20 min\",\n        _ => \"After 30 min\",\n    }\n}\n\nfn role_tone_of(rank: usize) -> BadgeVariant {\n    if rank < COVERED {\n        return BadgeVariant::Info;\n    }\n    BadgeVariant::Secondary\n}\n\nfn status_of(state: SaveState, is_changed: bool) -> &'static str {\n    match state {\n        SaveState::Saving => \"Saving the new order\",\n        SaveState::Saved if !is_changed => \"Saved, it applies to the next call.\",\n        _ if is_changed => \"The new order is not saved yet.\",\n        _ => \"This order applies to tonight.\",\n    }\n}\n\nfn save_label_of(state: SaveState) -> &'static str {\n    match state {\n        SaveState::Saving => \"Saving\",\n        _ => \"Save the order\",\n    }\n}\n\n#[component]\npub fn Sortable03() -> impl IntoView {\n    let order = RwSignal::new(RESPONDERS.to_vec());\n    let saved = RwSignal::new(RESPONDERS.to_vec());\n    let state = RwSignal::new(SaveState::Idle);\n    Effect::new(move |_| {\n        if state.get() != SaveState::Saving {\n            return;\n        }\n        let timer = start_timeout(\n            move || {\n                saved.set(order.get_untracked());\n                state.set(SaveState::Saved);\n            },\n            SAVE_MS,\n        );\n        on_cleanup(move || timer.clear());\n    });\n    let is_changed = Memo::new(move |_| order.get() != saved.get());\n    let is_still = Signal::derive(move || {\n        let is_saving = state.get() == SaveState::Saving;\n        !is_changed.get() || is_saving\n    });\n    let render_item = move |responder: Responder| {\n        let rank = move || order.with(|order| rank_of(order, responder.name));\n        let tone = Signal::derive(move || role_tone_of(rank()));\n        view! {\n            <div class=\"flex items-center gap-3 p-2.5\">\n                <span class=\"text-muted-foreground w-4 text-center text-xs tabular-nums\">\n                    {move || rank() + 1}\n                </span>\n                <Avatar seed=responder.name class=\"size-8 shrink-0\" />\n                <div class=\"min-w-0 flex-1\">\n                    <p class=\"truncate text-[13px] font-medium\">{responder.name}</p>\n                    <p class=\"text-muted-foreground truncate text-xs\">{responder.detail}</p>\n                </div>\n                <Badge variant=tone>{move || role_of(rank())}</Badge>\n            </div>\n        }\n        .into_any()\n    };\n    view! {\n        <section aria-label=\"Night calls\" class=CARD>\n            <div>\n                <h3 class=\"text-sm font-medium\">\"Who is called at night\"</h3>\n                <p class=\"text-muted-foreground text-xs\">\n                    \"From the first person to the last, until somebody answers.\"\n                </p>\n            </div>\n            <Sortable\n                items=order\n                aria_label=\"People to call, in order\"\n                item_class=ITEM\n                on_reorder={move |next: Vec<Responder>| order.set(next)}\n                get_key=move |responder: Responder| responder.name.to_string()\n                get_label=move |responder: Responder| responder.name.to_string()\n                render_item=render_item\n            />\n            <div class=\"flex flex-wrap items-center gap-2\">\n                <p aria-live=\"polite\" class=\"text-muted-foreground min-w-40 flex-1 text-xs\">\n                    {move || status_of(state.get(), is_changed.get())}\n                </p>\n                <Button\n                    variant=ButtonVariant::Ghost\n                    disabled=is_still\n                    on_click=move |_: ev::MouseEvent| order.set(saved.get_untracked())\n                >\n                    \"Discard\"\n                </Button>\n                <Button\n                    disabled=is_still\n                    on_click=move |_: ev::MouseEvent| state.set(SaveState::Saving)\n                >\n                    {move || save_label_of(state.get())}\n                </Button>\n            </div>\n        </section>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "sortable"
+  ]
+}

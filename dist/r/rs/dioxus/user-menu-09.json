@@ -1,0 +1,40 @@
+{
+  "name": "user-menu-09",
+  "type": "registry:component",
+  "title": "Keyboard shortcuts",
+  "description": "Every action shows its keys, and they work with the menu closed.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/kbd.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_09.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_09.rs",
+      "sha256": "1d98bcb1d5b6b1e23051528787840ef909ae9a3130deb5f7f868de4f19101d71",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::effect::{on_cleanup, start_timeout, use_cleanup_effect};\nuse ndekoui_dioxus::icons::{\n    ChevronsUpDownIcon, Icon, IconProps, LockIcon, SettingsIcon, UserIcon, UserRoundPlusIcon,\n};\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger,\n};\nuse crate::components::ui::kbd::{Kbd, KbdGroup};\nuse crate::components::user_menu::parts::face::{FACE_CHEVRON, FACE_TRIGGER, Face, FaceStage};\n\nstruct Action {\n    label: &'static str,\n    icon: Icon,\n    letter: &'static str,\n    done: &'static str,\n}\n\nstatic ACTIONS: [Action; 4] = [\n    Action {\n        label: \"Profile\",\n        icon: UserIcon,\n        letter: \"P\",\n        done: \"Profile opened\",\n    },\n    Action {\n        label: \"Preferences\",\n        icon: SettingsIcon,\n        letter: \"E\",\n        done: \"Preferences opened\",\n    },\n    Action {\n        label: \"Invite a colleague\",\n        icon: UserRoundPlusIcon,\n        letter: \"I\",\n        done: \"Invitation form opened\",\n    },\n    Action {\n        label: \"Lock the screen\",\n        icon: LockIcon,\n        letter: \"L\",\n        done: \"Screen locked\",\n    },\n];\n\nconst REST_HINT: &str = \"Press Shift and a letter\";\n\nfn action_for(letter: &str) -> Option<&'static Action> {\n    let wanted = letter.to_uppercase();\n    ACTIONS.iter().find(|action| action.letter == wanted)\n}\n\nconst FOCUS_DELAY_MS: u64 = 40;\n\nconst FOCUS_ROWS: &str = r#\"\nconst [id] = await dioxus.recv();\nconst rows = document.getElementById(id);\nconst isInside = rows?.contains(document.activeElement);\nif (!isInside) {\n  rows?.focus({ preventScroll: true });\n}\n\"#;\n\nfn focus_rows(id: &str) {\n    let script = document::eval(FOCUS_ROWS);\n    let _ = script.send((id,));\n}\n\n#[component]\nfn KeyedRows(on_key: EventHandler<KeyboardEvent>, children: Element) -> Element {\n    let id = use_id();\n    let own_id = id.clone();\n    use_cleanup_effect(move || {\n        let own_id = own_id.clone();\n        let timer = start_timeout(move || focus_rows(&own_id), FOCUS_DELAY_MS);\n        on_cleanup(move || timer.clear());\n    });\n    rsx! {\n        div {\n            id,\n            role: \"none\",\n            tabindex: \"-1\",\n            class: \"outline-none\",\n            onkeydown: move |event| on_key.call(event),\n            {children}\n        }\n    }\n}\n\n#[component]\npub fn UserMenu09() -> Element {\n    let mut is_open = use_signal(|| false);\n    let mut last = use_signal(|| REST_HINT);\n    let mut run = move |action: &'static Action| {\n        last.set(action.done);\n        is_open.set(false);\n    };\n    let follow_keys = move |event: KeyboardEvent| {\n        if !event.modifiers().shift() {\n            return;\n        }\n        let Some(action) = action_for(&event.key().to_string()) else {\n            return;\n        };\n        event.prevent_default();\n        event.stop_propagation();\n        run(action);\n    };\n    rsx! {\n        div { class: \"flex w-full max-w-64 flex-col gap-2\", onkeydown: follow_keys,\n            FaceStage {\n                DropdownMenu { open: is_open(), on_open_change: move |next: bool| is_open.set(next),\n                    DropdownMenuTrigger { class: FACE_TRIGGER,\n                        Face { name: \"Mika Sorel\", hint: \"mika@halden.example\" }\n                        ChevronsUpDownIcon { class: FACE_CHEVRON }\n                    }\n                    DropdownMenuContent { class: \"w-61\",\n                        KeyedRows { on_key: follow_keys,\n                            for action in ACTIONS.iter() {\n                                DropdownMenuItem { key: \"{action.label}\", onclick: move |_| run(action),\n                                    {(action.icon)(IconProps::default())}\n                                    \"{action.label}\"\n                                    DropdownMenuShortcut {\n                                        KbdGroup {\n                                            Kbd { \"Shift\" }\n                                            Kbd { \"{action.letter}\" }\n                                        }\n                                    }\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n            p { role: \"status\", class: \"text-muted-foreground px-3 text-xs\", \"{last}\" }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

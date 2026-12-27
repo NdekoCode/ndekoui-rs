@@ -1,0 +1,40 @@
+{
+  "name": "user-menu-05",
+  "type": "registry:component",
+  "title": "Avatar only",
+  "description": "A round button for a page header, with the details inside the menu.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_05.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_05.rs",
+      "sha256": "a950a5b4639ec6ff4c695b8275bf54516c530b5a2283f0f2f4122d90d3ed50cf",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{BellIcon, CircleUserRoundIcon, KeyboardIcon, LogOutIcon};\nuse ndekoui_dioxus::position::Align;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::user_menu::parts::face::notice;\n\nconst BAR: &str = \"bg-card hairline-ring ring-border flex h-12 w-full min-w-0 max-w-sm items-center gap-1.5 rounded-xl pr-2.5 pl-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\nconst AVATAR_BUTTON: &str = \"focus-visible:ring-ring/25 data-popup-open:ring-foreground/10 ml-1 flex rounded-full outline-none transition-[box-shadow,scale] duration-150 ease-(--ease-out-strong) focus-visible:ring-[3px] active:scale-[0.97] data-popup-open:ring-[3px] motion-reduce:active:scale-100\";\n\nconst HEAD: &str = \"flex items-center gap-2.5 px-2 py-2\";\n\n#[component]\npub fn UserMenu05() -> Element {\n    rsx! {\n        div { class: BAR,\n            p { class: \"min-w-0 flex-1 truncate text-sm font-medium\", \"Orders\" }\n            Button {\n                variant: ButtonVariant::Ghost,\n                size: ButtonSize::Icon,\n                class: \"text-muted-foreground\",\n                aria_label: \"Notifications\",\n                onclick: notice(\"Your notifications would open here\"),\n                BellIcon {}\n            }\n            DropdownMenu {\n                DropdownMenuTrigger { class: AVATAR_BUTTON, aria_label: \"Account of Rosa Lind\",\n                    Avatar { seed: \"Rosa Lind\", class: \"size-7\" }\n                }\n                DropdownMenuContent { align: Align::End, class: \"w-60\",\n                    div { class: HEAD,\n                        Avatar { seed: \"Rosa Lind\", class: \"size-9\" }\n                        div { class: \"min-w-0\",\n                            p { class: \"truncate text-[13px] font-medium\", \"Rosa Lind\" }\n                            p { class: \"text-muted-foreground truncate text-xs\", \"rosa@halden.example\" }\n                        }\n                    }\n                    DropdownMenuItem { onclick: notice(\"Your account would open here\"),\n                        CircleUserRoundIcon {}\n                        \"Manage account\"\n                    }\n                    DropdownMenuItem { onclick: notice(\"The keyboard guide would open here\"),\n                        KeyboardIcon {}\n                        \"Keyboard shortcuts\"\n                    }\n                    DropdownMenuSeparator {}\n                    DropdownMenuItem { onclick: notice(\"You would be signed out here\"),\n                        LogOutIcon {}\n                        \"Sign out\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "path": "registry/dioxus/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "21cb81fcc8b37a73872df1f2db07a954470e8c3ae3351a40126c370c34e64ea2",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl FnMut(MouseEvent) + Copy + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Element) -> Element {\n    rsx! {\n        div { class: STAGE, {children} }\n    }\n}\n\n#[component]\npub fn Face(\n    #[props(into)] name: String,\n    #[props(into)] hint: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        span { class: \"relative flex shrink-0\",\n            Avatar { class: \"size-7\", seed: name.clone() }\n            {children}\n        }\n        span { class: \"flex min-w-0 flex-1 flex-col\",\n            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n            span { class: \"text-muted-foreground truncate text-xs\", \"{hint}\" }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

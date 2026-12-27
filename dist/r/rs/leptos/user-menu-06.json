@@ -1,0 +1,40 @@
+{
+  "name": "user-menu-06",
+  "type": "registry:component",
+  "title": "Opens to the side",
+  "description": "The account row of a sidebar footer, whose menu opens beside it.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/use-is-narrow.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/user_menu/user_menu_06.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_06.rs",
+      "sha256": "806b5a4978b1386374e0702cdf3930a9ed7fbc7d21449174e5ba730c91c4404d",
+      "content": "use leptos::html::Div;\nuse leptos::prelude::*;\nuse ndekoui_leptos::icons::{\n    ChartBarIcon, CreditCardIcon, EllipsisIcon, Icon, IconProps, InboxIcon, LogOutIcon,\n    PackageIcon, SlidersIcon, UserIcon, UsersIcon,\n};\nuse ndekoui_leptos::position::{Align, Side};\n\nuse crate::components::hooks::use_is_narrow::use_is_narrow;\nuse crate::components::ui::dropdown_menu::{\n    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,\n};\nuse crate::components::user_menu::parts::face::{FACE_CHEVRON, FACE_TRIGGER, Face, notice};\n\nstruct Row {\n    label: &'static str,\n    icon: Icon,\n}\n\nstatic ROWS: [Row; 4] = [\n    Row {\n        label: \"Inbox\",\n        icon: InboxIcon,\n    },\n    Row {\n        label: \"Orders\",\n        icon: PackageIcon,\n    },\n    Row {\n        label: \"Customers\",\n        icon: UsersIcon,\n    },\n    Row {\n        label: \"Reports\",\n        icon: ChartBarIcon,\n    },\n];\n\nconst PANEL: &str = \"bg-sidebar hairline-ring ring-border flex h-96 w-full min-w-0 max-w-60 flex-col rounded-xl p-2\";\n\nconst NAV_ROW: &str = \"hover:bg-foreground/5 focus-visible:ring-ring/25 aria-[current=page]:bg-foreground/[0.07] flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] font-medium outline-none transition-colors duration-150 focus-visible:ring-[3px] [&_svg]:text-muted-foreground [&_svg]:size-4\";\n\nfn aria_current_of(is_current: bool) -> Option<&'static str> {\n    if is_current {\n        return Some(\"page\");\n    }\n    None\n}\n\nconst ROOM_REM: f64 = 43.0;\n\nfn menu_side_of(is_narrow: bool) -> Side {\n    if is_narrow {\n        return Side::Top;\n    }\n    Side::Right\n}\n\n#[component]\npub fn UserMenu06() -> impl IntoView {\n    let current = RwSignal::new(ROWS[1].label);\n    let room = NodeRef::<Div>::new();\n    let is_narrow = use_is_narrow(room, ROOM_REM);\n    let rows = ROWS.iter().map(move |row| {\n        let is_current = move || current.get() == row.label;\n        view! {\n            <button\n                type=\"button\"\n                class=NAV_ROW\n                aria-current=move || aria_current_of(is_current())\n                on:click=move |_| current.set(row.label)\n            >\n                {(row.icon)(IconProps::builder().build())}\n                {row.label}\n            </button>\n        }\n    });\n    view! {\n        <div node_ref=room class=\"flex w-full justify-center\">\n            <div class=PANEL>\n                <nav aria-label=\"Halden\" class=\"flex flex-1 flex-col gap-px\">\n                    {rows.collect_view()}\n                </nav>\n                <DropdownMenu>\n                    <DropdownMenuTrigger class=FACE_TRIGGER>\n                        <Face name=\"Ilan Brook\" hint=\"ilan@halden.example\" />\n                        <EllipsisIcon class=FACE_CHEVRON />\n                    </DropdownMenuTrigger>\n                    {move || view! {\n                        <DropdownMenuContent\n                            side=menu_side_of(is_narrow.get())\n                            align=Align::End\n                            side_offset=14.0\n                            class=\"w-52\"\n                        >\n                            <DropdownMenuItem on_click=notice(\"Your profile would open here\")>\n                                <UserIcon />\n                                \"Profile\"\n                            </DropdownMenuItem>\n                            <DropdownMenuItem on_click=notice(\"Billing would open here\")>\n                                <CreditCardIcon />\n                                \"Billing\"\n                            </DropdownMenuItem>\n                            <DropdownMenuItem on_click=notice(\"The preferences would open here\")>\n                                <SlidersIcon />\n                                \"Preferences\"\n                            </DropdownMenuItem>\n                            <DropdownMenuSeparator />\n                            <DropdownMenuItem on_click=notice(\"You would be signed out here\")>\n                                <LogOutIcon />\n                                \"Sign out\"\n                            </DropdownMenuItem>\n                        </DropdownMenuContent>\n                    }}\n                </DropdownMenu>\n            </div>\n        </div>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/user_menu/parts/face.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/parts/face.rs",
+      "sha256": "e828d4b54da224d54a9fbe4f50dc42b1c99845f2904ec03195264fdb43e20014",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::toast::{self, ToastOptions};\n\nuse crate::components::ui::avatar::Avatar;\n\nconst STAGE: &str = \"bg-card hairline-ring ring-border w-full min-w-0 max-w-64 rounded-xl p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const FACE_TRIGGER: &str = \"hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-[3px]\";\n\npub const FACE_CHEVRON: &str = \"text-muted-foreground size-3.5 shrink-0\";\n\npub fn notice(text: &'static str) -> impl Fn(ev::MouseEvent) + Copy + Send + Sync + 'static {\n    move |_| {\n        toast::message(text, ToastOptions::new());\n    }\n}\n\n#[component]\npub fn FaceStage(children: Children) -> impl IntoView {\n    view! { <div class=STAGE>{children()}</div> }\n}\n\n#[component]\npub fn Face(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] hint: Signal<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let mark = children.map(|children| children());\n    view! {\n        <span class=\"relative flex shrink-0\">\n            <Avatar class=\"size-7\" seed=name />\n            {mark}\n        </span>\n        <span class=\"flex min-w-0 flex-1 flex-col\">\n            <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n            <span class=\"text-muted-foreground truncate text-xs\">{move || hint.get()}</span>\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

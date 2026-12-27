@@ -1,0 +1,23 @@
+{
+  "name": "page-moves",
+  "type": "registry:ui",
+  "title": "Page moves",
+  "description": "Three helpers that focus an element by id, bring it into view in its box, or scroll a box to it.",
+  "flavour": "dioxus",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/ui/page_moves.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/page_moves.rs",
+      "sha256": "4dd8b912227f98080514a7aa4e42038c992fa229ff0486b3a60ac959d226b595",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\nuse dioxus::prelude::*;\n\nconst FOCUS_ON: &str = r#\"\nrequestAnimationFrame(() => document.getElementById(\"__ID__\")?.focus());\n\"#;\n\nconst REVEAL_IN: &str = r#\"\nrequestAnimationFrame(() => {\n  const box = document.getElementById(\"__BOX__\");\n  const target = document.getElementById(\"__ID__\");\n  if (!box || !target) return;\n  const frame = box.getBoundingClientRect();\n  const place = target.getBoundingClientRect();\n  const gap = __GAP__;\n  const above = place.top - gap - frame.top;\n  const below = place.bottom + gap - frame.bottom;\n  if (above < 0) box.scrollTop += above;\n  else if (below > 0) box.scrollTop += below;\n});\n\"#;\n\nconst SCROLL_TO_START: &str = r#\"\nconst box = document.getElementById(\"__BOX__\");\nconst target = document.getElementById(\"__ID__\");\nif (box && target) {\n  const offset = target.getBoundingClientRect().top - box.getBoundingClientRect().top;\n  const isCalm = matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n  box.scrollTo({\n    top: box.scrollTop + offset - __GAP__,\n    behavior: isCalm ? \"instant\" : \"smooth\",\n  });\n}\n\"#;\n\nfn run(script: &str, box_id: &str, id: &str, gap: f64) {\n    let with_box = script.replace(\"__BOX__\", box_id);\n    let with_id = with_box.replace(\"__ID__\", id);\n    let script = with_id.replace(\"__GAP__\", &gap.to_string());\n    let _ = document::eval(&script);\n}\n\npub fn focus_on(id: &str) {\n    let script = FOCUS_ON.replace(\"__ID__\", id);\n    let _ = document::eval(&script);\n}\n\npub fn reveal_in(box_id: &str, id: &str, gap: f64) {\n    run(REVEAL_IN, box_id, id, gap);\n}\n\npub fn scroll_to_start(box_id: &str, id: &str, gap: f64) {\n    run(SCROLL_TO_START, box_id, id, gap);\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

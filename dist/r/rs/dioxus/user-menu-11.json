@@ -1,0 +1,32 @@
+{
+  "name": "user-menu-11",
+  "type": "registry:component",
+  "title": "Mobile sheet",
+  "description": "On a phone the avatar opens a sheet with large rows.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/inline-sheet.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/user_menu/user_menu_11.rs",
+      "type": "registry:component",
+      "target": "src/components/user_menu/user_menu_11.rs",
+      "sha256": "4abb4b63a77fb2d4f37c277adba21626c2f44a77d9476bae8b9f302e149ce08c",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{BellIcon, CreditCardIcon, Icon, IconProps, LogOutIcon, UserIcon};\nuse ndekoui_dioxus::toast::{self, ToastOptions};\nuse ndekoui_dioxus::use_id;\n\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::inline_sheet::{InlineSheet, InlineSheetCloser, InlineSheetSide};\n\nstruct Row {\n    label: &'static str,\n    icon: Icon,\n    done: &'static str,\n}\n\nstatic ROWS: [Row; 4] = [\n    Row {\n        label: \"Profile\",\n        icon: UserIcon,\n        done: \"Your profile would open here\",\n    },\n    Row {\n        label: \"Notifications\",\n        icon: BellIcon,\n        done: \"Your notifications would open here\",\n    },\n    Row {\n        label: \"Billing\",\n        icon: CreditCardIcon,\n        done: \"Billing would open here\",\n    },\n    Row {\n        label: \"Sign out\",\n        icon: LogOutIcon,\n        done: \"You would be signed out here\",\n    },\n];\n\nconst PHONE: &str = \"bg-background hairline-ring ring-border relative flex h-[30rem] w-full min-w-0 max-w-xs flex-col overflow-hidden rounded-2xl\";\n\nconst AVATAR_BUTTON: &str = \"focus-visible:ring-ring/25 relative flex rounded-full outline-none transition-[box-shadow,scale] duration-150 ease-(--ease-out-strong) after:absolute after:-inset-1.5 focus-visible:ring-[3px] active:scale-[0.97] motion-reduce:active:scale-100\";\n\nconst SHEET_ROW: &str = \"active:bg-foreground/5 hover:bg-foreground/5 focus-visible:ring-ring/25 flex h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm outline-none transition-colors duration-150 focus-visible:ring-[3px] [&_svg]:text-muted-foreground [&_svg]:size-4.5\";\n\nconst PARCEL: &str = \"bg-card hairline-ring ring-border flex items-center justify-between gap-3 rounded-xl px-3.5 py-3\";\n\nconst PARCELS: [(&str, &str); 3] = [\n    (\"Harbor Freight Co\", \"Out for delivery\"),\n    (\"Pine and Oak\", \"Delivered at 9:12\"),\n    (\"Kestrel Studio\", \"Waiting for pickup\"),\n];\n\nconst SHEET_NAME: &str = \"user-menu-11\";\n\nconst CLOSER: &str = \"[data-sheet-close=\\\"user-menu-11\\\"]\";\n\nconst OPENER: &str = \"[data-user-opener]\";\n\nconst FOCUS_LATER: &str = r#\"\nconst [id, selector] = await dioxus.recv();\nrequestAnimationFrame(() => {\n  document.getElementById(id)?.querySelector(selector)?.focus();\n});\n\"#;\n\nfn focus_later(id: String, selector: &'static str) {\n    let script = document::eval(FOCUS_LATER);\n    let _ = script.send((id, selector));\n}\n\n#[component]\npub fn UserMenu11() -> Element {\n    let phone_id = use_id();\n    let mut is_open = use_signal(|| false);\n    let opener_id = phone_id.clone();\n    let closer_id = phone_id.clone();\n    let open = move |_: MouseEvent| {\n        is_open.set(true);\n        focus_later(opener_id.clone(), CLOSER);\n    };\n    let close = use_callback(move |()| {\n        is_open.set(false);\n        focus_later(closer_id.clone(), OPENER);\n    });\n    rsx! {\n        div { id: phone_id, class: PHONE,\n            div { inert: is_open().then_some(true), class: \"flex flex-1 flex-col gap-3 p-4\",\n                div { class: \"flex items-center justify-between gap-3\",\n                    h2 { class: \"text-lg font-semibold\", \"Parcels\" }\n                    button {\n                        r#type: \"button\",\n                        \"data-user-opener\": \"\",\n                        class: AVATAR_BUTTON,\n                        aria_label: \"Account of Ilan Brook\",\n                        aria_haspopup: \"dialog\",\n                        aria_expanded: is_open().to_string(),\n                        onclick: open,\n                        Avatar { seed: \"Ilan Brook\", class: \"size-8\" }\n                    }\n                }\n                ul { class: \"flex flex-col gap-2\",\n                    for (name, state) in PARCELS {\n                        li { key: \"{name}\", class: PARCEL,\n                            span { class: \"truncate text-[13px] font-medium\", \"{name}\" }\n                            span { class: \"text-muted-foreground shrink-0 text-xs\", \"{state}\" }\n                        }\n                    }\n                }\n            }\n            InlineSheet {\n                side: InlineSheetSide::Bottom,\n                is_open: is_open(),\n                on_close: move |()| close.call(()),\n                label: \"Your account\",\n                close_label: \"Close your account\",\n                closer: InlineSheetCloser::Grip,\n                name: SHEET_NAME,\n                panel_class: \"px-2 pb-2\",\n                div { class: \"flex items-center gap-3 px-3 pb-3\",\n                    Avatar { seed: \"Ilan Brook\", class: \"size-10\" }\n                    div { class: \"min-w-0\",\n                        p { class: \"truncate text-sm font-medium\", \"Ilan Brook\" }\n                        p { class: \"text-muted-foreground truncate text-xs\", \"ilan@halden.example\" }\n                    }\n                }\n                for row in ROWS.iter() {\n                    button {\n                        key: \"{row.label}\",\n                        r#type: \"button\",\n                        class: SHEET_ROW,\n                        onclick: move |_| {\n                            toast::message(row.done, ToastOptions::new());\n                            close.call(());\n                        },\n                        {(row.icon)(IconProps::default())}\n                        \"{row.label}\"\n                    }\n                }\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "user-menu"
+  ]
+}

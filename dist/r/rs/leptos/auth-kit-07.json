@@ -1,0 +1,50 @@
+{
+  "name": "auth-kit-07",
+  "type": "registry:component",
+  "title": "One tap prompt",
+  "description": "A saved account offered in the corner of the page, without leaving it.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/skeleton.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/status-orb.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/auth_kit/auth_kit_07.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/auth_kit_07.rs",
+      "sha256": "086df6794a144d54e923bd2ddda033ab0e66a65b8d89d6ed1e674fe2ba13ace5",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{BoxIcon, XIcon};\n\nuse crate::components::auth_kit::parts::account_chip::AccountChip;\nuse crate::components::auth_kit::parts::timing::use_after;\nuse crate::components::ui::animated_size::AnimatedSize;\nuse crate::components::ui::auth_card::{StepSwap, SubmitButton};\nuse crate::components::ui::avatar::Avatar;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::skeleton::Skeleton;\nuse crate::components::ui::status_orb::{StatusOrb, StatusOrbSize, StatusOrbTone};\n\nconst WORK_MS: u64 = 1200;\n\nconst LEAVE_MS: u64 = 1800;\n\nconst EMAIL: &str = \"imani.keza@fernhollow.example\";\n\nconst STAGE: &str = \"bg-background hairline-ring ring-border relative flex h-[28rem] w-full min-w-0 max-w-4xl flex-col overflow-hidden rounded-xl\";\n\nconst PROMPT: &str = \"bg-popover hairline-ring ring-border absolute inset-x-3 bottom-3 rounded-xl p-4 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.2)] transition-[opacity,translate] duration-200 ease-(--ease-out-strong) motion-reduce:transition-opacity sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-auto sm:w-80\";\n\nconst PROMPT_SHUT: &str =\n    \"pointer-events-none translate-y-2 opacity-0 motion-reduce:translate-y-0 sm:-translate-y-2\";\n\n#[derive(Clone, Copy, PartialEq, Eq)]\nenum PromptState {\n    Offered,\n    Working,\n    SignedIn,\n    Closed,\n}\n\nfn is_open(state: PromptState, is_settled: bool) -> bool {\n    match state {\n        PromptState::Offered | PromptState::Working => true,\n        PromptState::SignedIn => !is_settled,\n        PromptState::Closed => false,\n    }\n}\n\nfn prompt_class_of(is_shown: bool) -> String {\n    if is_shown {\n        return PROMPT.to_string();\n    }\n    cn(&[PROMPT, PROMPT_SHUT])\n}\n\nfn key_of(state: PromptState) -> &'static str {\n    match state {\n        PromptState::SignedIn => \"signed-in\",\n        _ => \"offer\",\n    }\n}\n\n#[component]\nfn PageLines() -> impl IntoView {\n    view! {\n        <div aria-hidden=\"true\" class=\"flex flex-1 flex-col gap-3 p-4 sm:p-6\">\n            <Skeleton class=\"h-6 w-2/5 animate-none\" />\n            <Skeleton class=\"h-3 w-3/5 animate-none\" />\n            <Skeleton class=\"h-3 w-1/2 animate-none\" />\n            <Skeleton class=\"mt-3 h-40 w-full animate-none rounded-lg\" />\n        </div>\n    }\n}\n\n#[component]\npub fn AuthKit07() -> impl IntoView {\n    let state = RwSignal::new(PromptState::Offered);\n    let is_settled = RwSignal::new(false);\n    let is_signed_in = Memo::new(move |_| state.get() == PromptState::SignedIn);\n    let is_working = Memo::new(move |_| state.get() == PromptState::Working);\n    let is_shown = Memo::new(move |_| is_open(state.get(), is_settled.get()));\n\n    use_after(\n        move || state.get() == PromptState::Working,\n        WORK_MS,\n        move || state.set(PromptState::SignedIn),\n    );\n    use_after(\n        move || state.get() == PromptState::SignedIn,\n        LEAVE_MS,\n        move || is_settled.set(true),\n    );\n\n    let submit = move |event: ev::SubmitEvent| {\n        event.prevent_default();\n        state.set(PromptState::Working);\n    };\n    let offer = move |_: ev::MouseEvent| {\n        is_settled.set(false);\n        state.set(PromptState::Offered);\n    };\n    let close = move |_: ev::MouseEvent| {\n        let is_welcoming = state.get_untracked() == PromptState::SignedIn;\n        if is_welcoming {\n            is_settled.set(true);\n            return;\n        }\n        state.set(PromptState::Closed);\n    };\n\n    let signed_in_step = move || {\n        view! {\n            <div role=\"status\" class=\"flex items-center gap-3 py-1\">\n                <StatusOrb tone=StatusOrbTone::Success size=StatusOrbSize::Sm />\n                <p class=\"text-[13px] font-medium\">\"Welcome back, Imani\"</p>\n            </div>\n        }\n        .into_any()\n    };\n    let offer_step = move || {\n        view! {\n            <form on:submit=submit class=\"flex flex-col gap-3\">\n                <AccountChip name=\"Imani Keza\" email=EMAIL />\n                <SubmitButton\n                    label=\"Continue as Imani\"\n                    working_label=\"Signing in\"\n                    is_working=is_working\n                />\n                <p class=\"text-muted-foreground text-xs text-pretty\">\n                    \"Halden receives your name, email and picture.\"\n                </p>\n            </form>\n        }\n        .into_any()\n    };\n    let shown_step = move || match is_signed_in.get() {\n        true => signed_in_step(),\n        false => offer_step(),\n    };\n    let step_key = Signal::derive(move || key_of(state.get()));\n    let header_action = move || {\n        if is_signed_in.get() {\n            return view! {\n                <Button\n                    r#type=\"button\"\n                    variant=ButtonVariant::Ghost\n                    class=\"gap-2 px-2\"\n                    on_click=offer\n                >\n                    <Avatar seed=EMAIL class=\"size-6\" />\n                    \"Sign out\"\n                </Button>\n            }\n            .into_any();\n        }\n        view! {\n            <Button\n                r#type=\"button\"\n                variant=ButtonVariant::Outline\n                disabled=is_shown\n                on_click=offer\n            >\n                \"Sign in\"\n            </Button>\n        }\n        .into_any()\n    };\n\n    view! {\n        <div class=STAGE>\n            <header class=\"border-border flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4\">\n                <span class=\"flex items-center gap-2 text-sm font-semibold\">\n                    <BoxIcon class=\"size-4\" />\n                    \"Halden\"\n                </span>\n                {header_action}\n            </header>\n            <PageLines />\n            <section\n                aria-label=\"Quick sign in\"\n                inert=move || !is_shown.get()\n                class=move || prompt_class_of(is_shown.get())\n            >\n                <div class=\"mb-3 flex items-center justify-between gap-3\">\n                    <h2 class=\"text-[13px] font-medium\">\"Use your saved account\"</h2>\n                    <Button\n                        r#type=\"button\"\n                        variant=ButtonVariant::Ghost\n                        size=ButtonSize::IconSm\n                        attr:aria-label=\"Close quick sign in\"\n                        on_click=close\n                    >\n                        <XIcon />\n                    </Button>\n                </div>\n                <AnimatedSize content_class=\"relative\">\n                    <StepSwap step_key=step_key>{shown_step}</StepSwap>\n                </AnimatedSize>\n            </section>\n        </div>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/account_chip.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/account_chip.rs",
+      "sha256": "cf83d46647991290871bc197a1272edd4a38564b911d8ec70f31867c473f0fec",
+      "content": "use leptos::prelude::*;\n\nuse crate::components::ui::avatar::Avatar;\n\nconst CHIP: &str = \"bg-foreground/[0.03] flex items-center gap-3 rounded-lg py-2 pr-2 pl-3\";\n\n#[component]\npub fn AccountChip(\n    #[prop(into)] name: Signal<String>,\n    #[prop(into)] email: Signal<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    view! {\n        <div class=CHIP>\n            <Avatar seed=email />\n            <span class=\"flex min-w-0 flex-1 flex-col\">\n                <span class=\"truncate text-[13px] font-medium\">{move || name.get()}</span>\n                <span class=\"text-muted-foreground truncate text-xs\">{move || email.get()}</span>\n            </span>\n            {children.map(|children| children())}\n        </div>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/auth_kit/parts/timing.rs",
+      "type": "registry:component",
+      "target": "src/components/auth_kit/parts/timing.rs",
+      "sha256": "21a6fb08251fe0c87b93e214f5f6e43b421ec59d9447761e696d7d70eb10df56",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::effect::start_timeout;\n\npub fn use_after(\n    is_running: impl Fn() -> bool + 'static,\n    delay_ms: u64,\n    finish: impl Fn() + Copy + 'static,\n) {\n    Effect::new(move |_| {\n        if !is_running() {\n            return;\n        }\n        let timer = start_timeout(finish, delay_ms);\n        on_cleanup(move || timer.clear());\n    });\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "auth-kit"
+  ]
+}

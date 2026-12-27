@@ -1,0 +1,29 @@
+{
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "An icon, a title, a sentence and the actions that lead out of an empty screen.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/empty_state.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/empty_state.rs",
+      "sha256": "64d1ea85b3c39caf94c4e7c83c4dd2bd177a96af339797c5e3de624c2ddf093c",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nconst SHELL: &str = \"flex w-full flex-col items-center justify-center gap-4 px-6 py-10 text-center\";\n\nconst ICON_TILE: &str = \"bg-foreground/[0.05] text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl [&_svg:not([class*='size-'])]:size-5\";\n\nconst ACTIONS: &str = \"flex flex-wrap items-center justify-center gap-2\";\n\n#[component]\npub fn EmptyState(\n    #[prop(into)] title: Signal<String>,\n    #[prop(into, optional)] description: MaybeProp<String>,\n    #[prop(into, optional)] icon: Option<ViewFn>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n    #[prop(optional)] children: Option<Children>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_classes = class.get().unwrap_or_default();\n        cn(&[SHELL, &caller_classes])\n    };\n    let icon_tile = icon.map(|icon| {\n        view! {\n            <span aria-hidden=\"true\" class=ICON_TILE>\n                {icon.run()}\n            </span>\n        }\n    });\n    let line = move || {\n        let text = description.get()?;\n        let paragraph =\n            view! { <p class=\"text-muted-foreground text-[13px] text-pretty\">{text}</p> };\n        Some(paragraph)\n    };\n    let actions = children.map(|children| view! { <div class=ACTIONS>{children()}</div> });\n    view! {\n        <div data-slot=\"empty-state\" class=classes>\n            {icon_tile}\n            <div class=\"flex max-w-xs flex-col gap-1\">\n                <p class=\"text-sm font-medium text-balance\">{move || title.get()}</p>\n                {line}\n            </div>\n            {actions}\n        </div>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

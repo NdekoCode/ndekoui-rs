@@ -1,0 +1,35 @@
+{
+  "name": "sortable-01",
+  "type": "registry:component",
+  "title": "Song queue",
+  "description": "Reorder what plays next and undo the last move.",
+  "flavour": "dioxus",
+  "dependencies": [
+    {
+      "name": "ndekoui-dioxus",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/words.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/empty-state.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
+    "https://ui.ndekocode.dev/r/rs/dioxus/sortable.json"
+  ],
+  "files": [
+    {
+      "path": "registry/dioxus/components/sortable/sortable_01.rs",
+      "type": "registry:component",
+      "target": "src/components/sortable/sortable_01.rs",
+      "sha256": "5503e47c8dd38a4ada9cd54ea9b7090ea4146e40f6f382ada8df5cd442377fed",
+      "content": "use dioxus::prelude::*;\nuse ndekoui_dioxus::icons::{MusicIcon, XIcon};\nuse ndekoui_dioxus::toast::{self, ToastAction, ToastOptions};\n\nuse crate::components::lib::words::count_of;\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::empty_state::EmptyState;\nuse crate::components::ui::mesh_tile::MeshTile;\nuse crate::components::ui::sortable::Sortable;\n\nconst CARD: &str =\n    \"bg-background hairline-ring ring-border w-full min-w-0 max-w-md rounded-2xl p-1\";\n\n#[derive(Clone, Copy, Debug, PartialEq)]\nstruct Song {\n    title: &'static str,\n    artist: &'static str,\n    seconds: u32,\n}\n\nconst SONGS: [Song; 5] = [\n    Song {\n        title: \"Slow Ferry Home\",\n        artist: \"Quiet Ferries\",\n        seconds: 221,\n    },\n    Song {\n        title: \"Marigold Street\",\n        artist: \"Ode Marrow\",\n        seconds: 194,\n    },\n    Song {\n        title: \"Nine Small Rooms\",\n        artist: \"The Slow Lifts\",\n        seconds: 263,\n    },\n    Song {\n        title: \"Salt on the Window\",\n        artist: \"Ines Calder\",\n        seconds: 178,\n    },\n    Song {\n        title: \"Last Train to Vellin\",\n        artist: \"Quiet Ferries\",\n        seconds: 305,\n    },\n];\n\nfn clock_of(seconds: u32) -> String {\n    let minutes = seconds / 60;\n    let rest = seconds % 60;\n    format!(\"{minutes}:{rest:02}\")\n}\n\nfn summary_of(songs: &[Song]) -> String {\n    let count = count_of(songs.len(), \"song\", None);\n    let seconds: u32 = songs.iter().map(|song| song.seconds).sum();\n    format!(\"{count}, {}\", clock_of(seconds))\n}\n\nfn next_text_of(songs: &[Song]) -> String {\n    let Some(song) = songs.first() else {\n        return \"Nothing plays next\".to_string();\n    };\n    format!(\"Next: {}\", song.title)\n}\n\nfn without(songs: &[Song], title: &str) -> Vec<Song> {\n    let kept = songs.iter().filter(|song| song.title != title);\n    kept.copied().collect()\n}\n\n#[component]\npub fn Sortable01() -> Element {\n    let mut songs = use_signal(|| SONGS.to_vec());\n    let mut remove = move |song: Song| {\n        let before = songs.cloned();\n        songs.set(without(&before, song.title));\n        let undo = ToastAction::new(\"Undo\", move |_| {\n            let mut songs = songs;\n            songs.set(before.clone());\n        });\n        toast::message(\n            format!(\"{} left the queue\", song.title),\n            ToastOptions::new().action(undo),\n        );\n    };\n    let is_empty = songs.read().is_empty();\n    let summary = summary_of(&songs.read());\n    let next_text = next_text_of(&songs.read());\n    rsx! {\n        section { aria_label: \"Queue\", class: CARD,\n            div { class: \"flex items-baseline justify-between gap-3 px-3 py-2.5\",\n                h3 { class: \"min-w-0 truncate text-sm font-medium\", \"{next_text}\" }\n                p { class: \"text-muted-foreground shrink-0 text-xs tabular-nums\", \"{summary}\" }\n            }\n            if is_empty {\n                EmptyState {\n                    title: \"The queue is empty\",\n                    description: \"The music stops after this song.\",\n                    icon: rsx! {\n                        MusicIcon {}\n                    },\n                    Button { variant: ButtonVariant::Outline, onclick: move |_| songs.set(SONGS.to_vec()),\n                        \"Bring the songs back\"\n                    }\n                }\n            }\n            Sortable {\n                items: songs(),\n                aria_label: \"Songs that play next\",\n                has_handle: true,\n                class: \"gap-1\",\n                on_reorder: move |next: Vec<Song>| songs.set(next),\n                get_key: move |song: Song| song.title.to_string(),\n                get_label: move |song: Song| song.title.to_string(),\n                render_item: move |song: Song| rsx! {\n                    div { class: \"flex min-w-0 flex-1 items-center gap-3 py-2 pe-2\",\n                        MeshTile { seed: song.title, class: \"size-9 shrink-0 rounded-md\" }\n                        div { class: \"min-w-0 flex-1\",\n                            p { class: \"truncate text-[13px] font-medium\", \"{song.title}\" }\n                            p { class: \"text-muted-foreground truncate text-xs\", \"{song.artist}\" }\n                        }\n                        span { class: \"text-muted-foreground text-xs tabular-nums\", \"{clock_of(song.seconds)}\" }\n                        Button {\n                            variant: ButtonVariant::Ghost,\n                            size: ButtonSize::IconSm,\n                            aria_label: \"Remove {song.title}\",\n                            onclick: move |_| remove(song),\n                            XIcon {}\n                        }\n                    }\n                },\n            }\n        }\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "sortable"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "page-moves",
+  "type": "registry:ui",
+  "title": "Page moves",
+  "description": "Three helpers that focus an element by id, bring it into view in its box, or scroll a box to it.",
+  "flavour": "leptos",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/page_moves.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/page_moves.rs",
+      "sha256": "ce9270eebba2ecda5854c51124ccad2de13e376fa3836ccff46ee08612263be0",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\nuse leptos::prelude::*;\nuse leptos::wasm_bindgen::JsCast;\nuse leptos::web_sys::{Element, HtmlElement, ScrollBehavior, ScrollToOptions};\n\nconst CALM_QUERY: &str = \"(prefers-reduced-motion: reduce)\";\n\nfn element_of(id: &str) -> Option<Element> {\n    document().get_element_by_id(id)\n}\n\nfn wants_calm() -> bool {\n    let query = window().match_media(CALM_QUERY).ok().flatten();\n    query.is_some_and(|query| query.matches())\n}\n\nfn reveal(box_id: &str, id: &str, gap: f64) -> Option<()> {\n    let frame_element = element_of(box_id)?;\n    let target = element_of(id)?;\n    let frame = frame_element.get_bounding_client_rect();\n    let place = target.get_bounding_client_rect();\n    let above = place.top() - gap - frame.top();\n    let below = place.bottom() + gap - frame.bottom();\n    let top = f64::from(frame_element.scroll_top());\n    if above < 0.0 {\n        frame_element.set_scroll_top((top + above) as i32);\n    } else if below > 0.0 {\n        frame_element.set_scroll_top((top + below).ceil() as i32);\n    }\n    Some(())\n}\n\nfn glide_to(box_id: &str, id: &str, gap: f64) -> Option<()> {\n    let frame = element_of(box_id)?;\n    let target = element_of(id)?;\n    let target_top = target.get_bounding_client_rect().top();\n    let offset = target_top - frame.get_bounding_client_rect().top();\n    let options = ScrollToOptions::new();\n    options.set_top(f64::from(frame.scroll_top()) + offset - gap);\n    let mut behavior = ScrollBehavior::Smooth;\n    if wants_calm() {\n        behavior = ScrollBehavior::Instant;\n    }\n    options.set_behavior(behavior);\n    frame.scroll_to_with_scroll_to_options(&options);\n    Some(())\n}\n\npub fn focus_on(id: &str) {\n    let id = id.to_string();\n    request_animation_frame(move || {\n        let found = element_of(&id);\n        let element = found.and_then(|element| element.dyn_into::<HtmlElement>().ok());\n        if let Some(element) = element {\n            let _ = element.focus();\n        }\n    });\n}\n\npub fn reveal_in(box_id: &str, id: &str, gap: f64) {\n    let box_id = box_id.to_string();\n    let id = id.to_string();\n    request_animation_frame(move || {\n        reveal(&box_id, &id, gap);\n    });\n}\n\npub fn scroll_to_start(box_id: &str, id: &str, gap: f64) {\n    glide_to(box_id, id, gap);\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

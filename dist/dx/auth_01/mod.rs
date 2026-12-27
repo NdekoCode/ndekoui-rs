@@ -341,6 +341,7 @@ pub fn Auth01() -> Element {
                         variant: ButtonVariant::Ghost,
                         size: ButtonSize::Sm,
                         disabled: is_resend_waiting,
+                        focusable_when_disabled: true,
                         onclick: resend_code,
                         class: "text-muted-foreground self-center sm:self-auto",
                         SwapLabel { text: resend_label }

@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_38.rs",
       "type": "registry:component",
       "target": "src/components/button/button_38.rs",
-      "sha256": "7c71587d39801697533f523a55234b58c6d34595c5855877ea706abaf8dd828c",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ChevronDownIcon, PinIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n#[component]\npub fn Button38() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button size=ButtonSize::Icon attr:aria-label=\"Options\" class=SEGMENT>\n                <ChevronDownIcon />\n            </Button>\n            <Button class=SEGMENT>\n                <PinIcon class=\"-ms-1 opacity-60\" />\n                \"Pinned\"\n            </Button>\n        </div>\n    }\n}\n"
+      "sha256": "3cd960403967f5e3eb348a6dddfd596a877070322b60b00052f73fc828651a1a",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::{ChevronDownIcon, PinIcon};\n\nuse crate::components::ui::button::{Button, ButtonSize};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10\";\n\n#[component]\npub fn Button38() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button size=ButtonSize::Icon attr:aria-label=\"Options\" class=SEGMENT>\n                <ChevronDownIcon />\n            </Button>\n            <Button class=SEGMENT>\n                <PinIcon class=\"-ms-1 opacity-60\" />\n                \"Pinned\"\n            </Button>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

@@ -30,26 +30,26 @@ pub fn ApprovalTile(
     let is_approved = approval == Approval::Approved;
     let is_declined = approval == Approval::Declined;
     let copy = &TILES.approval;
-    let inert = !is_none;
+    let inert = (!is_none).then_some(true);
     let aria_hidden = !is_none;
     let class = cn(&[
         "text-muted-foreground flex items-center gap-2 text-[13px]",
         layer_class_of(is_none),
     ]);
-    let inert_2 = !is_waiting;
+    let inert_2 = (!is_waiting).then_some(true);
     let aria_hidden_2 = !is_waiting;
     let class_2 = cn(&[
         "bg-card dark:bg-foreground/[0.06] flex flex-col gap-3 rounded-xl p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
         layer_class_of(is_waiting),
     ]);
     let class_3 = pressed_solid_of(is_approve_pressed);
-    let inert_3 = !is_approved;
+    let inert_3 = (!is_approved).then_some(true);
     let aria_hidden_3 = !is_approved;
     let class_4 = cn(&[
         "flex items-center gap-2 text-[13px]",
         layer_class_of(is_approved),
     ]);
-    let inert_4 = !is_declined;
+    let inert_4 = (!is_declined).then_some(true);
     let aria_hidden_4 = !is_declined;
     let class_5 = cn(&[
         "text-muted-foreground flex items-center gap-2 text-[13px]",

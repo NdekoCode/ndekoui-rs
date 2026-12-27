@@ -1,0 +1,32 @@
+{
+  "name": "tags-input-03",
+  "type": "registry:component",
+  "title": "Words to watch",
+  "description": "Choose the words that ring, and see which past notices would have.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/tags-input.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/tags_input/tags_input_03.rs",
+      "type": "registry:component",
+      "target": "src/components/tags_input/tags_input_03.rs",
+      "sha256": "596f8ab02aeaf5e06ab174af6f309c32a3dff0b56a1dc2b4f2cf7c4f44138dbe",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::ui::switch::Switch;\nuse crate::components::ui::tags_input::TagsInput;\n\nconst CARD: &str = \"bg-card hairline-ring ring-border grid w-full min-w-0 max-w-2xl gap-5 rounded-xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:grid-cols-2\";\n\nconst NOTICE: &str = \"flex flex-col gap-0.5 rounded-lg p-2.5 text-[13px] transition-[color,background-color] duration-200\";\n\nconst SHORTEST: usize = 3;\n\nconst NOTICES: [(&str, &str); 5] = [\n    (\"Board\", \"The water is cut on Friday from 9 to 11.\"),\n    (\"Flat 12\", \"Selling a bike, almost new, ask for the price.\"),\n    (\"Flat 4\", \"Did anybody find a grey cat near the garage?\"),\n    (\"Board\", \"The garage door is repaired.\"),\n    (\"Flat 21\", \"Party on Saturday, sorry for the noise.\"),\n];\n\nfn first_words() -> Vec<String> {\n    vec![\"garage\".to_string(), \"water\".to_string()]\n}\n\nfn problem_of(word: &str) -> Option<String> {\n    let is_short = word.chars().count() < SHORTEST;\n    is_short.then(|| format!(\"Use at least {SHORTEST} letters, or everything rings.\"))\n}\n\nfn matched_in(words: &[String], text: &str) -> Option<String> {\n    let text = text.to_lowercase();\n    let found = words\n        .iter()\n        .find(|word| text.contains(&word.to_lowercase()));\n    found.cloned()\n}\n\nfn alert_of(words: &[String], from: &str, text: &str, has_board: bool) -> Option<String> {\n    if let Some(word) = matched_in(words, text) {\n        return Some(format!(\"Rings for {word}\"));\n    }\n    let is_board = from == \"Board\";\n    (is_board && has_board).then(|| \"Rings, from the board\".to_string())\n}\n\nfn tone_of(is_ringing: bool) -> &'static str {\n    if is_ringing {\n        return \"bg-primary/10\";\n    }\n    \"text-muted-foreground\"\n}\n\nfn count_text_of(words: &[String], has_board: bool) -> String {\n    let ringing = NOTICES\n        .iter()\n        .filter(|(from, text)| alert_of(words, from, text, has_board).is_some());\n    let count = ringing.count();\n    let whole = NOTICES.len();\n    format!(\"{count} of the last {whole} notices would have rung.\")\n}\n\n#[component]\npub fn TagsInput03() -> impl IntoView {\n    let words = RwSignal::new(first_words());\n    let has_board = RwSignal::new(false);\n    let count_text = move || words.with(|words| count_text_of(words, has_board.get()));\n    let notices = NOTICES.into_iter().map(move |(from, text)| {\n        let alert =\n            Memo::new(move |_| words.with(|words| alert_of(words, from, text, has_board.get())));\n        let classes = move || cn(&[NOTICE, tone_of(alert.with(Option::is_some))]);\n        view! {\n            <li class=classes>\n                <span class=\"text-muted-foreground flex justify-between gap-2 text-xs\">\n                    {from} <span class=\"text-primary-ink truncate\">{move || alert.get()}</span>\n                </span>\n                <span class=\"text-pretty\">{text}</span>\n            </li>\n        }\n    });\n    view! {\n        <section aria-label=\"Building alerts\" class=CARD>\n            <div class=\"flex min-w-0 flex-col gap-4\">\n                <div>\n                    <h3 class=\"text-sm font-medium\">\"Ring only when it matters\"</h3>\n                    <p class=\"text-muted-foreground text-xs text-pretty\">\n                        \"Your phone rings when a notice contains one of these words.\"\n                    </p>\n                </div>\n                <TagsInput\n                    label=\"Words to watch\"\n                    placeholder=\"Add a word\"\n                    max=6\n                    value=words\n                    validate=move |word: String| problem_of(&word)\n                    on_value_change={move |next: Vec<String>| words.set(next)}\n                />\n                <label class=\"flex items-center justify-between gap-3 text-[13px]\">\n                    \"Always ring for the board\"\n                    <Switch\n                        checked=has_board\n                        on_checked_change=move |next: bool| has_board.set(next)\n                    />\n                </label>\n                <p aria-live=\"polite\" class=\"text-muted-foreground text-xs tabular-nums\">\n                    {count_text}\n                </p>\n            </div>\n            <ul aria-label=\"Last notices\" class=\"flex min-w-0 flex-col gap-1.5\">\n                {notices.collect_view()}\n            </ul>\n        </section>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "tags-input"
+  ]
+}

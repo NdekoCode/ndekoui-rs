@@ -1,0 +1,40 @@
+{
+  "name": "signature-01",
+  "type": "registry:component",
+  "title": "Draw a signature",
+  "description": "Three pen weights, undo and clear, then the drawing saved or downloaded as SVG.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/segments.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/signature-pad.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/signature/signature_01.rs",
+      "type": "registry:component",
+      "target": "src/components/signature/signature_01.rs",
+      "sha256": "7461da2ada2d2eeca2c3fa4ef67cb82199fb1f64afee88b38ef5ce1697aa9bbc",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::{CheckIcon, DownloadIcon, PencilIcon};\n\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::segments::{Segment, Segments};\nuse crate::components::ui::signature_pad::{SignatureInk, SignaturePad, Stroke, signature_svg};\n\nuse super::parts::ink::{CARD, ENTER, is_signed};\n\nconst FILE_INK: &str = \"#111827\";\n\nfn weight_of(id: &str) -> f64 {\n    match id {\n        \"fine\" => 5.0,\n        \"bold\" => 13.0,\n        _ => 8.0,\n    }\n}\n\nfn weight_segments() -> Vec<Segment> {\n    vec![\n        Segment::new(\"fine\", \"Fine\"),\n        Segment::new(\"medium\", \"Medium\"),\n        Segment::new(\"bold\", \"Bold\"),\n    ]\n}\n\nfn file_address_of(strokes: &[Stroke]) -> String {\n    let svg = signature_svg(strokes, FILE_INK);\n    let encoded = svg\n        .replace('%', \"%25\")\n        .replace('#', \"%23\")\n        .replace('<', \"%3C\")\n        .replace('>', \"%3E\")\n        .replace('\"', \"'\");\n    format!(\"data:image/svg+xml;charset=utf-8,{encoded}\")\n}\n\nfn problem_of(strokes: &[Stroke]) -> &'static str {\n    match strokes.is_empty() {\n        true => \"Draw your signature first\",\n        false => \"This is only a dot. Draw your full signature\",\n    }\n}\n\n#[component]\npub fn Signature01() -> impl IntoView {\n    let strokes = RwSignal::new(Vec::<Stroke>::new());\n    let weight = RwSignal::new(\"medium\".to_string());\n    let is_saved = RwSignal::new(false);\n    let problem = RwSignal::new(\"\");\n    let is_wrong = Signal::derive(move || !problem.get().is_empty());\n    let address = Signal::derive(move || strokes.with(|strokes| file_address_of(strokes)));\n    let save = move |_: ev::MouseEvent| {\n        if strokes.with_untracked(|strokes| is_signed(strokes)) {\n            is_saved.set(true);\n            return;\n        }\n        let found = strokes.with_untracked(|strokes| problem_of(strokes));\n        problem.set(found);\n    };\n    let change = move |next: Vec<Stroke>| {\n        strokes.set(next);\n        problem.set(\"\");\n    };\n    let pad = move || {\n        let pen = weight.with(|weight| weight_of(weight));\n        view! {\n            <SignaturePad\n                strokes=strokes\n                weight=pen\n                invalid=is_wrong\n                on_strokes_change=change\n            />\n        }\n    };\n    let drawing = move || {\n        view! {\n            <div class=cn(&[ENTER, \"flex flex-col gap-4\"])>\n                <div class=\"flex items-center justify-between gap-3\">\n                    <h3 class=\"text-sm font-medium\">\"Your signature\"</h3>\n                    <Segments\n                        label=\"Pen\"\n                        value=weight\n                        segments=weight_segments()\n                        on_value_change=move |next: String| weight.set(next)\n                    />\n                </div>\n                {pad}\n                <div class=\"flex items-center justify-between gap-3\">\n                    <p role=\"alert\" class=\"text-destructive-ink text-xs\">\n                        {move || problem.get()}\n                    </p>\n                    <Button on_click=save>\"Save signature\"</Button>\n                </div>\n            </div>\n        }\n    };\n    let saved_pen = move || weight.with_untracked(|weight| weight_of(weight));\n    view! {\n        <section\n            aria-label=\"Your signature\"\n            class=cn(&[CARD, \"flex w-full max-w-md flex-col gap-4 p-4\"])\n        >\n            <Show when=move || is_saved.get() fallback=drawing>\n                <div class=cn(&[ENTER, \"flex flex-col gap-4\"])>\n                    <div role=\"status\" class=\"flex items-center gap-2 text-sm font-medium\">\n                        <span class=\"bg-success/10 text-success-foreground flex size-5 items-center justify-center rounded-full\">\n                            <CheckIcon class=\"size-3\" />\n                        </span>\n                        \"Signature saved\"\n                    </div>\n                    <div class=\"bg-foreground/[0.03] rounded-lg p-4\">\n                        <SignatureInk strokes=strokes weight=saved_pen() />\n                    </div>\n                    <div class=\"flex flex-wrap justify-end gap-2\">\n                        <Button\n                            variant=ButtonVariant::Ghost\n                            on_click=move |_: ev::MouseEvent| is_saved.set(false)\n                        >\n                            <PencilIcon />\n                            \"Change it\"\n                        </Button>\n                        <Button\n                            variant=ButtonVariant::Outline\n                            href=address\n                            attr:download=\"signature.svg\"\n                        >\n                            <DownloadIcon />\n                            \"Download SVG\"\n                        </Button>\n                    </div>\n                </div>\n            </Show>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/signature/parts/ink.rs",
+      "type": "registry:component",
+      "target": "src/components/signature/parts/ink.rs",
+      "sha256": "3e0364b7a8199b1873ce76cb6b71d1cb421bf16682dd28c145329fd1bd93afb3",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\nuse crate::components::ui::signature_pad::{Stroke, StrokePoint};\n\npub const CARD: &str =\n    \"bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const ENTER: &str = \"transition-[opacity,translate] duration-200 ease-(--ease-out-strong) starting:translate-y-1 starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:translate-y-0\";\n\nconst FEWEST_POINTS: usize = 8;\n\npub fn is_signed(strokes: &[Stroke]) -> bool {\n    let points: usize = strokes.iter().map(Vec::len).sum();\n    points >= FEWEST_POINTS\n}\n\nfn stroke_of(points: &[(f64, f64)]) -> Stroke {\n    points\n        .iter()\n        .map(|(x, y)| StrokePoint { x: *x, y: *y })\n        .collect()\n}\n\npub fn sample_initials() -> Vec<Stroke> {\n    vec![\n        stroke_of(&[\n            (360.0, 290.0),\n            (380.0, 170.0),\n            (396.0, 110.0),\n            (412.0, 180.0),\n            (436.0, 250.0),\n            (462.0, 180.0),\n            (484.0, 112.0),\n            (494.0, 190.0),\n            (506.0, 292.0),\n        ]),\n        stroke_of(&[\n            (628.0, 142.0),\n            (596.0, 110.0),\n            (560.0, 134.0),\n            (572.0, 182.0),\n            (616.0, 214.0),\n            (622.0, 264.0),\n            (580.0, 294.0),\n            (538.0, 270.0),\n        ]),\n    ]\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "signature"
+  ]
+}

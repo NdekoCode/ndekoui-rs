@@ -21,8 +21,8 @@
       "path": "registry/leptos/components/button/button_37.rs",
       "type": "registry:component",
       "target": "src/components/button/button_37.rs",
-      "sha256": "b126ed2d2844c19c95ab072a30ed050af6a6ded0df0de7bf0a310bd828fd7c03",
-      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::SquareArrowOutUpRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-full last:rounded-e-full focus-visible:z-10\";\n\n#[component]\npub fn Button37() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button variant=ButtonVariant::Outline class=SEGMENT>\"Preview\"</Button>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Open link\"\n                class=SEGMENT\n            >\n                <SquareArrowOutUpRightIcon />\n            </Button>\n        </div>\n    }\n}\n"
+      "sha256": "be33d857652f17214fbcc2073aff5728c616362446f9af0d0f27ed8b396c7e37",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::icons::SquareArrowOutUpRightIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\n\nconst SEGMENT: &str = \"rounded-none first:rounded-s-md last:rounded-e-md focus-visible:z-10\";\n\n#[component]\npub fn Button37() -> impl IntoView {\n    view! {\n        <div class=\"inline-flex -space-x-px\">\n            <Button variant=ButtonVariant::Outline class=SEGMENT>\"Preview\"</Button>\n            <Button\n                variant=ButtonVariant::Outline\n                size=ButtonSize::Icon\n                attr:aria-label=\"Open link\"\n                class=SEGMENT\n            >\n                <SquareArrowOutUpRightIcon />\n            </Button>\n        </div>\n    }\n}\n"
     }
   ],
   "categories": [

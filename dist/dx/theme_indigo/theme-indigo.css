@@ -11,6 +11,8 @@
   --chart-3: hsl(230 94% 82%);
   --chart-4: hsl(228 96% 89%);
   --chart-5: hsl(240 5% 65%);
+  --series-1: #6366f1;
+  --series-2: #eb6834;
 }
 
 .dark {
@@ -21,4 +23,6 @@
   --sidebar-primary: hsl(239 84% 67%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
   --sidebar-ring: hsl(0 0% 40%);
+  --series-1: #7177f4;
+  --series-2: #e8692f;
 }

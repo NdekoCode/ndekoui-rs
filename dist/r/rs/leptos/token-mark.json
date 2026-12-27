@@ -1,0 +1,30 @@
+{
+  "name": "token-mark",
+  "type": "registry:ui",
+  "title": "Token mark",
+  "description": "A round mark drawn from a seed, the same for the same token, with an optional network badge.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/seeded.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/ui/token_mark.rs",
+      "type": "registry:ui",
+      "target": "src/components/ui/token_mark.rs",
+      "sha256": "7a387689e92457cbd88378dbd00d612d15f3eb3b1ccb7b07990c88699c74197f",
+      "content": "use leptos::prelude::*;\nuse ndekoui_leptos::cn;\n\nuse crate::components::lib::seeded::{hash_of, picked_from};\n\nconst MARK: &str = \"relative inline-flex shrink-0\";\n\nconst DISC: &str = \"size-full rounded-full\";\n\nconst BADGE: &str = \"ring-card absolute -right-1 -bottom-1 rounded-full ring-2\";\n\nconst VIEW_BOX: &str = \"0 0 32 32\";\n\nconst GLYPHS: [&str; 8] = [\n    \"M10 21 16 9l6 12M12.4 17h7.2\",\n    \"M9 13h14M9 19h14M16 9v14\",\n    \"M10 10h12v12H10zM16 10v12\",\n    \"M16 8a8 8 0 1 0 8 8M16 12v4h8\",\n    \"M9 21V11l7 6 7-6v10\",\n    \"M16 8l8 8-8 8-8-8zM16 13v6\",\n    \"M10 22c0-7 5-12 12-12M10 10c7 0 12 5 12 12\",\n    \"M8 16h4l3-6 3 12 2-6h4\",\n];\n\nconst GLYPH_SHIFT: u32 = 9;\n\n#[allow(dead_code, reason = \"an app uses only some of the sizes\")]\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum TokenMarkSize {\n    Xs,\n    Sm,\n    #[default]\n    Md,\n    Lg,\n}\n\nimpl TokenMarkSize {\n    pub fn class(self) -> &'static str {\n        match self {\n            Self::Xs => \"size-4\",\n            Self::Sm => \"size-6\",\n            Self::Md => \"size-8\",\n            Self::Lg => \"size-11\",\n        }\n    }\n\n    pub fn badge_class(self) -> &'static str {\n        match self {\n            Self::Xs => \"size-2\",\n            Self::Sm => \"size-3\",\n            Self::Md => \"size-3.5\",\n            Self::Lg => \"size-5\",\n        }\n    }\n}\n\nfn fill_of(seed: &str) -> String {\n    let hash = hash_of(seed);\n    let hue = hash % 360;\n    format!(\"oklch(0.56 0.14 {hue})\")\n}\n\nfn glyph_of(seed: &str) -> &'static str {\n    let hash = hash_of(seed);\n    let glyph = picked_from(&GLYPHS, hash, GLYPH_SHIFT);\n    glyph.copied().unwrap_or(GLYPHS[0])\n}\n\nfn role_of(has_title: bool) -> Option<&'static str> {\n    has_title.then_some(\"img\")\n}\n\nfn disc_view(seed: String, class: String) -> impl IntoView {\n    let fill = fill_of(&seed);\n    let glyph = glyph_of(&seed);\n    view! {\n        <svg viewBox=VIEW_BOX aria-hidden=\"true\" class=class>\n            <circle cx=\"16\" cy=\"16\" r=\"16\" fill=fill />\n            <path\n                d=glyph\n                fill=\"none\"\n                stroke=\"white\"\n                stroke-width=\"2.25\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\"\n            />\n        </svg>\n    }\n}\n\n#[component]\npub fn TokenMark(\n    #[prop(into)] seed: Signal<String>,\n    #[prop(into, optional)] badge: MaybeProp<String>,\n    #[prop(into, optional)] size: Signal<TokenMarkSize>,\n    #[prop(into, optional)] title: MaybeProp<String>,\n    #[prop(into, optional)] class: MaybeProp<String>,\n) -> impl IntoView {\n    let classes = move || {\n        let caller_classes = class.get().unwrap_or_default();\n        cn(&[MARK, size.get().class(), &caller_classes])\n    };\n    let badge_view = move || {\n        let badge = badge.get()?;\n        let badge_classes = cn(&[BADGE, size.get().badge_class()]);\n        Some(disc_view(badge, badge_classes))\n    };\n    let role = move || {\n        let has_title = title.get().is_some();\n        role_of(has_title)\n    };\n    let is_decorative = move || {\n        let is_untitled = title.get().is_none();\n        is_untitled.to_string()\n    };\n    view! {\n        <span\n            data-slot=\"token-mark\"\n            role=role\n            aria-label=move || title.get()\n            aria-hidden=is_decorative\n            class=classes\n        >\n            {move || disc_view(seed.get(), DISC.to_string())}\n            {badge_view}\n        </span>\n    }\n}\n"
+    }
+  ],
+  "categories": [
+    "primitives"
+  ]
+}

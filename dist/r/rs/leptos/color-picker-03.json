@@ -1,0 +1,40 @@
+{
+  "name": "color-picker-03",
+  "type": "registry:component",
+  "title": "Full panel",
+  "description": "Area, hue, opacity, values and swatches, with the color before and the color now.",
+  "flavour": "leptos",
+  "dependencies": [
+    {
+      "name": "ndekoui-leptos",
+      "version": "0.1.0",
+      "features": []
+    }
+  ],
+  "registryDependencies": [
+    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/color-picker.json",
+    "https://ui.ndekocode.dev/r/rs/leptos/copy-button.json"
+  ],
+  "files": [
+    {
+      "path": "registry/leptos/components/color_picker/color_picker_03.rs",
+      "type": "registry:component",
+      "target": "src/components/color_picker/color_picker_03.rs",
+      "sha256": "6fed19a38d791975e37e95ea9c1473a6d7e5694fa5028557eaf66ba10d91e1a7",
+      "content": "use leptos::ev;\nuse leptos::prelude::*;\nuse ndekoui_leptos::cn;\nuse ndekoui_leptos::icons::RotateCcwIcon;\n\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::color_picker::{Color, ColorPicker};\nuse crate::components::ui::copy_button::CopyButton;\n\nuse super::parts::surface::{CARD, fill_style_of, owned};\n\nconst SWATCHES: [&str; 7] = [\n    \"#1E293B\", \"#2563EB\", \"#0D9488\", \"#65A30D\", \"#EAB308\", \"#EA580C\", \"#DB2777\",\n];\n\nconst COMPARE: &str = \"hairline-ring ring-foreground/10 flex h-14 overflow-hidden rounded-lg\";\n\nconst HALF: &str = \"flex flex-1 items-end p-1.5 text-[11px]\";\n\nconst HALF_NAME: &str = \"rounded-md bg-black/60 px-1.5 py-0.5 text-white\";\n\nfn first_color() -> Color {\n    Color::from_rgb(13, 148, 136).with_alpha(0.85)\n}\n\n#[component]\npub fn ColorPicker03() -> impl IntoView {\n    let color = RwSignal::new(first_color());\n    let is_same = Signal::derive(move || color.get() == first_color());\n    let css = Signal::derive(move || color.get().css());\n    view! {\n        <section\n            aria-label=\"Color panel\"\n            class=cn(&[CARD, \"flex w-full max-w-xs flex-col gap-4 p-4\"])\n        >\n            <div class=\"flex h-7 items-center justify-between\">\n                <h3 class=\"text-sm font-medium\">\"Fill\"</h3>\n                <Button\n                    variant=ButtonVariant::Ghost\n                    size=ButtonSize::Sm\n                    class=\"text-muted-foreground\"\n                    disabled=is_same\n                    on_click=move |_: ev::MouseEvent| color.set(first_color())\n                >\n                    <RotateCcwIcon />\n                    \"Reset\"\n                </Button>\n            </div>\n            <div class=COMPARE>\n                <span class=HALF style=fill_style_of(first_color())>\n                    <span class=HALF_NAME>\"Before\"</span>\n                </span>\n                <span class=HALF style=move || fill_style_of(color.get())>\n                    <span class=HALF_NAME>\"Now\"</span>\n                </span>\n            </div>\n            <ColorPicker\n                value=color\n                on_value_change=move |next: Color| color.set(next)\n                swatches=Signal::stored(owned(&SWATCHES))\n            />\n            <div class=\"bg-foreground/[0.03] flex items-center gap-2 rounded-md py-1 pr-1 pl-2.5\">\n                <code class=\"min-w-0 flex-1 truncate font-mono text-xs\">{move || css.get()}</code>\n                <CopyButton text=css label=\"Copy the CSS value\" />\n            </div>\n        </section>\n    }\n}\n"
+    },
+    {
+      "path": "registry/leptos/components/color_picker/parts/surface.rs",
+      "type": "registry:component",
+      "target": "src/components/color_picker/parts/surface.rs",
+      "sha256": "771f8fe8ca88c4b67c3cfbf84fbfed5ff47208533af4dcc075de1b628aedc0ec",
+      "content": "#![allow(dead_code, reason = \"an item uses only some of the helpers\")]\n\nuse crate::components::ui::color_picker::Color;\n\npub const CARD: &str =\n    \"bg-card hairline-ring ring-border rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.04)]\";\n\npub const ENTER: &str = \"transition-[opacity,scale] duration-200 ease-(--ease-out-strong) starting:scale-95 starting:opacity-0 motion-reduce:transition-opacity motion-reduce:starting:scale-100\";\n\npub const CHIP: &str = \"hairline-ring ring-foreground/15 shrink-0 rounded-md\";\n\npub fn fill_style_of(color: Color) -> String {\n    let css = color.css();\n    format!(\"background:{css}\")\n}\n\npub fn color_of(text: &str) -> Color {\n    Color::parse(text).unwrap_or(Color::new(0.0, 0.0, 0.0))\n}\n\npub fn ratio_text_of(ratio: f64) -> String {\n    let floored = (ratio * 100.0).floor() / 100.0;\n    format!(\"{floored:.2} to 1\")\n}\n\npub fn grade_of(ratio: f64) -> &'static str {\n    if ratio >= 7.0 {\n        return \"AAA\";\n    }\n    if ratio >= 4.5 {\n        return \"AA\";\n    }\n    if ratio >= 3.0 {\n        return \"Large text only\";\n    }\n    \"Too low\"\n}\n\npub fn owned(texts: &[&str]) -> Vec<String> {\n    texts.iter().map(|text| text.to_string()).collect()\n}\n"
+    }
+  ],
+  "categories": [
+    "components",
+    "color-picker"
+  ]
+}
