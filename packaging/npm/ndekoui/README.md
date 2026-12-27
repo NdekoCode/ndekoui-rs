@@ -1,0 +1,21 @@
+# ndekoui
+
+Adds [ndekoui](https://rs.ndekocode.dev) components to your project. The command looks at the project and takes the version that fits: Leptos, Dioxus or React. The source is copied in and becomes your own code.
+
+```bash
+npx ndekoui init
+npx ndekoui add button
+```
+
+`pnpm dlx ndekoui`, `yarn dlx ndekoui` and `bunx ndekoui` do the same. With Cargo: `cargo install ndekoui`.
+
+In a Rust project:
+
+- `init` lays the theme down beside your Tailwind CSS 4 input.
+- `add <item>` copies an item with everything it needs. It reads your `Cargo.toml` to tell Leptos from Dioxus.
+- `list` shows the items.
+- `mcp init --client claude` connects Claude Code to the catalogue. Cursor, VS Code and Codex work too.
+
+In a React project, `init` and `add <item>` run shadcn's CLI, which installs the item from the React edition at [ui.ndekocode.dev](https://ui.ndekocode.dev).
+
+Builds exist for macOS and Linux (arm64 and x64) and for Windows (x64). The source is on [GitHub](https://github.com/NdekoCode/ndekoui-rs), under the MIT licence.

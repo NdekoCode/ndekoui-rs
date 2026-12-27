@@ -1,0 +1,22 @@
+{
+  "name": "ndekoui",
+  "version": "0.0.0",
+  "description": "Adds ndekoui components to a Leptos, Dioxus or React project",
+  "keywords": ["leptos", "dioxus", "react", "ui", "components", "tailwindcss", "cli"],
+  "license": "MIT",
+  "homepage": "https://rs.ndekocode.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NdekoCode/ndekoui-rs.git"
+  },
+  "bin": {
+    "ndekoui": "bin/cli.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {}
+}
