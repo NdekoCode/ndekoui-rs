@@ -8,7 +8,16 @@ requestAnimationFrame(() => document.querySelector(selector)?.focus());
 const REVEAL: &str = r#"
 const [selector, behavior] = await dioxus.recv();
 requestAnimationFrame(() => {
-  document.querySelector(selector)?.scrollIntoView({ block: "nearest", behavior });
+  const target = document.querySelector(selector);
+  const list = target?.closest(".overflow-y-auto");
+  if (!list) {
+    return;
+  }
+  const line = target.getBoundingClientRect();
+  const frame = list.getBoundingClientRect();
+  const above = Math.min(line.top - 96 - frame.top, 0);
+  const below = Math.max(line.bottom + 96 - frame.bottom, 0);
+  list.scrollBy({ top: above + below, behavior });
 });
 "#;
 

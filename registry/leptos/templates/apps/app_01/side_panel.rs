@@ -1,7 +1,7 @@
 use leptos::ev;
 use leptos::html::Ol;
 use leptos::prelude::*;
-use leptos::web_sys::{ScrollBehavior, ScrollIntoViewOptions, ScrollLogicalPosition};
+use leptos::web_sys::{ScrollBehavior, ScrollToOptions};
 use ndekoui_leptos::cn;
 use ndekoui_leptos::icons::{CaptionsIcon, ChevronDownIcon, ChevronUpIcon, PlaylistIcon, XIcon};
 use ndekoui_leptos::use_prefers_reduced_motion;
@@ -28,10 +28,14 @@ fn follow_line(list: NodeRef<Ol>, behavior: ScrollBehavior) {
     let Some(line) = found else {
         return;
     };
-    let options = ScrollIntoViewOptions::new();
-    options.set_block(ScrollLogicalPosition::Center);
+    let text = line.get_bounding_client_rect();
+    let frame = list.get_bounding_client_rect();
+    let middle = text.top() + text.height() / 2.0;
+    let center = frame.top() + frame.height() / 2.0;
+    let options = ScrollToOptions::new();
+    options.set_top(middle - center);
     options.set_behavior(behavior);
-    line.scroll_into_view_with_scroll_into_view_options(&options);
+    list.scroll_by_with_scroll_to_options(&options);
 }
 
 fn line_tone_of(index: usize, current: Option<usize>) -> &'static str {

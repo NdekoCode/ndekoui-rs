@@ -1,9 +1,7 @@
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::wasm_bindgen::JsCast;
-use leptos::web_sys::{
-    Element, HtmlElement, ScrollBehavior, ScrollIntoViewOptions, ScrollLogicalPosition,
-};
+use leptos::web_sys::{Element, HtmlElement, ScrollBehavior, ScrollToOptions};
 
 fn find(selector: &str) -> Option<Element> {
     document().query_selector(selector).ok().flatten()
@@ -28,10 +26,17 @@ pub fn reveal_later(selector: String, is_calm: bool) {
         let Some(target) = find(&selector) else {
             return;
         };
-        let options = ScrollIntoViewOptions::new();
-        options.set_block(ScrollLogicalPosition::Nearest);
+        let Some(list) = target.closest(".overflow-y-auto").ok().flatten() else {
+            return;
+        };
+        let message = target.get_bounding_client_rect();
+        let frame = list.get_bounding_client_rect();
+        let above = f64::min(message.top() - frame.top(), 0.0);
+        let below = f64::max(message.bottom() - frame.bottom(), 0.0);
+        let options = ScrollToOptions::new();
+        options.set_top(above + below);
         options.set_behavior(behavior);
-        target.scroll_into_view_with_scroll_into_view_options(&options);
+        list.scroll_by_with_scroll_to_options(&options);
     });
 }
 
