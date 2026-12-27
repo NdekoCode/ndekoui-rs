@@ -1,0 +1,77 @@
+# CLI
+
+The `ndekoui` command sets a project up, adds items to it and connects AI editors. It is the same for Leptos and Dioxus. [Installation](/docs/installation) shows how to get it.
+
+## init
+
+Lays the theme down beside the project's Tailwind input, and adds the import.
+
+<Command line='ndekoui init' />
+
+| Option | What it does |
+| --- | --- |
+| `--overwrite` | Replaces the theme when it differs from the registry, even if you changed it |
+| `--dry-run` | Shows what would be written, and writes nothing |
+| `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
+
+## add
+
+Copies one or more items, with the items they need, the `mod` lines and the crates.
+
+<Command line='ndekoui add button dialog' />
+
+| Option | What it does |
+| --- | --- |
+| `--overwrite` | Replaces the files that differ from the registry, even the ones you changed |
+| `--dry-run` | Shows what would be written, and writes nothing |
+| `--tailwind-input <PATH>` | Names the Tailwind input, from the project folder |
+
+Before it writes, it checks that every file stays inside the project and matches the checksum the registry gives. Each file is then marked:
+
+- `create`: the project does not have it yet.
+- `same`: the project has it already, unchanged.
+- `keep`: yours is different, so it stays.
+- `replace`: yours is different, and you passed `--overwrite`.
+
+## list
+
+Lists the items of your framework, with their titles.
+
+<Command line='ndekoui list' />
+
+Outside a project, name the framework:
+
+<Command line='ndekoui list --flavour leptos' />
+
+## mcp
+
+Serves the registry to an AI editor over MCP. The editor starts it, so you do not run it yourself.
+
+<Command line='ndekoui mcp' />
+
+### mcp init
+
+Writes the setting an editor reads to start the server in this project.
+
+<Command line='ndekoui mcp init --client claude' />
+
+| Option | What it does |
+| --- | --- |
+| `--client <CLIENT>` | The editor to set up: `claude`, `cursor`, `vscode` or `codex` |
+| `--overwrite` | Replaces the server's entry when it differs, even if you changed it |
+| `--dry-run` | Shows what would be written, and writes nothing |
+
+The [MCP page](/mcp/connect) shows the setting for other editors.
+
+## Options of every command
+
+| Option | What it does |
+| --- | --- |
+| `--registry <ADDRESS or PATH>` | Reads another registry: an https address, or a folder on this machine |
+| `--manifest-path <PATH>` | Names the project's `Cargo.toml`, when it is not the nearest one |
+| `--flavour <FLAVOUR>` | `leptos` or `dioxus`, when `Cargo.toml` names neither or both |
+| `--help` | Lists the options of a command |
+
+## In a React project
+
+Through npm, the same command works in a React project. When the nearest project is a React one, `npx ndekoui add` hands the item to shadcn's CLI, which installs it from the React edition of ndekoui.

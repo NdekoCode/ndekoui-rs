@@ -1,0 +1,89 @@
+# Theming
+
+Every item takes its colours, corners and curves from CSS variables. Change a variable once and all the items follow, in light and dark.
+
+`ndekoui init` writes them to `ndeko.css`, beside your Tailwind input. Keep your own values in the input itself, after the import, so a later version of the theme does not touch them.
+
+## Pick a preset
+
+Ten palettes are ready. Rust orange is the one `init` writes, and each of the others is an item to add. Try them on the [themes page](/themes).
+
+<Command line='ndekoui add theme-ocean' />
+
+The command adds the preset's import after the theme's. The others are `theme-ember`, `theme-forest`, `theme-graphite`, `theme-indigo`, `theme-lagoon`, `theme-plum`, `theme-rose` and `theme-sand`. When two presets set the same colour, the last import wins, so remove the import of the one you no longer use.
+
+## How the tokens pair
+
+A token names a surface, and its `-foreground` twin names what is written on it. Use them together and the text stays readable in both modes.
+
+<CodeBlock code={`<div class="bg-primary text-primary-foreground">"Saved"</div>`} lang='rust' className='h-[52px]' />
+
+## Tokens
+
+| Token | What it colours |
+| --- | --- |
+| `background`, `foreground` | The page and its text |
+| `card`, `card-foreground` | Cards and panels |
+| `popover`, `popover-foreground` | Menus, popovers and tooltips |
+| `primary`, `primary-foreground` | The main action and the selected state |
+| `primary-ink` | The main colour when it is text on the page |
+| `secondary`, `secondary-foreground` | Quieter buttons |
+| `muted`, `muted-foreground` | Soft fills and secondary text |
+| `accent`, `accent-foreground` | What the pointer or the keyboard is on |
+| `destructive`, `destructive-foreground` | Actions that delete |
+| `destructive-ink` | An error written on the page |
+| `success`, `warning`, `info` | States, each with its `-foreground` |
+| `border`, `input`, `ring` | Lines, field borders and the focus ring |
+| `sidebar` and its variants | The sidebar and its items |
+| `chart-1` to `chart-5` | Steps of one colour in a chart |
+| `series-1` to `series-5` | Lines that must be told apart in a chart |
+
+## Change a colour
+
+Set the variable in your Tailwind input, once for light and once for dark:
+
+<CodeBlock code={`:root {
+  --primary: hsl(262 80% 50%);
+}
+
+.dark {
+  --primary: hsl(262 80% 60%);
+}`} lang='css' />
+
+## Corners
+
+`--radius` sets the corners, and Tailwind's `rounded` classes follow it.
+
+| Class | Size |
+| --- | --- |
+| `rounded-sm` | `--radius` less 4px |
+| `rounded-md` | `--radius` less 2px |
+| `rounded-lg` | `--radius` |
+| `rounded-xl` | `--radius` plus 4px |
+| `rounded-2xl` | `--radius` plus 8px |
+
+## Add a token
+
+Give it a value for each mode, then name it for Tailwind:
+
+<CodeBlock code={`:root {
+  --highlight: hsl(48 96% 80%);
+}
+
+.dark {
+  --highlight: hsl(48 60% 30%);
+}
+
+@theme inline {
+  --color-highlight: var(--highlight);
+}`} lang='css' />
+
+`bg-highlight` and `text-highlight` then work in your views.
+
+## Dark mode
+
+The dark values apply under the `dark` class, which you put on the `html` element. `ndekoui init` adds the line that ties Tailwind's `dark:` variant to that class, unless your input already has one.
+
+## Update the theme
+
+Run `ndekoui init` again. When you have edited `ndeko.css`, the command keeps your file and says so. `--overwrite` replaces it.

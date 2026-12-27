@@ -1,6 +1,13 @@
 export const EVERY_PAGE = '*';
 
-export const OWN_PAGES = { installation: 'installation.mdx' };
+// The title is given for a page that ndekoui does not have.
+export const OWN_PAGES = {
+  installation: { file: 'installation.mdx' },
+  theming: { file: 'theming.mdx', title: 'Theming' },
+  cli: { file: 'cli.mdx', title: 'CLI' },
+};
+
+export const OWN_PAGES_GROUP = 'Getting Started';
 
 export const TABLE_SOURCES = {
   carousel: { useCarousel: 'CarouselContext', use_carousel: 'CarouselContext' },
