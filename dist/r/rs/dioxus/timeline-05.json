@@ -12,11 +12,11 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/motion-word-roll.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/timeline.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/motion-word-roll.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/timeline.json"
   ],
   "files": [
     {

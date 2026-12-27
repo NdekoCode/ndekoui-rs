@@ -6,9 +6,9 @@
   "flavour": "leptos",
   "dependencies": [],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/stepper.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/stepper.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json"
   ],
   "files": [
     {

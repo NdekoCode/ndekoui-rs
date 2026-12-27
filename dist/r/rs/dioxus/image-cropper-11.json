@@ -12,9 +12,9 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/cropper.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/cropper.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json"
   ],
   "files": [
     {

@@ -12,10 +12,10 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/cropper.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/cropper.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
   ],
   "files": [
     {

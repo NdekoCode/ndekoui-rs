@@ -12,16 +12,16 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/words.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/page-moves.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/progress.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/words.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/input.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/page-moves.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/progress.json"
   ],
   "files": [
     {

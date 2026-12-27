@@ -12,7 +12,7 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/use-timeouts.json"
   ],
   "files": [
     {

@@ -12,12 +12,12 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/brand-logos.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/motion-infinite-slider.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/brand-logos.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/motion-infinite-slider.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
   ],
   "files": [
     {

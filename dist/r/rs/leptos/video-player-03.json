@@ -12,15 +12,15 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/speech-envelope.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/audio-player.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/media-scrubber.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/segments.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/switch.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/video-player.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/speech-envelope.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/audio-player.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/media-scrubber.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/segments.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/switch.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/video-player.json"
   ],
   "files": [
     {

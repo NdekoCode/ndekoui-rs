@@ -12,18 +12,18 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/candle-chart.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/order-book.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/segments.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/sparkline.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/table.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/candle-chart.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/company-mark.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/order-book.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/segments.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/sparkline.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/table.json"
   ],
   "files": [
     {

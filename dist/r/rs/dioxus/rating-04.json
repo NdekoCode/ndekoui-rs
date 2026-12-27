@@ -6,11 +6,11 @@
   "flavour": "dioxus",
   "dependencies": [],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/rating.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/segments.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/rating.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/segments.json"
   ],
   "files": [
     {

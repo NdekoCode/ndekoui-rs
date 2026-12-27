@@ -12,9 +12,9 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json"
   ],
   "files": [
     {

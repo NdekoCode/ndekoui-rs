@@ -12,15 +12,15 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-slider-with-input.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/input.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/label.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/tooltip.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-slider-with-input.json"
   ],
   "files": [
     {

@@ -12,9 +12,9 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/accordion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/accordion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json"
   ],
   "files": [
     {

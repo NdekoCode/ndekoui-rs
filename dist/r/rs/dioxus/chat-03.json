@@ -12,18 +12,18 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-loader.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-message.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-reasoning.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-response-stream.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-source.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-tool.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-loader.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-message.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-reasoning.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-response-stream.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-source.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-tool.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-timeouts.json"
   ],
   "files": [
     {

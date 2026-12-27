@@ -12,10 +12,10 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/slider.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/label.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/slider.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
   ],
   "files": [
     {

@@ -12,18 +12,18 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/alert-dialog.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/auth-card.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/copy-button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/segments.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/select.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/alert-dialog.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/auth-card.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/copy-button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/field.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/input.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/segments.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/select.json"
   ],
   "files": [
     {

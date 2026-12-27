@@ -12,19 +12,19 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/brand-logos.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/brand-tile.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/company-mark.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-agent-run.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/brand-logos.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/brand-tile.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/company-mark.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/motion-presets.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json"
   ],
   "files": [
     {

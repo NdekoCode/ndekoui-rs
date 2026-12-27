@@ -12,20 +12,20 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/company-mark.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/segments.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/auth-card.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/company-mark.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/segments.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/switch.json"
   ],
   "files": [
     {

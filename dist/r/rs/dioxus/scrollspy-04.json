@@ -12,10 +12,10 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/copy-button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/page-moves.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/copy-button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/page-moves.json"
   ],
   "files": [
     {

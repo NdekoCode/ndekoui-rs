@@ -12,10 +12,10 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-agent-run.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-agent-run.json"
   ],
   "files": [
     {

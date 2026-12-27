@@ -12,20 +12,20 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/avatar.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/breadcrumb.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/navigation-menu.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/popover.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/recipes.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/select.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/tooltip.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/breadcrumb.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/navigation-menu.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/popover.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/select.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/tooltip.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
   ],
   "files": [
     {

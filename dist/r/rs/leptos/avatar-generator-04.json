@@ -12,9 +12,9 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/avatar-art.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/segments.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/avatar-art.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/segments.json"
   ],
   "files": [
     {

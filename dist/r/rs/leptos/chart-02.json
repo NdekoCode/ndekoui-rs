@@ -12,17 +12,17 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/badge.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/demonstration.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/motion-presets.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/segments.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-autoplay.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-kept-height.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/utils.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/badge.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/demonstration.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/motion-presets.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/segments.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-autoplay.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-kept-height.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/utils.json"
   ],
   "files": [
     {

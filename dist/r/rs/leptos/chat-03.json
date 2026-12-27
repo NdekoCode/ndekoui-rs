@@ -12,18 +12,18 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-loader.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-message.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-reasoning.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-response-stream.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-source.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/chat-tool.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/use-timeouts.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-loader.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-message.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-reasoning.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-response-stream.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-source.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/chat-tool.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/use-timeouts.json"
   ],
   "files": [
     {

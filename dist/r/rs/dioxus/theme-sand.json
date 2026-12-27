@@ -6,7 +6,7 @@
   "flavour": "dioxus",
   "dependencies": [],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json"
   ],
   "files": [
     {

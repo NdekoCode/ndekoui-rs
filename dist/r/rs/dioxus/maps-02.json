@@ -12,19 +12,19 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/demonstration.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/motion-dotted-map.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/replay-button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/demonstration.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/mesh-tile.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/motion-dotted-map.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/motion-number.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/replay-button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-session.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/utils.json"
   ],
   "files": [
     {

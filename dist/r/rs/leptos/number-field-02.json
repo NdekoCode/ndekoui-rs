@@ -6,10 +6,10 @@
   "flavour": "leptos",
   "dependencies": [],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/button.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/number-field.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/button.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/number-field.json"
   ],
   "files": [
     {

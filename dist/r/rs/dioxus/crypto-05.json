@@ -12,21 +12,21 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/address-text.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/amount-input.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/morph-button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/qr-code.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/token-mark.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/address-text.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/amount-input.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/morph-button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/popover.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/qr-code.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/token-mark.json"
   ],
   "files": [
     {

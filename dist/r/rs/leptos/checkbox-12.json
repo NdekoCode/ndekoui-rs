@@ -12,11 +12,11 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/checkbox.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/collapsible.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/input.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/label.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/collapsible.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/input.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/label.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json"
   ],
   "files": [
     {

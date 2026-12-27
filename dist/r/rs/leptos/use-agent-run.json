@@ -12,7 +12,7 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/agent-run.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/agent-run.json"
   ],
   "files": [
     {

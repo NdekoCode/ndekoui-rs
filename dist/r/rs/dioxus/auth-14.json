@@ -12,21 +12,21 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/auth-card.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/badge.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/checkbox.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/copy-button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/dialog.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/otp-field.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/qr-code.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/alert-dialog.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/auth-card.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/badge.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/checkbox.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/copy-button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/dialog.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/otp-field.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/qr-code.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/switch.json"
   ],
   "files": [
     {

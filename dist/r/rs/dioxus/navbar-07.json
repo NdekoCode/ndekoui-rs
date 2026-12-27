@@ -12,18 +12,18 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/avatar.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/popover.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/avatar.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/breadcrumb.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/popover.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/utils.json"
   ],
   "files": [
     {

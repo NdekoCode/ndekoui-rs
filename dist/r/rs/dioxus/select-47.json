@@ -12,10 +12,10 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/combobox.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/field.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/combobox.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/field.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json"
   ],
   "files": [
     {

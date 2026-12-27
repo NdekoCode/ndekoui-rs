@@ -12,11 +12,11 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/icons.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/recipes.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/dropdown-menu.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/icons.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/recipes.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json"
   ],
   "files": [
     {

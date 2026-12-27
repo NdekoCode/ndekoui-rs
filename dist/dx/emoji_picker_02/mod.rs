@@ -114,29 +114,29 @@ pub fn EmojiPicker02() -> Element {
                 }
             }
             div { class: BAR,
-                AnimatedSize {
-                    div { role: "group", aria_label: "React", class: "flex w-fit items-center gap-0.5 p-1",
-                        for quick in QUICK.iter() {
-                            button {
-                                key: "{quick.glyph}",
-                                r#type: "button",
-                                aria_label: quick.word,
-                                aria_pressed: "{current == Some(quick.glyph)}",
-                                class: CHOICE,
-                                onclick: move |_| choose(quick.glyph),
-                                span { class: GLYPH, "{quick.glyph}" }
-                                span { aria_hidden: "true", class: WORD, "{quick.word}" }
-                            }
-                        }
+                div { role: "group", aria_label: "React", class: "flex w-fit items-center gap-0.5 p-1",
+                    for quick in QUICK.iter() {
                         button {
+                            key: "{quick.glyph}",
                             r#type: "button",
-                            aria_label: "Every emoji",
-                            aria_expanded: "{is_open()}",
-                            class: MORE,
-                            onclick: move |_| is_open.toggle(),
-                            PlusIcon {}
+                            aria_label: quick.word,
+                            aria_pressed: "{current == Some(quick.glyph)}",
+                            class: CHOICE,
+                            onclick: move |_| choose(quick.glyph),
+                            span { class: GLYPH, "{quick.glyph}" }
+                            span { aria_hidden: "true", class: WORD, "{quick.word}" }
                         }
                     }
+                    button {
+                        r#type: "button",
+                        aria_label: "Every emoji",
+                        aria_expanded: "{is_open()}",
+                        class: MORE,
+                        onclick: move |_| is_open.toggle(),
+                        PlusIcon {}
+                    }
+                }
+                AnimatedSize {
                     if is_open() {
                         div { class: "hairline-t border-border transition-opacity duration-200 starting:opacity-0",
                             EmojiPicker { memory, on_pick: move |glyph: String| choose(&glyph) }

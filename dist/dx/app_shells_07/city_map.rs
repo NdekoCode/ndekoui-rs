@@ -78,6 +78,11 @@ pub fn CityMap(city: Signal<City>) -> Element {
         city.write().drag(place.x, place.y);
     };
     let press = move |event: KeyboardEvent| {
+        let modifiers = event.modifiers();
+        let is_browser_zoom = modifiers.ctrl() || modifiers.meta();
+        if is_browser_zoom {
+            return;
+        }
         let key = event.key().to_string();
         let is_used = city.write().press_key(&key);
         if is_used {

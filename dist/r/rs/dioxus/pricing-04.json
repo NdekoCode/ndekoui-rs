@@ -12,19 +12,19 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chip.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/demonstration.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/motion-presets.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-autoplay.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/utils.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/wash.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chip.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/demonstration.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/motion-number.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/motion-presets.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-autoplay.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-kept-height.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-prefers-reduced-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/utils.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/wash.json"
   ],
   "files": [
     {

@@ -12,8 +12,8 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/agent-run.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/use-session.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/agent-run.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/use-session.json"
   ],
   "files": [
     {

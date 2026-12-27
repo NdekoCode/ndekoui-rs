@@ -12,9 +12,9 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/speech-envelope.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/media-scrubber.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/speech-envelope.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/media-scrubber.json"
   ],
   "files": [
     {

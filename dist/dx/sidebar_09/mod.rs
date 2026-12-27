@@ -82,11 +82,6 @@ fn chats_in(chats: &[Chat], group: Group) -> Vec<Chat> {
     found.cloned().collect()
 }
 
-fn next_id_of(chats: &[Chat]) -> u32 {
-    let highest = chats.iter().map(|chat| chat.id).max();
-    highest.unwrap_or_default() + 1
-}
-
 fn title_of(chats: &[Chat], id: Option<u32>) -> Option<String> {
     let id = id?;
     let found = chats.iter().find(|chat| chat.id == id)?;
@@ -267,13 +262,15 @@ fn ChatRow(
 #[component]
 pub fn Sidebar09() -> Element {
     let mut chats = use_signal(first_chats);
+    let mut last_id = use_signal(|| chats.peek().len() as u32);
     let mut active = use_signal(|| Some(2_u32));
     let editing = use_signal(|| None::<u32>);
     let is_empty = chats.read().is_empty();
     let open_title = title_of(&chats.read(), active());
     let bar_title = open_title.clone().unwrap_or_else(|| "New chat".to_string());
     let start_chat = move |_: MouseEvent| {
-        let id = next_id_of(&chats.peek());
+        let id = last_id() + 1;
+        last_id.set(id);
         chats
             .write()
             .insert(0, chat(id, "Untitled chat", Group::Today));

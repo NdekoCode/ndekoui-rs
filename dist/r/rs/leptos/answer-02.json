@@ -12,16 +12,16 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/brand-logos.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/brand-tile.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/hatch.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/motion-number.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/utils.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/words.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/brand-logos.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/brand-tile.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/hatch.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/motion-number.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/utils.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/words.json"
   ],
   "files": [
     {

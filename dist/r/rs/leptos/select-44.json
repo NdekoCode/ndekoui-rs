@@ -12,10 +12,10 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/leptos/combobox.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/field.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/icons.json",
-    "https://ui.ndekocode.dev/r/rs/leptos/theme.json"
+    "https://rs.ndekocode.dev/r/rs/leptos/combobox.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/field.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/icons.json",
+    "https://rs.ndekocode.dev/r/rs/leptos/theme.json"
   ],
   "files": [
     {

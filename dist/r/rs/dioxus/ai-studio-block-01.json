@@ -12,14 +12,14 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/words.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/copy-button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/progress.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/select.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/slider.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/textarea.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/words.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/copy-button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/progress.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/select.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/slider.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/textarea.json"
   ],
   "files": [
     {

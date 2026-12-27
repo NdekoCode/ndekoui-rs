@@ -12,18 +12,18 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/words.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/input.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/label.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/live-region.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/morph-button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/skeleton.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/switch.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/token-mark.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/words.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/input.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/label.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/live-region.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/morph-button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/skeleton.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/switch.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/token-mark.json"
   ],
   "files": [
     {

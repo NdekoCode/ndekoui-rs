@@ -12,15 +12,15 @@
     }
   ],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/motion-number.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/animated-size.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/chat-motion.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/morph-button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/radio-group.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/status-orb.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/token-mark.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/motion-number.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/animated-size.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/chat-motion.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/morph-button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/radio-group.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/status-orb.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/token-mark.json"
   ],
   "files": [
     {

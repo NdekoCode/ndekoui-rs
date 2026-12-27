@@ -6,10 +6,10 @@
   "flavour": "dioxus",
   "dependencies": [],
   "registryDependencies": [
-    "https://ui.ndekocode.dev/r/rs/dioxus/theme.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/button.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/carousel.json",
-    "https://ui.ndekocode.dev/r/rs/dioxus/drawn-check.json"
+    "https://rs.ndekocode.dev/r/rs/dioxus/theme.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/button.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/carousel.json",
+    "https://rs.ndekocode.dev/r/rs/dioxus/drawn-check.json"
   ],
   "files": [
     {
