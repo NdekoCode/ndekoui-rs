@@ -70,7 +70,7 @@ pub struct StartingPoint {
 pub const STARTING_POINTS: &[StartingPoint] = &[
     StartingPoint {
         title: "Installation",
-        description: "Set up cargo ndekoui and the theme, then add any item",
+        description: "Set up the command and the theme, then add any item",
         href: "/docs/installation",
         kind: None,
     },

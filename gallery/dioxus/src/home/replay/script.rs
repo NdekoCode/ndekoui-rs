@@ -20,7 +20,7 @@ pub const CHAPTERS: [Chapter; 4] = [
     },
     Chapter {
         title: "Install",
-        detail: "cargo ndekoui writes the files into your project",
+        detail: "The ndekoui command writes the files into your project",
         start_ms: 9200.0,
         end_ms: 15200.0,
     },
@@ -118,16 +118,12 @@ pub static SESSION: [SessionLine; 18] = [
         label: "ndeko-ui-rs · get_install_command",
         detail: "(names: [\"notification-28\"])",
     },
-    first_output(
-        7800.0,
-        OutputTone::Default,
-        "cargo ndekoui add notification-28",
-    ),
+    first_output(7800.0, OutputTone::Default, "ndekoui add notification-28"),
     SessionLine::Call {
         at: 9400.0,
         done_at: 13600.0,
         label: "Bash",
-        detail: "(cargo ndekoui add notification-28)",
+        detail: "(ndekoui add notification-28)",
     },
     first_output(10200.0, OutputTone::Muted, "  same     ndeko.css"),
     output(

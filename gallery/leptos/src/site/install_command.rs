@@ -3,7 +3,7 @@ use ndekoui_leptos::cn;
 
 use super::copy_button::CopyButton;
 
-const ADD_COMMAND: &str = "cargo ndekoui add";
+const ADD_COMMAND: &str = "ndekoui add";
 
 pub fn install_command_of(item_name: &str) -> String {
     format!("{ADD_COMMAND} {item_name}")

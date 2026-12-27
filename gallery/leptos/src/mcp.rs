@@ -53,7 +53,7 @@ fn McpHero(chosen: RwSignal<String>) -> impl IntoView {
             </div>
             <div class="flex flex-col gap-5">
                 <p class="text-muted-foreground max-w-md text-sm text-pretty">
-                    "Give your coding agent the whole catalogue. It searches the primitives, components, blocks and templates, reads their source, installs them with cargo ndekoui and writes the code around them by the rules of the design system."
+                    "Give your coding agent the whole catalogue. It searches the primitives, components, blocks and templates, reads their source, installs them with one command and writes the code around them by the rules of the design system."
                 </p>
                 <HeroActions chosen />
                 <div class="flex flex-col gap-2">

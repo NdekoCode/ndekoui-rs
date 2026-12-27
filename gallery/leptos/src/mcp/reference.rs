@@ -27,7 +27,7 @@ const POINTS: [ValuePoint; 2] = [
     },
     ValuePoint {
         title: "Read-only: it never changes your project",
-        body: "The server answers with names, source and commands, and holds no key to your accounts. Files change only when your agent runs the cargo ndekoui command, the same way they would if you ran it.",
+        body: "The server answers with names, source and commands, and holds no key to your accounts. Files change only when your agent runs the ndekoui command, the same way they would if you ran it.",
         icon: LockIcon,
     },
 ];

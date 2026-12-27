@@ -6,7 +6,7 @@ pub const SETUP_SECTION_ID: &str = "setup";
 
 pub const SERVER_NAME: &str = "ndeko-ui-rs";
 
-pub const SERVER_COMMAND: &str = "cargo ndekoui mcp";
+pub const SERVER_COMMAND: &str = "ndekoui mcp";
 
 const CLIENT_PARAMETER: &str = "client=";
 
@@ -62,8 +62,8 @@ const PROJECT_JSON: &str = r#"{
   "mcpServers": {
     "ndeko-ui-rs": {
       "type": "stdio",
-      "command": "cargo",
-      "args": ["ndekoui", "mcp"]
+      "command": "ndekoui",
+      "args": ["mcp"]
     }
   }
 }"#;
@@ -71,8 +71,8 @@ const PROJECT_JSON: &str = r#"{
 const SERVERS_JSON: &str = r#"{
   "mcpServers": {
     "ndeko-ui-rs": {
-      "command": "cargo",
-      "args": ["ndekoui", "mcp"]
+      "command": "ndekoui",
+      "args": ["mcp"]
     }
   }
 }"#;
@@ -81,9 +81,8 @@ const CURSOR_JSON: &str = r#"{
   "mcpServers": {
     "ndeko-ui-rs": {
       "type": "stdio",
-      "command": "cargo",
+      "command": "ndekoui",
       "args": [
-        "ndekoui",
         "mcp",
         "--manifest-path",
         "${workspaceFolder}/Cargo.toml"
@@ -93,14 +92,14 @@ const CURSOR_JSON: &str = r#"{
 }"#;
 
 const CODEX_TOML: &str = r#"[mcp_servers.ndeko-ui-rs]
-command = "cargo"
-args = ["ndekoui", "mcp"]"#;
+command = "ndekoui"
+args = ["mcp"]"#;
 
 const ZED_JSON: &str = r#"{
   "context_servers": {
     "ndeko-ui-rs": {
-      "command": "cargo",
-      "args": ["ndekoui", "mcp"]
+      "command": "ndekoui",
+      "args": ["mcp"]
     }
   }
 }"#;
@@ -110,7 +109,7 @@ const OPENCODE_JSON: &str = r#"{
   "mcp": {
     "ndeko-ui-rs": {
       "type": "local",
-      "command": ["cargo", "ndekoui", "mcp"],
+      "command": ["ndekoui", "mcp"],
       "enabled": true
     }
   }
@@ -158,7 +157,7 @@ pub const CLIENTS: &[Client] = &[
         steps: &[
             command(
                 "Run this in the folder of your project.",
-                "cargo ndekoui mcp init --client claude",
+                "ndekoui mcp init --client claude",
             ),
             setting(
                 "It writes `.mcp.json` at the root. Commit it to share the server with everyone on the project.",
@@ -183,7 +182,7 @@ pub const CLIENTS: &[Client] = &[
         steps: &[
             command(
                 "Run this in the folder of your project.",
-                "cargo ndekoui mcp init --client codex",
+                "ndekoui mcp init --client codex",
             ),
             setting(
                 "It writes `.codex/config.toml`, which you can also fill in yourself.",
@@ -206,7 +205,7 @@ pub const CLIENTS: &[Client] = &[
         steps: &[
             command(
                 "Run this in the folder of your project.",
-                "cargo ndekoui mcp init --client cursor",
+                "ndekoui mcp init --client cursor",
             ),
             setting(
                 "It writes `.cursor/mcp.json`, where Cursor puts the folder it opens in place of `${workspaceFolder}`.",
@@ -229,7 +228,7 @@ pub const CLIENTS: &[Client] = &[
         steps: &[
             command(
                 "Run this in the folder of your project.",
-                "cargo ndekoui mcp init --client vscode",
+                "ndekoui mcp init --client vscode",
             ),
             setting(
                 "It writes `.mcp.json` at the root, which the Copilot agent of VS Code reads.",
@@ -439,7 +438,7 @@ pub const TOOLS: [Tool; 7] = [
     },
     Tool {
         name: "get_install_command",
-        summary: "Writes the cargo ndekoui command for several pieces at once.",
+        summary: "Writes the ndekoui command for several pieces at once.",
         takes: "names, optional framework",
         returns: "the command to run inside the project",
     },
@@ -503,7 +502,7 @@ pub const QUESTIONS: [Question; 6] = [
     Question {
         id: "changes",
         question: "Can the server change my project?",
-        answer: "No. Every tool reads the registry and answers with names, source and commands. Files change only when your agent runs the cargo ndekoui command it was given, and your client decides whether it asks you first.",
+        answer: "No. Every tool reads the registry and answers with names, source and commands. Files change only when your agent runs the ndekoui command it was given, and your client decides whether it asks you first.",
     },
     Question {
         id: "account",
@@ -518,12 +517,12 @@ pub const QUESTIONS: [Question; 6] = [
     Question {
         id: "fresh",
         question: "Does it know about the newest components?",
-        answer: "It reads the same registry as cargo ndekoui add, so an item your agent can search is an item you can install.",
+        answer: "It reads the same registry as ndekoui add, so an item your agent can search is an item you can install.",
     },
     Question {
         id: "folder",
         question: "Can it read a registry from my disk?",
-        answer: "Yes. Pass --registry with the folder to cargo ndekoui mcp init, and the setting it writes starts the server on that folder.",
+        answer: "Yes. Pass --registry with the folder to ndekoui mcp init, and the setting it writes starts the server on that folder.",
     },
     Question {
         id: "not-used",
