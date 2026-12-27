@@ -200,3 +200,21 @@
 ) {
   background-image: url("/images/companies/lakeline-stays.svg");
 }
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Halden"]
+) {
+  background-image: url("/images/companies/halden.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Harbor Freight Co"]
+) {
+  background-image: url("/images/companies/harbor-freight-co.svg");
+}
+
+:is([data-slot="avatar"], [data-slot="mesh-tile"]):is(
+  [data-seed="Side projects"]
+) {
+  background-image: url("/images/companies/side-projects.svg");
+}
