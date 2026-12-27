@@ -31,27 +31,30 @@ struct VoiceNote {
     duration: f64,
     seed: f64,
     is_mine: bool,
+    src: &'static str,
     transcript: &'static str,
 }
 
 const NOTES: [VoiceNote; 2] = [
     VoiceNote {
-        id: "keys",
-        sender: "Noor Haddad",
-        sent_at: "18:04",
-        duration: 21_000.0,
-        seed: 2.0,
-        is_mine: false,
-        transcript: "I left the keys with the bakery downstairs. They close at seven, so ring me if you are running late and I will ask them to wait.",
-    },
-    VoiceNote {
-        id: "train",
+        id: "call",
         sender: "You",
-        sent_at: "18:09",
-        duration: 12_000.0,
+        sent_at: "18:04",
+        duration: 16_000.0,
         seed: 7.0,
         is_mine: true,
-        transcript: "Perfect, my train gets in at half past six. I will pick them up on the way.",
+        src: "/audio/call-me-back.m4a",
+        transcript: "Hey, it\u{2019}s me again. I\u{2019}ve called, I wanna say, five times today and you haven\u{2019}t picked up once. So I\u{2019}m gonna try this again. Please call me back. I have some urgent things to talk to you about. Thanks. Bye.",
+    },
+    VoiceNote {
+        id: "story",
+        sender: "Noor Haddad",
+        sent_at: "18:09",
+        duration: 19_000.0,
+        seed: 2.0,
+        is_mine: false,
+        src: "/audio/in-their-eyes.m4a",
+        transcript: "I just can\u{2019}t describe it, you know. Something happened when we locked eyes yesterday, like actual, true, authentic love. It was genuine. And I\u{2019}ve never experienced that with anyone before. I just felt it, like it was in their eyes.",
     },
 ];
 
@@ -87,7 +90,7 @@ fn transcript_label_of(is_open: bool) -> &'static str {
 fn VoiceBubble(note: VoiceNote, active: Signal<Option<&'static str>>) -> Element {
     let mut active = active;
     let transcript_id = use_id();
-    let player = use_media_player(MediaOptions::simulated(note.duration));
+    let player = use_media_player(MediaOptions::source(note.src).or_silent(note.duration));
     let samples = use_hook(|| sketched_samples(BAR_COUNT, note.seed));
     let mut is_open = use_signal(|| false);
     use_effect(move || {
