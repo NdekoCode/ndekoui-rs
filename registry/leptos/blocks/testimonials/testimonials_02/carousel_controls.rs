@@ -1,5 +1,5 @@
-use leptos::html::Span;
 use leptos::prelude::*;
+use leptos::svg::Circle;
 use ndekoui_leptos::icons::{ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon};
 use ndekoui_leptos::tabs::{
     Tabs as TabsPrimitive, TabsList as TabsListPrimitive, TabsTab as TabsTabPrimitive,
@@ -7,27 +7,19 @@ use ndekoui_leptos::tabs::{
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::chat_motion::Swap;
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 use super::data::{SLIDES, Slide};
 
-const TAB: &str = "group/dot focus-visible:ring-ring focus-visible:ring-offset-background flex h-8 cursor-pointer items-center rounded-full px-1 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+const TAB: &str = "group/dot focus-visible:ring-ring focus-visible:ring-offset-background flex h-8 cursor-pointer items-center rounded-full px-2 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
-const TRACK: &str = "bg-foreground/15 group-hover/dot:bg-foreground/25 group-data-active/dot:bg-foreground/20 relative h-1 w-6 overflow-hidden rounded-full transition-colors duration-150";
-
-const FILL: &str = "bg-foreground absolute inset-0 origin-left rounded-full";
+const DOT: &str = "bg-foreground/15 group-hover/dot:bg-foreground/25 group-data-active/dot:bg-foreground size-2 rounded-full transition-colors duration-150";
 
 fn rotation_label_of(is_rotating: bool) -> &'static str {
     if is_rotating {
         return "Pause the quotes";
     }
     "Play the quotes"
-}
-
-fn fill_style_of(is_rotating: bool) -> &'static str {
-    if is_rotating {
-        return "transform: scaleX(0)";
-    }
-    "transform: scaleX(1)"
 }
 
 fn is_slide_id(value: &str) -> bool {
@@ -41,13 +33,9 @@ fn tab_label_of(position: usize, slide: &Slide) -> String {
 
 fn dot_of(
     (index, slide): (usize, &'static Slide),
-    active_id: Signal<&'static str>,
-    is_rotating: Signal<bool>,
-    fill_ref: NodeRef<Span>,
     tab_id_base: StoredValue<String>,
     panel_id: StoredValue<String>,
 ) -> impl IntoView {
-    let is_active = move || active_id.get() == slide.id;
     let position = index + 1;
     let label = tab_label_of(position, slide);
     let tab_id = tab_id_base.with_value(|base| tab_id_of(base, slide.id));
@@ -59,15 +47,7 @@ fn dot_of(
             attr:aria-controls=panel_id.get_value()
             attr:aria-label=label
         >
-            <span class=TRACK>
-                <Show when=is_active>
-                    <span
-                        node_ref=fill_ref
-                        style=move || fill_style_of(is_rotating.get())
-                        class=FILL
-                    />
-                </Show>
-            </span>
+            <span class=DOT></span>
         </TabsTabPrimitive>
     }
 }
@@ -76,7 +56,7 @@ fn dot_of(
 pub fn CarouselControls(
     #[prop(into)] active_id: Signal<&'static str>,
     #[prop(into)] is_rotating: Signal<bool>,
-    fill_ref: NodeRef<Span>,
+    fill_ref: NodeRef<Circle>,
     tab_id_base: String,
     panel_id: String,
     #[prop(into)] on_pick: Callback<String>,
@@ -95,16 +75,8 @@ pub fn CarouselControls(
     let swap_key = Signal::derive(move || is_rotating.get().to_string());
     let rotation_label = move || rotation_label_of(is_rotating.get());
     let dots = move || {
-        let dots = SLIDES.iter().enumerate().map(|entry| {
-            dot_of(
-                entry,
-                active_id,
-                is_rotating,
-                fill_ref,
-                tab_id_base,
-                panel_id,
-            )
-        });
+        let entries = SLIDES.iter().enumerate();
+        let dots = entries.map(|entry| dot_of(entry, tab_id_base, panel_id));
         dots.collect_view()
     };
     view! {
@@ -115,11 +87,20 @@ pub fn CarouselControls(
                 size=ButtonSize::IconSm
                 attr:aria-label=rotation_label
                 on_click=move |_| on_toggle_rotation.run(())
-                class="text-muted-foreground"
+                class="text-muted-foreground rounded-full"
             >
+                <TimerRing
+                    size=TimerRingSize::Around
+                    share=0.0
+                    arc_ref=fill_ref
+                    class="text-foreground"
+                />
                 <Swap swap_key=swap_key>
-                    <Show when=move || is_rotating.get() fallback=|| view! { <PlayIcon /> }>
-                        <PauseIcon />
+                    <Show
+                        when=move || is_rotating.get()
+                        fallback=|| view! { <PlayIcon class="size-3" /> }
+                    >
+                        <PauseIcon class="size-3" />
                     </Show>
                 </Swap>
             </Button>

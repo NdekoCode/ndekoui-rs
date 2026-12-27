@@ -6,27 +6,19 @@ use ndekoui_dioxus::tabs::{
 
 use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};
 use crate::components::ui::chat_motion::Swap;
+use crate::components::ui::timer_ring::{TimerRing, TimerRingSize};
 
 use super::data::{SLIDES, Slide};
 
-const TAB: &str = "group/dot focus-visible:ring-ring focus-visible:ring-offset-background flex h-8 cursor-pointer items-center rounded-full px-1 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+const TAB: &str = "group/dot focus-visible:ring-ring focus-visible:ring-offset-background flex h-8 cursor-pointer items-center rounded-full px-2 outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
-const TRACK: &str = "bg-foreground/15 group-hover/dot:bg-foreground/25 group-data-active/dot:bg-foreground/20 relative h-1 w-6 overflow-hidden rounded-full transition-colors duration-150";
-
-const FILL: &str = "bg-foreground absolute inset-0 origin-left rounded-full";
+const DOT: &str = "bg-foreground/15 group-hover/dot:bg-foreground/25 group-data-active/dot:bg-foreground size-2 rounded-full transition-colors duration-150";
 
 fn rotation_label_of(is_rotating: bool) -> &'static str {
     if is_rotating {
         return "Pause the quotes";
     }
     "Play the quotes"
-}
-
-fn fill_style_of(is_rotating: bool) -> &'static str {
-    if is_rotating {
-        return "transform: scaleX(0)";
-    }
-    "transform: scaleX(1)"
 }
 
 fn is_slide_id(value: &str) -> bool {
@@ -42,6 +34,7 @@ fn tab_label_of(position: usize, slide: &Slide) -> String {
 pub fn CarouselControls(
     active_id: &'static str,
     is_rotating: bool,
+    arc_id: String,
     tab_id_base: String,
     panel_id: String,
     on_pick: EventHandler<String>,
@@ -56,7 +49,6 @@ pub fn CarouselControls(
     };
     let swap_key = is_rotating.to_string();
     let rotation_label = rotation_label_of(is_rotating);
-    let fill_style = fill_style_of(is_rotating);
     rsx! {
         div { class: "flex items-center gap-1",
             Button {
@@ -65,13 +57,19 @@ pub fn CarouselControls(
                 size: ButtonSize::IconSm,
                 aria_label: rotation_label,
                 onclick: move |_| on_toggle_rotation.call(()),
-                class: "text-muted-foreground",
+                class: "text-muted-foreground rounded-full",
+                TimerRing {
+                    size: TimerRingSize::Around,
+                    share: 0.0,
+                    arc_id,
+                    class: "text-foreground",
+                }
                 Swap { swap_key,
                     if is_rotating {
-                        PauseIcon {}
+                        PauseIcon { class: "size-3" }
                     }
                     if !is_rotating {
-                        PlayIcon {}
+                        PlayIcon { class: "size-3" }
                     }
                 }
             }
@@ -96,11 +94,7 @@ pub fn CarouselControls(
                             aria_controls: "{panel_id}",
                             aria_label: tab_label_of(index + 1, slide),
                             class: TAB,
-                            span { class: TRACK,
-                                if slide.id == active_id {
-                                    span { style: fill_style, class: FILL }
-                                }
-                            }
+                            span { class: DOT }
                         }
                     }
                 }

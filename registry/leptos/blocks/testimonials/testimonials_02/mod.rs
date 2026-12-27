@@ -4,8 +4,9 @@ pub mod quote_slide;
 pub mod use_slide_clock;
 
 use leptos::ev::{FocusEvent, PointerEvent};
-use leptos::html::{Div, Section, Span};
+use leptos::html::{Div, Section};
 use leptos::prelude::*;
+use leptos::svg::Circle;
 use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys::{Element, Node};
 use ndekoui_leptos::icons::QuoteIcon;
@@ -199,7 +200,7 @@ pub fn Testimonials02() -> impl IntoView {
     let message = RwSignal::new(String::new());
     let section_ref = NodeRef::<Section>::new();
     let stage_ref = NodeRef::<Div>::new();
-    let fill_ref = NodeRef::<Span>::new();
+    let fill_ref = NodeRef::<Circle>::new();
     let id_base = use_id();
     let should_reduce_motion = use_prefers_reduced_motion();
     let is_in_view = use_in_view(stage_ref, 0.3);

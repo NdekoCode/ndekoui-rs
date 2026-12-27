@@ -1,10 +1,10 @@
 use dioxus::document::Eval;
 use dioxus::prelude::*;
 
-const FILL_BAR: &str = r#"
-const [tabId, durationMs, isRunning] = await dioxus.recv();
-const fill = document.getElementById(tabId)?.querySelector(":scope > span > span");
-const keyframes = [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }];
+const FILL_RING: &str = r#"
+const [arcId, durationMs, isRunning] = await dioxus.recv();
+const fill = document.getElementById(arcId);
+const keyframes = [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }];
 const options = { duration: durationMs, easing: "linear", fill: "forwards" };
 const animation = fill?.animate?.(keyframes, options);
 const follow = (shouldRun) => {
@@ -58,7 +58,8 @@ fn stop_fill(mut script: CopyValue<Option<Eval>>) {
 }
 
 pub fn use_slide_clock(
-    tab_id: String,
+    arc_id: String,
+    slide_key: &'static str,
     is_rotating: bool,
     is_running: bool,
     duration_ms: f64,
@@ -67,14 +68,15 @@ pub fn use_slide_clock(
     let mut script = use_hook(|| CopyValue::new(None::<Eval>));
     let mut latest_running = use_hook(|| CopyValue::new(is_running));
     latest_running.set(is_running);
-    let start = use_reactive((&tab_id, &is_rotating), move |(tab_id, is_rotating)| {
+    let watched = (&slide_key, &is_rotating);
+    let start = use_reactive(watched, move |(_, is_rotating)| {
         stop_fill(script);
         if !is_rotating {
             return;
         }
-        let running = document::eval(FILL_BAR);
+        let running = document::eval(FILL_RING);
         let is_running = latest_running.cloned();
-        let _ = running.send((tab_id, duration_ms, is_running));
+        let _ = running.send((arc_id.clone(), duration_ms, is_running));
         spawn(end_on_finish(running, on_end));
         script.set(Some(running));
     });
